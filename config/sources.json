@@ -1,0 +1,44 @@
+{
+  "source_layers": [
+    {
+      "name": "official_filings",
+      "label": "공시/공식 발표",
+      "priority": 1,
+      "confidence": "high",
+      "examples": ["OpenDART", "KRX KIND", "회사 IR/보도자료"]
+    },
+    {
+      "name": "regulatory",
+      "label": "규제/정책",
+      "priority": 2,
+      "confidence": "high",
+      "examples": ["공정거래위원회", "중소벤처기업부", "금융위원회"]
+    },
+    {
+      "name": "news_search",
+      "label": "포털 뉴스검색",
+      "priority": 3,
+      "confidence": "medium",
+      "examples": ["네이버 뉴스검색 API"]
+    },
+    {
+      "name": "specialized_watchlist",
+      "label": "전문매체 누락 감시",
+      "priority": 4,
+      "confidence": "medium",
+      "examples": ["더벨", "딜사이트", "한경 마켓인사이트", "조선비즈"]
+    }
+  ],
+  "copyright_policy": {
+    "store_public_snippet_for_detection": true,
+    "redistribute_snippet": false,
+    "public_output_style": "own_summary_and_link",
+    "paid_article_label": "유료/원문 확인 필요"
+  },
+  "output_policy": {
+    "top_items": 3,
+    "show_all_candidates": true,
+    "separate_low_confidence": true
+  }
+}
+
