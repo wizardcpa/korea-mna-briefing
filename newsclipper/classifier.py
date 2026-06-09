@@ -262,5 +262,11 @@ def _has_noise_tag(item: ClassifiedItem) -> bool:
         "소송",
         "파업",
         "수수료 수익",
+        "주요공시",
+        "주요 공시",
+        "오늘의 공시",
+        "장 마감 후 주요공시",
+        "장마감 후 주요공시",
+        "공시 라운드업",
     }
     return any(tag in noise_terms for tag in item.tags)
