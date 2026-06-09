@@ -1,0 +1,83 @@
+from __future__ import annotations
+
+import argparse
+import os
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from newsclipper.env import load_dotenv
+from newsclipper.pipeline import run_pipeline
+from newsclipper.senders.email_sender import send_email_message
+from newsclipper.senders.telegram import send_telegram_message
+
+KST = timezone(timedelta(hours=9))
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Korean M&A news clipping pipeline")
+    parser.add_argument("--mode", choices=["sample", "live"], default="sample")
+    parser.add_argument("--out", default="output")
+    parser.add_argument("--since-hours", default="24")
+    parser.add_argument("--max-per-query", type=int, default=50)
+    parser.add_argument("--archive-root", default="")
+    parser.add_argument("--send-telegram", action="store_true")
+    parser.add_argument("--send-email", action="store_true")
+    args = parser.parse_args()
+
+    load_dotenv()
+    if args.mode == "live" and not _has_live_source_credentials():
+        raise RuntimeError("Live mode requires NAVER_CLIENT_ID/NAVER_CLIENT_SECRET or DART_API_KEY.")
+    out_dir = _resolve_output_dir(args.out, args.archive_root)
+    since_hours = _resolve_since_hours(args.since_hours)
+    briefing, outputs = run_pipeline(
+        mode=args.mode,
+        out_dir=out_dir,
+        since_hours=since_hours,
+        max_per_query=args.max_per_query,
+    )
+    print(f"Generated {len(briefing.items)} classified items")
+    print(f"Lookback hours: {since_hours}")
+    for name, path in outputs.items():
+        print(f"{name}: {path}")
+    if args.send_telegram:
+        text = outputs["telegram"].read_text(encoding="utf-8")
+        send_telegram_message(text)
+        print("telegram: sent")
+    if args.send_email:
+        subject = f"한국 M&A 브리핑 - {briefing.generated_at_kst.strftime('%Y-%m-%d')}"
+        text = outputs["telegram"].read_text(encoding="utf-8")
+        html = outputs["html"].read_text(encoding="utf-8")
+        send_email_message(subject, text_body=text, html_body=html)
+        print("email: sent")
+    return 0
+
+
+def _resolve_output_dir(out: str, archive_root: str) -> Path:
+    if not archive_root:
+        return Path(out)
+    today = datetime.now(KST).strftime("%Y-%m-%d")
+    return Path(archive_root) / today
+
+
+def _resolve_since_hours(value: str, now: datetime | None = None) -> int:
+    normalized = str(value).strip().lower()
+    current = now or datetime.now(KST)
+    if normalized == "auto":
+        return 72 if current.astimezone(KST).weekday() == 0 else 24
+    try:
+        hours = int(normalized)
+    except ValueError as exc:
+        raise ValueError("--since-hours must be a positive integer or 'auto'.") from exc
+    if hours <= 0:
+        raise ValueError("--since-hours must be greater than 0.")
+    return hours
+
+
+def _has_live_source_credentials() -> bool:
+    has_naver = bool(os.environ.get("NAVER_CLIENT_ID") and os.environ.get("NAVER_CLIENT_SECRET"))
+    has_dart = bool(os.environ.get("DART_API_KEY"))
+    return has_naver or has_dart
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
