@@ -11,7 +11,8 @@ from pathlib import Path
 from newsclipper.models import Briefing, ClassifiedItem
 
 
-SECTION_ORDER = ["확정 딜/공시", "진행 중 딜/매각설", "딜 무산/후속", "스타트업/VC", "공정위/규제", "지배구조/승계", "확인 필요"]
+CROSS_BORDER_SECTION = "해외 PE/크로스보더"
+SECTION_ORDER = ["확정 딜/공시", "진행 중 딜/매각설", CROSS_BORDER_SECTION, "딜 무산/후속", "스타트업/VC", "공정위/규제", "지배구조/승계", "확인 필요"]
 KST = timezone(timedelta(hours=9))
 TELEGRAM_SECTION_LIMIT = 10
 TITLE_TOKEN_RE = re.compile(r"[가-힣A-Za-z0-9&]+")
@@ -71,6 +72,125 @@ TOPIC_STOPWORDS = {
     "투자자",
 }
 GENERIC_COMPANY_TOKENS = {"시장", "투자자", "공모", "상장", "증시", "자금", "영향", "예상", "정부", "업계"}
+GLOBAL_INVESTOR_TERMS = {
+    "칼라일",
+    "carlyle",
+    "kkr",
+    "블랙스톤",
+    "blackstone",
+    "베인캐피탈",
+    "bain capital",
+    "tpg",
+    "브룩필드",
+    "brookfield",
+    "eqt",
+    "어피너티",
+    "affinity",
+    "워버그핀커스",
+    "warburg pincus",
+    "cvc",
+    "아폴로",
+    "apollo",
+    "아레스",
+    "ares",
+    "오크트리",
+    "oaktree",
+    "맥쿼리",
+    "macquarie",
+    "gic",
+    "테마섹",
+    "temasek",
+    "무바달라",
+    "mubadala",
+    "adia",
+    "qia",
+    "cppib",
+    "mbk",
+    "mbk파트너스",
+}
+FOREIGN_CONTEXT_TERMS = {
+    "외국계",
+    "해외",
+    "글로벌",
+    "미국",
+    "美",
+    "일본",
+    "日",
+    "중국",
+    "中",
+    "영국",
+    "英",
+    "유럽",
+    "독일",
+    "프랑스",
+    "캐나다",
+    "호주",
+    "홍콩",
+    "싱가포르",
+    "베트남",
+    "인도",
+    "동남아",
+    "중동",
+    "아프리카",
+    "u.a.e",
+    "uae",
+    "사우디",
+}
+KOREAN_COUNTERPARTY_TERMS = {
+    "국내",
+    "한국",
+    "韓",
+    "K-",
+    "코리아",
+    "삼성",
+    "현대",
+    "sk",
+    "lg",
+    "롯데",
+    "한화",
+    "cj",
+    "gs",
+    "두산",
+    "포스코",
+    "네이버",
+    "카카오",
+    "쿠팡",
+    "db",
+    "kb",
+    "신한",
+    "하나",
+    "우리",
+    "nh",
+    "메리츠",
+    "교보",
+    "미래에셋",
+}
+CROSS_BORDER_TRANSACTION_TERMS = {
+    "인수",
+    "매각",
+    "합병",
+    "지분",
+    "m&a",
+    "인수금융",
+    "본입찰",
+    "예비입찰",
+    "우선협상",
+    "실사",
+    "인수전",
+    "품었다",
+    "품어",
+    "새 주인",
+    "새주인",
+}
+GLOBAL_FUND_INVESTMENT_TERMS = {
+    "투자유치",
+    "프리ipo",
+    "사모대출",
+    "크레딧",
+    "대출",
+    "자금지원",
+    "인수금융",
+}
 
 
 @dataclass(slots=True)
@@ -112,7 +232,7 @@ def render_markdown(briefing: Briefing) -> str:
     lines.append("")
     for item in briefing.top_items:
         lines.extend(_markdown_item(item))
-    grouped = _group_by_stage(briefing.items)
+    grouped = _group_by_section(briefing.items)
     for section in SECTION_ORDER:
         section_items = grouped.get(section, [])
         if not section_items:
@@ -126,35 +246,35 @@ def render_markdown(briefing: Briefing) -> str:
 
 def render_telegram(briefing: Briefing) -> str:
     lines: list[str] = []
-    lines.append("오늘의 M&A 브리핑")
-    lines.append(f"{_fmt_dt(briefing.generated_at_kst)} KST / 후보 {len(briefing.items)}건")
+    lines.append(_tg("오늘의 M&A 브리핑"))
+    lines.append(_tg(f"{_fmt_dt(briefing.generated_at_kst)} KST / 후보 {len(briefing.items)}건"))
     sector_text = ", ".join(f"{sector} {count}" for sector, count in _sector_counts(briefing.items)[:4])
     if sector_text:
-        lines.append(f"섹터: {sector_text}")
-    lines.append("유사 기사는 같은 이슈로 묶어 표시")
+        lines.append(_tg(f"섹터: {sector_text}"))
+    lines.append(_tg("유사 기사는 같은 이슈로 묶어 표시"))
     lines.append("")
-    lines.append("[핵심 3건]")
+    lines.append(f"<b>{_tg('[핵심 3건]')}</b>")
     for idx, item in enumerate(briefing.top_items, 1):
         lines.extend(_telegram_item_lines(item, idx=idx, include_stage=True))
     lines.append("")
-    grouped = _group_by_stage(briefing.items)
+    grouped = _group_by_section(briefing.items)
     top_item_keys = {_item_key(item) for item in briefing.top_items}
     for section in SECTION_ORDER:
         section_items = [item for item in grouped.get(section, []) if _item_key(item) not in top_item_keys]
         if not section_items:
             continue
         clusters = _cluster_telegram_items(section_items)
-        lines.append(f"[{section}]")
+        lines.append(f"<b>{_tg(f'[{section}]')}</b>")
         for idx, cluster in enumerate(clusters[:TELEGRAM_SECTION_LIMIT], 1):
-            lines.extend(_telegram_cluster_lines(cluster, idx=idx, include_stage=False))
+            lines.extend(_telegram_cluster_lines(cluster, idx=idx, include_stage=section == CROSS_BORDER_SECTION))
         if len(clusters) > TELEGRAM_SECTION_LIMIT:
-            lines.append(f"... 외 {len(clusters) - TELEGRAM_SECTION_LIMIT}개 이슈")
+            lines.append(_tg(f"... 외 {len(clusters) - TELEGRAM_SECTION_LIMIT}개 이슈"))
         lines.append("")
     return "\n".join(lines).strip() + "\n"
 
 
 def render_html(briefing: Briefing) -> str:
-    grouped = _group_by_stage(briefing.items)
+    grouped = _group_by_section(briefing.items)
     body_sections: list[str] = []
     for section in SECTION_ORDER:
         section_items = grouped.get(section, [])
@@ -223,6 +343,9 @@ def _markdown_item(item: ClassifiedItem) -> list[str]:
     companies = _companies(item)
     if companies:
         lines.append(f"- 관련 회사: {companies}")
+    display_section = _display_section(item)
+    if display_section != item.stage:
+        lines.append(f"- 표시 섹션: {display_section}")
     lines.extend(
         [
             f"- 수집 기준 기사시각: {_fmt_optional_dt(item.item.published_at)}",
@@ -239,7 +362,8 @@ def _markdown_item(item: ClassifiedItem) -> list[str]:
 
 
 def _html_card(item: ClassifiedItem) -> str:
-    tags = [item.stage, item.sector, f"신뢰도 {item.confidence}"]
+    display_section = _display_section(item)
+    tags = [display_section, item.stage, item.sector, f"신뢰도 {item.confidence}"] if display_section != item.stage else [item.stage, item.sector, f"신뢰도 {item.confidence}"]
     if item.needs_review:
         tags.append("확인 필요")
     tag_html = "".join(f"<span class=\"tag\">{html.escape(tag)}</span>" for tag in tags)
@@ -260,14 +384,14 @@ def _telegram_item_lines(item: ClassifiedItem, idx: int, include_stage: bool) ->
     companies = _companies(item)
     meta_parts = []
     if include_stage:
-        meta_parts.append(item.stage)
+        meta_parts.extend(_telegram_stage_parts(item))
     meta_parts.extend([item.sector, f"신뢰도 {item.confidence}", f"출처 {item.item.source}"])
     if companies:
         meta_parts.append(f"관련 {companies}")
     return [
-        f"{idx}. {item.item.title}",
-        "- " + " | ".join(meta_parts),
-        item.item.url,
+        _tg(f"{idx}. {item.item.title}"),
+        _tg("- " + " | ".join(meta_parts)),
+        _tg(item.item.url),
         "",
     ]
 
@@ -279,10 +403,10 @@ def _telegram_cluster_lines(cluster: TelegramCluster, idx: int, include_stage: b
 
     extras = cluster.items[1:]
     lines = lines[:-1]
-    lines.append(f"- 유사 보도 {len(extras)}건")
+    lines.append(_tg(f"- 유사 보도 {len(extras)}건"))
     for extra in extras[:2]:
-        lines.append(f"  추가: {extra.item.title} ({extra.item.source})")
-        lines.append(f"  {extra.item.url}")
+        lines.append(_tg(f"  추가: {extra.item.title} ({extra.item.source})"))
+        lines.append(_tg(f"  {extra.item.url}"))
     lines.append("")
     return lines
 
@@ -305,7 +429,7 @@ def _cluster_telegram_items(items: list[ClassifiedItem]) -> list[TelegramCluster
 
 
 def _is_same_topic(left: ClassifiedItem, right: ClassifiedItem) -> bool:
-    if left.stage != right.stage:
+    if _display_section(left) != _display_section(right):
         return False
 
     left_companies = set(_companies(left).split(", ")) - {""} - GENERIC_COMPANY_TOKENS
@@ -372,6 +496,44 @@ def _item_key(item: ClassifiedItem) -> str:
     return re.sub(r"[^가-힣A-Za-z0-9]", "", item.item.title).lower()
 
 
+def _telegram_stage_parts(item: ClassifiedItem) -> list[str]:
+    display_section = _display_section(item)
+    if display_section != item.stage:
+        return [display_section, item.stage]
+    return [item.stage]
+
+
+def _display_section(item: ClassifiedItem) -> str:
+    if _is_cross_border_item(item):
+        return CROSS_BORDER_SECTION
+    return item.stage
+
+
+def _is_cross_border_item(item: ClassifiedItem) -> bool:
+    title = item.item.title
+    text = f"{title} {item.item.raw_snippet} {_companies(item)}"
+    title_has_transaction = _has_cross_border_transaction(title)
+    title_has_fund_investment = _contains_any(title, GLOBAL_FUND_INVESTMENT_TERMS)
+    if not (title_has_transaction or title_has_fund_investment):
+        return False
+    if _contains_any(text, GLOBAL_INVESTOR_TERMS):
+        return True
+    if _contains_any(text, {"외국계", "해외 사모펀드", "해외 pe", "글로벌 운용사", "글로벌 사모펀드"}):
+        return True
+    return title_has_transaction and _contains_any(text, FOREIGN_CONTEXT_TERMS) and _contains_any(text, KOREAN_COUNTERPARTY_TERMS)
+
+
+def _contains_any(text: str, terms: set[str]) -> bool:
+    lowered = text.lower()
+    return any(term.lower() in lowered for term in terms)
+
+
+def _has_cross_border_transaction(text: str) -> bool:
+    if re.search(r"인수(?!단|위|위원)", text):
+        return True
+    return _contains_any(text, CROSS_BORDER_TRANSACTION_TERMS - {"인수"})
+
+
 def _item_to_dict(item: ClassifiedItem) -> dict[str, object]:
     return {
         "title": item.item.title,
@@ -382,6 +544,7 @@ def _item_to_dict(item: ClassifiedItem) -> dict[str, object]:
         "published_at_kst": item.item.published_at.astimezone(KST).isoformat() if item.item.published_at else None,
         "origin": item.item.origin,
         "companies": _companies(item).split(", ") if _companies(item) else [],
+        "display_section": _display_section(item),
         "stage": item.stage,
         "sector": item.sector,
         "confidence": item.confidence,
@@ -398,13 +561,17 @@ def _companies(item: ClassifiedItem) -> str:
     return ", ".join(str(company) for company in companies if company)
 
 
-def _group_by_stage(items: list[ClassifiedItem]) -> dict[str, list[ClassifiedItem]]:
+def _group_by_section(items: list[ClassifiedItem]) -> dict[str, list[ClassifiedItem]]:
     grouped: dict[str, list[ClassifiedItem]] = defaultdict(list)
     for item in items:
-        grouped[item.stage].append(item)
+        grouped[_display_section(item)].append(item)
     for stage_items in grouped.values():
         stage_items.sort(key=lambda value: value.score, reverse=True)
     return grouped
+
+
+def _tg(text: str) -> str:
+    return html.escape(str(text), quote=False)
 
 
 def _sector_counts(items: list[ClassifiedItem]) -> list[tuple[str, int]]:
