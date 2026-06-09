@@ -31,6 +31,20 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Check required secrets
+        run: |
+          missing=0
+          for name in NAVER_CLIENT_ID NAVER_CLIENT_SECRET TELEGRAM_BOT_TOKEN; do
+            if [ -z "${!name}" ]; then
+              echo "Missing required secret: $name"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
+          echo "Required secrets are present."
+
       - name: Generate briefing and send Telegram
         run: >
           python -m newsclipper.cli
