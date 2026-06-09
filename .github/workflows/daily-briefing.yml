@@ -1,6 +1,11 @@
 name: Daily Korean M&A Briefing
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/daily-briefing.yml"
   # GitHub Actions schedules use UTC. 23:00 UTC on Sun-Thu is 08:00 KST on Mon-Fri.
   schedule:
     - cron: "0 23 * * 0-4"
