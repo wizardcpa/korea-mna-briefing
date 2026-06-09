@@ -1,0 +1,131 @@
+from __future__ import annotations
+
+import re
+
+from newsclipper.models import NewsItem
+from newsclipper.text import clean_html_text
+
+
+COMPANY_SPLIT_RE = re.compile(r"\s*(?:,|·|/|\s+및\s+|\s+와\s+|\s+과\s+|\s+의\s+)\s*")
+LEADING_BRACKET_RE = re.compile(r"^\[[^\]]+\]\s*")
+CORP_REPORT_RE = re.compile(r"^(.+?)\s*-\s*")
+
+STOPWORDS = {
+    "공정위",
+    "국내외",
+    "대기업",
+    "전략적 투자자",
+    "사모펀드",
+    "투자은행",
+    "회사",
+    "기업",
+    "자회사",
+    "계열사",
+    "플랫폼",
+    "운영사",
+    "제작사",
+    "업체",
+    "수반하",
+}
+
+PARTICLE_SUFFIXES = ("은", "는", "이", "가", "을", "를", "와", "과")
+
+ACTION_MARKERS = [
+    " 인수",
+    " 합병",
+    " 매각",
+    " 지분",
+    " 경영권",
+    " 기업결합",
+    " 우선협상대상자",
+    " 투자 유치",
+    " 투자유치",
+    " 인수금융",
+    " 예비심사",
+    " 계약 체결",
+]
+
+
+def extract_companies(item: NewsItem) -> list[str]:
+    existing = item.metadata.get("companies")
+    if isinstance(existing, list) and existing:
+        return [str(value) for value in existing if str(value).strip()]
+    if isinstance(existing, str) and existing.strip():
+        return [existing.strip()]
+
+    candidates: list[str] = []
+    title = LEADING_BRACKET_RE.sub("", clean_html_text(item.title))
+    snippet = clean_html_text(item.raw_snippet)
+
+    if item.origin == "dart":
+        match = CORP_REPORT_RE.search(title)
+        if match:
+            candidates.append(match.group(1))
+
+    candidates.extend(_from_title(title))
+    candidates.extend(_from_known_phrases(title))
+    candidates.extend(_from_known_phrases(snippet))
+
+    return _clean_candidates(candidates)
+
+
+def attach_companies(item: NewsItem) -> None:
+    companies = extract_companies(item)
+    if companies:
+        item.metadata["companies"] = companies
+
+
+def _from_title(title: str) -> list[str]:
+    cut_at = len(title)
+    for marker in ACTION_MARKERS:
+        idx = title.find(marker)
+        if idx >= 1:
+            cut_at = min(cut_at, idx)
+    lead = title[:cut_at].strip()
+    if not lead:
+        return []
+    return COMPANY_SPLIT_RE.split(lead)
+
+
+def _from_known_phrases(text: str) -> list[str]:
+    patterns = [
+        r"([가-힣A-Za-z0-9]+)[은는이가]\s+",
+        r"([가-힣A-Za-z0-9]+(?:PE|PEF|스팩\d+호)?)가\s+[가-힣A-Za-z0-9]+",
+        r"([가-힣A-Za-z0-9]+)\s+지분",
+        r"([가-힣A-Za-z0-9]+)\s+경영권",
+        r"([가-힣A-Za-z0-9]+)\s+인수",
+        r"([가-힣A-Za-z0-9]+)\s+매각",
+        r"([가-힣A-Za-z0-9]+)\s+합병",
+    ]
+    found: list[str] = []
+    for pattern in patterns:
+        found.extend(re.findall(pattern, text))
+    return found
+
+
+def _clean_candidates(values: list[str]) -> list[str]:
+    result: list[str] = []
+    seen: set[str] = set()
+    for raw in values:
+        value = raw.strip(" .,:;()[]")
+        value = value.replace("주식회사 ", "").replace("(주)", "").strip()
+        value = _strip_particle(value)
+        if not value or value in STOPWORDS:
+            continue
+        if " " in value and not value.endswith(("PE", "PEF", "스팩")):
+            continue
+        if any(word in value for word in ["논란", "수준", "가능성", "검토", "추진"]):
+            continue
+        if len(value) < 2 or len(value) > 24:
+            continue
+        if value not in seen:
+            result.append(value)
+            seen.add(value)
+    return result[:5]
+
+
+def _strip_particle(value: str) -> str:
+    for suffix in PARTICLE_SUFFIXES:
+        if value.endswith(suffix) and len(value) > 2:
+            return value[: -len(suffix)]
+    return value
