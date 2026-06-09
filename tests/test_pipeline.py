@@ -258,6 +258,75 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(text.count("청호나이스, 칼라일에 지분 전량 매각"), 1)
         self.assertIn("KDB생명 매각 본입찰", text)
 
+    def test_cross_border_deals_get_separate_bold_section(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="칼라일, 청호나이스 1조원에 품었다…오너 일가 지분 전량 인수",
+                url="https://example.com/carlyle",
+                source="example.com",
+                raw_snippet="글로벌 사모펀드 칼라일이 청호나이스 지분 전량을 인수하는 계약을 체결했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="DB손보, 美 포테그라 인수 완료",
+                url="https://example.com/db",
+                source="example.com",
+                raw_snippet="DB손해보험이 미국 보험사 포테그라 인수를 완료했다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        briefing = Briefing(generated_at=datetime(2026, 6, 8, 9, tzinfo=timezone.utc), items=classified, top_items=[])
+        text = render_telegram(briefing)
+        self.assertIn("<b>[해외 PE/크로스보더]</b>", text)
+        self.assertIn("해외 PE/크로스보더 | 확정 딜/공시", text)
+        self.assertNotIn("<b>[확정 딜/공시]</b>", text)
+
+    def test_overseas_ipo_does_not_become_cross_border_section(self) -> None:
+        queries = load_queries()
+        item = NewsItem(
+            title="스페이스X IPO 임박…국내 증권·운용사 수혜 경쟁",
+            url="https://example.com/spacex",
+            source="example.com",
+            raw_snippet="미국 스페이스X IPO를 앞두고 국내 증권·운용사와 투자업계 관심이 커지고 있다.",
+            origin="naver_news",
+        )
+        classified = classify_item(item, queries)
+        briefing = Briefing(generated_at=datetime(2026, 6, 8, 9, tzinfo=timezone.utc), items=[classified], top_items=[])
+        text = render_telegram(briefing)
+        self.assertIn("<b>[스타트업/VC]</b>", text)
+        self.assertNotIn("해외 PE/크로스보더", text)
+
+    def test_domestic_pre_ipo_without_global_fund_stays_startup_section(self) -> None:
+        queries = load_queries()
+        item = NewsItem(
+            title="범한메카텍, 1600억원 프리IPO 성공…국내 대표 에너지기업 도약",
+            url="https://example.com/preipo",
+            source="example.com",
+            raw_snippet="국내 기업 범한메카텍이 프리IPO 투자유치를 완료했다.",
+            origin="naver_news",
+        )
+        classified = classify_item(item, queries)
+        briefing = Briefing(generated_at=datetime(2026, 6, 8, 9, tzinfo=timezone.utc), items=[classified], top_items=[])
+        text = render_telegram(briefing)
+        self.assertIn("<b>[스타트업/VC]</b>", text)
+        self.assertNotIn("해외 PE/크로스보더", text)
+
+    def test_cross_border_background_in_snippet_does_not_move_section(self) -> None:
+        queries = load_queries()
+        item = NewsItem(
+            title="[더벨]더에이치벤처, VC 도전장…CPA 출신 전만준 대표 이끈다",
+            url="https://example.com/vc",
+            source="example.com",
+            raw_snippet="대표는 베트남 소재 기업의 인수합병과 한국 기업의 베트남 신규 진출을 자문한 이력이 있다.",
+            origin="naver_news",
+        )
+        classified = classify_item(item, queries)
+        briefing = Briefing(generated_at=datetime(2026, 6, 8, 9, tzinfo=timezone.utc), items=[classified], top_items=[])
+        text = render_telegram(briefing)
+        self.assertNotIn("해외 PE/크로스보더", text)
+
     def test_generic_succession_editorials_are_not_relevant(self) -> None:
         queries = load_queries()
         item = NewsItem(
