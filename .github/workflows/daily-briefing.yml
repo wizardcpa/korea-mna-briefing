@@ -1,0 +1,53 @@
+name: Daily Korean M&A Briefing
+
+on:
+  # GitHub Actions schedules use UTC. 23:00 UTC on Sun-Thu is 08:00 KST on Mon-Fri.
+  schedule:
+    - cron: "0 23 * * 0-4"
+  workflow_dispatch:
+
+jobs:
+  send-briefing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    env:
+      TZ: Asia/Seoul
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: utf-8
+      NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+      NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+      DART_API_KEY: ${{ secrets.DART_API_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate briefing and send Telegram
+        run: >
+          python -m newsclipper.cli
+          --mode live
+          --archive-root archive
+          --since-hours auto
+          --max-per-query 50
+          --send-telegram
+
+      - name: Upload generated briefing
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ma-briefing-${{ github.run_id }}
+          path: |
+            archive/**/briefing.md
+            archive/**/briefing.html
+            archive/**/briefing.json
+            archive/**/telegram.txt
+          if-no-files-found: ignore
