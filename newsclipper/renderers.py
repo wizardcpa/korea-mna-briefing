@@ -1,0 +1,373 @@
+from __future__ import annotations
+
+import re
+import html
+import json
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from newsclipper.models import Briefing, ClassifiedItem
+
+
+SECTION_ORDER = ["확정 딜/공시", "진행 중 딜/매각설", "딜 무산/후속", "스타트업/VC", "공정위/규제", "지배구조/승계", "확인 필요"]
+KST = timezone(timedelta(hours=9))
+TELEGRAM_SECTION_LIMIT = 10
+TITLE_TOKEN_RE = re.compile(r"[가-힣A-Za-z0-9&]+")
+TOPIC_STOPWORDS = {
+    "단독",
+    "속보",
+    "인수",
+    "매각",
+    "합병",
+    "공개매수",
+    "우선협상대상자",
+    "우선협상",
+    "대상자",
+    "선정",
+    "완료",
+    "추진",
+    "검토",
+    "본격화",
+    "진행",
+    "공동",
+    "개발",
+    "사업",
+    "계약",
+    "체결",
+    "공시",
+    "관련",
+    "가능성",
+    "대상",
+    "이번",
+}
+
+
+@dataclass(slots=True)
+class TelegramCluster:
+    representative: ClassifiedItem
+    items: list[ClassifiedItem]
+
+
+def write_outputs(briefing: Briefing, out_dir: Path) -> dict[str, Path]:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    outputs = {
+        "markdown": out_dir / "briefing.md",
+        "html": out_dir / "briefing.html",
+        "telegram": out_dir / "telegram.txt",
+        "json": out_dir / "briefing.json",
+    }
+    outputs["markdown"].write_text(render_markdown(briefing), encoding="utf-8")
+    outputs["html"].write_text(render_html(briefing), encoding="utf-8")
+    outputs["json"].write_text(render_json(briefing), encoding="utf-8")
+    outputs["telegram"].write_text(render_telegram(briefing), encoding="utf-8")
+    return outputs
+
+
+def render_markdown(briefing: Briefing) -> str:
+    lines: list[str] = []
+    lines.append("# 오늘의 M&A 브리핑")
+    lines.append("")
+    lines.append(f"- 생성시각: {_fmt_dt(briefing.generated_at_kst)} KST")
+    lines.append(f"- 전체 후보: {len(briefing.items)}건")
+    lines.append("- 원문 문장 재배포 없이 자체 요약과 링크 중심으로 작성")
+    lines.append("- 유료/단독/매각설은 확인 필요 항목으로 분리")
+    lines.append("")
+    lines.append("## 섹터 분포")
+    lines.append("")
+    for sector, count in _sector_counts(briefing.items):
+        lines.append(f"- {sector}: {count}건")
+    lines.append("")
+    lines.append("## 오늘 꼭 봐야 할 3건")
+    lines.append("")
+    for item in briefing.top_items:
+        lines.extend(_markdown_item(item))
+    grouped = _group_by_stage(briefing.items)
+    for section in SECTION_ORDER:
+        section_items = grouped.get(section, [])
+        if not section_items:
+            continue
+        lines.append(f"## {section}")
+        lines.append("")
+        for item in section_items:
+            lines.extend(_markdown_item(item))
+    return "\n".join(lines).strip() + "\n"
+
+
+def render_telegram(briefing: Briefing) -> str:
+    lines: list[str] = []
+    lines.append("오늘의 M&A 브리핑")
+    lines.append(f"{_fmt_dt(briefing.generated_at_kst)} KST / 후보 {len(briefing.items)}건")
+    sector_text = ", ".join(f"{sector} {count}" for sector, count in _sector_counts(briefing.items)[:4])
+    if sector_text:
+        lines.append(f"섹터: {sector_text}")
+    lines.append("유사 기사는 같은 이슈로 묶어 표시")
+    lines.append("")
+    lines.append("[핵심 3건]")
+    for idx, item in enumerate(briefing.top_items, 1):
+        lines.extend(_telegram_item_lines(item, idx=idx, include_stage=True))
+    lines.append("")
+    grouped = _group_by_stage(briefing.items)
+    for section in SECTION_ORDER:
+        section_items = grouped.get(section, [])
+        if not section_items:
+            continue
+        clusters = _cluster_telegram_items(section_items)
+        lines.append(f"[{section}]")
+        for idx, cluster in enumerate(clusters[:TELEGRAM_SECTION_LIMIT], 1):
+            lines.extend(_telegram_cluster_lines(cluster, idx=idx, include_stage=False))
+        if len(clusters) > TELEGRAM_SECTION_LIMIT:
+            lines.append(f"... 외 {len(clusters) - TELEGRAM_SECTION_LIMIT}개 이슈")
+        lines.append("")
+    return "\n".join(lines).strip() + "\n"
+
+
+def render_html(briefing: Briefing) -> str:
+    grouped = _group_by_stage(briefing.items)
+    body_sections: list[str] = []
+    for section in SECTION_ORDER:
+        section_items = grouped.get(section, [])
+        if not section_items:
+            continue
+        cards = "\n".join(_html_card(item) for item in section_items)
+        body_sections.append(f"<section><h2>{html.escape(section)}</h2><div class=\"grid\">{cards}</div></section>")
+
+    top_cards = "\n".join(_html_card(item) for item in briefing.top_items)
+    return f"""<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>오늘의 M&A 브리핑</title>
+  <style>
+    body {{ margin: 0; font-family: Arial, sans-serif; color: #20242a; background: #f7f8fa; }}
+    header {{ padding: 32px 24px 18px; background: #ffffff; border-bottom: 1px solid #e5e7eb; }}
+    main {{ max-width: 1120px; margin: 0 auto; padding: 24px; }}
+    h1 {{ margin: 0 0 8px; font-size: 28px; letter-spacing: 0; }}
+    h2 {{ margin: 28px 0 12px; font-size: 20px; letter-spacing: 0; }}
+    .meta {{ color: #667085; font-size: 14px; }}
+    .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }}
+    .card {{ background: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; }}
+    .company {{ color: #175cd3; font-size: 13px; font-weight: 700; margin-bottom: 6px; }}
+    .time {{ color: #667085; font-size: 12px; margin-bottom: 8px; }}
+    .title {{ font-weight: 700; margin-bottom: 8px; line-height: 1.4; }}
+    .summary {{ font-size: 14px; color: #344054; line-height: 1.55; }}
+    .tags {{ display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }}
+    .tag {{ font-size: 12px; border: 1px solid #d0d5dd; color: #344054; padding: 3px 7px; border-radius: 999px; background: #f9fafb; }}
+    a {{ color: #175cd3; text-decoration: none; }}
+    a:hover {{ text-decoration: underline; }}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>오늘의 M&A 브리핑</h1>
+    <div class="meta">{html.escape(_fmt_dt(briefing.generated_at_kst))} KST / 전체 후보 {len(briefing.items)}건</div>
+  </header>
+  <main>
+    <section>
+      <h2>오늘 꼭 봐야 할 3건</h2>
+      <div class="grid">{top_cards}</div>
+    </section>
+    {''.join(body_sections)}
+  </main>
+</body>
+</html>
+"""
+
+
+def render_json(briefing: Briefing) -> str:
+    payload = {
+        "generated_at": briefing.generated_at.isoformat(),
+        "generated_at_kst": briefing.generated_at_kst.isoformat(),
+        "count": len(briefing.items),
+        "top_items": [_item_to_dict(item) for item in briefing.top_items],
+        "items": [_item_to_dict(item) for item in briefing.items],
+        "sector_counts": [{"sector": sector, "count": count} for sector, count in _sector_counts(briefing.items)],
+    }
+    return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+
+
+def _markdown_item(item: ClassifiedItem) -> list[str]:
+    lines = [f"### {item.item.title}"]
+    companies = _companies(item)
+    if companies:
+        lines.append(f"- 관련 회사: {companies}")
+    lines.extend(
+        [
+            f"- 수집 기준 기사시각: {_fmt_optional_dt(item.item.published_at)}",
+            f"- 요약: {item.summary}",
+            f"- 구분: {item.stage}",
+            f"- 섹터: {item.sector}",
+            f"- 신뢰도: {item.confidence}",
+            f"- 출처: {item.item.source}",
+            f"- 링크: {item.item.url}",
+            "",
+        ]
+    )
+    return lines
+
+
+def _html_card(item: ClassifiedItem) -> str:
+    tags = [item.stage, item.sector, f"신뢰도 {item.confidence}"]
+    if item.needs_review:
+        tags.append("확인 필요")
+    tag_html = "".join(f"<span class=\"tag\">{html.escape(tag)}</span>" for tag in tags)
+    companies = _companies(item)
+    company_html = f"<div class=\"company\">{html.escape(companies)}</div>" if companies else ""
+    time_html = f"<div class=\"time\">수집 기준 기사시각: {html.escape(_fmt_optional_dt(item.item.published_at))}</div>"
+    return f"""<article class="card">
+  {company_html}
+  {time_html}
+  <div class="title">{html.escape(item.item.title)}</div>
+  <div class="summary">{html.escape(item.summary)}</div>
+  <div class="tags">{tag_html}</div>
+  <a href="{html.escape(item.item.url)}" target="_blank" rel="noreferrer">원문 보기</a>
+</article>"""
+
+
+def _telegram_item_lines(item: ClassifiedItem, idx: int, include_stage: bool) -> list[str]:
+    companies = _companies(item)
+    meta_parts = []
+    if include_stage:
+        meta_parts.append(item.stage)
+    meta_parts.extend([item.sector, f"신뢰도 {item.confidence}", f"출처 {item.item.source}"])
+    if companies:
+        meta_parts.append(f"관련 {companies}")
+    return [
+        f"{idx}. {item.item.title}",
+        "- " + " | ".join(meta_parts),
+        item.item.url,
+        "",
+    ]
+
+
+def _telegram_cluster_lines(cluster: TelegramCluster, idx: int, include_stage: bool) -> list[str]:
+    lines = _telegram_item_lines(cluster.representative, idx=idx, include_stage=include_stage)
+    if len(cluster.items) <= 1:
+        return lines
+
+    extras = cluster.items[1:]
+    extra_sources = _unique_sources(extras)
+    lines.insert(-1, f"- 유사 보도 {len(extras)}건 묶음: {', '.join(extra_sources[:5])}")
+    for extra in extras[:2]:
+        lines.insert(-1, f"  추가 링크({extra.item.source}): {extra.item.url}")
+    return lines
+
+
+def _cluster_telegram_items(items: list[ClassifiedItem]) -> list[TelegramCluster]:
+    clusters: list[TelegramCluster] = []
+    for item in items:
+        matched = None
+        for cluster in clusters:
+            if _is_same_topic(item, cluster.representative):
+                matched = cluster
+                break
+        if matched:
+            matched.items.append(item)
+            if item.score > matched.representative.score:
+                matched.representative = item
+        else:
+            clusters.append(TelegramCluster(representative=item, items=[item]))
+    return clusters
+
+
+def _is_same_topic(left: ClassifiedItem, right: ClassifiedItem) -> bool:
+    if left.stage != right.stage:
+        return False
+
+    left_companies = set(_companies(left).split(", ")) - {""}
+    right_companies = set(_companies(right).split(", ")) - {""}
+    if left_companies and right_companies and left_companies.intersection(right_companies):
+        return True
+
+    left_tokens = _topic_tokens(left.item.title)
+    right_tokens = _topic_tokens(right.item.title)
+    if left_tokens and right_tokens:
+        overlap = left_tokens.intersection(right_tokens)
+        token_similarity = len(overlap) / max(len(left_tokens.union(right_tokens)), 1)
+        if token_similarity >= 0.42 and len(overlap) >= 2:
+            return True
+
+    return _bigram_similarity(left.item.title, right.item.title) >= 0.48
+
+
+def _topic_tokens(text: str) -> set[str]:
+    tokens = set()
+    for token in TITLE_TOKEN_RE.findall(text):
+        token = token.strip()
+        if len(token) < 2 or token in TOPIC_STOPWORDS:
+            continue
+        tokens.add(token.lower())
+    return tokens
+
+
+def _bigram_similarity(left: str, right: str) -> float:
+    left_text = re.sub(r"[^가-힣A-Za-z0-9]", "", left).lower()
+    right_text = re.sub(r"[^가-힣A-Za-z0-9]", "", right).lower()
+    if len(left_text) < 6 or len(right_text) < 6:
+        return 0.0
+    left_bigrams = {left_text[index : index + 2] for index in range(len(left_text) - 1)}
+    right_bigrams = {right_text[index : index + 2] for index in range(len(right_text) - 1)}
+    return len(left_bigrams.intersection(right_bigrams)) / max(len(left_bigrams.union(right_bigrams)), 1)
+
+
+def _unique_sources(items: list[ClassifiedItem]) -> list[str]:
+    sources: list[str] = []
+    seen: set[str] = set()
+    for item in items:
+        source = item.item.source
+        if source and source not in seen:
+            sources.append(source)
+            seen.add(source)
+    return sources
+
+
+def _item_to_dict(item: ClassifiedItem) -> dict[str, object]:
+    return {
+        "title": item.item.title,
+        "summary": item.summary,
+        "url": item.item.url,
+        "source": item.item.source,
+        "published_at": item.item.published_at.isoformat() if item.item.published_at else None,
+        "published_at_kst": item.item.published_at.astimezone(KST).isoformat() if item.item.published_at else None,
+        "origin": item.item.origin,
+        "companies": _companies(item).split(", ") if _companies(item) else [],
+        "stage": item.stage,
+        "sector": item.sector,
+        "confidence": item.confidence,
+        "score": item.score,
+        "needs_review": item.needs_review,
+        "tags": item.tags,
+    }
+
+
+def _companies(item: ClassifiedItem) -> str:
+    companies = item.item.metadata.get("companies") or []
+    if isinstance(companies, str):
+        return companies
+    return ", ".join(str(company) for company in companies if company)
+
+
+def _group_by_stage(items: list[ClassifiedItem]) -> dict[str, list[ClassifiedItem]]:
+    grouped: dict[str, list[ClassifiedItem]] = defaultdict(list)
+    for item in items:
+        grouped[item.stage].append(item)
+    for stage_items in grouped.values():
+        stage_items.sort(key=lambda value: value.score, reverse=True)
+    return grouped
+
+
+def _sector_counts(items: list[ClassifiedItem]) -> list[tuple[str, int]]:
+    counter = Counter(item.sector for item in items)
+    return counter.most_common()
+
+
+def _fmt_dt(value: datetime) -> str:
+    return value.strftime("%Y-%m-%d %H:%M")
+
+
+def _fmt_optional_dt(value: datetime | None) -> str:
+    if value is None:
+        return "확인 불가"
+    return f"{value.astimezone(KST).strftime('%Y-%m-%d %H:%M')} KST"
