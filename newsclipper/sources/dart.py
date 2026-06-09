@@ -1,0 +1,81 @@
+from __future__ import annotations
+
+import json
+import os
+import urllib.parse
+import urllib.request
+from datetime import date, datetime, time, timedelta, timezone
+
+from newsclipper.models import NewsItem
+
+
+DART_ENDPOINT = "https://opendart.fss.or.kr/api/list.json"
+KST = timezone(timedelta(hours=9))
+
+
+class DartClient:
+    def __init__(self, api_key: str | None = None) -> None:
+        self.api_key = api_key or os.environ.get("DART_API_KEY")
+
+    @property
+    def configured(self) -> bool:
+        return bool(self.api_key)
+
+    def fetch(
+        self,
+        start_date: date,
+        end_date: date,
+        report_keywords: list[str],
+        exclude_keywords: list[str] | None = None,
+    ) -> list[NewsItem]:
+        if not self.configured:
+            return []
+
+        params = urllib.parse.urlencode(
+            {
+                "crtfc_key": self.api_key,
+                "bgn_de": start_date.strftime("%Y%m%d"),
+                "end_de": end_date.strftime("%Y%m%d"),
+                "page_count": 100,
+            }
+        )
+        request = urllib.request.Request(f"{DART_ENDPOINT}?{params}")
+        with urllib.request.urlopen(request, timeout=20) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+
+        rows = payload.get("list") or []
+        items: list[NewsItem] = []
+        excludes = exclude_keywords or []
+        for row in rows:
+            report_name = row.get("report_nm", "")
+            normalized_name = report_name.replace(" ", "")
+            if any(keyword.replace(" ", "") in normalized_name for keyword in excludes):
+                continue
+            if not any(keyword in report_name for keyword in report_keywords):
+                continue
+            received = _parse_dart_date(row.get("rcept_dt"))
+            receipt_no = row.get("rcept_no", "")
+            url = f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={receipt_no}" if receipt_no else "https://dart.fss.or.kr/"
+            title = f"{row.get('corp_name', '').strip()} - {report_name.strip()}".strip(" -")
+            items.append(
+                NewsItem(
+                    title=title,
+                    url=url,
+                    source="OpenDART",
+                    published_at=received,
+                    raw_snippet=report_name,
+                    origin="dart",
+                    metadata={"corp_code": row.get("corp_code"), "receipt_no": receipt_no},
+                )
+            )
+        return items
+
+
+def _parse_dart_date(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    try:
+        parsed = datetime.strptime(value, "%Y%m%d").date()
+    except ValueError:
+        return None
+    return datetime.combine(parsed, time.min, tzinfo=KST)
