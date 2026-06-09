@@ -34,6 +34,7 @@ def _send_one_message(text: str, bot_token: str, target_chat_id: str) -> dict:
         {
             "chat_id": target_chat_id,
             "text": text,
+            "parse_mode": "HTML",
             "disable_web_page_preview": "true",
         }
     ).encode("utf-8")
