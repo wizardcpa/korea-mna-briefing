@@ -106,6 +106,26 @@ class PipelineTest(unittest.TestCase):
                 "[주요공시] HD현대중공업, 태성, 씨케이솔루션, 미래산업, SK스퀘어",
                 "여러 상장사의 장 마감 후 주요공시를 한꺼번에 정리한 기사다.",
             ),
+            (
+                "[가보니] 맥주 칸에 채워진 보리차…홈플러스도, 익스프레스도 매대 텅",
+                "홈플러스 매대 상황과 영업 현장을 둘러본 기사다.",
+            ),
+            (
+                "카카오 준신위 'AI 윤리'로 신뢰 회복 '승부수'",
+                "AI 윤리 원칙과 준법 감시 관련 기사다.",
+            ),
+            (
+                "IMA는 달리는데 CEO는 아직…NH투자증권 '투톱' 인선 지연, 왜?",
+                "CEO 인선 지연과 조직 운영 관련 기사다.",
+            ),
+            (
+                "가업승계 세제, 혜택보다 무거운 사후관리 부담",
+                "가업승계 세제와 사후관리 부담을 설명하는 정책 기사다.",
+            ),
+            (
+                "일본 주총 덮친 행동주의…올해 주주제안 139건",
+                "일본 주총과 행동주의 흐름을 다룬 해외 일반 기사다.",
+            ),
         ]
         for title, snippet in examples:
             item = NewsItem(
@@ -117,6 +137,34 @@ class PipelineTest(unittest.TestCase):
             )
             classified = classify_item(item, queries)
             self.assertFalse(is_relevant(item, classified), title)
+
+    def test_ipo_and_spac_news_stay_relevant(self) -> None:
+        queries = load_queries()
+        examples = [
+            (
+                "오픈AI, 비밀리에 상장 신청서 제출…유출될 바엔 먼저 공개",
+                "오픈AI가 IPO를 위한 상장 신청서를 제출했다.",
+            ),
+            (
+                "깨진 '공모주=따따블' 공식…IPO 후발 주자 초긴장",
+                "IPO 시장과 공모주 흐름을 분석한 기사다.",
+            ),
+            (
+                "한빛로보틱스, 하나스팩과 스팩합병 예비심사 통과",
+                "스팩 합병을 통한 코스닥 상장 절차가 진행 중이다.",
+            ),
+        ]
+        for title, snippet in examples:
+            item = NewsItem(
+                title=title,
+                url="https://example.com/ipo",
+                source="example.com",
+                raw_snippet=snippet,
+                origin="naver_news",
+            )
+            classified = classify_item(item, queries)
+            self.assertEqual(classified.stage, "스타트업/VC", title)
+            self.assertTrue(is_relevant(item, classified), title)
 
     def test_governance_and_succession_get_separate_section(self) -> None:
         item = NewsItem(
@@ -164,7 +212,7 @@ class PipelineTest(unittest.TestCase):
         queries = load_queries()
         items = [
             NewsItem(
-                title="KDB생명 매각…한투·태광에 생보 3곳까지 참전",
+                title="KDB생명 매각 본입찰…한투·태광에 생보 3곳까지 참전",
                 url="https://example.com/kdb-1",
                 source="example.com",
                 raw_snippet="KDB생명 매각 본입찰에 복수 원매자가 참여했다.",
@@ -181,9 +229,69 @@ class PipelineTest(unittest.TestCase):
         classified = [classify_item(item, queries) for item in items]
         briefing = Briefing(generated_at=datetime(2026, 6, 8, 9, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
-        self.assertIn("유사 보도 1건 묶음", text)
+        self.assertIn("유사 보도 1건", text)
+        self.assertIn("추가:", text)
         self.assertIn("https://example.com/kdb-1", text)
         self.assertIn("https://example.com/kdb-2", text)
+
+    def test_telegram_omits_top_items_from_section_lists(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="청호나이스, 칼라일에 지분 전량 매각…1조원대 본계약 체결",
+                url="https://example.com/top",
+                source="example.com",
+                raw_snippet="청호나이스 지분 전량 매각 본계약이 체결됐다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="KDB생명 매각 본입찰에 원매자 3곳 참여",
+                url="https://example.com/section",
+                source="example.com",
+                raw_snippet="KDB생명 매각 본입찰에 복수 원매자가 참여했다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        briefing = Briefing(generated_at=datetime(2026, 6, 8, 9, tzinfo=timezone.utc), items=classified, top_items=[classified[0]])
+        text = render_telegram(briefing)
+        self.assertEqual(text.count("청호나이스, 칼라일에 지분 전량 매각"), 1)
+        self.assertIn("KDB생명 매각 본입찰", text)
+
+    def test_generic_succession_editorials_are_not_relevant(self) -> None:
+        queries = load_queries()
+        item = NewsItem(
+            title="[사설] 중소기업 승계, '가업' 넘어 '기업'으로 가야한다",
+            url="https://example.com/editorial",
+            source="example.com",
+            raw_snippet="일본 사례와 승계 제도 개선 필요성을 다룬 사설이다.",
+            origin="naver_news",
+        )
+        classified = classify_item(item, queries)
+        self.assertFalse(is_relevant(item, classified))
+
+    def test_unrelated_governance_articles_are_not_clustered_by_generic_succession_terms(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="빙그레, 오너 2세 중심 지배구조 개편 속도",
+                url="https://example.com/binggrae",
+                source="example.com",
+                raw_snippet="빙그레 경영권 승계와 지배구조 개편 흐름을 다뤘다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="퍼시스그룹, 일룸홀딩스 중심 승계 구도 주목",
+                url="https://example.com/fursys",
+                source="example2.com",
+                raw_snippet="퍼시스그룹 지배구조와 오너 2세 승계 구도를 분석했다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        briefing = Briefing(generated_at=datetime(2026, 6, 8, 9, tzinfo=timezone.utc), items=classified, top_items=[])
+        text = render_telegram(briefing)
+        self.assertNotIn("유사 보도", text)
 
 
 if __name__ == "__main__":
