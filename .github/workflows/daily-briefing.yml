@@ -1,6 +1,7 @@
 name: Daily Korean M&A Briefing
 
 on:
+  # Temporary smoke-test trigger. Remove after this GitHub Actions verification run.
   push:
     branches:
       - main
