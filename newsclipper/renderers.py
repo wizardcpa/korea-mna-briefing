@@ -16,6 +16,10 @@ KST = timezone(timedelta(hours=9))
 TELEGRAM_SECTION_LIMIT = 10
 TITLE_TOKEN_RE = re.compile(r"[가-힣A-Za-z0-9&]+")
 TOPIC_STOPWORDS = {
+    "사설",
+    "칼럼",
+    "기고",
+    "오피니언",
     "단독",
     "속보",
     "인수",
@@ -41,7 +45,32 @@ TOPIC_STOPWORDS = {
     "가능성",
     "대상",
     "이번",
+    "기업",
+    "중소기업",
+    "승계",
+    "가업",
+    "사례",
+    "일본",
+    "수익성",
+    "지원",
+    "성장",
+    "활성화",
+    "IPO",
+    "ipo",
+    "상장",
+    "공모주",
+    "스팩",
+    "SPAC",
+    "spac",
+    "청약",
+    "흥행",
+    "최대",
+    "규모",
+    "예상",
+    "주식",
+    "투자자",
 }
+GENERIC_COMPANY_TOKENS = {"시장", "투자자", "공모", "상장", "증시", "자금", "영향", "예상", "정부", "업계"}
 
 
 @dataclass(slots=True)
@@ -109,8 +138,9 @@ def render_telegram(briefing: Briefing) -> str:
         lines.extend(_telegram_item_lines(item, idx=idx, include_stage=True))
     lines.append("")
     grouped = _group_by_stage(briefing.items)
+    top_item_keys = {_item_key(item) for item in briefing.top_items}
     for section in SECTION_ORDER:
-        section_items = grouped.get(section, [])
+        section_items = [item for item in grouped.get(section, []) if _item_key(item) not in top_item_keys]
         if not section_items:
             continue
         clusters = _cluster_telegram_items(section_items)
@@ -248,10 +278,12 @@ def _telegram_cluster_lines(cluster: TelegramCluster, idx: int, include_stage: b
         return lines
 
     extras = cluster.items[1:]
-    extra_sources = _unique_sources(extras)
-    lines.insert(-1, f"- 유사 보도 {len(extras)}건 묶음: {', '.join(extra_sources[:5])}")
+    lines = lines[:-1]
+    lines.append(f"- 유사 보도 {len(extras)}건")
     for extra in extras[:2]:
-        lines.insert(-1, f"  추가 링크({extra.item.source}): {extra.item.url}")
+        lines.append(f"  추가: {extra.item.title} ({extra.item.source})")
+        lines.append(f"  {extra.item.url}")
+    lines.append("")
     return lines
 
 
@@ -276,20 +308,24 @@ def _is_same_topic(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     if left.stage != right.stage:
         return False
 
-    left_companies = set(_companies(left).split(", ")) - {""}
-    right_companies = set(_companies(right).split(", ")) - {""}
-    if left_companies and right_companies and left_companies.intersection(right_companies):
-        return True
+    left_companies = set(_companies(left).split(", ")) - {""} - GENERIC_COMPANY_TOKENS
+    right_companies = set(_companies(right).split(", ")) - {""} - GENERIC_COMPANY_TOKENS
 
     left_tokens = _topic_tokens(left.item.title)
     right_tokens = _topic_tokens(right.item.title)
+    overlap = left_tokens.intersection(right_tokens)
+    token_similarity = 0.0
     if left_tokens and right_tokens:
-        overlap = left_tokens.intersection(right_tokens)
         token_similarity = len(overlap) / max(len(left_tokens.union(right_tokens)), 1)
-        if token_similarity >= 0.42 and len(overlap) >= 2:
+    if left_companies and right_companies and left_companies.intersection(right_companies):
+        if len(overlap) >= 1 or _shared_deal_signal(left.item.title, right.item.title):
             return True
+        return _bigram_similarity(left.item.title, right.item.title) >= 0.42
 
-    return _bigram_similarity(left.item.title, right.item.title) >= 0.48
+    if token_similarity >= 0.50 and len(overlap) >= 2:
+        return True
+
+    return len(overlap) >= 1 and _bigram_similarity(left.item.title, right.item.title) >= 0.56
 
 
 def _topic_tokens(text: str) -> set[str]:
@@ -302,6 +338,23 @@ def _topic_tokens(text: str) -> set[str]:
     return tokens
 
 
+def _shared_deal_signal(left: str, right: str) -> bool:
+    signal_groups = [
+        {"인수", "품었다", "품어", "인수전"},
+        {"매각", "팔린다", "판다"},
+        {"합병", "스팩합병", "합병상장"},
+        {"상장", "IPO", "기업공개", "공모주", "스팩"},
+        {"우선협상", "본입찰", "예비입찰", "실사"},
+        {"승계", "상속", "지배구조", "경영권"},
+    ]
+    for group in signal_groups:
+        left_has = any(term.lower() in left.lower() for term in group)
+        right_has = any(term.lower() in right.lower() for term in group)
+        if left_has and right_has:
+            return True
+    return False
+
+
 def _bigram_similarity(left: str, right: str) -> float:
     left_text = re.sub(r"[^가-힣A-Za-z0-9]", "", left).lower()
     right_text = re.sub(r"[^가-힣A-Za-z0-9]", "", right).lower()
@@ -312,15 +365,11 @@ def _bigram_similarity(left: str, right: str) -> float:
     return len(left_bigrams.intersection(right_bigrams)) / max(len(left_bigrams.union(right_bigrams)), 1)
 
 
-def _unique_sources(items: list[ClassifiedItem]) -> list[str]:
-    sources: list[str] = []
-    seen: set[str] = set()
-    for item in items:
-        source = item.item.source
-        if source and source not in seen:
-            sources.append(source)
-            seen.add(source)
-    return sources
+def _item_key(item: ClassifiedItem) -> str:
+    url = item.item.url.strip().lower()
+    if url:
+        return url
+    return re.sub(r"[^가-힣A-Za-z0-9]", "", item.item.title).lower()
 
 
 def _item_to_dict(item: ClassifiedItem) -> dict[str, object]:
