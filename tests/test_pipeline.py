@@ -1,0 +1,186 @@
+from __future__ import annotations
+
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from newsclipper.cli import _resolve_output_dir, _resolve_since_hours
+from newsclipper.classifier import classify_item, is_relevant
+from newsclipper.config import load_queries
+from newsclipper.models import Briefing, NewsItem
+from newsclipper.pipeline import run_pipeline
+from newsclipper.renderers import render_telegram
+
+
+class PipelineTest(unittest.TestCase):
+    def test_sample_pipeline_outputs_files(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            briefing, outputs = run_pipeline(mode="sample", out_dir=Path(tmp))
+            self.assertGreaterEqual(len(briefing.items), 4)
+            self.assertEqual(len(briefing.top_items), 3)
+            self.assertIn("companies", briefing.top_items[0].item.metadata)
+            for path in outputs.values():
+                self.assertTrue(path.exists())
+                self.assertGreater(path.stat().st_size, 0)
+
+    def test_telegram_output_includes_links_for_section_items(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            _, outputs = run_pipeline(mode="sample", out_dir=Path(tmp))
+            text = outputs["telegram"].read_text(encoding="utf-8")
+            self.assertIn("https://example.com/consumer-1", text)
+            self.assertIn("출처 example.com", text)
+            self.assertNotIn("[전체 목록]", text)
+            self.assertNotIn("briefing.html", text)
+            self.assertNotIn("[확인 필요]", text)
+
+    def test_spac_merger_is_not_regulatory_just_because_of_review_word(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            briefing, _ = run_pipeline(mode="sample", out_dir=Path(tmp))
+            target = next(item for item in briefing.items if "스토리캔버스" in item.item.title)
+            self.assertEqual(target.stage, "스타트업/VC")
+
+    def test_general_contract_is_not_confirmed_deal(self) -> None:
+        item = NewsItem(
+            title="미래에셋증권, 싱가포르 증권사와 외국인 통합계좌 계약 체결",
+            url="https://example.com/not-ma",
+            source="example.com",
+            raw_snippet="일반 계좌 서비스 계약 체결 건이다.",
+            origin="naver_news",
+        )
+        classified = classify_item(item, load_queries())
+        self.assertNotEqual(classified.stage, "확정 딜/공시")
+
+    def test_failed_deal_is_separate_from_confirmed_deal(self) -> None:
+        item = NewsItem(
+            title="'매각 불발' 핀텔, 벌점 부담 여전",
+            url="https://example.com/failed",
+            source="example.com",
+            raw_snippet="공시 이후 매각 불발에 따른 후속 영향이 이어지고 있다.",
+            origin="naver_news",
+        )
+        classified = classify_item(item, load_queries())
+        self.assertEqual(classified.stage, "딜 무산/후속")
+        self.assertLess(classified.score, 65)
+
+    def test_company_extractor_avoids_long_non_company_phrases(self) -> None:
+        item = NewsItem(
+            title="고려아연 거버넌스 최상위 수준, 영풍은 운영 논란",
+            url="https://example.com/governance",
+            source="example.com",
+            raw_snippet="공개매수 이후 거버넌스 평가에 대한 기사다.",
+            origin="naver_news",
+        )
+        classified = classify_item(item, load_queries())
+        self.assertNotIn("고려아연 거버넌스 최상위 수준", classified.item.metadata.get("companies", []))
+        self.assertIn("영풍", classified.item.metadata.get("companies", []))
+
+    def test_obvious_non_ma_noise_is_not_relevant(self) -> None:
+        queries = load_queries()
+        examples = [
+            (
+                "컬리 '6월 원더컬리' 열고 최대 63% 할인, 오는 15일까지",
+                "컬리가 할인 행사를 진행한다.",
+            ),
+            (
+                "[특징주] 동원개발, 부산도시공사와 2315억 수주 계약에도 약세",
+                "수주 계약에도 주가가 약세다.",
+            ),
+            (
+                "재생에너지 허가권 확대 … 통합특별시 에너지 자치 초읽기",
+                "재생에너지 허가권 관련 정책 기사다.",
+            ),
+            (
+                "'대왕고래' 부활하나…BP와 손잡고 에너지 안보 재도전",
+                "동해 심해가스전 공동 개발 우선협상대상자 선정 기사다.",
+            ),
+            (
+                "구다이글로벌, 구창근 공동대표 선임…상장 준비 속 체제 정비",
+                "대표 선임과 상장 준비 관련 기사다.",
+            ),
+            (
+                "이강일 의원, 신용한 충북도지사 인수위원장 맡아",
+                "충북도지사 인수위원장 인선 기사다.",
+            ),
+        ]
+        for title, snippet in examples:
+            item = NewsItem(
+                title=title,
+                url="https://example.com/noise",
+                source="example.com",
+                raw_snippet=snippet,
+                origin="naver_news",
+            )
+            classified = classify_item(item, queries)
+            self.assertFalse(is_relevant(item, classified), title)
+
+    def test_governance_and_succession_get_separate_section(self) -> None:
+        item = NewsItem(
+            title="후계자보다 성장판 먼저 만들었다…김호연이 설계한 빙그레 미래",
+            url="https://example.com/governance",
+            source="example.com",
+            raw_snippet="오너 승계와 경영전략 관련 기사다.",
+            origin="naver_news",
+        )
+        classified = classify_item(item, load_queries())
+        self.assertEqual(classified.stage, "지배구조/승계")
+        self.assertTrue(is_relevant(item, classified))
+
+    def test_full_stake_sale_stays_in_ma_section(self) -> None:
+        examples = [
+            "청호나이스, 칼라일에 지분 전량 매각…1조원대 본계약 체결",
+            "칼라일, 청호나이스 1조원에 품었다…오너 일가 지분 전량 인수",
+            "PEF 칼라일, 청호나이스 인수계약 체결",
+        ]
+        for title in examples:
+            item = NewsItem(
+                title=title,
+                url="https://example.com/sale",
+                source="example.com",
+                raw_snippet="청호나이스 지분 거래 본계약이 체결됐다.",
+                origin="naver_news",
+            )
+            classified = classify_item(item, load_queries())
+            self.assertEqual(classified.stage, "확정 딜/공시", title)
+            self.assertTrue(is_relevant(item, classified), title)
+
+    def test_archive_output_dir_uses_daily_folder(self) -> None:
+        path = _resolve_output_dir("output", "archive")
+        self.assertEqual(path.parent.name, "archive")
+        self.assertRegex(path.name, r"^\d{4}-\d{2}-\d{2}$")
+
+    def test_auto_since_hours_uses_weekend_rollup_on_monday(self) -> None:
+        kst = timezone(timedelta(hours=9))
+        monday = datetime(2026, 6, 8, 9, 0, tzinfo=kst)
+        tuesday = datetime(2026, 6, 9, 9, 0, tzinfo=kst)
+        self.assertEqual(_resolve_since_hours("auto", monday), 72)
+        self.assertEqual(_resolve_since_hours("auto", tuesday), 24)
+
+    def test_telegram_clusters_similar_news(self) -> None:
+        queries = load_queries()
+        items = [
+            NewsItem(
+                title="KDB생명 매각…한투·태광에 생보 3곳까지 참전",
+                url="https://example.com/kdb-1",
+                source="example.com",
+                raw_snippet="KDB생명 매각 본입찰에 복수 원매자가 참여했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="KDB생명 인수전 달아오른다…한투·태광 참전",
+                url="https://example.com/kdb-2",
+                source="example2.com",
+                raw_snippet="KDB생명 인수전이 본격화되며 보험업계 관심이 커지고 있다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in items]
+        briefing = Briefing(generated_at=datetime(2026, 6, 8, 9, tzinfo=timezone.utc), items=classified, top_items=[])
+        text = render_telegram(briefing)
+        self.assertIn("유사 보도 1건 묶음", text)
+        self.assertIn("https://example.com/kdb-1", text)
+        self.assertIn("https://example.com/kdb-2", text)
+
+
+if __name__ == "__main__":
+    unittest.main()
