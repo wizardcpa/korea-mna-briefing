@@ -102,6 +102,10 @@ class PipelineTest(unittest.TestCase):
                 "이강일 의원, 신용한 충북도지사 인수위원장 맡아",
                 "충북도지사 인수위원장 인선 기사다.",
             ),
+            (
+                "[주요공시] HD현대중공업, 태성, 씨케이솔루션, 미래산업, SK스퀘어",
+                "여러 상장사의 장 마감 후 주요공시를 한꺼번에 정리한 기사다.",
+            ),
         ]
         for title, snippet in examples:
             item = NewsItem(
