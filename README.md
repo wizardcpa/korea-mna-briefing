@@ -1,0 +1,128 @@
+# 한국 M&A 뉴스 클리핑
+
+한국 M&A, 투자, 기업결합, 스타트업/VC 뉴스를 매일 아침 브리핑하기 위한 수집·분류·출력 파이프라인입니다.
+
+이 프로젝트의 전제는 간단합니다. **100% 누락 없는 M&A 뉴스 수집은 보장할 수 없습니다.** 대신 공식 소스, 포털 뉴스 검색, 전문매체 감시를 계층화하고, 각 아이템에 신뢰도와 확인 상태를 붙여 판단 가능하게 만듭니다.
+
+## 목표 출력
+
+- 매일 08:00 KST 기준 브리핑
+- 핵심 3건과 전체 후보 목록 분리
+- 확정 딜, 진행 중 딜, 스타트업/VC, 공정위/규제, 확인 필요 항목 분리
+- 원문 기사 문장 복붙 대신 자체 요약과 링크 중심 출력
+- Markdown, HTML, Telegram 텍스트 동시 생성
+
+## 구조
+
+```text
+config/
+  queries.json       검색어, 섹터 태그, 분류 키워드
+  sources.json       소스 계층과 운영 정책
+newsclipper/
+  cli.py             실행 진입점
+  pipeline.py        수집 -> 중복 제거 -> 분류 -> 렌더링
+  classifier.py      M&A 관련성, 섹터, 단계, 신뢰도 판정
+  dedupe.py          URL/제목 기반 중복 제거
+  renderers.py       Markdown/HTML/Telegram 출력
+  sources/
+    naver.py         네이버 뉴스검색 API
+    dart.py          OpenDART 공시검색 API
+tests/
+  test_pipeline.py   샘플 데이터 기반 기본 검증
+```
+
+## 빠른 실행
+
+현재 작업공간에서는 시스템 PATH에 Python이 잡혀 있지 않을 수 있습니다. Codex 번들 Python을 사용할 수 있습니다.
+
+```powershell
+& "C:\Users\yhjoo\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" -m newsclipper.cli --mode sample --out output
+```
+
+실행 후 다음 파일이 생성됩니다.
+
+```text
+output/briefing.md
+output/briefing.html
+output/telegram.txt
+output/briefing.json
+```
+
+## 라이브 수집 실행
+
+`.env.example`을 참고해 환경변수를 설정합니다.
+
+```powershell
+$env:NAVER_CLIENT_ID="..."
+$env:NAVER_CLIENT_SECRET="..."
+$env:DART_API_KEY="..."
+& "C:\Users\yhjoo\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" -m newsclipper.cli --mode live --out output
+```
+
+또는 `.env.example`을 복사해 `.env`를 만들 수 있습니다. `.env`는 `.gitignore`에 포함되어 있어 배포물에 넣지 않는 것을 원칙으로 합니다.
+
+키를 직접 파일에 붙여넣기 싫으면 설정 스크립트로 입력할 수 있습니다.
+
+```powershell
+.\scripts\setup_env.ps1
+```
+
+네이버 API만 있어도 뉴스 레이더는 동작합니다. DART 키가 있으면 공시 기반 확정 딜 탐지가 추가됩니다. 라이브 모드는 네이버 또는 DART 키가 하나도 없으면 빈 결과물을 만들지 않고 실패합니다.
+
+텔레그램 발송 환경변수가 있으면 다음처럼 보낼 수 있습니다.
+
+```powershell
+$env:TELEGRAM_BOT_TOKEN="..."
+$env:TELEGRAM_CHAT_ID="..."
+& "C:\Users\yhjoo\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" -m newsclipper.cli --mode live --out output --send-telegram
+```
+
+`TELEGRAM_CHAT_ID`를 모르면 봇에게 먼저 아무 메시지나 보낸 뒤 다음 스크립트를 실행합니다.
+
+```powershell
+.\scripts\get_telegram_chat_id.ps1
+```
+
+이메일 발송은 SMTP 환경변수가 필요합니다. Gmail을 쓰는 경우 일반 비밀번호가 아니라 앱 비밀번호가 필요할 수 있습니다.
+
+```powershell
+$env:EMAIL_SMTP_HOST="smtp.gmail.com"
+$env:EMAIL_SMTP_PORT="587"
+$env:EMAIL_SMTP_USERNAME="you@example.com"
+$env:EMAIL_SMTP_PASSWORD="..."
+$env:EMAIL_FROM="you@example.com"
+$env:EMAIL_TO="you@example.com"
+& "C:\Users\yhjoo\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" -m newsclipper.cli --mode live --out output --send-email
+```
+
+매일 운영용으로는 날짜별 아카이브를 권장합니다.
+
+```powershell
+.\scripts\run_daily.ps1
+```
+
+이 스크립트는 `archive/YYYY-MM-DD/` 아래에 결과물을 저장하고, 텔레그램 발송을 시도합니다. 이메일 발송은 사용자가 다시 켜기 전까지 운영 자동화에서 제외합니다.
+
+자동 실행 룰은 다음과 같습니다.
+
+- 월요일 08:00 KST: 최근 72시간 수집
+- 화~금 08:00 KST: 최근 24시간 수집
+- 토~일: 실행하지 않음
+
+## 운영 원칙
+
+- 유료기사의 제목과 공개 패시지는 내부 탐지 신호로만 사용합니다.
+- 외부 배포물에는 원문 문장 2~3줄을 그대로 싣지 않습니다.
+- 공시, 공정위, 회사 보도자료로 교차 확인된 건만 `신뢰도 높음`으로 올립니다.
+- 단독 보도, 매각설, 출처 1개뿐인 내용은 `확인 필요` 또는 `보도 기반`으로 표시합니다.
+- 공개 사이트, 블로그, 뉴스레터로 확장할 경우 뉴스저작권 라이선스를 별도 검토합니다.
+
+## 중간 수정 지점
+
+완성형으로 만들되, 아래 지점은 운영 중 계속 조정합니다.
+
+1. 검색어: 누락/노이즈에 따라 `config/queries.json` 수정
+2. 섹터 태그: 실제 딜 분포에 따라 섹터 키워드 보강
+3. 중요도 점수: 너무 많은/적은 핵심 3건이 나오면 가중치 조정
+4. 배포 포맷: 텔레그램, 블로그, 웹 아카이브 중 우선순위 조정
+5. 전문매체 감시: 네이버 API 누락이 확인되는 매체부터 보완
