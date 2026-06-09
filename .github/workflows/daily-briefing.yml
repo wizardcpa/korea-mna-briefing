@@ -1,12 +1,6 @@
 name: Daily Korean M&A Briefing
 
 on:
-  # Temporary smoke-test trigger. Remove after this GitHub Actions verification run.
-  push:
-    branches:
-      - main
-    paths:
-      - ".github/workflows/daily-briefing.yml"
   # GitHub Actions schedules use UTC. 23:00 UTC on Sun-Thu is 08:00 KST on Mon-Fri.
   schedule:
     - cron: "0 23 * * 0-4"
