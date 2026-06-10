@@ -34,7 +34,7 @@ jobs:
       - name: Check required secrets
         run: |
           missing=0
-          for name in NAVER_CLIENT_ID NAVER_CLIENT_SECRET TELEGRAM_BOT_TOKEN; do
+          for name in NAVER_CLIENT_ID NAVER_CLIENT_SECRET TELEGRAM_BOT_TOKEN DART_API_KEY; do
             if [ -z "${!name}" ]; then
               echo "Missing required secret: $name"
               missing=1
