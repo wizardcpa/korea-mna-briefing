@@ -39,6 +39,23 @@
     "top_items": 3,
     "show_all_candidates": true,
     "separate_low_confidence": true
-  }
+  },
+  "direct_sources": [
+    {
+      "name": "thevc",
+      "label": "TheVC 투자/M&A",
+      "url": "https://thevc.kr/",
+      "type": "thevc",
+      "enabled": false,
+      "max_items": 12
+    },
+    {
+      "name": "venturesquare",
+      "label": "VentureSquare",
+      "url": "https://www.venturesquare.net/",
+      "type": "venturesquare",
+      "enabled": true,
+      "max_items": 12
+    }
+  ]
 }
-
