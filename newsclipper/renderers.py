@@ -12,7 +12,18 @@ from newsclipper.models import Briefing, ClassifiedItem
 
 
 CROSS_BORDER_SECTION = "해외 PE/크로스보더"
-SECTION_ORDER = ["확정 딜/공시", "진행 중 딜/매각설", CROSS_BORDER_SECTION, "딜 무산/후속", "스타트업/VC", "공정위/규제", "지배구조/승계", "확인 필요"]
+STRATEGIC_INVESTMENT_SECTION = "전략적 투자/소수지분"
+SECTION_ORDER = [
+    "확정 딜/공시",
+    "진행 중 딜/매각설",
+    CROSS_BORDER_SECTION,
+    STRATEGIC_INVESTMENT_SECTION,
+    "딜 무산/후속",
+    "스타트업/VC",
+    "공정위/규제",
+    "지배구조/승계",
+    "확인 필요",
+]
 KST = timezone(timedelta(hours=9))
 TELEGRAM_SECTION_LIMIT = 10
 TITLE_TOKEN_RE = re.compile(r"[가-힣A-Za-z0-9&]+")
@@ -503,10 +514,14 @@ def _telegram_stage_parts(item: ClassifiedItem) -> list[str]:
     return [item.stage]
 
 
-def _display_section(item: ClassifiedItem) -> str:
+def display_section(item: ClassifiedItem) -> str:
     if _is_cross_border_item(item):
         return CROSS_BORDER_SECTION
     return item.stage
+
+
+def _display_section(item: ClassifiedItem) -> str:
+    return display_section(item)
 
 
 def _is_cross_border_item(item: ClassifiedItem) -> bool:
