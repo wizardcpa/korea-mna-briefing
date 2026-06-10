@@ -4,6 +4,7 @@ import json
 import os
 import urllib.parse
 import urllib.request
+import re
 from datetime import date, datetime, time, timedelta, timezone
 
 from newsclipper.models import NewsItem
@@ -48,10 +49,10 @@ class DartClient:
         excludes = exclude_keywords or []
         for row in rows:
             report_name = row.get("report_nm", "")
-            normalized_name = report_name.replace(" ", "")
-            if any(keyword.replace(" ", "") in normalized_name for keyword in excludes):
+            normalized_name = _normalize_report_name(report_name)
+            if any(_normalize_report_name(keyword) in normalized_name for keyword in excludes):
                 continue
-            if not any(keyword in report_name for keyword in report_keywords):
+            if not any(_normalize_report_name(keyword) in normalized_name for keyword in report_keywords):
                 continue
             received = _parse_dart_date(row.get("rcept_dt"))
             receipt_no = row.get("rcept_no", "")
@@ -78,4 +79,8 @@ def _parse_dart_date(value: str | None) -> datetime | None:
         parsed = datetime.strptime(value, "%Y%m%d").date()
     except ValueError:
         return None
-    return datetime.combine(parsed, time.min, tzinfo=KST)
+    return datetime.combine(parsed, time.max.replace(microsecond=0), tzinfo=KST)
+
+
+def _normalize_report_name(value: str) -> str:
+    return re.sub(r"[\sㆍ·()\[\]{}_-]+", "", value).lower()
