@@ -7,9 +7,10 @@ from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries, load_sources
 from newsclipper.dedupe import dedupe_items
 from newsclipper.models import Briefing, NewsItem
-from newsclipper.renderers import write_outputs
+from newsclipper.renderers import display_section, write_outputs
 from newsclipper.sample_data import sample_items
 from newsclipper.sources.dart import DartClient
+from newsclipper.sources.direct import DirectSourceClient
 from newsclipper.sources.naver import NaverNewsClient
 
 
@@ -24,7 +25,7 @@ def run_pipeline(mode: str, out_dir: str | Path, since_hours: int = 24, max_per_
     if mode == "sample":
         raw_items = sample_items()
     elif mode == "live":
-        raw_items = collect_live_items(queries, since_hours=since_hours, max_per_query=max_per_query)
+        raw_items = collect_live_items(queries, sources, since_hours=since_hours, max_per_query=max_per_query)
     else:
         raise ValueError("mode must be 'sample' or 'live'")
 
@@ -36,13 +37,14 @@ def run_pipeline(mode: str, out_dir: str | Path, since_hours: int = 24, max_per_
     relevant.sort(key=lambda value: (value.score, value.item.published_at or datetime.min.replace(tzinfo=timezone.utc)), reverse=True)
 
     top_count = int(sources.get("output_policy", {}).get("top_items", 3))
-    briefing = Briefing(generated_at=now, items=relevant, top_items=relevant[:top_count])
+    briefing = Briefing(generated_at=now, items=relevant, top_items=_select_top_items(relevant, top_count))
     outputs = write_outputs(briefing, Path(out_dir))
     return briefing, outputs
 
 
-def collect_live_items(queries: dict, since_hours: int, max_per_query: int) -> list[NewsItem]:
+def collect_live_items(queries: dict, sources: dict | None = None, since_hours: int = 24, max_per_query: int = 50) -> list[NewsItem]:
     items: list[NewsItem] = []
+    sources = sources or {}
     naver = NaverNewsClient()
     if naver.configured:
         for query in queries.get("naver_queries", []):
@@ -60,6 +62,25 @@ def collect_live_items(queries: dict, since_hours: int, max_per_query: int) -> l
                         metadata={"query": query},
                     )
                 )
+
+    direct = DirectSourceClient()
+    for source_config in sources.get("direct_sources", []):
+        if not source_config.get("enabled", True):
+            continue
+        try:
+            items.extend(direct.fetch(source_config))
+        except Exception as exc:
+            items.append(
+                NewsItem(
+                    title=f"직접 소스 수집 실패: {source_config.get('label') or source_config.get('name')}",
+                    url=str(source_config.get("url") or ""),
+                    source="system",
+                    published_at=datetime.now(timezone.utc),
+                    raw_snippet=str(exc),
+                    origin="system_error",
+                    metadata={"direct_source": source_config.get("name", "")},
+                )
+            )
 
     dart = DartClient()
     if dart.configured:
@@ -86,3 +107,55 @@ def collect_live_items(queries: dict, since_hours: int, max_per_query: int) -> l
                 )
             )
     return items
+
+
+def _select_top_items(items: list, top_count: int) -> list:
+    if top_count <= 0:
+        return []
+    selected = []
+    selected_keys: set[str] = set()
+    section_caps = {"공정위/규제": 1, "지배구조/승계": 1}
+    section_counts: dict[str, int] = {}
+    preferred_sections = ["확정 딜/공시", "진행 중 딜/매각설", "해외 PE/크로스보더", "전략적 투자/소수지분", "스타트업/VC"]
+
+    for section in preferred_sections:
+        candidate = _first_available(items, selected_keys, section=section, section_counts=section_counts, section_caps=section_caps)
+        if candidate:
+            _append_top_item(selected, selected_keys, section_counts, candidate)
+            if len(selected) >= top_count:
+                return selected
+
+    for item in items:
+        if len(selected) >= top_count:
+            break
+        section = display_section(item)
+        if _item_key(item) in selected_keys:
+            continue
+        if section_counts.get(section, 0) >= section_caps.get(section, top_count):
+            continue
+        _append_top_item(selected, selected_keys, section_counts, item)
+    return selected
+
+
+def _first_available(items: list, selected_keys: set[str], section: str, section_counts: dict[str, int], section_caps: dict[str, int]):
+    for item in items:
+        if _item_key(item) in selected_keys:
+            continue
+        item_section = display_section(item)
+        if item_section != section:
+            continue
+        if section_counts.get(item_section, 0) >= section_caps.get(item_section, 999):
+            continue
+        return item
+    return None
+
+
+def _append_top_item(selected: list, selected_keys: set[str], section_counts: dict[str, int], item) -> None:
+    selected.append(item)
+    selected_keys.add(_item_key(item))
+    section = display_section(item)
+    section_counts[section] = section_counts.get(section, 0) + 1
+
+
+def _item_key(item) -> str:
+    return (item.item.url or item.item.title).strip().lower()
