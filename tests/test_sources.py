@@ -7,6 +7,7 @@ from datetime import timezone
 from unittest.mock import patch
 
 from newsclipper.sources.dart import _parse_dart_date
+from newsclipper.sources.direct import _parse_thevc, _parse_venturesquare
 from newsclipper.sources.naver import NaverNewsClient
 
 
@@ -50,6 +51,7 @@ class SourceTest(unittest.TestCase):
         self.assertIsNotNone(parsed)
         self.assertIsNotNone(parsed.tzinfo)
         self.assertEqual(parsed.utcoffset().total_seconds(), 9 * 60 * 60)
+        self.assertEqual(parsed.hour, 23)
 
     def test_dart_client_excludes_non_ma_ownership_noise(self) -> None:
         payload = {
@@ -84,6 +86,37 @@ class SourceTest(unittest.TestCase):
                 exclude,
             )
         self.assertEqual([item.title for item in items], ["세진테크 - 주요사항보고서(타법인 주식 및 출자증권 양수결정)"])
+
+    def test_thevc_parser_builds_startup_investment_items(self) -> None:
+        html = """
+        <section>
+          <p>2026-06-09 보도자료</p>
+          <p>더뮤즈엔터테인먼트 연예매니지먼트</p>
+          <p>투자대상분야</p><p>엔터테인먼트</p>
+          <p>투자단계</p><p>Series A</p>
+          <p>투자금액</p><p>로그인 필요</p>
+          <p>투자자</p><p>케이넷투자파트너스 +1</p>
+          <p>프로필 확인</p>
+          <p>2026-06-09 보도자료</p>
+          <p>왓타임 되는시간</p>
+          <p>투자단계</p><p>M&A</p>
+          <p>투자자</p><p>코드잇</p>
+        </section>
+        """
+        items = _parse_thevc(html, "https://thevc.kr/", max_items=10)
+        self.assertEqual(items[0].title, "더뮤즈엔터테인먼트 연예매니지먼트, Series A 투자유치")
+        self.assertEqual(items[0].source, "thevc.kr")
+        self.assertEqual(items[0].origin, "direct_source")
+        self.assertEqual(items[1].title, "왓타임 되는시간, 코드잇과 스타트업 M&A")
+
+    def test_venturesquare_parser_filters_for_investment_candidates(self) -> None:
+        html = """
+        <a href="/news/1">코드잇, 왓타임 품고 AI 채용 플랫폼 구축 나선다</a>
+        <a href="/news/2">미국 진출 노리는 헬스케어 스타트업 모집</a>
+        <a href="/news/3">블랜디렙, 시리즈B 투자유치 마무리</a>
+        """
+        items = _parse_venturesquare(html, "https://www.venturesquare.net/", max_items=10)
+        self.assertEqual([item.title for item in items], ["코드잇, 왓타임 품고 AI 채용 플랫폼 구축 나선다", "블랜디렙, 시리즈B 투자유치 마무리"])
 
 
 if __name__ == "__main__":
