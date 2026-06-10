@@ -1,9 +1,9 @@
 name: Daily Korean M&A Briefing
 
 on:
-  # GitHub Actions schedules use UTC. 23:00 UTC on Sun-Thu is 08:00 KST on Mon-Fri.
+  # GitHub Actions schedules use UTC. 23:10 UTC on Sun-Thu is 08:10 KST on Mon-Fri.
   schedule:
-    - cron: "0 23 * * 0-4"
+    - cron: "10 23 * * 0-4"
   workflow_dispatch:
 
 jobs:
