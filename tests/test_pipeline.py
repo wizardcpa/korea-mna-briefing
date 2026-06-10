@@ -142,12 +142,12 @@ class PipelineTest(unittest.TestCase):
         queries = load_queries()
         examples = [
             (
-                "오픈AI, 비밀리에 상장 신청서 제출…유출될 바엔 먼저 공개",
-                "오픈AI가 IPO를 위한 상장 신청서를 제출했다.",
+                "국내 AI 스타트업 코어AI, 코스닥 상장예비심사 청구",
+                "국내 AI 스타트업 코어AI가 IPO를 위한 상장예비심사를 청구했다.",
             ),
             (
-                "깨진 '공모주=따따블' 공식…IPO 후발 주자 초긴장",
-                "IPO 시장과 공모주 흐름을 분석한 기사다.",
+                "토종 핀테크 스타트업 페이링크, 공모주 IPO 절차 착수",
+                "국내 핀테크 스타트업 페이링크가 기업공개 절차를 시작했다.",
             ),
             (
                 "한빛로보틱스, 하나스팩과 스팩합병 예비심사 통과",
@@ -283,7 +283,7 @@ class PipelineTest(unittest.TestCase):
         self.assertIn("해외 PE/크로스보더 | 확정 딜/공시", text)
         self.assertNotIn("<b>[확정 딜/공시]</b>", text)
 
-    def test_overseas_ipo_does_not_become_cross_border_section(self) -> None:
+    def test_overseas_ipo_is_not_startup_vc_briefing_item(self) -> None:
         queries = load_queries()
         item = NewsItem(
             title="스페이스X IPO 임박…국내 증권·운용사 수혜 경쟁",
@@ -293,10 +293,23 @@ class PipelineTest(unittest.TestCase):
             origin="naver_news",
         )
         classified = classify_item(item, queries)
-        briefing = Briefing(generated_at=datetime(2026, 6, 8, 9, tzinfo=timezone.utc), items=[classified], top_items=[])
+        self.assertFalse(is_relevant(item, classified))
+
+    def test_strategic_minority_investment_stays_visible(self) -> None:
+        queries = load_queries()
+        item = NewsItem(
+            title="삼성전자, 美 엘리먼트 바이오사이언스社 1대 주주 지위 확보",
+            url="https://news.samsung.com/kr/element",
+            source="news.samsung.com",
+            raw_snippet="전략적 투자자로 참여해 1대 주주 지위를 확보했다. 시리즈 E 투자에 참여해 추가 지분 투자를 집행했다. 경영권 변동은 없을 전망이다.",
+            origin="naver_news",
+        )
+        classified = classify_item(item, queries)
+        self.assertEqual(classified.stage, "전략적 투자/소수지분")
+        self.assertTrue(is_relevant(item, classified))
+        briefing = Briefing(generated_at=datetime(2026, 6, 10, 9, tzinfo=timezone.utc), items=[classified], top_items=[])
         text = render_telegram(briefing)
-        self.assertIn("<b>[스타트업/VC]</b>", text)
-        self.assertNotIn("해외 PE/크로스보더", text)
+        self.assertIn("<b>[전략적 투자/소수지분]</b>", text)
 
     def test_domestic_pre_ipo_without_global_fund_stays_startup_section(self) -> None:
         queries = load_queries()
@@ -361,6 +374,48 @@ class PipelineTest(unittest.TestCase):
         briefing = Briefing(generated_at=datetime(2026, 6, 8, 9, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
         self.assertNotIn("유사 보도", text)
+
+    def test_top_items_do_not_get_dominated_by_regulatory_news(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="공정위, A사 B사 기업결합 조건부 승인",
+                url="https://example.com/reg-1",
+                source="example.com",
+                raw_snippet="공정위가 A사와 B사의 기업결합을 조건부 승인했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="공정위, C사 D사 인수 기업결합 심사 착수",
+                url="https://example.com/reg-2",
+                source="example.com",
+                raw_snippet="공정위가 C사의 D사 인수 관련 기업결합 심사에 착수했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="한빛산업, 한빛로지스 지분 전량 인수 계약 체결",
+                url="https://example.com/deal",
+                source="example.com",
+                raw_snippet="한빛산업이 한빛로지스 지분 전량 인수 계약을 체결했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="삼성전자, 美 엘리먼트 바이오사이언스社 1대 주주 지위 확보",
+                url="https://example.com/strategic",
+                source="example.com",
+                raw_snippet="전략적 투자자로 참여해 시리즈 E 추가 지분 투자를 집행했다. 경영권 변동은 없을 전망이다.",
+                origin="naver_news",
+            ),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            from unittest.mock import patch
+
+            with patch("newsclipper.pipeline.collect_live_items", return_value=news):
+                briefing, _ = run_pipeline(mode="live", out_dir=Path(tmp), since_hours=24)
+        top_sections = [item.stage for item in briefing.top_items]
+        self.assertEqual(top_sections.count("공정위/규제"), 1)
+        self.assertIn("확정 딜/공시", top_sections)
+        self.assertIn("전략적 투자/소수지분", top_sections)
 
 
 if __name__ == "__main__":
