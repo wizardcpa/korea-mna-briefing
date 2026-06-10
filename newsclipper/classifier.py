@@ -10,6 +10,7 @@ DEFAULT_STAGE = "확인 필요"
 DEFAULT_SECTOR = "기타"
 FAILED_DEAL_STAGE = "딜 무산/후속"
 GOVERNANCE_STAGE = "지배구조/승계"
+STRATEGIC_INVESTMENT_STAGE = "전략적 투자/소수지분"
 FAILED_DEAL_TERMS = ["불발", "무산", "철회", "취소", "결렬", "중단"]
 TRANSACTION_TERMS = [
     "인수",
@@ -48,6 +49,21 @@ CAPITAL_MARKET_TERMS = [
     "벤처캐피탈",
     "VC",
     "엑시트",
+    "Seed",
+    "Pre-A",
+    "Series A",
+    "Series B",
+    "Series C",
+    "Series D",
+    "Series E",
+    "시드",
+    "프리A",
+    "프리 A",
+    "시리즈A",
+    "시리즈B",
+    "시리즈C",
+    "시리즈D",
+    "시리즈E",
 ]
 REGULATORY_DEAL_TERMS = [
     "기업결합",
@@ -83,6 +99,7 @@ GOVERNANCE_TERMS = [
 ]
 EDITORIAL_TERMS = ["사설", "칼럼", "기고", "오피니언"]
 STRONG_TRANSACTION_PHRASES = [
+    "M&A",
     "경영권 인수",
     "경영권 매각",
     "회사 매각",
@@ -122,11 +139,63 @@ STRONG_TRANSACTION_PHRASES = [
     "품었다",
     "품어",
     "품게",
+    "품고",
     "새 주인",
     "새주인",
     "매물로",
 ]
 WEAK_CONFIRMATION_TERMS = {"공시", "계약 체결", "승인", "심사"}
+STRATEGIC_INVESTMENT_TERMS = [
+    "전략적 투자",
+    "지분 투자",
+    "추가 지분 투자",
+    "1대 주주",
+    "1대주주",
+    "최대주주 지위",
+    "최대 주주",
+    "주요 주주로",
+]
+NO_CONTROL_CHANGE_TERMS = [
+    "경영권 변동은 없",
+    "경영권 변동 없음",
+    "경영권 변동이 없",
+    "경영권 변동은 없을 전망",
+    "소수지분",
+    "소수 지분",
+]
+KOREAN_CONTEXT_TERMS = [
+    "국내",
+    "한국",
+    "韓",
+    "K-",
+    "코리아",
+    "삼성",
+    "현대",
+    "SK",
+    "LG",
+    "롯데",
+    "한화",
+    "CJ",
+    "GS",
+    "네이버",
+    "카카오",
+    "쿠팡",
+    "VC",
+    "벤처캐피탈",
+    "스팩",
+]
+OVERSEAS_IPO_NOISE_TERMS = [
+    "스페이스X",
+    "SpaceX",
+    "스타링크",
+    "오픈AI",
+    "OpenAI",
+    "앤트로픽",
+    "Anthropic",
+    "메타",
+    "애플",
+    "테슬라",
+]
 
 
 def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
@@ -156,6 +225,8 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
 def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     text = f"{item.title} {item.raw_snippet}"
     title = item.title
+    if classified.item.origin == "system_error":
+        return False
     if classified.item.origin == "dart":
         return True
     if _has_noise_tag(classified):
@@ -169,7 +240,9 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     if classified.stage == "공정위/규제":
         return _has_regulatory_deal_signal(text, title=title)
     if classified.stage == "스타트업/VC":
-        return _has_capital_market_signal(title)
+        return _has_startup_vc_signal(item, text)
+    if classified.stage == STRATEGIC_INVESTMENT_STAGE:
+        return _has_strategic_investment_signal(text, title=title)
     if classified.stage == GOVERNANCE_STAGE:
         return _has_governance_signal(classified, text)
     return False
@@ -188,6 +261,8 @@ def make_summary(item: NewsItem, stage: str) -> str:
         return f"스타트업, VC, 투자유치 또는 엑시트 관점에서 확인할 항목입니다: {base}"
     if stage == "공정위/규제":
         return f"기업결합 심사 또는 규제 변화와 연결된 항목입니다: {base}"
+    if stage == STRATEGIC_INVESTMENT_STAGE:
+        return f"경영권 이전은 아니지만 전략적 지분 투자 관점에서 확인할 항목입니다: {base}"
     if stage == GOVERNANCE_STAGE:
         return f"경영권, 승계, 지배구조 변화 관점에서 모니터링할 항목입니다: {base}"
     return f"M&A 관련성 확인이 필요한 후보입니다: {base}"
@@ -209,8 +284,12 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
         if matches:
             return "공정위/규제", matches
 
+    strategic_matches = _matched_keywords(text, stage_keywords.get(STRATEGIC_INVESTMENT_STAGE, []))
+    if strategic_matches and _has_strategic_investment_signal(text, title=title):
+        return STRATEGIC_INVESTMENT_STAGE, strategic_matches
+
     capital_matches = _matched_keywords(text, stage_keywords.get("스타트업/VC", []))
-    if capital_matches and _has_capital_market_signal(title):
+    if capital_matches and _has_startup_vc_text_signal(text, title=title):
         return "스타트업/VC", capital_matches
 
     if "스팩" in text and "합병" in text:
@@ -263,6 +342,14 @@ def _score_item(item: NewsItem, stage: str, risk_tags: list[str]) -> int:
         score += 4
     elif stage == "스타트업/VC":
         score += 8
+        if _has_startup_funding_signal(text):
+            score += 8
+        if _is_overseas_ipo_noise(text):
+            score -= 22
+    elif stage == STRATEGIC_INVESTMENT_STAGE:
+        score += 10
+        if _has_no_control_change_signal(text):
+            score -= 4
     elif stage == GOVERNANCE_STAGE:
         score += 2
     if "단독" in risk_tags:
@@ -274,6 +361,7 @@ def _score_item(item: NewsItem, stage: str, risk_tags: list[str]) -> int:
     relevant_signal = (
         _has_strong_transaction_signal(item.title)
         or _has_capital_market_signal(text)
+        or _has_strategic_investment_signal(text, title=item.title)
         or _has_regulatory_deal_signal(text, title=item.title)
         or (stage == GOVERNANCE_STAGE and any(term in text for term in GOVERNANCE_TERMS))
     )
@@ -288,6 +376,8 @@ def _confidence(item: NewsItem, stage: str, risk_tags: list[str]) -> str:
     if stage == FAILED_DEAL_STAGE:
         return "보통"
     if stage == GOVERNANCE_STAGE:
+        return "보통"
+    if stage == STRATEGIC_INVESTMENT_STAGE:
         return "보통"
     if not _has_strong_transaction_signal(f"{item.title} {item.raw_snippet}"):
         return "보통" if stage != DEFAULT_STAGE else "낮음"
@@ -309,6 +399,75 @@ def _has_strong_transaction_signal(text: str) -> bool:
 def _has_capital_market_signal(text: str) -> bool:
     lowered = text.lower()
     return any(term.lower() in lowered for term in CAPITAL_MARKET_TERMS)
+
+
+def _has_startup_vc_signal(item: NewsItem, text: str) -> bool:
+    if item.origin == "direct_source":
+        return _has_startup_vc_text_signal(text, title=item.title)
+    if _is_overseas_ipo_noise(text):
+        return False
+    return _has_startup_vc_text_signal(text, title=item.title)
+
+
+def _has_startup_vc_text_signal(text: str, title: str | None = None) -> bool:
+    headline = title or text
+    if _has_startup_funding_signal(text):
+        return True
+    if "스팩" in text and "합병" in text:
+        return True
+    if _has_capital_market_signal(headline):
+        return any(term.lower() in text.lower() for term in KOREAN_CONTEXT_TERMS)
+    return False
+
+
+def _has_startup_funding_signal(text: str) -> bool:
+    lowered = text.lower()
+    terms = [
+        "투자유치",
+        "투자 유치",
+        "시드",
+        "seed",
+        "pre-a",
+        "프리a",
+        "프리 a",
+        "series a",
+        "series b",
+        "series c",
+        "series d",
+        "series e",
+        "시리즈a",
+        "시리즈b",
+        "시리즈c",
+        "시리즈d",
+        "시리즈e",
+        "프리ipo",
+        "프리 ipo",
+    ]
+    return any(term in lowered for term in terms)
+
+
+def _is_overseas_ipo_noise(text: str) -> bool:
+    lowered = text.lower()
+    if not any(term.lower() in lowered for term in OVERSEAS_IPO_NOISE_TERMS):
+        return False
+    return any(term.lower() in lowered for term in ["ipo", "상장", "기업공개", "공모주"])
+
+
+def _has_strategic_investment_signal(text: str, title: str | None = None) -> bool:
+    lowered = text.lower()
+    headline = title or text
+    headline_lowered = headline.lower()
+    title_terms = ["1대 주주", "1대주주", "최대주주", "최대 주주", "지분 투자", "추가 지분", "추가투자", "전략적 투자", "소수지분", "소수 지분"]
+    if any(term.lower() in headline_lowered for term in title_terms):
+        return True
+    if _has_no_control_change_signal(text) and any(term in lowered for term in ["지분", "투자", "주주"]):
+        return True
+    return "전략적 투자자로 참여" in lowered
+
+
+def _has_no_control_change_signal(text: str) -> bool:
+    lowered = text.lower()
+    return any(term.lower() in lowered for term in NO_CONTROL_CHANGE_TERMS)
 
 
 def _has_regulatory_deal_signal(text: str, title: str | None = None) -> bool:
