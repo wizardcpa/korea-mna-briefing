@@ -27,6 +27,7 @@ SECTION_ORDER = [
 ]
 KST = timezone(timedelta(hours=9))
 TELEGRAM_SECTION_LIMIT = 10
+TELEGRAM_SIMILAR_LINK_LIMIT = 3
 TITLE_TOKEN_RE = re.compile(r"[가-힣A-Za-z0-9&]+")
 TOPIC_STOPWORDS = {
     "사설",
@@ -431,7 +432,7 @@ def _telegram_cluster_lines(cluster: IssueCluster, idx: int, include_stage: bool
     extras = cluster.items[1:]
     lines = lines[:-1]
     lines.append(_tg(f"- 유사 보도 {len(extras)}건"))
-    for extra in extras[:2]:
+    for extra in extras[:TELEGRAM_SIMILAR_LINK_LIMIT]:
         lines.append(_tg(f"  추가: {extra.item.title} ({extra.item.source})"))
         lines.append(_tg(f"  {extra.item.url}"))
     lines.append("")
@@ -468,8 +469,19 @@ def _dart_status_text(briefing: Briefing) -> str:
     if state == "not_configured":
         return "DART: API 키 미설정"
     if state == "failed":
+        error = _short_status_error(status.get("error"))
+        if error:
+            return f"DART: 조회 실패 / {error}"
         return "DART: 조회 실패"
     return ""
+
+
+def _short_status_error(value: object) -> str:
+    text = str(value or "").strip()
+    if not text:
+        return ""
+    text = re.sub(r"\s+", " ", text)
+    return text[:120]
 
 
 def _is_same_topic(left: ClassifiedItem, right: ClassifiedItem) -> bool:
