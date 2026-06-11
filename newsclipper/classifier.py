@@ -20,6 +20,9 @@ TRANSACTION_TERMS = [
     "영업양수",
     "영업양도",
     "주식양수도",
+    "주식양수도계약체결",
+    "최대주주변경을수반하는주식양수도계약체결",
+    "경영권 양수도",
     "기업결합",
     "공개매수",
     "우선협상",
@@ -117,6 +120,8 @@ STRONG_TRANSACTION_PHRASES = [
     "지분 매각",
     "지분 전량 매각",
     "주식양수도",
+    "주식양수도계약체결",
+    "최대주주변경을수반하는주식양수도계약체결",
     "영업양수",
     "영업양도",
     "합병 결정",
@@ -130,6 +135,10 @@ STRONG_TRANSACTION_PHRASES = [
     "매각 주관사",
     "인수금융",
     "타법인 주식",
+    "최대주주변경을수반하는주식양수도계약체결",
+    "최대주주 변경을 수반하는 주식양수도 계약 체결",
+    "주식양수도계약체결",
+    "경영권 양수도",
     "인수희망자",
     "실사 시작",
     "실사 돌입",
@@ -195,6 +204,24 @@ OVERSEAS_IPO_NOISE_TERMS = [
     "메타",
     "애플",
     "테슬라",
+]
+MATURE_COMPANY_CAPITAL_MARKET_TERMS = [
+    "스타벅스",
+    "starbucks",
+    "일본 법인",
+    "日 법인",
+    "중국 법인",
+    "中 법인",
+    "해외 법인",
+    "자회사",
+    "성숙기업",
+]
+BRIEFING_NOISE_TERMS = [
+    "산업 뉴스브리핑",
+    "챗GPT 전용 앱",
+    "앱 출시",
+    "제품 검색",
+    "제품 출시",
 ]
 
 
@@ -411,6 +438,8 @@ def _has_startup_vc_signal(item: NewsItem, text: str) -> bool:
 
 def _has_startup_vc_text_signal(text: str, title: str | None = None) -> bool:
     headline = title or text
+    if _is_mature_company_capital_market_case(text):
+        return False
     if _has_startup_funding_signal(text):
         return True
     if "스팩" in text and "합병" in text:
@@ -451,6 +480,15 @@ def _is_overseas_ipo_noise(text: str) -> bool:
     if not any(term.lower() in lowered for term in OVERSEAS_IPO_NOISE_TERMS):
         return False
     return any(term.lower() in lowered for term in ["ipo", "상장", "기업공개", "공모주"])
+
+
+def _is_mature_company_capital_market_case(text: str) -> bool:
+    lowered = text.lower()
+    if _has_startup_funding_signal(text) or ("스팩" in text and "합병" in text):
+        return False
+    if not any(term.lower() in lowered for term in MATURE_COMPANY_CAPITAL_MARKET_TERMS):
+        return False
+    return any(term in text for term in ["매각", "지분", "IPO", "기업공개", "상장"])
 
 
 def _has_strategic_investment_signal(text: str, title: str | None = None) -> bool:
@@ -566,5 +604,11 @@ def _has_noise_tag(item: ClassifiedItem) -> bool:
         "가업승계 세제",
         "사후관리 부담",
         "일본 주총",
+        "산업 뉴스브리핑",
+        "챗GPT 전용 앱",
+        "앱 출시",
+        "제품 검색",
+        "제품 출시",
     }
-    return any(tag in noise_terms for tag in item.tags)
+    text = f"{item.item.title} {item.item.raw_snippet}"
+    return any(tag in noise_terms for tag in item.tags) or any(term in text for term in BRIEFING_NOISE_TERMS)
