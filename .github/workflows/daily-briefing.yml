@@ -1,10 +1,16 @@
 name: Daily Korean M&A Briefing
 
 on:
-  # GitHub Actions schedules use UTC. 23:10 UTC on Sun-Thu is 08:10 KST on Mon-Fri.
+  # GitHub Actions schedules use UTC.
+  # 23:05/23:20/23:35/23:50 UTC on Sun-Thu is 08:05/08:20/08:35/08:50 KST on Mon-Fri.
+  # Multiple attempts reduce missed scheduled runs; a daily sent-marker prevents duplicate Telegram sends.
   schedule:
-    - cron: "10 23 * * 0-4"
+    - cron: "5,20,35,50 23 * * 0-4"
   workflow_dispatch:
+
+concurrency:
+  group: daily-korean-ma-briefing
+  cancel-in-progress: false
 
 jobs:
   send-briefing:
@@ -12,6 +18,7 @@ jobs:
     timeout-minutes: 25
     permissions:
       contents: read
+      actions: read
     env:
       TZ: Asia/Seoul
       PYTHONUTF8: "1"
@@ -26,12 +33,66 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Set briefing date
+        id: briefing_date
+        run: echo "date=$(date +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Check daily sent marker
+        id: sent_guard
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MARKER_NAME: ma-sent-${{ steps.briefing_date.outputs.date }}
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "should_send=true" >> "$GITHUB_OUTPUT"
+            echo "Manual run: sending regardless of today's marker."
+            exit 0
+          fi
+          python - <<'PY'
+          import json
+          import os
+          import urllib.parse
+          import urllib.request
+
+          marker_name = os.environ["MARKER_NAME"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          token = os.environ["GITHUB_TOKEN"]
+          url = "https://api.github.com/repos/{repo}/actions/artifacts?{query}".format(
+              repo=repo,
+              query=urllib.parse.urlencode({"name": marker_name, "per_page": 10}),
+          )
+          request = urllib.request.Request(
+              url,
+              headers={
+                  "Accept": "application/vnd.github+json",
+                  "Authorization": f"Bearer {token}",
+                  "X-GitHub-Api-Version": "2022-11-28",
+              },
+          )
+          with urllib.request.urlopen(request, timeout=20) as response:
+              payload = json.loads(response.read().decode("utf-8"))
+          artifacts = [
+              artifact
+              for artifact in payload.get("artifacts", [])
+              if artifact.get("name") == marker_name and not artifact.get("expired")
+          ]
+          should_send = "false" if artifacts else "true"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"should_send={should_send}\n")
+          if artifacts:
+              print(f"Already sent today: {marker_name}. Skipping Telegram send.")
+          else:
+              print(f"No sent marker found: {marker_name}. Continuing.")
+          PY
+
       - name: Set up Python
+        if: steps.sent_guard.outputs.should_send == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Check required secrets
+        if: steps.sent_guard.outputs.should_send == 'true'
         run: |
           missing=0
           for name in NAVER_CLIENT_ID NAVER_CLIENT_SECRET TELEGRAM_BOT_TOKEN DART_API_KEY; do
@@ -46,6 +107,7 @@ jobs:
           echo "Required secrets are present."
 
       - name: Validate external API access
+        if: steps.sent_guard.outputs.should_send == 'true'
         run: |
           python - <<'PY'
           import json
@@ -92,6 +154,7 @@ jobs:
           PY
 
       - name: Generate briefing and send Telegram
+        if: steps.sent_guard.outputs.should_send == 'true'
         run: >
           python -m newsclipper.cli
           --mode live
@@ -100,8 +163,20 @@ jobs:
           --max-per-query 50
           --send-telegram
 
+      - name: Create sent marker
+        if: success() && steps.sent_guard.outputs.should_send == 'true'
+        run: echo "sent_at=$(date --iso-8601=seconds)" > .sent-marker
+
+      - name: Upload sent marker
+        if: success() && steps.sent_guard.outputs.should_send == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ma-sent-${{ steps.briefing_date.outputs.date }}
+          path: .sent-marker
+          retention-days: 14
+
       - name: Upload generated briefing
-        if: always()
+        if: always() && steps.sent_guard.outputs.should_send == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: ma-briefing-${{ github.run_id }}
