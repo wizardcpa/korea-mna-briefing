@@ -74,9 +74,15 @@ class SourceTest(unittest.TestCase):
                     "rcept_dt": "20260608",
                     "rcept_no": "20260608000111",
                 },
+                {
+                    "corp_name": "한빛산업",
+                    "report_nm": "최대주주변경을수반하는주식양수도계약체결",
+                    "rcept_dt": "20260611",
+                    "rcept_no": "20260611900004",
+                },
             ]
         }
-        include = ["타법인 주식", "합병", "영업양수", "영업양도", "공개매수"]
+        include = ["타법인 주식", "최대주주변경을수반하는주식양수도계약체결", "합병", "영업양수", "영업양도", "공개매수"]
         exclude = ["자기주식취득신탁", "최대주주등소유주식변동"]
         with patch("urllib.request.urlopen", return_value=FakeResponse(payload)):
             items = __import__("newsclipper.sources.dart", fromlist=["DartClient"]).DartClient("key").fetch(
@@ -85,7 +91,13 @@ class SourceTest(unittest.TestCase):
                 include,
                 exclude,
             )
-        self.assertEqual([item.title for item in items], ["세진테크 - 주요사항보고서(타법인 주식 및 출자증권 양수결정)"])
+        self.assertEqual(
+            [item.title for item in items],
+            [
+                "세진테크 - 주요사항보고서(타법인 주식 및 출자증권 양수결정)",
+                "한빛산업 - 최대주주변경을수반하는주식양수도계약체결",
+            ],
+        )
 
     def test_thevc_parser_builds_startup_investment_items(self) -> None:
         html = """
