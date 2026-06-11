@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from newsclipper.issues import IssueCluster, cluster_items, issue_key
 from newsclipper.models import Briefing, ClassifiedItem
 
 
@@ -202,6 +203,10 @@ GLOBAL_FUND_INVESTMENT_TERMS = {
     "자금지원",
     "인수금융",
 }
+GLOBAL_COMPANY_CROSS_BORDER_TERMS = {
+    "스타벅스",
+    "starbucks",
+}
 
 
 @dataclass(slots=True)
@@ -231,6 +236,9 @@ def render_markdown(briefing: Briefing) -> str:
     lines.append("")
     lines.append(f"- 생성시각: {_fmt_dt(briefing.generated_at_kst)} KST")
     lines.append(f"- 전체 후보: {len(briefing.items)}건")
+    dart_text = _dart_status_text(briefing)
+    if dart_text:
+        lines.append(f"- {dart_text}")
     lines.append("- 원문 문장 재배포 없이 자체 요약과 링크 중심으로 작성")
     lines.append("- 유료/단독/매각설은 확인 필요 항목으로 분리")
     lines.append("")
@@ -262,19 +270,24 @@ def render_telegram(briefing: Briefing) -> str:
     sector_text = ", ".join(f"{sector} {count}" for sector, count in _sector_counts(briefing.items)[:4])
     if sector_text:
         lines.append(_tg(f"섹터: {sector_text}"))
+    dart_text = _dart_status_text(briefing)
+    if dart_text:
+        lines.append(_tg(dart_text))
     lines.append(_tg("유사 기사는 같은 이슈로 묶어 표시"))
     lines.append("")
     lines.append(f"<b>{_tg('[핵심 3건]')}</b>")
-    for idx, item in enumerate(briefing.top_items, 1):
-        lines.extend(_telegram_item_lines(item, idx=idx, include_stage=True))
+    top_clusters = _top_issue_clusters(briefing.top_items, briefing.items)
+    for idx, cluster in enumerate(top_clusters, 1):
+        lines.extend(_telegram_cluster_lines(cluster, idx=idx, include_stage=True))
     lines.append("")
-    grouped = _group_by_section(briefing.items)
-    top_item_keys = {_item_key(item) for item in briefing.top_items}
+    top_issue_keys = {cluster.key for cluster in top_clusters}
+    section_clusters: dict[str, list[IssueCluster]] = defaultdict(list)
+    for cluster in cluster_items([item for item in briefing.items if issue_key(item) not in top_issue_keys]):
+        section_clusters[_display_section(cluster.representative)].append(cluster)
     for section in SECTION_ORDER:
-        section_items = [item for item in grouped.get(section, []) if _item_key(item) not in top_item_keys]
-        if not section_items:
+        clusters = section_clusters.get(section, [])
+        if not clusters:
             continue
-        clusters = _cluster_telegram_items(section_items)
         lines.append(f"<b>{_tg(f'[{section}]')}</b>")
         for idx, cluster in enumerate(clusters[:TELEGRAM_SECTION_LIMIT], 1):
             lines.extend(_telegram_cluster_lines(cluster, idx=idx, include_stage=section == CROSS_BORDER_SECTION))
@@ -295,6 +308,7 @@ def render_html(briefing: Briefing) -> str:
         body_sections.append(f"<section><h2>{html.escape(section)}</h2><div class=\"grid\">{cards}</div></section>")
 
     top_cards = "\n".join(_html_card(item) for item in briefing.top_items)
+    source_status_html = f"<div class=\"meta\">{html.escape(_dart_status_text(briefing))}</div>" if _dart_status_text(briefing) else ""
     return f"""<!doctype html>
 <html lang="ko">
 <head>
@@ -324,6 +338,7 @@ def render_html(briefing: Briefing) -> str:
   <header>
     <h1>오늘의 M&A 브리핑</h1>
     <div class="meta">{html.escape(_fmt_dt(briefing.generated_at_kst))} KST / 전체 후보 {len(briefing.items)}건</div>
+    {source_status_html}
   </header>
   <main>
     <section>
@@ -342,6 +357,7 @@ def render_json(briefing: Briefing) -> str:
         "generated_at": briefing.generated_at.isoformat(),
         "generated_at_kst": briefing.generated_at_kst.isoformat(),
         "count": len(briefing.items),
+        "source_statuses": briefing.source_statuses,
         "top_items": [_item_to_dict(item) for item in briefing.top_items],
         "items": [_item_to_dict(item) for item in briefing.items],
         "sector_counts": [{"sector": sector, "count": count} for sector, count in _sector_counts(briefing.items)],
@@ -407,7 +423,7 @@ def _telegram_item_lines(item: ClassifiedItem, idx: int, include_stage: bool) ->
     ]
 
 
-def _telegram_cluster_lines(cluster: TelegramCluster, idx: int, include_stage: bool) -> list[str]:
+def _telegram_cluster_lines(cluster: IssueCluster, idx: int, include_stage: bool) -> list[str]:
     lines = _telegram_item_lines(cluster.representative, idx=idx, include_stage=include_stage)
     if len(cluster.items) <= 1:
         return lines
@@ -422,21 +438,38 @@ def _telegram_cluster_lines(cluster: TelegramCluster, idx: int, include_stage: b
     return lines
 
 
-def _cluster_telegram_items(items: list[ClassifiedItem]) -> list[TelegramCluster]:
-    clusters: list[TelegramCluster] = []
-    for item in items:
-        matched = None
-        for cluster in clusters:
-            if _is_same_topic(item, cluster.representative):
-                matched = cluster
-                break
-        if matched:
-            matched.items.append(item)
-            if item.score > matched.representative.score:
-                matched.representative = item
-        else:
-            clusters.append(TelegramCluster(representative=item, items=[item]))
-    return clusters
+def _cluster_telegram_items(items: list[ClassifiedItem]) -> list[IssueCluster]:
+    return cluster_items(items)
+
+
+def _top_issue_clusters(top_items: list[ClassifiedItem], all_items: list[ClassifiedItem]) -> list[IssueCluster]:
+    clusters_by_key = {cluster.key: cluster for cluster in cluster_items(all_items)}
+    result: list[IssueCluster] = []
+    seen: set[str] = set()
+    for item in top_items:
+        key = issue_key(item)
+        if key in seen:
+            continue
+        cluster = clusters_by_key.get(key)
+        if cluster:
+            result.append(cluster)
+            seen.add(key)
+    return result
+
+
+def _dart_status_text(briefing: Briefing) -> str:
+    status = briefing.source_statuses.get("dart") if briefing.source_statuses else None
+    if not isinstance(status, dict):
+        return ""
+    state = status.get("status")
+    count = status.get("count")
+    if state == "ok":
+        return f"DART: 조회 성공 / M&A 공시 {count}건"
+    if state == "not_configured":
+        return "DART: API 키 미설정"
+    if state == "failed":
+        return "DART: 조회 실패"
+    return ""
 
 
 def _is_same_topic(left: ClassifiedItem, right: ClassifiedItem) -> bool:
@@ -534,6 +567,8 @@ def _is_cross_border_item(item: ClassifiedItem) -> bool:
     if _contains_any(text, GLOBAL_INVESTOR_TERMS):
         return True
     if _contains_any(text, {"외국계", "해외 사모펀드", "해외 pe", "글로벌 운용사", "글로벌 사모펀드"}):
+        return True
+    if title_has_transaction and _contains_any(text, GLOBAL_COMPANY_CROSS_BORDER_TERMS) and _contains_any(text, FOREIGN_CONTEXT_TERMS):
         return True
     return title_has_transaction and _contains_any(text, FOREIGN_CONTEXT_TERMS) and _contains_any(text, KOREAN_COUNTERPARTY_TERMS)
 
