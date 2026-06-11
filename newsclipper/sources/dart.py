@@ -32,21 +32,9 @@ class DartClient:
         if not self.configured:
             return []
 
-        params = urllib.parse.urlencode(
-            {
-                "crtfc_key": self.api_key,
-                "bgn_de": start_date.strftime("%Y%m%d"),
-                "end_de": end_date.strftime("%Y%m%d"),
-                "page_count": 100,
-            }
-        )
-        request = urllib.request.Request(f"{DART_ENDPOINT}?{params}")
-        with urllib.request.urlopen(request, timeout=20) as response:
-            payload = json.loads(response.read().decode("utf-8"))
-
-        rows = payload.get("list") or []
         items: list[NewsItem] = []
         excludes = exclude_keywords or []
+        rows = self._fetch_rows(start_date, end_date)
         for row in rows:
             report_name = row.get("report_nm", "")
             normalized_name = _normalize_report_name(report_name)
@@ -70,6 +58,31 @@ class DartClient:
                 )
             )
         return items
+
+    def _fetch_rows(self, start_date: date, end_date: date) -> list[dict]:
+        rows: list[dict] = []
+        page_no = 1
+        total_page = 1
+        while page_no <= total_page:
+            params = urllib.parse.urlencode(
+                {
+                    "crtfc_key": self.api_key,
+                    "bgn_de": start_date.strftime("%Y%m%d"),
+                    "end_de": end_date.strftime("%Y%m%d"),
+                    "page_no": page_no,
+                    "page_count": 100,
+                }
+            )
+            request = urllib.request.Request(f"{DART_ENDPOINT}?{params}")
+            with urllib.request.urlopen(request, timeout=20) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            rows.extend(payload.get("list") or [])
+            try:
+                total_page = int(payload.get("total_page") or 1)
+            except (TypeError, ValueError):
+                total_page = 1
+            page_no += 1
+        return rows
 
 
 def _parse_dart_date(value: str | None) -> datetime | None:
