@@ -35,8 +35,18 @@ GENERIC_TOKENS = {
     "뉴스",
     "브리핑",
     "단독",
+    "전량",
+    "재무적",
+    "투자자",
+    "fi",
+    "사모펀드",
+    "보유",
+    "경영",
+    "효율화",
+    "이커머스",
+    "강화",
 }
-GENERIC_COMPANY_TOKENS = {"시장", "정부", "업계", "관계자들", "소식통들", "법인", "추가", "사실", "속도", "거래", "변수"}
+GENERIC_COMPANY_TOKENS = {"시장", "정부", "업계", "관계자들", "소식통들", "법인", "추가", "사실", "속도", "거래", "변수", "전량", "투자자", "fi", "사모펀드"}
 
 
 @dataclass(slots=True)
@@ -97,6 +107,8 @@ def _known_aliases(normalized: str) -> set[str]:
         aliases.add("파이브가이즈")
     if "h&q" in normalized or "hnq" in normalized:
         aliases.add("h&q")
+    if "ssg닷컴" in normalized or "ssgcom" in normalized or "쓱닷컴" in normalized:
+        aliases.add("ssg닷컴")
     if "스타벅스" in normalized or "starbucks" in normalized:
         aliases.add("스타벅스")
         if "일본" in normalized or "日" in normalized or "일법인" in normalized:
@@ -113,7 +125,7 @@ def _known_aliases(normalized: str) -> set[str]:
 def _deal_action(normalized: str) -> str:
     if any(term in normalized for term in ["기업결합", "공정위", "조건부승인", "심사"]):
         return "regulatory"
-    if any(term in normalized for term in ["최대주주변경", "주식양수도", "경영권양수도", "본계약"]):
+    if any(term in normalized for term in ["최대주주변경", "주식양수도", "경영권양수도", "본계약", "fi지분", "재무적투자자", "사모펀드보유", "지분전량인수", "전량인수"]):
         return "control-transfer"
     if any(term in normalized for term in ["1대주주", "최대주주", "전략적투자", "지분투자"]):
         return "strategic-stake"
