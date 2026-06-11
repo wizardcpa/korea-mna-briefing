@@ -14,6 +14,10 @@ DART_ENDPOINT = "https://opendart.fss.or.kr/api/list.json"
 KST = timezone(timedelta(hours=9))
 
 
+class DartApiError(RuntimeError):
+    pass
+
+
 class DartClient:
     def __init__(self, api_key: str | None = None) -> None:
         self.api_key = api_key or os.environ.get("DART_API_KEY")
@@ -76,6 +80,14 @@ class DartClient:
             request = urllib.request.Request(f"{DART_ENDPOINT}?{params}")
             with urllib.request.urlopen(request, timeout=20) as response:
                 payload = json.loads(response.read().decode("utf-8"))
+
+            status = str(payload.get("status") or "000").strip()
+            message = str(payload.get("message") or "").strip()
+            if status == "013":
+                return rows
+            if status != "000":
+                raise DartApiError(_format_dart_error(status, message))
+
             rows.extend(payload.get("list") or [])
             try:
                 total_page = int(payload.get("total_page") or 1)
@@ -97,3 +109,9 @@ def _parse_dart_date(value: str | None) -> datetime | None:
 
 def _normalize_report_name(value: str) -> str:
     return re.sub(r"[\sㆍ·()\[\]{}_-]+", "", value).lower()
+
+
+def _format_dart_error(status: str, message: str) -> str:
+    if message:
+        return f"OpenDART {status}: {message}"
+    return f"OpenDART {status}"
