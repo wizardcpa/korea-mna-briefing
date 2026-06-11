@@ -33,6 +33,7 @@ class Briefing:
     generated_at: datetime
     items: list[ClassifiedItem]
     top_items: list[ClassifiedItem]
+    source_statuses: dict[str, Any] = field(default_factory=dict)
 
     @property
     def generated_at_kst(self) -> datetime:
