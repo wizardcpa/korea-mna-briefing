@@ -6,6 +6,7 @@ from pathlib import Path
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries, load_sources
 from newsclipper.dedupe import dedupe_items
+from newsclipper.issues import issue_key
 from newsclipper.models import Briefing, NewsItem
 from newsclipper.renderers import display_section, write_outputs
 from newsclipper.sample_data import sample_items
@@ -22,10 +23,11 @@ def run_pipeline(mode: str, out_dir: str | Path, since_hours: int = 24, max_per_
     sources = load_sources()
     now = datetime.now(timezone.utc)
 
+    source_statuses: dict[str, dict] = {}
     if mode == "sample":
         raw_items = sample_items()
     elif mode == "live":
-        raw_items = collect_live_items(queries, sources, since_hours=since_hours, max_per_query=max_per_query)
+        raw_items = collect_live_items(queries, sources, since_hours=since_hours, max_per_query=max_per_query, source_statuses=source_statuses)
     else:
         raise ValueError("mode must be 'sample' or 'live'")
 
@@ -37,12 +39,18 @@ def run_pipeline(mode: str, out_dir: str | Path, since_hours: int = 24, max_per_
     relevant.sort(key=lambda value: (value.score, value.item.published_at or datetime.min.replace(tzinfo=timezone.utc)), reverse=True)
 
     top_count = int(sources.get("output_policy", {}).get("top_items", 3))
-    briefing = Briefing(generated_at=now, items=relevant, top_items=_select_top_items(relevant, top_count))
+    briefing = Briefing(generated_at=now, items=relevant, top_items=_select_top_items(relevant, top_count), source_statuses=source_statuses)
     outputs = write_outputs(briefing, Path(out_dir))
     return briefing, outputs
 
 
-def collect_live_items(queries: dict, sources: dict | None = None, since_hours: int = 24, max_per_query: int = 50) -> list[NewsItem]:
+def collect_live_items(
+    queries: dict,
+    sources: dict | None = None,
+    since_hours: int = 24,
+    max_per_query: int = 50,
+    source_statuses: dict[str, dict] | None = None,
+) -> list[NewsItem]:
     items: list[NewsItem] = []
     sources = sources or {}
     naver = NaverNewsClient()
@@ -87,15 +95,18 @@ def collect_live_items(queries: dict, sources: dict | None = None, since_hours: 
         today = datetime.now(KST).date()
         start = today - timedelta(days=max(1, since_hours // 24))
         try:
-            items.extend(
-                dart.fetch(
-                    start,
-                    today,
-                    queries.get("dart_report_keywords", []),
-                    queries.get("dart_exclude_keywords", []),
-                )
+            dart_items = dart.fetch(
+                start,
+                today,
+                queries.get("dart_report_keywords", []),
+                queries.get("dart_exclude_keywords", []),
             )
+            items.extend(dart_items)
+            if source_statuses is not None:
+                source_statuses["dart"] = {"status": "ok", "count": len(dart_items)}
         except Exception as exc:
+            if source_statuses is not None:
+                source_statuses["dart"] = {"status": "failed", "error": str(exc)}
             items.append(
                 NewsItem(
                     title="OpenDART 공시검색 실패",
@@ -106,6 +117,8 @@ def collect_live_items(queries: dict, sources: dict | None = None, since_hours: 
                     origin="system_error",
                 )
             )
+    elif source_statuses is not None:
+        source_statuses["dart"] = {"status": "not_configured", "count": 0}
     return items
 
 
@@ -158,4 +171,4 @@ def _append_top_item(selected: list, selected_keys: set[str], section_counts: di
 
 
 def _item_key(item) -> str:
-    return (item.item.url or item.item.title).strip().lower()
+    return issue_key(item)
