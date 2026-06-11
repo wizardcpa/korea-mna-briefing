@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -106,14 +107,14 @@ def collect_live_items(
                 source_statuses["dart"] = {"status": "ok", "count": len(dart_items)}
         except Exception as exc:
             if source_statuses is not None:
-                source_statuses["dart"] = {"status": "failed", "error": str(exc)}
+                source_statuses["dart"] = {"status": "failed", "error": _safe_error_message(exc)}
             items.append(
                 NewsItem(
                     title="OpenDART 공시검색 실패",
                     url="https://opendart.fss.or.kr/",
                     source="system",
                     published_at=datetime.now(timezone.utc),
-                    raw_snippet=str(exc),
+                    raw_snippet=_safe_error_message(exc),
                     origin="system_error",
                 )
             )
@@ -172,3 +173,11 @@ def _append_top_item(selected: list, selected_keys: set[str], section_counts: di
 
 def _item_key(item) -> str:
     return issue_key(item)
+
+
+def _safe_error_message(exc: Exception) -> str:
+    message = str(exc)
+    dart_key = os.environ.get("DART_API_KEY")
+    if dart_key:
+        message = message.replace(dart_key, "***")
+    return message
