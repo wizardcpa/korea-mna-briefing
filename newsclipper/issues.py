@@ -1,0 +1,159 @@
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from datetime import datetime, timezone
+
+from newsclipper.models import ClassifiedItem
+
+
+TOKEN_RE = re.compile(r"[가-힣A-Za-z0-9&]+")
+GENERIC_TOKENS = {
+    "관련",
+    "추가",
+    "변수",
+    "거래",
+    "속도",
+    "실사",
+    "본실사",
+    "착수",
+    "돌입",
+    "매각",
+    "인수",
+    "지분",
+    "법인",
+    "가능성",
+    "검토",
+    "추진",
+    "최대",
+    "최대주주",
+    "주주",
+    "상장",
+    "ipo",
+    "기업공개",
+    "뉴스브리핑",
+    "뉴스",
+    "브리핑",
+    "단독",
+}
+GENERIC_COMPANY_TOKENS = {"시장", "정부", "업계", "관계자들", "소식통들", "법인", "추가", "사실", "속도", "거래", "변수"}
+
+
+@dataclass(slots=True)
+class IssueCluster:
+    key: str
+    representative: ClassifiedItem
+    items: list[ClassifiedItem]
+
+
+def cluster_items(items: list[ClassifiedItem]) -> list[IssueCluster]:
+    clusters: dict[str, IssueCluster] = {}
+    for item in items:
+        key = issue_key(item)
+        cluster = clusters.get(key)
+        if cluster is None:
+            clusters[key] = IssueCluster(key=key, representative=item, items=[item])
+            continue
+        cluster.items.append(item)
+        if _representative_sort_key(item) > _representative_sort_key(cluster.representative):
+            cluster.representative = item
+
+    result = list(clusters.values())
+    for cluster in result:
+        cluster.items.sort(key=_representative_sort_key, reverse=True)
+        if cluster.items[0] is not cluster.representative:
+            cluster.items = [cluster.representative] + [item for item in cluster.items if item is not cluster.representative]
+    result.sort(key=lambda cluster: _representative_sort_key(cluster.representative), reverse=True)
+    return result
+
+
+def issue_key(item: ClassifiedItem) -> str:
+    text = f"{item.item.title} {item.item.raw_snippet}"
+    normalized = _normalize(text)
+    aliases = _known_aliases(normalized)
+    action = _deal_action(normalized)
+    if aliases:
+        return "alias:" + "|".join(sorted(aliases)) + "|" + action
+
+    companies = [
+        _normalize(str(company))
+        for company in (item.item.metadata.get("companies") or [])
+        if _is_meaningful_company(str(company))
+    ]
+    if companies:
+        return "company:" + "|".join(sorted(companies[:2])) + "|" + action
+
+    tokens = [token for token in _topic_tokens(item.item.title) if token not in GENERIC_TOKENS]
+    if len(tokens) >= 2:
+        return "topic:" + "|".join(sorted(tokens[:3])) + "|" + action
+    return "url:" + (item.item.url.strip().lower() or _normalize(item.item.title))
+
+
+def _known_aliases(normalized: str) -> set[str]:
+    aliases: set[str] = set()
+    if "kdb생명" in normalized:
+        aliases.add("kdb생명")
+    if "파이브가이즈" in normalized or "fiveguys" in normalized:
+        aliases.add("파이브가이즈")
+    if "h&q" in normalized or "hnq" in normalized:
+        aliases.add("h&q")
+    if "스타벅스" in normalized or "starbucks" in normalized:
+        aliases.add("스타벅스")
+        if "일본" in normalized or "日" in normalized or "일법인" in normalized:
+            aliases.add("일본법인")
+    if "삼성전자" in normalized or "삼성" in normalized:
+        if "엘리먼트" in normalized or "element" in normalized or "유전자분석기업" in normalized:
+            aliases.add("삼성전자")
+            aliases.add("엘리먼트")
+    if "엘리먼트바이오사이언스" in normalized or "엘리먼트" in normalized or "elementbio" in normalized:
+        aliases.add("엘리먼트")
+    return aliases
+
+
+def _deal_action(normalized: str) -> str:
+    if any(term in normalized for term in ["기업결합", "공정위", "조건부승인", "심사"]):
+        return "regulatory"
+    if any(term in normalized for term in ["최대주주변경", "주식양수도", "경영권양수도", "본계약"]):
+        return "control-transfer"
+    if any(term in normalized for term in ["1대주주", "최대주주", "전략적투자", "지분투자"]):
+        return "strategic-stake"
+    if any(term in normalized for term in ["매각", "실사", "본입찰", "예비입찰", "인수전", "우선협상"]):
+        return "sale-process"
+    if any(term in normalized for term in ["투자유치", "시리즈", "프리ipo", "preipo"]):
+        return "startup-funding"
+    if any(term in normalized for term in ["ipo", "기업공개", "상장", "공모주", "스팩"]):
+        return "capital-market"
+    if "합병" in normalized:
+        return "merger"
+    if "인수" in normalized:
+        return "acquisition"
+    return "deal"
+
+
+def _topic_tokens(text: str) -> list[str]:
+    result: list[str] = []
+    seen: set[str] = set()
+    for raw in TOKEN_RE.findall(text):
+        token = _normalize(raw)
+        if len(token) < 2 or token in GENERIC_TOKENS or token in seen:
+            continue
+        result.append(token)
+        seen.add(token)
+    return result
+
+
+def _is_meaningful_company(value: str) -> bool:
+    normalized = _normalize(value)
+    return bool(normalized) and normalized not in GENERIC_COMPANY_TOKENS and len(normalized) >= 2
+
+
+def _normalize(value: str) -> str:
+    value = value.lower()
+    value = value.replace("日", "일본").replace("美", "미국").replace("中", "중국")
+    value = value.replace("社", "")
+    return re.sub(r"[^가-힣a-z0-9&]+", "", value)
+
+
+def _representative_sort_key(item: ClassifiedItem) -> tuple[int, datetime]:
+    published = item.item.published_at or datetime.min.replace(tzinfo=timezone.utc)
+    return item.score, published
