@@ -6,6 +6,11 @@ on:
   # Multiple attempts reduce missed scheduled runs; a daily sent-marker prevents duplicate Telegram sends.
   schedule:
     - cron: "5,20,35,50 23 * * 0-4"
+  push:
+    branches:
+      - main
+    paths:
+      - "manual-runs/**"
   workflow_dispatch:
 
 concurrency:
