@@ -5,10 +5,11 @@
 ## 지금 만든 설정
 
 - 실행 파일: `.github/workflows/daily-briefing.yml`
-- 실행 시간: 월요일부터 금요일까지 매일 08:00 KST
-- 실제 cron 기준: 일요일부터 목요일까지 23:00 UTC
+- 실행 시간: 월요일부터 금요일까지 08:05, 08:20, 08:35, 08:50 KST에 재시도
+- 실제 cron 기준: 일요일부터 목요일까지 23:05, 23:20, 23:35, 23:50 UTC
 - 실행 내용: 라이브 뉴스 수집, `archive/YYYY-MM-DD` 결과 생성, 텔레그램 발송
 - 보관 방식: 생성된 HTML/JSON/Markdown/Telegram 텍스트를 GitHub Actions artifact로 업로드
+- 중복 방지: 같은 날짜의 발송 완료 marker가 있으면 뒤 재시도는 자동으로 건너뜀
 
 ## GitHub에서 해야 할 일
 
@@ -29,7 +30,7 @@ TELEGRAM_CHAT_ID
 DART_API_KEY
 ```
 
-`DART_API_KEY`가 없으면 네이버 뉴스 검색 중심으로만 실행됩니다. DART 공시까지 포함하려면 추가해야 합니다.
+`DART_API_KEY`가 없으면 실행 전 점검에서 실패합니다. DART 공시까지 포함하는 운영 기준이라면 반드시 추가해야 합니다.
 
 ## 첫 실행 확인
 
@@ -41,7 +42,7 @@ DART_API_KEY
 
 ## 중복 발송 주의
 
-GitHub Actions가 정상 작동하면 기존 Codex 로컬 자동화는 꺼야 합니다. 둘 다 켜져 있으면 같은 날 아침에 텔레그램이 두 번 올 수 있습니다.
+GitHub Actions 안에서는 같은 날짜 marker로 중복 발송을 막습니다. 다만 기존 Codex 로컬 자동화나 다른 외부 스케줄러가 별도로 켜져 있으면 GitHub 바깥에서 한 번 더 보낼 수 있으므로 하나만 운영해야 합니다.
 
 ## 웹버전으로 확장할 때
 
