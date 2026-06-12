@@ -6,7 +6,7 @@ from datetime import date
 from datetime import timezone
 from unittest.mock import patch
 
-from newsclipper.sources.dart import _parse_dart_date
+from newsclipper.sources.dart import DartApiError, DartClient, _parse_dart_date
 from newsclipper.sources.direct import _parse_thevc, _parse_venturesquare
 from newsclipper.sources.naver import NaverNewsClient
 
@@ -98,6 +98,22 @@ class SourceTest(unittest.TestCase):
                 "한빛산업 - 최대주주변경을수반하는주식양수도계약체결",
             ],
         )
+
+    def test_dart_no_data_status_is_successful_zero_results(self) -> None:
+        payload = {"status": "013", "message": "조회된 데이타가 없습니다."}
+        with patch("urllib.request.urlopen", return_value=FakeResponse(payload)):
+            items = DartClient("key").fetch(date(2026, 6, 12), date(2026, 6, 12), ["합병"], [])
+
+        self.assertEqual(items, [])
+
+    def test_dart_error_status_raises_readable_error(self) -> None:
+        payload = {"status": "010", "message": "등록되지 않은 키입니다."}
+        with patch("urllib.request.urlopen", return_value=FakeResponse(payload)):
+            with self.assertRaises(DartApiError) as context:
+                DartClient("key").fetch(date(2026, 6, 12), date(2026, 6, 12), ["합병"], [])
+
+        self.assertIn("OpenDART 010", str(context.exception))
+        self.assertIn("등록되지 않은 키", str(context.exception))
 
     def test_thevc_parser_builds_startup_investment_items(self) -> None:
         html = """
