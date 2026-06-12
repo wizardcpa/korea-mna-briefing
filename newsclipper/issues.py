@@ -45,6 +45,11 @@ GENERIC_TOKENS = {
     "효율화",
     "이커머스",
     "강화",
+    "기업가치",
+    "평가",
+    "업체",
+    "확대",
+    "베팅",
 }
 GENERIC_COMPANY_TOKENS = {"시장", "정부", "업계", "관계자들", "소식통들", "법인", "추가", "사실", "속도", "거래", "변수", "전량", "투자자", "fi", "사모펀드"}
 
@@ -114,7 +119,16 @@ def _known_aliases(normalized: str) -> set[str]:
         if "일본" in normalized or "日" in normalized or "일법인" in normalized:
             aliases.add("일본법인")
     if "삼성전자" in normalized or "삼성" in normalized:
-        if "엘리먼트" in normalized or "element" in normalized or "유전자분석기업" in normalized:
+        if (
+            "엘리먼트" in normalized
+            or "element" in normalized
+            or "유전자분석기업" in normalized
+            or "dna분석" in normalized
+            or "유전체분석" in normalized
+            or "유전체분석장비" in normalized
+            or "멀티오믹스" in normalized
+            or "정밀의료" in normalized
+        ):
             aliases.add("삼성전자")
             aliases.add("엘리먼트")
     if "엘리먼트바이오사이언스" in normalized or "엘리먼트" in normalized or "elementbio" in normalized:
@@ -127,7 +141,7 @@ def _deal_action(normalized: str) -> str:
         return "regulatory"
     if any(term in normalized for term in ["최대주주변경", "주식양수도", "경영권양수도", "본계약", "fi지분", "재무적투자자", "사모펀드보유", "지분전량인수", "전량인수"]):
         return "control-transfer"
-    if any(term in normalized for term in ["1대주주", "최대주주", "전략적투자", "지분투자"]):
+    if any(term in normalized for term in ["1대주주", "최대주주", "전략적투자", "지분투자", "투자확대", "추가투자"]):
         return "strategic-stake"
     if any(term in normalized for term in ["매각", "실사", "본입찰", "예비입찰", "인수전", "우선협상"]):
         return "sale-process"
