@@ -158,6 +158,8 @@ STRATEGIC_INVESTMENT_TERMS = [
     "전략적 투자",
     "지분 투자",
     "추가 지분 투자",
+    "투자 확대",
+    "추가 투자",
     "1대 주주",
     "1대주주",
     "최대주주 지위",
@@ -204,6 +206,12 @@ OVERSEAS_IPO_NOISE_TERMS = [
     "메타",
     "애플",
     "테슬라",
+]
+OVERSEAS_STARTUP_VALUATION_NOISE_TERMS = [
+    "프로메테우스",
+    "Prometheus",
+    "베이조스",
+    "Bezos",
 ]
 MATURE_COMPANY_CAPITAL_MARKET_TERMS = [
     "스타벅스",
@@ -256,6 +264,8 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if classified.item.origin == "dart":
         return True
+    if _is_overseas_startup_valuation_noise(text):
+        return False
     if _has_noise_tag(classified):
         return False
     if classified.stage == DEFAULT_STAGE:
@@ -373,6 +383,8 @@ def _score_item(item: NewsItem, stage: str, risk_tags: list[str]) -> int:
             score += 8
         if _is_overseas_ipo_noise(text):
             score -= 22
+        if _is_overseas_startup_valuation_noise(text):
+            score -= 30
     elif stage == STRATEGIC_INVESTMENT_STAGE:
         score += 10
         if _has_no_control_change_signal(text):
@@ -482,6 +494,15 @@ def _is_overseas_ipo_noise(text: str) -> bool:
     return any(term.lower() in lowered for term in ["ipo", "상장", "기업공개", "공모주"])
 
 
+def _is_overseas_startup_valuation_noise(text: str) -> bool:
+    lowered = text.lower()
+    if not any(term.lower() in lowered for term in OVERSEAS_STARTUP_VALUATION_NOISE_TERMS):
+        return False
+    if any(term.lower() in lowered for term in KOREAN_CONTEXT_TERMS):
+        return False
+    return any(term.lower() in lowered for term in ["기업가치", "가치", "평가", "valuation"])
+
+
 def _is_mature_company_capital_market_case(text: str) -> bool:
     lowered = text.lower()
     if _has_startup_funding_signal(text) or ("스팩" in text and "합병" in text):
@@ -495,7 +516,7 @@ def _has_strategic_investment_signal(text: str, title: str | None = None) -> boo
     lowered = text.lower()
     headline = title or text
     headline_lowered = headline.lower()
-    title_terms = ["1대 주주", "1대주주", "최대주주", "최대 주주", "지분 투자", "추가 지분", "추가투자", "전략적 투자", "소수지분", "소수 지분"]
+    title_terms = ["1대 주주", "1대주주", "최대주주", "최대 주주", "지분 투자", "추가 지분", "추가투자", "추가 투자", "투자 확대", "전략적 투자", "소수지분", "소수 지분"]
     if any(term.lower() in headline_lowered for term in title_terms):
         return True
     if _has_no_control_change_signal(text) and any(term in lowered for term in ["지분", "투자", "주주"]):
