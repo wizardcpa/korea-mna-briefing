@@ -80,10 +80,22 @@ class SourceTest(unittest.TestCase):
                     "rcept_dt": "20260611",
                     "rcept_no": "20260611900004",
                 },
+                {
+                    "corp_name": "한솔홀딩스",
+                    "report_nm": "[첨부정정]주요사항보고서(타법인주식및출자증권양수결정)(자회사의 주요경영사항)",
+                    "rcept_dt": "20260611",
+                    "rcept_no": "20260611800841",
+                },
+                {
+                    "corp_name": "에코볼트",
+                    "report_nm": "주권매매거래정지해제              (감자 및 액면분할 주권 변경상장)",
+                    "rcept_dt": "20260611",
+                    "rcept_no": "20260611900739",
+                },
             ]
         }
         include = ["타법인 주식", "최대주주변경을수반하는주식양수도계약체결", "합병", "영업양수", "영업양도", "공개매수"]
-        exclude = ["자기주식취득신탁", "최대주주등소유주식변동"]
+        exclude = ["자기주식취득신탁", "최대주주등소유주식변동", "자회사의 주요경영사항", "주권매매거래정지", "액면분할"]
         with patch("urllib.request.urlopen", return_value=FakeResponse(payload)):
             items = __import__("newsclipper.sources.dart", fromlist=["DartClient"]).DartClient("key").fetch(
                 date(2026, 6, 8),
