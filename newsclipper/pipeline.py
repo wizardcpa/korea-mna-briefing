@@ -130,7 +130,7 @@ def _select_top_items(items: list, top_count: int) -> list:
     selected_keys: set[str] = set()
     section_caps = {"공정위/규제": 1, "지배구조/승계": 1}
     section_counts: dict[str, int] = {}
-    preferred_sections = ["확정 딜/공시", "진행 중 딜/매각설", "해외 PE/크로스보더", "전략적 투자/소수지분", "스타트업/VC"]
+    preferred_sections = ["진행 중 딜/매각설", "해외 PE/크로스보더", "전략적 투자/소수지분", "스타트업/VC", "확정 딜/공시"]
 
     for section in preferred_sections:
         candidate = _first_available(items, selected_keys, section=section, section_counts=section_counts, section_caps=section_caps)
@@ -142,6 +142,8 @@ def _select_top_items(items: list, top_count: int) -> list:
     for item in items:
         if len(selected) >= top_count:
             break
+        if item.item.origin == "dart":
+            continue
         section = display_section(item)
         if _item_key(item) in selected_keys:
             continue
@@ -153,6 +155,8 @@ def _select_top_items(items: list, top_count: int) -> list:
 
 def _first_available(items: list, selected_keys: set[str], section: str, section_counts: dict[str, int], section_caps: dict[str, int]):
     for item in items:
+        if item.item.origin == "dart":
+            continue
         if _item_key(item) in selected_keys:
             continue
         item_section = display_section(item)
