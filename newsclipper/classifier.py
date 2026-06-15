@@ -231,6 +231,33 @@ BRIEFING_NOISE_TERMS = [
     "제품 검색",
     "제품 출시",
 ]
+ENTERTAINMENT_STORY_NOISE_TERMS = [
+    "신입사원 강회장",
+    "신입사원강회장",
+    "드라마",
+    "출연",
+    "주연",
+    "방영",
+    "방송",
+    "시청률",
+    "회차",
+    "예고",
+    "캐스팅",
+    "인물관계도",
+    "줄거리",
+    "ost",
+    "티저",
+]
+AD_MARKET_COMMENTARY_TERMS = [
+    "광고",
+    "광고시장",
+    "스폰서십",
+    "f1",
+    "포뮬러1",
+    "열광",
+    "브랜드 가치",
+    "미디어의",
+]
 
 
 def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
@@ -265,6 +292,10 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     if classified.item.origin == "dart":
         return True
     if _is_overseas_startup_valuation_noise(text):
+        return False
+    if _is_entertainment_story_noise(text):
+        return False
+    if _is_ad_market_commentary_noise(text):
         return False
     if _has_noise_tag(classified):
         return False
@@ -516,9 +547,13 @@ def _has_strategic_investment_signal(text: str, title: str | None = None) -> boo
     lowered = text.lower()
     headline = title or text
     headline_lowered = headline.lower()
-    title_terms = ["1대 주주", "1대주주", "최대주주", "최대 주주", "지분 투자", "추가 지분", "추가투자", "추가 투자", "투자 확대", "전략적 투자", "소수지분", "소수 지분"]
+    if _is_ad_market_commentary_noise(text):
+        return False
+    title_terms = ["1대 주주", "1대주주", "최대주주", "최대 주주", "지분 투자", "추가 지분", "추가투자", "추가 투자", "투자 확대", "소수지분", "소수 지분"]
     if any(term.lower() in headline_lowered for term in title_terms):
         return True
+    if "전략적 투자" in headline_lowered:
+        return any(term in lowered for term in ["지분", "주주", "출자", "투자유치", "투자 유치", "시리즈", "1대 주주", "1대주주", "최대주주"])
     if _has_no_control_change_signal(text) and any(term in lowered for term in ["지분", "투자", "주주"]):
         return True
     return "전략적 투자자로 참여" in lowered
@@ -546,6 +581,8 @@ def _has_regulatory_deal_signal(text: str, title: str | None = None) -> bool:
 
 
 def _has_governance_signal(item: ClassifiedItem, text: str) -> bool:
+    if _is_entertainment_story_noise(text):
+        return False
     if any(term in text for term in EDITORIAL_TERMS):
         return False
     headline = item.item.title
@@ -630,6 +667,29 @@ def _has_noise_tag(item: ClassifiedItem) -> bool:
         "앱 출시",
         "제품 검색",
         "제품 출시",
+        "신입사원 강회장",
+        "신입사원강회장",
     }
     text = f"{item.item.title} {item.item.raw_snippet}"
-    return any(tag in noise_terms for tag in item.tags) or any(term in text for term in BRIEFING_NOISE_TERMS)
+    return (
+        any(tag in noise_terms for tag in item.tags)
+        or any(term in text for term in BRIEFING_NOISE_TERMS)
+        or _is_entertainment_story_noise(text)
+        or _is_ad_market_commentary_noise(text)
+    )
+
+
+def _is_entertainment_story_noise(text: str) -> bool:
+    lowered = text.lower()
+    if not any(term.lower() in lowered for term in ENTERTAINMENT_STORY_NOISE_TERMS):
+        return False
+    return not _has_strong_transaction_signal(text)
+
+
+def _is_ad_market_commentary_noise(text: str) -> bool:
+    lowered = text.lower()
+    if not any(term.lower() in lowered for term in AD_MARKET_COMMENTARY_TERMS):
+        return False
+    if any(term in lowered for term in ["지분", "주주", "출자", "인수", "매각", "합병", "투자유치", "투자 유치"]):
+        return False
+    return "전략적 투자" in lowered or "글로벌 자본" in lowered
