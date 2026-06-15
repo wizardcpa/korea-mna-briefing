@@ -14,16 +14,18 @@ from newsclipper.models import Briefing, ClassifiedItem
 
 CROSS_BORDER_SECTION = "해외 PE/크로스보더"
 STRATEGIC_INVESTMENT_SECTION = "전략적 투자/소수지분"
+DART_SECTION = "OpenDART 공시"
 SECTION_ORDER = [
-    "확정 딜/공시",
     "진행 중 딜/매각설",
     CROSS_BORDER_SECTION,
     STRATEGIC_INVESTMENT_SECTION,
-    "딜 무산/후속",
     "스타트업/VC",
-    "공정위/규제",
     "지배구조/승계",
+    "공정위/규제",
+    "딜 무산/후속",
+    "확정 딜/공시",
     "확인 필요",
+    DART_SECTION,
 ]
 KST = timezone(timedelta(hours=9))
 TELEGRAM_SECTION_LIMIT = 10
@@ -291,7 +293,7 @@ def render_telegram(briefing: Briefing) -> str:
             continue
         lines.append(f"<b>{_tg(f'[{section}]')}</b>")
         for idx, cluster in enumerate(clusters[:TELEGRAM_SECTION_LIMIT], 1):
-            lines.extend(_telegram_cluster_lines(cluster, idx=idx, include_stage=section == CROSS_BORDER_SECTION))
+            lines.extend(_telegram_cluster_lines(cluster, idx=idx, include_stage=section in {CROSS_BORDER_SECTION, DART_SECTION}))
         if len(clusters) > TELEGRAM_SECTION_LIMIT:
             lines.append(_tg(f"... 외 {len(clusters) - TELEGRAM_SECTION_LIMIT}개 이슈"))
         lines.append("")
@@ -560,6 +562,8 @@ def _telegram_stage_parts(item: ClassifiedItem) -> list[str]:
 
 
 def display_section(item: ClassifiedItem) -> str:
+    if item.item.origin == "dart":
+        return DART_SECTION
     if _is_cross_border_item(item):
         return CROSS_BORDER_SECTION
     return item.stage
