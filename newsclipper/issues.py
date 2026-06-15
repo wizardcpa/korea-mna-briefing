@@ -50,8 +50,24 @@ GENERIC_TOKENS = {
     "업체",
     "확대",
     "베팅",
+    "공정위",
+    "규제",
+    "기업결합",
+    "승인",
+    "조건부",
+    "심사",
+    "착수",
+    "제동",
+    "불허",
+    "승계",
+    "지배구조",
+    "오너",
+    "후계자",
+    "상속",
+    "경영권",
 }
 GENERIC_COMPANY_TOKENS = {"시장", "정부", "업계", "관계자들", "소식통들", "법인", "추가", "사실", "속도", "거래", "변수", "전량", "투자자", "fi", "사모펀드"}
+FUZZY_CLUSTER_STAGES = {"공정위/규제", "지배구조/승계"}
 
 
 @dataclass(slots=True)
@@ -67,6 +83,8 @@ def cluster_items(items: list[ClassifiedItem]) -> list[IssueCluster]:
         key = issue_key(item)
         cluster = clusters.get(key)
         if cluster is None:
+            cluster = _find_mergeable_cluster(item, clusters.values())
+        if cluster is None:
             clusters[key] = IssueCluster(key=key, representative=item, items=[item])
             continue
         cluster.items.append(item)
@@ -80,6 +98,37 @@ def cluster_items(items: list[ClassifiedItem]) -> list[IssueCluster]:
             cluster.items = [cluster.representative] + [item for item in cluster.items if item is not cluster.representative]
     result.sort(key=lambda cluster: _representative_sort_key(cluster.representative), reverse=True)
     return result
+
+
+def _find_mergeable_cluster(item: ClassifiedItem, clusters: object) -> IssueCluster | None:
+    if item.stage not in FUZZY_CLUSTER_STAGES:
+        return None
+    for cluster in clusters:
+        if _should_merge(item, cluster.representative):
+            return cluster
+    return None
+
+
+def _should_merge(left: ClassifiedItem, right: ClassifiedItem) -> bool:
+    if left.stage != right.stage or left.stage not in FUZZY_CLUSTER_STAGES:
+        return False
+
+    left_companies = _company_set(left)
+    right_companies = _company_set(right)
+    left_tokens = set(_topic_tokens(left.item.title))
+    right_tokens = set(_topic_tokens(right.item.title))
+    overlap = left_tokens.intersection(right_tokens)
+
+    if left.stage == "공정위/규제":
+        if left_companies and right_companies and left_companies.intersection(right_companies):
+            return True
+        return len(overlap) >= 2 and _token_similarity(left_tokens, right_tokens) >= 0.35
+
+    if left_companies and right_companies and left_companies.intersection(right_companies):
+        return True
+    if any(len(token) >= 3 for token in overlap):
+        return True
+    return len(overlap) >= 2 and _token_similarity(left_tokens, right_tokens) >= 0.45
 
 
 def issue_key(item: ClassifiedItem) -> str:
@@ -102,6 +151,20 @@ def issue_key(item: ClassifiedItem) -> str:
     if len(tokens) >= 2:
         return "topic:" + "|".join(sorted(tokens[:3])) + "|" + action
     return "url:" + (item.item.url.strip().lower() or _normalize(item.item.title))
+
+
+def _company_set(item: ClassifiedItem) -> set[str]:
+    return {
+        _normalize(str(company))
+        for company in (item.item.metadata.get("companies") or [])
+        if _is_meaningful_company(str(company))
+    }
+
+
+def _token_similarity(left: set[str], right: set[str]) -> float:
+    if not left or not right:
+        return 0.0
+    return len(left.intersection(right)) / max(len(left.union(right)), 1)
 
 
 def _known_aliases(normalized: str) -> set[str]:
