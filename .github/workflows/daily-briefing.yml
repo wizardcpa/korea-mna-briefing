@@ -12,6 +12,12 @@ on:
     paths:
       - "manual-runs/**"
   workflow_dispatch:
+    inputs:
+      force_send:
+        description: "Send even if today's sent marker already exists"
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: daily-korean-ma-briefing
@@ -48,11 +54,6 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           MARKER_NAME: ma-sent-${{ steps.briefing_date.outputs.date }}
         run: |
-          if [ "${{ github.event_name }}" != "schedule" ]; then
-            echo "should_send=true" >> "$GITHUB_OUTPUT"
-            echo "Manual run: sending regardless of today's marker."
-            exit 0
-          fi
           python - <<'PY'
           import json
           import os
@@ -62,6 +63,20 @@ jobs:
           marker_name = os.environ["MARKER_NAME"]
           repo = os.environ["GITHUB_REPOSITORY"]
           token = os.environ["GITHUB_TOKEN"]
+          event_name = os.environ.get("GITHUB_EVENT_NAME", "")
+          event_path = os.environ.get("GITHUB_EVENT_PATH", "")
+          event = {}
+          if event_path:
+              with open(event_path, encoding="utf-8") as event_file:
+                  event = json.load(event_file)
+          force_send = str(event.get("inputs", {}).get("force_send", "false")).lower() == "true"
+
+          if force_send:
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                  output.write("should_send=true\n")
+              print("force_send=true. Sending regardless of today's marker.")
+              raise SystemExit
+
           url = "https://api.github.com/repos/{repo}/actions/artifacts?{query}".format(
               repo=repo,
               query=urllib.parse.urlencode({"name": marker_name, "per_page": 10}),
@@ -85,9 +100,9 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write(f"should_send={should_send}\n")
           if artifacts:
-              print(f"Already sent today: {marker_name}. Skipping Telegram send.")
+              print(f"Already sent today via {event_name}: {marker_name}. Skipping Telegram send.")
           else:
-              print(f"No sent marker found: {marker_name}. Continuing.")
+              print(f"No sent marker found via {event_name}: {marker_name}. Continuing.")
           PY
 
       - name: Set up Python
