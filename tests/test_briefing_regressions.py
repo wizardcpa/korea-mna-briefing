@@ -105,6 +105,31 @@ class BriefingRegressionTest(unittest.TestCase):
         self.assertIn("유사 보도 1건", text)
         self.assertEqual(text.count("https://example.com/gov-"), 2)
 
+    def test_juvelook_vaim_sale_articles_are_clustered(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="스킨부스터 ‘쥬베룩’ 바임 매각 주관사에 골드만삭스[시그널]",
+                url="https://example.com/vaim-1",
+                source="sedaily.com",
+                raw_snippet="프리미어파트너스가 바임 매각 주관사로 골드만삭스를 선정했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="[Invest]바임 매각 주관사에 골드만삭스 내정",
+                url="https://example.com/vaim-2",
+                source="investchosun.com",
+                raw_snippet="쥬베룩 제조사 바임 매각 주관사에 골드만삭스가 내정됐다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        briefing = Briefing(generated_at=datetime(2026, 6, 17, 8, tzinfo=timezone.utc), items=classified, top_items=[])
+        text = render_telegram(briefing)
+        self.assertIn("유사 보도 1건", text)
+        self.assertEqual(text.count("https://example.com/vaim-"), 2)
+        self.assertEqual(text.count("바임 매각 주관사"), 2)
+
     def test_dart_items_are_last_section_and_not_top_items(self) -> None:
         news = [
             NewsItem(
