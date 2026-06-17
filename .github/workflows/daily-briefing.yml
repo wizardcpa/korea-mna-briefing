@@ -1,11 +1,6 @@
 name: Daily Korean M&A Briefing
 
 on:
-  # GitHub Actions schedules use UTC.
-  # 23:05/23:20/23:35/23:50 UTC on Sun-Thu is 08:05/08:20/08:35/08:50 KST on Mon-Fri.
-  # Multiple attempts reduce missed scheduled runs; a daily sent-marker prevents duplicate Telegram sends.
-  schedule:
-    - cron: "5,20,35,50 23 * * 0-4"
   push:
     branches:
       - main
@@ -28,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
-      contents: read
+      contents: write
       actions: read
     env:
       TZ: Asia/Seoul
@@ -43,6 +38,11 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Refresh main branch
+        run: git pull --ff-only origin main
 
       - name: Set briefing date
         id: briefing_date
@@ -51,20 +51,15 @@ jobs:
       - name: Check daily sent marker
         id: sent_guard
         env:
-          GITHUB_TOKEN: ${{ github.token }}
-          MARKER_NAME: ma-sent-${{ steps.briefing_date.outputs.date }}
+          MARKER_PATH: .sent-markers/${{ steps.briefing_date.outputs.date }}.txt
         run: |
           python - <<'PY'
           import json
           import os
-          import urllib.parse
-          import urllib.request
 
-          marker_name = os.environ["MARKER_NAME"]
-          repo = os.environ["GITHUB_REPOSITORY"]
-          token = os.environ["GITHUB_TOKEN"]
           event_name = os.environ.get("GITHUB_EVENT_NAME", "")
           event_path = os.environ.get("GITHUB_EVENT_PATH", "")
+          marker_path = os.environ["MARKER_PATH"]
           event = {}
           if event_path:
               with open(event_path, encoding="utf-8") as event_file:
@@ -77,32 +72,14 @@ jobs:
               print("force_send=true. Sending regardless of today's marker.")
               raise SystemExit
 
-          url = "https://api.github.com/repos/{repo}/actions/artifacts?{query}".format(
-              repo=repo,
-              query=urllib.parse.urlencode({"name": marker_name, "per_page": 10}),
-          )
-          request = urllib.request.Request(
-              url,
-              headers={
-                  "Accept": "application/vnd.github+json",
-                  "Authorization": f"Bearer {token}",
-                  "X-GitHub-Api-Version": "2022-11-28",
-              },
-          )
-          with urllib.request.urlopen(request, timeout=20) as response:
-              payload = json.loads(response.read().decode("utf-8"))
-          artifacts = [
-              artifact
-              for artifact in payload.get("artifacts", [])
-              if artifact.get("name") == marker_name and not artifact.get("expired")
-          ]
-          should_send = "false" if artifacts else "true"
+          marker_exists = os.path.exists(marker_path)
+          should_send = "false" if marker_exists else "true"
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write(f"should_send={should_send}\n")
-          if artifacts:
-              print(f"Already sent today via {event_name}: {marker_name}. Skipping Telegram send.")
+          if marker_exists:
+              print(f"Already sent today via {event_name}: {marker_path}. Skipping Telegram send.")
           else:
-              print(f"No sent marker found via {event_name}: {marker_name}. Continuing.")
+              print(f"No sent marker found via {event_name}: {marker_path}. Continuing.")
           PY
 
       - name: Set up Python
@@ -183,17 +160,20 @@ jobs:
           --max-per-query 50
           --send-telegram
 
-      - name: Create sent marker
+      - name: Commit sent marker
         if: success() && steps.sent_guard.outputs.should_send == 'true'
-        run: echo "sent_at=$(date --iso-8601=seconds)" > .sent-marker
-
-      - name: Upload sent marker
-        if: success() && steps.sent_guard.outputs.should_send == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: ma-sent-${{ steps.briefing_date.outputs.date }}
-          path: .sent-marker
-          retention-days: 14
+        run: |
+          mkdir -p .sent-markers
+          {
+            echo "sent_at=$(date --iso-8601=seconds)"
+            echo "run_id=${GITHUB_RUN_ID}"
+            echo "event=${GITHUB_EVENT_NAME}"
+          } > ".sent-markers/${{ steps.briefing_date.outputs.date }}.txt"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ".sent-markers/${{ steps.briefing_date.outputs.date }}.txt"
+          git commit -m "Mark briefing sent ${{ steps.briefing_date.outputs.date }}"
+          git push
 
       - name: Upload generated briefing
         if: always() && steps.sent_guard.outputs.should_send == 'true'
