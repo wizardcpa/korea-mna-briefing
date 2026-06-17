@@ -177,6 +177,8 @@ def _known_aliases(normalized: str) -> set[str]:
         aliases.add("h&q")
     if "ssg닷컴" in normalized or "ssgcom" in normalized or "쓱닷컴" in normalized:
         aliases.add("ssg닷컴")
+    if "바임" in normalized or "쥬베룩" in normalized:
+        aliases.add("바임")
     if "스타벅스" in normalized or "starbucks" in normalized:
         aliases.add("스타벅스")
         if "일본" in normalized or "日" in normalized or "일법인" in normalized:
