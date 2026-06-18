@@ -66,7 +66,32 @@ GENERIC_TOKENS = {
     "상속",
     "경영권",
 }
-GENERIC_COMPANY_TOKENS = {"시장", "정부", "업계", "관계자들", "소식통들", "법인", "추가", "사실", "속도", "거래", "변수", "전량", "투자자", "fi", "사모펀드"}
+GENERIC_COMPANY_TOKENS = {
+    "시장",
+    "정부",
+    "업계",
+    "관계자들",
+    "소식통들",
+    "법인",
+    "추가",
+    "사실",
+    "속도",
+    "거래",
+    "변수",
+    "전량",
+    "투자자",
+    "fi",
+    "사모펀드",
+    "요청",
+    "의견",
+    "증권사",
+    "증권사들",
+    "증권업계",
+    "경쟁",
+    "사업자",
+    "사업자의",
+    "쟁점",
+}
 FUZZY_CLUSTER_STAGES = {"공정위/규제", "지배구조/승계"}
 
 
@@ -177,6 +202,8 @@ def _known_aliases(normalized: str) -> set[str]:
         aliases.add("h&q")
     if "ssg닷컴" in normalized or "ssgcom" in normalized or "쓱닷컴" in normalized:
         aliases.add("ssg닷컴")
+    if "두나무" in normalized and ("네이버" in normalized or "네이버파이낸셜" in normalized or "네이버페" in normalized):
+        aliases.add("네이버두나무")
     if "바임" in normalized or "쥬베룩" in normalized:
         aliases.add("바임")
     if "스타벅스" in normalized or "starbucks" in normalized:
