@@ -81,6 +81,45 @@ class BriefingRegressionTest(unittest.TestCase):
         self.assertIn("https://example.com/reg-b", text)
         self.assertIn("https://example.com/reg-c", text)
 
+    def test_naver_dunamu_regulatory_articles_are_clustered(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="네이버-두나무 기업결합, 산업 경계를 다시 긋는다",
+                url="https://example.com/nd-1",
+                source="econovill.com",
+                raw_snippet="공정위가 두나무와 네이버파이낸셜 기업결합 관련 의견을 조회했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="공정위, 증권사에 '두나무-네이버파이낸셜간 합병' 의견 조회 이유는?",
+                url="https://example.com/nd-2",
+                source="tfmedia.co.kr",
+                raw_snippet="공정위가 두나무와 네이버파이낸셜 합병 관련 증권업계 의견을 조회했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="공정위, 증권사들에 두나무-네이버 합병 의견 요청…증권사들 독과점 우려",
+                url="https://example.com/nd-3",
+                source="news.mtn.co.kr",
+                raw_snippet="두나무 네이버 기업결합에 대해 증권업계 의견 요청이 이뤄졌다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="두나무-네이버파이낸셜 합병, 시장 독과점 우려 확산…공정위, 증권사",
+                url="https://example.com/nd-4",
+                source="gokorea.kr",
+                raw_snippet="두나무와 네이버파이낸셜 합병에 대한 공정위 의견 조회 기사다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        briefing = Briefing(generated_at=datetime(2026, 6, 18, 8, tzinfo=timezone.utc), items=classified, top_items=[])
+        text = render_telegram(briefing)
+        self.assertIn("유사 보도 3건", text)
+        self.assertEqual(text.count("https://example.com/nd-"), 4)
+        self.assertNotIn("관련 요청", text)
+
     def test_governance_articles_for_same_company_are_clustered(self) -> None:
         queries = load_queries()
         news = [
