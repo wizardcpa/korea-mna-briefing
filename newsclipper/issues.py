@@ -285,12 +285,11 @@ def _deal_action(normalized: str) -> str:
 
 
 def _is_curacle_memento_issue(normalized: str) -> bool:
-    if ("큐라클" in normalized or "맵틱스" in normalized) and any(
-        term in normalized
-        for term in ["메멘토", "memento", "mmt205", "망막질환", "기술이전", "권리이전", "투자유치", "시리즈"]
-    ):
-        return True
-    return "mmt205" in normalized and any(term in normalized for term in ["큐라클", "맵틱스", "메멘토", "memento"])
+    has_curacle_or_maptics = "큐라클" in normalized or "맵틱스" in normalized
+    has_joint_companies = "큐라클" in normalized and "맵틱스" in normalized
+    has_memento_marker = any(term in normalized for term in ["메멘토", "memento", "mmt205"])
+    has_issue_signal = any(term in normalized for term in ["망막질환", "기술이전", "권리이전", "투자유치", "시리즈"])
+    return (has_curacle_or_maptics and has_memento_marker) or (has_joint_companies and has_issue_signal)
 
 
 def _topic_tokens(text: str) -> list[str]:
