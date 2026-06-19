@@ -65,6 +65,20 @@ GENERIC_TOKENS = {
     "후계자",
     "상속",
     "경영권",
+    "주가",
+    "주가조작",
+    "일가",
+    "수혜",
+    "주목",
+    "사퇴",
+    "물러난",
+    "물러났다",
+    "한마디",
+    "대통령",
+    "파트너사",
+    "규모",
+    "대규모",
+    "순이익",
 }
 GENERIC_COMPANY_TOKENS = {
     "시장",
@@ -91,6 +105,18 @@ GENERIC_COMPANY_TOKENS = {
     "사업자",
     "사업자의",
     "쟁점",
+    "높아지",
+    "주가",
+    "주가조작",
+    "이어",
+    "순이익",
+    "일가",
+    "수혜",
+    "주목",
+    "파트너사",
+    "개발하",
+    "억제하",
+    "규모",
 }
 FUZZY_CLUSTER_STAGES = {"공정위/규제", "지배구조/승계"}
 
@@ -149,11 +175,7 @@ def _should_merge(left: ClassifiedItem, right: ClassifiedItem) -> bool:
             return True
         return len(overlap) >= 2 and _token_similarity(left_tokens, right_tokens) >= 0.35
 
-    if left_companies and right_companies and left_companies.intersection(right_companies):
-        return True
-    if any(len(token) >= 3 for token in overlap):
-        return True
-    return len(overlap) >= 2 and _token_similarity(left_tokens, right_tokens) >= 0.45
+    return bool(left_companies and right_companies and left_companies.intersection(right_companies))
 
 
 def issue_key(item: ClassifiedItem) -> str:
@@ -208,6 +230,16 @@ def _known_aliases(normalized: str) -> set[str]:
         aliases.add("넥써쓰원스토어")
     if "바임" in normalized or "쥬베룩" in normalized:
         aliases.add("바임")
+    if _is_curacle_memento_issue(normalized):
+        aliases.add("큐라클맵틱스메멘토")
+    if "인탑스" in normalized:
+        aliases.add("인탑스")
+    if "현대차그룹" in normalized or ("현대차" in normalized and "보스턴다이나믹스" in normalized):
+        aliases.add("현대차그룹")
+    if "db손해보험" in normalized or "db손보" in normalized:
+        aliases.add("db손해보험")
+    if "넥사다이내믹스" in normalized:
+        aliases.add("넥사다이내믹스")
     if "스타벅스" in normalized or "starbucks" in normalized:
         aliases.add("스타벅스")
         if "일본" in normalized or "日" in normalized or "일법인" in normalized:
@@ -231,6 +263,8 @@ def _known_aliases(normalized: str) -> set[str]:
 
 
 def _deal_action(normalized: str) -> str:
+    if _is_curacle_memento_issue(normalized):
+        return "curacle-memento"
     if any(term in normalized for term in ["기업결합", "공정위", "조건부승인", "심사"]):
         return "regulatory"
     if any(term in normalized for term in ["최대주주변경", "주식양수도", "경영권양수도", "본계약", "fi지분", "재무적투자자", "사모펀드보유", "지분전량인수", "전량인수", "지분인수계약"]):
@@ -248,6 +282,15 @@ def _deal_action(normalized: str) -> str:
     if "인수" in normalized:
         return "acquisition"
     return "deal"
+
+
+def _is_curacle_memento_issue(normalized: str) -> bool:
+    if ("큐라클" in normalized or "맵틱스" in normalized) and any(
+        term in normalized
+        for term in ["메멘토", "memento", "mmt205", "망막질환", "기술이전", "권리이전", "투자유치", "시리즈"]
+    ):
+        return True
+    return "mmt205" in normalized and any(term in normalized for term in ["큐라클", "맵틱스", "메멘토", "memento"])
 
 
 def _topic_tokens(text: str) -> list[str]:
