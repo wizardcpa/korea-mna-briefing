@@ -258,6 +258,43 @@ AD_MARKET_COMMENTARY_TERMS = [
     "브랜드 가치",
     "미디어의",
 ]
+STARTUP_EVENT_NOISE_TERMS = [
+    "비바테크",
+    "vivatech",
+    "서울포워드",
+    "행사",
+    "개최",
+    "박람회",
+    "컨퍼런스",
+    "전시",
+    "부스",
+    "참가",
+    "홍보",
+    "데모데이",
+    "쇼케이스",
+    "밋업",
+]
+STARTUP_REAL_FUNDING_TERMS = [
+    "투자유치 성공",
+    "투자유치 완료",
+    "투자를 유치",
+    "투자 유치에 성공",
+    "투자 유치 완료",
+    "시드 투자",
+    "시리즈a",
+    "시리즈b",
+    "시리즈c",
+    "시리즈d",
+    "시리즈e",
+    "series a",
+    "series b",
+    "series c",
+    "series d",
+    "series e",
+    "프리ipo",
+    "프리 ipo",
+    "pre-ipo",
+]
 
 
 def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
@@ -296,6 +333,8 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     if _is_entertainment_story_noise(text):
         return False
     if _is_ad_market_commentary_noise(text):
+        return False
+    if _is_startup_event_noise(text):
         return False
     if _has_noise_tag(classified):
         return False
@@ -482,6 +521,8 @@ def _has_startup_vc_signal(item: NewsItem, text: str) -> bool:
 def _has_startup_vc_text_signal(text: str, title: str | None = None) -> bool:
     headline = title or text
     if _is_mature_company_capital_market_case(text):
+        return False
+    if _is_startup_event_noise(text):
         return False
     if _has_startup_funding_signal(text):
         return True
@@ -693,3 +734,14 @@ def _is_ad_market_commentary_noise(text: str) -> bool:
     if any(term in lowered for term in ["지분", "주주", "출자", "인수", "매각", "합병", "투자유치", "투자 유치"]):
         return False
     return "전략적 투자" in lowered or "글로벌 자본" in lowered
+
+
+def _is_startup_event_noise(text: str) -> bool:
+    lowered = text.lower()
+    if not any(term.lower() in lowered for term in STARTUP_EVENT_NOISE_TERMS):
+        return False
+    if _has_strong_transaction_signal(text):
+        return False
+    if any(term.lower() in lowered for term in STARTUP_REAL_FUNDING_TERMS):
+        return False
+    return True
