@@ -35,6 +35,18 @@ STOPWORDS = {
     "사업자의",
     "쟁점",
     "수반하",
+    "높아지",
+    "주가",
+    "주가조작",
+    "이어",
+    "순이익",
+    "일가",
+    "수혜",
+    "주목",
+    "파트너사",
+    "개발하",
+    "억제하",
+    "규모",
 }
 
 PARTICLE_SUFFIXES = ("은", "는", "이", "가", "을", "를", "와", "과", "간")
@@ -105,6 +117,8 @@ def _from_known_phrases(text: str) -> list[str]:
         r"([가-힣A-Za-z0-9]+)\s+인수",
         r"([가-힣A-Za-z0-9]+)\s+매각",
         r"([가-힣A-Za-z0-9]+)\s+합병",
+        r"^([가-힣A-Za-z0-9]+)\s+(?:승계|지배구조|오너|후계|경영권)",
+        r"([가-힣A-Za-z0-9]+)\s+오너",
     ]
     found: list[str] = []
     for pattern in patterns:
@@ -123,7 +137,7 @@ def _clean_candidates(values: list[str]) -> list[str]:
             continue
         if " " in value and not value.endswith(("PE", "PEF", "스팩")):
             continue
-        if any(word in value for word in ["논란", "수준", "가능성", "검토", "추진"]):
+        if any(word in value for word in ["논란", "수준", "가능성", "검토", "추진", "파트너사"]):
             continue
         if len(value) < 2 or len(value) > 24:
             continue
