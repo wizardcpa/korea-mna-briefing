@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries
+from newsclipper.issues import cluster_items
 from newsclipper.models import Briefing, NewsItem
 from newsclipper.pipeline import run_pipeline
 from newsclipper.renderers import display_section, render_telegram
@@ -143,6 +144,114 @@ class BriefingRegressionTest(unittest.TestCase):
         text = render_telegram(briefing)
         self.assertIn("유사 보도 1건", text)
         self.assertEqual(text.count("https://example.com/gov-"), 2)
+
+    def test_governance_articles_for_different_companies_are_not_clustered(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="높아지는 현대차그룹 기업가치, 지배구조 개편으로 이어질까",
+                url="https://example.com/hyundai-governance",
+                source="press9.kr",
+                raw_snippet="현대차그룹 주가와 보스턴다이나믹스, 지배구조 개편 가능성을 다뤘다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="이 대통령 '주가조작 아닌가' 지적에…인탑스 오너2세 사퇴",
+                url="https://example.com/intops-resign-a",
+                source="hankyung.com",
+                raw_snippet="인탑스 오너 2세가 사퇴했다는 지배구조 기사다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="'주가조작 아닌가' 이 대통령 한마디에…오너 2세 물러난 회사",
+                url="https://example.com/intops-resign-b",
+                source="hankyung.com",
+                raw_snippet="인탑스 오너 2세가 물러났다는 같은 내용의 후속 보도다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        cluster_url_sets = [{item.item.url for item in cluster.items} for cluster in cluster_items(classified)]
+
+        self.assertFalse(
+            any(
+                {"https://example.com/hyundai-governance", "https://example.com/intops-resign-a"}.issubset(urls)
+                for urls in cluster_url_sets
+            )
+        )
+        self.assertTrue(
+            any(
+                {"https://example.com/intops-resign-a", "https://example.com/intops-resign-b"}.issubset(urls)
+                for urls in cluster_url_sets
+            )
+        )
+
+    def test_owner_family_articles_for_different_companies_are_not_clustered(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="순이익 줄어도 배당 늘린 DB손해보험, 김남호 오너 일가 수혜 주목",
+                url="https://example.com/db-governance",
+                source="bizhankook.com",
+                raw_snippet="DB손해보험 배당과 최대주주 일가 수혜를 다룬 기사다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="[보이지 않는 지배구조 ①] 넥사다이내믹스, 순이익 2억 더스타파트너에",
+                url="https://example.com/nexa-governance",
+                source="upkoreanews.kr",
+                raw_snippet="넥사다이내믹스 지배구조와 더스타파트너 관련 기사다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        cluster_url_sets = [{item.item.url for item in cluster.items} for cluster in cluster_items(classified)]
+
+        self.assertFalse(
+            any(
+                {"https://example.com/db-governance", "https://example.com/nexa-governance"}.issubset(urls)
+                for urls in cluster_url_sets
+            )
+        )
+
+    def test_curacle_maptics_memento_articles_are_clustered(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="큐라클·맵틱스 파트너사 美 메멘토 메디신, 9,300만 달러 투자 유치",
+                url="https://example.com/curacle-1",
+                source="biotimes.co.kr",
+                raw_snippet="큐라클과 맵틱스 파트너사 메멘토 메디신이 시리즈A 투자유치를 완료했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="큐라클 파트너사 美 메멘토, 9300만달러 A투자 유치 완료",
+                url="https://example.com/curacle-2",
+                source="mt.co.kr",
+                raw_snippet="큐라클 파트너사 메멘토 메디신이 9300만달러 규모 투자 유치를 완료했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="큐라클·맵틱스 '파트너사, 망막질환 치료제 투자유치'",
+                url="https://example.com/curacle-3",
+                source="widedaily.com",
+                raw_snippet="큐라클과 맵틱스 파트너사가 MMT-205 치료제 투자유치를 진행했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="큐라클, 메멘토 메디신에 'MMT-205' 독점 권리 이전",
+                url="https://example.com/curacle-4",
+                source="hitnews.co.kr",
+                raw_snippet="큐라클이 메멘토 메디신에 MMT-205 독점 권리를 이전했다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        briefing = Briefing(generated_at=datetime(2026, 6, 19, 8, tzinfo=timezone.utc), items=classified, top_items=[])
+        text = render_telegram(briefing)
+
+        self.assertIn("유사 보도 3건", text)
+        self.assertEqual(text.count("https://example.com/curacle-"), 4)
 
     def test_juvelook_vaim_sale_articles_are_clustered(self) -> None:
         queries = load_queries()
