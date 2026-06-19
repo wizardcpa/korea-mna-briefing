@@ -126,7 +126,6 @@ GLOBAL_INVESTOR_TERMS = {
 FOREIGN_CONTEXT_TERMS = {
     "외국계",
     "해외",
-    "글로벌",
     "미국",
     "美",
     "일본",
