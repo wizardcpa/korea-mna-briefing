@@ -204,6 +204,8 @@ def _known_aliases(normalized: str) -> set[str]:
         aliases.add("ssg닷컴")
     if "두나무" in normalized and ("네이버" in normalized or "네이버파이낸셜" in normalized or "네이버페" in normalized):
         aliases.add("네이버두나무")
+    if "원스토어" in normalized and ("넥써쓰" in normalized or "nexus" in normalized or "nexxus" in normalized):
+        aliases.add("넥써쓰원스토어")
     if "바임" in normalized or "쥬베룩" in normalized:
         aliases.add("바임")
     if "스타벅스" in normalized or "starbucks" in normalized:
@@ -231,7 +233,7 @@ def _known_aliases(normalized: str) -> set[str]:
 def _deal_action(normalized: str) -> str:
     if any(term in normalized for term in ["기업결합", "공정위", "조건부승인", "심사"]):
         return "regulatory"
-    if any(term in normalized for term in ["최대주주변경", "주식양수도", "경영권양수도", "본계약", "fi지분", "재무적투자자", "사모펀드보유", "지분전량인수", "전량인수"]):
+    if any(term in normalized for term in ["최대주주변경", "주식양수도", "경영권양수도", "본계약", "fi지분", "재무적투자자", "사모펀드보유", "지분전량인수", "전량인수", "지분인수계약"]):
         return "control-transfer"
     if any(term in normalized for term in ["1대주주", "최대주주", "전략적투자", "지분투자", "투자확대", "추가투자"]):
         return "strategic-stake"
