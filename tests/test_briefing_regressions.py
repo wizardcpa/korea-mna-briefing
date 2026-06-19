@@ -10,7 +10,7 @@ from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries
 from newsclipper.models import Briefing, NewsItem
 from newsclipper.pipeline import run_pipeline
-from newsclipper.renderers import render_telegram
+from newsclipper.renderers import display_section, render_telegram
 
 
 class BriefingRegressionTest(unittest.TestCase):
@@ -168,6 +168,55 @@ class BriefingRegressionTest(unittest.TestCase):
         self.assertIn("유사 보도 1건", text)
         self.assertEqual(text.count("https://example.com/vaim-"), 2)
         self.assertEqual(text.count("바임 매각 주관사"), 2)
+
+    def test_nexxus_onestore_acquisition_clusters_and_stays_domestic(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title='넥써쓰, 원스토어 626억에 지분 인수 계약..."글로벌 게임 허브로 확장"',
+                url="https://example.com/onestore-1",
+                source="example.com",
+                raw_snippet="국내 게임사 넥써쓰가 원스토어 지분 인수 계약을 체결했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="원스토어, 넥써쓰에 지분 매각...글로벌 게임 플랫폼 전략 속도",
+                url="https://example.com/onestore-2",
+                source="example2.com",
+                raw_snippet="넥써쓰와 원스토어의 지분 인수 계약 관련 보도다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        self.assertTrue(all(is_relevant(item.item, item) for item in classified))
+        self.assertTrue(all(display_section(item) != "해외 PE/크로스보더" for item in classified))
+        briefing = Briefing(generated_at=datetime(2026, 6, 19, 8, tzinfo=timezone.utc), items=classified, top_items=[])
+        text = render_telegram(briefing)
+        self.assertIn("유사 보도 1건", text)
+        self.assertEqual(text.count("https://example.com/onestore-"), 2)
+        self.assertNotIn("<b>[해외 PE/크로스보더]</b>", text)
+
+    def test_startup_event_without_actual_funding_is_not_relevant(self) -> None:
+        item = NewsItem(
+            title="서울투자진흥재단, 파리 비바테크서 '서울포워드' 개최",
+            url="https://example.com/seoul-forward",
+            source="example.com",
+            raw_snippet="서울 스타트업의 투자유치 지원과 글로벌 홍보를 위한 행사다.",
+            origin="naver_news",
+        )
+        classified = classify_item(item, load_queries())
+        self.assertFalse(is_relevant(item, classified))
+
+    def test_startup_event_with_actual_funding_stays_relevant(self) -> None:
+        item = NewsItem(
+            title="한빛AI, 비바테크서 시리즈A 투자유치 성공",
+            url="https://example.com/startup-funding",
+            source="example.com",
+            raw_snippet="한빛AI가 비바테크 기간 중 시리즈A 투자를 유치했다.",
+            origin="naver_news",
+        )
+        classified = classify_item(item, load_queries())
+        self.assertTrue(is_relevant(item, classified))
 
     def test_dart_items_are_last_section_and_not_top_items(self) -> None:
         news = [
