@@ -305,6 +305,73 @@ class BriefingRegressionTest(unittest.TestCase):
         self.assertEqual(text.count("https://example.com/onestore-"), 2)
         self.assertNotIn("<b>[해외 PE/크로스보더]</b>", text)
 
+    def test_canonical_deal_key_clusters_acquisition_title_variants(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="NS홈쇼핑, 홈플러스 익스프레스 인수 완료…신설법인 정식 출범",
+                url="https://example.com/ns-homeplus-1",
+                source="example.com",
+                raw_snippet="NS홈쇼핑이 홈플러스 익스프레스 인수를 완료하고 신설법인을 출범했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="홈플 익스프레스, 하림그룹 새 식구로…NS홈쇼핑 인수 완료",
+                url="https://example.com/ns-homeplus-2",
+                source="example2.com",
+                raw_snippet="홈플러스 익스프레스 운영 법인이 NS홈쇼핑에 인수됐다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="NS홈쇼핑, 홈플러스 익스프레스 품었다…인수 거래 마침표",
+                url="https://example.com/ns-homeplus-3",
+                source="example3.com",
+                raw_snippet="NS홈쇼핑이 홈플러스 익스프레스 인수 거래를 종결했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="'잔금 완납' NS홈쇼핑, 홈플러스 익스프레스 품었다",
+                url="https://example.com/ns-homeplus-4",
+                source="example4.com",
+                raw_snippet="NS홈쇼핑이 홈플러스 익스프레스 인수대금 완납 후 거래를 마무리했다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        briefing = Briefing(generated_at=datetime(2026, 6, 23, 8, tzinfo=timezone.utc), items=classified, top_items=[])
+        text = render_telegram(briefing)
+
+        self.assertIn("유사 보도 3건", text)
+        self.assertEqual(text.count("https://example.com/ns-homeplus-"), 4)
+
+    def test_canonical_deal_key_requires_transaction_signal(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="NS홈쇼핑, 홈플러스 익스프레스 인수 완료",
+                url="https://example.com/ns-homeplus-deal",
+                source="example.com",
+                raw_snippet="NS홈쇼핑이 홈플러스 익스프레스 인수를 완료했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="NS홈쇼핑, 홈플러스 익스프레스 협력사 지원 확대",
+                url="https://example.com/ns-homeplus-support",
+                source="example2.com",
+                raw_snippet="NS홈쇼핑과 홈플러스 익스프레스 협력사 지원 프로그램에 대한 기사다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        cluster_url_sets = [{item.item.url for item in cluster.items} for cluster in cluster_items(classified)]
+
+        self.assertFalse(
+            any(
+                {"https://example.com/ns-homeplus-deal", "https://example.com/ns-homeplus-support"}.issubset(urls)
+                for urls in cluster_url_sets
+            )
+        )
+
     def test_startup_event_without_actual_funding_is_not_relevant(self) -> None:
         item = NewsItem(
             title="서울투자진흥재단, 파리 비바테크서 '서울포워드' 개최",
