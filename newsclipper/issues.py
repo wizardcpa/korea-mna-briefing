@@ -117,8 +117,45 @@ GENERIC_COMPANY_TOKENS = {
     "개발하",
     "억제하",
     "규모",
+    "운영",
+    "운영하",
+    "대한",
+    "협력사들",
+    "신설법인",
+    "사업부문",
+    "계약",
+    "매장",
+    "주체",
+    "회생절차",
+    "이행하",
+    "향후에",
+    "높인다",
+    "경영",
 }
 FUZZY_CLUSTER_STAGES = {"공정위/규제", "지배구조/승계"}
+CANONICAL_ENTITY_ALIASES = {
+    "ns홈쇼핑": ("ns홈쇼핑", "엔에스홈쇼핑"),
+    "홈플러스익스프레스": ("홈플러스익스프레스", "홈플익스프레스", "홈플러스익스", "홈플익스"),
+    "ssg닷컴": ("ssg닷컴", "ssgcom", "쓱닷컴"),
+    "네이버": ("네이버", "네이버파이낸셜", "네이버페"),
+    "두나무": ("두나무",),
+    "원스토어": ("원스토어",),
+    "넥써쓰": ("넥써쓰", "nexus", "nexxus"),
+    "삼성전자": ("삼성전자",),
+    "엘리먼트": ("엘리먼트", "엘리먼트바이오사이언스", "element", "elementbio"),
+    "큐라클": ("큐라클",),
+    "맵틱스": ("맵틱스",),
+    "메멘토메디신": ("메멘토메디신", "메멘토", "memento", "mmt205"),
+    "바임": ("바임", "쥬베룩"),
+}
+CANONICAL_DEAL_ACTIONS = {
+    "acquisition",
+    "control-transfer",
+    "merger",
+    "sale-process",
+    "regulatory",
+    "strategic-stake",
+}
 
 
 @dataclass(slots=True)
@@ -181,10 +218,14 @@ def _should_merge(left: ClassifiedItem, right: ClassifiedItem) -> bool:
 def issue_key(item: ClassifiedItem) -> str:
     text = f"{item.item.title} {item.item.raw_snippet}"
     normalized = _normalize(text)
-    aliases = _known_aliases(normalized)
     action = _deal_action(normalized)
+    aliases = _known_aliases(normalized)
     if aliases:
         return "alias:" + "|".join(sorted(aliases)) + "|" + action
+
+    canonical_key = _canonical_deal_key(item, normalized, action)
+    if canonical_key:
+        return canonical_key
 
     companies = [
         _normalize(str(company))
@@ -262,12 +303,60 @@ def _known_aliases(normalized: str) -> set[str]:
     return aliases
 
 
+def _canonical_deal_key(item: ClassifiedItem, normalized: str, action: str) -> str | None:
+    if action not in CANONICAL_DEAL_ACTIONS:
+        return None
+
+    entities = _canonical_entities(item, normalized)
+    if len(entities) < 2:
+        return None
+
+    return "deal:" + "|".join(sorted(entities[:2])) + "|" + _canonical_action(action)
+
+
+def _canonical_entities(item: ClassifiedItem, normalized: str) -> list[str]:
+    found: list[str] = []
+    seen: set[str] = set()
+
+    for canonical, variants in CANONICAL_ENTITY_ALIASES.items():
+        if any(_normalize(variant) in normalized for variant in variants):
+            found.append(canonical)
+            seen.add(canonical)
+
+    companies = item.item.metadata.get("companies") or []
+    if isinstance(companies, str):
+        companies = [companies]
+    for company in companies:
+        value = _canonical_company_name(str(company))
+        if value and value not in seen:
+            found.append(value)
+            seen.add(value)
+
+    return found
+
+
+def _canonical_company_name(value: str) -> str:
+    normalized = _normalize(value)
+    if not _is_meaningful_company(value):
+        return ""
+    for canonical, variants in CANONICAL_ENTITY_ALIASES.items():
+        if normalized in {_normalize(variant) for variant in variants}:
+            return canonical
+    return normalized
+
+
+def _canonical_action(action: str) -> str:
+    if action in {"acquisition", "control-transfer"}:
+        return "acquisition"
+    return action
+
+
 def _deal_action(normalized: str) -> str:
     if _is_curacle_memento_issue(normalized):
         return "curacle-memento"
     if any(term in normalized for term in ["기업결합", "공정위", "조건부승인", "심사"]):
         return "regulatory"
-    if any(term in normalized for term in ["최대주주변경", "주식양수도", "경영권양수도", "본계약", "fi지분", "재무적투자자", "사모펀드보유", "지분전량인수", "전량인수", "지분인수계약"]):
+    if any(term in normalized for term in ["최대주주변경", "주식양수도", "경영권양수도", "본계약", "fi지분", "재무적투자자", "사모펀드보유", "지분전량인수", "전량인수", "지분인수계약", "영업양수도", "거래종결", "잔금완납", "대금완납"]):
         return "control-transfer"
     if any(term in normalized for term in ["1대주주", "최대주주", "전략적투자", "지분투자", "투자확대", "추가투자"]):
         return "strategic-stake"
@@ -279,7 +368,7 @@ def _deal_action(normalized: str) -> str:
         return "capital-market"
     if "합병" in normalized:
         return "merger"
-    if "인수" in normalized:
+    if any(term in normalized for term in ["인수", "품었다", "품었", "새식구", "새주인"]):
         return "acquisition"
     return "deal"
 
