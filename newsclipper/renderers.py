@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from newsclipper.issues import IssueCluster, cluster_items, issue_key
+from newsclipper.issues import IssueCluster, cluster_items, issue_debug, issue_key
 from newsclipper.models import Briefing, ClassifiedItem
 
 
@@ -600,6 +600,7 @@ def _has_cross_border_transaction(text: str) -> bool:
 
 
 def _item_to_dict(item: ClassifiedItem) -> dict[str, object]:
+    issue = issue_debug(item)
     return {
         "title": item.item.title,
         "summary": item.summary,
@@ -616,6 +617,10 @@ def _item_to_dict(item: ClassifiedItem) -> dict[str, object]:
         "score": item.score,
         "needs_review": item.needs_review,
         "tags": item.tags,
+        "issue_key": issue["key"],
+        "issue_action": issue["action"],
+        "issue_aliases": issue["aliases"],
+        "canonical_entities": issue["canonical_entities"],
     }
 
 
