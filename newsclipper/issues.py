@@ -120,6 +120,12 @@ GENERIC_COMPANY_TOKENS = {
     "운영",
     "운영하",
     "대한",
+    "대표",
+    "저평",
+    "임원들",
+    "원에",
+    "인수했다",
+    "2조650억원에",
     "협력사들",
     "신설법인",
     "사업부문",
@@ -147,14 +153,24 @@ CANONICAL_ENTITY_ALIASES = {
     "맵틱스": ("맵틱스",),
     "메멘토메디신": ("메멘토메디신", "메멘토", "memento", "mmt205"),
     "바임": ("바임", "쥬베룩"),
+    "태광산업": ("태광산업", "태광"),
+    "케이조선": ("케이조선", "k조선"),
+    "fcp": ("fcp", "플래쉬라이트캐피탈", "플래쉬라이트캐피탈파트너스", "flashlight"),
+    "에스원": ("에스원", "s1"),
 }
 CANONICAL_DEAL_ACTIONS = {
     "acquisition",
     "control-transfer",
+    "failed-deal",
     "merger",
     "sale-process",
     "regulatory",
     "strategic-stake",
+    "shareholder-activism",
+}
+ALIAS_ACTION_OVERRIDES = {
+    "태광산업케이조선": "failed-deal",
+    "fcp에스원": "shareholder-activism",
 }
 
 
@@ -221,7 +237,7 @@ def issue_key(item: ClassifiedItem) -> str:
     action = _deal_action(normalized)
     aliases = _known_aliases(normalized)
     if aliases:
-        return "alias:" + "|".join(sorted(aliases)) + "|" + action
+        return "alias:" + "|".join(sorted(aliases)) + "|" + _alias_action(aliases, action)
 
     canonical_key = _canonical_deal_key(item, normalized, action)
     if canonical_key:
@@ -239,6 +255,19 @@ def issue_key(item: ClassifiedItem) -> str:
     if len(tokens) >= 2:
         return "topic:" + "|".join(sorted(tokens[:3])) + "|" + action
     return "url:" + (item.item.url.strip().lower() or _normalize(item.item.title))
+
+
+def issue_debug(item: ClassifiedItem) -> dict[str, object]:
+    text = f"{item.item.title} {item.item.raw_snippet}"
+    normalized = _normalize(text)
+    action = _deal_action(normalized)
+    aliases = sorted(_known_aliases(normalized))
+    return {
+        "key": issue_key(item),
+        "action": _alias_action(set(aliases), action) if aliases else action,
+        "aliases": aliases,
+        "canonical_entities": _canonical_entities(item, normalized),
+    }
 
 
 def _company_set(item: ClassifiedItem) -> set[str]:
@@ -300,6 +329,10 @@ def _known_aliases(normalized: str) -> set[str]:
             aliases.add("엘리먼트")
     if "엘리먼트바이오사이언스" in normalized or "엘리먼트" in normalized or "elementbio" in normalized:
         aliases.add("엘리먼트")
+    if "태광산업" in normalized and "케이조선" in normalized:
+        aliases.add("태광산업케이조선")
+    if ("fcp" in normalized or "플래쉬라이트" in normalized or "flashlight" in normalized) and "에스원" in normalized:
+        aliases.add("fcp에스원")
     return aliases
 
 
@@ -351,15 +384,28 @@ def _canonical_action(action: str) -> str:
     return action
 
 
+def _alias_action(aliases: set[str], action: str) -> str:
+    for alias, override in ALIAS_ACTION_OVERRIDES.items():
+        if alias in aliases:
+            return override
+    return _canonical_action(action)
+
+
 def _deal_action(normalized: str) -> str:
     if _is_curacle_memento_issue(normalized):
         return "curacle-memento"
+    if any(term in normalized for term in ["무산", "불발", "철회", "결렬", "중단"]) and any(
+        term in normalized for term in ["인수", "매각", "합병", "m&a"]
+    ):
+        return "failed-deal"
     if any(term in normalized for term in ["기업결합", "공정위", "조건부승인", "심사"]):
         return "regulatory"
     if any(term in normalized for term in ["최대주주변경", "주식양수도", "경영권양수도", "본계약", "fi지분", "재무적투자자", "사모펀드보유", "지분전량인수", "전량인수", "지분인수계약", "영업양수도", "거래종결", "잔금완납", "대금완납"]):
         return "control-transfer"
     if any(term in normalized for term in ["1대주주", "최대주주", "전략적투자", "지분투자", "투자확대", "추가투자"]):
         return "strategic-stake"
+    if any(term in normalized for term in ["행동주의", "주주가치", "주주행동", "캠페인", "저평가"]):
+        return "shareholder-activism"
     if any(term in normalized for term in ["매각", "실사", "본입찰", "예비입찰", "인수전", "우선협상"]):
         return "sale-process"
     if any(term in normalized for term in ["투자유치", "시리즈", "프리ipo", "preipo"]):
