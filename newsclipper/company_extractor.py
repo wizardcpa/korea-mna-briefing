@@ -50,6 +50,12 @@ STOPWORDS = {
     "운영",
     "운영하",
     "대한",
+    "대표",
+    "저평",
+    "임원들",
+    "원에",
+    "인수했다",
+    "2조650억원에",
     "협력사들",
     "신설법인",
     "사업부문",
@@ -63,7 +69,7 @@ STOPWORDS = {
     "경영",
 }
 
-PARTICLE_SUFFIXES = ("은", "는", "이", "가", "을", "를", "와", "과", "간")
+PARTICLE_SUFFIXES = ("에게", "에서", "으로", "은", "는", "이", "가", "을", "를", "와", "과", "간", "에", "로")
 
 ACTION_MARKERS = [
     " 인수",
@@ -125,6 +131,9 @@ def _from_title(title: str) -> list[str]:
 def _from_known_phrases(text: str) -> list[str]:
     patterns = [
         r"([가-힣A-Za-z0-9]+)[은는이가]\s+",
+        r"\b([A-Za-z&]{2,})\b\s*,",
+        r"([가-힣A-Za-z0-9]+)(?:에|에게)\s+(?:주주가치|주주행동|캠페인|저평가)",
+        r"([가-힣A-Za-z0-9]+)\s+대상\s+(?:주주가치|주주행동|캠페인|저평가)",
         r"([가-힣A-Za-z0-9]+(?:PE|PEF|스팩\d+호)?)가\s+[가-힣A-Za-z0-9]+",
         r"([가-힣A-Za-z0-9]+)\s+지분",
         r"([가-힣A-Za-z0-9]+)\s+경영권",
@@ -144,7 +153,7 @@ def _clean_candidates(values: list[str]) -> list[str]:
     result: list[str] = []
     seen: set[str] = set()
     for raw in values:
-        value = raw.strip(" .,:;()[]")
+        value = raw.strip(" .,:;()[]'\"‘’“”")
         value = value.replace("주식회사 ", "").replace("(주)", "").strip()
         value = _strip_particle(value)
         if not value or value in STOPWORDS:
