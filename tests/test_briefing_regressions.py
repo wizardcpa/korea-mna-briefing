@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import tempfile
 import unittest
 from datetime import datetime, timezone
@@ -11,7 +12,7 @@ from newsclipper.config import load_queries
 from newsclipper.issues import cluster_items
 from newsclipper.models import Briefing, NewsItem
 from newsclipper.pipeline import run_pipeline
-from newsclipper.renderers import display_section, render_telegram
+from newsclipper.renderers import display_section, render_json, render_telegram
 
 
 class BriefingRegressionTest(unittest.TestCase):
@@ -213,6 +214,75 @@ class BriefingRegressionTest(unittest.TestCase):
                 for urls in cluster_url_sets
             )
         )
+
+    def test_taekwang_k_shipbuilding_failed_deal_articles_are_clustered(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="태광산업, 단독 입찰한 케이조선 인수 무산…본업 적자에 문어발 M&A 행보",
+                url="https://example.com/taekwang-kship-1",
+                source="fieldnews.kr",
+                raw_snippet="태광산업의 케이조선 인수 무산과 매각 절차 후속 영향을 다룬 기사다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="태광산업, 케이조선 인수 무산…M&A 확장 전략 첫 제동",
+                url="https://example.com/taekwang-kship-2",
+                source="news2day.co.kr",
+                raw_snippet="태광산업과 케이조선 인수 무산 관련 후속 보도다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        briefing = Briefing(generated_at=datetime(2026, 6, 24, 8, tzinfo=timezone.utc), items=classified, top_items=[])
+        text = render_telegram(briefing)
+
+        self.assertIn("유사 보도 1건", text)
+        self.assertEqual(text.count("https://example.com/taekwang-kship-"), 2)
+
+    def test_fcp_esone_shareholder_campaign_articles_are_clustered(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="[단독] '행동주의' FCP, 에스원에 주주가치 제고 요구",
+                url="https://example.com/fcp-esone-1",
+                source="hankyung.com",
+                raw_snippet="FCP가 에스원에 주주가치 제고를 요구했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="행동주의 펀드 FCP, 에스원 대상 캠페인 개시…저평가 해결해야",
+                url="https://example.com/fcp-esone-2",
+                source="sedaily.com",
+                raw_snippet="FCP가 에스원을 대상으로 주주 캠페인을 시작했다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        self.assertTrue(all(is_relevant(item.item, item) for item in classified))
+        briefing = Briefing(generated_at=datetime(2026, 6, 24, 8, tzinfo=timezone.utc), items=classified, top_items=[])
+        text = render_telegram(briefing)
+
+        self.assertIn("유사 보도 1건", text)
+        self.assertEqual(text.count("https://example.com/fcp-esone-"), 2)
+
+    def test_json_output_includes_issue_diagnostics(self) -> None:
+        item = classify_item(
+            NewsItem(
+                title="태광산업, 케이조선 인수 무산…M&A 확장 전략 첫 제동",
+                url="https://example.com/taekwang-kship",
+                source="news2day.co.kr",
+                raw_snippet="태광산업과 케이조선 인수 무산 관련 후속 보도다.",
+                origin="naver_news",
+            ),
+            load_queries(),
+        )
+        briefing = Briefing(generated_at=datetime(2026, 6, 24, 8, tzinfo=timezone.utc), items=[item], top_items=[])
+        payload = json.loads(render_json(briefing))
+
+        self.assertEqual(payload["items"][0]["issue_key"], "alias:태광산업케이조선|failed-deal")
+        self.assertEqual(payload["items"][0]["issue_action"], "failed-deal")
+        self.assertIn("태광산업케이조선", payload["items"][0]["issue_aliases"])
 
     def test_curacle_maptics_memento_articles_are_clustered(self) -> None:
         queries = load_queries()
