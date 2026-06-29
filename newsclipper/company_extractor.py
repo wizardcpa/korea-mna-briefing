@@ -49,11 +49,21 @@ STOPWORDS = {
     "규모",
     "운영",
     "운영하",
+    "업계",
     "대한",
     "대표",
     "저평",
     "임원들",
     "원에",
+    "인수",
+    "매각",
+    "건조",
+    "동사",
+    "이번",
+    "전환점",
+    "착수한다",
+    "만드",
+    "만들겠다",
     "인수했다",
     "2조650억원에",
     "협력사들",
@@ -158,6 +168,8 @@ def _clean_candidates(values: list[str]) -> list[str]:
         value = _strip_particle(value)
         if not value or value in STOPWORDS:
             continue
+        if _looks_like_amount(value):
+            continue
         if " " in value and not value.endswith(("PE", "PEF", "스팩")):
             continue
         if any(word in value for word in ["논란", "수준", "가능성", "검토", "추진", "파트너사"]):
@@ -175,3 +187,8 @@ def _strip_particle(value: str) -> str:
         if value.endswith(suffix) and len(value) > 2:
             return value[: -len(suffix)]
     return value
+
+
+def _looks_like_amount(value: str) -> bool:
+    normalized = value.replace(",", "").strip()
+    return bool(re.fullmatch(r"\d+(?:조\d+억|조|억|만)?(?:원|억원|조원|만원)?", normalized))

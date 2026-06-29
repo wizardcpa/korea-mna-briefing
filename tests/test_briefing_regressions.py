@@ -414,6 +414,52 @@ class BriefingRegressionTest(unittest.TestCase):
         self.assertIn("유사 보도 3건", text)
         self.assertEqual(text.count("https://example.com/ns-homeplus-"), 4)
 
+    def test_gunsan_shipyard_sale_articles_are_clustered(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="9년 만에 '새 주인' 맞은 군산조선소, 지역 방송들 일제히 '우려'",
+                url="https://example.com/gunsan-1",
+                source="jbsori.com",
+                raw_snippet="HD현대중공업이 군산조선소를 제이오션중공업에 매각하는 본계약을 체결했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="'군산조선소' 새 주인 맞았다…제이오션중공업, HD현대중공업과 본계약 체결",
+                url="https://example.com/gunsan-2",
+                source="m-i.kr",
+                raw_snippet="제이오션중공업이 HD현대중공업과 군산조선소 인수 본계약을 체결했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="군산조선소 새 주인 찾았다…제이오션중공업, HD현대중공업과 본계약 체결",
+                url="https://example.com/gunsan-3",
+                source="job-post.co.kr",
+                raw_snippet="에코프라임마린퍼시픽 계열 제이오션중공업의 군산조선소 인수 거래다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="제이오션중공업, 군산조선소 새 주인 된다…HD현대중공업과 7800억 계약",
+                url="https://example.com/gunsan-4",
+                source="finomy.com",
+                raw_snippet="제이오션중공업이 군산조선소 인수를 위한 본계약을 체결하고 운영에 착수한다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="HD현대重, '군산조선소' 7800억원에 매각…제이오션重 새 주인으로",
+                url="https://example.com/gunsan-5",
+                source="ddaily.co.kr",
+                raw_snippet="HD현대중공업이 군산조선소를 제이오션중공업에 매각했다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        briefing = Briefing(generated_at=datetime(2026, 6, 29, 8, tzinfo=timezone.utc), items=classified, top_items=[])
+        text = render_telegram(briefing)
+
+        self.assertIn("유사 보도 4건", text)
+        self.assertEqual(text.count("https://example.com/gunsan-"), 4)
+
     def test_canonical_deal_key_requires_transaction_signal(self) -> None:
         queries = load_queries()
         news = [

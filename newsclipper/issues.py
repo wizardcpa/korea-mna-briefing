@@ -79,6 +79,14 @@ GENERIC_TOKENS = {
     "규모",
     "대규모",
     "순이익",
+    "건조",
+    "동사",
+    "업계",
+    "이번",
+    "전환점",
+    "착수한다",
+    "만드",
+    "만들겠다",
 }
 GENERIC_COMPANY_TOKENS = {
     "시장",
@@ -137,8 +145,19 @@ GENERIC_COMPANY_TOKENS = {
     "향후에",
     "높인다",
     "경영",
+    "건조",
+    "동사",
+    "인수",
+    "매각",
+    "업계",
+    "이번",
+    "전환점",
+    "착수한다",
+    "만드",
+    "만들겠다",
 }
 FUZZY_CLUSTER_STAGES = {"공정위/규제", "지배구조/승계"}
+DEAL_FUZZY_CLUSTER_STAGES = {"진행 중 딜/매각설", "확정 딜/공시"}
 CANONICAL_ENTITY_ALIASES = {
     "ns홈쇼핑": ("ns홈쇼핑", "엔에스홈쇼핑"),
     "홈플러스익스프레스": ("홈플러스익스프레스", "홈플익스프레스", "홈플러스익스", "홈플익스"),
@@ -157,6 +176,9 @@ CANONICAL_ENTITY_ALIASES = {
     "케이조선": ("케이조선", "k조선"),
     "fcp": ("fcp", "플래쉬라이트캐피탈", "플래쉬라이트캐피탈파트너스", "flashlight"),
     "에스원": ("에스원", "s1"),
+    "군산조선소": ("군산조선소",),
+    "제이오션중공업": ("제이오션중공업", "제이오션중", "제이오션重"),
+    "hd현대중공업": ("hd현대중공업", "hd현대중", "hd현대重"),
 }
 CANONICAL_DEAL_ACTIONS = {
     "acquisition",
@@ -205,7 +227,7 @@ def cluster_items(items: list[ClassifiedItem]) -> list[IssueCluster]:
 
 
 def _find_mergeable_cluster(item: ClassifiedItem, clusters: object) -> IssueCluster | None:
-    if item.stage not in FUZZY_CLUSTER_STAGES:
+    if item.stage not in FUZZY_CLUSTER_STAGES and item.stage not in DEAL_FUZZY_CLUSTER_STAGES:
         return None
     for cluster in clusters:
         if _should_merge(item, cluster.representative):
@@ -214,7 +236,7 @@ def _find_mergeable_cluster(item: ClassifiedItem, clusters: object) -> IssueClus
 
 
 def _should_merge(left: ClassifiedItem, right: ClassifiedItem) -> bool:
-    if left.stage != right.stage or left.stage not in FUZZY_CLUSTER_STAGES:
+    if left.stage != right.stage:
         return False
 
     left_companies = _company_set(left)
@@ -223,12 +245,41 @@ def _should_merge(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     right_tokens = set(_topic_tokens(right.item.title))
     overlap = left_tokens.intersection(right_tokens)
 
+    if left.stage in DEAL_FUZZY_CLUSTER_STAGES:
+        return _should_merge_deal_stage(left, right, left_tokens, right_tokens, overlap)
+
+    if left.stage not in FUZZY_CLUSTER_STAGES:
+        return False
+
     if left.stage == "공정위/규제":
         if left_companies and right_companies and left_companies.intersection(right_companies):
             return True
         return len(overlap) >= 2 and _token_similarity(left_tokens, right_tokens) >= 0.35
 
     return bool(left_companies and right_companies and left_companies.intersection(right_companies))
+
+
+def _should_merge_deal_stage(
+    left: ClassifiedItem,
+    right: ClassifiedItem,
+    left_tokens: set[str],
+    right_tokens: set[str],
+    overlap: set[str],
+) -> bool:
+    left_entities = _canonical_entity_set(left)
+    right_entities = _canonical_entity_set(right)
+    shared_entities = left_entities.intersection(right_entities)
+    if not shared_entities:
+        return False
+
+    if _action_family(_deal_action(_normalize(f"{left.item.title} {left.item.raw_snippet}"))) != _action_family(
+        _deal_action(_normalize(f"{right.item.title} {right.item.raw_snippet}"))
+    ):
+        return False
+
+    if len(shared_entities) >= 2:
+        return True
+    return len(overlap) >= 1 and _token_similarity(left_tokens, right_tokens) >= 0.20
 
 
 def issue_key(item: ClassifiedItem) -> str:
@@ -276,6 +327,11 @@ def _company_set(item: ClassifiedItem) -> set[str]:
         for company in (item.item.metadata.get("companies") or [])
         if _is_meaningful_company(str(company))
     }
+
+
+def _canonical_entity_set(item: ClassifiedItem) -> set[str]:
+    normalized = _normalize(f"{item.item.title} {item.item.raw_snippet}")
+    return set(_canonical_entities(item, normalized))
 
 
 def _token_similarity(left: set[str], right: set[str]) -> float:
@@ -333,6 +389,10 @@ def _known_aliases(normalized: str) -> set[str]:
         aliases.add("태광산업케이조선")
     if ("fcp" in normalized or "플래쉬라이트" in normalized or "flashlight" in normalized) and "에스원" in normalized:
         aliases.add("fcp에스원")
+    if "군산조선소" in normalized and any(
+        term in normalized for term in ["제이오션", "hd현대중공업", "hd현대", "새주인", "본계약", "7800억", "매각", "인수"]
+    ):
+        aliases.add("군산조선소제이오션")
     return aliases
 
 
@@ -379,8 +439,14 @@ def _canonical_company_name(value: str) -> str:
 
 
 def _canonical_action(action: str) -> str:
-    if action in {"acquisition", "control-transfer"}:
+    if action in {"acquisition", "control-transfer", "sale-process"}:
         return "acquisition"
+    return action
+
+
+def _action_family(action: str) -> str:
+    if action in {"acquisition", "control-transfer", "sale-process"}:
+        return "ownership-transfer"
     return action
 
 
@@ -441,14 +507,19 @@ def _topic_tokens(text: str) -> list[str]:
 
 def _is_meaningful_company(value: str) -> bool:
     normalized = _normalize(value)
-    return bool(normalized) and normalized not in GENERIC_COMPANY_TOKENS and len(normalized) >= 2
+    return bool(normalized) and normalized not in GENERIC_COMPANY_TOKENS and len(normalized) >= 2 and not _is_amount_like(normalized)
 
 
 def _normalize(value: str) -> str:
     value = value.lower()
     value = value.replace("日", "일본").replace("美", "미국").replace("中", "중국")
+    value = value.replace("重", "중공업")
     value = value.replace("社", "")
     return re.sub(r"[^가-힣a-z0-9&]+", "", value)
+
+
+def _is_amount_like(normalized: str) -> bool:
+    return bool(re.fullmatch(r"\d+(?:조\d+억|조|억|만)?(?:원|억원|조원|만원)?", normalized))
 
 
 def _representative_sort_key(item: ClassifiedItem) -> tuple[int, datetime]:
