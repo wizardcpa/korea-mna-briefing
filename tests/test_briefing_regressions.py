@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries
-from newsclipper.issues import cluster_items
+from newsclipper.issues import cluster_items, issue_debug
 from newsclipper.models import Briefing, NewsItem
 from newsclipper.pipeline import run_pipeline
 from newsclipper.renderers import display_section, render_json, render_telegram
@@ -459,6 +459,100 @@ class BriefingRegressionTest(unittest.TestCase):
 
         self.assertIn("유사 보도 4건", text)
         self.assertEqual(text.count("https://example.com/gunsan-"), 4)
+
+    def test_lotte_nonlife_sale_articles_are_clustered(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="신한·한투, 롯데손보 인수전…예별손보·KDB생명도 주인찾기",
+                url="https://example.com/lotte-nonlife-1",
+                source="yna.co.kr",
+                raw_snippet="롯데손보 공개매각에 신한금융과 한국투자금융지주가 후보군으로 거론됐다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="[롯데손보 M&A] '인수 없다'던 신한금융, 롯데손보 다시 들여다보는 배경",
+                url="https://example.com/lotte-nonlife-2",
+                source="dealsite.co.kr",
+                raw_snippet="JKL파트너스가 매각을 추진하는 롯데손보 인수전 관련 보도다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="롯데손보 인수전 재점화…한투·신한 등 후보군으로 꼽혀",
+                url="https://example.com/lotte-nonlife-3",
+                source="dailypop.kr",
+                raw_snippet="롯데손보 매각 원매자로 신한금융과 한투금융 등이 거론된다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="몸값 낮추니 인수 후보군 속속 등장… 보험사 M&A 활기",
+                url="https://example.com/lotte-nonlife-4",
+                source="biz.chosun.com",
+                raw_snippet="롯데손보 예비입찰 이후 신한금융과 한국투자금융지주가 인수 후보군으로 부상했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="진옥동 회장, M&A 첫 성과 낼까…신한금융, 롯데손보 인수 저울질",
+                url="https://example.com/lotte-nonlife-5",
+                source="joongangenews.com",
+                raw_snippet="롯데손보 매각과 JKL파트너스의 희망 가격을 다룬 기사다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        keys = {str(issue_debug(item)["key"]) for item in classified}
+        cluster_url_sets = [{item.item.url for item in cluster.items} for cluster in cluster_items(classified)]
+
+        self.assertEqual(keys, {"alias:롯데손보매각|acquisition"})
+        self.assertTrue(any({item.url for item in news}.issubset(urls) for urls in cluster_url_sets))
+
+    def test_golfzon_holdings_tender_offer_articles_are_clustered(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="골프존홀딩스 최대주주 상장폐지 목적으로 공개매수 추진",
+                url="https://example.com/golfzon-1",
+                source="businesspost.co.kr",
+                raw_snippet="에스제이투자홀딩스가 골프존홀딩스 보통주 공개매수를 추진한다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="원앤파트너스, 골프존홀딩스 지분 공개매수 추진…소수주주 보호 차원",
+                url="https://example.com/golfzon-2",
+                source="zdnet.co.kr",
+                raw_snippet="원앤파트너스가 골프존홀딩스 잔여 지분 공개매수에 나섰다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="골프존홀딩스, 자진 상장폐지 추진…1037억원 공개매수",
+                url="https://example.com/golfzon-3",
+                source="mt.co.kr",
+                raw_snippet="골프존홀딩스 최대주주가 자진 상폐를 위한 공개매수를 진행한다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="골프존 창업주, 골프존홀딩스 1000억원 공개매수...자진상폐 추진",
+                url="https://example.com/golfzon-4",
+                source="daily.hankooki.com",
+                raw_snippet="골프존홀딩스 자진상장폐지 목적 공개매수 관련 보도다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="골프존홀딩스 - 공개매수신고서",
+                url="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=1",
+                source="OpenDART",
+                raw_snippet="골프존홀딩스 공개매수 신고서 공시다.",
+                origin="dart",
+                metadata={"companies": ["골프존홀딩스"]},
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        keys = {str(issue_debug(item)["key"]) for item in classified}
+        cluster_url_sets = [{item.item.url for item in cluster.items} for cluster in cluster_items(classified)]
+
+        self.assertEqual(keys, {"alias:골프존홀딩스공개매수|take-private"})
+        self.assertTrue(any({item.url for item in news}.issubset(urls) for urls in cluster_url_sets))
+        self.assertTrue(all(item.stage == "확정 딜/공시" for item in classified))
 
     def test_canonical_deal_key_requires_transaction_signal(self) -> None:
         queries = load_queries()
