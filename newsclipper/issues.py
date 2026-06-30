@@ -87,6 +87,46 @@ GENERIC_TOKENS = {
     "착수한다",
     "만드",
     "만들겠다",
+    "보험사",
+    "금융사",
+    "금융권",
+    "원매자",
+    "원매자들",
+    "단계",
+    "정식",
+    "고수하다",
+    "시가총액",
+    "관심",
+    "구도",
+    "진행하",
+    "벌이",
+    "있다",
+    "전달하",
+    "부담",
+    "들여다보",
+    "강화하",
+    "몸값",
+    "낮추니",
+    "불붙",
+    "키우",
+    "공개매수자",
+    "공개매수",
+    "기간",
+    "잔여",
+    "보통주",
+    "참여여부",
+    "대상",
+    "주관사",
+    "후에",
+    "원하",
+    "희망하",
+    "허용하",
+    "법령",
+    "마무리하",
+    "가격",
+    "수량",
+    "완료한다",
+    "이후",
 }
 GENERIC_COMPANY_TOKENS = {
     "시장",
@@ -155,6 +195,46 @@ GENERIC_COMPANY_TOKENS = {
     "착수한다",
     "만드",
     "만들겠다",
+    "보험사",
+    "금융사",
+    "금융권",
+    "원매자",
+    "원매자들",
+    "단계",
+    "정식",
+    "고수하다",
+    "시가총액",
+    "관심",
+    "구도",
+    "진행하",
+    "벌이",
+    "있다",
+    "전달하",
+    "부담",
+    "들여다보",
+    "강화하",
+    "몸값",
+    "낮추니",
+    "불붙",
+    "키우",
+    "공개매수자",
+    "공개매수",
+    "기간",
+    "잔여",
+    "보통주",
+    "참여여부",
+    "대상",
+    "주관사",
+    "후에",
+    "원하",
+    "희망하",
+    "허용하",
+    "법령",
+    "마무리하",
+    "가격",
+    "수량",
+    "완료한다",
+    "이후",
 }
 FUZZY_CLUSTER_STAGES = {"공정위/규제", "지배구조/승계"}
 DEAL_FUZZY_CLUSTER_STAGES = {"진행 중 딜/매각설", "확정 딜/공시"}
@@ -179,6 +259,14 @@ CANONICAL_ENTITY_ALIASES = {
     "군산조선소": ("군산조선소",),
     "제이오션중공업": ("제이오션중공업", "제이오션중", "제이오션重"),
     "hd현대중공업": ("hd현대중공업", "hd현대중", "hd현대重"),
+    "롯데손보": ("롯데손보", "롯데손해보험"),
+    "신한금융": ("신한금융", "신한금융지주", "신한금융그룹", "신한"),
+    "한국투자금융지주": ("한국투자금융지주", "한국투자금융", "한국투자", "한투", "한투금융"),
+    "jkl파트너스": ("jkl파트너스", "jkl"),
+    "예별손보": ("예별손보", "예별손해보험"),
+    "골프존홀딩스": ("골프존홀딩스", "골프존 홀딩스"),
+    "원앤파트너스": ("원앤파트너스",),
+    "에스제이투자홀딩스": ("에스제이투자홀딩스", "sj투자홀딩스"),
 }
 CANONICAL_DEAL_ACTIONS = {
     "acquisition",
@@ -189,10 +277,13 @@ CANONICAL_DEAL_ACTIONS = {
     "regulatory",
     "strategic-stake",
     "shareholder-activism",
+    "take-private",
 }
 ALIAS_ACTION_OVERRIDES = {
     "태광산업케이조선": "failed-deal",
     "fcp에스원": "shareholder-activism",
+    "롯데손보매각": "acquisition",
+    "골프존홀딩스공개매수": "take-private",
 }
 
 
@@ -393,6 +484,11 @@ def _known_aliases(normalized: str) -> set[str]:
         term in normalized for term in ["제이오션", "hd현대중공업", "hd현대", "새주인", "본계약", "7800억", "매각", "인수"]
     ):
         aliases.add("군산조선소제이오션")
+    if _is_lotte_nonlife_sale_issue(normalized):
+        aliases.add("롯데손보매각")
+        aliases.discard("kdb생명")
+    if _is_golfzon_holdings_tender_issue(normalized):
+        aliases.add("골프존홀딩스공개매수")
     return aliases
 
 
@@ -460,6 +556,8 @@ def _alias_action(aliases: set[str], action: str) -> str:
 def _deal_action(normalized: str) -> str:
     if _is_curacle_memento_issue(normalized):
         return "curacle-memento"
+    if _is_take_private_action(normalized):
+        return "take-private"
     if any(term in normalized for term in ["무산", "불발", "철회", "결렬", "중단"]) and any(
         term in normalized for term in ["인수", "매각", "합병", "m&a"]
     ):
@@ -483,6 +581,67 @@ def _deal_action(normalized: str) -> str:
     if any(term in normalized for term in ["인수", "품었다", "품었", "새식구", "새주인"]):
         return "acquisition"
     return "deal"
+
+
+def _is_lotte_nonlife_sale_issue(normalized: str) -> bool:
+    if not ("롯데손보" in normalized or "롯데손해보험" in normalized):
+        return False
+    return any(
+        term in normalized
+        for term in [
+            "인수전",
+            "매각",
+            "공개매각",
+            "인수검토",
+            "인수저울질",
+            "참전",
+            "가세",
+            "후보군",
+            "원매자",
+            "재점화",
+            "신한금융",
+            "한투",
+            "한국투자",
+            "jkl파트너스",
+        ]
+    )
+
+
+def _is_golfzon_holdings_tender_issue(normalized: str) -> bool:
+    has_golfzon = "골프존홀딩스" in normalized or (
+        "골프존" in normalized and any(term in normalized for term in ["공개매수", "자진상폐", "상장폐지", "상폐"])
+    )
+    if not has_golfzon:
+        return False
+    if "골프존홀딩스" in normalized and "공개매수" in normalized:
+        return True
+    return _is_take_private_action(normalized) or any(
+        term in normalized
+        for term in [
+            "원앤파트너스",
+            "에스제이투자홀딩스",
+            "6700원",
+            "1037억",
+            "1000억",
+        ]
+    )
+
+
+def _is_take_private_action(normalized: str) -> bool:
+    if "공개매수" not in normalized:
+        return False
+    return any(
+        term in normalized
+        for term in [
+            "자진상폐",
+            "자진상장폐지",
+            "상장폐지",
+            "상폐",
+            "잔여지분",
+            "소수주주",
+            "최대주주",
+        ]
+    )
 
 
 def _is_curacle_memento_issue(normalized: str) -> bool:
