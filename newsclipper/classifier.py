@@ -391,6 +391,9 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
         if matches:
             return "공정위/규제", matches
 
+    if _is_take_private_tender_offer(text):
+        return "확정 딜/공시", ["공개매수"]
+
     strategic_matches = _matched_keywords(text, stage_keywords.get(STRATEGIC_INVESTMENT_STAGE, []))
     if strategic_matches and _has_strategic_investment_signal(text, title=title):
         return STRATEGIC_INVESTMENT_STAGE, strategic_matches
@@ -590,6 +593,8 @@ def _has_strategic_investment_signal(text: str, title: str | None = None) -> boo
     headline_lowered = headline.lower()
     if _is_ad_market_commentary_noise(text):
         return False
+    if _is_take_private_tender_offer(text):
+        return False
     title_terms = ["1대 주주", "1대주주", "최대주주", "최대 주주", "지분 투자", "추가 지분", "추가투자", "추가 투자", "투자 확대", "소수지분", "소수 지분"]
     if any(term.lower() in headline_lowered for term in title_terms):
         return True
@@ -640,6 +645,12 @@ def _has_governance_signal(item: ClassifiedItem, text: str) -> bool:
 
 def _has_failed_deal_signal(text: str) -> bool:
     return any(term in text for term in FAILED_DEAL_TERMS)
+
+
+def _is_take_private_tender_offer(text: str) -> bool:
+    if "공개매수" not in text:
+        return False
+    return any(term in text for term in ["자진상폐", "자진 상폐", "자진 상장폐지", "상장폐지", "상폐", "잔여 지분", "잔여지분"])
 
 
 def _has_noise_tag(item: ClassifiedItem) -> bool:
