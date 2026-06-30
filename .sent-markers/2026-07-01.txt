@@ -1,0 +1,3 @@
+sent_at=2026-07-01T08:02:14+09:00
+run_id=28481379897
+event=workflow_dispatch
