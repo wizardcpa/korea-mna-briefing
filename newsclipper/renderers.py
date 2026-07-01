@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from newsclipper.issues import IssueCluster, cluster_items, issue_debug, issue_key
+from newsclipper.issues import IssueCluster, cluster_items, issue_debug
 from newsclipper.models import Briefing, ClassifiedItem
 
 
@@ -278,14 +278,19 @@ def render_telegram(briefing: Briefing) -> str:
     lines.append(_tg("유사 기사는 같은 이슈로 묶어 표시"))
     lines.append("")
     lines.append(f"<b>{_tg('[핵심 3건]')}</b>")
-    top_clusters = _top_issue_clusters(briefing.top_items, briefing.items)
+    all_clusters = _cluster_telegram_items(briefing.items)
+    top_clusters = _top_issue_clusters(briefing.top_items, all_clusters)
     for idx, cluster in enumerate(top_clusters, 1):
         lines.extend(_telegram_cluster_lines(cluster, idx=idx, include_stage=True))
     lines.append("")
-    top_issue_keys = {cluster.key for cluster in top_clusters}
+    top_cluster_ids = {id(cluster) for cluster in top_clusters}
     section_clusters: dict[str, list[IssueCluster]] = defaultdict(list)
-    for cluster in cluster_items([item for item in briefing.items if issue_key(item) not in top_issue_keys]):
-        section_clusters[_display_section(cluster.representative)].append(cluster)
+    for cluster in all_clusters:
+        if id(cluster) in top_cluster_ids:
+            continue
+        section_clusters[_display_section(_cluster_primary_item(cluster))].append(cluster)
+    for clusters in section_clusters.values():
+        clusters.sort(key=_cluster_sort_key, reverse=True)
     for section in SECTION_ORDER:
         clusters = section_clusters.get(section, [])
         if not clusters:
@@ -426,11 +431,14 @@ def _telegram_item_lines(item: ClassifiedItem, idx: int, include_stage: bool) ->
 
 
 def _telegram_cluster_lines(cluster: IssueCluster, idx: int, include_stage: bool) -> list[str]:
-    lines = _telegram_item_lines(cluster.representative, idx=idx, include_stage=include_stage)
+    primary = _cluster_primary_item(cluster)
+    lines = _telegram_item_lines(primary, idx=idx, include_stage=include_stage)
     if len(cluster.items) <= 1:
         return lines
 
-    extras = cluster.items[1:]
+    extras = [item for item in cluster.items if not _same_cluster_item(item, primary)]
+    if not extras:
+        return lines
     lines = lines[:-1]
     lines.append(_tg(f"- 유사 보도 {len(extras)}건"))
     for extra in extras[:TELEGRAM_SIMILAR_LINK_LIMIT]:
@@ -444,19 +452,42 @@ def _cluster_telegram_items(items: list[ClassifiedItem]) -> list[IssueCluster]:
     return cluster_items(items)
 
 
-def _top_issue_clusters(top_items: list[ClassifiedItem], all_items: list[ClassifiedItem]) -> list[IssueCluster]:
-    clusters_by_key = {cluster.key: cluster for cluster in cluster_items(all_items)}
+def _top_issue_clusters(top_items: list[ClassifiedItem], all_clusters: list[IssueCluster]) -> list[IssueCluster]:
     result: list[IssueCluster] = []
-    seen: set[str] = set()
+    seen: set[int] = set()
     for item in top_items:
-        key = issue_key(item)
-        if key in seen:
-            continue
-        cluster = clusters_by_key.get(key)
+        cluster = _find_cluster_for_item(item, all_clusters)
         if cluster:
+            cluster_id = id(cluster)
+            if cluster_id in seen:
+                continue
             result.append(cluster)
-            seen.add(key)
+            seen.add(cluster_id)
     return result
+
+
+def _find_cluster_for_item(item: ClassifiedItem, clusters: list[IssueCluster]) -> IssueCluster | None:
+    for cluster in clusters:
+        if any(_same_cluster_item(member, item) for member in cluster.items):
+            return cluster
+    return None
+
+
+def _same_cluster_item(left: ClassifiedItem, right: ClassifiedItem) -> bool:
+    return left is right or _item_key(left) == _item_key(right)
+
+
+def _cluster_primary_item(cluster: IssueCluster) -> ClassifiedItem:
+    return max(cluster.items, key=_cluster_item_sort_key)
+
+
+def _cluster_sort_key(cluster: IssueCluster) -> tuple[bool, int, datetime]:
+    return _cluster_item_sort_key(_cluster_primary_item(cluster))
+
+
+def _cluster_item_sort_key(item: ClassifiedItem) -> tuple[bool, int, datetime]:
+    published = item.item.published_at or datetime.min.replace(tzinfo=timezone.utc)
+    return item.item.origin != "dart", item.score, published
 
 
 def _dart_status_text(briefing: Briefing) -> str:

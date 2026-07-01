@@ -554,6 +554,155 @@ class BriefingRegressionTest(unittest.TestCase):
         self.assertTrue(any({item.url for item in news}.issubset(urls) for urls in cluster_url_sets))
         self.assertTrue(all(item.stage == "확정 딜/공시" for item in classified))
 
+    def test_top_cluster_extra_article_does_not_reappear_in_sections(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="[단독] IMM, 코오롱 반도체 소재 부문 품는다",
+                url="https://example.com/imm-kolon-1",
+                source="hankyung.com",
+                raw_snippet="IMM PE가 코오롱인더스트리 반도체 소재 사업부 인수 우선협상대상자로 선정됐다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="IMM PE, 코오롱인더스트리 반도체 소재 사업부 품는다…우협 선정",
+                url="https://example.com/imm-kolon-2",
+                source="etoday.co.kr",
+                raw_snippet="IMM PE가 코오롱인더스트리 반도체 소재 사업부 매각 우선협상대상자로 선정됐다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        briefing = Briefing(generated_at=datetime(2026, 7, 1, 8, tzinfo=timezone.utc), items=classified, top_items=[classified[0]])
+        text = render_telegram(briefing)
+
+        self.assertIn("유사 보도 1건", text)
+        self.assertEqual(text.count("https://example.com/imm-kolon-2"), 1)
+        self.assertNotIn("<b>[진행 중 딜/매각설]</b>", text)
+
+    def test_wemade_news_and_dart_are_single_confirmed_cluster(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="위메이드, 中 자본 품으로···박관호 의장, 보유 지분 전량 매각",
+                url="https://example.com/wemade-1",
+                source="seoulfn.com",
+                raw_snippet="박관호 의장이 위메이드 보유 지분 전량을 네오펄스에 매각하는 계약을 체결했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="위메이드 최대주주 바뀐다…박관호 지분 39.33% 네오펄스로",
+                url="https://example.com/wemade-2",
+                source="dailian.co.kr",
+                raw_snippet="네오펄스가 박관호 의장 지분을 인수해 위메이드 최대주주가 된다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="박관호 위메이드 의장, 지분 전량 매각…경영권 이전 절차",
+                url="https://example.com/wemade-3",
+                source="newstomato.com",
+                raw_snippet="위메이드 경영권 이전을 수반하는 지분 전량 매각 거래다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="위메이드 - 최대주주변경을수반하는주식양수도계약체결",
+                url="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260630900888",
+                source="OpenDART",
+                raw_snippet="위메이드 최대주주변경을 수반하는 주식양수도 계약 체결 공시다.",
+                origin="dart",
+                metadata={"companies": ["위메이드", "네오펄스"]},
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        briefing = Briefing(generated_at=datetime(2026, 7, 1, 8, tzinfo=timezone.utc), items=classified, top_items=[])
+        text = render_telegram(briefing)
+
+        self.assertIn("유사 보도 3건", text)
+        self.assertNotIn("<b>[전략적 투자/소수지분]</b>", text)
+        self.assertNotIn("<b>[OpenDART 공시]</b>", text)
+        self.assertEqual(text.count("wemade-"), 3)
+        self.assertIn("dart.fss.or.kr", text)
+
+    def test_hanwha_acuon_articles_cluster_across_sections(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="한화생명, 애큐온캐피탈 인수 우선협상자 선정",
+                url="https://example.com/acuon-1",
+                source="it.chosun.com",
+                raw_snippet="한화생명이 애큐온캐피탈 인수 우선협상대상자로 선정됐다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="한화생명, 애큐온캐피탈·저축은행 인수 우선협상자 선정",
+                url="https://example.com/acuon-2",
+                source="news.mtn.co.kr",
+                raw_snippet="EQT파트너스가 보유한 애큐온캐피탈과 저축은행 인수전에서 한화생명이 우협에 선정됐다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="애큐온 품는 한화생명… 김동원 '종합금융' 꿈꾼다",
+                url="https://example.com/acuon-3",
+                source="asiatoday.co.kr",
+                raw_snippet="한화생명의 애큐온캐피탈 인수 추진 관련 보도다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="[애큐온캐피탈 M&A] 캐피탈 마지막 퍼즐 맞춘 한화생명…애큐온 품고 종합금융",
+                url="https://example.com/acuon-4",
+                source="dealsite.co.kr",
+                raw_snippet="한화생명이 애큐온캐피탈 인수를 통해 금융 포트폴리오를 확장한다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        briefing = Briefing(generated_at=datetime(2026, 7, 1, 8, tzinfo=timezone.utc), items=classified, top_items=[])
+        text = render_telegram(briefing)
+
+        self.assertIn("유사 보도 3건", text)
+        self.assertEqual(text.count("https://example.com/acuon-"), 4)
+        self.assertLessEqual(text.count("<b>[진행 중 딜/매각설]</b>") + text.count("<b>[해외 PE/크로스보더]</b>"), 1)
+
+    def test_funding_and_strategic_investment_variants_are_clustered(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="해양사이버보안 전문기업 싸이터, 시리즈A 52억 투자 유치",
+                url="https://example.com/cyter-1",
+                source="klnews.co.kr",
+                raw_snippet="싸이터가 시리즈A 52억원 투자를 유치했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="해양 사이버보안 시장 정조준…싸이터, 52억원 시리즈A 투자 유치",
+                url="https://example.com/cyter-2",
+                source="venturesquare.net",
+                raw_snippet="해양 사이버보안 스타트업 싸이터의 시리즈A 투자유치 소식이다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="씨아이에스케미칼, 엘앤에프 전략적 투자 유치 성공",
+                url="https://example.com/cis-1",
+                source="amenews.kr",
+                raw_snippet="씨아이에스케미칼이 엘앤에프로부터 전략적 투자를 유치했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="씨아이에스케미칼-엘앤에프 전략적 투자 유치…배터리 공급망 혁신",
+                url="https://example.com/cis-2",
+                source="etnews.com",
+                raw_snippet="엘앤에프가 씨아이에스케미칼에 전략적 투자자로 참여했다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        briefing = Briefing(generated_at=datetime(2026, 7, 1, 8, tzinfo=timezone.utc), items=classified, top_items=[])
+        text = render_telegram(briefing)
+
+        self.assertEqual(text.count("유사 보도 1건"), 2)
+        self.assertEqual(text.count("https://example.com/cyter-"), 2)
+        self.assertEqual(text.count("https://example.com/cis-"), 2)
+
     def test_canonical_deal_key_requires_transaction_signal(self) -> None:
         queries = load_queries()
         news = [

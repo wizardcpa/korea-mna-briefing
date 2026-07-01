@@ -267,6 +267,13 @@ CANONICAL_ENTITY_ALIASES = {
     "골프존홀딩스": ("골프존홀딩스", "골프존 홀딩스"),
     "원앤파트너스": ("원앤파트너스",),
     "에스제이투자홀딩스": ("에스제이투자홀딩스", "sj투자홀딩스"),
+    "위메이드": ("위메이드",),
+    "네오펄스": ("네오펄스",),
+    "한화생명": ("한화생명",),
+    "애큐온캐피탈": ("애큐온캐피탈", "애큐온"),
+    "싸이터": ("싸이터", "cyter"),
+    "씨아이에스케미칼": ("씨아이에스케미칼",),
+    "엘앤에프": ("엘앤에프", "l&f"),
 }
 CANONICAL_DEAL_ACTIONS = {
     "acquisition",
@@ -284,6 +291,10 @@ ALIAS_ACTION_OVERRIDES = {
     "fcp에스원": "shareholder-activism",
     "롯데손보매각": "acquisition",
     "골프존홀딩스공개매수": "take-private",
+    "위메이드네오펄스매각": "acquisition",
+    "한화생명애큐온": "acquisition",
+    "싸이터시리즈a": "startup-funding",
+    "씨아이에스케미칼엘앤에프투자": "strategic-stake",
 }
 
 
@@ -489,6 +500,14 @@ def _known_aliases(normalized: str) -> set[str]:
         aliases.discard("kdb생명")
     if _is_golfzon_holdings_tender_issue(normalized):
         aliases.add("골프존홀딩스공개매수")
+    if _is_wemade_neopulse_sale_issue(normalized):
+        aliases.add("위메이드네오펄스매각")
+    if _is_hanwha_acuon_issue(normalized):
+        aliases.add("한화생명애큐온")
+    if _is_cyter_series_a_issue(normalized):
+        aliases.add("싸이터시리즈a")
+    if _is_cis_lnf_investment_issue(normalized):
+        aliases.add("씨아이에스케미칼엘앤에프투자")
     return aliases
 
 
@@ -581,6 +600,57 @@ def _deal_action(normalized: str) -> str:
     if any(term in normalized for term in ["인수", "품었다", "품었", "새식구", "새주인"]):
         return "acquisition"
     return "deal"
+
+
+def _is_wemade_neopulse_sale_issue(normalized: str) -> bool:
+    if "위메이드" not in normalized:
+        return False
+    has_counterparty_or_control = any(
+        term in normalized
+        for term in [
+            "네오펄스",
+            "박관호",
+            "최대주주변경",
+            "최대주주",
+            "주식양수도",
+            "경영권이전",
+            "보유지분",
+            "지분전량",
+            "39",
+        ]
+    )
+    has_transaction = any(term in normalized for term in ["매각", "인수", "양수도", "경영권", "지분"])
+    return has_counterparty_or_control and has_transaction
+
+
+def _is_hanwha_acuon_issue(normalized: str) -> bool:
+    if "한화생명" not in normalized or "애큐온" not in normalized:
+        return False
+    return any(
+        term in normalized
+        for term in [
+            "인수",
+            "우선협상",
+            "우협",
+            "품",
+            "m&a",
+            "종합금융",
+        ]
+    )
+
+
+def _is_cyter_series_a_issue(normalized: str) -> bool:
+    if "싸이터" not in normalized:
+        return False
+    return any(term in normalized for term in ["시리즈a", "52억", "투자유치", "투자"])
+
+
+def _is_cis_lnf_investment_issue(normalized: str) -> bool:
+    has_cis = "씨아이에스케미칼" in normalized
+    has_lnf = "엘앤에프" in normalized or "l&f" in normalized
+    if not has_cis or not has_lnf:
+        return False
+    return any(term in normalized for term in ["전략적투자", "투자유치", "투자자", "투자", "배터리"])
 
 
 def _is_lotte_nonlife_sale_issue(normalized: str) -> bool:

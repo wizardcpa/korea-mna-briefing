@@ -2,6 +2,67 @@
 
 이 문서는 운영 중 확인된 주요 문제, 원인, 수정 내용, 검증 결과, 남은 리스크를 남기기 위한 기록입니다.
 
+## 2026-07-01 - 같은 거래 이슈의 섹션 간 반복 출력
+
+### 상태
+
+- 해결 반영 완료
+- 수정 커밋: 이 항목이 포함된 커밋
+- 실제 텔레그램 재발송은 하지 않음
+
+### 현상
+
+2026-07-01 08:00 KST 텔레그램 브리핑에서 같은 거래 이슈가 `핵심 3건`, `진행 중 딜/매각설`, `해외 PE/크로스보더`, `전략적 투자/소수지분`, `확정 딜/공시`, `OpenDART 공시` 사이에 반복 출력됐다.
+
+대표 사례:
+
+- `IMM PE - 코오롱인더스트리 반도체 소재 사업부` 기사: 핵심 항목의 유사 보도 링크로 표시된 뒤 아래 섹션에 다시 노출될 수 있었다.
+- `위메이드 - 네오펄스` 최대주주 변경/지분 매각 건: 뉴스와 OpenDART 공시가 별도 섹션으로 갈라졌다.
+- `한화생명 - 애큐온캐피탈` 인수 우협 건: 진행 중 딜, 해외 PE 맥락, 확인 필요성 표현이 섞이면서 반복될 수 있었다.
+- `싸이터` 시리즈A 투자유치 및 `씨아이에스케미칼 - 엘앤에프` 전략적 투자 기사: 제목 표현 차이로 유사 보도로 묶이지 않았다.
+
+### 원인
+
+- 텔레그램 렌더링에서 `핵심 3건`에 포함된 이슈를 아래 섹션에서 제외할 때, 실제 클러스터 전체가 아니라 대표 `issue_key`만 제외했다. fuzzy clustering으로 묶인 보조 기사의 개별 `issue_key`가 대표 key와 다르면 아래 섹션에 다시 출력될 수 있었다.
+- 같은 거래라도 뉴스 기사와 DART 공시의 `origin`, `stage`, `display_section`이 달라 별도 클러스터로 남았다.
+- 위메이드/네오펄스, 한화생명/애큐온, 싸이터 시리즈A, 씨아이에스케미칼/엘앤에프처럼 오늘 확인된 표현 조합에 대한 명시 alias가 없었다.
+
+### 수정 내용
+
+- `newsclipper/renderers.py`
+  - 텔레그램 출력에서 전체 기사 목록을 먼저 클러스터링한 뒤, `핵심 3건`과 섹션 목록이 같은 클러스터 객체를 공유하게 했다.
+  - 핵심 항목에 포함된 클러스터는 아래 섹션에서 통째로 제외되도록 바꿨다.
+  - 뉴스와 DART 공시가 같은 클러스터에 있을 때는 뉴스 기사를 대표 항목으로 우선 표시하고, DART 공시는 유사 보도 링크로 붙도록 했다.
+- `newsclipper/issues.py`
+  - `위메이드네오펄스매각`, `한화생명애큐온`, `싸이터시리즈a`, `씨아이에스케미칼엘앤에프투자` alias와 action override를 추가했다.
+  - 각 alias는 회사명만으로 묶지 않고, 매각/인수/시리즈A/전략적 투자 같은 거래 신호가 같이 있을 때만 적용되도록 제한했다.
+- `tests/test_briefing_regressions.py`
+  - 오늘 확인된 네 가지 중복 패턴을 회귀 테스트로 추가했다.
+
+### 검증
+
+실제 텔레그램 재발송은 하지 않았다. 로컬 코드 검증만 반복 수행했다.
+
+- 오늘 중복 사례 타깃 테스트 4개: 3회 통과
+- 전체 unittest: 69개, 2회 통과
+
+검증 명령:
+
+```powershell
+& "C:\Users\wizar\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" -m unittest tests.test_briefing_regressions.BriefingRegressionTest.test_top_cluster_extra_article_does_not_reappear_in_sections tests.test_briefing_regressions.BriefingRegressionTest.test_wemade_news_and_dart_are_single_confirmed_cluster tests.test_briefing_regressions.BriefingRegressionTest.test_hanwha_acuon_articles_cluster_across_sections tests.test_briefing_regressions.BriefingRegressionTest.test_funding_and_strategic_investment_variants_are_clustered -v
+& "C:\Users\wizar\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" -m unittest discover -s tests -p "test*.py" -v
+```
+
+### 남은 리스크
+
+- 이 수정은 “같은 거래가 여러 섹션에 반복 출력되는 문제”를 줄이는 데 초점을 둔다. 서로 의미만 비슷한 업계 종합 기사까지 모두 자동으로 묶지는 않는다.
+- alias가 없는 새로운 거래, 약칭이 크게 다른 거래, 한 기사에 여러 딜이 섞인 종합 기사에서는 추가 중복이 남을 수 있다.
+- 유사도 기준을 더 공격적으로 높이면 중복은 더 줄지만, 서로 다른 거래를 하나로 합치는 반대 오류가 커진다. 현재는 확인된 거래 신호 중심으로 보수적으로 유지했다.
+
+### 운영 영향
+
+오늘 재발송은 하지 않는다. GitHub Actions 또는 외부 cronjobs가 `main` 브랜치를 기준으로 다음 정기 실행을 호출하면 수정된 로직이 적용된다. 외부 cronjobs가 특정 커밋 SHA를 고정해 호출하는 설정이라면 별도 확인이 필요하다.
+
 ## 2026-06-29 - 군산조선소 유사 보도 중복 출력
 
 ### 상태
