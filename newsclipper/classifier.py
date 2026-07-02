@@ -259,6 +259,8 @@ AD_MARKET_COMMENTARY_TERMS = [
     "미디어의",
 ]
 STARTUP_EVENT_NOISE_TERMS = [
+    "kmf",
+    "kmf2026",
     "비바테크",
     "vivatech",
     "서울포워드",
@@ -273,6 +275,9 @@ STARTUP_EVENT_NOISE_TERMS = [
     "데모데이",
     "쇼케이스",
     "밋업",
+    "네트워킹",
+    "지원사업",
+    "글로벌 홍보",
 ]
 STARTUP_REAL_FUNDING_TERMS = [
     "투자유치 성공",
@@ -335,6 +340,8 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     if _is_ad_market_commentary_noise(text):
         return False
     if _is_startup_event_noise(text):
+        return False
+    if _is_capital_market_roundup_noise(text):
         return False
     if _has_noise_tag(classified):
         return False
@@ -756,3 +763,10 @@ def _is_startup_event_noise(text: str) -> bool:
     if any(term.lower() in lowered for term in STARTUP_REAL_FUNDING_TERMS):
         return False
     return True
+
+
+def _is_capital_market_roundup_noise(text: str) -> bool:
+    lowered = text.lower()
+    if any(term in lowered for term in ["리그테이블", "league table", "주관 1위", "주관사 순위"]):
+        return not _has_strong_transaction_signal(text)
+    return False

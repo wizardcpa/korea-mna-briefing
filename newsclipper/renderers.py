@@ -457,12 +457,13 @@ def _top_issue_clusters(top_items: list[ClassifiedItem], all_clusters: list[Issu
     seen: set[int] = set()
     for item in top_items:
         cluster = _find_cluster_for_item(item, all_clusters)
-        if cluster:
-            cluster_id = id(cluster)
-            if cluster_id in seen:
-                continue
-            result.append(cluster)
-            seen.add(cluster_id)
+        if not cluster:
+            continue
+        cluster_id = id(cluster)
+        if cluster_id in seen:
+            continue
+        result.append(cluster)
+        seen.add(cluster_id)
     return result
 
 

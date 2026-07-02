@@ -7,7 +7,7 @@ from pathlib import Path
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries, load_sources
 from newsclipper.dedupe import dedupe_items
-from newsclipper.issues import issue_key
+from newsclipper.issues import IssueCluster, cluster_items, issue_key
 from newsclipper.models import Briefing, NewsItem
 from newsclipper.renderers import display_section, write_outputs
 from newsclipper.sample_data import sample_items
@@ -126,6 +126,7 @@ def collect_live_items(
 def _select_top_items(items: list, top_count: int) -> list:
     if top_count <= 0:
         return []
+    candidates = [_cluster_primary_item(cluster) for cluster in cluster_items(items)]
     selected = []
     selected_keys: set[str] = set()
     section_caps = {"공정위/규제": 1, "지배구조/승계": 1}
@@ -133,13 +134,13 @@ def _select_top_items(items: list, top_count: int) -> list:
     preferred_sections = ["진행 중 딜/매각설", "해외 PE/크로스보더", "전략적 투자/소수지분", "스타트업/VC", "확정 딜/공시"]
 
     for section in preferred_sections:
-        candidate = _first_available(items, selected_keys, section=section, section_counts=section_counts, section_caps=section_caps)
+        candidate = _first_available(candidates, selected_keys, section=section, section_counts=section_counts, section_caps=section_caps)
         if candidate:
             _append_top_item(selected, selected_keys, section_counts, candidate)
             if len(selected) >= top_count:
                 return selected
 
-    for item in items:
+    for item in candidates:
         if len(selected) >= top_count:
             break
         if item.item.origin == "dart":
@@ -177,6 +178,15 @@ def _append_top_item(selected: list, selected_keys: set[str], section_counts: di
 
 def _item_key(item) -> str:
     return issue_key(item)
+
+
+def _cluster_primary_item(cluster: IssueCluster):
+    return max(cluster.items, key=_cluster_item_sort_key)
+
+
+def _cluster_item_sort_key(item):
+    published = item.item.published_at or datetime.min.replace(tzinfo=timezone.utc)
+    return item.item.origin != "dart", item.score, published
 
 
 def _safe_error_message(exc: Exception) -> str:

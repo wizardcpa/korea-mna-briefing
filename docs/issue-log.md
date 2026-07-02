@@ -2,6 +2,75 @@
 
 이 문서는 운영 중 확인된 주요 문제, 원인, 수정 내용, 검증 결과, 남은 리스크를 남기기 위한 기록입니다.
 
+## 2026-07-02 - 거래 단위 중복과 DART 주식분할 오묶음
+
+### 상태
+
+- 해결 반영 완료
+- 실제 텔레그램 재발송은 하지 않음
+- 내부 회귀 테스트 3회 반복 통과 후 GitHub `main` 반영 예정
+
+### 현상
+
+2026-07-02 08:00 KST 텔레그램 브리핑에서 같은 거래 또는 같은 투자유치 이슈가 `핵심 3건`과 본문 섹션에 다시 노출됐다. 일부 DART 공시는 같은 회사라는 이유로 다른 성격의 공시가 유사 보도로 붙었다.
+
+대표 사례:
+
+- `예별손보` 인수전 기사가 핵심 항목과 `진행 중 딜/매각설`, `딜 무산/후속` 성격의 기사로 분산될 수 있었다.
+- `트웰브랩스` 투자유치 기사가 `전략적 투자/소수지분`과 `스타트업/VC` 성격으로 갈라질 수 있었다.
+- `롯데렌탈 - TPG` 관련 기사가 기업결합, 지분매각 논의, 렌터카 사업 매각 기사로 나뉘어 표시될 수 있었다.
+- `한울앤제주`의 `타법인주식및출자증권양수결정` 밑에 M&A와 직접 관련 없는 `주식분할결정` 공시가 유사 보도로 붙었다.
+- `KMF2026` 행사 기사와 IPO 리그테이블 기사처럼 실제 투자유치나 딜 이벤트가 아닌 항목이 스타트업/VC 후보로 남을 수 있었다.
+
+### 원인
+
+- 텔레그램 렌더링은 핵심 항목 제외를 클러스터 단위로 처리하도록 개선됐지만, 로컬 작업본이 GitHub 최신본보다 뒤처져 있어 해당 수정이 반영되지 않은 상태였다.
+- `예별손보`, `트웰브랩스`, `롯데렌탈 - TPG`에 대한 거래 단위 alias가 없어 제목 표현과 stage가 달라질 때 서로 다른 이슈로 분리될 수 있었다.
+- DART 공시에서 `타법인주식및출자증권양수결정`과 `주식분할결정`이 모두 같은 회사명 기반 fallback key로 떨어질 수 있었다. 거래 행위가 다른데도 action이 충분히 구분되지 않았다.
+- 행사, 네트워킹, 리그테이블성 기사는 스타트업/VC 키워드를 포함하지만 실제 투자유치나 IPO 이벤트가 아닌 경우가 있었다.
+
+### 수정 내용
+
+- `newsclipper/renderers.py`
+  - 텔레그램 출력에서 전체 기사 목록을 먼저 클러스터링하고, 핵심 항목에 포함된 클러스터는 본문 섹션에서 통째로 제외하도록 했다.
+  - 클러스터 대표 항목은 뉴스 기사를 DART보다 우선하게 유지했다.
+- `newsclipper/pipeline.py`
+  - 핵심 3건 선정도 기사 단위가 아니라 이슈 클러스터 대표 단위에서 고르도록 바꿨다.
+- `newsclipper/issues.py`
+  - `예별손보매각`, `트웰브랩스투자`, `롯데렌탈tpg` alias와 action override를 추가했다.
+  - 2026-07-01에 반영된 `위메이드네오펄스매각`, `한화생명애큐온`, `싸이터시리즈a`, `씨아이에스케미칼엘앤에프투자` alias를 로컬 작업본에도 반영했다.
+  - `타법인주식및출자증권 양수/취득/양도/처분`은 control-transfer로, `주식분할/액면분할/주식병합/액면병합`은 corporate-action으로 구분했다.
+- `newsclipper/classifier.py`
+  - 실제 투자유치가 없는 KMF/행사/네트워킹류와 리그테이블성 기사를 제외하는 필터를 추가했다.
+- `config/queries.json`
+  - DART 제외 키워드에 `주식분할`, `주식분할결정`, `주식병합`, `주식병합결정`, `액면병합`을 추가했다.
+- `tests/test_briefing_regressions.py`
+  - 오늘 확인된 중복 및 오묶음 사례를 회귀 테스트로 추가했다.
+
+### 검증
+
+실제 텔레그램 재발송은 하지 않았다. 로컬 코드 검증만 반복 수행했다.
+
+- 오늘 중복 및 오묶음 사례 타깃 테스트 8개: 통과
+- 전체 unittest: 80개, 3회 통과
+
+검증 명령:
+
+```powershell
+& "C:\Users\yhjoo\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" -m unittest tests.test_briefing_regressions.BriefingRegressionTest.test_yebyeol_sale_articles_do_not_reappear_after_top_cluster tests.test_briefing_regressions.BriefingRegressionTest.test_twelvelabs_funding_variants_cluster_across_sections tests.test_briefing_regressions.BriefingRegressionTest.test_lotte_rental_tpg_articles_cluster_across_sections tests.test_briefing_regressions.BriefingRegressionTest.test_dart_stock_split_is_not_similar_to_share_acquisition tests.test_briefing_regressions.BriefingRegressionTest.test_startup_event_and_league_table_without_actual_deal_are_not_relevant tests.test_briefing_regressions.BriefingRegressionTest.test_wemade_news_and_dart_are_single_confirmed_cluster tests.test_briefing_regressions.BriefingRegressionTest.test_hanwha_acuon_articles_cluster_across_sections tests.test_briefing_regressions.BriefingRegressionTest.test_funding_and_strategic_investment_variants_are_clustered -v
+& "C:\Users\yhjoo\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" -m unittest discover -s tests -p "test*.py" -v
+```
+
+### 남은 리스크
+
+- alias가 없는 새 거래에서 기사 제목이 극단적으로 다르면 추가 중복이 발생할 수 있다.
+- 한 기사에 여러 보험사 매각 건처럼 복수 거래가 같이 들어간 종합 기사는 대표 거래 추론이 완벽하지 않을 수 있다.
+- 중복 제거를 더 공격적으로 하면 서로 다른 거래를 하나로 합치는 반대 오류가 커질 수 있으므로, 확인된 거래 신호가 있는 경우부터 좁게 확장한다.
+
+### 운영 영향
+
+오늘 재발송은 하지 않는다. GitHub Actions 또는 외부 cronjobs가 `main` 브랜치를 기준으로 다음 정기 실행을 호출하면 수정된 로직이 적용된다.
+
 ## 2026-07-01 - 같은 거래 이슈의 섹션 간 반복 출력
 
 ### 상태
@@ -45,13 +114,6 @@
 
 - 오늘 중복 사례 타깃 테스트 4개: 3회 통과
 - 전체 unittest: 69개, 3회 통과
-
-검증 명령:
-
-```powershell
-& "C:\Users\wizar\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" -m unittest tests.test_briefing_regressions.BriefingRegressionTest.test_top_cluster_extra_article_does_not_reappear_in_sections tests.test_briefing_regressions.BriefingRegressionTest.test_wemade_news_and_dart_are_single_confirmed_cluster tests.test_briefing_regressions.BriefingRegressionTest.test_hanwha_acuon_articles_cluster_across_sections tests.test_briefing_regressions.BriefingRegressionTest.test_funding_and_strategic_investment_variants_are_clustered -v
-& "C:\Users\wizar\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" -m unittest discover -s tests -p "test*.py" -v
-```
 
 ### 남은 리스크
 
@@ -132,7 +194,6 @@ GitHub Actions가 `main` 브랜치를 기준으로 실행되면 다음 발송부
 ### 상태
 
 - 해결 반영 완료
-- 수정 커밋: `e615ec9`, `f298930`, `1592d9e`, `4fd1d7a`
 - 실제 텔레그램 추가 발송은 하지 않음
 - 다음 정기 발송부터 반영 예정
 

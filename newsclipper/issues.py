@@ -274,6 +274,9 @@ CANONICAL_ENTITY_ALIASES = {
     "싸이터": ("싸이터", "cyter"),
     "씨아이에스케미칼": ("씨아이에스케미칼",),
     "엘앤에프": ("엘앤에프", "l&f"),
+    "트웰브랩스": ("트웰브랩스", "twelvelabs", "twelve labs"),
+    "롯데렌탈": ("롯데렌탈",),
+    "tpg": ("tpg",),
 }
 CANONICAL_DEAL_ACTIONS = {
     "acquisition",
@@ -295,6 +298,9 @@ ALIAS_ACTION_OVERRIDES = {
     "한화생명애큐온": "acquisition",
     "싸이터시리즈a": "startup-funding",
     "씨아이에스케미칼엘앤에프투자": "strategic-stake",
+    "예별손보매각": "acquisition",
+    "트웰브랩스투자": "startup-funding",
+    "롯데렌탈tpg": "acquisition",
 }
 
 
@@ -508,6 +514,14 @@ def _known_aliases(normalized: str) -> set[str]:
         aliases.add("싸이터시리즈a")
     if _is_cis_lnf_investment_issue(normalized):
         aliases.add("씨아이에스케미칼엘앤에프투자")
+    if _is_yebyeol_nonlife_sale_issue(normalized):
+        aliases.add("예별손보매각")
+        aliases.discard("kdb생명")
+        aliases.discard("롯데손보매각")
+    if _is_twelvelabs_funding_issue(normalized):
+        aliases.add("트웰브랩스투자")
+    if _is_lotte_rental_tpg_issue(normalized):
+        aliases.add("롯데렌탈tpg")
     return aliases
 
 
@@ -575,6 +589,8 @@ def _alias_action(aliases: set[str], action: str) -> str:
 def _deal_action(normalized: str) -> str:
     if _is_curacle_memento_issue(normalized):
         return "curacle-memento"
+    if _is_non_deal_stock_split_action(normalized):
+        return "corporate-action"
     if _is_take_private_action(normalized):
         return "take-private"
     if any(term in normalized for term in ["무산", "불발", "철회", "결렬", "중단"]) and any(
@@ -583,7 +599,7 @@ def _deal_action(normalized: str) -> str:
         return "failed-deal"
     if any(term in normalized for term in ["기업결합", "공정위", "조건부승인", "심사"]):
         return "regulatory"
-    if any(term in normalized for term in ["최대주주변경", "주식양수도", "경영권양수도", "본계약", "fi지분", "재무적투자자", "사모펀드보유", "지분전량인수", "전량인수", "지분인수계약", "영업양수도", "거래종결", "잔금완납", "대금완납"]):
+    if any(term in normalized for term in ["최대주주변경", "주식양수도", "경영권양수도", "본계약", "fi지분", "재무적투자자", "사모펀드보유", "지분전량인수", "전량인수", "지분인수계약", "영업양수도", "거래종결", "잔금완납", "대금완납", "타법인주식및출자증권양수", "타법인주식및출자증권취득", "타법인주식및출자증권양도", "타법인주식및출자증권처분", "출자증권양수", "출자증권취득", "출자증권양도", "출자증권처분"]):
         return "control-transfer"
     if any(term in normalized for term in ["1대주주", "최대주주", "전략적투자", "지분투자", "투자확대", "추가투자"]):
         return "strategic-stake"
@@ -626,17 +642,7 @@ def _is_wemade_neopulse_sale_issue(normalized: str) -> bool:
 def _is_hanwha_acuon_issue(normalized: str) -> bool:
     if "한화생명" not in normalized or "애큐온" not in normalized:
         return False
-    return any(
-        term in normalized
-        for term in [
-            "인수",
-            "우선협상",
-            "우협",
-            "품",
-            "m&a",
-            "종합금융",
-        ]
-    )
+    return any(term in normalized for term in ["인수", "우선협상", "우협", "품", "m&a", "종합금융"])
 
 
 def _is_cyter_series_a_issue(normalized: str) -> bool:
@@ -651,6 +657,47 @@ def _is_cis_lnf_investment_issue(normalized: str) -> bool:
     if not has_cis or not has_lnf:
         return False
     return any(term in normalized for term in ["전략적투자", "투자유치", "투자자", "투자", "배터리"])
+
+
+def _is_yebyeol_nonlife_sale_issue(normalized: str) -> bool:
+    if not ("예별손보" in normalized or "예별손해보험" in normalized or "mg예별" in normalized):
+        return False
+    if "롯데손보" in normalized or "롯데손해보험" in normalized:
+        return False
+    return any(
+        term in normalized
+        for term in [
+            "인수전",
+            "매각",
+            "본입찰",
+            "예비입찰",
+            "4파전",
+            "주인찾기",
+            "새주인",
+            "흥국",
+            "한투",
+            "교보",
+            "비보험",
+        ]
+    )
+
+
+def _is_twelvelabs_funding_issue(normalized: str) -> bool:
+    if "트웰브랩스" not in normalized:
+        return False
+    return any(term in normalized for term in ["투자유치", "추가투자", "시리즈", "1억달러", "1500억원", "aws"])
+
+
+def _is_lotte_rental_tpg_issue(normalized: str) -> bool:
+    if "롯데렌탈" not in normalized or "tpg" not in normalized:
+        return False
+    return any(term in normalized for term in ["인수", "매각", "지분", "기업결합", "공개매수", "렌터카", "렌탈"])
+
+
+def _is_non_deal_stock_split_action(normalized: str) -> bool:
+    if "주식분할" in normalized or "액면분할" in normalized:
+        return True
+    return "주식병합" in normalized or "액면병합" in normalized
 
 
 def _is_lotte_nonlife_sale_issue(normalized: str) -> bool:

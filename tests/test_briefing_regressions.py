@@ -580,6 +580,150 @@ class BriefingRegressionTest(unittest.TestCase):
         self.assertEqual(text.count("https://example.com/imm-kolon-2"), 1)
         self.assertNotIn("<b>[진행 중 딜/매각설]</b>", text)
 
+    def test_yebyeol_sale_articles_do_not_reappear_after_top_cluster(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="[예별손보 M&A] 본입찰 4파전 흥행에도 '신중론' 확산",
+                url="https://example.com/yebyeol-1",
+                source="dealsite.co.kr",
+                raw_snippet="예별손해보험 매각 본입찰에 흥국화재와 한투 등 4곳이 참여했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="한투·흥국 등 4파전…달아오른 예별손보 인수전",
+                url="https://example.com/yebyeol-2",
+                source="sentv.co.kr",
+                raw_snippet="예별손보 인수전 본입찰에 후보 4곳이 참여했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="예별손보 새 주인 윤곽 나오나…매각 본입찰 4곳 참여",
+                url="https://example.com/yebyeol-3",
+                source="biztribune.co.kr",
+                raw_snippet="예별손해보험 새 주인 찾기 매각 본입찰 결과가 압축됐다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        briefing = Briefing(generated_at=datetime(2026, 7, 2, 8, tzinfo=timezone.utc), items=classified, top_items=[classified[0]])
+        text = render_telegram(briefing)
+
+        self.assertIn("유사 보도 2건", text)
+        self.assertEqual(text.count("https://example.com/yebyeol-"), 3)
+        self.assertNotIn("<b>[진행 중 딜/매각설]</b>", text)
+        self.assertNotIn("<b>[딜 무산/후속]</b>", text)
+
+    def test_twelvelabs_funding_variants_cluster_across_sections(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="영상 이해 AI 트웰브랩스, 1억달러 추가 투자 유치...AWS와 동맹도 확장",
+                url="https://example.com/twelvelabs-1",
+                source="digitaltoday.co.kr",
+                raw_snippet="트웰브랩스가 추가 투자 유치와 AWS 협력을 발표했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="트웰브랩스, 영상 초지능 개발 본격화..시리즈B 1500억원 유치",
+                url="https://example.com/twelvelabs-2",
+                source="kpenews.com",
+                raw_snippet="AI 스타트업 트웰브랩스가 시리즈B 투자를 유치했다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        briefing = Briefing(generated_at=datetime(2026, 7, 2, 8, tzinfo=timezone.utc), items=classified, top_items=[classified[0]])
+        text = render_telegram(briefing)
+
+        self.assertIn("유사 보도 1건", text)
+        self.assertEqual(text.count("https://example.com/twelvelabs-"), 2)
+        self.assertNotIn("<b>[스타트업/VC]</b>", text)
+
+    def test_lotte_rental_tpg_articles_cluster_across_sections(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="[Invest]TPG, 롯데렌탈 인수 본격화…기업결합·소액주주 과제",
+                url="https://example.com/lotte-rental-1",
+                source="investchosun.com",
+                raw_snippet="TPG가 롯데렌탈 인수를 위해 기업결합 절차를 준비한다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="롯데렌탈 품는 TPG…롯데, 렌터카 사업 매각 초읽기",
+                url="https://example.com/lotte-rental-2",
+                source="industrynews.co.kr",
+                raw_snippet="롯데그룹이 롯데렌탈 지분을 TPG에 매각하는 거래다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="롯데렌탈 최대주주, TPG와 지분매각 논의했으나 확정된 것 없다",
+                url="https://example.com/lotte-rental-3",
+                source="einfomax.co.kr",
+                raw_snippet="롯데렌탈 최대주주가 TPG와 지분 매각을 논의했다고 공시했다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        briefing = Briefing(generated_at=datetime(2026, 7, 2, 8, tzinfo=timezone.utc), items=classified, top_items=[])
+        text = render_telegram(briefing)
+
+        self.assertIn("유사 보도 2건", text)
+        self.assertEqual(text.count("https://example.com/lotte-rental-"), 3)
+        self.assertLessEqual(text.count("<b>[해외 PE/크로스보더]</b>") + text.count("<b>[공정위/규제]</b>"), 1)
+
+    def test_dart_stock_split_is_not_similar_to_share_acquisition(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="한울앤제주 - 주요사항보고서(타법인주식및출자증권양수결정)",
+                url="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260701000661",
+                source="OpenDART",
+                raw_snippet="한울앤제주 타법인주식 및 출자증권 양수 결정 공시다.",
+                origin="dart",
+                metadata={"companies": ["한울앤제주"]},
+            ),
+            NewsItem(
+                title="한울앤제주 - 주식분할결정",
+                url="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260701900721",
+                source="OpenDART",
+                raw_snippet="한울앤제주 주식분할 결정 공시다.",
+                origin="dart",
+                metadata={"companies": ["한울앤제주"]},
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        briefing = Briefing(generated_at=datetime(2026, 7, 2, 8, tzinfo=timezone.utc), items=classified, top_items=[])
+        text = render_telegram(briefing)
+
+        self.assertNotIn("유사 보도", text)
+        self.assertIn("타법인주식및출자증권양수결정", text)
+        self.assertIn("주식분할결정", text)
+
+    def test_startup_event_and_league_table_without_actual_deal_are_not_relevant(self) -> None:
+        queries = load_queries()
+        noise_items = [
+            NewsItem(
+                title="[KMF2026] 촉각까지 구현한 XR…비햅틱스, 게임 넘어 산업현장으로",
+                url="https://example.com/kmf",
+                source="newspim.com",
+                raw_snippet="중소벤처기업부 행사 현장에서 스타트업 기술을 소개했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="[2026 상반기 리그테이블] NH투자증권, IPO 주관 1위 수성",
+                url="https://example.com/league-table",
+                source="thevaluenews.co.kr",
+                raw_snippet="상반기 IPO 주관사 순위를 정리한 기사다.",
+                origin="naver_news",
+            ),
+        ]
+
+        for item in noise_items:
+            classified = classify_item(item, queries)
+            self.assertFalse(is_relevant(item, classified))
+
     def test_wemade_news_and_dart_are_single_confirmed_cluster(self) -> None:
         queries = load_queries()
         news = [
@@ -770,12 +914,12 @@ class BriefingRegressionTest(unittest.TestCase):
                 origin="naver_news",
             ),
             NewsItem(
-                title="세진테크 - 주요사항보고서(타법인 주식 및 출자증권 양수결정)",
+                title="다른테크 - 주요사항보고서(타법인 주식 및 출자증권 양수결정)",
                 url="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=1",
                 source="OpenDART",
-                raw_snippet="세진테크가 에코모듈 지분 양수 결정을 공시했다.",
+                raw_snippet="다른테크가 별도 법인의 지분 양수 결정을 공시했다.",
                 origin="dart",
-                metadata={"companies": ["세진테크", "에코모듈"]},
+                metadata={"companies": ["다른테크", "별도법인"]},
             ),
         ]
         with tempfile.TemporaryDirectory() as tmp:
@@ -783,7 +927,7 @@ class BriefingRegressionTest(unittest.TestCase):
                 briefing, _ = run_pipeline(mode="live", out_dir=Path(tmp), since_hours=24)
 
         top_titles = [item.item.title for item in briefing.top_items]
-        self.assertNotIn("세진테크 - 주요사항보고서(타법인 주식 및 출자증권 양수결정)", top_titles)
+        self.assertNotIn("다른테크 - 주요사항보고서(타법인 주식 및 출자증권 양수결정)", top_titles)
         text = render_telegram(briefing)
         self.assertGreater(text.find("<b>[OpenDART 공시]</b>"), text.find("<b>[확정 딜/공시]</b>"))
 
