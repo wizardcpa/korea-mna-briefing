@@ -277,6 +277,13 @@ CANONICAL_ENTITY_ALIASES = {
     "트웰브랩스": ("트웰브랩스", "twelvelabs", "twelve labs"),
     "롯데렌탈": ("롯데렌탈",),
     "tpg": ("tpg",),
+    "이지스자산운용": ("이지스자산운용", "이지스운용", "이지스"),
+    "케이트윈타워": ("케이트윈타워", "더케이트윈타워", "k트윈타워", "thektwintowers"),
+    "한미사이언스": ("한미사이언스", "한미", "한미그룹"),
+    "임종훈": ("임종훈",),
+    "트러스톤": ("트러스톤", "트러스톤자산운용"),
+    "광진실업": ("광진실업",),
+    "씨씨홀딩스": ("씨씨홀딩스", "cc홀딩스"),
 }
 CANONICAL_DEAL_ACTIONS = {
     "acquisition",
@@ -301,6 +308,10 @@ ALIAS_ACTION_OVERRIDES = {
     "예별손보매각": "acquisition",
     "트웰브랩스투자": "startup-funding",
     "롯데렌탈tpg": "acquisition",
+    "이지스케이트윈타워": "acquisition",
+    "한미임종훈지분매각": "control-transfer",
+    "태광산업트러스톤": "shareholder-activism",
+    "광진실업최대주주변경": "control-transfer",
 }
 
 
@@ -522,6 +533,15 @@ def _known_aliases(normalized: str) -> set[str]:
         aliases.add("트웰브랩스투자")
     if _is_lotte_rental_tpg_issue(normalized):
         aliases.add("롯데렌탈tpg")
+    if _is_iges_ktwin_tower_issue(normalized):
+        aliases.add("이지스케이트윈타워")
+    if _is_hanmi_lim_share_sale_issue(normalized):
+        aliases.add("한미임종훈지분매각")
+    if _is_taekwang_truston_issue(normalized):
+        aliases.add("태광산업트러스톤")
+        aliases.discard("태광산업케이조선")
+    if _is_gwangjin_control_transfer_issue(normalized):
+        aliases.add("광진실업최대주주변경")
     return aliases
 
 
@@ -692,6 +712,32 @@ def _is_lotte_rental_tpg_issue(normalized: str) -> bool:
     if "롯데렌탈" not in normalized or "tpg" not in normalized:
         return False
     return any(term in normalized for term in ["인수", "매각", "지분", "기업결합", "공개매수", "렌터카", "렌탈"])
+
+
+def _is_iges_ktwin_tower_issue(normalized: str) -> bool:
+    has_iges = any(term in normalized for term in ["이지스운용", "이지스자산운용"])
+    has_asset = any(term in normalized for term in ["케이트윈타워", "더케이트윈타워", "k트윈타워"])
+    if not has_iges or not has_asset:
+        return False
+    return any(term in normalized for term in ["인수", "품", "새주인", "본입찰", "매각", "우선협상"])
+
+
+def _is_hanmi_lim_share_sale_issue(normalized: str) -> bool:
+    if "한미" not in normalized or "임종훈" not in normalized:
+        return False
+    return any(term in normalized for term in ["지분", "매각", "한미사이언스", "경영권", "어머님", "누님", "신동국"])
+
+
+def _is_taekwang_truston_issue(normalized: str) -> bool:
+    if "태광산업" not in normalized:
+        return False
+    return any(term in normalized for term in ["트러스톤", "밸류업", "자사주", "행동주의", "2대주주"])
+
+
+def _is_gwangjin_control_transfer_issue(normalized: str) -> bool:
+    if "광진실업" not in normalized:
+        return False
+    return any(term in normalized for term in ["씨씨홀딩스", "최대주주변경", "주식양수도", "지분2016", "100억원"])
 
 
 def _is_non_deal_stock_split_action(normalized: str) -> bool:
