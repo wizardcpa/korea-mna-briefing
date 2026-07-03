@@ -44,7 +44,7 @@ class DartClient:
             normalized_name = _normalize_report_name(report_name)
             if any(_normalize_report_name(keyword) in normalized_name for keyword in excludes):
                 continue
-            if not any(_normalize_report_name(keyword) in normalized_name for keyword in report_keywords):
+            if not _is_relevant_mna_report(normalized_name, report_keywords):
                 continue
             received = _parse_dart_date(row.get("rcept_dt"))
             receipt_no = row.get("rcept_no", "")
@@ -109,6 +109,16 @@ def _parse_dart_date(value: str | None) -> datetime | None:
 
 def _normalize_report_name(value: str) -> str:
     return re.sub(r"[\sㆍ·()\[\]{}_-]+", "", value).lower()
+
+
+def _is_relevant_mna_report(normalized_name: str, report_keywords: list[str]) -> bool:
+    if any(term in normalized_name for term in ["투자설명서", "집합투자증권", "증권투자신탁", "분할매매"]):
+        return False
+    if not any(_normalize_report_name(keyword) in normalized_name for keyword in report_keywords):
+        return False
+    if "분할" in normalized_name and not any(term in normalized_name for term in ["회사분할", "분할합병", "분할결정"]):
+        return False
+    return True
 
 
 def _format_dart_error(status: str, message: str) -> str:
