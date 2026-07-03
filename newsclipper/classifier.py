@@ -231,6 +231,26 @@ BRIEFING_NOISE_TERMS = [
     "제품 검색",
     "제품 출시",
 ]
+DEAL_EVENT_NOISE_TERMS = [
+    "리그테이블",
+    "league table",
+    "주관사 순위",
+    "주관 1위",
+    "법률자문",
+    "m&a법률자문",
+    "kddx",
+    "차기 구축함",
+    "구축함",
+    "수주",
+    "사업자 선정",
+    "사업자선정",
+    "우선협상대상 함정",
+    "디벨로퍼",
+    "도심 개발",
+    "개발사업",
+    "개발 사업",
+    "도시개발",
+]
 ENTERTAINMENT_STORY_NOISE_TERMS = [
     "신입사원 강회장",
     "신입사원강회장",
@@ -277,6 +297,17 @@ STARTUP_EVENT_NOISE_TERMS = [
     "밋업",
     "네트워킹",
     "지원사업",
+    "지원 강화",
+    "투자 지원",
+    "투자유치 지원",
+    "투자 유치 지원",
+    "생태계",
+    "창업축제",
+    "창업 축제",
+    "창업 페스티벌",
+    "페스티벌",
+    "협약",
+    "mou",
     "글로벌 홍보",
 ]
 STARTUP_REAL_FUNDING_TERMS = [
@@ -338,6 +369,8 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     if _is_entertainment_story_noise(text):
         return False
     if _is_ad_market_commentary_noise(text):
+        return False
+    if _is_non_deal_event_noise(text):
         return False
     if _is_startup_event_noise(text):
         return False
@@ -512,6 +545,8 @@ def _has_transaction_signal(text: str) -> bool:
 
 
 def _has_strong_transaction_signal(text: str) -> bool:
+    if _is_non_deal_event_noise(text):
+        return False
     return any(term.lower() in text.lower() for term in STRONG_TRANSACTION_PHRASES)
 
 
@@ -533,6 +568,8 @@ def _has_startup_vc_text_signal(text: str, title: str | None = None) -> bool:
     if _is_mature_company_capital_market_case(text):
         return False
     if _is_startup_event_noise(text):
+        return False
+    if _is_startup_partnership_or_business_noise(text):
         return False
     if _has_startup_funding_signal(text):
         return True
@@ -569,6 +606,25 @@ def _has_startup_funding_signal(text: str) -> bool:
     return any(term in lowered for term in terms)
 
 
+def _is_startup_partnership_or_business_noise(text: str) -> bool:
+    lowered = text.lower()
+    if _has_startup_funding_signal(text) or any(term in lowered for term in ["ipo", "기업공개", "상장예비심사", "스팩합병"]):
+        return False
+    noise_terms = [
+        "생산 협의",
+        "협의",
+        "협력",
+        "파트너십",
+        "사업 본격화",
+        "사업 확대",
+        "브랜드 빌더",
+        "파운드리",
+        "투자유치 날개",
+        "투자 유치 날개",
+    ]
+    return any(term in lowered for term in noise_terms)
+
+
 def _is_overseas_ipo_noise(text: str) -> bool:
     lowered = text.lower()
     if not any(term.lower() in lowered for term in OVERSEAS_IPO_NOISE_TERMS):
@@ -599,6 +655,8 @@ def _has_strategic_investment_signal(text: str, title: str | None = None) -> boo
     headline = title or text
     headline_lowered = headline.lower()
     if _is_ad_market_commentary_noise(text):
+        return False
+    if _is_non_deal_event_noise(text):
         return False
     if _is_take_private_tender_offer(text):
         return False
@@ -728,6 +786,11 @@ def _has_noise_tag(item: ClassifiedItem) -> bool:
         "제품 출시",
         "신입사원 강회장",
         "신입사원강회장",
+        "리그테이블",
+        "주관사 순위",
+        "KDDX",
+        "차기 구축함",
+        "디벨로퍼",
     }
     text = f"{item.item.title} {item.item.raw_snippet}"
     return (
@@ -735,7 +798,21 @@ def _has_noise_tag(item: ClassifiedItem) -> bool:
         or any(term in text for term in BRIEFING_NOISE_TERMS)
         or _is_entertainment_story_noise(text)
         or _is_ad_market_commentary_noise(text)
+        or _is_non_deal_event_noise(text)
     )
+
+
+def _is_non_deal_event_noise(text: str) -> bool:
+    lowered = text.lower()
+    if any(term in lowered for term in ["리그테이블", "league table", "주관사 순위", "주관 1위"]):
+        return True
+    if any(term in lowered for term in ["kddx", "차기 구축함", "구축함"]):
+        return not any(term in lowered for term in ["지분", "매각", "인수계약", "주식양수도", "경영권"])
+    if any(term in lowered for term in ["수주", "사업자 선정", "사업자선정"]):
+        return not any(term in lowered for term in ["지분", "매각", "합병", "경영권", "영업양수", "영업양도"])
+    if any(term in lowered for term in ["디벨로퍼", "도심 개발", "개발사업", "개발 사업", "도시개발"]):
+        return not any(term in lowered for term in ["부동산 매각", "인수", "매각", "지분", "경영권", "영업양수", "영업양도"])
+    return False
 
 
 def _is_entertainment_story_noise(text: str) -> bool:
@@ -768,5 +845,5 @@ def _is_startup_event_noise(text: str) -> bool:
 def _is_capital_market_roundup_noise(text: str) -> bool:
     lowered = text.lower()
     if any(term in lowered for term in ["리그테이블", "league table", "주관 1위", "주관사 순위"]):
-        return not _has_strong_transaction_signal(text)
+        return True
     return False
