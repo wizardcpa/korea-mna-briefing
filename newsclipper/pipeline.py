@@ -145,6 +145,8 @@ def _select_top_items(items: list, top_count: int) -> list:
             break
         if item.item.origin == "dart":
             continue
+        if not _is_top_item_candidate(item):
+            continue
         section = display_section(item)
         if _item_key(item) in selected_keys:
             continue
@@ -157,6 +159,8 @@ def _select_top_items(items: list, top_count: int) -> list:
 def _first_available(items: list, selected_keys: set[str], section: str, section_counts: dict[str, int], section_caps: dict[str, int]):
     for item in items:
         if item.item.origin == "dart":
+            continue
+        if not _is_top_item_candidate(item):
             continue
         if _item_key(item) in selected_keys:
             continue
@@ -174,6 +178,23 @@ def _append_top_item(selected: list, selected_keys: set[str], section_counts: di
     selected_keys.add(_item_key(item))
     section = display_section(item)
     section_counts[section] = section_counts.get(section, 0) + 1
+
+
+def _is_top_item_candidate(item) -> bool:
+    if item.item.origin == "dart":
+        return False
+    section = display_section(item)
+    text = f"{item.item.title} {item.item.raw_snippet}".lower()
+    title = item.item.title.lower()
+    if section == "전략적 투자/소수지분":
+        return any(term in title for term in ["지분", "주주", "출자", "투자유치", "투자 유치", "최대주주", "1대주주"])
+    if section == "스타트업/VC":
+        return any(term in text for term in ["투자유치", "투자 유치", "시리즈", "series", "프리ipo", "pre-ipo", "스팩합병", "상장예비심사", "기업공개", "ipo"])
+    if section == "공정위/규제":
+        return item.score >= 60 and any(term in title for term in ["기업결합", "공정위"])
+    if section == "지배구조/승계":
+        return item.score >= 70 and any(term in title for term in ["경영권", "지분", "주주행동", "행동주의", "승계"])
+    return True
 
 
 def _item_key(item) -> str:
