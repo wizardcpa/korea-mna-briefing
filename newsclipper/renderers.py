@@ -13,13 +13,14 @@ from newsclipper.models import Briefing, ClassifiedItem
 
 
 CROSS_BORDER_SECTION = "해외 PE/크로스보더"
-STRATEGIC_INVESTMENT_SECTION = "전략적 투자/소수지분"
+STRATEGIC_INVESTMENT_SECTION = "전략적 투자"
+STARTUP_VC_SECTION = "VC/스타트업 투자"
 DART_SECTION = "OpenDART 공시"
 SECTION_ORDER = [
     "진행 중 딜/매각설",
     CROSS_BORDER_SECTION,
     STRATEGIC_INVESTMENT_SECTION,
-    "스타트업/VC",
+    STARTUP_VC_SECTION,
     "지배구조/승계",
     "공정위/규제",
     "딜 무산/후속",
@@ -103,7 +104,6 @@ GLOBAL_INVESTOR_TERMS = {
     "affinity",
     "워버그핀커스",
     "warburg pincus",
-    "cvc",
     "아폴로",
     "apollo",
     "아레스",
@@ -605,6 +605,8 @@ def _display_section(item: ClassifiedItem) -> str:
 
 
 def _is_cross_border_item(item: ClassifiedItem) -> bool:
+    if item.stage in {"지배구조/승계", STARTUP_VC_SECTION, "스타트업/VC"}:
+        return False
     title = item.item.title
     text = f"{title} {item.item.raw_snippet} {_companies(item)}"
     title_has_transaction = _has_cross_border_transaction(title)

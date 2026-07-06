@@ -38,7 +38,7 @@ class PipelineTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             briefing, _ = run_pipeline(mode="sample", out_dir=Path(tmp))
             target = next(item for item in briefing.items if "스토리캔버스" in item.item.title)
-            self.assertEqual(target.stage, "스타트업/VC")
+            self.assertEqual(target.stage, "VC/스타트업 투자")
 
     def test_general_contract_is_not_confirmed_deal(self) -> None:
         item = NewsItem(
@@ -167,7 +167,7 @@ class PipelineTest(unittest.TestCase):
                 origin="naver_news",
             )
             classified = classify_item(item, queries)
-            self.assertEqual(classified.stage, "스타트업/VC", title)
+            self.assertEqual(classified.stage, "VC/스타트업 투자", title)
             self.assertTrue(is_relevant(item, classified), title)
 
     def test_governance_and_succession_get_separate_section(self) -> None:
@@ -320,7 +320,7 @@ class PipelineTest(unittest.TestCase):
         text = render_telegram(briefing)
         self.assertIn("<b>[해외 PE/크로스보더]</b>", text)
         self.assertIn("유사 보도 1건", text)
-        self.assertNotIn("<b>[스타트업/VC]</b>", text)
+        self.assertNotIn("<b>[VC/스타트업 투자]</b>", text)
 
     def test_samsung_element_articles_cluster_together(self) -> None:
         queries = load_queries()
@@ -341,11 +341,11 @@ class PipelineTest(unittest.TestCase):
             ),
         ]
         classified = [classify_item(item, queries) for item in news]
-        self.assertTrue(all(item.stage == "전략적 투자/소수지분" for item in classified))
+        self.assertTrue(all(item.stage == "전략적 투자" for item in classified))
         briefing = Briefing(generated_at=datetime(2026, 6, 11, 9, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
         self.assertIn("유사 보도 1건", text)
-        self.assertEqual(text.count("<b>[전략적 투자/소수지분]</b>"), 1)
+        self.assertEqual(text.count("<b>[전략적 투자]</b>"), 1)
 
     def test_samsung_dna_analysis_articles_cluster_without_company_name(self) -> None:
         queries = load_queries()
@@ -444,6 +444,43 @@ class PipelineTest(unittest.TestCase):
         classified = classify_item(item, queries)
         self.assertFalse(is_relevant(item, classified))
 
+    def test_ad_market_commentary_is_not_strategic_investment(self) -> None:
+        queries = load_queries()
+        item = NewsItem(
+            title='[SMSA] "단순한 광고 아닌 전략적 투자", 글로벌 자본은 왜 F1에 열광하는가',
+            url="https://example.com/f1-ad",
+            source="isplus.com",
+            raw_snippet="글로벌 스포츠 광고시장과 미디어 가치에 대한 해설 기사다.",
+            origin="naver_news",
+        )
+        classified = classify_item(item, queries)
+        self.assertFalse(is_relevant(item, classified))
+
+    def test_entertainment_story_noise_is_not_governance_news(self) -> None:
+        queries = load_queries()
+        item = NewsItem(
+            title="신입사원 강회장, 후계자 승계 둘러싼 갈등 폭발",
+            url="https://example.com/drama",
+            source="example.com",
+            raw_snippet="드라마 줄거리와 다음 회차 예고를 소개하는 기사다.",
+            origin="naver_news",
+        )
+        classified = classify_item(item, queries)
+        self.assertFalse(is_relevant(item, classified))
+
+    def test_entertainment_company_sale_stays_relevant(self) -> None:
+        queries = load_queries()
+        item = NewsItem(
+            title="콘텐츠 제작사 한빛스튜디오, 경영권 매각 추진",
+            url="https://example.com/studio-sale",
+            source="example.com",
+            raw_snippet="드라마 제작사 한빛스튜디오의 경영권 매각 절차가 진행 중이다.",
+            origin="naver_news",
+        )
+        classified = classify_item(item, queries)
+        self.assertEqual(classified.stage, "진행 중 딜/매각설")
+        self.assertTrue(is_relevant(item, classified))
+
     def test_strategic_minority_investment_stays_visible(self) -> None:
         queries = load_queries()
         item = NewsItem(
@@ -454,11 +491,11 @@ class PipelineTest(unittest.TestCase):
             origin="naver_news",
         )
         classified = classify_item(item, queries)
-        self.assertEqual(classified.stage, "전략적 투자/소수지분")
+        self.assertEqual(classified.stage, "전략적 투자")
         self.assertTrue(is_relevant(item, classified))
         briefing = Briefing(generated_at=datetime(2026, 6, 10, 9, tzinfo=timezone.utc), items=[classified], top_items=[])
         text = render_telegram(briefing)
-        self.assertIn("<b>[전략적 투자/소수지분]</b>", text)
+        self.assertIn("<b>[전략적 투자]</b>", text)
 
     def test_domestic_pre_ipo_without_global_fund_stays_startup_section(self) -> None:
         queries = load_queries()
@@ -472,7 +509,7 @@ class PipelineTest(unittest.TestCase):
         classified = classify_item(item, queries)
         briefing = Briefing(generated_at=datetime(2026, 6, 8, 9, tzinfo=timezone.utc), items=[classified], top_items=[])
         text = render_telegram(briefing)
-        self.assertIn("<b>[스타트업/VC]</b>", text)
+        self.assertIn("<b>[VC/스타트업 투자]</b>", text)
         self.assertNotIn("해외 PE/크로스보더", text)
 
     def test_cross_border_background_in_snippet_does_not_move_section(self) -> None:
@@ -524,6 +561,63 @@ class PipelineTest(unittest.TestCase):
         text = render_telegram(briefing)
         self.assertNotIn("유사 보도", text)
 
+    def test_regulatory_articles_for_same_deal_are_clustered(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="공정위, 대한항공-아시아나 기업결합 조건부 승인",
+                url="https://example.com/reg-a",
+                source="example.com",
+                raw_snippet="공정위가 대한항공과 아시아나항공 기업결합을 조건부 승인했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="대한항공·아시아나 기업결합 승인…공정위 조건 달았다",
+                url="https://example.com/reg-b",
+                source="example2.com",
+                raw_snippet="대한항공과 아시아나항공의 기업결합 승인 소식이다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="공정위, 한빛산업의 푸드링크 인수 기업결합 심사 착수",
+                url="https://example.com/reg-c",
+                source="example3.com",
+                raw_snippet="다른 인수 건에 대한 기업결합 심사 착수 기사다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        briefing = Briefing(generated_at=datetime(2026, 6, 15, 9, tzinfo=timezone.utc), items=classified, top_items=[])
+        text = render_telegram(briefing)
+        self.assertIn("유사 보도 1건", text)
+        self.assertIn("https://example.com/reg-a", text)
+        self.assertIn("https://example.com/reg-b", text)
+        self.assertIn("https://example.com/reg-c", text)
+
+    def test_governance_articles_for_same_company_are_clustered(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="빙그레, 오너 2세 중심 지배구조 개편 속도",
+                url="https://example.com/gov-a",
+                source="example.com",
+                raw_snippet="빙그레 경영권 승계와 지배구조 개편 흐름을 다뤘다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="빙그레 승계 구도 재편…김호연 회장 장남 역할 주목",
+                url="https://example.com/gov-b",
+                source="example2.com",
+                raw_snippet="빙그레 오너가 승계와 지배구조 변화에 대한 기사다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        briefing = Briefing(generated_at=datetime(2026, 6, 15, 9, tzinfo=timezone.utc), items=classified, top_items=[])
+        text = render_telegram(briefing)
+        self.assertIn("유사 보도 1건", text)
+        self.assertEqual(text.count("https://example.com/gov-"), 2)
+
     def test_top_items_do_not_get_dominated_by_regulatory_news(self) -> None:
         queries = load_queries()
         news = [
@@ -564,7 +658,7 @@ class PipelineTest(unittest.TestCase):
         top_sections = [item.stage for item in briefing.top_items]
         self.assertEqual(top_sections.count("공정위/규제"), 1)
         self.assertIn("확정 딜/공시", top_sections)
-        self.assertIn("전략적 투자/소수지분", top_sections)
+        self.assertIn("전략적 투자", top_sections)
 
     def test_telegram_displays_dart_collection_status(self) -> None:
         briefing = Briefing(
@@ -585,6 +679,42 @@ class PipelineTest(unittest.TestCase):
         )
         text = render_telegram(briefing)
         self.assertIn("DART: 조회 실패 / OpenDART 010: 등록되지 않은 키입니다.", text)
+
+    def test_dart_items_are_last_section_and_not_top_items(self) -> None:
+        news = [
+            NewsItem(
+                title="한빛산업, 한빛로지스 매각 추진",
+                url="https://example.com/sale-process",
+                source="example.com",
+                raw_snippet="한빛산업이 한빛로지스 매각을 추진하고 있다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="세진테크, 에코모듈 지분 전량 인수 계약 체결",
+                url="https://example.com/confirmed",
+                source="example.com",
+                raw_snippet="세진테크가 에코모듈 지분 전량 인수 계약을 체결했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="다른테크 - 주요사항보고서(타법인 주식 및 출자증권 양수결정)",
+                url="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=1",
+                source="OpenDART",
+                raw_snippet="다른테크가 별도 법인의 지분 양수 결정을 공시했다.",
+                origin="dart",
+                metadata={"companies": ["다른테크", "별도법인"]},
+            ),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            from unittest.mock import patch
+
+            with patch("newsclipper.pipeline.collect_live_items", return_value=news):
+                briefing, _ = run_pipeline(mode="live", out_dir=Path(tmp), since_hours=24)
+
+        top_titles = [item.item.title for item in briefing.top_items]
+        self.assertNotIn("다른테크 - 주요사항보고서(타법인 주식 및 출자증권 양수결정)", top_titles)
+        text = render_telegram(briefing)
+        self.assertGreater(text.find("<b>[OpenDART 공시]</b>"), text.find("<b>[확정 딜/공시]</b>"))
 
     def test_ssg_dotcom_fi_stake_articles_cluster_together(self) -> None:
         queries = load_queries()
@@ -623,6 +753,108 @@ class PipelineTest(unittest.TestCase):
         text = render_telegram(briefing)
         self.assertIn("유사 보도 3건", text)
         self.assertEqual(text.count("https://example.com/ssg-"), 4)
+
+    def test_minority_investment_taxonomy_splits_strategic_and_vc(self) -> None:
+        queries = load_queries()
+        examples = [
+            (
+                NewsItem(
+                    title="유한양행, 프로젠에 추가 투자…이전상장 힘 싣는다",
+                    url="https://example.com/strategic",
+                    source="example.com",
+                    raw_snippet="유한양행이 프로젠에 전략적 투자자로 참여해 추가 지분 투자를 집행했다.",
+                    origin="naver_news",
+                ),
+                "전략적 투자",
+            ),
+            (
+                NewsItem(
+                    title="삼성벤처투자, 한빛AI 시리즈A 참여",
+                    url="https://example.com/cvc",
+                    source="example.com",
+                    raw_snippet="CVC인 삼성벤처투자가 국내 AI 스타트업 한빛AI의 시리즈A 투자에 참여했다.",
+                    origin="naver_news",
+                ),
+                "VC/스타트업 투자",
+            ),
+            (
+                NewsItem(
+                    title="트웰브랩스, 시리즈B 1500억원 투자 유치",
+                    url="https://example.com/vc",
+                    source="example.com",
+                    raw_snippet="국내 AI 스타트업 트웰브랩스가 VC들로부터 시리즈B 투자를 유치했다.",
+                    origin="naver_news",
+                ),
+                "VC/스타트업 투자",
+            ),
+        ]
+
+        for item, expected_stage in examples:
+            classified = classify_item(item, queries)
+            self.assertEqual(classified.stage, expected_stage, item.title)
+            self.assertTrue(is_relevant(item, classified), item.title)
+
+    def test_startup_and_governance_commentary_noise_is_excluded(self) -> None:
+        queries = load_queries()
+        noise_items = [
+            NewsItem(
+                title="중국 기술기업 IPO 뒤엔 보험자금…AI·반도체 투자 확대",
+                url="https://example.com/china-ipo",
+                source="example.com",
+                raw_snippet="중국 보험자금의 기술주 투자 확대를 다룬 해외 시장 해설 기사다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="창업자는 사업만 해라…스타트업 생존 전략",
+                url="https://example.com/founder",
+                source="example.com",
+                raw_snippet="투자유치나 IPO가 아닌 창업자 조언성 기사다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="고려대, 초기창업패키지 주관기관 평가 최우수 기관 선정",
+                url="https://example.com/startup-support",
+                source="example.com",
+                raw_snippet="창업지원 사업 평가 결과를 소개하는 기사다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="절세가인, 비상장주식 증여와 가업승계 골든타임",
+                url="https://example.com/tax",
+                source="example.com",
+                raw_snippet="일반 절세 칼럼으로 특정 회사의 경영권 변동은 없다.",
+                origin="naver_news",
+            ),
+        ]
+
+        for item in noise_items:
+            classified = classify_item(item, queries)
+            self.assertFalse(is_relevant(item, classified), item.title)
+
+    def test_denial_and_control_transfer_are_not_strategic_investment(self) -> None:
+        queries = load_queries()
+        denial = NewsItem(
+            title='젠큐릭스 "매각 추진 없다"…시장 루머 부인',
+            url="https://example.com/genecurix",
+            source="example.com",
+            raw_snippet="회사 측은 매각 추진 보도는 사실무근이라고 밝혔다.",
+            origin="naver_news",
+        )
+        transfer = NewsItem(
+            title="베노티앤알, 최대주주 변경 수반 주식양수도 계약 체결",
+            url="https://example.com/benotnr-news",
+            source="example.com",
+            raw_snippet="최대주주변경을수반하는주식양수도계약체결 공시 관련 보도다.",
+            origin="naver_news",
+        )
+
+        denial_classified = classify_item(denial, queries)
+        transfer_classified = classify_item(transfer, queries)
+
+        self.assertEqual(denial_classified.stage, "딜 무산/후속")
+        self.assertTrue(is_relevant(denial, denial_classified))
+        self.assertEqual(transfer_classified.stage, "확정 딜/공시")
+        self.assertNotEqual(transfer_classified.stage, "전략적 투자")
 
 
 if __name__ == "__main__":

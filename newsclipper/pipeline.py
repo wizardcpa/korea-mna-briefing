@@ -131,7 +131,7 @@ def _select_top_items(items: list, top_count: int) -> list:
     selected_keys: set[str] = set()
     section_caps = {"공정위/규제": 1, "지배구조/승계": 1}
     section_counts: dict[str, int] = {}
-    preferred_sections = ["진행 중 딜/매각설", "해외 PE/크로스보더", "전략적 투자/소수지분", "스타트업/VC", "확정 딜/공시"]
+    preferred_sections = ["진행 중 딜/매각설", "해외 PE/크로스보더", "전략적 투자", "VC/스타트업 투자", "확정 딜/공시"]
 
     for section in preferred_sections:
         candidate = _first_available(candidates, selected_keys, section=section, section_counts=section_counts, section_caps=section_caps)
@@ -186,9 +186,9 @@ def _is_top_item_candidate(item) -> bool:
     section = display_section(item)
     text = f"{item.item.title} {item.item.raw_snippet}".lower()
     title = item.item.title.lower()
-    if section == "전략적 투자/소수지분":
-        return any(term in title for term in ["지분", "주주", "출자", "투자유치", "투자 유치", "최대주주", "1대주주"])
-    if section == "스타트업/VC":
+    if section == "전략적 투자":
+        return any(term in title for term in ["전략적 투자", "지분 투자", "추가 투자", "추가투자", "소수지분", "1대주주", "1대 주주"])
+    if section == "VC/스타트업 투자":
         return any(term in text for term in ["투자유치", "투자 유치", "시리즈", "series", "프리ipo", "pre-ipo", "스팩합병", "상장예비심사", "기업공개", "ipo"])
     if section == "공정위/규제":
         return item.score >= 60 and any(term in title for term in ["기업결합", "공정위"])

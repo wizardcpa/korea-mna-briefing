@@ -10,8 +10,12 @@ DEFAULT_STAGE = "확인 필요"
 DEFAULT_SECTOR = "기타"
 FAILED_DEAL_STAGE = "딜 무산/후속"
 GOVERNANCE_STAGE = "지배구조/승계"
-STRATEGIC_INVESTMENT_STAGE = "전략적 투자/소수지분"
-FAILED_DEAL_TERMS = ["불발", "무산", "철회", "취소", "결렬", "중단"]
+STRATEGIC_INVESTMENT_STAGE = "전략적 투자"
+STARTUP_VC_STAGE = "VC/스타트업 투자"
+LEGACY_STRATEGIC_INVESTMENT_STAGE = "전략적 투자/소수지분"
+LEGACY_STARTUP_VC_STAGE = "스타트업/VC"
+FAILED_DEAL_TERMS = ["불발", "무산", "철회", "취소", "결렬", "중단", "부인", "사실무근"]
+DEAL_DENIAL_TERMS = ["추진 없다", "추진없다", "계획 없다", "계획없다", "검토하지 않는다", "부인", "사실무근", "아니다"]
 TRANSACTION_TERMS = [
     "인수",
     "합병",
@@ -166,6 +170,19 @@ STRATEGIC_INVESTMENT_TERMS = [
     "최대 주주",
     "주요 주주로",
 ]
+CONTROL_TRANSFER_TERMS = [
+    "최대주주변경을수반",
+    "최대주주 변경을 수반",
+    "주식양수도",
+    "경영권 양수도",
+    "경영권 이전",
+    "보유 지분 전량 매각",
+    "지분 전량 매각",
+    "지분 전량 인수",
+    "fi 지분 전량 인수",
+    "재무적 투자자 지분 전량 인수",
+    "영업양수도",
+]
 NO_CONTROL_CHANGE_TERMS = [
     "경영권 변동은 없",
     "경영권 변동 없음",
@@ -173,6 +190,53 @@ NO_CONTROL_CHANGE_TERMS = [
     "경영권 변동은 없을 전망",
     "소수지분",
     "소수 지분",
+]
+VC_INVESTOR_TERMS = [
+    "vc",
+    "벤처캐피탈",
+    "벤처 투자",
+    "벤처투자",
+    "벤처스",
+    "창업투자",
+    "액셀러레이터",
+    "투자조합",
+    "cvc",
+    "기업형 벤처캐피탈",
+    "스톤브릿지",
+    "한국투자파트너스",
+    "kb인베스트먼트",
+    "컴퍼니케이",
+    "미래에셋벤처투자",
+    "소프트뱅크벤처스",
+]
+STARTUP_MARKET_COMMENTARY_NOISE_TERMS = [
+    "핫이슈",
+    "시장 판세",
+    "판세",
+    "기술기업 ipo",
+    "보험자금",
+    "해외 시장 해설",
+    "상용화",
+    "연매출",
+    "arr",
+    "창업자는 사업만",
+    "초기창업패키지",
+    "최우수 기관",
+    "워커홀릭",
+    "80년대생",
+    "리걸테크 플랫폼 도입",
+    "도입 사례",
+]
+GOVERNANCE_NOISE_TERMS = [
+    "절세가인",
+    "가업승계 골든타임",
+    "골든타임",
+    "승계 금융",
+    "재벌가 며느리",
+    "며느리들",
+    "상속 넘어 m&a",
+    "창업가 5인방",
+    "오너가 상무",
 ]
 KOREAN_CONTEXT_TERMS = [
     "국내",
@@ -372,6 +436,10 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if _is_non_deal_event_noise(text):
         return False
+    if _has_negative_startup_deal_context(text):
+        return False
+    if _is_startup_market_commentary_noise(text):
+        return False
     if _is_startup_event_noise(text):
         return False
     if _is_capital_market_roundup_noise(text):
@@ -386,7 +454,7 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return True
     if classified.stage == "공정위/규제":
         return _has_regulatory_deal_signal(text, title=title)
-    if classified.stage == "스타트업/VC":
+    if classified.stage == STARTUP_VC_STAGE:
         return _has_startup_vc_signal(item, text)
     if classified.stage == STRATEGIC_INVESTMENT_STAGE:
         return _has_strategic_investment_signal(text, title=title)
@@ -404,8 +472,8 @@ def make_summary(item: NewsItem, stage: str) -> str:
         return f"보도 기준 진행 중인 딜 또는 매각 가능성으로 분류됩니다: {base}"
     if stage == FAILED_DEAL_STAGE:
         return f"인수, 합병, 매각이 무산됐거나 후속 모니터링이 필요한 항목입니다: {base}"
-    if stage == "스타트업/VC":
-        return f"스타트업, VC, 투자유치 또는 엑시트 관점에서 확인할 항목입니다: {base}"
+    if stage == STARTUP_VC_STAGE:
+        return f"VC, CVC, 스타트업 투자유치 또는 IPO 관점에서 확인할 항목입니다: {base}"
     if stage == "공정위/규제":
         return f"기업결합 심사 또는 규제 변화와 연결된 항목입니다: {base}"
     if stage == STRATEGIC_INVESTMENT_STAGE:
@@ -422,43 +490,72 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     if has_exclude_signal and not _has_strong_transaction_signal(text):
         return DEFAULT_STAGE, []
 
-    governance_matches = _matched_keywords(text, stage_keywords.get(GOVERNANCE_STAGE, []))
+    if _is_deal_denial(text) and _has_transaction_signal(text):
+        return FAILED_DEAL_STAGE, _matched_keywords(text, FAILED_DEAL_TERMS) or ["부인"]
+
+    if _is_control_transfer_signal(text):
+        return "확정 딜/공시", _matched_keywords(text, _stage_keywords(stage_keywords, "확정 딜/공시")) or ["주식양수도"]
+
+    governance_matches = _matched_keywords(text, _stage_keywords(stage_keywords, GOVERNANCE_STAGE))
     if governance_matches and not _has_strong_transaction_signal(title):
         return GOVERNANCE_STAGE, governance_matches
 
     if "공정위" in title or "기업결합" in title:
-        matches = _matched_keywords(text, stage_keywords.get("공정위/규제", []))
+        matches = _matched_keywords(text, _stage_keywords(stage_keywords, "공정위/규제"))
         if matches:
             return "공정위/규제", matches
 
     if _is_take_private_tender_offer(text):
         return "확정 딜/공시", ["공개매수"]
 
-    strategic_matches = _matched_keywords(text, stage_keywords.get(STRATEGIC_INVESTMENT_STAGE, []))
+    capital_matches = _matched_keywords(text, _stage_keywords(stage_keywords, STARTUP_VC_STAGE, LEGACY_STARTUP_VC_STAGE))
+    strategic_matches = _matched_keywords(text, _stage_keywords(stage_keywords, STRATEGIC_INVESTMENT_STAGE, LEGACY_STRATEGIC_INVESTMENT_STAGE))
+
+    if capital_matches and _has_startup_vc_text_signal(text, title=title) and (not strategic_matches or _has_vc_investor_signal(text)):
+        return STARTUP_VC_STAGE, capital_matches
+
     if strategic_matches and _has_strategic_investment_signal(text, title=title):
         return STRATEGIC_INVESTMENT_STAGE, strategic_matches
 
-    capital_matches = _matched_keywords(text, stage_keywords.get("스타트업/VC", []))
+    if _has_strategic_investment_signal(text, title=title):
+        return STRATEGIC_INVESTMENT_STAGE, ["전략적 투자"]
+
     if capital_matches and _has_startup_vc_text_signal(text, title=title):
-        return "스타트업/VC", capital_matches
+        return STARTUP_VC_STAGE, capital_matches
 
     if "스팩" in text and "합병" in text:
-        return "스타트업/VC", ["스팩", "합병"]
+        return STARTUP_VC_STAGE, ["스팩", "합병"]
 
     if _has_failed_deal_signal(text) and _has_strong_transaction_signal(text):
         return FAILED_DEAL_STAGE, _matched_keywords(text, FAILED_DEAL_TERMS)
 
     for stage, keywords in stage_keywords.items():
-        if stage == "공정위/규제":
+        normalized_stage = _normalize_stage_label(stage)
+        if normalized_stage in {"공정위/규제", STRATEGIC_INVESTMENT_STAGE, STARTUP_VC_STAGE}:
             continue
         matches = _matched_keywords(text, keywords)
-        if stage == "확정 딜/공시" and not _has_strong_transaction_signal(text):
+        if normalized_stage == "확정 딜/공시" and not _has_strong_transaction_signal(text):
             matches = [match for match in matches if match not in WEAK_CONFIRMATION_TERMS]
         if matches:
-            if stage in {"확정 딜/공시", "진행 중 딜/매각설", FAILED_DEAL_STAGE} and not _has_strong_transaction_signal(title):
+            if normalized_stage in {"확정 딜/공시", "진행 중 딜/매각설", FAILED_DEAL_STAGE} and not _has_strong_transaction_signal(title):
                 continue
-            return stage, matches
+            return normalized_stage, matches
     return DEFAULT_STAGE, []
+
+
+def _normalize_stage_label(stage: str) -> str:
+    if stage == LEGACY_STRATEGIC_INVESTMENT_STAGE:
+        return STRATEGIC_INVESTMENT_STAGE
+    if stage == LEGACY_STARTUP_VC_STAGE:
+        return STARTUP_VC_STAGE
+    return stage
+
+
+def _stage_keywords(stage_keywords: dict[str, list[str]], *names: str) -> list[str]:
+    values: list[str] = []
+    for name in names:
+        values.extend(stage_keywords.get(name, []))
+    return values
 
 
 def _classify_sector(text: str, sector_keywords: dict[str, list[str]]) -> tuple[str, list[str]]:
@@ -490,7 +587,7 @@ def _score_item(item: NewsItem, stage: str, risk_tags: list[str]) -> int:
         score += 12
     elif stage == FAILED_DEAL_STAGE:
         score += 4
-    elif stage == "스타트업/VC":
+    elif stage == STARTUP_VC_STAGE:
         score += 8
         if _has_startup_funding_signal(text):
             score += 8
@@ -567,12 +664,16 @@ def _has_startup_vc_text_signal(text: str, title: str | None = None) -> bool:
     headline = title or text
     if _is_mature_company_capital_market_case(text):
         return False
+    if _is_startup_market_commentary_noise(text):
+        return False
+    if _has_negative_startup_deal_context(text):
+        return False
     if _is_startup_event_noise(text):
         return False
     if _is_startup_partnership_or_business_noise(text):
         return False
     if _has_startup_funding_signal(text):
-        return True
+        return not _is_foreign_startup_funding_noise(text)
     if "스팩" in text and "합병" in text:
         return True
     if _has_capital_market_signal(headline):
@@ -604,6 +705,11 @@ def _has_startup_funding_signal(text: str) -> bool:
         "프리 ipo",
     ]
     return any(term in lowered for term in terms)
+
+
+def _has_vc_investor_signal(text: str) -> bool:
+    lowered = text.lower()
+    return any(term.lower() in lowered for term in VC_INVESTOR_TERMS)
 
 
 def _is_startup_partnership_or_business_noise(text: str) -> bool:
@@ -660,9 +766,19 @@ def _has_strategic_investment_signal(text: str, title: str | None = None) -> boo
         return False
     if _is_take_private_tender_offer(text):
         return False
-    title_terms = ["1대 주주", "1대주주", "최대주주", "최대 주주", "지분 투자", "추가 지분", "추가투자", "추가 투자", "투자 확대", "소수지분", "소수 지분"]
+    if _is_control_transfer_signal(text):
+        return False
+    if _is_startup_market_commentary_noise(text):
+        return False
+    if _has_vc_investor_signal(text) and _has_startup_funding_signal(text):
+        return False
+    title_terms = ["지분 투자", "추가 지분", "추가투자", "추가 투자", "투자 확대", "소수지분", "소수 지분"]
     if any(term.lower() in headline_lowered for term in title_terms):
         return True
+    if any(term.lower() in headline_lowered for term in ["1대 주주", "1대주주", "최대주주", "최대 주주"]):
+        if any(term in lowered for term in ["개인", "오너", "2세", "3세", "4세", "승계", "상속"]):
+            return False
+        return _has_no_control_change_signal(text) or any(term in lowered for term in ["전략적 투자", "시리즈", "추가 투자", "추가투자", "지분 투자", "기업", "바이오", "의료"])
     if "전략적 투자" in headline_lowered:
         return any(term in lowered for term in ["지분", "주주", "출자", "투자유치", "투자 유치", "시리즈", "1대 주주", "1대주주", "최대주주"])
     if _has_no_control_change_signal(text) and any(term in lowered for term in ["지분", "투자", "주주"]):
@@ -694,6 +810,8 @@ def _has_regulatory_deal_signal(text: str, title: str | None = None) -> bool:
 def _has_governance_signal(item: ClassifiedItem, text: str) -> bool:
     if _is_entertainment_story_noise(text):
         return False
+    if _is_governance_noise(text):
+        return False
     if any(term in text for term in EDITORIAL_TERMS):
         return False
     headline = item.item.title
@@ -709,7 +827,17 @@ def _has_governance_signal(item: ClassifiedItem, text: str) -> bool:
 
 
 def _has_failed_deal_signal(text: str) -> bool:
-    return any(term in text for term in FAILED_DEAL_TERMS)
+    return any(term in text for term in FAILED_DEAL_TERMS) or _is_deal_denial(text)
+
+
+def _is_deal_denial(text: str) -> bool:
+    lowered = text.lower()
+    return any(term in lowered for term in DEAL_DENIAL_TERMS) and any(term in lowered for term in ["매각", "인수", "합병", "m&a", "지분"])
+
+
+def _is_control_transfer_signal(text: str) -> bool:
+    lowered = text.lower()
+    return any(term.lower() in lowered for term in CONTROL_TRANSFER_TERMS)
 
 
 def _is_take_private_tender_offer(text: str) -> bool:
@@ -847,3 +975,48 @@ def _is_capital_market_roundup_noise(text: str) -> bool:
     if any(term in lowered for term in ["리그테이블", "league table", "주관 1위", "주관사 순위"]):
         return True
     return False
+
+
+def _is_startup_market_commentary_noise(text: str) -> bool:
+    lowered = text.lower()
+    if _has_negative_startup_deal_context(text):
+        return True
+    if any(term in lowered for term in ["전략적 투자", "지분 투자", "1대 주주", "1대주주", "최대주주"]):
+        return False
+    if _has_startup_funding_signal(text) or ("스팩" in text and "합병" in text):
+        return False
+    if _has_strong_transaction_signal(text):
+        return False
+    return any(term.lower() in lowered for term in STARTUP_MARKET_COMMENTARY_NOISE_TERMS)
+
+
+def _is_foreign_startup_funding_noise(text: str) -> bool:
+    lowered = text.lower()
+    foreign_terms = ["미국", "美", "중국", "中", "일본", "日", "글로벌", "소뱅", "메타", "실리콘밸리"]
+    if not any(term.lower() in lowered for term in foreign_terms):
+        return False
+    if any(term.lower() in lowered for term in KOREAN_CONTEXT_TERMS):
+        return False
+    return True
+
+
+def _is_governance_noise(text: str) -> bool:
+    lowered = text.lower()
+    if _has_strong_transaction_signal(text):
+        return False
+    return any(term.lower() in lowered for term in GOVERNANCE_NOISE_TERMS)
+
+
+def _has_negative_startup_deal_context(text: str) -> bool:
+    lowered = text.lower()
+    return any(
+        term in lowered
+        for term in [
+            "투자유치나 ipo가 아닌",
+            "투자 유치나 ipo가 아닌",
+            "투자유치가 아닌",
+            "투자 유치가 아닌",
+            "ipo가 아닌",
+            "기업공개가 아닌",
+        ]
+    )

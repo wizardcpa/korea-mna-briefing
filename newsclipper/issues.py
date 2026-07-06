@@ -284,6 +284,8 @@ CANONICAL_ENTITY_ALIASES = {
     "트러스톤": ("트러스톤", "트러스톤자산운용"),
     "광진실업": ("광진실업",),
     "씨씨홀딩스": ("씨씨홀딩스", "cc홀딩스"),
+    "베노티앤알": ("베노티앤알", "benotnr"),
+    "애드바이오텍": ("애드바이오텍",),
 }
 CANONICAL_DEAL_ACTIONS = {
     "acquisition",
@@ -312,6 +314,8 @@ ALIAS_ACTION_OVERRIDES = {
     "한미임종훈지분매각": "control-transfer",
     "태광산업트러스톤": "shareholder-activism",
     "광진실업최대주주변경": "control-transfer",
+    "베노티앤알최대주주변경": "control-transfer",
+    "애드바이오텍자산양수도": "control-transfer",
 }
 
 
@@ -542,6 +546,10 @@ def _known_aliases(normalized: str) -> set[str]:
         aliases.discard("태광산업케이조선")
     if _is_gwangjin_control_transfer_issue(normalized):
         aliases.add("광진실업최대주주변경")
+    if _is_benotnr_control_transfer_issue(normalized):
+        aliases.add("베노티앤알최대주주변경")
+    if _is_addbiotech_asset_transfer_issue(normalized):
+        aliases.add("애드바이오텍자산양수도")
     return aliases
 
 
@@ -619,7 +627,7 @@ def _deal_action(normalized: str) -> str:
         return "failed-deal"
     if any(term in normalized for term in ["기업결합", "공정위", "조건부승인", "심사"]):
         return "regulatory"
-    if any(term in normalized for term in ["최대주주변경", "주식양수도", "경영권양수도", "본계약", "fi지분", "재무적투자자", "사모펀드보유", "지분전량인수", "전량인수", "지분인수계약", "영업양수도", "거래종결", "잔금완납", "대금완납", "타법인주식및출자증권양수", "타법인주식및출자증권취득", "타법인주식및출자증권양도", "타법인주식및출자증권처분", "출자증권양수", "출자증권취득", "출자증권양도", "출자증권처분"]):
+    if any(term in normalized for term in ["최대주주변경", "주식양수도", "경영권양수도", "본계약", "fi지분", "재무적투자자", "사모펀드보유", "지분전량인수", "전량인수", "지분인수계약", "영업양수도", "거래종결", "잔금완납", "대금완납", "종료보고서자산양수도", "자산양수도", "타법인주식및출자증권양수", "타법인주식및출자증권취득", "타법인주식및출자증권양도", "타법인주식및출자증권처분", "출자증권양수", "출자증권취득", "출자증권양도", "출자증권처분"]):
         return "control-transfer"
     if any(term in normalized for term in ["1대주주", "최대주주", "전략적투자", "지분투자", "투자확대", "추가투자"]):
         return "strategic-stake"
@@ -738,6 +746,18 @@ def _is_gwangjin_control_transfer_issue(normalized: str) -> bool:
     if "광진실업" not in normalized:
         return False
     return any(term in normalized for term in ["씨씨홀딩스", "최대주주변경", "주식양수도", "지분2016", "100억원"])
+
+
+def _is_benotnr_control_transfer_issue(normalized: str) -> bool:
+    if "베노티앤알" not in normalized:
+        return False
+    return any(term in normalized for term in ["최대주주변경", "주식양수도", "경영권양수도", "계약체결"])
+
+
+def _is_addbiotech_asset_transfer_issue(normalized: str) -> bool:
+    if "애드바이오텍" not in normalized:
+        return False
+    return any(term in normalized for term in ["자산양수도", "종료보고서", "타법인주식및출자증권양수", "출자증권양수"])
 
 
 def _is_non_deal_stock_split_action(normalized: str) -> bool:
