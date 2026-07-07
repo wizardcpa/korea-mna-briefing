@@ -4,6 +4,7 @@ import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
+from newsclipper.item_quality import representative_sort_key
 from newsclipper.models import ClassifiedItem
 
 
@@ -244,6 +245,10 @@ CANONICAL_ENTITY_ALIASES = {
     "ssg닷컴": ("ssg닷컴", "ssgcom", "쓱닷컴"),
     "네이버": ("네이버", "네이버파이낸셜", "네이버페"),
     "두나무": ("두나무",),
+    "대한항공": ("대한항공", "korean air"),
+    "아시아나항공": ("아시아나항공", "아시아나", "asiana"),
+    "ta어소시에이츠": ("ta어소시에이츠", "ta어소", "ta associates"),
+    "시지바이오": ("시지바이오", "cgbio", "cg bio"),
     "원스토어": ("원스토어",),
     "넥써쓰": ("넥써쓰", "nexus", "nexxus"),
     "삼성전자": ("삼성전자",),
@@ -286,6 +291,7 @@ CANONICAL_ENTITY_ALIASES = {
     "씨씨홀딩스": ("씨씨홀딩스", "cc홀딩스"),
     "베노티앤알": ("베노티앤알", "benotnr"),
     "애드바이오텍": ("애드바이오텍",),
+    "대동로보틱스": ("대동로보틱스",),
 }
 CANONICAL_DEAL_ACTIONS = {
     "acquisition",
@@ -316,6 +322,10 @@ ALIAS_ACTION_OVERRIDES = {
     "광진실업최대주주변경": "control-transfer",
     "베노티앤알최대주주변경": "control-transfer",
     "애드바이오텍자산양수도": "control-transfer",
+    "ta어소시에이츠시지바이오": "acquisition",
+    "대한항공아시아나합병": "regulatory",
+    "네이버두나무": "regulatory",
+    "대동로보틱스투자": "startup-funding",
 }
 
 
@@ -473,7 +483,7 @@ def _known_aliases(normalized: str) -> set[str]:
         aliases.add("h&q")
     if "ssg닷컴" in normalized or "ssgcom" in normalized or "쓱닷컴" in normalized:
         aliases.add("ssg닷컴")
-    if "두나무" in normalized and ("네이버" in normalized or "네이버파이낸셜" in normalized or "네이버페" in normalized):
+    if _is_naver_dunamu_issue(normalized):
         aliases.add("네이버두나무")
     if "원스토어" in normalized and ("넥써쓰" in normalized or "nexus" in normalized or "nexxus" in normalized):
         aliases.add("넥써쓰원스토어")
@@ -550,6 +560,12 @@ def _known_aliases(normalized: str) -> set[str]:
         aliases.add("베노티앤알최대주주변경")
     if _is_addbiotech_asset_transfer_issue(normalized):
         aliases.add("애드바이오텍자산양수도")
+    if _is_ta_cgbio_issue(normalized):
+        aliases.add("ta어소시에이츠시지바이오")
+    if _is_koreanair_asiana_merger_issue(normalized):
+        aliases.add("대한항공아시아나합병")
+    if _is_daedong_robotics_funding_issue(normalized):
+        aliases.add("대동로보틱스투자")
     return aliases
 
 
@@ -615,6 +631,10 @@ def _alias_action(aliases: set[str], action: str) -> str:
 
 
 def _deal_action(normalized: str) -> str:
+    if _is_naver_dunamu_issue(normalized):
+        return "regulatory"
+    if _is_koreanair_asiana_merger_issue(normalized):
+        return "regulatory"
     if _is_curacle_memento_issue(normalized):
         return "curacle-memento"
     if _is_non_deal_stock_split_action(normalized):
@@ -760,6 +780,37 @@ def _is_addbiotech_asset_transfer_issue(normalized: str) -> bool:
     return any(term in normalized for term in ["자산양수도", "종료보고서", "타법인주식및출자증권양수", "출자증권양수"])
 
 
+def _is_ta_cgbio_issue(normalized: str) -> bool:
+    has_ta = any(term in normalized for term in ["ta어소시에이츠", "ta어소", "taassociates"])
+    has_cgbio = any(term in normalized for term in ["시지바이오", "cgbio"])
+    if not has_ta or not has_cgbio:
+        return False
+    return any(term in normalized for term in ["인수", "새주인", "우선협상", "매각", "본실사", "m&a"])
+
+
+def _is_koreanair_asiana_merger_issue(normalized: str) -> bool:
+    has_airline = any(term in normalized for term in ["대한항공", "koreanair", "아시아나", "asiana"])
+    if not has_airline:
+        return False
+    return any(term in normalized for term in ["합병", "정정신고서", "정정명령", "증권신고서", "회사합병"])
+
+
+def _is_naver_dunamu_issue(normalized: str) -> bool:
+    has_naver = any(term in normalized for term in ["네이버", "네이버파이낸셜", "네이버페", "naver"])
+    has_dunamu = "두나무" in normalized
+    if has_naver and has_dunamu:
+        return True
+    if has_naver and any(term in normalized for term in ["주식교환", "주식이전", "주식교환이전"]):
+        return True
+    return False
+
+
+def _is_daedong_robotics_funding_issue(normalized: str) -> bool:
+    if "대동로보틱스" not in normalized:
+        return False
+    return any(term in normalized for term in ["투자유치", "투자를유치", "50억", "시리즈", "프리ipo"])
+
+
 def _is_non_deal_stock_split_action(normalized: str) -> bool:
     if "주식분할" in normalized or "액면분할" in normalized:
         return True
@@ -864,6 +915,5 @@ def _is_amount_like(normalized: str) -> bool:
     return bool(re.fullmatch(r"\d+(?:조\d+억|조|억|만)?(?:원|억원|조원|만원)?", normalized))
 
 
-def _representative_sort_key(item: ClassifiedItem) -> tuple[int, datetime]:
-    published = item.item.published_at or datetime.min.replace(tzinfo=timezone.utc)
-    return item.score, published
+def _representative_sort_key(item: ClassifiedItem) -> tuple[bool, int, int, datetime]:
+    return representative_sort_key(item)

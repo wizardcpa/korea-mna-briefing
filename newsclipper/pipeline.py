@@ -8,6 +8,7 @@ from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries, load_sources
 from newsclipper.dedupe import dedupe_items
 from newsclipper.issues import IssueCluster, cluster_items, issue_key
+from newsclipper.item_quality import representative_sort_key
 from newsclipper.models import Briefing, NewsItem
 from newsclipper.renderers import display_section, write_outputs
 from newsclipper.sample_data import sample_items
@@ -131,7 +132,7 @@ def _select_top_items(items: list, top_count: int) -> list:
     selected_keys: set[str] = set()
     section_caps = {"공정위/규제": 1, "지배구조/승계": 1}
     section_counts: dict[str, int] = {}
-    preferred_sections = ["진행 중 딜/매각설", "해외 PE/크로스보더", "전략적 투자", "VC/스타트업 투자", "확정 딜/공시"]
+    preferred_sections = ["진행 중 딜/매각설", "확정 딜/공시", "해외 PE/크로스보더", "전략적 투자", "VC/스타트업 투자"]
 
     for section in preferred_sections:
         candidate = _first_available(candidates, selected_keys, section=section, section_counts=section_counts, section_caps=section_caps)
@@ -206,8 +207,7 @@ def _cluster_primary_item(cluster: IssueCluster):
 
 
 def _cluster_item_sort_key(item):
-    published = item.item.published_at or datetime.min.replace(tzinfo=timezone.utc)
-    return item.item.origin != "dart", item.score, published
+    return representative_sort_key(item)
 
 
 def _safe_error_message(exc: Exception) -> str:

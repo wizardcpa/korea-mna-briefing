@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from newsclipper.issues import IssueCluster, cluster_items, issue_debug
+from newsclipper.item_quality import representative_sort_key
 from newsclipper.models import Briefing, ClassifiedItem
 
 
@@ -18,13 +19,13 @@ STARTUP_VC_SECTION = "VC/스타트업 투자"
 DART_SECTION = "OpenDART 공시"
 SECTION_ORDER = [
     "진행 중 딜/매각설",
+    "확정 딜/공시",
     CROSS_BORDER_SECTION,
     STRATEGIC_INVESTMENT_SECTION,
     STARTUP_VC_SECTION,
-    "지배구조/승계",
     "공정위/규제",
     "딜 무산/후속",
-    "확정 딜/공시",
+    "지배구조/승계",
     "확인 필요",
     DART_SECTION,
 ]
@@ -482,13 +483,12 @@ def _cluster_primary_item(cluster: IssueCluster) -> ClassifiedItem:
     return max(cluster.items, key=_cluster_item_sort_key)
 
 
-def _cluster_sort_key(cluster: IssueCluster) -> tuple[bool, int, datetime]:
+def _cluster_sort_key(cluster: IssueCluster) -> tuple[bool, int, int, datetime]:
     return _cluster_item_sort_key(_cluster_primary_item(cluster))
 
 
-def _cluster_item_sort_key(item: ClassifiedItem) -> tuple[bool, int, datetime]:
-    published = item.item.published_at or datetime.min.replace(tzinfo=timezone.utc)
-    return item.item.origin != "dart", item.score, published
+def _cluster_item_sort_key(item: ClassifiedItem) -> tuple[bool, int, int, datetime]:
+    return representative_sort_key(item)
 
 
 def _dart_status_text(briefing: Briefing) -> str:
