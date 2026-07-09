@@ -464,6 +464,8 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if _is_naver_dunamu_delay_or_regulatory(text):
         return True
+    if _is_board_change_noise(text):
+        return False
     if _is_non_deal_event_noise(text):
         return False
     if _has_negative_startup_deal_context(text):
@@ -523,6 +525,9 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
         return "공정위/규제", ["네이버-두나무"]
     if has_exclude_signal and not _has_strong_transaction_signal(text):
         return DEFAULT_STAGE, []
+
+    if _is_confirmed_merger_signal(text):
+        return "확정 딜/공시", ["합병"]
 
     if _is_deal_denial(text) and _has_transaction_signal(text):
         return FAILED_DEAL_STAGE, _matched_keywords(text, FAILED_DEAL_TERMS) or ["부인"]
@@ -800,6 +805,8 @@ def _has_strategic_investment_signal(text: str, title: str | None = None) -> boo
     headline_lowered = headline.lower()
     if _is_ad_market_commentary_noise(text):
         return False
+    if _is_board_change_noise(text):
+        return False
     if _is_non_deal_event_noise(text):
         return False
     if _is_take_private_tender_offer(text):
@@ -978,12 +985,15 @@ def _has_noise_tag(item: ClassifiedItem) -> bool:
         or _is_entertainment_story_noise(text)
         or _is_ad_market_commentary_noise(text)
         or _is_non_deal_event_noise(text)
+        or _is_board_change_noise(text)
         or _is_startup_profile_or_personnel_noise(text)
     )
 
 
 def _is_non_deal_event_noise(text: str) -> bool:
     lowered = text.lower()
+    if _is_board_change_noise(text):
+        return True
     if any(term in lowered for term in ["표준계약서", "적용 방법", "m&a 나침반"]):
         return True
     construction_terms = ["성수4지구", "한남2", "정비사업", "도시정비", "시공권", "시공사", "건설 수주", "공사 수주"]
@@ -1025,6 +1035,20 @@ def _is_startup_event_noise(text: str) -> bool:
     if any(term.lower() in lowered for term in STARTUP_REAL_FUNDING_TERMS):
         return False
     return True
+
+
+def _is_confirmed_merger_signal(text: str) -> bool:
+    lowered = text.lower()
+    if "스팩" in lowered or "spac" in lowered:
+        return False
+    return any(term in lowered for term in ["흡수합병", "회사합병", "합병결정", "합병등종료보고서"])
+
+
+def _is_board_change_noise(text: str) -> bool:
+    lowered = text.lower()
+    if not any(term in lowered for term in ["board change", "이사회", "사외이사", "이사회 합류", "이사회 분석"]):
+        return False
+    return not any(term in lowered for term in ["지분 투자", "지분투자", "추가 투자", "추가투자", "투자유치", "주식양수도", "타법인주식", "경영권"])
 
 
 def _is_startup_profile_or_personnel_noise(text: str) -> bool:

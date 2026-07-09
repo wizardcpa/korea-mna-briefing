@@ -292,6 +292,15 @@ CANONICAL_ENTITY_ALIASES = {
     "베노티앤알": ("베노티앤알", "benotnr"),
     "애드바이오텍": ("애드바이오텍",),
     "대동로보틱스": ("대동로보틱스",),
+    "워트인텔리전스": ("워트인텔리전스", "워트"),
+    "카이버스": ("카이버스",),
+    "sb파트너스": ("sb파트너스",),
+    "비엔엠컴퍼니": ("비엔엠컴퍼니", "bnm컴퍼니"),
+    "데일리북스": ("데일리북스",),
+    "한미약품": ("한미약품", "한미약품그룹"),
+    "신동국": ("신동국",),
+    "nhn": ("nhn",),
+    "nhn인베스트먼트": ("nhn인베스트먼트",),
 }
 CANONICAL_DEAL_ACTIONS = {
     "acquisition",
@@ -326,6 +335,11 @@ ALIAS_ACTION_OVERRIDES = {
     "대한항공아시아나합병": "regulatory",
     "네이버두나무": "regulatory",
     "대동로보틱스투자": "startup-funding",
+    "워트인텔리전스시리즈b": "startup-funding",
+    "카이버스sb파트너스투자": "startup-funding",
+    "비엔엠컴퍼니데일리북스투자": "strategic-stake",
+    "한미신동국지분확대": "shareholder-activism",
+    "nhn인베스트먼트흡수합병": "merger",
 }
 
 
@@ -385,6 +399,10 @@ def _should_merge(left: ClassifiedItem, right: ClassifiedItem) -> bool:
         return False
 
     if left.stage == "공정위/규제":
+        left_aliases = _known_aliases(_normalize(f"{left.item.title} {left.item.raw_snippet}"))
+        right_aliases = _known_aliases(_normalize(f"{right.item.title} {right.item.raw_snippet}"))
+        if "네이버두나무" in left_aliases or "네이버두나무" in right_aliases:
+            return "네이버두나무" in left_aliases and "네이버두나무" in right_aliases
         if left_companies and right_companies and left_companies.intersection(right_companies):
             return True
         return len(overlap) >= 2 and _token_similarity(left_tokens, right_tokens) >= 0.35
@@ -551,6 +569,9 @@ def _known_aliases(normalized: str) -> set[str]:
         aliases.add("이지스케이트윈타워")
     if _is_hanmi_lim_share_sale_issue(normalized):
         aliases.add("한미임종훈지분매각")
+    if _is_hanmi_shin_governance_issue(normalized):
+        aliases.add("한미신동국지분확대")
+        aliases.discard("한미임종훈지분매각")
     if _is_taekwang_truston_issue(normalized):
         aliases.add("태광산업트러스톤")
         aliases.discard("태광산업케이조선")
@@ -566,6 +587,14 @@ def _known_aliases(normalized: str) -> set[str]:
         aliases.add("대한항공아시아나합병")
     if _is_daedong_robotics_funding_issue(normalized):
         aliases.add("대동로보틱스투자")
+    if _is_wert_intelligence_series_b_issue(normalized):
+        aliases.add("워트인텔리전스시리즈b")
+    if _is_kyvers_sb_partners_investment_issue(normalized):
+        aliases.add("카이버스sb파트너스투자")
+    if _is_bnm_dailybooks_investment_issue(normalized):
+        aliases.add("비엔엠컴퍼니데일리북스투자")
+    if _is_nhn_investment_merger_issue(normalized):
+        aliases.add("nhn인베스트먼트흡수합병")
     return aliases
 
 
@@ -631,6 +660,8 @@ def _alias_action(aliases: set[str], action: str) -> str:
 
 
 def _deal_action(normalized: str) -> str:
+    if _is_nhn_investment_merger_issue(normalized):
+        return "merger"
     if _is_naver_dunamu_issue(normalized):
         return "regulatory"
     if _is_koreanair_asiana_merger_issue(normalized):
@@ -756,6 +787,15 @@ def _is_hanmi_lim_share_sale_issue(normalized: str) -> bool:
     return any(term in normalized for term in ["지분", "매각", "한미사이언스", "경영권", "어머님", "누님", "신동국"])
 
 
+def _is_hanmi_shin_governance_issue(normalized: str) -> bool:
+    has_hanmi = any(term in normalized for term in ["한미약품", "한미사이언스", "한미약품그룹", "한미"])
+    if not has_hanmi:
+        return False
+    has_people_or_family = any(term in normalized for term in ["신동국", "임종훈", "오너일가", "장남", "차남", "형제", "어머니", "누이"])
+    has_governance_signal = any(term in normalized for term in ["지분", "매수", "매입", "경영권", "분쟁", "확보", "선택", "안갯속", "새국면"])
+    return has_people_or_family and has_governance_signal
+
+
 def _is_taekwang_truston_issue(normalized: str) -> bool:
     if "태광산업" not in normalized:
         return False
@@ -798,17 +838,38 @@ def _is_koreanair_asiana_merger_issue(normalized: str) -> bool:
 def _is_naver_dunamu_issue(normalized: str) -> bool:
     has_naver = any(term in normalized for term in ["네이버", "네이버파이낸셜", "네이버페", "naver"])
     has_dunamu = "두나무" in normalized
-    if has_naver and has_dunamu:
-        return True
-    if has_naver and any(term in normalized for term in ["주식교환", "주식이전", "주식교환이전"]):
-        return True
-    return False
+    return has_naver and has_dunamu
 
 
 def _is_daedong_robotics_funding_issue(normalized: str) -> bool:
     if "대동로보틱스" not in normalized:
         return False
     return any(term in normalized for term in ["투자유치", "투자를유치", "50억", "시리즈", "프리ipo"])
+
+
+def _is_wert_intelligence_series_b_issue(normalized: str) -> bool:
+    if not any(term in normalized for term in ["워트인텔리전스", "워트"]):
+        return False
+    return any(term in normalized for term in ["165억", "시리즈b", "투자유치", "알토스", "특허ai", "특허특화"])
+
+
+def _is_kyvers_sb_partners_investment_issue(normalized: str) -> bool:
+    if "카이버스" not in normalized or "sb파트너스" not in normalized:
+        return False
+    return any(term in normalized for term in ["투자유치", "프리a", "prea", "투자"])
+
+
+def _is_bnm_dailybooks_investment_issue(normalized: str) -> bool:
+    if "비엔엠컴퍼니" not in normalized or "데일리북스" not in normalized:
+        return False
+    return any(term in normalized for term in ["전략적투자", "지분투자", "투자", "콘텐츠", "웹툰", "웹소설"])
+
+
+def _is_nhn_investment_merger_issue(normalized: str) -> bool:
+    if "nhn" not in normalized:
+        return False
+    has_investment = "nhn인베스트먼트" in normalized or "인베스트먼트" in normalized
+    return has_investment and any(term in normalized for term in ["흡수합병", "회사합병", "합병결정", "합병"])
 
 
 def _is_non_deal_stock_split_action(normalized: str) -> bool:

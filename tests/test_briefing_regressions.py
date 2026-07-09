@@ -1252,6 +1252,179 @@ class BriefingRegressionTest(unittest.TestCase):
         self.assertTrue(any({"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=202607070001", "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=202607070002"}.issubset(urls) for urls in cluster_url_sets))
         self.assertTrue(any({"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=202607070003", "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=202607070004"}.issubset(urls) for urls in cluster_url_sets))
 
+    def test_wert_intelligence_series_b_articles_are_clustered(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="워트인텔리전스, 165억 시리즈B 투자 유치",
+                url="https://example.com/wert-1",
+                source="hansbiz.co.kr",
+                raw_snippet="워트인텔리전스가 165억원 규모 시리즈B 투자유치를 마쳤다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="특허전문 AI 개발한 워트인텔리전스, 165억 원 투자 유치",
+                url="https://example.com/wert-2",
+                source="hankookilbo.com",
+                raw_snippet="특허 AI 기업 워트인텔리전스가 시리즈B 라운드에서 투자를 유치했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="AI 기반 특허 검색·분석·컨설팅…워트, 165억 시리즈B 투자유치",
+                url="https://example.com/wert-3",
+                source="mt.co.kr",
+                raw_snippet="워트인텔리전스가 알바트로스인베스트먼트 등이 참여한 시리즈B 투자를 유치했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="워트인텔리전스, 알토스벤처스서 165억 투자 유치",
+                url="https://example.com/wert-4",
+                source="edaily.co.kr",
+                raw_snippet="알토스벤처스가 워트인텔리전스 시리즈B 라운드에 참여했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="워트인텔리전스, 알토스벤처스서 165억 시리즈B…특허 특화 LLM 보유",
+                url="https://example.com/wert-5",
+                source="platum.kr",
+                raw_snippet="특허 특화 LLM을 보유한 워트인텔리전스의 시리즈B 투자유치 기사다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        cluster_url_sets = [{item.item.url for item in cluster.items} for cluster in cluster_items(classified)]
+
+        self.assertTrue(any({item.url for item in news}.issubset(urls) for urls in cluster_url_sets))
+
+    def test_july_9_investment_and_governance_variants_cluster(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="카이버스, SB파트너스 투자 유치…AI 콘텐츠 사업 강화",
+                url="https://example.com/kyvers-1",
+                source="nbntv.co.kr",
+                raw_snippet="카이버스가 SB파트너스로부터 투자를 유치했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="카이버스, SB파트너스서 프리A 투자 유치",
+                url="https://example.com/kyvers-2",
+                source="it.chosun.com",
+                raw_snippet="카이버스가 SB파트너스에서 프리A 투자를 유치했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="비엔엠컴퍼니, 데일리북스 지분 투자...웹툰·웹소설 시장 진출 가속화",
+                url="https://example.com/bnm-1",
+                source="thepowernews.co.kr",
+                raw_snippet="비엔엠컴퍼니가 데일리북스에 전략적 지분 투자를 진행했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="비엔엠컴퍼니, 콘텐츠 출판사 데일리북스에 전략적 지분 투자 진행",
+                url="https://example.com/bnm-2",
+                source="sisunnews.co.kr",
+                raw_snippet="데일리북스에 대한 비엔엠컴퍼니의 전략적 투자 기사다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="신동국 회장 지분 35% 확보…한미약품 오너일가 형제 엇갈린 선택",
+                url="https://example.com/hanmi-20260709-1",
+                source="bloter.net",
+                raw_snippet="한미약품그룹 경영권 분쟁에서 신동국 회장의 지분 확대가 변수로 떠올랐다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="한미약품그룹 경영권 분쟁 새 국면…신동국, 한미 지분 추가 매수",
+                url="https://example.com/hanmi-20260709-2",
+                source="ajunews.com",
+                raw_snippet="신동국 회장이 한미사이언스 지분을 추가 매수했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="한미약품그룹에 다시 부는 경영권 분쟁 바람...차남은 어머니와 누이 편",
+                url="https://example.com/hanmi-20260709-3",
+                source="livebiz.today",
+                raw_snippet="임종훈 차남과 신동국 회장 지분 구도가 한미 경영권 분쟁에 영향을 준다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="신동국, 한미사이언스 지분 35%로 확대…경영권 분쟁 새 국면",
+                url="https://example.com/hanmi-20260709-4",
+                source="newspim.com",
+                raw_snippet="신동국 회장이 한미사이언스 지분 35%를 확보했다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        cluster_url_sets = [{item.item.url for item in cluster.items} for cluster in cluster_items(classified)]
+
+        self.assertTrue(any({"https://example.com/kyvers-1", "https://example.com/kyvers-2"}.issubset(urls) for urls in cluster_url_sets))
+        self.assertTrue(any({"https://example.com/bnm-1", "https://example.com/bnm-2"}.issubset(urls) for urls in cluster_url_sets))
+        self.assertTrue(any({url for url in [item.url for item in news if "hanmi" in item.url]}.issubset(urls) for urls in cluster_url_sets))
+
+    def test_naver_dunamu_regulatory_cluster_does_not_absorb_unrelated_naver_financial_news(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="금융권은 코인 품는데…‘네이버·두나무 빅딜’ 또 제동",
+                url="https://example.com/naver-dunamu",
+                source="ddaily.co.kr",
+                raw_snippet="네이버파이낸셜과 두나무 합병이 공정위 기업결합 심사로 지연됐다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="[Invest]HD현대로보·네이버파이낸셜, 상장 전략 재정비…가이드라인 세분화",
+                url="https://example.com/naver-financial-ipo",
+                source="investchosun.com",
+                raw_snippet="네이버파이낸셜의 상장 전략과 HD현대로보 상장 계획을 다룬 기사다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        cluster_url_sets = [{item.item.url for item in cluster.items} for cluster in cluster_items(classified)]
+        briefing = Briefing(generated_at=datetime(2026, 7, 9, 8, tzinfo=timezone.utc), items=classified, top_items=[])
+        text = render_telegram(briefing)
+
+        self.assertNotIn("유사 보도 1건", text)
+        self.assertFalse(any({"https://example.com/naver-dunamu", "https://example.com/naver-financial-ipo"}.issubset(urls) for urls in cluster_url_sets))
+
+    def test_nhn_merger_news_and_dart_cluster_as_confirmed_deal(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="NHN, NHN인베스트먼트 흡수합병…지배구조 효율화",
+                url="https://example.com/nhn-news",
+                source="newspim.com",
+                raw_snippet="NHN이 NHN인베스트먼트를 흡수합병한다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="NHN - 주요사항보고서(회사합병결정)",
+                url="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260708000501",
+                source="OpenDART",
+                raw_snippet="NHN이 NHN인베스트먼트 흡수합병을 결정했다.",
+                origin="dart",
+                metadata={"companies": ["NHN"]},
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        self.assertEqual(classified[0].stage, "확정 딜/공시")
+        cluster_url_sets = [{item.item.url for item in cluster.items} for cluster in cluster_items(classified)]
+
+        self.assertTrue(any({"https://example.com/nhn-news", "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260708000501"}.issubset(urls) for urls in cluster_url_sets))
+
+    def test_board_change_without_new_stake_is_not_strategic_investment(self) -> None:
+        item = NewsItem(
+            title="[더벨][Board Change] 스틱운용·한투PE 대표, 울산GPS·SK엠유 이사회 합류",
+            url="https://example.com/board-change",
+            source="thebell.co.kr",
+            raw_snippet="소수지분 투자자가 이사회에 합류한 보드 변화 기사다.",
+            origin="naver_news",
+        )
+        classified = classify_item(item, load_queries())
+        self.assertFalse(is_relevant(item, classified))
+
 
 if __name__ == "__main__":
     unittest.main()
