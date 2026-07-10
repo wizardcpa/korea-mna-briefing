@@ -128,6 +128,17 @@ GENERIC_TOKENS = {
     "수량",
     "완료한다",
     "이후",
+    "오너",
+    "회장",
+    "회장의",
+    "장남",
+    "차남",
+    "3세",
+    "4세",
+    "확대",
+    "리스크",
+    "우려",
+    "거래재개냐",
 }
 GENERIC_COMPANY_TOKENS = {
     "시장",
@@ -301,6 +312,12 @@ CANONICAL_ENTITY_ALIASES = {
     "신동국": ("신동국",),
     "nhn": ("nhn",),
     "nhn인베스트먼트": ("nhn인베스트먼트",),
+    "미래에셋": ("미래에셋", "미래에셋그룹", "미래에셋컨설팅"),
+    "코빗": ("코빗", "korbit"),
+    "nh투자증권": ("nh투자증권", "nh투증"),
+    "초이스증권": ("초이스증권", "초이스 증권", "choice증권", "choice"),
+    "스펙트라인텔": ("스펙트라인텔",),
+    "리프트": ("리프트",),
 }
 CANONICAL_DEAL_ACTIONS = {
     "acquisition",
@@ -340,6 +357,10 @@ ALIAS_ACTION_OVERRIDES = {
     "비엔엠컴퍼니데일리북스투자": "strategic-stake",
     "한미신동국지분확대": "shareholder-activism",
     "nhn인베스트먼트흡수합병": "merger",
+    "미래에셋코빗": "acquisition",
+    "nh투자증권초이스증권": "strategic-stake",
+    "스펙트라인텔시드투자": "startup-funding",
+    "리프트시드투자": "startup-funding",
 }
 
 
@@ -406,6 +427,13 @@ def _should_merge(left: ClassifiedItem, right: ClassifiedItem) -> bool:
         if left_companies and right_companies and left_companies.intersection(right_companies):
             return True
         return len(overlap) >= 2 and _token_similarity(left_tokens, right_tokens) >= 0.35
+
+    if left.stage == "지배구조/승계":
+        left_aliases = _known_aliases(_normalize(f"{left.item.title} {left.item.raw_snippet}"))
+        right_aliases = _known_aliases(_normalize(f"{right.item.title} {right.item.raw_snippet}"))
+        if left_aliases or right_aliases:
+            return bool(left_aliases and right_aliases and left_aliases.intersection(right_aliases))
+        return bool(left_companies and right_companies and left_companies.intersection(right_companies))
 
     return bool(left_companies and right_companies and left_companies.intersection(right_companies))
 
@@ -595,6 +623,14 @@ def _known_aliases(normalized: str) -> set[str]:
         aliases.add("비엔엠컴퍼니데일리북스투자")
     if _is_nhn_investment_merger_issue(normalized):
         aliases.add("nhn인베스트먼트흡수합병")
+    if _is_mirae_korbit_issue(normalized):
+        aliases.add("미래에셋코빗")
+    if _is_nh_choice_investment_issue(normalized):
+        aliases.add("nh투자증권초이스증권")
+    if _is_spectra_intel_seed_issue(normalized):
+        aliases.add("스펙트라인텔시드투자")
+    if _is_lift_seed_issue(normalized):
+        aliases.add("리프트시드투자")
     return aliases
 
 
@@ -945,6 +981,31 @@ def _is_curacle_memento_issue(normalized: str) -> bool:
     has_memento_marker = any(term in normalized for term in ["메멘토", "memento", "mmt205"])
     has_issue_signal = any(term in normalized for term in ["망막질환", "기술이전", "권리이전", "투자유치", "시리즈"])
     return (has_curacle_or_maptics and has_memento_marker) or (has_joint_companies and has_issue_signal)
+
+
+def _is_mirae_korbit_issue(normalized: str) -> bool:
+    has_mirae = "미래에셋" in normalized
+    has_korbit = "코빗" in normalized or "korbit" in normalized
+    return has_mirae and has_korbit
+
+
+def _is_nh_choice_investment_issue(normalized: str) -> bool:
+    has_nh = "nh투자증권" in normalized or "nh투증" in normalized
+    has_choice = "초이스증권" in normalized or "초이스" in normalized or "choice" in normalized
+    has_investment = any(term in normalized for term in ["전략적투자", "지분투자", "지분", "투자"])
+    return has_nh and has_choice and has_investment
+
+
+def _is_spectra_intel_seed_issue(normalized: str) -> bool:
+    if "스펙트라인텔" not in normalized:
+        return False
+    return any(term in normalized for term in ["시드", "seed", "투자유치", "카카오벤처스"])
+
+
+def _is_lift_seed_issue(normalized: str) -> bool:
+    if "리프트" not in normalized:
+        return False
+    return any(term in normalized for term in ["시드", "seed", "투자유치", "존스앤로켓", "베트남", "급여선지급"])
 
 
 def _topic_tokens(text: str) -> list[str]:

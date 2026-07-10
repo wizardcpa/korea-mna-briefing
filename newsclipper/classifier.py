@@ -157,6 +157,42 @@ STRONG_TRANSACTION_PHRASES = [
     "새주인",
     "매물로",
 ]
+SOFT_TRANSACTION_PHRASES = {
+    "m&a",
+    "품는",
+    "품었다",
+    "품어",
+    "품게",
+    "품고",
+}
+SOFT_TRANSACTION_SUPPORT_TERMS = {
+    "경영권",
+    "회사 매각",
+    "매각",
+    "인수 완료",
+    "인수 계약",
+    "인수계약",
+    "인수 거래",
+    "관계사 인수",
+    "지분",
+    "주식양수도",
+    "영업양수",
+    "영업양도",
+    "합병",
+    "기업결합",
+    "공개매수",
+    "우선협상",
+    "본입찰",
+    "예비입찰",
+    "실사",
+    "인수금융",
+    "타법인 주식",
+    "새 주인",
+    "새주인",
+    "거래 종결",
+    "잔금",
+    "대금 완납",
+}
 WEAK_CONFIRMATION_TERMS = {"공시", "계약 체결", "승인", "심사"}
 STRATEGIC_INVESTMENT_TERMS = [
     "전략적 투자",
@@ -336,6 +372,12 @@ DEAL_EVENT_NOISE_TERMS = [
     "표준계약서",
     "적용 방법",
     "m&a 나침반",
+    "법률상식",
+    "입법 과제",
+    "재정준칙",
+    "거래 구조 설계",
+    "m&a 분쟁",
+    "단상",
 ]
 ENTERTAINMENT_STORY_NOISE_TERMS = [
     "신입사원 강회장",
@@ -483,7 +525,7 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     if classified.stage == DEFAULT_STAGE:
         return False
     if classified.stage in {"확정 딜/공시", "진행 중 딜/매각설", FAILED_DEAL_STAGE}:
-        return _has_strong_transaction_signal(title)
+        return _has_strong_transaction_signal(title) or _has_strong_transaction_signal(text)
     if _has_strong_transaction_signal(title):
         return True
     if classified.stage == "공정위/규제":
@@ -576,7 +618,9 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
         if normalized_stage == "확정 딜/공시" and not _has_strong_transaction_signal(text):
             matches = [match for match in matches if match not in WEAK_CONFIRMATION_TERMS]
         if matches:
-            if normalized_stage in {"확정 딜/공시", "진행 중 딜/매각설", FAILED_DEAL_STAGE} and not _has_strong_transaction_signal(title):
+            if normalized_stage in {"확정 딜/공시", "진행 중 딜/매각설", FAILED_DEAL_STAGE} and not (
+                _has_strong_transaction_signal(title) or _has_strong_transaction_signal(text)
+            ):
                 continue
             return normalized_stage, matches
     return DEFAULT_STAGE, []
@@ -683,7 +727,13 @@ def _has_transaction_signal(text: str) -> bool:
 def _has_strong_transaction_signal(text: str) -> bool:
     if _is_non_deal_event_noise(text):
         return False
-    return any(term.lower() in text.lower() for term in STRONG_TRANSACTION_PHRASES)
+    lowered = text.lower()
+    hard_terms = [term for term in STRONG_TRANSACTION_PHRASES if term.lower() not in SOFT_TRANSACTION_PHRASES]
+    if any(term.lower() in lowered for term in hard_terms):
+        return True
+    if any(term in lowered for term in SOFT_TRANSACTION_PHRASES):
+        return any(term.lower() in lowered for term in SOFT_TRANSACTION_SUPPORT_TERMS)
+    return False
 
 
 def _has_capital_market_signal(text: str) -> bool:
@@ -803,6 +853,8 @@ def _has_strategic_investment_signal(text: str, title: str | None = None) -> boo
     lowered = text.lower()
     headline = title or text
     headline_lowered = headline.lower()
+    if _is_operational_investment_noise(text):
+        return False
     if _is_ad_market_commentary_noise(text):
         return False
     if _is_board_change_noise(text):
@@ -817,9 +869,11 @@ def _has_strategic_investment_signal(text: str, title: str | None = None) -> boo
         return False
     if _has_vc_investor_signal(text) and _has_startup_funding_signal(text):
         return False
-    title_terms = ["지분 투자", "추가 지분", "추가투자", "추가 투자", "투자 확대", "소수지분", "소수 지분"]
+    title_terms = ["지분 투자", "추가 지분", "소수지분", "소수 지분"]
     if any(term.lower() in headline_lowered for term in title_terms):
         return True
+    if any(term.lower() in headline_lowered for term in ["추가투자", "추가 투자", "투자 확대"]):
+        return any(term in lowered for term in ["지분", "주주", "출자", "전략적 투자", "전략적투자", "투자유치", "투자 유치"])
     if any(term.lower() in headline_lowered for term in ["1대 주주", "1대주주", "최대주주", "최대 주주"]):
         if any(term in lowered for term in ["개인", "오너", "2세", "3세", "4세", "승계", "상속"]):
             return False
@@ -1005,8 +1059,21 @@ def _is_non_deal_event_noise(text: str) -> bool:
         return not any(term in lowered for term in ["지분", "매각", "인수계약", "주식양수도", "경영권"])
     if any(term in lowered for term in ["수주", "사업자 선정", "사업자선정"]):
         return not any(term in lowered for term in ["지분", "매각", "합병", "경영권", "영업양수", "영업양도"])
+    if any(term in lowered for term in ["프로젝트", "사업 본궤도", "사업 본격화", "사업 확대"]) and any(
+        term in lowered for term in ["품었다", "품고", "품어", "품는"]
+    ):
+        return not any(term in lowered for term in ["지분", "매각", "합병", "경영권", "영업양수", "영업양도", "주식양수도"])
     if any(term in lowered for term in ["디벨로퍼", "도심 개발", "개발사업", "개발 사업", "도시개발"]):
         return not any(term in lowered for term in ["부동산 매각", "인수", "매각", "지분", "경영권", "영업양수", "영업양도"])
+    return False
+
+
+def _is_operational_investment_noise(text: str) -> bool:
+    lowered = text.lower()
+    if any(term in lowered for term in ["펀드 출시", "대체투자 확대", "설비투자", "투자 확대", "투자 증액", "투자 늘"]):
+        return not any(term in lowered for term in ["지분", "주주", "출자", "투자유치", "투자 유치", "소수지분", "1대 주주", "1대주주", "최대주주"])
+    if re.search(r"(ai|반도체|공장|설비|데이터센터|채굴|에너지)에\s*\d", lowered):
+        return not any(term in lowered for term in ["지분", "주주", "출자", "인수", "매각"])
     return False
 
 

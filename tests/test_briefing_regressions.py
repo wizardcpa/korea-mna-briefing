@@ -1425,6 +1425,158 @@ class BriefingRegressionTest(unittest.TestCase):
         classified = classify_item(item, load_queries())
         self.assertFalse(is_relevant(item, classified))
 
+    def test_july_10_non_deal_commentary_and_project_win_are_excluded(self) -> None:
+        queries = load_queries()
+        noise_items = [
+            NewsItem(
+                title="웨이버스, 전기안전공사 품었다…GeoAI 사업 본궤도",
+                url="https://example.com/wavus-project",
+                source="news2day.co.kr",
+                raw_snippet="웨이버스가 전기안전공사 프로젝트 사업자로 선정됐다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="[김의석의 단상] 공개매수·가상자산·재정준칙, 여당의 3대 입법 과제",
+                url="https://example.com/policy-column",
+                source="fntimes.com",
+                raw_snippet="공개매수와 가상자산 제도 개선을 다룬 칼럼이다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="[법률상식] M&A 분쟁…'승패는 거래 구조 설계에서 갈린다'",
+                url="https://example.com/legal-basics",
+                source="lec.co.kr",
+                raw_snippet="M&A 분쟁과 계약 구조를 일반적으로 설명하는 법률상식 글이다.",
+                origin="naver_news",
+            ),
+        ]
+        for item in noise_items:
+            classified = classify_item(item, queries)
+            self.assertFalse(is_relevant(item, classified), item.title)
+
+    def test_july_10_korbit_acquisition_and_regulatory_articles_cluster_once(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="[금융 HOT 뉴스] 미래에셋그룹, 코빗 인수 완료…가상자산 거래 인프라 확대",
+                url="https://example.com/korbit-complete-1",
+                source="bizwnews.com",
+                raw_snippet="미래에셋그룹이 코빗 인수를 완료했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="코빗 인수 완료한 미래에셋, 디지털자산 사업 본격화",
+                url="https://example.com/korbit-complete-2",
+                source="shinailbo.co.kr",
+                raw_snippet="미래에셋의 코빗 인수와 디지털자산 사업을 다룬 기사다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="공정위, 미래에셋 코빗 인수 승인…전통금융·가상자산 대융합 첫발",
+                url="https://example.com/korbit-regulatory",
+                source="segyebiz.com",
+                raw_snippet="공정위가 미래에셋컨설팅의 코빗 기업결합을 승인했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="미래에셋 ‘코빗’ 인수 승인…‘금가분리’ 깬 공정위",
+                url="https://example.com/korbit-approval",
+                source="khan.co.kr",
+                raw_snippet="미래에셋의 코빗 인수 승인과 금융권 가상자산 진출을 다룬 기사다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        cluster_url_sets = [{item.item.url for item in cluster.items} for cluster in cluster_items(classified)]
+
+        self.assertEqual({issue_debug(item)["key"] for item in classified}, {"alias:미래에셋코빗|acquisition"})
+        self.assertTrue(any({item.url for item in news}.issubset(urls) for urls in cluster_url_sets))
+
+    def test_july_10_nh_choice_and_startup_funding_variants_cluster(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="NH투자증권, 인도 초이스증권 전략적 투자...글로벌 사업 거점 확대",
+                url="https://example.com/nh-choice-1",
+                source="pinpointnews.co.kr",
+                raw_snippet="NH투자증권이 인도 초이스증권에 전략적 지분 투자를 했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="NH투증, 인도 증권사 지분 투자",
+                url="https://example.com/nh-choice-2",
+                source="fnnews.com",
+                raw_snippet="NH투자증권이 인도 Choice 증권사 지분에 투자했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="스펙트라인텔, 카카오벤처스 시드 투자 유치",
+                url="https://example.com/spectra-1",
+                source="datanet.co.kr",
+                raw_snippet="스펙트라인텔이 카카오벤처스로부터 시드 투자를 유치했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="스펙트라인텔, 카카오벤처스서 시드 투자 유치",
+                url="https://example.com/spectra-2",
+                source="edaily.co.kr",
+                raw_snippet="스펙트라인텔의 시드 투자 유치 소식이다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="‘급여 선지급’ 리프트, 시드 투자 유치…베트남 금융 사각지대 깬다",
+                url="https://example.com/lift-1",
+                source="dt.co.kr",
+                raw_snippet="리프트가 존스앤로켓 등으로부터 시드 투자를 유치했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="월급날 전에도 급여 즉시 인출…리프트 베트남, 시드투자 유치",
+                url="https://example.com/lift-2",
+                source="mt.co.kr",
+                raw_snippet="리프트 베트남의 시드 투자 유치 기사다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        clusters = cluster_items(classified)
+        cluster_url_sets = [{item.item.url for item in cluster.items} for cluster in clusters]
+
+        self.assertTrue(any({"https://example.com/nh-choice-1", "https://example.com/nh-choice-2"}.issubset(urls) for urls in cluster_url_sets))
+        self.assertTrue(any({"https://example.com/spectra-1", "https://example.com/spectra-2"}.issubset(urls) for urls in cluster_url_sets))
+        self.assertTrue(any({"https://example.com/lift-1", "https://example.com/lift-2"}.issubset(urls) for urls in cluster_url_sets))
+
+    def test_governance_fuzzy_cluster_does_not_merge_different_companies(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="니어스랩, 지배구조 리스크⋯자금조달 우려",
+                url="https://example.com/nearthlab",
+                source="inews24.com",
+                raw_snippet="니어스랩의 지분율과 한국거래소 심사 리스크를 다룬 기사다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="경영권 분쟁 재점화?...신동국 지분 확대에 한미약품그룹 또 술렁",
+                url="https://example.com/hanmi",
+                source="ebn.co.kr",
+                raw_snippet="한미약품그룹에서 신동국 회장의 지분 확대와 경영권 분쟁 가능성이 부각됐다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="거래재개냐 지배구조 개편이냐…엔지켐 주총 앞두고 내홍 격화",
+                url="https://example.com/engichem",
+                source="ebn.co.kr",
+                raw_snippet="엔지켐생명과학의 주총과 지배구조 개편 논란을 다룬 기사다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        cluster_url_sets = [{item.item.url for item in cluster.items} for cluster in cluster_items(classified)]
+
+        self.assertFalse(any({"https://example.com/nearthlab", "https://example.com/hanmi"}.issubset(urls) for urls in cluster_url_sets))
+        self.assertFalse(any({"https://example.com/nearthlab", "https://example.com/engichem"}.issubset(urls) for urls in cluster_url_sets))
+
 
 if __name__ == "__main__":
     unittest.main()
