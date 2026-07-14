@@ -267,10 +267,12 @@ def render_markdown(briefing: Briefing) -> str:
 
 
 def render_telegram(briefing: Briefing) -> str:
+    all_clusters = _cluster_telegram_items(briefing.items)
+    unique_items = [_cluster_primary_item(cluster) for cluster in all_clusters]
     lines: list[str] = []
     lines.append(_tg("오늘의 M&A 브리핑"))
-    lines.append(_tg(f"{_fmt_dt(briefing.generated_at_kst)} KST / 후보 {len(briefing.items)}건"))
-    sector_text = ", ".join(f"{sector} {count}" for sector, count in _sector_counts(briefing.items)[:4])
+    lines.append(_tg(f"{_fmt_dt(briefing.generated_at_kst)} KST / 수집 기사 {len(briefing.items)}건 / 고유 이슈 {len(all_clusters)}건"))
+    sector_text = ", ".join(f"{sector} {count}" for sector, count in _sector_counts(unique_items)[:4])
     if sector_text:
         lines.append(_tg(f"섹터: {sector_text}"))
     dart_text = _dart_status_text(briefing)
@@ -279,7 +281,6 @@ def render_telegram(briefing: Briefing) -> str:
     lines.append(_tg("유사 기사는 같은 이슈로 묶어 표시"))
     lines.append("")
     lines.append(f"<b>{_tg('[핵심 3건]')}</b>")
-    all_clusters = _cluster_telegram_items(briefing.items)
     top_clusters = _top_issue_clusters(briefing.top_items, all_clusters)
     for idx, cluster in enumerate(top_clusters, 1):
         lines.extend(_telegram_cluster_lines(cluster, idx=idx, include_stage=True))

@@ -59,6 +59,11 @@ WEAK_REPRESENTATIVE_TERMS = {
     "행사",
     "개최",
 }
+SOURCE_QUALITY_BONUS = {
+    "yna.co.kr": 18,
+    "newsis.com": 14,
+    "dart.fss.or.kr": 20,
+}
 
 
 def representative_sort_key(item: ClassifiedItem) -> tuple[bool, int, int, datetime]:
@@ -90,6 +95,10 @@ def representative_quality(item: ClassifiedItem) -> int:
 
     if any(term.lower() in title for term in WEAK_REPRESENTATIVE_TERMS):
         score -= 30
+    source = item.item.source.lower()
+    score += max((bonus for domain, bonus in SOURCE_QUALITY_BONUS.items() if source == domain or source.endswith("." + domain)), default=0)
+    if "?" in item.item.title or any(term in title for term in ["관련?", "왜?", "왜 "]):
+        score -= 10
     if item.item.origin == "dart":
         score -= 4
     return score

@@ -318,6 +318,11 @@ CANONICAL_ENTITY_ALIASES = {
     "초이스증권": ("초이스증권", "초이스 증권", "choice증권", "choice"),
     "스펙트라인텔": ("스펙트라인텔",),
     "리프트": ("리프트",),
+    "코오롱인더": ("코오롱인더", "코오롱인더스트리"),
+    "immpe": ("imm pe", "immpe"),
+    "스카이인텔리전스": ("스카이인텔리전스",),
+    "아크젠바이오": ("아크젠바이오", "아크젠바이오사이온스"),
+    "프라운": ("프라운", "모크레스"),
 }
 CANONICAL_DEAL_ACTIONS = {
     "acquisition",
@@ -424,16 +429,18 @@ def _should_merge(left: ClassifiedItem, right: ClassifiedItem) -> bool:
         right_aliases = _known_aliases(_normalize(f"{right.item.title} {right.item.raw_snippet}"))
         if "네이버두나무" in left_aliases or "네이버두나무" in right_aliases:
             return "네이버두나무" in left_aliases and "네이버두나무" in right_aliases
-        if left_companies and right_companies and left_companies.intersection(right_companies):
-            return True
-        return len(overlap) >= 2 and _token_similarity(left_tokens, right_tokens) >= 0.35
+        left_primary = _primary_company(left)
+        right_primary = _primary_company(right)
+        return bool(left_primary and right_primary and left_primary == right_primary)
 
     if left.stage == "지배구조/승계":
         left_aliases = _known_aliases(_normalize(f"{left.item.title} {left.item.raw_snippet}"))
         right_aliases = _known_aliases(_normalize(f"{right.item.title} {right.item.raw_snippet}"))
         if left_aliases or right_aliases:
             return bool(left_aliases and right_aliases and left_aliases.intersection(right_aliases))
-        return bool(left_companies and right_companies and left_companies.intersection(right_companies))
+        left_primary = _primary_company(left)
+        right_primary = _primary_company(right)
+        return bool(left_primary and right_primary and left_primary == right_primary)
 
     return bool(left_companies and right_companies and left_companies.intersection(right_companies))
 
@@ -468,6 +475,10 @@ def issue_key(item: ClassifiedItem) -> str:
     aliases = _known_aliases(normalized)
     if aliases:
         return "alias:" + "|".join(sorted(aliases)) + "|" + _alias_action(aliases, action)
+
+    funding_key = _funding_event_key(item, normalized, action)
+    if funding_key:
+        return funding_key
 
     canonical_key = _canonical_deal_key(item, normalized, action)
     if canonical_key:
@@ -506,6 +517,17 @@ def _company_set(item: ClassifiedItem) -> set[str]:
         for company in (item.item.metadata.get("companies") or [])
         if _is_meaningful_company(str(company))
     }
+
+
+def _primary_company(item: ClassifiedItem) -> str:
+    companies = item.item.metadata.get("companies") or []
+    if isinstance(companies, str):
+        companies = [companies]
+    for company in companies:
+        value = _canonical_company_name(str(company))
+        if value:
+            return value
+    return ""
 
 
 def _canonical_entity_set(item: ClassifiedItem) -> set[str]:
@@ -642,7 +664,21 @@ def _canonical_deal_key(item: ClassifiedItem, normalized: str, action: str) -> s
     if len(entities) < 2:
         return None
 
-    return "deal:" + "|".join(sorted(entities[:2])) + "|" + _canonical_action(action)
+    return "deal:" + "|".join(sorted(entities[:2])) + "|" + _canonical_event_action(action, normalized)
+
+
+def _funding_event_key(item: ClassifiedItem, normalized: str, action: str) -> str | None:
+    if item.stage != "VC/스타트업 투자" and action != "startup-funding":
+        return None
+
+    entities = _canonical_entities(item, normalized)
+    if entities:
+        return "funding:" + entities[0]
+
+    primary = _primary_company(item)
+    if primary:
+        return "funding:" + primary
+    return None
 
 
 def _canonical_entities(item: ClassifiedItem, normalized: str) -> list[str]:
@@ -680,6 +716,12 @@ def _canonical_action(action: str) -> str:
     if action in {"acquisition", "control-transfer", "sale-process"}:
         return "acquisition"
     return action
+
+
+def _canonical_event_action(action: str, normalized: str) -> str:
+    if action == "regulatory":
+        return "merger" if "합병" in normalized else "acquisition"
+    return _canonical_action(action)
 
 
 def _action_family(action: str) -> str:

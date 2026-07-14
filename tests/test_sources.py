@@ -7,7 +7,7 @@ from datetime import timezone
 from unittest.mock import patch
 
 from newsclipper.sources.dart import DartApiError, DartClient, _parse_dart_date
-from newsclipper.sources.direct import _parse_thevc, _parse_venturesquare
+from newsclipper.sources.direct import _parse_page_published_at, _parse_thevc, _parse_venturesquare
 from newsclipper.sources.naver import NaverNewsClient
 
 
@@ -157,6 +157,12 @@ class SourceTest(unittest.TestCase):
         """
         items = _parse_venturesquare(html, "https://www.venturesquare.net/", max_items=10)
         self.assertEqual([item.title for item in items], ["코드잇, 왓타임 품고 AI 채용 플랫폼 구축 나선다", "블랜디렙, 시리즈B 투자유치 마무리"])
+
+    def test_direct_article_published_time_parser(self) -> None:
+        html = '<meta property="article:published_time" content="2026-07-13T09:30:00+09:00">'
+        published = _parse_page_published_at(html)
+        self.assertIsNotNone(published)
+        self.assertEqual(published.isoformat(), "2026-07-13T09:30:00+09:00")
 
 
 if __name__ == "__main__":

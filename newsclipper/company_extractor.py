@@ -107,6 +107,13 @@ STOPWORDS = {
     "수량",
     "완료한다",
     "이후",
+    "다음",
+    "이들",
+    "답하",
+    "해시",
+    "머니투데",
+    "기업가치",
+    "투자금",
 }
 
 PARTICLE_SUFFIXES = ("에게", "에서", "으로", "은", "는", "이", "가", "을", "를", "와", "과", "간", "에", "로")
@@ -170,6 +177,7 @@ def _from_title(title: str) -> list[str]:
 
 def _from_known_phrases(text: str) -> list[str]:
     patterns = [
+        r"([가-힣A-Za-z0-9&]+),?\s*(?:추가|후속|시드|프리\s?A|Pre-?A|시리즈\s?[A-E]|Series\s?[A-E])?\s*투자\s*유치",
         r"([가-힣A-Za-z0-9]+)[은는이가]\s+",
         r"\b([A-Za-z&]{2,})\b\s*,",
         r"([가-힣A-Za-z0-9]+)(?:에|에게)\s+(?:주주가치|주주행동|캠페인|저평가)",
@@ -194,11 +202,17 @@ def _clean_candidates(values: list[str]) -> list[str]:
     seen: set[str] = set()
     for raw in values:
         value = raw.strip(" .,:;()[]'\"‘’“”")
+        if "…" in value:
+            value = value.rsplit("…", 1)[-1]
+        if "⋯" in value:
+            value = value.rsplit("⋯", 1)[-1]
         value = value.replace("주식회사 ", "").replace("(주)", "").strip()
         value = _strip_particle(value)
         if not value or value in STOPWORDS:
             continue
         if _looks_like_amount(value):
+            continue
+        if re.search(r"[^가-힣A-Za-z0-9& ]", value):
             continue
         if " " in value and not value.endswith(("PE", "PEF", "스팩")):
             continue

@@ -11,7 +11,7 @@ from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries
 from newsclipper.issues import cluster_items, issue_debug
 from newsclipper.models import Briefing, NewsItem
-from newsclipper.pipeline import run_pipeline
+from newsclipper.pipeline import _is_recent_item, run_pipeline
 from newsclipper.renderers import display_section, render_json, render_telegram
 from newsclipper.sources.dart import DartClient
 
@@ -1576,6 +1576,296 @@ class BriefingRegressionTest(unittest.TestCase):
 
         self.assertFalse(any({"https://example.com/nearthlab", "https://example.com/hanmi"}.issubset(urls) for urls in cluster_url_sets))
         self.assertFalse(any({"https://example.com/nearthlab", "https://example.com/engichem"}.issubset(urls) for urls in cluster_url_sets))
+
+    def test_july_14_kolon_sale_is_one_ongoing_issue(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="코오롱인더, 기능·이미지 소재 매각 추진…IMM PE와 MOU",
+                url="https://example.com/kolon-1",
+                source="srtimes.kr",
+                raw_snippet="코오롱인더스트리가 IMM PE와 소재 사업 매각을 위한 양해각서를 체결했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="코오롱인더, IMM PE에 디스플레이·PCB 소재 사업 매각 추진",
+                url="https://example.com/kolon-2",
+                source="g-enews.com",
+                raw_snippet="코오롱인더스트리는 다른 계열사 흡수합병 이후 IMM PE와 매각 MOU를 맺었다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="IMM PE, 코오롱인더 반도체 소재 부문 품는다…MOU 체결",
+                url="https://example.com/kolon-3",
+                source="etoday.co.kr",
+                raw_snippet="IMM PE와 코오롱인더스트리가 반도체 소재 부문 매각 협상을 시작했다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        clusters = cluster_items(classified)
+        briefing = Briefing(
+            generated_at=datetime(2026, 7, 14, 8, tzinfo=timezone.utc),
+            items=classified,
+            top_items=classified,
+        )
+        text = render_telegram(briefing)
+
+        self.assertTrue(all(item.stage == "진행 중 딜/매각설" for item in classified))
+        self.assertEqual(len(clusters), 1)
+        self.assertEqual(text.count("유사 보도 2건"), 1)
+        self.assertIn("수집 기사 3건 / 고유 이슈 1건", text)
+        self.assertNotIn("<b>[진행 중 딜/매각설]</b>", text)
+
+    def test_july_14_startup_funding_rounds_cluster_by_company(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="스카이인텔리전스, 추가 투자 유치…피지컬 AI 사업 속도",
+                url="https://example.com/sky-1",
+                source="epnc.co.kr",
+                raw_snippet="스카이인텔리전스가 오라클-벡터 지역혁신벤처펀드에서 후속 투자를 유치했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="피지컬 AI 데이터 기업가치 1,000억…스카이인텔리전스, 추가 투자 유치",
+                url="https://example.com/sky-2",
+                source="venturesquare.net",
+                raw_snippet="스카이인텔리전스가 벤처펀드의 추가 투자를 유치했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="AI 다음은 데이터…스카이인텔리전스, 몸값 1000억으로 후속 투자 유치",
+                url="https://example.com/sky-3",
+                source="fnnews.com",
+                raw_snippet="위업기술투자 등 벤처투자사가 스카이인텔리전스 후속 투자에 참여했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="아크젠바이오, 100억 규모 시리즈A 투자 유치",
+                url="https://example.com/arcgen-1",
+                source="docdocdoc.co.kr",
+                raw_snippet="아크젠바이오가 시리즈A 100억원 투자를 유치했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="아크젠바이오, 시리즈A 100억원 투자 유치…면역항암제 개발",
+                url="https://example.com/arcgen-2",
+                source="kpanews.co.kr",
+                raw_snippet="아크젠바이오가 시리즈A 투자금 100억원을 확보했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="'클래식 K뷰티' 모크레스, 프리A 투자유치…해외 공략 본격",
+                url="https://example.com/fraun-1",
+                source="mt.co.kr",
+                raw_snippet="모크레스 운영사 프라운이 프리A 투자를 유치했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="K-뷰티 스타트업 프라운, Pre-A 투자 유치…모크레스 키운다",
+                url="https://example.com/fraun-2",
+                source="cstimes.com",
+                raw_snippet="프라운이 모크레스 사업 확대를 위한 프리A 투자를 유치했다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        clusters = cluster_items(classified)
+        cluster_url_sets = [{item.item.url for item in cluster.items} for cluster in clusters]
+
+        self.assertTrue(all(item.stage == "VC/스타트업 투자" for item in classified))
+        self.assertTrue(all(item.sector != "스타트업/VC" for item in classified))
+        self.assertTrue(any({"https://example.com/sky-1", "https://example.com/sky-2", "https://example.com/sky-3"}.issubset(urls) for urls in cluster_url_sets))
+        self.assertTrue(any({"https://example.com/arcgen-1", "https://example.com/arcgen-2"}.issubset(urls) for urls in cluster_url_sets))
+        self.assertTrue(any({"https://example.com/fraun-1", "https://example.com/fraun-2"}.issubset(urls) for urls in cluster_url_sets))
+
+    def test_july_14_non_deal_articles_are_excluded(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="GS글로벌, BYD 상용차 사업 조직 재편…전기버스 재도전 통할까",
+                url="https://example.com/byd-reorg",
+                source="ebn.co.kr",
+                raw_snippet="GS글로벌이 판매 조직을 재편하고 BYD코리아 사업을 확대한다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="'상장 삼수생' 레메디, 상장 첫날 공모가 상회",
+                url="https://example.com/remedi-ipo",
+                source="wowtv.co.kr",
+                raw_snippet="레메디 주가와 공모주 보호예수 물량을 분석했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title='노동부 "호남 반도체, 교섭 대상 아냐"…삼성전자 노조 주장 반박',
+                url="https://example.com/labor",
+                source="4th.kr",
+                raw_snippet="노동부가 삼성전자 노조의 교섭 대상 주장과 투자 계획을 반박했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="상속받은 빌딩, 가족 갈등의 씨앗 되는 이유",
+                url="https://example.com/inheritance-building",
+                source="hankyung.com",
+                raw_snippet="개인의 상속 부동산 관리와 가족 갈등을 설명하는 자산관리 칼럼이다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="지분 투자 하나금융부터 글로벌 동맹 신한·KB까지…가상자산 판 커진다",
+                url="https://example.com/investment-roundup",
+                source="ceoscoredaily.com",
+                raw_snippet="금융지주의 가상자산 시장 진출과 투자 동향을 비교한 해설 기사다.",
+                origin="naver_news",
+            ),
+        ]
+
+        for item in news:
+            classified = classify_item(item, queries)
+            self.assertFalse(is_relevant(item, classified), item.title)
+
+    def test_july_14_regulatory_and_governance_articles_do_not_cross_company_merge(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="JP모간 조솔로 체제 2년, 꾸준한 강자 자리매김",
+                url="https://example.com/jpmorgan",
+                source="thebell.co.kr",
+                raw_snippet="외국계 IB의 기업결합 자문과 네이버-두나무 거래 사례를 다룬 인터뷰다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="네이버-두나무 합병 분수령…대주주 적격성 심사",
+                url="https://example.com/naver-dunamu",
+                source="ceoscoredaily.com",
+                raw_snippet="네이버와 두나무 기업결합 및 금융당국 심사를 다룬 기사다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="체시스 오너 지배구조의 모든 길은 MSHC로 통한다",
+                url="https://example.com/chesis",
+                source="bizwatch.co.kr",
+                raw_snippet="체시스 오너 일가의 지분과 지배구조를 분석했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="직급이냐 지분이냐…복잡한 자매 승계 셈법",
+                url="https://example.com/sister-succession",
+                source="dt.co.kr",
+                raw_snippet="다른 기업 오너가의 자매 승계와 지분 구도를 다뤘다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        relevant = [item for item in classified if is_relevant(item.item, item)]
+        cluster_url_sets = [{item.item.url for item in cluster.items} for cluster in cluster_items(relevant)]
+
+        self.assertFalse(is_relevant(news[0], classified[0]))
+        self.assertFalse(any({"https://example.com/jpmorgan", "https://example.com/naver-dunamu"}.issubset(urls) for urls in cluster_url_sets))
+        self.assertFalse(any({"https://example.com/chesis", "https://example.com/sister-succession"}.issubset(urls) for urls in cluster_url_sets))
+
+    def test_july_14_yebyeol_preferred_bidder_is_still_ongoing(self) -> None:
+        item = NewsItem(
+            title="예별손보 우선협상대상자에 OK금융 선정…연내 매각 속도",
+            url="https://example.com/yebyeol-ok",
+            source="thepublic.kr",
+            raw_snippet="예금보험공사가 OK금융을 예별손보 매각 우선협상대상자로 선정했다.",
+            origin="naver_news",
+        )
+        classified = classify_item(item, load_queries())
+
+        self.assertEqual(classified.stage, "진행 중 딜/매각설")
+        self.assertTrue(is_relevant(item, classified))
+
+    def test_july_14_old_url_date_and_undated_direct_source_are_excluded(self) -> None:
+        cutoff = datetime(2026, 7, 11, 0, tzinfo=timezone.utc)
+        stale = NewsItem(
+            title="패밀리오피스 종착점은 승계",
+            url="https://magazine.hankyung.com/money/article/202606185388c",
+            source="magazine.hankyung.com",
+            published_at=datetime(2026, 7, 13, 0, tzinfo=timezone.utc),
+            origin="naver_news",
+        )
+        undated_direct = NewsItem(
+            title="스타트업 투자유치",
+            url="https://www.venturesquare.net/1098169/",
+            source="venturesquare.net",
+            published_at=None,
+            origin="direct_source",
+        )
+
+        self.assertFalse(_is_recent_item(stale, cutoff))
+        self.assertFalse(_is_recent_item(undated_direct, cutoff))
+
+    def test_july_14_cluster_prefers_straight_wire_report_over_question_headline(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="MBK, 넥스플렉스 매각 본입찰 연기…홈플러스 회생 폐지와 관련?",
+                url="https://example.com/sensational",
+                source="newsfc.co.kr",
+                raw_snippet="MBK가 넥스플렉스 매각 본입찰 일정을 연기했다.",
+                origin="naver_news",
+                metadata={"companies": ["MBK", "넥스플렉스"]},
+            ),
+            NewsItem(
+                title='넥스플렉스 매각 본입찰 연기…MBK "정상 진행, 홈플러스 무관"',
+                url="https://example.com/wire",
+                source="yna.co.kr",
+                raw_snippet="MBK는 넥스플렉스 매각 절차가 정상 진행 중이라고 밝혔다.",
+                origin="naver_news",
+                metadata={"companies": ["MBK", "넥스플렉스"]},
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        clusters = cluster_items(classified)
+
+        self.assertEqual(len(clusters), 1)
+        self.assertEqual(clusters[0].representative.item.source, "yna.co.kr")
+
+    def test_july_14_followup_and_existing_holder_articles_are_not_new_deals(self) -> None:
+        queries = load_queries()
+        followups = [
+            NewsItem(
+                title="한화생명, 애큐온 인수로 몸집 키우는데…주주환원은 흐릿",
+                url="https://example.com/acuon-followup",
+                source="1conomynews.co.kr",
+                raw_snippet="한화생명의 애큐온캐피탈 인수 이후 재무와 주주환원 과제를 분석했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="홈플러스, 일반 파산 아닌 견련파산 밟나…알짜 점포 향방은",
+                url="https://example.com/homeplus-followup",
+                source="biz.chosun.com",
+                raw_snippet="홈플러스 매각과 영업양수 가능성이 줄어든 가운데 회생 절차를 분석했다.",
+                origin="naver_news",
+            ),
+        ]
+        classified_followups = [classify_item(item, queries) for item in followups]
+        self.assertTrue(all(item.stage == "딜 무산/후속" for item in classified_followups))
+        for classified in classified_followups:
+            self.assertTrue(is_relevant(classified.item, classified), classified.item.title)
+
+        bistos = NewsItem(
+            title="비스토스 살리기 나선 씨유메디칼…자금조달 대신 주가 방어 총력전",
+            url="https://example.com/bistos",
+            source="edaily.co.kr",
+            raw_snippet="씨유메디칼의 과거 지분 인수 이후 비스토스 주가 방어 전략을 다뤘다.",
+            origin="naver_news",
+        )
+        classified_bistos = classify_item(bistos, queries)
+        self.assertFalse(is_relevant(bistos, classified_bistos))
+
+        humasis = NewsItem(
+            title="휴마시스, 최대주주 인콘 지분 확대…자사주 소각",
+            url="https://example.com/humasis",
+            source="kbsm.net",
+            raw_snippet="기존 최대주주 인콘이 장내 매수로 휴마시스 지분을 확대했다.",
+            origin="naver_news",
+        )
+        classified_humasis = classify_item(humasis, queries)
+        self.assertEqual(classified_humasis.stage, "지배구조/승계")
+        self.assertTrue(is_relevant(humasis, classified_humasis))
 
 
 if __name__ == "__main__":

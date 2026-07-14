@@ -83,7 +83,13 @@ class DirectSourceClient:
         if source_type == "thevc":
             return _parse_thevc(html, url, max_items=max_items)
         if source_type == "venturesquare":
-            return _parse_venturesquare(html, url, max_items=max_items)
+            items = _parse_venturesquare(html, url, max_items=max_items)
+            for item in items:
+                try:
+                    item.published_at = _parse_page_published_at(_fetch_text(item.url))
+                except Exception:
+                    item.published_at = None
+            return items
         return []
 
 
@@ -219,6 +225,28 @@ def _parse_thevc_date(text: str) -> datetime | None:
     except ValueError:
         return None
     return datetime.combine(value, time(hour=12), tzinfo=KST)
+
+
+def _parse_page_published_at(html: str) -> datetime | None:
+    patterns = [
+        r'<meta[^>]+property=["\']article:published_time["\'][^>]+content=["\']([^"\']+)',
+        r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']article:published_time["\']',
+        r'<time[^>]+datetime=["\']([^"\']+)',
+        r'["\']datePublished["\']\s*:\s*["\']([^"\']+)',
+    ]
+    for pattern in patterns:
+        match = re.search(pattern, html, flags=re.IGNORECASE)
+        if not match:
+            continue
+        value = match.group(1).strip().replace("Z", "+00:00")
+        try:
+            parsed = datetime.fromisoformat(value)
+        except ValueError:
+            continue
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=KST)
+        return parsed
+    return None
 
 
 def _find_after_label(lines: list[str], label: str) -> str | None:

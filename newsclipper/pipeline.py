@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import re
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -34,7 +35,7 @@ def run_pipeline(mode: str, out_dir: str | Path, since_hours: int = 24, max_per_
         raise ValueError("mode must be 'sample' or 'live'")
 
     cutoff = now - timedelta(hours=since_hours)
-    recent_items = [item for item in raw_items if item.published_at is None or item.published_at >= cutoff]
+    recent_items = [item for item in raw_items if _is_recent_item(item, cutoff)]
     unique_items = dedupe_items(recent_items)
     classified = [classify_item(item, queries) for item in unique_items]
     relevant = [item for item in classified if is_relevant(item.item, item)]
@@ -122,6 +123,35 @@ def collect_live_items(
     elif source_statuses is not None:
         source_statuses["dart"] = {"status": "not_configured", "count": 0}
     return items
+
+
+def _is_recent_item(item: NewsItem, cutoff: datetime) -> bool:
+    if item.published_at is not None and item.published_at < cutoff:
+        return False
+    if item.origin == "direct_source" and item.published_at is None:
+        return False
+
+    url_date = _date_from_article_url(item.url)
+    if url_date is not None and url_date < cutoff.astimezone(KST).date():
+        return False
+    return True
+
+
+def _date_from_article_url(url: str) -> date | None:
+    patterns = [
+        r"/(20\d{2})/(\d{2})/(\d{2})(?:/|$)",
+        r"/(?:article|view)/(20\d{2})(\d{2})(\d{2})\d*",
+        r"[?&](?:key|date)=(20\d{2})(\d{2})(\d{2})\d*",
+    ]
+    for pattern in patterns:
+        match = re.search(pattern, url, flags=re.IGNORECASE)
+        if not match:
+            continue
+        try:
+            return date(int(match.group(1)), int(match.group(2)), int(match.group(3)))
+        except ValueError:
+            continue
+    return None
 
 
 def _select_top_items(items: list, top_count: int) -> list:
