@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -33,6 +34,21 @@ class PipelineTest(unittest.TestCase):
             self.assertNotIn("[전체 목록]", text)
             self.assertNotIn("briefing.html", text)
             self.assertNotIn("[확인 필요]", text)
+
+    def test_human_outputs_hide_confidence_but_json_keeps_internal_quality_fields(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            _, outputs = run_pipeline(mode="sample", out_dir=Path(tmp))
+
+            for output_name in ["markdown", "html", "telegram"]:
+                text = outputs[output_name].read_text(encoding="utf-8")
+                self.assertNotIn("신뢰도", text)
+                self.assertNotIn("확인 필요", text)
+
+            payload = json.loads(outputs["json"].read_text(encoding="utf-8"))
+            self.assertTrue(payload["items"])
+            self.assertIn("confidence", payload["items"][0])
+            self.assertIn("score", payload["items"][0])
+            self.assertIn("needs_review", payload["items"][0])
 
     def test_spac_merger_is_not_regulatory_just_because_of_review_word(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

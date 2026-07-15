@@ -242,7 +242,6 @@ def render_markdown(briefing: Briefing) -> str:
     if dart_text:
         lines.append(f"- {dart_text}")
     lines.append("- 원문 문장 재배포 없이 자체 요약과 링크 중심으로 작성")
-    lines.append("- 유료/단독/매각설은 확인 필요 항목으로 분리")
     lines.append("")
     lines.append("## 섹터 분포")
     lines.append("")
@@ -389,7 +388,6 @@ def _markdown_item(item: ClassifiedItem) -> list[str]:
             f"- 요약: {item.summary}",
             f"- 구분: {item.stage}",
             f"- 섹터: {item.sector}",
-            f"- 신뢰도: {item.confidence}",
             f"- 출처: {item.item.source}",
             f"- 링크: {item.item.url}",
             "",
@@ -407,9 +405,7 @@ def _html_card(item: ClassifiedItem) -> str:
         tags.append(item.stage)
     if _is_cross_border_item(item):
         tags.append("크로스보더")
-    tags.extend([item.sector, f"신뢰도 {item.confidence}"])
-    if item.needs_review:
-        tags.append("확인 필요")
+    tags.append(item.sector)
     tag_html = "".join(f"<span class=\"tag\">{html.escape(tag)}</span>" for tag in tags)
     companies = _companies(item)
     company_html = f"<div class=\"company\">{html.escape(companies)}</div>" if companies else ""
@@ -429,7 +425,7 @@ def _telegram_item_lines(item: ClassifiedItem, idx: int, include_stage: bool) ->
     meta_parts = []
     if include_stage:
         meta_parts.extend(_telegram_stage_parts(item))
-    meta_parts.extend([item.sector, f"신뢰도 {item.confidence}", f"출처 {item.item.source}"])
+    meta_parts.extend([item.sector, f"출처 {item.item.source}"])
     if companies:
         meta_parts.append(f"관련 {companies}")
     return [
