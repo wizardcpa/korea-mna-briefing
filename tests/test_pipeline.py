@@ -79,6 +79,29 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(classified.stage, "딜 무산/후속")
         self.assertLess(classified.score, 65)
 
+    def test_supporting_dart_financial_report_is_not_relevant_even_if_it_mentions_merger(self) -> None:
+        queries = load_queries()
+        supporting = NewsItem(
+            title="로젠 - [첨부정정]분기연결검토보고서(합병 관련)",
+            url="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260715000001",
+            source="OpenDART",
+            raw_snippet="분기연결검토보고서 합병 관련 첨부정정",
+            origin="dart",
+        )
+        substantive = NewsItem(
+            title="로젠 - [기재정정]증권신고서(합병)",
+            url="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260715000002",
+            source="OpenDART",
+            raw_snippet="증권신고서 합병",
+            origin="dart",
+        )
+
+        supporting_classified = classify_item(supporting, queries)
+        substantive_classified = classify_item(substantive, queries)
+
+        self.assertFalse(is_relevant(supporting, supporting_classified))
+        self.assertTrue(is_relevant(substantive, substantive_classified))
+
     def test_company_extractor_avoids_long_non_company_phrases(self) -> None:
         item = NewsItem(
             title="고려아연 거버넌스 최상위 수준, 영풍은 운영 논란",

@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 
 from newsclipper.company_extractor import attach_companies
+from newsclipper.dart_reports import is_supporting_financial_report
 from newsclipper.models import ClassifiedItem, NewsItem
 
 
@@ -536,7 +537,7 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     if classified.item.origin == "system_error":
         return False
     if classified.item.origin == "dart":
-        return True
+        return not is_supporting_financial_report(f"{item.title} {item.raw_snippet}")
     if _is_non_ma_capital_market_or_advice(title):
         return False
     if _is_distress_without_active_sale(title):

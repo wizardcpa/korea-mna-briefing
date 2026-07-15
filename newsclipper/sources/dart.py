@@ -4,9 +4,9 @@ import json
 import os
 import urllib.parse
 import urllib.request
-import re
 from datetime import date, datetime, time, timedelta, timezone
 
+from newsclipper.dart_reports import is_supporting_financial_report, normalize_dart_report_name
 from newsclipper.models import NewsItem
 
 
@@ -41,8 +41,8 @@ class DartClient:
         rows = self._fetch_rows(start_date, end_date)
         for row in rows:
             report_name = row.get("report_nm", "")
-            normalized_name = _normalize_report_name(report_name)
-            if any(_normalize_report_name(keyword) in normalized_name for keyword in excludes):
+            normalized_name = normalize_dart_report_name(report_name)
+            if any(normalize_dart_report_name(keyword) in normalized_name for keyword in excludes):
                 continue
             if not _is_relevant_mna_report(normalized_name, report_keywords):
                 continue
@@ -107,14 +107,12 @@ def _parse_dart_date(value: str | None) -> datetime | None:
     return datetime.combine(parsed, time.max.replace(microsecond=0), tzinfo=KST)
 
 
-def _normalize_report_name(value: str) -> str:
-    return re.sub(r"[\sㆍ·()\[\]{}_-]+", "", value).lower()
-
-
 def _is_relevant_mna_report(normalized_name: str, report_keywords: list[str]) -> bool:
+    if is_supporting_financial_report(normalized_name):
+        return False
     if any(term in normalized_name for term in ["투자설명서", "집합투자증권", "증권투자신탁", "분할매매"]):
         return False
-    if not any(_normalize_report_name(keyword) in normalized_name for keyword in report_keywords):
+    if not any(normalize_dart_report_name(keyword) in normalized_name for keyword in report_keywords):
         return False
     if "분할" in normalized_name and not any(term in normalized_name for term in ["회사분할", "분할합병", "분할결정"]):
         return False

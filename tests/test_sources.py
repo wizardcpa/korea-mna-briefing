@@ -111,6 +111,35 @@ class SourceTest(unittest.TestCase):
             ],
         )
 
+    def test_dart_client_keeps_merger_filing_but_excludes_supporting_financial_report(self) -> None:
+        payload = {
+            "list": [
+                {
+                    "corp_name": "로젠",
+                    "report_nm": "[첨부정정]분기연결검토보고서(합병 관련)",
+                    "rcept_dt": "20260715",
+                    "rcept_no": "20260715000001",
+                },
+                {
+                    "corp_name": "로젠",
+                    "report_nm": "[기재정정]증권신고서(합병)",
+                    "rcept_dt": "20260715",
+                    "rcept_no": "20260715000002",
+                },
+            ]
+        }
+        with patch("urllib.request.urlopen", return_value=FakeResponse(payload)):
+            items = DartClient("key").fetch(
+                date(2026, 7, 15),
+                date(2026, 7, 15),
+                ["합병"],
+            )
+
+        self.assertEqual(
+            [item.title for item in items],
+            ["로젠 - [기재정정]증권신고서(합병)"],
+        )
+
     def test_dart_no_data_status_is_successful_zero_results(self) -> None:
         payload = {"status": "013", "message": "조회된 데이타가 없습니다."}
         with patch("urllib.request.urlopen", return_value=FakeResponse(payload)):
