@@ -12,6 +12,7 @@ FAILED_DEAL_STAGE = "딜 무산/후속"
 GOVERNANCE_STAGE = "지배구조/승계"
 STRATEGIC_INVESTMENT_STAGE = "전략적 투자"
 STARTUP_VC_STAGE = "VC/스타트업 투자"
+DEAL_STAGES = {"진행 중 딜/매각설", "확정 딜/공시", FAILED_DEAL_STAGE}
 LEGACY_STRATEGIC_INVESTMENT_STAGE = "전략적 투자/소수지분"
 LEGACY_STARTUP_VC_STAGE = "스타트업/VC"
 FAILED_DEAL_TERMS = ["불발", "무산", "철회", "취소", "결렬", "중단", "부인", "사실무근"]
@@ -387,7 +388,32 @@ DEAL_EVENT_NOISE_TERMS = [
     "거래 구조 설계",
     "m&a 분쟁",
     "단상",
+    "adr 상장",
+    "adr상장",
+    "해외 상장 자문",
+    "상장 법률자문",
+    "상장 거래 자문",
+    "주가조작",
+    "부당이득 산정",
+    "과징금 체계",
+    "불공정거래 제도",
 ]
+DISTRESS_TERMS = ["파산", "회생", "운영자금 고갈", "운영자금 바닥", "휴업", "영업중단", "유동성 위기", "임금"]
+ACTIVE_RESTRUCTURING_SALE_TERMS = [
+    "공개 m&a",
+    "공개매각",
+    "공개 매각",
+    "매각 추진",
+    "매각 절차",
+    "매각 입찰",
+    "인수자 모집",
+    "원매자 모집",
+    "스토킹호스",
+    "매각 주관사",
+]
+SECTOR_ENTITY_HINTS = {
+    "제조/산업재": ["한국항공우주산업", "kai", "케이피티유", "kptu", "알루텍"],
+}
 ENTERTAINMENT_STORY_NOISE_TERMS = [
     "신입사원 강회장",
     "신입사원강회장",
@@ -482,6 +508,10 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
     exclude_tags = _matched_keywords(text, queries_config.get("exclude_keywords", []))
     stage, stage_tags = _classify_stage(item.title, item.raw_snippet, queries_config.get("stage_keywords", {}), item.origin, bool(exclude_tags))
     sector, sector_tags = _classify_sector(text, queries_config.get("sector_keywords", {}))
+    sector_hint = _sector_entity_hint(text)
+    if sector_hint:
+        sector = sector_hint
+        sector_tags = [sector_hint]
     risk_tags = _matched_keywords(text, queries_config.get("risk_keywords", []))
     score = _score_item(item, stage, risk_tags)
     confidence = _confidence(item, stage, risk_tags)
@@ -507,13 +537,21 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if classified.item.origin == "dart":
         return True
+    if _is_non_ma_capital_market_or_advice(title):
+        return False
+    if _is_distress_without_active_sale(title):
+        return False
+    if _is_generic_ma_strategy_noise(title):
+        return False
+    if _is_generic_post_deal_analysis_noise(title):
+        return False
     if _is_overseas_startup_valuation_noise(text):
         return False
     if _is_entertainment_story_noise(text):
         return False
     if _is_ad_market_commentary_noise(text):
         return False
-    if _is_primary_naver_dunamu_article(title, text):
+    if _is_primary_naver_dunamu_regulatory_article(title, text):
         return True
     if _is_board_change_noise(text):
         return False
@@ -533,10 +571,8 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if classified.stage == DEFAULT_STAGE:
         return False
-    if classified.stage == FAILED_DEAL_STAGE and _is_post_deal_followup(title, text):
-        return True
-    if classified.stage in {"확정 딜/공시", "진행 중 딜/매각설", FAILED_DEAL_STAGE}:
-        return _has_strong_transaction_signal(title) or _has_strong_transaction_signal(text)
+    if classified.stage in DEAL_STAGES:
+        return _has_event_level_transaction_signal(title, text)
     if _has_strong_transaction_signal(title):
         return True
     if classified.stage == "공정위/규제":
@@ -574,7 +610,7 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     text = f"{title} {snippet}"
     if origin == "dart":
         return "확정 딜/공시", ["공시"]
-    if _is_primary_naver_dunamu_article(title, text):
+    if _is_primary_naver_dunamu_regulatory_article(title, text):
         return "공정위/규제", ["네이버-두나무"]
     if has_exclude_signal and not _has_strong_transaction_signal(text):
         return DEFAULT_STAGE, []
@@ -585,6 +621,9 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     ongoing_matches = _ongoing_transaction_matches(title, snippet)
     if ongoing_matches:
         return "진행 중 딜/매각설", ongoing_matches
+
+    if _is_acquisition_financing_article(title):
+        return "진행 중 딜/매각설", ["인수자금 조달"]
 
     if _is_post_deal_followup(title, text):
         return FAILED_DEAL_STAGE, ["후속"]
@@ -672,6 +711,14 @@ def _classify_sector(text: str, sector_keywords: dict[str, list[str]]) -> tuple[
             best_sector = sector
             best_matches = matches
     return best_sector, best_matches
+
+
+def _sector_entity_hint(text: str) -> str | None:
+    lowered = text.lower()
+    for sector, terms in SECTOR_ENTITY_HINTS.items():
+        if any(term.lower() in lowered for term in terms):
+            return sector
+    return None
 
 
 def _matched_keywords(text: str, keywords: list[str]) -> list[str]:
@@ -785,6 +832,8 @@ def _has_startup_vc_text_signal(text: str, title: str | None = None) -> bool:
     if _is_startup_profile_or_personnel_noise(text):
         return False
     if _is_startup_partnership_or_business_noise(text):
+        return False
+    if _is_public_investment_attraction_noise(headline, text):
         return False
     if _has_startup_funding_signal(text):
         return not _is_foreign_startup_funding_noise(text)
@@ -919,7 +968,7 @@ def _has_regulatory_deal_signal(text: str, title: str | None = None) -> bool:
     lowered = text.lower()
     headline = title or text
     headline_lowered = headline.lower()
-    if _is_primary_naver_dunamu_article(headline, text):
+    if _is_primary_naver_dunamu_regulatory_article(headline, text):
         return True
     if "기업결합" in headline_lowered:
         return True
@@ -1071,6 +1120,22 @@ def _has_noise_tag(item: ClassifiedItem) -> bool:
 
 def _is_non_deal_event_noise(text: str) -> bool:
     lowered = text.lower()
+    if any(term.lower() in lowered for term in DEAL_EVENT_NOISE_TERMS):
+        return not any(
+            term in lowered
+            for term in [
+                "경영권 인수",
+                "경영권 매각",
+                "회사 매각",
+                "매각 추진",
+                "인수 완료",
+                "인수 계약",
+                "지분 전량 인수",
+                "주식양수도",
+                "합병 결정",
+                "공개매수",
+            ]
+        )
     if _is_board_change_noise(text):
         return True
     if any(term in lowered for term in ["표준계약서", "적용 방법", "m&a 나침반"]):
@@ -1165,6 +1230,12 @@ def _ongoing_transaction_matches(title: str, snippet: str) -> list[str]:
         "매각 주관사",
         "mou",
         "양해각서",
+        "공개 m&a",
+        "공개매각",
+        "공개 매각",
+        "인수자 모집",
+        "원매자 모집",
+        "스토킹호스",
     ]
     matches = [term for term in headline_terms if term in lowered_title]
     if matches:
@@ -1194,21 +1265,84 @@ def _is_post_deal_followup(title: str, text: str) -> bool:
     analysis_terms = ["주주환원", "실적", "재무", "과제", "시너지", "몸집", "체질"]
     if any(term in lowered_title for term in post_deal_terms) and any(term in lowered_title for term in analysis_terms):
         return True
-    distress_terms = ["파산", "회생", "운영자금 고갈", "휴업", "유동성 위기"]
-    if any(term in lowered_title for term in distress_terms):
-        return any(term in lowered_text for term in ["매각", "인수", "새 주인", "원매자", "영업양수"])
     return False
 
 
-def _is_primary_naver_dunamu_article(title: str, text: str) -> bool:
+def _is_primary_naver_dunamu_regulatory_article(title: str, text: str) -> bool:
     normalized_title = re.sub(r"[^가-힣a-z0-9]+", "", title.lower())
     normalized_text = re.sub(r"[^가-힣a-z0-9]+", "", text.lower())
     has_pair_in_title = "두나무" in normalized_title and any(term in normalized_title for term in ["네이버", "네이버파이낸셜", "네이버페"])
-    if has_pair_in_title:
-        return True
     has_regulatory_headline = any(term in title for term in ["공정위", "기업결합", "합병 심사", "대주주 적격"])
     has_pair_in_text = "두나무" in normalized_text and any(term in normalized_text for term in ["네이버", "네이버파이낸셜", "네이버페"])
-    return has_regulatory_headline and has_pair_in_text
+    if has_regulatory_headline and (has_pair_in_title or has_pair_in_text):
+        return True
+    has_regulatory_context = any(term in text for term in ["공정위", "기업결합 심사", "대주주 적격성 심사"])
+    has_delay_headline = any(term in title for term in ["연기", "미뤘", "지연", "밀린"])
+    return has_pair_in_title and has_delay_headline and has_regulatory_context
+
+
+def _is_non_ma_capital_market_or_advice(title: str) -> bool:
+    lowered = title.lower()
+    if any(term in lowered for term in ["adr 상장", "adr상장", "상장 법률자문", "상장 거래 자문", "해외 상장 자문"]):
+        return True
+    if any(term in lowered for term in ["주가조작", "부당이득", "과징금 체계", "불공정거래"]):
+        return not any(term in lowered for term in ["회사 매각", "경영권", "주식양수도", "공개매수", "합병 결정"])
+    return False
+
+
+def _is_distress_without_active_sale(title: str) -> bool:
+    lowered = title.lower()
+    if not any(term in lowered for term in DISTRESS_TERMS):
+        return False
+    return not any(term in lowered for term in ACTIVE_RESTRUCTURING_SALE_TERMS)
+
+
+def _is_generic_ma_strategy_noise(title: str) -> bool:
+    lowered = title.lower()
+    if "m&a" not in lowered:
+        return False
+    if not any(term in lowered for term in ["전략", "총공세", "계획", "시장", "전망", "겨냥", "확장"]):
+        return False
+    event_terms = [
+        "회사 매각",
+        "매각 추진",
+        "매각 검토",
+        "인수 완료",
+        "인수 계약",
+        "인수전",
+        "지분 인수",
+        "주식양수도",
+        "합병 결정",
+        "공개매수",
+        "예비입찰",
+        "본입찰",
+        "우선협상",
+        "실사 착수",
+    ]
+    return not any(term in lowered for term in event_terms)
+
+
+def _is_generic_post_deal_analysis_noise(title: str) -> bool:
+    lowered = title.lower()
+    post_terms = ["인수로", "인수 후", "인수효과", "인수 효과", "품은 뒤"]
+    analysis_terms = ["주주환원", "실적", "재무", "과제", "시너지", "몸집", "체질", "기대"]
+    return any(term in lowered for term in post_terms) and any(term in lowered for term in analysis_terms)
+
+
+def _has_event_level_transaction_signal(title: str, text: str) -> bool:
+    if _is_non_ma_capital_market_or_advice(title) or _is_generic_ma_strategy_noise(title):
+        return False
+    if _has_strong_transaction_signal(title):
+        return True
+    headline_terms = ["인수", "매각", "합병", "공개매수", "경영권", "지분", "입찰", "실사", "우선협상", "m&a"]
+    return any(term in title.lower() for term in headline_terms) and _has_strong_transaction_signal(text)
+
+
+def _is_acquisition_financing_article(title: str) -> bool:
+    lowered = title.lower()
+    if "인수" not in lowered:
+        return False
+    return any(term in lowered for term in ["인수금융", "인수 자금", "인수자금", "조달 추진", "자금 조달"])
 
 
 def _is_board_change_noise(text: str) -> bool:
@@ -1278,12 +1412,45 @@ def _is_startup_market_commentary_noise(text: str) -> bool:
 
 def _is_foreign_startup_funding_noise(text: str) -> bool:
     lowered = text.lower()
-    foreign_terms = ["미국", "美", "중국", "中", "일본", "日", "글로벌", "소뱅", "메타", "실리콘밸리"]
+    foreign_terms = [
+        "미국",
+        "美",
+        "중국",
+        "中",
+        "일본",
+        "日",
+        "독일",
+        "獨",
+        "영국",
+        "英",
+        "프랑스",
+        "유럽",
+        "캐나다",
+        "호주",
+        "싱가포르",
+        "베트남",
+        "글로벌",
+        "소뱅",
+        "메타",
+        "실리콘밸리",
+    ]
     if not any(term.lower() in lowered for term in foreign_terms):
         return False
     if any(term.lower() in lowered for term in KOREAN_CONTEXT_TERMS):
         return False
     return True
+
+
+def _is_public_investment_attraction_noise(title: str, text: str) -> bool:
+    lowered_title = title.lower()
+    lowered_text = text.lower()
+    if not any(term in lowered_title for term in ["투자 유치", "투자유치"]):
+        return False
+    public_terms = ["시장", "도지사", "지자체", "광역시", "시청", "도청", "경제자유구역", "현안 해결", "광폭 행보"]
+    if not any(term in lowered_title for term in public_terms):
+        return False
+    funding_terms = ["시드", "프리a", "시리즈", "series", "벤처캐피탈", "벤처스", "투자조합"]
+    return not any(term in lowered_text for term in funding_terms)
 
 
 def _is_governance_noise(text: str) -> bool:

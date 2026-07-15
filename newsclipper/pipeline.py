@@ -162,7 +162,7 @@ def _select_top_items(items: list, top_count: int) -> list:
     selected_keys: set[str] = set()
     section_caps = {"공정위/규제": 1, "지배구조/승계": 1}
     section_counts: dict[str, int] = {}
-    preferred_sections = ["진행 중 딜/매각설", "확정 딜/공시", "해외 PE/크로스보더", "전략적 투자", "VC/스타트업 투자"]
+    preferred_sections = ["M&A 거래", "전략적 투자", "VC/스타트업 투자"]
 
     for section in preferred_sections:
         candidate = _first_available(candidates, selected_keys, section=section, section_counts=section_counts, section_caps=section_caps)
@@ -233,7 +233,8 @@ def _item_key(item) -> str:
 
 
 def _cluster_primary_item(cluster: IssueCluster):
-    return max(cluster.items, key=_cluster_item_sort_key)
+    news_items = [item for item in cluster.items if item.item.origin != "dart"]
+    return max(news_items or cluster.items, key=_cluster_item_sort_key)
 
 
 def _cluster_item_sort_key(item):

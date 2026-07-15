@@ -930,7 +930,7 @@ class BriefingRegressionTest(unittest.TestCase):
         top_titles = [item.item.title for item in briefing.top_items]
         self.assertNotIn("다른테크 - 주요사항보고서(타법인 주식 및 출자증권 양수결정)", top_titles)
         text = render_telegram(briefing)
-        self.assertGreater(text.find("<b>[OpenDART 공시]</b>"), text.find("<b>[확정 딜/공시]</b>"))
+        self.assertGreater(text.find("<b>[OpenDART 공시]</b>"), text.find("<b>[M&amp;A 거래]</b>"))
 
     def test_july_3_non_deal_noise_items_are_not_relevant(self) -> None:
         queries = load_queries()
@@ -1178,7 +1178,7 @@ class BriefingRegressionTest(unittest.TestCase):
         self.assertNotIn("<b>[확정 딜/공시]</b>", text)
         self.assertIn("유사 보도 1건", text)
 
-    def test_section_order_places_confirmed_deals_after_sale_process(self) -> None:
+    def test_ma_transaction_section_places_active_deals_before_confirmed_deals(self) -> None:
         queries = load_queries()
         news = [
             NewsItem(
@@ -1207,8 +1207,9 @@ class BriefingRegressionTest(unittest.TestCase):
         briefing = Briefing(generated_at=datetime(2026, 7, 7, 8, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
 
-        self.assertLess(text.find("<b>[진행 중 딜/매각설]</b>"), text.find("<b>[확정 딜/공시]</b>"))
-        self.assertLess(text.find("<b>[확정 딜/공시]</b>"), text.find("<b>[VC/스타트업 투자]</b>"))
+        self.assertEqual(text.count("<b>[M&amp;A 거래]</b>"), 1)
+        self.assertLess(text.find("한빛테크, 알파솔루션 매각 추진"), text.find("피앤씨랩스 인수 완료"))
+        self.assertLess(text.find("<b>[M&amp;A 거래]</b>"), text.find("<b>[VC/스타트업 투자]</b>"))
 
     def test_dart_follow_up_filings_for_same_deal_are_clustered(self) -> None:
         queries = load_queries()
@@ -1614,7 +1615,7 @@ class BriefingRegressionTest(unittest.TestCase):
         self.assertTrue(all(item.stage == "진행 중 딜/매각설" for item in classified))
         self.assertEqual(len(clusters), 1)
         self.assertEqual(text.count("유사 보도 2건"), 1)
-        self.assertIn("수집 기사 3건 / 고유 이슈 1건", text)
+        self.assertIn("수집 기사 3건 / 정제된 고유 이슈 1건", text)
         self.assertNotIn("<b>[진행 중 딜/매각설]</b>", text)
 
     def test_july_14_startup_funding_rounds_cluster_by_company(self) -> None:
@@ -1842,9 +1843,8 @@ class BriefingRegressionTest(unittest.TestCase):
             ),
         ]
         classified_followups = [classify_item(item, queries) for item in followups]
-        self.assertTrue(all(item.stage == "딜 무산/후속" for item in classified_followups))
         for classified in classified_followups:
-            self.assertTrue(is_relevant(classified.item, classified), classified.item.title)
+            self.assertFalse(is_relevant(classified.item, classified), classified.item.title)
 
         bistos = NewsItem(
             title="비스토스 살리기 나선 씨유메디칼…자금조달 대신 주가 방어 총력전",
@@ -1866,6 +1866,298 @@ class BriefingRegressionTest(unittest.TestCase):
         classified_humasis = classify_item(humasis, queries)
         self.assertEqual(classified_humasis.stage, "지배구조/승계")
         self.assertTrue(is_relevant(humasis, classified_humasis))
+
+    def test_july_15_non_ma_capital_market_and_strategy_articles_are_excluded(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="법무법인 세종, SK하이닉스 ADR 상장 법률자문 수행",
+                url="https://example.com/sk-adr",
+                source="lawissue.co.kr",
+                raw_snippet="세종은 ADR 상장 거래를 자문했으며 다수의 M&A와 공시 자문 경험을 보유했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title='"주가조작 처벌, 투자자 피해 총액 반영해야"',
+                url="https://example.com/market-abuse",
+                source="seoulfn.com",
+                raw_snippet="불공정거래와 부당이득 산정, 기업결합 제도에 관한 토론회다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title='AI 영토 확장 이면의 병목…"진짜 가치는 전기 권리"',
+                url="https://example.com/ai-power",
+                source="g-enews.com",
+                raw_snippet="데이터센터 M&A와 투자 시장을 배경으로 전력 인프라 가치를 분석했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="테보젠 바이오, 매출 겨냥 M&A·AI 총공세",
+                url="https://example.com/tevogen-strategy",
+                source="tokenpost.kr",
+                raw_snippet="구체적인 인수 대상 없이 향후 M&A 전략과 사업 계획을 소개했다.",
+                origin="naver_news",
+            ),
+        ]
+
+        for item in news:
+            classified = classify_item(item, queries)
+            self.assertFalse(is_relevant(item, classified), item.title)
+
+    def test_july_15_distress_news_requires_an_active_sale_process(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="운영자금 바닥난 홈플러스, 대형마트 임시 휴업",
+                url="https://example.com/homeplus-shutdown",
+                source="sportsseoul.com",
+                raw_snippet="과거 매각과 영업양수도 논의 이후 운영자금과 임금 문제가 커졌다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="파산 유력 홈플러스…임금·협력사 납품대금 처리는",
+                url="https://example.com/homeplus-bankruptcy",
+                source="viva100.com",
+                raw_snippet="홈플러스 매각 가능성과 파산관재인 절차를 설명했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="중앙미디어그룹, 기업회생 자문사 삼정KPMG 선정",
+                url="https://example.com/joongang-restructuring",
+                source="biz.chosun.com",
+                raw_snippet="기업회생 가능성과 재무구조를 검토하는 자문 절차다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="아이앤나, 기업회생 신청 후 공개 M&A 추진",
+                url="https://example.com/iandna-sale",
+                source="biz.chosun.com",
+                raw_snippet="아이앤나가 회생계획 인가 전 공개매각 절차와 인수자 모집을 시작했다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+
+        self.assertFalse(is_relevant(news[0], classified[0]))
+        self.assertFalse(is_relevant(news[1], classified[1]))
+        self.assertFalse(is_relevant(news[2], classified[2]))
+        self.assertTrue(is_relevant(news[3], classified[3]))
+        self.assertEqual(classified[3].stage, "진행 중 딜/매각설")
+
+    def test_july_15_event_keys_merge_status_source_and_title_variants(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="롯데렌탈, 텍사스퍼시픽그룹 인수 추진으로 성장 시너지 기대",
+                url="https://example.com/lotte-tpg-analysis",
+                source="tokenpost.kr",
+                raw_snippet="TPG의 롯데렌탈 인수 절차와 향후 시너지를 분석했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="롯데렌탈 매각가 낮춘 롯데그룹…TPG 거래 마무리 속도",
+                url="https://example.com/lotte-tpg-process",
+                source="fieldnews.kr",
+                raw_snippet="텍사스퍼시픽그룹과 롯데렌탈 매각 협상이 진행 중이다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="[불붙는 KAI 인수전] 한화·현대차·LIG 3사 러브콜",
+                url="https://example.com/kai-1",
+                source="ajunews.com",
+                raw_snippet="한국항공우주산업 KAI 인수전 후보군을 분석했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="[불붙는 KAI 인수전] 비싸진 몸값에 분할 매각안 부상",
+                url="https://example.com/kai-2",
+                source="ajunews.com",
+                raw_snippet="KAI 매각과 인수 후보, 거래 구조를 분석했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="알루텍, 케이피티유 공개매수 추진",
+                url="https://example.com/kptu-news",
+                source="sedaily.com",
+                raw_snippet="알루텍이 케이피티유 잔여 지분 공개매수에 나섰다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="케이피티유 - 공개매수신고서",
+                url="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260715000001",
+                source="OpenDART",
+                raw_snippet="공개매수신고서",
+                origin="dart",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        cluster_url_sets = [{item.item.url for item in cluster.items} for cluster in cluster_items(classified)]
+
+        self.assertTrue(any({"https://example.com/lotte-tpg-analysis", "https://example.com/lotte-tpg-process"}.issubset(urls) for urls in cluster_url_sets))
+        self.assertTrue(any({"https://example.com/kai-1", "https://example.com/kai-2"}.issubset(urls) for urls in cluster_url_sets))
+        self.assertTrue(any({"https://example.com/kptu-news", "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260715000001"}.issubset(urls) for urls in cluster_url_sets))
+
+    def test_july_15_vc_section_requires_real_korean_funding(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="獨 방산 스타트업 헬싱, 18억달러 규모 투자유치",
+                url="https://example.com/helsing",
+                source="hankyung.com",
+                raw_snippet="독일 방산 스타트업 헬싱이 해외 투자자로부터 신규 투자를 유치했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="김 시장, 현안 해결·투자 유치 광폭 행보",
+                url="https://example.com/mayor",
+                source="ujeil.com",
+                raw_snippet="울산시장이 기업과 시내버스 현안을 논의했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="한국산 HBM 없이도 中 스타트업, 14나노 AI칩 공개",
+                url="https://example.com/china-chip",
+                source="newsis.com",
+                raw_snippet="중국 스타트업이 신제품과 기술을 공개했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="알고릭스, 카카오벤처스서 프리시드 투자 유치",
+                url="https://example.com/algorix",
+                source="edaily.co.kr",
+                raw_snippet="국내 AI 스타트업 알고릭스가 카카오벤처스의 프리시드 투자를 유치했다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+
+        self.assertFalse(is_relevant(news[0], classified[0]))
+        self.assertFalse(is_relevant(news[1], classified[1]))
+        self.assertFalse(is_relevant(news[2], classified[2]))
+        self.assertTrue(is_relevant(news[3], classified[3]))
+        self.assertEqual(classified[3].stage, "VC/스타트업 투자")
+
+    def test_july_15_telegram_uses_one_ma_transaction_section_with_inline_status(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="디앤티 다시 M&A 시장 나왔다…20일 예비입찰",
+                url="https://example.com/dnt",
+                source="dealsite.co.kr",
+                raw_snippet="디앤티 매각 예비입찰을 진행한다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="알루텍, 케이피티유 공개매수 추진",
+                url="https://example.com/kptu",
+                source="sedaily.com",
+                raw_snippet="알루텍이 케이피티유 지분 공개매수에 나섰다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="롯데렌탈, TPG 인수 추진",
+                url="https://example.com/lotte",
+                source="thebell.co.kr",
+                raw_snippet="글로벌 사모펀드 TPG가 국내 롯데렌탈 인수를 추진한다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        briefing = Briefing(generated_at=datetime(2026, 7, 15, 8, tzinfo=timezone.utc), items=classified, top_items=[])
+        text = render_telegram(briefing)
+
+        self.assertEqual(text.count("<b>[M&amp;A 거래]</b>"), 1)
+        self.assertNotIn("<b>[진행 중 딜/매각설]</b>", text)
+        self.assertNotIn("<b>[확정 딜/공시]</b>", text)
+        self.assertNotIn("<b>[해외 PE/크로스보더]</b>", text)
+        self.assertIn("예비입찰", text)
+        self.assertIn("크로스보더", text)
+
+    def test_july_15_naver_dunamu_investment_is_not_automatically_regulatory(self) -> None:
+        item = NewsItem(
+            title="두나무 품는 네이버, 美 스테이블코인 결제사에도 베팅",
+            url="https://example.com/naver-us-investment",
+            source="newsis.com",
+            raw_snippet="네이버가 두나무 편입과 별개로 미국 결제사에 전략적 지분 투자를 단행했다.",
+            origin="naver_news",
+        )
+        classified = classify_item(item, load_queries())
+
+        self.assertNotEqual(classified.stage, "공정위/규제")
+
+    def test_july_15_acquisition_financing_stays_with_ma_transaction(self) -> None:
+        item = NewsItem(
+            title="센트로이드, 애큐온 인수 절반 책임진다…5000억 조달 추진",
+            url="https://example.com/acuon-financing",
+            source="sedaily.com",
+            raw_snippet="센트로이드가 애큐온 인수자금 조달과 인수금융 구성을 추진한다.",
+            origin="naver_news",
+        )
+        classified = classify_item(item, load_queries())
+
+        self.assertEqual(classified.stage, "진행 중 딜/매각설")
+        self.assertEqual(display_section(classified), "M&A 거래")
+        self.assertTrue(is_relevant(item, classified))
+
+    def test_july_15_market_level_investment_commentary_is_not_strategic_investment(self) -> None:
+        item = NewsItem(
+            title="AI 창업 쏟아지는데…투자금 87%는 초대형 기업이 꿀꺽",
+            url="https://example.com/ai-funding-market",
+            source="newsroad.co.kr",
+            raw_snippet="피치북 통계를 바탕으로 글로벌 투자 시장의 자금 흐름과 전략적 투자 동향을 분석했다.",
+            origin="naver_news",
+        )
+        classified = classify_item(item, load_queries())
+
+        self.assertFalse(is_relevant(item, classified))
+
+    def test_july_15_news_cluster_absorbs_related_dart_filing(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="알루텍, 케이피티유 공개매수 추진",
+                url="https://example.com/kptu-story",
+                source="sedaily.com",
+                raw_snippet="알루텍이 케이피티유 잔여 지분 공개매수에 나섰다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="케이피티유 - 공개매수신고서",
+                url="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260715000001",
+                source="OpenDART",
+                raw_snippet="공개매수신고서",
+                origin="dart",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+        briefing = Briefing(generated_at=datetime(2026, 7, 15, 8, tzinfo=timezone.utc), items=classified, top_items=[])
+        text = render_telegram(briefing)
+
+        self.assertIn("<b>[M&amp;A 거래]</b>", text)
+        self.assertIn("관련 공시: 케이피티유 - 공개매수신고서", text)
+        self.assertNotIn("<b>[OpenDART 공시]</b>", text)
+
+    def test_july_15_target_company_drives_sector_classification(self) -> None:
+        queries = load_queries()
+        news = [
+            NewsItem(
+                title="KAI 인수전, 한화·현대차·LIG 후보 부상",
+                url="https://example.com/kai-sector",
+                source="ajunews.com",
+                raw_snippet="한국항공우주산업 매각과 방위산업 재편을 분석했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="알루텍, 케이피티유 공개매수 추진",
+                url="https://example.com/kptu-sector",
+                source="sedaily.com",
+                raw_snippet="금융투자업계는 공개매수 가격과 거래 조건을 분석했다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in news]
+
+        self.assertEqual({item.sector for item in classified}, {"제조/산업재"})
 
 
 if __name__ == "__main__":

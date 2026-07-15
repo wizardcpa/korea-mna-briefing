@@ -249,7 +249,7 @@ GENERIC_COMPANY_TOKENS = {
     "이후",
 }
 FUZZY_CLUSTER_STAGES = {"공정위/규제", "지배구조/승계"}
-DEAL_FUZZY_CLUSTER_STAGES = {"진행 중 딜/매각설", "확정 딜/공시"}
+DEAL_FUZZY_CLUSTER_STAGES = {"진행 중 딜/매각설", "확정 딜/공시", "딜 무산/후속"}
 CANONICAL_ENTITY_ALIASES = {
     "ns홈쇼핑": ("ns홈쇼핑", "엔에스홈쇼핑"),
     "홈플러스익스프레스": ("홈플러스익스프레스", "홈플익스프레스", "홈플러스익스", "홈플익스"),
@@ -292,7 +292,7 @@ CANONICAL_ENTITY_ALIASES = {
     "엘앤에프": ("엘앤에프", "l&f"),
     "트웰브랩스": ("트웰브랩스", "twelvelabs", "twelve labs"),
     "롯데렌탈": ("롯데렌탈",),
-    "tpg": ("tpg",),
+    "tpg": ("tpg", "텍사스퍼시픽그룹", "텍사스 퍼시픽 그룹"),
     "이지스자산운용": ("이지스자산운용", "이지스운용", "이지스"),
     "케이트윈타워": ("케이트윈타워", "더케이트윈타워", "k트윈타워", "thektwintowers"),
     "한미사이언스": ("한미사이언스", "한미", "한미그룹"),
@@ -323,6 +323,9 @@ CANONICAL_ENTITY_ALIASES = {
     "스카이인텔리전스": ("스카이인텔리전스",),
     "아크젠바이오": ("아크젠바이오", "아크젠바이오사이온스"),
     "프라운": ("프라운", "모크레스"),
+    "kai": ("kai", "한국항공우주산업"),
+    "케이피티유": ("케이피티유", "kptu"),
+    "알루텍": ("알루텍",),
 }
 CANONICAL_DEAL_ACTIONS = {
     "acquisition",
@@ -366,6 +369,8 @@ ALIAS_ACTION_OVERRIDES = {
     "nh투자증권초이스증권": "strategic-stake",
     "스펙트라인텔시드투자": "startup-funding",
     "리프트시드투자": "startup-funding",
+    "kai인수전": "acquisition",
+    "케이피티유공개매수": "take-private",
 }
 
 
@@ -409,7 +414,8 @@ def _find_mergeable_cluster(item: ClassifiedItem, clusters: object) -> IssueClus
 
 
 def _should_merge(left: ClassifiedItem, right: ClassifiedItem) -> bool:
-    if left.stage != right.stage:
+    both_deal_stages = left.stage in DEAL_FUZZY_CLUSTER_STAGES and right.stage in DEAL_FUZZY_CLUSTER_STAGES
+    if left.stage != right.stage and not both_deal_stages:
         return False
 
     left_companies = _company_set(left)
@@ -418,7 +424,7 @@ def _should_merge(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     right_tokens = set(_topic_tokens(right.item.title))
     overlap = left_tokens.intersection(right_tokens)
 
-    if left.stage in DEAL_FUZZY_CLUSTER_STAGES:
+    if both_deal_stages:
         return _should_merge_deal_stage(left, right, left_tokens, right_tokens, overlap)
 
     if left.stage not in FUZZY_CLUSTER_STAGES:
@@ -653,6 +659,10 @@ def _known_aliases(normalized: str) -> set[str]:
         aliases.add("스펙트라인텔시드투자")
     if _is_lift_seed_issue(normalized):
         aliases.add("리프트시드투자")
+    if _is_kai_sale_issue(normalized):
+        aliases.add("kai인수전")
+    if _is_kptu_tender_offer_issue(normalized):
+        aliases.add("케이피티유공개매수")
     return aliases
 
 
@@ -725,7 +735,7 @@ def _canonical_event_action(action: str, normalized: str) -> str:
 
 
 def _action_family(action: str) -> str:
-    if action in {"acquisition", "control-transfer", "sale-process"}:
+    if action in {"acquisition", "control-transfer", "sale-process", "failed-deal"}:
         return "ownership-transfer"
     return action
 
@@ -1048,6 +1058,18 @@ def _is_lift_seed_issue(normalized: str) -> bool:
     if "리프트" not in normalized:
         return False
     return any(term in normalized for term in ["시드", "seed", "투자유치", "존스앤로켓", "베트남", "급여선지급"])
+
+
+def _is_kai_sale_issue(normalized: str) -> bool:
+    has_kai = "kai" in normalized or "한국항공우주산업" in normalized
+    if not has_kai:
+        return False
+    return any(term in normalized for term in ["인수전", "인수", "매각", "분할매각", "러브콜"])
+
+
+def _is_kptu_tender_offer_issue(normalized: str) -> bool:
+    has_kptu = "케이피티유" in normalized or "kptu" in normalized
+    return has_kptu and "공개매수" in normalized
 
 
 def _topic_tokens(text: str) -> list[str]:

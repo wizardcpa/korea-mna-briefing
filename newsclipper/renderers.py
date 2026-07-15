@@ -14,17 +14,16 @@ from newsclipper.models import Briefing, ClassifiedItem
 
 
 CROSS_BORDER_SECTION = "해외 PE/크로스보더"
+MA_TRANSACTION_SECTION = "M&A 거래"
 STRATEGIC_INVESTMENT_SECTION = "전략적 투자"
 STARTUP_VC_SECTION = "VC/스타트업 투자"
 DART_SECTION = "OpenDART 공시"
+DEAL_STAGES = {"진행 중 딜/매각설", "확정 딜/공시", "딜 무산/후속"}
 SECTION_ORDER = [
-    "진행 중 딜/매각설",
-    "확정 딜/공시",
-    CROSS_BORDER_SECTION,
+    MA_TRANSACTION_SECTION,
     STRATEGIC_INVESTMENT_SECTION,
     STARTUP_VC_SECTION,
     "공정위/규제",
-    "딜 무산/후속",
     "지배구조/승계",
     "확인 필요",
     DART_SECTION,
@@ -250,10 +249,11 @@ def render_markdown(briefing: Briefing) -> str:
     for sector, count in _sector_counts(briefing.items):
         lines.append(f"- {sector}: {count}건")
     lines.append("")
-    lines.append("## 오늘 꼭 봐야 할 3건")
-    lines.append("")
-    for item in briefing.top_items:
-        lines.extend(_markdown_item(item))
+    if briefing.top_items:
+        lines.append("## 핵심 이슈")
+        lines.append("")
+        for item in briefing.top_items:
+            lines.extend(_markdown_item(item))
     grouped = _group_by_section(briefing.items)
     for section in SECTION_ORDER:
         section_items = grouped.get(section, [])
@@ -271,20 +271,21 @@ def render_telegram(briefing: Briefing) -> str:
     unique_items = [_cluster_primary_item(cluster) for cluster in all_clusters]
     lines: list[str] = []
     lines.append(_tg("오늘의 M&A 브리핑"))
-    lines.append(_tg(f"{_fmt_dt(briefing.generated_at_kst)} KST / 수집 기사 {len(briefing.items)}건 / 고유 이슈 {len(all_clusters)}건"))
+    lines.append(_tg(f"{_fmt_dt(briefing.generated_at_kst)} KST / 수집 기사 {len(briefing.items)}건 / 정제된 고유 이슈 {len(all_clusters)}건"))
     sector_text = ", ".join(f"{sector} {count}" for sector, count in _sector_counts(unique_items)[:4])
     if sector_text:
         lines.append(_tg(f"섹터: {sector_text}"))
     dart_text = _dart_status_text(briefing)
     if dart_text:
         lines.append(_tg(dart_text))
-    lines.append(_tg("유사 기사는 같은 이슈로 묶어 표시"))
-    lines.append("")
-    lines.append(f"<b>{_tg('[핵심 3건]')}</b>")
+    lines.append(_tg("동일 거래는 한 번만 표시"))
     top_clusters = _top_issue_clusters(briefing.top_items, all_clusters)
-    for idx, cluster in enumerate(top_clusters, 1):
-        lines.extend(_telegram_cluster_lines(cluster, idx=idx, include_stage=True))
-    lines.append("")
+    if top_clusters:
+        lines.append("")
+        lines.append(f"<b>{_tg('[핵심 이슈]')}</b>")
+        for idx, cluster in enumerate(top_clusters, 1):
+            lines.extend(_telegram_cluster_lines(cluster, idx=idx, include_stage=True))
+        lines.append("")
     top_cluster_ids = {id(cluster) for cluster in top_clusters}
     section_clusters: dict[str, list[IssueCluster]] = defaultdict(list)
     for cluster in all_clusters:
@@ -299,7 +300,7 @@ def render_telegram(briefing: Briefing) -> str:
             continue
         lines.append(f"<b>{_tg(f'[{section}]')}</b>")
         for idx, cluster in enumerate(clusters[:TELEGRAM_SECTION_LIMIT], 1):
-            lines.extend(_telegram_cluster_lines(cluster, idx=idx, include_stage=section in {CROSS_BORDER_SECTION, DART_SECTION}))
+            lines.extend(_telegram_cluster_lines(cluster, idx=idx, include_stage=section in {MA_TRANSACTION_SECTION, DART_SECTION}))
         if len(clusters) > TELEGRAM_SECTION_LIMIT:
             lines.append(_tg(f"... 외 {len(clusters) - TELEGRAM_SECTION_LIMIT}개 이슈"))
         lines.append("")
@@ -399,7 +400,14 @@ def _markdown_item(item: ClassifiedItem) -> list[str]:
 
 def _html_card(item: ClassifiedItem) -> str:
     display_section = _display_section(item)
-    tags = [display_section, item.stage, item.sector, f"신뢰도 {item.confidence}"] if display_section != item.stage else [item.stage, item.sector, f"신뢰도 {item.confidence}"]
+    tags = [display_section]
+    if item.stage in DEAL_STAGES or item.item.origin == "dart":
+        tags.append(_transaction_status_label(item))
+    elif display_section != item.stage:
+        tags.append(item.stage)
+    if _is_cross_border_item(item):
+        tags.append("크로스보더")
+    tags.extend([item.sector, f"신뢰도 {item.confidence}"])
     if item.needs_review:
         tags.append("확인 필요")
     tag_html = "".join(f"<span class=\"tag\">{html.escape(tag)}</span>" for tag in tags)
@@ -444,7 +452,8 @@ def _telegram_cluster_lines(cluster: IssueCluster, idx: int, include_stage: bool
     lines = lines[:-1]
     lines.append(_tg(f"- 유사 보도 {len(extras)}건"))
     for extra in extras[:TELEGRAM_SIMILAR_LINK_LIMIT]:
-        lines.append(_tg(f"  추가: {extra.item.title} ({extra.item.source})"))
+        prefix = "관련 공시" if extra.item.origin == "dart" else "추가"
+        lines.append(_tg(f"  {prefix}: {extra.item.title} ({extra.item.source})"))
         lines.append(_tg(f"  {extra.item.url}"))
     lines.append("")
     return lines
@@ -481,11 +490,18 @@ def _same_cluster_item(left: ClassifiedItem, right: ClassifiedItem) -> bool:
 
 
 def _cluster_primary_item(cluster: IssueCluster) -> ClassifiedItem:
-    return max(cluster.items, key=_cluster_item_sort_key)
+    news_items = [item for item in cluster.items if item.item.origin != "dart"]
+    return max(news_items or cluster.items, key=_cluster_item_sort_key)
 
 
-def _cluster_sort_key(cluster: IssueCluster) -> tuple[bool, int, int, datetime]:
-    return _cluster_item_sort_key(_cluster_primary_item(cluster))
+def _cluster_sort_key(cluster: IssueCluster) -> tuple[int, bool, int, int, datetime]:
+    primary = _cluster_primary_item(cluster)
+    stage_priority = {
+        "진행 중 딜/매각설": 3,
+        "확정 딜/공시": 2,
+        "딜 무산/후속": 1,
+    }.get(primary.stage, 0)
+    return (stage_priority, *_cluster_item_sort_key(primary))
 
 
 def _cluster_item_sort_key(item: ClassifiedItem) -> tuple[bool, int, int, datetime]:
@@ -587,18 +603,53 @@ def _item_key(item: ClassifiedItem) -> str:
 
 
 def _telegram_stage_parts(item: ClassifiedItem) -> list[str]:
-    display_section = _display_section(item)
-    if display_section != item.stage:
-        return [display_section, item.stage]
-    return [item.stage]
+    parts: list[str] = []
+    if item.stage in DEAL_STAGES or item.item.origin == "dart":
+        parts.append(_transaction_status_label(item))
+    elif _display_section(item) != item.stage:
+        parts.append(item.stage)
+    if _is_cross_border_item(item):
+        parts.append("크로스보더")
+    return parts
 
 
 def display_section(item: ClassifiedItem) -> str:
     if item.item.origin == "dart":
         return DART_SECTION
-    if _is_cross_border_item(item):
-        return CROSS_BORDER_SECTION
+    if item.stage in DEAL_STAGES:
+        return MA_TRANSACTION_SECTION
     return item.stage
+
+
+def _transaction_status_label(item: ClassifiedItem) -> str:
+    title = item.item.title.lower()
+    text = f"{item.item.title} {item.item.raw_snippet}".lower()
+    status_terms = [
+        ("무산·철회", ["무산", "불발", "철회", "취소", "결렬", "중단"]),
+        ("거래 종결", ["인수 완료", "거래 종결", "잔금 완납", "대금 완납", "클로징"]),
+        ("계약 체결", ["본계약", "spa 체결", "인수 계약", "주식양수도계약"]),
+        ("공개매수", ["공개매수"]),
+        ("우선협상", ["우선협상대상자", "우협"]),
+        ("본입찰", ["본입찰"]),
+        ("예비입찰", ["예비입찰"]),
+        ("실사", ["실사 착수", "실사 돌입", "본실사"]),
+        ("매각 MOU", ["매각 mou", "매각 양해각서"]),
+        ("회생매각", ["공개 m&a", "공개매각", "스토킹호스"]),
+        ("매각 추진", ["매각 추진", "매각 검토", "매각설"]),
+        ("인수 추진", ["인수 추진", "인수 검토", "인수전"]),
+        ("합병 결정", ["합병 결정", "회사합병결정", "흡수합병"]),
+    ]
+    for label, terms in status_terms:
+        if any(term in title for term in terms):
+            return label
+    for label, terms in status_terms:
+        if any(term in text for term in terms):
+            return label
+    if item.stage == "딜 무산/후속":
+        return "무산·철회"
+    if item.stage == "진행 중 딜/매각설":
+        return "진행 중"
+    return "확정"
 
 
 def _display_section(item: ClassifiedItem) -> str:
