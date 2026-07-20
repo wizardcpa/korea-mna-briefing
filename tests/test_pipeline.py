@@ -3,15 +3,16 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from newsclipper.cli import _resolve_output_dir, _resolve_since_hours
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries
+from newsclipper.issues import cluster_items
 from newsclipper.models import Briefing, NewsItem
-from newsclipper.pipeline import run_pipeline
-from newsclipper.renderers import render_telegram
+from newsclipper.pipeline import _date_from_article_url, run_pipeline
+from newsclipper.renderers import display_section, render_telegram
 
 
 class PipelineTest(unittest.TestCase):
@@ -699,6 +700,232 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(top_sections.count("공정위/규제"), 1)
         self.assertIn("확정 딜/공시", top_sections)
         self.assertIn("전략적 투자", top_sections)
+
+    def test_top_items_are_all_transactions_when_three_deals_exist(self) -> None:
+        news = [
+            NewsItem(
+                title="세진산업, 미래로지스 매각 예비입찰 실시",
+                url="https://example.com/deal-a",
+                source="example.com",
+                raw_snippet="세진산업이 미래로지스 매각 예비입찰을 진행한다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="한빛그룹, 온누리테크 지분 전량 인수 계약 체결",
+                url="https://example.com/deal-b",
+                source="example.com",
+                raw_snippet="한빛그룹이 온누리테크 지분 전량을 인수한다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="동해PE, 새봄식품 매각 본입찰 실시",
+                url="https://example.com/deal-c",
+                source="example.com",
+                raw_snippet="새봄식품 매각 본입찰에 동해PE가 참여했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="대명전자, 로봇 스타트업에 전략적 지분 투자",
+                url="https://example.com/strategic-extra",
+                source="example.com",
+                raw_snippet="경영권 변동 없는 소수지분 투자다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="새싹AI, 시리즈A 100억원 투자 유치",
+                url="https://example.com/vc-extra",
+                source="example.com",
+                raw_snippet="국내 스타트업 새싹AI가 벤처캐피탈로부터 시리즈A 투자를 유치했다.",
+                origin="naver_news",
+            ),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            from unittest.mock import patch
+
+            with patch("newsclipper.pipeline.collect_live_items", return_value=news):
+                briefing, _ = run_pipeline(mode="live", out_dir=Path(tmp), since_hours=24)
+
+        self.assertEqual(len(briefing.top_items), 3)
+        self.assertTrue(all(display_section(item) == "M&A 거래" for item in briefing.top_items))
+
+    def test_regulatory_and_governance_share_one_section_with_subtags(self) -> None:
+        queries = load_queries()
+        items = [
+            NewsItem(
+                title="공정위, 한빛산업-미래로지스 기업결합 심사 착수",
+                url="https://example.com/regulatory",
+                source="example.com",
+                raw_snippet="공정위가 양사의 기업결합 심사를 시작했다.",
+                origin="naver_news",
+                metadata={"companies": ["한빛산업", "미래로지스"]},
+            ),
+            NewsItem(
+                title="빙그레, 오너 2세 중심 승계 구도 재편",
+                url="https://example.com/governance",
+                source="example.com",
+                raw_snippet="빙그레 지배구조와 경영권 승계 변화에 대한 기사다.",
+                origin="naver_news",
+                metadata={"companies": ["빙그레"]},
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in items]
+        briefing = Briefing(generated_at=datetime(2026, 7, 20, 8, tzinfo=timezone.utc), items=classified, top_items=[])
+        text = render_telegram(briefing)
+
+        self.assertEqual(text.count("<b>[규제·지배구조]</b>"), 1)
+        self.assertNotIn("<b>[공정위/규제]</b>", text)
+        self.assertNotIn("<b>[지배구조/승계]</b>", text)
+        self.assertIn("[기업결합 심사]", text)
+        self.assertIn("[승계]", text)
+
+    def test_regulatory_governance_section_is_limited_to_four_issues(self) -> None:
+        queries = load_queries()
+        items = [
+            NewsItem(
+                title=f"{company}, 오너 2세 승계 구도 재편",
+                url=f"https://example.com/governance-{index}",
+                source="example.com",
+                raw_snippet=f"{company} 지배구조와 경영권 승계 변화에 대한 기사다.",
+                origin="naver_news",
+                metadata={"companies": [company]},
+            )
+            for index, company in enumerate(["가온그룹", "나래그룹", "다온그룹", "라온그룹", "마루그룹"], 1)
+        ]
+        classified = [classify_item(item, queries) for item in items]
+        briefing = Briefing(generated_at=datetime(2026, 7, 20, 8, tzinfo=timezone.utc), items=classified, top_items=[])
+        text = render_telegram(briefing)
+
+        self.assertEqual(text.count("https://example.com/governance-"), 4)
+        self.assertIn("... 외 1개 이슈", text)
+
+    def test_deal_specific_regulatory_news_is_attached_to_ma_transaction(self) -> None:
+        queries = load_queries()
+        items = [
+            NewsItem(
+                title="한빛산업, 미래로지스 지분 전량 인수 계약 체결",
+                url="https://example.com/deal-main",
+                source="example.com",
+                raw_snippet="한빛산업이 미래로지스 지분 전량을 인수한다.",
+                origin="naver_news",
+                metadata={"companies": ["한빛산업", "미래로지스"]},
+            ),
+            NewsItem(
+                title="공정위, 한빛산업의 미래로지스 인수 기업결합 승인",
+                url="https://example.com/deal-regulatory",
+                source="example2.com",
+                raw_snippet="공정위가 한빛산업과 미래로지스의 기업결합을 승인했다.",
+                origin="naver_news",
+                metadata={"companies": ["한빛산업", "미래로지스"]},
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in items]
+        briefing = Briefing(generated_at=datetime(2026, 7, 20, 8, tzinfo=timezone.utc), items=classified, top_items=[])
+        text = render_telegram(briefing)
+
+        self.assertEqual(len(cluster_items(classified)), 1)
+        self.assertIn("<b>[M&amp;A 거래]</b>", text)
+        self.assertNotIn("<b>[규제·지배구조]</b>", text)
+        self.assertIn("유사 보도 1건", text)
+
+    def test_generic_mandatory_tender_offer_policy_is_not_a_deal_item(self) -> None:
+        item = NewsItem(
+            title="의무공개매수제 도입, 자본시장법 개정 필요",
+            url="https://example.com/policy",
+            source="example.com",
+            raw_snippet="일반적인 제도 도입 방향과 입법 과제를 설명했다.",
+            origin="naver_news",
+        )
+        classified = classify_item(item, load_queries())
+
+        self.assertFalse(is_relevant(item, classified))
+
+    def test_article_url_uses_earliest_embedded_publication_date(self) -> None:
+        url = "https://example.com/news/2026/07/20/2026070302161916551?ud=20260703120000"
+
+        self.assertEqual(_date_from_article_url(url), date(2026, 7, 3))
+
+    def test_funding_clusters_use_investee_not_mentioned_financial_group(self) -> None:
+        queries = load_queries()
+        items = [
+            NewsItem(
+                title="홀리데이로보틱스, 100억원 시리즈A 투자 유치",
+                url="https://example.com/holiday",
+                source="example.com",
+                raw_snippet="한국투자파트너스가 투자자로 참여했다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="새싹바이오, 50억원 시리즈A 투자 유치",
+                url="https://example.com/sprout",
+                source="example.com",
+                raw_snippet="한국투자파트너스가 투자자로 참여했다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in items]
+
+        self.assertEqual(len(cluster_items(classified)), 2)
+
+    def test_startup_support_program_is_not_reported_as_completed_funding(self) -> None:
+        item = NewsItem(
+            title="경기도, 스타트업 투자유치 지원 프로그램 확대",
+            url="https://example.com/support",
+            source="example.com",
+            raw_snippet="유망기업 육성과 투자유치 역량 강화를 위한 업무협약을 체결했다.",
+            origin="naver_news",
+        )
+        classified = classify_item(item, load_queries())
+
+        self.assertFalse(is_relevant(item, classified))
+
+    def test_boston_dynamics_existing_holder_articles_are_one_strategic_issue(self) -> None:
+        queries = load_queries()
+        items = [
+            NewsItem(
+                title="정의선, 보스턴다이나믹스에 2000억원 추가 투자",
+                url="https://example.com/boston-a",
+                source="example.com",
+                raw_snippet="현대차그룹 기존 주주의 지분 확대를 위한 추가 투자다.",
+                origin="naver_news",
+            ),
+            NewsItem(
+                title="현대차그룹, 보스턴다이나믹스 지분 확대",
+                url="https://example.com/boston-b",
+                source="example2.com",
+                raw_snippet="유상증자 참여를 통해 추가 투자를 집행한다.",
+                origin="naver_news",
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in items]
+
+        self.assertEqual({item.stage for item in classified}, {"전략적 투자"})
+        self.assertEqual(len(cluster_items(classified)), 1)
+
+    def test_primary_dart_transaction_filing_beats_supporting_opinion(self) -> None:
+        queries = load_queries()
+        items = [
+            NewsItem(
+                title="가비아 - 공개매수에대한의견표명서",
+                url="https://dart.fss.or.kr/opinion",
+                source="OpenDART",
+                raw_snippet="가비아 공개매수 관련 의견표명서다.",
+                origin="dart",
+                metadata={"companies": ["가비아"]},
+            ),
+            NewsItem(
+                title="가비아 - 공개매수신고서",
+                url="https://dart.fss.or.kr/report",
+                source="OpenDART",
+                raw_snippet="가비아 공개매수 거래의 본 신고서다.",
+                origin="dart",
+                metadata={"companies": ["가비아"]},
+            ),
+        ]
+        classified = [classify_item(item, queries) for item in items]
+        clusters = cluster_items(classified)
+
+        self.assertEqual(len(clusters), 1)
+        self.assertIn("공개매수신고서", clusters[0].representative.item.title)
 
     def test_telegram_displays_dart_collection_status(self) -> None:
         briefing = Briefing(

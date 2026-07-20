@@ -1174,7 +1174,8 @@ class BriefingRegressionTest(unittest.TestCase):
         self.assertEqual({item.stage for item in classified}, {"공정위/규제"})
         briefing = Briefing(generated_at=datetime(2026, 7, 7, 8, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
-        self.assertIn("<b>[공정위/규제]</b>", text)
+        self.assertIn("<b>[규제·지배구조]</b>", text)
+        self.assertIn("[기업결합 심사]", text)
         self.assertNotIn("<b>[확정 딜/공시]</b>", text)
         self.assertIn("유사 보도 1건", text)
 

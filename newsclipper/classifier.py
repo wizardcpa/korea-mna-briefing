@@ -10,6 +10,7 @@ from newsclipper.models import ClassifiedItem, NewsItem
 DEFAULT_STAGE = "확인 필요"
 DEFAULT_SECTOR = "기타"
 FAILED_DEAL_STAGE = "딜 무산/후속"
+REGULATORY_STAGE = "공정위/규제"
 GOVERNANCE_STAGE = "지배구조/승계"
 STRATEGIC_INVESTMENT_STAGE = "전략적 투자"
 STARTUP_VC_STAGE = "VC/스타트업 투자"
@@ -108,6 +109,7 @@ GOVERNANCE_TERMS = [
     "최대주주",
 ]
 EDITORIAL_TERMS = ["사설", "칼럼", "기고", "오피니언"]
+KNOWN_FOREIGN_STARTUP_TERMS = {"테라퍼마", "terra firma"}
 STRONG_TRANSACTION_PHRASES = [
     "M&A",
     "경영권 인수",
@@ -546,6 +548,8 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if _is_generic_post_deal_analysis_noise(title):
         return False
+    if _is_generic_regulatory_policy_noise(title):
+        return False
     if _is_overseas_startup_valuation_noise(text):
         return False
     if _is_entertainment_story_noise(text):
@@ -576,7 +580,7 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return _has_event_level_transaction_signal(title, text)
     if _has_strong_transaction_signal(title):
         return True
-    if classified.stage == "공정위/규제":
+    if classified.stage == REGULATORY_STAGE:
         return _has_regulatory_deal_signal(text, title=title)
     if classified.stage == STARTUP_VC_STAGE:
         return _has_startup_vc_signal(item, text)
@@ -598,7 +602,7 @@ def make_summary(item: NewsItem, stage: str) -> str:
         return f"인수, 합병, 매각이 무산됐거나 후속 모니터링이 필요한 항목입니다: {base}"
     if stage == STARTUP_VC_STAGE:
         return f"VC, CVC, 스타트업 투자유치 또는 IPO 관점에서 확인할 항목입니다: {base}"
-    if stage == "공정위/규제":
+    if stage == REGULATORY_STAGE:
         return f"기업결합 심사 또는 규제 변화와 연결된 항목입니다: {base}"
     if stage == STRATEGIC_INVESTMENT_STAGE:
         return f"경영권 이전은 아니지만 전략적 지분 투자 관점에서 확인할 항목입니다: {base}"
@@ -612,7 +616,9 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     if origin == "dart":
         return "확정 딜/공시", ["공시"]
     if _is_primary_naver_dunamu_regulatory_article(title, text):
-        return "공정위/규제", ["네이버-두나무"]
+        return REGULATORY_STAGE, ["네이버-두나무"]
+    if _is_boston_dynamics_existing_holder_investment(text):
+        return STRATEGIC_INVESTMENT_STAGE, ["기존 주주 추가 투자"]
     if has_exclude_signal and not _has_strong_transaction_signal(text):
         return DEFAULT_STAGE, []
 
@@ -629,6 +635,11 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     if _is_post_deal_followup(title, text):
         return FAILED_DEAL_STAGE, ["후속"]
 
+    if "공정위" in title or "기업결합" in title:
+        matches = _matched_keywords(text, _stage_keywords(stage_keywords, REGULATORY_STAGE))
+        if matches and _has_regulatory_deal_signal(text, title=title):
+            return REGULATORY_STAGE, matches
+
     if _is_confirmed_merger_signal(title):
         return "확정 딜/공시", ["합병"]
 
@@ -640,11 +651,6 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
         return GOVERNANCE_STAGE, ["최대주주 지분 확대"]
     if governance_matches and not _has_strong_transaction_signal(title):
         return GOVERNANCE_STAGE, governance_matches
-
-    if "공정위" in title or "기업결합" in title:
-        matches = _matched_keywords(text, _stage_keywords(stage_keywords, "공정위/규제"))
-        if matches:
-            return "공정위/규제", matches
 
     if _is_take_private_tender_offer(text):
         return "확정 딜/공시", ["공개매수"]
@@ -674,7 +680,7 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
 
     for stage, keywords in stage_keywords.items():
         normalized_stage = _normalize_stage_label(stage)
-        if normalized_stage in {"공정위/규제", STRATEGIC_INVESTMENT_STAGE, STARTUP_VC_STAGE}:
+        if normalized_stage in {REGULATORY_STAGE, STRATEGIC_INVESTMENT_STAGE, STARTUP_VC_STAGE}:
             continue
         matches = _matched_keywords(text, keywords)
         if normalized_stage == "확정 딜/공시" and not _has_strong_transaction_signal(text):
@@ -734,7 +740,7 @@ def _score_item(item: NewsItem, stage: str, risk_tags: list[str]) -> int:
         score += 35
     if stage == "확정 딜/공시":
         score += 25
-    elif stage == "공정위/규제":
+    elif stage == REGULATORY_STAGE:
         score += 20
     elif stage == "진행 중 딜/매각설":
         score += 12
@@ -784,7 +790,7 @@ def _confidence(item: NewsItem, stage: str, risk_tags: list[str]) -> str:
     if not _has_strong_transaction_signal(f"{item.title} {item.raw_snippet}"):
         return "보통" if stage != DEFAULT_STAGE else "낮음"
     confirmed_title_terms = ["완료", "계약 체결", "본계약", "거래 종결", "대금 완납", "잔금 완납", "공개매수", "합병 결정", "기업결합 승인"]
-    if stage in {"공정위/규제", "확정 딜/공시"} and not risk_tags and any(term in item.title for term in confirmed_title_terms):
+    if stage in {REGULATORY_STAGE, "확정 딜/공시"} and not risk_tags and any(term in item.title for term in confirmed_title_terms):
         return "높음"
     if any(tag in risk_tags for tag in ["가능성", "알려졌다", "전해졌다", "루머"]):
         return "낮음"
@@ -835,6 +841,8 @@ def _has_startup_vc_text_signal(text: str, title: str | None = None) -> bool:
     if _is_startup_partnership_or_business_noise(text):
         return False
     if _is_public_investment_attraction_noise(headline, text):
+        return False
+    if _is_startup_support_program_noise(text):
         return False
     if _has_startup_funding_signal(text):
         return not _is_foreign_startup_funding_noise(text)
@@ -1291,6 +1299,38 @@ def _is_non_ma_capital_market_or_advice(title: str) -> bool:
     return False
 
 
+def _is_generic_regulatory_policy_noise(title: str) -> bool:
+    lowered = title.lower()
+    policy_terms = [
+        "의무공개매수제",
+        "의무 공개매수제",
+        "의무공개매수 제도",
+        "제도 도입",
+        "제도 개선",
+        "정책 제언",
+        "자본시장법 개정",
+        "입법 과제",
+        "법안 발의",
+        "시행령 개정",
+    ]
+    if not any(term in lowered for term in policy_terms):
+        return False
+    concrete_outcome_terms = [
+        "기업결합 승인",
+        "기업결합 불허",
+        "조건부 승인",
+        "인수 승인",
+        "합병 승인",
+        "본입찰",
+        "예비입찰",
+        "우선협상",
+        "실사 착수",
+        "계약 체결",
+        "거래 종결",
+    ]
+    return not any(term in lowered for term in concrete_outcome_terms)
+
+
 def _is_distress_without_active_sale(title: str) -> bool:
     lowered = title.lower()
     if not any(term in lowered for term in DISTRESS_TERMS):
@@ -1413,6 +1453,8 @@ def _is_startup_market_commentary_noise(text: str) -> bool:
 
 def _is_foreign_startup_funding_noise(text: str) -> bool:
     lowered = text.lower()
+    if any(term in lowered for term in KNOWN_FOREIGN_STARTUP_TERMS):
+        return not any(term.lower() in lowered for term in KOREAN_CONTEXT_TERMS)
     foreign_terms = [
         "미국",
         "美",
@@ -1440,6 +1482,51 @@ def _is_foreign_startup_funding_noise(text: str) -> bool:
     if any(term.lower() in lowered for term in KOREAN_CONTEXT_TERMS):
         return False
     return True
+
+
+def _is_startup_support_program_noise(text: str) -> bool:
+    lowered = text.lower()
+    support_terms = [
+        "투자유치 지원",
+        "투자 유치 지원",
+        "투자유치를 지원",
+        "투자 유치를 지원",
+        "투자유치 역량",
+        "투자유치 프로그램",
+        "투자유치 설명회",
+        "투자유치 상담",
+        "투자 연계 지원",
+        "창업 지원",
+        "스타트업 육성",
+        "기업 육성",
+        "보육 프로그램",
+        "데모데이",
+        "업무협약",
+    ]
+    if not any(term in lowered for term in support_terms):
+        return False
+    completed_funding_terms = [
+        "투자를 유치했다",
+        "투자 유치 완료",
+        "투자유치 완료",
+        "투자받았다",
+        "투자를 받았다",
+        "억원 투자 유치",
+        "억 원 투자 유치",
+        "시리즈a 투자 유치",
+        "시리즈b 투자 유치",
+        "시리즈c 투자 유치",
+        "시드 투자 유치",
+    ]
+    return not any(term in lowered for term in completed_funding_terms)
+
+
+def _is_boston_dynamics_existing_holder_investment(text: str) -> bool:
+    lowered = text.lower()
+    has_investee = "보스턴다이나믹스" in lowered or "boston dynamics" in lowered
+    has_holder = any(term in lowered for term in ["현대차", "현대자동차", "정의선"])
+    has_investment = any(term in lowered for term in ["추가 투자", "추가투자", "지분 확대", "지분 늘", "유상증자 참여"])
+    return has_investee and has_holder and has_investment
 
 
 def _is_public_investment_attraction_noise(title: str, text: str) -> bool:

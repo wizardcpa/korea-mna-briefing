@@ -64,6 +64,18 @@ SOURCE_QUALITY_BONUS = {
     "newsis.com": 14,
     "dart.fss.or.kr": 20,
 }
+DART_PRIMARY_FILING_TERMS = {
+    "주요사항보고서",
+    "증권신고서",
+    "공개매수신고서",
+    "합병등종료보고서",
+}
+DART_SECONDARY_FILING_TERMS = {
+    "의견표명서",
+    "설명서",
+    "의결권대리행사권유",
+    "참고서류",
+}
 
 
 def representative_sort_key(item: ClassifiedItem) -> tuple[bool, int, int, datetime]:
@@ -95,6 +107,11 @@ def representative_quality(item: ClassifiedItem) -> int:
 
     if any(term.lower() in title for term in WEAK_REPRESENTATIVE_TERMS):
         score -= 30
+    if item.item.origin == "dart":
+        if any(term.lower() in title for term in DART_PRIMARY_FILING_TERMS):
+            score += 24
+        if any(term.lower() in title for term in DART_SECONDARY_FILING_TERMS):
+            score -= 18
     source = item.item.source.lower()
     score += max((bonus for domain, bonus in SOURCE_QUALITY_BONUS.items() if source == domain or source.endswith("." + domain)), default=0)
     if "?" in item.item.title or any(term in title for term in ["관련?", "왜?", "왜 "]):

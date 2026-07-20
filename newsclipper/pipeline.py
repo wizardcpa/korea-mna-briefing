@@ -11,7 +11,14 @@ from newsclipper.dedupe import dedupe_items
 from newsclipper.issues import IssueCluster, cluster_items, issue_key
 from newsclipper.item_quality import representative_sort_key
 from newsclipper.models import Briefing, NewsItem
-from newsclipper.renderers import display_section, write_outputs
+from newsclipper.renderers import (
+    MA_TRANSACTION_SECTION,
+    REGULATORY_GOVERNANCE_SECTION,
+    STARTUP_VC_SECTION,
+    STRATEGIC_INVESTMENT_SECTION,
+    display_section,
+    write_outputs,
+)
 from newsclipper.sample_data import sample_items
 from newsclipper.sources.dart import DartClient
 from newsclipper.sources.direct import DirectSourceClient
@@ -141,17 +148,17 @@ def _date_from_article_url(url: str) -> date | None:
     patterns = [
         r"/(20\d{2})/(\d{2})/(\d{2})(?:/|$)",
         r"/(?:article|view)/(20\d{2})(\d{2})(\d{2})\d*",
-        r"[?&](?:key|date)=(20\d{2})(\d{2})(\d{2})\d*",
+        r"[?&](?:key|date|ud)=(20\d{2})(\d{2})(\d{2})\d*",
+        r"/(20\d{2})(\d{2})(\d{2})\d{6,}(?:[/?&_.-]|$)",
     ]
+    dates: list[date] = []
     for pattern in patterns:
-        match = re.search(pattern, url, flags=re.IGNORECASE)
-        if not match:
-            continue
-        try:
-            return date(int(match.group(1)), int(match.group(2)), int(match.group(3)))
-        except ValueError:
-            continue
-    return None
+        for match in re.finditer(pattern, url, flags=re.IGNORECASE):
+            try:
+                dates.append(date(int(match.group(1)), int(match.group(2)), int(match.group(3))))
+            except ValueError:
+                continue
+    return min(dates) if dates else None
 
 
 def _select_top_items(items: list, top_count: int) -> list:
@@ -160,16 +167,25 @@ def _select_top_items(items: list, top_count: int) -> list:
     candidates = [_cluster_primary_item(cluster) for cluster in cluster_items(items)]
     selected = []
     selected_keys: set[str] = set()
-    section_caps = {"공정위/규제": 1, "지배구조/승계": 1}
+    section_caps = {REGULATORY_GOVERNANCE_SECTION: 1}
     section_counts: dict[str, int] = {}
-    preferred_sections = ["M&A 거래", "전략적 투자", "VC/스타트업 투자"]
+    preferred_sections = [MA_TRANSACTION_SECTION, STRATEGIC_INVESTMENT_SECTION, STARTUP_VC_SECTION]
 
-    for section in preferred_sections:
+    # The briefing is M&A-first: use every eligible transaction before filling
+    # remaining slots with minority investments or startup financing.
+    for candidate in candidates:
+        if len(selected) >= top_count:
+            return selected
+        if display_section(candidate) != MA_TRANSACTION_SECTION or not _is_top_item_candidate(candidate):
+            continue
+        _append_top_item(selected, selected_keys, section_counts, candidate)
+
+    for section in preferred_sections[1:]:
+        if len(selected) >= top_count:
+            return selected
         candidate = _first_available(candidates, selected_keys, section=section, section_counts=section_counts, section_caps=section_caps)
         if candidate:
             _append_top_item(selected, selected_keys, section_counts, candidate)
-            if len(selected) >= top_count:
-                return selected
 
     for item in candidates:
         if len(selected) >= top_count:
@@ -217,14 +233,13 @@ def _is_top_item_candidate(item) -> bool:
     section = display_section(item)
     text = f"{item.item.title} {item.item.raw_snippet}".lower()
     title = item.item.title.lower()
-    if section == "전략적 투자":
+    if section == STRATEGIC_INVESTMENT_SECTION:
         return any(term in title for term in ["전략적 투자", "지분 투자", "추가 투자", "추가투자", "소수지분", "1대주주", "1대 주주"])
-    if section == "VC/스타트업 투자":
+    if section == STARTUP_VC_SECTION:
         return any(term in text for term in ["투자유치", "투자 유치", "시리즈", "series", "프리ipo", "pre-ipo", "스팩합병", "상장예비심사", "기업공개", "ipo"])
-    if section == "공정위/규제":
-        return item.score >= 60 and any(term in title for term in ["기업결합", "공정위"])
-    if section == "지배구조/승계":
-        return item.score >= 70 and any(term in title for term in ["경영권", "지분", "주주행동", "행동주의", "승계"])
+    if section == REGULATORY_GOVERNANCE_SECTION:
+        decisive_regulatory_terms = ["기업결합 승인", "기업결합 불허", "조건부 승인", "인수 승인", "합병 승인"]
+        return item.stage == "공정위/규제" and item.score >= 60 and any(term in title for term in decisive_regulatory_terms)
     return True
 
 
@@ -234,7 +249,8 @@ def _item_key(item) -> str:
 
 def _cluster_primary_item(cluster: IssueCluster):
     news_items = [item for item in cluster.items if item.item.origin != "dart"]
-    return max(news_items or cluster.items, key=_cluster_item_sort_key)
+    deal_news_items = [item for item in news_items if display_section(item) == MA_TRANSACTION_SECTION]
+    return max(deal_news_items or news_items or cluster.items, key=_cluster_item_sort_key)
 
 
 def _cluster_item_sort_key(item):

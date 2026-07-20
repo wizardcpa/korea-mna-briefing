@@ -17,19 +17,27 @@ CROSS_BORDER_SECTION = "해외 PE/크로스보더"
 MA_TRANSACTION_SECTION = "M&A 거래"
 STRATEGIC_INVESTMENT_SECTION = "전략적 투자"
 STARTUP_VC_SECTION = "VC/스타트업 투자"
+REGULATORY_GOVERNANCE_SECTION = "규제·지배구조"
 DART_SECTION = "OpenDART 공시"
 DEAL_STAGES = {"진행 중 딜/매각설", "확정 딜/공시", "딜 무산/후속"}
+REGULATORY_GOVERNANCE_STAGES = {"공정위/규제", "지배구조/승계"}
 SECTION_ORDER = [
     MA_TRANSACTION_SECTION,
     STRATEGIC_INVESTMENT_SECTION,
     STARTUP_VC_SECTION,
-    "공정위/규제",
-    "지배구조/승계",
+    REGULATORY_GOVERNANCE_SECTION,
     "확인 필요",
     DART_SECTION,
 ]
 KST = timezone(timedelta(hours=9))
-TELEGRAM_SECTION_LIMIT = 10
+TELEGRAM_SECTION_LIMITS = {
+    MA_TRANSACTION_SECTION: 15,
+    STRATEGIC_INVESTMENT_SECTION: 5,
+    STARTUP_VC_SECTION: 6,
+    REGULATORY_GOVERNANCE_SECTION: 4,
+    "확인 필요": 3,
+    DART_SECTION: 8,
+}
 TELEGRAM_SIMILAR_LINK_LIMIT = 3
 TITLE_TOKEN_RE = re.compile(r"[가-힣A-Za-z0-9&]+")
 TOPIC_STOPWORDS = {
@@ -253,7 +261,7 @@ def render_markdown(briefing: Briefing) -> str:
         lines.append("")
         for item in briefing.top_items:
             lines.extend(_markdown_item(item))
-    grouped = _group_by_section(briefing.items)
+    grouped = _group_by_section(_body_representatives(briefing))
     for section in SECTION_ORDER:
         section_items = grouped.get(section, [])
         if not section_items:
@@ -297,17 +305,18 @@ def render_telegram(briefing: Briefing) -> str:
         clusters = section_clusters.get(section, [])
         if not clusters:
             continue
+        section_limit = TELEGRAM_SECTION_LIMITS.get(section, 10)
         lines.append(f"<b>{_tg(f'[{section}]')}</b>")
-        for idx, cluster in enumerate(clusters[:TELEGRAM_SECTION_LIMIT], 1):
-            lines.extend(_telegram_cluster_lines(cluster, idx=idx, include_stage=section in {MA_TRANSACTION_SECTION, DART_SECTION}))
-        if len(clusters) > TELEGRAM_SECTION_LIMIT:
-            lines.append(_tg(f"... 외 {len(clusters) - TELEGRAM_SECTION_LIMIT}개 이슈"))
+        for idx, cluster in enumerate(clusters[:section_limit], 1):
+            lines.extend(_telegram_cluster_lines(cluster, idx=idx, include_stage=True))
+        if len(clusters) > section_limit:
+            lines.append(_tg(f"... 외 {len(clusters) - section_limit}개 이슈"))
         lines.append("")
     return "\n".join(lines).strip() + "\n"
 
 
 def render_html(briefing: Briefing) -> str:
-    grouped = _group_by_section(briefing.items)
+    grouped = _group_by_section(_body_representatives(briefing))
     body_sections: list[str] = []
     for section in SECTION_ORDER:
         section_items = grouped.get(section, [])
@@ -423,13 +432,18 @@ def _html_card(item: ClassifiedItem) -> str:
 def _telegram_item_lines(item: ClassifiedItem, idx: int, include_stage: bool) -> list[str]:
     companies = _companies(item)
     meta_parts = []
-    if include_stage:
-        meta_parts.extend(_telegram_stage_parts(item))
-    meta_parts.extend([item.sector, f"출처 {item.item.source}"])
-    if companies:
+    meta_parts.extend(_telegram_stage_parts(item))
+    meta_parts.append(item.sector)
+    amount = _transaction_amount(item)
+    if amount:
+        meta_parts.append(amount)
+    meta_parts.append(f"출처 {item.item.source}")
+    if companies and not _title_contains_company(item, companies):
         meta_parts.append(f"관련 {companies}")
+    title_tag = _telegram_title_tag(item) if include_stage else ""
+    title = f"[{title_tag}] {item.item.title}" if title_tag else item.item.title
     return [
-        _tg(f"{idx}. {item.item.title}"),
+        _tg(f"{idx}. {title}"),
         _tg("- " + " | ".join(meta_parts)),
         _tg(item.item.url),
         "",
@@ -474,6 +488,17 @@ def _top_issue_clusters(top_items: list[ClassifiedItem], all_clusters: list[Issu
     return result
 
 
+def _body_representatives(briefing: Briefing) -> list[ClassifiedItem]:
+    all_clusters = _cluster_telegram_items(briefing.items)
+    top_clusters = _top_issue_clusters(briefing.top_items, all_clusters)
+    excluded_cluster_ids = {id(cluster) for cluster in top_clusters}
+    return [
+        _cluster_primary_item(cluster)
+        for cluster in all_clusters
+        if id(cluster) not in excluded_cluster_ids
+    ]
+
+
 def _find_cluster_for_item(item: ClassifiedItem, clusters: list[IssueCluster]) -> IssueCluster | None:
     for cluster in clusters:
         if any(_same_cluster_item(member, item) for member in cluster.items):
@@ -487,7 +512,8 @@ def _same_cluster_item(left: ClassifiedItem, right: ClassifiedItem) -> bool:
 
 def _cluster_primary_item(cluster: IssueCluster) -> ClassifiedItem:
     news_items = [item for item in cluster.items if item.item.origin != "dart"]
-    return max(news_items or cluster.items, key=_cluster_item_sort_key)
+    deal_news_items = [item for item in news_items if item.stage in DEAL_STAGES]
+    return max(deal_news_items or news_items or cluster.items, key=_cluster_item_sort_key)
 
 
 def _cluster_sort_key(cluster: IssueCluster) -> tuple[int, bool, int, int, datetime]:
@@ -600,13 +626,23 @@ def _item_key(item: ClassifiedItem) -> str:
 
 def _telegram_stage_parts(item: ClassifiedItem) -> list[str]:
     parts: list[str] = []
-    if item.stage in DEAL_STAGES or item.item.origin == "dart":
-        parts.append(_transaction_status_label(item))
-    elif _display_section(item) != item.stage:
-        parts.append(item.stage)
     if _is_cross_border_item(item):
         parts.append("크로스보더")
     return parts
+
+
+def _telegram_title_tag(item: ClassifiedItem) -> str:
+    if item.item.origin == "dart" or item.stage in DEAL_STAGES:
+        return _transaction_status_label(item)
+    if item.stage == "공정위/규제":
+        return _regulatory_status_label(item)
+    if item.stage == "지배구조/승계":
+        return _governance_status_label(item)
+    if item.stage == STRATEGIC_INVESTMENT_SECTION:
+        return _strategic_investment_label(item)
+    if item.stage in {STARTUP_VC_SECTION, "스타트업/VC"}:
+        return _startup_investment_label(item)
+    return ""
 
 
 def display_section(item: ClassifiedItem) -> str:
@@ -614,7 +650,84 @@ def display_section(item: ClassifiedItem) -> str:
         return DART_SECTION
     if item.stage in DEAL_STAGES:
         return MA_TRANSACTION_SECTION
+    if item.stage in REGULATORY_GOVERNANCE_STAGES:
+        return REGULATORY_GOVERNANCE_SECTION
     return item.stage
+
+
+def _regulatory_status_label(item: ClassifiedItem) -> str:
+    title = item.item.title.lower()
+    if any(term in title for term in ["불허", "제동", "기각"]):
+        return "기업결합 불허"
+    if "조건부" in title and "승인" in title:
+        return "조건부 승인"
+    if any(term in title for term in ["승인", "통과"]):
+        return "기업결합 승인"
+    return "기업결합 심사"
+
+
+def _governance_status_label(item: ClassifiedItem) -> str:
+    title = item.item.title.lower()
+    if any(term in title for term in ["행동주의", "주주행동", "캠페인", "주주제안"]):
+        return "주주행동"
+    if any(term in title for term in ["승계", "후계", "상속", "2세", "3세", "4세"]):
+        return "승계"
+    if "경영권" in title and any(term in title for term in ["분쟁", "갈등", "다툼"]):
+        return "경영권 분쟁"
+    return "지배구조"
+
+
+def _strategic_investment_label(item: ClassifiedItem) -> str:
+    title = item.item.title.lower()
+    if any(term in title for term in ["추가 투자", "추가투자", "투자 확대"]):
+        return "추가 투자"
+    if any(term in title for term in ["1대 주주", "1대주주", "최대주주"]):
+        return "주요주주"
+    return "소수지분"
+
+
+def _startup_investment_label(item: ClassifiedItem) -> str:
+    text = f"{item.item.title} {item.item.raw_snippet}".lower()
+    if ("스팩" in text or "spac" in text) and "합병" in text:
+        return "스팩합병"
+    labels = [
+        ("시리즈 E", ["시리즈e", "series e"]),
+        ("시리즈 D", ["시리즈d", "series d"]),
+        ("시리즈 C", ["시리즈c", "series c"]),
+        ("시리즈 B", ["시리즈b", "series b"]),
+        ("시리즈 A", ["시리즈a", "series a"]),
+        ("프리 A", ["프리a", "프리 a", "pre-a"]),
+        ("시드", ["시드", "seed"]),
+        ("프리IPO", ["프리ipo", "프리 ipo", "pre-ipo"]),
+        ("스팩합병", ["스팩합병", "spac 합병"]),
+        ("IPO", ["ipo", "기업공개", "상장예비심사"]),
+    ]
+    for label, terms in labels:
+        if any(term in text for term in terms):
+            return label
+    return "투자유치"
+
+
+def _transaction_amount(item: ClassifiedItem) -> str:
+    text = f"{item.item.title} {item.item.raw_snippet}"
+    patterns = [
+        r"(?<!\d)(\d+(?:\.\d+)?\s*조\s*\d*\s*억\s*원)",
+        r"(?<!\d)(\d[\d,]*(?:\.\d+)?\s*(?:조원|억원|억 원|만\s*달러|억\s*달러))",
+    ]
+    for pattern in patterns:
+        match = re.search(pattern, text, flags=re.IGNORECASE)
+        if match:
+            return re.sub(r"\s+", "", match.group(1))
+    return ""
+
+
+def _title_contains_company(item: ClassifiedItem, companies: str) -> bool:
+    normalized_title = re.sub(r"[^가-힣a-z0-9]", "", item.item.title.lower())
+    for company in companies.split(", ")[:2]:
+        normalized_company = re.sub(r"[^가-힣a-z0-9]", "", company.lower())
+        if normalized_company and normalized_company in normalized_title:
+            return True
+    return False
 
 
 def _transaction_status_label(item: ClassifiedItem) -> str:
@@ -634,6 +747,9 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
         ("매각 추진", ["매각 추진", "매각 검토", "매각설"]),
         ("인수 추진", ["인수 추진", "인수 검토", "인수전"]),
         ("합병 결정", ["합병 결정", "회사합병결정", "흡수합병"]),
+        ("경영권 양수도", ["최대주주변경을수반", "경영권 양수도"]),
+        ("지분 인수", ["지분 전량 인수", "타법인주식및출자증권양수", "타법인 주식 및 출자증권 양수", "타법인주식및출자증권취득", "타법인 주식 및 출자증권 취득"]),
+        ("지분 매각", ["지분 전량 매각", "타법인주식및출자증권양도", "타법인 주식 및 출자증권 양도", "타법인주식및출자증권처분", "타법인 주식 및 출자증권 처분"]),
     ]
     for label, terms in status_terms:
         if any(term in title for term in terms):
@@ -653,7 +769,7 @@ def _display_section(item: ClassifiedItem) -> str:
 
 
 def _is_cross_border_item(item: ClassifiedItem) -> bool:
-    if item.stage in {"지배구조/승계", STARTUP_VC_SECTION, "스타트업/VC"}:
+    if item.stage in REGULATORY_GOVERNANCE_STAGES | {STARTUP_VC_SECTION, "스타트업/VC"}:
         return False
     title = item.item.title
     text = f"{title} {item.item.raw_snippet} {_companies(item)}"

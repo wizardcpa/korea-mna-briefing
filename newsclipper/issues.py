@@ -250,6 +250,27 @@ GENERIC_COMPANY_TOKENS = {
 }
 FUZZY_CLUSTER_STAGES = {"공정위/규제", "지배구조/승계"}
 DEAL_FUZZY_CLUSTER_STAGES = {"진행 중 딜/매각설", "확정 딜/공시", "딜 무산/후속"}
+REGULATORY_STAGE = "공정위/규제"
+FUNDING_NON_SUBJECTS = {
+    "prea",
+    "seed",
+    "seriesa",
+    "seriesb",
+    "seriesc",
+    "seriesd",
+    "seriese",
+    "기업가치",
+    "스타트업",
+    "시드",
+    "시리즈a",
+    "시리즈b",
+    "시리즈c",
+    "시리즈d",
+    "시리즈e",
+    "투자",
+    "투자유치",
+    "프리a",
+}
 CANONICAL_ENTITY_ALIASES = {
     "ns홈쇼핑": ("ns홈쇼핑", "엔에스홈쇼핑"),
     "홈플러스익스프레스": ("홈플러스익스프레스", "홈플익스프레스", "홈플러스익스", "홈플익스"),
@@ -277,7 +298,7 @@ CANONICAL_ENTITY_ALIASES = {
     "hd현대중공업": ("hd현대중공업", "hd현대중", "hd현대重"),
     "롯데손보": ("롯데손보", "롯데손해보험"),
     "신한금융": ("신한금융", "신한금융지주", "신한금융그룹", "신한"),
-    "한국투자금융지주": ("한국투자금융지주", "한국투자금융", "한국투자", "한투", "한투금융"),
+    "한국투자금융지주": ("한국투자금융지주", "한국투자금융", "한투금융", "한투지주"),
     "jkl파트너스": ("jkl파트너스", "jkl"),
     "예별손보": ("예별손보", "예별손해보험"),
     "골프존홀딩스": ("골프존홀딩스", "골프존 홀딩스"),
@@ -326,6 +347,11 @@ CANONICAL_ENTITY_ALIASES = {
     "kai": ("kai", "한국항공우주산업"),
     "케이피티유": ("케이피티유", "kptu"),
     "알루텍": ("알루텍",),
+    "아모레퍼시픽": ("아모레퍼시픽", "아모레"),
+    "안성공장": ("안성공장", "안성 공장", "아모레 안성공장"),
+    "삼성바이오로직스": ("삼성바이오로직스", "삼성바이오"),
+    "폴리펩타이드": ("폴리펩타이드", "polypeptide"),
+    "보스턴다이나믹스": ("보스턴다이나믹스", "boston dynamics"),
 }
 CANONICAL_DEAL_ACTIONS = {
     "acquisition",
@@ -371,6 +397,9 @@ ALIAS_ACTION_OVERRIDES = {
     "리프트시드투자": "startup-funding",
     "kai인수전": "acquisition",
     "케이피티유공개매수": "take-private",
+    "아모레안성공장매각": "acquisition",
+    "삼성바이오폴리펩타이드": "acquisition",
+    "현대차보스턴다이나믹스": "strategic-stake",
 }
 
 
@@ -415,7 +444,12 @@ def _find_mergeable_cluster(item: ClassifiedItem, clusters: object) -> IssueClus
 
 def _should_merge(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     both_deal_stages = left.stage in DEAL_FUZZY_CLUSTER_STAGES and right.stage in DEAL_FUZZY_CLUSTER_STAGES
-    if left.stage != right.stage and not both_deal_stages:
+    regulatory_deal_pair = (
+        left.stage == REGULATORY_STAGE and right.stage in DEAL_FUZZY_CLUSTER_STAGES
+    ) or (
+        right.stage == REGULATORY_STAGE and left.stage in DEAL_FUZZY_CLUSTER_STAGES
+    )
+    if left.stage != right.stage and not both_deal_stages and not regulatory_deal_pair:
         return False
 
     left_companies = _company_set(left)
@@ -427,10 +461,13 @@ def _should_merge(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     if both_deal_stages:
         return _should_merge_deal_stage(left, right, left_tokens, right_tokens, overlap)
 
+    if regulatory_deal_pair:
+        return _should_merge_regulatory_deal(left, right, left_tokens, right_tokens, overlap)
+
     if left.stage not in FUZZY_CLUSTER_STAGES:
         return False
 
-    if left.stage == "공정위/규제":
+    if left.stage == REGULATORY_STAGE:
         left_aliases = _known_aliases(_normalize(f"{left.item.title} {left.item.raw_snippet}"))
         right_aliases = _known_aliases(_normalize(f"{right.item.title} {right.item.raw_snippet}"))
         if "네이버두나무" in left_aliases or "네이버두나무" in right_aliases:
@@ -449,6 +486,34 @@ def _should_merge(left: ClassifiedItem, right: ClassifiedItem) -> bool:
         return bool(left_primary and right_primary and left_primary == right_primary)
 
     return bool(left_companies and right_companies and left_companies.intersection(right_companies))
+
+
+def _should_merge_regulatory_deal(
+    left: ClassifiedItem,
+    right: ClassifiedItem,
+    left_tokens: set[str],
+    right_tokens: set[str],
+    overlap: set[str],
+) -> bool:
+    left_text = _normalize(f"{left.item.title} {left.item.raw_snippet}")
+    right_text = _normalize(f"{right.item.title} {right.item.raw_snippet}")
+    left_aliases = _known_aliases(left_text)
+    right_aliases = _known_aliases(right_text)
+    if left_aliases and right_aliases and left_aliases.intersection(right_aliases):
+        return True
+
+    shared_entities = _canonical_entity_set(left).intersection(_canonical_entity_set(right))
+    if len(shared_entities) >= 2:
+        return True
+
+    left_primary = _primary_company(left)
+    right_primary = _primary_company(right)
+    return bool(
+        left_primary
+        and left_primary == right_primary
+        and len(overlap) >= 2
+        and _token_similarity(left_tokens, right_tokens) >= 0.25
+    )
 
 
 def _should_merge_deal_stage(
@@ -569,6 +634,9 @@ def _known_aliases(normalized: str) -> set[str]:
         aliases.add("인탑스")
     if "현대차그룹" in normalized or ("현대차" in normalized and "보스턴다이나믹스" in normalized):
         aliases.add("현대차그룹")
+    if ("현대차" in normalized or "정의선" in normalized) and "보스턴다이나믹스" in normalized:
+        aliases.add("현대차보스턴다이나믹스")
+        aliases.discard("현대차그룹")
     if "db손해보험" in normalized or "db손보" in normalized:
         aliases.add("db손해보험")
     if "넥사다이내믹스" in normalized:
@@ -663,6 +731,10 @@ def _known_aliases(normalized: str) -> set[str]:
         aliases.add("kai인수전")
     if _is_kptu_tender_offer_issue(normalized):
         aliases.add("케이피티유공개매수")
+    if _is_amore_anseong_plant_sale_issue(normalized):
+        aliases.add("아모레안성공장매각")
+    if _is_samsung_biologics_polypeptide_issue(normalized):
+        aliases.add("삼성바이오폴리펩타이드")
     return aliases
 
 
@@ -681,6 +753,10 @@ def _funding_event_key(item: ClassifiedItem, normalized: str, action: str) -> st
     if item.stage != "VC/스타트업 투자" and action != "startup-funding":
         return None
 
+    primary_subject = _funding_primary_subject(item)
+    if primary_subject:
+        return "funding:" + primary_subject
+
     entities = _canonical_entities(item, normalized)
     if entities:
         return "funding:" + entities[0]
@@ -689,6 +765,26 @@ def _funding_event_key(item: ClassifiedItem, normalized: str, action: str) -> st
     if primary:
         return "funding:" + primary
     return None
+
+
+def _funding_primary_subject(item: ClassifiedItem) -> str:
+    title_normalized = _normalize(item.item.title)
+    companies = item.item.metadata.get("companies") or []
+    if isinstance(companies, str):
+        companies = [companies]
+    for company in companies:
+        value = _canonical_company_name(str(company))
+        if value and value not in FUNDING_NON_SUBJECTS and value in title_normalized and _is_meaningful_company(value):
+            return value
+
+    title = re.sub(r"^\[[^\]]+\]\s*", "", item.item.title).strip()
+    lead = re.split(r"[,·]|\s+(?:시리즈\s?[A-E]|Series\s?[A-E]|투자\s*유치|투자유치|프리\s?A|Pre-?A)", title, maxsplit=1, flags=re.IGNORECASE)[0]
+    lead = lead.strip(" .,:;()[]'\"‘’“”")
+    if 2 <= len(lead) <= 30 and " " not in lead:
+        value = _canonical_company_name(lead)
+        if value and value not in FUNDING_NON_SUBJECTS and _is_meaningful_company(value):
+            return value
+    return ""
 
 
 def _canonical_entities(item: ClassifiedItem, normalized: str) -> list[str]:
@@ -1070,6 +1166,18 @@ def _is_kai_sale_issue(normalized: str) -> bool:
 def _is_kptu_tender_offer_issue(normalized: str) -> bool:
     has_kptu = "케이피티유" in normalized or "kptu" in normalized
     return has_kptu and "공개매수" in normalized
+
+
+def _is_amore_anseong_plant_sale_issue(normalized: str) -> bool:
+    has_owner = "아모레퍼시픽" in normalized or "아모레" in normalized
+    has_asset = "안성공장" in normalized or ("안성" in normalized and "공장" in normalized)
+    return has_owner and has_asset and any(term in normalized for term in ["매각", "인수", "매매"])
+
+
+def _is_samsung_biologics_polypeptide_issue(normalized: str) -> bool:
+    has_buyer = "삼성바이오로직스" in normalized or "삼성바이오" in normalized
+    has_target = "폴리펩타이드" in normalized or "polypeptide" in normalized
+    return has_buyer and has_target and any(term in normalized for term in ["인수", "매각", "주식양수도", "지분"])
 
 
 def _topic_tokens(text: str) -> list[str]:
