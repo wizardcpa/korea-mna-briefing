@@ -34,6 +34,21 @@ class TelegramSenderTest(unittest.TestCase):
             send_telegram_message("line\n" * 2000)
         self.assertGreater(urlopen.call_count, 1)
 
+    def test_http_success_with_telegram_error_is_not_treated_as_sent(self) -> None:
+        env = {
+            "TELEGRAM_BOT_TOKEN": "1234567890:ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghi",
+            "TELEGRAM_CHAT_ID": "759999067",
+        }
+        response = MagicMock()
+        response.__enter__.return_value = response
+        response.read.return_value = b'{"ok": false, "description": "Bad Request"}'
+        with patch.dict(os.environ, env, clear=True), patch(
+            "urllib.request.urlopen",
+            return_value=response,
+        ):
+            with self.assertRaisesRegex(RuntimeError, "Telegram rejected"):
+                send_telegram_message("hello")
+
 
 if __name__ == "__main__":
     unittest.main()

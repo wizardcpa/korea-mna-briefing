@@ -7,7 +7,9 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
+from newsclipper.event_history import history_event_id
 from newsclipper.issues import IssueCluster, cluster_items, issue_debug
 from newsclipper.item_quality import representative_sort_key
 from newsclipper.models import Briefing, ClassifiedItem
@@ -39,6 +41,7 @@ TELEGRAM_SECTION_LIMITS = {
     DART_SECTION: 8,
 }
 TELEGRAM_SIMILAR_LINK_LIMIT = 3
+TELEGRAM_MAX_LINK_URL_LENGTH = 1800
 TITLE_TOKEN_RE = re.compile(r"[가-힣A-Za-z0-9&]+")
 TOPIC_STOPWORDS = {
     "사설",
@@ -96,6 +99,41 @@ TOPIC_STOPWORDS = {
     "투자자",
 }
 GENERIC_COMPANY_TOKENS = {"시장", "투자자", "공모", "상장", "증시", "자금", "영향", "예상", "정부", "업계"}
+TELEGRAM_COMPANY_NOISE_TOKENS = GENERIC_COMPANY_TOKENS | {
+    "관계자",
+    "관련 관계자",
+    "금리",
+    "경향",
+    "당국",
+    "전망",
+    "대표",
+    "회장",
+    "기자",
+    "보도",
+    "기사",
+    "뉴스",
+    "언론",
+    "언론사",
+    "경향신문",
+    "연합뉴스",
+    "소식",
+    "관련",
+    "인수",
+    "매각",
+    "투자",
+    "기업",
+    "회사",
+    "대상",
+    "후보",
+    "업체",
+}
+TELEGRAM_COMPANY_HINT_RE = re.compile(
+    r"(?:그룹|홀딩스|산업|전자|건설|금융|캐피탈|인베스트먼트|자산운용|벤처스|테크|로지스|"
+    r"바이오|제약|화학|에너지|증권|은행|보험|상사|공사|코퍼레이션|엔터테인먼트|"
+    r"모빌리티|솔루션|시스템|네트웍스|미디어|파트너스|캐피털|"
+    r"inc\.?|ltd\.?|corp\.?|corporation|capital|holdings|partners)$",
+    flags=re.IGNORECASE,
+)
 GLOBAL_INVESTOR_TERMS = {
     "칼라일",
     "carlyle",
@@ -274,24 +312,47 @@ def render_markdown(briefing: Briefing) -> str:
 
 
 def render_telegram(briefing: Briefing) -> str:
-    all_clusters = _cluster_telegram_items(briefing.items)
+    observed_clusters = _cluster_telegram_items(briefing.items)
+    all_clusters = _visible_telegram_clusters(briefing, observed_clusters)
     unique_items = [_cluster_primary_item(cluster) for cluster in all_clusters]
     lines: list[str] = []
     lines.append(_tg("오늘의 M&A 브리핑"))
-    lines.append(_tg(f"{_fmt_dt(briefing.generated_at_kst)} KST / 수집 기사 {len(briefing.items)}건 / 정제된 고유 이슈 {len(all_clusters)}건"))
+    if briefing.display_event_ids is None:
+        lines.append(_tg(f"{_fmt_dt(briefing.generated_at_kst)} KST / 수집 기사 {len(briefing.items)}건 / 정제된 고유 이슈 {len(all_clusters)}건"))
+    else:
+        lines.append(
+            _tg(
+                f"{_fmt_dt(briefing.generated_at_kst)} KST / 수집 기사 {len(briefing.items)}건"
+                f" / 전체 고유 이슈 {len(observed_clusters)}건 / 신규·업데이트 {len(all_clusters)}건"
+            )
+        )
     sector_text = ", ".join(f"{sector} {count}" for sector, count in _sector_counts(unique_items)[:4])
     if sector_text:
         lines.append(_tg(f"섹터: {sector_text}"))
     dart_text = _dart_status_text(briefing)
     if dart_text:
         lines.append(_tg(dart_text))
-    lines.append(_tg("동일 거래는 한 번만 표시"))
+    if briefing.display_event_ids is None:
+        lines.append(_tg("동일 거래는 한 번만 표시"))
+    else:
+        lines.append(_tg("과거에 보낸 동일 거래는 제외하고 신규·중요 업데이트만 표시"))
+        if not all_clusters:
+            lines.append("")
+            lines.append(f"<b>{_tg('오늘 신규·중요 업데이트 없음')}</b>")
+            return "\n".join(lines).strip() + "\n"
     top_clusters = _top_issue_clusters(briefing.top_items, all_clusters)
     if top_clusters:
         lines.append("")
         lines.append(f"<b>{_tg('[핵심 이슈]')}</b>")
         for idx, cluster in enumerate(top_clusters, 1):
-            lines.extend(_telegram_cluster_lines(cluster, idx=idx, include_stage=True))
+            lines.extend(
+                _telegram_cluster_lines(
+                    cluster,
+                    idx=idx,
+                    include_stage=True,
+                    history_status=briefing.event_statuses.get(history_event_id(cluster)),
+                )
+            )
         lines.append("")
     top_cluster_ids = {id(cluster) for cluster in top_clusters}
     section_clusters: dict[str, list[IssueCluster]] = defaultdict(list)
@@ -305,10 +366,25 @@ def render_telegram(briefing: Briefing) -> str:
         clusters = section_clusters.get(section, [])
         if not clusters:
             continue
-        section_limit = TELEGRAM_SECTION_LIMITS.get(section, 10)
+        # History-enabled delivery records every current event after a
+        # successful send, so it must not silently hide changed events behind
+        # a section cap.  Compact links and semantic message splitting keep
+        # the complete changed-event list readable.
+        section_limit = (
+            len(clusters)
+            if briefing.display_event_ids is not None
+            else TELEGRAM_SECTION_LIMITS.get(section, 10)
+        )
         lines.append(f"<b>{_tg(f'[{section}]')}</b>")
         for idx, cluster in enumerate(clusters[:section_limit], 1):
-            lines.extend(_telegram_cluster_lines(cluster, idx=idx, include_stage=True))
+            lines.extend(
+                _telegram_cluster_lines(
+                    cluster,
+                    idx=idx,
+                    include_stage=True,
+                    history_status=briefing.event_statuses.get(history_event_id(cluster)),
+                )
+            )
         if len(clusters) > section_limit:
             lines.append(_tg(f"... 외 {len(clusters) - section_limit}개 이슈"))
         lines.append("")
@@ -380,6 +456,12 @@ def render_json(briefing: Briefing) -> str:
         "items": [_item_to_dict(item) for item in briefing.items],
         "sector_counts": [{"sector": sector, "count": count} for sector, count in _sector_counts(briefing.items)],
     }
+    if briefing.display_event_ids is not None:
+        payload["event_history"] = {
+            "display_event_ids": briefing.display_event_ids,
+            "statuses": briefing.event_statuses,
+            "facts": briefing.event_facts,
+        }
     return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
 
 
@@ -429,30 +511,53 @@ def _html_card(item: ClassifiedItem) -> str:
 </article>"""
 
 
-def _telegram_item_lines(item: ClassifiedItem, idx: int, include_stage: bool) -> list[str]:
-    companies = _companies(item)
+def _telegram_item_lines(
+    item: ClassifiedItem,
+    idx: int,
+    include_stage: bool,
+    history_status: str | None = None,
+) -> list[str]:
     meta_parts = []
     meta_parts.extend(_telegram_stage_parts(item))
     meta_parts.append(item.sector)
     amount = _transaction_amount(item)
     if amount:
         meta_parts.append(amount)
-    meta_parts.append(f"출처 {item.item.source}")
-    if companies and not _title_contains_company(item, companies):
-        meta_parts.append(f"관련 {companies}")
-    title_tag = _telegram_title_tag(item) if include_stage else ""
+    related_companies = _telegram_related_companies(item)
+    if related_companies:
+        meta_parts.append(f"관련 {', '.join(related_companies)}")
+    title_tags: list[str] = []
+    history_label = {"new": "신규", "updated": "업데이트"}.get(history_status or "")
+    if history_label:
+        title_tags.append(history_label)
+    if include_stage:
+        stage_label = _telegram_title_tag(item)
+        if stage_label:
+            title_tags.append(stage_label)
+    title_tag = "·".join(title_tags)
     title = f"[{title_tag}] {item.item.title}" if title_tag else item.item.title
+    source_label = _telegram_primary_link_label(item)
     return [
         _tg(f"{idx}. {title}"),
         _tg("- " + " | ".join(meta_parts)),
-        _tg(item.item.url),
+        f"- {_telegram_link(item.item.url, source_label)}",
         "",
     ]
 
 
-def _telegram_cluster_lines(cluster: IssueCluster, idx: int, include_stage: bool) -> list[str]:
+def _telegram_cluster_lines(
+    cluster: IssueCluster,
+    idx: int,
+    include_stage: bool,
+    history_status: str | None = None,
+) -> list[str]:
     primary = _cluster_primary_item(cluster)
-    lines = _telegram_item_lines(primary, idx=idx, include_stage=include_stage)
+    lines = _telegram_item_lines(
+        primary,
+        idx=idx,
+        include_stage=include_stage,
+        history_status=history_status,
+    )
     if len(cluster.items) <= 1:
         return lines
 
@@ -460,17 +565,59 @@ def _telegram_cluster_lines(cluster: IssueCluster, idx: int, include_stage: bool
     if not extras:
         return lines
     lines = lines[:-1]
-    lines.append(_tg(f"- 유사 보도 {len(extras)}건"))
-    for extra in extras[:TELEGRAM_SIMILAR_LINK_LIMIT]:
-        prefix = "관련 공시" if extra.item.origin == "dart" else "추가"
-        lines.append(_tg(f"  {prefix}: {extra.item.title} ({extra.item.source})"))
-        lines.append(_tg(f"  {extra.item.url}"))
+    link_items = sorted(extras, key=lambda item: item.item.origin != "dart")[:TELEGRAM_SIMILAR_LINK_LIMIT]
+    compact_links: list[str] = []
+    for extra in link_items:
+        if extra.item.origin == "dart":
+            label = f"관련 공시: {extra.item.title}"
+        else:
+            label = f"추가: {_telegram_source_name(extra)}"
+        compact_links.append(_telegram_link(extra.item.url, label))
+    coverage_line = _tg(f"- 유사 보도 {len(extras)}건")
+    if compact_links:
+        coverage_line += " | " + " · ".join(compact_links)
+    lines.append(coverage_line)
     lines.append("")
     return lines
 
 
 def _cluster_telegram_items(items: list[ClassifiedItem]) -> list[IssueCluster]:
     return cluster_items(items)
+
+
+def _visible_telegram_clusters(
+    briefing: Briefing,
+    clusters: list[IssueCluster],
+) -> list[IssueCluster]:
+    """Return only new/updated events and coalesce identical event IDs.
+
+    The persisted history is deliberately a Telegram presentation filter.  The
+    Markdown, HTML, and JSON artifacts continue to retain every collected item
+    for audit and troubleshooting.
+    """
+
+    if briefing.display_event_ids is None:
+        return clusters
+
+    visible_ids = set(briefing.display_event_ids)
+    grouped: dict[str, list[ClassifiedItem]] = {}
+    order: list[str] = []
+    for cluster in clusters:
+        event_id = history_event_id(cluster)
+        if event_id not in visible_ids:
+            continue
+        if event_id not in grouped:
+            grouped[event_id] = []
+            order.append(event_id)
+        known = {_item_key(item) for item in grouped[event_id]}
+        grouped[event_id].extend(item for item in cluster.items if _item_key(item) not in known)
+
+    result: list[IssueCluster] = []
+    for event_id in order:
+        members = grouped[event_id]
+        representative = max(members, key=_cluster_item_sort_key)
+        result.append(IssueCluster(key=event_id, representative=representative, items=members))
+    return result
 
 
 def _top_issue_clusters(top_items: list[ClassifiedItem], all_clusters: list[IssueCluster]) -> list[IssueCluster]:
@@ -721,13 +868,83 @@ def _transaction_amount(item: ClassifiedItem) -> str:
     return ""
 
 
-def _title_contains_company(item: ClassifiedItem, companies: str) -> bool:
+def _telegram_related_companies(item: ClassifiedItem) -> list[str]:
+    raw_companies = item.item.metadata.get("companies") or []
+    if isinstance(raw_companies, str):
+        candidates = re.split(r"\s*,\s*", raw_companies)
+    else:
+        candidates = [str(company) for company in raw_companies if company]
+
     normalized_title = re.sub(r"[^가-힣a-z0-9]", "", item.item.title.lower())
-    for company in companies.split(", ")[:2]:
+    result: list[str] = []
+    seen: set[str] = set()
+    for candidate in candidates:
+        company = re.sub(r"\s+", " ", candidate).strip(" \t\r\n,|·")
         normalized_company = re.sub(r"[^가-힣a-z0-9]", "", company.lower())
-        if normalized_company and normalized_company in normalized_title:
-            return True
-    return False
+        if not normalized_company or normalized_company in normalized_title:
+            continue
+        if normalized_company in seen or not _looks_like_company_name(company):
+            continue
+        result.append(company)
+        seen.add(normalized_company)
+        if len(result) >= 3:
+            break
+    return result
+
+
+def _looks_like_company_name(value: str) -> bool:
+    name = value.strip()
+    lowered = name.lower()
+    if len(name) < 2 or len(name) > 50:
+        return False
+    if lowered in {token.lower() for token in TELEGRAM_COMPANY_NOISE_TOKENS}:
+        return False
+    if any(token in lowered.split() for token in {"관계자", "금리", "경향", "전망", "기자", "기사", "보도"}):
+        return False
+    if re.fullmatch(r"[\d\s.,%+\-]+", name):
+        return False
+    if TELEGRAM_COMPANY_HINT_RE.search(name):
+        return True
+    if re.fullmatch(r"[A-Z][A-Z0-9&.\-]{1,19}", name):
+        return True
+    return bool(re.fullmatch(r"[가-힣A-Za-z0-9][가-힣A-Za-z0-9&+._\-]{1,39}", name))
+
+
+def _telegram_primary_link_label(item: ClassifiedItem) -> str:
+    if item.item.origin == "dart":
+        return "DART 공시"
+    return f"출처 {_telegram_source_name(item)} 원문"
+
+
+def _telegram_source_name(item: ClassifiedItem) -> str:
+    source = re.sub(r"\s+", " ", str(item.item.source or "")).strip()
+    if item.item.origin == "dart" or source.lower() in {"dart", "opendart"}:
+        return "DART"
+    if source.startswith(("http://", "https://")):
+        source = urlsplit(source).hostname or ""
+    if not source:
+        source = urlsplit(item.item.url).hostname or "원문"
+    return source[:80]
+
+
+def _telegram_link(url: str, label: str) -> str:
+    safe_url = _safe_telegram_url(url)
+    safe_label = _tg(label)
+    if not safe_url:
+        return safe_label
+    return f'<a href="{html.escape(safe_url, quote=True)}">{safe_label}</a>'
+
+
+def _safe_telegram_url(url: str) -> str:
+    candidate = str(url or "").strip()
+    if not candidate or len(candidate) > TELEGRAM_MAX_LINK_URL_LENGTH:
+        return ""
+    if any(character.isspace() or ord(character) < 32 for character in candidate):
+        return ""
+    parsed = urlsplit(candidate)
+    if parsed.scheme.lower() not in {"http", "https"} or not parsed.netloc:
+        return ""
+    return candidate
 
 
 def _transaction_status_label(item: ClassifiedItem) -> str:

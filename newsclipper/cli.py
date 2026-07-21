@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from newsclipper.env import load_dotenv
+from newsclipper.event_history import record_sent_events
 from newsclipper.pipeline import run_pipeline
 from newsclipper.senders.email_sender import send_email_message
 from newsclipper.senders.telegram import send_telegram_message
@@ -20,6 +21,11 @@ def main() -> int:
     parser.add_argument("--since-hours", default="24")
     parser.add_argument("--max-per-query", type=int, default=50)
     parser.add_argument("--archive-root", default="")
+    parser.add_argument(
+        "--event-ledger",
+        default=".briefing-state/events-v1.json",
+        help="Persistent cross-day event state for live runs; pass an empty value to disable.",
+    )
     parser.add_argument("--send-telegram", action="store_true")
     parser.add_argument("--send-email", action="store_true")
     args = parser.parse_args()
@@ -29,11 +35,13 @@ def main() -> int:
         raise RuntimeError("Live mode requires NAVER_CLIENT_ID/NAVER_CLIENT_SECRET or DART_API_KEY.")
     out_dir = _resolve_output_dir(args.out, args.archive_root)
     since_hours = _resolve_since_hours(args.since_hours)
+    event_ledger_path = Path(args.event_ledger) if args.mode == "live" and str(args.event_ledger).strip() else None
     briefing, outputs = run_pipeline(
         mode=args.mode,
         out_dir=out_dir,
         since_hours=since_hours,
         max_per_query=args.max_per_query,
+        event_ledger_path=event_ledger_path,
     )
     print(f"Generated {len(briefing.items)} classified items")
     print(f"Lookback hours: {since_hours}")
@@ -42,6 +50,8 @@ def main() -> int:
     if args.send_telegram:
         text = outputs["telegram"].read_text(encoding="utf-8")
         send_telegram_message(text)
+        if event_ledger_path is not None:
+            record_sent_events(briefing, event_ledger_path)
         print("telegram: sent")
     if args.send_email:
         subject = f"한국 M&A 브리핑 - {briefing.generated_at_kst.strftime('%Y-%m-%d')}"

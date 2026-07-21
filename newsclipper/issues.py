@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
@@ -251,6 +252,77 @@ GENERIC_COMPANY_TOKENS = {
 FUZZY_CLUSTER_STAGES = {"공정위/규제", "지배구조/승계"}
 DEAL_FUZZY_CLUSTER_STAGES = {"진행 중 딜/매각설", "확정 딜/공시", "딜 무산/후속"}
 REGULATORY_STAGE = "공정위/규제"
+OWNERSHIP_EVENT_TERMS = {
+    "m&a",
+    "경영권양수도",
+    "공개매수",
+    "상장폐지",
+    "자진상장폐지",
+    "자진상폐",
+    "주식양수도",
+    "최대주주변경",
+}
+SHARE_TENDER_SUBJECT_RE = re.compile(
+    r"(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,40})(?:의)?\s+주식\s+공개매수",
+    re.IGNORECASE,
+)
+TENDER_SUBJECT_RE = re.compile(
+    r"(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,40})(?:의)?\s+"
+    r"(?:(?:보통주|주식|지분|잔여지분)\s+)?공개매수",
+    re.IGNORECASE,
+)
+ELLIPSIS_TENDER_SUBJECT_RE = re.compile(
+    r"(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,40})\s*(?:…|\.{3}).*?"
+    r"[가-힣A-Za-z0-9&.㈜]{2,40}(?:가|이)\s+공개매수",
+    re.IGNORECASE,
+)
+ACQUISITION_TENDER_SUBJECT_RE = re.compile(
+    r"(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,40})(?:를|을)?\s+"
+    r"(?:품는다|품어|인수한다|인수).*?(?:…|\.{3}|\s).*?공개매수",
+    re.IGNORECASE,
+)
+VALUED_ACQUISITION_TENDER_SUBJECT_RE = re.compile(
+    r"^[^,，]{2,40}[,，]\s*(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,40})\s+"
+    r"\d[\d,.]*(?:조|억|만|천|백)?원(?:에|으로)?\s+"
+    r"(?:인수|매입).*?공개매수",
+    re.IGNORECASE,
+)
+LEADING_TRANSACTION_SUBJECT_RE = re.compile(
+    r"^\s*(?:\[[^\]]+\]\s*)?(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,40})\s*[-–—,:·]\s*(?P<rest>.+)$",
+    re.IGNORECASE,
+)
+BRACKETED_TRANSACTION_SUBJECT_RE = re.compile(
+    r"^\s*\[(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,40})\s+(?:m&a|인수|매각|공개매수)\]",
+    re.IGNORECASE,
+)
+LEADING_SUBJECT_ACTION_PREFIXES = (
+    "경영권양수도",
+    "공개매수신고서",
+    "공개매수설명서",
+    "공개매수에대한의견표명서",
+    "주식공개매수",
+    "주식양수도",
+    "최대주주변경",
+)
+LEADING_SUBJECT_CONTEXT_TERMS = (
+    "공개매수소식",
+    "공개매수에상한가",
+    "상장폐지",
+    "자진상장폐지",
+    "자진상폐",
+)
+TRANSACTION_SUBJECT_STOPWORDS = {
+    "보통주",
+    "잔여지분",
+    "지분",
+    "신주",
+    "자사주",
+    "주식",
+    "목적",
+    "목적으로",
+    "news",
+    "navernews",
+}
 FUNDING_NON_SUBJECTS = {
     "prea",
     "seed",
@@ -410,36 +482,240 @@ class IssueCluster:
     items: list[ClassifiedItem]
 
 
-def cluster_items(items: list[ClassifiedItem]) -> list[IssueCluster]:
-    clusters: dict[str, IssueCluster] = {}
-    for item in items:
-        key = issue_key(item)
-        cluster = clusters.get(key)
-        if cluster is None:
-            cluster = _find_mergeable_cluster(item, clusters.values())
-        if cluster is None:
-            clusters[key] = IssueCluster(key=key, representative=item, items=[item])
-            continue
-        cluster.items.append(item)
-        if _representative_sort_key(item) > _representative_sort_key(cluster.representative):
-            cluster.representative = item
+def cluster_event_id(cluster_or_items: IssueCluster | Sequence[ClassifiedItem]) -> str:
+    """Return an input-order-independent identity for a clustered event.
 
-    result = list(clusters.values())
-    for cluster in result:
-        cluster.items.sort(key=_representative_sort_key, reverse=True)
-        if cluster.items[0] is not cluster.representative:
-            cluster.items = [cluster.representative] + [item for item in cluster.items if item is not cluster.representative]
+    Ownership transactions that change labels as they progress (for example,
+    tender offer -> shareholder reaction -> share-transfer filing) use the
+    transaction subject rather than the current article's label or
+    representative.  Other clusters retain their existing issue-key identity.
+    """
+
+    if isinstance(cluster_or_items, IssueCluster):
+        items = cluster_or_items.items
+    else:
+        items = list(cluster_or_items)
+    if not items:
+        raise ValueError("cluster_event_id requires at least one item")
+    return _cluster_event_id_for_items(items)
+
+
+def cluster_items(items: list[ClassifiedItem]) -> list[IssueCluster]:
+    if not items:
+        return []
+
+    # Pairwise connected components make the result independent of which
+    # article happened to become the representative first.  The previous
+    # greedy pass could miss A-C when A-B and B-C expressed different stages.
+    parents = list(range(len(items)))
+    keys = [issue_key(item) for item in items]
+    component_event_ids = [
+        {event_id} if (event_id := _ownership_event_id(item)) is not None else set()
+        for item in items
+    ]
+
+    def find(index: int) -> int:
+        while parents[index] != index:
+            parents[index] = parents[parents[index]]
+            index = parents[index]
+        return index
+
+    def union(left_index: int, right_index: int) -> None:
+        left_root = find(left_index)
+        right_root = find(right_index)
+        if left_root == right_root:
+            return
+        left_event_ids = component_event_ids[left_root]
+        right_event_ids = component_event_ids[right_root]
+        if left_event_ids and right_event_ids and left_event_ids.isdisjoint(right_event_ids):
+            return
+        if left_root < right_root:
+            parents[right_root] = left_root
+            component_event_ids[left_root].update(right_event_ids)
+        else:
+            parents[left_root] = right_root
+            component_event_ids[right_root].update(left_event_ids)
+
+    # Stable edge order also makes assignment of an otherwise ambiguous,
+    # subject-less bridge article independent of source arrival order.
+    ordered_indices = sorted(range(len(items)), key=lambda index: _component_item_order_key(items[index]))
+    for left_position, left_index in enumerate(ordered_indices):
+        left = items[left_index]
+        for right_index in ordered_indices[left_position + 1 :]:
+            right = items[right_index]
+            if _transaction_subject_conflict(left, right):
+                continue
+            if (
+                keys[left_index] == keys[right_index]
+                or _should_merge_transaction_event(left, right)
+                or _should_merge(left, right)
+            ):
+                union(left_index, right_index)
+
+    grouped: dict[int, list[ClassifiedItem]] = {}
+    for index, item in enumerate(items):
+        grouped.setdefault(find(index), []).append(item)
+
+    result: list[IssueCluster] = []
+    for component_items in grouped.values():
+        # Stable two-pass ordering keeps quality/recency descending while
+        # resolving exact ties by URL/title ascending.  This is deterministic
+        # without replacing the long-standing representative preference.
+        component_items.sort(key=_component_item_order_key)
+        component_items.sort(key=_representative_sort_key, reverse=True)
+        result.append(
+            IssueCluster(
+                key=_cluster_event_id_for_items(component_items),
+                representative=component_items[0],
+                items=component_items,
+            )
+        )
+    result.sort(key=lambda cluster: cluster.key)
     result.sort(key=lambda cluster: _representative_sort_key(cluster.representative), reverse=True)
     return result
 
 
-def _find_mergeable_cluster(item: ClassifiedItem, clusters: object) -> IssueCluster | None:
-    if item.stage not in FUZZY_CLUSTER_STAGES and item.stage not in DEAL_FUZZY_CLUSTER_STAGES:
+def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
+    ownership_ids = sorted(
+        {
+            event_id
+            for item in items
+            if (event_id := _ownership_event_id(item)) is not None
+        }
+    )
+    if len(ownership_ids) == 1:
+        return ownership_ids[0]
+
+    issue_keys = sorted({issue_key(item) for item in items})
+    if len(issue_keys) == 1:
+        return issue_keys[0]
+
+    # A conflict here means a legacy fuzzy rule joined variants for which no
+    # stronger transaction identity is available.  Choosing the minimum is
+    # deterministic and preserves a compact key without depending on the
+    # representative or arrival order.
+    return issue_keys[0]
+
+
+def _should_merge_transaction_event(left: ClassifiedItem, right: ClassifiedItem) -> bool:
+    left_event_id = _ownership_event_id(left)
+    right_event_id = _ownership_event_id(right)
+    return bool(left_event_id and left_event_id == right_event_id)
+
+
+def _transaction_subject_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
+    if not (_has_ownership_event_signal(left) and _has_ownership_event_signal(right)):
+        return False
+    left_subjects = _transaction_subjects(left)
+    right_subjects = _transaction_subjects(right)
+    return bool(left_subjects and right_subjects and left_subjects.isdisjoint(right_subjects))
+
+
+def _ownership_event_id(item: ClassifiedItem) -> str | None:
+    if not _has_ownership_event_signal(item):
         return None
-    for cluster in clusters:
-        if _should_merge(item, cluster.representative):
-            return cluster
-    return None
+    subjects = _transaction_subjects(item)
+    if len(subjects) != 1:
+        return None
+    return "event:ownership-transfer:" + next(iter(subjects))
+
+
+def _has_ownership_event_signal(item: ClassifiedItem) -> bool:
+    normalized = _normalize(f"{item.item.title} {item.item.raw_snippet}")
+    return any(_normalize(term) in normalized for term in OWNERSHIP_EVENT_TERMS)
+
+
+def _transaction_subjects(item: ClassifiedItem) -> set[str]:
+    title = item.item.title
+    subjects: set[str] = set()
+
+    bracketed = BRACKETED_TRANSACTION_SUBJECT_RE.search(title)
+    if bracketed:
+        subject = _clean_transaction_subject(bracketed.group("subject"))
+        if subject:
+            subjects.add(subject)
+
+    leading = LEADING_TRANSACTION_SUBJECT_RE.search(title)
+    if leading:
+        rest = _normalize(leading.group("rest"))
+        if rest.startswith(LEADING_SUBJECT_ACTION_PREFIXES):
+            subject = _clean_transaction_subject(leading.group("subject"))
+            if subject:
+                subjects.add(subject)
+
+    # "Target shares tender offer" is the strongest compact Korean target
+    # construction and is safe even when the headline begins with the bidder.
+    strong_matches = list(SHARE_TENDER_SUBJECT_RE.finditer(title))
+    if not strong_matches and item.item.raw_snippet:
+        strong_matches = list(SHARE_TENDER_SUBJECT_RE.finditer(item.item.raw_snippet))
+    for match in strong_matches:
+        subject = _clean_transaction_subject(match.group("subject"), item=item)
+        if subject:
+            subjects.add(subject)
+
+    for pattern in (
+        VALUED_ACQUISITION_TENDER_SUBJECT_RE,
+        ELLIPSIS_TENDER_SUBJECT_RE,
+        ACQUISITION_TENDER_SUBJECT_RE,
+    ):
+        match = pattern.search(title)
+        if match:
+            subject = _clean_transaction_subject(match.group("subject"), item=item)
+            if subject:
+                subjects.add(subject)
+
+    # Target-led market reaction and self-delisting headlines often mention
+    # the bidder immediately before "공개매수".  In those forms, the company
+    # before the comma is the transaction subject, not that adjacent bidder.
+    prefer_leading_subject = False
+    if not subjects and leading:
+        rest = _normalize(leading.group("rest"))
+        prefer_leading_subject = rest.startswith("주식공개매수") or any(
+            term in rest for term in LEADING_SUBJECT_CONTEXT_TERMS
+        )
+        if prefer_leading_subject:
+            subject = _clean_transaction_subject(leading.group("subject"), item=item)
+            if subject:
+                subjects.add(subject)
+
+    # The weaker "Target tender offer" construction covers shareholder
+    # reactions such as "Activist, Target tender offer concerns".  A noun
+    # ending in the subject particles 이/가 is a bidder and is rejected by
+    # _clean_transaction_subject.
+    if not subjects and not prefer_leading_subject:
+        matches = list(TENDER_SUBJECT_RE.finditer(title))
+        if not matches and item.item.raw_snippet:
+            matches = list(TENDER_SUBJECT_RE.finditer(item.item.raw_snippet))
+        for match in matches:
+            subject = _clean_transaction_subject(match.group("subject"), item=item)
+            if subject:
+                subjects.add(subject)
+
+    # DART titles normally expose the issuer before a dash.  Metadata is a
+    # safe fallback only when there is exactly one meaningful issuer, so a
+    # bidder-target news article cannot silently switch its target to bidder.
+    if not subjects and item.item.origin == "dart" and _has_ownership_event_signal(item):
+        companies = _company_set(item)
+        if len(companies) == 1:
+            subjects.update(companies)
+    return subjects
+
+
+def _clean_transaction_subject(value: str, item: ClassifiedItem | None = None) -> str:
+    value = value.strip()
+    if item is not None and value.endswith(("가", "이")):
+        possible_actor = _canonical_company_name(value[:-1])
+        if possible_actor and possible_actor in _canonical_entity_set(item):
+            return ""
+    value = value.rstrip("의을를")
+    normalized = _canonical_company_name(value)
+    if (
+        not normalized
+        or normalized in {_normalize(term) for term in OWNERSHIP_EVENT_TERMS}
+        or normalized in TRANSACTION_SUBJECT_STOPWORDS
+    ):
+        return ""
+    return normalized
 
 
 def _should_merge(left: ClassifiedItem, right: ClassifiedItem) -> bool:
@@ -1206,8 +1482,21 @@ def _normalize(value: str) -> str:
 
 
 def _is_amount_like(normalized: str) -> bool:
-    return bool(re.fullmatch(r"\d+(?:조\d+억|조|억|만)?(?:원|억원|조원|만원)?", normalized))
+    return bool(
+        re.fullmatch(
+            r"\d+(?:조\d+억|조|억|만)?(?:원|억원|조원|만원)?(?:에|으로)?",
+            normalized,
+        )
+    )
 
 
 def _representative_sort_key(item: ClassifiedItem) -> tuple[bool, int, int, datetime]:
     return representative_sort_key(item)
+
+
+def _component_item_order_key(item: ClassifiedItem) -> tuple[str, str, str]:
+    return (
+        item.item.url.strip().lower(),
+        _normalize(item.item.title),
+        item.item.origin.lower(),
+    )

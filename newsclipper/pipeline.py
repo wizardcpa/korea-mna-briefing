@@ -8,6 +8,7 @@ from pathlib import Path
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries, load_sources
 from newsclipper.dedupe import dedupe_items
+from newsclipper.event_history import evaluate_event_history, history_event_id
 from newsclipper.issues import IssueCluster, cluster_items, issue_key
 from newsclipper.item_quality import representative_sort_key
 from newsclipper.models import Briefing, NewsItem
@@ -28,7 +29,13 @@ from newsclipper.sources.naver import NaverNewsClient
 KST = timezone(timedelta(hours=9))
 
 
-def run_pipeline(mode: str, out_dir: str | Path, since_hours: int = 24, max_per_query: int = 50) -> tuple[Briefing, dict[str, Path]]:
+def run_pipeline(
+    mode: str,
+    out_dir: str | Path,
+    since_hours: int = 24,
+    max_per_query: int = 50,
+    event_ledger_path: str | Path | None = None,
+) -> tuple[Briefing, dict[str, Path]]:
     queries = load_queries()
     sources = load_sources()
     now = datetime.now(timezone.utc)
@@ -48,8 +55,34 @@ def run_pipeline(mode: str, out_dir: str | Path, since_hours: int = 24, max_per_
     relevant = [item for item in classified if is_relevant(item.item, item)]
     relevant.sort(key=lambda value: (value.score, value.item.published_at or datetime.min.replace(tzinfo=timezone.utc)), reverse=True)
 
+    display_event_ids: list[str] | None = None
+    event_statuses: dict[str, str] = {}
+    event_facts: dict[str, list[str]] = {}
+    top_candidates = relevant
+    if event_ledger_path is not None:
+        display_event_ids, event_statuses, event_facts = evaluate_event_history(
+            relevant,
+            event_ledger_path,
+        )
+        visible = set(display_event_ids)
+        visible_item_ids = {
+            id(item)
+            for cluster in cluster_items(relevant)
+            if history_event_id(cluster) in visible
+            for item in cluster.items
+        }
+        top_candidates = [item for item in relevant if id(item) in visible_item_ids]
+
     top_count = int(sources.get("output_policy", {}).get("top_items", 3))
-    briefing = Briefing(generated_at=now, items=relevant, top_items=_select_top_items(relevant, top_count), source_statuses=source_statuses)
+    briefing = Briefing(
+        generated_at=now,
+        items=relevant,
+        top_items=_select_top_items(top_candidates, top_count),
+        source_statuses=source_statuses,
+        display_event_ids=display_event_ids,
+        event_statuses=event_statuses,
+        event_facts=event_facts,
+    )
     outputs = write_outputs(briefing, Path(out_dir))
     return briefing, outputs
 

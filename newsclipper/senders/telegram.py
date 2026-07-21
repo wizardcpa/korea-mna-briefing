@@ -10,6 +10,13 @@ import urllib.request
 TELEGRAM_ENDPOINT = "https://api.telegram.org/bot{token}/sendMessage"
 TOKEN_RE = re.compile(r"^\d+:[A-Za-z0-9_-]+$")
 MAX_MESSAGE_LENGTH = 3800
+MULTIPART_PREFIX_RESERVE = 24
+NAKED_URL_RE = re.compile(r"^\s*(?:https?://|www\.)", flags=re.IGNORECASE)
+SECTION_HEADING_RE = re.compile(r"^<b>\[[^\r\n]+\]</b>$")
+HTML_TAG_RE = re.compile(
+    r"<(?P<closing>/)?(?P<tag>a|b|strong|i|em|u|ins|s|strike|del|code|pre|blockquote)(?:\s[^>]*)?>",
+    flags=re.IGNORECASE,
+)
 
 
 def send_telegram_message(text: str, token: str | None = None, chat_id: str | None = None) -> list[dict]:
@@ -25,6 +32,8 @@ def send_telegram_message(text: str, token: str | None = None, chat_id: str | No
     for index, chunk in enumerate(chunks, 1):
         if len(chunks) > 1:
             chunk = f"[{index}/{len(chunks)}]\n{chunk}"
+        if len(chunk) > MAX_MESSAGE_LENGTH:
+            raise RuntimeError("Telegram message chunk exceeds the configured safety limit.")
         responses.append(_send_one_message(chunk, bot_token, target_chat_id))
     return responses
 
@@ -45,32 +54,112 @@ def _send_one_message(text: str, bot_token: str, target_chat_id: str) -> dict:
         method="POST",
     )
     with urllib.request.urlopen(request, timeout=20) as response:
-        return json.loads(response.read().decode("utf-8"))
+        payload = json.loads(response.read().decode("utf-8"))
+    if not isinstance(payload, dict) or payload.get("ok") is not True:
+        description = payload.get("description") if isinstance(payload, dict) else "invalid response"
+        raise RuntimeError(f"Telegram rejected the message: {description}")
+    return payload
 
 
 def _split_message(text: str) -> list[str]:
     if len(text) <= MAX_MESSAGE_LENGTH:
         return [text]
 
+    content_limit = MAX_MESSAGE_LENGTH - MULTIPART_PREFIX_RESERVE
+    blocks = _semantic_blocks(text)
+    bounded_blocks: list[str] = []
+    for block in blocks:
+        if len(block) <= content_limit:
+            bounded_blocks.append(block)
+        else:
+            bounded_blocks.extend(_split_oversized_block(block, content_limit))
+
     chunks: list[str] = []
-    current: list[str] = []
-    current_len = 0
-    for line in text.splitlines():
-        line_len = len(line) + 1
-        if current and current_len + line_len > MAX_MESSAGE_LENGTH:
-            chunks.append("\n".join(current).strip())
-            current = []
-            current_len = 0
-        if line_len > MAX_MESSAGE_LENGTH:
-            for start in range(0, len(line), MAX_MESSAGE_LENGTH):
-                if current:
-                    chunks.append("\n".join(current).strip())
-                    current = []
-                    current_len = 0
-                chunks.append(line[start : start + MAX_MESSAGE_LENGTH])
-            continue
-        current.append(line)
-        current_len += line_len
+    current = ""
+    for block in bounded_blocks:
+        candidate = block if not current else f"{current}\n\n{block}"
+        if current and len(candidate) > content_limit:
+            chunks.append(current.strip())
+            current = block
+        else:
+            current = candidate
     if current:
-        chunks.append("\n".join(current).strip())
+        chunks.append(current.strip())
     return [chunk for chunk in chunks if chunk]
+
+
+def _semantic_blocks(text: str) -> list[str]:
+    raw_blocks = [block.strip() for block in re.split(r"\n[ \t]*\n+", text.strip()) if block.strip()]
+    blocks: list[str] = []
+    index = 0
+    while index < len(raw_blocks):
+        block = raw_blocks[index]
+        if SECTION_HEADING_RE.fullmatch(block) and index + 1 < len(raw_blocks):
+            block = f"{block}\n{raw_blocks[index + 1]}"
+            index += 1
+        if NAKED_URL_RE.match(block) and blocks:
+            blocks[-1] = f"{blocks[-1]}\n{block}"
+        else:
+            blocks.append(block)
+        index += 1
+    return blocks
+
+
+def _split_oversized_block(block: str, limit: int) -> list[str]:
+    units = _line_units(block)
+    chunks: list[str] = []
+    current = ""
+    for unit in units:
+        if len(unit) > limit:
+            if current:
+                chunks.append(current)
+                current = ""
+            chunks.extend(_split_oversized_unit(unit, limit))
+            continue
+        candidate = unit if not current else f"{current}\n{unit}"
+        if current and len(candidate) > limit:
+            chunks.append(current)
+            current = unit
+        else:
+            current = candidate
+    if current:
+        chunks.append(current)
+    return chunks
+
+
+def _line_units(block: str) -> list[str]:
+    units: list[str] = []
+    pending: list[str] = []
+    for line in block.splitlines():
+        if NAKED_URL_RE.match(line) and units and not pending:
+            units[-1] = f"{units[-1]}\n{line}"
+            continue
+        pending.append(line)
+        fragment = "\n".join(pending)
+        if _html_is_balanced(fragment):
+            units.append(fragment)
+            pending = []
+    if pending:
+        units.append("\n".join(pending))
+    return units
+
+
+def _split_oversized_unit(unit: str, limit: int) -> list[str]:
+    if NAKED_URL_RE.match(unit):
+        raise ValueError("A standalone URL is too long to fit in a Telegram message.")
+    if HTML_TAG_RE.search(unit):
+        raise ValueError("A single HTML fragment is too long to fit in a Telegram message safely.")
+    return [unit[start : start + limit] for start in range(0, len(unit), limit)]
+
+
+def _html_is_balanced(fragment: str) -> bool:
+    stack: list[str] = []
+    for match in HTML_TAG_RE.finditer(fragment):
+        tag = match.group("tag").lower()
+        if match.group("closing"):
+            if not stack or stack[-1] != tag:
+                return False
+            stack.pop()
+        else:
+            stack.append(tag)
+    return not stack

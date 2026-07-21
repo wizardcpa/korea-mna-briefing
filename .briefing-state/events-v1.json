@@ -1,0 +1,362 @@
+{
+  "version": 1,
+  "updated_at": "2026-07-21T08:01:35+09:00",
+  "events": {
+    "event:ownership-transfer:가비아": {
+      "facts": [
+        "filing:share-transfer-contract",
+        "filing:tender-offer-report",
+        "party:맥쿼리",
+        "party:맥쿼리운용",
+        "party:얼라인",
+        "party:얼라인파트너스",
+        "stage:confirmed",
+        "status:contract",
+        "status:shareholder-reaction",
+        "status:take-private",
+        "status:tender-offer"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "164bbe0e73b16580c91d9bcc7bb246e93990b8bb660015688f3d709c92e0a29d",
+        "22ee2bc3485b5a8e35634c75c4e61c7428ae70cb1f254c8719aaaed6f0675de2",
+        "34b95a0773533cac9d80f4073515e51e15cb2686ceb527c8a7198c0bafe21d3b",
+        "367ebec8672c07e959e9e6d6a7d4d7c07652fdd4325e91a84c5dd7c7a90749ef",
+        "4b79c1fafad39055bc8d3960ef72c5fd2c6ff5737ee6f2a0d9fa892e7352b9df",
+        "57402b51691287f18dbd78d9b827d0b82d2c5fa23c534b52d6c1a31a110239b2",
+        "6f981077b3f0b24e5bce7880dfea034b85df2c1429b64a09bcfdf1da652763f4",
+        "740360de853d72aa2a7757ab21e1ac8bfd53e6290b3271c871bdd9aff9641c21",
+        "7467d71981d203761b10cb20d8b8d9725d270bff1f910fd441fa5c132f7cc0ed",
+        "7f8ba1458a85d8d9854e91f35c2f61c59190e80f06cd591914331f45c0956601",
+        "8217a4d1d233801e1427a08dbc3149adf57daa547daf5ae2a1cbb07a17b71582",
+        "8953ae465ecdb68b2c82209bc5567b52fefe6152e9a17d078f678363eef6f9ef",
+        "917f9db7d8b6a580a9e00f6a5fb2adb38bd3589c837d3c66add444caecbc418c",
+        "92f6889909c11288e2874c3ff436fa8f21f4e88046881126992bce28c09acfd6",
+        "9528c46ab209b781ce2d23d83743cd7b8bdaa347babe4120d0fd44e31dbfe48a",
+        "9d10b5c305aaf141d2f261f3f52ff7237e173be89d4e740c0f4a3f82879c72fc",
+        "a76915ce38e471940c461f01907c49c69a5cada6be8962e7f985a937017b01b6",
+        "ac34faeffe71f0dae54138e42c77adf5d1fcfe9e0b714e67e4b9fd490c85a519",
+        "b3bb6a3e4e971080c4acb4e7310e777750a38163e067708d284dfac6dd6da8b9",
+        "b9c2fe24716cd019f6ca1eecceaf2ec930b6fda44b93776e1788d5c5fe853eca",
+        "beb6fcd6cec497b568ba76f87373071744070ef0f600770050add51b058091a1",
+        "cd8e88d3a3b00a2bf1d9d1b7d827527ba264f71b37709a52a246ea93d381199e",
+        "e00da9b732680596f3e0383264f0bdf1bdfaa93beba2c4c83b485f46a4e00302"
+      ]
+    },
+    "event:ownership-transfer:스모트로닉": {
+      "facts": [
+        "filing:share-transfer-contract",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "638df97211cc2322404d7444b3becc3d1a30277d64c988c84628f50257af5a2a",
+        "a09d783c1e092e66c54088b132b0b3f47c5a354b3b97204caf2a4f112cc33b18"
+      ]
+    },
+    "event:article:d7085e88a8821cd5263ceed2": {
+      "facts": [
+        "status:observed"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "a2b5ad868fc6f351a43c671bbe85c377964227a886b5daaf45c950d30002a487"
+      ]
+    },
+    "event:article:c30196bb812d6c027612db4c": {
+      "facts": [
+        "round:series-b"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "22cf8451605eba9a651e6bf0ceca0bd6100bcc471ee32d5250a6fb02d7014859"
+      ]
+    },
+    "event:article:6e2b54d437678339114a3ff7": {
+      "facts": [
+        "round:series-a"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "daf6cb519038db9dbacb928128d5340f4175e1241ad8ce4a90943e9d8859a3f0"
+      ]
+    },
+    "event:article:b22dc409f78fad5638307d89": {
+      "facts": [
+        "status:observed"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "176fe6fa3e41ec50c4aca697998698c17d6bb3f5d76e3bccc043a53bab28bad9",
+        "38c55e5d07a113d46de384c045bf9b3a1e3bbab8ca358db7e6c328683212087e",
+        "a5e0928f2e87535632c8e99ce53b27ec111b625b2f1e97bc9e4fdda67ca2a12d"
+      ]
+    },
+    "event:article:ab0420dac820547b43dcd527": {
+      "facts": [
+        "round:seed"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "9983aa339f226b376d32f0b19bbebb46167ee40d17eb7c5b2b18099543b14977"
+      ]
+    },
+    "event:article:649617ae1686cd33a6653b46": {
+      "facts": [
+        "status:observed"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "a2a3eeea66334fee1f6d9012502bdae5b09edf45656ed75e266f6a2b2cd84b59"
+      ]
+    },
+    "event:article:6932f7ad25f91f82bc69a838": {
+      "facts": [
+        "status:observed"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "c97fa0c5072b134d5d3ba8c52cce6ee94e580830b7ab49974fb51f65c1ff6e23"
+      ]
+    },
+    "event:article:f3175cb9bf7585e5cbe61683": {
+      "facts": [
+        "stage:ongoing"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "f6c5dd7668db37dd551e22460effc6ed2b10633d70cd273d1cddf2c39ecc5a3b"
+      ]
+    },
+    "event:article:1a8decee278d9d48e073e32e": {
+      "facts": [
+        "stage:ongoing"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "03eb2f90d304f3d4baf3868720a1f7d8ca8dbd8ae8d28025471ab11189a2e41c",
+        "073c15bbd7fb02b01ef1a553ccc87cb628dd199b6e1c32d566bfd2d1e9c2c320",
+        "537160d7d9fbde1154789c3ed24b50bc6d3406166a413ac98f01fe2aa54a6997",
+        "c48cba2aff0a402e2afd876381734b4851d2d2d0a1c2211fb5ede3a2cee26f22"
+      ]
+    },
+    "event:article:5417f340834e095609db5c39": {
+      "facts": [
+        "status:observed"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "6f6c4dbe893cf959d4541645c160f38eb4272f9be21a5878c6fd79d814787b1c"
+      ]
+    },
+    "event:article:fa04b571f70974c0f3d6ad5a": {
+      "facts": [
+        "stage:ongoing"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "247d19640c8e8812281b874fa7574e56cb143e2a88517dea34e820c42e6c3b31"
+      ]
+    },
+    "event:article:1ac2da5a5ecb6727940f4614": {
+      "facts": [
+        "stage:ongoing"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "132f1b5a9afd007f4e8970a97fdefe6ab419c9f69368effb6252c0e53c3b9bf2"
+      ]
+    },
+    "event:article:ce4dd8bb51f5ce1b35431d07": {
+      "facts": [
+        "stage:ongoing"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "3a237ab6db03242a338a7ab6f14c54d18c89e92d5f470e38f17236a1170388e5"
+      ]
+    },
+    "event:article:9a0dcb33c40c4ed1feb2bc01": {
+      "facts": [
+        "status:observed"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "8e9697acf60db231019d040864ede7e2507e25cdf9da0030ce3cd47786a7e311"
+      ]
+    },
+    "event:article:4fccb347e3452aaa9927a469": {
+      "facts": [
+        "status:shareholder-reaction"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "a5dce9a95d05b6b1077d44ad9d5d05bb413c843378030278d2d089761f352703"
+      ]
+    },
+    "event:article:c90d1a31298297414f9d1a03": {
+      "facts": [
+        "stage:ongoing"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "049e2be0362d70c7b243e51aed6673f1164a9989ec3540df50a77a8b57570743"
+      ]
+    },
+    "event:article:d17e2073620cd55014098b2b": {
+      "facts": [
+        "stage:ongoing"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "8c588e2e5abd1ffcfdfc2f114cabecc3885eff332126b4157b7a51643882be49"
+      ]
+    },
+    "event:article:ad6a8c8871cc23d81473381d": {
+      "facts": [
+        "filing:merger-decision",
+        "stage:confirmed"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "60c294cc8751c379eab62b0ad01fb69dd3777236485bd307ed0143004c2ac94e"
+      ]
+    },
+    "event:article:589a066968d5d6fd316a6f9b": {
+      "facts": [
+        "filing:share-acquisition",
+        "stage:confirmed"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "197b6a6f96dd07f6231a096bb2db7ca7275baca4f03a67e3f7b0c823cb15896f"
+      ]
+    },
+    "event:article:d165404ee287eaf12af273c2": {
+      "facts": [
+        "stage:confirmed"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "5af88216f84fb3ce7c8b9d43b7eefc2be3953c655bdb1c50878f3946ffb40cee"
+      ]
+    },
+    "event:article:53a3c6e9a14f9344ba7bbf2c": {
+      "facts": [
+        "filing:merger-decision",
+        "stage:confirmed"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "545a2f2591633a8e307f75cba0c0619db84b3dbfc4e1da996e52b700ab26b0f9"
+      ]
+    },
+    "event:article:551435ec9ad80712b435193c": {
+      "facts": [
+        "filing:merger-decision",
+        "stage:confirmed"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "590d2b9f1784ba26a695a15c07ae6f4d52d93ab79b2f481d7aeb192b0d093a1c"
+      ]
+    }
+  }
+}

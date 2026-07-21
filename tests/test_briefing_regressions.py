@@ -347,7 +347,8 @@ class BriefingRegressionTest(unittest.TestCase):
         text = render_telegram(briefing)
         self.assertIn("유사 보도 1건", text)
         self.assertEqual(text.count("https://example.com/vaim-"), 2)
-        self.assertEqual(text.count("바임 매각 주관사"), 2)
+        self.assertEqual(text.count("바임 매각 주관사"), 1)
+        self.assertIn("추가: investchosun.com", text)
 
     def test_nexxus_onestore_acquisition_clusters_and_stays_domestic(self) -> None:
         queries = load_queries()

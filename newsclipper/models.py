@@ -34,6 +34,13 @@ class Briefing:
     items: list[ClassifiedItem]
     top_items: list[ClassifiedItem]
     source_statuses: dict[str, Any] = field(default_factory=dict)
+    # Event-history fields are populated for live runs that use a persistent
+    # ledger.  ``None`` means history filtering was not requested (sample and
+    # most unit-test runs), while an empty list means every observed event was
+    # unchanged and therefore should be suppressed from the Telegram digest.
+    display_event_ids: list[str] | None = None
+    event_statuses: dict[str, str] = field(default_factory=dict)
+    event_facts: dict[str, list[str]] = field(default_factory=dict)
 
     @property
     def generated_at_kst(self) -> datetime:
