@@ -168,7 +168,8 @@ class EventHistoryTest(unittest.TestCase):
 
         self.assertNotIn("가비아 주식 공개매수", text)
         self.assertNotIn("https://example.com/gabia", text)
-        self.assertIn("[신규·공개매수]", text)
+        self.assertIn("[공개매수]", text)
+        self.assertNotIn("[신규·공개매수]", text)
         self.assertIn("한빛테크 주식 공개매수", text)
 
     def test_telegram_emits_a_short_no_change_message(self) -> None:

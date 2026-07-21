@@ -17,7 +17,7 @@ STARTUP_VC_STAGE = "VC/스타트업 투자"
 DEAL_STAGES = {"진행 중 딜/매각설", "확정 딜/공시", FAILED_DEAL_STAGE}
 LEGACY_STRATEGIC_INVESTMENT_STAGE = "전략적 투자/소수지분"
 LEGACY_STARTUP_VC_STAGE = "스타트업/VC"
-FAILED_DEAL_TERMS = ["불발", "무산", "철회", "취소", "결렬", "중단", "부인", "사실무근"]
+FAILED_DEAL_TERMS = ["불발", "무산", "철회", "취소", "결렬", "중단", "몰취", "부인", "사실무근"]
 DEAL_DENIAL_TERMS = ["추진 없다", "추진없다", "계획 없다", "계획없다", "검토하지 않는다", "부인", "사실무근", "아니다"]
 TRANSACTION_TERMS = [
     "인수",
@@ -282,6 +282,16 @@ STARTUP_MARKET_COMMENTARY_NOISE_TERMS = [
     "골다공증 선별",
     "ai 두뇌",
     "데이터 병목",
+    "글로벌 vc",
+    "vc 시장",
+    "vc 업계",
+    "벤처투자 시장",
+    "벤처투자 전망",
+    "초장기펀드",
+    "초장기 펀드",
+    "경업금지",
+    "펀드 정책",
+    "펀드 제도",
 ]
 GOVERNANCE_NOISE_TERMS = [
     "절세가인",
@@ -304,6 +314,9 @@ KOREAN_CONTEXT_TERMS = [
     "韓",
     "K-",
     "코리아",
+    "한국거래소",
+    "코스닥",
+    "코스피",
     "삼성",
     "현대",
     "SK",
@@ -417,6 +430,36 @@ ACTIVE_RESTRUCTURING_SALE_TERMS = [
 SECTOR_ENTITY_HINTS = {
     "제조/산업재": ["한국항공우주산업", "kai", "케이피티유", "kptu", "알루텍"],
 }
+CONCRETE_DEAL_AMOUNT_RE = re.compile(
+    r"(?<!\d)\d[\d,]*(?:\.\d+)?\s*(?:조|억|만)\s*(?:원|달러)?",
+    flags=re.IGNORECASE,
+)
+NON_VC_FUNDING_HEADLINE_TERMS = [
+    "회사채",
+    "사모채",
+    "전환사채",
+    "교환사채",
+    "신주인수권부사채",
+    "채권 발행",
+    "채권발행",
+    "대출",
+    "차입",
+    "차환",
+    "리파이낸싱",
+    "브릿지론",
+    "프로젝트파이낸싱",
+    "프로젝트 파이낸싱",
+    "유상증자",
+    "주주배정",
+    "일반공모",
+    "인수금융",
+    "인수 자금",
+    "인수자금",
+    "pf",
+    "cb",
+    "bw",
+    "eb",
+]
 ENTERTAINMENT_STORY_NOISE_TERMS = [
     "신입사원 강회장",
     "신입사원강회장",
@@ -459,6 +502,11 @@ STARTUP_EVENT_NOISE_TERMS = [
     "참가",
     "홍보",
     "데모데이",
+    "경진대회",
+    "오픈리그",
+    "참여기업 모집",
+    "참가기업 모집",
+    "입주기업 모집",
     "쇼케이스",
     "밋업",
     "네트워킹",
@@ -481,6 +529,7 @@ STARTUP_EVENT_NOISE_TERMS = [
     "포커스",
     "인터뷰",
     "프로필",
+    "스타트업파크 ceo",
 ]
 STARTUP_REAL_FUNDING_TERMS = [
     "투자유치 성공",
@@ -548,7 +597,15 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if _is_generic_post_deal_analysis_noise(title):
         return False
+    if _is_acquisition_financing_commentary_noise(title):
+        return False
+    if _is_historical_case_study_noise(title):
+        return False
+    if _is_generation_business_profile_noise(title):
+        return False
     if _is_generic_regulatory_policy_noise(title):
+        return False
+    if _is_public_investment_plan_noise(title, text):
         return False
     if _is_overseas_startup_valuation_noise(text):
         return False
@@ -619,11 +676,28 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
         return REGULATORY_STAGE, ["네이버-두나무"]
     if _is_boston_dynamics_existing_holder_investment(text):
         return STRATEGIC_INVESTMENT_STAGE, ["기존 주주 추가 투자"]
-    if has_exclude_signal and not _has_strong_transaction_signal(text):
+    if (
+        has_exclude_signal
+        and not _has_strong_transaction_signal(text)
+        and not _has_concrete_startup_funding_headline(title)
+    ):
         return DEFAULT_STAGE, []
 
     if _is_deal_denial(text) and _has_transaction_signal(text):
         return FAILED_DEAL_STAGE, _matched_keywords(text, FAILED_DEAL_TERMS) or ["부인"]
+
+    # A failed or forfeited transaction must win over words such as
+    # "인수계약" that would otherwise make it look like a newly signed deal.
+    # Keep explicit restart headlines in the ongoing path below.
+    if (
+        _has_failed_deal_signal(title)
+        and _has_transaction_signal(title)
+        and not any(term in title.lower() for term in ["재추진", "다시 추진", "재개"])
+    ):
+        return FAILED_DEAL_STAGE, _matched_keywords(title, FAILED_DEAL_TERMS)
+
+    if _is_acquisition_financing_commentary_noise(title):
+        return DEFAULT_STAGE, []
 
     ongoing_matches = _ongoing_transaction_matches(title, snippet)
     if ongoing_matches:
@@ -643,6 +717,9 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     if _is_confirmed_merger_signal(title):
         return "확정 딜/공시", ["합병"]
 
+    if _is_concrete_amount_acquisition_headline(title):
+        return "확정 딜/공시", ["인수"]
+
     if _is_control_transfer_signal(title) or (_has_strong_transaction_signal(title) and _is_control_transfer_signal(text)):
         return "확정 딜/공시", _matched_keywords(text, _stage_keywords(stage_keywords, "확정 딜/공시")) or ["주식양수도"]
 
@@ -654,6 +731,13 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
 
     if _is_take_private_tender_offer(text):
         return "확정 딜/공시", ["공개매수"]
+
+    # Some news feeds expose only a self-contained funding headline and omit
+    # the snippet that would normally contain a round or "투자 유치" wording.
+    # Admit that narrow form here, while keeping debt, bond, PF and rights-
+    # offering financing out of the VC section.
+    if _has_concrete_neutral_funding_headline(title) and not _has_non_vc_funding_signal(text):
+        return STARTUP_VC_STAGE, ["자금조달"]
 
     capital_matches = _matched_keywords(text, _stage_keywords(stage_keywords, STARTUP_VC_STAGE, LEGACY_STARTUP_VC_STAGE))
     strategic_matches = _matched_keywords(text, _stage_keywords(stage_keywords, STRATEGIC_INVESTMENT_STAGE, LEGACY_STRATEGIC_INVESTMENT_STAGE))
@@ -729,8 +813,19 @@ def _sector_entity_hint(text: str) -> str | None:
 
 
 def _matched_keywords(text: str, keywords: list[str]) -> list[str]:
+    return [keyword for keyword in keywords if _keyword_in_text(text, keyword)]
+
+
+def _keyword_in_text(text: str, keyword: str) -> bool:
     lowered = text.lower()
-    return [keyword for keyword in keywords if keyword.lower() in lowered]
+    needle = str(keyword or "").lower()
+    if not needle:
+        return False
+    # Short Latin abbreviations such as VC, CVC, AI and IPO must be tokens;
+    # substring matching turns EVCM and ordinary English words into deals.
+    if re.fullmatch(r"[a-z0-9]{1,4}", needle):
+        return bool(re.search(rf"(?<![a-z0-9]){re.escape(needle)}(?![a-z0-9])", lowered))
+    return needle in lowered
 
 
 def _score_item(item: NewsItem, stage: str, risk_tags: list[str]) -> int:
@@ -768,6 +863,7 @@ def _score_item(item: NewsItem, stage: str, risk_tags: list[str]) -> int:
         score -= 18
     relevant_signal = (
         _has_strong_transaction_signal(item.title)
+        or _is_concrete_amount_acquisition_headline(item.title)
         or _has_capital_market_signal(text)
         or _has_strategic_investment_signal(text, title=item.title)
         or _has_regulatory_deal_signal(text, title=item.title)
@@ -814,8 +910,7 @@ def _has_strong_transaction_signal(text: str) -> bool:
 
 
 def _has_capital_market_signal(text: str) -> bool:
-    lowered = text.lower()
-    return any(term.lower() in lowered for term in CAPITAL_MARKET_TERMS)
+    return any(_keyword_in_text(text, term) for term in CAPITAL_MARKET_TERMS)
 
 
 def _has_startup_vc_signal(item: NewsItem, text: str) -> bool:
@@ -845,6 +940,15 @@ def _has_startup_vc_text_signal(text: str, title: str | None = None) -> bool:
     if _is_startup_support_program_noise(text):
         return False
     if _has_startup_funding_signal(text):
+        # Search snippets often mention a company's old fundraising merely as
+        # background.  Requiring the headline itself to describe a round keeps
+        # product stories, market commentary and public-policy pieces out of
+        # the daily deal list while preserving titles such as "Series A
+        # participation" and "seed funding".
+        if not _has_concrete_startup_funding_headline(headline):
+            return False
+        if _has_concrete_neutral_funding_headline(headline) and _has_non_vc_funding_signal(text):
+            return False
         return not _is_foreign_startup_funding_noise(text)
     if "스팩" in text and "합병" in text:
         return True
@@ -875,15 +979,78 @@ def _has_startup_funding_signal(text: str) -> bool:
         "시리즈e",
         "프리ipo",
         "프리 ipo",
+        "자금조달",
+        "자금 조달",
+        "펀딩",
     ]
     if any(term in lowered for term in ["투자유치 지원", "투자 유치 지원", "투자지원", "투자 지원"]):
         return False
-    return any(term in lowered for term in terms)
+    return any(_keyword_in_text(lowered, term) for term in terms)
+
+
+def _has_concrete_startup_funding_headline(title: str) -> bool:
+    lowered = title.lower()
+    if any(
+        term in lowered
+        for term in [
+            "투자유치 지원",
+            "투자 유치 지원",
+            "투자유치 프로그램",
+            "투자 유치 프로그램",
+            "투자유치 경진대회",
+            "투자 유치 경진대회",
+        ]
+    ):
+        return False
+    if any(term in lowered for term in ["투자유치", "투자 유치", "투자를 유치", "투자받", "투자를 받"]):
+        return True
+    if _has_concrete_neutral_funding_headline(title):
+        return True
+    round_terms = [
+        "시드",
+        "seed",
+        "프리a",
+        "프리 a",
+        "pre-a",
+        "시리즈a",
+        "시리즈b",
+        "시리즈c",
+        "시리즈d",
+        "시리즈e",
+        "series a",
+        "series b",
+        "series c",
+        "series d",
+        "series e",
+        "프리ipo",
+        "프리 ipo",
+        "pre-ipo",
+    ]
+    if not any(term in lowered for term in round_terms):
+        return False
+    return any(term in lowered for term in ["투자", "유치", "참여", "조달", "완료", "성공", "마무리"])
+
+
+def _has_concrete_neutral_funding_headline(title: str) -> bool:
+    """Recognize neutral startup-style funding while excluding debt instruments."""
+
+    lowered = title.lower()
+    if not any(term in lowered for term in ["자금조달", "자금 조달", "펀딩"]):
+        return False
+    if _has_non_vc_funding_signal(lowered):
+        return False
+    return bool(
+        CONCRETE_DEAL_AMOUNT_RE.search(lowered)
+        and any(term in lowered for term in ["완료", "성공", "확보", "마감", "클로징"])
+    )
+
+
+def _has_non_vc_funding_signal(text: str) -> bool:
+    return any(_keyword_in_text(text, term) for term in NON_VC_FUNDING_HEADLINE_TERMS)
 
 
 def _has_vc_investor_signal(text: str) -> bool:
-    lowered = text.lower()
-    return any(term.lower() in lowered for term in VC_INVESTOR_TERMS)
+    return any(_keyword_in_text(text, term) for term in VC_INVESTOR_TERMS)
 
 
 def _is_startup_partnership_or_business_noise(text: str) -> bool:
@@ -1116,8 +1283,15 @@ def _has_noise_tag(item: ClassifiedItem) -> bool:
         "임원 영입",
     }
     text = f"{item.item.title} {item.item.raw_snippet}"
+    matched_noise_tags = {tag for tag in item.tags if tag in noise_terms}
+    explicit_vc_financing_form = (
+        item.stage == STARTUP_VC_STAGE
+        and bool(matched_noise_tags)
+        and matched_noise_tags <= {"유증", "유상증자"}
+        and _has_concrete_startup_funding_headline(item.item.title)
+    )
     return (
-        any(tag in noise_terms for tag in item.tags)
+        (bool(matched_noise_tags) and not explicit_vc_financing_form)
         or any(term in text for term in BRIEFING_NOISE_TERMS)
         or _is_entertainment_story_noise(text)
         or _is_ad_market_commentary_noise(text)
@@ -1157,6 +1331,11 @@ def _is_non_deal_event_noise(text: str) -> bool:
         return not any(term in lowered for term in ["지분", "회사 매각", "경영권", "주식양수도", "영업양수", "영업양도", "합병"])
     if any(term in lowered for term in ["상속받은 빌딩", "가족 갈등", "개인 자산관리", "부동산 상속"]):
         return True
+    if any(term in lowered for term in ["스포츠 마케팅", "스포츠마케팅", "스폰서 마케팅"]):
+        return not any(
+            term in lowered
+            for term in ["경영권 인수", "경영권 매각", "회사 매각", "지분 인수", "주식양수도", "합병 결정"]
+        )
     if "주가 방어" in lowered:
         return not any(term in lowered for term in ["공개매수", "주식양수도", "경영권 매각", "경영권 인수"])
     if any(term in lowered for term in ["글로벌 동맹", "시장 동향", "업계 동향"]) and any(term in lowered for term in ["지분 투자", "전략적 투자"]):
@@ -1249,6 +1428,8 @@ def _ongoing_transaction_matches(title: str, snippet: str) -> list[str]:
     matches = [term for term in headline_terms if term in lowered_title]
     if matches:
         return matches
+    if "매각" in lowered_title and "수순" in lowered_title:
+        return ["매각 수순"]
     if any(term in lowered_text for term in ["우선협상대상자", "우협", "mou", "양해각서"]):
         if _has_strong_transaction_signal(title) or any(term in lowered_title for term in ["매각", "인수", "품는", "품는다", "품었다"]):
             return ["우선협상/MOU"]
@@ -1275,6 +1456,36 @@ def _is_post_deal_followup(title: str, text: str) -> bool:
     if any(term in lowered_title for term in post_deal_terms) and any(term in lowered_title for term in analysis_terms):
         return True
     return False
+
+
+def _is_concrete_amount_acquisition_headline(title: str) -> bool:
+    """Recognize a self-contained acquisition headline without its snippet.
+
+    News-search artifacts do not always retain the source snippet.  A headline
+    that names an acquisition and an explicit deal amount is still concrete
+    enough to keep, while financing-market and competitive-bid headlines stay
+    on their existing paths.
+    """
+
+    lowered = title.lower()
+    if "인수" not in lowered or any(
+        term in lowered
+        for term in [
+            "인수금융",
+            "인수전",
+            "인수 우려",
+            "인수 '우려",
+            "인수 ‘우려",
+            "인수 가능성",
+            "인수 전망",
+            "인수 후보",
+            "부채",
+        ]
+    ):
+        return False
+    if "?" in title or "？" in title:
+        return False
+    return bool(CONCRETE_DEAL_AMOUNT_RE.search(lowered))
 
 
 def _is_primary_naver_dunamu_regulatory_article(title: str, text: str) -> bool:
@@ -1312,6 +1523,12 @@ def _is_generic_regulatory_policy_noise(title: str) -> bool:
         "입법 과제",
         "법안 발의",
         "시행령 개정",
+        "기업승계 특별법",
+        "기업 승계 특별법",
+        "기업승계 법안",
+        "기업 승계 법안",
+        "기업승계 입법",
+        "기업 승계 입법",
     ]
     if not any(term in lowered for term in policy_terms):
         return False
@@ -1329,6 +1546,38 @@ def _is_generic_regulatory_policy_noise(title: str) -> bool:
         "거래 종결",
     ]
     return not any(term in lowered for term in concrete_outcome_terms)
+
+
+def _is_public_investment_plan_noise(title: str, text: str) -> bool:
+    lowered_title = title.lower()
+    lowered_text = text.lower()
+    if "투자" not in lowered_title:
+        return False
+    public_terms = [
+        "광주시",
+        "특별시",
+        "지자체",
+        "도지사",
+        "시청",
+        "도청",
+        "기획위",
+        "기획위원회",
+        "대전환위원회",
+    ]
+    plan_terms = ["목표", "청사진", "계획", "비전", "대전환", "지역경제", "소득", "육성"]
+    if not any(term in lowered_text for term in public_terms) or not any(term in lowered_title for term in plan_terms):
+        return False
+    concrete_event_terms = [
+        "투자 유치",
+        "투자유치",
+        "시리즈",
+        "series",
+        "시드",
+        "지분 투자",
+        "지분 취득",
+        "출자 결정",
+    ]
+    return not any(term in lowered_title for term in concrete_event_terms)
 
 
 def _is_distress_without_active_sale(title: str) -> bool:
@@ -1370,10 +1619,61 @@ def _is_generic_post_deal_analysis_noise(title: str) -> bool:
     return any(term in lowered for term in post_terms) and any(term in lowered for term in analysis_terms)
 
 
+def _is_acquisition_financing_commentary_noise(title: str) -> bool:
+    lowered = title.lower()
+    if "인수금융" not in lowered:
+        return False
+    active_deal_financing_terms = [
+        "매각 추진",
+        "매각 검토",
+        "인수 추진",
+        "인수 검토",
+        "우선협상대상자",
+        "본입찰",
+        "예비입찰",
+        "인수 위한",
+        "인수를 위한",
+        "인수자금 조달",
+        "인수 자금 조달",
+        "인수금융 조달",
+        "인수금융 주선",
+        "인수금융 약정",
+        "인수금융 구성",
+    ]
+    if any(term in lowered for term in active_deal_financing_terms):
+        return False
+    commentary_terms = ["강자", "리그테이블", "시장 점유", "시너지 효과", "경쟁력"]
+    post_financing_terms = [
+        "만기",
+        "차환",
+        "리파이낸싱",
+        "상환",
+        "이자 부담",
+        "재무 부담",
+        "먹구름",
+    ]
+    return any(term in lowered for term in commentary_terms + post_financing_terms)
+
+
+def _is_historical_case_study_noise(title: str) -> bool:
+    lowered = title.lower()
+    if not any(term in lowered for term in ["사례", "되짚", "회고"]):
+        return False
+    return bool(re.search(r"(?:19|20)\d{2}\s*[-~–—]\s*(?:19|20)\d{2}년?", lowered))
+
+
+def _is_generation_business_profile_noise(title: str) -> bool:
+    lowered = title.lower()
+    if not re.search(r"[234]\s*[·ㆍ/]?\s*[234]?세", lowered):
+        return False
+    governance_terms = ["승계", "상속", "후계", "지분", "경영권", "지배구조", "계열분리"]
+    return not any(term in lowered for term in governance_terms)
+
+
 def _has_event_level_transaction_signal(title: str, text: str) -> bool:
     if _is_non_ma_capital_market_or_advice(title) or _is_generic_ma_strategy_noise(title):
         return False
-    if _has_strong_transaction_signal(title):
+    if _has_strong_transaction_signal(title) or _is_concrete_amount_acquisition_headline(title):
         return True
     headline_terms = ["인수", "매각", "합병", "공개매수", "경영권", "지분", "입찰", "실사", "우선협상", "m&a"]
     return any(term in title.lower() for term in headline_terms) and _has_strong_transaction_signal(text)

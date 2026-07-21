@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from newsclipper.event_history import (
+    baseline_observed_events,
     evaluate_event_history,
     event_url_hash,
     history_event_id,
@@ -70,6 +71,8 @@ def seed_event_ledger(
     sent_telegram_text: str | Path,
     ledger_path: str | Path,
     recorded_at: datetime,
+    *,
+    baseline_all_observed: bool = False,
 ) -> int:
     items = load_briefing_items(briefing_json)
     sent_text = html.unescape(Path(sent_telegram_text).read_text(encoding="utf-8"))
@@ -116,7 +119,21 @@ def seed_event_ledger(
         recorded_at=recorded_at,
         seed_url_hashes=sent_url_hashes,
     )
+    if baseline_all_observed:
+        baseline_observed_events(items, ledger_path, observed_at=recorded_at)
     return len(statuses)
+
+
+def baseline_briefing_events(
+    briefing_json: str | Path,
+    ledger_path: str | Path,
+    observed_at: datetime,
+) -> int:
+    """Baseline every event in an artifact without marking it delivered."""
+
+    items = load_briefing_items(briefing_json)
+    _validate_briefing_date(briefing_json, observed_at)
+    return baseline_observed_events(items, ledger_path, observed_at=observed_at)
 
 
 def _optional_datetime(value: Any) -> datetime | None:
@@ -139,16 +156,21 @@ def _validate_artifact_dates(
     sent_text: str,
     recorded_at: datetime,
 ) -> None:
+    generated_at = _validate_briefing_date(briefing_json, recorded_at)
+    date_text = generated_at.strftime("%Y-%m-%d")
+    if date_text not in sent_text:
+        raise ValueError("Telegram text and briefing JSON dates do not match.")
+
+
+def _validate_briefing_date(briefing_json: str | Path, recorded_at: datetime) -> datetime:
     payload = json.loads(Path(briefing_json).read_text(encoding="utf-8"))
     generated_value = payload.get("generated_at_kst") or payload.get("generated_at")
     generated_at = _optional_datetime(generated_value)
     if generated_at is None:
         raise ValueError("Briefing JSON is missing its generated timestamp.")
     if generated_at.date() != recorded_at.astimezone(generated_at.tzinfo).date():
-        raise ValueError("Briefing JSON and sent marker dates do not match.")
-    date_text = generated_at.strftime("%Y-%m-%d")
-    if date_text not in sent_text:
-        raise ValueError("Telegram text and briefing JSON dates do not match.")
+        raise ValueError("Briefing JSON and ledger baseline dates do not match.")
+    return generated_at
 
 
 def main() -> int:
@@ -159,6 +181,14 @@ def main() -> int:
     parser.add_argument("sent_telegram_text")
     parser.add_argument("ledger_path")
     parser.add_argument("--recorded-at", required=True)
+    parser.add_argument(
+        "--baseline-all-observed",
+        action="store_true",
+        help=(
+            "Also baseline every event in the briefing as observed without "
+            "marking unsent events as delivered."
+        ),
+    )
     args = parser.parse_args()
 
     recorded_at = _optional_datetime(args.recorded_at)
@@ -169,8 +199,21 @@ def main() -> int:
         args.sent_telegram_text,
         args.ledger_path,
         recorded_at,
+        baseline_all_observed=args.baseline_all_observed,
     )
-    print(f"Seeded {count} event identities; no messages were sent.")
+    if args.baseline_all_observed:
+        observed_count = len(
+            {
+                history_event_id(cluster)
+                for cluster in cluster_items(load_briefing_items(args.briefing_json))
+            }
+        )
+        print(
+            f"Seeded {count} sent event identities and baselined "
+            f"{observed_count} observed identities; no messages were sent."
+        )
+    else:
+        print(f"Seeded {count} event identities; no messages were sent.")
     return 0
 
 

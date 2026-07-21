@@ -386,7 +386,7 @@ def extract_companies(item: NewsItem) -> list[str]:
     candidates.extend(_from_known_phrases(title))
     candidates.extend(_from_known_phrases(snippet))
 
-    companies = clean_company_candidates(candidates)
+    companies = _drop_dative_particle_variants(clean_company_candidates(candidates))
     trusted_title_companies = set(clean_company_candidates(title_candidates, limit=20))
     companies = [
         company
@@ -523,7 +523,28 @@ def _drop_context_particle_variants(values: list[str]) -> list[str]:
             str(value).endswith(particle)
             and len(str(value)) > len(particle) + 1
             and str(value)[: -len(particle)] in value_set
-            for particle in ("에게", "에서", "으로", "은", "는", "이", "가", "을", "를", "의")
+            for particle in ("에게", "에서", "으로", "은", "는", "이", "가", "을", "를", "의", "에")
+        )
+    ]
+
+
+def _drop_dative_particle_variants(values: list[str]) -> list[str]:
+    """Drop a trailing Korean dative particle only when its base is present.
+
+    Applying the full particle list after all extraction passes would damage
+    real names such as ``카카오페이`` when a stale truncated alias also exists.
+    The cross-pass artifact observed in acquisition snippets is specifically
+    the ``회사에 인수됐다`` form, so keep this cleanup deliberately narrow.
+    """
+
+    value_set = {str(value).strip() for value in values if str(value).strip()}
+    return [
+        value
+        for value in values
+        if not (
+            str(value).endswith("에")
+            and len(str(value)) > 2
+            and str(value)[:-1] in value_set
         )
     ]
 

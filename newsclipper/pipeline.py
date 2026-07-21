@@ -9,8 +9,8 @@ from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries, load_sources
 from newsclipper.dedupe import dedupe_items
 from newsclipper.event_history import evaluate_event_history, history_event_id
-from newsclipper.issues import IssueCluster, cluster_items, issue_key
-from newsclipper.item_quality import representative_sort_key
+from newsclipper.issues import IssueCluster, cluster_items, issue_debug, issue_key
+from newsclipper.item_quality import representative_quality, representative_sort_key
 from newsclipper.models import Briefing, NewsItem
 from newsclipper.renderers import (
     MA_TRANSACTION_SECTION,
@@ -197,7 +197,8 @@ def _date_from_article_url(url: str) -> date | None:
 def _select_top_items(items: list, top_count: int) -> list:
     if top_count <= 0:
         return []
-    candidates = [_cluster_primary_item(cluster) for cluster in cluster_items(items)]
+    ranked_clusters = sorted(cluster_items(items), key=_top_cluster_sort_key, reverse=True)
+    candidates = [_cluster_primary_item(cluster) for cluster in ranked_clusters]
     selected = []
     selected_keys: set[str] = set()
     section_caps = {REGULATORY_GOVERNANCE_SECTION: 1}
@@ -288,6 +289,65 @@ def _cluster_primary_item(cluster: IssueCluster):
 
 def _cluster_item_sort_key(item):
     return representative_sort_key(item)
+
+
+def _top_cluster_sort_key(cluster: IssueCluster) -> tuple[int, int, int, int, datetime]:
+    primary = _cluster_primary_item(cluster)
+    texts = [f"{item.item.title} {item.item.raw_snippet}" for item in cluster.items]
+    materiality = max((_transaction_materiality_won(text) for text in texts), default=0)
+    materiality_points = _materiality_points(materiality)
+    confirmed = any(item.stage == "확정 딜/공시" for item in cluster.items)
+    max_entities = max((len(issue_debug(item)["canonical_entities"]) for item in cluster.items), default=0)
+    party_points = 14 if max_entities >= 2 else 6 if max_entities == 1 else 0
+    news_sources = {
+        item.item.source.strip().lower()
+        for item in cluster.items
+        if item.item.origin != "dart" and item.item.source.strip()
+    }
+    evidence_points = min(12, max(0, len(news_sources) - 1) * 3)
+    if any(item.item.origin == "dart" for item in cluster.items):
+        evidence_points += 8
+    quality_points = min(14, max(0, representative_quality(primary)) // 7)
+    editorial_score = (
+        (30 if confirmed else 0)
+        + materiality_points
+        + party_points
+        + evidence_points
+        + quality_points
+        + min(10, max(item.score for item in cluster.items) // 10)
+    )
+    published = primary.item.published_at or datetime.min.replace(tzinfo=timezone.utc)
+    return editorial_score, materiality_points, party_points, representative_quality(primary), published
+
+
+def _transaction_materiality_won(text: str) -> float:
+    normalized = text.lower().replace(",", "")
+    values: list[float] = []
+    for match in re.finditer(r"(?<!\d)(\d+(?:\.\d+)?)\s*조(?:\s*원|원)?", normalized):
+        values.append(float(match.group(1)) * 1_000_000_000_000)
+    for match in re.finditer(r"(?<!\d)(\d+(?:\.\d+)?)\s*억(?:\s*원|원)?", normalized):
+        values.append(float(match.group(1)) * 100_000_000)
+    for match in re.finditer(r"(?<!\d)(\d+(?:\.\d+)?)\s*억\s*달러", normalized):
+        values.append(float(match.group(1)) * 100_000_000 * 1_400)
+    for match in re.finditer(r"(?<!\d)(\d+(?:\.\d+)?)\s*만\s*달러", normalized):
+        values.append(float(match.group(1)) * 10_000 * 1_400)
+    return max(values, default=0.0)
+
+
+def _materiality_points(value_won: float) -> int:
+    if value_won >= 1_000_000_000_000:
+        return 36
+    if value_won >= 500_000_000_000:
+        return 30
+    if value_won >= 100_000_000_000:
+        return 24
+    if value_won >= 50_000_000_000:
+        return 18
+    if value_won >= 10_000_000_000:
+        return 12
+    if value_won > 0:
+        return 6
+    return 0
 
 
 def _safe_error_message(exc: Exception) -> str:

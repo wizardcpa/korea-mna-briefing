@@ -88,6 +88,17 @@ class CompanyExtractionQualityTest(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertEqual(extract_companies(_news(title)), [expected])
 
+    def test_dative_particle_variant_is_dropped_when_base_company_is_known(self) -> None:
+        item = _news(
+            "홈플 익스프레스, NS홈쇼핑 인수 완료",
+            "홈플러스 익스프레스 운영 법인이 NS홈쇼핑에 인수됐다.",
+        )
+
+        companies = extract_companies(item)
+
+        self.assertIn("NS홈쇼핑", companies)
+        self.assertNotIn("NS홈쇼핑에", companies)
+
     def test_multiword_investor_names_and_numeric_brand_are_preserved(self) -> None:
         cases = [
             ("MBK 파트너스, 가비아 인수", ["MBK 파트너스", "가비아"]),

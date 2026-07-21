@@ -8,16 +8,68 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
-from newsclipper.issues import IssueCluster, cluster_event_id, cluster_items
+from newsclipper.issues import (
+    ALIAS_ACTION_OVERRIDES,
+    CANONICAL_ENTITY_ALIASES,
+    IssueCluster,
+    cluster_event_id,
+    cluster_items,
+)
 from newsclipper.models import Briefing, ClassifiedItem
 
 
 LEDGER_VERSION = 1
 KST = timezone(timedelta(hours=9))
 EVENT_REUSE_AFTER = timedelta(days=120)
+SEED_HYDRATION_WINDOW = timedelta(hours=36)
 LEADING_COUNTERPARTY_RE = re.compile(
     r"^\s*(?:\[[^\]]+\]\s*)?(?P<party>[가-힣A-Za-z0-9&.㈜ ]{2,40})\s*[,，]"
 )
+FUNDING_ACTION_RE = re.compile(r"(?:투자\s*유치|투자를\s*유치|투자유치)", flags=re.IGNORECASE)
+FUNDING_AMOUNT_RE = re.compile(
+    r"(?<!\d)(?P<number>\d+(?:\.\d+)?)\s*(?P<unit>조|억|만)?\s*(?P<currency>원|달러)",
+    flags=re.IGNORECASE,
+)
+FUNDING_BARE_WON_RE = re.compile(
+    r"(?<!\d)(?P<number>\d+(?:\.\d+)?)\s*(?P<unit>조|억|만)"
+    r"(?=\s*(?:원\s*)?(?:규모\s*)?(?:투자|시리즈|조달))",
+    flags=re.IGNORECASE,
+)
+FUNDING_MATERIAL_CONTEXT_RE = re.compile(
+    r"(?:투자\s*유치(?:액)?|유치액|자금\s*조달(?:액)?|조달액|펀딩|"
+    r"투자액|투자금|시리즈\s*[a-e]|series\s*[a-e]|프리\s*[a-e]|"
+    r"pre-?\s*[a-e]|시드|seed|라운드|round|증액)",
+    flags=re.IGNORECASE,
+)
+FUNDING_BACKGROUND_AMOUNT_RE = re.compile(
+    r"(?:기업\s*가치|밸류에이션|매출(?:액)?|영업\s*이익|순이익|거래액|"
+    r"시가\s*총액|자산|부채|적자|흑자|주당|주가|공모가)",
+    flags=re.IGNORECASE,
+)
+FUNDING_AMOUNT_CONTEXT_DISTANCE = 32
+AMBIGUOUS_FUNDING_SUBJECTS = {
+    "ai",
+    "기업",
+    "대기업",
+    "벤처",
+    "삼성",
+    "스타트업",
+    "시장",
+    "정부",
+    "중소기업",
+    "투자",
+    "한국",
+}
+TRUSTED_DEAL_ACTIONS = {
+    "acquisition",
+    "control-transfer",
+    "failed-deal",
+    "merger",
+    "regulatory",
+    "sale-process",
+    "strategic-stake",
+    "take-private",
+}
 
 
 class EventLedgerError(RuntimeError):
@@ -70,14 +122,14 @@ def evaluate_event_history(
                 for value in previous.get("facts", [])
                 if str(value).strip()
             }
-            if previous.get("seed_incomplete") is True:
-                seed_hashes = {
+            if _seed_hydration_is_allowed(previous, current_time):
+                seed_fingerprints = {
                     str(value)
-                    for value in previous.get("seed_url_hashes", [])
+                    for value in previous.get("seed_fingerprints", [])
                     if str(value).strip()
                 }
                 for item in current_items[event_id]:
-                    if event_url_hash(item.item.url) in seed_hashes:
+                    if _seed_item_fingerprint(item) in seed_fingerprints:
                         previous_facts.update(material_event_facts([item]))
             if _is_new_generation(set(facts), previous_facts):
                 status = "new"
@@ -94,6 +146,9 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     items = cluster.items if isinstance(cluster, IssueCluster) else list(cluster)
     facts: set[str] = set()
     event_id = cluster_event_id(items)
+    is_funding_event = event_id.startswith("funding:") or (
+        event_id.startswith("alias:") and event_id.endswith("|startup-funding")
+    )
     ownership_subject = (
         event_id.removeprefix("event:ownership-transfer:")
         if event_id.startswith("event:ownership-transfer:")
@@ -105,6 +160,15 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         facts.update(_status_facts(text))
         facts.update(_round_facts(text))
         facts.update(_price_facts(text))
+        if is_funding_event:
+            # Round identity deliberately stays stable when a raise grows.
+            # Keep the announced amount as a material fact so, for example,
+            # a Series B increase from 70억 to 120억 is still surfaced.
+            facts.update(
+                _funding_material_amount_discriminators(
+                    f"{item.title} {item.raw_snippet}"
+                )
+            )
         if item.origin == "dart":
             filing = _dart_filing_family(text)
             if filing:
@@ -130,15 +194,23 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
 def history_event_id(cluster: IssueCluster) -> str:
     """Return a conservative cross-day identity.
 
-    Only ownership-transfer IDs with an explicit transaction subject are
-    trusted semantically across different URLs.  Noisy fallback keys such as
-    ``funding:삼성`` are reduced to the representative article URL (or title),
-    so an ambiguous match fails open and is shown rather than silently hidden.
+    Semantic identity is limited to ownership transfers with an explicit
+    subject, canonical deals with two parties, curated aliases that describe a
+    specific transaction, and funding events with an explicit round or amount.
+    Noisy keys such as ``funding:삼성`` and all company/topic/url keys retain
+    the representative article URL (or title), so ambiguity fails open.
     """
 
     semantic_id = cluster_event_id(cluster)
     if semantic_id.startswith("event:ownership-transfer:"):
         return semantic_id
+    if _is_trusted_deal_event_id(cluster, semantic_id):
+        return "event:" + semantic_id
+    if _is_trusted_alias_event_id(semantic_id):
+        return "event:" + semantic_id
+    funding_id = _conservative_funding_event_id(cluster, semantic_id)
+    if funding_id:
+        return funding_id
     representative = cluster.representative
     url = _normalize_event_url(representative.item.url)
     if url:
@@ -154,6 +226,145 @@ def event_url_hash(url: str) -> str:
     if not normalized:
         return ""
     return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+
+
+def _seed_item_fingerprint(item: ClassifiedItem) -> str:
+    """Fingerprint the exact URL/title pair captured by a seed baseline."""
+
+    normalized_url = _normalize_event_url(item.item.url)
+    normalized_title = _normalize_material_text(item.item.title)
+    if not normalized_url or not normalized_title:
+        return ""
+    value = f"url:{normalized_url}\ntitle:{normalized_title}"
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def _seed_hydration_is_allowed(entry: dict[str, Any], current_time: datetime) -> bool:
+    """Allow one short, exact-article hydration after an artifact seed.
+
+    Older ledgers intentionally fail open: without both a seed timestamp and
+    URL/title fingerprints, newly discovered facts are treated as updates
+    rather than silently absorbed into the baseline.
+    """
+
+    if entry.get("seed_incomplete") is not True or not entry.get("seeded_at"):
+        return False
+    fingerprints = entry.get("seed_fingerprints")
+    if not isinstance(fingerprints, list) or not fingerprints:
+        return False
+    seeded_at = _parse_ledger_timestamp(entry["seeded_at"])
+    elapsed = _as_kst(current_time) - seeded_at
+    return timedelta(0) <= elapsed <= SEED_HYDRATION_WINDOW
+
+
+def baseline_observed_events(
+    items: list[ClassifiedItem],
+    ledger_path: str | Path,
+    *,
+    observed_at: datetime | None = None,
+) -> int:
+    """Record a no-send observation baseline while preserving sent history.
+
+    This is an explicit migration operation, not part of normal collection.
+    Every current event receives its material facts, ``last_seen`` timestamp,
+    source URL hashes, exact URL/title fingerprints, and a seed timestamp.
+    Entries that have never been delivered do not get ``last_sent``.  When a
+    stronger semantic ID replaces a legacy URL-based ID, matching seed URL
+    hashes merge the old entry into the new one and keep the original delivery
+    timestamp.
+    """
+
+    timestamp = _as_kst(observed_at or datetime.now(timezone.utc)).isoformat()
+    current_time = datetime.fromisoformat(timestamp)
+    observations: dict[str, dict[str, set[str]]] = {}
+    for cluster in cluster_items(items):
+        event_id = history_event_id(cluster)
+        observation = observations.setdefault(
+            event_id,
+            {"facts": set(), "url_hashes": set(), "fingerprints": set()},
+        )
+        observation["facts"].update(material_event_facts(cluster))
+        observation["url_hashes"].update(
+            value
+            for item in cluster.items
+            if (value := event_url_hash(item.item.url))
+        )
+        observation["fingerprints"].update(
+            value
+            for item in cluster.items
+            if (value := _seed_item_fingerprint(item))
+        )
+
+    if not observations:
+        return 0
+
+    payload = load_event_ledger(ledger_path)
+    events = payload.setdefault("events", {})
+    if not isinstance(events, dict):
+        raise EventLedgerError("Event ledger 'events' must be an object.")
+
+    ids_by_seed_hash: dict[str, set[str]] = {}
+    for legacy_id, entry in events.items():
+        if not isinstance(entry, dict) or not _entry_is_recent(entry, current_time):
+            continue
+        for value in entry.get("seed_url_hashes", []):
+            if str(value).strip():
+                ids_by_seed_hash.setdefault(str(value), set()).add(legacy_id)
+
+    matching_ids_by_event: dict[str, set[str]] = {}
+    target_ids_by_legacy: dict[str, set[str]] = {}
+    for event_id, observation in observations.items():
+        matching_ids = {event_id} if event_id in events else set()
+        for url_hash in observation["url_hashes"]:
+            matching_ids.update(ids_by_seed_hash.get(url_hash, set()))
+        matching_ids_by_event[event_id] = matching_ids
+        for legacy_id in matching_ids:
+            target_ids_by_legacy.setdefault(legacy_id, set()).add(event_id)
+
+    migrated_legacy_ids = {
+        legacy_id
+        for matching_ids in matching_ids_by_event.values()
+        for legacy_id in matching_ids
+    }
+    merged_events = {
+        event_id: entry
+        for event_id, entry in events.items()
+        if event_id not in migrated_legacy_ids
+    }
+    for event_id, observation in observations.items():
+        matching_ids = matching_ids_by_event[event_id]
+        source_entries: list[dict[str, Any]] = []
+        for legacy_id in matching_ids:
+            source = events.get(legacy_id)
+            if not isinstance(source, dict):
+                continue
+            source_copy = dict(source)
+            if len(target_ids_by_legacy.get(legacy_id, set())) > 1:
+                # A legacy cluster can split after identity rules improve.  In
+                # that case each current event inherits the delivery timestamp
+                # but only the provenance hashes that actually belong to it.
+                source_copy["seed_url_hashes"] = sorted(
+                    set(str(value) for value in source.get("seed_url_hashes", []))
+                    .intersection(observation["url_hashes"])
+                )
+            source_entries.append(source_copy)
+        merged = _merge_baseline_entries(
+            source_entries,
+            facts=observation["facts"],
+            url_hashes=observation["url_hashes"],
+            fingerprints=observation["fingerprints"],
+            timestamp=timestamp,
+        )
+        merged_events[event_id] = merged
+
+    payload["events"] = merged_events
+
+    payload["version"] = LEDGER_VERSION
+    payload["updated_at"] = _latest_timestamp_value(
+        [value for value in [payload.get("updated_at"), timestamp] if value]
+    )
+    _write_json_atomic(Path(ledger_path), payload)
+    return len(observations)
 
 
 def load_event_ledger(path: str | Path) -> dict[str, Any]:
@@ -189,6 +400,21 @@ def record_sent_events(
     current_time = datetime.fromisoformat(timestamp)
     payload = load_event_ledger(ledger_path)
     events = payload.setdefault("events", {})
+    seed_fingerprints: dict[str, list[str]] = {}
+    if seed_url_hashes is not None:
+        for cluster in cluster_items(briefing.items):
+            event_id = history_event_id(cluster)
+            allowed_hashes = set(seed_url_hashes.get(event_id, []))
+            if not allowed_hashes:
+                continue
+            seed_fingerprints[event_id] = sorted(
+                {
+                    value
+                    for item in cluster.items
+                    if event_url_hash(item.item.url) in allowed_hashes
+                    if (value := _seed_item_fingerprint(item))
+                }
+            )
     current_event_ids = set(briefing.event_statuses)
     for event_id in list(events):
         entry = events[event_id]
@@ -228,9 +454,16 @@ def record_sent_events(
             entry["seed_url_hashes"] = sorted(
                 {value for value in seed_url_hashes[event_id] if value}
             )
-        elif was_seed_incomplete:
-            entry.pop("seed_incomplete", None)
-            entry.pop("seed_url_hashes", None)
+            entry["seed_fingerprints"] = seed_fingerprints.get(event_id, [])
+            entry["seeded_at"] = timestamp
+        else:
+            for field in (
+                "seed_incomplete",
+                "seed_url_hashes",
+                "seed_fingerprints",
+                "seeded_at",
+            ):
+                entry.pop(field, None)
         events[event_id] = entry
 
     payload["version"] = LEDGER_VERSION
@@ -238,9 +471,239 @@ def record_sent_events(
     _write_json_atomic(Path(ledger_path), payload)
 
 
+def _is_trusted_alias_event_id(semantic_id: str) -> bool:
+    if not semantic_id.startswith("alias:") or "|" not in semantic_id:
+        return False
+    alias_text, _action = semantic_id.removeprefix("alias:").rsplit("|", 1)
+    aliases = {value for value in alias_text.split("|") if value}
+    return bool(aliases.intersection(ALIAS_ACTION_OVERRIDES))
+
+
+def _is_trusted_deal_event_id(cluster: IssueCluster, semantic_id: str) -> bool:
+    if not semantic_id.startswith("deal:"):
+        return False
+    parts = semantic_id.removeprefix("deal:").split("|")
+    if len(parts) != 3 or parts[-1] not in TRUSTED_DEAL_ACTIONS:
+        return False
+    title = _normalize_material_text(cluster.representative.item.title)
+    for entity in parts[:2]:
+        variants = CANONICAL_ENTITY_ALIASES.get(entity, (entity,))
+        if not any(_normalize_material_text(variant) in title for variant in variants):
+            return False
+    return True
+
+
+def _conservative_funding_event_id(cluster: IssueCluster, semantic_id: str) -> str:
+    if not semantic_id.startswith("funding:"):
+        return ""
+    subject = _normalize_funding_subject(semantic_id.removeprefix("funding:"))
+    if not subject or subject in AMBIGUOUS_FUNDING_SUBJECTS:
+        return ""
+
+    rounds: set[str] = set()
+    amounts: set[str] = set()
+    has_explicit_funding_action = False
+    has_material_funding_context = False
+    for classified in cluster.items:
+        title = classified.item.title
+        normalized = _normalize_material_text(title)
+        item_rounds = _round_facts(normalized)
+        explicit_action = bool(FUNDING_ACTION_RE.search(title))
+        material_context = bool(FUNDING_MATERIAL_CONTEXT_RE.search(title))
+        if not explicit_action and not item_rounds and not material_context:
+            continue
+        has_explicit_funding_action = has_explicit_funding_action or explicit_action
+        has_material_funding_context = has_material_funding_context or material_context
+        rounds.update(item_rounds)
+        amounts.update(_funding_material_amount_discriminators(title))
+
+    if len(rounds) == 1:
+        return f"event:funding:{subject}:{next(iter(rounds))}"
+    if (has_explicit_funding_action or has_material_funding_context) and len(amounts) == 1:
+        return f"event:funding:{subject}:{next(iter(amounts))}"
+    if (
+        not rounds
+        and not amounts
+        and (has_explicit_funding_action or has_material_funding_context)
+    ):
+        # A concrete raise without a trustworthy round or proceeds amount is
+        # still safer to group by a non-ambiguous investee than by a valuation
+        # figure or publisher URL.  Generic "투자 소식" does not satisfy the
+        # context guard and continues to fail open to article identity.
+        return f"event:funding:{subject}"
+    return ""
+
+
+def _normalize_funding_subject(value: str) -> str:
+    subject = re.sub(r"[^가-힣a-z0-9&.+-]", "", str(value or "").lower())
+    # Korean and Latin spellings commonly alternate between outlets.  Limit
+    # this normalization to the company-name suffix to avoid broad phonetic
+    # matching that could merge unrelated issuers.
+    return re.sub(r"에이아이$", "ai", subject)
+
+
+def _funding_amount_discriminators(value: str) -> set[str]:
+    text = str(value or "").lower().replace(",", "")
+    result: set[str] = set()
+    occupied: list[tuple[int, int]] = []
+    for match in FUNDING_AMOUNT_RE.finditer(text):
+        unit = match.group("unit") or ""
+        currency = "krw" if match.group("currency") == "원" else "usd"
+        result.add(f"amount:{currency}:{match.group('number')}{unit}")
+        occupied.append(match.span())
+    for match in FUNDING_BARE_WON_RE.finditer(text):
+        if any(start <= match.start() and match.end() <= end for start, end in occupied):
+            continue
+        result.add(f"amount:krw:{match.group('number')}{match.group('unit')}")
+    return result
+
+
+def _funding_material_amount_discriminators(value: str) -> set[str]:
+    """Return only amounts locally described as funding proceeds.
+
+    A funding article often includes valuation and operating metrics alongside
+    the actual raise.  The nearest local label wins, so ``기업가치 1000억`` is
+    excluded even when the same headline also says ``70억 투자 유치``.
+    """
+
+    text = str(value or "").lower().replace(",", "")
+    positive_spans = [
+        match.span() for match in FUNDING_MATERIAL_CONTEXT_RE.finditer(text)
+    ]
+    if not positive_spans:
+        return set()
+    background_spans = [
+        match.span() for match in FUNDING_BACKGROUND_AMOUNT_RE.finditer(text)
+    ]
+
+    candidates: list[tuple[tuple[int, int], str]] = []
+    occupied: list[tuple[int, int]] = []
+    for match in FUNDING_AMOUNT_RE.finditer(text):
+        unit = match.group("unit") or ""
+        currency = "krw" if match.group("currency") == "원" else "usd"
+        candidates.append(
+            (
+                match.span(),
+                f"amount:{currency}:{match.group('number')}{unit}",
+            )
+        )
+        occupied.append(match.span())
+    for match in FUNDING_BARE_WON_RE.finditer(text):
+        if any(start <= match.start() and match.end() <= end for start, end in occupied):
+            continue
+        candidates.append(
+            (
+                match.span(),
+                f"amount:krw:{match.group('number')}{match.group('unit')}",
+            )
+        )
+
+    result: set[str] = set()
+    for amount_span, fact in candidates:
+        positive_distance = min(
+            _span_distance(amount_span, context_span)
+            for context_span in positive_spans
+        )
+        background_distance = min(
+            (
+                _span_distance(amount_span, context_span)
+                for context_span in background_spans
+            ),
+            default=FUNDING_AMOUNT_CONTEXT_DISTANCE + 1,
+        )
+        if (
+            positive_distance <= FUNDING_AMOUNT_CONTEXT_DISTANCE
+            and positive_distance < background_distance
+        ):
+            result.add(fact)
+    return result
+
+
+def _span_distance(left: tuple[int, int], right: tuple[int, int]) -> int:
+    if left[1] <= right[0]:
+        return right[0] - left[1]
+    if right[1] <= left[0]:
+        return left[0] - right[1]
+    return 0
+
+
+def _merge_baseline_entries(
+    source_entries: list[dict[str, Any]],
+    *,
+    facts: set[str],
+    url_hashes: set[str],
+    fingerprints: set[str],
+    timestamp: str,
+) -> dict[str, Any]:
+    merged_facts = {str(value) for value in facts if str(value).strip()}
+    merged_hashes = {str(value) for value in url_hashes if str(value).strip()}
+    first_seen_values = [timestamp]
+    last_seen_values = [timestamp]
+    sent_candidates: list[tuple[datetime, str, str | None]] = []
+
+    for entry in source_entries:
+        merged_facts.update(
+            str(value)
+            for value in entry.get("facts", [])
+            if str(value).strip()
+        )
+        merged_hashes.update(
+            str(value)
+            for value in entry.get("seed_url_hashes", [])
+            if str(value).strip()
+        )
+        if entry.get("first_seen"):
+            first_seen_values.append(str(entry["first_seen"]))
+        if entry.get("last_seen"):
+            last_seen_values.append(str(entry["last_seen"]))
+        elif entry.get("last_sent"):
+            last_seen_values.append(str(entry["last_sent"]))
+        if entry.get("last_sent"):
+            sent_value = str(entry["last_sent"])
+            sent_candidates.append(
+                (
+                    _parse_ledger_timestamp(sent_value),
+                    sent_value,
+                    str(entry.get("last_sent_status")) if entry.get("last_sent_status") else None,
+                )
+            )
+
+    merged: dict[str, Any] = {
+        "facts": sorted(merged_facts),
+        "first_seen": _earliest_timestamp_value(first_seen_values),
+        "last_seen": _latest_timestamp_value(last_seen_values),
+        # Seed JSON intentionally omits snippets.  An exact URL/title
+        # fingerprint lets the next live observation hydrate richer facts for
+        # a short window without hiding a changed or genuinely updated story.
+        "seed_incomplete": True,
+        "seed_url_hashes": sorted(merged_hashes),
+        "seed_fingerprints": sorted(
+            str(value) for value in fingerprints if str(value).strip()
+        ),
+        "seeded_at": timestamp,
+    }
+    if sent_candidates:
+        _sent_at, sent_value, sent_status = max(
+            sent_candidates,
+            key=lambda value: (value[0], value[2] or ""),
+        )
+        merged["last_sent"] = sent_value
+        if sent_status:
+            merged["last_sent_status"] = sent_status
+    return merged
+
+
+def _earliest_timestamp_value(values: list[str]) -> str:
+    return min(values, key=lambda value: _parse_ledger_timestamp(value))
+
+
+def _latest_timestamp_value(values: list[str]) -> str:
+    return max(values, key=lambda value: _parse_ledger_timestamp(value))
+
+
 def _status_facts(text: str) -> set[str]:
     groups = {
-        "status:failed": ["무산", "불발", "철회", "취소", "결렬", "중단"],
+        "status:failed": ["무산", "불발", "철회", "취소", "결렬", "중단", "몰취"],
         "status:completed": ["거래종결", "인수완료", "잔금완납", "대금완납", "클로징"],
         "status:contract": ["주식양수도계약", "본계약", "spa체결", "인수계약체결"],
         "status:tender-offer": ["공개매수"],
@@ -253,11 +716,64 @@ def _status_facts(text: str) -> set[str]:
         "status:regulatory-blocked": ["기업결합불허", "승인불허", "심사기각"],
         "status:shareholder-reaction": ["주주서한", "주주가치", "행동주의", "이해상충", "대체인수자"],
     }
-    return {
+    facts = {
         fact
         for fact, terms in groups.items()
         if any(term in text for term in terms)
     }
+    facts.update(_capital_market_status_facts(text))
+    return facts
+
+
+def _capital_market_status_facts(text: str) -> set[str]:
+    """Extract ordered IPO milestones without treating an application as a listing."""
+
+    facts: set[str] = set()
+    if any(
+        term in text
+        for term in [
+            "상장예비심사신청",
+            "상장예비심사청구",
+            "상장예심신청",
+            "상장예심청구",
+            "예비심사신청",
+            "예비심사청구",
+            "예심신청",
+            "예심청구",
+            "상장신청서제출",
+        ]
+    ):
+        facts.add("status:ipo-applied")
+    if any(
+        term in text
+        for term in [
+            "상장예비심사승인",
+            "상장예비심사통과",
+            "상장예심승인",
+            "상장예심통과",
+            "예비심사승인",
+            "예비심사통과",
+            "예심승인",
+            "예심통과",
+            "상장승인",
+        ]
+    ):
+        facts.add("status:ipo-approved")
+    if any(
+        term in text
+        for term in [
+            "상장완료",
+            "상장성공",
+            "상장첫날",
+            "거래개시",
+            "매매개시",
+            "코스닥입성",
+            "코스피입성",
+            "증시입성",
+        ]
+    ):
+        facts.add("status:ipo-listed")
+    return facts
 
 
 def _entry_is_recent(entry: object, as_of: datetime) -> bool:
@@ -293,10 +809,21 @@ def _has_material_addition(current: set[str], previous: set[str]) -> bool:
 
     phase_rank = {"stage:ongoing": 1, "stage:confirmed": 2}
     previous_phase = max((phase_rank.get(value, 0) for value in previous), default=0)
+    ipo_phase_rank = {
+        "status:ipo-applied": 1,
+        "status:ipo-approved": 2,
+        "status:ipo-listed": 3,
+    }
+    previous_ipo_phase = max(
+        (ipo_phase_rank.get(value, 0) for value in previous),
+        default=0,
+    )
     for fact in additions:
         if fact == "status:observed":
             continue
         if fact.startswith("stage:") and phase_rank.get(fact, 0) <= previous_phase:
+            continue
+        if fact in ipo_phase_rank and ipo_phase_rank[fact] <= previous_ipo_phase:
             continue
         return True
     return False
@@ -412,7 +939,7 @@ def _validate_ledger_payload(payload: dict[str, Any], ledger_path: Path) -> None
         facts = entry.get("facts", [])
         if not isinstance(facts, list) or any(not isinstance(value, str) for value in facts):
             raise EventLedgerError(f"Event ledger facts must be a string array: {event_id}")
-        for field in ("first_seen", "last_seen", "last_sent"):
+        for field in ("first_seen", "last_seen", "last_sent", "seeded_at"):
             value = entry.get(field)
             if value is not None:
                 _reject_implausible_future(_parse_ledger_timestamp(value))
@@ -421,6 +948,13 @@ def _validate_ledger_payload(payload: dict[str, Any], ledger_path: Path) -> None
         hashes = entry.get("seed_url_hashes", [])
         if not isinstance(hashes, list) or any(not isinstance(value, str) for value in hashes):
             raise EventLedgerError(f"Event ledger seed_url_hashes must be a string array: {event_id}")
+        fingerprints = entry.get("seed_fingerprints", [])
+        if not isinstance(fingerprints, list) or any(
+            not isinstance(value, str) for value in fingerprints
+        ):
+            raise EventLedgerError(
+                f"Event ledger seed_fingerprints must be a string array: {event_id}"
+            )
 
 
 def _reject_implausible_future(value: datetime) -> None:

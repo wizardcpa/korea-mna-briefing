@@ -132,7 +132,8 @@ class July3BriefingRegressionTest(unittest.TestCase):
         briefing = Briefing(generated_at=datetime(2026, 7, 3, 8, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
 
-        self.assertEqual(text.count("유사 보도 1건"), 2)
+        self.assertEqual(text.count("유사 보도 1건"), 1)
+        self.assertEqual(text.count("관련 공시 1건"), 1)
         self.assertEqual(text.count("https://example.com/hanmi-"), 2)
         self.assertIn("https://example.com/gwangjin-news", text)
         self.assertIn("dart.fss.or.kr", text)

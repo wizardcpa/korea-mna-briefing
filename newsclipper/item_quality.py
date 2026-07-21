@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from datetime import datetime, timezone
 
 from newsclipper.models import ClassifiedItem
@@ -20,12 +21,17 @@ FUNDING_EVENT_TERMS = {
     "프리ipo",
     "pre-ipo",
     "상장예비심사",
+    "상장 예비심사",
+    "상장예심",
+    "상장 예심",
     "기업공개",
     "스팩합병",
 }
 
 DEAL_EVENT_TERMS = {
     "인수 완료",
+    "인수 계약",
+    "인수계약",
     "인수 우선협상",
     "우선협상대상자",
     "매각 주관사",
@@ -56,6 +62,9 @@ WEAK_REPRESENTATIVE_TERMS = {
     "대표 합류",
     "임원 영입",
     "지원 강화",
+    "신청 접수",
+    "주간투자동향",
+    "주간 투자동향",
     "행사",
     "개최",
 }
@@ -76,6 +85,14 @@ DART_SECONDARY_FILING_TERMS = {
     "의결권대리행사권유",
     "참고서류",
 }
+TITLE_AMOUNT_RE = re.compile(
+    r"(?<!\d)\d[\d,]*(?:\.\d+)?\s*(?:조\s*\d*\s*억\s*원|조원|조|억원|억\s*원|억달러|억\s*달러|만달러|만\s*달러)",
+    flags=re.IGNORECASE,
+)
+TITLE_TRANSACTION_ACTION_RE = re.compile(
+    r"(?:경영권\s*)?(?:인수|매각|양수도)|합병|공개매수",
+    flags=re.IGNORECASE,
+)
 
 
 def representative_sort_key(item: ClassifiedItem) -> tuple[bool, int, int, datetime]:
@@ -102,8 +119,26 @@ def representative_quality(item: ClassifiedItem) -> int:
         score += 16
     if item.stage == "전략적 투자" and any(term in title for term in ["전략적 투자", "지분 투자", "추가 투자", "1대 주주"]):
         score += 12
-    if item.stage == "확정 딜/공시" and any(term.lower() in title for term in ["완료", "계약 체결", "거래 종결", "공개매수"]):
+    if item.stage == "확정 딜/공시" and any(
+        term.lower() in title
+        for term in ["완료", "계약 체결", "인수 계약", "인수계약", "거래 종결", "공개매수"]
+    ):
         score += 12
+
+    # Prefer a headline that lets a reader identify the parties, action and
+    # materiality without opening the link.  This is deliberately a modest
+    # representative-only bonus; it does not infer that an amount is the
+    # purchase price or alter the underlying classification.
+    if TITLE_AMOUNT_RE.search(title):
+        score += 16
+    if "기업가치" in title:
+        score += 4
+    if "," in title and TITLE_TRANSACTION_ACTION_RE.search(title):
+        score += 10
+    if "," in title and TITLE_AMOUNT_RE.search(title) and TITLE_TRANSACTION_ACTION_RE.search(title):
+        score += 8
+    if item.item.origin != "dart" and "최대주주 변경" in title and "수반" in title:
+        score -= 10
 
     if any(term.lower() in title for term in WEAK_REPRESENTATIVE_TERMS):
         score -= 30
@@ -116,6 +151,8 @@ def representative_quality(item: ClassifiedItem) -> int:
     score += max((bonus for domain, bonus in SOURCE_QUALITY_BONUS.items() if source == domain or source.endswith("." + domain)), default=0)
     if "?" in item.item.title or any(term in title for term in ["관련?", "왜?", "왜 "]):
         score -= 10
+    if item.item.title.rstrip().endswith(("...", "…")):
+        score -= 6
     if item.item.origin == "dart":
         score -= 4
     return score

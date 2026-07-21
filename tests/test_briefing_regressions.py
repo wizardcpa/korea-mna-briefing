@@ -348,7 +348,7 @@ class BriefingRegressionTest(unittest.TestCase):
         self.assertIn("유사 보도 1건", text)
         self.assertEqual(text.count("https://example.com/vaim-"), 2)
         self.assertEqual(text.count("바임 매각 주관사"), 1)
-        self.assertIn("추가: investchosun.com", text)
+        self.assertIn("후속: 인베스트조선", text)
 
     def test_nexxus_onestore_acquisition_clusters_and_stays_domestic(self) -> None:
         queries = load_queries()
@@ -414,6 +414,7 @@ class BriefingRegressionTest(unittest.TestCase):
         text = render_telegram(briefing)
 
         self.assertIn("유사 보도 3건", text)
+        self.assertNotIn("관련 공시", text)
         self.assertEqual(text.count("https://example.com/ns-homeplus-"), 4)
 
     def test_gunsan_shipyard_sale_articles_are_clustered(self) -> None:
@@ -763,7 +764,8 @@ class BriefingRegressionTest(unittest.TestCase):
         briefing = Briefing(generated_at=datetime(2026, 7, 1, 8, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
 
-        self.assertIn("유사 보도 3건", text)
+        self.assertIn("유사 보도 2건", text)
+        self.assertIn("관련 공시 1건", text)
         self.assertNotIn("<b>[전략적 투자]</b>", text)
         self.assertNotIn("<b>[OpenDART 공시]</b>", text)
         self.assertEqual(text.count("wemade-"), 3)
@@ -846,6 +848,7 @@ class BriefingRegressionTest(unittest.TestCase):
         text = render_telegram(briefing)
 
         self.assertEqual(text.count("유사 보도 1건"), 2)
+        self.assertNotIn("관련 공시", text)
         self.assertEqual(text.count("https://example.com/cyter-"), 2)
         self.assertEqual(text.count("https://example.com/cis-"), 2)
 
@@ -1053,7 +1056,8 @@ class BriefingRegressionTest(unittest.TestCase):
         briefing = Briefing(generated_at=datetime(2026, 7, 3, 8, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
 
-        self.assertEqual(text.count("유사 보도 1건"), 2)
+        self.assertEqual(text.count("유사 보도 1건"), 1)
+        self.assertEqual(text.count("관련 공시 1건"), 1)
         self.assertEqual(text.count("https://example.com/hanmi-"), 2)
         self.assertIn("https://example.com/gwangjin-news", text)
         self.assertIn("dart.fss.or.kr", text)
@@ -1617,7 +1621,7 @@ class BriefingRegressionTest(unittest.TestCase):
         self.assertTrue(all(item.stage == "진행 중 딜/매각설" for item in classified))
         self.assertEqual(len(clusters), 1)
         self.assertEqual(text.count("유사 보도 2건"), 1)
-        self.assertIn("수집 기사 3건 / 정제된 고유 이슈 1건", text)
+        self.assertIn("관련 기사 3건 / 고유 이슈 1건", text)
         self.assertNotIn("<b>[진행 중 딜/매각설]</b>", text)
 
     def test_july_14_startup_funding_rounds_cluster_by_company(self) -> None:
@@ -2136,7 +2140,8 @@ class BriefingRegressionTest(unittest.TestCase):
         text = render_telegram(briefing)
 
         self.assertIn("<b>[M&amp;A 거래]</b>", text)
-        self.assertIn("관련 공시: 케이피티유 - 공개매수신고서", text)
+        self.assertIn("관련 공시 1건", text)
+        self.assertIn("공시: 공개매수 신고", text)
         self.assertNotIn("<b>[OpenDART 공시]</b>", text)
 
     def test_july_15_target_company_drives_sector_classification(self) -> None:

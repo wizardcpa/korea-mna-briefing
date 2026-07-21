@@ -249,6 +249,12 @@ GENERIC_COMPANY_TOKENS = {
     "수량",
     "완료한다",
     "이후",
+    "거래소",
+    "한국거래소",
+    "코스닥",
+    "코스피",
+    "금융위원회",
+    "금융감독원",
 }
 FUZZY_CLUSTER_STAGES = {"공정위/규제", "지배구조/승계"}
 DEAL_FUZZY_CLUSTER_STAGES = {"진행 중 딜/매각설", "확정 딜/공시", "딜 무산/후속"}
@@ -343,6 +349,12 @@ FUNDING_NON_SUBJECTS = {
     "투자",
     "투자유치",
     "프리a",
+    "거래소",
+    "한국거래소",
+    "코스닥",
+    "코스피",
+    "금융위원회",
+    "금융감독원",
 }
 CANONICAL_ENTITY_ALIASES = {
     "ns홈쇼핑": ("ns홈쇼핑", "엔에스홈쇼핑"),
@@ -430,6 +442,9 @@ CANONICAL_ENTITY_ALIASES = {
     "삼성바이오로직스": ("삼성바이오로직스", "삼성바이오"),
     "폴리펩타이드": ("폴리펩타이드", "polypeptide"),
     "보스턴다이나믹스": ("보스턴다이나믹스", "boston dynamics"),
+    "대구백화점": ("대구백화점",),
+    "넘즈ai": ("넘즈ai", "넘즈 ai", "넘즈에이아이"),
+    "에버온": ("에버온",),
 }
 CANONICAL_DEAL_ACTIONS = {
     "acquisition",
@@ -478,6 +493,9 @@ ALIAS_ACTION_OVERRIDES = {
     "아모레안성공장매각": "acquisition",
     "삼성바이오폴리펩타이드": "acquisition",
     "현대차보스턴다이나믹스": "strategic-stake",
+    "대구백화점매각": "acquisition",
+    "넘즈ai투자": "startup-funding",
+    "에버온ipo": "capital-market",
 }
 
 
@@ -1023,6 +1041,12 @@ def _known_aliases(normalized: str) -> set[str]:
         aliases.add("아모레안성공장매각")
     if _is_samsung_biologics_polypeptide_issue(normalized):
         aliases.add("삼성바이오폴리펩타이드")
+    if _is_daegu_department_store_sale_issue(normalized):
+        aliases.add("대구백화점매각")
+    if _is_numz_ai_funding_issue(normalized):
+        aliases.add("넘즈ai투자")
+    if _is_everon_ipo_issue(normalized):
+        aliases.add("에버온ipo")
     return aliases
 
 
@@ -1038,19 +1062,24 @@ def _canonical_deal_key(item: ClassifiedItem, normalized: str, action: str) -> s
 
 
 def _funding_event_key(item: ClassifiedItem, normalized: str, action: str) -> str | None:
-    if item.stage != "VC/스타트업 투자" and action != "startup-funding":
+    # "전략적 투자 유치" describes the investee raising a round, not a
+    # separate strategic-stake transaction.  Treat explicit raise wording as
+    # funding identity even when the section classifier chose strategic
+    # investment, so the same round cannot appear in two Telegram sections.
+    is_explicit_raise = any(term in normalized for term in ["투자유치", "투자를유치", "투자받"])
+    if item.stage != "VC/스타트업 투자" and action != "startup-funding" and not is_explicit_raise:
         return None
 
     primary_subject = _funding_primary_subject(item)
     if primary_subject:
         return "funding:" + primary_subject
 
-    entities = _canonical_entities(item, normalized)
+    entities = [value for value in _canonical_entities(item, normalized) if value not in FUNDING_NON_SUBJECTS]
     if entities:
         return "funding:" + entities[0]
 
     primary = _primary_company(item)
-    if primary:
+    if primary and primary not in FUNDING_NON_SUBJECTS:
         return "funding:" + primary
     return None
 
@@ -1466,6 +1495,25 @@ def _is_samsung_biologics_polypeptide_issue(normalized: str) -> bool:
     has_buyer = "삼성바이오로직스" in normalized or "삼성바이오" in normalized
     has_target = "폴리펩타이드" in normalized or "polypeptide" in normalized
     return has_buyer and has_target and any(term in normalized for term in ["인수", "매각", "주식양수도", "지분"])
+
+
+def _is_daegu_department_store_sale_issue(normalized: str) -> bool:
+    has_company = "대구백화점" in normalized or any(
+        term in normalized
+        for term in ["대백매각", "대백인수", "대백경영권", "대백새주인"]
+    )
+    return has_company and any(term in normalized for term in ["매각", "인수", "경영권", "새주인"])
+
+
+def _is_numz_ai_funding_issue(normalized: str) -> bool:
+    has_company = any(term in normalized for term in ["넘즈ai", "넘즈에이아이"])
+    return has_company and any(term in normalized for term in ["투자유치", "투자를유치", "40억", "시드", "시리즈"])
+
+
+def _is_everon_ipo_issue(normalized: str) -> bool:
+    if "에버온" not in normalized:
+        return False
+    return any(term in normalized for term in ["ipo", "상장예비심사", "상장예심", "코스닥상장", "기업공개"])
 
 
 def _topic_tokens(text: str) -> list[str]:

@@ -44,6 +44,55 @@ TELEGRAM_SECTION_LIMITS = {
 TELEGRAM_SIMILAR_LINK_LIMIT = 3
 TELEGRAM_RELATED_COMPANY_LIMIT = 2
 TELEGRAM_MAX_LINK_URL_LENGTH = 1800
+TELEGRAM_SOURCE_LABELS = {
+    "yna.co.kr": "연합뉴스",
+    "edaily.co.kr": "이데일리",
+    "mt.co.kr": "머니투데이",
+    "fnnews.com": "파이낸셜뉴스",
+    "asiae.co.kr": "아시아경제",
+    "view.asiae.co.kr": "아시아경제",
+    "bloter.net": "블로터",
+    "dealsite.co.kr": "딜사이트",
+    "news.dealsitetv.com": "딜사이트경제TV",
+    "investchosun.com": "인베스트조선",
+    "imaeil.com": "매일신문",
+    "thebell.co.kr": "더벨",
+    "aitimes.kr": "AI타임스",
+    "tokenpost.kr": "토큰포스트",
+    "it.donga.com": "IT동아",
+    "pinpointnews.co.kr": "핀포인트뉴스",
+    "joongang.co.kr": "중앙일보",
+    "dt.co.kr": "디지털타임스",
+    "kbiznews.co.kr": "중소기업뉴스",
+    "hankyung.com": "한국경제",
+    "mk.co.kr": "매일경제",
+    "sedaily.com": "서울경제",
+    "newsis.com": "뉴시스",
+    "news1.kr": "뉴스1",
+    "newspim.com": "뉴스핌",
+    "nocutnews.co.kr": "노컷뉴스",
+    "newstomato.com": "뉴스토마토",
+    "viva100.com": "브릿지경제",
+    "bizwatch.co.kr": "비즈워치",
+    "etnews.com": "전자신문",
+    "zdnet.co.kr": "지디넷코리아",
+    "chosun.com": "조선일보",
+    "donga.com": "동아일보",
+    "khan.co.kr": "경향신문",
+    "hani.co.kr": "한겨레",
+    "biz.sbs.co.kr": "SBS Biz",
+    "sbs.co.kr": "SBS",
+    "seoulfn.com": "서울파이낸스",
+    "kookje.co.kr": "국제신문",
+    "dailian.co.kr": "데일리안",
+    "venturesquare.net": "벤처스퀘어",
+    "dailysecu.com": "데일리시큐",
+    "bosa.co.kr": "의학신문",
+    "sateconomy.co.kr": "SAT경제",
+    "dailybrief.co.kr": "데일리브리프",
+    "greened.kr": "녹색경제신문",
+    "legaltimes.co.kr": "리걸타임즈",
+}
 TITLE_TOKEN_RE = re.compile(r"[가-힣A-Za-z0-9&]+")
 TOPIC_STOPWORDS = {
     "사설",
@@ -320,28 +369,28 @@ def render_telegram(briefing: Briefing) -> str:
     lines: list[str] = []
     lines.append(_tg("오늘의 M&A 브리핑"))
     if briefing.display_event_ids is None:
-        lines.append(_tg(f"{_fmt_dt(briefing.generated_at_kst)} KST / 수집 기사 {len(briefing.items)}건 / 정제된 고유 이슈 {len(all_clusters)}건"))
+        lines.append(_tg(f"{_fmt_dt(briefing.generated_at_kst)} KST / 관련 기사 {len(briefing.items)}건 / 고유 이슈 {len(all_clusters)}건"))
     else:
         lines.append(
             _tg(
-                f"{_fmt_dt(briefing.generated_at_kst)} KST / 수집 기사 {len(briefing.items)}건"
-                f" / 전체 고유 이슈 {len(observed_clusters)}건 / 신규·업데이트 {len(all_clusters)}건"
+                f"{_fmt_dt(briefing.generated_at_kst)} KST / 관련 기사 {len(briefing.items)}건"
+                f" / 전체 이슈 {len(observed_clusters)}건 / 신규·업데이트 {len(all_clusters)}건"
             )
         )
     sector_text = ", ".join(f"{sector} {count}" for sector, count in _sector_counts(unique_items)[:4])
     if sector_text:
         lines.append(_tg(f"섹터: {sector_text}"))
     dart_text = _dart_status_text(briefing)
-    if dart_text:
+    if dart_text and not _telegram_dart_status_is_normal(briefing):
         lines.append(_tg(dart_text))
     if briefing.display_event_ids is None:
         lines.append(_tg("동일 거래는 한 번만 표시"))
     else:
-        lines.append(_tg("과거에 보낸 동일 거래는 제외하고 신규·중요 업데이트만 표시"))
+        lines.append(_tg("이미 수집된 동일 거래는 제외하고 신규·중요 업데이트만 표시"))
         if not all_clusters:
             lines.append("")
             lines.append(f"<b>{_tg('오늘 신규·중요 업데이트 없음')}</b>")
-            return "\n".join(lines).strip() + "\n"
+            return _compact_telegram_spacing("\n".join(lines))
     top_clusters = _top_issue_clusters(briefing.top_items, all_clusters)
     if top_clusters:
         lines.append("")
@@ -390,7 +439,7 @@ def render_telegram(briefing: Briefing) -> str:
         if len(clusters) > section_limit:
             lines.append(_tg(f"... 외 {len(clusters) - section_limit}개 이슈"))
         lines.append("")
-    return "\n".join(lines).strip() + "\n"
+    return _compact_telegram_spacing("\n".join(lines))
 
 
 def render_html(briefing: Briefing) -> str:
@@ -520,18 +569,22 @@ def _telegram_item_lines(
     history_status: str | None = None,
     related_companies: list[str] | None = None,
 ) -> list[str]:
-    meta_parts = []
-    meta_parts.extend(_telegram_stage_parts(item))
-    meta_parts.append(item.sector)
+    meta_parts = _telegram_stage_parts(item)
     amount = _transaction_amount(item)
-    if amount:
-        meta_parts.append(amount)
     if related_companies is None:
         related_companies = _telegram_related_companies(item)
+    has_detail = bool(meta_parts or amount or related_companies)
+    if item.sector != "기타" or has_detail:
+        meta_parts.append(item.sector)
+    if amount:
+        meta_parts.append(amount)
     if related_companies:
         meta_parts.append(f"관련 {', '.join(related_companies)}")
     title_tags: list[str] = []
-    history_label = {"new": "신규", "updated": "업데이트"}.get(history_status or "")
+    # The header already says that the digest contains new and updated events.
+    # Repeating "신규" on nearly every card adds noise; only changed events
+    # need an explicit badge.
+    history_label = {"updated": "업데이트"}.get(history_status or "")
     if history_label:
         title_tags.append(history_label)
     if include_stage:
@@ -539,14 +592,14 @@ def _telegram_item_lines(
         if stage_label:
             title_tags.append(stage_label)
     title_tag = "·".join(title_tags)
-    title = f"[{title_tag}] {item.item.title}" if title_tag else item.item.title
+    clean_title = _telegram_display_title(item.item.title)
+    title = f"[{title_tag}] {clean_title}" if title_tag else clean_title
     source_label = _telegram_primary_link_label(item)
-    return [
-        _tg(f"{idx}. {title}"),
-        _tg("- " + " | ".join(meta_parts)),
-        f"- {_telegram_link(item.item.url, source_label)}",
-        "",
-    ]
+    lines = [_tg(f"{idx}. {title}")]
+    if meta_parts:
+        lines.append(_tg("- " + " | ".join(meta_parts)))
+    lines.extend([f"- {_telegram_link(item.item.url, source_label)}", ""])
+    return lines
 
 
 def _telegram_cluster_lines(
@@ -570,20 +623,65 @@ def _telegram_cluster_lines(
     if not extras:
         return lines
     lines = lines[:-1]
-    link_items = sorted(extras, key=lambda item: item.item.origin != "dart")[:TELEGRAM_SIMILAR_LINK_LIMIT]
-    compact_links: list[str] = []
-    for extra in link_items:
-        if extra.item.origin == "dart":
-            label = f"관련 공시: {extra.item.title}"
-        else:
-            label = f"추가: {_telegram_source_name(extra)}"
-        compact_links.append(_telegram_link(extra.item.url, label))
-    coverage_line = _tg(f"- 유사 보도 {len(extras)}건")
-    if compact_links:
-        coverage_line += " | " + " · ".join(compact_links)
-    lines.append(coverage_line)
+    news_extras = [item for item in extras if item.item.origin != "dart"]
+    filing_extras = [item for item in extras if item.item.origin == "dart"]
+    news_limit, filing_limit = _telegram_related_link_limits(news_extras, filing_extras)
+    if news_extras:
+        news_links = [
+            _telegram_link(extra.item.url, f"후속: {_telegram_source_name(extra)}")
+            for extra in sorted(news_extras, key=_cluster_item_sort_key, reverse=True)[:news_limit]
+        ]
+        coverage_line = _tg(f"- 유사 보도 {len(news_extras)}건")
+        if news_links:
+            coverage_line += " | " + " · ".join(news_links)
+        lines.append(coverage_line)
+    if filing_extras:
+        filing_links = [
+            _telegram_link(extra.item.url, f"공시: {_telegram_filing_label(extra)}")
+            for extra in sorted(filing_extras, key=_cluster_item_sort_key, reverse=True)[:filing_limit]
+        ]
+        filing_line = _tg(f"- 관련 공시 {len(filing_extras)}건")
+        if filing_links:
+            filing_line += " | " + " · ".join(filing_links)
+        lines.append(filing_line)
     lines.append("")
     return lines
+
+
+def _telegram_related_link_limits(
+    news_extras: list[ClassifiedItem],
+    filing_extras: list[ClassifiedItem],
+) -> tuple[int, int]:
+    if news_extras and filing_extras:
+        news_limit = min(2, len(news_extras))
+        filing_limit = min(TELEGRAM_SIMILAR_LINK_LIMIT - news_limit, len(filing_extras))
+        return news_limit, max(1, filing_limit)
+    if news_extras:
+        return min(TELEGRAM_SIMILAR_LINK_LIMIT, len(news_extras)), 0
+    return 0, min(TELEGRAM_SIMILAR_LINK_LIMIT, len(filing_extras))
+
+
+def _telegram_filing_label(item: ClassifiedItem) -> str:
+    title = re.sub(r"\s+", " ", item.item.title).strip()
+    title = re.sub(r"^[^-–—]{1,50}\s*[-–—]\s*", "", title)
+    title = re.sub(r"^(?:\[[^\]]+\]\s*)+", "", title)
+    compact_rules = [
+        (r"공개매수신고서", "공개매수 신고"),
+        (r"공개매수설명서", "공개매수 설명서"),
+        (r"최대주주변경을수반하는주식양수도계약체결", "최대주주 변경 계약"),
+        (r"회사합병결정", "합병 결정"),
+        (r"주식교환[ㆍ·]?이전결정", "주식교환·이전"),
+        (r"타법인주식및출자증권(?:양수|취득)결정", "타법인 주식 취득"),
+        (r"타법인주식및출자증권(?:양도|처분)결정", "타법인 주식 처분"),
+        (r"합병등종료보고서", "합병 종료보고"),
+        (r"증권발행실적보고서", "증권발행 실적"),
+    ]
+    compact_source = re.sub(r"[\s()ㆍ·_-]+", "", title)
+    for pattern, label in compact_rules:
+        if re.search(pattern, compact_source):
+            return label
+    title = re.sub(r"^주요사항보고서\s*", "", title)
+    return title if len(title) <= 34 else title[:33].rstrip() + "…"
 
 
 def _cluster_telegram_items(items: list[ClassifiedItem]) -> list[IssueCluster]:
@@ -698,6 +796,11 @@ def _dart_status_text(briefing: Briefing) -> str:
             return f"DART: 조회 실패 / {error}"
         return "DART: 조회 실패"
     return ""
+
+
+def _telegram_dart_status_is_normal(briefing: Briefing) -> bool:
+    status = briefing.source_statuses.get("dart") if briefing.source_statuses else None
+    return isinstance(status, dict) and status.get("status") == "ok"
 
 
 def _short_status_error(value: object) -> str:
@@ -863,14 +966,68 @@ def _startup_investment_label(item: ClassifiedItem) -> str:
 def _transaction_amount(item: ClassifiedItem) -> str:
     text = f"{item.item.title} {item.item.raw_snippet}"
     patterns = [
-        r"(?<!\d)(\d+(?:\.\d+)?\s*조\s*\d*\s*억\s*원)",
-        r"(?<!\d)(\d[\d,]*(?:\.\d+)?\s*(?:조원|억원|억 원|만\s*달러|억\s*달러))",
+        (
+            r"(?<![\d,])(?P<jo>\d[\d,]*(?:\.\d+)?)\s*조"
+            r"(?:(?:\s*(?P<eok>\d[\d,]*)|\s*(?P<eok_korean>\d+\s*천(?:\s*\d+\s*백)?|\d+\s*백))\s*억)?"
+            r"(?:\s*원)?(?=\s*(?:에|을|를|으로|규모|투입|인수|매각|거래|평가|$))"
+        ),
+        r"(?<![\d,])(?P<number>\d[\d,]*(?:\.\d+)?)\s*(?P<unit>억원|억\s*원|만\s*달러|억\s*달러)",
     ]
     for pattern in patterns:
         match = re.search(pattern, text, flags=re.IGNORECASE)
         if match:
-            return re.sub(r"\s+", "", match.group(1))
+            amount = _format_transaction_amount(match)
+            context = text[max(0, match.start() - 24) : min(len(text), match.end() + 24)]
+            if re.search(r"기업\s*가치|밸류에이션", context, flags=re.IGNORECASE):
+                return f"기업가치 {amount}"
+            if item.stage in {STRATEGIC_INVESTMENT_SECTION, STARTUP_VC_SECTION, "스타트업/VC"} and re.search(
+                r"투자\s*유치|투자금|투자액|시리즈|series|프리\s*ipo",
+                text,
+                flags=re.IGNORECASE,
+            ):
+                return f"투자액 {amount}"
+            if re.search(r"거래\s*금액|양수도\s*대금|인수\s*대금|매각\s*대금", context):
+                return f"거래액 {amount}"
+            return amount
     return ""
+
+
+def _format_transaction_amount(match: re.Match[str]) -> str:
+    groups = match.groupdict()
+    if groups.get("jo"):
+        jo = _format_amount_number(groups["jo"])
+        eok = groups.get("eok")
+        if not eok and groups.get("eok_korean"):
+            eok = str(_korean_large_number_fragment(groups["eok_korean"]))
+        if eok:
+            return f"{jo}조 {_format_amount_number(eok)}억 원"
+        return f"{jo}조 원"
+    number = _format_amount_number(groups.get("number") or "")
+    unit = re.sub(r"\s+", "", groups.get("unit") or "")
+    normalized_unit = {
+        "억원": "억 원",
+        "만달러": "만 달러",
+        "억달러": "억 달러",
+    }.get(unit, unit)
+    return f"{number}{normalized_unit}"
+
+
+def _format_amount_number(value: str) -> str:
+    normalized = str(value or "").replace(",", "").strip()
+    if not normalized:
+        return ""
+    if "." in normalized:
+        integer, decimal = normalized.split(".", 1)
+        return f"{int(integer):,}.{decimal.rstrip('0') or '0'}"
+    return f"{int(normalized):,}"
+
+
+def _korean_large_number_fragment(value: str) -> int:
+    normalized = re.sub(r"\s+", "", str(value or ""))
+    match = re.fullmatch(r"(?:(\d+)천)?(?:(\d+)백)?", normalized)
+    if not match or not any(match.groups()):
+        return 0
+    return int(match.group(1) or 0) * 1000 + int(match.group(2) or 0) * 100
 
 
 def _telegram_related_companies(item: ClassifiedItem) -> list[str]:
@@ -978,7 +1135,22 @@ def _telegram_source_name(item: ClassifiedItem) -> str:
         source = urlsplit(source).hostname or ""
     if not source:
         source = urlsplit(item.item.url).hostname or "원문"
+    hostname = source.lower().split(":", 1)[0].removeprefix("www.")
+    for domain, label in TELEGRAM_SOURCE_LABELS.items():
+        if hostname == domain or hostname.endswith("." + domain):
+            return label
     return source[:80]
+
+
+def _telegram_display_title(value: str) -> str:
+    title = re.sub(r"\s+", " ", str(value or "")).strip()
+    # Publisher/editorial badges duplicate our own status label.  Preserve
+    # topical brackets such as "[우버 배민 인수]" and roundup labels.
+    return re.sub(r"^(?:\[(?:단독|속보|invest|더벨)\]\s*)+", "", title, flags=re.IGNORECASE)
+
+
+def _compact_telegram_spacing(value: str) -> str:
+    return re.sub(r"\n{3,}", "\n\n", value.strip()) + "\n"
 
 
 def _telegram_link(url: str, label: str) -> str:
@@ -1004,8 +1176,10 @@ def _safe_telegram_url(url: str) -> str:
 def _transaction_status_label(item: ClassifiedItem) -> str:
     title = item.item.title.lower()
     text = f"{item.item.title} {item.item.raw_snippet}".lower()
+    if "매각" in title and "수순" in title:
+        return "매각 추진"
     status_terms = [
-        ("무산·철회", ["무산", "불발", "철회", "취소", "결렬", "중단"]),
+        ("무산·철회", ["무산", "불발", "철회", "취소", "결렬", "중단", "몰취"]),
         ("거래 종결", ["인수 완료", "거래 종결", "잔금 완납", "대금 완납", "클로징"]),
         ("계약 체결", ["본계약", "spa 체결", "인수 계약", "주식양수도계약"]),
         ("공개매수", ["공개매수"]),

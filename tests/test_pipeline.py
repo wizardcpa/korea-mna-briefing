@@ -274,7 +274,7 @@ class PipelineTest(unittest.TestCase):
         briefing = Briefing(generated_at=datetime(2026, 6, 8, 9, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
         self.assertIn("유사 보도 1건", text)
-        self.assertIn("추가:", text)
+        self.assertIn("후속: example2.com", text)
         self.assertIn("https://example.com/kdb-1", text)
         self.assertIn("https://example.com/kdb-2", text)
 
@@ -927,7 +927,7 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(len(clusters), 1)
         self.assertIn("공개매수신고서", clusters[0].representative.item.title)
 
-    def test_telegram_displays_dart_collection_status(self) -> None:
+    def test_telegram_hides_successful_dart_collection_status(self) -> None:
         briefing = Briefing(
             generated_at=datetime(2026, 6, 11, 9, tzinfo=timezone.utc),
             items=[],
@@ -935,7 +935,7 @@ class PipelineTest(unittest.TestCase):
             source_statuses={"dart": {"status": "ok", "count": 0}},
         )
         text = render_telegram(briefing)
-        self.assertIn("DART: 조회 성공 / M&amp;A 공시 0건", text)
+        self.assertNotIn("DART:", text)
 
     def test_telegram_displays_dart_failure_reason(self) -> None:
         briefing = Briefing(
