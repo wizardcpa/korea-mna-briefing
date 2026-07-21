@@ -1,0 +1,329 @@
+from __future__ import annotations
+
+import unittest
+
+from newsclipper.company_extractor import clean_company_candidate, clean_company_candidates, extract_companies
+from newsclipper.issues import IssueCluster, issue_debug, issue_key
+from newsclipper.models import ClassifiedItem, NewsItem
+from newsclipper.renderers import _telegram_cluster_related_companies
+from newsclipper.renderers import _company_alias_key
+
+
+def _news(
+    title: str,
+    snippet: str = "",
+    *,
+    companies: list[str] | str | None = None,
+    origin: str = "naver_news",
+) -> NewsItem:
+    metadata = {}
+    if companies is not None:
+        metadata["companies"] = companies
+    return NewsItem(
+        title=title,
+        url=f"https://example.com/{abs(hash(title))}",
+        source="example.com",
+        raw_snippet=snippet,
+        origin=origin,
+        metadata=metadata,
+    )
+
+
+def _classified(
+    title: str,
+    *,
+    companies: list[str] | str,
+    stage: str = "진행 중 딜/매각설",
+) -> ClassifiedItem:
+    return ClassifiedItem(
+        item=_news(title, companies=companies),
+        stage=stage,
+        sector="기타",
+        confidence="high",
+        score=90,
+        summary=title,
+    )
+
+
+class CompanyExtractionQualityTest(unittest.TestCase):
+    def test_gabia_article_does_not_promote_sentence_fragments(self) -> None:
+        item = _news(
+            "맥쿼리운용, 가비아 주식 공개매수 추진…인수 후 자진상폐",
+            "인수하는 3명은 매매대금을 지급하고 맥쿼리자산운용이 가비아를 인수한다.",
+        )
+
+        companies = extract_companies(item)
+
+        self.assertEqual(companies[:2], ["맥쿼리운용", "가비아"])
+        self.assertIn("맥쿼리자산운용", companies)
+        self.assertTrue({"3명", "인수하", "매매대금"}.isdisjoint(companies))
+
+    def test_control_transfer_keeps_counterparty_and_drops_payment_words(self) -> None:
+        item = _news(
+            "스모트로닉, 최대주주 변경 수반 주식양수도 계약 체결",
+            "최대주주가 퓨트로닉에게 주식을 양도하는 계약이며 대금은 추후 지급한다.",
+        )
+
+        self.assertEqual(extract_companies(item), ["스모트로닉", "퓨트로닉"])
+
+    def test_possessive_target_and_multiple_transaction_parties_are_kept(self) -> None:
+        cases = [
+            ("블랙스톤, 퓨트로닉의 경영권 인수", ["블랙스톤", "퓨트로닉"]),
+            ("대한항공·아시아나 기업결합", ["대한항공", "아시아나"]),
+            ("공정위, 한빛산업-미래로지스 기업결합", ["한빛산업", "미래로지스"]),
+            ("한빛산업과 미래로지스 합병", ["한빛산업", "미래로지스"]),
+            ("공정위, 한빛산업의 미래로지스 인수 승인", ["한빛산업", "미래로지스"]),
+        ]
+        for title, expected in cases:
+            with self.subTest(title=title):
+                self.assertEqual(extract_companies(_news(title)), expected)
+
+    def test_transaction_particles_are_consumed_by_context_patterns(self) -> None:
+        cases = [
+            ("인피니티가 투자 유치", "인피니티"),
+            ("메가가 투자 유치", "메가"),
+            ("퓨트로닉이 지분 매각", "퓨트로닉"),
+        ]
+        for title, expected in cases:
+            with self.subTest(title=title):
+                self.assertEqual(extract_companies(_news(title)), [expected])
+
+    def test_multiword_investor_names_and_numeric_brand_are_preserved(self) -> None:
+        cases = [
+            ("MBK 파트너스, 가비아 인수", ["MBK 파트너스", "가비아"]),
+            ("베인 캐피탈, 가비아 인수", ["베인 캐피탈", "가비아"]),
+            ("어피너티 에쿼티 파트너스, 가비아 인수", ["어피너티 에쿼티 파트너스", "가비아"]),
+            ("스톤브릿지 벤처스, 인피니티 투자 유치", ["스톤브릿지 벤처스", "인피니티"]),
+            ("신한 벤처투자, 인피니티 투자 유치", ["신한 벤처투자", "인피니티"]),
+            ("8퍼센트, 100억원 투자 유치", ["8퍼센트"]),
+        ]
+        for title, expected in cases:
+            with self.subTest(title=title):
+                self.assertEqual(extract_companies(_news(title)), expected)
+
+    def test_multiword_descriptors_are_not_part_of_investor_names(self) -> None:
+        cases = [
+            ("글로벌 사모펀드 MBK 파트너스, 가비아 인수", ["MBK 파트너스", "가비아"]),
+            ("투자자 MBK 파트너스는 가비아를 인수", ["가비아", "MBK 파트너스"]),
+            ("세계 최대 자산운용사 맥쿼리 자산운용, 가비아 인수", ["맥쿼리 자산운용", "가비아"]),
+        ]
+        for title, expected in cases:
+            with self.subTest(title=title):
+                self.assertEqual(extract_companies(_news(title)), expected)
+
+    def test_acronym_companies_and_amount_adjacent_subjects_are_kept(self) -> None:
+        cases = [
+            ("LG CNS, 대상회사 인수", ["LG CNS"]),
+            ("CJ ENM, 대상회사 인수", ["CJ ENM"]),
+            ("SK C&C, 대상회사 인수", ["SK C&C"]),
+            ("인피니티 1500만달러 투자 유치", ["인피니티"]),
+            ("AI 스타트업 인피니티 1500만달러 투자 유치", ["인피니티"]),
+            ("퓨트로닉 주식 100% 취득", ["퓨트로닉"]),
+        ]
+        for title, expected in cases:
+            with self.subTest(title=title):
+                self.assertEqual(extract_companies(_news(title)), expected)
+
+    def test_funding_generic_words_and_percentage_values_are_not_companies(self) -> None:
+        for title in [
+            "스타트업 투자 유치",
+            "100억원 규모로 투자 유치",
+            "추가로 투자 유치",
+            "최종 투자 유치",
+            "신규 투자 유치",
+        ]:
+            with self.subTest(title=title):
+                self.assertEqual(extract_companies(_news(title)), [])
+
+        self.assertEqual(extract_companies(_news("8퍼센트, 100억원 투자 유치")), ["8퍼센트"])
+        self.assertEqual(extract_companies(_news("인피니티, 8퍼센트 투자 유치")), ["인피니티"])
+        self.assertEqual(extract_companies(_news("피투자기업, 8퍼센트 지분 인수")), [])
+
+    def test_generic_role_phrases_do_not_become_company_names(self) -> None:
+        for title in ["국내 기업 인수", "글로벌 업체 매각", "제약사 합병", "운용사 인수"]:
+            with self.subTest(title=title):
+                self.assertEqual(extract_companies(_news(title)), [])
+
+    def test_quoted_leading_company_is_kept(self) -> None:
+        for title in [
+            "'가비아', 맥쿼리가 공개매수",
+            "‘가비아’, 맥쿼리가 공개매수",
+            "[단독] ‘가비아’, 맥쿼리가 공개매수",
+        ]:
+            with self.subTest(title=title):
+                self.assertEqual(extract_companies(_news(title)), ["가비아", "맥쿼리"])
+
+    def test_funding_subject_outranks_amount_and_round_words(self) -> None:
+        item = _news(
+            "AI 인프라 스타트업 인피니티, 1500만달러 투자 유치",
+            "기업가치는 상승했고 라운드가 마무리됐다.",
+            companies=["1500만달러", "가치", "라운드", "인피니티"],
+        )
+
+        self.assertEqual(extract_companies(item), ["인피니티"])
+
+    def test_company_names_ending_in_korean_particles_are_not_truncated(self) -> None:
+        for name in ["카카오페이", "11번가", "메가", "3M", "IMM PE"]:
+            with self.subTest(name=name):
+                self.assertEqual(clean_company_candidate(name), name)
+
+        item = _news("얼라인에 시달리던 가비아…백기사 맥쿼리가 공개매수")
+        self.assertIn("맥쿼리", extract_companies(item))
+        self.assertNotIn("맥쿼리가", extract_companies(item))
+        item = _news(
+            "행동주의에 시달린 가비아 맥쿼리운용에 경영권 매각",
+            companies=["맥쿼리운용에"],
+        )
+        self.assertNotIn("맥쿼리운용에", extract_companies(item))
+
+        self.assertEqual(clean_company_candidates(["카카오페이", "카카오페"])[0], "카카오페이")
+        self.assertEqual(clean_company_candidates(["11번가", "11번"])[0], "11번가")
+        self.assertEqual(
+            extract_companies(_news("카카오페이, 타사 인수", companies=["카카오페"])),
+            ["카카오페이"],
+        )
+        self.assertEqual(
+            extract_companies(_news("11번가, 타사 인수", companies=["11번"])),
+            ["11번가"],
+        )
+
+    def test_observed_non_company_candidates_are_rejected(self) -> None:
+        noise = {
+            "3명",
+            "2인",
+            "1500만달러",
+            "327만248주",
+            "인수하",
+            "양도하",
+            "매매대금",
+            "대금",
+            "가치",
+            "라운드",
+            "유지하",
+            "한다",
+            "B사",
+            "코스닥시장본부",
+            "경영권",
+            "안성공장",
+            "ETF",
+            "USA",
+            "이수만",
+            "공동대표진",
+        }
+
+        self.assertEqual({value for value in noise if clean_company_candidate(value)}, set())
+
+    def test_issue_identity_uses_cleaned_funding_company(self) -> None:
+        item = _classified(
+            "AI 인프라 스타트업 인피니티, 1500만달러 투자 유치",
+            companies=["1500만달러", "가치", "라운드", "인피니티"],
+            stage="VC/스타트업 투자",
+        )
+
+        self.assertEqual(issue_key(item), "funding:인피니티")
+        self.assertEqual(issue_debug(item)["canonical_entities"], ["인피니티"])
+
+    def test_string_company_metadata_is_one_company_not_characters(self) -> None:
+        item = _classified("가비아 공개매수", companies="가비아")
+
+        self.assertEqual(issue_key(item), "company:가비아|deal")
+        self.assertEqual(issue_debug(item)["canonical_entities"], ["가비아"])
+
+    def test_issue_key_deduplicates_canonical_aliases_before_limiting_parties(self) -> None:
+        item = _classified(
+            "두 항공사 거래 검토",
+            companies=["아시아나", "아시아나항공", "대한항공"],
+        )
+
+        self.assertEqual(issue_key(item), "company:대한항공|아시아나항공|deal")
+        self.assertEqual(issue_debug(item)["canonical_entities"], ["아시아나항공", "대한항공"])
+
+
+class TelegramRelatedCompanyQualityTest(unittest.TestCase):
+    def test_cluster_uses_valid_counterparties_and_suppresses_aliases_and_noise(self) -> None:
+        primary = _classified(
+            "맥쿼리운용, 가비아 주식 공개매수 추진…인수 후 자진상폐",
+            companies=["맥쿼리운용", "맥쿼리", "3명", "인수하", "매매대금"],
+        )
+        align = _classified(
+            "얼라인, 가비아 공개매수 절차 문제 제기",
+            companies=["얼라인", "얼라인파트너스", "유지하", "가비아"],
+        )
+        dck = _classified(
+            "가비아, 맥쿼리와 손잡고 자진 상장폐지 추진",
+            companies=["디씨케이인베스트먼트", "맥쿼리PE", "한다"],
+        )
+        cluster = IssueCluster(key="gabia", representative=primary, items=[primary, align, dck])
+
+        self.assertEqual(
+            _telegram_cluster_related_companies(cluster),
+            ["얼라인파트너스", "디씨케이인베스트먼트"],
+        )
+
+    def test_title_alias_is_not_repeated_as_related_company(self) -> None:
+        item = _classified(
+            "대원저축은행 인수 추진",
+            companies=["대원상호저축은행", "인수하"],
+        )
+        cluster = IssueCluster(key="daewon", representative=item, items=[item])
+
+        self.assertEqual(_telegram_cluster_related_companies(cluster), [])
+
+    def test_known_canonical_title_aliases_are_not_repeated(self) -> None:
+        cases = [
+            ("삼성바이오, 폴리펩타이드 인수", "삼성바이오로직스"),
+            ("아시아나 합병 승인", "아시아나항공"),
+            ("아모레, 생산시설 매각", "아모레퍼시픽"),
+            ("롯데손보 매각 검토", "롯데손해보험"),
+        ]
+        for title, formal_name in cases:
+            with self.subTest(title=title):
+                item = _classified(title, companies=[formal_name])
+                cluster = IssueCluster(key=formal_name, representative=item, items=[item])
+                self.assertNotIn(formal_name, _telegram_cluster_related_companies(cluster))
+
+    def test_distinct_suffix_companies_are_not_collapsed(self) -> None:
+        item = _classified(
+            "대상 기업 거래 검토",
+            companies=["한빛파트너스", "한빛인베스트먼트"],
+        )
+        cluster = IssueCluster(key="hanbit", representative=item, items=[item])
+
+        self.assertEqual(
+            _telegram_cluster_related_companies(cluster),
+            ["한빛파트너스", "한빛인베스트먼트"],
+        )
+        self.assertNotEqual(_company_alias_key("Stripe"), _company_alias_key("Stri"))
+        self.assertNotEqual(_company_alias_key("Skype"), _company_alias_key("Sky"))
+
+    def test_alias_ranking_counts_supporting_articles_not_variants(self) -> None:
+        primary = _classified("대상 기업 거래 검토", companies=[])
+        aliases = _classified(
+            "첫 번째 관련 보도",
+            companies=["맥쿼리", "맥쿼리운용", "맥쿼리PE"],
+        )
+        counterparty_one = _classified("두 번째 관련 보도", companies=["퓨트로닉"])
+        counterparty_two = _classified("세 번째 관련 보도", companies=["퓨트로닉"])
+        cluster = IssueCluster(
+            key="support-count",
+            representative=primary,
+            items=[primary, aliases, counterparty_one, counterparty_two],
+        )
+
+        self.assertEqual(_telegram_cluster_related_companies(cluster)[0], "퓨트로닉")
+
+    def test_valid_company_without_corporate_suffix_is_kept(self) -> None:
+        cases = [
+            ("스모트로닉, 최대주주 변경 수반 주식양수도 계약 체결", "퓨트로닉"),
+            ("협동 호러게임 개발사 하이퍼센트, 시드 투자 유치", "스페로아"),
+            ("얼라인파트너스 vs. SM 주주행동주의 사례", "하이브"),
+        ]
+        for title, related in cases:
+            with self.subTest(related=related):
+                item = _classified(title, companies=[related, "라운드", "경영진"])
+                cluster = IssueCluster(key=related, representative=item, items=[item])
+                self.assertEqual(_telegram_cluster_related_companies(cluster), [related])
+
+
+if __name__ == "__main__":
+    unittest.main()

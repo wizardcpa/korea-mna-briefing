@@ -6,9 +6,37 @@ from newsclipper.models import NewsItem
 from newsclipper.text import clean_html_text
 
 
-COMPANY_SPLIT_RE = re.compile(r"\s*(?:,|·|/|\s+및\s+|\s+와\s+|\s+과\s+|\s+의\s+)\s*")
 LEADING_BRACKET_RE = re.compile(r"^\[[^\]]+\]\s*")
 CORP_REPORT_RE = re.compile(r"^(.+?)\s*-\s*")
+COMPANY_CORE = r"[가-힣A-Za-z0-9&.+㈜-]{2,40}"
+COMPANY_SUFFIX = (
+    r"PEF?|Capital|Partners|Holdings|Investment|Investments|Asset Management|"
+    r"인베스트먼트|벤처스|캐피탈|캐피털|파트너스|자산운용|홀딩스|벤처투자|투자증권|저축은행"
+)
+ACRONYM_COMPANY = r"[A-Z][A-Z0-9&.]{1,9}(?:\s+[A-Z][A-Z0-9&.]{1,9}){1,2}"
+COMPANY_NAME = (
+    rf"(?:{ACRONYM_COMPANY}|{COMPANY_CORE}(?:\s+{COMPANY_CORE}){{0,2}}\s+(?:{COMPANY_SUFFIX})|{COMPANY_CORE})"
+)
+TRANSACTION_LEAD_RE = re.compile(
+    r"\s+(?:기업결합|합병|인수|매입|매각|양도|취득|처분|공개매수|주식교환|주식양수도)",
+    re.IGNORECASE,
+)
+NUMERIC_BRAND_NAMES = {"8퍼센트", "11번가", "3M"}
+NUMERIC_BRAND_NAMES_UPPER = {name.upper() for name in NUMERIC_BRAND_NAMES}
+LEADING_COMPANY_DESCRIPTORS = {
+    "글로벌",
+    "국내",
+    "해외",
+    "대형",
+    "세계",
+    "최대",
+    "사모펀드",
+    "투자자",
+    "자산운용사",
+    "운용사",
+    "PE",
+    "PEF",
+}
 
 STOPWORDS = {
     "공정위",
@@ -114,33 +142,231 @@ STOPWORDS = {
     "머니투데",
     "기업가치",
     "투자금",
+    # 거래 기사에서 자주 등장하지만 회사가 아닌 역할·상태·지표
+    "최대주주",
+    "지배주주",
+    "대주주",
+    "특수관계인",
+    "특수관계인들",
+    "주주",
+    "주주들",
+    "주주사",
+    "이사회",
+    "경영진",
+    "대표이사",
+    "의장",
+    "부사장",
+    "교수",
+    "매수인",
+    "매도인",
+    "양수인",
+    "양도인",
+    "매각주관사",
+    "코스닥시장본부",
+    "거래",
+    "지분",
+    "대금",
+    "매매대금",
+    "가액",
+    "금액",
+    "가치",
+    "조건",
+    "우려",
+    "실적",
+    "매출",
+    "라운드",
+    "시드",
+    "시리즈A",
+    "시리즈B",
+    "시리즈C",
+    "시리즈D",
+    "시리즈E",
+    "전략적",
+    "투자",
+    "투자자",
+    "투자자들",
+    "공장",
+    "안성공장",
+    "탄약사업부",
+    "파트너스",
+    "캐피탈",
+    "캐피털",
+    "그룹",
+    "벤처",
+    "리서치",
+    "ETF",
+    "IPO",
+    "VC",
+    "CDMO",
+    "NPU",
+    "USA",
+    "B사",
+    "이수만",
+    # 2026-07-21 실제 후보에서 확인된 일반명사·서술어 잔여값
+    "위한",
+    "현지",
+    "의무",
+    "제고",
+    "지난해",
+    "현재",
+    "협력",
+    "발표",
+    "전환",
+    "불확실성",
+    "선택지",
+    "배경",
+    "일부",
+    "실제",
+    "사례",
+    "흐름",
+    "창업자",
+    "창업기업",
+    "등록기업",
+    "상장주식",
+    "외식업",
+    "제조업",
+    "설명서",
+    "백서",
+    "학생들",
+    "3명",
+    "4인",
+    "넘즈에이아",
+    "달러",
+    "영업하기",
+    "달하",
+    "종결까지",
+    "대형",
+    "내다보",
+    "청사진이라",
+    "비롯해",
+    "얼어붙",
+    "발굴해",
+    "지원하",
+    "출신들",
+    "규모의",
+    "공장의",
+    "강해지",
+    "문턱",
+    "시대",
+    "이번",
+    "스팩",
+    "설립되",
+    "들어오",
+    "결국",
+    "감액기업",
+    "전에",
+    "난도",
+    "합병하",
+    "완주하",
+    "집중하겠다",
+    "디스플레",
+    "명예회장",
+    "보증관계",
+    "베팅하",
+    "이어졌",
+    "수립",
+    "자원이라",
+    "향후",
+    "넘는",
+    "포장하고",
+    "확보",
+    "매수하",
+    "유지하",
+    "자료",
+    "물량",
+    "나서",
+    "대전환기획위",
+    "선정",
+    "방식",
+    "선정하",
+    "따른",
+    "아우르",
+    "성장",
+    "의원",
+    "프로그램",
+    "신고",
+    "신저",
+    "유동성",
+    "셈법",
+    "마련했다",
+    "총자산",
+    "아니냐",
+    "배당",
+    "한국",
+    "한다",
+    "가운데",
+    "상장주선인",
+    "생산능력",
+    "생산하",
+    "최근",
+    "경영권",
+    "다른",
+    "확정되",
+    "건기식공장",
+    "통해",
+    "이상",
+    "추가",
+    "후속",
+    "대표진",
+    "공동대표진",
+    "인수",
+    "매입",
+    "매각",
+    "합병",
+    "양도",
+    "취득",
+    "처분",
+    "운용사",
+    "제약사",
+    "자산운용",
+    "타사",
+    "스타트업",
+    "규모로",
+    "추가로",
+    "최종",
+    "신규",
+    "대상회사",
+    "피투자기업",
+    "벤처투자",
+    "멕시코",
+    "브라질",
+    "캐나다",
+    "캐나다서",
+    "미국",
+    "중국",
+    "일본",
+    "유럽",
+    "관계자",
+    "매수",
+    "행동주",
+    "일반적",
+    "보유",
+    "제외한",
+    "공동",
+    "주식",
+    "필요한",
+    "등은",
+    "판단",
+    "모집",
+    "E경진대회",
+    "대체",
+    "절차",
+    "금리",
+    "경향",
+    "생산공장",
+    "매물로",
+    "생산",
+    "공모",
+    "회장",
+    "기술자산",
+    "자금",
+    "데이터",
+    "방산",
+    "함께",
+    "포트래",
 }
 
-PARTICLE_SUFFIXES = ("에게", "에서", "으로", "은", "는", "이", "가", "을", "를", "와", "과", "간", "에", "로")
-
-ACTION_MARKERS = [
-    " 인수",
-    " 합병",
-    " 매각",
-    " 지분",
-    " 경영권",
-    " 기업결합",
-    " 우선협상대상자",
-    " 투자 유치",
-    " 투자유치",
-    " 인수금융",
-    " 예비심사",
-    " 계약 체결",
-]
-
-
 def extract_companies(item: NewsItem) -> list[str]:
-    existing = item.metadata.get("companies")
-    if isinstance(existing, list) and existing:
-        return [str(value) for value in existing if str(value).strip()]
-    if isinstance(existing, str) and existing.strip():
-        return [existing.strip()]
-
     candidates: list[str] = []
     title = LEADING_BRACKET_RE.sub("", clean_html_text(item.title))
     snippet = clean_html_text(item.raw_snippet)
@@ -150,89 +376,238 @@ def extract_companies(item: NewsItem) -> list[str]:
         if match:
             candidates.append(match.group(1))
 
-    candidates.extend(_from_title(title))
+    title_candidates = _from_title(title)
+    candidates.extend(title_candidates)
+    existing = item.metadata.get("companies")
+    if isinstance(existing, str):
+        candidates.append(existing)
+    elif isinstance(existing, list):
+        candidates.extend(str(value) for value in existing if str(value).strip())
     candidates.extend(_from_known_phrases(title))
     candidates.extend(_from_known_phrases(snippet))
 
-    return _clean_candidates(candidates)
+    companies = clean_company_candidates(candidates)
+    trusted_title_companies = set(clean_company_candidates(title_candidates, limit=20))
+    companies = [
+        company
+        for company in companies
+        if not any(
+            f"{company}{particle}" in trusted_title_companies
+            or any(company == f"{trusted}{particle}" for trusted in trusted_title_companies)
+            for particle in ("에게", "에서", "으로", "은", "는", "이", "가", "을", "를", "의", "에")
+        )
+    ]
+    trusted_numeric_brands = _trusted_numeric_brands(title)
+    return [company for company in companies if company not in NUMERIC_BRAND_NAMES or company in trusted_numeric_brands]
 
 
 def attach_companies(item: NewsItem) -> None:
     companies = extract_companies(item)
     if companies:
         item.metadata["companies"] = companies
+    else:
+        item.metadata.pop("companies", None)
 
 
 def _from_title(title: str) -> list[str]:
-    cut_at = len(title)
-    for marker in ACTION_MARKERS:
-        idx = title.find(marker)
-        if idx >= 1:
-            cut_at = min(cut_at, idx)
-    lead = title[:cut_at].strip()
-    if not lead:
-        return []
-    return COMPANY_SPLIT_RE.split(lead)
+    candidates: list[str] = []
+
+    # 기사 제목의 첫 주체는 가장 신뢰도가 높다. 긴 설명형 선두 문구는
+    # 그대로 회사로 보지 않고, "스타트업 인피니티"처럼 역할 뒤의
+    # 마지막 토큰만 취한다.
+    leading = re.match(
+        rf"^[\"'‘’“”]*({COMPANY_NAME})(?=\s*[\"'’”]?\s*[,，:·\-–—])",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if leading:
+        candidates.append(leading.group(1))
+    candidates.extend(
+        re.findall(
+            rf"(?:…|\.{3})\s*[\"'‘’“”]*({COMPANY_NAME})(?=\s*[\"'’”]?\s*[,，:·\-–—])",
+            title,
+            flags=re.IGNORECASE,
+        )
+    )
+    descriptor = re.search(
+        rf"(?:스타트업|기업|업체|개발사|운용사|제약사|제조사|플랫폼)\s+({COMPANY_NAME})"
+        r"(?=\s*[,，:·\-–—]|$)",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if descriptor:
+        candidates.append(descriptor.group(1))
+
+    action_match = TRANSACTION_LEAD_RE.search(title)
+    if action_match:
+        transaction_lead = title[: action_match.start()].strip(" \t,，:;\"'‘’“”")
+        transaction_lead = re.split(r"[,，]", transaction_lead)[-1].strip()
+        parties = re.split(
+            r"\s*(?:·|/)\s*|(?<=[가-힣A-Za-z0-9])(?:와|과|의)\s+|"
+            r"\s+(?:및|와|과|의)\s+|(?<=[가-힣]{2})-(?=[가-힣]{2})",
+            transaction_lead,
+        )
+        if len(parties) >= 2:
+            candidates.extend(parties)
+
+    # 거래 행동 바로 앞의 주체/대상을 수집한다. 일반 문장의 모든
+    # 은·는·이·가를 잡던 과거 패턴은 의도적으로 사용하지 않는다.
+    patterns = [
+        rf"({COMPANY_NAME})(?=(?:의|가|이|은|는|에|에게)\s+)(?:의|가|이|은|는|에|에게)\s+"
+        r"(?:보통주\s+|주식\s+|지분\s+)?공개매수",
+        rf"({COMPANY_NAME})\s+(?:보통주\s+|주식\s+|지분\s+)?공개매수",
+        rf"({COMPANY_NAME})(?=(?:의|가|이|은|는|에|에게)\s+)(?:의|가|이|은|는|에|에게)\s+"
+        r"(?:지분|경영권|주식)\s*(?:전량\s*)?(?:인수|매각|양도|취득|처분)",
+        rf"({COMPANY_NAME})\s+(?:지분|경영권|주식)\s*(?:전량\s*)?(?:인수|매각|양도|취득|처분)",
+        rf"({COMPANY_NAME})(?=(?:을|를)\s+)(?:을|를)\s+(?:인수|매입|매각|양도|취득|처분)",
+        rf"({COMPANY_NAME})(?=(?:에|에게)\s+)(?:에|에게)\s+"
+        r"(?:(?:지분|주식|경영권)\s*)?(?:양도|매각)",
+        rf"({COMPANY_NAME})(?=(?:가|이|은|는)\s+)(?:가|이|은|는)\s+"
+        r"(?:추가\s+|후속\s+|시드\s+|프리\s?A\s+|시리즈\s?[A-E]\s+)?투자\s*유치",
+        rf"({COMPANY_NAME})\s+합병",
+        rf"(?:^|[,，…])\s*({COMPANY_NAME})\s+(?:투자\s*유치|투자유치)",
+        rf"({COMPANY_NAME})\s+\d[\d,.가-힣%]*\s+(?:투자\s*유치|투자유치)",
+        rf"({COMPANY_NAME})\s+\d[\d,.가-힣]*?(?:에|으로)?\s+(?:인수|매입)",
+        rf"({COMPANY_NAME})\s+(?:주식|지분)\s+\d[\d,.가-힣%]*\s+(?:취득|인수|매각|양도|처분)",
+    ]
+    for pattern in patterns:
+        candidates.extend(re.findall(pattern, title, flags=re.IGNORECASE))
+
+    # 지배구조 기사에서 쉼표 뒤에 명시된 별도 회사만 제한적으로 수집한다.
+    candidates.extend(
+        re.findall(
+            rf"(?:^|[,，·…])\s*({COMPANY_NAME})(?=(?:은|는|이|가)\s+)(?:은|는|이|가)\s+"
+            r"(?=(?:운영|지배구조|거버넌스|경영권|승계|주주|오너))",
+            title,
+            flags=re.IGNORECASE,
+        )
+    )
+    return _drop_context_particle_variants(candidates)
 
 
 def _from_known_phrases(text: str) -> list[str]:
     patterns = [
-        r"([가-힣A-Za-z0-9&]+),?\s*(?:추가|후속|시드|프리\s?A|Pre-?A|시리즈\s?[A-E]|Series\s?[A-E])?\s*투자\s*유치",
-        r"([가-힣A-Za-z0-9]+)[은는이가]\s+",
-        r"\b([A-Za-z&]{2,})\b\s*,",
-        r"([가-힣A-Za-z0-9]+)(?:에|에게)\s+(?:주주가치|주주행동|캠페인|저평가)",
-        r"([가-힣A-Za-z0-9]+)\s+대상\s+(?:주주가치|주주행동|캠페인|저평가)",
-        r"([가-힣A-Za-z0-9]+(?:PE|PEF|스팩\d+호)?)가\s+[가-힣A-Za-z0-9]+",
-        r"([가-힣A-Za-z0-9]+)\s+지분",
-        r"([가-힣A-Za-z0-9]+)\s+경영권",
-        r"([가-힣A-Za-z0-9]+)\s+인수",
-        r"([가-힣A-Za-z0-9]+)\s+매각",
-        r"([가-힣A-Za-z0-9]+)\s+합병",
-        r"^([가-힣A-Za-z0-9]+)\s+(?:승계|지배구조|오너|후계|경영권)",
-        r"([가-힣A-Za-z0-9]+)\s+오너",
+        rf"({COMPANY_NAME})(?=(?:가|이|은|는)\s+)(?:가|이|은|는)\s+"
+        r"(?:추가\s+|후속\s+|시드\s+|프리\s?A\s+|Pre-?A\s+|시리즈\s?[A-E]\s+|Series\s?[A-E]\s+)?"
+        r"투자\s*유치",
+        rf"(?:^|[,，…])\s*({COMPANY_NAME}),?\s*"
+        r"(?:추가|후속|시드|프리\s?A|Pre-?A|시리즈\s?[A-E]|Series\s?[A-E])?\s*투자\s*유치",
+        rf"({COMPANY_NAME})\s+\d[\d,.가-힣%]*\s+(?:투자\s*유치|투자유치)",
+        rf"({COMPANY_NAME})(?=(?:에|에게)\s+)(?:에|에게)\s+(?:주주가치|주주행동|캠페인|저평가)",
+        rf"({COMPANY_NAME})\s+대상\s+(?:주주가치|주주행동|캠페인|저평가)",
+        rf"({COMPANY_NAME})(?=(?:의|가|이|은|는|에|에게)\s+)(?:의|가|이|은|는|에|에게)\s+(?:지분|경영권)",
+        rf"({COMPANY_NAME})\s+(?:지분|경영권)",
+        rf"({COMPANY_NAME})(?=(?:을|를)\s+)(?:을|를)\s+(?:인수|매각|합병)",
+        rf"({COMPANY_NAME})\s+(?:인수|매각|합병)",
+        rf"^({COMPANY_NAME})\s+(?:승계|지배구조|오너|후계|경영권)",
+        rf"({COMPANY_NAME})\s+오너",
+        rf"(?:양수인|매수인|매도인|양도인|인수자|투자자)(?:은|는|가|로)?\s*[:\-]?\s*({COMPANY_NAME})",
+        rf"({COMPANY_NAME})(?=(?:가|이)\s+)(?:가|이)\s+{COMPANY_NAME}(?:을|를)\s+(?:인수|매수|양수|매각)",
+        rf"({COMPANY_NAME})(?=(?:가|이)\s+)(?:가|이)\s+(?:이번\s+)?투자에\s+참여",
+        rf"({COMPANY_NAME})(?=(?:에|에게)\s+)(?:에|에게)\s+(?:지분|주식|경영권)(?:을|를)?\s+(?:양도|매각)",
+        rf"({COMPANY_CORE}(?:\s+{COMPANY_CORE}){{0,2}}\s+(?:{COMPANY_SUFFIX}))",
+        r"([가-힣A-Za-z0-9&.]+(?:인베스트먼트|벤처스|캐피탈|캐피털|파트너스|자산운용|PEF?))",
     ]
     found: list[str] = []
     for pattern in patterns:
-        found.extend(re.findall(pattern, text))
-    return found
+        found.extend(re.findall(pattern, text, flags=re.IGNORECASE))
+    return _drop_context_particle_variants(found)
 
 
-def _clean_candidates(values: list[str]) -> list[str]:
+def _drop_context_particle_variants(values: list[str]) -> list[str]:
+    value_set = {str(value).strip() for value in values if str(value).strip()}
+    return [
+        value
+        for value in values
+        if not any(
+            str(value).endswith(particle)
+            and len(str(value)) > len(particle) + 1
+            and str(value)[: -len(particle)] in value_set
+            for particle in ("에게", "에서", "으로", "은", "는", "이", "가", "을", "를", "의")
+        )
+    ]
+
+
+def _trusted_numeric_brands(title: str) -> set[str]:
+    trusted: set[str] = set()
+    for brand in NUMERIC_BRAND_NAMES:
+        if re.search(
+            rf"(?:^|(?:기업|스타트업|회사|플랫폼)\s+)[\"'‘’“”]*{re.escape(brand)}"
+            r"(?=\s*[\"'’”]?(?:[,，:·\-–—]|(?:은|는|이|가)\s+|\s+(?:투자|인수|매각|합병)))",
+            title,
+            flags=re.IGNORECASE,
+        ):
+            trusted.add(brand)
+    return trusted
+
+
+def clean_company_candidates(values: list[str], *, limit: int = 8) -> list[str]:
     result: list[str] = []
     seen: set[str] = set()
     for raw in values:
-        value = raw.strip(" .,:;()[]'\"‘’“”")
-        if "…" in value:
-            value = value.rsplit("…", 1)[-1]
-        if "⋯" in value:
-            value = value.rsplit("⋯", 1)[-1]
-        value = value.replace("주식회사 ", "").replace("(주)", "").strip()
-        value = _strip_particle(value)
-        if not value or value in STOPWORDS:
-            continue
-        if _looks_like_amount(value):
-            continue
-        if re.search(r"[^가-힣A-Za-z0-9& ]", value):
-            continue
-        if " " in value and not value.endswith(("PE", "PEF", "스팩")):
-            continue
-        if any(word in value for word in ["논란", "수준", "가능성", "검토", "추진", "파트너사"]):
-            continue
-        if len(value) < 2 or len(value) > 24:
+        value = clean_company_candidate(str(raw))
+        if not value:
             continue
         if value not in seen:
             result.append(value)
             seen.add(value)
-    return result[:5]
+    return result[:limit]
 
 
-def _strip_particle(value: str) -> str:
-    for suffix in PARTICLE_SUFFIXES:
-        if value.endswith(suffix) and len(value) > 2:
-            return value[: -len(suffix)]
+def clean_company_candidate(raw: str) -> str:
+    value = re.sub(r"\s+", " ", str(raw or "")).strip(" .,:;()[]'\"‘’“”|·")
+    if "…" in value:
+        value = value.rsplit("…", 1)[-1]
+    if "⋯" in value:
+        value = value.rsplit("⋯", 1)[-1]
+    value = value.replace("주식회사 ", "").replace("㈜", "").replace("(주)", "").strip()
+    words = value.split()
+    while len(words) > 1 and (
+        words[0] in LEADING_COMPANY_DESCRIPTORS
+        or re.fullmatch(r"\d+(?:분기|년|월|일)", words[0])
+        or words[0] in {"중남미", "북미", "유럽", "아시아", "한국", "미국", "중국", "일본"}
+    ):
+        words.pop(0)
+    value = " ".join(words)
+    if not value or value in STOPWORDS or value.upper() in STOPWORDS:
+        return ""
+    if value not in NUMERIC_BRAND_NAMES and value.upper() not in NUMERIC_BRAND_NAMES_UPPER and _looks_like_amount(value):
+        return ""
+    if re.search(r"[^가-힣A-Za-z0-9&+._\- ]", value):
+        return ""
+    if re.fullmatch(r"[A-Za-z]사", value) or re.fullmatch(r"제\d+자", value):
+        return ""
+    if re.search(r"(?:에게|에서|으로|을|를|의)$", value):
+        return ""
+    if " " in value:
+        is_acronym_company = bool(re.fullmatch(ACRONYM_COMPANY, value))
+        if not is_acronym_company and (
+            len(value.split()) > 4 or not re.search(rf"(?:{COMPANY_SUFFIX})$", value, flags=re.IGNORECASE)
+        ):
+            return ""
+    lowered = value.lower()
+    if any(word in lowered for word in ["논란", "수준", "가능성", "검토", "추진", "파트너사"]):
+        return ""
+    if re.search(
+        r"(?:인수하|매각하|양도하|매수하|합병하|참여하|운용하|발생하|설립되|"
+        r"이어졌|이어졌다|포장하고|집중하겠다|완주하|강해지|내다보|내놓|달하|"
+        r"구축한다|폐지하겠다|활용한다|한다|된다|됐다)$",
+        value,
+    ):
+        return ""
+    if len(value) < 2 or len(value) > 40:
+        return ""
     return value
 
 
 def _looks_like_amount(value: str) -> bool:
     normalized = value.replace(",", "").strip()
-    return bool(re.fullmatch(r"\d+(?:조\d+억|조|억|만)?(?:원|억원|조원|만원)?", normalized))
+    if re.fullmatch(r"\d+(?:\.\d+)?", normalized):
+        return True
+    return bool(
+        re.fullmatch(
+            r"(?:제)?\d[\d.가-힣]*?(?:원|억원|조원|만원|달러|위안|엔|유로|명|인|세|주|"
+            r"퍼센트|회|차|호|배|%|조|억|만)(?:에|으로|까지)?",
+            normalized,
+        )
+    )

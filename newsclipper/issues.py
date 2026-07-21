@@ -5,6 +5,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
+from newsclipper.company_extractor import clean_company_candidate, extract_companies
 from newsclipper.item_quality import representative_sort_key
 from newsclipper.models import ClassifiedItem
 
@@ -351,6 +352,11 @@ CANONICAL_ENTITY_ALIASES = {
     "두나무": ("두나무",),
     "대한항공": ("대한항공", "korean air"),
     "아시아나항공": ("아시아나항공", "아시아나", "asiana"),
+    "맥쿼리": ("맥쿼리", "맥쿼리운용", "맥쿼리자산운용", "맥쿼리 pe", "맥쿼리pe", "macquarie"),
+    "얼라인파트너스": ("얼라인파트너스", "얼라인"),
+    "mbk파트너스": ("mbk파트너스", "mbk 파트너스", "mbk", "mbk pe", "mbkpe"),
+    "현대자산운용": ("현대자산운용", "현대운용"),
+    "대원저축은행": ("대원저축은행", "대원상호저축은행"),
     "ta어소시에이츠": ("ta어소시에이츠", "ta어소", "ta associates"),
     "시지바이오": ("시지바이오", "cgbio", "cg bio"),
     "원스토어": ("원스토어",),
@@ -831,11 +837,7 @@ def issue_key(item: ClassifiedItem) -> str:
     if canonical_key:
         return canonical_key
 
-    companies = [
-        _normalize(str(company))
-        for company in (item.item.metadata.get("companies") or [])
-        if _is_meaningful_company(str(company))
-    ]
+    companies = _canonical_metadata_companies(item)
     if companies:
         return "company:" + "|".join(sorted(companies[:2])) + "|" + action
 
@@ -859,21 +861,31 @@ def issue_debug(item: ClassifiedItem) -> dict[str, object]:
 
 
 def _company_set(item: ClassifiedItem) -> set[str]:
-    return {
-        _normalize(str(company))
-        for company in (item.item.metadata.get("companies") or [])
-        if _is_meaningful_company(str(company))
-    }
+    return set(_canonical_metadata_companies(item))
+
+
+def _metadata_company_values(item: ClassifiedItem) -> list[str]:
+    companies = item.item.metadata.get("companies") or []
+    if isinstance(companies, str):
+        return [companies]
+    return [str(company) for company in companies if str(company).strip()]
+
+
+def _canonical_metadata_companies(item: ClassifiedItem) -> list[str]:
+    result: list[str] = []
+    seen: set[str] = set()
+    for company in extract_companies(item.item):
+        value = _canonical_company_name(company)
+        if value and value not in seen:
+            result.append(value)
+            seen.add(value)
+    return result
 
 
 def _primary_company(item: ClassifiedItem) -> str:
-    companies = item.item.metadata.get("companies") or []
-    if isinstance(companies, str):
-        companies = [companies]
-    for company in companies:
-        value = _canonical_company_name(str(company))
-        if value:
-            return value
+    companies = _canonical_metadata_companies(item)
+    if companies:
+        return companies[0]
     return ""
 
 
@@ -1045,11 +1057,7 @@ def _funding_event_key(item: ClassifiedItem, normalized: str, action: str) -> st
 
 def _funding_primary_subject(item: ClassifiedItem) -> str:
     title_normalized = _normalize(item.item.title)
-    companies = item.item.metadata.get("companies") or []
-    if isinstance(companies, str):
-        companies = [companies]
-    for company in companies:
-        value = _canonical_company_name(str(company))
+    for value in _canonical_metadata_companies(item):
         if value and value not in FUNDING_NON_SUBJECTS and value in title_normalized and _is_meaningful_company(value):
             return value
 
@@ -1072,11 +1080,7 @@ def _canonical_entities(item: ClassifiedItem, normalized: str) -> list[str]:
             found.append(canonical)
             seen.add(canonical)
 
-    companies = item.item.metadata.get("companies") or []
-    if isinstance(companies, str):
-        companies = [companies]
-    for company in companies:
-        value = _canonical_company_name(str(company))
+    for value in _canonical_metadata_companies(item):
         if value and value not in seen:
             found.append(value)
             seen.add(value)
@@ -1085,13 +1089,21 @@ def _canonical_entities(item: ClassifiedItem, normalized: str) -> list[str]:
 
 
 def _canonical_company_name(value: str) -> str:
-    normalized = _normalize(value)
-    if not _is_meaningful_company(value):
+    cleaned = clean_company_candidate(value)
+    if not cleaned:
+        return ""
+    normalized = _normalize(cleaned)
+    if normalized in GENERIC_COMPANY_TOKENS or len(normalized) < 2 or _is_amount_like(normalized):
         return ""
     for canonical, variants in CANONICAL_ENTITY_ALIASES.items():
         if normalized in {_normalize(variant) for variant in variants}:
             return canonical
     return normalized
+
+
+def canonical_company_name(value: str) -> str:
+    """Return the shared canonical company identity used for dedupe and display aliases."""
+    return _canonical_company_name(value)
 
 
 def _canonical_action(action: str) -> str:
@@ -1469,7 +1481,8 @@ def _topic_tokens(text: str) -> list[str]:
 
 
 def _is_meaningful_company(value: str) -> bool:
-    normalized = _normalize(value)
+    cleaned = clean_company_candidate(value)
+    normalized = _normalize(cleaned)
     return bool(normalized) and normalized not in GENERIC_COMPANY_TOKENS and len(normalized) >= 2 and not _is_amount_like(normalized)
 
 

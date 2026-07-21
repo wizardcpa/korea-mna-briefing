@@ -9,8 +9,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from newsclipper.company_extractor import clean_company_candidate, extract_companies
 from newsclipper.event_history import history_event_id
-from newsclipper.issues import IssueCluster, cluster_items, issue_debug
+from newsclipper.issues import IssueCluster, canonical_company_name, cluster_items, issue_debug
 from newsclipper.item_quality import representative_sort_key
 from newsclipper.models import Briefing, ClassifiedItem
 
@@ -41,6 +42,7 @@ TELEGRAM_SECTION_LIMITS = {
     DART_SECTION: 8,
 }
 TELEGRAM_SIMILAR_LINK_LIMIT = 3
+TELEGRAM_RELATED_COMPANY_LIMIT = 2
 TELEGRAM_MAX_LINK_URL_LENGTH = 1800
 TITLE_TOKEN_RE = re.compile(r"[가-힣A-Za-z0-9&]+")
 TOPIC_STOPWORDS = {
@@ -516,6 +518,7 @@ def _telegram_item_lines(
     idx: int,
     include_stage: bool,
     history_status: str | None = None,
+    related_companies: list[str] | None = None,
 ) -> list[str]:
     meta_parts = []
     meta_parts.extend(_telegram_stage_parts(item))
@@ -523,7 +526,8 @@ def _telegram_item_lines(
     amount = _transaction_amount(item)
     if amount:
         meta_parts.append(amount)
-    related_companies = _telegram_related_companies(item)
+    if related_companies is None:
+        related_companies = _telegram_related_companies(item)
     if related_companies:
         meta_parts.append(f"관련 {', '.join(related_companies)}")
     title_tags: list[str] = []
@@ -557,6 +561,7 @@ def _telegram_cluster_lines(
         idx=idx,
         include_stage=include_stage,
         history_status=history_status,
+        related_companies=_telegram_cluster_related_companies(cluster),
     )
     if len(cluster.items) <= 1:
         return lines
@@ -869,31 +874,80 @@ def _transaction_amount(item: ClassifiedItem) -> str:
 
 
 def _telegram_related_companies(item: ClassifiedItem) -> list[str]:
-    raw_companies = item.item.metadata.get("companies") or []
-    if isinstance(raw_companies, str):
-        candidates = re.split(r"\s*,\s*", raw_companies)
-    else:
-        candidates = [str(company) for company in raw_companies if company]
+    cluster = IssueCluster(key="single", representative=item, items=[item])
+    return _telegram_cluster_related_companies(cluster)
 
-    normalized_title = re.sub(r"[^가-힣a-z0-9]", "", item.item.title.lower())
-    result: list[str] = []
-    seen: set[str] = set()
-    for candidate in candidates:
-        company = re.sub(r"\s+", " ", candidate).strip(" \t\r\n,|·")
-        normalized_company = re.sub(r"[^가-힣a-z0-9]", "", company.lower())
-        if not normalized_company or normalized_company in normalized_title:
-            continue
-        if normalized_company in seen or not _looks_like_company_name(company):
-            continue
-        result.append(company)
-        seen.add(normalized_company)
-        if len(result) >= 3:
-            break
-    return result
+
+def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
+    primary = _cluster_primary_item(cluster)
+    normalized_primary_title = re.sub(r"[^가-힣a-z0-9]", "", primary.item.title.lower())
+    title_aliases = {
+        alias
+        for token in TITLE_TOKEN_RE.findall(primary.item.title)
+        if (alias := _company_alias_key(token))
+    }
+
+    families: dict[str, list[str]] = defaultdict(list)
+    supporting_items: dict[str, set[int]] = defaultdict(set)
+    first_seen: dict[str, int] = {}
+    position = 0
+    for item_index, classified in enumerate(cluster.items):
+        for candidate in extract_companies(classified.item):
+            company = clean_company_candidate(candidate)
+            if not company or not _looks_like_company_name(company):
+                continue
+            alias = _company_alias_key(company)
+            normalized_company = re.sub(r"[^가-힣a-z0-9]", "", company.lower())
+            if not alias or normalized_company in normalized_primary_title or alias in title_aliases:
+                continue
+            first_seen.setdefault(alias, position)
+            position += 1
+            families[alias].append(company)
+            supporting_items[alias].add(item_index)
+
+    ranked: list[tuple[int, int, str]] = []
+    for alias, values in families.items():
+        unique_values = list(dict.fromkeys(values))
+        representative = max(unique_values, key=_related_company_name_score)
+        ranked.append((-len(supporting_items[alias]), first_seen[alias], representative))
+    ranked.sort()
+    return [representative for _, _, representative in ranked[:TELEGRAM_RELATED_COMPANY_LIMIT]]
+
+
+def _related_company_name_score(value: str) -> tuple[bool, int]:
+    return bool(TELEGRAM_COMPANY_HINT_RE.search(value)), len(value)
+
+
+def _company_alias_key(value: str) -> str:
+    raw = str(value).strip()
+    normalized = canonical_company_name(raw) or re.sub(r"[^가-힣a-z0-9&]", "", raw.lower())
+    normalized = normalized.replace("상호저축은행", "저축은행")
+    special_aliases = {
+        "맥쿼리": "맥쿼리",
+        "맥쿼리운용": "맥쿼리",
+        "맥쿼리자산운용": "맥쿼리",
+        "맥쿼리pe": "맥쿼리",
+        "맥쿼리pef": "맥쿼리",
+        "얼라인": "얼라인",
+        "얼라인파트너스": "얼라인",
+        "mbk": "mbk",
+        "mbkpe": "mbk",
+        "mbkpef": "mbk",
+        "mbk파트너스": "mbk",
+        "현대운용": "현대운용",
+        "현대자산운용": "현대운용",
+    }
+    if normalized in special_aliases:
+        return special_aliases[normalized]
+    if re.search(r"(?:\s|[가-힣])PEF?$", raw):
+        normalized = re.sub(r"pef?$", "", normalized)
+    return normalized
 
 
 def _looks_like_company_name(value: str) -> bool:
-    name = value.strip()
+    name = clean_company_candidate(value)
+    if not name:
+        return False
     lowered = name.lower()
     if len(name) < 2 or len(name) > 50:
         return False
@@ -1040,10 +1094,7 @@ def _item_to_dict(item: ClassifiedItem) -> dict[str, object]:
 
 
 def _companies(item: ClassifiedItem) -> str:
-    companies = item.item.metadata.get("companies") or []
-    if isinstance(companies, str):
-        return companies
-    return ", ".join(str(company) for company in companies if company)
+    return ", ".join(extract_companies(item.item))
 
 
 def _group_by_section(items: list[ClassifiedItem]) -> dict[str, list[ClassifiedItem]]:
