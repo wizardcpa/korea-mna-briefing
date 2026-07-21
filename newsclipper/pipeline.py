@@ -146,7 +146,20 @@ def collect_live_items(
             )
             items.extend(dart_items)
             if source_statuses is not None:
-                source_statuses["dart"] = {"status": "ok", "count": len(dart_items)}
+                detail_attempted = sum(
+                    item.metadata.get("dart_detail_status") in {"ok", "unavailable"}
+                    for item in dart_items
+                )
+                detail_enriched = sum(
+                    item.metadata.get("dart_detail_status") == "ok"
+                    for item in dart_items
+                )
+                source_statuses["dart"] = {
+                    "status": "ok",
+                    "count": len(dart_items),
+                    "detail_attempted": detail_attempted,
+                    "detail_enriched": detail_enriched,
+                }
         except Exception as exc:
             if source_statuses is not None:
                 source_statuses["dart"] = {"status": "failed", "error": _safe_error_message(exc)}

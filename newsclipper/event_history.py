@@ -485,12 +485,32 @@ def _is_trusted_deal_event_id(cluster: IssueCluster, semantic_id: str) -> bool:
     parts = semantic_id.removeprefix("deal:").split("|")
     if len(parts) != 3 or parts[-1] not in TRUSTED_DEAL_ACTIONS:
         return False
+    if _structured_parties_cover_entities(cluster, parts[:2]):
+        return True
     title = _normalize_material_text(cluster.representative.item.title)
     for entity in parts[:2]:
         variants = CANONICAL_ENTITY_ALIASES.get(entity, (entity,))
         if not any(_normalize_material_text(variant) in title for variant in variants):
             return False
     return True
+
+
+def _structured_parties_cover_entities(cluster: IssueCluster, entities: list[str]) -> bool:
+    for classified in cluster.items:
+        parties = classified.item.metadata.get("transaction_parties")
+        if not isinstance(parties, list) or len(parties) < 2:
+            continue
+        normalized_parties = [_normalize_material_text(str(value)) for value in parties]
+        if all(
+            any(
+                _normalize_material_text(variant) in party
+                for party in normalized_parties
+                for variant in CANONICAL_ENTITY_ALIASES.get(entity, (entity,))
+            )
+            for entity in entities
+        ):
+            return True
+    return False
 
 
 def _conservative_funding_event_id(cluster: IssueCluster, semantic_id: str) -> str:

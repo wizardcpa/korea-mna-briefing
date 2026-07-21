@@ -83,13 +83,9 @@ class July21FundingQualityTest(unittest.TestCase):
                 classified = classify_item(item, queries)
                 self.assertFalse(is_relevant(item, classified))
 
-    def test_actual_july21_funding_events_are_preserved(self) -> None:
+    def test_actual_july21_korean_funding_events_are_preserved(self) -> None:
         queries = load_queries()
         actual = [
-            _news(
-                "AI 인프라 스타트업 인피니티, 1500만달러 투자 유치",
-                "인피니티가 신규 투자 라운드를 마쳤다.",
-            ),
             _news(
                 "아이메디텍, 시리즈B 투자 유치..한국투자증권·IBK기업은행 등 참여",
                 "아이메디텍이 시리즈B 투자를 유치했다.",

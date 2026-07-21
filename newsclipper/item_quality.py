@@ -25,6 +25,7 @@ FUNDING_EVENT_TERMS = {
     "상장예심",
     "상장 예심",
     "기업공개",
+    "ipo",
     "스팩합병",
 }
 
@@ -142,6 +143,8 @@ def representative_quality(item: ClassifiedItem) -> int:
 
     if any(term.lower() in title for term in WEAK_REPRESENTATIVE_TERMS):
         score -= 30
+    if re.search(r"\d+개사", title) and any(term in title for term in ["한국거래소", "코스닥"]):
+        score -= 36
     if item.item.origin == "dart":
         if any(term.lower() in title for term in DART_PRIMARY_FILING_TERMS):
             score += 24

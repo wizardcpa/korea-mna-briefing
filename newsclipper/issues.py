@@ -439,7 +439,7 @@ CANONICAL_ENTITY_ALIASES = {
     "알루텍": ("알루텍",),
     "아모레퍼시픽": ("아모레퍼시픽", "아모레"),
     "안성공장": ("안성공장", "안성 공장", "아모레 안성공장"),
-    "삼성바이오로직스": ("삼성바이오로직스", "삼성바이오"),
+    "삼성바이오로직스": ("삼성바이오로직스", "삼성바이오", "samsung biologics"),
     "폴리펩타이드": ("폴리펩타이드", "polypeptide"),
     "보스턴다이나믹스": ("보스턴다이나믹스", "boston dynamics"),
     "대구백화점": ("대구백화점",),
@@ -572,6 +572,7 @@ def cluster_items(items: list[ClassifiedItem]) -> list[IssueCluster]:
             if (
                 keys[left_index] == keys[right_index]
                 or _should_merge_transaction_event(left, right)
+                or _should_merge_ipo_roundup(left, right)
                 or _should_merge(left, right)
             ):
                 union(left_index, right_index)
@@ -614,6 +615,14 @@ def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
     if len(issue_keys) == 1:
         return issue_keys[0]
 
+    specific_ipo_keys = {
+        issue_key(item)
+        for item in items
+        if item.stage == "VC/스타트업 투자" and not _is_ipo_roundup(item)
+    }
+    if len(specific_ipo_keys) == 1 and any(_is_ipo_roundup(item) for item in items):
+        return next(iter(specific_ipo_keys))
+
     # A conflict here means a legacy fuzzy rule joined variants for which no
     # stronger transaction identity is available.  Choosing the minimum is
     # deterministic and preserves a compact key without depending on the
@@ -625,6 +634,49 @@ def _should_merge_transaction_event(left: ClassifiedItem, right: ClassifiedItem)
     left_event_id = _ownership_event_id(left)
     right_event_id = _ownership_event_id(right)
     return bool(left_event_id and left_event_id == right_event_id)
+
+
+def _should_merge_ipo_roundup(left: ClassifiedItem, right: ClassifiedItem) -> bool:
+    if left.stage != "VC/스타트업 투자" or right.stage != "VC/스타트업 투자":
+        return False
+    roundup, specific = (left, right) if _is_ipo_roundup(left) else (right, left)
+    if not _is_ipo_roundup(roundup) or _is_ipo_roundup(specific):
+        return False
+    specific_text = _normalize(f"{specific.item.title} {specific.item.raw_snippet}")
+    if not any(term in specific_text for term in ["ipo", "기업공개", "상장예비심사", "상장예심", "코스닥상장"]):
+        return False
+
+    roundup_companies = {
+        value
+        for value in _company_set(roundup)
+        if value not in {"한국거래소", "코스닥시장본부", "코스닥", "거래소"}
+    }
+    specific_companies = {
+        value
+        for value in _company_set(specific)
+        if value not in {"한국거래소", "코스닥시장본부", "코스닥", "거래소"}
+    }
+    return any(
+        len(roundup_company) >= 2
+        and (
+            roundup_company == specific_company
+            or (
+                len(specific_company) >= len(roundup_company) + 2
+                and specific_company.startswith(roundup_company)
+            )
+        )
+        for roundup_company in roundup_companies
+        for specific_company in specific_companies
+    )
+
+
+def _is_ipo_roundup(item: ClassifiedItem) -> bool:
+    normalized = _normalize(f"{item.item.title} {item.item.raw_snippet}")
+    has_exchange = "한국거래소" in normalized or "코스닥시장본부" in normalized
+    has_batch = bool(re.search(r"\d+개사", normalized)) or any(
+        term in normalized for term in ["상장예비심사승인", "상장예심승인", "예비심사결과"]
+    )
+    return has_exchange and has_batch
 
 
 def _transaction_subject_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
@@ -840,9 +892,9 @@ def _should_merge_deal_stage(
 
 
 def issue_key(item: ClassifiedItem) -> str:
-    text = f"{item.item.title} {item.item.raw_snippet}"
+    text = _event_identity_text(item)
     normalized = _normalize(text)
-    action = _deal_action(normalized)
+    action = _structured_deal_action(item, normalized)
     aliases = _known_aliases(normalized)
     if aliases:
         return "alias:" + "|".join(sorted(aliases)) + "|" + _alias_action(aliases, action)
@@ -866,9 +918,9 @@ def issue_key(item: ClassifiedItem) -> str:
 
 
 def issue_debug(item: ClassifiedItem) -> dict[str, object]:
-    text = f"{item.item.title} {item.item.raw_snippet}"
+    text = _event_identity_text(item)
     normalized = _normalize(text)
-    action = _deal_action(normalized)
+    action = _structured_deal_action(item, normalized)
     aliases = sorted(_known_aliases(normalized))
     return {
         "key": issue_key(item),
@@ -897,7 +949,34 @@ def _canonical_metadata_companies(item: ClassifiedItem) -> list[str]:
         if value and value not in seen:
             result.append(value)
             seen.add(value)
+    parties = item.item.metadata.get("transaction_parties") or []
+    if isinstance(parties, str):
+        parties = [parties]
+    if isinstance(parties, list):
+        for company in parties:
+            value = _canonical_structured_party_name(str(company))
+            if value and value not in seen:
+                result.append(value)
+                seen.add(value)
     return result
+
+
+def _canonical_structured_party_name(value: str) -> str:
+    normalized = _normalize(value)
+    if not normalized:
+        return ""
+    legal_suffixes = {"ag", "group", "groupag", "ltd", "inc", "corp", "holdings", "주식회사", "유한회사"}
+    for canonical, variants in CANONICAL_ENTITY_ALIASES.items():
+        for variant in variants:
+            normalized_variant = _normalize(variant)
+            if normalized == normalized_variant:
+                return canonical
+            if normalized.startswith(normalized_variant) and normalized[len(normalized_variant) :] in legal_suffixes:
+                return canonical
+    normalized = re.sub(r"(?:주식회사|유한회사|limited|ltd|inc|corp)$", "", normalized)
+    if len(normalized) < 2 or normalized in GENERIC_COMPANY_TOKENS or _is_amount_like(normalized):
+        return ""
+    return normalized
 
 
 def _primary_company(item: ClassifiedItem) -> str:
@@ -908,8 +987,26 @@ def _primary_company(item: ClassifiedItem) -> str:
 
 
 def _canonical_entity_set(item: ClassifiedItem) -> set[str]:
-    normalized = _normalize(f"{item.item.title} {item.item.raw_snippet}")
+    normalized = _normalize(_event_identity_text(item))
     return set(_canonical_entities(item, normalized))
+
+
+def _event_identity_text(item: ClassifiedItem) -> str:
+    parties = item.item.metadata.get("transaction_parties") or []
+    if isinstance(parties, str):
+        parties = [parties]
+    structured_parties = " ".join(str(value) for value in parties if str(value).strip())
+    transaction_type = str(item.item.metadata.get("transaction_type") or "")
+    return f"{item.item.title} {item.item.raw_snippet} {structured_parties} {transaction_type}".strip()
+
+
+def _structured_deal_action(item: ClassifiedItem, normalized: str) -> str:
+    transaction_type = str(item.item.metadata.get("transaction_type") or "").strip().lower()
+    if transaction_type in {"merger", "acquisition", "take-private", "control-transfer"}:
+        return transaction_type
+    if transaction_type == "sale":
+        return "control-transfer"
+    return _deal_action(normalized)
 
 
 def _token_similarity(left: set[str], right: set[str]) -> float:
@@ -1494,7 +1591,9 @@ def _is_amore_anseong_plant_sale_issue(normalized: str) -> bool:
 def _is_samsung_biologics_polypeptide_issue(normalized: str) -> bool:
     has_buyer = "삼성바이오로직스" in normalized or "삼성바이오" in normalized
     has_target = "폴리펩타이드" in normalized or "polypeptide" in normalized
-    return has_buyer and has_target and any(term in normalized for term in ["인수", "매각", "주식양수도", "지분"])
+    return has_buyer and has_target and any(
+        term in normalized for term in ["인수", "매각", "주식양수도", "주식양수", "지분", "acquisition"]
+    )
 
 
 def _is_daegu_department_store_sale_issue(normalized: str) -> bool:

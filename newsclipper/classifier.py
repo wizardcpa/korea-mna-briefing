@@ -109,7 +109,12 @@ GOVERNANCE_TERMS = [
     "최대주주",
 ]
 EDITORIAL_TERMS = ["사설", "칼럼", "기고", "오피니언"]
-KNOWN_FOREIGN_STARTUP_TERMS = {"테라퍼마", "terra firma"}
+KNOWN_FOREIGN_STARTUP_TERMS = {
+    "테라퍼마",
+    "terra firma",
+    "데이터브릭스",
+    "databricks",
+}
 STRONG_TRANSACTION_PHRASES = [
     "M&A",
     "경영권 인수",
@@ -331,6 +336,73 @@ KOREAN_CONTEXT_TERMS = [
     "VC",
     "벤처캐피탈",
     "스팩",
+]
+KOREAN_LOCATION_CONTEXT_TERMS = [
+    "국내",
+    "한국",
+    "韓",
+    "K-",
+    "코리아",
+]
+KOREAN_PARTY_MARKET_CONTEXT_TERMS = [
+    "한국거래소",
+    "코스닥",
+    "코스피",
+    "금융감독원",
+    "금융위원회",
+    "공정거래위원회",
+    "공정위",
+    "산업은행",
+    "기업은행",
+    "IBK",
+    "한국투자",
+    "미래에셋",
+    "NH투자",
+    "KB인베스트먼트",
+    "KB증권",
+    "신한",
+    "우리은행",
+    "우리벤처",
+    "하나은행",
+    "하나벤처",
+    "삼성",
+    "현대",
+    "SK",
+    "LG",
+    "롯데",
+    "한화",
+    "CJ",
+    "GS",
+    "네이버",
+    "카카오",
+    "쿠팡",
+    "두나무",
+    "포스코",
+]
+FOREIGN_FUNDING_CONTEXT_TERMS = [
+    "미국",
+    "美",
+    "중국",
+    "中",
+    "일본",
+    "日",
+    "영국",
+    "英",
+    "독일",
+    "獨",
+    "프랑스",
+    "유럽",
+    "캐나다",
+    "호주",
+    "싱가포르",
+    "베트남",
+    "실리콘밸리",
+    "a16z",
+    "andreessen horowitz",
+    "베세머",
+    "bessemer",
+    "세쿼이아",
+    "sequoia",
 ]
 OVERSEAS_IPO_NOISE_TERMS = [
     "스페이스X",
@@ -603,7 +675,11 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if _is_generation_business_profile_noise(title):
         return False
+    if _is_speculative_governance_commentary(title):
+        return False
     if _is_generic_regulatory_policy_noise(title):
+        return False
+    if _is_non_transaction_investment_policy_commentary(title, text):
         return False
     if _is_public_investment_plan_noise(title, text):
         return False
@@ -640,9 +716,9 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     if classified.stage == REGULATORY_STAGE:
         return _has_regulatory_deal_signal(text, title=title)
     if classified.stage == STARTUP_VC_STAGE:
-        return _has_startup_vc_signal(item, text)
+        return _has_startup_vc_signal(item, text) and _has_korean_transaction_context(item, text)
     if classified.stage == STRATEGIC_INVESTMENT_STAGE:
-        return _has_strategic_investment_signal(text, title=title)
+        return _has_strategic_investment_signal(text, title=title) and _has_korean_transaction_context(item, text)
     if classified.stage == GOVERNANCE_STAGE:
         return _has_governance_signal(classified, text)
     return False
@@ -921,6 +997,68 @@ def _has_startup_vc_signal(item: NewsItem, text: str) -> bool:
     return _has_startup_vc_text_signal(text, title=item.title)
 
 
+def _has_korean_transaction_context(item: NewsItem, text: str) -> bool:
+    """Require positive Korean deal context for investment and IPO items.
+
+    A Korean-language publisher is not evidence that the investee or investor
+    is Korean.  Ambiguous search results therefore fail closed unless the
+    article exposes a Korean party, local market, won-denominated transaction,
+    trusted Korea-focused direct source, or explicit metadata.
+    """
+
+    if item.origin == "dart" or item.metadata.get("korea_relevant") is True:
+        return True
+    country = str(item.metadata.get("country") or "").strip().upper()
+    if country in {"KR", "KOR", "KOREA", "SOUTH KOREA"}:
+        return True
+    if item.origin == "direct_source" and item.metadata.get("direct_source") == "thevc":
+        return True
+
+    lowered = text.lower()
+    has_korean_party_or_market = any(
+        _keyword_in_text(lowered, term) for term in KOREAN_PARTY_MARKET_CONTEXT_TERMS
+    )
+    has_korean_location = any(
+        _keyword_in_text(lowered, term) for term in KOREAN_LOCATION_CONTEXT_TERMS
+    )
+
+    has_foreign_signal = any(term.lower() in lowered for term in FOREIGN_FUNDING_CONTEXT_TERMS)
+    has_foreign_currency = bool(
+        re.search(
+            r"(?:\$\s*\d|\d[\d,.]*\s*(?:조|억|만)?\s*(?:달러|usd|유로|eur|파운드|gbp))",
+            lowered,
+            flags=re.IGNORECASE,
+        )
+    )
+    if has_foreign_signal or has_foreign_currency or any(
+        term in lowered for term in KNOWN_FOREIGN_STARTUP_TERMS
+    ):
+        return has_korean_party_or_market
+
+    if has_korean_party_or_market or has_korean_location:
+        return True
+
+    if item.origin == "direct_source" and item.metadata.get("direct_source") == "venturesquare":
+        return bool(re.search(r"[가-힣]{2,}", item.title))
+
+    companies = item.metadata.get("companies")
+    if isinstance(companies, str):
+        companies = [companies]
+    if isinstance(companies, list):
+        generic = {"기업", "회사", "스타트업", "투자", "라운드", "파트너스", "창업자", "대표"}
+        for company in companies:
+            value = str(company).strip()
+            if (
+                value not in generic
+                and 2 <= len(value) <= 30
+                and re.search(r"[가-힣]{2,}", value)
+                and value.lower() in item.title.lower()
+            ):
+                return True
+
+    return bool(re.search(r"(?<![가-힣A-Za-z0-9])\d[\d,.]*\s*(?:조|억|만)?\s*원(?![가-힣])", text))
+
+
 def _has_startup_vc_text_signal(text: str, title: str | None = None) -> bool:
     headline = title or text
     if _is_mature_company_capital_market_case(text):
@@ -946,6 +1084,8 @@ def _has_startup_vc_text_signal(text: str, title: str | None = None) -> bool:
         # the daily deal list while preserving titles such as "Series A
         # participation" and "seed funding".
         if not _has_concrete_startup_funding_headline(headline):
+            return False
+        if not _has_funding_transaction_evidence(headline, text):
             return False
         if _has_concrete_neutral_funding_headline(headline) and _has_non_vc_funding_signal(text):
             return False
@@ -1029,6 +1169,35 @@ def _has_concrete_startup_funding_headline(title: str) -> bool:
     if not any(term in lowered for term in round_terms):
         return False
     return any(term in lowered for term in ["투자", "유치", "참여", "조달", "완료", "성공", "마무리"])
+
+
+def _has_funding_transaction_evidence(title: str, text: str) -> bool:
+    lowered_title = title.lower()
+    round_terms = [
+        "시드",
+        "seed",
+        "프리a",
+        "프리 a",
+        "pre-a",
+        "시리즈a",
+        "시리즈b",
+        "시리즈c",
+        "시리즈d",
+        "시리즈e",
+        "series a",
+        "series b",
+        "series c",
+        "series d",
+        "series e",
+        "프리ipo",
+        "프리 ipo",
+        "pre-ipo",
+    ]
+    has_amount = bool(
+        CONCRETE_DEAL_AMOUNT_RE.search(lowered_title)
+        or re.search(r"(?:\$\s*\d|\d[\d,.]*\s*(?:usd|eur|gbp))", lowered_title, flags=re.IGNORECASE)
+    )
+    return has_amount or any(term in lowered_title for term in round_terms) or _has_vc_investor_signal(text)
 
 
 def _has_concrete_neutral_funding_headline(title: str) -> bool:
@@ -1548,6 +1717,73 @@ def _is_generic_regulatory_policy_noise(title: str) -> bool:
     return not any(term in lowered for term in concrete_outcome_terms)
 
 
+def _is_non_transaction_investment_policy_commentary(title: str, text: str) -> bool:
+    lowered_title = title.lower()
+    lowered_text = text.lower()
+    policy_terms = [
+        "지원해야",
+        "지원 필요",
+        "지원 확대",
+        "고려해 지원",
+        "국적 아닌",
+        "정책 제언",
+        "정책 과제",
+        "육성해야",
+        "제도 개선",
+        "규제 개선",
+    ]
+    if not any(term in lowered_title for term in policy_terms):
+        return False
+
+    completed_transaction_terms = [
+        "투자를 유치",
+        "투자 유치 완료",
+        "투자유치 완료",
+        "투자 유치 성공",
+        "투자유치 성공",
+        "투자에 참여",
+        "투자했다",
+        "투자 결정",
+        "출자 결정",
+        "지분 취득",
+        "인수 계약",
+        "합병 결정",
+    ]
+    return not any(term in lowered_text for term in completed_transaction_terms)
+
+
+def _is_speculative_governance_commentary(title: str) -> bool:
+    lowered = title.lower()
+    if not any(term in lowered for term in ["승계", "후계자", "경영권", "오너"]):
+        return False
+    concrete_terms = [
+        "최대주주 변경",
+        "최대주주변경",
+        "주식양수도",
+        "지분 증여",
+        "지분 매각",
+        "지분 인수",
+        "상속 완료",
+        "승계 공식화",
+        "회장 선임",
+    ]
+    if any(term in lowered for term in concrete_terms):
+        return False
+    return any(
+        term in lowered
+        for term in [
+            "승계 언제",
+            "후계자들",
+            "승계 셈법",
+            "후계 구도",
+            "후계자로",
+            "구설",
+            "프로필",
+            "누가 잇나",
+        ]
+    )
+
+
 def _is_public_investment_plan_noise(title: str, text: str) -> bool:
     lowered_title = title.lower()
     lowered_text = text.lower()
@@ -1733,7 +1969,18 @@ def _is_naver_dunamu_delay_or_regulatory(text: str) -> bool:
 
 def _is_capital_market_roundup_noise(text: str) -> bool:
     lowered = text.lower()
-    if any(term in lowered for term in ["리그테이블", "league table", "주관 1위", "주관사 순위"]):
+    if any(
+        term in lowered
+        for term in [
+            "리그테이블",
+            "league table",
+            "주관 1위",
+            "주관사 순위",
+            "주간투자동향",
+            "주간 투자동향",
+            "주간 투자 동향",
+        ]
+    ):
         return True
     return False
 

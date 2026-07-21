@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-07-21T08:01:35+09:00",
+  "updated_at": "2026-07-22T08:00:00+09:00",
   "events": {
     "event:article:649617ae1686cd33a6653b46": {
       "facts": [
@@ -480,12 +480,144 @@
         "301e92247cfe9c80e9839a80fa8966562f7306c78d5d2692f4220b466454b636"
       ]
     },
+    "event:funding:데이터브릭스": {
+      "facts": [
+        "status:observed"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "a568b456942d651beb430e5eb3cb62e29d3530a4afcd2e90722ebeb9f4321797",
+        "c97fa0c5072b134d5d3ba8c52cce6ee94e580830b7ab49974fb51f65c1ff6e23",
+        "cbc724b00a33d3d0ab100e2e55b71b51434cd0a9a8b59dc7355921dad3013e5f"
+      ],
+      "seed_fingerprints": [
+        "554a678f91ec2d938ba4c4d5af83f6c9bf5bc366c7851f16c32e3502695c76e9",
+        "9da73a91d27bb3d2c882aa8889e7cf92b7926bd8704ae6f36d323b0dafc5712a"
+      ],
+      "seeded_at": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new"
+    },
+    "event:funding:인피니티:amount:usd:1500만": {
+      "facts": [
+        "amount:usd:1500만",
+        "status:observed"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "a2b5ad868fc6f351a43c671bbe85c377964227a886b5daaf45c950d30002a487"
+      ],
+      "seed_fingerprints": [
+        "12ff7dfaff524bef1022bd17f70d0aa8d60e8f391ddc2753395d3dbf632bcb85"
+      ],
+      "seeded_at": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new"
+    },
+    "event:funding:neo:amount:usd:1억": {
+      "facts": [
+        "amount:usd:1억",
+        "status:observed"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "9e21067bee74ba47f4630623bca8b5f7ab1f6ae734926d3c4338d1c5110fac67"
+      ],
+      "seed_fingerprints": [
+        "c158d536379d9bbc6895e2b8176b10d8de2b73b470302e3d798e13cfb8dec6ba"
+      ],
+      "seeded_at": "2026-07-21T08:01:35+09:00"
+    },
+    "event:funding:홀리데이로보틱스:round:series-a": {
+      "facts": [
+        "amount:krw:1550억",
+        "round:series-a"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "daf6cb519038db9dbacb928128d5340f4175e1241ad8ce4a90943e9d8859a3f0"
+      ],
+      "seed_fingerprints": [
+        "48006744349a263a2fe50379d1b39ac17c9c938b99738020c29f49024ae5c115"
+      ],
+      "seeded_at": "2026-07-21T08:01:35+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new"
+    },
+    "event:article:4bb1d5a5a6188a3efa56f323": {
+      "facts": [
+        "status:observed"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "513b241cc33e11a636a96917f234b5f15faf524460d032f67dccf11696a06056"
+      ],
+      "seed_fingerprints": [
+        "02e0345c8fcac86999e146a773f5b3800e30afb853aef3ae36f3b1ce6345f030"
+      ],
+      "seeded_at": "2026-07-21T08:01:35+09:00"
+    },
+    "event:article:64f986262b03673e02b2a905": {
+      "facts": [
+        "status:observed"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "f15a047a27a121352ad7b08b3ffa3ccd5099cd06a93c003537a3c452b2ba8400"
+      ],
+      "seed_fingerprints": [
+        "965fa7ca968dc71860ed7346c66554850ffb1f1df680df34b071a9f6a10387aa"
+      ],
+      "seeded_at": "2026-07-21T08:01:35+09:00"
+    },
+    "event:article:a8c981b6fb8d0bdcdeb46ee0": {
+      "facts": [
+        "status:failed"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "1283d08e41df68af117933c5cd1d509861d70df5ba0ad68fae0e9b51c94fb367"
+      ],
+      "seed_fingerprints": [
+        "c3da914a167dfeee95df459eeffdb8738a3f3dc7c725b11979fab1aecd0fb9b5"
+      ],
+      "seeded_at": "2026-07-21T08:01:35+09:00"
+    },
+    "event:article:e154395d442c594162ec16a1": {
+      "facts": [
+        "status:observed"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "4c1556b9b9c74b5f2442245bdb3c5ef40ecdbb5f2fe9409f151fe3d38a024cec"
+      ],
+      "seed_fingerprints": [
+        "3601b7cb9eb71efed69337eb367bacb22773484e73dcfece4e7a8a851ddd04ad"
+      ],
+      "seeded_at": "2026-07-21T08:01:35+09:00"
+    },
     "event:deal:블랙스톤|퓨트로닉|acquisition": {
       "facts": [
         "stage:confirmed"
       ],
       "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-22T08:00:00+09:00",
       "seed_incomplete": true,
       "seed_url_hashes": [
         "f9af1178c67e04717c5a40e5943568a366d56eb3c8e5df621e269a9df3669c5a"
@@ -493,7 +625,7 @@
       "seed_fingerprints": [
         "725b2f19ac67b21543b78b67f634ebe447e89590a2ab537d4263dd07c76e92ef"
       ],
-      "seeded_at": "2026-07-21T08:01:35+09:00"
+      "seeded_at": "2026-07-22T08:00:00+09:00"
     },
     "event:ownership-transfer:가비아": {
       "facts": [
@@ -510,7 +642,7 @@
         "status:tender-offer"
       ],
       "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-22T08:00:00+09:00",
       "seed_incomplete": true,
       "seed_url_hashes": [
         "05aec96986c9eff0de41b65199db24fda799a99d8d09499410c65c7e65375ef4",
@@ -573,27 +705,7 @@
         "f86464235f04d3bc756e31358dca4f9f17d44b60e94cc5a4670924f44416d6ab",
         "f872eb6a0e229648d3c5d60220ad067706668ef79199fd0696de6570f541e135"
       ],
-      "seeded_at": "2026-07-21T08:01:35+09:00",
-      "last_sent": "2026-07-21T08:01:35+09:00",
-      "last_sent_status": "new"
-    },
-    "event:funding:데이터브릭스": {
-      "facts": [
-        "status:observed"
-      ],
-      "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
-      "seed_incomplete": true,
-      "seed_url_hashes": [
-        "a568b456942d651beb430e5eb3cb62e29d3530a4afcd2e90722ebeb9f4321797",
-        "c97fa0c5072b134d5d3ba8c52cce6ee94e580830b7ab49974fb51f65c1ff6e23",
-        "cbc724b00a33d3d0ab100e2e55b71b51434cd0a9a8b59dc7355921dad3013e5f"
-      ],
-      "seed_fingerprints": [
-        "554a678f91ec2d938ba4c4d5af83f6c9bf5bc366c7851f16c32e3502695c76e9",
-        "9da73a91d27bb3d2c882aa8889e7cf92b7926bd8704ae6f36d323b0dafc5712a"
-      ],
-      "seeded_at": "2026-07-21T08:01:35+09:00",
+      "seeded_at": "2026-07-22T08:00:00+09:00",
       "last_sent": "2026-07-21T08:01:35+09:00",
       "last_sent_status": "new"
     },
@@ -603,7 +715,7 @@
         "status:observed"
       ],
       "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-22T08:00:00+09:00",
       "seed_incomplete": true,
       "seed_url_hashes": [
         "734de4a643fc1ae39a939bc9b2f4911690c65ab9f09c4181b55b34944704c2d7",
@@ -613,41 +725,7 @@
         "2c8af32e56358526e5905f5678043cbebd2bec67eaa7d83626a16d2eb85aed08",
         "7b3a8df46f60cd594c76622d3171760fed8989d20a31866050b1dd38d6bbd983"
       ],
-      "seeded_at": "2026-07-21T08:01:35+09:00"
-    },
-    "event:funding:인피니티:amount:usd:1500만": {
-      "facts": [
-        "amount:usd:1500만",
-        "status:observed"
-      ],
-      "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
-      "seed_incomplete": true,
-      "seed_url_hashes": [
-        "a2b5ad868fc6f351a43c671bbe85c377964227a886b5daaf45c950d30002a487"
-      ],
-      "seed_fingerprints": [
-        "12ff7dfaff524bef1022bd17f70d0aa8d60e8f391ddc2753395d3dbf632bcb85"
-      ],
-      "seeded_at": "2026-07-21T08:01:35+09:00",
-      "last_sent": "2026-07-21T08:01:35+09:00",
-      "last_sent_status": "new"
-    },
-    "event:funding:neo:amount:usd:1억": {
-      "facts": [
-        "amount:usd:1억",
-        "status:observed"
-      ],
-      "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
-      "seed_incomplete": true,
-      "seed_url_hashes": [
-        "9e21067bee74ba47f4630623bca8b5f7ab1f6ae734926d3c4338d1c5110fac67"
-      ],
-      "seed_fingerprints": [
-        "c158d536379d9bbc6895e2b8176b10d8de2b73b470302e3d798e13cfb8dec6ba"
-      ],
-      "seeded_at": "2026-07-21T08:01:35+09:00"
+      "seeded_at": "2026-07-22T08:00:00+09:00"
     },
     "event:ownership-transfer:스모트로닉": {
       "facts": [
@@ -656,7 +734,7 @@
         "status:contract"
       ],
       "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-22T08:00:00+09:00",
       "seed_incomplete": true,
       "seed_url_hashes": [
         "638df97211cc2322404d7444b3becc3d1a30277d64c988c84628f50257af5a2a",
@@ -666,7 +744,7 @@
         "c2472361cf3883ba115219256ed0d148f30229ac9332e3ddc6900f9474cc252b",
         "f418a73e1db0a0f3c81efed15e2ddd80a8d828034888453994b4d993509c62c7"
       ],
-      "seeded_at": "2026-07-21T08:01:35+09:00",
+      "seeded_at": "2026-07-22T08:00:00+09:00",
       "last_sent": "2026-07-21T08:01:35+09:00",
       "last_sent_status": "new"
     },
@@ -675,7 +753,7 @@
         "round:series-b"
       ],
       "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-22T08:00:00+09:00",
       "seed_incomplete": true,
       "seed_url_hashes": [
         "22cf8451605eba9a651e6bf0ceca0bd6100bcc471ee32d5250a6fb02d7014859"
@@ -683,7 +761,7 @@
       "seed_fingerprints": [
         "892475b7be90624869c21acb5e2b5a6adf613c1b11d3f1eb3e2855e5a5b263b5"
       ],
-      "seeded_at": "2026-07-21T08:01:35+09:00",
+      "seeded_at": "2026-07-22T08:00:00+09:00",
       "last_sent": "2026-07-21T08:01:35+09:00",
       "last_sent_status": "new"
     },
@@ -692,7 +770,7 @@
         "round:seed"
       ],
       "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-22T08:00:00+09:00",
       "seed_incomplete": true,
       "seed_url_hashes": [
         "9983aa339f226b376d32f0b19bbebb46167ee40d17eb7c5b2b18099543b14977"
@@ -700,7 +778,7 @@
       "seed_fingerprints": [
         "942217ceaff48044fb66c2dc13bc85c82b8a5893b03d75f6b8f4650b50e6148f"
       ],
-      "seeded_at": "2026-07-21T08:01:35+09:00",
+      "seeded_at": "2026-07-22T08:00:00+09:00",
       "last_sent": "2026-07-21T08:01:35+09:00",
       "last_sent_status": "new"
     },
@@ -710,7 +788,7 @@
         "status:observed"
       ],
       "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-22T08:00:00+09:00",
       "seed_incomplete": true,
       "seed_url_hashes": [
         "6e540f7de2434036ecb3a1b48db6b9c2d1bea25dd15eb1565dbf6f6e3148b787",
@@ -722,7 +800,28 @@
         "81129fc1aa3336c26a8eca01dd0653f506d2e0160190fed1da200b9118ec4c3e",
         "db33c6775a6bf5030c947ed58de0d1ffdada3f2cbc6ba54144a21e292dda59c6"
       ],
-      "seeded_at": "2026-07-21T08:01:35+09:00",
+      "seeded_at": "2026-07-22T08:00:00+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new"
+    },
+    "event:article:eef14b7babb370126e889e4f": {
+      "facts": [
+        "status:ipo-approved",
+        "status:observed"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-22T08:00:00+09:00",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "176fe6fa3e41ec50c4aca697998698c17d6bb3f5d76e3bccc043a53bab28bad9",
+        "38c55e5d07a113d46de384c045bf9b3a1e3bbab8ca358db7e6c328683212087e",
+        "98df78b6344a1185238bf0da9f2142e767a3ae09fa93e22ccfe2f6b63ba12659"
+      ],
+      "seed_fingerprints": [
+        "a0dc25da6aa611c08aaad5be2ccd941955995fb640949be119574e54c3f4f638",
+        "c2d6558366791f0c3846494e22807ce9ae05da4fe56d0fb48093f871a9604f96"
+      ],
+      "seeded_at": "2026-07-22T08:00:00+09:00",
       "last_sent": "2026-07-21T08:01:35+09:00",
       "last_sent_status": "new"
     },
@@ -731,7 +830,7 @@
         "stage:ongoing"
       ],
       "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-22T08:00:00+09:00",
       "seed_incomplete": true,
       "seed_url_hashes": [
         "f6c5dd7668db37dd551e22460effc6ed2b10633d70cd273d1cddf2c39ecc5a3b"
@@ -739,7 +838,7 @@
       "seed_fingerprints": [
         "8eb59fbf1beaea19065e228bb0091315fb9c247c5b360a6c476d58c55e80f0f8"
       ],
-      "seeded_at": "2026-07-21T08:01:35+09:00",
+      "seeded_at": "2026-07-22T08:00:00+09:00",
       "last_sent": "2026-07-21T08:01:35+09:00",
       "last_sent_status": "new"
     },
@@ -748,7 +847,7 @@
         "stage:ongoing"
       ],
       "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-22T08:00:00+09:00",
       "seed_incomplete": true,
       "seed_url_hashes": [
         "03eb2f90d304f3d4baf3868720a1f7d8ca8dbd8ae8d28025471ab11189a2e41c",
@@ -765,7 +864,7 @@
         "bade789b803cfa5d2e18dae20240f9d3af9e2b5cad0d4737b5d000118d618851",
         "ccb397b3ee8b7f450776d57b90f43a42d0641f9dfae28460d2df82fc8cdf2751"
       ],
-      "seeded_at": "2026-07-21T08:01:35+09:00",
+      "seeded_at": "2026-07-22T08:00:00+09:00",
       "last_sent": "2026-07-21T08:01:35+09:00",
       "last_sent_status": "new"
     },
@@ -775,7 +874,7 @@
         "status:failed"
       ],
       "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-22T08:00:00+09:00",
       "seed_incomplete": true,
       "seed_url_hashes": [
         "d24f0a937e3ea5528523bc31a97bd95ac565cc1040a52c5bb8207bb1635995cf"
@@ -783,53 +882,19 @@
       "seed_fingerprints": [
         "aa495646533c3a17e479b1315c63090dbc3f6339a3d18fe8b7cc1c3aa99be55e"
       ],
-      "seeded_at": "2026-07-21T08:01:35+09:00"
-    },
-    "event:article:b22dc409f78fad5638307d89": {
-      "facts": [
-        "status:observed"
-      ],
-      "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
-      "seed_incomplete": true,
-      "seed_url_hashes": [
-        "176fe6fa3e41ec50c4aca697998698c17d6bb3f5d76e3bccc043a53bab28bad9",
-        "38c55e5d07a113d46de384c045bf9b3a1e3bbab8ca358db7e6c328683212087e"
-      ],
-      "seed_fingerprints": [
-        "c2d6558366791f0c3846494e22807ce9ae05da4fe56d0fb48093f871a9604f96"
-      ],
-      "seeded_at": "2026-07-21T08:01:35+09:00",
-      "last_sent": "2026-07-21T08:01:35+09:00",
-      "last_sent_status": "new"
-    },
-    "event:funding:홀리데이로보틱스:round:series-a": {
-      "facts": [
-        "amount:krw:1550억",
-        "round:series-a"
-      ],
-      "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
-      "seed_incomplete": true,
-      "seed_url_hashes": [
-        "daf6cb519038db9dbacb928128d5340f4175e1241ad8ce4a90943e9d8859a3f0"
-      ],
-      "seed_fingerprints": [
-        "48006744349a263a2fe50379d1b39ac17c9c938b99738020c29f49024ae5c115"
-      ],
-      "seeded_at": "2026-07-21T08:01:35+09:00",
-      "last_sent": "2026-07-21T08:01:35+09:00",
-      "last_sent_status": "new"
+      "seeded_at": "2026-07-22T08:00:00+09:00"
     },
     "event:alias:삼성바이오폴리펩타이드|acquisition": {
       "facts": [
+        "filing:share-acquisition",
         "stage:confirmed"
       ],
       "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-22T08:00:00+09:00",
       "seed_incomplete": true,
       "seed_url_hashes": [
         "0ffc3f74d39725acf47f580d00084a8dd23b8bda71df5369b0b3c98d5c2ef668",
+        "197b6a6f96dd07f6231a096bb2db7ca7275baca4f03a67e3f7b0c823cb15896f",
         "368bcc7696b824faf28515a041fc2e331524562c62e7b81f4dfcbe111608af8f",
         "7756a5ac1498dc8e3b4c124b559cc1cf9ef99ff2af69d523c44829773e8e51da",
         "81a2b9ff06ae630bf3d1831050fc2def54e6ccd744d5a0fd6a0867e693a28289",
@@ -845,16 +910,19 @@
         "1384abf8d3983c4abb66f749163e4b929ed9a84ee4a0150e68d23d741727a7c9",
         "2c8ca9f83b017454518643066c9ce56cec86a8db19536344748d23caf69dd485",
         "7770ebbf43af6bffc7841dfa619ff2570f6ce6b1c2e738ad57d63d27f2e7d6bd",
+        "c9b66fdd0f85c3353a884f1f6a6f7c3f69f5990844effb387dc34ffaa03ef39a",
         "eab053cdc384b149312d41dc0bfb5c8186ec85faa16f4c6ab220af6cad93e674"
       ],
-      "seeded_at": "2026-07-21T08:01:35+09:00"
+      "seeded_at": "2026-07-22T08:00:00+09:00",
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new"
     },
     "event:article:5417f340834e095609db5c39": {
       "facts": [
         "status:observed"
       ],
       "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-22T08:00:00+09:00",
       "seed_incomplete": true,
       "seed_url_hashes": [
         "6f6c4dbe893cf959d4541645c160f38eb4272f9be21a5878c6fd79d814787b1c"
@@ -862,7 +930,7 @@
       "seed_fingerprints": [
         "8d997b02179aef539d74b69dfb3479cc776f9929d9c8b6ea174c3a4f52b15b9e"
       ],
-      "seeded_at": "2026-07-21T08:01:35+09:00",
+      "seeded_at": "2026-07-22T08:00:00+09:00",
       "last_sent": "2026-07-21T08:01:35+09:00",
       "last_sent_status": "new"
     },
@@ -872,7 +940,7 @@
         "stage:ongoing"
       ],
       "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-22T08:00:00+09:00",
       "seed_incomplete": true,
       "seed_url_hashes": [
         "248c7fe042682dfd99fd87b6683b58c715ceb95309668f060432cc387f0e25ac",
@@ -881,99 +949,25 @@
       "seed_fingerprints": [
         "9dd42b6d6eaadbee0366d9f739e9b6569fd956e206abd2b5cfd7ca62d851b6d2"
       ],
-      "seeded_at": "2026-07-21T08:01:35+09:00"
+      "seeded_at": "2026-07-22T08:00:00+09:00"
     },
-    "event:article:eef14b7babb370126e889e4f": {
-      "facts": [
-        "status:ipo-approved",
-        "status:observed"
-      ],
-      "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
-      "seed_incomplete": true,
-      "seed_url_hashes": [
-        "98df78b6344a1185238bf0da9f2142e767a3ae09fa93e22ccfe2f6b63ba12659"
-      ],
-      "seed_fingerprints": [
-        "a0dc25da6aa611c08aaad5be2ccd941955995fb640949be119574e54c3f4f638"
-      ],
-      "seeded_at": "2026-07-21T08:01:35+09:00"
-    },
-    "event:article:4bb1d5a5a6188a3efa56f323": {
-      "facts": [
-        "status:observed"
-      ],
-      "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
-      "seed_incomplete": true,
-      "seed_url_hashes": [
-        "513b241cc33e11a636a96917f234b5f15faf524460d032f67dccf11696a06056"
-      ],
-      "seed_fingerprints": [
-        "02e0345c8fcac86999e146a773f5b3800e30afb853aef3ae36f3b1ce6345f030"
-      ],
-      "seeded_at": "2026-07-21T08:01:35+09:00"
-    },
-    "event:article:64f986262b03673e02b2a905": {
-      "facts": [
-        "status:observed"
-      ],
-      "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
-      "seed_incomplete": true,
-      "seed_url_hashes": [
-        "f15a047a27a121352ad7b08b3ffa3ccd5099cd06a93c003537a3c452b2ba8400"
-      ],
-      "seed_fingerprints": [
-        "965fa7ca968dc71860ed7346c66554850ffb1f1df680df34b071a9f6a10387aa"
-      ],
-      "seeded_at": "2026-07-21T08:01:35+09:00"
-    },
-    "event:article:a8c981b6fb8d0bdcdeb46ee0": {
-      "facts": [
-        "status:failed"
-      ],
-      "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
-      "seed_incomplete": true,
-      "seed_url_hashes": [
-        "1283d08e41df68af117933c5cd1d509861d70df5ba0ad68fae0e9b51c94fb367"
-      ],
-      "seed_fingerprints": [
-        "c3da914a167dfeee95df459eeffdb8738a3f3dc7c725b11979fab1aecd0fb9b5"
-      ],
-      "seeded_at": "2026-07-21T08:01:35+09:00"
-    },
-    "event:article:e154395d442c594162ec16a1": {
-      "facts": [
-        "status:observed"
-      ],
-      "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
-      "seed_incomplete": true,
-      "seed_url_hashes": [
-        "4c1556b9b9c74b5f2442245bdb3c5ef40ecdbb5f2fe9409f151fe3d38a024cec"
-      ],
-      "seed_fingerprints": [
-        "3601b7cb9eb71efed69337eb367bacb22773484e73dcfece4e7a8a851ddd04ad"
-      ],
-      "seeded_at": "2026-07-21T08:01:35+09:00"
-    },
-    "event:article:ad6a8c8871cc23d81473381d": {
+    "event:deal:파라택시스이더리움|파라택시스코리아|merger": {
       "facts": [
         "filing:merger-decision",
         "stage:confirmed"
       ],
       "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-22T08:00:00+09:00",
       "seed_incomplete": true,
       "seed_url_hashes": [
+        "590d2b9f1784ba26a695a15c07ae6f4d52d93ab79b2f481d7aeb192b0d093a1c",
         "60c294cc8751c379eab62b0ad01fb69dd3777236485bd307ed0143004c2ac94e"
       ],
       "seed_fingerprints": [
+        "3628a9ad664cdcf29371e61ac098833cb31dcc1ec963eafd9c3270c3cb0bc74f",
         "94713a0d590a44d00ebde8f0bc5059a9d2b406c793f0288a17889fe3f38c33e4"
       ],
-      "seeded_at": "2026-07-21T08:01:35+09:00",
+      "seeded_at": "2026-07-22T08:00:00+09:00",
       "last_sent": "2026-07-21T08:01:35+09:00",
       "last_sent_status": "new"
     },
@@ -983,7 +977,7 @@
         "stage:confirmed"
       ],
       "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-22T08:00:00+09:00",
       "seed_incomplete": true,
       "seed_url_hashes": [
         "609828e0936559d292bb69de6886776a48ebbaa9f88a030f013ce60137704e60"
@@ -991,25 +985,7 @@
       "seed_fingerprints": [
         "1214971ac89518b50100edce1d7784e5ea116c72981c836e76d1f433781fbb8d"
       ],
-      "seeded_at": "2026-07-21T08:01:35+09:00"
-    },
-    "event:article:589a066968d5d6fd316a6f9b": {
-      "facts": [
-        "filing:share-acquisition",
-        "stage:confirmed"
-      ],
-      "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
-      "seed_incomplete": true,
-      "seed_url_hashes": [
-        "197b6a6f96dd07f6231a096bb2db7ca7275baca4f03a67e3f7b0c823cb15896f"
-      ],
-      "seed_fingerprints": [
-        "c9b66fdd0f85c3353a884f1f6a6f7c3f69f5990844effb387dc34ffaa03ef39a"
-      ],
-      "seeded_at": "2026-07-21T08:01:35+09:00",
-      "last_sent": "2026-07-21T08:01:35+09:00",
-      "last_sent_status": "new"
+      "seeded_at": "2026-07-22T08:00:00+09:00"
     },
     "event:article:5e7dbb41b6455396785d8799": {
       "facts": [
@@ -1017,7 +993,7 @@
         "stage:confirmed"
       ],
       "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-22T08:00:00+09:00",
       "seed_incomplete": true,
       "seed_url_hashes": [
         "331025f8b399517e8b3b42580188944f910f7bf0b0c922bfd7a5c65d20c3503f"
@@ -1025,14 +1001,14 @@
       "seed_fingerprints": [
         "7ca59c129a17514d3d0b09bde5b2df9a37b36eee5f9dcfa46e8a28eee4916764"
       ],
-      "seeded_at": "2026-07-21T08:01:35+09:00"
+      "seeded_at": "2026-07-22T08:00:00+09:00"
     },
     "event:article:d165404ee287eaf12af273c2": {
       "facts": [
         "stage:confirmed"
       ],
       "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-22T08:00:00+09:00",
       "seed_incomplete": true,
       "seed_url_hashes": [
         "5af88216f84fb3ce7c8b9d43b7eefc2be3953c655bdb1c50878f3946ffb40cee"
@@ -1040,59 +1016,27 @@
       "seed_fingerprints": [
         "df7a2899db1a2d06cb05be876b63d628f3a683a285d1668ce5428483b04c20bb"
       ],
-      "seeded_at": "2026-07-21T08:01:35+09:00",
+      "seeded_at": "2026-07-22T08:00:00+09:00",
       "last_sent": "2026-07-21T08:01:35+09:00",
       "last_sent_status": "new"
     },
-    "event:article:53a3c6e9a14f9344ba7bbf2c": {
+    "event:deal:비씨피이이에이비드코원|에코마케팅|merger": {
       "facts": [
         "filing:merger-decision",
         "stage:confirmed"
       ],
       "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-22T08:00:00+09:00",
       "seed_incomplete": true,
       "seed_url_hashes": [
-        "545a2f2591633a8e307f75cba0c0619db84b3dbfc4e1da996e52b700ab26b0f9"
-      ],
-      "seed_fingerprints": [
-        "afb85bcbbd8d52878b0628977c0d2343b96dc8e94a51d0067681d58f3daf5511"
-      ],
-      "seeded_at": "2026-07-21T08:01:35+09:00",
-      "last_sent": "2026-07-21T08:01:35+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:82a9cf230f53f3b03ebf4bb4": {
-      "facts": [
-        "filing:merger-decision",
-        "stage:confirmed"
-      ],
-      "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
-      "seed_incomplete": true,
-      "seed_url_hashes": [
+        "545a2f2591633a8e307f75cba0c0619db84b3dbfc4e1da996e52b700ab26b0f9",
         "65571e50992c0e85bfe99706e1e32932485d0c706d15d58f099ea2bf5c1a1dbd"
       ],
       "seed_fingerprints": [
-        "2f142102baf770830d4e53b2527049fdd4d360f979ba3b0774a3beb130406727"
+        "2f142102baf770830d4e53b2527049fdd4d360f979ba3b0774a3beb130406727",
+        "afb85bcbbd8d52878b0628977c0d2343b96dc8e94a51d0067681d58f3daf5511"
       ],
-      "seeded_at": "2026-07-21T08:01:35+09:00"
-    },
-    "event:article:551435ec9ad80712b435193c": {
-      "facts": [
-        "filing:merger-decision",
-        "stage:confirmed"
-      ],
-      "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
-      "seed_incomplete": true,
-      "seed_url_hashes": [
-        "590d2b9f1784ba26a695a15c07ae6f4d52d93ab79b2f481d7aeb192b0d093a1c"
-      ],
-      "seed_fingerprints": [
-        "3628a9ad664cdcf29371e61ac098833cb31dcc1ec963eafd9c3270c3cb0bc74f"
-      ],
-      "seeded_at": "2026-07-21T08:01:35+09:00",
+      "seeded_at": "2026-07-22T08:00:00+09:00",
       "last_sent": "2026-07-21T08:01:35+09:00",
       "last_sent_status": "new"
     },
@@ -1101,7 +1045,7 @@
         "stage:confirmed"
       ],
       "first_seen": "2026-07-21T08:01:35+09:00",
-      "last_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-22T08:00:00+09:00",
       "seed_incomplete": true,
       "seed_url_hashes": [
         "2ea4a33a60df07c7499e45da8ea36376d71cfbef7b3944ac379c0800982c2df6"
@@ -1109,7 +1053,7 @@
       "seed_fingerprints": [
         "c62c1188880157cb7eac64ca492bcb37865c100fe51bc52056c7c3b694add6ab"
       ],
-      "seeded_at": "2026-07-21T08:01:35+09:00"
+      "seeded_at": "2026-07-22T08:00:00+09:00"
     }
   }
 }

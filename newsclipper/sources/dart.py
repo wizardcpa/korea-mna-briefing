@@ -7,6 +7,7 @@ import urllib.request
 from datetime import date, datetime, time, timedelta, timezone
 
 from newsclipper.dart_reports import is_supporting_financial_report, normalize_dart_report_name
+from newsclipper.dart_details import fetch_dart_transaction_detail, should_enrich_dart_report
 from newsclipper.models import NewsItem
 
 
@@ -49,7 +50,23 @@ class DartClient:
             received = _parse_dart_date(row.get("rcept_dt"))
             receipt_no = row.get("rcept_no", "")
             url = f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={receipt_no}" if receipt_no else "https://dart.fss.or.kr/"
-            title = f"{row.get('corp_name', '').strip()} - {report_name.strip()}".strip(" -")
+            corp_name = row.get("corp_name", "").strip()
+            title = f"{corp_name} - {report_name.strip()}".strip(" -")
+            metadata = {"corp_code": row.get("corp_code"), "receipt_no": receipt_no}
+            if receipt_no and should_enrich_dart_report(report_name):
+                detail = fetch_dart_transaction_detail(
+                    receipt_no,
+                    corp_name=corp_name,
+                    report_name=report_name,
+                    api_key=self.api_key,
+                )
+                parties = detail.get("transaction_parties") if isinstance(detail, dict) else None
+                if isinstance(parties, list) and len(parties) >= 2:
+                    metadata.update(detail)
+                    metadata["companies"] = parties
+                    metadata["dart_detail_status"] = "ok"
+                else:
+                    metadata["dart_detail_status"] = "unavailable"
             items.append(
                 NewsItem(
                     title=title,
@@ -58,7 +75,7 @@ class DartClient:
                     published_at=received,
                     raw_snippet=report_name,
                     origin="dart",
-                    metadata={"corp_code": row.get("corp_code"), "receipt_no": receipt_no},
+                    metadata=metadata,
                 )
             )
         return items
