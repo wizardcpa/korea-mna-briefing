@@ -13,6 +13,7 @@ from newsclipper.event_history import (
     evaluate_event_history,
     history_event_id,
     load_event_ledger,
+    material_event_facts,
     record_sent_events,
 )
 from newsclipper.issues import cluster_event_id, cluster_items
@@ -66,6 +67,43 @@ def _briefing(
 
 
 class EventHistoryTest(unittest.TestCase):
+    def test_known_legacy_id_carries_delivery_history_to_corrected_identity(self) -> None:
+        current = _classified(
+            "[GAM] 템퍼스 AI ① 15억달러에 퍼스날리스 전격 인수",
+            "https://example.com/tempus-followup",
+            stage="확정 딜/공시",
+        )
+        cluster = cluster_items([current])[0]
+        current_id = history_event_id(cluster)
+        as_of = datetime(2026, 7, 22, 8, tzinfo=KST)
+        legacy_id = "event:deal:전격|퍼스날리스|acquisition"
+        payload = {
+            "version": 1,
+            "updated_at": as_of.isoformat(),
+            "events": {
+                legacy_id: {
+                    "facts": sorted(material_event_facts(cluster)),
+                    "first_seen": as_of.isoformat(),
+                    "last_seen": as_of.isoformat(),
+                    "last_sent": as_of.isoformat(),
+                    "last_sent_status": "new",
+                }
+            },
+        }
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "events.json"
+            path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+            display, statuses, _facts = evaluate_event_history(
+                [current],
+                path,
+                as_of=as_of + timedelta(days=1),
+            )
+
+        self.assertEqual(current_id, "event:alias:템퍼스퍼스날리스|acquisition")
+        self.assertEqual(display, [])
+        self.assertEqual(statuses[current_id], "unchanged")
+
     def test_same_transaction_with_a_new_url_is_unchanged(self) -> None:
         first = _classified("가비아 주식 공개매수 추진", "https://example.com/day-1")
         repeated = _classified("가비아 주식 공개매수 추진", "https://another.example/day-2")
@@ -85,6 +123,85 @@ class EventHistoryTest(unittest.TestCase):
         event_id = cluster_event_id([repeated])
         self.assertEqual(display, [])
         self.assertEqual(statuses[event_id], "unchanged")
+
+    def test_same_sent_url_survives_event_id_improvement(self) -> None:
+        url = "https://example.com/same-article"
+        legacy = _classified("한빛산업 거래 관련 공시", url)
+        structured = _classified("한빛산업 거래 관련 공시", url)
+        structured.item.metadata.update(
+            {
+                "transaction_type": "acquisition",
+                "transaction_parties": ["한빛산업", "새움테크"],
+            }
+        )
+        as_of = datetime(2026, 7, 21, 8, tzinfo=KST)
+        legacy_id = history_event_id(cluster_items([legacy])[0])
+        stable_id = history_event_id(cluster_items([structured])[0])
+        self.assertNotEqual(legacy_id, stable_id)
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "events.json"
+            display, statuses, facts = evaluate_event_history([legacy], path, as_of=as_of)
+            record_sent_events(_briefing([legacy], display, statuses, facts), path, recorded_at=as_of)
+            first_entry = load_event_ledger(path)["events"][legacy_id]
+
+            display, statuses, facts = evaluate_event_history(
+                [structured],
+                path,
+                as_of=as_of + timedelta(days=1),
+            )
+            record_sent_events(
+                _briefing([structured], display, statuses, facts),
+                path,
+                recorded_at=as_of + timedelta(days=1),
+            )
+            stable_entry = load_event_ledger(path)["events"][stable_id]
+
+        self.assertEqual(first_entry["observed_url_hashes"], [event_url_hash(url)])
+        self.assertEqual(display, [])
+        self.assertEqual(statuses[stable_id], "unchanged")
+        self.assertEqual(stable_entry["first_seen"], as_of.isoformat())
+        self.assertEqual(stable_entry["last_sent"], as_of.isoformat())
+        self.assertEqual(stable_entry["observed_url_hashes"], [event_url_hash(url)])
+
+    def test_same_url_with_a_material_change_remains_an_update(self) -> None:
+        url = "https://example.com/updated-article"
+        legacy = _classified("한빛산업 거래 관련 공시", url)
+        updated = _classified(
+            "한빛산업, 새움테크 인수 본계약 체결",
+            url,
+            stage="확정 딜/공시",
+        )
+        updated.item.metadata.update(
+            {
+                "transaction_type": "acquisition",
+                "transaction_parties": ["한빛산업", "새움테크"],
+            }
+        )
+        as_of = datetime(2026, 7, 21, 8, tzinfo=KST)
+        stable_id = history_event_id(cluster_items([updated])[0])
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "events.json"
+            display, statuses, facts = evaluate_event_history([legacy], path, as_of=as_of)
+            record_sent_events(_briefing([legacy], display, statuses, facts), path, recorded_at=as_of)
+            display, statuses, facts = evaluate_event_history(
+                [updated],
+                path,
+                as_of=as_of + timedelta(days=1),
+            )
+            record_sent_events(
+                _briefing([updated], display, statuses, facts),
+                path,
+                recorded_at=as_of + timedelta(days=1),
+            )
+            stable_entry = load_event_ledger(path)["events"][stable_id]
+
+        self.assertEqual(display, [stable_id])
+        self.assertEqual(statuses[stable_id], "updated")
+        self.assertEqual(stable_entry["first_seen"], as_of.isoformat())
+        self.assertEqual(stable_entry["last_sent"], (as_of + timedelta(days=1)).isoformat())
+        self.assertIn("status:contract", stable_entry["facts"])
 
     def test_material_stage_change_is_an_update(self) -> None:
         tender = _classified("가비아 주식 공개매수 추진", "https://example.com/tender")

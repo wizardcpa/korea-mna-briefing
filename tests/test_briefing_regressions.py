@@ -1621,7 +1621,8 @@ class BriefingRegressionTest(unittest.TestCase):
         self.assertTrue(all(item.stage == "진행 중 딜/매각설" for item in classified))
         self.assertEqual(len(clusters), 1)
         self.assertEqual(text.count("유사 보도 2건"), 1)
-        self.assertIn("관련 기사 3건 / 고유 이슈 1건", text)
+        self.assertIn("M&amp;A 브리핑 · 2026.07.14 17:00 기준", text)
+        self.assertNotIn("관련 기사", text)
         self.assertNotIn("<b>[진행 중 딜/매각설]</b>", text)
 
     def test_july_14_startup_funding_rounds_cluster_by_company(self) -> None:

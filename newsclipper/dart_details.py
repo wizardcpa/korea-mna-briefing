@@ -31,6 +31,34 @@ ROLE_PRIORITY = (
 )
 COMPANY_LABEL_TERMS = ("회사명", "법인명", "상호", "성명")
 VALUE_LABEL_TERMS = ("양수금액", "양도가액", "취득금액", "처분금액", "거래금액", "거래대금")
+DART_ROLE_ONLY_TERMS = {
+    "대표",
+    "대표자",
+    "대표이사",
+    "사내이사",
+    "기타비상무이사",
+    "양수인",
+    "양도인",
+    "매수인",
+    "매도인",
+    "인수자",
+    "거래상대방",
+    "발행회사",
+    "대상회사",
+    "회사명",
+    "법인명",
+    "상호",
+    "성명",
+}
+EXECUTIVE_ROLE_PREFIX_RE = re.compile(
+    r"^(?:대표이사|대표자|사내이사|기타비상무이사|감사|회장|부회장)",
+    flags=re.IGNORECASE,
+)
+LEGAL_COMPANY_PREFIX_RE = re.compile(r"^(?:주식회사|유한회사|\(\s*주\s*\)|㈜)\s*", flags=re.IGNORECASE)
+LEGAL_COMPANY_SUFFIX_RE = re.compile(
+    r"\s*(?:주식회사|유한회사|\(\s*주\s*\)|㈜|limited|ltd\.?|inc\.?|corp\.?)$",
+    flags=re.IGNORECASE,
+)
 
 
 def fetch_dart_transaction_detail(
@@ -119,8 +147,9 @@ def extract_dart_transaction_detail(
             if company:
                 _append_unique(role_values[role], company)
 
-    issuer_key = _company_key(corp_name)
-    parties = [corp_name.strip()] if corp_name.strip() else []
+    issuer = _clean_company_value(corp_name) or corp_name.strip()
+    issuer_key = _company_key(issuer)
+    parties = [issuer] if issuer else []
     for role in ROLE_PRIORITY:
         role_values[role].sort(key=_party_quality, reverse=True)
         for company in role_values[role]:
@@ -252,10 +281,23 @@ def _clean_company_value(value: str) -> str:
     value = re.sub(r"^\s*\(?\d+\)?[.)]?\s*", "", value)
     value = re.sub(r"\s+외\s+(?:공개매수\s*)?응모주주.*$", "", value, flags=re.IGNORECASE)
     value = re.sub(r"\s+", " ", value).strip(" .,:;|-/")
+    if EXECUTIVE_ROLE_PREFIX_RE.search(value):
+        return ""
+    value = re.sub(
+        r"^(?:양수인|양도인|매수인|매도인|인수자|거래상대방|발행회사|대상회사|회사명|법인명|상호)"
+        r"\s*[:：\-]?\s*",
+        "",
+        value,
+        flags=re.IGNORECASE,
+    )
+    value = LEGAL_COMPANY_PREFIX_RE.sub("", value)
+    value = LEGAL_COMPANY_SUFFIX_RE.sub("", value).strip(" .,:;|-/")
     if not value or len(value) > 80:
         return ""
     normalized = _normalize_label(value)
     if len(normalized) < 2 or not re.search(r"[가-힣A-Za-z]", value):
+        return ""
+    if normalized in DART_ROLE_ONLY_TERMS:
         return ""
     if any(
         term in normalized

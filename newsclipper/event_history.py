@@ -71,6 +71,83 @@ TRUSTED_DEAL_ACTIONS = {
     "take-private",
 }
 
+# Event identity became stricter after the 2026-07-22 delivery.  These aliases
+# connect the malformed IDs already persisted by that run to their corrected
+# identities.  The mapping is deliberately one-way: once a corrected event is
+# observed, record_sent_events carries the original first/last-sent history
+# forward without making the old parser output authoritative again.
+LEGACY_EVENT_IDS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
+    "event:alias:삼성바이오폴리펩타이드|acquisition": (
+        "event:ownership-transfer:인수와",
+    ),
+    "event:ownership-transfer:가비아": (
+        "event:ownership-transfer:끌어들여",
+        "event:ownership-transfer:상폐",
+        "event:ownership-transfer:맥쿼리",
+    ),
+    "event:deal:파라택시스이더리움|파라택시스코리아|merger": (
+        "event:deal:파라택시스이더리움주|파라택시스코리아|merger",
+    ),
+    "event:funding:바드림:round:pre-a": (
+        "event:funding:액스벤처스:round:pre-a",
+    ),
+    "event:funding:그린다:round:pre-a": (
+        "event:funding:블루포인트파트너스:round:pre-a",
+    ),
+    "event:alias:gs건설서초타워|acquisition": (
+        "event:deal:에스원|젠스타메이트|acquisition",
+    ),
+    "event:alias:템퍼스퍼스날리스|acquisition": (
+        "event:deal:전격|퍼스날리스|acquisition",
+    ),
+    "event:alias:넷플릭스인터포지티브|acquisition": (
+        "event:deal:넷플릭스|달러에|acquisition",
+    ),
+    "event:alias:인텔렉추얼데이터프론테오코리아|acquisition": (
+        "event:deal:부상|코리아|acquisition",
+    ),
+    "event:alias:팍스톤씨엠디기술단|acquisition": (
+        "event:deal:ibk캐피탈|ibk캐피탈팍스톤|acquisition",
+    ),
+    "event:alias:dl그룹카리플렉스|acquisition": (
+        "event:deal:dl그룹|카리플렉스|acquisition",
+    ),
+    "event:capital-market:글로벌테크놀로지:ipo": (
+        "event:article:900031d43682fd436b1692ed",
+    ),
+    "event:capital-market:넥스아이:ipo": (
+        "event:article:4900af850d02b5452472bc78",
+    ),
+    "event:capital-market:덕산넵코어스:ipo": (
+        "event:article:6d82647f4abae8933115e015",
+    ),
+    "event:capital-market:디티에스:ipo": (
+        "event:article:0246f15ff0fd25460bbc427a",
+        "event:article:726ce0f0620f8074010c83bb",
+        "event:article:edc494381538fd625d70e69a",
+        "event:article:2e759f8ef3d1c0cde7b58548",
+    ),
+    "event:capital-market:아델:ipo": (
+        "event:article:8e40422fe50fbbbebb73b08d",
+    ),
+    # DART detail enrichment can be temporarily unavailable.  Preserve the
+    # already-delivered filing even when the corrected parser falls back to
+    # article identity, and cover the legal-suffix normalization when detail
+    # extraction succeeds.
+    "event:article:2a8f8c9adec04139edecca82": (
+        "event:deal:우정바이오|콜마바이오텍주식회사|merger",
+    ),
+    "event:deal:우정바이오|콜마바이오텍|merger": (
+        "event:deal:우정바이오|콜마바이오텍주식회사|merger",
+    ),
+    "event:deal:엠오디머티어리얼즈|우정바이오|merger": (
+        "event:deal:우정바이오|콜마바이오텍주식회사|merger",
+    ),
+    "event:article:d21b68f03a7d0e6959d3def6": (
+        "event:deal:대표이사|미래에셋|acquisition",
+    ),
+}
+
 
 class EventLedgerError(RuntimeError):
     """Raised when the persisted event ledger cannot be trusted."""
@@ -98,14 +175,23 @@ def evaluate_event_history(
     event_order: list[str] = []
     current_facts: dict[str, set[str]] = {}
     current_items: dict[str, list[ClassifiedItem]] = {}
+    current_url_hashes: dict[str, set[str]] = {}
     for cluster in cluster_items(items):
         event_id = history_event_id(cluster)
         if event_id not in current_facts:
             event_order.append(event_id)
             current_facts[event_id] = set()
             current_items[event_id] = []
+            current_url_hashes[event_id] = set()
         current_facts[event_id].update(material_event_facts(cluster))
         current_items[event_id].extend(cluster.items)
+        current_url_hashes[event_id].update(
+            value
+            for item in cluster.items
+            if (value := event_url_hash(item.item.url))
+        )
+
+    previous_ids_by_url_hash = _recent_event_ids_by_url_hash(previous_events, current_time)
 
     statuses: dict[str, str] = {}
     display_event_ids: list[str] = []
@@ -113,16 +199,38 @@ def evaluate_event_history(
     for event_id in event_order:
         facts = sorted(current_facts[event_id])
         serialized_facts[event_id] = facts
-        previous = previous_events.get(event_id)
-        if not isinstance(previous, dict) or not _entry_is_recent(previous, current_time):
+        previous_entries = _matching_previous_entries(
+            event_id,
+            current_url_hashes[event_id],
+            previous_events,
+            previous_ids_by_url_hash,
+            current_time,
+        )
+        if not previous_entries:
             status = "new"
         else:
             previous_facts = {
                 str(value)
+                for previous in previous_entries
                 for value in previous.get("facts", [])
                 if str(value).strip()
             }
-            if _seed_hydration_is_allowed(previous, current_time):
+            observed_fingerprints = {
+                str(value)
+                for previous in previous_entries
+                for value in previous.get("observed_fingerprints", [])
+                if str(value).strip()
+            }
+            for item in current_items[event_id]:
+                fingerprint = _seed_item_fingerprint(item)
+                if fingerprint and fingerprint in observed_fingerprints:
+                    # The exact article was already recorded after a successful
+                    # delivery.  Hydrate any parser-only fact changes so an ID
+                    # refactor cannot turn the same article into an update.
+                    previous_facts.update(material_event_facts([item]))
+            for previous in previous_entries:
+                if not _seed_hydration_is_allowed(previous, current_time):
+                    continue
                 seed_fingerprints = {
                     str(value)
                     for value in previous.get("seed_fingerprints", [])
@@ -196,7 +304,8 @@ def history_event_id(cluster: IssueCluster) -> str:
 
     Semantic identity is limited to ownership transfers with an explicit
     subject, canonical deals with two parties, curated aliases that describe a
-    specific transaction, and funding events with an explicit round or amount.
+    specific transaction, concrete issuer-level IPOs, and funding events with
+    an explicit round or amount.
     Noisy keys such as ``funding:삼성`` and all company/topic/url keys retain
     the representative article URL (or title), so ambiguity fails open.
     """
@@ -207,6 +316,8 @@ def history_event_id(cluster: IssueCluster) -> str:
     if _is_trusted_deal_event_id(cluster, semantic_id):
         return "event:" + semantic_id
     if _is_trusted_alias_event_id(semantic_id):
+        return "event:" + semantic_id
+    if _is_trusted_capital_market_event_id(cluster, semantic_id):
         return "event:" + semantic_id
     funding_id = _conservative_funding_event_id(cluster, semantic_id)
     if funding_id:
@@ -226,6 +337,149 @@ def event_url_hash(url: str) -> str:
     if not normalized:
         return ""
     return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+
+
+def _entry_url_hashes(entry: dict[str, Any]) -> set[str]:
+    """Return URL provenance from both current and legacy seed fields."""
+
+    return {
+        str(value)
+        for field in ("observed_url_hashes", "seed_url_hashes")
+        for value in entry.get(field, [])
+        if str(value).strip()
+    }
+
+
+def _recent_event_ids_by_url_hash(
+    events: dict[str, Any],
+    current_time: datetime,
+) -> dict[str, set[str]]:
+    result: dict[str, set[str]] = {}
+    for event_id, entry in events.items():
+        if not isinstance(entry, dict) or not _entry_is_recent(entry, current_time):
+            continue
+        for value in _entry_url_hashes(entry):
+            result.setdefault(value, set()).add(event_id)
+    return result
+
+
+def _matching_previous_entries(
+    event_id: str,
+    url_hashes: set[str],
+    events: dict[str, Any],
+    event_ids_by_url_hash: dict[str, set[str]],
+    current_time: datetime,
+) -> list[dict[str, Any]]:
+    matching_ids: set[str] = set()
+    exact = events.get(event_id)
+    if isinstance(exact, dict) and _entry_is_recent(exact, current_time):
+        matching_ids.add(event_id)
+    matching_ids.update(LEGACY_EVENT_IDS_BY_CURRENT_ID.get(event_id, ()))
+    for value in url_hashes:
+        matching_ids.update(event_ids_by_url_hash.get(value, set()))
+    return [
+        entry
+        for matching_id in sorted(matching_ids)
+        if isinstance((entry := events.get(matching_id)), dict)
+        and _entry_is_recent(entry, current_time)
+    ]
+
+
+def _current_event_provenance(
+    items: list[ClassifiedItem],
+) -> dict[str, dict[str, set[str]]]:
+    result: dict[str, dict[str, set[str]]] = {}
+    for cluster in cluster_items(items):
+        event_id = history_event_id(cluster)
+        values = result.setdefault(
+            event_id,
+            {"url_hashes": set(), "fingerprints": set()},
+        )
+        values["url_hashes"].update(
+            value
+            for item in cluster.items
+            if (value := event_url_hash(item.item.url))
+        )
+        values["fingerprints"].update(
+            value
+            for item in cluster.items
+            if (value := _seed_item_fingerprint(item))
+        )
+    return result
+
+
+def _merge_record_entries(entries: list[dict[str, Any]]) -> dict[str, Any]:
+    """Merge recent URL-linked history before recording a stabilized ID."""
+
+    if not entries:
+        return {}
+
+    merged: dict[str, Any] = {
+        "facts": sorted(
+            {
+                str(value)
+                for entry in entries
+                for value in entry.get("facts", [])
+                if str(value).strip()
+            }
+        ),
+        "observed_url_hashes": sorted(
+            {value for entry in entries for value in _entry_url_hashes(entry)}
+        ),
+    }
+    first_seen = [str(entry["first_seen"]) for entry in entries if entry.get("first_seen")]
+    last_seen = [
+        str(entry.get("last_seen") or entry.get("last_sent"))
+        for entry in entries
+        if entry.get("last_seen") or entry.get("last_sent")
+    ]
+    if first_seen:
+        merged["first_seen"] = _earliest_timestamp_value(first_seen)
+    if last_seen:
+        merged["last_seen"] = _latest_timestamp_value(last_seen)
+
+    sent_entries = [entry for entry in entries if entry.get("last_sent")]
+    if sent_entries:
+        latest_sent = max(
+            sent_entries,
+            key=lambda entry: _parse_ledger_timestamp(entry["last_sent"]),
+        )
+        merged["last_sent"] = str(latest_sent["last_sent"])
+        if latest_sent.get("last_sent_status"):
+            merged["last_sent_status"] = str(latest_sent["last_sent_status"])
+
+    observed_fingerprints = {
+        str(value)
+        for entry in entries
+        for value in entry.get("observed_fingerprints", [])
+        if str(value).strip()
+    }
+    if observed_fingerprints:
+        merged["observed_fingerprints"] = sorted(observed_fingerprints)
+
+    seeded_entries = [entry for entry in entries if entry.get("seed_incomplete") is True]
+    if seeded_entries:
+        merged["seed_incomplete"] = True
+        merged["seed_url_hashes"] = sorted(
+            {
+                str(value)
+                for entry in seeded_entries
+                for value in entry.get("seed_url_hashes", [])
+                if str(value).strip()
+            }
+        )
+        merged["seed_fingerprints"] = sorted(
+            {
+                str(value)
+                for entry in seeded_entries
+                for value in entry.get("seed_fingerprints", [])
+                if str(value).strip()
+            }
+        )
+        seeded_at = [str(entry["seeded_at"]) for entry in seeded_entries if entry.get("seeded_at")]
+        if seeded_at:
+            merged["seeded_at"] = _latest_timestamp_value(seeded_at)
+    return merged
 
 
 def _seed_item_fingerprint(item: ClassifiedItem) -> str:
@@ -303,20 +557,19 @@ def baseline_observed_events(
     if not isinstance(events, dict):
         raise EventLedgerError("Event ledger 'events' must be an object.")
 
-    ids_by_seed_hash: dict[str, set[str]] = {}
+    ids_by_url_hash: dict[str, set[str]] = {}
     for legacy_id, entry in events.items():
         if not isinstance(entry, dict) or not _entry_is_recent(entry, current_time):
             continue
-        for value in entry.get("seed_url_hashes", []):
-            if str(value).strip():
-                ids_by_seed_hash.setdefault(str(value), set()).add(legacy_id)
+        for value in _entry_url_hashes(entry):
+            ids_by_url_hash.setdefault(value, set()).add(legacy_id)
 
     matching_ids_by_event: dict[str, set[str]] = {}
     target_ids_by_legacy: dict[str, set[str]] = {}
     for event_id, observation in observations.items():
         matching_ids = {event_id} if event_id in events else set()
         for url_hash in observation["url_hashes"]:
-            matching_ids.update(ids_by_seed_hash.get(url_hash, set()))
+            matching_ids.update(ids_by_url_hash.get(url_hash, set()))
         matching_ids_by_event[event_id] = matching_ids
         for legacy_id in matching_ids:
             target_ids_by_legacy.setdefault(legacy_id, set()).add(event_id)
@@ -345,6 +598,10 @@ def baseline_observed_events(
                 # but only the provenance hashes that actually belong to it.
                 source_copy["seed_url_hashes"] = sorted(
                     set(str(value) for value in source.get("seed_url_hashes", []))
+                    .intersection(observation["url_hashes"])
+                )
+                source_copy["observed_url_hashes"] = sorted(
+                    set(str(value) for value in source.get("observed_url_hashes", []))
                     .intersection(observation["url_hashes"])
                 )
             source_entries.append(source_copy)
@@ -400,6 +657,8 @@ def record_sent_events(
     current_time = datetime.fromisoformat(timestamp)
     payload = load_event_ledger(ledger_path)
     events = payload.setdefault("events", {})
+    current_provenance = _current_event_provenance(briefing.items)
+    event_ids_by_url_hash = _recent_event_ids_by_url_hash(events, current_time)
     seed_fingerprints: dict[str, list[str]] = {}
     if seed_url_hashes is not None:
         for cluster in cluster_items(briefing.items):
@@ -421,11 +680,24 @@ def record_sent_events(
         if event_id not in current_event_ids and not _entry_is_recent(entry, current_time):
             del events[event_id]
     for event_id, status in briefing.event_statuses.items():
-        previous = events.get(event_id)
-        if isinstance(previous, dict) and _entry_is_recent(previous, current_time):
-            entry = dict(previous)
-        else:
-            entry = {}
+        provenance = current_provenance.get(
+            event_id,
+            {"url_hashes": set(), "fingerprints": set()},
+        )
+        exact_previous = events.get(event_id)
+        has_exact_previous = isinstance(exact_previous, dict) and _entry_is_recent(
+            exact_previous,
+            current_time,
+        )
+        previous_entries = _matching_previous_entries(
+            event_id,
+            provenance["url_hashes"],
+            events,
+            event_ids_by_url_hash,
+            current_time,
+        )
+        entry = _merge_record_entries(previous_entries)
+        matched_by_url = bool(previous_entries) and not has_exact_previous
         prior_facts = {
             str(value)
             for value in entry.get("facts", [])
@@ -438,7 +710,17 @@ def record_sent_events(
             entry = {}
             prior_facts = set()
         was_seed_incomplete = entry.get("seed_incomplete") is True
-        if status in {"new", "updated"} or was_seed_incomplete:
+        same_observed_article = bool(
+            provenance["fingerprints"].intersection(
+                {
+                    str(value)
+                    for previous in previous_entries
+                    for value in previous.get("observed_fingerprints", [])
+                    if str(value).strip()
+                }
+            )
+        )
+        if status in {"new", "updated"} or was_seed_incomplete or matched_by_url or same_observed_article:
             # The ledger is a record of facts that were actually delivered,
             # not every fact merely observed by the collector.  Unchanged
             # events only refresh last_seen.
@@ -446,6 +728,17 @@ def record_sent_events(
         entry["facts"] = sorted(prior_facts)
         entry["first_seen"] = entry.get("first_seen") or timestamp
         entry["last_seen"] = timestamp
+        entry["observed_url_hashes"] = sorted(
+            _entry_url_hashes(entry).union(provenance["url_hashes"])
+        )
+        if seed_url_hashes is None:
+            entry["observed_fingerprints"] = sorted(
+                {
+                    str(value)
+                    for value in entry.get("observed_fingerprints", [])
+                    if str(value).strip()
+                }.union(provenance["fingerprints"])
+            )
         if status in {"new", "updated"}:
             entry["last_sent"] = timestamp
             entry["last_sent_status"] = status
@@ -493,6 +786,32 @@ def _is_trusted_deal_event_id(cluster: IssueCluster, semantic_id: str) -> bool:
         if not any(_normalize_material_text(variant) in title for variant in variants):
             return False
     return True
+
+
+def _is_trusted_capital_market_event_id(cluster: IssueCluster, semantic_id: str) -> bool:
+    if not semantic_id.startswith("capital-market:") or not semantic_id.endswith(":ipo"):
+        return False
+    subject = semantic_id.removeprefix("capital-market:").removesuffix(":ipo")
+    if not subject or subject in AMBIGUOUS_FUNDING_SUBJECTS:
+        return False
+    normalized = _normalize_material_text(
+        " ".join(
+            f"{item.item.title} {item.item.raw_snippet}"
+            for item in cluster.items
+        )
+    )
+    return any(
+        term in normalized
+        for term in (
+            "ipo",
+            "기업공개",
+            "상장예비심사",
+            "상장예심",
+            "코스닥상장",
+            "코스피상장",
+            "공모",
+        )
+    )
 
 
 def _structured_parties_cover_entities(cluster: IssueCluster, entities: list[str]) -> bool:
@@ -657,6 +976,7 @@ def _merge_baseline_entries(
 ) -> dict[str, Any]:
     merged_facts = {str(value) for value in facts if str(value).strip()}
     merged_hashes = {str(value) for value in url_hashes if str(value).strip()}
+    observed_fingerprints: set[str] = set()
     first_seen_values = [timestamp]
     last_seen_values = [timestamp]
     sent_candidates: list[tuple[datetime, str, str | None]] = []
@@ -667,9 +987,10 @@ def _merge_baseline_entries(
             for value in entry.get("facts", [])
             if str(value).strip()
         )
-        merged_hashes.update(
+        merged_hashes.update(_entry_url_hashes(entry))
+        observed_fingerprints.update(
             str(value)
-            for value in entry.get("seed_url_hashes", [])
+            for value in entry.get("observed_fingerprints", [])
             if str(value).strip()
         )
         if entry.get("first_seen"):
@@ -697,11 +1018,14 @@ def _merge_baseline_entries(
         # a short window without hiding a changed or genuinely updated story.
         "seed_incomplete": True,
         "seed_url_hashes": sorted(merged_hashes),
+        "observed_url_hashes": sorted(merged_hashes),
         "seed_fingerprints": sorted(
             str(value) for value in fingerprints if str(value).strip()
         ),
         "seeded_at": timestamp,
     }
+    if observed_fingerprints:
+        merged["observed_fingerprints"] = sorted(observed_fingerprints)
     if sent_candidates:
         _sent_at, sent_value, sent_status = max(
             sent_candidates,
@@ -975,6 +1299,10 @@ def _validate_ledger_payload(payload: dict[str, Any], ledger_path: Path) -> None
             raise EventLedgerError(
                 f"Event ledger seed_fingerprints must be a string array: {event_id}"
             )
+        for field in ("observed_url_hashes", "observed_fingerprints"):
+            values = entry.get(field, [])
+            if not isinstance(values, list) or any(not isinstance(value, str) for value in values):
+                raise EventLedgerError(f"Event ledger {field} must be a string array: {event_id}")
 
 
 def _reject_implausible_future(value: datetime) -> None:

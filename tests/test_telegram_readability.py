@@ -61,6 +61,25 @@ def _classified(
 
 
 class TelegramReadabilityTest(unittest.TestCase):
+    def test_header_is_one_compact_line_without_internal_counts(self) -> None:
+        item = _classified("가비아 공개매수", "https://example.com/main", "매체")
+        briefing = Briefing(
+            generated_at=datetime(2026, 7, 22, 8, tzinfo=timezone.utc),
+            items=[item],
+            top_items=[],
+        )
+
+        text = render_telegram(briefing)
+        visible = _visible_text(text)
+
+        self.assertTrue(visible.startswith("M&A 브리핑 · 2026.07.22 17:00 기준\n"))
+        self.assertNotIn("관련 기사", visible)
+        self.assertNotIn("고유 이슈", visible)
+        self.assertNotIn("전체 이슈", visible)
+        self.assertNotIn("신규·업데이트", visible)
+        self.assertNotIn("섹터:", visible)
+        self.assertNotIn("동일 거래", visible)
+
     def test_primary_url_is_hidden_behind_escaped_source_label(self) -> None:
         item = _classified(
             "맥쿼리, 가비아 공개매수 추진",
@@ -120,6 +139,7 @@ class TelegramReadabilityTest(unittest.TestCase):
             "연합뉴스",
             companies=["관계자", "금리", "경향", "관련 관계자", "가비아"],
         )
+        item.item.metadata["transaction_parties"] = ["맥쿼리", "가비아"]
         briefing = Briefing(
             generated_at=datetime(2026, 7, 21, 8, tzinfo=timezone.utc),
             items=[item],
@@ -288,6 +308,74 @@ class TelegramReadabilityTest(unittest.TestCase):
         self.assertEqual(_transaction_amount(mixed), "2조 7,000억 원")
         self.assertEqual(_transaction_amount(decimal), "2.7조 원")
 
+        composite_dollar = _classified(
+            "넷플릭스, 인터포지티브 5억8700만 달러에 인수",
+            "https://example.com/composite-dollar",
+            "매체",
+        )
+        composite_dollar.stage = "확정 딜/공시"
+        self.assertEqual(_transaction_amount(composite_dollar), "5억 8,700만 달러")
+
+    def test_current_title_round_and_ipo_status_outrank_stale_snippet(self) -> None:
+        pre_a2 = _classified(
+            "그린다, 프리 A2 투자 유치",
+            "https://example.com/pre-a2",
+            "매체",
+        )
+        pre_a2.stage = "VC/스타트업 투자"
+        pre_a2.item.raw_snippet = "그린다가 과거 시리즈A 투자도 유치했다."
+        ipo_pass = _classified(
+            "디티에스, 코스닥 상장예심 통과",
+            "https://example.com/ipo-pass",
+            "매체",
+        )
+        ipo_pass.stage = "VC/스타트업 투자"
+
+        briefing = Briefing(
+            generated_at=datetime(2026, 7, 22, 8, tzinfo=timezone.utc),
+            items=[pre_a2, ipo_pass],
+            top_items=[],
+        )
+        text = _visible_text(render_telegram(briefing))
+
+        self.assertIn("[프리 A2] 그린다", text)
+        self.assertIn("[상장예심 통과] 디티에스", text)
+        self.assertNotIn("[시리즈 A] 그린다", text)
+
+    def test_title_specific_deal_status_avoids_overstatement(self) -> None:
+        insurance = _classified(
+            "한국투자증권, 보험사 인수 밑그림",
+            "https://example.com/insurance-plan",
+            "매체",
+        )
+        insurance.stage = "진행 중 딜/매각설"
+        insurance.item.raw_snippet = "과거 다른 거래에서 우선협상대상자를 선정했다."
+        court_pause = _classified(
+            '美 법원 "반독점법 위반 가능성" 파라마운트·워너 합병 급제동',
+            "https://example.com/court-pause",
+            "매체",
+        )
+        court_pause.stage = "딜 무산/후속"
+        control = _classified(
+            "IBK캐피탈-팍스톤, 기업승계 전문펀드 첫 투자처로 씨엠디기술단 낙점",
+            "https://example.com/control-fund",
+            "매체",
+        )
+        control.stage = "확정 딜/공시"
+        control.item.raw_snippet = "씨엠디기술단 지분 약 70%를 인수했다."
+
+        briefing = Briefing(
+            generated_at=datetime(2026, 7, 22, 8, tzinfo=timezone.utc),
+            items=[insurance, court_pause, control],
+            top_items=[],
+        )
+        text = _visible_text(render_telegram(briefing))
+
+        self.assertIn("[인수 검토] 한국투자증권", text)
+        self.assertIn("[법원 일시중단] 美 법원", text)
+        self.assertIn("[지분 인수] IBK캐피탈-팍스톤", text)
+        self.assertNotIn("[우선협상] 한국투자증권", text)
+
     def test_non_telegram_outputs_keep_source_urls(self) -> None:
         url = "https://news.example.com/story?a=1&b=2"
         item = _classified("가비아 공개매수", url, "연합뉴스")
@@ -381,7 +469,7 @@ class TelegramReadabilityTest(unittest.TestCase):
         chunks = _split_message(text)
 
         self.assertEqual(len(chunks), 2)
-        self.assertIn("오늘의 M&amp;A 브리핑 · 2026-07-21 · 계속", chunks[1])
+        self.assertIn("M&amp;A 브리핑 · 2026.07.21 · 계속", chunks[1])
         self.assertIn("<b>[M&amp;A 거래 · 계속]</b>", chunks[1])
         for position, chunk in enumerate(chunks, 1):
             self.assertLessEqual(

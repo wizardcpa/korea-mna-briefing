@@ -142,6 +142,10 @@ STOPWORDS = {
     "머니투데",
     "기업가치",
     "투자금",
+    "전격",
+    "달러에",
+    "부상",
+    "코리아",
     # 거래 기사에서 자주 등장하지만 회사가 아닌 역할·상태·지표
     "최대주주",
     "지배주주",
@@ -364,7 +368,48 @@ STOPWORDS = {
     "방산",
     "함께",
     "포트래",
+    # 2026-07-22 실제 메시지에서 회사명으로 오인된 문장 조각
+    "병행해",
+    "나머지",
+    "기존",
+    "법령상",
+    "16일",
+    "선정하고",
+    "4월",
+    "시행사가",
+    "본격적인",
+    "선정했다",
+    "밝혔다",
+    "단순한",
+    "투자해",
+    "참여했다",
+    "투자와",
+    "대표로",
+    "남은",
+    "자산",
+    "내에",
+    "구주",
+    "잇달아",
+    "부회장",
+    "지주사",
+    "사업",
+    "사업부",
+    "부문",
+    "소재",
+    "계열",
+    "투자사",
+    "시행사",
+    "펀드",
+    "법인",
+    "신주",
+    "기존주주",
 }
+
+STRONG_COMPANY_ENDING_RE = re.compile(
+    rf"(?:{COMPANY_SUFFIX}|그룹|은행|증권|보험|제약|바이오|전자|산업|건설|테크|코리아|"
+    r"AG|B\.V\.|Inc\.?|Ltd\.?)$",
+    flags=re.IGNORECASE,
+)
 
 def extract_companies(item: NewsItem) -> list[str]:
     candidates: list[str] = []
@@ -411,6 +456,19 @@ def attach_companies(item: NewsItem) -> None:
 
 def _from_title(title: str) -> list[str]:
     candidates: list[str] = []
+
+    # A quoted product or sector description often precedes the real company
+    # name in funding headlines: "'바이오항공유 원료' 그린다, 49억 ...".
+    # Treat only the short token immediately before the headline delimiter as
+    # the company; the quoted description itself is not an entity.
+    quoted_descriptor = re.match(
+        rf"^[\"'‘’“”][^\"'‘’“”]{{2,60}}[\"'‘’“”]\s*({COMPANY_CORE})"
+        r"(?=\s*[,，:·\-–—])",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if quoted_descriptor:
+        candidates.append(quoted_descriptor.group(1))
 
     # 기사 제목의 첫 주체는 가장 신뢰도가 높다. 긴 설명형 선두 문구는
     # 그대로 회사로 보지 않고, "스타트업 인피니티"처럼 역할 뒤의
@@ -582,6 +640,15 @@ def clean_company_candidate(raw: str) -> str:
     if "⋯" in value:
         value = value.rsplit("⋯", 1)[-1]
     value = value.replace("주식회사 ", "").replace("㈜", "").replace("(주)", "").strip()
+    # `폴리펩타이드그룹과`처럼 회사명 뒤 조사가 붙어 수집된 경우에는
+    # 법인명 형태가 분명할 때만 조사를 제거한다. `카카오페이`, `메가`처럼
+    # 실제 상호의 마지막 글자를 훼손하지 않도록 일반 명사에는 적용하지 않는다.
+    for particle in ("에게", "에서", "으로", "와", "과", "은", "는", "이", "가", "을", "를", "의", "에", "로"):
+        if value.endswith(particle) and len(value) > len(particle) + 1:
+            base = value[: -len(particle)].strip()
+            if STRONG_COMPANY_ENDING_RE.search(base):
+                value = base
+                break
     words = value.split()
     while len(words) > 1 and (
         words[0] in LEADING_COMPANY_DESCRIPTORS
@@ -612,7 +679,8 @@ def clean_company_candidate(raw: str) -> str:
     if re.search(
         r"(?:인수하|매각하|양도하|매수하|합병하|참여하|운용하|발생하|설립되|"
         r"이어졌|이어졌다|포장하고|집중하겠다|완주하|강해지|내다보|내놓|달하|"
-        r"구축한다|폐지하겠다|활용한다|한다|된다|됐다)$",
+        r"구축한다|폐지하겠다|활용한다|선정하고|선정했다|밝혔다|참여했다|"
+        r"병행해|투자해|잇달아|한다|된다|됐다)$",
         value,
     ):
         return ""

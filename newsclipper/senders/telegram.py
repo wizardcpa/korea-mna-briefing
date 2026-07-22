@@ -225,6 +225,12 @@ def _continuation_context(text: str) -> str:
     if not lines:
         return ""
     title = lines[0]
+    compact_header = re.fullmatch(
+        r"(?P<title>.+?)\s*·\s*(?P<date>\d{4}\.\d{2}\.\d{2})\s+\d{2}:\d{2}\s+기준",
+        title,
+    )
+    if compact_header:
+        return f"{compact_header.group('title')} · {compact_header.group('date')} · 계속"
     date = ""
     for line in lines[1:5]:
         match = re.search(r"\b\d{4}-\d{2}-\d{2}\b", line)

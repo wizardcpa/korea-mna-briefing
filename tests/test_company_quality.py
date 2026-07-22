@@ -46,6 +46,14 @@ def _classified(
 
 
 class CompanyExtractionQualityTest(unittest.TestCase):
+    def test_quoted_descriptor_before_funding_company_is_not_the_company(self) -> None:
+        item = _news("'바이오항공유 원료' 그린다, 49억 프리 A2 투자 유치")
+
+        companies = extract_companies(item)
+
+        self.assertIn("그린다", companies)
+        self.assertNotIn("바이오항공유 원료", companies)
+
     def test_gabia_article_does_not_promote_sentence_fragments(self) -> None:
         item = _news(
             "맥쿼리운용, 가비아 주식 공개매수 추진…인수 후 자진상폐",
@@ -220,9 +228,20 @@ class CompanyExtractionQualityTest(unittest.TestCase):
             "USA",
             "이수만",
             "공동대표진",
+            "병행해",
+            "법령상",
+            "선정했다",
+            "대표로",
+            "부회장",
+            "투자와",
         }
 
         self.assertEqual({value for value in noise if clean_company_candidate(value)}, set())
+
+    def test_corporate_suffix_particle_is_normalized_without_damaging_brand(self) -> None:
+        self.assertEqual(clean_company_candidate("폴리펩타이드그룹과"), "폴리펩타이드그룹")
+        self.assertEqual(clean_company_candidate("맥쿼리자산운용에"), "맥쿼리자산운용")
+        self.assertEqual(clean_company_candidate("카카오페이"), "카카오페이")
 
     def test_issue_identity_uses_cleaned_funding_company(self) -> None:
         item = _classified(
@@ -332,8 +351,25 @@ class TelegramRelatedCompanyQualityTest(unittest.TestCase):
         for title, related in cases:
             with self.subTest(related=related):
                 item = _classified(title, companies=[related, "라운드", "경영진"])
+                item.item.metadata["transaction_parties"] = [related]
                 cluster = IssueCluster(key=related, representative=item, items=[item])
                 self.assertEqual(_telegram_cluster_related_companies(cluster), [related])
+
+    def test_single_article_generic_korean_tokens_are_not_shown_as_related_companies(self) -> None:
+        item = _classified(
+            "인수 후보 검토",
+            companies=["가비아", "사업", "부문", "병행해"],
+        )
+        cluster = IssueCluster(key="low-confidence", representative=item, items=[item])
+
+        self.assertEqual(_telegram_cluster_related_companies(cluster), [])
+
+    def test_repeated_generic_nouns_are_not_promoted_by_cross_article_count(self) -> None:
+        first = _classified("첫 거래 보도", companies=["사업", "부문", "소재"])
+        second = _classified("후속 거래 보도", companies=["사업", "부문", "소재"])
+        cluster = IssueCluster(key="generic-repeat", representative=first, items=[first, second])
+
+        self.assertEqual(_telegram_cluster_related_companies(cluster), [])
 
 
 if __name__ == "__main__":

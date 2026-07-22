@@ -177,6 +177,44 @@ TELEGRAM_COMPANY_NOISE_TOKENS = GENERIC_COMPANY_TOKENS | {
     "대상",
     "후보",
     "업체",
+    # 문장에서 회사명처럼 잘려 들어온 역할어·서술어·일반명사
+    "병행해",
+    "나머지",
+    "기존",
+    "법령상",
+    "선정하고",
+    "시행사가",
+    "본격적인",
+    "선정했다",
+    "밝혔다",
+    "단순한",
+    "투자해",
+    "참여했다",
+    "투자와",
+    "대표로",
+    "남은",
+    "자산",
+    "내에",
+    "구주",
+    "잇달아",
+    "부회장",
+    "지주사",
+    "대표이사",
+    "양수인",
+    "양도인",
+    "매수인",
+    "매도인",
+    "사업",
+    "사업부",
+    "부문",
+    "소재",
+    "계열",
+    "투자사",
+    "시행사",
+    "펀드",
+    "법인",
+    "신주",
+    "기존주주",
 }
 TELEGRAM_COMPANY_HINT_RE = re.compile(
     r"(?:그룹|홀딩스|산업|전자|건설|금융|캐피탈|인베스트먼트|자산운용|벤처스|테크|로지스|"
@@ -365,32 +403,15 @@ def render_markdown(briefing: Briefing) -> str:
 def render_telegram(briefing: Briefing) -> str:
     observed_clusters = _cluster_telegram_items(briefing.items)
     all_clusters = _visible_telegram_clusters(briefing, observed_clusters)
-    unique_items = [_cluster_primary_item(cluster) for cluster in all_clusters]
     lines: list[str] = []
-    lines.append(_tg("오늘의 M&A 브리핑"))
-    if briefing.display_event_ids is None:
-        lines.append(_tg(f"{_fmt_dt(briefing.generated_at_kst)} KST / 관련 기사 {len(briefing.items)}건 / 고유 이슈 {len(all_clusters)}건"))
-    else:
-        lines.append(
-            _tg(
-                f"{_fmt_dt(briefing.generated_at_kst)} KST / 관련 기사 {len(briefing.items)}건"
-                f" / 전체 이슈 {len(observed_clusters)}건 / 신규·업데이트 {len(all_clusters)}건"
-            )
-        )
-    sector_text = ", ".join(f"{sector} {count}" for sector, count in _sector_counts(unique_items)[:4])
-    if sector_text:
-        lines.append(_tg(f"섹터: {sector_text}"))
+    lines.append(_tg(f"M&A 브리핑 · {briefing.generated_at_kst.strftime('%Y.%m.%d %H:%M')} 기준"))
     dart_text = _dart_status_text(briefing)
     if dart_text and not _telegram_dart_status_is_normal(briefing):
         lines.append(_tg(dart_text))
-    if briefing.display_event_ids is None:
-        lines.append(_tg("동일 거래는 한 번만 표시"))
-    else:
-        lines.append(_tg("이미 수집된 동일 거래는 제외하고 신규·중요 업데이트만 표시"))
-        if not all_clusters:
-            lines.append("")
-            lines.append(f"<b>{_tg('오늘 신규·중요 업데이트 없음')}</b>")
-            return _compact_telegram_spacing("\n".join(lines))
+    if briefing.display_event_ids is not None and not all_clusters:
+        lines.append("")
+        lines.append(f"<b>{_tg('오늘 신규·중요 업데이트 없음')}</b>")
+        return _compact_telegram_spacing("\n".join(lines))
     top_clusters = _top_issue_clusters(briefing.top_items, all_clusters)
     if top_clusters:
         lines.append("")
@@ -581,7 +602,7 @@ def _telegram_item_lines(
     if related_companies:
         meta_parts.append(f"관련 {', '.join(related_companies)}")
     title_tags: list[str] = []
-    # The header already says that the digest contains new and updated events.
+    # The history filter already limits delivery to new and updated events.
     # Repeating "신규" on nearly every card adds noise; only changed events
     # need an explicit badge.
     history_label = {"updated": "업데이트"}.get(history_status or "")
@@ -942,9 +963,21 @@ def _strategic_investment_label(item: ClassifiedItem) -> str:
 
 
 def _startup_investment_label(item: ClassifiedItem) -> str:
+    title = item.item.title.lower()
     text = f"{item.item.title} {item.item.raw_snippet}".lower()
-    if ("스팩" in text or "spac" in text) and "합병" in text:
+
+    # 현재 제목의 상태가 과거 거래를 설명하는 스니펫보다 우선한다.
+    # 특히 "프리 A2"를 스니펫의 "시리즈 A"로 덮어쓰거나,
+    # 상장예심 통과를 일반 투자유치로 표시하지 않도록 한다.
+    if re.search(r"상장\s*(?:예비심사|예심)\s*(?:통과|승인)", title):
+        return "상장예심 통과"
+    if re.search(r"상장\s*(?:예비심사|예심)\s*(?:신청|청구|접수)", title):
+        return "상장예심 신청"
+    if re.search(r"(?:프리\s*a\s*2|pre[- ]?a\s*2)", title, flags=re.IGNORECASE):
+        return "프리 A2"
+    if ("스팩" in title or "spac" in title) and "합병" in title:
         return "스팩합병"
+
     labels = [
         ("시리즈 E", ["시리즈e", "series e"]),
         ("시리즈 D", ["시리즈d", "series d"]),
@@ -958,6 +991,11 @@ def _startup_investment_label(item: ClassifiedItem) -> str:
         ("IPO", ["ipo", "기업공개", "상장예비심사"]),
     ]
     for label, terms in labels:
+        if any(term in title for term in terms):
+            return label
+    if ("스팩" in text or "spac" in text) and "합병" in text:
+        return "스팩합병"
+    for label, terms in labels:
         if any(term in text for term in terms):
             return label
     return "투자유치"
@@ -970,6 +1008,10 @@ def _transaction_amount(item: ClassifiedItem) -> str:
             r"(?<![\d,])(?P<jo>\d[\d,]*(?:\.\d+)?)\s*조"
             r"(?:(?:\s*(?P<eok>\d[\d,]*)|\s*(?P<eok_korean>\d+\s*천(?:\s*\d+\s*백)?|\d+\s*백))\s*억)?"
             r"(?:\s*원)?(?=\s*(?:에|을|를|으로|규모|투입|인수|매각|거래|평가|$))"
+        ),
+        (
+            r"(?<![\d,])(?P<dollar_eok>\d[\d,]*)\s*억\s*"
+            r"(?P<dollar_man>\d[\d,]*)\s*만\s*달러"
         ),
         r"(?<![\d,])(?P<number>\d[\d,]*(?:\.\d+)?)\s*(?P<unit>억원|억\s*원|만\s*달러|억\s*달러)",
     ]
@@ -994,6 +1036,10 @@ def _transaction_amount(item: ClassifiedItem) -> str:
 
 def _format_transaction_amount(match: re.Match[str]) -> str:
     groups = match.groupdict()
+    if groups.get("dollar_eok"):
+        eok = _format_amount_number(groups["dollar_eok"])
+        man = _format_amount_number(groups.get("dollar_man") or "")
+        return f"{eok}억 {man}만 달러"
     if groups.get("jo"):
         jo = _format_amount_number(groups["jo"])
         eok = groups.get("eok")
@@ -1046,10 +1092,22 @@ def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
 
     families: dict[str, list[str]] = defaultdict(list)
     supporting_items: dict[str, set[int]] = defaultdict(set)
+    structured_aliases: set[str] = set()
+    verified_shape_aliases: set[str] = set()
     first_seen: dict[str, int] = {}
     position = 0
     for item_index, classified in enumerate(cluster.items):
-        for candidate in extract_companies(classified.item):
+        structured_parties = classified.item.metadata.get("transaction_parties")
+        if not isinstance(structured_parties, list):
+            structured_parties = []
+        structured_keys = {
+            alias
+            for candidate in structured_parties
+            if (alias := _company_alias_key(str(candidate)))
+        }
+        candidates = list(extract_companies(classified.item))
+        candidates.extend(str(candidate) for candidate in structured_parties)
+        for candidate in candidates:
             company = clean_company_candidate(candidate)
             if not company or not _looks_like_company_name(company):
                 continue
@@ -1061,9 +1119,22 @@ def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
             position += 1
             families[alias].append(company)
             supporting_items[alias].add(item_index)
+            if alias in structured_keys:
+                structured_aliases.add(alias)
+            if _telegram_company_has_verified_shape(company):
+                verified_shape_aliases.add(alias)
 
     ranked: list[tuple[int, int, str]] = []
     for alias, values in families.items():
+        # 단일 기사에서 한 번 잡힌 일반 한글 토큰은 회사라는 근거가
+        # 부족하다. 구조화 당사자, 회사형 이름/검증 별칭, 복수 기사
+        # 교차 확인 중 하나가 있을 때만 독자에게 표시한다.
+        if not (
+            alias in structured_aliases
+            or alias in verified_shape_aliases
+            or len(supporting_items[alias]) >= 2
+        ):
+            continue
         unique_values = list(dict.fromkeys(values))
         representative = max(unique_values, key=_related_company_name_score)
         ranked.append((-len(supporting_items[alias]), first_seen[alias], representative))
@@ -1112,13 +1183,30 @@ def _looks_like_company_name(value: str) -> bool:
         return False
     if any(token in lowered.split() for token in {"관계자", "금리", "경향", "전망", "기자", "기사", "보도"}):
         return False
+    if re.search(
+        r"(?:선정하고|선정했다|밝혔다|참여했다|병행해|투자해|대표로|법령상|"
+        r"본격적인|단순한|잇달아)$",
+        name,
+    ):
+        return False
     if re.fullmatch(r"[\d\s.,%+\-]+", name):
         return False
     if TELEGRAM_COMPANY_HINT_RE.search(name):
         return True
-    if re.fullmatch(r"[A-Z][A-Z0-9&.\-]{1,19}", name):
+    if re.fullmatch(r"[A-Z][A-Z0-9&.\-]{1,19}(?:\s+[A-Z][A-Z0-9&.\-]{1,19}){0,2}", name):
         return True
     return bool(re.fullmatch(r"[가-힣A-Za-z0-9][가-힣A-Za-z0-9&+._\-]{1,39}", name))
+
+
+def _telegram_company_has_verified_shape(value: str) -> bool:
+    name = clean_company_candidate(value)
+    if not name:
+        return False
+    if TELEGRAM_COMPANY_HINT_RE.search(name):
+        return True
+    if re.fullmatch(r"[A-Z][A-Z0-9&.\-]{1,19}(?:\s+[A-Z][A-Z0-9&.\-]{1,19}){0,2}", name):
+        return True
+    return _company_alias_key(name) in {"맥쿼리", "얼라인", "mbk", "현대운용"}
 
 
 def _telegram_primary_link_label(item: ClassifiedItem) -> str:
@@ -1176,6 +1264,15 @@ def _safe_telegram_url(url: str) -> str:
 def _transaction_status_label(item: ClassifiedItem) -> str:
     title = item.item.title.lower()
     text = f"{item.item.title} {item.item.raw_snippet}".lower()
+    if "인수" in title and "밑그림" in title:
+        return "인수 검토"
+    if "법원" in title and any(term in title for term in ["급제동", "절차 중단", "일시 중단"]):
+        return "법원 일시중단"
+    if re.search(
+        r"지분(?:을|\s)*(?:약\s*)?\d+(?:\.\d+)?%?(?:를|을)?\s*인수",
+        text,
+    ):
+        return "지분 인수"
     if "매각" in title and "수순" in title:
         return "매각 추진"
     status_terms = [

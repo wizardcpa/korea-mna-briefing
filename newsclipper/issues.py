@@ -275,7 +275,7 @@ SHARE_TENDER_SUBJECT_RE = re.compile(
 )
 TENDER_SUBJECT_RE = re.compile(
     r"(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,40})(?:의)?\s+"
-    r"(?:(?:보통주|주식|지분|잔여지분)\s+)?공개매수",
+    r"(?:(?:보통주|주식|지분|잔여지분)\s+)?공개매수(?!가(?:격)?|액)",
     re.IGNORECASE,
 )
 ELLIPSIS_TENDER_SUBJECT_RE = re.compile(
@@ -329,6 +329,14 @@ TRANSACTION_SUBJECT_STOPWORDS = {
     "목적으로",
     "news",
     "navernews",
+    "끌어들여",
+    "인수와",
+    "상폐",
+    "대표이사",
+    "양수인",
+    "양도인",
+    "매수인",
+    "매도인",
 }
 FUNDING_NON_SUBJECTS = {
     "prea",
@@ -355,6 +363,23 @@ FUNDING_NON_SUBJECTS = {
     "코스피",
     "금융위원회",
     "금융감독원",
+    # Headline prose or a geographic suffix is not a trustworthy standalone
+    # company.  Keep the full legal names (for example, 프론테오코리아) but
+    # never let these fragments become a two-party deal identity by themselves.
+    "전격",
+    "달러에",
+    "부상",
+    "코리아",
+}
+STRUCTURED_PARTY_STOPWORDS = {
+    "대표이사",
+    "양수인",
+    "양도인",
+    "매수인",
+    "매도인",
+    "거래상대방",
+    "대상회사",
+    "발행회사",
 }
 CANONICAL_ENTITY_ALIASES = {
     "ns홈쇼핑": ("ns홈쇼핑", "엔에스홈쇼핑"),
@@ -445,6 +470,13 @@ CANONICAL_ENTITY_ALIASES = {
     "대구백화점": ("대구백화점",),
     "넘즈ai": ("넘즈ai", "넘즈 ai", "넘즈에이아이"),
     "에버온": ("에버온",),
+    "파라택시스이더리움": (
+        "파라택시스이더리움",
+        "파라택시스 이더리움",
+        "파라택시스이더리움주",
+        "파라택시스 이더리움 주식회사",
+    ),
+    "파라택시스코리아": ("파라택시스코리아", "파라택시스 코리아"),
 }
 CANONICAL_DEAL_ACTIONS = {
     "acquisition",
@@ -496,6 +528,12 @@ ALIAS_ACTION_OVERRIDES = {
     "대구백화점매각": "acquisition",
     "넘즈ai투자": "startup-funding",
     "에버온ipo": "capital-market",
+    "gs건설서초타워": "acquisition",
+    "템퍼스퍼스날리스": "acquisition",
+    "넷플릭스인터포지티브": "acquisition",
+    "인텔렉추얼데이터프론테오코리아": "acquisition",
+    "팍스톤씨엠디기술단": "acquisition",
+    "dl그룹카리플렉스": "acquisition",
 }
 
 
@@ -533,10 +571,7 @@ def cluster_items(items: list[ClassifiedItem]) -> list[IssueCluster]:
     # greedy pass could miss A-C when A-B and B-C expressed different stages.
     parents = list(range(len(items)))
     keys = [issue_key(item) for item in items]
-    component_event_ids = [
-        {event_id} if (event_id := _ownership_event_id(item)) is not None else set()
-        for item in items
-    ]
+    component_event_ids = [_component_conflict_event_ids(item) for item in items]
 
     def find(index: int) -> int:
         while parents[index] != index:
@@ -601,6 +636,24 @@ def cluster_items(items: list[ClassifiedItem]) -> list[IssueCluster]:
 
 
 def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
+    issue_keys = sorted({issue_key(item) for item in items})
+    alias_keys = [value for value in issue_keys if value.startswith("alias:")]
+    if len(alias_keys) == 1:
+        # Curated aliases intentionally describe a known transaction and must
+        # outrank a weak title regex such as "인수와 공개매수".
+        return alias_keys[0]
+
+    structured_deal_keys = sorted(
+        {
+            issue_key(item)
+            for item in items
+            if _has_structured_transaction_parties(item)
+            and issue_key(item).startswith("deal:")
+        }
+    )
+    if len(structured_deal_keys) == 1:
+        return structured_deal_keys[0]
+
     ownership_ids = sorted(
         {
             event_id
@@ -611,7 +664,6 @@ def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
     if len(ownership_ids) == 1:
         return ownership_ids[0]
 
-    issue_keys = sorted({issue_key(item) for item in items})
     if len(issue_keys) == 1:
         return issue_keys[0]
 
@@ -634,6 +686,19 @@ def _should_merge_transaction_event(left: ClassifiedItem, right: ClassifiedItem)
     left_event_id = _ownership_event_id(left)
     right_event_id = _ownership_event_id(right)
     return bool(left_event_id and left_event_id == right_event_id)
+
+
+def _component_conflict_event_ids(item: ClassifiedItem) -> set[str]:
+    result: set[str] = set()
+    ownership_id = _ownership_event_id(item)
+    if ownership_id:
+        result.add(ownership_id)
+    item_key = issue_key(item)
+    if item_key.startswith("capital-market:"):
+        # A multi-company roundup may support one issuer, but it must not act
+        # as a bridge that combines two different IPOs into a single event.
+        result.add(item_key)
+    return result
 
 
 def _should_merge_ipo_roundup(left: ClassifiedItem, right: ClassifiedItem) -> bool:
@@ -767,6 +832,11 @@ def _transaction_subjects(item: ClassifiedItem) -> set[str]:
             if subject:
                 subjects.add(subject)
 
+    if not subjects:
+        leading_subject = _leading_target_subject(item)
+        if leading_subject:
+            subjects.add(leading_subject)
+
     # DART titles normally expose the issuer before a dash.  Metadata is a
     # safe fallback only when there is exactly one meaningful issuer, so a
     # bidder-target news article cannot silently switch its target to bidder.
@@ -791,7 +861,41 @@ def _clean_transaction_subject(value: str, item: ClassifiedItem | None = None) -
         or normalized in TRANSACTION_SUBJECT_STOPWORDS
     ):
         return ""
+    if item is not None and normalized not in _canonical_entity_set(item):
+        return ""
     return normalized
+
+
+def _leading_target_subject(item: ClassifiedItem) -> str:
+    """Recover target-led tender/delisting headlines after weak matches fail."""
+
+    title = re.sub(r"^\s*(?:\[[^\]]+\]\s*)+", "", item.item.title).strip()
+    match = re.match(
+        r"^[\"'‘’“”]*(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,40})[\"'‘’“”]*(?P<rest>.*)$",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if not match:
+        return ""
+    rest = _normalize(match.group("rest"))
+    target_context = (
+        rest.startswith(("상폐", "자진상폐", "공개매수", "주식공개매수", "2대주주"))
+        or any(
+            term in rest
+            for term in (
+                "공개매수에상",
+                "공개매수동일가",
+                "공개매수가저평가",
+                "자진상장폐지",
+            )
+        )
+    )
+    if not target_context:
+        return ""
+    # This construction is itself the validation signal.  Extractors often
+    # miss the true company when the next token is "상폐" or "2대주주" and
+    # return that context word instead.
+    return _clean_transaction_subject(match.group("subject"))
 
 
 def _should_merge(left: ClassifiedItem, right: ClassifiedItem) -> bool:
@@ -899,6 +1003,10 @@ def issue_key(item: ClassifiedItem) -> str:
     if aliases:
         return "alias:" + "|".join(sorted(aliases)) + "|" + _alias_action(aliases, action)
 
+    capital_market_key = _capital_market_event_key(item, normalized, action)
+    if capital_market_key:
+        return capital_market_key
+
     funding_key = _funding_event_key(item, normalized, action)
     if funding_key:
         return funding_key
@@ -961,9 +1069,22 @@ def _canonical_metadata_companies(item: ClassifiedItem) -> list[str]:
     return result
 
 
+def _has_structured_transaction_parties(item: ClassifiedItem) -> bool:
+    parties = item.item.metadata.get("transaction_parties")
+    if not isinstance(parties, list):
+        return False
+    return len(
+        {
+            value
+            for party in parties
+            if (value := _canonical_structured_party_name(str(party)))
+        }
+    ) >= 2
+
+
 def _canonical_structured_party_name(value: str) -> str:
     normalized = _normalize(value)
-    if not normalized:
+    if not normalized or normalized in STRUCTURED_PARTY_STOPWORDS:
         return ""
     legal_suffixes = {"ag", "group", "groupag", "ltd", "inc", "corp", "holdings", "주식회사", "유한회사"}
     for canonical, variants in CANONICAL_ENTITY_ALIASES.items():
@@ -974,7 +1095,12 @@ def _canonical_structured_party_name(value: str) -> str:
             if normalized.startswith(normalized_variant) and normalized[len(normalized_variant) :] in legal_suffixes:
                 return canonical
     normalized = re.sub(r"(?:주식회사|유한회사|limited|ltd|inc|corp)$", "", normalized)
-    if len(normalized) < 2 or normalized in GENERIC_COMPANY_TOKENS or _is_amount_like(normalized):
+    if (
+        len(normalized) < 2
+        or normalized in GENERIC_COMPANY_TOKENS
+        or normalized in STRUCTURED_PARTY_STOPWORDS
+        or _is_amount_like(normalized)
+    ):
         return ""
     return normalized
 
@@ -1144,6 +1270,18 @@ def _known_aliases(normalized: str) -> set[str]:
         aliases.add("넘즈ai투자")
     if _is_everon_ipo_issue(normalized):
         aliases.add("에버온ipo")
+    if "gs건설서초타워" in normalized or ("gs건설" in normalized and "서초타워" in normalized):
+        aliases.add("gs건설서초타워")
+    if "템퍼스" in normalized and "퍼스날리스" in normalized:
+        aliases.add("템퍼스퍼스날리스")
+    if "넷플릭스" in normalized and "인터포지티브" in normalized:
+        aliases.add("넷플릭스인터포지티브")
+    if "인텔렉추얼데이터" in normalized and "프론테오코리아" in normalized:
+        aliases.add("인텔렉추얼데이터프론테오코리아")
+    if "씨엠디기술단" in normalized and ("팍스톤" in normalized or "ibk캐피탈" in normalized):
+        aliases.add("팍스톤씨엠디기술단")
+    if "dl그룹" in normalized and "카리플렉스" in normalized:
+        aliases.add("dl그룹카리플렉스")
     return aliases
 
 
@@ -1158,12 +1296,75 @@ def _canonical_deal_key(item: ClassifiedItem, normalized: str, action: str) -> s
     return "deal:" + "|".join(sorted(entities[:2])) + "|" + _canonical_event_action(action, normalized)
 
 
+def _capital_market_event_key(item: ClassifiedItem, normalized: str, action: str) -> str | None:
+    has_specific_ipo_context = any(
+        term in normalized
+        for term in (
+            "ipo",
+            "기업공개",
+            "상장예비심사",
+            "상장예심",
+            "코스닥상장",
+            "코스피상장",
+            "공모",
+        )
+    )
+    if (action != "capital-market" and not has_specific_ipo_context) or _is_ipo_roundup(item):
+        return None
+    if not has_specific_ipo_context:
+        return None
+    subject = _capital_market_primary_subject(item)
+    if not subject:
+        return None
+    return f"capital-market:{subject}:ipo"
+
+
+def _capital_market_primary_subject(item: ClassifiedItem) -> str:
+    title = item.item.title
+    patterns = (
+        r"^\s*\[(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,30})\s+IPO\]",
+        r"(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,30})\s*[,，]\s*"
+        r"(?:(?:코스닥|코스피)\s*)?상장\s*(?:예비심사|예심|신청|청구|승인|통과)",
+        r"(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,30})\s+"
+        r"(?:코스닥|코스피)\s+상장\s*(?:예비심사|예심|신청|청구|승인|통과)",
+    )
+    for pattern in patterns:
+        match = re.search(pattern, title, flags=re.IGNORECASE)
+        if not match:
+            continue
+        value = _canonical_company_name(match.group("subject"))
+        if value and value not in FUNDING_NON_SUBJECTS and _is_meaningful_company(value):
+            return value
+
+    # A title-leading issuer is acceptable only for a concrete IPO milestone;
+    # broad market commentary such as "IPO 반토막" continues to fail open.
+    if re.search(
+        r"(?:상장\s*(?:예비심사|예심)(?:\s*(?:신청|청구|승인|통과))?|"
+        r"상장\s*(?:신청|승인|완료)|기업공개\s*(?:추진|준비)|IPO\s*(?:추진|준비))",
+        title,
+        flags=re.IGNORECASE,
+    ):
+        stripped = re.sub(r"^\s*\[[^\]]+\]\s*", "", title)
+        leading = re.match(
+            r"^[\"'‘’“”]*(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,30})[\"'‘’“”]*\s*[,，]",
+            stripped,
+            flags=re.IGNORECASE,
+        )
+        if leading:
+            value = _canonical_company_name(leading.group("subject"))
+            if value and value not in FUNDING_NON_SUBJECTS and _is_meaningful_company(value):
+                return value
+    return ""
+
+
 def _funding_event_key(item: ClassifiedItem, normalized: str, action: str) -> str | None:
     # "전략적 투자 유치" describes the investee raising a round, not a
     # separate strategic-stake transaction.  Treat explicit raise wording as
     # funding identity even when the section classifier chose strategic
     # investment, so the same round cannot appear in two Telegram sections.
     is_explicit_raise = any(term in normalized for term in ["투자유치", "투자를유치", "투자받"])
+    if action == "capital-market" and not is_explicit_raise:
+        return None
     if item.stage != "VC/스타트업 투자" and action != "startup-funding" and not is_explicit_raise:
         return None
 
@@ -1182,19 +1383,83 @@ def _funding_event_key(item: ClassifiedItem, normalized: str, action: str) -> st
 
 
 def _funding_primary_subject(item: ClassifiedItem) -> str:
-    title_normalized = _normalize(item.item.title)
-    for value in _canonical_metadata_companies(item):
-        if value and value not in FUNDING_NON_SUBJECTS and value in title_normalized and _is_meaningful_company(value):
+    title = re.sub(r"^\[[^\]]+\]\s*", "", item.item.title).strip()
+    explicit_raise = re.search(r"(?:투자\s*유치|투자유치|투자받)", title, flags=re.IGNORECASE)
+    if explicit_raise:
+        before_action = title[: explicit_raise.start()]
+        comma_match = re.search(
+            r"(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,30})[\"'‘’“”]*\s*[,，][^,，]{0,100}$",
+            before_action,
+            flags=re.IGNORECASE,
+        )
+        if comma_match:
+            value = _canonical_company_name(comma_match.group("subject"))
+            if value and value not in FUNDING_NON_SUBJECTS and _is_meaningful_company(value):
+                return value
+
+    target_match = re.search(
+        r"(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,30})(?:에|에게)\s+"
+        r"(?:\d[\d,.]*(?:조|억|만)?원?\s*)?(?:후속\s+|추가\s+)?투자",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if target_match:
+        value = _canonical_company_name(target_match.group("subject"))
+        if value and value not in FUNDING_NON_SUBJECTS and _is_meaningful_company(value):
             return value
 
-    title = re.sub(r"^\[[^\]]+\]\s*", "", item.item.title).strip()
-    lead = re.split(r"[,·]|\s+(?:시리즈\s?[A-E]|Series\s?[A-E]|투자\s*유치|투자유치|프리\s?A|Pre-?A)", title, maxsplit=1, flags=re.IGNORECASE)[0]
+    title_normalized = _normalize(item.item.title)
+    companies = _canonical_metadata_companies(item)
+    companies.sort(
+        key=lambda value: (
+            _funding_investor_context(value, item.item.title),
+            (
+                title_normalized.find(value)
+                if value in title_normalized
+                else len(title_normalized)
+            ),
+        )
+    )
+    for value in companies:
+        if (
+            value
+            and value not in FUNDING_NON_SUBJECTS
+            and value in title_normalized
+            and _is_meaningful_company(value)
+        ):
+            return value
+
+    lead = re.split(
+        r"[,·]|\s+(?:시리즈\s?[A-E]|Series\s?[A-E]|투자\s*유치|투자유치|프리\s?A|Pre-?A)",
+        title,
+        maxsplit=1,
+        flags=re.IGNORECASE,
+    )[0]
     lead = lead.strip(" .,:;()[]'\"‘’“”")
     if 2 <= len(lead) <= 30 and " " not in lead:
         value = _canonical_company_name(lead)
         if value and value not in FUNDING_NON_SUBJECTS and _is_meaningful_company(value):
             return value
     return ""
+
+
+def _funding_investor_context(company: str, title: str) -> bool:
+    normalized_title = _normalize(title)
+    variants = CANONICAL_ENTITY_ALIASES.get(company, (company,))
+    for variant in variants:
+        normalized_variant = _normalize(variant)
+        if any(
+            marker in normalized_title
+            for marker in (
+                normalized_variant + "서",
+                normalized_variant + "에서",
+                normalized_variant + "로부터",
+                normalized_variant + "주도",
+                normalized_variant + "참여",
+            )
+        ):
+            return True
+    return False
 
 
 def _canonical_entities(item: ClassifiedItem, normalized: str) -> list[str]:

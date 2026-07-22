@@ -10,8 +10,13 @@ from unittest.mock import patch
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries
 from newsclipper.dart_details import extract_dart_transaction_detail
-from newsclipper.event_history import baseline_observed_events, evaluate_event_history, history_event_id
-from newsclipper.issues import cluster_items, issue_key
+from newsclipper.event_history import (
+    LEGACY_EVENT_IDS_BY_CURRENT_ID,
+    baseline_observed_events,
+    evaluate_event_history,
+    history_event_id,
+)
+from newsclipper.issues import cluster_event_id, cluster_items, issue_key
 from newsclipper.models import NewsItem
 from newsclipper.sources.dart import DartClient
 
@@ -149,8 +154,27 @@ class DartTransactionDetailTest(unittest.TestCase):
         self.assertEqual(detail["transaction_type"], "merger")
         self.assertEqual(
             {_company.replace(" ", "") for _company in detail["transaction_parties"]},
-            {"파라택시스코리아", "파라택시스이더리움주식회사"},
+            {"파라택시스코리아", "파라택시스이더리움"},
         )
+
+    def test_role_cells_are_not_mistaken_for_parties_and_legal_suffixes_match(self) -> None:
+        document = """
+        <TABLE>
+          <TR><TD>양수인</TD><TD>대표이사 홍길동</TD><TD>파라택시스 이더리움(주)</TD></TR>
+          <TR><TD>양도인</TD><TD>양수인</TD><TD>주식회사 파라택시스 코리아</TD></TR>
+        </TABLE>
+        """
+
+        detail = extract_dart_transaction_detail(
+            document,
+            corp_name="파라택시스 코리아 주식회사",
+            report_name="최대주주변경을수반하는주식양수도계약체결",
+        )
+
+        self.assertEqual(detail["transaction_parties"][0], "파라택시스 코리아")
+        self.assertIn("파라택시스 이더리움", detail["transaction_parties"])
+        self.assertNotIn("대표이사", detail["transaction_parties"])
+        self.assertNotIn("양수인", detail["transaction_parties"])
 
     def test_dart_client_attaches_enriched_parties_to_item_metadata(self) -> None:
         list_payload = json.dumps(
@@ -236,6 +260,135 @@ class StructuredEventIdentityTest(unittest.TestCase):
         self.assertEqual(issue_key(news), issue_key(dart))
         self.assertEqual(len(clusters[0].items), 2)
 
+    def test_actual_samsung_followup_prefers_curated_identity_over_weak_tender_text(self) -> None:
+        item = _classified(
+            _item(
+                "삼성바이오, 비만약 펩타이드 시장 진출…2조7000억 폴리펩타이드 인수",
+                "폴리펩타이드 인수와 함께 공개매수 절차를 병행한다.",
+            )
+        )
+
+        event_id = history_event_id(cluster_items([item])[0])
+
+        self.assertEqual(event_id, "event:alias:삼성바이오폴리펩타이드|acquisition")
+        self.assertNotIn("인수와", event_id)
+
+    def test_actual_gabia_followups_share_the_target_identity(self) -> None:
+        titles = [
+            "[김광현의 기업살롱] 가비아, 사모펀드 백기사 끌어들여 공개매수에 상한가",
+            "가비아 상폐 공개매수 '동일가'의 착시…여전히 남아있는 이해상충",
+            '가비아 2대주주 미리캐피털 "맥쿼리 공개매수가 저평가…6만6200원까지"',
+            "가비아 상폐 흔드는 행동주의…2대주주 미리캐피탈도 '제동'",
+        ]
+        classified = [
+            _classified(_item(title, "가비아 공개매수와 자진상장폐지 관련 후속 보도"))
+            for title in titles
+        ]
+
+        clusters = cluster_items(classified)
+
+        self.assertEqual(len(clusters), 1)
+        self.assertEqual(cluster_event_id(clusters[0]), "event:ownership-transfer:가비아")
+        item_event_ids = {cluster_event_id([item]) for item in classified}
+        for forbidden in ("끌어들여", "인수와", "상폐", "맥쿼리"):
+            self.assertNotIn(f"event:ownership-transfer:{forbidden}", item_event_ids)
+
+    def test_gs_seocho_tower_spacing_variants_form_one_event(self) -> None:
+        items = [
+            _classified(_item("GS건설 서초타워 매각 본격화…젠스타메이트·에스원 주관 [시그널]")),
+            _classified(_item("GS건설서초타워 매물로…용적률 최대 800% 개발 가능성")),
+        ]
+
+        clusters = cluster_items(items)
+
+        self.assertEqual(len(clusters), 1)
+        self.assertEqual(
+            history_event_id(clusters[0]),
+            "event:alias:gs건설서초타워|acquisition",
+        )
+
+    def test_dl_cariflex_sale_keeps_legacy_sent_identity(self) -> None:
+        item = _classified(
+            _item("DL그룹, 21% 이익률 카리플렉스 매물로...이해욱, 여천NCC 방어할 현금")
+        )
+
+        event_id = history_event_id(cluster_items([item])[0])
+
+        self.assertEqual(event_id, "event:alias:dl그룹카리플렉스|acquisition")
+        self.assertIn(
+            "event:deal:dl그룹|카리플렉스|acquisition",
+            LEGACY_EVENT_IDS_BY_CURRENT_ID[event_id],
+        )
+
+    def test_actual_acquisition_headlines_use_verified_transaction_aliases(self) -> None:
+        cases = [
+            (
+                "[GAM] 템퍼스 AI ① 15억달러에 퍼스날리스 전격 인수",
+                "event:alias:템퍼스퍼스날리스|acquisition",
+            ),
+            (
+                "넷플릭스, 벤 애플렉 AI 스타트업 인터포지티브 5억8700만 달러에 인수",
+                "event:alias:넷플릭스인터포지티브|acquisition",
+            ),
+            (
+                "인텔렉추얼데이터 프론테오 코리아 인수, 이디스커버리 전문 기업 부상",
+                "event:alias:인텔렉추얼데이터프론테오코리아|acquisition",
+            ),
+            (
+                "IBK캐피탈-팍스톤, 기업승계 전문펀드 첫 투자처로 ‘씨엠디기술단’ 낙점",
+                "event:alias:팍스톤씨엠디기술단|acquisition",
+            ),
+        ]
+
+        for title, expected in cases:
+            with self.subTest(title=title):
+                event_id = history_event_id(cluster_items([_classified(_item(title))])[0])
+                self.assertEqual(event_id, expected)
+
+    def test_funding_identity_prefers_investee_over_investor(self) -> None:
+        cases = [
+            (
+                "전기이륜차 구독 '바드림', 액스벤처스서 5억 프리A 투자유치",
+                "event:funding:바드림:round:pre-a",
+            ),
+            (
+                "'바이오항공유 원료' 그린다, 49억 프리 A2 투자 유치",
+                "event:funding:그린다:round:pre-a",
+            ),
+        ]
+
+        for title, expected in cases:
+            with self.subTest(title=title):
+                cluster = cluster_items([_classified(_item(title))])[0]
+                self.assertEqual(history_event_id(cluster), expected)
+
+    def test_actual_dts_ipo_headlines_form_one_issuer_event(self) -> None:
+        titles = [
+            "[디티에스 IPO] 공모 속도 조절한다...상반기 실적 확인",
+            "디티에스, 코스닥 상장 예비심사 통과",
+            "다산그룹 계열 디티에스, 코스닥 상장 예비심사 통과",
+            "다산그룹 계열사 디티에스, 코스닥 상장 예비심사 승인",
+        ]
+        classified = [_classified(_item(title)) for title in titles]
+
+        clusters = cluster_items(classified)
+
+        self.assertEqual(len(clusters), 1)
+        self.assertEqual(history_event_id(clusters[0]), "event:capital-market:디티에스:ipo")
+
+    def test_multi_issuer_ipo_roundup_does_not_bridge_distinct_issuers(self) -> None:
+        dts = _classified(_item("디티에스, 코스닥 상장 예비심사 통과"))
+        duksan = _classified(_item("덕산넵코어스, 코스닥 상장예비심사 통과"))
+        roundup = _classified(
+            _item("대신증권, 중복상장 덕산넵코어스·디티에스 승인에 IPO 병목 해소")
+        )
+
+        clusters = cluster_items([dts, duksan, roundup])
+
+        self.assertFalse(
+            any(dts in cluster.items and duksan in cluster.items for cluster in clusters)
+        )
+
     def test_bilateral_merger_filings_form_one_stable_event(self) -> None:
         parties = ["파라택시스코리아", "파라택시스이더리움"]
         filings = [
@@ -259,6 +412,31 @@ class StructuredEventIdentityTest(unittest.TestCase):
             history_event_id(cluster[0]),
             "event:deal:파라택시스이더리움|파라택시스코리아|merger",
         )
+
+    def test_structured_party_legal_suffix_and_role_words_do_not_churn_identity(self) -> None:
+        item = _classified(
+            _item(
+                "파라택시스코리아 - [기재정정]주요사항보고서(회사합병결정)",
+                "주요사항보고서(회사합병결정)",
+                origin="dart",
+                metadata={
+                    "transaction_type": "merger",
+                    "transaction_parties": [
+                        "파라택시스 코리아 주식회사",
+                        "파라택시스 이더리움(주)",
+                        "대표이사",
+                    ],
+                },
+            )
+        )
+
+        event_id = history_event_id(cluster_items([item])[0])
+
+        self.assertEqual(
+            event_id,
+            "event:deal:파라택시스이더리움|파라택시스코리아|merger",
+        )
+        self.assertNotIn("대표이사", event_id)
 
     def test_exchange_roundup_is_supporting_link_for_company_ipo(self) -> None:
         roundup = _classified(
