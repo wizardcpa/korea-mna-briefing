@@ -1,0 +1,575 @@
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Any
+
+from newsclipper.dedupe import canonical_article_url_key
+from newsclipper.event_history import history_event_id
+from newsclipper.issues import IssueCluster, cluster_items, issue_debug
+from newsclipper.item_quality import representative_sort_key
+from newsclipper.models import ClassifiedItem
+
+
+TITLE_TOKEN_RE = re.compile(r"[가-힣A-Za-z0-9&]+")
+TITLE_TOKEN_STOPWORDS = {
+    "관련",
+    "거래",
+    "단독",
+    "매각",
+    "인수",
+    "합병",
+    "추진",
+    "진행",
+    "결정",
+    "완료",
+    "공개매수",
+    "투자",
+    "투자유치",
+    "ipo",
+    "m&a",
+}
+
+
+@dataclass(slots=True)
+class DailyPreflightResult:
+    items: list[ClassifiedItem]
+    diagnostics: dict[str, Any]
+
+
+def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
+    """Apply conservative, same-delivery safety checks.
+
+    Only exact canonical-URL duplicates are removed here.  Event clusters with
+    the same trusted history ID are recorded as one delivery-card group; the
+    Telegram renderer also coalesces trusted history IDs while preserving
+    supporting links.  A remaining high-confidence URL-fallback duplicate
+    group fails closed: only its strongest card remains eligible for delivery,
+    and the withheld cards are recorded in diagnostics.
+    """
+
+    canonical_items, url_groups = _dedupe_canonical_urls(items)
+    clusters = cluster_items(canonical_items)
+    history_groups = _duplicate_history_event_groups(clusters)
+    fallback_candidates = _fallback_duplicate_candidates(clusters)
+    retained_items, withheld_groups = _withhold_fallback_duplicate_clusters(
+        canonical_items,
+        clusters,
+        fallback_candidates,
+    )
+    stage_conflicts = _title_stage_conflicts(retained_items)
+
+    diagnostics: dict[str, Any] = {
+        "status": "withheld" if withheld_groups else "warnings" if stage_conflicts else "ok",
+        "input_items": len(items),
+        "output_items": len(retained_items),
+        "canonical_url_duplicates_collapsed": sum(
+            int(group["duplicate_count"]) for group in url_groups
+        ),
+        "canonical_url_duplicate_groups": url_groups,
+        "history_event_card_groups_coalesced": sum(
+            int(group["cluster_count"]) - 1 for group in history_groups
+        ),
+        "history_event_duplicate_groups": history_groups,
+        "article_fallback_duplicate_candidate_count": len(fallback_candidates),
+        "article_fallback_duplicate_candidates": [
+            {
+                key: value
+                for key, value in candidate.items()
+                if not key.startswith("_")
+            }
+            for candidate in fallback_candidates[:30]
+        ],
+        "fallback_duplicate_groups_withheld": withheld_groups,
+        "fallback_duplicate_items_withheld": sum(
+            int(group["withheld_item_count"]) for group in withheld_groups
+        ),
+        "title_stage_conflicts": stage_conflicts,
+    }
+    return DailyPreflightResult(items=retained_items, diagnostics=diagnostics)
+
+
+def coalesce_history_event_clusters(
+    items_or_clusters: list[ClassifiedItem] | list[IssueCluster],
+) -> list[IssueCluster]:
+    """Return one presentation cluster per trusted history event ID.
+
+    Every member is retained so the winning card can still expose supporting
+    news and DART links.  This is intentionally a presentation operation; it
+    does not rewrite the event ledger or silently equate different article
+    fallback IDs.
+    """
+
+    if not items_or_clusters:
+        return []
+    first = items_or_clusters[0]
+    clusters = (
+        list(items_or_clusters)
+        if isinstance(first, IssueCluster)
+        else cluster_items(list(items_or_clusters))
+    )
+
+    grouped: dict[str, list[ClassifiedItem]] = {}
+    order: list[str] = []
+    for cluster in clusters:
+        event_id = history_event_id(cluster)
+        if event_id not in grouped:
+            grouped[event_id] = []
+            order.append(event_id)
+        known_objects = {id(item) for item in grouped[event_id]}
+        grouped[event_id].extend(
+            item for item in cluster.items if id(item) not in known_objects
+        )
+
+    result: list[IssueCluster] = []
+    for event_id in order:
+        members = grouped[event_id]
+        representative = max(members, key=representative_sort_key)
+        result.append(
+            IssueCluster(
+                key=event_id,
+                representative=representative,
+                items=members,
+            )
+        )
+    return result
+
+
+def canonical_article_url(value: str) -> str:
+    """Return a comparison key that ignores presentation and tracking noise."""
+
+    return canonical_article_url_key(value)
+
+
+def _dedupe_canonical_urls(
+    items: list[ClassifiedItem],
+) -> tuple[list[ClassifiedItem], list[dict[str, Any]]]:
+    groups: dict[str, list[tuple[int, ClassifiedItem]]] = {}
+    passthrough: list[tuple[int, ClassifiedItem]] = []
+    for index, item in enumerate(items):
+        key = canonical_article_url(item.item.url)
+        if not key:
+            passthrough.append((index, item))
+            continue
+        groups.setdefault(key, []).append((index, item))
+
+    retained: list[tuple[int, ClassifiedItem]] = list(passthrough)
+    diagnostics: list[dict[str, Any]] = []
+    for key, members in groups.items():
+        representative_index, representative = max(
+            members,
+            key=lambda value: (representative_sort_key(value[1]), -value[0]),
+        )
+        retained.append((min(index for index, _item in members), representative))
+        if len(members) <= 1:
+            continue
+        diagnostics.append(
+            {
+                "canonical_url": key,
+                "duplicate_count": len(members) - 1,
+                "representative_title": representative.item.title,
+                "sources": sorted(
+                    {
+                        member.item.source
+                        for _index, member in members
+                        if member.item.source.strip()
+                    }
+                ),
+            }
+        )
+
+    retained.sort(key=lambda value: value[0])
+    diagnostics.sort(key=lambda value: str(value["canonical_url"]))
+    return [item for _index, item in retained], diagnostics
+
+
+def _duplicate_history_event_groups(
+    clusters: list[IssueCluster],
+) -> list[dict[str, Any]]:
+    grouped: dict[str, list[IssueCluster]] = {}
+    for cluster in clusters:
+        grouped.setdefault(history_event_id(cluster), []).append(cluster)
+
+    diagnostics: list[dict[str, Any]] = []
+    for event_id, members in grouped.items():
+        if len(members) <= 1:
+            continue
+        diagnostics.append(
+            {
+                "event_id": event_id,
+                "cluster_count": len(members),
+                "item_count": sum(len(cluster.items) for cluster in members),
+                "titles": sorted(
+                    {cluster.representative.item.title for cluster in members}
+                ),
+            }
+        )
+    diagnostics.sort(key=lambda value: str(value["event_id"]))
+    return diagnostics
+
+
+def _fallback_duplicate_candidates(
+    clusters: list[IssueCluster],
+) -> list[dict[str, Any]]:
+    candidates: list[dict[str, Any]] = []
+    for left_index, left in enumerate(clusters):
+        left_id = history_event_id(left)
+        left_debug = issue_debug(left.representative)
+        for right_index in range(left_index + 1, len(clusters)):
+            right = clusters[right_index]
+            right_id = history_event_id(right)
+            if not (
+                left_id.startswith("event:article:")
+                or right_id.startswith("event:article:")
+            ):
+                continue
+            if left_id == right_id:
+                continue
+            right_debug = issue_debug(right.representative)
+            reason = _fallback_candidate_reason(
+                left,
+                right,
+                left_debug=left_debug,
+                right_debug=right_debug,
+            )
+            if not reason:
+                continue
+            candidates.append(
+                {
+                    "reason": reason,
+                    "_left_index": left_index,
+                    "_right_index": right_index,
+                    "event_ids": sorted([left_id, right_id]),
+                    "titles": sorted(
+                        [
+                            left.representative.item.title,
+                            right.representative.item.title,
+                        ]
+                    ),
+                }
+            )
+    candidates.sort(
+        key=lambda value: (
+            str(value["reason"]),
+            tuple(value["event_ids"]),
+        )
+    )
+    return candidates
+
+
+def _withhold_fallback_duplicate_clusters(
+    items: list[ClassifiedItem],
+    clusters: list[IssueCluster],
+    candidates: list[dict[str, Any]],
+) -> tuple[list[ClassifiedItem], list[dict[str, Any]]]:
+    """Fail closed for unresolved same-delivery duplicate candidates.
+
+    One strongest cluster is retained for each connected candidate group.  The
+    other cards are withheld from delivery rather than allowing a known
+    duplicate warning to pass through unchanged.
+    """
+
+    if not candidates:
+        return items, []
+
+    parents = list(range(len(clusters)))
+
+    def find(index: int) -> int:
+        while parents[index] != index:
+            parents[index] = parents[parents[index]]
+            index = parents[index]
+        return index
+
+    def union(left: int, right: int) -> None:
+        left_root = find(left)
+        right_root = find(right)
+        if left_root != right_root:
+            parents[max(left_root, right_root)] = min(left_root, right_root)
+
+    involved: set[int] = set()
+    for candidate in candidates:
+        left_index = int(candidate["_left_index"])
+        right_index = int(candidate["_right_index"])
+        involved.update((left_index, right_index))
+        union(left_index, right_index)
+
+    components: dict[int, list[int]] = {}
+    for index in sorted(involved):
+        components.setdefault(find(index), []).append(index)
+
+    withheld_item_ids: set[int] = set()
+    diagnostics: list[dict[str, Any]] = []
+    for indexes in components.values():
+        winner_index = max(
+            indexes,
+            key=lambda index: (
+                not history_event_id(clusters[index]).startswith("event:article:"),
+                len(clusters[index].items),
+                representative_sort_key(clusters[index].representative),
+                -index,
+            ),
+        )
+        losing_indexes = [index for index in indexes if index != winner_index]
+        withheld_members = [
+            member
+            for index in losing_indexes
+            for member in clusters[index].items
+        ]
+        withheld_item_ids.update(id(member) for member in withheld_members)
+        diagnostics.append(
+            {
+                "retained_title": clusters[winner_index].representative.item.title,
+                "withheld_titles": sorted(
+                    {member.item.title for member in withheld_members}
+                ),
+                "withheld_item_count": len(withheld_members),
+            }
+        )
+
+    diagnostics.sort(key=lambda value: str(value["retained_title"]))
+    return (
+        [item for item in items if id(item) not in withheld_item_ids],
+        diagnostics,
+    )
+
+
+def _fallback_candidate_reason(
+    left: IssueCluster,
+    right: IssueCluster,
+    *,
+    left_debug: dict[str, object],
+    right_debug: dict[str, object],
+) -> str:
+    left_entities = {
+        str(value)
+        for value in left_debug.get("canonical_entities", [])
+        if str(value).strip()
+    }
+    right_entities = {
+        str(value)
+        for value in right_debug.get("canonical_entities", [])
+        if str(value).strip()
+    }
+    shared_entities = sorted(left_entities.intersection(right_entities))
+    left_action = str(left_debug.get("action") or "")
+    right_action = str(right_debug.get("action") or "")
+    compatible_action = _compatible_action(left_action, right_action)
+
+    left_tokens = _title_tokens(left.representative.item.title)
+    right_tokens = _title_tokens(right.representative.item.title)
+    overlap = left_tokens.intersection(right_tokens)
+    union = left_tokens.union(right_tokens)
+    similarity = len(overlap) / max(len(union), 1)
+
+    if len(shared_entities) >= 2 and compatible_action:
+        return "shared-entity-and-action:" + "|".join(shared_entities[:3])
+    if (
+        shared_entities
+        and compatible_action
+        and len(overlap) >= 2
+        and similarity >= 0.35
+    ):
+        return "shared-entity-title-match:" + "|".join(shared_entities[:3])
+    if compatible_action and len(overlap) >= 4 and similarity >= 0.55:
+        return "high-title-similarity:" + "|".join(sorted(overlap)[:4])
+    if _matching_related_dart_filing_signature(left, right):
+        return "related-dart-filing-signature"
+    return ""
+
+
+def _compatible_action(left: str, right: str) -> bool:
+    if not left or not right:
+        return False
+    if left == right:
+        return True
+    ownership = {
+        "acquisition",
+        "control-transfer",
+        "failed-deal",
+        "sale-process",
+        "take-private",
+    }
+    return left in ownership and right in ownership
+
+
+def _title_tokens(value: str) -> set[str]:
+    result: set[str] = set()
+    for raw_token in TITLE_TOKEN_RE.findall(value):
+        token = raw_token.lower()
+        if len(token) >= 4 and token.endswith(("에게", "에서", "으로")):
+            token = token[:-2]
+        elif len(token) >= 3 and token.endswith(
+            ("은", "는", "이", "가", "을", "를", "의", "에", "와", "과")
+        ):
+            token = token[:-1]
+        if len(token) >= 2 and token not in TITLE_TOKEN_STOPWORDS:
+            result.add(token)
+    return result
+
+
+def _matching_related_dart_filing_signature(
+    left: IssueCluster,
+    right: IssueCluster,
+) -> bool:
+    left_item = left.representative.item
+    right_item = right.representative.item
+    if left_item.origin != "dart" or right_item.origin != "dart":
+        return False
+    left_issuer, left_report = _dart_title_parts(left_item.title)
+    right_issuer, right_report = _dart_title_parts(right_item.title)
+    if not left_issuer or not right_issuer or not left_report or not right_report:
+        return False
+    left_family = _dart_report_family(left_report)
+    right_family = _dart_report_family(right_report)
+    if not left_family or left_family != right_family:
+        return False
+
+    if _dart_parties_support_same_transaction(left_item.metadata, right_item.metadata):
+        return True
+
+    # DART can publish the same corrected merger once as the issuer's
+    # securities registration and once as its holding company's material
+    # event report.  Keep this title-only fallback deliberately narrow:
+    # name-prefix alone would incorrectly combine unrelated filings such as
+    # Kakao and KakaoBank.
+    return (
+        left_family == "merger"
+        and "정정" in left_report
+        and "정정" in right_report
+        and (
+            left_report == right_report
+            or _is_complementary_merger_filing_pair(left_report, right_report)
+        )
+        and _is_holding_company_issuer_pair(left_issuer, right_issuer)
+    )
+
+
+def _dart_title_parts(title: str) -> tuple[str, str]:
+    parts = re.split(r"\s*[-–—]\s*", title, maxsplit=1)
+    if len(parts) != 2:
+        return "", ""
+    issuer = re.sub(r"[^가-힣a-z0-9]", "", parts[0].lower())
+    report = re.sub(r"[^가-힣a-z0-9]", "", parts[1].lower())
+    return issuer, report
+
+
+def _dart_report_family(report: str) -> str:
+    if "합병" in report:
+        return "merger"
+    if "공개매수" in report:
+        return "tender-offer"
+    if any(
+        term in report
+        for term in (
+            "타법인주식",
+            "출자증권",
+            "주식양수도",
+            "영업양수",
+            "영업양도",
+            "최대주주변경",
+        )
+    ):
+        return "ownership-transfer"
+    return ""
+
+
+def _dart_parties_support_same_transaction(
+    left_metadata: dict[str, Any],
+    right_metadata: dict[str, Any],
+) -> bool:
+    left_parties = _normalized_dart_parties(left_metadata)
+    right_parties = _normalized_dart_parties(right_metadata)
+    return len(left_parties) >= 2 and len(right_parties) >= 2 and len(
+        left_parties.intersection(right_parties)
+    ) >= 2
+
+
+def _normalized_dart_parties(metadata: dict[str, Any]) -> set[str]:
+    raw_parties = metadata.get("transaction_parties") or []
+    if isinstance(raw_parties, str):
+        raw_parties = [raw_parties]
+    if not isinstance(raw_parties, list):
+        return set()
+    return {
+        normalized
+        for party in raw_parties
+        if (
+            normalized := re.sub(
+                r"[^가-힣a-z0-9]",
+                "",
+                str(party).lower(),
+            )
+        )
+    }
+
+
+def _is_complementary_merger_filing_pair(left_report: str, right_report: str) -> bool:
+    reports = (left_report, right_report)
+    return (
+        any("증권신고서" in report and "합병" in report for report in reports)
+        and any(
+            "주요사항보고서" in report and "회사합병결정" in report
+            for report in reports
+        )
+    )
+
+
+def _is_holding_company_issuer_pair(left_issuer: str, right_issuer: str) -> bool:
+    shorter, longer = sorted((left_issuer, right_issuer), key=len)
+    if not shorter or not longer.startswith(shorter):
+        return False
+    suffix = longer[len(shorter) :]
+    return suffix in {"홀딩스", "지주", "holdings"}
+
+
+def _title_stage_conflicts(
+    items: list[ClassifiedItem],
+) -> list[dict[str, str]]:
+    diagnostics: list[dict[str, str]] = []
+    for classified in items:
+        title = re.sub(r"\s+", " ", classified.item.title).strip()
+        normalized = title.lower()
+        reason = ""
+        if classified.stage == "확정 딜/공시" and any(
+            term in normalized
+            for term in (
+                "인수하나",
+                "인수 검토",
+                "매각 검토",
+                "저울질",
+                "가능성",
+                "금시초문",
+                "사실무근",
+                "부인",
+                "철회",
+                "취하",
+                "무산",
+                "불발",
+            )
+        ):
+            reason = "uncertain-or-negative headline classified as confirmed"
+        elif classified.stage == "진행 중 딜/매각설" and any(
+            term in normalized
+            for term in ("인수 완료", "거래 종결", "합병 완료", "합병 결정", "계약 체결")
+        ):
+            reason = "completed-or-decided headline classified as ongoing"
+        elif classified.stage == "딜 무산/후속":
+            active_terms = ("매각 검토", "인수 검토", "입찰 참여", "인수전 참전")
+            failed_terms = ("철회", "취하", "무산", "불발", "중단", "부인")
+            has_active_signal = any(term in normalized for term in active_terms) or (
+                "매각" in normalized and "저울질" in normalized
+            )
+            if has_active_signal and not any(term in normalized for term in failed_terms):
+                reason = "active-review headline classified as failed"
+
+        if not reason:
+            continue
+        diagnostics.append(
+            {
+                "title": title,
+                "stage": classified.stage,
+                "reason": reason,
+            }
+        )
+    diagnostics.sort(key=lambda value: (value["stage"], value["title"]))
+    return diagnostics

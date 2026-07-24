@@ -7,11 +7,11 @@ from pathlib import Path
 
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries, load_sources
-from newsclipper.dedupe import dedupe_items
 from newsclipper.event_history import evaluate_event_history, history_event_id
 from newsclipper.issues import IssueCluster, cluster_items, issue_debug, issue_key
 from newsclipper.item_quality import representative_quality, representative_sort_key
 from newsclipper.models import Briefing, NewsItem
+from newsclipper.preflight import coalesce_history_event_clusters, run_daily_preflight
 from newsclipper.renderers import (
     MA_TRANSACTION_SECTION,
     REGULATORY_GOVERNANCE_SECTION,
@@ -50,10 +50,15 @@ def run_pipeline(
 
     cutoff = now - timedelta(hours=since_hours)
     recent_items = [item for item in raw_items if _is_recent_item(item, cutoff)]
-    unique_items = dedupe_items(recent_items)
-    classified = [classify_item(item, queries) for item in unique_items]
+    # Keep URL variants through classification so preflight can choose the
+    # strongest representative instead of silently keeping the first source
+    # returned by a collector.
+    classified = [classify_item(item, queries) for item in recent_items]
     relevant = [item for item in classified if is_relevant(item.item, item)]
     relevant.sort(key=lambda value: (value.score, value.item.published_at or datetime.min.replace(tzinfo=timezone.utc)), reverse=True)
+    preflight = run_daily_preflight(relevant)
+    relevant = preflight.items
+    source_statuses["preflight"] = preflight.diagnostics
 
     display_event_ids: list[str] | None = None
     event_statuses: dict[str, str] = {}
@@ -210,7 +215,11 @@ def _date_from_article_url(url: str) -> date | None:
 def _select_top_items(items: list, top_count: int) -> list:
     if top_count <= 0:
         return []
-    ranked_clusters = sorted(cluster_items(items), key=_top_cluster_sort_key, reverse=True)
+    ranked_clusters = sorted(
+        coalesce_history_event_clusters(items),
+        key=_top_cluster_sort_key,
+        reverse=True,
+    )
     candidates = [_cluster_primary_item(cluster) for cluster in ranked_clusters]
     selected = []
     selected_keys: set[str] = set()

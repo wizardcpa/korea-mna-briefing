@@ -37,6 +37,8 @@ DEAL_EVENT_TERMS = {
     "우선협상대상자",
     "매각 주관사",
     "매각 추진",
+    "매각 검토",
+    "매각 저울질",
     "실사 착수",
     "본입찰",
     "예비입찰",
@@ -86,6 +88,97 @@ WEAK_REPRESENTATIVE_TERMS = {
     "상속 다툼",
     "상속세",
     "입법 오리무중",
+    "업무협약",
+    "협력체계",
+    "m&a 매칭",
+    "원스톱 지원",
+    "항소심",
+    "시세조종",
+    "회고",
+    "되짚",
+    "ipo 주관사",
+    "ipo 주간사",
+    "ipo 순위",
+    "공모주 펀드",
+    "공모주펀드",
+    "공모시장 냉기",
+    "ipo 불황",
+    "ipo 본격화",
+    "상장 재시동",
+    "속도 조절론",
+    "지배구조 리스크",
+    "흔들리는 오너십",
+}
+CONCRETE_IPO_MILESTONE_TERMS = {
+    "상장예비심사 청구",
+    "상장 예비심사 청구",
+    "상장예심 청구",
+    "상장예비심사 신청",
+    "상장 예비심사 신청",
+    "상장예심 신청",
+    "상장예비심사 통과",
+    "상장 예비심사 통과",
+    "상장예심 통과",
+    "상장예비심사를 통과",
+    "상장 예비심사를 통과",
+    "상장예심을 통과",
+    "상장예비심사 승인",
+    "상장 예비심사 승인",
+    "상장예심 승인",
+    "상장예비심사를 승인",
+    "상장 예비심사를 승인",
+    "증권신고서 제출",
+    "공모가 확정",
+    "수요예측 착수",
+    "일반청약",
+    "신규상장",
+    "상장 승인",
+    "상장일 확정",
+}
+GENERIC_IPO_REPRESENTATIVE_TERMS = {
+    "상반기 ipo",
+    "하반기 ipo",
+    "ipo도 반토막",
+    "ipo 급감",
+    "ipo 불황",
+    "ipo 시장",
+    "ipo 순위",
+    "ipo 주관사",
+    "ipo 주간사",
+    "공모시장",
+    "공모주 펀드",
+    "공모주펀드",
+    "연간 공모",
+    "ipo 본격화",
+    "ipo 시동",
+    "ipo 채비",
+    "상장 재시동",
+    "상장 채비",
+    "속도 조절론",
+}
+NON_EVENT_REPRESENTATIVE_TERMS = {
+    "인수위원회",
+    "인수위원장",
+    "인수위",
+    "m&a·인수금융",
+    "m&a 매칭",
+    "인수금융 연계",
+    "원스톱 지원",
+    "업무협약",
+    "협력체계",
+    "시세조종",
+    "항소심",
+    "지배구조 리스크",
+    "흔들리는 오너십",
+}
+DEAL_DENIAL_HEADLINE_TERMS = {
+    "금시초문",
+    "사실무근",
+    "인수설 부인",
+    "매각설 부인",
+    "합병설 부인",
+    "추진 없다",
+    "계획 없다",
 }
 SOURCE_QUALITY_BONUS = {
     "yna.co.kr": 18,
@@ -143,6 +236,10 @@ def representative_quality(item: ClassifiedItem) -> int:
         for term in ["완료", "계약 체결", "인수 계약", "인수계약", "거래 종결", "공개매수"]
     ):
         score += 12
+    if item.stage == "딜 무산/후속" and any(term in title for term in DEAL_DENIAL_HEADLINE_TERMS):
+        # A current denial is more informative than the speculative report it
+        # corrects, and should become the representative within that cluster.
+        score += 44
 
     # Prefer a headline that lets a reader identify the parties, action and
     # materiality without opening the link.  This is deliberately a modest
@@ -161,6 +258,11 @@ def representative_quality(item: ClassifiedItem) -> int:
 
     if any(term.lower() in title for term in WEAK_REPRESENTATIVE_TERMS):
         score -= 30
+    has_concrete_ipo_milestone = any(term in title for term in CONCRETE_IPO_MILESTONE_TERMS)
+    if not has_concrete_ipo_milestone and any(term in title for term in GENERIC_IPO_REPRESENTATIVE_TERMS):
+        score -= 48
+    if any(term in title for term in NON_EVENT_REPRESENTATIVE_TERMS):
+        score -= 44
     if re.search(r"\d+개사", title) and any(term in title for term in ["한국거래소", "코스닥"]):
         score -= 36
     if item.item.origin == "dart":

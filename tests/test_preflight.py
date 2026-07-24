@@ -1,0 +1,376 @@
+from __future__ import annotations
+
+import unittest
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+
+from newsclipper.issues import IssueCluster
+from newsclipper.models import ClassifiedItem, NewsItem
+from newsclipper.pipeline import _select_top_items, run_pipeline
+from newsclipper.preflight import (
+    canonical_article_url,
+    coalesce_history_event_clusters,
+    run_daily_preflight,
+)
+from newsclipper.renderers import _cluster_telegram_items
+
+
+def _classified(
+    title: str,
+    url: str,
+    *,
+    stage: str = "진행 중 딜/매각설",
+    source: str = "매체",
+    companies: list[str] | None = None,
+    score: int = 80,
+) -> ClassifiedItem:
+    return ClassifiedItem(
+        item=NewsItem(
+            title=title,
+            url=url,
+            source=source,
+            raw_snippet=title,
+            origin="naver_news",
+            metadata={"companies": companies or []},
+        ),
+        stage=stage,
+        sector="기타",
+        confidence="high",
+        score=score,
+        summary=title,
+    )
+
+
+class DailyPreflightTest(unittest.TestCase):
+    def test_canonical_url_ignores_tracking_but_preserves_article_identity(self) -> None:
+        tracked = (
+            "https://www.yna.co.kr/view/AKR20260724021200003/"
+            "?input=1195m&utm_source=naver"
+        )
+        clean = "http://yna.co.kr/view/AKR20260724021200003"
+        different = "https://yna.co.kr/view/AKR20260724021200004"
+
+        self.assertEqual(canonical_article_url(tracked), canonical_article_url(clean))
+        self.assertNotEqual(canonical_article_url(clean), canonical_article_url(different))
+
+    def test_exact_canonical_article_is_retained_once(self) -> None:
+        lower_quality = _classified(
+            "SK, SK시그넷 공개매수 추진",
+            "https://www.yna.co.kr/view/AKR20260724021200003?input=1195m",
+            source="연합뉴스",
+            score=70,
+        )
+        higher_quality = _classified(
+            "SK㈜, SK시그넷 주식 공개매수",
+            "http://yna.co.kr/view/AKR20260724021200003",
+            stage="확정 딜/공시",
+            source="연합뉴스",
+            score=95,
+        )
+
+        result = run_daily_preflight([lower_quality, higher_quality])
+
+        self.assertEqual(len(result.items), 1)
+        self.assertIs(result.items[0], higher_quality)
+        self.assertEqual(
+            result.diagnostics["canonical_url_duplicates_collapsed"],
+            1,
+        )
+        self.assertEqual(
+            result.diagnostics["canonical_url_duplicate_groups"][0]["sources"],
+            ["연합뉴스"],
+        )
+
+    def test_pipeline_reaches_preflight_with_all_url_variants(self) -> None:
+        lower_quality = NewsItem(
+            title="SK, SK시그넷 공개매수 추진 가능성",
+            url="https://www.yna.co.kr/view/AKR20260724021200003?input=1195m",
+            source="연합뉴스",
+            raw_snippet="공개매수를 추진할 수 있다는 관측이다.",
+            origin="naver_news",
+        )
+        higher_quality = NewsItem(
+            title="SK㈜, SK시그넷 주식 공개매수 결정",
+            url="http://yna.co.kr/view/AKR20260724021200003",
+            source="연합뉴스",
+            raw_snippet="SK가 SK시그넷 공개매수를 결정했다.",
+            origin="naver_news",
+        )
+
+        with tempfile.TemporaryDirectory() as directory, patch(
+            "newsclipper.pipeline.sample_items",
+            return_value=[lower_quality, higher_quality],
+        ):
+            briefing, _outputs = run_pipeline("sample", Path(directory))
+
+        self.assertEqual(len(briefing.items), 1)
+        self.assertEqual(
+            briefing.items[0].item.title,
+            higher_quality.title,
+        )
+        self.assertEqual(
+            briefing.source_statuses["preflight"][
+                "canonical_url_duplicates_collapsed"
+            ],
+            1,
+        )
+
+    def test_july24_failed_stage_contradiction_is_reported(self) -> None:
+        item = _classified(
+            "라포랩스, '산지 직송 식품 플랫폼' 팔도감 매각 '저울질'",
+            "https://www.bloter.net/news/articleView.html?idxno=668711",
+            stage="딜 무산/후속",
+            companies=["라포랩스", "팔도감"],
+        )
+
+        result = run_daily_preflight([item])
+
+        conflicts = result.diagnostics["title_stage_conflicts"]
+        self.assertEqual(len(conflicts), 1)
+        self.assertEqual(conflicts[0]["stage"], "딜 무산/후속")
+        self.assertIn("active-review", conflicts[0]["reason"])
+        self.assertEqual(result.diagnostics["status"], "warnings")
+
+    def test_url_fallback_same_subject_fails_closed_to_one_delivery_item(self) -> None:
+        first = _classified(
+            "딥서치 넥스트증권 공동금융 협력 인수 추진",
+            "https://www.newspim.com/news/view/20260723000820",
+        )
+        second = _classified(
+            "딥서치 넥스트증권 공동금융 협력 매각 검토",
+            "https://www.sentv.co.kr/article/view/sentv202607220152",
+            stage="지배구조/승계",
+        )
+
+        result = run_daily_preflight([first, second])
+
+        self.assertEqual(len(result.items), 1)
+        candidates = result.diagnostics["article_fallback_duplicate_candidates"]
+        self.assertGreaterEqual(len(candidates), 1)
+        self.assertTrue(
+            any("딥서치" in candidate["reason"] for candidate in candidates)
+        )
+        self.assertEqual(
+            result.diagnostics["fallback_duplicate_items_withheld"],
+            1,
+        )
+        self.assertEqual(result.diagnostics["status"], "withheld")
+
+    def test_same_buyer_different_targets_are_not_withheld(self) -> None:
+        alpha = _classified(
+            "삼성, 알파 인수 추진",
+            "https://news.example.com/alpha",
+            companies=["삼성", "알파"],
+        )
+        beta = _classified(
+            "삼성, 베타 인수 추진",
+            "https://news.example.com/beta",
+            companies=["삼성", "베타"],
+        )
+
+        result = run_daily_preflight([alpha, beta])
+
+        self.assertEqual(len(result.items), 2)
+        self.assertEqual(
+            result.diagnostics["fallback_duplicate_items_withheld"],
+            0,
+        )
+
+    def test_related_dart_correction_cards_fail_closed_to_one(self) -> None:
+        humax = _classified(
+            "휴맥스 - [기재정정]증권신고서(합병)",
+            "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=1",
+            stage="확정 딜/공시",
+            source="OpenDART",
+        )
+        holdings = _classified(
+            "휴맥스홀딩스 - [기재정정]주요사항보고서(회사합병결정)",
+            "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=2",
+            stage="확정 딜/공시",
+            source="OpenDART",
+        )
+        humax.item.origin = "dart"
+        holdings.item.origin = "dart"
+
+        result = run_daily_preflight([humax, holdings])
+
+        self.assertEqual(len(result.items), 1)
+        self.assertEqual(
+            result.diagnostics["fallback_duplicate_items_withheld"],
+            1,
+        )
+
+    def test_name_prefix_alone_does_not_withhold_separate_dart_filings(self) -> None:
+        parent = _classified(
+            "카카오 - [기재정정]주요사항보고서(회사합병결정)",
+            "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=5",
+            stage="확정 딜/공시",
+            source="OpenDART",
+        )
+        subsidiary = _classified(
+            "카카오뱅크 - [기재정정]주요사항보고서(회사합병결정)",
+            "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=6",
+            stage="확정 딜/공시",
+            source="OpenDART",
+        )
+        parent.item.origin = "dart"
+        subsidiary.item.origin = "dart"
+
+        result = run_daily_preflight([parent, subsidiary])
+
+        self.assertEqual(len(result.items), 2)
+        self.assertEqual(
+            result.diagnostics["fallback_duplicate_items_withheld"],
+            0,
+        )
+
+    def test_corrected_merger_reports_from_issuer_and_holdings_fail_closed(self) -> None:
+        issuer = _classified(
+            "휴맥스 - [기재정정]주요사항보고서(회사합병결정)",
+            "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=9",
+            stage="확정 딜/공시",
+            source="OpenDART",
+        )
+        holdings = _classified(
+            "휴맥스홀딩스 - [기재정정]주요사항보고서(회사합병결정)",
+            "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=10",
+            stage="확정 딜/공시",
+            source="OpenDART",
+        )
+        issuer.item.origin = "dart"
+        holdings.item.origin = "dart"
+
+        result = run_daily_preflight([issuer, holdings])
+
+        self.assertEqual(len(result.items), 1)
+
+    def test_matching_structured_parties_can_coalesce_related_dart_filings(self) -> None:
+        first = _classified(
+            "알파 - [기재정정]증권신고서(합병)",
+            "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=7",
+            stage="확정 딜/공시",
+            source="OpenDART",
+        )
+        second = _classified(
+            "베타 - [기재정정]주요사항보고서(회사합병결정)",
+            "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=8",
+            stage="확정 딜/공시",
+            source="OpenDART",
+        )
+        first.item.origin = "dart"
+        second.item.origin = "dart"
+        first.item.metadata["transaction_parties"] = ["알파", "베타"]
+        second.item.metadata["transaction_parties"] = ["베타", "알파"]
+
+        result = run_daily_preflight([first, second])
+
+        self.assertEqual(len(_cluster_telegram_items(result.items)), 1)
+
+    def test_unrelated_dart_issuers_with_same_report_name_remain_separate(self) -> None:
+        alpha = _classified(
+            "알파 - [기재정정]주요사항보고서(회사합병결정)",
+            "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=3",
+            stage="확정 딜/공시",
+            source="OpenDART",
+        )
+        beta = _classified(
+            "베타 - [기재정정]주요사항보고서(회사합병결정)",
+            "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=4",
+            stage="확정 딜/공시",
+            source="OpenDART",
+        )
+        alpha.item.origin = "dart"
+        beta.item.origin = "dart"
+
+        result = run_daily_preflight([alpha, beta])
+
+        self.assertEqual(len(result.items), 2)
+
+    def test_dart_receipt_query_is_not_removed_as_tracking(self) -> None:
+        first = canonical_article_url(
+            "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260724000001"
+        )
+        second = canonical_article_url(
+            "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260724000003"
+        )
+
+        self.assertNotEqual(first, second)
+
+    def test_identical_history_event_clusters_become_one_card_with_all_links(self) -> None:
+        primary = _classified(
+            "동아쏘시오홀딩스, 동아제약 흡수합병 결정",
+            "https://news.example.com/donga",
+            stage="확정 딜/공시",
+            source="뉴스",
+            score=95,
+        )
+        filing = _classified(
+            "동아쏘시오홀딩스 - 주요사항보고서(회사합병결정)",
+            "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260723000549",
+            stage="확정 딜/공시",
+            source="OpenDART",
+            score=90,
+        )
+        filing.item.origin = "dart"
+        clusters = [
+            IssueCluster(key="news", representative=primary, items=[primary]),
+            IssueCluster(key="dart", representative=filing, items=[filing]),
+        ]
+
+        with patch(
+            "newsclipper.preflight.history_event_id",
+            return_value="event:deal:동아쏘시오홀딩스|동아제약|merger",
+        ), patch("newsclipper.preflight.cluster_items", return_value=clusters):
+            result = coalesce_history_event_clusters(clusters)
+            renderer_result = _cluster_telegram_items([primary, filing])
+
+        self.assertEqual(len(result), 1)
+        self.assertIs(result[0].representative, primary)
+        self.assertEqual(result[0].items, [primary, filing])
+        self.assertEqual(len(renderer_result), 1)
+        self.assertEqual(renderer_result[0].items, [primary, filing])
+
+    def test_duplicate_event_does_not_consume_two_core_slots(self) -> None:
+        first = _classified(
+            "첫 거래 본문",
+            "https://news.example.com/deal-a",
+            stage="확정 딜/공시",
+            score=100,
+        )
+        same_event = _classified(
+            "첫 거래 공시",
+            "https://dart.example.com/deal-a",
+            stage="확정 딜/공시",
+            score=99,
+        )
+        second_event = _classified(
+            "두 번째 거래",
+            "https://news.example.com/deal-b",
+            stage="확정 딜/공시",
+            score=90,
+        )
+        clusters = [
+            IssueCluster(key="a-news", representative=first, items=[first]),
+            IssueCluster(key="a-dart", representative=same_event, items=[same_event]),
+            IssueCluster(key="b", representative=second_event, items=[second_event]),
+        ]
+
+        def event_id(cluster: IssueCluster) -> str:
+            if cluster.representative in (first, same_event):
+                return "event:deal:first|target|acquisition"
+            return "event:deal:second|target|acquisition"
+
+        with patch("newsclipper.preflight.cluster_items", return_value=clusters), patch(
+            "newsclipper.preflight.history_event_id",
+            side_effect=event_id,
+        ):
+            selected = _select_top_items([first, same_event, second_event], 2)
+
+        self.assertEqual(len(selected), 2)
+        self.assertIn(first, selected)
+        self.assertIn(second_event, selected)
+
+
+if __name__ == "__main__":
+    unittest.main()

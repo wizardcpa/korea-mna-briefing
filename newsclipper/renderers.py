@@ -11,9 +11,10 @@ from urllib.parse import urlsplit
 
 from newsclipper.company_extractor import clean_company_candidate, extract_companies
 from newsclipper.event_history import history_event_id
-from newsclipper.issues import IssueCluster, canonical_company_name, cluster_items, issue_debug
+from newsclipper.issues import IssueCluster, canonical_company_name, issue_debug
 from newsclipper.item_quality import representative_sort_key
 from newsclipper.models import Briefing, ClassifiedItem
+from newsclipper.preflight import coalesce_history_event_clusters
 
 
 CROSS_BORDER_SECTION = "해외 PE/크로스보더"
@@ -706,7 +707,9 @@ def _telegram_filing_label(item: ClassifiedItem) -> str:
 
 
 def _cluster_telegram_items(items: list[ClassifiedItem]) -> list[IssueCluster]:
-    return cluster_items(items)
+    # Preflight's trusted history identity is the final same-delivery card
+    # boundary.  Keep every supporting article/filing inside that one card.
+    return coalesce_history_event_clusters(items)
 
 
 def _visible_telegram_clusters(
@@ -1264,6 +1267,52 @@ def _safe_telegram_url(url: str) -> str:
 def _transaction_status_label(item: ClassifiedItem) -> str:
     title = item.item.title.lower()
     text = f"{item.item.title} {item.item.raw_snippet}".lower()
+    if any(term in title for term in ("정정신고서제출요구", "정정명령부과")):
+        return "보완 요구"
+    if item.item.origin == "dart" and any(
+        term in title for term in ("[기재정정]", "[첨부정정]", "[정정]")
+    ):
+        return "정정 공시"
+    if "거래 소송 판결" in item.tags:
+        return "소송 판결"
+    if (
+        re.search(
+            r"(?:합병|인수|매각|거래|공개매수).{0,12}(?:무효소송|취소소송|가처분|소송)",
+            title,
+        )
+        and any(
+            term in title
+            for term in ("기각", "인용", "각하", "판결", "선고", "승소", "패소")
+        )
+    ):
+        return "소송 판결"
+    if any(
+        term in title
+        for term in (
+            "금시초문",
+            "사실무근",
+            "검토한 바 없다",
+            "논의한 바 없다",
+            "인수설 부인",
+            "매각설 부인",
+            "합병설 부인",
+        )
+    ):
+        if "인수" in title:
+            return "인수설 부인"
+        if "매각" in title:
+            return "매각설 부인"
+        if "합병" in title:
+            return "합병설 부인"
+        return "거래설 부인"
+    if "매각" in title and any(
+        term in title for term in ("저울질", "매각 검토", "매각을 검토")
+    ):
+        return "매각 검토"
+    if "매각설" in title and not any(
+        term in title for term in ("추진", "본입찰", "예비입찰", "우선협상")
+    ):
+        return "매각설"
     if "인수" in title and "밑그림" in title:
         return "인수 검토"
     if "법원" in title and any(term in title for term in ["급제동", "절차 중단", "일시 중단"]):
@@ -1286,7 +1335,7 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
         ("실사", ["실사 착수", "실사 돌입", "본실사"]),
         ("매각 MOU", ["매각 mou", "매각 양해각서"]),
         ("회생매각", ["공개 m&a", "공개매각", "스토킹호스"]),
-        ("매각 추진", ["매각 추진", "매각 검토", "매각설"]),
+        ("매각 추진", ["매각 추진"]),
         ("인수 추진", ["인수 추진", "인수 검토", "인수전"]),
         ("합병 결정", ["합병 결정", "회사합병결정", "흡수합병"]),
         ("경영권 양수도", ["최대주주변경을수반", "경영권 양수도"]),

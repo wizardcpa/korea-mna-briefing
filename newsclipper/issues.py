@@ -12,6 +12,7 @@ from newsclipper.models import ClassifiedItem
 
 TOKEN_RE = re.compile(r"[가-힣A-Za-z0-9&]+")
 GENERIC_TOKENS = {
+    "eu",
     "관련",
     "추가",
     "변수",
@@ -64,6 +65,7 @@ GENERIC_TOKENS = {
     "불허",
     "승계",
     "지배구조",
+    "지배구조와",
     "오너",
     "후계자",
     "상속",
@@ -143,6 +145,7 @@ GENERIC_TOKENS = {
     "거래재개냐",
 }
 GENERIC_COMPANY_TOKENS = {
+    "eu",
     "시장",
     "정부",
     "업계",
@@ -168,6 +171,7 @@ GENERIC_COMPANY_TOKENS = {
     "사업자의",
     "쟁점",
     "높아지",
+    "지배구조와",
     "주가",
     "주가조작",
     "이어",
@@ -255,6 +259,13 @@ GENERIC_COMPANY_TOKENS = {
     "코스피",
     "금융위원회",
     "금융감독원",
+    "없이",
+    "매칭부터",
+    "내역",
+    "공개매수개시일",
+    "소액주주",
+    "흡수",
+    "폐열",
 }
 FUZZY_CLUSTER_STAGES = {"공정위/규제", "지배구조/승계"}
 DEAL_FUZZY_CLUSTER_STAGES = {"진행 중 딜/매각설", "확정 딜/공시", "딜 무산/후속"}
@@ -337,6 +348,13 @@ TRANSACTION_SUBJECT_STOPWORDS = {
     "양도인",
     "매수인",
     "매도인",
+    "eu",
+    "없이",
+    "매칭부터",
+    "내역",
+    "공개매수개시일",
+    "소액주주",
+    "흡수",
 }
 FUNDING_NON_SUBJECTS = {
     "prea",
@@ -380,6 +398,13 @@ STRUCTURED_PARTY_STOPWORDS = {
     "거래상대방",
     "대상회사",
     "발행회사",
+    "eu",
+    "없이",
+    "매칭부터",
+    "내역",
+    "공개매수개시일",
+    "소액주주",
+    "흡수",
 }
 CANONICAL_ENTITY_ALIASES = {
     "ns홈쇼핑": ("ns홈쇼핑", "엔에스홈쇼핑"),
@@ -477,6 +502,21 @@ CANONICAL_ENTITY_ALIASES = {
         "파라택시스 이더리움 주식회사",
     ),
     "파라택시스코리아": ("파라택시스코리아", "파라택시스 코리아"),
+    "동아쏘시오홀딩스": ("동아쏘시오홀딩스", "동아쏘시오 홀딩스"),
+    "동아제약": ("동아제약",),
+    "오스코텍": ("오스코텍",),
+    "에이프릴바이오": ("에이프릴바이오", "에이프릴 바이오"),
+    "티케이지휴켐스": ("티케이지휴켐스", "TKG휴켐스", "TKG Huchems"),
+    "콥틱": ("콥틱", "브리즘", "KOPTI"),
+    "워너브러더스": (
+        "워너브러더스",
+        "워너브라더스",
+        "워너 브러더스",
+        "워너 브라더스",
+        "워너브로스",
+        "Warner Bros",
+        "Warner Brothers",
+    ),
 }
 CANONICAL_DEAL_ACTIONS = {
     "acquisition",
@@ -534,6 +574,10 @@ ALIAS_ACTION_OVERRIDES = {
     "인텔렉추얼데이터프론테오코리아": "acquisition",
     "팍스톤씨엠디기술단": "acquisition",
     "dl그룹카리플렉스": "acquisition",
+    "dl그룹dl모터스": "acquisition",
+    "kcc롯데건자재": "acquisition",
+    "sksk시그넷": "take-private",
+    "라포랩스sk스토아": "acquisition",
 }
 
 
@@ -602,11 +646,20 @@ def cluster_items(items: list[ClassifiedItem]) -> list[IssueCluster]:
         left = items[left_index]
         for right_index in ordered_indices[left_position + 1 :]:
             right = items[right_index]
-            if _transaction_subject_conflict(left, right):
+            same_curated_event = (
+                keys[left_index] == keys[right_index]
+                and keys[left_index].startswith("alias:")
+            )
+            same_key_merge = (
+                keys[left_index] == keys[right_index]
+                and not keys[left_index].startswith("company:")
+            )
+            if _transaction_subject_conflict(left, right) and not same_curated_event:
                 continue
             if (
-                keys[left_index] == keys[right_index]
+                same_key_merge
                 or _should_merge_transaction_event(left, right)
+                or _should_merge_funding_equity_filing(left, right)
                 or _should_merge_ipo_roundup(left, right)
                 or _should_merge(left, right)
             ):
@@ -642,6 +695,19 @@ def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
         # Curated aliases intentionally describe a known transaction and must
         # outrank a weak title regex such as "인수와 공개매수".
         return alias_keys[0]
+
+    funding_keys = [value for value in issue_keys if value.startswith("funding:")]
+    if len(funding_keys) == 1:
+        funding_key = funding_keys[0]
+        subject = _funding_subject_from_key(funding_key)
+        if subject and all(
+            issue_key(item) == funding_key
+            or _is_equity_filing_for_subject(item, subject)
+            for item in items
+        ):
+            # A share-acquisition filing from a round investor is supporting
+            # evidence for the investee's funding event, not a second deal.
+            return funding_key
 
     structured_deal_keys = sorted(
         {
@@ -688,12 +754,68 @@ def _should_merge_transaction_event(left: ClassifiedItem, right: ClassifiedItem)
     return bool(left_event_id and left_event_id == right_event_id)
 
 
+def _should_merge_funding_equity_filing(left: ClassifiedItem, right: ClassifiedItem) -> bool:
+    left_key = issue_key(left)
+    right_key = issue_key(right)
+    if left_key.startswith("funding:"):
+        funding_item, filing_item, funding_key = left, right, left_key
+    elif right_key.startswith("funding:"):
+        funding_item, filing_item, funding_key = right, left, right_key
+    else:
+        return False
+
+    subject = _funding_subject_from_key(funding_key)
+    if not subject or issue_key(funding_item) != funding_key:
+        return False
+    return _is_equity_filing_for_subject(filing_item, subject)
+
+
+def _funding_subject_from_key(key: str) -> str:
+    if not key.startswith("funding:"):
+        return ""
+    return key.split(":", 2)[1]
+
+
+def _is_equity_filing_for_subject(item: ClassifiedItem, subject: str) -> bool:
+    if item.item.origin != "dart":
+        return False
+    roles = item.item.metadata.get("transaction_party_roles")
+    if not isinstance(roles, dict):
+        return False
+    targets = roles.get("target") or []
+    if isinstance(targets, str):
+        targets = [targets]
+    canonical_targets = {
+        value
+        for target in targets
+        if (value := _canonical_company_name(str(target)))
+    }
+    if subject not in canonical_targets:
+        return False
+    normalized = _normalize(_event_identity_text(item))
+    transaction_type = str(item.item.metadata.get("transaction_type") or "").lower()
+    return transaction_type in {"acquisition", "control-transfer"} or any(
+        term in normalized
+        for term in (
+            "타법인주식및출자증권취득",
+            "타법인주식및출자증권양수",
+            "주식취득",
+            "출자증권취득",
+        )
+    )
+
+
 def _component_conflict_event_ids(item: ClassifiedItem) -> set[str]:
     result: set[str] = set()
     ownership_id = _ownership_event_id(item)
     if ownership_id:
         result.add(ownership_id)
     item_key = issue_key(item)
+    if item_key.startswith("alias:"):
+        # Curated aliases identify a specific transaction.  They must not be
+        # joined merely because two different disposals share one seller or
+        # corporate group (for example, two unrelated DL-group assets).
+        result.add(item_key)
     if item_key.startswith("capital-market:"):
         # A multi-company roundup may support one issuer, but it must not act
         # as a bridge that combines two different IPOs into a single event.
@@ -928,18 +1050,47 @@ def _should_merge(left: ClassifiedItem, right: ClassifiedItem) -> bool:
         right_aliases = _known_aliases(_normalize(f"{right.item.title} {right.item.raw_snippet}"))
         if "네이버두나무" in left_aliases or "네이버두나무" in right_aliases:
             return "네이버두나무" in left_aliases and "네이버두나무" in right_aliases
-        left_primary = _primary_company(left)
-        right_primary = _primary_company(right)
-        return bool(left_primary and right_primary and left_primary == right_primary)
+        left_entities = _canonical_entity_set(left)
+        right_entities = _canonical_entity_set(right)
+        shared_entities = left_entities.intersection(right_entities)
+        if (
+            left_entities.difference(shared_entities)
+            and right_entities.difference(shared_entities)
+        ):
+            return False
+        if len(shared_entities) >= 2:
+            return True
+        return bool(
+            shared_entities
+            and len(overlap) >= 2
+            and _token_similarity(left_tokens, right_tokens) >= 0.25
+        )
 
     if left.stage == "지배구조/승계":
         left_aliases = _known_aliases(_normalize(f"{left.item.title} {left.item.raw_snippet}"))
         right_aliases = _known_aliases(_normalize(f"{right.item.title} {right.item.raw_snippet}"))
         if left_aliases or right_aliases:
             return bool(left_aliases and right_aliases and left_aliases.intersection(right_aliases))
+        left_action = _deal_action(
+            _normalize(f"{left.item.title} {left.item.raw_snippet}")
+        )
+        right_action = _deal_action(
+            _normalize(f"{right.item.title} {right.item.raw_snippet}")
+        )
+        if left_action != right_action:
+            return False
+        shared_entities = _canonical_entity_set(left).intersection(_canonical_entity_set(right))
+        if shared_entities:
+            return bool(overlap)
         left_primary = _primary_company(left)
         right_primary = _primary_company(right)
-        return bool(left_primary and right_primary and left_primary == right_primary)
+        return bool(
+            left_primary
+            and right_primary
+            and left_primary == right_primary
+            and len(overlap) >= 2
+            and _token_similarity(left_tokens, right_tokens) >= 0.25
+        )
 
     return bool(left_companies and right_companies and left_companies.intersection(right_companies))
 
@@ -958,7 +1109,14 @@ def _should_merge_regulatory_deal(
     if left_aliases and right_aliases and left_aliases.intersection(right_aliases):
         return True
 
-    shared_entities = _canonical_entity_set(left).intersection(_canonical_entity_set(right))
+    left_entities = _canonical_entity_set(left)
+    right_entities = _canonical_entity_set(right)
+    shared_entities = left_entities.intersection(right_entities)
+    if (
+        left_entities.difference(shared_entities)
+        and right_entities.difference(shared_entities)
+    ):
+        return False
     if len(shared_entities) >= 2:
         return True
 
@@ -984,6 +1142,13 @@ def _should_merge_deal_stage(
     shared_entities = left_entities.intersection(right_entities)
     if not shared_entities:
         return False
+    if (
+        left_entities.difference(shared_entities)
+        and right_entities.difference(shared_entities)
+    ):
+        # The shared buyer alone is not enough when both headlines identify a
+        # different target.
+        return False
 
     if _action_family(_deal_action(_normalize(f"{left.item.title} {left.item.raw_snippet}"))) != _action_family(
         _deal_action(_normalize(f"{right.item.title} {right.item.raw_snippet}"))
@@ -992,7 +1157,7 @@ def _should_merge_deal_stage(
 
     if len(shared_entities) >= 2:
         return True
-    return len(overlap) >= 1 and _token_similarity(left_tokens, right_tokens) >= 0.20
+    return len(overlap) >= 1
 
 
 def issue_key(item: ClassifiedItem) -> str:
@@ -1282,6 +1447,27 @@ def _known_aliases(normalized: str) -> set[str]:
         aliases.add("팍스톤씨엠디기술단")
     if "dl그룹" in normalized and "카리플렉스" in normalized:
         aliases.add("dl그룹카리플렉스")
+    if "dl그룹" in normalized and "dl모터스" in normalized:
+        aliases.add("dl그룹dl모터스")
+    if (
+        "건자재사업부" in normalized
+        and ("롯데케미칼" in normalized or "롯데건자재" in normalized)
+        and ("kcc글라스" in normalized or "kcc" in normalized)
+    ):
+        aliases.add("kcc롯데건자재")
+    if "sk시그넷" in normalized and any(
+        term in normalized for term in ("공개매수", "상장폐지", "자진상폐", "상폐")
+    ):
+        aliases.add("sksk시그넷")
+    if "sk스토아" in normalized and (
+        "라포랩스" in normalized
+        or (
+            "방미통위" in normalized
+            and "인수신청" in normalized
+            and any(term in normalized for term in ("철회", "취하"))
+        )
+    ):
+        aliases.add("라포랩스sk스토아")
     return aliases
 
 
@@ -1327,6 +1513,10 @@ def _capital_market_primary_subject(item: ClassifiedItem) -> str:
         r"(?:(?:코스닥|코스피)\s*)?상장\s*(?:예비심사|예심|신청|청구|승인|통과)",
         r"(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,30})\s+"
         r"(?:코스닥|코스피)\s+상장\s*(?:예비심사|예심|신청|청구|승인|통과)",
+        r"(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,30})\s*[,，]\s*"
+        r"(?:IPO|기업공개)\s*(?:본격화|시동|추진|준비|재시동)",
+        r"[\"'‘’“”](?P<subject>[가-힣A-Za-z0-9&.㈜]{2,30})[\"'‘’“”]"
+        r".{0,100}?(?:IPO|기업공개)\s*(?:본격화|시동|추진|준비|재시동)",
     )
     for pattern in patterns:
         match = re.search(pattern, title, flags=re.IGNORECASE)
@@ -1541,7 +1731,7 @@ def _deal_action(normalized: str) -> str:
         return "failed-deal"
     if any(term in normalized for term in ["기업결합", "공정위", "조건부승인", "심사"]):
         return "regulatory"
-    if any(term in normalized for term in ["최대주주변경", "주식양수도", "경영권양수도", "본계약", "fi지분", "재무적투자자", "사모펀드보유", "지분전량인수", "전량인수", "지분인수계약", "영업양수도", "거래종결", "잔금완납", "대금완납", "종료보고서자산양수도", "자산양수도", "타법인주식및출자증권양수", "타법인주식및출자증권취득", "타법인주식및출자증권양도", "타법인주식및출자증권처분", "출자증권양수", "출자증권취득", "출자증권양도", "출자증권처분"]):
+    if any(term in normalized for term in ["최대주주변경", "주식양수도", "경영권양수도", "본계약", "fi지분", "재무적투자자", "사모펀드보유", "지분전량인수", "전량인수", "지분인수계약", "영업양수도", "영업양도", "영업양수", "거래종결", "잔금완납", "대금완납", "종료보고서자산양수도", "자산양수도", "타법인주식및출자증권양수", "타법인주식및출자증권취득", "타법인주식및출자증권양도", "타법인주식및출자증권처분", "출자증권양수", "출자증권취득", "출자증권양도", "출자증권처분"]):
         return "control-transfer"
     if any(term in normalized for term in ["1대주주", "최대주주", "전략적투자", "지분투자", "투자확대", "추가투자"]):
         return "strategic-stake"
