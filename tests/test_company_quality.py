@@ -327,13 +327,21 @@ class TelegramRelatedCompanyQualityTest(unittest.TestCase):
         self.assertNotEqual(_company_alias_key("Skype"), _company_alias_key("Sky"))
 
     def test_alias_ranking_counts_supporting_articles_not_variants(self) -> None:
-        primary = _classified("대상 기업 거래 검토", companies=[])
+        primary = _classified("대상 기업 매각 검토", companies=[])
+        primary.score = 100
+        primary.stage = "확정 딜/공시"
         aliases = _classified(
             "첫 번째 관련 보도",
             companies=["맥쿼리", "맥쿼리운용", "맥쿼리PE"],
         )
-        counterparty_one = _classified("두 번째 관련 보도", companies=["퓨트로닉"])
-        counterparty_two = _classified("세 번째 관련 보도", companies=["퓨트로닉"])
+        counterparty_one = _classified(
+            "퓨트로닉, 대상 기업 인수 참여",
+            companies=["퓨트로닉"],
+        )
+        counterparty_two = _classified(
+            "대상 기업 인수전에 퓨트로닉 합류",
+            companies=["퓨트로닉"],
+        )
         cluster = IssueCluster(
             key="support-count",
             representative=primary,
@@ -368,6 +376,57 @@ class TelegramRelatedCompanyQualityTest(unittest.TestCase):
         first = _classified("첫 거래 보도", companies=["사업", "부문", "소재"])
         second = _classified("후속 거래 보도", companies=["사업", "부문", "소재"])
         cluster = IssueCluster(key="generic-repeat", representative=first, items=[first, second])
+
+        self.assertEqual(_telegram_cluster_related_companies(cluster), [])
+
+    def test_repeated_unverified_fragments_do_not_become_companies(self) -> None:
+        first = _classified("거래 관심도 새롭게 높아져", companies=["관심도", "새롭게"])
+        second = _classified("시장 관심도 새롭게 부각", companies=["관심도", "새롭게"])
+        cluster = IssueCluster(key="fragment-repeat", representative=first, items=[first, second])
+
+        self.assertEqual(_telegram_cluster_related_companies(cluster), [])
+
+    def test_repeated_dry_run_fragments_are_not_promoted_as_companies(self) -> None:
+        fragments = [
+            "글로벌",
+            "1분기",
+            "방식만으로도",
+            "상장폐지와",
+            "내역",
+            "말했다.동아쏘시오홀딩스",
+        ]
+        first = _classified("첫 거래 보도", companies=fragments)
+        second = _classified("후속 거래 보도", companies=fragments)
+        cluster = IssueCluster(
+            key="dry-run-noise",
+            representative=first,
+            items=[first, second],
+        )
+
+        self.assertEqual(_telegram_cluster_related_companies(cluster), [])
+
+    def test_joined_party_label_is_not_shown_as_a_third_company(self) -> None:
+        item = _classified(
+            "동아쏘시오홀딩스, 동아제약 흡수합병 결정",
+            companies=[
+                "동아쏘시오홀딩스",
+                "동아제약",
+                "동아쏘시오홀딩스-동아제약",
+            ],
+        )
+        cluster = IssueCluster(key="donga", representative=item, items=[item])
+
+        self.assertEqual(_telegram_cluster_related_companies(cluster), [])
+
+    def test_unlabeled_person_in_dart_seller_role_is_not_a_related_company(self) -> None:
+        item = _classified(
+            "신스틸 - 타법인주식및출자증권취득결정",
+            companies=["신스틸", "이상준"],
+        )
+        item.item.origin = "dart"
+        item.item.metadata["transaction_parties"] = ["신스틸", "이상준"]
+        item.item.metadata["transaction_party_roles"] = {"seller": ["이상준"]}
+        cluster = IssueCluster(key="sindsteel", representative=item, items=[item])
 
         self.assertEqual(_telegram_cluster_related_companies(cluster), [])
 

@@ -29,6 +29,7 @@ FAILED_DEAL_TERMS = [
     "부인",
     "사실무근",
     "금시초문",
+    "원점으로",
 ]
 DEAL_DENIAL_TERMS = [
     "추진 없다",
@@ -696,6 +697,12 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if classified.item.origin == "dart":
         return not is_supporting_financial_report(f"{item.title} {item.raw_snippet}")
+    if _is_non_ma_facility_or_operator_selection(title, text):
+        return False
+    if _is_non_equity_debt_transaction(title):
+        return False
+    if _is_profile_or_post_transaction_analysis_noise(title):
+        return False
     if _is_current_transaction_litigation_outcome(title):
         return True
     if _is_transition_committee_noise(text):
@@ -803,9 +810,18 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     text = f"{title} {snippet}"
     if origin == "dart":
         return "확정 딜/공시", ["공시"]
+    if (
+        _is_non_ma_facility_or_operator_selection(title, text)
+        or _is_non_equity_debt_transaction(title)
+        or _is_profile_or_post_transaction_analysis_noise(title)
+    ):
+        return DEFAULT_STAGE, []
     if _is_primary_naver_dunamu_regulatory_article(title, text):
         return REGULATORY_STAGE, ["네이버-두나무"]
-    if _is_boston_dynamics_existing_holder_investment(text):
+    if (
+        _is_boston_dynamics_existing_holder_investment(text)
+        and not _confirmed_headline_transaction_tags(title)
+    ):
         return STRATEGIC_INVESTMENT_STAGE, ["기존 주주 추가 투자"]
     if _is_current_transaction_litigation_outcome(title):
         return FAILED_DEAL_STAGE, ["거래 소송 판결"]
@@ -844,6 +860,9 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     if _is_concrete_joint_acquisition_headline(title):
         return "진행 중 딜/매각설", ["공동 인수"]
 
+    if _is_transaction_feasibility_headline(title):
+        return "진행 중 딜/매각설", ["거래 가능성"]
+
     if _is_acquisition_financing_commentary_noise(title):
         return DEFAULT_STAGE, []
 
@@ -871,6 +890,14 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
         matches = _matched_keywords(text, _stage_keywords(stage_keywords, REGULATORY_STAGE))
         if matches and _has_regulatory_deal_signal(text, title=title):
             return REGULATORY_STAGE, matches
+
+    # A concrete action stated in the current headline is authoritative.
+    # Search snippets often contain historical fundraising or IPO background;
+    # that context must not turn an acquisition, merger, or tender offer into
+    # an investment/IPO item.
+    confirmed_headline_tags = _confirmed_headline_transaction_tags(title)
+    if confirmed_headline_tags:
+        return "확정 딜/공시", confirmed_headline_tags
 
     if _is_confirmed_merger_signal(title):
         return "확정 딜/공시", ["합병"]
@@ -1595,6 +1622,220 @@ def _has_noise_tag(item: ClassifiedItem) -> bool:
     )
 
 
+def _is_non_ma_facility_or_operator_selection(title: str, text: str) -> bool:
+    """Exclude preferred-bidder selections for facilities and operators.
+
+    A hospital, development project, operator, or service provider can have a
+    preferred bidder without any company, business, or equity changing hands.
+    Only an explicit transfer in the headline can override this exclusion.
+    """
+
+    lowered_title = title.lower()
+    lowered_text = text.lower()
+    selection_terms = [
+        "우선협상대상자",
+        "우선협상 대상자",
+        "우선협상자",
+        "운영기관 선정",
+        "운영 기관 선정",
+        "사업자 선정",
+        "사업자선정",
+        "수탁기관 선정",
+        "시공사 선정",
+    ]
+    if not any(term in lowered_title for term in selection_terms):
+        return False
+
+    non_transfer_project_terms = [
+        "종합병원",
+        "병원 건립",
+        "병원 운영",
+        "의료기관",
+        "개원",
+        "운영기관",
+        "운영 기관",
+        "수탁기관",
+        "수탁 기관",
+        "시공사",
+        "건설사업",
+        "개발사업",
+        "개발 사업",
+    ]
+    if not any(term in lowered_text for term in non_transfer_project_terms):
+        return False
+
+    explicit_transfer_terms = [
+        "경영권 인수",
+        "경영권 매각",
+        "지분 인수",
+        "지분 매각",
+        "주식양수도",
+        "영업양수",
+        "영업양도",
+        "회사 인수",
+        "회사 매각",
+        "법인 인수",
+        "법인 매각",
+        "병원 인수",
+        "의료기관 인수",
+    ]
+    has_explicit_merger = "합병" in lowered_title.replace("종합병원", "")
+    return not (
+        any(term in lowered_title for term in explicit_transfer_terms)
+        or has_explicit_merger
+    )
+
+
+def _is_non_equity_debt_transaction(title: str) -> bool:
+    """Exclude bond purchases and debt tender offers from M&A.
+
+    The Korean word ``인수`` is also used when an underwriter or investor
+    purchases bonds.  Requiring the debt instrument to appear in the headline
+    prevents an old bond reference in a search snippet from suppressing a
+    current corporate acquisition.
+    """
+
+    lowered = title.lower()
+    # "채권단" is a creditor group, not the bond instrument itself.
+    debt_text = lowered.replace("채권단", "").replace("채권은행", "")
+    debt_instrument_terms = [
+        "김치본드",
+        "외화채",
+        "회사채",
+        "국채",
+        "지방채",
+        "금융채",
+        "은행채",
+        "후순위채",
+        "영구채",
+        "전환사채",
+        "교환사채",
+        "신주인수권부사채",
+        "신종자본증권",
+        "채무증권",
+        "채권",
+    ]
+    if not any(term in debt_text for term in debt_instrument_terms):
+        return False
+
+    first_debt_position = min(
+        position
+        for term in debt_instrument_terms
+        if (position := debt_text.find(term)) >= 0
+    )
+    company_acquisition_positions = [
+        debt_text.find(term)
+        for term in [
+            "인수 계약",
+            "인수계약",
+            "인수 완료",
+            "인수 결정",
+            "인수 본계약",
+            "인수 거래 종결",
+        ]
+        if debt_text.find(term) >= 0
+    ]
+    if company_acquisition_positions and min(company_acquisition_positions) < first_debt_position:
+        return False
+
+    # A headline that clearly describes shares, control, or a business transfer
+    # remains an M&A item even when financing instruments are also discussed.
+    equity_or_business_transfer_terms = [
+        "보통주",
+        "우선주",
+        "주식 인수",
+        "주식 공개매수",
+        "지분 공개매수",
+        "지분 인수",
+        "지분 매각",
+        "주식양수도",
+        "경영권",
+        "최대주주",
+        "영업양수",
+        "영업양도",
+        "회사 매각",
+        "사업부 매각",
+        "합병",
+        "자진상폐",
+        "자진 상폐",
+        "상장폐지",
+    ]
+    if any(term in lowered for term in equity_or_business_transfer_terms):
+        return False
+
+    # Debt issuance may finance a separately named acquisition; in that case
+    # the acquisition remains the event rather than the security issuance.
+    if re.search(
+        r"(?:회사채|외화채|채권|채무증권).{0,12}(?:발행|조달).{0,25}(?:인수|매각|합병)\s*(?:추진|계약|완료|결정)",
+        debt_text,
+    ):
+        return False
+
+    debt_action_terms = ["인수", "공개매수", "매입", "매수", "상환", "조기상환", "발행"]
+    return any(term in debt_text for term in debt_action_terms)
+
+
+def _is_profile_or_post_transaction_analysis_noise(title: str) -> bool:
+    """Exclude profiles and retrospective analysis without a current event."""
+
+    lowered = title.lower()
+    compact = re.sub(r"\s+", " ", lowered).strip()
+
+    if re.search(r"^\s*\[\s*who\s+is\b", lowered):
+        return True
+
+    if any(term in compact for term in ["스팩 합병 그 후", "스팩합병 그 후", "spac 합병 그 후"]):
+        return any(
+            term in compact
+            for term in ["실적", "주가", "반등", "괴리", "성과", "전망", "과제", "부진", "회복"]
+        )
+
+    if (
+        "ipo" in compact
+        and "상장 이후" in compact
+        and any(term in compact for term in ["경영권 리스크", "경영권 우려", "경영권 불안", "최대주주 지분"])
+    ):
+        return True
+
+    if "승계" in compact and "m&a" in compact:
+        if _is_specific_succession_ma_contract(title):
+            return False
+        policy_or_tax_terms = [
+            "과세",
+            "세금",
+            "세제",
+            "정책",
+            "제도",
+            "입법",
+            "법안",
+            "매각 주저",
+        ]
+        if any(term in compact for term in policy_or_tax_terms):
+            return True
+
+    if (
+        any(term in compact for term in ["세금 덫", "세금덫", "과세 논란"])
+        and any(term in compact for term in ["오너일가", "무상증자", "배당"])
+        and not _has_current_transaction_outcome_headline(title)
+    ):
+        return True
+
+    return False
+
+
+def _is_specific_succession_ma_contract(title: str) -> bool:
+    """Recognize a named succession transaction, not general tax advice."""
+
+    lowered = title.lower()
+    if "승계" not in lowered or "m&a" not in lowered or "계약" not in lowered:
+        return False
+    if any(marker in lowered for marker in ["[deal]", "[딜]"]):
+        return True
+    return "계약 체결" in lowered and bool(
+        re.search(r"[가-힣a-z0-9&.]{2,30}(?:기업|회사|그룹|홀딩스)\s+승계", lowered)
+    )
+
+
 def _is_non_deal_event_noise(text: str) -> bool:
     lowered = text.lower()
     if "인수인계" in lowered:
@@ -1963,6 +2204,62 @@ def _is_succession_fund_control_acquisition(title: str, text: str) -> bool:
     return has_named_target and has_control_purchase
 
 
+def _confirmed_headline_transaction_tags(title: str) -> list[str]:
+    """Return a current, concrete transaction action stated in the headline."""
+
+    lowered = title.lower()
+
+    if _is_specific_succession_ma_contract(title):
+        return ["승계 M&A 계약"]
+
+    if "공개매수" in lowered and not any(
+        term in lowered
+        for term in ["공개매수 가능성", "공개매수 검토", "공개매수설", "의무공개매수"]
+    ):
+        return ["공개매수"]
+
+    merger_terms = [
+        "흡수합병",
+        "흡수 합병",
+        "회사합병",
+        "회사 합병",
+        "합병 결정",
+        "합병 계약",
+        "합병 승인",
+        "합병 완료",
+        "합병 종결",
+    ]
+    if any(term in lowered for term in merger_terms):
+        return ["합병"]
+
+    acquisition_terms = [
+        "인수 완료",
+        "인수 계약",
+        "인수계약",
+        "인수 결정",
+        "인수 본계약",
+        "인수 거래 종결",
+        "인수대금 완납",
+    ]
+    if any(term in lowered for term in acquisition_terms):
+        return ["인수"]
+
+    transfer_terms = [
+        "주식양수도 계약",
+        "주식양수도계약",
+        "경영권 양수도",
+        "영업양수 결정",
+        "영업양도 결정",
+        "주식 인수",
+        "지분 전량 인수",
+        "지분 전량 매각",
+    ]
+    if any(term in lowered for term in transfer_terms):
+        return ["주식양수도"]
+
+    return []
+
+
 def _has_current_transaction_outcome_headline(title: str) -> bool:
     """Return whether a headline itself announces a current concrete event."""
 
@@ -2252,6 +2549,25 @@ def _is_concrete_amount_acquisition_headline(title: str) -> bool:
     return bool(CONCRETE_DEAL_AMOUNT_RE.search(lowered))
 
 
+def _is_transaction_feasibility_headline(title: str) -> bool:
+    """Keep question-style deal analysis out of the confirmed-deal bucket."""
+
+    lowered = title.lower()
+    if not any(term in lowered for term in ["인수", "매각", "합병"]):
+        return False
+    return any(
+        term in lowered
+        for term in [
+            "넘을까",
+            "가능할까",
+            "성사될까",
+            "감당할까",
+            "부담될까",
+            "관건",
+        ]
+    )
+
+
 def _is_primary_naver_dunamu_regulatory_article(title: str, text: str) -> bool:
     normalized_title = re.sub(r"[^가-힣a-z0-9]+", "", title.lower())
     normalized_text = re.sub(r"[^가-힣a-z0-9]+", "", text.lower())
@@ -2534,6 +2850,8 @@ def _is_generation_business_profile_noise(title: str) -> bool:
 def _has_event_level_transaction_signal(title: str, text: str) -> bool:
     if _is_non_ma_capital_market_or_advice(title) or _is_generic_ma_strategy_noise(title):
         return False
+    if _confirmed_headline_transaction_tags(title):
+        return True
     if _is_concrete_joint_acquisition_headline(title):
         return True
     if _has_failed_deal_signal(title) and _has_transaction_signal(title):

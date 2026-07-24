@@ -34,6 +34,7 @@ TITLE_TOKEN_STOPWORDS = {
 @dataclass(slots=True)
 class DailyPreflightResult:
     items: list[ClassifiedItem]
+    clusters: list[IssueCluster]
     diagnostics: dict[str, Any]
 
 
@@ -43,26 +44,39 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
     Only exact canonical-URL duplicates are removed here.  Event clusters with
     the same trusted history ID are recorded as one delivery-card group; the
     Telegram renderer also coalesces trusted history IDs while preserving
-    supporting links.  A remaining high-confidence URL-fallback duplicate
-    group fails closed: only its strongest card remains eligible for delivery,
-    and the withheld cards are recorded in diagnostics.
+    supporting links.  A remaining high-confidence duplicate group fails
+    closed at the card boundary: one representative card is kept while every
+    distinct supporting article and material fact remains attached to it.
     """
 
     canonical_items, url_groups = _dedupe_canonical_urls(items)
     clusters = cluster_items(canonical_items)
     history_groups = _duplicate_history_event_groups(clusters)
-    fallback_candidates = _fallback_duplicate_candidates(clusters)
-    retained_items, withheld_groups = _withhold_fallback_duplicate_clusters(
-        canonical_items,
-        clusters,
-        fallback_candidates,
-    )
-    stage_conflicts = _title_stage_conflicts(retained_items)
+    delivery_clusters = coalesce_history_event_clusters(clusters)
+    fallback_candidates = _fallback_duplicate_candidates(delivery_clusters)
+    coalesced_groups: list[dict[str, Any]] = []
+    guard_passes = 1
+    remaining_candidates = fallback_candidates
+    while remaining_candidates:
+        delivery_clusters, additional_groups = _coalesce_fallback_duplicate_clusters(
+            delivery_clusters,
+            remaining_candidates,
+        )
+        coalesced_groups.extend(additional_groups)
+        guard_passes += 1
+        if guard_passes > len(clusters) + 1:
+            raise RuntimeError("Daily delivery duplicate guard did not converge.")
+        remaining_candidates = _fallback_duplicate_candidates(delivery_clusters)
+
+    delivery_event_ids = [history_event_id(cluster) for cluster in delivery_clusters]
+    if len(delivery_event_ids) != len(set(delivery_event_ids)):
+        raise RuntimeError("Daily delivery contains duplicate event IDs.")
+    stage_conflicts = _title_stage_conflicts(canonical_items)
 
     diagnostics: dict[str, Any] = {
-        "status": "withheld" if withheld_groups else "warnings" if stage_conflicts else "ok",
+        "status": "coalesced" if coalesced_groups else "warnings" if stage_conflicts else "ok",
         "input_items": len(items),
-        "output_items": len(retained_items),
+        "output_items": len(canonical_items),
         "canonical_url_duplicates_collapsed": sum(
             int(group["duplicate_count"]) for group in url_groups
         ),
@@ -71,6 +85,8 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
             int(group["cluster_count"]) - 1 for group in history_groups
         ),
         "history_event_duplicate_groups": history_groups,
+        # Retain the original keys for compatibility with saved diagnostics.
+        # The guard now compares every event pair, not only URL-fallback IDs.
         "article_fallback_duplicate_candidate_count": len(fallback_candidates),
         "article_fallback_duplicate_candidates": [
             {
@@ -80,13 +96,28 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
             }
             for candidate in fallback_candidates[:30]
         ],
-        "fallback_duplicate_groups_withheld": withheld_groups,
-        "fallback_duplicate_items_withheld": sum(
-            int(group["withheld_item_count"]) for group in withheld_groups
+        # Legacy keys remain additive/backward compatible, but supporting
+        # articles are no longer dropped when duplicate cards are resolved.
+        "fallback_duplicate_groups_withheld": [],
+        "fallback_duplicate_items_withheld": 0,
+        "fallback_duplicate_groups_coalesced": coalesced_groups,
+        "fallback_duplicate_cards_coalesced": sum(
+            int(group["coalesced_card_count"]) for group in coalesced_groups
         ),
+        "fallback_duplicate_articles_preserved": sum(
+            int(group["preserved_article_count"]) for group in coalesced_groups
+        ),
+        "semantic_duplicate_candidate_count": len(fallback_candidates),
+        "delivery_duplicate_guard_passes": guard_passes,
+        "delivery_card_count": len(delivery_clusters),
+        "delivery_event_ids_unique": True,
         "title_stage_conflicts": stage_conflicts,
     }
-    return DailyPreflightResult(items=retained_items, diagnostics=diagnostics)
+    return DailyPreflightResult(
+        items=canonical_items,
+        clusters=delivery_clusters,
+        diagnostics=diagnostics,
+    )
 
 
 def coalesce_history_event_clusters(
@@ -218,11 +249,6 @@ def _fallback_duplicate_candidates(
         for right_index in range(left_index + 1, len(clusters)):
             right = clusters[right_index]
             right_id = history_event_id(right)
-            if not (
-                left_id.startswith("event:article:")
-                or right_id.startswith("event:article:")
-            ):
-                continue
             if left_id == right_id:
                 continue
             right_debug = issue_debug(right.representative)
@@ -257,20 +283,19 @@ def _fallback_duplicate_candidates(
     return candidates
 
 
-def _withhold_fallback_duplicate_clusters(
-    items: list[ClassifiedItem],
+def _coalesce_fallback_duplicate_clusters(
     clusters: list[IssueCluster],
     candidates: list[dict[str, Any]],
-) -> tuple[list[ClassifiedItem], list[dict[str, Any]]]:
-    """Fail closed for unresolved same-delivery duplicate candidates.
+) -> tuple[list[IssueCluster], list[dict[str, Any]]]:
+    """Fail closed to one card while preserving every supporting article.
 
-    One strongest cluster is retained for each connected candidate group.  The
-    other cards are withheld from delivery rather than allowing a known
-    duplicate warning to pass through unchanged.
+    Candidate components are merged at the delivery boundary.  This keeps
+    source URLs and material facts available to event history instead of
+    deleting the losing card's evidence.
     """
 
     if not candidates:
-        return items, []
+        return clusters, []
 
     parents = list(range(len(clusters)))
 
@@ -294,12 +319,15 @@ def _withhold_fallback_duplicate_clusters(
         union(left_index, right_index)
 
     components: dict[int, list[int]] = {}
-    for index in sorted(involved):
+    for index in range(len(clusters)):
         components.setdefault(find(index), []).append(index)
 
-    withheld_item_ids: set[int] = set()
+    result: list[IssueCluster] = []
     diagnostics: list[dict[str, Any]] = []
-    for indexes in components.values():
+    for indexes in sorted(components.values(), key=min):
+        if len(indexes) == 1:
+            result.append(clusters[indexes[0]])
+            continue
         winner_index = max(
             indexes,
             key=lambda index: (
@@ -309,28 +337,37 @@ def _withhold_fallback_duplicate_clusters(
                 -index,
             ),
         )
-        losing_indexes = [index for index in indexes if index != winner_index]
-        withheld_members = [
+        members = [
             member
-            for index in losing_indexes
+            for index in indexes
             for member in clusters[index].items
         ]
-        withheld_item_ids.update(id(member) for member in withheld_members)
+        unique_members = list({id(member): member for member in members}.values())
+        representative = max(unique_members, key=representative_sort_key)
+        result.append(
+            IssueCluster(
+                key=history_event_id(clusters[winner_index]),
+                representative=representative,
+                items=unique_members,
+            )
+        )
         diagnostics.append(
             {
                 "retained_title": clusters[winner_index].representative.item.title,
-                "withheld_titles": sorted(
-                    {member.item.title for member in withheld_members}
+                "coalesced_titles": sorted(
+                    {
+                        clusters[index].representative.item.title
+                        for index in indexes
+                        if index != winner_index
+                    }
                 ),
-                "withheld_item_count": len(withheld_members),
+                "coalesced_card_count": len(indexes) - 1,
+                "preserved_article_count": len(unique_members),
             }
         )
 
     diagnostics.sort(key=lambda value: str(value["retained_title"]))
-    return (
-        [item for item in items if id(item) not in withheld_item_ids],
-        diagnostics,
-    )
+    return coalesce_history_event_clusters(result), diagnostics
 
 
 def _fallback_candidate_reason(
@@ -354,6 +391,12 @@ def _fallback_candidate_reason(
     left_action = str(left_debug.get("action") or "")
     right_action = str(right_debug.get("action") or "")
     compatible_action = _compatible_action(left_action, right_action)
+    left_headline_action = _headline_transaction_action(
+        left.representative.item.title
+    )
+    right_headline_action = _headline_transaction_action(
+        right.representative.item.title
+    )
 
     left_tokens = _title_tokens(left.representative.item.title)
     right_tokens = _title_tokens(right.representative.item.title)
@@ -363,6 +406,15 @@ def _fallback_candidate_reason(
 
     if len(shared_entities) >= 2 and compatible_action:
         return "shared-entity-and-action:" + "|".join(shared_entities[:3])
+    if (
+        len(shared_entities) >= 2
+        and left_headline_action
+        and left_headline_action == right_headline_action
+    ):
+        return (
+            f"shared-entity-headline-{left_headline_action}:"
+            + "|".join(shared_entities[:3])
+        )
     if (
         shared_entities
         and compatible_action
@@ -390,6 +442,21 @@ def _compatible_action(left: str, right: str) -> bool:
         "take-private",
     }
     return left in ownership and right in ownership
+
+
+def _headline_transaction_action(title: str) -> str:
+    lowered = title.lower()
+    if "합병" in lowered:
+        return "merger"
+    if "공개매수" in lowered:
+        return "tender-offer"
+    if any(term in lowered for term in ("주식양수도", "경영권 양수도")):
+        return "control-transfer"
+    if any(term in lowered for term in ("인수", "매각")):
+        return "acquisition"
+    if any(term in lowered for term in ("투자 유치", "투자유치", "시리즈")):
+        return "funding"
+    return ""
 
 
 def _title_tokens(value: str) -> set[str]:

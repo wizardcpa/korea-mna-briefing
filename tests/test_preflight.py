@@ -132,7 +132,7 @@ class DailyPreflightTest(unittest.TestCase):
         self.assertIn("active-review", conflicts[0]["reason"])
         self.assertEqual(result.diagnostics["status"], "warnings")
 
-    def test_url_fallback_same_subject_fails_closed_to_one_delivery_item(self) -> None:
+    def test_url_fallback_same_subject_keeps_evidence_in_one_delivery_card(self) -> None:
         first = _classified(
             "딥서치 넥스트증권 공동금융 협력 인수 추진",
             "https://www.newspim.com/news/view/20260723000820",
@@ -145,7 +145,9 @@ class DailyPreflightTest(unittest.TestCase):
 
         result = run_daily_preflight([first, second])
 
-        self.assertEqual(len(result.items), 1)
+        self.assertEqual(len(result.items), 2)
+        self.assertEqual(len(result.clusters), 1)
+        self.assertEqual(len(result.clusters[0].items), 2)
         candidates = result.diagnostics["article_fallback_duplicate_candidates"]
         self.assertGreaterEqual(len(candidates), 1)
         self.assertTrue(
@@ -153,9 +155,13 @@ class DailyPreflightTest(unittest.TestCase):
         )
         self.assertEqual(
             result.diagnostics["fallback_duplicate_items_withheld"],
+            0,
+        )
+        self.assertEqual(
+            result.diagnostics["fallback_duplicate_cards_coalesced"],
             1,
         )
-        self.assertEqual(result.diagnostics["status"], "withheld")
+        self.assertEqual(result.diagnostics["status"], "coalesced")
 
     def test_same_buyer_different_targets_are_not_withheld(self) -> None:
         alpha = _classified(
@@ -177,6 +183,110 @@ class DailyPreflightTest(unittest.TestCase):
             0,
         )
 
+    def test_conflicting_semantic_ids_for_same_parties_fail_closed(self) -> None:
+        acquisition = _classified(
+            "Stripe, AI 라우터 OpenRouter 인수",
+            "https://news.example.com/stripe-openrouter",
+            companies=["Stripe", "OpenRouter"],
+            score=95,
+        )
+        misclassified = _classified(
+            "OpenRouter 품은 Stripe, AI 결제 확장",
+            "https://news.example.com/openrouter-stripe",
+            companies=["OpenRouter", "Stripe"],
+            score=80,
+        )
+        clusters = [
+            IssueCluster(
+                key="deal",
+                representative=acquisition,
+                items=[acquisition],
+            ),
+            IssueCluster(
+                key="funding",
+                representative=misclassified,
+                items=[misclassified],
+            ),
+        ]
+
+        def event_id(cluster: IssueCluster) -> str:
+            if cluster.representative is acquisition:
+                return "event:deal:stripe|openrouter|acquisition"
+            return "event:funding:stripe"
+
+        with patch(
+            "newsclipper.preflight.cluster_items",
+            return_value=clusters,
+        ), patch(
+            "newsclipper.preflight.history_event_id",
+            side_effect=event_id,
+        ), patch(
+            "newsclipper.preflight.issue_debug",
+            return_value={
+                "canonical_entities": ["stripe", "openrouter"],
+                "action": "acquisition",
+            },
+        ):
+            result = run_daily_preflight([acquisition, misclassified])
+
+        self.assertEqual(len(result.items), 2)
+        self.assertEqual(len(result.clusters), 1)
+        self.assertEqual(len(result.clusters[0].items), 2)
+        self.assertTrue(result.diagnostics["delivery_event_ids_unique"])
+        self.assertEqual(
+            result.diagnostics["fallback_duplicate_items_withheld"],
+            0,
+        )
+        self.assertEqual(
+            result.diagnostics["fallback_duplicate_cards_coalesced"],
+            1,
+        )
+
+    def test_same_merger_headline_wins_over_misclassified_investment_action(self) -> None:
+        merger = _classified(
+            "동아쏘시오홀딩스, 동아제약 흡수합병 결정",
+            "https://news.example.com/donga-merger",
+            companies=["동아쏘시오홀딩스", "동아제약"],
+            score=95,
+        )
+        investment = _classified(
+            "동아쏘시오홀딩스, 동아제약 흡수합병…신사업 투자 확대",
+            "https://news.example.com/donga-investment",
+            companies=["동아쏘시오홀딩스", "동아제약"],
+            score=80,
+        )
+        clusters = [
+            IssueCluster(key="merger", representative=merger, items=[merger]),
+            IssueCluster(
+                key="investment",
+                representative=investment,
+                items=[investment],
+            ),
+        ]
+
+        with patch(
+            "newsclipper.preflight.cluster_items",
+            return_value=clusters,
+        ), patch(
+            "newsclipper.preflight.history_event_id",
+            side_effect=lambda cluster: (
+                "event:deal:동아쏘시오홀딩스|동아제약|merger"
+                if cluster.representative is merger
+                else "event:deal:동아쏘시오홀딩스|동아제약|strategic-stake"
+            ),
+        ), patch(
+            "newsclipper.preflight.issue_debug",
+            side_effect=lambda item: {
+                "canonical_entities": ["동아쏘시오홀딩스", "동아제약"],
+                "action": "merger" if item is merger else "strategic-stake",
+            },
+        ):
+            result = run_daily_preflight([merger, investment])
+
+        self.assertEqual(len(result.items), 2)
+        self.assertEqual(len(result.clusters), 1)
+        self.assertEqual(len(result.clusters[0].items), 2)
+
     def test_related_dart_correction_cards_fail_closed_to_one(self) -> None:
         humax = _classified(
             "휴맥스 - [기재정정]증권신고서(합병)",
@@ -195,10 +305,12 @@ class DailyPreflightTest(unittest.TestCase):
 
         result = run_daily_preflight([humax, holdings])
 
-        self.assertEqual(len(result.items), 1)
+        self.assertEqual(len(result.items), 2)
+        self.assertEqual(len(result.clusters), 1)
+        self.assertEqual(len(result.clusters[0].items), 2)
         self.assertEqual(
             result.diagnostics["fallback_duplicate_items_withheld"],
-            1,
+            0,
         )
 
     def test_name_prefix_alone_does_not_withhold_separate_dart_filings(self) -> None:
@@ -243,7 +355,9 @@ class DailyPreflightTest(unittest.TestCase):
 
         result = run_daily_preflight([issuer, holdings])
 
-        self.assertEqual(len(result.items), 1)
+        self.assertEqual(len(result.items), 2)
+        self.assertEqual(len(result.clusters), 1)
+        self.assertEqual(len(result.clusters[0].items), 2)
 
     def test_matching_structured_parties_can_coalesce_related_dart_filings(self) -> None:
         first = _classified(

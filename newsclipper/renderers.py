@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-import re
 import html
+import hashlib
 import json
+import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -14,7 +15,7 @@ from newsclipper.event_history import history_event_id
 from newsclipper.issues import IssueCluster, canonical_company_name, issue_debug
 from newsclipper.item_quality import representative_sort_key
 from newsclipper.models import Briefing, ClassifiedItem
-from newsclipper.preflight import coalesce_history_event_clusters
+from newsclipper.preflight import canonical_article_url, coalesce_history_event_clusters
 
 
 CROSS_BORDER_SECTION = "해외 PE/크로스보더"
@@ -216,6 +217,24 @@ TELEGRAM_COMPANY_NOISE_TOKENS = GENERIC_COMPANY_TOKENS | {
     "법인",
     "신주",
     "기존주주",
+    # 실제 dry-run에서 여러 기사에 반복돼 회사로 잘못 승격된 표현
+    "글로벌",
+    "1분기",
+    "방식만으로도",
+    "지난",
+    "기술기업들도",
+    "공개",
+    "발송했다",
+    "개방형",
+    "롤오버",
+    "이후에도",
+    "지배주주가",
+    "양수도주식수",
+    "구성과",
+    "매각하면서도",
+    "내역",
+    "상장폐지와",
+    "당시",
 }
 TELEGRAM_COMPANY_HINT_RE = re.compile(
     r"(?:그룹|홀딩스|산업|전자|건설|금융|캐피탈|인베스트먼트|자산운용|벤처스|테크|로지스|"
@@ -402,7 +421,7 @@ def render_markdown(briefing: Briefing) -> str:
 
 
 def render_telegram(briefing: Briefing) -> str:
-    observed_clusters = _cluster_telegram_items(briefing.items)
+    observed_clusters = _briefing_delivery_clusters(briefing)
     all_clusters = _visible_telegram_clusters(briefing, observed_clusters)
     lines: list[str] = []
     lines.append(_tg(f"M&A 브리핑 · {briefing.generated_at_kst.strftime('%Y.%m.%d %H:%M')} 기준"))
@@ -413,7 +432,10 @@ def render_telegram(briefing: Briefing) -> str:
         lines.append("")
         lines.append(f"<b>{_tg('오늘 신규·중요 업데이트 없음')}</b>")
         return _compact_telegram_spacing("\n".join(lines))
-    top_clusters = _top_issue_clusters(briefing.top_items, all_clusters)
+    selected_clusters, top_clusters, omitted_by_section = _select_telegram_clusters(
+        briefing,
+        all_clusters,
+    )
     if top_clusters:
         lines.append("")
         lines.append(f"<b>{_tg('[핵심 이슈]')}</b>")
@@ -429,7 +451,7 @@ def render_telegram(briefing: Briefing) -> str:
         lines.append("")
     top_cluster_ids = {id(cluster) for cluster in top_clusters}
     section_clusters: dict[str, list[IssueCluster]] = defaultdict(list)
-    for cluster in all_clusters:
+    for cluster in selected_clusters:
         if id(cluster) in top_cluster_ids:
             continue
         section_clusters[_display_section(_cluster_primary_item(cluster))].append(cluster)
@@ -439,17 +461,8 @@ def render_telegram(briefing: Briefing) -> str:
         clusters = section_clusters.get(section, [])
         if not clusters:
             continue
-        # History-enabled delivery records every current event after a
-        # successful send, so it must not silently hide changed events behind
-        # a section cap.  Compact links and semantic message splitting keep
-        # the complete changed-event list readable.
-        section_limit = (
-            len(clusters)
-            if briefing.display_event_ids is not None
-            else TELEGRAM_SECTION_LIMITS.get(section, 10)
-        )
         lines.append(f"<b>{_tg(f'[{section}]')}</b>")
-        for idx, cluster in enumerate(clusters[:section_limit], 1):
+        for idx, cluster in enumerate(clusters, 1):
             lines.extend(
                 _telegram_cluster_lines(
                     cluster,
@@ -458,8 +471,8 @@ def render_telegram(briefing: Briefing) -> str:
                     history_status=briefing.event_statuses.get(history_event_id(cluster)),
                 )
             )
-        if len(clusters) > section_limit:
-            lines.append(_tg(f"... 외 {len(clusters) - section_limit}개 이슈"))
+        if omitted_by_section.get(section, 0):
+            lines.append(_tg(f"... 외 {omitted_by_section[section]}개 이슈"))
         lines.append("")
     return _compact_telegram_spacing("\n".join(lines))
 
@@ -520,13 +533,45 @@ def render_html(briefing: Briefing) -> str:
 
 
 def render_json(briefing: Briefing) -> str:
+    observed_clusters = _briefing_delivery_clusters(briefing)
+    eligible_clusters = _visible_telegram_clusters(briefing, observed_clusters)
+    delivery_clusters, top_clusters, _omitted = _select_telegram_clusters(
+        briefing,
+        eligible_clusters,
+    )
+    top_event_ids = {history_event_id(cluster) for cluster in top_clusters}
+    article_rows = [_item_to_dict(item) for item in briefing.items]
     payload = {
+        "schema_version": 2,
         "generated_at": briefing.generated_at.isoformat(),
         "generated_at_kst": briefing.generated_at_kst.isoformat(),
         "count": len(briefing.items),
+        "article_count": len(article_rows),
+        "event_count": len(observed_clusters),
+        "eligible_event_count": len(eligible_clusters),
+        "delivery_card_count": len(delivery_clusters),
         "source_statuses": briefing.source_statuses,
         "top_items": [_item_to_dict(item) for item in briefing.top_items],
-        "items": [_item_to_dict(item) for item in briefing.items],
+        # ``items`` remains the backward-compatible article list.  New
+        # consumers should use articles/events/delivery_cards explicitly.
+        "items": article_rows,
+        "articles": article_rows,
+        "events": [
+            _cluster_to_dict(cluster, briefing=briefing)
+            for cluster in observed_clusters
+        ],
+        "eligible_event_ids": [
+            history_event_id(cluster)
+            for cluster in eligible_clusters
+        ],
+        "delivery_cards": [
+            _cluster_to_dict(
+                cluster,
+                briefing=briefing,
+                is_top=history_event_id(cluster) in top_event_ids,
+            )
+            for cluster in delivery_clusters
+        ],
         "sector_counts": [{"sector": sector, "count": count} for sector, count in _sector_counts(briefing.items)],
     }
     if briefing.display_event_ids is not None:
@@ -712,6 +757,12 @@ def _cluster_telegram_items(items: list[ClassifiedItem]) -> list[IssueCluster]:
     return coalesce_history_event_clusters(items)
 
 
+def _briefing_delivery_clusters(briefing: Briefing) -> list[IssueCluster]:
+    if briefing.delivery_clusters is not None:
+        return briefing.delivery_clusters
+    return _cluster_telegram_items(briefing.items)
+
+
 def _visible_telegram_clusters(
     briefing: Briefing,
     clusters: list[IssueCluster],
@@ -762,8 +813,40 @@ def _top_issue_clusters(top_items: list[ClassifiedItem], all_clusters: list[Issu
     return result
 
 
+def _select_telegram_clusters(
+    briefing: Briefing,
+    all_clusters: list[IssueCluster],
+) -> tuple[list[IssueCluster], list[IssueCluster], dict[str, int]]:
+    """Return exactly the clusters that the Telegram renderer will display."""
+
+    top_clusters = _top_issue_clusters(briefing.top_items, all_clusters)
+    selected = list(top_clusters)
+    selected_ids = {id(cluster) for cluster in top_clusters}
+    grouped: dict[str, list[IssueCluster]] = defaultdict(list)
+    for cluster in all_clusters:
+        if id(cluster) in selected_ids:
+            continue
+        grouped[_display_section(_cluster_primary_item(cluster))].append(cluster)
+    for clusters in grouped.values():
+        clusters.sort(key=_cluster_sort_key, reverse=True)
+
+    omitted: dict[str, int] = {}
+    for section in SECTION_ORDER:
+        section_clusters = grouped.get(section, [])
+        section_limit = (
+            len(section_clusters)
+            if briefing.display_event_ids is not None
+            else TELEGRAM_SECTION_LIMITS.get(section, 10)
+        )
+        selected.extend(section_clusters[:section_limit])
+        hidden = len(section_clusters) - section_limit
+        if hidden > 0:
+            omitted[section] = hidden
+    return selected, top_clusters, omitted
+
+
 def _body_representatives(briefing: Briefing) -> list[ClassifiedItem]:
-    all_clusters = _cluster_telegram_items(briefing.items)
+    all_clusters = _briefing_delivery_clusters(briefing)
     top_clusters = _top_issue_clusters(briefing.top_items, all_clusters)
     excluded_cluster_ids = {id(cluster) for cluster in top_clusters}
     return [
@@ -1096,7 +1179,9 @@ def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
     families: dict[str, list[str]] = defaultdict(list)
     supporting_items: dict[str, set[int]] = defaultdict(set)
     structured_aliases: set[str] = set()
+    seller_aliases: set[str] = set()
     verified_shape_aliases: set[str] = set()
+    title_role_aliases: set[str] = set()
     first_seen: dict[str, int] = {}
     position = 0
     for item_index, classified in enumerate(cluster.items):
@@ -1108,6 +1193,17 @@ def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
             for candidate in structured_parties
             if (alias := _company_alias_key(str(candidate)))
         }
+        party_roles = classified.item.metadata.get("transaction_party_roles")
+        if isinstance(party_roles, dict):
+            raw_sellers = party_roles.get("seller") or []
+            if isinstance(raw_sellers, str):
+                raw_sellers = [raw_sellers]
+            if isinstance(raw_sellers, list):
+                seller_aliases.update(
+                    alias
+                    for candidate in raw_sellers
+                    if (alias := _company_alias_key(str(candidate)))
+                )
         candidates = list(extract_companies(classified.item))
         candidates.extend(str(candidate) for candidate in structured_parties)
         for candidate in candidates:
@@ -1116,7 +1212,16 @@ def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
                 continue
             alias = _company_alias_key(company)
             normalized_company = re.sub(r"[^가-힣a-z0-9]", "", company.lower())
-            if not alias or normalized_company in normalized_primary_title or alias in title_aliases:
+            if (
+                not alias
+                or normalized_company in normalized_primary_title
+                or alias in title_aliases
+                or _is_joined_party_label(company, cluster)
+                or (
+                    alias in seller_aliases
+                    and _looks_like_unlabeled_korean_person(company)
+                )
+            ):
                 continue
             first_seen.setdefault(alias, position)
             position += 1
@@ -1126,6 +1231,8 @@ def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
                 structured_aliases.add(alias)
             if _telegram_company_has_verified_shape(company):
                 verified_shape_aliases.add(alias)
+            if _has_company_title_role_evidence(classified.item.title, company):
+                title_role_aliases.add(alias)
 
     ranked: list[tuple[int, int, str]] = []
     for alias, values in families.items():
@@ -1135,7 +1242,10 @@ def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
         if not (
             alias in structured_aliases
             or alias in verified_shape_aliases
-            or len(supporting_items[alias]) >= 2
+            or (
+                len(supporting_items[alias]) >= 2
+                and alias in title_role_aliases
+            )
         ):
             continue
         unique_values = list(dict.fromkeys(values))
@@ -1147,6 +1257,23 @@ def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
 
 def _related_company_name_score(value: str) -> tuple[bool, int]:
     return bool(TELEGRAM_COMPANY_HINT_RE.search(value)), len(value)
+
+
+def _has_company_title_role_evidence(title: str, company: str) -> bool:
+    normalized_title = re.sub(r"\s+", " ", title)
+    escaped_company = re.escape(company)
+    transaction = (
+        r"(?:인수|매각|합병|투자|지분|공개매수|우선협상|본입찰|"
+        r"예비입찰|주식양수도|자금조달|투자유치)"
+    )
+    return bool(
+        re.search(
+            rf"(?:{escaped_company}.{{0,20}}{transaction}|"
+            rf"{transaction}.{{0,20}}{escaped_company})",
+            normalized_title,
+            flags=re.IGNORECASE,
+        )
+    )
 
 
 def _company_alias_key(value: str) -> str:
@@ -1192,7 +1319,21 @@ def _looks_like_company_name(value: str) -> bool:
         name,
     ):
         return False
+    if re.search(
+        r"^[가-힣]+(?:했다|됐다|있다|없다|전했다|설명했다|강조했다)[.!?]",
+        name,
+    ):
+        return False
     if re.fullmatch(r"[\d\s.,%+\-]+", name):
+        return False
+    if re.fullmatch(r"\d+(?:분기|년|월|일|명|건|개|곳|%)", name):
+        return False
+    if re.search(
+        r"(?:만으로도|하면서도|이후에도|부터|까지|으로도|로도|와도|과도|들이|들도|했다|한다)$",
+        name,
+    ):
+        return False
+    if len(name) >= 4 and re.search(r"(?:은|는|이|가|을|를|와|과|에|로)$", name):
         return False
     if TELEGRAM_COMPANY_HINT_RE.search(name):
         return True
@@ -1210,6 +1351,27 @@ def _telegram_company_has_verified_shape(value: str) -> bool:
     if re.fullmatch(r"[A-Z][A-Z0-9&.\-]{1,19}(?:\s+[A-Z][A-Z0-9&.\-]{1,19}){0,2}", name):
         return True
     return _company_alias_key(name) in {"맥쿼리", "얼라인", "mbk", "현대운용"}
+
+
+def _is_joined_party_label(value: str, cluster: IssueCluster) -> bool:
+    parts = [
+        re.sub(r"[^가-힣a-z0-9]", "", part.lower())
+        for part in re.split(r"[-–—/]", value)
+        if part.strip()
+    ]
+    if len(parts) < 2 or any(len(part) < 2 for part in parts):
+        return False
+    cluster_text = " ".join(item.item.title for item in cluster.items).lower()
+    normalized_cluster_text = re.sub(r"[^가-힣a-z0-9]", "", cluster_text)
+    return all(part in normalized_cluster_text for part in parts)
+
+
+def _looks_like_unlabeled_korean_person(value: str) -> bool:
+    name = clean_company_candidate(value)
+    return bool(
+        re.fullmatch(r"[가-힣]{2,4}", name)
+        and not _telegram_company_has_verified_shape(name)
+    )
 
 
 def _telegram_primary_link_label(item: ClassifiedItem) -> str:
@@ -1391,6 +1553,7 @@ def _has_cross_border_transaction(text: str) -> bool:
 def _item_to_dict(item: ClassifiedItem) -> dict[str, object]:
     issue = issue_debug(item)
     return {
+        "article_id": _article_id(item),
         "title": item.item.title,
         "summary": item.summary,
         "url": item.item.url,
@@ -1411,6 +1574,98 @@ def _item_to_dict(item: ClassifiedItem) -> dict[str, object]:
         "issue_aliases": issue["aliases"],
         "canonical_entities": issue["canonical_entities"],
     }
+
+
+def _cluster_to_dict(
+    cluster: IssueCluster,
+    *,
+    briefing: Briefing,
+    is_top: bool = False,
+) -> dict[str, object]:
+    primary = _cluster_primary_item(cluster)
+    event_id = history_event_id(cluster)
+    primary_issue = issue_debug(primary)
+    return {
+        "event_id": event_id,
+        "representative_article_id": _article_id(primary),
+        "article_ids": [_article_id(item) for item in cluster.items],
+        "article_count": len(cluster.items),
+        "title": _telegram_display_title(primary.item.title),
+        "summary": primary.summary,
+        "display_section": _display_section(primary),
+        "stage": primary.stage,
+        "sector": primary.sector,
+        "issue_action": primary_issue["action"],
+        "transaction_parties": _cluster_transaction_parties(cluster),
+        "related_companies": _telegram_cluster_related_companies(cluster),
+        "status": briefing.event_statuses.get(event_id, "observed"),
+        "material_facts": briefing.event_facts.get(event_id, []),
+        "is_top": is_top,
+        "source_links": [
+            {
+                "article_id": _article_id(item),
+                "title": item.item.title,
+                "url": item.item.url,
+                "source": item.item.source,
+                "origin": item.item.origin,
+            }
+            for item in cluster.items
+        ],
+    }
+
+
+def _article_id(item: ClassifiedItem) -> str:
+    anchor = canonical_article_url(item.item.url)
+    if not anchor:
+        anchor = re.sub(r"\s+", " ", item.item.title).strip().lower()
+    digest = hashlib.sha256(anchor.encode("utf-8")).hexdigest()[:24]
+    return f"article:{digest}"
+
+
+def _cluster_transaction_parties(cluster: IssueCluster) -> list[str]:
+    parties: list[str] = []
+    seen: set[str] = set()
+    primary = _cluster_primary_item(cluster)
+    primary_title = re.sub(r"[^가-힣a-z0-9]", "", primary.item.title.lower())
+    title_support: Counter[str] = Counter()
+    structured_aliases: set[str] = set()
+    for item in cluster.items:
+        title = re.sub(r"[^가-힣a-z0-9]", "", item.item.title.lower())
+        for raw_value in issue_debug(item).get("canonical_entities", []):
+            value = str(raw_value).strip()
+            normalized = re.sub(r"[^가-힣a-z0-9]", "", value.lower())
+            if normalized and normalized in title:
+                title_support[_company_alias_key(value)] += 1
+        raw_parties = item.item.metadata.get("transaction_parties") or []
+        if isinstance(raw_parties, str):
+            raw_parties = [raw_parties]
+        if isinstance(raw_parties, list):
+            structured_aliases.update(
+                alias
+                for raw_value in raw_parties
+                if (alias := _company_alias_key(str(raw_value)))
+            )
+
+    for item in cluster.items:
+        for raw_value in issue_debug(item).get("canonical_entities", []):
+            value = str(raw_value).strip()
+            alias = _company_alias_key(value)
+            normalized = re.sub(r"[^가-힣a-z0-9]", "", value.lower())
+            if (
+                not value
+                or not alias
+                or alias in seen
+                or not _looks_like_company_name(value)
+                or (
+                    alias not in structured_aliases
+                    and normalized not in primary_title
+                    and title_support[alias] < 2
+                )
+            ):
+                continue
+            seen.add(alias)
+            parties.append(value)
+    return parties
 
 
 def _companies(item: ClassifiedItem) -> str:

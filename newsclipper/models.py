@@ -34,6 +34,10 @@ class Briefing:
     items: list[ClassifiedItem]
     top_items: list[ClassifiedItem]
     source_statuses: dict[str, Any] = field(default_factory=dict)
+    # Final one-event-per-card clusters are computed once during preflight and
+    # reused by every renderer.  ``None`` keeps hand-built/test briefings
+    # backward compatible and lets renderers derive clusters on demand.
+    delivery_clusters: list[Any] | None = None
     # Event-history fields are populated for live runs that use a persistent
     # ledger.  ``None`` means history filtering was not requested (sample and
     # most unit-test runs), while an empty list means every observed event was

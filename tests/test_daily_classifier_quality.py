@@ -106,6 +106,162 @@ class DailyClassifierQualityTest(unittest.TestCase):
                     f"ma-statistics-{index}",
                 )
 
+    def test_hospital_construction_and_operator_selection_are_noise(self) -> None:
+        examples = [
+            "파주 종합병원 건립 속도…조선대학교 우선협상대상자 선정",
+            "파주메디컬클러스터, 조선대 우선협상대상자로 종합병원 건립 본격 추진",
+            "파주메디컬클러스터, 조선대 우선협상대상자 선정···2032년 개원 목표",
+            "파주메디컬클러스터 종합병원 우선협상대상자에 조선대학교 선정",
+            "파주 종합병원 운영기관 우선협상대상자에 조선대 선정",
+        ]
+        for index, title in enumerate(examples):
+            with self.subTest(title=title):
+                self.assert_noise(
+                    title,
+                    "",
+                    f"hospital-operator-{index}",
+                )
+
+    def test_debt_instruments_are_not_equity_acquisitions_or_tender_offers(self) -> None:
+        noise = [
+            "한투증권, 현대커머셜 4억 위안 김치본드 절반 인수…위안화 진출",
+            "포스코, 국내 기업 최초 외화채 공개매수…3.6억달러 조기상환",
+            "A증권, B기업 회사채 1000억원 인수",
+            "C운용, 전환사채 공개매수 착수",
+        ]
+        for index, title in enumerate(noise):
+            with self.subTest(title=title):
+                self.assert_noise(
+                    title,
+                    "주식이나 경영권이 아니라 채무증권을 매입하거나 조기상환하는 거래다.",
+                    f"debt-instrument-{index}",
+                )
+
+        equity_tender = _item(
+            "맥쿼리, 가비아 지분 공개매수 착수",
+            "맥쿼리가 가비아 보통주를 공개매수해 경영권 지분을 확보할 계획이다.",
+            "equity-tender-offer",
+        )
+        equity_classified = classify_item(equity_tender, self.queries)
+        self.assertTrue(is_relevant(equity_tender, equity_classified))
+        self.assertEqual(equity_classified.stage, "확정 딜/공시")
+
+        acquisition_financed_with_bonds = _item(
+            "A사, 회사채 발행해 B사 인수 추진",
+            "회사채 조달 자금으로 B사 경영권 인수를 추진한다.",
+            "bond-financed-acquisition",
+        )
+        financing_classified = classify_item(acquisition_financed_with_bonds, self.queries)
+        self.assertTrue(is_relevant(acquisition_financed_with_bonds, financing_classified))
+
+        signed_acquisition_with_bond_financing = _item(
+            "A사, B사 인수 계약…자금 마련 위해 회사채 발행",
+            "A사가 B사 경영권을 인수하는 계약을 체결하고 회사채로 대금을 조달한다.",
+            "signed-acquisition-bond-financing",
+        )
+        signed_acquisition_classified = classify_item(signed_acquisition_with_bond_financing, self.queries)
+        self.assertEqual(signed_acquisition_classified.stage, "확정 딜/공시")
+        self.assertTrue(is_relevant(signed_acquisition_with_bond_financing, signed_acquisition_classified))
+
+        share_and_bond_purchase = _item(
+            "A사, B사 주식 인수와 회사채 매입 계약",
+            "A사가 B사 주식을 인수하고 별도로 회사채도 매입하는 계약을 맺었다.",
+            "share-and-bond-purchase",
+        )
+        share_and_bond_classified = classify_item(share_and_bond_purchase, self.queries)
+        self.assertEqual(share_and_bond_classified.stage, "확정 딜/공시")
+        self.assertTrue(is_relevant(share_and_bond_purchase, share_and_bond_classified))
+
+        creditor_group_bid = _item(
+            "채권단, A사 인수 우선협상대상자로 B사 선정",
+            "채권단이 A사 경영권 매각 절차의 우선협상대상자를 선정했다.",
+            "creditor-group-bid",
+        )
+        creditor_classified = classify_item(creditor_group_bid, self.queries)
+        self.assertTrue(is_relevant(creditor_group_bid, creditor_classified))
+
+    def test_profiles_post_deal_reviews_and_general_tax_analysis_are_noise(self) -> None:
+        examples = [
+            (
+                "[니어스랩 IPO] 상장 이후 경영권 리스크 '우려'...최대주주 지분 14%대 ...",
+                "상장 이후 예상되는 최대주주 지분율과 경영권 안정성을 분석했다.",
+            ),
+            (
+                "[스팩 합병 그 후] 카티스, 추정 실적 괴리 확대…반등 언제쯤",
+                "과거 스팩 합병 이후 실적과 주가를 되짚은 기사다.",
+            ),
+            (
+                "[Who Is ?] 윤준오 클래시스 대표집행임원",
+                "대표의 경력과 과거 회사 인수 및 투자 이력을 소개한 인물 프로필이다.",
+            ),
+            (
+                "[Invest]승계 M&A 키운다는데…공장 보유 중소기업은 '과세'에 매각 주저",
+                "기업승계 제도의 세제와 과세 문제를 분석했으며 특정 거래는 없다.",
+            ),
+        ]
+        for index, (title, snippet) in enumerate(examples):
+            with self.subTest(title=title):
+                self.assert_noise(title, snippet, f"editorial-noise-{index}")
+
+        succession_contract = _item(
+            "[Deal] A기업 승계 M&A 계약…세제 활용",
+            "A기업의 경영권과 주식을 후계자에게 이전하는 계약을 체결했다.",
+            "succession-contract",
+        )
+        succession_classified = classify_item(succession_contract, self.queries)
+        self.assertEqual(succession_classified.stage, "확정 딜/공시")
+        self.assertTrue(is_relevant(succession_contract, succession_classified))
+
+    def test_hospital_acquisition_preferred_bidder_is_retained(self) -> None:
+        item = _item(
+            "A사, B병원 인수 우선협상대상자 선정",
+            "A사가 B병원 운영법인의 경영권을 인수하는 매각 절차다.",
+            "hospital-acquisition",
+        )
+        classified = classify_item(item, self.queries)
+
+        self.assertEqual(classified.stage, "진행 중 딜/매각설")
+        self.assertTrue(is_relevant(item, classified))
+
+    def test_explicit_headline_transaction_wins_over_background_snippet(self) -> None:
+        cases = [
+            (
+                "스트라이프, 오픈라우터 인수 추진",
+                "오픈라우터는 과거 투자 유치 후 IPO를 검토했고 스트라이프도 전략적 투자자였다.",
+                "진행 중 딜/매각설",
+            ),
+            (
+                "A사, B사 흡수합병 결정",
+                "B사는 과거 투자 유치와 IPO를 준비했다.",
+                "확정 딜/공시",
+            ),
+            (
+                "맥쿼리, 가비아 지분 공개매수 착수",
+                "가비아는 과거 IPO를 거쳐 상장했고 여러 투자자가 지분 투자를 했다.",
+                "확정 딜/공시",
+            ),
+            (
+                "현대차, 보스턴다이나믹스 인수 완료",
+                "현대차는 기존 주주로서 보스턴다이나믹스에 추가 투자하고 지분을 확대했다.",
+                "확정 딜/공시",
+            ),
+        ]
+        for index, (title, snippet, expected_stage) in enumerate(cases):
+            with self.subTest(title=title):
+                item = _item(title, snippet, f"headline-priority-{index}")
+                classified = classify_item(item, self.queries)
+                self.assertTrue(is_relevant(item, classified))
+                self.assertEqual(classified.stage, expected_stage)
+
+        existing_holder = _item(
+            "정의선, 보스턴다이나믹스에 2000억원 추가 투자",
+            "현대차그룹 기존 주주의 지분 확대를 위한 추가 투자다.",
+            "boston-existing-holder",
+        )
+        existing_holder_classified = classify_item(existing_holder, self.queries)
+        self.assertEqual(existing_holder_classified.stage, "전략적 투자")
+        self.assertTrue(is_relevant(existing_holder, existing_holder_classified))
+
     def test_specific_cross_border_regulatory_decision_is_retained(self) -> None:
         item = _item(
             "EU, 파라마운트의 워너브라더스 인수 조건부 승인",
@@ -217,6 +373,17 @@ class DailyClassifierQualityTest(unittest.TestCase):
 
         self.assertTrue(is_relevant(item, classified))
 
+    def test_kcc_lotte_building_materials_bid_is_retained(self) -> None:
+        item = _item(
+            "KCC글라스, 롯데 건자재 사업부 인수 참전",
+            "KCC글라스가 롯데케미칼 건자재사업부 매각 예비입찰에 참여했다.",
+            "kcc-lotte-bid",
+        )
+        classified = classify_item(item, self.queries)
+
+        self.assertEqual(classified.stage, "진행 중 딜/매각설")
+        self.assertTrue(is_relevant(item, classified))
+
     def test_standalone_joint_acquisition_headline_is_retained_and_staged(self) -> None:
         item = _item(
             "A사·B사, C사 공동 인수",
@@ -276,6 +443,35 @@ class DailyClassifierQualityTest(unittest.TestCase):
         classified = classify_item(item, self.queries)
 
         self.assertNotEqual(classified.stage, "공정위/규제")
+
+    def test_sale_returning_to_square_one_is_a_failed_deal(self) -> None:
+        item = _item(
+            "고래 삼키려던 새우의 꼼수…SK스토아 매각 원점으로",
+            "인수 심사가 막판 취하되며 거래가 원점으로 돌아갔다.",
+            "sale-back-to-square-one",
+        )
+        classified = classify_item(item, self.queries)
+
+        self.assertEqual(classified.stage, FAILED_DEAL_STAGE)
+        self.assertTrue(is_relevant(item, classified))
+
+    def test_question_style_acquisition_burden_is_not_confirmed(self) -> None:
+        item = _item(
+            "신한금융, 롯데손보 인수 1조원 부담 넘을까",
+            "롯데손보 인수를 검토할 수 있다는 관측이 나왔다.",
+            "acquisition-feasibility",
+        )
+        classified = classify_item(item, self.queries)
+
+        self.assertEqual(classified.stage, "진행 중 딜/매각설")
+        self.assertTrue(is_relevant(item, classified))
+
+    def test_owner_tax_bonus_issue_analysis_without_a_deal_is_noise(self) -> None:
+        self.assert_noise(
+            "동원그룹, 오너일가 세금 덫…무상증자 마법의 부메랑",
+            "현재 인수·합병이나 지분 거래 발표 없이 세무 효과를 분석했다.",
+            "owner-tax-analysis",
+        )
 
     def test_representative_quality_prefers_concrete_ipo_and_current_denial(self) -> None:
         market = _item(

@@ -380,6 +380,327 @@ class DailyGlobalDedupeTest(unittest.TestCase):
             issue_debug(new_bidder)["aliases"],
         )
 
+    def test_headline_acquisition_beats_funding_language_in_snippet(self) -> None:
+        items = [
+            _classified(
+                "스트라이프, 100억달러 규모에 오픈라우터 인수 추진",
+                "스트라이프가 오픈라우터 인수를 추진한다.",
+                index=44,
+                metadata={"companies": ["스트라이프", "오픈라우터"]},
+            ),
+            _classified(
+                "[AI는 지금] 스트라이프, 오픈라우터 인수 추진…AI 모델 유통시장 판 키운다",
+                "오픈라우터는 지난 투자 유치 이후 성장한 AI 기술기업이다.",
+                index=45,
+                metadata={"companies": ["스트라이프", "오픈라우터"]},
+            ),
+        ]
+
+        clusters = cluster_items(items)
+
+        self.assertEqual(len(clusters), 1)
+        self.assertEqual(
+            {issue_debug(item)["action"] for item in items},
+            {"acquisition"},
+        )
+        self.assertEqual(
+            history_event_id(clusters[0]),
+            "event:deal:스트라이프|오픈라우터|acquisition",
+        )
+
+    def test_uber_delivery_hero_deal_and_baemin_regulatory_followup_form_one_event(self) -> None:
+        items = [
+            _classified(
+                "우아한형제들, DH 인수한 '우버' 품으로…경쟁 다변화 기로",
+                "우버가 딜리버리히어로를 인수하면 배민 운영사 우아한형제들도 함께 편입된다.",
+                index=46,
+                metadata={"companies": ["우아한형제들", "DH", "우버"]},
+            ),
+            _classified(
+                "우버 22조 배민 인수, 완료는 2027년…공정위 심사 1년 반의 공백",
+                "우버의 딜리버리히어로 기업결합 심사가 진행된다.",
+                index=47,
+                metadata={"companies": ["우버", "배민"]},
+            ),
+        ]
+
+        clusters = cluster_items(items)
+
+        self.assertEqual(len(clusters), 1)
+        self.assertEqual(
+            history_event_id(clusters[0]),
+            "event:alias:우버딜리버리히어로|acquisition",
+        )
+
+    def test_macquarie_gabia_tender_offer_variants_form_one_event(self) -> None:
+        items = [
+            _classified(
+                '맥쿼리, 가비아 공개매수가 낮다는 지적에 "의미있는 프리미엄"',
+                index=48,
+                metadata={"companies": ["맥쿼리", "가비아", "미리캐피탈"]},
+            ),
+            _classified(
+                "맥쿼리운용, “주당 4만8000원 가이바 공개매수가 적정”",
+                index=49,
+                metadata={"companies": ["맥쿼리운용", "가이바", "얼라인파트너스"]},
+            ),
+            _classified(
+                "맥쿼리 \"가비아 4만8000원은 충분한 프리미엄\"…공개매수가격 저평가 주장 반박",
+                index=50,
+                metadata={"companies": ["개방형", "미리캐피탈"]},
+            ),
+            _classified(
+                "희한한 '롤오버 공개매수'…가비아 대주주의 계획은 성공할 수 있을까",
+                "맥쿼리자산운용의 가비아 공개매수 구조를 분석했다.",
+                index=51,
+                metadata={"companies": ["롤오버", "맥쿼리자산운용"]},
+            ),
+            _classified(
+                "얼라인 “가비아 공개매수, 가격 아닌 절차 문제”…맥쿼리에 재반박",
+                index=52,
+                metadata={"companies": ["가비아", "맥쿼리자산운용", "얼라인파트너스"]},
+            ),
+        ]
+
+        clusters = cluster_items(items)
+
+        self.assertEqual(len(clusters), 1)
+        self.assertEqual(
+            history_event_id(clusters[0]),
+            "event:ownership-transfer:가비아",
+        )
+        self.assertTrue(
+            all(
+                issue_debug(item)["aliases"] == []
+                for item in items
+            )
+        )
+        self.assertEqual(
+            {issue_debug(item)["action"] for item in items},
+            {"acquisition"},
+        )
+
+    def test_macquarie_tender_offers_for_different_targets_remain_separate(self) -> None:
+        items = [
+            _classified(
+                "맥쿼리, 알파 공개매수 추진",
+                index=53,
+                metadata={"companies": ["맥쿼리", "알파"]},
+            ),
+            _classified(
+                "맥쿼리, 베타 공개매수 추진",
+                index=54,
+                metadata={"companies": ["맥쿼리", "베타"]},
+            ),
+        ]
+
+        self.assertEqual(len(cluster_items(items)), 2)
+
+    def test_donga_merger_headline_beats_capital_market_language_in_snippet(self) -> None:
+        items = [
+            _classified(
+                "동아쏘시오홀딩스, 100% 자회사 동아제약 흡수 합병 결정",
+                "비상장 자회사를 흡수합병해 사업지주회사 체제를 강화한다.",
+                index=55,
+                metadata={"companies": ["동아쏘시오홀딩스", "동아제약"]},
+            ),
+            _classified(
+                "동아쏘시오홀딩스-동아제약 합병 결정",
+                index=56,
+                metadata={"companies": ["동아쏘시오홀딩스", "동아제약"]},
+            ),
+            _classified(
+                "동아쏘시오홀딩스, 동아제약 흡수합병…해외진출·신사업 투자 확대",
+                index=57,
+                metadata={"companies": ["동아쏘시오홀딩스", "동아제약"]},
+            ),
+        ]
+
+        clusters = cluster_items(items)
+
+        self.assertEqual(len(clusters), 1)
+        self.assertEqual(
+            {issue_debug(item)["action"] for item in items},
+            {"merger"},
+        )
+        self.assertEqual(
+            history_event_id(clusters[0]),
+            "event:deal:동아쏘시오홀딩스|동아제약|merger",
+        )
+
+    def test_related_dabolink_terra_dart_filings_form_one_event(self) -> None:
+        items = [
+            _classified(
+                "테라사이언스 - [기재정정]타법인주식및출자증권처분결정",
+                index=57,
+                origin="dart",
+                metadata={
+                    "transaction_type": "control-transfer",
+                    "transaction_parties": ["테라사이언스", "다보링크"],
+                    "transaction_party_roles": {"target": ["다보링크"]},
+                },
+            ),
+            _classified(
+                "테라사이언스 - [기재정정]주요사항보고서(타법인주식및출자증권양도결정)",
+                index=58,
+                origin="dart",
+                metadata={
+                    "transaction_type": "control-transfer",
+                    "transaction_parties": ["테라사이언스", "양수도주식수"],
+                    "transaction_party_roles": {"target": ["양수도주식수"]},
+                },
+            ),
+            _classified(
+                "다보링크 - [기재정정]최대주주변경을수반하는주식양수도계약체결",
+                index=59,
+                origin="dart",
+                metadata={
+                    "transaction_type": "control-transfer",
+                    "transaction_parties": ["다보링크", "엠피에스인베스트", "테라사이언스"],
+                    "transaction_party_roles": {
+                        "buyer": ["엠피에스인베스트"],
+                        "seller": ["테라사이언스"],
+                    },
+                },
+            ),
+        ]
+
+        clusters = cluster_items(items)
+
+        self.assertEqual(len(clusters), 1)
+        self.assertNotIn(
+            "양수도주식수",
+            issue_debug(items[1])["canonical_entities"],
+        )
+        self.assertEqual(
+            history_event_id(clusters[0]),
+            "event:deal:다보링크|테라사이언스|acquisition",
+        )
+
+    def test_explicit_headline_transaction_beats_future_ipo_plan(self) -> None:
+        cases = [
+            (
+                _classified(
+                    "알파, 베타 흡수합병 결정…합병법인 IPO도 추진",
+                    index=60,
+                    metadata={"companies": ["알파", "베타"]},
+                ),
+                "merger",
+            ),
+            (
+                _classified(
+                    "알파, 베타 인수 완료…내년 IPO 추진",
+                    index=61,
+                    metadata={"companies": ["알파", "베타"]},
+                ),
+                "acquisition",
+            ),
+            (
+                _classified(
+                    "알파, 100억 투자유치…내년 IPO 추진",
+                    index=62,
+                    metadata={"companies": ["알파"]},
+                ),
+                "startup-funding",
+            ),
+        ]
+
+        for item, expected_action in cases:
+            with self.subTest(title=item.item.title):
+                self.assertEqual(issue_debug(item)["action"], expected_action)
+
+        self.assertEqual(
+            history_event_id(cluster_items([cases[0][0]])[0]),
+            "event:deal:베타|알파|merger",
+        )
+        self.assertEqual(
+            history_event_id(cluster_items([cases[1][0]])[0]),
+            "event:deal:베타|알파|acquisition",
+        )
+        self.assertTrue(
+            cluster_items([cases[2][0]])[0].key.startswith("funding:알파")
+        )
+
+    def test_action_before_target_tender_offers_use_structured_target(self) -> None:
+        items = [
+            _classified(
+                "맥쿼리, 공개매수로 알파 경영권 확보",
+                index=63,
+                metadata={
+                    "companies": ["맥쿼리", "알파"],
+                    "transaction_party_roles": {"target": ["알파"]},
+                },
+            ),
+            _classified(
+                "맥쿼리, 공개매수로 베타 경영권 확보",
+                index=64,
+                metadata={
+                    "companies": ["맥쿼리", "베타"],
+                    "transaction_party_roles": {"target": ["베타"]},
+                },
+            ),
+        ]
+
+        clusters = cluster_items(items)
+
+        self.assertEqual(len(clusters), 2)
+        self.assertEqual(
+            {history_event_id(cluster) for cluster in clusters},
+            {
+                "event:ownership-transfer:알파",
+                "event:ownership-transfer:베타",
+            },
+        )
+
+    def test_action_before_target_tender_offer_works_without_roles(self) -> None:
+        item = _classified(
+            "맥쿼리, 공개매수로 알파 경영권 확보",
+            index=65,
+            metadata={"companies": ["맥쿼리", "알파"]},
+        )
+
+        self.assertEqual(
+            history_event_id(cluster_items([item])[0]),
+            "event:ownership-transfer:알파",
+        )
+
+    def test_current_hyundai_boston_dynamics_acquisition_beats_stake_alias(self) -> None:
+        item = _classified(
+            "현대차, 보스턴다이나믹스 인수 완료",
+            index=66,
+            metadata={"companies": ["현대차", "보스턴다이나믹스"]},
+        )
+
+        self.assertEqual(issue_debug(item)["action"], "acquisition")
+        self.assertEqual(
+            history_event_id(cluster_items([item])[0]),
+            "event:alias:현대차보스턴다이나믹스|acquisition",
+        )
+
+    def test_general_uber_baemin_regulation_is_not_the_dh_acquisition(self) -> None:
+        acquisition = _classified(
+            "우버 22조 배민 인수, 완료는 2027년…공정위 심사",
+            "우버의 딜리버리히어로 기업결합 심사가 진행된다.",
+            index=67,
+            metadata={"companies": ["우버", "배민"]},
+        )
+        general_regulation = _classified(
+            "우버·배민, 플랫폼 규제 기준 강화…공정위 새 심사 지침",
+            "플랫폼 사업자에 공통 적용되는 규제 기준을 설명했다.",
+            index=68,
+            metadata={"companies": ["우버", "배민"]},
+        )
+
+        self.assertIn(
+            "우버딜리버리히어로",
+            issue_debug(acquisition)["aliases"],
+        )
+        self.assertNotIn(
+            "우버딜리버리히어로",
+            issue_debug(general_regulation)["aliases"],
+        )
+        self.assertEqual(len(cluster_items([acquisition, general_regulation])), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

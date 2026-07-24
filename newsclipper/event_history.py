@@ -158,6 +158,7 @@ def evaluate_event_history(
     ledger_path: str | Path,
     *,
     as_of: datetime | None = None,
+    clusters: list[IssueCluster] | None = None,
 ) -> tuple[list[str], dict[str, str], dict[str, list[str]]]:
     """Classify current transaction events as new, updated, or unchanged.
 
@@ -176,7 +177,8 @@ def evaluate_event_history(
     current_facts: dict[str, set[str]] = {}
     current_items: dict[str, list[ClassifiedItem]] = {}
     current_url_hashes: dict[str, set[str]] = {}
-    for cluster in cluster_items(items):
+    observed_clusters = clusters if clusters is not None else cluster_items(items)
+    for cluster in observed_clusters:
         event_id = history_event_id(cluster)
         if event_id not in current_facts:
             event_order.append(event_id)
@@ -387,9 +389,11 @@ def _matching_previous_entries(
 
 def _current_event_provenance(
     items: list[ClassifiedItem],
+    clusters: list[IssueCluster] | None = None,
 ) -> dict[str, dict[str, set[str]]]:
     result: dict[str, dict[str, set[str]]] = {}
-    for cluster in cluster_items(items):
+    observed_clusters = clusters if clusters is not None else cluster_items(items)
+    for cluster in observed_clusters:
         event_id = history_event_id(cluster)
         values = result.setdefault(
             event_id,
@@ -657,11 +661,19 @@ def record_sent_events(
     current_time = datetime.fromisoformat(timestamp)
     payload = load_event_ledger(ledger_path)
     events = payload.setdefault("events", {})
-    current_provenance = _current_event_provenance(briefing.items)
+    observed_clusters = (
+        briefing.delivery_clusters
+        if briefing.delivery_clusters is not None
+        else cluster_items(briefing.items)
+    )
+    current_provenance = _current_event_provenance(
+        briefing.items,
+        clusters=observed_clusters,
+    )
     event_ids_by_url_hash = _recent_event_ids_by_url_hash(events, current_time)
     seed_fingerprints: dict[str, list[str]] = {}
     if seed_url_hashes is not None:
-        for cluster in cluster_items(briefing.items):
+        for cluster in observed_clusters:
             event_id = history_event_id(cluster)
             allowed_hashes = set(seed_url_hashes.get(event_id, []))
             if not allowed_hashes:

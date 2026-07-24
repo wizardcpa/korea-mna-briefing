@@ -389,6 +389,68 @@ class TelegramReadabilityTest(unittest.TestCase):
         self.assertEqual(json.loads(render_json(briefing))["items"][0]["url"], url)
         self.assertIn('href="https://news.example.com/story?a=1&amp;b=2"', render_html(briefing))
 
+    def test_json_separates_articles_events_and_delivery_cards(self) -> None:
+        item = _classified(
+            "맥쿼리, 가비아 공개매수 추진",
+            "https://news.example.com/gabia",
+            "연합뉴스",
+            companies=["맥쿼리", "가비아"],
+        )
+        cluster = IssueCluster(key="gabia", representative=item, items=[item])
+        briefing = Briefing(
+            generated_at=datetime(2026, 7, 24, 8, tzinfo=timezone.utc),
+            items=[item],
+            top_items=[],
+            delivery_clusters=[cluster],
+            display_event_ids=[],
+        )
+
+        payload = json.loads(render_json(briefing))
+        article_ids = {article["article_id"] for article in payload["articles"]}
+
+        self.assertEqual(payload["schema_version"], 2)
+        self.assertEqual(payload["items"], payload["articles"])
+        self.assertEqual(payload["article_count"], 1)
+        self.assertEqual(payload["event_count"], 1)
+        self.assertEqual(payload["delivery_card_count"], 0)
+        self.assertEqual(payload["delivery_cards"], [])
+        self.assertIn(
+            payload["events"][0]["representative_article_id"],
+            article_ids,
+        )
+        self.assertTrue(
+            set(payload["events"][0]["article_ids"]).issubset(article_ids)
+        )
+
+    def test_json_delivery_cards_match_telegram_section_cap(self) -> None:
+        items = [
+            _classified(
+                f"매수자{index}, 대상회사{index} 인수 추진",
+                f"https://news.example.com/deal-{index}",
+                "연합뉴스",
+                companies=[f"매수자{index}", f"대상회사{index}"],
+            )
+            for index in range(20)
+        ]
+        clusters = [
+            IssueCluster(key=f"deal-{index}", representative=item, items=[item])
+            for index, item in enumerate(items)
+        ]
+        briefing = Briefing(
+            generated_at=datetime(2026, 7, 24, 8, tzinfo=timezone.utc),
+            items=items,
+            top_items=[],
+            delivery_clusters=clusters,
+        )
+
+        payload = json.loads(render_json(briefing))
+        telegram = _visible_text(render_telegram(briefing))
+
+        self.assertEqual(payload["eligible_event_count"], 20)
+        self.assertEqual(payload["delivery_card_count"], 15)
+        self.assertEqual(len(payload["delivery_cards"]), 15)
+        self.assertIn("... 외 5개 이슈", telegram)
+
     def test_splitter_keeps_cards_and_html_links_intact(self) -> None:
         cards = []
         for index in range(1, 46):

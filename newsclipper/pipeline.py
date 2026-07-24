@@ -8,7 +8,7 @@ from pathlib import Path
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries, load_sources
 from newsclipper.event_history import evaluate_event_history, history_event_id
-from newsclipper.issues import IssueCluster, cluster_items, issue_debug, issue_key
+from newsclipper.issues import IssueCluster, issue_debug, issue_key
 from newsclipper.item_quality import representative_quality, representative_sort_key
 from newsclipper.models import Briefing, NewsItem
 from newsclipper.preflight import coalesce_history_event_clusters, run_daily_preflight
@@ -58,32 +58,37 @@ def run_pipeline(
     relevant.sort(key=lambda value: (value.score, value.item.published_at or datetime.min.replace(tzinfo=timezone.utc)), reverse=True)
     preflight = run_daily_preflight(relevant)
     relevant = preflight.items
+    delivery_clusters = preflight.clusters
     source_statuses["preflight"] = preflight.diagnostics
 
     display_event_ids: list[str] | None = None
     event_statuses: dict[str, str] = {}
     event_facts: dict[str, list[str]] = {}
-    top_candidates = relevant
+    top_clusters = delivery_clusters
     if event_ledger_path is not None:
         display_event_ids, event_statuses, event_facts = evaluate_event_history(
             relevant,
             event_ledger_path,
+            clusters=delivery_clusters,
         )
         visible = set(display_event_ids)
-        visible_item_ids = {
-            id(item)
-            for cluster in cluster_items(relevant)
+        top_clusters = [
+            cluster
+            for cluster in delivery_clusters
             if history_event_id(cluster) in visible
-            for item in cluster.items
-        }
-        top_candidates = [item for item in relevant if id(item) in visible_item_ids]
+        ]
 
     top_count = int(sources.get("output_policy", {}).get("top_items", 3))
     briefing = Briefing(
         generated_at=now,
         items=relevant,
-        top_items=_select_top_items(top_candidates, top_count),
+        top_items=_select_top_items(
+            relevant,
+            top_count,
+            clusters=top_clusters,
+        ),
         source_statuses=source_statuses,
+        delivery_clusters=delivery_clusters,
         display_event_ids=display_event_ids,
         event_statuses=event_statuses,
         event_facts=event_facts,
@@ -212,11 +217,16 @@ def _date_from_article_url(url: str) -> date | None:
     return min(dates) if dates else None
 
 
-def _select_top_items(items: list, top_count: int) -> list:
+def _select_top_items(
+    items: list,
+    top_count: int,
+    *,
+    clusters: list[IssueCluster] | None = None,
+) -> list:
     if top_count <= 0:
         return []
     ranked_clusters = sorted(
-        coalesce_history_event_clusters(items),
+        coalesce_history_event_clusters(clusters if clusters is not None else items),
         key=_top_cluster_sort_key,
         reverse=True,
     )
