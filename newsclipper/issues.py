@@ -262,6 +262,8 @@ GENERIC_COMPANY_TOKENS = {
     "없이",
     "매칭부터",
     "내역",
+    "기재정정",
+    "접촉",
     "공개매수개시일",
     "소액주주",
     "흡수",
@@ -275,6 +277,7 @@ DEAL_FUZZY_CLUSTER_STAGES = {"진행 중 딜/매각설", "확정 딜/공시", "�
 REGULATORY_STAGE = "공정위/규제"
 OWNERSHIP_EVENT_TERMS = {
     "m&a",
+    "경영권매각",
     "경영권양수도",
     "공개매수",
     "상장폐지",
@@ -323,6 +326,7 @@ BRACKETED_TRANSACTION_SUBJECT_RE = re.compile(
     re.IGNORECASE,
 )
 LEADING_SUBJECT_ACTION_PREFIXES = (
+    "경영권매각",
     "경영권양수도",
     "공개매수신고서",
     "공개매수설명서",
@@ -361,6 +365,8 @@ TRANSACTION_SUBJECT_STOPWORDS = {
     "없이",
     "매칭부터",
     "내역",
+    "기재정정",
+    "접촉",
     "공개매수개시일",
     "소액주주",
     "흡수",
@@ -412,6 +418,8 @@ STRUCTURED_PARTY_STOPWORDS = {
     "없이",
     "매칭부터",
     "내역",
+    "기재정정",
+    "접촉",
     "공개매수개시일",
     "소액주주",
     "흡수",
@@ -516,6 +524,7 @@ CANONICAL_ENTITY_ALIASES = {
     "동아쏘시오홀딩스": ("동아쏘시오홀딩스", "동아쏘시오 홀딩스"),
     "동아제약": ("동아제약",),
     "가비아": ("가비아", "가이바"),
+    "페이팔": ("페이팔", "페이팔 홀딩스", "PayPal", "PayPal Holdings"),
     "우버": ("우버", "Uber"),
     "딜리버리히어로": ("딜리버리히어로", "Delivery Hero"),
     "우아한형제들": ("우아한형제들", "배달의민족", "배민"),
@@ -594,6 +603,7 @@ ALIAS_ACTION_OVERRIDES = {
     "sksk시그넷": "take-private",
     "라포랩스sk스토아": "acquisition",
     "우버딜리버리히어로": "acquisition",
+    "테일러메이드매각": "acquisition",
 }
 
 
@@ -1433,6 +1443,12 @@ def _structured_deal_action(item: ClassifiedItem, normalized: str) -> str:
         return transaction_type
     if transaction_type == "sale":
         return "control-transfer"
+    # The additive editorial taxonomy has already distinguished a bilateral
+    # minority stake from a startup round.  Use that decision for event
+    # identity too, so opposite-direction headlines cannot split one deal into
+    # ``funding:*`` and ``deal:*`` cards.
+    if item.event_type == "minority_equity":
+        return "strategic-stake"
     if _is_curacle_memento_issue(normalized):
         # This curated licensing/funding sequence is one event even when one
         # headline happens to describe the partner's fundraise.
@@ -1634,9 +1650,9 @@ def _known_aliases(normalized: str) -> set[str]:
     if "dl그룹" in normalized and "dl모터스" in normalized:
         aliases.add("dl그룹dl모터스")
     if (
-        "건자재사업부" in normalized
+        any(term in normalized for term in ("건자재사업부", "건자재사업"))
         and ("롯데케미칼" in normalized or "롯데건자재" in normalized)
-        and ("kcc글라스" in normalized or "kcc" in normalized)
+        and any(term in normalized for term in ("매각", "인수", "입찰", "우선협상"))
     ):
         aliases.add("kcc롯데건자재")
     if "sk시그넷" in normalized and any(
@@ -1654,6 +1670,10 @@ def _known_aliases(normalized: str) -> set[str]:
         aliases.add("라포랩스sk스토아")
     if _is_uber_delivery_hero_issue(normalized):
         aliases.add("우버딜리버리히어로")
+    if "테일러메이드" in normalized and any(
+        term in normalized for term in ("매각", "인수", "우선협상", "우협", "입찰")
+    ):
+        aliases.add("테일러메이드매각")
     return aliases
 
 
@@ -1741,6 +1761,9 @@ def _funding_event_key(item: ClassifiedItem, normalized: str, action: str) -> st
     # separate strategic-stake transaction.  Treat explicit raise wording as
     # funding identity even when the section classifier chose strategic
     # investment, so the same round cannot appear in two Telegram sections.
+    if item.event_type == "minority_equity":
+        return None
+
     raise_terms = ["투자유치", "투자를유치", "투자받"]
     is_explicit_raise = any(term in normalized for term in raise_terms)
     headline_has_raise = any(

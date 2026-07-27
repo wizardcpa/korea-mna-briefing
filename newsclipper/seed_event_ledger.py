@@ -61,6 +61,12 @@ def load_briefing_items(path: str | Path) -> list[ClassifiedItem]:
                 summary=summary,
                 tags=_string_list(row.get("tags")),
                 needs_review=bool(row.get("needs_review", False)),
+                event_type=str(row.get("event_type") or "unknown"),
+                deal_status=str(row.get("deal_status") or "unknown"),
+                control_effect=str(row.get("control_effect") or "unknown"),
+                investor_type=str(row.get("investor_type") or "unknown"),
+                geography=str(row.get("geography") or "unknown"),
+                story_role=str(row.get("story_role") or "unknown"),
             )
         )
     return items

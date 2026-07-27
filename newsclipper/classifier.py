@@ -5,6 +5,29 @@ import re
 from newsclipper.company_extractor import attach_companies
 from newsclipper.dart_reports import is_supporting_financial_report
 from newsclipper.models import ClassifiedItem, NewsItem
+from newsclipper.taxonomy import (
+    CONTROL_BUSINESS_TRANSFER,
+    CONTROL_JOINT,
+    CONTROL_NON_CONTROL,
+    CONTROL_TRANSFER,
+    EVENT_GOVERNANCE,
+    EVENT_IPO,
+    EVENT_MINORITY_EQUITY,
+    EVENT_MNA,
+    EVENT_NON_DEAL,
+    EVENT_REVIEW,
+    EVENT_STARTUP_FUNDING,
+    ROLE_ANALYSIS,
+    ROLE_POLICY,
+    ROLE_ROUNDUP,
+    ROLE_SERVICE,
+    infer_editorial_taxonomy,
+    is_concrete_equity_transaction,
+    is_non_deal_transaction_content,
+    is_specific_ipo_event,
+    is_specific_minority_equity_event,
+    is_specific_startup_funding_event,
+)
 
 
 DEFAULT_STAGE = "확인 필요"
@@ -39,6 +62,8 @@ DEAL_DENIAL_TERMS = [
     "검토하지 않는다",
     "검토한 바 없다",
     "논의한 바 없다",
+    "확정된 것 없다",
+    "확정된 바 없다",
     "사실이 아니다",
     "금시초문",
     "부인",
@@ -147,6 +172,7 @@ STRONG_TRANSACTION_PHRASES = [
     "경영권 매각",
     "회사 매각",
     "인수 추진",
+    "인수 검토",
     "공동 인수",
     "공동인수",
     "인수 컨소시엄",
@@ -238,7 +264,6 @@ STRATEGIC_INVESTMENT_TERMS = [
     "전략적 투자",
     "지분 투자",
     "추가 지분 투자",
-    "투자 확대",
     "추가 투자",
     "1대 주주",
     "1대주주",
@@ -675,9 +700,39 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
     risk_tags = _matched_keywords(text, queries_config.get("risk_keywords", []))
     score = _score_item(item, stage, risk_tags)
     confidence = _confidence(item, stage, risk_tags)
-    needs_review = confidence != "높음" or bool(risk_tags)
-    summary = make_summary(item, stage)
-    tags = sorted(set(stage_tags + sector_tags + risk_tags + exclude_tags + [item.origin]))
+    taxonomy = infer_editorial_taxonomy(item, stage)
+    if taxonomy.event_type == EVENT_NON_DEAL:
+        score = 0
+        confidence = "낮음"
+    elif (
+        taxonomy.event_type == EVENT_MINORITY_EQUITY
+        and taxonomy.control_effect == CONTROL_NON_CONTROL
+    ):
+        score = min(100, score + 4)
+    needs_review = (
+        confidence != "높음"
+        or bool(risk_tags)
+        or taxonomy.event_type in {EVENT_REVIEW, EVENT_NON_DEAL}
+    )
+    summary = make_summary(
+        item,
+        stage,
+        event_type=taxonomy.event_type,
+        control_effect=taxonomy.control_effect,
+    )
+    taxonomy_tags = []
+    if taxonomy.investor_type == "corporate" and taxonomy.event_type == EVENT_MINORITY_EQUITY:
+        taxonomy_tags.append("SI")
+    tags = sorted(
+        set(
+            stage_tags
+            + sector_tags
+            + risk_tags
+            + exclude_tags
+            + taxonomy_tags
+            + [item.origin]
+        )
+    )
     return ClassifiedItem(
         item=item,
         stage=stage,
@@ -687,6 +742,12 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         summary=summary,
         tags=tags,
         needs_review=needs_review,
+        event_type=taxonomy.event_type,
+        deal_status=taxonomy.deal_status,
+        control_effect=taxonomy.control_effect,
+        investor_type=taxonomy.investor_type,
+        geography=taxonomy.geography,
+        story_role=taxonomy.story_role,
     )
 
 
@@ -695,8 +756,18 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     title = item.title
     if classified.item.origin == "system_error":
         return False
+    if classified.event_type == EVENT_NON_DEAL or classified.story_role in {
+        ROLE_ANALYSIS,
+        ROLE_ROUNDUP,
+        ROLE_POLICY,
+        ROLE_SERVICE,
+    }:
+        return False
     if classified.item.origin == "dart":
-        return not is_supporting_financial_report(f"{item.title} {item.raw_snippet}")
+        return (
+            classified.event_type != EVENT_NON_DEAL
+            and not is_supporting_financial_report(f"{item.title} {item.raw_snippet}")
+        )
     if _is_non_ma_facility_or_operator_selection(title, text):
         return False
     if _is_non_equity_debt_transaction(title):
@@ -763,9 +834,19 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if _has_noise_tag(classified):
         return False
-    if classified.stage == DEFAULT_STAGE:
+    if classified.event_type == EVENT_REVIEW or classified.stage == DEFAULT_STAGE:
         return False
-    if classified.stage in DEAL_STAGES:
+    if classified.event_type == EVENT_MNA and classified.story_role == "regulatory":
+        return _has_regulatory_deal_signal(text, title=title)
+    if classified.event_type == EVENT_MNA:
+        if is_non_deal_transaction_content(title, item.raw_snippet):
+            return False
+        if classified.control_effect in {
+            CONTROL_TRANSFER,
+            CONTROL_BUSINESS_TRANSFER,
+            CONTROL_JOINT,
+        } and is_concrete_equity_transaction(title, item.raw_snippet):
+            return True
         return (
             _is_court_transaction_pause(title)
             or _is_explicit_sale_launch_headline(title)
@@ -773,34 +854,55 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
             or _is_succession_fund_control_acquisition(title, text)
             or _has_event_level_transaction_signal(title, text)
         )
-    if classified.stage == REGULATORY_STAGE:
-        return _has_regulatory_deal_signal(text, title=title)
-    if classified.stage == STARTUP_VC_STAGE:
-        return _has_startup_vc_signal(item, text) and _has_korean_transaction_context(item, text)
-    if classified.stage == STRATEGIC_INVESTMENT_STAGE:
-        return _has_strategic_investment_signal(text, title=title) and _has_korean_transaction_context(item, text)
-    if classified.stage == GOVERNANCE_STAGE:
+    if classified.event_type == EVENT_IPO:
+        return (
+            is_specific_ipo_event(title, item.raw_snippet)
+            and _has_korean_transaction_context(item, text)
+        )
+    if classified.event_type == EVENT_STARTUP_FUNDING:
+        return (
+            is_specific_startup_funding_event(title, item.raw_snippet)
+            and _has_korean_transaction_context(item, text)
+        )
+    if classified.event_type == EVENT_MINORITY_EQUITY:
+        return (
+            is_specific_minority_equity_event(title, item.raw_snippet)
+            and _has_korean_transaction_context(item, text)
+        )
+    if classified.event_type == EVENT_GOVERNANCE:
         return _has_governance_signal(classified, text)
     if _has_strong_transaction_signal(title):
         return True
     return False
 
 
-def make_summary(item: NewsItem, stage: str) -> str:
+def make_summary(
+    item: NewsItem,
+    stage: str,
+    *,
+    event_type: str = EVENT_REVIEW,
+    control_effect: str = "unknown",
+) -> str:
     base = item.title.strip()
     base = re.sub(r"^\[[^\]]+\]\s*", "", base)
+    if event_type == EVENT_STARTUP_FUNDING:
+        return f"스타트업 자금조달 관점에서 확인할 항목입니다: {base}"
+    if event_type == EVENT_IPO:
+        return f"구체적인 IPO 또는 상장 절차 이정표입니다: {base}"
+    if event_type == EVENT_MINORITY_EQUITY:
+        if control_effect == CONTROL_NON_CONTROL:
+            return f"경영권 변동이 없는 지분 투자로 확인된 항목입니다: {base}"
+        return f"비경영권 지분 투자 여부를 확인할 항목입니다: {base}"
+    if event_type == EVENT_REVIEW and item.origin == "dart":
+        return f"거래 성격을 추가 확인할 공시입니다: {base}"
     if stage == "확정 딜/공시":
         return f"공시 또는 확정 발표 기반으로 확인된 M&A 관련 건입니다: {base}"
     if stage == "진행 중 딜/매각설":
         return f"보도 기준 진행 중인 딜 또는 매각 가능성으로 분류됩니다: {base}"
     if stage == FAILED_DEAL_STAGE:
         return f"인수, 합병, 매각이 무산됐거나 후속 모니터링이 필요한 항목입니다: {base}"
-    if stage == STARTUP_VC_STAGE:
-        return f"VC, CVC, 스타트업 투자유치 또는 IPO 관점에서 확인할 항목입니다: {base}"
     if stage == REGULATORY_STAGE:
         return f"기업결합 심사 또는 규제 변화와 연결된 항목입니다: {base}"
-    if stage == STRATEGIC_INVESTMENT_STAGE:
-        return f"경영권 이전은 아니지만 전략적 지분 투자 관점에서 확인할 항목입니다: {base}"
     if stage == GOVERNANCE_STAGE:
         return f"경영권, 승계, 지배구조 변화 관점에서 모니터링할 항목입니다: {base}"
     return f"M&A 관련성 확인이 필요한 후보입니다: {base}"
@@ -1046,7 +1148,7 @@ def _score_item(item: NewsItem, stage: str, risk_tags: list[str]) -> int:
     elif stage == STRATEGIC_INVESTMENT_STAGE:
         score += 10
         if _has_no_control_change_signal(text):
-            score -= 4
+            score += 4
     elif stage == GOVERNANCE_STAGE:
         score += 2
     if "단독" in risk_tags:
@@ -1407,8 +1509,24 @@ def _has_strategic_investment_signal(text: str, title: str | None = None) -> boo
     title_terms = ["지분 투자", "추가 지분", "소수지분", "소수 지분"]
     if any(term.lower() in headline_lowered for term in title_terms):
         return True
-    if any(term.lower() in headline_lowered for term in ["추가투자", "추가 투자", "투자 확대"]):
-        return any(term in lowered for term in ["지분", "주주", "출자", "전략적 투자", "전략적투자", "투자유치", "투자 유치"])
+    if "투자 확대" in headline_lowered:
+        return any(
+            term in headline_lowered
+            for term in ("지분 투자", "지분투자", "추가 지분", "소수지분", "소수 지분")
+        )
+    if any(term.lower() in headline_lowered for term in ["추가투자", "추가 투자"]):
+        has_named_recipient = bool(
+            re.search(
+                r"[가-힣A-Za-z0-9&.㈜]{2,40}(?:에|에게)\s+(?:\d[\d,.]*(?:조|억|만)?원?\s*)?추가\s*투자",
+                headline,
+                flags=re.IGNORECASE,
+            )
+        )
+        has_equity_context = any(
+            term in lowered
+            for term in ["지분", "주주", "출자", "전략적 투자", "전략적투자"]
+        )
+        return has_named_recipient and has_equity_context
     if any(term.lower() in headline_lowered for term in ["1대 주주", "1대주주", "최대주주", "최대 주주"]):
         if any(term in lowered for term in ["개인", "오너", "2세", "3세", "4세", "승계", "상속"]):
             return False
@@ -2477,6 +2595,7 @@ def _ongoing_transaction_matches(title: str, snippet: str) -> list[str]:
         "실사 착수",
         "실사 돌입",
         "매각 주관사",
+        "매각 초읽기",
         "mou",
         "양해각서",
         "공개 m&a",

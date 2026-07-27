@@ -26,6 +26,15 @@ class ClassifiedItem:
     summary: str
     tags: list[str] = field(default_factory=list)
     needs_review: bool = False
+    # Additive editorial taxonomy. ``stage`` remains for ledger and saved-JSON
+    # compatibility, while these axes keep transaction type, progress, control,
+    # investor purpose, geography, and article role from being conflated.
+    event_type: str = "unknown"
+    deal_status: str = "unknown"
+    control_effect: str = "unknown"
+    investor_type: str = "unknown"
+    geography: str = "unknown"
+    story_role: str = "unknown"
 
 
 @dataclass(slots=True)
@@ -45,6 +54,11 @@ class Briefing:
     display_event_ids: list[str] | None = None
     event_statuses: dict[str, str] = field(default_factory=dict)
     event_facts: dict[str, list[str]] = field(default_factory=dict)
+    event_fact_deltas: dict[str, list[str]] = field(default_factory=dict)
+    # Populated by the Telegram renderer with only the facts whose primary
+    # title, material-update line, or filing label was actually visible.
+    # ``None`` keeps non-delivery/seed callers backward compatible.
+    delivered_event_facts: dict[str, list[str]] | None = None
 
     @property
     def generated_at_kst(self) -> datetime:

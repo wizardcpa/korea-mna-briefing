@@ -146,8 +146,7 @@ class DailyPreflightTest(unittest.TestCase):
         result = run_daily_preflight([first, second])
 
         self.assertEqual(len(result.items), 2)
-        self.assertEqual(len(result.clusters), 1)
-        self.assertEqual(len(result.clusters[0].items), 2)
+        self.assertEqual(result.clusters, [])
         candidates = result.diagnostics["article_fallback_duplicate_candidates"]
         self.assertGreaterEqual(len(candidates), 1)
         self.assertTrue(
@@ -161,7 +160,16 @@ class DailyPreflightTest(unittest.TestCase):
             result.diagnostics["fallback_duplicate_cards_coalesced"],
             1,
         )
-        self.assertEqual(result.diagnostics["status"], "coalesced")
+        self.assertEqual(
+            result.diagnostics["taxonomy_conflict_cards_withheld"],
+            1,
+        )
+        self.assertEqual(
+            result.diagnostics["taxonomy_conflict_articles_withheld"],
+            2,
+        )
+        self.assertEqual(result.diagnostics["status"], "warnings")
+        self.assertTrue(result.diagnostics["taxonomy_conflicts"])
 
     def test_same_buyer_different_targets_are_not_withheld(self) -> None:
         alpha = _classified(

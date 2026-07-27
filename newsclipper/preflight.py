@@ -9,6 +9,19 @@ from newsclipper.event_history import history_event_id
 from newsclipper.issues import IssueCluster, cluster_items, issue_debug
 from newsclipper.item_quality import representative_sort_key
 from newsclipper.models import ClassifiedItem
+from newsclipper.taxonomy import (
+    CONTROL_BUSINESS_TRANSFER,
+    CONTROL_JOINT,
+    CONTROL_TRANSFER,
+    EVENT_IPO,
+    EVENT_MINORITY_EQUITY,
+    EVENT_STARTUP_FUNDING,
+    effective_event_type,
+    effective_story_role,
+    is_specific_ipo_event,
+    is_specific_minority_equity_event,
+    is_specific_startup_funding_event,
+)
 
 
 TITLE_TOKEN_RE = re.compile(r"[가-힣A-Za-z0-9&]+")
@@ -68,13 +81,33 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
             raise RuntimeError("Daily delivery duplicate guard did not converge.")
         remaining_candidates = _fallback_duplicate_candidates(delivery_clusters)
 
+    stage_conflicts = _title_stage_conflicts(canonical_items)
+    taxonomy_conflicts = _taxonomy_conflicts(canonical_items, delivery_clusters)
+    taxonomy_conflict_clusters = _taxonomy_conflict_cluster_diagnostics(
+        delivery_clusters
+    )
+    withheld_taxonomy_event_ids = {
+        row["event_id"] for row in taxonomy_conflict_clusters
+    }
+    if withheld_taxonomy_event_ids:
+        delivery_clusters = [
+            cluster
+            for cluster in delivery_clusters
+            if history_event_id(cluster) not in withheld_taxonomy_event_ids
+        ]
+
     delivery_event_ids = [history_event_id(cluster) for cluster in delivery_clusters]
     if len(delivery_event_ids) != len(set(delivery_event_ids)):
         raise RuntimeError("Daily delivery contains duplicate event IDs.")
-    stage_conflicts = _title_stage_conflicts(canonical_items)
 
     diagnostics: dict[str, Any] = {
-        "status": "coalesced" if coalesced_groups else "warnings" if stage_conflicts else "ok",
+        "status": (
+            "warnings"
+            if stage_conflicts or taxonomy_conflicts
+            else "coalesced"
+            if coalesced_groups
+            else "ok"
+        ),
         "input_items": len(items),
         "output_items": len(canonical_items),
         "canonical_url_duplicates_collapsed": sum(
@@ -112,6 +145,12 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
         "delivery_card_count": len(delivery_clusters),
         "delivery_event_ids_unique": True,
         "title_stage_conflicts": stage_conflicts,
+        "taxonomy_conflicts": taxonomy_conflicts,
+        "taxonomy_conflict_cards_withheld": len(taxonomy_conflict_clusters),
+        "taxonomy_conflict_articles_withheld": sum(
+            int(row["article_count"]) for row in taxonomy_conflict_clusters
+        ),
+        "taxonomy_conflict_clusters_withheld": taxonomy_conflict_clusters,
     }
     return DailyPreflightResult(
         items=canonical_items,
@@ -639,4 +678,98 @@ def _title_stage_conflicts(
             }
         )
     diagnostics.sort(key=lambda value: (value["stage"], value["title"]))
+    return diagnostics
+
+
+def _taxonomy_conflicts(
+    items: list[ClassifiedItem],
+    clusters: list[IssueCluster],
+) -> list[dict[str, str]]:
+    diagnostics: list[dict[str, str]] = []
+    for item in items:
+        event_type = effective_event_type(item)
+        reason = _item_taxonomy_conflict_reason(item)
+        if reason:
+            diagnostics.append(
+                {
+                    "title": item.item.title,
+                    "event_type": event_type,
+                    "reason": reason,
+                }
+            )
+
+    for cluster in clusters:
+        primary_types = _cluster_primary_event_types(cluster)
+        if len(primary_types) > 1:
+            diagnostics.append(
+                {
+                    "title": cluster.representative.item.title,
+                    "event_type": ",".join(sorted(primary_types)),
+                    "reason": "one event cluster contains conflicting primary event types",
+                }
+            )
+    diagnostics.sort(key=lambda value: (value["reason"], value["title"]))
+    return diagnostics
+
+
+def _item_taxonomy_conflict_reason(item: ClassifiedItem) -> str:
+    event_type = effective_event_type(item)
+    if event_type == EVENT_MINORITY_EQUITY and item.control_effect in {
+        CONTROL_BUSINESS_TRANSFER,
+        CONTROL_TRANSFER,
+        CONTROL_JOINT,
+    }:
+        return "minority-equity item carries a control-change signal"
+    if event_type == EVENT_MINORITY_EQUITY and not is_specific_minority_equity_event(
+        item.item.title,
+        item.item.raw_snippet,
+    ):
+        return "minority-equity item lacks a concrete equity transaction"
+    if event_type == EVENT_STARTUP_FUNDING and not is_specific_startup_funding_event(
+        item.item.title,
+        item.item.raw_snippet,
+    ):
+        return "startup-funding item lacks a concrete raise"
+    if event_type == EVENT_IPO and not is_specific_ipo_event(
+        item.item.title,
+        item.item.raw_snippet,
+    ):
+        return "ipo item lacks an issuer-level milestone"
+    return ""
+
+
+def _cluster_primary_event_types(cluster: IssueCluster) -> set[str]:
+    primary_types = {
+        effective_event_type(item)
+        for item in cluster.items
+        if effective_story_role(item) in {"transaction", "status_update"}
+    }
+    primary_types.discard("review")
+    return primary_types
+
+
+def _taxonomy_conflict_cluster_diagnostics(
+    clusters: list[IssueCluster],
+) -> list[dict[str, Any]]:
+    diagnostics: list[dict[str, Any]] = []
+    for cluster in clusters:
+        reasons = {
+            reason
+            for item in cluster.items
+            if (reason := _item_taxonomy_conflict_reason(item))
+        }
+        primary_types = _cluster_primary_event_types(cluster)
+        if len(primary_types) > 1:
+            reasons.add("one event cluster contains conflicting primary event types")
+        if not reasons:
+            continue
+        diagnostics.append(
+            {
+                "event_id": history_event_id(cluster),
+                "title": cluster.representative.item.title,
+                "article_count": len(cluster.items),
+                "reasons": sorted(reasons),
+            }
+        )
+    diagnostics.sort(key=lambda value: (value["event_id"], value["title"]))
     return diagnostics

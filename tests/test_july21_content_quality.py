@@ -145,20 +145,19 @@ class July21FundingQualityTest(unittest.TestCase):
         self.assertEqual(classified.stage, "딜 무산/후속")
         self.assertTrue(is_relevant(item, classified))
 
-    def test_concrete_funding_wording_without_investment_raise_in_title_is_kept(self) -> None:
-        items = [
-            _news("알파AI, 100억원 자금조달 완료"),
-            _news(
-                "알파AI, 100억원 자금조달 완료",
-                "알파AI가 시리즈A 투자 유치를 완료했다.",
-            ),
-        ]
+    def test_generic_funding_requires_startup_or_round_evidence(self) -> None:
+        generic = _news("알파AI, 100억원 자금조달 완료")
+        round_backed = _news(
+            "알파AI, 100억원 자금조달 완료",
+            "알파AI가 시리즈A 투자 유치를 완료했다.",
+        )
 
-        for item in items:
-            with self.subTest(snippet=item.raw_snippet):
-                classified = classify_item(item, load_queries())
-                self.assertEqual(classified.stage, "VC/스타트업 투자")
-                self.assertTrue(is_relevant(item, classified))
+        generic_classified = classify_item(generic, load_queries())
+        round_classified = classify_item(round_backed, load_queries())
+
+        self.assertFalse(is_relevant(generic, generic_classified))
+        self.assertEqual(round_classified.stage, "VC/스타트업 투자")
+        self.assertTrue(is_relevant(round_backed, round_classified))
 
     def test_non_vc_financing_instruments_are_not_startup_funding(self) -> None:
         items = [

@@ -19,6 +19,7 @@ from newsclipper.models import Briefing, ClassifiedItem
 
 
 LEDGER_VERSION = 1
+FACTS_SCHEMA_VERSION = 2
 KST = timezone(timedelta(hours=9))
 EVENT_REUSE_AFTER = timedelta(days=120)
 SEED_HYDRATION_WINDOW = timedelta(hours=36)
@@ -84,6 +85,10 @@ LEGACY_EVENT_IDS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
         "event:ownership-transfer:끌어들여",
         "event:ownership-transfer:상폐",
         "event:ownership-transfer:맥쿼리",
+    ),
+    "event:alias:테일러메이드매각|acquisition": (
+        "event:deal:엔트라다파트너스|테일러메이드|acquisition",
+        "event:deal:큰손|테일러메이드|acquisition",
     ),
     "event:deal:파라택시스이더리움|파라택시스코리아|merger": (
         "event:deal:파라택시스이더리움주|파라택시스코리아|merger",
@@ -159,6 +164,7 @@ def evaluate_event_history(
     *,
     as_of: datetime | None = None,
     clusters: list[IssueCluster] | None = None,
+    fact_deltas: dict[str, list[str]] | None = None,
 ) -> tuple[list[str], dict[str, str], dict[str, list[str]]]:
     """Classify current transaction events as new, updated, or unchanged.
 
@@ -210,6 +216,9 @@ def evaluate_event_history(
         )
         if not previous_entries:
             status = "new"
+            additions = {
+                fact for fact in facts if fact != "status:observed"
+            }
         else:
             previous_facts = {
                 str(value)
@@ -241,11 +250,52 @@ def evaluate_event_history(
                 for item in current_items[event_id]:
                     if _seed_item_fingerprint(item) in seed_fingerprints:
                         previous_facts.update(material_event_facts([item]))
+            facts_schema_is_outdated = any(
+                _facts_schema_version(previous) < FACTS_SCHEMA_VERSION
+                for previous in previous_entries
+            )
+            current_fingerprints = {
+                value
+                for item in current_items[event_id]
+                if (value := _seed_item_fingerprint(item))
+            }
+            schema_migration_matches_observation = any(
+                current_url_hashes[event_id].intersection(
+                    _entry_url_hashes(previous)
+                )
+                or current_fingerprints.intersection(
+                    {
+                        str(value)
+                        for field in (
+                            "observed_fingerprints",
+                            "seed_fingerprints",
+                        )
+                        for value in previous.get(field, [])
+                        if str(value).strip()
+                    }
+                )
+                for previous in previous_entries
+            )
+            if facts_schema_is_outdated and schema_migration_matches_observation:
+                # Taxonomy control facts were added after ledger v1 was
+                # already in production.  Hydrate parser-only facts only when
+                # URL/fingerprint provenance proves this is the same observed
+                # article.  A genuinely new article disclosing control or a
+                # signed contract must still surface as an update.
+                previous_facts.update(
+                    _facts_added_by_schema_v2(set(facts))
+                )
             if _is_new_generation(set(facts), previous_facts):
                 status = "new"
+                additions = {
+                    fact for fact in facts if fact != "status:observed"
+                }
             else:
-                status = "updated" if _has_material_addition(set(facts), previous_facts) else "unchanged"
+                additions = _material_additions(set(facts), previous_facts)
+                status = "updated" if additions else "unchanged"
         statuses[event_id] = status
+        if fact_deltas is not None:
+            fact_deltas[event_id] = sorted(additions)
         if status != "unchanged":
             display_event_ids.append(event_id)
 
@@ -270,6 +320,13 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         facts.update(_status_facts(text))
         facts.update(_round_facts(text))
         facts.update(_price_facts(text))
+        if classified.control_effect in {
+            "control_transfer",
+            "business_transfer",
+            "joint_control",
+            "non_control",
+        }:
+            facts.add(f"control:{classified.control_effect}")
         if is_funding_event:
             # Round identity deliberately stays stable when a raise grows.
             # Keep the announced amount as a material fact so, for example,
@@ -430,6 +487,10 @@ def _merge_record_entries(entries: list[dict[str, Any]]) -> dict[str, Any]:
         "observed_url_hashes": sorted(
             {value for entry in entries for value in _entry_url_hashes(entry)}
         ),
+        "facts_schema_version": max(
+            (_facts_schema_version(entry) for entry in entries),
+            default=1,
+        ),
     }
     first_seen = [str(entry["first_seen"]) for entry in entries if entry.get("first_seen")]
     last_seen = [
@@ -484,6 +545,15 @@ def _merge_record_entries(entries: list[dict[str, Any]]) -> dict[str, Any]:
         if seeded_at:
             merged["seeded_at"] = _latest_timestamp_value(seeded_at)
     return merged
+
+
+def _facts_schema_version(entry: dict[str, Any]) -> int:
+    """Return a safe positive fact-schema version for old or malformed ledgers."""
+
+    try:
+        return max(1, int(entry.get("facts_schema_version", 1) or 1))
+    except (TypeError, ValueError):
+        return 1
 
 
 def _seed_item_fingerprint(item: ClassifiedItem) -> str:
@@ -687,6 +757,11 @@ def record_sent_events(
                 }
             )
     current_event_ids = set(briefing.event_statuses)
+    delivered_event_facts = (
+        briefing.event_facts
+        if briefing.delivered_event_facts is None
+        else briefing.delivered_event_facts
+    )
     for event_id in list(events):
         entry = events[event_id]
         if event_id not in current_event_ids and not _entry_is_recent(entry, current_time):
@@ -709,6 +784,9 @@ def record_sent_events(
             current_time,
         )
         entry = _merge_record_entries(previous_entries)
+        needs_facts_schema_migration = (
+            _facts_schema_version(entry) < FACTS_SCHEMA_VERSION
+        )
         matched_by_url = bool(previous_entries) and not has_exact_previous
         prior_facts = {
             str(value)
@@ -732,12 +810,30 @@ def record_sent_events(
                 }
             )
         )
+        same_observed_url = bool(
+            provenance["url_hashes"].intersection(
+                {
+                    value
+                    for previous in previous_entries
+                    for value in _entry_url_hashes(previous)
+                }
+            )
+        )
         if status in {"new", "updated"} or was_seed_incomplete or matched_by_url or same_observed_article:
             # The ledger is a record of facts that were actually delivered,
             # not every fact merely observed by the collector.  Unchanged
             # events only refresh last_seen.
-            prior_facts.update(briefing.event_facts.get(event_id, []))
+            prior_facts.update(delivered_event_facts.get(event_id, []))
+        if needs_facts_schema_migration and (
+            same_observed_article or same_observed_url
+        ):
+            prior_facts.update(
+                _facts_added_by_schema_v2(
+                    set(briefing.event_facts.get(event_id, []))
+                )
+            )
         entry["facts"] = sorted(prior_facts)
+        entry["facts_schema_version"] = FACTS_SCHEMA_VERSION
         entry["first_seen"] = entry.get("first_seen") or timestamp
         entry["last_seen"] = timestamp
         entry["observed_url_hashes"] = sorted(
@@ -1061,7 +1157,15 @@ def _status_facts(text: str) -> set[str]:
     groups = {
         "status:failed": ["무산", "불발", "철회", "취소", "결렬", "중단", "몰취"],
         "status:completed": ["거래종결", "인수완료", "잔금완납", "대금완납", "클로징"],
-        "status:contract": ["주식양수도계약", "본계약", "spa체결", "인수계약체결"],
+        "status:contract": [
+            "주식양수도계약",
+            "본계약",
+            "spa체결",
+            "인수계약체결",
+            "인수계약",
+            "매각계약",
+            "합병계약",
+        ],
         "status:tender-offer": ["공개매수"],
         "status:take-private": ["자진상폐", "자진상장폐지", "상장폐지추진"],
         "status:preferred-bidder": ["우선협상대상자", "우협대상자"],
@@ -1159,9 +1263,13 @@ def _as_kst(value: datetime) -> datetime:
 
 
 def _has_material_addition(current: set[str], previous: set[str]) -> bool:
+    return bool(_material_additions(current, previous))
+
+
+def _material_additions(current: set[str], previous: set[str]) -> set[str]:
     additions = current - previous
     if not additions:
-        return False
+        return set()
 
     phase_rank = {"stage:ongoing": 1, "stage:confirmed": 2}
     previous_phase = max((phase_rank.get(value, 0) for value in previous), default=0)
@@ -1174,6 +1282,7 @@ def _has_material_addition(current: set[str], previous: set[str]) -> bool:
         (ipo_phase_rank.get(value, 0) for value in previous),
         default=0,
     )
+    material: set[str] = set()
     for fact in additions:
         if fact == "status:observed":
             continue
@@ -1181,8 +1290,18 @@ def _has_material_addition(current: set[str], previous: set[str]) -> bool:
             continue
         if fact in ipo_phase_rank and ipo_phase_rank[fact] <= previous_ipo_phase:
             continue
-        return True
-    return False
+        material.add(fact)
+    return material
+
+
+def _facts_added_by_schema_v2(facts: set[str]) -> set[str]:
+    """Facts introduced or broadened with taxonomy/history schema v2."""
+
+    return {
+        fact
+        for fact in facts
+        if fact.startswith("control:") or fact == "status:contract"
+    }
 
 
 def _is_new_generation(current: set[str], previous: set[str]) -> bool:

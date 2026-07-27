@@ -13,10 +13,7 @@ from newsclipper.item_quality import representative_quality, representative_sort
 from newsclipper.models import Briefing, NewsItem
 from newsclipper.preflight import coalesce_history_event_clusters, run_daily_preflight
 from newsclipper.renderers import (
-    MA_TRANSACTION_SECTION,
     REGULATORY_GOVERNANCE_SECTION,
-    STARTUP_VC_SECTION,
-    STRATEGIC_INVESTMENT_SECTION,
     display_section,
     write_outputs,
 )
@@ -24,6 +21,16 @@ from newsclipper.sample_data import sample_items
 from newsclipper.sources.dart import DartClient
 from newsclipper.sources.direct import DirectSourceClient
 from newsclipper.sources.naver import NaverNewsClient
+from newsclipper.taxonomy import (
+    EVENT_GOVERNANCE,
+    EVENT_IPO,
+    EVENT_MINORITY_EQUITY,
+    EVENT_MNA,
+    EVENT_STARTUP_FUNDING,
+    ROLE_REGULATORY,
+    effective_event_type,
+    effective_story_role,
+)
 
 
 KST = timezone(timedelta(hours=9))
@@ -64,12 +71,14 @@ def run_pipeline(
     display_event_ids: list[str] | None = None
     event_statuses: dict[str, str] = {}
     event_facts: dict[str, list[str]] = {}
+    event_fact_deltas: dict[str, list[str]] = {}
     top_clusters = delivery_clusters
     if event_ledger_path is not None:
         display_event_ids, event_statuses, event_facts = evaluate_event_history(
             relevant,
             event_ledger_path,
             clusters=delivery_clusters,
+            fact_deltas=event_fact_deltas,
         )
         visible = set(display_event_ids)
         top_clusters = [
@@ -92,6 +101,7 @@ def run_pipeline(
         display_event_ids=display_event_ids,
         event_statuses=event_statuses,
         event_facts=event_facts,
+        event_fact_deltas=event_fact_deltas,
     )
     outputs = write_outputs(briefing, Path(out_dir))
     return briefing, outputs
@@ -235,21 +245,33 @@ def _select_top_items(
     selected_keys: set[str] = set()
     section_caps = {REGULATORY_GOVERNANCE_SECTION: 1}
     section_counts: dict[str, int] = {}
-    preferred_sections = [MA_TRANSACTION_SECTION, STRATEGIC_INVESTMENT_SECTION, STARTUP_VC_SECTION]
+    preferred_event_types = [EVENT_MINORITY_EQUITY, EVENT_STARTUP_FUNDING]
 
     # The briefing is M&A-first: use every eligible transaction before filling
     # remaining slots with minority investments or startup financing.
     for candidate in candidates:
         if len(selected) >= top_count:
             return selected
-        if display_section(candidate) != MA_TRANSACTION_SECTION or not _is_top_item_candidate(candidate):
+        if effective_event_type(candidate) != EVENT_MNA or not _is_top_item_candidate(candidate):
+            continue
+        candidate_section = display_section(candidate)
+        if section_counts.get(candidate_section, 0) >= section_caps.get(
+            candidate_section,
+            999,
+        ):
             continue
         _append_top_item(selected, selected_keys, section_counts, candidate)
 
-    for section in preferred_sections[1:]:
+    for event_type in preferred_event_types:
         if len(selected) >= top_count:
             return selected
-        candidate = _first_available(candidates, selected_keys, section=section, section_counts=section_counts, section_caps=section_caps)
+        candidate = _first_available(
+            candidates,
+            selected_keys,
+            event_type=event_type,
+            section_counts=section_counts,
+            section_caps=section_caps,
+        )
         if candidate:
             _append_top_item(selected, selected_keys, section_counts, candidate)
 
@@ -269,7 +291,13 @@ def _select_top_items(
     return selected
 
 
-def _first_available(items: list, selected_keys: set[str], section: str, section_counts: dict[str, int], section_caps: dict[str, int]):
+def _first_available(
+    items: list,
+    selected_keys: set[str],
+    event_type: str,
+    section_counts: dict[str, int],
+    section_caps: dict[str, int],
+):
     for item in items:
         if item.item.origin == "dart":
             continue
@@ -278,7 +306,7 @@ def _first_available(items: list, selected_keys: set[str], section: str, section
         if _item_key(item) in selected_keys:
             continue
         item_section = display_section(item)
-        if item_section != section:
+        if effective_event_type(item) != event_type:
             continue
         if section_counts.get(item_section, 0) >= section_caps.get(item_section, 999):
             continue
@@ -296,17 +324,22 @@ def _append_top_item(selected: list, selected_keys: set[str], section_counts: di
 def _is_top_item_candidate(item) -> bool:
     if item.item.origin == "dart":
         return False
-    section = display_section(item)
+    event_type = effective_event_type(item)
+    story_role = effective_story_role(item)
     text = f"{item.item.title} {item.item.raw_snippet}".lower()
     title = item.item.title.lower()
-    if section == STRATEGIC_INVESTMENT_SECTION:
-        return any(term in title for term in ["전략적 투자", "지분 투자", "추가 투자", "추가투자", "소수지분", "1대주주", "1대 주주"])
-    if section == STARTUP_VC_SECTION:
-        return any(term in text for term in ["투자유치", "투자 유치", "시리즈", "series", "프리ipo", "pre-ipo", "스팩합병", "상장예비심사", "기업공개", "ipo"])
-    if section == REGULATORY_GOVERNANCE_SECTION:
+    if story_role in {"analysis", "roundup", "policy", "service", "filing"}:
+        return False
+    if event_type == EVENT_MINORITY_EQUITY:
+        return any(term in title for term in ["전략적 투자", "지분 투자", "지분투자", "추가 지분", "소수지분", "1대주주", "1대 주주"])
+    if event_type == EVENT_STARTUP_FUNDING:
+        return any(term in text for term in ["투자유치", "투자 유치", "시리즈", "series", "프리ipo", "pre-ipo", "시드"])
+    if event_type == EVENT_IPO:
+        return False
+    if story_role == ROLE_REGULATORY or event_type == EVENT_GOVERNANCE:
         decisive_regulatory_terms = ["기업결합 승인", "기업결합 불허", "조건부 승인", "인수 승인", "합병 승인"]
         return item.stage == "공정위/규제" and item.score >= 60 and any(term in title for term in decisive_regulatory_terms)
-    return True
+    return event_type == EVENT_MNA
 
 
 def _item_key(item) -> str:
@@ -315,8 +348,20 @@ def _item_key(item) -> str:
 
 def _cluster_primary_item(cluster: IssueCluster):
     news_items = [item for item in cluster.items if item.item.origin != "dart"]
-    deal_news_items = [item for item in news_items if display_section(item) == MA_TRANSACTION_SECTION]
-    return max(deal_news_items or news_items or cluster.items, key=_cluster_item_sort_key)
+    transaction_news_items = [
+        item
+        for item in news_items
+        if effective_story_role(item) in {"transaction", "status_update"}
+    ]
+    deal_news_items = [
+        item
+        for item in transaction_news_items
+        if effective_event_type(item) == EVENT_MNA
+    ]
+    candidates = deal_news_items or transaction_news_items or news_items or cluster.items
+    if cluster.representative in candidates:
+        return cluster.representative
+    return max(candidates, key=_cluster_item_sort_key)
 
 
 def _cluster_item_sort_key(item):

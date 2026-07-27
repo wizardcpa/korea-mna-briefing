@@ -43,7 +43,7 @@ class PipelineTest(unittest.TestCase):
             for output_name in ["markdown", "html", "telegram"]:
                 text = outputs[output_name].read_text(encoding="utf-8")
                 self.assertNotIn("신뢰도", text)
-                self.assertNotIn("확인 필요", text)
+                self.assertNotIn("신뢰도: 확인 필요", text)
 
             payload = json.loads(outputs["json"].read_text(encoding="utf-8"))
             self.assertTrue(payload["items"])
@@ -332,7 +332,7 @@ class PipelineTest(unittest.TestCase):
         briefing = Briefing(generated_at=datetime(2026, 6, 11, 9, tzinfo=timezone.utc), items=classified, top_items=[classified[0]])
         text = render_telegram(briefing)
         self.assertIn("유사 보도 1건", text)
-        section_text = text.split("<b>[M&amp;A 거래]</b>", 1)[1]
+        section_text = text.split("<b>[M&amp;A · 지역 확인 필요]</b>", 1)[1]
         self.assertIn("파이브가이즈", section_text)
         self.assertNotIn("KDB생명", section_text)
 
@@ -358,12 +358,13 @@ class PipelineTest(unittest.TestCase):
         self.assertTrue(all(item.stage == "진행 중 딜/매각설" for item in classified))
         briefing = Briefing(generated_at=datetime(2026, 6, 11, 9, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
-        self.assertIn("<b>[M&amp;A 거래]</b>", text)
-        self.assertIn("크로스보더", text)
+        self.assertIn("<b>[M&amp;A · 해외 거래]</b>", text)
+        self.assertIn("- 해외 | 기타", text)
         self.assertIn("유사 보도 1건", text)
-        self.assertNotIn("<b>[VC/스타트업 투자]</b>", text)
+        self.assertNotIn("<b>[스타트업 자금조달]</b>", text)
+        self.assertNotIn("<b>[IPO·자본시장]</b>", text)
 
-    def test_samsung_element_articles_cluster_together(self) -> None:
+    def test_samsung_element_max_shareholder_articles_do_not_overclaim_no_control(self) -> None:
         queries = load_queries()
         news = [
             NewsItem(
@@ -383,10 +384,8 @@ class PipelineTest(unittest.TestCase):
         ]
         classified = [classify_item(item, queries) for item in news]
         self.assertTrue(all(item.stage == "전략적 투자" for item in classified))
-        briefing = Briefing(generated_at=datetime(2026, 6, 11, 9, tzinfo=timezone.utc), items=classified, top_items=[])
-        text = render_telegram(briefing)
-        self.assertIn("유사 보도 1건", text)
-        self.assertEqual(text.count("<b>[전략적 투자]</b>"), 1)
+        self.assertTrue(all(item.control_effect != "non_control" for item in classified))
+        self.assertTrue(all(not is_relevant(item.item, item) for item in classified))
 
     def test_samsung_dna_analysis_articles_cluster_without_company_name(self) -> None:
         queries = load_queries()
@@ -457,7 +456,7 @@ class PipelineTest(unittest.TestCase):
         classified = [classify_item(item, queries) for item in news]
         briefing = Briefing(generated_at=datetime(2026, 6, 8, 9, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
-        self.assertIn("<b>[M&amp;A 거래]</b>", text)
+        self.assertIn("<b>[M&amp;A · 한국 연계 크로스보더]</b>", text)
         self.assertIn("크로스보더", text)
         self.assertNotIn("<b>[확정 딜/공시]</b>", text)
 
@@ -536,7 +535,8 @@ class PipelineTest(unittest.TestCase):
         self.assertTrue(is_relevant(item, classified))
         briefing = Briefing(generated_at=datetime(2026, 6, 10, 9, tzinfo=timezone.utc), items=[classified], top_items=[])
         text = render_telegram(briefing)
-        self.assertIn("<b>[전략적 투자]</b>", text)
+        self.assertIn("<b>[지분투자]</b>", text)
+        self.assertIn("비경영권", text)
 
     def test_domestic_pre_ipo_without_global_fund_stays_startup_section(self) -> None:
         queries = load_queries()
@@ -550,8 +550,8 @@ class PipelineTest(unittest.TestCase):
         classified = classify_item(item, queries)
         briefing = Briefing(generated_at=datetime(2026, 6, 8, 9, tzinfo=timezone.utc), items=[classified], top_items=[])
         text = render_telegram(briefing)
-        self.assertIn("<b>[VC/스타트업 투자]</b>", text)
-        self.assertNotIn("해외 PE/크로스보더", text)
+        self.assertIn("<b>[스타트업 자금조달]</b>", text)
+        self.assertNotIn("<b>[M&amp;A · 한국 연계 크로스보더]</b>", text)
 
     def test_cross_border_background_in_snippet_does_not_move_section(self) -> None:
         queries = load_queries()
@@ -565,7 +565,7 @@ class PipelineTest(unittest.TestCase):
         classified = classify_item(item, queries)
         briefing = Briefing(generated_at=datetime(2026, 6, 8, 9, tzinfo=timezone.utc), items=[classified], top_items=[])
         text = render_telegram(briefing)
-        self.assertNotIn("해외 PE/크로스보더", text)
+        self.assertNotIn("<b>[M&amp;A · 한국 연계 크로스보더]</b>", text)
 
     def test_generic_succession_editorials_are_not_relevant(self) -> None:
         queries = load_queries()
@@ -746,7 +746,7 @@ class PipelineTest(unittest.TestCase):
                 briefing, _ = run_pipeline(mode="live", out_dir=Path(tmp), since_hours=24)
 
         self.assertEqual(len(briefing.top_items), 3)
-        self.assertTrue(all(display_section(item) == "M&A 거래" for item in briefing.top_items))
+        self.assertTrue(all(display_section(item).startswith("M&A · ") for item in briefing.top_items))
 
     def test_regulatory_and_governance_share_one_section_with_subtags(self) -> None:
         queries = load_queries()
@@ -772,7 +772,7 @@ class PipelineTest(unittest.TestCase):
         briefing = Briefing(generated_at=datetime(2026, 7, 20, 8, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
 
-        self.assertEqual(text.count("<b>[규제·지배구조]</b>"), 1)
+        self.assertEqual(text.count("<b>[경영권·규제 업데이트]</b>"), 1)
         self.assertNotIn("<b>[공정위/규제]</b>", text)
         self.assertNotIn("<b>[지배구조/승계]</b>", text)
         self.assertIn("[기업결합 심사]", text)
@@ -823,8 +823,8 @@ class PipelineTest(unittest.TestCase):
         text = render_telegram(briefing)
 
         self.assertEqual(len(cluster_items(classified)), 1)
-        self.assertIn("<b>[M&amp;A 거래]</b>", text)
-        self.assertNotIn("<b>[규제·지배구조]</b>", text)
+        self.assertIn("<b>[M&amp;A · 지역 확인 필요]</b>", text)
+        self.assertNotIn("<b>[경영권·규제 업데이트]</b>", text)
         self.assertIn("유사 보도 1건", text)
 
     def test_generic_mandatory_tender_offer_policy_is_not_a_deal_item(self) -> None:
@@ -981,7 +981,9 @@ class PipelineTest(unittest.TestCase):
         top_titles = [item.item.title for item in briefing.top_items]
         self.assertNotIn("다른테크 - 주요사항보고서(타법인 주식 및 출자증권 양수결정)", top_titles)
         text = render_telegram(briefing)
-        self.assertGreater(text.find("<b>[OpenDART 공시]</b>"), text.find("<b>[M&amp;A 거래]</b>"))
+        dart_heading = "<b>[공시 확인 필요]</b>"
+        self.assertIn(dart_heading, text)
+        self.assertGreater(text.find(dart_heading), text.find("한빛산업, 한빛로지스 매각 추진"))
 
     def test_ssg_dotcom_fi_stake_articles_cluster_together(self) -> None:
         queries = load_queries()

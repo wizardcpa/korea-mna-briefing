@@ -83,6 +83,8 @@ STOPWORDS = {
     "임원들",
     "원에",
     "인수했다",
+    "취득했다",
+    "접촉",
     "2조650억원에",
     "협력사들",
     "신설법인",
@@ -143,9 +145,15 @@ STOPWORDS = {
     "기업가치",
     "투자금",
     "전격",
+    "기재정정",
     "달러에",
     "부상",
     "코리아",
+    "합병법인",
+    "소멸회사",
+    "최근 캐피털",
+    "인프라 자산운용",
+    "세븐일레븐의 모회사인 세븐앤아이 홀딩스",
     # 거래 기사에서 자주 등장하지만 회사가 아닌 역할·상태·지표
     "최대주주",
     "지배주주",
@@ -431,7 +439,9 @@ def extract_companies(item: NewsItem) -> list[str]:
     candidates.extend(_from_known_phrases(title))
     candidates.extend(_from_known_phrases(snippet))
 
-    companies = _drop_dative_particle_variants(clean_company_candidates(candidates))
+    companies = _drop_conjunction_particle_variants(
+        _drop_dative_particle_variants(clean_company_candidates(candidates))
+    )
     trusted_title_companies = set(clean_company_candidates(title_candidates, limit=20))
     companies = [
         company
@@ -439,7 +449,7 @@ def extract_companies(item: NewsItem) -> list[str]:
         if not any(
             f"{company}{particle}" in trusted_title_companies
             or any(company == f"{trusted}{particle}" for trusted in trusted_title_companies)
-            for particle in ("에게", "에서", "으로", "은", "는", "이", "가", "을", "를", "의", "에")
+            for particle in ("으로부터", "에게", "에서", "으로", "은", "는", "이", "가", "을", "를", "의", "에")
         )
     ]
     trusted_numeric_brands = _trusted_numeric_brands(title)
@@ -520,6 +530,12 @@ def _from_title(title: str) -> list[str]:
         rf"({COMPANY_NAME})(?=(?:을|를)\s+)(?:을|를)\s+(?:인수|매입|매각|양도|취득|처분)",
         rf"({COMPANY_NAME})(?=(?:에|에게)\s+)(?:에|에게)\s+"
         r"(?:(?:지분|주식|경영권)\s*)?(?:양도|매각)",
+        rf"({COMPANY_NAME})(?=(?:에|에게)\s+)(?:에|에게)\s+"
+        r"(?:전략적\s+)?(?:지분|주식)\s*투자",
+        rf"({COMPANY_NAME})(?=으로부터\s+)으로부터\s+"
+        r"(?:전략적\s+)?투자\s*(?:유치)?",
+        rf"({COMPANY_NAME})(?<!으)(?=로부터\s+)로부터\s+"
+        r"(?:전략적\s+)?투자\s*(?:유치)?",
         rf"({COMPANY_NAME})(?=(?:가|이|은|는)\s+)(?:가|이|은|는)\s+"
         r"(?:추가\s+|후속\s+|시드\s+|프리\s?A\s+|시리즈\s?[A-E]\s+)?투자\s*유치",
         rf"({COMPANY_NAME})\s+합병",
@@ -563,6 +579,12 @@ def _from_known_phrases(text: str) -> list[str]:
         rf"({COMPANY_NAME})(?=(?:가|이)\s+)(?:가|이)\s+{COMPANY_NAME}(?:을|를)\s+(?:인수|매수|양수|매각)",
         rf"({COMPANY_NAME})(?=(?:가|이)\s+)(?:가|이)\s+(?:이번\s+)?투자에\s+참여",
         rf"({COMPANY_NAME})(?=(?:에|에게)\s+)(?:에|에게)\s+(?:지분|주식|경영권)(?:을|를)?\s+(?:양도|매각)",
+        rf"({COMPANY_NAME})(?=(?:에|에게)\s+)(?:에|에게)\s+"
+        r"(?:전략적\s+)?(?:지분|주식)\s*투자",
+        rf"({COMPANY_NAME})(?=으로부터\s+)으로부터\s+"
+        r"(?:전략적\s+)?투자\s*(?:유치)?",
+        rf"({COMPANY_NAME})(?<!으)(?=로부터\s+)로부터\s+"
+        r"(?:전략적\s+)?투자\s*(?:유치)?",
         rf"({COMPANY_CORE}(?:\s+{COMPANY_CORE}){{0,2}}\s+(?:{COMPANY_SUFFIX}))",
         r"([가-힣A-Za-z0-9&.]+(?:인베스트먼트|벤처스|캐피탈|캐피털|파트너스|자산운용|PEF?))",
     ]
@@ -607,6 +629,22 @@ def _drop_dative_particle_variants(values: list[str]) -> list[str]:
     ]
 
 
+def _drop_conjunction_particle_variants(values: list[str]) -> list[str]:
+    """Drop ``회사와/회사과`` only when the clean base was also extracted."""
+
+    value_set = {str(value).strip() for value in values if str(value).strip()}
+    return [
+        value
+        for value in values
+        if not any(
+            str(value).endswith(particle)
+            and len(str(value)) > len(particle) + 1
+            and str(value)[: -len(particle)] in value_set
+            for particle in ("와", "과")
+        )
+    ]
+
+
 def _trusted_numeric_brands(title: str) -> set[str]:
     trusted: set[str] = set()
     for brand in NUMERIC_BRAND_NAMES:
@@ -640,10 +678,16 @@ def clean_company_candidate(raw: str) -> str:
     if "⋯" in value:
         value = value.rsplit("⋯", 1)[-1]
     value = value.replace("주식회사 ", "").replace("㈜", "").replace("(주)", "").strip()
+    # SPAC names often appear immediately before a Korean conjunction
+    # (for example, ``블루스팩7호와 합병``).  ``호`` is not part of the
+    # generic company-suffix list, so normalize this narrow and unambiguous
+    # shape before applying the conservative particle cleanup below.
+    if re.fullmatch(r".*(?:스팩|spac)\d*호(?:와|과)", value, flags=re.IGNORECASE):
+        value = value[:-1]
     # `폴리펩타이드그룹과`처럼 회사명 뒤 조사가 붙어 수집된 경우에는
     # 법인명 형태가 분명할 때만 조사를 제거한다. `카카오페이`, `메가`처럼
     # 실제 상호의 마지막 글자를 훼손하지 않도록 일반 명사에는 적용하지 않는다.
-    for particle in ("에게", "에서", "으로", "와", "과", "은", "는", "이", "가", "을", "를", "의", "에", "로"):
+    for particle in ("으로부터", "에게", "에서", "으로", "와", "과", "은", "는", "이", "가", "을", "를", "의", "에", "로"):
         if value.endswith(particle) and len(value) > len(particle) + 1:
             base = value[: -len(particle)].strip()
             if STRONG_COMPANY_ENDING_RE.search(base):
@@ -680,7 +724,7 @@ def clean_company_candidate(raw: str) -> str:
         r"(?:인수하|매각하|양도하|매수하|합병하|참여하|운용하|발생하|설립되|"
         r"이어졌|이어졌다|포장하고|집중하겠다|완주하|강해지|내다보|내놓|달하|"
         r"구축한다|폐지하겠다|활용한다|선정하고|선정했다|밝혔다|참여했다|"
-        r"병행해|투자해|잇달아|한다|된다|됐다)$",
+        r"병행해|투자해|취득하|잇달아|한다|된다|됐다)$",
         value,
     ):
         return ""
