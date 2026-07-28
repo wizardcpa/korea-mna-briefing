@@ -35,6 +35,7 @@ from newsclipper.taxonomy import (
     effective_event_type,
     effective_geography,
     effective_story_role,
+    is_tentative_transaction_milestone,
 )
 
 
@@ -201,6 +202,8 @@ TELEGRAM_COMPANY_NOISE_TOKENS = GENERIC_COMPANY_TOKENS | {
     "사업부",
     "부문",
     "소재",
+    "스팩",
+    "spac",
     "계열",
     "투자사",
     "시행사",
@@ -1710,6 +1713,7 @@ def _telegram_related_companies(item: ClassifiedItem) -> list[str]:
 
 def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
     primary = _cluster_primary_item(cluster)
+    primary_milestone_rank = _deal_milestone_rank(primary.item.title)
     normalized_primary_title = re.sub(r"[^가-힣a-z0-9]", "", primary.item.title.lower())
     title_aliases = {
         alias
@@ -1721,8 +1725,8 @@ def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
     supporting_items: dict[str, set[int]] = defaultdict(set)
     structured_aliases: set[str] = set()
     seller_aliases: set[str] = set()
-    verified_shape_aliases: set[str] = set()
     title_role_aliases: set[str] = set()
+    title_role_ranks: dict[str, list[int]] = defaultdict(list)
     first_seen: dict[str, int] = {}
     position = 0
     for item_index, classified in enumerate(cluster.items):
@@ -1770,22 +1774,30 @@ def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
             supporting_items[alias].add(item_index)
             if alias in structured_keys:
                 structured_aliases.add(alias)
-            if _telegram_company_has_verified_shape(company):
-                verified_shape_aliases.add(alias)
             if _has_company_title_role_evidence(classified.item.title, company):
+                if (
+                    not _same_cluster_item(classified, primary)
+                    and classified.deal_status == "failed"
+                    and primary.deal_status != "failed"
+                ):
+                    continue
                 title_role_aliases.add(alias)
+                title_role_ranks[alias].append(
+                    _deal_milestone_rank(classified.item.title)
+                )
 
     ranked: list[tuple[int, int, str]] = []
     for alias, values in families.items():
-        # 단일 기사에서 한 번 잡힌 일반 한글 토큰은 회사라는 근거가
-        # 부족하다. 구조화 당사자, 회사형 이름/검증 별칭, 복수 기사
-        # 교차 확인 중 하나가 있을 때만 독자에게 표시한다.
+        # A corporate-looking name found only in a snippet may be a past
+        # bidder, comparison case, lender, or portfolio company.  Display it
+        # only when a structured disclosure identifies it as a transaction
+        # party or a current cluster headline gives it an explicit deal role.
         if not (
             alias in structured_aliases
-            or alias in verified_shape_aliases
             or (
-                len(supporting_items[alias]) >= 2
-                and alias in title_role_aliases
+                alias in title_role_aliases
+                and max(title_role_ranks[alias], default=0)
+                >= primary_milestone_rank
             )
         ):
             continue
@@ -1815,6 +1827,42 @@ def _has_company_title_role_evidence(title: str, company: str) -> bool:
             flags=re.IGNORECASE,
         )
     )
+
+
+def _deal_milestone_rank(title: str) -> int:
+    """Rank current deal milestones so obsolete bidder context stays hidden."""
+
+    lowered = str(title or "").lower()
+    ranked_terms = (
+        (90, ("무산", "불발", "철회", "취소", "결렬", "거래 중단")),
+        (80, ("인수 완료", "합병 완료", "매각 완료", "거래 종결", "잔금 완납", "클로징")),
+        (70, ("본계약", "인수 계약", "매각 계약", "주식양수도계약")),
+        (60, ("우선협상대상자", "우선협상", "우협")),
+        (50, ("본입찰",)),
+        (40, ("실사 착수", "실사 돌입", "본실사")),
+        (30, ("예비입찰", "숏리스트")),
+        (
+            20,
+            (
+                "인수 추진",
+                "매각 추진",
+                "합병 추진",
+                "인수 검토",
+                "매각 검토",
+                "인수전",
+                "참전",
+                "새주인 후보",
+                "새 주인 후보",
+                "공개매수",
+                "지분 투자",
+                "지분투자",
+            ),
+        ),
+    )
+    for rank, terms in ranked_terms:
+        if any(term in lowered for term in terms):
+            return rank
+    return 10
 
 
 def _company_alias_key(value: str) -> str:
@@ -2019,7 +2067,19 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
         return "매각 추진"
     status_terms = [
         ("무산·철회", ["무산", "불발", "철회", "취소", "결렬", "중단", "몰취"]),
-        ("거래 종결", ["인수 완료", "거래 종결", "잔금 완납", "대금 완납", "클로징"]),
+        (
+            "거래 종결",
+            [
+                "인수 완료",
+                "거래 종결",
+                "잔금 완납",
+                "대금 완납",
+                "클로징",
+                "합병등종료보고서",
+                "자산양수도종료보고서",
+                "종료보고서",
+            ],
+        ),
         ("계약 체결", ["본계약", "spa 체결", "인수 계약", "주식양수도계약"]),
         ("공개매수", ["공개매수"]),
         ("우선협상", ["우선협상대상자", "우협"]),
@@ -2035,10 +2095,39 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
         ("지분 인수", ["지분 전량 인수", "타법인주식및출자증권양수", "타법인 주식 및 출자증권 양수", "타법인주식및출자증권취득", "타법인 주식 및 출자증권 취득"]),
         ("지분 매각", ["지분 전량 매각", "타법인주식및출자증권양도", "타법인 주식 및 출자증권 양도", "타법인주식및출자증권처분", "타법인 주식 및 출자증권 처분"]),
     ]
+    tentative_milestone = is_tentative_transaction_milestone(
+        item.item.title
+    )
+    tentative_labels = {
+        "거래 종결",
+        "계약 체결",
+        "합병 결정",
+        "경영권 양수도",
+    }
     for label, terms in status_terms:
+        # The classifier has already separated the current event from
+        # historical context in the same headline.  Do not let a background
+        # word such as ``렌탈 매각 무산`` contradict a structured process or
+        # completed status for the actual card.
+        if label == "무산·철회" and item.deal_status not in {
+            "",
+            "unknown",
+            "failed",
+        }:
+            continue
+        if tentative_milestone and label in tentative_labels:
+            continue
         if any(term in title for term in terms):
             return label
     for label, terms in status_terms:
+        if label == "무산·철회" and item.deal_status not in {
+            "",
+            "unknown",
+            "failed",
+        }:
+            continue
+        if tentative_milestone and label in tentative_labels:
+            continue
         if any(term in text for term in terms):
             return label
     if item.stage == "딜 무산/후속":

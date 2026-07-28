@@ -69,6 +69,25 @@ def _classified(
 
 
 class July28CoreAndFilingSectionsTest(unittest.TestCase):
+    def test_dart_termination_report_is_completed_and_renders_as_closed(self) -> None:
+        item = NewsItem(
+            title="하이퍼코퍼레이션 - 합병등종료보고서(자산양수도)",
+            url="https://dart.fss.or.kr/example-completion",
+            source="OpenDART",
+            raw_snippet="합병등종료보고서(자산양수도)",
+            origin="dart",
+            metadata={"companies": ["하이퍼코퍼레이션", "큐비스트"]},
+        )
+        classified = classify_item(item, load_queries())
+        briefing = Briefing(
+            generated_at=datetime(2026, 7, 28, tzinfo=timezone.utc),
+            items=[classified],
+            top_items=[],
+        )
+
+        self.assertEqual(classified.deal_status, "completed")
+        self.assertIn("[거래 종결]", render_telegram(briefing))
+
     def test_core_is_domestic_ma_only_and_does_not_fill_three_slots(self) -> None:
         domestic = _classified(
             "국내인수자, 국내대상 경영권 인수 계약 체결",
@@ -259,6 +278,142 @@ class July28CoreAndFilingSectionsTest(unittest.TestCase):
             {item.item.origin for item in merged[0].items},
             {"naver_news", "dart"},
         )
+
+    def test_merger_dart_bridge_requires_company_in_news_headline(self) -> None:
+        generic_news = NewsItem(
+            title="증권사들, 스팩 합병 주관 경쟁 본격화",
+            url="https://example.com/generic-spac-sector",
+            source="example.com",
+            raw_snippet=(
+                "한화플러스제5호스팩과 솔리스 사례를 포함해 "
+                "스팩 합병 시장 전반을 분석했다."
+            ),
+            origin="naver_news",
+            metadata={"companies": ["한화플러스제5호스팩"]},
+        )
+        filing = NewsItem(
+            title="한화플러스제5호스팩 - 주요사항보고서(회사합병결정)",
+            url="https://dart.fss.or.kr/example-unrelated-bridge",
+            source="OpenDART",
+            raw_snippet="회사합병결정",
+            origin="dart",
+            metadata={"companies": ["한화플러스제5호스팩"]},
+        )
+        classified_news = classify_item(generic_news, load_queries())
+        classified_filing = classify_item(filing, load_queries())
+
+        merged, merged_count = _merge_same_company_merger_dart_clusters(
+            [
+                IssueCluster(
+                    key="generic-news",
+                    representative=classified_news,
+                    items=[classified_news],
+                ),
+                IssueCluster(
+                    key="specific-filing",
+                    representative=classified_filing,
+                    items=[classified_filing],
+                ),
+            ]
+        )
+
+        self.assertEqual(merged_count, 0)
+        self.assertEqual(len(merged), 2)
+
+    def test_merger_dart_bridge_accepts_explicit_structured_company(self) -> None:
+        structured_news = NewsItem(
+            title="합병 예비심사 청구…거래정지",
+            url="https://example.com/structured-spac-event",
+            source="example.com",
+            raw_snippet="합병 예비심사 청구",
+            origin="naver_news",
+            metadata={
+                "transaction_parties": ["솔리스", "한화플러스제5호스팩"],
+                "transaction_party_roles": {
+                    "buyer": ["한화플러스제5호스팩"],
+                    "target": ["솔리스"],
+                },
+                "transaction_type": "merger",
+            },
+        )
+        filing = NewsItem(
+            title="한화플러스제5호스팩 - 주요사항보고서(회사합병결정)",
+            url="https://dart.fss.or.kr/example-structured-bridge",
+            source="OpenDART",
+            raw_snippet="회사합병결정",
+            origin="dart",
+            metadata={"companies": ["한화플러스제5호스팩"]},
+        )
+        classified_news = classify_item(structured_news, load_queries())
+        classified_filing = classify_item(filing, load_queries())
+
+        merged, merged_count = _merge_same_company_merger_dart_clusters(
+            [
+                IssueCluster(
+                    key="structured-news",
+                    representative=classified_news,
+                    items=[classified_news],
+                ),
+                IssueCluster(
+                    key="specific-filing",
+                    representative=classified_filing,
+                    items=[classified_filing],
+                ),
+            ]
+        )
+
+        self.assertEqual(merged_count, 1)
+        self.assertEqual(len(merged), 1)
+
+    def test_merger_dart_bridge_does_not_choose_between_two_targets(self) -> None:
+        alpha = NewsItem(
+            title="알파, 미래제1호스팩과 합병상장 예심 신청",
+            url="https://example.com/alpha-spac",
+            source="example.com",
+            raw_snippet="알파와 미래제1호스팩 합병상장",
+            origin="naver_news",
+        )
+        beta = NewsItem(
+            title="베타, 미래제1호스팩과 합병상장 예심 신청",
+            url="https://example.com/beta-spac",
+            source="example.com",
+            raw_snippet="베타와 미래제1호스팩 합병상장",
+            origin="naver_news",
+        )
+        filing = NewsItem(
+            title="미래제1호스팩 - 주요사항보고서(회사합병결정)",
+            url="https://dart.fss.or.kr/ambiguous-spac-filing",
+            source="OpenDART",
+            raw_snippet="회사합병결정",
+            origin="dart",
+            metadata={"companies": ["미래제1호스팩"]},
+        )
+        classified_alpha = classify_item(alpha, load_queries())
+        classified_beta = classify_item(beta, load_queries())
+        classified_filing = classify_item(filing, load_queries())
+
+        merged, merged_count = _merge_same_company_merger_dart_clusters(
+            [
+                IssueCluster(
+                    key="alpha",
+                    representative=classified_alpha,
+                    items=[classified_alpha],
+                ),
+                IssueCluster(
+                    key="beta",
+                    representative=classified_beta,
+                    items=[classified_beta],
+                ),
+                IssueCluster(
+                    key="dart",
+                    representative=classified_filing,
+                    items=[classified_filing],
+                ),
+            ]
+        )
+
+        self.assertEqual(merged_count, 0)
+        self.assertEqual(len(merged), 3)
 
 
 if __name__ == "__main__":

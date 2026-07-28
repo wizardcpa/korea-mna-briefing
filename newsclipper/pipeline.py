@@ -11,6 +11,7 @@ from newsclipper.event_history import evaluate_event_history, history_event_id
 from newsclipper.issues import (
     IssueCluster,
     canonical_company_name,
+    explicit_transaction_company_keys,
     issue_debug,
 )
 from newsclipper.item_quality import representative_quality, representative_sort_key
@@ -306,7 +307,7 @@ def _merge_same_company_merger_dart_clusters(
             if cluster is not dart_cluster
             and any(item.item.origin != "dart" for item in cluster.items)
             and _cluster_has_merger_signal(cluster, filing=False)
-            and _cluster_company_keys(cluster).intersection(
+            and _cluster_explicit_merger_news_company_keys(cluster).intersection(
                 _cluster_company_keys(dart_cluster)
             )
         ]
@@ -336,24 +337,54 @@ def _cluster_has_merger_signal(
     *,
     filing: bool,
 ) -> bool:
-    texts = [
-        re.sub(
-            r"\s+",
-            "",
-            f"{item.item.title} {item.item.raw_snippet}".lower(),
-        )
-        for item in cluster.items
-    ]
     if filing:
         return any(
-            "회사합병결정" in text
+            "회사합병결정" in _compact_item_text(item)
             or (
-                "합병결정" in text
-                and "합병등종료보고서" not in text
+                "합병결정" in _compact_item_text(item)
+                and "합병등종료보고서" not in _compact_item_text(item)
             )
-            for text in texts
+            for item in cluster.items
         )
-    return any("합병" in text for text in texts)
+    return any(
+        item.item.origin != "dart"
+        and _news_item_has_explicit_merger_signal(item)
+        for item in cluster.items
+    )
+
+
+def _compact_item_text(item) -> str:
+    return re.sub(
+        r"\s+",
+        "",
+        f"{item.item.title} {item.item.raw_snippet}".lower(),
+    )
+
+
+def _news_item_has_explicit_merger_signal(item) -> bool:
+    title = re.sub(r"\s+", "", item.item.title.lower())
+    transaction_type = str(
+        item.item.metadata.get("transaction_type") or ""
+    ).strip().lower()
+    return "합병" in title or transaction_type == "merger"
+
+
+def _cluster_explicit_merger_news_company_keys(
+    cluster: IssueCluster,
+) -> set[str]:
+    values: set[str] = set()
+    for item in cluster.items:
+        if (
+            item.item.origin == "dart"
+            or not _news_item_has_explicit_merger_signal(item)
+        ):
+            continue
+        values.update(explicit_transaction_company_keys(item))
+    return {
+        value
+        for value in values
+        if value not in {"spac", "스팩"} and len(value) >= 3
+    }
 
 
 def _cluster_company_keys(cluster: IssueCluster) -> set[str]:

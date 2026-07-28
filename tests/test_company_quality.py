@@ -287,7 +287,7 @@ class TelegramRelatedCompanyQualityTest(unittest.TestCase):
 
         self.assertEqual(
             _telegram_cluster_related_companies(cluster),
-            ["얼라인파트너스", "디씨케이인베스트먼트"],
+            ["얼라인파트너스"],
         )
 
     def test_title_alias_is_not_repeated_as_related_company(self) -> None:
@@ -319,12 +319,52 @@ class TelegramRelatedCompanyQualityTest(unittest.TestCase):
         )
         cluster = IssueCluster(key="hanbit", representative=item, items=[item])
 
-        self.assertEqual(
-            _telegram_cluster_related_companies(cluster),
-            ["한빛파트너스", "한빛인베스트먼트"],
-        )
+        self.assertEqual(_telegram_cluster_related_companies(cluster), [])
         self.assertNotEqual(_company_alias_key("Stripe"), _company_alias_key("Stri"))
         self.assertNotEqual(_company_alias_key("Skype"), _company_alias_key("Sky"))
+
+    def test_background_companies_without_current_title_roles_are_hidden(self) -> None:
+        cases = [
+            (
+                "두산타워",
+                [
+                    _classified(
+                        "이지스운용, 두산타워 인수 완료",
+                        companies=["이지스운용", "두산타워", "키움투자자산운용"],
+                    ),
+                    _classified(
+                        "동대문 두산타워 새주인 됐다…이지스운용 9000억 인수",
+                        companies=["이지스운용", "두산타워", "키움투자자산운용"],
+                    ),
+                ],
+            ),
+            (
+                "KDB생명",
+                [
+                    _classified(
+                        "KDB생명 본입찰 임박…흥국·한투 유력설",
+                        companies=["애큐온저축은행", "애큐온캐피탈"],
+                    )
+                ],
+            ),
+            (
+                "롯데렌탈",
+                [
+                    _classified(
+                        "롯데렌탈 재매각…한국타이어 새주인 후보",
+                        companies=["한국앤컴퍼니", "한온시스템"],
+                    )
+                ],
+            ),
+        ]
+        for key, items in cases:
+            with self.subTest(key=key):
+                cluster = IssueCluster(
+                    key=key,
+                    representative=items[0],
+                    items=items,
+                )
+                self.assertEqual(_telegram_cluster_related_companies(cluster), [])
 
     def test_alias_ranking_counts_supporting_articles_not_variants(self) -> None:
         primary = _classified("대상 기업 매각 검토", companies=[])
@@ -349,6 +389,44 @@ class TelegramRelatedCompanyQualityTest(unittest.TestCase):
         )
 
         self.assertEqual(_telegram_cluster_related_companies(cluster)[0], "퓨트로닉")
+
+    def test_outdated_bidder_is_hidden_after_preferred_bidder_selection(self) -> None:
+        primary = _classified(
+            "이음PE, 디앤티 인수 우선협상대상자 선정",
+            companies=["이음PE", "디앤티"],
+        )
+        older_bid = _classified(
+            "디앤티 인수전에 제네시스PE도 참전…숏리스트 선정 예정",
+            companies=["디앤티", "제네시스PE"],
+        )
+        cluster = IssueCluster(
+            key="dnt",
+            representative=primary,
+            items=[primary, older_bid],
+        )
+
+        self.assertEqual(_telegram_cluster_related_companies(cluster), [])
+
+    def test_failed_supporting_bidder_is_hidden_after_deal_completion(self) -> None:
+        primary = _classified(
+            "이음PE, 타깃B 인수 완료",
+            companies=["이음PE", "타깃B"],
+            stage="확정 딜/공시",
+        )
+        primary.deal_status = "completed"
+        failed_support = _classified(
+            "제네시스PE, 타깃B 인수 무산",
+            companies=["제네시스PE", "타깃B"],
+            stage="딜 무산/후속",
+        )
+        failed_support.deal_status = "failed"
+        cluster = IssueCluster(
+            key="target-b",
+            representative=primary,
+            items=[primary, failed_support],
+        )
+
+        self.assertEqual(_telegram_cluster_related_companies(cluster), [])
 
     def test_valid_company_without_corporate_suffix_is_kept(self) -> None:
         cases = [

@@ -305,6 +305,7 @@ def evaluate_event_history(
 def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[str]:
     items = cluster.items if isinstance(cluster, IssueCluster) else list(cluster)
     facts: set[str] = set()
+    state_observations: list[tuple[datetime, int, str, bool]] = []
     event_id = cluster_event_id(items)
     is_funding_event = event_id.startswith("funding:") or (
         event_id.startswith("alias:") and event_id.endswith("|startup-funding")
@@ -314,10 +315,46 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         if event_id.startswith("event:ownership-transfer:")
         else ""
     )
-    for classified in items:
+    for index, classified in enumerate(items):
         item = classified.item
+        headline_text = _normalize_material_text(item.title)
         text = _normalize_material_text(f"{item.title} {item.raw_snippet}")
-        facts.update(_status_facts(text))
+        headline_status_facts = _status_facts(headline_text)
+        item_status_facts = (
+            headline_status_facts
+            if item.origin != "dart" and headline_status_facts
+            else _status_facts(text)
+        )
+        current_state = _classified_current_state(classified, text)
+        # A reaction can quote words such as "철회", "취소" or "중단"
+        # without establishing that the transaction itself ended.  Treat the
+        # reaction role as a hard provenance boundary: a terminal fact must
+        # come from a transaction/status article, not from an opponent's
+        # demand or threat.
+        if classified.story_role == "reaction":
+            item_status_facts.difference_update(
+                {"status:completed", "status:failed"}
+            )
+        else:
+            # Search snippets routinely recap an older completion, failure, or
+            # abandoned attempt.  The title-driven classifier resolves which
+            # state the current article is reporting, so keep at most that
+            # terminal state from this item.
+            item_status_facts.difference_update(
+                {"status:completed", "status:failed"}
+            )
+            if current_state in {"completed", "failed"}:
+                item_status_facts.add(f"status:{current_state}")
+        if current_state:
+            state_observations.append(
+                (
+                    _published_state_time(item.published_at),
+                    index,
+                    current_state,
+                    _is_current_process_headline(classified),
+                )
+            )
+        facts.update(item_status_facts)
         facts.update(_round_facts(text))
         facts.update(_price_facts(text))
         if classified.control_effect in {
@@ -345,26 +382,215 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             if counterparty:
                 facts.add(f"party:{counterparty}")
 
-    # A sparse article can still carry a meaningful stage transition, but a
-    # noisy failed-stage label must not override explicit opposition wording
-    # such as "매각 철회하라".  Require an attributable failure phrase before
-    # persisting the terminal fact.
-    if any(
-        item.stage == "딜 무산/후속"
-        and _has_actual_failed_status(
-            _normalize_material_text(
-                f"{item.item.title} {item.item.raw_snippet}"
-            )
-        )
-        for item in items
-    ):
-        facts.add("status:failed")
-    if any(item.stage == "확정 딜/공시" for item in items):
+    latest_state = _latest_material_event_state(state_observations)
+    if not latest_state:
+        if any(item.stage == "확정 딜/공시" for item in items):
+            latest_state = "confirmed"
+        elif any(item.stage == "진행 중 딜/매각설" for item in items):
+            latest_state = "ongoing"
+
+    facts.discard("stage:confirmed")
+    facts.discard("stage:ongoing")
+    if latest_state in {"completed", "confirmed"}:
         facts.add("stage:confirmed")
-    elif any(item.stage == "진행 중 딜/매각설" for item in items):
+    elif latest_state == "ongoing":
         facts.add("stage:ongoing")
 
+    facts = _reconcile_current_event_facts(
+        facts,
+        current_state=latest_state,
+    )
     return facts or {"status:observed"}
+
+
+def _classified_current_state(
+    classified: ClassifiedItem,
+    normalized_text: str,
+) -> str:
+    """Return the state asserted by this article, excluding reactions."""
+
+    if classified.story_role == "reaction":
+        return ""
+    if (
+        classified.stage == "딜 무산/후속"
+        and _has_actual_failed_status(normalized_text)
+    ):
+        return "failed"
+    if classified.deal_status == "completed":
+        return "completed"
+    if classified.deal_status == "failed":
+        return "failed"
+    if (
+        classified.deal_status in {"process", "review", "rumor"}
+        and classified.stage == "진행 중 딜/매각설"
+    ):
+        return "ongoing"
+    if classified.deal_status in {"signed", "announced"}:
+        if classified.stage == "확정 딜/공시":
+            return "confirmed"
+        if classified.stage == "진행 중 딜/매각설":
+            return "ongoing"
+    # Legacy seeds and a few tests predate structured deal status.  Preserve
+    # their material title/snippet transitions only when the structured status
+    # is genuinely unavailable; live-classified process articles never take
+    # this fallback, so stale snippets cannot override the current headline.
+    terminal_facts = _status_facts(normalized_text).intersection(
+        {"status:completed", "status:failed"}
+    )
+    if len(terminal_facts) == 1:
+        return next(iter(terminal_facts)).removeprefix("status:")
+    if classified.stage == "진행 중 딜/매각설":
+        return "ongoing"
+    if classified.stage == "확정 딜/공시":
+        return "confirmed"
+    return ""
+
+
+def _published_state_time(value: datetime | None) -> datetime:
+    if value is None:
+        return datetime.min.replace(tzinfo=timezone.utc)
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
+
+def _is_explicit_restart_headline(classified: ClassifiedItem) -> bool:
+    if classified.stage != "진행 중 딜/매각설":
+        return False
+    title = _normalize_material_text(classified.item.title)
+    return any(
+        term in title
+        for term in (
+            "재추진",
+            "다시추진",
+            "재매각",
+            "협상재개",
+            "입찰재개",
+            "새원매자",
+        )
+    )
+
+
+def _is_current_process_headline(classified: ClassifiedItem) -> bool:
+    """Return whether an ongoing headline can supersede an older terminal state.
+
+    Publication time alone is not enough: search results can publish a recap
+    after a closing or cancellation.  Require a present-tense transaction
+    milestone in the headline, and reject explicit retrospective framing.
+    """
+
+    if classified.stage != "진행 중 딜/매각설":
+        return False
+    if _is_explicit_restart_headline(classified):
+        return True
+
+    title = _normalize_material_text(classified.item.title)
+    retrospective_terms = (
+        "과정재조명",
+        "재조명",
+        "과거보도",
+        "과거기사",
+        "당시",
+        "회고",
+        "되짚",
+        "비하인드",
+        "전말",
+    )
+    if any(term in title for term in retrospective_terms):
+        return False
+
+    current_process_terms = (
+        "매각추진",
+        "인수추진",
+        "매각착수",
+        "인수검토",
+        "매각검토",
+        "우선협상대상자선정",
+        "우협선정",
+        "본입찰",
+        "예비입찰",
+        "실사착수",
+        "협상중",
+    )
+    return any(term in title for term in current_process_terms)
+
+
+def _latest_material_event_state(
+    observations: list[tuple[datetime, int, str, bool]],
+) -> str:
+    if not observations:
+        return ""
+
+    terminal = [
+        value
+        for value in observations
+        if value[2] in {"completed", "failed"}
+    ]
+    if not terminal:
+        return max(observations, key=lambda value: (value[0], value[1]))[2]
+
+    latest_terminal = max(terminal, key=lambda value: (value[0], value[1]))
+    later_current_processes = [
+        value
+        for value in observations
+        if value[2] == "ongoing"
+        and value[3]
+        and (value[0], value[1]) > (latest_terminal[0], latest_terminal[1])
+    ]
+    if later_current_processes:
+        return max(
+            later_current_processes,
+            key=lambda value: (value[0], value[1]),
+        )[2]
+    # Process articles often repeat an older milestone after a closing or
+    # cancellation.  Only a current-tense process headline may supersede it.
+    return latest_terminal[2]
+
+
+def _reconcile_current_event_facts(
+    facts: set[str],
+    *,
+    current_state: str = "",
+) -> set[str]:
+    """Remove mutually exclusive current-state facts from one event card.
+
+    Event history compares the facts visible in the current cluster.  Earlier
+    process milestones remain useful until a terminal outcome is present, but
+    once the transaction is completed or genuinely failed they must not make
+    the same card look simultaneously ongoing.
+    """
+
+    reconciled = set(facts)
+    process_facts = {
+        "status:preferred-bidder",
+        "status:binding-bid",
+        "status:preliminary-bid",
+        "status:due-diligence",
+    }
+    if current_state == "completed" or (
+        not current_state and "status:completed" in reconciled
+    ):
+        reconciled.discard("status:failed")
+        reconciled.difference_update(process_facts)
+        reconciled.discard("stage:ongoing")
+        reconciled.add("stage:confirmed")
+    elif current_state == "failed" or (
+        not current_state and "status:failed" in reconciled
+    ):
+        reconciled.discard("status:completed")
+        reconciled.difference_update(process_facts)
+        reconciled.discard("stage:ongoing")
+        reconciled.discard("stage:confirmed")
+    elif current_state == "ongoing":
+        reconciled.discard("status:completed")
+        reconciled.discard("status:failed")
+        reconciled.discard("stage:confirmed")
+        reconciled.add("stage:ongoing")
+    elif current_state == "confirmed":
+        reconciled.discard("status:failed")
+        reconciled.discard("stage:ongoing")
+        reconciled.add("stage:confirmed")
+    return reconciled
 
 
 def history_event_id(cluster: IssueCluster) -> str:
