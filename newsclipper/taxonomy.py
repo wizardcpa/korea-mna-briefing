@@ -239,6 +239,28 @@ KOREAN_PARTY_TERMS = (
     "가비아",
     "에스앤아이",
     "s&i",
+    "동하메디칼",
+    "대선조선",
+    "sb선보",
+    "에스비선보",
+    "화승인더스트리",
+    "bnk",
+    "jb금융",
+    "jb 금융",
+    "에이엔피",
+    "anp",
+    "대백",
+    "대구백화점",
+    "세경인베스트",
+    "이지스운용",
+    "이지스자산운용",
+    "두산타워",
+    "제노헬릭스",
+    "에스벤처스",
+    "로바이",
+    "한투ac",
+    "한국투자액셀러레이터",
+    "한진칼",
     "국내",
     "한국",
     "코스피",
@@ -275,6 +297,19 @@ FOREIGN_ACTOR_TERMS = (
     "세븐앤아이",
     "seven & i",
     "tpg",
+    "엘맥스",
+    "lmax",
+    "b2c2",
+    "트랜스다임",
+    "transdigm",
+    "kkr",
+    "dcc에너지",
+    "dcc energy",
+    "마크 큐번",
+    "아르젠엑스",
+    "argenx",
+    "포르테 바이오사이언스",
+    "forte biosciences",
 )
 FOREIGN_CONTEXT_TERMS = (
     "미국",
@@ -289,6 +324,7 @@ FOREIGN_CONTEXT_TERMS = (
     "영국",
     "英",
     "프랑스",
+    "베트남",
     "인도",
     "싱가포르",
     "홍콩",
@@ -360,6 +396,12 @@ def infer_event_type(
             return EVENT_MINORITY_EQUITY if control_effect == CONTROL_NON_CONTROL else EVENT_REVIEW
         return EVENT_REVIEW
 
+    # Funding headlines must win over accidental transaction substrings.  For
+    # example, ``무인수상정`` contains the characters ``인수`` but describes
+    # an unmanned surface vessel, not an acquisition.
+    if is_specific_startup_funding_event(item.title, item.raw_snippet):
+        return EVENT_STARTUP_FUNDING
+
     # The current headline's concrete M&A/governance classification wins over
     # IPO or funding background copied into a search snippet.
     if stage == "공정위/규제":
@@ -423,35 +465,70 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
         return ROLE_ROUNDUP
     if _is_market_or_strategy_analysis(title, text):
         return ROLE_ANALYSIS
-    if any(
-        term in title
-        for term in (
-            "주주 반발",
-            "주주반발",
-            "논란",
-            "공정성 전쟁",
-            "문제 제기",
-            "재반박",
-            "철회하라",
-            "철회 촉구",
-            "철회를 촉구",
-            "철회 요구",
-            "철회를 요구",
-            "매각 반대",
-            "인수 반대",
-            "합병 반대",
-            "강행시",
-            "강행 시",
-        )
-    ) or re.search(
-        r"철회(?:를|을)?\s*(?:재차\s*)?(?:하라|촉구|요구|요청|주장)",
-        title,
-    ) or (
-        "제동" in title
-        and any(
+    opposition_signal = (
+        any(
             term in title
-            for term in ("지자체", "시민", "주민", "노조", "고성군", "군수", "시장", "도지사")
+            for term in (
+                "주주 반발",
+                "주주반발",
+                "논란",
+                "공정성 전쟁",
+                "문제 제기",
+                "재반박",
+                "철회하라",
+                "철회 촉구",
+                "철회를 촉구",
+                "철회 요구",
+                "철회를 요구",
+                "매각 반대",
+                "인수 반대",
+                "합병 반대",
+                "중단하라",
+                "중단 촉구",
+                "중단 요구",
+                "강행시",
+                "강행 시",
+            )
         )
+        or bool(
+            re.search(
+                r"(?:철회|중단)(?:를|을)?\s*(?:즉각\s*|재차\s*)?"
+                r"(?:하라|촉구|요구|요청|주장)",
+                title,
+            )
+        )
+        or (
+            any(
+                term in title
+                for term in (
+                    "지자체",
+                    "시민",
+                    "주민",
+                    "노조",
+                    "고성군",
+                    "군수",
+                    "시장",
+                    "도지사",
+                    "지역사회",
+                )
+            )
+            and any(
+                term in title
+                for term in (
+                    "제동",
+                    "반대",
+                    "중단",
+                    "훼손",
+                    "말라",
+                    "철회",
+                    "촉구",
+                )
+            )
+        )
+    )
+    if (
+        opposition_signal
+        and not is_current_completion_with_background_opposition(title)
     ):
         return ROLE_REACTION
     if any(term in title for term in ("후속", "업데이트", "재추진", "다시 추진")):
@@ -459,13 +536,48 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
     return ROLE_TRANSACTION
 
 
+def is_tentative_transaction_milestone(title: str) -> bool:
+    """Return whether a milestone phrase is explicitly qualified as not final."""
+
+    compact = _compact(title)
+    milestone = (
+        r"(?:거래\s*종결|"
+        r"(?:인수|매각|합병)\s*"
+        r"(?:계약(?:\s*체결)?|결정|완료|종결)|"
+        r"계약\s*체결|주식양수도\s*계약)"
+    )
+    qualifier = (
+        r"(?:검토|추진|예정|계획|가능성|전망|목표|임박|"
+        r"앞두|예상|관측|시사|유력|가시화|눈앞|물망)"
+    )
+    return bool(
+        re.search(
+            rf"{milestone}\s*(?:을|를|이|가|은|는|할|될)?\s*{qualifier}",
+            compact,
+        )
+    )
+
+
 def infer_deal_status(title: str, stage: str) -> str:
     compact = _compact(title)
     if stage == "딜 무산/후속":
         return STATUS_FAILED
-    if any(term in compact for term in ("거래 종결", "인수 완료", "합병 완료", "잔금 완납", "대금 완납")):
+    if not is_tentative_transaction_milestone(title) and any(
+        term in compact
+        for term in (
+            "거래 종결",
+            "인수 완료",
+            "매각 완료",
+            "합병 완료",
+            "잔금 완납",
+            "대금 완납",
+            "합병등종료보고서",
+            "자산양수도종료보고서",
+            "종료보고서",
+        )
+    ):
         return STATUS_COMPLETED
-    if any(
+    if not is_tentative_transaction_milestone(title) and any(
         term in compact
         for term in (
             "계약 체결",
@@ -566,6 +678,10 @@ def infer_geography(item: NewsItem) -> str:
     if headline_geography:
         return headline_geography
 
+    structured_dart_geography = _structured_dart_acquisition_geography(item)
+    if structured_dart_geography:
+        return structured_dart_geography
+
     text = _compact(f"{item.title} {item.raw_snippet}")
     # Every OpenDART filing has a Korean reporting issuer even when the
     # counterparty named in the filing is foreign.
@@ -608,6 +724,36 @@ def infer_geography(item: NewsItem) -> str:
     return GEO_UNKNOWN
 
 
+def _structured_dart_acquisition_geography(item: NewsItem) -> str:
+    """Use DART's parsed target field before applying the domestic default.
+
+    A DART headline normally names only the Korean reporting issuer.  The
+    foreign target is available in the enriched filing metadata, so treating
+    every such filing as domestic loses the actual direction of the deal.
+    """
+
+    if item.origin != "dart":
+        return ""
+    metadata = item.metadata if isinstance(item.metadata, dict) else {}
+    if metadata.get("transaction_type") != "acquisition":
+        return ""
+
+    target_values: list[str] = []
+    roles = metadata.get("transaction_party_roles")
+    if isinstance(roles, dict):
+        raw_targets = roles.get("target")
+        if isinstance(raw_targets, list):
+            target_values.extend(str(value) for value in raw_targets if value)
+
+    # Do not guess from transaction_parties[1:].  Depending on the filing
+    # layout those entries may be sellers or other counterparties rather than
+    # acquisition targets.
+    nationalities = [_party_nationality(value) for value in target_values]
+    if nationalities and all(value == "foreign" for value in nationalities):
+        return GEO_OUTBOUND
+    return ""
+
+
 def _infer_ipo_issuer_geography(item: NewsItem) -> str:
     title = _compact(item.title)
     if item.origin == "dart":
@@ -640,6 +786,27 @@ def _headline_transaction_geography(title: str) -> str:
     if "," not in compact:
         return ""
     first_clause, remainder = compact.split(",", 1)
+    target_first_direction = _target_first_direction(title)
+    if target_first_direction:
+        return target_first_direction
+
+    # A foreign bidder mentioned as prior context must not override the
+    # nationality of the current candidate.  Example: ``롯데렌탈, TPG 이어
+    # 한국타이어도 새주인 후보`` is a Korean buyer and Korean target.
+    candidate_match = re.search(
+        r"(?:이어|뒤이어)\s*(?P<candidate>.{1,40}?)(?:도|가|이|은|는)?\s*"
+        r"(?:새\s*주인|인수)\s*(?:후보|검토|추진|전에)",
+        remainder,
+    )
+    if candidate_match:
+        candidate_geography = _party_nationality(candidate_match.group("candidate"))
+        target_geography = _party_nationality(first_clause)
+        candidate_direction = _geography_from_party_pair(
+            candidate_geography,
+            target_geography,
+        )
+        if candidate_direction:
+            return candidate_direction
 
     # Target-first investment headlines: ``네이버, 엔비디아에서 투자 유치``.
     # Here the party before ``에서/로부터`` is the investor, not the target.
@@ -675,15 +842,21 @@ def _headline_transaction_geography(title: str) -> str:
 
 def _party_nationality(clause: str) -> str:
     compact = _compact(clause)
+    explicit_korean_party = _has_korean_party_context(compact)
+    explicit_foreign_party = _has_foreign_party_context(compact)
+    if explicit_korean_party and not explicit_foreign_party:
+        return "kr"
+    if explicit_foreign_party and not explicit_korean_party:
+        return "foreign"
     has_korean = any(
         _contains_geography_term(compact, term)
         for term in KOREAN_PARTY_TERMS
         if term not in {"국내", "한국"}
-    ) or _has_korean_party_context(compact)
+    ) or explicit_korean_party
     has_foreign = any(
         _contains_geography_term(compact, term)
         for term in FOREIGN_ACTOR_TERMS + FOREIGN_CONTEXT_TERMS
-    )
+    ) or explicit_foreign_party
     if has_korean and not has_foreign:
         return "kr"
     if has_foreign and not has_korean:
@@ -754,6 +927,15 @@ def _contains_geography_term(text: str, term: str) -> bool:
     needle = _compact(term)
     if not needle:
         return False
+    if needle == "대백":
+        return bool(
+            re.search(
+                r"(?<![가-힣a-z0-9])대백"
+                r"(?:이|가|은|는|을|를|의|과|와|에서)?"
+                r"(?![가-힣a-z0-9])",
+                lowered,
+            )
+        )
     if needle in {"美", "日", "中", "英", "獨"}:
         return bool(re.search(rf"(?<!\d){re.escape(needle)}(?!\d)", text))
     if re.fullmatch(r"[a-z0-9&. ]+", needle):
@@ -781,6 +963,7 @@ def _has_foreign_party_context(text: str) -> bool:
         "법인",
         "자회사",
         "사업부",
+        "스타트업",
         "그룹",
         "투자자",
         "사모펀드",
@@ -821,7 +1004,7 @@ def _has_foreign_party_context(text: str) -> bool:
             # "미국 기업 인수" is party evidence, while "미국 시장에서
             # 기업 경쟁력 강화" is merely operating-strategy background.
             if re.search(
-                r"(?:기업|회사|업체|법인|자회사|사업부|그룹|펀드)"
+                r"(?:기업|회사|업체|법인|자회사|사업부|스타트업|그룹|펀드)"
                 r".{0,8}(?:인수|매각|합병|지분|투자)",
                 trailing,
             ):
@@ -888,7 +1071,60 @@ def is_specific_startup_funding_event(title: str, snippet: str = "") -> bool:
         return False
     if any(term in headline for term in ("vc’s pick", "vc's pick", "투자유치 기업들", "투자 유치 기업들")):
         return False
+    if _is_funding_support_program(headline):
+        return False
+    current_mna_terms = (
+        "경영권 인수",
+        "경영권 매각",
+        "회사 매각",
+        "인수 완료",
+        "인수 계약",
+        "인수계약",
+        "인수 결정",
+        "인수 추진",
+        "매각 완료",
+        "매각 계약",
+        "매각 결정",
+        "매각 추진",
+        "지분 인수",
+        "지분 매각",
+        "합병 결정",
+        "합병 계약",
+        "합병 완료",
+        "공개매수",
+        "주식양수도",
+    )
+    has_standalone_acquisition = bool(
+        re.search(
+            r"(?:^|[\s,·…:;!?\"'‘’“”(\[])인수(?!위)",
+            headline,
+        )
+    )
+    if any(term in headline for term in current_mna_terms) or has_standalone_acquisition:
+        return False
     has_funding = any(term in text for term in FUNDING_TERMS)
+    has_amount_funding = (
+        any(term in headline for term in ("투자유치", "투자 유치", "투자를 유치"))
+        and bool(
+            re.search(
+                r"\d[\d,.]*\s*(?:조|억|만)?\s*(?:원|달러|usd|유로|eur|파운드|gbp)",
+                headline,
+                flags=re.IGNORECASE,
+            )
+        )
+        and not any(term in text for term in NON_EQUITY_FUNDING_TERMS)
+        and not any(
+            term in headline
+            for term in (
+                "중견기업",
+                "중견 기업",
+                "대기업",
+                "상장사",
+                "코스피 상장",
+                "코스닥 상장",
+            )
+        )
+    )
     has_neutral_funding_action = (
         any(term in headline for term in ("자금조달", "자금 조달", "펀딩"))
         and any(term in headline for term in ("완료", "성공", "확보", "마감", "클로징"))
@@ -928,6 +1164,7 @@ def is_specific_startup_funding_event(title: str, snippet: str = "") -> bool:
                 flags=re.IGNORECASE,
             )
         )
+        or has_amount_funding
     )
     return has_funding and has_current_action and has_startup_or_round_context
 
@@ -1081,6 +1318,17 @@ def _is_bilateral_strategic_equity_event(
 def is_non_deal_transaction_content(title: str, snippet: str = "") -> bool:
     headline = _compact(title)
     text = _compact(f"{title} {snippet}")
+    if (
+        "세무조사" in headline
+        and "추징" in headline
+        and any(
+            term in headline
+            for term in ("허위 본점", "허위본점", "휴면법인", "탈세")
+        )
+    ):
+        return True
+    if _is_funding_support_program(headline):
+        return True
     if _is_service_or_interview(headline) or _is_policy_event(headline):
         return True
     if _is_market_or_strategy_analysis(headline, text) or _is_ipo_roundup(headline):
@@ -1327,6 +1575,34 @@ def _is_ipo_roundup(title: str) -> bool:
         for term in ("ipo", "기업공개", "상장", "공모주", "청약", "수요예측")
     ):
         return True
+    if (
+        any(term in compact for term in ("증시어택", "유망 테크·바이오", "유망 테크", "강소기업"))
+        and "공모주" in compact
+        and bool(re.search(r"\d{1,2}월\s*공모주", compact))
+        and not any(
+            term in compact
+            for term in (
+                "상장예비심사",
+                "상장 예비심사",
+                "증권신고서 제출",
+                "공모가 확정",
+                "수요예측 시작",
+                "청약 시작",
+            )
+        )
+    ):
+        return True
+    if (
+        ("스팩 합병" in compact or "스팩합병" in compact)
+        and any(term in compact for term in ("주관 실적", "주관사 실적", "주관 확대"))
+        and not re.search(
+            r"[가-힣a-z0-9&.]{2,40}(?:스팩|spac)"
+            r".{0,25}(?:와|과)?\s*(?:합병|합병상장)",
+            compact,
+            flags=re.IGNORECASE,
+        )
+    ):
+        return True
     if any(term in compact for term in ("개사 승인", "개사 신청", "개사 청구", "개사 접수")) and not re.search(
         r"[가-힣a-z0-9&.]{2,30},\s*(?:코스닥|코스피|ipo|상장)",
         compact,
@@ -1338,6 +1614,19 @@ def _is_ipo_roundup(title: str) -> bool:
 
 def _is_market_or_strategy_analysis(title: str, text: str) -> bool:
     if any(term in title for term in ("vc’s pick", "vc's pick")):
+        return True
+    if (
+        "기업지배구조 코드" in title
+        and any(term in title for term in ("개정", "개편", "시행", "가이드라인"))
+        and not _has_concrete_current_transaction_fact(title)
+    ):
+        return True
+    if (
+        "승계" in title
+        and any(term in title for term in ("세제 지원", "세제지원"))
+        and any(term in title for term in ("진입 규제", "규제 완화", "풀어야", "개선해야"))
+        and not _has_concrete_current_transaction_fact(title)
+    ):
         return True
     if "엑시트" in title and any(term in title for term in ("되나", "조짐", "장기화", "전망", "지연")) and not any(
         term in title for term in ("매각 추진", "지분 매각 결정", "매각 계약", "거래 종결")
@@ -1394,7 +1683,263 @@ def _is_market_or_strategy_analysis(title: str, text: str) -> bool:
         return True
     if any(term in title for term in ("주주행동주의가", "밸류에이션 정상화")) and "m&a" in text:
         return True
+    has_concrete_current_fact = _has_concrete_current_transaction_fact(title)
+    if (
+        "학습효과" in title
+        and "무산" in title
+        and any(term in title for term in ("인수", "매각", "합병"))
+        and not has_concrete_current_fact
+    ):
+        return True
+    if (
+        any(term in title for term in ("투자 효과", "인수 효과", "합병 효과"))
+        and any(
+            term in title
+            for term in (
+                "매수 유지",
+                '"매수" 유지',
+                "‘매수’ 유지",
+                "투자의견",
+                "목표주가",
+                "증권 \"매수\"",
+                "증권 ‘매수’",
+            )
+        )
+        and not has_concrete_current_fact
+    ):
+        return True
+    concrete_governance_terms = (
+        "전환 결정",
+        "전환 완료",
+        "최대주주 변경",
+        "계열분리 결정",
+        "합병 결정",
+        "주식양수도",
+        "지분 매각",
+        "지분 인수",
+    )
+    if (
+        (
+            any(term in title for term in ("업계", "산업", "가족회사 시대"))
+            and any(
+                term in title
+                for term in (
+                    "지주사 전환 가속",
+                    "지주회사 전환 가속",
+                    "지배구조 재편 본격화",
+                    "지배구조 대수술",
+                )
+            )
+        )
+        and not any(term in title for term in concrete_governance_terms)
+        and not has_concrete_current_fact
+    ):
+        return True
+    if (
+        "가족회사" in title
+        and "시대" in title
+        and any(term in title for term in ("지배구조", "대수술", "재편"))
+        and not has_concrete_current_fact
+    ):
+        return True
+    if (
+        any(term in title for term in ("[기획]", "[집중분석]", "[심층분석]"))
+        and any(
+            term in title
+            for term in (
+                "오너 리스크",
+                "오너 리...",
+                "세무조사",
+                "사모펀드 압박",
+            )
+        )
+        and not has_concrete_current_fact
+    ):
+        return True
+    if (
+        "승계" in title
+        and any(term in title for term in ("진퇴양난", "어렵다", "승계의 덫", "승계 ‘덫"))
+        and not has_concrete_current_fact
+    ):
+        return True
+    if (
+        any(term in title for term in ("운영 종료", "사업 철수", "매장 철수", "영업 종료"))
+        and any(term in title for term in ("매각 앞두고", "인수 앞두고", "매각 이후", "인수 이후"))
+        and not any(
+            term in title
+            for term in (
+                "매각 결정",
+                "매각 계약",
+                "매각 완료",
+                "인수 결정",
+                "인수 계약",
+                "인수 완료",
+            )
+        )
+    ):
+        return True
+    if (
+        re.search(r"(?:작년|지난해|재작년).{0,50}(?:인수|매각|합병)", title)
+        and not any(
+            term in title
+            for term in (
+                "재추진",
+                "다시 추진",
+                "재매각",
+                "추가 인수",
+                "신규 인수",
+                "새 원매자",
+                "협상 재개",
+                "매각 결정",
+                "매각 계약",
+                "매각 완료",
+                "합병 결정",
+                "합병 계약",
+                "합병 완료",
+                "지분 취득",
+                "지분 인수",
+                "주식양수도",
+                "계약 체결",
+                "거래 종결",
+                "본입찰",
+                "예비입찰",
+                "입찰 참여",
+                "우선협상대상자",
+                "우선협상",
+                "우협 선정",
+                "실사 착수",
+                "실사 돌입",
+                "숏리스트",
+            )
+        )
+    ):
+        return True
     return False
+
+
+def is_current_completion_with_background_opposition(title: str) -> bool:
+    """Keep an explicit closing authoritative when opposition is background."""
+
+    compact = _compact(title)
+    if is_tentative_transaction_milestone(title):
+        return False
+    opposition = re.search(
+        r"(?:반대|반발|제동|철회\s*(?:요구|촉구)|중단\s*(?:요구|촉구))",
+        compact,
+    )
+    completion = re.search(
+        r"(?:거래\s*종결|인수\s*완료|합병\s*완료|매각\s*완료|"
+        r"잔금\s*완납|대금\s*완납)",
+        compact,
+    )
+    if not opposition or not completion:
+        return False
+    if completion.start() < opposition.start():
+        return True
+    bridge = compact[opposition.end() : completion.start()]
+    return any(
+        term in bridge
+        for term in (
+            "에도",
+            "에도 불구하고",
+            "속에서도",
+            "속",
+            "불구하고",
+            "넘어",
+            "딛고",
+            "무릅쓰고",
+        )
+    )
+
+
+def _has_concrete_current_transaction_fact(title: str) -> bool:
+    """Identify a current named milestone that analysis wording cannot erase."""
+
+    compact = _compact(title)
+    if "," in compact:
+        subject, remainder = compact.split(",", 1)
+        generic_subject_terms = (
+            "업계",
+            "산업",
+            "시장",
+            "기업들",
+            "회사들",
+            "가족회사",
+            "재계",
+            "정부",
+        )
+        if (
+            subject.strip()
+            and not any(term in subject for term in generic_subject_terms)
+            and any(
+                term in remainder
+                for term in ("지주사 전환", "지주회사 전환")
+            )
+        ):
+            return True
+    explicit_terms = (
+        "계약 체결",
+        "계약체결",
+        "거래 종결",
+        "인수 완료",
+        "매각 결정",
+        "매각 계약",
+        "매각 완료",
+        "합병 결정",
+        "합병 계약",
+        "합병 완료",
+        "전환 결정",
+        "전환 완료",
+        "최대주주 변경",
+        "주식양수도",
+        "지분 투자 결정",
+        "지분투자 결정",
+        "지분 투자 단행",
+        "지분투자 단행",
+    )
+    if any(term in compact for term in explicit_terms):
+        return True
+    return bool(
+        re.search(
+            r"(?:지분|주식|의결권).{0,30}"
+            r"(?:\d{1,3}(?:\.\d+)?\s*%|"
+            r"\d[\d,.]*\s*(?:조|억|만)?\s*(?:원|달러|usd))"
+            r".{0,30}(?:취득|인수|매입|매각|투자(?:\s*(?:결정|단행))?)",
+            compact,
+            flags=re.IGNORECASE,
+        )
+        or re.search(
+            r"\d[\d,.]*\s*(?:조|억|만)?\s*(?:원|달러|usd)"
+            r".{0,30}(?:지분|주식|의결권).{0,30}"
+            r"(?:취득|인수|매입|매각|투자(?:\s*(?:결정|단행))?)",
+            compact,
+            flags=re.IGNORECASE,
+        )
+    )
+
+
+def _is_funding_support_program(title: str) -> bool:
+    compact = _compact(title)
+    has_support_action = bool(
+        re.search(
+            r"투자\s*유치.{0,12}(?:밀착\s*)?지원",
+            compact,
+        )
+    )
+    has_program_context = any(
+        term in compact
+        for term in (
+            "프로그램",
+            "랩",
+            "lab",
+            "첫 가동",
+            "지원 사업",
+            "지원사업",
+            "지원 센터",
+            "지원센터",
+        )
+    )
+    return has_support_action and has_program_context
 
 
 def _metadata_geography(metadata: dict[str, Any]) -> str:

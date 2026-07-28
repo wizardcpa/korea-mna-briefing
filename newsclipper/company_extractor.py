@@ -37,6 +37,12 @@ LEADING_COMPANY_DESCRIPTORS = {
     "PE",
     "PEF",
 }
+LEADING_ROLE_PARTICLE_PREFIX_RE = re.compile(
+    r"^(?:(?:글로벌|국내|해외|대형|세계|최대)\s+)*"
+    r"(?:그룹|기업|회사|투자사|운용사|자산운용사|"
+    r"사모펀드|펀드|PEF?)(?:은|는|이|가|인|의)?\s+",
+    flags=re.IGNORECASE,
+)
 
 STOPWORDS = {
     "공정위",
@@ -261,6 +267,29 @@ STOPWORDS = {
     "문턱",
     "시대",
     "이번",
+    # Calendar expressions can sit immediately before a transaction verb and
+    # therefore look like a company to the permissive headline patterns.  They
+    # are never valid transaction parties.
+    "이번주",
+    "지난주",
+    "다음주",
+    "금주",
+    "내주",
+    "이번달",
+    "지난달",
+    "다음달",
+    "이번분기",
+    "지난분기",
+    "다음분기",
+    "올해",
+    "내년",
+    "작년",
+    "오늘",
+    "내일",
+    "어제",
+    "금일",
+    "당일",
+    "전일",
     "스팩",
     "설립되",
     "들어오",
@@ -491,6 +520,22 @@ def _from_title(title: str) -> list[str]:
     )
     if leading:
         candidates.append(leading.group(1))
+    # In feature-style headlines the transaction subject can sit immediately
+    # before an ellipsis, while a calendar word sits immediately before the
+    # action: ``SK실트론…이번주 매각 협상``.  Capture the subject rather
+    # than allowing the nearby temporal expression to become the company.
+    ellipsis_subjects = re.findall(
+        rf"({COMPANY_NAME})\s*(?:…|⋯|\.{{3}})"
+        r".{0,24}?(?:인수|매입|매각|양도|취득|처분|합병|공개매수)",
+        title,
+        flags=re.IGNORECASE,
+    )
+    candidates.extend(
+        subject
+        for subject in ellipsis_subjects
+        if re.search(r"[A-Z]{2}", subject)
+        or STRONG_COMPANY_ENDING_RE.search(subject)
+    )
     candidates.extend(
         re.findall(
             rf"(?:…|\.{3})\s*[\"'‘’“”]*({COMPANY_NAME})(?=\s*[\"'’”]?\s*[,，:·\-–—])",
@@ -679,11 +724,19 @@ def clean_company_candidate(raw: str) -> str:
     if "⋯" in value:
         value = value.rsplit("⋯", 1)[-1]
     value = value.replace("주식회사 ", "").replace("㈜", "").replace("(주)", "").strip()
-    # SPAC names often appear immediately before a Korean conjunction
-    # (for example, ``블루스팩7호와 합병``).  ``호`` is not part of the
-    # generic company-suffix list, so normalize this narrow and unambiguous
-    # shape before applying the conservative particle cleanup below.
-    if re.fullmatch(r".*(?:스팩|spac)\d*호(?:와|과)", value, flags=re.IGNORECASE):
+    # Entity extractors sometimes retain a descriptive role plus its Korean
+    # particle before the actual legal name, for example
+    # ``사모펀드인 하빈저 스포츠 파트너스``.  Strip only standalone role
+    # tokens; names such as ``한화그룹`` are unaffected.
+    value = LEADING_ROLE_PARTICLE_PREFIX_RE.sub("", value).strip()
+    # SPAC names often appear immediately before a Korean conjunction.  Cover
+    # both common numbering orders: ``블루스팩7호와`` and
+    # ``한화플러스제5호스팩과``.
+    if re.fullmatch(
+        r".*(?:(?:스팩|spac)\d*호|(?:제?\d+호)?(?:스팩|spac))(?:와|과)",
+        value,
+        flags=re.IGNORECASE,
+    ):
         value = value[:-1]
     # `폴리펩타이드그룹과`처럼 회사명 뒤 조사가 붙어 수집된 경우에는
     # 법인명 형태가 분명할 때만 조사를 제거한다. `카카오페이`, `메가`처럼
