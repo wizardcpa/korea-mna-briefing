@@ -46,6 +46,27 @@ def _classified(
 
 
 class July28EventIdentityTest(unittest.TestCase):
+    def test_sfc_english_and_korean_names_share_one_ipo_event(self) -> None:
+        items = [
+            _classified(
+                "코스피 IPO 물꼬…SFC, 상장 예비심사 신청",
+                index=700,
+            ),
+            _classified(
+                "에스에프씨, 코스피 상장예비심사 청구",
+                index=701,
+            ),
+        ]
+
+        preflight = run_daily_preflight(items)
+
+        self.assertEqual(len(preflight.clusters), 1)
+        self.assertEqual(len(preflight.clusters[0].items), 2)
+        self.assertEqual(
+            history_event_id(preflight.clusters[0]),
+            "event:capital-market:에스에프씨:ipo",
+        )
+
     def test_sale_process_is_target_centered_and_preferred_bidder_wins(self) -> None:
         preferred = _classified(
             "이음PE, 의료용 영상장비社 디앤티 인수 우선협상대상자 선정",

@@ -135,6 +135,9 @@ LEGACY_EVENT_IDS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
     "event:capital-market:아델:ipo": (
         "event:article:8e40422fe50fbbbebb73b08d",
     ),
+    "event:capital-market:에스에프씨:ipo": (
+        "event:capital-market:sfc:ipo",
+    ),
     # DART detail enrichment can be temporarily unavailable.  Preserve the
     # already-delivered filing even when the corrected parser falls back to
     # article identity, and cover the legal-suffix normalization when detail
@@ -259,6 +262,9 @@ def evaluate_event_history(
                 for item in current_items[event_id]
                 if (value := _seed_item_fingerprint(item))
             }
+            exact_articles_were_already_observed = bool(
+                current_fingerprints
+            ) and current_fingerprints.issubset(observed_fingerprints)
             schema_migration_matches_observation = any(
                 current_url_hashes[event_id].intersection(
                     _entry_url_hashes(previous)
@@ -285,7 +291,12 @@ def evaluate_event_history(
                 previous_facts.update(
                     _facts_added_by_schema_v2(set(facts))
                 )
-            if _is_new_generation(set(facts), previous_facts):
+            # A parser correction over the exact same URL/title set cannot
+            # prove that a failed or completed transaction actually restarted.
+            if (
+                not exact_articles_were_already_observed
+                and _is_new_generation(set(facts), previous_facts)
+            ):
                 status = "new"
                 additions = {
                     fact for fact in facts if fact != "status:observed"
