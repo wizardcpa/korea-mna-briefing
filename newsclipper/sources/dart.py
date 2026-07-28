@@ -8,6 +8,7 @@ from datetime import date, datetime, time, timedelta, timezone
 
 from newsclipper.dart_reports import is_supporting_financial_report, normalize_dart_report_name
 from newsclipper.dart_details import fetch_dart_transaction_detail, should_enrich_dart_report
+from newsclipper.entity_identity import build_entity_reference
 from newsclipper.models import NewsItem
 
 
@@ -52,7 +53,19 @@ class DartClient:
             url = f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={receipt_no}" if receipt_no else "https://dart.fss.or.kr/"
             corp_name = row.get("corp_name", "").strip()
             title = f"{corp_name} - {report_name.strip()}".strip(" -")
-            metadata = {"corp_code": row.get("corp_code"), "receipt_no": receipt_no}
+            corp_code = row.get("corp_code")
+            stock_code = row.get("stock_code")
+            metadata = {"corp_code": corp_code, "receipt_no": receipt_no}
+            if stock_code:
+                metadata["stock_code"] = stock_code
+            issuer_reference = build_entity_reference(
+                name=corp_name,
+                role="issuer",
+                dart_corp_code=corp_code,
+                stock_code=stock_code,
+            )
+            if issuer_reference:
+                metadata["entity_refs"] = [issuer_reference]
             if receipt_no and should_enrich_dart_report(report_name):
                 detail = fetch_dart_transaction_detail(
                     receipt_no,

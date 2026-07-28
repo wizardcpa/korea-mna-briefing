@@ -8,12 +8,14 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
+from newsclipper.entity_identity import legacy_acronym_event_ids
 from newsclipper.issues import (
     ALIAS_ACTION_OVERRIDES,
-    CANONICAL_ENTITY_ALIASES,
     IssueCluster,
     cluster_event_id,
     cluster_items,
+    entity_identity_context,
+    entity_name_variants,
 )
 from newsclipper.models import Briefing, ClassifiedItem
 
@@ -615,6 +617,11 @@ def history_event_id(cluster: IssueCluster) -> str:
     the representative article URL (or title), so ambiguity fails open.
     """
 
+    with entity_identity_context(cluster.items):
+        return _history_event_id_with_entity_identity(cluster)
+
+
+def _history_event_id_with_entity_identity(cluster: IssueCluster) -> str:
     semantic_id = cluster_event_id(cluster)
     if semantic_id.startswith("event:ownership-transfer:"):
         return semantic_id
@@ -680,6 +687,7 @@ def _matching_previous_entries(
     if isinstance(exact, dict) and _entry_is_recent(exact, current_time):
         matching_ids.add(event_id)
     matching_ids.update(LEGACY_EVENT_IDS_BY_CURRENT_ID.get(event_id, ()))
+    matching_ids.update(legacy_acronym_event_ids(event_id))
     for value in url_hashes:
         matching_ids.update(event_ids_by_url_hash.get(value, set()))
     return [
@@ -888,6 +896,11 @@ def baseline_observed_events(
     target_ids_by_legacy: dict[str, set[str]] = {}
     for event_id, observation in observations.items():
         matching_ids = {event_id} if event_id in events else set()
+        matching_ids.update(
+            legacy_id
+            for legacy_id in legacy_acronym_event_ids(event_id)
+            if legacy_id in events
+        )
         for url_hash in observation["url_hashes"]:
             matching_ids.update(ids_by_url_hash.get(url_hash, set()))
         matching_ids_by_event[event_id] = matching_ids
@@ -1136,7 +1149,7 @@ def _is_trusted_deal_event_id(cluster: IssueCluster, semantic_id: str) -> bool:
         return True
     title = _normalize_material_text(cluster.representative.item.title)
     for entity in parts[:2]:
-        variants = CANONICAL_ENTITY_ALIASES.get(entity, (entity,))
+        variants = entity_name_variants(entity)
         if not any(_normalize_material_text(variant) in title for variant in variants):
             return False
     return True
@@ -1183,7 +1196,7 @@ def _structured_parties_cover_entities(cluster: IssueCluster, entities: list[str
             any(
                 _normalize_material_text(variant) in party
                 for party in normalized_parties
-                for variant in CANONICAL_ENTITY_ALIASES.get(entity, (entity,))
+                for variant in entity_name_variants(entity)
             )
             for entity in entities
         ):

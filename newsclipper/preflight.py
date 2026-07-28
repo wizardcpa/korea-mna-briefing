@@ -10,6 +10,7 @@ from newsclipper.issues import (
     IssueCluster,
     cluster_event_id,
     cluster_items,
+    entity_identity_diagnostics,
     event_representative_sort_key,
     issue_debug,
 )
@@ -92,6 +93,7 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
     taxonomy_conflict_clusters = _taxonomy_conflict_cluster_diagnostics(
         delivery_clusters
     )
+    entity_identity_groups = entity_identity_diagnostics(canonical_items)
     withheld_taxonomy_event_ids = {
         row["event_id"] for row in taxonomy_conflict_clusters
     }
@@ -157,6 +159,8 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
             int(row["article_count"]) for row in taxonomy_conflict_clusters
         ),
         "taxonomy_conflict_clusters_withheld": taxonomy_conflict_clusters,
+        "entity_identity_group_count": len(entity_identity_groups),
+        "entity_identity_groups": entity_identity_groups,
     }
     return DailyPreflightResult(
         items=canonical_items,

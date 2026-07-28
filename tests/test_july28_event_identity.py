@@ -67,6 +67,124 @@ class July28EventIdentityTest(unittest.TestCase):
             "event:capital-market:에스에프씨:ipo",
         )
 
+    def test_unregistered_acronym_and_hangul_spelling_share_one_ipo_event(self) -> None:
+        items = [
+            _classified(
+                "XYZ, 코스피 상장예비심사 청구",
+                index=702,
+            ),
+            _classified(
+                "엑스와이제트, 코스피 상장 예비심사 신청",
+                index=703,
+            ),
+        ]
+
+        preflight = run_daily_preflight(items)
+
+        self.assertEqual(len(preflight.clusters), 1)
+        self.assertEqual(len(preflight.clusters[0].items), 2)
+        self.assertEqual(
+            history_event_id(preflight.clusters[0]),
+            "event:capital-market:엑스와이제트:ipo",
+        )
+        self.assertEqual(
+            preflight.diagnostics["entity_identity_groups"],
+            [
+                {
+                    "entity_id": "entity:name:엑스와이제트",
+                    "canonical_name": "엑스와이제트",
+                    "observed_names": ["XYZ", "엑스와이제트"],
+                    "resolution_sources": ["acronym-pronunciation"],
+                    "official_entity_ids": [],
+                    "article_count": 2,
+                }
+            ],
+        )
+
+    def test_same_acronym_company_does_not_merge_different_event_types(self) -> None:
+        ipo = _classified(
+            "XYZ, 코스피 상장예비심사 청구",
+            index=704,
+        )
+        acquisition = _classified(
+            "엑스와이제트, 한빛테크 인수 계약 체결",
+            index=705,
+            metadata={
+                "transaction_parties": ["엑스와이제트", "한빛테크"],
+                "transaction_type": "acquisition",
+            },
+        )
+
+        clusters = cluster_items([ipo, acquisition])
+
+        self.assertEqual(len(clusters), 2)
+        self.assertNotEqual(issue_key(ipo), issue_key(acquisition))
+
+    def test_official_dart_reference_becomes_internal_entity_id(self) -> None:
+        item = _classified(
+            "한빛테크, 코스닥 상장예비심사 청구",
+            index=706,
+            metadata={
+                "entity_refs": [
+                    {
+                        "entity_id": "dart:00123456",
+                        "name": "한빛테크",
+                        "kind": "company",
+                        "role": "issuer",
+                        "identifiers": {
+                            "dart_corp_code": "00123456",
+                        },
+                    }
+                ]
+            },
+        )
+
+        debug = issue_debug(item)
+
+        self.assertIn("dart:00123456", debug["entity_ids"])
+        self.assertEqual(
+            debug["official_entity_ids"],
+            ["dart:00123456"],
+        )
+
+    def test_same_official_id_clusters_korean_and_english_issuer_names(self) -> None:
+        reference_id = "dart:00123456"
+        items = [
+            _classified(
+                "AlphaBio, 코스닥 상장예비심사 청구",
+                index=707,
+                metadata={
+                    "entity_refs": [
+                        {
+                            "entity_id": reference_id,
+                            "name": "AlphaBio",
+                        }
+                    ]
+                },
+            ),
+            _classified(
+                "알파바이오, 코스닥 상장 예비심사 신청",
+                index=708,
+                metadata={
+                    "entity_refs": [
+                        {
+                            "entity_id": reference_id,
+                            "name": "알파바이오",
+                        }
+                    ]
+                },
+            ),
+        ]
+
+        clusters = cluster_items(items)
+
+        self.assertEqual(len(clusters), 1)
+        self.assertEqual(len(clusters[0].items), 2)
+        self.assertEqual(
+            history_event_id(clusters[0]),
+            "event:capital-market:알파바이오:ipo",
+        )
+
     def test_sale_process_is_target_centered_and_preferred_bidder_wins(self) -> None:
         preferred = _classified(
             "이음PE, 의료용 영상장비社 디앤티 인수 우선협상대상자 선정",
