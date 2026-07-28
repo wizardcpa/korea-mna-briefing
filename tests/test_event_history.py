@@ -67,6 +67,78 @@ def _briefing(
 
 
 class EventHistoryTest(unittest.TestCase):
+    def test_sfc_legacy_english_ipo_id_is_not_resent(self) -> None:
+        current = _classified(
+            "코스피 IPO 물꼬…SFC, 상장 예비심사 신청",
+            "https://example.com/sfc-ipo",
+            stage="VC/스타트업 투자",
+        )
+        current.event_type = "ipo"
+        current.story_role = "transaction"
+        cluster = cluster_items([current])[0]
+        current_id = history_event_id(cluster)
+        as_of = datetime(2026, 7, 28, 8, tzinfo=KST)
+        payload = {
+            "version": 1,
+            "updated_at": as_of.isoformat(),
+            "events": {
+                "event:capital-market:sfc:ipo": {
+                    "facts": sorted(material_event_facts(cluster)),
+                    "first_seen": as_of.isoformat(),
+                    "last_seen": as_of.isoformat(),
+                    "last_sent": as_of.isoformat(),
+                    "last_sent_status": "new",
+                }
+            },
+        }
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "events.json"
+            path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+            display, statuses, _facts = evaluate_event_history(
+                [current],
+                path,
+                as_of=as_of + timedelta(days=1),
+            )
+
+        self.assertEqual(current_id, "event:capital-market:에스에프씨:ipo")
+        self.assertEqual(display, [])
+        self.assertEqual(statuses[current_id], "unchanged")
+
+    def test_exact_article_replay_absorbs_a_corrected_failed_status(self) -> None:
+        current = _classified(
+            '고성군 "SK오션플랜트 매각 철회하라"',
+            "https://example.com/sk-oceanplant-opposition",
+        )
+        current.event_type = "mna"
+        current.deal_status = "process"
+        current.geography = "domestic"
+        current.story_role = "reaction"
+        cluster = cluster_items([current])[0]
+        event_id = history_event_id(cluster)
+        as_of = datetime(2026, 7, 28, 8, tzinfo=KST)
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "events.json"
+            record_sent_events(
+                _briefing(
+                    [current],
+                    [event_id],
+                    {event_id: "new"},
+                    {event_id: ["status:failed"]},
+                ),
+                path,
+                recorded_at=as_of,
+            )
+            display, statuses, _facts = evaluate_event_history(
+                [current],
+                path,
+                as_of=as_of + timedelta(hours=1),
+            )
+
+        self.assertEqual(display, [])
+        self.assertEqual(statuses[event_id], "unchanged")
+
     def test_known_legacy_id_carries_delivery_history_to_corrected_identity(self) -> None:
         current = _classified(
             "[GAM] 템퍼스 AI ① 15억달러에 퍼스날리스 전격 인수",
