@@ -1,11 +1,18 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from newsclipper.company_extractor import clean_company_candidate, extract_companies
+from newsclipper.entity_identity import (
+    EntityRegistry,
+    compact_entity_text,
+    metadata_entity_references,
+)
 from newsclipper.item_quality import representative_sort_key
 from newsclipper.models import ClassifiedItem
 
@@ -618,6 +625,45 @@ CANONICAL_ENTITY_ALIASES = {
     "매직랩스": ("매직랩스", "매직 랩스", "magic labs", "매직 지갑"),
     "sk오션플랜트": ("sk오션플랜트", "sk 오션플랜트"),
 }
+ENTITY_REGISTRY = EntityRegistry(
+    CANONICAL_ENTITY_ALIASES,
+    entity_ids={
+        "에스에프씨": "entity:company:sfc",
+    },
+)
+_ACTIVE_ENTITY_REGISTRY: ContextVar[EntityRegistry | None] = ContextVar(
+    "active_entity_registry",
+    default=None,
+)
+
+
+def _entity_registry() -> EntityRegistry:
+    return _ACTIVE_ENTITY_REGISTRY.get() or ENTITY_REGISTRY
+
+
+@contextmanager
+def entity_identity_context(
+    items: Sequence[ClassifiedItem],
+) -> Iterator[EntityRegistry]:
+    active = _ACTIVE_ENTITY_REGISTRY.get()
+    if active is not None:
+        yield active
+        return
+
+    registry = ENTITY_REGISTRY.with_entity_references(
+        _observed_entity_references(items)
+    ).with_observed_names(_observed_entity_names(items))
+    token = _ACTIVE_ENTITY_REGISTRY.set(registry)
+    try:
+        yield registry
+    finally:
+        _ACTIVE_ENTITY_REGISTRY.reset(token)
+
+
+def entity_name_variants(value: str) -> tuple[str, ...]:
+    return _entity_registry().variants(value)
+
+
 CANONICAL_DEAL_ACTIONS = {
     "acquisition",
     "control-transfer",
@@ -709,10 +755,18 @@ def cluster_event_id(cluster_or_items: IssueCluster | Sequence[ClassifiedItem]) 
         items = list(cluster_or_items)
     if not items:
         raise ValueError("cluster_event_id requires at least one item")
-    return _cluster_event_id_for_items(items)
+    with entity_identity_context(items):
+        return _cluster_event_id_for_items(items)
 
 
 def cluster_items(items: list[ClassifiedItem]) -> list[IssueCluster]:
+    with entity_identity_context(items):
+        return _cluster_items_with_entity_identity(items)
+
+
+def _cluster_items_with_entity_identity(
+    items: list[ClassifiedItem],
+) -> list[IssueCluster]:
     if not items:
         return []
 
@@ -1180,7 +1234,7 @@ def _precontract_sale_target(item: ClassifiedItem) -> str:
     for entity in _canonical_entity_set(item):
         if not entity or entity in TRANSACTION_SUBJECT_STOPWORDS:
             continue
-        variants = CANONICAL_ENTITY_ALIASES.get(entity, (entity,))
+        variants = _entity_registry().variants(entity)
         positions: list[tuple[int, int]] = []
         for variant in variants:
             normalized_variant = _normalize(variant)
@@ -1247,7 +1301,7 @@ def _is_precontract_sale_process(normalized_title: str) -> bool:
 def _entity_occurs_in_title(entity: str, normalized_title: str) -> bool:
     return any(
         _normalize(variant) in normalized_title
-        for variant in CANONICAL_ENTITY_ALIASES.get(entity, (entity,))
+        for variant in _entity_registry().variants(entity)
         if _normalize(variant)
     )
 
@@ -1403,7 +1457,7 @@ def _nearest_tender_offer_entity(item: ClassifiedItem) -> str:
         clean_entity = _clean_transaction_subject(entity, item=item)
         if not clean_entity:
             continue
-        variants = CANONICAL_ENTITY_ALIASES.get(entity, (entity,))
+        variants = _entity_registry().variants(entity)
         positions: list[tuple[int, int]] = []
         for variant in variants:
             normalized_variant = _normalize(variant)
@@ -1616,6 +1670,11 @@ def _should_merge_deal_stage(
 
 
 def issue_key(item: ClassifiedItem) -> str:
+    with entity_identity_context([item]):
+        return _issue_key_with_entity_identity(item)
+
+
+def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
     text = _event_identity_text(item)
     normalized = _normalize(text)
     action = _structured_deal_action(item, normalized)
@@ -1650,16 +1709,135 @@ def issue_key(item: ClassifiedItem) -> str:
 
 
 def issue_debug(item: ClassifiedItem) -> dict[str, object]:
+    with entity_identity_context([item]):
+        return _issue_debug_with_entity_identity(item)
+
+
+def _issue_debug_with_entity_identity(
+    item: ClassifiedItem,
+) -> dict[str, object]:
     text = _event_identity_text(item)
     normalized = _normalize(text)
     action = _structured_deal_action(item, normalized)
     aliases = sorted(_known_aliases(normalized, item=item))
+    canonical_entities = _canonical_entities(item, normalized)
+    entity_ids = [
+        _entity_registry().entity_id(entity)
+        for entity in canonical_entities
+    ]
+    official_entity_ids = sorted(
+        {
+            str(reference["entity_id"])
+            for reference in metadata_entity_references(item.item.metadata)
+        }
+    )
     return {
         "key": issue_key(item),
         "action": _alias_action(set(aliases), action) if aliases else action,
         "aliases": aliases,
-        "canonical_entities": _canonical_entities(item, normalized),
+        "canonical_entities": canonical_entities,
+        "entity_ids": entity_ids,
+        "official_entity_ids": official_entity_ids,
     }
+
+
+def entity_identity_diagnostics(
+    items: Sequence[ClassifiedItem],
+) -> list[dict[str, object]]:
+    """Describe aliases and official identifiers resolved in this delivery."""
+
+    with entity_identity_context(items):
+        return _entity_identity_diagnostics_with_registry(items)
+
+
+def _entity_identity_diagnostics_with_registry(
+    items: Sequence[ClassifiedItem],
+) -> list[dict[str, object]]:
+    groups: dict[str, dict[str, object]] = {}
+    for item in items:
+        raw_values = [
+            *extract_companies(item.item),
+            *(_structured_party_values(item)),
+        ]
+        for reference in metadata_entity_references(item.item.metadata):
+            raw_values.append(str(reference["name"]))
+
+        observed_for_item: set[str] = set()
+        for raw_value in raw_values:
+            canonical = _canonical_company_name(raw_value)
+            if not canonical:
+                continue
+            identity = _entity_registry().resolve(raw_value)
+            entity_id = (
+                identity.entity_id
+                if identity
+                else _entity_registry().entity_id(canonical)
+            )
+            row = groups.setdefault(
+                entity_id,
+                {
+                    "entity_id": entity_id,
+                    "canonical_name": canonical,
+                    "observed_names": set(),
+                    "resolution_sources": set(),
+                    "official_entity_ids": set(),
+                    "article_urls": set(),
+                },
+            )
+            row["observed_names"].add(str(raw_value).strip())
+            row["resolution_sources"].add(
+                identity.resolution if identity else "normalized-name"
+            )
+            if entity_id not in observed_for_item:
+                row["article_urls"].add(item.item.url)
+                observed_for_item.add(entity_id)
+
+        for reference in metadata_entity_references(item.item.metadata):
+            canonical = _canonical_company_name(str(reference["name"]))
+            if not canonical:
+                continue
+            identity = _entity_registry().resolve(str(reference["name"]))
+            entity_id = (
+                identity.entity_id
+                if identity
+                else _entity_registry().entity_id(canonical)
+            )
+            row = groups.setdefault(
+                entity_id,
+                {
+                    "entity_id": entity_id,
+                    "canonical_name": canonical,
+                    "observed_names": {str(reference["name"]).strip()},
+                    "resolution_sources": {"official-reference"},
+                    "official_entity_ids": set(),
+                    "article_urls": {item.item.url},
+                },
+            )
+            row["official_entity_ids"].add(str(reference["entity_id"]))
+            row["resolution_sources"].add("official-reference")
+
+    result: list[dict[str, object]] = []
+    for row in groups.values():
+        observed_names = sorted(row["observed_names"])
+        official_entity_ids = sorted(row["official_entity_ids"])
+        resolution_sources = sorted(row["resolution_sources"])
+        if (
+            len({compact_entity_text(value) for value in observed_names}) < 2
+            and not official_entity_ids
+            and "acronym-pronunciation" not in resolution_sources
+        ):
+            continue
+        result.append(
+            {
+                "entity_id": row["entity_id"],
+                "canonical_name": row["canonical_name"],
+                "observed_names": observed_names,
+                "resolution_sources": resolution_sources,
+                "official_entity_ids": official_entity_ids,
+                "article_count": len(row["article_urls"]),
+            }
+        )
+    return sorted(result, key=lambda row: str(row["entity_id"]))
 
 
 def _company_set(item: ClassifiedItem) -> set[str]:
@@ -1695,6 +1873,30 @@ def _structured_party_values(item: ClassifiedItem) -> list[str]:
     return values
 
 
+def _observed_entity_names(
+    items: Sequence[ClassifiedItem],
+) -> list[str]:
+    values: list[str] = []
+    for item in items:
+        values.extend(extract_companies(item.item))
+        values.extend(_structured_party_values(item))
+        values.extend(
+            str(reference["name"])
+            for reference in metadata_entity_references(item.item.metadata)
+        )
+    return values
+
+
+def _observed_entity_references(
+    items: Sequence[ClassifiedItem],
+) -> list[dict[str, object]]:
+    return [
+        dict(reference)
+        for item in items
+        for reference in metadata_entity_references(item.item.metadata)
+    ]
+
+
 def explicit_transaction_company_keys(item: ClassifiedItem) -> set[str]:
     """Return companies explicit in the headline or structured deal fields.
 
@@ -1725,18 +1927,20 @@ def _canonical_metadata_companies(item: ClassifiedItem) -> list[str]:
     seen: set[str] = set()
     for company in extract_companies(item.item):
         value = _canonical_company_name(company)
-        if value and value not in seen:
+        entity_id = _entity_registry().entity_id(value)
+        if value and entity_id not in seen:
             result.append(value)
-            seen.add(value)
+            seen.add(entity_id)
     parties = item.item.metadata.get("transaction_parties") or []
     if isinstance(parties, str):
         parties = [parties]
     if isinstance(parties, list):
         for company in parties:
             value = _canonical_structured_party_name(str(company))
-            if value and value not in seen:
+            entity_id = _entity_registry().entity_id(value)
+            if value and entity_id not in seen:
                 result.append(value)
-                seen.add(value)
+                seen.add(entity_id)
     return result
 
 
@@ -1757,14 +1961,9 @@ def _canonical_structured_party_name(value: str) -> str:
     normalized = _normalize(value)
     if not normalized or normalized in STRUCTURED_PARTY_STOPWORDS:
         return ""
-    legal_suffixes = {"ag", "group", "groupag", "ltd", "inc", "corp", "holdings", "주식회사", "유한회사"}
-    for canonical, variants in CANONICAL_ENTITY_ALIASES.items():
-        for variant in variants:
-            normalized_variant = _normalize(variant)
-            if normalized == normalized_variant:
-                return canonical
-            if normalized.startswith(normalized_variant) and normalized[len(normalized_variant) :] in legal_suffixes:
-                return canonical
+    identity = _entity_registry().resolve(value)
+    if identity:
+        return identity.canonical_name
     normalized = re.sub(r"(?:주식회사|유한회사|limited|ltd|inc|corp)$", "", normalized)
     if (
         len(normalized) < 2
@@ -2441,7 +2640,7 @@ def _funding_primary_subject(item: ClassifiedItem) -> str:
 
 def _funding_investor_context(company: str, title: str) -> bool:
     normalized_title = _normalize(title)
-    variants = CANONICAL_ENTITY_ALIASES.get(company, (company,))
+    variants = _entity_registry().variants(company)
     for variant in variants:
         normalized_variant = _normalize(variant)
         if any(
@@ -2474,10 +2673,10 @@ def _canonical_entities(item: ClassifiedItem, normalized: str) -> list[str]:
     if restrict_to_current_headline:
         searchable = normalized_title + "".join(sorted(structured_entities))
 
-    for canonical, variants in CANONICAL_ENTITY_ALIASES.items():
-        if any(_normalize(variant) in searchable for variant in variants):
-            found.append(canonical)
-            seen.add(canonical)
+    for identity in _entity_registry().identities():
+        if any(_normalize(variant) in searchable for variant in identity.aliases):
+            found.append(identity.canonical_name)
+            seen.add(identity.entity_id)
 
     for value in _canonical_metadata_companies(item):
         if (
@@ -2486,9 +2685,10 @@ def _canonical_entities(item: ClassifiedItem, normalized: str) -> list[str]:
             and not _entity_occurs_in_title(value, normalized_title)
         ):
             continue
-        if value and value not in seen:
+        entity_id = _entity_registry().entity_id(value)
+        if value and entity_id not in seen:
             found.append(value)
-            seen.add(value)
+            seen.add(entity_id)
 
     return found
 
@@ -2500,10 +2700,8 @@ def _canonical_company_name(value: str) -> str:
     normalized = _normalize(cleaned)
     if normalized in GENERIC_COMPANY_TOKENS or len(normalized) < 2 or _is_amount_like(normalized):
         return ""
-    for canonical, variants in CANONICAL_ENTITY_ALIASES.items():
-        if normalized in {_normalize(variant) for variant in variants}:
-            return canonical
-    return normalized
+    identity = _entity_registry().resolve(cleaned)
+    return identity.canonical_name if identity else normalized
 
 
 def canonical_company_name(value: str) -> str:
@@ -3080,11 +3278,7 @@ def _is_meaningful_company(value: str) -> bool:
 
 
 def _normalize(value: str) -> str:
-    value = value.lower()
-    value = value.replace("日", "일본").replace("美", "미국").replace("中", "중국")
-    value = value.replace("重", "중공업")
-    value = value.replace("社", "")
-    return re.sub(r"[^가-힣a-z0-9&]+", "", value)
+    return compact_entity_text(value)
 
 
 def _is_amount_like(normalized: str) -> bool:

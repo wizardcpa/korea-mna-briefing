@@ -12,7 +12,12 @@ from urllib.parse import urlsplit
 
 from newsclipper.company_extractor import clean_company_candidate, extract_companies
 from newsclipper.event_history import history_event_id, material_event_facts
-from newsclipper.issues import IssueCluster, canonical_company_name, issue_debug
+from newsclipper.issues import (
+    IssueCluster,
+    canonical_company_name,
+    entity_identity_context,
+    issue_debug,
+)
 from newsclipper.item_quality import representative_sort_key
 from newsclipper.models import Briefing, ClassifiedItem
 from newsclipper.preflight import canonical_article_url, coalesce_history_event_clusters
@@ -582,6 +587,11 @@ def render_html(briefing: Briefing) -> str:
 
 
 def render_json(briefing: Briefing) -> str:
+    with entity_identity_context(briefing.items):
+        return _render_json_with_entity_identity(briefing)
+
+
+def _render_json_with_entity_identity(briefing: Briefing) -> str:
     observed_clusters = _briefing_delivery_clusters(briefing)
     eligible_clusters = _visible_telegram_clusters(briefing, observed_clusters)
     delivery_clusters, top_clusters, _omitted = _select_telegram_clusters(
@@ -1712,6 +1722,13 @@ def _telegram_related_companies(item: ClassifiedItem) -> list[str]:
 
 
 def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
+    with entity_identity_context(cluster.items):
+        return _telegram_cluster_related_companies_with_entity_identity(cluster)
+
+
+def _telegram_cluster_related_companies_with_entity_identity(
+    cluster: IssueCluster,
+) -> list[str]:
     primary = _cluster_primary_item(cluster)
     primary_milestone_rank = _deal_milestone_rank(primary.item.title)
     normalized_primary_title = re.sub(r"[^가-힣a-z0-9]", "", primary.item.title.lower())
@@ -2190,10 +2207,26 @@ def _item_to_dict(item: ClassifiedItem) -> dict[str, object]:
         "issue_action": issue["action"],
         "issue_aliases": issue["aliases"],
         "canonical_entities": issue["canonical_entities"],
+        "entity_ids": issue["entity_ids"],
+        "official_entity_ids": issue["official_entity_ids"],
     }
 
 
 def _cluster_to_dict(
+    cluster: IssueCluster,
+    *,
+    briefing: Briefing,
+    is_top: bool = False,
+) -> dict[str, object]:
+    with entity_identity_context(cluster.items):
+        return _cluster_to_dict_with_entity_identity(
+            cluster,
+            briefing=briefing,
+            is_top=is_top,
+        )
+
+
+def _cluster_to_dict_with_entity_identity(
     cluster: IssueCluster,
     *,
     briefing: Briefing,
@@ -2246,6 +2279,13 @@ def _article_id(item: ClassifiedItem) -> str:
 
 
 def _cluster_transaction_parties(cluster: IssueCluster) -> list[str]:
+    with entity_identity_context(cluster.items):
+        return _cluster_transaction_parties_with_entity_identity(cluster)
+
+
+def _cluster_transaction_parties_with_entity_identity(
+    cluster: IssueCluster,
+) -> list[str]:
     parties: list[str] = []
     seen: set[str] = set()
     primary = _cluster_primary_item(cluster)

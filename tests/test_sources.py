@@ -140,6 +140,47 @@ class SourceTest(unittest.TestCase):
             ["로젠 - [기재정정]증권신고서(합병)"],
         )
 
+    def test_dart_client_records_official_issuer_identity(self) -> None:
+        payload = {
+            "list": [
+                {
+                    "corp_code": "00123456",
+                    "corp_name": "한빛테크",
+                    "stock_code": "123456",
+                    "report_nm": "최대주주변경을수반하는주식양수도계약체결",
+                    "rcept_dt": "20260728",
+                    "rcept_no": "20260728000001",
+                }
+            ]
+        }
+        with patch("urllib.request.urlopen", return_value=FakeResponse(payload)), patch(
+            "newsclipper.sources.dart.fetch_dart_transaction_detail",
+            return_value={},
+        ):
+            items = DartClient("key").fetch(
+                date(2026, 7, 28),
+                date(2026, 7, 28),
+                ["최대주주변경"],
+            )
+
+        self.assertEqual(items[0].metadata["corp_code"], "00123456")
+        self.assertEqual(items[0].metadata["stock_code"], "123456")
+        self.assertEqual(
+            items[0].metadata["entity_refs"],
+            [
+                {
+                    "entity_id": "dart:00123456",
+                    "name": "한빛테크",
+                    "kind": "company",
+                    "role": "issuer",
+                    "identifiers": {
+                        "dart_corp_code": "00123456",
+                        "stock_code": "123456",
+                    },
+                }
+            ],
+        )
+
     def test_dart_no_data_status_is_successful_zero_results(self) -> None:
         payload = {"status": "013", "message": "조회된 데이타가 없습니다."}
         with patch("urllib.request.urlopen", return_value=FakeResponse(payload)):

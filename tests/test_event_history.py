@@ -105,6 +105,58 @@ class EventHistoryTest(unittest.TestCase):
         self.assertEqual(display, [])
         self.assertEqual(statuses[current_id], "unchanged")
 
+    def test_new_acronym_alias_keeps_legacy_english_delivery_history(self) -> None:
+        current = [
+            _classified(
+                "XYZ, 코스피 상장예비심사 청구",
+                "https://example.com/xyz-ipo-english",
+                stage="VC/스타트업 투자",
+            ),
+            _classified(
+                "엑스와이제트, 코스피 상장 예비심사 신청",
+                "https://example.com/xyz-ipo-korean",
+                stage="VC/스타트업 투자",
+            ),
+        ]
+        for item in current:
+            item.event_type = "ipo"
+            item.story_role = "transaction"
+        cluster = cluster_items(current)[0]
+        current_id = history_event_id(cluster)
+        as_of = datetime(2026, 7, 28, 8, tzinfo=KST)
+        payload = {
+            "version": 1,
+            "updated_at": as_of.isoformat(),
+            "events": {
+                "event:capital-market:xyz:ipo": {
+                    "facts": sorted(material_event_facts(cluster)),
+                    "first_seen": as_of.isoformat(),
+                    "last_seen": as_of.isoformat(),
+                    "last_sent": as_of.isoformat(),
+                    "last_sent_status": "new",
+                }
+            },
+        }
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "events.json"
+            path.write_text(
+                json.dumps(payload, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            display, statuses, _facts = evaluate_event_history(
+                current,
+                path,
+                as_of=as_of + timedelta(days=1),
+            )
+
+        self.assertEqual(
+            current_id,
+            "event:capital-market:엑스와이제트:ipo",
+        )
+        self.assertEqual(display, [])
+        self.assertEqual(statuses[current_id], "unchanged")
+
     def test_exact_article_replay_absorbs_a_corrected_failed_status(self) -> None:
         current = _classified(
             '고성군 "SK오션플랜트 매각 철회하라"',
