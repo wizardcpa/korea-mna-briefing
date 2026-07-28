@@ -345,10 +345,19 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             if counterparty:
                 facts.add(f"party:{counterparty}")
 
-    # A sparse article can still carry a meaningful stage transition.  Ignore
-    # governance/regulatory section labels here because the explicit title
-    # signals above are safer and do not churn on classifier-only differences.
-    if any(item.stage == "딜 무산/후속" for item in items):
+    # A sparse article can still carry a meaningful stage transition, but a
+    # noisy failed-stage label must not override explicit opposition wording
+    # such as "매각 철회하라".  Require an attributable failure phrase before
+    # persisting the terminal fact.
+    if any(
+        item.stage == "딜 무산/후속"
+        and _has_actual_failed_status(
+            _normalize_material_text(
+                f"{item.item.title} {item.item.raw_snippet}"
+            )
+        )
+        for item in items
+    ):
         facts.add("status:failed")
     if any(item.stage == "확정 딜/공시" for item in items):
         facts.add("stage:confirmed")
@@ -897,20 +906,11 @@ def _is_trusted_deal_event_id(cluster: IssueCluster, semantic_id: str) -> bool:
 
 
 def _is_trusted_capital_market_event_id(cluster: IssueCluster, semantic_id: str) -> bool:
-    if not semantic_id.startswith("capital-market:") or not semantic_id.endswith(":ipo"):
+    if not semantic_id.startswith("capital-market:"):
         return False
-    subject = semantic_id.removeprefix("capital-market:").removesuffix(":ipo")
-    if not subject or subject in AMBIGUOUS_FUNDING_SUBJECTS:
-        return False
-    normalized = _normalize_material_text(
-        " ".join(
-            f"{item.item.title} {item.item.raw_snippet}"
-            for item in cluster.items
-        )
-    )
-    return any(
-        term in normalized
-        for term in (
+    if semantic_id.endswith(":ipo"):
+        suffix = ":ipo"
+        required_terms = (
             "ipo",
             "기업공개",
             "상장예비심사",
@@ -919,7 +919,21 @@ def _is_trusted_capital_market_event_id(cluster: IssueCluster, semantic_id: str)
             "코스피상장",
             "공모",
         )
+    elif semantic_id.endswith(":spac-merger"):
+        suffix = ":spac-merger"
+        required_terms = ("스팩합병", "spac합병")
+    else:
+        return False
+    subject = semantic_id.removeprefix("capital-market:").removesuffix(suffix)
+    if not subject or subject in AMBIGUOUS_FUNDING_SUBJECTS:
+        return False
+    normalized = _normalize_material_text(
+        " ".join(
+            f"{item.item.title} {item.item.raw_snippet}"
+            for item in cluster.items
+        )
     )
+    return any(term in normalized for term in required_terms)
 
 
 def _structured_parties_cover_entities(cluster: IssueCluster, entities: list[str]) -> bool:
@@ -1155,7 +1169,6 @@ def _latest_timestamp_value(values: list[str]) -> str:
 
 def _status_facts(text: str) -> set[str]:
     groups = {
-        "status:failed": ["무산", "불발", "철회", "취소", "결렬", "중단", "몰취"],
         "status:completed": ["거래종결", "인수완료", "잔금완납", "대금완납", "클로징"],
         "status:contract": [
             "주식양수도계약",
@@ -1181,8 +1194,32 @@ def _status_facts(text: str) -> set[str]:
         for fact, terms in groups.items()
         if any(term in text for term in terms)
     }
+    if _has_actual_failed_status(text):
+        facts.add("status:failed")
     facts.update(_capital_market_status_facts(text))
     return facts
+
+
+def _has_actual_failed_status(text: str) -> bool:
+    text = re.sub(
+        r"(?:특구|지정|허가|면허|자격)취소",
+        "",
+        text,
+    )
+    if not any(
+        term in text
+        for term in ("무산", "불발", "철회", "취소", "결렬", "중단", "몰취")
+    ):
+        return False
+    requested_stop = re.search(
+        r"(?:철회|취소|중단).{0,12}(?:하라|촉구|요구|요청|압박|주장)",
+        text,
+    )
+    completed_stop = re.search(
+        r"(?:철회|취소|중단)(?:결정|확정|통보|발표|완료|했다|됐다)",
+        text,
+    )
+    return not requested_stop or bool(completed_stop)
 
 
 def _capital_market_status_facts(text: str) -> set[str]:
@@ -1369,10 +1406,26 @@ def _normalize_material_text(value: str) -> str:
 
 
 def _leading_counterparty(title: str, ownership_subject: str) -> str:
+    normalized_title = _normalize_material_text(title)
+    if re.search(
+        r"(?:철회|취소|중단).{0,12}(?:하라|촉구|요구|요청|압박|주장)",
+        normalized_title,
+    ) or any(
+        term in normalized_title
+        for term in ("매각제동", "매각반대", "매각반발", "매각강행시", "취소불사")
+    ):
+        # The leading municipality, union or shareholder is the source of an
+        # objection, not a transaction counterparty.
+        return ""
     match = LEADING_COUNTERPARTY_RE.search(title)
     if not match:
         return ""
     party = _normalize_material_text(match.group("party"))
+    party = re.sub(
+        r"(?:경영권|지분|주식)?(?:인수전|인수|매각|합병|공개매수)$",
+        "",
+        party,
+    )
     if not party or party == ownership_subject:
         return ""
     if party in {"단독", "속보", "뉴스", "공시"} or re.fullmatch(r"\d+(?:조|억|만)?원(?:에)?", party):

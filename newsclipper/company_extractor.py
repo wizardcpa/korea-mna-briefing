@@ -304,6 +304,7 @@ STOPWORDS = {
     "총자산",
     "아니냐",
     "배당",
+    "배당도",
     "한국",
     "한다",
     "가운데",
@@ -703,6 +704,8 @@ def clean_company_candidate(raw: str) -> str:
     value = " ".join(words)
     if not value or value in STOPWORDS or value.upper() in STOPWORDS:
         return ""
+    if _looks_like_sentence_fragment(value):
+        return ""
     if value not in NUMERIC_BRAND_NAMES and value.upper() not in NUMERIC_BRAND_NAMES_UPPER and _looks_like_amount(value):
         return ""
     if re.search(r"[^가-힣A-Za-z0-9&+._\- ]", value):
@@ -731,6 +734,31 @@ def clean_company_candidate(raw: str) -> str:
     if len(value) < 2 or len(value) > 40:
         return ""
     return value
+
+
+def _looks_like_sentence_fragment(value: str) -> bool:
+    """Reject prose accidentally captured up to a corporate suffix.
+
+    A permissive ``... 캐피탈/저축은행`` pattern is useful for real multiword
+    names, but snippets such as ``참여했으나 캐피탈`` or
+    ``현금으로 내야 하지만 저축은행`` are ordinary sentences.
+    """
+
+    compact = re.sub(r"\s+", " ", value).strip()
+    if re.search(r"[.!?]\s+[가-힣]", compact):
+        return True
+    if re.search(
+        r"(?:^|\s)(?:현금으로|지분율이|금융당국도|불가능하다|앞서)(?:\s|[.!?]|$)",
+        compact,
+    ):
+        return True
+    return bool(
+        re.search(
+            r"[가-힣]+(?:했으나|였으나|하지만|하는데|했는데|하면서|내야|해야|"
+            r"없지만|있지만|불가능하(?:다|지만)?)(?:\s|[.!?]|$)",
+            compact,
+        )
+    )
 
 
 def _looks_like_amount(value: str) -> bool:

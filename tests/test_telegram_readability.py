@@ -80,9 +80,9 @@ class TelegramReadabilityTest(unittest.TestCase):
         self.assertNotIn("섹터:", visible)
         self.assertNotIn("동일 거래", visible)
 
-    def test_primary_url_is_hidden_behind_escaped_source_label(self) -> None:
+    def test_primary_title_is_linked_without_publisher_name(self) -> None:
         item = _classified(
-            "맥쿼리, 가비아 공개매수 추진",
+            "맥쿼리 & 가비아, <공개매수> 추진",
             "https://news.example.com/story?a=1&b=2",
             "연합뉴스 <속보>",
         )
@@ -96,7 +96,13 @@ class TelegramReadabilityTest(unittest.TestCase):
         visible = _visible_text(text)
 
         self.assertIn('<a href="https://news.example.com/story?a=1&amp;b=2">', text)
-        self.assertIn("출처 연합뉴스 &lt;속보&gt; 원문", text)
+        self.assertIn(
+            "맥쿼리 &amp; 가비아, &lt;공개매수&gt; 추진</a>",
+            text,
+        )
+        self.assertIn("언론 보도", visible)
+        self.assertNotIn("연합뉴스", visible)
+        self.assertNotIn("출처", visible)
         self.assertNotIn("https://news.example.com", visible)
 
     def test_related_coverage_is_one_compact_line_with_source_links(self) -> None:
@@ -124,7 +130,8 @@ class TelegramReadabilityTest(unittest.TestCase):
         self.assertIn("유사 보도 1건", text)
         self.assertIn("관련 공시 1건", text)
         self.assertIn("공시: 공개매수 신고", text)
-        self.assertIn("후속: 한국경제", text)
+        self.assertIn("기사 1", text)
+        self.assertNotIn("한국경제", text)
         self.assertIn('href="https://news.example.com/alternate"', text)
         self.assertEqual(sum("유사 보도 1건" in line for line in lines), 1)
         self.assertEqual(sum("관련 공시 1건" in line for line in lines), 1)
@@ -162,11 +169,15 @@ class TelegramReadabilityTest(unittest.TestCase):
         )
 
         text = render_telegram(briefing)
+        visible = _visible_text(text)
 
-        self.assertIn("출처 의심 출처 원문", text)
+        self.assertIn("가비아 공개매수", visible)
+        self.assertIn("언론 보도", visible)
+        self.assertNotIn("의심 출처", visible)
+        self.assertNotIn("<a href=", text)
         self.assertNotIn("javascript:", text)
 
-    def test_known_news_domain_uses_human_readable_source_name(self) -> None:
+    def test_known_publisher_name_is_not_rendered(self) -> None:
         item = _classified(
             "가비아 공개매수",
             "https://www.yna.co.kr/view/example",
@@ -179,32 +190,35 @@ class TelegramReadabilityTest(unittest.TestCase):
         )
 
         text = render_telegram(briefing)
+        visible = _visible_text(text)
 
-        self.assertIn("출처 연합뉴스 원문", text)
-        self.assertNotIn("출처 yna.co.kr 원문", text)
+        self.assertIn('<a href="https://www.yna.co.kr/view/example">', text)
+        self.assertIn("언론 보도", visible)
+        self.assertNotIn("연합뉴스", visible)
+        self.assertNotIn("yna.co.kr", visible)
 
-    def test_remaining_july21_domains_use_human_readable_names(self) -> None:
-        cases = [
-            ("https://sateconomy.co.kr/news/1", "sateconomy.co.kr", "SAT경제"),
-            ("https://dailybrief.co.kr/news/1", "dailybrief.co.kr", "데일리브리프"),
-            ("https://greened.kr/news/1", "greened.kr", "녹색경제신문"),
-            ("https://legaltimes.co.kr/news/1", "legaltimes.co.kr", "리걸타임즈"),
-            ("https://kookje.co.kr/news/1", "kookje.co.kr", "국제신문"),
-        ]
-        items = [
-            _classified(f"거래 {index}", url, source)
-            for index, (url, source, _label) in enumerate(cases, 1)
-        ]
+    def test_dart_title_link_uses_filing_source_type(self) -> None:
+        item = _classified(
+            "가비아 - 공개매수신고서",
+            "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=1",
+            "OpenDART",
+            origin="dart",
+        )
         briefing = Briefing(
             generated_at=datetime(2026, 7, 21, 8, tzinfo=timezone.utc),
-            items=items,
+            items=[item],
             top_items=[],
         )
 
         text = render_telegram(briefing)
+        visible = _visible_text(text)
+        meta_lines = [line for line in visible.splitlines() if line.startswith("- ")]
 
-        for _url, _source, label in cases:
-            self.assertIn(f"출처 {label} 원문", text)
+        self.assertIn('<a href="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=1">', text)
+        self.assertTrue(
+            any(line == "- 공시" or line.endswith(" | 공시") for line in meta_lines)
+        )
+        self.assertNotIn("OpenDART", visible)
 
     def test_editorial_badges_do_not_repeat_the_status_badge(self) -> None:
         items = [
@@ -458,9 +472,11 @@ class TelegramReadabilityTest(unittest.TestCase):
             cards.append(
                 "\n".join(
                     [
-                        f"{index}. [계약 체결] {marker} " + ("긴 제목 " * 18),
-                        "- IT/플랫폼 | 1,000억원",
-                        f'- <a href="https://example.com/{marker}">출처 매체{index} 원문</a>',
+                        f'{index}. <a href="https://example.com/{marker}">'
+                        f"[계약 체결] {marker} "
+                        + ("긴 제목 " * 18)
+                        + "</a>",
+                        "- 언론 보도 | IT/플랫폼 | 1,000억원",
                     ]
                 )
             )

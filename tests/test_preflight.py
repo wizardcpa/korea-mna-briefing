@@ -472,6 +472,10 @@ class DailyPreflightTest(unittest.TestCase):
             stage="확정 딜/공시",
             score=90,
         )
+        for item in (first, same_event, second_event):
+            item.event_type = "mna"
+            item.geography = "domestic"
+            item.story_role = "transaction"
         clusters = [
             IssueCluster(key="a-news", representative=first, items=[first]),
             IssueCluster(key="a-dart", representative=same_event, items=[same_event]),

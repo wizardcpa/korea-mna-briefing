@@ -541,6 +541,12 @@ CANONICAL_ENTITY_ALIASES = {
         "Warner Bros",
         "Warner Brothers",
     ),
+    # Payward is Kraken's legal parent.  Korean headlines often replace both
+    # legal names with descriptions of the parent and the acquired wallet
+    # product, so keep these aliases narrow to the two transaction parties.
+    "페이워드": ("페이워드", "payward", "크라켄 모회사"),
+    "매직랩스": ("매직랩스", "매직 랩스", "magic labs", "매직 지갑"),
+    "sk오션플랜트": ("sk오션플랜트", "sk 오션플랜트"),
 }
 CANONICAL_DEAL_ACTIONS = {
     "acquisition",
@@ -604,6 +610,7 @@ ALIAS_ACTION_OVERRIDES = {
     "라포랩스sk스토아": "acquisition",
     "우버딜리버리히어로": "acquisition",
     "테일러메이드매각": "acquisition",
+    "한국앤컴퍼니렌터카검토": "acquisition",
 }
 
 
@@ -701,7 +708,7 @@ def cluster_items(items: list[ClassifiedItem]) -> list[IssueCluster]:
         # resolving exact ties by URL/title ascending.  This is deterministic
         # without replacing the long-standing representative preference.
         component_items.sort(key=_component_item_order_key)
-        component_items.sort(key=_representative_sort_key, reverse=True)
+        component_items.sort(key=event_representative_sort_key, reverse=True)
         result.append(
             IssueCluster(
                 key=_cluster_event_id_for_items(component_items),
@@ -710,7 +717,10 @@ def cluster_items(items: list[ClassifiedItem]) -> list[IssueCluster]:
             )
         )
     result.sort(key=lambda cluster: cluster.key)
-    result.sort(key=lambda cluster: _representative_sort_key(cluster.representative), reverse=True)
+    result.sort(
+        key=lambda cluster: event_representative_sort_key(cluster.representative),
+        reverse=True,
+    )
     return result
 
 
@@ -734,6 +744,14 @@ def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
             # A share-acquisition filing from a round investor is supporting
             # evidence for the investee's funding event, not a second deal.
             return funding_key
+
+    spac_merger_keys = [
+        value
+        for value in issue_keys
+        if value.startswith("capital-market:") and value.endswith(":spac-merger")
+    ]
+    if len(spac_merger_keys) == 1:
+        return spac_merger_keys[0]
 
     structured_deal_keys = sorted(
         {
@@ -947,12 +965,117 @@ def _transaction_subject_conflict(left: ClassifiedItem, right: ClassifiedItem) -
 
 
 def _ownership_event_id(item: ClassifiedItem) -> str | None:
-    if not _has_ownership_event_signal(item):
-        return None
-    subjects = _transaction_subjects(item)
-    if len(subjects) != 1:
-        return None
-    return "event:ownership-transfer:" + next(iter(subjects))
+    if _has_ownership_event_signal(item):
+        subjects = _transaction_subjects(item)
+        if len(subjects) == 1:
+            return "event:ownership-transfer:" + next(iter(subjects))
+
+    # Before a sale contract is signed, bidder names are provisional: a long
+    # list, shortlist and preferred bidder can all name different buyers while
+    # describing one sale process.  A target that is explicitly adjacent to
+    # the transaction phrase is therefore the stable event subject.
+    target = _precontract_sale_target(item)
+    if target:
+        return "event:ownership-transfer:" + target
+    return None
+
+
+def _precontract_sale_target(item: ClassifiedItem) -> str:
+    title = item.item.title
+    normalized_title = _normalize(title)
+    if not _is_precontract_sale_process(normalized_title):
+        return ""
+
+    structured_targets = _structured_transaction_targets(item)
+    if len(structured_targets) == 1:
+        target = next(iter(structured_targets))
+        if _entity_occurs_in_title(target, normalized_title):
+            return target
+
+    marker_matches = list(
+        re.finditer(
+            r"우선협상대상자|우선협상|우협|숏리스트|본입찰|예비입찰|"
+            r"인수전|인수추진|인수검토|매각|실사",
+            normalized_title,
+        )
+    )
+    if not marker_matches:
+        return ""
+
+    candidates: list[tuple[int, int, str]] = []
+    for entity in _canonical_entity_set(item):
+        if not entity or entity in TRANSACTION_SUBJECT_STOPWORDS:
+            continue
+        variants = CANONICAL_ENTITY_ALIASES.get(entity, (entity,))
+        positions: list[tuple[int, int]] = []
+        for variant in variants:
+            normalized_variant = _normalize(variant)
+            if not normalized_variant:
+                continue
+            for match in re.finditer(re.escape(normalized_variant), normalized_title):
+                positions.append((match.start(), match.end()))
+        for marker_priority, marker in enumerate(marker_matches):
+            for start, end in positions:
+                if end > marker.start():
+                    continue
+                distance = marker.start() - end
+                candidates.append((distance, marker_priority, entity))
+
+    if not candidates:
+        return ""
+    candidates.sort(key=lambda value: (value[0], value[1], value[2]))
+    best_distance = candidates[0][0]
+    best_entities = {
+        entity for distance, _priority, entity in candidates if distance == best_distance
+    }
+    if len(best_entities) != 1:
+        return ""
+    return candidates[0][2]
+
+
+def _is_precontract_sale_process(normalized_title: str) -> bool:
+    if not any(
+        term in normalized_title
+        for term in (
+            "매각",
+            "인수전",
+            "인수추진",
+            "인수검토",
+            "우선협상",
+            "우협",
+            "숏리스트",
+            "본입찰",
+            "예비입찰",
+            "실사",
+        )
+    ):
+        return False
+    # A signed/closed transaction has concrete counterparties and should keep
+    # its bilateral identity.  The target-only identity is for the competitive
+    # process that precedes a binding agreement.
+    return not any(
+        term in normalized_title
+        for term in (
+            "본계약체결",
+            "계약체결",
+            "인수계약",
+            "매각계약",
+            "주식양수도계약",
+            "거래종결",
+            "인수완료",
+            "매각완료",
+            "잔금완납",
+            "대금완납",
+        )
+    )
+
+
+def _entity_occurs_in_title(entity: str, normalized_title: str) -> bool:
+    return any(
+        _normalize(variant) in normalized_title
+        for variant in CANONICAL_ENTITY_ALIASES.get(entity, (entity,))
+        if _normalize(variant)
+    )
 
 
 def _has_ownership_event_signal(item: ClassifiedItem) -> bool:
@@ -1314,6 +1437,10 @@ def issue_key(item: ClassifiedItem) -> str:
     if aliases:
         return "alias:" + "|".join(sorted(aliases)) + "|" + _alias_action(aliases, action)
 
+    spac_merger_key = _spac_merger_event_key(item, normalized)
+    if spac_merger_key:
+        return spac_merger_key
+
     capital_market_key = _capital_market_event_key(item, normalized, action)
     if capital_market_key:
         return capital_market_key
@@ -1674,7 +1801,43 @@ def _known_aliases(normalized: str) -> set[str]:
         term in normalized for term in ("매각", "인수", "우선협상", "우협", "입찰")
     ):
         aliases.add("테일러메이드매각")
+    if _is_hankook_rental_review_issue(normalized):
+        aliases.add("한국앤컴퍼니렌터카검토")
     return aliases
+
+
+def _spac_merger_event_key(
+    item: ClassifiedItem,
+    normalized: str,
+) -> str | None:
+    if "합병" not in normalized or not any(
+        term in normalized for term in ("스팩", "spac")
+    ):
+        return None
+
+    title = re.sub(r"^\s*\[[^\]]+\]\s*", "", item.item.title).strip()
+    leading = re.match(
+        r"^[\"'‘’“”]*(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,40})"
+        r"[\"'‘’“”]*\s*(?:[-–—,，]|$)",
+        title,
+        flags=re.IGNORECASE,
+    )
+    subject = (
+        _canonical_company_name(leading.group("subject"))
+        if leading
+        else ""
+    )
+    if not subject:
+        candidates = [
+            value
+            for value in _canonical_metadata_companies(item)
+            if "스팩" in value or "spac" in value
+        ]
+        if len(candidates) == 1:
+            subject = candidates[0]
+    if not subject or not ("스팩" in subject or "spac" in subject):
+        return None
+    return f"capital-market:{subject}:spac-merger"
 
 
 def _canonical_deal_key(item: ClassifiedItem, normalized: str, action: str) -> str | None:
@@ -1960,9 +2123,7 @@ def _deal_action(normalized: str) -> str:
         return "capital-market"
     if _is_take_private_action(normalized):
         return "take-private"
-    if any(term in normalized for term in ["무산", "불발", "철회", "결렬", "중단"]) and any(
-        term in normalized for term in ["인수", "매각", "합병", "m&a"]
-    ):
+    if _has_actual_failed_deal_signal(normalized):
         return "failed-deal"
     if any(term in normalized for term in ["기업결합", "공정위", "조건부승인", "심사"]):
         return "regulatory"
@@ -1983,6 +2144,63 @@ def _deal_action(normalized: str) -> str:
     if any(term in normalized for term in ["인수", "품었다", "품었", "새식구", "새주인"]):
         return "acquisition"
     return "deal"
+
+
+def _has_actual_failed_deal_signal(normalized: str) -> bool:
+    normalized = re.sub(
+        r"(?:특구|지정|허가|면허|자격)취소",
+        "",
+        normalized,
+    )
+    has_transaction = any(
+        term in normalized for term in ("인수", "매각", "합병", "m&a")
+    )
+    if not has_transaction or not any(
+        term in normalized for term in ("무산", "불발", "철회", "결렬", "중단")
+    ):
+        return False
+
+    # Calls by a municipality, union or shareholder to stop a transaction are
+    # opposition updates, not evidence that the deal itself was withdrawn.
+    requested_stop = re.search(
+        r"(?:철회|취소|중단).{0,12}(?:하라|촉구|요구|요청|압박|주장)",
+        normalized,
+    )
+    completed_stop = re.search(
+        r"(?:철회|취소|중단)(?:결정|확정|통보|발표|완료|했다|됐다)",
+        normalized,
+    )
+    return not requested_stop or bool(completed_stop)
+
+
+def _is_hankook_rental_review_issue(normalized: str) -> bool:
+    has_group = any(
+        term in normalized
+        for term in (
+            "한국타이어",
+            "한국앤컴퍼니",
+            "한국앤컴퍼니그룹",
+        )
+    )
+    has_rental_target = any(
+        term in normalized for term in ("롯데렌탈", "sk렌터카")
+    )
+    has_review = any(
+        term in normalized
+        for term in ("인수추진", "인수검토", "검토착수", "눈독", "인수후보")
+    )
+    has_binding_step = any(
+        term in normalized
+        for term in (
+            "본계약",
+            "계약체결",
+            "우선협상",
+            "우협",
+            "인수완료",
+            "거래종결",
+        )
+    )
+    return has_group and has_rental_target and has_review and not has_binding_step
 
 
 def _is_uber_delivery_hero_issue(normalized: str) -> bool:
@@ -2371,8 +2589,62 @@ def _is_amount_like(normalized: str) -> bool:
     )
 
 
-def _representative_sort_key(item: ClassifiedItem) -> tuple[bool, int, int, datetime]:
-    return representative_sort_key(item)
+def event_representative_sort_key(
+    item: ClassifiedItem,
+) -> tuple[bool, int, int, int, datetime]:
+    """Prefer the most advanced current milestone within one event.
+
+    News still outranks a supporting DART filing.  Within the same origin,
+    however, a preferred-bidder selection must outrank an earlier bidder-entry
+    or shortlist story even when the earlier article has a higher raw score.
+    """
+
+    origin_is_news, quality, score, published = representative_sort_key(item)
+    return (
+        origin_is_news,
+        _transaction_progress_rank(item),
+        quality,
+        score,
+        published,
+    )
+
+
+def _transaction_progress_rank(item: ClassifiedItem) -> int:
+    title = _normalize(item.item.title)
+    ranks: tuple[tuple[int, tuple[str, ...]], ...] = (
+        (
+            900,
+            (
+                "거래종결",
+                "인수완료",
+                "매각완료",
+                "잔금완납",
+                "대금완납",
+                "클로징",
+            ),
+        ),
+        (
+            800,
+            (
+                "본계약체결",
+                "계약체결",
+                "인수계약",
+                "매각계약",
+                "주식양수도계약",
+                "합병결정",
+            ),
+        ),
+        (700, ("우선협상대상자", "우협선정", "우선협상자선정")),
+        (600, ("본입찰",)),
+        (500, ("숏리스트",)),
+        (450, ("예비입찰",)),
+        (400, ("실사착수", "본실사", "실사돌입")),
+        (300, ("인수추진", "매각추진", "인수검토", "매각검토")),
+    )
+    for rank, terms in ranks:
+        if any(term in title for term in terms):
+            return rank
+    return 0
 
 
 def _component_item_order_key(item: ClassifiedItem) -> tuple[str, str, str]:

@@ -849,6 +849,7 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
             return True
         return (
             _is_court_transaction_pause(title)
+            or _is_transaction_opposition_or_withdrawal_demand(title)
             or _is_explicit_sale_launch_headline(title)
             or _is_sale_review_headline(title)
             or _is_succession_fund_control_acquisition(title, text)
@@ -933,6 +934,11 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
         and not _has_concrete_startup_funding_headline(title)
     ):
         return DEFAULT_STAGE, []
+
+    # A third party demanding withdrawal is reporting opposition to an active
+    # process, not announcing that the buyer or seller actually withdrew.
+    if _is_transaction_opposition_or_withdrawal_demand(title):
+        return "진행 중 딜/매각설", ["거래 반대"]
 
     # A current denial must win over tentative wording in the same headline.
     # Denials found only in a search snippet are evaluated after headline
@@ -1611,7 +1617,70 @@ def _has_governance_signal(item: ClassifiedItem, text: str) -> bool:
 
 
 def _has_failed_deal_signal(text: str) -> bool:
+    if _is_transaction_opposition_or_withdrawal_demand(text):
+        lowered = text.lower()
+        explicit_failure_outcomes = (
+            "철회 결정",
+            "철회하기로",
+            "철회했다",
+            "철회됐다",
+            "철회되었다",
+            "취소 결정",
+            "취소하기로",
+            "거래 취소",
+            "계약 취소",
+            "매각 중단",
+            "인수 중단",
+            "합병 중단",
+            "거래 중단",
+            "절차 중단",
+            "무산됐다",
+            "무산되었다",
+            "무산 확정",
+            "협상 결렬",
+        )
+        return any(term in lowered for term in explicit_failure_outcomes)
     return any(term in text for term in FAILED_DEAL_TERMS) or _is_deal_denial(text)
+
+
+def _is_transaction_opposition_or_withdrawal_demand(text: str) -> bool:
+    """Recognize demands and conditional threats without changing deal status."""
+
+    lowered = text.lower()
+    if not any(term in lowered for term in ("매각", "인수", "합병", "거래", "m&a")):
+        return False
+    direct_demand = bool(
+        re.search(
+            r"철회(?:를|을)?\s*(?:하라|촉구|요구|요청|주장)"
+            r"|철회\s*(?:재차\s*)?(?:촉구|요구|요청)",
+            lowered,
+        )
+    )
+    conditional_threat = bool(
+        re.search(
+            r"(?:매각|인수|합병|거래)\s*강행\s*시.{0,40}"
+            r"(?:취소|철회|불사|대응|반대)",
+            lowered,
+        )
+    )
+    public_opposition = (
+        "제동" in lowered
+        and any(
+            term in lowered
+            for term in (
+                "지자체",
+                "시민",
+                "주민",
+                "노조",
+                "고성군",
+                "군수",
+                "시장",
+                "도지사",
+                "지역사회",
+            )
+        )
+    )
+    return direct_demand or conditional_threat or public_opposition
 
 
 def _is_deal_denial(text: str) -> bool:
@@ -1834,13 +1903,20 @@ def _is_non_equity_debt_transaction(title: str) -> bool:
         "채권",
     ]
     if not any(term in debt_text for term in debt_instrument_terms):
-        return False
+        cb_match = re.search(r"(?<![a-z0-9])cb(?![a-z0-9])", debt_text)
+        if not cb_match:
+            return False
+    else:
+        cb_match = None
 
-    first_debt_position = min(
+    debt_positions = [
         position
         for term in debt_instrument_terms
         if (position := debt_text.find(term)) >= 0
-    )
+    ]
+    if cb_match:
+        debt_positions.append(cb_match.start())
+    first_debt_position = min(debt_positions)
     company_acquisition_positions = [
         debt_text.find(term)
         for term in [
@@ -2610,6 +2686,24 @@ def _ongoing_transaction_matches(title: str, snippet: str) -> list[str]:
         return matches
     if "매각" in lowered_title and "수순" in lowered_title:
         return ["매각 수순"]
+    if (
+        "매각" in lowered_title
+        and "결론" in lowered_title
+        and any(term in lowered_title for term in ("날까", "임박", "이번엔"))
+    ):
+        return ["매각 협상"]
+    if (
+        "매각" in lowered_title
+        and "협상" in lowered_text
+        and not any(term in lowered_text for term in ("협상 결렬", "협상 중단"))
+    ):
+        return ["매각 협상"]
+    if (
+        "인수" in lowered_title
+        and "협상" in lowered_text
+        and not any(term in lowered_text for term in ("협상 결렬", "협상 중단"))
+    ):
+        return ["인수 협상"]
     if any(term in lowered_text for term in ["우선협상대상자", "우협", "mou", "양해각서"]):
         if _has_strong_transaction_signal(title) or any(term in lowered_title for term in ["매각", "인수", "품는", "품는다", "품었다"]):
             return ["우선협상/MOU"]
@@ -2975,8 +3069,23 @@ def _has_event_level_transaction_signal(title: str, text: str) -> bool:
         return True
     if _has_failed_deal_signal(title) and _has_transaction_signal(title):
         return True
+    lowered_title = title.lower()
+    if (
+        "매각" in lowered_title
+        and (
+            "협상" in lowered_title
+            or (
+                "결론" in lowered_title
+                and any(
+                    term in lowered_title
+                    for term in ("날까", "임박", "이번엔")
+                )
+            )
+        )
+    ):
+        return True
     if any(
-        term in title.lower()
+        term in lowered_title
         for term in (
             "본입찰",
             "예비입찰",
@@ -2996,7 +3105,7 @@ def _has_event_level_transaction_signal(title: str, text: str) -> bool:
     if _has_strong_transaction_signal(title) or _is_concrete_amount_acquisition_headline(title):
         return True
     headline_terms = ["인수", "매각", "합병", "공개매수", "경영권", "지분", "입찰", "실사", "우선협상", "m&a"]
-    return any(term in title.lower() for term in headline_terms) and _has_strong_transaction_signal(text)
+    return any(term in lowered_title for term in headline_terms) and _has_strong_transaction_signal(text)
 
 
 def _is_current_transaction_litigation_outcome(title: str) -> bool:

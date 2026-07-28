@@ -72,6 +72,8 @@ IPO_MILESTONE_PATTERNS = (
     r"증권신고서\s*(?:제출|정정|효력)",
     r"(?:공모주\s*)?청약\s*(?:돌입|시작|마감|예정)",
     r"(?:코스닥|코스피)\s*(?:재)?상장",
+    r"(?:나스닥|nyse|뉴욕증권거래소)\s*(?:재)?상장"
+    r"(?:\s*(?:신청|추진|예정|완료))?",
     r"상장\s*(?:철회|취하|승인|완료)",
     r"공모가\s*(?:확정|결정)",
     r"수요예측\s*(?:돌입|시작|마감|결과)",
@@ -212,6 +214,13 @@ KOREAN_PARTY_TERMS = (
     "sk",
     "현대",
     "롯데",
+    "한국타이어",
+    "한국앤컴퍼니",
+    "롯데렌탈",
+    "sk렌터카",
+    "디앤티",
+    "이음pe",
+    "제네시스pe",
     "한화",
     "kcc",
     "kg",
@@ -244,6 +253,14 @@ FOREIGN_ACTOR_TERMS = (
     "macquarie",
     "소프트뱅크",
     "softbank",
+    "엔비디아",
+    "nvidia",
+    "페이워드",
+    "payward",
+    "크라켄",
+    "kraken",
+    "매직랩스",
+    "magic labs",
     "우버",
     "uber",
     "딜리버리히어로",
@@ -406,7 +423,36 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
         return ROLE_ROUNDUP
     if _is_market_or_strategy_analysis(title, text):
         return ROLE_ANALYSIS
-    if any(term in title for term in ("주주 반발", "주주반발", "논란", "공정성 전쟁", "문제 제기", "재반박")):
+    if any(
+        term in title
+        for term in (
+            "주주 반발",
+            "주주반발",
+            "논란",
+            "공정성 전쟁",
+            "문제 제기",
+            "재반박",
+            "철회하라",
+            "철회 촉구",
+            "철회를 촉구",
+            "철회 요구",
+            "철회를 요구",
+            "매각 반대",
+            "인수 반대",
+            "합병 반대",
+            "강행시",
+            "강행 시",
+        )
+    ) or re.search(
+        r"철회(?:를|을)?\s*(?:재차\s*)?(?:하라|촉구|요구|요청|주장)",
+        title,
+    ) or (
+        "제동" in title
+        and any(
+            term in title
+            for term in ("지자체", "시민", "주민", "노조", "고성군", "군수", "시장", "도지사")
+        )
+    ):
         return ROLE_REACTION
     if any(term in title for term in ("후속", "업데이트", "재추진", "다시 추진")):
         return ROLE_STATUS_UPDATE
@@ -510,6 +556,16 @@ def infer_geography(item: NewsItem) -> str:
     if metadata_geography:
         return metadata_geography
 
+    # IPOs have an issuer and a listing venue, not an acquirer and a target.
+    # Therefore foreign-market or investor background must never manufacture
+    # an inbound/outbound M&A direction.
+    if is_specific_ipo_event(item.title, ""):
+        return _infer_ipo_issuer_geography(item)
+
+    headline_geography = _headline_transaction_geography(item.title)
+    if headline_geography:
+        return headline_geography
+
     text = _compact(f"{item.title} {item.raw_snippet}")
     # Every OpenDART filing has a Korean reporting issuer even when the
     # counterparty named in the filing is foreign.
@@ -550,6 +606,103 @@ def infer_geography(item: NewsItem) -> str:
     if has_korean:
         return GEO_DOMESTIC
     return GEO_UNKNOWN
+
+
+def _infer_ipo_issuer_geography(item: NewsItem) -> str:
+    title = _compact(item.title)
+    if item.origin == "dart":
+        return GEO_DOMESTIC
+    has_korean = any(
+        _contains_geography_term(title, term)
+        for term in KOREAN_PARTY_TERMS
+        if term not in {"국내", "한국"}
+    ) or _has_korean_party_context(title)
+    has_foreign = any(
+        _contains_geography_term(title, term)
+        for term in FOREIGN_ACTOR_TERMS
+    ) or _has_foreign_party_context(title)
+    if has_korean and not has_foreign:
+        return GEO_DOMESTIC
+    if has_foreign and not has_korean:
+        return GEO_FOREIGN
+    return GEO_UNKNOWN
+
+
+def _headline_transaction_geography(title: str) -> str:
+    """Infer direction from the parties participating in the headline event.
+
+    Search snippets frequently mention an overseas seller, a prior transaction,
+    or a comparison company.  Those background names must not override a
+    buyer and target that are both explicit in the current headline.
+    """
+
+    compact = _compact(title)
+    if "," not in compact:
+        return ""
+    first_clause, remainder = compact.split(",", 1)
+
+    # Target-first investment headlines: ``네이버, 엔비디아에서 투자 유치``.
+    # Here the party before ``에서/로부터`` is the investor, not the target.
+    recipient_match = re.search(
+        r"(?P<investor>.{1,60}?)(?:에서|로부터)"
+        r".{0,35}(?:지분\s*)?투자(?:를)?\s*유치",
+        remainder,
+    )
+    if recipient_match:
+        return _geography_from_party_pair(
+            _party_nationality(recipient_match.group("investor")),
+            _party_nationality(first_clause),
+        )
+
+    # Buyer-first headlines normally put the acquisition target before the
+    # action word in the second clause.
+    action_match = re.search(
+        r"(?:경영권\s*)?(?:인수|매입|합병)"
+        r"|품나|품는다|품었다"
+        r"|지분\s*투자|지분투자",
+        remainder,
+    )
+    if not action_match:
+        return ""
+    target_clause = remainder[: action_match.start()]
+    if not target_clause.strip():
+        return ""
+    return _geography_from_party_pair(
+        _party_nationality(first_clause),
+        _party_nationality(target_clause),
+    )
+
+
+def _party_nationality(clause: str) -> str:
+    compact = _compact(clause)
+    has_korean = any(
+        _contains_geography_term(compact, term)
+        for term in KOREAN_PARTY_TERMS
+        if term not in {"국내", "한국"}
+    ) or _has_korean_party_context(compact)
+    has_foreign = any(
+        _contains_geography_term(compact, term)
+        for term in FOREIGN_ACTOR_TERMS + FOREIGN_CONTEXT_TERMS
+    )
+    if has_korean and not has_foreign:
+        return "kr"
+    if has_foreign and not has_korean:
+        return "foreign"
+    return ""
+
+
+def _geography_from_party_pair(buyer: str, target: str) -> str:
+    if not buyer or not target:
+        return ""
+    if buyer == "kr" and target == "kr":
+        return GEO_DOMESTIC
+    if buyer == "kr" and target == "foreign":
+        return GEO_OUTBOUND
+    if buyer == "foreign" and target == "kr":
+        return GEO_INBOUND
+    if buyer == "foreign" and target == "foreign":
+        return GEO_FOREIGN
+    return ""
 
 
 def _target_first_direction(title: str) -> str:
@@ -932,6 +1085,14 @@ def is_non_deal_transaction_content(title: str, snippet: str = "") -> bool:
         return True
     if _is_market_or_strategy_analysis(headline, text) or _is_ipo_roundup(headline):
         return True
+    if _is_stock_price_reaction(headline):
+        return True
+    if _is_non_equity_security_purchase(headline):
+        return True
+    if _is_non_ma_site_review_or_procurement_bid(headline, text):
+        return True
+    if _is_non_corporate_succession_usage(headline, text):
+        return True
     if _is_targetless_acquisition_plan(headline, text):
         return True
     if any(term in headline for term in ("재산분할", "이혼소송", "재산 분할")) and any(
@@ -951,6 +1112,136 @@ def is_non_deal_transaction_content(title: str, snippet: str = "") -> bool:
     ):
         return True
     return False
+
+
+def _is_non_ma_site_review_or_procurement_bid(title: str, text: str) -> bool:
+    """Block operational uses of M&A milestone words.
+
+    ``실사`` also describes a factory-site inspection, while ``본입찰`` can be
+    a procurement or power-market auction.  Only explicit ownership/business
+    transfer language may override these contextual exclusions.
+    """
+
+    explicit_transfer_terms = (
+        "경영권",
+        "회사 매각",
+        "회사 인수",
+        "법인 매각",
+        "법인 인수",
+        "지분 매각",
+        "지분 인수",
+        "주식양수도",
+        "영업양수",
+        "영업양도",
+        "사업부 매각",
+        "매각 본입찰",
+        "인수 본입찰",
+    )
+    if any(term in title for term in explicit_transfer_terms):
+        return False
+
+    has_site_review = bool(
+        re.search(
+            r"(?:부지|입지|후보지|공장터).{0,16}(?:실사|답사|현장점검|현장 점검)"
+            r"|(?:실사|답사).{0,16}(?:부지|입지|후보지|공장터)",
+            title,
+        )
+    )
+    if has_site_review:
+        return True
+
+    has_bid = any(term in title for term in ("본입찰", "예비입찰", "입찰"))
+    procurement_terms = (
+        "ess",
+        "전력시장",
+        "용량시장",
+        "전력거래",
+        "배터리 공급",
+        "공급 물량",
+        "조달 입찰",
+        "조달 사업",
+        "사업자 입찰",
+        "수주",
+    )
+    return has_bid and any(term in text for term in procurement_terms)
+
+
+def _is_stock_price_reaction(title: str) -> bool:
+    """Treat transaction-themed price moves as market reaction, not a deal."""
+
+    has_price_move = any(
+        term in title
+        for term in (
+            "급등",
+            "급락",
+            "상한가",
+            "하한가",
+            "강세",
+            "약세",
+        )
+    )
+    has_market_evidence = any(
+        term in title
+        for term in ("주가", "증시", "장중", "공시 pick", "특징주")
+    ) or bool(re.search(r"\d+(?:\.\d+)?\s*%대?", title))
+    return has_price_move and has_market_evidence
+
+
+def _is_non_equity_security_purchase(title: str) -> bool:
+    """Reject bond purchases where ``인수`` does not mean acquiring a company."""
+
+    if any(
+        term in title
+        for term in (
+            "주식 인수",
+            "지분 인수",
+            "주식 매입",
+            "지분 매입",
+            "경영권",
+            "주식양수도",
+            "영업양수",
+            "영업양도",
+        )
+    ):
+        return False
+    if (
+        any(term in title for term in ("발행", "조달", "자금 마련", "자금마련"))
+        and any(
+            term in title
+            for term in (
+                "경영권",
+                "회사 인수",
+                "인수 추진",
+                "인수 계약",
+                "인수 완료",
+                "합병",
+            )
+        )
+    ):
+        return False
+    instrument = (
+        r"(?:전환사채|교환사채|신주인수권부사채|회사채|채무증권|"
+        r"(?<![a-z0-9])cb(?![a-z0-9]))"
+    )
+    purchase = r"(?:상호\s*)?(?:인수|매입|매수|공개매수|상환)"
+    return bool(
+        re.search(rf"{instrument}.{{0,24}}{purchase}", title, flags=re.IGNORECASE)
+        or re.search(rf"{purchase}.{{0,24}}{instrument}", title, flags=re.IGNORECASE)
+    )
+
+
+def _is_non_corporate_succession_usage(title: str, text: str) -> bool:
+    # ``약가승계`` is continuity of a regulated medicine price, not ownership
+    # succession or a transaction milestone.
+    return any(
+        term in text
+        for term in (
+            "약가승계",
+            "약가 승계",
+            "양도양수 약가",
+            "양도·양수 약가",
+        )
+    )
 
 
 def _has_max_shareholder_transition(text: str) -> bool:
@@ -1061,10 +1352,41 @@ def _is_market_or_strategy_analysis(title: str, text: str) -> bool:
             "시장 동향",
             "시장 전망",
             "m&a로 투자 확대",
+            "m&a 역사",
+            "인수합병 역사",
+            "인수·합병 역사",
             "기업들 …",
             "기업들...",
             "기업들 … 미국",
             "m&a 잔혹사",
+            "산업 동향",
+            "산업동향",
+            "업계 동향",
+            "업계동향",
+        )
+    ):
+        return True
+    if re.search(r"(?:m&a|인수합병|인수·합병)\s*\d+\s*건", title):
+        return True
+    if (
+        re.search(r"(?:보험사|기업|회사|매물|거래)\s*\d+\s*(?:곳|건)", title)
+        and any(term in title for term in ("인수전", "매각", "매물", "m&a", "눈독"))
+    ):
+        return True
+    if (
+        any(term in title for term in ("빅테크", "cvc", "기업들", "업계"))
+        and any(term in title for term in ("투자하고 인수", "투자·인수", "인수 전략", "투자 전략"))
+        and not any(
+            term in title
+            for term in (
+                "계약 체결",
+                "인수 완료",
+                "인수 계약",
+                "지분 취득",
+                "지분 인수",
+                "합병 결정",
+                "우선협상대상자",
+            )
         )
     ):
         return True
