@@ -128,6 +128,7 @@ class DailyClassifierQualityTest(unittest.TestCase):
             "포스코, 국내 기업 최초 외화채 공개매수…3.6억달러 조기상환",
             "A증권, B기업 회사채 1000억원 인수",
             "C운용, 전환사채 공개매수 착수",
+            "LS에코에너지, 호주 라이너스와 600억 규모 CB 상호 인수",
         ]
         for index, title in enumerate(noise):
             with self.subTest(title=title):

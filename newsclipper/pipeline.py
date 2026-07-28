@@ -8,13 +8,17 @@ from pathlib import Path
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries, load_sources
 from newsclipper.event_history import evaluate_event_history, history_event_id
-from newsclipper.issues import IssueCluster, issue_debug, issue_key
+from newsclipper.issues import (
+    IssueCluster,
+    canonical_company_name,
+    issue_debug,
+)
 from newsclipper.item_quality import representative_quality, representative_sort_key
 from newsclipper.models import Briefing, NewsItem
 from newsclipper.preflight import coalesce_history_event_clusters, run_daily_preflight
 from newsclipper.renderers import (
-    REGULATORY_GOVERNANCE_SECTION,
-    display_section,
+    MA_DOMESTIC_SECTION,
+    display_cluster_section,
     write_outputs,
 )
 from newsclipper.sample_data import sample_items
@@ -22,12 +26,7 @@ from newsclipper.sources.dart import DartClient
 from newsclipper.sources.direct import DirectSourceClient
 from newsclipper.sources.naver import NaverNewsClient
 from newsclipper.taxonomy import (
-    EVENT_GOVERNANCE,
-    EVENT_IPO,
-    EVENT_MINORITY_EQUITY,
     EVENT_MNA,
-    EVENT_STARTUP_FUNDING,
-    ROLE_REGULATORY,
     effective_event_type,
     effective_story_role,
 )
@@ -65,8 +64,15 @@ def run_pipeline(
     relevant.sort(key=lambda value: (value.score, value.item.published_at or datetime.min.replace(tzinfo=timezone.utc)), reverse=True)
     preflight = run_daily_preflight(relevant)
     relevant = preflight.items
-    delivery_clusters = preflight.clusters
-    source_statuses["preflight"] = preflight.diagnostics
+    delivery_clusters, supporting_dart_merges = (
+        _merge_same_company_merger_dart_clusters(preflight.clusters)
+    )
+    preflight_diagnostics = dict(preflight.diagnostics)
+    preflight_diagnostics["supporting_dart_cards_merged"] = (
+        supporting_dart_merges
+    )
+    preflight_diagnostics["delivery_card_count"] = len(delivery_clusters)
+    source_statuses["preflight"] = preflight_diagnostics
 
     display_event_ids: list[str] | None = None
     event_statuses: dict[str, str] = {}
@@ -240,85 +246,20 @@ def _select_top_items(
         key=_top_cluster_sort_key,
         reverse=True,
     )
-    candidates = [_cluster_primary_item(cluster) for cluster in ranked_clusters]
     selected = []
-    selected_keys: set[str] = set()
-    section_caps = {REGULATORY_GOVERNANCE_SECTION: 1}
-    section_counts: dict[str, int] = {}
-    preferred_event_types = [EVENT_MINORITY_EQUITY, EVENT_STARTUP_FUNDING]
-
-    # The briefing is M&A-first: use every eligible transaction before filling
-    # remaining slots with minority investments or startup financing.
-    for candidate in candidates:
-        if len(selected) >= top_count:
-            return selected
-        if effective_event_type(candidate) != EVENT_MNA or not _is_top_item_candidate(candidate):
-            continue
-        candidate_section = display_section(candidate)
-        if section_counts.get(candidate_section, 0) >= section_caps.get(
-            candidate_section,
-            999,
-        ):
-            continue
-        _append_top_item(selected, selected_keys, section_counts, candidate)
-
-    for event_type in preferred_event_types:
-        if len(selected) >= top_count:
-            return selected
-        candidate = _first_available(
-            candidates,
-            selected_keys,
-            event_type=event_type,
-            section_counts=section_counts,
-            section_caps=section_caps,
-        )
-        if candidate:
-            _append_top_item(selected, selected_keys, section_counts, candidate)
-
-    for item in candidates:
+    for cluster in ranked_clusters:
         if len(selected) >= top_count:
             break
-        if item.item.origin == "dart":
+        candidate = _cluster_primary_item(cluster)
+        if (
+            candidate.item.origin == "dart"
+            or effective_event_type(candidate) != EVENT_MNA
+            or display_cluster_section(cluster) != MA_DOMESTIC_SECTION
+            or not _is_top_item_candidate(candidate)
+        ):
             continue
-        if not _is_top_item_candidate(item):
-            continue
-        section = display_section(item)
-        if _item_key(item) in selected_keys:
-            continue
-        if section_counts.get(section, 0) >= section_caps.get(section, top_count):
-            continue
-        _append_top_item(selected, selected_keys, section_counts, item)
+        selected.append(candidate)
     return selected
-
-
-def _first_available(
-    items: list,
-    selected_keys: set[str],
-    event_type: str,
-    section_counts: dict[str, int],
-    section_caps: dict[str, int],
-):
-    for item in items:
-        if item.item.origin == "dart":
-            continue
-        if not _is_top_item_candidate(item):
-            continue
-        if _item_key(item) in selected_keys:
-            continue
-        item_section = display_section(item)
-        if effective_event_type(item) != event_type:
-            continue
-        if section_counts.get(item_section, 0) >= section_caps.get(item_section, 999):
-            continue
-        return item
-    return None
-
-
-def _append_top_item(selected: list, selected_keys: set[str], section_counts: dict[str, int], item) -> None:
-    selected.append(item)
-    selected_keys.add(_item_key(item))
-    section = display_section(item)
-    section_counts[section] = section_counts.get(section, 0) + 1
 
 
 def _is_top_item_candidate(item) -> bool:
@@ -326,24 +267,112 @@ def _is_top_item_candidate(item) -> bool:
         return False
     event_type = effective_event_type(item)
     story_role = effective_story_role(item)
-    text = f"{item.item.title} {item.item.raw_snippet}".lower()
-    title = item.item.title.lower()
-    if story_role in {"analysis", "roundup", "policy", "service", "filing"}:
-        return False
-    if event_type == EVENT_MINORITY_EQUITY:
-        return any(term in title for term in ["전략적 투자", "지분 투자", "지분투자", "추가 지분", "소수지분", "1대주주", "1대 주주"])
-    if event_type == EVENT_STARTUP_FUNDING:
-        return any(term in text for term in ["투자유치", "투자 유치", "시리즈", "series", "프리ipo", "pre-ipo", "시드"])
-    if event_type == EVENT_IPO:
-        return False
-    if story_role == ROLE_REGULATORY or event_type == EVENT_GOVERNANCE:
-        decisive_regulatory_terms = ["기업결합 승인", "기업결합 불허", "조건부 승인", "인수 승인", "합병 승인"]
-        return item.stage == "공정위/규제" and item.score >= 60 and any(term in title for term in decisive_regulatory_terms)
-    return event_type == EVENT_MNA
+    # The core is a decision-useful domestic transaction shortlist, not a
+    # second copy of every domestic M&A-related story.  Reactions, regulation,
+    # analysis and filings remain in their normal sections unless a concrete
+    # transaction/status article exists in the same cluster.
+    return (
+        event_type == EVENT_MNA
+        and story_role in {"transaction", "status_update"}
+    )
 
 
-def _item_key(item) -> str:
-    return issue_key(item)
+def _merge_same_company_merger_dart_clusters(
+    clusters: list[IssueCluster],
+) -> tuple[list[IssueCluster], int]:
+    """Attach a DART-only merger card to one unambiguous news card.
+
+    This narrow bridge covers cases where the news classifier calls a SPAC
+    merger an IPO event while the filing classifier calls the same legal
+    action an M&A event.  It deliberately requires an exact shared company,
+    explicit merger language on both sides, and exactly one news-side match.
+    """
+
+    merged = list(clusters)
+    merged_count = 0
+    dart_clusters = [
+        cluster
+        for cluster in list(merged)
+        if cluster.items
+        and all(item.item.origin == "dart" for item in cluster.items)
+        and _cluster_has_merger_signal(cluster, filing=True)
+    ]
+    for dart_cluster in dart_clusters:
+        if dart_cluster not in merged:
+            continue
+        candidates = [
+            cluster
+            for cluster in merged
+            if cluster is not dart_cluster
+            and any(item.item.origin != "dart" for item in cluster.items)
+            and _cluster_has_merger_signal(cluster, filing=False)
+            and _cluster_company_keys(cluster).intersection(
+                _cluster_company_keys(dart_cluster)
+            )
+        ]
+        if len(candidates) != 1:
+            continue
+        news_cluster = candidates[0]
+        members = list(news_cluster.items)
+        known = {id(item) for item in members}
+        members.extend(
+            item for item in dart_cluster.items if id(item) not in known
+        )
+        combined = IssueCluster(
+            key=news_cluster.key,
+            representative=news_cluster.representative,
+            items=members,
+        )
+        combined.representative = _cluster_primary_item(combined)
+        target_index = merged.index(news_cluster)
+        merged[target_index] = combined
+        merged.remove(dart_cluster)
+        merged_count += 1
+    return merged, merged_count
+
+
+def _cluster_has_merger_signal(
+    cluster: IssueCluster,
+    *,
+    filing: bool,
+) -> bool:
+    texts = [
+        re.sub(
+            r"\s+",
+            "",
+            f"{item.item.title} {item.item.raw_snippet}".lower(),
+        )
+        for item in cluster.items
+    ]
+    if filing:
+        return any(
+            "회사합병결정" in text
+            or (
+                "합병결정" in text
+                and "합병등종료보고서" not in text
+            )
+            for text in texts
+        )
+    return any("합병" in text for text in texts)
+
+
+def _cluster_company_keys(cluster: IssueCluster) -> set[str]:
+    values: set[str] = set()
+    for item in cluster.items:
+        debug = issue_debug(item)
+        candidates = list(debug.get("canonical_entities", []))
+        metadata_companies = item.item.metadata.get("companies", [])
+        if isinstance(metadata_companies, list):
+            candidates.extend(metadata_companies)
+        for candidate in candidates:
+            canonical = canonical_company_name(str(candidate))
+            if (
+                canonical
+                and canonical not in {"spac", "스팩"}
+                and len(canonical) >= 3
+            ):
+                values.add(canonical)
+    return values
 
 
 def _cluster_primary_item(cluster: IssueCluster):

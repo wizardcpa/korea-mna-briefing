@@ -348,7 +348,8 @@ class BriefingRegressionTest(unittest.TestCase):
         self.assertIn("유사 보도 1건", text)
         self.assertEqual(text.count("https://example.com/vaim-"), 2)
         self.assertEqual(text.count("바임 매각 주관사"), 1)
-        self.assertIn("후속: 인베스트조선", text)
+        self.assertIn("기사 1", text)
+        self.assertNotIn("인베스트조선", text)
 
     def test_nexxus_onestore_stake_acquisition_clusters_without_claiming_control(self) -> None:
         queries = load_queries()
@@ -644,7 +645,8 @@ class BriefingRegressionTest(unittest.TestCase):
 
         self.assertIn("유사 보도 1건", text)
         self.assertEqual(text.count("https://example.com/twelvelabs-"), 2)
-        self.assertNotIn("<b>[스타트업 자금조달]</b>", text)
+        self.assertIn("<b>[스타트업 자금조달]</b>", text)
+        self.assertNotIn("<b>[국내 M&amp;A 핵심]</b>", text)
         self.assertNotIn("<b>[IPO·자본시장]</b>", text)
 
     def test_lotte_rental_tpg_articles_cluster_across_sections(self) -> None:
@@ -940,7 +942,7 @@ class BriefingRegressionTest(unittest.TestCase):
         top_titles = [item.item.title for item in briefing.top_items]
         self.assertNotIn("다른테크 - 주요사항보고서(타법인 주식 및 출자증권 양수결정)", top_titles)
         text = render_telegram(briefing)
-        dart_heading = "<b>[공시 확인 필요]</b>"
+        dart_heading = "<b>[주요 공시]</b>"
         self.assertIn(dart_heading, text)
         self.assertGreater(text.find(dart_heading), text.find("한빛산업, 한빛로지스 매각 추진"))
 
@@ -1123,8 +1125,9 @@ class BriefingRegressionTest(unittest.TestCase):
                 briefing, _ = run_pipeline(mode="live", out_dir=Path(tmp), since_hours=24)
 
         top_titles = [item.item.title for item in briefing.top_items]
-        self.assertEqual(sum("시지바이오" in title for title in top_titles), 1)
+        self.assertEqual(sum("시지바이오" in title for title in top_titles), 0)
         text = render_telegram(briefing)
+        self.assertNotIn("<b>[국내 M&amp;A 핵심]</b>", text)
         self.assertIn("유사 보도 1건", text)
         self.assertEqual(text.count("https://example.com/cgbio-"), 2)
 

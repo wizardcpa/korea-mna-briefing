@@ -6,8 +6,13 @@ from typing import Any
 
 from newsclipper.dedupe import canonical_article_url_key
 from newsclipper.event_history import history_event_id
-from newsclipper.issues import IssueCluster, cluster_items, issue_debug
-from newsclipper.item_quality import representative_sort_key
+from newsclipper.issues import (
+    IssueCluster,
+    cluster_event_id,
+    cluster_items,
+    event_representative_sort_key,
+    issue_debug,
+)
 from newsclipper.models import ClassifiedItem
 from newsclipper.taxonomy import (
     CONTROL_BUSINESS_TRANSFER,
@@ -15,6 +20,7 @@ from newsclipper.taxonomy import (
     CONTROL_TRANSFER,
     EVENT_IPO,
     EVENT_MINORITY_EQUITY,
+    EVENT_MNA,
     EVENT_STARTUP_FUNDING,
     effective_event_type,
     effective_story_role,
@@ -194,7 +200,7 @@ def coalesce_history_event_clusters(
     result: list[IssueCluster] = []
     for event_id in order:
         members = grouped[event_id]
-        representative = max(members, key=representative_sort_key)
+        representative = max(members, key=event_representative_sort_key)
         result.append(
             IssueCluster(
                 key=event_id,
@@ -228,7 +234,7 @@ def _dedupe_canonical_urls(
     for key, members in groups.items():
         representative_index, representative = max(
             members,
-            key=lambda value: (representative_sort_key(value[1]), -value[0]),
+            key=lambda value: (event_representative_sort_key(value[1]), -value[0]),
         )
         retained.append((min(index for index, _item in members), representative))
         if len(members) <= 1:
@@ -372,7 +378,7 @@ def _coalesce_fallback_duplicate_clusters(
             key=lambda index: (
                 not history_event_id(clusters[index]).startswith("event:article:"),
                 len(clusters[index].items),
-                representative_sort_key(clusters[index].representative),
+                event_representative_sort_key(clusters[index].representative),
                 -index,
             ),
         )
@@ -382,7 +388,7 @@ def _coalesce_fallback_duplicate_clusters(
             for member in clusters[index].items
         ]
         unique_members = list({id(member): member for member in members}.values())
-        representative = max(unique_members, key=representative_sort_key)
+        representative = max(unique_members, key=event_representative_sort_key)
         result.append(
             IssueCluster(
                 key=history_event_id(clusters[winner_index]),
@@ -745,6 +751,16 @@ def _cluster_primary_event_types(cluster: IssueCluster) -> set[str]:
         if effective_story_role(item) in {"transaction", "status_update"}
     }
     primary_types.discard("review")
+    semantic_id = cluster_event_id(cluster)
+    # A SPAC merger is both an M&A legal filing and an IPO transaction story.
+    # Treat those views as one capital-market event instead of withholding the
+    # combined news+DART card as a taxonomy contradiction.
+    if (
+        semantic_id.startswith("capital-market:")
+        and semantic_id.endswith(":spac-merger")
+        and primary_types.issubset({EVENT_IPO, EVENT_MNA})
+    ):
+        return {EVENT_IPO}
     return primary_types
 
 

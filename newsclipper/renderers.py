@@ -30,6 +30,7 @@ from newsclipper.taxonomy import (
     GEO_OUTBOUND,
     GEO_UNKNOWN,
     ROLE_FILING,
+    ROLE_REACTION,
     ROLE_REGULATORY,
     effective_event_type,
     effective_geography,
@@ -47,7 +48,8 @@ MINORITY_EQUITY_SECTION = "지분투자"
 STARTUP_FUNDING_SECTION = "스타트업 자금조달"
 IPO_SECTION = "IPO·자본시장"
 REGULATORY_GOVERNANCE_SECTION = "경영권·규제 업데이트"
-DART_SECTION = "공시 확인 필요"
+DART_SECTION = "주요 공시"
+CORE_SECTION_TITLE = "국내 M&A 핵심"
 # Backward-compatible import aliases. These names were previously both stage
 # values and display sections; callers should now prefer the explicit names.
 STRATEGIC_INVESTMENT_SECTION = MINORITY_EQUITY_SECTION
@@ -84,55 +86,6 @@ TELEGRAM_SECTION_LIMITS = {
 TELEGRAM_SIMILAR_LINK_LIMIT = 3
 TELEGRAM_RELATED_COMPANY_LIMIT = 2
 TELEGRAM_MAX_LINK_URL_LENGTH = 1800
-TELEGRAM_SOURCE_LABELS = {
-    "yna.co.kr": "연합뉴스",
-    "edaily.co.kr": "이데일리",
-    "mt.co.kr": "머니투데이",
-    "fnnews.com": "파이낸셜뉴스",
-    "asiae.co.kr": "아시아경제",
-    "view.asiae.co.kr": "아시아경제",
-    "bloter.net": "블로터",
-    "dealsite.co.kr": "딜사이트",
-    "news.dealsitetv.com": "딜사이트경제TV",
-    "investchosun.com": "인베스트조선",
-    "imaeil.com": "매일신문",
-    "thebell.co.kr": "더벨",
-    "aitimes.kr": "AI타임스",
-    "tokenpost.kr": "토큰포스트",
-    "it.donga.com": "IT동아",
-    "pinpointnews.co.kr": "핀포인트뉴스",
-    "joongang.co.kr": "중앙일보",
-    "dt.co.kr": "디지털타임스",
-    "kbiznews.co.kr": "중소기업뉴스",
-    "hankyung.com": "한국경제",
-    "mk.co.kr": "매일경제",
-    "sedaily.com": "서울경제",
-    "newsis.com": "뉴시스",
-    "news1.kr": "뉴스1",
-    "newspim.com": "뉴스핌",
-    "nocutnews.co.kr": "노컷뉴스",
-    "newstomato.com": "뉴스토마토",
-    "viva100.com": "브릿지경제",
-    "bizwatch.co.kr": "비즈워치",
-    "etnews.com": "전자신문",
-    "zdnet.co.kr": "지디넷코리아",
-    "chosun.com": "조선일보",
-    "donga.com": "동아일보",
-    "khan.co.kr": "경향신문",
-    "hani.co.kr": "한겨레",
-    "biz.sbs.co.kr": "SBS Biz",
-    "sbs.co.kr": "SBS",
-    "seoulfn.com": "서울파이낸스",
-    "kookje.co.kr": "국제신문",
-    "dailian.co.kr": "데일리안",
-    "venturesquare.net": "벤처스퀘어",
-    "dailysecu.com": "데일리시큐",
-    "bosa.co.kr": "의학신문",
-    "sateconomy.co.kr": "SAT경제",
-    "dailybrief.co.kr": "데일리브리프",
-    "greened.kr": "녹색경제신문",
-    "legaltimes.co.kr": "리걸타임즈",
-}
 TITLE_TOKEN_RE = re.compile(r"[가-힣A-Za-z0-9&]+")
 TOPIC_STOPWORDS = {
     "사설",
@@ -441,20 +394,17 @@ def render_markdown(briefing: Briefing) -> str:
     for sector, count in _sector_counts(briefing.items):
         lines.append(f"- {sector}: {count}건")
     lines.append("")
-    if briefing.top_items:
-        lines.append("## 핵심 이슈")
+    all_clusters = _briefing_delivery_clusters(briefing)
+    top_clusters = _top_issue_clusters(briefing.top_items, all_clusters)
+    if top_clusters:
+        lines.append(f"## {CORE_SECTION_TITLE}")
         lines.append("")
-        all_clusters = _briefing_delivery_clusters(briefing)
-        for item in briefing.top_items:
-            cluster = _find_cluster_for_item(item, all_clusters)
+        for cluster in top_clusters:
+            item = _cluster_primary_item(cluster)
             lines.extend(
                 _markdown_item(
                     item,
-                    display_section_override=(
-                        _cluster_display_section(cluster)
-                        if cluster is not None
-                        else None
-                    ),
+                    display_section_override=_cluster_display_section(cluster),
                 )
             )
     grouped = _group_clusters_by_section(_body_clusters(briefing))
@@ -504,7 +454,7 @@ def render_telegram(briefing: Briefing) -> str:
     }
     if top_clusters:
         lines.append("")
-        lines.append(f"<b>{_tg('[핵심 이슈]')}</b>")
+        lines.append(f"<b>{_tg(f'[{CORE_SECTION_TITLE}]')}</b>")
         for idx, cluster in enumerate(top_clusters, 1):
             lines.extend(
                 _telegram_cluster_lines(
@@ -569,22 +519,23 @@ def render_html(briefing: Briefing) -> str:
         body_sections.append(f"<section><h2>{html.escape(section)}</h2><div class=\"grid\">{cards}</div></section>")
 
     all_clusters = _briefing_delivery_clusters(briefing)
+    top_clusters = _top_issue_clusters(briefing.top_items, all_clusters)
     top_cards = "\n".join(
         _html_card(
-            item,
-            display_section_override=(
-                _cluster_display_section(cluster)
-                if cluster is not None
-                else None
-            ),
-            geography_override=(
-                _cluster_geography(cluster)
-                if cluster is not None
-                else None
-            ),
+            _cluster_primary_item(cluster),
+            display_section_override=_cluster_display_section(cluster),
+            geography_override=_cluster_geography(cluster),
         )
-        for item in briefing.top_items
-        for cluster in [_find_cluster_for_item(item, all_clusters)]
+        for cluster in top_clusters
+    )
+    top_section_html = (
+        f"""
+    <section>
+      <h2>{html.escape(CORE_SECTION_TITLE)}</h2>
+      <div class="grid">{top_cards}</div>
+    </section>"""
+        if top_cards
+        else ""
     )
     source_status_html = f"<div class=\"meta\">{html.escape(_dart_status_text(briefing))}</div>" if _dart_status_text(briefing) else ""
     return f"""<!doctype html>
@@ -619,10 +570,7 @@ def render_html(briefing: Briefing) -> str:
     {source_status_html}
   </header>
   <main>
-    <section>
-      <h2>오늘 꼭 봐야 할 3건</h2>
-      <div class="grid">{top_cards}</div>
-    </section>
+    {top_section_html}
     {''.join(body_sections)}
   </main>
 </body>
@@ -651,7 +599,10 @@ def render_json(briefing: Briefing) -> str:
         "eligible_event_count": len(eligible_clusters),
         "delivery_card_count": len(delivery_clusters),
         "source_statuses": briefing.source_statuses,
-        "top_items": [_item_to_dict(item) for item in briefing.top_items],
+        "top_items": [
+            _item_to_dict(_cluster_primary_item(cluster))
+            for cluster in top_clusters
+        ],
         # ``items`` remains the backward-compatible article list.  New
         # consumers should use articles/events/delivery_cards explicitly.
         "items": article_rows,
@@ -774,6 +725,7 @@ def _telegram_item_lines(
         meta_parts.append(amount)
     if related_companies:
         meta_parts.append(f"관련 {', '.join(related_companies)}")
+    meta_parts.append(_telegram_primary_source_type(item))
     title_tags: list[str] = []
     # The history filter already limits delivery to new and updated events.
     # Repeating "신규" on nearly every card adds noise; only changed events
@@ -788,11 +740,10 @@ def _telegram_item_lines(
     title_tag = "·".join(title_tags)
     clean_title = _telegram_display_title(item.item.title)
     title = f"[{title_tag}] {clean_title}" if title_tag else clean_title
-    source_label = _telegram_primary_link_label(item)
-    lines = [_tg(f"{idx}. {title}")]
+    lines = [_tg(f"{idx}. ") + _telegram_link(item.item.url, title)]
     if meta_parts:
         lines.append(_tg("- " + " | ".join(meta_parts)))
-    lines.extend([f"- {_telegram_link(item.item.url, source_label)}", ""])
+    lines.append("")
     return lines
 
 
@@ -866,13 +817,14 @@ def _telegram_cluster_lines(
             update_line += " | " + _tg(" · ".join(fact_labels))
         lines.append(update_line)
     if linkable_news_extras:
+        selected_news_extras = sorted(
+            linkable_news_extras,
+            key=_cluster_item_sort_key,
+            reverse=True,
+        )[:news_limit]
         news_links = [
-            _telegram_link(extra.item.url, f"후속: {_telegram_source_name(extra)}")
-            for extra in sorted(
-                linkable_news_extras,
-                key=_cluster_item_sort_key,
-                reverse=True,
-            )[:news_limit]
+            _telegram_link(extra.item.url, f"기사 {link_index}")
+            for link_index, extra in enumerate(selected_news_extras, 1)
         ]
         coverage_line = _tg(f"- 유사 보도 {len(linkable_news_extras)}건")
         if news_links:
@@ -1208,6 +1160,8 @@ def _top_issue_clusters(top_items: list[ClassifiedItem], all_clusters: list[Issu
         cluster = _find_cluster_for_item(item, all_clusters)
         if not cluster:
             continue
+        if _cluster_display_section(cluster) != MA_DOMESTIC_SECTION:
+            continue
         cluster_id = id(cluster)
         if cluster_id in seen:
             continue
@@ -1314,6 +1268,10 @@ def _cluster_primary_item(cluster: IssueCluster) -> ClassifiedItem:
 
 
 def _cluster_display_section(cluster: IssueCluster) -> str:
+    if cluster.items and all(
+        item.item.origin == "dart" for item in cluster.items
+    ):
+        return DART_SECTION
     primary = _cluster_primary_item(cluster)
     section = _display_section(primary)
     if any(effective_story_role(item) == ROLE_REGULATORY for item in cluster.items) and not any(
@@ -1551,6 +1509,8 @@ def display_section(item: ClassifiedItem) -> str:
 
     event_type = effective_event_type(item)
     story_role = effective_story_role(item)
+    if item.item.origin == "dart" or story_role == ROLE_FILING:
+        return DART_SECTION
     if story_role == ROLE_REGULATORY or event_type == EVENT_GOVERNANCE:
         return REGULATORY_GOVERNANCE_SECTION
     if event_type == EVENT_MNA:
@@ -1567,11 +1527,15 @@ def display_section(item: ClassifiedItem) -> str:
         return STARTUP_FUNDING_SECTION
     if event_type == EVENT_IPO:
         return IPO_SECTION
-    if item.item.origin == "dart" or story_role == ROLE_FILING:
-        return DART_SECTION
     if event_type == EVENT_REVIEW:
         return "확인 필요"
     return "확인 필요"
+
+
+def display_cluster_section(cluster: IssueCluster) -> str:
+    """Return the final renderer section for a complete delivery card."""
+
+    return _cluster_display_section(cluster)
 
 
 def _has_explicit_taxonomy(item: ClassifiedItem) -> bool:
@@ -1951,25 +1915,10 @@ def _looks_like_unlabeled_korean_person(value: str) -> bool:
     )
 
 
-def _telegram_primary_link_label(item: ClassifiedItem) -> str:
+def _telegram_primary_source_type(item: ClassifiedItem) -> str:
     if item.item.origin == "dart":
-        return "DART 공시"
-    return f"출처 {_telegram_source_name(item)} 원문"
-
-
-def _telegram_source_name(item: ClassifiedItem) -> str:
-    source = re.sub(r"\s+", " ", str(item.item.source or "")).strip()
-    if item.item.origin == "dart" or source.lower() in {"dart", "opendart"}:
-        return "DART"
-    if source.startswith(("http://", "https://")):
-        source = urlsplit(source).hostname or ""
-    if not source:
-        source = urlsplit(item.item.url).hostname or "원문"
-    hostname = source.lower().split(":", 1)[0].removeprefix("www.")
-    for domain, label in TELEGRAM_SOURCE_LABELS.items():
-        if hostname == domain or hostname.endswith("." + domain):
-            return label
-    return source[:80]
+        return "공시"
+    return "언론 보도"
 
 
 def _telegram_display_title(value: str) -> str:
@@ -2014,6 +1963,11 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
         return "정정 공시"
     if "거래 소송 판결" in item.tags:
         return "소송 판결"
+    if (
+        effective_story_role(item) == ROLE_REACTION
+        and item.deal_status != "failed"
+    ):
+        return "매각 반대" if "매각" in title else "거래 반대"
     if (
         re.search(
             r"(?:합병|인수|매각|거래|공개매수).{0,12}(?:무효소송|취소소송|가처분|소송)",

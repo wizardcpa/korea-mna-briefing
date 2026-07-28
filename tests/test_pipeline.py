@@ -20,7 +20,14 @@ class PipelineTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             briefing, outputs = run_pipeline(mode="sample", out_dir=Path(tmp))
             self.assertGreaterEqual(len(briefing.items), 4)
-            self.assertEqual(len(briefing.top_items), 3)
+            self.assertGreaterEqual(len(briefing.top_items), 1)
+            self.assertLessEqual(len(briefing.top_items), 3)
+            self.assertTrue(
+                all(
+                    display_section(item) == "M&A · 국내 거래"
+                    for item in briefing.top_items
+                )
+            )
             self.assertIn("companies", briefing.top_items[0].item.metadata)
             for path in outputs.values():
                 self.assertTrue(path.exists())
@@ -31,7 +38,8 @@ class PipelineTest(unittest.TestCase):
             _, outputs = run_pipeline(mode="sample", out_dir=Path(tmp))
             text = outputs["telegram"].read_text(encoding="utf-8")
             self.assertIn("https://example.com/consumer-1", text)
-            self.assertIn("출처 example.com", text)
+            self.assertIn("언론 보도", text)
+            self.assertNotIn("출처 example.com", text)
             self.assertNotIn("[전체 목록]", text)
             self.assertNotIn("briefing.html", text)
             self.assertNotIn("[확인 필요]", text)
@@ -274,7 +282,8 @@ class PipelineTest(unittest.TestCase):
         briefing = Briefing(generated_at=datetime(2026, 6, 8, 9, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
         self.assertIn("유사 보도 1건", text)
-        self.assertIn("후속: example2.com", text)
+        self.assertIn("기사 1", text)
+        self.assertNotIn("후속: example2.com", text)
         self.assertIn("https://example.com/kdb-1", text)
         self.assertIn("https://example.com/kdb-2", text)
 
@@ -312,6 +321,7 @@ class PipelineTest(unittest.TestCase):
                 source="example.com",
                 raw_snippet="KDB생명 매각 본입찰에 복수 원매자가 참여했다.",
                 origin="naver_news",
+                metadata={"geography": "domestic"},
             ),
             NewsItem(
                 title="한투지주 등, KDB생명 실사 돌입…매각 가를 변수는 추가 자본확충",
@@ -319,6 +329,7 @@ class PipelineTest(unittest.TestCase):
                 source="raonnews.com",
                 raw_snippet="KDB생명 매각 실사가 진행 중이다.",
                 origin="naver_news",
+                metadata={"geography": "domestic"},
             ),
             NewsItem(
                 title="H&Q, 이달 파이브가이즈 본실사 착수…9부 능선 넘었다",
@@ -682,6 +693,7 @@ class PipelineTest(unittest.TestCase):
                 source="example.com",
                 raw_snippet="한빛산업이 한빛로지스 지분 전량 인수 계약을 체결했다.",
                 origin="naver_news",
+                metadata={"geography": "domestic"},
             ),
             NewsItem(
                 title="삼성전자, 美 엘리먼트 바이오사이언스社 1대 주주 지위 확보",
@@ -696,10 +708,11 @@ class PipelineTest(unittest.TestCase):
 
             with patch("newsclipper.pipeline.collect_live_items", return_value=news):
                 briefing, _ = run_pipeline(mode="live", out_dir=Path(tmp), since_hours=24)
-        top_sections = [item.stage for item in briefing.top_items]
-        self.assertEqual(top_sections.count("공정위/규제"), 1)
-        self.assertIn("확정 딜/공시", top_sections)
-        self.assertIn("전략적 투자", top_sections)
+        self.assertEqual(len(briefing.top_items), 1)
+        self.assertEqual(
+            briefing.top_items[0].item.title,
+            "한빛산업, 한빛로지스 지분 전량 인수 계약 체결",
+        )
 
     def test_top_items_are_all_transactions_when_three_deals_exist(self) -> None:
         news = [
@@ -709,6 +722,7 @@ class PipelineTest(unittest.TestCase):
                 source="example.com",
                 raw_snippet="세진산업이 미래로지스 매각 예비입찰을 진행한다.",
                 origin="naver_news",
+                metadata={"geography": "domestic"},
             ),
             NewsItem(
                 title="한빛그룹, 온누리테크 지분 전량 인수 계약 체결",
@@ -716,6 +730,7 @@ class PipelineTest(unittest.TestCase):
                 source="example.com",
                 raw_snippet="한빛그룹이 온누리테크 지분 전량을 인수한다.",
                 origin="naver_news",
+                metadata={"geography": "domestic"},
             ),
             NewsItem(
                 title="동해PE, 새봄식품 매각 본입찰 실시",
@@ -723,6 +738,7 @@ class PipelineTest(unittest.TestCase):
                 source="example.com",
                 raw_snippet="새봄식품 매각 본입찰에 동해PE가 참여했다.",
                 origin="naver_news",
+                metadata={"geography": "domestic"},
             ),
             NewsItem(
                 title="대명전자, 로봇 스타트업에 전략적 지분 투자",
@@ -981,7 +997,7 @@ class PipelineTest(unittest.TestCase):
         top_titles = [item.item.title for item in briefing.top_items]
         self.assertNotIn("다른테크 - 주요사항보고서(타법인 주식 및 출자증권 양수결정)", top_titles)
         text = render_telegram(briefing)
-        dart_heading = "<b>[공시 확인 필요]</b>"
+        dart_heading = "<b>[주요 공시]</b>"
         self.assertIn(dart_heading, text)
         self.assertGreater(text.find(dart_heading), text.find("한빛산업, 한빛로지스 매각 추진"))
 

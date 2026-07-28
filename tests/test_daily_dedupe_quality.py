@@ -405,7 +405,7 @@ class DailyGlobalDedupeTest(unittest.TestCase):
         )
         self.assertEqual(
             history_event_id(clusters[0]),
-            "event:deal:스트라이프|오픈라우터|acquisition",
+            "event:ownership-transfer:오픈라우터",
         )
 
     def test_uber_delivery_hero_deal_and_baemin_regulatory_followup_form_one_event(self) -> None:

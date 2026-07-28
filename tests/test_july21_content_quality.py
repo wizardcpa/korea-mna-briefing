@@ -9,6 +9,7 @@ from newsclipper.issues import cluster_items, issue_key
 from newsclipper.item_quality import representative_quality
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.pipeline import _select_top_items
+from newsclipper.taxonomy import EVENT_MNA, GEO_DOMESTIC, ROLE_TRANSACTION
 
 
 def _news(title: str, snippet: str = "", *, companies: list[str] | None = None) -> NewsItem:
@@ -42,6 +43,13 @@ def _classified(
         score=score,
         summary=title,
     )
+
+
+def _mark_domestic_transaction(*items: ClassifiedItem) -> None:
+    for item in items:
+        item.event_type = EVENT_MNA
+        item.geography = GEO_DOMESTIC
+        item.story_role = ROLE_TRANSACTION
 
 
 class July21FundingQualityTest(unittest.TestCase):
@@ -344,11 +352,12 @@ class July21EditorialRankingTest(unittest.TestCase):
             score=26,
         )
         confirmed = _classified(
-            "삼성바이오로직스, 스위스 폴리펩타이드 2.7조원 인수",
+            "삼성바이오로직스, 국내 폴리펩타이드 생산업체 2.7조원 인수",
             stage="확정 딜/공시",
-            companies=["삼성바이오로직스", "폴리펩타이드"],
+            companies=["삼성바이오로직스", "폴리펩타이드코리아"],
             score=65,
         )
+        _mark_domestic_transaction(failed, confirmed)
 
         self.assertIs(_select_top_items([failed, confirmed], 1)[0], confirmed)
 
@@ -362,29 +371,30 @@ class July21EditorialRankingTest(unittest.TestCase):
                 score=65,
             ),
             _classified(
-                "삼성바이오로직스, 스위스 폴리펩타이드 2.7조원 인수",
+                "삼성바이오로직스, 국내 폴리펩타이드 생산업체 2.7조원 인수",
                 stage="확정 딜/공시",
-                companies=["삼성바이오로직스", "폴리펩타이드"],
+                companies=["삼성바이오로직스", "폴리펩타이드코리아"],
                 score=40,
             ),
             _classified(
-                "[Invest]블랙스톤, 퓨트로닉 경영권 인수 계약…기업가치 약 1조원 평가",
+                "[Invest]한빛PE, 퓨트로닉 경영권 인수 계약…기업가치 약 1조원 평가",
                 stage="확정 딜/공시",
-                companies=["블랙스톤", "퓨트로닉"],
+                companies=["한빛PE", "퓨트로닉"],
                 score=40,
             ),
             _classified(
-                "맥쿼리, 가비아 6276억원에 인수 추진…공개매수 후 상장폐지",
+                "새봄PE, 가비아 6276억원에 인수 추진…공개매수 후 상장폐지",
                 stage="확정 딜/공시",
-                companies=["맥쿼리", "가비아"],
+                companies=["새봄PE", "가비아"],
                 score=65,
             ),
         ]
+        _mark_domestic_transaction(*candidates)
 
         top_titles = [item.item.title for item in _select_top_items(candidates, 3)]
 
         self.assertTrue(any("삼성바이오로직스" in title for title in top_titles))
-        self.assertTrue(any("블랙스톤" in title for title in top_titles))
+        self.assertTrue(any("한빛PE" in title for title in top_titles))
         self.assertFalse(any("한빛테크" in title for title in top_titles))
 
     def test_complete_blackstone_headline_beats_generic_change_notice(self) -> None:
