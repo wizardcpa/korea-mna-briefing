@@ -139,6 +139,16 @@ STARTUP_FUNDING_ROUND_TERMS = (
     "라운드",
     "round",
 )
+MATURE_CORPORATE_INVESTEE_TERMS = (
+    "네이버",
+    "카카오",
+    "삼성",
+    "현대",
+    "롯데",
+    "한화",
+    "포스코",
+    "lg",
+)
 NON_EQUITY_FUNDING_TERMS = (
     "회사채",
     "채권 발행",
@@ -225,6 +235,13 @@ KOREAN_PARTY_TERMS = (
     "kcc",
     "kg",
     "네이버",
+    "cj제일제당",
+    "kdb생명",
+    "산업은행",
+    "토스",
+    "토스페이먼츠",
+    "비바리퍼블리카",
+    "센트로이드",
     "카카오",
     "두나무",
     "신한",
@@ -310,6 +327,13 @@ FOREIGN_ACTOR_TERMS = (
     "argenx",
     "포르테 바이오사이언스",
     "forte biosciences",
+    "fifa",
+    "uefa",
+    "테일러메이드",
+    "taylormade",
+    "공차",
+    "gong cha",
+    "ta어소시에이츠",
 )
 FOREIGN_CONTEXT_TERMS = (
     "미국",
@@ -395,6 +419,13 @@ def infer_event_type(
         if any(term in text for term in ("타법인주식", "출자증권취득", "출자증권처분")):
             return EVENT_MINORITY_EQUITY if control_effect == CONTROL_NON_CONTROL else EVENT_REVIEW
         return EVENT_REVIEW
+
+    # A named corporate investor funding an established enterprise is a
+    # strategic corporate investment, not a startup financing round.
+    if _is_mature_corporate_investment_event(item.title, item.raw_snippet):
+        return EVENT_MINORITY_EQUITY
+    if _is_fifa_subsidiary_stake_sale(item.title, item.raw_snippet):
+        return EVENT_MINORITY_EQUITY
 
     # Funding headlines must win over accidental transaction substrings.  For
     # example, ``무인수상정`` contains the characters ``인수`` but describes
@@ -575,6 +606,9 @@ def infer_deal_status(title: str, stage: str) -> str:
             "자산양수도종료보고서",
             "종료보고서",
         )
+    ) or (
+        "품었" in compact
+        and any(term in compact for term in ("인수", "매입", "거래", "지분"))
     ):
         return STATUS_COMPLETED
     if not is_tentative_transaction_milestone(title) and any(
@@ -811,7 +845,7 @@ def _headline_transaction_geography(title: str) -> str:
     # Target-first investment headlines: ``네이버, 엔비디아에서 투자 유치``.
     # Here the party before ``에서/로부터`` is the investor, not the target.
     recipient_match = re.search(
-        r"(?P<investor>.{1,60}?)(?:에서|로부터)"
+        r"(?P<investor>.{1,60}?)(?:에서|로부터|서)"
         r".{0,35}(?:지분\s*)?투자(?:를)?\s*유치",
         remainder,
     )
@@ -1063,6 +1097,8 @@ def is_specific_ipo_event(title: str, snippet: str = "") -> bool:
 def is_specific_startup_funding_event(title: str, snippet: str = "") -> bool:
     headline = _compact(title)
     text = _compact(f"{title} {snippet}")
+    if _is_mature_corporate_investment_event(title, snippet):
+        return False
     if _is_bilateral_strategic_equity_event(title, snippet):
         return False
     if any(term in headline for term in ("엑시트", "회수 지연", "엑시트 장기화", "지분 축소")):
@@ -1171,9 +1207,59 @@ def is_specific_startup_funding_event(title: str, snippet: str = "") -> bool:
 
 def is_specific_minority_equity_event(title: str, snippet: str = "") -> bool:
     text = _compact(f"{title} {snippet}")
+    if _is_mature_corporate_investment_event(title, snippet):
+        return True
+    if _is_fifa_subsidiary_stake_sale(title, snippet):
+        return True
     if any(term in text for term in CONTROL_TRANSFER_TERMS + JOINT_CONTROL_TERMS):
         return False
     return is_concrete_equity_transaction(title, snippet)
+
+
+def _is_mature_corporate_investment_event(
+    title: str,
+    snippet: str = "",
+) -> bool:
+    """Separate named strategic corporate funding from startup rounds."""
+
+    headline = _compact(title)
+    if "," not in headline:
+        return False
+    investee, remainder = headline.split(",", 1)
+    if not any(term in investee for term in MATURE_CORPORATE_INVESTEE_TERMS):
+        return False
+    if any(
+        term in headline
+        for term in STARTUP_FUNDING_ROUND_TERMS + STARTUP_FUNDING_CONTEXT_TERMS
+    ):
+        return False
+    if not re.search(
+        r"[가-힣a-z0-9&. ]{2,60}?(?:에서|로부터|서)"
+        r".{0,35}(?:지분\s*)?투자(?:를)?\s*유치",
+        remainder,
+        flags=re.IGNORECASE,
+    ):
+        return False
+    return bool(
+        re.search(
+            r"\d[\d,.]*\s*(?:조|억|만)?\s*(?:원|달러|usd)",
+            headline,
+            flags=re.IGNORECASE,
+        )
+    )
+
+
+def _is_fifa_subsidiary_stake_sale(title: str, snippet: str = "") -> bool:
+    text = _compact(f"{title} {snippet}")
+    if not all(
+        term in text
+        for term in ("fifa", "월드컵", "자회사", "지분", "매각")
+    ):
+        return False
+    return not any(
+        term in text
+        for term in ("경영권", "과반", "전량", "최대주주")
+    )
 
 
 def is_concrete_equity_transaction(title: str, snippet: str = "") -> bool:
@@ -1337,6 +1423,21 @@ def is_non_deal_transaction_content(title: str, snippet: str = "") -> bool:
         return True
     if _is_non_equity_security_purchase(headline):
         return True
+    if (
+        any(term in headline for term in ("자사주 매각", "자기주식 매각", "자기주식 처분"))
+        and not any(
+            term in headline
+            for term in (
+                "경영권",
+                "최대주주",
+                "주식양수도",
+                "회사 인수",
+                "회사 매각",
+                "합병",
+            )
+        )
+    ):
+        return True
     if _is_non_ma_site_review_or_procurement_bid(headline, text):
         return True
     if _is_non_corporate_succession_usage(headline, text):
@@ -1382,6 +1483,12 @@ def _is_non_ma_site_review_or_procurement_bid(title: str, text: str) -> bool:
         "영업양수",
         "영업양도",
         "사업부 매각",
+        "공장 매각",
+        "공장 인수",
+        "생산시설 매각",
+        "생산시설 인수",
+        "자산 매각",
+        "자산 인수",
         "매각 본입찰",
         "인수 본입찰",
     )
@@ -1390,8 +1497,10 @@ def _is_non_ma_site_review_or_procurement_bid(title: str, text: str) -> bool:
 
     has_site_review = bool(
         re.search(
-            r"(?:부지|입지|후보지|공장터).{0,16}(?:실사|답사|현장점검|현장 점검)"
-            r"|(?:실사|답사).{0,16}(?:부지|입지|후보지|공장터)",
+            r"(?:부지|입지|후보지|공장터|공장|생산공장|생산시설|제조시설)"
+            r".{0,16}(?:실사|답사|현장점검|현장 점검)"
+            r"|(?:실사|답사).{0,16}"
+            r"(?:부지|입지|후보지|공장터|공장|생산공장|생산시설|제조시설)",
             title,
         )
     )
@@ -1468,7 +1577,8 @@ def _is_non_equity_security_purchase(title: str) -> bool:
     ):
         return False
     instrument = (
-        r"(?:전환사채|교환사채|신주인수권부사채|회사채|채무증권|"
+        r"(?:전환사채|교환사채|신주인수권부사채|회사채|무보증사채|"
+        r"사모사채|공모사채|채무증권|"
         r"(?<![a-z0-9])cb(?![a-z0-9]))"
     )
     purchase = r"(?:상호\s*)?(?:인수|매입|매수|공개매수|상환)"
@@ -1614,6 +1724,21 @@ def _is_ipo_roundup(title: str) -> bool:
 
 def _is_market_or_strategy_analysis(title: str, text: str) -> bool:
     if any(term in title for term in ("vc’s pick", "vc's pick")):
+        return True
+    if (
+        any(
+            term in title
+            for term in (
+                "m&a 바람",
+                "인수합병 바람",
+                "인수·합병 바람",
+                "m&a 체급",
+                "인수합병 체급",
+                "인수·합병 체급",
+            )
+        )
+        and not _has_concrete_current_transaction_fact(title)
+    ):
         return True
     if (
         "기업지배구조 코드" in title
@@ -1939,7 +2064,37 @@ def _is_funding_support_program(title: str) -> bool:
             "지원센터",
         )
     )
-    return has_support_action and has_program_context
+    has_operational_support_context = any(
+        term in compact
+        for term in (
+            "실전 지원",
+            "밀착 지원",
+            "컨설팅",
+            "교육",
+            "참여기업 모집",
+            "참여 기업 모집",
+        )
+    )
+    has_program_launch_context = any(
+        term in compact
+        for term in (
+            "첫 가동",
+            "프로그램 가동",
+            "랩 가동",
+            "지원사업",
+            "지원 사업",
+            "참여기업 모집",
+            "참여 기업 모집",
+        )
+    )
+    return (
+        has_support_action
+        and (has_program_context or has_operational_support_context)
+    ) or (
+        has_program_context
+        and has_program_launch_context
+        and any(term in compact for term in ("투자유치", "투자 유치"))
+    )
 
 
 def _metadata_geography(metadata: dict[str, Any]) -> str:

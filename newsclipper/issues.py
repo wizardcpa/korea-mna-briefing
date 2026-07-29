@@ -5,7 +5,7 @@ from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from newsclipper.company_extractor import clean_company_candidate, extract_companies
 from newsclipper.entity_identity import (
@@ -306,6 +306,13 @@ GENERIC_COMPANY_TOKENS = {
     "금일",
     "당일",
     "전일",
+    # Numeric/prose fragments observed next to transaction verbs must never
+    # become counterparties or stable event subjects.
+    "대규모",
+    "분할",
+    "채권",
+    "민간",
+    "지방금융",
 }
 FUZZY_CLUSTER_STAGES = {"공정위/규제", "지배구조/승계"}
 DEAL_FUZZY_CLUSTER_STAGES = {"진행 중 딜/매각설", "확정 딜/공시", "딜 무산/후속"}
@@ -426,6 +433,11 @@ TRANSACTION_SUBJECT_STOPWORDS = {
     "금일",
     "당일",
     "전일",
+    "대규모",
+    "분할",
+    "채권",
+    "민간",
+    "지방금융",
 }
 FUNDING_NON_SUBJECTS = {
     "prea",
@@ -730,6 +742,13 @@ ALIAS_ACTION_OVERRIDES = {
     "한국앤컴퍼니렌터카검토": "acquisition",
     "bnkjb합병반대": "shareholder-activism",
     "롯데시티호텔매각": "acquisition",
+    "sk실트론매각": "acquisition",
+    "cj제일제당전분당매각": "acquisition",
+    "토스토스페이먼츠합병": "merger",
+    "bnkjb합병": "merger",
+    "fifa월드컵자회사": "strategic-stake",
+    "이지스두산타워": "acquisition",
+    "알에프텍에코볼트합병": "merger",
 }
 
 
@@ -2358,8 +2377,22 @@ def _known_aliases(
         if item is not None
         else normalized
     )
-    if _is_bnk_jb_merger_opposition(headline_normalized):
-        aliases.add("bnkjb합병반대")
+    if _is_sk_siltron_sale_issue(headline_normalized):
+        aliases.add("sk실트론매각")
+    if _is_cj_starch_sale_issue(headline_normalized):
+        aliases.add("cj제일제당전분당매각")
+    if _is_toss_payments_merger_issue(headline_normalized, item=item):
+        aliases.add("토스토스페이먼츠합병")
+    if _is_bnk_jb_merger_issue(headline_normalized):
+        aliases.add("bnkjb합병")
+    if _is_fifa_world_cup_subsidiary_sale_issue(headline_normalized):
+        aliases.add("fifa월드컵자회사")
+    if _is_iges_doosan_tower_issue(headline_normalized):
+        aliases.add("이지스두산타워")
+        # Search snippets can recap the unrelated K-Twin Tower purchase.
+        aliases.discard("이지스케이트윈타워")
+    if _is_rftech_ecovolt_merger_issue(item, headline_normalized):
+        aliases.add("알에프텍에코볼트합병")
     if (
         "롯데시티매각동상이몽" in headline_normalized
         and "호텔롯데" in headline_normalized
@@ -3023,6 +3056,118 @@ def _is_iges_ktwin_tower_issue(normalized: str) -> bool:
     return any(term in normalized for term in ["인수", "품", "새주인", "본입찰", "매각", "우선협상"])
 
 
+def _is_sk_siltron_sale_issue(normalized_title: str) -> bool:
+    return "sk실트론" in normalized_title and any(
+        term in normalized_title
+        for term in ("매각", "인수", "매각협상", "지분매각")
+    )
+
+
+def _is_cj_starch_sale_issue(normalized_title: str) -> bool:
+    has_cj = "cj제일제당" in normalized_title
+    has_asset = any(
+        term in normalized_title
+        for term in ("전분당", "전분사업", "당류사업")
+    )
+    return has_cj and has_asset and any(
+        term in normalized_title for term in ("매각", "분할", "양도")
+    )
+
+
+def _is_toss_payments_merger_issue(
+    normalized_title: str,
+    *,
+    item: ClassifiedItem | None = None,
+) -> bool:
+    if (
+        "토스" in normalized_title
+        and "토스페이먼츠" in normalized_title
+        and "합병" in normalized_title
+    ):
+        return True
+    if item is None or item.item.origin != "dart":
+        return False
+    party_text = _normalize(" ".join(_structured_party_values(item)))
+    if (
+        "비바리퍼블리카" in normalized_title
+        and "토스페이먼츠" in party_text
+        and "합병" in normalized_title
+    ):
+        return True
+    # The 2026-07-28 filing was delivered before counterparty enrichment was
+    # reliable.  Its receipt number is an exact official identity boundary,
+    # so it is safe to attach it to the same Toss Payments merger event.
+    return (
+        "비바리퍼블리카" in normalized_title
+        and "회사합병결정" in normalized_title
+        and "rcpno=20260728000491" in item.item.url.lower()
+    )
+
+
+def _is_bnk_jb_merger_issue(normalized_title: str) -> bool:
+    return (
+        "bnk" in normalized_title
+        and ("jb" in normalized_title or "전북은행" in normalized_title)
+        and "합병" in normalized_title
+    )
+
+
+def _is_fifa_world_cup_subsidiary_sale_issue(normalized_title: str) -> bool:
+    return (
+        "fifa" in normalized_title
+        and "월드컵" in normalized_title
+        and any(term in normalized_title for term in ("자회사", "법인"))
+        and "지분매각" in normalized_title
+    )
+
+
+def _is_iges_doosan_tower_issue(normalized_title: str) -> bool:
+    has_iges = any(
+        term in normalized_title for term in ("이지스운용", "이지스자산운용")
+    )
+    return (
+        has_iges
+        and "두산타워" in normalized_title
+        and any(
+            term in normalized_title
+            for term in ("인수", "매각", "품었", "새주인", "거래종결")
+        )
+    )
+
+
+def _is_rftech_ecovolt_merger_issue(
+    item: ClassifiedItem | None,
+    normalized_title: str,
+) -> bool:
+    if item is None or "합병" not in normalized_title:
+        return False
+    evidence = _normalize(
+        " ".join(
+            [
+                item.item.title,
+                *(_structured_party_values(item)),
+            ]
+        )
+    )
+    if "알에프텍" in evidence and "에코볼트" in evidence:
+        return True
+
+    # OpenDART detail lookup can fail temporarily, leaving each side of a
+    # legally identical merger with only its own issuer name.  These two
+    # issuers have one known 2026 merger process; keep correction filings for
+    # that process together while limiting the fallback to its operating year.
+    published_at = item.item.published_at
+    return (
+        item.item.origin == "dart"
+        and published_at is not None
+        and date(2026, 4, 1) <= published_at.date() <= date(2026, 12, 31)
+        and "주요사항보고서회사합병결정" in normalized_title
+        and any(
+            company in normalized_title for company in ("알에프텍", "에코볼트")
+        )
+    )
+
+
 def _is_hanmi_lim_share_sale_issue(normalized: str) -> bool:
     if "한미" not in normalized or "임종훈" not in normalized:
         return False
@@ -3284,9 +3429,11 @@ def _normalize(value: str) -> str:
 def _is_amount_like(normalized: str) -> bool:
     return bool(
         re.fullmatch(
-            r"\d+(?:조\d+억|조|억|만)?(?:원|억원|조원|만원)?(?:에|으로)?",
+            r"\d+(?:조\d+억|조|억|만)?(?:원|억원|조원|만원|달러)?"
+            r"(?:대|가량|규모|에|으로)?",
             normalized,
         )
+        or re.fullmatch(r"\d+(?:년|개월|월|일|분기)", normalized)
     )
 
 

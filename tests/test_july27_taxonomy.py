@@ -628,12 +628,12 @@ class July27GeographyAndDedupeTest(unittest.TestCase):
         html = render_html(briefing)
         payload = json.loads(render_json(briefing))
 
-        self.assertIn(f"[M&amp;A · 지역 확인 필요]", telegram)
+        self.assertIn("[해외·크로스보더 M&amp;A]", telegram)
         self.assertIn(f"## {section}", markdown)
         self.assertIn("<h2>M&amp;A · 지역 확인 필요</h2>", html)
         self.assertEqual(payload["events"][0]["display_section"], section)
         self.assertEqual(payload["events"][0]["geography"], "unknown")
-        self.assertNotIn("크로스보더", telegram)
+        self.assertIn("크로스보더", telegram)
         self.assertNotIn("- 해외 |", telegram)
 
         top_briefing = Briefing(
@@ -646,7 +646,7 @@ class July27GeographyAndDedupeTest(unittest.TestCase):
         top_markdown = render_markdown(top_briefing)
         top_html = render_html(top_briefing)
 
-        self.assertNotIn("크로스보더", top_telegram)
+        self.assertIn("크로스보더", top_telegram)
         self.assertNotIn("- 해외 |", top_telegram)
         self.assertIn(f"- 표시 섹션: {section}", top_markdown)
         self.assertIn(

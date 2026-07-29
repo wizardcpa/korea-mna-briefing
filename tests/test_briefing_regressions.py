@@ -379,7 +379,7 @@ class BriefingRegressionTest(unittest.TestCase):
         self.assertIn("지배력 확인 필요", text)
         self.assertIn("유사 보도 1건", text)
         self.assertEqual(text.count("https://example.com/onestore-"), 2)
-        self.assertNotIn("<b>[M&amp;A · 한국 연계 크로스보더]</b>", text)
+        self.assertNotIn("<b>[해외·크로스보더 M&amp;A]</b>", text)
 
     def test_canonical_deal_key_clusters_acquisition_title_variants(self) -> None:
         queries = load_queries()
@@ -680,7 +680,7 @@ class BriefingRegressionTest(unittest.TestCase):
 
         self.assertIn("유사 보도 2건", text)
         self.assertEqual(text.count("https://example.com/lotte-rental-"), 3)
-        self.assertEqual(text.count("<b>[M&amp;A · 한국 연계 크로스보더]</b>"), 1)
+        self.assertEqual(text.count("<b>[해외·크로스보더 M&amp;A]</b>"), 1)
         self.assertNotIn("<b>[경영권·규제 업데이트]</b>", text)
 
     def test_dart_stock_split_is_not_similar_to_share_acquisition(self) -> None:
@@ -816,8 +816,8 @@ class BriefingRegressionTest(unittest.TestCase):
 
         self.assertIn("유사 보도 3건", text)
         self.assertEqual(text.count("https://example.com/acuon-"), 4)
-        self.assertEqual(text.count("<b>[M&amp;A · 국내 거래]</b>"), 1)
-        self.assertNotIn("<b>[M&amp;A · 한국 연계 크로스보더]</b>", text)
+        self.assertEqual(text.count("<b>[국내 M&amp;A]</b>"), 1)
+        self.assertNotIn("<b>[해외·크로스보더 M&amp;A]</b>", text)
 
     def test_funding_and_strategic_investment_variants_are_clustered(self) -> None:
         queries = load_queries()
@@ -1224,7 +1224,7 @@ class BriefingRegressionTest(unittest.TestCase):
         briefing = Briefing(generated_at=datetime(2026, 7, 7, 8, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
 
-        ma_heading = "<b>[M&amp;A · 지역 확인 필요]</b>"
+        ma_heading = "<b>[국내 M&amp;A]</b>"
         startup_heading = "<b>[스타트업 자금조달]</b>"
         self.assertEqual(text.count(ma_heading), 1)
         self.assertLess(text.find("한빛테크, 알파솔루션 매각 추진"), text.find("피앤씨랩스 인수 완료"))
@@ -2087,8 +2087,8 @@ class BriefingRegressionTest(unittest.TestCase):
         briefing = Briefing(generated_at=datetime(2026, 7, 15, 8, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
 
-        self.assertEqual(text.count("<b>[M&amp;A · 지역 확인 필요]</b>"), 1)
-        self.assertEqual(text.count("<b>[M&amp;A · 한국 연계 크로스보더]</b>"), 1)
+        self.assertEqual(text.count("<b>[국내 M&amp;A]</b>"), 1)
+        self.assertEqual(text.count("<b>[해외·크로스보더 M&amp;A]</b>"), 1)
         self.assertNotIn("<b>[진행 중 딜/매각설]</b>", text)
         self.assertNotIn("<b>[확정 딜/공시]</b>", text)
         self.assertIn("예비입찰", text)
@@ -2117,7 +2117,7 @@ class BriefingRegressionTest(unittest.TestCase):
         classified = classify_item(item, load_queries())
 
         self.assertEqual(classified.stage, "진행 중 딜/매각설")
-        self.assertEqual(display_section(classified), "M&A · 지역 확인 필요")
+        self.assertEqual(display_section(classified), "M&A · 국내 거래")
         self.assertTrue(is_relevant(item, classified))
 
     def test_july_15_market_level_investment_commentary_is_not_strategic_investment(self) -> None:
@@ -2154,7 +2154,7 @@ class BriefingRegressionTest(unittest.TestCase):
         briefing = Briefing(generated_at=datetime(2026, 7, 15, 8, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
 
-        self.assertIn("<b>[M&amp;A · 국내 거래]</b>", text)
+        self.assertIn("<b>[국내 M&amp;A]</b>", text)
         self.assertIn("관련 공시 1건", text)
         self.assertIn("공시: 공개매수 신고", text)
         self.assertNotIn("<b>[공시 확인 필요]</b>", text)

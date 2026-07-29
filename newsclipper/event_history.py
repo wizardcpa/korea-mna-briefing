@@ -80,6 +80,34 @@ TRUSTED_DEAL_ACTIONS = {
 # observed, record_sent_events carries the original first/last-sent history
 # forward without making the old parser output authoritative again.
 LEGACY_EVENT_IDS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
+    "event:alias:sk실트론매각|acquisition": (
+        "event:ownership-transfer:7개월",
+        "event:ownership-transfer:sk실트론",
+    ),
+    "event:alias:cj제일제당전분당매각|acquisition": (
+        "event:article:cf67646c97c44b9f80ff0476",
+        "event:ownership-transfer:분할",
+    ),
+    "event:alias:토스토스페이먼츠합병|merger": (
+        "event:deal:비바리퍼블리카|채권|merger",
+        "event:article:184934c5ef8a83477d25b456",
+    ),
+    "event:alias:bnkjb합병|merger": (
+        "event:alias:bnkjb합병반대|shareholder-activism",
+        "event:deal:jb|지방금융|failed-deal",
+        "event:deal:bnk|jb|failed-deal",
+    ),
+    "event:alias:fifa월드컵자회사|strategic-stake": (
+        "event:ownership-transfer:fifa",
+        "event:ownership-transfer:민간",
+    ),
+    "event:alias:이지스두산타워|acquisition": (
+        "event:article:512e58dac748b8e7b225a131",
+    ),
+    "event:alias:알에프텍에코볼트합병|merger": (
+        "event:article:0a89bec311241f031afa149d",
+        "event:article:ae324cbc2319ae0b45387580",
+    ),
     "event:alias:삼성바이오폴리펩타이드|acquisition": (
         "event:ownership-transfer:인수와",
     ),
@@ -333,11 +361,16 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         headline_text = _normalize_material_text(item.title)
         text = _normalize_material_text(f"{item.title} {item.raw_snippet}")
         headline_status_facts = _status_facts(headline_text)
-        item_status_facts = (
+        if item.origin != "dart" and (
             headline_status_facts
-            if item.origin != "dart" and headline_status_facts
-            else _status_facts(text)
-        )
+            or classified.deal_status in {"process", "review", "rumor"}
+        ):
+            # A search snippet often recaps an older signed contract while the
+            # current headline only reports review, bidding, or negotiation.
+            # Do not promote that background phrase into a material update.
+            item_status_facts = headline_status_facts
+        else:
+            item_status_facts = _status_facts(text)
         current_state = _classified_current_state(classified, text)
         # A reaction can quote words such as "철회", "취소" or "중단"
         # without establishing that the transaction itself ended.  Treat the
