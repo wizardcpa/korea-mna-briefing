@@ -80,7 +80,51 @@ class TelegramReadabilityTest(unittest.TestCase):
         self.assertNotIn("섹터:", visible)
         self.assertNotIn("동일 거래", visible)
 
-    def test_primary_title_is_linked_without_publisher_name(self) -> None:
+    def test_ma_geography_is_presented_in_two_public_sections(self) -> None:
+        domestic_unknown = _classified(
+            "CJ제일제당, 전분당 사업 매각 추진",
+            "https://example.com/cj",
+            "연합뉴스",
+        )
+        foreign_unknown = _classified(
+            "FIFA, 월드컵 운영 자회사 지분 매각 추진",
+            "https://example.com/fifa",
+            "연합뉴스",
+        )
+        known_cross_border = _classified(
+            "한국 기업, 미국 자회사 매각",
+            "https://example.com/cross-border",
+            "연합뉴스",
+        )
+        for item in (domestic_unknown, foreign_unknown, known_cross_border):
+            item.event_type = "mna"
+            item.story_role = "transaction"
+        known_cross_border.geography = "cross_border"
+        briefing = Briefing(
+            generated_at=datetime(2026, 7, 29, 8, tzinfo=timezone.utc),
+            items=[domestic_unknown, foreign_unknown, known_cross_border],
+            top_items=[],
+        )
+
+        text = render_telegram(briefing)
+
+        self.assertEqual(text.count("<b>[국내 M&amp;A]</b>"), 1)
+        self.assertEqual(
+            text.count("<b>[해외·크로스보더 M&amp;A]</b>"),
+            1,
+        )
+        self.assertNotIn("지역 확인 필요", text)
+        self.assertNotIn("한국 연계 크로스보더", text)
+        self.assertNotIn("해외 거래", text)
+        domestic_section, cross_border_section = text.split(
+            "<b>[해외·크로스보더 M&amp;A]</b>",
+            1,
+        )
+        self.assertIn("CJ제일제당", domestic_section)
+        self.assertIn("FIFA", cross_border_section)
+        self.assertIn("미국 자회사", cross_border_section)
+
+    def test_primary_title_is_plain_text_with_compact_source_link(self) -> None:
         item = _classified(
             "맥쿼리 & 가비아, <공개매수> 추진",
             "https://news.example.com/story?a=1&b=2",
@@ -95,11 +139,16 @@ class TelegramReadabilityTest(unittest.TestCase):
         text = render_telegram(briefing)
         visible = _visible_text(text)
 
-        self.assertIn('<a href="https://news.example.com/story?a=1&amp;b=2">', text)
         self.assertIn(
-            "맥쿼리 &amp; 가비아, &lt;공개매수&gt; 추진</a>",
+            "1. [공개매수] 맥쿼리 &amp; 가비아, &lt;공개매수&gt; 추진",
             text,
         )
+        self.assertIn(
+            '<a href="https://news.example.com/story?a=1&amp;b=2">'
+            "원문 보기 ↗</a>",
+            text,
+        )
+        self.assertNotIn("추진</a>", text)
         self.assertIn("언론 보도", visible)
         self.assertNotIn("연합뉴스", visible)
         self.assertNotIn("출처", visible)
@@ -173,6 +222,7 @@ class TelegramReadabilityTest(unittest.TestCase):
 
         self.assertIn("가비아 공개매수", visible)
         self.assertIn("언론 보도", visible)
+        self.assertNotIn("원문 보기", visible)
         self.assertNotIn("의심 출처", visible)
         self.assertNotIn("<a href=", text)
         self.assertNotIn("javascript:", text)
@@ -192,7 +242,11 @@ class TelegramReadabilityTest(unittest.TestCase):
         text = render_telegram(briefing)
         visible = _visible_text(text)
 
-        self.assertIn('<a href="https://www.yna.co.kr/view/example">', text)
+        self.assertIn(
+            '<a href="https://www.yna.co.kr/view/example">원문 보기 ↗</a>',
+            text,
+        )
+        self.assertNotIn("가비아 공개매수</a>", text)
         self.assertIn("언론 보도", visible)
         self.assertNotIn("연합뉴스", visible)
         self.assertNotIn("yna.co.kr", visible)
@@ -214,9 +268,18 @@ class TelegramReadabilityTest(unittest.TestCase):
         visible = _visible_text(text)
         meta_lines = [line for line in visible.splitlines() if line.startswith("- ")]
 
-        self.assertIn('<a href="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=1">', text)
+        self.assertIn(
+            '<a href="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=1">'
+            "원문 보기 ↗</a>",
+            text,
+        )
+        self.assertNotIn("공개매수신고서</a>", text)
         self.assertTrue(
-            any(line == "- 공시" or line.endswith(" | 공시") for line in meta_lines)
+            any(
+                line == "- 공시 | 원문 보기 ↗"
+                or " | 공시 | 원문 보기 ↗" in line
+                for line in meta_lines
+            )
         )
         self.assertNotIn("OpenDART", visible)
 
@@ -542,13 +605,13 @@ class TelegramReadabilityTest(unittest.TestCase):
         )
 
         text = render_telegram(briefing)
-        self.assertIn("<b>[M&amp;A 거래]</b>\n1.", text)
+        self.assertIn("<b>[국내 M&amp;A]</b>\n1.", text)
 
         chunks = _split_message(text)
 
         self.assertEqual(len(chunks), 2)
         self.assertIn("M&amp;A 브리핑 · 2026.07.21 · 계속", chunks[1])
-        self.assertIn("<b>[M&amp;A 거래 · 계속]</b>", chunks[1])
+        self.assertIn("<b>[국내 M&amp;A · 계속]</b>", chunks[1])
         for position, chunk in enumerate(chunks, 1):
             self.assertLessEqual(
                 _visible_utf16_length(f"[{position}/{len(chunks)}]\n{chunk}"),

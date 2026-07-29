@@ -200,7 +200,7 @@ class July28CoreAndFilingSectionsTest(unittest.TestCase):
 
         self.assertEqual(display_section(filing), "주요 공시")
         self.assertIn("<b>[주요 공시]</b>", text)
-        self.assertNotIn("<b>[M&amp;A · 국내 거래]</b>", text)
+        self.assertNotIn("<b>[국내 M&amp;A]</b>", text)
 
     def test_spac_merger_news_and_dart_become_one_ipo_card(self) -> None:
         news = NewsItem(

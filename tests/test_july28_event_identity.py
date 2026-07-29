@@ -250,7 +250,7 @@ class July28EventIdentityTest(unittest.TestCase):
         self.assertEqual(len(clusters[0].items), 3)
         self.assertEqual(
             history_event_id(clusters[0]),
-            "event:ownership-transfer:sk실트론",
+            "event:alias:sk실트론매각|acquisition",
         )
         self.assertTrue(
             all(
@@ -580,7 +580,7 @@ class July28EventIdentityTest(unittest.TestCase):
         self.assertEqual(len(clusters[0].items), 4)
         self.assertEqual(
             history_event_id(clusters[0]),
-            "event:alias:bnkjb합병반대|shareholder-activism",
+            "event:alias:bnkjb합병|merger",
         )
 
     def test_bnk_jb_merger_announcement_is_not_opposition_alias(self) -> None:

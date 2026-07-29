@@ -1012,6 +1012,7 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
             "매각 완료",
             "잔금 완납",
             "대금 완납",
+            "품었",
         )
     ):
         return "확정 딜/공시", completed_tags
@@ -2064,6 +2065,9 @@ def _is_non_equity_debt_transaction(title: str) -> bool:
         "김치본드",
         "외화채",
         "회사채",
+        "무보증사채",
+        "사모사채",
+        "공모사채",
         "국채",
         "지방채",
         "금융채",
@@ -2135,7 +2139,9 @@ def _is_non_equity_debt_transaction(title: str) -> bool:
     # Debt issuance may finance a separately named acquisition; in that case
     # the acquisition remains the event rather than the security issuance.
     if re.search(
-        r"(?:회사채|외화채|채권|채무증권).{0,12}(?:발행|조달).{0,25}(?:인수|매각|합병)\s*(?:추진|계약|완료|결정)",
+        r"(?:회사채|무보증사채|사모사채|공모사채|외화채|채권|채무증권)"
+        r".{0,12}(?:발행|조달).{0,25}(?:인수|매각|합병)\s*"
+        r"(?:추진|계약|완료|결정)",
         debt_text,
     ):
         return False
@@ -2627,6 +2633,11 @@ def _confirmed_headline_transaction_tags(title: str) -> list[str]:
         "인수대금 완납",
     ]
     if any(term in lowered for term in acquisition_terms):
+        return ["인수"]
+    if (
+        "품었" in lowered
+        and any(term in lowered for term in ("인수", "매입", "거래", "지분"))
+    ):
         return ["인수"]
 
     sale_terms = [
