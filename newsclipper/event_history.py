@@ -88,6 +88,12 @@ LEGACY_EVENT_IDS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
         "event:article:cf67646c97c44b9f80ff0476",
         "event:ownership-transfer:분할",
     ),
+    "event:alias:sk하이닉스키옥시아지분관측|strategic-stake": (
+        "event:ownership-transfer:키옥시아",
+    ),
+    "event:alias:sk하이닉스키옥시아인수관측|acquisition": (
+        "event:deal:sk하이닉스|키옥시아|acquisition",
+    ),
     "event:alias:토스토스페이먼츠합병|merger": (
         "event:deal:비바리퍼블리카|채권|merger",
         "event:article:184934c5ef8a83477d25b456",

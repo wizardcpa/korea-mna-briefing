@@ -740,6 +740,8 @@ ALIAS_ACTION_OVERRIDES = {
     "우버딜리버리히어로": "acquisition",
     "테일러메이드매각": "acquisition",
     "한국앤컴퍼니렌터카검토": "acquisition",
+    "sk하이닉스키옥시아지분관측": "strategic-stake",
+    "sk하이닉스키옥시아인수관측": "acquisition",
     "bnkjb합병반대": "shareholder-activism",
     "롯데시티호텔매각": "acquisition",
     "sk실트론매각": "acquisition",
@@ -2391,6 +2393,11 @@ def _known_aliases(
         if item is not None
         else normalized
     )
+    sk_kioxia_alias = _sk_hynix_kioxia_observation_alias(
+        headline_normalized
+    )
+    if sk_kioxia_alias:
+        aliases.add(sk_kioxia_alias)
     if _is_sk_siltron_sale_issue(headline_normalized):
         aliases.add("sk실트론매각")
     if _is_cj_starch_sale_issue(headline_normalized):
@@ -3089,6 +3096,98 @@ def _is_sk_siltron_sale_issue(normalized_title: str) -> bool:
         term in normalized_title
         for term in ("매각", "인수", "매각협상", "지분매각")
     )
+
+
+def _sk_hynix_kioxia_observation_alias(
+    normalized_title: str,
+) -> str:
+    has_hynix = any(
+        term in normalized_title
+        for term in ("sk하이닉스", "에스케이하이닉스", "skhynix")
+    )
+    has_kioxia = any(
+        term in normalized_title
+        for term in ("키옥시아", "kioxia", "도시바메모리", "toshibamemory")
+    )
+    binding_terms = (
+        "본계약",
+        "계약체결",
+        "계약서명",
+        "인수계약",
+        "매각계약",
+        "합병계약",
+        "인수결정",
+        "매각결정",
+        "합병결정",
+        "지분처분결정",
+        "지분취득결정",
+        "공개매수결정",
+        "인수합의",
+        "매각합의",
+        "공식화",
+        "확정",
+        "거래성사",
+        "클로징",
+        "인수완료",
+        "매각완료",
+        "거래종결",
+        "우선협상",
+        "우협선정",
+        "본입찰",
+        "예비입찰",
+        "실사착수",
+        "실사돌입",
+        "양해각서",
+        "공시",
+    )
+    if (
+        not has_hynix
+        or not has_kioxia
+        or any(term in normalized_title for term in binding_terms)
+    ):
+        return ""
+
+    stake_observation = bool(
+        any(
+            term in normalized_title
+            for term in (
+                "매각이냐유지냐",
+                "유지냐매각이냐",
+                "처분이냐보유냐",
+                "보유냐처분이냐",
+                "지분향방",
+            )
+        )
+        or re.search(
+            r"(?:보유)?지분.{0,12}"
+            r"(?:매각설|매각가능성|매각관측|처분가능성|"
+            r"향방|거론|전망|관측|유력|여부)",
+            normalized_title,
+        )
+        or re.search(
+            r"(?:매각설|매각가능성|매각관측|처분가능성|"
+            r"거론|전망|관측|유력).{0,12}(?:보유)?지분",
+            normalized_title,
+        )
+    )
+    if stake_observation:
+        return "sk하이닉스키옥시아지분관측"
+
+    acquisition_observation = bool(
+        re.search(
+            r"(?:경영권)?인수(?:추진)?"
+            r"(?:설|가능성|관측|유력|전망|여부|물망|시사)",
+            normalized_title,
+        )
+        or re.search(
+            r"(?:설|가능성|관측|유력|전망|물망|시사).{0,10}"
+            r"(?:경영권)?인수",
+            normalized_title,
+        )
+    )
+    if acquisition_observation:
+        return "sk하이닉스키옥시아인수관측"
+    return ""
 
 
 def _is_cj_starch_sale_issue(normalized_title: str) -> bool:
