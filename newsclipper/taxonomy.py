@@ -363,6 +363,10 @@ FOREIGN_ACTOR_TERMS = (
     "cyera",
     "오아시스 시큐리티",
     "oasis security",
+    "키옥시아",
+    "kioxia",
+    "도시바메모리",
+    "toshiba memory",
     "해시키",
     "hashkey",
     "에이펙스",
@@ -610,22 +614,145 @@ def is_tentative_transaction_milestone(title: str) -> bool:
     """Return whether a milestone phrase is explicitly qualified as not final."""
 
     compact = _compact(title)
-    milestone = (
+    strong_milestone = (
         r"(?:거래\s*종결|"
-        r"(?:인수|매각|합병)\s*"
+        r"(?:인수|매각|합병|공개매수)\s*"
         r"(?:계약(?:\s*체결)?|결정|완료|종결)|"
         r"계약\s*체결|주식양수도\s*계약)"
     )
-    qualifier = (
+    finality_qualifier = (
         r"(?:검토|추진|예정|계획|가능성|전망|목표|임박|"
-        r"앞두|예상|관측|시사|유력|가시화|눈앞|물망)"
+        r"앞두|예상|관측|시사|유력|가시화|눈앞|물망|"
+        r"거론|이냐|일까|되나|할까|여부)"
     )
-    return bool(
+    speculative_qualifier = (
+        r"(?:예정|계획|가능성|전망|목표|임박|"
+        r"앞두|예상|관측|시사|유력|가시화|눈앞|물망|"
+        r"거론|이냐|일까|되나|할까|여부)"
+    )
+    qualified_milestone = bool(
         re.search(
-            rf"{milestone}\s*(?:을|를|이|가|은|는|할|될)?\s*{qualifier}",
+            rf"{strong_milestone}\s*"
+            rf"(?:을|를|이|가|은|는|할|될)?\s*{finality_qualifier}",
             compact,
         )
     )
+    qualified_action = bool(
+        re.search(
+            rf"(?:인수|매각|합병|공개매수)\s*"
+            rf"(?:검토|추진|실시)?\s*"
+            rf"(?:을|를|이|가|은|는|할|될)?\s*{speculative_qualifier}",
+            compact,
+        )
+    )
+    process_milestone = (
+        r"(?:(?:본입찰|예비입찰)(?:\s*(?:참여|불참))?|"
+        r"우선협상대상자(?:\s*선정)?|우협\s*선정|"
+        r"실사(?:\s*착수|\s*돌입)|"
+        r"매각\s*주관사(?:\s*선정)?)"
+    )
+    process_speculative_qualifier = (
+        r"(?:가능성?|전망|예상|관측|유력|물망|거론|"
+        r"여부|일까|되나|할까)"
+    )
+    qualified_process_milestone = bool(
+        re.search(
+            rf"{process_milestone}\s*"
+            rf"(?:을|를|이|가|은|는|할|될)?\s*"
+            rf"{process_speculative_qualifier}",
+            compact,
+        )
+    )
+    return (
+        qualified_milestone
+        or qualified_action
+        or qualified_process_milestone
+    )
+
+
+def is_hypothetical_regulatory_analysis(title: str) -> bool:
+    """Return whether regulatory wording describes a scenario, not a ruling."""
+
+    compact = _compact(title)
+    if not any(
+        term in compact
+        for term in ("공정위", "기업결합", "반독점", "승인", "심사", "통과")
+    ):
+        return False
+
+    tentative_outcome = (
+        r"(?:가능성?|유력|전망|예상|관측|확실시|예정|계획|임박|듯|무난|"
+        r"무리\s*없|점쳐|기대|여부|될까|할까)"
+    )
+    outcome = (
+        r"(?:조건부\s*)?"
+        r"(?:승인|불허|제동|기각|(?:심사|문턱)\s*통과)"
+    )
+    decisive_suffix = (
+        r"(?:결정|확정|발표|통보|의결|완료|유지|했다|됐다|나왔다)"
+    )
+    post_outcome_tentative = (
+        rf"(?:[,·:;…-]\s*)?(?:은|는|이|가|도)?\s*"
+        rf"(?:[?？]|{tentative_outcome}|가능할까|"
+        r"(?:될|할)\s*(?:가능성?|전망|듯|까))"
+    )
+    if re.search(
+        rf"(?:승인|불허|제동|기각)\s*{decisive_suffix}"
+        rf"(?!\s*{post_outcome_tentative})",
+        compact,
+    ):
+        # An explicit ruling later in a mixed headline overrides an earlier
+        # forecast or question about the same review.
+        return False
+
+    conditional_transaction = bool(
+        re.search(
+            r"(?:인수|매각|합병)\s*(?:"
+            r"시(?=\s|,|공정위|기업결합|승인|통과|규제|심사|$)|"
+            r"할\s*경우|한다면|하면|(?:할\s*)?(?:때|땐)|"
+            r"전제(?:로|하면))",
+            compact,
+        )
+    )
+    immediate_tentative_outcome = bool(
+        re.search(
+            rf"{outcome}\s*{post_outcome_tentative}",
+            compact,
+        )
+        or re.search(
+            rf"{outcome}\s*(?:[,·:;…-]\s*)?[?？]",
+            compact,
+        )
+    )
+    if conditional_transaction or immediate_tentative_outcome:
+        return True
+
+    decisive_outcome = (
+        r"(?:조건부\s*)?(?:기업결합\s*)?(?:인수\s*|합병\s*)?"
+        r"(?:승인|불허|제동|기각)"
+        rf"(?!\s*{decisive_suffix})"
+        rf"(?!\s*{post_outcome_tentative})"
+    )
+    if re.search(decisive_outcome, compact):
+        # A real outcome remains authoritative even when a later clause asks
+        # about integration, an appeal, or the closing outlook.
+        return False
+
+    outcome_local_tentative = bool(
+        re.search(
+            rf"{outcome}.{{0,10}}{tentative_outcome}",
+            compact,
+        )
+        or re.search(
+            rf"{tentative_outcome}.{{0,10}}{outcome}",
+            compact,
+        )
+        or re.search(
+            rf"{outcome}.{{0,10}}[?？]",
+            compact,
+        )
+    )
+    return outcome_local_tentative
 
 
 def infer_deal_status(title: str, stage: str) -> str:
@@ -665,6 +792,17 @@ def infer_deal_status(title: str, stage: str) -> str:
         )
     ):
         return STATUS_SIGNED
+    if not is_tentative_transaction_milestone(title) and any(
+        term in compact
+        for term in (
+            "인수 결정",
+            "매각 결정",
+            "공개매수 결정",
+            "지분 인수 결정",
+            "지분 매각 결정",
+        )
+    ):
+        return STATUS_ANNOUNCED
     if stage == "공정위/규제":
         return STATUS_REGULATORY
     if re.search(
@@ -683,11 +821,33 @@ def infer_deal_status(title: str, stage: str) -> str:
     ):
         return STATUS_RUMOR
     if stage == "진행 중 딜/매각설":
+        if is_tentative_transaction_milestone(title):
+            return STATUS_RUMOR
         if any(term in compact for term in ("검토", "저울질", "논의", "타진")):
             return STATUS_REVIEW
         if any(
             term in compact
-            for term in ("가능성", "거론", "전망", "관측")
+            for term in (
+                "본입찰",
+                "예비입찰",
+                "우선협상대상자",
+                "우협 선정",
+                "실사 착수",
+                "실사 돌입",
+                "매각 주관사",
+                "공개매각",
+                "매각 추진",
+                "인수 추진",
+                "공개매수 추진",
+            )
+        ):
+            return STATUS_PROCESS
+        if re.search(
+            r"(?:인수|매각|합병|경영권|공개매수).{0,12}"
+            r"(?:가능성|거론|전망|관측|유력|물망|시사|여부|일까|되나|할까)"
+            r"|(?:가능성|거론|전망|관측|유력|물망|시사).{0,12}"
+            r"(?:인수|매각|합병|경영권|공개매수)",
+            compact,
         ):
             return STATUS_RUMOR
         return STATUS_PROCESS

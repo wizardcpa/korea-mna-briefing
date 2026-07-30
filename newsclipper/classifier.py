@@ -21,6 +21,7 @@ from newsclipper.taxonomy import (
     ROLE_POLICY,
     ROLE_ROUNDUP,
     ROLE_SERVICE,
+    STATUS_RUMOR,
     infer_editorial_taxonomy,
     is_concrete_corporate_governance_event,
     is_concrete_equity_transaction,
@@ -710,6 +711,15 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
     if taxonomy.event_type == EVENT_NON_DEAL:
         score = 0
         confidence = "낮음"
+    elif taxonomy.deal_status == STATUS_RUMOR:
+        # A concrete named rumor remains useful market intelligence, but it
+        # must rank below reported process milestones and never look confirmed.
+        if not any(
+            tag in risk_tags
+            for tag in ("검토", "가능성", "루머", "관측", "거론")
+        ):
+            score = max(0, score - 12)
+        confidence = "낮음"
     elif (
         taxonomy.event_type == EVENT_MINORITY_EQUITY
         and taxonomy.control_effect == CONTROL_NON_CONTROL
@@ -1218,7 +1228,10 @@ def _score_item(item: NewsItem, stage: str, risk_tags: list[str]) -> int:
         score += 2
     if "단독" in risk_tags:
         score += 5
-    if any(tag in risk_tags for tag in ["검토", "가능성", "루머"]):
+    if any(
+        tag in risk_tags
+        for tag in ["검토", "가능성", "루머", "관측", "거론"]
+    ):
         score -= 12
     if _has_failed_deal_signal(text):
         score -= 18

@@ -44,6 +44,7 @@ from newsclipper.taxonomy import (
     effective_event_type,
     effective_geography,
     effective_story_role,
+    is_hypothetical_regulatory_analysis,
     is_tentative_transaction_milestone,
 )
 
@@ -1792,6 +1793,11 @@ def _telegram_stage_parts(
         if item.investor_type == "corporate":
             parts.append("SI")
     elif effective_event_type(item) == EVENT_MNA:
+        if item.deal_status == "rumor":
+            rumor_context = _rumor_transaction_context_label(item)
+            if rumor_context:
+                parts.append(rumor_context)
+            return parts
         is_preliminary = item.deal_status in {
             "rumor",
             "review",
@@ -1889,11 +1895,34 @@ def _has_explicit_taxonomy(item: ClassifiedItem) -> bool:
 
 def _regulatory_status_label(item: ClassifiedItem) -> str:
     title = item.item.title.lower()
-    if any(term in title for term in ["불허", "제동", "기각"]):
+    if is_hypothetical_regulatory_analysis(item.item.title):
+        return "규제 관측"
+    if "불허" in title:
         return "기업결합 불허"
+    if "제동" in title:
+        return "규제 제동"
+    if "기각" in title:
+        return "규제 결정"
     if "조건부" in title and "승인" in title:
         return "조건부 승인"
-    if any(term in title for term in ["승인", "통과"]):
+    if (
+        "기업결합 승인" in title
+        or re.search(
+            r"(?:인수|합병)\s*(?:조건부\s*)?승인"
+            r"(?:$|[\s,.…]|발표|통보|의결)",
+            title,
+        )
+        or re.search(
+            r"승인\s*(?:결정|확정|발표|통보|의결|했다|됐다|완료|유지)",
+            title,
+        )
+        or re.search(
+            r"(?:심사|문턱)\s*통과"
+            r"(?!\s*(?:할|될)?\s*(?:듯|가능|유력|전망|예상|관측|"
+            r"확실시|무난|무리\s*없|점쳐|기대|여부|할까|될까))",
+            title,
+        )
+    ):
         return "기업결합 승인"
     return "기업결합 심사"
 
@@ -2485,6 +2514,8 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
         if "합병" in title:
             return "합병설 부인"
         return "거래설 부인"
+    if item.deal_status == "rumor":
+        return "관측"
     if "매각" in title and any(
         term in title for term in ("저울질", "매각 검토", "매각을 검토")
     ):
@@ -2574,6 +2605,57 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
     if item.stage == "진행 중 딜/매각설":
         return "진행 중"
     return "확정"
+
+
+def _rumor_transaction_context_label(item: ClassifiedItem) -> str:
+    """Describe the transaction scenario without presenting it as a fact."""
+
+    title = item.item.title.lower()
+    compact = re.sub(r"\s+", "", title)
+    if any(
+        term in compact
+        for term in (
+            "매각이냐유지냐",
+            "유지냐매각이냐",
+            "처분이냐보유냐",
+            "보유냐처분이냐",
+            "팔까말까",
+        )
+    ):
+        return "지분 향방 관측" if "지분" in title else "거래 향방 관측"
+    if "본입찰" in title:
+        if "불참" in title:
+            return "본입찰 불참 가능성"
+        if "참여" in title:
+            return "본입찰 참여 가능성"
+        return "본입찰 가능성"
+    if "예비입찰" in title:
+        if "불참" in title:
+            return "예비입찰 불참 가능성"
+        if "참여" in title:
+            return "예비입찰 참여 가능성"
+        return "예비입찰 가능성"
+    if any(term in title for term in ("우선협상대상자", "우협")):
+        return "우선협상 가능성"
+    if "실사" in title and any(term in title for term in ("착수", "돌입")):
+        return "실사 착수 가능성"
+    if "공개매수" in title:
+        return "공개매수 가능성"
+    if "경영권" in title and "인수" in title:
+        return "경영권 인수 가능성"
+    if "경영권" in title and "매각" in title:
+        return "경영권 매각 가능성"
+    if "지분" in title and "매각" in title:
+        return "지분 매각 가능성"
+    if "지분" in title and any(term in title for term in ("인수", "취득", "매입")):
+        return "지분 인수 가능성"
+    if "합병" in title:
+        return "합병 가능성"
+    if "매각" in title:
+        return "매각 가능성"
+    if "인수" in title:
+        return "인수 가능성"
+    return "거래 가능성"
 
 
 def _display_section(item: ClassifiedItem) -> str:
