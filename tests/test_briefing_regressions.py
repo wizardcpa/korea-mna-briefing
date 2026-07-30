@@ -60,6 +60,7 @@ class BriefingRegressionTest(unittest.TestCase):
                 source="example.com",
                 raw_snippet="공정위가 대한항공과 아시아나항공 기업결합을 조건부 승인했다.",
                 origin="naver_news",
+                metadata={"geography": "domestic"},
             ),
             NewsItem(
                 title="대한항공·아시아나 기업결합 승인…공정위 조건 달았다",
@@ -67,6 +68,7 @@ class BriefingRegressionTest(unittest.TestCase):
                 source="example2.com",
                 raw_snippet="대한항공과 아시아나항공의 기업결합 승인 소식이다.",
                 origin="naver_news",
+                metadata={"geography": "domestic"},
             ),
             NewsItem(
                 title="공정위, 한빛산업의 푸드링크 인수 기업결합 심사 착수",
@@ -74,6 +76,7 @@ class BriefingRegressionTest(unittest.TestCase):
                 source="example3.com",
                 raw_snippet="다른 인수 건에 대한 기업결합 심사 착수 기사다.",
                 origin="naver_news",
+                metadata={"geography": "domestic"},
             ),
         ]
         classified = [classify_item(item, queries) for item in news]
@@ -645,7 +648,7 @@ class BriefingRegressionTest(unittest.TestCase):
 
         self.assertIn("유사 보도 1건", text)
         self.assertEqual(text.count("https://example.com/twelvelabs-"), 2)
-        self.assertIn("<b>[스타트업 자금조달]</b>", text)
+        self.assertIn("<b>[스타트업·IPO]</b>", text)
         self.assertNotIn("<b>[국내 M&amp;A 핵심]</b>", text)
         self.assertNotIn("<b>[IPO·자본시장]</b>", text)
 
@@ -680,7 +683,7 @@ class BriefingRegressionTest(unittest.TestCase):
 
         self.assertIn("유사 보도 2건", text)
         self.assertEqual(text.count("https://example.com/lotte-rental-"), 3)
-        self.assertEqual(text.count("<b>[해외·크로스보더 M&amp;A]</b>"), 1)
+        self.assertEqual(text.count("<b>[한국 연계 크로스보더]</b>"), 1)
         self.assertNotIn("<b>[경영권·규제 업데이트]</b>", text)
 
     def test_dart_stock_split_is_not_similar_to_share_acquisition(self) -> None:
@@ -1190,7 +1193,8 @@ class BriefingRegressionTest(unittest.TestCase):
         self.assertEqual({item.stage for item in classified}, {"공정위/규제"})
         briefing = Briefing(generated_at=datetime(2026, 7, 7, 8, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
-        self.assertIn("<b>[경영권·규제 업데이트]</b>", text)
+        self.assertIn("<b>[국내 M&amp;A]</b>", text)
+        self.assertNotIn("<b>[지배구조·승계·제도]</b>", text)
         self.assertIn("[기업결합 심사]", text)
         self.assertNotIn("<b>[확정 딜/공시]</b>", text)
         self.assertIn("유사 보도 1건", text)
@@ -1204,6 +1208,7 @@ class BriefingRegressionTest(unittest.TestCase):
                 source="example.com",
                 raw_snippet="한빛테크가 알파솔루션 매각을 추진한다.",
                 origin="naver_news",
+                metadata={"geography": "domestic"},
             ),
             NewsItem(
                 title="피앤씨랩스 인수 완료…거래 종결",
@@ -1211,6 +1216,7 @@ class BriefingRegressionTest(unittest.TestCase):
                 source="example.com",
                 raw_snippet="MJM인베스트먼트가 피앤씨랩스 인수를 완료했다.",
                 origin="naver_news",
+                metadata={"geography": "domestic"},
             ),
             NewsItem(
                 title="한빛AI, 시리즈A 100억 투자 유치",
@@ -1225,7 +1231,7 @@ class BriefingRegressionTest(unittest.TestCase):
         text = render_telegram(briefing)
 
         ma_heading = "<b>[국내 M&amp;A]</b>"
-        startup_heading = "<b>[스타트업 자금조달]</b>"
+        startup_heading = "<b>[스타트업·IPO]</b>"
         self.assertEqual(text.count(ma_heading), 1)
         self.assertLess(text.find("한빛테크, 알파솔루션 매각 추진"), text.find("피앤씨랩스 인수 완료"))
         self.assertIn(startup_heading, text)
@@ -2088,7 +2094,7 @@ class BriefingRegressionTest(unittest.TestCase):
         text = render_telegram(briefing)
 
         self.assertEqual(text.count("<b>[국내 M&amp;A]</b>"), 1)
-        self.assertEqual(text.count("<b>[해외·크로스보더 M&amp;A]</b>"), 1)
+        self.assertEqual(text.count("<b>[한국 연계 크로스보더]</b>"), 1)
         self.assertNotIn("<b>[진행 중 딜/매각설]</b>", text)
         self.assertNotIn("<b>[확정 딜/공시]</b>", text)
         self.assertIn("예비입찰", text)

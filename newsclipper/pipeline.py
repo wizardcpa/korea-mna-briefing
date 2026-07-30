@@ -20,6 +20,7 @@ from newsclipper.preflight import coalesce_history_event_clusters, run_daily_pre
 from newsclipper.renderers import (
     MA_DOMESTIC_SECTION,
     display_cluster_section,
+    filter_telegram_delivery_clusters,
     write_outputs,
 )
 from newsclipper.sample_data import sample_items
@@ -73,24 +74,33 @@ def run_pipeline(
         supporting_dart_merges
     )
     preflight_diagnostics["delivery_card_count"] = len(delivery_clusters)
+    telegram_delivery_clusters = filter_telegram_delivery_clusters(
+        delivery_clusters
+    )
+    preflight_diagnostics["telegram_eligible_card_count"] = len(
+        telegram_delivery_clusters
+    )
+    preflight_diagnostics["telegram_policy_excluded_count"] = (
+        len(delivery_clusters) - len(telegram_delivery_clusters)
+    )
     source_statuses["preflight"] = preflight_diagnostics
 
     display_event_ids: list[str] | None = None
     event_statuses: dict[str, str] = {}
     event_facts: dict[str, list[str]] = {}
     event_fact_deltas: dict[str, list[str]] = {}
-    top_clusters = delivery_clusters
+    top_clusters = telegram_delivery_clusters
     if event_ledger_path is not None:
         display_event_ids, event_statuses, event_facts = evaluate_event_history(
             relevant,
             event_ledger_path,
-            clusters=delivery_clusters,
+            clusters=telegram_delivery_clusters,
             fact_deltas=event_fact_deltas,
         )
         visible = set(display_event_ids)
         top_clusters = [
             cluster
-            for cluster in delivery_clusters
+            for cluster in telegram_delivery_clusters
             if history_event_id(cluster) in visible
         ]
 

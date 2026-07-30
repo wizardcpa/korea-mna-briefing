@@ -16,6 +16,7 @@ from newsclipper.issues import (
     IssueCluster,
     canonical_company_name,
     entity_identity_context,
+    event_representative_sort_key,
     issue_debug,
 )
 from newsclipper.item_quality import representative_sort_key
@@ -54,11 +55,14 @@ MA_CROSS_BORDER_SECTION = "M&A · 한국 연계 크로스보더"
 MA_GLOBAL_SECTION = "M&A · 해외 거래"
 MA_UNKNOWN_GEOGRAPHY_SECTION = "M&A · 지역 확인 필요"
 TELEGRAM_MA_DOMESTIC_SECTION = "국내 M&A"
-TELEGRAM_MA_CROSS_BORDER_SECTION = "해외·크로스보더 M&A"
+TELEGRAM_MA_CROSS_BORDER_SECTION = "한국 연계 크로스보더"
+TELEGRAM_MA_GLOBAL_SECTION = "해외 주요 딜"
 MINORITY_EQUITY_SECTION = "지분투자"
 STARTUP_FUNDING_SECTION = "스타트업 자금조달"
 IPO_SECTION = "IPO·자본시장"
 REGULATORY_GOVERNANCE_SECTION = "경영권·규제 업데이트"
+TELEGRAM_STARTUP_IPO_SECTION = "스타트업·IPO"
+TELEGRAM_GOVERNANCE_SECTION = "지배구조·승계·제도"
 DART_SECTION = "주요 공시"
 CORE_SECTION_TITLE = "국내 M&A 핵심"
 # Backward-compatible import aliases. These names were previously both stage
@@ -83,29 +87,38 @@ SECTION_ORDER = [
 TELEGRAM_SECTION_ORDER = [
     TELEGRAM_MA_DOMESTIC_SECTION,
     TELEGRAM_MA_CROSS_BORDER_SECTION,
+    TELEGRAM_MA_GLOBAL_SECTION,
     MA_TRANSACTION_SECTION,
     MINORITY_EQUITY_SECTION,
-    STARTUP_FUNDING_SECTION,
-    IPO_SECTION,
-    REGULATORY_GOVERNANCE_SECTION,
+    TELEGRAM_STARTUP_IPO_SECTION,
+    TELEGRAM_GOVERNANCE_SECTION,
     "확인 필요",
     DART_SECTION,
 ]
 KST = timezone(timedelta(hours=9))
 TELEGRAM_SECTION_LIMITS = {
     TELEGRAM_MA_DOMESTIC_SECTION: 15,
-    # This combines the previous Korea-linked, foreign, and unresolved
-    # geography buckets.  Keep their aggregate capacity so the simpler
-    # presentation does not silently remove otherwise valid transactions.
-    TELEGRAM_MA_CROSS_BORDER_SECTION: 18,
+    TELEGRAM_MA_CROSS_BORDER_SECTION: 12,
+    TELEGRAM_MA_GLOBAL_SECTION: 3,
     MA_TRANSACTION_SECTION: 15,
     MINORITY_EQUITY_SECTION: 5,
-    STARTUP_FUNDING_SECTION: 6,
-    IPO_SECTION: 6,
-    REGULATORY_GOVERNANCE_SECTION: 4,
+    TELEGRAM_STARTUP_IPO_SECTION: 6,
+    TELEGRAM_GOVERNANCE_SECTION: 4,
     "확인 필요": 3,
     DART_SECTION: 8,
 }
+OVERSEAS_MAJOR_DEAL_LIMIT = 3
+OVERSEAS_MAJOR_DEAL_MIN_WON = 1_000_000_000_000
+OVERSEAS_MAJOR_DEAL_MIN_USD = 1_000_000_000
+HEADLINE_AMOUNT_BOUNDARY_RE = re.compile(
+    r"\d+(?:\.\d+)?\s*조(?:\s*\d+(?:\.\d+)?\s*억)?\s*(?:원)?"
+    r"|\d+(?:\.\d+)?\s*억\s*(?:원|(?:미\s*)?달러)"
+    r"|\d+(?:\.\d+)?\s*만\s*(?:원|(?:미\s*)?달러)"
+    r"|\d+(?:\.\d+)?\s*(?:미\s*)?달러"
+    r"|(?:us)?\$\s*\d+(?:\.\d+)?\s*"
+    r"(?:billion|bn|million|mn|b|m)\b",
+    flags=re.IGNORECASE,
+)
 TELEGRAM_SIMILAR_LINK_LIMIT = 3
 TELEGRAM_RELATED_COMPANY_LIMIT = 2
 TELEGRAM_MAX_LINK_URL_LENGTH = 1800
@@ -1182,13 +1195,14 @@ def _visible_telegram_clusters(
     for audit and troubleshooting.
     """
 
+    eligible_clusters = filter_telegram_delivery_clusters(clusters)
     if briefing.display_event_ids is None:
-        return clusters
+        return eligible_clusters
 
     visible_ids = set(briefing.display_event_ids)
     grouped: dict[str, list[ClassifiedItem]] = {}
     order: list[str] = []
-    for cluster in clusters:
+    for cluster in eligible_clusters:
         event_id = history_event_id(cluster)
         if event_id not in visible_ids:
             continue
@@ -1201,9 +1215,58 @@ def _visible_telegram_clusters(
     result: list[IssueCluster] = []
     for event_id in order:
         members = grouped[event_id]
-        representative = max(members, key=_cluster_item_sort_key)
+        representative = max(members, key=event_representative_sort_key)
         result.append(IssueCluster(key=event_id, representative=representative, items=members))
     return result
+
+
+def filter_telegram_delivery_clusters(
+    clusters: list[IssueCluster],
+) -> list[IssueCluster]:
+    """Apply reader-facing eligibility before event-history evaluation.
+
+    Korea-linked transactions retain the full briefing coverage. Purely
+    foreign transactions are shown only when a current headline states a
+    material value, and unresolved M&A geography is not guessed as domestic.
+    The input list remains the audit source used by JSON/HTML.
+    """
+
+    retained_ids: set[int] = set()
+    foreign_candidates: list[tuple[float, IssueCluster]] = []
+    for cluster in clusters:
+        primary = _cluster_primary_item(cluster)
+        if not _has_explicit_taxonomy(primary):
+            retained_ids.add(id(cluster))
+            continue
+        event_type = effective_event_type(primary)
+        if event_type not in {EVENT_MNA, EVENT_MINORITY_EQUITY}:
+            retained_ids.add(id(cluster))
+            continue
+
+        geography = _telegram_best_fit_geography(cluster)
+        if geography == GEO_UNKNOWN and event_type == EVENT_MNA:
+            continue
+        if geography != GEO_FOREIGN:
+            retained_ids.add(id(cluster))
+            continue
+
+        materiality = _overseas_major_deal_materiality(cluster)
+        if materiality is not None:
+            foreign_candidates.append((materiality, cluster))
+
+    foreign_candidates.sort(
+        key=lambda value: (value[0], _cluster_sort_key(value[1])),
+        reverse=True,
+    )
+    selected_foreign_ids = {
+        id(cluster)
+        for _materiality, cluster in foreign_candidates[:OVERSEAS_MAJOR_DEAL_LIMIT]
+    }
+    return [
+        cluster
+        for cluster in clusters
+        if id(cluster) in selected_foreign_ids or id(cluster) in retained_ids
+    ]
 
 
 def _top_issue_clusters(top_items: list[ClassifiedItem], all_clusters: list[IssueCluster]) -> list[IssueCluster]:
@@ -1327,11 +1390,6 @@ def _cluster_display_section(cluster: IssueCluster) -> str:
         return DART_SECTION
     primary = _cluster_primary_item(cluster)
     section = _display_section(primary)
-    if any(effective_story_role(item) == ROLE_REGULATORY for item in cluster.items) and not any(
-        effective_story_role(item) in {"transaction", "status_update"}
-        for item in cluster.items
-    ):
-        return REGULATORY_GOVERNANCE_SECTION
     if not _has_explicit_taxonomy(primary) or effective_event_type(primary) != EVENT_MNA:
         return section
     geography = _cluster_geography(cluster)
@@ -1345,14 +1403,22 @@ def _cluster_display_section(cluster: IssueCluster) -> str:
 
 
 def _telegram_public_section(cluster: IssueCluster) -> str:
-    """Collapse M&A geography into two reader-facing Telegram sections.
-
-    The detailed taxonomy remains available in JSON/HTML for diagnostics.  A
-    geography marked ``unknown`` is best-fit for presentation rather than
-    exposed as a third, low-confidence reader-facing bucket.
-    """
+    """Map stable internal taxonomy to simpler reader-facing sections."""
 
     internal_section = _cluster_display_section(cluster)
+    if internal_section in {STARTUP_FUNDING_SECTION, IPO_SECTION}:
+        return TELEGRAM_STARTUP_IPO_SECTION
+    if internal_section == REGULATORY_GOVERNANCE_SECTION:
+        return TELEGRAM_GOVERNANCE_SECTION
+
+    primary = _cluster_primary_item(cluster)
+    geography = _telegram_best_fit_geography(cluster)
+    if (
+        internal_section == MINORITY_EQUITY_SECTION
+        and geography == GEO_FOREIGN
+        and _overseas_major_deal_materiality(cluster) is not None
+    ):
+        return TELEGRAM_MA_GLOBAL_SECTION
     if internal_section not in {
         MA_DOMESTIC_SECTION,
         MA_CROSS_BORDER_SECTION,
@@ -1361,10 +1427,15 @@ def _telegram_public_section(cluster: IssueCluster) -> str:
         MA_TRANSACTION_SECTION,
     }:
         return internal_section
-    geography = _telegram_best_fit_geography(cluster)
     if geography == GEO_DOMESTIC:
         return TELEGRAM_MA_DOMESTIC_SECTION
-    return TELEGRAM_MA_CROSS_BORDER_SECTION
+    if geography in {GEO_INBOUND, GEO_OUTBOUND, GEO_CROSS_BORDER}:
+        return TELEGRAM_MA_CROSS_BORDER_SECTION
+    if geography == GEO_FOREIGN:
+        return TELEGRAM_MA_GLOBAL_SECTION
+    if not _has_explicit_taxonomy(primary):
+        return TELEGRAM_MA_DOMESTIC_SECTION
+    return "확인 필요"
 
 
 def _telegram_best_fit_geography(cluster: IssueCluster) -> str:
@@ -1403,10 +1474,167 @@ def _telegram_best_fit_geography(cluster: IssueCluster) -> str:
         return GEO_CROSS_BORDER
     if has_foreign_evidence:
         return GEO_FOREIGN
-    # The collection is Korea-focused.  When no foreign party evidence exists,
-    # a remaining M&A card is more usefully presented as domestic while its
-    # stored geography stays unknown for internal follow-up.
-    return GEO_DOMESTIC
+    return GEO_UNKNOWN
+
+
+def _overseas_major_deal_materiality(cluster: IssueCluster) -> float | None:
+    """Return a comparable headline-only materiality score when eligible.
+
+    Search snippets often repeat an older, larger transaction. Restricting the
+    test to current headlines prevents that background amount from promoting a
+    smaller or undisclosed deal.
+    """
+
+    values: list[float] = []
+    for member in cluster.items:
+        won_value, usd_value = _headline_transaction_values(member.item.title)
+        if won_value >= OVERSEAS_MAJOR_DEAL_MIN_WON:
+            values.append(won_value)
+        if usd_value >= OVERSEAS_MAJOR_DEAL_MIN_USD:
+            values.append(usd_value * 1_400)
+    return max(values) if values else None
+
+
+def _headline_transaction_values(title: str) -> tuple[float, float]:
+    lowered = title.lower().replace(",", "")
+    won_value = 0.0
+    usd_value = 0.0
+
+    compound_won = re.finditer(
+        r"(?P<trillion>\d+(?:\.\d+)?)\s*조"
+        r"(?:\s*(?P<hundred_million>\d+(?:\.\d+)?)\s*억)?"
+        r"\s*(?:원)?(?=\s|에|대|규모|[.…,:;!?)]|$)",
+        lowered,
+    )
+    for match in compound_won:
+        if not _amount_is_transaction_value(lowered, match.start(), match.end()):
+            continue
+        won_value = max(
+            won_value,
+            float(match.group("trillion")) * 1_000_000_000_000
+            + float(match.group("hundred_million") or 0) * 100_000_000,
+        )
+    for match in re.finditer(
+        r"(?P<value>\d+(?:\.\d+)?)\s*억\s*(?:원)?"
+        r"(?=\s|에|대|규모|[.…,:;!?)]|$)",
+        lowered,
+    ):
+        if not _amount_is_transaction_value(lowered, match.start(), match.end()):
+            continue
+        won_value = max(won_value, float(match.group("value")) * 100_000_000)
+
+    korean_usd_units = {"조": 1_000_000_000_000, "억": 100_000_000, "만": 10_000}
+    for match in re.finditer(
+        r"(?P<value>\d+(?:\.\d+)?)\s*(?P<unit>조|억|만)?\s*(?:미\s*)?달러",
+        lowered,
+    ):
+        if not _amount_is_transaction_value(lowered, match.start(), match.end()):
+            continue
+        usd_value = max(
+            usd_value,
+            float(match.group("value"))
+            * korean_usd_units.get(match.group("unit") or "", 1),
+        )
+    for match in re.finditer(
+        r"(?:us)?\$\s*(?P<value>\d+(?:\.\d+)?)\s*"
+        r"(?P<unit>billion|bn|million|mn|b|m)\b",
+        lowered,
+    ):
+        if not _amount_is_transaction_value(lowered, match.start(), match.end()):
+            continue
+        unit = match.group("unit")
+        multiplier = 1_000_000_000 if unit in {"billion", "bn", "b"} else 1_000_000
+        usd_value = max(usd_value, float(match.group("value")) * multiplier)
+    return won_value, usd_value
+
+
+def _amount_is_transaction_value(
+    title: str,
+    start: int,
+    end: int,
+) -> bool:
+    amount_spans = [
+        match.span()
+        for match in HEADLINE_AMOUNT_BOUNDARY_RE.finditer(title)
+    ]
+    previous_end = max(
+        (
+            span_end
+            for span_start, span_end in amount_spans
+            if span_end <= start
+        ),
+        default=0,
+    )
+    next_start = min(
+        (
+            span_start
+            for span_start, span_end in amount_spans
+            if span_start >= end
+        ),
+        default=len(title),
+    )
+    left_scope = title[max(previous_end, start - 64) : start]
+    right_scope = title[end : min(next_start, end + 64)]
+    non_price_terms = (
+        "기업가치",
+        "밸류에이션",
+        "시가총액",
+        "매출",
+        "영업이익",
+        "순이익",
+        "자산",
+        "부채",
+        "투자액",
+        "펀딩",
+    )
+    explicit_price_terms = (
+        "거래대금",
+        "거래금액",
+        "인수가",
+        "인수금액",
+        "매각가",
+        "매각금액",
+        "딜 규모",
+    )
+    nearest_non_price = max(
+        (left_scope.rfind(term) for term in non_price_terms),
+        default=-1,
+    )
+    nearest_price = max(
+        (left_scope.rfind(term) for term in explicit_price_terms),
+        default=-1,
+    )
+    if nearest_non_price > nearest_price:
+        return False
+    if nearest_price > nearest_non_price:
+        return True
+    if re.match(
+        r"\s*(?:의\s*)?(?:기업가치|밸류에이션|시가총액|매출|"
+        r"영업이익|순이익|자산|부채)",
+        right_scope,
+    ):
+        return False
+
+    action_terms = (
+        "인수",
+        "매각",
+        "합병",
+        "매입",
+        "지분",
+        "거래",
+        "사들",
+        "품었",
+        "팔리",
+    )
+    if any(term in left_scope for term in action_terms):
+        return True
+    if re.match(
+        r"\s*(?:에|으로|규모(?:로|의)?)?"
+        r"[^\d]{0,40}?(?:인수|매각|합병|매입|지분|거래|사들|품었|팔리)",
+        right_scope,
+    ):
+        return True
+    return False
 
 
 def _cluster_geography(cluster: IssueCluster) -> str:
@@ -1588,12 +1816,12 @@ def _telegram_stage_parts(
 
 def _telegram_title_tag(item: ClassifiedItem) -> str:
     event_type = effective_event_type(item)
+    if event_type == EVENT_GOVERNANCE:
+        return _governance_status_label(item)
     if effective_story_role(item) == ROLE_REGULATORY:
         return _regulatory_status_label(item)
     if item.item.origin == "dart" or event_type == EVENT_MNA:
         return _transaction_status_label(item)
-    if event_type == EVENT_GOVERNANCE:
-        return _governance_status_label(item)
     if event_type == EVENT_MINORITY_EQUITY:
         return _strategic_investment_label(item)
     if event_type in {EVENT_STARTUP_FUNDING, EVENT_IPO}:
@@ -1672,9 +1900,22 @@ def _regulatory_status_label(item: ClassifiedItem) -> str:
 
 def _governance_status_label(item: ClassifiedItem) -> str:
     title = item.item.title.lower()
+    if any(term in title for term in ["상법", "자본시장법"]):
+        if any(term in title for term in ["본회의 통과", "국회 통과", "법안 통과"]):
+            return "법안 통과"
+        if "공포" in title:
+            return "법령 공포"
+        if any(term in title for term in ["국무회의 의결", "정부안 확정", "시행령 확정"]):
+            return "제도 확정"
+        if "시행" in title:
+            return "법령 시행"
+        return "법·제도"
     if any(term in title for term in ["행동주의", "주주행동", "캠페인", "주주제안"]):
         return "주주행동"
-    if any(term in title for term in ["승계", "후계", "상속", "2세", "3세", "4세"]):
+    if any(
+        term in title
+        for term in ["승계", "후계", "상속", "증여", "2세", "3세", "4세"]
+    ):
         return "승계"
     if "경영권" in title and any(term in title for term in ["분쟁", "갈등", "다툼"]):
         return "경영권 분쟁"
@@ -2424,6 +2665,9 @@ def _cluster_to_dict_with_entity_identity(
         "title": _telegram_display_title(primary.item.title),
         "summary": primary.summary,
         "display_section": _cluster_display_section(cluster),
+        "public_section": (
+            CORE_SECTION_TITLE if is_top else _telegram_public_section(cluster)
+        ),
         "stage": primary.stage,
         "event_type": effective_event_type(primary),
         "deal_status": primary.deal_status,

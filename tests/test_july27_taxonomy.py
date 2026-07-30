@@ -308,6 +308,7 @@ class July27EditorialGateTest(unittest.TestCase):
                 "메디파이프, 경영권 매각 검토",
                 "국내외 제약사와 접촉하고 있다.",
                 index=92,
+                metadata={"geography": "domestic"},
             ),
             self.queries,
         )
@@ -628,7 +629,7 @@ class July27GeographyAndDedupeTest(unittest.TestCase):
         html = render_html(briefing)
         payload = json.loads(render_json(briefing))
 
-        self.assertIn("[해외·크로스보더 M&amp;A]", telegram)
+        self.assertIn("[한국 연계 크로스보더]", telegram)
         self.assertIn(f"## {section}", markdown)
         self.assertIn("<h2>M&amp;A · 지역 확인 필요</h2>", html)
         self.assertEqual(payload["events"][0]["display_section"], section)
@@ -790,6 +791,7 @@ class July27DeliveryHistoryTest(unittest.TestCase):
             "companies": ["한빛그룹", "미래테크"],
             "transaction_type": "acquisition",
             "transaction_parties": ["한빛그룹", "미래테크"],
+            "geography": "domestic",
         }
         transaction = classify_item(
             _news(
