@@ -198,10 +198,6 @@ class PipelineTest(unittest.TestCase):
                 "국내 AI 스타트업 코어AI가 IPO를 위한 상장예비심사를 청구했다.",
             ),
             (
-                "토종 핀테크 스타트업 페이링크, 공모주 IPO 절차 착수",
-                "국내 핀테크 스타트업 페이링크가 기업공개 절차를 시작했다.",
-            ),
-            (
                 "한빛로보틱스, 하나스팩과 스팩합병 예비심사 통과",
                 "스팩 합병을 통한 코스닥 상장 절차가 진행 중이다.",
             ),
@@ -217,6 +213,16 @@ class PipelineTest(unittest.TestCase):
             classified = classify_item(item, queries)
             self.assertEqual(classified.stage, "VC/스타트업 투자", title)
             self.assertTrue(is_relevant(item, classified), title)
+
+        vague_item = NewsItem(
+            title="토종 핀테크 스타트업 페이링크, 공모주 IPO 절차 착수",
+            url="https://example.com/ipo-vague",
+            source="example.com",
+            raw_snippet="국내 핀테크 스타트업 페이링크가 기업공개 절차를 시작했다.",
+            origin="naver_news",
+        )
+        vague_classified = classify_item(vague_item, queries)
+        self.assertFalse(is_relevant(vague_item, vague_classified))
 
     def test_governance_and_succession_get_separate_section(self) -> None:
         item = NewsItem(
@@ -296,6 +302,7 @@ class PipelineTest(unittest.TestCase):
                 source="etoday.co.kr",
                 raw_snippet="H&Q가 파이브가이즈 거래 본실사에 착수했다.",
                 origin="naver_news",
+                metadata={"geography": "domestic"},
             ),
             NewsItem(
                 title="한투지주 등, KDB생명 실사 돌입…매각 가를 변수는 추가 자본확충",
@@ -337,6 +344,7 @@ class PipelineTest(unittest.TestCase):
                 source="etoday.co.kr",
                 raw_snippet="H&Q가 파이브가이즈 거래 본실사에 착수했다.",
                 origin="naver_news",
+                metadata={"geography": "domestic"},
             ),
         ]
         classified = [classify_item(item, queries) for item in news]
@@ -369,11 +377,10 @@ class PipelineTest(unittest.TestCase):
         self.assertTrue(all(item.stage == "진행 중 딜/매각설" for item in classified))
         briefing = Briefing(generated_at=datetime(2026, 6, 11, 9, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
-        self.assertIn("<b>[해외·크로스보더 M&amp;A]</b>", text)
+        self.assertIn("<b>[해외 주요 딜]</b>", text)
         self.assertNotIn("- 해외 |", text)
         self.assertIn("유사 보도 1건", text)
-        self.assertNotIn("<b>[스타트업 자금조달]</b>", text)
-        self.assertNotIn("<b>[IPO·자본시장]</b>", text)
+        self.assertNotIn("<b>[스타트업·IPO]</b>", text)
 
     def test_samsung_element_max_shareholder_articles_do_not_overclaim_no_control(self) -> None:
         queries = load_queries()
@@ -467,7 +474,7 @@ class PipelineTest(unittest.TestCase):
         classified = [classify_item(item, queries) for item in news]
         briefing = Briefing(generated_at=datetime(2026, 6, 8, 9, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
-        self.assertIn("<b>[해외·크로스보더 M&amp;A]</b>", text)
+        self.assertIn("<b>[한국 연계 크로스보더]</b>", text)
         self.assertIn("크로스보더", text)
         self.assertNotIn("- 크로스보더 |", text)
         self.assertNotIn("<b>[확정 딜/공시]</b>", text)
@@ -562,8 +569,9 @@ class PipelineTest(unittest.TestCase):
         classified = classify_item(item, queries)
         briefing = Briefing(generated_at=datetime(2026, 6, 8, 9, tzinfo=timezone.utc), items=[classified], top_items=[])
         text = render_telegram(briefing)
-        self.assertIn("<b>[스타트업 자금조달]</b>", text)
-        self.assertNotIn("<b>[해외·크로스보더 M&amp;A]</b>", text)
+        self.assertIn("<b>[스타트업·IPO]</b>", text)
+        self.assertNotIn("<b>[한국 연계 크로스보더]</b>", text)
+        self.assertNotIn("<b>[해외 주요 딜]</b>", text)
 
     def test_cross_border_background_in_snippet_does_not_move_section(self) -> None:
         queries = load_queries()
@@ -577,7 +585,8 @@ class PipelineTest(unittest.TestCase):
         classified = classify_item(item, queries)
         briefing = Briefing(generated_at=datetime(2026, 6, 8, 9, tzinfo=timezone.utc), items=[classified], top_items=[])
         text = render_telegram(briefing)
-        self.assertNotIn("<b>[해외·크로스보더 M&amp;A]</b>", text)
+        self.assertNotIn("<b>[한국 연계 크로스보더]</b>", text)
+        self.assertNotIn("<b>[해외 주요 딜]</b>", text)
 
     def test_generic_succession_editorials_are_not_relevant(self) -> None:
         queries = load_queries()
@@ -623,6 +632,7 @@ class PipelineTest(unittest.TestCase):
                 source="example.com",
                 raw_snippet="공정위가 대한항공과 아시아나항공 기업결합을 조건부 승인했다.",
                 origin="naver_news",
+                metadata={"geography": "domestic"},
             ),
             NewsItem(
                 title="대한항공·아시아나 기업결합 승인…공정위 조건 달았다",
@@ -630,6 +640,7 @@ class PipelineTest(unittest.TestCase):
                 source="example2.com",
                 raw_snippet="대한항공과 아시아나항공의 기업결합 승인 소식이다.",
                 origin="naver_news",
+                metadata={"geography": "domestic"},
             ),
             NewsItem(
                 title="공정위, 한빛산업의 푸드링크 인수 기업결합 심사 착수",
@@ -637,6 +648,7 @@ class PipelineTest(unittest.TestCase):
                 source="example3.com",
                 raw_snippet="다른 인수 건에 대한 기업결합 심사 착수 기사다.",
                 origin="naver_news",
+                metadata={"geography": "domestic"},
             ),
         ]
         classified = [classify_item(item, queries) for item in news]
@@ -765,7 +777,7 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(len(briefing.top_items), 3)
         self.assertTrue(all(display_section(item).startswith("M&A · ") for item in briefing.top_items))
 
-    def test_regulatory_and_governance_share_one_section_with_subtags(self) -> None:
+    def test_deal_regulation_and_governance_use_separate_public_sections(self) -> None:
         queries = load_queries()
         items = [
             NewsItem(
@@ -774,7 +786,10 @@ class PipelineTest(unittest.TestCase):
                 source="example.com",
                 raw_snippet="공정위가 양사의 기업결합 심사를 시작했다.",
                 origin="naver_news",
-                metadata={"companies": ["한빛산업", "미래로지스"]},
+                metadata={
+                    "companies": ["한빛산업", "미래로지스"],
+                    "geography": "domestic",
+                },
             ),
             NewsItem(
                 title="빙그레, 오너 2세 중심 승계 구도 재편",
@@ -789,7 +804,8 @@ class PipelineTest(unittest.TestCase):
         briefing = Briefing(generated_at=datetime(2026, 7, 20, 8, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
 
-        self.assertEqual(text.count("<b>[경영권·규제 업데이트]</b>"), 1)
+        self.assertEqual(text.count("<b>[지배구조·승계·제도]</b>"), 1)
+        self.assertEqual(text.count("<b>[국내 M&amp;A]</b>"), 1)
         self.assertNotIn("<b>[공정위/규제]</b>", text)
         self.assertNotIn("<b>[지배구조/승계]</b>", text)
         self.assertIn("[기업결합 심사]", text)
@@ -824,7 +840,10 @@ class PipelineTest(unittest.TestCase):
                 source="example.com",
                 raw_snippet="한빛산업이 미래로지스 지분 전량을 인수한다.",
                 origin="naver_news",
-                metadata={"companies": ["한빛산업", "미래로지스"]},
+                metadata={
+                    "companies": ["한빛산업", "미래로지스"],
+                    "geography": "domestic",
+                },
             ),
             NewsItem(
                 title="공정위, 한빛산업의 미래로지스 인수 기업결합 승인",
@@ -841,7 +860,7 @@ class PipelineTest(unittest.TestCase):
 
         self.assertEqual(len(cluster_items(classified)), 1)
         self.assertIn("<b>[국내 M&amp;A]</b>", text)
-        self.assertNotIn("<b>[경영권·규제 업데이트]</b>", text)
+        self.assertNotIn("<b>[지배구조·승계·제도]</b>", text)
         self.assertIn("유사 보도 1건", text)
 
     def test_generic_mandatory_tender_offer_policy_is_not_a_deal_item(self) -> None:

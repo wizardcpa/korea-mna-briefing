@@ -747,6 +747,20 @@ ALIAS_ACTION_OVERRIDES = {
     "토스토스페이먼츠합병": "merger",
     "bnkjb합병": "merger",
     "fifa월드컵자회사": "strategic-stake",
+    "엠아이디시리즈a": "startup-funding",
+    "상법개정:충실의무": "legal-reform",
+    "상법개정:집중투표": "legal-reform",
+    "상법개정:감사위원": "legal-reform",
+    "상법개정:전자주총": "legal-reform",
+    "상법개정:자사주": "legal-reform",
+    "상법개정:합병비율": "legal-reform",
+    "상법개정:다중대표소송": "legal-reform",
+    "자본시장법개정:의무공개매수": "legal-reform",
+    "자본시장법개정:자사주": "legal-reform",
+    "자본시장법개정:합병비율": "legal-reform",
+    "자본시장법개정:대량보유보고": "legal-reform",
+    "자본시장법개정:공개매수": "legal-reform",
+    "자본시장법개정:공시": "legal-reform",
     "이지스두산타워": "acquisition",
     "알에프텍에코볼트합병": "merger",
 }
@@ -2387,6 +2401,20 @@ def _known_aliases(
         aliases.add("bnkjb합병")
     if _is_fifa_world_cup_subsidiary_sale_issue(headline_normalized):
         aliases.add("fifa월드컵자회사")
+    if _is_mid_series_a_issue(headline_normalized):
+        aliases.add("엠아이디시리즈a")
+    commercial_act_alias = _material_law_reform_alias(
+        headline_normalized,
+        "상법",
+    )
+    if commercial_act_alias:
+        aliases.add(commercial_act_alias)
+    capital_markets_act_alias = _material_law_reform_alias(
+        headline_normalized,
+        "자본시장법",
+    )
+    if capital_markets_act_alias:
+        aliases.add(capital_markets_act_alias)
     if _is_iges_doosan_tower_issue(headline_normalized):
         aliases.add("이지스두산타워")
         # Search snippets can recap the unrelated K-Twin Tower purchase.
@@ -3064,10 +3092,17 @@ def _is_sk_siltron_sale_issue(normalized_title: str) -> bool:
 
 
 def _is_cj_starch_sale_issue(normalized_title: str) -> bool:
-    has_cj = "cj제일제당" in normalized_title
+    has_cj = "cj제일제당" in normalized_title or "cj" in normalized_title
     has_asset = any(
         term in normalized_title
-        for term in ("전분당", "전분사업", "당류사업")
+        for term in (
+            "전분당",
+            "전분사업",
+            "당류사업",
+            "백설물엿",
+            "물엿",
+            "올리고당",
+        )
     )
     return has_cj and has_asset and any(
         term in normalized_title for term in ("매각", "분할", "양도")
@@ -3115,10 +3150,116 @@ def _is_bnk_jb_merger_issue(normalized_title: str) -> bool:
 def _is_fifa_world_cup_subsidiary_sale_issue(normalized_title: str) -> bool:
     return (
         "fifa" in normalized_title
-        and "월드컵" in normalized_title
-        and any(term in normalized_title for term in ("자회사", "법인"))
-        and "지분매각" in normalized_title
+        and any(
+            term in normalized_title
+            for term in ("월드컵", "상업권", "트럼프")
+        )
+        and any(
+            term in normalized_title
+            for term in ("지분매각", "민간매각", "매각추진")
+        )
     )
+
+
+def _is_mid_series_a_issue(normalized_title: str) -> bool:
+    return (
+        "엠아이디" in normalized_title
+        and any(
+            term in normalized_title
+            for term in ("시리즈a", "157억원", "157억", "우주부품")
+        )
+        and any(
+            term in normalized_title
+            for term in ("투자유치", "투자를유치", "시리즈a")
+        )
+    )
+
+
+def _is_material_law_reform_issue(
+    normalized_title: str,
+    law_name: str,
+) -> bool:
+    return (
+        law_name in normalized_title
+        and not any(
+            term in normalized_title
+            for term in (
+                "통과가능성",
+                "통과전망",
+                "통과예상",
+                "통과여부",
+                "통과무산",
+                "통과불발",
+                "통과보류",
+                "통과연기",
+                "의결가능성",
+                "의결전망",
+                "의결예상",
+                "의결여부",
+                "의결무산",
+                "의결불발",
+                "의결보류",
+                "의결연기",
+            )
+        )
+        and any(
+            term in normalized_title
+            for term in (
+                "국회통과",
+                "본회의통과",
+                "상임위통과",
+                "법사위통과",
+                "정무위통과",
+                "국무회의의결",
+                "정부안확정",
+                "개정안확정",
+                "시행령확정",
+                "공포",
+                "시행",
+            )
+        )
+    )
+
+
+LAW_REFORM_SUBJECT_TERMS: dict[
+    str,
+    tuple[tuple[str, tuple[str, ...]], ...],
+] = {
+    "상법": (
+        (
+            "충실의무",
+            ("주주충실의무", "이사충실의무", "충실의무"),
+        ),
+        ("집중투표", ("집중투표",)),
+        ("감사위원", ("감사위원", "3%룰", "삼프로룰")),
+        ("전자주총", ("전자주총", "전자주주총회")),
+        ("자사주", ("자사주", "자기주식")),
+        ("합병비율", ("합병비율", "합병가액")),
+        ("다중대표소송", ("다중대표소송",)),
+    ),
+    "자본시장법": (
+        ("의무공개매수", ("의무공개매수",)),
+        ("자사주", ("자사주", "자기주식")),
+        ("합병비율", ("합병비율", "합병가액")),
+        ("대량보유보고", ("대량보유보고", "5%룰", "오프로룰")),
+        ("공개매수", ("공개매수",)),
+        ("공시", ("공시의무", "공시제도", "공시규정")),
+    ),
+}
+
+
+def _material_law_reform_alias(
+    normalized_title: str,
+    law_name: str,
+) -> str:
+    """Return a subject-scoped alias, never a law-wide permanent identity."""
+
+    if not _is_material_law_reform_issue(normalized_title, law_name):
+        return ""
+    for subject, terms in LAW_REFORM_SUBJECT_TERMS.get(law_name, ()):
+        if any(term in normalized_title for term in terms):
+            return f"{law_name}개정:{subject}"
+    return ""
 
 
 def _is_iges_doosan_tower_issue(normalized_title: str) -> bool:

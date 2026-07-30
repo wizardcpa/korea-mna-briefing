@@ -249,7 +249,7 @@ class July28CoreAndFilingSectionsTest(unittest.TestCase):
 
         text = render_telegram(briefing)
 
-        self.assertIn("<b>[IPO·자본시장]</b>", text)
+        self.assertIn("<b>[스타트업·IPO]</b>", text)
         self.assertIn("관련 공시 1건", text)
         self.assertNotIn("<b>[주요 공시]</b>", text)
         self.assertEqual(text.count("한화플러스제5호스팩"), 1)

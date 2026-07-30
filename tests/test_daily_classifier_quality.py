@@ -10,13 +10,20 @@ from newsclipper.models import Briefing, NewsItem
 from newsclipper.renderers import render_telegram
 
 
-def _item(title: str, snippet: str, suffix: str) -> NewsItem:
+def _item(
+    title: str,
+    snippet: str,
+    suffix: str,
+    *,
+    metadata: dict | None = None,
+) -> NewsItem:
     return NewsItem(
         title=title,
         url=f"https://example.com/july24-{suffix}",
         source="example.com",
         raw_snippet=snippet,
         origin="naver_news",
+        metadata=dict(metadata or {}),
     )
 
 
@@ -296,7 +303,7 @@ class DailyClassifierQualityTest(unittest.TestCase):
             "ipo-milestone-in-body",
         )
         body_classified = classify_item(vague_title_with_concrete_body, self.queries)
-        self.assertTrue(is_relevant(vague_title_with_concrete_body, body_classified))
+        self.assertFalse(is_relevant(vague_title_with_concrete_body, body_classified))
 
     def test_general_governance_features_are_noise_but_actual_change_is_retained(self) -> None:
         noise = [
@@ -529,6 +536,7 @@ class DailyClassifierQualityTest(unittest.TestCase):
                 "라포랩스, 팔도감 매각 저울질",
                 "라포랩스가 팔도감 매각을 검토하고 있다.",
                 "label-review",
+                metadata={"geography": "domestic"},
             ),
             _item(
                 "신한금융, 롯데손보 인수설 부인…금시초문",
@@ -539,6 +547,7 @@ class DailyClassifierQualityTest(unittest.TestCase):
                 "법원, A사 합병 효력 관련 주주들의 무효 청구 소송 1심 기각",
                 "",
                 "label-lawsuit",
+                metadata={"geography": "domestic"},
             ),
         ]
         classified = [classify_item(item, self.queries) for item in raw_items]

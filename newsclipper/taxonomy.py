@@ -278,6 +278,31 @@ KOREAN_PARTY_TERMS = (
     "한투ac",
     "한국투자액셀러레이터",
     "한진칼",
+    "골프존홀딩스",
+    "골프존",
+    "구다이글로벌",
+    "토리든",
+    "엠아이디",
+    "시지바이오",
+    "cgbio",
+    "h&q",
+    "hnq",
+    "신세계",
+    "이마트",
+    "ssg닷컴",
+    "ssgcom",
+    "쓱닷컴",
+    "태광산업",
+    "케이조선",
+    "바임",
+    "쥬베룩",
+    "ns홈쇼핑",
+    "홈플러스",
+    "하림그룹",
+    "코오롱",
+    "코오롱인더스트리",
+    "예별손보",
+    "예별손해보험",
     "국내",
     "한국",
     "코스피",
@@ -334,6 +359,16 @@ FOREIGN_ACTOR_TERMS = (
     "공차",
     "gong cha",
     "ta어소시에이츠",
+    "사이에라",
+    "cyera",
+    "오아시스 시큐리티",
+    "oasis security",
+    "해시키",
+    "hashkey",
+    "에이펙스",
+    "apex",
+    "터톤캐피탈",
+    "terton capital",
 )
 FOREIGN_CONTEXT_TERMS = (
     "미국",
@@ -484,6 +519,10 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
         return ROLE_FILING
     if stage == "공정위/규제":
         return ROLE_REGULATORY
+    if is_material_legal_reform_event(item.title, item.raw_snippet):
+        return ROLE_REGULATORY
+    if is_concrete_corporate_governance_event(item.title, item.raw_snippet):
+        return ROLE_STATUS_UPDATE
     if _is_policy_event(title):
         return ROLE_POLICY
     if _is_service_or_interview(title):
@@ -707,6 +746,16 @@ def infer_geography(item: NewsItem) -> str:
     # an inbound/outbound M&A direction.
     if is_specific_ipo_event(item.title, ""):
         return _infer_ipo_issuer_geography(item)
+
+    if (
+        "골프존홀딩스" in item.title.lower()
+        and "공개매수" in item.title.lower()
+        and any(
+            term in item.title.lower()
+            for term in ("제동", "반대", "철회", "중단")
+        )
+    ):
+        return GEO_DOMESTIC
 
     headline_geography = _headline_transaction_geography(item.title)
     if headline_geography:
@@ -1090,13 +1139,145 @@ def is_specific_ipo_event(title: str, snippet: str = "") -> bool:
     compact = _compact(title)
     if _is_ipo_roundup(compact):
         return False
-    evidence = _compact(f"{title} {snippet}")
-    return any(re.search(pattern, evidence, flags=re.IGNORECASE) for pattern in IPO_MILESTONE_PATTERNS)
+    if any(
+        term in compact
+        for term in (
+            "증권신고서 제출 임박",
+            "신고서 제출 임박",
+            "상장예심 임박",
+            "상장 예심 임박",
+        )
+    ):
+        return False
+    return any(
+        re.search(pattern, compact, flags=re.IGNORECASE)
+        for pattern in IPO_MILESTONE_PATTERNS
+    )
+
+
+def is_material_legal_reform_event(title: str, snippet: str = "") -> bool:
+    """Return true only for a concrete Korean corporate-law milestone."""
+
+    headline = _compact(title).lower()
+    if not any(term in headline for term in ("상법", "자본시장법")):
+        return False
+    if any(
+        term in headline
+        for term in (
+            "개정 필요",
+            "개정해야",
+            "정책 제언",
+            "입법 과제",
+            "전문가 제언",
+            "촉구",
+            "전망",
+            "어떻게",
+            "영향은",
+        )
+    ):
+        return False
+    uncertain_milestone_patterns = (
+        r"(?:통과|의결|확정|공포|시행).{0,12}"
+        r"(?:가능성|전망|관측|예상|여부|무산|불발|보류|연기|계류|"
+        r"난항|불투명|임박|초읽기|목표|추진)",
+        r"(?:가능성|전망|관측|예상|무산|불발|보류|연기|계류|난항|"
+        r"불투명).{0,12}(?:통과|의결|확정|공포|시행)",
+    )
+    if any(re.search(pattern, headline) for pattern in uncertain_milestone_patterns):
+        return False
+
+    milestone_patterns = (
+        r"(?:상법|자본시장법).{0,35}(?:국회|본회의|법사위|정무위|상임위)"
+        r".{0,20}(?:통과|의결)",
+        r"(?:국회|본회의|법사위|정무위|상임위).{0,35}"
+        r"(?:상법|자본시장법).{0,20}(?:통과|의결)",
+        r"(?:상법|자본시장법).{0,35}(?:개정안|정부안|시행령)"
+        r".{0,20}(?:확정|의결|공포|시행)",
+        r"(?:상법|자본시장법).{0,35}(?:공포|시행(?:된다|됐다|예정)?)",
+        r"(?:정부안|국무회의).{0,35}(?:상법|자본시장법)"
+        r".{0,20}(?:확정|의결)",
+    )
+    return any(re.search(pattern, headline) for pattern in milestone_patterns)
+
+
+_UNCONFIRMED_GOVERNANCE_PATTERNS = (
+    r"(?:지주회사|지주사)\s*전환.{0,8}"
+    r"(?:검토|논의|고려|가능성|거론|추진\s*여부)",
+    r"(?:회장|대표이사)\s*(?:선임|취임).{0,8}"
+    r"(?:검토|논의|고려|가능성|거론|추진\s*여부)",
+    r"주주제안\s*(?:제출|상정).{0,8}"
+    r"(?:검토|논의|고려|가능성|거론|추진\s*여부)",
+    r"최대주주\s*(?:변경|교체).{0,8}"
+    r"(?:검토|논의|고려|가능성|거론|추진\s*여부)",
+    r"(?:지분|주식).{0,20}(?:증여|상속).{0,8}"
+    r"(?:검토|논의|고려|가능성|거론|추진\s*여부)",
+)
+
+
+def is_unconfirmed_corporate_governance_action(title: str) -> bool:
+    """Return true when a named governance action is still only tentative."""
+
+    headline = _compact(title).lower()
+    return any(
+        re.search(pattern, headline)
+        for pattern in _UNCONFIRMED_GOVERNANCE_PATTERNS
+    )
+
+
+def is_concrete_corporate_governance_event(
+    title: str,
+    snippet: str = "",
+) -> bool:
+    """Recognize an executed company-level governance or succession action."""
+
+    headline = _compact(title).lower()
+    if any(
+        term in headline
+        for term in (
+            "칼럼",
+            "사설",
+            "오피니언",
+            "이코노미스트",
+            "서비스",
+            "상담",
+            "지원 프로그램",
+            "세기의 이혼",
+            "펜트하우스",
+        )
+    ):
+        return False
+    concrete_headline = headline
+    for pattern in _UNCONFIRMED_GOVERNANCE_PATTERNS:
+        concrete_headline = re.sub(pattern, " ", concrete_headline)
+    concrete_patterns = (
+        r"최대주주\s*(?:가\s*)?(?:변경|교체)",
+        r"(?:지분|주식)(?:의)?\s*(?:약\s*)?"
+        r"(?:(?:일부|\d{1,3}(?:\.\d+)?\s*%|"
+        r"\d[\d,.]*\s*(?:천|만|억)?\s*주)\s*)?"
+        r"(?:를|을)?\s*(?:[가-힣A-Za-z0-9·]{1,12}(?:에게|에)\s*)?"
+        r"(?:증여|상속)(?:\s*(?:완료|결정|실시|공시))?",
+        r"(?:승계|후계)\s*(?:공식화|확정|완료)",
+        r"(?:회장|대표이사)\s*(?:선임|취임)",
+        r"계열분리\s*(?:결정|승인|완료)",
+        r"(?:지주회사|지주사)\s*전환"
+        r"(?:\s*(?:결정|승인|완료|본격화))?",
+        r"주주제안\s*(?:제출|상정|가결)",
+        r"(?:공개서한|의결권\s*위임장)\s*(?:발송|제출|공개)",
+    )
+    return any(
+        re.search(pattern, concrete_headline)
+        for pattern in concrete_patterns
+    )
 
 
 def is_specific_startup_funding_event(title: str, snippet: str = "") -> bool:
     headline = _compact(title)
     text = _compact(f"{title} {snippet}")
+    if any(
+        term in headline
+        for term in ("클로징 임박", "투자 유치 임박", "투자유치 임박")
+    ):
+        return False
     if _is_mature_corporate_investment_event(title, snippet):
         return False
     if _is_bilateral_strategic_equity_event(title, snippet):

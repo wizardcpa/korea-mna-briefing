@@ -80,14 +80,14 @@ class TelegramReadabilityTest(unittest.TestCase):
         self.assertNotIn("섹터:", visible)
         self.assertNotIn("동일 거래", visible)
 
-    def test_ma_geography_is_presented_in_two_public_sections(self) -> None:
+    def test_ma_geography_is_presented_in_three_public_sections(self) -> None:
         domestic_unknown = _classified(
             "CJ제일제당, 전분당 사업 매각 추진",
             "https://example.com/cj",
             "연합뉴스",
         )
         foreign_unknown = _classified(
-            "FIFA, 월드컵 운영 자회사 지분 매각 추진",
+            "FIFA, 200억달러 월드컵 운영 자회사 지분 매각 추진",
             "https://example.com/fifa",
             "연합뉴스",
         )
@@ -110,19 +110,23 @@ class TelegramReadabilityTest(unittest.TestCase):
 
         self.assertEqual(text.count("<b>[국내 M&amp;A]</b>"), 1)
         self.assertEqual(
-            text.count("<b>[해외·크로스보더 M&amp;A]</b>"),
+            text.count("<b>[한국 연계 크로스보더]</b>"),
             1,
         )
+        self.assertEqual(text.count("<b>[해외 주요 딜]</b>"), 1)
         self.assertNotIn("지역 확인 필요", text)
-        self.assertNotIn("한국 연계 크로스보더", text)
         self.assertNotIn("해외 거래", text)
-        domestic_section, cross_border_section = text.split(
-            "<b>[해외·크로스보더 M&amp;A]</b>",
+        domestic_section, cross_border_and_foreign = text.split(
+            "<b>[한국 연계 크로스보더]</b>",
+            1,
+        )
+        cross_border_section, foreign_section = cross_border_and_foreign.split(
+            "<b>[해외 주요 딜]</b>",
             1,
         )
         self.assertIn("CJ제일제당", domestic_section)
-        self.assertIn("FIFA", cross_border_section)
         self.assertIn("미국 자회사", cross_border_section)
+        self.assertIn("FIFA", foreign_section)
 
     def test_primary_title_is_plain_text_with_compact_source_link(self) -> None:
         item = _classified(
