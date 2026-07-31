@@ -5,6 +5,7 @@ import re
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+from newsclipper.amounts import iter_korean_won_amounts
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries, load_sources
 from newsclipper.event_history import evaluate_event_history, history_event_id
@@ -21,6 +22,7 @@ from newsclipper.renderers import (
     MA_DOMESTIC_SECTION,
     display_cluster_section,
     filter_telegram_delivery_clusters,
+    select_telegram_delivery_event_ids,
     write_outputs,
 )
 from newsclipper.sample_data import sample_items
@@ -69,9 +71,15 @@ def run_pipeline(
     delivery_clusters, supporting_dart_merges = (
         _merge_same_company_merger_dart_clusters(preflight.clusters)
     )
+    delivery_clusters, supporting_dart_equity_merges = (
+        _merge_same_company_equity_dart_clusters(delivery_clusters)
+    )
     preflight_diagnostics = dict(preflight.diagnostics)
     preflight_diagnostics["supporting_dart_cards_merged"] = (
         supporting_dart_merges
+    )
+    preflight_diagnostics["supporting_dart_equity_cards_merged"] = (
+        supporting_dart_equity_merges
     )
     preflight_diagnostics["delivery_card_count"] = len(delivery_clusters)
     telegram_delivery_clusters = filter_telegram_delivery_clusters(
@@ -90,12 +98,29 @@ def run_pipeline(
     event_facts: dict[str, list[str]] = {}
     event_fact_deltas: dict[str, list[str]] = {}
     top_clusters = telegram_delivery_clusters
+    top_count = int(sources.get("output_policy", {}).get("top_items", 3))
     if event_ledger_path is not None:
-        display_event_ids, event_statuses, event_facts = evaluate_event_history(
+        history_candidate_ids, event_statuses, event_facts = evaluate_event_history(
             relevant,
             event_ledger_path,
             clusters=telegram_delivery_clusters,
             fact_deltas=event_fact_deltas,
+        )
+        candidate_ids = set(history_candidate_ids)
+        candidate_clusters = [
+            cluster
+            for cluster in telegram_delivery_clusters
+            if history_event_id(cluster) in candidate_ids
+        ]
+        provisional_top_items = _select_top_items(
+            relevant,
+            top_count,
+            clusters=candidate_clusters,
+        )
+        display_event_ids = select_telegram_delivery_event_ids(
+            telegram_delivery_clusters,
+            top_items=provisional_top_items,
+            display_event_ids=history_candidate_ids,
         )
         visible = set(display_event_ids)
         top_clusters = [
@@ -103,8 +128,16 @@ def run_pipeline(
             for cluster in telegram_delivery_clusters
             if history_event_id(cluster) in visible
         ]
+        preflight_diagnostics["telegram_history_candidate_count"] = len(
+            history_candidate_ids
+        )
+        preflight_diagnostics["telegram_delivery_selected_count"] = len(
+            display_event_ids
+        )
+        preflight_diagnostics["telegram_section_policy_excluded_count"] = (
+            len(history_candidate_ids) - len(display_event_ids)
+        )
 
-    top_count = int(sources.get("output_policy", {}).get("top_items", 3))
     briefing = Briefing(
         generated_at=now,
         items=relevant,
@@ -282,9 +315,71 @@ def _is_top_item_candidate(item) -> bool:
     # second copy of every domestic M&A-related story.  Reactions, regulation,
     # analysis and filings remain in their normal sections unless a concrete
     # transaction/status article exists in the same cluster.
-    return (
+    if item.control_effect in {"non_control", "internal_reorganization"}:
+        return False
+    if not (
         event_type == EVENT_MNA
         and story_role in {"transaction", "status_update"}
+    ):
+        return False
+    return _has_core_headline_materiality(item)
+
+
+def _has_core_headline_materiality(item) -> bool:
+    """Require an explicit milestone or material scale for the core shortlist.
+
+    The core section is allowed to contain fewer than three cards. A generic
+    strategy or synergy update stays in the full domestic section unless the
+    current headline states a concrete process milestone or a large deal size.
+    """
+
+    title = item.item.title.lower()
+    milestone_terms = (
+        "계약 체결",
+        "본계약",
+        "거래 종결",
+        "인수 완료",
+        "매각 완료",
+        "합병 완료",
+        "인수 결정",
+        "매각 결정",
+        "합병 결정",
+        "우선협상대상자",
+        "우협",
+        "본입찰",
+        "예비입찰",
+        "공개매각",
+        "공개 매각",
+        "공개매수",
+        "실사 착수",
+        "실사 돌입",
+        "매각 추진",
+        "인수 추진",
+        "매각 검토",
+        "인수 검토",
+        "매각 무산",
+        "인수 무산",
+        "협상 결렬",
+        "거래 철회",
+        "매각 철회",
+    )
+    if any(term in title for term in milestone_terms):
+        return True
+    # Preserve explicitly confirmed synthetic/manual cards and formally
+    # classified outcomes. Live news reaches this state from headline evidence
+    # because stage classification no longer consumes unrelated snippets.
+    if item.stage == "확정 딜/공시" or item.deal_status in {
+        "signed",
+        "completed",
+        "failed",
+    }:
+        return True
+    has_transaction_action = any(
+        term in title for term in ("인수", "매각", "합병", "공개매수", "경영권")
+    )
+    return (
+        has_transaction_action
+        and _transaction_materiality_won(item.item.title) >= 100_000_000_000
     )
 
 
@@ -320,6 +415,11 @@ def _merge_same_company_merger_dart_clusters(
             and _cluster_explicit_merger_news_company_keys(cluster).intersection(
                 _cluster_company_keys(dart_cluster)
             )
+            and _clusters_have_compatible_counterparties(
+                dart_cluster,
+                cluster,
+            )
+            and _clusters_share_delivery_day(dart_cluster, cluster)
         ]
         if len(candidates) != 1:
             continue
@@ -340,6 +440,528 @@ def _merge_same_company_merger_dart_clusters(
         merged.remove(dart_cluster)
         merged_count += 1
     return merged, merged_count
+
+
+def _merge_same_company_equity_dart_clusters(
+    clusters: list[IssueCluster],
+) -> tuple[list[IssueCluster], int]:
+    """Attach an equity acquisition/disposal filing to one matching news card.
+
+    OpenDART occasionally exposes only the issuer and an individual counterparty
+    while news names the actual target. We therefore bridge on the exact issuer,
+    compatible direction and publication day, but only when there is exactly
+    one possible news cluster. Ambiguous same-issuer filings stay separate.
+    """
+
+    merged = list(clusters)
+    merged_count = 0
+    dart_clusters = [
+        cluster
+        for cluster in list(merged)
+        if cluster.items
+        and all(item.item.origin == "dart" for item in cluster.items)
+        and _dart_equity_action(cluster)
+    ]
+    for dart_cluster in dart_clusters:
+        if dart_cluster not in merged:
+            continue
+        action = _dart_equity_action(dart_cluster)
+        issuer_keys = _dart_cluster_issuer_keys(dart_cluster)
+        if not action or not issuer_keys:
+            continue
+        candidates = [
+            cluster
+            for cluster in merged
+            if cluster is not dart_cluster
+            and any(item.item.origin != "dart" for item in cluster.items)
+            and action in _news_equity_actions(cluster)
+            and issuer_keys.intersection(_cluster_company_keys(cluster))
+            and _clusters_share_delivery_day(dart_cluster, cluster)
+            and _equity_bridge_evidence_matches(
+                dart_cluster,
+                cluster,
+                issuer_keys,
+            )
+        ]
+        if not candidates:
+            candidates = _cross_role_equity_bridge_candidates(
+                dart_cluster,
+                merged,
+            )
+        if len(candidates) != 1:
+            continue
+        news_cluster = candidates[0]
+        members = list(news_cluster.items)
+        known = {id(item) for item in members}
+        for item in dart_cluster.items:
+            item.item.metadata["supporting_delivery_evidence"] = True
+        members.extend(
+            item for item in dart_cluster.items if id(item) not in known
+        )
+        combined = IssueCluster(
+            key=news_cluster.key,
+            representative=news_cluster.representative,
+            items=members,
+        )
+        combined.representative = _cluster_primary_item(combined)
+        target_index = merged.index(news_cluster)
+        merged[target_index] = combined
+        merged.remove(dart_cluster)
+        merged_count += 1
+    return merged, merged_count
+
+
+def _cross_role_equity_bridge_candidates(
+    dart_cluster: IssueCluster,
+    clusters: list[IssueCluster],
+) -> list[IssueCluster]:
+    """Match a seller filing to buyer-led acquisition news by exact target.
+
+    A disposal filing is keyed by ``seller + target`` while acquisition news
+    is normally keyed by ``buyer + target``.  The two therefore cannot meet
+    through the issuer bridge above.  This fallback is deliberately strict:
+    the filing must expose a structured target, the news must describe a
+    confirmed acquisition and name one buyer/target pair in the headline.
+    Target-only matching is confined to the same KST day and one unique
+    candidate.  Strong counterparty/amount evidence may cross the adjacent
+    midnight boundary within 36 hours and can disambiguate otherwise identical
+    target candidates; target-only ambiguity is never guessed.
+    """
+
+    if _dart_equity_action(dart_cluster) != "sale":
+        return []
+
+    explicit_targets = _dart_explicit_target_keys(dart_cluster)
+    if not explicit_targets:
+        return []
+
+    base_candidates: list[tuple[IssueCluster, str, str]] = []
+    for cluster in clusters:
+        if cluster is dart_cluster or not any(
+            item.item.origin != "dart" for item in cluster.items
+        ):
+            continue
+        if not _clusters_within_cross_role_window(dart_cluster, cluster):
+            continue
+        pairs = _news_confirmed_acquisition_pairs(cluster)
+        matching_pairs = {
+            pair for pair in pairs if pair[1] in explicit_targets
+        }
+        if len(matching_pairs) != 1:
+            continue
+        buyer, target = next(iter(matching_pairs))
+        base_candidates.append((cluster, buyer, target))
+
+    strong_candidates = [
+        cluster
+        for cluster, buyer, target in base_candidates
+        if _cross_role_equity_extra_evidence_matches(
+            dart_cluster,
+            cluster,
+            buyer,
+            target,
+        )
+    ]
+    if len(strong_candidates) == 1:
+        return strong_candidates
+    if strong_candidates:
+        return []
+    same_day_candidates = [
+        cluster
+        for cluster, _buyer, _target in base_candidates
+        if _clusters_share_strict_delivery_day(dart_cluster, cluster)
+    ]
+    if len(same_day_candidates) == 1:
+        return same_day_candidates
+    return []
+
+
+def _news_confirmed_acquisition_pairs(
+    cluster: IssueCluster,
+) -> set[tuple[str, str]]:
+    pairs: set[tuple[str, str]] = set()
+    for item in cluster.items:
+        if (
+            item.item.origin == "dart"
+            or effective_event_type(item) != EVENT_MNA
+            or item.deal_status not in {"signed", "announced", "completed"}
+        ):
+            continue
+        title = re.sub(
+            r"^\s*(?:\[[^\]]+\]\s*)+",
+            "",
+            item.item.title,
+        ).strip()
+        match = re.match(
+            r"^(?P<buyer>[^,，]{2,60})[,，]\s*"
+            r"(?P<target>.+?)\s+"
+            r"(?:경영권\s+|지분\s+|주식\s+)?"
+            r"(?:인수|취득|양수|매입)(?:\s|본계약|계약|완료|확정|결정|…|\.\.\.|$)",
+            title,
+            flags=re.IGNORECASE,
+        )
+        if not match:
+            continue
+        explicit_companies = explicit_transaction_company_keys(item)
+        buyer_keys = _company_keys_in_text(
+            explicit_companies,
+            match.group("buyer"),
+        )
+        target_keys = _company_keys_in_text(
+            explicit_companies,
+            match.group("target"),
+        )
+        if len(buyer_keys) != 1 or len(target_keys) != 1:
+            continue
+        buyer = next(iter(buyer_keys))
+        target = next(iter(target_keys))
+        if buyer != target:
+            pairs.add((buyer, target))
+    return pairs
+
+
+def _company_keys_in_text(
+    company_keys: set[str],
+    text: str,
+) -> set[str]:
+    compact_text = re.sub(r"[^0-9a-z가-힣]", "", text.lower())
+    return {
+        company
+        for company in company_keys
+        if len(company) >= 2
+        and re.sub(r"[^0-9a-z가-힣]", "", company.lower()) in compact_text
+    }
+
+
+def _cross_role_equity_extra_evidence_matches(
+    dart_cluster: IssueCluster,
+    news_cluster: IssueCluster,
+    buyer: str,
+    target: str,
+) -> bool:
+    if buyer in _dart_buyer_or_counterparty_keys(dart_cluster):
+        return True
+
+    dart_amounts = _dart_structured_transaction_amounts(dart_cluster)
+    news_amounts = _news_target_transaction_amounts(news_cluster, target)
+    return any(
+        abs(dart_amount - news_amount)
+        / max(dart_amount, news_amount)
+        <= 0.05
+        for dart_amount in dart_amounts
+        for news_amount in news_amounts
+    )
+
+
+def _dart_buyer_or_counterparty_keys(cluster: IssueCluster) -> set[str]:
+    values: set[str] = set()
+    for item in cluster.items:
+        if item.item.origin != "dart":
+            continue
+        metadata = item.item.metadata
+        candidates: list[object] = [
+            metadata.get("buyer"),
+            metadata.get("counterparty"),
+            metadata.get("transferee"),
+            metadata.get("acquirer"),
+        ]
+        roles = metadata.get("transaction_party_roles")
+        if isinstance(roles, dict):
+            for role in ("buyer", "counterparty", "transferee", "acquirer"):
+                role_values = roles.get(role)
+                if isinstance(role_values, list):
+                    candidates.extend(role_values)
+                elif role_values:
+                    candidates.append(role_values)
+        for candidate in candidates:
+            canonical = canonical_company_name(str(candidate or ""))
+            if canonical and len(canonical) >= 2:
+                values.add(canonical)
+    return values
+
+
+def _news_target_transaction_amounts(
+    cluster: IssueCluster,
+    target: str,
+) -> set[float]:
+    values: set[float] = set()
+    compact_target = re.sub(r"[^0-9a-z가-힣]", "", target.lower())
+    for item in cluster.items:
+        if item.item.origin == "dart":
+            continue
+        fragments = [item.item.title]
+        fragments.extend(
+            fragment.strip()
+            for fragment in re.split(r"[.!?\n]", item.item.raw_snippet or "")
+            if fragment.strip()
+        )
+        for fragment in fragments:
+            compact_fragment = re.sub(
+                r"[^0-9a-z가-힣]",
+                "",
+                fragment.lower(),
+            )
+            if compact_target not in compact_fragment or not any(
+                term in compact_fragment
+                for term in ("인수", "취득", "양수", "매입")
+            ):
+                continue
+            amount = _transaction_materiality_won(fragment)
+            if amount > 0:
+                values.add(amount)
+    return values
+
+
+def _clusters_share_strict_delivery_day(
+    first: IssueCluster,
+    second: IssueCluster,
+) -> bool:
+    first_dates = {
+        item.item.published_at.astimezone(KST).date()
+        for item in first.items
+        if item.item.published_at is not None
+    }
+    second_dates = {
+        item.item.published_at.astimezone(KST).date()
+        for item in second.items
+        if item.item.published_at is not None
+    }
+    return bool(first_dates and second_dates and first_dates.intersection(second_dates))
+
+
+def _clusters_within_cross_role_window(
+    first: IssueCluster,
+    second: IssueCluster,
+    *,
+    max_hours: int = 36,
+) -> bool:
+    first_times = [
+        item.item.published_at
+        for item in first.items
+        if item.item.published_at is not None
+    ]
+    second_times = [
+        item.item.published_at
+        for item in second.items
+        if item.item.published_at is not None
+    ]
+    return any(
+        abs((left - right).total_seconds()) <= max_hours * 60 * 60
+        and abs(
+            (
+                left.astimezone(KST).date()
+                - right.astimezone(KST).date()
+            ).days
+        )
+        <= 1
+        for left in first_times
+        for right in second_times
+    )
+
+
+def _dart_equity_action(cluster: IssueCluster) -> str:
+    compact = " ".join(_compact_item_text(item) for item in cluster.items)
+    if any(
+        term in compact
+        for term in (
+            "타법인주식및출자증권처분결정",
+            "타법인주식및출자증권양도결정",
+            "주식양도결정",
+        )
+    ):
+        return "sale"
+    if any(
+        term in compact
+        for term in (
+            "타법인주식및출자증권취득결정",
+            "타법인주식및출자증권양수결정",
+            "주식양수결정",
+        )
+    ):
+        return "purchase"
+    return ""
+
+
+def _news_equity_actions(cluster: IssueCluster) -> set[str]:
+    actions: set[str] = set()
+    for item in cluster.items:
+        if item.item.origin == "dart":
+            continue
+        title = re.sub(r"\s+", "", item.item.title.lower())
+        if re.search(
+            r"(?:지분|주식|경영권).{0,18}(?:매각|양도|처분)",
+            title,
+        ):
+            actions.add("sale")
+        if re.search(
+            r"(?:지분|주식|경영권).{0,18}(?:인수|취득|양수|매입)",
+            title,
+        ):
+            actions.add("purchase")
+    return actions
+
+
+def _dart_cluster_issuer_keys(cluster: IssueCluster) -> set[str]:
+    issuers: set[str] = set()
+    for item in cluster.items:
+        if item.item.origin != "dart":
+            continue
+        title_issuer = re.split(r"\s+-\s+", item.item.title, maxsplit=1)[0]
+        candidates = [
+            title_issuer,
+            item.item.metadata.get("corp_name"),
+            item.item.metadata.get("issuer"),
+        ]
+        for candidate in candidates:
+            canonical = canonical_company_name(str(candidate or ""))
+            if canonical and len(canonical) >= 3:
+                issuers.add(canonical)
+    return issuers
+
+
+def _clusters_have_compatible_counterparties(
+    dart_cluster: IssueCluster,
+    news_cluster: IssueCluster,
+) -> bool:
+    issuer_keys = _dart_cluster_issuer_keys(dart_cluster)
+    dart_counterparties = _cluster_company_keys(dart_cluster) - issuer_keys
+    news_counterparties = _cluster_company_keys(news_cluster) - issuer_keys
+    if (
+        dart_counterparties
+        and news_counterparties
+        and dart_counterparties.intersection(news_counterparties)
+    ):
+        return True
+    # A SPAC can have only one active merger target. A same-day, unambiguous
+    # company-merger filing is therefore a safe supporting bridge even when
+    # the filing list omits its target. Non-SPAC issuers must name a matching
+    # counterparty on both sides.
+    return (
+        not dart_counterparties
+        and any("스팩" in issuer or "spac" in issuer for issuer in issuer_keys)
+    )
+
+
+def _equity_bridge_evidence_matches(
+    dart_cluster: IssueCluster,
+    news_cluster: IssueCluster,
+    issuer_keys: set[str],
+) -> bool:
+    dart_counterparties = _cluster_company_keys(dart_cluster) - issuer_keys
+    news_counterparties = _cluster_company_keys(news_cluster) - issuer_keys
+    explicit_targets = _dart_explicit_target_keys(dart_cluster)
+    if explicit_targets:
+        # A disclosed target is stronger than an equal headline amount.
+        # Never let amount coincidence merge target X with target Y.
+        return bool(explicit_targets.intersection(news_counterparties))
+    if dart_counterparties.intersection(news_counterparties):
+        return True
+
+    dart_amounts = _dart_structured_transaction_amounts(dart_cluster)
+    news_amounts = {
+        amount
+        for item in news_cluster.items
+        if item.item.origin != "dart"
+        if (amount := _transaction_materiality_won(item.item.title)) > 0
+    }
+    return any(
+        abs(dart_amount - news_amount)
+        / max(dart_amount, news_amount)
+        <= 0.05
+        for dart_amount in dart_amounts
+        for news_amount in news_amounts
+    )
+
+
+def _dart_explicit_target_keys(cluster: IssueCluster) -> set[str]:
+    targets: set[str] = set()
+    for item in cluster.items:
+        if item.item.origin != "dart":
+            continue
+        metadata = item.item.metadata
+        candidates: list[object] = [
+            metadata.get("target"),
+            metadata.get("target_company"),
+        ]
+        material_fields = metadata.get("transaction_material_fields")
+        if isinstance(material_fields, dict):
+            candidates.append(material_fields.get("target"))
+        roles = metadata.get("transaction_party_roles")
+        if isinstance(roles, dict):
+            role_targets = roles.get("target")
+            if isinstance(role_targets, list):
+                candidates.extend(role_targets)
+            elif role_targets:
+                candidates.append(role_targets)
+        for candidate in candidates:
+            canonical = canonical_company_name(str(candidate or ""))
+            if canonical and len(canonical) >= 2:
+                targets.add(canonical)
+    return targets
+
+
+def _dart_structured_transaction_amounts(
+    cluster: IssueCluster,
+) -> set[float]:
+    values: set[float] = set()
+    for item in cluster.items:
+        if item.item.origin != "dart":
+            continue
+        metadata = item.item.metadata
+        is_correction = bool(metadata.get("dart_is_correction"))
+        # In correction filings the top-level value can come from the
+        # ``정정 전`` column.  Use only structured ``정정 후`` material fields
+        # for a target-less news/DART amount bridge.
+        candidates = (
+            []
+            if is_correction
+            else [metadata.get("transaction_value")]
+        )
+        material_fields = metadata.get("transaction_material_fields")
+        if isinstance(material_fields, dict):
+            candidates.extend(
+                material_fields.get(field)
+                for field in (
+                    "transaction_amount",
+                    "transaction_value",
+                    "disposal_amount",
+                    "acquisition_amount",
+                )
+            )
+        for candidate in candidates:
+            normalized = re.sub(r"[^0-9.]", "", str(candidate or ""))
+            if not normalized:
+                continue
+            try:
+                amount = float(normalized)
+            except ValueError:
+                continue
+            if amount > 0:
+                values.add(amount)
+    return values
+
+
+def _clusters_share_delivery_day(
+    first: IssueCluster,
+    second: IssueCluster,
+) -> bool:
+    first_dates = {
+        item.item.published_at.astimezone(KST).date()
+        for item in first.items
+        if item.item.published_at is not None
+    }
+    second_dates = {
+        item.item.published_at.astimezone(KST).date()
+        for item in second.items
+        if item.item.published_at is not None
+    }
+    if not first_dates or not second_dates:
+        return not first_dates and not second_dates
+    return any(
+        abs((left - right).days) <= 1
+        for left in first_dates
+        for right in second_dates
+    )
 
 
 def _cluster_has_merger_signal(
@@ -440,10 +1062,18 @@ def _cluster_item_sort_key(item):
 
 def _top_cluster_sort_key(cluster: IssueCluster) -> tuple[int, int, int, int, datetime]:
     primary = _cluster_primary_item(cluster)
-    texts = [f"{item.item.title} {item.item.raw_snippet}" for item in cluster.items]
+    # Core ranking must be based on facts asserted by a current headline.
+    # Search snippets frequently recap an older price or a different comparison
+    # deal, which previously let stale/background amounts promote a weak card
+    # into the domestic core.
+    texts = [item.item.title for item in cluster.items]
     materiality = max((_transaction_materiality_won(text) for text in texts), default=0)
     materiality_points = _materiality_points(materiality)
-    confirmed = any(item.stage == "확정 딜/공시" for item in cluster.items)
+    confirmed = any(
+        item.stage == "확정 딜/공시"
+        and effective_story_role(item) in {"transaction", "status_update"}
+        for item in cluster.items
+    )
     max_entities = max((len(issue_debug(item)["canonical_entities"]) for item in cluster.items), default=0)
     party_points = 14 if max_entities >= 2 else 6 if max_entities == 1 else 0
     news_sources = {
@@ -469,11 +1099,10 @@ def _top_cluster_sort_key(cluster: IssueCluster) -> tuple[int, int, int, int, da
 
 def _transaction_materiality_won(text: str) -> float:
     normalized = text.lower().replace(",", "")
-    values: list[float] = []
-    for match in re.finditer(r"(?<!\d)(\d+(?:\.\d+)?)\s*조(?:\s*원|원)?", normalized):
-        values.append(float(match.group(1)) * 1_000_000_000_000)
-    for match in re.finditer(r"(?<!\d)(\d+(?:\.\d+)?)\s*억(?:\s*원|원)?", normalized):
-        values.append(float(match.group(1)) * 100_000_000)
+    values = [
+        float(amount.eok) * 100_000_000
+        for amount in iter_korean_won_amounts(text)
+    ]
     for match in re.finditer(r"(?<!\d)(\d+(?:\.\d+)?)\s*억\s*달러", normalized):
         values.append(float(match.group(1)) * 100_000_000 * 1_400)
     for match in re.finditer(r"(?<!\d)(\d+(?:\.\d+)?)\s*만\s*달러", normalized):

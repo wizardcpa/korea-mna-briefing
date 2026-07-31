@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import re
 from datetime import datetime, timedelta, timezone
@@ -8,20 +9,29 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
+from newsclipper.amounts import (
+    canonical_korean_won_amount,
+    iter_korean_won_amounts,
+)
 from newsclipper.entity_identity import legacy_acronym_event_ids
 from newsclipper.issues import (
     ALIAS_ACTION_OVERRIDES,
     IssueCluster,
+    canonical_company_name,
     cluster_event_id,
     cluster_items,
     entity_identity_context,
     entity_name_variants,
+    event_item_chronology_key,
+    issue_key,
 )
-from newsclipper.models import Briefing, ClassifiedItem
+from newsclipper.models import Briefing, ClassifiedItem, NewsItem
+from newsclipper.sources.dart import dart_event_family_keys
+from newsclipper.taxonomy import current_event_evidence_text
 
 
 LEDGER_VERSION = 1
-FACTS_SCHEMA_VERSION = 2
+FACTS_SCHEMA_VERSION = 3
 KST = timezone(timedelta(hours=9))
 EVENT_REUSE_AFTER = timedelta(days=120)
 SEED_HYDRATION_WINDOW = timedelta(hours=36)
@@ -222,6 +232,8 @@ def evaluate_event_history(
     current_facts: dict[str, set[str]] = {}
     current_items: dict[str, list[ClassifiedItem]] = {}
     current_url_hashes: dict[str, set[str]] = {}
+    current_family_keys: dict[str, set[str]] = {}
+    current_has_dart_correction: dict[str, bool] = {}
     observed_clusters = clusters if clusters is not None else cluster_items(items)
     for cluster in observed_clusters:
         event_id = history_event_id(cluster)
@@ -230,6 +242,8 @@ def evaluate_event_history(
             current_facts[event_id] = set()
             current_items[event_id] = []
             current_url_hashes[event_id] = set()
+            current_family_keys[event_id] = set()
+            current_has_dart_correction[event_id] = False
         current_facts[event_id].update(material_event_facts(cluster))
         current_items[event_id].extend(cluster.items)
         current_url_hashes[event_id].update(
@@ -237,9 +251,18 @@ def evaluate_event_history(
             for item in cluster.items
             if (value := event_url_hash(item.item.url))
         )
+        for item in cluster.items:
+            current_family_keys[event_id].update(_dart_item_family_keys(item))
+            current_has_dart_correction[event_id] = (
+                current_has_dart_correction[event_id]
+                or _is_dart_correction(item)
+            )
 
     previous_ids_by_url_hash = _recent_event_ids_by_url_hash(previous_events, current_time)
-
+    previous_ids_by_family_key = _recent_event_ids_by_family_key(
+        previous_events,
+        current_time,
+    )
     statuses: dict[str, str] = {}
     display_event_ids: list[str] = []
     serialized_facts: dict[str, list[str]] = {}
@@ -249,8 +272,11 @@ def evaluate_event_history(
         previous_entries = _matching_previous_entries(
             event_id,
             current_url_hashes[event_id],
+            current_family_keys[event_id],
+            current_has_dart_correction[event_id],
             previous_events,
             previous_ids_by_url_hash,
+            previous_ids_by_family_key,
             current_time,
         )
         if not previous_entries:
@@ -265,6 +291,30 @@ def evaluate_event_history(
                 for value in previous.get("facts", [])
                 if str(value).strip()
             }
+            # An event that was excluded from delivery still needs its
+            # observations as a baseline so the same unchanged candidate does
+            # not appear on every run. Once an event has been sent, however,
+            # only facts actually exposed by the renderer are the delivery
+            # baseline; hidden correction fields must remain eligible.
+            previous_facts.update(
+                str(value)
+                for previous in previous_entries
+                if not previous.get("last_sent")
+                for value in previous.get("observed_facts", [])
+                if str(value).strip()
+            )
+            undelivered_structured_facts = {
+                str(value)
+                for previous in previous_entries
+                if previous.get("last_sent")
+                for value in previous.get("observed_facts", [])
+                if str(value).startswith("deal-field:")
+                and str(value) not in {
+                    str(sent_value)
+                    for sent_value in previous.get("facts", [])
+                    if str(sent_value).strip()
+                }
+            }
             observed_fingerprints = {
                 str(value)
                 for previous in previous_entries
@@ -277,7 +327,11 @@ def evaluate_event_history(
                     # The exact article was already recorded after a successful
                     # delivery.  Hydrate any parser-only fact changes so an ID
                     # refactor cannot turn the same article into an update.
-                    previous_facts.update(material_event_facts([item]))
+                    previous_facts.update(
+                        material_event_facts([item]).difference(
+                            undelivered_structured_facts
+                        )
+                    )
             for previous in previous_entries:
                 if not _seed_hydration_is_allowed(previous, current_time):
                     continue
@@ -288,7 +342,11 @@ def evaluate_event_history(
                 }
                 for item in current_items[event_id]:
                     if _seed_item_fingerprint(item) in seed_fingerprints:
-                        previous_facts.update(material_event_facts([item]))
+                        previous_facts.update(
+                            material_event_facts([item]).difference(
+                                undelivered_structured_facts
+                            )
+                        )
             facts_schema_is_outdated = any(
                 _facts_schema_version(previous) < FACTS_SCHEMA_VERSION
                 for previous in previous_entries
@@ -325,7 +383,7 @@ def evaluate_event_history(
                 # article.  A genuinely new article disclosing control or a
                 # signed contract must still surface as an update.
                 previous_facts.update(
-                    _facts_added_by_schema_v2(set(facts))
+                    _facts_added_by_schema_migrations(set(facts))
                 )
             # A parser correction over the exact same URL/title set cannot
             # prove that a failed or completed transaction actually restarted.
@@ -352,7 +410,9 @@ def evaluate_event_history(
 def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[str]:
     items = cluster.items if isinstance(cluster, IssueCluster) else list(cluster)
     facts: set[str] = set()
-    state_observations: list[tuple[datetime, int, str, bool]] = []
+    state_observations: list[
+        tuple[tuple[datetime, int, str, int], str, bool]
+    ] = []
     event_id = cluster_event_id(items)
     is_funding_event = event_id.startswith("funding:") or (
         event_id.startswith("alias:") and event_id.endswith("|startup-funding")
@@ -366,10 +426,15 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         item = classified.item
         headline_text = _normalize_material_text(item.title)
         text = _normalize_material_text(f"{item.title} {item.raw_snippet}")
+        transaction_evidence_source = _transaction_material_evidence_text(item)
+        transaction_evidence_text = _normalize_material_text(
+            transaction_evidence_source
+        )
         headline_status_facts = _status_facts(headline_text)
         if item.origin != "dart" and (
             headline_status_facts
-            or classified.deal_status in {"process", "review", "rumor"}
+            or classified.deal_status
+            in {"process", "review", "rumor", "regulatory_review"}
         ):
             # A search snippet often recaps an older signed contract while the
             # current headline only reports review, bidding, or negotiation.
@@ -377,6 +442,17 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             item_status_facts = headline_status_facts
         else:
             item_status_facts = _status_facts(text)
+        if classified.deal_status in {
+            "rumor",
+            "review",
+            "process",
+            "regulatory_review",
+        }:
+            # A phrase such as ``본계약설`` or ``계약 체결 여부`` is not a
+            # signed-contract fact.  Keeping it here would make the later,
+            # genuine signing look unchanged even though the public card was
+            # correctly rendered as a rumor.
+            item_status_facts.discard("status:contract")
         current_state = _classified_current_state(classified, text)
         # A reaction can quote words such as "철회", "취소" or "중단"
         # without establishing that the transaction itself ended.  Treat the
@@ -400,15 +476,32 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         if current_state:
             state_observations.append(
                 (
-                    _published_state_time(item.published_at),
-                    index,
+                    event_item_chronology_key(classified, index),
                     current_state,
                     _is_current_process_headline(classified),
                 )
             )
         facts.update(item_status_facts)
-        facts.update(_round_facts(text))
-        facts.update(_price_facts(text))
+        facts.update(_round_facts(transaction_evidence_text))
+        if item.origin == "dart":
+            facts.update(_price_facts(transaction_evidence_source))
+        else:
+            # News snippets are useful discovery evidence, but they routinely
+            # append financing, valuation, penalties, or another deal's
+            # amount.  Treat the current headline as the default price source
+            # and admit snippet-only amounts only when the amount is directly
+            # labelled as this transaction's price.
+            facts.update(_price_facts(item.title))
+            facts.update(
+                _price_facts(
+                    transaction_evidence_source,
+                    explicit_only=True,
+                )
+            )
+        if item.origin != "dart":
+            facts.update(_confirmed_news_stake_ratio_facts(classified))
+        if item.origin == "dart":
+            facts.update(_dart_structured_material_facts(classified))
         if classified.control_effect in {
             "control_transfer",
             "business_transfer",
@@ -416,13 +509,19 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             "non_control",
         }:
             facts.add(f"control:{classified.control_effect}")
+            facts.update(
+                _explicit_control_condition_facts(
+                    classified.control_effect,
+                    transaction_evidence_text,
+                )
+            )
         if is_funding_event:
             # Round identity deliberately stays stable when a raise grows.
             # Keep the announced amount as a material fact so, for example,
             # a Series B increase from 70억 to 120억 is still surfaced.
             facts.update(
                 _funding_material_amount_discriminators(
-                    f"{item.title} {item.raw_snippet}"
+                    transaction_evidence_text
                 )
             )
         if item.origin == "dart":
@@ -453,6 +552,46 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         current_state=latest_state,
     )
     return facts or {"status:observed"}
+
+
+def _transaction_material_evidence_text(item: NewsItem) -> str:
+    """Scope material facts to the headline's transaction, with legacy support."""
+
+    if item.origin == "dart":
+        return f"{item.title} {item.raw_snippet}"
+
+    scoped = current_event_evidence_text(item)
+    if _normalize_material_text(scoped) != _normalize_material_text(item.title):
+        return scoped
+
+    metadata = item.metadata if isinstance(item.metadata, dict) else {}
+    if isinstance(metadata.get("company_candidates_by_source"), dict):
+        return scoped
+
+    # Old seeds and hand-built fixtures predate source-level company
+    # provenance. Keep a snippet only when it repeats a concrete title entity;
+    # a comparison paragraph about another company still stays excluded.
+    title_text = re.sub(r"^\s*\[[^\]]+\]\s*", "", item.title)
+    leading = re.match(r"(?P<company>[가-힣A-Za-z0-9&.㈜]{2,40})", title_text)
+    candidates: list[object] = []
+    companies = metadata.get("companies") or []
+    if isinstance(companies, list):
+        candidates.extend(companies)
+    elif companies:
+        candidates.append(companies)
+    if leading:
+        candidates.append(leading.group("company"))
+    normalized_title = _normalize_material_text(item.title)
+    normalized_snippet = _normalize_material_text(item.raw_snippet)
+    if any(
+        len(candidate) >= 2
+        and candidate in normalized_title
+        and candidate in normalized_snippet
+        for value in candidates
+        if (candidate := _normalize_material_text(str(value)))
+    ):
+        return f"{item.title} {item.raw_snippet}"
+    return scoped
 
 
 def _classified_current_state(
@@ -496,14 +635,6 @@ def _classified_current_state(
     if classified.stage == "확정 딜/공시":
         return "confirmed"
     return ""
-
-
-def _published_state_time(value: datetime | None) -> datetime:
-    if value is None:
-        return datetime.min.replace(tzinfo=timezone.utc)
-    if value.tzinfo is None:
-        return value.replace(tzinfo=timezone.utc)
-    return value.astimezone(timezone.utc)
 
 
 def _is_explicit_restart_headline(classified: ClassifiedItem) -> bool:
@@ -568,7 +699,9 @@ def _is_current_process_headline(classified: ClassifiedItem) -> bool:
 
 
 def _latest_material_event_state(
-    observations: list[tuple[datetime, int, str, bool]],
+    observations: list[
+        tuple[tuple[datetime, int, str, int], str, bool]
+    ],
 ) -> str:
     if not observations:
         return ""
@@ -576,27 +709,27 @@ def _latest_material_event_state(
     terminal = [
         value
         for value in observations
-        if value[2] in {"completed", "failed"}
+        if value[1] in {"completed", "failed"}
     ]
     if not terminal:
-        return max(observations, key=lambda value: (value[0], value[1]))[2]
+        return max(observations, key=lambda value: value[0])[1]
 
-    latest_terminal = max(terminal, key=lambda value: (value[0], value[1]))
+    latest_terminal = max(terminal, key=lambda value: value[0])
     later_current_processes = [
         value
         for value in observations
-        if value[2] == "ongoing"
-        and value[3]
-        and (value[0], value[1]) > (latest_terminal[0], latest_terminal[1])
+        if value[1] == "ongoing"
+        and value[2]
+        and value[0] > latest_terminal[0]
     ]
     if later_current_processes:
         return max(
             later_current_processes,
-            key=lambda value: (value[0], value[1]),
-        )[2]
+            key=lambda value: value[0],
+        )[1]
     # Process articles often repeat an older milestone after a closing or
     # cancellation.  Only a current-tense process headline may supersede it.
-    return latest_terminal[2]
+    return latest_terminal[1]
 
 
 def _reconcile_current_event_facts(
@@ -613,6 +746,17 @@ def _reconcile_current_event_facts(
     """
 
     reconciled = set(facts)
+    if reconciled.intersection(
+        {
+            "control:control_transfer",
+            "control:business_transfer",
+            "control:joint_control",
+        }
+    ):
+        # A residual minority stake discussed alongside the controlling
+        # transaction is supporting context, not the control state of the
+        # event as a whole.
+        reconciled.discard("control:non_control")
     process_facts = {
         "status:preferred-bidder",
         "status:binding-bid",
@@ -656,8 +800,100 @@ def history_event_id(cluster: IssueCluster) -> str:
     the representative article URL (or title), so ambiguity fails open.
     """
 
-    with entity_identity_context(cluster.items):
+    # A history identity must depend only on this event.  Reusing a
+    # delivery-wide registry can let an unrelated filing introduce a short
+    # alias and mutate an already evaluated event ID during rendering.
+    with entity_identity_context(cluster.items, inherit_active=False):
         return _history_event_id_with_entity_identity(cluster)
+
+
+def cluster_event_aliases(cluster: IssueCluster) -> set[str]:
+    """Return conservative issuer-level aliases carried by an IPO roundup."""
+
+    aliases: set[str] = set()
+    for item in cluster.items:
+        item_key = issue_key(item)
+        if item_key.startswith("capital-market:") and item_key.endswith(":ipo"):
+            aliases.add(f"event:{item_key}")
+
+        title = item.item.title
+        if item.event_type != "ipo" or not re.search(
+            r"(?:상장\s*)?(?:예비심사|예심).{0,12}(?:승인|통과|결과)",
+            title,
+            flags=re.IGNORECASE,
+        ):
+            continue
+        raw_companies = item.item.metadata.get("companies") or []
+        if isinstance(raw_companies, str):
+            raw_companies = [raw_companies]
+        if not isinstance(raw_companies, list):
+            continue
+        companies = _explicit_ipo_roundup_issuers(title, raw_companies)
+        if len(companies) < 2:
+            continue
+        aliases.update(
+            f"event:capital-market:{company}:ipo"
+            for company in companies
+        )
+    return aliases
+
+
+def _explicit_ipo_roundup_issuers(
+    title: str,
+    raw_companies: list[object],
+) -> set[str]:
+    """Return companies explicitly enumerated as IPO issuers in the title."""
+
+    milestone = re.search(
+        r"(?:상장\s*)?(?:예비심사|예심).{0,12}(?:승인|통과|결과)",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if not milestone:
+        return set()
+    prefix = title[: milestone.start()]
+    positioned: list[tuple[int, int, str]] = []
+    ignored = {"한국거래소", "코스닥시장본부", "코스닥", "거래소"}
+    for raw_company in raw_companies:
+        company = canonical_company_name(str(raw_company))
+        if not company or company in ignored:
+            continue
+        matches: list[tuple[int, int]] = []
+        for variant in entity_name_variants(company):
+            if not variant:
+                continue
+            for match in re.finditer(re.escape(variant), prefix, flags=re.IGNORECASE):
+                matches.append((match.start(), match.end()))
+        if matches:
+            start, end = min(matches, key=lambda value: (value[0], -value[1]))
+            positioned.append((start, end, company))
+
+    positioned.sort(key=lambda value: (value[0], value[1], value[2]))
+    if len(positioned) < 2:
+        return set()
+
+    groups: list[list[tuple[int, int, str]]] = []
+    current = [positioned[0]]
+    for previous, candidate in zip(positioned, positioned[1:]):
+        separator = prefix[previous[1] : candidate[0]]
+        if re.fullmatch(
+            r"\s*(?:(?:[·ㆍ・,/&+]|\b및\b|\b와\b|\b과\b|\b하고\b)\s*)+",
+            separator,
+        ):
+            current.append(candidate)
+            continue
+        groups.append(current)
+        current = [candidate]
+    groups.append(current)
+
+    explicit_groups = [group for group in groups if len(group) >= 2]
+    if not explicit_groups:
+        return set()
+    best_group = max(
+        explicit_groups,
+        key=lambda group: (len(group), -group[0][0]),
+    )
+    return {company for _start, _end, company in best_group}
 
 
 def _history_event_id_with_entity_identity(cluster: IssueCluster) -> str:
@@ -701,6 +937,56 @@ def _entry_url_hashes(entry: dict[str, Any]) -> set[str]:
     }
 
 
+def _dart_item_family_keys(item: ClassifiedItem) -> set[str]:
+    if item.item.origin != "dart":
+        return set()
+    metadata = item.item.metadata
+    stored = metadata.get("dart_event_family_keys")
+    if isinstance(stored, list):
+        values = {
+            str(value).strip()
+            for value in stored
+            if str(value).strip()
+        }
+        if values:
+            return values
+    report_name = item.item.raw_snippet or item.item.title.partition(" - ")[2]
+    parties = metadata.get("transaction_parties") or ()
+    return set(
+        dart_event_family_keys(
+            report_name=report_name,
+            corp_code=metadata.get("corp_code"),
+            corp_name=item.item.title.partition(" - ")[0],
+            receipt_no=metadata.get("receipt_no"),
+            original_receipt_no=metadata.get("dart_original_receipt_no"),
+            transaction_parties=parties,
+            is_correction=_is_dart_correction(item),
+        )
+    )
+
+
+def _is_dart_correction(item: ClassifiedItem) -> bool:
+    if item.item.origin != "dart":
+        return False
+    metadata_value = item.item.metadata.get("dart_is_correction")
+    if isinstance(metadata_value, bool):
+        return metadata_value
+    return bool(
+        re.match(
+            r"^\s*(?:[^-]+-\s*)?\[(?:기재|첨부|일괄)?정정\]",
+            item.item.title,
+        )
+    )
+
+
+def _entry_family_keys(entry: dict[str, Any]) -> set[str]:
+    return {
+        str(value)
+        for value in entry.get("observed_family_keys", [])
+        if str(value).strip()
+    }
+
+
 def _recent_event_ids_by_url_hash(
     events: dict[str, Any],
     current_time: datetime,
@@ -714,11 +1000,51 @@ def _recent_event_ids_by_url_hash(
     return result
 
 
+def _recent_event_ids_by_family_key(
+    events: dict[str, Any],
+    current_time: datetime,
+) -> dict[str, set[str]]:
+    result: dict[str, set[str]] = {}
+    for event_id, entry in events.items():
+        if not isinstance(entry, dict) or not _entry_is_recent(entry, current_time):
+            continue
+        for value in _entry_family_keys(entry):
+            result.setdefault(value, set()).add(event_id)
+    return result
+
+
+def _event_ids_matching_family_keys(
+    family_keys: set[str],
+    event_ids_by_family_key: dict[str, set[str]],
+    *,
+    allow_broad_fallback: bool,
+) -> set[str]:
+    """Match only receipt- or party-qualified DART identities."""
+
+    for prefix in ("dart:receipt:", "dart:deal:"):
+        matches = {
+            event_id
+            for key in family_keys
+            if key.startswith(prefix)
+            for event_id in event_ids_by_family_key.get(key, set())
+        }
+        if matches:
+            return matches
+    # Issuer + report family omits both the counterparty and original receipt.
+    # Even one recent match can be a different transaction, so it remains
+    # provenance only and is never sufficient for resend suppression.
+    _ = allow_broad_fallback
+    return set()
+
+
 def _matching_previous_entries(
     event_id: str,
     url_hashes: set[str],
+    family_keys: set[str],
+    allow_broad_family_fallback: bool,
     events: dict[str, Any],
     event_ids_by_url_hash: dict[str, set[str]],
+    event_ids_by_family_key: dict[str, set[str]],
     current_time: datetime,
 ) -> list[dict[str, Any]]:
     matching_ids: set[str] = set()
@@ -729,6 +1055,13 @@ def _matching_previous_entries(
     matching_ids.update(legacy_acronym_event_ids(event_id))
     for value in url_hashes:
         matching_ids.update(event_ids_by_url_hash.get(value, set()))
+    matching_ids.update(
+        _event_ids_matching_family_keys(
+            family_keys,
+            event_ids_by_family_key,
+            allow_broad_fallback=allow_broad_family_fallback,
+        )
+    )
     return [
         entry
         for matching_id in sorted(matching_ids)
@@ -747,7 +1080,13 @@ def _current_event_provenance(
         event_id = history_event_id(cluster)
         values = result.setdefault(
             event_id,
-            {"url_hashes": set(), "fingerprints": set()},
+            {
+                "url_hashes": set(),
+                "fingerprints": set(),
+                "family_keys": set(),
+                "event_aliases": set(),
+                "dart_correction": set(),
+            },
         )
         values["url_hashes"].update(
             value
@@ -759,6 +1098,11 @@ def _current_event_provenance(
             for item in cluster.items
             if (value := _seed_item_fingerprint(item))
         )
+        values["event_aliases"].update(cluster_event_aliases(cluster))
+        for item in cluster.items:
+            values["family_keys"].update(_dart_item_family_keys(item))
+            if _is_dart_correction(item):
+                values["dart_correction"].add("1")
     return result
 
 
@@ -779,6 +1123,25 @@ def _merge_record_entries(entries: list[dict[str, Any]]) -> dict[str, Any]:
         ),
         "observed_url_hashes": sorted(
             {value for entry in entries for value in _entry_url_hashes(entry)}
+        ),
+        "observed_family_keys": sorted(
+            {value for entry in entries for value in _entry_family_keys(entry)}
+        ),
+        "observed_facts": sorted(
+            {
+                str(value)
+                for entry in entries
+                for value in entry.get("observed_facts", [])
+                if str(value).strip()
+            }
+        ),
+        "observed_event_aliases": sorted(
+            {
+                str(value)
+                for entry in entries
+                for value in entry.get("observed_event_aliases", [])
+                if str(value).strip()
+            }
         ),
         "facts_schema_version": max(
             (_facts_schema_version(entry) for entry in entries),
@@ -805,6 +1168,21 @@ def _merge_record_entries(entries: list[dict[str, Any]]) -> dict[str, Any]:
         merged["last_sent"] = str(latest_sent["last_sent"])
         if latest_sent.get("last_sent_status"):
             merged["last_sent_status"] = str(latest_sent["last_sent_status"])
+    disposition_entries = [
+        entry
+        for entry in entries
+        if entry.get("delivery_disposition")
+    ]
+    if disposition_entries:
+        latest_disposition = max(
+            disposition_entries,
+            key=lambda entry: _parse_ledger_timestamp(
+                entry.get("last_seen") or entry.get("last_sent")
+            ),
+        )
+        merged["delivery_disposition"] = str(
+            latest_disposition["delivery_disposition"]
+        )
 
     observed_fingerprints = {
         str(value)
@@ -1039,6 +1417,10 @@ def record_sent_events(
         clusters=observed_clusters,
     )
     event_ids_by_url_hash = _recent_event_ids_by_url_hash(events, current_time)
+    event_ids_by_family_key = _recent_event_ids_by_family_key(
+        events,
+        current_time,
+    )
     seed_fingerprints: dict[str, list[str]] = {}
     if seed_url_hashes is not None:
         for cluster in observed_clusters:
@@ -1060,6 +1442,8 @@ def record_sent_events(
         if briefing.delivered_event_facts is None
         else briefing.delivered_event_facts
     )
+    delivered_event_aliases = briefing.delivered_event_aliases
+    displayed_event_ids = set(briefing.display_event_ids)
     for event_id in list(events):
         entry = events[event_id]
         if event_id not in current_event_ids and not _entry_is_recent(entry, current_time):
@@ -1067,7 +1451,13 @@ def record_sent_events(
     for event_id, status in briefing.event_statuses.items():
         provenance = current_provenance.get(
             event_id,
-            {"url_hashes": set(), "fingerprints": set()},
+            {
+                "url_hashes": set(),
+                "fingerprints": set(),
+                "family_keys": set(),
+                "event_aliases": set(),
+                "dart_correction": set(),
+            },
         )
         exact_previous = events.get(event_id)
         has_exact_previous = isinstance(exact_previous, dict) and _entry_is_recent(
@@ -1077,8 +1467,11 @@ def record_sent_events(
         previous_entries = _matching_previous_entries(
             event_id,
             provenance["url_hashes"],
+            provenance["family_keys"],
+            bool(provenance["dart_correction"]),
             events,
             event_ids_by_url_hash,
+            event_ids_by_family_key,
             current_time,
         )
         entry = _merge_record_entries(previous_entries)
@@ -1086,17 +1479,24 @@ def record_sent_events(
             _facts_schema_version(entry) < FACTS_SCHEMA_VERSION
         )
         matched_by_url = bool(previous_entries) and not has_exact_previous
-        prior_facts = {
+        sent_facts = {
             str(value)
             for value in entry.get("facts", [])
             if str(value).strip()
         }
+        comparison_facts = sent_facts.union(
+            {
+                str(value)
+                for value in entry.get("observed_facts", [])
+                if str(value).strip()
+            }
+        )
         if status == "new" and _is_new_generation(
             set(briefing.event_facts.get(event_id, [])),
-            prior_facts,
+            comparison_facts,
         ):
             entry = {}
-            prior_facts = set()
+            sent_facts = set()
         was_seed_incomplete = entry.get("seed_incomplete") is True
         same_observed_article = bool(
             provenance["fingerprints"].intersection(
@@ -1117,25 +1517,52 @@ def record_sent_events(
                 }
             )
         )
-        if status in {"new", "updated"} or was_seed_incomplete or matched_by_url or same_observed_article:
+        was_displayed = event_id in displayed_event_ids
+        renderer_confirmed_delivery = (
+            briefing.delivered_event_facts is None
+            or event_id in briefing.delivered_event_facts
+        )
+        was_delivered = (
+            status in {"new", "updated"}
+            and was_displayed
+            and renderer_confirmed_delivery
+        )
+        if was_delivered or was_seed_incomplete or matched_by_url or same_observed_article:
             # The ledger is a record of facts that were actually delivered,
             # not every fact merely observed by the collector.  Unchanged
             # events only refresh last_seen.
-            prior_facts.update(delivered_event_facts.get(event_id, []))
+            sent_facts.update(delivered_event_facts.get(event_id, []))
         if needs_facts_schema_migration and (
             same_observed_article or same_observed_url
         ):
-            prior_facts.update(
-                _facts_added_by_schema_v2(
+            sent_facts.update(
+                _facts_added_by_schema_migrations(
                     set(briefing.event_facts.get(event_id, []))
                 )
             )
-        entry["facts"] = sorted(prior_facts)
+        entry["facts"] = sorted(sent_facts)
+        entry["observed_facts"] = sorted(
+            {
+                str(value)
+                for value in briefing.event_facts.get(event_id, [])
+                if str(value).strip()
+            }
+        )
         entry["facts_schema_version"] = FACTS_SCHEMA_VERSION
         entry["first_seen"] = entry.get("first_seen") or timestamp
         entry["last_seen"] = timestamp
         entry["observed_url_hashes"] = sorted(
             _entry_url_hashes(entry).union(provenance["url_hashes"])
+        )
+        entry["observed_family_keys"] = sorted(
+            _entry_family_keys(entry).union(provenance["family_keys"])
+        )
+        entry["observed_event_aliases"] = sorted(
+            {
+                str(value)
+                for value in entry.get("observed_event_aliases", [])
+                if str(value).strip()
+            }.union(provenance["event_aliases"])
         )
         if seed_url_hashes is None:
             entry["observed_fingerprints"] = sorted(
@@ -1145,9 +1572,12 @@ def record_sent_events(
                     if str(value).strip()
                 }.union(provenance["fingerprints"])
             )
-        if status in {"new", "updated"}:
+        if was_delivered:
             entry["last_sent"] = timestamp
             entry["last_sent_status"] = status
+            entry["delivery_disposition"] = "delivered"
+        elif status in {"new", "updated"}:
+            entry["delivery_disposition"] = "ignored_by_policy"
         if seed_url_hashes is not None and event_id in seed_url_hashes:
             entry["seed_incomplete"] = True
             entry["seed_url_hashes"] = sorted(
@@ -1164,6 +1594,40 @@ def record_sent_events(
             ):
                 entry.pop(field, None)
         events[event_id] = entry
+        sent_aliases = (
+            set(provenance["event_aliases"])
+            if delivered_event_aliases is None
+            else set(delivered_event_aliases.get(event_id, []))
+        )
+        for alias_event_id in provenance["event_aliases"]:
+            if alias_event_id == event_id:
+                continue
+            if not was_delivered or alias_event_id not in sent_aliases:
+                # Keep the observed relationship on the delivered event, but
+                # do not create an issuer-level ledger entry.  Such an entry
+                # would make a later standalone issuer article look already
+                # sent even though its name was hidden behind "기사 N".
+                continue
+            existing_alias = events.get(alias_event_id)
+            if isinstance(existing_alias, dict) and _entry_is_recent(
+                existing_alias,
+                current_time,
+            ):
+                # Once an issuer receives its own article, its milestones must
+                # evolve independently from the other issuers in the roundup.
+                continue
+            alias_entry = dict(entry)
+            alias_entry["observed_url_hashes"] = []
+            alias_entry["observed_fingerprints"] = []
+            alias_entry["observed_family_keys"] = []
+            for field in (
+                "seed_incomplete",
+                "seed_url_hashes",
+                "seed_fingerprints",
+                "seeded_at",
+            ):
+                alias_entry.pop(field, None)
+            events[alias_event_id] = alias_entry
 
     payload["version"] = LEDGER_VERSION
     payload["updated_at"] = timestamp
@@ -1474,7 +1938,6 @@ def _status_facts(text: str) -> set[str]:
         "status:binding-bid": ["본입찰"],
         "status:preliminary-bid": ["예비입찰"],
         "status:due-diligence": ["실사착수", "본실사", "실사돌입"],
-        "status:regulatory-approved": ["기업결합승인", "조건부승인", "인수승인", "합병승인"],
         "status:regulatory-blocked": ["기업결합불허", "승인불허", "심사기각"],
         "status:shareholder-reaction": ["주주서한", "주주가치", "행동주의", "이해상충", "대체인수자"],
     }
@@ -1483,10 +1946,68 @@ def _status_facts(text: str) -> set[str]:
         for fact, terms in groups.items()
         if any(term in text for term in terms)
     }
+    if "우선협상대상자지정기간" in text and "연장" in text:
+        facts.discard("status:preferred-bidder")
+    if _has_regulatory_approval_status(text):
+        facts.add("status:regulatory-approved")
+    if any(
+        term in text
+        for term in (
+            "기업결합심사",
+            "공정위심사",
+            "승인심사",
+            "기업결합승인신청",
+            "인수승인신청",
+            "합병승인신청",
+            "승인을기다",
+            "승인대기",
+            "심사지연",
+        )
+    ):
+        facts.add("status:regulatory-review")
     if _has_actual_failed_status(text):
         facts.add("status:failed")
     facts.update(_capital_market_status_facts(text))
     return facts
+
+
+def _has_regulatory_approval_status(text: str) -> bool:
+    """Distinguish a final approval from an application or pending review."""
+
+    approval_terms = (
+        "기업결합승인",
+        "조건부승인",
+        "인수승인",
+        "합병승인",
+    )
+    pending_suffixes = (
+        "신청",
+        "요청",
+        "심사",
+        "대기",
+        "기다",
+        "지연",
+        "예정",
+        "추진",
+        "검토",
+        "가능성",
+        "전망",
+        "여부",
+        "필요",
+        "전",
+    )
+    for term in approval_terms:
+        start = 0
+        while True:
+            index = text.find(term, start)
+            if index < 0:
+                break
+            suffix = text[index + len(term) : index + len(term) + 12]
+            suffix = re.sub(r"^(?:을|를|이|가|은|는)", "", suffix)
+            if not any(suffix.startswith(value) for value in pending_suffixes):
+                return True
+            start = index + len(term)
+    return False
 
 
 def _has_actual_failed_status(text: str) -> bool:
@@ -1592,6 +2113,267 @@ def _has_material_addition(current: set[str], previous: set[str]) -> bool:
     return bool(_material_additions(current, previous))
 
 
+def _dart_structured_material_facts(classified: ClassifiedItem) -> set[str]:
+    """Return stable facts from fields parsed from an official DART document."""
+
+    metadata = classified.item.metadata
+    facts: set[str] = set()
+    transaction_value = metadata.get("transaction_value")
+    if transaction_value not in (None, ""):
+        facts.add(
+            "deal-field:transaction-value:"
+            + _stable_material_value_digest(
+                transaction_value,
+                field_label="transaction_value",
+            )
+        )
+
+    parties: list[object] = []
+    transaction_parties = metadata.get("transaction_parties")
+    if isinstance(transaction_parties, list):
+        parties.extend(transaction_parties)
+    elif transaction_parties not in (None, ""):
+        parties.append(transaction_parties)
+    party_roles = metadata.get("transaction_party_roles")
+    if isinstance(party_roles, dict):
+        for role_values in party_roles.values():
+            if isinstance(role_values, list):
+                parties.extend(role_values)
+            elif role_values not in (None, ""):
+                parties.append(role_values)
+    for party in parties:
+        normalized = _normalize_material_text(str(party))
+        if normalized:
+            facts.add(f"party:{normalized}")
+
+    material_fields = metadata.get("transaction_material_fields")
+    if not isinstance(material_fields, dict):
+        return facts
+    for raw_label, raw_value in material_fields.items():
+        label = re.sub(r"[^a-z0-9가-힣]+", "-", str(raw_label).strip().lower()).strip("-")
+        if (
+            not label
+            or raw_value in (None, "", [], {})
+            or any(
+                term in label
+                for term in (
+                    "attachment",
+                    "receipt",
+                    "report-name",
+                    "correction-kind",
+                    "typo",
+                    "첨부",
+                    "접수",
+                    "보고서명",
+                    "오탈자",
+                )
+            )
+        ):
+            continue
+        if label in {"parties", "transaction-parties"} and facts.intersection(
+            {f"party:{_normalize_material_text(str(party))}" for party in parties}
+        ):
+            # Individual party facts are order-insensitive and already carry
+            # the same information.  A second digest of the aggregate list
+            # would turn a harmless list-order change into a fake update.
+            continue
+        digest = _stable_material_value_digest(raw_value, field_label=label)
+        facts.add(f"deal-field:{label}:{digest}")
+    return facts
+
+
+def _explicit_control_condition_facts(
+    control_effect: str,
+    normalized_text: str,
+) -> set[str]:
+    """Promote explicit deal terms while ignoring a classifier label alone."""
+
+    terms_by_effect = {
+        "joint_control": ("공동지배", "공동경영권"),
+        "control_transfer": (
+            "경영권이전",
+            "경영권인수",
+            "최대주주변경",
+        ),
+        "non_control": (
+            "경영권변동은없",
+            "경영권변동이없",
+            "경영권변경은없",
+            "경영권변경이없",
+        ),
+    }
+    if any(
+        term in normalized_text
+        for term in terms_by_effect.get(control_effect, ())
+    ):
+        return {f"condition:{control_effect.replace('_', '-')}"}
+    return set()
+
+
+def _confirmed_news_stake_ratio_facts(
+    classified: ClassifiedItem,
+) -> set[str]:
+    """Return current stake ratios asserted as facts by a news headline.
+
+    A change in a strategic holding is a material update even when the event
+    remains an announced minority investment. Search snippets are deliberately
+    excluded because they often recap an earlier holding, and tentative
+    headlines must not turn a proposed percentage into an established fact.
+    """
+
+    if classified.deal_status not in {"announced", "signed", "completed"}:
+        return set()
+
+    title = html.unescape(classified.item.title).lower()
+    stake_terms = re.compile(r"(?:지분(?:율)?|보유\s*지분|주식|의결권)")
+    conclusive_actions = re.compile(
+        r"(?:취득|인수|매입|확보|보유|늘렸|늘려|확대|매각|처분|양도|"
+        r"넘겼|매수|품었|결정|체결|완료)"
+    )
+    tentative_terms = re.compile(
+        r"(?:인수설|매각설|취득설|투자설|검토|추진|가능성|전망|관측|"
+        r"예정|계획|목표|논의|협의|협상|제안|유력|물망|저울질)"
+    )
+
+    facts: set[str] = set()
+    for match in re.finditer(r"(?<!\d)(\d{1,3}(?:\.\d+)?)\s*%", title):
+        value = float(match.group(1))
+        if value > 100:
+            continue
+        context = title[max(0, match.start() - 28) : match.end() + 28]
+        if not stake_terms.search(context) or not conclusive_actions.search(context):
+            continue
+        if tentative_terms.search(context):
+            continue
+        canonical = _canonical_decimal_text(match.group(1))
+        if canonical:
+            facts.add(f"stake-ratio:{canonical}")
+    return facts
+
+
+def _stable_material_value_digest(
+    value: object,
+    *,
+    field_label: str = "",
+) -> str:
+    value = _canonical_material_field_value(value, field_label=field_label)
+    try:
+        serialized = json.dumps(
+            value,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+    except (TypeError, ValueError):
+        serialized = str(value)
+    normalized = re.sub(r"\s+", "", serialized.strip().lower())
+    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:20]
+
+
+def _canonical_material_field_value(
+    value: object,
+    *,
+    field_label: str,
+) -> object:
+    """Normalize harmless DART formatting differences before fact hashing."""
+
+    if isinstance(value, dict):
+        return {
+            str(key): _canonical_material_field_value(
+                nested,
+                field_label=str(key),
+            )
+            for key, nested in sorted(value.items(), key=lambda pair: str(pair[0]))
+        }
+    if isinstance(value, (list, tuple, set)):
+        normalized_values = [
+            _canonical_material_field_value(
+                nested,
+                field_label=field_label,
+            )
+            for nested in value
+        ]
+        return sorted(
+            normalized_values,
+            key=lambda nested: json.dumps(
+                nested,
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+            ),
+        )
+    if not isinstance(value, str):
+        return value
+
+    text = html.unescape(value).strip()
+    label = re.sub(r"[^a-z0-9가-힣]+", "-", field_label.lower()).strip("-")
+    if any(
+        term in label
+        for term in (
+            "date",
+            "일자",
+            "기일",
+            "효력발생",
+        )
+    ):
+        date_match = re.fullmatch(
+            r"\s*(\d{4})\s*(?:년|[./-])\s*(\d{1,2})\s*(?:월|[./-])\s*"
+            r"(\d{1,2})\s*(?:일)?\s*",
+            text,
+        )
+        if date_match:
+            year, month, day = (int(part) for part in date_match.groups())
+            return f"{year:04d}-{month:02d}-{day:02d}"
+
+    if any(
+        term in label
+        for term in (
+            "amount",
+            "value",
+            "share-count",
+            "transaction-value",
+            "금액",
+            "가액",
+            "대금",
+            "주식수",
+        )
+    ):
+        numeric = re.fullmatch(
+            r"\s*[-+]?[\d,]+(?:\.\d+)?\s*(?:원|주)?\s*",
+            text,
+        )
+        if numeric:
+            return _canonical_decimal_text(text)
+
+    if any(
+        term in label
+        for term in (
+            "ratio",
+            "비율",
+            "지분율",
+        )
+    ):
+        ratio_parts = re.split(r"\s*[:：]\s*", text.rstrip("%％ "))
+        if ratio_parts and all(
+            re.fullmatch(r"[-+]?[\d,]+(?:\.\d+)?", part)
+            for part in ratio_parts
+        ):
+            return ":".join(_canonical_decimal_text(part) for part in ratio_parts)
+
+    return re.sub(r"\s+", " ", text)
+
+
+def _canonical_decimal_text(value: str) -> str:
+    numeric = re.sub(r"[^0-9.+-]", "", value.replace(",", ""))
+    if not numeric:
+        return ""
+    if "." in numeric:
+        numeric = numeric.rstrip("0").rstrip(".")
+    if numeric in {"-0", "+0", ""}:
+        return "0"
+    return numeric.lstrip("+")
+
+
 def _material_additions(current: set[str], previous: set[str]) -> set[str]:
     additions = current - previous
     if not additions:
@@ -1612,6 +2394,8 @@ def _material_additions(current: set[str], previous: set[str]) -> set[str]:
     for fact in additions:
         if fact == "status:observed":
             continue
+        if not _is_material_update_fact(fact):
+            continue
         if fact.startswith("stage:") and phase_rank.get(fact, 0) <= previous_phase:
             continue
         if fact in ipo_phase_rank and ipo_phase_rank[fact] <= previous_ipo_phase:
@@ -1620,13 +2404,47 @@ def _material_additions(current: set[str], previous: set[str]) -> set[str]:
     return material
 
 
-def _facts_added_by_schema_v2(facts: set[str]) -> set[str]:
-    """Facts introduced or broadened with taxonomy/history schema v2."""
+def _is_material_update_fact(fact: str) -> bool:
+    """Keep parser taxonomy changes out of cross-day update decisions."""
+
+    if fact == "control:non_control":
+        # Backward-compatible condition evidence: an explicit no-control
+        # statement can materially distinguish a minority investment.
+        return True
+    if fact.startswith(("control:", "filing:")):
+        return False
+    return fact.startswith(
+        (
+            "stage:",
+            "status:",
+            "price:",
+            "party:",
+            "condition:",
+            "round:",
+            "amount:",
+            "funding-amount:",
+            "stake-ratio:",
+            "deal-field:",
+        )
+    )
+
+
+def _facts_added_by_schema_migrations(facts: set[str]) -> set[str]:
+    """Facts introduced or broadened with taxonomy/history schema migrations."""
 
     return {
         fact
         for fact in facts
-        if fact.startswith("control:") or fact == "status:contract"
+        if fact.startswith(
+            (
+                "control:",
+                "condition:",
+                "deal-field:",
+                "party:",
+                "stake-ratio:",
+            )
+        )
+        or fact == "status:contract"
     }
 
 
@@ -1663,20 +2481,156 @@ def _round_facts(text: str) -> set[str]:
     return facts
 
 
-def _price_facts(text: str) -> set[str]:
+def _price_facts(
+    text: str,
+    *,
+    explicit_only: bool = False,
+) -> set[str]:
     facts: set[str] = set()
-    patterns = [
-        r"(?:공개매수가|매수가|주당)(\d[\d,]*(?:\.\d+)?원)",
-        r"(?:거래대금|인수가|매각가)(\d[\d,]*(?:\.\d+)?(?:조원|억원|억|만원|원))",
-    ]
-    for pattern in patterns:
-        for match in re.finditer(pattern, text):
-            facts.add(f"price:{match.group(1).replace(',', '')}")
+    source = str(text or "")
+    for match in re.finditer(
+        r"(?:공개매수가|매수가|주당)\s*(\d[\d,]*(?:\.\d+)?\s*원)",
+        source,
+    ):
+        normalized_price = re.sub(r"\s+", "", match.group(1)).replace(",", "")
+        facts.add(f"price:{normalized_price}")
+
+    for amount in iter_korean_won_amounts(source):
+        prefix = source[max(0, amount.start - 32) : amount.start]
+        context = source[
+            max(0, amount.start - 48) : min(len(source), amount.end + 48)
+        ]
+        if re.search(
+            r"(?:매출(?:액)?|영업\s*이익|순이익|시가\s*총액|"
+            r"총자산|자산\s*가치|부채\s*총액)"
+            r"\s*(?:은|는|이|가|약)?\s*$",
+            prefix,
+        ):
+            continue
+        if _amount_has_closer_background_financial_context(
+            source,
+            amount.start,
+            amount.end,
+        ):
+            continue
+        if explicit_only and not _amount_has_explicit_deal_price_context(
+            source,
+            amount.start,
+            amount.end,
+        ):
+            continue
+        if not re.search(
+            r"인수|매각|합병|거래|양수|양도|경영권|지분|공개매수|"
+            r"주식양수도|투자\s*유치|투자금|투자액",
+            context,
+            flags=re.IGNORECASE,
+        ):
+            continue
+        facts.add(f"price:{canonical_korean_won_amount(amount.eok)}")
+
+    # Preserve sub-억원 transaction prices handled by the legacy parser.
+    for match in re.finditer(
+        r"(?:거래\s*대금|인수\s*가|매각\s*가)\s*"
+        r"(\d[\d,]*(?:\.\d+)?\s*(?:만원|원))",
+        source,
+    ):
+        normalized_price = re.sub(r"\s+", "", match.group(1)).replace(",", "")
+        facts.add(f"price:{normalized_price}")
     return facts
+
+
+def _amount_has_closer_background_financial_context(
+    source: str,
+    start: int,
+    end: int,
+) -> bool:
+    """Reject a nearby operating/financing metric masquerading as deal price."""
+
+    amount_span = (start, end)
+    window_start = max(0, start - 40)
+    window_end = min(len(source), end + 40)
+    window = source[window_start:window_end]
+    background_pattern = re.compile(
+        r"(?:대출(?:금)?|차입(?:금)?|인수금융|브릿지론|담보대출|"
+        r"\bpf\b|평가차익|평가이익|평가손익|기업가치|지분가치|"
+        r"보유\s*지분\s*가치|매출(?:액)?|영업\s*이익|순이익|"
+        r"시가\s*총액|총자산|자산\s*가치|부채\s*총액|"
+        r"과징금|벌금|손실|연간\s*거래액|시장\s*거래액|"
+        r"장전|인수\s*실탄|매각\s*실탄)",
+        flags=re.IGNORECASE,
+    )
+    deal_pattern = re.compile(
+        r"(?:인수|매각|합병|양수|양도|공개매수|주식양수도|"
+        r"거래\s*(?:대금|금액)|매매\s*대금|매각가|인수가|"
+        r"양수가액|양도가액|투자\s*유치|투자금|투자액)",
+        flags=re.IGNORECASE,
+    )
+    background_distance = min(
+        (
+            _span_distance(
+                amount_span,
+                (
+                    window_start + match.start(),
+                    window_start + match.end(),
+                ),
+            )
+            for match in background_pattern.finditer(window)
+        ),
+        default=41,
+    )
+    deal_distance = min(
+        (
+            _span_distance(
+                amount_span,
+                (
+                    window_start + match.start(),
+                    window_start + match.end(),
+                ),
+            )
+            for match in deal_pattern.finditer(window)
+        ),
+        default=41,
+    )
+    return background_distance <= 20 and background_distance <= deal_distance
+
+
+def _amount_has_explicit_deal_price_context(
+    source: str,
+    start: int,
+    end: int,
+) -> bool:
+    """Require a direct price label for an amount sourced only from a snippet."""
+
+    prefix = source[max(0, start - 28) : start]
+    suffix = source[end : min(len(source), end + 28)]
+    return bool(
+        re.search(
+            r"(?:공개매수가|공개매수\s*가격|매수가|주당|매각가|"
+            r"인수가|거래\s*(?:대금|금액)|매매\s*대금|"
+            r"양수가액|양도가액|투자금|투자액)"
+            r"\s*(?:은|는|이|가|약)?\s*$",
+            prefix,
+            flags=re.IGNORECASE,
+        )
+        or re.match(
+            r"\s*(?:원)?\s*(?:에|으로|규모로?)\s*"
+            r"(?:인수|매각|양수|양도|공개매수|투자\s*유치)",
+            suffix,
+            flags=re.IGNORECASE,
+        )
+    )
 
 
 def _dart_filing_family(text: str) -> str:
     families = [
+        (
+            "deal-cancellation",
+            [
+                "기업인수목적회사관련합병취소부인사실발생",
+                "합병취소결정",
+                "합병계약해제",
+            ],
+        ),
         ("tender-offer-report", ["공개매수신고서"]),
         ("share-transfer-contract", ["최대주주변경을수반하는주식양수도계약체결"]),
         ("merger-decision", ["회사합병결정", "합병결정"]),
@@ -1710,6 +2664,11 @@ def _leading_counterparty(title: str, ownership_subject: str) -> str:
     if not match:
         return ""
     party = _normalize_material_text(match.group("party"))
+    party = re.sub(
+        r"^(?:기로에선|갈림길에선|시험대에선)",
+        "",
+        party,
+    )
     party = re.sub(
         r"(?:경영권|지분|주식)?(?:인수전|인수|매각|합병|공개매수)$",
         "",
@@ -1753,9 +2712,14 @@ def _validate_ledger_payload(payload: dict[str, Any], ledger_path: Path) -> None
             raise EventLedgerError(f"Event ledger contains an invalid event ID: {ledger_path}")
         if not isinstance(entry, dict):
             raise EventLedgerError(f"Event ledger entry must be an object: {event_id}")
-        facts = entry.get("facts", [])
-        if not isinstance(facts, list) or any(not isinstance(value, str) for value in facts):
-            raise EventLedgerError(f"Event ledger facts must be a string array: {event_id}")
+        for field in ("facts", "observed_facts"):
+            facts = entry.get(field, [])
+            if not isinstance(facts, list) or any(
+                not isinstance(value, str) for value in facts
+            ):
+                raise EventLedgerError(
+                    f"Event ledger {field} must be a string array: {event_id}"
+                )
         for field in ("first_seen", "last_seen", "last_sent", "seeded_at"):
             value = entry.get(field)
             if value is not None:
@@ -1772,10 +2736,23 @@ def _validate_ledger_payload(payload: dict[str, Any], ledger_path: Path) -> None
             raise EventLedgerError(
                 f"Event ledger seed_fingerprints must be a string array: {event_id}"
             )
-        for field in ("observed_url_hashes", "observed_fingerprints"):
+        for field in (
+            "observed_url_hashes",
+            "observed_fingerprints",
+            "observed_family_keys",
+            "observed_event_aliases",
+        ):
             values = entry.get(field, [])
             if not isinstance(values, list) or any(not isinstance(value, str) for value in values):
                 raise EventLedgerError(f"Event ledger {field} must be a string array: {event_id}")
+        disposition = entry.get("delivery_disposition")
+        if disposition is not None and disposition not in {
+            "delivered",
+            "ignored_by_policy",
+        }:
+            raise EventLedgerError(
+                f"Event ledger delivery_disposition is invalid: {event_id}"
+            )
 
 
 def _reject_implausible_future(value: datetime) -> None:

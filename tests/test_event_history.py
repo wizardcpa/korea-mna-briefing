@@ -18,7 +18,10 @@ from newsclipper.event_history import (
 )
 from newsclipper.issues import cluster_event_id, cluster_items
 from newsclipper.models import Briefing, ClassifiedItem, NewsItem
-from newsclipper.renderers import render_telegram
+from newsclipper.renderers import (
+    render_telegram,
+    select_telegram_delivery_event_ids,
+)
 from newsclipper.seed_event_ledger import load_briefing_items, seed_event_ledger
 
 
@@ -548,7 +551,7 @@ class EventHistoryTest(unittest.TestCase):
         self.assertFalse(saved.get("seed_incomplete", False))
         self.assertTrue(any(fact.startswith("price:") for fact in saved["facts"]))
 
-    def test_all_history_events_render_even_above_legacy_section_cap(self) -> None:
+    def test_live_history_candidates_are_all_rendered_before_sent_state(self) -> None:
         items = [
             _classified(
                 f"기업{index:02d} 주식 공개매수 추진",
@@ -561,9 +564,22 @@ class EventHistoryTest(unittest.TestCase):
         statuses = {event_id: "new" for event_id in display}
         facts = {event_id: ["status:tender-offer"] for event_id in display}
 
-        text = render_telegram(_briefing(items, display, statuses, facts))
+        selected = select_telegram_delivery_event_ids(
+            clusters,
+            display_event_ids=display,
+        )
+        text = render_telegram(
+            _briefing(items, selected, statuses, facts)
+        )
 
-        self.assertIn("기업17 주식 공개매수 추진", text)
+        self.assertEqual(len(selected), 17)
+        self.assertEqual(
+            sum(
+                f"기업{index:02d} 주식 공개매수 추진" in text
+                for index in range(1, 18)
+            ),
+            17,
+        )
         self.assertNotIn("... 외", text)
 
     def test_load_rejects_malformed_unobserved_entries_before_delivery(self) -> None:

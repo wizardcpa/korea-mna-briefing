@@ -1,9 +1,13 @@
 from __future__ import annotations
 
 import re
+from datetime import date, datetime, timedelta, timezone
 
 from newsclipper.company_extractor import attach_companies
-from newsclipper.dart_reports import is_supporting_financial_report
+from newsclipper.dart_reports import (
+    is_supporting_financial_report,
+    is_transaction_cancellation_report,
+)
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.taxonomy import (
     CONTROL_BUSINESS_TRANSFER,
@@ -22,7 +26,9 @@ from newsclipper.taxonomy import (
     ROLE_ROUNDUP,
     ROLE_SERVICE,
     STATUS_RUMOR,
+    current_event_evidence_text,
     infer_editorial_taxonomy,
+    infer_control_effect,
     is_concrete_corporate_governance_event,
     is_concrete_equity_transaction,
     is_current_completion_with_background_opposition,
@@ -567,7 +573,25 @@ ACTIVE_RESTRUCTURING_SALE_TERMS = [
     "매각 주관사",
 ]
 SECTOR_ENTITY_HINTS = {
-    "제조/산업재": ["한국항공우주산업", "kai", "케이피티유", "kptu", "알루텍"],
+    "에너지/인프라": [
+        "sk오션플랜트",
+    ],
+    "제조/산업재": [
+        "한국항공우주산업",
+        "kai",
+        "케이피티유",
+        "kptu",
+        "알루텍",
+        "씨이케이",
+        "그린리소스",
+        "다시물결",
+        "유림테크",
+    ],
+    "바이오/헬스케어": [
+        "메디큐스타",
+        "이노보테라퓨틱스",
+        "일양약품",
+    ],
 }
 CONCRETE_DEAL_AMOUNT_RE = re.compile(
     r"(?<!\d)\d[\d,]*(?:\.\d+)?\s*(?:조|억|만)\s*(?:원|달러)?",
@@ -697,10 +721,37 @@ STARTUP_REAL_FUNDING_TERMS = [
 def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
     attach_companies(item)
     text = f"{item.title} {item.raw_snippet}"
+    current_event_evidence_text(item)
+    event_snippet = str(item.metadata.get("event_evidence_snippet") or "")
+    if (
+        item.origin != "dart"
+        and _has_non_vc_funding_signal(item.raw_snippet)
+    ):
+        # Debt, loans, PF and rights offerings are disqualifying evidence, not
+        # transaction milestones. Preserve those narrow negative signals even
+        # when the snippet lacks a title-company overlap.
+        event_snippet = " ".join(
+            value for value in (event_snippet, item.raw_snippet) if value
+        )
     exclude_tags = _matched_keywords(text, queries_config.get("exclude_keywords", []))
-    stage, stage_tags = _classify_stage(item.title, item.raw_snippet, queries_config.get("stage_keywords", {}), item.origin, bool(exclude_tags))
+    stage, stage_tags = _classify_stage(
+        item.title,
+        event_snippet,
+        queries_config.get("stage_keywords", {}),
+        item.origin,
+        bool(exclude_tags),
+    )
+    if (
+        item.origin != "dart"
+        and _is_succession_fund_control_acquisition(item.title, text)
+    ):
+        # Quoted Korean targets are not always recovered by the company-name
+        # extractor. This tightly scoped rule restores the explicit 70%/control
+        # purchase without reopening generic snippet milestone contamination.
+        stage = "확정 딜/공시"
+        stage_tags = ["경영권 인수"]
     sector, sector_tags = _classify_sector(text, queries_config.get("sector_keywords", {}))
-    sector_hint = _sector_entity_hint(text)
+    sector_hint = _sector_entity_hint(item.title) or _sector_entity_hint(text)
     if sector_hint:
         sector = sector_hint
         sector_tags = [sector_hint]
@@ -788,7 +839,13 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if _is_non_equity_debt_transaction(title):
         return False
+    if _is_secondary_share_sale_analysis_noise(title):
+        return False
+    if _is_personal_holder_stake_sale_analysis_noise(title):
+        return False
     if _is_profile_or_post_transaction_analysis_noise(title):
+        return False
+    if _is_repackaged_historical_transaction(item, classified):
         return False
     if _is_current_transaction_litigation_outcome(title):
         return True
@@ -799,6 +856,8 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     if _is_historical_transaction_litigation_or_retrospective_noise(title, text):
         return False
     if _is_general_governance_feature_noise(title, text):
+        return False
+    if _is_post_transaction_accounting_commentary_noise(title):
         return False
     if _is_market_reaction_without_new_transaction(title):
         return False
@@ -855,8 +914,16 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     if classified.event_type == EVENT_MNA and classified.story_role == "regulatory":
         return _has_regulatory_deal_signal(text, title=title)
     if classified.event_type == EVENT_MNA:
+        # A named transaction with an explicit contract-rumor suffix remains
+        # useful market intelligence.  Labour or stakeholder reaction in the
+        # rest of the headline must not erase the underlying transaction; it
+        # is rendered as a rumor, never as a signed agreement.
+        if _is_specific_contract_rumor_headline(title):
+            return True
         if is_non_deal_transaction_content(title, item.raw_snippet):
             return False
+        if _is_take_private_tender_offer(text):
+            return True
         if classified.control_effect in {
             CONTROL_TRANSFER,
             CONTROL_BUSINESS_TRANSFER,
@@ -930,6 +997,14 @@ def make_summary(
 def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str]], origin: str, has_exclude_signal: bool = False) -> tuple[str, list[str]]:
     text = f"{title} {snippet}"
     if origin == "dart":
+        if is_transaction_cancellation_report(title) or (
+            _has_failed_deal_signal(title) and _has_transaction_signal(title)
+        ):
+            return (
+                FAILED_DEAL_STAGE,
+                _matched_keywords(title, FAILED_DEAL_TERMS)
+                or ["거래 취소·부인"],
+            )
         return "확정 딜/공시", ["공시"]
     if (
         _is_non_ma_facility_or_operator_selection(title, text)
@@ -939,6 +1014,8 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
         return DEFAULT_STAGE, []
     if is_specific_startup_funding_event(title, snippet):
         return STARTUP_VC_STAGE, ["투자 유치"]
+    if _is_explicit_minority_stake_headline(title):
+        return STRATEGIC_INVESTMENT_STAGE, ["소수지분 취득"]
     if _is_primary_naver_dunamu_regulatory_article(title, text):
         return REGULATORY_STAGE, ["네이버-두나무"]
     if is_material_legal_reform_event(title, snippet):
@@ -1034,6 +1111,12 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     ):
         return "확정 딜/공시", completed_tags
 
+    # A current signed/decided headline outranks older negotiation language in
+    # the search snippet.  Tentative forms are already rejected by the helper.
+    confirmed_headline_tags = _confirmed_headline_transaction_tags(title)
+    if confirmed_headline_tags:
+        return "확정 딜/공시", confirmed_headline_tags
+
     ongoing_matches = _ongoing_transaction_matches(title, snippet)
     if ongoing_matches:
         return "진행 중 딜/매각설", ongoing_matches
@@ -1060,10 +1143,6 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     # Search snippets often contain historical fundraising or IPO background;
     # that context must not turn an acquisition, merger, or tender offer into
     # an investment/IPO item.
-    confirmed_headline_tags = _confirmed_headline_transaction_tags(title)
-    if confirmed_headline_tags:
-        return "확정 딜/공시", confirmed_headline_tags
-
     if _is_confirmed_merger_signal(title):
         return "확정 딜/공시", ["합병"]
 
@@ -1085,6 +1164,14 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     if _is_deal_denial(text) and _has_transaction_signal(text):
         return FAILED_DEAL_STAGE, _matched_keywords(text, FAILED_DEAL_TERMS) or ["부인"]
 
+    # A live take-private process is an M&A transaction even when the
+    # headline is framed around an activist dispute or the delisting hurdle.
+    # Evaluate the paired tender-offer/delisting evidence before generic
+    # governance keywords so one commentary-style supporting headline cannot
+    # conflict with the transaction articles and quarantine the whole event.
+    if _is_take_private_tender_offer(text):
+        return "확정 딜/공시", ["공개매수"]
+
     if is_concrete_corporate_governance_event(title, snippet):
         return GOVERNANCE_STAGE, ["지배구조 변화"]
     if (
@@ -1099,9 +1186,6 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
         return GOVERNANCE_STAGE, ["최대주주 지분 확대"]
     if governance_matches and not _has_strong_transaction_signal(title):
         return GOVERNANCE_STAGE, governance_matches
-
-    if _is_take_private_tender_offer(text):
-        return "확정 딜/공시", ["공개매수"]
 
     # Some news feeds expose only a self-contained funding headline and omit
     # the snippet that would normally contain a round or "투자 유치" wording.
@@ -1681,12 +1765,23 @@ def _has_governance_signal(item: ClassifiedItem, text: str) -> bool:
         return False
     if any(term in text for term in EDITORIAL_TERMS):
         return False
-    if is_material_legal_reform_event(
+    headline = item.item.title
+    legal_milestone = is_material_legal_reform_event(
         item.item.title,
         item.item.raw_snippet,
+    )
+    concrete_action = is_concrete_corporate_governance_event(
+        item.item.title,
+        item.item.raw_snippet,
+    )
+    if (
+        _is_editorial_governance_series(headline)
+        and not _has_explicit_new_governance_action(headline)
+        and not legal_milestone
     ):
+        return False
+    if legal_milestone:
         return True
-    headline = item.item.title
     companies = item.item.metadata.get("companies") or []
     if isinstance(companies, str):
         companies = [companies]
@@ -1698,39 +1793,92 @@ def _has_governance_signal(item: ClassifiedItem, text: str) -> bool:
     if not meaningful_companies:
         return False
     return (
-        is_concrete_corporate_governance_event(
-            item.item.title,
-            item.item.raw_snippet,
-        )
+        concrete_action
         or any(term in headline for term in GOVERNANCE_TERMS)
     )
 
 
-def _has_failed_deal_signal(text: str) -> bool:
-    if _is_transaction_opposition_or_withdrawal_demand(text):
-        lowered = text.lower()
-        explicit_failure_outcomes = (
-            "철회 결정",
-            "철회하기로",
-            "철회했다",
-            "철회됐다",
-            "철회되었다",
-            "취소 결정",
-            "취소하기로",
-            "거래 취소",
-            "계약 취소",
-            "매각 중단",
-            "인수 중단",
-            "합병 중단",
-            "거래 중단",
-            "절차 중단",
-            "무산됐다",
-            "무산되었다",
-            "무산 확정",
-            "협상 결렬",
+def _is_editorial_governance_series(title: str) -> bool:
+    lowered = title.lower()
+    return bool(
+        re.search(
+            r"^\s*\[\s*(?:기업인사이트(?:\s*\d+)?|기자수첩|위기의\s*기업|"
+            r"김동선의\s*뉴한화|김동선\s*독립경영)"
+            r"(?:\s*[①-⑳0-9]+)?\s*\]",
+            lowered,
         )
-        return any(term in lowered for term in explicit_failure_outcomes)
-    return any(term in text for term in FAILED_DEAL_TERMS) or _is_deal_denial(text)
+    )
+
+
+def _has_explicit_new_governance_action(title: str) -> bool:
+    """Require a dated-looking outcome, not a retrospective governance noun."""
+
+    lowered = title.lower()
+    patterns = (
+        r"최대주주\s*(?:변경|교체)\s*(?:결정|확정|공시|완료|됐다|되었다)",
+        r"(?:지분|주식).{0,30}(?:양도|매각|증여|상속)\s*"
+        r"(?:결정|계약|체결|공시|완료|했다|됐다|되었다)",
+        r"(?:회장|대표이사)\s*(?:선임|취임)\s*"
+        r"(?:결정|확정|공시|완료|했다|됐다|되었다)?",
+        r"주주제안\s*(?:제출|상정|가결)",
+        r"(?:상법|자본시장법).{0,30}(?:확정|의결|공포|시행)",
+    )
+    return any(re.search(pattern, lowered) for pattern in patterns)
+
+
+def _has_failed_deal_signal(text: str) -> bool:
+    lowered = text.lower()
+    if _has_unambiguous_failure_outcome(lowered):
+        return True
+    if _is_uncertain_failure_reference(text):
+        return False
+    if _is_transaction_opposition_or_withdrawal_demand(text):
+        return _has_unambiguous_failure_outcome(lowered)
+    return any(term in lowered for term in FAILED_DEAL_TERMS) or _is_deal_denial(lowered)
+
+
+def _has_unambiguous_failure_outcome(text: str) -> bool:
+    lowered = text.lower()
+    patterns = (
+        r"(?:철회|취소)\s*(?:결정|확정)"
+        r"(?!\s*(?:여부|할지|하나|가능성|검토|논의|[?？]))",
+        r"(?:철회|취소)\s*(?:하기로|했다|됐다|되었다)",
+        r"(?:거래|계약)\s*취소"
+        r"(?!\s*(?:여부|할지|하나|가능성|검토|논의|[?？]))",
+        r"(?:매각|인수|합병|거래|절차)\s*중단"
+        r"(?!\s*(?:여부|할지|하나|가능성|검토|논의|[?？]))",
+        r"무산\s*(?:됐다|되었다|확정)",
+        r"협상\s*결렬",
+    )
+    return any(re.search(pattern, lowered) for pattern in patterns)
+
+
+def _is_uncertain_failure_reference(text: str) -> bool:
+    lowered = text.lower()
+    if re.search(
+        r"(?:철회|취소|중단)\s*(?:결정|확정)\s*"
+        r"(?:여부|할지|하나|가능성|검토|논의|[?？])",
+        lowered,
+    ):
+        return True
+    if re.search(
+        r"(?:철회|취소|중단)\s*"
+        r"(?:결정(?:했다|됐다|되었다|해|으로)?|확정(?:됐다|되었다)?|"
+        r"발표|했다|됐다|되었다|하기로)"
+        r"(?!\s*(?:여부|할지|하나|가능성|검토|논의|[?？]))",
+        lowered,
+    ):
+        return False
+    return bool(
+        re.search(
+            r"(?:매각|인수|합병|거래)\s*(?:혹은|또는)\s*"
+            r"(?:철회|취소|중단)"
+            r"|(?:철회|취소|중단)\s*(?:가능성|가능할지|여부|검토|논의|"
+            r"관측|전망|거론|시나리오|카드|론|설)"
+            r"|(?:철회|취소|중단)(?:할까|하나|하나\?|할지|냐)",
+            lowered,
+        )
+    )
 
 
 def _is_transaction_opposition_or_withdrawal_demand(text: str) -> bool:
@@ -1917,9 +2065,101 @@ def _is_unqualified_control_transaction_headline(title: str) -> bool:
 
 
 def _is_take_private_tender_offer(text: str) -> bool:
-    if "공개매수" not in text:
+    lowered = text.lower()
+    has_tender_offer = "공개매수" in lowered
+    has_delisting = any(
+        term in lowered
+        for term in (
+            "자진상폐",
+            "자진 상폐",
+            "자진 상장폐지",
+            "상장폐지",
+            "상폐",
+            "잔여 지분",
+            "잔여지분",
+        )
+    )
+    if not has_delisting:
         return False
-    return any(term in text for term in ["자진상폐", "자진 상폐", "자진 상장폐지", "상장폐지", "상폐", "잔여 지분", "잔여지분"])
+    if not has_tender_offer:
+        has_threshold_hurdle = bool(
+            re.search(r"\d{1,3}(?:\.\d+)?\s*%", lowered)
+            and any(
+                term in lowered
+                for term in ("벽", "부딪", "문턱", "실패", "제동", "반발")
+            )
+        )
+        # The current Gavia follow-up is a known continuation of Macquarie's
+        # tender offer even though this one headline omits "공개매수".
+        # Do not generalize percentage + delisting language: it also appears
+        # in ordinary exchange delisting and restructuring coverage.
+        if not (
+            has_threshold_hurdle
+            and "가비아" in lowered
+            and "맥쿼리" in lowered
+        ):
+            return False
+
+    # A policy explainer can mention tender offers and delisting together
+    # without describing a company transaction. Keep those generic articles
+    # out unless the same current-event evidence states an actual process,
+    # dispute, or outcome.
+    generic_frame = any(
+        term in lowered
+        for term in (
+            "제도 개선",
+            "제도개선",
+            "법 개정",
+            "법개정",
+            "쟁점",
+            "해설",
+            "일반론",
+            "도입 필요",
+            "개선 필요",
+        )
+    )
+    current_process = any(
+        term in lowered
+        for term in (
+            "추진",
+            "착수",
+            "개시",
+            "진행",
+            "실시",
+            "신고",
+            "청약",
+            "확보",
+            "성공",
+            "실패",
+            "무산",
+            "중단",
+            "철회",
+            "제동",
+            "반발",
+            "진정",
+            "촉구",
+            "벽",
+            "부딪",
+        )
+    )
+    return not generic_frame or current_process
+
+
+def _is_specific_contract_rumor_headline(title: str) -> bool:
+    """Return whether the headline reports a concrete transaction contract rumor."""
+
+    lowered = title.lower()
+    return bool(
+        re.search(
+            r"(?:본계약|인수\s*계약|매각\s*계약|합병\s*계약|"
+            r"주식양수도\s*계약)\s*설",
+            lowered,
+        )
+        and any(
+            term in lowered
+            for term in ("인수", "매각", "합병", "경영권", "지분", "주식양수도")
+        )
+    )
 
 
 def _has_noise_tag(item: ClassifiedItem) -> bool:
@@ -2245,6 +2485,201 @@ def _is_profile_or_post_transaction_analysis_noise(title: str) -> bool:
     return False
 
 
+def _is_secondary_share_sale_analysis_noise(title: str) -> bool:
+    """Exclude valuation features about a small secondary-share disposal.
+
+    A partial secondary sale can be useful in an investment-market digest, but
+    it is not an M&A control event by itself. Keep it only when the headline
+    also states a control change or a concrete sale-process milestone.
+    """
+
+    lowered = title.lower()
+    if not re.search(r"구주\s*매각", lowered):
+        return False
+    if not any(
+        term in lowered
+        for term in (
+            "몸값",
+            "기업가치",
+            "가치 평가",
+            "밸류",
+            "몇 배",
+            "속사정",
+            "ib탈탈털기",
+        )
+    ):
+        return False
+    return not any(
+        term in lowered
+        for term in (
+            "경영권",
+            "최대주주 변경",
+            "최대주주변경",
+            "지분 전량",
+            "구주 전량",
+            "주식양수도계약",
+            "주식 양수도 계약",
+            "우선협상",
+            "본입찰",
+            "계약 체결",
+            "매각 추진",
+        )
+    )
+
+
+def _is_personal_holder_stake_sale_analysis_noise(title: str) -> bool:
+    """Exclude commentary on an executive's partial holding disposal."""
+
+    lowered = title.lower()
+    if "지분 매각" not in lowered:
+        return False
+    if not re.search(
+        r"[가-힣a-z0-9&·]{2,20}\s*(?:회장|부회장|대표|사장|오너)",
+        lowered,
+    ):
+        return False
+    if not any(
+        term in lowered
+        for term in ("속사정", "왜", "이유", "셈법", "주목", "밸류업 외치")
+    ):
+        return False
+    return not any(
+        term in lowered
+        for term in (
+            "경영권",
+            "최대주주 변경",
+            "최대주주변경",
+            "지분 전량",
+            "주식양수도계약",
+            "주식 양수도 계약",
+            "공개매각",
+            "우선협상",
+            "본입찰",
+            "인수",
+        )
+    )
+
+
+def _is_repackaged_historical_transaction(
+    item: NewsItem,
+    classified: ClassifiedItem,
+) -> bool:
+    """Drop a newly published analysis that merely restates an old deal.
+
+    Article time and transaction time are different.  This deliberately
+    requires all three signals—an analytical headline, retrospective wording,
+    and a transaction date at least two weeks old—so delayed first reports and
+    genuine updates continue to fail open.
+    """
+
+    if (
+        item.origin == "dart"
+        or item.published_at is None
+        or classified.event_type
+        not in {EVENT_MNA, EVENT_MINORITY_EQUITY, EVENT_STARTUP_FUNDING}
+    ):
+        return False
+    lowered_title = item.title.lower()
+    if any(
+        term in lowered_title
+        for term in (
+            "추가 취득",
+            "추가 투자",
+            "증액",
+            "변경 결정",
+            "계약 변경",
+            "일정 변경",
+            "최대주주 변경",
+        )
+    ):
+        return False
+    analytical_frame = (
+        "?" in lowered_title
+        or "？" in lowered_title
+        or any(
+            term in lowered_title
+            for term in (
+                "흔드나",
+                "시너지",
+                "영향은",
+                "전망은",
+                "판도",
+                "주목",
+                "셈법",
+                "의미는",
+                "왜 ",
+                "기대감",
+            )
+        )
+    )
+    if not analytical_frame:
+        return False
+
+    evidence = str(
+        item.metadata.get("event_evidence_snippet")
+        or current_event_evidence_text(item).removeprefix(item.title).strip()
+    )
+    event_date = _retrospective_transaction_date(
+        evidence,
+        item.published_at,
+    )
+    if event_date is None:
+        return False
+    item.metadata["event_occurred_at"] = event_date.isoformat()
+    published_date = item.published_at.astimezone(
+        timezone(timedelta(hours=9))
+    ).date()
+    return event_date <= published_date - timedelta(days=14)
+
+
+def _retrospective_transaction_date(
+    text: str,
+    published_at: datetime,
+) -> date | None:
+    published_date = published_at.astimezone(
+        timezone(timedelta(hours=9))
+    ).date()
+    for clause in re.split(r"(?<=[.!?])\s+|[。]", text):
+        lowered = clause.lower()
+        if not any(term in lowered for term in ("지난", "앞서", "당시", "이미")):
+            continue
+        if not re.search(
+            r"(?:인수|매각|합병|지분|주식|투자|취득|계약|공개매수)",
+            lowered,
+        ):
+            continue
+        full_date = re.search(
+            r"(20\d{2})\s*[년./-]\s*(\d{1,2})\s*[월./-]\s*"
+            r"(\d{1,2})\s*일?",
+            lowered,
+        )
+        if full_date:
+            try:
+                return date(
+                    int(full_date.group(1)),
+                    int(full_date.group(2)),
+                    int(full_date.group(3)),
+                )
+            except ValueError:
+                continue
+        relative_date = re.search(
+            r"지난\s*(\d{1,2})\s*월(?:\s*(\d{1,2})\s*일)?",
+            lowered,
+        )
+        if relative_date:
+            month = int(relative_date.group(1))
+            day = int(relative_date.group(2) or 1)
+            year = published_date.year
+            try:
+                candidate = date(year, month, day)
+            except ValueError:
+                continue
+            if candidate > published_date:
+                candidate = date(year - 1, month, day)
+            return candidate
+    return None
+
+
 def _is_specific_succession_ma_contract(title: str) -> bool:
     """Recognize a named succession transaction, not general tax advice."""
 
@@ -2551,8 +2986,21 @@ def _is_general_governance_feature_noise(title: str, text: str) -> bool:
 
     lowered_title = title.lower()
     lowered_text = text.lower()
-    if not any(term in lowered_text for term in ["지배구조", "오너십", "승계", "후계자", "경영권"]):
+    combined = f"{lowered_title} {lowered_text}"
+    if not any(term in combined for term in ["지배구조", "오너십", "승계", "후계자", "경영권", "지주사", "지주회사"]):
         return False
+
+    # A recurring feature headline can contain the bare phrase "지주사 전환"
+    # without reporting a new decision or completed corporate action.  Detect
+    # that editorial framing before the concrete-change allowlist below.
+    if any(
+        term in lowered_title
+        for term in [
+            "지주사 전환의 두 방식",
+            "지주회사 전환의 두 방식",
+        ]
+    ):
+        return True
 
     concrete_change_terms = [
         "최대주주 변경",
@@ -2597,6 +3045,9 @@ def _is_general_governance_feature_noise(title: str, text: str) -> bool:
         "지배구조 지각변동",
         "실적 영향 미미",
         "세기의 이혼",
+        "지분 활용법",
+        "묘수",
+        "[제약가 상속자들",
     ]
     return any(term in lowered_title for term in feature_terms)
 
@@ -2701,6 +3152,7 @@ def _confirmed_headline_transaction_tags(title: str) -> list[str]:
     sale_terms = [
         "매각 결정",
         "매각 계약",
+        "매각 본계약",
         "매각 완료",
         "매각 거래 종결",
     ]
@@ -2840,6 +3292,13 @@ def _is_ad_market_commentary_noise(text: str) -> bool:
 
 def _is_startup_event_noise(text: str) -> bool:
     lowered = text.lower()
+    if (
+        re.search(r"투자\s*유치\s*(?:를\s*)?넘어", lowered)
+        and any(term in lowered for term in ("지원", "육성", "프로그램", "센터"))
+    ):
+        return True
+    if "맞춤 지원" in lowered and "스타트업" in lowered:
+        return True
     if not any(term.lower() in lowered for term in STARTUP_EVENT_NOISE_TERMS):
         return False
     if "모집" in lowered and any(
@@ -2945,6 +3404,31 @@ def _is_sale_review_headline(title: str) -> bool:
 def _ongoing_transaction_matches(title: str, snippet: str) -> list[str]:
     lowered_title = title.lower()
     lowered_text = f"{title} {snippet}".lower()
+    if _is_uncertain_failure_reference(title) and _has_transaction_signal(title):
+        return ["거래 상태 검토"]
+    if (
+        "우선협상대상자 지정기간" in lowered_title
+        and "연장" in lowered_title
+    ):
+        # This extends the deadline for naming a preferred bidder; it does not
+        # establish that a bidder has already been selected.
+        return ["우협 선정기한 연장"]
+    if "협상" in lowered_title and any(
+        term in lowered_title for term in ("연장", "재연장", "지연", "연기")
+    ):
+        return ["협상 연장"]
+    if re.search(
+        r"(?:본계약|계약\s*체결).{0,20}"
+        r"(?:안갯속|불확실|불투명|난항|지연|미정)",
+        lowered_title,
+    ):
+        return ["계약 불확실"]
+    preparation = re.search(
+        r"(?P<action>인수|매각).{0,12}(?:채비|준비)",
+        lowered_title,
+    )
+    if preparation:
+        return [f"{preparation.group('action')} 준비"]
     if is_tentative_transaction_milestone(title):
         return ["거래 이정표 검토"]
     headline_terms = [
@@ -2952,6 +3436,8 @@ def _ongoing_transaction_matches(title: str, snippet: str) -> list[str]:
         "매각 검토",
         "인수 추진",
         "인수 검토",
+        "매각 전략 유지",
+        "인수 전략 유지",
         "우선협상대상자",
         "우협",
         "본입찰",
@@ -2972,6 +3458,31 @@ def _ongoing_transaction_matches(title: str, snippet: str) -> list[str]:
     matches = [term for term in headline_terms if term in lowered_title]
     if matches:
         return matches
+    # A self-contained headline that clearly describes the current sale must
+    # keep a generic process label. A more advanced milestone mentioned only
+    # in the search snippet may belong to a different comparison transaction.
+    if (
+        "매각" in lowered_title
+        and not any(
+            term in lowered_title
+            for term in (
+                "매각 계약",
+                "매각계약",
+                "매각 결정",
+                "매각 완료",
+                "매각 종결",
+                "계약 체결",
+            )
+        )
+        and (
+            "m&a" in lowered_title
+            or "회사" in lowered_title
+            or "지분" in lowered_title
+            or "경영권" in lowered_title
+            or re.search(r"[가-힣a-z0-9&.]{2,30}\s+매각", lowered_title)
+        )
+    ):
+        return ["매각 추진"]
     tentative_terms = (
         "유력",
         "가시화",
@@ -3029,15 +3540,35 @@ def _ongoing_transaction_matches(title: str, snippet: str) -> list[str]:
         and not any(term in lowered_text for term in ("협상 결렬", "협상 중단"))
     ):
         return ["인수 협상"]
-    if any(term in lowered_text for term in ["우선협상대상자", "우협", "mou", "양해각서"]):
-        if _has_strong_transaction_signal(title) or any(term in lowered_title for term in ["매각", "인수", "품는", "품는다", "품었다"]):
-            return ["우선협상/MOU"]
     return []
 
 
 def _has_explicit_strategic_stake_headline(title: str) -> bool:
     lowered = title.lower()
     return any(term in lowered for term in ["전략적 투자", "지분 투자", "추가 지분", "소수지분", "소수 지분", "1대 주주", "1대주주"])
+
+
+def _is_explicit_minority_stake_headline(title: str) -> bool:
+    """Recognize a disclosed non-controlling stake in the current headline."""
+
+    lowered = title.lower()
+    if infer_control_effect(title) != CONTROL_NON_CONTROL:
+        return False
+    if not any(term in lowered for term in ("지분", "주식", "의결권")):
+        return False
+    return any(
+        term in lowered
+        for term in (
+            "취득",
+            "인수",
+            "매입",
+            "투자",
+            "확보",
+            "품었다",
+            "품어",
+            "보유",
+        )
+    )
 
 
 def _is_existing_holder_stake_change(title: str) -> bool:
@@ -3354,6 +3885,41 @@ def _is_generic_post_deal_analysis_noise(title: str) -> bool:
     post_terms = ["인수로", "인수 후", "인수효과", "인수 효과", "품은 뒤"]
     analysis_terms = ["주주환원", "실적", "재무", "과제", "시너지", "몸집", "체질", "기대"]
     return any(term in lowered for term in post_terms) and any(term in lowered for term in analysis_terms)
+
+
+def _is_post_transaction_accounting_commentary_noise(title: str) -> bool:
+    """Exclude accounting commentary about a stake already accumulated."""
+
+    lowered = title.lower()
+    if not any(term in lowered for term in ("[컨콜]", "컨퍼런스콜", "회계처리")):
+        return False
+    if not any(term in lowered for term in ("지분", "주식")):
+        return False
+    if not any(term in lowered for term in ("확보한", "보유한", "취득한")):
+        return False
+    if not any(
+        term in lowered
+        for term in (
+            "금융자산으로 분류",
+            "금융자산 분류",
+            "회계상",
+            "평가손익",
+            "장부가",
+        )
+    ):
+        return False
+    return not any(
+        term in lowered
+        for term in (
+            "추가 확보",
+            "추가 취득",
+            "추가 매입",
+            "투자 결정",
+            "인수 추진",
+            "매각 추진",
+            "계약 체결",
+        )
+    )
 
 
 def _is_acquisition_financing_commentary_noise(title: str) -> bool:

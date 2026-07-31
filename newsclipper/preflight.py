@@ -13,11 +13,14 @@ from newsclipper.issues import (
     entity_identity_diagnostics,
     event_representative_sort_key,
     issue_debug,
+    issue_key,
+    sort_event_items_for_representative,
 )
 from newsclipper.models import ClassifiedItem
 from newsclipper.taxonomy import (
     CONTROL_BUSINESS_TRANSFER,
     CONTROL_JOINT,
+    CONTROL_NON_CONTROL,
     CONTROL_TRANSFER,
     EVENT_IPO,
     EVENT_MINORITY_EQUITY,
@@ -203,8 +206,8 @@ def coalesce_history_event_clusters(
 
     result: list[IssueCluster] = []
     for event_id in order:
-        members = grouped[event_id]
-        representative = max(members, key=event_representative_sort_key)
+        members = sort_event_items_for_representative(grouped[event_id])
+        representative = members[0]
         result.append(
             IssueCluster(
                 key=event_id,
@@ -391,8 +394,10 @@ def _coalesce_fallback_duplicate_clusters(
             for index in indexes
             for member in clusters[index].items
         ]
-        unique_members = list({id(member): member for member in members}.values())
-        representative = max(unique_members, key=event_representative_sort_key)
+        unique_members = sort_event_items_for_representative(
+            list({id(member): member for member in members}.values())
+        )
+        representative = unique_members[0]
         result.append(
             IssueCluster(
                 key=history_event_id(clusters[winner_index]),
@@ -446,6 +451,25 @@ def _fallback_candidate_reason(
     right_headline_action = _headline_transaction_action(
         right.representative.item.title
     )
+    if (
+        effective_event_type(left.representative) == EVENT_IPO
+        and effective_event_type(right.representative) == EVENT_IPO
+    ):
+        left_issuers = _ipo_primary_issuer_keys(left, left_debug)
+        right_issuers = _ipo_primary_issuer_keys(right, right_debug)
+        # IPO milestones are repetitive by construction.  Words such as
+        # "코스닥 상장예비심사 승인" therefore cannot prove that two cards
+        # describe the same issuer.  Require a positive issuer overlap before
+        # any of the generic entity/title fallbacks below can join them.
+        #
+        # Use only the representative issuer here.  A multi-issuer roundup can
+        # be supporting coverage for one specific issuer, but it must not
+        # become a transitive bridge that combines every issuer in the roundup
+        # into one event.
+        if not left_issuers or not right_issuers:
+            return ""
+        if left_issuers.isdisjoint(right_issuers):
+            return ""
 
     left_tokens = _title_tokens(left.representative.item.title)
     right_tokens = _title_tokens(right.representative.item.title)
@@ -471,11 +495,51 @@ def _fallback_candidate_reason(
         and similarity >= 0.35
     ):
         return "shared-entity-title-match:" + "|".join(shared_entities[:3])
-    if compatible_action and len(overlap) >= 4 and similarity >= 0.55:
-        return "high-title-similarity:" + "|".join(sorted(overlap)[:4])
+    # Repetitive M&A headline language is not an entity identity signal.
+    # Without at least one shared company, two unrelated transactions can have
+    # near-identical titles and must remain separate cards.
     if _matching_related_dart_filing_signature(left, right):
         return "related-dart-filing-signature"
     return ""
+
+
+def _ipo_primary_issuer_keys(
+    cluster: IssueCluster,
+    debug: dict[str, object],
+) -> set[str]:
+    """Return conservative issuer identities for an IPO representative."""
+
+    result: set[str] = set()
+    issue_key = str(debug.get("key") or "")
+    if issue_key.startswith("capital-market:") and issue_key.endswith(":ipo"):
+        subject = issue_key.removeprefix("capital-market:").removesuffix(":ipo")
+        if subject:
+            result.add(_normalize_ipo_issuer_key(subject))
+
+    # A malformed extractor can occasionally use a phrase such as
+    # "최단기간" as the capital-market subject.  The company immediately
+    # before the first headline comma supplies a narrow correction without
+    # trusting every company in metadata (which can include an underwriter).
+    title = re.sub(
+        r"^\s*(?:\[[^\]]+\]\s*)+",
+        "",
+        cluster.representative.item.title,
+    )
+    leading = re.match(r"(?P<prefix>[^,，]{2,100})[,，]", title)
+    if leading:
+        # For a roundup, keep only its first listed issuer.  The roundup may
+        # support that issuer's card, but cannot link otherwise-disjoint issuer
+        # events through fallback coalescing.
+        first_listed = re.split(r"[·ㆍ・/]", leading.group("prefix"), maxsplit=1)[0]
+        tokens = re.findall(r"[가-힣A-Za-z0-9&.]+", first_listed)
+        if tokens:
+            result.add(_normalize_ipo_issuer_key(tokens[-1]))
+
+    return {value for value in result if value}
+
+
+def _normalize_ipo_issuer_key(value: str) -> str:
+    return re.sub(r"[^가-힣a-z0-9&]+", "", value.lower())
 
 
 def _compatible_action(left: str, right: str) -> bool:
@@ -664,9 +728,19 @@ def _title_stage_conflicts(
             )
         ):
             reason = "uncertain-or-negative headline classified as confirmed"
-        elif classified.stage == "진행 중 딜/매각설" and any(
-            term in normalized
-            for term in ("인수 완료", "거래 종결", "합병 완료", "합병 결정", "계약 체결")
+        elif (
+            classified.stage == "진행 중 딜/매각설"
+            and any(
+                term in normalized
+                for term in (
+                    "인수 완료",
+                    "거래 종결",
+                    "합병 완료",
+                    "합병 결정",
+                    "계약 체결",
+                )
+            )
+            and not _completion_signal_is_uncertain(normalized)
         ):
             reason = "completed-or-decided headline classified as ongoing"
         elif classified.stage == "딜 무산/후속":
@@ -689,6 +763,23 @@ def _title_stage_conflicts(
         )
     diagnostics.sort(key=lambda value: (value["stage"], value["title"]))
     return diagnostics
+
+
+def _completion_signal_is_uncertain(title: str) -> bool:
+    """Return whether completion wording is explicitly uncertain or negated."""
+
+    completion = (
+        r"(?:인수\s*완료|거래\s*종결|합병\s*완료|합병\s*결정|"
+        r"(?:본)?계약\s*체결)"
+    )
+    uncertainty = (
+        r"(?:안갯속|불투명|불확실|미정|미체결|여부|가능성|"
+        r"장담\s*못|기약\s*없)"
+    )
+    return bool(
+        re.search(rf"{completion}.{{0,16}}{uncertainty}", title)
+        or re.search(rf"{uncertainty}.{{0,16}}{completion}", title)
+    )
 
 
 def _taxonomy_conflicts(
@@ -765,7 +856,55 @@ def _cluster_primary_event_types(cluster: IssueCluster) -> set[str]:
         and primary_types.issubset({EVENT_IPO, EVENT_MNA})
     ):
         return {EVENT_IPO}
+    if (
+        primary_types == {EVENT_MNA, EVENT_MINORITY_EQUITY}
+        and _is_control_deal_with_residual_minority_followup(cluster)
+    ):
+        return {EVENT_MNA}
     return primary_types
+
+
+def _is_control_deal_with_residual_minority_followup(
+    cluster: IssueCluster,
+) -> bool:
+    """Keep a residual-stake follow-up inside its confirmed control deal.
+
+    A signed controlling acquisition can be accompanied by coverage of the
+    seller's remaining minority stake.  When both views already carry the
+    same trusted issue identity, that is supporting coverage rather than a
+    contradictory event taxonomy.
+    """
+
+    primary_items = [
+        item
+        for item in cluster.items
+        if effective_story_role(item) in {"transaction", "status_update"}
+    ]
+    mna_items = [
+        item
+        for item in primary_items
+        if effective_event_type(item) == EVENT_MNA
+    ]
+    minority_items = [
+        item
+        for item in primary_items
+        if effective_event_type(item) == EVENT_MINORITY_EQUITY
+    ]
+    if not mna_items or not minority_items:
+        return False
+    if not any(item.control_effect == CONTROL_TRANSFER for item in mna_items):
+        return False
+    if any(
+        item.control_effect != CONTROL_NON_CONTROL for item in minority_items
+    ):
+        return False
+
+    mna_issue_keys = {
+        value for item in mna_items if (value := issue_key(item))
+    }
+    return bool(mna_issue_keys) and all(
+        issue_key(item) in mna_issue_keys for item in minority_items
+    )
 
 
 def _taxonomy_conflict_cluster_diagnostics(

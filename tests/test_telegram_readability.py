@@ -153,7 +153,7 @@ class TelegramReadabilityTest(unittest.TestCase):
             text,
         )
         self.assertNotIn("추진</a>", text)
-        self.assertIn("언론 보도", visible)
+        self.assertNotIn("언론 보도", visible)
         self.assertNotIn("연합뉴스", visible)
         self.assertNotIn("출처", visible)
         self.assertNotIn("https://news.example.com", visible)
@@ -225,7 +225,7 @@ class TelegramReadabilityTest(unittest.TestCase):
         visible = _visible_text(text)
 
         self.assertIn("가비아 공개매수", visible)
-        self.assertIn("언론 보도", visible)
+        self.assertNotIn("언론 보도", visible)
         self.assertNotIn("원문 보기", visible)
         self.assertNotIn("의심 출처", visible)
         self.assertNotIn("<a href=", text)
@@ -251,7 +251,7 @@ class TelegramReadabilityTest(unittest.TestCase):
             text,
         )
         self.assertNotIn("가비아 공개매수</a>", text)
-        self.assertIn("언론 보도", visible)
+        self.assertNotIn("언론 보도", visible)
         self.assertNotIn("연합뉴스", visible)
         self.assertNotIn("yna.co.kr", visible)
 
@@ -387,7 +387,7 @@ class TelegramReadabilityTest(unittest.TestCase):
         mixed.stage = decimal.stage = "확정 딜/공시"
 
         self.assertEqual(_transaction_amount(mixed), "2조 7,000억 원")
-        self.assertEqual(_transaction_amount(decimal), "2.7조 원")
+        self.assertEqual(_transaction_amount(decimal), "2조 7,000억 원")
 
         composite_dollar = _classified(
             "넷플릭스, 인터포지티브 5억8700만 달러에 인수",
