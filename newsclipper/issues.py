@@ -104,6 +104,7 @@ GENERIC_TOKENS = {
     "업계",
     "이번",
     "전환점",
+    "본업",
     "착수한다",
     "만드",
     "만들겠다",
@@ -225,6 +226,7 @@ GENERIC_COMPANY_TOKENS = {
     "업계",
     "이번",
     "전환점",
+    "본업",
     "착수한다",
     "만드",
     "만들겠다",
@@ -383,6 +385,21 @@ LEADING_SUBJECT_CONTEXT_TERMS = (
     "상장폐지",
     "자진상장폐지",
     "자진상폐",
+)
+TENDER_TARGET_RESPONSE_TERMS = (
+    "특별위원회설치",
+    "특별위원회구성",
+    "특별위설치",
+    "특별위구성",
+    # ``compact_entity_text`` removes the Chinese abbreviation in ``특별委``.
+    "특별설치",
+    "특별구성",
+)
+TENDER_TARGET_REVIEW_TERMS = (
+    "공정성",
+    "적정성",
+    "이해상충",
+    "의견표명",
 )
 TRANSACTION_SUBJECT_STOPWORDS = {
     "보통주",
@@ -656,9 +673,11 @@ def _entity_registry() -> EntityRegistry:
 @contextmanager
 def entity_identity_context(
     items: Sequence[ClassifiedItem],
+    *,
+    inherit_active: bool = True,
 ) -> Iterator[EntityRegistry]:
     active = _ACTIVE_ENTITY_REGISTRY.get()
-    if active is not None:
+    if active is not None and inherit_active:
         yield active
         return
 
@@ -714,6 +733,7 @@ ALIAS_ACTION_OVERRIDES = {
     "카이버스sb파트너스투자": "startup-funding",
     "비엔엠컴퍼니데일리북스투자": "strategic-stake",
     "한미신동국지분확대": "shareholder-activism",
+    "한화그룹승계": "shareholder-activism",
     "nhn인베스트먼트흡수합병": "merger",
     "미래에셋코빗": "acquisition",
     "nh투자증권초이스증권": "strategic-stake",
@@ -889,8 +909,9 @@ def _cluster_items_with_entity_identity(
         # Stable two-pass ordering keeps quality/recency descending while
         # resolving exact ties by URL/title ascending.  This is deterministic
         # without replacing the long-standing representative preference.
-        component_items.sort(key=_component_item_order_key)
-        component_items.sort(key=event_representative_sort_key, reverse=True)
+        component_items[:] = sort_event_items_for_representative(
+            component_items
+        )
         result.append(
             IssueCluster(
                 key=_cluster_event_id_for_items(component_items),
@@ -948,6 +969,25 @@ def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
     ]
     if not specific_spac_merger_keys and len(generic_spac_merger_keys) == 1:
         return generic_spac_merger_keys[0]
+
+    supporting_equity_filing = any(
+        bool(item.item.metadata.get("supporting_delivery_evidence"))
+        for item in items
+    )
+    news_deal_keys = sorted(
+        {
+            issue_key(item)
+            for item in items
+            if item.item.origin != "dart"
+            and issue_key(item).startswith("deal:")
+        }
+    )
+    if supporting_equity_filing and len(news_deal_keys) == 1:
+        # A narrowly bridged same-day filing can contain a natural-person
+        # counterparty while the news headline names the actual transaction
+        # target. Keep the news pair as the durable event identity and retain
+        # the filing only as official supporting evidence.
+        return news_deal_keys[0]
 
     structured_deal_keys = sorted(
         {
@@ -1211,12 +1251,37 @@ def _should_merge_ipo_roundup(left: ClassifiedItem, right: ClassifiedItem) -> bo
 
 
 def _is_ipo_roundup(item: ClassifiedItem) -> bool:
-    normalized = _normalize(f"{item.item.title} {item.item.raw_snippet}")
+    title = item.item.title
+    # Roundup identity belongs to the current headline. Search snippets for a
+    # standalone issuer often quote the exchange's batch announcement
+    # (``3개사 예심 승인``); using that background would downgrade the issuer
+    # to a URL event and let the same IPO milestone resend tomorrow.
+    normalized = _normalize(title)
     has_exchange = "한국거래소" in normalized or "코스닥시장본부" in normalized
     has_batch = bool(re.search(r"\d+개사", normalized)) or any(
         term in normalized for term in ["상장예비심사승인", "상장예심승인", "예비심사결과"]
     )
-    return has_exchange and has_batch
+    if has_exchange and has_batch:
+        return True
+
+    # Exchange result headlines often enumerate issuers directly without
+    # writing "한국거래소" or "3개사".  Treat a concrete multi-issuer list as a
+    # roundup so a standalone article for one issuer becomes supporting
+    # coverage instead of a duplicate public card.
+    has_ipo_result = bool(
+        re.search(
+            r"(?:상장\s*)?(?:예비심사|예심).{0,12}(?:승인|통과|결과)",
+            title,
+            flags=re.IGNORECASE,
+        )
+    )
+    companies = {
+        value
+        for value in _company_set(item)
+        if value not in {"한국거래소", "코스닥시장본부", "코스닥", "거래소"}
+        and _entity_occurs_in_title(value, normalized)
+    }
+    return has_ipo_result and len(companies) >= 2
 
 
 def _transaction_subject_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
@@ -1233,6 +1298,14 @@ def _ownership_event_id(item: ClassifiedItem) -> str | None:
         if len(subjects) == 1:
             return "event:ownership-transfer:" + next(iter(subjects))
 
+    # A target-led headline can move from a pre-contract rumor to a signed
+    # milestone without ever naming the buyer: ``램프 매각 본계약설`` ->
+    # ``램프 매각 본계약 체결``.  Keep the target identity across that lifecycle
+    # so the signing is emitted as an update instead of an unrelated new card.
+    signed_target = _target_led_signed_sale_subject(item)
+    if signed_target:
+        return "event:ownership-transfer:" + signed_target
+
     # Before a sale contract is signed, bidder names are provisional: a long
     # list, shortlist and preferred bidder can all name different buyers while
     # describing one sale process.  A target that is explicitly adjacent to
@@ -1243,10 +1316,39 @@ def _ownership_event_id(item: ClassifiedItem) -> str | None:
     return None
 
 
+def _target_led_signed_sale_subject(item: ClassifiedItem) -> str:
+    if item.deal_status not in {"signed", "completed", "announced"}:
+        return ""
+    normalized_title = _normalize(item.item.title)
+    if not re.search(
+        r"매각(?:본계약|계약|결정|완료|종결)",
+        normalized_title,
+    ):
+        return ""
+
+    candidates = {
+        entity
+        for entity in _canonical_entity_set(item)
+        if entity
+        and entity not in TRANSACTION_SUBJECT_STOPWORDS
+        and any(
+            normalized_title.startswith(f"{_normalize(variant)}매각")
+            for variant in _entity_registry().variants(entity)
+            if _normalize(variant)
+        )
+    }
+    if len(candidates) != 1:
+        return ""
+    return next(iter(candidates))
+
+
 def _precontract_sale_target(item: ClassifiedItem) -> str:
     title = item.item.title
     normalized_title = _normalize(title)
-    if not _is_precontract_sale_process(normalized_title):
+    if not _is_precontract_sale_process(
+        normalized_title,
+        deal_status=item.deal_status,
+    ):
         return ""
 
     structured_targets = _structured_transaction_targets(item)
@@ -1296,7 +1398,11 @@ def _precontract_sale_target(item: ClassifiedItem) -> str:
     return candidates[0][2]
 
 
-def _is_precontract_sale_process(normalized_title: str) -> bool:
+def _is_precontract_sale_process(
+    normalized_title: str,
+    *,
+    deal_status: str = "",
+) -> bool:
     if not any(
         term in normalized_title
         for term in (
@@ -1313,6 +1419,12 @@ def _is_precontract_sale_process(normalized_title: str) -> bool:
         )
     ):
         return False
+    # A process/review classification is based on current-title qualifiers.
+    # It therefore remains a target-led sale event even if the headline
+    # references the binding contract whose timing is uncertain.
+    if deal_status in {"process", "review", "rumor", "regulatory_review"}:
+        return True
+
     # A signed/closed transaction has concrete counterparties and should keep
     # its bilateral identity.  The target-only identity is for the competitive
     # process that precedes a binding agreement.
@@ -1339,6 +1451,78 @@ def _entity_occurs_in_title(entity: str, normalized_title: str) -> bool:
         for variant in _entity_registry().variants(entity)
         if _normalize(variant)
     )
+
+
+def _entity_variant_occurs(
+    variant: str,
+    *,
+    raw_text: str,
+    normalized_text: str,
+) -> bool:
+    """Match short Latin aliases only as standalone company tokens.
+
+    A delivery-wide DART registry can legitimately contain short legal names
+    such as ``SK``.  Plain substring matching must not then infer that company
+    from a different legal name such as ``SK디앤디`` or ``SK오션플랜트``.
+    Korean particles are accepted after a standalone acronym, while a longer
+    company-name suffix is not.
+    """
+
+    normalized_variant = _normalize(variant)
+    if not normalized_variant:
+        return False
+    if not re.fullmatch(r"[a-z][a-z0-9]{1,3}", normalized_variant):
+        return normalized_variant in normalized_text
+
+    raw_variant = str(variant).strip()
+    if not raw_variant:
+        return False
+    particles = (
+        "에서",
+        "으로",
+        "에게",
+        "한테",
+        "부터",
+        "까지",
+        "처럼",
+        "보다",
+        "가",
+        "이",
+        "은",
+        "는",
+        "을",
+        "를",
+        "의",
+        "와",
+        "과",
+        "도",
+        "만",
+        "로",
+    )
+    for match in re.finditer(
+        rf"(?<![0-9A-Za-z가-힣]){re.escape(raw_variant)}",
+        raw_text,
+        flags=re.IGNORECASE,
+    ):
+        suffix = raw_text[match.end() :]
+        if not suffix:
+            return True
+        for particle in particles:
+            if not suffix.startswith(particle):
+                continue
+            remainder = suffix[len(particle) :]
+            if not remainder or not re.match(r"[0-9A-Za-z가-힣]", remainder):
+                return True
+        if suffix[0].isspace():
+            remainder = suffix.lstrip()
+            # ``SK - ...`` is the standalone issuer, while ``SK eternix`` and
+            # ``SK C&C`` are longer legal names and must remain one entity.
+            if not remainder or not re.match(r"[0-9A-Za-z가-힣]", remainder):
+                return True
+            continue
+        if not re.match(r"[0-9A-Za-z가-힣]", suffix):
+            return True
+    return False
 
 
 def _has_ownership_event_signal(item: ClassifiedItem) -> bool:
@@ -1393,8 +1577,15 @@ def _transaction_subjects(item: ClassifiedItem) -> set[str]:
     prefer_leading_subject = False
     if not subjects and leading:
         rest = _normalize(leading.group("rest"))
-        prefer_leading_subject = rest.startswith("주식공개매수") or any(
-            term in rest for term in LEADING_SUBJECT_CONTEXT_TERMS
+        tender_target_response = (
+            "공개매수" in rest
+            and any(term in rest for term in TENDER_TARGET_RESPONSE_TERMS)
+            and any(term in rest for term in TENDER_TARGET_REVIEW_TERMS)
+        )
+        prefer_leading_subject = (
+            rest.startswith("주식공개매수")
+            or any(term in rest for term in LEADING_SUBJECT_CONTEXT_TERMS)
+            or tender_target_response
         )
         if prefer_leading_subject:
             subject = _clean_transaction_subject(leading.group("subject"), item=item)
@@ -2298,6 +2489,12 @@ def _known_aliases(
     if _is_hanmi_shin_governance_issue(normalized):
         aliases.add("한미신동국지분확대")
         aliases.discard("한미임종훈지분매각")
+    if (
+        item is not None
+        and item.stage == "지배구조/승계"
+        and _is_hanwha_succession_theme(normalized)
+    ):
+        aliases.add("한화그룹승계")
     if _is_taekwang_truston_issue(normalized):
         aliases.add("태광산업트러스톤")
         aliases.discard("태광산업케이조선")
@@ -2735,14 +2932,26 @@ def _canonical_entities(item: ClassifiedItem, normalized: str) -> list[str]:
         if (value := _canonical_structured_party_name(party))
     }
     restrict_to_current_headline = _is_precontract_sale_process(
-        normalized_title
+        normalized_title,
+        deal_status=item.deal_status,
     )
     searchable = normalized
+    raw_searchable = _event_identity_text(item)
     if restrict_to_current_headline:
         searchable = normalized_title + "".join(sorted(structured_entities))
+        raw_searchable = (
+            item.item.title + " " + " ".join(sorted(structured_entities))
+        )
 
     for identity in _entity_registry().identities():
-        if any(_normalize(variant) in searchable for variant in identity.aliases):
+        if any(
+            _entity_variant_occurs(
+                variant,
+                raw_text=raw_searchable,
+                normalized_text=searchable,
+            )
+            for variant in identity.aliases
+        ):
             found.append(identity.canonical_name)
             seen.add(identity.entity_id)
 
@@ -3423,6 +3632,32 @@ def _is_hanmi_shin_governance_issue(normalized: str) -> bool:
     return has_people_or_family and has_governance_signal
 
 
+def _is_hanwha_succession_theme(normalized: str) -> bool:
+    has_group_identity = any(
+        term in normalized
+        for term in (
+            "한화그룹",
+            "김승연",
+            "김동관",
+            "김동원",
+            "김동선",
+            "한화3형제",
+        )
+    )
+    has_succession_theme = any(
+        term in normalized
+        for term in (
+            "승계",
+            "후계자",
+            "분업체제",
+            "독립경영",
+            "지분확대",
+            "책임경영",
+        )
+    )
+    return has_group_identity and has_succession_theme
+
+
 def _is_taekwang_truston_issue(normalized: str) -> bool:
     if "태광산업" not in normalized:
         return False
@@ -3550,9 +3785,8 @@ def _is_golfzon_holdings_tender_issue(normalized: str) -> bool:
 
 
 def _is_take_private_action(normalized: str) -> bool:
-    if "공개매수" not in normalized:
-        return False
-    return any(
+    has_tender_offer = "공개매수" in normalized
+    has_delisting = any(
         term in normalized
         for term in [
             "자진상폐",
@@ -3563,6 +3797,24 @@ def _is_take_private_action(normalized: str) -> bool:
             "소수주주",
             "최대주주",
         ]
+    )
+    if not has_delisting:
+        return False
+    if has_tender_offer:
+        return True
+
+    # Some follow-up headlines omit the words "공개매수" and describe the
+    # same take-private process only through the delisting threshold.  The
+    # normalized text strips the percent sign and decimal point (60.5% ->
+    # 605), so use the paired numeric-hurdle context rather than a literal %.
+    return bool(
+        "가비아" in normalized
+        and "맥쿼리" in normalized
+        and re.search(r"\d{2,4}", normalized)
+        and any(
+            term in normalized
+            for term in ("벽", "부딪", "문턱", "실패", "제동", "반발")
+        )
     )
 
 
@@ -3602,6 +3854,14 @@ def _is_lift_seed_issue(normalized: str) -> bool:
 def _is_kai_sale_issue(normalized: str) -> bool:
     has_kai = "kai" in normalized or "한국항공우주산업" in normalized
     if not has_kai:
+        return False
+    if (
+        "전략적투자" in normalized
+        and re.search(
+            r"(?:경영권)?인수.{0,8}(?:안냐|아냐|아니다|아니야|아닌|아니라고)",
+            normalized,
+        )
+    ):
         return False
     return any(term in normalized for term in ["인수전", "인수", "매각", "분할매각", "러브콜"])
 
@@ -3697,9 +3957,102 @@ def event_representative_sort_key(
     )
 
 
+def sort_event_items_for_representative(
+    items: Sequence[ClassifiedItem],
+) -> list[ClassifiedItem]:
+    """Return one event's items in lifecycle-aware representative order."""
+
+    ordered = list(items)
+    lifecycle_generations = _component_lifecycle_generations(ordered)
+    ordered.sort(key=_component_item_order_key)
+    ordered.sort(
+        key=lambda item: (
+            event_representative_sort_key(item)[0],
+            lifecycle_generations[id(item)],
+            *event_representative_sort_key(item)[1:],
+        ),
+        reverse=True,
+    )
+    return ordered
+
+
+def select_event_representative(
+    items: Sequence[ClassifiedItem],
+) -> ClassifiedItem:
+    """Select the current representative without losing lifecycle resets."""
+
+    ordered = sort_event_items_for_representative(items)
+    if not ordered:
+        raise ValueError("select_event_representative requires at least one item")
+    return ordered[0]
+
+
+def event_item_chronology_key(
+    item: ClassifiedItem,
+    fallback_index: int = 0,
+) -> tuple[datetime, int, str, int]:
+    """Order same-timestamp DART states by receipt sequence."""
+
+    published = item.item.published_at
+    if published is None:
+        published = datetime.min.replace(tzinfo=timezone.utc)
+    elif published.tzinfo is None:
+        published = published.replace(tzinfo=timezone.utc)
+    else:
+        published = published.astimezone(timezone.utc)
+
+    receipt = ""
+    if item.item.origin == "dart":
+        metadata = (
+            item.item.metadata
+            if isinstance(item.item.metadata, dict)
+            else {}
+        )
+        receipt = str(
+            metadata.get("receipt_no")
+            or metadata.get("rcept_no")
+            or ""
+        )
+        if not receipt:
+            match = re.search(
+                r"(?:rcpNo|rcept_no)=(\d+)",
+                item.item.url,
+                flags=re.IGNORECASE,
+            )
+            if match:
+                receipt = match.group(1)
+        receipt = re.sub(r"\D", "", receipt).zfill(20)
+    return published, int(item.item.origin == "dart"), receipt, fallback_index
+
+
 def _transaction_progress_rank(item: ClassifiedItem) -> int:
     title = _normalize(item.item.title)
+    # ``deal_status`` is derived from current-title evidence and can carry a
+    # confirmed milestone even when the display headline uses the concise
+    # wording "지분 ... 인수" rather than "인수 결정".  Without this floor, a
+    # higher-quality but generic process article can remain the representative
+    # after the transaction has been announced.
+    status_floor = {
+        "failed": 1000,
+        "completed": 900,
+        "signed": 800,
+        "announced": 775,
+    }.get(item.deal_status, 0)
     ranks: tuple[tuple[int, tuple[str, ...]], ...] = (
+        (
+            1000,
+            (
+                "합병취소",
+                "거래취소",
+                "계약취소",
+                "인수철회",
+                "매각철회",
+                "합병철회",
+                "거래무산",
+                "협상결렬",
+                "부인사실발생",
+            ),
+        ),
         (
             900,
             (
@@ -3722,6 +4075,19 @@ def _transaction_progress_rank(item: ClassifiedItem) -> int:
                 "합병결정",
             ),
         ),
+        (
+            750,
+            (
+                "인수재추진",
+                "매각재추진",
+                "합병재추진",
+                "거래재개",
+                "협상재개",
+                "입찰재개",
+                "매각절차재개",
+                "인수전재개",
+            ),
+        ),
         (700, ("우선협상대상자", "우협선정", "우선협상자선정")),
         (600, ("본입찰",)),
         (500, ("숏리스트",)),
@@ -3731,8 +4097,96 @@ def _transaction_progress_rank(item: ClassifiedItem) -> int:
     )
     for rank, terms in ranks:
         if any(term in title for term in terms):
-            return rank
-    return 0
+            return max(rank, status_floor)
+    return status_floor
+
+
+def _component_lifecycle_generations(
+    items: Sequence[ClassifiedItem],
+) -> dict[int, int]:
+    """Keep a restarted deal from being represented by its prior failure.
+
+    Milestone rank is useful inside one lifecycle, but it cannot express a
+    state transition such as cancellation -> restart -> completion.  Assign a
+    later generation only when a headline has an explicit terminal or restart
+    state; ordinary follow-up coverage therefore cannot displace a stronger
+    milestone merely because it was published later.
+    """
+
+    ordered = sorted(
+        enumerate(items),
+        key=lambda pair: (
+            event_item_chronology_key(pair[1], pair[0]),
+            _component_item_order_key(pair[1]),
+        ),
+    )
+    generation = 0
+    terminal_state = ""
+    result: dict[int, int] = {}
+    for _index, item in ordered:
+        marker = _transaction_lifecycle_marker(item)
+        if marker == "restart":
+            if terminal_state:
+                generation += 1
+            terminal_state = ""
+        elif marker in {"failed", "completed"}:
+            if terminal_state and terminal_state != marker:
+                generation += 1
+            terminal_state = marker
+        result[id(item)] = generation
+    return result
+
+
+def _transaction_lifecycle_marker(item: ClassifiedItem) -> str:
+    title = _normalize(item.item.title)
+    if item.deal_status == "completed":
+        return "completed"
+    if item.deal_status == "failed":
+        return "failed"
+    if any(
+        term in title
+        for term in (
+            "인수재추진",
+            "매각재추진",
+            "합병재추진",
+            "다시인수추진",
+            "다시매각추진",
+            "거래재개",
+            "협상재개",
+            "입찰재개",
+            "매각절차재개",
+            "인수전재개",
+        )
+    ):
+        return "restart"
+    if any(
+        term in title
+        for term in (
+            "거래종결",
+            "인수완료",
+            "매각완료",
+            "잔금완납",
+            "대금완납",
+            "클로징완료",
+        )
+    ):
+        return "completed"
+    if any(
+        term in title
+        for term in (
+            "합병취소",
+            "거래취소",
+            "계약취소",
+            "인수철회",
+            "매각철회",
+            "합병철회",
+            "거래무산",
+            "협상결렬",
+            "부인사실발생",
+        )
+    ):
+        return "failed"
+    return ""
 
 
 def _component_item_order_key(item: ClassifiedItem) -> tuple[str, str, str]:

@@ -30,6 +30,21 @@ ROLE_PRIORITY = (
     "seller",
 )
 COMPANY_LABEL_TERMS = ("회사명", "법인명", "상호", "성명")
+COMPANY_FIELD_BOUNDARY_TERMS = {
+    "대표이사",
+    "대표자",
+    "대표",
+    "자본금",
+    "주요사업",
+    "본점소재지",
+    "소재지",
+    "국적",
+    "설립일자",
+    "설립일",
+    "결산월",
+    "회사와의관계",
+    "발행회사와의관계",
+}
 VALUE_LABEL_TERMS = ("양수금액", "양도가액", "취득금액", "처분금액", "거래금액", "거래대금")
 DART_ROLE_ONLY_TERMS = {
     "대표",
@@ -49,6 +64,70 @@ DART_ROLE_ONLY_TERMS = {
     "법인명",
     "상호",
     "성명",
+    "직위명",
+    "직위",
+    "취득일자",
+    "처분일자",
+    "계약일자",
+    "계약체결일",
+    "합병기일",
+    "효력발생일",
+    "합병법인",
+    "피합병법인",
+}
+MERGER_ROLE_MARKERS = (
+    "합병법인",
+    "피합병법인",
+    "합병회사",
+    "피합병회사",
+    "존속회사",
+    "소멸회사",
+)
+MATERIAL_FIELD_LABELS = {
+    "transaction_amount": (
+        "양수금액",
+        "양도가액",
+        "취득금액",
+        "처분금액",
+        "거래금액",
+        "거래대금",
+        "양수도대금",
+    ),
+    "share_count": (
+        "양수주식수",
+        "양도주식수",
+        "취득주식수",
+        "처분주식수",
+        "주식수",
+    ),
+    "holding_ratio": (
+        "취득후지분비율",
+        "처분후지분비율",
+        "취득후소유비율",
+        "처분후소유비율",
+        "소유주식비율",
+        "지분비율",
+        "지분율",
+    ),
+    "merger_ratio": ("합병비율", "합병교환비율"),
+    "exchange_ratio": ("주식교환비율", "교환비율", "이전비율"),
+    "contract_date": ("계약체결일", "계약일자"),
+    "payment_date": ("대금지급일", "대금지급일정", "지급일정"),
+    "effective_date": ("효력발생일", "합병기일"),
+    "closing_date": (
+        "거래종결일",
+        "양수예정일",
+        "양도예정일",
+        "취득예정일",
+        "처분예정일",
+        "종료예정일",
+    ),
+    "conditions": (
+        "선행조건",
+        "거래조건",
+        "계약조건",
+        "주요조건",
+    ),
 }
 EXECUTIVE_ROLE_PREFIX_RE = re.compile(
     r"^(?:대표이사|대표자|사내이사|기타비상무이사|감사|회장|부회장)",
@@ -123,29 +202,28 @@ def extract_dart_transaction_detail(
                     continue
             start = company_label_indexes[-1] + 1 if company_label_indexes else role_indexes[-1] + 1
             for value in cells[start:]:
+                if company_label_indexes and _is_company_field_boundary(value):
+                    break
                 company = _clean_company_value(value)
                 if company:
                     _append_unique(role_values[role], company)
                     break
+        for value in cells:
+            inline_party = _inline_merger_role_party(value)
+            if inline_party:
+                role, company = inline_party
+                _append_unique(role_values[role], company)
 
     for block in _html_blocks(document):
-        for match in re.finditer(
-            r"([가-힣A-Za-z0-9&.·㈜()\- ]{2,80}?)\s*"
-            r"\((합병회사|피합병회사|존속회사|소멸회사|합병존속회사|합병소멸회사)\)",
-            block,
-            flags=re.IGNORECASE,
-        ):
-            company = _clean_company_value(match.group(1))
-            role_label = match.group(2)
-            role = (
-                "surviving_company"
-                if "존속" in role_label
-                else "dissolving_company"
-                if "소멸" in role_label
-                else "merger_party"
-            )
-            if company:
-                _append_unique(role_values[role], company)
+        inline_party = _inline_merger_role_party(block)
+        if inline_party:
+            role, company = inline_party
+            _append_unique(role_values[role], company)
+
+    if not role_values["target"] and _transaction_type(report_name) == "sale":
+        explicit_target = _explicit_full_disposal_target(document)
+        if explicit_target:
+            _append_unique(role_values["target"], explicit_target)
 
     issuer = _clean_company_value(corp_name) or corp_name.strip()
     issuer_key = _company_key(issuer)
@@ -166,6 +244,15 @@ def extract_dart_transaction_detail(
     transaction_value = _extract_transaction_value(rows)
     if transaction_value:
         result["transaction_value"] = transaction_value
+    material_fields = _extract_transaction_material_fields(
+        rows,
+        parties=parties,
+        role_values=role_values,
+    )
+    if transaction_value:
+        material_fields.setdefault("transaction_amount", transaction_value)
+    if material_fields:
+        result["transaction_material_fields"] = material_fields
     return result
 
 
@@ -247,7 +334,18 @@ def _fetch_public_document(receipt_no: str, *, timeout: int) -> str:
 
 def _html_rows(document: str) -> list[list[str]]:
     rows: list[list[str]] = []
-    for row_html in re.findall(r"<tr\b[^>]*>(.*?)</tr>", document, flags=re.IGNORECASE | re.DOTALL):
+    token_pattern = re.compile(
+        r"<tr\b[^>]*>(?P<row>.*?)</tr>|(?P<table_end></table\s*>)",
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+    for match in token_pattern.finditer(document):
+        if match.group("table_end"):
+            # Preserve table scope so a ``정정 후`` header cannot affect rows
+            # from an unrelated table later in the same DART document.
+            if rows and rows[-1]:
+                rows.append([])
+            continue
+        row_html = match.group("row") or ""
         cells = [
             _clean_html(cell)
             for cell in re.findall(r"<t[dh]\b[^>]*>(.*?)</t[dh]>", row_html, flags=re.IGNORECASE | re.DOTALL)
@@ -299,6 +397,8 @@ def _clean_company_value(value: str) -> str:
         return ""
     if normalized in DART_ROLE_ONLY_TERMS:
         return ""
+    if any(marker in normalized for marker in MERGER_ROLE_MARKERS):
+        return ""
     if any(
         term in normalized
         for term in (
@@ -324,14 +424,93 @@ def _clean_company_value(value: str) -> str:
             "자본총계",
             "매출액",
             "당기순이익",
+            "직위명",
+            "취득일자",
+            "처분일자",
+            "계약체결일",
+            "효력발생일",
+            "합병기일",
         )
     ):
+        return ""
+    if normalized in {
+        "껍데기만",
+        "보유한",
+        "거론되는",
+        "제시했다",
+        "취득한",
+        "처분한",
+        "사실상",
+        "여부",
+    }:
         return ""
     if re.search(r"[가-힣]", value) and len(value.split()) > 5:
         return ""
     if normalized in {"대한민국", "한국", "스위스", "미국", "일본", "중국", "영국", "네덜란드"}:
         return ""
     return value
+
+
+def _is_company_field_boundary(value: str) -> bool:
+    """Return whether a cell starts a new field after a company-name field."""
+
+    normalized = _normalize_label(value)
+    return any(
+        normalized == term or normalized.startswith(term)
+        for term in COMPANY_FIELD_BOUNDARY_TERMS
+    )
+
+
+def _inline_merger_role_party(value: str) -> tuple[str, str] | None:
+    """Parse only a self-contained ``company (merger role)`` value.
+
+    DART notes also contain prose such as ``합병법인(존속회사)인 A사는
+    피합병법인(소멸회사)인 B사...``. Searching inside that sentence turns
+    role labels and sentence fragments into companies, so narrative blocks
+    deliberately fail this full-value match.
+    """
+
+    match = re.fullmatch(
+        r"\s*(?:[-·]\s*|\(\s*\d+\s*\)\s*)?"
+        r"(?P<company>[가-힣A-Za-z0-9&.·㈜()\- ]{2,80}?)\s*"
+        r"\((?P<role>합병회사|피합병회사|존속회사|소멸회사|"
+        r"합병존속회사|합병소멸회사)\)\s*[.,;]?\s*",
+        value,
+        flags=re.IGNORECASE,
+    )
+    if not match:
+        return None
+    company = _clean_company_value(match.group("company"))
+    if not company:
+        return None
+    role_label = match.group("role")
+    role = (
+        "surviving_company"
+        if "존속" in role_label
+        else "dissolving_company"
+        if "소멸" in role_label
+        else "merger_party"
+    )
+    return role, company
+
+
+def _explicit_full_disposal_target(document: str) -> str:
+    """Recover a target only from an explicit all-shares disposal sentence."""
+
+    pattern = re.compile(
+        r"당사가\s+(?:보유한|보유하고\s+있는)\s+"
+        r"(?P<company>[가-힣A-Za-z0-9&.·㈜()\- ]{2,80}?)\s+"
+        r"주식\s+전부(?:를|을)\s+(?:처분|양도)",
+        flags=re.IGNORECASE,
+    )
+    for block in _html_blocks(document):
+        match = pattern.search(block)
+        if not match:
+            continue
+        company = _clean_company_value(match.group("company"))
+        if company:
+            return company
+    return ""
 
 
 def _party_quality(value: str) -> tuple[int, int]:
@@ -351,6 +530,111 @@ def _extract_transaction_value(rows: list[list[str]]) -> str:
             value = cells[index + 1].strip()
             if re.search(r"\d", value):
                 return value
+    return ""
+
+
+def _extract_transaction_material_fields(
+    rows: list[list[str]],
+    *,
+    parties: list[str],
+    role_values: dict[str, list[str]],
+) -> dict[str, Any]:
+    """Extract stable, labeled deal facts suitable for correction diffs."""
+
+    result: dict[str, Any] = {}
+    correction_after_column: int | None = None
+    for cells in rows:
+        if not cells:
+            correction_after_column = None
+            continue
+        row_after_column = _correction_after_column([cells])
+        if row_after_column is not None:
+            correction_after_column = row_after_column
+            continue
+        for index, label in enumerate(cells[:-1]):
+            normalized_label = _normalize_label(label)
+            field = next(
+                (
+                    field_name
+                    for field_name, label_terms in MATERIAL_FIELD_LABELS.items()
+                    if any(term in normalized_label for term in label_terms)
+                ),
+                None,
+            )
+            if not field:
+                continue
+            value = ""
+            if (
+                correction_after_column is not None
+                and correction_after_column < len(cells)
+                and correction_after_column > index
+            ):
+                value = _clean_material_value(
+                    cells[correction_after_column]
+                )
+            if not value:
+                value = _next_material_value(cells, index + 1)
+            if not value:
+                continue
+            # Prefer the first explicit value for a field. DART correction
+            # tables commonly repeat the same label in explanatory footnotes.
+            result.setdefault(field, value)
+
+    targets = role_values.get("target") or role_values.get("merger_party") or []
+    if targets:
+        result["target"] = targets[0]
+    if parties:
+        result["parties"] = list(parties)
+    return result
+
+
+def _correction_after_column(rows: list[list[str]]) -> int | None:
+    """Return the ``정정 후`` column used by DART correction summary tables."""
+
+    for cells in rows:
+        normalized = [_normalize_label(value) for value in cells]
+        if not any(value in {"정정전", "정정전내용"} for value in normalized):
+            continue
+        for index, value in enumerate(normalized):
+            if value in {"정정후", "정정후내용"}:
+                return index
+    return None
+
+
+def _clean_material_value(raw_value: str) -> str:
+    value = re.sub(r"\s+", " ", raw_value).strip(" .,:;|")
+    normalized = _normalize_label(value)
+    if not normalized or normalized in DART_ROLE_ONLY_TERMS:
+        return ""
+    if normalized in {
+        term
+        for terms in MATERIAL_FIELD_LABELS.values()
+        for term in terms
+    }:
+        return ""
+    if any(
+        term in normalized
+        for term in (
+            "해당사항없음",
+            "기재정정",
+            "참고하시기바랍니다",
+            "상기내용은",
+            "정정전",
+            "정정후",
+            "정정사유",
+        )
+    ):
+        return ""
+    if len(value) > 300:
+        return ""
+    return value
+
+
+def _next_material_value(cells: list[str], start: int) -> str:
+    for raw_value in cells[start:]:
+        value = _clean_material_value(raw_value)
+        if value:
+            return value
     return ""
 
 

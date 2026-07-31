@@ -5,6 +5,8 @@ import tempfile
 from pathlib import Path
 from unittest.mock import patch
 
+from newsclipper.classifier import classify_item, is_relevant
+from newsclipper.config import load_queries
 from newsclipper.issues import IssueCluster
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.pipeline import _select_top_items, run_pipeline
@@ -40,6 +42,25 @@ def _classified(
         score=score,
         summary=title,
     )
+
+
+def _ipo(
+    title: str,
+    url: str,
+    *,
+    companies: list[str],
+) -> ClassifiedItem:
+    item = _classified(
+        title,
+        url,
+        stage="VC/스타트업 투자",
+        companies=companies,
+    )
+    item.event_type = "ipo"
+    item.deal_status = "announced"
+    item.geography = "domestic"
+    item.story_role = "transaction"
+    return item
 
 
 class DailyPreflightTest(unittest.TestCase):
@@ -132,7 +153,7 @@ class DailyPreflightTest(unittest.TestCase):
         self.assertIn("active-review", conflicts[0]["reason"])
         self.assertEqual(result.diagnostics["status"], "warnings")
 
-    def test_url_fallback_same_subject_keeps_evidence_in_one_delivery_card(self) -> None:
+    def test_entityless_similar_subjects_remain_separate(self) -> None:
         first = _classified(
             "딥서치 넥스트증권 공동금융 협력 인수 추진",
             "https://www.newspim.com/news/view/20260723000820",
@@ -146,11 +167,10 @@ class DailyPreflightTest(unittest.TestCase):
         result = run_daily_preflight([first, second])
 
         self.assertEqual(len(result.items), 2)
-        self.assertEqual(result.clusters, [])
-        candidates = result.diagnostics["article_fallback_duplicate_candidates"]
-        self.assertGreaterEqual(len(candidates), 1)
-        self.assertTrue(
-            any("딥서치" in candidate["reason"] for candidate in candidates)
+        self.assertEqual(len(result.clusters), 2)
+        self.assertEqual(
+            result.diagnostics["article_fallback_duplicate_candidates"],
+            [],
         )
         self.assertEqual(
             result.diagnostics["fallback_duplicate_items_withheld"],
@@ -158,18 +178,17 @@ class DailyPreflightTest(unittest.TestCase):
         )
         self.assertEqual(
             result.diagnostics["fallback_duplicate_cards_coalesced"],
-            1,
+            0,
         )
         self.assertEqual(
             result.diagnostics["taxonomy_conflict_cards_withheld"],
-            1,
+            0,
         )
         self.assertEqual(
             result.diagnostics["taxonomy_conflict_articles_withheld"],
-            2,
+            0,
         )
-        self.assertEqual(result.diagnostics["status"], "warnings")
-        self.assertTrue(result.diagnostics["taxonomy_conflicts"])
+        self.assertEqual(result.diagnostics["status"], "ok")
 
     def test_same_buyer_different_targets_are_not_withheld(self) -> None:
         alpha = _classified(
@@ -189,6 +208,73 @@ class DailyPreflightTest(unittest.TestCase):
         self.assertEqual(
             result.diagnostics["fallback_duplicate_items_withheld"],
             0,
+        )
+
+    def test_disconnected_snippet_deal_does_not_merge_similar_headlines(
+        self,
+    ) -> None:
+        """Exercise extractor -> classifier -> preflight with real identities."""
+
+        raw_items = [
+            NewsItem(
+                title=(
+                    "알파테크, 베타솔루션 경영권 인수 본계약 체결로 "
+                    "차세대 모바일 결제 플랫폼 경쟁력 강화"
+                ),
+                url="https://news.example.com/alpha-beta",
+                source="매체A",
+                raw_snippet=(
+                    "공통파트너스는 감마산업 인수를 추진하고 있다."
+                ),
+                origin="naver_news",
+            ),
+            NewsItem(
+                title=(
+                    "델타테크, 엡실론솔루션 경영권 인수 본계약 체결로 "
+                    "차세대 모바일 결제 플랫폼 경쟁력 강화"
+                ),
+                url="https://news.example.com/delta-epsilon",
+                source="매체B",
+                raw_snippet=(
+                    "공통파트너스는 감마산업 인수를 추진하고 있다."
+                ),
+                origin="naver_news",
+            ),
+        ]
+        classified = [
+            classify_item(item, load_queries())
+            for item in raw_items
+        ]
+
+        self.assertTrue(
+            all(is_relevant(item.item, item) for item in classified)
+        )
+        self.assertEqual(
+            raw_items[0].metadata["companies"],
+            ["알파테크", "베타솔루션"],
+        )
+        self.assertEqual(
+            raw_items[1].metadata["companies"],
+            ["델타테크", "엡실론솔루션"],
+        )
+        # Keep rejected candidates for diagnostics without allowing them to
+        # become semantic parties.
+        for raw_item in raw_items:
+            self.assertIn(
+                "공통파트너스",
+                raw_item.metadata["company_candidates_by_source"]["snippet"],
+            )
+            self.assertIn(
+                "감마산업",
+                raw_item.metadata["company_candidates_by_source"]["snippet"],
+            )
+
+        result = run_daily_preflight(classified)
+
+        self.assertEqual(len(result.clusters), 2)
+        self.assertEqual(
+            result.diagnostics["article_fallback_duplicate_candidates"],
+            [],
         )
 
     def test_conflicting_semantic_ids_for_same_parties_fail_closed(self) -> None:
@@ -418,6 +504,101 @@ class DailyPreflightTest(unittest.TestCase):
         )
 
         self.assertNotEqual(first, second)
+
+    def test_similar_ipo_milestones_for_different_issuers_stay_separate(self) -> None:
+        items = [
+            _ipo(
+                "멜콘, 코스닥 상장예비심사 승인",
+                "https://news.example.com/melcon-ipo",
+                companies=["멜콘"],
+            ),
+            _ipo(
+                "래블업, 코스닥 상장예비심사 승인",
+                "https://news.example.com/lablup-ipo",
+                companies=["래블업"],
+            ),
+            _ipo(
+                "엠비디, 코스닥 상장예비심사 승인",
+                "https://news.example.com/mbd-ipo",
+                companies=["엠비디"],
+            ),
+        ]
+
+        result = run_daily_preflight(items)
+
+        self.assertEqual(len(result.clusters), 3)
+        self.assertEqual(
+            {cluster.representative.item.title for cluster in result.clusters},
+            {item.item.title for item in items},
+        )
+        self.assertFalse(
+            any(
+                candidate["reason"].startswith("high-title-similarity:")
+                for candidate in result.diagnostics[
+                    "article_fallback_duplicate_candidates"
+                ]
+            )
+        )
+
+    def test_shared_ipo_underwriter_does_not_count_as_shared_issuer(self) -> None:
+        melcon = _ipo(
+            "멜콘, 코스닥 상장예비심사 승인…주관사 미래에셋증권",
+            "https://news.example.com/melcon-underwriter",
+            companies=["멜콘", "미래에셋증권"],
+        )
+        lablup = _ipo(
+            "래블업, 코스닥 상장예비심사 승인…주관사 미래에셋증권",
+            "https://news.example.com/lablup-underwriter",
+            companies=["래블업", "미래에셋증권"],
+        )
+
+        result = run_daily_preflight([melcon, lablup])
+
+        self.assertEqual(len(result.clusters), 2)
+        self.assertEqual(
+            {cluster.representative.item.title for cluster in result.clusters},
+            {melcon.item.title, lablup.item.title},
+        )
+
+    def test_same_ipo_issuer_variants_still_coalesce(self) -> None:
+        direct = _ipo(
+            "래블업, 코스닥 상장예비심사 승인",
+            "https://news.example.com/lablup-direct",
+            companies=["래블업"],
+        )
+        variant = _ipo(
+            "래블업, 올해 최단기간 코스닥 상장예비심사 승인",
+            "https://news.example.com/lablup-fastest",
+            companies=["래블업"],
+        )
+
+        result = run_daily_preflight([direct, variant])
+
+        self.assertEqual(len(result.clusters), 1)
+        self.assertEqual(
+            {item.item.url for item in result.clusters[0].items},
+            {direct.item.url, variant.item.url},
+        )
+
+    def test_multi_issuer_ipo_roundup_still_supports_standalone_issuer(self) -> None:
+        roundup = _ipo(
+            "멜콘·래블업·엠비디, 코스닥 상장예비심사 승인",
+            "https://news.example.com/ipo-roundup",
+            companies=["멜콘", "래블업", "엠비디"],
+        )
+        standalone = _ipo(
+            "래블업, 코스닥 상장예비심사 승인",
+            "https://news.example.com/lablup-standalone",
+            companies=["래블업"],
+        )
+
+        result = run_daily_preflight([roundup, standalone])
+
+        self.assertEqual(len(result.clusters), 1)
+        self.assertEqual(
+            {item.item.url for item in result.clusters[0].items},
+            {roundup.item.url, standalone.item.url},
+        )
 
     def test_identical_history_event_clusters_become_one_card_with_all_links(self) -> None:
         primary = _classified(

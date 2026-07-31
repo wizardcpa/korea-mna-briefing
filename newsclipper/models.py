@@ -59,6 +59,11 @@ class Briefing:
     # title, material-update line, or filing label was actually visible.
     # ``None`` keeps non-delivery/seed callers backward compatible.
     delivered_event_facts: dict[str, list[str]] | None = None
+    # IPO roundups can carry issuer-level history aliases.  The Telegram
+    # renderer records only aliases whose issuer name was actually visible in
+    # the rendered card, so a hidden roundup link cannot suppress a later
+    # standalone issuer update.
+    delivered_event_aliases: dict[str, list[str]] | None = None
 
     @property
     def generated_at_kst(self) -> datetime:

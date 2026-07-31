@@ -315,6 +315,10 @@ class DailyClassifierQualityTest(unittest.TestCase):
                 "현대차그룹, 사업부 팔고 지분 늘리고…경쟁력 강화냐, 지배구조 개편이냐",
                 "현대차그룹의 여러 과거 조치를 종합한 지배구조 분석 기사다.",
             ),
+            (
+                "[지주사 전환의 두 방식:체질개선과 요건 충족②]-'HS효성'",
+                "두 가지 방식을 비교하는 연재 기사다.",
+            ),
         ]
         for index, (title, snippet) in enumerate(noise):
             with self.subTest(title=title):

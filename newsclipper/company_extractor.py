@@ -129,6 +129,7 @@ STOPWORDS = {
     "공개매수",
     "기간",
     "잔여",
+    "전량",
     "보통주",
     "참여여부",
     "대상",
@@ -160,6 +161,15 @@ STOPWORDS = {
     "최근 캐피털",
     "인프라 자산운용",
     "세븐일레븐의 모회사인 세븐앤아이 홀딩스",
+    "체결했다",
+    "5곳이",
+    "수차례",
+    "예상",
+    "금융사가",
+    "이미",
+    "일정",
+    "비영업자산",
+    "선임일",
     # 거래 기사에서 자주 등장하지만 회사가 아닌 역할·상태·지표
     "최대주주",
     "지배주주",
@@ -441,38 +451,99 @@ STOPWORDS = {
     "법인",
     "신주",
     "기존주주",
+    # DART table headers and narrative fragments observed in live extraction.
+    "직위명",
+    "취득일자",
+    "처분일자",
+    "계약일자",
+    "합병기일",
+    "효력발생일",
+    "껍데기만",
+    "보유한",
+    "거론되는",
+    "제시했다",
+    "집행했다",
+    "참여해",
+    "뒤에도",
+    "취득한",
+    "처분한",
+    "사실상",
+    "여부",
+    "체제",
+    "개인",
+    "본업",
+    "안냐",
+    "아냐",
+    "아닌",
 }
 
 STRONG_COMPANY_ENDING_RE = re.compile(
-    rf"(?:{COMPANY_SUFFIX}|그룹|은행|증권|보험|제약|바이오|전자|산업|건설|테크|코리아|"
+    rf"(?:{COMPANY_SUFFIX}|그룹|금융|은행|증권|보험|제약|바이오|전자|산업|건설|테크|코리아|"
     r"AG|B\.V\.|Inc\.?|Ltd\.?)$",
     flags=re.IGNORECASE,
 )
 
 def extract_companies(item: NewsItem) -> list[str]:
-    candidates: list[str] = []
+    return _extract_company_evidence(item)["companies"]
+
+
+def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
     title = LEADING_BRACKET_RE.sub("", clean_html_text(item.title))
     snippet = clean_html_text(item.raw_snippet)
 
+    dart_candidates: list[str] = []
     if item.origin == "dart":
         match = CORP_REPORT_RE.search(title)
         if match:
-            candidates.append(match.group(1))
+            dart_candidates.append(match.group(1))
 
-    title_candidates = _from_title(title)
-    candidates.extend(title_candidates)
+    primary_title_candidates = _from_title(title)
+    title_candidates = primary_title_candidates + _from_known_phrases(title)
+    structured_candidates: list[str] = []
     existing = item.metadata.get("companies")
     if isinstance(existing, str):
-        candidates.append(existing)
+        structured_candidates.append(existing)
     elif isinstance(existing, list):
-        candidates.extend(str(value) for value in existing if str(value).strip())
-    candidates.extend(_from_known_phrases(title))
-    candidates.extend(_from_known_phrases(snippet))
+        structured_candidates.extend(str(value) for value in existing if str(value).strip())
+    transaction_parties = item.metadata.get("transaction_parties")
+    if isinstance(transaction_parties, str):
+        structured_candidates.append(transaction_parties)
+    elif isinstance(transaction_parties, list):
+        structured_candidates.extend(
+            str(value) for value in transaction_parties if str(value).strip()
+        )
+    snippet_candidates = _from_known_phrases(snippet)
 
-    companies = _drop_conjunction_particle_variants(
-        _drop_dative_particle_variants(clean_company_candidates(candidates))
+    by_source = {
+        "title": clean_company_candidates(title_candidates, limit=20),
+        "structured": clean_company_candidates(
+            dart_candidates + structured_candidates,
+            limit=20,
+        ),
+        "snippet": clean_company_candidates(snippet_candidates, limit=20),
+    }
+    title_context_companies = set(by_source["title"])
+    # Only direct headline-structure matches are trusted for particle conflict
+    # cleanup. A permissive known-phrase match may retain ``회사에`` while
+    # structured metadata correctly supplies ``회사``; treating the former as
+    # trusted would drop both variants.
+    trusted_title_companies = set(
+        clean_company_candidates(primary_title_candidates, limit=20)
     )
-    trusted_title_companies = set(clean_company_candidates(title_candidates, limit=20))
+    accepted_snippet = [
+        company
+        for company in by_source["snippet"]
+        if not _is_unlinked_background_company(
+            company,
+            title=title,
+            snippet=snippet,
+            title_companies=title_context_companies,
+        )
+    ]
+    candidates = by_source["title"] + by_source["structured"] + accepted_snippet
+    companies = _drop_conjunction_particle_variants(
+        _drop_dative_particle_variants(clean_company_candidates(candidates, limit=20))
+    )
     companies = [
         company
         for company in companies
@@ -483,19 +554,204 @@ def extract_companies(item: NewsItem) -> list[str]:
         )
     ]
     trusted_numeric_brands = _trusted_numeric_brands(title)
-    return [company for company in companies if company not in NUMERIC_BRAND_NAMES or company in trusted_numeric_brands]
+    companies = [
+        company
+        for company in companies
+        if company not in NUMERIC_BRAND_NAMES or company in trusted_numeric_brands
+    ]
+    provenance: dict[str, list[str]] = {}
+    accepted_by_source = {
+        "title": by_source["title"],
+        "structured": by_source["structured"],
+        "snippet": accepted_snippet,
+    }
+    for company in companies:
+        sources = [
+            source
+            for source, source_companies in accepted_by_source.items()
+            if company in source_companies
+        ]
+        provenance[company] = sources
+    return {
+        "companies": companies[:8],
+        "provenance": {
+            company: provenance.get(company, [])
+            for company in companies[:8]
+        },
+        "candidates_by_source": by_source,
+    }
 
 
 def attach_companies(item: NewsItem) -> None:
-    companies = extract_companies(item)
+    evidence = _extract_company_evidence(item)
+    companies = evidence["companies"]
     if companies:
         item.metadata["companies"] = companies
+        item.metadata["company_provenance"] = evidence["provenance"]
     else:
         item.metadata.pop("companies", None)
+        item.metadata.pop("company_provenance", None)
+    item.metadata["company_candidates_by_source"] = evidence["candidates_by_source"]
+
+
+def _is_unlinked_background_company(
+    company: str,
+    *,
+    title: str,
+    snippet: str,
+    title_companies: set[str],
+) -> bool:
+    """Reject a snippet-only party that cannot be tied to the headline deal.
+
+    Search snippets can append another transaction without an explicit
+    ``앞서``/``과거`` lead-in.  Treating every company in that appended clause
+    as a current party pollutes the semantic event identity and can merge two
+    otherwise unrelated cards.  A snippet-only company is therefore retained
+    only when its clause names a headline company or completes the same
+    concrete milestone as the headline.
+    """
+
+    if not snippet or not title_companies:
+        return False
+    clauses = [
+        clause.strip()
+        for clause in re.split(r"(?<=[.!?？])\s+|(?:…|⋯)", snippet)
+        if clause.strip()
+    ]
+    company_clauses = [
+        clause for clause in clauses if company.lower() in clause.lower()
+    ]
+    if not company_clauses:
+        return False
+    background_lead = re.compile(
+        r"^\s*(?:앞서|과거|이전|지난해|종전|한편|반면|비교하면|예컨대|"
+        r"비교\s+사례|다른\s+사례로)",
+        flags=re.IGNORECASE,
+    )
+    background_milestone = re.compile(
+        r"(?:우선협상대상자|우협|양해각서|mou|본계약|계약\s*체결|"
+        r"인수\s*완료|매각\s*완료|거래\s*종결)",
+        flags=re.IGNORECASE,
+    )
+    title_milestones = _transaction_milestone_kinds(title)
+    for clause in company_clauses:
+        links_title = any(
+            title_company.lower() in clause.lower()
+            for title_company in title_companies
+        )
+        if links_title:
+            return False
+        if background_lead.search(clause):
+            continue
+        if _snippet_company_has_current_transaction_role(
+            company,
+            title=title,
+            clause=clause,
+        ):
+            return False
+        if background_milestone.search(clause):
+            if title_milestones.intersection(
+                _transaction_milestone_kinds(clause)
+            ):
+                # The snippet is completing the current headline with a newly
+                # named counterparty at the same milestone, not describing a
+                # separate historical deal.
+                return False
+            continue
+        # No explicit background marker does not prove that this is the
+        # headline transaction. Search-result snippets frequently concatenate
+        # a second deal as an unmarked sentence, so keep scanning and reject
+        # the company unless another clause supplies a trusted link.
+    return True
+
+
+def _snippet_company_has_current_transaction_role(
+    company: str,
+    *,
+    title: str,
+    clause: str,
+) -> bool:
+    """Recognize a narrow legal-role continuation of the headline deal."""
+
+    if not re.search(
+        r"(?:최대주주\s*변경|주식양수도|경영권|"
+        r"(?:인수|매각|합병).{0,16}(?:본계약|계약\s*체결))",
+        title,
+        flags=re.IGNORECASE,
+    ):
+        return False
+    escaped = re.escape(company)
+    role_patterns = (
+        rf"{escaped}(?:에게|에)\s*.{{0,20}}(?:주식|지분|경영권)"
+        r".{0,16}(?:양도|매각|이전)",
+        rf"{escaped}(?:으로부터|로부터)\s*.{{0,20}}"
+        r"(?:주식|지분|경영권).{0,16}(?:양수|인수|취득)",
+        rf"{escaped}(?:이|가|은|는)?\s*.{{0,16}}"
+        r"(?:양수인|양도인|매수인|매도인|인수자|매각자)",
+    )
+    return any(
+        re.search(pattern, clause, flags=re.IGNORECASE)
+        for pattern in role_patterns
+    )
+
+
+def _transaction_milestone_kinds(text: str) -> set[str]:
+    patterns = {
+        "preferred-bidder": r"(?:우선협상대상자|우협)",
+        "mou": r"(?:양해각서|mou)",
+        "signed": r"(?:본계약|계약\s*체결)",
+        "completed": r"(?:인수\s*완료|매각\s*완료|거래\s*종결)",
+    }
+    lowered = str(text or "").lower()
+    return {
+        kind
+        for kind, pattern in patterns.items()
+        if re.search(pattern, lowered, flags=re.IGNORECASE)
+    }
 
 
 def _from_title(title: str) -> list[str]:
     candidates: list[str] = []
+
+    rhetorical_subject = re.match(
+        rf"^(?:기로에\s+선|갈림길에\s+선|시험대에\s+선)\s+"
+        rf"({COMPANY_CORE})(?=\s*[,，])",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if rhetorical_subject:
+        candidates.append(rhetorical_subject.group(1))
+
+    executive_subject = re.match(
+        rf"^(?:[가-힣]{{2,4}}\s+)?({COMPANY_CORE})\s+"
+        r"(?:회장|부회장|대표이사|대표|사장)\b",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if executive_subject:
+        candidates.append(executive_subject.group(1))
+
+    quoted_transaction_statement = re.match(
+        rf"^({COMPANY_CORE})\s+[\"'‘“]"
+        r"(?P<statement>[^\"'’”]{2,140})[\"'’”]",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if quoted_transaction_statement:
+        statement = quoted_transaction_statement.group("statement")
+        if (
+            re.search(r"(?:경영권\s*)?인수", statement, flags=re.IGNORECASE)
+            and re.search(
+                r"(?:지분.{0,10})?전략적\s*(?:지분\s*)?투자",
+                statement,
+                flags=re.IGNORECASE,
+            )
+        ):
+            # In quote-led corporate statements, the reporting company can sit
+            # immediately before the opening quote instead of a comma. Keep
+            # this narrow to a transaction denial/SI statement so ordinary
+            # quoted speakers (officials, unions, ministries) are not promoted.
+            candidates.append(quoted_transaction_statement.group(1))
 
     # A quoted product or sector description often precedes the real company
     # name in funding headlines: "'바이오항공유 원료' 그린다, 49억 ...".
