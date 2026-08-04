@@ -14,6 +14,10 @@ from newsclipper.amounts import (
     iter_korean_won_amounts,
 )
 from newsclipper.entity_identity import legacy_acronym_event_ids
+from newsclipper.event_semantics import (
+    has_confirmed_regulatory_approval,
+    is_fund_closing_context,
+)
 from newsclipper.issues import (
     ALIAS_ACTION_OVERRIDES,
     IssueCluster,
@@ -31,7 +35,7 @@ from newsclipper.taxonomy import current_event_evidence_text
 
 
 LEDGER_VERSION = 1
-FACTS_SCHEMA_VERSION = 3
+FACTS_SCHEMA_VERSION = 4
 KST = timezone(timedelta(hours=9))
 EVENT_REUSE_AFTER = timedelta(days=120)
 SEED_HYDRATION_WINDOW = timedelta(hours=36)
@@ -417,6 +421,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     is_funding_event = event_id.startswith("funding:") or (
         event_id.startswith("alias:") and event_id.endswith("|startup-funding")
     )
+    is_policy_event = event_id.startswith("policy:tax-reform:")
     ownership_subject = (
         event_id.removeprefix("event:ownership-transfer:")
         if event_id.startswith("event:ownership-transfer:")
@@ -483,6 +488,10 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             )
         facts.update(item_status_facts)
         facts.update(_round_facts(transaction_evidence_text))
+        if is_policy_event:
+            facts.update(_policy_status_facts(headline_text))
+        if is_fund_closing_context(item.title):
+            facts.update(_fund_size_facts(item.title))
         if item.origin == "dart":
             facts.update(_price_facts(transaction_evidence_source))
         else:
@@ -900,6 +909,8 @@ def _history_event_id_with_entity_identity(cluster: IssueCluster) -> str:
     semantic_id = cluster_event_id(cluster)
     if semantic_id.startswith("event:ownership-transfer:"):
         return semantic_id
+    if _is_trusted_editorial_event_id(cluster, semantic_id):
+        return "event:" + semantic_id
     if _is_trusted_deal_event_id(cluster, semantic_id):
         return "event:" + semantic_id
     if _is_trusted_alias_event_id(semantic_id):
@@ -1642,6 +1653,33 @@ def _is_trusted_alias_event_id(semantic_id: str) -> bool:
     return bool(aliases.intersection(ALIAS_ACTION_OVERRIDES))
 
 
+def _is_trusted_editorial_event_id(
+    cluster: IssueCluster,
+    semantic_id: str,
+) -> bool:
+    if semantic_id.startswith("regulatory:"):
+        parties, separator, action = semantic_id.removeprefix(
+            "regulatory:"
+        ).rpartition(":")
+        return (
+            separator == ":"
+            and action == "combination"
+            and len([value for value in parties.split("|") if value]) == 2
+            and all(item.stage == "공정위/규제" for item in cluster.items)
+        )
+    if semantic_id.startswith("governance:"):
+        parts = semantic_id.split(":")
+        return (
+            len(parts) == 4
+            and parts[2] == "succession"
+            and all(item.stage == "지배구조/승계" for item in cluster.items)
+        )
+    if semantic_id.startswith("policy:tax-reform:"):
+        parts = semantic_id.split(":")
+        return len(parts) == 4 and parts[2].isdigit()
+    return False
+
+
 def _is_trusted_deal_event_id(cluster: IssueCluster, semantic_id: str) -> bool:
     if not semantic_id.startswith("deal:"):
         return False
@@ -1946,6 +1984,8 @@ def _status_facts(text: str) -> set[str]:
         for fact, terms in groups.items()
         if any(term in text for term in terms)
     }
+    if is_fund_closing_context(text):
+        facts.discard("status:completed")
     if "우선협상대상자지정기간" in text and "연장" in text:
         facts.discard("status:preferred-bidder")
     if _has_regulatory_approval_status(text):
@@ -1974,40 +2014,7 @@ def _status_facts(text: str) -> set[str]:
 def _has_regulatory_approval_status(text: str) -> bool:
     """Distinguish a final approval from an application or pending review."""
 
-    approval_terms = (
-        "기업결합승인",
-        "조건부승인",
-        "인수승인",
-        "합병승인",
-    )
-    pending_suffixes = (
-        "신청",
-        "요청",
-        "심사",
-        "대기",
-        "기다",
-        "지연",
-        "예정",
-        "추진",
-        "검토",
-        "가능성",
-        "전망",
-        "여부",
-        "필요",
-        "전",
-    )
-    for term in approval_terms:
-        start = 0
-        while True:
-            index = text.find(term, start)
-            if index < 0:
-                break
-            suffix = text[index + len(term) : index + len(term) + 12]
-            suffix = re.sub(r"^(?:을|를|이|가|은|는)", "", suffix)
-            if not any(suffix.startswith(value) for value in pending_suffixes):
-                return True
-            start = index + len(term)
-    return False
+    return has_confirmed_regulatory_approval(text)
 
 
 def _has_actual_failed_status(text: str) -> bool:
@@ -2423,6 +2430,8 @@ def _is_material_update_fact(fact: str) -> bool:
             "round:",
             "amount:",
             "funding-amount:",
+            "fund-size:",
+            "policy-status:",
             "stake-ratio:",
             "deal-field:",
         )
@@ -2442,6 +2451,8 @@ def _facts_added_by_schema_migrations(facts: set[str]) -> set[str]:
                 "deal-field:",
                 "party:",
                 "stake-ratio:",
+                "fund-size:",
+                "policy-status:",
             )
         )
         or fact == "status:contract"
@@ -2479,6 +2490,27 @@ def _round_facts(text: str) -> set[str]:
         if any(term in text for term in terms):
             facts.add(f"round:{label}")
     return facts
+
+
+def _fund_size_facts(text: str) -> set[str]:
+    if not is_fund_closing_context(text):
+        return set()
+    return {
+        f"fund-size:{canonical_korean_won_amount(amount.eok)}"
+        for amount in iter_korean_won_amounts(text)
+    }
+
+
+def _policy_status_facts(text: str) -> set[str]:
+    if any(term in text for term in ("국회통과", "본회의통과", "법안통과")):
+        return {"policy-status:passed"}
+    if "공포" in text:
+        return {"policy-status:promulgated"}
+    if any(term in text for term in ("국무회의의결", "정부안확정")):
+        return {"policy-status:confirmed"}
+    if any(term in text for term in ("세제개편", "세법개정안", "세제개편안")):
+        return {"policy-status:proposal"}
+    return {"policy-status:reported"}
 
 
 def _price_facts(
@@ -2553,6 +2585,8 @@ def _amount_has_closer_background_financial_context(
     background_pattern = re.compile(
         r"(?:대출(?:금)?|차입(?:금)?|인수금융|브릿지론|담보대출|"
         r"\bpf\b|평가차익|평가이익|평가손익|기업가치|지분가치|"
+        r"(?:블라인드)?펀드(?:\s*결성|\s*규모|\s*클로징)?|"
+        r"\d+호\s*펀드|재무\s*벽|재무\s*부담|자금\s*부담|"
         r"보유\s*지분\s*가치|매출(?:액)?|영업\s*이익|순이익|"
         r"시가\s*총액|총자산|자산\s*가치|부채\s*총액|"
         r"과징금|벌금|손실|연간\s*거래액|시장\s*거래액|"

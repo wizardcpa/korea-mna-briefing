@@ -13,6 +13,10 @@ from newsclipper.entity_identity import (
     compact_entity_text,
     metadata_entity_references,
 )
+from newsclipper.event_semantics import (
+    is_fund_closing_context,
+    tax_reform_policy_topic,
+)
 from newsclipper.item_quality import representative_sort_key
 from newsclipper.models import ClassifiedItem
 
@@ -1908,6 +1912,15 @@ def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
     if aliases:
         return "alias:" + "|".join(sorted(aliases)) + "|" + _alias_action(aliases, action)
 
+    semantic_key = (
+        _tax_reform_policy_event_key(item)
+        or _regulatory_event_key(item)
+        or _governance_event_key(item)
+        or _fund_financed_deal_key(item)
+    )
+    if semantic_key:
+        return semantic_key
+
     spac_merger_key = _spac_merger_event_key(item, normalized)
     if spac_merger_key:
         return spac_merger_key
@@ -1932,6 +1945,163 @@ def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
     if len(tokens) >= 2:
         return "topic:" + "|".join(sorted(tokens[:3])) + "|" + action
     return "url:" + (item.item.url.strip().lower() or _normalize(item.item.title))
+
+
+def _tax_reform_policy_event_key(item: ClassifiedItem) -> str | None:
+    topic = tax_reform_policy_topic(item.item.title)
+    if not topic:
+        return None
+    year_match = re.search(r"\b(20\d{2})\b", item.item.title)
+    year = (
+        year_match.group(1)
+        if year_match
+        else str(item.item.published_at.year)
+        if item.item.published_at is not None
+        else "undated"
+    )
+    return f"policy:tax-reform:{year}:{topic}"
+
+
+def _regulatory_event_key(item: ClassifiedItem) -> str | None:
+    if item.stage != REGULATORY_STAGE and item.story_role != "regulatory":
+        return None
+
+    normalized_title = _normalize(item.item.title)
+    if any(
+        term in normalized_title
+        for term in ("인수", "매각", "공개매수", "합병")
+    ):
+        # An approval article that names the underlying transaction should
+        # keep that transaction's deal identity.  The regulatory key is for
+        # combination decisions such as Korail-SR where no buyer/seller action
+        # is stated in the headline.
+        return None
+    parties = {
+        entity
+        for entity in _canonical_entities(item, normalized_title)
+        if entity
+        and entity not in TRANSACTION_SUBJECT_STOPWORDS
+        and _entity_occurs_in_title(entity, normalized_title)
+    }
+    if len(parties) < 2:
+        pair = re.search(
+            r"(?:공정위|금융위|금감원|규제당국|ftc|doj)?\s*[,，:]?\s*"
+            r"(?P<left>[가-힣A-Za-z0-9&.㈜]{2,30})\s*"
+            r"[·ㆍ・/&+\-–—]\s*"
+            r"(?P<right>[가-힣A-Za-z0-9&.㈜]{2,30})\s*"
+            r"(?:기업결합|결합|통합|합병)",
+            item.item.title,
+            flags=re.IGNORECASE,
+        )
+        if pair:
+            parties.update(
+                value
+                for raw in (pair.group("left"), pair.group("right"))
+                if (value := _canonical_company_name(raw))
+                and value not in TRANSACTION_SUBJECT_STOPWORDS
+            )
+    if len(parties) != 2:
+        return None
+    return "regulatory:" + "|".join(sorted(parties)) + ":combination"
+
+
+def _governance_event_key(item: ClassifiedItem) -> str | None:
+    if item.stage != "지배구조/승계" and item.event_type != "governance":
+        return None
+    compact_title = _normalize(item.item.title)
+    succession_signal = any(
+        term in compact_title
+        for term in ("승계", "후계", "상속", "증여")
+    ) or (
+        "오너" in compact_title
+        and any(term in compact_title for term in ("지분", "최대주주"))
+    )
+    if not succession_signal:
+        return None
+    actor = _governance_actor(item.item.title)
+    subject = _governance_subject(item, actor)
+    if not subject or not actor:
+        return None
+    return f"governance:{subject}:succession:{actor}"
+
+
+def _governance_actor(title: str) -> str:
+    patterns = (
+        r"(?P<actor>[가-힣]{2,4})\s*(?:대표|회장|부회장|사장|최대주주|號)",
+        r"(?:2세|3세|4세|후계자)[\s'‘’\"]*(?P<actor>[가-힣]{2,4})",
+        r"(?:…|\.{3})\s*(?P<actor>[가-힣]{2,4})\s*[,，]",
+    )
+    ignored = {"오너가", "최대주주", "경영권", "지배구조"}
+    for pattern in patterns:
+        match = re.search(pattern, title)
+        if match and match.group("actor") not in ignored:
+            return match.group("actor")
+    return ""
+
+
+def _governance_subject(item: ClassifiedItem, actor: str) -> str:
+    normalized_title = _normalize(item.item.title)
+    candidates = [
+        entity
+        for entity in _canonical_entities(item, normalized_title)
+        if entity
+        and entity != _normalize(actor)
+        and entity not in TRANSACTION_SUBJECT_STOPWORDS
+        and _entity_occurs_in_title(entity, normalized_title)
+    ]
+    if candidates:
+        return _normalize_governance_subject(candidates[0])
+
+    patterns = (
+        r"^\s*(?:\[[^\]]+\]\s*)*(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,30})\s*[,，]",
+        r"(?:완성한|마친|찍은)\s+(?P<subject>[A-Za-z][A-Za-z0-9&.]{1,15}(?:그룹|홀딩스)?)",
+        r"(?P<subject>[A-Za-z][A-Za-z0-9&.]{1,15}(?:그룹|홀딩스))",
+    )
+    for pattern in patterns:
+        match = re.search(pattern, item.item.title, flags=re.IGNORECASE)
+        if not match:
+            continue
+        subject = _normalize_governance_subject(match.group("subject"))
+        if subject and subject != _normalize(actor):
+            return subject
+    return ""
+
+
+def _normalize_governance_subject(value: str) -> str:
+    subject = _canonical_company_name(value) or _normalize(value)
+    for suffix in ("홀딩스", "그룹"):
+        if subject.endswith(suffix) and len(subject) > len(suffix) + 1:
+            subject = subject[: -len(suffix)]
+            break
+    return subject
+
+
+def _fund_financed_deal_key(item: ClassifiedItem) -> str | None:
+    title = item.item.title
+    if not is_fund_closing_context(title):
+        return None
+    buyer_match = re.match(
+        r"^\s*(?:\[[^\]]+\]\s*)*(?P<buyer>[가-힣A-Za-z0-9&.㈜]{2,30})\s*[,，]",
+        title,
+        flags=re.IGNORECASE,
+    )
+    target_match = re.search(
+        r"(?:…|\.{3}|[,'’\"]\s*클로징)\s*"
+        r"(?P<target>[가-힣A-Za-z0-9&.㈜]{2,30})\s+"
+        r"인수에\s*(?:투입|활용)",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if not buyer_match or not target_match:
+        return None
+    parties = {
+        value
+        for raw in (buyer_match.group("buyer"), target_match.group("target"))
+        if (value := _canonical_company_name(raw))
+    }
+    if len(parties) != 2:
+        return None
+    return "deal:" + "|".join(sorted(parties)) + "|acquisition"
 
 
 def issue_debug(item: ClassifiedItem) -> dict[str, object]:
@@ -4027,6 +4197,11 @@ def event_item_chronology_key(
 
 def _transaction_progress_rank(item: ClassifiedItem) -> int:
     title = _normalize(item.item.title)
+    if is_fund_closing_context(item.item.title):
+        # A PE fund close is financing progress.  It must not outrank the
+        # acquisition's signing or closing milestone just because both use
+        # the word "closing".
+        return 250
     # ``deal_status`` is derived from current-title evidence and can carry a
     # confirmed milestone even when the display headline uses the concise
     # wording "지분 ... 인수" rather than "인수 결정".  Without this floor, a

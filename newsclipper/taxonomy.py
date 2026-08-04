@@ -832,6 +832,7 @@ def is_hypothetical_regulatory_analysis(title: str) -> bool:
 
 def infer_deal_status(title: str, stage: str) -> str:
     compact = _compact(title)
+    dense = re.sub(r"\s+", "", compact)
     if _is_delayed_or_uncertain_transaction_milestone(compact):
         return STATUS_PROCESS
     if _is_uncertain_failure_reference(compact):
@@ -917,6 +918,34 @@ def infer_deal_status(title: str, stage: str) -> str:
             "합병설",
         )
     ):
+        return STATUS_RUMOR
+    if (
+        any(
+            term in dense
+            for term in (
+                "쏠리는관심",
+                "관심이쏠",
+                "주목하는이유",
+                "시장관심",
+                "후보로거론",
+            )
+        )
+        and not any(
+            term in dense
+            for term in (
+                "본입찰",
+                "예비입찰",
+                "우선협상대상자",
+                "인수의향서",
+                "인수추진",
+                "매각추진",
+                "인수검토",
+                "매각검토",
+            )
+        )
+    ):
+        # Market attention and named possible buyers are observations until a
+        # bidder or seller is reported to have taken a process action.
         return STATUS_RUMOR
     if stage == "진행 중 딜/매각설":
         if is_tentative_transaction_milestone(title):
