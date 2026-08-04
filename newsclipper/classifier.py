@@ -1803,7 +1803,8 @@ def _is_editorial_governance_series(title: str) -> bool:
     return bool(
         re.search(
             r"^\s*\[\s*(?:기업인사이트(?:\s*\d+)?|기자수첩|위기의\s*기업|"
-            r"김동선의\s*뉴한화|김동선\s*독립경영)"
+            r"김동선의\s*뉴한화|김동선\s*독립경영|핀포인트|"
+            r"공익과\s*사익\s*경계선(?:\s*[-–—]\s*[^\]]+)?)"
             r"(?:\s*[①-⑳0-9]+)?\s*\]",
             lowered,
         )
@@ -2987,7 +2988,19 @@ def _is_general_governance_feature_noise(title: str, text: str) -> bool:
     lowered_title = title.lower()
     lowered_text = text.lower()
     combined = f"{lowered_title} {lowered_text}"
-    if not any(term in combined for term in ["지배구조", "오너십", "승계", "후계자", "경영권", "지주사", "지주회사"]):
+    if not any(
+        term in combined
+        for term in [
+            "지배구조",
+            "오너십",
+            "오너",
+            "승계",
+            "후계자",
+            "경영권",
+            "지주사",
+            "지주회사",
+        ]
+    ):
         return False
 
     # A recurring feature headline can contain the bare phrase "지주사 전환"
@@ -3023,6 +3036,12 @@ def _is_general_governance_feature_noise(title: str, text: str) -> bool:
     ]
     if any(term in lowered_title for term in concrete_change_terms):
         return False
+
+    if (
+        any(term in lowered_title for term in ("배당", "배당금", "이익", "실적"))
+        and any(term in lowered_title for term in ("오너", "총수", "일가", "가족"))
+    ):
+        return True
 
     if (
         "업계" in lowered_title
@@ -3812,6 +3831,8 @@ def _is_speculative_governance_commentary(title: str) -> bool:
             "상속세 개편",
             "상속세 완화",
             "상속세 법안",
+            "승계 딜레마",
+            "주가 낮춰야",
         ]
     )
 

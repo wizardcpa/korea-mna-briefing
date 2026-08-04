@@ -16,6 +16,12 @@ from newsclipper.amounts import (
     parse_korean_won_amount,
 )
 from newsclipper.company_extractor import clean_company_candidate, extract_companies
+from newsclipper.event_semantics import (
+    has_confirmed_regulatory_approval,
+    has_non_transaction_amount_context,
+    is_fund_closing_context,
+    is_tax_reform_policy_title,
+)
 from newsclipper.event_history import (
     cluster_event_aliases,
     history_event_id,
@@ -1210,6 +1216,10 @@ def _telegram_material_fact_labels(
         "status:ipo-applied": "상장예심 신청",
         "status:ipo-approved": "상장예심 승인",
         "status:ipo-listed": "상장 완료",
+        "policy-status:proposal": "세제개편안",
+        "policy-status:confirmed": "제도 확정",
+        "policy-status:passed": "법안 통과",
+        "policy-status:promulgated": "법령 공포",
         "stage:confirmed": "확정",
         "stage:ongoing": "진행 중",
         "control:control_transfer": "경영권 이전",
@@ -1251,6 +1261,10 @@ def _telegram_material_fact_labels(
             labels.append(
                 amount if amount.startswith("투자액 ") else f"투자액 {amount}"
             )
+    elif any(fact.startswith("fund-size:") for fact in facts):
+        amount = _fund_closing_amount(item)
+        if amount:
+            labels.append(amount)
     return labels[:3]
 
 
@@ -1360,7 +1374,7 @@ def _material_fact_priority(fact: str) -> int:
         "status:regulatory-blocked",
     } or fact.startswith("control:"):
         return 4
-    if fact.startswith("price:") or fact.startswith("status:ipo-"):
+    if fact.startswith(("price:", "fund-size:")) or fact.startswith("status:ipo-"):
         return 3
     if fact.startswith("status:") or fact.startswith("stage:"):
         return 2
@@ -2201,20 +2215,10 @@ def _regulatory_status_label(item: ClassifiedItem) -> str:
         return "규제 제동"
     if "기각" in title:
         return "규제 결정"
-    if "조건부" in title and "승인" in title:
+    if "조건부" in title and has_confirmed_regulatory_approval(title):
         return "조건부 승인"
     if (
-        "기업결합 승인" in title
-        or re.search(
-            r"(?:기업)?결합\s*(?:조건부\s*)?승인"
-            r"(?!\s*(?:신청|요청|심사|대기|여부|가능|전망|예상|관측))",
-            title,
-        )
-        or re.search(
-            r"(?:인수|합병)\s*(?:조건부\s*)?승인"
-            r"(?:$|[\s,.…]|발표|통보|의결)",
-            title,
-        )
+        has_confirmed_regulatory_approval(title)
         or re.search(
             r"승인\s*(?:결정|확정|발표|통보|의결|했다|됐다|완료|유지)",
             title,
@@ -2232,6 +2236,8 @@ def _regulatory_status_label(item: ClassifiedItem) -> str:
 
 def _governance_status_label(item: ClassifiedItem) -> str:
     title = item.item.title.lower()
+    if is_tax_reform_policy_title(item.item.title):
+        return "세제개편안"
     if any(term in title for term in ["상법", "자본시장법"]):
         if any(term in title for term in ["본회의 통과", "국회 통과", "법안 통과"]):
             return "법안 통과"
@@ -2353,6 +2359,10 @@ def _startup_investment_label(item: ClassifiedItem) -> str:
 
 
 def _transaction_amount(item: ClassifiedItem) -> str:
+    fund_amount = _fund_closing_amount(item)
+    if fund_amount:
+        return fund_amount
+
     patterns = [
         KOREAN_WON_AMOUNT_PATTERN.pattern
         + r"(?:대)?(?=\s*(?:에|을|를|으로|규모|투입|투자|유치|"
@@ -2407,6 +2417,24 @@ def _transaction_amount(item: ClassifiedItem) -> str:
     return ""
 
 
+def _fund_closing_amount(item: ClassifiedItem) -> str:
+    title = str(item.item.title or "")
+    if not is_fund_closing_context(title):
+        return ""
+    for match in re.finditer(
+        KOREAN_WON_AMOUNT_PATTERN.pattern,
+        title,
+        flags=re.IGNORECASE,
+    ):
+        context = title[
+            max(0, match.start() - 32) : min(len(title), match.end() + 32)
+        ]
+        if "펀드" not in context or "클로징" not in context:
+            continue
+        return f"펀드 결성액 {_format_transaction_amount(match)}"
+    return ""
+
+
 def _normalize_amount_source(value: str) -> str:
     return re.sub(r"\s+", "", str(value or "")).lower()
 
@@ -2439,6 +2467,8 @@ def _is_material_transaction_amount(
         )
 
     event_type = effective_event_type(item)
+    if event_type == EVENT_MNA and has_non_transaction_amount_context(context):
+        return False
     if re.search(
         r"(?:매출(?:액)?|영업\s*이익|순이익|시가\s*총액|"
         r"총자산|자산\s*가치|부채\s*총액)"
@@ -2676,6 +2706,8 @@ def _deal_milestone_rank(title: str) -> int:
     """Rank current deal milestones so obsolete bidder context stays hidden."""
 
     lowered = str(title or "").lower()
+    if is_fund_closing_context(lowered):
+        return 25
     ranked_terms = (
         (90, ("무산", "불발", "철회", "취소", "결렬", "거래 중단")),
         (80, ("인수 완료", "합병 완료", "매각 완료", "거래 종결", "잔금 완납", "클로징")),
@@ -2861,6 +2893,10 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
         text = f"{item.item.title} {item.item.raw_snippet}".lower()
     else:
         text = current_event_evidence_text(item.item).lower()
+    if is_fund_closing_context(item.item.title):
+        if "인수" in title and any(term in title for term in ("투입", "활용", "재원")):
+            return "인수 재원 확보"
+        return "펀드 결성"
     if any(term in title for term in ("정정신고서제출요구", "정정명령부과")):
         return "보완 요구"
     if item.item.origin == "dart" and any(
@@ -2976,6 +3012,10 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
     if "법원" in title and any(term in title for term in ["급제동", "절차 중단", "일시 중단"]):
         return "법원 일시중단"
     if "매각" in title and "수순" in title:
+        return "매각 추진"
+    if "매각" in title and any(
+        term in title for term in ("다시 속도", "속도 낸", "속도낸", "절차 재개")
+    ):
         return "매각 추진"
     status_terms = [
         ("무산·철회", ["무산", "불발", "철회", "취소", "결렬", "중단", "몰취"]),

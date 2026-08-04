@@ -9,6 +9,10 @@ from newsclipper.amounts import iter_korean_won_amounts
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries, load_sources
 from newsclipper.event_history import evaluate_event_history, history_event_id
+from newsclipper.event_semantics import (
+    has_non_transaction_amount_context,
+    is_fund_closing_context,
+)
 from newsclipper.issues import (
     IssueCluster,
     canonical_company_name,
@@ -334,9 +338,15 @@ def _has_core_headline_materiality(item) -> bool:
     """
 
     title = item.item.title.lower()
+    if is_fund_closing_context(item.item.title):
+        return False
     milestone_terms = (
         "계약 체결",
         "본계약",
+        "인수 계약",
+        "매각 계약",
+        "합병 계약",
+        "주식양수도 계약",
         "거래 종결",
         "인수 완료",
         "매각 완료",
@@ -365,20 +375,29 @@ def _has_core_headline_materiality(item) -> bool:
     )
     if any(term in title for term in milestone_terms):
         return True
-    # Preserve explicitly confirmed synthetic/manual cards and formally
-    # classified outcomes. Live news reaches this state from headline evidence
-    # because stage classification no longer consumes unrelated snippets.
-    if item.stage == "확정 딜/공시" or item.deal_status in {
+    # A signed or completed transaction is independently material.  The broad
+    # confirmed stage alone is not enough for live articles: analytical pieces
+    # can inherit it merely by discussing an already-confirmed acquisition.
+    if item.deal_status in {
         "signed",
         "completed",
         "failed",
     }:
+        return True
+    if (
+        item.stage == "확정 딜/공시"
+        and (
+            item.item.origin not in {"naver_news", "direct"}
+            or item.item.published_at is None
+        )
+    ):
         return True
     has_transaction_action = any(
         term in title for term in ("인수", "매각", "합병", "공개매수", "경영권")
     )
     return (
         has_transaction_action
+        and not has_non_transaction_amount_context(item.item.title)
         and _transaction_materiality_won(item.item.title) >= 100_000_000_000
     )
 
