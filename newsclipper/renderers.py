@@ -115,17 +115,29 @@ TELEGRAM_SECTION_ORDER = [
 ]
 KST = timezone(timedelta(hours=9))
 TELEGRAM_SECTION_LIMITS = {
-    TELEGRAM_MA_DOMESTIC_SECTION: 15,
-    TELEGRAM_MA_CROSS_BORDER_SECTION: 12,
-    TELEGRAM_MA_GLOBAL_SECTION: 3,
-    MA_TRANSACTION_SECTION: 15,
-    MINORITY_EQUITY_SECTION: 5,
-    TELEGRAM_STARTUP_IPO_SECTION: 6,
-    TELEGRAM_GOVERNANCE_SECTION: 4,
-    "확인 필요": 3,
-    DART_SECTION: 8,
+    TELEGRAM_MA_DOMESTIC_SECTION: 10,
+    TELEGRAM_MA_CROSS_BORDER_SECTION: 4,
+    TELEGRAM_MA_GLOBAL_SECTION: 2,
+    MA_TRANSACTION_SECTION: 4,
+    MINORITY_EQUITY_SECTION: 2,
+    TELEGRAM_STARTUP_IPO_SECTION: 3,
+    TELEGRAM_GOVERNANCE_SECTION: 1,
+    "확인 필요": 1,
+    DART_SECTION: 5,
 }
-OVERSEAS_MAJOR_DEAL_LIMIT = 3
+TELEGRAM_TOTAL_CARD_LIMIT = 24
+TELEGRAM_SELECTION_PRIORITY = [
+    TELEGRAM_MA_DOMESTIC_SECTION,
+    TELEGRAM_MA_CROSS_BORDER_SECTION,
+    DART_SECTION,
+    MA_TRANSACTION_SECTION,
+    TELEGRAM_MA_GLOBAL_SECTION,
+    MINORITY_EQUITY_SECTION,
+    TELEGRAM_STARTUP_IPO_SECTION,
+    TELEGRAM_GOVERNANCE_SECTION,
+    "확인 필요",
+]
+OVERSEAS_MAJOR_DEAL_LIMIT = 2
 OVERSEAS_MAJOR_DEAL_MIN_WON = 1_000_000_000_000
 OVERSEAS_MAJOR_DEAL_MIN_USD = 1_000_000_000
 HEADLINE_AMOUNT_BOUNDARY_RE = re.compile(
@@ -1561,37 +1573,82 @@ def _select_telegram_clusters(
 ) -> tuple[list[IssueCluster], list[IssueCluster], dict[str, int]]:
     """Return exactly the clusters that the Telegram renderer will display."""
 
-    top_clusters = _top_issue_clusters(briefing.top_items, all_clusters)
+    selectable_clusters = [
+        cluster
+        for cluster in all_clusters
+        if not _is_low_value_dart_correction(briefing, cluster)
+    ]
+    top_clusters = _top_issue_clusters(briefing.top_items, selectable_clusters)
     selected = list(top_clusters)
     selected_ids = {id(cluster) for cluster in top_clusters}
+    top_section_counts = Counter(
+        _telegram_public_section(cluster) for cluster in top_clusters
+    )
     grouped: dict[str, list[IssueCluster]] = defaultdict(list)
-    for cluster in all_clusters:
+    for cluster in selectable_clusters:
         if id(cluster) in selected_ids:
             continue
         grouped[_telegram_public_section(cluster)].append(cluster)
     for clusters in grouped.values():
-        clusters.sort(key=_cluster_sort_key, reverse=True)
+        clusters.sort(key=_telegram_editorial_sort_key, reverse=True)
 
     omitted: dict[str, int] = {}
+    capped: dict[str, list[IssueCluster]] = {}
     for section in TELEGRAM_SECTION_ORDER:
         section_clusters = grouped.get(section, [])
-        # In a live history run, every display_event_id represents a new or
-        # materially updated event. Dropping overflow here would still record
-        # it as observed after a successful send, making the omitted card
-        # "unchanged" and permanently suppressing it on the next run. Telegram
-        # already splits long messages safely, so live delivery must retain
-        # every selected event. Preview/sample output keeps the readability
-        # caps because it has no delivery ledger side effect.
-        section_limit = (
-            len(section_clusters)
-            if briefing.display_event_ids is not None
-            else TELEGRAM_SECTION_LIMITS.get(section, 10)
-        )
-        selected.extend(section_clusters[:section_limit])
-        hidden = len(section_clusters) - section_limit
+        section_limit = TELEGRAM_SECTION_LIMITS.get(section, 10)
+        body_limit = max(0, section_limit - top_section_counts.get(section, 0))
+        capped[section] = section_clusters[:body_limit]
+        hidden = len(section_clusters) - body_limit
         if hidden > 0:
             omitted[section] = hidden
+
+    remaining = max(0, TELEGRAM_TOTAL_CARD_LIMIT - len(selected))
+    for section in TELEGRAM_SELECTION_PRIORITY:
+        section_clusters = capped.get(section, [])
+        visible = section_clusters[:remaining]
+        selected.extend(visible)
+        hidden_by_total = len(section_clusters) - len(visible)
+        if hidden_by_total > 0:
+            omitted[section] = omitted.get(section, 0) + hidden_by_total
+        remaining -= len(visible)
+        if remaining <= 0:
+            remaining = 0
     return selected, top_clusters, omitted
+
+
+def _is_low_value_dart_correction(
+    briefing: Briefing,
+    cluster: IssueCluster,
+) -> bool:
+    """Keep correction filings only when the current run found a material delta."""
+
+    if briefing.display_event_ids is None or not briefing.event_fact_deltas:
+        return False
+    if not any(
+        item.item.origin == "dart"
+        and any(term in item.item.title for term in ("기재정정", "첨부정정", "정정공시"))
+        for item in cluster.items
+    ):
+        return False
+
+    material_delta_prefixes = (
+        "deal-field:",
+        "party:",
+        "price:",
+        "stake-ratio:",
+    )
+    material_statuses = {
+        "status:completed",
+        "status:contract",
+        "status:failed",
+        "status:regulatory-approved",
+    }
+    deltas = set(briefing.event_fact_deltas.get(history_event_id(cluster), []))
+    return not (
+        deltas.intersection(material_statuses)
+        or any(value.startswith(material_delta_prefixes) for value in deltas)
+    )
 
 
 def select_telegram_delivery_event_ids(
@@ -1599,6 +1656,8 @@ def select_telegram_delivery_event_ids(
     *,
     top_items: list[ClassifiedItem] | None = None,
     display_event_ids: list[str] | None = None,
+    event_statuses: dict[str, str] | None = None,
+    event_fact_deltas: dict[str, list[str]] | None = None,
 ) -> list[str]:
     """Apply the reader-facing section policy before anything is marked sent.
 
@@ -1623,6 +1682,8 @@ def select_telegram_delivery_event_ids(
             if display_event_ids is None
             else list(dict.fromkeys(display_event_ids))
         ),
+        event_statuses=dict(event_statuses or {}),
+        event_fact_deltas=dict(event_fact_deltas or {}),
     )
     visible = _visible_telegram_clusters(briefing, clusters)
     selected, _top, _omitted = _select_telegram_clusters(briefing, visible)
@@ -1983,6 +2044,34 @@ def _cluster_sort_key(cluster: IssueCluster) -> tuple[int, bool, int, int, datet
     return (stage_priority, *_cluster_item_sort_key(primary))
 
 
+def _telegram_editorial_sort_key(
+    cluster: IssueCluster,
+) -> tuple[int, int, int, bool, int, int, datetime]:
+    """Rank concrete milestones ahead of plans and commentary within a section."""
+
+    primary = _cluster_primary_item(cluster)
+    role_priority = {
+        ROLE_FILING: 5,
+        "status_update": 5,
+        "transaction": 4,
+        ROLE_REGULATORY: 3,
+        ROLE_REACTION: 1,
+        "analysis": 0,
+        "policy": 0,
+    }.get(effective_story_role(primary), 2)
+    status_priority = {
+        "completed": 7,
+        "signed": 6,
+        "announced": 5,
+        "regulatory_review": 4,
+        "process": 3,
+        "review": 2,
+        "rumor": 1,
+        "unknown": 0,
+    }.get(primary.deal_status, 0)
+    return (role_priority, status_priority, *_cluster_sort_key(cluster))
+
+
 def _cluster_item_sort_key(item: ClassifiedItem) -> tuple[bool, int, int, datetime]:
     return representative_sort_key(item)
 
@@ -2290,6 +2379,8 @@ def _startup_investment_label(item: ClassifiedItem) -> str:
     title = item.item.title.lower()
     text = f"{item.item.title} {item.item.raw_snippet}".lower()
     event_type = effective_event_type(item)
+    future_ipo_application = _is_future_ipo_application_title(title)
+    funding_process = _is_funding_process_title(title)
 
     ipo_labels = [
         ("상장예심 통과", (r"상장\s*(?:예비심사|예심)\s*(?:통과|승인)",)),
@@ -2326,6 +2417,8 @@ def _startup_investment_label(item: ClassifiedItem) -> str:
     # Event type is the provenance boundary.  A funding article must never be
     # relabelled as IPO merely because its snippet recaps a future listing.
     if event_type == EVENT_IPO:
+        if future_ipo_application:
+            return "상장예심 예정"
         for label, patterns in ipo_labels:
             if any(re.search(pattern, title, flags=re.IGNORECASE) for pattern in patterns):
                 return label
@@ -2337,13 +2430,13 @@ def _startup_investment_label(item: ClassifiedItem) -> str:
 
     for label, terms in round_labels:
         if any(term in title for term in terms):
-            return label
+            return f"{label} 추진" if funding_process else label
 
     # A generic funding headline may omit the round while the current snippet
     # contains it.  Round names are safe fallbacks; IPO words are not.
     for label, terms in round_labels:
         if any(term in text for term in terms):
-            return label
+            return f"{label} 추진" if funding_process else label
 
     # Backward compatibility for hand-built items without the additive
     # taxonomy: allow explicit title-only IPO milestones, never snippet-only.
@@ -2355,7 +2448,43 @@ def _startup_investment_label(item: ClassifiedItem) -> str:
             return "스팩합병"
         if any(term in title for term in ("ipo", "기업공개", "상장예비심사")):
             return "IPO"
-    return "투자유치"
+    return "투자유치 추진" if funding_process else "투자유치"
+
+
+def _is_future_ipo_application_title(title: str) -> bool:
+    dense = re.sub(r"\s+", "", title.lower())
+    milestone = r"(?:상장)?(?:예비심사|예심)(?:신청|청구)"
+    return bool(
+        re.search(
+            rf"(?:내년|향후|오는20\d{{2}}년|20\d{{2}}년).{{0,24}}{milestone}",
+            dense,
+        )
+        or re.search(
+            rf"{milestone}.{{0,10}}(?:예정|계획|목표|추진)",
+            dense,
+        )
+    )
+
+
+def _is_funding_process_title(title: str) -> bool:
+    dense = re.sub(r"\s+", "", title.lower())
+    confirmed_terms = (
+        "투자유치완료",
+        "투자유치성공",
+        "투자유치했다",
+        "투자유치해",
+        "투자받았다",
+        "클로징완료",
+    )
+    if any(term in dense for term in confirmed_terms):
+        return False
+    return bool(
+        re.search(r"투자유치(?:를)?(?:추진|계획|예정|검토|나서)", dense)
+        or re.search(
+            r"(?:시리즈[a-e]|프리[a-e]|프리ipo).{0,10}(?:돌입|추진|계획|예정)",
+            dense,
+        )
+    )
 
 
 def _transaction_amount(item: ClassifiedItem) -> str:

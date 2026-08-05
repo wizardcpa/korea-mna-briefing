@@ -322,6 +322,9 @@ KOREAN_PARTY_TERMS = (
     "배달의민족",
     "vig파트너스",
     "율곡",
+    "맘스터치",
+    "이엠앤아이",
+    "리클",
     "kb국민은행",
     "국내",
     "한국",
@@ -833,6 +836,34 @@ def is_hypothetical_regulatory_analysis(title: str) -> bool:
 def infer_deal_status(title: str, stage: str) -> str:
     compact = _compact(title)
     dense = re.sub(r"\s+", "", compact)
+    if "매각" in dense and any(
+        term in dense
+        for term in ("투자설명서발송", "im발송", "티저레터발송")
+    ):
+        return STATUS_PROCESS
+    future_ipo_application = bool(
+        re.search(
+            r"(?:내년|향후|오는20\d{2}년|20\d{2}년).{0,24}"
+            r"(?:상장)?(?:예비심사|예심)(?:신청|청구)",
+            dense,
+        )
+        or re.search(
+            r"(?:상장)?(?:예비심사|예심)(?:신청|청구).{0,10}"
+            r"(?:예정|계획|목표|추진)",
+            dense,
+        )
+    )
+    if future_ipo_application:
+        return STATUS_REVIEW
+    if stage == "VC/스타트업 투자" and (
+        re.search(r"투자유치(?:를)?(?:추진|계획|예정|검토|나서)", dense)
+        or re.search(
+            r"(?:시리즈[a-e]|프리[a-e]|프리ipo).{0,10}"
+            r"(?:돌입|추진|계획|예정)",
+            dense,
+        )
+    ):
+        return STATUS_PROCESS
     if _is_delayed_or_uncertain_transaction_milestone(compact):
         return STATUS_PROCESS
     if _is_uncertain_failure_reference(compact):
@@ -1820,6 +1851,8 @@ def is_material_legal_reform_event(title: str, snippet: str = "") -> bool:
 
     headline = _compact(title).lower()
     if not any(term in headline for term in ("상법", "자본시장법")):
+        return False
+    if any(term in headline for term in ("시행 후", "시행 첫해")):
         return False
     if any(
         term in headline

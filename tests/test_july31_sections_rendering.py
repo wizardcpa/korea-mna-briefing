@@ -297,7 +297,7 @@ class July31SectionsRenderingTest(unittest.TestCase):
         self.assertIn("[프리 B] 메디큐스타", text)
         self.assertNotIn("[IPO] 씨이케이", text)
 
-    def test_live_history_keeps_overflow_and_json_matches_telegram(self) -> None:
+    def test_live_history_applies_section_cap_and_json_matches_telegram(self) -> None:
         items = [
             _classified(
                 f"기업{index}, 최대주주 지분 변경 결정",
@@ -336,18 +336,17 @@ class July31SectionsRenderingTest(unittest.TestCase):
         payload = json.loads(render_json(briefing))
         text = render_telegram(briefing)
 
-        self.assertEqual(len(selected_ids), len(candidate_ids))
-        self.assertEqual(set(selected_ids), set(candidate_ids))
-        self.assertEqual(payload["delivery_card_count"], 7)
+        self.assertEqual(len(selected_ids), 1)
+        self.assertTrue(set(selected_ids).issubset(candidate_ids))
+        self.assertEqual(payload["delivery_card_count"], 1)
         self.assertEqual(
             {
                 card["event_id"]
                 for card in payload["delivery_cards"]
             },
-            set(candidate_ids),
+            set(selected_ids),
         )
-        for item in items:
-            self.assertEqual(text.count(item.item.title), 1)
+        self.assertEqual(sum(text.count(item.item.title) for item in items), 1)
 
     def test_unrelated_short_dart_name_cannot_mutate_delivery_event_id(
         self,

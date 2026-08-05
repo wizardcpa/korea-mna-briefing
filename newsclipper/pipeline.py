@@ -125,6 +125,8 @@ def run_pipeline(
             telegram_delivery_clusters,
             top_items=provisional_top_items,
             display_event_ids=history_candidate_ids,
+            event_statuses=event_statuses,
+            event_fact_deltas=event_fact_deltas,
         )
         visible = set(display_event_ids)
         top_clusters = [
@@ -365,6 +367,9 @@ def _has_core_headline_materiality(item) -> bool:
         "실사 돌입",
         "매각 추진",
         "인수 추진",
+        "투자설명서 발송",
+        "IM 발송",
+        "티저레터 발송",
         "매각 검토",
         "인수 검토",
         "매각 무산",

@@ -857,7 +857,11 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if _is_general_governance_feature_noise(title, text):
         return False
+    if _is_governance_policy_impact_noise(title):
+        return False
     if _is_post_transaction_accounting_commentary_noise(title):
+        return False
+    if _is_post_funding_dispute_noise(title):
         return False
     if _is_market_reaction_without_new_transaction(title):
         return False
@@ -2999,6 +3003,9 @@ def _is_general_governance_feature_noise(title: str, text: str) -> bool:
             "경영권",
             "지주사",
             "지주회사",
+            "창업주",
+            "2세 경영",
+            "3세 경영",
         ]
     ):
         return False
@@ -3011,6 +3018,8 @@ def _is_general_governance_feature_noise(title: str, text: str) -> bool:
         for term in [
             "지주사 전환의 두 방식",
             "지주회사 전환의 두 방식",
+            "투명성 시험대",
+            "리더십 시험",
         ]
     ):
         return True
@@ -3066,6 +3075,8 @@ def _is_general_governance_feature_noise(title: str, text: str) -> bool:
         "세기의 이혼",
         "지분 활용법",
         "묘수",
+        "투명성 시험대",
+        "리더십 시험",
         "[제약가 상속자들",
     ]
     return any(term in lowered_title for term in feature_terms)
@@ -3094,6 +3105,8 @@ def _is_market_reaction_without_new_transaction(title: str) -> bool:
         "주가 약세",
         "급등세",
         "급락세",
+        "상한가",
+        "하한가",
         "고공행진",
         "신고가",
         "슈퍼사이클",
@@ -3357,6 +3370,12 @@ def _is_court_transaction_pause(title: str) -> bool:
 
 def _is_explicit_sale_launch_headline(title: str) -> bool:
     lowered = title.lower()
+    dense = re.sub(r"\s+", "", lowered)
+    if "매각" in dense and any(
+        term in dense
+        for term in ("투자설명서발송", "im발송", "티저레터발송")
+    ):
+        return True
     if any(
         term in lowered
         for term in [
@@ -3685,9 +3704,26 @@ def _is_non_ma_capital_market_or_advice(title: str) -> bool:
 
 
 def _is_generic_regulatory_policy_noise(title: str) -> bool:
+    lowered = title.lower()
+    if (
+        any(term in lowered for term in ("담합", "시장지배력 남용"))
+        and any(
+            term in lowered
+            for term in (
+                "매각 명령",
+                "매각명령",
+                "지분매각 명령",
+                "지분매각명령",
+                "영업양도 명령",
+                "영업양도명령",
+            )
+        )
+    ):
+        # This describes a generally available enforcement remedy, not a
+        # named buyer/target transaction.
+        return True
     if is_material_legal_reform_event(title):
         return False
-    lowered = title.lower()
     policy_terms = [
         "의무공개매수제",
         "의무 공개매수제",
@@ -3727,6 +3763,68 @@ def _is_generic_regulatory_policy_noise(title: str) -> bool:
         "거래 종결",
     ]
     return not any(term in lowered for term in concrete_outcome_terms)
+
+
+def _is_governance_policy_impact_noise(title: str) -> bool:
+    """Exclude commentary about a policy's effects without a new milestone."""
+
+    lowered = title.lower()
+    if (
+        any(term in lowered for term in ("상법", "자본시장법"))
+        and any(term in lowered for term in ("시행 후", "시행 첫해"))
+        and any(term in lowered for term in ("배당", "증가", "늘었", "%"))
+    ):
+        return True
+
+    if not any(
+        term in lowered
+        for term in (
+            "상속",
+            "증여",
+            "승계",
+            "가업",
+            "주가 누르기",
+            "주가누르기",
+        )
+    ):
+        return False
+    concrete_policy_milestones = (
+        "정부안 확정",
+        "국무회의 의결",
+        "국회 통과",
+        "본회의 통과",
+        "법안 통과",
+        "공포",
+        "시행령 확정",
+    )
+    if any(term in lowered for term in concrete_policy_milestones):
+        return False
+    commentary_terms = (
+        "전략",
+        "실효성 논란",
+        "줄이기 위해",
+        "복잡해지는",
+        "어떻게",
+        "비상",
+        "영향은",
+    )
+    return any(term in lowered for term in commentary_terms)
+
+
+def _is_post_funding_dispute_noise(title: str) -> bool:
+    lowered = title.lower()
+    if not any(term in lowered for term in ("투자 유치 후", "투자유치 후")):
+        return False
+    return any(
+        term in lowered
+        for term in (
+            "무상감자",
+            "지분 0원",
+            "분쟁",
+            "소송",
+            "갈등",
+        )
+    )
 
 
 def _is_non_transaction_investment_policy_commentary(title: str, text: str) -> bool:
@@ -3903,8 +4001,27 @@ def _is_generic_ma_strategy_noise(title: str) -> bool:
 
 def _is_generic_post_deal_analysis_noise(title: str) -> bool:
     lowered = title.lower()
-    post_terms = ["인수로", "인수 후", "인수효과", "인수 효과", "품은 뒤"]
-    analysis_terms = ["주주환원", "실적", "재무", "과제", "시너지", "몸집", "체질", "기대"]
+    post_terms = [
+        "인수로",
+        "인수 후",
+        "인수 이후",
+        "인수효과",
+        "인수 효과",
+        "품은 뒤",
+    ]
+    analysis_terms = [
+        "주주환원",
+        "실적",
+        "매출",
+        "영업이익",
+        "순이익",
+        "재무",
+        "과제",
+        "시너지",
+        "몸집",
+        "체질",
+        "기대",
+    ]
     return any(term in lowered for term in post_terms) and any(term in lowered for term in analysis_terms)
 
 

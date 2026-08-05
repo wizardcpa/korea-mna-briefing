@@ -206,7 +206,7 @@ class July30PublicSectionsTest(unittest.TestCase):
             render_telegram(_briefing([major])),
         )
 
-    def test_only_three_largest_eligible_foreign_deals_are_kept(self) -> None:
+    def test_only_two_largest_eligible_foreign_deals_are_kept(self) -> None:
         foreign_deals = [
             _classified(
                 f"{buyer}, {amount}억달러에 {target} 인수",
@@ -233,9 +233,13 @@ class July30PublicSectionsTest(unittest.TestCase):
             cluster.representative.item.title for cluster in retained
         }
 
-        self.assertEqual(len(retained), 3)
+        self.assertEqual(len(retained), 2)
         self.assertNotIn(
             "알파원, 10억달러에 베타원 인수",
+            retained_titles,
+        )
+        self.assertNotIn(
+            "알파투, 20억달러에 베타투 인수",
             retained_titles,
         )
 
@@ -368,13 +372,16 @@ class July30GovernanceAndQualityTest(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertEqual(classified.event_type, EVENT_GOVERNANCE)
                 self.assertTrue(is_relevant(classified.item, classified))
+                self.assertIn(
+                    f"[{_label}]",
+                    render_telegram(_briefing([classified])),
+                )
             items.append(classified)
 
         text = render_telegram(_briefing(items))
 
         self.assertEqual(text.count("<b>[지배구조·승계·제도]</b>"), 1)
-        for _title, label in cases:
-            self.assertIn(f"[{label}]", text)
+        self.assertIn("... 외 2개 이슈", text)
 
     def test_unconfirmed_legal_milestones_are_rejected(self) -> None:
         titles = [

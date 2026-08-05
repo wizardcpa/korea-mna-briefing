@@ -75,6 +75,15 @@ LEGAL_ENTITY_SUFFIXES = (
     "inc",
     "ltd",
 )
+OBSERVED_DESCRIPTOR_PREFIXES = (
+    "기술",
+    "기업",
+    "스타트업",
+    "업체",
+    "개발사",
+    "운영사",
+    "제조사",
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -302,9 +311,15 @@ class EntityRegistry:
         )
 
     def with_observed_names(self, values: Sequence[str]) -> EntityRegistry:
+        observed_names: dict[str, list[str]] = {}
         candidates: dict[str, dict[str, list[str]]] = {}
         for value in values:
             raw = str(value).strip()
+            normalized = compact_entity_text(raw)
+            if normalized:
+                observed_names.setdefault(normalized, [])
+                if raw not in observed_names[normalized]:
+                    observed_names[normalized].append(raw)
             latin_key = _latin_acronym_key(raw)
             hangul_key = _hangul_acronym_key(raw)
             key = latin_key or hangul_key
@@ -348,6 +363,41 @@ class EntityRegistry:
             for alias in unresolved_aliases or aliases:
                 source_alias_resolutions[compact_entity_text(alias)] = (
                     "acronym-pronunciation"
+                )
+            changed = True
+
+        for longer, longer_names in sorted(observed_names.items()):
+            matches = [
+                (prefix, longer[len(prefix) :])
+                for prefix in OBSERVED_DESCRIPTOR_PREFIXES
+                if longer.startswith(prefix)
+                and len(longer) >= len(prefix) + 4
+                and longer[len(prefix) :] in observed_names
+            ]
+            if len(matches) != 1:
+                continue
+            _prefix, shorter = matches[0]
+            aliases = [*observed_names[shorter], *longer_names]
+            existing_ids = {
+                identity.entity_id
+                for alias in aliases
+                if (identity := self.resolve(alias)) is not None
+            }
+            if len(existing_ids) > 1:
+                continue
+            if existing_ids:
+                existing_id = next(iter(existing_ids))
+                canonical = self._source_canonical_by_id[existing_id]
+                source_aliases[canonical] = _unique_aliases(
+                    (*source_aliases[canonical], *aliases)
+                )
+            else:
+                canonical = shorter
+                source_aliases[canonical] = _unique_aliases((canonical, *aliases))
+                source_entity_ids[canonical] = f"entity:name:{canonical}"
+            for alias in aliases:
+                source_alias_resolutions[compact_entity_text(alias)] = (
+                    "observed-descriptor-prefix"
                 )
             changed = True
 
