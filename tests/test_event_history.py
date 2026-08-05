@@ -551,7 +551,7 @@ class EventHistoryTest(unittest.TestCase):
         self.assertFalse(saved.get("seed_incomplete", False))
         self.assertTrue(any(fact.startswith("price:") for fact in saved["facts"]))
 
-    def test_live_history_candidates_are_all_rendered_before_sent_state(self) -> None:
+    def test_live_history_candidates_apply_domestic_section_cap(self) -> None:
         items = [
             _classified(
                 f"기업{index:02d} 주식 공개매수 추진",
@@ -572,15 +572,15 @@ class EventHistoryTest(unittest.TestCase):
             _briefing(items, selected, statuses, facts)
         )
 
-        self.assertEqual(len(selected), 17)
+        self.assertEqual(len(selected), 10)
         self.assertEqual(
             sum(
                 f"기업{index:02d} 주식 공개매수 추진" in text
                 for index in range(1, 18)
             ),
-            17,
+            10,
         )
-        self.assertNotIn("... 외", text)
+        self.assertNotIn("기업11 주식 공개매수 추진", text)
 
     def test_load_rejects_malformed_unobserved_entries_before_delivery(self) -> None:
         now = datetime.now(timezone.utc)

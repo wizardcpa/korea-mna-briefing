@@ -812,7 +812,7 @@ class PipelineTest(unittest.TestCase):
         self.assertIn("[기업결합 심사]", text)
         self.assertIn("[승계]", text)
 
-    def test_regulatory_governance_section_is_limited_to_four_issues(self) -> None:
+    def test_regulatory_governance_section_is_limited_to_one_issue(self) -> None:
         queries = load_queries()
         items = [
             NewsItem(
@@ -829,8 +829,8 @@ class PipelineTest(unittest.TestCase):
         briefing = Briefing(generated_at=datetime(2026, 7, 20, 8, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
 
-        self.assertEqual(text.count("https://example.com/governance-"), 4)
-        self.assertIn("... 외 1개 이슈", text)
+        self.assertEqual(text.count("https://example.com/governance-"), 1)
+        self.assertIn("... 외 4개 이슈", text)
 
     def test_deal_specific_regulatory_news_is_attached_to_ma_transaction(self) -> None:
         queries = load_queries()

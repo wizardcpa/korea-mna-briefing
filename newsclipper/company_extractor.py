@@ -808,6 +808,27 @@ def _from_title(title: str) -> list[str]:
     if descriptor:
         candidates.append(descriptor.group(1))
 
+    funding_subject = re.search(
+        rf"({COMPANY_CORE})(?=\s*[,，]\s*"
+        r"(?:시리즈\s*[A-E]|Series\s*[A-E]|프리\s*[A-E]|Pre-?\s*[A-E]|"
+        r"프리\s*IPO|Pre-?\s*IPO|시드)\s*"
+        r"\d[\d,.]*\s*(?:조|억|만)?\s*원?\s*(?:투자\s*유치|투자유치))",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if funding_subject:
+        candidates.append(funding_subject.group(1))
+
+    investor_led_subject = re.search(
+        rf"^[^,，]{{2,40}}\s*[,，]\s*({COMPANY_CORE})(?:에|에게)?\s+"
+        r"(?:(?:프리\s*IPO|Pre-?\s*IPO|시리즈\s*[A-E]|Series\s*[A-E])\s+)?"
+        r"투자(?:한다|결정|참여|추진|단행)",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if investor_led_subject:
+        candidates.append(investor_led_subject.group(1))
+
     action_match = TRANSACTION_LEAD_RE.search(title)
     if action_match:
         transaction_lead = title[: action_match.start()].strip(" \t,，:;\"'‘’“”")

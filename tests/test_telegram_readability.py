@@ -528,9 +528,9 @@ class TelegramReadabilityTest(unittest.TestCase):
         telegram = _visible_text(render_telegram(briefing))
 
         self.assertEqual(payload["eligible_event_count"], 20)
-        self.assertEqual(payload["delivery_card_count"], 15)
-        self.assertEqual(len(payload["delivery_cards"]), 15)
-        self.assertIn("... 외 5개 이슈", telegram)
+        self.assertEqual(payload["delivery_card_count"], 10)
+        self.assertEqual(len(payload["delivery_cards"]), 10)
+        self.assertIn("... 외 10개 이슈", telegram)
 
     def test_splitter_keeps_cards_and_html_links_intact(self) -> None:
         cards = []
@@ -595,13 +595,19 @@ class TelegramReadabilityTest(unittest.TestCase):
         ]
         items = [
             _classified(
-                ((word.upper() + " ") * 42).strip(),
+                ((word.upper() + " ") * 55).strip(),
                 f"https://example.com/{word}?a=1&b=2",
                 "Example",
                 companies=[f"{word.title()}Corp"],
             )
             for word in words
         ]
+        for item in items[-5:]:
+            item.stage = "VC/스타트업 투자"
+            item.event_type = "startup_funding"
+            item.deal_status = "announced"
+            item.geography = "domestic"
+            item.story_role = "transaction"
         briefing = Briefing(
             generated_at=datetime(2026, 7, 21, 8, tzinfo=timezone.utc),
             items=items,

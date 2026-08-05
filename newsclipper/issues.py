@@ -1364,7 +1364,7 @@ def _precontract_sale_target(item: ClassifiedItem) -> str:
     marker_matches = list(
         re.finditer(
             r"우선협상대상자|우선협상|우협|숏리스트|본입찰|예비입찰|"
-            r"인수전|인수추진|인수검토|매각|실사",
+            r"인수전|인수추진|인수검토|m&a매물|mna매물|매각|실사",
             normalized_title,
         )
     )
@@ -1411,6 +1411,8 @@ def _is_precontract_sale_process(
         term in normalized_title
         for term in (
             "매각",
+            "m&a매물",
+            "mna매물",
             "인수전",
             "인수추진",
             "인수검토",
@@ -2018,25 +2020,76 @@ def _governance_event_key(item: ClassifiedItem) -> str | None:
     )
     if not succession_signal:
         return None
-    actor = _governance_actor(item.item.title)
-    subject = _governance_subject(item, actor)
+    direct_subject, direct_actor = _governance_subject_actor_pair(item.item.title)
+    actor = direct_actor or _governance_actor(item.item.title)
+    subject = direct_subject or _governance_subject(item, actor)
     if not subject or not actor:
         return None
     return f"governance:{subject}:succession:{actor}"
+
+
+def _governance_subject_actor_pair(title: str) -> tuple[str, str]:
+    pair_patterns = (
+        r"(?P<subject>[A-Za-z]{2,10}[가-힣A-Za-z0-9&.]{1,20})\s+"
+        r"(?P<actor>[가-힣]{2,4})\s*(?:승계|후계|지분)",
+        r"^\s*(?P<actor>[가-힣]{2,4})\s*[,，].{0,100}?"
+        r"(?P<subject>[A-Za-z]{2,10}[가-힣A-Za-z0-9&.]{1,20})\s*"
+        r"(?:\d대\s*주주|최대주주)",
+    )
+    for pattern in pair_patterns:
+        match = re.search(pattern, title, flags=re.IGNORECASE)
+        if not match:
+            continue
+        actor = match.group("actor")
+        if not _is_probable_governance_actor(actor):
+            continue
+        subject = _normalize_governance_subject(match.group("subject"))
+        if subject and subject != _normalize(actor):
+            return subject, actor
+    return "", ""
 
 
 def _governance_actor(title: str) -> str:
     patterns = (
         r"(?P<actor>[가-힣]{2,4})\s*(?:대표|회장|부회장|사장|최대주주|號)",
         r"(?:2세|3세|4세|후계자)[\s'‘’\"]*(?P<actor>[가-힣]{2,4})",
+        r"^\s*(?P<actor>[가-힣]{2,4})\s*[,，]",
         r"(?:…|\.{3})\s*(?P<actor>[가-힣]{2,4})\s*[,，]",
     )
-    ignored = {"오너가", "최대주주", "경영권", "지배구조"}
     for pattern in patterns:
         match = re.search(pattern, title)
-        if match and match.group("actor") not in ignored:
+        if match and _is_probable_governance_actor(match.group("actor")):
             return match.group("actor")
     return ""
+
+
+def _is_probable_governance_actor(value: str) -> bool:
+    ignored = {
+        "경영권",
+        "대주주",
+        "세대교체",
+        "상속",
+        "승계",
+        "오너가",
+        "정부",
+        "지배구조",
+        "창업주",
+        "최대주주",
+    }
+    company_endings = (
+        "건설",
+        "그룹",
+        "금융",
+        "바이오",
+        "산업",
+        "은행",
+        "전자",
+        "제약",
+        "증권",
+        "테크",
+        "홀딩스",
+    )
+    return value not in ignored and not value.endswith(company_endings)
 
 
 def _governance_subject(item: ClassifiedItem, actor: str) -> str:
@@ -2991,14 +3044,24 @@ def _funding_event_key(item: ClassifiedItem, normalized: str, action: str) -> st
         term in _normalize(item.item.title)
         for term in raise_terms
     )
+    primary_subject = _funding_primary_subject(item)
+    investor_led_funding = bool(
+        primary_subject
+        and re.search(
+            r"^[^,，]{2,40}\s*[,，].{0,50}"
+            r"(?:프리\s*ipo|pre-?\s*ipo|시리즈\s*[a-e]|series\s*[a-e])?"
+            r"\s*투자(?:한다|결정|참여|추진|단행)",
+            item.item.title,
+            flags=re.IGNORECASE,
+        )
+    )
     if action in CANONICAL_DEAL_ACTIONS and not headline_has_raise:
         return None
-    if action == "capital-market" and not is_explicit_raise:
+    if action == "capital-market" and not is_explicit_raise and not investor_led_funding:
         return None
     if item.stage != "VC/스타트업 투자" and action != "startup-funding" and not is_explicit_raise:
         return None
 
-    primary_subject = _funding_primary_subject(item)
     if primary_subject:
         return "funding:" + primary_subject
 
@@ -3026,6 +3089,19 @@ def _funding_primary_subject(item: ClassifiedItem) -> str:
             value = _canonical_company_name(comma_match.group("subject"))
             if value and value not in FUNDING_NON_SUBJECTS and _is_meaningful_company(value):
                 return value
+
+    investor_led = re.search(
+        r"^[^,，]{2,40}\s*[,，]\s*"
+        r"(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,30})(?:에|에게)?\s+"
+        r"(?:(?:프리\s*ipo|pre-?\s*ipo|시리즈\s*[a-e]|series\s*[a-e])\s+)?"
+        r"투자(?:한다|결정|참여|추진|단행)",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if investor_led:
+        value = _canonical_company_name(investor_led.group("subject"))
+        if value and value not in FUNDING_NON_SUBJECTS and _is_meaningful_company(value):
+            return value
 
     target_match = re.search(
         r"(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,30})(?:에|에게)\s+"
@@ -3220,7 +3296,19 @@ def _deal_action(normalized: str) -> str:
         return "strategic-stake"
     if any(term in normalized for term in ["행동주의", "주주가치", "주주행동", "캠페인", "저평가"]):
         return "shareholder-activism"
-    if any(term in normalized for term in ["매각", "실사", "본입찰", "예비입찰", "인수전", "우선협상"]):
+    if any(
+        term in normalized
+        for term in (
+            "매각",
+            "m&a매물",
+            "mna매물",
+            "실사",
+            "본입찰",
+            "예비입찰",
+            "인수전",
+            "우선협상",
+        )
+    ):
         return "sale-process"
     if any(term in normalized for term in ["투자유치", "시리즈", "프리ipo", "preipo"]):
         return "startup-funding"

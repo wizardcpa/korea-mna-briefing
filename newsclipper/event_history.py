@@ -16,6 +16,7 @@ from newsclipper.amounts import (
 from newsclipper.entity_identity import legacy_acronym_event_ids
 from newsclipper.event_semantics import (
     has_confirmed_regulatory_approval,
+    has_non_transaction_amount_context,
     is_fund_closing_context,
 )
 from newsclipper.issues import (
@@ -94,6 +95,10 @@ TRUSTED_DEAL_ACTIONS = {
 # observed, record_sent_events carries the original first/last-sent history
 # forward without making the old parser output authoritative again.
 LEGACY_EVENT_IDS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
+    "event:governance:hd현대:succession:정기선": (
+        "event:article:ba2c99972ea6db5ca1cdb081",
+        "event:article:04e64d50b8b48a54837f5799",
+    ),
     "event:alias:sk실트론매각|acquisition": (
         "event:ownership-transfer:7개월",
         "event:ownership-transfer:sk실트론",
@@ -417,6 +422,9 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     state_observations: list[
         tuple[tuple[datetime, int, str, int], str, bool]
     ] = []
+    regulatory_observations: list[
+        tuple[tuple[datetime, int, str, int], str]
+    ] = []
     event_id = cluster_event_id(items)
     is_funding_event = event_id.startswith("funding:") or (
         event_id.startswith("alias:") and event_id.endswith("|startup-funding")
@@ -436,6 +444,17 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             transaction_evidence_source
         )
         headline_status_facts = _status_facts(headline_text)
+        if "status:regulatory-approved" in headline_status_facts:
+            regulatory_observations.append(
+                (event_item_chronology_key(classified, index), "approved")
+            )
+        elif (
+            "status:regulatory-review" in headline_status_facts
+            or classified.deal_status == "regulatory_review"
+        ):
+            regulatory_observations.append(
+                (event_item_chronology_key(classified, index), "review")
+            )
         if item.origin != "dart" and (
             headline_status_facts
             or classified.deal_status
@@ -492,21 +511,22 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             facts.update(_policy_status_facts(headline_text))
         if is_fund_closing_context(item.title):
             facts.update(_fund_size_facts(item.title))
-        if item.origin == "dart":
-            facts.update(_price_facts(transaction_evidence_source))
-        else:
-            # News snippets are useful discovery evidence, but they routinely
-            # append financing, valuation, penalties, or another deal's
-            # amount.  Treat the current headline as the default price source
-            # and admit snippet-only amounts only when the amount is directly
-            # labelled as this transaction's price.
-            facts.update(_price_facts(item.title))
-            facts.update(
-                _price_facts(
-                    transaction_evidence_source,
-                    explicit_only=True,
+        if not is_funding_event:
+            if item.origin == "dart":
+                facts.update(_price_facts(transaction_evidence_source))
+            else:
+                # News snippets are useful discovery evidence, but they routinely
+                # append financing, valuation, penalties, or another deal's
+                # amount.  Treat the current headline as the default price source
+                # and admit snippet-only amounts only when the amount is directly
+                # labelled as this transaction's price.
+                facts.update(_price_facts(item.title))
+                facts.update(
+                    _price_facts(
+                        transaction_evidence_source,
+                        explicit_only=True,
+                    )
                 )
-            )
         if item.origin != "dart":
             facts.update(_confirmed_news_stake_ratio_facts(classified))
         if item.origin == "dart":
@@ -559,6 +579,11 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     facts = _reconcile_current_event_facts(
         facts,
         current_state=latest_state,
+        current_regulatory_state=(
+            max(regulatory_observations, key=lambda value: value[0])[1]
+            if regulatory_observations
+            else ""
+        ),
     )
     return facts or {"status:observed"}
 
@@ -745,6 +770,7 @@ def _reconcile_current_event_facts(
     facts: set[str],
     *,
     current_state: str = "",
+    current_regulatory_state: str = "",
 ) -> set[str]:
     """Remove mutually exclusive current-state facts from one event card.
 
@@ -795,6 +821,10 @@ def _reconcile_current_event_facts(
         reconciled.discard("status:failed")
         reconciled.discard("stage:ongoing")
         reconciled.add("stage:confirmed")
+    if current_regulatory_state == "approved":
+        reconciled.discard("status:regulatory-review")
+    elif current_regulatory_state == "review":
+        reconciled.discard("status:regulatory-approved")
     return reconciled
 
 
@@ -2043,7 +2073,19 @@ def _capital_market_status_facts(text: str) -> set[str]:
     """Extract ordered IPO milestones without treating an application as a listing."""
 
     facts: set[str] = set()
-    if any(
+    future_application = bool(
+        re.search(
+            r"(?:내년|향후|오는20\d{2}년|20\d{2}년).{0,24}"
+            r"(?:상장)?(?:예비심사|예심)(?:신청|청구)",
+            text,
+        )
+        or re.search(
+            r"(?:상장)?(?:예비심사|예심)(?:신청|청구).{0,10}"
+            r"(?:예정|계획|목표|추진)",
+            text,
+        )
+    )
+    if not future_application and any(
         term in text
         for term in [
             "상장예비심사신청",
@@ -2545,6 +2587,8 @@ def _price_facts(
             amount.end,
         ):
             continue
+        if has_non_transaction_amount_context(context):
+            continue
         if explicit_only and not _amount_has_explicit_deal_price_context(
             source,
             amount.start,
@@ -2698,6 +2742,14 @@ def _leading_counterparty(title: str, ownership_subject: str) -> str:
     if not match:
         return ""
     party = _normalize_material_text(match.group("party"))
+    if re.search(
+        r"(?:\d+(?:조|억|만)?원(?:에)?|공개매수(?:한|해|를)|"
+        r"인수(?:한|해|를)|매각(?:한|해|을)|투자(?:한|해|를))",
+        party,
+    ):
+        # An analytical lead such as "3만3000원에 공개매수한 얼라인,"
+        # is article prose, not a newly disclosed counterparty fact.
+        return ""
     party = re.sub(
         r"^(?:기로에선|갈림길에선|시험대에선)",
         "",
