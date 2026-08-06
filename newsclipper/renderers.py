@@ -2429,13 +2429,13 @@ def _startup_investment_label(item: ClassifiedItem) -> str:
         return "IPO"
 
     for label, terms in round_labels:
-        if any(term in title for term in terms):
+        if _funding_round_terms_match(title, terms):
             return f"{label} 추진" if funding_process else label
 
     # A generic funding headline may omit the round while the current snippet
     # contains it.  Round names are safe fallbacks; IPO words are not.
     for label, terms in round_labels:
-        if any(term in text for term in terms):
+        if _funding_round_terms_match(text, terms):
             return f"{label} 추진" if funding_process else label
 
     # Backward compatibility for hand-built items without the additive
@@ -2449,6 +2449,20 @@ def _startup_investment_label(item: ClassifiedItem) -> str:
         if any(term in title for term in ("ipo", "기업공개", "상장예비심사")):
             return "IPO"
     return "투자유치 추진" if funding_process else "투자유치"
+
+
+def _funding_round_terms_match(text: str, terms: list[str]) -> bool:
+    for term in terms:
+        if term not in {"시드", "seed"} and term in text:
+            return True
+    if "시드" in terms and re.search(
+        r"(?<![가-힣A-Za-z0-9])시드(?=(?:투자|라운드|펀딩|유치|조달|[^가-힣A-Za-z0-9]|$))",
+        text,
+    ):
+        return True
+    return "seed" in terms and bool(
+        re.search(r"(?<![A-Za-z0-9])seed(?![A-Za-z0-9])", text)
+    )
 
 
 def _is_future_ipo_application_title(title: str) -> bool:

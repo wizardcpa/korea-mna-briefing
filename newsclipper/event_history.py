@@ -56,7 +56,9 @@ FUNDING_BARE_WON_RE = re.compile(
 FUNDING_MATERIAL_CONTEXT_RE = re.compile(
     r"(?:투자\s*유치(?:액)?|유치액|자금\s*조달(?:액)?|조달액|펀딩|"
     r"투자액|투자금|시리즈\s*[a-e]|series\s*[a-e]|프리\s*[a-e]|"
-    r"pre-?\s*[a-e]|시드|seed|라운드|round|증액)",
+    r"pre-?\s*[a-e]|프리\s*시드|pre-?\s*seed|"
+    r"(?<![가-힣A-Za-z0-9])시드(?=(?:투자|라운드|펀딩|유치|조달|[^가-힣A-Za-z0-9]|$))|"
+    r"(?<![A-Za-z0-9])seed(?![A-Za-z0-9])|라운드|round|증액)",
     flags=re.IGNORECASE,
 )
 FUNDING_BACKGROUND_AMOUNT_RE = re.compile(
@@ -95,9 +97,37 @@ TRUSTED_DEAL_ACTIONS = {
 # observed, record_sent_events carries the original first/last-sent history
 # forward without making the old parser output authoritative again.
 LEGACY_EVENT_IDS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
+    "event:ownership-transfer:ea": (
+        "event:deal:ea|컨소시엄에|acquisition",
+    ),
+    "event:alias:카카오게임즈라인게임즈합병|merger": (
+        "event:article:3b2d93a7492e3ab485342f6d",
+    ),
+    "event:ownership-transfer:알에프메디컬": (
+        "event:article:f9ffd47ebd973b7cbdcc18fd",
+    ),
+    "event:deal:한진칼|호반|strategic-stake": (
+        "event:article:eb2a903904799c9f702d276d",
+    ),
+    "event:deal:물류사업|주성코퍼레이션|acquisition": (
+        "event:article:4d811559825b53a6f473bf46",
+        "event:deal:물류사업|주성코퍼레이션|strategic-stake",
+    ),
+    "event:funding:라이너:amount:krw:500억": (
+        "event:article:31311e9e44414330bbeb3fe4",
+    ),
+    "event:funding:모드하우스": (
+        "event:funding:모드하우스:round:seed",
+    ),
     "event:governance:hd현대:succession:정기선": (
         "event:article:ba2c99972ea6db5ca1cdb081",
         "event:article:04e64d50b8b48a54837f5799",
+        "event:article:9739c76d8cfbd52d27c29bb2",
+        "event:article:5d91a828daad876bce756de6",
+        "event:article:4607cab80ac5b98ff070351d",
+        "event:article:871a40d4f9c71248b203f45b",
+        "event:article:657218cbee614c58f155556b",
+        "event:governance:hd현대:succession:현대",
     ),
     "event:alias:sk실트론매각|acquisition": (
         "event:ownership-transfer:7개월",
@@ -210,6 +240,19 @@ LEGACY_EVENT_IDS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
         "event:deal:대표이사|미래에셋|acquisition",
     ),
 }
+LEGACY_SENT_FACTS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
+    # The denial label was visible in the delivered card, but the old
+    # delivered-fact baseline kept only status:observed.
+    "event:alias:카카오게임즈라인게임즈합병|merger": (
+        "status:failed",
+    ),
+    # The delivered headline itself contained 20.15%; only the old renderer's
+    # metadata baseline omitted it. The separate 0.41%p comparison remains
+    # intentionally absent so it can never become a transaction stake fact.
+    "event:deal:한진칼|호반|strategic-stake": (
+        "stake-ratio:20.15",
+    ),
+}
 
 
 class EventLedgerError(RuntimeError):
@@ -300,6 +343,12 @@ def evaluate_event_history(
                 for value in previous.get("facts", [])
                 if str(value).strip()
             }
+            previous_facts.update(
+                _identity_implied_sent_facts(event_id, previous_entries)
+            )
+            previous_facts.update(
+                LEGACY_SENT_FACTS_BY_CURRENT_ID.get(event_id, ())
+            )
             # An event that was excluded from delivery still needs its
             # observations as a baseline so the same unchanged candidate does
             # not appear on every run. Once an event has been sent, however,
@@ -506,7 +555,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
                 )
             )
         facts.update(item_status_facts)
-        facts.update(_round_facts(transaction_evidence_text))
+        facts.update(_round_facts(transaction_evidence_source))
         if is_policy_event:
             facts.update(_policy_status_facts(headline_text))
         if is_fund_closing_context(item.title):
@@ -1788,8 +1837,7 @@ def _conservative_funding_event_id(cluster: IssueCluster, semantic_id: str) -> s
     has_material_funding_context = False
     for classified in cluster.items:
         title = classified.item.title
-        normalized = _normalize_material_text(title)
-        item_rounds = _round_facts(normalized)
+        item_rounds = _round_facts(title)
         explicit_action = bool(FUNDING_ACTION_RE.search(title))
         material_context = bool(FUNDING_MATERIAL_CONTEXT_RE.search(title))
         if not explicit_action and not item_rounds and not material_context:
@@ -2504,6 +2552,30 @@ def _facts_added_by_schema_migrations(facts: set[str]) -> set[str]:
     }
 
 
+def _identity_implied_sent_facts(
+    event_id: str,
+    previous_entries: list[dict[str, Any]],
+) -> set[str]:
+    """Recover a fact that was necessarily visible in a delivered funding ID."""
+
+    if not event_id.startswith("event:funding:"):
+        return set()
+    discriminator = event_id.removeprefix("event:funding:").partition(":")[2]
+    if not discriminator.startswith(("round:", "amount:")):
+        return set()
+    return {
+        discriminator
+        for previous in previous_entries
+        if previous.get("last_sent")
+        and discriminator
+        in {
+            str(value)
+            for value in previous.get("observed_facts", [])
+            if str(value).strip()
+        }
+    }
+
+
 def _is_new_generation(current: set[str], previous: set[str]) -> bool:
     terminal = {"status:failed", "status:completed"}
     active = {
@@ -2521,20 +2593,48 @@ def _is_new_generation(current: set[str], previous: set[str]) -> bool:
 
 
 def _round_facts(text: str) -> set[str]:
-    facts: set[str] = set()
-    for label, terms in {
-        "seed": ["시드", "seed"],
-        "pre-a": ["프리a", "prea"],
-        "series-a": ["시리즈a", "seriesa"],
-        "series-b": ["시리즈b", "seriesb"],
-        "series-c": ["시리즈c", "seriesc"],
-        "series-d": ["시리즈d", "seriesd"],
-        "series-e": ["시리즈e", "seriese"],
-        "pre-ipo": ["프리ipo", "preipo"],
-    }.items():
-        if any(term in text for term in terms):
-            facts.add(f"round:{label}")
-    return facts
+    lowered = str(text or "").lower()
+    patterns = {
+        "seed": (
+            r"(?<![가-힣A-Za-z0-9])시드(?=(?:투자|라운드|펀딩|유치|조달|[^가-힣A-Za-z0-9]|$))",
+            r"프리\s*[-]?\s*시드",
+            r"(?<![A-Za-z0-9])seed(?![A-Za-z0-9])",
+            r"pre\s*[-]?\s*seed",
+        ),
+        "pre-a": (
+            r"(?<![가-힣A-Za-z0-9])프리\s*[-]?\s*a(?![a-z])",
+            r"(?<![A-Za-z0-9])pre\s*[-]?\s*a(?![a-z])",
+        ),
+        "series-a": (
+            r"(?<![가-힣A-Za-z0-9])시리즈\s*[-]?\s*a(?![a-z])",
+            r"(?<![A-Za-z0-9])series\s*[-]?\s*a(?![a-z])",
+        ),
+        "series-b": (
+            r"(?<![가-힣A-Za-z0-9])시리즈\s*[-]?\s*b(?![a-z])",
+            r"(?<![A-Za-z0-9])series\s*[-]?\s*b(?![a-z])",
+        ),
+        "series-c": (
+            r"(?<![가-힣A-Za-z0-9])시리즈\s*[-]?\s*c(?![a-z])",
+            r"(?<![A-Za-z0-9])series\s*[-]?\s*c(?![a-z])",
+        ),
+        "series-d": (
+            r"(?<![가-힣A-Za-z0-9])시리즈\s*[-]?\s*d(?![a-z])",
+            r"(?<![A-Za-z0-9])series\s*[-]?\s*d(?![a-z])",
+        ),
+        "series-e": (
+            r"(?<![가-힣A-Za-z0-9])시리즈\s*[-]?\s*e(?![a-z])",
+            r"(?<![A-Za-z0-9])series\s*[-]?\s*e(?![a-z])",
+        ),
+        "pre-ipo": (
+            r"(?<![가-힣A-Za-z0-9])프리\s*[-]?\s*ipo(?![a-z])",
+            r"(?<![A-Za-z0-9])pre\s*[-]?\s*ipo(?![a-z])",
+        ),
+    }
+    return {
+        f"round:{label}"
+        for label, round_patterns in patterns.items()
+        if any(re.search(pattern, lowered) for pattern in round_patterns)
+    }
 
 
 def _fund_size_facts(text: str) -> set[str]:
