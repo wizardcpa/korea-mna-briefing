@@ -259,6 +259,8 @@ KOREAN_PARTY_TERMS = (
     "에스앤아이",
     "s&i",
     "동하메디칼",
+    "알에프메디컬",
+    "스틱인베스트먼트",
     "대선조선",
     "sb선보",
     "에스비선보",
@@ -416,6 +418,9 @@ FOREIGN_CONTEXT_TERMS = (
     "홍콩",
     "중국",
     "中",
+    "사우디",
+    "사우디아라비아",
+    "중동",
     "외국계",
 )
 
@@ -856,7 +861,10 @@ def infer_deal_status(title: str, stage: str) -> str:
     if future_ipo_application:
         return STATUS_REVIEW
     if stage == "VC/스타트업 투자" and (
-        re.search(r"투자유치(?:를)?(?:추진|계획|예정|검토|나서)", dense)
+        re.search(
+            r"투자유치(?:를)?(?:추진|계획|예정|검토|나서|시동|착수|본격화|돌입)",
+            dense,
+        )
         or re.search(
             r"(?:시리즈[a-e]|프리[a-e]|프리ipo).{0,10}"
             r"(?:돌입|추진|계획|예정)",
@@ -2698,6 +2706,64 @@ def _is_ipo_roundup(title: str) -> bool:
 
 
 def _is_market_or_strategy_analysis(title: str, text: str) -> bool:
+    has_concrete_current_fact = _has_concrete_current_transaction_fact(title)
+    if (
+        "보험사 인수전" in title
+        and any(term in title for term in ("시시각각", "희비", "엇갈", "명암"))
+        and not has_concrete_current_fact
+    ):
+        return True
+    if (
+        (
+            "보험사 사려면" in title
+            or "이중레버리지" in title
+        )
+        and any(term in title for term in ("m&a", "인수", "매각"))
+        and not has_concrete_current_fact
+    ):
+        return True
+    if (
+        re.search(r"(?:매각|인수|합병).{0,18}성공할까", title)
+        and not has_concrete_current_fact
+    ):
+        return True
+    if (
+        "m&a" in title
+        and any(term in title for term in ("잘나가던", "흔들렸다", "발목 잡"))
+        and not has_concrete_current_fact
+    ):
+        return True
+    if (
+        any(term in title for term in ("사업 지형 바뀐다", "사업지형 바뀐다"))
+        and not has_concrete_current_fact
+    ):
+        return True
+    if title.startswith("[오늘who]") and not has_concrete_current_fact:
+        return True
+    if (
+        "가업승계" in title
+        and any(term in title for term in ("성패", "상속 닥치면", "시간에 달렸다"))
+        and not has_concrete_current_fact
+    ):
+        return True
+    if (
+        "[스페셜리포트]" in title
+        and any(term in title for term in ("행동주의", "승계", "지배구조", "m&a"))
+        and not has_concrete_current_fact
+    ):
+        return True
+    if "[vc 브리핑]" in title:
+        has_specific_funding_fact = bool(
+            re.search(
+                r"(?:시리즈\s*[a-e]|프리\s*[a-e]|프리\s*ipo|시드)"
+                r"|(?:\d[\d,.]*\s*(?:조|억|만)?\s*원).{0,18}투자\s*유치"
+                r"|투자\s*유치.{0,18}(?:\d[\d,.]*\s*(?:조|억|만)?\s*원)",
+                title,
+                flags=re.IGNORECASE,
+            )
+        )
+        if not has_specific_funding_fact:
+            return True
     if any(term in title for term in ("vc’s pick", "vc's pick")):
         return True
     if (
@@ -2783,7 +2849,6 @@ def _is_market_or_strategy_analysis(title: str, text: str) -> bool:
         return True
     if any(term in title for term in ("주주행동주의가", "밸류에이션 정상화")) and "m&a" in text:
         return True
-    has_concrete_current_fact = _has_concrete_current_transaction_fact(title)
     if (
         "학습효과" in title
         and "무산" in title

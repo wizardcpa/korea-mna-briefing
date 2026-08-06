@@ -325,6 +325,7 @@ DEAL_FUZZY_CLUSTER_STAGES = {"진행 중 딜/매각설", "확정 딜/공시", "�
 REGULATORY_STAGE = "공정위/규제"
 OWNERSHIP_EVENT_TERMS = {
     "m&a",
+    "매물로",
     "경영권매각",
     "경영권양수도",
     "공개매수",
@@ -1302,6 +1303,17 @@ def _ownership_event_id(item: ClassifiedItem) -> str | None:
         if len(subjects) == 1:
             return "event:ownership-transfer:" + next(iter(subjects))
 
+    passive_target = _passive_acquisition_target(item)
+    if (
+        passive_target
+        and _canonical_entity_set(item) == {passive_target}
+    ):
+        # A passive target-only headline such as ``EA, ...에 인수 완료`` has
+        # no trustworthy buyer identity. Target centering is safe only while
+        # that target is the sole canonical company; bilateral signed deals
+        # must retain both counterparties.
+        return "event:ownership-transfer:" + passive_target
+
     # A target-led headline can move from a pre-contract rumor to a signed
     # milestone without ever naming the buyer: ``램프 매각 본계약설`` ->
     # ``램프 매각 본계약 체결``.  Keep the target identity across that lifecycle
@@ -1364,7 +1376,7 @@ def _precontract_sale_target(item: ClassifiedItem) -> str:
     marker_matches = list(
         re.finditer(
             r"우선협상대상자|우선협상|우협|숏리스트|본입찰|예비입찰|"
-            r"인수전|인수추진|인수검토|m&a매물|mna매물|매각|실사",
+            r"인수전|인수추진|인수검토|m&a매물|mna매물|매물로|매각|실사",
             normalized_title,
         )
     )
@@ -1413,6 +1425,7 @@ def _is_precontract_sale_process(
             "매각",
             "m&a매물",
             "mna매물",
+            "매물로",
             "인수전",
             "인수추진",
             "인수검토",
@@ -1556,6 +1569,10 @@ def _transaction_subjects(item: ClassifiedItem) -> set[str]:
             if subject:
                 subjects.add(subject)
 
+    passive_target = _passive_acquisition_target(item)
+    if passive_target:
+        subjects.add(passive_target)
+
     # "Target shares tender offer" is the strongest compact Korean target
     # construction and is safe even when the headline begins with the bidder.
     strong_matches = list(SHARE_TENDER_SUBJECT_RE.finditer(title))
@@ -1639,6 +1656,20 @@ def _transaction_subjects(item: ClassifiedItem) -> set[str]:
         if len(companies) == 1:
             subjects.update(companies)
     return subjects
+
+
+def _passive_acquisition_target(item: ClassifiedItem) -> str:
+    match = re.search(
+        r"^\s*(?:\[[^\]]+\]\s*)?"
+        r"(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,40})\s*[,，]\s*"
+        r".{2,70}?(?:에게|에)\s*인수\s*"
+        r"(?:완료|됐다|되어|계약|확정|결정|종결)",
+        item.item.title,
+        flags=re.IGNORECASE,
+    )
+    if not match:
+        return ""
+    return _clean_transaction_subject(match.group("subject"), item=item)
 
 
 def _structured_transaction_targets(item: ClassifiedItem) -> set[str]:
@@ -2560,7 +2591,7 @@ def _is_kdb_life_sale_issue(
     ):
         return False
 
-    return any(
+    if any(
         marker in normalized_title
         for marker in (
             "kdb생명매각",
@@ -2579,6 +2610,18 @@ def _is_kdb_life_sale_issue(
             "kdb생명우협",
             "kdb생명새주인",
             "kdb생명주인찾기",
+        )
+    ):
+        return True
+    return bool(
+        re.search(
+            r"kdb생명.{0,28}(?:매각|인수전|인수각축전|본입찰|예비입찰|"
+            r"숏리스트|우선협상|우협|실사|새주인|주인찾기)",
+            normalized_title,
+        )
+        or re.search(
+            r"(?:본입찰|예비입찰|숏리스트|우선협상|우협|실사).{0,20}kdb생명",
+            normalized_title,
         )
     )
 
@@ -2955,11 +2998,38 @@ def _canonical_deal_key(item: ClassifiedItem, normalized: str, action: str) -> s
     if action not in CANONICAL_DEAL_ACTIONS:
         return None
 
+    if action == "strategic-stake":
+        headline_parties = _explicit_headline_stake_parties(item)
+        if len(headline_parties) == 2:
+            return "deal:" + "|".join(sorted(headline_parties)) + "|strategic-stake"
+
     entities = _canonical_entities(item, normalized)
     if len(entities) < 2:
         return None
 
     return "deal:" + "|".join(sorted(entities[:2])) + "|" + _canonical_event_action(action, normalized)
+
+
+def _explicit_headline_stake_parties(item: ClassifiedItem) -> set[str]:
+    """Return the buyer and target explicitly named in a stake headline."""
+
+    match = re.search(
+        r"^\s*(?:\[[^\]]+\]\s*)*"
+        r"(?P<buyer>[가-힣A-Za-z0-9&.㈜-]{2,30})\s*[,，]\s*"
+        r"(?P<target>[가-힣A-Za-z0-9&.㈜-]{2,30})\s+"
+        r"(?:보유\s*)?(?:지분(?:율)?|주식|의결권)\s*"
+        r"(?:\d{1,3}(?:\.\d+)?\s*%\s*)?"
+        r"(?:취득|인수|매입|확보|늘렸|늘려|확대|매수|투자)",
+        item.item.title,
+        flags=re.IGNORECASE,
+    )
+    if not match:
+        return set()
+    return {
+        party
+        for raw in (match.group("buyer"), match.group("target"))
+        if (party := _canonical_company_name(raw))
+    }
 
 
 def _capital_market_event_key(item: ClassifiedItem, normalized: str, action: str) -> str | None:
@@ -3302,6 +3372,7 @@ def _deal_action(normalized: str) -> str:
             "매각",
             "m&a매물",
             "mna매물",
+            "매물로",
             "실사",
             "본입찰",
             "예비입찰",
