@@ -277,6 +277,12 @@ STOPWORDS = {
     "문턱",
     "시대",
     "이번",
+    "컨소시엄에",
+    "국부펀드에",
+    "잠재적",
+    "사이",
+    "한국법인",
+    "우호",
     # Calendar expressions can sit immediately before a transaction verb and
     # therefore look like a company to the permissive headline patterns.  They
     # are never valid transaction parties.
@@ -362,6 +368,7 @@ STOPWORDS = {
     "대표진",
     "공동대표진",
     "인수",
+    "인수합병",
     "매입",
     "매각",
     "합병",
@@ -844,6 +851,7 @@ def _from_title(title: str) -> list[str]:
     # 거래 행동 바로 앞의 주체/대상을 수집한다. 일반 문장의 모든
     # 은·는·이·가를 잡던 과거 패턴은 의도적으로 사용하지 않는다.
     patterns = [
+        rf"({COMPANY_NAME})\s+(?:m&a\s+)?매물로",
         rf"({COMPANY_NAME})(?=(?:의|가|이|은|는|에|에게)\s+)(?:의|가|이|은|는|에|에게)\s+"
         r"(?:보통주\s+|주식\s+|지분\s+)?공개매수",
         rf"({COMPANY_NAME})\s+(?:보통주\s+|주식\s+|지분\s+)?공개매수",
@@ -1033,6 +1041,10 @@ def clean_company_candidate(raw: str) -> str:
         words.pop(0)
     value = " ".join(words)
     if not value or value in STOPWORDS or value.upper() in STOPWORDS:
+        return ""
+    if re.fullmatch(r"\d+번째", value):
+        return ""
+    if re.fullmatch(r"(?:국부\s*펀드|컨소시엄)(?:에)?", value):
         return ""
     if _looks_like_sentence_fragment(value):
         return ""

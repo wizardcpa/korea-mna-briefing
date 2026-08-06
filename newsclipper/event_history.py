@@ -61,7 +61,7 @@ FUNDING_MATERIAL_CONTEXT_RE = re.compile(
 )
 FUNDING_BACKGROUND_AMOUNT_RE = re.compile(
     r"(?:기업\s*가치|밸류에이션|매출(?:액)?|영업\s*이익|순이익|거래액|"
-    r"시가\s*총액|자산|부채|적자|흑자|주당|주가|공모가)",
+    r"몸값|시가\s*총액|자산|부채|적자|흑자|주당|주가|공모가)",
     flags=re.IGNORECASE,
 )
 FUNDING_AMOUNT_CONTEXT_DISTANCE = 32
@@ -2285,7 +2285,10 @@ def _confirmed_news_stake_ratio_facts(
     )
 
     facts: set[str] = set()
-    for match in re.finditer(r"(?<!\d)(\d{1,3}(?:\.\d+)?)\s*%", title):
+    for match in re.finditer(
+        r"(?<!\d)(\d{1,3}(?:\.\d+)?)\s*%(?!\s*[pP])",
+        title,
+    ):
         value = float(match.group(1))
         if value > 100:
             continue

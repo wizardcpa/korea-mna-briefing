@@ -2479,7 +2479,10 @@ def _is_funding_process_title(title: str) -> bool:
     if any(term in dense for term in confirmed_terms):
         return False
     return bool(
-        re.search(r"투자유치(?:를)?(?:추진|계획|예정|검토|나서)", dense)
+        re.search(
+            r"투자유치(?:를)?(?:추진|계획|예정|검토|나서|시동|착수|본격화|돌입)",
+            dense,
+        )
         or re.search(
             r"(?:시리즈[a-e]|프리[a-e]|프리ipo).{0,10}(?:돌입|추진|계획|예정)",
             dense,

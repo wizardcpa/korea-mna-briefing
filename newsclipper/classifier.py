@@ -831,6 +831,13 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     }:
         return False
     if classified.item.origin == "dart":
+        dense_title = re.sub(r"\s+", "", title.lower())
+        if (
+            classified.event_type == EVENT_REVIEW
+            and "회사분할결정" in dense_title
+            and "분할합병" not in dense_title
+        ):
+            return False
         return (
             classified.event_type != EVENT_NON_DEAL
             and not is_supporting_financial_report(f"{item.title} {item.raw_snippet}")
@@ -1726,8 +1733,9 @@ def _has_regulatory_deal_signal(text: str, title: str | None = None) -> bool:
         return True
     if "기업결합" in headline_lowered:
         return True
-    headline_regulatory_terms = REGULATORY_DEAL_TERMS + ["제동", "불허", "승인", "조건부"]
-    if "공정위" in headline and any(term.lower() in headline_lowered for term in headline_regulatory_terms):
+    if "공정위" in headline and any(
+        term.lower() in headline_lowered for term in REGULATORY_DEAL_TERMS
+    ):
         return True
     if _has_strong_transaction_signal(headline) and ("공정위" in text or "기업결합" in text):
         return True
@@ -3383,6 +3391,10 @@ def _is_explicit_sale_launch_headline(title: str) -> bool:
             "매각 작업 본격화",
             "매각 절차 착수",
             "매각 추진 본격화",
+            "공개매각 채비",
+            "공개 매각 채비",
+            "공개매각 준비",
+            "공개 매각 준비",
         ]
     ):
         return True
@@ -3416,6 +3428,10 @@ def _is_explicit_sale_launch_headline(title: str) -> bool:
         "화학",
         "제약",
         "바이오",
+        "의료",
+        "의료기기",
+        "메디컬",
+        "치료기",
         "항공",
         "금융",
     ]
