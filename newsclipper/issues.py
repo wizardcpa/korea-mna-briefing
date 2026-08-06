@@ -733,6 +733,7 @@ ALIAS_ACTION_OVERRIDES = {
     "ta어소시에이츠시지바이오": "acquisition",
     "대한항공아시아나합병": "regulatory",
     "네이버두나무": "regulatory",
+    "카카오게임즈라인게임즈합병": "merger",
     "대동로보틱스투자": "startup-funding",
     "워트인텔리전스시리즈b": "startup-funding",
     "카이버스sb파트너스투자": "startup-funding",
@@ -979,6 +980,9 @@ def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
         bool(item.item.metadata.get("supporting_delivery_evidence"))
         for item in items
     )
+    supporting_business_filing = any(
+        _is_business_transfer_filing(item) for item in items
+    )
     news_deal_keys = sorted(
         {
             issue_key(item)
@@ -987,7 +991,9 @@ def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
             and issue_key(item).startswith("deal:")
         }
     )
-    if supporting_equity_filing and len(news_deal_keys) == 1:
+    if (
+        supporting_equity_filing or supporting_business_filing
+    ) and len(news_deal_keys) == 1:
         # A narrowly bridged same-day filing can contain a natural-person
         # counterparty while the news headline names the actual transaction
         # target. Keep the news pair as the durable event identity and retain
@@ -2042,6 +2048,8 @@ def _governance_event_key(item: ClassifiedItem) -> str | None:
     if item.stage != "지배구조/승계" and item.event_type != "governance":
         return None
     compact_title = _normalize(item.item.title)
+    if _is_hd_hyundai_jung_succession(compact_title):
+        return "governance:hd현대:succession:정기선"
     succession_signal = any(
         term in compact_title
         for term in ("승계", "후계", "상속", "증여")
@@ -2057,6 +2065,25 @@ def _governance_event_key(item: ClassifiedItem) -> str | None:
     if not subject or not actor:
         return None
     return f"governance:{subject}:succession:{actor}"
+
+
+def _is_hd_hyundai_jung_succession(compact_title: str) -> bool:
+    if "정기선" not in compact_title:
+        return False
+    if any(term in compact_title for term in ("김동관", "한화")):
+        return False
+    return any(
+        term in compact_title
+        for term in (
+            "승계",
+            "오너경영",
+            "지분",
+            "주주",
+            "증여세",
+            "후계",
+            "3세경영",
+        )
+    )
 
 
 def _governance_subject_actor_pair(title: str) -> tuple[str, str]:
@@ -2673,6 +2700,11 @@ def _known_aliases(
         aliases.add("ssg닷컴")
     if _is_naver_dunamu_issue(normalized):
         aliases.add("네이버두나무")
+    if all(
+        term in normalized
+        for term in ("카카오게임즈", "라인게임즈", "합병")
+    ):
+        aliases.add("카카오게임즈라인게임즈합병")
     if "원스토어" in normalized and ("넥써쓰" in normalized or "nexus" in normalized or "nexxus" in normalized):
         aliases.add("넥써쓰원스토어")
     if "바임" in normalized or "쥬베룩" in normalized:
@@ -2998,6 +3030,11 @@ def _canonical_deal_key(item: ClassifiedItem, normalized: str, action: str) -> s
     if action not in CANONICAL_DEAL_ACTIONS:
         return None
 
+    if action in {"acquisition", "control-transfer"}:
+        business_parties = _explicit_headline_business_transfer_parties(item)
+        if len(business_parties) == 2:
+            return "deal:" + "|".join(sorted(business_parties)) + "|acquisition"
+
     if action == "strategic-stake":
         headline_parties = _explicit_headline_stake_parties(item)
         if len(headline_parties) == 2:
@@ -3008,6 +3045,46 @@ def _canonical_deal_key(item: ClassifiedItem, normalized: str, action: str) -> s
         return None
 
     return "deal:" + "|".join(sorted(entities[:2])) + "|" + _canonical_event_action(action, normalized)
+
+
+def _explicit_headline_business_transfer_parties(item: ClassifiedItem) -> set[str]:
+    """Return the buyer and named business unit without treating the unit as a company."""
+
+    title = re.sub(r"^\s*(?:\[[^\]]+\]\s*)*", "", item.item.title)
+    buyer_match = re.match(
+        r"(?P<buyer>[가-힣A-Za-z0-9&.㈜-]{2,30})\s*[,，]",
+        title,
+        flags=re.IGNORECASE,
+    )
+    asset_match = re.search(
+        r"(?P<asset>[가-힣A-Za-z0-9&.+-]{1,30}\s*(?:사업부문|사업부|사업|영업부문))"
+        r"\s*(?:을|를)?\s*(?:인수|양수|취득)",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if not buyer_match or not asset_match:
+        return set()
+
+    buyer = _canonical_company_name(buyer_match.group("buyer"))
+    asset = _normalize(asset_match.group("asset"))
+    if not buyer or not asset:
+        return set()
+    return {buyer, asset}
+
+
+def _is_business_transfer_filing(item: ClassifiedItem) -> bool:
+    if item.item.origin != "dart":
+        return False
+    normalized = _normalize(f"{item.item.title} {item.item.raw_snippet}")
+    return any(
+        term in normalized
+        for term in (
+            "영업양수",
+            "영업양도",
+            "사업양수",
+            "사업양도",
+        )
+    )
 
 
 def _explicit_headline_stake_parties(item: ClassifiedItem) -> set[str]:
@@ -3362,6 +3439,11 @@ def _deal_action(normalized: str) -> str:
         return "regulatory"
     if any(term in normalized for term in ["최대주주변경", "주식양수도", "경영권양수도", "본계약", "fi지분", "재무적투자자", "사모펀드보유", "지분전량인수", "전량인수", "지분인수계약", "영업양수도", "영업양도", "영업양수", "거래종결", "잔금완납", "대금완납", "종료보고서자산양수도", "자산양수도", "타법인주식및출자증권양수", "타법인주식및출자증권취득", "타법인주식및출자증권양도", "타법인주식및출자증권처분", "출자증권양수", "출자증권취득", "출자증권양도", "출자증권처분"]):
         return "control-transfer"
+    if re.search(
+        r"(?:사업부문|사업부|사업|영업부문)(?:을|를)?(?:인수|양수|취득)",
+        normalized,
+    ):
+        return "acquisition"
     if any(term in normalized for term in ["1대주주", "최대주주", "전략적투자", "지분투자", "투자확대", "추가투자"]):
         return "strategic-stake"
     if any(term in normalized for term in ["행동주의", "주주가치", "주주행동", "캠페인", "저평가"]):

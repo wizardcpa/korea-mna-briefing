@@ -489,6 +489,10 @@ STRONG_COMPANY_ENDING_RE = re.compile(
     r"AG|B\.V\.|Inc\.?|Ltd\.?)$",
     flags=re.IGNORECASE,
 )
+BUSINESS_UNIT_LABEL_RE = re.compile(
+    r"[가-힣A-Za-z0-9&+._\-]{1,30}(?:사업부문|사업부|사업|영업부문)",
+    flags=re.IGNORECASE,
+)
 
 def extract_companies(item: NewsItem) -> list[str]:
     return _extract_company_evidence(item)["companies"]
@@ -1040,7 +1044,16 @@ def clean_company_candidate(raw: str) -> str:
     ):
         words.pop(0)
     value = " ".join(words)
+    owned_business_unit = re.fullmatch(
+        r"(?P<owner>.+?)\s+(?:[^\s]+(?:사업부문|사업부|사업|영업부문))",
+        value,
+        flags=re.IGNORECASE,
+    )
+    if owned_business_unit:
+        value = owned_business_unit.group("owner").strip()
     if not value or value in STOPWORDS or value.upper() in STOPWORDS:
+        return ""
+    if BUSINESS_UNIT_LABEL_RE.fullmatch(re.sub(r"\s+", "", value)):
         return ""
     if re.fullmatch(r"\d+번째", value):
         return ""

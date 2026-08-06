@@ -1160,6 +1160,9 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     if _is_concrete_amount_acquisition_headline(title):
         return "확정 딜/공시", ["인수"]
 
+    if _is_business_unit_acquisition_process_headline(title):
+        return "진행 중 딜/매각설", ["사업 인수 절차"]
+
     if _is_unqualified_control_transaction_headline(title):
         return "확정 딜/공시", ["경영권 인수"]
 
@@ -3676,6 +3679,17 @@ def _is_concrete_amount_acquisition_headline(title: str) -> bool:
     if "?" in title or "？" in title:
         return False
     return bool(CONCRETE_DEAL_AMOUNT_RE.search(lowered))
+
+
+def _is_business_unit_acquisition_process_headline(title: str) -> bool:
+    return bool(
+        re.search(
+            r"(?:사업부문|사업부|사업|영업부문)\s*(?:을|를)?\s*인수"
+            r".{0,40}?(?:참여|참전|입찰|인수전|검토|추진)",
+            title,
+            flags=re.IGNORECASE,
+        )
+    )
 
 
 def _is_transaction_feasibility_headline(title: str) -> bool:
