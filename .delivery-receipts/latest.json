@@ -1,0 +1,10 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-latest.v1",
+  "schema_version": 1,
+  "briefing_date": "2026-08-07",
+  "sent_at": "2026-08-07T08:05:36+09:00",
+  "run_id": "31129504365",
+  "receipt_id": "telegram:2026-08-07:31129504365",
+  "receipt_path": ".delivery-receipts/2026-08-07/31129504365.json",
+  "receipt_sha256": "007a673525b5046fa0dcbcd5f040cfc7d495d2da3ce0dd1f638f64419f9993a9"
+}

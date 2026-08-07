@@ -1,0 +1,71 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-08-07:31129504365",
+  "status": "delivered",
+  "provenance": "backfill_actions_artifact_and_sent_marker",
+  "channel": "telegram",
+  "briefing_date": "2026-08-07",
+  "generated_at": "2026-08-06T23:00:41.322481+00:00",
+  "sent_at": "2026-08-07T08:05:36+09:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "31129504365",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "59b7ada04f0115bf5a6455fd396b35f1a283ab27",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/31129504365"
+  },
+  "artifact": {
+    "name": "ma-briefing-31129504365",
+    "telegram_path": "2026-08-07/telegram.txt",
+    "briefing_json_path": "2026-08-07/briefing.json"
+  },
+  "source_message": {
+    "sha256": "f4893d1c070d0ae48aa25c179a9add01bbdc68fe27f8555af8c7c7d7f1db4c31",
+    "utf8_bytes": 5215,
+    "visible_utf16_length": 1522
+  },
+  "briefing": {
+    "card_count": 18,
+    "event_ids": [
+      "event:alias:롯데손보매각|acquisition",
+      "event:alias:sksk시그넷|take-private",
+      "event:ownership-transfer:연내",
+      "event:ownership-transfer:크라우드웍스",
+      "event:alias:sk실트론매각|acquisition",
+      "event:ownership-transfer:애큐온저축은행",
+      "event:ownership-transfer:ta어소시에이츠",
+      "event:deal:벡트|케이비엔홀딩스주식회사외3인|acquisition",
+      "event:alias:케이피티유공개매수|take-private",
+      "event:article:3310fc85a864b551813dca36",
+      "event:deal:그린비파트너스|원포유|merger",
+      "event:article:832e60d0dca287238c31b3c1",
+      "event:ownership-transfer:아폴로",
+      "event:article:02d5c71f81aa98d1252c2e4a",
+      "event:article:fc4613ac9cd5386660b5e0cb",
+      "event:funding:6펜스:round:seed",
+      "event:funding:바이오넥서스:round:seed",
+      "event:article:aa11c12ff3824e53a4e9d2d2"
+    ],
+    "delivered_event_facts": {}
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "unavailable",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": null,
+        "telegram_sent_at": null,
+        "sha256": "f4893d1c070d0ae48aa25c179a9add01bbdc68fe27f8555af8c7c7d7f1db4c31",
+        "utf8_bytes": 5215,
+        "visible_utf16_length": 1522,
+        "text": "M&amp;A 브리핑 · 2026.08.07 08:00 기준\n\n<b>[국내 M&amp;A 핵심]</b>\n1. [본입찰] 롯데손보 매각 ‘안갯속’…1조원대 거래도 쉽지 않을 듯\n- 금융/핀테크 | 1조 원 | 관련 신한금융, 금융지주 | <a href=\"https://view.asiae.co.kr/article/2026080616163361231\">원문 보기 ↗</a>\n- 유사 보도 3건 | <a href=\"https://www.newsis.com/view/NISX20260806_0003739565\">기사 1</a> · <a href=\"https://daily.hankooki.com/news/articleView.html?idxno=1393528\">기사 2</a> · <a href=\"https://www.sisajournal-e.com/news/articleView.html?idxno=422912\">기사 3</a>\n\n<b>[국내 M&amp;A]</b>\n1. [진행 중] 제재 불확실성 걷어낸 롯데카드 M&amp;A, 연내 매각 '속도전'\n- 금융/핀테크 | <a href=\"https://www.bloter.net/news/articleView.html?idxno=670177\">원문 보기 ↗</a>\n\n2. [진행 중] 대양금속, 최대주주 지분 4.80% 크라우드웍스에 매각…공동경영...\n- 공동지배 검토 | <a href=\"https://www.cbci.co.kr/news/articleView.html?idxno=595425\">원문 보기 ↗</a>\n\n3. [관측] 김희상 애큐온저축은행 대표 1년 더…매각 앞두고 '수익·건전성' 시험대\n- 매각 가능성 | 금융/핀테크 | <a href=\"https://www.newsway.co.kr/news/view?ud=2026080611283180955\">원문 보기 ↗</a>\n\n4. [업데이트·진행 중] [SK실트론 품은 두산] 인수금융 이자 1000억…버팀목은 현금창출력\n- 금융/핀테크 | <a href=\"https://www.bloter.net/news/articleView.html?idxno=670269\">원문 보기 ↗</a>\n- 중요 후속: <a href=\"https://www.newsworks.co.kr/news/articleView.html?idxno=849554\">최태원 9440억 이혼자금 마련 어떻게…SK실트론 매각·지분 담보 시나리...</a>\n\n5. [업데이트·공개매수] [전기차는 달리는데, 충전은 멈췄다] ③ 1위 제조사도 손을 뗐다…생태...\n- 제조/산업재 | <a href=\"https://www.electimes.com/news/articleView.html?idxno=370915\">원문 보기 ↗</a>\n\n<b>[한국 연계 크로스보더]</b>\n1. [확정] 베인캐피털, 공차 9000억원에 인수…TA어소시에이츠 7년 만에 투자 회수\n- 9,000억 원 | 관련 베인캐피탈 | <a href=\"https://www.ebn.co.kr/news/articleView.html?idxno=1719485\">원문 보기 ↗</a>\n- 유사 보도 4건 | <a href=\"https://biz.chosun.com/stock/stock_general/2026/08/06/JKTV5TX65ZACVN6QRIYGOFUCVM/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">기사 1</a> · <a href=\"https://www.hankyung.com/article/2026080692061\">기사 2</a> · <a href=\"https://www.mk.co.kr/article/12119102\">기사 3</a>\n\n<b>[해외 주요 딜]</b>\n1. [확정] 美 아폴로, 영국 저가항공 이지젯 10.9조원에 인수\n- 제조/산업재 | 10조 9,000억 원 | <a href=\"https://www.mt.co.kr/world/2026/08/07/2026080705162591863\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.newsis.com/view/NISX20260807_0003739703\">기사 1</a>\n\n2. [확정] 美아폴로, 10조9000억원에 이지젯 인수 합의…상장폐지 추진\n- 제조/산업재 | 10조 9,000억 원 | <a href=\"https://www.news1.kr/world/usa-canada/6251775\">원문 보기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. [시리즈 A] 한의약 AI 자동화 기업, 62억 투자 유치…디지털 한의약 경쟁력 입증\n- 테크/AI/SW | 투자액 62억 원 | <a href=\"https://www.kyongbuk.co.kr/news/articleView.html?idxno=4080501\">원문 보기 ↗</a>\n\n2. [시드] K뷰티 스타트업 6펜스, 카카오벤처스와 아모레에서 시드 투자 유치\n- 소비재/유통 | <a href=\"https://www.hankookilbo.com/news/article/A2026080617440004728?did=NA\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.edaily.co.kr/news/newspath.asp?newsid=06842086645544696\">기사 1</a>\n\n3. [시드] 바이오넥서스, 시드 투자 유치…AI 과학자 에이전트 개발 고도화\n- 테크/AI/SW | <a href=\"https://www.biotimes.co.kr/news/articleView.html?idxno=33645\">원문 보기 ↗</a>\n\n<b>[지배구조·승계·제도]</b>\n1. [지배구조] 한의약진흥원 지원 받은 오너브, 한약 제조 자동화 시스템으로 62억 원 ...\n- 바이오/헬스케어 | <a href=\"http://www.mjmedi.com/news/articleView.html?idxno=62946\">원문 보기 ↗</a>\n\n<b>[주요 공시]</b>\n1. [공개매수] 케이피티유 - 공개매수결과보고서\n- 제조/산업재 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260806000006\">원문 보기 ↗</a>\n\n2. [계약 체결] 벡트 - 최대주주변경을수반하는주식양수도계약체결\n- 경영권 이전 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260806900648\">원문 보기 ↗</a>\n\n3. [지분 인수] 핑거 - 주요사항보고서(타법인주식및출자증권양수결정)\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260806000555\">원문 보기 ↗</a>\n\n4. [합병 결정] 원포유 - 주요사항보고서(회사합병결정)\n- 경영권 이전 | 관련 그린비파트너스 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260806000326\">원문 보기 ↗</a>\n\n5. [확정] 에스트래픽 - 주요사항보고서(영업양수결정)\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260806000499\">원문 보기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
