@@ -822,7 +822,29 @@ def _news_equity_actions(cluster: IssueCluster) -> set[str]:
             title,
         ):
             actions.add("purchase")
+    if _news_explicit_equity_buyer_keys(cluster):
+        # ``A가 지분을 B에 매각`` is seller-led wording for B's purchase.
+        # Retain both directions so B's acquisition filing can attach to the
+        # same news card when B is stated explicitly in the headline.
+        actions.add("purchase")
     return actions
+
+
+def _news_explicit_equity_buyer_keys(cluster: IssueCluster) -> set[str]:
+    buyers: set[str] = set()
+    for item in cluster.items:
+        if item.item.origin == "dart":
+            continue
+        for match in re.finditer(
+            r"(?P<buyer>[가-힣A-Za-z0-9&.㈜-]{2,40})(?:에|에게)\s*"
+            r"(?:지분|주식|경영권)?\s*(?:매각|양도|처분)",
+            item.item.title,
+            flags=re.IGNORECASE,
+        ):
+            buyer = canonical_company_name(match.group("buyer"))
+            if buyer and len(buyer) >= 3:
+                buyers.add(buyer)
+    return buyers
 
 
 def _dart_cluster_issuer_keys(cluster: IssueCluster) -> set[str]:
@@ -871,6 +893,10 @@ def _equity_bridge_evidence_matches(
     news_cluster: IssueCluster,
     issuer_keys: set[str],
 ) -> bool:
+    if issuer_keys.intersection(
+        _news_explicit_equity_buyer_keys(news_cluster)
+    ):
+        return True
     dart_counterparties = _cluster_company_keys(dart_cluster) - issuer_keys
     news_counterparties = _cluster_company_keys(news_cluster) - issuer_keys
     explicit_targets = _dart_explicit_target_keys(dart_cluster)

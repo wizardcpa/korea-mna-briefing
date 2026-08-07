@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from collections import Counter
 from dataclasses import dataclass
 from typing import Any
 
@@ -23,6 +24,7 @@ from newsclipper.taxonomy import (
     CONTROL_NON_CONTROL,
     CONTROL_TRANSFER,
     EVENT_IPO,
+    EVENT_GOVERNANCE,
     EVENT_MINORITY_EQUITY,
     EVENT_MNA,
     EVENT_STARTUP_FUNDING,
@@ -317,6 +319,15 @@ def _fallback_duplicate_candidates(
                     "reason": reason,
                     "_left_index": left_index,
                     "_right_index": right_index,
+                    "_subjectless_funding_index": (
+                        left_index
+                        if reason.startswith("subjectless-funding-")
+                        and not left_debug.get("canonical_entities")
+                        else right_index
+                        if reason.startswith("subjectless-funding-")
+                        and not right_debug.get("canonical_entities")
+                        else None
+                    ),
                     "event_ids": sorted([left_id, right_id]),
                     "titles": sorted(
                         [
@@ -326,6 +337,22 @@ def _fallback_duplicate_candidates(
                     ),
                 }
             )
+    subjectless_match_counts = Counter(
+        int(index)
+        for candidate in candidates
+        if (index := candidate.get("_subjectless_funding_index")) is not None
+    )
+    candidates = [
+        candidate
+        for candidate in candidates
+        if (
+            candidate.get("_subjectless_funding_index") is None
+            or subjectless_match_counts[
+                int(candidate["_subjectless_funding_index"])
+            ]
+            == 1
+        )
+    ]
     candidates.sort(
         key=lambda value: (
             str(value["reason"]),
@@ -451,6 +478,14 @@ def _fallback_candidate_reason(
     right_headline_action = _headline_transaction_action(
         right.representative.item.title
     )
+    funding_reason = _funding_amount_topic_fallback_reason(
+        left,
+        right,
+        left_entities=left_entities,
+        right_entities=right_entities,
+    )
+    if funding_reason:
+        return funding_reason
     if (
         effective_event_type(left.representative) == EVENT_IPO
         and effective_event_type(right.representative) == EVENT_IPO
@@ -501,6 +536,93 @@ def _fallback_candidate_reason(
     if _matching_related_dart_filing_signature(left, right):
         return "related-dart-filing-signature"
     return ""
+
+
+def _funding_amount_topic_fallback_reason(
+    left: IssueCluster,
+    right: IssueCluster,
+    *,
+    left_entities: set[str],
+    right_entities: set[str],
+) -> str:
+    """Join a subject-less funding headline to one named version conservatively."""
+
+    if (
+        effective_event_type(left.representative) != EVENT_STARTUP_FUNDING
+        or effective_event_type(right.representative) != EVENT_STARTUP_FUNDING
+    ):
+        return ""
+    # This bridge exists only for one feed title that omitted the investee.
+    # Two named but different companies must never merge on amount/topic.
+    if bool(left_entities) == bool(right_entities):
+        return ""
+    if (
+        _headline_transaction_action(left.representative.item.title) != "funding"
+        or _headline_transaction_action(right.representative.item.title) != "funding"
+    ):
+        return ""
+
+    left_amounts = _headline_funding_amounts(left.representative.item.title)
+    right_amounts = _headline_funding_amounts(right.representative.item.title)
+    shared_amounts = sorted(left_amounts.intersection(right_amounts))
+    if len(shared_amounts) != 1:
+        return ""
+
+    left_stems = _distinctive_funding_stems(left.representative.item.title)
+    right_stems = _distinctive_funding_stems(right.representative.item.title)
+    shared_stems = sorted(
+        {
+            min(left_stem, right_stem, key=len)
+            for left_stem in left_stems
+            for right_stem in right_stems
+            if left_stem in right_stem or right_stem in left_stem
+        }
+    )
+    if not shared_stems:
+        return ""
+    return (
+        "subjectless-funding-amount-topic:"
+        + shared_amounts[0]
+        + ":"
+        + shared_stems[0]
+    )
+
+
+def _headline_funding_amounts(title: str) -> set[str]:
+    return {
+        re.sub(r"\.0+$", "", match.group("number").replace(",", ""))
+        + match.group("unit")
+        for match in re.finditer(
+            r"(?<!\d)(?P<number>\d[\d,]*(?:\.\d+)?)\s*"
+            r"(?P<unit>조|억|만)\s*원?",
+            title,
+        )
+    }
+
+
+def _distinctive_funding_stems(title: str) -> set[str]:
+    generic = {
+        "자동화",
+        "기업",
+        "기술",
+        "사업",
+        "시장",
+        "산업",
+        "투자",
+        "유치",
+        "규모",
+        "경쟁력",
+        "디지털",
+        "스타트업",
+        "시리즈",
+        "지원기업",
+    }
+    return {
+        token
+        for token in re.findall(r"[가-힣]{3,}", title)
+        if token not in generic
+        and not token.endswith(("억원", "만원", "조원"))
+    }
 
 
 def _ipo_primary_issuer_keys(
@@ -840,11 +962,12 @@ def _item_taxonomy_conflict_reason(item: ClassifiedItem) -> str:
 
 
 def _cluster_primary_event_types(cluster: IssueCluster) -> set[str]:
-    primary_types = {
-        effective_event_type(item)
+    primary_items = [
+        item
         for item in cluster.items
         if effective_story_role(item) in {"transaction", "status_update"}
-    }
+    ]
+    primary_types = {effective_event_type(item) for item in primary_items}
     primary_types.discard("review")
     semantic_id = cluster_event_id(cluster)
     # A SPAC merger is both an M&A legal filing and an IPO transaction story.
@@ -861,7 +984,43 @@ def _cluster_primary_event_types(cluster: IssueCluster) -> set[str]:
         and _is_control_deal_with_residual_minority_followup(cluster)
     ):
         return {EVENT_MNA}
+    if (
+        primary_types == {EVENT_MNA, EVENT_GOVERNANCE}
+        and _is_dominant_explicit_transaction_cluster(cluster, primary_items)
+    ):
+        return {EVENT_MNA}
     return primary_types
+
+
+def _is_dominant_explicit_transaction_cluster(
+    cluster: IssueCluster,
+    primary_items: list[ClassifiedItem],
+) -> bool:
+    """Keep a large M&A cluster when one governance classification is an outlier."""
+
+    if len(primary_items) < 5:
+        return False
+    counts = Counter(effective_event_type(item) for item in primary_items)
+    if counts[EVENT_MNA] / len(primary_items) < 0.8:
+        return False
+    governance_items = [
+        item
+        for item in primary_items
+        if effective_event_type(item) == EVENT_GOVERNANCE
+    ]
+    if not governance_items or not all(
+        _headline_transaction_action(item.item.title) == "acquisition"
+        for item in governance_items
+    ):
+        return False
+    semantic_id = cluster_event_id(cluster)
+    return semantic_id.startswith(
+        (
+            "alias:",
+            "deal:",
+            "ownership-transfer:",
+        )
+    )
 
 
 def _is_control_deal_with_residual_minority_followup(

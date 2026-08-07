@@ -222,6 +222,10 @@ BUSINESS_TRANSFER_TERMS = (
     "사업 양수도",
     "영업양수도",
     "영업 양수도",
+    "영업양수",
+    "영업 양수",
+    "영업양도",
+    "영업 양도",
     "자산양수도",
 )
 
@@ -244,6 +248,14 @@ KOREAN_PARTY_TERMS = (
     "cj제일제당",
     "kdb생명",
     "산업은행",
+    "수협은행",
+    "sh수협은행",
+    "수협銀",
+    "상상인증권",
+    "롯데카드",
+    "대양금속",
+    "크라우드웍스",
+    "오너브",
     "토스",
     "토스페이먼츠",
     "비바리퍼블리카",
@@ -1326,6 +1338,17 @@ def infer_geography(item: NewsItem) -> str:
     ):
         return GEO_DOMESTIC
 
+    compact_title = _compact(item.title)
+    if (
+        "공차" in compact_title
+        and any(term in compact_title for term in ("베인캐피탈", "베인캐피털"))
+        and any(term in compact_title for term in ("인수", "매각", "새 주인"))
+    ):
+        # Gong Cha's Korean operation is the target of this foreign-PE deal.
+        # The bare global brand is otherwise treated as foreign, so retain
+        # this transaction-specific direction instead of changing every use.
+        return GEO_INBOUND
+
     headline_geography = _headline_transaction_geography(item.title)
     if headline_geography:
         return headline_geography
@@ -1978,6 +2001,21 @@ def is_concrete_corporate_governance_event(
 def is_specific_startup_funding_event(title: str, snippet: str = "") -> bool:
     headline = _compact(title)
     text = _compact(f"{title} {snippet}")
+    explicit_amount_raise = (
+        any(
+            term in headline
+            for term in ("투자유치", "투자 유치", "투자를 유치")
+        )
+        and bool(
+            re.search(
+                r"\d[\d,.]*\s*(?:"
+                r"(?:조|억|만)\s*원?"
+                r"|원|달러|usd|유로|eur|파운드|gbp)",
+                headline,
+                flags=re.IGNORECASE,
+            )
+        )
+    )
     if any(
         term in headline
         for term in ("클로징 임박", "투자 유치 임박", "투자유치 임박")
@@ -1989,7 +2027,10 @@ def is_specific_startup_funding_event(title: str, snippet: str = "") -> bool:
         return False
     if any(term in headline for term in ("엑시트", "회수 지연", "엑시트 장기화", "지분 축소")):
         return False
-    if _is_policy_event(headline) or _is_market_or_strategy_analysis(headline, text):
+    if _is_policy_event(headline) or (
+        _is_market_or_strategy_analysis(headline, text)
+        and not explicit_amount_raise
+    ):
         return False
     if any(term in headline for term in ("vc’s pick", "vc's pick", "투자유치 기업들", "투자 유치 기업들")):
         return False
@@ -2026,14 +2067,7 @@ def is_specific_startup_funding_event(title: str, snippet: str = "") -> bool:
         return False
     has_funding = any(term in text for term in FUNDING_TERMS)
     has_amount_funding = (
-        any(term in headline for term in ("투자유치", "투자 유치", "투자를 유치"))
-        and bool(
-            re.search(
-                r"\d[\d,.]*\s*(?:조|억|만)?\s*(?:원|달러|usd|유로|eur|파운드|gbp)",
-                headline,
-                flags=re.IGNORECASE,
-            )
-        )
+        explicit_amount_raise
         and not any(term in text for term in NON_EQUITY_FUNDING_TERMS)
         and not any(
             term in headline
@@ -2345,7 +2379,17 @@ def is_non_deal_transaction_content(title: str, snippet: str = "") -> bool:
         return True
     if _is_targetless_acquisition_plan(headline, text):
         return True
-    if any(term in headline for term in ("재산분할", "이혼소송", "재산 분할")) and any(
+    if any(
+        term in headline
+        for term in (
+            "재산분할",
+            "이혼소송",
+            "재산 분할",
+            "이혼자금",
+            "이혼 자금",
+            "위자료",
+        )
+    ) and any(
         term in text for term in ("시나리오", "재원", "배당", "담보대출", "대출")
     ):
         return True

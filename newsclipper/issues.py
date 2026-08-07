@@ -565,6 +565,17 @@ CANONICAL_ENTITY_ALIASES = {
     "제이오션중공업": ("제이오션중공업", "제이오션중", "제이오션重"),
     "hd현대중공업": ("hd현대중공업", "hd현대중", "hd현대重"),
     "롯데손보": ("롯데손보", "롯데손해보험"),
+    "롯데카드": ("롯데카드",),
+    "공차": ("공차", "공차코리아"),
+    "베인캐피탈": ("베인캐피탈", "베인캐피털", "bain capital"),
+    "수협은행": ("수협은행", "sh수협은행", "수협銀"),
+    "상상인증권": ("상상인증권",),
+    "아폴로": ("아폴로", "apollo"),
+    "이지젯": ("이지젯", "easyjet", "easyJet"),
+    "오너브": ("오너브",),
+    "대양금속": ("대양금속",),
+    "sk실트론": ("sk실트론", "sk siltron"),
+    "sk시그넷": ("sk시그넷", "sk signet"),
     "kdb생명": ("kdb생명", "KDB생명"),
     "신한금융": ("신한금융", "신한금융지주", "신한금융그룹", "신한"),
     "한국투자금융지주": ("한국투자금융지주", "한국투자금융", "한투금융", "한투지주"),
@@ -716,6 +727,10 @@ ALIAS_ACTION_OVERRIDES = {
     "태광산업케이조선": "failed-deal",
     "fcp에스원": "shareholder-activism",
     "롯데손보매각": "acquisition",
+    "롯데카드매각": "acquisition",
+    "공차매각": "acquisition",
+    "아폴로이지젯": "acquisition",
+    "수협상상인증권": "acquisition",
     "골프존홀딩스공개매수": "take-private",
     "위메이드네오펄스매각": "acquisition",
     "한화생명애큐온": "acquisition",
@@ -2888,6 +2903,35 @@ def _known_aliases(
         if item is not None
         else normalized
     )
+    if (
+        "롯데카드" in headline_normalized
+        and any(
+            term in headline_normalized
+            for term in ("m&a", "매각", "인수전", "새주인", "매물")
+        )
+    ):
+        aliases.add("롯데카드매각")
+    if (
+        "공차" in headline_normalized
+        and any(
+            term in headline_normalized
+            for term in ("베인캐피탈", "베인캐피털", "ta어소", "밀크티", "프랜차이즈")
+        )
+        and any(term in headline_normalized for term in ("인수", "매각", "새주인"))
+    ):
+        aliases.add("공차매각")
+    if (
+        "아폴로" in headline_normalized
+        and "이지젯" in headline_normalized
+        and any(term in headline_normalized for term in ("인수", "매각", "거래성사"))
+    ):
+        aliases.add("아폴로이지젯")
+    if (
+        "상상인증권" in headline_normalized
+        and "수협" in headline_normalized
+        and any(term in headline_normalized for term in ("인수", "매각협의"))
+    ):
+        aliases.add("수협상상인증권")
     sk_kioxia_alias = _sk_hynix_kioxia_observation_alias(
         headline_normalized
     )
@@ -3227,6 +3271,10 @@ def _funding_primary_subject(item: ClassifiedItem) -> str:
     explicit_raise = re.search(r"(?:투자\s*유치|투자유치|투자받)", title, flags=re.IGNORECASE)
     if explicit_raise:
         before_action = title[: explicit_raise.start()]
+        before_action = re.split(
+            r"(?:…|⋯|\.{3})",
+            before_action,
+        )[-1]
         comma_match = re.search(
             r"(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,30})[\"'‘’“”]*\s*[,，][^,，]{0,100}$",
             before_action,
