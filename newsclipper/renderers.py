@@ -3038,7 +3038,18 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
     if item.item.origin == "dart":
         text = f"{item.item.title} {item.item.raw_snippet}".lower()
     else:
+        # Public status badges must be supported by the current headline.
+        # Search snippets can recap another company's bid stage and previously
+        # turned a generic sale article into a false ``본입찰`` update.
         text = current_event_evidence_text(item.item).lower()
+    if item.item.origin == "dart" and any(
+        term in title for term in ("영업양수결정", "사업양수결정")
+    ):
+        return "사업 양수"
+    if item.item.origin == "dart" and any(
+        term in title for term in ("영업양도결정", "사업양도결정")
+    ):
+        return "사업 양도"
     if is_fund_closing_context(item.item.title):
         if "인수" in title and any(term in title for term in ("투입", "활용", "재원")):
             return "인수 재원 확보"
@@ -3227,17 +3238,18 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
         text,
     ):
         return "지분 인수"
-    for label, terms in status_terms:
-        if label == "무산·철회" and item.deal_status not in {
-            "",
-            "unknown",
-            "failed",
-        }:
-            continue
-        if tentative_milestone and label in tentative_labels:
-            continue
-        if any(term in text for term in terms):
-            return label
+    if item.item.origin == "dart":
+        for label, terms in status_terms:
+            if label == "무산·철회" and item.deal_status not in {
+                "",
+                "unknown",
+                "failed",
+            }:
+                continue
+            if tentative_milestone and label in tentative_labels:
+                continue
+            if any(term in text for term in terms):
+                return label
     if item.stage == "딜 무산/후속":
         return "무산·철회"
     if item.stage == "진행 중 딜/매각설":

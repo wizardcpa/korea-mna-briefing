@@ -306,6 +306,20 @@ STOPWORDS = {
     "금일",
     "당일",
     "전일",
+    "연내",
+    "연중",
+    "상반기",
+    "하반기",
+    "안팎",
+    "받은",
+    "지원",
+    "모두",
+    "편입해",
+    "포함한",
+    "가격과",
+    "기업인",
+    "소수주주",
+    "기술로",
     "스팩",
     "설립되",
     "들어오",
@@ -722,7 +736,20 @@ def _transaction_milestone_kinds(text: str) -> set[str]:
 
 
 def _from_title(title: str) -> list[str]:
+    title = re.sub(
+        r"^\s*(?:美|英|日|中|獨|佛|加|豪|印)\s*",
+        "",
+        title,
+    )
     candidates: list[str] = []
+
+    sector_led_subject = re.match(
+        rf"^(?:LCC|저가항공)\s+({COMPANY_CORE})(?=\s*[,，])",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if sector_led_subject:
+        candidates.append(sector_led_subject.group(1))
 
     rhetorical_subject = re.match(
         rf"^(?:기로에\s+선|갈림길에\s+선|시험대에\s+선)\s+"
@@ -855,6 +882,9 @@ def _from_title(title: str) -> list[str]:
     # 거래 행동 바로 앞의 주체/대상을 수집한다. 일반 문장의 모든
     # 은·는·이·가를 잡던 과거 패턴은 의도적으로 사용하지 않는다.
     patterns = [
+        r"([가-힣A-Za-z0-9&.+㈜-]{2,40}"
+        r"(?:카드|은행|증권|보험|금융|홀딩스|그룹|캐피탈|캐피털|"
+        r"파트너스|전자|산업|테크))\s+M&A(?=\s*[,，:]|\s)",
         rf"({COMPANY_NAME})\s+(?:m&a\s+)?매물로",
         rf"({COMPANY_NAME})(?=(?:의|가|이|은|는|에|에게)\s+)(?:의|가|이|은|는|에|에게)\s+"
         r"(?:보통주\s+|주식\s+|지분\s+)?공개매수",
@@ -876,6 +906,8 @@ def _from_title(title: str) -> list[str]:
         rf"({COMPANY_NAME})\s+합병",
         rf"(?:^|[,，…])\s*({COMPANY_NAME})\s+(?:투자\s*유치|투자유치)",
         rf"({COMPANY_NAME})\s+\d[\d,.가-힣%]*\s+(?:투자\s*유치|투자유치)",
+        rf"({COMPANY_NAME})\s+\d[\d,.]*\s*(?:조|억|만)?\s*원?\s*"
+        r"(?:안팎|대|가량|규모)?\s+(?:인수|매입|매각|양도|취득|처분)",
         rf"({COMPANY_NAME})\s+\d[\d,.가-힣]*?(?:에|으로)?\s+(?:인수|매입)",
         rf"({COMPANY_NAME})\s+(?:주식|지분)\s+\d[\d,.가-힣%]*\s+(?:취득|인수|매각|양도|처분)",
     ]
@@ -1013,6 +1045,14 @@ def clean_company_candidate(raw: str) -> str:
     if "⋯" in value:
         value = value.rsplit("⋯", 1)[-1]
     value = value.replace("주식회사 ", "").replace("㈜", "").replace("(주)", "").strip()
+    # Country badges are editorial prefixes, not part of a company name.
+    # They are often attached without whitespace (``美아폴로``), which used
+    # to make otherwise identical cross-border headlines produce two events.
+    value = re.sub(
+        r"^(?:美|英|日|中|獨|佛|加|豪|印)\s*(?=[가-힣A-Za-z0-9&.]{2,})",
+        "",
+        value,
+    ).strip()
     # Entity extractors sometimes retain a descriptive role plus its Korean
     # particle before the actual legal name, for example
     # ``사모펀드인 하빈저 스포츠 파트너스``.  Strip only standalone role

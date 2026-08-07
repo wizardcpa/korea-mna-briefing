@@ -586,11 +586,33 @@ SECTOR_ENTITY_HINTS = {
         "그린리소스",
         "다시물결",
         "유림테크",
+        "대양금속",
     ],
     "바이오/헬스케어": [
         "메디큐스타",
         "이노보테라퓨틱스",
         "일양약품",
+        "오너브",
+        "한의약",
+        "한약",
+    ],
+    "소비재/유통": [
+        "공차",
+        "밀크티",
+    ],
+    "부동산/물류": [
+        "이지젯",
+        "저가항공",
+        "lcc",
+        "항공사",
+    ],
+    "테크/AI/SW": [
+        "sk실트론",
+    ],
+    "금융/핀테크": [
+        "수협은행",
+        "수협銀",
+        "상상인증권",
     ],
 }
 CONCRETE_DEAL_AMOUNT_RE = re.compile(
@@ -756,9 +778,19 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         sector = sector_hint
         sector_tags = [sector_hint]
     risk_tags = _matched_keywords(text, queries_config.get("risk_keywords", []))
+    taxonomy = infer_editorial_taxonomy(item, stage)
+    if (
+        taxonomy.event_type == EVENT_STARTUP_FUNDING
+        and stage == GOVERNANCE_STAGE
+    ):
+        # A funding article can mention an owner's background, but the current
+        # event remains the financing round. This also repairs truncated feed
+        # titles when the transaction phrase survives only in the raw snippet.
+        stage = STARTUP_VC_STAGE
+        stage_tags = ["투자 유치"]
+        taxonomy = infer_editorial_taxonomy(item, stage)
     score = _score_item(item, stage, risk_tags)
     confidence = _confidence(item, stage, risk_tags)
-    taxonomy = infer_editorial_taxonomy(item, stage)
     if taxonomy.event_type == EVENT_NON_DEAL:
         score = 0
         confidence = "낮음"
@@ -852,6 +884,8 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if _is_profile_or_post_transaction_analysis_noise(title):
         return False
+    if _is_editorial_series_without_current_transaction(title):
+        return False
     if _is_repackaged_historical_transaction(item, classified):
         return False
     if _is_current_transaction_litigation_outcome(title):
@@ -930,6 +964,10 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         # rest of the headline must not erase the underlying transaction; it
         # is rendered as a rumor, never as a signed agreement.
         if _is_specific_contract_rumor_headline(title):
+            return True
+        if _is_named_transaction_rumor_headline(title):
+            return True
+        if _is_explicit_named_stake_sale_headline(title):
             return True
         if is_non_deal_transaction_content(title, item.raw_snippet):
             return False
@@ -1021,6 +1059,7 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
         _is_non_ma_facility_or_operator_selection(title, text)
         or _is_non_equity_debt_transaction(title)
         or _is_profile_or_post_transaction_analysis_noise(title)
+        or _is_editorial_series_without_current_transaction(title)
     ):
         return DEFAULT_STAGE, []
     if is_specific_startup_funding_event(title, snippet):
@@ -1186,6 +1225,16 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     if _is_take_private_tender_offer(text):
         return "확정 딜/공시", ["공개매수"]
 
+    # A title-level acquisition or sale rumor is the current event. A
+    # governance ambition in the same headline is supporting rationale and
+    # must not turn one transaction cluster into mixed M&A/governance types.
+    if re.search(
+        r"(?:인수|매각|합병)\s*설(?:\s|['\"‘’“”]|$)",
+        title,
+        flags=re.IGNORECASE,
+    ):
+        return "진행 중 딜/매각설", ["거래설"]
+
     if is_concrete_corporate_governance_event(title, snippet):
         return GOVERNANCE_STAGE, ["지배구조 변화"]
     if (
@@ -1294,6 +1343,13 @@ def _keyword_in_text(text: str, keyword: str) -> bool:
     # substring matching turns EVCM and ordinary English words into deals.
     if re.fullmatch(r"[a-z0-9]{1,4}", needle):
         return bool(re.search(rf"(?<![a-z0-9]){re.escape(needle)}(?![a-z0-9])", lowered))
+    if needle == "오너":
+        return bool(
+            re.search(
+                r"오너(?=$|[^가-힣a-z0-9]|일가|경영|가문|리스크|십|승계|[234]세)",
+                lowered,
+            )
+        )
     return needle in lowered
 
 
@@ -1809,7 +1865,7 @@ def _has_governance_signal(item: ClassifiedItem, text: str) -> bool:
         return False
     return (
         concrete_action
-        or any(term in headline for term in GOVERNANCE_TERMS)
+        or any(_keyword_in_text(headline, term) for term in GOVERNANCE_TERMS)
     )
 
 
@@ -2499,6 +2555,30 @@ def _is_profile_or_post_transaction_analysis_noise(title: str) -> bool:
         return True
 
     return False
+
+
+def _is_editorial_series_without_current_transaction(title: str) -> bool:
+    """Exclude numbered feature-series headlines that only recap an old deal."""
+
+    if not re.match(
+        r"^\s*\[[^\]]+\]\s*(?:[①-⑳]|\d+[.)])",
+        title,
+    ):
+        return False
+    stripped = re.sub(r"^\s*\[[^\]]+\]\s*", "", title)
+    stripped = re.sub(r"^(?:[①-⑳]|\d+[.)])\s*", "", stripped)
+    return not bool(
+        re.search(
+            r"(?:인수|매각|합병|공개매수|주식양수도|영업양수|영업양도)"
+            r".{0,20}(?:결정|계약|체결|추진|착수|입찰|협상|완료|종결|"
+            r"승인|신청|철회|취소|무산|매각|인수)"
+            r"|(?:결정|계약|체결|추진|착수|입찰|협상|완료|종결|승인|"
+            r"신청|철회|취소|무산).{0,20}"
+            r"(?:인수|매각|합병|공개매수|주식양수도|영업양수|영업양도)",
+            stripped,
+            flags=re.IGNORECASE,
+        )
+    )
 
 
 def _is_secondary_share_sale_analysis_noise(title: str) -> bool:
@@ -4090,6 +4170,31 @@ def _is_post_transaction_accounting_commentary_noise(title: str) -> bool:
     )
 
 
+def _is_named_transaction_rumor_headline(title: str) -> bool:
+    stripped = re.sub(r"^\s*(?:\[[^\]]+\]\s*)+", "", title)
+    return bool(
+        re.search(
+            r"^[^,，]{2,50}\s*[,，].{2,80}"
+            r"(?:인수|매각|합병)\s*설(?:\s|['\"‘’“”]|$)",
+            stripped,
+            flags=re.IGNORECASE,
+        )
+    )
+
+
+def _is_explicit_named_stake_sale_headline(title: str) -> bool:
+    return bool(
+        re.search(
+            r"(?:최대주주\s+)?지분(?:율)?\s*"
+            r"\d{1,3}(?:\.\d+)?\s*%?.{0,24}"
+            r"[가-힣A-Za-z0-9&.㈜-]{2,40}(?:에|에게)\s*"
+            r"(?:매각|양도|처분)",
+            title,
+            flags=re.IGNORECASE,
+        )
+    )
+
+
 def _is_acquisition_financing_commentary_noise(title: str) -> bool:
     lowered = title.lower()
     if "인수금융" not in lowered:
@@ -4125,6 +4230,9 @@ def _is_acquisition_financing_commentary_noise(title: str) -> bool:
         "이자 부담",
         "재무 부담",
         "먹구름",
+        "이자",
+        "현금창출력",
+        "버팀목",
     ]
     return any(term in lowered for term in commentary_terms + post_financing_terms)
 

@@ -133,6 +133,30 @@ LEGACY_EVENT_IDS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
         "event:ownership-transfer:7개월",
         "event:ownership-transfer:sk실트론",
     ),
+    "event:alias:롯데카드매각|acquisition": (
+        "event:ownership-transfer:롯데카드",
+        "event:ownership-transfer:연내",
+    ),
+    "event:alias:공차매각|acquisition": (
+        "event:ownership-transfer:공차",
+        "event:ownership-transfer:ta어소시에이츠",
+        "event:deal:ta어소시에이츠|베인캐피털|acquisition",
+        "event:deal:공차|베인캐피탈|acquisition",
+        "event:article:59457f3cdcec07de4eb168d9",
+    ),
+    "event:alias:아폴로이지젯|acquisition": (
+        "event:ownership-transfer:아폴로",
+        "event:article:02d5c71f81aa98d1252c2e4a",
+    ),
+    "event:alias:수협상상인증권|acquisition": (
+        "event:ownership-transfer:상상인증권",
+        "event:ownership-transfer:안팎",
+    ),
+    "event:funding:오너브:round:series-a": (
+        "event:article:fc4613ac9cd5386660b5e0cb",
+        "event:article:aa11c12ff3824e53a4e9d2d2",
+        "event:funding:조제오너브:amount:krw:62억",
+    ),
     "event:alias:cj제일제당전분당매각|acquisition": (
         "event:article:cf67646c97c44b9f80ff0476",
         "event:ownership-transfer:분할",
@@ -251,6 +275,13 @@ LEGACY_SENT_FACTS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
     # intentionally absent so it can never become a transaction stake fact.
     "event:deal:한진칼|호반|strategic-stake": (
         "stake-ratio:20.15",
+    ),
+    # Both the 62억원 amount and Series A label were visible across the two
+    # split Onerve cards sent on 2026-08-07. Recombining them must not create a
+    # synthetic update the following morning.
+    "event:funding:오너브:round:series-a": (
+        "amount:krw:62억",
+        "round:series-a",
     ),
 }
 
