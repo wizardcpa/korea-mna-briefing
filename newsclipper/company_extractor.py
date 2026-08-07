@@ -496,6 +496,8 @@ STOPWORDS = {
     "안냐",
     "아냐",
     "아닌",
+    "애초",
+    "적대적",
 }
 
 STRONG_COMPANY_ENDING_RE = re.compile(
