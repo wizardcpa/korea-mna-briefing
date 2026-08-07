@@ -355,11 +355,10 @@ class August05EditorialRedesignTest(unittest.TestCase):
         self.assertNotIn("amount:krw:30억", facts)
         self.assertFalse(any(fact.startswith("price:") for fact in facts), facts)
 
-    def test_commentary_and_market_reactions_are_filtered(self) -> None:
+    def test_commentary_is_filtered_but_measured_legal_effect_is_kept(self) -> None:
         titles = [
             "빗썸, 2028년 IPO 정조준…복잡한 지배구조 '투명성 시험대'",
             "본느, 3거래일 연속 상한가…최대주주 변경 기대",
-            "개정 상법 시행 후 배당 실시 기업 86곳에서 127곳으로 48% 늘었다",
             "정부 '저점 승계' 차단…복잡해지는 제약바이오 상속·증여 전략",
             '"80억 투자 유치 후 지분 0원"…군자농원·사모펀드, 무상감자 분쟁',
             "크라시앙, 80억대 지분 인수 이후 지난해 매출 250억원 기록",
@@ -370,6 +369,12 @@ class August05EditorialRedesignTest(unittest.TestCase):
             all(not is_relevant(item.item, item) for item in items),
             [(item.item.title, item.event_type, item.story_role) for item in items],
         )
+
+        measured_effect = _classified(
+            "개정 상법 시행 후 배당 실시 기업 86곳에서 127곳으로 48% 늘었다",
+            index=139,
+        )
+        self.assertTrue(is_relevant(measured_effect.item, measured_effect))
 
     def test_latest_regulatory_review_replaces_stale_approval(self) -> None:
         approved = _classified(

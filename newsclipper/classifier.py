@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from datetime import date, datetime, timedelta, timezone
 
-from newsclipper.company_extractor import attach_companies
+from newsclipper.company_extractor import attach_companies, extract_companies
 from newsclipper.dart_reports import (
     is_supporting_financial_report,
     is_transaction_cancellation_report,
@@ -913,6 +913,8 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     if _is_distress_without_active_sale(title):
         return False
     if _is_generic_ma_strategy_noise(title):
+        return False
+    if _is_low_signal_transaction_analysis(title):
         return False
     if _is_generic_post_deal_analysis_noise(title):
         return False
@@ -1853,9 +1855,7 @@ def _has_governance_signal(item: ClassifiedItem, text: str) -> bool:
         return False
     if legal_milestone:
         return True
-    companies = item.item.metadata.get("companies") or []
-    if isinstance(companies, str):
-        companies = [companies]
+    companies = extract_companies(item.item)
     meaningful_companies = [
         str(company)
         for company in companies
@@ -3879,12 +3879,8 @@ def _is_governance_policy_impact_noise(title: str) -> bool:
     """Exclude commentary about a policy's effects without a new milestone."""
 
     lowered = title.lower()
-    if (
-        any(term in lowered for term in ("상법", "자본시장법"))
-        and any(term in lowered for term in ("시행 후", "시행 첫해"))
-        and any(term in lowered for term in ("배당", "증가", "늘었", "%"))
-    ):
-        return True
+    if is_material_legal_reform_event(title):
+        return False
 
     if not any(
         term in lowered
@@ -3919,6 +3915,49 @@ def _is_governance_policy_impact_noise(title: str) -> bool:
         "영향은",
     )
     return any(term in lowered for term in commentary_terms)
+
+
+def _is_low_signal_transaction_analysis(title: str) -> bool:
+    """Reject transaction wording used only as an earnings or outlook hook."""
+
+    lowered = title.lower()
+    if not any(
+        term in lowered
+        for term in ("인수", "매각", "합병", "기업결합", "경영권")
+    ):
+        return False
+    concrete_milestones = (
+        "계약 체결",
+        "본계약",
+        "거래 종결",
+        "인수 완료",
+        "매각 완료",
+        "합병 완료",
+        "매각 결정",
+        "인수 결정",
+        "합병 결정",
+        "본입찰",
+        "예비입찰",
+        "우선협상대상자",
+        "실사 착수",
+        "심사 착수",
+        "심사 개시",
+        "신고 접수",
+        "승인 결정",
+        "조건부 승인",
+        "기업결합 불허",
+    )
+    if any(term in lowered for term in concrete_milestones):
+        return False
+    earnings_outlook = (
+        any(term in lowered for term in ("실적", "매출", "영업익", "주가"))
+        and any(term in lowered for term in ("분수령", "변수", "관건", "전망"))
+    )
+    regulatory_commentary = (
+        "기업결합" in lowered
+        and any(term in lowered for term in ("셈법", "숙제", "과제", "복잡"))
+    )
+    return earnings_outlook or regulatory_commentary
 
 
 def _is_post_funding_dispute_noise(title: str) -> bool:

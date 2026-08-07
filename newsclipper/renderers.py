@@ -62,6 +62,7 @@ from newsclipper.taxonomy import (
     effective_geography,
     effective_story_role,
     is_hypothetical_regulatory_analysis,
+    is_material_legal_reform_impact,
     is_tentative_transaction_milestone,
 )
 
@@ -815,16 +816,25 @@ def _telegram_item_lines(
     related_companies: list[str] | None = None,
     geography_override: str | None = None,
     stage_label_override: str | None = None,
+    amount_override: str | None = None,
+    sector_override: str | None = None,
+    deal_status_override: str | None = None,
 ) -> list[str]:
     meta_parts = _telegram_stage_parts(
         item,
         geography_override=geography_override,
+        deal_status_override=deal_status_override,
     )
-    amount = _transaction_amount(item)
+    amount = (
+        _transaction_amount(item)
+        if amount_override is None
+        else amount_override
+    )
+    sector = item.sector if sector_override is None else sector_override
     if related_companies is None:
         related_companies = _telegram_related_companies(item)
-    if item.sector != "기타":
-        meta_parts.append(item.sector)
+    if sector != "기타":
+        meta_parts.append(sector)
     if amount:
         meta_parts.append(amount)
     if related_companies:
@@ -891,6 +901,15 @@ def _telegram_cluster_lines(
         # when another report in the same event states it explicitly.
         if "승계" in governance_labels:
             stage_label_override = "승계"
+    if effective_event_type(primary) == EVENT_STARTUP_FUNDING:
+        stage_label_override = _cluster_funding_label(cluster, primary)
+    supporting_filing_profile = _cluster_supporting_filing_profile(
+        cluster,
+        primary,
+    )
+    deal_status_override = None
+    if supporting_filing_profile is not None:
+        stage_label_override, deal_status_override = supporting_filing_profile
     lines = _telegram_item_lines(
         primary,
         idx=idx,
@@ -900,6 +919,9 @@ def _telegram_cluster_lines(
         related_companies=_telegram_cluster_related_companies(cluster),
         geography_override=_cluster_geography(cluster),
         stage_label_override=stage_label_override,
+        amount_override=_cluster_transaction_amount(cluster, primary),
+        sector_override=_cluster_sector(cluster, primary),
+        deal_status_override=deal_status_override,
     )
     if len(cluster.items) <= 1:
         return lines
@@ -985,6 +1007,134 @@ def _telegram_cluster_lines(
     return lines
 
 
+def _cluster_funding_label(
+    cluster: IssueCluster,
+    primary: ClassifiedItem,
+) -> str:
+    round_facts = {
+        fact
+        for fact in material_event_facts(cluster)
+        if fact.startswith("round:")
+    }
+    if len(round_facts) != 1:
+        return _startup_investment_label(primary)
+    label = {
+        "round:seed": "시드",
+        "round:pre-a": "프리 A",
+        "round:series-a": "시리즈 A",
+        "round:series-b": "시리즈 B",
+        "round:series-c": "시리즈 C",
+        "round:series-d": "시리즈 D",
+        "round:series-e": "시리즈 E",
+        "round:pre-ipo": "프리IPO",
+    }.get(next(iter(round_facts)))
+    if not label:
+        return _startup_investment_label(primary)
+    matching_labels = [
+        _startup_investment_label(item)
+        for item in cluster.items
+        if next(iter(round_facts)) in material_event_facts([item])
+    ]
+    base_labels = {
+        value.removesuffix(" 추진")
+        for value in matching_labels
+    }
+    if len(base_labels) == 1:
+        # ``round:series-b`` intentionally remains stable across sources, but
+        # a single explicit ``프리 시리즈B`` report should keep that more
+        # precise public label instead of being flattened to ``시리즈 B``.
+        label = next(iter(base_labels))
+    if matching_labels and all(value.endswith(" 추진") for value in matching_labels):
+        return f"{label} 추진"
+    return label
+
+
+def _cluster_transaction_amount(
+    cluster: IssueCluster,
+    primary: ClassifiedItem,
+) -> str:
+    primary_amount = _transaction_amount(primary)
+    amounts = [
+        amount
+        for item in cluster.items
+        if (amount := _transaction_amount(item))
+    ]
+    if not amounts:
+        return ""
+    profiles = [_cluster_amount_profile(amount) for amount in amounts]
+    values = {value for _category, value in profiles}
+    categories = {
+        category
+        for category, _value in profiles
+        if category != "plain"
+    }
+    if len(values) != 1 or len(categories) > 1:
+        return ""
+    if primary_amount:
+        return primary_amount
+    preferred_category = next(iter(categories), "plain")
+    return next(
+        amount
+        for amount, (category, _value) in zip(amounts, profiles)
+        if category == preferred_category
+    )
+
+
+def _cluster_amount_profile(amount: str) -> tuple[str, str]:
+    prefixes = (
+        ("기업가치", "valuation"),
+        ("펀드 결성액", "fund-size"),
+        ("투자액", "investment"),
+        ("거래액", "transaction"),
+    )
+    normalized = str(amount or "").strip()
+    category = "plain"
+    for prefix, label in prefixes:
+        if normalized.startswith(prefix):
+            normalized = normalized[len(prefix) :].strip()
+            category = label
+            break
+    value = re.sub(r"[\s,]+", "", normalized.lower())
+    return category, value
+
+
+def _cluster_sector(
+    cluster: IssueCluster,
+    primary: ClassifiedItem,
+) -> str:
+    if primary.sector != "기타":
+        return primary.sector
+    sectors = {item.sector for item in cluster.items if item.sector != "기타"}
+    return next(iter(sectors)) if len(sectors) == 1 else primary.sector
+
+
+def _cluster_supporting_filing_profile(
+    cluster: IssueCluster,
+    primary: ClassifiedItem,
+) -> tuple[str, str] | None:
+    if primary.item.origin == "dart" or effective_event_type(primary) != EVENT_MNA:
+        return None
+    allowed_labels = {
+        "거래 종결": "completed",
+        "계약 체결": "signed",
+        "경영권 양수도": "announced",
+        "합병 결정": "announced",
+        "지분 인수": "announced",
+        "지분 매각": "announced",
+        "사업 양수": "announced",
+        "사업 양도": "announced",
+        "공개매수": "announced",
+    }
+    profiles = {
+        (label, allowed_labels[label])
+        for item in cluster.items
+        if item.item.origin == "dart"
+        and item.item.metadata.get("supporting_delivery_evidence") is True
+        if (label := _transaction_status_label(item)) in allowed_labels
+    }
+    return next(iter(profiles)) if len(profiles) == 1 else None
+
+
 def _telegram_material_update_extra(
     primary: ClassifiedItem,
     extras: list[ClassifiedItem],
@@ -1040,6 +1190,9 @@ def _telegram_delivered_facts(
     primary = _cluster_primary_item(cluster)
     desired_delta = set(material_fact_delta or ())
     delivered = set(_telegram_visible_item_facts(primary))
+    delivered.update(_telegram_cluster_visible_summary_facts(cluster, primary))
+    if _cluster_supporting_filing_profile(cluster, primary) is not None:
+        delivered.discard("stage:ongoing")
     if (
         primary.item.origin == "dart"
         and _is_dart_correction_title(primary.item.title)
@@ -1110,6 +1263,35 @@ def _telegram_delivered_facts(
     )[:filing_limit]:
         delivered.update(_telegram_link_title_facts(filing))
     return delivered
+
+
+def _telegram_cluster_visible_summary_facts(
+    cluster: IssueCluster,
+    primary: ClassifiedItem,
+) -> set[str]:
+    """Return facts promoted from supporting articles into visible metadata."""
+
+    facts = material_event_facts(cluster)
+    visible: set[str] = set()
+    if effective_event_type(primary) == EVENT_STARTUP_FUNDING:
+        round_facts = {fact for fact in facts if fact.startswith("round:")}
+        if len(round_facts) == 1:
+            visible.update(round_facts)
+    if _cluster_transaction_amount(cluster, primary):
+        visible.update(
+            fact
+            for fact in facts
+            if fact.startswith(("amount:", "price:", "fund-size:"))
+        )
+    filing_profile = _cluster_supporting_filing_profile(cluster, primary)
+    if filing_profile is not None:
+        label, _deal_status = filing_profile
+        visible.add("stage:confirmed")
+        if label == "거래 종결":
+            visible.add("status:completed")
+        elif label == "계약 체결":
+            visible.add("status:contract")
+    return visible
 
 
 def _telegram_delivered_event_aliases(
@@ -1232,6 +1414,8 @@ def _telegram_material_fact_labels(
         "policy-status:confirmed": "제도 확정",
         "policy-status:passed": "법안 통과",
         "policy-status:promulgated": "법령 공포",
+        "policy-status:effective": "법령 시행",
+        "policy-status:impact": "시행 효과",
         "stage:confirmed": "확정",
         "stage:ongoing": "진행 중",
         "control:control_transfer": "경영권 이전",
@@ -2179,6 +2363,7 @@ def _telegram_stage_parts(
     item: ClassifiedItem,
     *,
     geography_override: str | None = None,
+    deal_status_override: str | None = None,
 ) -> list[str]:
     parts: list[str] = []
     # Geography is already expressed by the two public M&A section headings.
@@ -2199,7 +2384,8 @@ def _telegram_stage_parts(
             if rumor_context:
                 parts.append(rumor_context)
             return parts
-        is_preliminary = item.deal_status in {
+        deal_status = deal_status_override or item.deal_status
+        is_preliminary = deal_status in {
             "rumor",
             "review",
             "process",
@@ -2328,6 +2514,10 @@ def _governance_status_label(item: ClassifiedItem) -> str:
     if is_tax_reform_policy_title(item.item.title):
         return "세제개편안"
     if any(term in title for term in ["상법", "자본시장법"]):
+        if is_material_legal_reform_impact(item.item.title):
+            return "시행 효과"
+        if "발의" in title:
+            return "법안 발의"
         if any(term in title for term in ["본회의 통과", "국회 통과", "법안 통과"]):
             return "법안 통과"
         if "공포" in title:
@@ -2512,7 +2702,8 @@ def _transaction_amount(item: ClassifiedItem) -> str:
     patterns = [
         KOREAN_WON_AMOUNT_PATTERN.pattern
         + r"(?:대)?(?=\s*(?:에|을|를|으로|규모|투입|투자|유치|"
-        + r"조달|인수|매각|거래|평가|(?:초대형|대형)?\s*m&a|$))",
+        + r"조달|(?:프리\s*)?시드|시리즈|series|인수|매각|거래|평가|"
+        + r"(?:초대형|대형)?\s*m&a|$))",
         (
             r"(?<![\d,])(?P<dollar_eok>\d[\d,]*)\s*억\s*"
             r"(?P<dollar_man>\d[\d,]*)\s*만\s*달러"
@@ -2548,7 +2739,7 @@ def _transaction_amount(item: ClassifiedItem) -> str:
                     EVENT_MINORITY_EQUITY,
                     EVENT_STARTUP_FUNDING,
                 } and re.search(
-                    r"투자\s*유치|투자금|투자액|시리즈|series|프리\s*ipo",
+                    r"투자\s*유치|투자금|투자액|시드|seed|시리즈|series|프리\s*ipo",
                     context,
                     flags=re.IGNORECASE,
                 ):
@@ -2627,7 +2818,7 @@ def _is_material_transaction_amount(
     if event_type in {EVENT_MINORITY_EQUITY, EVENT_STARTUP_FUNDING}:
         return bool(
             re.search(
-                r"투자\s*유치|투자금|투자액|시리즈|series|프리\s*ipo|"
+                r"투자\s*유치|투자금|투자액|시드|seed|시리즈|series|프리\s*ipo|"
                 r"자금\s*조달|펀딩|지분\s*투자",
                 context,
                 flags=re.IGNORECASE,

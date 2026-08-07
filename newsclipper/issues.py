@@ -798,12 +798,14 @@ ALIAS_ACTION_OVERRIDES = {
     "상법개정:자사주": "legal-reform",
     "상법개정:합병비율": "legal-reform",
     "상법개정:다중대표소송": "legal-reform",
+    "상법개정:시행효과:배당": "legal-reform",
     "자본시장법개정:의무공개매수": "legal-reform",
     "자본시장법개정:자사주": "legal-reform",
     "자본시장법개정:합병비율": "legal-reform",
     "자본시장법개정:대량보유보고": "legal-reform",
     "자본시장법개정:공개매수": "legal-reform",
     "자본시장법개정:공시": "legal-reform",
+    "자본시장법개정:시행효과:배당": "legal-reform",
     "이지스두산타워": "acquisition",
     "알에프텍에코볼트합병": "merger",
 }
@@ -3947,7 +3949,7 @@ def _is_material_law_reform_issue(
     law_name: str,
 ) -> bool:
     return (
-        law_name in normalized_title
+        _mentions_law_name(normalized_title, law_name)
         and not any(
             term in normalized_title
             for term in (
@@ -3967,6 +3969,9 @@ def _is_material_law_reform_issue(
                 "의결불발",
                 "의결보류",
                 "의결연기",
+                "발의예정",
+                "발의계획",
+                "발의추진",
             )
         )
         and any(
@@ -3983,9 +3988,16 @@ def _is_material_law_reform_issue(
                 "시행령확정",
                 "공포",
                 "시행",
+                "발의",
             )
         )
     )
+
+
+def _mentions_law_name(normalized_title: str, law_name: str) -> bool:
+    if law_name == "상법":
+        return "상법" in normalized_title.replace("자본시장법", "")
+    return law_name in normalized_title
 
 
 LAW_REFORM_SUBJECT_TERMS: dict[
@@ -4021,6 +4033,16 @@ def _material_law_reform_alias(
 ) -> str:
     """Return a subject-scoped alias, never a law-wide permanent identity."""
 
+    if (
+        _mentions_law_name(normalized_title, law_name)
+        and any(term in normalized_title for term in ("시행후", "시행첫해"))
+        and "배당" in normalized_title
+        and (
+            re.search(r"\d", normalized_title)
+            or any(term in normalized_title for term in ("증가", "감소", "늘었", "줄었"))
+        )
+    ):
+        return f"{law_name}개정:시행효과:배당"
     if not _is_material_law_reform_issue(normalized_title, law_name):
         return ""
     for subject, terms in LAW_REFORM_SUBJECT_TERMS.get(law_name, ()):

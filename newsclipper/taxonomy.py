@@ -1881,12 +1881,42 @@ def is_specific_ipo_event(title: str, snippet: str = "") -> bool:
     )
 
 
+def is_material_legal_reform_impact(title: str) -> bool:
+    """Return whether a corporate-law article reports measurable effects."""
+
+    headline = _compact(title).lower()
+    if not any(term in headline for term in ("상법", "자본시장법")):
+        return False
+    if not any(term in headline for term in ("시행 후", "시행 첫해")):
+        return False
+    if not any(
+        term in headline
+        for term in (
+            "배당",
+            "주주총회",
+            "전자주총",
+            "이사회",
+            "자사주",
+            "감사위원",
+            "집중투표",
+        )
+    ):
+        return False
+    return bool(
+        re.search(r"\d+(?:\.\d+)?\s*%", headline)
+        or re.search(r"\d[\d,]*\s*(?:곳|건|개사|개 기업)", headline)
+        or any(term in headline for term in ("증가", "감소", "늘었", "줄었"))
+    )
+
+
 def is_material_legal_reform_event(title: str, snippet: str = "") -> bool:
     """Return true only for a concrete Korean corporate-law milestone."""
 
     headline = _compact(title).lower()
     if not any(term in headline for term in ("상법", "자본시장법")):
         return False
+    if is_material_legal_reform_impact(title):
+        return True
     if any(term in headline for term in ("시행 후", "시행 첫해")):
         return False
     if any(
@@ -1910,6 +1940,7 @@ def is_material_legal_reform_event(title: str, snippet: str = "") -> bool:
         r"난항|불투명|임박|초읽기|목표|추진)",
         r"(?:가능성|전망|관측|예상|무산|불발|보류|연기|계류|난항|"
         r"불투명).{0,12}(?:통과|의결|확정|공포|시행)",
+        r"발의.{0,12}(?:예정|계획|추진|가능성|전망|검토)",
     )
     if any(re.search(pattern, headline) for pattern in uncertain_milestone_patterns):
         return False
@@ -1924,6 +1955,8 @@ def is_material_legal_reform_event(title: str, snippet: str = "") -> bool:
         r"(?:상법|자본시장법).{0,35}(?:공포|시행(?:된다|됐다|예정)?)",
         r"(?:정부안|국무회의).{0,35}(?:상법|자본시장법)"
         r".{0,20}(?:확정|의결)",
+        r"(?:상법|자본시장법).{0,35}(?:개정안|법안).{0,20}(?:국회\s*)?발의",
+        r"(?:국회\s*)?발의.{0,35}(?:상법|자본시장법).{0,20}(?:개정안|법안)",
     )
     return any(re.search(pattern, headline) for pattern in milestone_patterns)
 

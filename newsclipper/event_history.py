@@ -32,7 +32,10 @@ from newsclipper.issues import (
 )
 from newsclipper.models import Briefing, ClassifiedItem, NewsItem
 from newsclipper.sources.dart import dart_event_family_keys
-from newsclipper.taxonomy import current_event_evidence_text
+from newsclipper.taxonomy import (
+    current_event_evidence_text,
+    is_material_legal_reform_event,
+)
 
 
 LEDGER_VERSION = 1
@@ -50,7 +53,7 @@ FUNDING_AMOUNT_RE = re.compile(
 )
 FUNDING_BARE_WON_RE = re.compile(
     r"(?<!\d)(?P<number>\d+(?:\.\d+)?)\s*(?P<unit>조|억|만)"
-    r"(?=\s*(?:원\s*)?(?:규모\s*)?(?:투자|시리즈|조달))",
+    r"(?=\s*(?:원\s*)?(?:규모\s*)?(?:투자|시드|시리즈|조달))",
     flags=re.IGNORECASE,
 )
 FUNDING_MATERIAL_CONTEXT_RE = re.compile(
@@ -510,6 +513,10 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         event_id.startswith("alias:") and event_id.endswith("|startup-funding")
     )
     is_policy_event = event_id.startswith("policy:tax-reform:")
+    is_legal_reform_event = (
+        event_id.startswith("alias:")
+        and event_id.endswith("|legal-reform")
+    )
     ownership_subject = (
         event_id.removeprefix("event:ownership-transfer:")
         if event_id.startswith("event:ownership-transfer:")
@@ -589,6 +596,11 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         facts.update(_round_facts(transaction_evidence_source))
         if is_policy_event:
             facts.update(_policy_status_facts(headline_text))
+        if is_legal_reform_event or is_material_legal_reform_event(
+            item.title,
+            item.raw_snippet,
+        ):
+            facts.update(_policy_status_facts(item.title))
         if is_fund_closing_context(item.title):
             facts.update(_fund_size_facts(item.title))
         if not is_funding_event:
@@ -630,7 +642,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             # a Series B increase from 70억 to 120억 is still surfaced.
             facts.update(
                 _funding_material_amount_discriminators(
-                    transaction_evidence_text
+                    transaction_evidence_source
                 )
             )
         if item.origin == "dart":
@@ -2678,13 +2690,24 @@ def _fund_size_facts(text: str) -> set[str]:
 
 
 def _policy_status_facts(text: str) -> set[str]:
-    if any(term in text for term in ("국회통과", "본회의통과", "법안통과")):
+    compact = re.sub(r"\s+", "", str(text or "").lower())
+    if (
+        any(term in compact for term in ("상법", "자본시장법"))
+        and any(term in compact for term in ("시행후", "시행첫해"))
+        and any(term in compact for term in ("증가", "감소", "늘었", "줄었", "%"))
+    ):
+        return {"policy-status:impact"}
+    if any(term in compact for term in ("국회통과", "본회의통과", "법안통과")):
         return {"policy-status:passed"}
-    if "공포" in text:
+    if "공포" in compact:
         return {"policy-status:promulgated"}
-    if any(term in text for term in ("국무회의의결", "정부안확정")):
+    if re.search(r"시행(?!령)", compact):
+        return {"policy-status:effective"}
+    if any(term in compact for term in ("국무회의의결", "정부안확정")):
         return {"policy-status:confirmed"}
-    if any(term in text for term in ("세제개편", "세법개정안", "세제개편안")):
+    if "발의" in compact:
+        return {"policy-status:proposal"}
+    if any(term in compact for term in ("세제개편", "세법개정안", "세제개편안")):
         return {"policy-status:proposal"}
     return {"policy-status:reported"}
 

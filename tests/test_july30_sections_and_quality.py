@@ -8,7 +8,11 @@ from pathlib import Path
 
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries
-from newsclipper.event_history import evaluate_event_history, history_event_id
+from newsclipper.event_history import (
+    evaluate_event_history,
+    history_event_id,
+    material_event_facts,
+)
 from newsclipper.issues import (
     IssueCluster,
     cluster_items,
@@ -357,6 +361,7 @@ class July30GovernanceAndQualityTest(unittest.TestCase):
     def test_confirmed_law_and_company_actions_are_kept(self) -> None:
         cases = [
             ("상법 개정안, 국회 본회의 통과", "법안 통과"),
+            ("자본시장법 개정안, 국회 발의", "법안 발의"),
             (
                 "자본시장법 시행령 개정안, 국무회의 의결",
                 "제도 확정",
@@ -376,12 +381,20 @@ class July30GovernanceAndQualityTest(unittest.TestCase):
                     f"[{_label}]",
                     render_telegram(_briefing([classified])),
                 )
+                policy_facts = material_event_facts(
+                    cluster_items([classified])[0]
+                )
+                if "시행령" in title:
+                    self.assertIn("policy-status:confirmed", policy_facts)
+                    self.assertNotIn("policy-status:effective", policy_facts)
+                if "발의" in title:
+                    self.assertIn("policy-status:proposal", policy_facts)
             items.append(classified)
 
         text = render_telegram(_briefing(items))
 
         self.assertEqual(text.count("<b>[지배구조·승계·제도]</b>"), 1)
-        self.assertIn("... 외 2개 이슈", text)
+        self.assertIn("... 외 3개 이슈", text)
 
     def test_unconfirmed_legal_milestones_are_rejected(self) -> None:
         titles = [
@@ -479,7 +492,7 @@ class July30GovernanceAndQualityTest(unittest.TestCase):
     def test_commentary_services_and_personal_inheritance_are_rejected(self) -> None:
         titles = [
             "상법 개정 필요…전문가 제언",
-            "자본시장법 개정안 발의",
+            "자본시장법 개정 필요…전문가 제언",
             "'기업 승계' 1226곳, 우리은행 손 잡았다",
             "[매경이코노미스트] 기업승계는 미래의 문제다",
             "8월 약가개편 앞둔 제약업계…R&D·지배구조 재편 속도",

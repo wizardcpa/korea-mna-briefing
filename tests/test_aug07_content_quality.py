@@ -14,10 +14,10 @@ from newsclipper.event_history import (
 )
 from newsclipper.event_semantics import has_non_transaction_amount_context
 from newsclipper.issues import IssueCluster, cluster_items
-from newsclipper.models import ClassifiedItem, NewsItem
+from newsclipper.models import Briefing, ClassifiedItem, NewsItem
 from newsclipper.pipeline import _merge_same_company_equity_dart_clusters
 from newsclipper.preflight import run_daily_preflight
-from newsclipper.renderers import _transaction_status_label
+from newsclipper.renderers import _transaction_status_label, render_telegram
 from newsclipper.taxonomy import (
     CONTROL_BUSINESS_TRANSFER,
     EVENT_GOVERNANCE,
@@ -51,6 +51,157 @@ def _classified(
 
 
 class August07ContentQualityTest(unittest.TestCase):
+    def test_governance_commentary_is_filtered_without_hiding_legal_reform(self) -> None:
+        generic = _classified(
+            "[단독] 주주활동 강화해 증시 부양 vs 행동주의 펀드 '스텔스 공격' 가능",
+            index=160,
+        )
+        # Old artifacts can carry extractor mistakes in structured metadata.
+        # Relevance must revalidate those values instead of trusting them.
+        generic.item.metadata["companies"] = ["애초", "적대적"]
+        generic.item.metadata["canonical_entities"] = ["애초", "적대적"]
+        introduced = _classified(
+            "이사 충실의무 확대 상법 개정안 국회 발의",
+            index=161,
+        )
+        impact_articles = [
+            _classified(
+                "개정 상법 시행 후 배당 실시 기업 86곳에서 127곳으로 48% 늘었다",
+                index=162,
+            ),
+            _classified(
+                "개정 상법 시행 첫해, 상반기 배당기업 47.7% 증가",
+                index=163,
+            ),
+        ]
+
+        self.assertFalse(is_relevant(generic.item, generic))
+        self.assertNotIn("애초", extract_companies(generic.item))
+        self.assertNotIn("적대적", extract_companies(generic.item))
+        self.assertEqual(introduced.event_type, EVENT_GOVERNANCE)
+        self.assertTrue(is_relevant(introduced.item, introduced))
+        self.assertIn(
+            "[법안 발의]",
+            render_telegram(
+                Briefing(
+                    generated_at=AS_OF.astimezone(timezone.utc),
+                    items=[introduced],
+                    top_items=[],
+                )
+            ),
+        )
+
+        impact_clusters = cluster_items(impact_articles)
+        self.assertTrue(
+            all(is_relevant(item.item, item) for item in impact_articles)
+        )
+        self.assertEqual(len(impact_clusters), 1)
+        self.assertEqual(
+            history_event_id(impact_clusters[0]),
+            "event:alias:상법개정:시행효과:배당|legal-reform",
+        )
+        self.assertIn(
+            "policy-status:impact",
+            material_event_facts(impact_clusters[0]),
+        )
+        impact_text = render_telegram(
+            Briefing(
+                generated_at=AS_OF.astimezone(timezone.utc),
+                items=impact_articles,
+                top_items=[],
+                delivery_clusters=impact_clusters,
+            )
+        )
+        self.assertIn("[시행 효과]", impact_text)
+        self.assertEqual(impact_text.count("원문 보기"), 1)
+
+    def test_lotte_rental_analysis_requires_a_current_milestone(self) -> None:
+        analysis_titles = [
+            "롯데렌탈, 장기렌트가 견인한 호실적…경영권 매각이 주가 분수령",
+            "롯데렌탈 인수 복잡해진 셈법…기업결합 여전한 숙제[마켓인]",
+        ]
+        for index, title in enumerate(analysis_titles, start=170):
+            item = _classified(title, index=index)
+            with self.subTest(title=title):
+                self.assertFalse(is_relevant(item.item, item))
+
+        milestone = _classified(
+            "공정위, 한국앤컴퍼니-롯데렌탈 기업결합 심사 착수",
+            index=172,
+        )
+        self.assertTrue(is_relevant(milestone.item, milestone))
+
+    def test_funding_cluster_promotes_round_amount_and_subject_sector(self) -> None:
+        ownerb = [
+            _classified(
+                "한국한의약진흥원 지원기업 (주)오너브, CES 혁신상 이어 62억원 투자 유치",
+                index=180,
+            ),
+            _classified(
+                "한국한의약진흥원 지원 오너브, 62억규모 시리즈A 투자 유치",
+                index=181,
+            ),
+        ]
+        sixpence = [
+            _classified(
+                "K뷰티 스타트업 6펜스, 카카오벤처스와 아모레에서 시드 투자 유치",
+                index=182,
+            ),
+            _classified(
+                "공짜 시딩 대신 판매 데이터로…6펜스, 20억 시드 투자[마켓인]",
+                index=183,
+            ),
+        ]
+
+        ownerb_cluster = cluster_items(ownerb)
+        ownerb_text = render_telegram(
+            Briefing(
+                generated_at=AS_OF.astimezone(timezone.utc),
+                items=ownerb,
+                top_items=[],
+                delivery_clusters=ownerb_cluster,
+            )
+        )
+        self.assertIn("[시리즈 A]", ownerb_text)
+        self.assertIn("투자액 62억 원", ownerb_text)
+
+        sixpence_cluster = cluster_items(sixpence)
+        sixpence_facts = material_event_facts(sixpence_cluster[0])
+        sixpence_text = render_telegram(
+            Briefing(
+                generated_at=AS_OF.astimezone(timezone.utc),
+                items=sixpence,
+                top_items=[],
+                delivery_clusters=sixpence_cluster,
+            )
+        )
+        self.assertIn("amount:krw:20억", sixpence_facts)
+        self.assertIn("[시드]", sixpence_text)
+        self.assertIn("투자액 20억 원", sixpence_text)
+        self.assertIn("소비재/유통", sixpence_text)
+
+        conflicting = [
+            _classified("클러스터랩, 시드 투자 유치", index=184),
+            _classified("클러스터랩, 20억 시드 투자 유치", index=185),
+            _classified("클러스터랩, 25억 시드 투자 유치", index=186),
+        ]
+        conflicting_text = render_telegram(
+            Briefing(
+                generated_at=AS_OF.astimezone(timezone.utc),
+                items=conflicting,
+                top_items=[],
+                delivery_clusters=[
+                    IssueCluster(
+                        key="synthetic-conflicting-funding",
+                        representative=conflicting[0],
+                        items=conflicting,
+                    )
+                ],
+            )
+        )
+        self.assertNotIn("투자액 20억 원", conflicting_text)
+        self.assertNotIn("투자액 25억 원", conflicting_text)
+
     def test_suhyup_sangsangin_acquisition_survives_governance_wording(self) -> None:
         titles = [
             "수협은행, 상상인증권 인수 추진",
@@ -341,6 +492,27 @@ class August07ContentQualityTest(unittest.TestCase):
         self.assertEqual(len(merged[0].items), 2)
         self.assertIs(merged[0].representative, news)
         self.assertTrue(filing.item.metadata.get("supporting_delivery_evidence"))
+
+        briefing = Briefing(
+            generated_at=AS_OF.astimezone(timezone.utc),
+            items=[news, filing],
+            top_items=[],
+            delivery_clusters=merged,
+        )
+        text = render_telegram(briefing)
+        event_id = history_event_id(merged[0])
+
+        self.assertIn("[지분 인수]", text)
+        self.assertIn("공동지배", text)
+        self.assertNotIn("공동지배 검토", text)
+        self.assertIn(
+            "stage:confirmed",
+            set((briefing.delivered_event_facts or {}).get(event_id, [])),
+        )
+        self.assertNotIn(
+            "stage:ongoing",
+            set((briefing.delivered_event_facts or {}).get(event_id, [])),
+        )
 
     def test_buyer_dart_filing_stays_separate_when_two_news_deals_match(self) -> None:
         first = _classified(
