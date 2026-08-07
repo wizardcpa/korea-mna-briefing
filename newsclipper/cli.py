@@ -5,11 +5,15 @@ import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from newsclipper.delivery_receipt import write_telegram_delivery_receipt
 from newsclipper.env import load_dotenv
 from newsclipper.event_history import record_sent_events
 from newsclipper.pipeline import run_pipeline
 from newsclipper.senders.email_sender import send_email_message
-from newsclipper.senders.telegram import send_telegram_message
+from newsclipper.senders.telegram import (
+    prepare_telegram_messages,
+    send_telegram_message,
+)
 
 KST = timezone(timedelta(hours=9))
 
@@ -27,6 +31,16 @@ def main() -> int:
         help="Persistent cross-day event state for live runs; pass an empty value to disable.",
     )
     parser.add_argument("--send-telegram", action="store_true")
+    parser.add_argument(
+        "--delivery-receipt",
+        default="",
+        help="Write a JSON receipt after a successful Telegram delivery.",
+    )
+    parser.add_argument(
+        "--delivery-receipt-latest",
+        default="",
+        help="Write a pointer to the latest successful delivery receipt.",
+    )
     parser.add_argument("--send-email", action="store_true")
     args = parser.parse_args()
 
@@ -49,7 +63,30 @@ def main() -> int:
         print(f"{name}: {path}")
     if args.send_telegram:
         text = outputs["telegram"].read_text(encoding="utf-8")
-        send_telegram_message(text)
+        sent_messages = prepare_telegram_messages(text)
+        responses = send_telegram_message(text)
+        if args.delivery_receipt:
+            delivered_facts = briefing.delivered_event_facts or {}
+            delivered_event_ids = (
+                briefing.display_event_ids
+                if briefing.display_event_ids is not None
+                else list(delivered_facts)
+            )
+            write_telegram_delivery_receipt(
+                args.delivery_receipt,
+                source_text=text,
+                sent_messages=sent_messages,
+                responses=responses,
+                briefing_date=briefing.generated_at_kst.strftime("%Y-%m-%d"),
+                generated_at=briefing.generated_at,
+                event_ids=delivered_event_ids,
+                delivered_event_facts=delivered_facts,
+                latest_path=(
+                    args.delivery_receipt_latest
+                    if args.delivery_receipt_latest
+                    else None
+                ),
+            )
         if event_ledger_path is not None:
             record_sent_events(briefing, event_ledger_path)
         print("telegram: sent")

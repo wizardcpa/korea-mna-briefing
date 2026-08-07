@@ -38,16 +38,31 @@ def send_telegram_message(text: str, token: str | None = None, chat_id: str | No
         raise RuntimeError("TELEGRAM_BOT_TOKEN must be the full token in 'bot_id:secret' format, not just the bot id.")
 
     responses = []
-    chunks = _split_message(text)
-    for index, chunk in enumerate(chunks, 1):
-        if len(chunks) > 1:
-            chunk = f"[{index}/{len(chunks)}]\n{chunk}"
-        if _visible_utf16_length(chunk) > MAX_MESSAGE_LENGTH:
+    for message in prepare_telegram_messages(text):
+        if visible_utf16_length(message) > MAX_MESSAGE_LENGTH:
             raise RuntimeError("Telegram message chunk exceeds the configured safety limit.")
-        if not _html_is_balanced(chunk):
+        if not _html_is_balanced(message):
             raise RuntimeError("Telegram message chunk contains unbalanced HTML.")
-        responses.append(_send_one_message(chunk, bot_token, target_chat_id))
+        responses.append(_send_one_message(message, bot_token, target_chat_id))
     return responses
+
+
+def prepare_telegram_messages(text: str) -> list[str]:
+    """Return the exact payload text sent for each Telegram message."""
+
+    chunks = _split_message(text)
+    if len(chunks) <= 1:
+        return chunks
+    return [
+        f"[{index}/{len(chunks)}]\n{chunk}"
+        for index, chunk in enumerate(chunks, 1)
+    ]
+
+
+def visible_utf16_length(text: str) -> int:
+    """Return Telegram's visible UTF-16 length for receipt verification."""
+
+    return _visible_utf16_length(text)
 
 
 def _send_one_message(text: str, bot_token: str, target_chat_id: str) -> dict:
