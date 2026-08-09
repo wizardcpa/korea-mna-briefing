@@ -1,0 +1,195 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-08-10:31340813992",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-08-10",
+  "generated_at": "2026-08-09T23:00:46.785396+00:00",
+  "sent_at": "2026-08-09T23:06:20+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "31340813992",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "1e0afca03dcd0a4320862c8bac3fff32e53b24d6",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/31340813992"
+  },
+  "artifact": {
+    "name": "ma-briefing-31340813992",
+    "telegram_path": "2026-08-10/telegram.txt",
+    "briefing_json_path": "2026-08-10/briefing.json"
+  },
+  "source_message": {
+    "sha256": "1273004e1a6f39fd520a8df416e5fa4b33015291da6e091a06ab1efe78d865e0",
+    "utf8_bytes": 7503,
+    "visible_utf16_length": 2074
+  },
+  "briefing": {
+    "card_count": 23,
+    "event_ids": [
+      "event:alias:kdb생명|acquisition",
+      "event:ownership-transfer:s&i",
+      "event:alias:수협상상인증권|acquisition",
+      "event:ownership-transfer:한화오션",
+      "event:ownership-transfer:대양금속",
+      "event:alias:한화생명애큐온|acquisition",
+      "event:deal:kdb생명|한화|acquisition",
+      "event:deal:키움증권|한투pe|acquisition",
+      "event:ownership-transfer:수협은행",
+      "event:alias:롯데손보매각|acquisition",
+      "event:alias:골프존홀딩스공개매수|take-private",
+      "event:ownership-transfer:sk하닉",
+      "event:ownership-transfer:sk하이닉스",
+      "event:ownership-transfer:충칭공장",
+      "event:deal:신기술케이에듀조합|이엠앤아이|acquisition",
+      "event:deal:hlb글로벌|에이치엘비글로벌|merger",
+      "event:article:9f7a8e7a42e3ac88dce0c4a6",
+      "event:article:3b12e8d0e9bae16d78431009",
+      "event:deal:nh투자증권|포스코인터내셔널poscointernationalcorporation|acquisition",
+      "event:funding:피아스페이스:round:series-a",
+      "event:funding:블루엘리펀트:amount:krw:1000억",
+      "event:funding:블래스트",
+      "event:article:5b239b0ddc8f470cb639c3a6"
+    ],
+    "delivered_event_facts": {
+      "event:alias:kdb생명|acquisition": [
+        "price:5000억원",
+        "stage:ongoing",
+        "status:binding-bid"
+      ],
+      "event:ownership-transfer:s&i": [
+        "price:1조원",
+        "stage:ongoing"
+      ],
+      "event:alias:수협상상인증권|acquisition": [
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:한화오션": [
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:대양금속": [
+        "control:joint_control",
+        "party:dym파트너스",
+        "stage:ongoing"
+      ],
+      "event:alias:한화생명애큐온|acquisition": [
+        "control:control_transfer",
+        "stage:ongoing"
+      ],
+      "event:deal:kdb생명|한화|acquisition": [
+        "stage:ongoing"
+      ],
+      "event:deal:키움증권|한투pe|acquisition": [
+        "control:control_transfer",
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:수협은행": [
+        "party:상상인",
+        "stage:ongoing"
+      ],
+      "event:alias:롯데손보매각|acquisition": [
+        "status:failed"
+      ],
+      "event:alias:골프존홀딩스공개매수|take-private": [
+        "control:control_transfer",
+        "price:1037억원",
+        "stage:confirmed",
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:sk하닉": [
+        "price:4조원",
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:sk하이닉스": [
+        "price:4조원",
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:충칭공장": [
+        "party:sk하이닉스",
+        "price:30억원",
+        "stage:ongoing"
+      ],
+      "event:deal:신기술케이에듀조합|이엠앤아이|acquisition": [
+        "condition:control-transfer",
+        "control:control_transfer",
+        "deal-field:contract-date:56e2f54764773ca7960c",
+        "deal-field:holding-ratio:dbc7606e0a6c1901b976",
+        "deal-field:share-count:b9c472e11be58168bbaf",
+        "deal-field:transaction-amount:9a9415530615f4411f0c",
+        "filing:share-transfer-contract",
+        "party:디에스피코퍼레이션외1인",
+        "party:신기술케이에듀조합",
+        "party:이엠앤아이",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:hlb글로벌|에이치엘비글로벌|merger": [
+        "control:control_transfer",
+        "deal-field:effective-date:1778f9f78b7259121030",
+        "deal-field:holding-ratio:1210becf174dfe58a585",
+        "deal-field:share-count:1210becf174dfe58a585",
+        "filing:merger-decision",
+        "party:hlb글로벌",
+        "party:에이치엘비글로벌",
+        "party:퍼플리쉬",
+        "stage:confirmed"
+      ],
+      "event:article:9f7a8e7a42e3ac88dce0c4a6": [
+        "control:business_transfer",
+        "stage:confirmed"
+      ],
+      "event:article:3b12e8d0e9bae16d78431009": [
+        "control:business_transfer",
+        "stage:confirmed"
+      ],
+      "event:deal:nh투자증권|포스코인터내셔널poscointernationalcorporation|acquisition": [
+        "deal-field:closing-date:9b0c4cc15ab1c2a64d1c",
+        "deal-field:holding-ratio:44c0240953973b9141be",
+        "deal-field:share-count:1e4c3c47129d9bf7e5d5",
+        "deal-field:target:84a66de94cc725c8814e",
+        "deal-field:transaction-amount:44cdddc1d1a116bca101",
+        "deal-field:transaction-value:44cdddc1d1a116bca101",
+        "filing:share-acquisition",
+        "party:nh투자증권",
+        "party:포스코인터내셔널poscointernationalcorporation",
+        "stage:confirmed"
+      ],
+      "event:funding:피아스페이스:round:series-a": [
+        "amount:krw:55억",
+        "round:series-a"
+      ],
+      "event:funding:블루엘리펀트:amount:krw:1000억": [
+        "amount:krw:1000억",
+        "amount:krw:750억"
+      ],
+      "event:funding:블래스트": [
+        "status:observed"
+      ],
+      "event:article:5b239b0ddc8f470cb639c3a6": [
+        "condition:control-transfer",
+        "control:control_transfer"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 138,
+        "telegram_sent_at": "2026-08-09T23:06:20+00:00",
+        "sha256": "1273004e1a6f39fd520a8df416e5fa4b33015291da6e091a06ab1efe78d865e0",
+        "utf8_bytes": 7503,
+        "visible_utf16_length": 2074,
+        "text": "M&amp;A 브리핑 · 2026.08.10 08:00 기준\n\n<b>[국내 M&amp;A 핵심]</b>\n1. [업데이트·본입찰] KDB생명 매각 본입찰, 한화·흥국·한투 참여…삼성생명 불참\n- 금융/핀테크 | <a href=\"http://www.whitepaper.co.kr/news/articleView.html?idxno=265484\">원문 보기 ↗</a>\n- 중요 후속: <a href=\"https://www.ekn.kr/web/view.php?key=20260809025230900\">‘흥국·한화·한투’ 3파전...KDB생명 매각, 5000억 간극 좁힐까</a>\n- 유사 보도 55건 | <a href=\"https://www.news1.kr/finance/insurance-card/6252658\">기사 1</a> · <a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=607818\">기사 2</a> · <a href=\"https://news.tf.co.kr/read/economy/2351903.htm\">기사 3</a>\n\n2. [진행 중] 워버그핀커스•오릭스 참전…달아오른 S&amp;I 매각전 ‘1조 딜’ 될까 [M&amp;A복...\n- <a href=\"https://www.mk.co.kr/article/12121783\">원문 보기 ↗</a>\n\n3. [인수 추진] '비은행 강화 목표' Sh수협은행, 상상인증권 인수 추진...\"확정된 바 없...\n- 금융/핀테크 | <a href=\"https://www.asiaa.co.kr/news/articleView.html?idxno=258069\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.fntimes.com/html/view.php?ud=2026080714302613485e6e69892f_18\">기사 1</a>\n\n<b>[국내 M&amp;A]</b>\n1. [우선협상] 한화오션, 서남권 해상풍력 확산1단지 우선협상대상자 선정 보도에 해명\n- 에너지/인프라 | <a href=\"https://www.topstarnews.net/news/articleView.html?idxno=16157880\">원문 보기 ↗</a>\n\n2. [진행 중] DYM파트너스, 크라우드웍스에 대양금속 지분 4.8% 매각…공동경영 체제\n- 공동지배 검토 | 제조/산업재 | <a href=\"http://www.ferrotimes.com/news/articleView.html?idxno=49633\">원문 보기 ↗</a>\n\n3. [진행 중] 예보, 한화생명 애큐온 인수 리스크 점검\n- 경영권 거래 | 금융/핀테크 | <a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=607741\">원문 보기 ↗</a>\n\n4. [진행 중] ‘매각 7수’ KDB생명, 이번엔 팔릴까…한화·흥국·한국투자 3파전\n- 금융/핀테크 | <a href=\"https://www.ddaily.co.kr/page/view/2026080717111273562\">원문 보기 ↗</a>\n\n5. [진행 중] 키움증권, 화성코스메틱 인수금융 주선…한투PE·에코프로 컨소시엄 지...\n- 경영권 거래 | 금융/핀테크 | <a href=\"http://www.press9.kr/news/articleView.html?idxno=80791\">원문 보기 ↗</a>\n\n6. [매각 검토] 상상인, 수협은행과 증권사 매각 논의…금융사 다 정리하나\n- 금융/핀테크 | <a href=\"https://bizhankook.com/articles/sangsangin-securities-sale-talks.html\">원문 보기 ↗</a>\n\n7. [업데이트·무산·철회] 신한금융, 롯데손보 인수 사실상 철회…'자본관리' 무게\n- 금융/핀테크 | <a href=\"https://www.cstimes.com/news/articleView.html?idxno=716123\">원문 보기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.insnews.co.kr/news/articleView.html?idxno=92169\">기사 1</a> · <a href=\"https://www.asiatime.co.kr/article/20260807500263\">기사 2</a>\n\n<b>[한국 연계 크로스보더]</b>\n1. [매각 검토] “SK하이닉스, 4조원대 中 충칭 패키징 공장 매각 검토”\n- 테크/AI/SW | 관련 용인 | <a href=\"https://www.donga.com/news/Economy/article/all/20260809/134445182/2\">원문 보기 ↗</a>\n- 유사 보도 12건 | <a href=\"https://www.newsis.com/view/NISX20260808_0003741460\">기사 1</a> · <a href=\"https://view.asiae.co.kr/article/2026080918564416254\">기사 2</a> · <a href=\"https://www.joongangenews.com/news/articleView.html?idxno=538746\">기사 3</a>\n\n2. [매각 검토] SK하이닉스, 충칭공장 지분 매각 검토…30억달러 자산 재편\n- 테크/AI/SW | 관련 SK하닉, 용인 | <a href=\"https://www.g-enews.com/view.php?ud=202608080842574271fbbec65dfb_1\">원문 보기 ↗</a>\n- 유사 보도 6건 | <a href=\"https://www.econovill.com/news/articleView.html?idxno=747514\">기사 1</a> · <a href=\"https://www.hankyung.com/article/202608092701i\">기사 2</a> · <a href=\"https://www.kukinews.com/article/view/kuk202608080021\">기사 3</a>\n\n3. [매각 추진] 4조 규모 中 충칭공장…SK하닉, 지분매각 추진\n- 4조 원 | <a href=\"https://www.hankyung.com/article/2026080928001\">원문 보기 ↗</a>\n\n4. [업데이트·공개매수] 골프존홀딩스 상폐 목적 공개매수…에스제이투자홀딩스, 의결권 85.2% 확...\n- 경영권 이전 | 금융/핀테크 | 관련 실질, 터톤캐피탈 | <a href=\"https://dealsite.co.kr/articles/166813\">원문 보기 ↗</a>\n- 중요 후속: <a href=\"https://www.greened.kr/news/articleView.html?idxno=347163\">1037억 공개매수에 85.2% 확보… 골프존홀딩스 상장폐지 초읽기</a>\n- 유사 보도 3건 | <a href=\"https://news.einfomax.co.kr/news/articleView.html?idxno=4429209\">기사 1</a> · <a href=\"https://www.newsinside.kr/news/articleView.html?idxno=4903219\">기사 2</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260807000445\">공시: 공개매수결과보고서</a>\n\n<b>[스타트업·IPO]</b>\n1. [시리즈 A] 피아스페이스, 55억원 규모 시리즈A 투자 유치\n- 테크/AI/SW | 투자액 55억 원 | <a href=\"https://www.mt.co.kr/industry/2026/08/07/2026080715052775764\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://it.chosun.com/news/articleView.html?idxno=2023092167587\">기사 1</a>\n\n2. [투자유치] 블루엘리펀트, 어펄마캐피탈서 1000억원 투자 유치…글로벌 공략 가속\n- 관련 어펄마서 | <a href=\"https://wemakenews.co.kr/news/view.php?no=26002\">원문 보기 ↗</a>\n- 유사 보도 7건 | <a href=\"https://view.asiae.co.kr/article/2026080717492060709\">기사 1</a> · <a href=\"https://www.edaily.co.kr/news/newspath.asp?newsid=06763366645545024\">기사 2</a> · <a href=\"https://daily.hankooki.com/news/articleView.html?idxno=1393847\">기사 3</a>\n\n3. [투자유치] 플레이브 제작사 블래스트, 8000억 밸류 투자 유치\n- 금융/핀테크 | <a href=\"https://www.newstopkorea.com/news/articleView.html?idxno=46860\">원문 보기 ↗</a>\n\n<b>[지배구조·승계·제도]</b>\n1. [지배구조] [베스트&amp;워스트] 코스닥 10% 급반등…본느, 최대주주 변경 기대에 270% 폭...\n- <a href=\"https://www.etoday.co.kr/news/view/2612293\">원문 보기 ↗</a>\n\n<b>[주요 공시]</b>\n1. [계약 체결] 이엠앤아이 - 최대주주변경을수반하는주식양수도계약체결\n- 경영권 이전 | 관련 신기술케이에듀조합, 디에스피코퍼레이션외1인 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260807900964\">원문 보기 ↗</a>\n\n2. [합병 결정] HLB글로벌 - 주요사항보고서(회사합병결정)\n- 경영권 이전 | 관련 에이치엘비글로벌, 퍼플리쉬 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260807000649\">원문 보기 ↗</a>\n\n3. [확정] 해비치컨트리클럽 - 특수관계인으로부터영업양수\n- 사업 이전 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260807000533\">원문 보기 ↗</a>\n\n4. [확정] 해비치호텔앤드리조트 - 특수관계인에대한영업양도\n- 사업 이전 | 부동산/물류 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260807000582\">원문 보기 ↗</a>\n\n5. [지분 인수] NH투자증권 - 타법인주식및출자증권취득결정\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260807800998\">원문 보기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
