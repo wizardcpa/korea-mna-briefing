@@ -1,0 +1,224 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-08-11:31440635383",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-08-11",
+  "generated_at": "2026-08-10T23:00:42.144979+00:00",
+  "sent_at": "2026-08-10T23:06:43+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "31440635383",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "6b1cc1b0ec775d33acc81ad0a2753db05dfc361a",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/31440635383"
+  },
+  "artifact": {
+    "name": "ma-briefing-31440635383",
+    "telegram_path": "2026-08-11/telegram.txt",
+    "briefing_json_path": "2026-08-11/briefing.json"
+  },
+  "source_message": {
+    "sha256": "d2ea6c08aaca71301d8ea5fbf729028aa401a7060da05c88d106e510f8725930",
+    "utf8_bytes": 8711,
+    "visible_utf16_length": 2401
+  },
+  "briefing": {
+    "card_count": 24,
+    "event_ids": [
+      "event:article:f4d68a86955f3094e7bd6e02",
+      "event:alias:kdb생명|acquisition",
+      "event:ownership-transfer:현대모비스",
+      "event:deal:그래피|레이|acquisition",
+      "event:alias:골프존홀딩스공개매수|take-private",
+      "event:article:f286554e90ed1f42477d68ef",
+      "event:alias:kai인수전|acquisition",
+      "event:ownership-transfer:마이너그룹",
+      "event:deal:게임사|웹툰엔터|acquisition",
+      "event:ownership-transfer:충칭공장",
+      "event:article:847aadf304fd24577e40be1b",
+      "event:ownership-transfer:sk하이닉스",
+      "event:article:6821625b908d4326a2490e0e",
+      "event:deal:hrs|경기실업|acquisition",
+      "event:article:7cab757d74fb44eadf2a2bb3",
+      "event:article:c883faf0d6c75fd65c93d3e2",
+      "event:deal:그래피|양도주식수|acquisition",
+      "event:ownership-transfer:가치로",
+      "event:deal:kai|한화|strategic-stake",
+      "event:deal:kai|한화그룹|strategic-stake",
+      "event:funding:어썸레이:amount:krw:75억",
+      "event:funding:솔라스틱:amount:krw:30억",
+      "event:article:1aa315f05bb100d8f8857128",
+      "event:governance:lx:succession:구본준"
+    ],
+    "delivered_event_facts": {
+      "event:article:f4d68a86955f3094e7bd6e02": [
+        "price:2조원",
+        "stage:ongoing"
+      ],
+      "event:alias:kdb생명|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:현대모비스": [
+        "control:business_transfer",
+        "stage:ongoing",
+        "status:contract"
+      ],
+      "event:deal:그래피|레이|acquisition": [
+        "control:control_transfer",
+        "deal-field:closing-date:b1a48acb297f804bfcd7",
+        "deal-field:contract-date:4d103f0f7e71848dfade",
+        "deal-field:holding-ratio:3228c0dd944c6456351a",
+        "deal-field:share-count:beb91e0843ffaefd7632",
+        "deal-field:transaction-amount:8c6a611cc6ad7e9373fe",
+        "deal-field:transaction-amount:a73e02ddefe83d8c923c",
+        "filing:share-transfer-contract",
+        "party:그래피",
+        "party:레이",
+        "party:이상철외1인",
+        "price:491억원",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:alias:골프존홀딩스공개매수|take-private": [
+        "control:non_control",
+        "deal-field:share-count:aff2681780a19df0dbbf",
+        "deal-field:target:dc85c3a01b2474cd48d2",
+        "filing:tender-offer-report",
+        "party:골프존홀딩스",
+        "party:생년월일또는사업자등록번호등",
+        "price:6700원",
+        "stage:confirmed",
+        "status:tender-offer"
+      ],
+      "event:article:f286554e90ed1f42477d68ef": [
+        "condition:control-transfer",
+        "control:control_transfer",
+        "price:492억원",
+        "stage:ongoing"
+      ],
+      "event:alias:kai인수전|acquisition": [
+        "condition:control-transfer",
+        "control:control_transfer",
+        "deal-field:closing-date:4d103f0f7e71848dfade",
+        "deal-field:holding-ratio:ebb73de748760597c7e0",
+        "deal-field:share-count:f58f6693d5d3af11f481",
+        "deal-field:target:362dc8dcfcbb14904c9f",
+        "deal-field:transaction-amount:aa7fbfc2400e291c2377",
+        "deal-field:transaction-value:f17a4e6a3a9c5fbcada9",
+        "filing:share-acquisition",
+        "party:한국항공우주산업koreaaerospaceindustriesltd",
+        "party:한화시스템",
+        "stage:confirmed",
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:마이너그룹": [
+        "control:control_transfer",
+        "stage:ongoing",
+        "status:contract"
+      ],
+      "event:deal:게임사|웹툰엔터|acquisition": [
+        "control:control_transfer",
+        "price:1억원",
+        "stage:confirmed"
+      ],
+      "event:ownership-transfer:충칭공장": [
+        "party:sk하이닉스",
+        "party:거래소",
+        "price:4조원",
+        "stage:ongoing"
+      ],
+      "event:article:847aadf304fd24577e40be1b": [
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:sk하이닉스": [
+        "price:4조원",
+        "status:failed",
+        "status:observed"
+      ],
+      "event:article:6821625b908d4326a2490e0e": [
+        "filing:deal-completion",
+        "stage:confirmed"
+      ],
+      "event:deal:hrs|경기실업|acquisition": [
+        "control:business_transfer",
+        "deal-field:contract-date:4d103f0f7e71848dfade",
+        "deal-field:transaction-amount:4efea543717f6eb9470d",
+        "deal-field:transaction-value:4efea543717f6eb9470d",
+        "filing:deal-completion",
+        "party:hrs",
+        "party:경기실업",
+        "party:에이치알에스",
+        "stage:confirmed"
+      ],
+      "event:article:7cab757d74fb44eadf2a2bb3": [
+        "filing:share-acquisition",
+        "stage:confirmed"
+      ],
+      "event:article:c883faf0d6c75fd65c93d3e2": [
+        "control:control_transfer",
+        "deal-field:effective-date:37e17f8cbb204123a1a9",
+        "deal-field:holding-ratio:899c97a2266a9e8fc627",
+        "deal-field:share-count:899c97a2266a9e8fc627",
+        "deal-field:target:9102f3507ace88cebbbe",
+        "filing:merger-decision",
+        "party:금호석유화학",
+        "party:내역",
+        "stage:confirmed"
+      ],
+      "event:deal:그래피|양도주식수|acquisition": [
+        "deal-field:share-count:3f071c0bfe876bfb402b",
+        "filing:share-acquisition",
+        "party:그래피",
+        "party:양도주식수",
+        "stage:confirmed"
+      ],
+      "event:ownership-transfer:가치로": [
+        "party:데카르트",
+        "price:9.9조원",
+        "stage:ongoing"
+      ],
+      "event:deal:kai|한화|strategic-stake": [
+        "control:non_control"
+      ],
+      "event:deal:kai|한화그룹|strategic-stake": [
+        "control:non_control",
+        "status:regulatory-review"
+      ],
+      "event:funding:어썸레이:amount:krw:75억": [
+        "amount:krw:75억",
+        "round:series-b"
+      ],
+      "event:funding:솔라스틱:amount:krw:30억": [
+        "amount:krw:30억"
+      ],
+      "event:article:1aa315f05bb100d8f8857128": [
+        "price:500억원"
+      ],
+      "event:governance:lx:succession:구본준": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 139,
+        "telegram_sent_at": "2026-08-10T23:06:43+00:00",
+        "sha256": "d2ea6c08aaca71301d8ea5fbf729028aa401a7060da05c88d106e510f8725930",
+        "utf8_bytes": 8711,
+        "visible_utf16_length": 2401,
+        "text": "M&amp;A 브리핑 · 2026.08.11 08:00 기준\n\n<b>[국내 M&amp;A 핵심]</b>\n1. [진행 중] AI 인프라 투자 않겠다는 카카오 … 자회사 매각대금 2조원 어디에 쓸까...\n- 금융/핀테크 | <a href=\"https://biz.newdaily.co.kr/site/data/html/2026/08/10/2026081000079.html\">원문 보기 ↗</a>\n\n2. [업데이트·인수 추진] KDB생명 인수전 흥국생명·한국투자금융지주에 무게, 산업은행 증자 부...\n- 금융/핀테크 | 관련 한화생명, 삼성 | <a href=\"https://www.businesspost.co.kr/BP?command=article_view&amp;num=444341\">원문 보기 ↗</a>\n- 유사 보도 9건 | <a href=\"https://www.thepublic.kr/news/articleView.html?idxno=314330\">기사 1</a> · <a href=\"http://www.koreastocknews.com/news/articleView.html?idxno=120448\">기사 2</a> · <a href=\"http://www.popcornnews.net/news/articleView.html?idxno=129160\">기사 3</a>\n\n3. [진행 중] 현대모비스, 램프사업 매각 본계약 또 연기…노사갈등 변수\n- 사업 이전 검토 | 제조/산업재 | <a href=\"https://www.news1.kr/industry/auto-industry/6254421\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.ngetnews.com/news/articleView.html?idxno=552286\">기사 1</a>\n\n<b>[국내 M&amp;A]</b>\n1. [진행 중] 그래피, 레이 최대주주 오른다…492억원에 지분 26%·경영권 인수\n- 경영권 거래 | 금융/핀테크 | 492억 원 | <a href=\"https://www.edaily.co.kr/news/newspath.asp?newsid=06038486645546008\">원문 보기 ↗</a>\n\n2. [업데이트·진행 중] 한화, KAI 지분 15.9%로 확대...\"경영권 인수 위한 사전 작업 착착\"\n- 경영권 거래 | 제조/산업재 | 관련 한화그룹, 한화시스템 | <a href=\"https://www.livebiz.today/news/articleView.html?idxno=204013\">원문 보기 ↗</a>\n- 중요 공시: <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810800468\">공시: 타법인 주식 취득</a> | 확정 · 거래금액 변경 · 지분율 변경\n- 유사 보도 29건 | <a href=\"https://www.newstopkorea.com/news/articleView.html?idxno=46913\">기사 1</a> · <a href=\"https://www.kmib.co.kr/article/view.asp?arcid=9000001863&amp;cp=nv\">기사 2</a> · <a href=\"https://www.segye.com/newsView/20260810521969?OutUrl=naver\">기사 3</a>\n\n3. [계약 체결] ‘K-치킨’ 본촌, 태국 마이너그룹에 매각… SPA 체결\n- 경영권 거래 | 금융/핀테크 | <a href=\"https://biz.chosun.com/stock/stock_general/2026/08/10/OK5DI5PKNBC5BEV5NHZBKWUB6I/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 보기 ↗</a>\n\n4. [확정] 레이, 최대주주 그래피로 변경 예정…491억원 규모 주식양수도 ...\n- 경영권 이전 | 491억 원 | <a href=\"https://www.cbci.co.kr/news/articleView.html?idxno=596825\">원문 보기 ↗</a>\n- 관련 공시 2건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810900896\">공시: 최대주주 변경 계약</a> · <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810900899\">공시: 최대주주 변경 계약</a>\n\n5. [업데이트·공개매수] 골프존홀딩스, 주당 6700원 2차 공개매수…잔여지분 13.41% 겨냥\n- 관련 에스제이투자홀딩스, 빌려 | <a href=\"https://www.bloter.net/news/articleView.html?idxno=670455\">원문 보기 ↗</a>\n- 중요 공시: <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000016\">공시: 공개매수 신고</a> | 주식 수 변경 · 거래상대방 변경\n- 유사 보도 11건 | <a href=\"http://www.chungnamilbo.co.kr/news/articleView.html?idxno=903211\">기사 1</a> · <a href=\"https://news.dealsitetv.com/articles/174261\">기사 2</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000018\">공시: 공개매수 설명서</a>\n\n<b>[한국 연계 크로스보더]</b>\n1. [업데이트·매각 검토] SK하이닉스, 中 충칭공장 지분 매각 저울질…최대 4조원대\n- 테크/AI/SW | 4조 원 | 관련 거래소 | <a href=\"https://www.sisajournal.com/news/articleView.html?idxno=382944\">원문 보기 ↗</a>\n- 중요 후속: <a href=\"https://biz.chosun.com/stock/stock_general/2026/08/10/BRDZNIMD4RCFDN6WF44H267XFA/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">거래소, SK하이닉스 ‘충칭공장 지분매각설’ 조회공시 요구</a> | 거래상대방 변경\n- 유사 보도 3건 | <a href=\"https://www.joongang.co.kr/article/25452186\">기사 1</a> · <a href=\"https://www.edaily.co.kr/news/newspath.asp?newsid=04634646645546008\">기사 2</a> · <a href=\"https://www.autodaily.co.kr/news/articleView.html?idxno=546530\">기사 3</a>\n\n2. [매각 검토] SK하닉 \"中공장 매각 등 다각도 검토\"… AI 패키징 전략 강화 속도\n- 테크/AI/SW | <a href=\"https://www.dt.co.kr/article/12077528?ref=naver\">원문 보기 ↗</a>\n\n3. [확정] 웹툰엔터, 1억달러 들여 게임사 지분 인수…웹툰 IP 게임 제작\n- 경영권 이전 | 콘텐츠/미디어 | 1억 달러 | <a href=\"https://www.hankyung.com/article/202608115499i\">원문 보기 ↗</a>\n\n4. [업데이트·매각설] SK하이닉스, 중국 충칭 공장 매각설에 \"확정된 바 없다\"\n- 테크/AI/SW | 기업가치 40조 원 | <a href=\"https://www.cbci.co.kr/news/articleView.html?idxno=596789\">원문 보기 ↗</a>\n- 중요 후속: <a href=\"https://news.tvchosun.com/site/data/html_dir/2026/08/10/2026081090221.html\">SK하이닉스, 中 충칭 후공정 공장 매각설에 \"확정된 바 없다\"</a> | 무산·철회\n- 유사 보도 2건 | <a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=607877\">기사 1</a> · <a href=\"https://view.asiae.co.kr/article/2026081016582755475\">기사 2</a>\n\n<b>[해외 주요 딜]</b>\n1. [진행 중] 데카르트, 최대 9.9조원 가치로 매각 협상\n- 테크/AI/SW | 기업가치 70억 달러 | <a href=\"https://www.tokenpost.kr/news/breaking/387449\">원문 보기 ↗</a>\n\n<b>[지분투자]</b>\n1. [소수지분] 한화, KAI 지분 15.89% 확보…우주·항공·방산 시너지 '속도'\n- 비경영권 | 제조/산업재 | <a href=\"https://www.newsis.com/view/NISX20260810_0003743272\">원문 보기 ↗</a>\n- 유사 보도 11건 | <a href=\"https://www.obsnews.co.kr/news/articleView.html?idxno=1533602\">기사 1</a> · <a href=\"https://www.mediawatch.kr/news/article.html?no=260633\">기사 2</a> · <a href=\"http://www.popcornnews.net/news/articleView.html?idxno=129223\">기사 3</a>\n\n2. [소수지분] 한화그룹, KAI 지분 15% 이상 확보…기업결합심사 신청 예정\n- 비경영권 | 제조/산업재 | <a href=\"https://www.khan.co.kr/article/202608101700011\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"http://www.whitepaper.co.kr/news/articleView.html?idxno=265545\">기사 1</a>\n\n<b>[스타트업·IPO]</b>\n1. [시리즈 B] 'CNT 펠리클' 어썸레이, 75억 투자유치…\"양산 본격화\"\n- 제조/산업재 | 투자액 75억 원 | <a href=\"https://www.mt.co.kr/future/2026/08/10/2026081015220911623\">원문 보기 ↗</a>\n\n2. [프리 A] '경량화 태양광' 솔라스틱, 스톤브릿지·기업은행서 30억 투자유치\n- 금융/핀테크 | 투자액 30억 원 | <a href=\"https://www.mt.co.kr/future/2026/08/11/2026081009034728590\">원문 보기 ↗</a>\n\n3. [시리즈 A] 500억 투자유치 중 사기 의혹…대표·CFO도 떠났다\n- 부동산/물류 | 투자액 500억 원 | <a href=\"https://www.edaily.co.kr/news/newspath.asp?newsid=02610886645546008\">원문 보기 ↗</a>\n\n<b>[지배구조·승계·제도]</b>\n1. [승계] LX홀딩스, 구본준 회장 지분 610만주 장남에 증여…승계 속도\n- <a href=\"http://www.popcornnews.net/news/articleView.html?idxno=129220\">원문 보기 ↗</a>\n\n<b>[주요 공시]</b>\n1. [지분 인수] 아틀라스링크 - 주요사항보고서(타법인주식및출자증권양수결정)\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000736\">원문 보기 ↗</a>\n\n2. [거래 종결] 세기상사 - 합병등종료보고서(합병)\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000678\">원문 보기 ↗</a>\n\n3. [거래 종결] HRS - 합병등종료보고서(자산양수도)\n- 사업 이전 | 관련 경기실업 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000651\">원문 보기 ↗</a>\n\n4. [합병 결정] 금호석유화학 - 주요사항보고서(회사합병결정)\n- 경영권 이전 | 제조/산업재 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000482\">원문 보기 ↗</a>\n\n5. [지분 인수] 그래피 - 주요사항보고서(타법인주식및출자증권양수결정)\n- 관련 양도주식수 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000702\">원문 보기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
