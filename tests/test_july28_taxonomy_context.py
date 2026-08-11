@@ -163,7 +163,7 @@ class July28TaxonomyContextTest(unittest.TestCase):
         self.assertEqual(classified.geography, GEO_DOMESTIC)
         self.assertTrue(is_relevant(item, classified))
 
-    def test_direct_acquisition_denial_still_fails(self) -> None:
+    def test_direct_acquisition_denial_is_not_a_cancelled_deal(self) -> None:
         item = _news(
             '알파그룹, 베타테크 거래 보도에 "인수는 아니다"',
             "알파그룹이 인수 보도를 부인했다.",
@@ -171,8 +171,8 @@ class July28TaxonomyContextTest(unittest.TestCase):
         )
         classified = classify_item(item, self.queries)
 
-        self.assertEqual(classified.stage, FAILED_DEAL_STAGE)
-        self.assertEqual(classified.deal_status, STATUS_FAILED)
+        self.assertEqual(classified.stage, "진행 중 딜/매각설")
+        self.assertNotEqual(classified.deal_status, STATUS_FAILED)
 
     def test_failed_stage_overrides_stale_completion_word(self) -> None:
         item = _news(

@@ -1255,7 +1255,17 @@ def _telegram_delivered_facts(
                 )
             )
         else:
-            delivered.update(material_extra_delta)
+            # A supporting article can carry a parser-only fact in its hidden
+            # search snippet.  Count only facts stated by the linked title or
+            # translated into a label printed beside that link; otherwise the
+            # card would claim an update without showing what changed.
+            linked_title_facts = _telegram_link_title_facts(material_extra)
+            delivered.update(material_extra_delta.intersection(linked_title_facts))
+            delivered.update(
+                fact
+                for fact in material_extra_delta
+                if _telegram_material_fact_labels({fact}, material_extra)
+            )
     for filing in sorted(
         linkable_filing_extras,
         key=_cluster_item_sort_key,
@@ -1396,6 +1406,8 @@ def _telegram_material_fact_labels(
     labels: list[str] = []
     status_labels = {
         "status:failed": "무산·철회",
+        "status:unconfirmed": "검토·미확정",
+        "status:denied": "거래설 부인",
         "status:completed": "거래 종결",
         "status:contract": "계약 체결",
         "status:tender-offer": "공개매수",
@@ -1589,6 +1601,21 @@ def _telegram_visible_item_facts(item: ClassifiedItem) -> set[str]:
         deal_status="unknown",
     )
     facts = material_event_facts([visible_item])
+    if item.item.origin == "dart":
+        # Structured DART fields live in metadata and are not automatically
+        # visible in a compact primary card. Correction cards re-add only the
+        # fields represented by their printed change labels. A transaction
+        # value is the exception because it is printed in the amount metadata.
+        structured_fields = {
+            fact for fact in facts if fact.startswith("deal-field:")
+        }
+        facts.difference_update(structured_fields)
+        if _transaction_amount(item):
+            facts.update(
+                fact
+                for fact in structured_fields
+                if fact.startswith("deal-field:transaction-value:")
+            )
     if _transaction_amount(item):
         # Amounts are intentionally allowed to come from a search snippet and
         # are rendered in the card metadata.  Record the corresponding facts
@@ -1681,8 +1708,31 @@ def _visible_telegram_clusters(
     for event_id in order:
         members = sort_event_items_for_representative(grouped[event_id])
         representative = members[0]
-        result.append(IssueCluster(key=event_id, representative=representative, items=members))
+        cluster = IssueCluster(
+            key=event_id,
+            representative=representative,
+            items=members,
+        )
+        if not _updated_cluster_exposes_material_delta(briefing, cluster):
+            continue
+        result.append(cluster)
     return result
+
+
+def _updated_cluster_exposes_material_delta(
+    briefing: Briefing,
+    cluster: IssueCluster,
+) -> bool:
+    """Suppress an update badge when none of its changed facts is visible."""
+
+    event_id = history_event_id(cluster)
+    if briefing.event_statuses.get(event_id) != "updated":
+        return True
+    material_delta = set(briefing.event_fact_deltas.get(event_id, []))
+    if not material_delta:
+        return False
+    delivered = _telegram_delivered_facts(cluster, material_delta)
+    return bool(material_delta.intersection(delivered))
 
 
 def filter_telegram_delivery_clusters(
@@ -1885,6 +1935,27 @@ def _assert_display_event_ids_rendered(
     if briefing.display_event_ids is None:
         return
     expected = list(dict.fromkeys(briefing.display_event_ids))
+    suppressed_updates: set[str] = set()
+    for event_id in expected:
+        if briefing.event_statuses.get(event_id) != "updated":
+            continue
+        members = [
+            item
+            for cluster in _briefing_delivery_clusters(briefing)
+            if history_event_id(cluster) == event_id
+            for item in cluster.items
+        ]
+        if not members:
+            continue
+        members = sort_event_items_for_representative(members)
+        candidate = IssueCluster(
+            key=event_id,
+            representative=members[0],
+            items=members,
+        )
+        if not _updated_cluster_exposes_material_delta(briefing, candidate):
+            suppressed_updates.add(event_id)
+    expected = [event_id for event_id in expected if event_id not in suppressed_updates]
     rendered = list(
         dict.fromkeys(history_event_id(cluster) for cluster in rendered_clusters)
     )
@@ -3269,13 +3340,49 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
         )
     ):
         return "소송 판결"
-    if any(
+    if item.deal_status == "unconfirmed" or any(
+        term in title
+        for term in (
+            "확정된 것 없다",
+            "확정된 바 없다",
+            "확정된 바 없어",
+            "확정된 사항 없다",
+            "확정된 사항 없어",
+            "결정된 것 없다",
+            "결정된 바 없다",
+            "결정된 바 없어",
+            "결정된 사항 없다",
+            "결정된 사항 없어",
+            "구체적으로 정해진 바 없다",
+            "정해진 바 없다",
+        )
+    ):
+        if "매각" in title:
+            return "매각 검토·미확정"
+        if "인수" in title:
+            return "인수 검토·미확정"
+        if "합병" in title:
+            return "합병 검토·미확정"
+        return "거래 검토·미확정"
+    cancellation_denial = bool(
+        re.search(
+            r"(?:거래|계약)\s*(?:취소|철회|중단)\s*"
+            r"(?:(?:설|보도|주장)\s*)?(?:은|는|이|가|을|를)?\s*"
+            r"(?:부인|사실무근|사실이\s*아니|아니라고)",
+            title,
+        )
+    )
+    if item.deal_status == "denied" or cancellation_denial or any(
         term in title
         for term in (
             "금시초문",
             "사실무근",
+            "추진 없다",
+            "계획 없다",
+            "검토하지 않는다",
             "검토한 바 없다",
             "논의한 바 없다",
+            "사실이 아니다",
             "인수설 부인",
             "매각설 부인",
             "합병설 부인",
@@ -3310,7 +3417,7 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
         return "협상 연장"
     if re.search(
         r"(?:본계약|계약\s*체결).{0,20}"
-        r"(?:안갯속|불확실|불투명|난항|지연|미정)",
+        r"(?:안갯속|불확실|불투명|난항|지연|연기|미정)",
         title,
     ):
         return "계약 불확실"

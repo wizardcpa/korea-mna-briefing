@@ -46,6 +46,12 @@ LEADING_ROLE_PARTICLE_PREFIX_RE = re.compile(
 
 STOPWORDS = {
     "공정위",
+    "거래소",
+    "한국거래소",
+    "금융위",
+    "금융위원회",
+    "금감원",
+    "금융감독원",
     "국내외",
     "대기업",
     "전략적 투자자",
@@ -153,7 +159,15 @@ STOPWORDS = {
     "투자금",
     "전격",
     "기재정정",
+    "내역",
+    "양도주식수",
+    "양수주식수",
+    "양수도주식수",
+    "취득주식수",
+    "처분주식수",
     "달러에",
+    "가치로",
+    "빌려",
     "부상",
     "코리아",
     "합병법인",
@@ -816,6 +830,47 @@ def _from_title(title: str) -> list[str]:
     )
     if leading:
         candidates.append(leading.group(1))
+
+    # Control-transfer headlines often state the acquirer first and then the
+    # target whose largest shareholder it will become: ``그래피, 레이 최대주주
+    # 오른다``.  The generic transaction patterns below see only the leading
+    # company because the target is not immediately followed by ``인수``.
+    # Keep this deliberately title-anchored and require an explicit largest-
+    # shareholder transition so ordinary ``A, B`` headlines are unaffected.
+    largest_shareholder_relation = re.match(
+        rf"^[\"'‘’“”]*(?P<first>{COMPANY_NAME})[\"'’”]?\s*[,，]\s*"
+        rf"[\"'‘’“”]*(?P<second>{COMPANY_NAME})[\"'’”]?\s+"
+        r"(?:의\s+)?최대주주(?:로)?\s*"
+        r"(?:오른다|올랐다|오를\s+예정|등극(?:한다|했다|할\s+예정)?|"
+        r"변경(?:된다|됐다|될\s+예정)?|된다)",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if largest_shareholder_relation:
+        candidates.extend(
+            [
+                largest_shareholder_relation.group("first"),
+                largest_shareholder_relation.group("second"),
+            ]
+        )
+    # The same control change is also written target-first: ``레이, 최대주주
+    # 그래피로 변경 예정``.  Capture both sides so the news article can join
+    # the buyer filing instead of falling back to a URL-only event ID.
+    inverse_largest_shareholder_relation = re.match(
+        rf"^[\"'‘’“”]*(?P<target>{COMPANY_NAME})[\"'’”]?\s*[,，]\s*"
+        r"최대주주(?:가|는|를)?\s*"
+        rf"[\"'‘’“”]*(?P<buyer>{COMPANY_NAME})[\"'’”]?(?:으)?로\s*"
+        r"변경(?:\s*예정|된다|됐다|될\s+예정)?",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if inverse_largest_shareholder_relation:
+        candidates.extend(
+            [
+                inverse_largest_shareholder_relation.group("target"),
+                inverse_largest_shareholder_relation.group("buyer"),
+            ]
+        )
     # In feature-style headlines the transaction subject can sit immediately
     # before an ellipsis, while a calendar word sits immediately before the
     # action: ``SK실트론…이번주 매각 협상``.  Capture the subject rather

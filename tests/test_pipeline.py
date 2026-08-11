@@ -1157,7 +1157,8 @@ class PipelineTest(unittest.TestCase):
         denial_classified = classify_item(denial, queries)
         transfer_classified = classify_item(transfer, queries)
 
-        self.assertEqual(denial_classified.stage, "딜 무산/후속")
+        self.assertEqual(denial_classified.stage, "진행 중 딜/매각설")
+        self.assertNotEqual(denial_classified.deal_status, "failed")
         self.assertTrue(is_relevant(denial, denial_classified))
         self.assertEqual(transfer_classified.stage, "확정 딜/공시")
         self.assertNotEqual(transfer_classified.stage, "전략적 투자")

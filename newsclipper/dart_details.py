@@ -109,6 +109,12 @@ MATERIAL_FIELD_LABELS = {
         "지분비율",
         "지분율",
     ),
+    "ownership_relationship": (
+        "회사와의관계",
+        "발행회사와의관계",
+        "계열회사와의관계",
+        "소유관계",
+    ),
     "merger_ratio": ("합병비율", "합병교환비율"),
     "exchange_ratio": ("주식교환비율", "교환비율", "이전비율"),
     "contract_date": ("계약체결일", "계약일자"),
@@ -128,6 +134,20 @@ MATERIAL_FIELD_LABELS = {
         "계약조건",
         "주요조건",
     ),
+}
+DART_SCHEMA_LABEL_TERMS = {
+    *DART_ROLE_ONLY_TERMS,
+    *COMPANY_FIELD_BOUNDARY_TERMS,
+    *VALUE_LABEL_TERMS,
+    *(
+        term
+        for terms in MATERIAL_FIELD_LABELS.values()
+        for term in terms
+    ),
+    "구분",
+    "내역",
+    "비고",
+    "항목",
 }
 EXECUTIVE_ROLE_PREFIX_RE = re.compile(
     r"^(?:대표이사|대표자|사내이사|기타비상무이사|감사|회장|부회장)",
@@ -234,8 +254,9 @@ def extract_dart_transaction_detail(
             if _company_key(company) != issuer_key:
                 _append_unique(parties, company, key=_company_key)
 
+    transaction_type = _transaction_type(report_name)
     result: dict[str, Any] = {
-        "transaction_type": _transaction_type(report_name),
+        "transaction_type": transaction_type,
         "transaction_parties": parties,
     }
     compact_roles = {role: values for role, values in role_values.items() if values}
@@ -251,6 +272,12 @@ def extract_dart_transaction_detail(
     )
     if transaction_value:
         material_fields.setdefault("transaction_amount", transaction_value)
+    if transaction_type == "merger" and _has_internal_merger_evidence(
+        document,
+        issuer=issuer,
+        role_values=role_values,
+    ):
+        result["internal_reorganization"] = True
     if material_fields:
         result["transaction_material_fields"] = material_fields
     return result
@@ -395,7 +422,7 @@ def _clean_company_value(value: str) -> str:
     normalized = _normalize_label(value)
     if len(normalized) < 2 or not re.search(r"[가-힣A-Za-z]", value):
         return ""
-    if normalized in DART_ROLE_ONLY_TERMS:
+    if _is_dart_schema_label(normalized):
         return ""
     if any(marker in normalized for marker in MERGER_ROLE_MARKERS):
         return ""
@@ -449,6 +476,20 @@ def _clean_company_value(value: str) -> str:
     if normalized in {"대한민국", "한국", "스위스", "미국", "일본", "중국", "영국", "네덜란드"}:
         return ""
     return value
+
+
+def _is_dart_schema_label(normalized: str) -> bool:
+    """Return whether a cell is a DART field label rather than a party name."""
+
+    if normalized in DART_SCHEMA_LABEL_TERMS:
+        return True
+    return bool(
+        re.fullmatch(
+            r"(?:양수|양도|취득|처분)(?:예정)?주식수(?:주)?"
+            r"|(?:양수|양도|취득|처분|거래)(?:금액|가액|대금)",
+            normalized,
+        )
+    )
 
 
 def _is_company_field_boundary(value: str) -> bool:
@@ -642,7 +683,9 @@ def _transaction_type(report_name: str) -> str:
     normalized = _normalize_label(report_name)
     if "공개매수" in normalized:
         return "take-private"
-    if any(term in normalized for term in ("최대주주변경", "주식양수도", "자산양수도")):
+    if "자산양수도" in normalized:
+        return "asset-transfer"
+    if any(term in normalized for term in ("최대주주변경", "주식양수도")):
         return "control-transfer"
     if "합병" in normalized:
         return "merger"
@@ -651,6 +694,65 @@ def _transaction_type(report_name: str) -> str:
     if any(term in normalized for term in ("양도", "처분")):
         return "sale"
     return "transaction"
+
+
+def _has_internal_merger_evidence(
+    document: str,
+    *,
+    issuer: str,
+    role_values: dict[str, list[str]],
+) -> bool:
+    """Recognize ownership linking the actual merger counterparties."""
+
+    merger_parties = [issuer]
+    for role in ("merger_party", "surviving_company", "dissolving_company"):
+        merger_parties.extend(role_values.get(role) or [])
+    party_keys = {
+        key
+        for value in merger_parties
+        if (key := _company_key(str(value)))
+    }
+    if len(party_keys) < 2:
+        return False
+
+    ownership_terms = (
+        "완전자회사",
+        "100%자회사",
+        "주식을100%소유",
+        "지분을100%소유",
+        "발행주식총수를소유",
+    )
+    issuer_key = _company_key(issuer)
+    counterpart_keys = party_keys.difference({issuer_key})
+    for cells in _html_rows(document):
+        evidence = _normalize_label(" ".join(cells))
+        if not any(term in evidence for term in ownership_terms):
+            continue
+        has_relationship_label = any(
+            term in evidence
+            for term in (
+                "회사와의관계",
+                "발행회사와의관계",
+                "계열회사와의관계",
+                "소유관계",
+            )
+        )
+        if (
+            has_relationship_label
+            and any(key in evidence for key in counterpart_keys)
+        ):
+            return True
+
+    # Narrative ownership evidence is accepted only when the same block names
+    # at least two merger parties. A 1:0 ratio or an unrelated subsidiary
+    # mentioned elsewhere in the filing is not sufficient.
+    for block in _html_blocks(document):
+        evidence = _normalize_label(block)
+        if not any(term in evidence for term in ownership_terms):
+            continue
+        if sum(key in evidence for key in party_keys) >= 2:
+            return True
+    return False
 
 
 def _company_key(value: str) -> str:

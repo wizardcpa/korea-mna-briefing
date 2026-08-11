@@ -46,6 +46,47 @@ def _classified(
 
 
 class CompanyExtractionQualityTest(unittest.TestCase):
+    def test_largest_shareholder_transition_keeps_both_transaction_companies(self) -> None:
+        titles = (
+            "그래피, 레이 최대주주 오른다…492억원에 지분 26%·경영권 인수",
+            "그래피, 레이 최대주주로 변경된다…경영권 인수 절차 착수",
+        )
+
+        for title in titles:
+            with self.subTest(title=title):
+                self.assertEqual(extract_companies(_news(title))[:2], ["그래피", "레이"])
+
+    def test_schema_regulator_and_predicate_fragments_are_not_companies(self) -> None:
+        item = _news(
+            "그래피, 레이 최대주주 오른다",
+            companies=[
+                "그래피",
+                "레이",
+                "거래소",
+                "한국거래소",
+                "가치로",
+                "빌려",
+                "내역",
+                "양도주식수",
+                "양수주식수",
+            ],
+        )
+
+        companies = extract_companies(item)
+
+        self.assertEqual(companies[:2], ["그래피", "레이"])
+        self.assertTrue(
+            {
+                "거래소",
+                "한국거래소",
+                "가치로",
+                "빌려",
+                "내역",
+                "양도주식수",
+                "양수주식수",
+            }.isdisjoint(companies)
+        )
+
     def test_quoted_descriptor_before_funding_company_is_not_the_company(self) -> None:
         item = _news("'바이오항공유 원료' 그린다, 49억 프리 A2 투자 유치")
 

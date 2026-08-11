@@ -343,15 +343,15 @@ class DailyClassifierQualityTest(unittest.TestCase):
         self.assertIn("매각 검토", classified.tags)
         self.assertTrue(is_relevant(item, classified))
 
-    def test_current_denial_is_not_classified_as_sale_progress(self) -> None:
+    def test_current_denial_remains_an_active_rumor_not_a_failed_deal(self) -> None:
         item = _item(
             '신한금융 "1조 인수설·자금 투입 금시초문"…부인 속 롯데손보 인수론',
             "JKL파트너스는 롯데손보 매각 추진 중이지만 신한금융은 인수설을 공식 부인했다.",
             "deal-denial",
         )
         classified = classify_item(item, self.queries)
-        self.assertEqual(classified.stage, FAILED_DEAL_STAGE)
-        self.assertNotEqual(classified.stage, "진행 중 딜/매각설")
+        self.assertEqual(classified.stage, "진행 중 딜/매각설")
+        self.assertNotEqual(classified.stage, FAILED_DEAL_STAGE)
         self.assertTrue(is_relevant(item, classified))
 
     def test_sale_review_denial_in_same_headline_is_a_denial(self) -> None:
@@ -362,7 +362,8 @@ class DailyClassifierQualityTest(unittest.TestCase):
         )
         classified = classify_item(item, self.queries)
 
-        self.assertEqual(classified.stage, FAILED_DEAL_STAGE)
+        self.assertEqual(classified.stage, "진행 중 딜/매각설")
+        self.assertNotEqual(classified.stage, FAILED_DEAL_STAGE)
 
     def test_current_bid_is_not_overridden_by_old_denial_in_snippet(self) -> None:
         item = _item(

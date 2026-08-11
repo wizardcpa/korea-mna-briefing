@@ -185,9 +185,24 @@ class DartClient:
                     api_key=self.api_key,
                 )
                 parties = detail.get("transaction_parties") if isinstance(detail, dict) else None
-                if isinstance(parties, list) and len(parties) >= 2:
+                if isinstance(detail, dict) and detail:
                     metadata.update(detail)
+                if isinstance(parties, list) and parties:
                     metadata["companies"] = parties
+                has_structured_detail = bool(
+                    (
+                        isinstance(parties, list)
+                        and len(parties) >= 2
+                    )
+                    or (
+                        isinstance(detail, dict)
+                        and (
+                            detail.get("transaction_material_fields")
+                            or detail.get("internal_reorganization")
+                        )
+                    )
+                )
+                if has_structured_detail:
                     metadata["dart_detail_status"] = "ok"
                 else:
                     metadata["dart_detail_status"] = "unavailable"

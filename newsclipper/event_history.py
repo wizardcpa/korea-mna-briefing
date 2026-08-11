@@ -93,6 +93,14 @@ TRUSTED_DEAL_ACTIONS = {
     "strategic-stake",
     "take-private",
 }
+MNA_PROCESS_PHASE_RANK = {
+    "status:preliminary-bid": 1,
+    "status:due-diligence": 2,
+    "status:binding-bid": 3,
+    "status:preferred-bidder": 4,
+    "status:contract": 5,
+    "status:completed": 6,
+}
 
 # Event identity became stricter after the 2026-07-22 delivery.  These aliases
 # connect the malformed IDs already persisted by that run to their corrected
@@ -266,6 +274,23 @@ LEGACY_EVENT_IDS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
     "event:article:d21b68f03a7d0e6959d3def6": (
         "event:deal:대표이사|미래에셋|acquisition",
     ),
+    # The 2026-08-11 briefing split each of these transactions before the
+    # entity/asset corrections below.  Carry the delivered history forward so
+    # consolidation does not look like a new update on the next run.
+    "event:deal:kai|한화그룹|strategic-stake": (
+        "event:deal:kai|한화|strategic-stake",
+    ),
+    "event:deal:그래피|레이|acquisition": (
+        "event:article:f286554e90ed1f42477d68ef",
+        "event:deal:그래피|양도주식수|acquisition",
+    ),
+    "event:ownership-transfer:충칭공장": (
+        "event:article:847aadf304fd24577e40be1b",
+        "event:ownership-transfer:sk하이닉스",
+    ),
+    "event:ownership-transfer:현대모비스램프사업": (
+        "event:ownership-transfer:현대모비스",
+    ),
 }
 LEGACY_SENT_FACTS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
     # The denial label was visible in the delivered card, but the old
@@ -285,6 +310,12 @@ LEGACY_SENT_FACTS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
     "event:funding:오너브:round:series-a": (
         "amount:krw:62억",
         "round:series-a",
+    ),
+    # Both ratios were plainly visible in the KAI headlines sent on Aug 11,
+    # but the old delivered-fact baseline retained only the no-control label.
+    "event:deal:kai|한화그룹|strategic-stake": (
+        "stake-ratio:15.89",
+        "stake-ratio:15.9",
     ),
 }
 
@@ -592,6 +623,11 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
                     _is_current_process_headline(classified),
                 )
             )
+        if _is_explicit_restart_headline(classified):
+            # A restarted sale can legitimately return from binding bid to a
+            # fresh preliminary bid. Preserve that lifecycle reset so the
+            # monotonic phase guard below does not hide a real new process.
+            item_status_facts.add("status:process-restart")
         facts.update(item_status_facts)
         facts.update(_round_facts(transaction_evidence_source))
         if is_policy_event:
@@ -665,7 +701,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     facts.discard("stage:ongoing")
     if latest_state in {"completed", "confirmed"}:
         facts.add("stage:confirmed")
-    elif latest_state == "ongoing":
+    elif latest_state in {"ongoing", "unconfirmed", "denied"}:
         facts.add("stage:ongoing")
 
     facts = _reconcile_current_event_facts(
@@ -737,6 +773,11 @@ def _classified_current_state(
         return "completed"
     if classified.deal_status == "failed":
         return "failed"
+    disclaimer_fact = _deal_disclaimer_status_fact(
+        _normalize_material_text(classified.item.title)
+    )
+    if disclaimer_fact:
+        return disclaimer_fact.removeprefix("status:")
     if (
         classified.deal_status in {"process", "review", "rumor"}
         and classified.stage == "진행 중 딜/매각설"
@@ -773,6 +814,7 @@ def _is_explicit_restart_headline(classified: ClassifiedItem) -> bool:
             "재추진",
             "다시추진",
             "재매각",
+            "재입찰",
             "협상재개",
             "입찰재개",
             "새원매자",
@@ -844,7 +886,7 @@ def _latest_material_event_state(
     later_current_processes = [
         value
         for value in observations
-        if value[1] == "ongoing"
+        if value[1] in {"ongoing", "unconfirmed"}
         and value[2]
         and value[0] > latest_terminal[0]
     ]
@@ -894,6 +936,8 @@ def _reconcile_current_event_facts(
         not current_state and "status:completed" in reconciled
     ):
         reconciled.discard("status:failed")
+        reconciled.discard("status:unconfirmed")
+        reconciled.discard("status:denied")
         reconciled.difference_update(process_facts)
         reconciled.discard("stage:ongoing")
         reconciled.add("stage:confirmed")
@@ -901,16 +945,36 @@ def _reconcile_current_event_facts(
         not current_state and "status:failed" in reconciled
     ):
         reconciled.discard("status:completed")
+        reconciled.discard("status:unconfirmed")
+        reconciled.discard("status:denied")
         reconciled.difference_update(process_facts)
         reconciled.discard("stage:ongoing")
         reconciled.discard("stage:confirmed")
     elif current_state == "ongoing":
         reconciled.discard("status:completed")
         reconciled.discard("status:failed")
+        reconciled.discard("status:unconfirmed")
+        reconciled.discard("status:denied")
         reconciled.discard("stage:confirmed")
+        reconciled.add("stage:ongoing")
+    elif current_state == "unconfirmed":
+        reconciled.discard("status:completed")
+        reconciled.discard("status:failed")
+        reconciled.discard("status:denied")
+        reconciled.discard("stage:confirmed")
+        reconciled.add("status:unconfirmed")
+        reconciled.add("stage:ongoing")
+    elif current_state == "denied":
+        reconciled.discard("status:completed")
+        reconciled.discard("status:failed")
+        reconciled.discard("status:unconfirmed")
+        reconciled.discard("stage:confirmed")
+        reconciled.add("status:denied")
         reconciled.add("stage:ongoing")
     elif current_state == "confirmed":
         reconciled.discard("status:failed")
+        reconciled.discard("status:unconfirmed")
+        reconciled.discard("status:denied")
         reconciled.discard("stage:ongoing")
         reconciled.add("stage:confirmed")
     if current_regulatory_state == "approved":
@@ -1665,6 +1729,23 @@ def record_sent_events(
             # not every fact merely observed by the collector.  Unchanged
             # events only refresh last_seen.
             sent_facts.update(delivered_event_facts.get(event_id, []))
+        if was_delivered and event_id in briefing.event_fact_deltas:
+            # Facts already present on an updated event are its comparison
+            # baseline, even when a compact card does not print every
+            # structured field. Only the actual delta must be visibly
+            # delivered; otherwise a pre-existing hidden field is invented as
+            # another update on the following day.
+            current_observed = {
+                str(value)
+                for value in briefing.event_facts.get(event_id, [])
+                if str(value).strip()
+            }
+            current_delta = {
+                str(value)
+                for value in briefing.event_fact_deltas.get(event_id, [])
+                if str(value).strip()
+            }
+            sent_facts.update(current_observed.difference(current_delta))
         if needs_facts_schema_migration and (
             same_observed_article or same_observed_url
         ):
@@ -1808,6 +1889,21 @@ def _is_trusted_deal_event_id(cluster: IssueCluster, semantic_id: str) -> bool:
     parts = semantic_id.removeprefix("deal:").split("|")
     if len(parts) != 3 or parts[-1] not in TRUSTED_DEAL_ACTIONS:
         return False
+    if semantic_id == "deal:kai|한화그룹|strategic-stake":
+        evidence = _normalize_material_text(
+            " ".join(
+                f"{item.item.title} {item.item.raw_snippet}"
+                for item in cluster.items
+            )
+        )
+        return bool(
+            ("kai" in evidence or "한국항공우주산업" in evidence)
+            and any(
+                term in evidence
+                for term in ("한화", "한화그룹", "한화시스템", "한화에어로")
+            )
+            and "지분" in evidence
+        )
     if _structured_parties_cover_entities(cluster, parts[:2]):
         return True
     title = _normalize_material_text(cluster.representative.item.title)
@@ -2126,10 +2222,52 @@ def _status_facts(text: str) -> set[str]:
         )
     ):
         facts.add("status:regulatory-review")
+    disclaimer_status = _deal_disclaimer_status_fact(text)
+    if disclaimer_status:
+        facts.add(disclaimer_status)
     if _has_actual_failed_status(text):
+        facts.discard("status:unconfirmed")
+        facts.discard("status:denied")
         facts.add("status:failed")
     facts.update(_capital_market_status_facts(text))
     return facts
+
+
+def _deal_disclaimer_status_fact(text: str) -> str:
+    """Return a non-terminal fact for a company's transaction response."""
+
+    dense = re.sub(r"\s+", "", str(text or "").lower())
+    if not any(term in dense for term in ("매각", "인수", "합병", "m&a", "지분")):
+        return ""
+    if any(
+        term in dense
+        for term in (
+            "확정된것없다",
+            "확정된바없다",
+            "결정된것없다",
+            "결정된바없다",
+            "구체적으로정해진바없다",
+        )
+    ):
+        return "status:unconfirmed"
+    if any(
+        term in dense
+        for term in (
+            "추진없다",
+            "계획없다",
+            "검토하지않는다",
+            "검토한바없다",
+            "논의한바없다",
+            "사실이아니다",
+            "금시초문",
+            "사실무근",
+            "인수설부인",
+            "매각설부인",
+            "합병설부인",
+        )
+    ):
+        return "status:denied"
+    return ""
 
 
 def _has_regulatory_approval_status(text: str) -> bool:
@@ -2533,6 +2671,15 @@ def _material_additions(current: set[str], previous: set[str]) -> set[str]:
         (ipo_phase_rank.get(value, 0) for value in previous),
         default=0,
     )
+    previous_mna_phase = max(
+        (MNA_PROCESS_PHASE_RANK.get(value, 0) for value in previous),
+        default=0,
+    )
+    process_restarted = "status:process-restart" in current
+    legacy_denial_correction = bool(
+        current.intersection({"status:unconfirmed", "status:denied"})
+        and "status:failed" in previous
+    )
     material: set[str] = set()
     for fact in additions:
         if fact == "status:observed":
@@ -2542,6 +2689,21 @@ def _material_additions(current: set[str], previous: set[str]) -> set[str]:
         if fact.startswith("stage:") and phase_rank.get(fact, 0) <= previous_phase:
             continue
         if fact in ipo_phase_rank and ipo_phase_rank[fact] <= previous_ipo_phase:
+            continue
+        if (
+            fact in MNA_PROCESS_PHASE_RANK
+            and MNA_PROCESS_PHASE_RANK[fact] <= previous_mna_phase
+            and not process_restarted
+        ):
+            continue
+        if (
+            fact in {"status:unconfirmed", "status:denied"}
+            and legacy_denial_correction
+        ):
+            # Before these states existed, denials were persisted as failed.
+            # Correcting that taxonomy must not resend the identical response.
+            continue
+        if fact == "stage:ongoing" and legacy_denial_correction:
             continue
         material.add(fact)
     return material
@@ -2621,6 +2783,11 @@ def _identity_implied_sent_facts(
 
 def _is_new_generation(current: set[str], previous: set[str]) -> bool:
     terminal = {"status:failed", "status:completed"}
+    if current.intersection({"status:unconfirmed", "status:denied"}):
+        # A disclaimer can be the corrected interpretation of an old parser's
+        # ``failed`` label. It does not prove that a terminated deal restarted,
+        # even though the public section remains the active-rumor stream.
+        return False
     active = {
         "stage:ongoing",
         "status:tender-offer",
@@ -2725,6 +2892,65 @@ def _price_facts(
     ):
         normalized_price = re.sub(r"\s+", "", match.group(1)).replace(",", "")
         facts.add(f"price:{normalized_price}")
+
+    currency_labels = {
+        "달러": "달러",
+        "미달러": "달러",
+        "usd": "달러",
+        "유로": "유로",
+        "eur": "유로",
+        "엔": "엔",
+        "엔화": "엔",
+        "jpy": "엔",
+        "위안": "위안",
+        "cny": "위안",
+        "파운드": "파운드",
+        "gbp": "파운드",
+    }
+    for match in re.finditer(
+        r"(?<![\d.])(?P<number>\d[\d,]*(?:\.\d+)?)\s*"
+        r"(?P<unit>조|억|만)?\s*"
+        r"(?P<currency>미달러|달러|usd|유로|eur|엔화|엔|jpy|위안|cny|파운드|gbp)"
+        r"(?![a-z])",
+        source,
+        flags=re.IGNORECASE,
+    ):
+        prefix = source[max(0, match.start() - 32) : match.start()]
+        context = source[
+            max(0, match.start() - 48) : min(len(source), match.end() + 48)
+        ]
+        if re.search(
+            r"(?:매출(?:액)?|영업\s*이익|순이익|시가\s*총액|기업\s*가치|"
+            r"총자산|자산\s*가치|부채\s*총액)"
+            r"\s*(?:은|는|이|가|약)?\s*$",
+            prefix,
+        ):
+            continue
+        if _amount_has_closer_background_financial_context(
+            source,
+            match.start(),
+            match.end(),
+        ):
+            continue
+        if has_non_transaction_amount_context(context):
+            continue
+        if explicit_only and not _amount_has_explicit_deal_price_context(
+            source,
+            match.start(),
+            match.end(),
+        ):
+            continue
+        if not re.search(
+            r"인수|매각|합병|거래|양수|양도|경영권|지분|공개매수|"
+            r"주식양수도|투자\s*유치|투자금|투자액",
+            context,
+            flags=re.IGNORECASE,
+        ):
+            continue
+        number = match.group("number").replace(",", "")
+        unit = match.group("unit") or ""
+        currency = currency_labels[match.group("currency").lower()]
+        facts.add(f"price:{number}{unit}{currency}")
 
     for amount in iter_korean_won_amounts(source):
         prefix = source[max(0, amount.start - 32) : amount.start]
