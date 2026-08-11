@@ -230,7 +230,7 @@ class DartTransactionDetailTest(unittest.TestCase):
         )
 
         self.assertEqual(shareholder_change["transaction_type"], "control-transfer")
-        self.assertEqual(asset_transfer["transaction_type"], "control-transfer")
+        self.assertEqual(asset_transfer["transaction_type"], "asset-transfer")
 
 
 class StructuredEventIdentityTest(unittest.TestCase):

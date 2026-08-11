@@ -17,7 +17,10 @@ from newsclipper.event_semantics import (
     is_fund_closing_context,
     tax_reform_policy_topic,
 )
-from newsclipper.item_quality import representative_sort_key
+from newsclipper.item_quality import (
+    DEAL_DENIAL_HEADLINE_TERMS,
+    representative_sort_key,
+)
 from newsclipper.models import ClassifiedItem
 
 
@@ -292,6 +295,13 @@ GENERIC_COMPANY_TOKENS = {
     "개방형",
     "롤오버",
     "양수도주식수",
+    "양도주식수",
+    "양수주식수",
+    "생년월일또는사업자등록번호등",
+    "직위명",
+    "취득일자",
+    "가치로",
+    "빌려",
     "이번주",
     "지난주",
     "다음주",
@@ -435,6 +445,13 @@ TRANSACTION_SUBJECT_STOPWORDS = {
     "소액주주",
     "흡수",
     "양수도주식수",
+    "양도주식수",
+    "양수주식수",
+    "생년월일또는사업자등록번호등",
+    "직위명",
+    "취득일자",
+    "가치로",
+    "빌려",
     "이번주",
     "지난주",
     "다음주",
@@ -513,6 +530,13 @@ STRUCTURED_PARTY_STOPWORDS = {
     "소액주주",
     "흡수",
     "양수도주식수",
+    "양도주식수",
+    "양수주식수",
+    "생년월일또는사업자등록번호등",
+    "직위명",
+    "취득일자",
+    "가치로",
+    "빌려",
     "이번주",
     "지난주",
     "다음주",
@@ -535,6 +559,12 @@ STRUCTURED_PARTY_STOPWORDS = {
     "전일",
 }
 CANONICAL_ENTITY_ALIASES = {
+    "sk하이닉스": (
+        "sk하이닉스",
+        "sk하닉",
+        "sk hynix",
+        "skhynix",
+    ),
     "ns홈쇼핑": ("ns홈쇼핑", "엔에스홈쇼핑"),
     "홈플러스익스프레스": ("홈플러스익스프레스", "홈플익스프레스", "홈플러스익스", "홈플익스"),
     "ssg닷컴": ("ssg닷컴", "ssgcom", "쓱닷컴"),
@@ -881,6 +911,22 @@ def _cluster_items_with_entity_identity(
             return
         left_event_ids = component_event_ids[left_root]
         right_event_ids = component_event_ids[right_root]
+        left_kai_directions = {
+            value
+            for value in left_event_ids
+            if value.startswith("kai-stake-direction:")
+        }
+        right_kai_directions = {
+            value
+            for value in right_event_ids
+            if value.startswith("kai-stake-direction:")
+        }
+        if (
+            left_kai_directions
+            and right_kai_directions
+            and left_kai_directions.isdisjoint(right_kai_directions)
+        ):
+            return
         if left_event_ids and right_event_ids and left_event_ids.isdisjoint(right_event_ids):
             return
         if left_root < right_root:
@@ -897,6 +943,13 @@ def _cluster_items_with_entity_identity(
         left = items[left_index]
         for right_index in ordered_indices[left_position + 1 :]:
             right = items[right_index]
+            graphy_ray_dart_bridge = _should_merge_graphy_ray_dart_bridge(
+                left,
+                right,
+            )
+            hanwha_kai_regulatory_bridge = (
+                _should_merge_hanwha_kai_stake_regulatory_bridge(left, right)
+            )
             same_curated_event = (
                 keys[left_index] == keys[right_index]
                 and keys[left_index].startswith("alias:")
@@ -907,7 +960,16 @@ def _cluster_items_with_entity_identity(
             )
             if _kdb_life_transaction_role_conflict(left, right):
                 continue
-            if _transaction_subject_conflict(left, right) and not same_curated_event:
+            if _kai_stake_direction_conflict(left, right):
+                continue
+            if _kai_stake_third_party_conflict(left, right):
+                continue
+            if (
+                _transaction_subject_conflict(left, right)
+                and not same_curated_event
+                and not graphy_ray_dart_bridge
+                and not hanwha_kai_regulatory_bridge
+            ):
                 continue
             if (
                 same_key_merge
@@ -918,6 +980,8 @@ def _cluster_items_with_entity_identity(
                 )
                 or _should_merge_transaction_event(left, right)
                 or _should_merge_funding_equity_filing(left, right)
+                or graphy_ray_dart_bridge
+                or hanwha_kai_regulatory_bridge
                 or _should_merge_ipo_roundup(left, right)
                 or _should_merge(left, right)
             ):
@@ -952,6 +1016,9 @@ def _cluster_items_with_entity_identity(
 
 def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
     issue_keys = sorted({issue_key(item) for item in items})
+    kai_stake_key = _hanwha_kai_stake_cluster_key(items)
+    if kai_stake_key:
+        return kai_stake_key
     alias_keys = [value for value in issue_keys if value.startswith("alias:")]
     if len(alias_keys) == 1:
         # Curated aliases intentionally describe a known transaction and must
@@ -1000,6 +1067,9 @@ def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
     supporting_business_filing = any(
         _is_business_transfer_filing(item) for item in items
     )
+    supporting_graphy_ray_filing = any(
+        _is_graphy_ray_issuer_only_dart_filing(item) for item in items
+    )
     news_deal_keys = sorted(
         {
             issue_key(item)
@@ -1009,7 +1079,9 @@ def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
         }
     )
     if (
-        supporting_equity_filing or supporting_business_filing
+        supporting_equity_filing
+        or supporting_business_filing
+        or supporting_graphy_ray_filing
     ) and len(news_deal_keys) == 1:
         # A narrowly bridged same-day filing can contain a natural-person
         # counterparty while the news headline names the actual transaction
@@ -1221,11 +1293,116 @@ def _is_equity_filing_for_subject(item: ClassifiedItem, subject: str) -> bool:
     )
 
 
+def _should_merge_graphy_ray_dart_bridge(
+    left: ClassifiedItem,
+    right: ClassifiedItem,
+) -> bool:
+    """Join only the known issuer-only Graphy filing to its Ray transaction.
+
+    The 2026-08-10 filing's malformed DART table exposed a schema label where
+    the target company should have been.  Once that label is rejected, the
+    filing safely retains only its issuer.  Issuer-only filings are otherwise
+    far too ambiguous to bridge by company name, so this exception requires
+    the exact receipt chain, issuer identity and report family as well as a
+    news item whose independently derived deal key names both Graphy and Ray.
+    """
+
+    if _is_graphy_ray_issuer_only_dart_filing(left):
+        news = right
+    elif _is_graphy_ray_issuer_only_dart_filing(right):
+        news = left
+    else:
+        return False
+    if news.item.origin == "dart":
+        return False
+    if issue_key(news) != "deal:그래피|레이|acquisition":
+        return False
+    title = _normalize(news.item.title)
+    return bool(
+        "그래피" in title
+        and "레이" in title
+        and any(
+            term in title
+            for term in ("최대주주", "경영권인수", "주식양수도", "지분인수")
+        )
+    )
+
+
+def _is_graphy_ray_issuer_only_dart_filing(item: ClassifiedItem) -> bool:
+    if item.item.origin != "dart":
+        return False
+
+    metadata = item.item.metadata
+    receipt_anchor = "20260810000702"
+    receipt_values = {
+        re.sub(r"\D", "", str(metadata.get(field) or ""))
+        for field in ("receipt_no", "dart_original_receipt_no")
+    }
+    family_keys = metadata.get("dart_event_family_keys") or []
+    if isinstance(family_keys, str):
+        family_keys = [family_keys]
+    has_receipt_anchor = receipt_anchor in receipt_values or any(
+        str(value).strip()
+        == f"dart:receipt:01565054:{receipt_anchor}"
+        for value in family_keys
+    )
+    if not has_receipt_anchor:
+        return False
+
+    if re.sub(r"\D", "", str(metadata.get("corp_code") or "")) != "01565054":
+        return False
+    issuer = item.item.title.partition(" - ")[0].strip()
+    if _canonical_company_name(issuer) != "그래피":
+        return False
+
+    report_family = _normalize(
+        str(metadata.get("dart_report_family") or item.item.raw_snippet or "")
+    )
+    if report_family != "주요사항보고서타법인주식및출자증권양수결정":
+        return False
+    if str(metadata.get("transaction_type") or "").lower() != "acquisition":
+        return False
+
+    raw_parties = metadata.get("transaction_parties") or []
+    if isinstance(raw_parties, str):
+        raw_parties = [raw_parties]
+    parties = {
+        party
+        for value in raw_parties
+        if (party := _canonical_company_name(str(value)))
+    }
+    if parties != {"그래피"}:
+        return False
+
+    roles = metadata.get("transaction_party_roles")
+    if isinstance(roles, dict):
+        role_parties = {
+            party
+            for values in roles.values()
+            for value in ([values] if isinstance(values, str) else values or [])
+            if (party := _canonical_company_name(str(value)))
+        }
+        if role_parties.difference({"그래피"}):
+            return False
+    return True
+
+
 def _component_conflict_event_ids(item: ClassifiedItem) -> set[str]:
     result: set[str] = set()
     ownership_id = _ownership_event_id(item)
     if ownership_id:
         result.add(ownership_id)
+    kai_direction = _kai_stake_direction(item)
+    if kai_direction:
+        # Preserve direction through an otherwise ambiguous bridge article so
+        # opposite buyer/target transactions cannot join transitively.
+        result.add(f"kai-stake-direction:{kai_direction}")
+    third_party_kai_acquirer = _explicit_non_hanwha_kai_stake_acquirer(item)
+    if third_party_kai_acquirer:
+        # Carry a named competing acquirer through transitive unions. A
+        # generic KAI article must not become a bridge between Hanwha's stake
+        # build-up and a separate LIG (or other third-party) filing/review.
+        result.add(f"kai-stake-acquirer:{third_party_kai_acquirer}")
     item_key = issue_key(item)
     if item_key.startswith("alias:"):
         # Curated aliases identify a specific transaction.  They must not be
@@ -1321,6 +1498,10 @@ def _transaction_subject_conflict(left: ClassifiedItem, right: ClassifiedItem) -
 
 
 def _ownership_event_id(item: ClassifiedItem) -> str | None:
+    asset_subject = _transaction_asset_subject(item)
+    if asset_subject:
+        return "event:ownership-transfer:" + asset_subject
+
     if _has_ownership_event_signal(item):
         subjects = _transaction_subjects(item)
         if len(subjects) == 1:
@@ -1574,6 +1755,10 @@ def _has_ownership_event_signal(item: ClassifiedItem) -> bool:
 
 def _transaction_subjects(item: ClassifiedItem) -> set[str]:
     title = item.item.title
+    asset_subject = _transaction_asset_subject(item)
+    if asset_subject:
+        return {asset_subject}
+
     subjects = _structured_transaction_targets(item)
     if subjects:
         return subjects
@@ -1679,6 +1864,132 @@ def _transaction_subjects(item: ClassifiedItem) -> set[str]:
         if len(companies) == 1:
             subjects.update(companies)
     return subjects
+
+
+def _transaction_asset_subject(item: ClassifiedItem) -> str:
+    """Return a stable named asset for a sale process when one is explicit.
+
+    Plant and business-unit sales are frequently reported with the owner as the
+    headline lead.  Using that owner as the event subject splits later articles
+    that lead with the asset itself.  Only a named asset immediately connected
+    to an ownership action is accepted; generic words such as ``자회사`` or
+    ``사업`` deliberately fail closed.
+    """
+
+    evidence = " ".join(
+        value
+        for value in (item.item.title, item.item.raw_snippet)
+        if str(value or "").strip()
+    )
+    compact = _normalize(evidence)
+    if not any(term in compact for term in ("매각", "양도", "인수", "양수")):
+        return ""
+
+    # Source headlines alternate among ``中공장``, ``충칭 공장`` and
+    # ``충칭 후공정 공장``.  This shorthand is safe only when the owner is
+    # explicitly SK hynix; a location-only key would merge another company's
+    # unrelated Chongqing plant sale into the same cross-day event.
+    sk_hynix_owner = any(
+        alias in compact
+        for alias in ("sk하이닉스", "sk하닉", "skhynix", "에스케이하이닉스")
+    )
+    explicit_chongqing_factory = "충칭" in compact and "공장" in compact
+    abbreviated_china_factory = bool(
+        re.search(
+            r"(?:中|중국)\s*(?:(?:후공정|패키징)\s*)?공장",
+            evidence,
+            flags=re.IGNORECASE,
+        )
+    )
+    if explicit_chongqing_factory:
+        return "충칭공장" if sk_hynix_owner else ""
+    if sk_hynix_owner and abbreviated_china_factory:
+        return "충칭공장"
+
+    asset_pattern = re.compile(
+        r"(?P<asset>(?:(?:[가-힣A-Za-z0-9&.]{1,24}\s+){0,2}"
+        r"[가-힣A-Za-z0-9&.]{1,24}\s*)?"
+        r"(?:후공정\s*)?(?:공장|사업부문|사업부|램프사업|조명사업))"
+        r"\s*(?:지분\s*)?(?:매각|양도|인수|양수)",
+        flags=re.IGNORECASE,
+    )
+    for match in asset_pattern.finditer(evidence):
+        asset = _normalize(match.group("asset"))
+        if asset in {
+            "공장",
+            "후공정공장",
+            "사업",
+            "사업부",
+            "사업부문",
+            "자회사",
+        }:
+            continue
+        if asset.endswith(("공장", "사업부", "사업부문", "램프사업", "조명사업")):
+            owner = _transaction_asset_owner(item, evidence)
+            # Factory and business-unit labels recur across many companies.
+            # Without an explicit owner, an asset-only semantic ID would
+            # suppress an unrelated transaction. The earlier SK hynix branch
+            # remains the sole intentionally owner-qualified short alias.
+            if not owner:
+                return ""
+            if asset.startswith(owner):
+                asset = asset[len(owner) :]
+            if asset.endswith("조명사업"):
+                asset = asset[: -len("조명사업")] + "램프사업"
+            if asset in {"공장", "후공정공장", "사업부", "사업부문"}:
+                return ""
+            return f"{owner}{asset}"
+    return ""
+
+
+def _transaction_asset_owner(item: ClassifiedItem, evidence: str) -> str:
+    """Return the explicit owner of a generic factory or business unit."""
+
+    title = re.sub(r"^\s*(?:\[[^\]]+\]\s*)*", "", item.item.title)
+    title_compact = _normalize(title)
+    if any(term in title_compact for term in ("매각", "양도")):
+        leading = re.match(
+            r"^[\"'‘’“”]*(?P<owner>[가-힣A-Za-z0-9&.㈜]{2,40})"
+            r"[\"'‘’“”]*\s*[,，:]",
+            title,
+            flags=re.IGNORECASE,
+        )
+        if leading:
+            owner = _clean_transaction_asset_owner(leading.group("owner"))
+            if owner:
+                return owner
+
+    # Buyer-led coverage normally names the seller immediately before the
+    # asset (``OPmobility, 현대모비스 반도체 사업부 인수``) or possessively
+    # in the snippet (``현대모비스의 램프사업``).
+    for match in re.finditer(
+        r"(?P<owner>[가-힣A-Za-z0-9&.㈜]{2,40})(?:의)?\s+"
+        r"(?:(?:[가-힣A-Za-z0-9&.]{1,24}\s+){0,1}"
+        r"[가-힣A-Za-z0-9&.]{1,24}\s*)?"
+        r"(?:공장|사업부문|사업부|램프\s*사업|조명\s*사업)",
+        evidence,
+        flags=re.IGNORECASE,
+    ):
+        owner = _clean_transaction_asset_owner(match.group("owner"))
+        if owner:
+            return owner
+    return ""
+
+
+def _clean_transaction_asset_owner(value: str) -> str:
+    value = value.strip(" \"'‘’“”,，:;()")
+    if value.endswith("의"):
+        value = value[:-1]
+    if re.search(r"(?:와|과|는|은|이|가|을|를|에게|에서|측)$", value):
+        return ""
+    owner = _canonical_company_name(value)
+    if (
+        not owner
+        or owner in TRANSACTION_SUBJECT_STOPWORDS
+        or not _is_meaningful_company(owner)
+    ):
+        return ""
+    return owner
 
 
 def _passive_acquisition_target(item: ClassifiedItem) -> str:
@@ -1964,6 +2275,9 @@ def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
     text = _event_identity_text(item)
     normalized = _normalize(text)
     action = _structured_deal_action(item, normalized)
+    kai_stake_key = _kai_minority_stake_event_key(item, normalized)
+    if kai_stake_key:
+        return kai_stake_key
     aliases = _known_aliases(normalized, item=item)
     if aliases:
         return "alias:" + "|".join(sorted(aliases)) + "|" + _alias_action(aliases, action)
@@ -2553,6 +2867,17 @@ def _explicit_headline_transaction_action(title: str) -> str:
     """Return a current headline milestone before considering future plans."""
 
     normalized = _normalize(title)
+    if "최대주주" in normalized and any(
+        term in normalized
+        for term in (
+            "변경",
+            "오른다",
+            "올랐다",
+            "오를예정",
+            "등극",
+        )
+    ):
+        return "acquisition"
     if "흡수합병" in normalized:
         return "merger"
     if re.search(
@@ -2841,7 +3166,7 @@ def _known_aliases(
         aliases.add("스펙트라인텔시드투자")
     if _is_lift_seed_issue(normalized):
         aliases.add("리프트시드투자")
-    if _is_kai_sale_issue(normalized):
+    if _is_kai_sale_issue(normalized, item=item):
         aliases.add("kai인수전")
     if _is_kptu_tender_offer_issue(normalized):
         aliases.add("케이피티유공개매수")
@@ -4332,9 +4657,314 @@ def _is_lift_seed_issue(normalized: str) -> bool:
     return any(term in normalized for term in ["시드", "seed", "투자유치", "존스앤로켓", "베트남", "급여선지급"])
 
 
-def _is_kai_sale_issue(normalized: str) -> bool:
+def _should_merge_hanwha_kai_stake_regulatory_bridge(
+    left: ClassifiedItem,
+    right: ClassifiedItem,
+) -> bool:
+    """Join Hanwha's KAI stake build-up to its explicit combination review."""
+
+    stake_key = "deal:kai|한화그룹|strategic-stake"
+    if issue_key(left) == stake_key:
+        stake_item, regulatory_item = left, right
+    elif issue_key(right) == stake_key:
+        stake_item, regulatory_item = right, left
+    else:
+        return False
+
+    if _kai_stake_direction(stake_item) != "hanwha-to-kai":
+        return False
+    regulatory_direction = _kai_stake_direction(regulatory_item)
+    if regulatory_direction not in ("", "hanwha-to-kai"):
+        return False
+    if not (
+        regulatory_item.stage == REGULATORY_STAGE
+        or regulatory_item.story_role == "regulatory"
+    ):
+        return False
+    if not _is_hanwha_kai_stake_support_item(regulatory_item):
+        return False
+
+    normalized = _normalize(_event_identity_text(regulatory_item))
+    return any(
+        term in normalized
+        for term in ("기업결합", "결합심사", "공정위")
+    )
+
+
+def _hanwha_kai_stake_cluster_key(
+    items: Sequence[ClassifiedItem],
+) -> str | None:
+    """Keep a mixed stake/regulatory KAI component on its deal identity."""
+
+    directions = {
+        direction
+        for item in items
+        if (direction := _kai_stake_direction(item))
+    }
+    if "kai-to-hanwha" in directions or "hanwha-to-kai" not in directions:
+        return None
+    key = "deal:kai|한화그룹|strategic-stake"
+    if not any(issue_key(item) == key for item in items):
+        return None
+    if not all(_is_hanwha_kai_stake_support_item(item) for item in items):
+        return None
+    return key
+
+
+def _is_hanwha_kai_stake_support_item(item: ClassifiedItem) -> bool:
+    evidence = _event_identity_text(item)
+    normalized = _normalize(evidence)
+    has_kai = bool(
+        "한국항공우주산업" in normalized
+        or re.search(
+            r"(?<![A-Za-z0-9])KAI(?![A-Za-z0-9])",
+            evidence,
+            flags=re.IGNORECASE,
+        )
+    )
+    if not has_kai:
+        return False
+    if _explicit_non_hanwha_kai_stake_acquirer(item):
+        return False
+    stake_or_review = any(
+        term in normalized
+        for term in (
+            "지분",
+            "주식",
+            "의결권",
+            "기업결합",
+            "결합심사",
+            "공정위",
+            "타법인주식",
+        )
+    )
+    if not stake_or_review:
+        return False
+    # Every constituent must independently identify both sides, or expose an
+    # unambiguous Hanwha -> KAI direction. KAI-only regulator coverage is too
+    # broad: it can describe a separate LIG or other third-party acquisition.
+    return "한화" in normalized or _kai_stake_direction(item) == "hanwha-to-kai"
+
+
+def _kai_stake_direction_conflict(
+    left: ClassifiedItem,
+    right: ClassifiedItem,
+) -> bool:
+    left_direction = _kai_stake_direction(left)
+    right_direction = _kai_stake_direction(right)
+    return bool(
+        left_direction
+        and right_direction
+        and left_direction != right_direction
+    )
+
+
+def _kai_stake_third_party_conflict(
+    left: ClassifiedItem,
+    right: ClassifiedItem,
+) -> bool:
+    left_direction = _kai_stake_direction(left)
+    right_direction = _kai_stake_direction(right)
+    return bool(
+        (
+            left_direction == "hanwha-to-kai"
+            and _explicit_non_hanwha_kai_stake_acquirer(right)
+        )
+        or (
+            right_direction == "hanwha-to-kai"
+            and _explicit_non_hanwha_kai_stake_acquirer(left)
+        )
+    )
+
+
+def _explicit_non_hanwha_kai_stake_acquirer(item: ClassifiedItem) -> str:
+    """Return a named non-Hanwha buyer of KAI shares, if one is explicit."""
+
+    roles = item.item.metadata.get("transaction_party_roles")
+    if isinstance(roles, dict):
+        buyers = _structured_role_party_values(roles, ("buyer",))
+        targets = _structured_role_party_values(roles, ("target",))
+        if any(_is_kai_party(value) for value in targets):
+            for value in buyers:
+                if _is_hanwha_party(value):
+                    continue
+                buyer = _canonical_company_name(value)
+                if buyer and not _is_kai_party(buyer):
+                    return buyer
+
+    title = re.sub(r"^\s*(?:\[[^\]]+\]\s*)*", "", item.item.title)
+    target = r"(?:KAI|한국항공우주산업)(?:의)?\s*(?:지분|주식|의결권)"
+    action = r"(?:취득|인수|매입|매수|확보|확대)"
+    for match in re.finditer(
+        rf"(?:^|[,，:])\s*"
+        rf"(?P<buyer>[가-힣A-Za-z0-9&.㈜]{{2,40}}?)"
+        rf"(?:의|가|이|은|는|측이)?\s+{target}.{{0,40}}?{action}",
+        title,
+        flags=re.IGNORECASE,
+    ):
+        buyer = _canonical_company_name(match.group("buyer"))
+        if (
+            buyer
+            and not _is_hanwha_party(buyer)
+            and not _is_kai_party(buyer)
+            and buyer not in {"공정위", "공정거래위원회"}
+        ):
+            return buyer
+    return ""
+
+
+def _kai_stake_direction(item: ClassifiedItem) -> str:
+    """Return a direction only when Hanwha/KAI buyer and target are explicit."""
+
+    roles = item.item.metadata.get("transaction_party_roles")
+    if isinstance(roles, dict):
+        buyers = _structured_role_party_values(roles, ("buyer",))
+        targets = _structured_role_party_values(roles, ("target",))
+        issuer = item.item.title.partition(" - ")[0].strip()
+        if targets:
+            if any(_is_kai_party(value) for value in targets) and (
+                any(_is_hanwha_party(value) for value in buyers)
+                or _is_hanwha_party(issuer)
+            ):
+                return "hanwha-to-kai"
+            if any(_is_hanwha_party(value) for value in targets) and (
+                any(_is_kai_party(value) for value in buyers)
+                or _is_kai_party(issuer)
+            ):
+                return "kai-to-hanwha"
+
+    title = item.item.title
+    hanwha = r"한화(?:그룹|시스템|에어로스페이스|에어로)?"
+    kai = r"(?:KAI|한국항공우주산업)"
+    stake = r"(?:보유\s*)?(?:지분(?:율)?|주식|의결권)"
+    action = r"(?:취득|인수|매입|매수|확보|확대|늘렸|늘려|늘린|돌파|초과|도달)"
+
+    if re.search(
+        rf"{hanwha}\s*[,，:]?\s*.{{0,10}}?{kai}\s*.{{0,12}}?"
+        rf"{stake}.{{0,28}}?{action}",
+        title,
+        flags=re.IGNORECASE,
+    ):
+        return "hanwha-to-kai"
+    if re.search(
+        rf"{kai}\s*[,，:]?\s*.{{0,10}}?{hanwha}\s*.{{0,12}}?"
+        rf"{stake}.{{0,28}}?{action}",
+        title,
+        flags=re.IGNORECASE,
+    ):
+        return "kai-to-hanwha"
+
+    # Target-first Korean constructions put the buyer after the action:
+    # ``KAI 지분 15.89% 확보한 한화``.
+    if re.search(
+        rf"{kai}\s*.{{0,8}}?{stake}.{{0,28}}?{action}"
+        rf".{{0,12}}?{hanwha}",
+        title,
+        flags=re.IGNORECASE,
+    ) or re.search(
+        rf"{kai}\s*.{{0,8}}?{stake}.{{0,20}}?{hanwha}"
+        rf"(?:가|측이|이)?\s*.{{0,10}}?{action}",
+        title,
+        flags=re.IGNORECASE,
+    ):
+        return "hanwha-to-kai"
+    if re.search(
+        rf"{hanwha}\s*.{{0,8}}?{stake}.{{0,28}}?{action}"
+        rf".{{0,12}}?{kai}",
+        title,
+        flags=re.IGNORECASE,
+    ) or re.search(
+        rf"{hanwha}\s*.{{0,8}}?{stake}.{{0,20}}?{kai}"
+        rf"(?:가|측이|이)?\s*.{{0,10}}?{action}",
+        title,
+        flags=re.IGNORECASE,
+    ):
+        return "kai-to-hanwha"
+    return ""
+
+
+def _structured_role_party_values(
+    roles: dict[object, object],
+    names: tuple[str, ...],
+) -> list[str]:
+    result: list[str] = []
+    for name in names:
+        values = roles.get(name) or []
+        if isinstance(values, str):
+            values = [values]
+        if isinstance(values, list):
+            result.extend(str(value) for value in values if str(value).strip())
+    return result
+
+
+def _is_hanwha_party(value: str) -> bool:
+    normalized = _normalize(value)
+    return normalized == "한화" or normalized.startswith(
+        ("한화그룹", "한화시스템", "한화에어로")
+    )
+
+
+def _is_kai_party(value: str) -> bool:
+    normalized = _normalize(value)
+    return normalized == "kai" or normalized.startswith("한국항공우주산업")
+
+
+def _kai_minority_stake_event_key(
+    item: ClassifiedItem,
+    normalized: str,
+) -> str | None:
+    """Keep Hanwha's KAI stake build-up separate from takeover speculation."""
+
+    title = _normalize(item.item.title)
+    if _kai_stake_direction(item) != "hanwha-to-kai":
+        return None
+    if "지분" not in normalized and "주식" not in normalized:
+        return None
+
+    has_concrete_stake = bool(
+        re.search(
+            r"(?:보유)?지분(?:율)?\d{1,5}(?:로)?"
+            r"(?:확보|확대|초과|이상|넘|돌파|도달)",
+            title,
+        )
+        or re.search(r"\d{1,2}(?:\.\d+)?%", item.item.title)
+        or any(
+            term in title
+            for term in (
+                "지분확대",
+                "지분취득",
+                "지분확보",
+                "지분매입",
+                "주식취득",
+                "추가지분",
+            )
+        )
+    )
+    if not has_concrete_stake:
+        return None
+
+    speculative_control = "경영권인수" in title and any(
+        term in title
+        for term in ("사전작업", "포석", "관측", "해석", "가능성", "전망")
+    )
+    if (
+        item.event_type == "minority_equity"
+        or item.control_effect == "non_control"
+        or speculative_control
+    ):
+        return "deal:kai|한화그룹|strategic-stake"
+    return None
+
+
+def _is_kai_sale_issue(
+    normalized: str,
+    *,
+    item: ClassifiedItem | None = None,
+) -> bool:
     has_kai = "kai" in normalized or "한국항공우주산업" in normalized
     if not has_kai:
+        return False
+    if item is not None and _kai_minority_stake_event_key(item, normalized):
         return False
     if (
         "전략적투자" in normalized
@@ -4344,7 +4974,21 @@ def _is_kai_sale_issue(normalized: str) -> bool:
         )
     ):
         return False
-    return any(term in normalized for term in ["인수전", "인수", "매각", "분할매각", "러브콜"])
+    return any(
+        term in normalized
+        for term in (
+            "인수전",
+            "매각",
+            "분할매각",
+            "러브콜",
+            "인수추진",
+            "인수검토",
+            "인수협상",
+            "인수입찰",
+            "인수계약",
+            "인수설",
+        )
+    )
 
 
 def _is_kptu_tender_offer_issue(normalized: str) -> bool:
@@ -4524,6 +5168,11 @@ def _transaction_progress_rank(item: ClassifiedItem) -> int:
         "signed": 800,
         "announced": 775,
     }.get(item.deal_status, 0)
+    if any(_normalize(term) in title for term in DEAL_DENIAL_HEADLINE_TERMS):
+        # A current company denial or no-final-decision statement supersedes
+        # the initial sale-review rumor, but must remain below a later bid,
+        # signed agreement, or closing milestone.
+        status_floor = max(status_floor, 350)
     ranks: tuple[tuple[int, tuple[str, ...]], ...] = (
         (
             1000,

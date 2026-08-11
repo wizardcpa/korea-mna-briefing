@@ -713,6 +713,7 @@ class July31SectionsRenderingTest(unittest.TestCase):
                 event_facts={
                     event_id: sorted(material_event_facts(coalesced[0]))
                 },
+                event_fact_deltas={event_id: ["status:completed"]},
             )
         )
 

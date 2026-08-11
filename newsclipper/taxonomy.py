@@ -191,8 +191,6 @@ CONTROL_TRANSFER_TERMS = (
     "보유 지분 전량",
     "자진상장폐지",
     "자진 상장폐지",
-    "흡수합병",
-    "회사합병",
 )
 NO_CONTROL_TERMS = (
     "경영권 변동은 없",
@@ -226,7 +224,6 @@ BUSINESS_TRANSFER_TERMS = (
     "영업 양수",
     "영업양도",
     "영업 양도",
-    "자산양수도",
 )
 
 KOREAN_PARTY_TERMS = (
@@ -338,6 +335,8 @@ KOREAN_PARTY_TERMS = (
     "버킷스튜디오",
     "배민",
     "배달의민족",
+    "본촌",
+    "bonchon",
     "vig파트너스",
     "율곡",
     "맘스터치",
@@ -414,6 +413,10 @@ FOREIGN_ACTOR_TERMS = (
     "apex",
     "터톤캐피탈",
     "terton capital",
+    "오피모빌리티",
+    "opmobility",
+    "마이너그룹",
+    "minor group",
 )
 FOREIGN_CONTEXT_TERMS = (
     "미국",
@@ -428,6 +431,7 @@ FOREIGN_CONTEXT_TERMS = (
     "영국",
     "英",
     "프랑스",
+    "태국",
     "베트남",
     "인도",
     "싱가포르",
@@ -448,7 +452,9 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
     # The headline describes the current article event. Search snippets often
     # contain a prior or comparison transaction, so a concrete headline fact
     # must not be overwritten by a stronger-looking background phrase.
-    control_effect = infer_control_effect(title)
+    control_effect = _structured_control_effect(item)
+    if control_effect == CONTROL_UNKNOWN:
+        control_effect = infer_control_effect(title)
     if control_effect == CONTROL_UNKNOWN:
         control_effect = infer_control_effect(snippet)
     event_type = infer_event_type(
@@ -931,19 +937,26 @@ def infer_deal_status(title: str, stage: str) -> str:
         and any(term in compact for term in ("인수", "매입", "거래", "지분"))
     ):
         return STATUS_COMPLETED
-    if not is_tentative_transaction_milestone(title) and any(
-        term in compact
-        for term in (
-            "계약 체결",
-            "계약체결",
-            "인수 계약",
-            "인수계약",
-            "매각 계약",
-            "합병 계약",
-            "본계약",
-            "주식양수도계약",
-            "합병 결정",
+    if (
+        not is_tentative_transaction_milestone(title)
+        and any(
+            term in compact
+            for term in (
+                "계약 체결",
+                "계약체결",
+                "인수 계약",
+                "인수계약",
+                "매각 계약",
+                "합병 계약",
+                "본계약",
+                "주식양수도계약",
+                "합병 결정",
+            )
         )
+    ) or (
+        not is_tentative_transaction_milestone(title)
+        and re.search(r"(?<![a-z])spa(?![a-z]).{0,8}체결", compact)
+        and any(term in compact for term in ("인수", "매각", "지분", "주식"))
     ):
         return STATUS_SIGNED
     if not is_tentative_transaction_milestone(title) and any(
@@ -1046,6 +1059,18 @@ def infer_control_effect(text: str) -> str:
         return CONTROL_NON_CONTROL
     if any(term in compact for term in JOINT_CONTROL_TERMS):
         return CONTROL_JOINT
+    if _has_explicit_control_transfer_milestone(compact):
+        return CONTROL_TRANSFER
+    percentages = _ownership_percentages(compact)
+    if (
+        percentages
+        and max(percentages) <= 50
+        and _is_speculative_control_interpretation(compact)
+    ):
+        # A reported minority holding is the current fact.  Phrases such as
+        # ``경영권 인수를 위한 사전 작업`` are an analyst's interpretation,
+        # not evidence that control has already transferred.
+        return CONTROL_NON_CONTROL
     if any(term in compact for term in CONTROL_TRANSFER_TERMS):
         return CONTROL_TRANSFER
     if any(term in compact for term in BUSINESS_TRANSFER_TERMS):
@@ -1059,18 +1084,6 @@ def infer_control_effect(text: str) -> str:
         # majority.  Parsing only the percentage would incorrectly route an
         # explicit control acquisition to the minority-equity section.
         return CONTROL_TRANSFER
-    percentage_patterns = (
-        r"(?:지분(?:율)?|주식|의결권|보유\s*지분)\s*(?:약\s*)?"
-        r"(\d{1,3}(?:\.\d+)?)\s*%",
-        r"(\d{1,3}(?:\.\d+)?)\s*%\s*(?:의\s*)?(?:지분|주식|의결권)",
-        r"(\d{1,3}(?:\.\d+)?)\s*%\s*(?:를|을)?\s*(?:취득|인수|보유|매입)",
-    )
-    percentages = [
-        float(value)
-        for pattern in percentage_patterns
-        for value in re.findall(pattern, compact)
-        if float(value) <= 100
-    ]
     if percentages and max(percentages) > 50:
         return CONTROL_TRANSFER
     # A disclosed holding of 50% or less is minority ownership unless the same
@@ -1081,6 +1094,68 @@ def infer_control_effect(text: str) -> str:
         return CONTROL_NON_CONTROL
     if any(term in compact for term in NO_CONTROL_TERMS):
         return CONTROL_NON_CONTROL
+    return CONTROL_UNKNOWN
+
+
+def _ownership_percentages(text: str) -> list[float]:
+    percentage_patterns = (
+        r"(?:지분(?:율)?|주식|의결권|보유\s*지분)\s*(?:약\s*)?"
+        r"(\d{1,3}(?:\.\d+)?)\s*%",
+        r"(\d{1,3}(?:\.\d+)?)\s*%\s*(?:의\s*)?(?:지분|주식|의결권)",
+        r"(\d{1,3}(?:\.\d+)?)\s*%\s*(?:를|을)?\s*(?:취득|인수|보유|매입|확보|확대)",
+    )
+    return [
+        float(value)
+        for pattern in percentage_patterns
+        for value in re.findall(pattern, text)
+        if float(value) <= 100
+    ]
+
+
+def _is_speculative_control_interpretation(text: str) -> bool:
+    return bool(
+        re.search(
+            r"(?:경영권\s*)?(?:인수|확보).{0,16}"
+            r"(?:사전\s*작업|포석)"
+            r"|(?:사전\s*작업|포석)"
+            r".{0,16}(?:경영권\s*)?(?:인수|확보)",
+            text,
+        )
+    )
+
+
+def _has_explicit_control_transfer_milestone(text: str) -> bool:
+    """Let a concluded management-rights action outrank minority math."""
+
+    if is_tentative_transaction_milestone(text):
+        return False
+    control_action = (
+        r"(?:경영권\s*(?:인수|매각|이전|양수도)|"
+        r"최대주주\s*변경|주식양수도)"
+    )
+    milestone = r"(?:본계약|계약(?:\s*체결)?|결정|체결|완료|종결)"
+    return bool(
+        re.search(rf"{control_action}.{{0,24}}{milestone}", text)
+        or re.search(rf"{milestone}.{{0,24}}{control_action}", text)
+    )
+
+
+def _structured_control_effect(item: NewsItem) -> str:
+    """Prefer DART's structured relationship over a generic report title."""
+
+    if item.origin != "dart" or not isinstance(item.metadata, dict):
+        return CONTROL_UNKNOWN
+    metadata = item.metadata
+    transaction_type = str(metadata.get("transaction_type") or "").lower()
+    if transaction_type == "asset-transfer":
+        evidence = _compact(current_event_evidence_text(item))
+        if any(term in evidence for term in BUSINESS_TRANSFER_TERMS):
+            return CONTROL_BUSINESS_TRANSFER
+        return CONTROL_UNKNOWN
+    if transaction_type != "merger":
+        return CONTROL_UNKNOWN
+    if metadata.get("internal_reorganization") is True:
+        return CONTROL_INTERNAL_REORGANIZATION
     return CONTROL_UNKNOWN
 
 
@@ -2167,13 +2242,13 @@ def is_specific_minority_equity_event(title: str, snippet: str = "") -> bool:
         return True
     if _is_fifa_subsidiary_stake_sale(title, snippet):
         return True
+    if infer_control_effect(headline) == CONTROL_NON_CONTROL:
+        return is_concrete_equity_transaction(title, "")
     if any(
         term in headline
         for term in CONTROL_TRANSFER_TERMS + JOINT_CONTROL_TERMS
     ):
         return False
-    if infer_control_effect(headline) == CONTROL_NON_CONTROL:
-        return is_concrete_equity_transaction(title, "")
     if any(term in text for term in CONTROL_TRANSFER_TERMS + JOINT_CONTROL_TERMS):
         return False
     return is_concrete_equity_transaction(title, snippet)
@@ -2240,20 +2315,28 @@ def is_concrete_equity_transaction(title: str, snippet: str = "") -> bool:
         return True
     if is_specific_startup_funding_event(title, snippet):
         return False
+    if re.search(
+        r"(?:지분(?:율)?|주식|의결권)"
+        r"(?:(?!(?:회사채|전환사채|교환사채|신주인수권부사채|채무증권|채권)).){0,24}"
+        r"(?:취득|인수|매입|매수)\s*(?:완료|결정|계약|체결)",
+        headline,
+    ):
+        return True
     equity_action = re.search(
-        r"(?:지분(?:율)?|주식|의결권).{0,16}"
-        r"(?:취득|인수|매입|확보|품었|보유)",
+        r"(?:지분(?:율)?|주식|의결권)"
+        r"(?:(?!(?:회사채|전환사채|교환사채|신주인수권부사채|채무증권|채권)).){0,16}"
+        r"(?:취득|인수|매입|매수|확보|확대|품었|보유)",
         headline,
     )
     explicit_stake_percentage = bool(
         re.search(
             r"(?:지분(?:율)?|주식|의결권).{0,16}\d{1,3}(?:\.\d+)?\s*%"
-            r".{0,16}(?:취득|인수|매입|확보|품었|보유)",
+            r".{0,16}(?:취득|인수|매입|확보|확대|품었|보유)",
             headline,
         )
         or re.search(
             r"\d{1,3}(?:\.\d+)?\s*%.{0,12}(?:지분|주식|의결권)"
-            r".{0,16}(?:취득|인수|매입|확보|품었|보유)",
+            r".{0,16}(?:취득|인수|매입|확보|확대|품었|보유)",
             headline,
         )
     )
@@ -2787,6 +2870,8 @@ def _is_ipo_roundup(title: str) -> bool:
 
 
 def _is_market_or_strategy_analysis(title: str, text: str) -> bool:
+    if _is_use_of_proceeds_analysis(title):
+        return True
     has_concrete_current_fact = _has_concrete_current_transaction_fact(title)
     if (
         "보험사 인수전" in title
@@ -3059,6 +3144,97 @@ def _is_market_or_strategy_analysis(title: str, text: str) -> bool:
             )
         )
     ):
+        return True
+    return False
+
+
+def _is_use_of_proceeds_analysis(title: str) -> bool:
+    """Recognize post-deal cash-allocation analysis, not a new transaction."""
+
+    compact = _compact(title)
+    has_sale_proceeds = any(
+        term in compact
+        for term in (
+            "매각대금",
+            "매각 대금",
+            "매각자금",
+            "매각 자금",
+            "매각으로 확보한 현금",
+            "매각으로 마련한 실탄",
+        )
+    )
+    asks_about_use = bool(
+        re.search(
+            r"(?:어디에|어디로|어떻게).{0,10}(?:쓸|쓰나|사용|투입|활용)"
+            r"|(?:사용처|활용처|투입처|자금\s*향방|현금\s*활용)",
+            compact,
+        )
+    )
+    if not (has_sale_proceeds and asks_about_use):
+        return False
+    # Preserve a genuinely new named transaction when the same headline also
+    # explains how proceeds will be used. Generic categories such as ``AI
+    # 기업`` or ``해외 기업`` are allocation ideas, not named deal targets.
+    return not _has_named_use_of_proceeds_transaction(compact)
+
+
+def _has_named_use_of_proceeds_transaction(title: str) -> bool:
+    transaction = re.compile(
+        r"(?:^|[,，:;…⋯!?]|\.{3})\s*"
+        r"(?P<target>[가-힣a-z0-9&.㈜]"
+        r"[가-힣a-z0-9&.㈜'‘’“”\- ]{1,60}?)\s+"
+        r"(?:인수|매각|합병)\s*"
+        r"(?:추진|검토|협상|입찰|계약|결정|체결)",
+        flags=re.IGNORECASE,
+    )
+    generic_targets = {
+        "ai기업",
+        "ai회사",
+        "인공지능기업",
+        "인공지능회사",
+        "해외기업",
+        "해외회사",
+        "국내기업",
+        "국내회사",
+        "로봇기업",
+        "로봇회사",
+        "유망기업",
+        "유망회사",
+        "테크기업",
+        "바이오기업",
+        "게임사",
+        "스타트업",
+        "자회사",
+        "계열사",
+        "사업부",
+        "사업부문",
+        "기업",
+        "회사",
+        "업체",
+    }
+    generic_category = re.compile(
+        r"(?:(?:유망|국내외|국내|해외|글로벌|중소|대형|ai|인공지능|"
+        r"로봇|테크|바이오|게임|플랫폼|신사업)+)"
+        r"(?:기업|회사|업체|스타트업)"
+    )
+    for match in transaction.finditer(title):
+        target = re.sub(
+            r"[^가-힣a-z0-9&.]",
+            "",
+            match.group("target").lower(),
+        )
+        target = re.sub(
+            r"^(?:매각대금|매각자금|현금|자금|실탄)"
+            r"(?:(?:을|를|으로)|(?:활용|투입|사용)해)*",
+            "",
+            target,
+        )
+        if (
+            not target
+            or target in generic_targets
+            or generic_category.fullmatch(target)
+        ):
+            continue
         return True
     return False
 

@@ -179,6 +179,15 @@ DEAL_DENIAL_HEADLINE_TERMS = {
     "합병설 부인",
     "추진 없다",
     "계획 없다",
+    "확정된 바 없다",
+    "확정된 바 없어",
+    "확정된 사항 없다",
+    "확정된 사항 없어",
+    "결정된 바 없다",
+    "결정된 바 없어",
+    "결정된 사항 없다",
+    "결정된 사항 없어",
+    "정해진 바 없다",
 }
 SOURCE_QUALITY_BONUS = {
     "yna.co.kr": 18,
@@ -236,9 +245,11 @@ def representative_quality(item: ClassifiedItem) -> int:
         for term in ["완료", "계약 체결", "인수 계약", "인수계약", "거래 종결", "공개매수"]
     ):
         score += 12
-    if item.stage == "딜 무산/후속" and any(term in title for term in DEAL_DENIAL_HEADLINE_TERMS):
+    if any(term in title for term in DEAL_DENIAL_HEADLINE_TERMS):
         # A current denial is more informative than the speculative report it
         # corrects, and should become the representative within that cluster.
+        # Denials now remain in the active-rumor section, so representative
+        # priority must not depend on the legacy failed-stage label.
         score += 44
 
     # Prefer a headline that lets a reader identify the parties, action and

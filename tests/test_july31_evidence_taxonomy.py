@@ -607,6 +607,29 @@ class July31EvidenceTaxonomyTest(unittest.TestCase):
         self.assertNotIn("직위명", detail["transaction_parties"])
         self.assertNotIn("취득일자", detail["transaction_parties"])
 
+    def test_dart_share_count_and_generic_labels_are_never_party_roles(self) -> None:
+        document = """
+        <TABLE>
+          <TR><TD>발행회사</TD><TD>회사명</TD><TD>양도주식수</TD></TR>
+          <TR><TD>대상회사</TD><TD>회사명</TD><TD>양수주식수</TD></TR>
+          <TR><TD>거래상대방</TD><TD>회사명</TD><TD>내역</TD></TR>
+        </TABLE>
+        """
+
+        detail = extract_dart_transaction_detail(
+            document,
+            corp_name="그래피",
+            report_name="주요사항보고서(타법인주식및출자증권양수결정)",
+        )
+
+        self.assertEqual(detail["transaction_parties"], ["그래피"])
+        self.assertNotIn("transaction_party_roles", detail)
+        self.assertTrue(
+            {"양도주식수", "양수주식수", "내역"}.isdisjoint(
+                detail["transaction_parties"]
+            )
+        )
+
     def test_dart_disposal_target_does_not_cross_into_representative_field(self) -> None:
         document = """
         <TABLE>

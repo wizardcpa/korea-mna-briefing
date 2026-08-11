@@ -17,7 +17,8 @@ KOREAN_WON_AMOUNT_PATTERN = re.compile(
     r"(?P<jo_eok_korean>\d+\s*천(?:\s*\d+\s*백)?|\d+\s*백)"
     r")\s*억)?"
     r"|(?P<eok>\d[\d,]*(?:\.\d+)?)\s*억"
-    r")\s*원?(?=$|[^\d])",
+    r")\s*원?(?!\s*(?:미\s*달러|달러|불|usd|유로|eur|엔(?:화)?|jpy|위안|cny|파운드|gbp))"
+    r"(?=$|[^\d])",
     flags=re.IGNORECASE,
 )
 

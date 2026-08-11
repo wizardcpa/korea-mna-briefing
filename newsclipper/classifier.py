@@ -61,9 +61,6 @@ FAILED_DEAL_TERMS = [
     "결렬",
     "중단",
     "몰취",
-    "부인",
-    "사실무근",
-    "금시초문",
     "원점으로",
 ]
 DEAL_DENIAL_TERMS = [
@@ -575,6 +572,8 @@ ACTIVE_RESTRUCTURING_SALE_TERMS = [
 SECTOR_ENTITY_HINTS = {
     "에너지/인프라": [
         "sk오션플랜트",
+        "솔라스틱",
+        "태양광",
     ],
     "제조/산업재": [
         "한국항공우주산업",
@@ -595,10 +594,16 @@ SECTOR_ENTITY_HINTS = {
         "오너브",
         "한의약",
         "한약",
+        "그래피",
+        "레이",
     ],
     "소비재/유통": [
         "공차",
         "밀크티",
+        "본촌",
+        "bonchon",
+        "치킨",
+        "외식",
     ],
     "부동산/물류": [
         "이지젯",
@@ -772,8 +777,12 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         # purchase without reopening generic snippet milestone contamination.
         stage = "확정 딜/공시"
         stage_tags = ["경영권 인수"]
-    sector, sector_tags = _classify_sector(text, queries_config.get("sector_keywords", {}))
-    sector_hint = _sector_entity_hint(item.title) or _sector_entity_hint(text)
+    sector_evidence = _sector_evidence_text(item, fallback=text)
+    sector, sector_tags = _classify_sector(
+        sector_evidence,
+        queries_config.get("sector_keywords", {}),
+    )
+    sector_hint = _sector_entity_hint(sector_evidence)
     if sector_hint:
         sector = sector_hint
         sector_tags = [sector_hint]
@@ -944,9 +953,15 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if _is_non_deal_event_noise(text):
         return False
-    if _has_negative_startup_deal_context(text):
+    if (
+        classified.event_type == EVENT_STARTUP_FUNDING
+        and _has_negative_startup_deal_context(text)
+    ):
         return False
-    if _is_startup_market_commentary_noise(text):
+    if _is_startup_market_commentary_noise(
+        text,
+        include_adverse=(classified.event_type == EVENT_STARTUP_FUNDING),
+    ):
         return False
     if _is_startup_event_noise(text):
         return False
@@ -983,6 +998,7 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
             return True
         return (
             _is_court_transaction_pause(title)
+            or (_is_deal_denial(title) and _has_transaction_signal(title))
             or _is_transaction_opposition_or_withdrawal_demand(title)
             or _is_current_sale_with_background_failure(title)
             or _is_explicit_sale_launch_headline(title)
@@ -1111,11 +1127,17 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
             _confirmed_headline_transaction_tags(title) or ["거래 종결"],
         )
 
-    # A current denial must win over tentative wording in the same headline.
-    # Denials found only in a search snippet are evaluated after headline
-    # milestones so old quotes cannot override a new bid.
-    if _is_deal_denial(title) and _has_transaction_signal(title):
-        return FAILED_DEAL_STAGE, _matched_keywords(title, FAILED_DEAL_TERMS) or ["부인"]
+    # A current company disclaimer is evidence about a rumor or review, not
+    # proof that a signed transaction was cancelled.  Keep it in the active
+    # transaction stream so readers still see the rumor and the company's
+    # response, while the structured status distinguishes a soft
+    # ``unconfirmed`` response from an explicit ``denied`` one.
+    if (
+        _is_deal_denial(title)
+        and _has_transaction_signal(title)
+        and not _has_unambiguous_failure_outcome(title)
+    ):
+        return "진행 중 딜/매각설", [_deal_disclaimer_label(title)]
 
     # A failed or forfeited headline must win over words such as
     # "인수계약" that would otherwise make it look like a newly signed deal.
@@ -1216,8 +1238,12 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     if _is_succession_fund_control_acquisition(title, text):
         return "확정 딜/공시", ["경영권 인수"]
 
-    if _is_deal_denial(text) and _has_transaction_signal(text):
-        return FAILED_DEAL_STAGE, _matched_keywords(text, FAILED_DEAL_TERMS) or ["부인"]
+    if (
+        _is_deal_denial(text)
+        and _has_transaction_signal(text)
+        and not _has_unambiguous_failure_outcome(text)
+    ):
+        return "진행 중 딜/매각설", [_deal_disclaimer_label(text)]
 
     # A live take-private process is an M&A transaction even when the
     # headline is framed around an activist dispute or the delisting hurdle.
@@ -1327,9 +1353,78 @@ def _classify_sector(text: str, sector_keywords: dict[str, list[str]]) -> tuple[
 def _sector_entity_hint(text: str) -> str | None:
     lowered = text.lower()
     for sector, terms in SECTOR_ENTITY_HINTS.items():
-        if any(term.lower() in lowered for term in terms):
-            return sector
+        for term in terms:
+            needle = term.lower()
+            if needle == "레이":
+                # ``레이`` is a short company name. Substring matching also
+                # catches unrelated targets such as 디스플레이, 플레이디 and
+                # 레이더, forcing them into healthcare.
+                if re.search(
+                    rf"(?<![가-힣a-z0-9]){re.escape(needle)}"
+                    rf"(?![가-힣a-z0-9])",
+                    lowered,
+                ):
+                    return sector
+                continue
+            if needle in lowered:
+                return sector
     return None
+
+
+def _sector_evidence_text(item: NewsItem, *, fallback: str) -> str:
+    """Prefer the target or funding recipient over investors and advisers."""
+
+    metadata = item.metadata if isinstance(item.metadata, dict) else {}
+    roles = metadata.get("transaction_party_roles")
+    if isinstance(roles, dict):
+        raw_targets = roles.get("target") or roles.get("merger_party")
+        if isinstance(raw_targets, list):
+            targets = [str(value).strip() for value in raw_targets if str(value).strip()]
+            if targets:
+                related = [
+                    clause.strip()
+                    for clause in re.split(r"(?<=[.!?])\s+|[。|]", item.raw_snippet)
+                    if any(target.lower() in clause.lower() for target in targets)
+                ]
+                return " ".join(targets + related)
+
+    title = item.title.strip()
+    if re.search(r"투자\s*유치|투자를\s*유치|투자받|펀딩|자금\s*조달", title, flags=re.IGNORECASE):
+        recipient, separator, remainder = title.partition(",")
+        recipient = recipient.strip()
+        if recipient:
+            if not separator:
+                return title
+            funding_action = re.search(
+                r"투자\s*유치|투자를\s*유치|투자받|펀딩|자금\s*조달",
+                remainder,
+                flags=re.IGNORECASE,
+            )
+            # Descriptions such as ``AI 기반 의료기기 개발`` often sit
+            # between the recipient and the funding action. Keep that target
+            # evidence instead of reducing the sector input to the company
+            # name alone. Text after the action is omitted because it usually
+            # contains investors or background coverage.
+            descriptor = (
+                remainder[: funding_action.start()].strip()
+                if funding_action
+                else remainder.strip()
+            )
+            return " ".join(value for value in (recipient, descriptor) if value)
+
+    if "," in title:
+        first_clause, remainder = [value.strip() for value in title.split(",", 1)]
+        if re.search(r"(?:에게|에)\s*(?:경영권|지분|회사)?\s*(?:을\s*)?(?:매각|팔)", remainder):
+            return first_clause
+        target_match = re.match(
+            r"(?P<target>[가-힣A-Za-z0-9&.㈜'‘’“”\- ]{2,60}?)\s*"
+            r"(?:경영권\s*)?(?:인수|매입|합병|최대주주|지분\s*인수|품는다|품었다)",
+            remainder,
+            flags=re.IGNORECASE,
+        )
+        if target_match:
+            return target_match.group("target").strip()
+    return fallback
 
 
 def _matched_keywords(text: str, keywords: list[str]) -> list[str]:
@@ -1900,17 +1995,18 @@ def _has_explicit_new_governance_action(title: str) -> bool:
 
 def _has_failed_deal_signal(text: str) -> bool:
     lowered = text.lower()
-    if _has_unambiguous_failure_outcome(lowered):
+    failure_text = _without_negated_cancellation_claims(lowered)
+    if _has_unambiguous_failure_outcome(failure_text):
         return True
-    if _is_uncertain_failure_reference(text):
+    if _is_uncertain_failure_reference(failure_text):
         return False
-    if _is_transaction_opposition_or_withdrawal_demand(text):
-        return _has_unambiguous_failure_outcome(lowered)
-    return any(term in lowered for term in FAILED_DEAL_TERMS) or _is_deal_denial(lowered)
+    if _is_transaction_opposition_or_withdrawal_demand(failure_text):
+        return _has_unambiguous_failure_outcome(failure_text)
+    return any(term in failure_text for term in FAILED_DEAL_TERMS)
 
 
 def _has_unambiguous_failure_outcome(text: str) -> bool:
-    lowered = text.lower()
+    lowered = _without_negated_cancellation_claims(text.lower())
     patterns = (
         r"(?:철회|취소)\s*(?:결정|확정)"
         r"(?!\s*(?:여부|할지|하나|가능성|검토|논의|[?？]))",
@@ -1923,6 +2019,25 @@ def _has_unambiguous_failure_outcome(text: str) -> bool:
         r"협상\s*결렬",
     )
     return any(re.search(pattern, lowered) for pattern in patterns)
+
+
+def _without_negated_cancellation_claims(text: str) -> str:
+    """Remove a denial of a cancellation rumor, not a real cancellation.
+
+    The remaining text is still evaluated for an independent terminal outcome,
+    so ``계약 취소설은 부인했지만 계약 취소 결정`` remains failed.
+    """
+
+    return re.sub(
+        r"(?:거래|계약)\s*(?:취소|철회|중단)\s*"
+        r"(?:(?:설|보도|주장)\s*)?(?:은|는|이|가|을|를)?\s*"
+        r"(?:부인(?:했(?:다|으며|지만)?|해|하며|한다)?|"
+        r"사실무근(?:이(?:다|라고)?|이라고)?|"
+        r"사실이\s*아니(?:다|라고)?|아니라고(?:\s*밝혔(?:다)?)?)",
+        " ",
+        text,
+        flags=re.IGNORECASE,
+    )
 
 
 def _is_uncertain_failure_reference(text: str) -> bool:
@@ -2113,6 +2228,36 @@ def _is_deal_denial(text: str) -> bool:
             lowered,
         )
     )
+
+
+def _deal_disclaimer_status(text: str) -> str | None:
+    """Classify a company response without treating it as a failed deal.
+
+    ``확정된 바 없다`` commonly accompanies an acknowledged review and means
+    only that no final decision exists.  Stronger language such as
+    ``검토한 바 없다`` or ``사실무근`` denies the reported process itself.
+    Both remain useful rumor/status coverage, but neither is cancellation.
+    """
+
+    lowered = str(text or "").lower()
+    if not _is_deal_denial(lowered):
+        return None
+    if _has_unambiguous_failure_outcome(lowered):
+        return None
+    unconfirmed_terms = (
+        "확정된 것 없다",
+        "확정된 바 없다",
+        "결정된 것 없다",
+        "결정된 바 없다",
+        "구체적으로 정해진 바 없다",
+    )
+    if any(term in lowered for term in unconfirmed_terms):
+        return "unconfirmed"
+    return "denied"
+
+
+def _deal_disclaimer_label(text: str) -> str:
+    return "미확정" if _deal_disclaimer_status(text) == "unconfirmed" else "부인"
 
 
 def _is_control_transfer_signal(text: str) -> bool:
@@ -3232,6 +3377,12 @@ def _confirmed_headline_transaction_tags(title: str) -> list[str]:
         return []
     lowered = title.lower()
 
+    if (
+        re.search(r"(?<![a-z])spa(?![a-z]).{0,8}체결", lowered)
+        and any(term in lowered for term in ("인수", "매각", "지분", "주식"))
+    ):
+        return ["주식매매계약"]
+
     if _is_specific_succession_ma_contract(title):
         return ["승계 M&A 계약"]
 
@@ -4296,6 +4447,18 @@ def _has_event_level_transaction_signal(title: str, text: str) -> bool:
         return False
     if _confirmed_headline_transaction_tags(title):
         return True
+    lowered_title = title.lower()
+    if (
+        any(term in lowered_title for term in ("인수", "매각", "합병"))
+        and "본계약" in lowered_title
+        and any(
+            term in lowered_title
+            for term in ("연기", "지연", "미정", "불확실", "난항")
+        )
+    ):
+        # A delayed signing is still a material status update for a named
+        # transaction even though it is not a completed milestone.
+        return True
     if _is_concrete_joint_acquisition_headline(title):
         return True
     if _is_current_sale_with_background_failure(title):
@@ -4304,7 +4467,6 @@ def _has_event_level_transaction_signal(title: str, text: str) -> bool:
         return True
     if _has_failed_deal_signal(title) and _has_transaction_signal(title):
         return True
-    lowered_title = title.lower()
     if (
         "매각" in lowered_title
         and (
@@ -4583,9 +4745,13 @@ def _has_concrete_ipo_milestone_headline(title: str) -> bool:
     return any(term in lowered for term in milestone_terms)
 
 
-def _is_startup_market_commentary_noise(text: str) -> bool:
+def _is_startup_market_commentary_noise(
+    text: str,
+    *,
+    include_adverse: bool = True,
+) -> bool:
     lowered = text.lower()
-    if _has_negative_startup_deal_context(text):
+    if include_adverse and _has_negative_startup_deal_context(text):
         return True
     if any(term in lowered for term in ["전략적 투자", "지분 투자", "1대 주주", "1대주주", "최대주주"]):
         return False
@@ -4701,7 +4867,7 @@ def _is_governance_noise(text: str) -> bool:
 
 def _has_negative_startup_deal_context(text: str) -> bool:
     lowered = text.lower()
-    return any(
+    if any(
         term in lowered
         for term in [
             "투자유치나 ipo가 아닌",
@@ -4711,4 +4877,42 @@ def _has_negative_startup_deal_context(text: str) -> bool:
             "ipo가 아닌",
             "기업공개가 아닌",
         ]
+    ):
+        return True
+    has_unclosed_fundraising = any(
+        term in lowered
+        for term in (
+            "투자유치 중",
+            "투자 유치 중",
+            "투자유치 추진",
+            "투자 유치 추진",
+            "투자유치 시동",
+            "투자 유치 시동",
+        )
     )
+    has_adverse_outcome = any(
+        term in lowered
+        for term in (
+            "사기 의혹",
+            "투자 중단",
+            "투자유치 중단",
+            "투자 유치 중단",
+            "투자유치 무산",
+            "투자 유치 무산",
+            "감사 착수",
+            "대표·cfo도 떠났다",
+            "대표와 cfo도 떠났다",
+        )
+    )
+    has_completed_funding = any(
+        term in lowered
+        for term in (
+            "투자유치 완료",
+            "투자 유치 완료",
+            "투자유치 성공",
+            "투자 유치 성공",
+            "투자를 유치했다",
+            "투자를 유치해",
+        )
+    )
+    return has_unclosed_fundraising and has_adverse_outcome and not has_completed_funding
