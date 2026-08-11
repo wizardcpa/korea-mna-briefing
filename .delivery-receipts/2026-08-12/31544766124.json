@@ -1,0 +1,182 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-08-12:31544766124",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-08-12",
+  "generated_at": "2026-08-11T23:00:44.743310+00:00",
+  "sent_at": "2026-08-11T23:10:00+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "31544766124",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "01812cc9eacd0c751354ace6fba9b851184af86e",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/31544766124"
+  },
+  "artifact": {
+    "name": "ma-briefing-31544766124",
+    "telegram_path": "2026-08-12/telegram.txt",
+    "briefing_json_path": "2026-08-12/briefing.json"
+  },
+  "source_message": {
+    "sha256": "52c2d2d3212def8416540e0f934bd003867e0c370e819c9f7d543331fa67d2a6",
+    "utf8_bytes": 7439,
+    "visible_utf16_length": 2068
+  },
+  "briefing": {
+    "card_count": 24,
+    "event_ids": [
+      "event:ownership-transfer:1위",
+      "event:article:7cba1b7d05b86e5f8c5dfbe5",
+      "event:article:e2a0da3b2a0f64ada60f38a5",
+      "event:ownership-transfer:신세계푸드",
+      "event:ownership-transfer:kdb생명",
+      "event:alias:롯데손보매각|acquisition",
+      "event:article:cb8b0d5c604f8e5edf398ddc",
+      "event:article:ced03f902cb3be182ce38d00",
+      "event:deal:롯데카드|하나카드|acquisition",
+      "event:deal:gm|삼성sdi|acquisition",
+      "event:ownership-transfer:오스탈usa",
+      "event:ownership-transfer:한화",
+      "event:ownership-transfer:도시바",
+      "event:article:4089775b7307c9010f757e01",
+      "event:deal:휴맥스|휴맥스홀딩스|merger",
+      "event:article:b0c7de0620bbec62ada726e1",
+      "event:article:2c4a3fc325f8f5cb3d7fb709",
+      "event:deal:sk디스커버리|에스케이디앤디skd&dco|acquisition",
+      "event:article:f2bf1186e58f56d7543b7d7a",
+      "event:deal:마누스|메타|failed-deal",
+      "event:funding:잇뉴:amount:krw:1억",
+      "event:funding:미래에셋:round:series-a",
+      "event:funding:엔닷라이트:amount:krw:150억",
+      "event:article:a49217bc03974cf4beab9fb8"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:1위": [
+        "price:1.3조원",
+        "stage:ongoing"
+      ],
+      "event:article:7cba1b7d05b86e5f8c5dfbe5": [
+        "price:1.7조원",
+        "stage:ongoing"
+      ],
+      "event:article:e2a0da3b2a0f64ada60f38a5": [
+        "stage:ongoing",
+        "status:contract"
+      ],
+      "event:ownership-transfer:신세계푸드": [
+        "stage:confirmed"
+      ],
+      "event:ownership-transfer:kdb생명": [
+        "stage:ongoing"
+      ],
+      "event:alias:롯데손보매각|acquisition": [
+        "stage:ongoing"
+      ],
+      "event:article:cb8b0d5c604f8e5edf398ddc": [
+        "stage:ongoing"
+      ],
+      "event:article:ced03f902cb3be182ce38d00": [
+        "stage:ongoing"
+      ],
+      "event:deal:롯데카드|하나카드|acquisition": [
+        "stage:ongoing",
+        "status:unconfirmed"
+      ],
+      "event:deal:gm|삼성sdi|acquisition": [
+        "control:control_transfer",
+        "stage:confirmed"
+      ],
+      "event:ownership-transfer:오스탈usa": [
+        "control:control_transfer",
+        "party:한화",
+        "price:1.7조원",
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:한화": [
+        "price:1.7조원",
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:도시바": [
+        "party:sk하이닉스",
+        "stage:ongoing"
+      ],
+      "event:article:4089775b7307c9010f757e01": [
+        "filing:deal-completion",
+        "party:동양생명",
+        "stage:confirmed"
+      ],
+      "event:deal:휴맥스|휴맥스홀딩스|merger": [
+        "deal-field:ownership-relationship:e6db34d888f47b4b524d",
+        "filing:merger-decision",
+        "party:휴맥스",
+        "party:휴맥스홀딩스",
+        "stage:confirmed",
+        "status:observed"
+      ],
+      "event:article:b0c7de0620bbec62ada726e1": [
+        "filing:share-acquisition",
+        "party:그래피",
+        "stage:confirmed"
+      ],
+      "event:article:2c4a3fc325f8f5cb3d7fb709": [
+        "stage:confirmed"
+      ],
+      "event:deal:sk디스커버리|에스케이디앤디skd&dco|acquisition": [
+        "deal-field:closing-date:4ee14a03fd6fedc96e4e",
+        "deal-field:holding-ratio:98089e6d36f78e9766c9",
+        "deal-field:share-count:0d8126d936e46dd0f8ca",
+        "deal-field:target:1977a89496f8914f77d2",
+        "deal-field:transaction-amount:70478e8eadec9b1c360b",
+        "deal-field:transaction-value:cc1a734c446d8860e96c",
+        "filing:share-disposal",
+        "party:sk디스커버리",
+        "party:에스케이디앤디skddcoltd",
+        "party:에스케이이터닉스sketernixcoltd",
+        "stage:confirmed"
+      ],
+      "event:article:f2bf1186e58f56d7543b7d7a": [
+        "price:70억달러",
+        "stage:confirmed"
+      ],
+      "event:deal:마누스|메타|failed-deal": [
+        "price:20억달러",
+        "status:failed"
+      ],
+      "event:funding:잇뉴:amount:krw:1억": [
+        "amount:krw:1억"
+      ],
+      "event:funding:미래에셋:round:series-a": [
+        "amount:krw:150억",
+        "round:series-a"
+      ],
+      "event:funding:엔닷라이트:amount:krw:150억": [
+        "amount:krw:150억"
+      ],
+      "event:article:a49217bc03974cf4beab9fb8": [
+        "control:non_control"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 140,
+        "telegram_sent_at": "2026-08-11T23:10:00+00:00",
+        "sha256": "52c2d2d3212def8416540e0f934bd003867e0c370e819c9f7d543331fa67d2a6",
+        "utf8_bytes": 7439,
+        "visible_utf16_length": 2068,
+        "text": "M&amp;A 브리핑 · 2026.08.12 08:00 기준\n\n<b>[국내 M&amp;A 핵심]</b>\n1. [진행 중] 롯데 '1조3000억' 현금 확보 나선다... 렌터카 1위 매각 재시동\n- 부동산/물류 | <a href=\"http://www.newskr.kr/news/articleView.html?idxno=105541\">원문 보기 ↗</a>\n\n2. [인수 추진] 한화 ‘오스탈 USA’ 1.7조원에 인수 추진… 美함정시장 정조준\n- 테크/AI/SW | 1조 7,000억 원 | <a href=\"https://www.seoul.co.kr/news/economy/industry/2026/08/12/20260812031004?wlog_tag3=naver\">원문 보기 ↗</a>\n\n3. [관측] 파이브가이즈 매각, 추석 연휴 전 본계약 체결 목표\n- 매각 가능성 | <a href=\"https://biz.chosun.com/stock/market_trend/2026/08/12/OQY2EXAI2JDWRHXQ5WPAPCRJLI/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 보기 ↗</a>\n\n<b>[국내 M&amp;A]</b>\n1. [인수 추진] 한화생명, KDB생명 인수전 본격화…자본확충이 변수\n- 금융/핀테크 | <a href=\"http://www.press9.kr/news/articleView.html?idxno=80916\">원문 보기 ↗</a>\n- 유사 보도 4건 | <a href=\"https://www.financialpost.co.kr/news/articleView.html?idxno=269996\">기사 1</a> · <a href=\"http://www.newswatch.kr/news/articleView.html?idxno=80721\">기사 2</a> · <a href=\"https://www.sidae.com/article/2026081113253755995\">기사 3</a>\n\n2. [인수 검토] 하나금융·신한금융지주, 롯데 금융계열사 인수 저울질…결국 '가격'\n- 금융/핀테크 | <a href=\"http://www.press9.kr/news/articleView.html?idxno=80922\">원문 보기 ↗</a>\n\n3. [진행 중] '애물단지' 보험사 매각 잇단 '흥행'…다음 타자는 '롯데손보'\n- 금융/핀테크 | <a href=\"https://www.news1.kr/finance/insurance-card/6255948\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://view.asiae.co.kr/article/2026081109112057768\">기사 1</a>\n\n4. [진행 중] 보험사 M&amp;A 판 커졌다…KDB·예별·롯데 '결국 자본 싸움'\n- 금융/핀테크 | <a href=\"https://www.ntoday.co.kr/news/articleView.html?idxno=128679\">원문 보기 ↗</a>\n\n5. [인수 검토·미확정] 하나카드, 롯데카드 인수 유력?…\"확정된 것 없다\"\n- 인수 가능성 | 금융/핀테크 | <a href=\"https://www.tleaves.co.kr/news/articleView.html?idxno=9684\">원문 보기 ↗</a>\n\n6. [확정] 신세계푸드, 상장폐지…이마트 100% 자회사로 새 출발\n- <a href=\"https://www.etoday.co.kr/news/view/2613409\">원문 보기 ↗</a>\n\n<b>[한국 연계 크로스보더]</b>\n1. [인수 추진] 한화, 1조7천억 규모 '오스탈USA' 인수 추진. 美 방산 직접 진출\n- 경영권 거래 | 제조/산업재 | 1조 7,000억 원 | <a href=\"https://www.autodaily.co.kr/news/articleView.html?idxno=546560\">원문 보기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.segye.com/newsView/20260811519438?OutUrl=naver\">기사 1</a> · <a href=\"https://www.joongang.co.kr/article/25452380\">기사 2</a>\n\n2. [인수 추진] 한화, '1조7000억 원 규모' 오스탈 USA 인수 추진… 美 핵잠수함 밸류체...\n- 1조 7,000억 원 | <a href=\"https://www.industrynews.co.kr/news/articleView.html?idxno=84286\">원문 보기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.cbci.co.kr/news/articleView.html?idxno=597067\">기사 1</a> · <a href=\"https://www.hankookilbo.com/news/article/A2026081114190004670?did=NA\">기사 2</a>\n\n3. [진행 중] SK하이닉스, 日 키옥시아 사실상 최대주주로…도시바는 지분 매각\n- <a href=\"https://www.newsis.com/view/NISX20260811_0003744661\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"http://www.metroseoul.co.kr/article/20260811500286\">기사 1</a>\n\n4. [지분 인수] 삼성SDI, GM과 차세대 배터리 개발…GM 보유 시너지셀즈 지분 전량 인수\n- 경영권 이전 | 에너지/인프라 | <a href=\"https://www.livebiz.today/news/articleView.html?idxno=204056\">원문 보기 ↗</a>\n\n<b>[해외 주요 딜]</b>\n1. [확정] 오픈AI, IPO 본격 시동…70억달러 규모 지분 매각 완료\n- 테크/AI/SW | 70억 달러 | <a href=\"https://www.digitaltoday.co.kr/news/articleView.html?idxno=691853\">원문 보기 ↗</a>\n\n2. [무산·철회] 마누스, 메타와 20억달러 규모 합병 무산 뒤 독립 회사로 복귀\n- 20억 달러 | <a href=\"https://www.digitaltoday.co.kr/news/articleView.html?idxno=692214\">원문 보기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. [투자유치] JDC 입주기업 잇뉴, 시드머니 1억원 투자 유치\n- 투자액 1억 원 | <a href=\"http://www.lawissue.co.kr/view.php?ud=202608111801261575f4ab64559d_12\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"http://www.samdailbo.com/news/articleView.html?idxno=268890\">기사 1</a>\n\n2. [시리즈 A] AI 캐릭터챗 '위프' 운영사 벙커키즈, 150억원 규모 시리즈A 투자 유치\n- 테크/AI/SW | <a href=\"https://zdnet.co.kr/view/?no=20260811151004\">원문 보기 ↗</a>\n- 유사 보도 7건 | <a href=\"https://magazine.hankyung.com/business/article/202608114251b\">기사 1</a> · <a href=\"https://www.venturesquare.net/1105230/\">기사 2</a> · <a href=\"https://dealsite.co.kr/articles/166980\">기사 3</a>\n\n3. [프리 A] 엔닷라이트, 150억원 규모 투자 유치\n- 테크/AI/SW | 투자액 150억 원 | <a href=\"https://www.irobotnews.com/news/articleView.html?idxno=47867\">원문 보기 ↗</a>\n- 유사 보도 7건 | <a href=\"https://platum.kr/archives/292300\">기사 1</a> · <a href=\"https://www.edaily.co.kr/news/newspath.asp?newsid=03430886645546336\">기사 2</a> · <a href=\"https://www.ddaily.co.kr/page/view/2026081116144318199\">기사 3</a>\n\n<b>[지배구조·승계·제도]</b>\n1. [승계] LX 구본준, 38세 장남에 지분 7.85% 증여…딸은 증여 없어\n- <a href=\"https://view.asiae.co.kr/article/2026081119413874027\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://news.bizwatch.co.kr/article/industry/2026/08/11/0013\">기사 1</a>\n\n<b>[주요 공시]</b>\n1. [거래 종결] 동양생명 - 합병등종료보고서(주식의포괄적교환ㆍ이전)\n- 금융/핀테크 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260811000494\">원문 보기 ↗</a>\n\n2. [업데이트·거래조건 변경] 휴맥스홀딩스 - [기재정정]주요사항보고서(회사합병결정)\n- 변경: 거래조건 변경 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260811000452\">원문 보기 ↗</a>\n- 관련 공시 2건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260811000467\">공시: 합병 결정</a> · <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260811000487\">공시: 증권신고서(합병)</a>\n\n3. [정정 공시] 그래피 - [첨부정정]주요사항보고서(타법인주식및출자증권양수결정)\n- 바이오/헬스케어 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260811000164\">원문 보기 ↗</a>\n\n4. [확정] 우리금융지주 - 증권발행실적보고서(합병등)\n- 금융/핀테크 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260811000475\">원문 보기 ↗</a>\n\n5. [업데이트·거래금액 변경] SK디스커버리 - [기재정정]타법인주식및출자증권처분결정(자율공시)\n- 변경: 거래금액 변경 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260811800592\">원문 보기 ↗</a>\n- 중요 공시: <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260811800670\">공시: 타법인 주식 처분</a> | 거래금액 변경\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
