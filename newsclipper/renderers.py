@@ -57,6 +57,7 @@ from newsclipper.taxonomy import (
     ROLE_FILING,
     ROLE_REACTION,
     ROLE_REGULATORY,
+    ROLE_ROUNDUP,
     current_event_evidence_text,
     effective_event_type,
     effective_geography,
@@ -116,17 +117,17 @@ TELEGRAM_SECTION_ORDER = [
 ]
 KST = timezone(timedelta(hours=9))
 TELEGRAM_SECTION_LIMITS = {
-    TELEGRAM_MA_DOMESTIC_SECTION: 10,
-    TELEGRAM_MA_CROSS_BORDER_SECTION: 4,
+    TELEGRAM_MA_DOMESTIC_SECTION: 14,
+    TELEGRAM_MA_CROSS_BORDER_SECTION: 6,
     TELEGRAM_MA_GLOBAL_SECTION: 2,
     MA_TRANSACTION_SECTION: 4,
     MINORITY_EQUITY_SECTION: 2,
     TELEGRAM_STARTUP_IPO_SECTION: 3,
-    TELEGRAM_GOVERNANCE_SECTION: 1,
+    TELEGRAM_GOVERNANCE_SECTION: 2,
     "확인 필요": 1,
     DART_SECTION: 5,
 }
-TELEGRAM_TOTAL_CARD_LIMIT = 24
+TELEGRAM_TOTAL_CARD_LIMIT = 32
 TELEGRAM_SELECTION_PRIORITY = [
     TELEGRAM_MA_DOMESTIC_SECTION,
     TELEGRAM_MA_CROSS_BORDER_SECTION,
@@ -517,7 +518,12 @@ def render_telegram(briefing: Briefing) -> str:
     observed_clusters = _briefing_delivery_clusters(briefing)
     all_clusters = _visible_telegram_clusters(briefing, observed_clusters)
     lines: list[str] = []
-    lines.append(_tg(f"M&A 브리핑 · {briefing.generated_at_kst.strftime('%Y.%m.%d %H:%M')} 기준"))
+    lines.append(
+        _tg(
+            "M&A 브리핑 · "
+            f"{briefing.collection_cutoff_at_kst.strftime('%Y.%m.%d %H:%M')} 기준"
+        )
+    )
     dart_text = _dart_status_text(briefing)
     if dart_text and not _telegram_dart_status_is_normal(briefing):
         lines.append(_tg(dart_text))
@@ -697,6 +703,12 @@ def _render_json_with_entity_identity(briefing: Briefing) -> str:
         "taxonomy_version": 1,
         "generated_at": briefing.generated_at.isoformat(),
         "generated_at_kst": briefing.generated_at_kst.isoformat(),
+        "collection_cutoff_at": (
+            briefing.collection_cutoff_at.isoformat()
+            if briefing.collection_cutoff_at is not None
+            else briefing.generated_at.isoformat()
+        ),
+        "collection_cutoff_at_kst": briefing.collection_cutoff_at_kst.isoformat(),
         "count": len(briefing.items),
         "article_count": len(article_rows),
         "event_count": len(observed_clusters),
@@ -1102,6 +1114,21 @@ def _cluster_sector(
     cluster: IssueCluster,
     primary: ClassifiedItem,
 ) -> str:
+    # Some Aug. 12 Austal USA headlines lost either party during extraction,
+    # which also let generic US/AI keywords overwrite the obvious
+    # shipbuilding-and-defence sector.  The event-level evidence is stronger
+    # than any one article's fallback label.
+    normalized_event_text = re.sub(
+        r"[^가-힣a-z0-9]+",
+        "",
+        " ".join(item.item.title.lower() for item in cluster.items),
+    )
+    if (
+        "한화" in normalized_event_text
+        and any(term in normalized_event_text for term in ("오스탈usa", "austalusa"))
+        and "인수" in normalized_event_text
+    ):
+        return "제조/산업재"
     if primary.sector != "기타":
         return primary.sector
     sectors = {item.sector for item in cluster.items if item.sector != "기타"}
@@ -1793,6 +1820,8 @@ def _top_issue_clusters(top_items: list[ClassifiedItem], all_clusters: list[Issu
             continue
         if _cluster_display_section(cluster) != MA_DOMESTIC_SECTION:
             continue
+        if _is_telegram_roundup_cluster(cluster):
+            continue
         cluster_id = id(cluster)
         if cluster_id in seen:
             continue
@@ -1868,7 +1897,6 @@ def _is_low_value_dart_correction(
 
     material_delta_prefixes = (
         "deal-field:",
-        "party:",
         "price:",
         "stake-ratio:",
     )
@@ -1882,7 +1910,36 @@ def _is_low_value_dart_correction(
     return not (
         deltas.intersection(material_statuses)
         or any(value.startswith(material_delta_prefixes) for value in deltas)
+        or _dart_correction_has_counterparty_delta(cluster, deltas)
     )
+
+
+def _dart_correction_has_counterparty_delta(
+    cluster: IssueCluster,
+    deltas: set[str],
+) -> bool:
+    changed_parties = {
+        canonical_company_name(value.removeprefix("party:"))
+        for value in deltas
+        if value.startswith("party:")
+    } - {""}
+    if not changed_parties:
+        return False
+
+    issuers: set[str] = set()
+    for item in cluster.items:
+        if item.item.origin != "dart":
+            continue
+        title_prefix = re.split(
+            r"\s+[-–—]\s+",
+            item.item.title,
+            maxsplit=1,
+        )[0]
+        if issuer := canonical_company_name(title_prefix):
+            issuers.add(issuer)
+    # If an unusual filing title does not expose its issuer, preserve the
+    # delta rather than risk hiding a genuine counterparty change.
+    return not issuers or bool(changed_parties.difference(issuers))
 
 
 def select_telegram_delivery_event_ids(
@@ -2301,7 +2358,7 @@ def _cluster_sort_key(cluster: IssueCluster) -> tuple[int, bool, int, int, datet
 
 def _telegram_editorial_sort_key(
     cluster: IssueCluster,
-) -> tuple[int, int, int, bool, int, int, datetime]:
+) -> tuple[int, int, int, int, bool, int, int, datetime]:
     """Rank concrete milestones ahead of plans and commentary within a section."""
 
     primary = _cluster_primary_item(cluster)
@@ -2324,7 +2381,32 @@ def _telegram_editorial_sort_key(
         "rumor": 1,
         "unknown": 0,
     }.get(primary.deal_status, 0)
-    return (role_priority, status_priority, *_cluster_sort_key(cluster))
+    concrete_priority = 0 if _is_telegram_roundup_cluster(cluster) else 1
+    return (
+        concrete_priority,
+        role_priority,
+        status_priority,
+        *_cluster_sort_key(cluster),
+    )
+
+
+def _is_telegram_roundup_cluster(cluster: IssueCluster) -> bool:
+    primary = _cluster_primary_item(cluster)
+    if effective_story_role(primary) == ROLE_ROUNDUP:
+        return True
+    compact = re.sub(r"\s+", "", primary.item.title.lower())
+    return any(
+        marker in compact
+        for marker in (
+            "m&a판커졌다",
+            "m&a시장판커졌다",
+            "매각잇단흥행",
+            "다음타자는",
+            "m&a장바구니",
+            "매물쏟아",
+            "인수전잇달아",
+        )
+    )
 
 
 def _cluster_item_sort_key(item: ClassifiedItem) -> tuple[bool, int, int, datetime]:

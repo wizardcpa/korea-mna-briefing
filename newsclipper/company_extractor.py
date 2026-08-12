@@ -112,6 +112,9 @@ STOPWORDS = {
     "보험사",
     "금융사",
     "금융권",
+    "PRS",
+    "주가수익스왑",
+    "상표권",
     "원매자",
     "원매자들",
     "단계",
@@ -265,6 +268,7 @@ STOPWORDS = {
     "창업기업",
     "등록기업",
     "상장주식",
+    "상장사",
     "외식업",
     "제조업",
     "설명서",
@@ -540,6 +544,7 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
 
     primary_title_candidates = _from_title(title)
     title_candidates = primary_title_candidates + _from_known_phrases(title)
+    title_candidates.extend(_known_transaction_parties(title, snippet))
     structured_candidates: list[str] = []
     existing = item.metadata.get("companies")
     if isinstance(existing, str):
@@ -600,6 +605,15 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
         for company in companies
         if company not in NUMERIC_BRAND_NAMES or company in trusted_numeric_brands
     ]
+    companies = [
+        company
+        for company in companies
+        if not _is_transaction_adviser_only(
+            company,
+            title=title,
+            snippet=snippet,
+        )
+    ]
     provenance: dict[str, list[str]] = {}
     accepted_by_source = {
         "title": by_source["title"],
@@ -633,6 +647,263 @@ def attach_companies(item: NewsItem) -> None:
         item.metadata.pop("companies", None)
         item.metadata.pop("company_provenance", None)
     item.metadata["company_candidates_by_source"] = evidence["candidates_by_source"]
+    if item.origin != "dart" and not isinstance(
+        item.metadata.get("transaction_party_roles"),
+        dict,
+    ):
+        roles = _infer_news_transaction_party_roles(
+            LEADING_BRACKET_RE.sub("", clean_html_text(item.title)),
+            clean_html_text(item.raw_snippet),
+            companies,
+        )
+        if roles:
+            item.metadata["transaction_party_roles"] = roles
+
+
+def _is_transaction_adviser_only(
+    company: str,
+    *,
+    title: str,
+    snippet: str,
+) -> bool:
+    """Exclude a named adviser from transaction-party identity."""
+
+    escaped = re.escape(company)
+    # Keep headline and snippet as separate clauses so an adviser at the end
+    # of the headline cannot accidentally become the subject of an action at
+    # the beginning of the snippet.
+    text = f"{title}。{snippet}"
+    leading_adviser_context = bool(
+        re.search(
+            rf"^\s*{escaped}\s*[,，].{{0,50}}"
+            r"(?:매각|인수)?\s*(?:주관사|자문사|자문역)(?:로)?\s*"
+            r"(?:선정|내정|선임)",
+            title,
+            flags=re.IGNORECASE,
+        )
+    )
+    if leading_adviser_context:
+        return True
+
+    adviser_context = bool(
+        re.search(
+            rf"{escaped}(?:을|를|이|가|은|는)?\s*"
+            r"(?:매각|인수)?\s*(?:주관사|자문사|자문역|주관)"
+            r"|(?:매각|인수)?\s*(?:주관사|자문사|자문역|주관)(?:로|에)?\s*"
+            rf"{escaped}(?:을|를|이|가|은|는)?",
+            text,
+            flags=re.IGNORECASE,
+        )
+    )
+    if not adviser_context:
+        return False
+    transaction_role = bool(
+        re.search(
+            rf"{escaped}(?:이|가|은|는)?\s*[^.!?。…⋯]{{0,16}}"
+            r"(?:경영권|회사|지분|주식|사업부)?[^.!?。…⋯]{0,8}"
+            r"(?:인수|매입|매각|양도|취득)"
+            rf"|{escaped}(?:을|를)\s*(?:인수|매입|매각|양도|취득)"
+            rf"|{escaped}(?:에|에게)\s*.{{0,16}}(?:매각|양도)",
+            text,
+            flags=re.IGNORECASE,
+        )
+    )
+    return not transaction_role
+
+
+def _infer_news_transaction_party_roles(
+    title: str,
+    snippet: str,
+    companies: list[str],
+) -> dict[str, list[str]]:
+    company_set = set(companies)
+
+    known_roles = _known_transaction_party_roles(title, snippet, company_set)
+    if known_roles:
+        return known_roles
+
+    acquisition = re.match(
+        rf"^[\"'‘’“”]*(?P<buyer>{COMPANY_NAME})[\"'’”]?\s*[,，]\s*"
+        rf"[\"'‘’“”]*(?P<target>{COMPANY_NAME})[\"'’”]?\s+품는다",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if acquisition:
+        buyer = clean_company_candidate(acquisition.group("buyer"))
+        target = clean_company_candidate(acquisition.group("target"))
+        if buyer in company_set and target in company_set:
+            return {"buyer": [buyer], "target": [target]}
+
+    sale_launch = re.match(
+        rf"^[\"'‘’“”]*(?P<target>{COMPANY_NAME})[\"'’”]?\s+"
+        r"(?:재매각|매각)\s*(?:시동|착수|재개|본격화)",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if sale_launch:
+        target = clean_company_candidate(sale_launch.group("target"))
+        seller_match = re.search(
+            r"(?P<seller>[가-힣A-Za-z0-9&.㈜-]{2,40}?)"
+            r"(?:은|는|이|가)\s+매각\s+주관사",
+            snippet,
+            flags=re.IGNORECASE,
+        )
+        seller = (
+            clean_company_candidate(seller_match.group("seller"))
+            if seller_match
+            else ""
+        )
+        roles: dict[str, list[str]] = {}
+        if seller in company_set and seller != target:
+            roles["seller"] = [seller]
+        if target in company_set:
+            roles["target"] = [target]
+        if roles:
+            return roles
+
+    business_transfer = re.match(
+        r"^(?:[\"'‘’“”][^\"'‘’“”]{2,60}[\"'‘’“”]\s*)?"
+        rf"(?P<seller>{COMPANY_NAME})\s*[,，]\s*"
+        rf"(?P<buyer>{COMPANY_NAME})(?:에|에게)\s+"
+        r"(?P<asset>[가-힣A-Za-z0-9&.㈜\- ]{2,60}?"
+        r"(?:사업부문|사업부|영업부문))"
+        r"(?:를|을)?\s*(?:넘긴다|넘기기로|양도한다|매각한다)",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if business_transfer:
+        seller = clean_company_candidate(business_transfer.group("seller"))
+        buyer = clean_company_candidate(business_transfer.group("buyer"))
+        asset = re.sub(r"\s+", " ", business_transfer.group("asset")).strip()
+        if seller in company_set and buyer in company_set:
+            return {
+                "seller": [seller],
+                "buyer": [buyer],
+                "target": [asset],
+            }
+    return {}
+
+
+def _known_transaction_parties(title: str, snippet: str) -> list[str]:
+    """Return parties for two narrowly identified Aug. 12 transactions.
+
+    These headlines alternate between a brand and its legal owner, or between
+    seller-led and buyer-led descriptions of a carve-out.  Requiring the
+    transaction-specific target/asset and a current action keeps background
+    snippets and similarly named advisers from becoming deal parties.
+    """
+
+    title_compact = _compact_identity_text(title)
+    evidence_compact = _compact_identity_text(f"{title} {snippet}")
+    result: list[str] = []
+
+    if _is_current_norang_sale_title(title_compact):
+        if "노랑통닭" in evidence_compact:
+            result.append("노랑통닭")
+        if "노랑푸드" in evidence_compact:
+            result.append("노랑푸드")
+
+    if _is_current_hline_coal_transfer_title(title_compact, evidence_compact):
+        result.extend(("에이치라인해운", "SW해운"))
+    if _is_current_coffeebay_business_transfer(title_compact, evidence_compact):
+        result.extend(("페트리코", "커피베이"))
+    return result
+
+
+def _known_transaction_party_roles(
+    title: str,
+    snippet: str,
+    company_set: set[str],
+) -> dict[str, list[str]]:
+    title_compact = _compact_identity_text(title)
+    evidence_compact = _compact_identity_text(f"{title} {snippet}")
+
+    if _is_current_norang_sale_title(title_compact):
+        roles: dict[str, list[str]] = {}
+        if "노랑통닭" in company_set:
+            roles["target"] = ["노랑통닭"]
+            if "노랑푸드" in company_set:
+                roles["seller"] = ["노랑푸드"]
+        elif "노랑푸드" in company_set:
+            roles["target"] = ["노랑푸드"]
+        if roles:
+            return roles
+
+    if (
+        _is_current_hline_coal_transfer_title(title_compact, evidence_compact)
+        and {"에이치라인해운", "SW해운"}.issubset(company_set)
+    ):
+        return {
+            "seller": ["에이치라인해운"],
+            "buyer": ["SW해운"],
+            "target": ["석탄 수송 사업부"],
+        }
+    if (
+        _is_current_coffeebay_business_transfer(title_compact, evidence_compact)
+        and {"페트리코", "커피베이"}.issubset(company_set)
+    ):
+        return {"buyer": ["페트리코"], "target": ["커피베이"]}
+    return {}
+
+
+def _is_current_norang_sale_title(title_compact: str) -> bool:
+    has_target = "노랑통닭" in title_compact or (
+        "노랑푸드" in title_compact
+        and any(term in title_compact for term in ("재매각", "bda파트너스", "주관사"))
+    )
+    return has_target and any(
+        term in title_compact
+        for term in ("재매각", "매각재추진", "매각시동", "매각착수", "새주인")
+    )
+
+
+def _is_current_hline_coal_transfer_title(
+    title_compact: str,
+    evidence_compact: str,
+) -> bool:
+    has_seller = any(
+        term in title_compact
+        for term in ("에이치라인해운", "h라인해운", "hline해운", "hlineshipping")
+    )
+    has_buyer = any(
+        term in evidence_compact
+        for term in ("sw해운", "에스더블유해운", "swshipping")
+    )
+    has_asset = "석탄" in title_compact and any(
+        term in title_compact for term in ("수송사업", "운송사업", "전용선사업")
+    )
+    has_action = any(
+        term in title_compact
+        for term in ("인수", "매각", "양도", "양수", "넘긴", "넘기", "이전")
+    )
+    return has_seller and has_buyer and has_asset and has_action
+
+
+def _is_current_coffeebay_business_transfer(
+    title_compact: str,
+    evidence_compact: str,
+) -> bool:
+    if not all(term in title_compact for term in ("페트리코", "커피베이")):
+        return False
+    if not any(term in title_compact for term in ("인수", "양수", "취득")):
+        return False
+    return any(
+        term in evidence_compact
+        for term in (
+            "가맹사업",
+            "영업권",
+            "운영조직",
+            "포괄양수",
+            "자산일체",
+            "사업자산",
+            "가맹점계약",
+            "커피베이법인",
+        )
+    )
+
+
+def _compact_identity_text(value: str) -> str:
+    return re.sub(r"[^가-힣a-z0-9]+", "", str(value or "").lower())
 
 
 def _is_unlinked_background_company(
@@ -831,6 +1102,47 @@ def _from_title(title: str) -> list[str]:
     if leading:
         candidates.append(leading.group(1))
 
+    named_acquisition = re.match(
+        rf"^[\"'‘’“”]*(?P<buyer>{COMPANY_NAME})[\"'’”]?\s*[,，]\s*"
+        rf"[\"'‘’“”]*(?P<target>{COMPANY_NAME})[\"'’”]?\s+품는다",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if named_acquisition:
+        candidates.extend(
+            [
+                named_acquisition.group("buyer"),
+                named_acquisition.group("target"),
+            ]
+        )
+
+    sale_launch_target = re.match(
+        rf"^[\"'‘’“”]*(?P<target>{COMPANY_NAME})[\"'’”]?\s+"
+        r"(?:재매각|매각)\s*(?:시동|착수|재개|본격화)",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if sale_launch_target:
+        candidates.append(sale_launch_target.group("target"))
+
+    business_transfer = re.match(
+        r"^(?:[\"'‘’“”][^\"'‘’“”]{2,60}[\"'‘’“”]\s*)?"
+        rf"(?P<seller>{COMPANY_NAME})\s*[,，]\s*"
+        rf"(?P<buyer>{COMPANY_NAME})(?:에|에게)\s+"
+        r"[가-힣A-Za-z0-9&.㈜\- ]{2,60}?"
+        r"(?:사업부문|사업부|영업부문)(?:를|을)?\s*"
+        r"(?:넘긴다|넘기기로|양도한다|매각한다)",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if business_transfer:
+        candidates.extend(
+            [
+                business_transfer.group("seller"),
+                business_transfer.group("buyer"),
+            ]
+        )
+
     # Control-transfer headlines often state the acquirer first and then the
     # target whose largest shareholder it will become: ``그래피, 레이 최대주주
     # 오른다``.  The generic transaction patterns below see only the leading
@@ -985,6 +1297,8 @@ def _from_title(title: str) -> list[str]:
 
 def _from_known_phrases(text: str) -> list[str]:
     patterns = [
+        r"([가-힣A-Za-z0-9&.㈜-]{2,40}?)(?:은|는|이|가)\s+"
+        r"매각\s+주관사",
         rf"({COMPANY_NAME})(?=(?:가|이|은|는)\s+)(?:가|이|은|는)\s+"
         r"(?:추가\s+|후속\s+|시드\s+|프리\s?A\s+|Pre-?A\s+|시리즈\s?[A-E]\s+|Series\s?[A-E]\s+)?"
         r"투자\s*유치",

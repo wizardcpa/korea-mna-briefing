@@ -572,15 +572,15 @@ class EventHistoryTest(unittest.TestCase):
             _briefing(items, selected, statuses, facts)
         )
 
-        self.assertEqual(len(selected), 10)
+        self.assertEqual(len(selected), 14)
         self.assertEqual(
             sum(
                 f"기업{index:02d} 주식 공개매수 추진" in text
                 for index in range(1, 18)
             ),
-            10,
+            14,
         )
-        self.assertNotIn("기업11 주식 공개매수 추진", text)
+        self.assertNotIn("기업15 주식 공개매수 추진", text)
 
     def test_load_rejects_malformed_unobserved_entries_before_delivery(self) -> None:
         now = datetime.now(timezone.utc)

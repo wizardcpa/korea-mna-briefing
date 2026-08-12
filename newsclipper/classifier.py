@@ -34,6 +34,7 @@ from newsclipper.taxonomy import (
     is_current_completion_with_background_opposition,
     is_material_legal_reform_event,
     is_non_deal_transaction_content,
+    is_non_control_capital_restructuring,
     is_specific_ipo_event,
     is_specific_minority_equity_event,
     is_specific_startup_funding_event,
@@ -74,6 +75,7 @@ DEAL_DENIAL_TERMS = [
     "확정된 것 없다",
     "확정된 바 없다",
     "사실이 아니다",
+    "사실 아니다",
     "금시초문",
     "부인",
     "사실무근",
@@ -86,6 +88,10 @@ TRANSACTION_TERMS = [
     "지분",
     "영업양수",
     "영업양도",
+    "포괄양수도",
+    "포괄 양수도",
+    "사업부 넘긴다",
+    "사업부를 넘긴다",
     "주식양수도",
     "주식양수도계약체결",
     "최대주주변경을수반하는주식양수도계약체결",
@@ -203,6 +209,10 @@ STRONG_TRANSACTION_PHRASES = [
     "최대주주변경을수반하는주식양수도계약체결",
     "영업양수",
     "영업양도",
+    "포괄양수도",
+    "포괄 양수도",
+    "사업부 넘긴다",
+    "사업부를 넘긴다",
     "합병 결정",
     "스팩 합병",
     "스팩합병",
@@ -224,6 +234,7 @@ STRONG_TRANSACTION_PHRASES = [
     "실사 착수",
     "부동산 매각",
     "품는",
+    "품는다",
     "품었다",
     "품어",
     "품게",
@@ -235,6 +246,7 @@ STRONG_TRANSACTION_PHRASES = [
 SOFT_TRANSACTION_PHRASES = {
     "m&a",
     "품는",
+    "품는다",
     "품었다",
     "품어",
     "품게",
@@ -253,6 +265,10 @@ SOFT_TRANSACTION_SUPPORT_TERMS = {
     "주식양수도",
     "영업양수",
     "영업양도",
+    "포괄양수도",
+    "포괄 양수도",
+    "사업부 넘긴다",
+    "사업부를 넘긴다",
     "합병",
     "기업결합",
     "공개매수",
@@ -610,6 +626,10 @@ SECTOR_ENTITY_HINTS = {
         "저가항공",
         "lcc",
         "항공사",
+        "에이치라인해운",
+        "sw해운",
+        "석탄 수송",
+        "해운",
     ],
     "테크/AI/SW": [
         "sk실트론",
@@ -752,6 +772,17 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
     event_snippet = str(item.metadata.get("event_evidence_snippet") or "")
     if (
         item.origin != "dart"
+        and _is_comprehensive_ip_business_acquisition(
+            item.title,
+            item.raw_snippet,
+        )
+    ):
+        # The headline's explicit IP noun can cause snippet entity extraction
+        # to fail closed even when the snippet clearly says the legal entity,
+        # franchise operation and workforce are transferred together.
+        event_snippet = item.raw_snippet
+    if (
+        item.origin != "dart"
         and _has_non_vc_funding_signal(item.raw_snippet)
     ):
         # Debt, loans, PF and rights offerings are disqualifying evidence, not
@@ -788,6 +819,13 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         sector_tags = [sector_hint]
     risk_tags = _matched_keywords(text, queries_config.get("risk_keywords", []))
     taxonomy = infer_editorial_taxonomy(item, stage)
+    if is_non_control_capital_restructuring(item.title, item.raw_snippet):
+        # This is a governance/capital-restructuring update, not a control
+        # sale. The transaction-local snippet can be narrower than the raw
+        # evidence, so keep the explicit PRS/retained-control pair here too.
+        stage = GOVERNANCE_STAGE
+        stage_tags = ["자본재조정"]
+        taxonomy = infer_editorial_taxonomy(item, stage)
     if (
         taxonomy.event_type == EVENT_STARTUP_FUNDING
         and stage == GOVERNANCE_STAGE
@@ -863,6 +901,10 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     text = f"{item.title} {item.raw_snippet}"
     title = item.title
     if classified.item.origin == "system_error":
+        return False
+    if _is_non_enterprise_asset_resale_headline(title):
+        return False
+    if _is_non_transactional_phumneunda_headline(title, text):
         return False
     if classified.event_type == EVENT_NON_DEAL or classified.story_role in {
         ROLE_ANALYSIS,
@@ -1078,6 +1120,8 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
         or _is_non_equity_debt_transaction(title)
         or _is_profile_or_post_transaction_analysis_noise(title)
         or _is_editorial_series_without_current_transaction(title)
+        or _is_non_enterprise_asset_resale_headline(title)
+        or _is_non_transactional_phumneunda_headline(title, text)
     ):
         return DEFAULT_STAGE, []
     if is_specific_startup_funding_event(title, snippet):
@@ -1088,6 +1132,8 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
         return REGULATORY_STAGE, ["네이버-두나무"]
     if is_material_legal_reform_event(title, snippet):
         return GOVERNANCE_STAGE, ["법·제도 확정"]
+    if is_non_control_capital_restructuring(title, snippet):
+        return GOVERNANCE_STAGE, ["자본재조정"]
     if (
         _is_boston_dynamics_existing_holder_investment(text)
         and not _confirmed_headline_transaction_tags(title)
@@ -1157,6 +1203,12 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     # not turn a new "매각 저울질" story into a withdrawal.
     if _is_sale_review_headline(title):
         return "진행 중 딜/매각설", ["매각 검토"]
+
+    if _is_named_pre_signing_acquisition_headline(title):
+        return "진행 중 딜/매각설", ["인수 협상"]
+
+    if _is_comprehensive_ip_business_acquisition(title, snippet):
+        return "진행 중 딜/매각설", ["사업 인수"]
 
     if _is_concrete_joint_acquisition_headline(title):
         return "진행 중 딜/매각설", ["공동 인수"]
@@ -1958,6 +2010,11 @@ def _has_governance_signal(item: ClassifiedItem, text: str) -> bool:
     ]
     if not meaningful_companies:
         return False
+    if is_non_control_capital_restructuring(
+        item.item.title,
+        item.item.raw_snippet,
+    ):
+        return True
     return (
         concrete_action
         or any(_keyword_in_text(headline, term) for term in GOVERNANCE_TERMS)
@@ -3439,11 +3496,15 @@ def _confirmed_headline_transaction_tags(title: str) -> list[str]:
         "경영권 양수도",
         "영업양수 결정",
         "영업양도 결정",
+        "포괄양수도 계약",
+        "포괄 양수도 계약",
         "주식 인수",
         "지분 전량 인수",
         "지분 전량 매각",
     ]
     if any(term in lowered for term in transfer_terms):
+        if any(term in lowered for term in ("포괄양수도", "포괄 양수도")):
+            return ["사업 양수도"]
         return ["주식양수도"]
 
     return []
@@ -3610,6 +3671,159 @@ def _is_court_transaction_pause(title: str) -> bool:
     return has_transaction and has_pause and has_named_pair
 
 
+def _is_non_enterprise_asset_resale_headline(title: str) -> bool:
+    """Reject auction/property resale launches that do not transfer a business."""
+
+    lowered = title.lower()
+    if not re.search(
+        r"(?:재매각|매각)\s*(?:시동|착수|재개|본격화)",
+        lowered,
+    ):
+        return False
+    non_enterprise_assets = (
+        "미분양 아파트",
+        "압류 아파트",
+        "담보 아파트",
+        "아파트",
+        "주택",
+        "미술품",
+        "경매 작품",
+        "경매물건",
+        "경매 물건",
+        "중고차",
+        "압류 차량",
+    )
+    if not any(term in lowered for term in non_enterprise_assets):
+        return False
+    enterprise_scope = (
+        "회사",
+        "법인",
+        "기업",
+        "사업부",
+        "사업부문",
+        "영업",
+        "경영권",
+        "지분",
+        "주식",
+        "계열사",
+        "자회사",
+        "브랜드",
+    )
+    return not any(term in lowered for term in enterprise_scope)
+
+
+def _is_non_transactional_phumneunda_headline(title: str, text: str) -> bool:
+    """Do not interpret editorial ``품는다`` in a partnership as an acquisition."""
+
+    lowered_title = title.lower()
+    if "품는다" not in lowered_title:
+        return False
+    target_match = re.match(
+        r"^[^,，]{2,60}\s*[,，]\s*[\"'‘’“”]?"
+        r"(?P<target>[가-힣a-z0-9&.㈜\- ]{2,40}?)[\"'‘’“”]?\s+품는다",
+        lowered_title,
+        flags=re.IGNORECASE,
+    )
+    if target_match:
+        target = re.sub(
+            r"[^가-힣a-z0-9]+",
+            "",
+            target_match.group("target").lower(),
+        )
+        non_company_targets = {
+            "ai",
+            "인공지능",
+            "기능",
+            "기술",
+            "플랫폼",
+            "서비스",
+            "콘텐츠",
+            "고객",
+            "팬덤",
+            "시장",
+            "수요",
+        }
+        if target in non_company_targets or target.endswith(
+            ("기능", "기술", "플랫폼", "서비스", "콘텐츠")
+        ):
+            return True
+    non_transaction_frames = (
+        "업무협약",
+        "협약",
+        "제휴",
+        "공동 마케팅",
+        "멤버십",
+        "고객 품는다",
+        "팬덤 품는다",
+        "서비스 출시",
+        "상품 출시",
+    )
+    if not any(term in lowered_title for term in non_transaction_frames):
+        return False
+    return not any(
+        term in lowered_title
+        for term in (
+            "인수 추진",
+            "인수 계약",
+            "인수 완료",
+            "경영권",
+            "지분 취득",
+            "주식양수도",
+        )
+    )
+
+
+def _is_named_pre_signing_acquisition_headline(title: str) -> bool:
+    """Keep named acquisition negotiations without claiming a signed deal."""
+
+    lowered = title.lower()
+    if not re.match(r"^[^,，]{2,60}\s*[,，].{2,100}", lowered):
+        return False
+    if "인수" not in lowered:
+        return False
+    return bool(
+        re.search(r"인수\s*협상.{0,12}(?:막바지|진행\s*중)", lowered)
+        or re.search(
+            r"(?:본\s*계약|(?<![a-z])spa(?![a-z])\s*체결)"
+            r".{0,12}(?:임박|앞두|앞둔|앞둬|예정|목표)",
+            lowered,
+            flags=re.IGNORECASE,
+        )
+    )
+
+
+def _is_comprehensive_ip_business_acquisition(title: str, snippet: str) -> bool:
+    """Retain a company/business transfer that incidentally includes IP rights."""
+
+    lowered_title = title.lower()
+    text = f"{title} {snippet}".lower()
+    if not any(
+        term in lowered_title
+        for term in ("상표권", "특허권", "저작권", "도메인권", "도메인")
+    ):
+        return False
+    if not re.match(
+        r"^[^,，]{2,60}\s*[,，].{2,100}(?:인수|양수)",
+        lowered_title,
+    ):
+        return False
+    return any(
+        term in text
+        for term in (
+            "법인",
+            "회사",
+            "가맹사업",
+            "영업권",
+            "포괄양수도",
+            "포괄 양수도",
+            "자산 일체",
+            "사업 자산",
+            "운영 조직",
+            "가맹점 계약",
+        )
+    )
+
+
 def _is_explicit_sale_launch_headline(title: str) -> bool:
     lowered = title.lower()
     dense = re.sub(r"\s+", "", lowered)
@@ -3630,6 +3844,11 @@ def _is_explicit_sale_launch_headline(title: str) -> bool:
             "공개매각 준비",
             "공개 매각 준비",
         ]
+    ):
+        return True
+    if re.search(
+        r"(?:재매각|매각)\s*(?:시동|착수|재개|본격화)",
+        lowered,
     ):
         return True
     if "매물로" not in lowered:
@@ -3719,6 +3938,24 @@ def _ongoing_transaction_matches(title: str, snippet: str) -> list[str]:
         return [f"{preparation.group('action')} 준비"]
     if is_tentative_transaction_milestone(title):
         return ["거래 이정표 검토"]
+    if re.search(
+        r"^[^,，]{2,60}\s*[,，]\s*[\"'‘’“”]?"
+        r"[가-힣a-z0-9&.㈜-]{2,40}[\"'‘’“”]?\s+품는다",
+        lowered_title,
+        flags=re.IGNORECASE,
+    ):
+        return ["인수 협상"]
+    if re.search(
+        r"(?:사업부문|사업부).{0,16}(?:넘긴다|넘기기로|양도한다|매각한다)",
+        lowered_title,
+        flags=re.IGNORECASE,
+    ):
+        return ["사업부 양도"]
+    if re.search(
+        r"(?:재매각|매각)\s*(?:시동|착수|재개|본격화)",
+        lowered_title,
+    ):
+        return ["매각 추진"]
     headline_terms = [
         "매각 추진",
         "매각 검토",
@@ -4445,9 +4682,26 @@ def _is_generation_business_profile_noise(title: str) -> bool:
 def _has_event_level_transaction_signal(title: str, text: str) -> bool:
     if _is_non_ma_capital_market_or_advice(title) or _is_generic_ma_strategy_noise(title):
         return False
+    if _is_non_enterprise_asset_resale_headline(title):
+        return False
+    if _is_non_transactional_phumneunda_headline(title, text):
+        return False
+    if _is_named_pre_signing_acquisition_headline(title):
+        return True
+    if _is_comprehensive_ip_business_acquisition(title, text):
+        return True
+    if _is_prs_control_transfer_update(title, text):
+        return True
     if _confirmed_headline_transaction_tags(title):
         return True
     lowered_title = title.lower()
+    if re.search(
+        r"^[^,，]{2,60}\s*[,，]\s*[\"'‘’“”]?"
+        r"[가-힣a-z0-9&.㈜-]{2,40}[\"'‘’“”]?\s+품는다",
+        lowered_title,
+        flags=re.IGNORECASE,
+    ):
+        return True
     if (
         any(term in lowered_title for term in ("인수", "매각", "합병"))
         and "본계약" in lowered_title
@@ -4503,6 +4757,29 @@ def _has_event_level_transaction_signal(title: str, text: str) -> bool:
         return True
     headline_terms = ["인수", "매각", "합병", "공개매수", "경영권", "지분", "입찰", "실사", "우선협상", "m&a"]
     return any(term in lowered_title for term in headline_terms) and _has_strong_transaction_signal(text)
+
+
+def _is_prs_control_transfer_update(title: str, text: str) -> bool:
+    """Keep a PRS sale only when the current facts affirm a control change."""
+
+    lowered_title = title.lower()
+    lowered_text = text.lower()
+    if not any(term in lowered_title for term in ("prs", "주가수익스왑")):
+        return False
+    if not (
+        any(term in lowered_title for term in ("지분", "주식"))
+        and any(term in lowered_title for term in ("매각", "처분"))
+    ):
+        return False
+    return bool(
+        re.search(
+            r"(?:이번\s*매각|매각\s*후).{0,30}"
+            r"(?:최대주주가.{0,12}(?:변경된다|바뀐다)|"
+            r"경영권.{0,20}(?:넘어간다|이전된다)|"
+            r"최대주주\s*지위.{0,12}(?:상실한다|유지\s*못))",
+            lowered_text,
+        )
+    )
 
 
 def _is_current_transaction_litigation_outcome(title: str) -> bool:

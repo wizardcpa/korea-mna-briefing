@@ -291,6 +291,17 @@ LEGACY_EVENT_IDS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
     "event:ownership-transfer:현대모비스램프사업": (
         "event:ownership-transfer:현대모비스",
     ),
+    # The 2026-08-12 delivery split these two transactions because some
+    # headlines omitted a legal party name.  Consolidation must inherit every
+    # delivered identity so the corrected card is not treated as a new event.
+    "event:alias:한화오스탈usa|acquisition": (
+        "event:ownership-transfer:오스탈usa",
+        "event:ownership-transfer:한화",
+        "event:article:7cba1b7d05b86e5f8c5dfbe5",
+    ),
+    "event:alias:롯데렌탈tpg|acquisition": (
+        "event:ownership-transfer:1위",
+    ),
 }
 LEGACY_SENT_FACTS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
     # The denial label was visible in the delivered card, but the old

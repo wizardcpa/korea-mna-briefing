@@ -21,7 +21,7 @@ concurrency:
 jobs:
   send-briefing:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     permissions:
       contents: write
       actions: read
@@ -34,6 +34,9 @@ jobs:
       DART_API_KEY: ${{ secrets.DART_API_KEY }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: "@mna_news_daily"
+      # The source commonly publishes its morning batch at 08:02 KST.  The
+      # pipeline performs a focused second Naver pass after this boundary.
+      NAVER_CATCHUP_NOT_BEFORE_KST: "08:10"
 
     steps:
       - name: Check out repository
@@ -196,6 +199,7 @@ jobs:
             archive/**/briefing.md
             archive/**/briefing.html
             archive/**/briefing.json
+            archive/**/collection_audit.json
             archive/**/telegram.txt
             .delivery-receipts/**/*.json
           include-hidden-files: true

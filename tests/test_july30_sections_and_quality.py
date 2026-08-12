@@ -394,7 +394,7 @@ class July30GovernanceAndQualityTest(unittest.TestCase):
         text = render_telegram(_briefing(items))
 
         self.assertEqual(text.count("<b>[지배구조·승계·제도]</b>"), 1)
-        self.assertIn("... 외 3개 이슈", text)
+        self.assertIn("... 외 2개 이슈", text)
 
     def test_unconfirmed_legal_milestones_are_rejected(self) -> None:
         titles = [

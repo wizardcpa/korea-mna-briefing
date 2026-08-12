@@ -42,6 +42,10 @@ class Briefing:
     generated_at: datetime
     items: list[ClassifiedItem]
     top_items: list[ClassifiedItem]
+    # Optional collection snapshot time used by public "as of" labels.  Keep
+    # ``generated_at`` as the actual artifact creation timestamp for receipt
+    # and downstream-schema compatibility.
+    collection_cutoff_at: datetime | None = None
     source_statuses: dict[str, Any] = field(default_factory=dict)
     # Final one-event-per-card clusters are computed once during preflight and
     # reused by every renderer.  ``None`` keeps hand-built/test briefings
@@ -68,3 +72,9 @@ class Briefing:
     @property
     def generated_at_kst(self) -> datetime:
         return self.generated_at.astimezone(timezone(timedelta(hours=9)))
+
+    @property
+    def collection_cutoff_at_kst(self) -> datetime:
+        return (self.collection_cutoff_at or self.generated_at).astimezone(
+            timezone(timedelta(hours=9))
+        )
