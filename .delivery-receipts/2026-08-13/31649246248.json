@@ -1,0 +1,233 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-08-13:31649246248",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-08-13",
+  "generated_at": "2026-08-12T23:18:19.306437+00:00",
+  "sent_at": "2026-08-12T23:19:12+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "31649246248",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "fa901d312bb6809537205603c933609df219e0bd",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/31649246248"
+  },
+  "artifact": {
+    "name": "ma-briefing-31649246248",
+    "telegram_path": "2026-08-13/telegram.txt",
+    "briefing_json_path": "2026-08-13/briefing.json"
+  },
+  "source_message": {
+    "sha256": "88e1c8f1a30261bbe48d5b689b2663aefd22ab482bd98a39a2e969ab39148f29",
+    "utf8_bytes": 9893,
+    "visible_utf16_length": 2702
+  },
+  "briefing": {
+    "card_count": 32,
+    "event_ids": [
+      "event:deal:김동관|인재육성|acquisition",
+      "event:deal:제네시스pe|캡스텍|acquisition",
+      "event:alias:수협상상인증권|acquisition",
+      "event:article:c575dc25739a7c702ee1381e",
+      "event:ownership-transfer:루멘스",
+      "event:alias:대한항공아시아나합병|regulatory",
+      "event:article:2361e8cc2a437ae85765e6d4",
+      "event:ownership-transfer:넥스플렉스",
+      "event:ownership-transfer:노랑통닭",
+      "event:article:d21548a6e847498a09a0c724",
+      "event:alias:대구백화점매각|acquisition",
+      "event:ownership-transfer:사모펀드에",
+      "event:ownership-transfer:삼성제약",
+      "event:ownership-transfer:한화생명",
+      "event:article:724682fbd22a9077e70d84fa",
+      "event:ownership-transfer:화성코스메틱",
+      "event:ownership-transfer:교보생명",
+      "event:ownership-transfer:sk하이닉스",
+      "event:article:2ce04af333573d2f0d5d8190",
+      "event:alias:롯데렌탈tpg|acquisition",
+      "event:deal:다우기술|와이즈트래커|merger",
+      "event:alias:광진실업최대주주변경|control-transfer",
+      "event:article:a5b72bfbef92faaf5f0c2e0f",
+      "event:article:6d79023db46aa98a7407d446",
+      "event:deal:대동금속|하이드로텍|acquisition",
+      "event:article:dbd5961593170d5dc6caa515",
+      "event:deal:리버풀|베이조스|strategic-stake",
+      "event:article:80d75a07d655022d3bf08988",
+      "event:funding:어썸레이:round:series-b",
+      "event:funding:코스모스랩:round:series-a",
+      "event:funding:주도했으며cme벤처스:round:series-a",
+      "event:article:13f605007974571cee78dcdc"
+    ],
+    "delivered_event_facts": {
+      "event:deal:김동관|인재육성|acquisition": [
+        "price:55조원",
+        "stage:confirmed"
+      ],
+      "event:deal:제네시스pe|캡스텍|acquisition": [
+        "control:control_transfer",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:alias:수협상상인증권|acquisition": [
+        "price:2000억원",
+        "stage:ongoing"
+      ],
+      "event:article:c575dc25739a7c702ee1381e": [
+        "control:control_transfer",
+        "stage:confirmed"
+      ],
+      "event:ownership-transfer:루멘스": [
+        "deal-field:contract-date:bdcb4b9a1dd2fde43bd3",
+        "deal-field:holding-ratio:f6d2f36a40d8e5f7726f",
+        "deal-field:ownership-relationship:995aaeeba60a489ce30f",
+        "deal-field:share-count:42d41c77a2ac5909b230",
+        "deal-field:transaction-amount:1d2bad4978ff9651ad3d",
+        "filing:share-transfer-contract",
+        "party:넥스턴앤롤코리아",
+        "party:디티씨",
+        "party:루멘스",
+        "price:2650원",
+        "price:280억원",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:alias:대한항공아시아나합병|regulatory": [
+        "stage:confirmed",
+        "status:regulatory-approved"
+      ],
+      "event:article:2361e8cc2a437ae85765e6d4": [
+        "control:control_transfer",
+        "stage:confirmed"
+      ],
+      "event:ownership-transfer:넥스플렉스": [
+        "party:태광산업",
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:노랑통닭": [
+        "control:control_transfer",
+        "stage:ongoing"
+      ],
+      "event:article:d21548a6e847498a09a0c724": [
+        "stage:ongoing"
+      ],
+      "event:alias:대구백화점매각|acquisition": [
+        "control:control_transfer",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:ownership-transfer:사모펀드에": [
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:삼성제약": [
+        "price:202억원",
+        "stage:ongoing",
+        "status:process-restart"
+      ],
+      "event:ownership-transfer:한화생명": [
+        "party:한화생명매각앞둔애큐온",
+        "stage:ongoing"
+      ],
+      "event:article:724682fbd22a9077e70d84fa": [
+        "control:control_transfer",
+        "stage:confirmed"
+      ],
+      "event:ownership-transfer:화성코스메틱": [
+        "party:맥쿼리",
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:교보생명": [
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:sk하이닉스": [
+        "party:sk하이닉스이어앰코",
+        "stage:ongoing"
+      ],
+      "event:article:2ce04af333573d2f0d5d8190": [
+        "price:186억원",
+        "stage:ongoing"
+      ],
+      "event:alias:롯데렌탈tpg|acquisition": [
+        "price:1.3조원",
+        "status:contract",
+        "status:observed"
+      ],
+      "event:deal:다우기술|와이즈트래커|merger": [
+        "filing:deal-completion",
+        "party:다우기술",
+        "party:와이즈트래커",
+        "stage:confirmed"
+      ],
+      "event:alias:광진실업최대주주변경|control-transfer": [
+        "condition:control-transfer",
+        "control:control_transfer",
+        "deal-field:holding-ratio:9a851878481952a81b31",
+        "deal-field:transaction-amount:60587ce712d24c49beed",
+        "filing:share-transfer-contract",
+        "party:광진실업",
+        "party:허정도",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:article:a5b72bfbef92faaf5f0c2e0f": [
+        "stage:confirmed"
+      ],
+      "event:article:6d79023db46aa98a7407d446": [
+        "filing:share-acquisition",
+        "party:콜마비앤에이치",
+        "stage:confirmed"
+      ],
+      "event:deal:대동금속|하이드로텍|acquisition": [
+        "filing:share-acquisition",
+        "party:대동금속",
+        "party:하이드로텍",
+        "stage:confirmed"
+      ],
+      "event:article:dbd5961593170d5dc6caa515": [
+        "status:failed"
+      ],
+      "event:deal:리버풀|베이조스|strategic-stake": [
+        "control:non_control"
+      ],
+      "event:article:80d75a07d655022d3bf08988": [
+        "status:observed"
+      ],
+      "event:funding:어썸레이:round:series-b": [
+        "amount:krw:75억",
+        "round:series-b"
+      ],
+      "event:funding:코스모스랩:round:series-a": [
+        "amount:krw:220억",
+        "round:series-a"
+      ],
+      "event:funding:주도했으며cme벤처스:round:series-a": [
+        "amount:usd:3050만",
+        "round:series-a"
+      ],
+      "event:article:13f605007974571cee78dcdc": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 141,
+        "telegram_sent_at": "2026-08-12T23:19:12+00:00",
+        "sha256": "88e1c8f1a30261bbe48d5b689b2663aefd22ab482bd98a39a2e969ab39148f29",
+        "utf8_bytes": 9893,
+        "visible_utf16_length": 2702,
+        "text": "M&amp;A 브리핑 · 2026.08.13 08:10 기준\n\n<b>[국내 M&amp;A 핵심]</b>\n1. [확정] 김동관의 55조 영남 투자… 인재육성·KAI 인수 '투트랙' 가동\n- 제조/산업재 | <a href=\"http://www.fnnews.com/news/202608121821242742\">원문 보기 ↗</a>\n\n2. [계약 체결] 제네시스PE, 캡스텍 인수 본계약…볼트온 M&amp;A 차원 [시그널]\n- 경영권 이전 | <a href=\"https://www.sedaily.com/article/20078475?ref=naver\">원문 보기 ↗</a>\n\n3. [업데이트·인수 추진] [분석] Sh수협은행, 상상인증권 인수 추진···'2000억 M&amp;A' 승부수\n- 금융/핀테크 | 2,000억 원 | <a href=\"https://www.smartbizn.com/news/articleView.html?idxno=151051\">원문 보기 ↗</a>\n\n<b>[국내 M&amp;A]</b>\n1. [매각 검토] [HIT알공] 삼성제약, 202억 규모 전환사채 취득…\"소각 및 재매각 검토\"\n- 바이오/헬스케어 | 202억 원 | <a href=\"https://www.hitnews.co.kr/news/articleView.html?idxno=78363\">원문 보기 ↗</a>\n\n2. [인수 추진] 태광산업, 부산EP와 손잡고 넥스플렉스 인수 추진 [시그널]\n- <a href=\"https://www.sedaily.com/article/20078591?ref=naver\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.hankyung.com/article/202608127146r\">기사 1</a>\n\n3. [진행 중] 실적 성장세에…노랑통닭, 경영권 매각 재시동 [시그널]\n- 경영권 거래 | 소비재/유통 | <a href=\"https://www.sedaily.com/article/20078569?ref=naver\">원문 보기 ↗</a>\n\n4. [관측] 한화생명 매각 앞둔 애큐온, 캐피탈·저축은행 대표 나란히 재선임\n- 매각 가능성 | 금융/핀테크 | <a href=\"https://bizhankook.com/articles/acuon-executives-reappointed-before-sale.html\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.bloter.net/news/articleView.html?idxno=670802\">기사 1</a>\n\n5. [진행 중] 한화생명, 상반기 순익 개선 성과…쌍끌이 M&amp;A 승부수\n- 금융/핀테크 | <a href=\"https://www.news2day.co.kr/article/20260812500261\">원문 보기 ↗</a>\n\n6. [진행 중] '대백 인수' 일정 차질?…주식거래 종결, 주총 일정 연기\n- 경영권 거래 | 금융/핀테크 | <a href=\"https://www.imaeil.com/page/view/2026081217180253968\">원문 보기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.idaegu.co.kr/news/articleView.html?idxno=556567\">기사 1</a> · <a href=\"https://www.tbc.co.kr/news/view?pno=20260812092257AE03804&amp;id=209671\">기사 2</a>\n\n7. [진행 중] \"토종 브랜드는 어디에?\"…롯데마저 사모펀드에 매각, 안방 내준 렌터카...\n- <a href=\"https://www.greened.kr/news/articleView.html?idxno=347502\">원문 보기 ↗</a>\n\n8. [지분 인수] \"GM 지분 전량 인수한 삼성SDI…북미 '50GWh ESS 공룡' 탄생한다\"\n- 경영권 이전 | 에너지/인프라 | <a href=\"https://www.newsquest.co.kr/news/articleView.html?idxno=271604\">원문 보기 ↗</a>\n\n9. [확정] 로아앤코그룹, 루멘스 280억원에 인수…반도체·전장 사업 확대\n- 280억 원 | 관련 넥스턴앤롤코리아 | <a href=\"http://www.paxetv.com/news/articleView.html?idxno=279301\">원문 보기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.newspim.com/news/view/20260812001199\">기사 1</a> · <a href=\"https://www.nbntv.kr/news/articleView.html?idxno=340613\">기사 2</a>\n- 관련 공시 4건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260812900459\">공시: 최대주주 변경 계약</a>\n\n10. [업데이트·확정] 아시아나항공, 대한항공 합병 승인…12월 17일 '통합 대한항공' 으로\n- 제조/산업재 | <a href=\"http://www.whitepaper.co.kr/news/articleView.html?idxno=265623\">원문 보기 ↗</a>\n- 유사 보도 5건 | <a href=\"https://www.sidae.com/article/2026081208542467116\">기사 1</a> · <a href=\"http://www.ttlnews.com/news/articleView.html?idxno=3133755\">기사 2</a> · <a href=\"http://www.the-biz.co.kr/news/articleView.html?idxno=726122\">기사 3</a>\n\n11. [확정] 에넥스 새 주인 찾았지만…'무자본 M&amp;A'에 존립 우려 여전\n- 경영권 이전 | <a href=\"https://www.newspim.com/news/view/20260812000892\">원문 보기 ↗</a>\n\n<b>[한국 연계 크로스보더]</b>\n1. [매각 검토] SK하이닉스 이어 앰코, 中사업 매각 검토…반도체 업계 '디리스킹' 가속\n- 테크/AI/SW | <a href=\"https://www.theguru.co.kr/news/article.html?no=105723\">원문 보기 ↗</a>\n\n2. [우선협상] 맥쿼리, 화성코스메틱 인수 우협 선정 [시그널]\n- 금융/핀테크 | <a href=\"https://www.sedaily.com/article/20078784?ref=naver\">원문 보기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://biz.chosun.com/stock/stock_general/2026/08/12/FJ7PTGUQFNGNDKUCMQADNEFNJQ/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">기사 1</a> · <a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202608121743405200105823\">기사 2</a>\n\n3. [관측] 매각 앞둔 맘스터치, 일본법인에 186억 보증…해외사업 성패 주목\n- 매각 가능성 | <a href=\"https://www.sidae.com/article/2026081212404987676\">원문 보기 ↗</a>\n\n4. [인수 추진] 교보생명, 악사손보 재인수 추진… 종합금융지주 완성 '마지막 퍼즐'\n- 금융/핀테크 | <a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=608179\">원문 보기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.financialpost.co.kr/news/articleView.html?idxno=270123\">기사 1</a> · <a href=\"https://www.tfmedia.co.kr/news/article.html?no=206407\">기사 2</a>\n\n5. [확정] SKT 펭귄솔루션스 지분, 하이닉스로\n- 경영권 이전 | 테크/AI/SW | <a href=\"https://www.naeil.com/news/read/598595?ref=naver\">원문 보기 ↗</a>\n\n6. [업데이트·무산·철회] 메가딜이 이끈 글로벌 M&amp;A 반등…국내는 고금리·규제가 발목\n- 관련 롯데렌탈, TPG | <a href=\"https://www.investchosun.com/site/data/html_dir/2026/08/12/2026081280089.html\">원문 보기 ↗</a>\n- 중요 후속: <a href=\"https://www.sidae.com/article/2026081208421730933\">롯데, 1.3조에 TPG와 롯데렌탈 매각 본계약 체결</a> | 계약 체결\n- 유사 보도 15건 | <a href=\"https://www.nbntv.co.kr/news/articleView.html?idxno=4023818\">기사 1</a> · <a href=\"http://www.dailypop.kr/news/articleView.html?idxno=101487\">기사 2</a> · <a href=\"https://www.webeconomy.co.kr/news/articleView.html?idxno=2264583\">기사 3</a>\n\n<b>[해외 주요 딜]</b>\n1. [무산·철회] 메타, 중국계 AI 스타트업 마누스 인수 철회\n- 테크/AI/SW | 관련 제2 | <a href=\"https://www.newsis.com/view/NISX20260812_0003746169\">원문 보기 ↗</a>\n- 유사 보도 12건 | <a href=\"https://www.g-enews.com/view.php?ud=202608121754004330c8c1c064d_1\">기사 1</a> · <a href=\"https://news.sbs.co.kr/news/endPage.do?news_id=N1008701879&amp;plink=ORI&amp;cooper=NAVER\">기사 2</a> · <a href=\"https://www.news1.kr/world/northeast-asia/6256578\">기사 3</a>\n\n<b>[지분투자]</b>\n1. [업데이트·소수지분] 베이조스, EPL 구단 주주 되나...\"리버풀 지분 30% 인수\"\n- 비경영권 | SI | <a href=\"https://www.news2day.co.kr/article/20260812500189\">원문 보기 ↗</a>\n\n2. [소수지분] 교보생명, 20년 만에 악사손보 다시 품나…지분 투자 추진\n- 지배력 확인 필요 | 금융/핀테크 | <a href=\"https://www.dailian.co.kr/news/view/1677507/?sc=Naver\">원문 보기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. [시리즈 B] 어썸레이, 75억원 규모 시리즈B 브릿지 투자유치\n- 투자액 75억 원 | <a href=\"https://www.itbiznews.com/news/articleView.html?idxno=221618\">원문 보기 ↗</a>\n- 유사 보도 3건 | <a href=\"https://www.jemin.com/news/articleView.html?idxno=841629\">기사 1</a> · <a href=\"https://www.inthenews.co.kr/news/article.html?no=90443\">기사 2</a> · <a href=\"https://www.jejusori.net/news/articleView.html?idxno=505521\">기사 3</a>\n\n2. [시리즈 A] '불 나지 않는 물 배터리 개발' 코스모스랩, 220억 원 투자 유치\n- 에너지/인프라 | 투자액 220억 원 | <a href=\"https://www.hankookilbo.com/news/article/A2026081215030001474?did=NA\">원문 보기 ↗</a>\n- 유사 보도 3건 | <a href=\"https://www.mt.co.kr/future/2026/08/13/2026081209192198123\">기사 1</a> · <a href=\"https://view.asiae.co.kr/article/2026081210084876926\">기사 2</a> · <a href=\"https://www.asiatime.co.kr/article/20260812500083\">기사 3</a>\n\n3. [시리즈 A] 실리콘 데이터, 3050만달러 시리즈A 투자 유치\n- 테크/AI/SW | 투자액 3,050만 달러 | <a href=\"https://www.tokenpost.kr/news/breaking/389015\">원문 보기 ↗</a>\n\n<b>[지배구조·승계·제도]</b>\n1. [승계] LX 구본준, 장남 구형모에 지분 증여…38세 최대주주\n- <a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=608167\">원문 보기 ↗</a>\n\n<b>[주요 공시]</b>\n1. [업데이트·거래금액 변경] 광진실업 - [기재정정]최대주주변경을수반하는주식양수도계약체결\n- 경영권 이전 | 변경: 거래금액 변경 · 지분율 변경 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260812900329\">원문 보기 ↗</a>\n\n2. [거래 종결] 다우기술 - 합병등종료보고서(합병)\n- 관련 와이즈트래커 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260812000475\">원문 보기 ↗</a>\n\n3. [확정] 엘리비젼 - 주요사항보고서(주식교환ㆍ이전결정)\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260812000552\">원문 보기 ↗</a>\n\n4. [지분 인수] 콜마비앤에이치 - 타법인주식및출자증권취득결정\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260812901020\">원문 보기 ↗</a>\n\n5. [지분 인수] 대동금속 - 타법인주식및출자증권취득결정\n- 관련 하이드로텍 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260812900442\">원문 보기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
