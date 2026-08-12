@@ -528,9 +528,9 @@ class TelegramReadabilityTest(unittest.TestCase):
         telegram = _visible_text(render_telegram(briefing))
 
         self.assertEqual(payload["eligible_event_count"], 20)
-        self.assertEqual(payload["delivery_card_count"], 10)
-        self.assertEqual(len(payload["delivery_cards"]), 10)
-        self.assertIn("... 외 10개 이슈", telegram)
+        self.assertEqual(payload["delivery_card_count"], 14)
+        self.assertEqual(len(payload["delivery_cards"]), 14)
+        self.assertIn("... 외 6개 이슈", telegram)
 
     def test_splitter_keeps_cards_and_html_links_intact(self) -> None:
         cards = []

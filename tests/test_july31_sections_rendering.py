@@ -336,9 +336,9 @@ class July31SectionsRenderingTest(unittest.TestCase):
         payload = json.loads(render_json(briefing))
         text = render_telegram(briefing)
 
-        self.assertEqual(len(selected_ids), 1)
+        self.assertEqual(len(selected_ids), 2)
         self.assertTrue(set(selected_ids).issubset(candidate_ids))
-        self.assertEqual(payload["delivery_card_count"], 1)
+        self.assertEqual(payload["delivery_card_count"], 2)
         self.assertEqual(
             {
                 card["event_id"]
@@ -346,7 +346,7 @@ class July31SectionsRenderingTest(unittest.TestCase):
             },
             set(selected_ids),
         )
-        self.assertEqual(sum(text.count(item.item.title) for item in items), 1)
+        self.assertEqual(sum(text.count(item.item.title) for item in items), 2)
 
     def test_unrelated_short_dart_name_cannot_mutate_delivery_event_id(
         self,

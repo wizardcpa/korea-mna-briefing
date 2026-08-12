@@ -624,6 +624,7 @@ CANONICAL_ENTITY_ALIASES = {
     "트웰브랩스": ("트웰브랩스", "twelvelabs", "twelve labs"),
     "롯데렌탈": ("롯데렌탈",),
     "tpg": ("tpg", "텍사스퍼시픽그룹", "텍사스 퍼시픽 그룹"),
+    "오스탈usa": ("오스탈usa", "오스탈 usa", "austal usa", "austalusa"),
     "이지스자산운용": ("이지스자산운용", "이지스운용", "이지스"),
     "케이트윈타워": ("케이트윈타워", "더케이트윈타워", "k트윈타워", "thektwintowers"),
     "한미사이언스": ("한미사이언스", "한미", "한미그룹"),
@@ -769,6 +770,9 @@ ALIAS_ACTION_OVERRIDES = {
     "예별손보매각": "acquisition",
     "트웰브랩스투자": "startup-funding",
     "롯데렌탈tpg": "acquisition",
+    "한화오스탈usa": "acquisition",
+    "노랑통닭매각": "acquisition",
+    "에이치라인sw석탄수송사업": "acquisition",
     "이지스케이트윈타워": "acquisition",
     "한미임종훈지분매각": "control-transfer",
     "태광산업트러스톤": "shareholder-activism",
@@ -3120,8 +3124,24 @@ def _known_aliases(
         aliases.discard("롯데손보매각")
     if _is_twelvelabs_funding_issue(normalized):
         aliases.add("트웰브랩스투자")
-    if _is_lotte_rental_tpg_issue(normalized):
+    aug12_identity_evidence = normalized
+    if item is not None:
+        aug12_identity_evidence = _normalize(
+            " ".join(
+                [
+                    item.item.title,
+                    *(_structured_party_values(item)),
+                ]
+            )
+        )
+    if _is_lotte_rental_tpg_issue(aug12_identity_evidence, item=item):
         aliases.add("롯데렌탈tpg")
+    if _is_hanwha_austal_usa_issue(aug12_identity_evidence):
+        aliases.add("한화오스탈usa")
+    if _is_norang_sale_issue(aug12_identity_evidence, item=item):
+        aliases.add("노랑통닭매각")
+    if _is_hline_coal_transfer_issue(aug12_identity_evidence, item=item):
+        aliases.add("에이치라인sw석탄수송사업")
     if _is_iges_ktwin_tower_issue(normalized):
         aliases.add("이지스케이트윈타워")
     if _is_hanmi_lim_share_sale_issue(normalized):
@@ -4072,10 +4092,101 @@ def _is_twelvelabs_funding_issue(normalized: str) -> bool:
     return any(term in normalized for term in ["투자유치", "추가투자", "시리즈", "1억달러", "1500억원", "aws"])
 
 
-def _is_lotte_rental_tpg_issue(normalized: str) -> bool:
-    if "롯데렌탈" not in normalized or "tpg" not in normalized:
-        return False
-    return any(term in normalized for term in ["인수", "매각", "지분", "기업결합", "공개매수", "렌터카", "렌탈"])
+def _is_lotte_rental_tpg_issue(
+    normalized: str,
+    *,
+    item: ClassifiedItem | None = None,
+) -> bool:
+    explicit_parties = "롯데렌탈" in normalized and any(
+        term in normalized
+        for term in ("tpg", "텍사스퍼시픽그룹")
+    )
+    if explicit_parties:
+        return any(
+            term in normalized
+            for term in ["인수", "매각", "지분", "기업결합", "공개매수", "렌터카", "렌탈"]
+        )
+
+    # The Aug. 12 restart headline omitted both the asset's legal name and its
+    # buyer, leaving the extractor with the generic company token ``1위``.
+    # Bind only this highly specific headline family to the known transaction;
+    # a broad ``롯데 + 렌터카`` rule could combine a future, unrelated disposal.
+    headline = _normalize(item.item.title) if item is not None else normalized
+    return (
+        "롯데" in headline
+        and any(term in headline for term in ("렌터카1위", "렌탈1위"))
+        and "매각" in headline
+        and any(term in headline for term in ("1조3000억", "1조3천억", "1.3조"))
+        and any(term in headline for term in ("재시동", "재추진", "새주인"))
+    )
+
+
+def _is_hanwha_austal_usa_issue(normalized: str) -> bool:
+    has_target = any(
+        term in normalized
+        for term in ("오스탈usa", "austalusa")
+    )
+    return (
+        "한화" in normalized
+        and has_target
+        and any(term in normalized for term in ("인수", "매입", "acquisition"))
+    )
+
+
+def _is_norang_sale_issue(
+    normalized: str,
+    *,
+    item: ClassifiedItem | None = None,
+) -> bool:
+    # Search snippets often recap a prior disposal.  Require the current title
+    # to identify this target; structured roles may supply the legal owner but
+    # cannot make an unrelated headline part of the event.
+    title = _normalize(item.item.title) if item is not None else normalized
+    has_target = "노랑통닭" in title or (
+        "노랑푸드" in title
+        and any(term in title for term in ("재매각", "bda파트너스", "주관사"))
+    )
+    return has_target and any(
+        term in title
+        for term in (
+            "재매각",
+            "매각재추진",
+            "매각시동",
+            "매각착수",
+            "새주인",
+        )
+    )
+
+
+def _is_hline_coal_transfer_issue(
+    normalized: str,
+    *,
+    item: ClassifiedItem | None = None,
+) -> bool:
+    title = _normalize(item.item.title) if item is not None else normalized
+    has_seller = any(
+        term in title
+        for term in (
+            "에이치라인해운",
+            "h라인해운",
+            "hline해운",
+            "hlineshipping",
+        )
+    )
+    # The buyer can come from a structured role when a seller-led headline
+    # abbreviates it, but an unstructured background snippet is not sufficient.
+    has_buyer = any(
+        term in normalized
+        for term in ("sw해운", "에스더블유해운", "swshipping")
+    )
+    has_asset = "석탄" in title and any(
+        term in title for term in ("수송사업", "운송사업", "전용선사업")
+    )
+    has_action = any(
+        term in title
+        for term in ("인수", "매각", "양도", "양수", "넘긴", "넘기", "이전")
+    )
+    return has_seller and has_buyer and has_asset and has_action
 
 
 def _is_iges_ktwin_tower_issue(normalized: str) -> bool:
@@ -5168,6 +5279,12 @@ def _transaction_progress_rank(item: ClassifiedItem) -> int:
         "signed": 800,
         "announced": 775,
     }.get(item.deal_status, 0)
+    if item.deal_status == "failed" and _headline_reports_current_deal_after_prior_failure(title):
+        # "불발 석달 만에 새 주인" and "무산 후 ... 매각" describe a
+        # newly signed transaction while recapping the prior buyer's failed
+        # attempt.  Do not let that historical word outrank the current
+        # contract article inside the consolidated event.
+        status_floor = 775
     if any(_normalize(term) in title for term in DEAL_DENIAL_HEADLINE_TERMS):
         # A current company denial or no-final-decision statement supersedes
         # the initial sale-review rumor, but must remain below a later bid,
@@ -5234,6 +5351,25 @@ def _transaction_progress_rank(item: ClassifiedItem) -> int:
         if any(term in title for term in terms):
             return max(rank, status_floor)
     return status_floor
+
+
+def _headline_reports_current_deal_after_prior_failure(normalized_title: str) -> bool:
+    has_prior_failure = any(
+        term in normalized_title
+        for term in ("불발", "무산후", "계약깨지", "협상결렬후")
+    )
+    has_current_success = any(
+        term in normalized_title
+        for term in (
+            "새주인찾",
+            "본계약체결",
+            "본계약완료",
+            "매각성사",
+            "인수성사",
+            "매각대금확보",
+        )
+    )
+    return has_prior_failure and has_current_success
 
 
 def _component_lifecycle_generations(

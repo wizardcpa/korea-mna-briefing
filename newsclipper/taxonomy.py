@@ -217,7 +217,13 @@ BUSINESS_TRANSFER_TERMS = (
     "영업부문 인수",
     "사업부 매각",
     "사업부문 매각",
+    "사업부 넘긴다",
+    "사업부를 넘긴다",
+    "사업부문 넘긴다",
+    "사업부문을 넘긴다",
     "사업 양수도",
+    "포괄양수도",
+    "포괄 양수도",
     "영업양수도",
     "영업 양수도",
     "영업양수",
@@ -342,6 +348,16 @@ KOREAN_PARTY_TERMS = (
     "맘스터치",
     "이엠앤아이",
     "리클",
+    "한국투자금융지주",
+    "카디프생명",
+    "노랑통닭",
+    "노랑푸드",
+    "에이치라인해운",
+    "sw해운",
+    "포스코인터내셔널",
+    "포스코dx",
+    "페트리코",
+    "커피베이",
     "kb국민은행",
     "국내",
     "한국",
@@ -417,6 +433,10 @@ FOREIGN_ACTOR_TERMS = (
     "opmobility",
     "마이너그룹",
     "minor group",
+    "오스탈usa",
+    "오스탈 usa",
+    "austalusa",
+    "austal usa",
 )
 FOREIGN_CONTEXT_TERMS = (
     "미국",
@@ -452,7 +472,11 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
     # The headline describes the current article event. Search snippets often
     # contain a prior or comparison transaction, so a concrete headline fact
     # must not be overwritten by a stronger-looking background phrase.
-    control_effect = _structured_control_effect(item)
+    control_effect = (
+        CONTROL_NON_CONTROL
+        if is_non_control_capital_restructuring(item.title, item.raw_snippet)
+        else _structured_control_effect(item)
+    )
     if control_effect == CONTROL_UNKNOWN:
         control_effect = infer_control_effect(title)
     if control_effect == CONTROL_UNKNOWN:
@@ -506,6 +530,8 @@ def infer_event_type(
         item.raw_snippet,
     ):
         return EVENT_NON_DEAL
+    if is_non_control_capital_restructuring(item.title, item.raw_snippet):
+        return EVENT_GOVERNANCE
 
     if item.origin == "dart":
         if is_transaction_cancellation_report(item.title):
@@ -593,6 +619,8 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
         return ROLE_REGULATORY
     if is_material_legal_reform_event(item.title, item.raw_snippet):
         return ROLE_REGULATORY
+    if is_non_control_capital_restructuring(item.title, item.raw_snippet):
+        return ROLE_STATUS_UPDATE
     if is_concrete_corporate_governance_event(item.title, item.raw_snippet):
         return ROLE_STATUS_UPDATE
     if _is_policy_event(title):
@@ -698,18 +726,20 @@ def is_tentative_transaction_milestone(title: str) -> bool:
         return True
     strong_milestone = (
         r"(?:거래\s*종결|"
+        r"본\s*계약|"
+        r"(?<![a-z])spa(?![a-z])\s*체결|"
         r"(?:인수|매각|합병|공개매수)\s*"
         r"(?:계약(?:\s*체결)?|결정|완료|종결)|"
         r"계약\s*체결|주식양수도\s*계약)"
     )
     finality_qualifier = (
         r"(?:검토|추진|예정|계획|가능성|전망|목표|임박|"
-        r"앞두|예상|관측|시사|유력|가시화|눈앞|물망|"
+        r"앞두|앞둔|앞둬|예상|관측|시사|유력|가시화|눈앞|물망|"
         r"거론|이냐|일까|되나|할까|맞나|여부)"
     )
     speculative_qualifier = (
         r"(?:예정|계획|가능성|전망|목표|임박|"
-        r"앞두|예상|관측|시사|유력|가시화|눈앞|물망|"
+        r"앞두|앞둔|앞둬|예상|관측|시사|유력|가시화|눈앞|물망|"
         r"거론|이냐|일까|되나|할까|맞나|여부)"
     )
     qualified_milestone = bool(
@@ -771,6 +801,24 @@ def _is_delayed_or_uncertain_transaction_milestone(title: str) -> bool:
             rf"(?:인수|매각)?\s*협상.{{0,16}}"
             rf"(?:재?연장|지연|연기).{{0,30}}{milestone}",
             compact,
+        )
+    )
+
+
+def _is_active_pre_signing_process(title: str) -> bool:
+    """Recognize a live negotiation that explicitly has not signed yet."""
+
+    compact = _compact(title)
+    if not any(term in compact for term in ("인수", "매각", "합병")):
+        return False
+    return bool(
+        re.search(
+            r"(?:본\s*계약|(?<![a-z])spa(?![a-z])\s*체결)"
+            r".{0,12}(?:임박|앞두|앞둔|앞둬|예정|목표|협상\s*중)"
+            r"|(?:임박|앞두|앞둔|앞둬|예정|목표|협상\s*중)"
+            r".{0,12}(?:본\s*계약|(?<![a-z])spa(?![a-z])\s*체결)",
+            compact,
+            flags=re.IGNORECASE,
         )
     )
 
@@ -882,6 +930,10 @@ def infer_deal_status(title: str, stage: str) -> str:
     )
     if future_ipo_application:
         return STATUS_REVIEW
+    if _is_active_pre_signing_process(compact):
+        # ``SPA 체결 임박`` and ``본계약 앞둬`` describe a live negotiation,
+        # not a signed agreement and not a free-standing market rumor.
+        return STATUS_PROCESS
     if stage == "VC/스타트업 투자" and (
         re.search(
             r"투자유치(?:를)?(?:추진|계획|예정|검토|나서|시동|착수|본격화|돌입)",
@@ -1053,12 +1105,21 @@ def infer_deal_status(title: str, stage: str) -> str:
 
 def infer_control_effect(text: str) -> str:
     compact = _compact(text)
+    if is_non_control_capital_restructuring(compact):
+        return CONTROL_NON_CONTROL
     if _is_internal_reorganization(compact):
         return CONTROL_INTERNAL_REORGANIZATION
     if _is_explicit_takeover_denial_strategic_investment(compact):
         return CONTROL_NON_CONTROL
     if any(term in compact for term in JOINT_CONTROL_TERMS):
         return CONTROL_JOINT
+    if re.search(
+        r"(?:경영권|최대주주(?:\s*지위)?).{0,30}"
+        r"(?:넘어간다|이전된다|변경된다|상실한다)"
+        r"|최대주주가.{0,12}(?:바뀐다|변경된다)",
+        compact,
+    ):
+        return CONTROL_TRANSFER
     if _has_explicit_control_transfer_milestone(compact):
         return CONTROL_TRANSFER
     percentages = _ownership_percentages(compact)
@@ -2453,6 +2514,10 @@ def _is_bilateral_strategic_equity_event(
 def is_non_deal_transaction_content(title: str, snippet: str = "") -> bool:
     headline = _compact(title)
     text = _compact(f"{title} {snippet}")
+    if _is_ipo_secondary_share_sale(headline, text):
+        return True
+    if _is_standalone_ip_asset_purchase(headline, text):
+        return True
     if _is_training_or_credential_program(headline):
         return True
     if (
@@ -2872,7 +2937,19 @@ def _is_ipo_roundup(title: str) -> bool:
 def _is_market_or_strategy_analysis(title: str, text: str) -> bool:
     if _is_use_of_proceeds_analysis(title):
         return True
+    if _is_ipo_secondary_share_sale(title, text):
+        return True
     has_concrete_current_fact = _has_concrete_current_transaction_fact(title)
+    if (
+        any(term in title for term in ("판 커졌다", "판이 커졌다", "자본 싸움"))
+        and any(term in title for term in ("m&a", "인수전", "매각"))
+        and len(re.findall(r"[·ㆍ/]", title)) >= 2
+        and not has_concrete_current_fact
+    ):
+        # A headline that strings together several issuers to describe the
+        # state of a market is not one transaction.  Those issuers may still
+        # appear through their own concrete deal articles.
+        return True
     if (
         "보험사 인수전" in title
         and any(term in title for term in ("시시각각", "희비", "엇갈", "명암"))
@@ -3148,6 +3225,154 @@ def _is_market_or_strategy_analysis(title: str, text: str) -> bool:
     return False
 
 
+def _is_ipo_secondary_share_sale(title: str, text: str) -> bool:
+    """Separate employee/existing-holder liquidity from company M&A."""
+
+    compact_title = _compact(title)
+    compact_text = _compact(text)
+    if not any(term in compact_title for term in ("ipo", "기업공개", "상장")):
+        return False
+    if not any(
+        term in compact_title
+        for term in ("지분 매각", "주식 매각", "구주 매각", "지분매각")
+    ):
+        return False
+    if any(
+        term in compact_title
+        for term in (
+            "경영권",
+            "최대주주 변경",
+            "주식양수도",
+            "지분 전량",
+            "회사 매각",
+        )
+    ):
+        return False
+    if any(
+        term in compact_text
+        for term in (
+            "경영권",
+            "최대주주 변경",
+            "최대주주로",
+            "최대주주가",
+            "주식양수도",
+            "지분 전량",
+            "회사 매각",
+        )
+    ):
+        return False
+    if re.search(
+        r"[가-힣a-z0-9&.]{2,30}(?:에|에게|와|과)\s*"
+        r"(?:보유\s*)?(?:지분|주식)(?:을|를)?\s*(?:매각|양도)",
+        compact_text,
+        flags=re.IGNORECASE,
+    ) and not re.search(
+        r"(?:임직원|직원|주주|투자자)(?:에게|와|과)?\s*"
+        r"(?:보유\s*)?(?:지분|주식|구주)",
+        compact_text,
+        flags=re.IGNORECASE,
+    ):
+        # A named bilateral buyer belongs in M&A/minority-equity taxonomy.
+        # Generic IPO investors and employee liquidity remain secondary sales.
+        return False
+    # Even when a search feed omits the snippet, an IPO-framed partial stake
+    # sale is a capital-markets liquidity event, not acquisition of a company.
+    # Control/whole-company cases were excluded above and remain M&A.
+    return True
+
+
+def _is_standalone_ip_asset_purchase(title: str, text: str = "") -> bool:
+    """Exclude a bare IP-right purchase while retaining a business transfer."""
+
+    compact = _compact(title)
+    if not any(
+        term in compact
+        for term in ("상표권", "특허권", "저작권", "도메인권", "도메인")
+    ):
+        return False
+    if not re.search(
+        r"(?:상표권|특허권|저작권|도메인권|도메인)"
+        r"(?:만|만을|단독으로)?\s*(?:인수|매입|취득|양수)",
+        compact,
+    ):
+        return False
+    business_scope = (
+        "영업권",
+        "가맹사업",
+        "사업부",
+        "사업부문",
+        "영업양수",
+        "영업양도",
+        "포괄양수도",
+        "포괄 양수도",
+        "회사",
+        "법인",
+        "경영권",
+        "지분",
+        "주식",
+        "자산 일체",
+        "사업 자산",
+        "운영 조직",
+        "가맹점 계약",
+    )
+    combined = _compact(text or title)
+    return not any(term in combined for term in business_scope)
+
+
+def is_non_control_capital_restructuring(
+    title: str,
+    snippet: str = "",
+) -> bool:
+    """Recognize a PRS stake monetisation that explicitly preserves control."""
+
+    headline = _compact(title)
+    text = _current_prs_evidence(title, snippet)
+    if not any(term in text for term in ("prs", "주가수익스왑")):
+        return False
+    if not (
+        any(term in headline for term in ("지분", "주식"))
+        and any(term in headline for term in ("매각", "처분"))
+    ):
+        return False
+    if re.search(
+        r"(?:유지|보유)(?:하지)?\s*(?:못|않|어렵|불가)"
+        r"|(?:유지|보유)\s*(?:여부|가능성).*?(?:불투명|미정)"
+        r"|(?:경영권|최대주주\s*지위).{0,16}(?:이전|변경|상실|넘어)"
+        r"|(?:최대주주|경영권).{0,16}(?:바뀌|넘어)",
+        text,
+        flags=re.IGNORECASE,
+    ):
+        return False
+    return bool(
+        re.search(
+            r"(?:최대주주\s*지위|지배력|경영권).{0,16}(?:유지|변동\s*없)"
+            r"|(?:지분(?:율)?\s*)?(?:약\s*)?50(?:\.0+)?\s*%"
+            r".{0,24}(?:유지|보유)",
+            text,
+            flags=re.IGNORECASE,
+        )
+    )
+
+
+def _current_prs_evidence(title: str, snippet: str) -> str:
+    """Keep current PRS facts while dropping clearly historical clauses."""
+
+    clauses = [
+        clause.strip()
+        for clause in re.split(r"(?<=[.!?])\s+|[。]", str(snippet or ""))
+        if clause.strip()
+    ]
+    current_clauses = [
+        clause
+        for clause in clauses
+        if not re.match(
+            r"^(?:앞서|과거|이전|지난해|재작년|종전|당시)\b",
+            clause,
+        )
+    ]
+    return _compact(" ".join([title, *current_clauses]))
+
+
 def _is_use_of_proceeds_analysis(title: str) -> bool:
     """Recognize post-deal cash-allocation analysis, not a new transaction."""
 
@@ -3314,6 +3539,12 @@ def _has_concrete_current_transaction_fact(title: str) -> bool:
         "전환 완료",
         "최대주주 변경",
         "주식양수도",
+        "우선협상대상자",
+        "우협 선정",
+        "본입찰",
+        "예비입찰",
+        "실사 착수",
+        "실사 돌입",
         "지분 투자 결정",
         "지분투자 결정",
         "지분 투자 단행",

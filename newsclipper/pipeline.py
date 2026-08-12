@@ -1,13 +1,16 @@
 from __future__ import annotations
 
+import json
 import os
 import re
+import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from newsclipper.amounts import iter_korean_won_amounts
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries, load_sources
+from newsclipper.dedupe import canonical_article_url_key
 from newsclipper.event_history import evaluate_event_history, history_event_id
 from newsclipper.event_semantics import (
     has_non_transaction_amount_context,
@@ -20,7 +23,7 @@ from newsclipper.issues import (
     issue_debug,
 )
 from newsclipper.item_quality import representative_quality, representative_sort_key
-from newsclipper.models import Briefing, NewsItem
+from newsclipper.models import Briefing, ClassifiedItem, NewsItem
 from newsclipper.preflight import coalesce_history_event_clusters, run_daily_preflight
 from newsclipper.renderers import (
     MA_DOMESTIC_SECTION,
@@ -52,7 +55,7 @@ def run_pipeline(
 ) -> tuple[Briefing, dict[str, Path]]:
     queries = load_queries()
     sources = load_sources()
-    now = datetime.now(timezone.utc)
+    collection_started_at = datetime.now(timezone.utc)
 
     source_statuses: dict[str, dict] = {}
     if mode == "sample":
@@ -62,15 +65,33 @@ def run_pipeline(
     else:
         raise ValueError("mode must be 'sample' or 'live'")
 
-    cutoff = now - timedelta(hours=since_hours)
+    # Record the actual collection completion separately from the conservative
+    # public coverage watermark used by the briefing header.
+    collection_completed_at = datetime.now(timezone.utc)
+    # A sequential catch-up pass cannot promise coverage through its final
+    # query's completion for queries that ran first.  Use the pass start as a
+    # conservative public watermark; all catch-up queries begin at or after
+    # the configured 08:10 KST publication/indexing buffer.
+    collection_cutoff_at = _collection_watermark(
+        source_statuses,
+        fallback=collection_completed_at,
+    )
+    _attach_collection_provenance(raw_items)
+    # Anchor the lower edge to the start of collection.  A catch-up pass can
+    # extend the upper edge by a few minutes; moving the lower edge with it
+    # would silently discard otherwise valid articles from the beginning of
+    # the requested lookback window.
+    cutoff = collection_started_at - timedelta(hours=since_hours)
     recent_items = [item for item in raw_items if _is_recent_item(item, cutoff)]
     # Keep URL variants through classification so preflight can choose the
     # strongest representative instead of silently keeping the first source
     # returned by a collector.
     classified = [classify_item(item, queries) for item in recent_items]
-    relevant = [item for item in classified if is_relevant(item.item, item)]
-    relevant.sort(key=lambda value: (value.score, value.item.published_at or datetime.min.replace(tzinfo=timezone.utc)), reverse=True)
-    preflight = run_daily_preflight(relevant)
+    relevant_candidates = [
+        item for item in classified if is_relevant(item.item, item)
+    ]
+    relevant_candidates.sort(key=lambda value: (value.score, value.item.published_at or datetime.min.replace(tzinfo=timezone.utc)), reverse=True)
+    preflight = run_daily_preflight(relevant_candidates)
     relevant = preflight.items
     delivery_clusters, supporting_dart_merges = (
         _merge_same_company_merger_dart_clusters(preflight.clusters)
@@ -98,6 +119,7 @@ def run_pipeline(
     source_statuses["preflight"] = preflight_diagnostics
 
     display_event_ids: list[str] | None = None
+    history_candidate_ids: list[str] | None = None
     event_statuses: dict[str, str] = {}
     event_facts: dict[str, list[str]] = {}
     event_fact_deltas: dict[str, list[str]] = {}
@@ -144,14 +166,31 @@ def run_pipeline(
             len(history_candidate_ids) - len(display_event_ids)
         )
 
+    generated_at = datetime.now(timezone.utc)
+    source_statuses["collection"] = {
+        "status": "ok",
+        "started_at": collection_started_at.isoformat(),
+        "completed_at": collection_completed_at.isoformat(),
+        "cutoff_at": collection_cutoff_at.isoformat(),
+        "generated_at": generated_at.isoformat(),
+        "lookback_hours": since_hours,
+        "raw_item_count": len(raw_items),
+        "recent_item_count": len(recent_items),
+        "outside_lookback_count": len(raw_items) - len(recent_items),
+        "classified_item_count": len(classified),
+        "relevance_pass_count": len(relevant_candidates),
+        "canonical_relevant_count": len(relevant),
+    }
+
     briefing = Briefing(
-        generated_at=now,
+        generated_at=generated_at,
         items=relevant,
         top_items=_select_top_items(
             relevant,
             top_count,
             clusters=top_clusters,
         ),
+        collection_cutoff_at=collection_cutoff_at,
         source_statuses=source_statuses,
         delivery_clusters=delivery_clusters,
         display_event_ids=display_event_ids,
@@ -160,7 +199,57 @@ def run_pipeline(
         event_fact_deltas=event_fact_deltas,
     )
     outputs = write_outputs(briefing, Path(out_dir))
+    audit_path = Path(out_dir) / "collection_audit.json"
+    audit_payload = _build_collection_audit(
+        mode=mode,
+        since_hours=since_hours,
+        collection_started_at=collection_started_at,
+        collection_cutoff_at=collection_cutoff_at,
+        generated_at=generated_at,
+        raw_items=raw_items,
+        recent_items=recent_items,
+        classified_items=classified,
+        relevant_items=relevant_candidates,
+        canonical_items=preflight.items,
+        preflight_diagnostics=preflight_diagnostics,
+        delivery_clusters=delivery_clusters,
+        telegram_delivery_clusters=telegram_delivery_clusters,
+        history_candidate_ids=history_candidate_ids,
+        display_event_ids=display_event_ids,
+        source_statuses=source_statuses,
+    )
+    audit_path.write_text(
+        json.dumps(audit_payload, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    outputs["collection_audit"] = audit_path
     return briefing, outputs
+
+
+def _collection_watermark(
+    source_statuses: dict[str, dict],
+    *,
+    fallback: datetime,
+) -> datetime:
+    naver = source_statuses.get("naver")
+    if not isinstance(naver, dict):
+        return fallback
+    passes = naver.get("passes")
+    if not isinstance(passes, dict):
+        return fallback
+    catchup = passes.get("catchup")
+    if not isinstance(catchup, dict):
+        return fallback
+    raw_started = catchup.get("started_at")
+    if not isinstance(raw_started, str) or not raw_started.strip():
+        return fallback
+    try:
+        parsed = datetime.fromisoformat(raw_started)
+    except ValueError:
+        return fallback
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
 
 
 def collect_live_items(
@@ -173,22 +262,16 @@ def collect_live_items(
     items: list[NewsItem] = []
     sources = sources or {}
     naver = NaverNewsClient()
+    naver_passes: dict[str, dict] = {}
     if naver.configured:
-        for query in queries.get("naver_queries", []):
-            try:
-                items.extend(naver.fetch(query=query, display=max_per_query, sort="date"))
-            except Exception as exc:
-                items.append(
-                    NewsItem(
-                        title=f"네이버 뉴스검색 실패: {query}",
-                        url="https://developers.naver.com/docs/serviceapi/search/news/news.md",
-                        source="system",
-                        published_at=datetime.now(timezone.utc),
-                        raw_snippet=str(exc),
-                        origin="system_error",
-                        metadata={"query": query},
-                    )
-                )
+        initial_items, initial_status = _fetch_naver_pass(
+            naver,
+            queries.get("naver_queries", []),
+            max_per_query=max_per_query,
+            pass_name="initial",
+        )
+        items.extend(initial_items)
+        naver_passes["initial"] = initial_status
 
     direct = DirectSourceClient()
     for source_config in sources.get("direct_sources", []):
@@ -251,7 +334,409 @@ def collect_live_items(
             )
     elif source_statuses is not None:
         source_statuses["dart"] = {"status": "not_configured", "count": 0}
+
+    # Run a small high-signal pass after direct-source and DART enrichment.  It
+    # catches articles published during a several-minute pipeline run without
+    # paying the API cost of repeating the entire broad query set.
+    if naver.configured:
+        catchup_gate = _wait_for_naver_catchup_window()
+        catchup_items, catchup_status = _fetch_naver_pass(
+            naver,
+            queries.get("naver_catchup_queries", []),
+            max_per_query=max_per_query,
+            pass_name="catchup",
+        )
+        catchup_status["not_before_gate"] = catchup_gate
+        items.extend(catchup_items)
+        naver_passes["catchup"] = catchup_status
+
+    if source_statuses is not None:
+        if not naver.configured:
+            source_statuses["naver"] = {
+                "status": "not_configured",
+                "count": 0,
+                "passes": {},
+            }
+        else:
+            failed_query_count = sum(
+                int(status.get("failed_query_count", 0))
+                for status in naver_passes.values()
+            )
+            source_statuses["naver"] = {
+                "status": "partial_failure" if failed_query_count else "ok",
+                "count": sum(
+                    int(status.get("item_count", 0))
+                    for status in naver_passes.values()
+                ),
+                "query_count": sum(
+                    int(status.get("query_count", 0))
+                    for status in naver_passes.values()
+                ),
+                "failed_query_count": failed_query_count,
+                "passes": naver_passes,
+            }
     return items
+
+
+def _wait_for_naver_catchup_window(
+    *,
+    now_fn=None,
+    sleep_fn=None,
+) -> dict[str, object]:
+    """Delay only an early-morning production catch-up to its safe boundary.
+
+    The GitHub workflow sets ``NAVER_CATCHUP_NOT_BEFORE_KST=08:10``.  Manual
+    runs at unrelated hours never wait, and an accidentally very early run is
+    capped at a 15-minute window instead of sleeping until the next morning.
+    """
+
+    if now_fn is None:
+        now_fn = datetime.now
+    if sleep_fn is None:
+        sleep_fn = time.sleep
+
+    configured = os.environ.get("NAVER_CATCHUP_NOT_BEFORE_KST", "").strip()
+    result: dict[str, object] = {
+        "configured_kst": configured or None,
+        "waited_seconds": 0.0,
+        "status": "not_configured" if not configured else "not_needed",
+    }
+    match = re.fullmatch(r"(?P<hour>\d{2}):(?P<minute>\d{2})", configured)
+    if not match:
+        if configured:
+            result["status"] = "invalid_configuration"
+        return result
+
+    hour = int(match.group("hour"))
+    minute = int(match.group("minute"))
+    if hour > 23 or minute > 59:
+        result["status"] = "invalid_configuration"
+        return result
+
+    now = now_fn(KST)
+    target = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
+    remaining = (target - now).total_seconds()
+    if remaining <= 0:
+        result["status"] = "boundary_reached"
+        return result
+    if remaining > 15 * 60:
+        result["status"] = "outside_wait_window"
+        return result
+
+    started = now_fn(timezone.utc)
+    while True:
+        remaining = (target - now_fn(KST)).total_seconds()
+        if remaining <= 0:
+            break
+        sleep_fn(min(30.0, remaining))
+    waited = max(0.0, (now_fn(timezone.utc) - started).total_seconds())
+    result["waited_seconds"] = round(waited, 3)
+    result["status"] = "waited"
+    return result
+
+
+def _fetch_naver_pass(
+    client: NaverNewsClient,
+    query_values: list[str] | tuple[str, ...],
+    *,
+    max_per_query: int,
+    pass_name: str,
+) -> tuple[list[NewsItem], dict[str, object]]:
+    started_at = datetime.now(timezone.utc)
+    items: list[NewsItem] = []
+    failures: list[dict[str, str]] = []
+    queries = [str(query).strip() for query in query_values if str(query).strip()]
+    for query in queries:
+        try:
+            fetched = client.fetch(
+                query=query,
+                display=max_per_query,
+                sort="date",
+            )
+            for item in fetched:
+                item.metadata["query"] = query
+                _append_metadata_value(item, "query_provenance", query)
+                _append_metadata_value(item, "collection_passes", pass_name)
+            items.extend(fetched)
+        except Exception as exc:
+            safe_error = _safe_error_message(exc)
+            failures.append({"query": query, "error": safe_error})
+            items.append(
+                NewsItem(
+                    title=f"네이버 뉴스검색 실패: {query}",
+                    url="https://developers.naver.com/docs/serviceapi/search/news/news.md",
+                    source="system",
+                    published_at=datetime.now(timezone.utc),
+                    raw_snippet=safe_error,
+                    origin="system_error",
+                    metadata={
+                        "query": query,
+                        "query_provenance": [query],
+                        "collection_passes": [pass_name],
+                    },
+                )
+            )
+    completed_at = datetime.now(timezone.utc)
+    return items, {
+        "status": "partial_failure" if failures else "ok",
+        "started_at": started_at.isoformat(),
+        "completed_at": completed_at.isoformat(),
+        "query_count": len(queries),
+        "item_count": sum(item.origin != "system_error" for item in items),
+        "failed_query_count": len(failures),
+        "failures": failures,
+    }
+
+
+def _append_metadata_value(item: NewsItem, key: str, value: str) -> None:
+    normalized = str(value or "").strip()
+    if not normalized:
+        return
+    existing = item.metadata.get(key)
+    if isinstance(existing, (list, tuple, set)):
+        values = [str(entry).strip() for entry in existing if str(entry).strip()]
+    elif existing:
+        values = [str(existing).strip()]
+    else:
+        values = []
+    if normalized not in values:
+        values.append(normalized)
+    item.metadata[key] = values
+
+
+def _attach_collection_provenance(items: list[NewsItem]) -> None:
+    """Retain every query/pass that produced the same canonical article.
+
+    Canonical URL variants intentionally remain separate until preflight so
+    classification can select the strongest representative.  Propagating the
+    union to every variant ensures the eventual representative still explains
+    how the article was found.
+    """
+
+    groups: dict[str, list[NewsItem]] = {}
+    for index, item in enumerate(items):
+        query = str(item.metadata.get("query") or "").strip()
+        if query:
+            _append_metadata_value(item, "query_provenance", query)
+        collection_pass = str(item.metadata.get("collection_pass") or "").strip()
+        if collection_pass:
+            _append_metadata_value(item, "collection_passes", collection_pass)
+        key = (
+            f"system-error:{index}"
+            if item.origin == "system_error"
+            else canonical_article_url_key(item.url) or f"item:{index}"
+        )
+        groups.setdefault(key, []).append(item)
+
+    for members in groups.values():
+        queries: list[str] = []
+        passes: list[str] = []
+        for member in members:
+            for query in _metadata_string_values(member, "query_provenance"):
+                if query not in queries:
+                    queries.append(query)
+            for pass_name in _metadata_string_values(member, "collection_passes"):
+                if pass_name not in passes:
+                    passes.append(pass_name)
+        for member in members:
+            if queries:
+                member.metadata["query_provenance"] = list(queries)
+            if passes:
+                member.metadata["collection_passes"] = list(passes)
+
+
+def _metadata_string_values(item: NewsItem, key: str) -> list[str]:
+    value = item.metadata.get(key)
+    if isinstance(value, (list, tuple, set)):
+        raw_values = value
+    elif value:
+        raw_values = [value]
+    else:
+        raw_values = []
+    result: list[str] = []
+    for raw_value in raw_values:
+        normalized = str(raw_value).strip()
+        if normalized and normalized not in result:
+            result.append(normalized)
+    return result
+
+
+def _build_collection_audit(
+    *,
+    mode: str,
+    since_hours: int,
+    collection_started_at: datetime,
+    collection_cutoff_at: datetime,
+    generated_at: datetime,
+    raw_items: list[NewsItem],
+    recent_items: list[NewsItem],
+    classified_items: list[ClassifiedItem],
+    relevant_items: list[ClassifiedItem],
+    canonical_items: list[ClassifiedItem],
+    preflight_diagnostics: dict,
+    delivery_clusters: list[IssueCluster],
+    telegram_delivery_clusters: list[IssueCluster],
+    history_candidate_ids: list[str] | None,
+    display_event_ids: list[str] | None,
+    source_statuses: dict[str, dict],
+) -> dict[str, object]:
+    recent_raw_ids = {id(item) for item in recent_items}
+    classified_by_raw_id = {id(item.item): item for item in classified_items}
+    relevant_ids = {id(item) for item in relevant_items}
+    canonical_ids = {id(item) for item in canonical_items}
+
+    item_rows: list[dict[str, object]] = []
+    item_outcome_counts: dict[str, int] = {}
+    for raw_item in raw_items:
+        classified_item = classified_by_raw_id.get(id(raw_item))
+        if id(raw_item) not in recent_raw_ids:
+            outcome = "outside_lookback_window"
+        elif classified_item is None:
+            outcome = "classification_missing"
+        elif id(classified_item) not in relevant_ids:
+            outcome = "classifier_irrelevant"
+        elif id(classified_item) not in canonical_ids:
+            outcome = "canonical_url_duplicate"
+        else:
+            outcome = "canonical_relevant"
+        item_outcome_counts[outcome] = item_outcome_counts.get(outcome, 0) + 1
+        item_rows.append(
+            {
+                "title": raw_item.title,
+                "url": raw_item.url,
+                "canonical_url": canonical_article_url_key(raw_item.url),
+                "source": raw_item.source,
+                "origin": raw_item.origin,
+                "published_at": (
+                    raw_item.published_at.isoformat()
+                    if raw_item.published_at is not None
+                    else None
+                ),
+                "query_provenance": _metadata_string_values(
+                    raw_item,
+                    "query_provenance",
+                ),
+                "collection_passes": _metadata_string_values(
+                    raw_item,
+                    "collection_passes",
+                ),
+                "outcome": outcome,
+                "classification": (
+                    {
+                        "relevant": id(classified_item) in relevant_ids,
+                        "stage": classified_item.stage,
+                        "event_type": classified_item.event_type,
+                        "deal_status": classified_item.deal_status,
+                        "geography": classified_item.geography,
+                        "story_role": classified_item.story_role,
+                        "score": classified_item.score,
+                    }
+                    if classified_item is not None
+                    else None
+                ),
+            }
+        )
+
+    eligible_ids = {
+        history_event_id(cluster) for cluster in telegram_delivery_clusters
+    }
+    history_ids = (
+        set(history_candidate_ids) if history_candidate_ids is not None else None
+    )
+    selected_ids = set(display_event_ids or [])
+    event_rows: list[dict[str, object]] = []
+    event_outcome_counts: dict[str, int] = {}
+    for cluster in delivery_clusters:
+        event_id = history_event_id(cluster)
+        if event_id not in eligible_ids:
+            outcome = "telegram_policy_excluded"
+        elif history_ids is None:
+            outcome = "telegram_eligible_no_history_filter"
+        elif event_id not in history_ids:
+            outcome = "history_unchanged"
+        elif event_id not in selected_ids:
+            outcome = "section_or_total_policy_excluded"
+        else:
+            outcome = "selected_for_delivery"
+        event_outcome_counts[outcome] = event_outcome_counts.get(outcome, 0) + 1
+        event_rows.append(
+            {
+                "event_id": event_id,
+                "title": cluster.representative.item.title,
+                "article_count": len(cluster.items),
+                "telegram_eligible": event_id in eligible_ids,
+                "history_status": (
+                    "candidate"
+                    if history_ids is not None and event_id in history_ids
+                    else "unchanged"
+                    if history_ids is not None
+                    else "not_evaluated"
+                ),
+                "outcome": outcome,
+            }
+        )
+
+    history_candidate_count = (
+        len(history_candidate_ids) if history_candidate_ids is not None else None
+    )
+    history_unchanged_count = (
+        len(eligible_ids - set(history_candidate_ids))
+        if history_candidate_ids is not None
+        else None
+    )
+    selected_count = len(display_event_ids) if display_event_ids is not None else None
+    section_policy_excluded_count = (
+        len(set(history_candidate_ids) - selected_ids)
+        if history_candidate_ids is not None and display_event_ids is not None
+        else None
+    )
+    return {
+        "schema_version": 1,
+        "mode": mode,
+        "collection_started_at": collection_started_at.isoformat(),
+        "collection_cutoff_at": collection_cutoff_at.isoformat(),
+        "generated_at": generated_at.isoformat(),
+        "lookback_hours": since_hours,
+        "counts": {
+            "raw_collected": len(raw_items),
+            "raw_articles": sum(
+                item.origin != "system_error" for item in raw_items
+            ),
+            "system_errors": sum(
+                item.origin == "system_error" for item in raw_items
+            ),
+            "recent_after_time_filter": len(recent_items),
+            "outside_lookback": len(raw_items) - len(recent_items),
+            "classified": len(classified_items),
+            "relevance_passed": len(relevant_items),
+            "relevance_excluded": len(classified_items) - len(relevant_items),
+            "canonical_relevant": len(canonical_items),
+            "canonical_url_duplicates_collapsed": int(
+                preflight_diagnostics.get(
+                    "canonical_url_duplicates_collapsed",
+                    0,
+                )
+            ),
+            "delivery_events": len(delivery_clusters),
+            "telegram_eligible_events": len(telegram_delivery_clusters),
+            "telegram_policy_excluded": (
+                len(delivery_clusters) - len(telegram_delivery_clusters)
+            ),
+            "history_candidates": history_candidate_count,
+            "history_unchanged": history_unchanged_count,
+            "delivery_selected": selected_count,
+            "section_or_total_policy_excluded": section_policy_excluded_count,
+        },
+        "item_outcome_counts": item_outcome_counts,
+        "event_outcome_counts": event_outcome_counts,
+        "source_statuses": source_statuses,
+        "canonical_url_duplicate_groups": preflight_diagnostics.get(
+            "canonical_url_duplicate_groups",
+            [],
+        ),
+        "items": item_rows,
+        "events": event_rows,
+    }
 
 
 def _is_recent_item(item: NewsItem, cutoff: datetime) -> bool:
@@ -1178,7 +1663,27 @@ def _materiality_points(value_won: float) -> int:
 
 def _safe_error_message(exc: Exception) -> str:
     message = str(exc)
-    dart_key = os.environ.get("DART_API_KEY")
-    if dart_key:
-        message = message.replace(dart_key, "***")
+    sensitive_names = (
+        "TOKEN",
+        "SECRET",
+        "API_KEY",
+        "PASSWORD",
+        "CLIENT_ID",
+    )
+    for name, value in os.environ.items():
+        if not value or len(value) < 4:
+            continue
+        if any(marker in name.upper() for marker in sensitive_names):
+            message = message.replace(value, "***")
+    message = re.sub(
+        r"(?i)(authorization\s*[:=]\s*bearer\s+)[^\s,;]+",
+        r"\1***",
+        message,
+    )
+    message = re.sub(
+        r"(?i)((?:client[_-]?secret|client[_-]?id|api[_-]?key|token|password)"
+        r"\s*[:=]\s*)[^\s,;&]+",
+        r"\1***",
+        message,
+    )
     return message

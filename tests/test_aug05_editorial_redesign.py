@@ -127,7 +127,7 @@ class August05EditorialRedesignTest(unittest.TestCase):
         items: list[ClassifiedItem] = []
         index = 1
         section_specs = [
-            (12, EVENT_MNA, GEO_DOMESTIC, ROLE_TRANSACTION, "국내 인수"),
+            (16, EVENT_MNA, GEO_DOMESTIC, ROLE_TRANSACTION, "국내 인수"),
             (2, EVENT_MNA, GEO_CROSS_BORDER, ROLE_TRANSACTION, "한국 연계 인수"),
             (2, EVENT_MNA, GEO_FOREIGN, ROLE_TRANSACTION, "해외 인수 2조원"),
             (2, EVENT_MINORITY_EQUITY, GEO_DOMESTIC, ROLE_TRANSACTION, "지분 투자"),
@@ -165,11 +165,11 @@ class August05EditorialRedesignTest(unittest.TestCase):
             if history_event_id(cluster) in selected_ids
         ]
 
-        self.assertLessEqual(len(selected_ids), 24)
-        self.assertEqual(selected_sections.count("국내 M&A"), 10)
+        self.assertLessEqual(len(selected_ids), 32)
+        self.assertEqual(selected_sections.count("국내 M&A"), 14)
         self.assertEqual(selected_sections.count("한국 연계 크로스보더"), 2)
         self.assertLessEqual(selected_sections.count("스타트업·IPO"), 3)
-        self.assertLessEqual(selected_sections.count("지배구조·승계·제도"), 1)
+        self.assertLessEqual(selected_sections.count("지배구조·승계·제도"), 2)
         self.assertEqual(selected_sections.count("주요 공시"), 5)
 
     def test_overflow_is_observed_not_sent_and_does_not_repeat(self) -> None:
@@ -220,17 +220,17 @@ class August05EditorialRedesignTest(unittest.TestCase):
                 clusters=clusters,
             )
 
-        self.assertEqual(len(selected), 1)
+        self.assertEqual(len(selected), 2)
         self.assertEqual(
             sum(entry.get("delivery_disposition") == "delivered" for entry in entries.values()),
-            1,
+            2,
         )
         self.assertEqual(
             sum(
                 entry.get("delivery_disposition") == "ignored_by_policy"
                 for entry in entries.values()
             ),
-            6,
+            5,
         )
         self.assertEqual(repeated, [])
         self.assertTrue(all(status == "unchanged" for status in repeated_statuses.values()))
