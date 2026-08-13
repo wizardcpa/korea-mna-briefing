@@ -1,0 +1,197 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-08-14:31752212423",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-08-14",
+  "generated_at": "2026-08-13T23:18:33.825144+00:00",
+  "sent_at": "2026-08-13T23:19:25+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "31752212423",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "37bfc267d6d53d2d7d1819aca595ffcafb9e0fbb",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/31752212423"
+  },
+  "artifact": {
+    "name": "ma-briefing-31752212423",
+    "telegram_path": "2026-08-14/telegram.txt",
+    "briefing_json_path": "2026-08-14/briefing.json"
+  },
+  "source_message": {
+    "sha256": "28e3caf4641d17c16cf13303077fed9ee4e6b0ad75aca1135d5daf16e8584e85",
+    "utf8_bytes": 7209,
+    "visible_utf16_length": 2151
+  },
+  "briefing": {
+    "card_count": 24,
+    "event_ids": [
+      "event:alias:kdb생명|acquisition",
+      "event:ownership-transfer:넥스플렉스",
+      "event:ownership-transfer:화물",
+      "event:article:f4c12a33a5b1abde019c0345",
+      "event:alias:대구백화점매각|acquisition",
+      "event:alias:kai인수전|현대차그룹|acquisition",
+      "event:article:0ba6748015cdfde50fe88b1a",
+      "event:deal:리버풀|베이조스|acquisition",
+      "event:alias:롯데렌탈tpg|acquisition",
+      "event:article:3f091a7ecf6e175a6ce4d3d2",
+      "event:deal:삼성fn리츠|삼성에프엔위탁관리부동산투자회사|acquisition",
+      "event:deal:다보링크|테라사이언스|acquisition",
+      "event:deal:에스케이렌터카|카리나모빌리티서비시스|merger",
+      "event:article:7b9441688361e6208b7522e7",
+      "event:article:ce2ce13ea4d567419b1749dc",
+      "event:article:d661dd69915d6db53908d653",
+      "event:article:592ab98fff1509ee5145649f",
+      "event:article:20daca13289a2f9c3c3c756c",
+      "event:deal:bgrimm|유니슨|strategic-stake",
+      "event:funding:그래파이:round:series-a",
+      "event:funding:그래프:round:series-a",
+      "event:capital-market:바로팜:ipo",
+      "event:governance:mnm:succession:대표",
+      "event:deal:애큐온캐피탈|한화생명|acquisition"
+    ],
+    "delivered_event_facts": {
+      "event:alias:kdb생명|acquisition": [
+        "price:17조원",
+        "status:observed"
+      ],
+      "event:ownership-transfer:넥스플렉스": [
+        "party:태광산업",
+        "price:1조원",
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:화물": [
+        "stage:ongoing"
+      ],
+      "event:article:f4c12a33a5b1abde019c0345": [
+        "stage:ongoing"
+      ],
+      "event:alias:대구백화점매각|acquisition": [
+        "control:control_transfer",
+        "stage:ongoing"
+      ],
+      "event:alias:kai인수전|현대차그룹|acquisition": [
+        "stage:ongoing"
+      ],
+      "event:article:0ba6748015cdfde50fe88b1a": [
+        "control:control_transfer",
+        "stage:ongoing"
+      ],
+      "event:deal:리버풀|베이조스|acquisition": [
+        "control:non_control",
+        "price:5777억원",
+        "stage:confirmed"
+      ],
+      "event:alias:롯데렌탈tpg|acquisition": [
+        "control:control_transfer",
+        "price:1.3105조원",
+        "stage:ongoing"
+      ],
+      "event:article:3f091a7ecf6e175a6ce4d3d2": [
+        "stage:ongoing"
+      ],
+      "event:deal:삼성fn리츠|삼성에프엔위탁관리부동산투자회사|acquisition": [
+        "filing:deal-completion",
+        "party:삼성fn리츠",
+        "party:삼성에프엔위탁관리부동산투자회사",
+        "party:엔에이치제3호위탁관리부동산투자회사",
+        "stage:confirmed"
+      ],
+      "event:deal:다보링크|테라사이언스|acquisition": [
+        "condition:control-transfer",
+        "control:control_transfer",
+        "deal-field:closing-date:7adde3ab68e3a013b2bc",
+        "deal-field:holding-ratio:1bd95f4c70927edb5024",
+        "deal-field:holding-ratio:40ffb112b7f10d10d5a7",
+        "deal-field:ownership-relationship:f7aa981a518dfc289bec",
+        "deal-field:share-count:22c16e38d9805b24f722",
+        "deal-field:share-count:3f071c0bfe876bfb402b",
+        "deal-field:share-count:81a8dafed2adeb24ce19",
+        "deal-field:target:a697f4f74855f49bc2c8",
+        "deal-field:transaction-amount:23eb4864e8375b64677c",
+        "deal-field:transaction-amount:240980fb76b47d82a3c9",
+        "deal-field:transaction-amount:373f589eeb602c224577",
+        "deal-field:transaction-amount:f594d31e86498bd6d619",
+        "deal-field:transaction-value:23eb4864e8375b64677c",
+        "deal-field:transaction-value:240980fb76b47d82a3c9",
+        "deal-field:transaction-value:f594d31e86498bd6d619",
+        "filing:share-disposal",
+        "filing:share-transfer-contract",
+        "party:다보링크",
+        "party:양수도주식수",
+        "party:테라사이언스",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:에스케이렌터카|카리나모빌리티서비시스|merger": [
+        "filing:merger-decision",
+        "party:에스케이렌터카",
+        "party:카리나모빌리티서비시스",
+        "stage:confirmed"
+      ],
+      "event:article:7b9441688361e6208b7522e7": [
+        "stage:confirmed"
+      ],
+      "event:article:ce2ce13ea4d567419b1749dc": [
+        "filing:merger-decision",
+        "party:아하",
+        "stage:confirmed"
+      ],
+      "event:article:d661dd69915d6db53908d653": [
+        "price:17.7조원",
+        "stage:confirmed"
+      ],
+      "event:article:592ab98fff1509ee5145649f": [
+        "price:8.5조원",
+        "stage:ongoing"
+      ],
+      "event:article:20daca13289a2f9c3c3c756c": [
+        "control:non_control"
+      ],
+      "event:deal:bgrimm|유니슨|strategic-stake": [
+        "status:observed"
+      ],
+      "event:funding:그래파이:round:series-a": [
+        "amount:krw:170억",
+        "amount:krw:206억",
+        "round:series-a"
+      ],
+      "event:funding:그래프:round:series-a": [
+        "amount:krw:170억",
+        "round:series-a"
+      ],
+      "event:capital-market:바로팜:ipo": [
+        "price:7조원",
+        "status:ipo-approved"
+      ],
+      "event:governance:mnm:succession:대표": [
+        "status:observed"
+      ],
+      "event:deal:애큐온캐피탈|한화생명|acquisition": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 142,
+        "telegram_sent_at": "2026-08-13T23:19:25+00:00",
+        "sha256": "28e3caf4641d17c16cf13303077fed9ee4e6b0ad75aca1135d5daf16e8584e85",
+        "utf8_bytes": 7209,
+        "visible_utf16_length": 2151,
+        "text": "M&amp;A 브리핑 · 2026.08.14 08:10 기준\n\n<b>[국내 M&amp;A 핵심]</b>\n1. [업데이트·무산·철회] '6전7기' KDB생명 새주인에 한투금융, 17조 장기자금 엔진 단다 [fn마켓워...\n- 금융/핀테크 | 관련 한국금융지주, KDB생명보험 | <a href=\"http://www.fnnews.com/news/202608131800145581\">원문 보기 ↗</a>\n- 중요 후속: <a href=\"https://www.seoulfn.com/news/articleView.html?idxno=635653\">한투금융, KDB생명 인수···17조 자산 품고 '종합금융그룹' 도약</a>\n- 유사 보도 57건 | <a href=\"https://www.seoul.co.kr/news/economy/2026/08/14/20260814032003?wlog_tag3=naver\">기사 1</a> · <a href=\"https://www.tokenpost.kr/news/economy/390366\">기사 2</a> · <a href=\"https://www.joongang.co.kr/article/25453222\">기사 3</a>\n\n2. [업데이트·인수 추진] 태광산업, 부산EP와 손잡고 1조 넥스플렉스 인수전\n- <a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=608352\">원문 보기 ↗</a>\n\n3. [진행 중] 2951억원 영업손실 아시아나, 화물 매각·환율 부담\n- 부동산/물류 | <a href=\"https://www.tokenpost.kr/news/cryptocurrency/390021\">원문 보기 ↗</a>\n\n<b>[국내 M&amp;A]</b>\n1. [진행 중] 비은행 사냥 나선 금융권…증권·보험 M&amp;A 잇따라\n- 금융/핀테크 | <a href=\"https://www.ntoday.co.kr/news/articleView.html?idxno=128718\">원문 보기 ↗</a>\n\n2. [진행 중] 대구백화점, 경영권 매각 일정 2주 연기\n- 경영권 거래 | <a href=\"https://dgmbc.com/NewsArticle/856408\">원문 보기 ↗</a>\n\n3. [인수 추진] 현대로템, KAI와 장거리 공대공 미사일 개발 협력… 'KAI 인수전' 한화 ...\n- 제조/산업재 | <a href=\"https://www.hankookilbo.com/news/article/A2026081315410003149?did=NA\">원문 보기 ↗</a>\n\n4. [진행 중] 버거부터 디저트까지 '새 주인 찾기'… 외식업계 M&amp;A 활기\n- 경영권 거래 | 소비재/유통 | <a href=\"http://www.the-biz.co.kr/news/articleView.html?idxno=726192\">원문 보기 ↗</a>\n\n<b>[한국 연계 크로스보더]</b>\n1. [업데이트·진행 중] 롯데, 롯데렌탈 1조3105억원에 TPG 매각…포트폴리오 재편\n- 경영권 거래 | 부동산/물류 | 1조 3,105억 원 | <a href=\"http://www.nongaek.com/news/articleView.html?idxno=96389\">원문 보기 ↗</a>\n\n2. [진행 중] 정수기도 렌터카도 미국 손에…외국계 PEF, 국내 M&amp;A 싹쓸이\n- 금융/핀테크 | <a href=\"https://www.mt.co.kr/stock/2026/08/13/2026081315501269769\">원문 보기 ↗</a>\n\n3. [지분 인수] '베이조스 인수 시나리오 완료되면 4명에 5,777억!' 리버풀 초호화 영입...\n- <a href=\"https://www.fourfourtwo.co.kr/news/articleView.html?idxno=96324\">원문 보기 ↗</a>\n\n<b>[해외 주요 딜]</b>\n1. [인수 추진] 앤트로픽, AI 스타트업 '데카르트 AI' 8.5조에 인수 추진\n- 테크/AI/SW | 관련 디카트 | <a href=\"https://www.mt.co.kr/world/2026/08/13/2026081315173158870\">원문 보기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.tokenpost.kr/news/cryptocurrency/390310\">기사 1</a> · <a href=\"https://www.tokenpost.kr/news/breaking/389702\">기사 2</a>\n\n2. [확정] LA 레이커스, 트럼프 사위 일가에 인수…17.7조원 ‘스포츠구단 역대 최...\n- <a href=\"https://www.donga.com/news/Inter/article/all/20260813/134471185/1\">원문 보기 ↗</a>\n\n<b>[지분투자]</b>\n1. [소수지분] 타임폴리오·베이트리, 넥스트證 CB 조기전환…지분 9.9% 확보\n- 비경영권 | <a href=\"https://biz.heraldcorp.com/article/10840041?ref=naver\">원문 보기 ↗</a>\n\n2. [소수지분] B.Grimm, 유니슨 지분 투자…풍력사업 협력 강화\n- 지배력 확인 필요 | 에너지/인프라 | <a href=\"https://www.todayenergy.kr/news/articleView.html?idxno=301552\">원문 보기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. [시리즈 A] 그래파이, 170억원 시리즈 A 투자 유치\n- 테크/AI/SW | 투자액 170억 원 | <a href=\"https://www.thelec.kr/news/articleView.html?idxno=60928\">원문 보기 ↗</a>\n- 유사 보도 12건 | <a href=\"https://www.kdpress.co.kr/news/articleView.html?idxno=207776\">기사 1</a> · <a href=\"https://www.hankyung.com/article/202608138474O\">기사 2</a> · <a href=\"https://www.datanet.co.kr/news/articleView.html?idxno=213780\">기사 3</a>\n\n2. [시리즈 A] 그래프·벡터·관계형 DB 한 엔진에…그래파이, 170억원 시리즈A\n- 제조/산업재 | 투자액 170억 원 | <a href=\"https://www.venturesquare.net/1105642/\">원문 보기 ↗</a>\n\n3. [상장예심 통과] 바로팜, 코스닥 상장예비심사 승인…약국 90% 잡고 7조 거래 플랫폼으로\n- 테크/AI/SW | 7조 원 | <a href=\"https://view.asiae.co.kr/article/2026081308223286390\">원문 보기 ↗</a>\n- 유사 보도 11건 | <a href=\"https://www.newsis.com/view/NISX20260813_0003747053\">기사 1</a> · <a href=\"https://www.pinpointnews.co.kr/news/articleView.html?idxno=477204\">기사 2</a> · <a href=\"https://www.newspim.com/news/view/20260813000862\">기사 3</a>\n\n<b>[지배구조·승계·제도]</b>\n1. [승계] 이차전지 안착·IPO 난제 풀까…‘오너 3세’ 구동휘 LS MnM 대표 승계 시...\n- <a href=\"https://ilyo.co.kr/?ac=article_view&amp;entry_id=512260\">원문 보기 ↗</a>\n\n2. [지배구조] 애큐온저축, 한화생명行 앞둔 지배구조 채비…김희상 CEO자리 '미궁'\n- 금융/핀테크 | <a href=\"https://www.bloter.net/news/articleView.html?idxno=670875\">원문 보기 ↗</a>\n\n<b>[주요 공시]</b>\n1. [업데이트·거래금액 변경] 다보링크 - [기재정정]최대주주변경을수반하는주식양수도계약체결\n- 경영권 이전 | 관련 테라사이언스, 엠피에스인베스트 | 변경: 거래금액 변경 · 지분율 변경 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260813900780\">원문 보기 ↗</a>\n- 중요 공시: <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260813901005\">공시: 타법인 주식 처분</a> | 거래금액 변경 · 지분율 변경 · 주식 수 변경\n- 관련 공시 2건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260813001384\">공시: 타법인 주식 처분</a> · <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260813901002\">공시: 타법인 주식 처분</a>\n\n2. [그룹 내부 합병] 에스케이렌터카 - 주요사항보고서(회사합병결정)\n- 관련 카리나모빌리티서비시스 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260813001793\">원문 보기 ↗</a>\n\n3. [확정] 알에프텍 - 효력발생안내( 2026.8.4. 제출 증권신고서(합병) )\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260804100064\">원문 보기 ↗</a>\n\n4. [거래 종결] 삼성FN리츠 - 합병등종료보고서(자산양수도)\n- 부동산/물류 | 관련 삼성에프엔위탁관리부동산투자회사, 엔에이치제3호위탁관리부동산투자회사 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260813001237\">원문 보기 ↗</a>\n\n5. [합병 결정] 아하 - 주요사항보고서(회사합병결정)\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260813001445\">원문 보기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
