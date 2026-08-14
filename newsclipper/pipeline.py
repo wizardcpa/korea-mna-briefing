@@ -827,6 +827,13 @@ def _has_core_headline_materiality(item) -> bool:
     title = item.item.title.lower()
     if is_fund_closing_context(item.item.title):
         return False
+    # Search headlines can describe the buyer as the target's "new owner"
+    # while the trusted article summary carries the explicit preferred-bidder
+    # milestone.  The classifier only emits this tag after excluding
+    # tentative wording such as "선정 유력", so it is safe to use for the
+    # domestic core without forcing every generic ongoing deal into it.
+    if "우선협상대상자 선정" in item.tags:
+        return True
     milestone_terms = (
         "계약 체결",
         "본계약",
