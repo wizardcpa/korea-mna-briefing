@@ -302,6 +302,20 @@ LEGACY_EVENT_IDS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
     "event:alias:롯데렌탈tpg|acquisition": (
         "event:ownership-transfer:1위",
     ),
+    # The 2026-08-14 delivery split one Series A round after ``그래파이`` was
+    # truncated to ``그래프`` in a publisher headline.  Both cards were
+    # delivered, so the corrected company identity must inherit the shorter
+    # ID instead of looking like a fresh or updated round tomorrow.
+    "event:funding:그래파이:round:series-a": (
+        "event:funding:그래프:round:series-a",
+    ),
+    # Anthropic/Decart was delivered under a URL fallback on Aug. 14, after an
+    # Aug. 11 headline had already produced a malformed ownership subject.
+    # The canonical party-pair identity must inherit both deliveries.
+    "event:alias:앤트로픽데카르트|acquisition": (
+        "event:article:592ab98fff1509ee5145649f",
+        "event:ownership-transfer:가치로",
+    ),
 }
 LEGACY_SENT_FACTS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
     # The denial label was visible in the delivered card, but the old
@@ -607,6 +621,15 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             # correctly rendered as a rumor.
             item_status_facts.discard("status:contract")
         current_state = _classified_current_state(classified, text)
+        if (
+            current_state == "ongoing"
+            and "우선협상대상자 선정" in classified.tags
+        ):
+            # The headline can say only ``새 주인`` while a scoped current
+            # evidence sentence names the actual milestone.  The classifier
+            # exposes that reviewed semantic result as a tag; preserve it as
+            # the event state instead of falling back to generic progress.
+            item_status_facts.add("status:preferred-bidder")
         # A reaction can quote words such as "철회", "취소" or "중단"
         # without establishing that the transaction itself ended.  Treat the
         # reaction role as a hard provenance boundary: a terminal fact must
@@ -783,7 +806,17 @@ def _classified_current_state(
     if classified.deal_status == "completed":
         return "completed"
     if classified.deal_status == "failed":
-        return "failed"
+        # A classifier label alone is not enough to terminate an event.  A
+        # roundup can describe a seventh sale attempt (``6전7기``) and be
+        # incorrectly tagged from historical failures even though its current
+        # headline says a new owner was selected.  Require the current
+        # headline itself to state the cancellation.
+        headline = _normalize_material_text(classified.item.title)
+        if _has_actual_failed_status(headline):
+            return "failed"
+        if _is_current_process_headline(classified):
+            return "ongoing"
+        return ""
     disclaimer_fact = _deal_disclaimer_status_fact(
         _normalize_material_text(classified.item.title)
     )
@@ -841,11 +874,6 @@ def _is_current_process_headline(classified: ClassifiedItem) -> bool:
     milestone in the headline, and reject explicit retrospective framing.
     """
 
-    if classified.stage != "진행 중 딜/매각설":
-        return False
-    if _is_explicit_restart_headline(classified):
-        return True
-
     title = _normalize_material_text(classified.item.title)
     retrospective_terms = (
         "과정재조명",
@@ -858,8 +886,36 @@ def _is_current_process_headline(classified: ClassifiedItem) -> bool:
         "비하인드",
         "전말",
     )
-    if any(term in title for term in retrospective_terms):
+    if (
+        any(term in title for term in retrospective_terms)
+        or _has_actual_failed_status(title)
+        or _deal_disclaimer_status_fact(title)
+    ):
         return False
+    if classified.stage == "확정 딜/공시" and classified.deal_status in {
+        "signed",
+        "announced",
+    }:
+        return any(
+            term in title
+            for term in (
+                "본계약체결",
+                "인수계약체결",
+                "매각계약체결",
+                "주식양수도계약체결",
+                "합병계약체결",
+                "인수결정",
+                "매각결정",
+                "합병결정",
+                "인수계약",
+                "매각계약",
+                "합병계약",
+            )
+        )
+    if classified.stage != "진행 중 딜/매각설":
+        return False
+    if _is_explicit_restart_headline(classified):
+        return True
 
     current_process_terms = (
         "매각추진",
@@ -897,7 +953,7 @@ def _latest_material_event_state(
     later_current_processes = [
         value
         for value in observations
-        if value[1] in {"ongoing", "unconfirmed"}
+        if value[1] in {"confirmed", "ongoing", "unconfirmed"}
         and value[2]
         and value[0] > latest_terminal[0]
     ]
@@ -956,6 +1012,7 @@ def _reconcile_current_event_facts(
         not current_state and "status:failed" in reconciled
     ):
         reconciled.discard("status:completed")
+        reconciled.discard("status:contract")
         reconciled.discard("status:unconfirmed")
         reconciled.discard("status:denied")
         reconciled.difference_update(process_facts)
@@ -964,6 +1021,10 @@ def _reconcile_current_event_facts(
     elif current_state == "ongoing":
         reconciled.discard("status:completed")
         reconciled.discard("status:failed")
+        if "status:process-restart" in reconciled:
+            # A reopened sale begins a new process generation.  The terminated
+            # generation's signed contract is history, not the current badge.
+            reconciled.discard("status:contract")
         reconciled.discard("status:unconfirmed")
         reconciled.discard("status:denied")
         reconciled.discard("stage:confirmed")
@@ -3024,10 +3085,12 @@ def _amount_has_closer_background_financial_context(
         r"(?:대출(?:금)?|차입(?:금)?|인수금융|브릿지론|담보대출|"
         r"\bpf\b|평가차익|평가이익|평가손익|기업가치|지분가치|"
         r"(?:블라인드)?펀드(?:\s*결성|\s*규모|\s*클로징)?|"
-        r"\d+호\s*펀드|재무\s*벽|재무\s*부담|자금\s*부담|"
+        r"\d+호\s*펀드|재무\s*벽|재무\s*부담|자금\s*부담|장기\s*자금|"
         r"보유\s*지분\s*가치|매출(?:액)?|영업\s*이익|순이익|"
-        r"시가\s*총액|총자산|자산\s*가치|부채\s*총액|"
-        r"과징금|벌금|손실|연간\s*거래액|시장\s*거래액|"
+        r"시가\s*총액|총\s*자산|"
+        r"자산(?!운용|신탁|관리)(?=\s|$)(?:\s*(?:규모|가치))?|부채\s*총액|"
+        r"과징금|벌금|손실|(?:누적|총|연간|시장|플랫폼)\s*거래액|"
+        r"거래\s*플랫폼|\d+\s*명에|선수.{0,8}영입|초호화\s*영입|"
         r"장전|인수\s*실탄|매각\s*실탄)",
         flags=re.IGNORECASE,
     )

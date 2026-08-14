@@ -2297,6 +2297,8 @@ def is_specific_startup_funding_event(title: str, snippet: str = "") -> bool:
 def is_specific_minority_equity_event(title: str, snippet: str = "") -> bool:
     headline = _compact(title)
     text = _compact(f"{title} {snippet}")
+    if _is_new_convertible_equity_investment(headline):
+        return True
     if _is_explicit_takeover_denial_strategic_investment(headline):
         return True
     if _is_mature_corporate_investment_event(title, snippet):
@@ -2364,6 +2366,8 @@ def _is_fifa_subsidiary_stake_sale(title: str, snippet: str = "") -> bool:
 def is_concrete_equity_transaction(title: str, snippet: str = "") -> bool:
     headline = _compact(title)
     text = _compact(f"{title} {snippet}")
+    if _is_new_convertible_equity_investment(headline):
+        return True
     if _is_explicit_takeover_denial_strategic_investment(headline):
         return True
     if _is_market_or_strategy_analysis(headline, text):
@@ -2538,6 +2542,8 @@ def is_non_deal_transaction_content(title: str, snippet: str = "") -> bool:
     if _is_stock_price_reaction(headline):
         return True
     if _is_non_equity_security_purchase(headline):
+        return True
+    if _is_existing_convertible_security_conversion(headline):
         return True
     if (
         any(term in headline for term in ("자사주 매각", "자기주식 매각", "자기주식 처분"))
@@ -2759,6 +2765,8 @@ def _is_stock_price_reaction(title: str) -> bool:
 def _is_non_equity_security_purchase(title: str) -> bool:
     """Reject bond purchases where ``인수`` does not mean acquiring a company."""
 
+    if _is_new_convertible_equity_investment(title):
+        return False
     if any(
         term in title
         for term in (
@@ -2797,6 +2805,105 @@ def _is_non_equity_security_purchase(title: str) -> bool:
     return bool(
         re.search(rf"{instrument}.{{0,24}}{purchase}", title, flags=re.IGNORECASE)
         or re.search(rf"{purchase}.{{0,24}}{instrument}", title, flags=re.IGNORECASE)
+    )
+
+
+def _is_existing_convertible_security_conversion(title: str) -> bool:
+    """Separate conversion of an existing bond from a new equity investment."""
+
+    compact = _compact(title)
+    if _is_new_convertible_equity_investment(compact):
+        return False
+    instrument = r"(?:전환사채|(?<![a-z0-9])cb(?![a-z0-9]))"
+    conversion = (
+        r"(?:(?:조기\s*)?전환|전환청구|전환권\s*행사|"
+        r"주식(?:으로)?\s*전환)"
+    )
+    if not re.search(
+        rf"(?:{instrument}.{{0,24}}{conversion}|{conversion}.{{0,24}}{instrument})",
+        compact,
+        flags=re.IGNORECASE,
+    ):
+        return False
+    # A purchase/subscription and conversion reported in the same headline is
+    # a current financing or stake investment.  Do not erase that new event
+    # merely because the instrument is converted immediately afterwards.
+    new_acquisition_terms = (
+        "신규",
+        "인수",
+        "매입",
+        "취득",
+        "납입",
+        "투자 결정",
+        "투자 집행",
+    )
+    if any(term in compact for term in new_acquisition_terms):
+        return False
+
+    # Suppress only when the headline itself establishes that the security was
+    # already held and today's event is its later conversion.  A bare ``CB
+    # 전환`` without either new-purchase or existing-holder evidence remains
+    # reviewable instead of being silently discarded.
+    existing_holding_terms = (
+        "기존 보유",
+        "기존에 보유",
+        "보유하던",
+        "보유 중인",
+        "보유중인",
+        "조기전환",
+        "조기 전환",
+        "전환청구",
+        "전환 청구",
+        "전환권 행사",
+    )
+    return any(
+        term in compact
+        for term in existing_holding_terms
+    )
+
+
+def _is_new_convertible_equity_investment(title: str) -> bool:
+    """Recognize a newly purchased convertible immediately turned into equity."""
+
+    compact = _compact(title)
+    has_convertible = bool(
+        re.search(
+            r"(?:전환사채|(?<![a-z0-9])cb(?![a-z0-9]))",
+            compact,
+            flags=re.IGNORECASE,
+        )
+    )
+    has_new_purchase = any(
+        term in compact
+        for term in (
+            "신규",
+            "인수",
+            "매입",
+            "취득",
+            "납입",
+            "투자 결정",
+            "투자 집행",
+        )
+    )
+    has_conversion = any(
+        term in compact
+        for term in (
+            "주식 전환",
+            "주식으로 전환",
+            "전환해",
+            "전환하여",
+            "전환 후",
+        )
+    )
+    has_equity_outcome = any(
+        term in compact
+        for term in ("지분", "주식", "의결권")
+    )
+    return (
+        has_convertible
+        and has_new_purchase
+        and has_conversion
+        and has_equity_outcome
     )
 
 
@@ -2940,6 +3047,16 @@ def _is_market_or_strategy_analysis(title: str, text: str) -> bool:
     if _is_ipo_secondary_share_sale(title, text):
         return True
     has_concrete_current_fact = _has_concrete_current_transaction_fact(title)
+    if _is_post_sale_operating_analysis(title):
+        return True
+    if _is_multi_deal_market_roundup(title) and not has_concrete_current_fact:
+        return True
+    if _is_cooperation_main_clause_with_background_deal(title):
+        return True
+    if _is_hypothetical_sports_roster_story(title):
+        return True
+    if _is_succession_outlook_without_action(title):
+        return True
     if (
         any(term in title for term in ("판 커졌다", "판이 커졌다", "자본 싸움"))
         and any(term in title for term in ("m&a", "인수전", "매각"))
@@ -3223,6 +3340,170 @@ def _is_market_or_strategy_analysis(title: str, text: str) -> bool:
     ):
         return True
     return False
+
+
+def _is_post_sale_operating_analysis(title: str) -> bool:
+    """Recognize operating-performance coverage of an already completed sale."""
+
+    headline = _compact(title)
+    if "매각" not in headline:
+        return False
+    if any(
+        term in headline
+        for term in (
+            "매각 추진",
+            "매각 검토",
+            "매각 결정",
+            "매각 계약",
+            "매각 완료",
+            "매각 재개",
+            "재매각",
+            "본입찰",
+            "예비입찰",
+            "우선협상대상자",
+            "우협 선정",
+        )
+    ):
+        return False
+    performance_terms = (
+        "영업손실",
+        "영업 손실",
+        "영업이익",
+        "순손실",
+        "적자",
+        "실적",
+        "환율",
+        "재무 부담",
+    )
+    consequence_terms = (
+        "부담",
+        "영향",
+        "악화",
+        "감소",
+        "줄었다",
+        "늘었다",
+        "손실",
+    )
+    return any(term in headline for term in performance_terms) and any(
+        term in headline for term in consequence_terms
+    )
+
+
+def _is_multi_deal_market_roundup(title: str) -> bool:
+    """Identify sector-wide deal roundups that do not describe one event."""
+
+    headline = _compact(title)
+    roundup_phrases = (
+        "m&a 잇따라",
+        "m&a 활기",
+        "m&a 싹쓸이",
+        "인수합병 잇따라",
+        "인수·합병 잇따라",
+        "새 주인 찾기",
+        "새주인 찾기",
+    )
+    market_scopes = (
+        "금융권",
+        "증권·보험",
+        "증권·보험사",
+        "외식업계",
+        "외국계 pef",
+        "사모펀드",
+    )
+    return any(term in headline for term in roundup_phrases) and any(
+        term in headline for term in market_scopes
+    )
+
+
+def _is_cooperation_main_clause_with_background_deal(title: str) -> bool:
+    """Do not promote a cooperation article because a later clause says M&A."""
+
+    parts = re.split(r"…|\.{3,}", _compact(title), maxsplit=1)
+    if len(parts) != 2:
+        return False
+    main_clause, background = parts
+    cooperation = any(
+        term in main_clause
+        for term in (
+            "개발 협력",
+            "공동 개발",
+            "공동개발",
+            "사업 협력",
+            "업무 협약",
+            "mou",
+        )
+    )
+    main_transaction = any(
+        term in main_clause
+        for term in (
+            "인수 추진",
+            "매각 추진",
+            "인수 계약",
+            "매각 계약",
+            "합병 결정",
+            "지분 취득",
+        )
+    )
+    background_deal = any(
+        term in background
+        for term in ("인수전", "인수설", "매각설", "m&a", "인수 후보")
+    )
+    return cooperation and not main_transaction and background_deal
+
+
+def _is_hypothetical_sports_roster_story(title: str) -> bool:
+    """Exclude player-roster speculation conditional on a team acquisition."""
+
+    headline = _compact(title)
+    hypothetical = any(
+        term in headline
+        for term in (
+            "인수 시나리오",
+            "인수하면",
+            "인수 완료되면",
+            "인수할 경우",
+            "인수를 가정",
+        )
+    )
+    sports_roster = any(
+        term in headline
+        for term in ("선수 영입", "초호화 영입", "영입 명단", "이적시장")
+    )
+    return hypothetical and sports_roster
+
+
+def _is_succession_outlook_without_action(title: str) -> bool:
+    """Treat succession outlooks as analysis until an ownership action occurs."""
+
+    headline = _compact(title)
+    if not any(term in headline for term in ("승계", "후계")):
+        return False
+    concrete_actions = (
+        "지분 증여",
+        "주식 증여",
+        "지분 상속",
+        "주식 상속",
+        "최대주주 변경",
+        "회장 선임",
+        "대표이사 선임",
+        "승계 공식화",
+        "계열분리 결정",
+    )
+    if any(term in headline for term in concrete_actions):
+        return False
+    outlook_terms = (
+        "시험대",
+        "시나리오",
+        "전망",
+        "관측",
+        "과제",
+        "향방",
+        "속도낼까",
+        "속도 낼까",
+        "풀까",
+        "본격화할까",
+    )
+    return any(term in headline for term in outlook_terms)
 
 
 def _is_ipo_secondary_share_sale(title: str, text: str) -> bool:

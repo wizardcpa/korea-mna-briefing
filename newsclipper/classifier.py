@@ -594,6 +594,12 @@ SECTOR_ENTITY_HINTS = {
     "제조/산업재": [
         "한국항공우주산업",
         "kai",
+        "넥스플렉스",
+        "fccl",
+        "연성동박적층판",
+        "연성 동박 적층판",
+        "동박적층판",
+        "동박 적층판",
         "케이피티유",
         "kptu",
         "알루텍",
@@ -604,6 +610,10 @@ SECTOR_ENTITY_HINTS = {
         "대양금속",
     ],
     "바이오/헬스케어": [
+        "바로팜",
+        "약국 플랫폼",
+        "약국 유통",
+        "의약품 유통",
         "메디큐스타",
         "이노보테라퓨틱스",
         "일양약품",
@@ -1172,6 +1182,14 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
             "확정 딜/공시",
             _confirmed_headline_transaction_tags(title) or ["거래 종결"],
         )
+
+    # A preferred-bidder selection is the current process milestone even when
+    # the article recaps several failed sale attempts.  Failure words in those
+    # historical clauses must not overwrite the live event.  An explicit
+    # current collapse (for example, the bidder returning its status) still
+    # wins and proceeds through the failed-deal branch below.
+    if _has_current_preferred_bidder_milestone(title, snippet):
+        return "진행 중 딜/매각설", ["우선협상대상자 선정"]
 
     # A current company disclaimer is evidence about a rumor or review, not
     # proof that a signed transaction was cancelled.  Keep it in the active
@@ -2062,6 +2080,92 @@ def _has_failed_deal_signal(text: str) -> bool:
     return any(term in failure_text for term in FAILED_DEAL_TERMS)
 
 
+def _has_current_preferred_bidder_milestone(title: str, snippet: str = "") -> bool:
+    """Keep a live preferred-bidder result above historical failed attempts."""
+
+    headline = re.sub(r"\s+", " ", str(title or "")).strip().lower()
+    if (
+        "우선협상대상자 지정기간" in headline
+        and any(term in headline for term in ("연장", "재연장", "변경"))
+    ):
+        return False
+    text = re.sub(
+        r"\s+",
+        " ",
+        f"{title} {snippet}",
+    ).strip().lower()
+    current_selection = bool(
+        re.search(
+            r"(?:우선협상대상자|우선협상자|우협)(?:로|에)?\s*"
+            r"(?:선정|낙점|지정)(?:됐|되|했다|확정)?",
+            text,
+        )
+    )
+    if not current_selection:
+        return False
+    if re.search(
+        r"(?:우선협상대상자|우선협상자|우협).{0,18}"
+        r"(?:선정|낙점|지정).{0,8}"
+        r"(?:가능성|전망|관측|예상|유력|후보|여부|될까|되나)",
+        text,
+    ) or re.search(
+        r"(?:새\s*주인|새주인)(?:에|으로).{2,40}"
+        r"(?:가능성|전망|관측|예상|유력|후보|될까|되나)",
+        headline,
+    ):
+        return False
+    if any(
+        term in headline
+        for term in (
+            "새 주인 찾기",
+            "새주인 찾기",
+            "새 주인 될까",
+            "새주인 될까",
+            "새 주인 되나",
+            "새주인 되나",
+            "새 주인 후보",
+            "새주인 후보",
+        )
+    ):
+        return False
+
+    clauses = [
+        clause.strip()
+        for clause in re.split(r"(?<=[.!?])\s+|[。;]", text)
+        if clause.strip()
+    ]
+    historical_markers = (
+        "과거",
+        "이전",
+        "앞선",
+        "종전",
+        "그동안",
+        "여섯 차례",
+        "수차례",
+        "6전7기",
+    )
+    current_evidence = " ".join(
+        clause
+        for clause in clauses
+        if not (
+            _has_failed_deal_signal(clause)
+            and (
+                any(marker in clause for marker in historical_markers)
+                or bool(re.search(r"\d+\s*차례", clause))
+            )
+        )
+    )
+    if _has_failed_deal_signal(current_evidence):
+        return False
+    if re.search(
+        r"(?:우선협상대상자|우선협상자|우협).{0,16}"
+        r"(?:지위\s*)?(?:반납|포기|철회)|협상\s*결렬",
+        current_evidence,
+    ):
+        return False
+    return True
+
+
 def _has_unambiguous_failure_outcome(text: str) -> bool:
     lowered = _without_negated_cancellation_claims(text.lower())
     patterns = (
@@ -2620,6 +2724,8 @@ def _is_non_equity_debt_transaction(title: str) -> bool:
     """
 
     lowered = title.lower()
+    if _is_new_convertible_equity_investment_headline(lowered):
+        return False
     # "채권단" is a creditor group, not the bond instrument itself.
     debt_text = lowered.replace("채권단", "").replace("채권은행", "")
     debt_instrument_terms = [
@@ -2709,6 +2815,43 @@ def _is_non_equity_debt_transaction(title: str) -> bool:
 
     debt_action_terms = ["인수", "공개매수", "매입", "매수", "상환", "조기상환", "발행"]
     return any(term in debt_text for term in debt_action_terms)
+
+
+def _is_new_convertible_equity_investment_headline(title: str) -> bool:
+    """Keep a new convertible purchase that immediately produces equity."""
+
+    lowered = title.lower()
+    has_convertible = bool(
+        re.search(
+            r"(?:전환사채|(?<![a-z0-9])cb(?![a-z0-9]))",
+            lowered,
+            flags=re.IGNORECASE,
+        )
+    )
+    has_new_purchase = any(
+        term in lowered
+        for term in ("신규", "인수", "매입", "취득", "납입")
+    )
+    has_conversion = any(
+        term in lowered
+        for term in (
+            "주식 전환",
+            "주식으로 전환",
+            "전환해",
+            "전환하여",
+            "전환 후",
+        )
+    )
+    has_equity_outcome = any(
+        term in lowered
+        for term in ("지분", "주식", "의결권")
+    )
+    return (
+        has_convertible
+        and has_new_purchase
+        and has_conversion
+        and has_equity_outcome
+    )
 
 
 def _is_profile_or_post_transaction_analysis_noise(title: str) -> bool:

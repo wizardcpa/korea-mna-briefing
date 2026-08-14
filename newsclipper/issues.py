@@ -606,9 +606,26 @@ CANONICAL_ENTITY_ALIASES = {
     "대양금속": ("대양금속",),
     "sk실트론": ("sk실트론", "sk siltron"),
     "sk시그넷": ("sk시그넷", "sk signet"),
-    "kdb생명": ("kdb생명", "KDB생명"),
+    "kdb생명": ("kdb생명", "KDB생명", "kdb생명보험", "KDB생명보험"),
     "신한금융": ("신한금융", "신한금융지주", "신한금융그룹", "신한"),
-    "한국투자금융지주": ("한국투자금융지주", "한국투자금융", "한투금융", "한투지주"),
+    "한국투자금융지주": (
+        "한국투자금융지주",
+        "한국투자금융",
+        "한국금융지주",
+        "한투금융",
+        "한투지주",
+    ),
+    "그래파이": ("그래파이",),
+    "anthropic": ("anthropic", "앤트로픽"),
+    "decartai": (
+        "decartai",
+        "decart ai",
+        "decart",
+        "데카르트ai",
+        "데카르트 ai",
+        "데카르트",
+        "디카트",
+    ),
     "jkl파트너스": ("jkl파트너스", "jkl"),
     "예별손보": ("예별손보", "예별손해보험"),
     "골프존홀딩스": ("골프존홀딩스", "골프존 홀딩스"),
@@ -755,6 +772,7 @@ CANONICAL_DEAL_ACTIONS = {
 }
 ALIAS_ACTION_OVERRIDES = {
     "kdb생명": "acquisition",
+    "앤트로픽데카르트": "acquisition",
     "태광산업케이조선": "failed-deal",
     "fcp에스원": "shareholder-activism",
     "롯데손보매각": "acquisition",
@@ -2276,6 +2294,13 @@ def issue_key(item: ClassifiedItem) -> str:
 
 
 def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
+    if _is_hypothetical_sports_roster_story(item.item.title):
+        # A club-takeover scenario used only to speculate about player
+        # signings is not evidence of the ownership transaction itself.  A
+        # URL identity keeps it from mutating or merging into a real deal ID
+        # even if an upstream classifier temporarily admits the article.
+        return "url:" + (item.item.url.strip().lower() or _normalize(item.item.title))
+
     text = _event_identity_text(item)
     normalized = _normalize(text)
     action = _structured_deal_action(item, normalized)
@@ -2918,6 +2943,102 @@ def _token_similarity(left: set[str], right: set[str]) -> float:
     return len(left.intersection(right)) / max(len(left.union(right)), 1)
 
 
+def _is_hypothetical_sports_roster_story(title: str) -> bool:
+    """Identify club-buyout hypotheticals whose actual topic is recruitment."""
+
+    normalized = _normalize(title)
+    hypothetical = any(
+        marker in normalized
+        for marker in (
+            "인수시나리오",
+            "인수완료되면",
+            "인수한다면",
+            "인수할경우",
+            "인수시",
+            "인수가정",
+        )
+    )
+    roster_story = any(
+        marker in normalized
+        for marker in (
+            "선수영입",
+            "초호화영입",
+            "영입전",
+            "이적료",
+            "스쿼드",
+            "공격수영입",
+            "미드필더영입",
+            "수비수영입",
+        )
+    )
+    return hypothetical and roster_story
+
+
+def _is_anthropic_decart_issue(normalized: str) -> bool:
+    """Unify Decart naming variants for the Anthropic acquisition process."""
+
+    target_variants = (
+        "decartai",
+        "decart",
+        "데카르트ai",
+        "데카르트",
+        "디카트",
+    )
+    has_target = any(marker in normalized for marker in target_variants)
+    if not has_target:
+        return False
+    has_buyer = "anthropic" in normalized or "앤트로픽" in normalized
+    has_transaction = any(
+        marker in normalized
+        for marker in (
+            "인수",
+            "매각",
+            "매입",
+            "매수",
+            "acquisition",
+            "acquire",
+        )
+    )
+    has_process = any(
+        marker in normalized
+        for marker in (
+            "협상",
+            "추진",
+            "검토",
+            "합의",
+            "계약",
+            "완료",
+        )
+    )
+    if has_buyer:
+        return has_transaction
+
+    # A target-led sale report may precede disclosure of Anthropic's name, but
+    # Decart can also be the buyer or the parent selling another asset.  In the
+    # buyer-less case require grammar that makes Decart itself the object of
+    # the transaction.  A narrow value/price phrase is allowed between a
+    # title-leading target and ``sale negotiations``; arbitrary company or
+    # subsidiary descriptions are intentionally not.
+    target_pattern = "(?:" + "|".join(re.escape(value) for value in target_variants) + ")"
+    explicit_target = bool(
+        re.search(
+            rf"(?:{target_pattern}(?:를|을)?인수(?:협상|추진|검토|합의|계약)?|"
+            rf"{target_pattern}매각(?:협상|추진|검토|합의|계약)?)",
+            normalized,
+        )
+    )
+    value_led_target_sale = bool(
+        re.fullmatch(
+            rf"{target_pattern}"
+            r"(?:(?:최대|약|기업가치|가치로|몸값|규모|에|로)|"
+            r"\d+(?:\.\d+)?(?:조|억|만)?(?:원|달러)?){0,8}"
+            r"매각(?:협상|추진|검토|합의|계약)",
+            normalized,
+        )
+    )
+    return has_transaction and has_process and (explicit_target or value_led_target_sale)
+
+
 def _is_kdb_life_sale_issue(
     normalized: str,
     *,
@@ -2958,11 +3079,32 @@ def _is_kdb_life_sale_issue(
     # A title-leading "KDB생명, [other target] 인수" describes KDB Life as
     # the buyer.  It must not reuse the curated identity for the KDB Life sale.
     if re.search(
-        r"^\s*kdb생명\s*[,，:：]\s*.{2,60}?(?:인수|매입|취득)",
+        r"^\s*kdb생명\s*[,，:：]\s*.{2,60}?"
+        r"(?:인수|매입|취득|품는다|품어|품기로)",
         title,
         flags=re.IGNORECASE,
     ):
         return False
+
+    # Buyer-led and passive-target headlines can describe the current KDB
+    # Life sale without the literal ``KDB Life acquisition`` adjacency used
+    # by older coverage: ``Korea Investment holds KDB Life`` or ``KDB Life in
+    # Korea Investment's arms``.  Inspect only the current headline (plus
+    # structured roles above), never the search snippet, to avoid importing a
+    # comparison deal into this long-lived alias.
+    if any(
+        marker in normalized_title
+        for marker in (
+            "kdb생명새주인",
+            "kdb생명주인",
+            "kdb생명품는다",
+            "kdb생명품에",
+            "품에안긴kdb생명",
+            "품는kdb생명",
+            "품은kdb생명",
+        )
+    ):
+        return True
 
     if any(
         marker in normalized_title
@@ -3038,6 +3180,13 @@ def _known_aliases(
         )
     if _is_kdb_life_sale_issue(kdb_identity_evidence, item=item):
         aliases.add("kdb생명")
+    anthropic_decart_evidence = (
+        _normalize(item.item.title)
+        if item is not None
+        else normalized
+    )
+    if _is_anthropic_decart_issue(anthropic_decart_evidence):
+        aliases.add("앤트로픽데카르트")
     if "파이브가이즈" in normalized or "fiveguys" in normalized:
         aliases.add("파이브가이즈")
     if "h&q" in normalized or "hnq" in normalized:

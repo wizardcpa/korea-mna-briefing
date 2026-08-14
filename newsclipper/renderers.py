@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 from newsclipper.amounts import (
     KOREAN_WON_AMOUNT_PATTERN,
     format_korean_won_amount,
+    iter_korean_won_amounts,
     parse_korean_won_amount,
 )
 from newsclipper.company_extractor import clean_company_candidate, extract_companies
@@ -903,6 +904,7 @@ def _telegram_cluster_lines(
 ) -> list[str]:
     primary = _cluster_primary_item(cluster)
     stage_label_override = None
+    deal_status_override = None
     if effective_event_type(primary) == EVENT_GOVERNANCE:
         governance_labels = {
             _governance_status_label(cluster_item)
@@ -915,11 +917,33 @@ def _telegram_cluster_lines(
             stage_label_override = "승계"
     if effective_event_type(primary) == EVENT_STARTUP_FUNDING:
         stage_label_override = _cluster_funding_label(cluster, primary)
+    material_status_label = (
+        _cluster_material_status_label(cluster)
+        if effective_event_type(primary) == EVENT_MNA
+        and _has_explicit_taxonomy(primary)
+        else ""
+    )
+    if material_status_label:
+        # The representative article is selected for readability, not as the
+        # sole authority on lifecycle state.  Use the reconciled event facts
+        # so one historically misclassified article cannot render a card as
+        # both failed and currently in bidding/contract.
+        stage_label_override = material_status_label
+        deal_status_override = {
+            "거래 종결": "completed",
+            "계약 체결": "signed",
+            "인수 합의·승인 대기": "announced",
+            "인수 협상": "process",
+            "우선협상대상자 선정": "process",
+            "본입찰": "process",
+            "예비입찰": "process",
+            "실사 착수": "process",
+            "무산·철회": "failed",
+        }.get(material_status_label)
     supporting_filing_profile = _cluster_supporting_filing_profile(
         cluster,
         primary,
     )
-    deal_status_override = None
     if supporting_filing_profile is not None:
         stage_label_override, deal_status_override = supporting_filing_profile
     lines = _telegram_item_lines(
@@ -1017,6 +1041,58 @@ def _telegram_cluster_lines(
         lines.append(filing_line)
     lines.append("")
     return lines
+
+
+def _cluster_material_status_label(cluster: IssueCluster) -> str:
+    titles = " ".join(item.item.title for item in cluster.items).lower()
+    facts = material_event_facts(cluster)
+    primary = _cluster_primary_item(cluster)
+    if primary.deal_status == "rumor" or is_tentative_transaction_milestone(
+        primary.item.title
+    ):
+        return ""
+    primary_label = _transaction_status_label(primary)
+    fact_labels = {
+        "거래 종결": "status:completed",
+        "계약 체결": "status:contract",
+        "우선협상대상자 선정": "status:preferred-bidder",
+        "본입찰": "status:binding-bid",
+        "예비입찰": "status:preliminary-bid",
+        "실사 착수": "status:due-diligence",
+        "무산·철회": "status:failed",
+    }
+    if fact_labels.get(primary_label) in facts:
+        return primary_label
+    for fact, label in (
+        ("status:completed", "거래 종결"),
+        ("status:contract", "계약 체결"),
+        ("status:preferred-bidder", "우선협상대상자 선정"),
+        ("status:binding-bid", "본입찰"),
+        ("status:preliminary-bid", "예비입찰"),
+        ("status:due-diligence", "실사 착수"),
+        ("status:failed", "무산·철회"),
+    ):
+        if fact in facts:
+            return label
+    if (
+        primary.deal_status == "announced"
+        and _sports_acquisition_approval_pending(primary)
+    ):
+        return "인수 합의·승인 대기"
+    # A negotiation article is a useful public label only while no later,
+    # concrete lifecycle fact supersedes it.  Otherwise an old talks headline
+    # can make a completed, signed, or failed deal look ongoing again.
+    if (
+        primary.deal_status in {"process", "review", "rumor"}
+        and re.search(r"인수\s*협상", primary.item.title, flags=re.IGNORECASE)
+        and not re.search(
+            r"협상.{0,8}(?:결렬|무산|취소|중단)",
+            primary.item.title,
+            flags=re.IGNORECASE,
+        )
+    ):
+        return "인수 협상"
+    return ""
 
 
 def _cluster_funding_label(
@@ -1776,6 +1852,8 @@ def filter_telegram_delivery_clusters(
     retained_ids: set[int] = set()
     foreign_candidates: list[tuple[float, IssueCluster]] = []
     for cluster in clusters:
+        if _is_low_value_dart_cluster(cluster):
+            continue
         primary = _cluster_primary_item(cluster)
         if not _has_explicit_taxonomy(primary):
             retained_ids.add(id(cluster))
@@ -1822,12 +1900,94 @@ def _top_issue_clusters(top_items: list[ClassifiedItem], all_clusters: list[Issu
             continue
         if _is_telegram_roundup_cluster(cluster):
             continue
+        if not _is_concrete_domestic_core_cluster(cluster):
+            continue
         cluster_id = id(cluster)
         if cluster_id in seen:
             continue
         result.append(cluster)
         seen.add(cluster_id)
     return result
+
+
+def _is_concrete_domestic_core_cluster(cluster: IssueCluster) -> bool:
+    primary = _cluster_primary_item(cluster)
+    if (
+        primary.item.origin == "dart"
+        or effective_event_type(primary) != EVENT_MNA
+        or effective_story_role(primary) not in {"transaction", "status_update"}
+        or _telegram_best_fit_geography(cluster) != GEO_DOMESTIC
+    ):
+        return False
+    current_milestone = re.compile(
+        r"(?:우선협상대상자|우협|본입찰|예비입찰|실사\s*(?:착수|돌입)|"
+        r"본계약|주식양수도계약|거래\s*종결|인수\s*완료|"
+        r"(?:인수|매각|합병).{0,16}(?:추진|검토|착수|시동|재개|재추진|"
+        r"재매각|협상|선정|합의|결정|체결|완료|연기|변경)|"
+        r"(?:인수전|매각\s*일정|새\s*주인))",
+        flags=re.IGNORECASE,
+    )
+    return any(current_milestone.search(item.item.title) for item in cluster.items)
+
+
+def _is_low_value_dart_cluster(cluster: IssueCluster) -> bool:
+    if not cluster.items or not all(item.item.origin == "dart" for item in cluster.items):
+        return False
+    titles = " ".join(item.item.title for item in cluster.items)
+    procedural_terms = (
+        "효력발생안내",
+        "증권신고서효력발생",
+    )
+    if all(
+        any(term in re.sub(r"\s+", "", item.item.title) for term in procedural_terms)
+        for item in cluster.items
+    ):
+        return True
+    if "회사합병결정" not in re.sub(r"\s+", "", titles):
+        return False
+
+    # Live OpenDART rows carry an issuer identifier.  When detail enrichment
+    # yields no distinct counterparty, hold the issuer-only filing for review
+    # instead of presenting a context-free merger as a complete transaction.
+    is_live_dart = any(
+        any(
+            item.item.metadata.get(key) not in (None, "", [], {})
+            for key in ("corp_code", "receipt_no", "rcp_no", "official_entity_ids")
+        )
+        for item in cluster.items
+    )
+    if not is_live_dart:
+        return False
+    return not _dart_cluster_has_distinct_counterparty(cluster)
+
+
+def _dart_cluster_has_distinct_counterparty(cluster: IssueCluster) -> bool:
+    for classified in cluster.items:
+        metadata = classified.item.metadata
+        issuer = canonical_company_name(
+            re.split(r"\s+[-–—]\s+", classified.item.title, maxsplit=1)[0]
+        )
+        parties: list[object] = []
+        raw_parties = metadata.get("transaction_parties")
+        if isinstance(raw_parties, list):
+            parties.extend(raw_parties)
+        elif raw_parties not in (None, ""):
+            parties.append(raw_parties)
+        roles = metadata.get("transaction_party_roles")
+        if isinstance(roles, dict):
+            for role in ("buyer", "seller", "target", "surviving_company", "dissolving_company"):
+                values = roles.get(role)
+                if isinstance(values, list):
+                    parties.extend(values)
+                elif values not in (None, ""):
+                    parties.append(values)
+        if any(
+            (party := canonical_company_name(str(value)))
+            and (not issuer or party != issuer)
+            for value in parties
+        ):
+            return True
+    return False
 
 
 def _select_telegram_clusters(
@@ -2064,9 +2224,90 @@ def _cluster_primary_item(cluster: IssueCluster) -> ClassifiedItem:
         if effective_event_type(item) == EVENT_MNA
     ]
     candidates = deal_news_items or transaction_news_items or news_items or cluster.items
+    current_state_primary = _cluster_current_state_primary(cluster, candidates)
+    if current_state_primary is not None:
+        return current_state_primary
     if cluster.representative in candidates:
         return cluster.representative
     return max(candidates, key=_cluster_item_sort_key)
+
+
+def _cluster_current_state_primary(
+    cluster: IssueCluster,
+    candidates: list[ClassifiedItem],
+) -> ClassifiedItem | None:
+    """Prefer a headline that states the reconciled lifecycle milestone.
+
+    Issue clustering intentionally optimizes its representative for article
+    quality.  A high-scoring historical cancellation can therefore outrank a
+    newer sale restart.  Rendering must instead keep the visible headline and
+    status badge in the same lifecycle generation.
+    """
+
+    if not candidates or not any(_has_explicit_taxonomy(item) for item in candidates):
+        return None
+    facts = material_event_facts(cluster)
+    fact_labels = (
+        ("status:completed", {"거래 종결"}),
+        ("status:failed", {"무산·철회"}),
+        ("status:contract", {"계약 체결"}),
+        ("status:preferred-bidder", {"우선협상대상자 선정", "우선협상"}),
+        ("status:binding-bid", {"본입찰"}),
+        ("status:preliminary-bid", {"예비입찰"}),
+        ("status:due-diligence", {"실사 착수", "실사"}),
+    )
+    for fact, labels in fact_labels:
+        if fact not in facts:
+            continue
+        matching = [
+            item for item in candidates if _transaction_status_label(item) in labels
+        ]
+        if matching:
+            return max(
+                matching,
+                key=lambda item: (
+                    item.item.published_at or datetime.min.replace(tzinfo=timezone.utc),
+                    _cluster_item_sort_key(item),
+                ),
+            )
+    if "stage:confirmed" in facts and "status:failed" not in facts:
+        confirmed = [
+            item
+            for item in candidates
+            if item.deal_status in {"announced", "signed"}
+            and item.stage == "확정 딜/공시"
+        ]
+        if confirmed:
+            return max(
+                confirmed,
+                key=lambda item: (
+                    item.item.published_at or datetime.min.replace(tzinfo=timezone.utc),
+                    _cluster_item_sort_key(item),
+                ),
+            )
+    if "stage:ongoing" in facts and not facts.intersection(
+        {"status:completed", "status:failed", "status:contract"}
+    ):
+        negotiations = [
+            item
+            for item in candidates
+            if item.deal_status in {"process", "review", "rumor"}
+            and re.search(r"인수\s*협상", item.item.title, flags=re.IGNORECASE)
+            and not re.search(
+                r"협상.{0,8}(?:결렬|무산|취소|중단)",
+                item.item.title,
+                flags=re.IGNORECASE,
+            )
+        ]
+        if negotiations:
+            return max(
+                negotiations,
+                key=lambda item: (
+                    item.item.published_at or datetime.min.replace(tzinfo=timezone.utc),
+                    _cluster_item_sort_key(item),
+                ),
+            )
+    return None
 
 
 def _cluster_display_section(cluster: IssueCluster) -> str:
@@ -2126,6 +2367,14 @@ def _telegram_public_section(cluster: IssueCluster) -> str:
 
 def _telegram_best_fit_geography(cluster: IssueCluster) -> str:
     geography = _cluster_geography(cluster)
+    if geography in {GEO_INBOUND, GEO_OUTBOUND, GEO_CROSS_BORDER}:
+        if _structured_korean_transaction_party_present(cluster):
+            return geography
+        if _cluster_has_live_party_provenance(cluster):
+            # A Korean word somewhere in an article is not transaction-party
+            # evidence.  Live items must identify the Korean buyer, seller, or
+            # target structurally before receiving the Korea-linked heading.
+            return GEO_UNKNOWN
     if geography != GEO_UNKNOWN:
         return geography
 
@@ -2158,9 +2407,79 @@ def _telegram_best_fit_geography(cluster: IssueCluster) -> str:
     )
     if has_korean_evidence and has_foreign_evidence:
         return GEO_CROSS_BORDER
+    if has_korean_evidence and _structured_korean_transaction_party_present(cluster):
+        return GEO_DOMESTIC
     if has_foreign_evidence:
         return GEO_FOREIGN
     return GEO_UNKNOWN
+
+
+def _cluster_has_live_party_provenance(cluster: IssueCluster) -> bool:
+    return any(
+        isinstance(item.item.metadata.get("company_candidates_by_source"), dict)
+        or isinstance(item.item.metadata.get("transaction_party_roles"), dict)
+        or any(
+            item.item.metadata.get(field) not in (None, "")
+            for field in ("buyer_country", "seller_country", "target_country")
+        )
+        for item in cluster.items
+    )
+
+
+def _structured_korean_transaction_party_present(cluster: IssueCluster) -> bool:
+    for classified in cluster.items:
+        metadata = classified.item.metadata
+        if _party_matches_known_korean_term(classified.item.title):
+            return True
+        roles = metadata.get("transaction_party_roles")
+        if isinstance(roles, dict):
+            parties: list[str] = []
+            for role in ("buyer", "seller", "target"):
+                values = roles.get(role)
+                if isinstance(values, list):
+                    parties.extend(str(value) for value in values if value)
+                elif values not in (None, ""):
+                    parties.append(str(values))
+            if any(
+                _party_matches_known_korean_term(party)
+                for party in parties
+            ):
+                return True
+        candidates = metadata.get("company_candidates_by_source")
+        if isinstance(candidates, dict):
+            title_candidates = candidates.get("title")
+            if isinstance(title_candidates, list) and any(
+                _party_matches_known_korean_term(str(candidate))
+                for candidate in title_candidates
+            ):
+                return True
+        for role in ("buyer", "seller", "target"):
+            country = str(metadata.get(f"{role}_country") or "").strip().upper()
+            if country in KOREAN_COUNTRY_CODES:
+                return True
+    return False
+
+
+def _party_matches_known_korean_term(party: str) -> bool:
+    lowered = str(party or "").lower()
+    for raw_term in KOREAN_PARTY_TERMS:
+        term = str(raw_term or "").strip().lower()
+        if not term:
+            continue
+        # Short Latin aliases such as SK and KG are company tokens, not safe
+        # substrings.  Without boundaries they incorrectly turn ``Musk`` or
+        # ``BKG Partners`` into Korean transaction parties.
+        if re.fullmatch(r"[a-z0-9&]{1,3}", term):
+            if re.search(
+                rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])",
+                lowered,
+                flags=re.IGNORECASE,
+            ):
+                return True
+            continue
+        if term in lowered:
+            return True
+    return False
 
 
 def _overseas_major_deal_materiality(cluster: IssueCluster) -> float | None:
@@ -2527,8 +2846,6 @@ def _telegram_stage_parts(
     ):
         if item.control_effect == "non_control":
             parts.append("비경영권")
-        elif item.control_effect == "unknown":
-            parts.append("지배력 확인 필요")
         if item.investor_type == "corporate":
             parts.append("SI")
     elif effective_event_type(item) == EVENT_MNA:
@@ -2874,14 +3191,19 @@ def _transaction_amount(item: ClassifiedItem) -> str:
         for pattern in patterns:
             matches = re.finditer(pattern, text, flags=re.IGNORECASE)
             for match in matches:
+                context_start = max(0, match.start() - 48)
                 context = text[
-                    max(0, match.start() - 48) : min(len(text), match.end() + 48)
+                    context_start : min(len(text), match.end() + 48)
                 ]
                 if not _is_material_transaction_amount(
                     item,
                     source_name=source_name,
                     context=context,
                     prefix=text[max(0, match.start() - 32) : match.start()],
+                    amount_span=(
+                        match.start() - context_start,
+                        match.end() - context_start,
+                    ),
                 ):
                     continue
 
@@ -2935,8 +3257,12 @@ def _is_material_transaction_amount(
     source_name: str,
     context: str,
     prefix: str,
+    amount_span: tuple[int, int] | None = None,
 ) -> bool:
     """Accept amounts tied to the current transaction, not snippet history."""
+
+    if _amount_context_is_background_metric(context, amount_span=amount_span):
+        return False
 
     if source_name == "snippet":
         if re.search(
@@ -2957,7 +3283,9 @@ def _is_material_transaction_amount(
         )
 
     event_type = effective_event_type(item)
-    if event_type == EVENT_MNA and has_non_transaction_amount_context(context):
+    # Operating metrics and platform GMV are not transaction consideration,
+    # regardless of whether the surrounding card is M&A, IPO, or investment.
+    if has_non_transaction_amount_context(context):
         return False
     if re.search(
         r"(?:매출(?:액)?|영업\s*이익|순이익|시가\s*총액|"
@@ -2985,6 +3313,55 @@ def _is_material_transaction_amount(
             flags=re.IGNORECASE,
         )
     )
+
+
+def _amount_context_is_background_metric(
+    context: str,
+    *,
+    amount_span: tuple[int, int] | None = None,
+) -> bool:
+    """Reject only the amount nearest an operating metric in mixed headlines."""
+
+    matches = list(iter_korean_won_amounts(context))
+    if not matches:
+        return False
+    if amount_span is None:
+        center = len(context) / 2
+        amount = min(
+            matches,
+            key=lambda value: abs((value.start + value.end) / 2 - center),
+        )
+        amount_span = (amount.start, amount.end)
+    metric_pattern = re.compile(
+        r"(?:총\s*자산|자산(?!운용|신탁|관리)(?=\s|$)|자산\s*규모|"
+        r"운용\s*자산|영업\s*손실|영업\s*이익|"
+        r"순\s*손실|순\s*이익|매출(?:액)?|(?:누적|총|연간|시장|플랫폼)\s*거래액|"
+        r"거래\s*플랫폼|gmv|선수.{0,8}영입|초호화\s*영입|영입\s*예산|이적료)",
+        flags=re.IGNORECASE,
+    )
+    metric_distance = min(
+        (_amount_span_distance(amount_span, match.span()) for match in metric_pattern.finditer(context)),
+        default=10_000,
+    )
+    explicit_price_pattern = re.compile(
+        r"(?:거래\s*(?:대금|금액)|매매\s*대금|양수도\s*대금|양수\s*가액|"
+        r"양도\s*가액|인수\s*대금|매각\s*대금|인수\s*가|매각\s*가|"
+        r"공개매수\s*가|주당)|(?:에|으로)\s*(?:인수|매각|양수|양도)",
+        flags=re.IGNORECASE,
+    )
+    price_distance = min(
+        (_amount_span_distance(amount_span, match.span()) for match in explicit_price_pattern.finditer(context)),
+        default=10_000,
+    )
+    return metric_distance <= 18 and metric_distance < price_distance
+
+
+def _amount_span_distance(left: tuple[int, int], right: tuple[int, int]) -> int:
+    if left[1] < right[0]:
+        return right[0] - left[1]
+    if right[1] < left[0]:
+        return left[0] - right[1]
+    return 0
 
 
 def _format_transaction_amount(match: re.Match[str]) -> str:
@@ -3377,6 +3754,28 @@ def _safe_telegram_url(url: str) -> str:
     return candidate
 
 
+def _sports_acquisition_approval_pending(item: ClassifiedItem) -> bool:
+    title = str(item.item.title or "").lower()
+    if not (
+        any(
+            term in title
+            for term in ("nba", "nfl", "mlb", "nhl", "레이커스", "스포츠구단")
+        )
+        and "인수" in title
+        and item.deal_status in {"announced", "signed"}
+    ):
+        return False
+    evidence = current_event_evidence_text(item.item).lower()
+    return bool(
+        re.search(
+            r"(?:이사회|리그|구단주|당국|규제).{0,14}(?:승인|동의)"
+            r"|(?:승인|동의).{0,14}(?:대기|필요|남아|조건|받아야|거쳐야)",
+            evidence,
+            flags=re.IGNORECASE,
+        )
+    )
+
+
 def _transaction_status_label(item: ClassifiedItem) -> str:
     title = item.item.title.lower()
     if item.item.origin == "dart":
@@ -3386,6 +3785,10 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
         # Search snippets can recap another company's bid stage and previously
         # turned a generic sale article into a false ``본입찰`` update.
         text = current_event_evidence_text(item.item).lower()
+    if _sports_acquisition_approval_pending(item):
+        return "인수 합의·승인 대기"
+    if re.search(r"인수\s*협상", title):
+        return "인수 협상"
     if item.item.origin == "dart" and any(
         term in title for term in ("영업양수결정", "사업양수결정")
     ):
@@ -3394,6 +3797,8 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
         term in title for term in ("영업양도결정", "사업양도결정")
     ):
         return "사업 양도"
+    if item.item.origin == "dart" and "효력발생안내" in title:
+        return "절차 진행"
     if is_fund_closing_context(item.item.title):
         if "인수" in title and any(term in title for term in ("투입", "활용", "재원")):
             return "인수 재원 확보"
@@ -3493,6 +3898,15 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
         return "거래 검토"
     if "우선협상대상자 지정기간" in title and "연장" in title:
         return "우협 선정기한 연장"
+    if any(term in title for term in ("우선협상대상자", "우협")) and any(
+        term in title for term in ("선정", "낙점", "뽑혀")
+    ):
+        return "우선협상대상자 선정"
+    if (
+        item.deal_status == "process"
+        and "우선협상대상자 선정" in item.tags
+    ):
+        return "우선협상대상자 선정"
     if "협상" in title and any(
         term in title for term in ("연장", "재연장", "지연", "연기")
     ):

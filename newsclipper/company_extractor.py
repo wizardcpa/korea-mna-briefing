@@ -711,6 +711,41 @@ def _is_transaction_adviser_only(
     return not transaction_role
 
 
+def _named_acquisition_pair(title: str) -> tuple[str, str] | None:
+    """Return an explicit buyer/target pair from an acquisition headline.
+
+    Global tech-deal headlines often put a role description before a quoted
+    target, for example ``Anthropic, AI startup 'Decart AI' acquisition``.
+    The generic company patterns either keep only the buyer or mistake ``AI``
+    for the target.  Keep this recognizer title-anchored and require the
+    acquisition action so ordinary company lists are unaffected.
+    """
+
+    match = re.match(
+        rf"^[\"'‘’“”]*(?P<buyer>{COMPANY_CORE})[\"'’”]?\s*[,，]\s*"
+        r"(?:AI\s+(?:스타트업|기업|업체)\s+)?"
+        rf"[\"'‘’“”]*(?P<target>{COMPANY_CORE})(?:\s+AI)?[\"'’”]?"
+        r"\s*(?:\d[\d,.]*\s*(?:조|억|만)?\s*원?(?:에|규모로)?\s*)?"
+        r"인수(?:\s*(?:추진|협상|검토|합의|완료|계약|체결))?",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if not match:
+        return None
+    raw_target = match.group("target")
+    if re.search(r"(?:에게|에|을|를|의)$", raw_target):
+        # ``Target, Buyer에 인수 완료`` is passive Korean grammar: the
+        # title-leading company is the target, not the buyer.  Let the existing
+        # passive-target logic handle it instead of emitting a reversed pair
+        # and a particle-suffixed company candidate.
+        return None
+    buyer = clean_company_candidate(match.group("buyer"))
+    target = clean_company_candidate(raw_target)
+    if not buyer or not target or buyer == target:
+        return None
+    return buyer, target
+
+
 def _infer_news_transaction_party_roles(
     title: str,
     snippet: str,
@@ -731,6 +766,12 @@ def _infer_news_transaction_party_roles(
     if acquisition:
         buyer = clean_company_candidate(acquisition.group("buyer"))
         target = clean_company_candidate(acquisition.group("target"))
+        if buyer in company_set and target in company_set:
+            return {"buyer": [buyer], "target": [target]}
+
+    named_pair = _named_acquisition_pair(title)
+    if named_pair:
+        buyer, target = named_pair
         if buyer in company_set and target in company_set:
             return {"buyer": [buyer], "target": [target]}
 
@@ -797,6 +838,11 @@ def _known_transaction_parties(title: str, snippet: str) -> list[str]:
     evidence_compact = _compact_identity_text(f"{title} {snippet}")
     result: list[str] = []
 
+    if _is_current_hanwha_austal_title(title_compact):
+        result.extend(("한화", "오스탈USA"))
+    if _is_current_lotte_rental_tpg_title(title_compact):
+        result.extend(("롯데", "롯데렌탈", "TPG"))
+
     if _is_current_norang_sale_title(title_compact):
         if "노랑통닭" in evidence_compact:
             result.append("노랑통닭")
@@ -817,6 +863,23 @@ def _known_transaction_party_roles(
 ) -> dict[str, list[str]]:
     title_compact = _compact_identity_text(title)
     evidence_compact = _compact_identity_text(f"{title} {snippet}")
+
+    if (
+        _is_current_hanwha_austal_title(title_compact)
+        and {"한화", "오스탈USA"}.issubset(company_set)
+    ):
+        return {"buyer": ["한화"], "target": ["오스탈USA"]}
+    if (
+        _is_current_lotte_rental_tpg_title(title_compact)
+        and {"롯데렌탈", "TPG"}.issubset(company_set)
+    ):
+        roles: dict[str, list[str]] = {
+            "buyer": ["TPG"],
+            "target": ["롯데렌탈"],
+        }
+        if "롯데" in company_set:
+            roles["seller"] = ["롯데"]
+        return roles
 
     if _is_current_norang_sale_title(title_compact):
         roles: dict[str, list[str]] = {}
@@ -844,6 +907,22 @@ def _known_transaction_party_roles(
     ):
         return {"buyer": ["페트리코"], "target": ["커피베이"]}
     return {}
+
+
+def _is_current_hanwha_austal_title(title_compact: str) -> bool:
+    return (
+        "한화" in title_compact
+        and any(term in title_compact for term in ("오스탈usa", "austalusa"))
+        and any(term in title_compact for term in ("인수", "매입", "취득"))
+    )
+
+
+def _is_current_lotte_rental_tpg_title(title_compact: str) -> bool:
+    return (
+        "롯데렌탈" in title_compact
+        and "tpg" in title_compact
+        and any(term in title_compact for term in ("매각", "인수", "본계약", "계약체결"))
+    )
 
 
 def _is_current_norang_sale_title(title_compact: str) -> bool:
@@ -1030,6 +1109,22 @@ def _from_title(title: str) -> list[str]:
     )
     candidates: list[str] = []
 
+    # Product-led funding coverage can place a database or technology list
+    # before an ellipsis and the actual investee immediately after it:
+    # ``graph/vector/relational DB in one engine...GraphAI, KRW17bn Series A``.
+    # Returning the post-ellipsis subject prevents product words such as
+    # ``graph`` from outranking the investee in funding identity.
+    product_led_funding = re.search(
+        rf"(?:…|⋯|\.{{3}})\s*(?P<subject>{COMPANY_CORE})\s*[,，]\s*"
+        r"\d[\d,.]*\s*(?:조|억|만)?\s*원?\s*"
+        r"(?:규모\s*)?(?:시리즈\s*[A-E]|Series\s*[A-E]|"
+        r"프리\s*[A-E]|Pre-?\s*[A-E]|시드)\b",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if product_led_funding:
+        return [product_led_funding.group("subject")]
+
     sector_led_subject = re.match(
         rf"^(?:LCC|저가항공)\s+({COMPANY_CORE})(?=\s*[,，])",
         title,
@@ -1115,6 +1210,10 @@ def _from_title(title: str) -> list[str]:
                 named_acquisition.group("target"),
             ]
         )
+
+    named_pair = _named_acquisition_pair(title)
+    if named_pair:
+        candidates.extend(named_pair)
 
     sale_launch_target = re.match(
         rf"^[\"'‘’“”]*(?P<target>{COMPANY_NAME})[\"'’”]?\s+"

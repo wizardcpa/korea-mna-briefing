@@ -223,7 +223,7 @@ class July27EditorialGateTest(unittest.TestCase):
                 top_items=[],
             )
         )
-        self.assertIn("지배력 확인 필요", rank_only_text)
+        self.assertNotIn("지배력 확인 필요", rank_only_text)
         self.assertNotIn("비경영권", rank_only_text)
 
     def test_explicit_non_control_stake_purchase_overrides_legacy_mna_stage(self) -> None:

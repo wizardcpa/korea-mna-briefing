@@ -46,7 +46,7 @@ def has_non_transaction_amount_context(value: str) -> bool:
     if has_explicit_transaction_price_context(value):
         return False
     compact = compact_event_text(value)
-    return any(
+    if any(
         term in compact
         for term in (
             "펀드클로징",
@@ -83,8 +83,28 @@ def has_non_transaction_amount_context(value: str) -> bool:
             "평가이익",
             "과징금",
             "배당",
+            "장기자금",
         )
-    ) or bool(re.search(r"\d+호펀드", compact))
+    ) or bool(re.search(r"\d+호펀드", compact)):
+        return True
+
+    # Amounts in an M&A-adjacent article are often operating metrics rather
+    # than consideration.  Keep this scoped to an amount and an explicit
+    # metric label so company names such as ``자산운용`` do not accidentally
+    # hide a genuine acquisition price.
+    metric = (
+        r"(?:총자산|자산규모|운용자산|영업손실|영업이익|순손실|순이익|"
+        r"매출액?|플랫폼거래액|누적거래액|연간거래액|총거래액|gmv|"
+        r"선수영입예산|영입예산|이적료)"
+    )
+    amount = r"\d[\d,.]*(?:조|억|만|천|백)?(?:원|달러)?"
+    return bool(
+        re.search(rf"{metric}.{{0,18}}{amount}|{amount}.{{0,18}}{metric}", compact)
+        # Headlines also abbreviate GMV as ``7조 거래 플랫폼`` without the
+        # word ``거래액``.  This describes platform throughput, not IPO or
+        # M&A consideration.
+        or re.search(rf"{amount}.{{0,6}}거래플랫폼", compact)
+    )
 
 
 def has_confirmed_regulatory_approval(value: str) -> bool:
