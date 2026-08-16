@@ -1,0 +1,163 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-08-17:31977908251",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-08-17",
+  "generated_at": "2026-08-16T23:14:23.289787+00:00",
+  "sent_at": "2026-08-16T23:15:24+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "31977908251",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "b1be4d31374e721ac61bdfed7d2843ff560a11a1",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/31977908251"
+  },
+  "artifact": {
+    "name": "ma-briefing-31977908251",
+    "telegram_path": "2026-08-17/telegram.txt",
+    "briefing_json_path": "2026-08-17/briefing.json"
+  },
+  "source_message": {
+    "sha256": "281ec2db707740f616270fdf46920acdbfb19fe2f903636abd40b667f1aa37e7",
+    "utf8_bytes": 5654,
+    "visible_utf16_length": 1569
+  },
+  "briefing": {
+    "card_count": 19,
+    "event_ids": [
+      "event:alias:kdb생명|acquisition",
+      "event:ownership-transfer:가비아",
+      "event:article:6aed984c35b24901c9463a92",
+      "event:article:653a05b3c847e2956cf61d4c",
+      "event:ownership-transfer:현대lng해운",
+      "event:deal:kdb생명|한국투자금융지주|acquisition",
+      "event:deal:비피도|킴와이제이|acquisition",
+      "event:deal:피플바이오|휴먼데이타|acquisition",
+      "event:deal:비투엔|스트레지1호조합외5인|acquisition",
+      "event:alias:sksk시그넷|take-private",
+      "event:deal:립스|한국카본|merger",
+      "event:ownership-transfer:스페이스x",
+      "event:deal:anthropic|데카트|acquisition",
+      "event:article:9f25051e97b96b8ff66144a2",
+      "event:funding:써모아이:round:pre-a",
+      "event:article:32c20b041f8c3e0850eb6c51",
+      "event:funding:크릿벤처스:round:series-b",
+      "event:article:07c51cac17b169dc1edb308d",
+      "event:deal:승계|위닉스|merger"
+    ],
+    "delivered_event_facts": {
+      "event:alias:kdb생명|acquisition": [
+        "price:1.48조원",
+        "status:observed"
+      ],
+      "event:ownership-transfer:가비아": [
+        "control:non_control",
+        "stage:confirmed",
+        "status:tender-offer"
+      ],
+      "event:article:6aed984c35b24901c9463a92": [
+        "control:control_transfer",
+        "stage:confirmed"
+      ],
+      "event:article:653a05b3c847e2956cf61d4c": [
+        "price:9440억원",
+        "stage:confirmed"
+      ],
+      "event:ownership-transfer:현대lng해운": [
+        "stage:ongoing"
+      ],
+      "event:deal:kdb생명|한국투자금융지주|acquisition": [
+        "stage:ongoing"
+      ],
+      "event:deal:비피도|킴와이제이|acquisition": [
+        "filing:deal-completion",
+        "party:비피도",
+        "party:킴와이제이",
+        "stage:confirmed"
+      ],
+      "event:deal:피플바이오|휴먼데이타|acquisition": [
+        "filing:deal-completion",
+        "party:타임엑스에이아이구주식회사피플바이오",
+        "party:피플바이오",
+        "party:휴먼데이타",
+        "stage:confirmed"
+      ],
+      "event:deal:비투엔|스트레지1호조합외5인|acquisition": [
+        "condition:control-transfer",
+        "control:control_transfer",
+        "filing:share-transfer-contract",
+        "party:비투엔",
+        "party:스트레지1호조합외5인",
+        "party:엑스트윈스1호조합외2인",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:alias:sksk시그넷|take-private": [
+        "party:sk시그넷",
+        "stage:confirmed",
+        "status:tender-offer"
+      ],
+      "event:deal:립스|한국카본|merger": [
+        "deal-field:effective-date:bb1de3879fc3904da5b8",
+        "deal-field:holding-ratio:1210becf174dfe58a585",
+        "deal-field:share-count:1210becf174dfe58a585",
+        "filing:merger-decision",
+        "party:립스",
+        "party:에이치씨네트웍스",
+        "party:한국글로벌솔루션",
+        "party:한국카본",
+        "party:한국항공기술케이에이티",
+        "stage:confirmed"
+      ],
+      "event:ownership-transfer:스페이스x": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:deal:anthropic|데카트|acquisition": [
+        "price:60억달러",
+        "stage:ongoing"
+      ],
+      "event:article:9f25051e97b96b8ff66144a2": [
+        "price:364조원",
+        "stage:confirmed"
+      ],
+      "event:funding:써모아이:round:pre-a": [
+        "round:pre-a"
+      ],
+      "event:article:32c20b041f8c3e0850eb6c51": [
+        "status:observed"
+      ],
+      "event:funding:크릿벤처스:round:series-b": [
+        "round:series-b"
+      ],
+      "event:article:07c51cac17b169dc1edb308d": [
+        "status:observed"
+      ],
+      "event:deal:승계|위닉스|merger": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 143,
+        "telegram_sent_at": "2026-08-16T23:15:24+00:00",
+        "sha256": "281ec2db707740f616270fdf46920acdbfb19fe2f903636abd40b667f1aa37e7",
+        "utf8_bytes": 5654,
+        "visible_utf16_length": 1569,
+        "text": "M&amp;A 브리핑 · 2026.08.17 08:10 기준\n\n<b>[국내 M&amp;A 핵심]</b>\n1. [업데이트·무산·철회] 6번 퇴짜맞던 KDB생명 '반전'…1조 수혈에 새 주인 찾기 눈앞\n- 금융/핀테크 | 관련 한국투자금융지주, 한투 | <a href=\"https://www.news1.kr/finance/insurance-card/6259176\">원문 보기 ↗</a>\n- 중요 후속: <a href=\"http://www.4th.kr/news/articleView.html?idxno=2116360\">\"한국금융지주, KDB생명 인수 최대 1.48조..가격 따라 ROE 갈려\"</a>\n- 유사 보도 24건 | <a href=\"https://www.todaykorea.co.kr/news/articleView.html?idxno=404931\">기사 1</a> · <a href=\"http://www.koreastocknews.com/news/articleView.html?idxno=120582\">기사 2</a> · <a href=\"https://www.asiaa.co.kr/news/articleView.html?idxno=258848\">기사 3</a>\n\n<b>[국내 M&amp;A]</b>\n1. [관측] 한국투자금융지주, KDB생명·카디프생명 동시인수 가능성\n- 인수 가능성 | 금융/핀테크 | <a href=\"https://www.esgeconomy.com/news/articleView.html?idxno=16409\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://biz.heraldcorp.com/article/10841482?ref=naver\">기사 1</a>\n\n2. [진행 중] 길어지는 현대LNG해운 매각… 안보심사에 이달 넘길 듯\n- 부동산/물류 | <a href=\"https://biz.chosun.com/stock/market_trend/2026/08/17/QAFZQK73ANERJPHPEVJVJXHUOI/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 보기 ↗</a>\n\n3. [업데이트·공개매수] [가비아 M&amp;A] '뉴욕 롱숏펀드의 기습' 검슈, 공개매수판 변수 되나\n- <a href=\"https://www.smarttoday.co.kr/ko-kr/articles/110477\">원문 보기 ↗</a>\n\n4. [계약 체결] \"더 넓게, 더 멀리\" … 비은행 금융사 M&amp;A '영토전쟁' 가열\n- 경영권 이전 | 금융/핀테크 | <a href=\"https://biz.newdaily.co.kr/site/data/html/2026/08/14/2026081400261.html\">원문 보기 ↗</a>\n\n5. [확정] \"반도체 인수하면 다 죽어\" 반대했는데...SK 성과 노소영 측 9440억 기여...\n- 테크/AI/SW | <a href=\"https://www.thefairnews.co.kr/news/articleView.html?idxno=85169\">원문 보기 ↗</a>\n\n<b>[해외 주요 딜]</b>\n1. [인수 협상] [글로벌] 앤트로픽, 데카트 60억달러 인수 협상...AI 연산 비용 절감 노...\n- <a href=\"https://www.techm.kr/news/articleView.html?idxno=154368\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.wikitree.co.kr/articles/1152586\">기사 1</a>\n\n2. [거래 종결] 스페이스X, '커서' 공식 인수 완료…개발용 AI 경쟁 본격화\n- 테크/AI/SW | <a href=\"https://zdnet.co.kr/view/?no=20260816031105\">원문 보기 ↗</a>\n- 유사 보도 11건 | <a href=\"https://www.yna.co.kr/view/AKR20260815002300091?input=1195m\">기사 1</a> · <a href=\"https://it.chosun.com/news/articleView.html?idxno=2023092168264\">기사 2</a> · <a href=\"https://www.tfmedia.co.kr/news/article.html?no=206496\">기사 3</a>\n\n<b>[지분투자]</b>\n1. [소수지분] '364조원 자산가' 베이조스, EPL 리버풀 지분 전격 인수\n- <a href=\"https://www.hankyung.com/article/2026081533817\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.news1.kr/sports/overseas-soccer/6260306\">기사 1</a>\n\n<b>[스타트업·IPO]</b>\n1. [프리 A] 써모아이, Pre-A 투자 유치 완료 …열화상 기술 기반 사업 확대 본격화\n- <a href=\"https://www.mt.co.kr/industry/2026/08/14/2026081414371397278\">원문 보기 ↗</a>\n\n2. [투자유치] 스타트업 특허 보유 시 투자 유치 확률 17배 급증\n- <a href=\"https://www.junggi.co.kr/news/articleView.html?idxno=37448\">원문 보기 ↗</a>\n\n3. [투자유치] 크릿벤처스, 미디어 테크 기업 '뉴아이디'에 시리즈 B 투자\n- 콘텐츠/미디어 | <a href=\"https://www.datanet.co.kr/news/articleView.html?idxno=213799\">원문 보기 ↗</a>\n\n<b>[지배구조·승계·제도]</b>\n1. [지배구조] 15억파운드 전략투자…리버풀, 베이조스 자본과 새 지배구조 구축\n- <a href=\"https://www.topstarnews.net/news/articleView.html?idxno=16164386\">원문 보기 ↗</a>\n\n2. [승계] ‘윤철민 체제’ 위닉스…승계·항공 투자에 커지는 자본배분 ‘부담’\n- 금융/핀테크 | <a href=\"https://www.asiatime.co.kr/article/20260815500002\">원문 보기 ↗</a>\n\n<b>[주요 공시]</b>\n1. [계약 체결] 비투엔 - [기재정정]최대주주변경을수반하는주식양수도계약체결\n- 경영권 이전 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814903571\">원문 보기 ↗</a>\n\n2. [업데이트·공개매수] SK시그넷 - 공개매수에관한의견표명서\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814002744\">원문 보기 ↗</a>\n\n3. [거래 종결] 비피도 - 합병등종료보고서(자산양수도)\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814000866\">원문 보기 ↗</a>\n\n4. [거래 종결] 피플바이오 - 합병등종료보고서(자산양수도)\n- 바이오/헬스케어 | 관련 휴먼데이타 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814004102\">원문 보기 ↗</a>\n\n5. [그룹 내부 합병] 한국카본 - 주요사항보고서(회사합병결정)\n- 관련 한국항공기술케이에이티, 립스 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814002642\">원문 보기 ↗</a>\n- 관련 공시 3건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814002685\">공시: 합병 결정</a> · <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814002795\">공시: 합병 결정</a> · <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814002868\">공시: 합병 결정</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
