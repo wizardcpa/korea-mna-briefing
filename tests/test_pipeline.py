@@ -793,10 +793,10 @@ class PipelineTest(unittest.TestCase):
                 },
             ),
             NewsItem(
-                title="빙그레, 오너 2세 중심 승계 구도 재편",
+                title="빙그레, 오너 2세에 지분 10% 증여…승계 구도 재편",
                 url="https://example.com/governance",
                 source="example.com",
-                raw_snippet="빙그레 지배구조와 경영권 승계 변화에 대한 기사다.",
+                raw_snippet="빙그레 최대주주가 오너 2세에게 지분 10%를 증여했다.",
                 origin="naver_news",
                 metadata={"companies": ["빙그레"]},
             ),
@@ -814,16 +814,25 @@ class PipelineTest(unittest.TestCase):
 
     def test_regulatory_governance_section_is_limited_to_policy_cap(self) -> None:
         queries = load_queries()
+        actions = [
+            ("가온그룹", "장남 김가온", 5),
+            ("나래그룹", "차녀 이나래", 7),
+            ("다온그룹", "조카 박다온", 3),
+            ("라온그룹", "장녀 최라온", 9),
+            ("마루그룹", "차남 정마루", 4),
+        ]
         items = [
             NewsItem(
-                title=f"{company}, 오너 2세 승계 구도 재편",
+                title=f"{company}, {heir}에 지분 {ratio}% 증여",
                 url=f"https://example.com/governance-{index}",
                 source="example.com",
-                raw_snippet=f"{company} 지배구조와 경영권 승계 변화에 대한 기사다.",
+                raw_snippet=(
+                    f"{company} 최대주주가 {heir}에게 지분 {ratio}%를 증여했다."
+                ),
                 origin="naver_news",
                 metadata={"companies": [company]},
             )
-            for index, company in enumerate(["가온그룹", "나래그룹", "다온그룹", "라온그룹", "마루그룹"], 1)
+            for index, (company, heir, ratio) in enumerate(actions, 1)
         ]
         classified = [classify_item(item, queries) for item in items]
         briefing = Briefing(generated_at=datetime(2026, 7, 20, 8, tzinfo=timezone.utc), items=classified, top_items=[])

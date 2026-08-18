@@ -746,6 +746,113 @@ def _named_acquisition_pair(title: str) -> tuple[str, str] | None:
     return buyer, target
 
 
+def _named_business_transaction_pair(title: str) -> tuple[str, str, str] | None:
+    """Return subject, named counterparty/owner, and transaction direction."""
+
+    # Seller-led carve-out grammar carries three distinct values (seller,
+    # buyer and asset).  It cannot be represented safely by this two-party
+    # helper; parsing it here used to retain the buyer's ``에`` particle as a
+    # fake target company.  The dedicated helper below handles that grammar.
+    if _seller_led_business_transfer(title):
+        return None
+
+    normalized = re.sub(
+        r"^\s*(?:美|英|日|中|獨|佛|加|豪|印)\s*",
+        "",
+        title,
+    )
+    lead = re.match(
+        rf"^[\"'‘’“”]*(?P<buyer>{COMPANY_NAME})[\"'’”]?\s*[,，]\s*"
+        r"(?P<remainder>.+)$",
+        normalized,
+        flags=re.IGNORECASE,
+    )
+    if not lead:
+        return None
+
+    buyer = clean_company_candidate(lead.group("buyer"))
+    remainder = lead.group("remainder").strip()
+
+    merger = re.match(
+        rf"[\"'‘’“”]*(?P<target>{COMPANY_CORE})\s*[\"'’”]?\s*"
+        r"(?P<action>흡수합병|합병)",
+        remainder,
+        flags=re.IGNORECASE,
+    )
+    raw_target = merger.group("target") if merger else ""
+    action = merger.group("action") if merger else ""
+
+    if not raw_target:
+        quoted_asset = re.search(
+            r"[\"'‘“](?P<asset>[^\"'’”]{2,70}?"
+            r"(?:사업부문|사업부|영업부문|사업))[\"'’”]\s*"
+            r"(?:\d[\d,.]*(?:조|억|만)?(?:원|달러)?(?:에|으로)?\s*)?"
+            r"(?P<action>인수|매각)",
+            remainder,
+            flags=re.IGNORECASE,
+        )
+        direct_asset = re.match(
+            r"(?P<asset>[가-힣A-Za-z0-9&.+㈜\- ]{2,70}?"
+            r"(?:사업부문|사업부|영업부문|사업))\s*"
+            r"(?:\d[\d,.]*(?:조|억|만)?(?:원|달러)?(?:에|으로)?\s*)?"
+            r"(?P<action>인수|매각)",
+            remainder,
+            flags=re.IGNORECASE,
+        )
+        asset_match = quoted_asset or direct_asset
+        if asset_match:
+            raw_target = asset_match.group("asset").strip().split()[0]
+            action = asset_match.group("action")
+
+    if raw_target.lower() in {
+        "ai",
+        "게임",
+        "로봇",
+        "방산",
+        "모빌리티",
+        "플랫폼",
+        "반도체",
+        "자동차",
+    }:
+        return None
+
+    target = clean_company_candidate(raw_target)
+    if not buyer or not target or not action or buyer == target:
+        return None
+    return buyer, target, action
+
+
+def _seller_led_business_transfer(title: str) -> tuple[str, str, str] | None:
+    """Return seller, buyer and asset from ``A, B에 사업부 매각`` grammar."""
+
+    normalized = re.sub(
+        r"^\s*(?:美|英|日|中|獨|佛|加|豪|印)\s*",
+        "",
+        title,
+    )
+    match = re.match(
+        rf"^[\"'‘’“”]*(?P<seller>{COMPANY_NAME})[\"'’”]?\s*[,，]\s*"
+        r"[\"'‘’“”]*(?P<buyer>[가-힣A-Za-z0-9&.+㈜\- ]{2,50}?)"
+        r"[\"'’”]?(?:에게|에)\s+"
+        r"(?P<asset>[가-힣A-Za-z0-9&.+㈜\- ]{2,70}?"
+        r"(?:사업부문|사업부|영업부문|사업))"
+        r"(?:를|을)?\s*"
+        r"(?:넘긴다|넘기기로|양도한다|매각(?:한다)?)"
+        r"(?=$|[\s.…,:;!?\"'’”\[])",
+        normalized,
+        flags=re.IGNORECASE,
+    )
+    if not match:
+        return None
+
+    seller = clean_company_candidate(match.group("seller"))
+    buyer = clean_company_candidate(match.group("buyer"))
+    asset = re.sub(r"\s+", " ", match.group("asset")).strip()
+    if not seller or not buyer or seller == buyer or not asset:
+        return None
+    return seller, buyer, asset
+
+
 def _infer_news_transaction_party_roles(
     title: str,
     snippet: str,
@@ -774,6 +881,31 @@ def _infer_news_transaction_party_roles(
         buyer, target = named_pair
         if buyer in company_set and target in company_set:
             return {"buyer": [buyer], "target": [target]}
+
+    seller_led_transfer = _seller_led_business_transfer(title)
+    if seller_led_transfer:
+        seller, buyer, asset = seller_led_transfer
+        if seller in company_set and buyer in company_set:
+            return {
+                "seller": [seller],
+                "buyer": [buyer],
+                "target": [asset],
+            }
+
+    business_pair = _named_business_transaction_pair(title)
+    if business_pair:
+        subject, target, action = business_pair
+        if subject in company_set and target in company_set:
+            if action == "매각":
+                return {"seller": [subject], "target": [target]}
+            if action == "흡수합병":
+                return {
+                    "surviving_company": [subject],
+                    "dissolving_company": [target],
+                }
+            if action == "합병":
+                return {"merger_party": [target]}
+            return {"buyer": [subject], "target": [target]}
 
     sale_launch = re.match(
         rf"^[\"'‘’“”]*(?P<target>{COMPANY_NAME})[\"'’”]?\s+"
@@ -1214,6 +1346,14 @@ def _from_title(title: str) -> list[str]:
     named_pair = _named_acquisition_pair(title)
     if named_pair:
         candidates.extend(named_pair)
+
+    seller_led_transfer = _seller_led_business_transfer(title)
+    if seller_led_transfer:
+        candidates.extend(seller_led_transfer[:2])
+
+    business_pair = _named_business_transaction_pair(title)
+    if business_pair:
+        candidates.extend(business_pair[:2])
 
     sale_launch_target = re.match(
         rf"^[\"'‘’“”]*(?P<target>{COMPANY_NAME})[\"'’”]?\s+"

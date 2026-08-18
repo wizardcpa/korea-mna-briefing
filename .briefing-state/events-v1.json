@@ -1388,8 +1388,7 @@
     },
     "event:alias:롯데손보매각|acquisition": {
       "facts": [
-        "stage:ongoing",
-        "status:preferred-bidder"
+        "stage:ongoing"
       ],
       "observed_url_hashes": [
         "0e4f468180674debdf2be4016935ed86d308364327a6ba9710ca859ba611794c",
@@ -1402,8 +1401,7 @@
       ],
       "observed_family_keys": [],
       "observed_facts": [
-        "stage:ongoing",
-        "status:preferred-bidder"
+        "stage:ongoing"
       ],
       "observed_event_aliases": [],
       "facts_schema_version": 4,
@@ -5848,7 +5846,6 @@
       "facts": [
         "control:control_transfer",
         "price:1.48조원",
-        "price:17조원",
         "price:5000억원",
         "stage:ongoing",
         "status:binding-bid",

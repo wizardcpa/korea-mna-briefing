@@ -451,6 +451,12 @@ class July31SectionsRenderingTest(unittest.TestCase):
             delivery_clusters=[cluster],
             display_event_ids=[event_id],
             event_statuses={event_id: "new"},
+            # This regression is about entity-context stability, not the
+            # low-value correction gate.  Give the synthetic correction the
+            # reader-visible delta that a live retained correction requires.
+            event_fact_deltas={
+                event_id: ["deal-field:transaction-amount:fixture"]
+            },
         )
         payload = json.loads(render_json(briefing))
 

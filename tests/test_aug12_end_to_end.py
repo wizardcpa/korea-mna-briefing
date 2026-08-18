@@ -11,6 +11,15 @@ from newsclipper.pipeline import run_pipeline
 
 
 KST = timezone(timedelta(hours=9))
+FIXED_NOW = datetime(2026, 8, 12, 8, 10, tzinfo=KST)
+
+
+class _FixedDatetime(datetime):
+    @classmethod
+    def now(cls, tz: timezone | None = None) -> datetime:
+        if tz is None:
+            return FIXED_NOW.replace(tzinfo=None)
+        return FIXED_NOW.astimezone(tz)
 
 
 def _article(title: str, snippet: str, suffix: str) -> NewsItem:
@@ -59,17 +68,21 @@ class August12EndToEndTest(unittest.TestCase):
             ),
         ]
 
-        with tempfile.TemporaryDirectory() as directory, patch(
-            "newsclipper.pipeline.collect_live_items",
-            return_value=items,
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch(
+                "newsclipper.pipeline.collect_live_items",
+                return_value=items,
+            ),
+            patch("newsclipper.pipeline.datetime", _FixedDatetime),
         ):
             briefing, outputs = run_pipeline(
                 "live",
                 Path(directory),
-                # The fixture is dated 2026-08-12 while this regression suite
-                # is also run on later audit days. Keep the test focused on
-                # recovery/rendering rather than the wall-clock collection gate.
-                since_hours=72,
+                # Freeze the collection clock at the fixture date so this
+                # recovery/rendering regression never depends on the date the
+                # suite happens to run.
+                since_hours=24,
             )
             telegram = outputs["telegram"].read_text(encoding="utf-8")
 

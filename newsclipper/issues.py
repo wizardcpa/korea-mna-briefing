@@ -298,6 +298,7 @@ GENERIC_COMPANY_TOKENS = {
     "양도주식수",
     "양수주식수",
     "생년월일또는사업자등록번호등",
+    "생년월일또는법인등록번호등",
     "직위명",
     "취득일자",
     "가치로",
@@ -448,6 +449,7 @@ TRANSACTION_SUBJECT_STOPWORDS = {
     "양도주식수",
     "양수주식수",
     "생년월일또는사업자등록번호등",
+    "생년월일또는법인등록번호등",
     "직위명",
     "취득일자",
     "가치로",
@@ -533,6 +535,7 @@ STRUCTURED_PARTY_STOPWORDS = {
     "양도주식수",
     "양수주식수",
     "생년월일또는사업자등록번호등",
+    "생년월일또는법인등록번호등",
     "직위명",
     "취득일자",
     "가치로",
@@ -674,6 +677,7 @@ CANONICAL_ENTITY_ALIASES = {
     "아크젠바이오": ("아크젠바이오", "아크젠바이오사이온스"),
     "프라운": ("프라운", "모크레스"),
     "kai": ("kai", "한국항공우주산업"),
+    "kat": ("kat", "한국항공기술", "한국항공기술케이에이티"),
     "케이피티유": ("케이피티유", "kptu"),
     "알루텍": ("알루텍",),
     "아모레퍼시픽": ("아모레퍼시픽", "아모레"),
@@ -772,6 +776,7 @@ CANONICAL_DEAL_ACTIONS = {
 }
 ALIAS_ACTION_OVERRIDES = {
     "kdb생명": "acquisition",
+    "홈플러스매각": "acquisition",
     "앤트로픽데카르트": "acquisition",
     "태광산업케이조선": "failed-deal",
     "fcp에스원": "shareholder-activism",
@@ -1898,6 +1903,10 @@ def _transaction_asset_subject(item: ClassifiedItem) -> str:
     ``사업`` deliberately fail closed.
     """
 
+    structured_subject = _structured_business_unit_asset_subject(item)
+    if structured_subject:
+        return structured_subject
+
     evidence = " ".join(
         value
         for value in (item.item.title, item.item.raw_snippet)
@@ -1932,7 +1941,10 @@ def _transaction_asset_subject(item: ClassifiedItem) -> str:
         r"(?P<asset>(?:(?:[가-힣A-Za-z0-9&.]{1,24}\s+){0,2}"
         r"[가-힣A-Za-z0-9&.]{1,24}\s*)?"
         r"(?:후공정\s*)?(?:공장|사업부문|사업부|램프사업|조명사업))"
-        r"\s*(?:지분\s*)?(?:매각|양도|인수|양수)",
+        r"[\"'’”]?\s*(?:지분\s*)?"
+        r"(?:\d[\d,.]*\s*(?:조|억|만)?\s*"
+        r"(?:원|달러|usd|유로|eur|파운드|gbp)?\s*(?:에|으로)?\s*)?"
+        r"(?:매각|양도|인수|양수)",
         flags=re.IGNORECASE,
     )
     for match in asset_pattern.finditer(evidence):
@@ -1962,6 +1974,108 @@ def _transaction_asset_subject(item: ClassifiedItem) -> str:
                 return ""
             return f"{owner}{asset}"
     return ""
+
+
+def _structured_business_unit_asset_subject(item: ClassifiedItem) -> str:
+    """Return an owner-qualified business-unit identity from party roles.
+
+    The same transfer is commonly written from opposite directions::
+
+        seller, buyer에 방산 특수사업부 매각
+        buyer, seller 방산 특수사업부 인수
+
+    The buyer is not the asset owner, and a bare ``특수사업부`` is not unique.
+    Use the structured seller/target roles to retain both the owner and the
+    normalized unit name.  Ambiguous or role-free headlines deliberately fall
+    through to the older conservative parser below.
+    """
+
+    roles = item.item.metadata.get("transaction_party_roles")
+    if not isinstance(roles, dict):
+        return ""
+
+    raw_sellers = _structured_role_party_values(roles, ("seller",))
+    raw_targets = _structured_role_party_values(roles, ("target",))
+    sellers = {
+        value
+        for raw in raw_sellers
+        if (value := _canonical_structured_party_name(raw))
+    }
+
+    structured_assets = {
+        asset
+        for raw in raw_targets
+        if (asset := _business_unit_asset_name(raw, sellers))
+    }
+    if len(sellers) == 1 and len(structured_assets) == 1:
+        return f"{next(iter(sellers))}{next(iter(structured_assets))}"
+    if sellers:
+        # A seller was explicit, but its asset was not.  Do not let a buyer or
+        # a second company embedded in the prose become the apparent owner.
+        return ""
+
+    owner_candidates = {
+        value
+        for raw in raw_targets
+        if not _looks_like_business_unit(raw)
+        and (value := _canonical_structured_party_name(raw))
+    }
+    if len(owner_candidates) != 1:
+        return ""
+    owner = next(iter(owner_candidates))
+
+    compact_title = _normalize(item.item.title)
+    owner_positions = [
+        compact_title.find(_normalize(variant))
+        for variant in _entity_registry().variants(owner)
+        if _normalize(variant) and compact_title.find(_normalize(variant)) >= 0
+    ]
+    if not owner_positions:
+        return ""
+    owner_variants = sorted(
+        {
+            _normalize(variant)
+            for variant in _entity_registry().variants(owner)
+            if _normalize(variant) and _normalize(variant) in compact_title
+        },
+        key=len,
+        reverse=True,
+    )
+    for variant in owner_variants:
+        match = re.search(
+            re.escape(variant)
+            + r"(?P<asset>[가-힣A-Za-z0-9&.+-]{2,40}?(?:사업부문|사업부|영업부문))"
+            + r"(?:\d[\d,.]*(?:조|억|만)?(?:원|달러|usd|유로|eur|파운드|gbp)?(?:에|으로)?)?"
+            + r"(?:매각|양도|인수|양수|취득)",
+            compact_title,
+            flags=re.IGNORECASE,
+        )
+        if not match:
+            continue
+        asset = _business_unit_asset_name(match.group("asset"), {owner})
+        if asset:
+            return f"{owner}{asset}"
+    return ""
+
+
+def _looks_like_business_unit(value: str) -> bool:
+    normalized = _normalize(value)
+    return normalized.endswith(("사업부", "사업부문", "영업부문"))
+
+
+def _business_unit_asset_name(value: str, owners: set[str]) -> str:
+    normalized = _normalize(value)
+    if not _looks_like_business_unit(normalized):
+        return ""
+    for owner in sorted(owners, key=len, reverse=True):
+        normalized_owner = _normalize(owner)
+        if normalized.startswith(normalized_owner):
+            normalized = normalized[len(normalized_owner) :]
+            normalized = normalized.removeprefix("의")
+            break
+    if normalized in {"사업부", "사업부문", "영업부문"}:
+        return ""
+    return normalized
 
 
 def _transaction_asset_owner(item: ClassifiedItem, evidence: str) -> str:
@@ -2032,11 +2146,23 @@ def _structured_transaction_targets(item: ClassifiedItem) -> set[str]:
     roles = item.item.metadata.get("transaction_party_roles")
     if not isinstance(roles, dict):
         return set()
-    targets = roles.get("target") or []
-    if isinstance(targets, str):
-        targets = [targets]
-    if not isinstance(targets, list):
-        return set()
+    target_roles = ["target"]
+    merger_evidence = _normalize(
+        " ".join(
+            (
+                item.item.title,
+                str(item.item.metadata.get("transaction_type") or ""),
+                str(item.item.metadata.get("report_name") or ""),
+            )
+        )
+    )
+    if "합병" in merger_evidence:
+        # DART merger details normally call the absorbed company a
+        # ``merger_party`` or ``dissolving_company`` rather than ``target``.
+        # Omitting those roles let several same-issuer merger filings collapse
+        # into one event and made the first arbitrary counterparty authoritative.
+        target_roles.extend(("merger_party", "dissolving_company"))
+    targets = _structured_role_party_values(roles, tuple(target_roles))
     return {
         value
         for target in targets
@@ -3097,6 +3223,7 @@ def _is_kdb_life_sale_issue(
         for marker in (
             "kdb생명새주인",
             "kdb생명주인",
+            "kdb생명찜",
             "kdb생명품는다",
             "kdb생명품에",
             "품에안긴kdb생명",
@@ -3141,6 +3268,144 @@ def _is_kdb_life_sale_issue(
     )
 
 
+def _is_homeplus_company_sale_process_issue(normalized_title: str) -> bool:
+    """Recognize only the current sale process for Homeplus itself."""
+
+    if "홈플러스" not in normalized_title:
+        return False
+    homeplus_context = normalized_title[normalized_title.find("홈플러스") :]
+    if any(
+        marker in homeplus_context[:16]
+        for marker in ("홈플러스무관", "홈플러스와무관", "홈플러스관계없")
+    ):
+        return False
+    if any(
+        term in normalized_title
+        for term in (
+            "홈플러스익스프레스",
+            "홈플익스프레스",
+            "홈플러스익스",
+            "홈플익스",
+        )
+    ):
+        return False
+    if any(
+        term in normalized_title
+        for term in (
+            "지배구조톺아보기",
+            "톺아보기",
+            "29년",
+            "역사",
+            "되짚",
+            "과거",
+            "당시",
+            "휴업",
+            "임금",
+            "납품",
+            "매대",
+            "운영자금",
+            "영업재개",
+        )
+    ):
+        return False
+    # Store and property sales do not transfer Homeplus as a company.
+    if any(
+        term in normalized_title
+        for term in (
+            "점포매각",
+            "매장매각",
+            "부동산매각",
+            "토지매각",
+            "영등포점",
+            "동대문점",
+        )
+    ):
+        return False
+
+    current_deadline = bool(
+        re.search(
+            r"(?:\d{1,2}월\d{1,2}일|\d{1,2}[./-]\d{1,2})(?:까지|마감).{0,12}매각",
+            homeplus_context,
+        )
+        or re.search(
+            r"매각.{0,12}(?:\d{1,2}월\d{1,2}일|\d{1,2}[./-]\d{1,2})(?:까지|마감)",
+            homeplus_context,
+        )
+    )
+    concrete_process = any(
+        marker in homeplus_context
+        for marker in (
+            "매각총력전",
+            "매각추진",
+            "매각절차",
+            "공개매각",
+            "매각입찰",
+            "매각주관사",
+            "매각본입찰",
+            "매각예비입찰",
+            "매각우선협상",
+            "매각우협",
+            "원매자",
+            "우선협상대상자",
+            "스토킹호스",
+        )
+    )
+    return "매각" in homeplus_context and (current_deadline or concrete_process)
+
+
+def _has_explicit_kdb_life_buyer_target(item: ClassifiedItem | None) -> bool:
+    """Return whether this article explicitly identifies the live KDB sale.
+
+    Insurance roundups frequently mention KDB Life, Cardif Life and Lotte
+    Insurance in one headline.  Only a structured buyer/target pair, or the
+    unusually explicit ``한투가 KDB생명 찜`` headline grammar, is strong
+    enough to keep the KDB sale identity when another insurance target is
+    mentioned in the same article.
+    """
+
+    if item is None:
+        return False
+    roles = item.item.metadata.get("transaction_party_roles")
+    if isinstance(roles, dict):
+        raw_buyers = roles.get("buyer") or []
+        raw_targets = roles.get("target") or []
+        if isinstance(raw_buyers, str):
+            raw_buyers = [raw_buyers]
+        if isinstance(raw_targets, str):
+            raw_targets = [raw_targets]
+        buyers = {_normalize(str(value)) for value in raw_buyers}
+        targets = {_normalize(str(value)) for value in raw_targets}
+        has_kdb_target = any("kdb생명" in value for value in targets)
+        has_korea_investment_buyer = any(
+            any(
+                marker in value
+                for marker in (
+                    "한국투자금융지주",
+                    "한국금융지주",
+                    "한투금융",
+                    "한투지주",
+                )
+            )
+            for value in buyers
+        )
+        if has_kdb_target and has_korea_investment_buyer:
+            return True
+
+    title = _normalize(item.item.title)
+    return bool(
+        "kdb생명찜" in title
+        and any(
+            marker in title
+            for marker in (
+                "한국투자금융지주",
+                "한국금융지주",
+                "한투금융",
+                "한투가",
+            )
+        )
+    )
+
+
 def _kdb_life_transaction_role_conflict(
     left: ClassifiedItem,
     right: ClassifiedItem,
@@ -3180,6 +3445,9 @@ def _known_aliases(
         )
     if _is_kdb_life_sale_issue(kdb_identity_evidence, item=item):
         aliases.add("kdb생명")
+    homeplus_title = _normalize(item.item.title) if item is not None else normalized
+    if _is_homeplus_company_sale_process_issue(homeplus_title):
+        aliases.add("홈플러스매각")
     anthropic_decart_evidence = (
         _normalize(item.item.title)
         if item is not None
@@ -3245,8 +3513,14 @@ def _known_aliases(
     ):
         aliases.add("군산조선소제이오션")
     if _is_lotte_nonlife_sale_issue(normalized):
-        aliases.add("롯데손보매각")
-        aliases.discard("kdb생명")
+        if "kdb생명" in aliases and _has_explicit_kdb_life_buyer_target(item):
+            # The headline's current fact is the named KDB buyer/target
+            # milestone; Cardif/Lotte are comparison consequences, not the
+            # subject whose event history should receive that fact.
+            aliases.discard("롯데손보매각")
+        else:
+            aliases.add("롯데손보매각")
+            aliases.discard("kdb생명")
     if _is_golfzon_holdings_tender_issue(normalized):
         aliases.add("골프존홀딩스공개매수")
     if _is_wemade_neopulse_sale_issue(normalized):
