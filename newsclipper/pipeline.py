@@ -4,6 +4,7 @@ import json
 import os
 import re
 import time
+from copy import deepcopy
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -40,10 +41,57 @@ from newsclipper.taxonomy import (
     EVENT_MNA,
     effective_event_type,
     effective_story_role,
+    is_named_business_transfer_transaction,
 )
 
 
 KST = timezone(timedelta(hours=9))
+
+_CANONICAL_TITLE_ACTION_RE = re.compile(
+    r"(?:경영권|최대주주|지분|주식|사업(?:부문|부)?|영업부문)?\s*"
+    r"(?:인수|매각|합병|양수|양도)",
+    flags=re.IGNORECASE,
+)
+_CANONICAL_TITLE_MILESTONE_RE = re.compile(
+    r"(?:우선협상대상자|우협).{0,8}(?:선정|낙점)|"
+    r"(?:본계약|spa|주식양수도계약|인수계약|매매계약).{0,6}(?:체결|서명)|"
+    r"(?:인수|매각|합병).{0,6}(?:완료|종결|결정)|"
+    r"(?:본입찰|예비입찰|실사)\s*(?:실시|착수|마감|참여)|"
+    r"공개매수\s*(?:개시|결정|신고)",
+    flags=re.IGNORECASE,
+)
+_CANONICAL_TITLE_SPECULATIVE_MILESTONE_TAIL_RE = re.compile(
+    r"^\s*(?:가능(?:성|할까)?|될까|전망|관측|예상|[?？])",
+    flags=re.IGNORECASE,
+)
+_GENERIC_TRANSACTION_PARTY_WORDS = {
+    "기업",
+    "기업들",
+    "업체",
+    "회사",
+    "자회사",
+    "계열사",
+    "법인",
+    "그룹",
+    "금융권",
+    "업계",
+    "시장",
+    "국내",
+    "해외",
+    "글로벌",
+    "미래",
+    "성장동력",
+    "신사업",
+    "사업",
+    "사업부",
+    "사업부문",
+    "영업부문",
+    "포트폴리오",
+    "브랜드",
+    "경영권",
+    "지분",
+    "주식",
+}
 
 
 def run_pipeline(
@@ -83,10 +131,14 @@ def run_pipeline(
     # the requested lookback window.
     cutoff = collection_started_at - timedelta(hours=since_hours)
     recent_items = [item for item in raw_items if _is_recent_item(item, cutoff)]
-    # Keep URL variants through classification so preflight can choose the
-    # strongest representative instead of silently keeping the first source
-    # returned by a collector.
-    classified = [classify_item(item, queries) for item in recent_items]
+    # Search providers can return the same canonical article once per query,
+    # with slightly different titles or snippets.  Merge that evidence before
+    # classification so a URL cannot be both relevant and irrelevant merely
+    # because one query exposed a stronger snippet than another.
+    classification_items, canonical_merge_diagnostics = (
+        _coalesce_recent_canonical_items(recent_items)
+    )
+    classified = [classify_item(item, queries) for item in classification_items]
     relevant_candidates = [
         item for item in classified if is_relevant(item.item, item)
     ]
@@ -100,6 +152,26 @@ def run_pipeline(
         _merge_same_company_equity_dart_clusters(delivery_clusters)
     )
     preflight_diagnostics = dict(preflight.diagnostics)
+    relevant_canonical_urls = {
+        canonical_article_url_key(item.item.url) for item in relevant_candidates
+    }
+    relevant_merge_groups = [
+        group
+        for group in canonical_merge_diagnostics["duplicate_groups"]
+        if group["canonical_url"] in relevant_canonical_urls
+    ]
+    # Preserve the established preflight duplicate metric even though those
+    # duplicates are now removed safely before classification.
+    preflight_diagnostics["canonical_url_duplicates_collapsed"] = int(
+        preflight_diagnostics.get("canonical_url_duplicates_collapsed", 0)
+    ) + sum(int(group["duplicates_collapsed"]) for group in relevant_merge_groups)
+    preflight_diagnostics["canonical_url_duplicate_groups"] = (
+        relevant_merge_groups
+        + list(preflight_diagnostics.get("canonical_url_duplicate_groups", []))
+    )
+    preflight_diagnostics[
+        "preclassification_canonical_url_duplicates_collapsed"
+    ] = int(canonical_merge_diagnostics["duplicates_collapsed"])
     preflight_diagnostics["supporting_dart_cards_merged"] = (
         supporting_dart_merges
     )
@@ -178,6 +250,10 @@ def run_pipeline(
         "recent_item_count": len(recent_items),
         "outside_lookback_count": len(raw_items) - len(recent_items),
         "classified_item_count": len(classified),
+        "classification_input_item_count": len(classification_items),
+        "preclassification_canonical_url_duplicates_collapsed": int(
+            canonical_merge_diagnostics["duplicates_collapsed"]
+        ),
         "relevance_pass_count": len(relevant_candidates),
         "canonical_relevant_count": len(relevant),
     }
@@ -217,6 +293,7 @@ def run_pipeline(
         history_candidate_ids=history_candidate_ids,
         display_event_ids=display_event_ids,
         source_statuses=source_statuses,
+        canonical_merge_diagnostics=canonical_merge_diagnostics,
     )
     audit_path.write_text(
         json.dumps(audit_payload, ensure_ascii=False, indent=2) + "\n",
@@ -507,10 +584,9 @@ def _append_metadata_value(item: NewsItem, key: str, value: str) -> None:
 def _attach_collection_provenance(items: list[NewsItem]) -> None:
     """Retain every query/pass that produced the same canonical article.
 
-    Canonical URL variants intentionally remain separate until preflight so
-    classification can select the strongest representative.  Propagating the
-    union to every variant ensures the eventual representative still explains
-    how the article was found.
+    Canonical URL variants remain separate in the raw audit, then are merged
+    into one classifier input.  Propagating the union to every raw variant
+    keeps provenance complete in both views.
     """
 
     groups: dict[str, list[NewsItem]] = {}
@@ -543,6 +619,412 @@ def _attach_collection_provenance(items: list[NewsItem]) -> None:
                 member.metadata["query_provenance"] = list(queries)
             if passes:
                 member.metadata["collection_passes"] = list(passes)
+
+
+def _coalesce_recent_canonical_items(
+    items: list[NewsItem],
+) -> tuple[list[NewsItem], dict[str, object]]:
+    """Merge same-URL search hits into one deterministic classifier input.
+
+    Naver can return the same article for several queries while varying the
+    title or snippet slightly.  Classifying those copies independently makes
+    relevance depend on the query that happened to expose the strongest
+    evidence.  This merge retains every distinct snippet and provenance value
+    while presenting one stable ``NewsItem`` per canonical URL to the
+    classifier.  System-error rows remain independent so collection failures
+    are never hidden by URL coalescing.
+    """
+
+    groups: dict[str, list[NewsItem]] = {}
+    standalone: list[NewsItem] = []
+    for item in items:
+        canonical_url = canonical_article_url_key(item.url)
+        if item.origin == "system_error" or not canonical_url:
+            standalone.append(item)
+            continue
+        groups.setdefault(canonical_url, []).append(item)
+
+    merged: list[NewsItem] = []
+    duplicate_groups: list[dict[str, object]] = []
+    for canonical_url in sorted(groups):
+        members = sorted(groups[canonical_url], key=_canonical_member_stable_key)
+        merged_item = _merge_canonical_members(canonical_url, members)
+        merged.append(merged_item)
+        if len(members) > 1:
+            duplicate_groups.append(
+                {
+                    "canonical_url": canonical_url,
+                    "input_count": len(members),
+                    "duplicate_count": len(members) - 1,
+                    "duplicates_collapsed": len(members) - 1,
+                    "representative_title": merged_item.title,
+                    "sources": sorted(
+                        {member.source for member in members if member.source}
+                    ),
+                    "origins": sorted(
+                        {member.origin for member in members if member.origin}
+                    ),
+                    "query_provenance": _metadata_union(
+                        members,
+                        "query_provenance",
+                    ),
+                    "collection_passes": _collection_pass_union(members),
+                }
+            )
+
+    merged.extend(sorted(standalone, key=_canonical_member_stable_key))
+    merged.sort(key=_canonical_classifier_input_key)
+    return merged, {
+        "input_count": len(items),
+        "output_count": len(merged),
+        "duplicates_collapsed": len(items) - len(merged),
+        "duplicate_group_count": len(duplicate_groups),
+        "duplicate_groups": duplicate_groups,
+    }
+
+
+def _merge_canonical_members(
+    canonical_url: str,
+    members: list[NewsItem],
+) -> NewsItem:
+    representative = max(members, key=_canonical_fresh_member_quality_key)
+    title_members = [member for member in members if member.title.strip()]
+    title_member = max(
+        title_members,
+        key=_canonical_title_member_quality_key,
+        default=representative,
+    )
+    title = title_member.title.strip()
+    snippets = _distinct_evidence_texts(
+        member.raw_snippet for member in members
+    )
+    # Taxonomy's transaction-local evidence parser treats `` | `` as an
+    # article-snippet boundary.  Keep query variants in separate clauses so a
+    # background phrase from one result cannot contaminate another result's
+    # current transaction statement.
+    raw_snippet = " | ".join(snippets)
+
+    metadata = _merge_canonical_metadata(members, representative)
+    metadata["canonical_article_url"] = canonical_url
+    metadata["canonical_duplicate_count"] = len(members)
+    metadata["canonical_source_urls"] = sorted(
+        {member.url.strip() for member in members if member.url.strip()}
+    )
+    metadata["canonical_sources"] = sorted(
+        {member.source.strip() for member in members if member.source.strip()}
+    )
+    metadata["canonical_origins"] = sorted(
+        {member.origin.strip() for member in members if member.origin.strip()}
+    )
+
+    published_values = [
+        member.published_at
+        for member in members
+        if member.published_at is not None
+    ]
+    published_at = (
+        max(published_values, key=_canonical_datetime_sort_key)
+        if published_values
+        else None
+    )
+    clean_url = min(
+        (member.url.strip() for member in members if member.url.strip()),
+        key=_canonical_clean_url_key,
+        default=representative.url,
+    )
+    return NewsItem(
+        title=title,
+        url=clean_url,
+        source=representative.source,
+        published_at=published_at,
+        raw_snippet=raw_snippet,
+        origin=representative.origin,
+        metadata=metadata,
+    )
+
+
+def _merge_canonical_metadata(
+    members: list[NewsItem],
+    representative: NewsItem,
+) -> dict[str, object]:
+    metadata: dict[str, object] = deepcopy(representative.metadata)
+    for member in sorted(members, key=_canonical_member_stable_key):
+        for key, value in member.metadata.items():
+            if key in {"query", "query_provenance", "collection_passes"}:
+                continue
+            current = metadata.get(key)
+            if current in (None, "", [], {}, ()):
+                metadata[key] = deepcopy(value)
+            elif isinstance(current, dict) and isinstance(value, dict):
+                for nested_key in sorted(value):
+                    current.setdefault(nested_key, deepcopy(value[nested_key]))
+            elif isinstance(current, (list, tuple, set)) and isinstance(
+                value,
+                (list, tuple, set),
+            ):
+                metadata[key] = _merge_metadata_sequences([current, value])
+
+    queries = _metadata_union(members, "query_provenance")
+    if queries:
+        metadata["query_provenance"] = queries
+        metadata["query"] = queries[0]
+    passes = _collection_pass_union(members)
+    if passes:
+        metadata["collection_passes"] = passes
+    return metadata
+
+
+def _merge_metadata_sequences(values: list[object]) -> list[object]:
+    entries = {
+        _metadata_value_token(entry): entry
+        for value in values
+        if isinstance(value, (list, tuple, set))
+        for entry in value
+    }
+    return [deepcopy(entries[token]) for token in sorted(entries)]
+
+
+def _metadata_value_token(value: object) -> str:
+    return json.dumps(
+        value,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+        default=lambda entry: (
+            sorted(entry)
+            if isinstance(entry, set)
+            else entry.isoformat()
+            if isinstance(entry, datetime)
+            else str(entry)
+        ),
+    )
+
+
+def _metadata_union(members: list[NewsItem], key: str) -> list[str]:
+    return sorted(
+        {
+            value
+            for member in members
+            for value in _metadata_string_values(member, key)
+        }
+    )
+
+
+def _collection_pass_union(members: list[NewsItem]) -> list[str]:
+    order = {"initial": 0, "catchup": 1, "direct": 2, "dart": 3}
+    return sorted(
+        {
+            value
+            for member in members
+            for value in _metadata_string_values(member, "collection_passes")
+        },
+        key=lambda value: (order.get(value, 100), value.casefold(), value),
+    )
+
+
+def _distinct_evidence_texts(values) -> list[str]:
+    by_normalized: dict[str, str] = {}
+    for raw_value in values:
+        value = str(raw_value or "").strip()
+        if not value:
+            continue
+        normalized = re.sub(r"\s+", " ", value).casefold()
+        existing = by_normalized.get(normalized)
+        if existing is None or _evidence_text_quality_key(value) > (
+            _evidence_text_quality_key(existing)
+        ):
+            by_normalized[normalized] = value
+    return sorted(
+        by_normalized.values(),
+        key=_evidence_text_quality_key,
+        reverse=True,
+    )
+
+
+def _evidence_text_quality_key(value: str) -> tuple[int, int, str, str]:
+    normalized = re.sub(r"\s+", " ", value).strip()
+    complete = not bool(re.search(r"(?:\.{2,}|…)(?:\s*)$", normalized))
+    return (
+        int(complete),
+        len(normalized),
+        normalized.casefold(),
+        normalized,
+    )
+
+
+def _canonical_title_quality_key(value: str) -> tuple:
+    """Prefer explicit named deals and milestones before headline length.
+
+    A lone transaction word is deliberately insufficient.  A plain action
+    such as ``인수`` receives priority only when the headline names both a
+    subject before a comma and a target at the start of the remainder.  A
+    concrete process milestone may have one named subject because auction
+    headlines do not always name a bidder.
+    """
+
+    named_transaction = _has_named_transaction_title_pattern(value)
+    concrete_milestone = _has_concrete_canonical_title_milestone(value)
+    speculative_milestone = _has_speculative_canonical_title_milestone(value)
+    milestone_with_named_subject = (
+        concrete_milestone and _has_named_title_subject(value)
+    )
+    return (
+        int(milestone_with_named_subject),
+        int(named_transaction),
+        int(not speculative_milestone),
+        *_evidence_text_quality_key(value),
+    )
+
+
+def _has_concrete_canonical_title_milestone(value: str) -> bool:
+    """Return true only for milestones stated as facts in the headline."""
+
+    for match in _CANONICAL_TITLE_MILESTONE_RE.finditer(value):
+        tail = value[match.end() : match.end() + 16]
+        if _CANONICAL_TITLE_SPECULATIVE_MILESTONE_TAIL_RE.match(tail):
+            continue
+        return True
+    return False
+
+
+def _has_speculative_canonical_title_milestone(value: str) -> bool:
+    return any(
+        _CANONICAL_TITLE_SPECULATIVE_MILESTONE_TAIL_RE.match(
+            value[match.end() : match.end() + 16]
+        )
+        for match in _CANONICAL_TITLE_MILESTONE_RE.finditer(value)
+    )
+
+
+def _canonical_title_member_quality_key(item: NewsItem) -> tuple:
+    """Prefer the freshest same-URL headline, then the strongest same-time title."""
+
+    published_key = _canonical_datetime_sort_key(item.published_at)
+    return (
+        item.published_at is not None,
+        published_key,
+        _canonical_title_quality_key(item.title),
+        _canonical_member_stable_key(item),
+    )
+
+
+def _canonical_fresh_member_quality_key(item: NewsItem) -> tuple:
+    """Keep source and scalar metadata aligned with the freshest URL variant."""
+
+    return (
+        item.published_at is not None,
+        _canonical_datetime_sort_key(item.published_at),
+        _canonical_member_quality_key(item),
+    )
+
+
+def _canonical_datetime_sort_key(value: datetime | None) -> str:
+    if value is None:
+        return ""
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc).isoformat(timespec="microseconds")
+
+
+def _canonical_clean_url_key(value: str) -> tuple[int, int, str, str]:
+    normalized = value.lstrip().lower()
+    return (
+        0 if normalized.startswith("https://") else 1,
+        len(value),
+        value.casefold(),
+        value,
+    )
+
+
+def _has_named_transaction_title_pattern(value: str) -> bool:
+    headline = _without_leading_editorial_tags(value)
+    match = re.match(r"^(?P<subject>[^,，]{2,50})[,，]\s*(?P<body>.+)$", headline)
+    if not match or not _looks_like_named_title_party(match.group("subject")):
+        return False
+    action = _CANONICAL_TITLE_ACTION_RE.search(match.group("body"))
+    if not action:
+        return False
+    # Restrict the target to the opening token before the action.  This avoids
+    # upgrading strategy headlines such as ``미래 성장동력 위해 신사업 인수``
+    # merely because they contain the word ``인수`` later in the sentence.
+    target_prefix = match.group("body")[: action.start()].strip()
+    target_match = re.match(
+        r"^(?:(?:美|英|日|中|獨|佛|加|豪|印)\s*)?"
+        r"[\"'‘’“”]?(?P<target>[가-힣A-Za-z][가-힣A-Za-z0-9&.+㈜_-]{1,39})",
+        target_prefix,
+        flags=re.IGNORECASE,
+    )
+    return bool(
+        target_match
+        and _looks_like_named_title_party(target_match.group("target"))
+    )
+
+
+def _has_named_title_subject(value: str) -> bool:
+    headline = _without_leading_editorial_tags(value)
+    subject = re.split(r"[,，…⋯\s]", headline, maxsplit=1)[0]
+    return _looks_like_named_title_party(subject)
+
+
+def _without_leading_editorial_tags(value: str) -> str:
+    return re.sub(r"^(?:\s*\[[^\]]{1,30}\]\s*)+", "", value).strip()
+
+
+def _looks_like_named_title_party(value: str) -> bool:
+    normalized = re.sub(
+        r"[^가-힣a-z0-9&.+]",
+        "",
+        re.sub(r"^(?:美|英|日|中|獨|佛|加|豪|印)\s*", "", value).lower(),
+    )
+    return (
+        len(normalized) >= 2
+        and normalized not in _GENERIC_TRANSACTION_PARTY_WORDS
+        and bool(re.search(r"[가-힣a-z]", normalized))
+    )
+
+
+def _canonical_member_quality_key(item: NewsItem) -> tuple:
+    origin_priority = {
+        "dart": 4,
+        "direct": 3,
+        "direct_source": 3,
+        "naver_news": 2,
+        "news_search": 1,
+    }
+    published = _canonical_datetime_sort_key(item.published_at)
+    return (
+        origin_priority.get(item.origin, 0),
+        _canonical_title_quality_key(item.title),
+        _evidence_text_quality_key(item.raw_snippet),
+        len(item.metadata),
+        published,
+        _canonical_member_stable_key(item),
+    )
+
+
+def _canonical_member_stable_key(item: NewsItem) -> tuple:
+    return (
+        canonical_article_url_key(item.url),
+        item.url.casefold(),
+        item.url,
+        item.title.casefold(),
+        item.title,
+        item.raw_snippet.casefold(),
+        item.raw_snippet,
+        item.source.casefold(),
+        item.source,
+        item.origin,
+        item.published_at.isoformat() if item.published_at is not None else "",
+        _metadata_value_token(item.metadata),
+    )
+
+
+def _canonical_classifier_input_key(item: NewsItem) -> tuple:
+    return (
+        canonical_article_url_key(item.url),
+        item.origin == "system_error",
+        _canonical_member_stable_key(item),
+    )
 
 
 def _metadata_string_values(item: NewsItem, key: str) -> list[str]:
@@ -579,9 +1061,26 @@ def _build_collection_audit(
     history_candidate_ids: list[str] | None,
     display_event_ids: list[str] | None,
     source_statuses: dict[str, dict],
+    canonical_merge_diagnostics: dict[str, object] | None = None,
 ) -> dict[str, object]:
     recent_raw_ids = {id(item) for item in recent_items}
     classified_by_raw_id = {id(item.item): item for item in classified_items}
+    classified_by_canonical_url = {
+        canonical_article_url_key(item.item.url): item
+        for item in classified_items
+        if item.item.origin != "system_error"
+        and canonical_article_url_key(item.item.url)
+    }
+    canonical_owner_by_url: dict[str, NewsItem] = {}
+    for item in recent_items:
+        canonical_url = canonical_article_url_key(item.url)
+        if item.origin == "system_error" or not canonical_url:
+            continue
+        current = canonical_owner_by_url.get(canonical_url)
+        if current is None or _canonical_member_quality_key(item) > (
+            _canonical_member_quality_key(current)
+        ):
+            canonical_owner_by_url[canonical_url] = item
     relevant_ids = {id(item) for item in relevant_items}
     canonical_ids = {id(item) for item in canonical_items}
 
@@ -589,10 +1088,25 @@ def _build_collection_audit(
     item_outcome_counts: dict[str, int] = {}
     for raw_item in raw_items:
         classified_item = classified_by_raw_id.get(id(raw_item))
+        canonical_url = canonical_article_url_key(raw_item.url)
+        if (
+            classified_item is None
+            and raw_item.origin != "system_error"
+            and canonical_url
+        ):
+            classified_item = classified_by_canonical_url.get(canonical_url)
+        is_preclassification_duplicate = bool(
+            id(raw_item) in recent_raw_ids
+            and raw_item.origin != "system_error"
+            and canonical_url
+            and canonical_owner_by_url.get(canonical_url) is not raw_item
+        )
         if id(raw_item) not in recent_raw_ids:
             outcome = "outside_lookback_window"
         elif classified_item is None:
             outcome = "classification_missing"
+        elif is_preclassification_duplicate:
+            outcome = "canonical_url_duplicate"
         elif id(classified_item) not in relevant_ids:
             outcome = "classifier_irrelevant"
         elif id(classified_item) not in canonical_ids:
@@ -604,7 +1118,7 @@ def _build_collection_audit(
             {
                 "title": raw_item.title,
                 "url": raw_item.url,
-                "canonical_url": canonical_article_url_key(raw_item.url),
+                "canonical_url": canonical_url,
                 "source": raw_item.source,
                 "origin": raw_item.origin,
                 "published_at": (
@@ -690,6 +1204,13 @@ def _build_collection_audit(
         if history_candidate_ids is not None and display_event_ids is not None
         else None
     )
+    merge_diagnostics = canonical_merge_diagnostics or {
+        "input_count": len(recent_items),
+        "output_count": len(classified_items),
+        "duplicates_collapsed": 0,
+        "duplicate_group_count": 0,
+        "duplicate_groups": [],
+    }
     return {
         "schema_version": 1,
         "mode": mode,
@@ -708,6 +1229,12 @@ def _build_collection_audit(
             "recent_after_time_filter": len(recent_items),
             "outside_lookback": len(raw_items) - len(recent_items),
             "classified": len(classified_items),
+            "classification_input_canonical_items": int(
+                merge_diagnostics.get("output_count", len(classified_items))
+            ),
+            "preclassification_canonical_url_duplicates_collapsed": int(
+                merge_diagnostics.get("duplicates_collapsed", 0)
+            ),
             "relevance_passed": len(relevant_items),
             "relevance_excluded": len(classified_items) - len(relevant_items),
             "canonical_relevant": len(canonical_items),
@@ -733,6 +1260,9 @@ def _build_collection_audit(
         "canonical_url_duplicate_groups": preflight_diagnostics.get(
             "canonical_url_duplicate_groups",
             [],
+        ),
+        "preclassification_canonical_url_duplicate_groups": (
+            merge_diagnostics.get("duplicate_groups", [])
         ),
         "items": item_rows,
         "events": event_rows,
@@ -871,6 +1401,19 @@ def _has_core_headline_materiality(item) -> bool:
         "매각 철회",
     )
     if any(term in title for term in milestone_terms):
+        return True
+    if (
+        is_named_business_transfer_transaction(item.item.title)
+        and re.search(
+            r"(?:올해|내년|연내|연말|상반기|하반기).{0,48}"
+            r"(?:사업부|사업부문|특수사업부|영업부문|사업).{0,24}"
+            r"(?:인수|양수|매각|양도)",
+            title,
+        )
+    ):
+        # Keep the pipeline shortlist gate aligned with the renderer's core
+        # policy.  A named operating-unit transfer with a current dated
+        # timetable is concrete even when the headline omits the word 추진.
         return True
     # A signed or completed transaction is independently material.  The broad
     # confirmed stage alone is not enough for live articles: analytical pieces

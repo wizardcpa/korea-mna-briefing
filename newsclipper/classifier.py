@@ -33,12 +33,14 @@ from newsclipper.taxonomy import (
     is_concrete_equity_transaction,
     is_current_completion_with_background_opposition,
     is_material_legal_reform_event,
+    is_named_business_transfer_transaction,
     is_non_deal_transaction_content,
     is_non_control_capital_restructuring,
     is_specific_ipo_event,
     is_specific_minority_equity_event,
     is_specific_startup_funding_event,
     is_tentative_transaction_milestone,
+    is_transaction_action_negated_or_contrasted,
     is_unconfirmed_corporate_governance_action,
 )
 
@@ -1132,6 +1134,7 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
         or _is_editorial_series_without_current_transaction(title)
         or _is_non_enterprise_asset_resale_headline(title)
         or _is_non_transactional_phumneunda_headline(title, text)
+        or is_transaction_action_negated_or_contrasted(title)
     ):
         return DEFAULT_STAGE, []
     if is_specific_startup_funding_event(title, snippet):
@@ -1260,6 +1263,14 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     confirmed_headline_tags = _confirmed_headline_transaction_tags(title)
     if confirmed_headline_tags:
         return "확정 딜/공시", confirmed_headline_tags
+
+    # A bare news headline that reports a named operating-unit transfer does
+    # not prove signing or closing.  It is nevertheless a real M&A process,
+    # including when a quote mark or disclosed amount separates the business
+    # label from the acquisition/sale verb.
+    if is_named_business_transfer_transaction(title):
+        action = "사업 매각" if "매각" in title else "사업 인수"
+        return "진행 중 딜/매각설", [action]
 
     ongoing_matches = _ongoing_transaction_matches(title, snippet)
     if ongoing_matches:
@@ -4818,6 +4829,21 @@ def _is_generation_business_profile_noise(title: str) -> bool:
     lowered = title.lower()
     if not re.search(r"[234]\s*[·ㆍ/]?\s*[234]?세", lowered):
         return False
+    if any(
+        term in lowered
+        for term in (
+            "흡수합병",
+            "합병 결정",
+            "합병 계약",
+            "합병 완료",
+            "주식양수도",
+            "경영권 인수",
+            "경영권 매각",
+            "지분 전량 인수",
+            "지분 전량 매각",
+        )
+    ):
+        return False
     governance_terms = ["승계", "상속", "후계", "지분", "경영권", "지배구조", "계열분리"]
     return not any(term in lowered for term in governance_terms)
 
@@ -4832,6 +4858,10 @@ def _has_event_level_transaction_signal(title: str, text: str) -> bool:
     if _is_named_pre_signing_acquisition_headline(title):
         return True
     if _is_comprehensive_ip_business_acquisition(title, text):
+        return True
+    if is_named_business_transfer_transaction(title):
+        return True
+    if _is_active_sale_deadline_headline(title):
         return True
     if _is_prs_control_transfer_update(title, text):
         return True
@@ -4900,6 +4930,35 @@ def _has_event_level_transaction_signal(title: str, text: str) -> bool:
         return True
     headline_terms = ["인수", "매각", "합병", "공개매수", "경영권", "지분", "입찰", "실사", "우선협상", "m&a"]
     return any(term in lowered_title for term in headline_terms) and _has_strong_transaction_signal(text)
+
+
+def _is_active_sale_deadline_headline(title: str) -> bool:
+    """Keep a named live sale whose current fact is a dated process deadline."""
+
+    headline = re.sub(r"^\[[^\]]+\]\s*", "", title).lower()
+    if "매각" not in headline:
+        return False
+    if not re.search(r"\d{1,2}\s*월\s*\d{1,2}\s*일까지", headline):
+        return False
+    if not any(
+        term in headline
+        for term in (
+            "총력전",
+            "매각 절차",
+            "입찰",
+            "인수자",
+            "원매자",
+            "제출 기한",
+        )
+    ):
+        return False
+    return bool(
+        re.match(
+            r"^[\"'‘’“”]?[가-힣a-z0-9&.+㈜\-]{2,40}(?:에|은|는|이|가)",
+            headline,
+            flags=re.IGNORECASE,
+        )
+    )
 
 
 def _is_prs_control_transfer_update(title: str, text: str) -> bool:

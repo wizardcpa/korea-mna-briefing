@@ -74,6 +74,8 @@ DART_ROLE_ONLY_TERMS = {
     "효력발생일",
     "합병법인",
     "피합병법인",
+    "생년월일또는법인등록번호등",
+    "생년월일또는사업자등록번호등",
 }
 MERGER_ROLE_MARKERS = (
     "합병법인",
@@ -98,6 +100,7 @@ MATERIAL_FIELD_LABELS = {
         "양도주식수",
         "취득주식수",
         "처분주식수",
+        "양수도주식수",
         "주식수",
     ),
     "holding_ratio": (
@@ -278,6 +281,15 @@ def extract_dart_transaction_detail(
         role_values=role_values,
     ):
         result["internal_reorganization"] = True
+    if _is_non_mna_self_share_action(
+        document,
+        report_name=report_name,
+    ):
+        # Keep the filing available to audit/JSON outputs, but let public
+        # delivery fail closed.  An issuer buying treasury shares for
+        # cancellation or compensation is a capital-management action, not a
+        # change-of-control transaction merely because the form says 공개매수.
+        result["non_mna_corporate_action"] = True
     if material_fields:
         result["transaction_material_fields"] = material_fields
     return result
@@ -299,6 +311,55 @@ def should_enrich_dart_report(report_name: str) -> bool:
             "주식양수도",
             "최대주주변경",
             "공개매수",
+        )
+    )
+
+
+def _is_non_mna_self_share_action(
+    document: str,
+    *,
+    report_name: str,
+) -> bool:
+    """Identify issuer treasury-share actions that do not transfer control."""
+
+    report = _normalize_label(report_name)
+    if "공개매수" not in report:
+        return False
+    text = _normalize_label(_clean_html(document))
+    has_self_share = any(
+        term in text
+        for term in (
+            "자기주식",
+            "자사주",
+            "발행회사의자기주식",
+            "회사가자기주식을",
+        )
+    )
+    if not has_self_share:
+        return False
+    has_control_transaction = any(
+        term in text
+        for term in (
+            "경영권확보",
+            "경영권인수",
+            "최대주주변경",
+            "지배권확보",
+            "자진상장폐지",
+            "상장폐지목적",
+        )
+    )
+    if has_control_transaction:
+        return False
+    return any(
+        term in text
+        for term in (
+            "소각",
+            "주주환원",
+            "임직원보상",
+            "성과보상",
+            "주식매수선택권",
+            "우리사주",
+            "자기주식취득",
         )
     )
 
@@ -485,11 +546,17 @@ def _is_dart_schema_label(normalized: str) -> bool:
         return True
     return bool(
         re.fullmatch(
-            r"(?:양수|양도|취득|처분)(?:예정)?주식수(?:주)?"
+            r"(?:양수도|양수|양도|취득|처분)(?:예정)?주식수(?:주)?"
             r"|(?:양수|양도|취득|처분|거래)(?:금액|가액|대금)",
             normalized,
         )
     )
+
+
+def is_dart_schema_label_value(value: object) -> bool:
+    """Return whether an arbitrary parsed value is a DART field label."""
+
+    return _is_dart_schema_label(_normalize_label(str(value or "")))
 
 
 def _is_company_field_boundary(value: str) -> bool:

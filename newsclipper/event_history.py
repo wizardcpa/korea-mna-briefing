@@ -12,7 +12,9 @@ from urllib.parse import urlsplit, urlunsplit
 from newsclipper.amounts import (
     canonical_korean_won_amount,
     iter_korean_won_amounts,
+    parse_korean_won_amount,
 )
+from newsclipper.dart_details import is_dart_schema_label_value
 from newsclipper.entity_identity import legacy_acronym_event_ids
 from newsclipper.event_semantics import (
     has_confirmed_regulatory_approval,
@@ -108,6 +110,23 @@ MNA_PROCESS_PHASE_RANK = {
 # observed, record_sent_events carries the original first/last-sent history
 # forward without making the old parser output authoritative again.
 LEGACY_EVENT_IDS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
+    "event:alias:kdb생명|acquisition": (
+        # Before the curated KDB sale alias became authoritative, an explicit
+        # Korea Investment Financial Holdings buyer/target pair produced a
+        # separate bilateral ID.  Carry its sent baseline forward so the
+        # canonical alias does not resend the same preferred-bidder event.
+        "event:deal:kdb생명|한국투자금융지주|acquisition",
+        "event:deal:kdb생명|한국금융지주|acquisition",
+        "event:deal:kdb생명|한투금융|acquisition",
+    ),
+    "event:deal:kat|한국카본|merger": (
+        # The Aug. 17 한국카본 DART batch incorrectly collapsed four separate
+        # merger filings under 립스 even though the delivered facts also named
+        # 한국항공기술케이에이티.  Compatibility is receipt- and party-gated in
+        # _legacy_event_mapping_is_compatible; a genuine 립스 merger must not
+        # become a general alias for KAT.
+        "event:deal:립스|한국카본|merger",
+    ),
     "event:ownership-transfer:ea": (
         "event:deal:ea|컨소시엄에|acquisition",
     ),
@@ -624,6 +643,10 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         if (
             current_state == "ongoing"
             and "우선협상대상자 선정" in classified.tags
+            and _preferred_bidder_tag_applies_to_event(
+                event_id,
+                classified,
+            )
         ):
             # The headline can say only ``새 주인`` while a scoped current
             # evidence sentence names the actual milestone.  The classifier
@@ -1056,6 +1079,52 @@ def _reconcile_current_event_facts(
     return reconciled
 
 
+def _preferred_bidder_tag_applies_to_event(
+    event_id: str,
+    classified: ClassifiedItem,
+) -> bool:
+    """Keep a classifier milestone scoped to the event named by the card.
+
+    A multi-target insurance roundup can correctly infer that KDB Life has a
+    preferred bidder while its issue key points at Lotte Insurance.  Promoting
+    that article-level tag without checking the target writes KDB's milestone
+    into Lotte's history and creates a false daily update.
+    """
+
+    alias_subjects = {
+        "alias:kdb생명|acquisition": ("kdb생명",),
+        "alias:롯데손보매각|acquisition": ("롯데손보", "롯데손해보험"),
+    }
+    subjects = alias_subjects.get(event_id)
+    if not subjects:
+        return True
+
+    roles = classified.item.metadata.get("transaction_party_roles")
+    if isinstance(roles, dict):
+        raw_targets = roles.get("target") or []
+        if isinstance(raw_targets, str):
+            raw_targets = [raw_targets]
+        targets = {
+            _normalize_material_text(str(value))
+            for value in raw_targets
+            if str(value).strip()
+        }
+        if targets:
+            return any(
+                subject in target
+                for subject in subjects
+                for target in targets
+            )
+
+    headline = _normalize_material_text(classified.item.title)
+    milestone = r"(?:우선협상대상자|우협|새주인|찜)"
+    return any(
+        re.search(rf"{re.escape(subject)}.{{0,24}}{milestone}", headline)
+        or re.search(rf"{milestone}.{{0,24}}{re.escape(subject)}", headline)
+        for subject in subjects
+    )
+
+
 def history_event_id(cluster: IssueCluster) -> str:
     """Return a conservative cross-day identity.
 
@@ -1320,7 +1389,14 @@ def _matching_previous_entries(
     exact = events.get(event_id)
     if isinstance(exact, dict) and _entry_is_recent(exact, current_time):
         matching_ids.add(event_id)
-    matching_ids.update(LEGACY_EVENT_IDS_BY_CURRENT_ID.get(event_id, ()))
+    for legacy_id in LEGACY_EVENT_IDS_BY_CURRENT_ID.get(event_id, ()):
+        legacy_entry = events.get(legacy_id)
+        if isinstance(legacy_entry, dict) and _legacy_event_mapping_is_compatible(
+            event_id,
+            legacy_id,
+            legacy_entry,
+        ):
+            matching_ids.add(legacy_id)
     matching_ids.update(legacy_acronym_event_ids(event_id))
     for value in url_hashes:
         matching_ids.update(event_ids_by_url_hash.get(value, set()))
@@ -2492,6 +2568,8 @@ def _dart_structured_material_facts(classified: ClassifiedItem) -> set[str]:
             elif role_values not in (None, ""):
                 parties.append(role_values)
     for party in parties:
+        if is_dart_schema_label_value(party):
+            continue
         normalized = _normalize_material_text(str(party))
         if normalized:
             facts.add(f"party:{normalized}")
@@ -2732,6 +2810,24 @@ def _material_additions(current: set[str], previous: set[str]) -> set[str]:
     if not additions:
         return set()
 
+    previous_prices = {
+        fact for fact in previous if fact.startswith("price:")
+    }
+    if previous_prices:
+        additions = {
+            fact
+            for fact in additions
+            if not (
+                fact.startswith("price:")
+                and any(
+                    price_facts_are_currency_equivalent(fact, prior)
+                    for prior in previous_prices
+                )
+            )
+        }
+        if not additions:
+            return set()
+
     phase_rank = {"stage:ongoing": 1, "stage:confirmed": 2}
     previous_phase = max((phase_rank.get(value, 0) for value in previous), default=0)
     ipo_phase_rank = {
@@ -2779,6 +2875,89 @@ def _material_additions(current: set[str], previous: set[str]) -> set[str]:
             continue
         material.add(fact)
     return material
+
+
+def price_facts_are_currency_equivalent(left: str, right: str) -> bool:
+    """Return whether two price facts are plausible FX representations.
+
+    Korean coverage commonly republishes a USD deal value as a won conversion
+    on the same day.  The conversion is not a new commercial term.  Broad,
+    currency-specific sanity bands avoid depending on a live FX service while
+    still rejecting unrelated amounts whose implied exchange rate is absurd.
+    """
+
+    if left == right or not (
+        left.startswith("price:") and right.startswith("price:")
+    ):
+        return left == right
+
+    left_value = left.removeprefix("price:").replace(",", "")
+    right_value = right.removeprefix("price:").replace(",", "")
+    left_won = parse_korean_won_amount(left_value)
+    right_won = parse_korean_won_amount(right_value)
+    if (left_won is None) == (right_won is None):
+        return False
+
+    won_eok = left_won if left_won is not None else right_won
+    foreign_text = right_value if left_won is not None else left_value
+    match = re.fullmatch(
+        r"(?P<number>\d+(?:\.\d+)?)"
+        r"(?P<unit>조|억|만)?"
+        r"(?P<currency>달러|유로|엔|위안|파운드)",
+        foreign_text,
+        flags=re.IGNORECASE,
+    )
+    if not match or won_eok is None:
+        return False
+    unit_multiplier = {
+        "": 1.0,
+        "만": 10_000.0,
+        "억": 100_000_000.0,
+        "조": 1_000_000_000_000.0,
+    }
+    foreign_value = float(match.group("number")) * unit_multiplier[
+        match.group("unit") or ""
+    ]
+    if foreign_value <= 0:
+        return False
+    implied_rate = float(won_eok) * 100_000_000.0 / foreign_value
+    rate_bands = {
+        "달러": (900.0, 2_000.0),
+        "유로": (1_000.0, 2_500.0),
+        "엔": (5.0, 20.0),
+        "위안": (100.0, 350.0),
+        "파운드": (1_200.0, 3_000.0),
+    }
+    lower, upper = rate_bands[match.group("currency").lower()]
+    return lower <= implied_rate <= upper
+
+
+def _legacy_event_mapping_is_compatible(
+    current_id: str,
+    legacy_id: str,
+    entry: dict[str, Any],
+) -> bool:
+    """Gate one malformed historical ID that must not become a broad alias."""
+
+    kat_current = "event:deal:kat|한국카본|merger"
+    collapsed_legacy = "event:deal:립스|한국카본|merger"
+    if (current_id, legacy_id) != (kat_current, collapsed_legacy):
+        return True
+
+    facts = {
+        str(value)
+        for key in ("facts", "observed_facts")
+        for value in (entry.get(key) or [])
+    }
+    family_keys = {
+        str(value)
+        for key in ("family_keys", "observed_family_keys")
+        for value in (entry.get(key) or [])
+    }
+    return (
+        {"party:한국카본", "party:한국항공기술케이에이티"}.issubset(facts)
+        and "dart:receipt:00159795:20260814002642" in family_keys
+    )
 
 
 def _is_material_update_fact(fact: str) -> bool:
@@ -3087,6 +3266,7 @@ def _amount_has_closer_background_financial_context(
         r"(?:블라인드)?펀드(?:\s*결성|\s*규모|\s*클로징)?|"
         r"\d+호\s*펀드|재무\s*벽|재무\s*부담|자금\s*부담|장기\s*자금|"
         r"보유\s*지분\s*가치|매출(?:액)?|영업\s*이익|순이익|"
+        r"쏟은\s*돈|누적\s*투입(?:액|금액|자금)?|누적\s*투자(?:액|금액|자금)?|"
         r"시가\s*총액|총\s*자산|"
         r"자산(?!운용|신탁|관리)(?=\s|$)(?:\s*(?:규모|가치))?|부채\s*총액|"
         r"과징금|벌금|손실|(?:누적|총|연간|시장|플랫폼)\s*거래액|"

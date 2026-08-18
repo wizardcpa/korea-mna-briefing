@@ -27,7 +27,9 @@ from newsclipper.event_history import (
     cluster_event_aliases,
     history_event_id,
     material_event_facts,
+    price_facts_are_currency_equivalent,
 )
+from newsclipper.dart_details import is_dart_schema_label_value
 from newsclipper.issues import (
     IssueCluster,
     canonical_company_name,
@@ -64,6 +66,7 @@ from newsclipper.taxonomy import (
     effective_geography,
     effective_story_role,
     is_hypothetical_regulatory_analysis,
+    is_material_legal_reform_event,
     is_material_legal_reform_impact,
     is_tentative_transaction_milestone,
 )
@@ -312,6 +315,7 @@ TELEGRAM_COMPANY_NOISE_TOKENS = GENERIC_COMPANY_TOKENS | {
     "이후에도",
     "지배주주가",
     "양수도주식수",
+    "생년월일또는법인등록번호등",
     "구성과",
     "매각하면서도",
     "내역",
@@ -1248,6 +1252,21 @@ def _telegram_material_update_extra(
         return None
     primary_facts = _telegram_visible_item_facts(primary)
     desired = desired_delta.difference(primary_facts)
+    primary_prices = {
+        fact for fact in primary_facts if fact.startswith("price:")
+    }
+    if primary_prices:
+        desired = {
+            fact
+            for fact in desired
+            if not (
+                fact.startswith("price:")
+                and any(
+                    price_facts_are_currency_equivalent(fact, primary_price)
+                    for primary_price in primary_prices
+                )
+            )
+        }
     if not desired:
         return None
     ranked: list[
@@ -1852,13 +1871,21 @@ def filter_telegram_delivery_clusters(
     retained_ids: set[int] = set()
     foreign_candidates: list[tuple[float, IssueCluster]] = []
     for cluster in clusters:
-        if _is_low_value_dart_cluster(cluster):
+        if (
+            _is_low_value_dart_cluster(cluster)
+            or _is_non_mna_self_share_dart_cluster(cluster)
+        ):
             continue
         primary = _cluster_primary_item(cluster)
         if not _has_explicit_taxonomy(primary):
             retained_ids.add(id(cluster))
             continue
         event_type = effective_event_type(primary)
+        if (
+            event_type == EVENT_GOVERNANCE
+            and not _is_public_governance_cluster(cluster)
+        ):
+            continue
         if event_type not in {EVENT_MNA, EVENT_MINORITY_EQUITY}:
             retained_ids.add(id(cluster))
             continue
@@ -1887,6 +1914,78 @@ def filter_telegram_delivery_clusters(
         for cluster in clusters
         if id(cluster) in selected_foreign_ids or id(cluster) in retained_ids
     ]
+
+
+def _is_public_governance_cluster(cluster: IssueCluster) -> bool:
+    """Require a current named action or a concrete legal milestone."""
+
+    if any(
+        is_material_legal_reform_event(
+            item.item.title,
+            item.item.raw_snippet,
+        )
+        for item in cluster.items
+    ):
+        return True
+    if any(_has_named_current_governance_action(item) for item in cluster.items):
+        return True
+
+    event_id = history_event_id(cluster)
+    facts = material_event_facts(cluster)
+    if event_id.startswith("event:article:") and facts.issubset(
+        {"status:observed"}
+    ):
+        return False
+    # A thematic succession/governance label is not, by itself, a reader-
+    # facing event.  Fail closed even when an extractor happened to form a
+    # non-article ID from a prose fragment.
+    return False
+
+
+def _has_named_current_governance_action(item: ClassifiedItem) -> bool:
+    title = re.sub(r"^(?:\[[^\]]+\]\s*)+", "", item.item.title).strip()
+    subject = re.match(
+        r"^[\"'‘’“”]?(?P<subject>[^,，…]{2,45})[,，]",
+        title,
+    )
+    if not subject:
+        return False
+    subject_text = subject.group("subject").strip(" \"'‘’“”")
+    if subject_text in {
+        "업계",
+        "재계",
+        "금융권",
+        "중소기업",
+        "중견기업",
+        "후계자 없어 폐업 고려",
+    }:
+        return False
+    action_patterns = (
+        r"(?:지분|주식).{0,24}(?:증여|상속|매각|처분|취득|소각)",
+        r"(?:증여|상속).{0,24}(?:지분|주식)",
+        r"최대주주.{0,16}(?:변경|교체)",
+        r"(?:지주사|지주회사).{0,20}(?:전환|설립|출범)",
+        r"지배구조.{0,20}(?:개편|재편).{0,12}(?:속도|추진|착수|결정)",
+        r"계열\s*분리.{0,16}(?:결정|완료|승인)",
+        r"주주제안.{0,16}(?:제출|가결|통과|철회)",
+        r"(?:행동주의|주주행동|주주가치).{0,30}"
+        r"(?:요구|캠페인\s*개시|서한|제안|착수)",
+        r"(?:대표이사|회장|이사회\s*의장).{0,16}(?:선임|해임|교체)",
+    )
+    return any(
+        re.search(pattern, title, flags=re.IGNORECASE)
+        for pattern in action_patterns
+    )
+
+
+def _is_non_mna_self_share_dart_cluster(cluster: IssueCluster) -> bool:
+    dart_items = [item for item in cluster.items if item.item.origin == "dart"]
+    if not dart_items or len(dart_items) != len(cluster.items):
+        return False
+    return all(
+        item.item.metadata.get("non_mna_corporate_action") is True
+        for item in dart_items
+    )
 
 
 def _top_issue_clusters(top_items: list[ClassifiedItem], all_clusters: list[IssueCluster]) -> list[IssueCluster]:
@@ -1922,6 +2021,8 @@ def _is_concrete_domestic_core_cluster(cluster: IssueCluster) -> bool:
     current_milestone = re.compile(
         r"(?:우선협상대상자|우협|본입찰|예비입찰|실사\s*(?:착수|돌입)|"
         r"본계약|주식양수도계약|거래\s*종결|인수\s*완료|"
+        r"(?:올해|내년|연내|연말|상반기|하반기).{0,36}"
+        r"(?:사업부|사업부문|특수사업부|부문).{0,20}(?:인수|양수)|"
         r"(?:인수|매각|합병).{0,16}(?:추진|검토|착수|시동|재개|재추진|"
         r"재매각|협상|선정|합의|결정|체결|완료|연기|변경)|"
         r"(?:인수전|매각\s*일정|새\s*주인))",
@@ -1982,12 +2083,28 @@ def _dart_cluster_has_distinct_counterparty(cluster: IssueCluster) -> bool:
                 elif values not in (None, ""):
                     parties.append(values)
         if any(
-            (party := canonical_company_name(str(value)))
+            (party := _valid_dart_party_name(value))
             and (not issuer or party != issuer)
             for value in parties
         ):
             return True
     return False
+
+
+def _valid_dart_party_name(value: object) -> str:
+    if is_dart_schema_label_value(value):
+        return ""
+    party = canonical_company_name(str(value))
+    if party in {
+        "공개매수",
+        "공개매수신고서",
+        "공개매수설명서",
+        "거래상대방",
+        "대상회사",
+        "발행회사",
+    }:
+        return ""
+    return party
 
 
 def _select_telegram_clusters(
@@ -2046,7 +2163,7 @@ def _is_low_value_dart_correction(
 ) -> bool:
     """Keep correction filings only when the current run found a material delta."""
 
-    if briefing.display_event_ids is None or not briefing.event_fact_deltas:
+    if briefing.display_event_ids is None:
         return False
     if not any(
         item.item.origin == "dart"
@@ -2055,11 +2172,6 @@ def _is_low_value_dart_correction(
     ):
         return False
 
-    material_delta_prefixes = (
-        "deal-field:",
-        "price:",
-        "stake-ratio:",
-    )
     material_statuses = {
         "status:completed",
         "status:contract",
@@ -2067,10 +2179,30 @@ def _is_low_value_dart_correction(
         "status:regulatory-approved",
     }
     deltas = set(briefing.event_fact_deltas.get(history_event_id(cluster), []))
-    return not (
-        deltas.intersection(material_statuses)
-        or any(value.startswith(material_delta_prefixes) for value in deltas)
+    visible_deltas = {
+        value
+        for value in deltas
+        if not value.startswith("party:")
+        or bool(_valid_dart_party_name(value.removeprefix("party:")))
+    }
+    non_party_deltas = {
+        value for value in visible_deltas if not value.startswith("party:")
+    }
+    displayable_delta = bool(
+        non_party_deltas.intersection(material_statuses)
+        or any(
+            value.startswith(("price:", "stake-ratio:"))
+            for value in non_party_deltas
+        )
+        # Party facts are validated separately below.  Passing an issuer-only
+        # party fact through the generic labeler incorrectly renders
+        # ``거래상대방 변경`` for schema-only new corrections.
+        or _telegram_dart_change_labels(non_party_deltas)
         or _dart_correction_has_counterparty_delta(cluster, deltas)
+    )
+    return not (
+        _dart_cluster_has_distinct_counterparty(cluster)
+        or displayable_delta
     )
 
 
@@ -2079,7 +2211,7 @@ def _dart_correction_has_counterparty_delta(
     deltas: set[str],
 ) -> bool:
     changed_parties = {
-        canonical_company_name(value.removeprefix("party:"))
+        _valid_dart_party_name(value.removeprefix("party:"))
         for value in deltas
         if value.startswith("party:")
     } - {""}
@@ -3336,6 +3468,7 @@ def _amount_context_is_background_metric(
         r"(?:총\s*자산|자산(?!운용|신탁|관리)(?=\s|$)|자산\s*규모|"
         r"운용\s*자산|영업\s*손실|영업\s*이익|"
         r"순\s*손실|순\s*이익|매출(?:액)?|(?:누적|총|연간|시장|플랫폼)\s*거래액|"
+        r"쏟은\s*돈|누적\s*투입(?:액|금액|자금)?|누적\s*투자(?:액|금액|자금)?|"
         r"거래\s*플랫폼|gmv|선수.{0,8}영입|초호화\s*영입|영입\s*예산|이적료)",
         flags=re.IGNORECASE,
     )
@@ -3907,6 +4040,12 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
         and "우선협상대상자 선정" in item.tags
     ):
         return "우선협상대상자 선정"
+    if re.search(
+        r"(?:매각.{0,14}(?:일정|기한).{0,12}(?:연기|미뤄|순연)|"
+        r"(?:일정|기한).{0,12}(?:연기|미뤄|순연).{0,14}매각)",
+        title,
+    ):
+        return "매각 일정 연기"
     if "협상" in title and any(
         term in title for term in ("연장", "재연장", "지연", "연기")
     ):
@@ -3968,6 +4107,16 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
         term in title for term in ("다시 속도", "속도 낸", "속도낸", "절차 재개")
     ):
         return "매각 추진"
+    if (
+        item.deal_status == "announced"
+        and effective_geography(item) == GEO_FOREIGN
+    ):
+        if "인수" in title:
+            return "인수 보도"
+        if "매각" in title:
+            return "매각 보도"
+        if "합병" in title:
+            return "합병 보도"
     status_terms = [
         ("무산·철회", ["무산", "불발", "철회", "취소", "결렬", "중단", "몰취"]),
         (

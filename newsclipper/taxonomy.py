@@ -365,6 +365,8 @@ KOREAN_PARTY_TERMS = (
     "코스닥",
 )
 FOREIGN_ACTOR_TERMS = (
+    "알리바바",
+    "alibaba",
     "블랙스톤",
     "blackstone",
     "칼라일",
@@ -1109,6 +1111,10 @@ def infer_control_effect(text: str) -> str:
         return CONTROL_NON_CONTROL
     if _is_internal_reorganization(compact):
         return CONTROL_INTERNAL_REORGANIZATION
+    if _has_positive_minority_investment_after_negated_takeover(compact):
+        return CONTROL_NON_CONTROL
+    if is_named_business_transfer_transaction(compact):
+        return CONTROL_BUSINESS_TRANSFER
     if _is_explicit_takeover_denial_strategic_investment(compact):
         return CONTROL_NON_CONTROL
     if any(term in compact for term in JOINT_CONTROL_TERMS):
@@ -1156,6 +1162,117 @@ def infer_control_effect(text: str) -> str:
     if any(term in compact for term in NO_CONTROL_TERMS):
         return CONTROL_NON_CONTROL
     return CONTROL_UNKNOWN
+
+
+def _has_positive_minority_investment_after_negated_takeover(text: str) -> bool:
+    compact = _compact(text)
+    return bool(
+        re.search(
+            r"(?:경영권\s*)?인수\s*(?:아닌|아니라|대신|없이)"
+            r".{0,30}(?:지분(?:율)?\s*(?:약\s*)?\d{1,3}(?:\.\d+)?\s*%"
+            r"|\d{1,3}(?:\.\d+)?\s*%\s*(?:의\s*)?지분)"
+            r".{0,24}(?:전략적\s*투자|지분\s*투자|소수\s*지분\s*(?:취득|투자))",
+            compact,
+            flags=re.IGNORECASE,
+        )
+    )
+
+
+def is_transaction_action_negated_or_contrasted(title: str) -> bool:
+    """Return true when every headline transaction verb is locally rejected.
+
+    A bare keyword check mistakes contrastive strategy headlines such as
+    ``사업 인수 검토 없이 자체 개발`` and ``사업 매각 대신 투자 확대``
+    for live transactions.  Scope the rejection to the words immediately
+    following each action and require *all* transaction actions in the title
+    to be rejected, so ``매각 아닌 합병 추진`` can still describe a deal.
+
+    This deliberately does not treat ordinary company denials such as
+    ``인수 계획 없다`` as non-events.  Those remain useful rumor/response
+    coverage under the existing denial policy.
+    """
+
+    headline = _compact(title)
+    actions = list(
+        re.finditer(
+            r"(?:영업\s*양수|영업\s*양도|사업\s*양수|사업\s*양도|인수|매각|합병)",
+            headline,
+            flags=re.IGNORECASE,
+        )
+    )
+    if not actions:
+        return False
+
+    # ``경영권 인수 아닌 지분 20% 전략적 투자`` rejects a takeover but
+    # positively states a concrete minority investment. Let the existing
+    # minority-equity taxonomy handle it instead of erasing the whole title.
+    if _has_positive_minority_investment_after_negated_takeover(headline):
+        return False
+
+    local_contrast = re.compile(
+        r"^\s*(?:(?:추진|검토|계획)(?:가|는|도)?\s*)?"
+        r"(?:없이|아닌|아니라|대신|하지\s*않고|안\s*하고|않고)",
+        flags=re.IGNORECASE,
+    )
+    return all(
+        local_contrast.match(headline[action.end() : action.end() + 24])
+        for action in actions
+    )
+
+
+def is_named_business_transfer_transaction(title: str) -> bool:
+    """Recognize a named company buying or selling an operating unit.
+
+    Search headlines often insert a business description, a quote mark, or a
+    disclosed amount between ``사업부`` and the transaction verb.  The plain
+    phrase table therefore misses reports such as ``게임 사업부 15억달러에
+    매각`` and ``자율이동로봇 사업 인수``.  Keep this title-led and require a
+    named subject before a comma so generic strategy commentary stays out.
+    """
+
+    headline = _compact(title)
+    if is_transaction_action_negated_or_contrasted(headline):
+        return False
+    if not re.match(
+        r"^(?:(?:美|英|日|中|獨|佛|加|豪|印)\s*)?"
+        r"[^,，]{2,60}\s*[,，]",
+        headline,
+    ):
+        return False
+    subject, remainder = re.split(r"[,，]", headline, maxsplit=1)
+    subject = re.sub(
+        r"^(?:美|英|日|中|獨|佛|加|豪|印)\s*",
+        "",
+        subject,
+    ).strip(" \"'‘’“”")
+    if subject in {
+        "업계",
+        "산업",
+        "시장",
+        "기업들",
+        "회사들",
+        "금융권",
+        "외식업계",
+        "사모펀드",
+    }:
+        return False
+    business_unit = (
+        r"(?:[가-힣a-z0-9&.+\-]{1,30}\s+){0,3}"
+        r"(?:사업부문|사업부|영업부문|사업)"
+    )
+    amount = (
+        r"(?:\d[\d,.]*\s*(?:조|억|만)?\s*"
+        r"(?:원|달러|usd|유로|eur|파운드|gbp)?\s*(?:에|으로)?\s*)?"
+    )
+    return bool(
+        re.search(
+            rf"{business_unit}[\"'’”]?\s*{amount}"
+            r"(?:인수|매각)(?:\s*(?:추진|검토|협상|예정|계획))?"
+            r"(?=$|[\s.…,:;!?\"'’”\[])",
+            remainder,
+            flags=re.IGNORECASE,
+        )
+    )
 
 
 def _ownership_percentages(text: str) -> list[float]:
@@ -1227,7 +1344,7 @@ def _is_explicit_takeover_denial_strategic_investment(text: str) -> bool:
     has_takeover_denial = bool(
         re.search(
             r"(?:경영권\s*)?인수.{0,8}?"
-            r"(?:안냐|아냐|아니다|아니야|아닌\s+것|아니라고)",
+            r"(?:안냐|아냐|아니다|아니야|아닌(?:\s+것)?|아니라고)",
             compact,
         )
     )
@@ -2518,6 +2635,8 @@ def _is_bilateral_strategic_equity_event(
 def is_non_deal_transaction_content(title: str, snippet: str = "") -> bool:
     headline = _compact(title)
     text = _compact(f"{title} {snippet}")
+    if is_transaction_action_negated_or_contrasted(headline):
+        return True
     if _is_ipo_secondary_share_sale(headline, text):
         return True
     if _is_standalone_ip_asset_purchase(headline, text):
@@ -3047,6 +3166,32 @@ def _is_market_or_strategy_analysis(title: str, text: str) -> bool:
     if _is_ipo_secondary_share_sale(title, text):
         return True
     has_concrete_current_fact = _has_concrete_current_transaction_fact(title)
+    if (
+        "매각법" in title
+        and any(term in title for term in ("이상한", "feat.", "feat "))
+        and not has_concrete_current_fact
+    ):
+        return True
+    if (
+        "[지배구조 톺아보기]" in title
+        and not has_concrete_current_fact
+    ):
+        return True
+    if (
+        "사업승계" in title
+        and any(
+            term in title
+            for term in (
+                "후계자 없어",
+                "폐업 고려",
+                "제3자 길",
+                "중소기업",
+                "中企",
+            )
+        )
+        and not has_concrete_current_fact
+    ):
+        return True
     if _is_post_sale_operating_analysis(title):
         return True
     if _is_multi_deal_market_roundup(title) and not has_concrete_current_fact:
@@ -3410,9 +3555,34 @@ def _is_multi_deal_market_roundup(title: str) -> bool:
         "외국계 pef",
         "사모펀드",
     )
-    return any(term in headline for term in roundup_phrases) and any(
+    if any(term in headline for term in roundup_phrases) and any(
         term in headline for term in market_scopes
+    ):
+        return True
+
+    insurance_deals = {
+        name
+        for name in (
+            "kdb생명",
+            "카디프생명",
+            "롯데손보",
+            "롯데손해보험",
+            "예별손보",
+        )
+        if name in headline
+    }
+    knock_on_frame = any(
+        term in headline
+        for term in (
+            "우리는 어쩌나",
+            "매각 빨",
+            "매각 속도",
+            "매각 영향",
+            "다음 타자",
+            "시장 재편",
+        )
     )
+    return len(insurance_deals) >= 2 and knock_on_frame
 
 
 def _is_cooperation_main_clause_with_background_deal(title: str) -> bool:
