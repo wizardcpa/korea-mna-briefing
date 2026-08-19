@@ -1,0 +1,164 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-08-20:32311378235",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-08-20",
+  "generated_at": "2026-08-19T23:12:53.949593+00:00",
+  "sent_at": "2026-08-19T23:13:46+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "32311378235",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "16c9d2aa3e8129c3b450d7d6f37b10dd91e9be61",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/32311378235"
+  },
+  "artifact": {
+    "name": "ma-briefing-32311378235",
+    "telegram_path": "2026-08-20/telegram.txt",
+    "briefing_json_path": "2026-08-20/briefing.json"
+  },
+  "source_message": {
+    "sha256": "41f98eb2f17e16be151a70760800623f474add96e9e124130550d2099e077956",
+    "utf8_bytes": 5662,
+    "visible_utf16_length": 1722
+  },
+  "briefing": {
+    "card_count": 19,
+    "event_ids": [
+      "event:alias:대구백화점매각|acquisition",
+      "event:ownership-transfer:미아점",
+      "event:alias:베노티앤알최대주주변경|control-transfer",
+      "event:article:78a5eb8c8dcea462b5ae0a6c",
+      "event:alias:kdb생명|acquisition",
+      "event:ownership-transfer:돌리",
+      "event:ownership-transfer:플랙트",
+      "event:article:8c858affcf3244083ea1f926",
+      "event:deal:손잡고|하나은행|acquisition",
+      "event:deal:비투엔|스트레지1호조합외5인|acquisition",
+      "event:ownership-transfer:파인디앤씨",
+      "event:deal:sjg세종|거래대상회사|merger",
+      "event:article:6f38e78e46e2c06489e96fff",
+      "event:article:ccf26b5c3095641c100d7f35",
+      "event:alias:kai인수전|acquisition",
+      "event:deal:모빌로보틱스|코윈테크|strategic-stake",
+      "event:capital-market:어피닛:ipo",
+      "event:funding:ihw:round:series-a",
+      "event:funding:전남광주특별시:amount:krw:400억"
+    ],
+    "delivered_event_facts": {
+      "event:alias:대구백화점매각|acquisition": [
+        "control:control_transfer",
+        "price:70억원",
+        "status:failed"
+      ],
+      "event:ownership-transfer:미아점": [
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "event:alias:베노티앤알최대주주변경|control-transfer": [
+        "control:control_transfer",
+        "stage:confirmed"
+      ],
+      "event:article:78a5eb8c8dcea462b5ae0a6c": [
+        "stage:confirmed"
+      ],
+      "event:alias:kdb생명|acquisition": [
+        "price:6000억원",
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:돌리": [
+        "control:control_transfer",
+        "party:하나투어",
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:플랙트": [
+        "control:control_transfer",
+        "price:15억유로",
+        "price:2400억원",
+        "stage:confirmed"
+      ],
+      "event:article:8c858affcf3244083ea1f926": [
+        "control:control_transfer",
+        "party:현대차",
+        "stage:confirmed"
+      ],
+      "event:deal:손잡고|하나은행|acquisition": [
+        "control:non_control",
+        "stage:ongoing"
+      ],
+      "event:deal:비투엔|스트레지1호조합외5인|acquisition": [
+        "condition:control-transfer",
+        "control:control_transfer",
+        "deal-field:holding-ratio:12b8c0944c94778c6c98",
+        "deal-field:transaction-amount:01f52346af4e047904ed",
+        "filing:share-transfer-contract",
+        "party:비투엔",
+        "party:스트레지1호조합외5인",
+        "party:엑스트윈스1호조합외2인",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:ownership-transfer:파인디앤씨": [
+        "party:파인디앤씨",
+        "stage:confirmed",
+        "status:tender-offer"
+      ],
+      "event:deal:sjg세종|거래대상회사|merger": [
+        "filing:merger-decision",
+        "party:sjg세종",
+        "party:거래대상회사",
+        "party:에스제이지세종",
+        "party:에스제이지중앙연구소",
+        "stage:confirmed"
+      ],
+      "event:article:6f38e78e46e2c06489e96fff": [
+        "filing:share-acquisition",
+        "party:씨엑스아이",
+        "stage:confirmed"
+      ],
+      "event:article:ccf26b5c3095641c100d7f35": [
+        "stage:confirmed",
+        "status:regulatory-approved"
+      ],
+      "event:alias:kai인수전|acquisition": [
+        "control:non_control"
+      ],
+      "event:deal:모빌로보틱스|코윈테크|strategic-stake": [
+        "status:observed"
+      ],
+      "event:capital-market:어피닛:ipo": [
+        "status:ipo-applied"
+      ],
+      "event:funding:ihw:round:series-a": [
+        "amount:krw:120억",
+        "amount:krw:520억",
+        "round:series-a"
+      ],
+      "event:funding:전남광주특별시:amount:krw:400억": [
+        "amount:krw:400억"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 146,
+        "telegram_sent_at": "2026-08-19T23:13:46+00:00",
+        "sha256": "41f98eb2f17e16be151a70760800623f474add96e9e124130550d2099e077956",
+        "utf8_bytes": 5662,
+        "visible_utf16_length": 1722,
+        "text": "M&amp;A 브리핑 · 2026.08.20 08:10 기준\n\n<b>[국내 M&amp;A 핵심]</b>\n1. [업데이트·무산·철회] 대구백화점 지분거래일 또 연기…매각 무산되나\n- 경영권 이전 | <a href=\"https://www.imaeil.com/page/view/2026081914130307535\">원문 보기 ↗</a>\n- 중요 후속: <a href=\"https://www.tbc.co.kr/news/view?pno=20260819093625AE04167&amp;id=209977\">21일 70억 원 지급 여부…대백 매각 성사 갈림길</a>\n- 유사 보도 4건 | <a href=\"https://www.bloter.net/news/articleView.html?idxno=671251\">기사 1</a> · <a href=\"https://www.idaegu.co.kr/news/articleView.html?idxno=557124\">기사 2</a> · <a href=\"https://www.yeongnam.com/web/view.php?key=20260819022343071\">기사 3</a>\n\n2. [우선협상대상자 선정] 롯데百 미아점, 매각 우선협상대상자 선정…\"유동성 확보 속도\"\n- 금융/핀테크 | <a href=\"https://www.mt.co.kr/living/2026/08/19/2026081919210911778\">원문 보기 ↗</a>\n\n<b>[국내 M&amp;A]</b>\n1. [업데이트·우선협상대상자 선정] 취임 1년 앞둔 박상진 산은 회장, 본점 이전·KDB생명 매각 '리더십 시험...\n- 금융/핀테크 | 관련 한투금융, 카디프생명 | <a href=\"http://www.inews24.com/view/1996308\">원문 보기 ↗</a>\n- 중요 후속: <a href=\"https://www.mydaily.co.kr/page/view/2026081910492980076\">[MD포커스] 한투금융, KDB생명 인수 ‘실탄’ 따져보니…출자 여력 6000억...</a>\n- 유사 보도 1건 | <a href=\"https://www.startuptoday.co.kr/news/articleView.html?idxno=810182\">기사 1</a>\n\n2. [진행 중] 하나투어, 다시 돌리는 경영권 매각 시계…조좌진號 '밸류업' 시동\n- 경영권 거래 | 금융/핀테크 | <a href=\"https://www.topdaily.kr/articles/111526\">원문 보기 ↗</a>\n\n3. [계약 체결] [코스닥 매물 스코프] '동전주' 베노티앤알, M&amp;A 잔금 앞두고 '관리종목...\n- 경영권 이전 | <a href=\"https://dealsite.co.kr/articles/167414\">원문 보기 ↗</a>\n\n4. [계약 체결] 임기 막판 증권사 M&amp;A 승부수…신학기 수협은행장, 11월 연임 시험대 [인...\n- 금융/핀테크 | <a href=\"https://www.ngetnews.com/news/articleView.html?idxno=552533\">원문 보기 ↗</a>\n\n<b>[한국 연계 크로스보더]</b>\n1. [진행 중] 하나은행, 금리 하락기 IB 실적 '탄탄'…PEF 손잡고 인수금융 독주\n- 금융/핀테크 | <a href=\"https://www.insightkorea.co.kr/news/articleView.html?idxno=252754\">원문 보기 ↗</a>\n\n2. [확정] 삼성전자, 플랙트 인수 1년 만에 2400억 투자…AI 데이터센터 냉각시장...\n- 경영권 이전 | 2,400억 원 | <a href=\"http://www.biztribune.co.kr/news/articleView.html?idxno=357629\">원문 보기 ↗</a>\n\n3. [지분 매각] 현대차, 7년 만에 美 오로라 지분 전량 매각…지연된 자율주행 청사진 ...\n- 경영권 이전 | 제조/산업재 | <a href=\"http://www.newsworker.co.kr/news/articleView.html?idxno=441813\">원문 보기 ↗</a>\n\n<b>[지분투자]</b>\n1. [업데이트·소수지분] 노앤파트너스, SGC그린파워 소수지분 인수…줄잇는 발전 인프라 투자 [시...\n- 비경영권 | <a href=\"https://www.sedaily.com/article/20080883?ref=naver\">원문 보기 ↗</a>\n\n2. [소수지분] 코윈테크, 모빌로보틱스 지분 투자…로보틱스 밸류체인 확장 본격화\n- 테크/AI/SW | <a href=\"https://www.irobotnews.com/news/articleView.html?idxno=48004\">원문 보기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. [상장예심 신청] 'AI 금융 플랫폼 기업' 어피닛, 코스닥 상장예비심사 신청\n- 테크/AI/SW | <a href=\"https://www.yna.co.kr/view/AKR20260819168700008?input=1195m\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.etoday.co.kr/news/view/2616045\">기사 1</a>\n\n2. [시리즈 A] 저전력 AI 반도체 만드는 iHW, 520억 원 투자 유치\n- 테크/AI/SW | 투자액 520억 원 | <a href=\"https://www.hankookilbo.com/news/article/A2026081915440002141?did=NA\">원문 보기 ↗</a>\n- 유사 보도 6건 | <a href=\"https://platum.kr/archives/292740\">기사 1</a> · <a href=\"https://www.hankyung.com/article/202608200902r\">기사 2</a> · <a href=\"https://www.thelec.kr/news/articleView.html?idxno=61112\">기사 3</a>\n\n3. [투자유치] 전남광주특별시, 삼성·플랙트그룹 2천400억원대 투자 유치\n- 투자액 400억 원 | <a href=\"https://www.jeonmae.co.kr/news/articleView.html?idxno=1285287\">원문 보기 ↗</a>\n\n<b>[주요 공시]</b>\n1. [공개매수] 파인디앤씨 - 공개매수결과보고서\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260819000295\">원문 보기 ↗</a>\n\n2. [업데이트·거래금액 변경] 비투엔 - [기재정정]최대주주변경을수반하는주식양수도계약체결\n- 경영권 이전 | 변경: 거래금액 변경 · 지분율 변경 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260819900549\">원문 보기 ↗</a>\n\n3. [그룹 내부 합병] SJG세종 - 주요사항보고서(회사합병결정)\n- 관련 거래대상회사, 에스제이지세종 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260819000385\">원문 보기 ↗</a>\n\n4. [정정 공시] 씨엑스아이 - [기재정정]주요사항보고서(타법인주식및출자증권양수결정)\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260819000245\">원문 보기 ↗</a>\n\n5. [확정] 콜마바이오텍 - 기타경영사항(자율공시) (소규모합병 승인 이사회 결의(주주총회 갈음) 결과 보고)\n- 바이오/헬스케어 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260819900421\">원문 보기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
