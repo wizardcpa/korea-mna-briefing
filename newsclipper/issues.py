@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from collections import OrderedDict
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -21,7 +22,7 @@ from newsclipper.item_quality import (
     DEAL_DENIAL_HEADLINE_TERMS,
     representative_sort_key,
 )
-from newsclipper.models import ClassifiedItem
+from newsclipper.models import ClassifiedItem, NewsItem
 
 
 TOKEN_RE = re.compile(r"[가-힣A-Za-z0-9&]+")
@@ -330,6 +331,15 @@ GENERIC_COMPANY_TOKENS = {
     "채권",
     "민간",
     "지방금융",
+    # Predicate/schema fragments produced by broad company extraction must not
+    # become a counterparty or a durable event subject.  These were observed in
+    # the 2026-08-20 delivery (``매각 시계를 돌리``, ``PEF와 손잡고``, and
+    # ``계약 체결이나``).
+    "돌리",
+    "손잡고",
+    "체결이나",
+    "거래대상회사",
+    "소수지분",
 }
 FUZZY_CLUSTER_STAGES = {"공정위/규제", "지배구조/승계"}
 DEAL_FUZZY_CLUSTER_STAGES = {"진행 중 딜/매각설", "확정 딜/공시", "딜 무산/후속"}
@@ -345,6 +355,10 @@ OWNERSHIP_EVENT_TERMS = {
     "자진상폐",
     "주식양수도",
     "최대주주변경",
+    "사업부이관",
+    "사업부문이관",
+    "영업부문이관",
+    "특수사업부이관",
 }
 SHARE_TENDER_SUBJECT_RE = re.compile(
     r"(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,40})(?:의)?\s+주식\s+공개매수",
@@ -479,6 +493,11 @@ TRANSACTION_SUBJECT_STOPWORDS = {
     "채권",
     "민간",
     "지방금융",
+    "돌리",
+    "손잡고",
+    "체결이나",
+    "거래대상회사",
+    "소수지분",
 }
 FUNDING_NON_SUBJECTS = {
     "prea",
@@ -560,6 +579,11 @@ STRUCTURED_PARTY_STOPWORDS = {
     "금일",
     "당일",
     "전일",
+    "돌리",
+    "손잡고",
+    "체결이나",
+    "거래대상회사",
+    "소수지분",
 }
 CANONICAL_ENTITY_ALIASES = {
     "sk하이닉스": (
@@ -575,6 +599,7 @@ CANONICAL_ENTITY_ALIASES = {
     "두나무": ("두나무",),
     "대한항공": ("대한항공", "korean air"),
     "아시아나항공": ("아시아나항공", "아시아나", "asiana"),
+    "sjg세종": ("sjg세종", "에스제이지세종"),
     "맥쿼리": ("맥쿼리", "맥쿼리운용", "맥쿼리자산운용", "맥쿼리 pe", "맥쿼리pe", "macquarie"),
     "얼라인파트너스": ("얼라인파트너스", "얼라인"),
     "mbk파트너스": ("mbk파트너스", "mbk 파트너스", "mbk", "mbk pe", "mbkpe"),
@@ -732,6 +757,20 @@ _ACTIVE_ENTITY_REGISTRY: ContextVar[EntityRegistry | None] = ContextVar(
     "active_entity_registry",
     default=None,
 )
+_ACTIVE_ISSUE_KEY_CACHE: ContextVar[dict[int, str] | None] = ContextVar(
+    "active_issue_key_cache",
+    default=None,
+)
+_ACTIVE_CANONICAL_COMPANY_CACHE: ContextVar[
+    dict[int, tuple[str, ...]] | None
+] = ContextVar(
+    "active_canonical_company_cache",
+    default=None,
+)
+_COMPANY_EXTRACTION_CACHE: OrderedDict[
+    tuple[str, str, str, str, str, str], tuple[str, ...]
+] = OrderedDict()
+_COMPANY_EXTRACTION_CACHE_MAX = 2048
 
 
 def _entity_registry() -> EntityRegistry:
@@ -761,6 +800,45 @@ def entity_identity_context(
 
 def entity_name_variants(value: str) -> tuple[str, ...]:
     return _entity_registry().variants(value)
+
+
+def _cached_extract_companies(item: NewsItem) -> list[str]:
+    """Cache pure company extraction by the complete observable item input."""
+
+    key = (
+        str(getattr(item, "title", "")),
+        str(getattr(item, "raw_snippet", "")),
+        str(getattr(item, "source", "")),
+        str(getattr(item, "origin", "")),
+        str(getattr(item, "published_at", "")),
+        repr(getattr(item, "metadata", {})),
+    )
+    cached = _COMPANY_EXTRACTION_CACHE.get(key)
+    if cached is not None:
+        _COMPANY_EXTRACTION_CACHE.move_to_end(key)
+        return list(cached)
+    values = tuple(extract_companies(item))
+    _COMPANY_EXTRACTION_CACHE[key] = values
+    _COMPANY_EXTRACTION_CACHE.move_to_end(key)
+    if len(_COMPANY_EXTRACTION_CACHE) > _COMPANY_EXTRACTION_CACHE_MAX:
+        _COMPANY_EXTRACTION_CACHE.popitem(last=False)
+    return list(values)
+
+
+@contextmanager
+def _cluster_identity_cache_context() -> Iterator[None]:
+    """Reuse immutable per-item identity work within one clustering pass."""
+
+    if _ACTIVE_ISSUE_KEY_CACHE.get() is not None:
+        yield
+        return
+    issue_token = _ACTIVE_ISSUE_KEY_CACHE.set({})
+    company_token = _ACTIVE_CANONICAL_COMPANY_CACHE.set({})
+    try:
+        yield
+    finally:
+        _ACTIVE_CANONICAL_COMPANY_CACHE.reset(company_token)
+        _ACTIVE_ISSUE_KEY_CACHE.reset(issue_token)
 
 
 CANONICAL_DEAL_ACTIONS = {
@@ -891,12 +969,14 @@ def cluster_event_id(cluster_or_items: IssueCluster | Sequence[ClassifiedItem]) 
     if not items:
         raise ValueError("cluster_event_id requires at least one item")
     with entity_identity_context(items):
-        return _cluster_event_id_for_items(items)
+        with _cluster_identity_cache_context():
+            return _cluster_event_id_for_items(items)
 
 
 def cluster_items(items: list[ClassifiedItem]) -> list[IssueCluster]:
     with entity_identity_context(items):
-        return _cluster_items_with_entity_identity(items)
+        with _cluster_identity_cache_context():
+            return _cluster_items_with_entity_identity(items)
 
 
 def _cluster_items_with_entity_identity(
@@ -1607,7 +1687,8 @@ def _precontract_sale_target(item: ClassifiedItem) -> str:
     marker_matches = list(
         re.finditer(
             r"우선협상대상자|우선협상|우협|숏리스트|본입찰|예비입찰|"
-            r"인수전|인수추진|인수검토|m&a매물|mna매물|매물로|매각|실사",
+            r"인수예정자|인수전|인수추진|인수검토|m&a매물|mna매물|"
+            r"매물로|매각|실사",
             normalized_title,
         )
     )
@@ -1658,6 +1739,7 @@ def _is_precontract_sale_process(
             "mna매물",
             "매물로",
             "인수전",
+            "인수예정자",
             "인수추진",
             "인수검토",
             "우선협상",
@@ -1777,7 +1859,14 @@ def _entity_variant_occurs(
 
 def _has_ownership_event_signal(item: ClassifiedItem) -> bool:
     normalized = _normalize(f"{item.item.title} {item.item.raw_snippet}")
-    return any(_normalize(term) in normalized for term in OWNERSHIP_EVENT_TERMS)
+    if any(_normalize(term) in normalized for term in OWNERSHIP_EVENT_TERMS):
+        return True
+    return bool(
+        re.search(
+            r"(?:사업부문|사업부|영업부문)(?:연내|올해|내년|향후)?이관",
+            normalized,
+        )
+    )
 
 
 def _transaction_subjects(item: ClassifiedItem) -> set[str]:
@@ -1913,7 +2002,9 @@ def _transaction_asset_subject(item: ClassifiedItem) -> str:
         if str(value or "").strip()
     )
     compact = _normalize(evidence)
-    if not any(term in compact for term in ("매각", "양도", "인수", "양수")):
+    if not any(
+        term in compact for term in ("매각", "양도", "인수", "양수", "이관")
+    ):
         return ""
 
     # Source headlines alternate among ``中공장``, ``충칭 공장`` and
@@ -1944,7 +2035,8 @@ def _transaction_asset_subject(item: ClassifiedItem) -> str:
         r"[\"'’”]?\s*(?:지분\s*)?"
         r"(?:\d[\d,.]*\s*(?:조|억|만)?\s*"
         r"(?:원|달러|usd|유로|eur|파운드|gbp)?\s*(?:에|으로)?\s*)?"
-        r"(?:매각|양도|인수|양수)",
+        r"(?:(?:연내|올해|내년|향후)\s*)?"
+        r"(?:매각|양도|인수|양수|이관)",
         flags=re.IGNORECASE,
     )
     for match in asset_pattern.finditer(evidence):
@@ -2003,7 +2095,7 @@ def _structured_business_unit_asset_subject(item: ClassifiedItem) -> str:
     }
 
     structured_assets = {
-        asset
+        _context_qualified_business_unit_asset(asset, item)
         for raw in raw_targets
         if (asset := _business_unit_asset_name(raw, sellers))
     }
@@ -2046,7 +2138,8 @@ def _structured_business_unit_asset_subject(item: ClassifiedItem) -> str:
             re.escape(variant)
             + r"(?P<asset>[가-힣A-Za-z0-9&.+-]{2,40}?(?:사업부문|사업부|영업부문))"
             + r"(?:\d[\d,.]*(?:조|억|만)?(?:원|달러|usd|유로|eur|파운드|gbp)?(?:에|으로)?)?"
-            + r"(?:매각|양도|인수|양수|취득)",
+            + r"(?:(?:연내|올해|내년|향후))?"
+            + r"(?:매각|양도|인수|양수|취득|이관)",
             compact_title,
             flags=re.IGNORECASE,
         )
@@ -2078,12 +2171,31 @@ def _business_unit_asset_name(value: str, owners: set[str]) -> str:
     return normalized
 
 
+def _context_qualified_business_unit_asset(
+    asset: str,
+    item: ClassifiedItem,
+) -> str:
+    """Recover one unambiguous unit qualifier stated elsewhere in the story."""
+
+    if asset != "특수사업부":
+        return asset
+    evidence = _normalize(f"{item.item.title} {item.item.raw_snippet}")
+    qualifiers = {
+        value
+        for value in ("방산", "철도", "항공", "자동차", "반도체", "배터리")
+        if value in evidence
+    }
+    if len(qualifiers) == 1:
+        return f"{next(iter(qualifiers))}{asset}"
+    return asset
+
+
 def _transaction_asset_owner(item: ClassifiedItem, evidence: str) -> str:
     """Return the explicit owner of a generic factory or business unit."""
 
     title = re.sub(r"^\s*(?:\[[^\]]+\]\s*)*", "", item.item.title)
     title_compact = _normalize(title)
-    if any(term in title_compact for term in ("매각", "양도")):
+    if any(term in title_compact for term in ("매각", "양도", "이관")):
         leading = re.match(
             r"^[\"'‘’“”]*(?P<owner>[가-힣A-Za-z0-9&.㈜]{2,40})"
             r"[\"'‘’“”]*\s*[,，:]",
@@ -2415,8 +2527,15 @@ def _should_merge_deal_stage(
 
 
 def issue_key(item: ClassifiedItem) -> str:
+    cache = _ACTIVE_ISSUE_KEY_CACHE.get()
+    cache_key = id(item)
+    if cache is not None and cache_key in cache:
+        return cache[cache_key]
     with entity_identity_context([item]):
-        return _issue_key_with_entity_identity(item)
+        value = _issue_key_with_entity_identity(item)
+    if cache is not None:
+        cache[cache_key] = value
+    return value
 
 
 def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
@@ -2749,7 +2868,7 @@ def _entity_identity_diagnostics_with_registry(
     groups: dict[str, dict[str, object]] = {}
     for item in items:
         raw_values = [
-            *extract_companies(item.item),
+            *_cached_extract_companies(item.item),
             *(_structured_party_values(item)),
         ]
         for reference in metadata_entity_references(item.item.metadata):
@@ -2871,7 +2990,7 @@ def _observed_entity_names(
 ) -> list[str]:
     values: list[str] = []
     for item in items:
-        values.extend(extract_companies(item.item))
+        values.extend(_cached_extract_companies(item.item))
         values.extend(_structured_party_values(item))
         values.extend(
             str(reference["name"])
@@ -2916,9 +3035,13 @@ def explicit_transaction_company_keys(item: ClassifiedItem) -> set[str]:
 
 
 def _canonical_metadata_companies(item: ClassifiedItem) -> list[str]:
+    cache = _ACTIVE_CANONICAL_COMPANY_CACHE.get()
+    cache_key = id(item)
+    if cache is not None and cache_key in cache:
+        return list(cache[cache_key])
     result: list[str] = []
     seen: set[str] = set()
-    for company in extract_companies(item.item):
+    for company in _cached_extract_companies(item.item):
         value = _canonical_company_name(company)
         entity_id = _entity_registry().entity_id(value)
         if value and entity_id not in seen:
@@ -2934,6 +3057,8 @@ def _canonical_metadata_companies(item: ClassifiedItem) -> list[str]:
             if value and entity_id not in seen:
                 result.append(value)
                 seen.add(entity_id)
+    if cache is not None:
+        cache[cache_key] = tuple(result)
     return result
 
 
@@ -3431,6 +3556,7 @@ def _known_aliases(
     normalized: str,
     *,
     item: ClassifiedItem | None = None,
+    _validated_identity_only: bool = False,
 ) -> set[str]:
     aliases: set[str] = set()
     kdb_identity_evidence = normalized
@@ -3478,6 +3604,10 @@ def _known_aliases(
         aliases.add("인탑스")
     if "현대차그룹" in normalized or ("현대차" in normalized and "보스턴다이나믹스" in normalized):
         aliases.add("현대차그룹")
+    if item is not None and _structured_business_unit_asset_subject(item):
+        # A named operating-unit transfer is its own asset event, not the
+        # broad Hyundai-group governance topic.
+        aliases.discard("현대차그룹")
     if ("현대차" in normalized or "정의선" in normalized) and "보스턴다이나믹스" in normalized:
         aliases.add("현대차보스턴다이나믹스")
         aliases.discard("현대차그룹")
@@ -3609,7 +3739,26 @@ def _known_aliases(
         aliases.add("스펙트라인텔시드투자")
     if _is_lift_seed_issue(normalized):
         aliases.add("리프트시드투자")
-    if _is_kai_sale_issue(normalized, item=item):
+    # A publisher snippet can recap the unrelated KAI sale process while the
+    # current headline reports another transaction.  Curated deal aliases are
+    # stronger than ordinary party-pair IDs, so build the KAI alias only from
+    # the current headline and explicit transaction roles, never from snippet
+    # prose or collector-level company guesses.
+    kai_identity_evidence = normalized
+    if item is not None:
+        roles = item.item.metadata.get("transaction_party_roles")
+        role_values = (
+            _structured_role_party_values(
+                roles,
+                ("buyer", "seller", "target", "acquirer", "issuer"),
+            )
+            if isinstance(roles, dict)
+            else []
+        )
+        kai_identity_evidence = _normalize(
+            " ".join([item.item.title, *role_values])
+        )
+    if _is_kai_sale_issue(kai_identity_evidence, item=item):
         aliases.add("kai인수전")
     if _is_kptu_tender_offer_issue(normalized):
         aliases.add("케이피티유공개매수")
@@ -3742,6 +3891,60 @@ def _known_aliases(
         and "호텔롯데" in headline_normalized
     ):
         aliases.add("롯데시티호텔매각")
+    if item is not None and not _validated_identity_only:
+        roles = item.item.metadata.get("transaction_party_roles")
+        validated_roles: list[str] = []
+        if isinstance(roles, dict):
+            for raw in _structured_role_party_values(
+                roles,
+                (
+                    "buyer",
+                    "seller",
+                    "target",
+                    "acquirer",
+                    "issuer",
+                    "investor",
+                    "investee",
+                    "surviving_company",
+                    "dissolving_company",
+                ),
+            ):
+                if value := _canonical_structured_party_name(raw):
+                    validated_roles.append(value)
+        validated_parties: list[str] = []
+        raw_parties = item.item.metadata.get("transaction_parties")
+        if isinstance(raw_parties, str):
+            raw_parties = [raw_parties]
+        if isinstance(raw_parties, list):
+            for raw in raw_parties:
+                if value := _canonical_structured_party_name(raw):
+                    validated_parties.append(value)
+        # Structured roles/parties are stronger than search snippets.  When
+        # either exists, a durable alias must also be present in the current
+        # headline or that validated identity evidence.  With no structured
+        # evidence, retain the established conservative snippet fallbacks used
+        # by generic follow-up and governance headlines.
+        if validated_roles or validated_parties:
+            transaction_type = str(
+                item.item.metadata.get("transaction_type") or ""
+            ).strip()
+            strict_evidence = _normalize(
+                " ".join(
+                    [
+                        item.item.title,
+                        *validated_roles,
+                        *validated_parties,
+                        transaction_type,
+                    ]
+                )
+            )
+            aliases.intersection_update(
+                _known_aliases(
+                    strict_evidence,
+                    item=item,
+                    _validated_identity_only=True,
+                )
+            )
     return aliases
 
 
@@ -3850,7 +4053,13 @@ def _canonical_deal_key(item: ClassifiedItem, normalized: str, action: str) -> s
             return "deal:" + "|".join(sorted(business_parties)) + "|acquisition"
 
     if action == "strategic-stake":
-        headline_parties = _explicit_headline_stake_parties(item)
+        # Verified roles outrank loose headline extraction: ``소수지분`` is
+        # not a target company in ``SGC그린파워 소수지분 인수``.
+        headline_parties = (
+            _structured_headline_stake_parties(item)
+            or _explicit_headline_stake_parties(item)
+            or _validated_transaction_party_pair(item)
+        )
         if len(headline_parties) == 2:
             return "deal:" + "|".join(sorted(headline_parties)) + "|strategic-stake"
 
@@ -3872,7 +4081,8 @@ def _explicit_headline_business_transfer_parties(item: ClassifiedItem) -> set[st
     )
     asset_match = re.search(
         r"(?P<asset>[가-힣A-Za-z0-9&.+-]{1,30}\s*(?:사업부문|사업부|사업|영업부문))"
-        r"\s*(?:을|를)?\s*(?:인수|양수|취득)",
+        r"\s*(?:을|를)?\s*(?:(?:연내|올해|내년|향후)\s*)?"
+        r"(?:인수|양수|취득|이관)",
         title,
         flags=re.IGNORECASE,
     )
@@ -3908,7 +4118,7 @@ def _explicit_headline_stake_parties(item: ClassifiedItem) -> set[str]:
         r"^\s*(?:\[[^\]]+\]\s*)*"
         r"(?P<buyer>[가-힣A-Za-z0-9&.㈜-]{2,30})\s*[,，]\s*"
         r"(?P<target>[가-힣A-Za-z0-9&.㈜-]{2,30})\s+"
-        r"(?:보유\s*)?(?:지분(?:율)?|주식|의결권)\s*"
+        r"(?:보유\s*)?(?:소수\s*)?(?:지분(?:율)?|주식|의결권)\s*"
         r"(?:\d{1,3}(?:\.\d+)?\s*%\s*)?"
         r"(?:취득|인수|매입|확보|늘렸|늘려|확대|매수|투자)",
         item.item.title,
@@ -3921,6 +4131,67 @@ def _explicit_headline_stake_parties(item: ClassifiedItem) -> set[str]:
         for raw in (match.group("buyer"), match.group("target"))
         if (party := _canonical_company_name(raw))
     }
+
+
+def _structured_headline_stake_parties(item: ClassifiedItem) -> set[str]:
+    """Return one role-verified buyer and target explicit in the headline."""
+
+    roles = item.item.metadata.get("transaction_party_roles")
+    if not isinstance(roles, dict):
+        return set()
+    buyers = {
+        party
+        for raw in _structured_role_party_values(
+            roles,
+            ("buyer", "acquirer", "investor"),
+        )
+        if (party := _canonical_structured_party_name(raw))
+    }
+    targets = {
+        party
+        for raw in _structured_role_party_values(
+            roles,
+            ("target", "issuer", "investee"),
+        )
+        if (party := _canonical_structured_party_name(raw))
+    }
+    if len(buyers) != 1 or len(targets) != 1:
+        return set()
+    buyer = next(iter(buyers))
+    target = next(iter(targets))
+    if buyer == target:
+        return set()
+    normalized_title = _normalize(item.item.title)
+    if not all(
+        _entity_occurs_in_title(party, normalized_title)
+        for party in (buyer, target)
+    ):
+        return set()
+    return {buyer, target}
+
+
+def _validated_transaction_party_pair(item: ClassifiedItem) -> set[str]:
+    """Use a two-party structured fallback when detailed roles are absent."""
+
+    raw_parties = item.item.metadata.get("transaction_parties")
+    if isinstance(raw_parties, str):
+        raw_parties = [raw_parties]
+    if not isinstance(raw_parties, list):
+        return set()
+    parties = {
+        party
+        for raw in raw_parties
+        if (party := _canonical_structured_party_name(str(raw)))
+    }
+    if len(parties) != 2:
+        return set()
+    normalized_title = _normalize(item.item.title)
+    if not all(
+        _entity_occurs_in_title(party, normalized_title)
+        for party in parties
+    ):
+        return set()
+    return parties
 
 
 def _capital_market_event_key(item: ClassifiedItem, normalized: str, action: str) -> str | None:
@@ -4258,7 +4529,8 @@ def _deal_action(normalized: str) -> str:
     if any(term in normalized for term in ["최대주주변경", "주식양수도", "경영권양수도", "본계약", "fi지분", "재무적투자자", "사모펀드보유", "지분전량인수", "전량인수", "지분인수계약", "영업양수도", "영업양도", "영업양수", "거래종결", "잔금완납", "대금완납", "종료보고서자산양수도", "자산양수도", "타법인주식및출자증권양수", "타법인주식및출자증권취득", "타법인주식및출자증권양도", "타법인주식및출자증권처분", "출자증권양수", "출자증권취득", "출자증권양도", "출자증권처분"]):
         return "control-transfer"
     if re.search(
-        r"(?:사업부문|사업부|사업|영업부문)(?:을|를)?(?:인수|양수|취득)",
+        r"(?:사업부문|사업부|사업|영업부문)(?:을|를)?"
+        r"(?:(?:연내|올해|내년|향후))?(?:인수|양수|취득|이관)",
         normalized,
     ):
         return "acquisition"
@@ -4304,6 +4576,26 @@ def _has_actual_failed_deal_signal(normalized: str) -> bool:
     if not has_transaction or not any(
         term in normalized for term in ("무산", "불발", "철회", "결렬", "중단")
     ):
+        return False
+
+    # A question or risk formulation is not a terminal transaction state.
+    # ``매각 무산되나`` previously became a failed event merely because the
+    # normalization step removed its question mark.
+    uncertain_failure = re.search(
+        r"(?:무산|불발|철회|결렬|중단)"
+        r"(?:되나|될까|될(?:가능성|우려|위기|수도|수있|전망|관측)|"
+        r"가능성|우려|위기|기로|갈림길|수도|여부|전망|관측|설)",
+        normalized,
+    )
+    explicit_failure = re.search(
+        r"(?:결국|끝내|최종|공식)?(?:무산|불발|철회|결렬|중단)"
+        r"(?:됐다|되었다|확정|결정|통보|발표|완료|공식)",
+        normalized,
+    ) or re.search(
+        r"(?:결국|끝내|최종|공식)(?:무산|불발|철회|결렬|중단)",
+        normalized,
+    )
+    if uncertain_failure and not explicit_failure:
         return False
 
     # Calls by a municipality, union or shareholder to stop a transaction are

@@ -516,6 +516,15 @@ STOPWORDS = {
     "아닌",
     "애초",
     "적대적",
+    # Predicate and schema fragments observed as live transaction parties.
+    # These values can appear immediately before an M&A verb or inside DART
+    # tables, but they are never company identities.
+    "돌리",
+    "손잡고",
+    "체결이나",
+    "거래대상회사",
+    "비고",
+    "소수지분",
 }
 
 STRONG_COMPANY_ENDING_RE = re.compile(
@@ -853,6 +862,44 @@ def _seller_led_business_transfer(title: str) -> tuple[str, str, str] | None:
     return seller, buyer, asset
 
 
+def _internal_business_unit_transfer(
+    title: str,
+) -> tuple[str, str, str] | None:
+    """Return seller, recipient and asset from a named intra-group transfer.
+
+    Headlines such as ``현대로템 일원화…현대위아 특수사업부 연내 이관``
+    do not use the usual comma-led sale grammar.  Requiring both the
+    consolidation phrase and a named operating unit keeps ordinary corporate
+    reorganisation commentary outside this path.
+    """
+
+    normalized = re.sub(
+        r"^\s*(?:美|英|日|中|獨|佛|加|豪|印)\s*",
+        "",
+        title,
+    )
+    match = re.search(
+        rf"(?P<buyer>{COMPANY_CORE})\s+일원화"
+        r"\s*(?:…|⋯|\.{3}|[,，:;\-–—])\s*"
+        rf"(?P<seller>{COMPANY_CORE})\s+"
+        r"(?P<asset>[가-힣A-Za-z0-9&.+㈜\- ]{2,70}?"
+        r"(?:사업부문|사업부|영업부문))"
+        r"(?:를|을)?\s*(?:연내\s*)?이관"
+        r"(?=$|[\s.…,:;!?\"'’”\[])",
+        normalized,
+        flags=re.IGNORECASE,
+    )
+    if not match:
+        return None
+
+    seller = clean_company_candidate(match.group("seller"))
+    buyer = clean_company_candidate(match.group("buyer"))
+    asset = re.sub(r"\s+", " ", match.group("asset")).strip()
+    if not seller or not buyer or seller == buyer or not asset:
+        return None
+    return seller, buyer, asset
+
+
 def _infer_news_transaction_party_roles(
     title: str,
     snippet: str,
@@ -885,6 +932,16 @@ def _infer_news_transaction_party_roles(
     seller_led_transfer = _seller_led_business_transfer(title)
     if seller_led_transfer:
         seller, buyer, asset = seller_led_transfer
+        if seller in company_set and buyer in company_set:
+            return {
+                "seller": [seller],
+                "buyer": [buyer],
+                "target": [asset],
+            }
+
+    internal_transfer = _internal_business_unit_transfer(title)
+    if internal_transfer:
+        seller, buyer, asset = internal_transfer
         if seller in company_set and buyer in company_set:
             return {
                 "seller": [seller],
@@ -1350,6 +1407,10 @@ def _from_title(title: str) -> list[str]:
     seller_led_transfer = _seller_led_business_transfer(title)
     if seller_led_transfer:
         candidates.extend(seller_led_transfer[:2])
+
+    internal_transfer = _internal_business_unit_transfer(title)
+    if internal_transfer:
+        candidates.extend(internal_transfer[:2])
 
     business_pair = _named_business_transaction_pair(title)
     if business_pair:

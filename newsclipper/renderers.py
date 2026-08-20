@@ -2044,12 +2044,6 @@ def _is_low_value_dart_cluster(cluster: IssueCluster) -> bool:
         for item in cluster.items
     ):
         return True
-    if "회사합병결정" not in re.sub(r"\s+", "", titles):
-        return False
-
-    # Live OpenDART rows carry an issuer identifier.  When detail enrichment
-    # yields no distinct counterparty, hold the issuer-only filing for review
-    # instead of presenting a context-free merger as a complete transaction.
     is_live_dart = any(
         any(
             item.item.metadata.get(key) not in (None, "", [], {})
@@ -2057,6 +2051,31 @@ def _is_low_value_dart_cluster(cluster: IssueCluster) -> bool:
         )
         for item in cluster.items
     )
+    if "공개매수결과보고서" in re.sub(r"\s+", "", titles) and is_live_dart:
+        evidence = " ".join(
+            f"{item.item.title} {item.item.raw_snippet}" for item in cluster.items
+        )
+        has_control_purpose = any(
+            term in re.sub(r"\s+", "", evidence)
+            for term in (
+                "경영권확보",
+                "경영권인수",
+                "최대주주변경",
+                "지배권확보",
+                "자진상장폐지",
+                "상장폐지목적",
+            )
+        )
+        if not has_control_purpose and not _dart_cluster_has_distinct_counterparty(
+            cluster
+        ):
+            return True
+    if "회사합병결정" not in re.sub(r"\s+", "", titles):
+        return False
+
+    # Live OpenDART rows carry an issuer identifier.  When detail enrichment
+    # yields no distinct counterparty, hold the issuer-only filing for review
+    # instead of presenting a context-free merger as a complete transaction.
     if not is_live_dart:
         return False
     return not _dart_cluster_has_distinct_counterparty(cluster)
@@ -2809,7 +2828,7 @@ def _cluster_sort_key(cluster: IssueCluster) -> tuple[int, bool, int, int, datet
 
 def _telegram_editorial_sort_key(
     cluster: IssueCluster,
-) -> tuple[int, int, int, int, bool, int, int, datetime]:
+) -> tuple[int, int, int, int, int, bool, int, int, datetime]:
     """Rank concrete milestones ahead of plans and commentary within a section."""
 
     primary = _cluster_primary_item(cluster)
@@ -2835,10 +2854,88 @@ def _telegram_editorial_sort_key(
     concrete_priority = 0 if _is_telegram_roundup_cluster(cluster) else 1
     return (
         concrete_priority,
+        _dart_cluster_materiality_priority(cluster),
         role_priority,
         status_priority,
         *_cluster_sort_key(cluster),
     )
+
+
+def _dart_cluster_materiality_priority(cluster: IssueCluster) -> int:
+    """Rank complete transaction filings ahead of procedural or sparse rows.
+
+    The public DART section is intentionally capped.  A filing that identifies
+    a real counterparty and reader-visible terms must not lose that limited
+    space to an issuer-only correction or a procedural notice merely because
+    the latter received a slightly higher generic article score.
+    """
+
+    if not cluster.items or not all(
+        item.item.origin == "dart" for item in cluster.items
+    ):
+        return 0
+
+    score = 0
+    if _dart_cluster_has_distinct_counterparty(cluster):
+        score += 50
+
+    titles = " ".join(item.item.title for item in cluster.items)
+    compact_titles = re.sub(r"\s+", "", titles)
+    if all(
+        any(
+            term in re.sub(r"\s+", "", item.item.title)
+            for term in ("효력발생안내", "증권신고서효력발생")
+        )
+        for item in cluster.items
+    ):
+        score -= 60
+
+    has_transaction_value = False
+    visible_material_fields: set[str] = set()
+    for classified in cluster.items:
+        metadata = classified.item.metadata
+        if metadata.get("transaction_value") not in (None, "", [], {}):
+            has_transaction_value = True
+        fields = metadata.get("transaction_material_fields")
+        if not isinstance(fields, dict):
+            continue
+        visible_material_fields.update(
+            str(key)
+            for key, value in fields.items()
+            if value not in (None, "", [], {})
+        )
+
+    # Score completeness once per transaction event.  Repeated corrections in
+    # the same cluster must not outrank a complete acquisition filing merely
+    # because the same amount/date fields appeared in several documents.
+    if has_transaction_value:
+        score += 20
+    if visible_material_fields.intersection(
+        {"transaction_amount", "holding_ratio", "share_count"}
+    ):
+        score += 15
+    if visible_material_fields.intersection(
+        {
+            "contract_date",
+            "payment_date",
+            "effective_date",
+            "closing_date",
+            "conditions",
+            "merger_ratio",
+            "exchange_ratio",
+        }
+    ):
+        score += 8
+    has_material_field = has_transaction_value or bool(visible_material_fields)
+
+    is_correction = any(
+        term in compact_titles for term in ("기재정정", "첨부정정", "정정공시")
+    )
+    if is_correction and not (
+        _dart_cluster_has_distinct_counterparty(cluster) or has_material_field
+    ):
+        score -= 30
+    return score
 
 
 def _is_telegram_roundup_cluster(cluster: IssueCluster) -> bool:
@@ -3930,6 +4027,11 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
         term in title for term in ("영업양도결정", "사업양도결정")
     ):
         return "사업 양도"
+    if item.item.origin == "dart" and (
+        "소규모합병" in title
+        and any(term in title for term in ("승인", "이사회 결의", "주주총회 갈음"))
+    ):
+        return "소규모합병 승인"
     if item.item.origin == "dart" and "효력발생안내" in title:
         return "절차 진행"
     if is_fund_closing_context(item.item.title):
@@ -4015,6 +4117,25 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
         if "합병" in title:
             return "합병설 부인"
         return "거래설 부인"
+    # A dated delay is the current observable fact even when the article asks
+    # whether the deal may collapse.  Surface that fact before the generic
+    # review/rumor badge.
+    if (
+        "매각" in title
+        and re.search(r"(?:중도금|잔금|대금).{0,18}(?:연기|미뤄|지연)", title)
+    ):
+        return "대금 지급 연기"
+    if (
+        "매각" in title
+        and re.search(r"(?:지분\s*)?거래일.{0,18}(?:연기|미뤄|지연)", title)
+    ):
+        return "거래 일정 연기"
+    if re.search(
+        r"(?:매각.{0,14}(?:일정|기한).{0,12}(?:연기|미뤄|순연)|"
+        r"(?:일정|기한).{0,12}(?:연기|미뤄|순연).{0,14}매각)",
+        title,
+    ):
+        return "매각 일정 연기"
     if item.deal_status == "rumor":
         return "관측"
     if "인수 전략 유지" in title:
@@ -4040,12 +4161,6 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
         and "우선협상대상자 선정" in item.tags
     ):
         return "우선협상대상자 선정"
-    if re.search(
-        r"(?:매각.{0,14}(?:일정|기한).{0,12}(?:연기|미뤄|순연)|"
-        r"(?:일정|기한).{0,12}(?:연기|미뤄|순연).{0,14}매각)",
-        title,
-    ):
-        return "매각 일정 연기"
     if "협상" in title and any(
         term in title for term in ("연장", "재연장", "지연", "연기")
     ):
@@ -4062,7 +4177,12 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
     )
     if preparation:
         return f"{preparation.group('action')} 준비"
-    if item.deal_status == "signed":
+    if item.deal_status == "signed" and re.search(
+        r"(?:계약\s*체결|본계약|spa\s*체결|인수\s*계약|매매\s*계약|"
+        r"주식양수도계약)",
+        title,
+        flags=re.IGNORECASE,
+    ):
         return "계약 체결"
     if item.control_effect == "internal_reorganization":
         return "그룹 내부 합병" if "합병" in title else "그룹 내부 재편"

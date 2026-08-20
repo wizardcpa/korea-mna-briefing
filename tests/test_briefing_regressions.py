@@ -1806,7 +1806,7 @@ class BriefingRegressionTest(unittest.TestCase):
         self.assertEqual(classified.stage, "진행 중 딜/매각설")
         self.assertTrue(is_relevant(item, classified))
 
-    def test_july_14_old_url_date_and_undated_direct_source_are_excluded(self) -> None:
+    def test_july_14_valid_publish_time_wins_over_old_url_date(self) -> None:
         cutoff = datetime(2026, 7, 11, 0, tzinfo=timezone.utc)
         stale = NewsItem(
             title="패밀리오피스 종착점은 승계",
@@ -1823,7 +1823,7 @@ class BriefingRegressionTest(unittest.TestCase):
             origin="direct_source",
         )
 
-        self.assertFalse(_is_recent_item(stale, cutoff))
+        self.assertTrue(_is_recent_item(stale, cutoff))
         self.assertFalse(_is_recent_item(undated_direct, cutoff))
 
     def test_july_14_cluster_prefers_straight_wire_report_over_question_headline(self) -> None:

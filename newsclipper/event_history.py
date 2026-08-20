@@ -68,7 +68,8 @@ FUNDING_MATERIAL_CONTEXT_RE = re.compile(
 )
 FUNDING_BACKGROUND_AMOUNT_RE = re.compile(
     r"(?:기업\s*가치|밸류에이션|매출(?:액)?|영업\s*이익|순이익|거래액|"
-    r"몸값|시가\s*총액|자산|부채|적자|흑자|주당|주가|공모가)",
+    r"몸값|시가\s*총액|자산|부채|적자|흑자|주당|주가|공모가|"
+    r"앞서|과거|지난해|기존|종전|이전\s*라운드|누적)",
     flags=re.IGNORECASE,
 )
 FUNDING_AMOUNT_CONTEXT_DISTANCE = 32
@@ -335,6 +336,26 @@ LEGACY_EVENT_IDS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
         "event:article:592ab98fff1509ee5145649f",
         "event:ownership-transfer:가치로",
     ),
+    # The Aug. 20 SGC Green Power minority-stake article inherited the KAI
+    # curated alias from background snippet prose.  Compatibility is gated to
+    # that exact polluted delivery in _legacy_event_mapping_is_compatible.
+    "event:deal:sgc그린파워|노앤파트너스|strategic-stake": (
+        "event:alias:kai인수전|acquisition",
+    ),
+    # The Aug. 20 SJG Sejong merger filing exposed a DART schema label as the
+    # counterparty.  The receipt/corp family gate below prevents this from
+    # becoming a general alias for arbitrary placeholder filings.
+    "event:deal:sjg세종|에스제이지중앙연구소|merger": (
+        "event:deal:sjg세종|거래대상회사|merger",
+    ),
+    # Hyundai's Aurora holding was a minority-stake exit.  It was delivered
+    # under an article fallback before that control classification was fixed.
+    "event:ownership-transfer:오로라": (
+        "event:article:8c858affcf3244083ea1f926",
+    ),
+    "event:ownership-transfer:하나투어": (
+        "event:ownership-transfer:돌리",
+    ),
 }
 LEGACY_SENT_FACTS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
     # The denial label was visible in the delivered card, but the old
@@ -361,6 +382,30 @@ LEGACY_SENT_FACTS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
         "stake-ratio:15.89",
         "stake-ratio:15.9",
     ),
+    # Aurora's Aug. 20 card visibly described Hyundai's holding exit.  The old
+    # control-transfer parser omitted the minority-control fact, so correcting
+    # that taxonomy alone must not resend the same divestment.
+    "event:ownership-transfer:오로라": (
+        "control:non_control",
+    ),
+}
+
+# Facts below were visibly sent on 2026-08-20 but did not describe the current
+# transaction/round. Remove them only from that polluted historical baseline;
+# a later genuine disclosure of the same amount must be deliverable and then
+# persist as an ordinary fact.
+INVALIDATED_SENT_FACTS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
+    "event:alias:kdb생명|acquisition": ("price:6000억원",),
+    "event:funding:ihw:round:series-a": ("amount:krw:120억",),
+    "event:ownership-transfer:플랙트": ("price:2400억원",),
+}
+
+# One legacy event contained facts from two unrelated transactions.  On the
+# first corrected SGC observation, inherit only its most recent observed facts
+# plus the already-visible stage, rather than importing KAI parties and DART
+# fields into the new stable event.
+CURRENT_FACT_BASELINE_LEGACY_SPLITS = {
+    "event:deal:sgc그린파워|노앤파트너스|strategic-stake",
 }
 
 
@@ -446,18 +491,33 @@ def evaluate_event_history(
                 fact for fact in facts if fact != "status:observed"
             }
         else:
-            previous_facts = {
-                str(value)
-                for previous in previous_entries
-                for value in previous.get("facts", [])
-                if str(value).strip()
-            }
+            previous_facts: set[str] = set()
+            for previous in previous_entries:
+                entry_facts = {
+                    str(value)
+                    for value in previous.get("facts", [])
+                    if str(value).strip()
+                }
+                entry_facts.difference_update(
+                    _invalidated_sent_facts_for_entry(event_id, previous)
+                )
+                previous_facts.update(entry_facts)
             previous_facts.update(
                 _identity_implied_sent_facts(event_id, previous_entries)
             )
             previous_facts.update(
                 LEGACY_SENT_FACTS_BY_CURRENT_ID.get(event_id, ())
             )
+            if (
+                event_id in CURRENT_FACT_BASELINE_LEGACY_SPLITS
+                and not isinstance(previous_events.get(event_id), dict)
+            ):
+                split_baseline = _legacy_split_baseline_facts(previous_entries)
+                if split_baseline:
+                    # The legacy ID combined two unrelated events.  Preserve
+                    # only what its latest observation proves was already sent
+                    # for this corrected event, plus the visible stage.
+                    previous_facts = split_baseline
             # An event that was excluded from delivery still needs its
             # observations as a baseline so the same unchanged candidate does
             # not appear on every run. Once an event has been sent, however,
@@ -733,8 +793,12 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             # Round identity deliberately stays stable when a raise grows.
             # Keep the announced amount as a material fact so, for example,
             # a Series B increase from 70억 to 120억 is still surfaced.
+            headline_amounts = _funding_material_amount_discriminators(
+                item.title
+            )
             facts.update(
-                _funding_material_amount_discriminators(
+                headline_amounts
+                or _funding_material_amount_discriminators(
                     transaction_evidence_source
                 )
             )
@@ -1824,11 +1888,30 @@ def record_sent_events(
             _facts_schema_version(entry) < FACTS_SCHEMA_VERSION
         )
         matched_by_url = bool(previous_entries) and not has_exact_previous
-        sent_facts = {
-            str(value)
-            for value in entry.get("facts", [])
-            if str(value).strip()
-        }
+        sent_facts: set[str] = set()
+        for previous in previous_entries:
+            entry_facts = {
+                str(value)
+                for value in previous.get("facts", [])
+                if str(value).strip()
+            }
+            entry_facts.difference_update(
+                _invalidated_sent_facts_for_entry(event_id, previous)
+            )
+            sent_facts.update(entry_facts)
+        if not previous_entries:
+            sent_facts.update(
+                str(value)
+                for value in entry.get("facts", [])
+                if str(value).strip()
+            )
+        if (
+            event_id in CURRENT_FACT_BASELINE_LEGACY_SPLITS
+            and not has_exact_previous
+        ):
+            split_baseline = _legacy_split_baseline_facts(previous_entries)
+            if split_baseline:
+                sent_facts = split_baseline
         comparison_facts = sent_facts.union(
             {
                 str(value)
@@ -2096,15 +2179,41 @@ def _is_trusted_capital_market_event_id(cluster: IssueCluster, semantic_id: str)
 def _structured_parties_cover_entities(cluster: IssueCluster, entities: list[str]) -> bool:
     for classified in cluster.items:
         parties = classified.item.metadata.get("transaction_parties")
-        if not isinstance(parties, list) or len(parties) < 2:
+        if isinstance(parties, list) and len(parties) >= 2:
+            normalized_parties = [_normalize_material_text(str(value)) for value in parties]
+            if all(
+                any(
+                    _normalize_material_text(variant) in party
+                    for party in normalized_parties
+                    for variant in entity_name_variants(entity)
+                )
+                for entity in entities
+            ):
+                return True
+
+        # DART encodes the issuer in the title and may list only the real
+        # counterparty in structured fields. Issuer plus a role-verified party
+        # is strong enough; schema placeholders are filtered by canonical name.
+        if classified.item.origin != "dart":
             continue
-        normalized_parties = [_normalize_material_text(str(value)) for value in parties]
-        if all(
-            any(
-                _normalize_material_text(variant) in party
-                for party in normalized_parties
-                for variant in entity_name_variants(entity)
-            )
+        issuer = canonical_company_name(classified.item.title.partition(" - ")[0])
+        if not issuer:
+            continue
+        structured_values = list(parties) if isinstance(parties, list) else []
+        roles = classified.item.metadata.get("transaction_party_roles")
+        if isinstance(roles, dict):
+            for role_values in roles.values():
+                if isinstance(role_values, str):
+                    role_values = [role_values]
+                if isinstance(role_values, list):
+                    structured_values.extend(role_values)
+        verified = {
+            value
+            for raw in structured_values
+            if (value := canonical_company_name(str(raw)))
+        }
+        if issuer in entities and all(
+            entity == issuer or entity in verified
             for entity in entities
         ):
             return True
@@ -2434,6 +2543,22 @@ def _has_actual_failed_status(text: str) -> bool:
         term in text
         for term in ("무산", "불발", "철회", "취소", "결렬", "중단", "몰취")
     ):
+        return False
+    uncertain_failure = re.search(
+        r"(?:무산|불발|철회|취소|결렬|중단|몰취)"
+        r"(?:되나|될까|될(?:가능성|우려|위기|수도|수있|전망|관측)|"
+        r"가능성|우려|위기|기로|갈림길|수도|여부|전망|관측|설)",
+        text,
+    )
+    explicit_failure = re.search(
+        r"(?:결국|끝내|최종|공식)?(?:무산|불발|철회|취소|결렬|중단|몰취)"
+        r"(?:됐다|되었다|확정|결정|통보|발표|완료|공식)",
+        text,
+    ) or re.search(
+        r"(?:결국|끝내|최종|공식)(?:무산|불발|철회|취소|결렬|중단|몰취)",
+        text,
+    )
+    if uncertain_failure and not explicit_failure:
         return False
     requested_stop = re.search(
         r"(?:철회|취소|중단).{0,12}(?:하라|촉구|요구|요청|압박|주장)",
@@ -2937,27 +3062,105 @@ def _legacy_event_mapping_is_compatible(
     legacy_id: str,
     entry: dict[str, Any],
 ) -> bool:
-    """Gate one malformed historical ID that must not become a broad alias."""
-
-    kat_current = "event:deal:kat|한국카본|merger"
-    collapsed_legacy = "event:deal:립스|한국카본|merger"
-    if (current_id, legacy_id) != (kat_current, collapsed_legacy):
-        return True
+    """Gate malformed historical IDs that must not become broad aliases."""
 
     facts = {
         str(value)
         for key in ("facts", "observed_facts")
         for value in (entry.get(key) or [])
     }
+    observed_facts = {
+        str(value) for value in (entry.get("observed_facts") or [])
+    }
     family_keys = {
         str(value)
         for key in ("family_keys", "observed_family_keys")
         for value in (entry.get(key) or [])
     }
+    url_hashes = _entry_url_hashes(entry)
+
+    sgc_current = "event:deal:sgc그린파워|노앤파트너스|strategic-stake"
+    polluted_kai = "event:alias:kai인수전|acquisition"
+    if (current_id, legacy_id) == (sgc_current, polluted_kai):
+        return bool(
+            str(entry.get("last_sent") or "").startswith("2026-08-20T")
+            and "control:non_control" in observed_facts
+            and "status:contract" in observed_facts
+        )
+
+    sjg_current = "event:deal:sjg세종|에스제이지중앙연구소|merger"
+    sjg_placeholder = "event:deal:sjg세종|거래대상회사|merger"
+    if (current_id, legacy_id) == (sjg_current, sjg_placeholder):
+        return bool(
+            "dart:receipt:00134510:20260819000385" in family_keys
+            and {"party:sjg세종", "party:에스제이지중앙연구소"}.issubset(
+                facts
+            )
+        )
+
+    aurora_current = "event:ownership-transfer:오로라"
+    aurora_article = "event:article:8c858affcf3244083ea1f926"
+    if (current_id, legacy_id) == (aurora_current, aurora_article):
+        return bool(
+            "4598d98044a2ef8fc27a9d843a3644bacb35c401554ca844d6ed59c85e6280bd"
+            in url_hashes
+            and str(entry.get("last_sent") or "").startswith("2026-08-20T")
+        )
+
+    hanatour_current = "event:ownership-transfer:하나투어"
+    hanatour_predicate = "event:ownership-transfer:돌리"
+    if (current_id, legacy_id) == (hanatour_current, hanatour_predicate):
+        return bool(
+            "03ec3755f83aabecbc25ee1081ad1478bb2c4ecfbbc81fecf953d45bf8173524"
+            in url_hashes
+            and "party:하나투어" in facts
+            and str(entry.get("last_sent") or "").startswith("2026-08-20T")
+        )
+
+    kat_current = "event:deal:kat|한국카본|merger"
+    collapsed_legacy = "event:deal:립스|한국카본|merger"
+    if (current_id, legacy_id) != (kat_current, collapsed_legacy):
+        return True
     return (
         {"party:한국카본", "party:한국항공기술케이에이티"}.issubset(facts)
         and "dart:receipt:00159795:20260814002642" in family_keys
     )
+
+
+def _legacy_split_baseline_facts(
+    previous_entries: list[dict[str, Any]],
+) -> set[str]:
+    """Return only facts attributable to the latest side of a split event."""
+
+    observed = {
+        str(value)
+        for entry in previous_entries
+        for value in (entry.get("observed_facts") or [])
+        if str(value).strip()
+    }
+    stages = {
+        str(value)
+        for entry in previous_entries
+        for value in (entry.get("facts") or [])
+        if str(value).startswith("stage:")
+    }
+    return observed.union(stages)
+
+
+def _invalidated_sent_facts_for_entry(
+    event_id: str,
+    entry: dict[str, Any],
+) -> set[str]:
+    """Invalidate only the known Aug. 20 polluted delivery baseline.
+
+    A later genuine disclosure can reuse the same numeric value. Once that
+    value is delivered again, ``last_sent`` advances and the fact remains a
+    normal baseline instead of being removed on every subsequent run.
+    """
+
+    if not str(entry.get("last_sent") or "").startswith("2026-08-20T"):
+        return set()
+    return set(INVALIDATED_SENT_FACTS_BY_CURRENT_ID.get(event_id, ()))
 
 
 def _is_material_update_fact(fact: str) -> bool:
@@ -3271,7 +3474,9 @@ def _amount_has_closer_background_financial_context(
         r"자산(?!운용|신탁|관리)(?=\s|$)(?:\s*(?:규모|가치))?|부채\s*총액|"
         r"과징금|벌금|손실|(?:누적|총|연간|시장|플랫폼)\s*거래액|"
         r"거래\s*플랫폼|\d+\s*명에|선수.{0,8}영입|초호화\s*영입|"
-        r"장전|인수\s*실탄|매각\s*실탄)",
+        r"장전|인수\s*실탄|매각\s*실탄|출자\s*여력|자본\s*여력|"
+        r"투자\s*여력|인수.{0,16}(?:년|개월)\s*만에|"
+        r"(?:설비|시설|공장|생산능력)\s*투자|\bcapex\b)",
         flags=re.IGNORECASE,
     )
     deal_pattern = re.compile(
