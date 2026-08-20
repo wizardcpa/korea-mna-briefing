@@ -1,0 +1,216 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-08-21:32426791630",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-08-21",
+  "generated_at": "2026-08-20T23:11:00.352756+00:00",
+  "sent_at": "2026-08-20T23:11:16+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "32426791630",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "2486c7ee16d212bbd017c01001c3fc98961ad7f5",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/32426791630"
+  },
+  "artifact": {
+    "name": "ma-briefing-32426791630",
+    "telegram_path": "2026-08-21/telegram.txt",
+    "briefing_json_path": "2026-08-21/briefing.json"
+  },
+  "source_message": {
+    "sha256": "13e72e0cfec73d0d83d989bc9ce7a9ec9641ea2bb148ee2b96316bc1cc94cfb7",
+    "utf8_bytes": 8402,
+    "visible_utf16_length": 2393
+  },
+  "briefing": {
+    "card_count": 29,
+    "event_ids": [
+      "event:article:42717e7dd6c441b186c2376a",
+      "event:ownership-transfer:전부",
+      "event:ownership-transfer:일반주주",
+      "event:ownership-transfer:잔여주식",
+      "event:deal:한국전기차충전서비스|현대엔지니어링|merger",
+      "event:deal:한충전|현대엔지니어링|merger",
+      "event:article:80d111a8ecf3ecf67e7ecddb",
+      "event:ownership-transfer:이지스자산운용",
+      "event:article:317852b3736d27075361c938",
+      "event:deal:메디굿파트너스|참전에|acquisition",
+      "event:ownership-transfer:지란지교에스앤씨vada사업부",
+      "event:article:31411f6542505b7cf9db7afe",
+      "event:article:2ae7022f6ab5c06c49279825",
+      "event:article:eb910c794327f57ba523efaf",
+      "event:article:36715bb6c03a52e50d8f1fd4",
+      "event:article:4c8ef9ef16187daadc038ad5",
+      "event:ownership-transfer:악사손보",
+      "event:deal:롯데에너지머티리얼즈|롯데에코월|acquisition",
+      "event:deal:비큐ai|웹케시|acquisition",
+      "event:alias:골프존홀딩스공개매수|take-private",
+      "event:deal:로아앤코홀딩스|아틀라스링크|acquisition",
+      "event:deal:아트랩|코스맥스|merger",
+      "event:ownership-transfer:오픈라우터",
+      "event:deal:수협은행|인피닛블록|strategic-stake",
+      "event:funding:바이오:round:pre-a",
+      "event:funding:케이비엘러먼트:round:series-b",
+      "event:capital-market:엘리스그룹:ipo",
+      "event:alias:자본시장법개정:합병비율|legal-reform",
+      "event:article:2f039b228b0909de5951ea15"
+    ],
+    "delivered_event_facts": {
+      "event:article:42717e7dd6c441b186c2376a": [
+        "stage:confirmed",
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:전부": [
+        "stage:confirmed",
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:일반주주": [
+        "stage:confirmed",
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:잔여주식": [
+        "stage:confirmed",
+        "status:tender-offer"
+      ],
+      "event:deal:한국전기차충전서비스|현대엔지니어링|merger": [
+        "deal-field:effective-date:37e17f8cbb204123a1a9",
+        "deal-field:merger-ratio:cc476071f8b9cae6d2b7",
+        "deal-field:share-count:ec3da7140d2c1919eeb9",
+        "deal-field:target:471a167237e4abdb5640",
+        "filing:merger-decision",
+        "party:대상기간",
+        "party:한국전기차충전서비스",
+        "party:현대엔지니어링",
+        "stage:confirmed"
+      ],
+      "event:deal:한충전|현대엔지니어링|merger": [
+        "stage:confirmed"
+      ],
+      "event:article:80d111a8ecf3ecf67e7ecddb": [
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:이지스자산운용": [
+        "price:2200억원",
+        "stage:ongoing"
+      ],
+      "event:article:317852b3736d27075361c938": [
+        "stage:ongoing"
+      ],
+      "event:deal:메디굿파트너스|참전에|acquisition": [
+        "control:control_transfer",
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:지란지교에스앤씨vada사업부": [
+        "control:business_transfer",
+        "party:에스에스알",
+        "stage:ongoing"
+      ],
+      "event:article:31411f6542505b7cf9db7afe": [
+        "stage:ongoing"
+      ],
+      "event:article:2ae7022f6ab5c06c49279825": [
+        "status:failed"
+      ],
+      "event:article:eb910c794327f57ba523efaf": [
+        "status:regulatory-approved"
+      ],
+      "event:article:36715bb6c03a52e50d8f1fd4": [
+        "control:control_transfer",
+        "stage:confirmed",
+        "status:take-private"
+      ],
+      "event:article:4c8ef9ef16187daadc038ad5": [
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:악사손보": [
+        "stage:ongoing"
+      ],
+      "event:deal:롯데에너지머티리얼즈|롯데에코월|acquisition": [
+        "filing:share-disposal",
+        "party:롯데에너지머티리얼즈",
+        "party:롯데에코월",
+        "stage:confirmed"
+      ],
+      "event:deal:비큐ai|웹케시|acquisition": [
+        "deal-field:closing-date:041c2b803f40ad97a2d4",
+        "deal-field:holding-ratio:6442a86994e1bf4a2ab1",
+        "deal-field:share-count:e4ce91cf296e36cf84bf",
+        "deal-field:target:d550a830da10ba844027",
+        "deal-field:transaction-amount:d0e7d96dbf0c270c4c75",
+        "deal-field:transaction-value:d0e7d96dbf0c270c4c75",
+        "filing:share-acquisition",
+        "party:비큐ai",
+        "party:웹케시",
+        "stage:confirmed"
+      ],
+      "event:alias:골프존홀딩스공개매수|take-private": [
+        "deal-field:ownership-relationship:e57f2b26d562aec6d0e3",
+        "deal-field:share-count:aff2681780a19df0dbbf",
+        "deal-field:target:0a27c0cd285fd8eb4849",
+        "filing:tender-offer-report",
+        "party:골프존홀딩스",
+        "party:직업",
+        "stage:confirmed",
+        "status:tender-offer"
+      ],
+      "event:deal:로아앤코홀딩스|아틀라스링크|acquisition": [
+        "filing:deal-completion",
+        "party:로아앤코홀딩스",
+        "party:아틀라스링크",
+        "stage:confirmed"
+      ],
+      "event:deal:아트랩|코스맥스|merger": [
+        "filing:deal-completion",
+        "party:아트랩",
+        "party:코스맥스",
+        "stage:confirmed"
+      ],
+      "event:ownership-transfer:오픈라우터": [
+        "price:11조원",
+        "stage:confirmed"
+      ],
+      "event:deal:수협은행|인피닛블록|strategic-stake": [
+        "control:non_control"
+      ],
+      "event:funding:바이오:round:pre-a": [
+        "amount:krw:40억",
+        "round:pre-a"
+      ],
+      "event:funding:케이비엘러먼트:round:series-b": [
+        "amount:krw:140억",
+        "round:series-b"
+      ],
+      "event:capital-market:엘리스그룹:ipo": [
+        "status:ipo-approved"
+      ],
+      "event:alias:자본시장법개정:합병비율|legal-reform": [
+        "policy-status:passed"
+      ],
+      "event:article:2f039b228b0909de5951ea15": [
+        "policy-status:passed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 147,
+        "telegram_sent_at": "2026-08-20T23:11:16+00:00",
+        "sha256": "13e72e0cfec73d0d83d989bc9ce7a9ec9641ea2bb148ee2b96316bc1cc94cfb7",
+        "utf8_bytes": 8402,
+        "visible_utf16_length": 2393,
+        "text": "M&amp;A 브리핑 · 2026.08.21 08:10 기준\n<b>[국내 M&amp;A]</b>\n1. [진행 중] 11조 몸값 카카오엔터 IPO 지연...앵커PE, 3100억 인수금융 두달 연장\n- <a href=\"https://www.insight.co.kr/news/569156\">원문 보기 ↗</a>\n\n2. [진행 중] 롯데백화점 미아점 새 주인 후보 이지스…2200억 매각 협상\n- 금융/핀테크 | 2,200억 원 | <a href=\"https://bizhankook.com/articles/lotte-mia-sold-to-igis.html\">원문 보기 ↗</a>\n\n3. [진행 중] [프랜차이즈 M&amp;A 리포트] 'H&amp;Q 실사 막바지' 파이브가이즈, 실적 ...\n- 소비재/유통 | <a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202608051333145880101480\">원문 보기 ↗</a>\n\n4. [인수 추진] '메디굿파트너스' 매각 속도내는 아산재단…현대家 참전에 인수전 '시끌...\n- 경영권 거래 | <a href=\"http://www.thefirstmedia.net/news/articleView.html?idxno=206322\">원문 보기 ↗</a>\n\n5. [진행 중] 에스에스알, 지란지교에스앤씨 VADA 사업부 인수\n- 사업 이전 검토 | <a href=\"https://www.itdaily.kr/news/articleView.html?idxno=241110\">원문 보기 ↗</a>\n\n6. [진행 중] 문 닫은 은행 점포 쏟아지는데⋯수천억 매물 ‘새 주인 찾기’ 난항\n- 금융/핀테크 | <a href=\"https://www.etoday.co.kr/news/view/2616501\">원문 보기 ↗</a>\n\n7. [공개매수] 민주당 '의무공개매수' 범위 100%로 넓히나, M&amp;A 경영권 프리미엄의 소액...\n- 금융/핀테크 | <a href=\"https://www.businesspost.co.kr/BP?command=article_view&amp;num=445192\">원문 보기 ↗</a>\n\n8. [공개매수] 25% 이상 최대주주 되면 잔여주식 전부 공개매수…박홍배 의원, 법안 발...\n- <a href=\"https://www.financialpost.co.kr/news/articleView.html?idxno=271167\">원문 보기 ↗</a>\n\n9. [공개매수] \"일반주주-지배주주 동등한 조건\"' 의무공개매수' 도입\n- <a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=858193\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"http://www.popcornnews.net/news/articleView.html?idxno=130242\">기사 1</a>\n\n10. [공개매수] 25% 이상 최대주주 지분 취득 때 잔여주식 공개매수 의무화…일반주주 ...\n- <a href=\"https://www.pinpointnews.co.kr/news/articleView.html?idxno=478882\">원문 보기 ↗</a>\n\n11. [합병 결정] 현대ENG, 한국전기차충전서비스 흡수합병…업계 1위 도약 '속도'\n- 관련 현대엔지니어링 | <a href=\"https://www.newspim.com/news/view/20260820001229\">원문 보기 ↗</a>\n- 관련 공시 2건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260820000246\">공시: 합병 결정</a> · <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260820000259\">공시: 합병 결정</a>\n\n12. [합병 결정] 현대엔지니어링, 한충전 흡수합병…\"국내 1위 전기차 충전 사업자 도약...\n- <a href=\"http://www.srtimes.kr/news/articleView.html?idxno=210516\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"http://www.popcornnews.net/news/articleView.html?idxno=130342\">기사 1</a>\n\n13. [무산·철회] 스페이스X, AI 코딩 스타트업 '코그니션' 인수 불발...\"협력 논의는 지속...\n- 테크/AI/SW | 기업가치 400억 달러 | <a href=\"https://zdnet.co.kr/view/?no=20260820092230\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.aitimes.com/news/articleView.html?idxno=214146\">기사 1</a>\n\n14. [조건부 승인] 공정위, 롯데·HD현대 석유화학 대산 1호 합병 조건부 승인\n- 제조/산업재 | <a href=\"https://news.tvchosun.com/site/data/html_dir/2026/08/20/2026082090198.html\">원문 보기 ↗</a>\n- 유사 보도 3건 | <a href=\"https://kidd.co.kr/news/247090\">기사 1</a> · <a href=\"https://www.mtnews.net/news/articleView.html?idxno=25709\">기사 2</a> · <a href=\"https://www.sentv.co.kr/article/view/sentv202608200148\">기사 3</a>\n\n<b>[한국 연계 크로스보더]</b>\n1. [진행 중] '넷플릭스가 찍은 K-셋톱박스' 매물로…이노피아테크 새 주인 찾는다 [f...\n- 제조/산업재 | <a href=\"http://www.fnnews.com/news/202608200929242487\">원문 보기 ↗</a>\n\n2. [인수 추진] 'M&amp;A 단골' 교보생명, 악사손보 인수 추진…지주사 도약 '잰걸음'\n- 금융/핀테크 | <a href=\"http://www.newsdream.kr/news/articleView.html?idxno=116591\">원문 보기 ↗</a>\n\n3. [확정] [가비아 자진 상폐의 두 얼굴] 4만8000원 고수하다 상폐 꼬이나…맥쿼리...\n- 경영권 이전 | 금융/핀테크 | <a href=\"https://dealsite.co.kr/articles/167351\">원문 보기 ↗</a>\n\n<b>[해외 주요 딜]</b>\n1. [인수 보도] 스트라이프, AI 모델 플랫폼 오픈라우터 11조원에 인수\n- 테크/AI/SW | <a href=\"https://www.sedaily.com/article/20081457?ref=naver\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.aitimes.com/news/articleView.html?idxno=214151\">기사 1</a>\n\n<b>[지분투자]</b>\n1. [소수지분] Sh수협은행, 인피닛블록 지분 14.95% 확보…디지털자산 신사업 확대\n- 비경영권 | SI | 금융/핀테크 | <a href=\"http://www.ftoday.co.kr/news/articleView.html?idxno=363958\">원문 보기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.g-enews.com/view.php?ud=202608201637268556bb91c46fcd_1\">기사 1</a> · <a href=\"https://www.businesspost.co.kr/BP?command=article_view&amp;num=445243\">기사 2</a>\n\n<b>[스타트업·IPO]</b>\n1. [프리 A] 'AI 의약 플랫폼' 미라보 바이오, 프리 A 40억원 투자 유치[마켓인]\n- 테크/AI/SW | 투자액 40억 원 | <a href=\"https://www.edaily.co.kr/News/Read?newsId=05070886645549288&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 보기 ↗</a>\n\n2. [시리즈 B] 케이비엘러먼트, 140억원 규모 시리즈B 투자 유치\n- 투자액 140억 원 | <a href=\"https://www.etnews.com/20260820000101\">원문 보기 ↗</a>\n- 유사 보도 3건 | <a href=\"https://www.thelec.kr/news/articleView.html?idxno=61147\">기사 1</a> · <a href=\"https://www.mk.co.kr/article/12132050\">기사 2</a> · <a href=\"http://amenews.kr/news/view.php?idx=67740\">기사 3</a>\n\n3. [상장예심 통과] 티앤이코리아·유캐스트·엘리스그룹, 코스닥 상장예비심사 승인\n- <a href=\"https://www.newspim.com/news/view/20260820001309\">원문 보기 ↗</a>\n\n<b>[지배구조·승계·제도]</b>\n1. [법안 통과] 합병가액 공정가액으로, 자본시장법 본회의 통과\n- <a href=\"https://www.tokenpost.kr/news/policy/394164\">원문 보기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.econovill.com/news/articleView.html?idxno=748531\">기사 1</a> · <a href=\"https://www.ajunews.com/view/20260820172453647\">기사 2</a>\n\n2. [법안 통과] '합병 공정가액 도입' 자본시장법 개정안, 국회 본회의 통과\n- <a href=\"https://news.einfomax.co.kr/news/articleView.html?idxno=4431035\">원문 보기 ↗</a>\n\n<b>[주요 공시]</b>\n1. [업데이트·거래상대방 변경] 골프존홀딩스 - [기재정정]공개매수신고서\n- 관련 직업 | 변경: 거래상대방 변경 · 거래조건 변경 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260820000069\">원문 보기 ↗</a>\n- 중요 공시: <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260820000075\">공시: 공개매수 설명서</a> | 거래상대방 변경 · 거래조건 변경\n\n2. [거래 종결] 아틀라스링크 - 합병등종료보고서(자산양수도)\n- 관련 로아앤코홀딩스 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260820000380\">원문 보기 ↗</a>\n\n3. [거래 종결] 코스맥스 - 합병등종료보고서(합병)\n- 관련 아트랩 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260820000434\">원문 보기 ↗</a>\n\n4. [정정 공시] 롯데에너지머티리얼즈 - [기재정정]타법인주식및출자증권처분결정\n- 관련 롯데에코월 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260820800368\">원문 보기 ↗</a>\n\n5. [지분 인수] 비큐AI - 타법인주식및출자증권취득결정\n- 관련 웹케시 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260820900553\">원문 보기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260820900671\">공시: 타법인 주식 취득</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
