@@ -303,6 +303,19 @@ KOREAN_PARTY_TERMS = (
     "한진칼",
     "골프존홀딩스",
     "골프존",
+    # Domestic parties recovered from the Aug. 20 live candidate audit.
+    # Exact names are preferable to treating every Hangul company as Korean.
+    "원마운트",
+    "리딩자산운용",
+    "성원에너텍",
+    "유일에너테크",
+    "비욘드뮤직",
+    "프랙시스캐피탈",
+    "에스에스알",
+    "지란지교에스앤씨",
+    "방림",
+    "노앤파트너스",
+    "sgc그린파워",
     "구다이글로벌",
     "토리든",
     "엠아이디",
@@ -476,7 +489,13 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
     # must not be overwritten by a stronger-looking background phrase.
     control_effect = (
         CONTROL_NON_CONTROL
-        if is_non_control_capital_restructuring(item.title, item.raw_snippet)
+        if (
+            is_non_control_capital_restructuring(item.title, item.raw_snippet)
+            or _is_full_exit_of_disclosed_minority_holding(
+                item.title,
+                item.raw_snippet,
+            )
+        )
         else _structured_control_effect(item)
     )
     if control_effect == CONTROL_UNKNOWN:
@@ -1032,6 +1051,8 @@ def infer_deal_status(title: str, stage: str) -> str:
         compact,
     ):
         return STATUS_REVIEW
+    if _is_explicit_acquisition_intent(compact):
+        return STATUS_REVIEW
     if any(
         term in compact
         for term in (
@@ -1070,6 +1091,11 @@ def infer_deal_status(title: str, stage: str) -> str:
         # bidder or seller is reported to have taken a process action.
         return STATUS_RUMOR
     if stage == "진행 중 딜/매각설":
+        if (
+            any(term in compact for term in ("회생계획 인가", "회생 계획 인가"))
+            and re.search(r"(?:최종\s*)?인수\s*예정자", compact)
+        ):
+            return STATUS_PROCESS
         if is_tentative_transaction_milestone(title):
             return STATUS_RUMOR
         if any(term in compact for term in ("검토", "저울질", "논의", "타진")):
@@ -1233,6 +1259,8 @@ def is_named_business_transfer_transaction(title: str) -> bool:
     headline = _compact(title)
     if is_transaction_action_negated_or_contrasted(headline):
         return False
+    if _is_explicit_business_unit_igwan(headline):
+        return True
     if not re.match(
         r"^(?:(?:美|英|日|中|獨|佛|加|豪|印)\s*)?"
         r"[^,，]{2,60}\s*[,，]",
@@ -1264,12 +1292,54 @@ def is_named_business_transfer_transaction(title: str) -> bool:
         r"(?:\d[\d,.]*\s*(?:조|억|만)?\s*"
         r"(?:원|달러|usd|유로|eur|파운드|gbp)?\s*(?:에|으로)?\s*)?"
     )
-    return bool(
+    direct_business_transfer = bool(
         re.search(
             rf"{business_unit}[\"'’”]?\s*{amount}"
             r"(?:인수|매각)(?:\s*(?:추진|검토|협상|예정|계획))?"
             r"(?=$|[\s.…,:;!?\"'’”\[])",
             remainder,
+            flags=re.IGNORECASE,
+        )
+    )
+    comprehensive_transfer = bool(
+        re.search(
+            rf"{business_unit}.{{0,32}}"
+            r"(?:영업권|가맹점\s*계약|운영\s*조직|인력).{0,28}"
+            r"(?:포괄\s*)?(?:양도|양수)"
+            r"(?=$|[\s.…,:;!?\"'’”\[])",
+            remainder,
+            flags=re.IGNORECASE,
+        )
+    )
+    return direct_business_transfer or comprehensive_transfer
+
+
+def _is_explicit_business_unit_igwan(title: str) -> bool:
+    """Recognize a current transfer of a named operating unit.
+
+    ``이관`` is also used for ordinary asset reclassification, so this path
+    requires a business-unit noun and rejects tentative editorial wording.
+    """
+
+    compact = _compact(title)
+    if any(
+        term in compact
+        for term in (
+            "이관 무게",
+            "이관 가능성",
+            "이관 검토",
+            "이관 시나리오",
+            "이관 여부",
+        )
+    ):
+        return False
+    return bool(
+        re.search(
+            r"(?:사업부문|사업부|영업부문)(?:를|을)?"
+            r".{0,18}(?:연내\s*|올해\s*)?이관"
+            r"(?:한다|하기로|예정|추진|결정|완료)?"
+            r"(?=$|[\s.…,:;!?\"'’”\[])",
+            compact,
             flags=re.IGNORECASE,
         )
     )
@@ -1532,6 +1602,13 @@ def _is_uncertain_failure_reference(text: str) -> bool:
 
     compact = _compact(text)
     if re.search(
+        r"(?:(?:결국|끝내|최종|공식).{0,12})?무산\s*"
+        r"(?:됐다|되었다|확정(?:됐다|되었다)?|결정(?:됐다|되었다|했다)?)"
+        r"(?!\s*(?:여부|할지|하나|가능성|검토|논의|[?？]))",
+        compact,
+    ):
+        return False
+    if re.search(
         r"(?:철회|취소|중단)\s*(?:결정|확정)\s*"
         r"(?:여부|할지|하나|가능성|검토|논의|[?？])",
         compact,
@@ -1545,6 +1622,14 @@ def _is_uncertain_failure_reference(text: str) -> bool:
         compact,
     ):
         return False
+    if re.search(
+        r"무산\s*(?:되나|될까|되나\?|될까\?|가능성|우려|위기|"
+        r"여부|전망|관측|시나리오|설|[?？]|"
+        r"될\s*(?:가능성|우려|위기|수도|전망|관측)|"
+        r"될\s*수\s*(?:있|도)|될지도)",
+        compact,
+    ):
+        return True
     return bool(
         re.search(
             r"(?:매각|인수|합병|거래)\s*(?:혹은|또는)\s*"
@@ -2302,6 +2387,8 @@ def is_specific_startup_funding_event(title: str, snippet: str = "") -> bool:
             )
         )
     )
+    if _is_public_entity_investment_attraction(headline):
+        return False
     if any(
         term in headline
         for term in ("클로징 임박", "투자 유치 임박", "투자유치 임박")
@@ -2414,6 +2501,8 @@ def is_specific_startup_funding_event(title: str, snippet: str = "") -> bool:
 def is_specific_minority_equity_event(title: str, snippet: str = "") -> bool:
     headline = _compact(title)
     text = _compact(f"{title} {snippet}")
+    if _is_full_exit_of_disclosed_minority_holding(title, snippet):
+        return True
     if _is_new_convertible_equity_investment(headline):
         return True
     if _is_explicit_takeover_denial_strategic_investment(headline):
@@ -2632,9 +2721,256 @@ def _is_bilateral_strategic_equity_event(
     )
 
 
+def _is_explicit_acquisition_intent(title: str) -> bool:
+    """Recognize a named buyer's stated intent without inventing a contract."""
+
+    compact = _compact(title)
+    if "인수" not in compact:
+        return False
+    return bool(
+        re.search(
+            r"인수(?:를|을|하고|하길|할)?\s*"
+            r"(?:의향|희망|원한다|원해|하고\s*싶다|하고싶다|뜻\s*밝혔)",
+            compact,
+        )
+        or re.search(
+            r"(?:인수\s*)?의향(?:을|를)?\s*(?:밝혔|표명|내비)",
+            compact,
+        )
+    )
+
+
+def _is_acquisition_financing_performance(title: str) -> bool:
+    """Separate an arranger's franchise/performance from a financed deal."""
+
+    compact = _compact(title)
+    if "인수금융" not in compact and "인수 금융" not in compact:
+        return False
+    active_deal_terms = (
+        "인수를 위한",
+        "인수 위한",
+        "인수자금 조달",
+        "인수 자금 조달",
+        "인수금융 조달",
+        "인수금융 주선",
+        "인수금융 약정",
+        "우선협상대상자",
+        "본입찰",
+        "예비입찰",
+        "인수 추진",
+        "매각 추진",
+    )
+    if any(term in compact for term in active_deal_terms):
+        return False
+    performance_terms = (
+        "독주",
+        "실적",
+        "성과",
+        "강자",
+        "경쟁력",
+        "시장 점유",
+        "시장점유",
+        "점유율",
+        "리그테이블",
+        "수익",
+    )
+    return any(term in compact for term in performance_terms)
+
+
+def _is_post_acquisition_operating_investment(title: str) -> bool:
+    """Exclude CAPEX announced after an already completed acquisition."""
+
+    compact = _compact(title)
+    if "인수" not in compact or "투자" not in compact:
+        return False
+    if any(
+        term in compact
+        for term in (
+            "지분 투자",
+            "지분투자",
+            "전략적 투자",
+            "투자회사 인수",
+            "투자사 인수",
+            "추가 인수",
+        )
+    ):
+        return False
+    return bool(
+        re.search(
+            r"인수.{0,24}(?:\d+\s*(?:년|개월)\s*만에|후|뒤|이후)"
+            r".{0,36}(?:\d[\d,.]*\s*(?:조|억|만)?\s*원?(?:대)?\s*)?투자",
+            compact,
+        )
+    )
+
+
+def _is_public_entity_investment_attraction(title: str) -> bool:
+    """Reject regional/corporate CAPEX attraction as startup fundraising."""
+
+    compact = _compact(title)
+    if not any(term in compact for term in ("투자 유치", "투자유치")):
+        return False
+    subject = re.split(r"[,，]", compact, maxsplit=1)[0].strip()
+    return bool(
+        re.search(
+            r"(?:특별시|광역시|자치시|자치도|도청|시청|군청|구청|"
+            r"경제자유구역청|지자체)$",
+            subject,
+        )
+        or subject in {"전남광주특별시", "광주시", "전남도", "전라남도"}
+    )
+
+
+def _is_single_store_asset_sale(title: str, text: str) -> bool:
+    """Separate one retail branch/property sale from enterprise M&A."""
+
+    headline = _compact(title)
+    combined = _compact(text)
+    if "매각" not in headline:
+        return False
+    if any(
+        term in headline
+        for term in (
+            "회사 매각",
+            "법인 매각",
+            "사업부",
+            "사업부문",
+            "영업권",
+            "영업양수",
+            "영업양도",
+            "포괄 양수",
+            "포괄 양도",
+            "경영권",
+            "지분",
+            "주식",
+        )
+    ):
+        return False
+    # A branch name can also be the subject of a genuine operating-business
+    # transfer.  Preserve explicit transfer of the operation, people or store
+    # contracts even when the short headline only says ``점 매각``.
+    if any(
+        term in combined
+        for term in (
+            "영업양수도",
+            "영업 양수도",
+            "영업양도",
+            "영업 양도",
+            "영업양수",
+            "영업 양수",
+            "영업권",
+        )
+    ) or (
+        "운영권" in combined
+        and any(
+            term in combined
+            for term in ("인력", "가맹계약", "가맹점 계약", "계약 승계")
+        )
+    ):
+        return False
+    retail_context = any(
+        term in combined
+        for term in ("백화점", "롯데百", "百", "마트", "아울렛", "쇼핑몰")
+    )
+    named_branch = bool(
+        re.search(
+            r"[가-힣a-z0-9]{1,24}점\s*[,，].{0,40}매각"
+            r"|(?:지점|점포|매장).{0,30}매각",
+            headline,
+            flags=re.IGNORECASE,
+        )
+    )
+    # A named single branch is itself an asset-level subject.  Do not depend
+    # on a search snippet containing the word ``부동산`` because providers
+    # often truncate that explanatory clause.
+    return retail_context and named_branch
+
+
+def _is_executive_profile_with_transaction_background(title: str) -> bool:
+    """Exclude executive-tenure profiles that only reuse M&A background."""
+
+    compact = _compact(title)
+    profile_terms = (
+        "연임 시험대",
+        "리더십 시험대",
+        "임기 막판",
+        "취임 1년",
+        "연임 향방",
+    )
+    if not any(term in compact for term in profile_terms):
+        return False
+    if not any(term in compact for term in ("m&a", "인수", "매각", "합병")):
+        return False
+    return not _has_concrete_current_transaction_fact(compact)
+
+
+def _is_full_exit_of_disclosed_minority_holding(
+    title: str,
+    snippet: str = "",
+) -> bool:
+    """Treat sale of all *held* minority shares as a portfolio exit.
+
+    ``지분 전량`` describes all shares owned by the seller, not necessarily
+    100% of the target.  Explicit control or largest-shareholder evidence still
+    wins and remains a control transaction.
+    """
+
+    headline = _compact(title)
+    text = _compact(f"{title} {snippet}")
+    if not (
+        "지분 전량 매각" in headline
+        or ("보유 지분 전량" in headline and "매각" in headline)
+    ):
+        return False
+    if any(
+        term in text
+        for term in (
+            "경영권 이전",
+            "경영권 매각",
+            "경영권 포함",
+            "경영권을 포함",
+            "최대주주 변경",
+            "최대주주로",
+            "최대주주가",
+            "최대주주 지분",
+            "최대주주 보유 지분",
+            "지배주주 지분",
+            "지배주주 보유 지분",
+            "주인 바뀐다",
+            "자회사 지분 100%",
+            "법인 지분 100%",
+        )
+    ):
+        return False
+    if any(
+        term in text
+        for term in (
+            "소수지분",
+            "소수 지분",
+            "비경영권",
+            "경영권과 무관",
+            "경영권 변동 없",
+            "재무적 투자 회수",
+        )
+    ):
+        return True
+    percentages = _ownership_percentages(text)
+    return bool(percentages) and max(percentages) <= 50
+
+
 def is_non_deal_transaction_content(title: str, snippet: str = "") -> bool:
     headline = _compact(title)
     text = _compact(f"{title} {snippet}")
+    if _is_acquisition_financing_performance(headline):
+        return True
+    if _is_post_acquisition_operating_investment(headline):
+        return True
+    if _is_public_entity_investment_attraction(headline):
+        return True
+    if _is_single_store_asset_sale(headline, text):
+        return True
+    if _is_executive_profile_with_transaction_background(headline):
+        return True
     if is_transaction_action_negated_or_contrasted(headline):
         return True
     if _is_ipo_secondary_share_sale(headline, text):
@@ -2743,6 +3079,32 @@ def is_non_deal_transaction_content(title: str, snippet: str = "") -> bool:
                 "주식",
                 "경영권",
                 "리츠",
+            )
+        )
+        and not (
+            any(
+                term in text
+                for term in (
+                    "영업양수도",
+                    "영업 양수도",
+                    "영업양도",
+                    "영업 양도",
+                    "영업양수",
+                    "영업 양수",
+                    "영업권",
+                )
+            )
+            or (
+                "운영권" in text
+                and any(
+                    term in text
+                    for term in (
+                        "인력",
+                        "가맹계약",
+                        "가맹점 계약",
+                        "계약 승계",
+                    )
+                )
             )
         )
     ):

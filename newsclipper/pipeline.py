@@ -1270,11 +1270,18 @@ def _build_collection_audit(
 
 
 def _is_recent_item(item: NewsItem, cutoff: datetime) -> bool:
-    if item.published_at is not None and item.published_at < cutoff:
-        return False
+    # A provider timestamp is the authoritative publication time.  Some
+    # publishers keep an older drafting date in an otherwise current article
+    # URL (for example The Bell's ``key=YYYYMMDD...`` values).  Letting that
+    # URL date override a valid timestamp silently drops newly published
+    # stories from the lookback window.
+    if item.published_at is not None:
+        return item.published_at >= cutoff
     if item.origin == "direct_source" and item.published_at is None:
         return False
 
+    # URL dates are only a fallback for sources that did not supply a usable
+    # publication timestamp.
     url_date = _date_from_article_url(item.url)
     if url_date is not None and url_date < cutoff.astimezone(KST).date():
         return False
