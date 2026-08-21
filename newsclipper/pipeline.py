@@ -12,12 +12,23 @@ from newsclipper.amounts import iter_korean_won_amounts
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries, load_sources
 from newsclipper.dedupe import canonical_article_url_key
+from newsclipper.event_model_v2 import (
+    ArticleObservation,
+    ClaimKind,
+    DealEventCandidate,
+    EditorialDisposition,
+    EditorialDecision,
+    EmbeddedEvidenceProvenanceError,
+    GENERATION_REQUIRED_EVENT_KINDS,
+    PUBLISHABLE_EVENT_KINDS,
+)
 from newsclipper.event_history import evaluate_event_history, history_event_id
 from newsclipper.event_semantics import (
     has_non_transaction_amount_context,
     is_fund_closing_context,
 )
 from newsclipper.issues import (
+    ENTITY_REGISTRY,
     IssueCluster,
     canonical_company_name,
     explicit_transaction_company_keys,
@@ -26,6 +37,12 @@ from newsclipper.issues import (
 from newsclipper.item_quality import representative_quality, representative_sort_key
 from newsclipper.models import Briefing, ClassifiedItem, NewsItem
 from newsclipper.preflight import coalesce_history_event_clusters, run_daily_preflight
+from newsclipper.quality_gate import (
+    QualityGateResult,
+    review_queue_payload,
+    run_pre_send_quality_gate,
+    safe_article_url_date,
+)
 from newsclipper.renderers import (
     MA_DOMESTIC_SECTION,
     display_cluster_section,
@@ -195,7 +212,6 @@ def run_pipeline(
     event_statuses: dict[str, str] = {}
     event_facts: dict[str, list[str]] = {}
     event_fact_deltas: dict[str, list[str]] = {}
-    top_clusters = telegram_delivery_clusters
     top_count = int(sources.get("output_policy", {}).get("top_items", 3))
     if event_ledger_path is not None:
         history_candidate_ids, event_statuses, event_facts = evaluate_event_history(
@@ -204,41 +220,99 @@ def run_pipeline(
             clusters=telegram_delivery_clusters,
             fact_deltas=event_fact_deltas,
         )
-        candidate_ids = set(history_candidate_ids)
-        candidate_clusters = [
-            cluster
-            for cluster in telegram_delivery_clusters
-            if history_event_id(cluster) in candidate_ids
-        ]
-        provisional_top_items = _select_top_items(
-            relevant,
-            top_count,
-            clusters=candidate_clusters,
-        )
-        display_event_ids = select_telegram_delivery_event_ids(
-            telegram_delivery_clusters,
-            top_items=provisional_top_items,
-            display_event_ids=history_candidate_ids,
-            event_statuses=event_statuses,
-            event_fact_deltas=event_fact_deltas,
-        )
-        visible = set(display_event_ids)
-        top_clusters = [
-            cluster
-            for cluster in telegram_delivery_clusters
-            if history_event_id(cluster) in visible
-        ]
         preflight_diagnostics["telegram_history_candidate_count"] = len(
             history_candidate_ids
         )
-        preflight_diagnostics["telegram_delivery_selected_count"] = len(
-            display_event_ids
+
+    # Semantic safety is applied after history has identified new/updated
+    # candidates but before section and total caps.  This ordering lets a safe
+    # lower-ranked card backfill a quarantined high-ranked card instead of
+    # producing an artificially sparse briefing.
+    quality_candidate_ids = (
+        list(history_candidate_ids)
+        if history_candidate_ids is not None
+        else list(
+            dict.fromkeys(
+                history_event_id(cluster)
+                for cluster in telegram_delivery_clusters
+            )
         )
-        preflight_diagnostics["telegram_section_policy_excluded_count"] = (
-            len(history_candidate_ids) - len(display_event_ids)
-        )
+    )
+    quality_gate_result = run_pre_send_quality_gate(
+        telegram_delivery_clusters,
+        selected_event_ids=quality_candidate_ids,
+        event_facts=event_facts,
+        as_of=collection_cutoff_at,
+    )
+    quality_public_ids = set(quality_gate_result.public_event_ids)
+    quality_public_clusters = [
+        cluster
+        for cluster in telegram_delivery_clusters
+        if history_event_id(cluster) in quality_public_ids
+    ]
+    provisional_top_items = _select_top_items(
+        relevant,
+        top_count,
+        clusters=quality_public_clusters,
+    )
+    display_event_ids = select_telegram_delivery_event_ids(
+        telegram_delivery_clusters,
+        top_items=provisional_top_items,
+        display_event_ids=quality_gate_result.public_event_ids,
+        event_statuses=event_statuses,
+        event_fact_deltas=event_fact_deltas,
+    )
+    visible = set(display_event_ids)
+    top_clusters = [
+        cluster
+        for cluster in quality_public_clusters
+        if history_event_id(cluster) in visible
+    ]
+    preflight_diagnostics["quality_gate_candidate_count"] = len(
+        quality_candidate_ids
+    )
+    preflight_diagnostics["quality_gate_review_count"] = len(
+        quality_gate_result.review_entries
+    )
+    preflight_diagnostics["quality_gate_public_count"] = len(
+        quality_gate_result.public_event_ids
+    )
+    preflight_diagnostics["quality_gate_semantic_duplicate_group_count"] = len(
+        quality_gate_result.duplicate_groups
+    )
+    preflight_diagnostics["telegram_delivery_selected_count"] = len(
+        display_event_ids
+    )
+    preflight_diagnostics["telegram_section_policy_excluded_count"] = (
+        len(quality_gate_result.public_event_ids) - len(display_event_ids)
+    )
 
     generated_at = datetime.now(timezone.utc)
+    event_model_v2_shadow, event_model_v2_shadow_path = (
+        _write_event_model_v2_shadow_fail_open(
+            delivery_clusters,
+            generated_at=generated_at,
+            out_dir=Path(out_dir),
+        )
+    )
+    event_model_v2_source_status = {
+        "status": event_model_v2_shadow.get("status", "error"),
+        "coverage_status": event_model_v2_shadow.get(
+            "coverage_status",
+            "unavailable",
+        ),
+        "artifact_written": bool(
+            event_model_v2_shadow.get("artifact_written")
+        ),
+        **event_model_v2_shadow["counts"],
+    }
+    shadow_error = event_model_v2_shadow.get(
+        "artifact_error",
+        event_model_v2_shadow.get("error"),
+    )
+    if isinstance(shadow_error, dict):
+        event_model_v2_source_status["error"] = shadow_error
+    source_statuses["event_model_v2_shadow"] = event_model_v2_source_status
     source_statuses["collection"] = {
         "status": "ok",
         "started_at": collection_started_at.isoformat(),
@@ -273,8 +347,28 @@ def run_pipeline(
         event_statuses=event_statuses,
         event_facts=event_facts,
         event_fact_deltas=event_fact_deltas,
+        quality_review=[
+            entry.to_dict() for entry in quality_gate_result.review_entries
+        ],
     )
     outputs = write_outputs(briefing, Path(out_dir))
+    if event_model_v2_shadow_path is not None:
+        outputs["event_model_v2_shadow"] = event_model_v2_shadow_path
+    review_path = Path(out_dir) / "review_queue.json"
+    review_path.write_text(
+        json.dumps(
+            review_queue_payload(
+                quality_gate_result,
+                generated_at=generated_at,
+                delivered_event_ids=display_event_ids,
+            ),
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    outputs["review_queue"] = review_path
     audit_path = Path(out_dir) / "collection_audit.json"
     audit_payload = _build_collection_audit(
         mode=mode,
@@ -292,6 +386,8 @@ def run_pipeline(
         telegram_delivery_clusters=telegram_delivery_clusters,
         history_candidate_ids=history_candidate_ids,
         display_event_ids=display_event_ids,
+        quality_gate_result=quality_gate_result,
+        event_model_v2_shadow=event_model_v2_shadow,
         source_statuses=source_statuses,
         canonical_merge_diagnostics=canonical_merge_diagnostics,
     )
@@ -301,6 +397,335 @@ def run_pipeline(
     )
     outputs["collection_audit"] = audit_path
     return briefing, outputs
+
+
+def _build_event_model_v2_shadow(
+    clusters: list[IssueCluster],
+    *,
+    generated_at: datetime,
+) -> dict[str, object]:
+    """Evaluate the evidence-first event model without changing delivery.
+
+    The v2 path is intentionally observational during migration.  It records
+    deterministic decisions and exact structured claims beside the existing
+    ledger so incomplete metadata can be fixed before any cutover can resend
+    or suppress a public event.
+    """
+
+    rows: list[dict[str, object]] = []
+    disposition_counts: dict[str, int] = {}
+    shadow_errors = 0
+    for cluster in clusters:
+        legacy_event_id: str | None = None
+        try:
+            legacy_event_id = history_event_id(cluster)
+            observations = tuple(
+                ArticleObservation.from_current_classified(
+                    item,
+                    resolver=ENTITY_REGISTRY,
+                )
+                for item in cluster.items
+            )
+            candidate = DealEventCandidate.from_observations(observations)
+            decision = EditorialDecision.evaluate(candidate)
+            disposition = decision.disposition.value
+            disposition_counts[disposition] = (
+                disposition_counts.get(disposition, 0) + 1
+            )
+            rows.append(
+                {
+                    "legacy_event_id": legacy_event_id,
+                    "v2_event_id": decision.event_id,
+                    "decision": decision.to_dict(),
+                    "coverage": _event_model_v2_candidate_coverage(
+                        candidate,
+                        decision,
+                    ),
+                    "validation_issues": [
+                        issue.to_dict() for issue in candidate.validation_issues()
+                    ],
+                    "candidate": candidate.to_dict(),
+                }
+            )
+        except EmbeddedEvidenceProvenanceError as exc:
+            disposition_counts[EditorialDisposition.QUARANTINE.value] = (
+                disposition_counts.get(EditorialDisposition.QUARANTINE.value, 0)
+                + 1
+            )
+            rows.append(
+                {
+                    "legacy_event_id": legacy_event_id,
+                    "v2_event_id": None,
+                    "decision": {
+                        "disposition": EditorialDisposition.QUARANTINE.value,
+                        "reason_codes": [
+                            "embedded-evidence-provenance-mismatch"
+                        ],
+                    },
+                    "coverage": {
+                        "disposition": "unavailable",
+                        "publishability_known": False,
+                        "publishable": False,
+                        "stable_identity": False,
+                        "actor_roles_required": False,
+                        "actor_roles": False,
+                        "canonical_generation": False,
+                        "generation_required": False,
+                        "missing": ["embedded_evidence_provenance"],
+                    },
+                    "error": {
+                        "type": type(exc).__name__,
+                        "message": _safe_error_message(exc)[:300],
+                    },
+                }
+            )
+        except Exception as exc:  # shadow evaluation must not break delivery
+            shadow_errors += 1
+            disposition_counts["shadow_error"] = (
+                disposition_counts.get("shadow_error", 0) + 1
+            )
+            rows.append(
+                {
+                    "legacy_event_id": legacy_event_id,
+                    "v2_event_id": None,
+                    "decision": {
+                        "disposition": "shadow_error",
+                        "reason_codes": ["shadow-adapter-error"],
+                    },
+                    "coverage": {
+                        "disposition": "unavailable",
+                        "publishability_known": False,
+                        "publishable": False,
+                        "stable_identity": False,
+                        "actor_roles_required": False,
+                        "actor_roles": False,
+                        "canonical_generation": False,
+                        "generation_required": False,
+                        "missing": ["shadow_adapter"],
+                    },
+                    "error": {
+                        "type": type(exc).__name__,
+                        "message": _safe_error_message(exc)[:300],
+                    },
+                }
+            )
+    coverage_dispositions: dict[str, int] = {}
+    publishable_events = 0
+    identity_covered = 0
+    actor_role_covered = 0
+    actor_role_required = 0
+    generation_covered = 0
+    generation_required = 0
+    coverage_unknown_events = 0
+    for row in rows:
+        coverage = row.get("coverage")
+        if not isinstance(coverage, dict):
+            continue
+        coverage_disposition = str(coverage.get("disposition") or "unknown")
+        coverage_dispositions[coverage_disposition] = (
+            coverage_dispositions.get(coverage_disposition, 0) + 1
+        )
+        publishability_known = bool(coverage.get("publishability_known"))
+        coverage_unknown_events += int(not publishability_known)
+        is_publishable = bool(coverage.get("publishable"))
+        publishable_events += int(is_publishable)
+        identity_covered += int(
+            is_publishable and bool(coverage.get("stable_identity"))
+        )
+        requires_actor_roles = bool(coverage.get("actor_roles_required"))
+        actor_role_required += int(requires_actor_roles)
+        actor_role_covered += int(
+            requires_actor_roles and bool(coverage.get("actor_roles"))
+        )
+        requires_generation = bool(coverage.get("generation_required"))
+        generation_required += int(requires_generation)
+        generation_covered += int(
+            requires_generation and bool(coverage.get("canonical_generation"))
+        )
+    identity_missing = publishable_events - identity_covered
+    coverage_incomplete = sum(
+        coverage_dispositions.get(value, 0)
+        for value in ("incomplete", "unavailable")
+    )
+    return {
+        "schema_version": 2,
+        "mode": "shadow",
+        "status": "partial" if shadow_errors else "ok",
+        "coverage_status": (
+            "incomplete"
+            if coverage_incomplete or shadow_errors
+            else "complete"
+        ),
+        "artifact_written": False,
+        "generated_at": generated_at.isoformat(),
+        "counts": {
+            "input_events": len(clusters),
+            "events": len(rows),
+            "shadow_errors": shadow_errors,
+            "top_level_errors": 0,
+            "coverage_unknown_events": coverage_unknown_events,
+            "publishable_events": publishable_events,
+            "v2_identity_covered": identity_covered,
+            "v2_identity_missing": identity_missing,
+            "actor_role_required": actor_role_required,
+            "actor_role_covered": actor_role_covered,
+            "actor_role_missing": actor_role_required - actor_role_covered,
+            "canonical_generation_required": generation_required,
+            "canonical_generation_covered": generation_covered,
+            "canonical_generation_missing": (
+                generation_required - generation_covered
+            ),
+            "dispositions": disposition_counts,
+            "coverage_dispositions": coverage_dispositions,
+        },
+        "events": rows,
+    }
+
+
+def _event_model_v2_candidate_coverage(
+    candidate: DealEventCandidate,
+    decision: EditorialDecision,
+) -> dict[str, object]:
+    publishable = candidate.event_kind in PUBLISHABLE_EVENT_KINDS
+    actor_roles_required = (
+        publishable and candidate.event_kind.value != "policy"
+    )
+    actor_roles = bool(candidate.effective_claims(ClaimKind.ACTOR))
+    generation_required = candidate.event_kind in GENERATION_REQUIRED_EVENT_KINDS
+    canonical_generation = bool(
+        candidate.generation_key.strip()
+        and candidate.effective_claims(ClaimKind.GENERATION)
+    )
+    stable_identity = bool(decision.event_id)
+    missing: list[str] = []
+    if actor_roles_required and not actor_roles:
+        missing.append("actor_roles")
+    if generation_required and not canonical_generation:
+        missing.append("canonical_generation")
+    if publishable and not stable_identity:
+        missing.append("stable_event_identity")
+    return {
+        "disposition": (
+            "not_applicable"
+            if not publishable
+            else "complete"
+            if not missing
+            else "incomplete"
+        ),
+        "publishability_known": True,
+        "publishable": publishable,
+        "stable_identity": stable_identity,
+        "actor_roles_required": actor_roles_required,
+        "actor_roles": actor_roles,
+        "generation_required": generation_required,
+        "canonical_generation": canonical_generation,
+        "missing": missing,
+    }
+
+
+def _write_event_model_v2_shadow_fail_open(
+    clusters: list[IssueCluster],
+    *,
+    generated_at: datetime,
+    out_dir: Path,
+) -> tuple[dict[str, object], Path | None]:
+    """Build and persist the shadow artifact without affecting delivery.
+
+    Every stage is isolated here, including event adaptation, JSON
+    serialization, directory creation, and the final atomic replace.  Failure
+    is reported to the collection audit but never changes the legacy briefing,
+    ledger, or Telegram selection.
+    """
+
+    try:
+        payload = _build_event_model_v2_shadow(
+            clusters,
+            generated_at=generated_at,
+        )
+    except Exception as exc:
+        return _event_model_v2_shadow_failure_payload(
+            generated_at=generated_at,
+            input_events=len(clusters),
+            reason_code="shadow-build-failed",
+            exc=exc,
+        ), None
+
+    shadow_path = out_dir / "event_model_v2_shadow.json"
+    temporary_path = out_dir / ".event_model_v2_shadow.json.tmp"
+    payload["artifact_written"] = True
+    try:
+        serialized = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    except Exception as exc:
+        payload["status"] = "error"
+        payload["artifact_written"] = False
+        payload["artifact_error"] = {
+            "reason_code": "shadow-serialization-failed",
+            "type": type(exc).__name__,
+            "message": _safe_error_message(exc)[:300],
+        }
+        return payload, None
+
+    try:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        temporary_path.write_text(serialized, encoding="utf-8")
+        temporary_path.replace(shadow_path)
+        return payload, shadow_path
+    except Exception as exc:
+        payload["status"] = "error"
+        payload["artifact_written"] = False
+        payload["artifact_error"] = {
+            "reason_code": "shadow-artifact-write-failed",
+            "type": type(exc).__name__,
+            "message": _safe_error_message(exc)[:300],
+        }
+        try:
+            temporary_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+        return payload, None
+
+
+def _event_model_v2_shadow_failure_payload(
+    *,
+    generated_at: datetime,
+    input_events: int,
+    reason_code: str,
+    exc: Exception,
+) -> dict[str, object]:
+    return {
+        "schema_version": 2,
+        "mode": "shadow",
+        "status": "error",
+        "coverage_status": "unavailable",
+        "artifact_written": False,
+        "generated_at": generated_at.isoformat(),
+        "counts": {
+            "input_events": input_events,
+            "events": 0,
+            "shadow_errors": 1,
+            "top_level_errors": 1,
+            "coverage_unknown_events": input_events,
+            "publishable_events": 0,
+            "v2_identity_covered": 0,
+            "v2_identity_missing": 0,
+            "actor_role_required": 0,
+            "actor_role_covered": 0,
+            "actor_role_missing": 0,
+            "canonical_generation_required": 0,
+            "canonical_generation_covered": 0,
+            "canonical_generation_missing": 0,
+            "dispositions": {},
+            "coverage_dispositions": (
+                {"unavailable": input_events} if input_events else {}
+            ),
+        },
+        "events": [],
+        "error": {
+            "reason_code": reason_code,
+            "type": type(exc).__name__,
+            "message": _safe_error_message(exc)[:300],
+        },
+    }
 
 
 def _collection_watermark(
@@ -1060,6 +1485,8 @@ def _build_collection_audit(
     telegram_delivery_clusters: list[IssueCluster],
     history_candidate_ids: list[str] | None,
     display_event_ids: list[str] | None,
+    quality_gate_result: QualityGateResult,
+    event_model_v2_shadow: dict[str, object],
     source_statuses: dict[str, dict],
     canonical_merge_diagnostics: dict[str, object] | None = None,
 ) -> dict[str, object]:
@@ -1158,6 +1585,9 @@ def _build_collection_audit(
         set(history_candidate_ids) if history_candidate_ids is not None else None
     )
     selected_ids = set(display_event_ids or [])
+    quality_review_ids = set(quality_gate_result.quarantined_event_ids)
+    quality_public_ids = set(quality_gate_result.public_event_ids)
+    quality_candidate_ids = selected_ids.union(quality_review_ids)
     event_rows: list[dict[str, object]] = []
     event_outcome_counts: dict[str, int] = {}
     for cluster in delivery_clusters:
@@ -1165,9 +1595,19 @@ def _build_collection_audit(
         if event_id not in eligible_ids:
             outcome = "telegram_policy_excluded"
         elif history_ids is None:
-            outcome = "telegram_eligible_no_history_filter"
+            outcome = (
+                "quality_review"
+                if event_id in quality_review_ids
+                else "selected_for_delivery"
+                if event_id in selected_ids
+                else "section_or_total_policy_excluded"
+                if event_id in quality_public_ids
+                else "telegram_eligible_no_history_filter"
+            )
         elif event_id not in history_ids:
             outcome = "history_unchanged"
+        elif event_id in quality_review_ids:
+            outcome = "quality_review"
         elif event_id not in selected_ids:
             outcome = "section_or_total_policy_excluded"
         else:
@@ -1200,8 +1640,10 @@ def _build_collection_audit(
     )
     selected_count = len(display_event_ids) if display_event_ids is not None else None
     section_policy_excluded_count = (
-        len(set(history_candidate_ids) - selected_ids)
+        len(set(history_candidate_ids) - quality_candidate_ids)
         if history_candidate_ids is not None and display_event_ids is not None
+        else len(quality_public_ids - selected_ids)
+        if display_event_ids is not None
         else None
     )
     merge_diagnostics = canonical_merge_diagnostics or {
@@ -1252,6 +1694,15 @@ def _build_collection_audit(
             "history_candidates": history_candidate_count,
             "history_unchanged": history_unchanged_count,
             "delivery_selected": selected_count,
+            "quality_gate_candidates": (
+                len(quality_gate_result.public_event_ids)
+                + len(quality_gate_result.review_entries)
+            ),
+            "quality_review": len(quality_gate_result.review_entries),
+            "quality_gate_public": len(quality_gate_result.public_event_ids),
+            "quality_gate_semantic_duplicate_groups": len(
+                quality_gate_result.duplicate_groups
+            ),
             "section_or_total_policy_excluded": section_policy_excluded_count,
         },
         "item_outcome_counts": item_outcome_counts,
@@ -1266,6 +1717,23 @@ def _build_collection_audit(
         ),
         "items": item_rows,
         "events": event_rows,
+        "quality_review": [
+            entry.to_dict() for entry in quality_gate_result.review_entries
+        ],
+        "quality_gate_duplicate_groups": quality_gate_result.duplicate_groups,
+        "event_model_v2_shadow": {
+            "artifact": (
+                "event_model_v2_shadow.json"
+                if event_model_v2_shadow.get("artifact_written")
+                else None
+            ),
+            "status": event_model_v2_shadow.get("status", "error"),
+            "coverage_status": event_model_v2_shadow.get(
+                "coverage_status",
+                "unavailable",
+            ),
+            "counts": event_model_v2_shadow.get("counts", {}),
+        },
     }
 
 
@@ -1289,20 +1757,7 @@ def _is_recent_item(item: NewsItem, cutoff: datetime) -> bool:
 
 
 def _date_from_article_url(url: str) -> date | None:
-    patterns = [
-        r"/(20\d{2})/(\d{2})/(\d{2})(?:/|$)",
-        r"/(?:article|view)/(20\d{2})(\d{2})(\d{2})\d*",
-        r"[?&](?:key|date|ud)=(20\d{2})(\d{2})(\d{2})\d*",
-        r"/(20\d{2})(\d{2})(\d{2})\d{6,}(?:[/?&_.-]|$)",
-    ]
-    dates: list[date] = []
-    for pattern in patterns:
-        for match in re.finditer(pattern, url, flags=re.IGNORECASE):
-            try:
-                dates.append(date(int(match.group(1)), int(match.group(2)), int(match.group(3))))
-            except ValueError:
-                continue
-    return min(dates) if dates else None
+    return safe_article_url_date(url)
 
 
 def _select_top_items(
@@ -1385,6 +1840,7 @@ def _has_core_headline_materiality(item) -> bool:
         "인수 결정",
         "매각 결정",
         "합병 결정",
+        "합병 결의",
         "우선협상대상자",
         "우협",
         "본입찰",

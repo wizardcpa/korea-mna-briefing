@@ -29,6 +29,7 @@ from newsclipper.taxonomy import (
     current_event_evidence_text,
     infer_editorial_taxonomy,
     infer_control_effect,
+    is_current_sale_after_prior_acquisition_cancellation,
     is_concrete_corporate_governance_event,
     is_concrete_equity_transaction,
     is_current_completion_with_background_opposition,
@@ -2326,6 +2327,8 @@ def _is_transaction_opposition_or_withdrawal_demand(text: str) -> bool:
 
 
 def _is_current_sale_with_background_failure(title: str) -> bool:
+    if is_current_sale_after_prior_acquisition_cancellation(title):
+        return True
     lowered = title.lower()
     series_match = re.match(
         r"^\s*\[(?P<label>[^\]]*(?:매각|인수|합병)[^\]]*)\]",
@@ -4101,6 +4104,7 @@ def _is_explicit_sale_launch_headline(title: str) -> bool:
         "화학",
         "제약",
         "바이오",
+        "테크",
         "의료",
         "의료기기",
         "메디컬",
@@ -4914,6 +4918,19 @@ def _is_acquisition_financing_commentary_noise(title: str) -> bool:
     ]
     if any(term in lowered for term in active_deal_financing_terms):
         return False
+    current_milestone = re.search(
+        r"(?:본계약\s*체결|(?:인수|매각)\s*계약\s*체결|거래\s*종결|"
+        r"(?:인수|매각)\s*완료)",
+        lowered,
+    )
+    historical_milestone = re.search(
+        r"(?:본계약\s*체결|(?:인수|매각)\s*계약\s*체결|거래\s*종결|"
+        r"(?:인수|매각)\s*완료).{0,16}"
+        r"(?:\d+\s*(?:년|개월)|이후|후|전|지난|과거)",
+        lowered,
+    )
+    if current_milestone and not historical_milestone:
+        return False
     commentary_terms = [
         "강자",
         "리그테이블",
@@ -4929,6 +4946,10 @@ def _is_acquisition_financing_commentary_noise(title: str) -> bool:
     ]
     post_financing_terms = [
         "만기",
+        "기한 연장",
+        "기간 연장",
+        "두달 연장",
+        "개월 연장",
         "차환",
         "리파이낸싱",
         "대주단 교체",
