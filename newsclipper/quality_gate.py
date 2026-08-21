@@ -1,0 +1,1194 @@
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from datetime import date, datetime, timezone
+from typing import Any, Iterable
+from urllib.parse import parse_qs, urlsplit
+
+from newsclipper.amounts import parse_korean_won_amount
+from newsclipper.dart_details import is_dart_schema_label_value
+from newsclipper.event_history import (
+    _material_additions,
+    history_event_id,
+    material_event_facts,
+    price_facts_are_currency_equivalent,
+)
+from newsclipper.issues import (
+    IssueCluster,
+    canonical_company_name,
+    explicit_transaction_company_keys,
+    issue_debug,
+)
+from newsclipper.renderers import (
+    MA_CROSS_BORDER_SECTION,
+    MA_DOMESTIC_SECTION,
+    MA_GLOBAL_SECTION,
+    REGULATORY_GOVERNANCE_SECTION,
+    display_cluster_section,
+)
+from newsclipper.taxonomy import (
+    EVENT_MNA,
+    GEO_FOREIGN,
+    ROLE_REGULATORY,
+    ROLE_STATUS_UPDATE,
+    ROLE_TRANSACTION,
+    FOREIGN_ACTOR_TERMS,
+    KOREAN_PARTY_TERMS,
+    effective_event_type,
+    effective_geography,
+    effective_story_role,
+)
+
+
+# The quality gate is deliberately conservative.  These are not aliases or
+# classifier hints; they are values that can never be a transaction party.
+_GENERIC_PARTIES = {
+    "m&a",
+    "ma",
+    "기업",
+    "기업들",
+    "회사",
+    "업체",
+    "자회사",
+    "계열사",
+    "법인",
+    "그룹",
+    "업계",
+    "시장",
+    "국내",
+    "해외",
+    "글로벌",
+    "전부",
+    "일반주주",
+    "잔여주식",
+    "지분",
+    "주식",
+    "경영권",
+    "사업",
+    "사업부",
+    "사업부문",
+    "영업부문",
+    "대상기간",
+    "직업",
+    "성명",
+    "회사명",
+    "법인명",
+    "상호",
+    "관계",
+    "거래상대방",
+    "양도인",
+    "양수인",
+    "매도인",
+    "매수인",
+    "인수자",
+    "대상회사",
+    "거래대상회사",
+}
+
+_TRANSACTION_ACTION_RE = re.compile(
+    r"(?:경영권|최대주주|지분|주식|사업(?:부문|부)?|영업부문)?\s*"
+    r"(?:인수|매각|합병|양수|양도|공개매수)",
+    flags=re.IGNORECASE,
+)
+_POLICY_RE = re.compile(
+    r"(?:상법|자본시장법|공정거래법|금융투자업법).{0,24}"
+    r"(?:개정|개정안|법안|입법|시행령|의무공개매수)|"
+    r"(?:의무공개매수)|"
+    r"(?:잔여주식|최대주주).{0,40}공개매수.{0,40}"
+    r"(?:법안|발의|의무화|도입)",
+    flags=re.IGNORECASE,
+)
+_FINANCING_ONLY_RE = re.compile(
+    r"(?:인수금융|acquisition financing).{0,24}"
+    r"(?:연장|만기|차환|리파이낸싱|대출|조달|상환)|"
+    r"(?:연장|만기|차환|리파이낸싱|대출|조달|상환).{0,24}인수금융",
+    flags=re.IGNORECASE,
+)
+_SINGLE_PROPERTY_RE = re.compile(
+    r"(?:백화점|은행\s*(?:지점|점포|영업점)|지점|점포|영업점|사옥|빌딩|오피스|호텔|토지|부동산)"
+    r".{0,28}(?:매각|매입|우선협상대상자|우협)|"
+    r"(?:매각|매입|우선협상대상자|우협).{0,28}"
+    r"(?:백화점|은행\s*(?:지점|점포|영업점)|지점|점포|영업점|사옥|빌딩|오피스|호텔|토지|부동산)",
+    flags=re.IGNORECASE,
+)
+_CORPORATE_TRANSACTION_RE = re.compile(
+    r"(?:경영권|최대주주|회사|법인|기업|자회사|사업(?:부문|부)?|영업부문|지분|주식)"
+    r".{0,20}(?:인수|매각|합병|양수|양도)|"
+    r"(?:인수|매각|합병|양수|양도).{0,20}"
+    r"(?:경영권|최대주주|회사|법인|기업|자회사|사업(?:부문|부)?|영업부문|지분|주식)",
+    flags=re.IGNORECASE,
+)
+_KOREAN_COUNTRY_CODES = {"KR", "KOR", "KOREA", "SOUTH KOREA"}
+_FOREIGN_ONLY_ACTOR_RE = re.compile(
+    r"(?:스페이스x|space\s*x|코그니션|cognition|스트라이프|stripe|"
+    r"오픈라우터|openrouter|앤트로픽|anthropic|메타|meta|"
+    r"마이크로소프트|microsoft|구글|google|아마존|amazon)",
+    flags=re.IGNORECASE,
+)
+_KOREAN_ACTOR_RE = re.compile(
+    r"(?:한국|대한|코리아|삼성|현대|한화|롯데|신세계|카카오|네이버|"
+    r"포스코|에스케이|sk|lg|케이비|kb|신한|하나|우리|교보|수협)",
+    flags=re.IGNORECASE,
+)
+_STALE_CLOCK_HARD_LIMIT_DAYS = 14
+
+
+@dataclass(slots=True)
+class QualityReviewEntry:
+    event_id: str
+    title: str
+    reason_codes: list[str]
+    confidence: str
+    evidence: dict[str, Any] = field(default_factory=dict)
+    duplicate_of: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "event_id": self.event_id,
+            "title": self.title,
+            "reason_codes": self.reason_codes,
+            "confidence": self.confidence,
+            "evidence": self.evidence,
+        }
+        if self.duplicate_of:
+            payload["duplicate_of"] = self.duplicate_of
+        return payload
+
+
+@dataclass(slots=True)
+class QualityGateResult:
+    public_event_ids: list[str]
+    review_entries: list[QualityReviewEntry]
+    duplicate_groups: list[dict[str, Any]] = field(default_factory=list)
+
+    @property
+    def quarantined_event_ids(self) -> list[str]:
+        return [entry.event_id for entry in self.review_entries]
+
+
+def run_pre_send_quality_gate(
+    clusters: list[IssueCluster],
+    *,
+    selected_event_ids: list[str],
+    event_facts: dict[str, list[str]] | None = None,
+    as_of: datetime | None = None,
+) -> QualityGateResult:
+    """Quarantine unsafe delivery cards without blocking the whole briefing.
+
+    This runs after history but before editorial caps.  It never treats rumor
+    or an unconfirmed state as an error by itself.  A card is held only when
+    its evidence, identity, geography, or internal facts are unsafe to publish.
+    """
+
+    selected_order = list(dict.fromkeys(selected_event_ids))
+    selected = set(selected_order)
+    # History deliberately returns only new/updated events.  Duplicate safety
+    # must nevertheless compare those candidates with every eligible event
+    # observed in the same run: a previously sent unchanged event can acquire
+    # a second legacy ID after an extractor or alias change.  The unchanged
+    # event is comparison evidence only and must never be added back to public
+    # delivery.
+    comparison_order = list(
+        dict.fromkeys(history_event_id(cluster) for cluster in clusters)
+    )
+    comparison_order.extend(
+        event_id for event_id in selected_order if event_id not in comparison_order
+    )
+    cluster_by_id = _selected_clusters_by_event_id(
+        clusters,
+        set(comparison_order),
+    )
+    facts_by_id = event_facts or {}
+    reasons: dict[str, set[str]] = {event_id: set() for event_id in comparison_order}
+    evidence: dict[str, dict[str, Any]] = {}
+    signatures: dict[str, str] = {}
+    comparison_facts: dict[str, set[str]] = {}
+
+    for event_id in comparison_order:
+        cluster = cluster_by_id.get(event_id)
+        if cluster is None:
+            if event_id in selected:
+                reasons[event_id].add("selected_event_missing_cluster")
+            evidence[event_id] = {"event_id": event_id}
+            comparison_facts[event_id] = set()
+            continue
+        facts = set(facts_by_id.get(event_id) or material_event_facts(cluster))
+        comparison_facts[event_id] = facts
+        card_evidence = _cluster_evidence(cluster, facts=facts, as_of=as_of)
+        evidence[event_id] = card_evidence
+        signatures[event_id] = str(card_evidence["semantic_signature"])
+        reasons[event_id].update(_cluster_reason_codes(cluster, event_id, facts, card_evidence))
+
+    duplicate_groups: list[dict[str, Any]] = []
+    grouped: dict[str, list[str]] = {}
+    for event_id, signature in signatures.items():
+        if signature:
+            grouped.setdefault(signature, []).append(event_id)
+    for signature, event_ids in grouped.items():
+        if len(event_ids) < 2:
+            continue
+        selected_members = [event_id for event_id in event_ids if event_id in selected]
+        if not selected_members:
+            continue
+        reference_members = [
+            event_id for event_id in event_ids if event_id not in selected
+        ]
+        ranked_members = sorted(
+            event_ids,
+            key=lambda value: _duplicate_keep_score(
+                cluster_by_id[value],
+                value,
+                reasons[value],
+            ),
+            reverse=True,
+        )
+        reference_facts = set().union(
+            *(comparison_facts.get(event_id, set()) for event_id in reference_members)
+        )
+        material_update_members = {
+            event_id
+            for event_id in selected_members
+            if reference_members
+            and _material_additions(
+                comparison_facts.get(event_id, set()),
+                reference_facts,
+            )
+        }
+        # A real status/price update may survive a split legacy ID, but only
+        # one representative of the same update is public.  Otherwise two
+        # syndicated copies with the same material delta would both escape
+        # the unchanged-reference duplicate guard.
+        keeper_pool = material_update_members or set(reference_members) or set(event_ids)
+        keeper = max(
+            keeper_pool,
+            key=lambda value: _duplicate_keep_score(
+                cluster_by_id[value],
+                value,
+                reasons[value],
+            ),
+        )
+        duplicate_members = [
+            event_id
+            for event_id in selected_members
+            if event_id != keeper
+        ]
+        group_facts = set().union(
+            *(comparison_facts.get(event_id, set()) for event_id in event_ids)
+        )
+        fact_conflicts = _duplicate_group_fact_conflicts(
+            group_facts,
+            clusters=[cluster_by_id[event_id] for event_id in event_ids],
+        )
+        review_members = (
+            list(selected_members) if fact_conflicts else duplicate_members
+        )
+        duplicate_groups.append(
+            {
+                "semantic_signature": signature,
+                "kept_event_id": keeper,
+                "comparison_event_ids": ranked_members,
+                "reference_event_ids": reference_members,
+                "material_update_event_ids": sorted(material_update_members),
+                "quarantined_event_ids": review_members,
+                "fact_conflicts": sorted(fact_conflicts),
+            }
+        )
+        for event_id in duplicate_members:
+            reasons[event_id].add("semantic_duplicate")
+            evidence[event_id]["duplicate_of"] = keeper
+        if fact_conflicts:
+            for event_id in selected_members:
+                reasons[event_id].update(fact_conflicts)
+                evidence[event_id]["duplicate_group_facts"] = sorted(group_facts)
+
+    review_entries: list[QualityReviewEntry] = []
+    for event_id in selected_order:
+        if not reasons[event_id]:
+            continue
+        cluster = cluster_by_id.get(event_id)
+        title = cluster.representative.item.title if cluster else ""
+        reason_codes = sorted(reasons[event_id])
+        duplicate_of = evidence[event_id].get("duplicate_of")
+        review_entries.append(
+            QualityReviewEntry(
+                event_id=event_id,
+                title=title,
+                reason_codes=reason_codes,
+                confidence=_review_confidence(reason_codes),
+                evidence=evidence[event_id],
+                duplicate_of=str(duplicate_of) if duplicate_of else None,
+            )
+        )
+
+    quarantined = {entry.event_id for entry in review_entries}
+    return QualityGateResult(
+        public_event_ids=[
+            event_id for event_id in selected_order if event_id not in quarantined
+        ],
+        review_entries=review_entries,
+        duplicate_groups=duplicate_groups,
+    )
+
+
+def _selected_clusters_by_event_id(
+    clusters: list[IssueCluster],
+    selected: set[str],
+) -> dict[str, IssueCluster]:
+    grouped: dict[str, list[Any]] = {}
+    representatives: dict[str, Any] = {}
+    for cluster in clusters:
+        event_id = history_event_id(cluster)
+        if event_id not in selected:
+            continue
+        members = grouped.setdefault(event_id, [])
+        known = {
+            (item.item.url, item.item.title, item.item.origin)
+            for item in members
+        }
+        members.extend(
+            item
+            for item in cluster.items
+            if (item.item.url, item.item.title, item.item.origin) not in known
+        )
+        current = representatives.get(event_id)
+        candidate = cluster.representative
+        if current is None or _representative_key(candidate) > _representative_key(current):
+            representatives[event_id] = candidate
+    return {
+        event_id: IssueCluster(
+            key=event_id,
+            representative=representatives[event_id],
+            items=members,
+        )
+        for event_id, members in grouped.items()
+    }
+
+
+def _representative_key(item: Any) -> tuple[int, float, str]:
+    published = item.item.published_at
+    return (
+        int(item.score),
+        published.timestamp() if published is not None else 0.0,
+        item.item.url,
+    )
+
+
+def review_queue_payload(
+    result: QualityGateResult,
+    *,
+    generated_at: datetime,
+    delivered_event_ids: list[str] | None = None,
+) -> dict[str, Any]:
+    return {
+        "schema_version": 1,
+        "generated_at": generated_at.isoformat(),
+        "counts": {
+            "review": len(result.review_entries),
+            "semantic_duplicate_groups": len(result.duplicate_groups),
+            "gate_approved": len(result.public_event_ids),
+            "public_delivery": len(
+                result.public_event_ids
+                if delivered_event_ids is None
+                else delivered_event_ids
+            ),
+        },
+        "duplicate_groups": result.duplicate_groups,
+        "items": [entry.to_dict() for entry in result.review_entries],
+    }
+
+
+def _cluster_reason_codes(
+    cluster: IssueCluster,
+    event_id: str,
+    facts: set[str],
+    evidence: dict[str, Any],
+) -> set[str]:
+    reasons: set[str] = set()
+    text = _cluster_text(cluster)
+    section = str(evidence["section"])
+    primary = cluster.representative
+    is_mna = effective_event_type(primary) == EVENT_MNA
+    policy_topic = str(evidence.get("policy_topic") or "")
+
+    if policy_topic and section in {
+        MA_DOMESTIC_SECTION,
+        MA_CROSS_BORDER_SECTION,
+        MA_GLOBAL_SECTION,
+    }:
+        reasons.add("policy_in_mna_section")
+
+    invalid_parties = list(evidence.get("invalid_parties") or [])
+    # Policy topics do not require corporate transaction parties.  Keep the
+    # invalid values in audit evidence, but do not suppress a valid reform
+    # card merely because a headline extractor once treated ``M&A`` or
+    # ``일반주주`` as a company.
+    if invalid_parties and not policy_topic:
+        if any(item.item.origin == "dart" for item in cluster.items):
+            reasons.add("dart_schema_party")
+        else:
+            reasons.add("invalid_or_generic_party")
+
+    if _dart_asset_transfer_without_control_evidence(cluster):
+        reasons.add("dart_asset_transfer_without_control_evidence")
+
+    geography_reason = _geography_reason(cluster, event_id, section, text)
+    if geography_reason:
+        reasons.add(geography_reason)
+
+    round_facts = {fact for fact in facts if fact.startswith("round:")}
+    if len(round_facts) > 1:
+        reasons.add("conflicting_rounds")
+
+    price_facts = sorted(fact for fact in facts if fact.startswith("price:"))
+    if _has_conflicting_price_facts(
+        price_facts,
+        clusters=[cluster],
+    ) and not _has_explicit_price_change([cluster]):
+        reasons.add("conflicting_transaction_amounts")
+    amount_facts = {fact for fact in facts if fact.startswith("amount:")}
+    if len(amount_facts) > 1:
+        reasons.add("conflicting_funding_amounts")
+    if _has_conflicting_current_status(facts):
+        reasons.add("conflicting_current_status")
+
+    if evidence.get("stale_clock_conflict"):
+        reasons.add("stale_dual_clock_conflict")
+
+    if is_mna and event_id.startswith("event:article:") and _claimed_transaction(cluster):
+        reasons.add("article_fallback_transaction_identity")
+
+    if is_mna and _FINANCING_ONLY_RE.search(text) and not _explicit_buyer_target_action(cluster):
+        reasons.add("acquisition_financing_not_transaction")
+    if (
+        is_mna
+        and _SINGLE_PROPERTY_RE.search(text)
+        and not _CORPORATE_TRANSACTION_RE.search(text)
+    ):
+        reasons.add("single_property_not_corporate_mna")
+
+    return reasons
+
+
+def _cluster_evidence(
+    cluster: IssueCluster,
+    *,
+    facts: set[str],
+    as_of: datetime | None,
+) -> dict[str, Any]:
+    parties, invalid_parties = _validated_parties(cluster)
+    action = _cluster_action(cluster)
+    # A policy reference in a search snippet is background, not the current
+    # article's intent.  Only headlines may turn a card into a policy event;
+    # otherwise a real tender offer can be suppressed merely because the
+    # snippet mentions a capital-markets-law debate.
+    policy_topic = _policy_topic(_cluster_title_text(cluster))
+    if (
+        policy_topic
+        and effective_event_type(cluster.representative) == EVENT_MNA
+        and _explicit_buyer_target_action(cluster)
+    ):
+        # A law-reform phrase can be the introductory context of a concrete
+        # buyer-target transaction.  The validated transaction roles and
+        # action outrank that background phrase for identity and sectioning.
+        policy_topic = ""
+    target_asset = _target_asset_values(cluster)
+    clock_rows = [_dual_clock_evidence(item.item.url, item.item.published_at) for item in cluster.items]
+    clock_rows = [row for row in clock_rows if row is not None]
+    stale = any(int(row["gap_days"]) > _STALE_CLOCK_HARD_LIMIT_DAYS for row in clock_rows)
+    signature = _semantic_signature(
+        policy_topic=policy_topic,
+        parties=parties,
+        target_asset=target_asset,
+        action=action,
+        cluster=cluster,
+    )
+    return {
+        "section": display_cluster_section(cluster),
+        "semantic_signature": signature,
+        "policy_topic": policy_topic or None,
+        "action": action,
+        "validated_parties": parties,
+        "invalid_parties": invalid_parties,
+        "target_or_asset": target_asset,
+        "facts": sorted(facts),
+        "story_roles": sorted({effective_story_role(item) for item in cluster.items}),
+        "geographies": sorted({effective_geography(item) for item in cluster.items}),
+        "article_urls": [item.item.url for item in cluster.items],
+        "dual_clock": clock_rows,
+        "stale_clock_conflict": stale,
+        "evaluated_at": (as_of or datetime.now(timezone.utc)).isoformat(),
+    }
+
+
+def _validated_parties(cluster: IssueCluster) -> tuple[list[str], list[str]]:
+    raw_values: list[str] = []
+    party_values: set[str] = set()
+    for item in cluster.items:
+        party_values.update(explicit_transaction_company_keys(item))
+        metadata = item.item.metadata
+        for key in ("transaction_parties", "companies"):
+            values = metadata.get(key) or []
+            if isinstance(values, str):
+                values = [values]
+            if isinstance(values, list):
+                raw_values.extend(str(value) for value in values if str(value).strip())
+        roles = metadata.get("transaction_party_roles")
+        if isinstance(roles, dict):
+            for values in roles.values():
+                if isinstance(values, str):
+                    values = [values]
+                if isinstance(values, list):
+                    raw_values.extend(str(value) for value in values if str(value).strip())
+        debug = issue_debug(item)
+        canonical_entities = debug.get("canonical_entities") or []
+        if isinstance(canonical_entities, list):
+            party_values.update(str(value) for value in canonical_entities)
+
+    invalid = sorted(
+        {
+            raw
+            for raw in raw_values
+            if _is_invalid_party(raw)
+        }
+    )
+    for raw in raw_values:
+        if _is_invalid_party(raw):
+            continue
+        if canonical := canonical_company_name(raw):
+            party_values.add(canonical)
+    valid = sorted(
+        {
+            normalized
+            for value in party_values
+            if (normalized := _normalize_party(value))
+            and not _is_invalid_party(normalized)
+        }
+    )
+    return valid, invalid
+
+
+def _is_invalid_party(value: str) -> bool:
+    normalized = _normalize_token(value)
+    return bool(
+        not normalized
+        or normalized in {_normalize_token(value) for value in _GENERIC_PARTIES}
+        or is_dart_schema_label_value(str(value))
+        or re.fullmatch(r"(?:대상)?기간|직업|성명(?:명칭)?|관계", normalized)
+    )
+
+
+def _normalize_party(value: str) -> str:
+    canonical = canonical_company_name(str(value))
+    normalized = _normalize_token(canonical)
+    normalized = re.sub(
+        r"(?:주식회사|유한회사|limited|ltd|inc|corp|corporation)$",
+        "",
+        normalized,
+        flags=re.IGNORECASE,
+    )
+    return normalized
+
+
+def _cluster_action(cluster: IssueCluster) -> str:
+    actions: list[str] = []
+    for item in cluster.items:
+        action = str(issue_debug(item).get("action") or "").strip().lower()
+        if action and action != "unknown":
+            actions.append(action)
+    if actions:
+        normalized_actions = {
+            "acquisition"
+            if action
+            in {
+                "acquisition",
+                "control-transfer",
+                "control_transfer",
+                "divestiture",
+                "sale",
+                "sale-process",
+            }
+            else action
+            for action in actions
+        }
+        return sorted(normalized_actions)[0]
+    text = _cluster_text(cluster)
+    for pattern, action in (
+        (r"합병", "merger"),
+        (r"공개매수", "tender-offer"),
+        (r"(?:인수|양수)", "acquisition"),
+        (r"(?:매각|양도)", "divestiture"),
+    ):
+        if re.search(pattern, text, flags=re.IGNORECASE):
+            return action
+    return effective_event_type(cluster.representative)
+
+
+def _target_asset_values(cluster: IssueCluster) -> list[str]:
+    result: set[str] = set()
+    keys = (
+        "target",
+        "target_company",
+        "asset",
+        "asset_name",
+        "business_unit",
+        "transaction_subject",
+    )
+    for item in cluster.items:
+        metadata = item.item.metadata
+        for key in keys:
+            raw = metadata.get(key)
+            values = raw if isinstance(raw, list) else [raw]
+            for value in values:
+                normalized = _normalize_party(str(value or ""))
+                if normalized and not _is_invalid_party(normalized):
+                    result.add(normalized)
+    return sorted(result)
+
+
+def _policy_topic(text: str) -> str:
+    normalized = _normalize_token(text)
+    if not _POLICY_RE.search(text):
+        return ""
+    law = (
+        "capital-markets-law"
+        if (
+            "자본시장법" in normalized
+            or "의무공개매수" in normalized
+            or (
+                "공개매수" in normalized
+                and ("잔여주식" in normalized or "최대주주" in normalized)
+            )
+        )
+        else "commercial-law"
+        if "상법" in normalized
+        else "competition-law"
+        if "공정거래법" in normalized
+        else "securities-law"
+    )
+    subject = (
+        "mandatory-tender-offer"
+        if (
+            "의무공개매수" in normalized
+            or (
+                "공개매수" in normalized
+                and ("잔여주식" in normalized or "최대주주" in normalized)
+            )
+        )
+        else "merger-ratio"
+        if "합병비율" in normalized
+        else "treasury-shares"
+        if "자사주" in normalized
+        else "large-shareholding-report"
+        if "대량보유" in normalized
+        else "tender-offer"
+        if "공개매수" in normalized
+        else "general"
+    )
+    return f"policy:{law}:{subject}"
+
+
+def _semantic_signature(
+    *,
+    policy_topic: str,
+    parties: list[str],
+    target_asset: list[str],
+    action: str,
+    cluster: IssueCluster,
+) -> str:
+    if policy_topic:
+        return policy_topic
+    subjects = sorted(set(parties).union(target_asset))
+    if len(subjects) >= 2:
+        return "deal:" + "|".join(subjects) + f"|{action}"
+    if len(subjects) == 1:
+        # One subject alone is too broad for cross-day identity, but title
+        # nouns make a useful same-message duplicate safety signature.
+        title_terms = _title_signature_terms(cluster.representative.item.title)
+        if title_terms:
+            return f"subject:{subjects[0]}|{action}|{'|'.join(title_terms)}"
+    return ""
+
+
+def _title_signature_terms(title: str) -> list[str]:
+    text = re.sub(r"\[[^\]]+\]", " ", title)
+    text = re.sub(
+        r"(?:인수|매각|합병|양수|양도|추진|검토|확정|결정|진행|업데이트|"
+        r"우선협상대상자|우협|선정|관련|규모|억원|조원)",
+        " ",
+        text,
+        flags=re.IGNORECASE,
+    )
+    terms = [
+        _normalize_token(term)
+        for term in re.findall(r"[가-힣A-Za-z0-9]{2,}", text)
+    ]
+    return sorted(dict.fromkeys(term for term in terms if len(term) >= 2))[:4]
+
+
+def _geography_reason(
+    cluster: IssueCluster,
+    event_id: str,
+    section: str,
+    text: str,
+) -> str:
+    geographies = {effective_geography(item) for item in cluster.items}
+    if section == MA_DOMESTIC_SECTION:
+        if geographies == {GEO_FOREIGN}:
+            return "foreign_only_in_domestic_section"
+        if _FOREIGN_ONLY_ACTOR_RE.search(text) and not _KOREAN_ACTOR_RE.search(text):
+            return "foreign_only_in_domestic_section"
+    if section == MA_CROSS_BORDER_SECTION:
+        country_codes = _country_codes(cluster)
+        has_korean = bool(country_codes.intersection(_KOREAN_COUNTRY_CODES))
+        has_foreign = bool(country_codes.difference(_KOREAN_COUNTRY_CODES))
+        if has_korean and has_foreign:
+            return ""
+        role_geographies = _structured_role_party_geographies(cluster)
+        if {"korean", "foreign"}.issubset(role_geographies):
+            return ""
+        curated_geographies = _trusted_curated_party_geographies(
+            cluster,
+            event_id,
+        )
+        if {"korean", "foreign"}.issubset(curated_geographies):
+            return ""
+        # A classifier geography is only a discovery hint.  A foreign brand
+        # in a customer or market description cannot prove that the actual
+        # buyer, seller, or target is foreign.
+        return "crossborder_transaction_evidence_missing"
+    return ""
+
+
+def _country_codes(cluster: IssueCluster) -> set[str]:
+    result: set[str] = set()
+    for item in cluster.items:
+        metadata = item.item.metadata
+        for key in ("buyer_country", "seller_country", "target_country", "country"):
+            value = str(metadata.get(key) or "").strip().upper()
+            if value:
+                result.add(value)
+    return result
+
+
+def _structured_role_party_geographies(cluster: IssueCluster) -> set[str]:
+    result: set[str] = set()
+    for item in cluster.items:
+        roles = item.item.metadata.get("transaction_party_roles")
+        if not isinstance(roles, dict):
+            continue
+        for values in roles.values():
+            if isinstance(values, str):
+                values = [values]
+            if not isinstance(values, list):
+                continue
+            for raw in values:
+                value = str(raw).strip()
+                if not value or _is_invalid_party(value):
+                    continue
+                if _party_matches_known_korean_term(value):
+                    result.add("korean")
+                if _FOREIGN_ONLY_ACTOR_RE.search(value):
+                    result.add("foreign")
+                context = (
+                    f"{item.item.title} "
+                    f"{item.item.metadata.get('event_evidence_snippet') or item.item.raw_snippet}"
+                )
+                result.update(_explicit_role_country_context(value, context))
+    return result
+
+
+def _explicit_role_country_context(party: str, text: str) -> set[str]:
+    """Resolve nationality only when a country label binds to a role party."""
+
+    escaped_party = re.escape(str(party).strip())
+    if not escaped_party:
+        return set()
+    company_word = r"(?:기업|회사|업체|법인|스타트업|그룹)?"
+    korean_label = r"(?:국내|한국|한국계)"
+    foreign_label = (
+        r"(?:해외|외국계|미국|일본|중국|독일|스위스|폴란드|유럽|영국|"
+        r"프랑스|태국|베트남|인도|싱가포르|홍콩|캐나다|호주|대만)"
+    )
+    result: set[str] = set()
+    for label, geography in (
+        (korean_label, "korean"),
+        (foreign_label, "foreign"),
+    ):
+        if re.search(
+            rf"{label}(?:의|계)?\s*{company_word}\s*[\"'‘’“”]?{escaped_party}",
+            text,
+            flags=re.IGNORECASE,
+        ) or re.search(
+            rf"{escaped_party}(?:은|는|이|가)?\s*{label}(?:의|계)?\s*{company_word}",
+            text,
+            flags=re.IGNORECASE,
+        ):
+            result.add(geography)
+    return result
+
+
+def _trusted_curated_party_geographies(
+    cluster: IssueCluster,
+    event_id: str,
+) -> set[str]:
+    if not event_id.startswith(("event:deal:", "event:alias:")):
+        return set()
+    parties = {
+        party
+        for item in cluster.items
+        for party in explicit_transaction_company_keys(item)
+        if party and not _is_invalid_party(party)
+    }
+    if len(parties) < 2:
+        return set()
+    korean_terms = {
+        str(term).strip().lower()
+        for term in KOREAN_PARTY_TERMS
+        if _normalize_token(term) not in {"국내", "한국", "코스피", "코스닥"}
+    }
+    foreign_terms = {_normalize_token(term) for term in FOREIGN_ACTOR_TERMS}
+    result: set[str] = set()
+    for party in parties:
+        normalized = _normalize_token(party)
+        if _party_matches_terms(party, korean_terms):
+            result.add("korean")
+        if any(term and term in normalized for term in foreign_terms):
+            result.add("foreign")
+    return result
+
+
+def _party_matches_known_korean_term(party: str) -> bool:
+    return _party_matches_terms(party, KOREAN_PARTY_TERMS)
+
+
+def _party_matches_terms(party: str, terms: Iterable[str]) -> bool:
+    lowered = str(party or "").lower()
+    for raw_term in terms:
+        term = str(raw_term or "").strip().lower()
+        if not term:
+            continue
+        # Short Latin company aliases are tokens, not safe substrings.  This
+        # prevents ``sk``/``kg`` from turning Musk, Riskified, or BKG Partners
+        # into Korean transaction parties while preserving ``SK하이닉스``.
+        if re.fullmatch(r"[a-z0-9&]{1,3}", term):
+            if re.search(
+                rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])",
+                lowered,
+                flags=re.IGNORECASE,
+            ):
+                return True
+            continue
+        if term in lowered:
+            return True
+    return False
+
+
+def _dart_asset_transfer_without_control_evidence(
+    cluster: IssueCluster,
+) -> bool:
+    has_asset_transfer_filing = False
+    for item in cluster.items:
+        if item.item.origin != "dart":
+            continue
+        metadata = item.item.metadata
+        transaction_type = str(metadata.get("transaction_type") or "").lower()
+        normalized = _normalize_token(
+            f"{item.item.title} {item.item.raw_snippet}"
+        )
+        if transaction_type == "asset-transfer" or "자산양수도" in normalized:
+            has_asset_transfer_filing = True
+
+    if not has_asset_transfer_filing:
+        return False
+
+    for item in cluster.items:
+        metadata = item.item.metadata
+        control_effect = str(
+            metadata.get("control_effect") or item.control_effect or ""
+        ).lower()
+        if control_effect in {
+            "control_transfer",
+            "control-transfer",
+            "business_transfer",
+            "business-transfer",
+        }:
+            return False
+        evidence = _normalize_token(
+            f"{item.item.title} {item.item.raw_snippet} "
+            f"{metadata.get('event_evidence_snippet') or ''}"
+        )
+        if any(
+            term in evidence
+            for term in (
+                "경영권",
+                "최대주주변경",
+                "영업양수도",
+                "영업양수",
+                "영업양도",
+                "사업부양수",
+                "사업부양도",
+                "사업부문양수",
+                "사업부문양도",
+            )
+        ):
+            return False
+    return True
+
+
+def _claimed_transaction(cluster: IssueCluster) -> bool:
+    for item in cluster.items:
+        if effective_story_role(item) in {
+            ROLE_TRANSACTION,
+            ROLE_STATUS_UPDATE,
+            ROLE_REGULATORY,
+        } and _TRANSACTION_ACTION_RE.search(item.item.title):
+            return True
+    return False
+
+
+def _explicit_buyer_target_action(cluster: IssueCluster) -> bool:
+    for item in cluster.items:
+        if len(explicit_transaction_company_keys(item)) >= 2 and _TRANSACTION_ACTION_RE.search(
+            item.item.title
+        ):
+            return True
+    return False
+
+
+def _has_conflicting_price_facts(
+    price_facts: list[str],
+    *,
+    clusters: list[IssueCluster],
+) -> bool:
+    if len(price_facts) < 2:
+        return False
+    for index, left in enumerate(price_facts):
+        for right in price_facts[index + 1 :]:
+            if not _price_facts_are_compatible(left, right, clusters=clusters):
+                return True
+    return False
+
+
+def _price_facts_are_compatible(
+    left: str,
+    right: str,
+    *,
+    clusters: list[IssueCluster],
+) -> bool:
+    if price_facts_are_currency_equivalent(left, right):
+        return True
+    left_won = parse_korean_won_amount(left.removeprefix("price:"))
+    right_won = parse_korean_won_amount(right.removeprefix("price:"))
+    if left_won is None or right_won is None or min(left_won, right_won) <= 0:
+        return False
+    # Korean publishers frequently round a large foreign-currency price to the
+    # nearest trillion won.  Keep this tolerance deliberately narrow: ordinary
+    # domestic KRW prices that differ by 10-15% are potentially material deal
+    # changes, not harmless FX conversions.
+    return (
+        # ``parse_korean_won_amount`` returns values in units of 억원, so
+        # 10,000 means one trillion won.
+        min(left_won, right_won) >= 10_000
+        and max(left_won, right_won) / min(left_won, right_won) <= 1.15
+        and _has_explicit_foreign_currency_price_context(clusters)
+    )
+
+
+def _has_explicit_foreign_currency_price_context(
+    clusters: list[IssueCluster],
+) -> bool:
+    has_foreign_transaction = any(
+        effective_geography(item)
+        in {"foreign", "inbound", "outbound", "cross_border"}
+        for cluster in clusters
+        for item in cluster.items
+    )
+    if not has_foreign_transaction:
+        return False
+    text = " ".join(_cluster_text(cluster) for cluster in clusters)
+    return bool(
+        re.search(
+            r"(?:\d[\d,.]*\s*(?:억|만)?\s*(?:미\s*)?"
+            r"(?:달러|유로|엔|파운드|위안)|"
+            r"(?:USD|EUR|JPY|GBP|CNY)\s*\d[\d,.]*)",
+            text,
+            flags=re.IGNORECASE,
+        )
+    )
+
+
+def _has_conflicting_current_status(facts: set[str]) -> bool:
+    terminal = facts.intersection({"status:completed", "status:failed"})
+    if len(terminal) > 1:
+        return True
+    if "status:denied" in facts and facts.intersection(
+        {"status:contract", "status:completed", "status:preferred-bidder"}
+    ):
+        return True
+    return False
+
+
+def _duplicate_group_fact_conflicts(
+    facts: set[str],
+    *,
+    clusters: list[IssueCluster],
+) -> set[str]:
+    """Return conflicts that become visible only after split IDs are joined."""
+
+    conflicts: set[str] = set()
+    round_facts = {fact for fact in facts if fact.startswith("round:")}
+    if len(round_facts) > 1:
+        conflicts.add("conflicting_rounds")
+    price_facts = sorted(fact for fact in facts if fact.startswith("price:"))
+    if _has_conflicting_price_facts(
+        price_facts,
+        clusters=clusters,
+    ) and not _has_explicit_price_change(clusters):
+        conflicts.add("conflicting_transaction_amounts")
+    if _has_conflicting_current_status(facts):
+        conflicts.add("conflicting_current_status")
+    return conflicts
+
+
+def _has_explicit_price_change(clusters: list[IssueCluster]) -> bool:
+    text = " ".join(_cluster_text(cluster) for cluster in clusters)
+    amount_term = r"(?:거래금액|인수가|매각가|매매가|가격|대금|인수대금|매각대금)"
+    change_term = r"(?:변경|정정|조정|증액|감액|상향|하향)"
+    return bool(
+        re.search(
+            rf"{amount_term}.{{0,24}}{change_term}|{change_term}.{{0,24}}{amount_term}",
+            text,
+            flags=re.IGNORECASE,
+        )
+    )
+
+
+def _dual_clock_evidence(url: str, published_at: datetime | None) -> dict[str, Any] | None:
+    url_date = safe_article_url_date(url)
+    if url_date is None or published_at is None:
+        return None
+    published_date = published_at.astimezone(timezone.utc).date()
+    gap_days = (published_date - url_date).days
+    return {
+        "published_date": published_date.isoformat(),
+        "url_date": url_date.isoformat(),
+        "gap_days": gap_days,
+        "hard_limit_days": _STALE_CLOCK_HARD_LIMIT_DAYS,
+    }
+
+
+def safe_article_url_date(url: str) -> date | None:
+    """Extract only publisher date fields, never opaque numeric article IDs."""
+
+    try:
+        parsed = urlsplit(url)
+    except ValueError:
+        return None
+    query = parse_qs(parsed.query)
+    date_query_keys = [
+        "newskey",
+        "news_key",
+        "article_date",
+        "date",
+        "published",
+        "ud",
+    ]
+    if (parsed.hostname or "").lower().endswith("thebell.co.kr"):
+        # The Bell embeds its editorial drafting date at the start of ``key``.
+        # Treating arbitrary publisher ``key`` values as dates would mistake
+        # opaque numeric IDs elsewhere for publication clocks.
+        date_query_keys.append("key")
+    for key in date_query_keys:
+        for raw in query.get(key, []):
+            match = re.match(r"(?P<date>20\d{6})", str(raw))
+            if match and (value := _parse_yyyymmdd(match.group("date"))):
+                return value
+    # Hierarchical dates and long publisher keys can carry a real date.  An
+    # eight-digit opaque article number (for example ``/article/20080508``)
+    # must not be treated as a 2008 publication date; the plausibility check
+    # in ``_parse_yyyymmdd`` rejects such legacy-looking numeric IDs.
+    path_patterns = (
+        r"/(20\d{2})/(0[1-9]|1[0-2])/([0-2]\d|3[01])(?:/|$)",
+        r"/(?:article|view)/(20\d{6})\d*(?:[/?&_.-]|$)",
+        r"/(20\d{6})\d{6,}(?:[/?&_.-]|$)",
+    )
+    for pattern in path_patterns:
+        match = re.search(pattern, parsed.path, flags=re.IGNORECASE)
+        if not match:
+            continue
+        if len(match.groups()) == 3:
+            raw = "".join(match.groups())
+        else:
+            raw = match.group(1)
+        if value := _parse_yyyymmdd(raw):
+            return value
+    return None
+
+
+def _parse_yyyymmdd(value: str) -> date | None:
+    try:
+        parsed = datetime.strptime(value, "%Y%m%d").date()
+    except ValueError:
+        return None
+    if parsed.year < 2020 or parsed.year > date.today().year + 1:
+        return None
+    return parsed
+
+
+def _duplicate_keep_score(
+    cluster: IssueCluster,
+    event_id: str,
+    reason_codes: set[str],
+) -> tuple[int, int, float, str]:
+    score = 0
+    section = display_cluster_section(cluster)
+    if not event_id.startswith("event:article:"):
+        score += 4
+    if section == REGULATORY_GOVERNANCE_SECTION and _policy_topic(_cluster_text(cluster)):
+        score += 4
+    if any(item.item.origin == "dart" for item in cluster.items):
+        score += 2
+    score -= 5 * len(reason_codes)
+    confidence = max((item.score for item in cluster.items), default=0)
+    published = max(
+        (
+            item.item.published_at.timestamp()
+            for item in cluster.items
+            if item.item.published_at is not None
+        ),
+        default=0.0,
+    )
+    return score, confidence, published, event_id
+
+
+def _review_confidence(reason_codes: Iterable[str]) -> str:
+    codes = set(reason_codes)
+    high = {
+        "semantic_duplicate",
+        "policy_in_mna_section",
+        "dart_schema_party",
+        "conflicting_rounds",
+        "conflicting_transaction_amounts",
+        "conflicting_funding_amounts",
+        "conflicting_current_status",
+        "stale_dual_clock_conflict",
+        "acquisition_financing_not_transaction",
+        "single_property_not_corporate_mna",
+        "dart_asset_transfer_without_control_evidence",
+    }
+    return "high" if codes.intersection(high) else "medium"
+
+
+def _cluster_text(cluster: IssueCluster) -> str:
+    return " ".join(
+        f"{item.item.title} {item.item.raw_snippet}" for item in cluster.items
+    )
+
+
+def _cluster_title_text(cluster: IssueCluster) -> str:
+    return " ".join(item.item.title for item in cluster.items)
+
+
+def _normalize_token(value: str) -> str:
+    return re.sub(r"[^0-9a-z가-힣]+", "", str(value).lower())

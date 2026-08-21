@@ -22,7 +22,12 @@ from newsclipper.item_quality import (
     DEAL_DENIAL_HEADLINE_TERMS,
     representative_sort_key,
 )
+from newsclipper.dart_reports import is_acquisition_withdrawal_report
 from newsclipper.models import ClassifiedItem, NewsItem
+from newsclipper.taxonomy import (
+    is_current_sale_after_prior_acquisition_cancellation,
+    is_mandatory_tender_offer_legal_reform_event,
+)
 
 
 TOKEN_RE = re.compile(r"[가-힣A-Za-z0-9&]+")
@@ -167,6 +172,14 @@ GENERIC_TOKENS = {
     "리스크",
     "우려",
     "거래재개냐",
+    "전부",
+    "일반주주",
+    "잔여주식",
+    "참전",
+    "참전에",
+    "바이오",
+    "직업",
+    "대상기간",
 }
 GENERIC_COMPANY_TOKENS = {
     "eu",
@@ -340,6 +353,14 @@ GENERIC_COMPANY_TOKENS = {
     "체결이나",
     "거래대상회사",
     "소수지분",
+    "전부",
+    "일반주주",
+    "잔여주식",
+    "참전",
+    "참전에",
+    "바이오",
+    "직업",
+    "대상기간",
 }
 FUZZY_CLUSTER_STAGES = {"공정위/규제", "지배구조/승계"}
 DEAL_FUZZY_CLUSTER_STAGES = {"진행 중 딜/매각설", "확정 딜/공시", "딜 무산/후속"}
@@ -584,6 +605,14 @@ STRUCTURED_PARTY_STOPWORDS = {
     "체결이나",
     "거래대상회사",
     "소수지분",
+    "전부",
+    "일반주주",
+    "잔여주식",
+    "참전",
+    "참전에",
+    "바이오",
+    "직업",
+    "대상기간",
 }
 CANONICAL_ENTITY_ALIASES = {
     "sk하이닉스": (
@@ -746,6 +775,17 @@ CANONICAL_ENTITY_ALIASES = {
     "페이워드": ("페이워드", "payward", "크라켄 모회사"),
     "매직랩스": ("매직랩스", "매직 랩스", "magic labs", "매직 지갑"),
     "sk오션플랜트": ("sk오션플랜트", "sk 오션플랜트"),
+    "현대엔지니어링": (
+        "현대엔지니어링",
+        "현대eng",
+        "현대 eng",
+    ),
+    "한국전기차충전서비스": (
+        "한국전기차충전서비스",
+        "한충전",
+    ),
+    "스페이스x": ("스페이스x", "space x", "spacex"),
+    "코그니션": ("코그니션", "cognition"),
 }
 ENTITY_REGISTRY = EntityRegistry(
     CANONICAL_ENTITY_ALIASES,
@@ -906,6 +946,7 @@ ALIAS_ACTION_OVERRIDES = {
     "gs건설서초타워": "acquisition",
     "템퍼스퍼스날리스": "acquisition",
     "넷플릭스인터포지티브": "acquisition",
+    "스페이스x코그니션": "acquisition",
     "인텔렉추얼데이터프론테오코리아": "acquisition",
     "팍스톤씨엠디기술단": "acquisition",
     "dl그룹카리플렉스": "acquisition",
@@ -913,6 +954,7 @@ ALIAS_ACTION_OVERRIDES = {
     "kcc롯데건자재": "acquisition",
     "sksk시그넷": "take-private",
     "라포랩스sk스토아": "acquisition",
+    "sk스토아매각": "acquisition",
     "우버딜리버리히어로": "acquisition",
     "테일러메이드매각": "acquisition",
     "한국앤컴퍼니렌터카검토": "acquisition",
@@ -1004,6 +1046,30 @@ def _cluster_items_with_entity_identity(
         for subject, targets in spac_targets_by_subject.items()
         if len(targets) > 1
     }
+    named_regulatory_owner_scopes: dict[str, set[str]] = {}
+    stable_regulatory_owner_scopes: dict[str, set[str]] = {}
+    for item, key in zip(items, keys):
+        asset = _named_regulatory_transaction_asset(item.item.title)
+        if not asset:
+            continue
+        owner_scope = _explicit_named_regulatory_asset_owner_scope(item, asset)
+        if owner_scope:
+            named_regulatory_owner_scopes.setdefault(asset, set()).add(
+                owner_scope
+            )
+        key_parts = _parse_regulatory_asset_key(key)
+        if key_parts and key_parts[1] == asset:
+            stable_regulatory_owner_scopes.setdefault(asset, set()).add(
+                key_parts[0]
+            )
+    unambiguous_regulatory_asset_scopes = {
+        asset: next(iter(stable_scopes))
+        for asset, stable_scopes in stable_regulatory_owner_scopes.items()
+        if len(stable_scopes) == 1
+        and named_regulatory_owner_scopes.get(asset, set()).issubset(
+            stable_scopes
+        )
+    }
 
     def find(index: int) -> int:
         while parents[index] != index:
@@ -1050,6 +1116,18 @@ def _cluster_items_with_entity_identity(
         left = items[left_index]
         for right_index in ordered_indices[left_position + 1 :]:
             right = items[right_index]
+            named_regulatory_asset_bridge = (
+                _should_merge_named_regulatory_asset_support(
+                    left,
+                    right,
+                    unambiguous_owner_scopes=(
+                        unambiguous_regulatory_asset_scopes
+                    ),
+                )
+            )
+            dart_withdrawal_bridge = (
+                _should_merge_dart_acquisition_withdrawal(left, right)
+            )
             graphy_ray_dart_bridge = _should_merge_graphy_ray_dart_bridge(
                 left,
                 right,
@@ -1071,15 +1149,47 @@ def _cluster_items_with_entity_identity(
                 continue
             if _kai_stake_third_party_conflict(left, right):
                 continue
+            if _dart_acquisition_withdrawal_target_conflict(left, right):
+                continue
+            if _named_regulatory_asset_owner_conflict(left, right):
+                continue
+            if _named_regulatory_asset_generic_owner_is_ambiguous(
+                left,
+                right,
+                owner_scopes_by_asset=named_regulatory_owner_scopes,
+            ):
+                continue
+            if (
+                _named_regulatory_asset_is_owner_support_pair(left, right)
+                and not named_regulatory_asset_bridge
+            ):
+                # An owner-less headline can join an owner anchor only through
+                # the explicit unique-scope/time-window gate.  Otherwise the
+                # generic fuzzy matcher would silently defeat that boundary.
+                continue
+            if (
+                _is_dart_acquisition_withdrawal_item(left)
+                and _is_dart_acquisition_withdrawal_item(right)
+                and not dart_withdrawal_bridge
+            ):
+                # Same-issuer withdrawal filings are not one transaction by
+                # default.  They may describe different targets disclosed in
+                # the same batch, so the generic same-company/fuzzy rules are
+                # unsafe unless the DART-specific linkage below succeeds.
+                continue
             if (
                 _transaction_subject_conflict(left, right)
                 and not same_curated_event
+                and not named_regulatory_asset_bridge
+                and not dart_withdrawal_bridge
                 and not graphy_ray_dart_bridge
                 and not hanwha_kai_regulatory_bridge
             ):
                 continue
             if (
                 same_key_merge
+                or named_regulatory_asset_bridge
+                or dart_withdrawal_bridge
                 or _should_merge_spac_merger_event(
                     left,
                     right,
@@ -1132,6 +1242,14 @@ def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
         # outrank a weak title regex such as "인수와 공개매수".
         return alias_keys[0]
 
+    regulatory_asset_key = regulatory_asset_cluster_key(items)
+    if regulatory_asset_key:
+        return regulatory_asset_key
+
+    dart_withdrawal_key = dart_acquisition_withdrawal_cluster_key(items)
+    if dart_withdrawal_key:
+        return dart_withdrawal_key
+
     funding_keys = [value for value in issue_keys if value.startswith("funding:")]
     if len(funding_keys) == 1:
         funding_key = funding_keys[0]
@@ -1174,6 +1292,9 @@ def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
     supporting_business_filing = any(
         _is_business_transfer_filing(item) for item in items
     )
+    supporting_merger_filing = any(
+        _is_merger_filing(item) for item in items
+    )
     supporting_graphy_ray_filing = any(
         _is_graphy_ray_issuer_only_dart_filing(item) for item in items
     )
@@ -1188,6 +1309,7 @@ def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
     if (
         supporting_equity_filing
         or supporting_business_filing
+        or supporting_merger_filing
         or supporting_graphy_ray_filing
     ) and len(news_deal_keys) == 1:
         # A narrowly bridged same-day filing can contain a natural-person
@@ -1511,6 +1633,24 @@ def _component_conflict_event_ids(item: ClassifiedItem) -> set[str]:
         # build-up and a separate LIG (or other third-party) filing/review.
         result.add(f"kai-stake-acquirer:{third_party_kai_acquirer}")
     item_key = issue_key(item)
+    named_asset = _named_regulatory_transaction_asset(item.item.title)
+    named_owner_scope = (
+        _explicit_named_regulatory_asset_owner_scope(item, named_asset)
+        if named_asset
+        else ""
+    )
+    if named_asset and named_owner_scope:
+        # Generic same-asset coverage may support this owner component, but it
+        # cannot become a path between two unrelated owners of a colliding
+        # numbered project name.
+        result.add(
+            f"named-regulatory-owner:{named_asset}:{named_owner_scope}"
+        )
+    if item_key.startswith("dart-withdrawal:") and "|receipt-" not in item_key:
+        # Carry a verified target/counterparty through transitive unions.  A
+        # target-less paired notice may support one withdrawal, but it must
+        # never bridge two different targets from the same issuer.
+        result.add(item_key)
     if item_key.startswith("alias:"):
         # Curated aliases identify a specific transaction.  They must not be
         # joined merely because two different disposals share one seller or
@@ -2557,7 +2697,8 @@ def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
         return "alias:" + "|".join(sorted(aliases)) + "|" + _alias_action(aliases, action)
 
     semantic_key = (
-        _tax_reform_policy_event_key(item)
+        _dart_acquisition_withdrawal_event_key(item)
+        or _tax_reform_policy_event_key(item)
         or _regulatory_event_key(item)
         or _governance_event_key(item)
         or _fund_financed_deal_key(item)
@@ -2606,11 +2747,313 @@ def _tax_reform_policy_event_key(item: ClassifiedItem) -> str | None:
     return f"policy:tax-reform:{year}:{topic}"
 
 
+def _dart_acquisition_withdrawal_event_key(
+    item: ClassifiedItem,
+) -> str | None:
+    """Return a target- or receipt-scoped DART withdrawal identity.
+
+    The issuer alone is not a transaction identity: one listed company can
+    withdraw acquisitions of several targets in the same disclosure batch.
+    Prefer one validated structured counterparty.  If enrichment did not
+    expose it, retain the official receipt as a fail-open per-filing scope;
+    a separate narrow bridge joins genuine paired notices later.
+    """
+
+    if not _is_dart_acquisition_withdrawal_item(item):
+        return None
+    issuer = _dart_acquisition_withdrawal_issuer(item)
+    if not issuer:
+        return None
+    targets = _dart_acquisition_withdrawal_targets(item)
+    if len(targets) == 1:
+        return (
+            f"dart-withdrawal:{issuer}|{next(iter(targets))}:acquisition"
+        )
+    receipt_anchor = _dart_acquisition_withdrawal_receipt_anchor(item)
+    if not receipt_anchor:
+        return None
+    return f"dart-withdrawal:{issuer}|receipt-{receipt_anchor}:acquisition"
+
+
+def dart_acquisition_withdrawal_cluster_key(
+    items: Sequence[ClassifiedItem],
+) -> str | None:
+    """Return a trusted stable key for one linked withdrawal component."""
+
+    if not items or not all(
+        _is_dart_acquisition_withdrawal_item(item) for item in items
+    ):
+        return None
+    issuers = {
+        issuer
+        for item in items
+        if (issuer := _dart_acquisition_withdrawal_issuer(item))
+    }
+    if len(issuers) != 1:
+        return None
+    targets = {
+        target
+        for item in items
+        for target in _dart_acquisition_withdrawal_targets(item)
+    }
+    if len(targets) > 1:
+        return None
+
+    if len(items) > 1:
+        # Revalidate connectedness independently of the caller's cluster.
+        # This also protects history IDs if a future generic clustering rule
+        # accidentally admits an unrelated same-issuer filing.
+        reached = {0}
+        pending = [0]
+        while pending:
+            left_index = pending.pop()
+            for right_index in range(len(items)):
+                if right_index in reached:
+                    continue
+                if _should_merge_dart_acquisition_withdrawal(
+                    items[left_index],
+                    items[right_index],
+                ):
+                    reached.add(right_index)
+                    pending.append(right_index)
+        if len(reached) != len(items):
+            return None
+
+    issuer = next(iter(issuers))
+    if targets:
+        return f"dart-withdrawal:{issuer}|{next(iter(targets))}:acquisition"
+
+    receipt_anchors = {
+        anchor
+        for item in items
+        if (anchor := _dart_acquisition_withdrawal_receipt_anchor(item))
+    }
+    if not receipt_anchors:
+        return None
+    # Linked corrections use the original receipt when it is supplied.  The
+    # actual AlphaAI pair has no original-receipt field, so the earlier of its
+    # adjacent official receipts is the deterministic chain anchor.
+    receipt_anchor = min(receipt_anchors)
+    return f"dart-withdrawal:{issuer}|receipt-{receipt_anchor}:acquisition"
+
+
+def _is_dart_acquisition_withdrawal_item(item: ClassifiedItem) -> bool:
+    return bool(
+        item.item.origin == "dart"
+        and is_acquisition_withdrawal_report(
+            f"{item.item.title} {item.item.raw_snippet}"
+        )
+    )
+
+
+def _dart_acquisition_withdrawal_issuer(item: ClassifiedItem) -> str:
+    issuer = _canonical_company_name(item.item.title.partition(" - ")[0])
+    if issuer:
+        return issuer
+    companies = _canonical_metadata_companies(item)
+    return companies[0] if companies else ""
+
+
+def _dart_acquisition_withdrawal_targets(item: ClassifiedItem) -> set[str]:
+    """Return only a uniquely validated structured target/counterparty."""
+
+    issuer = _dart_acquisition_withdrawal_issuer(item)
+    roles = item.item.metadata.get("transaction_party_roles")
+    if isinstance(roles, dict):
+        # A named target outranks a seller/counterparty: the latter may be a
+        # shareholder while the underlying acquisition subject is a company.
+        for role_names in (("target",), ("counterparty",), ("seller",)):
+            role_targets = {
+                value
+                for raw in _structured_role_party_values(roles, role_names)
+                if (value := _canonical_structured_party_name(raw))
+                and value != issuer
+            }
+            if len(role_targets) == 1:
+                return role_targets
+            if len(role_targets) > 1:
+                return set()
+
+    raw_parties = item.item.metadata.get("transaction_parties") or []
+    if isinstance(raw_parties, str):
+        raw_parties = [raw_parties]
+    if not isinstance(raw_parties, list):
+        return set()
+    counterparties = {
+        value
+        for raw in raw_parties
+        if (value := _canonical_structured_party_name(str(raw)))
+        and value != issuer
+    }
+    return counterparties if len(counterparties) == 1 else set()
+
+
+def _dart_receipt_number(item: ClassifiedItem, field: str = "receipt_no") -> str:
+    raw = re.sub(r"\D", "", str(item.item.metadata.get(field) or ""))
+    if raw:
+        return raw
+    if field == "receipt_no":
+        match = re.search(
+            r"(?:rcpNo=|receipt[-/:])(?P<receipt>\d{8,20})",
+            item.item.url,
+            flags=re.IGNORECASE,
+        )
+        if match:
+            return match.group("receipt")
+    return ""
+
+
+def _dart_acquisition_withdrawal_receipt_anchor(
+    item: ClassifiedItem,
+) -> str:
+    return (
+        _dart_receipt_number(item, "dart_original_receipt_no")
+        or _dart_receipt_number(item)
+    )
+
+
+def _dart_withdrawal_strong_family_keys(item: ClassifiedItem) -> set[str]:
+    raw_keys = item.item.metadata.get("dart_event_family_keys") or []
+    if isinstance(raw_keys, str):
+        raw_keys = [raw_keys]
+    if not isinstance(raw_keys, list):
+        return set()
+    return {
+        value
+        for raw in raw_keys
+        if (value := str(raw).strip()).startswith(
+            ("dart:receipt:", "dart:deal:")
+        )
+    }
+
+
+def _dart_withdrawal_has_official_receipt_link(
+    left: ClassifiedItem,
+    right: ClassifiedItem,
+) -> bool:
+    left_current = _dart_receipt_number(left)
+    right_current = _dart_receipt_number(right)
+    left_original = _dart_receipt_number(left, "dart_original_receipt_no")
+    right_original = _dart_receipt_number(right, "dart_original_receipt_no")
+    if left_current and left_current == right_current:
+        return True
+    if left_original and left_original in {right_current, right_original}:
+        return True
+    if right_original and right_original in {left_current, left_original}:
+        return True
+    return bool(
+        _dart_withdrawal_strong_family_keys(left).intersection(
+            _dart_withdrawal_strong_family_keys(right)
+        )
+    )
+
+
+def _dart_withdrawal_report_kind(item: ClassifiedItem) -> str:
+    raw = f"{item.item.raw_snippet} {item.item.title.partition(' - ')[2]}"
+    normalized = _normalize(raw)
+    if "기타주요경영사항" in normalized and "타법인주식" in normalized:
+        return "withdrawal-notice"
+    is_correction = bool(item.item.metadata.get("dart_is_correction")) or bool(
+        re.search(r"\[(?:기재|첨부|일괄)?정정\]", raw)
+    )
+    if (
+        is_correction
+        and "타법인주식및출자증권취득결정" in normalized
+    ):
+        return "acquisition-correction"
+    return ""
+
+
+def _dart_withdrawal_is_adjacent_paired_family(
+    left: ClassifiedItem,
+    right: ClassifiedItem,
+) -> bool:
+    """Recover the narrow AlphaAI-style pair when OpenDART omits linkage."""
+
+    kinds = {_dart_withdrawal_report_kind(left), _dart_withdrawal_report_kind(right)}
+    if kinds != {"withdrawal-notice", "acquisition-correction"}:
+        return False
+    if (
+        left.item.published_at is None
+        or right.item.published_at is None
+        or left.item.published_at != right.item.published_at
+    ):
+        return False
+    left_receipt = _dart_receipt_number(left)
+    right_receipt = _dart_receipt_number(right)
+    if not (
+        len(left_receipt) == 14
+        and len(right_receipt) == 14
+        and left_receipt[:8] == right_receipt[:8]
+    ):
+        return False
+    return abs(int(left_receipt) - int(right_receipt)) == 1
+
+
+def _dart_acquisition_withdrawal_target_conflict(
+    left: ClassifiedItem,
+    right: ClassifiedItem,
+) -> bool:
+    if not (
+        _is_dart_acquisition_withdrawal_item(left)
+        and _is_dart_acquisition_withdrawal_item(right)
+    ):
+        return False
+    left_targets = _dart_acquisition_withdrawal_targets(left)
+    right_targets = _dart_acquisition_withdrawal_targets(right)
+    return bool(
+        left_targets
+        and right_targets
+        and left_targets.isdisjoint(right_targets)
+    )
+
+
+def _should_merge_dart_acquisition_withdrawal(
+    left: ClassifiedItem,
+    right: ClassifiedItem,
+) -> bool:
+    if not (
+        _is_dart_acquisition_withdrawal_item(left)
+        and _is_dart_acquisition_withdrawal_item(right)
+    ):
+        return False
+    left_issuer = _dart_acquisition_withdrawal_issuer(left)
+    right_issuer = _dart_acquisition_withdrawal_issuer(right)
+    if not left_issuer or left_issuer != right_issuer:
+        return False
+    if _dart_acquisition_withdrawal_target_conflict(left, right):
+        return False
+
+    left_targets = _dart_acquisition_withdrawal_targets(left)
+    right_targets = _dart_acquisition_withdrawal_targets(right)
+    if left_targets and right_targets:
+        return left_targets == right_targets
+    if _dart_withdrawal_has_official_receipt_link(left, right):
+        return True
+    # Do not apply the reconstruction fallback once both filings expose a
+    # target: their verified identity, not receipt adjacency, is authoritative.
+    if left_targets or right_targets:
+        return False
+    return _dart_withdrawal_is_adjacent_paired_family(left, right)
+
+
 def _regulatory_event_key(item: ClassifiedItem) -> str | None:
     if item.stage != REGULATORY_STAGE and item.story_role != "regulatory":
         return None
 
     normalized_title = _normalize(item.item.title)
+    named_asset = _named_regulatory_transaction_asset(item.item.title)
+    if named_asset:
+        owner_scope = _named_regulatory_asset_owner_scope(
+            item.item.title,
+            named_asset,
+        )
+        # A project/asset name is not globally unique.  It becomes a trusted
+        # ledger identity only when the current headline also supplies a
+        # stable owner/party scope.  This prevents unrelated companies that
+        # happen to use the same numbered project name from over-merging.
+        if owner_scope:
+            return f"regulatory-asset:{owner_scope}|{named_asset}:combination"
     if any(
         term in normalized_title
         for term in ("인수", "매각", "공개매수", "합병")
@@ -2647,6 +3090,255 @@ def _regulatory_event_key(item: ClassifiedItem) -> str | None:
     if len(parties) != 2:
         return None
     return "regulatory:" + "|".join(sorted(parties)) + ":combination"
+
+
+def _parse_regulatory_asset_key(key: str) -> tuple[str, str] | None:
+    prefix = "regulatory-asset:"
+    suffix = ":combination"
+    if not key.startswith(prefix) or not key.endswith(suffix):
+        return None
+    body = key[len(prefix) : -len(suffix)]
+    owner_scope, separator, asset = body.rpartition("|")
+    if separator != "|" or not owner_scope or not asset:
+        return None
+    return owner_scope, asset
+
+
+def _explicit_named_regulatory_asset_owner_scope(
+    item: ClassifiedItem,
+    asset: str,
+) -> str:
+    """Return an explicit owner pair, including non-curated collision scope."""
+
+    curated_scope = _named_regulatory_asset_owner_scope(item.item.title, asset)
+    if curated_scope:
+        return curated_scope
+    asset_match = re.search(
+        r"\s*".join(re.escape(character) for character in asset),
+        item.item.title,
+        flags=re.IGNORECASE,
+    )
+    if asset_match is None and asset == "대산1호":
+        asset_match = re.search(
+            r"[\"'‘’“”]석유화학\s*재편\s*1\s*호[\"'‘’“”]",
+            item.item.title,
+            flags=re.IGNORECASE,
+        )
+    if not asset_match:
+        return ""
+    # Owner names must precede the named project.  Product/remedy text after
+    # it (for example ``LDPE·EVA 가격 제한``) is not a transaction party.
+    owner_context = item.item.title[: asset_match.start()]
+    pair = re.search(
+        r"(?:공정위|금융위|금감원|규제당국|ftc|doj)?\s*[,，:]?\s*"
+        r"(?P<left>[가-힣A-Za-z0-9&.㈜]{2,30})\s*"
+        r"[·ㆍ・/&+\-–—]\s*"
+        r"(?P<right>[가-힣A-Za-z0-9&.㈜]{2,30})",
+        owner_context,
+        flags=re.IGNORECASE,
+    )
+    if not pair:
+        return ""
+    owners = {
+        value
+        for raw in (pair.group("left"), pair.group("right"))
+        if (value := _canonical_company_name(raw))
+        and value not in TRANSACTION_SUBJECT_STOPWORDS
+    }
+    if len(owners) != 2:
+        return ""
+    return "|".join(sorted(owners))
+
+
+def _named_regulatory_asset_owner_conflict(
+    left: ClassifiedItem,
+    right: ClassifiedItem,
+) -> bool:
+    left_asset = _named_regulatory_transaction_asset(left.item.title)
+    right_asset = _named_regulatory_transaction_asset(right.item.title)
+    if not left_asset or left_asset != right_asset:
+        return False
+    left_scope = _explicit_named_regulatory_asset_owner_scope(left, left_asset)
+    right_scope = _explicit_named_regulatory_asset_owner_scope(right, right_asset)
+    return bool(left_scope and right_scope and left_scope != right_scope)
+
+
+def _named_regulatory_asset_generic_owner_is_ambiguous(
+    left: ClassifiedItem,
+    right: ClassifiedItem,
+    *,
+    owner_scopes_by_asset: dict[str, set[str]],
+) -> bool:
+    left_asset = _named_regulatory_transaction_asset(left.item.title)
+    right_asset = _named_regulatory_transaction_asset(right.item.title)
+    if not left_asset or left_asset != right_asset:
+        return False
+    if len(owner_scopes_by_asset.get(left_asset, set())) <= 1:
+        return False
+    left_scope = _explicit_named_regulatory_asset_owner_scope(left, left_asset)
+    right_scope = _explicit_named_regulatory_asset_owner_scope(right, right_asset)
+    # With two owner interpretations in one batch, an owner-less headline is
+    # ambiguous and must support neither component.
+    return bool(left_scope) != bool(right_scope)
+
+
+def _named_regulatory_asset_is_owner_support_pair(
+    left: ClassifiedItem,
+    right: ClassifiedItem,
+) -> bool:
+    left_asset = _named_regulatory_transaction_asset(left.item.title)
+    right_asset = _named_regulatory_transaction_asset(right.item.title)
+    if not left_asset or left_asset != right_asset:
+        return False
+    left_scope = _explicit_named_regulatory_asset_owner_scope(left, left_asset)
+    right_scope = _explicit_named_regulatory_asset_owner_scope(right, right_asset)
+    return bool(left_scope) != bool(right_scope)
+
+
+def _named_regulatory_asset_items_within_window(
+    left: ClassifiedItem,
+    right: ClassifiedItem,
+) -> bool:
+    left_time = left.item.published_at
+    right_time = right.item.published_at
+    if left_time is None or right_time is None:
+        return False
+    if (left_time.tzinfo is None) != (right_time.tzinfo is None):
+        return False
+    return abs((left_time - right_time).total_seconds()) <= 24 * 60 * 60
+
+
+def _should_merge_named_regulatory_asset_support(
+    left: ClassifiedItem,
+    right: ClassifiedItem,
+    *,
+    unambiguous_owner_scopes: dict[str, str],
+) -> bool:
+    if not (
+        (left.stage == REGULATORY_STAGE or left.story_role == "regulatory")
+        and (right.stage == REGULATORY_STAGE or right.story_role == "regulatory")
+    ):
+        return False
+    left_asset = _named_regulatory_transaction_asset(left.item.title)
+    right_asset = _named_regulatory_transaction_asset(right.item.title)
+    if not left_asset or left_asset != right_asset:
+        return False
+    owner_scope = unambiguous_owner_scopes.get(left_asset)
+    if not owner_scope:
+        return False
+    left_scope = _explicit_named_regulatory_asset_owner_scope(left, left_asset)
+    right_scope = _explicit_named_regulatory_asset_owner_scope(right, right_asset)
+    if left_scope and left_scope != owner_scope:
+        return False
+    if right_scope and right_scope != owner_scope:
+        return False
+    if not left_scope and not right_scope:
+        return False
+    return _named_regulatory_asset_items_within_window(left, right)
+
+
+def regulatory_asset_cluster_key(
+    items: Sequence[ClassifiedItem],
+) -> str | None:
+    """Promote support coverage only through one owner-scoped asset anchor."""
+
+    if not items:
+        return None
+    assets = [
+        _named_regulatory_transaction_asset(item.item.title)
+        for item in items
+    ]
+    if not assets[0] or any(asset != assets[0] for asset in assets):
+        return None
+    asset = assets[0]
+    stable_keys = {
+        key
+        for item in items
+        if (key := issue_key(item)).startswith("regulatory-asset:")
+        and (_parse_regulatory_asset_key(key) or ("", ""))[1] == asset
+    }
+    if len(stable_keys) != 1:
+        return None
+    stable_key = next(iter(stable_keys))
+    owner_scope, _asset = _parse_regulatory_asset_key(stable_key) or ("", "")
+    explicit_scopes = {
+        scope
+        for item in items
+        if (
+            scope := _explicit_named_regulatory_asset_owner_scope(item, asset)
+        )
+    }
+    if not owner_scope or explicit_scopes.difference({owner_scope}):
+        return None
+    owner_items = [item for item in items if issue_key(item) == stable_key]
+    if not owner_items:
+        return None
+    if any(
+        issue_key(item) != stable_key
+        and not any(
+            _named_regulatory_asset_items_within_window(item, owner_item)
+            for owner_item in owner_items
+        )
+        for item in items
+    ):
+        return None
+    return stable_key
+
+
+def _named_regulatory_asset_owner_scope(title: str, asset: str) -> str:
+    compact = _normalize(title)
+    if asset == "대산1호" and "롯데" in compact and any(
+        term in compact for term in ("hd현대", "현대오일뱅크")
+    ):
+        return "롯데hd현대"
+    return ""
+
+
+def _named_regulatory_transaction_asset(title: str) -> str:
+    compact = _normalize(title)
+    if not any(
+        term in compact
+        for term in (
+            "기업결합",
+            "조건부승인",
+            "결합조건부승인",
+            "합병조건부승인",
+        )
+    ):
+        return ""
+
+    if (
+        re.search(
+            r"[\"'‘’“”]석유화학\s*재편\s*1\s*호[\"'‘’“”]",
+            title,
+            flags=re.IGNORECASE,
+        )
+        and re.search(
+            r"대산\s*(?:기업결합|결합|합병)\s*조건부\s*승인",
+            title,
+            flags=re.IGNORECASE,
+        )
+    ):
+        # One Aug. 21 wire headline calls the same owner-scoped project
+        # ``석유화학 재편 1호`` and places ``대산`` immediately before the
+        # approval action.  Both pieces are required; a numbered reform
+        # project in another region remains a different asset.
+        return "대산1호"
+
+    patterns = (
+        r"[\"'‘’“”](?P<asset>[가-힣A-Za-z][가-힣A-Za-z0-9&.+\- ]{1,36}?"
+        r"\s*\d+\s*호(?:\s*프로젝트)?)[\"'‘’“”]",
+        r"(?P<asset>[가-힣A-Za-z]{2,20}\s*\d+\s*호(?:\s*프로젝트)?)",
+    )
+    for pattern in patterns:
+        match = re.search(pattern, title, flags=re.IGNORECASE)
+        if not match:
+            continue
+        asset = _normalize(match.group("asset"))
+        asset = re.sub(r"프로젝트$", "", asset)
+        if len(asset) >= 3:
+            return asset
+    return ""
 
 
 def _governance_event_key(item: ClassifiedItem) -> str | None:
@@ -3778,6 +4470,8 @@ def _known_aliases(
         aliases.add("템퍼스퍼스날리스")
     if "넷플릭스" in normalized and "인터포지티브" in normalized:
         aliases.add("넷플릭스인터포지티브")
+    if "스페이스x" in normalized and "코그니션" in normalized:
+        aliases.add("스페이스x코그니션")
     if "인텔렉추얼데이터" in normalized and "프론테오코리아" in normalized:
         aliases.add("인텔렉추얼데이터프론테오코리아")
     if "씨엠디기술단" in normalized and ("팍스톤" in normalized or "ibk캐피탈" in normalized):
@@ -3796,7 +4490,18 @@ def _known_aliases(
         term in normalized for term in ("공개매수", "상장폐지", "자진상폐", "상폐")
     ):
         aliases.add("sksk시그넷")
-    if "sk스토아" in normalized and (
+    if (
+        item is not None
+        and "sk스토아" in _normalize(item.item.title)
+        and is_current_sale_after_prior_acquisition_cancellation(
+            item.item.title
+        )
+    ):
+        # The named cancelled buyer belongs to the preceding lifecycle.  The
+        # current article is about SK Stoa's renewed buyer search, so it must
+        # not mutate the old Lapo Labs acquisition event back to failed.
+        aliases.add("sk스토아매각")
+    elif "sk스토아" in normalized and (
         "라포랩스" in normalized
         or (
             "방미통위" in normalized
@@ -4111,6 +4816,23 @@ def _is_business_transfer_filing(item: ClassifiedItem) -> bool:
     )
 
 
+def _is_merger_filing(item: ClassifiedItem) -> bool:
+    if item.item.origin != "dart":
+        return False
+    transaction_type = str(
+        item.item.metadata.get("transaction_type") or ""
+    ).strip().lower()
+    normalized = _normalize(f"{item.item.title} {item.item.raw_snippet}")
+    return transaction_type == "merger" or any(
+        term in normalized
+        for term in (
+            "회사합병결정",
+            "합병결정",
+            "합병등종료보고서합병",
+        )
+    )
+
+
 def _explicit_headline_stake_parties(item: ClassifiedItem) -> set[str]:
     """Return the buyer and target explicitly named in a stake headline."""
 
@@ -4317,7 +5039,9 @@ def _funding_primary_subject(item: ClassifiedItem) -> str:
             before_action,
         )[-1]
         comma_match = re.search(
-            r"(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,30})[\"'‘’“”]*\s*[,，][^,，]{0,100}$",
+            r"(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,30}"
+            r"(?:\s+(?:바이오|테크|테크놀로지|헬스케어|랩스|로보틱스))?)"
+            r"[\"'‘’“”]*\s*[,，][^,，]{0,100}$",
             before_action,
             flags=re.IGNORECASE,
         )
@@ -5185,6 +5909,12 @@ def _material_law_reform_alias(
     """Return a subject-scoped alias, never a law-wide permanent identity."""
 
     if (
+        law_name == "자본시장법"
+        and is_mandatory_tender_offer_legal_reform_event(normalized_title)
+    ):
+        return "자본시장법개정:의무공개매수"
+
+    if (
         _mentions_law_name(normalized_title, law_name)
         and any(term in normalized_title for term in ("시행후", "시행첫해"))
         and "배당" in normalized_title
@@ -5198,6 +5928,12 @@ def _material_law_reform_alias(
         return ""
     for subject, terms in LAW_REFORM_SUBJECT_TERMS.get(law_name, ()):
         if any(term in normalized_title for term in terms):
+            return f"{law_name}개정:{subject}"
+        if (
+            subject == "합병비율"
+            and "합병" in normalized_title
+            and "공정가액" in normalized_title
+        ):
             return f"{law_name}개정:{subject}"
     return ""
 

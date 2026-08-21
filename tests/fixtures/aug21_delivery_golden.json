@@ -1,0 +1,321 @@
+{
+  "schema_version": 2,
+  "source_run_id": "32426791630",
+  "briefing_date": "2026-08-21",
+  "purpose": "Actual Aug21 delivery-card replay with source URL, provider time, and only the structured metadata required for deterministic classification.",
+  "cards": [
+    {
+      "case_id": "mandatory_tender_bill_1",
+      "title": "민주당 '의무공개매수' 범위 100%로 넓히나, M&A 경영권 프리미엄의 소액...",
+      "url": "https://www.businesspost.co.kr/BP?command=article_view&num=445192",
+      "source": "businesspost.co.kr",
+      "published_at": "2026-08-20T16:06:00+09:00",
+      "origin": "naver_news",
+      "expected_kind": "governance",
+      "expected_group": "mandatory_tender_offer_bill_20260821",
+      "expected_disposition": "publish_one",
+      "expected_section": "지배구조·승계·제도"
+    },
+    {
+      "case_id": "mandatory_tender_bill_2",
+      "title": "25% 이상 최대주주 되면 잔여주식 전부 공개매수…박홍배 의원, 법안 발...",
+      "url": "https://www.financialpost.co.kr/news/articleView.html?idxno=271167",
+      "source": "financialpost.co.kr",
+      "published_at": "2026-08-20T10:26:00+09:00",
+      "origin": "naver_news",
+      "expected_kind": "governance",
+      "expected_group": "mandatory_tender_offer_bill_20260821",
+      "expected_disposition": "merge",
+      "expected_section": "지배구조·승계·제도"
+    },
+    {
+      "case_id": "mandatory_tender_bill_3",
+      "title": "\"일반주주-지배주주 동등한 조건\"' 의무공개매수' 도입",
+      "url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=858193",
+      "source": "hansbiz.co.kr",
+      "published_at": "2026-08-20T14:30:00+09:00",
+      "origin": "naver_news",
+      "expected_kind": "governance",
+      "expected_group": "mandatory_tender_offer_bill_20260821",
+      "expected_disposition": "merge",
+      "expected_section": "지배구조·승계·제도"
+    },
+    {
+      "case_id": "mandatory_tender_bill_4",
+      "title": "25% 이상 최대주주 지분 취득 때 잔여주식 공개매수 의무화…일반주주 ...",
+      "url": "https://www.pinpointnews.co.kr/news/articleView.html?idxno=478882",
+      "source": "pinpointnews.co.kr",
+      "published_at": "2026-08-20T11:00:00+09:00",
+      "origin": "naver_news",
+      "expected_kind": "governance",
+      "expected_group": "mandatory_tender_offer_bill_20260821",
+      "expected_disposition": "merge",
+      "expected_section": "지배구조·승계·제도"
+    },
+    {
+      "case_id": "hyundai_ev_merger_full",
+      "title": "현대ENG, 한국전기차충전서비스 흡수합병…업계 1위 도약 '속도'",
+      "url": "https://www.newspim.com/news/view/20260820001229",
+      "source": "newspim.com",
+      "published_at": "2026-08-20T18:03:00+09:00",
+      "origin": "naver_news",
+      "expected_kind": "mna",
+      "expected_group": "hyundai_engineering_ev_charging_merger",
+      "expected_disposition": "publish_one",
+      "expected_section": "국내 M&A",
+      "expected_top": true
+    },
+    {
+      "case_id": "hyundai_ev_merger_alias",
+      "title": "현대엔지니어링, 한충전 흡수합병 결의...\"전기차 밸류체인 완성할 것\"",
+      "url": "http://www.popcornnews.net/news/articleView.html?idxno=130342",
+      "source": "popcornnews.net",
+      "published_at": "2026-08-20T19:56:00+09:00",
+      "origin": "naver_news",
+      "expected_kind": "mna",
+      "expected_group": "hyundai_engineering_ev_charging_merger",
+      "expected_disposition": "merge",
+      "expected_section": "국내 M&A"
+    },
+    {
+      "case_id": "hyundai_ev_merger_dart_issuer",
+      "title": "현대엔지니어링 - 주요사항보고서(회사합병결정)",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260820000246",
+      "source": "OpenDART",
+      "published_at": "2026-08-20T23:59:59+09:00",
+      "origin": "dart",
+      "metadata": {
+        "transaction_type": "merger",
+        "transaction_parties": ["현대엔지니어링", "한국전기차충전서비스"],
+        "transaction_party_roles": {
+          "surviving_company": ["현대엔지니어링"],
+          "dissolving_company": ["한국전기차충전서비스"]
+        }
+      },
+      "expected_kind": "mna",
+      "expected_group": "hyundai_engineering_ev_charging_merger",
+      "expected_disposition": "merge",
+      "expected_section": "국내 M&A"
+    },
+    {
+      "case_id": "hyundai_ev_merger_dart_target",
+      "title": "한국전기차충전서비스 - 회사합병결정",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260820000259",
+      "source": "OpenDART",
+      "published_at": "2026-08-20T23:59:59+09:00",
+      "origin": "dart",
+      "metadata": {
+        "transaction_type": "merger",
+        "transaction_parties": ["현대엔지니어링", "한국전기차충전서비스"],
+        "transaction_party_roles": {
+          "surviving_company": ["현대엔지니어링"],
+          "dissolving_company": ["한국전기차충전서비스"]
+        }
+      },
+      "expected_kind": "mna",
+      "expected_group": "hyundai_engineering_ev_charging_merger",
+      "expected_disposition": "merge",
+      "expected_section": "국내 M&A"
+    },
+    {
+      "case_id": "daesan_approval_named_parties",
+      "title": "공정위, 롯데케미칼·HD현대오일뱅크 '대산 1호' 조건부 승인",
+      "url": "https://www.megaeconomy.co.kr/news/newsview.php?ncode=1065592918449590",
+      "source": "megaeconomy.co.kr",
+      "published_at": "2026-08-20T17:20:00+09:00",
+      "origin": "naver_news",
+      "expected_kind": "mna",
+      "expected_group": "daesan_1_combination_approval",
+      "expected_disposition": "publish_one",
+      "expected_section": "국내 M&A"
+    },
+    {
+      "case_id": "daesan_approval_abbreviated",
+      "title": "공정위, 롯데·HD현대 '대산 1호' 조건부 승인",
+      "url": "https://www.safetimes.co.kr/news/articleView.html?idxno=245049",
+      "source": "safetimes.co.kr",
+      "published_at": "2026-08-20T16:36:00+09:00",
+      "origin": "naver_news",
+      "expected_kind": "mna",
+      "expected_group": "daesan_1_combination_approval",
+      "expected_disposition": "merge",
+      "expected_section": "국내 M&A"
+    },
+    {
+      "case_id": "daesan_approval_explicit_merger",
+      "title": "공정위, 롯데·HD현대 석유화학 대산 1호 합병 조건부 승인",
+      "url": "https://news.tvchosun.com/site/data/html_dir/2026/08/20/20260820090198.html",
+      "source": "news.tvchosun.com",
+      "published_at": "2026-08-20T16:48:00+09:00",
+      "origin": "naver_news",
+      "expected_kind": "mna",
+      "expected_group": "daesan_1_combination_approval",
+      "expected_disposition": "merge",
+      "expected_section": "국내 M&A"
+    },
+    {
+      "case_id": "kakao_ent_financing_extension",
+      "title": "11조 몸값 카카오엔터 IPO 지연...앵커PE, 3100억 인수금융 두달 연장",
+      "url": "https://www.insight.co.kr/news/569156",
+      "source": "insight.co.kr",
+      "published_at": "2026-08-20T11:22:00+09:00",
+      "origin": "naver_news",
+      "expected_kind": "non_deal",
+      "expected_disposition": "reject"
+    },
+    {
+      "case_id": "lotte_mia_store",
+      "title": "롯데백화점 미아점 새 주인 후보 이지스…2200억 매각 협상",
+      "url": "https://bizhankook.com/articles/lotte-mia-sold-to-igis.html",
+      "source": "bizhankook.com",
+      "published_at": "2026-08-20T16:20:00+09:00",
+      "origin": "naver_news",
+      "expected_kind": "non_deal",
+      "expected_disposition": "reject"
+    },
+    {
+      "case_id": "bank_branch_property_roundup",
+      "title": "문 닫은 은행 점포 쏟아지는데⋯수천억 매물 ‘새 주인 찾기’ 난항",
+      "url": "https://www.etoday.co.kr/news/view/2616501",
+      "source": "etoday.co.kr",
+      "published_at": "2026-08-21T05:00:00+09:00",
+      "origin": "naver_news",
+      "expected_kind": "non_deal",
+      "expected_disposition": "reject"
+    },
+    {
+      "case_id": "five_guys_stale_reindex",
+      "title": "[더벨][프랜차이즈 M&A 리포트] 'H&Q 실사 막바지' 파이브가이즈, 실적 ...",
+      "url": "https://www.thebell.co.kr/free/content/ArticleView.asp?key=202608051333145880101480",
+      "source": "thebell.co.kr",
+      "published_at": "2026-08-21T08:08:00+09:00",
+      "origin": "naver_news",
+      "expected_kind": "mna",
+      "expected_group": "five_guys_sale",
+      "expected_disposition": "review_stale_time_conflict",
+      "expected_section": "국내 M&A"
+    },
+    {
+      "case_id": "spacex_cognition_denial",
+      "title": "스페이스X, AI 코딩 스타트업 '코그니션' 인수 불발...\"협력 논의는 지속...",
+      "url": "https://zdnet.co.kr/view/?no=20260820092230",
+      "source": "zdnet.co.kr",
+      "published_at": "2026-08-20T09:28:00+09:00",
+      "origin": "naver_news",
+      "expected_kind": "mna",
+      "expected_group": "spacex_cognition",
+      "expected_disposition": "publish_one",
+      "expected_section": "해외 주요 딜"
+    },
+    {
+      "case_id": "innopia_domestic_sale",
+      "title": "'넷플릭스가 찍은 K-셋톱박스' 매물로…이노피아테크 새 주인 찾는다 [f...",
+      "url": "http://www.fnnews.com/news/202608200929242487",
+      "source": "fnnews.com",
+      "published_at": "2026-08-20T14:29:00+09:00",
+      "origin": "naver_news",
+      "expected_kind": "mna",
+      "expected_group": "innopia_sale",
+      "expected_disposition": "publish_one",
+      "expected_section": "국내 M&A"
+    },
+    {
+      "case_id": "atlaslink_property_acquisition",
+      "title": "아틀라스링크 - 합병등종료보고서(자산양수도)",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260820000380",
+      "source": "OpenDART",
+      "published_at": "2026-08-20T23:59:59+09:00",
+      "origin": "dart",
+      "metadata": {
+        "transaction_type": "asset-transfer",
+        "transaction_parties": ["아틀라스링크", "로아앤코홀딩스"]
+      },
+      "expected_kind": "mna",
+      "expected_group": "atlaslink_asset_transfer",
+      "expected_disposition": "review_asset_only",
+      "expected_section": "주요 공시"
+    },
+    {
+      "case_id": "mirabo_funding",
+      "title": "'AI 의약 플랫폼' 미라보 바이오, 프리 A 40억원 투자 유치[마켓인]",
+      "url": "https://www.edaily.co.kr/News/Read?newsId=05070886645549288&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "source": "edaily.co.kr",
+      "published_at": "2026-08-20T17:30:00+09:00",
+      "origin": "naver_news",
+      "expected_kind": "startup_funding",
+      "expected_group": "mirabo_bio_pre_a",
+      "expected_disposition": "publish_one",
+      "expected_section": "스타트업·IPO"
+    },
+    {
+      "case_id": "merger_fair_value_law_1",
+      "title": "합병가액 공정가액으로, 자본시장법 본회의 통과",
+      "url": "https://www.tokenpost.kr/news/policy/394164",
+      "source": "tokenpost.kr",
+      "published_at": "2026-08-20T16:42:00+09:00",
+      "origin": "naver_news",
+      "expected_kind": "governance",
+      "expected_group": "capital_markets_merger_fair_value_20260821",
+      "expected_disposition": "publish_one",
+      "expected_section": "지배구조·승계·제도"
+    },
+    {
+      "case_id": "merger_fair_value_law_2",
+      "title": "'합병 공정가액 도입' 자본시장법 개정안, 국회 본회의 통과",
+      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4431035",
+      "source": "news.einfomax.co.kr",
+      "published_at": "2026-08-20T16:24:00+09:00",
+      "origin": "naver_news",
+      "expected_kind": "governance",
+      "expected_group": "capital_markets_merger_fair_value_20260821",
+      "expected_disposition": "merge",
+      "expected_section": "지배구조·승계·제도"
+    },
+    {
+      "case_id": "alpha_ai_acquisition_withdrawal_notice",
+      "title": "알파AI - 기타주요경영사항 (전환사채(18,19회차)및 타법인주식 취득결정 철회의 건)",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260820900473",
+      "source": "OpenDART",
+      "published_at": "2026-08-20T23:59:59+09:00",
+      "origin": "dart",
+      "metadata": {
+        "corp_code": "00220109",
+        "receipt_no": "20260820900473",
+        "companies": ["알파AI"]
+      },
+      "expected_kind": "mna",
+      "expected_group": "alpha_ai_acquisition_withdrawal",
+      "expected_disposition": "publish_one",
+      "expected_section": "주요 공시"
+    },
+    {
+      "case_id": "alpha_ai_acquisition_withdrawal_correction",
+      "title": "알파AI - [기재정정]타법인주식및출자증권취득결정 (철회)",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260820900474",
+      "source": "OpenDART",
+      "published_at": "2026-08-20T23:59:59+09:00",
+      "origin": "dart",
+      "metadata": {
+        "corp_code": "00220109",
+        "receipt_no": "20260820900474",
+        "companies": ["알파AI"]
+      },
+      "expected_kind": "mna",
+      "expected_group": "alpha_ai_acquisition_withdrawal",
+      "expected_disposition": "merge",
+      "expected_section": "주요 공시"
+    },
+    {
+      "case_id": "sk_stoa_renewed_buyer_search",
+      "title": "라포랩스의 인수 취소 한달…SK스토아 '새 주인' 찾기 연말까지 갈까",
+      "url": "https://www.news1.kr/industry/distribution/6264643",
+      "source": "news1.kr",
+      "published_at": "2026-08-21T06:40:00+09:00",
+      "origin": "naver_news",
+      "expected_kind": "mna",
+      "expected_group": "sk_stoa_buyer_search",
+      "expected_disposition": "publish_one",
+      "expected_section": "국내 M&A"
+    }
+  ]
+}

@@ -15,6 +15,7 @@ from newsclipper.amounts import (
     parse_korean_won_amount,
 )
 from newsclipper.dart_details import is_dart_schema_label_value
+from newsclipper.company_extractor import explicit_ipo_roundup_title_issuers
 from newsclipper.entity_identity import legacy_acronym_event_ids
 from newsclipper.event_semantics import (
     has_confirmed_regulatory_approval,
@@ -27,10 +28,12 @@ from newsclipper.issues import (
     canonical_company_name,
     cluster_event_id,
     cluster_items,
+    dart_acquisition_withdrawal_cluster_key,
     entity_identity_context,
     entity_name_variants,
     event_item_chronology_key,
     issue_key,
+    regulatory_asset_cluster_key,
 )
 from newsclipper.models import Briefing, ClassifiedItem, NewsItem
 from newsclipper.sources.dart import dart_event_family_keys
@@ -1244,6 +1247,14 @@ def _explicit_ipo_roundup_issuers(
 ) -> set[str]:
     """Return companies explicitly enumerated as IPO issuers in the title."""
 
+    title_issuers = {
+        company
+        for raw in explicit_ipo_roundup_title_issuers(title)
+        if (company := canonical_company_name(raw))
+    }
+    if len(title_issuers) >= 2:
+        return title_issuers
+
     milestone = re.search(
         r"(?:상장\s*)?(?:예비심사|예심).{0,12}(?:승인|통과|결과)",
         title,
@@ -1853,11 +1864,24 @@ def record_sent_events(
     )
     delivered_event_aliases = briefing.delivered_event_aliases
     displayed_event_ids = set(briefing.display_event_ids)
+    # A quality-gate hold is a pending editorial decision, not an observation
+    # baseline.  Persisting its current facts would make the next run classify
+    # the same unsent event as unchanged, so a later rule correction could
+    # never release it.  A renderer-confirmed delivery wins defensively if a
+    # malformed caller ever places an ID in both collections.
+    quality_review_event_ids = {
+        str(entry.get("event_id") or "").strip()
+        for entry in (briefing.quality_review or [])
+        if isinstance(entry, dict)
+        and str(entry.get("event_id") or "").strip()
+    }.difference(displayed_event_ids)
     for event_id in list(events):
         entry = events[event_id]
         if event_id not in current_event_ids and not _entry_is_recent(entry, current_time):
             del events[event_id]
     for event_id, status in briefing.event_statuses.items():
+        if event_id in quality_review_event_ids:
+            continue
         provenance = current_provenance.get(
             event_id,
             {
@@ -2091,6 +2115,15 @@ def _is_trusted_editorial_event_id(
     cluster: IssueCluster,
     semantic_id: str,
 ) -> bool:
+    if semantic_id.startswith("dart-withdrawal:"):
+        # Trust only the target/receipt-scoped identity rebuilt from the
+        # current component.  An issuer-only withdrawal key can collapse
+        # unrelated targets and must fall back to article provenance.
+        return semantic_id == dart_acquisition_withdrawal_cluster_key(
+            cluster.items
+        )
+    if semantic_id.startswith("regulatory-asset:"):
+        return semantic_id == regulatory_asset_cluster_key(cluster.items)
     if semantic_id.startswith("regulatory:"):
         parties, separator, action = semantic_id.removeprefix(
             "regulatory:"
@@ -2137,12 +2170,23 @@ def _is_trusted_deal_event_id(cluster: IssueCluster, semantic_id: str) -> bool:
         )
     if _structured_parties_cover_entities(cluster, parts[:2]):
         return True
-    title = _normalize_material_text(cluster.representative.item.title)
-    for entity in parts[:2]:
-        variants = entity_name_variants(entity)
-        if not any(_normalize_material_text(variant) in title for variant in variants):
-            return False
-    return True
+    # A representative can use a short newsroom alias while another member
+    # spells out the legal entity.  Trust the pair only when one current
+    # headline itself names both canonical parties; do not combine evidence
+    # from two unrelated single-party articles.
+    return any(
+        all(
+            any(
+                _normalize_material_text(variant) in title
+                for variant in entity_name_variants(entity)
+            )
+            for entity in parts[:2]
+        )
+        for title in (
+            _normalize_material_text(item.item.title)
+            for item in cluster.items
+        )
+    )
 
 
 def _is_trusted_capital_market_event_id(cluster: IssueCluster, semantic_id: str) -> bool:

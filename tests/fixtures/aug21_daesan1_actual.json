@@ -1,0 +1,218 @@
+{
+  "source": "Sanitized from the 2026-08-21 archived briefing articles",
+  "summary_prefix": "기업결합 심사 또는 규제 변화와 연결된 항목입니다: ",
+  "classification_defaults": {
+    "stage": "공정위/규제",
+    "confidence": "보통",
+    "needs_review": true,
+    "event_type": "mna",
+    "deal_status": "regulatory_review",
+    "control_effect": "unknown",
+    "investor_type": "unknown",
+    "geography": "domestic",
+    "story_role": "regulatory"
+  },
+  "articles": [
+    {
+      "title": "공정위, 석화재편 '대산 1호 프로젝트' 조건부 승인",
+      "url": "https://www.ksilbo.co.kr/news/articleView.html?idxno=1065082",
+      "source": "ksilbo.co.kr",
+      "published_at": "2026-08-21T00:02:00+09:00",
+      "origin": "naver_news",
+      "sector": "제조/산업재",
+      "score": 60,
+      "tags": ["naver_news", "공정위", "기업결합", "조건부 승인", "추진", "화학"],
+      "companies": ["롯데케미칼은", "LDPE"]
+    },
+    {
+      "title": "공정위, 롯데·HD현대 ‘대산 1호’ 기업결합 조건부 승인",
+      "url": "https://kidd.co.kr/news/247090",
+      "source": "kidd.co.kr",
+      "published_at": "2026-08-20T18:46:00+09:00",
+      "origin": "naver_news",
+      "sector": "기타",
+      "score": 60,
+      "tags": ["naver_news", "공정위", "기업결합", "조건부 승인", "추진"],
+      "companies": ["롯데"]
+    },
+    {
+      "title": "공정위, 롯데케미칼·HD현대오일뱅크 '대산 1호' 조건부 승인",
+      "url": "https://www.megaeconomy.co.kr/news/newsview.php?ncode=1065592918449590",
+      "source": "megaeconomy.co.kr",
+      "published_at": "2026-08-20T17:20:00+09:00",
+      "origin": "naver_news",
+      "sector": "제조/산업재",
+      "score": 60,
+      "tags": ["naver_news", "공정위", "기업결합", "조건부 승인", "화학"],
+      "companies": ["HD현대케미칼"]
+    },
+    {
+      "title": "공정위, 석화 재편 '대산 1호' 결합 조건부 승인",
+      "url": "https://www.obsnews.co.kr/news/articleView.html?idxno=1534718",
+      "source": "obsnews.co.kr",
+      "published_at": "2026-08-20T16:52:00+09:00",
+      "origin": "naver_news",
+      "sector": "제조/산업재",
+      "score": 60,
+      "tags": ["naver_news", "공정위", "기업결합", "조건부 승인", "화학"],
+      "companies": ["롯데케미칼은"]
+    },
+    {
+      "title": "공정위, 롯데·HD현대 석유화학 대산 1호 합병 조건부 승인",
+      "url": "https://news.tvchosun.com/site/data/html_dir/2026/08/20/2026082090198.html",
+      "source": "news.tvchosun.com",
+      "published_at": "2026-08-20T16:48:00+09:00",
+      "origin": "naver_news",
+      "sector": "제조/산업재",
+      "score": 60,
+      "tags": ["naver_news", "공정위", "조건부 승인", "추진", "화학"],
+      "companies": ["롯데"]
+    },
+    {
+      "title": "공정위, ‘대산 1호 프로젝트’ 조건부 승인…LDPE·EVA 가격 인상 제한",
+      "url": "https://www.kyeonggi.com/article/20260820580369",
+      "source": "kyeonggi.com",
+      "published_at": "2026-08-20T16:38:00+09:00",
+      "origin": "naver_news",
+      "sector": "제조/산업재",
+      "score": 60,
+      "tags": ["naver_news", "공정위", "조건부 승인", "화학"],
+      "companies": ["LDPE"],
+      "geography": "unknown"
+    },
+    {
+      "title": "공정위, 롯데·HD현대 '대산 1호' 조건부 승인",
+      "url": "https://www.safetimes.co.kr/news/articleView.html?idxno=245049",
+      "source": "safetimes.co.kr",
+      "published_at": "2026-08-20T16:36:00+09:00",
+      "origin": "naver_news",
+      "sector": "기타",
+      "score": 60,
+      "tags": ["naver_news", "공정위", "기업결합", "조건부 승인"],
+      "companies": ["LDPE"]
+    },
+    {
+      "title": "공정위, 롯데·HD현대 '대산 1호' 조건부 승인…5년간 가격·공급 제한 ...",
+      "url": "https://news.bbsi.co.kr/news/articleView.html?idxno=4101833",
+      "source": "news.bbsi.co.kr",
+      "published_at": "2026-08-20T16:32:00+09:00",
+      "origin": "naver_news",
+      "sector": "기타",
+      "score": 60,
+      "tags": ["naver_news", "공정위", "조건부 승인"],
+      "companies": []
+    },
+    {
+      "title": "공정위, 롯데·HD현대 '대산 1호' 석유화학 기업결합 조건부 승인",
+      "url": "https://www.mtnews.net/news/articleView.html?idxno=25709",
+      "source": "mtnews.net",
+      "published_at": "2026-08-20T16:12:00+09:00",
+      "origin": "naver_news",
+      "sector": "제조/산업재",
+      "score": 60,
+      "tags": ["naver_news", "공정위", "기업결합", "조건부 승인", "화학"],
+      "companies": ["롯데"]
+    },
+    {
+      "title": "공정위, 석유화학업계 첫 구조재편 '대산 1호 프로젝트' 조건부 승인",
+      "url": "http://www.srtimes.kr/news/articleView.html?idxno=210478",
+      "source": "srtimes.kr",
+      "published_at": "2026-08-20T16:08:00+09:00",
+      "origin": "naver_news",
+      "sector": "제조/산업재",
+      "score": 60,
+      "tags": ["naver_news", "공정위", "기업결합", "조건부 승인", "화학"],
+      "companies": ["LDPE"],
+      "investor_type": "pe"
+    },
+    {
+      "title": "공정위, 석화 사업재편 ‘대산 1호’ 조건부 승인…“경쟁 제한 우려”",
+      "url": "https://www.g-enews.com/view.php?ud=20260820155548330624debea800_1",
+      "source": "g-enews.com",
+      "published_at": "2026-08-20T16:06:00+09:00",
+      "origin": "naver_news",
+      "sector": "제조/산업재",
+      "score": 60,
+      "tags": ["naver_news", "공정위", "기업결합", "조건부 승인", "화학"],
+      "companies": []
+    },
+    {
+      "title": "\"석유화학 재편 1호\" 대산 기업결합 조건부 승인…가격·공급 제한",
+      "url": "https://www.daejonilbo.com/news/articleView.html?idxno=2295686",
+      "source": "daejonilbo.com",
+      "published_at": "2026-08-20T16:02:00+09:00",
+      "origin": "naver_news",
+      "sector": "제조/산업재",
+      "score": 60,
+      "tags": ["naver_news", "공정위", "기업결합", "조건부 승인", "화학"],
+      "companies": ["LDPE"]
+    },
+    {
+      "title": "석화 첫 구조개편 문턱 넘었다…공정위 '대산 1호' 조건부 승인",
+      "url": "https://daily.hankooki.com/news/articleView.html?idxno=1397680",
+      "source": "daily.hankooki.com",
+      "published_at": "2026-08-20T15:58:00+09:00",
+      "origin": "naver_news",
+      "sector": "제조/산업재",
+      "score": 60,
+      "tags": ["naver_news", "공정위", "기업결합", "기업결합 심사", "조건부 승인", "화학"],
+      "companies": [],
+      "geography": "unknown"
+    },
+    {
+      "title": "석유화학 구조개편 첫발···공정위, ‘대산 1호’ 조건부 승인",
+      "url": "https://www.khan.co.kr/article/202608201556001",
+      "source": "khan.co.kr",
+      "published_at": "2026-08-20T15:56:00+09:00",
+      "origin": "naver_news",
+      "sector": "제조/산업재",
+      "score": 60,
+      "tags": ["naver_news", "공정위", "기업결합", "기업결합 심사", "조건부 승인", "화학"],
+      "companies": ["LDPE"]
+    },
+    {
+      "title": "공정위, 롯데·HD현대 석유화학 '대산 1호' 기업결합 조건부 승인",
+      "url": "https://www.sentv.co.kr/article/view/sentv202608200148",
+      "source": "sentv.co.kr",
+      "published_at": "2026-08-20T15:50:00+09:00",
+      "origin": "naver_news",
+      "sector": "제조/산업재",
+      "score": 60,
+      "tags": ["naver_news", "공정위", "기업결합", "조건부 승인", "화학"],
+      "companies": ["롯데"]
+    },
+    {
+      "title": "석유화학 '대산 1호 프로젝트' 기업결합 조건부 승인",
+      "url": "https://www.labortoday.co.kr/news/articleView.html?idxno=236345",
+      "source": "labortoday.co.kr",
+      "published_at": "2026-08-21T06:34:00+09:00",
+      "origin": "naver_news",
+      "sector": "제조/산업재",
+      "score": 48,
+      "tags": ["naver_news", "검토", "공정위", "기업결합", "조건부 승인", "화학"],
+      "companies": ["LDPE"]
+    },
+    {
+      "title": "공정위, 석유화학 '대산 1호' 결합 조건부 승인",
+      "url": "http://www.gjdream.com/news/articleView.html?idxno=672011",
+      "source": "gjdream.com",
+      "published_at": "2026-08-20T18:10:00+09:00",
+      "origin": "naver_news",
+      "sector": "제조/산업재",
+      "score": 48,
+      "tags": ["naver_news", "검토", "공정위", "기업결합", "조건부 승인", "추진", "화학"],
+      "companies": ["LDPE"]
+    },
+    {
+      "title": "공정위, '대산 1호' 석유화학 사업재편 조건부 승인",
+      "url": "http://www.newsian.co.kr/news/articleView.html?idxno=93981",
+      "source": "newsian.co.kr",
+      "published_at": "2026-08-20T17:38:00+09:00",
+      "origin": "naver_news",
+      "sector": "제조/산업재",
+      "score": 48,
+      "tags": ["naver_news", "검토", "공정위", "기업결합", "기업결합 심사", "조건부 승인", "추진", "화학"],
+      "companies": []
+    }
+  ]
+}

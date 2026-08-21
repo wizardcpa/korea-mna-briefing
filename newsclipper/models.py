@@ -68,6 +68,10 @@ class Briefing:
     # the rendered card, so a hidden roundup link cannot suppress a later
     # standalone issuer update.
     delivered_event_aliases: dict[str, list[str]] | None = None
+    # Cards held by the final fail-closed quality gate.  The public delivery
+    # omits these entries, while review_queue.json and collection_audit.json
+    # retain the evidence needed for editorial inspection.
+    quality_review: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def generated_at_kst(self) -> datetime:

@@ -20,6 +20,16 @@ TRANSACTION_CANCELLATION_REPORT_TERMS = {
     "합병취소결정",
     "합병계약해제",
 }
+ACQUISITION_DECISION_REPORT_TERMS = {
+    "타법인주식취득결정",
+    "타법인주식및출자증권취득결정",
+    "타법인주식및출자증권양수결정",
+    "출자증권취득결정",
+}
+TRANSACTION_WITHDRAWAL_TERMS = {
+    "철회",
+    "취소",
+}
 
 
 def normalize_dart_report_name(value: str) -> str:
@@ -33,7 +43,22 @@ def is_supporting_financial_report(value: str) -> bool:
 
 def is_transaction_cancellation_report(value: str) -> bool:
     normalized = normalize_dart_report_name(value)
-    return any(
+    return is_acquisition_withdrawal_report(normalized) or any(
         term in normalized
         for term in TRANSACTION_CANCELLATION_REPORT_TERMS
+    )
+
+
+def is_acquisition_withdrawal_report(value: str) -> bool:
+    """Identify a withdrawn share-acquisition decision across DART forms.
+
+    DART can disclose one withdrawal both as a corrected acquisition-decision
+    report and as ``기타주요경영사항``.  The form name is therefore weaker
+    than the paired underlying action and terminal outcome.
+    """
+
+    normalized = normalize_dart_report_name(value)
+    return (
+        any(term in normalized for term in ACQUISITION_DECISION_REPORT_TERMS)
+        and any(term in normalized for term in TRANSACTION_WITHDRAWAL_TERMS)
     )

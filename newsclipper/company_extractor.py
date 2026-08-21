@@ -17,6 +17,11 @@ ACRONYM_COMPANY = r"[A-Z][A-Z0-9&.]{1,9}(?:\s+[A-Z][A-Z0-9&.]{1,9}){1,2}"
 COMPANY_NAME = (
     rf"(?:{ACRONYM_COMPANY}|{COMPANY_CORE}(?:\s+{COMPANY_CORE}){{0,2}}\s+(?:{COMPANY_SUFFIX})|{COMPANY_CORE})"
 )
+FUNDING_SECTOR_SUFFIX = r"(?:바이오|테크|테크놀로지|헬스케어|랩스|로보틱스)"
+FUNDING_COMPANY_NAME = (
+    rf"(?:{COMPANY_CORE}(?:\s+{COMPANY_CORE}){{0,1}}\s+"
+    rf"{FUNDING_SECTOR_SUFFIX}|{COMPANY_CORE})"
+)
 TRANSACTION_LEAD_RE = re.compile(
     r"\s+(?:기업결합|합병|인수|매입|매각|양도|취득|처분|공개매수|주식교환|주식양수도)",
     re.IGNORECASE,
@@ -525,6 +530,15 @@ STOPWORDS = {
     "거래대상회사",
     "비고",
     "소수지분",
+    "M&A",
+    "전부",
+    "일반주주",
+    "잔여주식",
+    "참전",
+    "참전에",
+    "바이오",
+    "직업",
+    "대상기간",
 }
 
 STRONG_COMPANY_ENDING_RE = re.compile(
@@ -536,6 +550,38 @@ BUSINESS_UNIT_LABEL_RE = re.compile(
     r"[가-힣A-Za-z0-9&+._\-]{1,30}(?:사업부문|사업부|사업|영업부문)",
     flags=re.IGNORECASE,
 )
+IPO_ROUNDUP_RESULT_RE = re.compile(
+    rf"^\s*(?P<issuers>{COMPANY_CORE}"
+    rf"(?:\s*[·ㆍ・]\s*{COMPANY_CORE}){{1,7}})\s*[,，]\s*"
+    r"(?:(?:코스닥|코스피)\s*)?(?:상장\s*)?"
+    r"(?:예비심사|예심)\s*(?:승인|통과|결과)(?=\s|[.!?…]|$)",
+    flags=re.IGNORECASE,
+)
+
+
+def explicit_ipo_roundup_title_issuers(title: str) -> list[str]:
+    """Return issuers explicitly enumerated in an IPO-result headline.
+
+    This deliberately accepts only a title-leading middle-dot list followed
+    immediately by an IPO approval/result milestone.  It therefore does not
+    turn a single-issuer article, an application milestone, or incidental
+    company names later in the headline into roundup parties.
+    """
+
+    cleaned_title = LEADING_BRACKET_RE.sub("", clean_html_text(title))
+    match = IPO_ROUNDUP_RESULT_RE.match(cleaned_title)
+    if not match:
+        return []
+    result: list[str] = []
+    seen: set[str] = set()
+    for raw in re.split(r"\s*[·ㆍ・]\s*", match.group("issuers")):
+        issuer = clean_company_candidate(raw)
+        key = re.sub(r"[^가-힣a-z0-9&]", "", issuer.lower())
+        if not issuer or not key or key in seen:
+            continue
+        seen.add(key)
+        result.append(issuer)
+    return result if len(result) >= 2 else []
 
 def extract_companies(item: NewsItem) -> list[str]:
     return _extract_company_evidence(item)["companies"]
@@ -552,6 +598,7 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
             dart_candidates.append(match.group(1))
 
     primary_title_candidates = _from_title(title)
+    primary_title_candidates.extend(explicit_ipo_roundup_title_issuers(title))
     title_candidates = primary_title_candidates + _from_known_phrases(title)
     title_candidates.extend(_known_transaction_parties(title, snippet))
     structured_candidates: list[str] = []
@@ -732,7 +779,8 @@ def _named_acquisition_pair(title: str) -> tuple[str, str] | None:
 
     match = re.match(
         rf"^[\"'‘’“”]*(?P<buyer>{COMPANY_CORE})[\"'’”]?\s*[,，]\s*"
-        r"(?:AI\s+(?:스타트업|기업|업체)\s+)?"
+        r"(?:AI\s+(?:[가-힣A-Za-z0-9&.+-]+\s+){0,2}"
+        r"(?:스타트업|기업|업체)\s+)?"
         rf"[\"'‘’“”]*(?P<target>{COMPANY_CORE})(?:\s+AI)?[\"'’”]?"
         r"\s*(?:\d[\d,.]*\s*(?:조|억|만)?\s*원?(?:에|규모로)?\s*)?"
         r"인수(?:\s*(?:추진|협상|검토|합의|완료|계약|체결))?",
@@ -1304,7 +1352,8 @@ def _from_title(title: str) -> list[str]:
     # Returning the post-ellipsis subject prevents product words such as
     # ``graph`` from outranking the investee in funding identity.
     product_led_funding = re.search(
-        rf"(?:…|⋯|\.{{3}})\s*(?P<subject>{COMPANY_CORE})\s*[,，]\s*"
+        rf"(?:…|⋯|\.{{3}})\s*"
+        rf"(?P<subject>{FUNDING_COMPANY_NAME})\s*[,，]\s*"
         r"\d[\d,.]*\s*(?:조|억|만)?\s*원?\s*"
         r"(?:규모\s*)?(?:시리즈\s*[A-E]|Series\s*[A-E]|"
         r"프리\s*[A-E]|Pre-?\s*[A-E]|시드)\b",
@@ -1425,6 +1474,20 @@ def _from_title(title: str) -> list[str]:
     if sale_launch_target:
         candidates.append(sale_launch_target.group("target"))
 
+    # Feature-style sale headlines can lead with a quoted customer/product
+    # description and place the actual target after ``매물로…``.  Recover the
+    # named target next to the sale-process phrase; the quoted background must
+    # not become the transaction entity (or determine deal geography).
+    post_ellipsis_sale_target = re.search(
+        rf"(?:매물로\s*)?(?:…|⋯|\.{{3}})\s*"
+        rf"(?P<target>{COMPANY_NAME})\s+새\s*주인\s*"
+        r"(?:찾(?:는|는다|기)|후보|물색)",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if post_ellipsis_sale_target:
+        candidates.append(post_ellipsis_sale_target.group("target"))
+
     business_transfer = re.match(
         r"^(?:[\"'‘’“”][^\"'‘’“”]{2,60}[\"'‘’“”]\s*)?"
         rf"(?P<seller>{COMPANY_NAME})\s*[,，]\s*"
@@ -1516,7 +1579,7 @@ def _from_title(title: str) -> list[str]:
         candidates.append(descriptor.group(1))
 
     funding_subject = re.search(
-        rf"({COMPANY_CORE})(?=\s*[,，]\s*"
+        rf"({FUNDING_COMPANY_NAME})(?=\s*[,，]\s*"
         r"(?:시리즈\s*[A-E]|Series\s*[A-E]|프리\s*[A-E]|Pre-?\s*[A-E]|"
         r"프리\s*IPO|Pre-?\s*IPO|시드)\s*"
         r"\d[\d,.]*\s*(?:조|억|만)?\s*원?\s*(?:투자\s*유치|투자유치))",
@@ -1782,8 +1845,19 @@ def clean_company_candidate(raw: str) -> str:
         return ""
     if " " in value:
         is_acronym_company = bool(re.fullmatch(ACRONYM_COMPANY, value))
+        is_sector_suffix_company = bool(
+            re.search(
+                rf"{FUNDING_SECTOR_SUFFIX}$",
+                value,
+                flags=re.IGNORECASE,
+            )
+        )
         if not is_acronym_company and (
-            len(value.split()) > 4 or not re.search(rf"(?:{COMPANY_SUFFIX})$", value, flags=re.IGNORECASE)
+            len(value.split()) > 4
+            or not (
+                re.search(rf"(?:{COMPANY_SUFFIX})$", value, flags=re.IGNORECASE)
+                or is_sector_suffix_company
+            )
         ):
             return ""
     lowered = value.lower()

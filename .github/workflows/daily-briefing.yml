@@ -200,6 +200,8 @@ jobs:
             archive/**/briefing.html
             archive/**/briefing.json
             archive/**/collection_audit.json
+            archive/**/event_model_v2_shadow.json
+            archive/**/review_queue.json
             archive/**/telegram.txt
             .delivery-receipts/**/*.json
           include-hidden-files: true

@@ -328,6 +328,17 @@ KOREAN_PARTY_TERMS = (
     "ssg닷컴",
     "ssgcom",
     "쓱닷컴",
+    # Verified domestic parties recovered from the Aug. 21 live replay.
+    "호산인베스트먼트",
+    "채운패키지",
+    "대신pe",
+    "대신피이",
+    "유니드",
+    "넥스플러스",
+    "교보생명",
+    "악사손보",
+    "악사손해보험",
+    "유틸렉스",
     "태광산업",
     "케이조선",
     "바임",
@@ -372,6 +383,7 @@ KOREAN_PARTY_TERMS = (
     "페트리코",
     "커피베이",
     "kb국민은행",
+    "이노피아테크",
     "국내",
     "한국",
     "코스피",
@@ -452,6 +464,12 @@ FOREIGN_ACTOR_TERMS = (
     "오스탈 usa",
     "austalusa",
     "austal usa",
+    "스페이스x",
+    "spacex",
+    "코그니션",
+    "cognition",
+    "버투",
+    "virtu",
 )
 FOREIGN_CONTEXT_TERMS = (
     "미국",
@@ -969,6 +987,15 @@ def infer_deal_status(title: str, stage: str) -> str:
         return STATUS_PROCESS
     if _is_delayed_or_uncertain_transaction_milestone(compact):
         return STATUS_PROCESS
+    if is_current_sale_after_prior_acquisition_cancellation(title):
+        # The cancelled buyer belongs to the previous lifecycle.  A question
+        # about how long the renewed buyer search may take is current market
+        # intelligence, but it is not a second failure announcement.
+        return (
+            STATUS_RUMOR
+            if re.search(r"(?:갈까|될까|찾을까|언제|[?？])", title)
+            else STATUS_PROCESS
+        )
     if _is_uncertain_failure_reference(compact):
         return STATUS_REVIEW
     if (
@@ -1129,6 +1156,44 @@ def infer_deal_status(title: str, stage: str) -> str:
     if stage in {"전략적 투자", "VC/스타트업 투자", "확정 딜/공시"}:
         return STATUS_ANNOUNCED
     return STATUS_UNKNOWN
+
+
+def is_current_sale_after_prior_acquisition_cancellation(title: str) -> bool:
+    """Separate a renewed buyer search from the previously cancelled buyer.
+
+    This deliberately requires three local facts: a completed acquisition
+    cancellation before a headline break, elapsed-time wording that makes it
+    historical, and a current ``새 주인 찾기`` process after the break.  A
+    plain cancellation headline therefore remains terminal.
+    """
+
+    parts = re.split(r"(?:…|⋯|\.{3})", str(title or ""), maxsplit=1)
+    if len(parts) != 2:
+        return False
+    prior, current = (re.sub(r"\s+", " ", part).strip().lower() for part in parts)
+    prior_cancellation = re.search(
+        r"(?:인수|매입).{0,16}(?:취소|철회|무산|불발)",
+        prior,
+    )
+    if not prior_cancellation:
+        return False
+    historical_tail = prior[prior_cancellation.end() :]
+    elapsed_time = bool(
+        re.search(
+            r"(?:후|뒤|이후|"
+            r"(?:한|두|세|네|\d+)\s*(?:일|주|주일|개월|달|년)"
+            r"(?:\s*(?:만|째|여))?)",
+            historical_tail,
+        )
+    )
+    if not elapsed_time:
+        return False
+    return bool(
+        re.search(
+            r"(?:새\s*주인|새주인).{0,18}(?:찾|물색)",
+            current,
+        )
+    )
 
 
 def infer_control_effect(text: str) -> str:
@@ -1695,7 +1760,7 @@ def infer_geography(item: NewsItem) -> str:
     if structured_dart_geography:
         return structured_dart_geography
 
-    text = _compact(current_event_evidence_text(item))
+    text = _compact(_geography_evidence_text(item))
     # Every OpenDART filing has a Korean reporting issuer even when the
     # counterparty named in the filing is foreign.
     has_korean = (
@@ -1729,6 +1794,35 @@ def infer_geography(item: NewsItem) -> str:
     if _has_strong_domestic_transaction_evidence(item):
         return GEO_DOMESTIC
     return GEO_UNKNOWN
+
+
+def _geography_evidence_text(item: NewsItem) -> str:
+    """Return only the headline clause that owns the current transaction.
+
+    A quoted product accolade can name a famous foreign customer before an
+    ellipsis even though the deal itself is a sale of the Korean maker.  The
+    customer is commercial background, not a transaction party.  Strip only
+    that narrow descriptor-led shape; ordinary buyer/target headlines retain
+    the full evidence and continue through the existing direction rules.
+    """
+
+    title = _compact(item.title)
+    descriptor = re.match(
+        r"^\s*[\"'‘’“”][^\"'‘’“”]{2,100}[\"'‘’“”]\s*"
+        r"(?:매물로\s*)?(?:…|⋯|\.{3})\s*(?P<event>.+)$",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if not descriptor:
+        return current_event_evidence_text(item)
+    event_clause = descriptor.group("event").strip()
+    if not re.search(
+        r"(?:인수|매각|합병|공개매수|경영권|지분|매물로|새\s*주인)",
+        event_clause,
+        flags=re.IGNORECASE,
+    ):
+        return current_event_evidence_text(item)
+    return event_clause
 
 
 def _has_known_korean_company_metadata(item: NewsItem) -> bool:
@@ -2251,6 +2345,8 @@ def is_material_legal_reform_event(title: str, snippet: str = "") -> bool:
     """Return true only for a concrete Korean corporate-law milestone."""
 
     headline = _compact(title).lower()
+    if is_mandatory_tender_offer_legal_reform_event(headline):
+        return True
     if not any(term in headline for term in ("상법", "자본시장법")):
         return False
     if is_material_legal_reform_impact(title):
@@ -2297,6 +2393,90 @@ def is_material_legal_reform_event(title: str, snippet: str = "") -> bool:
         r"(?:국회\s*)?발의.{0,35}(?:상법|자본시장법).{0,20}(?:개정안|법안)",
     )
     return any(re.search(pattern, headline) for pattern in milestone_patterns)
+
+
+def is_mandatory_tender_offer_legal_reform_event(title: str) -> bool:
+    """Recognize legislation, not a company-specific tender offer.
+
+    Syndicated headlines often truncate ``자본시장법 개정안`` while keeping
+    only the proposed 25% threshold, the residual-share obligation, or the
+    phrase ``의무공개매수``.  Requiring both that policy subject and a
+    legislative marker keeps genuine named-company tender offers in M&A.
+    """
+
+    headline = _compact(title).lower()
+    mandatory_subject = "의무공개매수" in headline or (
+        "공개매수" in headline
+        and "잔여주식" in headline
+        and "최대주주" in headline
+        and bool(
+            re.search(
+                r"(?<!\d)25(?:\s*[%％]|이상|초과)(?!\d)",
+                headline,
+            )
+        )
+    )
+    if not mandatory_subject:
+        return False
+    if any(
+        term in headline
+        for term in (
+            "공개매수 개시",
+            "공개매수 결정",
+            "공개매수신고서",
+            "공개매수 신고",
+            "공개매수 완료",
+            "공개매수 결과",
+        )
+    ):
+        return False
+    # A general recommendation to introduce or revise the regime is not a
+    # legislative event.  Keep it out unless the same headline contains a
+    # concrete sponsor, party, threshold, or filing milestone that identifies
+    # the actual bill being reported.
+    if any(
+        term in headline
+        for term in (
+            "개정 필요",
+            "도입 필요",
+            "입법 과제",
+            "정책 제언",
+            "전문가 제언",
+        )
+    ) and not (
+        re.search(r"(?<!\d)25(?:\s*[%％]|이상|초과)(?!\d)", headline)
+        or any(
+            term in headline
+            for term in (
+                "대표발의",
+                "발의",
+                "의원",
+                "민주당",
+                "국민의힘",
+                "정부안",
+                "국회 통과",
+                "본회의 통과",
+                "의결",
+                "공포",
+                "시행",
+            )
+        )
+    ):
+        return False
+    legislative_markers = (
+        "법안",
+        "대표발의",
+        "발의",
+        "입법",
+        "도입",
+        "의무화",
+        "개정",
+        "국회",
+        "의원",
+        "민주당",
+        "국민의힘",
+    )
+    return any(term in headline for term in legislative_markers)
 
 
 _UNCONFIRMED_GOVERNANCE_PATTERNS = (
@@ -2762,6 +2942,19 @@ def _is_acquisition_financing_performance(title: str) -> bool:
     )
     if any(term in compact for term in active_deal_terms):
         return False
+    current_milestone = re.search(
+        r"(?:본계약\s*체결|(?:인수|매각)\s*계약\s*체결|거래\s*종결|"
+        r"(?:인수|매각)\s*완료)",
+        compact,
+    )
+    historical_milestone = re.search(
+        r"(?:본계약\s*체결|(?:인수|매각)\s*계약\s*체결|거래\s*종결|"
+        r"(?:인수|매각)\s*완료).{0,16}"
+        r"(?:\d+\s*(?:년|개월)|이후|후|전|지난|과거)",
+        compact,
+    )
+    if current_milestone and not historical_milestone:
+        return False
     performance_terms = (
         "독주",
         "실적",
@@ -2774,7 +2967,19 @@ def _is_acquisition_financing_performance(title: str) -> bool:
         "리그테이블",
         "수익",
     )
-    return any(term in compact for term in performance_terms)
+    post_financing_terms = (
+        "만기",
+        "기한 연장",
+        "기간 연장",
+        "두달 연장",
+        "개월 연장",
+        "차환",
+        "리파이낸싱",
+        "대주단 교체",
+        "대주단 변경",
+        "상환",
+    )
+    return any(term in compact for term in performance_terms + post_financing_terms)
 
 
 def _is_post_acquisition_operating_investment(title: str) -> bool:
@@ -2874,7 +3079,7 @@ def _is_single_store_asset_sale(title: str, text: str) -> bool:
     )
     named_branch = bool(
         re.search(
-            r"[가-힣a-z0-9]{1,24}점\s*[,，].{0,40}매각"
+            r"[가-힣a-z0-9]{1,24}점(?:\s*[,，]|\s+).{0,48}매각"
             r"|(?:지점|점포|매장).{0,30}매각",
             headline,
             flags=re.IGNORECASE,
@@ -2884,6 +3089,50 @@ def _is_single_store_asset_sale(title: str, text: str) -> bool:
     # on a search snippet containing the word ``부동산`` because providers
     # often truncate that explanatory clause.
     return retail_context and named_branch
+
+
+def _is_property_asset_roundup(title: str, text: str) -> bool:
+    """Reject multi-property market roundups framed as finding an owner."""
+
+    headline = _compact(title)
+    combined = _compact(text)
+    if any(
+        term in combined
+        for term in (
+            "영업양수도",
+            "영업 양수도",
+            "영업양도",
+            "영업 양도",
+            "영업권",
+            "경영권",
+            "지분 매각",
+            "주식 매각",
+            "회사 매각",
+            "법인 매각",
+            "사업부 매각",
+        )
+    ):
+        return False
+    has_property_pool = bool(
+        re.search(
+            r"(?:은행\s*)?(?:점포|지점|매장|건물|사옥|부동산)"
+            r".{0,30}(?:쏟아지|매물|공매|경매|매각\s*시장)",
+            headline,
+            flags=re.IGNORECASE,
+        )
+    )
+    roundup_framing = any(
+        term in headline
+        for term in (
+            "문 닫은",
+            "폐점",
+            "쏟아지",
+            "매물",
+            "새 주인 찾기",
+            "새주인 찾기",
+        )
+    )
+    return has_property_pool and roundup_framing
 
 
 def _is_executive_profile_with_transaction_background(title: str) -> bool:
@@ -2961,6 +3210,22 @@ def _is_full_exit_of_disclosed_minority_holding(
 def is_non_deal_transaction_content(title: str, snippet: str = "") -> bool:
     headline = _compact(title)
     text = _compact(f"{title} {snippet}")
+    if (
+        "의무공개매수" in headline
+        and not is_mandatory_tender_offer_legal_reform_event(headline)
+        and not any(
+            term in headline
+            for term in (
+                "공개매수 개시",
+                "공개매수 결정",
+                "공개매수신고서",
+                "공개매수 신고",
+                "공개매수 완료",
+                "공개매수 결과",
+            )
+        )
+    ):
+        return True
     if _is_acquisition_financing_performance(headline):
         return True
     if _is_post_acquisition_operating_investment(headline):
@@ -2968,6 +3233,8 @@ def is_non_deal_transaction_content(title: str, snippet: str = "") -> bool:
     if _is_public_entity_investment_attraction(headline):
         return True
     if _is_single_store_asset_sale(headline, text):
+        return True
+    if _is_property_asset_roundup(headline, text):
         return True
     if _is_executive_profile_with_transaction_background(headline):
         return True
