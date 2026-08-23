@@ -1,0 +1,112 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-08-24:32672317707",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-08-24",
+  "generated_at": "2026-08-23T23:10:54.393422+00:00",
+  "sent_at": "2026-08-23T23:11:05+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "32672317707",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "fb22af95e0e4a628f0a47b6be7900e2fb98b5cc1",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/32672317707"
+  },
+  "artifact": {
+    "name": "ma-briefing-32672317707",
+    "telegram_path": "2026-08-24/telegram.txt",
+    "briefing_json_path": "2026-08-24/briefing.json"
+  },
+  "source_message": {
+    "sha256": "b4476ef641bcfb024c564e98c13d07e09c4d62cb24a172218283ff32468f1508",
+    "utf8_bytes": 4075,
+    "visible_utf16_length": 1190
+  },
+  "briefing": {
+    "card_count": 13,
+    "event_ids": [
+      "event:ownership-transfer:중소기업있어현대위아공작기계사업부",
+      "event:article:22e9ae3e61da41ed91de7e72",
+      "event:article:160488f714dec98f9aca47bb",
+      "event:alias:대구백화점매각|acquisition",
+      "event:regulatory:대산|롯데케미칼:combination",
+      "event:regulatory:ldpe|롯데케미칼:combination",
+      "event:article:ca7f761ee90a81b20c1bd339",
+      "event:deal:포티튜드|하트사이언스|strategic-stake",
+      "event:funding:아도바:round:series-a",
+      "event:funding:인피닛블록:round:pre-a",
+      "event:capital-market:카카오:ipo",
+      "event:article:585ee1f9de6e95632c486afb",
+      "event:article:91fba6f85fd387ac8d91e5a5"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:중소기업있어현대위아공작기계사업부": [
+        "control:control_transfer"
+      ],
+      "event:article:22e9ae3e61da41ed91de7e72": [
+        "control:control_transfer",
+        "stage:ongoing"
+      ],
+      "event:article:160488f714dec98f9aca47bb": [
+        "control:non_control",
+        "stage:ongoing"
+      ],
+      "event:alias:대구백화점매각|acquisition": [
+        "control:control_transfer",
+        "stage:ongoing"
+      ],
+      "event:regulatory:대산|롯데케미칼:combination": [
+        "status:observed"
+      ],
+      "event:regulatory:ldpe|롯데케미칼:combination": [
+        "status:regulatory-approved"
+      ],
+      "event:article:ca7f761ee90a81b20c1bd339": [
+        "control:non_control",
+        "price:3740억원"
+      ],
+      "event:deal:포티튜드|하트사이언스|strategic-stake": [
+        "control:non_control"
+      ],
+      "event:funding:아도바:round:series-a": [
+        "amount:krw:50억",
+        "round:series-a"
+      ],
+      "event:funding:인피닛블록:round:pre-a": [
+        "amount:krw:30억",
+        "round:pre-a"
+      ],
+      "event:capital-market:카카오:ipo": [
+        "status:ipo-applied"
+      ],
+      "event:article:585ee1f9de6e95632c486afb": [
+        "status:observed"
+      ],
+      "event:article:91fba6f85fd387ac8d91e5a5": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 148,
+        "telegram_sent_at": "2026-08-23T23:11:05+00:00",
+        "sha256": "b4476ef641bcfb024c564e98c13d07e09c4d62cb24a172218283ff32468f1508",
+        "utf8_bytes": 4075,
+        "visible_utf16_length": 1190,
+        "text": "M&amp;A 브리핑 · 2026.08.24 08:10 기준\nDART: 조회 실패 / &lt;urlopen error timed out&gt;\n<b>[국내 M&amp;A]</b>\n1. [진행 중] 맘스터치 1조·노랑통닭 2천억 그리고 버거킹까지…M&amp;A 맛집 총출동 [M&amp;...\n- 경영권 거래 | 소비재/유통 | <a href=\"https://www.mk.co.kr/article/12133926\">원문 보기 ↗</a>\n\n2. [진행 중] [이슈] KAI 15.89% 쓸어담은 한화…경영권 '마지막 열쇠'는 정부가 쥐었...\n- 제조/산업재 | <a href=\"https://www.the-today.com/news/articleView.html?idxno=88802\">원문 보기 ↗</a>\n\n3. [진행 중] 대구백화점 경영권 매각 '삐걱'…중도금 미납에 인수자 변경\n- 경영권 거래 | 금융/핀테크 | 관련 대백 | <a href=\"https://www.kyongbuk.co.kr/news/articleView.html?idxno=4081835\">원문 보기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.kbmaeil.com/article/20260823500466\">기사 1</a> · <a href=\"https://www.hidomin.com/news/articleView.html?idxno=718125\">기사 2</a>\n\n4. [기업결합 심사] 대산·여수 구조조정에 롯데케미칼 지분 연결…공정위 '협조' 우려\n- <a href=\"https://news.mtn.co.kr/news-detail/2026082113375922082\">원문 보기 ↗</a>\n\n5. [확정] 박영걸 삼정KPMG 부대표 \"반도체 M&amp;A 좁은 문, 소부장으로 뚫어라\"\n- 경영권 이전 | 제조/산업재 | <a href=\"https://www.hankyung.com/article/2026082366341\">원문 보기 ↗</a>\n\n6. [조건부 승인] 롯데케미칼·HD현대케미칼 대산 통합, 공정위 조건부 승인…LDPE·EVA 가격...\n- <a href=\"http://www.dailypop.kr/news/articleView.html?idxno=101777\">원문 보기 ↗</a>\n\n<b>[지분투자]</b>\n1. [소수지분] 방준혁 의장, 3740억원 들여 넷마블 지분 13.4% 인수...지배력 강화\n- 비경영권 | 소비재/유통 | <a href=\"https://www.asiaa.co.kr/news/articleView.html?idxno=259555\">원문 보기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.gokorea.kr/news/articleView.html?idxno=875961\">기사 1</a> · <a href=\"https://www.shinailbo.co.kr/news/articleView.html?idxno=5053786\">기사 2</a>\n\n2. [소수지분] 포티튜드, 하트사이언스 지분 9.4% 확보\n- 비경영권 | <a href=\"https://www.tokenpost.kr/news/cryptocurrency/394763\">원문 보기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. [프리 A] 인피닛블록, 30억원 규모 프리A 투자 유치 성공\n- 금융/핀테크 | 투자액 30억 원 | 관련 은행, 유치...은행 | <a href=\"https://www.newsis.com/view/NISX20260821_0003757653\">원문 보기 ↗</a>\n- 유사 보도 3건 | <a href=\"https://www.decenter.kr/article/20081915?ref=naverdc\">기사 1</a> · <a href=\"https://www.etnews.com/20260821000218\">기사 2</a> · <a href=\"http://www.opinionnews.co.kr/news/articleView.html?idxno=143373\">기사 3</a>\n\n2. [시리즈 A] 아도바, 50억 시리즈A 후속투자 유치…포스트밸류 350억\n- 투자액 50억 원 | <a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202608201013455280101225\">원문 보기 ↗</a>\n\n3. [상장예심 신청] 카카오, AI·광고 사업 인적분할...재상장 예비심사 신청\n- 테크/AI/SW | <a href=\"https://www.wolyo.co.kr/news/articleView.html?idxno=316723\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.news1.kr/finance/general-stock/6265588\">기사 1</a>\n\n<b>[지배구조·승계·제도]</b>\n1. [지배구조] 휴젤, 자사주 보상 활용 길 열어…미국 직판 앞두고 지배구조 정비\n- 바이오/헬스케어 | <a href=\"http://www.kdfnews.com/news/articleView.html?idxno=186903\">원문 보기 ↗</a>\n- 유사 보도 3건 | <a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=609199\">기사 1</a> · <a href=\"http://www.kmedinfo.co.kr/news/articleView.html?idxno=97279\">기사 2</a> · <a href=\"https://www.medicopharma.co.kr/news/articleView.html?idxno=69221\">기사 3</a>\n\n2. [지배구조] [카카오 대개편 일문일답] 카카오X, 지주사 전환 없다…\"양사 독립 경영...\n- 테크/AI/SW | <a href=\"https://www.ajunews.com/view/20260821153938262\">원문 보기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
