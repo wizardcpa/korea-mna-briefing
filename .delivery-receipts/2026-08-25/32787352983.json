@@ -1,0 +1,138 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-08-25:32787352983",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-08-25",
+  "generated_at": "2026-08-24T23:10:41.600853+00:00",
+  "sent_at": "2026-08-24T23:10:52+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "32787352983",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "7881bb259f92ee7ca0e8a93b3e843b57890d29b0",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/32787352983"
+  },
+  "artifact": {
+    "name": "ma-briefing-32787352983",
+    "telegram_path": "2026-08-25/telegram.txt",
+    "briefing_json_path": "2026-08-25/briefing.json"
+  },
+  "source_message": {
+    "sha256": "e0ffbe01ad4cf4e8098a121e06e670cac909879feb6e2fb119e0181448da8a9d",
+    "utf8_bytes": 3634,
+    "visible_utf16_length": 1147
+  },
+  "briefing": {
+    "card_count": 13,
+    "event_ids": [
+      "event:ownership-transfer:lci",
+      "event:ownership-transfer:악사손보",
+      "event:ownership-transfer:계열사인한계사업부",
+      "event:deal:신한금융|신한서부티엔디리츠|acquisition",
+      "event:deal:거래종류|휴비츠|merger",
+      "event:deal:뉴큐브지앤아이구주식회사뉴큐브게임즈|청보|acquisition",
+      "event:deal:가비아|공개매수가격대상회사|take-private",
+      "event:alias:애드바이오텍자산양수도|control-transfer",
+      "event:ownership-transfer:직전까지셸의미국화학사업부",
+      "event:funding:아토머:round:seed",
+      "event:funding:뤼튼테크놀로지스:round:series-c",
+      "event:funding:솔리다임",
+      "event:article:4157cb3cbf9dac14c22ae7fe"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:lci": [
+        "party:롯데케미칼",
+        "price:2.3조원",
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:악사손보": [
+        "party:교보생명",
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:계열사인한계사업부": [
+        "party:4대그룹",
+        "stage:ongoing"
+      ],
+      "event:deal:신한금융|신한서부티엔디리츠|acquisition": [
+        "filing:share-acquisition",
+        "party:신한서부티엔디리츠",
+        "party:신한호텔마포위탁관리부동산투자회사",
+        "stage:confirmed"
+      ],
+      "event:deal:거래종류|휴비츠|merger": [
+        "filing:merger-decision",
+        "party:거래종류",
+        "party:오스비스",
+        "party:일자",
+        "party:휴비츠",
+        "stage:confirmed"
+      ],
+      "event:deal:뉴큐브지앤아이구주식회사뉴큐브게임즈|청보|acquisition": [
+        "filing:share-disposal",
+        "party:뉴큐브지앤아이구주식회사뉴큐브게임즈",
+        "party:청보",
+        "status:failed"
+      ],
+      "event:deal:가비아|공개매수가격대상회사|take-private": [
+        "deal-field:exchange-ratio:67c446045c7f3457a0f0",
+        "deal-field:exchange-ratio:7e2f6aa3b4109f67b7e1",
+        "deal-field:ownership-relationship:cbfcceb9b5aa937cf69f",
+        "deal-field:share-count:aff2681780a19df0dbbf",
+        "deal-field:target:24ef0722e13f12b831af",
+        "deal-field:transaction-amount:f4a44890543ebe445868",
+        "filing:tender-offer-report",
+        "party:가비아",
+        "party:공개매수가격대상회사",
+        "party:생년월일또는사업자등록번호",
+        "stage:confirmed",
+        "status:tender-offer"
+      ],
+      "event:alias:애드바이오텍자산양수도|control-transfer": [
+        "filing:share-acquisition",
+        "party:애드바이오텍",
+        "party:양도회사주1",
+        "stage:confirmed"
+      ],
+      "event:ownership-transfer:직전까지셸의미국화학사업부": [
+        "control:business_transfer",
+        "price:80억달러",
+        "stage:ongoing"
+      ],
+      "event:funding:아토머:round:seed": [
+        "round:seed"
+      ],
+      "event:funding:뤼튼테크놀로지스:round:series-c": [
+        "round:series-c"
+      ],
+      "event:funding:솔리다임": [
+        "round:pre-ipo",
+        "status:observed"
+      ],
+      "event:article:4157cb3cbf9dac14c22ae7fe": [
+        "control:non_control"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 149,
+        "telegram_sent_at": "2026-08-24T23:10:52+00:00",
+        "sha256": "e0ffbe01ad4cf4e8098a121e06e670cac909879feb6e2fb119e0181448da8a9d",
+        "utf8_bytes": 3634,
+        "visible_utf16_length": 1147,
+        "text": "M&amp;A 브리핑 · 2026.08.25 08:10 기준\n\n<b>[국내 M&amp;A 핵심]</b>\n1. [매각 추진] 롯데케미칼, 인니 LCI 지분 매각 추진…'2.3조 규모' 협상\n- 2조 3,000억 원 | <a href=\"https://www.g-enews.com/view.php?ud=2026082507114669022bd56fbc3c_1\">원문 보기 ↗</a>\n\n2. [업데이트·인수 추진] 교보생명, 20년 만에 악사손보 재인수 추진...종합금융그룹 도약 '시동'\n- 금융/핀테크 | <a href=\"https://daily.hankooki.com/news/articleView.html?idxno=1398614\">원문 보기 ↗</a>\n\n<b>[한국 연계 크로스보더]</b>\n1. [진행 중] 4대 그룹, '사업 다이어트' 속도…한계 법인 청산·비핵심 지분 매각 집...\n- 제조/산업재 | <a href=\"https://www.m-i.kr/news/articleView.html?idxno=1405268\">원문 보기 ↗</a>\n\n<b>[해외 주요 딜]</b>\n1. [진행 중] 엑슨모빌·아폴로, 셸 美 화학사업 인수 제안…최대 80억달러\n- 사업 이전 검토 | 제조/산업재 | 80억 달러 | <a href=\"https://www.sedaily.com/article/20082777?ref=naver\">원문 보기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. [시드] '소재 팹리스' 도전 아토머, 블루포인트·LG전자 시드 투자 유치\n- 제조/산업재 | <a href=\"https://www.mt.co.kr/future/2026/08/24/2026082409325563837\">원문 보기 ↗</a>\n\n2. [프리IPO 추진] 솔리다임 투자유치 본격화…노종원 前 대표, 투자자로 참여한다\n- <a href=\"https://www.hankyung.com/article/202608214381r\">원문 보기 ↗</a>\n\n3. [시리즈 C] 뤼튼테크놀로지스, 1000억대 시리즈C 투자 종결 임박\n- 테크/AI/SW | 투자액 1,000억 원 | <a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202608200144508510102831\">원문 보기 ↗</a>\n\n<b>[지배구조·승계·제도]</b>\n1. [승계] 카카오, AI·투자 인적분할 '지주사 전환·승계' 난관 스스로 늘렸다\n- 테크/AI/SW | <a href=\"http://www.fieldnews.kr/news/articleView.html?idxno=30976\">원문 보기 ↗</a>\n\n<b>[주요 공시]</b>\n1. [업데이트·교환비율 변경] 가비아 - [기재정정]공개매수신고서\n- 변경: 교환비율 변경 · 거래금액 변경 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260824000263\">원문 보기 ↗</a>\n- 중요 공시: <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260824000277\">공시: 공개매수 신고</a> | 교환비율 변경 · 거래금액 변경 · 주식 수 변경\n- 관련 공시 2건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260824000265\">공시: 공개매수 설명서</a> · <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260824000281\">공시: 공개매수 설명서</a>\n\n2. [그룹 내부 합병] 휴비츠 - 주요사항보고서(회사합병결정)\n- 관련 거래종류, 오스비스 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260824000197\">원문 보기 ↗</a>\n\n3. [정정 공시] 애드바이오텍 - [첨부정정]주요사항보고서(타법인주식및출자증권양수결정)\n- 바이오/헬스케어 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260824000214\">원문 보기 ↗</a>\n\n4. [지분 인수] 신한서부티엔디리츠 - 타법인주식및출자증권취득결정\n- 부동산/물류 | 관련 신한호텔마포위탁관리부동산투자회사 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260824800600\">원문 보기 ↗</a>\n\n5. [정정 공시] 청보 - [기재정정]타법인주식및출자증권처분결정 (철회)\n- 콘텐츠/미디어 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260824900457\">원문 보기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
