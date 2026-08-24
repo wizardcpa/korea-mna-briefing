@@ -7,6 +7,7 @@ from newsclipper.classifier import FAILED_DEAL_STAGE, classify_item, is_relevant
 from newsclipper.config import load_queries
 from newsclipper.models import NewsItem
 from newsclipper.taxonomy import (
+    EVENT_MARKET_INSIGHT,
     EVENT_MNA,
     EVENT_MINORITY_EQUITY,
     EVENT_NON_DEAL,
@@ -96,7 +97,7 @@ class August14SemanticQualityTest(unittest.TestCase):
         self.assertEqual(classified.event_type, EVENT_NON_DEAL)
         self.assertFalse(is_relevant(item, classified))
 
-    def test_multi_deal_market_roundups_are_not_transaction_cards(self) -> None:
+    def test_multi_deal_market_roundups_are_market_insights_not_transactions(self) -> None:
         cases = (
             (
                 "비은행 사냥 나선 금융권…증권·보험 M&A 잇따라",
@@ -118,8 +119,8 @@ class August14SemanticQualityTest(unittest.TestCase):
                     snippet,
                     suffix=f"roundup-{index}",
                 )
-                self.assertEqual(classified.event_type, EVENT_NON_DEAL)
-                self.assertFalse(is_relevant(item, classified))
+                self.assertEqual(classified.event_type, EVENT_MARKET_INSIGHT)
+                self.assertNotEqual(classified.event_type, EVENT_MNA)
 
     def test_cooperation_main_clause_does_not_become_kai_acquisition(self) -> None:
         item, classified = self._classify(

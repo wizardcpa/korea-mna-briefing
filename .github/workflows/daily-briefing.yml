@@ -115,6 +115,7 @@ jobs:
           import urllib.error
           import urllib.parse
           import urllib.request
+          from datetime import datetime, timedelta, timezone
 
           def read_error(error):
               try:
@@ -138,6 +139,48 @@ jobs:
               print("Naver API credential check passed.")
           except urllib.error.HTTPError as error:
               raise SystemExit(f"Naver API credential check failed: HTTP {error.code} {read_error(error)}")
+
+          kst = timezone(timedelta(hours=9))
+          dart_date = datetime.now(kst).strftime("%Y%m%d")
+          dart_url = "https://opendart.fss.or.kr/api/list.json?" + urllib.parse.urlencode(
+              {
+                  "crtfc_key": os.environ["DART_API_KEY"],
+                  "bgn_de": dart_date,
+                  "end_de": dart_date,
+                  "page_no": 1,
+                  "page_count": 1,
+              }
+          )
+          try:
+              with urllib.request.urlopen(dart_url, timeout=15) as response:
+                  dart_payload = json.loads(response.read().decode("utf-8"))
+              dart_status = str(dart_payload.get("status") or "000").strip()
+              dart_message = str(dart_payload.get("message") or "").strip()
+              if dart_status not in {"000", "013"}:
+                  raise SystemExit(
+                      f"DART API credential check failed: OpenDART {dart_status}: {dart_message}"
+                  )
+              print("DART API credential check passed.")
+          except urllib.error.HTTPError as error:
+              if error.code in {408, 425, 429, 500, 502, 503, 504}:
+                  print(
+                      "::warning::DART API connectivity check was transiently unavailable; "
+                      "the briefing collector will retry it."
+                  )
+              else:
+                  raise SystemExit(
+                      f"DART API credential check failed: HTTP {error.code} {read_error(error)}"
+                  )
+          except (
+              urllib.error.URLError,
+              TimeoutError,
+              json.JSONDecodeError,
+              UnicodeDecodeError,
+          ):
+              print(
+                  "::warning::DART API connectivity or response check was temporarily unavailable; "
+                  "the briefing collector will retry it."
+              )
 
           telegram_url = "https://api.telegram.org/bot{token}/getChat?{params}".format(
               token=os.environ["TELEGRAM_BOT_TOKEN"],

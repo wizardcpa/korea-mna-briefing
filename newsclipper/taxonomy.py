@@ -13,6 +13,7 @@ EVENT_MINORITY_EQUITY = "minority_equity"
 EVENT_STARTUP_FUNDING = "startup_funding"
 EVENT_IPO = "ipo"
 EVENT_GOVERNANCE = "governance"
+EVENT_MARKET_INSIGHT = "market_insight"
 EVENT_NON_DEAL = "non_deal"
 EVENT_REVIEW = "review"
 EVENT_UNKNOWN = "unknown"
@@ -526,11 +527,18 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
         story_role=story_role,
         control_effect=control_effect,
     )
+    if event_type == EVENT_MARKET_INSIGHT:
+        deal_status = STATUS_UNKNOWN
+        control_effect = CONTROL_UNKNOWN
+        investor_type = INVESTOR_UNKNOWN
+    else:
+        deal_status = infer_deal_status(title, stage)
+        investor_type = infer_investor_type(current_event_evidence_text(item))
     return EditorialTaxonomy(
         event_type=event_type,
-        deal_status=infer_deal_status(title, stage),
+        deal_status=deal_status,
         control_effect=control_effect,
-        investor_type=infer_investor_type(current_event_evidence_text(item)),
+        investor_type=investor_type,
         geography=infer_geography(item),
         story_role=story_role,
     )
@@ -562,6 +570,11 @@ def infer_event_type(
     control_effect: str,
 ) -> str:
     text = _compact(f"{item.title} {item.raw_snippet}")
+    if story_role == ROLE_ANALYSIS and is_material_mna_market_insight(
+        item.title,
+        item.raw_snippet,
+    ):
+        return EVENT_MARKET_INSIGHT
     if story_role in {ROLE_ANALYSIS, ROLE_ROUNDUP, ROLE_POLICY, ROLE_SERVICE}:
         return EVENT_NON_DEAL
     if item.origin != "dart" and is_non_deal_transaction_content(
@@ -654,9 +667,11 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
     text = _compact(f"{item.title} {item.raw_snippet}")
     if item.origin == "dart":
         return ROLE_FILING
-    if stage == "공정위/규제":
-        return ROLE_REGULATORY
     if is_material_legal_reform_event(item.title, item.raw_snippet):
+        return ROLE_REGULATORY
+    if is_material_mna_market_insight(item.title, item.raw_snippet):
+        return ROLE_ANALYSIS
+    if stage == "공정위/규제":
         return ROLE_REGULATORY
     if is_non_control_capital_restructuring(item.title, item.raw_snippet):
         return ROLE_STATUS_UPDATE
@@ -4114,6 +4129,101 @@ def _is_market_or_strategy_analysis(title: str, text: str) -> bool:
     ):
         return True
     return False
+
+
+def is_material_mna_market_insight(title: str, raw_snippet: str = "") -> bool:
+    """Keep a narrow set of Korea-focused M&A market commentary.
+
+    These articles add market context but do not establish a transaction
+    milestone. The headline itself must clearly be a market roundup, a market
+    trend, or attributed expert analysis; snippets cannot promote a deal card
+    into this category.
+    """
+
+    headline = _compact(title)
+    if not any(term in headline for term in ("m&a", "인수합병", "인수·합병")):
+        return False
+    if _has_concrete_current_transaction_fact(headline):
+        return False
+    if any(
+        term in headline
+        for term in (
+            "자문기관 등록",
+            "교육과정",
+            "세미나 개최",
+            "설명회 개최",
+            "플랫폼 출시",
+            "서비스 출시",
+        )
+    ):
+        return False
+
+    multi_deal_roundup = _is_multi_deal_market_roundup(headline) or (
+        "총출동" in headline
+        and any(term in headline for term in ("그리고", "까지", "·", "ㆍ"))
+    )
+    market_frame = any(
+        term in headline
+        for term in (
+            "m&a 시장",
+            "인수합병 시장",
+            "인수·합병 시장",
+            "시장 동향",
+            "시장 전망",
+            "업계 동향",
+            "거래 규모",
+            "m&a 활기",
+            "m&a 회복",
+            "m&a 침체",
+        )
+    ) and any(
+        term in headline
+        for term in (
+            "전망",
+            "동향",
+            "증가",
+            "감소",
+            "회복",
+            "침체",
+            "활기",
+            "재편",
+            "규모",
+        )
+    )
+    expert_role = any(
+        term in headline
+        for term in (
+            "부대표",
+            "대표",
+            "파트너",
+            "전무",
+            "교수",
+            "연구위원",
+            "연구원",
+        )
+    )
+    expert_view = expert_role and any(
+        term in headline
+        for term in (
+            "좁은 문",
+            "기회",
+            "전망",
+            "시장",
+            "활성화",
+            "회복",
+            "침체",
+            "소부장",
+            "전략",
+        )
+    ) and any(mark in title for mark in ('"', "“", "‘", "'"))
+    snippet_has_single_deal_milestone = _has_concrete_current_transaction_fact(
+        _compact(raw_snippet)
+    )
+    return (
+        multi_deal_roundup
+        or expert_view
+        or (market_frame and not snippet_has_single_deal_milestone)
+    )
 
 
 def _is_post_sale_operating_analysis(title: str) -> bool:

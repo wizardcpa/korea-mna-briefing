@@ -164,12 +164,13 @@ class August14PipelineQualityTest(unittest.TestCase):
         self.assertIn("바이오/헬스케어", telegram)
         self.assertNotIn("7조 원", telegram)
         self.assertNotIn("지배력 확인 필요", telegram)
+        self.assertIn("[시장 동향·업계 해설]", telegram)
+        self.assertIn("[시장 해설] 비은행 사냥", telegram)
+        self.assertIn("[시장 해설] 정수기도 렌터카도", telegram)
 
         for excluded in (
             "2951억원 영업손실",
-            "비은행 사냥",
             "버거부터 디저트까지",
-            "외국계 PEF",
             "장거리 공대공 미사일",
             "베이조스 인수 시나리오",
         ):

@@ -38,6 +38,7 @@ from newsclipper.issues import (
 from newsclipper.models import Briefing, ClassifiedItem, NewsItem
 from newsclipper.sources.dart import dart_event_family_keys
 from newsclipper.taxonomy import (
+    EVENT_MARKET_INSIGHT,
     current_event_evidence_text,
     is_material_legal_reform_event,
 )
@@ -639,6 +640,12 @@ def evaluate_event_history(
 
 def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[str]:
     items = cluster.items if isinstance(cluster, IssueCluster) else list(cluster)
+    if items and all(
+        item.event_type == EVENT_MARKET_INSIGHT for item in items
+    ):
+        # Amounts and deal names in a market roundup are examples, not facts
+        # about a single transaction represented by this commentary card.
+        return {"status:observed"}
     facts: set[str] = set()
     state_observations: list[
         tuple[tuple[datetime, int, str, int], str, bool]

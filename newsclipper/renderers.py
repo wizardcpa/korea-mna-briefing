@@ -44,6 +44,7 @@ from newsclipper.preflight import canonical_article_url, coalesce_history_event_
 from newsclipper.taxonomy import (
     EVENT_GOVERNANCE,
     EVENT_IPO,
+    EVENT_MARKET_INSIGHT,
     EVENT_MINORITY_EQUITY,
     EVENT_MNA,
     EVENT_REVIEW,
@@ -81,6 +82,7 @@ MA_UNKNOWN_GEOGRAPHY_SECTION = "M&A · 지역 확인 필요"
 TELEGRAM_MA_DOMESTIC_SECTION = "국내 M&A"
 TELEGRAM_MA_CROSS_BORDER_SECTION = "한국 연계 크로스보더"
 TELEGRAM_MA_GLOBAL_SECTION = "해외 주요 딜"
+MARKET_INSIGHT_SECTION = "시장 동향·업계 해설"
 MINORITY_EQUITY_SECTION = "지분투자"
 STARTUP_FUNDING_SECTION = "스타트업 자금조달"
 IPO_SECTION = "IPO·자본시장"
@@ -97,6 +99,7 @@ DEAL_STAGES = {"진행 중 딜/매각설", "확정 딜/공시", "딜 무산/후�
 REGULATORY_GOVERNANCE_STAGES = {"공정위/규제", "지배구조/승계"}
 SECTION_ORDER = [
     MA_DOMESTIC_SECTION,
+    MARKET_INSIGHT_SECTION,
     MA_CROSS_BORDER_SECTION,
     MA_GLOBAL_SECTION,
     MA_UNKNOWN_GEOGRAPHY_SECTION,
@@ -110,6 +113,7 @@ SECTION_ORDER = [
 ]
 TELEGRAM_SECTION_ORDER = [
     TELEGRAM_MA_DOMESTIC_SECTION,
+    MARKET_INSIGHT_SECTION,
     TELEGRAM_MA_CROSS_BORDER_SECTION,
     TELEGRAM_MA_GLOBAL_SECTION,
     MA_TRANSACTION_SECTION,
@@ -122,6 +126,7 @@ TELEGRAM_SECTION_ORDER = [
 KST = timezone(timedelta(hours=9))
 TELEGRAM_SECTION_LIMITS = {
     TELEGRAM_MA_DOMESTIC_SECTION: 14,
+    MARKET_INSIGHT_SECTION: 2,
     TELEGRAM_MA_CROSS_BORDER_SECTION: 6,
     TELEGRAM_MA_GLOBAL_SECTION: 2,
     MA_TRANSACTION_SECTION: 4,
@@ -139,6 +144,7 @@ TELEGRAM_SELECTION_PRIORITY = [
     MA_TRANSACTION_SECTION,
     TELEGRAM_MA_GLOBAL_SECTION,
     MINORITY_EQUITY_SECTION,
+    MARKET_INSIGHT_SECTION,
     TELEGRAM_STARTUP_IPO_SECTION,
     TELEGRAM_GOVERNANCE_SECTION,
     "확인 필요",
@@ -2969,6 +2975,12 @@ def _dart_status_text(briefing: Briefing) -> str:
     count = status.get("count")
     if state == "ok":
         return f"DART: 조회 성공 / M&A 공시 {count}건"
+    if state == "partial_failure":
+        parts = [f"M&A 공시 {count}건 확보"]
+        failed_page = status.get("failed_page")
+        if failed_page is not None:
+            parts.append(f"{failed_page}페이지 재시도 후 중단")
+        return "DART: 부분 조회 / " + " / ".join(parts)
     if state == "not_configured":
         return "DART: API 키 미설정"
     if state == "failed":
@@ -3108,6 +3120,8 @@ def _telegram_stage_parts(
 
 def _telegram_title_tag(item: ClassifiedItem) -> str:
     event_type = effective_event_type(item)
+    if event_type == EVENT_MARKET_INSIGHT:
+        return "시장 해설"
     if event_type == EVENT_GOVERNANCE:
         return _governance_status_label(item)
     if effective_story_role(item) == ROLE_REGULATORY:
@@ -3143,6 +3157,8 @@ def display_section(item: ClassifiedItem) -> str:
     story_role = effective_story_role(item)
     if item.item.origin == "dart" or story_role == ROLE_FILING:
         return DART_SECTION
+    if event_type == EVENT_MARKET_INSIGHT:
+        return MARKET_INSIGHT_SECTION
     if story_role == ROLE_REGULATORY or event_type == EVENT_GOVERNANCE:
         return REGULATORY_GOVERNANCE_SECTION
     if event_type == EVENT_MNA:

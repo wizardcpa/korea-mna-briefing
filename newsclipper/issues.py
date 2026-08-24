@@ -25,6 +25,7 @@ from newsclipper.item_quality import (
 from newsclipper.dart_reports import is_acquisition_withdrawal_report
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.taxonomy import (
+    EVENT_MARKET_INSIGHT,
     is_current_sale_after_prior_acquisition_cancellation,
     is_mandatory_tender_offer_legal_reform_event,
 )
@@ -1116,6 +1117,13 @@ def _cluster_items_with_entity_identity(
         left = items[left_index]
         for right_index in ordered_indices[left_position + 1 :]:
             right = items[right_index]
+            if (
+                left.event_type == EVENT_MARKET_INSIGHT
+                or right.event_type == EVENT_MARKET_INSIGHT
+            ) and left.event_type != right.event_type:
+                # Market commentary may cite active deals, but that does not
+                # make the commentary supporting evidence for any one deal.
+                continue
             named_regulatory_asset_bridge = (
                 _should_merge_named_regulatory_asset_support(
                     left,
@@ -2679,6 +2687,10 @@ def issue_key(item: ClassifiedItem) -> str:
 
 
 def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
+    if item.event_type == EVENT_MARKET_INSIGHT:
+        return "url:" + (
+            item.item.url.strip().lower() or _normalize(item.item.title)
+        )
     if _is_hypothetical_sports_roster_story(item.item.title):
         # A club-takeover scenario used only to speculate about player
         # signings is not evidence of the ownership transaction itself.  A

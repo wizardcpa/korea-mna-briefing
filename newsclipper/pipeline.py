@@ -815,12 +815,29 @@ def collect_live_items(
                     item.metadata.get("dart_detail_status") == "ok"
                     for item in dart_items
                 )
-                source_statuses["dart"] = {
-                    "status": "ok",
+                fetch_status = getattr(dart, "last_fetch_status", {})
+                if not isinstance(fetch_status, dict):
+                    fetch_status = {}
+                dart_status = {
+                    "status": (
+                        "partial_failure"
+                        if fetch_status.get("status") == "partial_failure"
+                        else "ok"
+                    ),
                     "count": len(dart_items),
                     "detail_attempted": detail_attempted,
                     "detail_enriched": detail_enriched,
                 }
+                for key in (
+                    "pages_fetched",
+                    "total_pages",
+                    "failed_page",
+                    "retry_count",
+                    "error",
+                ):
+                    if fetch_status.get(key) is not None:
+                        dart_status[key] = fetch_status[key]
+                source_statuses["dart"] = dart_status
         except Exception as exc:
             if source_statuses is not None:
                 source_statuses["dart"] = {"status": "failed", "error": _safe_error_message(exc)}

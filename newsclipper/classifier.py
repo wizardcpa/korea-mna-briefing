@@ -16,6 +16,7 @@ from newsclipper.taxonomy import (
     CONTROL_TRANSFER,
     EVENT_GOVERNANCE,
     EVENT_IPO,
+    EVENT_MARKET_INSIGHT,
     EVENT_MINORITY_EQUITY,
     EVENT_MNA,
     EVENT_NON_DEAL,
@@ -34,6 +35,7 @@ from newsclipper.taxonomy import (
     is_concrete_equity_transaction,
     is_current_completion_with_background_opposition,
     is_material_legal_reform_event,
+    is_material_mna_market_insight,
     is_named_business_transfer_transaction,
     is_non_deal_transaction_content,
     is_non_control_capital_restructuring,
@@ -857,6 +859,10 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
     if taxonomy.event_type == EVENT_NON_DEAL:
         score = 0
         confidence = "낮음"
+    elif taxonomy.event_type == EVENT_MARKET_INSIGHT:
+        score = min(40, max(20, score))
+        if confidence == "높음":
+            confidence = "보통"
     elif taxonomy.deal_status == STATUS_RUMOR:
         # A concrete named rumor remains useful market intelligence, but it
         # must rank below reported process milestones and never look confirmed.
@@ -922,6 +928,22 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if _is_non_transactional_phumneunda_headline(title, text):
         return False
+    if classified.event_type == EVENT_MARKET_INSIGHT:
+        return (
+            classified.story_role == ROLE_ANALYSIS
+            and is_material_mna_market_insight(title, item.raw_snippet)
+            and (
+                _has_korean_transaction_context(item, text)
+                or bool(
+                    re.search(
+                        r"(?:국내|한국|코리아).{0,16}"
+                        r"(?:m&a|인수합병|인수·합병)",
+                        title,
+                        flags=re.IGNORECASE,
+                    )
+                )
+            )
+        )
     if classified.event_type == EVENT_NON_DEAL or classified.story_role in {
         ROLE_ANALYSIS,
         ROLE_ROUNDUP,
@@ -1108,6 +1130,8 @@ def make_summary(
         if control_effect == CONTROL_NON_CONTROL:
             return f"경영권 변동이 없는 지분 투자로 확인된 항목입니다: {base}"
         return f"비경영권 지분 투자 여부를 확인할 항목입니다: {base}"
+    if event_type == EVENT_MARKET_INSIGHT:
+        return f"국내 M&A 시장 흐름을 해설한 기사입니다: {base}"
     if event_type == EVENT_REVIEW and item.origin == "dart":
         return f"거래 성격을 추가 확인할 공시입니다: {base}"
     if stage == "확정 딜/공시":
