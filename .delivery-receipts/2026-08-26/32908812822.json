@@ -1,0 +1,120 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-08-26:32908812822",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-08-26",
+  "generated_at": "2026-08-25T23:10:47.595293+00:00",
+  "sent_at": "2026-08-25T23:10:57+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "32908812822",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "9421e26d86b84d860aedfbba1e2307578cf6bdd9",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/32908812822"
+  },
+  "artifact": {
+    "name": "ma-briefing-32908812822",
+    "telegram_path": "2026-08-26/telegram.txt",
+    "briefing_json_path": "2026-08-26/briefing.json"
+  },
+  "source_message": {
+    "sha256": "de99c9bf7abb05780b56b0c39bd1a690c9650f8cde8d4f698a3dfce844ce8132",
+    "utf8_bytes": 2820,
+    "visible_utf16_length": 850
+  },
+  "briefing": {
+    "card_count": 11,
+    "event_ids": [
+      "event:ownership-transfer:맘스터치",
+      "event:ownership-transfer:현대모비스램프사업부",
+      "event:ownership-transfer:삼디플",
+      "event:deal:대동|대동모빌리티|acquisition",
+      "event:deal:아시아경제|제이에이치스포츠매니지먼트|acquisition",
+      "event:deal:zinitixintellicomputetechnologycoltd중국|지니틱스|acquisition",
+      "event:deal:나라셀라|농업회사법인소주스토리주식회사대한민국|acquisition",
+      "event:deal:드림시큐리티|시드코어대한민국|acquisition",
+      "event:funding:라이너:round:series-c",
+      "event:funding:베이리스:round:series-b",
+      "event:article:d20068457a023681f04e03b6"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:맘스터치": [
+        "control:control_transfer",
+        "stage:ongoing",
+        "status:binding-bid"
+      ],
+      "event:ownership-transfer:현대모비스램프사업부": [
+        "control:business_transfer",
+        "stage:ongoing",
+        "status:contract"
+      ],
+      "event:ownership-transfer:삼디플": [
+        "price:4.5조원",
+        "stage:ongoing"
+      ],
+      "event:deal:대동|대동모빌리티|acquisition": [
+        "filing:share-acquisition",
+        "party:대동",
+        "party:대동모빌리티",
+        "stage:confirmed"
+      ],
+      "event:deal:아시아경제|제이에이치스포츠매니지먼트|acquisition": [
+        "filing:share-acquisition",
+        "party:아시아경제",
+        "party:제이에이치스포츠매니지먼트",
+        "stage:confirmed"
+      ],
+      "event:deal:zinitixintellicomputetechnologycoltd중국|지니틱스|acquisition": [
+        "filing:share-acquisition",
+        "party:zinitixintellicomputetechnologycoltd중국",
+        "party:지니틱스",
+        "stage:confirmed"
+      ],
+      "event:deal:나라셀라|농업회사법인소주스토리주식회사대한민국|acquisition": [
+        "filing:share-acquisition",
+        "party:나라셀라",
+        "party:농업회사법인소주스토리주식회사대한민국",
+        "stage:confirmed"
+      ],
+      "event:deal:드림시큐리티|시드코어대한민국|acquisition": [
+        "filing:share-acquisition",
+        "party:드림시큐리티",
+        "party:시드코어대한민국",
+        "stage:confirmed"
+      ],
+      "event:funding:라이너:round:series-c": [
+        "amount:krw:500억",
+        "round:series-c"
+      ],
+      "event:funding:베이리스:round:series-b": [
+        "amount:krw:55억",
+        "round:series-b"
+      ],
+      "event:article:d20068457a023681f04e03b6": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 150,
+        "telegram_sent_at": "2026-08-25T23:10:57+00:00",
+        "sha256": "de99c9bf7abb05780b56b0c39bd1a690c9650f8cde8d4f698a3dfce844ce8132",
+        "utf8_bytes": 2820,
+        "visible_utf16_length": 850,
+        "text": "M&amp;A 브리핑 · 2026.08.26 08:10 기준\n\n<b>[국내 M&amp;A 핵심]</b>\n1. [업데이트·본입찰] 맘스터치, 내달 본입찰 간다...KLN 엑시트 가시권\n- 경영권 거래 | 금융/핀테크 | <a href=\"https://www.newstopkorea.com/news/articleView.html?idxno=47252\">원문 보기 ↗</a>\n\n2. [진행 중] 현대모비스 램프사업부 매각 또 연기…본계약 8월 넘기나\n- 사업 이전 검토 | <a href=\"http://www.newstomato.com/ReadNews.aspx?no=1311313&amp;inflow=N\">원문 보기 ↗</a>\n\n<b>[국내 M&amp;A]</b>\n1. [진행 중] 다올證 \"삼성SDI, 삼디플 매각으로 4.5조 확보…목표가 6.5%↑\"\n- 에너지/인프라 | <a href=\"https://www.news1.kr/finance/general-stock/6268244\">원문 보기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. [시리즈 C] [AI픽] 라이너, 500억원 투자 유치…AI 에이전트·AX 사업 확장\n- 테크/AI/SW | 투자액 500억 원 | <a href=\"https://www.yna.co.kr/view/AKR20260825135200017?input=1195m\">원문 보기 ↗</a>\n- 유사 보도 4건 | <a href=\"https://www.venturesquare.net/1108479/\">기사 1</a> · <a href=\"https://byline.network/?p=9004111222616483\">기사 2</a> · <a href=\"https://www.mk.co.kr/article/12135895\">기사 3</a>\n\n2. [시리즈 B] 베이리스, 55억원 규모 시리즈B 투자유치…2027년 코스닥 상장 목표\n- 투자액 55억 원 | <a href=\"https://www.etnews.com/20260825000360\">원문 보기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.sedaily.com/article/20083101?ref=naver\">기사 1</a> · <a href=\"http://www.breaknews.com/1231458\">기사 2</a>\n\n3. [스팩합병] 스팩합병 기업, 코스닥 안착 어렵네… 3곳중 1곳 상폐 위기\n- <a href=\"https://www.fnnews.com/news/202608251820045608\">원문 보기 ↗</a>\n\n<b>[주요 공시]</b>\n1. [지분 인수] 대동 - 타법인주식및출자증권취득결정\n- 관련 대동모빌리티 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260825800271\">원문 보기 ↗</a>\n\n2. [정정 공시] 아시아경제 - [기재정정]타법인주식및출자증권취득결정\n- 관련 제이에이치스포츠매니지먼트 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260825900491\">원문 보기 ↗</a>\n\n3. [지분 인수] 지니틱스 - 타법인주식및출자증권취득결정(자율공시)\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260825900328\">원문 보기 ↗</a>\n\n4. [정정 공시] 나라셀라 - [기재정정]타법인주식및출자증권취득결정(자율공시)\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260825900265\">원문 보기 ↗</a>\n\n5. [지분 인수] 드림시큐리티 - 타법인주식및출자증권취득결정\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260825900314\">원문 보기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
