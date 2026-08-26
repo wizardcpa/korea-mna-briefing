@@ -250,6 +250,10 @@ KOREAN_PARTY_TERMS = (
     "kg",
     "네이버",
     "cj제일제당",
+    "lg생활건강",
+    "lg생건",
+    "대호에이엘",
+    "hmm",
     "kdb생명",
     "산업은행",
     "수협은행",
@@ -471,6 +475,8 @@ FOREIGN_ACTOR_TERMS = (
     "cognition",
     "버투",
     "virtu",
+    "에이본",
+    "avon",
 )
 FOREIGN_CONTEXT_TERMS = (
     "미국",
@@ -495,6 +501,7 @@ FOREIGN_CONTEXT_TERMS = (
     "사우디",
     "사우디아라비아",
     "중동",
+    "북미",
     "외국계",
 )
 
@@ -1391,7 +1398,18 @@ def is_named_business_transfer_transaction(title: str) -> bool:
             flags=re.IGNORECASE,
         )
     )
-    return direct_business_transfer or comprehensive_transfer
+    company_sale = bool(
+        re.search(
+            r"(?:\d[\d,.천백십]*\s*(?:조|억|만)?\s*원?(?:에)?\s*)?"
+            r"(?:인수한\s*)?(?:회사|법인)(?:를|을)?\s*"
+            r"(?:\d[\d,.천백십]*\s*(?:조|억|만)?\s*원?(?:에)?\s*)"
+            r"매각(?:한다|결정|추진|예정|계획)?"
+            r"(?=$|[\s.…,:;!?\"'’”\[])",
+            remainder,
+            flags=re.IGNORECASE,
+        )
+    )
+    return direct_business_transfer or comprehensive_transfer or company_sale
 
 
 def _is_explicit_business_unit_igwan(title: str) -> bool:

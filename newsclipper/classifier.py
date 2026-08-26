@@ -967,6 +967,15 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if _is_non_equity_debt_transaction(title):
         return False
+    if classified.event_type == EVENT_MNA and (
+        _is_explicit_sale_launch_headline(title)
+        or _is_named_acquisition_preparation_headline(title)
+        or is_named_business_transfer_transaction(title)
+    ):
+        # These are narrow, title-led transaction milestones. Search snippets
+        # can contain market commentary or historical context, but must not
+        # overrule what the current headline explicitly reports.
+        return True
     if _is_secondary_share_sale_analysis_noise(title):
         return False
     if _is_personal_holder_stake_sale_analysis_noise(title):
@@ -1193,6 +1202,8 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
         return "진행 중 딜/매각설", ["회생계획 인가"]
     if _is_explicit_acquisition_intent_headline(title):
         return "진행 중 딜/매각설", ["인수 의향"]
+    if _is_named_acquisition_preparation_headline(title):
+        return "진행 중 딜/매각설", ["인수 준비"]
     if (
         has_exclude_signal
         and not _has_strong_transaction_signal(text)
@@ -4039,6 +4050,23 @@ def _is_named_pre_signing_acquisition_headline(title: str) -> bool:
     )
 
 
+def _is_named_acquisition_preparation_headline(title: str) -> bool:
+    """Recognize a named buyer preparing a renewed acquisition attempt."""
+
+    headline = re.sub(r"^\s*(?:\[[^\]]+\]\s*)*", "", title).lower()
+    return bool(
+        re.search(
+            r"^(?P<target>[가-힣a-z0-9&.㈜-]{2,30})\s+"
+            r"인수(?:\s+재도전)?\s+(?:채비|준비)\s*"
+            r"(?:에\s*)?(?:나서는|나선|하는|중인)\s+"
+            r"(?P<buyer>[가-힣a-z0-9&.㈜-]{2,30})"
+            r"(?=$|[\s.…,:;!?\"'’”\[])",
+            headline,
+            flags=re.IGNORECASE,
+        )
+    )
+
+
 def _is_comprehensive_ip_business_acquisition(title: str, snippet: str) -> bool:
     """Retain a company/business transfer that incidentally includes IP rights."""
 
@@ -4091,6 +4119,20 @@ def _is_explicit_sale_launch_headline(title: str) -> bool:
             "공개매각 준비",
             "공개 매각 준비",
         ]
+    ):
+        return True
+    if any(
+        term in dense
+        for term in (
+            "공개매각전환초읽기",
+            "공개매각전환채비",
+            "공개매각전환준비",
+        )
+    ) and re.search(
+        r"(?:손보|손해보험|보험|카드|캐피탈|증권|은행|홀딩스|그룹|"
+        r"회사|법인|기업|경영권|지분|주식|사업)",
+        lowered,
+        flags=re.IGNORECASE,
     ):
         return True
     if re.search(

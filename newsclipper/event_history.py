@@ -2501,6 +2501,12 @@ def _status_facts(text: str) -> set[str]:
         "status:binding-bid": ["본입찰"],
         "status:preliminary-bid": ["예비입찰"],
         "status:due-diligence": ["실사착수", "본실사", "실사돌입"],
+        "status:public-sale-preparation": [
+            "공개매각전환초읽기",
+            "공개매각전환",
+            "공개매각채비",
+            "공개매각준비",
+        ],
         "status:regulatory-blocked": ["기업결합불허", "승인불허", "심사기각"],
         "status:shareholder-reaction": ["주주서한", "주주가치", "행동주의", "이해상충", "대체인수자"],
     }
@@ -3431,6 +3437,12 @@ def _price_facts(
             prefix,
         ):
             continue
+        if _amount_is_historical_purchase_cost_before_current_sale(
+            source,
+            match.start(),
+            match.end(),
+        ):
+            continue
         if _amount_has_closer_background_financial_context(
             source,
             match.start(),
@@ -3469,6 +3481,12 @@ def _price_facts(
             prefix,
         ):
             continue
+        if _amount_is_historical_purchase_cost_before_current_sale(
+            source,
+            amount.start,
+            amount.end,
+        ):
+            continue
         if _amount_has_closer_background_financial_context(
             source,
             amount.start,
@@ -3501,6 +3519,25 @@ def _price_facts(
         normalized_price = re.sub(r"\s+", "", match.group(1)).replace(",", "")
         facts.add(f"price:{normalized_price}")
     return facts
+
+
+def _amount_is_historical_purchase_cost_before_current_sale(
+    source: str,
+    start: int,
+    end: int,
+) -> bool:
+    """Reject a prior purchase cost when the headline gives a new sale price."""
+
+    suffix = source[end : min(len(source), end + 80)]
+    return bool(
+        re.match(
+            r"\s*(?:에)?\s*(?:인수한\s*)?(?:회사|법인)(?:를|을)?\s*"
+            r"\d[\d,.천백십]*\s*(?:조|억|만)?\s*원?(?:에)?\s*"
+            r"매각",
+            suffix,
+            flags=re.IGNORECASE,
+        )
+    )
 
 
 def _amount_has_closer_background_financial_context(

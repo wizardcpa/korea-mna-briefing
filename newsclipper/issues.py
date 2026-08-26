@@ -616,6 +616,15 @@ STRUCTURED_PARTY_STOPWORDS = {
     "대상기간",
 }
 CANONICAL_ENTITY_ALIASES = {
+    "sk이노베이션": (
+        "sk이노베이션",
+        "sk이노",
+    ),
+    "sk아이이테크놀로지": (
+        "sk아이이테크놀로지",
+        "sk아이이테크",
+        "skiet",
+    ),
     "sk하이닉스": (
         "sk하이닉스",
         "sk하닉",
@@ -640,6 +649,8 @@ CANONICAL_ENTITY_ALIASES = {
     "원스토어": ("원스토어",),
     "넥써쓰": ("넥써쓰", "nexus", "nexxus"),
     "삼성전자": ("삼성전자",),
+    "lg생활건강": ("lg생활건강", "lg생건"),
+    "에이본": ("에이본", "avon"),
     "엘리먼트": ("엘리먼트", "엘리먼트바이오사이언스", "element", "elementbio"),
     "큐라클": ("큐라클",),
     "맵틱스": ("맵틱스",),
@@ -894,6 +905,8 @@ CANONICAL_DEAL_ACTIONS = {
     "take-private",
 }
 ALIAS_ACTION_OVERRIDES = {
+    "sk이노베이션skiet합병": "merger",
+    "lg생활건강에이본매각": "acquisition",
     "kdb생명": "acquisition",
     "홈플러스매각": "acquisition",
     "앤트로픽데카르트": "acquisition",
@@ -986,6 +999,10 @@ ALIAS_ACTION_OVERRIDES = {
     "자본시장법개정:시행효과:배당": "legal-reform",
     "이지스두산타워": "acquisition",
     "알에프텍에코볼트합병": "merger",
+}
+_SK_INNOVATION_SKIET_MERGER_DART_RECEIPTS = {
+    "20260825000420",
+    "20260825000424",
 }
 
 
@@ -4293,6 +4310,10 @@ def _known_aliases(
         aliases.add("ssg닷컴")
     if _is_naver_dunamu_issue(normalized):
         aliases.add("네이버두나무")
+    if _is_sk_innovation_skiet_merger_issue(normalized, item=item):
+        aliases.add("sk이노베이션skiet합병")
+    if _is_lg_household_avon_sale_issue(normalized):
+        aliases.add("lg생활건강에이본매각")
     if all(
         term in normalized
         for term in ("카카오게임즈", "라인게임즈", "합병")
@@ -5652,6 +5673,53 @@ def _is_sk_siltron_sale_issue(normalized_title: str) -> bool:
     return "sk실트론" in normalized_title and any(
         term in normalized_title
         for term in ("매각", "인수", "매각협상", "지분매각")
+    )
+
+
+def _is_sk_innovation_skiet_merger_issue(
+    normalized: str,
+    *,
+    item: ClassifiedItem | None = None,
+) -> bool:
+    has_parent = "sk이노베이션" in normalized or "sk이노" in normalized
+    has_target = any(
+        term in normalized
+        for term in ("skiet", "sk아이이테크놀로지", "sk아이이테크")
+    )
+    if has_parent and has_target and "합병" in normalized:
+        return True
+    if item is None or item.item.origin != "dart":
+        return False
+    receipt_numbers = {
+        _dart_receipt_number(item),
+        _dart_receipt_number(item, "dart_original_receipt_no"),
+    }
+    return bool(
+        receipt_numbers.intersection(
+            _SK_INNOVATION_SKIET_MERGER_DART_RECEIPTS
+        )
+        and "회사합병결정" in normalized
+        and (has_parent or has_target)
+    )
+
+
+def _is_lg_household_avon_sale_issue(normalized: str) -> bool:
+    has_seller = "lg생활건강" in normalized or "lg생건" in normalized
+    has_target = any(
+        term in normalized
+        for term in ("에이본", "avon", "북미사업", "북미법인")
+    )
+    has_price_signature = "84억" in normalized and any(
+        term in normalized for term in ("1450억", "1502억", "1천502억")
+    )
+    return has_seller and (
+        (
+            has_target
+            and any(
+                term in normalized for term in ("매각", "양도", "지분처분")
+            )
+        )
+        or (has_price_signature and "매각" in normalized)
     )
 
 

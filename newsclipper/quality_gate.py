@@ -132,6 +132,15 @@ _KOREAN_ACTOR_RE = re.compile(
     flags=re.IGNORECASE,
 )
 _STALE_CLOCK_HARD_LIMIT_DAYS = 14
+_AUTHORITATIVE_DART_TRANSACTION_FILINGS = {
+    "filing:deal-cancellation",
+    "filing:deal-completion",
+    "filing:merger-decision",
+    "filing:share-acquisition",
+    "filing:share-disposal",
+    "filing:share-transfer-contract",
+    "filing:tender-offer-report",
+}
 
 
 @dataclass(slots=True)
@@ -455,7 +464,12 @@ def _cluster_reason_codes(
     if evidence.get("stale_clock_conflict"):
         reasons.add("stale_dual_clock_conflict")
 
-    if is_mna and event_id.startswith("event:article:") and _claimed_transaction(cluster):
+    if (
+        is_mna
+        and event_id.startswith("event:article:")
+        and _claimed_transaction(cluster)
+        and not _has_authoritative_dart_transaction_evidence(cluster, facts)
+    ):
         reasons.add("article_fallback_transaction_identity")
 
     if is_mna and _FINANCING_ONLY_RE.search(text) and not _explicit_buyer_target_action(cluster):
@@ -945,6 +959,45 @@ def _claimed_transaction(cluster: IssueCluster) -> bool:
         } and _TRANSACTION_ACTION_RE.search(item.item.title):
             return True
     return False
+
+
+def _has_authoritative_dart_transaction_evidence(
+    cluster: IssueCluster,
+    facts: set[str],
+) -> bool:
+    """Allow a fallback identity when an official filing proves the event.
+
+    The article fallback remains fail-closed for article-only claims.  This
+    exception requires both a DART transaction filing in the same cluster and
+    a confirmed/current terminal fact, so a generic or supporting disclosure
+    cannot make an otherwise ambiguous card public.
+    """
+
+    if not facts.intersection(_AUTHORITATIVE_DART_TRANSACTION_FILINGS):
+        return False
+    if not facts.intersection(
+        {
+            "stage:confirmed",
+            "status:completed",
+            "status:contract",
+            "status:failed",
+        }
+    ):
+        return False
+    return any(
+        item.item.origin == "dart"
+        and bool(
+            re.search(
+                r"(?:회사합병결정|합병결정|합병등종료보고서|"
+                r"최대주주변경을수반하는주식양수도계약체결|"
+                r"타법인주식및출자증권(?:양수|취득|양도|처분)|"
+                r"공개매수신고서|합병취소결정|합병계약해제)",
+                f"{item.item.title} {item.item.raw_snippet}",
+                flags=re.IGNORECASE,
+            )
+        )
+        for item in cluster.items
+    )
 
 
 def _explicit_buyer_target_action(cluster: IssueCluster) -> bool:
