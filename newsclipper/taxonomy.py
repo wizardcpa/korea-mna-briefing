@@ -991,6 +991,17 @@ def infer_deal_status(title: str, stage: str) -> str:
     )
     if future_ipo_application:
         return STATUS_REVIEW
+    if re.match(
+        r"^[\"'‘’“”]*[가-힣a-z0-9&.+㈜-]{2,40}\s+"
+        r"인수(?:\s+재도전)?\s+(?:채비|준비)\s*"
+        r"(?:에\s*)?(?:나서는|나선|하는|중인)\s+"
+        r"[가-힣a-z0-9&.+㈜-]{2,40}",
+        compact,
+        flags=re.IGNORECASE,
+    ):
+        # The named bidder is reported as preparing for a possible retry, not
+        # as having entered a formal sale process.  Keep it as an observation.
+        return STATUS_RUMOR
     if _is_active_pre_signing_process(compact):
         # ``SPA 체결 임박`` and ``본계약 앞둬`` describe a live negotiation,
         # not a signed agreement and not a free-standing market rumor.
@@ -1753,6 +1764,22 @@ def infer_investor_type(text: str) -> str:
     return INVESTOR_UNKNOWN
 
 
+def is_samsung_sdi_display_stake_sale_title(title: str) -> bool:
+    """Identify the Samsung Display stake-sale event without a global SDC alias."""
+
+    compact = _compact(title)
+    dense = re.sub(r"\s+", "", compact)
+    has_target = any(
+        term in dense
+        for term in (
+            "삼성디스플레이",
+            "삼디플",
+            "디스플레이지분",
+        )
+    ) or bool(re.search(r"(?<![a-z0-9])sdc(?![a-z0-9])", compact))
+    return "삼성sdi" in dense and has_target and "매각" in dense
+
+
 def infer_geography(item: NewsItem) -> str:
     metadata_geography = _metadata_geography(item.metadata)
     if metadata_geography:
@@ -1763,6 +1790,12 @@ def infer_geography(item: NewsItem) -> str:
     # an inbound/outbound M&A direction.
     if is_specific_ipo_event(item.title, ""):
         return _infer_ipo_issuer_geography(item)
+
+    if is_samsung_sdi_display_stake_sale_title(item.title):
+        # Some reports recap Samsung SDI's foreign joint ventures in their
+        # snippets.  Those are financing background, not parties to this
+        # domestic Samsung Display stake sale.
+        return GEO_DOMESTIC
 
     if (
         "골프존홀딩스" in item.title.lower()

@@ -944,6 +944,7 @@ def _telegram_cluster_lines(
             "계약 체결": "signed",
             "인수 합의·승인 대기": "announced",
             "인수 협상": "process",
+            "거래 일정 연기": "process",
             "우선협상대상자 선정": "process",
             "본입찰": "process",
             "예비입찰": "process",
@@ -1025,7 +1026,7 @@ def _telegram_cluster_lines(
     if linkable_news_extras:
         selected_news_extras = sorted(
             linkable_news_extras,
-            key=_cluster_item_sort_key,
+            key=_related_news_link_sort_key,
             reverse=True,
         )[:news_limit]
         news_links = [
@@ -1057,9 +1058,10 @@ def _cluster_material_status_label(cluster: IssueCluster) -> str:
     titles = " ".join(item.item.title for item in cluster.items).lower()
     facts = material_event_facts(cluster)
     primary = _cluster_primary_item(cluster)
-    if primary.deal_status == "rumor" or is_tentative_transaction_milestone(
-        primary.item.title
-    ):
+    if (
+        primary.deal_status == "rumor"
+        or is_tentative_transaction_milestone(primary.item.title)
+    ) and "status:process-delayed" not in facts:
         return ""
     primary_label = _transaction_status_label(primary)
     fact_labels = {
@@ -1069,6 +1071,7 @@ def _cluster_material_status_label(cluster: IssueCluster) -> str:
         "본입찰": "status:binding-bid",
         "예비입찰": "status:preliminary-bid",
         "실사 착수": "status:due-diligence",
+        "거래 일정 연기": "status:process-delayed",
         "무산·철회": "status:failed",
     }
     if fact_labels.get(primary_label) in facts:
@@ -1080,6 +1083,7 @@ def _cluster_material_status_label(cluster: IssueCluster) -> str:
         ("status:binding-bid", "본입찰"),
         ("status:preliminary-bid", "예비입찰"),
         ("status:due-diligence", "실사 착수"),
+        ("status:process-delayed", "거래 일정 연기"),
         ("status:failed", "무산·철회"),
     ):
         if fact in facts:
@@ -1544,6 +1548,7 @@ def _telegram_material_fact_labels(
         "status:binding-bid": "본입찰",
         "status:preliminary-bid": "예비입찰",
         "status:due-diligence": "실사 착수",
+        "status:process-delayed": "거래 일정 연기",
         "status:regulatory-review": "기업결합 심사",
         "status:regulatory-approved": "기업결합 승인",
         "status:regulatory-blocked": "기업결합 불허",
@@ -2967,6 +2972,39 @@ def _cluster_item_sort_key(item: ClassifiedItem) -> tuple[bool, int, int, dateti
     return representative_sort_key(item)
 
 
+def _related_news_link_sort_key(
+    item: ClassifiedItem,
+) -> tuple[bool, bool, int, int, datetime]:
+    """Prefer direct transaction reporting over analyst target-price summaries."""
+
+    title = item.item.title.lower()
+    direct_transaction = bool(
+        re.search(
+            r"(?:경영권|지분|사업부|회사).{0,18}(?:인수|매각|합병|"
+            r"양수|양도)|(?:인수|매각|합병).{0,18}(?:경영권|지분|사업부|회사)",
+            title,
+        )
+    )
+    analyst_summary = any(
+        term in title
+        for term in (
+            "목표주가",
+            "적정주가",
+            "목표가",
+            "투자의견",
+            "모닝 리포트",
+        )
+    )
+    origin_is_news, quality, score, published = _cluster_item_sort_key(item)
+    return (
+        direct_transaction and not analyst_summary,
+        origin_is_news,
+        quality,
+        score,
+        published,
+    )
+
+
 def _dart_status_text(briefing: Briefing) -> str:
     status = briefing.source_statuses.get("dart") if briefing.source_statuses else None
     if not isinstance(status, dict):
@@ -4152,6 +4190,15 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
         title,
     ):
         return "매각 일정 연기"
+    if (
+        re.search(r"(?:매각|인수|합병|경영권|지분|공개매수)", title)
+        and re.search(
+            r"(?:임시주총|임시주주총회|주주총회|주총|거래일|본계약|협상|"
+            r"일정|기한|중도금|잔금|대금).{0,24}(?:연기|미뤄|지연|순연)",
+            title,
+        )
+    ):
+        return "거래 일정 연기"
     if item.deal_status == "rumor":
         return "관측"
     if "인수 전략 유지" in title:

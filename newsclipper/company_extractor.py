@@ -772,10 +772,27 @@ def _named_acquisition_pair(title: str) -> tuple[str, str] | None:
 
     Global tech-deal headlines often put a role description before a quoted
     target, for example ``Anthropic, AI startup 'Decart AI' acquisition``.
+    Korean observation headlines can instead lead with the target, for example
+    ``HMM acquisition retry preparation by Dongwon``.  Recognize only that
+    anchored preparation grammar so generic market commentary is unaffected.
     The generic company patterns either keep only the buyer or mistake ``AI``
     for the target.  Keep this recognizer title-anchored and require the
     acquisition action so ordinary company lists are unaffected.
     """
+
+    target_led = re.match(
+        rf"^[\"'‘’“”]*(?P<target>{COMPANY_CORE})\s+"
+        r"인수(?:\s+재도전)?\s+(?:채비|준비)\s*"
+        r"(?:에\s*)?(?:나서는|나선|하는|중인)\s+"
+        rf"(?P<buyer>{COMPANY_CORE}?)(?=$|[\s.…⋯,:;!?‘’“”\[])",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if target_led:
+        buyer = clean_company_candidate(target_led.group("buyer"))
+        target = clean_company_candidate(target_led.group("target"))
+        if buyer and target and buyer != target:
+            return buyer, target
 
     match = re.match(
         rf"^[\"'‘’“”]*(?P<buyer>{COMPANY_CORE})[\"'’”]?\s*[,，]\s*"
@@ -801,6 +818,21 @@ def _named_acquisition_pair(title: str) -> tuple[str, str] | None:
     if not buyer or not target or buyer == target:
         return None
     return buyer, target
+
+
+def _shareholder_meeting_sale_target(title: str) -> str:
+    """Return the company whose meeting advances a control-sale process."""
+
+    match = re.search(
+        rf"(?<![가-힣A-Za-z0-9&.㈜-])(?P<target>{COMPANY_CORE})\s+"
+        r"(?:임시\s*)?(?:주주총회|주총).{0,60}?"
+        r"(?:경영권\s*)?매각\s*(?:본격화|추진|안건|승인|결정)",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if not match:
+        return ""
+    return clean_company_candidate(match.group("target"))
 
 
 def _named_business_transaction_pair(title: str) -> tuple[str, str, str] | None:
@@ -958,6 +990,10 @@ def _infer_news_transaction_party_roles(
     known_roles = _known_transaction_party_roles(title, snippet, company_set)
     if known_roles:
         return known_roles
+
+    meeting_sale_target = _shareholder_meeting_sale_target(title)
+    if meeting_sale_target and meeting_sale_target in company_set:
+        return {"target": [meeting_sale_target]}
 
     acquisition = re.match(
         rf"^[\"'‘’“”]*(?P<buyer>{COMPANY_NAME})[\"'’”]?\s*[,，]\s*"
@@ -1424,6 +1460,10 @@ def _from_title(title: str) -> list[str]:
     if quoted_descriptor:
         candidates.append(quoted_descriptor.group(1))
 
+    meeting_sale_target = _shareholder_meeting_sale_target(title)
+    if meeting_sale_target:
+        candidates.append(meeting_sale_target)
+
     # 기사 제목의 첫 주체는 가장 신뢰도가 높다. 긴 설명형 선두 문구는
     # 그대로 회사로 보지 않고, "스타트업 인피니티"처럼 역할 뒤의
     # 마지막 토큰만 취한다.
@@ -1655,6 +1695,12 @@ def _from_title(title: str) -> list[str]:
             flags=re.IGNORECASE,
         )
     )
+    if meeting_sale_target and re.match(r"^(?:실리|균형)\s*[·ㆍ・]", title):
+        # ``실리·균형 다 챙긴`` is an editorial descriptor before the
+        # actual company, not a pair of transaction parties.
+        candidates = [
+            value for value in candidates if str(value).strip() not in {"실리", "균형"}
+        ]
     return _drop_context_particle_variants(candidates)
 
 

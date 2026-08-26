@@ -28,6 +28,7 @@ from newsclipper.taxonomy import (
     EVENT_MARKET_INSIGHT,
     is_current_sale_after_prior_acquisition_cancellation,
     is_mandatory_tender_offer_legal_reform_event,
+    is_samsung_sdi_display_stake_sale_title,
 )
 
 
@@ -955,6 +956,7 @@ ALIAS_ACTION_OVERRIDES = {
     "삼성바이오폴리펩타이드": "acquisition",
     "현대차보스턴다이나믹스": "strategic-stake",
     "대구백화점매각": "acquisition",
+    "삼성sdi삼성디스플레이지분매각": "acquisition",
     "넘즈ai투자": "startup-funding",
     "에버온ipo": "capital-market",
     "gs건설서초타워": "acquisition",
@@ -1342,6 +1344,19 @@ def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
         # target. Keep the news pair as the durable event identity and retain
         # the filing only as official supporting evidence.
         return news_deal_keys[0]
+
+    target_led_preparation_ids = sorted(
+        {
+            "event:ownership-transfer:" + subject
+            for item in items
+            if (subject := _target_led_acquisition_preparation_subject(item))
+        }
+    )
+    if len(target_led_preparation_ids) == 1:
+        # A bidder merely preparing to retry has not entered a formal process.
+        # Keep the target as the durable event identity so a different bidder
+        # observation does not manufacture a second HMM sale event.
+        return target_led_preparation_ids[0]
 
     structured_deal_keys = sorted(
         {
@@ -1806,6 +1821,22 @@ def _ownership_event_id(item: ClassifiedItem) -> str | None:
     if target:
         return "event:ownership-transfer:" + target
     return None
+
+
+def _target_led_acquisition_preparation_subject(item: ClassifiedItem) -> str:
+    if item.deal_status != "rumor":
+        return ""
+    if not re.match(
+        r"^[\"'‘’“”]*[가-힣A-Za-z0-9&.+㈜-]{2,40}\s+"
+        r"인수(?:\s+재도전)?\s+(?:채비|준비)\s*"
+        r"(?:에\s*)?(?:나서는|나선|하는|중인)\s+"
+        r"[가-힣A-Za-z0-9&.+㈜-]{2,40}",
+        item.item.title,
+        flags=re.IGNORECASE,
+    ):
+        return ""
+    targets = _structured_transaction_targets(item)
+    return next(iter(targets)) if len(targets) == 1 else ""
 
 
 def _target_led_signed_sale_subject(item: ClassifiedItem) -> str:
@@ -4280,6 +4311,9 @@ def _known_aliases(
     _validated_identity_only: bool = False,
 ) -> set[str]:
     aliases: set[str] = set()
+    samsung_display_title = item.item.title if item is not None else normalized
+    if is_samsung_sdi_display_stake_sale_title(samsung_display_title):
+        aliases.add("삼성sdi삼성디스플레이지분매각")
     kdb_identity_evidence = normalized
     if item is not None:
         kdb_identity_evidence = _normalize(

@@ -115,6 +115,12 @@ MNA_PROCESS_PHASE_RANK = {
 # observed, record_sent_events carries the original first/last-sent history
 # forward without making the old parser output authoritative again.
 LEGACY_EVENT_IDS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
+    "event:alias:삼성sdi삼성디스플레이지분매각|acquisition": (
+        # Aug. 26 delivered the same transaction under the shorthand target
+        # ``삼디플``.  Preserve that receipt baseline after the reports are
+        # consolidated under a transaction-specific alias.
+        "event:ownership-transfer:삼디플",
+    ),
     "event:alias:kdb생명|acquisition": (
         # Before the curated KDB sale alias became authoritative, an explicit
         # Korea Investment Financial Holdings buyer/target pair produced a
@@ -2521,6 +2527,8 @@ def _status_facts(text: str) -> set[str]:
         facts.discard("status:preferred-bidder")
     if _has_regulatory_approval_status(text):
         facts.add("status:regulatory-approved")
+    if _has_transaction_process_delay(text):
+        facts.add("status:process-delayed")
     if any(
         term in text
         for term in (
@@ -2545,6 +2553,25 @@ def _status_facts(text: str) -> set[str]:
         facts.add("status:failed")
     facts.update(_capital_market_status_facts(text))
     return facts
+
+
+def _has_transaction_process_delay(text: str) -> bool:
+    """Return true for an explicitly delayed transaction milestone or schedule."""
+
+    dense = re.sub(r"\s+", "", str(text or "").lower())
+    if not re.search(
+        r"(?:매각|인수|합병|경영권|지분|주식양수도|영업양수|영업양도|공개매수)",
+        dense,
+    ):
+        return False
+    milestone = (
+        r"(?:임시주총|임시주주총회|주주총회|주총|거래일|본계약|협상|"
+        r"일정|기한|중도금|잔금|대금)"
+    )
+    delay = r"(?:연기|미뤄|지연|순연)"
+    return bool(
+        re.search(rf"{milestone}.{{0,24}}{delay}|{delay}.{{0,24}}{milestone}", dense)
+    )
 
 
 def _deal_disclaimer_status_fact(text: str) -> str:
