@@ -1,0 +1,177 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-08-27:33021704536",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-08-27",
+  "generated_at": "2026-08-26T23:11:09.681896+00:00",
+  "sent_at": "2026-08-26T23:11:22+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "33021704536",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "3280a3cb2206d5ceeaeaab6b2f4ee3342783d4b5",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/33021704536"
+  },
+  "artifact": {
+    "name": "ma-briefing-33021704536",
+    "telegram_path": "2026-08-27/telegram.txt",
+    "briefing_json_path": "2026-08-27/briefing.json"
+  },
+  "source_message": {
+    "sha256": "0eff321e1ea132a028c1b5f1bb8eb31234ecaf9f68efe8a60faa0987a9d0ca41",
+    "utf8_bytes": 5135,
+    "visible_utf16_length": 1540
+  },
+  "briefing": {
+    "card_count": 20,
+    "event_ids": [
+      "event:deal:휴온스|휴온스랩|failed-deal",
+      "event:alias:롯데손보매각|acquisition",
+      "event:ownership-transfer:금융당국",
+      "event:article:485581ad9f20b84ff61a13e6",
+      "event:deal:sk가스|sk어드밴스드|merger",
+      "event:deal:ns홈쇼핑|홈플러스익스프레스|acquisition",
+      "event:alias:sk이노베이션skiet합병|merger",
+      "event:ownership-transfer:사모펀드와",
+      "event:ownership-transfer:민간은행",
+      "event:deal:청호나이스|칼라일|acquisition",
+      "event:deal:다이킨첨단머티리얼즈코리아|씨앤지하이테크|acquisition",
+      "event:deal:대동금속|하이드로텍|acquisition",
+      "event:deal:sk가스|에스케이어드밴스드|merger",
+      "event:deal:hlb생명과학|에이치엘비셀대한민국|acquisition",
+      "event:deal:naturecellamericainc미국|네이처셀|acquisition",
+      "event:deal:비그림파워코리아|직접|strategic-stake",
+      "event:ownership-transfer:테크콤뱅크",
+      "event:funding:딥시크:round:pre-ipo",
+      "event:funding:뤼튼테크놀로지스:round:series-c",
+      "event:funding:애디드바이옴:amount:krw:40억"
+    ],
+    "delivered_event_facts": {
+      "event:deal:휴온스|휴온스랩|failed-deal": [
+        "filing:merger-decision",
+        "party:휴온스",
+        "status:failed",
+        "status:shareholder-reaction"
+      ],
+      "event:alias:롯데손보매각|acquisition": [
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:금융당국": [
+        "stage:confirmed",
+        "status:tender-offer"
+      ],
+      "event:article:485581ad9f20b84ff61a13e6": [
+        "deal-field:share-count:3f071c0bfe876bfb402b",
+        "filing:share-acquisition",
+        "party:hlb이노베이션",
+        "price:362억원",
+        "stage:confirmed"
+      ],
+      "event:deal:sk가스|sk어드밴스드|merger": [
+        "stage:confirmed"
+      ],
+      "event:deal:ns홈쇼핑|홈플러스익스프레스|acquisition": [
+        "control:business_transfer",
+        "stage:confirmed"
+      ],
+      "event:alias:sk이노베이션skiet합병|merger": [
+        "filing:merger-decision",
+        "party:sk이노베이션",
+        "stage:confirmed"
+      ],
+      "event:ownership-transfer:사모펀드와": [
+        "party:메테우스자산운용",
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:민간은행": [
+        "control:control_transfer",
+        "stage:ongoing"
+      ],
+      "event:deal:청호나이스|칼라일|acquisition": [
+        "control:control_transfer",
+        "price:1조원",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:deal:다이킨첨단머티리얼즈코리아|씨앤지하이테크|acquisition": [
+        "filing:share-disposal",
+        "party:다이킨첨단머티리얼즈코리아",
+        "party:씨앤지하이테크",
+        "stage:confirmed"
+      ],
+      "event:deal:대동금속|하이드로텍|acquisition": [
+        "deal-field:holding-ratio:fb5730688070cf5193a8",
+        "deal-field:transaction-amount:25323ca140d85e3e63a1",
+        "deal-field:transaction-value:25323ca140d85e3e63a1",
+        "filing:share-acquisition",
+        "party:대동금속",
+        "party:하이드로텍",
+        "stage:confirmed"
+      ],
+      "event:deal:sk가스|에스케이어드밴스드|merger": [
+        "deal-field:effective-date:ba9fc93c7ed70a8b525f",
+        "deal-field:share-count:b81f27ea0183e5d24785",
+        "deal-field:target:3b98ca5e399b78eacc70",
+        "filing:merger-decision",
+        "party:sk가스",
+        "party:금액",
+        "party:에스케이어드밴스드",
+        "stage:confirmed"
+      ],
+      "event:deal:hlb생명과학|에이치엘비셀대한민국|acquisition": [
+        "filing:share-disposal",
+        "party:hlb생명과학",
+        "party:에이치엘비셀대한민국",
+        "stage:confirmed"
+      ],
+      "event:deal:naturecellamericainc미국|네이처셀|acquisition": [
+        "filing:share-acquisition",
+        "party:naturecellamericainc미국",
+        "party:네이처셀",
+        "stage:confirmed"
+      ],
+      "event:deal:비그림파워코리아|직접|strategic-stake": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:테크콤뱅크": [
+        "party:kb국민은행",
+        "price:20억달러",
+        "stage:ongoing"
+      ],
+      "event:funding:딥시크:round:pre-ipo": [
+        "round:pre-ipo"
+      ],
+      "event:funding:뤼튼테크놀로지스:round:series-c": [
+        "amount:krw:1000억",
+        "round:series-c"
+      ],
+      "event:funding:애디드바이옴:amount:krw:40억": [
+        "amount:krw:40억",
+        "round:series-a"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 151,
+        "telegram_sent_at": "2026-08-26T23:11:22+00:00",
+        "sha256": "0eff321e1ea132a028c1b5f1bb8eb31234ecaf9f68efe8a60faa0987a9d0ca41",
+        "utf8_bytes": 5135,
+        "visible_utf16_length": 1540,
+        "text": "M&amp;A 브리핑 · 2026.08.27 08:10 기준\n\n<b>[국내 M&amp;A 핵심]</b>\n1. [무산·철회] 휴온스·휴온스랩 합병 중단…“주주가치 보호 우선”\n- <a href=\"https://www.mydaily.co.kr/page/view/2026082621301303006\">원문 보기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260826900701\">공시: 합병 결정</a>\n\n2. [업데이트·우선협상대상자 선정] 롯데손보, 공개매각으로 판 바꾼다…새 주인 찾을까\n- 금융/핀테크 | <a href=\"https://news.mtn.co.kr/news-detail/2026082616143868664\">원문 보기 ↗</a>\n\n<b>[국내 M&amp;A]</b>\n1. [인수 검토] 국민銀, 베트남 대형 민간은행 지분 인수 검토\n- 경영권 거래 | 금융/핀테크 | <a href=\"https://www.sedaily.com/article/20083577?ref=naver\">원문 보기 ↗</a>\n\n2. [진행 중] 메테우스자산운용, 공제조합 거쳐 사모펀드와 매각 협상 개시\n- 금융/핀테크 | <a href=\"https://www.investchosun.com/site/data/html_dir/2026/08/26/2026082680031.html\">원문 보기 ↗</a>\n\n3. [공개매수] '공개매수 정보' 미리 알고 투자했나…금융당국, 한미회계법인 압수수색\n- 금융/핀테크 | <a href=\"https://www.ajunews.com/view/20260826143632548\">원문 보기 ↗</a>\n\n4. [확정] HLB이노베이션, HLB셀 362억에 인수…재생의학 사업 포트폴리오 확대\n- 바이오/헬스케어 | 362억 원 | <a href=\"https://www.medicopharma.co.kr/news/articleView.html?idxno=69298\">원문 보기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260826000846\">공시: 타법인 주식 취득</a>\n\n5. [합병 결정] SK가스, SK어드밴스드 흡수합병…사업 경쟁력 강화\n- <a href=\"https://www.ksilbo.co.kr/news/articleView.html?idxno=1065576\">원문 보기 ↗</a>\n\n6. [확정] 홈플러스 익스프레스 인수한 NS홈쇼핑…유통망 사업 확장 시동\n- 사업 이전 | 소비재/유통 | <a href=\"https://weekly.hankooki.com/news/articleView.html?idxno=7180747\">원문 보기 ↗</a>\n\n7. [합병 결정] [애프터마켓 리뷰] SK이노베이션, SKIET 흡수합병에 급락 마감\n- <a href=\"https://biz.sbs.co.kr/article_hub/20000331022?division=NAVER\">원문 보기 ↗</a>\n- 유사 보도 7건 | <a href=\"https://www.ddaily.co.kr/page/view/2026082614314218820\">기사 1</a> · <a href=\"https://www.segye.com/newsView/20260826515660?OutUrl=naver\">기사 2</a>\n- 관련 공시 3건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260826000414\">공시: 합병 결정</a>\n\n<b>[한국 연계 크로스보더]</b>\n1. [거래 종결] 칼라일, 청호나이스 인수 완료…거래 규모 1조원대\n- 경영권 이전 | 금융/핀테크 | 1조 원 | <a href=\"https://www.hankyung.com/article/202608251441r\">원문 보기 ↗</a>\n\n<b>[지분투자]</b>\n1. [소수지분] KB국민은행, 베트남 테크콤뱅크 지분 인수 추진…20억 달러 규모\n- SI | <a href=\"https://www.kpinews.kr/newsView/1065592675603769\">원문 보기 ↗</a>\n\n2. [추가 투자] 비그림파워코리아, 유니슨 직접 지분투자 확대\n- SI | 에너지/인프라 | <a href=\"http://www.ikld.kr/news/articleView.html?idxno=339580\">원문 보기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. [프리IPO] \"몸값 100조 원 눈앞\"… 딥시크, 500억 위안 규모 Pre-IPO 투자 유치 '초...\n- <a href=\"https://www.g-enews.com/view.php?ud=202608261441177630c8c1c064d_1\">원문 보기 ↗</a>\n\n2. [업데이트·시리즈 C] 뤼튼테크놀로지스, 1000억 규모 시리즈C 투자 유치\n- 투자액 1,000억 원 | <a href=\"https://byline.network/?p=9004111222616818\">원문 보기 ↗</a>\n\n3. [시리즈 A] 웰니스 푸드 기업 애디드바이옴, 40억 투자 유치\n- 투자액 40억 원 | <a href=\"https://www.mt.co.kr/industry/2026/08/26/2026082516504333770\">원문 보기 ↗</a>\n\n<b>[주요 공시]</b>\n1. [그룹 내부 합병] SK가스 - 주요사항보고서(회사합병결정)\n- 관련 에스케이어드밴스드 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260826000626\">원문 보기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260826000711\">공시: 합병 결정</a>\n\n2. [정정 공시] 씨앤지하이테크 - [기재정정]타법인주식및출자증권처분결정\n- 관련 다이킨첨단머티리얼즈코리아 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260826900228\">원문 보기 ↗</a>\n\n3. [업데이트·거래금액 변경] 대동금속 - [기재정정]타법인주식및출자증권취득결정\n- 관련 하이드로텍 | 변경: 거래금액 변경 · 지분율 변경 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260826900339\">원문 보기 ↗</a>\n\n4. [지분 매각] HLB생명과학 - 타법인주식및출자증권처분결정\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260826900666\">원문 보기 ↗</a>\n\n5. [지분 인수] 네이처셀 - 타법인주식및출자증권취득결정\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260826900166\">원문 보기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
