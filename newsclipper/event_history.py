@@ -659,6 +659,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     regulatory_observations: list[
         tuple[tuple[datetime, int, str, int], str]
     ] = []
+    headline_round_facts: set[str] = set()
     event_id = cluster_event_id(items)
     is_funding_event = event_id.startswith("funding:") or (
         event_id.startswith("alias:") and event_id.endswith("|startup-funding")
@@ -763,6 +764,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             item_status_facts.add("status:process-restart")
         facts.update(item_status_facts)
         facts.update(_round_facts(transaction_evidence_source))
+        headline_round_facts.update(_round_facts(item.title))
         if is_policy_event:
             facts.update(_policy_status_facts(headline_text))
         if is_legal_reform_event or is_material_legal_reform_event(
@@ -826,6 +828,15 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             counterparty = _leading_counterparty(item.title, ownership_subject)
             if counterparty:
                 facts.add(f"party:{counterparty}")
+
+    if is_funding_event and len(headline_round_facts) == 1:
+        # Search snippets often recap an earlier seed round beneath a current
+        # Series headline.  A single, explicit headline round is authoritative
+        # for the current cluster and removes that background-only conflict.
+        facts.difference_update(
+            {fact for fact in facts if fact.startswith("round:")}
+        )
+        facts.update(headline_round_facts)
 
     latest_state = _latest_material_event_state(state_observations)
     if not latest_state:
@@ -1102,6 +1113,11 @@ def _reconcile_current_event_facts(
         "status:preliminary-bid",
         "status:due-diligence",
     }
+    if "status:public-sale-preparation" in reconciled:
+        # A switch from bilateral talks to a public sale starts a fresh process
+        # generation.  Earlier bidder and bid-stage labels are no longer the
+        # current state of the transaction.
+        reconciled.difference_update(process_facts)
     if current_state == "completed" or (
         not current_state and "status:completed" in reconciled
     ):
@@ -2128,6 +2144,18 @@ def _is_trusted_editorial_event_id(
     cluster: IssueCluster,
     semantic_id: str,
 ) -> bool:
+    if semantic_id.startswith("governance-analysis:"):
+        parts = semantic_id.rsplit(":", 1)
+        return (
+            len(parts) == 2
+            and bool(parts[0].removeprefix("governance-analysis:"))
+            and bool(re.fullmatch(r"20\d{2}-\d{2}-\d{2}", parts[1]))
+            and all(
+                item.event_type == "governance"
+                and item.story_role == "analysis"
+                for item in cluster.items
+            )
+        )
     if semantic_id.startswith("dart-withdrawal:"):
         # Trust only the target/receipt-scoped identity rebuilt from the
         # current component.  An issuer-only withdrawal key can collapse
@@ -2521,6 +2549,11 @@ def _status_facts(text: str) -> set[str]:
         for fact, terms in groups.items()
         if any(term in text for term in terms)
     }
+    if re.search(
+        r"공개매각.{0,16}(?:판(?:을)?바꾼|전환|채비|준비|재입찰|재추진)",
+        text,
+    ):
+        facts.add("status:public-sale-preparation")
     if is_fund_closing_context(text):
         facts.discard("status:completed")
     if "우선협상대상자지정기간" in text and "연장" in text:

@@ -6,7 +6,7 @@ from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from newsclipper.company_extractor import clean_company_candidate, extract_companies
 from newsclipper.entity_identity import (
@@ -26,6 +26,7 @@ from newsclipper.dart_reports import is_acquisition_withdrawal_report
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.taxonomy import (
     EVENT_MARKET_INSIGHT,
+    is_material_governance_analysis,
     is_current_sale_after_prior_acquisition_cancellation,
     is_mandatory_tender_offer_legal_reform_event,
     is_samsung_sdi_display_stake_sale_title,
@@ -626,6 +627,22 @@ CANONICAL_ENTITY_ALIASES = {
         "sk아이이테크",
         "skiet",
     ),
+    "sk가스": ("sk가스", "에스케이가스"),
+    "sk어드밴스드": (
+        "sk어드밴스드",
+        "에스케이어드밴스드",
+        "sk advanced",
+    ),
+    "kb국민은행": (
+        "kb국민은행",
+        "국민은행",
+        "국민銀",
+        "kb국민",
+    ),
+    "테크콤뱅크": ("테크콤뱅크", "techcombank"),
+    "뤼튼테크놀로지스": ("뤼튼테크놀로지스", "뤼튼"),
+    "케이스톤파트너스": ("케이스톤파트너스", "케이스톤"),
+    "핌즈": ("핌즈", "pims"),
     "sk하이닉스": (
         "sk하이닉스",
         "sk하닉",
@@ -1001,6 +1018,7 @@ ALIAS_ACTION_OVERRIDES = {
     "자본시장법개정:시행효과:배당": "legal-reform",
     "이지스두산타워": "acquisition",
     "알에프텍에코볼트합병": "merger",
+    "kb국민은행테크콤뱅크": "acquisition",
 }
 _SK_INNOVATION_SKIET_MERGER_DART_RECEIPTS = {
     "20260825000420",
@@ -2753,6 +2771,9 @@ def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
     if kai_stake_key:
         return kai_stake_key
     aliases = _known_aliases(normalized, item=item)
+    governance_analysis_key = _governance_analysis_event_key(item, aliases)
+    if governance_analysis_key:
+        return governance_analysis_key
     if aliases:
         return "alias:" + "|".join(sorted(aliases)) + "|" + _alias_action(aliases, action)
 
@@ -2790,6 +2811,40 @@ def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
     if len(tokens) >= 2:
         return "topic:" + "|".join(sorted(tokens[:3])) + "|" + action
     return "url:" + (item.item.url.strip().lower() or _normalize(item.item.title))
+
+
+def _governance_analysis_event_key(
+    item: ClassifiedItem,
+    aliases: set[str],
+) -> str | None:
+    if (
+        item.event_type != "governance"
+        or item.story_role != "analysis"
+        or not is_material_governance_analysis(
+            item.item.title,
+            item.item.raw_snippet,
+            source=item.item.source,
+            url=item.item.url,
+        )
+        or item.item.published_at is None
+    ):
+        return None
+
+    subjects = sorted(aliases)
+    if not subjects:
+        subjects = _canonical_metadata_companies(item)
+    if subjects:
+        subject = subjects[0]
+    else:
+        bracket = re.match(r"^\[([^\]]{2,60})\]", item.item.title.strip())
+        subject = _normalize(bracket.group(1)) if bracket else ""
+    if not subject:
+        return None
+
+    published_date = item.item.published_at.astimezone(
+        timezone(timedelta(hours=9))
+    ).date().isoformat()
+    return f"governance-analysis:{subject}:{published_date}"
 
 
 def _tax_reform_policy_event_key(item: ClassifiedItem) -> str | None:
@@ -4344,6 +4399,21 @@ def _known_aliases(
         aliases.add("ssg닷컴")
     if _is_naver_dunamu_issue(normalized):
         aliases.add("네이버두나무")
+    if (
+        any(
+            term in normalized
+            for term in ("kb국민은행", "국민은행", "국민銀", "kb국민")
+        )
+        and any(
+            term in normalized
+            for term in (
+                "테크콤뱅크",
+                "techcombank",
+            )
+        )
+        and any(term in normalized for term in ("지분인수", "지분취득", "인수추진", "인수검토"))
+    ):
+        aliases.add("kb국민은행테크콤뱅크")
     if _is_sk_innovation_skiet_merger_issue(normalized, item=item):
         aliases.add("sk이노베이션skiet합병")
     if _is_lg_household_avon_sale_issue(normalized):

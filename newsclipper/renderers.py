@@ -67,6 +67,7 @@ from newsclipper.taxonomy import (
     effective_geography,
     effective_story_role,
     is_hypothetical_regulatory_analysis,
+    is_material_governance_analysis,
     is_material_legal_reform_event,
     is_material_legal_reform_impact,
     is_tentative_transaction_milestone,
@@ -1067,6 +1068,8 @@ def _cluster_material_status_label(cluster: IssueCluster) -> str:
     fact_labels = {
         "거래 종결": "status:completed",
         "계약 체결": "status:contract",
+        "공개매각 전환": "status:public-sale-preparation",
+        "공개매각": "status:public-sale-preparation",
         "우선협상대상자 선정": "status:preferred-bidder",
         "본입찰": "status:binding-bid",
         "예비입찰": "status:preliminary-bid",
@@ -1079,6 +1082,7 @@ def _cluster_material_status_label(cluster: IssueCluster) -> str:
     for fact, label in (
         ("status:completed", "거래 종결"),
         ("status:contract", "계약 체결"),
+        ("status:public-sale-preparation", "공개매각 전환"),
         ("status:preferred-bidder", "우선협상대상자 선정"),
         ("status:binding-bid", "본입찰"),
         ("status:preliminary-bid", "예비입찰"),
@@ -1940,6 +1944,16 @@ def _is_public_governance_cluster(cluster: IssueCluster) -> bool:
         return True
     if any(_has_named_current_governance_action(item) for item in cluster.items):
         return True
+    if any(
+        is_material_governance_analysis(
+            item.item.title,
+            item.item.raw_snippet,
+            source=item.item.source,
+            url=item.item.url,
+        )
+        for item in cluster.items
+    ):
+        return True
 
     event_id = history_event_id(cluster)
     facts = material_event_facts(cluster)
@@ -2413,6 +2427,10 @@ def _cluster_current_state_primary(
         ("status:completed", {"거래 종결"}),
         ("status:failed", {"무산·철회"}),
         ("status:contract", {"계약 체결"}),
+        (
+            "status:public-sale-preparation",
+            {"공개매각 전환", "공개매각"},
+        ),
         ("status:preferred-bidder", {"우선협상대상자 선정", "우선협상"}),
         ("status:binding-bid", {"본입찰"}),
         ("status:preliminary-bid", {"예비입찰"}),
@@ -2425,13 +2443,7 @@ def _cluster_current_state_primary(
             item for item in candidates if _transaction_status_label(item) in labels
         ]
         if matching:
-            return max(
-                matching,
-                key=lambda item: (
-                    item.item.published_at or datetime.min.replace(tzinfo=timezone.utc),
-                    _cluster_item_sort_key(item),
-                ),
-            )
+            return max(matching, key=_cluster_item_sort_key)
     if "stage:confirmed" in facts and "status:failed" not in facts:
         confirmed = [
             item
@@ -2440,13 +2452,7 @@ def _cluster_current_state_primary(
             and item.stage == "확정 딜/공시"
         ]
         if confirmed:
-            return max(
-                confirmed,
-                key=lambda item: (
-                    item.item.published_at or datetime.min.replace(tzinfo=timezone.utc),
-                    _cluster_item_sort_key(item),
-                ),
-            )
+            return max(confirmed, key=_cluster_item_sort_key)
     if "stage:ongoing" in facts and not facts.intersection(
         {"status:completed", "status:failed", "status:contract"}
     ):
@@ -2462,13 +2468,7 @@ def _cluster_current_state_primary(
             )
         ]
         if negotiations:
-            return max(
-                negotiations,
-                key=lambda item: (
-                    item.item.published_at or datetime.min.replace(tzinfo=timezone.utc),
-                    _cluster_item_sort_key(item),
-                ),
-            )
+            return max(negotiations, key=_cluster_item_sort_key)
     return None
 
 
@@ -2839,7 +2839,7 @@ def _cluster_sort_key(cluster: IssueCluster) -> tuple[int, bool, int, int, datet
 
 def _telegram_editorial_sort_key(
     cluster: IssueCluster,
-) -> tuple[int, int, int, int, int, bool, int, int, datetime]:
+) -> tuple[int, int, int, int, int, int, bool, int, int, datetime]:
     """Rank concrete milestones ahead of plans and commentary within a section."""
 
     primary = _cluster_primary_item(cluster)
@@ -2862,10 +2862,15 @@ def _telegram_editorial_sort_key(
         "rumor": 1,
         "unknown": 0,
     }.get(primary.deal_status, 0)
+    domestic_startup_priority = int(
+        effective_event_type(primary) not in {EVENT_STARTUP_FUNDING, EVENT_IPO}
+        or _cluster_geography(cluster) != GEO_FOREIGN
+    )
     concrete_priority = 0 if _is_telegram_roundup_cluster(cluster) else 1
     return (
         concrete_priority,
         _dart_cluster_materiality_priority(cluster),
+        domestic_startup_priority,
         role_priority,
         status_priority,
         *_cluster_sort_key(cluster),
@@ -3266,6 +3271,13 @@ def _governance_status_label(item: ClassifiedItem) -> str:
     title = item.item.title.lower()
     if is_tax_reform_policy_title(item.item.title):
         return "세제개편안"
+    if is_material_governance_analysis(
+        item.item.title,
+        item.item.raw_snippet,
+        source=item.item.source,
+        url=item.item.url,
+    ):
+        return "지배구조 해설"
     if any(term in title for term in ["상법", "자본시장법"]):
         if is_material_legal_reform_impact(item.item.title):
             return "시행 효과"
@@ -4213,6 +4225,31 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
         if "합병" in title:
             return "합병 검토"
         return "거래 검토"
+    if any(term in title for term in ("공개매각", "공개 매각", "공개 m&a")):
+        rehabilitation_context = any(
+            term in text
+            for term in (
+                "회생",
+                "법원",
+                "파산",
+                "스토킹호스",
+            )
+        )
+        if rehabilitation_context:
+            return "회생매각"
+        if any(
+            term in title
+            for term in (
+                "전환",
+                "판 바꾼",
+                "판을 바꾼",
+                "단독협상 결렬",
+                "협상 결렬",
+                "재입찰",
+            )
+        ):
+            return "공개매각 전환"
+        return "공개매각"
     if "우선협상대상자 지정기간" in title and "연장" in title:
         return "우협 선정기한 연장"
     if any(term in title for term in ("우선협상대상자", "우협")) and any(
@@ -4249,29 +4286,6 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
         return "계약 체결"
     if item.control_effect == "internal_reorganization":
         return "그룹 내부 합병" if "합병" in title else "그룹 내부 재편"
-    if any(term in title for term in ("공개매각", "공개 매각", "공개 m&a")):
-        rehabilitation_context = any(
-            term in text
-            for term in (
-                "회생",
-                "법원",
-                "파산",
-                "스토킹호스",
-            )
-        )
-        if rehabilitation_context:
-            return "회생매각"
-        if any(
-            term in title
-            for term in (
-                "전환",
-                "단독협상 결렬",
-                "협상 결렬",
-                "재입찰",
-            )
-        ):
-            return "공개매각 전환"
-        return "공개매각"
     if "매각" in title and any(
         term in title for term in ("저울질", "매각 검토", "매각을 검토")
     ):

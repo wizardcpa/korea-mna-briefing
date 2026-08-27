@@ -34,6 +34,7 @@ from newsclipper.taxonomy import (
     is_concrete_corporate_governance_event,
     is_concrete_equity_transaction,
     is_current_completion_with_background_opposition,
+    is_material_governance_analysis,
     is_material_legal_reform_event,
     is_material_mna_market_insight,
     is_named_business_transfer_transaction,
@@ -924,6 +925,16 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     title = item.title
     if classified.item.origin == "system_error":
         return False
+    if (
+        classified.event_type == EVENT_GOVERNANCE
+        and classified.story_role == ROLE_ANALYSIS
+    ):
+        return is_material_governance_analysis(
+            item.title,
+            item.raw_snippet,
+            source=item.source,
+            url=item.url,
+        )
     if _is_non_enterprise_asset_resale_headline(title):
         return False
     if _is_non_transactional_phumneunda_headline(title, text):

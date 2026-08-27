@@ -308,6 +308,9 @@ KOREAN_PARTY_TERMS = (
     "한진칼",
     "골프존홀딩스",
     "골프존",
+    "케이스톤파트너스",
+    "케이스톤",
+    "핌즈",
     # Domestic parties recovered from the Aug. 20 live candidate audit.
     # Exact names are preferable to treating every Hangul company as Korean.
     "원마운트",
@@ -577,6 +580,13 @@ def infer_event_type(
     control_effect: str,
 ) -> str:
     text = _compact(f"{item.title} {item.raw_snippet}")
+    if story_role == ROLE_ANALYSIS and is_material_governance_analysis(
+        item.title,
+        item.raw_snippet,
+        source=item.source,
+        url=item.url,
+    ):
+        return EVENT_GOVERNANCE
     if story_role == ROLE_ANALYSIS and is_material_mna_market_insight(
         item.title,
         item.raw_snippet,
@@ -676,6 +686,13 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
         return ROLE_FILING
     if is_material_legal_reform_event(item.title, item.raw_snippet):
         return ROLE_REGULATORY
+    if is_material_governance_analysis(
+        item.title,
+        item.raw_snippet,
+        source=item.source,
+        url=item.url,
+    ):
+        return ROLE_ANALYSIS
     if is_material_mna_market_insight(item.title, item.raw_snippet):
         return ROLE_ANALYSIS
     if stage == "공정위/규제":
@@ -2461,6 +2478,105 @@ def is_material_legal_reform_event(title: str, snippet: str = "") -> bool:
     return any(re.search(pattern, headline) for pattern in milestone_patterns)
 
 
+def is_material_governance_analysis(
+    title: str,
+    snippet: str = "",
+    *,
+    source: str = "",
+    url: str = "",
+) -> bool:
+    """Admit a narrow, source-backed analysis of a current ownership structure.
+
+    Governance features are normally excluded because broad succession and
+    owner-profile articles quickly overwhelm actual transactions.  A small
+    set of specialist publications can still add useful context when the
+    headline identifies both a named subject and a concrete structural fact.
+    """
+
+    source_text = f"{source} {url}".lower()
+    trusted_domains = (
+        "thebell.co.kr",
+        "investchosun.com",
+        "dealsite.co.kr",
+        "news.bizwatch.co.kr",
+    )
+    if not any(domain in source_text for domain in trusted_domains):
+        return False
+
+    headline = _compact(title).lower()
+    if not any(
+        term in headline
+        for term in (
+            "지배구조",
+            "승계",
+            "계열분리",
+            "계열 분리",
+            "독자노선",
+            "독자 노선",
+            "오너 2세",
+            "오너 3세",
+            "오너 4세",
+            "2세승계",
+            "3세승계",
+            "4세승계",
+        )
+    ):
+        return False
+    if any(
+        term in headline
+        for term in (
+            "?",
+            "？",
+            "가능성",
+            "전망",
+            "관측",
+            "예상",
+            "키우나",
+            "나설까",
+            "될까",
+            "할까",
+            "셈법",
+            "시험대",
+            "리스크",
+            "딜레마",
+            "후보군",
+        )
+    ):
+        return False
+    if any(
+        term in headline
+        for term in (
+            "칼럼",
+            "사설",
+            "오피니언",
+            "컨설팅",
+            "상담",
+            "지원 프로그램",
+        )
+    ):
+        return False
+
+    named_subject = bool(
+        re.match(r"^(?:\[[^\]]{2,60}\]\s*)+", title.strip())
+        or re.match(
+            r"^[\"'‘’“”]?[가-힣A-Za-z0-9&.㈜]{2,35}(?:그룹)?[,，]",
+            title.strip(),
+        )
+    )
+    if not named_subject:
+        return False
+
+    structural_patterns = (
+        r"(?:사업|계열).{0,12}(?:갈랐|분리|떼어|나눴)",
+        r"(?:지분|주식).{0,18}(?:그대로|정리|재배치|이전|증여|상속)",
+        r"(?:선분리|선분할).{0,12}(?:후정리|지분정리)",
+        r"(?:지배|소유|지분)구조.{0,16}(?:개편|재편|변화|정리)",
+        r"(?:독자노선|독자 노선).{0,18}(?:사업|계열|지분|승계)",
+        r"(?:승계|계열분리).{0,18}(?:구조|단계|정리|분리)",
+    )
+    return any(re.search(pattern, headline) for pattern in structural_patterns)
+
+
 def is_mandatory_tender_offer_legal_reform_event(title: str) -> bool:
     """Recognize legislation, not a company-specific tender offer.
 
@@ -3276,6 +3392,25 @@ def _is_full_exit_of_disclosed_minority_holding(
 def is_non_deal_transaction_content(title: str, snippet: str = "") -> bool:
     headline = _compact(title)
     text = _compact(f"{title} {snippet}")
+    if (
+        any(
+            term in headline
+            for term in ("압수수색", "수사", "조사 착수", "기소", "구속")
+        )
+        and any(
+            term in text
+            for term in (
+                "미공개정보",
+                "공개매수 정보",
+                "정보 미리 알고",
+                "내부자거래",
+                "선행매매",
+                "불공정거래",
+                "주가조작",
+            )
+        )
+    ):
+        return True
     if (
         "의무공개매수" in headline
         and not is_mandatory_tender_offer_legal_reform_event(headline)

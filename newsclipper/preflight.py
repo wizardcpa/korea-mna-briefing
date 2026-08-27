@@ -23,6 +23,7 @@ from newsclipper.taxonomy import (
     CONTROL_JOINT,
     CONTROL_NON_CONTROL,
     CONTROL_TRANSFER,
+    CONTROL_UNKNOWN,
     EVENT_IPO,
     EVENT_GOVERNANCE,
     EVENT_MINORITY_EQUITY,
@@ -1009,7 +1010,7 @@ def _is_dominant_explicit_transaction_cluster(
         if effective_event_type(item) == EVENT_GOVERNANCE
     ]
     if not governance_items or not all(
-        _headline_transaction_action(item.item.title) == "acquisition"
+        _is_governance_transaction_outlier(item)
         for item in governance_items
     ):
         return False
@@ -1019,6 +1020,28 @@ def _is_dominant_explicit_transaction_cluster(
             "alias:",
             "deal:",
             "ownership-transfer:",
+        )
+    )
+
+
+def _is_governance_transaction_outlier(item: ClassifiedItem) -> bool:
+    if _headline_transaction_action(item.item.title) in {
+        "acquisition",
+        "control-transfer",
+    }:
+        return True
+    if item.control_effect in {
+        CONTROL_TRANSFER,
+        CONTROL_BUSINESS_TRANSFER,
+        CONTROL_JOINT,
+    }:
+        return True
+    compact = re.sub(r"\s+", "", item.item.title.lower())
+    return bool(
+        re.search(r"(?:최대주주|경영권|지분|주식)", compact)
+        and re.search(
+            r"(?:변경|교체|매각|양도|양수도|무산|철회|취소|계약해제)",
+            compact,
         )
     )
 
@@ -1054,7 +1077,8 @@ def _is_control_deal_with_residual_minority_followup(
     if not any(item.control_effect == CONTROL_TRANSFER for item in mna_items):
         return False
     if any(
-        item.control_effect != CONTROL_NON_CONTROL for item in minority_items
+        item.control_effect not in {CONTROL_NON_CONTROL, CONTROL_UNKNOWN}
+        for item in minority_items
     ):
         return False
 

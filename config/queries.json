@@ -52,6 +52,8 @@
     "자본시장법 시행령 공포",
     "기업 승계 지분 증여",
     "최대주주 변경 승계",
+    "지배구조 개편 승계",
+    "계열분리 독립경영",
     "site:venturesquare.net 투자유치",
     "site:venturesquare.net 시리즈 투자",
     "site:thevc.kr 투자유치",
@@ -75,6 +77,10 @@
     "site:thebell.co.kr 인수",
     "site:thebell.co.kr 매각",
     "site:thebell.co.kr 사업부",
+    "site:thebell.co.kr 승계",
+    "site:thebell.co.kr 지배구조",
+    "site:thebell.co.kr 계열분리",
+    "site:thebell.co.kr 독립경영",
     "site:investchosun.com 인수 매각"
   ],
   "dart_report_keywords": [

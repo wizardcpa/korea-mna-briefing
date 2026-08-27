@@ -58,11 +58,13 @@ from newsclipper.taxonomy import (
     EVENT_MNA,
     effective_event_type,
     effective_story_role,
+    is_material_governance_analysis,
     is_named_business_transfer_transaction,
 )
 
 
 KST = timezone(timedelta(hours=9))
+GOVERNANCE_ANALYSIS_RECOVERY_HOURS = 72
 
 _CANONICAL_TITLE_ACTION_RE = re.compile(
     r"(?:경영권|최대주주|지분|주식|사업(?:부문|부)?|영업부문)?\s*"
@@ -147,7 +149,25 @@ def run_pipeline(
     # would silently discard otherwise valid articles from the beginning of
     # the requested lookback window.
     cutoff = collection_started_at - timedelta(hours=since_hours)
-    recent_items = [item for item in raw_items if _is_recent_item(item, cutoff)]
+    standard_recent_items = [
+        item for item in raw_items if _is_recent_item(item, cutoff)
+    ]
+    standard_recent_ids = {id(item) for item in standard_recent_items}
+    governance_recovery_cutoff = collection_started_at - timedelta(
+        hours=max(since_hours, GOVERNANCE_ANALYSIS_RECOVERY_HOURS)
+    )
+    governance_recovery_items = [
+        item
+        for item in raw_items
+        if id(item) not in standard_recent_ids
+        and _is_governance_analysis_recovery_item(
+            item,
+            governance_recovery_cutoff,
+        )
+    ]
+    for item in governance_recovery_items:
+        item.metadata["lookback_recovery"] = "governance_analysis"
+    recent_items = standard_recent_items + governance_recovery_items
     # Search providers can return the same canonical article once per query,
     # with slightly different titles or snippets.  Merge that evidence before
     # classification so a URL cannot be both relevant and irrelevant merely
@@ -322,7 +342,12 @@ def run_pipeline(
         "lookback_hours": since_hours,
         "raw_item_count": len(raw_items),
         "recent_item_count": len(recent_items),
+        "standard_recent_item_count": len(standard_recent_items),
+        "governance_analysis_recovery_count": len(governance_recovery_items),
         "outside_lookback_count": len(raw_items) - len(recent_items),
+        "standard_outside_lookback_count": (
+            len(raw_items) - len(standard_recent_items)
+        ),
         "classified_item_count": len(classified),
         "classification_input_item_count": len(classification_items),
         "preclassification_canonical_url_duplicates_collapsed": int(
@@ -1686,7 +1711,19 @@ def _build_collection_audit(
                 item.origin == "system_error" for item in raw_items
             ),
             "recent_after_time_filter": len(recent_items),
+            "governance_analysis_recovered": sum(
+                item.metadata.get("lookback_recovery")
+                == "governance_analysis"
+                for item in recent_items
+            ),
             "outside_lookback": len(raw_items) - len(recent_items),
+            "standard_outside_lookback": len(raw_items)
+            - len(recent_items)
+            + sum(
+                item.metadata.get("lookback_recovery")
+                == "governance_analysis"
+                for item in recent_items
+            ),
             "classified": len(classified_items),
             "classification_input_canonical_items": int(
                 merge_diagnostics.get("output_count", len(classified_items))
@@ -1771,6 +1808,35 @@ def _is_recent_item(item: NewsItem, cutoff: datetime) -> bool:
     if url_date is not None and url_date < cutoff.astimezone(KST).date():
         return False
     return True
+
+
+def _is_governance_analysis_recovery_item(
+    item: NewsItem,
+    recovery_cutoff: datetime,
+) -> bool:
+    """Recover only specialist governance analysis delayed by search indexing."""
+
+    if (
+        item.origin == "system_error"
+        or item.published_at is None
+        or item.published_at < recovery_cutoff
+    ):
+        return False
+    queries = _metadata_string_values(item, "query_provenance")
+    if not any(
+        any(
+            term in query.lower()
+            for term in ("승계", "지배구조", "계열분리", "독립경영")
+        )
+        for query in queries
+    ):
+        return False
+    return is_material_governance_analysis(
+        item.title,
+        item.raw_snippet,
+        source=item.source,
+        url=item.url,
+    )
 
 
 def _date_from_article_url(url: str) -> date | None:
