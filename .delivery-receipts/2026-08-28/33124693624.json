@@ -1,0 +1,158 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-08-28:33124693624",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-08-28",
+  "generated_at": "2026-08-27T23:11:00.192888+00:00",
+  "sent_at": "2026-08-27T23:11:12+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "33124693624",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "175a78d01c9ab780ca01863310c030d1d10c4ec9",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/33124693624"
+  },
+  "artifact": {
+    "name": "ma-briefing-33124693624",
+    "telegram_path": "2026-08-28/telegram.txt",
+    "briefing_json_path": "2026-08-28/briefing.json"
+  },
+  "source_message": {
+    "sha256": "e215719fa5bdba781545ef0456dd36a6ccbb58f8f0457a31a751e0cd77767074",
+    "utf8_bytes": 4935,
+    "visible_utf16_length": 1460
+  },
+  "briefing": {
+    "card_count": 18,
+    "event_ids": [
+      "event:ownership-transfer:현대건설",
+      "event:ownership-transfer:안양물류센터",
+      "event:ownership-transfer:핌즈",
+      "event:alias:롯데손보매각|acquisition",
+      "event:alias:대구백화점매각|acquisition",
+      "event:ownership-transfer:코람코라이프인프라리츠",
+      "event:article:607176500f4bdb9cb413965c",
+      "event:deal:kg이니시스|케이지캐피탈홀딩스|acquisition",
+      "event:deal:에스케이에코엔지니어링|에스케이에코플랜트|merger",
+      "event:deal:kg스틸|케이모빌리티밸류업사모투자합자회사|acquisition",
+      "event:article:29dcde11785c5443ef264b01",
+      "event:alias:베노티앤알최대주주변경|control-transfer",
+      "event:deal:대덕|라이팩|strategic-stake",
+      "event:funding:대구대:amount:krw:3억",
+      "event:funding:sk텔레콤:amount:krw:3조",
+      "event:funding:인텔렉투스:round:pre-a",
+      "event:article:f22b09fd57d74fb65bfac482",
+      "event:governance-analysis:한화그룹승계:2026-08-27"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:현대건설": [
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:안양물류센터": [
+        "party:코람코라이프인프라리츠",
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:핌즈": [
+        "party:케이스톤",
+        "stage:ongoing"
+      ],
+      "event:alias:롯데손보매각|acquisition": [
+        "status:failed"
+      ],
+      "event:alias:대구백화점매각|acquisition": [
+        "control:control_transfer",
+        "status:failed"
+      ],
+      "event:ownership-transfer:코람코라이프인프라리츠": [
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "event:article:607176500f4bdb9cb413965c": [
+        "control:non_control",
+        "stage:ongoing"
+      ],
+      "event:deal:kg이니시스|케이지캐피탈홀딩스|acquisition": [
+        "filing:share-acquisition",
+        "party:kg이니시스",
+        "party:케이지캐피탈홀딩스",
+        "stage:confirmed"
+      ],
+      "event:deal:에스케이에코엔지니어링|에스케이에코플랜트|merger": [
+        "filing:merger-decision",
+        "party:수익",
+        "party:에스케이에코엔지니어링",
+        "party:에스케이에코플랜트",
+        "party:채권",
+        "stage:confirmed"
+      ],
+      "event:deal:kg스틸|케이모빌리티밸류업사모투자합자회사|acquisition": [
+        "deal-field:closing-date:5fef69c92fe2101683b1",
+        "deal-field:holding-ratio:8b3ffb509f08d92cd7c9",
+        "deal-field:share-count:ff1f995c8afc06a8a0ac",
+        "deal-field:target:0a0a135c54495ed884e1",
+        "deal-field:transaction-amount:ff1f995c8afc06a8a0ac",
+        "deal-field:transaction-value:6a5ea2c3b8409f32a847",
+        "filing:share-acquisition",
+        "party:kg스틸",
+        "party:케이모빌리티밸류업사모투자합자회사",
+        "stage:confirmed"
+      ],
+      "event:article:29dcde11785c5443ef264b01": [
+        "filing:share-disposal",
+        "party:sk텔레콤",
+        "stage:confirmed"
+      ],
+      "event:alias:베노티앤알최대주주변경|control-transfer": [
+        "condition:control-transfer",
+        "control:control_transfer",
+        "deal-field:holding-ratio:3205b285cc2787876b53",
+        "deal-field:transaction-amount:cf0f49321a5d9f361279",
+        "filing:share-transfer-contract",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:대덕|라이팩|strategic-stake": [
+        "control:non_control"
+      ],
+      "event:funding:대구대:amount:krw:3억": [
+        "amount:krw:3억"
+      ],
+      "event:funding:sk텔레콤:amount:krw:3조": [
+        "amount:krw:3조"
+      ],
+      "event:funding:인텔렉투스:round:pre-a": [
+        "round:pre-a"
+      ],
+      "event:article:f22b09fd57d74fb65bfac482": [
+        "status:observed"
+      ],
+      "event:governance-analysis:한화그룹승계:2026-08-27": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 152,
+        "telegram_sent_at": "2026-08-27T23:11:12+00:00",
+        "sha256": "e215719fa5bdba781545ef0456dd36a6ccbb58f8f0457a31a751e0cd77767074",
+        "utf8_bytes": 4935,
+        "visible_utf16_length": 1460,
+        "text": "M&amp;A 브리핑 · 2026.08.28 08:10 기준\n\n<b>[국내 M&amp;A 핵심]</b>\n1. [우선협상대상자 선정] 현대건설, '2조6000억원' 목동10단지 우선협상대상자로 선정\n- <a href=\"https://www.arunews.com/news/articleView.html?idxno=66468\">원문 보기 ↗</a>\n\n2. [우선협상대상자 선정] 코람코라이프인프라리츠, 삼성증권과 ‘안양물류센터’ 인수 추진\n- 부동산/물류 | <a href=\"https://www.dailian.co.kr/news/view/1683328/?sc=Naver\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.ddaily.co.kr/page/view/2026082710325604726\">기사 1</a>\n\n3. [매각 추진] 케이스톤, e커머스·물류 솔루션社 '핌즈' 매각 추진\n- 금융/핀테크 | <a href=\"https://www.hankyung.com/article/202608265005r\">원문 보기 ↗</a>\n\n<b>[국내 M&amp;A]</b>\n1. [업데이트·무산·철회] 롯데손보 결국 공개매각…신한과 협상 결렬 [시그널]\n- 금융/핀테크 | <a href=\"https://www.sedaily.com/article/20084121?ref=naver\">원문 보기 ↗</a>\n\n2. [업데이트·무산·철회] [만평] 대구백화점, 부동산 매각 '무산'에 이번엔 경영권 매각 '무산'··...\n- 경영권 이전 | 부동산/물류 | <a href=\"https://dgmbc.com/NewsArticle/858760\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.kbmaeil.com/article/20260827500167\">기사 1</a>\n\n<b>[한국 연계 크로스보더]</b>\n1. [우선협상대상자 선정] 코람코라이프인프라리츠, 안양물류센터 매입 우선협상대상자로 선정\n- 부동산/물류 | <a href=\"https://www.yna.co.kr/view/AKR20260827061000008?input=1195m\">원문 보기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.dnews.co.kr/uhtml/view.jsp?idxno=202608271420101590595\">기사 1</a> · <a href=\"https://www.seoulfn.com/news/articleView.html?idxno=636585\">기사 2</a>\n\n2. [진행 중] 미국계 사모투자사 CBG, 부가티 M&amp;A 아태 주관에 DSML 선정\n- <a href=\"https://www.news2day.co.kr/article/20260827500157\">원문 보기 ↗</a>\n\n<b>[지분투자]</b>\n1. [소수지분] 대덕, 라이팩 지분 12% 확보 '광통신 투자'\n- 비경영권 | 금융/핀테크 | <a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202608261430300400106117\">원문 보기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. [투자유치] 대구대, 지역과 함께 키운 로컬창업…참여기업 3억원 투자 유치\n- 투자액 3억 원 | <a href=\"https://www.yeongnam.com/web/view.php?key=20260827028354664\">원문 보기 ↗</a>\n\n2. [투자유치] SK텔레콤, AIDC 인프라 전문 'SK호라이즌' 세운다...3조 투자 유치하고 ...\n- 에너지/인프라 | 투자액 3조 원 | <a href=\"http://www.consumernews.co.kr/news/articleView.html?idxno=762570\">원문 보기 ↗</a>\n\n3. [프리 A] '미들웨어 솔루션' 인텔렉투스, 40억 프리A 투자유치\n- <a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202608241627516200104287\">원문 보기 ↗</a>\n\n<b>[지배구조·승계·제도]</b>\n1. [지배구조] 타이거대체운용, 한섭 대표이사 선임\n- 금융/핀테크 | <a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202608251559260920108353\">원문 보기 ↗</a>\n\n2. [지배구조 해설] [한화 김동선 독자노선] 사업 갈랐지만 지분 그대로, 3세승계 '선...\n- 에너지/인프라 | <a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202608251229408360101317\">원문 보기 ↗</a>\n\n<b>[주요 공시]</b>\n1. [업데이트·거래금액 변경] 베노티앤알 - [기재정정]최대주주변경을수반하는주식양수도계약체결\n- 경영권 이전 | 변경: 거래금액 변경 · 지분율 변경 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260827900467\">원문 보기 ↗</a>\n\n2. [그룹 내부 합병] 에스케이에코플랜트 - 주요사항보고서(회사합병결정)\n- 관련 에스케이에코엔지니어링, 수익 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260827000971\">원문 보기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260827000983\">공시: 합병 결정</a>\n\n3. [정정 공시] KG스틸 - [기재정정]주요사항보고서(타법인주식및출자증권양수결정)\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260827001050\">원문 보기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260827800372\">공시: 타법인 주식 취득</a>\n\n4. [정정 공시] KG이니시스 - [기재정정]타법인주식및출자증권취득결정\n- 관련 케이지캐피탈홀딩스 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260827900755\">원문 보기 ↗</a>\n\n5. [지분 매각] SK텔레콤 - 타법인주식및출자증권처분결정\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260827800684\">원문 보기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
