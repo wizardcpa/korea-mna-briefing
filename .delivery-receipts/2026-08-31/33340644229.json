@@ -1,0 +1,160 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-08-31:33340644229",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-08-31",
+  "generated_at": "2026-08-30T23:11:09.809695+00:00",
+  "sent_at": "2026-08-30T23:11:20+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "33340644229",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "7b473c7bace27ea232c6fa3e56f9f722121a35d6",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/33340644229"
+  },
+  "artifact": {
+    "name": "ma-briefing-33340644229",
+    "telegram_path": "2026-08-31/telegram.txt",
+    "briefing_json_path": "2026-08-31/briefing.json"
+  },
+  "source_message": {
+    "sha256": "1517e8bd8148b3a7387a9c9dcbecde001efd4f9efb3dd8801680185f34ea8564",
+    "utf8_bytes": 4797,
+    "visible_utf16_length": 1448
+  },
+  "briefing": {
+    "card_count": 17,
+    "event_ids": [
+      "event:alias:sksk시그넷|take-private",
+      "event:deal:pe|태광산업|acquisition",
+      "event:deal:sk쉴더스|에스원|acquisition",
+      "event:ownership-transfer:얼라인파트너스",
+      "event:deal:hlb생명과학|에이치엘비이노베이션|acquisition",
+      "event:deal:대한항공|대한항공씨앤디서비스|acquisition",
+      "event:deal:소프트캠프|에프엔지정보|acquisition",
+      "event:article:9ad53483d40a757d9a596ba0",
+      "event:deal:navicomminccanada|코맥스|acquisition",
+      "event:deal:스트라이프|페이팔|acquisition",
+      "event:deal:스페이스x|오픈ai|failed-deal",
+      "event:article:32b88cc362ab99aa12fb06e5",
+      "event:funding:애슬리테크",
+      "event:funding:빅텍스",
+      "event:funding:장비:round:series-b",
+      "event:governance:아들:succession:위지명",
+      "event:article:1308e5784c7fbaa7205b0e60"
+    ],
+    "delivered_event_facts": {
+      "event:alias:sksk시그넷|take-private": [
+        "control:control_transfer",
+        "deal-field:holding-ratio:6831213e3bdaa1e8174a",
+        "deal-field:ownership-relationship:f7aa981a518dfc289bec",
+        "deal-field:share-count:6831213e3bdaa1e8174a",
+        "deal-field:target:37d7b3b36f7b6523ec0b",
+        "deal-field:transaction-amount:f4a44890543ebe445868",
+        "filing:tender-offer-report",
+        "party:sk시그넷",
+        "stage:confirmed",
+        "status:tender-offer"
+      ],
+      "event:deal:pe|태광산업|acquisition": [
+        "control:control_transfer",
+        "stage:confirmed"
+      ],
+      "event:deal:sk쉴더스|에스원|acquisition": [
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:얼라인파트너스": [
+        "stage:confirmed",
+        "status:tender-offer"
+      ],
+      "event:deal:hlb생명과학|에이치엘비이노베이션|acquisition": [
+        "filing:share-acquisition",
+        "party:hlb생명과학",
+        "party:에이치엘비이노베이션",
+        "stage:confirmed"
+      ],
+      "event:deal:대한항공|대한항공씨앤디서비스|acquisition": [
+        "deal-field:holding-ratio:d77ccb69e3f915ed75b4",
+        "deal-field:transaction-amount:a609d67e59235ccc46a3",
+        "deal-field:transaction-value:a609d67e59235ccc46a3",
+        "filing:share-acquisition",
+        "stage:confirmed"
+      ],
+      "event:deal:소프트캠프|에프엔지정보|acquisition": [
+        "deal-field:closing-date:b99645c26e9f80a4ea70",
+        "deal-field:holding-ratio:bed626b985099dbff4bb",
+        "deal-field:ownership-relationship:ee6f16ea1c0cf881761a",
+        "deal-field:share-count:9f9578c9e8897f01df4f",
+        "deal-field:target:c04af0cc5ec466e274b8",
+        "deal-field:transaction-amount:32f58c76c1308dc3040b",
+        "deal-field:transaction-value:32f58c76c1308dc3040b",
+        "filing:share-acquisition",
+        "party:소프트캠프",
+        "party:에프엔지정보",
+        "party:프렌트리",
+        "stage:confirmed"
+      ],
+      "event:article:9ad53483d40a757d9a596ba0": [
+        "filing:share-acquisition",
+        "party:피앤씨테크",
+        "stage:confirmed"
+      ],
+      "event:deal:navicomminccanada|코맥스|acquisition": [
+        "filing:share-acquisition",
+        "party:navicomminccanada",
+        "party:코맥스",
+        "stage:confirmed"
+      ],
+      "event:deal:스트라이프|페이팔|acquisition": [
+        "price:530억달러",
+        "stage:confirmed"
+      ],
+      "event:deal:스페이스x|오픈ai|failed-deal": [
+        "price:600억달러",
+        "status:failed"
+      ],
+      "event:article:32b88cc362ab99aa12fb06e5": [
+        "control:non_control"
+      ],
+      "event:funding:애슬리테크": [
+        "status:observed"
+      ],
+      "event:funding:빅텍스": [
+        "round:pre-ipo",
+        "status:failed"
+      ],
+      "event:funding:장비:round:series-b": [
+        "round:series-b"
+      ],
+      "event:governance:아들:succession:위지명": [
+        "status:observed"
+      ],
+      "event:article:1308e5784c7fbaa7205b0e60": [
+        "control:non_control",
+        "price:1.2711조원"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 153,
+        "telegram_sent_at": "2026-08-30T23:11:20+00:00",
+        "sha256": "1517e8bd8148b3a7387a9c9dcbecde001efd4f9efb3dd8801680185f34ea8564",
+        "utf8_bytes": 4797,
+        "visible_utf16_length": 1448,
+        "text": "M&amp;A 브리핑 · 2026.08.31 08:10 기준\n<b>[국내 M&amp;A]</b>\n1. [진행 중] SK쉴더스, 2조 원대 '인수금융' 사슬 끊고 에스원 잡을까\n- <a href=\"https://www.newsfreezone.co.kr/news/articleView.html?idxno=706247\">원문 보기 ↗</a>\n\n2. [업데이트·공개매수] SK㈜, SK시그넷 2차 공개매수…소액주주에 추가 매도 기회\n- 경영권 이전 | <a href=\"http://www.inews24.com/view/1999237\">원문 보기 ↗</a>\n- 중요 공시: <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260828000004\">공시: 공개매수 신고</a> | 거래금액 변경 · 지분율 변경 · 주식 수 변경\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260828000005\">공시: 공개매수 설명서</a>\n\n3. [계약 체결] [새주인 맞은 애경산업] PE·태광 체제 첫 성적표 기대 이하…시총 3000억...\n- 경영권 이전 | 금융/핀테크 | <a href=\"https://dealsite.co.kr/articles/167803\">원문 보기 ↗</a>\n\n<b>[한국 연계 크로스보더]</b>\n1. [공개매수] 4.8만원에 공개매수? 얼라인이 작정하고 숫자 뽑아봤더니..[이슈체크]\n- 테크/AI/SW | <a href=\"https://news.mtn.co.kr/news-detail/2026082116450778564\">원문 보기 ↗</a>\n\n<b>[해외 주요 딜]</b>\n1. [인수 보도] 스트라이프·어드벤트, 530억달러 규모 페이팔 인수 '없던 일로'\n- 530억 달러 | <a href=\"https://www.digitaltoday.co.kr/news/articleView.html?idxno=696637\">원문 보기 ↗</a>\n\n2. [무산·철회] 오픈AI, 스페이스X가 600억달러에 인수한 커서에 모델 공급 중단…커서...\n- 테크/AI/SW | 600억 달러 | 관련 올트먼 | <a href=\"https://platum.kr/archives/293567\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.news1.kr/world/international-economy/6273903\">기사 1</a>\n\n<b>[지분투자]</b>\n1. [소수지분] 트럼프 행정부, 베네수 석유개발 직접 투자…국방부 지분 35% 확보\n- 비경영권 | <a href=\"https://view.asiae.co.kr/article/2026083100112098816\">원문 보기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. [투자유치] 'AI 부상 방지' 애슬리테크, 첫 기관 투자유치 나선다\n- 테크/AI/SW | <a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202608270937593440104766\">원문 보기 ↗</a>\n\n2. [시리즈 A] [빅텍스 IPO] 예심 철회 후 추가 투자유치…인라이트벤처스 베팅\n- <a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202608271119167920107258\">원문 보기 ↗</a>\n\n3. [시리즈 B] [스타트업 IR 포인트] 키페어, 시리즈B 마무리 수순…장비·금융·...\n- 제조/산업재 | <a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202608261356518680105249\">원문 보기 ↗</a>\n\n<b>[지배구조·승계·제도]</b>\n1. [지배구조] 신세계·이마트, SSG닷컴 사업 재편…계열분리로 이어지나\n- 거래액 8,275억 원 | <a href=\"https://www.g-enews.com/view.php?ud=202608281528187448740eacf404_1\">원문 보기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202608261731586320107160\">기사 1</a> · <a href=\"http://www.newstomato.com/ReadNews.aspx?no=1311788&amp;inflow=N\">기사 2</a>\n\n2. [승계] 위재곤 아바코 고문, 두 아들에 지분 증여…위지명 회장 최대주주로\n- 제조/산업재 | <a href=\"https://www.sentv.co.kr/article/view/sentv202608280032\">원문 보기 ↗</a>\n\n<b>[주요 공시]</b>\n1. [정정 공시] 피앤씨테크 - [기재정정]주요사항보고서(타법인주식및출자증권양수결정)\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260828001090\">원문 보기 ↗</a>\n\n2. [지분 인수] HLB생명과학 - 타법인주식및출자증권취득결정\n- 관련 에이치엘비이노베이션 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260828900545\">원문 보기 ↗</a>\n\n3. [업데이트·거래금액 변경] 대한항공 - [기재정정]타법인주식및출자증권취득결정\n- 제조/산업재 | 관련 대한항공씨앤디서비스 | 변경: 거래금액 변경 · 지분율 변경 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260828800789\">원문 보기 ↗</a>\n\n4. [지분 인수] 소프트캠프 - 타법인주식및출자증권취득결정\n- 관련 프렌트리, 에프엔지정보 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260828900443\">원문 보기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260828900451\">공시: 타법인 주식 취득</a>\n\n5. [지분 인수] 코맥스 - 타법인주식및출자증권취득결정\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260828900607\">원문 보기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
