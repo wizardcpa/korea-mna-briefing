@@ -1,0 +1,146 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-09-01:33448801927",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-09-01",
+  "generated_at": "2026-08-31T23:11:46.836732+00:00",
+  "sent_at": "2026-08-31T23:12:05+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "33448801927",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "95f0b6f2d8645cb47a282cbfb040f1bc0f45e2a5",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/33448801927"
+  },
+  "artifact": {
+    "name": "ma-briefing-33448801927",
+    "telegram_path": "2026-09-01/telegram.txt",
+    "briefing_json_path": "2026-09-01/briefing.json"
+  },
+  "source_message": {
+    "sha256": "0ca6814cd0bde6059b26013f49152741f514b32bb53c59fa48c600b2c9e6a092",
+    "utf8_bytes": 4643,
+    "visible_utf16_length": 1259
+  },
+  "briefing": {
+    "card_count": 15,
+    "event_ids": [
+      "event:deal:상상인|상상인저축은행|acquisition",
+      "event:ownership-transfer:sk에코플랜트",
+      "event:alias:태광산업트러스톤|shareholder-activism",
+      "event:alias:롯데손보매각|acquisition",
+      "event:deal:konaamericaholdings|코나아이|acquisition",
+      "event:deal:네오위즈|콩닥스튜디오|merger",
+      "event:article:7d7c7147e0d0b2813f369976",
+      "event:deal:hshyosungindiaprivate|hs효성첨단소재|acquisition",
+      "event:deal:jslinkmagneticsmalaysia말레이시아|제이에스링크|acquisition",
+      "event:article:dd1f6455573435b28d26a700",
+      "event:ownership-transfer:에이블랩스",
+      "event:funding:티온랩테라퓨틱스:round:series-a",
+      "event:article:2a61741268f04d4e144c3db6",
+      "event:article:530fe6f56ff4c8a00fb2c008",
+      "event:article:8980fe4d3887562a7be78aab"
+    ],
+    "delivered_event_facts": {
+      "event:deal:상상인|상상인저축은행|acquisition": [
+        "deal-field:closing-date:48877b270284836f21e9",
+        "deal-field:holding-ratio:e58cd3bd8bdd23f4f546",
+        "deal-field:share-count:29f1058472cbb4304695",
+        "deal-field:target:7d2587b8f6475ff8f1d8",
+        "deal-field:transaction-amount:db8a706e40ccb91d0484",
+        "deal-field:transaction-value:db8a706e40ccb91d0484",
+        "filing:share-disposal",
+        "party:상상인",
+        "party:상상인저축은행",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:ownership-transfer:sk에코플랜트": [
+        "control:control_transfer",
+        "price:4100억원",
+        "stage:confirmed"
+      ],
+      "event:alias:태광산업트러스톤|shareholder-activism": [
+        "control:control_transfer",
+        "stage:confirmed"
+      ],
+      "event:alias:롯데손보매각|acquisition": [
+        "stage:ongoing"
+      ],
+      "event:deal:konaamericaholdings|코나아이|acquisition": [
+        "filing:share-acquisition",
+        "party:konaamericaholdings",
+        "party:코나아이",
+        "stage:confirmed"
+      ],
+      "event:deal:네오위즈|콩닥스튜디오|merger": [
+        "filing:deal-completion",
+        "party:네오위즈",
+        "party:콩닥스튜디오",
+        "stage:confirmed"
+      ],
+      "event:article:7d7c7147e0d0b2813f369976": [
+        "filing:share-acquisition",
+        "party:클로봇",
+        "stage:confirmed"
+      ],
+      "event:deal:hshyosungindiaprivate|hs효성첨단소재|acquisition": [
+        "filing:share-acquisition",
+        "party:hshyosungindiaprivate",
+        "party:hs효성첨단소재",
+        "stage:confirmed"
+      ],
+      "event:deal:jslinkmagneticsmalaysia말레이시아|제이에스링크|acquisition": [
+        "filing:share-acquisition",
+        "party:jslinkmagneticsmalaysia말레이시아",
+        "party:제이에스링크",
+        "stage:confirmed"
+      ],
+      "event:article:dd1f6455573435b28d26a700": [
+        "control:non_control"
+      ],
+      "event:ownership-transfer:에이블랩스": [
+        "amount:krw:121억",
+        "price:121억원",
+        "round:series-a"
+      ],
+      "event:funding:티온랩테라퓨틱스:round:series-a": [
+        "amount:krw:60억",
+        "round:series-a"
+      ],
+      "event:article:2a61741268f04d4e144c3db6": [
+        "round:series-a",
+        "status:observed"
+      ],
+      "event:article:530fe6f56ff4c8a00fb2c008": [
+        "condition:control-transfer",
+        "control:control_transfer"
+      ],
+      "event:article:8980fe4d3887562a7be78aab": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 154,
+        "telegram_sent_at": "2026-08-31T23:12:05+00:00",
+        "sha256": "0ca6814cd0bde6059b26013f49152741f514b32bb53c59fa48c600b2c9e6a092",
+        "utf8_bytes": 4643,
+        "visible_utf16_length": 1259,
+        "text": "M&amp;A 브리핑 · 2026.09.01 08:10 기준\n\n<b>[국내 M&amp;A 핵심]</b>\n1. [계약 체결] KBI, 상상인저축은행 인수 계약기간 연장…\"재협의할 것\"\n- 금융/핀테크 | <a href=\"https://news.einfomax.co.kr/news/articleView.html?idxno=4432736\">원문 보기 ↗</a>\n- 유사 보도 14건 | <a href=\"https://www.dnews.co.kr/uhtml/view.jsp?idxno=202608311448281120002\">기사 1</a> · <a href=\"https://www.safetimes.co.kr/news/articleView.html?idxno=245323\">기사 2</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260831900790\">공시: 타법인 주식 처분</a>\n\n<b>[국내 M&amp;A]</b>\n1. [공개매각] 롯데손보 공개매각 다음달로…기본자본 규제 속 '1조 몸값' 시험대\n- 금융/핀테크 | <a href=\"http://www.fins.co.kr/news/articleView.html?idxno=109853\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://news.einfomax.co.kr/news/articleView.html?idxno=4432553\">기사 1</a>\n\n2. [지분 매각] SK에코플랜트, 해상풍력 자회사 보유지분 전량 매각…4100억 규모\n- 경영권 이전 | 에너지/인프라 | 4,100억 원 | <a href=\"https://www.straightnews.co.kr/news/articleView.html?idxno=310105\">원문 보기 ↗</a>\n\n3. [확정] [새주인 맞은 애경산업] 1000억대 현금 곳간 보유, 성장 마중물 촉각\n- 경영권 이전 | 금융/핀테크 | <a href=\"https://dealsite.co.kr/articles/167881\">원문 보기 ↗</a>\n\n<b>[지분투자]</b>\n1. [소수지분] 소니뮤직, 겅호 22.9% 지분 인수 '퍼즐앤드래곤' 품다\n- 비경영권 | 콘텐츠/미디어 | <a href=\"https://www.gamevu.co.kr/news/articleView.html?idxno=60472\">원문 보기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. [시리즈 A] 로보틱스 기반 실험실 자동화 기업 '에이블랩스', 121억원 투자 유치\n- 투자액 121억 원 | <a href=\"https://www.irobotnews.com/news/articleView.html?idxno=48221\">원문 보기 ↗</a>\n- 유사 보도 9건 | <a href=\"https://platum.kr/archives/293649\">기사 1</a> · <a href=\"https://www.biotimes.co.kr/news/articleView.html?idxno=34123\">기사 2</a> · <a href=\"https://www.newspim.com/news/view/20260831000192\">기사 3</a>\n\n2. [시리즈 A] 김해 바이오기업 티온랩테라퓨틱스, 60억원 시리즈A 투자 유치\n- 바이오/헬스케어 | 투자액 60억 원 | <a href=\"http://www.gimhaenews.co.kr/news/articleView.html?idxno=53986\">원문 보기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.newsis.com/view/NISX20260831_0003769568\">기사 1</a> · <a href=\"http://www.gnmaeil.com/news/articleView.html?idxno=593801\">기사 2</a>\n\n3. [투자유치] 김해시중장년기술창업센터 입주기업 최초,㈜티온랩테라퓨틱스 시리즈 ...\n- <a href=\"https://www.newsgn.com/news/articleView.html?idxno=570686\">원문 보기 ↗</a>\n\n<b>[지배구조·승계·제도]</b>\n1. [지배구조] SSG닷컴 인적분할…정용진-정유경, 계열분리 '카운트다운'\n- <a href=\"https://www.financialpost.co.kr/news/articleView.html?idxno=272895\">원문 보기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202608271444530400107061\">기사 1</a> · <a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202608271100272160101659\">기사 2</a>\n\n2. [지배구조] 대신證 “롯데렌탈, 최대주주 변경과 렌터카 시장 경쟁력 강화… 점유율...\n- <a href=\"https://biz.chosun.com/stock/stock_general/2026/09/01/YA7D3PVKD5HABJFC7SPNQ7IRIY/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 보기 ↗</a>\n\n<b>[주요 공시]</b>\n1. [거래 종결] 네오위즈 - 합병등종료보고서(합병)\n- 관련 콩닥스튜디오 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260831001260\">원문 보기 ↗</a>\n\n2. [정정 공시] 클로봇 - [기재정정]주요사항보고서(타법인주식및출자증권양수결정)\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260831001507\">원문 보기 ↗</a>\n\n3. [지분 인수] 코나아이 - 타법인주식및출자증권취득결정\n- 관련 KONA America Holdings | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260831900947\">원문 보기 ↗</a>\n\n4. [정정 공시] HS효성첨단소재 - [기재정정]타법인주식및출자증권취득결정\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260831800838\">원문 보기 ↗</a>\n\n5. [정정 공시] 제이에스링크 - [기재정정]타법인주식및출자증권취득결정\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260831900361\">원문 보기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
