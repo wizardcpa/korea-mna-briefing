@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Iterable
 from urllib.parse import parse_qs, urlsplit
 
@@ -30,6 +30,7 @@ from newsclipper.renderers import (
 from newsclipper.taxonomy import (
     EVENT_MNA,
     GEO_FOREIGN,
+    GEO_UNKNOWN,
     ROLE_REGULATORY,
     ROLE_STATUS_UPDATE,
     ROLE_TRANSACTION,
@@ -132,6 +133,13 @@ _KOREAN_ACTOR_RE = re.compile(
     flags=re.IGNORECASE,
 )
 _STALE_CLOCK_HARD_LIMIT_DAYS = 14
+# Portal search results occasionally expose an old publisher URL with a fresh
+# search timestamp (for example, when a paid article becomes free).  Fourteen
+# days is an emergency backstop, not a safe daily-news freshness threshold.
+# Keep these observations in the review queue once the two clocks diverge by
+# more than three days; a human can still promote a genuine material update.
+_STALE_REPUBLICATION_LIMIT_DAYS = 3
+KST = timezone(timedelta(hours=9))
 _AUTHORITATIVE_DART_TRANSACTION_FILINGS = {
     "filing:deal-cancellation",
     "filing:deal-completion",
@@ -463,6 +471,8 @@ def _cluster_reason_codes(
 
     if evidence.get("stale_clock_conflict"):
         reasons.add("stale_dual_clock_conflict")
+    elif evidence.get("republished_clock_conflict"):
+        reasons.add("stale_republication_clock")
 
     if (
         is_mna
@@ -507,9 +517,38 @@ def _cluster_evidence(
         # action outrank that background phrase for identity and sectioning.
         policy_topic = ""
     target_asset = _target_asset_values(cluster)
-    clock_rows = [_dual_clock_evidence(item.item.url, item.item.published_at) for item in cluster.items]
-    clock_rows = [row for row in clock_rows if row is not None]
-    stale = any(int(row["gap_days"]) > _STALE_CLOCK_HARD_LIMIT_DAYS for row in clock_rows)
+    clock_rows: list[dict[str, Any]] = []
+    for item in cluster.items:
+        row = _dual_clock_evidence(item.item.url, item.item.published_at)
+        if row is None:
+            continue
+        row.update(
+            {
+                "url": item.item.url,
+                "origin": item.item.origin,
+                "is_representative": item is cluster.representative,
+            }
+        )
+        clock_rows.append(row)
+    representative_clock = next(
+        (row for row in clock_rows if row["is_representative"]),
+        None,
+    )
+    uses_search_clock = bool(
+        representative_clock
+        and representative_clock["origin"] in {"naver_news", "news_search"}
+    )
+    stale = bool(
+        uses_search_clock
+        and int(representative_clock["gap_days"])
+        > _STALE_CLOCK_HARD_LIMIT_DAYS
+    )
+    republished = bool(
+        uses_search_clock
+        and _is_thebell_url(str(representative_clock["url"]))
+        and int(representative_clock["gap_days"])
+        > _STALE_REPUBLICATION_LIMIT_DAYS
+    )
     signature = _semantic_signature(
         policy_topic=policy_topic,
         parties=parties,
@@ -531,6 +570,7 @@ def _cluster_evidence(
         "article_urls": [item.item.url for item in cluster.items],
         "dual_clock": clock_rows,
         "stale_clock_conflict": stale,
+        "republished_clock_conflict": republished,
         "evaluated_at": (as_of or datetime.now(timezone.utc)).isoformat(),
     }
 
@@ -747,6 +787,11 @@ def _geography_reason(
     text: str,
 ) -> str:
     geographies = {effective_geography(item) for item in cluster.items}
+    if (
+        effective_event_type(cluster.representative) == EVENT_MNA
+        and geographies == {GEO_UNKNOWN}
+    ):
+        return "unresolved_transaction_geography"
     if section == MA_DOMESTIC_SECTION:
         if geographies == {GEO_FOREIGN}:
             return "foreign_only_in_domestic_section"
@@ -846,7 +891,9 @@ def _trusted_curated_party_geographies(
     cluster: IssueCluster,
     event_id: str,
 ) -> set[str]:
-    if not event_id.startswith(("event:deal:", "event:alias:")):
+    if not event_id.startswith(
+        ("event:deal:", "event:alias:", "event:ownership-transfer:")
+    ):
         return set()
     parties = {
         party
@@ -878,6 +925,7 @@ def _party_matches_known_korean_term(party: str) -> bool:
 
 def _party_matches_terms(party: str, terms: Iterable[str]) -> bool:
     lowered = str(party or "").lower()
+    normalized_party = _normalize_token(lowered)
     for raw_term in terms:
         term = str(raw_term or "").strip().lower()
         if not term:
@@ -894,6 +942,18 @@ def _party_matches_terms(party: str, terms: Iterable[str]) -> bool:
                 return True
             continue
         if term in lowered:
+            return True
+        # Punctuation-bearing Latin aliases such as ``S&I`` are commonly
+        # normalized by the entity registry to ``si...``.  Compare their
+        # punctuation-free forms as a prefix, but do not generalize this to
+        # arbitrary two-letter aliases (which would create many false Korean
+        # party matches).
+        normalized_term = _normalize_token(term)
+        if (
+            "&" in term
+            and len(normalized_term) >= 2
+            and normalized_party.startswith(normalized_term)
+        ):
             return True
     return False
 
@@ -1121,14 +1181,28 @@ def _dual_clock_evidence(url: str, published_at: datetime | None) -> dict[str, A
     url_date = safe_article_url_date(url)
     if url_date is None or published_at is None:
         return None
-    published_date = published_at.astimezone(timezone.utc).date()
+    localized = (
+        published_at.replace(tzinfo=timezone.utc).astimezone(KST)
+        if published_at.tzinfo is None
+        else published_at.astimezone(KST)
+    )
+    published_date = localized.date()
     gap_days = (published_date - url_date).days
     return {
         "published_date": published_date.isoformat(),
         "url_date": url_date.isoformat(),
         "gap_days": gap_days,
         "hard_limit_days": _STALE_CLOCK_HARD_LIMIT_DAYS,
+        "republication_limit_days": _STALE_REPUBLICATION_LIMIT_DAYS,
     }
+
+
+def _is_thebell_url(url: str) -> bool:
+    try:
+        hostname = (urlsplit(url).hostname or "").casefold()
+    except ValueError:
+        return False
+    return hostname == "thebell.co.kr" or hostname.endswith(".thebell.co.kr")
 
 
 def safe_article_url_date(url: str) -> date | None:

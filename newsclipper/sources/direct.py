@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 import urllib.parse
 import urllib.request
+from dataclasses import dataclass, field
 from datetime import datetime, time, timedelta, timezone
 from html.parser import HTMLParser
 from typing import Any
@@ -64,6 +65,12 @@ THEVC_STAGE_TERMS = {
     "Pre-IPO",
     "M&A",
 }
+THEBELL_MNA_PATH = "/front/newsview.asp"
+THEBELL_MNA_CODE = "0103"
+THEBELL_MNA_KEY_RE = re.compile(r"20\d{6,}")
+THEBELL_LISTING_DATETIME_RE = re.compile(
+    r"20\d{2}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}"
+)
 
 
 class DirectSourceClient:
@@ -90,6 +97,8 @@ class DirectSourceClient:
                 except Exception:
                     item.published_at = None
             return items
+        if source_type == "thebell_mna":
+            return _parse_thebell_mna(html, url, max_items=max_items)
         return []
 
 
@@ -127,10 +136,237 @@ class _HTMLCollector(HTMLParser):
             self._link_text.append(text)
 
 
+@dataclass(slots=True)
+class _TheBellListingBlock:
+    article_urls: dict[str, str] = field(default_factory=dict)
+    titles: list[str] = field(default_factory=list)
+    snippets: list[str] = field(default_factory=list)
+    date_values: list[str] = field(default_factory=list)
+
+
+class _TheBellMnaCollector(HTMLParser):
+    """Collect only self-contained article cards from TheBell's M&A list."""
+
+    def __init__(self, base_url: str) -> None:
+        super().__init__(convert_charrefs=True)
+        self.base_url = base_url
+        self.blocks: list[_TheBellListingBlock] = []
+        self._dl_depth = 0
+        self._block: _TheBellListingBlock | None = None
+        self._anchor_stack: list[bool] = []
+        self._capture_tag: str | None = None
+        self._capture_kind: str | None = None
+        self._capture_buffer: list[str] = []
+
+    def handle_starttag(
+        self,
+        tag: str,
+        attrs: list[tuple[str, str | None]],
+    ) -> None:
+        tag = tag.lower()
+        attributes = dict(attrs)
+        if tag == "dl":
+            if self._dl_depth == 0:
+                self._block = _TheBellListingBlock()
+            self._dl_depth += 1
+            return
+        if self._block is None:
+            return
+
+        if tag == "a":
+            identity = _thebell_mna_article_identity(
+                attributes.get("href") or "",
+                self.base_url,
+            )
+            is_article = identity is not None
+            self._anchor_stack.append(is_article)
+            if identity is not None:
+                key, article_url = identity
+                self._block.article_urls.setdefault(key, article_url)
+            return
+
+        inside_article = any(self._anchor_stack)
+        if tag == "dt" and inside_article:
+            classes = {
+                value.casefold()
+                for value in str(attributes.get("class") or "").split()
+            }
+            if "photo" not in classes:
+                self._start_capture(tag, "title")
+            return
+        if tag == "dd" and inside_article:
+            self._start_capture(tag, "snippet")
+            return
+        if tag == "span":
+            classes = {
+                value.casefold()
+                for value in str(attributes.get("class") or "").split()
+            }
+            if "date" in classes:
+                self._start_capture(tag, "date")
+
+    def handle_endtag(self, tag: str) -> None:
+        tag = tag.lower()
+        if self._capture_tag == tag:
+            self._finish_capture()
+        if tag == "a" and self._block is not None and self._anchor_stack:
+            self._anchor_stack.pop()
+        if tag != "dl" or self._dl_depth == 0:
+            return
+        self._dl_depth -= 1
+        if self._dl_depth == 0 and self._block is not None:
+            self.blocks.append(self._block)
+            self._block = None
+            self._anchor_stack = []
+            self._reset_capture()
+
+    def handle_data(self, data: str) -> None:
+        if self._capture_tag is not None:
+            self._capture_buffer.append(data)
+
+    def _start_capture(self, tag: str, kind: str) -> None:
+        # A malformed or unexpectedly nested listing block is ambiguous.  Do
+        # not splice its text into a plausible-looking article card.
+        if self._capture_tag is not None:
+            return
+        self._capture_tag = tag
+        self._capture_kind = kind
+        self._capture_buffer = []
+
+    def _finish_capture(self) -> None:
+        if self._block is None or self._capture_kind is None:
+            self._reset_capture()
+            return
+        value = clean_html_text(" ".join(self._capture_buffer))
+        if value:
+            if self._capture_kind == "title":
+                self._block.titles.append(value)
+            elif self._capture_kind == "snippet":
+                self._block.snippets.append(value)
+            elif self._capture_kind == "date":
+                self._block.date_values.append(value)
+        self._reset_capture()
+
+    def _reset_capture(self) -> None:
+        self._capture_tag = None
+        self._capture_kind = None
+        self._capture_buffer = []
+
+
 def _fetch_text(url: str) -> str:
     request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(request, timeout=20) as response:
         return response.read().decode("utf-8", errors="replace")
+
+
+def _parse_thebell_mna(
+    html: str,
+    url: str,
+    max_items: int = 20,
+) -> list[NewsItem]:
+    if max_items <= 0:
+        return []
+    collector = _TheBellMnaCollector(url)
+    collector.feed(re.sub(r"(?is)<(script|style).*?</\1>", " ", html))
+    collector.close()
+
+    items: list[NewsItem] = []
+    seen_keys: set[str] = set()
+    for block in collector.blocks:
+        # A normal M&A card contains exactly one article identity and one exact
+        # publisher timestamp.  Ambiguous cards are skipped rather than
+        # borrowing a title or date from a neighbouring/sidebar element.
+        if len(block.article_urls) != 1:
+            continue
+        published_values = {
+            parsed
+            for value in block.date_values
+            if (parsed := _parse_thebell_listing_datetime(value)) is not None
+        }
+        if len(published_values) != 1:
+            continue
+        titles = _distinct_clean_values(block.titles)
+        if len(titles) != 1:
+            continue
+
+        key, article_url = next(iter(block.article_urls.items()))
+        if key in seen_keys:
+            continue
+        seen_keys.add(key)
+        published_at = next(iter(published_values))
+        snippets = _distinct_clean_values(block.snippets)
+        snippet = snippets[0] if snippets else ""
+        items.append(
+            NewsItem(
+                title=titles[0],
+                url=article_url,
+                source=source_from_url(article_url) or "thebell.co.kr",
+                published_at=published_at,
+                raw_snippet=snippet,
+                origin=DIRECT_SOURCE_ORIGIN,
+                metadata={
+                    "direct_source": "thebell_mna",
+                    "original_published_at": published_at.isoformat(),
+                    "publication_clock_source": "thebell_mna_listing",
+                },
+            )
+        )
+        if len(items) >= max_items:
+            break
+    return items
+
+
+def _thebell_mna_article_identity(
+    href: str,
+    base_url: str,
+) -> tuple[str, str] | None:
+    if not href.strip():
+        return None
+    absolute_url = urllib.parse.urljoin(base_url, href)
+    try:
+        parsed = urllib.parse.urlparse(absolute_url)
+    except ValueError:
+        return None
+    if (parsed.hostname or "").casefold() not in {
+        "thebell.co.kr",
+        "www.thebell.co.kr",
+    }:
+        return None
+    if parsed.path.casefold() != THEBELL_MNA_PATH:
+        return None
+    query = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+    codes = query.get("code", [])
+    keys = query.get("key", [])
+    if codes != [THEBELL_MNA_CODE] or len(keys) != 1:
+        return None
+    key = str(keys[0]).strip()
+    if not THEBELL_MNA_KEY_RE.fullmatch(key):
+        return None
+    canonical_url = (
+        "https://www.thebell.co.kr/front/newsview.asp?"
+        + urllib.parse.urlencode({"code": THEBELL_MNA_CODE, "key": key})
+    )
+    return key, canonical_url
+
+
+def _parse_thebell_listing_datetime(value: str) -> datetime | None:
+    normalized = _clean_line(value)
+    if not THEBELL_LISTING_DATETIME_RE.fullmatch(normalized):
+        return None
+    try:
+        parsed = datetime.strptime(normalized, "%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        return None
+    return parsed.replace(tzinfo=KST)
+
+
+def _distinct_clean_values(values: list[str]) -> list[str]:
+    distinct: list[str] = []
+    for value in values:
+        cleaned = clean_html_text(value)
+        if cleaned and cleaned not in distinct:
+            distinct.append(cleaned)
+    return distinct
 
 
 def _parse_venturesquare(html: str, url: str, max_items: int = 20) -> list[NewsItem]:

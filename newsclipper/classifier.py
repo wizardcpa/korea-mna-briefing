@@ -532,6 +532,12 @@ BRIEFING_NOISE_TERMS = [
     "제품 검색",
     "제품 출시",
 ]
+SNIPPET_BACKGROUND_NOISE_TERMS = {
+    "유증",
+    "유상증자",
+    "수의계약",
+    "파업",
+}
 DEAL_EVENT_NOISE_TERMS = [
     "리그테이블",
     "league table",
@@ -803,6 +809,7 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
     if (
         item.origin != "dart"
         and _has_non_vc_funding_signal(item.raw_snippet)
+        and not _has_current_transaction_outcome_headline(item.title)
     ):
         # Debt, loans, PF and rights offerings are disqualifying evidence, not
         # transaction milestones. Preserve those narrow negative signals even
@@ -2721,6 +2728,21 @@ def _has_noise_tag(item: ClassifiedItem) -> bool:
     }
     text = f"{item.item.title} {item.item.raw_snippet}"
     matched_noise_tags = {tag for tag in item.tags if tag in noise_terms}
+    if (
+        item.event_type == EVENT_MNA
+        and _has_current_transaction_outcome_headline(item.item.title)
+    ):
+        # Search snippets routinely append capital-raising, labour or vendor
+        # background from another paragraph.  Those words remain exclusions
+        # when they are in the headline, but must not erase a concrete current
+        # M&A milestone stated by the headline itself.
+        lowered_title = item.item.title.lower()
+        lowered_snippet = item.item.raw_snippet.lower()
+        matched_noise_tags.difference_update(
+            tag
+            for tag in SNIPPET_BACKGROUND_NOISE_TERMS
+            if tag in lowered_snippet and tag not in lowered_title
+        )
     if not _is_transition_committee_noise(text):
         matched_noise_tags.difference_update(
             {"인수위원장", "인수위원회", "대통령직인수위원회", "도지사 인수위", "시장직 인수위", "당선인 인수위"}
@@ -2955,6 +2977,23 @@ def _is_profile_or_post_transaction_analysis_noise(title: str) -> bool:
     compact = re.sub(r"\s+", " ", lowered).strip()
 
     if re.search(r"^\s*\[\s*who\s+is\b", lowered):
+        return True
+
+    if (
+        re.search(
+            r"(?:인수한|인수했던|인수\s*후|인수\s*이후).{0,60}"
+            r"(?:(?:모델|제품|서비스|기술)\s*)?공급\s*중단",
+            compact,
+        )
+        and not re.search(
+            r"(?:인수|매각|합병|거래|계약|절차|협상)\s*"
+            r"(?:중단|철회|취소|결렬|무산)",
+            compact,
+        )
+    ):
+        # The acquisition is an adjectival historical clause; the current
+        # event is an operating supplier stopping service to the acquired
+        # company, not the acquisition itself being terminated.
         return True
 
     if any(term in compact for term in ["스팩 합병 그 후", "스팩합병 그 후", "spac 합병 그 후"]):
@@ -4995,6 +5034,13 @@ def _is_acquisition_financing_commentary_noise(title: str) -> bool:
     ]
     if any(term in lowered for term in active_deal_financing_terms):
         return False
+    if re.search(
+        r"인수금융.{0,32}(?:조달|약정|구성|확보|실행|모집|주선)",
+        lowered,
+    ):
+        # Deal amounts and lender names often sit between "인수금융" and the
+        # financing action, so a plain substring check is too brittle.
+        return False
     current_milestone = re.search(
         r"(?:본계약\s*체결|(?:인수|매각)\s*계약\s*체결|거래\s*종결|"
         r"(?:인수|매각)\s*완료)",
@@ -5008,39 +5054,26 @@ def _is_acquisition_financing_commentary_noise(title: str) -> bool:
     )
     if current_milestone and not historical_milestone:
         return False
-    commentary_terms = [
-        "강자",
-        "리그테이블",
-        "시장 점유",
-        "시장점유",
-        "점유율",
-        "시너지 효과",
-        "경쟁력",
-        "독주",
-        "실적",
-        "성과",
-        "수익",
-    ]
-    post_financing_terms = [
-        "만기",
-        "기한 연장",
-        "기간 연장",
-        "두달 연장",
-        "개월 연장",
-        "차환",
-        "리파이낸싱",
-        "대주단 교체",
-        "대주단 변경",
-        "대주단 재편",
-        "상환",
-        "이자 부담",
-        "재무 부담",
-        "먹구름",
-        "이자",
-        "현금창출력",
-        "버팀목",
-    ]
-    return any(term in lowered for term in commentary_terms + post_financing_terms)
+    has_named_lead = bool(
+        re.match(r"^\s*(?:\[[^\]]+\]\s*)*[^,，]{2,60}\s*[,，]\s*.+", title)
+    )
+    has_explicit_transaction_action = bool(
+        re.search(
+            r"(?:경영권|지분|주식|회사|사업(?:부문|부)?|법인)?\s*"
+            r"(?:을|를)?\s*(?:인수(?!금융)|매각|합병)"
+            r"(?=$|[\s.…,:;\"'’”)]|한다|하기로|추진|검토|계약|완료|"
+            r"결정|성사|종결|착수|협상|예정)",
+            lowered,
+        )
+    )
+    if has_named_lead and has_explicit_transaction_action:
+        return False
+
+    # "인수금융" names a financing product, not an acquisition event.  Keep
+    # it only when the headline also reports an active financing milestone or
+    # an explicit buyer-target transaction; otherwise fail closed as analysis,
+    # competition or post-deal debt coverage.
+    return True
 
 
 def _is_historical_case_study_noise(title: str) -> bool:
@@ -5236,7 +5269,7 @@ def _is_current_transaction_litigation_outcome(title: str) -> bool:
 
 def _is_acquisition_financing_article(title: str) -> bool:
     lowered = title.lower()
-    if "인수" not in lowered:
+    if "인수" not in lowered or _is_acquisition_financing_commentary_noise(title):
         return False
     return any(term in lowered for term in ["인수금융", "인수 자금", "인수자금", "조달 추진", "자금 조달"])
 

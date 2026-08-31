@@ -56,6 +56,17 @@ class Aug20SemanticQualityTest(unittest.TestCase):
         self.assertEqual(classified.event_type, EVENT_NON_DEAL)
         self.assertFalse(is_relevant(item, classified))
 
+    def test_acquisition_finance_competition_is_not_a_deal(self) -> None:
+        item = _news(
+            "SK쉴더스, 2조 원대 '인수금융' 사슬 끊고 에스원 잡을까",
+            "SK쉴더스의 인수금융 부담과 에스원과의 보안시장 경쟁을 분석했다.",
+        )
+
+        classified = classify_item(item, self.queries)
+
+        self.assertNotEqual(classified.event_type, EVENT_MNA)
+        self.assertFalse(is_relevant(item, classified))
+
     def test_named_active_deal_financing_remains_relevant(self) -> None:
         item = _news(
             "센트로이드, 애큐온 인수를 위한 1000억원 인수금융 조달 추진",
@@ -67,6 +78,57 @@ class Aug20SemanticQualityTest(unittest.TestCase):
         self.assertEqual(classified.event_type, EVENT_MNA)
         self.assertTrue(is_relevant(item, classified))
 
+        amount_between_signal_and_action = _news(
+            "JKL파트너스, 한빛렌탈 인수금융 3000억원 조달 완료",
+            "한빛렌탈 인수를 위한 인수금융 조달을 마쳤다.",
+        )
+        financing_result = classify_item(amount_between_signal_and_action, self.queries)
+        self.assertEqual(financing_result.event_type, EVENT_MNA)
+        self.assertTrue(is_relevant(amount_between_signal_and_action, financing_result))
+
+    def test_signed_buyer_target_deal_with_financing_remains_relevant(self) -> None:
+        item = _news(
+            "JKL파트너스, 한빛렌탈 인수 계약 체결…인수금융 3000억원",
+            "JKL파트너스가 한빛렌탈 경영권을 인수하는 계약을 체결했다.",
+        )
+
+        classified = classify_item(item, self.queries)
+
+        self.assertEqual(classified.event_type, EVENT_MNA)
+        self.assertEqual(classified.deal_status, STATUS_SIGNED)
+        self.assertTrue(is_relevant(item, classified))
+
+    def test_snippet_background_noise_does_not_veto_current_mna_headline(self) -> None:
+        snippets = (
+            "한빛렌탈은 지난해 주주배정 유상증자를 실시했다.",
+            "한빛렌탈 노조가 과거 구조조정에 반대해 파업한 이력이 있다.",
+            "한빛렌탈 계열사는 과거 공공기관 수의계약 논란이 있었다.",
+        )
+        for index, snippet in enumerate(snippets):
+            with self.subTest(index=index, snippet=snippet):
+                item = _news(
+                    "오로라PE, 한빛렌탈 경영권 인수 계약 체결",
+                    snippet,
+                )
+
+                classified = classify_item(item, self.queries)
+
+                self.assertEqual(classified.event_type, EVENT_MNA)
+                self.assertEqual(classified.deal_status, STATUS_SIGNED)
+                self.assertTrue(is_relevant(item, classified))
+
+    def test_title_level_noise_is_still_rejected(self) -> None:
+        titles = (
+            "한빛렌탈, 500억원 유상증자 결정",
+            "한빛렌탈 노조, 임단협 결렬로 파업 돌입",
+            "한빛렌탈, 공공기관 공급 수의계약 체결",
+        )
+        for index, title in enumerate(titles):
+            with self.subTest(index=index, title=title):
+                item = _news(title, "현재 제목에서 보도한 비M&A 사건이다.")
+                classified = classify_item(item, self.queries)
+                self.assertFalse(is_relevant(item, classified))
+
     def test_post_acquisition_capex_is_not_a_new_acquisition(self) -> None:
         item = _news(
             "삼성전자, 플랙트 인수 1년 만에 2400억 투자…AI 데이터센터 냉각시장 공략",
@@ -77,6 +139,44 @@ class Aug20SemanticQualityTest(unittest.TestCase):
 
         self.assertEqual(classified.event_type, EVENT_NON_DEAL)
         self.assertFalse(is_relevant(item, classified))
+
+    def test_new_owner_first_report_card_is_post_deal_analysis(self) -> None:
+        item = _news(
+            "[새주인 맞은 애경산업] PE·태광 체제 첫 성적표 기대 이하…시총 3000억",
+            (
+                "태광산업과 티투프라이빗에쿼티는 앞서 애경산업 경영권 지분에 "
+                "관한 주식양수도계약을 체결했다. 이번 기사는 이후 실적을 분석한다."
+            ),
+        )
+
+        classified = classify_item(item, self.queries)
+
+        self.assertNotEqual(classified.event_type, EVENT_MNA)
+        self.assertFalse(is_relevant(item, classified))
+
+    def test_supply_halt_after_historical_acquisition_is_not_failed_deal(self) -> None:
+        item = _news(
+            "오픈AI, 스페이스X가 600억달러에 인수한 커서에 모델 공급 중단",
+            (
+                "오픈AI가 커서에 대한 모델 공급을 중단했다. 스페이스X는 앞서 "
+                "600억달러에 커서를 인수했다."
+            ),
+        )
+
+        classified = classify_item(item, self.queries)
+
+        self.assertNotEqual(classified.event_type, EVENT_MNA)
+        self.assertNotEqual(classified.deal_status, STATUS_FAILED)
+        self.assertFalse(is_relevant(item, classified))
+
+        actual_deal_halt = _news(
+            "스페이스X, 커서 인수 절차 중단…모델 공급도 중단",
+            "스페이스X가 커서 인수 절차를 중단했다고 밝혔다.",
+        )
+        halt_result = classify_item(actual_deal_halt, self.queries)
+        self.assertEqual(halt_result.event_type, EVENT_MNA)
+        self.assertEqual(halt_result.deal_status, STATUS_FAILED)
+        self.assertTrue(is_relevant(actual_deal_halt, halt_result))
 
     def test_municipality_capex_attraction_is_not_startup_funding(self) -> None:
         item = _news(

@@ -40,7 +40,23 @@
     "show_all_candidates": true,
     "separate_low_confidence": true
   },
+  "specialized_watchlist_domains": [
+    "thebell.co.kr",
+    "dealsite.co.kr",
+    "investchosun.com",
+    "thecfo.kr",
+    "biz.chosun.com"
+  ],
   "direct_sources": [
+    {
+      "name": "thebell_mna",
+      "label": "더벨 M&A",
+      "url": "https://www.thebell.co.kr/front/newslist.asp?code=0103",
+      "type": "thebell_mna",
+      "enabled": true,
+      "max_items": 20,
+      "catchup_enabled": true
+    },
     {
       "name": "thevc",
       "label": "TheVC 투자/M&A",

@@ -12,7 +12,7 @@ from newsclipper.classifier import (
 from newsclipper.company_extractor import clean_company_candidate, extract_companies
 from newsclipper.config import load_queries
 from newsclipper.dart_details import extract_dart_transaction_detail
-from newsclipper.issues import issue_key
+from newsclipper.issues import canonical_company_name, issue_key
 from newsclipper.models import Briefing, NewsItem
 from newsclipper.preflight import run_daily_preflight
 from newsclipper.renderers import (
@@ -399,6 +399,70 @@ class July31EvidenceTaxonomyTest(unittest.TestCase):
         self.assertEqual(classified[0].deal_status, "rumor")
         self.assertEqual(len(clusters), 1)
         self.assertEqual(len(clusters[0].items), 2)
+
+    def test_enex_sale_delay_uses_real_target_and_buyer_identity(self) -> None:
+        item = _news(
+            "경영권 매각 에넥스, 인수자 측 자금 모집 난항… 관리종목 지정 가능성",
+            (
+                "에넥스의 경영권 인수를 추진하는 에넥스미래성장조합이 "
+                "인수 자금을 마련하는 데 난항을 겪고 있다. 에넥스는 기존 "
+                "최대주주 지분 전량을 에넥스미래성장조합 측에 매각한다고 밝혔다."
+            ),
+        )
+
+        classified = classify_item(item, self.queries)
+        item_key = issue_key(classified)
+        clusters = run_daily_preflight([classified]).clusters
+
+        self.assertEqual(
+            item_key,
+            "deal:에넥스|에넥스미래성장조합|acquisition",
+        )
+        self.assertNotIn("에넥스미래성장조합이", item_key)
+        self.assertNotIn("측에", item_key)
+        self.assertEqual(canonical_company_name("인수자"), "")
+        self.assertEqual(canonical_company_name("측에"), "")
+        self.assertEqual(len(clusters), 1)
+        self.assertEqual(clusters[0].key, "event:ownership-transfer:에넥스")
+
+    def test_s_and_i_name_variants_keep_sale_halt_as_one_latest_state(self) -> None:
+        items = [
+            _news(
+                "S&I코퍼레이션 매각 협의 계속…맥쿼리 원금 65% 회수",
+                "맥쿼리PE가 S&I코퍼레이션 경영권 매각 협의를 진행해왔다.",
+                published_at=datetime(2026, 8, 30, 6, tzinfo=timezone.utc),
+            ),
+            _news(
+                "si코퍼레이션 매각 절차 진행…신사업 성과 확인",
+                "맥쿼리PE가 si코퍼레이션 매각 절차를 진행하고 있다.",
+                published_at=datetime(2026, 8, 29, 6, tzinfo=timezone.utc),
+            ),
+            _news(
+                "맥쿼리PE, 에스앤아이코퍼레이션 매각 중단",
+                "맥쿼리PE가 에스앤아이코퍼레이션 매각 절차를 중단했다.",
+                published_at=datetime(2026, 8, 28, 6, tzinfo=timezone.utc),
+            ),
+        ]
+
+        classified = [classify_item(item, self.queries) for item in items]
+        clusters = run_daily_preflight(classified).clusters
+
+        self.assertEqual(
+            {
+                canonical_company_name("S&I코퍼레이션"),
+                canonical_company_name("si코퍼레이션"),
+                canonical_company_name("에스앤아이코퍼레이션"),
+            },
+            {"에스앤아이코퍼레이션"},
+        )
+        self.assertEqual(len(clusters), 1)
+        self.assertEqual(len(clusters[0].items), 3)
+        self.assertEqual(
+            clusters[0].key,
+            "event:ownership-transfer:에스앤아이코퍼레이션",
+        )
+        self.assertEqual(clusters[0].representative.deal_status, "failed")
+        self.assertIn("매각 중단", clusters[0].representative.item.title)
 
     def test_contract_rumor_is_not_labeled_as_signed(self) -> None:
         classified = classify_item(

@@ -2,12 +2,18 @@ from __future__ import annotations
 
 import json
 import unittest
-from datetime import date
-from datetime import timezone
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 from unittest.mock import patch
 
 from newsclipper.sources.dart import DartApiError, DartClient, _parse_dart_date
-from newsclipper.sources.direct import _parse_page_published_at, _parse_thevc, _parse_venturesquare
+from newsclipper.sources.direct import (
+    DirectSourceClient,
+    _parse_page_published_at,
+    _parse_thebell_mna,
+    _parse_thevc,
+    _parse_venturesquare,
+)
 from newsclipper.sources.naver import NaverNewsClient
 
 
@@ -233,6 +239,162 @@ class SourceTest(unittest.TestCase):
         published = _parse_page_published_at(html)
         self.assertIsNotNone(published)
         self.assertEqual(published.isoformat(), "2026-07-13T09:30:00+09:00")
+
+    def test_thebell_mna_parser_keeps_only_timestamped_mna_listing_cards(self) -> None:
+        html = """
+        <nav>
+          <a href="/front/newsview.asp?code=0103&amp;key=202608280700000000000001">
+            M&amp;A 메뉴 링크
+          </a>
+          <span class="date">2026-08-28 07:00:00</span>
+        </nav>
+        <aside class="realtime">
+          <a href="/front/newsview.asp?code=0103&amp;key=202608280800000000000002">
+            실시간뉴스 사이드바 기사
+          </a>
+          <span class="date">2026-08-28 08:00:00</span>
+        </aside>
+        <dl class="article-card">
+          <a href="/front/newsview.asp?code=0103&amp;key=202608281047570000000003">
+            <dt class="photo"><img src="thumb.jpg" alt="thumbnail"></dt>
+            <dt>범양건영·범양디앤씨, 2차 공개매각 '재시동'</dt>
+            <dd>두 회사가 보유한 개발사업과 상장 지위를 묶어 새 주인 찾기에 나섰다.</dd>
+          </a>
+          <dd class="byline"><span class="date">2026-08-28 10:47:57</span></dd>
+        </dl>
+        <dl class="duplicate-card">
+          <a href="https://www.thebell.co.kr/front/newsview.asp?key=202608281047570000000003&amp;code=0103">
+            <dt>중복 노출 제목</dt>
+            <dd>같은 key가 다른 위치에 다시 노출됐다.</dd>
+          </a>
+          <dd><span class="date">2026-08-28 10:47:57</span></dd>
+        </dl>
+        <dl class="other-section-card">
+          <a href="/front/newsview.asp?code=0102&amp;key=202608281100000000000004">
+            <dt>채권 섹션 기사</dt>
+            <dd>M&amp;A 목록 수집 대상이 아니다.</dd>
+          </a>
+          <dd><span class="date">2026-08-28 11:00:00</span></dd>
+        </dl>
+        <dl class="missing-exact-time-card">
+          <a href="/front/newsview.asp?code=0103&amp;key=202608281200000000000005">
+            <dt>시각이 불완전한 기사</dt>
+            <dd>날짜만 있어서는 수집하면 안 된다.</dd>
+          </a>
+          <dd><span class="date">2026-08-28</span></dd>
+        </dl>
+        """
+
+        items = _parse_thebell_mna(
+            html,
+            "https://www.thebell.co.kr/front/newslist.asp?code=0103",
+            max_items=20,
+        )
+
+        self.assertEqual(len(items), 1)
+        item = items[0]
+        self.assertEqual(
+            item.title,
+            "범양건영·범양디앤씨, 2차 공개매각 '재시동'",
+        )
+        self.assertEqual(
+            item.url,
+            "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202608281047570000000003",
+        )
+        self.assertEqual(item.source, "thebell.co.kr")
+        self.assertEqual(
+            item.raw_snippet,
+            "두 회사가 보유한 개발사업과 상장 지위를 묶어 새 주인 찾기에 나섰다.",
+        )
+        self.assertEqual(
+            item.published_at,
+            datetime(
+                2026,
+                8,
+                28,
+                10,
+                47,
+                57,
+                tzinfo=timezone(timedelta(hours=9)),
+            ),
+        )
+        self.assertEqual(
+            item.metadata,
+            {
+                "direct_source": "thebell_mna",
+                "original_published_at": "2026-08-28T10:47:57+09:00",
+                "publication_clock_source": "thebell_mna_listing",
+            },
+        )
+
+    def test_thebell_mna_parser_fails_closed_on_ambiguous_block(self) -> None:
+        html = """
+        <dl>
+          <a href="/front/newsview.asp?code=0103&amp;key=202608281300000000000001">
+            <dt>첫 번째 기사</dt><dd>첫 번째 공개 요약</dd>
+          </a>
+          <a href="/front/newsview.asp?code=0103&amp;key=202608281300000000000002">
+            <dt>두 번째 기사</dt><dd>두 번째 공개 요약</dd>
+          </a>
+          <dd><span class="date">2026-08-28 13:00:00</span></dd>
+        </dl>
+        <dl>
+          <a href="/front/newsview.asp?code=0103&amp;key=not-a-publisher-key">
+            <dt>올바르지 않은 key</dt><dd>공개 요약</dd>
+          </a>
+          <dd><span class="date">2026-08-28 13:10:00</span></dd>
+        </dl>
+        """
+
+        items = _parse_thebell_mna(
+            html,
+            "https://www.thebell.co.kr/front/newslist.asp?code=0103",
+        )
+
+        self.assertEqual(items, [])
+
+    def test_thebell_mna_direct_client_dispatches_and_honors_limit(self) -> None:
+        html = """
+        <dl>
+          <a href="/front/newsview.asp?code=0103&amp;key=202608280900000000000001">
+            <dt>첫 번째 M&amp;A 기사</dt><dd>첫 번째 공개 요약</dd>
+          </a>
+          <dd><span class="date">2026-08-28 09:00:00</span></dd>
+        </dl>
+        <dl>
+          <a href="/front/newsview.asp?code=0103&amp;key=202608281000000000000002">
+            <dt>두 번째 M&amp;A 기사</dt><dd>두 번째 공개 요약</dd>
+          </a>
+          <dd><span class="date">2026-08-28 10:00:00</span></dd>
+        </dl>
+        """
+        config = {
+            "url": "https://www.thebell.co.kr/front/newslist.asp?code=0103",
+            "type": "thebell_mna",
+            "max_items": 1,
+        }
+        with patch("newsclipper.sources.direct._fetch_text", return_value=html):
+            items = DirectSourceClient().fetch(config)
+
+        self.assertEqual([item.title for item in items], ["첫 번째 M&A 기사"])
+
+    def test_thebell_mna_direct_source_config_is_enabled_for_catchup(self) -> None:
+        config_path = Path(__file__).resolve().parents[1] / "config" / "sources.json"
+        payload = json.loads(config_path.read_text(encoding="utf-8"))
+        source = next(
+            row
+            for row in payload["direct_sources"]
+            if row["name"] == "thebell_mna"
+        )
+
+        self.assertEqual(
+            source["url"],
+            "https://www.thebell.co.kr/front/newslist.asp?code=0103",
+        )
+        self.assertEqual(source["type"], "thebell_mna")
+        self.assertTrue(source["enabled"])
+        self.assertEqual(source["max_items"], 20)
+        self.assertTrue(source["catchup_enabled"])
 
 
 if __name__ == "__main__":

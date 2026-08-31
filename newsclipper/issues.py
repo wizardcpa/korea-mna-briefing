@@ -364,6 +364,11 @@ GENERIC_COMPANY_TOKENS = {
     "바이오",
     "직업",
     "대상기간",
+    "인수자",
+    "인수자측",
+    "인수자측에",
+    "측",
+    "측에",
 }
 FUZZY_CLUSTER_STAGES = {"공정위/규제", "지배구조/승계"}
 DEAL_FUZZY_CLUSTER_STAGES = {"진행 중 딜/매각설", "확정 딜/공시", "딜 무산/후속"}
@@ -522,6 +527,11 @@ TRANSACTION_SUBJECT_STOPWORDS = {
     "체결이나",
     "거래대상회사",
     "소수지분",
+    "인수자",
+    "인수자측",
+    "인수자측에",
+    "측",
+    "측에",
 }
 FUNDING_NON_SUBJECTS = {
     "prea",
@@ -616,6 +626,11 @@ STRUCTURED_PARTY_STOPWORDS = {
     "바이오",
     "직업",
     "대상기간",
+    "인수자",
+    "인수자측",
+    "인수자측에",
+    "측",
+    "측에",
 }
 CANONICAL_ENTITY_ALIASES = {
     "sk이노베이션": (
@@ -626,6 +641,14 @@ CANONICAL_ENTITY_ALIASES = {
         "sk아이이테크놀로지",
         "sk아이이테크",
         "skiet",
+    ),
+    "에스앤아이코퍼레이션": (
+        "에스앤아이코퍼레이션",
+        "에스앤아이 코퍼레이션",
+        "s&i코퍼레이션",
+        "s&i 코퍼레이션",
+        "si코퍼레이션",
+        "si 코퍼레이션",
     ),
     "sk가스": ("sk가스", "에스케이가스"),
     "sk어드밴스드": (
@@ -1883,6 +1906,94 @@ def _target_led_signed_sale_subject(item: ClassifiedItem) -> str:
     return next(iter(candidates))
 
 
+def _postposed_control_sale_target(item: ClassifiedItem) -> str:
+    """Return a company named immediately after ``경영권 매각``.
+
+    Some target-led headlines put the transaction phrase before the company
+    (``경영권 매각 에넥스, ...``).  The general sale-process selector only
+    considers companies before the marker because bidder-led headlines are
+    otherwise ambiguous.  This compact, comma-bounded form is narrow enough to
+    recover the target without treating later prose such as ``인수자 측`` as a
+    company.
+    """
+
+    title = re.sub(r"^\s*(?:\[[^\]]+\]\s*)*", "", item.item.title).strip()
+    match = re.search(
+        r"(?:^|[,:;…])\s*경영권\s*매각\s+"
+        r"(?P<target>[가-힣A-Za-z0-9&.+㈜-]{2,40})"
+        r"(?=\s*[,，:;…]|$)",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if not match:
+        return ""
+    target = _canonical_company_name(match.group("target"))
+    if (
+        not target
+        or target in TRANSACTION_SUBJECT_STOPWORDS
+        or not _is_meaningful_company(target)
+    ):
+        return ""
+    return target
+
+
+def _explicit_postposed_control_sale_parties(
+    item: ClassifiedItem,
+) -> list[str]:
+    """Recover the target and one explicitly role-bound buyer for a sale.
+
+    Search snippets are normally excluded from durable identities because they
+    often recap unrelated deals.  Here the headline supplies a compact control-
+    sale target and the snippet must bind the buyer with an acquisition role.
+    A legal-entity-like suffix or the target name in the buyer is additionally
+    required, which prevents generic fragments such as ``인수자`` and ``측에``
+    from becoming counterparties.
+    """
+
+    target = _postposed_control_sale_target(item)
+    if not target:
+        return []
+    snippet = str(item.item.raw_snippet or "")
+    if not snippet or _normalize(target) not in _normalize(snippet):
+        return [target]
+
+    buyer_patterns = (
+        r"(?:경영권\s*)?인수(?:를)?\s+추진하는\s+"
+        r"(?P<buyer>[가-힣A-Za-z0-9&.+㈜-]{2,40}?)(?:이|가|은|는)"
+        r"(?=\s|[,，.:;])",
+        r"인수자로\s+나선\s+"
+        r"(?P<buyer>[가-힣A-Za-z0-9&.+㈜-]{2,40}?)(?:이|가|은|는)"
+        r"(?=\s|[,，.:;])",
+        r"(?:지분|경영권).{0,80}?"
+        r"(?P<buyer>[가-힣A-Za-z0-9&.+㈜-]{2,40})\s+측에\s+매각",
+    )
+    for pattern in buyer_patterns:
+        match = re.search(pattern, snippet, flags=re.IGNORECASE)
+        if not match:
+            continue
+        raw_buyer = match.group("buyer")
+        buyer = _canonical_company_name(raw_buyer)
+        strong_buyer_shape = bool(
+            re.search(
+                r"(?:조합|컨소시엄|홀딩스|파트너스|캐피탈|캐피털|"
+                r"인베스트먼트|자산운용|그룹|pe)$",
+                buyer,
+                flags=re.IGNORECASE,
+            )
+        )
+        if (
+            not buyer
+            or buyer == target
+            or buyer in GENERIC_COMPANY_TOKENS
+            or buyer in STRUCTURED_PARTY_STOPWORDS
+            or not _is_meaningful_company(buyer)
+            or not (buyer.startswith(target) or strong_buyer_shape)
+        ):
+            continue
+        return [target, buyer]
+    return [target]
+
+
 def _precontract_sale_target(item: ClassifiedItem) -> str:
     title = item.item.title
     normalized_title = _normalize(title)
@@ -1891,6 +2002,10 @@ def _precontract_sale_target(item: ClassifiedItem) -> str:
         deal_status=item.deal_status,
     ):
         return ""
+
+    postposed_target = _postposed_control_sale_target(item)
+    if postposed_target:
+        return postposed_target
 
     structured_targets = _structured_transaction_targets(item)
     if len(structured_targets) == 1:
@@ -5269,11 +5384,13 @@ def _canonical_entities(item: ClassifiedItem, normalized: str) -> list[str]:
     found: list[str] = []
     seen: set[str] = set()
     normalized_title = _normalize(item.item.title)
+    explicit_control_sale_entities = _explicit_postposed_control_sale_parties(item)
     structured_entities = {
         value
         for party in _structured_party_values(item)
         if (value := _canonical_structured_party_name(party))
     }
+    structured_entities.update(explicit_control_sale_entities)
     restrict_to_current_headline = _is_precontract_sale_process(
         normalized_title,
         deal_status=item.deal_status,
@@ -5285,6 +5402,12 @@ def _canonical_entities(item: ClassifiedItem, normalized: str) -> list[str]:
         raw_searchable = (
             item.item.title + " " + " ".join(sorted(structured_entities))
         )
+
+    for value in explicit_control_sale_entities:
+        entity_id = _entity_registry().entity_id(value)
+        if value and entity_id not in seen:
+            found.append(value)
+            seen.add(entity_id)
 
     for identity in _entity_registry().identities():
         if any(
@@ -5785,12 +5908,36 @@ def _is_sk_innovation_skiet_merger_issue(
     *,
     item: ClassifiedItem | None = None,
 ) -> bool:
-    has_parent = "sk이노베이션" in normalized or "sk이노" in normalized
+    identity_evidence = normalized
+    transaction_type = ""
+    if item is not None and item.item.origin != "dart":
+        # A search snippet can mention the SK Innovation-SKIET merger only as
+        # background for another current event.  Durable news aliases must be
+        # supported by the headline or explicit transaction-party metadata.
+        transaction_type = str(
+            item.item.metadata.get("transaction_type") or ""
+        ).strip().lower()
+        identity_evidence = _normalize(
+            " ".join(
+                [
+                    item.item.title,
+                    *(_structured_party_values(item)),
+                    transaction_type,
+                ]
+            )
+        )
+
+    has_parent = (
+        "sk이노베이션" in identity_evidence
+        or "sk이노" in identity_evidence
+    )
     has_target = any(
-        term in normalized
+        term in identity_evidence
         for term in ("skiet", "sk아이이테크놀로지", "sk아이이테크")
     )
-    if has_parent and has_target and "합병" in normalized:
+    if has_parent and has_target and (
+        "합병" in identity_evidence or transaction_type == "merger"
+    ):
         return True
     if item is None or item.item.origin != "dart":
         return False

@@ -140,6 +140,35 @@ class August26DomesticRecallTest(unittest.TestCase):
             event_id,
         )
 
+    def test_sk_pic_global_background_skiet_merger_does_not_reuse_alias(self) -> None:
+        skiet_merger = _classified(
+            "SK이노베이션, SKIET 흡수합병 결정…재무 리스크 해소",
+            url="https://example.co.kr/sk-merger-current",
+            metadata={"companies": ["SK이노베이션", "SKIET"]},
+        )
+        sk_pic_global = _classified(
+            "'매각 막히고 자금 조달 한계'…SK피아이씨글로벌, 모회사 SKC에 합병되나",
+            url="https://example.co.kr/sk-pic-global",
+            raw_snippet=(
+                "SK아이이테크놀로지가 모회사 SK이노베이션에 흡수합병된 "
+                "사례와 유사하다는 관측이 나온다."
+            ),
+            metadata={"companies": ["SK피아이씨글로벌", "SKC"]},
+        )
+
+        clusters = cluster_items([skiet_merger, sk_pic_global])
+
+        self.assertEqual(len(clusters), 2)
+        skiet_event_id = "event:alias:sk이노베이션skiet합병|merger"
+        self.assertIn(skiet_event_id, {history_event_id(cluster) for cluster in clusters})
+        sk_pic_cluster = next(
+            cluster
+            for cluster in clusters
+            if any(item.item.url == sk_pic_global.item.url for item in cluster.items)
+        )
+        self.assertNotEqual(history_event_id(sk_pic_cluster), skiet_event_id)
+        self.assertEqual(len(sk_pic_cluster.items), 1)
+
     def test_dart_backed_merger_is_not_held_only_for_article_fallback(self) -> None:
         article = _classified(
             "한빛산업, 자회사 한빛소재 흡수합병 결정",

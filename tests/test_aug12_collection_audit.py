@@ -10,8 +10,10 @@ from unittest.mock import Mock, patch
 from newsclipper.models import Briefing, NewsItem
 from newsclipper.pipeline import (
     _attach_collection_provenance,
-    _safe_error_message,
+    _collection_lookback_cutoff,
+    _collection_pass_union,
     _collection_watermark,
+    _safe_error_message,
     _wait_for_naver_catchup_window,
     collect_live_items,
     run_pipeline,
@@ -20,6 +22,14 @@ from newsclipper.renderers import render_json, render_telegram
 
 
 class Aug12CollectionAuditTest(unittest.TestCase):
+    def test_collection_lookback_has_twenty_minute_overlap(self) -> None:
+        started = datetime(2026, 8, 31, 23, 10, tzinfo=timezone.utc)
+
+        self.assertEqual(
+            _collection_lookback_cutoff(started, 24),
+            started - timedelta(hours=24, minutes=20),
+        )
+
     def test_collection_watermark_uses_catchup_start_not_pass_completion(self) -> None:
         started = datetime(2026, 8, 11, 23, 10, tzinfo=timezone.utc)
         completed = started + timedelta(seconds=25)
@@ -38,6 +48,56 @@ class Aug12CollectionAuditTest(unittest.TestCase):
                 fallback=completed,
             ),
             started,
+        )
+
+    def test_collection_watermark_uses_earliest_successful_catchup_source(self) -> None:
+        fallback = datetime(2026, 8, 31, 23, 12, tzinfo=timezone.utc)
+        direct_started = fallback - timedelta(minutes=2)
+        naver_started = fallback - timedelta(minutes=1)
+
+        self.assertEqual(
+            _collection_watermark(
+                {
+                    "direct": {
+                        "passes": {
+                            "catchup": {
+                                "status": "partial_failure",
+                                "started_at": direct_started.isoformat(),
+                            }
+                        }
+                    },
+                    "naver": {
+                        "passes": {
+                            "catchup": {
+                                "status": "ok",
+                                "started_at": naver_started.isoformat(),
+                            }
+                        }
+                    },
+                },
+                fallback=fallback,
+            ),
+            direct_started,
+        )
+
+    def test_collection_watermark_ignores_fully_failed_direct_catchup(self) -> None:
+        fallback = datetime(2026, 8, 31, 23, 12, tzinfo=timezone.utc)
+
+        self.assertEqual(
+            _collection_watermark(
+                {
+                    "direct": {
+                        "passes": {
+                            "catchup": {
+                                "status": "failed",
+                                "started_at": (fallback - timedelta(minutes=2)).isoformat(),
+                            }
+                        }
+                    }
+                },
+                fallback=fallback,
+            ),
+            fallback,
         )
 
     def test_public_header_uses_collection_cutoff_without_redefining_generated_at(self) -> None:
@@ -164,6 +224,71 @@ class Aug12CollectionAuditTest(unittest.TestCase):
             self.assertIn("started_at", pass_status)
             self.assertIn("completed_at", pass_status)
             self.assertLessEqual(pass_status["started_at"], pass_status["completed_at"])
+
+    def test_opted_in_direct_source_is_polled_again_at_catchup_boundary(self) -> None:
+        late_article = NewsItem(
+            title="넥스플렉스 매각 본입찰 마감",
+            url="https://www.thebell.co.kr/front/newsview.asp?key=late",
+            source="thebell.co.kr",
+            origin="direct",
+        )
+        direct = Mock()
+        direct.fetch.side_effect = [[], [late_article]]
+        naver = Mock()
+        naver.configured = False
+        dart = Mock()
+        dart.configured = False
+        source_config = {
+            "name": "thebell_mna",
+            "type": "thebell_mna",
+            "url": "https://www.thebell.co.kr/front/newslist.asp?code=0103",
+            "catchup_enabled": True,
+        }
+
+        with patch.dict(
+            "os.environ",
+            {"NAVER_CATCHUP_NOT_BEFORE_KST": ""},
+            clear=False,
+        ), patch("newsclipper.pipeline.NaverNewsClient", return_value=naver), patch(
+            "newsclipper.pipeline.DirectSourceClient", return_value=direct
+        ), patch("newsclipper.pipeline.DartClient", return_value=dart):
+            statuses: dict[str, dict] = {}
+            items = collect_live_items(
+                {"naver_queries": [], "naver_catchup_queries": []},
+                {"direct_sources": [source_config]},
+                source_statuses=statuses,
+            )
+
+        self.assertEqual(items, [late_article])
+        self.assertEqual(direct.fetch.call_count, 2)
+        self.assertEqual(
+            late_article.metadata["collection_passes"],
+            ["direct_catchup"],
+        )
+        self.assertEqual(statuses["direct"]["status"], "ok")
+        self.assertEqual(statuses["direct"]["passes"]["initial"]["item_count"], 0)
+        self.assertEqual(statuses["direct"]["passes"]["catchup"]["item_count"], 1)
+
+    def test_collection_pass_union_orders_portal_and_direct_passes(self) -> None:
+        item = NewsItem(
+            title="기사",
+            url="https://example.com/article",
+            source="example.com",
+            metadata={
+                "collection_passes": [
+                    "dart",
+                    "direct_catchup",
+                    "catchup",
+                    "direct_initial",
+                    "initial",
+                ]
+            },
+        )
+
+        self.assertEqual(
+            _collection_pass_union([item]),
+            ["initial", "direct_initial", "catchup", "direct_catchup", "dart"],
+        )
 
     def test_duplicate_article_keeps_all_query_and_pass_provenance(self) -> None:
         initial = NewsItem(

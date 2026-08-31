@@ -65,6 +65,7 @@ from newsclipper.taxonomy import (
 
 KST = timezone(timedelta(hours=9))
 GOVERNANCE_ANALYSIS_RECOVERY_HOURS = 72
+COLLECTION_LOOKBACK_OVERLAP_MINUTES = 20
 
 _CANONICAL_TITLE_ACTION_RE = re.compile(
     r"(?:경영권|최대주주|지분|주식|사업(?:부문|부)?|영업부문)?\s*"
@@ -148,7 +149,12 @@ def run_pipeline(
     # extend the upper edge by a few minutes; moving the lower edge with it
     # would silently discard otherwise valid articles from the beginning of
     # the requested lookback window.
-    cutoff = collection_started_at - timedelta(hours=since_hours)
+    cutoff = _collection_lookback_cutoff(collection_started_at, since_hours)
+    source_statuses["collection_window"] = {
+        "requested_lookback_hours": since_hours,
+        "overlap_minutes": COLLECTION_LOOKBACK_OVERLAP_MINUTES,
+        "lower_bound": cutoff.isoformat(),
+    }
     standard_recent_items = [
         item for item in raw_items if _is_recent_item(item, cutoff)
     ]
@@ -216,8 +222,12 @@ def run_pipeline(
         supporting_dart_equity_merges
     )
     preflight_diagnostics["delivery_card_count"] = len(delivery_clusters)
+    preflight_diagnostics["delivery_candidate_section_counts"] = (
+        _cluster_section_counts(delivery_clusters)
+    )
     telegram_delivery_clusters = filter_telegram_delivery_clusters(
-        delivery_clusters
+        delivery_clusters,
+        retain_unresolved_for_review=True,
     )
     preflight_diagnostics["telegram_eligible_card_count"] = len(
         telegram_delivery_clusters
@@ -294,14 +304,36 @@ def run_pipeline(
     preflight_diagnostics["quality_gate_review_count"] = len(
         quality_gate_result.review_entries
     )
+    quality_reason_counts: dict[str, int] = {}
+    for entry in quality_gate_result.review_entries:
+        for reason_code in entry.reason_codes:
+            quality_reason_counts[reason_code] = (
+                quality_reason_counts.get(reason_code, 0) + 1
+            )
+    preflight_diagnostics["quality_gate_reason_counts"] = dict(
+        sorted(quality_reason_counts.items())
+    )
     preflight_diagnostics["quality_gate_public_count"] = len(
         quality_gate_result.public_event_ids
+    )
+    preflight_diagnostics["quality_public_section_counts"] = (
+        _cluster_section_counts(quality_public_clusters)
     )
     preflight_diagnostics["quality_gate_semantic_duplicate_group_count"] = len(
         quality_gate_result.duplicate_groups
     )
     preflight_diagnostics["telegram_delivery_selected_count"] = len(
         display_event_ids
+    )
+    selected_ids = set(display_event_ids)
+    preflight_diagnostics["telegram_selected_section_counts"] = (
+        _cluster_section_counts(
+            [
+                cluster
+                for cluster in quality_public_clusters
+                if history_event_id(cluster) in selected_ids
+            ]
+        )
     )
     preflight_diagnostics["telegram_section_policy_excluded_count"] = (
         len(quality_gate_result.public_event_ids) - len(display_event_ids)
@@ -758,25 +790,40 @@ def _collection_watermark(
     *,
     fallback: datetime,
 ) -> datetime:
-    naver = source_statuses.get("naver")
-    if not isinstance(naver, dict):
-        return fallback
-    passes = naver.get("passes")
-    if not isinstance(passes, dict):
-        return fallback
-    catchup = passes.get("catchup")
-    if not isinstance(catchup, dict):
-        return fallback
-    raw_started = catchup.get("started_at")
-    if not isinstance(raw_started, str) or not raw_started.strip():
-        return fallback
-    try:
-        parsed = datetime.fromisoformat(raw_started)
-    except ValueError:
-        return fallback
-    if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
+    candidates: list[datetime] = []
+    for source_name in ("naver", "direct"):
+        source_status = source_statuses.get(source_name)
+        if not isinstance(source_status, dict):
+            continue
+        passes = source_status.get("passes")
+        if not isinstance(passes, dict):
+            continue
+        catchup = passes.get("catchup")
+        if not isinstance(catchup, dict) or catchup.get("status") == "failed":
+            continue
+        raw_started = catchup.get("started_at")
+        if not isinstance(raw_started, str) or not raw_started.strip():
+            continue
+        try:
+            parsed = datetime.fromisoformat(raw_started)
+        except ValueError:
+            continue
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        candidates.append(parsed.astimezone(timezone.utc))
+    return min(candidates) if candidates else fallback
+
+
+def _collection_lookback_cutoff(
+    collection_started_at: datetime,
+    since_hours: int,
+) -> datetime:
+    """Keep a small overlap so adjacent scheduled runs cannot leave a gap."""
+
+    return collection_started_at - timedelta(
+        hours=since_hours,
+        minutes=COLLECTION_LOOKBACK_OVERLAP_MINUTES,
+    )
 
 
 def collect_live_items(
@@ -801,23 +848,20 @@ def collect_live_items(
         naver_passes["initial"] = initial_status
 
     direct = DirectSourceClient()
-    for source_config in sources.get("direct_sources", []):
-        if not source_config.get("enabled", True):
-            continue
-        try:
-            items.extend(direct.fetch(source_config))
-        except Exception as exc:
-            items.append(
-                NewsItem(
-                    title=f"직접 소스 수집 실패: {source_config.get('label') or source_config.get('name')}",
-                    url=str(source_config.get("url") or ""),
-                    source="system",
-                    published_at=datetime.now(timezone.utc),
-                    raw_snippet=str(exc),
-                    origin="system_error",
-                    metadata={"direct_source": source_config.get("name", "")},
-                )
-            )
+    direct_configs = [
+        config
+        for config in sources.get("direct_sources", [])
+        if config.get("enabled", True)
+    ]
+    direct_passes: dict[str, dict] = {}
+    if direct_configs:
+        direct_items, direct_status = _fetch_direct_pass(
+            direct,
+            direct_configs,
+            pass_name="initial",
+        )
+        items.extend(direct_items)
+        direct_passes["initial"] = direct_status
 
     dart = DartClient()
     if dart.configured:
@@ -879,18 +923,35 @@ def collect_live_items(
     elif source_statuses is not None:
         source_statuses["dart"] = {"status": "not_configured", "count": 0}
 
-    # Run a small high-signal pass after direct-source and DART enrichment.  It
-    # catches articles published during a several-minute pipeline run without
-    # paying the API cost of repeating the entire broad query set.
-    if naver.configured:
+    # Run high-signal catch-up passes after direct-source and DART enrichment.
+    # Specialist sources that opt in are polled again at the same boundary as
+    # Naver so an 08:08 listing is not permanently missed by an earlier direct
+    # pass.  The broad Naver query set is still not repeated.
+    direct_catchup_configs = [
+        config
+        for config in direct_configs
+        if config.get("catchup_enabled") is True
+    ]
+    catchup_gate: dict[str, object] | None = None
+    if naver.configured or direct_catchup_configs:
         catchup_gate = _wait_for_naver_catchup_window()
+    if direct_catchup_configs:
+        direct_items, direct_status = _fetch_direct_pass(
+            direct,
+            direct_catchup_configs,
+            pass_name="catchup",
+        )
+        direct_status["not_before_gate"] = catchup_gate or {}
+        items.extend(direct_items)
+        direct_passes["catchup"] = direct_status
+    if naver.configured:
         catchup_items, catchup_status = _fetch_naver_pass(
             naver,
             queries.get("naver_catchup_queries", []),
             max_per_query=max_per_query,
             pass_name="catchup",
         )
-        catchup_status["not_before_gate"] = catchup_gate
+        catchup_status["not_before_gate"] = catchup_gate or {}
         items.extend(catchup_items)
         naver_passes["catchup"] = catchup_status
 
@@ -919,7 +980,145 @@ def collect_live_items(
                 "failed_query_count": failed_query_count,
                 "passes": naver_passes,
             }
+        if direct_configs:
+            failed_source_count = sum(
+                int(status.get("failed_source_count", 0))
+                for status in direct_passes.values()
+            )
+            attempted_source_count = sum(
+                int(status.get("source_count", 0))
+                for status in direct_passes.values()
+            )
+            if attempted_source_count and failed_source_count == attempted_source_count:
+                direct_overall_status = "failed"
+            elif failed_source_count:
+                direct_overall_status = "partial_failure"
+            else:
+                direct_overall_status = "ok"
+            source_statuses["direct"] = {
+                "status": direct_overall_status,
+                "count": sum(
+                    int(status.get("item_count", 0))
+                    for status in direct_passes.values()
+                ),
+                "failed_source_count": failed_source_count,
+                "passes": direct_passes,
+            }
+        source_statuses["specialized_watchlist"] = (
+            _specialized_watchlist_coverage(
+                items,
+                sources.get("specialized_watchlist_domains", []),
+            )
+        )
     return items
+
+
+def _fetch_direct_pass(
+    client: DirectSourceClient,
+    source_configs: list[dict],
+    *,
+    pass_name: str,
+) -> tuple[list[NewsItem], dict[str, object]]:
+    started_at = datetime.now(timezone.utc)
+    items: list[NewsItem] = []
+    failures: list[dict[str, str]] = []
+    source_counts: dict[str, int] = {}
+    for source_config in source_configs:
+        source_name = str(
+            source_config.get("name")
+            or source_config.get("label")
+            or source_config.get("url")
+            or "unknown"
+        )
+        try:
+            fetched = client.fetch(source_config)
+            for item in fetched:
+                item.metadata.setdefault("direct_source", source_name)
+                _append_metadata_value(
+                    item,
+                    "collection_passes",
+                    f"direct_{pass_name}",
+                )
+            items.extend(fetched)
+            source_counts[source_name] = len(fetched)
+        except Exception as exc:
+            safe_error = _safe_error_message(exc)
+            failures.append({"source": source_name, "error": safe_error})
+            items.append(
+                NewsItem(
+                    title=f"직접 소스 수집 실패: {source_name}",
+                    url=str(source_config.get("url") or ""),
+                    source="system",
+                    published_at=datetime.now(timezone.utc),
+                    raw_snippet=safe_error,
+                    origin="system_error",
+                    metadata={
+                        "direct_source": source_name,
+                        "collection_passes": [f"direct_{pass_name}"],
+                    },
+                )
+            )
+    completed_at = datetime.now(timezone.utc)
+    if failures and len(failures) == len(source_configs):
+        pass_status = "failed"
+    elif failures:
+        pass_status = "partial_failure"
+    else:
+        pass_status = "ok"
+    return items, {
+        "status": pass_status,
+        "started_at": started_at.isoformat(),
+        "completed_at": completed_at.isoformat(),
+        "source_count": len(source_configs),
+        "source_item_counts": source_counts,
+        "item_count": sum(item.origin != "system_error" for item in items),
+        "failed_source_count": len(failures),
+        "failures": failures,
+    }
+
+
+def _specialized_watchlist_coverage(
+    items: list[NewsItem],
+    domain_values: list[str] | tuple[str, ...],
+) -> dict[str, object]:
+    """Audit specialist-source discovery without treating zero as failure.
+
+    A quiet publication day and a portal-indexing miss both produce zero
+    articles.  Recording the per-domain unique URL counts makes that ambiguity
+    visible to the next review without fabricating a collection error or
+    scraping unstable/paywalled pages directly.
+    """
+
+    domains = list(
+        dict.fromkeys(
+            str(value).strip().lower().removeprefix("www.")
+            for value in domain_values
+            if str(value).strip()
+        )
+    )
+    urls_by_domain: dict[str, set[str]] = {domain: set() for domain in domains}
+    for item in items:
+        if item.origin == "system_error":
+            continue
+        source = str(item.source or "").strip().lower().removeprefix("www.")
+        for domain in domains:
+            if source == domain or source.endswith(f".{domain}"):
+                urls_by_domain[domain].add(
+                    canonical_article_url_key(item.url) or item.url
+                )
+                break
+    domain_counts = {
+        domain: len(urls_by_domain[domain])
+        for domain in domains
+    }
+    return {
+        "status": "observed",
+        "domain_counts": domain_counts,
+        "unique_item_count": sum(domain_counts.values()),
+        "domains_without_results": [
+            domain for domain, count in domain_counts.items() if count == 0
+        ],
+    }
 
 
 def _wait_for_naver_catchup_window(
@@ -1058,6 +1257,18 @@ def _attach_collection_provenance(items: list[NewsItem]) -> None:
 
     groups: dict[str, list[NewsItem]] = {}
     for index, item in enumerate(items):
+        if item.origin == "naver_news":
+            if item.published_at is not None:
+                item.metadata.setdefault(
+                    "search_published_at",
+                    item.published_at.isoformat(),
+                )
+            publisher_url_date = safe_article_url_date(item.url)
+            if publisher_url_date is not None:
+                item.metadata.setdefault(
+                    "publisher_url_date",
+                    publisher_url_date.isoformat(),
+                )
         query = str(item.metadata.get("query") or "").strip()
         if query:
             _append_metadata_value(item, "query_provenance", query)
@@ -1086,6 +1297,14 @@ def _attach_collection_provenance(items: list[NewsItem]) -> None:
                 member.metadata["query_provenance"] = list(queries)
             if passes:
                 member.metadata["collection_passes"] = list(passes)
+
+
+def _cluster_section_counts(clusters: list[IssueCluster]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for cluster in clusters:
+        section = display_cluster_section(cluster)
+        counts[section] = counts.get(section, 0) + 1
+    return dict(sorted(counts.items()))
 
 
 def _coalesce_recent_canonical_items(
@@ -1278,7 +1497,14 @@ def _metadata_union(members: list[NewsItem], key: str) -> list[str]:
 
 
 def _collection_pass_union(members: list[NewsItem]) -> list[str]:
-    order = {"initial": 0, "catchup": 1, "direct": 2, "dart": 3}
+    order = {
+        "initial": 0,
+        "direct_initial": 1,
+        "catchup": 2,
+        "direct_catchup": 3,
+        "direct": 4,
+        "dart": 5,
+    }
     return sorted(
         {
             value

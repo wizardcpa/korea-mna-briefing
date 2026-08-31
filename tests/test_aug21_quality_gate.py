@@ -882,7 +882,7 @@ class Aug21QualityGateTest(unittest.TestCase):
             briefing.source_statuses["preflight"]["telegram_eligible_card_count"],
         )
 
-    def test_dual_clock_quarantines_sixteen_day_gap_but_not_six_day_gap(self) -> None:
+    def test_dual_clock_separates_hard_stale_and_republication_gaps(self) -> None:
         stale = _dual_clock_evidence(
             "https://www.thebell.co.kr/free/content/ArticleView.asp?key=202608051333145880101480",
             datetime(2026, 8, 21, 0, 5, tzinfo=UTC),
@@ -921,8 +921,19 @@ class Aug21QualityGateTest(unittest.TestCase):
                 [stale_item, valid_item],
                 selected_event_ids=["event:deal:fiveguys", "event:deal:brick"],
             )
-        self.assertEqual(result.public_event_ids, ["event:deal:brick"])
-        self.assertEqual(result.review_entries[0].reason_codes, ["stale_dual_clock_conflict"])
+        self.assertEqual(result.public_event_ids, [])
+        reasons_by_event = {
+            entry.event_id: entry.reason_codes
+            for entry in result.review_entries
+        }
+        self.assertEqual(
+            reasons_by_event["event:deal:fiveguys"],
+            ["stale_dual_clock_conflict"],
+        )
+        self.assertEqual(
+            reasons_by_event["event:deal:brick"],
+            ["stale_republication_clock"],
+        )
 
     def test_opaque_article_number_is_not_interpreted_as_a_date(self) -> None:
         self.assertIsNone(safe_article_url_date("https://example.com/article/20080508"))

@@ -1874,13 +1874,17 @@ def _updated_cluster_exposes_material_delta(
 
 def filter_telegram_delivery_clusters(
     clusters: list[IssueCluster],
+    *,
+    retain_unresolved_for_review: bool = False,
 ) -> list[IssueCluster]:
     """Apply reader-facing eligibility before event-history evaluation.
 
     Korea-linked transactions retain the full briefing coverage. Purely
     foreign transactions are shown only when a current headline states a
-    material value, and unresolved M&A geography is not guessed as domestic.
-    The input list remains the audit source used by JSON/HTML.
+    material value.  Callers running the pre-send quality gate can explicitly
+    retain unresolved M&A geography so it is quarantined with an auditable
+    reason; renderer-only callers keep the fail-closed public default.  The
+    input list remains the audit source used by JSON/HTML.
     """
 
     retained_ids: set[int] = set()
@@ -1907,6 +1911,8 @@ def filter_telegram_delivery_clusters(
 
         geography = _telegram_best_fit_geography(cluster)
         if geography == GEO_UNKNOWN and event_type == EVENT_MNA:
+            if retain_unresolved_for_review:
+                retained_ids.add(id(cluster))
             continue
         if geography != GEO_FOREIGN:
             retained_ids.add(id(cluster))
