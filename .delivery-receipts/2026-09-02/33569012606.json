@@ -1,0 +1,194 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-09-02:33569012606",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-09-02",
+  "generated_at": "2026-09-01T23:13:15.846480+00:00",
+  "sent_at": "2026-09-01T23:13:51+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "33569012606",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "e7ad6af4a1152e7c2660259103c8ff81f8a144b8",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/33569012606"
+  },
+  "artifact": {
+    "name": "ma-briefing-33569012606",
+    "telegram_path": "2026-09-02/telegram.txt",
+    "briefing_json_path": "2026-09-02/briefing.json"
+  },
+  "source_message": {
+    "sha256": "7013eb588b64caf40f2cd3f46a4fd017d81aa9761fd7d76a2e37e2654eb702cf",
+    "utf8_bytes": 7120,
+    "visible_utf16_length": 1992
+  },
+  "briefing": {
+    "card_count": 19,
+    "event_ids": [
+      "event:alias:삼성바이오폴리펩타이드|acquisition",
+      "event:deal:kg그룹|케이카|acquisition",
+      "event:ownership-transfer:sk오션플랜트",
+      "event:deal:원포유|태광이노텍|acquisition",
+      "event:deal:cdmo기업|삼성바이오로직스|acquisition",
+      "event:deal:snt로보틱스|snt모티브|merger",
+      "event:ownership-transfer:미디어젠",
+      "event:ownership-transfer:이미지소재사업부문",
+      "event:ownership-transfer:롯데쇼핑",
+      "event:deal:신라명과|우진아이엔에스|acquisition",
+      "event:deal:신한금융|신한서부티엔디리츠|acquisition",
+      "event:deal:아시아경제|제이에이치스포츠매니지먼트|acquisition",
+      "event:deal:디에스피코퍼레이션외1인|이엠앤아이|acquisition",
+      "event:deal:bgf에코머티리얼즈|비지에프에코솔루션|merger",
+      "event:deal:kai|한화그룹|strategic-stake",
+      "event:funding:에어빌리티:round:series-a",
+      "event:funding:튜링:round:series-b",
+      "event:funding:에이블랩스:round:series-a",
+      "event:alias:자본시장법개정:의무공개매수|legal-reform"
+    ],
+    "delivered_event_facts": {
+      "event:alias:삼성바이오폴리펩타이드|acquisition": [
+        "party:삼성바이오로직스",
+        "price:2.7조원",
+        "stage:confirmed",
+        "status:tender-offer"
+      ],
+      "event:deal:kg그룹|케이카|acquisition": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:ownership-transfer:sk오션플랜트": [
+        "party:sk에코플랜트",
+        "price:4100억원",
+        "stage:confirmed",
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "event:deal:원포유|태광이노텍|acquisition": [
+        "deal-field:closing-date:befb97cd8878f4b7a375",
+        "deal-field:holding-ratio:ade516f85ff9f88e2ed3",
+        "deal-field:share-count:9d01d9d529444d60ee22",
+        "deal-field:target:0f8443543e915811e94d",
+        "deal-field:transaction-amount:edcf7c3fb177517711f4",
+        "deal-field:transaction-value:edcf7c3fb177517711f4",
+        "filing:share-acquisition",
+        "party:원포유",
+        "party:태광이노텍",
+        "price:59억원",
+        "stage:confirmed"
+      ],
+      "event:deal:cdmo기업|삼성바이오로직스|acquisition": [
+        "price:2.7조원",
+        "stage:confirmed"
+      ],
+      "event:deal:snt로보틱스|snt모티브|merger": [
+        "deal-field:effective-date:d658e2a3b5597fab6e1c",
+        "deal-field:target:c13e9324c773361497a0",
+        "filing:merger-decision",
+        "party:snt로보틱스",
+        "party:snt모티브",
+        "party:일자",
+        "stage:confirmed"
+      ],
+      "event:ownership-transfer:미디어젠": [
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:이미지소재사업부문": [
+        "control:business_transfer",
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:롯데쇼핑": [
+        "control:non_control",
+        "party:신동빈",
+        "stage:ongoing"
+      ],
+      "event:deal:신라명과|우진아이엔에스|acquisition": [
+        "filing:share-disposal",
+        "party:신라명과",
+        "party:우진아이엔에스",
+        "stage:confirmed"
+      ],
+      "event:deal:신한금융|신한서부티엔디리츠|acquisition": [
+        "deal-field:holding-ratio:9bbbac51ff6a2d79eba4",
+        "deal-field:transaction-amount:6feade64ad067e0503a0",
+        "deal-field:transaction-value:6feade64ad067e0503a0",
+        "filing:share-acquisition",
+        "party:신한서부티엔디리츠",
+        "party:신한호텔마포위탁관리부동산투자회사",
+        "stage:confirmed"
+      ],
+      "event:deal:아시아경제|제이에이치스포츠매니지먼트|acquisition": [
+        "deal-field:holding-ratio:21cee27a52b79f89fa2c",
+        "deal-field:transaction-amount:94c28c63002c32c8c086",
+        "deal-field:transaction-value:3c77b2dea455fec02a7d",
+        "filing:share-acquisition",
+        "party:아시아경제",
+        "party:제이에이치스포츠매니지먼트",
+        "stage:confirmed"
+      ],
+      "event:deal:디에스피코퍼레이션외1인|이엠앤아이|acquisition": [
+        "condition:control-transfer",
+        "control:control_transfer",
+        "deal-field:payment-date:736935fa338fedcfb6b6",
+        "deal-field:transaction-amount:736935fa338fedcfb6b6",
+        "filing:share-transfer-contract",
+        "party:디에스피코퍼레이션외1인",
+        "party:신기술케이에듀조합",
+        "party:이엠앤아이",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:bgf에코머티리얼즈|비지에프에코솔루션|merger": [
+        "filing:merger-decision",
+        "party:bgf에코머티리얼즈",
+        "party:비지에프에코머티리얼즈",
+        "party:비지에프에코솔루션",
+        "party:일자",
+        "stage:confirmed"
+      ],
+      "event:deal:kai|한화그룹|strategic-stake": [
+        "control:non_control",
+        "stage:ongoing",
+        "status:observed"
+      ],
+      "event:funding:에어빌리티:round:series-a": [
+        "amount:krw:65억",
+        "round:series-a"
+      ],
+      "event:funding:튜링:round:series-b": [
+        "amount:krw:70억",
+        "round:series-b"
+      ],
+      "event:funding:에이블랩스:round:series-a": [
+        "amount:krw:121억",
+        "round:series-a"
+      ],
+      "event:alias:자본시장법개정:의무공개매수|legal-reform": [
+        "policy-status:reported",
+        "status:tender-offer"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 155,
+        "telegram_sent_at": "2026-09-01T23:13:51+00:00",
+        "sha256": "7013eb588b64caf40f2cd3f46a4fd017d81aa9761fd7d76a2e37e2654eb702cf",
+        "utf8_bytes": 7120,
+        "visible_utf16_length": 1992,
+        "text": "M&amp;A 브리핑 · 2026.09.02 08:10 기준\n\n<b>[국내 M&amp;A 핵심]</b>\n1. [업데이트·공개매수] 삼성바이오로직스, 2.7조 폴리펩타이드그룹 공개매수 착수\n- 바이오/헬스케어 | 2조 7,000억 원 | <a href=\"https://www.insight.co.kr/news/571379\">원문 보기 ↗</a>\n- 유사 보도 4건 | <a href=\"http://www.bizwnews.com/news/articleView.html?idxno=144847\">기사 1</a> · <a href=\"https://www.moneystorm.kr/news/articleView.html?idxno=6111\">기사 2</a> · <a href=\"https://www.kgnews.co.kr/news/article.html?no=909837\">기사 3</a>\n\n2. [거래 종결] KG그룹, 케이카 인수 완료…'KG모빌리티 플랫폼' 출범\n- <a href=\"https://www.edaily.co.kr/News/Read?newsId=05156166645575856&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 보기 ↗</a>\n\n<b>[국내 M&amp;A]</b>\n1. [우선협상대상자 선정] 미디어젠, KOICA 우즈베키스탄 직업훈련원 구축사업 우선협상대상자 선...\n- 콘텐츠/미디어 | <a href=\"https://www.etoday.co.kr/news/view/2620437\">원문 보기 ↗</a>\n\n2. [업데이트·계약 체결] 'SK오션플랜트' 디오션컨소시엄와 계약 체결\n- 에너지/인프라 | 거래액 4,100억 원 | 관련 SK에코플랜트, 고성군 | <a href=\"https://news.knn.co.kr/news/article/191885\">원문 보기 ↗</a>\n- 중요 후속: <a href=\"https://it.chosun.com/news/articleView.html?idxno=2023092169187\">SK에코플랜트, 4100억에 SK오션플랜트 지분 전량 매각</a> | 확정 · 거래상대방 변경 · 거래액 4,100억 원\n- 유사 보도 15건 | <a href=\"https://www.webeconomy.co.kr/news/articleView.html?idxno=2285566\">기사 1</a> · <a href=\"https://news.dealsitetv.com/articles/175437\">기사 2</a> · <a href=\"https://www.100ssd.co.kr/news/articleView.html?idxno=212393\">기사 3</a>\n\n3. [진행 중] 로터스PE, 코오롱 인조잔디·카매트 사업 인수\n- 사업 이전 검토 | 금융/핀테크 | <a href=\"https://biz.chosun.com/stock/market_trend/2026/09/01/FGXGE4OOIJFAJAYJ2WIHYPEZNQ/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 보기 ↗</a>\n\n4. [진행 중] 신동빈, 롯데쇼핑 주식 11만8180주 매각…지분율 10% 아래로\n- <a href=\"https://www.news1.kr/industry/distribution/6276702\">원문 보기 ↗</a>\n\n5. [계약 체결] 원포유, 태광이노텍 59억원에 인수…AI 검사장비 시장 진출\n- 제조/산업재 | 59억 원 | <a href=\"https://www.newspim.com/news/view/20260901001167\">원문 보기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260901600559\">공시: 타법인 주식 취득</a>\n\n6. [확정] 삼성바이오, 2.7조 CDMO기업 인수 본격화\n- 2조 7,000억 원 | <a href=\"https://biz.heraldcorp.com/article/10858574?ref=naver\">원문 보기 ↗</a>\n\n7. [합병 결정] SNT모티브, 자회사 SNT로보틱스 흡수합병… \"전사적 로봇 사업 역량 집중...\n- 관련 일자 | <a href=\"http://www.lkp.news/news/articleView.html?idxno=83531\">원문 보기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260901000005\">공시: 합병 결정</a>\n\n<b>[지분투자]</b>\n1. [업데이트·소수지분] 공정위, 한화의 KAI 지분 15.89% 취득 승인..\"경영권 지배력엔 못 미쳐\"\n- 비경영권 | 제조/산업재 | 관련 한화그룹 | <a href=\"https://kpenews.com/View.aspx?No=4208157\">원문 보기 ↗</a>\n- 중요 후속: <a href=\"https://www.newsworker.co.kr/news/articleView.html?idxno=501978\">공정위 한화 KAI 지분 취득 승인… 실질적 지배력 부인하며 본심사 제외</a> | 진행 중\n- 유사 보도 5건 | <a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202608311609567920102335\">기사 1</a> · <a href=\"https://www.sentv.co.kr/article/view/sentv202609010120\">기사 2</a> · <a href=\"http://www.press9.kr/news/articleView.html?idxno=81964\">기사 3</a>\n\n<b>[스타트업·IPO]</b>\n1. [시리즈 A] 에어빌리티, 65억원 시리즈A 유치⋯연내 대드론 AB-U10 상용화\n- 투자액 65억 원 | 관련 사제파트너스 | <a href=\"https://www.autodaily.co.kr/news/articleView.html?idxno=600074\">원문 보기 ↗</a>\n- 유사 보도 5건 | <a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=861144\">기사 1</a> · <a href=\"https://www.businesskorea.co.kr/news/articleView.html?idxno=275931\">기사 2</a> · <a href=\"https://economist.co.kr/article/view/ecn202609010014\">기사 3</a>\n\n2. [시리즈 B] 튜링, 70억원 규모 시리즈B 투자 유치\n- 테크/AI/SW | 투자액 70억 원 | <a href=\"https://www.etnews.com/20260901000440\">원문 보기 ↗</a>\n- 유사 보도 9건 | <a href=\"https://www.digitaltoday.co.kr/news/articleView.html?idxno=697063\">기사 1</a> · <a href=\"https://www.venturesquare.net/1109893/\">기사 2</a> · <a href=\"https://www.mt.co.kr/future/2026/09/01/2026090109371821925\">기사 3</a>\n\n3. [시리즈 A] 에이블랩스, 121억원 시리즈A 투자 유치…'자율실험실' 사업 본격화\n- 투자액 121억 원 | <a href=\"https://www.etnews.com/20260901000022\">원문 보기 ↗</a>\n\n<b>[지배구조·승계·제도]</b>\n1. [지배구조] 의무공개매수제도 도입 초읽기…22대 후반기 국회 자본시장 개혁 첫 주...\n- 금융/핀테크 | <a href=\"https://www.dnews.co.kr/uhtml/view.jsp?idxno=202609011426219270207\">원문 보기 ↗</a>\n\n<b>[주요 공시]</b>\n1. [업데이트·거래금액 변경] 이엠앤아이 - [기재정정]최대주주변경을수반하는주식양수도계약체결\n- 경영권 이전 | 관련 디에스피코퍼레이션외1인, 신기술케이에듀조합 | 변경: 거래금액 변경 · 거래일정 변경 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260901900389\">원문 보기 ↗</a>\n\n2. [그룹 내부 합병] BGF에코머티리얼즈 - 주요사항보고서(회사합병결정)\n- 관련 비지에프에코솔루션, 비지에프에코머티리얼즈 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260901000318\">원문 보기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260901000350\">공시: 합병 결정</a>\n\n3. [지분 매각] 우진아이엔에스 - 타법인주식및출자증권처분결정\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260901800132\">원문 보기 ↗</a>\n\n4. [업데이트·거래금액 변경] 신한서부티엔디리츠 - [기재정정]타법인주식및출자증권취득결정\n- 부동산/물류 | 관련 신한호텔마포위탁관리부동산투자회사 | 변경: 거래금액 변경 · 지분율 변경 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260901800709\">원문 보기 ↗</a>\n\n5. [업데이트·거래금액 변경] 아시아경제 - [기재정정]타법인주식및출자증권취득결정\n- 관련 제이에이치스포츠매니지먼트 | 변경: 거래금액 변경 · 지분율 변경 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260901900738\">원문 보기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
