@@ -203,7 +203,7 @@ jobs:
           --mode live
           --archive-root archive
           --since-hours auto
-          --max-per-query 50
+          --max-per-query 100
           --event-ledger .briefing-state/events-v1.json
           --delivery-receipt .delivery-receipts/${{ steps.briefing_date.outputs.date }}/${{ github.run_id }}.json
           --delivery-receipt-latest .delivery-receipts/latest.json

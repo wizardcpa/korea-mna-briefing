@@ -1081,14 +1081,14 @@ def _cluster_material_status_label(cluster: IssueCluster) -> str:
         return primary_label
     for fact, label in (
         ("status:completed", "거래 종결"),
+        ("status:failed", "무산·철회"),
+        ("status:process-delayed", "거래 일정 연기"),
         ("status:contract", "계약 체결"),
         ("status:public-sale-preparation", "공개매각 전환"),
         ("status:preferred-bidder", "우선협상대상자 선정"),
         ("status:binding-bid", "본입찰"),
         ("status:preliminary-bid", "예비입찰"),
         ("status:due-diligence", "실사 착수"),
-        ("status:process-delayed", "거래 일정 연기"),
-        ("status:failed", "무산·철회"),
     ):
         if fact in facts:
             return label
@@ -2432,6 +2432,10 @@ def _cluster_current_state_primary(
     fact_labels = (
         ("status:completed", {"거래 종결"}),
         ("status:failed", {"무산·철회"}),
+        (
+            "status:process-delayed",
+            {"거래 일정 연기", "매각 일정 연기", "협상 연장"},
+        ),
         ("status:contract", {"계약 체결"}),
         (
             "status:public-sale-preparation",
@@ -3473,8 +3477,9 @@ def _transaction_amount(item: ClassifiedItem) -> str:
     patterns = [
         KOREAN_WON_AMOUNT_PATTERN.pattern
         + r"(?:대)?(?=\s*(?:에|을|를|으로|규모|투입|투자|유치|"
-        + r"조달|(?:프리\s*)?시드|시리즈|series|인수|매각|거래|평가|"
-        + r"(?:초대형|대형)?\s*m&a|$))",
+        + r"조달|(?:프리\s*)?시드|시리즈|series|인수(?!전)|매각|거래|평가|"
+        + r"(?:초대형|대형)?\s*m&a|"
+        + r"[^,.!?…]{1,36}(?:인수(?!전)|매각|합병|양수|양도|공개매수)|$))",
         (
             r"(?<![\d,])(?P<dollar_eok>\d[\d,]*)\s*억\s*"
             r"(?P<dollar_man>\d[\d,]*)\s*만\s*달러"
@@ -3636,6 +3641,10 @@ def _amount_context_is_background_metric(
     metric_pattern = re.compile(
         r"(?:총\s*자산|자산(?!운용|신탁|관리)(?=\s|$)|자산\s*규모|"
         r"운용\s*자산|영업\s*손실|영업\s*이익|"
+        r"유상\s*증자|주주배정\s*증자|제3자배정\s*증자|유증|"
+        r"증자\s*(?:대금|규모)|자금\s*조달|조달\s*자금|조달액|"
+        r"회사채|신주\s*발행|인수\s*재원|현금(?:성\s*자산)?|"
+        r"보유\s*현금|현금\s*곳간|유동성|"
         r"순\s*손실|순\s*이익|매출(?:액)?|(?:누적|총|연간|시장|플랫폼)\s*거래액|"
         r"쏟은\s*돈|누적\s*투입(?:액|금액|자금)?|누적\s*투자(?:액|금액|자금)?|"
         r"거래\s*플랫폼|gmv|선수.{0,8}영입|초호화\s*영입|영입\s*예산|이적료)",
@@ -4089,6 +4098,23 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
         text = current_event_evidence_text(item.item).lower()
     if _sports_acquisition_approval_pending(item):
         return "인수 합의·승인 대기"
+    if (
+        re.search(r"(?:매각|인수|합병|경영권|지분|공개매수)", title)
+        and re.search(
+            r"(?:(?:계약\s*(?:기간|기한|종료일)).{0,24}"
+            r"(?:연기|미뤄|지연|순연|연장|재협의|재협상)|"
+            r"(?:계약|본계약|협상).{0,24}(?:재협의|재협상))",
+            title,
+        )
+        and not re.search(
+            r"(?:인수금융|대출|차입).{0,18}(?:계약\s*(?:기간|기한)|만기)"
+            r".{0,12}(?:연장|연기|지연)",
+            title,
+        )
+    ):
+        # ``인수 계약기간 연장`` contains the substring ``인수 계약`` but
+        # reports a current timetable change, not a newly signed SPA.
+        return "거래 일정 연기"
     if re.search(r"인수\s*협상", title):
         return "인수 협상"
     if item.item.origin == "dart" and any(

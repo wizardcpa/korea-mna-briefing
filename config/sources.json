@@ -54,7 +54,8 @@
       "url": "https://www.thebell.co.kr/front/newslist.asp?code=0103",
       "type": "thebell_mna",
       "enabled": true,
-      "max_items": 20,
+      "max_items": 60,
+      "page_count": 3,
       "catchup_enabled": true
     },
     {

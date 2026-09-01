@@ -40,6 +40,8 @@ from newsclipper.taxonomy import (
     is_named_business_transfer_transaction,
     is_non_deal_transaction_content,
     is_non_control_capital_restructuring,
+    is_active_samsung_sdi_display_stake_sale,
+    is_samsung_sdi_display_stake_sale_title,
     is_specific_ipo_event,
     is_specific_minority_equity_event,
     is_specific_startup_funding_event,
@@ -808,6 +810,17 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         event_snippet = item.raw_snippet
     if (
         item.origin != "dart"
+        and is_active_samsung_sdi_display_stake_sale(
+            item.title,
+            item.raw_snippet,
+        )
+    ):
+        # The syndicated broker headlines share a transaction-specific title
+        # identity, so a matching live-process sentence is safe even when the
+        # generic title/snippet overlap filter drops it for mentioning a JV.
+        event_snippet = item.raw_snippet
+    if (
+        item.origin != "dart"
         and _has_non_vc_funding_signal(item.raw_snippet)
         and not _has_current_transaction_outcome_headline(item.title)
     ):
@@ -998,7 +1011,7 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if _is_personal_holder_stake_sale_analysis_noise(title):
         return False
-    if _is_profile_or_post_transaction_analysis_noise(title):
+    if _is_profile_or_post_transaction_analysis_noise(title, item.raw_snippet):
         return False
     if _is_editorial_series_without_current_transaction(title):
         return False
@@ -1186,10 +1199,15 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
                 or ["거래 취소·부인"],
             )
         return "확정 딜/공시", ["공시"]
+    if is_active_samsung_sdi_display_stake_sale(title, snippet):
+        # This event already has a transaction-specific identity/geography
+        # guard. Preserve its syndicated broker headlines without weakening
+        # the general rule for research about historical ownership changes.
+        return "진행 중 딜/매각설", ["지분 매각"]
     if (
         _is_non_ma_facility_or_operator_selection(title, text)
         or _is_non_equity_debt_transaction(title)
-        or _is_profile_or_post_transaction_analysis_noise(title)
+        or _is_profile_or_post_transaction_analysis_noise(title, snippet)
         or _is_editorial_series_without_current_transaction(title)
         or _is_non_enterprise_asset_resale_headline(title)
         or _is_non_transactional_phumneunda_headline(title, text)
@@ -1310,6 +1328,9 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
 
     if _is_explicit_sale_launch_headline(title):
         return "진행 중 딜/매각설", ["매각 추진"]
+
+    if _is_contract_term_extension_headline(title):
+        return "진행 중 딜/매각설", ["계약기간 연장"]
 
     completed_tags = _confirmed_headline_transaction_tags(title)
     if completed_tags and any(
@@ -2970,11 +2991,24 @@ def _is_new_convertible_equity_investment_headline(title: str) -> bool:
     )
 
 
-def _is_profile_or_post_transaction_analysis_noise(title: str) -> bool:
+def _is_profile_or_post_transaction_analysis_noise(
+    title: str,
+    context: str = "",
+) -> bool:
     """Exclude profiles and retrospective analysis without a current event."""
 
     lowered = title.lower()
     compact = re.sub(r"\s+", " ", lowered).strip()
+
+    if (
+        is_samsung_sdi_display_stake_sale_title(title)
+        and not is_active_samsung_sdi_display_stake_sale(title, context)
+    ):
+        return True
+    if _is_new_owner_post_deal_series(title):
+        return True
+    if _is_broker_research_without_current_deal(title, context):
+        return True
 
     if re.search(r"^\s*\[\s*who\s+is\b", lowered):
         return True
@@ -3065,6 +3099,104 @@ def _is_profile_or_post_transaction_analysis_noise(title: str) -> bool:
         return True
 
     return False
+
+
+def _has_explicit_current_deal_action(title: str) -> bool:
+    """Return true only for a concrete action newly asserted by the headline.
+
+    This guard is deliberately narrower than a generic transaction-keyword
+    check. In particular, a broker can refer to an already completed
+    ``최대주주 변경`` and a follow-up can say ``인수 계약기간`` without either
+    article announcing a new ownership event.
+    """
+
+    lowered = title.lower()
+    lowered = re.sub(
+        r"(?:인수|매각|합병)\s*계약\s*(?:기간|기한)",
+        "계약기간",
+        lowered,
+    )
+    current_terms = (
+        "계약 체결",
+        "계약체결",
+        "본계약 체결",
+        "주식양수도",
+        "거래 종결",
+        "인수 완료",
+        "매각 완료",
+        "합병 완료",
+        "인수 결정",
+        "매각 결정",
+        "합병 결정",
+        "인수 추진",
+        "매각 추진",
+        "매각 착수",
+        "매각 절차 착수",
+        "매각 주관사 선정",
+        "공개매수 개시",
+        "공개매수 착수",
+        "우선협상대상자 선정",
+        "우협 선정",
+        "본입찰",
+        "예비입찰",
+        "실사 착수",
+        "우선매수권 행사",
+    )
+    return any(term in lowered for term in current_terms) or bool(
+        re.search(
+            r"(?:인수|매각|합병)\s*(?:을|를)?\s*(?:추진|착수|결정|완료)",
+            lowered,
+        )
+    )
+
+
+def _is_new_owner_post_deal_series(title: str) -> bool:
+    """Recognize ``새주인 맞은`` operating reviews as post-deal analysis."""
+
+    if not re.match(
+        r"^\s*\[\s*새\s*주인\s*맞은(?:\s+[^\]]+)?\]",
+        title,
+        flags=re.IGNORECASE,
+    ):
+        return False
+    return not _has_explicit_current_deal_action(title)
+
+
+def _is_broker_research_without_current_deal(
+    title: str,
+    context: str = "",
+) -> bool:
+    """Reject broker research that merely models an earlier ownership change."""
+
+    if is_samsung_sdi_display_stake_sale_title(title):
+        return not is_active_samsung_sdi_display_stake_sale(title, context)
+    compact = re.sub(r"\s+", " ", title.lower()).strip()
+    broker_attribution = bool(
+        re.match(
+            r"^(?:\[[^\]]*(?:리포트|종목|증권)[^\]]*\]\s*)?"
+            r"(?:[가-힣a-z0-9&.]{1,24}(?:證|증권)|증권사|증권가)"
+            r"\s*[\"'‘’“”]",
+            compact,
+            flags=re.IGNORECASE,
+        )
+    )
+    if not broker_attribution or _has_explicit_current_deal_action(title):
+        return False
+    analysis_terms = (
+        "투자의견",
+        "목표주가",
+        "목표가",
+        "매수 유지",
+        "점유율",
+        "경쟁력",
+        "실적",
+        "영업이익",
+        "주가",
+        "밸류",
+        "수혜",
+        "전망",
+    )
+    return any(term in compact for term in analysis_terms)
 
 
 def _is_editorial_series_without_current_transaction(title: str) -> bool:
@@ -3741,6 +3873,11 @@ def _confirmed_headline_transaction_tags(title: str) -> list[str]:
     if is_tentative_transaction_milestone(title):
         return []
     lowered = title.lower()
+    milestone_text = re.sub(
+        r"(?:인수|매각|합병)\s*계약\s*(?:기간|기한)",
+        "계약기간",
+        lowered,
+    )
 
     if (
         re.search(r"(?<![a-z])spa(?![a-z]).{0,8}체결", lowered)
@@ -3780,7 +3917,7 @@ def _confirmed_headline_transaction_tags(title: str) -> list[str]:
         "인수 거래 종결",
         "인수대금 완납",
     ]
-    if any(term in lowered for term in acquisition_terms):
+    if any(term in milestone_text for term in acquisition_terms):
         return ["인수"]
     if (
         "품었" in lowered
@@ -3822,6 +3959,11 @@ def _has_current_transaction_outcome_headline(title: str) -> bool:
     """Return whether a headline itself announces a current concrete event."""
 
     lowered = title.lower()
+    lowered = re.sub(
+        r"(?:인수|매각|합병)\s*계약\s*(?:기간|기한)",
+        "계약기간",
+        lowered,
+    )
     concrete_terms = [
         "경영권 인수",
         "경영권 매각",
@@ -3866,6 +4008,24 @@ def _has_current_transaction_outcome_headline(title: str) -> bool:
         "증권신고서",
     ]
     return any(term in lowered for term in concrete_terms)
+
+
+def _is_contract_term_extension_headline(title: str) -> bool:
+    """Treat an existing contract's extended term as a process update."""
+
+    compact = re.sub(r"\s+", " ", title.lower()).strip()
+    return bool(
+        re.search(
+            r"(?:(?:인수|매각|합병)\s*)?계약\s*(?:기간|기한)"
+            r".{0,18}(?:재?연장|변경|재협의)",
+            compact,
+        )
+        or re.search(
+            r"(?:재?연장|변경|재협의).{0,18}"
+            r"(?:(?:인수|매각|합병)\s*)?계약\s*(?:기간|기한)",
+            compact,
+        )
+    )
 
 
 def _is_targetless_spac_listing_noise(title: str, text: str) -> bool:

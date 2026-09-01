@@ -528,6 +528,9 @@ STOPWORDS = {
     "손잡고",
     "체결이나",
     "거래대상회사",
+    "공개매수가격대상회사",
+    "생년월또는사업자등록번호등",
+    "생년월또는법인등록번호등",
     "비고",
     "소수지분",
     "M&A",
@@ -995,6 +998,29 @@ def _infer_news_transaction_party_roles(
     if meeting_sale_target and meeting_sale_target in company_set:
         return {"target": [meeting_sale_target]}
 
+    tender_offer = re.match(
+        rf"^[\"'‘’“”]*(?P<buyer>{COMPANY_NAME})[\"'’”]?\s*[,，]\s*"
+        rf"[\"'‘’“”]*(?P<target>{COMPANY_CORE})[\"'’”]?\s+"
+        r"(?:보통주\s+|주식\s+|지분\s+)?"
+        r"(?:\d{1,3}(?:\.\d+)?\s*%\s*)?공개매수",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if tender_offer:
+        trailing = title[tender_offer.end() :]
+        is_market_reaction = bool(
+            re.match(
+                r"\s*(?:소식|보도|기대감?|영향)\s*(?:에|으로)?",
+                trailing,
+                flags=re.IGNORECASE,
+            )
+        )
+        if not is_market_reaction:
+            buyer = clean_company_candidate(tender_offer.group("buyer"))
+            target = clean_company_candidate(tender_offer.group("target"))
+            if buyer in company_set and target in company_set and buyer != target:
+                return {"buyer": [buyer], "target": [target]}
+
     acquisition = re.match(
         rf"^[\"'‘’“”]*(?P<buyer>{COMPANY_NAME})[\"'’”]?\s*[,，]\s*"
         rf"[\"'‘’“”]*(?P<target>{COMPANY_NAME})[\"'’”]?\s+품는다",
@@ -1381,6 +1407,20 @@ def _from_title(title: str) -> list[str]:
         title,
     )
     candidates: list[str] = []
+
+    # A truncated feed headline can omit the amount and ``투자 유치`` suffix
+    # while still exposing the legal investee immediately before its round:
+    # ``..., ㈜Tionlab Therapeutics Series A...``.  The legal marker plus a
+    # concrete round is strong enough to outrank prose such as ``first`` before
+    # the comma, which otherwise becomes the apparent company.
+    legal_marker_funding = re.search(
+        rf"(?:㈜|\(주\)|주식회사\s+)(?P<subject>{COMPANY_CORE})\s+"
+        r"(?:시리즈\s*[A-E]|Series\s*[A-E]|프리\s*[A-E]|Pre-?\s*[A-E]|시드)\b",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if legal_marker_funding:
+        return [legal_marker_funding.group("subject")]
 
     # Product-led funding coverage can place a database or technology list
     # before an ellipsis and the actual investee immediately after it:

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import unittest
+import urllib.parse
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
@@ -13,6 +14,7 @@ from newsclipper.sources.direct import (
     _parse_thebell_mna,
     _parse_thevc,
     _parse_venturesquare,
+    _thebell_listing_page_url,
 )
 from newsclipper.sources.naver import NaverNewsClient
 
@@ -378,6 +380,202 @@ class SourceTest(unittest.TestCase):
 
         self.assertEqual([item.title for item in items], ["첫 번째 M&A 기사"])
 
+    def test_thebell_mna_direct_client_fetches_three_pages_and_dedupes(self) -> None:
+        def card(key: str, title: str, published_at: str) -> str:
+            return f"""
+            <dl>
+              <a href="/front/newsview.asp?code=0103&amp;key={key}">
+                <dt>{title}</dt><dd>{title} 공개 요약</dd>
+              </a>
+              <dd><span class="date">{published_at}</span></dd>
+            </dl>
+            """
+
+        pages = {
+            1: card("202609010900000000000001", "1페이지 첫 기사", "2026-09-01 09:00:00")
+            + card("202609010850000000000002", "페이지 경계 중복", "2026-09-01 08:50:00"),
+            2: card("202609010850000000000002", "페이지 경계 중복", "2026-09-01 08:50:00")
+            + card("202609010840000000000003", "2페이지 새 기사", "2026-09-01 08:40:00"),
+            3: card("202609010830000000000004", "3페이지 첫 기사", "2026-09-01 08:30:00")
+            + card("202609010820000000000005", "3페이지 둘째 기사", "2026-09-01 08:20:00"),
+        }
+        requested_urls: list[str] = []
+
+        def fetch(url: str) -> str:
+            requested_urls.append(url)
+            query = urllib.parse.parse_qs(
+                urllib.parse.urlsplit(url).query,
+                keep_blank_values=True,
+            )
+            return pages[int(query["page"][0])]
+
+        config = {
+            "url": (
+                "https://www.thebell.co.kr/front/newslist.asp?"
+                "code=0103&tracking=a%20b"
+            ),
+            "type": "thebell_mna",
+            "max_items": 60,
+            "page_count": 3,
+            "sdate": "2026-09-01",
+            "np": "older/day",
+        }
+        client = DirectSourceClient()
+        with patch("newsclipper.sources.direct._fetch_text", side_effect=fetch):
+            items = client.fetch(config)
+
+        self.assertEqual(
+            [item.title for item in items],
+            [
+                "1페이지 첫 기사",
+                "페이지 경계 중복",
+                "2페이지 새 기사",
+                "3페이지 첫 기사",
+                "3페이지 둘째 기사",
+            ],
+        )
+        self.assertEqual(len(requested_urls), 3)
+        for page, requested_url in enumerate(requested_urls, start=1):
+            parsed = urllib.parse.urlsplit(requested_url)
+            query = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+            self.assertEqual(parsed.hostname, "www.thebell.co.kr")
+            self.assertEqual(query["page"], [str(page)])
+            self.assertEqual(query["Code"], ["0103"])
+            self.assertEqual(query["sdate"], ["2026-09-01"])
+            self.assertEqual(query["np"], ["older/day"])
+            self.assertEqual(query["tracking"], ["a b"])
+        self.assertEqual(
+            [item.metadata["direct_source_page"] for item in items],
+            [1, 1, 2, 3, 3],
+        )
+        self.assertEqual(
+            client.last_fetch_status,
+            {
+                "source_type": "thebell_mna",
+                "status": "ok",
+                "pages_requested": 3,
+                "pages_fetched": 3,
+                "max_items": 60,
+                "item_count": 5,
+            },
+        )
+
+        limited_config = dict(config, max_items=4)
+        limited_client = DirectSourceClient()
+        with patch("newsclipper.sources.direct._fetch_text", side_effect=fetch):
+            limited_items = limited_client.fetch(limited_config)
+        self.assertEqual(
+            [item.title for item in limited_items],
+            [
+                "1페이지 첫 기사",
+                "페이지 경계 중복",
+                "2페이지 새 기사",
+                "3페이지 첫 기사",
+            ],
+        )
+        self.assertEqual(limited_client.last_fetch_status["item_count"], 4)
+
+    def test_thebell_mna_keeps_completed_pages_on_later_page_failure(self) -> None:
+        html = """
+        <dl>
+          <a href="/front/newsview.asp?code=0103&amp;key=202609010900000000000001">
+            <dt>검증된 1페이지 기사</dt><dd>공개 요약</dd>
+          </a>
+          <dd><span class="date">2026-09-01 09:00:00</span></dd>
+        </dl>
+        """
+        config = {
+            "url": "https://www.thebell.co.kr/front/newslist.asp?code=0103",
+            "type": "thebell_mna",
+            "max_items": 60,
+            "page_count": 3,
+            "sdate": "2026-09-01",
+        }
+        client = DirectSourceClient()
+        with patch(
+            "newsclipper.sources.direct._fetch_text",
+            side_effect=[html, OSError("page 2 unavailable")],
+        ):
+            items = client.fetch(config)
+
+        self.assertEqual([item.title for item in items], ["검증된 1페이지 기사"])
+        self.assertEqual(client.last_fetch_status["status"], "partial_failure")
+        self.assertEqual(client.last_fetch_status["pages_fetched"], 1)
+        self.assertEqual(client.last_fetch_status["failed_page"], 2)
+        self.assertEqual(client.last_fetch_status["item_count"], 1)
+        self.assertEqual(items[0].metadata["direct_fetch_status"], "partial_failure")
+        self.assertEqual(items[0].metadata["direct_failed_page"], 2)
+
+        with patch("newsclipper.sources.direct._fetch_text", return_value="<html></html>"):
+            client.fetch(
+                {
+                    "url": "https://thevc.kr/",
+                    "type": "thevc",
+                    "max_items": 1,
+                }
+            )
+        self.assertEqual(client.last_fetch_status, {})
+
+        first_page_failure = DirectSourceClient()
+        with patch(
+            "newsclipper.sources.direct._fetch_text",
+            side_effect=OSError("page 1 unavailable"),
+        ):
+            with self.assertRaises(OSError):
+                first_page_failure.fetch(config)
+        self.assertEqual(first_page_failure.last_fetch_status["status"], "failed")
+        self.assertEqual(first_page_failure.last_fetch_status["pages_fetched"], 0)
+
+    def test_thebell_mna_marks_repeated_page_as_pagination_stalled(self) -> None:
+        repeated_html = """
+        <dl>
+          <a href="/front/newsview.asp?code=0103&amp;key=202609010900000000000001">
+            <dt>반복된 기사</dt><dd>공개 요약</dd>
+          </a>
+          <dd><span class="date">2026-09-01 09:00:00</span></dd>
+        </dl>
+        """
+        config = {
+            "url": "https://www.thebell.co.kr/front/newslist.asp?code=0103",
+            "type": "thebell_mna",
+            "max_items": 60,
+            "page_count": 3,
+            "sdate": "2026-09-01",
+        }
+        client = DirectSourceClient()
+        with patch(
+            "newsclipper.sources.direct._fetch_text",
+            side_effect=[repeated_html, repeated_html],
+        ) as fetch:
+            items = client.fetch(config)
+
+        self.assertEqual(fetch.call_count, 2)
+        self.assertEqual([item.title for item in items], ["반복된 기사"])
+        self.assertEqual(client.last_fetch_status["status"], "partial_failure")
+        self.assertEqual(
+            client.last_fetch_status["reason"],
+            "pagination_stalled",
+        )
+        self.assertEqual(client.last_fetch_status["stalled_page"], 2)
+        self.assertEqual(
+            items[0].metadata["direct_pagination_status"],
+            "pagination_stalled",
+        )
+
+    def test_thebell_listing_page_url_rejects_unsafe_targets(self) -> None:
+        with self.assertRaises(ValueError):
+            _thebell_listing_page_url(
+                "https://example.com/front/newslist.asp?code=0103",
+                page=1,
+                sdate="2026-09-01",
+            )
+        with self.assertRaises(ValueError):
+            _thebell_listing_page_url(
+                "https://www.thebell.co.kr/front/newslist.asp?code=0103",
+                page=4,
+                sdate="2026-09-01",
+            )
+
     def test_thebell_mna_direct_source_config_is_enabled_for_catchup(self) -> None:
         config_path = Path(__file__).resolve().parents[1] / "config" / "sources.json"
         payload = json.loads(config_path.read_text(encoding="utf-8"))
@@ -393,7 +591,12 @@ class SourceTest(unittest.TestCase):
         )
         self.assertEqual(source["type"], "thebell_mna")
         self.assertTrue(source["enabled"])
-        self.assertEqual(source["max_items"], 20)
+        # The M&A listing can carry more than 20 cards in the collection
+        # window.  Truncating before the time filter makes
+        # fresh specialist articles look like stale Naver republications and
+        # sends otherwise valid events to manual review.
+        self.assertGreaterEqual(source["max_items"], 60)
+        self.assertEqual(source["page_count"], 3)
         self.assertTrue(source["catchup_enabled"])
 
 

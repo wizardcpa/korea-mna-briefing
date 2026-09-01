@@ -316,6 +316,9 @@ GENERIC_COMPANY_TOKENS = {
     "양수주식수",
     "생년월일또는사업자등록번호등",
     "생년월일또는법인등록번호등",
+    "생년월또는사업자등록번호등",
+    "생년월또는법인등록번호등",
+    "공개매수가격대상회사",
     "직위명",
     "취득일자",
     "가치로",
@@ -827,7 +830,23 @@ CANONICAL_ENTITY_ALIASES = {
     # product, so keep these aliases narrow to the two transaction parties.
     "페이워드": ("페이워드", "payward", "크라켄 모회사"),
     "매직랩스": ("매직랩스", "매직 랩스", "magic labs", "매직 지갑"),
-    "sk오션플랜트": ("sk오션플랜트", "sk 오션플랜트"),
+    "sk오션플랜트": (
+        "sk오션플랜트",
+        "sk 오션플랜트",
+        "오션플랜트",
+    ),
+    "티케이지애강": (
+        "티케이지애강",
+        "tkg애강",
+        "애강",
+    ),
+    # The particle-aware extractor can read the final syllable in
+    # ``아인스스카이가`` as a subject marker and emit ``아인스스카``.
+    # Preserve the verified legal name as the canonical event identity.
+    "아인스스카이": (
+        "아인스스카이",
+        "아인스스카",
+    ),
     "현대엔지니어링": (
         "현대엔지니어링",
         "현대eng",
@@ -2132,6 +2151,18 @@ def _entity_variant_occurs(
     normalized_variant = _normalize(variant)
     if not normalized_variant:
         return False
+    if normalized_variant in {"태광", "애강"}:
+        # ``태광`` is a newsroom shorthand for 태광산업, but it is also a
+        # substring of unrelated legal names such as TKG태광 and 태광PE.
+        # Accept it only as a standalone token (Korean particles are allowed).
+        return bool(
+            re.search(
+                rf"(?<![0-9A-Za-z가-힣]){re.escape(normalized_variant)}"
+                r"(?=$|[^0-9A-Za-z가-힣]|(?:에서|으로|에게|부터|까지|"
+                r"가|이|은|는|을|를|의|와|과|도|만|에|로)(?![0-9A-Za-z가-힣]))",
+                raw_text,
+            )
+        )
     if not re.fullmatch(r"[a-z][a-z0-9]{1,3}", normalized_variant):
         return normalized_variant in normalized_text
 
@@ -4652,7 +4683,17 @@ def _known_aliases(
         and _is_hanwha_succession_theme(normalized)
     ):
         aliases.add("한화그룹승계")
-    if _is_taekwang_truston_issue(normalized):
+    taekwang_truston_evidence = normalized
+    if item is not None:
+        taekwang_truston_evidence = _normalize(
+            " ".join(
+                [
+                    item.item.title,
+                    *(_structured_party_values(item)),
+                ]
+            )
+        )
+    if _is_taekwang_truston_issue(taekwang_truston_evidence):
         aliases.add("태광산업트러스톤")
         aliases.discard("태광산업케이조선")
     if _is_gwangjin_control_transfer_issue(normalized):
@@ -5283,6 +5324,17 @@ def _funding_event_key(item: ClassifiedItem, normalized: str, action: str) -> st
 
 def _funding_primary_subject(item: ClassifiedItem) -> str:
     title = re.sub(r"^\[[^\]]+\]\s*", "", item.item.title).strip()
+    legal_marker_round = re.search(
+        r"(?:㈜|\(주\)|주식회사\s+)"
+        r"(?P<subject>[가-힣A-Za-z0-9&.]{2,30})\s+"
+        r"(?:시리즈\s*[A-E]|Series\s*[A-E]|프리\s*[A-E]|Pre-?\s*[A-E]|시드)\b",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if legal_marker_round:
+        value = _canonical_company_name(legal_marker_round.group("subject"))
+        if value and value not in FUNDING_NON_SUBJECTS and _is_meaningful_company(value):
+            return value
     explicit_raise = re.search(r"(?:투자\s*유치|투자유치|투자받)", title, flags=re.IGNORECASE)
     if explicit_raise:
         before_action = title[: explicit_raise.start()]

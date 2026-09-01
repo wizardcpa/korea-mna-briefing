@@ -28,6 +28,7 @@ from newsclipper.renderers import (
     display_cluster_section,
 )
 from newsclipper.taxonomy import (
+    EVENT_MINORITY_EQUITY,
     EVENT_MNA,
     GEO_FOREIGN,
     GEO_UNKNOWN,
@@ -449,7 +450,13 @@ def _cluster_reason_codes(
     if _dart_asset_transfer_without_control_evidence(cluster):
         reasons.add("dart_asset_transfer_without_control_evidence")
 
-    geography_reason = _geography_reason(cluster, event_id, section, text)
+    geography_reason = _geography_reason(
+        cluster,
+        event_id,
+        section,
+        text,
+        facts=facts,
+    )
     if geography_reason:
         reasons.add(geography_reason)
 
@@ -785,12 +792,35 @@ def _geography_reason(
     event_id: str,
     section: str,
     text: str,
+    *,
+    facts: set[str],
 ) -> str:
     geographies = {effective_geography(item) for item in cluster.items}
+    event_type = effective_event_type(cluster.representative)
     if (
-        effective_event_type(cluster.representative) == EVENT_MNA
+        event_type == EVENT_MINORITY_EQUITY
+        and geographies
+        and geographies.issubset({GEO_FOREIGN, GEO_UNKNOWN})
+    ):
+        if _has_verified_korean_transaction_link(
+            cluster,
+            event_id,
+            facts=facts,
+        ):
+            return ""
+        if GEO_FOREIGN in geographies:
+            return "foreign_only_minority_equity"
+        return "unresolved_transaction_geography"
+    if (
+        event_type == EVENT_MNA
         and geographies == {GEO_UNKNOWN}
     ):
+        if _has_verified_korean_transaction_link(
+            cluster,
+            event_id,
+            facts=facts,
+        ):
+            return ""
         return "unresolved_transaction_geography"
     if section == MA_DOMESTIC_SECTION:
         if geographies == {GEO_FOREIGN}:
@@ -817,6 +847,45 @@ def _geography_reason(
         # buyer, seller, or target is foreign.
         return "crossborder_transaction_evidence_missing"
     return ""
+
+
+def _has_verified_korean_transaction_link(
+    cluster: IssueCluster,
+    event_id: str,
+    *,
+    facts: set[str],
+) -> bool:
+    """Resolve an unknown geography only from transaction-bound evidence.
+
+    Publisher domains and a Korean word somewhere in a snippet are deliberately
+    insufficient.  The exception is limited to structured country fields,
+    validated role parties, curated company identities, or an official DART
+    transaction filing with a Korean issuer identity.
+    """
+
+    if _country_codes(cluster).intersection(_KOREAN_COUNTRY_CODES):
+        return True
+    if "korean" in _structured_role_party_geographies(cluster):
+        return True
+    if "korean" in _trusted_curated_party_geographies(cluster, event_id):
+        return True
+    if not facts.intersection(_AUTHORITATIVE_DART_TRANSACTION_FILINGS):
+        return False
+
+    for item in cluster.items:
+        if item.item.origin != "dart":
+            continue
+        metadata = item.item.metadata
+        corp_code = re.sub(r"\D", "", str(metadata.get("corp_code") or ""))
+        debug = issue_debug(item)
+        official_ids = debug.get("official_entity_ids") or []
+        if isinstance(official_ids, str):
+            official_ids = [official_ids]
+        if len(corp_code) >= 8 or any(
+            str(value).startswith("dart:") for value in official_ids
+        ):
+            return True
+    return False
 
 
 def _country_codes(cluster: IssueCluster) -> set[str]:

@@ -23,7 +23,7 @@ def main() -> int:
     parser.add_argument("--mode", choices=["sample", "live"], default="sample")
     parser.add_argument("--out", default="output")
     parser.add_argument("--since-hours", default="24")
-    parser.add_argument("--max-per-query", type=int, default=50)
+    parser.add_argument("--max-per-query", type=int, default=100)
     parser.add_argument("--archive-root", default="")
     parser.add_argument(
         "--event-ledger",

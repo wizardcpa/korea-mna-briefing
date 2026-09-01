@@ -13,6 +13,8 @@ from newsclipper.pipeline import (
     _collection_lookback_cutoff,
     _collection_pass_union,
     _collection_watermark,
+    _fetch_direct_pass,
+    _fetch_naver_pass,
     _safe_error_message,
     _wait_for_naver_catchup_window,
     collect_live_items,
@@ -22,6 +24,63 @@ from newsclipper.renderers import render_json, render_telegram
 
 
 class Aug12CollectionAuditTest(unittest.TestCase):
+    def test_direct_partial_pagination_is_visible_in_pass_and_overall_audit(self) -> None:
+        article = NewsItem(
+            title="더벨 1페이지 검증 기사",
+            url="https://www.thebell.co.kr/front/newsview.asp?key=verified",
+            source="thebell.co.kr",
+            origin="direct",
+        )
+        direct = Mock()
+        direct.fetch.return_value = [article]
+        direct.last_fetch_status = {
+            "source_type": "thebell_mna",
+            "status": "partial_failure",
+            "reason": "pagination_stalled",
+            "pages_requested": 3,
+            "pages_fetched": 2,
+            "stalled_page": 2,
+            "item_count": 1,
+        }
+        source_config = {
+            "name": "thebell_mna",
+            "type": "thebell_mna",
+            "url": "https://www.thebell.co.kr/front/newslist.asp?code=0103",
+            "max_items": 60,
+            "catchup_enabled": False,
+        }
+
+        fetched, pass_status = _fetch_direct_pass(
+            direct,
+            [source_config],
+            pass_name="initial",
+        )
+
+        self.assertEqual(fetched, [article])
+        self.assertEqual(pass_status["status"], "partial_failure")
+        self.assertEqual(pass_status["partial_source_count"], 1)
+        self.assertEqual(
+            pass_status["source_fetch_statuses"]["thebell_mna"]["reason"],
+            "pagination_stalled",
+        )
+
+        naver = Mock()
+        naver.configured = False
+        dart = Mock()
+        dart.configured = False
+        with patch("newsclipper.pipeline.NaverNewsClient", return_value=naver), patch(
+            "newsclipper.pipeline.DirectSourceClient", return_value=direct
+        ), patch("newsclipper.pipeline.DartClient", return_value=dart):
+            statuses: dict[str, dict] = {}
+            collect_live_items(
+                {"naver_queries": [], "naver_catchup_queries": []},
+                {"direct_sources": [source_config]},
+                source_statuses=statuses,
+            )
+
+        self.assertEqual(statuses["direct"]["status"], "partial_failure")
+        self.assertEqual(statuses["direct"]["partial_source_count"], 1)
+
     def test_collection_lookback_has_twenty_minute_overlap(self) -> None:
         started = datetime(2026, 8, 31, 23, 10, tzinfo=timezone.utc)
 
@@ -184,7 +243,7 @@ class Aug12CollectionAuditTest(unittest.TestCase):
         naver.configured = True
 
         def fetch(*, query: str, display: int, sort: str) -> list[NewsItem]:
-            self.assertEqual(display, 50)
+            self.assertEqual(display, 100)
             self.assertEqual(sort, "date")
             if query == "M&A 인수 합병":
                 # The 08:02 article did not exist during the initial pass.
@@ -219,6 +278,14 @@ class Aug12CollectionAuditTest(unittest.TestCase):
         self.assertEqual(late_article.metadata["collection_passes"], ["catchup"])
         self.assertEqual(statuses["naver"]["passes"]["initial"]["item_count"], 0)
         self.assertEqual(statuses["naver"]["passes"]["catchup"]["item_count"], 1)
+        self.assertEqual(
+            statuses["naver"]["passes"]["catchup"]["effective_result_limit"],
+            100,
+        )
+        self.assertEqual(
+            statuses["naver"]["passes"]["catchup"]["query_item_counts"],
+            {"매각 주관사": 1},
+        )
         for pass_name in ("initial", "catchup"):
             pass_status = statuses["naver"]["passes"][pass_name]
             self.assertIn("started_at", pass_status)
@@ -242,6 +309,7 @@ class Aug12CollectionAuditTest(unittest.TestCase):
             "name": "thebell_mna",
             "type": "thebell_mna",
             "url": "https://www.thebell.co.kr/front/newslist.asp?code=0103",
+            "max_items": 1,
             "catchup_enabled": True,
         }
 
@@ -268,6 +336,42 @@ class Aug12CollectionAuditTest(unittest.TestCase):
         self.assertEqual(statuses["direct"]["status"], "ok")
         self.assertEqual(statuses["direct"]["passes"]["initial"]["item_count"], 0)
         self.assertEqual(statuses["direct"]["passes"]["catchup"]["item_count"], 1)
+        self.assertEqual(
+            statuses["direct"]["passes"]["catchup"]["source_limits"],
+            {"thebell_mna": 1},
+        )
+        self.assertEqual(
+            statuses["direct"]["passes"]["catchup"][
+                "sources_reaching_configured_limit"
+            ],
+            ["thebell_mna"],
+        )
+
+    def test_naver_pass_reports_queries_that_fill_the_api_page(self) -> None:
+        naver = Mock()
+        naver.fetch.return_value = [
+            NewsItem(
+                title=f"기사 {index}",
+                url=f"https://example.co.kr/news/{index}",
+                source="example.co.kr",
+                origin="naver_news",
+            )
+            for index in range(100)
+        ]
+
+        items, status = _fetch_naver_pass(
+            naver,
+            ["기업 인수"],
+            max_per_query=100,
+            pass_name="initial",
+        )
+
+        self.assertEqual(len(items), 100)
+        self.assertEqual(status["query_item_counts"], {"기업 인수": 100})
+        self.assertEqual(
+            status["queries_reaching_configured_limit"],
+            ["기업 인수"],
+        )
 
     def test_collection_pass_union_orders_portal_and_direct_passes(self) -> None:
         item = NewsItem(

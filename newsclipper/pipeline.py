@@ -118,7 +118,7 @@ def run_pipeline(
     mode: str,
     out_dir: str | Path,
     since_hours: int = 24,
-    max_per_query: int = 50,
+    max_per_query: int = 100,
     event_ledger_path: str | Path | None = None,
 ) -> tuple[Briefing, dict[str, Path]]:
     queries = load_queries()
@@ -830,7 +830,7 @@ def collect_live_items(
     queries: dict,
     sources: dict | None = None,
     since_hours: int = 24,
-    max_per_query: int = 50,
+    max_per_query: int = 100,
     source_statuses: dict[str, dict] | None = None,
 ) -> list[NewsItem]:
     items: list[NewsItem] = []
@@ -985,13 +985,17 @@ def collect_live_items(
                 int(status.get("failed_source_count", 0))
                 for status in direct_passes.values()
             )
+            partial_source_count = sum(
+                int(status.get("partial_source_count", 0))
+                for status in direct_passes.values()
+            )
             attempted_source_count = sum(
                 int(status.get("source_count", 0))
                 for status in direct_passes.values()
             )
             if attempted_source_count and failed_source_count == attempted_source_count:
                 direct_overall_status = "failed"
-            elif failed_source_count:
+            elif failed_source_count or partial_source_count:
                 direct_overall_status = "partial_failure"
             else:
                 direct_overall_status = "ok"
@@ -1002,6 +1006,7 @@ def collect_live_items(
                     for status in direct_passes.values()
                 ),
                 "failed_source_count": failed_source_count,
+                "partial_source_count": partial_source_count,
                 "passes": direct_passes,
             }
         source_statuses["specialized_watchlist"] = (
@@ -1022,7 +1027,11 @@ def _fetch_direct_pass(
     started_at = datetime.now(timezone.utc)
     items: list[NewsItem] = []
     failures: list[dict[str, str]] = []
+    partial_failures: list[dict[str, object]] = []
     source_counts: dict[str, int] = {}
+    source_fetch_statuses: dict[str, dict[str, object]] = {}
+    source_limits: dict[str, int] = {}
+    sources_reaching_limit: list[str] = []
     for source_config in source_configs:
         source_name = str(
             source_config.get("name")
@@ -1030,6 +1039,12 @@ def _fetch_direct_pass(
             or source_config.get("url")
             or "unknown"
         )
+        try:
+            configured_limit = int(source_config.get("max_items") or 0)
+        except (TypeError, ValueError):
+            configured_limit = 0
+        if configured_limit > 0:
+            source_limits[source_name] = configured_limit
         try:
             fetched = client.fetch(source_config)
             for item in fetched:
@@ -1041,6 +1056,36 @@ def _fetch_direct_pass(
                 )
             items.extend(fetched)
             source_counts[source_name] = len(fetched)
+            fetch_status = getattr(client, "last_fetch_status", {})
+            if isinstance(fetch_status, dict) and fetch_status:
+                visible_status = {
+                    key: fetch_status[key]
+                    for key in (
+                        "source_type",
+                        "status",
+                        "reason",
+                        "pages_requested",
+                        "pages_fetched",
+                        "failed_page",
+                        "stalled_page",
+                        "item_count",
+                        "error",
+                    )
+                    if fetch_status.get(key) is not None
+                }
+                source_fetch_statuses[source_name] = visible_status
+                if fetch_status.get("status") == "partial_failure":
+                    partial_failures.append(
+                        {
+                            "source": source_name,
+                            **visible_status,
+                        }
+                    )
+            if configured_limit > 0 and len(fetched) >= configured_limit:
+                # This does not prove that the upstream page was truncated,
+                # but it makes a saturated collector visible in the audit so
+                # a recurring sparse briefing is not mistaken for a quiet day.
+                sources_reaching_limit.append(source_name)
         except Exception as exc:
             safe_error = _safe_error_message(exc)
             failures.append({"source": source_name, "error": safe_error})
@@ -1061,7 +1106,7 @@ def _fetch_direct_pass(
     completed_at = datetime.now(timezone.utc)
     if failures and len(failures) == len(source_configs):
         pass_status = "failed"
-    elif failures:
+    elif failures or partial_failures:
         pass_status = "partial_failure"
     else:
         pass_status = "ok"
@@ -1071,9 +1116,14 @@ def _fetch_direct_pass(
         "completed_at": completed_at.isoformat(),
         "source_count": len(source_configs),
         "source_item_counts": source_counts,
+        "source_fetch_statuses": source_fetch_statuses,
+        "source_limits": source_limits,
+        "sources_reaching_configured_limit": sources_reaching_limit,
         "item_count": sum(item.origin != "system_error" for item in items),
         "failed_source_count": len(failures),
+        "partial_source_count": len(partial_failures),
         "failures": failures,
+        "partial_failures": partial_failures,
     }
 
 
@@ -1188,6 +1238,9 @@ def _fetch_naver_pass(
     started_at = datetime.now(timezone.utc)
     items: list[NewsItem] = []
     failures: list[dict[str, str]] = []
+    query_item_counts: dict[str, int] = {}
+    effective_result_limit = min(max(0, max_per_query), 100)
+    queries_reaching_limit: list[str] = []
     queries = [str(query).strip() for query in query_values if str(query).strip()]
     for query in queries:
         try:
@@ -1201,6 +1254,12 @@ def _fetch_naver_pass(
                 _append_metadata_value(item, "query_provenance", query)
                 _append_metadata_value(item, "collection_passes", pass_name)
             items.extend(fetched)
+            query_item_counts[query] = len(fetched)
+            if effective_result_limit > 0 and len(fetched) >= effective_result_limit:
+                # Reaching the API page size is a truncation risk, not proof
+                # of missing articles.  Persist it so sparse-output diagnosis
+                # can distinguish a quiet query from a saturated one.
+                queries_reaching_limit.append(query)
         except Exception as exc:
             safe_error = _safe_error_message(exc)
             failures.append({"query": query, "error": safe_error})
@@ -1225,6 +1284,10 @@ def _fetch_naver_pass(
         "started_at": started_at.isoformat(),
         "completed_at": completed_at.isoformat(),
         "query_count": len(queries),
+        "configured_result_limit": max_per_query,
+        "effective_result_limit": effective_result_limit,
+        "query_item_counts": query_item_counts,
+        "queries_reaching_configured_limit": queries_reaching_limit,
         "item_count": sum(item.origin != "system_error" for item in items),
         "failed_query_count": len(failures),
         "failures": failures,

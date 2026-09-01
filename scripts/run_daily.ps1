@@ -3,4 +3,4 @@ param(
   [string]$ArchiveRoot = "archive"
 )
 
-& $PythonPath -m newsclipper.cli --mode live --archive-root $ArchiveRoot --since-hours auto --max-per-query 50 --send-telegram
+& $PythonPath -m newsclipper.cli --mode live --archive-root $ArchiveRoot --since-hours auto --max-per-query 100 --send-telegram

@@ -74,6 +74,9 @@ THEBELL_LISTING_DATETIME_RE = re.compile(
 
 
 class DirectSourceClient:
+    def __init__(self) -> None:
+        self.last_fetch_status: dict[str, Any] = {}
+
     def fetch_all(self, source_configs: list[dict[str, Any]]) -> list[NewsItem]:
         items: list[NewsItem] = []
         for config in source_configs:
@@ -83,9 +86,18 @@ class DirectSourceClient:
         return items
 
     def fetch(self, config: dict[str, Any]) -> list[NewsItem]:
+        # A client instance is reused across direct-source configs.  Never let
+        # a prior TheBell partial failure leak into the next source's audit.
+        self.last_fetch_status = {}
         url = str(config.get("url", ""))
         source_type = str(config.get("type", "generic"))
         max_items = int(config.get("max_items", 20))
+        if source_type == "thebell_mna":
+            return self._fetch_thebell_mna_pages(
+                config,
+                url=url,
+                max_items=max_items,
+            )
         html = _fetch_text(url)
         if source_type == "thevc":
             return _parse_thevc(html, url, max_items=max_items)
@@ -97,9 +109,119 @@ class DirectSourceClient:
                 except Exception:
                     item.published_at = None
             return items
-        if source_type == "thebell_mna":
-            return _parse_thebell_mna(html, url, max_items=max_items)
         return []
+
+    def _fetch_thebell_mna_pages(
+        self,
+        config: dict[str, Any],
+        *,
+        url: str,
+        max_items: int,
+    ) -> list[NewsItem]:
+        page_count = _bounded_thebell_page_count(config.get("page_count", 1))
+        listing_date = _thebell_listing_date(config, url)
+        np_value = _thebell_listing_query_value(config, url, "np")
+        items: list[NewsItem] = []
+        seen_keys: set[str] = set()
+        pages_fetched = 0
+        self.last_fetch_status = {
+            "source_type": "thebell_mna",
+            "status": "running",
+            "pages_requested": page_count,
+            "pages_fetched": 0,
+            "max_items": max_items,
+        }
+
+        if max_items <= 0:
+            self.last_fetch_status = {
+                **self.last_fetch_status,
+                "status": "ok",
+            }
+            return []
+
+        for page_number in range(1, page_count + 1):
+            page_url = _thebell_listing_page_url(
+                url,
+                page=page_number,
+                sdate=listing_date,
+                np_value=np_value,
+            )
+            try:
+                html = _fetch_text(page_url)
+            except Exception as exc:
+                self.last_fetch_status = {
+                    "source_type": "thebell_mna",
+                    "status": "partial_failure" if pages_fetched else "failed",
+                    "pages_requested": page_count,
+                    "pages_fetched": pages_fetched,
+                    "failed_page": page_number,
+                    "failed_url": page_url,
+                    "max_items": max_items,
+                    "item_count": len(items),
+                    "error": f"{type(exc).__name__}: {exc}",
+                }
+                if not pages_fetched:
+                    raise
+                for item in items:
+                    item.metadata["direct_fetch_status"] = "partial_failure"
+                    item.metadata["direct_failed_page"] = page_number
+                # Match the DART pagination policy: preserve already verified
+                # pages, record the incomplete fetch, and stop at the first
+                # broken boundary instead of pretending a later page is
+                # contiguous coverage.
+                return items
+
+            pages_fetched += 1
+            remaining = max_items - len(items)
+            page_items = _parse_thebell_mna(
+                html,
+                page_url,
+                max_items=remaining,
+            )
+            added_count = 0
+            for item in page_items:
+                identity = _thebell_mna_article_identity(item.url, page_url)
+                key = identity[0] if identity is not None else item.url
+                if key in seen_keys:
+                    continue
+                seen_keys.add(key)
+                item.metadata["direct_source_page"] = page_number
+                item.metadata["direct_source_page_url"] = page_url
+                items.append(item)
+                added_count += 1
+                if len(items) >= max_items:
+                    break
+            if page_number > 1 and page_items and added_count == 0:
+                self.last_fetch_status = {
+                    "source_type": "thebell_mna",
+                    "status": "partial_failure",
+                    "reason": "pagination_stalled",
+                    "pages_requested": page_count,
+                    "pages_fetched": pages_fetched,
+                    "stalled_page": page_number,
+                    "stalled_url": page_url,
+                    "max_items": max_items,
+                    "item_count": len(items),
+                }
+                for item in items:
+                    item.metadata["direct_fetch_status"] = "partial_failure"
+                    item.metadata["direct_pagination_status"] = (
+                        "pagination_stalled"
+                    )
+                    item.metadata["direct_stalled_page"] = page_number
+                return items
+            if len(items) >= max_items:
+                break
+
+        self.last_fetch_status = {
+            "source_type": "thebell_mna",
+            "status": "ok",
+            "pages_requested": page_count,
+            "pages_fetched": pages_fetched,
+            "max_items": max_items,
+            "item_count": len(items),
+        }
+        return items
 
 
 class _HTMLCollector(HTMLParser):
@@ -251,6 +373,93 @@ class _TheBellMnaCollector(HTMLParser):
         self._capture_tag = None
         self._capture_kind = None
         self._capture_buffer = []
+
+
+def _bounded_thebell_page_count(value: object) -> int:
+    try:
+        page_count = int(value)
+    except (TypeError, ValueError):
+        page_count = 1
+    return max(1, min(page_count, 3))
+
+
+def _thebell_listing_query_value(
+    config: dict[str, Any],
+    url: str,
+    key: str,
+) -> str:
+    configured = config.get(key)
+    if configured is not None:
+        return str(configured).strip()
+    parsed = urllib.parse.urlsplit(url)
+    for raw_key, value in urllib.parse.parse_qsl(
+        parsed.query,
+        keep_blank_values=True,
+    ):
+        if raw_key.casefold() == key.casefold():
+            return value.strip()
+    return ""
+
+
+def _thebell_listing_date(config: dict[str, Any], url: str) -> str:
+    candidate = _thebell_listing_query_value(config, url, "sdate")
+    if candidate:
+        try:
+            datetime.strptime(candidate, "%Y-%m-%d")
+            return candidate
+        except ValueError:
+            pass
+    return datetime.now(KST).date().isoformat()
+
+
+def _thebell_listing_page_url(
+    base_url: str,
+    *,
+    page: int,
+    sdate: str,
+    np_value: str = "",
+) -> str:
+    parsed = urllib.parse.urlsplit(base_url)
+    if (
+        parsed.scheme.casefold() not in {"http", "https"}
+        or (parsed.hostname or "").casefold()
+        not in {"thebell.co.kr", "www.thebell.co.kr"}
+        or parsed.path.casefold() != "/front/newslist.asp"
+    ):
+        raise ValueError("invalid TheBell M&A listing URL")
+    if page < 1 or page > 3:
+        raise ValueError("TheBell M&A listing page must be between 1 and 3")
+    try:
+        datetime.strptime(sdate, "%Y-%m-%d")
+    except ValueError as exc:
+        raise ValueError("invalid TheBell listing date") from exc
+
+    reserved = {"page", "code", "sdate", "np"}
+    query = [
+        (key, value)
+        for key, value in urllib.parse.parse_qsl(
+            parsed.query,
+            keep_blank_values=True,
+        )
+        if key.casefold() not in reserved
+    ]
+    query.extend(
+        (
+            ("page", str(page)),
+            ("Code", THEBELL_MNA_CODE),
+            ("sdate", sdate),
+            ("np", str(np_value or "")),
+        )
+    )
+    return urllib.parse.urlunsplit(
+        (
+            parsed.scheme,
+            parsed.netloc,
+            parsed.path,
+            urllib.parse.urlencode(query),
+            "",
+        )
+    )
 
 
 def _fetch_text(url: str) -> str:

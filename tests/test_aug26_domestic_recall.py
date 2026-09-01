@@ -26,7 +26,7 @@ from newsclipper.renderers import (
     filter_telegram_delivery_clusters,
     render_telegram,
 )
-from newsclipper.taxonomy import EVENT_MNA
+from newsclipper.taxonomy import EVENT_MNA, is_active_samsung_sdi_display_stake_sale
 
 
 UTC = timezone.utc
@@ -326,11 +326,24 @@ class August26DomesticRecallTest(unittest.TestCase):
             ),
         ]
 
-        self.assertTrue(all(is_relevant(item.item, item) for item in items))
-        clusters = cluster_items(items)
+        relevant_results = [
+            (item.item.title, item.stage, item.event_type, item.story_role,
+             is_active_samsung_sdi_display_stake_sale(
+                 item.item.title,
+                 item.item.raw_snippet,
+             ),
+             is_relevant(item.item, item))
+            for item in items[:5]
+        ]
+        self.assertTrue(
+            all(result[-1] for result in relevant_results),
+            relevant_results,
+        )
+        self.assertFalse(is_relevant(items[5].item, items[5]))
+        clusters = cluster_items(items[:5])
         self.assertEqual(len(clusters), 1)
         cluster = clusters[0]
-        self.assertEqual(len(cluster.items), 6)
+        self.assertEqual(len(cluster.items), 5)
         self.assertEqual(
             history_event_id(cluster),
             "event:alias:삼성sdi삼성디스플레이지분매각|acquisition",
@@ -353,9 +366,18 @@ class August26DomesticRecallTest(unittest.TestCase):
                 delivery_clusters=clusters,
             )
         )
-        self.assertEqual(rendered.count("유사 보도 5건"), 1)
+        self.assertEqual(rendered.count("유사 보도 4건"), 1)
         self.assertIn("samsung-display-1", rendered)
-        self.assertIn("samsung-display-2", rendered)
+        self.assertNotIn("samsung-display-2", rendered)
+
+    def test_historical_samsung_display_broker_note_is_not_a_fresh_deal(self) -> None:
+        item = _classified(
+            '대신證 "삼성SDI, 삼성디스플레이 지분 매각 효과…목표주가 상향"',
+            url="https://example.co.kr/samsung-display-historical",
+            raw_snippet="지난해 삼성디스플레이 지분 매각을 완료해 재무구조가 개선됐다.",
+        )
+
+        self.assertFalse(is_relevant(item.item, item))
 
     def test_target_led_hmm_preparation_is_a_publishable_observation(self) -> None:
         hmm = _classified(

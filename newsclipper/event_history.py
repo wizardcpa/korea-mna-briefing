@@ -1030,6 +1030,12 @@ def _is_current_process_headline(classified: ClassifiedItem) -> bool:
         return False
     if _is_explicit_restart_headline(classified):
         return True
+    if re.search(
+        r"(?:인수금융|대출|차입).{0,18}(?:계약기간|계약기한|만기)"
+        r".{0,12}(?:연장|연기|지연)",
+        title,
+    ):
+        return False
 
     current_process_terms = (
         "매각추진",
@@ -1043,6 +1049,11 @@ def _is_current_process_headline(classified: ClassifiedItem) -> bool:
         "예비입찰",
         "실사착수",
         "협상중",
+        "계약기간연장",
+        "계약기한연장",
+        "협상연장",
+        "재협의",
+        "재협상",
     )
     return any(term in title for term in current_process_terms)
 
@@ -2597,11 +2608,20 @@ def _has_transaction_process_delay(text: str) -> bool:
         dense,
     ):
         return False
+    if re.search(
+        r"(?:인수금융|대출|차입).{0,18}(?:계약기간|계약기한|만기).{0,12}"
+        r"(?:연장|연기|지연)",
+        dense,
+    ):
+        # A financing maturity extension is not a change to the acquisition
+        # timetable itself, even though the same headline contains ``인수``.
+        return False
     milestone = (
-        r"(?:임시주총|임시주주총회|주주총회|주총|거래일|본계약|협상|"
+        r"(?:임시주총|임시주주총회|주주총회|주총|거래일|본계약|"
+        r"(?:인수|매각|합병)?계약(?:기간|기한|종료일)?|협상|"
         r"일정|기한|중도금|잔금|대금)"
     )
-    delay = r"(?:연기|미뤄|지연|순연)"
+    delay = r"(?:연기|미뤄|지연|순연|연장|재협의|재협상)"
     return bool(
         re.search(rf"{milestone}.{{0,24}}{delay}|{delay}.{{0,24}}{milestone}", dense)
     )
@@ -3578,7 +3598,51 @@ def _price_facts(
     ):
         normalized_price = re.sub(r"\s+", "", match.group(1)).replace(",", "")
         facts.add(f"price:{normalized_price}")
+    facts.difference_update(_trailing_truncated_orphan_price_facts(source))
     return facts
+
+
+def _trailing_truncated_orphan_price_facts(source: str) -> set[str]:
+    """Return an unlabeled trailing amount cut off by a portal headline.
+
+    Search portals can truncate a headline immediately after a financing or
+    balance-sheet amount.  When an earlier amount is already followed by the
+    transaction action, treating the final bare number as a second deal price
+    creates a false conflict (for example, a 2.7조 acquisition followed by a
+    truncated ``3조원...`` rights-offering clause).  An explicit price label or
+    price-change wording keeps the trailing value intact.
+    """
+
+    amounts = list(iter_korean_won_amounts(source))
+    if len(amounts) < 2:
+        return set()
+    trailing = amounts[-1]
+    tail = source[trailing.end :].strip()
+    if not tail or not re.fullmatch(r"(?:\.{2,}|…+|\.\.\.|[·~\-])+", tail):
+        return set()
+    if _amount_has_explicit_deal_price_context(
+        source,
+        trailing.start,
+        trailing.end,
+    ):
+        return set()
+    prefix = source[max(0, trailing.start - 28) : trailing.start]
+    if re.search(
+        r"(?:거래금액|거래대금|인수가|매각가|인수대금|매각대금)"
+        r".{0,10}(?:변경|정정|조정|증액|감액|상향|하향)\s*$",
+        prefix,
+        flags=re.IGNORECASE,
+    ):
+        return set()
+    for earlier in reversed(amounts[:-1]):
+        between = source[earlier.end : trailing.start]
+        if re.search(
+            r"(?:인수|매각|합병|양수|양도|경영권|지분|공개매수|주식양수도)",
+            between,
+            flags=re.IGNORECASE,
+        ):
+            return {f"price:{canonical_korean_won_amount(trailing.eok)}"}
+    return set()
 
 
 def _amount_is_historical_purchase_cost_before_current_sale(
@@ -3613,6 +3677,8 @@ def _amount_has_closer_background_financial_context(
     window = source[window_start:window_end]
     background_pattern = re.compile(
         r"(?:대출(?:금)?|차입(?:금)?|인수금융|브릿지론|담보대출|"
+        r"유상증자|주주배정증자|제3자배정증자|유증|증자대금|증자규모|"
+        r"자금조달|조달자금|조달액|회사채|신주발행|인수재원|"
         r"\bpf\b|평가차익|평가이익|평가손익|기업가치|지분가치|"
         r"(?:블라인드)?펀드(?:\s*결성|\s*규모|\s*클로징)?|"
         r"\d+호\s*펀드|재무\s*벽|재무\s*부담|자금\s*부담|장기\s*자금|"

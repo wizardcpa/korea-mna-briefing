@@ -393,6 +393,9 @@ KOREAN_PARTY_TERMS = (
     "커피베이",
     "kb국민은행",
     "이노피아테크",
+    # Verified Korean issuer (DART corp_code 01081844). Keep this exact-party
+    # recovery narrow instead of inferring that every Hangul company is Korean.
+    "아인스스카이",
     "국내",
     "한국",
     "코스피",
@@ -700,6 +703,10 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
         return ROLE_REGULATORY
     if is_non_control_capital_restructuring(item.title, item.raw_snippet):
         return ROLE_STATUS_UPDATE
+    if _is_new_owner_post_deal_series(title):
+        return ROLE_ANALYSIS
+    if _is_broker_research_without_current_deal(title, item.raw_snippet):
+        return ROLE_ANALYSIS
     if is_concrete_corporate_governance_event(item.title, item.raw_snippet):
         return ROLE_STATUS_UPDATE
     if _is_policy_event(title):
@@ -873,7 +880,19 @@ def _is_delayed_or_uncertain_transaction_milestone(title: str) -> bool:
         r"(?:안갯속|불확실|불투명|난항|지연|연기|"
         r"미뤄|늦어|여부|미정)"
     )
-    return bool(
+    contract_term_extension = bool(
+        re.search(
+            r"(?:(?:인수|매각|합병)\s*)?계약\s*(?:기간|기한)"
+            r".{0,18}(?:재?연장|변경|재협의)",
+            compact,
+        )
+        or re.search(
+            r"(?:재?연장|변경|재협의).{0,18}"
+            r"(?:(?:인수|매각|합병)\s*)?계약\s*(?:기간|기한)",
+            compact,
+        )
+    )
+    return contract_term_extension or bool(
         re.search(rf"{milestone}.{{0,20}}{uncertainty}", compact)
         or re.search(rf"{uncertainty}.{{0,20}}{milestone}", compact)
         or re.search(
@@ -1353,7 +1372,7 @@ def is_transaction_action_negated_or_contrasted(title: str) -> bool:
 
     local_contrast = re.compile(
         r"^\s*(?:(?:추진|검토|계획)(?:가|는|도)?\s*)?"
-        r"(?:없이|아닌|아니라|대신|하지\s*않고|안\s*하고|않고)",
+        r"(?:없이|아닌|아니라|대신|하지\s*않고|안\s*하고|않고|접고|접은|중단하고|중단해)",
         flags=re.IGNORECASE,
     )
     return all(
@@ -1798,6 +1817,51 @@ def is_samsung_sdi_display_stake_sale_title(title: str) -> bool:
     return "삼성sdi" in dense and has_target and "매각" in dense
 
 
+def is_active_samsung_sdi_display_stake_sale(
+    title: str,
+    snippet: str = "",
+) -> bool:
+    """Require current-process evidence for Samsung Display sale analysis.
+
+    Several syndicated broker notes name the transaction only as a valuation
+    premise.  The special event alias may keep those articles together, but it
+    must not turn a historical or purely prospective note into a fresh deal.
+    """
+
+    if not is_samsung_sdi_display_stake_sale_title(title):
+        return False
+
+    evidence = _compact(f"{title} {snippet}")
+    if re.search(
+        r"(?:지난해|작년|과거|이미).{0,32}"
+        r"(?:지분\s*)?매각.{0,12}(?:완료|종결|마쳤|끝냈)",
+        evidence,
+    ):
+        return False
+
+    if _has_explicit_current_deal_action(title):
+        return True
+
+    snippet_compact = _compact(snippet)
+    snippet_dense = re.sub(r"\s+", "", snippet_compact)
+    has_same_parties = "삼성sdi" in snippet_dense and any(
+        term in snippet_dense
+        for term in ("삼성디스플레이", "삼디플", "sdc")
+    )
+    has_stake_sale = bool(
+        re.search(r"지분.{0,8}매각|매각.{0,8}지분", snippet_compact)
+    )
+    has_live_process = bool(
+        re.search(
+            r"(?:매각|지분).{0,36}"
+            r"(?:추진\s*중|추진하고|착수|주관사\s*선정|"
+            r"원매자.{0,12}협상|매각\s*절차.{0,12}진행)",
+            snippet_compact,
+        )
+    )
+    return has_same_parties and has_stake_sale and has_live_process
+
+
 def infer_geography(item: NewsItem) -> str:
     metadata_geography = _metadata_geography(item.metadata)
     if metadata_geography:
@@ -1956,6 +2020,9 @@ def _has_strong_domestic_transaction_evidence(item: NewsItem) -> bool:
     ):
         return False
 
+    if _is_domestic_medical_entity_sale_headline(title):
+        return True
+
     parties = _headline_transaction_party_candidates(item)
     if len(parties) < 2:
         return False
@@ -1985,6 +2052,39 @@ def _has_strong_domestic_transaction_evidence(item: NewsItem) -> bool:
         and re.search(r"(?:인수|매각).{0,12}(?:채비|준비)", title)
     )
     return has_local_process or has_quoted_control_target or has_krw_preparation
+
+
+def _is_domestic_medical_entity_sale_headline(title: str) -> bool:
+    """Resolve a Korea-located medical-foundation sale without guessing names."""
+
+    compact = _compact(title)
+    local_place = (
+        r"(?:수도권|서울(?:시)?|경기(?:도)?|인천(?:시)?|시흥(?:시)?|"
+        r"부산(?:시)?|대구(?:시)?|대전(?:시)?|광주(?:시)?|울산(?:시)?|"
+        r"세종(?:시)?|제주(?:도)?|강원(?:도)?|충청[남북]도?|전라[남북]도?|"
+        r"경상[남북]도?)"
+    )
+    has_local_medical_entity = bool(
+        re.search(
+            rf"{local_place}.{{0,18}}(?:의료\s*법인|의료\s*재단|병원)",
+            compact,
+        )
+    )
+    has_named_entity = bool(
+        re.search(
+            r"[가-힣a-z0-9&.㈜]{2,40}(?:의료\s*재단|의료\s*법인|병원)",
+            compact,
+            flags=re.IGNORECASE,
+        )
+    )
+    has_sale_process = bool(
+        re.search(
+            r"(?:매물로|매각(?:\s*(?:추진|착수|절차|입찰))?|"
+            r"새\s*주인\s*(?:찾기|물색))",
+            compact,
+        )
+    )
+    return has_local_medical_entity and has_named_entity and has_sale_process
 
 
 def _headline_transaction_party_candidates(item: NewsItem) -> set[str]:
@@ -2693,6 +2793,8 @@ def is_concrete_corporate_governance_event(
     """Recognize an executed company-level governance or succession action."""
 
     headline = _compact(title).lower()
+    if _is_broker_research_without_current_deal(headline, snippet):
+        return False
     if any(
         term in headline
         for term in (
@@ -3992,6 +4094,10 @@ def _is_ipo_roundup(title: str) -> bool:
 
 
 def _is_market_or_strategy_analysis(title: str, text: str) -> bool:
+    if _is_new_owner_post_deal_series(title):
+        return True
+    if _is_broker_research_without_current_deal(title, text):
+        return True
     if _is_use_of_proceeds_analysis(title):
         return True
     if _is_ipo_secondary_share_sale(title, text):
@@ -4922,6 +5028,11 @@ def _has_concrete_current_transaction_fact(title: str) -> bool:
         "예비입찰",
         "실사 착수",
         "실사 돌입",
+        "매각 착수",
+        "매각 절차 착수",
+        "매각 주관사 선정",
+        "티저레터 발송",
+        "우선매수권 행사",
         "지분 투자 결정",
         "지분투자 결정",
         "지분 투자 단행",
@@ -4944,6 +5055,102 @@ def _has_concrete_current_transaction_fact(title: str) -> bool:
             r"(?:취득|인수|매입|매각|투자(?:\s*(?:결정|단행))?)",
             compact,
             flags=re.IGNORECASE,
+        )
+    )
+
+
+def _has_explicit_current_deal_action(title: str) -> bool:
+    """Return whether analysis-framed text still reports a new deal action."""
+
+    compact = _compact(title)
+    compact = re.sub(
+        r"(?:인수|매각|합병)\s*계약\s*(?:기간|기한)",
+        "계약기간",
+        compact,
+    )
+    return any(
+        term in compact
+        for term in (
+            "계약 체결",
+            "계약체결",
+            "본계약 체결",
+            "주식양수도",
+            "거래 종결",
+            "인수 완료",
+            "매각 완료",
+            "합병 완료",
+            "인수 결정",
+            "매각 결정",
+            "합병 결정",
+            "인수 추진",
+            "매각 추진",
+            "매각 착수",
+            "매각 절차 착수",
+            "매각 주관사 선정",
+            "공개매수 개시",
+            "공개매수 착수",
+            "우선협상대상자 선정",
+            "우협 선정",
+            "본입찰",
+            "예비입찰",
+            "실사 착수",
+            "우선매수권 행사",
+        )
+    ) or bool(
+        re.search(
+            r"(?:인수|매각|합병)\s*(?:을|를)?\s*(?:추진|착수|결정|완료)",
+            compact,
+        )
+    )
+
+
+def _is_new_owner_post_deal_series(title: str) -> bool:
+    """Recognize an operating review published under a new-owner series."""
+
+    if not re.match(
+        r"^\s*\[\s*새\s*주인\s*맞은(?:\s+[^\]]+)?\]",
+        title,
+        flags=re.IGNORECASE,
+    ):
+        return False
+    return not _has_explicit_current_deal_action(title)
+
+
+def _is_broker_research_without_current_deal(
+    title: str,
+    context: str = "",
+) -> bool:
+    """Recognize valuation/recommendation copy about an existing transaction."""
+
+    if is_samsung_sdi_display_stake_sale_title(title):
+        return not is_active_samsung_sdi_display_stake_sale(title, context)
+    compact = _compact(title)
+    broker_attribution = bool(
+        re.match(
+            r"^(?:\[[^\]]*(?:리포트|종목|증권)[^\]]*\]\s*)?"
+            r"(?:[가-힣a-z0-9&.]{1,24}(?:證|증권)|증권사|증권가)"
+            r"\s*[\"'‘’“”]",
+            compact,
+            flags=re.IGNORECASE,
+        )
+    )
+    if not broker_attribution or _has_explicit_current_deal_action(title):
+        return False
+    return any(
+        term in compact
+        for term in (
+            "투자의견",
+            "목표주가",
+            "목표가",
+            "매수 유지",
+            "점유율",
+            "경쟁력",
+            "실적",
+            "영업이익",
+            "주가",
+            "밸류",
+            "수혜",
+            "전망",
         )
     )
 

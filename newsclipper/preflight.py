@@ -981,13 +981,14 @@ def _cluster_primary_event_types(cluster: IssueCluster) -> set[str]:
     ):
         return {EVENT_IPO}
     if (
-        primary_types == {EVENT_MNA, EVENT_MINORITY_EQUITY}
-        and _is_control_deal_with_residual_minority_followup(cluster)
-    ):
-        return {EVENT_MNA}
-    if (
-        primary_types == {EVENT_MNA, EVENT_GOVERNANCE}
-        and _is_dominant_explicit_transaction_cluster(cluster, primary_items)
+        EVENT_MNA in primary_types
+        and primary_types.issubset(
+            {EVENT_MNA, EVENT_MINORITY_EQUITY, EVENT_GOVERNANCE}
+        )
+        and (
+            _is_control_deal_with_residual_minority_followup(cluster)
+            or _is_dominant_explicit_transaction_cluster(cluster, primary_items)
+        )
     ):
         return {EVENT_MNA}
     return primary_types
@@ -997,22 +998,45 @@ def _is_dominant_explicit_transaction_cluster(
     cluster: IssueCluster,
     primary_items: list[ClassifiedItem],
 ) -> bool:
-    """Keep a large M&A cluster when one governance classification is an outlier."""
+    """Keep a large control deal when non-M&A labels are transaction outliers."""
 
     if len(primary_items) < 5:
         return False
     counts = Counter(effective_event_type(item) for item in primary_items)
-    if counts[EVENT_MNA] / len(primary_items) < 0.8:
-        return False
+    mna_share = counts[EVENT_MNA] / len(primary_items)
+    mna_items = [
+        item
+        for item in primary_items
+        if effective_event_type(item) == EVENT_MNA
+    ]
     governance_items = [
         item
         for item in primary_items
         if effective_event_type(item) == EVENT_GOVERNANCE
     ]
-    if not governance_items or not all(
-        _is_governance_transaction_outlier(item)
-        for item in governance_items
+    if governance_items and not all(
+        _is_governance_transaction_outlier(item) for item in governance_items
     ):
+        return False
+    minority_items = [
+        item
+        for item in primary_items
+        if effective_event_type(item) == EVENT_MINORITY_EQUITY
+    ]
+    if minority_items:
+        # A full-stake sale can be inconsistently labelled minority equity by
+        # some outlets.  Permit that mixed shape only with a 75% M&A majority
+        # and at least one explicit control-transfer classification.
+        if mna_share < 0.75 or not any(
+            item.control_effect == CONTROL_TRANSFER for item in mna_items
+        ):
+            return False
+        if not all(_is_full_stake_sale_outlier(item) for item in minority_items):
+            return False
+    elif mna_share < 0.8:
+        # Preserve the existing governance-outlier rule: four concordant M&A
+        # reports may overrule one maximum-shareholder framing even when the
+        # individual M&A classifiers did not infer control effect.
         return False
     semantic_id = cluster_event_id(cluster)
     return semantic_id.startswith(
@@ -1020,7 +1044,20 @@ def _is_dominant_explicit_transaction_cluster(
             "alias:",
             "deal:",
             "ownership-transfer:",
+            "event:ownership-transfer:",
         )
+    )
+
+
+def _is_full_stake_sale_outlier(item: ClassifiedItem) -> bool:
+    """Recognize a full holding sale mislabeled as a minority transaction."""
+
+    if item.control_effect not in {CONTROL_NON_CONTROL, CONTROL_UNKNOWN}:
+        return False
+    compact = re.sub(r"\s+", "", item.item.title.lower())
+    return bool(
+        re.search(r"(?:지분|주식).{0,16}(?:전량|100%).{0,12}(?:매각|양도)", compact)
+        or re.search(r"(?:전량|100%).{0,12}(?:지분|주식).{0,12}(?:매각|양도)", compact)
     )
 
 
@@ -1095,10 +1132,24 @@ def _taxonomy_conflict_cluster_diagnostics(
 ) -> list[dict[str, Any]]:
     diagnostics: list[dict[str, Any]] = []
     for cluster in clusters:
+        primary_items = [
+            item
+            for item in cluster.items
+            if effective_story_role(item) in {"transaction", "status_update"}
+        ]
+        dominant_control_transaction = _is_dominant_explicit_transaction_cluster(
+            cluster,
+            primary_items,
+        )
         reasons = {
             reason
             for item in cluster.items
             if (reason := _item_taxonomy_conflict_reason(item))
+            and not (
+                dominant_control_transaction
+                and effective_event_type(item) == EVENT_MINORITY_EQUITY
+                and _is_full_stake_sale_outlier(item)
+            )
         }
         primary_types = _cluster_primary_event_types(cluster)
         if len(primary_types) > 1:
