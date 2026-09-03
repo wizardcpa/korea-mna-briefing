@@ -1,0 +1,128 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-09-04:33815661785",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-09-04",
+  "generated_at": "2026-09-03T23:11:23.509925+00:00",
+  "sent_at": "2026-09-03T23:11:38+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "33815661785",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "a577f38623ca39c2aacc7b0d90919c6ac57cab3c",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/33815661785"
+  },
+  "artifact": {
+    "name": "ma-briefing-33815661785",
+    "telegram_path": "2026-09-04/telegram.txt",
+    "briefing_json_path": "2026-09-04/briefing.json"
+  },
+  "source_message": {
+    "sha256": "24041a5c4433ae67c1817e3d9cbf9175c5bc4a85a57586f3c7e06fe93f2b6266",
+    "utf8_bytes": 3166,
+    "visible_utf16_length": 1002
+  },
+  "briefing": {
+    "card_count": 13,
+    "event_ids": [
+      "event:deal:sk오션플랜트|디오션컨소시엄이|acquisition",
+      "event:ownership-transfer:배짱",
+      "event:alias:db손해보험|예별손보매각|acquisition",
+      "event:article:a388aa446983c6182f822404",
+      "event:ownership-transfer:친인척",
+      "event:article:216d8b32b026afcf639fb275",
+      "event:deal:롯데에너지머티리얼즈|롯데에코월|acquisition",
+      "event:deal:아펙스인베스트먼트대한민국|알엔투테크놀로지|acquisition",
+      "event:article:0fa26703ab118e9d7acab20d",
+      "event:funding:대전창조경제혁신센터",
+      "event:funding:슈엘로:round:seed",
+      "event:funding:34개사",
+      "event:article:03d2b80197712886547b6f11"
+    ],
+    "delivered_event_facts": {
+      "event:deal:sk오션플랜트|디오션컨소시엄이|acquisition": [
+        "control:non_control",
+        "price:4100억원",
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:배짱": [
+        "stage:ongoing"
+      ],
+      "event:alias:db손해보험|예별손보매각|acquisition": [
+        "control:control_transfer",
+        "price:1.5493조원",
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "event:article:a388aa446983c6182f822404": [
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:친인척": [
+        "control:non_control",
+        "party:금호석유화학",
+        "stage:ongoing"
+      ],
+      "event:article:216d8b32b026afcf639fb275": [
+        "status:observed"
+      ],
+      "event:deal:롯데에너지머티리얼즈|롯데에코월|acquisition": [
+        "deal-field:holding-ratio:536549599ec6c3b859cd",
+        "deal-field:transaction-amount:354f55b9d194e4f63289",
+        "deal-field:transaction-value:354f55b9d194e4f63289",
+        "filing:share-disposal",
+        "party:롯데에너지머티리얼즈",
+        "party:롯데에코월",
+        "stage:confirmed"
+      ],
+      "event:deal:아펙스인베스트먼트대한민국|알엔투테크놀로지|acquisition": [
+        "deal-field:closing-date:24d70b9666ddc553a720",
+        "deal-field:contract-date:c74288c9c534bc492048",
+        "filing:share-disposal",
+        "party:아펙스인베스트먼트대한민국",
+        "party:알엔투테크놀로지",
+        "stage:confirmed"
+      ],
+      "event:article:0fa26703ab118e9d7acab20d": [
+        "filing:share-disposal",
+        "party:kc그린홀딩스",
+        "stage:confirmed"
+      ],
+      "event:funding:대전창조경제혁신센터": [
+        "status:observed"
+      ],
+      "event:funding:슈엘로:round:seed": [
+        "amount:krw:1억",
+        "round:seed"
+      ],
+      "event:funding:34개사": [
+        "status:observed"
+      ],
+      "event:article:03d2b80197712886547b6f11": [
+        "control:non_control"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 157,
+        "telegram_sent_at": "2026-09-03T23:11:38+00:00",
+        "sha256": "24041a5c4433ae67c1817e3d9cbf9175c5bc4a85a57586f3c7e06fe93f2b6266",
+        "utf8_bytes": 3166,
+        "visible_utf16_length": 1002,
+        "text": "M&amp;A 브리핑 · 2026.09.04 08:10 기준\n<b>[국내 M&amp;A]</b>\n1. [우선협상대상자 선정] 4100억원에 새 주인 맞는 SK오션플랜트…디오션컨소시엄이 인수\n- 에너지/인프라 | 4,100억 원 | <a href=\"https://news.tvchosun.com/site/data/html_dir/2026/09/03/2026090390254.html\">원문 보기 ↗</a>\n\n2. [진행 중] '가성비 버거'의 '안 가성비' 몸값…'몸값 1조' 맘스터치 배짱 매각 통할...\n- 금융/핀테크 | <a href=\"https://www.newsquest.co.kr/news/articleView.html?idxno=300259\">원문 보기 ↗</a>\n\n3. [우선협상대상자 선정] 글로벌 보험 M&amp;A '몸집 키우기'에서 '성장역량 확보'로\n- 경영권 거래 | 금융/핀테크 | 1조 5,493억 원 | <a href=\"https://www.junggi.co.kr/news/articleView.html?idxno=37618\">원문 보기 ↗</a>\n\n4. [진행 중] 삼성보험 M&amp;A, 왜 영미권인가…'선진 플랫폼' 이식한다\n- 금융/핀테크 | <a href=\"https://www.newsway.co.kr/news/view?ud=2026090311190940832\">원문 보기 ↗</a>\n\n5. [진행 중] 금호석유화학, 최대주주 등 지분율 26.36%로 축소… 친인척 지분 매각 영...\n- 제조/산업재 | <a href=\"https://www.fntoday.co.kr/news/articleView.html?idxno=392063\">원문 보기 ↗</a>\n\n6. [무산·철회] 홈플러스 경영진 \"영업 정상화 최우선…M&amp;A 반드시 성사\"\n- <a href=\"https://www.ajunews.com/view/20260903112340732\">원문 보기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. [시드] 슈엘로, 씨엔티테크 1억원 시드 투자 유치\n- 투자액 1억 원 | <a href=\"http://www.newsprime.co.kr/news/article.html?no=746342\">원문 보기 ↗</a>\n\n2. [투자유치] 대전창조경제혁신센터, 스타트업 7개사 투자유치 IR…후속 미팅 연계\n- <a href=\"https://www.shinailbo.co.kr/news/articleView.html?idxno=5058197\">원문 보기 ↗</a>\n\n3. [투자유치] 부산 스타트업 '유니콘 도약' 한자리서 겨룬다…34개사 투자유치 경쟁\n- <a href=\"http://www.enewstoday.co.kr/news/articleView.html?idxno=2466345\">원문 보기 ↗</a>\n\n<b>[지배구조·승계·제도]</b>\n1. [승계] 배해동 토니모리 회장, 장녀 배진형 대표에 지분 20% 증여\n- <a href=\"https://dealsite.co.kr/articles/168416\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.bloter.net/news/articleView.html?idxno=672643\">기사 1</a>\n\n<b>[주요 공시]</b>\n1. [지분 매각] KC그린홀딩스 - 주요사항보고서(타법인주식및출자증권양도결정)\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260903000271\">원문 보기 ↗</a>\n\n2. [업데이트·거래금액 변경] 롯데에너지머티리얼즈 - [기재정정]타법인주식및출자증권처분결정\n- 관련 롯데에코월 | 변경: 거래금액 변경 · 지분율 변경 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260903800363\">원문 보기 ↗</a>\n\n3. [업데이트·거래일정 변경] 알엔투테크놀로지 - [기재정정]타법인주식및출자증권처분결정\n- 변경: 거래일정 변경 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260903900492\">원문 보기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
