@@ -1,0 +1,131 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-09-08:34168580100",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-09-08",
+  "generated_at": "2026-09-07T23:11:29.744044+00:00",
+  "sent_at": "2026-09-07T23:11:45+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "34168580100",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "221a1635f8c32fb8bbffb2168d49a3d2b53949fa",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/34168580100"
+  },
+  "artifact": {
+    "name": "ma-briefing-34168580100",
+    "telegram_path": "2026-09-08/telegram.txt",
+    "briefing_json_path": "2026-09-08/briefing.json"
+  },
+  "source_message": {
+    "sha256": "c858e7f6e8bb812c564b5c9277cb9c20758b6727e4ba967e029bfc582720179e",
+    "utf8_bytes": 3731,
+    "visible_utf16_length": 1109
+  },
+  "briefing": {
+    "card_count": 14,
+    "event_ids": [
+      "event:ownership-transfer:특별위",
+      "event:ownership-transfer:얼라인파트너스",
+      "event:article:a2311e248ee9026d79c140ab",
+      "event:alias:골프존홀딩스공개매수|take-private",
+      "event:alias:예별손보매각|acquisition",
+      "event:deal:kai|한화|acquisition",
+      "event:deal:구미현|본느|acquisition",
+      "event:deal:인천아라에너지|지에스이피에스|acquisition",
+      "event:article:4c9001c2edd12148acccfef7",
+      "event:article:c2c4979c53bcd9ccba81610f",
+      "event:ownership-transfer:센비로",
+      "event:funding:원더풀:round:series-c",
+      "event:capital-market:무신사:ipo",
+      "event:article:f3a19fae86711f0dbf1f417e"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:특별위": [
+        "party:가비아특별위공개매수가격포함의견발표눈앞",
+        "stage:confirmed",
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:얼라인파트너스": [
+        "control:non_control",
+        "stage:confirmed"
+      ],
+      "event:article:a2311e248ee9026d79c140ab": [
+        "stage:confirmed"
+      ],
+      "event:alias:골프존홀딩스공개매수|take-private": [
+        "status:failed",
+        "status:tender-offer"
+      ],
+      "event:alias:예별손보매각|acquisition": [
+        "status:failed"
+      ],
+      "event:deal:kai|한화|acquisition": [
+        "stage:ongoing"
+      ],
+      "event:deal:구미현|본느|acquisition": [
+        "condition:control-transfer",
+        "control:control_transfer",
+        "deal-field:ownership-relationship:25932fbd758d70f1213d",
+        "deal-field:transaction-amount:db620dc6518d604c1458",
+        "filing:share-transfer-contract",
+        "party:구미현",
+        "party:본느",
+        "party:임성기외4인",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:인천아라에너지|지에스이피에스|acquisition": [
+        "control:business_transfer",
+        "party:인천아라에너지",
+        "party:지에스이피에스",
+        "stage:confirmed"
+      ],
+      "event:article:4c9001c2edd12148acccfef7": [
+        "control:business_transfer",
+        "party:지에스이피에스",
+        "stage:confirmed"
+      ],
+      "event:article:c2c4979c53bcd9ccba81610f": [
+        "stage:confirmed"
+      ],
+      "event:ownership-transfer:센비로": [
+        "control:non_control",
+        "party:sk에코",
+        "stage:ongoing"
+      ],
+      "event:funding:원더풀:round:series-c": [
+        "amount:krw:7700억",
+        "round:series-c"
+      ],
+      "event:capital-market:무신사:ipo": [
+        "status:ipo-applied"
+      ],
+      "event:article:f3a19fae86711f0dbf1f417e": [
+        "round:series-b"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 159,
+        "telegram_sent_at": "2026-09-07T23:11:45+00:00",
+        "sha256": "c858e7f6e8bb812c564b5c9277cb9c20758b6727e4ba967e029bfc582720179e",
+        "utf8_bytes": 3731,
+        "visible_utf16_length": 1109,
+        "text": "M&amp;A 브리핑 · 2026.09.08 08:10 기준\n<b>[국내 M&amp;A]</b>\n1. [거래 반대] \"덩치 키우면 경쟁력?\"…KAI 노조, 한화 인수 움직임에 제동\n- <a href=\"https://magazine.hankyung.com/business/article/202609079510b\">원문 보기 ↗</a>\n\n2. [공개매수] 가비아 특별위 공개매수 가격 포함 의견 발표 눈앞, 소액주주 참여 이끌...\n- 에너지/인프라 | <a href=\"https://www.businesspost.co.kr/BP?command=article_view&amp;num=446576\">원문 보기 ↗</a>\n\n3. [업데이트·확정] 기로에 선 가비아-얼라인 ‘상폐 전쟁’\n- <a href=\"https://www.mk.co.kr/article/12144471\">원문 보기 ↗</a>\n\n4. [확정] \"기업가치 정상화 위해 필요\" vs \"경영권 방어수단 보완부터\"[경영권 흔...\n- <a href=\"https://www.fnnews.com/news/202609071816435474\">원문 보기 ↗</a>\n\n5. [업데이트·무산·철회] '헐값 공개매수' 골프존홀딩스, 결국 상폐 철회\n- 금융/핀테크 | <a href=\"https://www.mk.co.kr/article/12146323\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.newsis.com/view/NISX20260907_0003778835\">기사 1</a>\n\n6. [업데이트·무산·철회] 보험이익 반토막·M&amp;A 불발…'보험통' 김대현, 첫해부터 시험대\n- 금융/핀테크 | <a href=\"https://dealsite.co.kr/articles/168422\">원문 보기 ↗</a>\n\n<b>[지분투자]</b>\n1. [소수지분] SK에코, 센비로 매각 탄력…30% 소수지분서 '51% 경영권 딜'로 [fn마켓워...\n- 비경영권 | 에너지/인프라 | <a href=\"https://www.fnnews.com/news/202609071158571942\">원문 보기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. [시리즈 C] 원더풀, 7700억원 시리즈C 투자 유치…기업가치 7조원\n- 투자액 7,700억 원 | <a href=\"https://www.fnnews.com/news/202609070944501255\">원문 보기 ↗</a>\n- 유사 보도 2건 | <a href=\"http://www.metroseoul.co.kr/article/20260907500123\">기사 1</a> · <a href=\"https://www.1conomynews.co.kr/news/articleView.html?idxno=50273\">기사 2</a>\n\n2. [상장예심 신청] 무신사, 코스피 상장예심 청구…'10조 IPO' 절차 본격화\n- 테크/AI/SW | 기업가치 10조 원 | <a href=\"https://www.newstopkorea.com/news/articleView.html?idxno=47511\">원문 보기 ↗</a>\n- 유사 보도 30건 | <a href=\"https://www.etoday.co.kr/news/view/2622791\">기사 1</a> · <a href=\"https://biz.chosun.com/stock/stock_general/2026/09/07/RKGPSWXYRVDCXNTJNHLI2N7GSA/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">기사 2</a> · <a href=\"https://www.newsis.com/view/NISX20260907_0003779837\">기사 3</a>\n\n3. [시리즈 B] 해양정화 로봇기업 쉐코 시리즈B 80억…SK가 초기투자\n- 제조/산업재 | <a href=\"https://dealsite.co.kr/articles/168561\">원문 보기 ↗</a>\n\n<b>[주요 공시]</b>\n1. [업데이트·거래금액 변경] 본느 - [기재정정]최대주주변경을수반하는주식양수도계약체결\n- 경영권 이전 | 관련 구미현 | 변경: 거래금액 변경 · 거래조건 변경 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260907900199\">원문 보기 ↗</a>\n\n2. [확정] 네오오토 - 증권신고서(주식의포괄적교환ㆍ이전)\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260907000046\">원문 보기 ↗</a>\n\n3. [확정] 인천아라에너지 - 특수관계인으로부터영업양수\n- 사업 이전 | 에너지/인프라 | 관련 지에스이피에스 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260907000056\">원문 보기 ↗</a>\n\n4. [확정] 지에스이피에스 - 특수관계인에대한영업양도\n- 사업 이전 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260907000101\">원문 보기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
