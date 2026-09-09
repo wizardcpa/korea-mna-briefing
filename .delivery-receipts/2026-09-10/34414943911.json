@@ -1,0 +1,150 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-09-10:34414943911",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-09-10",
+  "generated_at": "2026-09-09T23:12:26.409132+00:00",
+  "sent_at": "2026-09-09T23:12:51+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "34414943911",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "24a4766b778fafeb8829306bc55f1ecae029d969",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/34414943911"
+  },
+  "artifact": {
+    "name": "ma-briefing-34414943911",
+    "telegram_path": "2026-09-10/telegram.txt",
+    "briefing_json_path": "2026-09-10/briefing.json"
+  },
+  "source_message": {
+    "sha256": "24f41c8ad207f5328d7e79c8522b2e13309ddcb8228d0dd70087dedb0eafda5a",
+    "utf8_bytes": 4212,
+    "visible_utf16_length": 1212
+  },
+  "briefing": {
+    "card_count": 13,
+    "event_ids": [
+      "event:deal:미코|에너지|acquisition",
+      "event:deal:에이피알|에이피알팩토리|merger",
+      "event:alias:골프존홀딩스공개매수|take-private",
+      "event:article:a6cac1f80ac9bc50365f0d47",
+      "event:ownership-transfer:임팩트",
+      "event:deal:csa코스믹|피엘오조합|acquisition",
+      "event:deal:그래피|레이|acquisition",
+      "event:deal:거래량|우성|merger",
+      "event:deal:디에스케이|시너지이노베이션|acquisition",
+      "event:deal:미스트랄ai|삼성전자|strategic-stake",
+      "event:funding:하이퍼엑셀:round:series-b",
+      "event:article:bc2fe9d33cc4863e5866fd69",
+      "event:article:fd8465d261e19d551f6d5e03"
+    ],
+    "delivered_event_facts": {
+      "event:deal:미코|에너지|acquisition": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:deal:에이피알|에이피알팩토리|merger": [
+        "deal-field:effective-date:7bf6d2e4c96f1e2ce802",
+        "deal-field:holding-ratio:899c97a2266a9e8fc627",
+        "deal-field:share-count:899c97a2266a9e8fc627",
+        "deal-field:target:3b98ca5e399b78eacc70",
+        "filing:merger-decision",
+        "party:금액",
+        "party:에이피알",
+        "party:에이피알팩토리",
+        "stage:confirmed"
+      ],
+      "event:alias:골프존홀딩스공개매수|take-private": [
+        "stage:confirmed",
+        "status:tender-offer"
+      ],
+      "event:article:a6cac1f80ac9bc50365f0d47": [
+        "control:control_transfer",
+        "deal-field:share-count:3f071c0bfe876bfb402b",
+        "filing:share-acquisition",
+        "party:광무",
+        "price:307억원",
+        "stage:confirmed"
+      ],
+      "event:ownership-transfer:임팩트": [
+        "party:한화솔루션",
+        "price:7078억원",
+        "stage:ongoing"
+      ],
+      "event:deal:csa코스믹|피엘오조합|acquisition": [
+        "filing:share-acquisition",
+        "party:csa코스믹",
+        "party:피엘오조합",
+        "stage:confirmed"
+      ],
+      "event:deal:그래피|레이|acquisition": [
+        "condition:control-transfer",
+        "control:control_transfer",
+        "deal-field:holding-ratio:693ff421717a09f61bb0",
+        "deal-field:share-count:8cf5d81f06a78634bd7d",
+        "filing:share-transfer-contract",
+        "party:그래피",
+        "party:레이",
+        "party:이상철외1인",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:거래량|우성|merger": [
+        "filing:merger-decision",
+        "party:거래량",
+        "party:우성",
+        "stage:confirmed"
+      ],
+      "event:deal:디에스케이|시너지이노베이션|acquisition": [
+        "condition:control-transfer",
+        "control:control_transfer",
+        "deal-field:closing-date:6a5e17c088d6121f3848",
+        "deal-field:share-count:3f071c0bfe876bfb402b",
+        "deal-field:share-count:9e16027f422863d5f234",
+        "deal-field:transaction-amount:e4d3726ef7ed34930fc7",
+        "deal-field:transaction-value:e4d3726ef7ed34930fc7",
+        "filing:share-disposal",
+        "filing:share-transfer-contract",
+        "party:시너지이노베이션",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:미스트랄ai|삼성전자|strategic-stake": [
+        "status:observed"
+      ],
+      "event:funding:하이퍼엑셀:round:series-b": [
+        "amount:krw:1501억",
+        "round:series-b"
+      ],
+      "event:article:bc2fe9d33cc4863e5866fd69": [
+        "status:process-delayed"
+      ],
+      "event:article:fd8465d261e19d551f6d5e03": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 161,
+        "telegram_sent_at": "2026-09-09T23:12:51+00:00",
+        "sha256": "24f41c8ad207f5328d7e79c8522b2e13309ddcb8228d0dd70087dedb0eafda5a",
+        "utf8_bytes": 4212,
+        "visible_utf16_length": 1212,
+        "text": "M&amp;A 브리핑 · 2026.09.10 08:10 기준\n\n<b>[국내 M&amp;A 핵심]</b>\n1. [거래 종결] 미코, 네덜란드 NEM 에너지 인수 완료…\"AI 전력시장 공략\"\n- 에너지/인프라 | <a href=\"http://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202609090609&amp;t=NN\">원문 보기 ↗</a>\n\n<b>[국내 M&amp;A]</b>\n1. [진행 중] 한화솔루션, 자구안 7078억 실행…임팩트 매각 제외\n- 부동산/물류 | <a href=\"https://news.bizwatch.co.kr/article/industry/2026/09/09/0008\">원문 보기 ↗</a>\n\n2. [공개매수] 골프존홀딩스, 상장폐지 대신 내실 다지기…공개매수 추가 확보 실패\n- <a href=\"http://www.lkp.news/news/articleView.html?idxno=83872\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://news.dealsitetv.com/articles/175768\">기사 1</a>\n\n3. [계약 체결] 에이피알, 자회사 에이피알팩토리 흡수합병 결정\n- <a href=\"https://news.dealsitetv.com/articles/175813\">원문 보기 ↗</a>\n- 유사 보도 3건 | <a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=611499\">기사 1</a> · <a href=\"http://www.newslock.co.kr/news/articleView.html?idxno=135916\">기사 2</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260909000045\">공시: 합병 결정</a>\n\n4. [확정] 광무, 307억원에 유비즈솔루션 100% 인수\n- 경영권 이전 | 307억 원 | <a href=\"https://www.tokenpost.kr/news/market/404957\">원문 보기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260909000286\">공시: 타법인 주식 취득</a>\n\n<b>[지분투자]</b>\n1. [소수지분] 삼성전자 미스트랄 AI 지분 투자\n- 테크/AI/SW | <a href=\"https://www.newsclaim.co.kr/news/articleView.html?idxno=3074836\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"http://www.finomy.com/news/articleView.html?idxno=261161\">기사 1</a>\n\n<b>[스타트업·IPO]</b>\n1. [시리즈 B] AI 반도체 하이퍼엑셀, 1501억 시리즈B 투자 유치[VC 브리핑]\n- 테크/AI/SW | 투자액 1,501억 원 | <a href=\"https://www.hankyung.com/article/202609094499r\">원문 보기 ↗</a>\n\n2. [스팩합병] 올해 스팩 합병청구 승인 제로(0)…“스팩 존속기한 연장해야”\n- 금융/핀테크 | <a href=\"https://www.dnews.co.kr/uhtml/view.jsp?idxno=202609091522266850322\">원문 보기 ↗</a>\n\n<b>[지배구조·승계·제도]</b>\n1. [승계] 이재용 회장, 母홍라희 삼전 주식 1.9조 매수…상속대출 상환 추정\n- 금융/핀테크 | 관련 삼성전자 | <a href=\"https://www.slist.kr/news/articleView.html?idxno=764893\">원문 보기 ↗</a>\n- 유사 보도 9건 | <a href=\"http://www.newsroad.co.kr/news/articleView.html?idxno=64057\">기사 1</a> · <a href=\"https://www.livebiz.today/news/articleView.html?idxno=204768\">기사 2</a> · <a href=\"https://news.tvchosun.com/site/data/html_dir/2026/09/10/2026091090006.html\">기사 3</a>\n\n<b>[주요 공시]</b>\n1. [업데이트·지분율 변경] 레이 - [기재정정]최대주주변경을수반하는주식양수도계약체결\n- 경영권 이전 | 바이오/헬스케어 | 관련 그래피 | 변경: 지분율 변경 · 주식 수 변경 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260909900297\">원문 보기 ↗</a>\n\n2. [업데이트·거래금액 변경] 디에스케이 - [기재정정]최대주주변경을수반하는주식양수도계약체결\n- 경영권 이전 | 관련 시너지이노베이션 | 변경: 거래금액 변경 · 주식 수 변경 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260909900657\">원문 보기 ↗</a>\n- 중요 공시: <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260909000500\">공시: 타법인 주식 처분</a> | 거래금액 변경 · 주식 수 변경 · 거래일정 변경\n\n3. [정정 공시] 우성 - [첨부정정]주요사항보고서(회사합병결정)\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260909000530\">원문 보기 ↗</a>\n\n4. [지분 인수] CSA 코스믹 - 타법인주식및출자증권취득결정\n- 관련 피엘오조합 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260909900655\">원문 보기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
