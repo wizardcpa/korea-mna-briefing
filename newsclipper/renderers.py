@@ -24,6 +24,9 @@ from newsclipper.event_semantics import (
     is_tax_reform_policy_title,
 )
 from newsclipper.event_history import (
+    _capital_market_pending_status_facts,
+    _capital_market_status_facts,
+    _policy_status_facts,
     cluster_event_aliases,
     history_event_id,
     material_event_facts,
@@ -35,6 +38,7 @@ from newsclipper.issues import (
     canonical_company_name,
     entity_identity_context,
     entity_name_variants,
+    funding_amount_review,
     issue_debug,
     sort_event_items_for_representative,
 )
@@ -69,7 +73,6 @@ from newsclipper.taxonomy import (
     is_hypothetical_regulatory_analysis,
     is_material_governance_analysis,
     is_material_legal_reform_event,
-    is_material_legal_reform_impact,
     is_tentative_transaction_milestone,
 )
 
@@ -843,6 +846,7 @@ def _telegram_item_lines(
     amount_override: str | None = None,
     sector_override: str | None = None,
     deal_status_override: str | None = None,
+    title_override: str | None = None,
 ) -> list[str]:
     meta_parts = _telegram_stage_parts(
         item,
@@ -891,7 +895,7 @@ def _telegram_item_lines(
         if stage_label:
             title_tags.append(stage_label)
     title_tag = "·".join(title_tags)
-    clean_title = _telegram_display_title(item.item.title)
+    clean_title = title_override or _telegram_display_title(item.item.title)
     title = f"[{title_tag}] {clean_title}" if title_tag else clean_title
     lines = [_tg(f"{idx}. {title}")]
     safe_url = _safe_telegram_url(item.item.url)
@@ -914,6 +918,8 @@ def _telegram_cluster_lines(
     material_fact_delta: set[str] | None = None,
 ) -> list[str]:
     primary = _cluster_primary_item(cluster)
+    amount_review = funding_amount_review(cluster)
+    suppress_amount = bool(amount_review.get("suppress_amount"))
     stage_label_override = None
     deal_status_override = None
     if effective_event_type(primary) == EVENT_GOVERNANCE:
@@ -970,6 +976,7 @@ def _telegram_cluster_lines(
         amount_override=_cluster_transaction_amount(cluster, primary),
         sector_override=_cluster_sector(cluster, primary),
         deal_status_override=deal_status_override,
+        title_override=_funding_display_title(cluster) or None,
     )
     if len(cluster.items) <= 1:
         return lines
@@ -984,7 +991,7 @@ def _telegram_cluster_lines(
         primary,
         news_extras + filing_extras,
         material_fact_delta,
-    )
+    ) if not suppress_amount else None
     linkable_news_extras = [
         item
         for item in news_extras
@@ -1113,6 +1120,14 @@ def _cluster_material_status_label(cluster: IssueCluster) -> str:
     return ""
 
 
+def _funding_display_title(cluster: IssueCluster) -> str:
+    review = funding_amount_review(cluster)
+    if not review.get("suppress_amount"):
+        return ""
+    recipient = re.sub(r"ai$", "AI", str(review["recipient"]))
+    return f"{recipient} 투자 유치…투자 규모 확인 필요"
+
+
 def _cluster_funding_label(
     cluster: IssueCluster,
     primary: ClassifiedItem,
@@ -1145,7 +1160,7 @@ def _cluster_funding_label(
         value.removesuffix(" 추진")
         for value in matching_labels
     }
-    if len(base_labels) == 1:
+    if len(base_labels) == 1 and "투자유치" not in base_labels:
         # ``round:series-b`` intentionally remains stable across sources, but
         # a single explicit ``프리 시리즈B`` report should keep that more
         # precise public label instead of being flattened to ``시리즈 B``.
@@ -1159,6 +1174,8 @@ def _cluster_transaction_amount(
     cluster: IssueCluster,
     primary: ClassifiedItem,
 ) -> str:
+    if funding_amount_review(cluster).get("suppress_amount"):
+        return ""
     primary_amount = _transaction_amount(primary)
     amounts = [
         amount
@@ -1327,6 +1344,9 @@ def _telegram_delivered_facts(
     desired_delta = set(material_fact_delta or ())
     delivered = set(_telegram_visible_item_facts(primary))
     delivered.update(_telegram_cluster_visible_summary_facts(cluster, primary))
+    if funding_amount_review(cluster).get("suppress_amount"):
+        # The neutral headline and numbered source links expose no amount.
+        return {fact for fact in delivered if not fact.startswith(("amount:", "price:"))}
     if _cluster_supporting_filing_profile(cluster, primary) is not None:
         delivered.discard("stage:ongoing")
     if (
@@ -1564,6 +1584,7 @@ def _telegram_material_fact_labels(
         "policy-status:passed": "법안 통과",
         "policy-status:promulgated": "법령 공포",
         "policy-status:effective": "법령 시행",
+        "policy-status:effective-pending": "시행 예정",
         "policy-status:impact": "시행 효과",
         "stage:confirmed": "확정",
         "stage:ongoing": "진행 중",
@@ -3289,18 +3310,18 @@ def _governance_status_label(item: ClassifiedItem) -> str:
     ):
         return "지배구조 해설"
     if any(term in title for term in ["상법", "자본시장법"]):
-        if is_material_legal_reform_impact(item.item.title):
-            return "시행 효과"
-        if "발의" in title:
-            return "법안 발의"
-        if any(term in title for term in ["본회의 통과", "국회 통과", "법안 통과"]):
-            return "법안 통과"
-        if "공포" in title:
-            return "법령 공포"
-        if any(term in title for term in ["국무회의 의결", "정부안 확정", "시행령 확정"]):
-            return "제도 확정"
-        if "시행" in title:
-            return "법령 시행"
+        policy_facts = _policy_status_facts(item.item.title)
+        for fact, label in (
+            ("policy-status:impact", "시행 효과"),
+            ("policy-status:proposal", "법안 발의"),
+            ("policy-status:passed", "법안 통과"),
+            ("policy-status:promulgated", "법령 공포"),
+            ("policy-status:confirmed", "제도 확정"),
+            ("policy-status:effective", "법령 시행"),
+            ("policy-status:effective-pending", "시행 예정"),
+        ):
+            if fact in policy_facts:
+                return label
         return "법·제도"
     if any(term in title for term in ["행동주의", "주주행동", "캠페인", "주주제안"]):
         return "주주행동"
@@ -3344,6 +3365,7 @@ def _startup_investment_label(item: ClassifiedItem) -> str:
     title = item.item.title.lower()
     text = f"{item.item.title} {item.item.raw_snippet}".lower()
     event_type = effective_event_type(item)
+    ipo_facts = _capital_market_status_facts(title)
     future_ipo_application = _is_future_ipo_application_title(title)
     funding_process = _is_funding_process_title(title)
 
@@ -3355,6 +3377,10 @@ def _startup_investment_label(item: ClassifiedItem) -> str:
         ("공모주 청약", (r"청약",)),
         ("재상장", (r"재상장",)),
     ]
+    ipo_required_facts = {
+        "상장예심 통과": "status:ipo-approved",
+        "상장예심 신청": "status:ipo-applied",
+    }
     round_labels = [
         ("프리시드", ["프리시드", "프리 시드", "pre-seed", "pre seed"]),
         ("프리 A2", ["프리a2", "프리 a2", "pre-a2", "pre a2"]),
@@ -3382,9 +3408,14 @@ def _startup_investment_label(item: ClassifiedItem) -> str:
     # Event type is the provenance boundary.  A funding article must never be
     # relabelled as IPO merely because its snippet recaps a future listing.
     if event_type == EVENT_IPO:
-        if future_ipo_application:
+        if "status:ipo-listed" in ipo_facts:
+            return "상장 완료"
+        if future_ipo_application and not ipo_facts:
             return "상장예심 예정"
         for label, patterns in ipo_labels:
+            required_fact = ipo_required_facts.get(label)
+            if required_fact and required_fact not in ipo_facts:
+                continue
             if any(re.search(pattern, title, flags=re.IGNORECASE) for pattern in patterns):
                 return label
         if ("스팩" in title or "spac" in title) and "합병" in title:
@@ -3407,6 +3438,9 @@ def _startup_investment_label(item: ClassifiedItem) -> str:
     # taxonomy: allow explicit title-only IPO milestones, never snippet-only.
     if event_type not in {EVENT_STARTUP_FUNDING, EVENT_IPO}:
         for label, patterns in ipo_labels:
+            required_fact = ipo_required_facts.get(label)
+            if required_fact and required_fact not in ipo_facts:
+                continue
             if any(re.search(pattern, title, flags=re.IGNORECASE) for pattern in patterns):
                 return label
         if ("스팩" in title or "spac" in title) and "합병" in title:
@@ -3431,18 +3465,7 @@ def _funding_round_terms_match(text: str, terms: list[str]) -> bool:
 
 
 def _is_future_ipo_application_title(title: str) -> bool:
-    dense = re.sub(r"\s+", "", title.lower())
-    milestone = r"(?:상장)?(?:예비심사|예심)(?:신청|청구)"
-    return bool(
-        re.search(
-            rf"(?:내년|향후|오는20\d{{2}}년|20\d{{2}}년).{{0,24}}{milestone}",
-            dense,
-        )
-        or re.search(
-            rf"{milestone}.{{0,10}}(?:예정|계획|목표|추진)",
-            dense,
-        )
-    )
+    return "status:ipo-applied" in _capital_market_pending_status_facts(title)
 
 
 def _is_funding_process_title(title: str) -> bool:
@@ -4566,7 +4589,8 @@ def _cluster_to_dict_with_entity_identity(
         "representative_article_id": _article_id(primary),
         "article_ids": [_article_id(item) for item in cluster.items],
         "article_count": len(cluster.items),
-        "title": _telegram_display_title(primary.item.title),
+        "title": _funding_display_title(cluster) or _telegram_display_title(primary.item.title),
+        "funding_amount_review": funding_amount_review(cluster),
         "summary": primary.summary,
         "display_section": _cluster_display_section(cluster),
         "public_section": (

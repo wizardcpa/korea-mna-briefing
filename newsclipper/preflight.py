@@ -15,6 +15,7 @@ from newsclipper.issues import (
     event_representative_sort_key,
     issue_debug,
     issue_key,
+    is_linked_funding_cluster,
     sort_event_items_for_representative,
 )
 from newsclipper.models import ClassifiedItem
@@ -971,6 +972,12 @@ def _cluster_primary_event_types(cluster: IssueCluster) -> set[str]:
     primary_types = {effective_event_type(item) for item in primary_items}
     primary_types.discard("review")
     semantic_id = cluster_event_id(cluster)
+    if (
+        semantic_id.startswith("funding:")
+        and primary_types.issubset({EVENT_STARTUP_FUNDING, EVENT_MINORITY_EQUITY})
+        and is_linked_funding_cluster(cluster.items)
+    ):
+        return {EVENT_STARTUP_FUNDING}
     # A SPAC merger is both an M&A legal filing and an IPO transaction story.
     # Treat those views as one capital-market event instead of withholding the
     # combined news+DART card as a taxonomy contradiction.

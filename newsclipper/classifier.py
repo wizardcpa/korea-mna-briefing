@@ -41,6 +41,8 @@ from newsclipper.taxonomy import (
     is_non_deal_transaction_content,
     is_non_control_capital_restructuring,
     is_active_samsung_sdi_display_stake_sale,
+    is_active_named_sale_process,
+    is_domestic_portfolio_rebalancing_insight,
     is_samsung_sdi_display_stake_sale_title,
     is_specific_ipo_event,
     is_specific_minority_equity_event,
@@ -838,6 +840,9 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         item.origin,
         bool(exclude_tags),
     )
+    if item.origin != "dart" and is_active_named_sale_process(item):
+        stage = "진행 중 딜/매각설"
+        stage_tags = ["매각 진행"]
     if (
         item.origin != "dart"
         and _is_succession_fund_control_acquisition(item.title, text)
@@ -965,6 +970,7 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
             and is_material_mna_market_insight(title, item.raw_snippet)
             and (
                 _has_korean_transaction_context(item, text)
+                or is_domestic_portfolio_rebalancing_insight(title, item.raw_snippet)
                 or bool(
                     re.search(
                         r"(?:국내|한국|코리아).{0,16}"
@@ -1002,6 +1008,7 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         _is_explicit_sale_launch_headline(title)
         or _is_named_acquisition_preparation_headline(title)
         or is_named_business_transfer_transaction(title)
+        or is_active_named_sale_process(item)
     ):
         # These are narrow, title-led transaction milestones. Search snippets
         # can contain market commentary or historical context, but must not

@@ -50,6 +50,11 @@ LEADING_ROLE_PARTICLE_PREFIX_RE = re.compile(
 )
 
 STOPWORDS = {
+    "대규모",
+    "잠재",
+    "앞두고",
+    "주도",
+    "주도로",
     "공정위",
     "거래소",
     "한국거래소",
@@ -1860,6 +1865,8 @@ def clean_company_candidates(values: list[str], *, limit: int = 8) -> list[str]:
 
 def clean_company_candidate(raw: str) -> str:
     value = re.sub(r"\s+", " ", str(raw or "")).strip(" .,:;()[]'\"‘’“”|·")
+    if ".." in value:
+        value = re.split(r"\.{2,}", value)[-1].strip()
     if "…" in value:
         value = value.rsplit("…", 1)[-1]
     if "⋯" in value:

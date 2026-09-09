@@ -396,12 +396,36 @@ KOREAN_PARTY_TERMS = (
     # Verified Korean issuer (DART corp_code 01081844). Keep this exact-party
     # recovery narrow instead of inferring that every Hangul company is Korean.
     "아인스스카이",
+    "gs칼텍스",
+    "stx엔진",
+    "유암코",
+    "우리은행",
+    "우리銀",
+    "케이뱅크",
+    "케뱅",
+    "고려아연",
+    "영풍",
+    "dl그룹",
+    "dl케미칼",
+    "글랜우드pe",
+    "글랜우드",
+    "한앤컴퍼니",
+    "한앤코",
+    "한국전력",
     "국내",
     "한국",
     "코스피",
     "코스닥",
 )
 FOREIGN_ACTOR_TERMS = (
+    "캐노피우스",
+    "canopius",
+    "카리플렉스",
+    "cariflex",
+    "미스트랄",
+    "mistral ai",
+    "웨스팅하우스",
+    "westinghouse",
     "알리바바",
     "alibaba",
     "블랙스톤",
@@ -699,6 +723,8 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
         return ROLE_ANALYSIS
     if is_material_mna_market_insight(item.title, item.raw_snippet):
         return ROLE_ANALYSIS
+    if is_active_named_sale_process(item):
+        return ROLE_STATUS_UPDATE
     if stage == "공정위/규제":
         return ROLE_REGULATORY
     if is_non_control_capital_restructuring(item.title, item.raw_snippet):
@@ -1612,6 +1638,63 @@ def _is_internal_reorganization(text: str) -> bool:
             "외부 매각",
         )
     )
+
+
+def is_active_named_sale_process(item: NewsItem) -> bool:
+    """Recover a named sale only from a current, subject-bound process clause."""
+
+    title = _compact(item.title)
+    if re.search(
+        r"(?:매각|인수).{0,12}(?:무산|철회|결렬|취소|중단|완료|이후|후\s)|"
+        r"(?:목표주가|투자의견|실적.{0,8}전망)",
+        title,
+    ) or is_transaction_action_negated_or_contrasted(title):
+        return False
+    subjects = {
+        match.group("subject")
+        for match in re.finditer(
+            r"(?P<subject>[가-힣a-z][가-힣a-z0-9&.]{1,39})"
+            r"(?:\s+(?:[가-힣a-z0-9]+\s+)?사업부?)?\s+(?:재)?매각",
+            title,
+        )
+    }
+    if match := re.search(
+        r"새\s*주인\s*찾는\s+(?P<subject>[가-힣a-z][가-힣a-z0-9&.]{1,39})",
+        title,
+    ):
+        subjects.add(match.group("subject"))
+    subjects.difference_update({"사업", "사업부", "회사", "기업", "부동산", "아파트", "지분"})
+    if not subjects:
+        return False
+
+    active = False
+    for clause in re.split(r"(?<=[.!?])\s+|[。|]", item.raw_snippet):
+        if re.search(r"(?:지난해|과거|당시|종전|작년|추진했었|진행했었)", clause):
+            continue
+        if not any(
+            re.search(
+                rf"(?<![가-힣a-z0-9]){re.escape(subject)}"
+                r"(?:이|가|은|는|을|를|의|에서)?(?![가-힣a-z0-9])",
+                clause.lower(),
+            )
+            for subject in subjects
+        ):
+            continue
+        dense = re.sub(r"\s+", "", clause.lower())
+        if re.search(
+            r"(?:매각|협상).{0,30}(?:무산됐다|무산됐|철회했다|결렬됐다|중단했다|"
+            r"추진하지|계획없|검토하지|볼수없|사실이아니)",
+            dense,
+        ):
+            return False
+        if re.search(
+            r"매각(?:작업|절차|협상)?(?:이|을|에|은|는)?"
+            r".{0,18}(?:순항중|진행중|협의중|협상중|추진중|나서면서|"
+            r"잠재인수자.{0,8}물색|조건.{0,8}협상|법인분할.{0,4}추진)",
+            dense,
+        ):
+            active = True
+    return active
 
 
 def current_event_evidence_text(item: NewsItem) -> str:
@@ -4434,6 +4517,8 @@ def is_material_mna_market_insight(title: str, raw_snippet: str = "") -> bool:
     """
 
     headline = _compact(title)
+    if is_domestic_portfolio_rebalancing_insight(title, raw_snippet):
+        return True
     if not any(term in headline for term in ("m&a", "인수합병", "인수·합병")):
         return False
     if _has_concrete_current_transaction_fact(headline):
@@ -4516,6 +4601,24 @@ def is_material_mna_market_insight(title: str, raw_snippet: str = "") -> bool:
         multi_deal_roundup
         or expert_view
         or (market_frame and not snippet_has_single_deal_milestone)
+    )
+
+
+def is_domestic_portfolio_rebalancing_insight(title: str, raw_snippet: str = "") -> bool:
+    """Keep aggregate domestic divestment analysis, without inventing a deal."""
+
+    text = _compact(f"{title} {raw_snippet}")
+    headline = _compact(title)
+    return bool(
+        re.search(r"(?:\d+\s*대\s*그룹|주요\s*그룹|대기업|상장사)", headline)
+        and re.search(r"(?:사업|사업부|계열사|경영권|지분)\s*(?:처분|매각)", headline)
+        and re.search(r"(?:리밸런싱|사업\s*재편|구조\s*재편|매각\s*동향)", text)
+        and (
+            re.search(r"(?:국내|한국).{0,16}(?:기업|그룹|상장사)", text)
+            or re.match(r"\d+\s*대\s*그룹", headline)
+        )
+        and not re.search(r"(?:미국|중국|일본|유럽|해외).{0,12}(?:그룹|기업)", text)
+        and not re.search(r"(?:세미나|설명회|교육과정|서비스\s*출시)", headline)
     )
 
 

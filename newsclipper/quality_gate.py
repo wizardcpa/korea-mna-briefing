@@ -18,6 +18,7 @@ from newsclipper.issues import (
     IssueCluster,
     canonical_company_name,
     explicit_transaction_company_keys,
+    funding_amount_review,
     issue_debug,
 )
 from newsclipper.renderers import (
@@ -179,6 +180,7 @@ class QualityGateResult:
     public_event_ids: list[str]
     review_entries: list[QualityReviewEntry]
     duplicate_groups: list[dict[str, Any]] = field(default_factory=list)
+    field_reviews: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def quarantined_event_ids(self) -> list[str]:
@@ -346,6 +348,11 @@ def run_pre_send_quality_gate(
         ],
         review_entries=review_entries,
         duplicate_groups=duplicate_groups,
+        field_reviews=[
+            {"event_id": event_id, "field": "amount", "evidence": evidence[event_id]["funding_amount_review"]}
+            for event_id in selected_order
+            if evidence[event_id].get("funding_amount_review", {}).get("suppress_amount")
+        ],
     )
 
 
@@ -412,6 +419,7 @@ def review_queue_payload(
             ),
         },
         "duplicate_groups": result.duplicate_groups,
+        "field_reviews": result.field_reviews,
         "items": [entry.to_dict() for entry in result.review_entries],
     }
 
@@ -572,6 +580,7 @@ def _cluster_evidence(
         "invalid_parties": invalid_parties,
         "target_or_asset": target_asset,
         "facts": sorted(facts),
+        "funding_amount_review": funding_amount_review(cluster),
         "story_roles": sorted({effective_story_role(item) for item in cluster.items}),
         "geographies": sorted({effective_geography(item) for item in cluster.items}),
         "article_urls": [item.item.url for item in cluster.items],
@@ -869,6 +878,8 @@ def _has_verified_korean_transaction_link(
         return True
     if "korean" in _trusted_curated_party_geographies(cluster, event_id):
         return True
+    if "korean" in _curated_current_transaction_geographies(cluster):
+        return True
     if not facts.intersection(_AUTHORITATIVE_DART_TRANSACTION_FILINGS):
         return False
 
@@ -896,6 +907,33 @@ def _country_codes(cluster: IssueCluster) -> set[str]:
             value = str(metadata.get(key) or "").strip().upper()
             if value:
                 result.add(value)
+    return result
+
+
+def _curated_current_transaction_geographies(cluster: IssueCluster) -> set[str]:
+    """Require the exact known actor to be bound to the current transaction."""
+    korean_companies = {
+        "gs칼텍스", "stx엔진", "유암코", "우리은행", "케이뱅크", "알에프메디컬",
+    }
+    result: set[str] = set()
+    for classified in cluster.items:
+        item = classified.item
+        parties = explicit_transaction_company_keys(classified)
+        if parties.intersection(korean_companies) and re.search(
+            r"매각|인수|지분.{0,12}(?:취득|투자)|흡수합병|합병\s*(?:추진|결정)", item.title
+        ):
+            result.add("korean")
+        # Cariflex's Korean seller is evidence of a Korean-linked transaction,
+        # not evidence that the target itself is Korean.  A bare company name
+        # in a publisher's market background is deliberately insufficient.
+        if "카리플렉스" in parties and "매각" in item.title:
+            evidence = str(item.metadata.get("event_evidence_snippet") or item.raw_snippet)
+            if re.search(r"DL\s*그룹(?:의|이|은|는)?\s*(?:해외\s*자회사(?:인)?\s*)?카리플렉스(?:의|를)?\s*매각", evidence, flags=re.IGNORECASE):
+                result.update({"korean", "foreign"})
+        if "웨스팅하우스" in parties and re.search(r"지분\s*인수|투자", item.title):
+            evidence = item.title + " " + str(item.metadata.get("event_evidence_snippet") or item.raw_snippet)
+            if re.search(r"(?:한국|우리나라|대한민국)\s*정부(?:가|는|의)?[^.!?]{0,55}웨스팅하우스[^.!?]{0,25}(?:지분\s*인수|투자)", evidence):
+                result.update({"korean", "foreign"})
     return result
 
 
@@ -960,10 +998,11 @@ def _trusted_curated_party_geographies(
     cluster: IssueCluster,
     event_id: str,
 ) -> set[str]:
+    bound_countries = _curated_current_transaction_geographies(cluster)
     if not event_id.startswith(
         ("event:deal:", "event:alias:", "event:ownership-transfer:")
     ):
-        return set()
+        return bound_countries
     parties = {
         party
         for item in cluster.items
@@ -971,14 +1010,14 @@ def _trusted_curated_party_geographies(
         if party and not _is_invalid_party(party)
     }
     if len(parties) < 2:
-        return set()
+        return bound_countries
     korean_terms = {
         str(term).strip().lower()
         for term in KOREAN_PARTY_TERMS
         if _normalize_token(term) not in {"국내", "한국", "코스피", "코스닥"}
     }
     foreign_terms = {_normalize_token(term) for term in FOREIGN_ACTOR_TERMS}
-    result: set[str] = set()
+    result: set[str] = set(bound_countries)
     for party in parties:
         normalized = _normalize_token(party)
         if _party_matches_terms(party, korean_terms):

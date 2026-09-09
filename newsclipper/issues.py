@@ -7,7 +7,10 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
+from functools import lru_cache
+from decimal import Decimal
 
+from newsclipper.amounts import iter_korean_won_amounts
 from newsclipper.company_extractor import clean_company_candidate, extract_companies
 from newsclipper.entity_identity import (
     EntityRegistry,
@@ -636,6 +639,15 @@ STRUCTURED_PARTY_STOPWORDS = {
     "측에",
 }
 CANONICAL_ENTITY_ALIASES = {
+    "미스트랄ai": ("미스트랄", "미스트랄AI", "미스트랄 AI", "Mistral AI", "Mistral"),
+    "gs칼텍스": ("GS칼텍스", "GS Caltex"),
+    "카리플렉스": ("카리플렉스", "Cariflex"),
+    "알에프메디컬": ("알에프메디컬", "RF Medical"),
+    "stx엔진": ("STX엔진", "STX Engine"),
+    "유암코": ("유암코", "연합자산관리", "UAMCO"),
+    "우리은행": ("우리은행", "Woori Bank"),
+    "케이뱅크": ("케이뱅크", "K Bank", "Kbank"),
+    "웨스팅하우스": ("웨스팅하우스", "Westinghouse"),
     "sk이노베이션": (
         "sk이노베이션",
         "sk이노",
@@ -1112,6 +1124,7 @@ def _cluster_items_with_entity_identity(
     # greedy pass could miss A-C when A-B and B-C expressed different stages.
     parents = list(range(len(items)))
     keys = [issue_key(item) for item in items]
+    component_members = [{index} for index in range(len(items))]
     component_event_ids = [_component_conflict_event_ids(item) for item in items]
     spac_targets_by_subject: dict[str, set[str]] = {}
     for key in keys:
@@ -1162,6 +1175,10 @@ def _cluster_items_with_entity_identity(
         right_root = find(right_index)
         if left_root == right_root:
             return
+        combined_indices = component_members[left_root] | component_members[right_root]
+        funding_members = [items[index] for index in combined_indices if keys[index].startswith("funding:")]
+        if len(funding_members) > 1 and not funding_items_compatible(funding_members, allow_undated=True):
+            return
         left_event_ids = component_event_ids[left_root]
         right_event_ids = component_event_ids[right_root]
         left_kai_directions = {
@@ -1185,9 +1202,11 @@ def _cluster_items_with_entity_identity(
         if left_root < right_root:
             parents[right_root] = left_root
             component_event_ids[left_root].update(right_event_ids)
+            component_members[left_root].update(component_members[right_root])
         else:
             parents[left_root] = right_root
             component_event_ids[right_root].update(left_event_ids)
+            component_members[right_root].update(component_members[left_root])
 
     # Stable edge order also makes assignment of an otherwise ambiguous,
     # subject-less bridge article independent of source arrival order.
@@ -1310,6 +1329,7 @@ def _cluster_items_with_entity_identity(
                 items=component_items,
             )
         )
+    result = _coalesce_funding_round_support(result)
     result.sort(key=lambda cluster: cluster.key)
     result.sort(
         key=lambda cluster: event_representative_sort_key(cluster.representative),
@@ -1344,6 +1364,11 @@ def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
         if subject and all(
             issue_key(item) == funding_key
             or _is_equity_filing_for_subject(item, subject)
+            or any(
+                _funding_equity_news_link(funding, item)
+                for funding in items
+                if issue_key(funding) == funding_key
+            )
             for item in items
         ):
             # A share-acquisition filing from a round investor is supporting
@@ -5291,6 +5316,10 @@ def _funding_event_key(item: ClassifiedItem, normalized: str, action: str) -> st
         term in _normalize(item.item.title)
         for term in raise_terms
     )
+    if action in CANONICAL_DEAL_ACTIONS and not headline_has_raise:
+        return None
+    if item.stage != "VC/스타트업 투자" and action != "startup-funding" and not is_explicit_raise:
+        return None
     primary_subject = _funding_primary_subject(item)
     investor_led_funding = bool(
         primary_subject
@@ -5302,11 +5331,7 @@ def _funding_event_key(item: ClassifiedItem, normalized: str, action: str) -> st
             flags=re.IGNORECASE,
         )
     )
-    if action in CANONICAL_DEAL_ACTIONS and not headline_has_raise:
-        return None
     if action == "capital-market" and not is_explicit_raise and not investor_led_funding:
-        return None
-    if item.stage != "VC/스타트업 투자" and action != "startup-funding" and not is_explicit_raise:
         return None
 
     if primary_subject:
@@ -5322,8 +5347,282 @@ def _funding_event_key(item: ClassifiedItem, normalized: str, action: str) -> st
     return None
 
 
+def _headline_company_mentions(item: ClassifiedItem) -> list[tuple[str, int, int]]:
+    names = {name: _canonical_company_name(name) for name in _cached_extract_companies(item.item)}
+    for identity in _entity_registry().identities():
+        names.update((alias, identity.canonical_name) for alias in identity.aliases)
+    return list(_headline_company_mentions_cached(item.item.title, tuple(sorted((name, canonical) for name, canonical in names.items() if canonical))))
+
+
+@lru_cache(maxsize=1024)
+def _headline_company_mentions_cached(title: str, names: tuple[tuple[str, str], ...]) -> tuple[tuple[str, int, int], ...]:
+    found: list[tuple[str, int, int]] = []
+    compact_title = compact_entity_text(title)
+    for name, canonical in names:
+        compact_name = compact_entity_text(name)
+        if not compact_name or compact_name not in compact_title:
+            continue
+        pattern = r"\s*".join(re.escape(char) for char in compact_name)
+        for match in re.finditer(
+            rf"(?<![가-힣A-Za-z0-9]){pattern}"
+            r"(?=$|[^가-힣A-Za-z0-9]|(?:에게|에서|으로|로부터|은|는|이|가|의|와|과|에)(?![가-힣A-Za-z0-9]))",
+            title,
+            flags=re.IGNORECASE,
+        ):
+            found.append((canonical, match.start(), match.end()))
+    return tuple(sorted({
+        entry for entry in found
+        if not any(other[1] <= entry[1] and other[2] >= entry[2] and other[2] - other[1] > entry[2] - entry[1] for other in found)
+    }, key=lambda entry: (entry[1], -entry[2], entry[0])))
+
+
+def _explicit_funding_recipient(item: ClassifiedItem) -> str:
+    title = item.item.title
+    mentions = _headline_company_mentions(item)
+    dative: set[str] = set()
+    for company, _start, end in mentions:
+        after = title[end:]
+        if re.match(r"[\"'‘’“”]*\s*(?:에게|에)\s+.{0,45}?(?:투자|출자)", after):
+            dative.add(company)
+    if not dative:
+        for match in re.finditer(
+            r"(?<![가-힣A-Za-z0-9])(?P<recipient>[가-힣A-Za-z0-9&.]{2,40}?)[\"'‘’“”]*(?:에게|에)\s+(?:\d[\d,.]*\s*(?:조|억|만)?\s*원?\s*)?(?:지분\s*)?투자",
+            title,
+        ):
+            value = _canonical_company_name(match.group("recipient"))
+            if value and _is_meaningful_company(value):
+                dative.add(value)
+    if len(dative) == 1:
+        return next(iter(dative))
+    if dative:
+        return ""
+    # An investor leading a raise remains a participant, not its recipient.
+    recipients = {
+        company for company, _start, end in mentions
+        if re.match(r"[\"'‘’“”]*\s*[,，]\s*[^,，]{0,85}(?:투자\s*유치|시리즈\s*[a-e]\s*유치)", title[end:], flags=re.IGNORECASE)
+        and not re.search(r"(?:유치|투자)\s*주도", title[end:])
+        and not _funding_investor_context(company, title)
+    }
+    if len(recipients) == 1:
+        return next(iter(recipients))
+    if not re.search(r"[,，]", title) and re.search(r"(?:투자\s*유치|시리즈\s*[a-e]\s*유치)", title, flags=re.IGNORECASE):
+        candidates = {company for company, _start, _end in mentions if not _funding_investor_context(company, title)}
+        if len(candidates) == 1:
+            return next(iter(candidates))
+    return ""
+
+
+_FUNDING_ROUND_RE = re.compile(
+    r"(?<![A-Za-z])(?:(?P<pre>프리|pre)[\s-]*)?(?:시리즈|series)\s*(?P<series>[a-f])(?![a-z])|"
+    r"(?P<seed>(?<![가-힣A-Za-z0-9])시드(?=투자|라운드|펀딩|유치|조달|[^가-힣A-Za-z0-9]|$)|"
+    r"프리\s*-?\s*시드|(?<![A-Za-z0-9])(?:pre[\s-]*)?seed(?![A-Za-z0-9]))|"
+    r"(?P<preipo>프리\s*ipo|pre[\s-]*ipo)",
+    flags=re.IGNORECASE,
+)
+FUNDING_NEWS_WINDOW = timedelta(days=3)
+
+
+def funding_headline_rounds(item: ClassifiedItem) -> set[str]:
+    rounds: set[str] = set()
+    text = item.item.title
+    if not _FUNDING_ROUND_RE.search(text):
+        subject = issue_key(item).removeprefix("funding:") if item.event_type != "minority_equity" else _explicit_funding_recipient(item)
+        if subject:
+            for sentence in re.split(r"(?<=[다요])\.|[!?]\s*", str(item.item.metadata.get("event_evidence_snippet") or item.item.raw_snippet)):
+                if (
+                    _entity_occurs_in_title(subject, _normalize(sentence))
+                    and re.search(r"(?:유치|조달|투자에\s*참여)", sentence)
+                    and not re.search(r"지난해|작년|과거|당시|이전|직전|앞서|예정|추진", sentence)
+                ):
+                    text += " " + sentence
+    for match in _FUNDING_ROUND_RE.finditer(text):
+        if match.group("series"):
+            rounds.add(("pre-" if match.group("pre") else "series-") + match.group("series").lower())
+        elif match.group("seed"):
+            rounds.add("seed")
+        else:
+            rounds.add("pre-ipo")
+    return rounds
+
+
+def funding_items_compatible(items: Sequence[ClassifiedItem], *, allow_undated: bool = False) -> bool:
+    """Keep distinct recipients, rounds and distant raises out of one component."""
+    if len({issue_key(item) for item in items}) != 1:
+        return False
+    dates = [item.item.published_at for item in items]
+    if any(value is None for value in dates) and not (allow_undated and all(value is None for value in dates)):
+        return False
+    if all(value is not None for value in dates) and max(dates) - min(dates) > FUNDING_NEWS_WINDOW:
+        return False
+    rounds = set().union(*(funding_headline_rounds(item) for item in items))
+    if len(rounds) > 1:
+        return False
+    # An explicitly separate/extended financing must not be absorbed into an
+    # earlier base round through a generic recipient-only news headline.
+    extensions = {bool(re.search(r"(?:브릿지|브리지|별도|후속|추가)\s*(?:라운드|투자|조달)|(?:라운드|시리즈\s*[a-f])\s*(?:연장|확장)", item.item.title, flags=re.IGNORECASE)) for item in items}
+    if len(extensions) > 1:
+        return False
+    # Conflicting amounts without a named round must reach the quality gate
+    # together; splitting them creates separately publishable amount-based IDs.
+    return True
+
+
+def _funding_equity_news_link(funding: ClassifiedItem, equity: ClassifiedItem) -> bool:
+    if equity.event_type != "minority_equity" or equity.item.origin == "dart":
+        return False
+    if equity.control_effect not in {"unknown", "non_control"}:
+        return False
+    if not issue_key(funding).startswith("funding:"):
+        return False
+    if not funding.item.published_at or not equity.item.published_at:
+        return False
+    if abs(funding.item.published_at - equity.item.published_at) > FUNDING_NEWS_WINDOW:
+        return False
+    if re.search(r"구주|기존\s*주주|공개매수|경영권|지분\s*매각|(?:별도|추가|후속)\s*(?:지분|투자)", equity.item.title):
+        return False
+    subject = issue_key(funding).removeprefix("funding:")
+    equity_mentions = _headline_company_mentions(equity)
+    if not any(company == subject for company, _start, _end in equity_mentions):
+        return False
+    equity_target = _explicit_funding_recipient(equity)
+    if equity_target and equity_target != subject:
+        return False
+    if not equity_target and not any(
+        company == subject
+        and re.match(r"[\"'‘’“”]*\s*(?:와|과).{0,65}지분\s*투자", equity.item.title[end:])
+        for company, _start, end in equity_mentions
+    ):
+        return False
+    # Require the same named investor in current headlines, not an unbound
+    # snippet mentioning the recipient's earlier investments or customers.
+    investors = {company for company, _start, _end in _headline_company_mentions(funding) if company != subject}
+    return bool(investors & {company for company, _start, _end in equity_mentions if company != subject})
+
+
+def is_linked_funding_cluster(items: Sequence[ClassifiedItem]) -> bool:
+    funding = [item for item in items if issue_key(item).startswith("funding:")]
+    if not funding or not funding_items_compatible(funding):
+        return False
+    return all(
+        item in funding or any(_funding_equity_news_link(anchor, item) for anchor in funding)
+        for item in items
+    )
+
+
+def funding_amount_review(cluster_or_items: IssueCluster | Sequence[ClassifiedItem]) -> dict[str, object]:
+    """Describe scoped amount uncertainty without choosing a winning claim.
+
+    History/rendering must both honor ``suppress_amount`` before the gate can
+    publish a neutral funding card. Raw evidence and contributor claims remain
+    available here; no currency conversion or tolerance equates two numbers.
+    """
+    items = cluster_or_items.items if isinstance(cluster_or_items, IssueCluster) else list(cluster_or_items)
+    if not any(
+        item.event_type == "startup_funding"
+        or item.stage == "VC/스타트업 투자"
+        or any(term in _normalize(item.item.title + " " + item.item.raw_snippet) for term in ("투자유치", "투자를유치", "투자받", "시리즈", "프리ipo", "preipo"))
+        for item in items
+    ):
+        return {}
+    funding = [item for item in items if issue_key(item).startswith("funding:")]
+    if not funding:
+        return {}
+    subjects = {issue_key(item).removeprefix("funding:") for item in funding}
+    rounds = set().union(*(funding_headline_rounds(item) for item in funding))
+    claims: list[dict[str, str]] = []
+    seen: set[tuple[str, str, str, str, str]] = set()
+    for classified in items:
+        item = classified.item
+        for source, text in (
+            ("title", item.title),
+            ("snippet", item.raw_snippet),
+        ):
+            for sentence in re.split(r"(?<=[다요])\.|[!?]\s*", text):
+                if re.search(r"지난해|작년|과거|당시|이전|직전|앞서|누적", sentence):
+                    continue
+                if source == "snippet" and not any(_entity_occurs_in_title(subject, _normalize(sentence)) for subject in subjects):
+                    # A second sentence can state the named investor's own
+                    # contribution, but cannot supply another total round.
+                    if not re.search(r"투자\s*참여금|출자액|개별\s*투자금|투자분", sentence):
+                        continue
+                amounts = [(amount.start, amount.end, amount.raw, "krw", format((amount.eok * Decimal(100000000)).normalize(), "f")) for amount in iter_korean_won_amounts(sentence)]
+                for match in re.finditer(r"(?P<number>\d[\d,.]*)\s*(?P<unit>억|만)?\s*(?P<currency>유로|달러)", sentence):
+                    value = Decimal(match.group("number").replace(",", "")) * {"억": Decimal(100000000), "만": Decimal(10000), None: Decimal(1)}[match.group("unit")]
+                    amounts.append((match.start(), match.end(), match.group(), "eur" if match.group("currency") == "유로" else "usd", format(value.normalize(), "f")))
+                for start, end, raw, currency, value in amounts:
+                    before = sentence[max(0, start - 32):start]
+                    after = sentence[end:end + 24]
+                    if re.search(r"기업\s*가치|밸류에이션|몸값|매출|영업이익", before[-15:] + after[:10]):
+                        continue
+                    if re.search(r"투자\s*참여금|출자액|개별\s*투자금|투자분", before + after):
+                        role = "investor_contribution"
+                    elif re.search(r"투자\s*유치|투자를?\s*유치|조달|시리즈\s*[a-f].{0,10}유치", sentence, flags=re.IGNORECASE):
+                        role = "round_total"
+                    else:
+                        role = "unresolved"
+                    key = (item.url, source, role, currency, value)
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    claims.append({"url": item.url, "source": source, "role": role, "currency": currency, "value": value, "raw": raw, "evidence": sentence.strip()})
+    values_by_role: dict[tuple[str, str], set[str]] = {}
+    for claim in claims:
+        values_by_role.setdefault((claim["role"], claim["currency"]), set()).add(claim["value"])
+    conflicts = sorted(f"{role}:{currency}" for (role, currency), values in values_by_role.items() if len(values) > 1)
+    multiple_roles = len({claim["role"] for claim in claims}) > 1
+    scoped = len(subjects) == 1 and len(rounds) == 1 and is_linked_funding_cluster(items)
+    suppress = scoped and bool(conflicts or multiple_roles)
+    return {
+        "recipient": next(iter(subjects)) if len(subjects) == 1 else "",
+        "round": next(iter(rounds)) if len(rounds) == 1 else "",
+        "claims": claims,
+        "value_unit": "currency_base_unit",
+        "conflicting_roles": conflicts,
+        "suppress_amount": suppress,
+        "safe_to_publish_without_amount": suppress,
+        "review_scope": "amount" if suppress else "event" if conflicts else "",
+    }
+
+
+def _coalesce_funding_round_support(clusters: list[IssueCluster]) -> list[IssueCluster]:
+    # Recipient-only articles may support exactly one explicit nearby round.
+    # Unlabelled coverage must never bridge two separately named rounds.
+    anchors = [cluster for cluster in clusters if all(issue_key(item).startswith("funding:") for item in cluster.items) and any(funding_headline_rounds(item) for item in cluster.items)]
+    if not anchors:
+        return clusters
+    attached: dict[int, list[ClassifiedItem]] = {id(anchor): list(anchor.items) for anchor in anchors}
+    consumed: set[int] = set()
+    for support in clusters:
+        if support in anchors:
+            continue
+        candidates = []
+        for anchor in anchors:
+            members = anchor.items + support.items
+            if is_linked_funding_cluster(members):
+                candidates.append(anchor)
+        if len(candidates) == 1:
+            anchor = candidates[0]
+            prospective = attached[id(anchor)] + support.items
+            if is_linked_funding_cluster(prospective):
+                attached[id(anchor)] = prospective
+                consumed.add(id(support))
+    result = []
+    for cluster in clusters:
+        if id(cluster) in consumed:
+            continue
+        members = attached.get(id(cluster))
+        if members is not None:
+            members = sort_event_items_for_representative(members)
+            cluster = IssueCluster(key=_cluster_event_id_for_items(members), representative=members[0], items=members)
+        result.append(cluster)
+    return result
+
+
 def _funding_primary_subject(item: ClassifiedItem) -> str:
     title = re.sub(r"^\[[^\]]+\]\s*", "", item.item.title).strip()
+    recipient = _explicit_funding_recipient(item)
+    if recipient:
+        return recipient
     legal_marker_round = re.search(
         r"(?:㈜|\(주\)|주식회사\s+)"
         r"(?P<subject>[가-힣A-Za-z0-9&.]{2,30})\s+"
@@ -5489,6 +5788,9 @@ def _canonical_entities(item: ClassifiedItem, normalized: str) -> list[str]:
 
 
 def _canonical_company_name(value: str) -> str:
+    identity = _entity_registry().resolve(value)
+    if identity:
+        return identity.canonical_name
     cleaned = clean_company_candidate(value)
     if not cleaned:
         return ""
@@ -7043,6 +7345,12 @@ def sort_event_items_for_representative(
         ),
         reverse=True,
     )
+    if (
+        any(item.event_type == "minority_equity" for item in ordered)
+        and any(item.event_type == "startup_funding" for item in ordered)
+        and is_linked_funding_cluster(ordered)
+    ):
+        ordered.sort(key=lambda item: item.event_type != "startup_funding")
     return ordered
 
 

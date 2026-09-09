@@ -32,6 +32,8 @@ from newsclipper.issues import (
     entity_identity_context,
     entity_name_variants,
     event_item_chronology_key,
+    funding_amount_review,
+    funding_headline_rounds,
     issue_key,
     regulatory_asset_cluster_key,
 )
@@ -410,6 +412,23 @@ INVALIDATED_SENT_FACTS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
     "event:ownership-transfer:플랙트": ("price:2400억원",),
 }
 
+# Verified against the Sep. 9 receipt and its observed article URLs. Match
+# the exact send instant so a genuine later delivery, even that day, survives.
+VERIFIED_STATUS_BASELINE_CORRECTIONS: dict[str, tuple[str, str, str]] = {
+    "event:capital-market:무신사:ipo": (
+        "2026-09-09T08:11:33.682232+09:00",
+        # https://economist.co.kr/article/view/ecn202609080027
+        "9cb1241a89c34e2658d6850f147956afcd2361b962dd96391d8627ce671c9907",
+        "status:ipo-listed",
+    ),
+    "event:article:c82de82a00df5e4868f8d8bd": (
+        "2026-09-09T08:11:33.682232+09:00",
+        # https://www.khan.co.kr/article/202609081535011
+        "68e68b39de024ed27742ff7a70dbb3f939ac06b03569fa880511068a665d01f9",
+        "policy-status:effective",
+    ),
+}
+
 # One legacy event contained facts from two unrelated transactions.  On the
 # first corrected SGC observation, inherit only its most recent observed facts
 # plus the already-visible stage, rather than importing KAI parties and DART
@@ -664,6 +683,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     is_funding_event = event_id.startswith("funding:") or (
         event_id.startswith("alias:") and event_id.endswith("|startup-funding")
     )
+    amount_review = funding_amount_review(items) if is_funding_event else {}
     is_policy_event = event_id.startswith("policy:tax-reform:")
     is_legal_reform_event = (
         event_id.startswith("alias:")
@@ -682,7 +702,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         transaction_evidence_text = _normalize_material_text(
             transaction_evidence_source
         )
-        headline_status_facts = _status_facts(headline_text)
+        headline_status_facts = _status_facts(headline_text, source_text=item.title)
         if "status:regulatory-approved" in headline_status_facts:
             regulatory_observations.append(
                 (event_item_chronology_key(classified, index), "approved")
@@ -704,7 +724,9 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             # Do not promote that background phrase into a material update.
             item_status_facts = headline_status_facts
         else:
-            item_status_facts = _status_facts(text)
+            item_status_facts = _status_facts(
+                text, source_text=f"{item.title}\n{item.raw_snippet}"
+            )
         if classified.deal_status in {
             "rumor",
             "review",
@@ -766,7 +788,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         facts.update(_round_facts(transaction_evidence_source))
         headline_round_facts.update(_round_facts(item.title))
         if is_policy_event:
-            facts.update(_policy_status_facts(headline_text))
+            facts.update(_policy_status_facts(item.title))
         if is_legal_reform_event or is_material_legal_reform_event(
             item.title,
             item.raw_snippet,
@@ -807,7 +829,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
                     transaction_evidence_text,
                 )
             )
-        if is_funding_event:
+        if is_funding_event and not amount_review.get("suppress_amount"):
             # Round identity deliberately stays stable when a raise grows.
             # Keep the announced amount as a material fact so, for example,
             # a Series B increase from 70억 to 120억 is still surfaced.
@@ -837,6 +859,9 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             {fact for fact in facts if fact.startswith("round:")}
         )
         facts.update(headline_round_facts)
+    elif is_funding_event and amount_review.get("round"):
+        facts.difference_update({fact for fact in facts if fact.startswith("round:")})
+        facts.add("round:" + str(amount_review["round"]))
 
     latest_state = _latest_material_event_state(state_observations)
     if not latest_state:
@@ -2329,7 +2354,7 @@ def _conservative_funding_event_id(cluster: IssueCluster, semantic_id: str) -> s
     has_material_funding_context = False
     for classified in cluster.items:
         title = classified.item.title
-        item_rounds = _round_facts(title)
+        item_rounds = {"round:" + value for value in funding_headline_rounds(classified)} or _round_facts(title)
         explicit_action = bool(FUNDING_ACTION_RE.search(title))
         material_context = bool(FUNDING_MATERIAL_CONTEXT_RE.search(title))
         if not explicit_action and not item_rounds and not material_context:
@@ -2528,7 +2553,7 @@ def _latest_timestamp_value(values: list[str]) -> str:
     return max(values, key=lambda value: _parse_ledger_timestamp(value))
 
 
-def _status_facts(text: str) -> set[str]:
+def _status_facts(text: str, *, source_text: str | None = None) -> set[str]:
     groups = {
         "status:completed": ["거래종결", "인수완료", "잔금완납", "대금완납", "클로징"],
         "status:contract": [
@@ -2595,7 +2620,9 @@ def _status_facts(text: str) -> set[str]:
         facts.discard("status:unconfirmed")
         facts.discard("status:denied")
         facts.add("status:failed")
-    facts.update(_capital_market_status_facts(text))
+    facts.update(
+        _capital_market_status_facts(source_text if source_text is not None else text)
+    )
     return facts
 
 
@@ -2708,67 +2735,98 @@ def _has_actual_failed_status(text: str) -> bool:
     return not requested_stop or bool(completed_stop)
 
 
-def _capital_market_status_facts(text: str) -> set[str]:
-    """Extract ordered IPO milestones without treating an application as a listing."""
+IPO_STATUS_PATTERNS = {
+    "status:ipo-applied": r"(?:상장)?(?:예비심사|예심)(?:신청|청구|접수)|상장신청서제출",
+    "status:ipo-approved": r"(?:상장)?(?:예비심사|예심)(?:승인|통과)|상장승인",
+    "status:ipo-listed": r"상장(?:완료|성공|첫날)|(?:거래|매매)개시|(?:코스닥|코스피|증시)입성",
+}
+POLICY_STATUS_PATTERNS = {
+    "policy-status:passed": r"(?:국회|본회의|법안)통과",
+    "policy-status:promulgated": r"공포",
+    "policy-status:effective": r"시행(?!령|세칙|규칙)",
+    "policy-status:confirmed": r"국무회의의결|정부안확정|시행령확정",
+    "policy-status:proposal": r"발의",
+}
 
-    facts: set[str] = set()
-    future_application = bool(
-        re.search(
-            r"(?:내년|향후|오는20\d{2}년|20\d{2}년).{0,24}"
-            r"(?:상장)?(?:예비심사|예심)(?:신청|청구)",
-            text,
+
+def _status_fact_clauses(text: str) -> list[str]:
+    """Keep temporal/negative evidence local, including Korean joined clauses."""
+
+    clauses: list[str] = []
+    for part in re.split(r"[.!。！,，;；:：\n…]+|(?<=[?？])", str(text or "")):
+        compact = re.sub(r"[\s\"'“”‘’]+", "", html.unescape(part).lower())
+        clauses.extend(
+            re.split(
+                r"(?<=했고)|(?<=됐고)|(?<=했으며)|(?<=됐으며)|"
+                r"(?<=했지만)|(?<=됐지만)|(?<=되었으며)|(?<=되었지만)|"
+                r"(?<=예정이며)|(?<=목표이며)|(?<=목표였지만)|(?<=예정이지만)",
+                compact,
+            )
         )
-        or re.search(
-            r"(?:상장)?(?:예비심사|예심)(?:신청|청구).{0,10}"
-            r"(?:예정|계획|목표|추진)",
-            text,
+    return [clause for clause in clauses if clause]
+
+
+def _milestone_states(text: str, patterns: dict[str, str]) -> dict[str, set[str]]:
+    states: dict[str, set[str]] = {"asserted": set(), "pending": set(), "negated": set()}
+    for clause in _status_fact_clauses(text):
+        mentions = sorted(
+            (match.start(), match.end(), fact)
+            for fact, pattern in patterns.items()
+            for match in re.finditer(pattern, clause)
         )
-    )
-    if not future_application and any(
-        term in text
-        for term in [
-            "상장예비심사신청",
-            "상장예비심사청구",
-            "상장예심신청",
-            "상장예심청구",
-            "예비심사신청",
-            "예비심사청구",
-            "예심신청",
-            "예심청구",
-            "상장신청서제출",
-        ]
-    ):
-        facts.add("status:ipo-applied")
-    if any(
-        term in text
-        for term in [
-            "상장예비심사승인",
-            "상장예비심사통과",
-            "상장예심승인",
-            "상장예심통과",
-            "예비심사승인",
-            "예비심사통과",
-            "예심승인",
-            "예심통과",
-            "상장승인",
-        ]
-    ):
-        facts.add("status:ipo-approved")
-    if any(
-        term in text
-        for term in [
-            "상장완료",
-            "상장성공",
-            "상장첫날",
-            "거래개시",
-            "매매개시",
-            "코스닥입성",
-            "코스피입성",
-            "증시입성",
-        ]
-    ):
-        facts.add("status:ipo-listed")
-    return facts
+        for index, (start, end, fact) in enumerate(mentions):
+            left = mentions[index - 1][1] if index else 0
+            right = mentions[index + 1][0] if index + 1 < len(mentions) else len(clause)
+            prefix = clause[max(left, start - 28) : start]
+            suffix = clause[end : min(right, end + 40)]
+            negated = re.search(
+                r"^(?:[은는이가을를도]|조차)*(?:"
+                r"아니|안(?:했|됐|된|하|되|돼)|못(?:했|한|하|받)|"
+                r"(?:하지|되지|되지는|하지는|받지)(?:않|못)|"
+                r"한바없|(?:한|된)것(?:은|이)아니|"
+                r"(?:계획|예정)(?:이|은|는)?(?:없|아니)|"
+                r"사실(?:이)?(?:아니|확인되지않)|사실무근|"
+                r"불발|무산|철회|취소|실패|미정|불확실|유예|보류|연기)",
+                suffix,
+            ) or re.search(r"(?<!이)미$|아직안$", prefix)
+            if negated:
+                states["negated"].add(fact)
+                continue
+            pending = re.search(
+                r"예정|계획|목표|추진|전망|예상|기대|가능성|유력|관측|준비|대기|"
+                r"위해|위한|도전|정조준|"
+                r"앞두|앞둔|^앞|^(?:을|를)?앞|^전(?:$|까지|에)|"
+                r"d-\d+|(?:할|될)(?:듯|까|수|것)|여부|[?？]",
+                suffix,
+            )
+            completed = re.search(
+                r"(?:했다|됐다|했으며|됐으며|했고|됐고|했지만|됐지만|"
+                r"되었다|하였|마쳤|완료했|제출했|접수했|통과했)",
+                suffix,
+            )
+            # A completed predicate ends this milestone's temporal scope;
+            # a later plan must not erase an already achieved application.
+            if completed and (not pending or completed.start() < pending.start()):
+                states["asserted"].add(fact)
+            elif pending or re.search(
+                r"내년|내달|내주|내일|향후|다음(?:달|주|해)|오는|d-\d+|"
+                r"예정된|계획된|예상되는|기대되는|목표인|목표로한|목표로하는",
+                prefix,
+            ):
+                states["pending"].add(fact)
+            else:
+                states["asserted"].add(fact)
+    return states
+
+
+def _capital_market_status_facts(text: str) -> set[str]:
+    """Extract achieved IPO milestones, not goals, expectations or denials."""
+
+    return _milestone_states(text, IPO_STATUS_PATTERNS)["asserted"]
+
+
+def _capital_market_pending_status_facts(text: str) -> set[str]:
+    return _milestone_states(text, IPO_STATUS_PATTERNS)["pending"]
 
 
 def _entry_is_recent(entry: object, as_of: datetime) -> bool:
@@ -3288,21 +3346,34 @@ def _invalidated_sent_facts_for_entry(
     event_id: str,
     entry: dict[str, Any],
 ) -> set[str]:
-    """Invalidate only the known Aug. 20 polluted delivery baseline.
+    """Invalidate only individually verified polluted delivery baselines.
 
-    A later genuine disclosure can reuse the same numeric value. Once that
-    value is delivered again, ``last_sent`` advances and the fact remains a
+    A later genuine disclosure can reuse the same fact. Once that
+    fact is delivered again, ``last_sent`` advances and it remains a
     normal baseline instead of being removed on every subsequent run.
     """
 
-    if not str(entry.get("last_sent") or "").startswith("2026-08-20T"):
-        return set()
-    return set(INVALIDATED_SENT_FACTS_BY_CURRENT_ID.get(event_id, ()))
+    last_sent = str(entry.get("last_sent") or "")
+    if last_sent.startswith("2026-08-20T"):
+        return set(INVALIDATED_SENT_FACTS_BY_CURRENT_ID.get(event_id, ()))
+    correction = VERIFIED_STATUS_BASELINE_CORRECTIONS.get(event_id)
+    if correction is not None:
+        sent_at, url_hash, fact = correction
+        observed_hashes = entry.get("observed_url_hashes")
+        if (
+            last_sent == sent_at
+            and isinstance(observed_hashes, list)
+            and url_hash in observed_hashes
+        ):
+            return {fact}
+    return set()
 
 
 def _is_material_update_fact(fact: str) -> bool:
     """Keep parser taxonomy changes out of cross-day update decisions."""
 
+    if fact == "policy-status:effective-pending":
+        return False
     if fact == "control:non_control":
         # Backward-compatible condition evidence: an explicit no-control
         # statement can materially distinguish a minority investment.
@@ -3448,23 +3519,23 @@ def _fund_size_facts(text: str) -> set[str]:
 
 
 def _policy_status_facts(text: str) -> set[str]:
+    states = _milestone_states(text, POLICY_STATUS_PATTERNS)
     compact = re.sub(r"\s+", "", str(text or "").lower())
-    if (
-        any(term in compact for term in ("상법", "자본시장법"))
-        and any(term in compact for term in ("시행후", "시행첫해"))
-        and any(term in compact for term in ("증가", "감소", "늘었", "줄었", "%"))
-    ):
-        return {"policy-status:impact"}
-    if any(term in compact for term in ("국회통과", "본회의통과", "법안통과")):
-        return {"policy-status:passed"}
-    if "공포" in compact:
-        return {"policy-status:promulgated"}
-    if re.search(r"시행(?!령)", compact):
-        return {"policy-status:effective"}
-    if any(term in compact for term in ("국무회의의결", "정부안확정")):
-        return {"policy-status:confirmed"}
-    if "발의" in compact:
-        return {"policy-status:proposal"}
+    for clause in _status_fact_clauses(text):
+        if (
+            any(term in compact for term in ("상법", "자본시장법"))
+            and any(term in clause for term in ("시행후", "시행첫해"))
+            and any(term in compact for term in ("증가", "감소", "늘었", "줄었", "%"))
+            and "policy-status:effective" in _milestone_states(
+                clause, POLICY_STATUS_PATTERNS
+            )["asserted"]
+        ):
+            return {"policy-status:impact"}
+    for fact in POLICY_STATUS_PATTERNS:
+        if fact in states["asserted"]:
+            return {fact}
+    if "policy-status:effective" in states["pending"]:
+        return {"policy-status:effective-pending"}
     if any(term in compact for term in ("세제개편", "세법개정안", "세제개편안")):
         return {"policy-status:proposal"}
     return {"policy-status:reported"}
