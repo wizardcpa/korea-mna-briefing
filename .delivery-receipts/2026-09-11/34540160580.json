@@ -1,0 +1,138 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-09-11:34540160580",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-09-11",
+  "generated_at": "2026-09-10T23:11:38.077189+00:00",
+  "sent_at": "2026-09-10T23:11:55+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "34540160580",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "69d75d4d1138cb7a64a7dd49a95a5d27be044d55",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/34540160580"
+  },
+  "artifact": {
+    "name": "ma-briefing-34540160580",
+    "telegram_path": "2026-09-11/telegram.txt",
+    "briefing_json_path": "2026-09-11/briefing.json"
+  },
+  "source_message": {
+    "sha256": "a236616b16db237e595b689175fde2a2f58e52617af2d04d7a878949a8b3d423",
+    "utf8_bytes": 4315,
+    "visible_utf16_length": 1182
+  },
+  "briefing": {
+    "card_count": 15,
+    "event_ids": [
+      "event:ownership-transfer:현대엔지니어링",
+      "event:ownership-transfer:케이조선",
+      "event:ownership-transfer:디씨케",
+      "event:ownership-transfer:몰리자",
+      "event:deal:메가커피|해태htb|acquisition",
+      "event:article:cfc53b13eb70455279b7a059",
+      "event:deal:애큐온저축은행|애큐온캐피탈|acquisition",
+      "event:deal:가비아|맥쿼리|acquisition",
+      "event:deal:광동헬스바이오|비엘팜텍|acquisition",
+      "event:deal:리드엔지니어링|아이엘|acquisition",
+      "event:deal:jntcvinaco|제이앤티씨|acquisition",
+      "event:deal:skhitechbatterymaterialsjiangsuco|sk아이이테크놀로지|acquisition",
+      "event:capital-market:씨앤엠:ipo",
+      "event:ownership-transfer:아틀라스링크",
+      "event:governance:삼성전자:succession:이재용"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:현대엔지니어링": [
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:케이조선": [
+        "stage:ongoing",
+        "status:process-restart"
+      ],
+      "event:ownership-transfer:디씨케": [
+        "party:가비아특별위",
+        "stage:confirmed",
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:몰리자": [
+        "control:non_control",
+        "party:아이스크림에듀",
+        "stage:confirmed",
+        "status:tender-offer"
+      ],
+      "event:deal:메가커피|해태htb|acquisition": [
+        "control:control_transfer",
+        "stage:ongoing",
+        "status:binding-bid"
+      ],
+      "event:article:cfc53b13eb70455279b7a059": [
+        "stage:ongoing"
+      ],
+      "event:deal:애큐온저축은행|애큐온캐피탈|acquisition": [
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "event:deal:가비아|맥쿼리|acquisition": [
+        "stage:confirmed",
+        "status:tender-offer"
+      ],
+      "event:deal:광동헬스바이오|비엘팜텍|acquisition": [
+        "filing:share-acquisition",
+        "party:광동헬스바이오",
+        "party:비엘팜텍",
+        "stage:confirmed"
+      ],
+      "event:deal:리드엔지니어링|아이엘|acquisition": [
+        "filing:share-acquisition",
+        "party:리드엔지니어링",
+        "party:아이엘",
+        "stage:confirmed"
+      ],
+      "event:deal:jntcvinaco|제이앤티씨|acquisition": [
+        "filing:share-acquisition",
+        "party:jntcvinaco",
+        "party:제이앤티씨",
+        "stage:confirmed"
+      ],
+      "event:deal:skhitechbatterymaterialsjiangsuco|sk아이이테크놀로지|acquisition": [
+        "filing:share-disposal",
+        "party:skhitechbatterymaterialsjiangsuco",
+        "party:sk아이이테크놀로지",
+        "stage:confirmed"
+      ],
+      "event:capital-market:씨앤엠:ipo": [
+        "status:ipo-applied"
+      ],
+      "event:ownership-transfer:아틀라스링크": [
+        "condition:control-transfer",
+        "control:control_transfer"
+      ],
+      "event:governance:삼성전자:succession:이재용": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 162,
+        "telegram_sent_at": "2026-09-10T23:11:55+00:00",
+        "sha256": "a236616b16db237e595b689175fde2a2f58e52617af2d04d7a878949a8b3d423",
+        "utf8_bytes": 4315,
+        "visible_utf16_length": 1182,
+        "text": "M&amp;A 브리핑 · 2026.09.11 08:10 기준\n\n<b>[국내 M&amp;A 핵심]</b>\n1. [우선협상대상자 선정] 현대엔지니어링, 2.4조 ‘용인·신호남 발전소’ 우선협상대상자 선정\n- 에너지/인프라 | <a href=\"https://www.kukinews.com/article/view/kuk202609100164\">원문 보기 ↗</a>\n- 유사 보도 7건 | <a href=\"https://www.mediafine.co.kr/news/articleView.html?idxno=89409\">기사 1</a> · <a href=\"https://www.news2day.co.kr/article/20260910500249\">기사 2</a> · <a href=\"https://www.businesspost.co.kr/BP?command=article_view&amp;num=446906\">기사 3</a>\n\n2. [매각 추진] 케이조선 재매각 추진… 새 주인 찾는다\n- 금융/핀테크 | <a href=\"https://www.knnews.co.kr/news/articleView.php?idxno=1550618\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.fnnews.com/news/202609100804020579\">기사 1</a>\n\n<b>[국내 M&amp;A]</b>\n1. [본입찰] 해태htb 매각 본입찰 임박… 메가커피·고도파트너스 실사 막바지\n- 경영권 거래 | <a href=\"https://biz.chosun.com/stock/market_trend/2026/09/11/6MI34AW7ZJFJLIRRL6TP5YVXZA/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 보기 ↗</a>\n\n2. [관측] 매각 앞두고 CEO·CFO 붙잡은 애큐온저축은행…'몸값 방어' 승부수\n- 매각 가능성 | 금융/핀테크 | <a href=\"https://dealsite.co.kr/articles/168667\">원문 보기 ↗</a>\n\n3. [진행 중] 악사손보 M&amp;A 본격화, 3000억 몸값 인정받나\n- 금융/핀테크 | <a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202609100948292280103715\">원문 보기 ↗</a>\n\n4. [공개매수] 가비아 특별위, 디씨케이 공개매수에 “중립” 권고\n- <a href=\"https://www.etnews.com/20260910000166\">원문 보기 ↗</a>\n\n5. [공개매수] 아이스크림에듀, 시총미달 상폐위기 몰리자 주식 공개매수 극약처방까...\n- <a href=\"https://www.moneystorm.kr/news/articleView.html?idxno=6404\">원문 보기 ↗</a>\n\n<b>[한국 연계 크로스보더]</b>\n1. [공개매수] 가비아 특위 \"같은 4만8000원, 같은 거래 아니다\"…공개매수 '중립' [fn마...\n- 관련 맥쿼리 | <a href=\"https://www.fnnews.com/news/202609101527141744\">원문 보기 ↗</a>\n- 유사 보도 2건 | <a href=\"http://www.inews24.com/view/2004262\">기사 1</a> · <a href=\"https://www.smarttoday.co.kr/ko-kr/articles/111431\">기사 2</a>\n\n<b>[스타트업·IPO]</b>\n1. [상장예심 신청] 씨앤엠, 코스닥 상장예비심사 청구서 제출\n- 테크/AI/SW | <a href=\"https://www.newsis.com/view/NISX20260910_0003783552\">원문 보기 ↗</a>\n- 유사 보도 5건 | <a href=\"https://www.etnews.com/20260910000288\">기사 1</a> · <a href=\"https://www.thedailypost.kr/news/articleView.html?idxno=115525\">기사 2</a> · <a href=\"https://www.newspim.com/news/view/20260910000115\">기사 3</a>\n\n<b>[지배구조·승계·제도]</b>\n1. [승계] 아틀라스링크, 최대주주 변경 직후 관계사 '110억 채무' 승계\n- 금융/핀테크 | <a href=\"https://www.safetimes.co.kr/news/articleView.html?idxno=245577\">원문 보기 ↗</a>\n\n2. [승계] [오너십+] 이재용 회장, 삼성전자 직접 지분 확대…지배구조 변화 대비...\n- 금융/핀테크 | <a href=\"https://www.greened.kr/news/articleView.html?idxno=349769\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.mydaily.co.kr/page/view/2026091010390837253\">기사 1</a>\n\n<b>[주요 공시]</b>\n1. [정정 공시] 비엘팜텍 - [기재정정]타법인주식및출자증권취득결정\n- 바이오/헬스케어 | 관련 광동헬스바이오 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260910900265\">원문 보기 ↗</a>\n\n2. [지분 인수] 아이엘 - 타법인주식및출자증권취득결정\n- 관련 리드엔지니어링 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260910900252\">원문 보기 ↗</a>\n\n3. [지분 인수] 제이앤티씨 - 타법인주식및출자증권취득결정\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260910900540\">원문 보기 ↗</a>\n\n4. [정정 공시] SK아이이테크놀로지 - [기재정정]타법인주식및출자증권처분결정\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260910800520\">원문 보기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
