@@ -1,0 +1,195 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-09-14:34788428177",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-09-14",
+  "generated_at": "2026-09-13T23:11:24.281756+00:00",
+  "sent_at": "2026-09-13T23:11:40+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "34788428177",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "ea5ec5af0157289e1a8a886cbf569cc4c1aff9d2",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/34788428177"
+  },
+  "artifact": {
+    "name": "ma-briefing-34788428177",
+    "telegram_path": "2026-09-14/telegram.txt",
+    "briefing_json_path": "2026-09-14/briefing.json"
+  },
+  "source_message": {
+    "sha256": "d240141f720d4295c1bd5e6c90bde19ec14977b8fec896a3b0423c9eb3323c5e",
+    "utf8_bytes": 7673,
+    "visible_utf16_length": 2136
+  },
+  "briefing": {
+    "card_count": 26,
+    "event_ids": [
+      "event:alias:태광산업케이조선|failed-deal",
+      "event:alias:라포랩스sk스토아|acquisition",
+      "event:ownership-transfer:문학동네",
+      "event:ownership-transfer:에넥스",
+      "event:article:1ea35cc589ba5cbe7da18ce6",
+      "event:deal:sk오션플랜트|나서나|acquisition",
+      "event:alias:예별손보매각|태광산업케이조선|failed-deal",
+      "event:ownership-transfer:신동빈",
+      "event:ownership-transfer:롯데쇼핑",
+      "event:ownership-transfer:gs칼텍스콤파운드사업부",
+      "event:deal:디에스케이|윤진파트너스|acquisition",
+      "event:ownership-transfer:화학",
+      "event:ownership-transfer:동아지질",
+      "event:article:e3901c9010c8c89a984971de",
+      "event:ownership-transfer:가비아",
+      "event:deal:에스피뷰티글로벌|코스메카코리아|merger",
+      "event:article:1b9f8678cab0ccf0e55d54fd",
+      "event:deal:longbinhelectronicscoltd베트남|모티브링크|acquisition",
+      "event:deal:sgckis제1호사모투자합자회사|sgc에너지|acquisition",
+      "event:deal:다이나믹솔루션|파마앤바이오신기술조합|acquisition",
+      "event:article:078f9b74d7f37f5bc9239388",
+      "event:deal:hd현대로보틱스|에이딘로보틱스|strategic-stake",
+      "event:funding:에이딘로보틱스:amount:krw:160억",
+      "event:funding:어코드엔터:round:pre-a",
+      "event:capital-market:엑티브온:ipo",
+      "event:article:8e26540b79e118e5669330e0"
+    ],
+    "delivered_event_facts": {
+      "event:alias:태광산업케이조선|failed-deal": [
+        "control:non_control",
+        "stage:ongoing",
+        "status:observed",
+        "status:process-restart"
+      ],
+      "event:alias:라포랩스sk스토아|acquisition": [
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:문학동네": [
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:에넥스": [
+        "control:control_transfer",
+        "party:50년주방가구에넥스",
+        "stage:ongoing"
+      ],
+      "event:article:1ea35cc589ba5cbe7da18ce6": [
+        "control:business_transfer",
+        "stage:confirmed"
+      ],
+      "event:deal:sk오션플랜트|나서나|acquisition": [
+        "control:non_control",
+        "price:4100억원",
+        "stage:confirmed"
+      ],
+      "event:alias:예별손보매각|태광산업케이조선|failed-deal": [
+        "control:control_transfer",
+        "party:태광빠진넥스플렉스",
+        "price:5300억원",
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:신동빈": [
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:롯데쇼핑": [
+        "party:신동빈회장",
+        "price:233억원",
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:gs칼텍스콤파운드사업부": [
+        "control:business_transfer",
+        "stage:ongoing"
+      ],
+      "event:deal:디에스케이|윤진파트너스|acquisition": [
+        "control:non_control",
+        "price:157억원",
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:화학": [
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:동아지질": [
+        "control:control_transfer",
+        "status:failed"
+      ],
+      "event:article:e3901c9010c8c89a984971de": [
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:가비아": [
+        "control:control_transfer",
+        "party:맥쿼리pe",
+        "stage:confirmed",
+        "status:tender-offer"
+      ],
+      "event:deal:에스피뷰티글로벌|코스메카코리아|merger": [
+        "filing:merger-decision",
+        "party:금액",
+        "party:에스피뷰티글로벌",
+        "party:코스메카코리아",
+        "stage:confirmed"
+      ],
+      "event:article:1b9f8678cab0ccf0e55d54fd": [
+        "filing:share-acquisition",
+        "party:성문전자",
+        "stage:confirmed"
+      ],
+      "event:deal:longbinhelectronicscoltd베트남|모티브링크|acquisition": [
+        "filing:share-acquisition",
+        "party:longbinhelectronicscoltd베트남",
+        "party:모티브링크",
+        "stage:confirmed"
+      ],
+      "event:deal:sgckis제1호사모투자합자회사|sgc에너지|acquisition": [
+        "filing:share-acquisition",
+        "party:sgckis제1호사모투자합자회사",
+        "party:sgc에너지",
+        "stage:confirmed"
+      ],
+      "event:deal:다이나믹솔루션|파마앤바이오신기술조합|acquisition": [
+        "filing:share-acquisition",
+        "party:다이나믹솔루션",
+        "party:파마앤바이오신기술조합",
+        "stage:confirmed"
+      ],
+      "event:article:078f9b74d7f37f5bc9239388": [
+        "price:130억원"
+      ],
+      "event:deal:hd현대로보틱스|에이딘로보틱스|strategic-stake": [
+        "status:observed"
+      ],
+      "event:funding:에이딘로보틱스:amount:krw:160억": [
+        "amount:krw:160억"
+      ],
+      "event:funding:어코드엔터:round:pre-a": [
+        "amount:krw:20억",
+        "round:pre-a"
+      ],
+      "event:capital-market:엑티브온:ipo": [
+        "status:ipo-applied"
+      ],
+      "event:article:8e26540b79e118e5669330e0": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 163,
+        "telegram_sent_at": "2026-09-13T23:11:40+00:00",
+        "sha256": "d240141f720d4295c1bd5e6c90bde19ec14977b8fec896a3b0423c9eb3323c5e",
+        "utf8_bytes": 7673,
+        "visible_utf16_length": 2136,
+        "text": "M&amp;A 브리핑 · 2026.09.14 08:10 기준\n\n<b>[국내 M&amp;A 핵심]</b>\n1. [업데이트·회생매각] 케이조선, '스토킹호스 방식' 재매각 추진\n- 제조/산업재 | <a href=\"http://news.lghellovision.net/news/articleView.html?idxno=554766\">원문 보기 ↗</a>\n- 중요 후속: <a href=\"https://www.hankyung.com/article/202609094830r\">유암코·KHI, 케이조선 '스토킹호스 방식' 재매각 추진</a> | 비경영권\n- 유사 보도 2건 | <a href=\"https://news.kbs.co.kr/news/pc/view/view.do?ncd=8661556&amp;ref=A\">기사 1</a> · <a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202609131208316120104948\">기사 2</a>\n\n2. [우선협상대상자 선정] [이슈+] SK스토아 인수 재시동 건 라포랩스\n- 테크/AI/SW | <a href=\"https://www.shinailbo.co.kr/news/articleView.html?idxno=5061709\">원문 보기 ↗</a>\n- 유사 보도 4건 | <a href=\"https://www.straightnews.co.kr/news/articleView.html?idxno=311037\">기사 1</a> · <a href=\"https://www.donga.com/news/Economy/article/all/20260911/134652771/1\">기사 2</a> · <a href=\"https://news.tf.co.kr/read/economy/2365041.htm\">기사 3</a>\n\n3. [매각 추진] 한국 최대 단행본 출판사 '문학동네' 매각 추진…최대주주 지분 매물로\n- 콘텐츠/미디어 | <a href=\"https://www.kado.net/news/articleView.html?idxno=2072380\">원문 보기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.yna.co.kr/view/AKR20260913059700005?input=1195m\">기사 1</a> · <a href=\"https://www.mk.co.kr/article/12150612\">기사 2</a>\n\n<b>[국내 M&amp;A]</b>\n1. [거래 반대] 카카오 노조, 소액주주와 손잡나…\"소규모합병 반대 동참을\"\n- <a href=\"https://www.yna.co.kr/view/AKR20260911073300017?input=1195m\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"http://www.4th.kr/news/articleView.html?idxno=2117874\">기사 1</a>\n\n2. [진행 중] 태광 빠진 넥스플렉스 매각, 새 SI 찾기 전 '브릿지' 카드 부상\n- 경영권 거래 | 제조/산업재 | 기업가치 5,300억 원 | <a href=\"https://www.investchosun.com/site/data/html_dir/2026/09/11/2026091180145.html\">원문 보기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202609111528327840103696\">기사 1</a> · <a href=\"https://www.investchosun.com/site/data/html_dir/2026/09/11/2026091180143.html\">기사 2</a>\n\n3. [진행 중] 신동빈, 롯데쇼핑 20만3천주 추가 매도…지분 매각 사실상 마무리\n- <a href=\"http://www.4th.kr/news/articleView.html?idxno=2117913\">원문 보기 ↗</a>\n\n4. [업데이트·진행 중] 신동빈 회장, 233억 규모 롯데쇼핑 지분 매각…지분율 9.81→9.09%\n- 233억 원 | <a href=\"http://www.consumernews.co.kr/news/articleView.html?idxno=763688\">원문 보기 ↗</a>\n\n5. [업데이트·진행 중] 50년 주방가구 에넥스, 상폐 위기 속 경영권 매각·유증도 불확실\n- 경영권 거래 | 금융/핀테크 | 10억 원 | <a href=\"https://news.bizwatch.co.kr/article/market/2026/09/08/0038\">원문 보기 ↗</a>\n\n6. [진행 중] '효율화 모색' GS칼텍스 콤파운드 사업부 매각, 남은 변수는\n- 사업 이전 검토 | 금융/핀테크 | <a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202609081723417160109633\">원문 보기 ↗</a>\n\n7. [진행 중] 디에스케이 인수 잔금 1년째 못 모아... 윤진파트너스, 계약금 157억 몰...\n- <a href=\"https://biz.chosun.com/stock/market_trend/2026/09/14/RHGX23RJCNGLTMXH7N7XRQAMTY/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 보기 ↗</a>\n\n8. [진행 중] [핀포인트] [SK이노베이션] 계열사 합병 빚 응집…결국 ‘화학 매각’ ...\n- 제조/산업재 | <a href=\"https://news.dealsitetv.com/articles/175809\">원문 보기 ↗</a>\n\n9. [본입찰] ‘군살 뺀 알짜’냐 ‘규모 잃은 마트’냐…홈플러스 M&amp;A의 딜레마\n- 사업 이전 검토 | 테크/AI/SW | <a href=\"https://www.dailian.co.kr/news/view/1689229/?sc=Naver\">원문 보기 ↗</a>\n\n10. [확정] 강덕수 경영복귀 나서나 4100억 인수 설…SK오션플랜트 경영권 누가 쥐...\n- 에너지/인프라 | 4,100억 원 | <a href=\"https://www.the-today.com/news/articleView.html?idxno=89974\">원문 보기 ↗</a>\n\n11. [무산·철회] 크레센도 동아지질 매각 또 중단…주관사 KB 책임론\n- 경영권 이전 | 금융/핀테크 | <a href=\"https://dealsite.co.kr/articles/168785\">원문 보기 ↗</a>\n\n<b>[한국 연계 크로스보더]</b>\n1. [업데이트·공개매수] 맥쿼리PE, 가비아 공개매수 기한 임박…실패시 주가 추락 위험\n- 경영권 이전 | 금융/핀테크 | <a href=\"https://www.etoday.co.kr/news/view/2624311\">원문 보기 ↗</a>\n\n<b>[지분투자]</b>\n1. [소수지분] HD현대로보틱스, 스타트업 ‘에이딘로보틱스’에 130억 원 지분 투자\n- SI | 테크/AI/SW | <a href=\"https://www.thebigdata.co.kr/view.php?ud=202609112100471696570d99e4c8_23\">원문 보기 ↗</a>\n\n2. [소수지분] HD현대로보틱스, 에이딘로보틱스 지분 투자...조선·중공업 특화 로봇손...\n- 제조/산업재 | <a href=\"https://www.livebiz.today/news/articleView.html?idxno=204820\">원문 보기 ↗</a>\n- 유사 보도 1건 | <a href=\"http://www.kdfnews.com/news/articleView.html?idxno=187893\">기사 1</a>\n\n<b>[스타트업·IPO]</b>\n1. [투자유치] 에이딘로보틱스, HD현대로보틱스·삼성벤처투자서 160억원 투자 유치\n- 투자액 160억 원 | <a href=\"https://www.irobotnews.com/news/articleView.html?idxno=48428\">원문 보기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.fnnews.com/news/202609101508002163\">기사 1</a> · <a href=\"https://www.hankookilbo.com/news/article/A2026091017540004907?did=NA\">기사 2</a>\n\n2. [프리 A] 버추얼도 결국 IP 싸움… 미라클 소속사 어코드엔터, 20억 투자 유치\n- 콘텐츠/미디어 | 투자액 20억 원 | <a href=\"https://www.edaily.co.kr/News/Read?newsId=05120086645579136&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 보기 ↗</a>\n\n3. [상장예심 신청] 엑티브온 코스닥 상장예비심사 신청\n- 소비재/유통 | <a href=\"https://www.the-stock.kr/news/articleView.html?idxno=33361\">원문 보기 ↗</a>\n\n<b>[지배구조·승계·제도]</b>\n1. [지배구조] KB금융, 이재근 회장 선임 배경은...최연소 행장 출신으로 '교체'\n- 금융/핀테크 | <a href=\"https://www.insightkorea.co.kr/news/articleView.html?idxno=254432\">원문 보기 ↗</a>\n\n<b>[주요 공시]</b>\n1. [그룹 내부 합병] 코스메카코리아 - 주요사항보고서(회사합병결정)\n- 관련 에스피뷰티글로벌 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260911000380\">원문 보기 ↗</a>\n\n2. [정정 공시] 성문전자 - [기재정정]타법인주식및출자증권취득결정\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260911800150\">원문 보기 ↗</a>\n\n3. [정정 공시] 모티브링크 - [기재정정]타법인주식및출자증권취득결정\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260911900290\">원문 보기 ↗</a>\n\n4. [지분 인수] SGC에너지 - 타법인주식및출자증권취득결정\n- 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260911800199\">원문 보기 ↗</a>\n\n5. [지분 인수] 다이나믹솔루션 - 타법인주식및출자증권취득결정\n- 바이오/헬스케어 | 공시 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260911900612\">원문 보기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
