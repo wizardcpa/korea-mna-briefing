@@ -99,7 +99,7 @@ class August14HistoryRenderingTest(unittest.TestCase):
 
         self.assertIn("status:preferred-bidder", facts)
         self.assertNotIn("status:failed", facts)
-        self.assertIn("\n- 우선협상대상자 선정", rendered)
+        self.assertIn(preferred.item.title, rendered)
         self.assertNotIn("무산·철회", rendered)
         self.assertNotIn("17조 원", rendered)
 
@@ -132,7 +132,7 @@ class August14HistoryRenderingTest(unittest.TestCase):
         self.assertNotIn("status:contract", facts)
         self.assertNotIn("status:failed", facts)
         self.assertIn(">알파, 베타 재매각 우선협상대상자 선정</a>", rendered)
-        self.assertIn("\n- 우선협상대상자 선정", rendered)
+        self.assertNotIn("\n- 우선협상대상자 선정", rendered)
         self.assertNotIn("\n- 계약 체결", rendered)
 
     def test_operating_metrics_never_become_deal_amounts(self) -> None:
@@ -329,7 +329,7 @@ class August14HistoryRenderingTest(unittest.TestCase):
         self.assertEqual(retained, [cluster])
         self.assertIn("한빛산업", rendered)
 
-    def test_core_section_does_not_use_commentary_as_filler(self) -> None:
+    def test_legacy_top_items_do_not_create_duplicate_overview(self) -> None:
         commentary = _item(
             "보험업계 M&A 판 커졌다…자본 싸움 전망",
             index=60,
@@ -347,7 +347,9 @@ class August14HistoryRenderingTest(unittest.TestCase):
         )
         core = rendered.split("<b>[M&amp;A·기업재편]</b>", 1)[0]
         self.assertNotIn("보험업계", core)
-        self.assertIn("대구백화점", core)
+        self.assertNotIn("대구백화점", core)
+        self.assertNotIn("오늘의 하이라이트", rendered)
+        self.assertEqual(rendered.count(concrete.item.title), 1)
 
     def test_public_labels_distinguish_talks_and_pending_sports_approval(self) -> None:
         anthropic = _item(
@@ -374,8 +376,8 @@ class August14HistoryRenderingTest(unittest.TestCase):
 
         rendered = render_telegram(_briefing(clusters))
 
-        self.assertIn("\n- 인수 협상", rendered)
-        self.assertIn("\n- 인수 합의·승인 대기", rendered)
+        self.assertIn(talks.item.title, rendered)
+        self.assertIn(lakers.item.title, rendered)
 
     def test_sports_pending_label_cannot_override_terminal_outcome(self) -> None:
         pending = _item(
@@ -410,7 +412,7 @@ class August14HistoryRenderingTest(unittest.TestCase):
                 )
                 cluster = IssueCluster("lakers-outcome", pending, [pending, latest])
                 rendered = render_telegram(_briefing([cluster]))
-                self.assertIn(expected, rendered)
+                self.assertIn("status:completed" if status == "completed" else "status:failed", material_event_facts(cluster))
                 self.assertIn(f">{title}</a>", rendered)
                 self.assertNotIn("\n- 인수 합의·승인 대기", rendered)
 

@@ -56,6 +56,7 @@ from newsclipper.sample_data import sample_items
 from newsclipper.sources.dart import DartClient
 from newsclipper.sources.direct import DirectSourceClient
 from newsclipper.sources.naver import NaverNewsClient
+from newsclipper.sources.title_recovery import recover_article_titles
 from newsclipper.taxonomy import (
     EVENT_MNA,
     effective_event_type,
@@ -185,6 +186,13 @@ def run_pipeline(
     for item in governance_recovery_items:
         item.metadata["lookback_recovery"] = "governance_analysis"
     recent_items = standard_recent_items + governance_recovery_items
+    # Keep the raw collection snapshot unchanged. Recover only verifiable
+    # publisher titles before classification, so a missing final word such as
+    # "우려" cannot turn a risk into a completed transaction. Offline replays
+    # can still use a complete same-URL observation without network access.
+    source_statuses["title_recovery"] = recover_article_titles(
+        recent_items, allow_network=mode == "live",
+    )
     # Search providers can return the same canonical article once per query,
     # with slightly different titles or snippets.  Merge that evidence before
     # classification so a URL cannot be both relevant and irrelevant merely
@@ -253,7 +261,9 @@ def run_pipeline(
     event_statuses: dict[str, str] = {}
     event_facts: dict[str, list[str]] = {}
     event_fact_deltas: dict[str, list[str]] = {}
-    top_count = min(5, int(sources.get("output_policy", {}).get("top_items", 5)))
+    # The public digest has one section card per event, without a repeated
+    # highlights block or preferential selection from that old shortlist.
+    top_count = 0
     if event_ledger_path is not None:
         history_candidate_ids, event_statuses, event_facts = evaluate_event_history(
             relevant,
@@ -1896,6 +1906,8 @@ def _build_collection_audit(
             {
                 "title": raw_item.title,
                 "url": raw_item.url,
+                **({"title_recovery": deepcopy(raw_item.metadata["title_recovery"])}
+                   if isinstance(raw_item.metadata.get("title_recovery"), dict) else {}),
                 "canonical_url": canonical_url,
                 "source": raw_item.source,
                 "origin": raw_item.origin,
@@ -3047,16 +3059,40 @@ def _top_cluster_sort_key(cluster: IssueCluster) -> tuple[int, int, int, int, da
 
 
 def _transaction_materiality_won(text: str) -> float:
-    normalized = text.lower().replace(",", "")
-    values = [
-        float(amount.eok) * 100_000_000
+    normalized = text.lower()
+    amounts = [
+        (amount.start, amount.end, float(amount.eok) * 100_000_000)
         for amount in iter_korean_won_amounts(text)
     ]
-    for match in re.finditer(r"(?<!\d)(\d+(?:\.\d+)?)\s*억\s*달러", normalized):
-        values.append(float(match.group(1)) * 100_000_000 * 1_400)
-    for match in re.finditer(r"(?<!\d)(\d+(?:\.\d+)?)\s*만\s*달러", normalized):
-        values.append(float(match.group(1)) * 10_000 * 1_400)
+    for unit, multiplier in (("억", 100_000_000), ("만", 10_000)):
+        for match in re.finditer(rf"(?<!\d)(\d[\d,]*(?:\.\d+)?)\s*{unit}\s*달러", normalized):
+            amounts.append((match.start(), match.end(), float(match.group(1).replace(",", "")) * multiplier * 1_400))
+    amounts.sort()
+    values = []
+    for index, (start, end, value) in enumerate(amounts):
+        left = amounts[index - 1][1] if index else 0
+        right = amounts[index + 1][0] if index + 1 < len(amounts) else len(text)
+        before = re.split(r"[,;·…!?]", normalized[left:start])[-1][-24:]
+        after = re.split(r"[,;·…!?]", normalized[end:right])[0][:24]
+        if _is_non_deal_materiality_amount(before, after):
+            continue
+        values.append(value)
     return max(values, default=0.0)
+
+
+def _is_non_deal_materiality_amount(before: str, after: str) -> bool:
+    """Do not rank capex, operating metrics, or deposits as deal value."""
+    asset = r"(?:공장|설비|시설|팹|생산라인|데이터센터)"
+    action = r"(?:투자|증설|건설|신설|증축)"
+    if re.search(rf"{asset}.{{0,10}}{action}.{{0,6}}$", before) or re.search(
+        rf"^\s*(?:규모(?:의)?\s*)?{asset}.{{0,10}}{action}", after
+    ):
+        return True
+    metric = r"(?:매출액?|영업이익|영업손실|순이익|순손실|시가총액|계약금|잔금|위약금|인수금융|차입금|수주액|부채)"
+    return bool(
+        re.search(rf"{metric}\s*(?:규모|금액|총|약|은|는|이|가|의)?\s*$", before)
+        or re.search(rf"^\s*(?:규모(?:의)?\s*)?{metric}", after)
+    )
 
 
 def _materiality_points(value_won: float) -> int:

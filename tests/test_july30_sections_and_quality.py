@@ -346,8 +346,8 @@ class July30PublicSectionsTest(unittest.TestCase):
         self.assertEqual(text.count("<b>[스타트업·IPO]</b>"), 1)
         self.assertNotIn("<b>[스타트업 자금조달]</b>", text)
         self.assertNotIn("<b>[IPO·자본시장]</b>", text)
-        self.assertIn('- 시리즈 A', text)
-        self.assertIn('- 상장예심 신청', text)
+        self.assertIn(funding.item.title, text)
+        self.assertIn(ipo.item.title, text)
         self.assertEqual(
             {card["display_section"] for card in payload["delivery_cards"]},
             {"스타트업 자금조달", "IPO·자본시장"},
@@ -379,7 +379,7 @@ class July30GovernanceAndQualityTest(unittest.TestCase):
                 self.assertEqual(classified.event_type, EVENT_GOVERNANCE)
                 self.assertTrue(is_relevant(classified.item, classified))
                 self.assertIn(
-                    f"- {_label}",
+                    title,
                     render_telegram(_briefing([classified])),
                 )
                 policy_facts = material_event_facts(
@@ -458,7 +458,7 @@ class July30GovernanceAndQualityTest(unittest.TestCase):
                 )
             items.append(classified)
 
-        self.assertIn('- 승계', render_telegram(_briefing(items)))
+        self.assertIn('지분 일부를 증여', render_telegram(_briefing(items)))
 
     def test_law_reform_aliases_are_scoped_to_the_amendment_subject(self) -> None:
         loyalty_articles = [

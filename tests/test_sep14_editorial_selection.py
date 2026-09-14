@@ -49,7 +49,7 @@ class September14EditorialSelectionTest(unittest.TestCase):
         briefing = Briefing(datetime.now(timezone.utc), items, top, delivery_clusters=clusters,
                             display_event_ids=selected)
         rendered = render_telegram(briefing)
-        self.assertIn(CORE_SECTION_TITLE, rendered)
+        self.assertNotIn(CORE_SECTION_TITLE, rendered)
         self.assertIn("[M&amp;A·기업재편]", rendered)
         for item in items:
             self.assertEqual(rendered.count(f'href="{item.item.url}"'), 1)

@@ -475,7 +475,7 @@ class July31EvidenceTaxonomyTest(unittest.TestCase):
         )
 
         self.assertEqual(classified.deal_status, "rumor")
-        self.assertIn("\n- 관측", render_telegram(
+        self.assertIn("본계약설", render_telegram(
             Briefing(
                 generated_at=datetime(
                     2026, 7, 31, 8, tzinfo=timezone.utc

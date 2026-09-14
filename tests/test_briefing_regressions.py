@@ -650,7 +650,7 @@ class BriefingRegressionTest(unittest.TestCase):
         self.assertIn("유사 보도 1건", text)
         self.assertEqual(text.count("https://example.com/twelvelabs-"), 2)
         self.assertIn("<b>[스타트업·IPO]</b>", text)
-        self.assertIn("<b>[오늘의 하이라이트]</b>", text)
+        self.assertNotIn("<b>[오늘의 하이라이트]</b>", text)
         self.assertNotIn("<b>[IPO·자본시장]</b>", text)
 
     def test_lotte_rental_tpg_articles_cluster_across_sections(self) -> None:
@@ -1129,9 +1129,9 @@ class BriefingRegressionTest(unittest.TestCase):
                 briefing, _ = run_pipeline(mode="live", out_dir=Path(tmp), since_hours=24)
 
         top_titles = [item.item.title for item in briefing.top_items]
-        self.assertEqual(sum("시지바이오" in title for title in top_titles), 1)
+        self.assertEqual(top_titles, [])
         text = render_telegram(briefing)
-        self.assertIn("<b>[오늘의 하이라이트]</b>", text)
+        self.assertNotIn("<b>[오늘의 하이라이트]</b>", text)
         self.assertIn("유사 보도 1건", text)
         self.assertEqual(text.count("https://example.com/cgbio-"), 2)
 
@@ -1196,7 +1196,8 @@ class BriefingRegressionTest(unittest.TestCase):
         text = render_telegram(briefing)
         self.assertIn("<b>[M&amp;A·기업재편]</b>", text)
         self.assertNotIn("<b>[지배구조·승계·제도]</b>", text)
-        self.assertIn('- 기업결합 심사', text)
+        self.assertIn('공정위 심사 변수', text)
+        self.assertNotIn('- 기업결합 심사', text)
         self.assertNotIn("<b>[확정 딜/공시]</b>", text)
         self.assertIn("유사 보도 1건", text)
 

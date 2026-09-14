@@ -4,6 +4,7 @@ import hashlib
 import html
 import json
 import re
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -15,6 +16,7 @@ from newsclipper.amounts import (
     parse_korean_won_amount,
 )
 from newsclipper.dart_details import is_dart_schema_label_value
+from newsclipper.dedupe import canonical_article_url_key
 from newsclipper.company_extractor import explicit_ipo_roundup_title_issuers
 from newsclipper.entity_identity import legacy_acronym_event_ids
 from newsclipper.event_semantics import (
@@ -40,9 +42,12 @@ from newsclipper.issues import (
 )
 from newsclipper.models import Briefing, ClassifiedItem, NewsItem
 from newsclipper.sources.dart import dart_event_family_keys
+from newsclipper.sources.title_recovery import _is_completion, _looks_truncated, _title_text
 from newsclipper.taxonomy import (
     EVENT_MARKET_INSIGHT,
+    contract_failure_state,
     current_event_evidence_text,
+    is_current_transaction_restart,
     is_material_legal_reform_event,
 )
 
@@ -416,7 +421,7 @@ INVALIDATED_SENT_FACTS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
     "event:ownership-transfer:플랙트": ("price:2400억원",),
 }
 
-# Verified against the Sep. 9 receipt and its observed article URLs. Match
+# Verified against delivery receipts and their observed article URLs. Match
 # the exact send instant so a genuine later delivery, even that day, survives.
 VERIFIED_STATUS_BASELINE_CORRECTIONS: dict[str, tuple[str, str, str]] = {
     "event:capital-market:무신사:ipo": (
@@ -430,6 +435,13 @@ VERIFIED_STATUS_BASELINE_CORRECTIONS: dict[str, tuple[str, str, str]] = {
         # https://www.khan.co.kr/article/202609081535011
         "68e68b39de024ed27742ff7a70dbb3f939ac06b03569fa880511068a665d01f9",
         "policy-status:effective",
+    ),
+    "event:capital-market:원프레딕트:ipo": (
+        "2026-09-14T10:42:38.283263+09:00",
+        # https://www.digitaltoday.co.kr/news/articleView.html?idxno=700262
+        # The archived snippet says a year-end application is planned.
+        "848777905ddb8794f1dbe8be7ac76d6c15d6cb0f174ed713acbfb1b6d185d4b3",
+        "status:ipo-applied",
     ),
 }
 
@@ -582,8 +594,7 @@ def evaluate_event_history(
                 if str(value).strip()
             }
             for item in current_items[event_id]:
-                fingerprint = _seed_item_fingerprint(item)
-                if fingerprint and fingerprint in observed_fingerprints:
+                if _observation_fingerprints(item).intersection(observed_fingerprints):
                     # The exact article was already recorded after a successful
                     # delivery.  Hydrate any parser-only fact changes so an ID
                     # refactor cannot turn the same article into an update.
@@ -601,7 +612,7 @@ def evaluate_event_history(
                     if str(value).strip()
                 }
                 for item in current_items[event_id]:
-                    if _seed_item_fingerprint(item) in seed_fingerprints:
+                    if _observation_fingerprints(item).intersection(seed_fingerprints):
                         previous_facts.update(
                             material_event_facts([item]).difference(
                                 undelivered_structured_facts
@@ -611,14 +622,11 @@ def evaluate_event_history(
                 _facts_schema_version(previous) < FACTS_SCHEMA_VERSION
                 for previous in previous_entries
             )
-            current_fingerprints = {
-                value
-                for item in current_items[event_id]
-                if (value := _seed_item_fingerprint(item))
-            }
+            fingerprint_groups = [_observation_fingerprints(item) for item in current_items[event_id]]
+            current_fingerprints = set().union(*fingerprint_groups)
             exact_articles_were_already_observed = bool(
-                current_fingerprints
-            ) and current_fingerprints.issubset(observed_fingerprints)
+                fingerprint_groups
+            ) and all(group.intersection(observed_fingerprints) for group in fingerprint_groups)
             schema_migration_matches_observation = any(
                 current_url_hashes[event_id].intersection(
                     _entry_url_hashes(previous)
@@ -683,6 +691,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         tuple[tuple[datetime, int, str, int], str]
     ] = []
     headline_round_facts: set[str] = set()
+    has_current_renewed_contract = False
     event_id = cluster_event_id(items)
     is_funding_event = event_id.startswith("funding:") or (
         event_id.startswith("alias:") and event_id.endswith("|startup-funding")
@@ -742,6 +751,11 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             # genuine signing look unchanged even though the public card was
             # correctly rendered as a rumor.
             item_status_facts.discard("status:contract")
+        current_supplements = _current_process_supplement_facts(
+            classified, transaction_evidence_source
+        )
+        item_status_facts.update(current_supplements)
+        has_current_renewed_contract |= "status:contract" in current_supplements
         current_state = _classified_current_state(classified, text)
         if (
             current_state == "ongoing"
@@ -884,6 +898,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     facts = _reconcile_current_event_facts(
         facts,
         current_state=latest_state,
+        has_current_renewed_contract=has_current_renewed_contract,
         current_regulatory_state=(
             max(regulatory_observations, key=lambda value: value[0])[1]
             if regulatory_observations
@@ -891,6 +906,47 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         ),
     )
     return facts or {"status:observed"}
+
+
+def _current_process_supplement_facts(
+    classified: ClassifiedItem,
+    evidence_source: str,
+) -> set[str]:
+    """Keep proven new terms beneath risk/reapplication process headlines.
+
+    The ordinary process guard still rejects historical signing references.
+    This exception consumes only transaction-scoped snippet clauses and only
+    a completed delay or explicitly renewed contract, never a terminal state.
+    """
+
+    if classified.deal_status != "process" or classified.item.origin == "dart":
+        return set()
+    title = classified.item.title
+    is_risk = contract_failure_state(title) == "risk"
+    is_restart = is_current_transaction_restart(title)
+    if not is_risk and not is_restart:
+        return set()
+    snippet = evidence_source.removeprefix(title).strip()
+    facts: set[str] = set()
+    for clause in re.split(r"(?<=[.!?])\s+|[。|]", snippet):
+        dense = _normalize_material_text(clause)
+        if not dense or re.search(r"(?<![가-힣])과거(?=\s|[,，]|$)", clause) or re.search(
+            r"지난해|작년|종전|당시|지난\d{1,2}월|기존계약|"
+            r"예정|계획|목표|검토|전망|가능성|여부|부인|사실무근|"
+            r"(?:하지|되지)않|(?:할|될)수|했다는보도",
+            dense,
+        ):
+            continue
+        if is_risk and _has_transaction_process_delay(dense) and re.search(
+            r"(?:연기|지연|순연|연장)(?:됐|되었|했)|미뤄(?:졌|왔)", dense,
+        ):
+            facts.add("status:process-delayed")
+        if is_restart and re.search(r"재체결|새로|새롭게|새로운", dense) and re.search(
+            r"(?:계약(?:\(spa\))?|spa)(?:을|를|도)?"
+            r"(?:새로|새롭게|다시)?재?체결(?:했|해)", dense,
+        ):
+            facts.add("status:contract")
+    return facts
 
 
 def _transaction_material_evidence_text(item: NewsItem) -> str:
@@ -941,6 +997,12 @@ def _classified_current_state(
 
     if classified.story_role == "reaction":
         return ""
+    headline = _normalize_material_text(classified.item.title)
+    if (
+        contract_failure_state(headline) == "risk"
+        and not _has_actual_failed_status(headline)
+    ):
+        return "ongoing"
     if (
         classified.stage == "딜 무산/후속"
         and _has_actual_failed_status(normalized_text)
@@ -1126,6 +1188,7 @@ def _reconcile_current_event_facts(
     *,
     current_state: str = "",
     current_regulatory_state: str = "",
+    has_current_renewed_contract: bool = False,
 ) -> set[str]:
     """Remove mutually exclusive current-state facts from one event card.
 
@@ -1180,7 +1243,7 @@ def _reconcile_current_event_facts(
     elif current_state == "ongoing":
         reconciled.discard("status:completed")
         reconciled.discard("status:failed")
-        if "status:process-restart" in reconciled:
+        if "status:process-restart" in reconciled and not has_current_renewed_contract:
             # A reopened sale begins a new process generation.  The terminated
             # generation's signed contract is history, not the current badge.
             reconciled.discard("status:contract")
@@ -1603,7 +1666,7 @@ def _current_event_provenance(
         values["fingerprints"].update(
             value
             for item in cluster.items
-            if (value := _seed_item_fingerprint(item))
+            for value in _observation_fingerprints(item)
         )
         values["event_aliases"].update(cluster_event_aliases(cluster))
         for item in cluster.items:
@@ -1734,6 +1797,48 @@ def _facts_schema_version(entry: dict[str, Any]) -> int:
         return 1
 
 
+def _observation_fingerprints(item: ClassifiedItem) -> set[str]:
+    """Match a verified title restoration to the same observed URL/title.
+
+    This preserves the ledger's existing URL/title observation contract.
+    Different source URLs or different collected titles must still surface
+    real follow-ups, even if they also went through title recovery.
+    """
+
+    current = _seed_item_fingerprint(item)
+    fingerprints = {current} if current else set()
+    recovery = item.item.metadata.get("title_recovery")
+    if not isinstance(recovery, dict) or recovery.get("status") != "recovered":
+        return fingerprints
+    allowed_fields = {
+        "same_url_observation": {"title"},
+        "publisher_page": {"og:title", "twitter:title", "title"},
+    }
+    source_field = recovery.get("source_field")
+    if not isinstance(source_field, str) or source_field not in allowed_fields.get(
+        str(recovery.get("method")), set()
+    ):
+        return fingerprints
+    original = recovery.get("original_title")
+    restored = recovery.get("recovered_title")
+    evidence_url = recovery.get("evidence_url")
+    if not all(isinstance(value, str) and value.strip() for value in (original, restored, evidence_url)):
+        return fingerprints
+    article_key = canonical_article_url_key(item.item.url)
+    if (
+        not article_key
+        or canonical_article_url_key(evidence_url) != article_key
+        or _title_text(restored) != _title_text(item.item.title)
+        or not _looks_truncated(original)
+        or not _is_completion(original, restored)
+    ):
+        return fingerprints
+    original_item = replace(item, item=replace(item.item, title=original))
+    if original_fingerprint := _seed_item_fingerprint(original_item):
+        fingerprints.add(original_fingerprint)
+    return fingerprints
+
+
 def _seed_item_fingerprint(item: ClassifiedItem) -> str:
     """Fingerprint the exact URL/title pair captured by a seed baseline."""
 
@@ -1798,7 +1903,7 @@ def baseline_observed_events(
         observation["fingerprints"].update(
             value
             for item in cluster.items
-            if (value := _seed_item_fingerprint(item))
+            for value in _observation_fingerprints(item)
         )
 
     if not observations:
@@ -1940,7 +2045,7 @@ def record_sent_events(
                     value
                     for item in cluster.items
                     if event_url_hash(item.item.url) in allowed_hashes
-                    if (value := _seed_item_fingerprint(item))
+                    for value in _observation_fingerprints(item)
                 }
             )
     current_event_ids = set(briefing.event_statuses)
@@ -2730,6 +2835,9 @@ def _has_actual_failed_status(text: str) -> bool:
         "",
         text,
     )
+    contract_state = contract_failure_state(text)
+    if contract_state == "failed":
+        return True
     if not any(
         term in text
         for term in ("무산", "불발", "철회", "취소", "결렬", "중단", "몰취")
@@ -2749,7 +2857,7 @@ def _has_actual_failed_status(text: str) -> bool:
         r"(?:결국|끝내|최종|공식)(?:무산|불발|철회|취소|결렬|중단|몰취)",
         text,
     )
-    if uncertain_failure and not explicit_failure:
+    if (uncertain_failure or contract_state == "risk") and not explicit_failure:
         return False
     requested_stop = re.search(
         r"(?:철회|취소|중단).{0,12}(?:하라|촉구|요구|요청|압박|주장)",
@@ -2763,6 +2871,7 @@ def _has_actual_failed_status(text: str) -> bool:
 
 
 IPO_STATUS_PATTERNS = {
+    "status:ipo-technical-evaluation-passed": r"기술성평가(?:를)?(?:승인|통과)",
     "status:ipo-applied": r"(?:상장)?(?:예비심사|예심)(?:신청|청구|접수)|상장신청서제출",
     "status:ipo-approved": r"(?:상장)?(?:예비심사|예심)(?:승인|통과)|상장승인",
     "status:ipo-listed": r"상장(?:완료|성공|첫날)|(?:거래|매매)개시|(?:코스닥|코스피|증시)입성",
@@ -2813,7 +2922,8 @@ def _milestone_states(text: str, patterns: dict[str, str]) -> dict[str, set[str]
                 r"한바없|(?:한|된)것(?:은|이)아니|"
                 r"(?:계획|예정)(?:이|은|는)?(?:없|아니)|"
                 r"사실(?:이)?(?:아니|확인되지않)|사실무근|"
-                r"불발|무산|철회|취소|실패|미정|불확실|유예|보류|연기)",
+                r"불발|무산|철회|취소|실패|미정|불확실|유예|보류|연기|부인|"
+                r"(?:했다는|됐다는)(?:보도|사실|주장)?(?:를|을)?부인)",
                 suffix,
             ) or re.search(r"(?<!이)미$|아직안$", prefix)
             if negated:
@@ -2836,7 +2946,7 @@ def _milestone_states(text: str, patterns: dict[str, str]) -> dict[str, set[str]
             if completed and (not pending or completed.start() < pending.start()):
                 states["asserted"].add(fact)
             elif pending or re.search(
-                r"내년|내달|내주|내일|향후|다음(?:달|주|해)|오는|d-\d+|"
+                r"연내|월내|분기\s*내|내년|내달|내주|내일|향후|다음(?:달|주|해)|오는|d-\d+|"
                 r"예정된|계획된|예상되는|기대되는|목표인|목표로한|목표로하는",
                 prefix,
             ):
@@ -3157,6 +3267,23 @@ def _material_additions(current: set[str], previous: set[str]) -> set[str]:
     if not additions:
         return set()
 
+    # Party facts in older ledgers can predate entity normalization. Reusing
+    # the established alias registry avoids treating "맥쿼리PE" after
+    # "맥쿼리" as a changed counterparty while keeping distinct legal names.
+    previous_parties = {
+        canonical_company_name(fact.removeprefix("party:"))
+        for fact in previous
+        if fact.startswith("party:")
+    }
+    additions = {
+        fact
+        for fact in additions
+        if not (
+            fact.startswith("party:")
+            and canonical_company_name(fact.removeprefix("party:")) in previous_parties
+        )
+    }
+
     previous_prices = {
         fact for fact in previous if fact.startswith("price:")
     }
@@ -3178,9 +3305,10 @@ def _material_additions(current: set[str], previous: set[str]) -> set[str]:
     phase_rank = {"stage:ongoing": 1, "stage:confirmed": 2}
     previous_phase = max((phase_rank.get(value, 0) for value in previous), default=0)
     ipo_phase_rank = {
-        "status:ipo-applied": 1,
-        "status:ipo-approved": 2,
-        "status:ipo-listed": 3,
+        "status:ipo-technical-evaluation-passed": 1,
+        "status:ipo-applied": 2,
+        "status:ipo-approved": 3,
+        "status:ipo-listed": 4,
     }
     previous_ipo_phase = max(
         (ipo_phase_rank.get(value, 0) for value in previous),

@@ -1,0 +1,292 @@
+from __future__ import annotations
+
+import html
+import codecs
+import ipaddress
+import re
+import time
+import urllib.parse
+import urllib.request
+from collections import Counter
+from html.parser import HTMLParser
+from typing import Any
+
+from newsclipper.dedupe import canonical_article_url_key
+from newsclipper.models import NewsItem
+
+
+_TRUNCATED_END = re.compile(r"(?:\.{3,}|…+|‥+)\s*(?:[\"'”’])?\s*(?:[-|]\s*[^|]{1,45})?$")
+_SPECIALIST_DOMAINS = ("biz.chosun.com", "thebell.co.kr", "investchosun.com", "dealsite.co.kr")
+_MAX_TITLE_LENGTH = 500
+_TRANSACTION_HEADLINE = re.compile(
+    r"인수(?!위|위원)|매각|합병|공개\s*매수|지분\s*투자|경영권"
+    r"|(?:투자(?:금|액)?|자금)\s*유치"
+)
+
+
+def recover_article_titles(
+    items: list[NewsItem],
+    *,
+    allow_network: bool = True,
+    max_fetches: int = 40,
+    timeout_seconds: float = 4.0,
+    total_budget_seconds: float = 40.0,
+    max_response_bytes: int = 524288,
+) -> dict[str, Any]:
+    """Restore truncated titles only from matching, publicly observed text.
+
+    Items retain their order and URLs. Same-article collector observations are
+    preferred and need no network; publisher pages are read at most once per
+    canonical article during this invocation. No title is generated or guessed.
+    """
+
+    started = time.monotonic()
+    stats: dict[str, Any] = {
+        "status": "ok", "examined_items": len(items), "truncated_items": 0,
+        "unique_truncated_articles": 0, "recovered_items": 0,
+        "observation_recovered_items": 0, "publisher_recovered_items": 0,
+        "requests": 0, "fetch_failures": 0, "no_acceptable_title": 0,
+        "budget_skipped": 0, "network_disabled": 0, "unsafe_url_skipped": 0,
+        "bytes_read": 0,
+    }
+    groups: dict[str, list[NewsItem]] = {}
+    for item in items:
+        if item.origin == "system_error":
+            continue
+        key = canonical_article_url_key(item.url)
+        if key:
+            groups.setdefault(key, []).append(item)
+
+    pending: list[tuple[str, list[NewsItem]]] = []
+    for key, members in groups.items():
+        truncated = [item for item in members if _looks_truncated(item.title)]
+        stats["truncated_items"] += len(truncated)
+        if not truncated:
+            continue
+        stats["unique_truncated_articles"] += 1
+        complete = [item for item in members if not _looks_truncated(item.title)]
+        unresolved = []
+        for item in truncated:
+            candidates = [other for other in complete if _is_completion(item.title, other.title)]
+            if candidates:
+                evidence = max(candidates, key=lambda other: len(other.title))
+                _apply_recovery(item, evidence.title, "same_url_observation", "title", evidence.url)
+                stats["observation_recovered_items"] += 1
+                stats["recovered_items"] += 1
+            else:
+                unresolved.append(item)
+        if unresolved:
+            pending.append((key, unresolved))
+
+    # Prioritize transaction headlines before publisher/recentness. Otherwise
+    # recent interviews and market features from specialist publishers exhaust
+    # the budget before an older, truncated current-deal article is reached.
+    pending.sort(key=lambda group: _fetch_priority(group[1]), reverse=True)
+    failures: Counter[str] = Counter()
+    deadline = started + max(0.0, total_budget_seconds)
+    for key, members in pending:
+        if not allow_network:
+            stats["network_disabled"] += 1
+            continue
+        if stats["requests"] >= max(0, max_fetches) or time.monotonic() >= deadline:
+            stats["budget_skipped"] += 1
+            continue
+        url = members[0].url
+        if not _is_public_article_url(url):
+            stats["unsafe_url_skipped"] += 1
+            continue
+        stats["requests"] += 1
+        try:
+            markup, final_url, byte_count = _fetch_page(
+                url, timeout=min(timeout_seconds, max(0.001, deadline - time.monotonic())),
+                deadline=deadline, max_bytes=max(1, max_response_bytes),
+            )
+            stats["bytes_read"] += byte_count
+            candidates = _page_titles(markup, final_url, key)
+        except Exception as error:
+            # These are optional public-page reads. A failed restoration must
+            # never discard an otherwise usable collected article.
+            stats["fetch_failures"] += 1
+            failures[type(error).__name__] += 1
+            continue
+        recovered = False
+        for item in members:
+            for source_field, title in candidates:
+                if _is_completion(item.title, title):
+                    _apply_recovery(item, title, "publisher_page", source_field, final_url)
+                    stats["publisher_recovered_items"] += 1
+                    stats["recovered_items"] += 1
+                    recovered = True
+                    break
+        if not recovered:
+            stats["no_acceptable_title"] += 1
+    if stats["fetch_failures"] or stats["budget_skipped"]:
+        stats["status"] = "partial"
+    stats["failure_types"] = dict(sorted(failures.items()))
+    stats["elapsed_seconds"] = round(time.monotonic() - started, 3)
+    return stats
+
+
+def _looks_truncated(value: str) -> bool:
+    return bool(_TRUNCATED_END.search(value.strip()))
+
+
+def _title_text(value: str) -> str:
+    # Metadata values can contain escaped markup; preserve the actual words.
+    return re.sub(r"\s+", " ", html.unescape(value)).strip()
+
+
+def _comparison_text(value: str) -> str:
+    return re.sub(r"[^0-9a-z가-힣]", "", html.unescape(value).lower())
+
+
+def _is_completion(original: str, candidate: str) -> bool:
+    title = _title_text(candidate)
+    if not title or len(title) > _MAX_TITLE_LENGTH or _looks_truncated(title):
+        return False
+    if re.search(r"<[^>]+>", title) or any(ord(char) < 32 for char in title):
+        return False
+    prefix = _comparison_text(_TRUNCATED_END.sub("", original.strip()))
+    complete = _comparison_text(title)
+    # A long exact headline prefix is stronger evidence than fuzzy similarity,
+    # and retains qualifiers such as '우려' in the publisher's continuation.
+    return len(prefix) >= 12 and complete.startswith(prefix) and len(complete) > len(prefix)
+
+
+def _apply_recovery(item: NewsItem, title: str, method: str, field: str, url: str) -> None:
+    original = item.title
+    item.title = _title_text(title)
+    item.metadata["title_recovery"] = {
+        "status": "recovered", "original_title": original,
+        "recovered_title": item.title, "method": method,
+        "source_field": field, "evidence_url": url,
+    }
+
+
+def _fetch_priority(members: list[NewsItem]) -> tuple[int, int, float]:
+    try:
+        host = (urllib.parse.urlsplit(members[0].url).hostname or "").lower()
+    except ValueError:
+        host = ""
+    specialist = int(any(host == domain or host.endswith("." + domain) for domain in _SPECIALIST_DOMAINS))
+    transaction_headline = int(any(_TRANSACTION_HEADLINE.search(item.title) for item in members))
+    published = max((item.published_at.timestamp() for item in members if item.published_at), default=0.0)
+    return transaction_headline, specialist, published
+
+
+def _is_public_article_url(value: str) -> bool:
+    try:
+        url = urllib.parse.urlsplit(value)
+        host = (url.hostname or "").lower().rstrip(".")
+        if url.scheme.lower() not in {"http", "https"} or not host or url.username or url.password:
+            return False
+        if url.port not in {None, 80, 443} or host == "localhost" or host.endswith((".localhost", ".local", ".internal")):
+            return False
+        try:
+            return ipaddress.ip_address(host).is_global
+        except ValueError:
+            return "." in host and not any(character.isspace() for character in host)
+    except ValueError:
+        return False
+
+
+class _SameArticleRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not _is_public_article_url(newurl) or canonical_article_url_key(newurl) != canonical_article_url_key(req.full_url):
+            raise ValueError("Publisher redirect changed the article URL")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _fetch_page(url: str, *, timeout: float, deadline: float, max_bytes: int) -> tuple[str, str, int]:
+    request = urllib.request.Request(
+        url, headers={"User-Agent": "Korea-MNA-Briefing/1.0", "Accept": "text/html,application/xhtml+xml", "Accept-Encoding": "identity"},
+    )
+    opener = urllib.request.build_opener(_SameArticleRedirect())
+    with opener.open(request, timeout=max(0.001, timeout)) as response:
+        final_url = response.geturl()
+        if not _is_public_article_url(final_url) or canonical_article_url_key(final_url) != canonical_article_url_key(url):
+            raise ValueError("Publisher response changed the article URL")
+        content_type = response.headers.get_content_type()
+        if content_type not in {"text/html", "application/xhtml+xml"}:
+            raise ValueError("Publisher did not return an HTML page")
+        chunks: list[bytes] = []
+        remaining = max_bytes
+        reader = getattr(response, "read1", response.read)
+        while remaining > 0:
+            if time.monotonic() >= deadline:
+                raise TimeoutError("Title recovery budget exhausted")
+            chunk = reader(min(65536, remaining))
+            if not chunk:
+                break
+            chunks.append(chunk)
+            remaining -= len(chunk)
+            if b"</head>" in b"".join(chunks).lower():
+                break
+        payload = b"".join(chunks)
+        byte_count = len(payload)
+        head_end = payload.lower().find(b"</head>")
+        if head_end >= 0:
+            # read1 may include the beginning of the body and end midway
+            # through a multibyte character. Only the complete head is needed.
+            payload = payload[:head_end + len(b"</head>")]
+        encoding = response.headers.get_content_charset()
+    for candidate in dict.fromkeys([encoding or "utf-8", "utf-8", "cp949"]):
+        try:
+            decoder = codecs.getincrementaldecoder(candidate)(errors="strict")
+            # A byte-limited response may end before </head>. In that case an
+            # incomplete final codepoint is buffered, never fabricated/replaced.
+            return decoder.decode(payload, final=False), final_url, byte_count
+        except (LookupError, UnicodeDecodeError):
+            continue
+    raise ValueError("Publisher title encoding could not be decoded")
+
+
+class _HeadTitles(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.values: dict[str, list[str]] = {"og:title": [], "twitter:title": [], "title": []}
+        self.article_urls: list[str] = []
+        self.in_title = False
+        self.title_parts: list[str] = []
+        self.head_ended = False
+
+    def handle_starttag(self, tag, attrs):
+        if self.head_ended:
+            return
+        attrs = {key.lower(): value or "" for key, value in attrs}
+        if tag == "title":
+            self.in_title = True
+            self.title_parts = []
+        if tag == "meta":
+            field = (attrs.get("property") or attrs.get("name") or "").lower()
+            if field in {"og:title", "twitter:title"}:
+                self.values[field].append(attrs.get("content", ""))
+            if field == "og:url":
+                self.article_urls.append(attrs.get("content", ""))
+        if tag == "link" and "canonical" in attrs.get("rel", "").lower().split():
+            self.article_urls.append(attrs.get("href", ""))
+
+    def handle_endtag(self, tag):
+        if tag == "title" and self.in_title:
+            self.values["title"].append("".join(self.title_parts))
+            self.in_title = False
+        if tag == "head":
+            self.head_ended = True
+
+    def handle_data(self, data):
+        if self.in_title and not self.head_ended:
+            self.title_parts.append(data)
+
+
+def _page_titles(markup: str, final_url: str, article_key: str) -> list[tuple[str, str]]:
+    parser = _HeadTitles()
+    parser.feed(markup)
+    parser.close()
+    # A redirect or reused publisher template must not turn another article's
+    # headline into the collected article, even if their opening words match.
+    if any(
+        canonical_article_url_key(urllib.parse.urljoin(final_url, value)) != article_key
+        for value in parser.article_urls if value.strip()
+    ):
+        return []
+    return [(field, _title_text(value)) for field in ("og:title", "twitter:title", "title") for value in parser.values[field]]

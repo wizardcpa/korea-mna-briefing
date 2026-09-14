@@ -195,7 +195,7 @@ class TelegramReadabilityTest(unittest.TestCase):
 
         text = render_telegram(briefing)
 
-        self.assertIn("관련 가비아", text)
+        self.assertIn("관련 회사: 가비아", text)
         self.assertNotIn("관련 관계자", text)
         self.assertNotIn("관련 금리", text)
         self.assertNotIn("관련 경향", text)
@@ -265,13 +265,8 @@ class TelegramReadabilityTest(unittest.TestCase):
             text,
         )
         self.assertNotIn("원문 보기", text)
-        self.assertTrue(
-            any(
-                line == "- 공시"
-                or line.endswith(" | 공시")
-                for line in meta_lines
-            )
-        )
+        self.assertFalse(any(line == "- 공시" for line in meta_lines))
+        self.assertIn("[주요 공시]", visible)
         self.assertNotIn("OpenDART", visible)
 
     def test_editorial_badges_do_not_repeat_the_status_badge(self) -> None:
@@ -298,9 +293,9 @@ class TelegramReadabilityTest(unittest.TestCase):
         text = render_telegram(briefing)
 
         self.assertIn('블랙스톤', text)
-        self.assertIn('계약 체결', text)
+        self.assertIn('경영권 인수 계약', text)
         self.assertIn('현대운용', text)
-        self.assertIn('무산·철회', text)
+        self.assertIn('인수계약금 몰취', text)
         self.assertNotIn("[Invest]", text)
         self.assertNotIn("[단독]", text)
         self.assertNotRegex(text, r"\n{3,}")
@@ -360,7 +355,8 @@ class TelegramReadabilityTest(unittest.TestCase):
 
         text = render_telegram(briefing)
 
-        self.assertIn("투자액 1,500만 달러", text)
+        self.assertIn("1500만달러 투자 유치", text)
+        self.assertNotIn("\n- 투자액 1,500만 달러", text)
         self.assertIn("기업가치 1,880억 달러", text)
 
         mixed = _classified(
@@ -444,11 +440,11 @@ class TelegramReadabilityTest(unittest.TestCase):
         text = _visible_text(render_telegram(briefing))
 
         self.assertIn('한국투자증권', text)
-        self.assertIn('인수 검토', text)
+        self.assertIn('인수 밑그림', text)
         self.assertIn('美 법원', text)
-        self.assertIn('법원 일시중단', text)
+        self.assertIn('합병 급제동', text)
         self.assertIn('IBK캐피탈-팍스톤', text)
-        self.assertIn('지분 인수', text)
+        self.assertIn('투자처로', text)
         self.assertNotIn('- 우선협상', text)
 
     def test_non_telegram_outputs_keep_source_urls(self) -> None:

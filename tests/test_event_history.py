@@ -412,7 +412,8 @@ class EventHistoryTest(unittest.TestCase):
 
         self.assertNotIn("가비아 주식 공개매수", text)
         self.assertNotIn("https://example.com/gabia", text)
-        self.assertIn("\n- 공개매수", text)
+        self.assertIn("한빛테크 주식 공개매수 추진", text)
+        self.assertNotIn("\n- 공개매수", text)
         self.assertNotIn("[신규·공개매수]", text)
         self.assertIn("한빛테크 주식 공개매수", text)
 

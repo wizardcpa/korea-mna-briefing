@@ -639,7 +639,7 @@ class July31EventHistoryPolicyTest(unittest.TestCase):
             )
         )
 
-    def test_dart_correction_only_consumes_two_visible_change_groups(self) -> None:
+    def test_dart_correction_hashes_are_not_claimed_as_visible_changes(self) -> None:
         correction = self._dart_merger(
             "[기재정정]주요사항보고서(회사합병결정)",
             "20260731000014",
@@ -682,25 +682,13 @@ class July31EventHistoryPolicyTest(unittest.TestCase):
         }
 
         text = render_telegram(briefing)
-        delivered = set(briefing.delivered_event_facts[event_id])
+        delivered = set(briefing.delivered_event_facts.get(event_id, []))
         delivered_changes = delivered.intersection(change_facts)
 
-        self.assertIn("변경: 합병비율 변경 · 거래금액 변경", text)
+        self.assertNotIn("변경:", text)
         self.assertNotIn("지분율 변경", text)
         self.assertNotIn("거래일정 변경", text)
-        self.assertEqual(len(delivered_changes), 2)
-        self.assertTrue(
-            any(
-                fact.startswith("deal-field:merger-ratio:")
-                for fact in delivered_changes
-            )
-        )
-        self.assertTrue(
-            any(
-                fact.startswith("deal-field:transaction-value:")
-                for fact in delivered_changes
-            )
-        )
+        self.assertEqual(delivered_changes, set())
 
         with tempfile.TemporaryDirectory() as directory:
             ledger = Path(directory) / "events.json"
@@ -724,18 +712,10 @@ class July31EventHistoryPolicyTest(unittest.TestCase):
         )
         self.assertEqual(sent_change_facts, delivered_changes)
         self.assertEqual(observed_change_facts, change_facts)
-        self.assertEqual(next_display, [event_id])
-        self.assertEqual(next_statuses[event_id], "updated")
-        self.assertEqual(
-            {
-                fact
-                for fact in next_deltas[event_id]
-                if fact.startswith("deal-field:")
-            },
-            change_facts.difference(delivered_changes),
-        )
+        self.assertEqual(next_display, [])
+        self.assertEqual(next_statuses[event_id], "unchanged")
 
-    def test_unmapped_dart_change_uses_generic_label_and_is_consumed(self) -> None:
+    def test_unmapped_dart_hash_is_not_a_reader_visible_change(self) -> None:
         correction = self._dart_merger(
             "[기재정정]주요사항보고서(회사합병결정)",
             "20260731000015",
@@ -769,10 +749,10 @@ class July31EventHistoryPolicyTest(unittest.TestCase):
         }
 
         text = render_telegram(briefing)
-        delivered = set(briefing.delivered_event_facts[event_id])
+        delivered = set(briefing.delivered_event_facts.get(event_id, []))
 
-        self.assertIn("변경: 거래조건 변경", text)
-        self.assertTrue(custom_delta.issubset(delivered))
+        self.assertNotIn("변경: 거래조건 변경", text)
+        self.assertFalse(custom_delta.intersection(delivered))
 
         with tempfile.TemporaryDirectory() as directory:
             ledger = Path(directory) / "events.json"

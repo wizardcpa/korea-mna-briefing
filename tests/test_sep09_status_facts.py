@@ -211,7 +211,8 @@ class September09StatusFactsTest(unittest.TestCase):
             event_fact_deltas={event_id: ["status:ipo-applied", "status:ipo-listed"]},
         )
         rendered = render_telegram(briefing)
-        self.assertIn("상장예심 신청", rendered)
+        self.assertIn("상장 예비심사 청구…내년 상반기 코스피 입성 목표", rendered)
+        self.assertIn("status:ipo-applied", briefing.delivered_event_facts[event_id])
         self.assertNotIn("중요 후속", rendered)
         self.assertNotIn("상장 완료", rendered)
         self.assertNotIn("status:ipo-listed", briefing.delivered_event_facts[event_id])
@@ -289,7 +290,7 @@ class September09StatusFactsTest(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertEqual(_policy_status_facts(title), {"policy-status:impact"})
                 rendered = render_telegram(Briefing(generated_at=AS_OF, items=[_item(title, kind="governance")], top_items=[]))
-                self.assertIn("\n- 시행 효과", rendered)
+                self.assertIn(title, rendered)
         self.assertEqual(_policy_status_facts("자본시장법 시행령 확정"), {"policy-status:confirmed"})
         self.assertNotIn("policy-status:effective", _policy_status_facts("상법 시행령 개정안 검토"))
         self.assertNotIn("policy-status:impact", _policy_status_facts("개정 상법 시행 후 배당 증가 예상"))
@@ -301,7 +302,7 @@ class September09StatusFactsTest(unittest.TestCase):
             _telegram_material_update_extra(primary, [pending], {"policy-status:effective"})
         )
         rendered = render_telegram(Briefing(generated_at=AS_OF, items=[pending], top_items=[]))
-        self.assertIn("\n- 시행 예정", rendered)
+        self.assertIn(pending.item.title, rendered)
         self.assertNotIn("\n- 법령 시행", rendered)
 
     def test_verified_sep09_baselines_invalidate_only_the_false_status(self) -> None:

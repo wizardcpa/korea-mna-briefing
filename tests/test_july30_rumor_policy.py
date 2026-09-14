@@ -1,4 +1,5 @@
 import json
+from html import escape
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -13,7 +14,7 @@ from newsclipper.event_history import (
 )
 from newsclipper.issues import cluster_items, issue_key
 from newsclipper.models import Briefing, NewsItem
-from newsclipper.renderers import render_telegram
+from newsclipper.renderers import _telegram_title_tag, render_telegram
 from newsclipper.taxonomy import (
     EVENT_MNA,
     GEO_CROSS_BORDER,
@@ -64,9 +65,9 @@ class RumorInformationPolicyTest(unittest.TestCase):
 
         self.assertIn("<b>[M&amp;A·기업재편]</b>", text)
         self.assertNotIn("<b>[국내 M&amp;A]</b>", text)
-        self.assertIn("\n- 관측", text)
+        self.assertIn(escape(item.item.title, quote=False), text)
         self.assertIn("SK하이닉스", text)
-        self.assertIn("지분 향방 관측", text)
+        self.assertIn("매각이냐 유지냐", text)
         self.assertNotIn("경영권 거래", text)
 
     def test_named_control_rumor_is_kept_but_generic_market_rumor_is_not(self) -> None:
@@ -85,7 +86,7 @@ class RumorInformationPolicyTest(unittest.TestCase):
         self.assertFalse(is_relevant(generic.item, generic))
 
         text = render_telegram(_briefing([named]))
-        self.assertIn("\n- 관측", text)
+        self.assertIn(escape(named.item.title, quote=False), text)
         self.assertIn("SK하이닉스", text)
         self.assertIn("경영권 인수 가능성", text)
 
@@ -105,11 +106,11 @@ class RumorInformationPolicyTest(unittest.TestCase):
 
         tentative_text = render_telegram(_briefing([tentative]))
         confirmed_text = render_telegram(_briefing([confirmed]))
-        self.assertIn("\n- 관측", tentative_text)
+        self.assertIn(escape(tentative.item.title, quote=False), tentative_text)
         self.assertIn("SK, SK시그넷", tentative_text)
-        self.assertIn("공개매수 가능성", tentative_text)
+        self.assertIn("공개매수 추진 가능성", tentative_text)
         self.assertNotIn("\n- 공개매수", tentative_text)
-        self.assertIn("\n- 공개매수", confirmed_text)
+        self.assertIn(escape(confirmed.item.title, quote=False), confirmed_text)
         self.assertIn("SK, SK시그넷", confirmed_text)
 
     def test_real_process_milestone_wins_over_outlook_words(self) -> None:
@@ -129,17 +130,17 @@ class RumorInformationPolicyTest(unittest.TestCase):
                     "\n- 관측",
                     render_telegram(_briefing([item])),
                 )
-        self.assertIn("\n- 본입찰", render_telegram(_briefing([binding_bid])))
-        self.assertIn("\n- 매각 추진", render_telegram(_briefing([sale_process])))
+        self.assertIn(escape(binding_bid.item.title, quote=False), render_telegram(_briefing([binding_bid])))
+        self.assertIn(escape(sale_process.item.title, quote=False), render_telegram(_briefing([sale_process])))
 
     def test_tentative_process_milestones_are_observations(self) -> None:
         cases = [
             ("골프존카운티 매각 본입찰 가능성", "본입찰 가능성"),
             (
                 "A사, 골프존카운티 매각 본입찰 참여 여부",
-                "본입찰 참여 가능성",
+                "본입찰 참여 여부",
             ),
-            ("골프존카운티 매각 우협 선정 가능성", "우선협상 가능성"),
+            ("골프존카운티 매각 우협 선정 가능성", "우협 선정 가능성"),
             ("골프존카운티 매각 실사 착수 가능성", "실사 착수 가능성"),
         ]
         for offset, (title, context) in enumerate(cases, 70):
@@ -147,7 +148,7 @@ class RumorInformationPolicyTest(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertEqual(item.deal_status, STATUS_RUMOR)
                 text = render_telegram(_briefing([item]))
-                self.assertIn("\n- 관측", text)
+                self.assertIn(escape(title, quote=False), text)
                 self.assertIn(context, text)
 
     def test_conditional_merger_review_is_regulatory_observation(self) -> None:
@@ -159,7 +160,7 @@ class RumorInformationPolicyTest(unittest.TestCase):
 
         self.assertTrue(is_relevant(item.item, item))
         text = render_telegram(_briefing([item]))
-        self.assertIn("\n- 규제 관측", text)
+        self.assertIn(escape(item.item.title, quote=False), text)
         self.assertIn("한국앤컴퍼니", text)
         self.assertNotIn("\n- 기업결합 승인", text)
 
@@ -193,7 +194,8 @@ class RumorInformationPolicyTest(unittest.TestCase):
             item = _classified(title, offset)
             with self.subTest(title=title):
                 text = render_telegram(_briefing([item]))
-                self.assertIn(f"\n- {label}", text)
+                self.assertEqual(_telegram_title_tag(item), label)
+                self.assertIn(escape(title, quote=False), text)
                 self.assertNotIn("\n- 규제 관측", text)
 
         observed_titles = [
@@ -218,7 +220,8 @@ class RumorInformationPolicyTest(unittest.TestCase):
             item = _classified(title, offset)
             with self.subTest(title=title):
                 text = render_telegram(_briefing([item]))
-                self.assertIn("\n- 규제 관측", text)
+                self.assertEqual(_telegram_title_tag(item), "규제 관측")
+                self.assertIn(escape(title, quote=False), text)
                 self.assertNotIn("\n- 기업결합 승인", text)
                 self.assertNotIn("\n- 기업결합 불허", text)
 

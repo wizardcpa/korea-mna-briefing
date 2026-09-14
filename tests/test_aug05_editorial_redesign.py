@@ -331,9 +331,10 @@ class August05EditorialRedesignTest(unittest.TestCase):
         self.assertNotIn("status:ipo-applied", ipo_facts)
         self.assertEqual(funding.deal_status, "process")
         self.assertEqual(series_a.deal_status, "process")
-        self.assertIn("\n- 상장예심 예정", text)
-        self.assertIn("\n- 시리즈 B 추진", text)
-        self.assertIn("\n- 시리즈 A 추진", text)
+        self.assertIn("내년 상장 예비심사 청구", text)
+        self.assertIn("투자 유치 추진", text)
+        self.assertIn("시리즈A 돌입", text)
+        self.assertNotIn("\n- 상장예심 신청", text)
 
     def test_funding_identity_and_amounts_use_investee_and_proceeds(self) -> None:
         furiosa = _classified(

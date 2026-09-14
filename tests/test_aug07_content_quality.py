@@ -81,7 +81,7 @@ class August07ContentQualityTest(unittest.TestCase):
         self.assertEqual(introduced.event_type, EVENT_GOVERNANCE)
         self.assertTrue(is_relevant(introduced.item, introduced))
         self.assertIn(
-            "\n- 법안 발의",
+            "상법 개정안 국회 발의",
             render_telegram(
                 Briefing(
                     generated_at=AS_OF.astimezone(timezone.utc),
@@ -112,7 +112,8 @@ class August07ContentQualityTest(unittest.TestCase):
                 delivery_clusters=impact_clusters,
             )
         )
-        self.assertIn("\n- 시행 효과", impact_text)
+        self.assertIn("개정 상법 시행 첫해", impact_text)
+        self.assertNotIn("\n- 시행 효과", impact_text)
         self.assertEqual(
             sum(line[:1].isdigit() and '. <a href="' in line for line in impact_text.splitlines()),
             1,
@@ -166,7 +167,8 @@ class August07ContentQualityTest(unittest.TestCase):
             )
         )
         self.assertIn("\n- 시리즈 A", ownerb_text)
-        self.assertIn("투자액 62억 원", ownerb_text)
+        self.assertIn("62억원 투자 유치", ownerb_text)
+        self.assertNotIn("투자액 62억 원", ownerb_text)
 
         sixpence_cluster = cluster_items(sixpence)
         sixpence_facts = material_event_facts(sixpence_cluster[0])
@@ -179,9 +181,9 @@ class August07ContentQualityTest(unittest.TestCase):
             )
         )
         self.assertIn("amount:krw:20억", sixpence_facts)
-        self.assertIn("\n- 시드", sixpence_text)
-        self.assertIn("투자액 20억 원", sixpence_text)
-        self.assertIn("소비재/유통", sixpence_text)
+        self.assertIn("시드", sixpence_text)
+        self.assertIn("20억", sixpence_text)
+        self.assertNotIn("소비재/유통", sixpence_text)
 
         conflicting = [
             _classified("클러스터랩, 시드 투자 유치", index=184),
@@ -505,10 +507,10 @@ class August07ContentQualityTest(unittest.TestCase):
         text = render_telegram(briefing)
         event_id = history_event_id(merged[0])
 
-        self.assertIn("\n- 지분 인수", text)
-        self.assertIn("공동지배", text)
+        self.assertIn("지분 4.80%", text)
+        self.assertNotIn("공동지배", text)
         self.assertNotIn("공동지배 검토", text)
-        self.assertIn(
+        self.assertNotIn(
             "stage:confirmed",
             set((briefing.delivered_event_facts or {}).get(event_id, [])),
         )

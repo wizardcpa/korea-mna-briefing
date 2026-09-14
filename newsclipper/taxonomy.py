@@ -71,6 +71,7 @@ class EditorialTaxonomy:
 
 
 IPO_MILESTONE_PATTERNS = (
+    r"기술성\s*평가(?:를)?\s*(?:승인|통과)",
     r"상장\s*(?:예비심사|예심)(?:\s*(?:신청|청구|승인|통과))?",
     r"증권신고서\s*(?:제출|정정|효력)",
     r"(?:공모주\s*)?청약\s*(?:돌입|시작|마감|예정)",
@@ -1066,9 +1067,79 @@ def is_hypothetical_regulatory_analysis(title: str) -> bool:
     return outcome_local_tentative
 
 
+def is_current_transaction_restart(title: str) -> bool:
+    """Keep a new application/process separate from an earlier withdrawal."""
+
+    dense = re.sub(r"\s+", "", str(title or "").lower())
+    # Resuming a SPAC listing review remains an IPO milestone.  The word
+    # "merger" in that procedure does not make it a restarted acquisition.
+    if re.search(r"스팩|spac", dense) and is_specific_ipo_event(title):
+        return False
+    restart = re.search(r"(?:인수|매각|합병).{0,24}?(?:재신청|재추진|재시동|다시추진|재개)", dense)
+    if not restart:
+        return False
+    following = dense[restart.end():]
+    # A restart can itself fail, or advance to signing/closing. Neither is
+    # merely the restarted process, and the ordinary outcome rules must win.
+    if re.search(r"무산|불발|철회|취하|취소|결렬|중단|몰취|계약해제|계약파기|완료|종결|체결", following):
+        return False
+    preceding = dense[:restart.end()]
+    if re.search(r"무산|불발|철회|취하|취소|결렬|중단", preceding):
+        return bool(re.search(
+            r"(?:무산|불발|철회|취하|취소|결렬|중단).{0,16}(?:후|이후|딛고|끝에).{0,36}"
+            r"(?:재신청|재추진|재시동|다시추진|재개)", preceding,
+        ))
+    return True
+
+
+def contract_failure_state(text: str) -> str:
+    """Separate a deposit/contract loss risk from an asserted loss outcome."""
+
+    dense = re.sub(r"\s+", "", str(text or "").lower())
+    states: set[str] = set()
+    for match in re.finditer(
+        r"몰취|계약(?:해제|파기)|계약금[^.!。！,，;；…]{0,16}?반환불가",
+        dense,
+    ):
+        prefix = dense[max(0, match.start() - 20):match.start()]
+        suffix = dense[match.end():match.end() + 28]
+        conditional = bool(re.search(
+            r"(?:되면|하면|할경우|될경우|미납시|해제시)[^.!。！,，;；…]*$",
+            prefix,
+        ))
+        tentative = bool(re.match(
+            r"(?:(?:결정|확정)(?:될|할)?)?"
+            r"(?:우려|가능성|위기|위험|여부|검토|논의|전망|관측|예정|설|"
+            r"되나|될까|하나|할까|할지|되면|하면|시(?:에는|에|,|$)|"
+            r"(?:될|할)(?:가능성|우려|위기|위험|수|전망|관측)|"
+            r"(?:하지|되지)않|(?:보도|설)(?:를|은|는)?부인)",
+            suffix,
+        ))
+        states.add("risk" if conditional or tentative else "failed")
+    if "failed" in states:
+        return "failed"
+    return "risk" if states else ""
+
+
 def infer_deal_status(title: str, stage: str) -> str:
     compact = _compact(title)
     dense = re.sub(r"\s+", "", compact)
+    if is_current_transaction_restart(title):
+        return STATUS_PROCESS
+    contract_state = contract_failure_state(title)
+    if contract_state == "failed":
+        return STATUS_FAILED
+    if contract_state == "risk" and stage != "딜 무산/후속":
+        return STATUS_PROCESS
+    if "기술성평가" in dense:
+        # Share the achieved/pending/denied evidence rules with the history
+        # extractor. Import lazily because history also consumes taxonomy.
+        from newsclipper.event_history import _capital_market_status_facts
+
+        if "status:ipo-technical-evaluation-passed" in _capital_market_status_facts(title):
+            # The evaluation is achieved even when the next IPO application
+            # is only planned. This does not assert that the IPO is approved.
+            return STATUS_ANNOUNCED
     if "매각" in dense and any(
         term in dense
         for term in ("투자설명서발송", "im발송", "티저레터발송")
@@ -1076,8 +1147,9 @@ def infer_deal_status(title: str, stage: str) -> str:
         return STATUS_PROCESS
     future_ipo_application = bool(
         re.search(
-            r"(?:내년|향후|오는20\d{2}년|20\d{2}년).{0,24}"
-            r"(?:상장)?(?:예비심사|예심)(?:신청|청구)",
+            r"(?:연내|월내|분기내|내달|내주|내년|향후|오는20\d{2}년|20\d{2}년).{0,24}"
+            r"(?:상장)?(?:예비심사|예심)(?:신청|청구)"
+            r"(?!서제출|했다|했으며|했고|완료)",
             dense,
         )
         or re.search(
@@ -1857,6 +1929,9 @@ def _is_uncertain_failure_reference(text: str) -> bool:
     """Return true when failure is discussed as an option, not an outcome."""
 
     compact = _compact(text)
+    contract_state = contract_failure_state(text)
+    if contract_state == "failed":
+        return False
     if re.search(
         r"(?:(?:결국|끝내|최종|공식).{0,12})?무산\s*"
         r"(?:됐다|되었다|확정(?:됐다|되었다)?|결정(?:됐다|되었다|했다)?)"
@@ -1885,6 +1960,8 @@ def _is_uncertain_failure_reference(text: str) -> bool:
         r"될\s*수\s*(?:있|도)|될지도)",
         compact,
     ):
+        return True
+    if contract_state == "risk":
         return True
     return bool(
         re.search(

@@ -27,11 +27,13 @@ from newsclipper.taxonomy import (
     ROLE_ROUNDUP,
     ROLE_SERVICE,
     STATUS_RUMOR,
+    contract_failure_state,
     current_event_evidence_text,
     has_transaction_rumor_expression,
     infer_editorial_taxonomy,
     infer_control_effect,
     is_current_sale_after_prior_acquisition_cancellation,
+    is_current_transaction_restart,
     is_concrete_corporate_governance_event,
     is_concrete_equity_transaction,
     is_current_completion_with_background_opposition,
@@ -1292,6 +1294,9 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     if _has_current_preferred_bidder_milestone(title, snippet):
         return "진행 중 딜/매각설", ["우선협상대상자 선정"]
 
+    if is_current_transaction_restart(title):
+        return "진행 중 딜/매각설", ["거래 재추진"]
+
     # A current company disclaimer is evidence about a rumor or review, not
     # proof that a signed transaction was cancelled.  Keep it in the active
     # transaction stream so readers still see the rumor and the company's
@@ -1310,9 +1315,14 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     if (
         _has_failed_deal_signal(title)
         and _has_transaction_signal(title)
-        and not any(term in title.lower() for term in ["재추진", "다시 추진", "재개"])
+        and not is_current_transaction_restart(title)
     ):
         return FAILED_DEAL_STAGE, _matched_keywords(title, FAILED_DEAL_TERMS)
+
+    # A restored headline can reveal a deposit forfeiture *risk*.  Historical
+    # signing or failure words in coalesced search snippets are not its outcome.
+    if contract_failure_state(title) == "risk" and _has_transaction_signal(title):
+        return "진행 중 딜/매각설", ["거래 이행 불확실"]
 
     if _is_court_transaction_pause(title):
         return FAILED_DEAL_STAGE, ["법원 일시중단"]
@@ -1530,6 +1540,15 @@ def _stage_keywords(stage_keywords: dict[str, list[str]], *names: str) -> list[s
 
 
 def _classify_sector(text: str, sector_keywords: dict[str, list[str]]) -> tuple[str, list[str]]:
+    # A reporting verb or a tactical "card" does not identify the target's
+    # industry. Keep medical diagnosis products and actual payment cards.
+    text = re.sub(
+        r"(?:반전|승부|비장의|히든|협상|브릿지|자구|대안|전략)\s*카드|"
+        r"진단(?:했다|했으며|했고|하며|하고|한다|하는|할\s*수)",
+        "",
+        text,
+        flags=re.IGNORECASE,
+    )
     best_sector = DEFAULT_SECTOR
     best_matches: list[str] = []
     for sector, keywords in sector_keywords.items():
@@ -1589,7 +1608,22 @@ def _sector_evidence_text(
                 headline = " ".join(targets + headline_clauses)
                 if _has_sector_evidence(headline, sector_keywords):
                     return headline
-                return " ".join(targets + [_without_sector_financing_context(value) for value in related])
+                # A sentence can name both an asset manager buyer and its
+                # target. The buyer's company suffix is not target evidence.
+                other_names = [
+                    str(name)
+                    for name in metadata.get("companies", [])
+                    if str(name) and not any(
+                        str(name).lower() in target.lower()
+                        for target in targets
+                    )
+                ]
+                scoped_related = []
+                for clause in related:
+                    for name in sorted(other_names, key=len, reverse=True):
+                        clause = re.sub(re.escape(name), "", clause, flags=re.IGNORECASE)
+                    scoped_related.append(_without_sector_financing_context(clause))
+                return " ".join(targets + scoped_related)
 
     title = item.title.strip()
     if re.search(r"투자\s*유치|투자를\s*유치|투자받|펀딩|자금\s*조달", title, flags=re.IGNORECASE):
@@ -1626,7 +1660,7 @@ def _sector_evidence_text(
             return first_clause
         target_match = re.match(
             r"(?P<target>[가-힣A-Za-z0-9&.㈜'‘’“”\- ]{2,60}?)\s*"
-            r"(?:경영권\s*)?(?:인수|매입|합병|최대주주|지분\s*인수|품는다|품었다)",
+            r"(?:경영권\s*)?(?:인수|매입|합병|공개매수|최대주주|지분\s*인수|품는다|품었다)",
             remainder,
             flags=re.IGNORECASE,
         )
@@ -1661,7 +1695,12 @@ def _without_sector_financing_context(text: str) -> str:
         )
         for clause in clauses
         if not (
-            re.search(r"주관사|자문사|자문을|자문에|인수\s*금융", clause)
+            re.search(
+                r"주관사|자문사|자문을|자문에|인수\s*금융|"
+                r"자금.{0,20}(?:조달|마련)|(?:조달|마련).{0,20}자금|"
+                r"투자\s*유치|벤처캐피털|자기자본|현금|차입|대출",
+                clause,
+            )
             and re.search(r"자산운용|증권사|은행|금융", clause)
         )
     )
@@ -2272,13 +2311,23 @@ def _has_current_preferred_bidder_milestone(title: str, snippet: str = "") -> bo
         " ",
         f"{title} {snippet}",
     ).strip().lower()
-    current_selection = bool(
-        re.search(
+    selection_mentions = list(
+        re.finditer(
             r"(?:우선협상대상자|우선협상자|우협)(?:로|에)?\s*"
             r"(?:선정|낙점|지정)(?:됐|되|했다|확정)?",
             text,
         )
     )
+    current_selection = False
+    for mention in selection_mentions:
+        prefix = re.split(r"[.!?。;…\n]", text[:mention.start()])[-1][-64:]
+        suffix = text[mention.end():mention.end() + 24]
+        if re.search(r"지난해|작년|재작년|과거|종전|당초|당시|예전", prefix):
+            continue
+        if re.match(r"\s*(?:당시|때|됐던|되었던|던|된\s*바)", suffix):
+            continue
+        current_selection = True
+        break
     if not current_selection:
         return False
     if re.search(
@@ -2346,6 +2395,8 @@ def _has_current_preferred_bidder_milestone(title: str, snippet: str = "") -> bo
 
 def _has_unambiguous_failure_outcome(text: str) -> bool:
     lowered = _without_negated_cancellation_claims(text.lower())
+    if contract_failure_state(lowered) == "failed":
+        return True
     patterns = (
         r"(?:철회|취소)\s*(?:결정|확정)"
         r"(?!\s*(?:여부|할지|하나|가능성|검토|논의|[?？]))",
@@ -2381,6 +2432,9 @@ def _without_negated_cancellation_claims(text: str) -> str:
 
 def _is_uncertain_failure_reference(text: str) -> bool:
     lowered = text.lower()
+    contract_state = contract_failure_state(lowered)
+    if contract_state == "failed":
+        return False
     if re.search(
         r"(?:(?:결국|끝내|최종|공식).{0,12})?무산\s*"
         r"(?:됐다|되었다|확정(?:됐다|되었다)?|결정(?:됐다|되었다|했다)?)"
@@ -2409,6 +2463,8 @@ def _is_uncertain_failure_reference(text: str) -> bool:
         r"될\s*수\s*(?:있|도)|될지도)",
         lowered,
     ):
+        return True
+    if contract_state == "risk":
         return True
     return bool(
         re.search(

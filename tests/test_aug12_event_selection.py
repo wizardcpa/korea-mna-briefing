@@ -394,7 +394,7 @@ class August12EventSelectionTest(unittest.TestCase):
 
         self.assertEqual(selected, [])
 
-    def test_attachment_correction_keeps_real_counterparty_delta(self) -> None:
+    def test_attachment_correction_does_not_publish_hidden_party_metadata(self) -> None:
         correction = _item(
             "그래피 - [첨부정정]주요사항보고서(타법인주식및출자증권양수결정)",
             index=201,
@@ -414,7 +414,9 @@ class August12EventSelectionTest(unittest.TestCase):
             event_fact_deltas={event_id: ["party:레이"]},
         )
 
-        self.assertEqual(selected, [event_id])
+        # An extracted company name alone does not establish a changed
+        # counterparty, and this generic filing title does not expose it.
+        self.assertEqual(selected, [])
 
 
 if __name__ == "__main__":

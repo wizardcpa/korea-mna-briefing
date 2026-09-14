@@ -183,7 +183,8 @@ class July31Final9ResidualsTest(unittest.TestCase):
                 top_items=[],
             )
         )
-        self.assertIn("\n- 공개매수", rendered)
+        self.assertIn("공개매수 공정성", rendered)
+        self.assertNotIn("\n- 공개매수", rendered)
         self.assertIn("가비아, 독립 특별위원회 설치", rendered)
         self.assertNotIn("\n- 지분 인수", rendered)
 

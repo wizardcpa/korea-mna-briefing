@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from html import escape
 from datetime import datetime, timedelta, timezone
 
 from newsclipper.classifier import classify_item, is_relevant
@@ -104,7 +105,7 @@ class August11StatusEdgeTest(unittest.TestCase):
                 self.assertNotEqual(classified.deal_status, "failed")
                 self.assertTrue(is_relevant(classified.item, classified))
                 self.assertNotIn("status:failed", facts)
-                self.assertIn("\n- 매각설 부인", rendered)
+                self.assertIn(escape(title, quote=False), rendered)
                 self.assertNotIn("\n- 무산·철회", rendered)
 
     def test_actual_contract_cancellation_decision_remains_failed(self) -> None:
@@ -174,7 +175,8 @@ class August11StatusEdgeTest(unittest.TestCase):
 
         rendered = render_telegram(briefing)
 
-        self.assertIn("\n- 달라진 점:", rendered)
+        self.assertIn("거래금액 1,000억원", rendered)
+        self.assertNotIn("\n- 달라진 점:", rendered)
         self.assertNotIn("오늘 신규·중요 업데이트 없음", rendered)
         self.assertIn(value_delta, briefing.delivered_event_facts[event_id])
 

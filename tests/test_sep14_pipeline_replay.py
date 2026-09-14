@@ -68,7 +68,7 @@ class September14PipelineReplayTest(unittest.TestCase):
             self.assertEqual(len([card for card in cards if "문학동네" in card["title"]]), 1)
             self.assertEqual(len(cards), len({c["event_id"] for c in cards}))
             self.assertEqual(len(cards), data["delivery_card_count"])
-            self.assertIn("오늘의 하이라이트", text)
+            self.assertNotIn("오늘의 하이라이트", text)
             self.assertIn("M&amp;A·기업재편", text)
             for old_section in ("국내 M&amp;A 핵심", "한국 연계 크로스보더", "해외 주요 딜"):
                 self.assertNotIn(old_section, text)
@@ -76,8 +76,8 @@ class September14PipelineReplayTest(unittest.TestCase):
                 r"^\d+\.\s*\[(?:업데이트[·\]]|진행 중|확정|소수지분|투자유치|거래 반대)",
                 text, flags=re.MULTILINE,
             ))
-            self.assertLessEqual(sum(bool(c["is_top"]) for c in cards), 5)
-            self.assertGreaterEqual(len({c["public_section"] for c in cards if c["is_top"]}), 2)
+            self.assertFalse(any(c["is_top"] for c in cards))
+            self.assertEqual(briefing.top_items, [])
             self.assertFalse((root / "isolated-ledger.json").exists())
             self.assertEqual(set(briefing.delivered_event_facts), {c["event_id"] for c in cards})
 

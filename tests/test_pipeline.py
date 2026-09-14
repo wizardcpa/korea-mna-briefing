@@ -20,15 +20,8 @@ class PipelineTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             briefing, outputs = run_pipeline(mode="sample", out_dir=Path(tmp))
             self.assertGreaterEqual(len(briefing.items), 4)
-            self.assertGreaterEqual(len(briefing.top_items), 1)
-            self.assertLessEqual(len(briefing.top_items), 5)
-            self.assertTrue(
-                all(
-                    item.deal_status != "rumor"
-                    for item in briefing.top_items
-                )
-            )
-            self.assertIn("companies", briefing.top_items[0].item.metadata)
+            self.assertEqual(briefing.top_items, [])
+            self.assertTrue(any("companies" in item.item.metadata for item in briefing.items))
             for path in outputs.values():
                 self.assertTrue(path.exists())
                 self.assertGreater(path.stat().st_size, 0)
@@ -430,7 +423,7 @@ class PipelineTest(unittest.TestCase):
         self.assertIn("유사 보도 1건", text)
         self.assertEqual(text.count("https://example.com/samsung-"), 2)
 
-    def test_telegram_omits_top_items_from_section_lists(self) -> None:
+    def test_legacy_top_items_appear_once_in_section_lists(self) -> None:
         queries = load_queries()
         news = [
             NewsItem(
@@ -451,7 +444,7 @@ class PipelineTest(unittest.TestCase):
         classified = [classify_item(item, queries) for item in news]
         briefing = Briefing(generated_at=datetime(2026, 6, 8, 9, tzinfo=timezone.utc), items=classified, top_items=[classified[0]])
         text = render_telegram(briefing)
-        self.assertEqual(text.count("청호나이스, 칼라일에 지분 전량 매각"), 2)
+        self.assertEqual(text.count("청호나이스, 칼라일에 지분 전량 매각"), 1)
         self.assertEqual(text.count('href="https://example.com/top"'), 1)
         self.assertIn("KDB생명 매각 본입찰", text)
 
@@ -558,7 +551,8 @@ class PipelineTest(unittest.TestCase):
         briefing = Briefing(generated_at=datetime(2026, 6, 10, 9, tzinfo=timezone.utc), items=[classified], top_items=[])
         text = render_telegram(briefing)
         self.assertIn("<b>[지분투자]</b>", text)
-        self.assertIn("비경영권", text)
+        self.assertIn("1대 주주 지위 확보", text)
+        self.assertNotIn("비경영권", text)
 
     def test_domestic_pre_ipo_without_global_fund_stays_startup_section(self) -> None:
         queries = load_queries()
@@ -724,10 +718,10 @@ class PipelineTest(unittest.TestCase):
 
             with patch("newsclipper.pipeline.collect_live_items", return_value=news):
                 briefing, _ = run_pipeline(mode="live", out_dir=Path(tmp), since_hours=24)
-        self.assertEqual(len(briefing.top_items), 1)
-        self.assertEqual(
-            briefing.top_items[0].item.title,
+        self.assertEqual(briefing.top_items, [])
+        self.assertIn(
             "한빛산업, 한빛로지스 지분 전량 인수 계약 체결",
+            [item.item.title for item in briefing.items],
         )
 
     def test_top_items_are_all_transactions_when_three_deals_exist(self) -> None:
@@ -777,9 +771,9 @@ class PipelineTest(unittest.TestCase):
             with patch("newsclipper.pipeline.collect_live_items", return_value=news):
                 briefing, _ = run_pipeline(mode="live", out_dir=Path(tmp), since_hours=24)
 
-        self.assertEqual(len(briefing.top_items), 4)
-        self.assertEqual(sum(display_section(item).startswith("M&A · ") for item in briefing.top_items), 3)
-        self.assertTrue(any(item.event_type == "startup_funding" for item in briefing.top_items))
+        self.assertEqual(briefing.top_items, [])
+        self.assertEqual(sum(display_section(item).startswith("M&A · ") for item in briefing.items), 3)
+        self.assertTrue(any(item.event_type == "startup_funding" for item in briefing.items))
 
     def test_deal_regulation_and_governance_use_separate_public_sections(self) -> None:
         queries = load_queries()
@@ -812,8 +806,8 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(text.count("<b>[M&amp;A·기업재편]</b>"), 1)
         self.assertNotIn("<b>[공정위/규제]</b>", text)
         self.assertNotIn("<b>[지배구조/승계]</b>", text)
-        self.assertIn('- 기업결합 심사', text)
-        self.assertIn('- 승계', text)
+        self.assertIn('기업결합 심사 착수', text)
+        self.assertIn('지분 10% 증여', text)
 
     def test_regulatory_governance_section_is_limited_to_policy_cap(self) -> None:
         queries = load_queries()

@@ -23,6 +23,7 @@ from newsclipper.event_history import (
     cluster_event_aliases,
     evaluate_event_history,
     history_event_id,
+    material_event_facts,
     record_sent_events,
 )
 from newsclipper.issues import (
@@ -428,7 +429,9 @@ class Aug21SemanticIdentityTest(unittest.TestCase):
                 event_fact_deltas={event_id: ["status:failed"]},
             )
         )
-        self.assertEqual(rendered.count("\n- 무산·철회"), 1)
+        self.assertEqual(rendered.count("\n1. "), 1)
+        self.assertIn("철회", rendered)
+        self.assertIn("status:failed", material_event_facts(clusters[0]))
 
         # A later collection may contain only the correction receipt.  Its
         # conservative per-filing ID differs from the paired chain anchor, but

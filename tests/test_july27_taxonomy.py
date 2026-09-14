@@ -319,7 +319,8 @@ class July27EditorialGateTest(unittest.TestCase):
                 top_items=[],
             )
         )
-        self.assertIn("경영권 거래", text)
+        self.assertIn("경영권 매각 검토", text)
+        self.assertNotIn("- 경영권 거래", text)
         self.assertNotIn("경영권 이전", text)
 
     def test_targetless_acquisition_plan_variants_are_not_deals(self) -> None:
@@ -948,7 +949,7 @@ class July27DeliveryHistoryTest(unittest.TestCase):
 
         text = render_telegram(briefing)
 
-        self.assertIn("중요 공시", text)
+        self.assertIn("관련 공시", text)
         self.assertIn(material_filing.item.url, text)
         self.assertIn("계약 체결", text)
         self.assertIn(

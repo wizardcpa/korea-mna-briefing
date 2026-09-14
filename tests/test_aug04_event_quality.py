@@ -149,7 +149,9 @@ class August04EventQualityTest(unittest.TestCase):
         self.assertFalse(any(fact.startswith("price:") for fact in facts), facts)
         self.assertTrue(any(fact.startswith("fund-size:") for fact in facts), facts)
         self.assertEqual(_transaction_amount(item), "펀드 결성액 7,000억 원")
-        self.assertIn("\n- 인수 재원 확보", text)
+        self.assertIn("7000억", text)
+        self.assertIn("클로징", text)
+        self.assertNotIn("\n- 인수 재원 확보", text)
         self.assertNotIn("\n- 거래 종결", text)
         self.assertEqual(_select_top_items([item], 3), [])
 
@@ -192,8 +194,8 @@ class August04EventQualityTest(unittest.TestCase):
         self.assertEqual(explicit_bidder_process.deal_status, "process")
         self.assertEqual(interest.event_type, "mna", interest)
         self.assertEqual(sale_process.event_type, "mna", sale_process)
-        self.assertIn("\n- 관측", render_telegram(_briefing([interest])))
-        self.assertIn("\n- 매각 추진", render_telegram(_briefing([sale_process])))
+        self.assertIn("관심", render_telegram(_briefing([interest])))
+        self.assertIn("매각", render_telegram(_briefing([sale_process])))
 
     def test_non_event_governance_features_are_excluded(self) -> None:
         titles = [

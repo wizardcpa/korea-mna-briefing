@@ -228,7 +228,8 @@ class July28TaxonomyContextTest(unittest.TestCase):
             )
         )
 
-        self.assertIn("\n- 매각 반대", text)
+        self.assertIn("매각 철회 재차 촉구", text)
+        self.assertNotEqual(classified.deal_status, "failed")
         self.assertNotIn("\n- 무산·철회", text)
 
     def test_renderer_uses_classified_process_status_over_background_failure_word(self) -> None:

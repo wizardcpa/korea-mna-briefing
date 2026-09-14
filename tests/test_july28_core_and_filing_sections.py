@@ -154,13 +154,13 @@ class July28CoreAndFilingSectionsTest(unittest.TestCase):
         html = render_html(briefing)
         payload = json.loads(render_json(briefing))
 
-        self.assertIn("<b>[오늘의 하이라이트]</b>", telegram)
-        self.assertIn("## 오늘의 하이라이트", markdown)
-        self.assertIn("<h2>오늘의 하이라이트</h2>", html)
+        self.assertNotIn("<b>[오늘의 하이라이트]</b>", telegram)
+        self.assertNotIn("## 오늘의 하이라이트", markdown)
+        self.assertNotIn("<h2>오늘의 하이라이트</h2>", html)
         self.assertNotIn("오늘 꼭 봐야 할 3건", html)
         self.assertEqual(
             [item["title"] for item in payload["top_items"]],
-            [domestic.item.title, outbound.item.title],
+            [],
         )
 
     def test_domestic_reaction_does_not_displace_transaction_in_core(self) -> None:

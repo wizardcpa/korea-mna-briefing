@@ -36,7 +36,7 @@
     "paid_article_label": "유료/원문 확인 필요"
   },
   "output_policy": {
-    "top_items": 5,
+    "top_items": 0,
     "show_all_candidates": true,
     "separate_low_confidence": true
   },

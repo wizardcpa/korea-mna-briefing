@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+import re
 import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -154,21 +155,23 @@ class August14PipelineQualityTest(unittest.TestCase):
         self.assertIn("우선협상대상자 선정", telegram)
         self.assertNotIn("무산·철회", telegram)
         self.assertNotIn("17조 원", telegram)
-        self.assertTrue(
-            any("KDB생명" in item.item.title for item in briefing.top_items)
-        )
+        self.assertEqual(briefing.top_items, [])
+        self.assertNotIn("오늘의 하이라이트", telegram)
         self.assertIn("넥스플렉스", telegram)
-        self.assertIn("제조/산업재", telegram)
+        self.assertTrue(any("넥스플렉스" in item.item.title and item.sector == "제조/산업재" for item in briefing.items))
+        self.assertNotIn("제조/산업재", telegram)
         self.assertNotIn("1조 원", telegram)
         self.assertIn("바로팜", telegram)
-        self.assertIn("바이오/헬스케어", telegram)
+        self.assertTrue(any("바로팜" in item.item.title and item.sector == "바이오/헬스케어" for item in briefing.items))
+        self.assertNotIn("바이오/헬스케어", telegram)
         self.assertNotIn("7조 원", telegram)
         self.assertNotIn("지배력 확인 필요", telegram)
         self.assertIn("[시장 동향·업계 해설]", telegram)
         self.assertIn(">비은행 사냥", telegram)
-        self.assertIn("\n- 시장 해설", telegram)
+        self.assertNotIn("\n- 시장 해설", telegram)
         self.assertIn(">정수기도 렌터카도", telegram)
-        self.assertEqual(telegram.count("\n- 시장 해설"), 2)
+        insight_section = telegram.split("[시장 동향·업계 해설]</b>", 1)[1].split("\n\n<b>[", 1)[0]
+        self.assertEqual(len(re.findall(r"^\d+\. ", insight_section, flags=re.MULTILINE)), 2)
 
         for excluded in (
             "2951억원 영업손실",
