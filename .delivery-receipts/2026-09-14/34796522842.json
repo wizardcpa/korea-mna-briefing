@@ -1,0 +1,204 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-09-14:34796522842",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-09-14",
+  "generated_at": "2026-09-14T01:41:47.405486+00:00",
+  "sent_at": "2026-09-14T01:42:37+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "34796522842",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "b3320292b2719353f254728a24bee6bbd57e8743",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/34796522842"
+  },
+  "artifact": {
+    "name": "ma-briefing-34796522842",
+    "telegram_path": "2026-09-14/telegram.txt",
+    "briefing_json_path": "2026-09-14/briefing.json"
+  },
+  "source_message": {
+    "sha256": "103332f2339e6248a0b989d57542e976f51070ac632150b07d65e109a3e579ae",
+    "utf8_bytes": 9230,
+    "visible_utf16_length": 2357
+  },
+  "briefing": {
+    "card_count": 30,
+    "event_ids": [
+      "event:deal:에스피뷰티글로벌|코스메카코리아|merger",
+      "event:deal:로켓랩|이리듐|acquisition",
+      "event:deal:세미컨덕터|아나로그디바이스|acquisition",
+      "event:deal:hd현대로보틱스|에이딘로보틱스|strategic-stake",
+      "event:deal:sgckis제1호사모투자합자회사|sgc에너지|acquisition",
+      "event:ownership-transfer:가비아",
+      "event:ownership-transfer:문학동네",
+      "event:alias:라포랩스sk스토아|acquisition",
+      "event:alias:예별손보매각|acquisition",
+      "event:ownership-transfer:롯데쇼핑",
+      "event:deal:디에스케이|윤진파트너스|acquisition",
+      "event:ownership-transfer:유진케임텍",
+      "event:deal:sk오션플랜트|나서나|acquisition",
+      "event:ownership-transfer:동아지질",
+      "event:reaction:카카오:merger-opposition",
+      "event:ownership-transfer:크리에이트립",
+      "event:ownership-transfer:버거킹",
+      "event:ownership-transfer:다원시스",
+      "event:ownership-transfer:머스트운용",
+      "event:ownership-transfer:메드팩토",
+      "event:ownership-transfer:메디굿파트너스",
+      "event:deal:리테일|부품사|acquisition",
+      "event:ownership-transfer:엘리슨",
+      "event:article:1b9f8678cab0ccf0e55d54fd",
+      "event:deal:longbinhelectronicscoltd베트남|모티브링크|acquisition",
+      "event:deal:다이나믹솔루션|파마앤바이오신기술조합|acquisition",
+      "event:deal:비투엔|스트레지1호조합외5인|acquisition",
+      "event:funding:어코드엔터:round:pre-a",
+      "event:capital-market:원프레딕트:ipo",
+      "event:capital-market:엑티브온:ipo"
+    ],
+    "delivered_event_facts": {
+      "event:deal:에스피뷰티글로벌|코스메카코리아|merger": [
+        "deal-field:effective-date:bb1de3879fc3904da5b8",
+        "deal-field:holding-ratio:899c97a2266a9e8fc627",
+        "deal-field:share-count:899c97a2266a9e8fc627",
+        "deal-field:target:3b98ca5e399b78eacc70",
+        "filing:merger-decision",
+        "party:금액",
+        "party:에스피뷰티글로벌",
+        "party:코스메카코리아",
+        "status:observed"
+      ],
+      "event:deal:로켓랩|이리듐|acquisition": [
+        "price:80억달러"
+      ],
+      "event:deal:세미컨덕터|아나로그디바이스|acquisition": [
+        "price:13.5억달러"
+      ],
+      "event:deal:hd현대로보틱스|에이딘로보틱스|strategic-stake": [],
+      "event:deal:sgckis제1호사모투자합자회사|sgc에너지|acquisition": [
+        "filing:share-acquisition",
+        "party:sgckis제1호사모투자합자회사",
+        "party:sgc에너지"
+      ],
+      "event:ownership-transfer:가비아": [
+        "control:control_transfer",
+        "party:맥쿼리pe",
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:문학동네": [
+        "status:observed"
+      ],
+      "event:alias:라포랩스sk스토아|acquisition": [
+        "status:observed"
+      ],
+      "event:alias:예별손보매각|acquisition": [
+        "control:control_transfer",
+        "party:태광빠진넥스플렉스",
+        "price:5300억원"
+      ],
+      "event:ownership-transfer:롯데쇼핑": [
+        "party:신동빈",
+        "price:233억원"
+      ],
+      "event:deal:디에스케이|윤진파트너스|acquisition": [],
+      "event:ownership-transfer:유진케임텍": [
+        "status:observed"
+      ],
+      "event:deal:sk오션플랜트|나서나|acquisition": [
+        "control:control_transfer"
+      ],
+      "event:ownership-transfer:동아지질": [
+        "control:control_transfer",
+        "status:failed"
+      ],
+      "event:reaction:카카오:merger-opposition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:크리에이트립": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:ownership-transfer:버거킹": [
+        "party:어피니티",
+        "stage:ongoing",
+        "status:preliminary-bid"
+      ],
+      "event:ownership-transfer:다원시스": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:머스트운용": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:ownership-transfer:메드팩토": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:메디굿파트너스": [
+        "status:observed"
+      ],
+      "event:deal:리테일|부품사|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:엘리슨": [
+        "status:failed"
+      ],
+      "event:article:1b9f8678cab0ccf0e55d54fd": [
+        "filing:share-acquisition",
+        "party:성문전자"
+      ],
+      "event:deal:longbinhelectronicscoltd베트남|모티브링크|acquisition": [
+        "filing:share-acquisition",
+        "party:longbinhelectronicscoltd베트남",
+        "party:모티브링크"
+      ],
+      "event:deal:다이나믹솔루션|파마앤바이오신기술조합|acquisition": [
+        "filing:share-acquisition",
+        "party:다이나믹솔루션",
+        "party:파마앤바이오신기술조합"
+      ],
+      "event:deal:비투엔|스트레지1호조합외5인|acquisition": [
+        "control:control_transfer",
+        "deal-field:contract-date:cac7f0de1bbbf4dc44d8",
+        "deal-field:share-count:f3de6e5ff32ea7bfb955",
+        "filing:share-transfer-contract",
+        "party:비투엔",
+        "party:스트레지1호조합외5인",
+        "party:엑스트윈스1호조합외2인",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:funding:어코드엔터:round:pre-a": [
+        "amount:krw:20억",
+        "round:pre-a"
+      ],
+      "event:capital-market:원프레딕트:ipo": [
+        "status:ipo-applied"
+      ],
+      "event:capital-market:엑티브온:ipo": [
+        "status:ipo-applied"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 164,
+        "telegram_sent_at": "2026-09-14T01:42:37+00:00",
+        "sha256": "103332f2339e6248a0b989d57542e976f51070ac632150b07d65e109a3e579ae",
+        "utf8_bytes": 9230,
+        "visible_utf16_length": 2357,
+        "text": "M&amp;A 브리핑 · 2026.09.14 10:39 기준\n\n<b>[오늘의 하이라이트]</b>\n• [공시 Pick] 코스메카코리아, 자회사 흡수합병·2000억 공장 투자에 주가...\n• 로켓랩, 이리듐 80억달러 인수 합의…9월 24일 표결\n• 아나로그디바이스, 알리프 세미컨덕터 13.5억달러에 인수...AI 네이티브...\n• HD현대로보틱스, 스타트업 ‘에이딘로보틱스’에 130억 원 지분 투자\n• SGC에너지 - 타법인주식및출자증권취득결정\n상세 기사와 원문은 아래 섹션에 있습니다.\n\n<b>[M&amp;A·기업재편]</b>\n1. <a href=\"https://www.etoday.co.kr/news/view/2624311\">맥쿼리PE, 가비아 공개매수 기한 임박…실패시 주가 추락 위험</a>\n- 달라진 점: 거래상대방 변경\n- 공개매수 | 경영권 이전 | 금융/핀테크\n\n2. <a href=\"https://www.news2day.co.kr/article/20260914500092\">[공시 Pick] 코스메카코리아, 자회사 흡수합병·2000억 공장 투자에 주가...</a>\n- 그룹 내부 합병 | 관련 에스피뷰티글로벌\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260911000380\">공시: 합병 결정</a>\n\n3. <a href=\"https://www.the-today.com/news/articleView.html?idxno=90064\">문학동네 새 주인 찾는다…창립자 지분 41.5% 매각 추진</a>\n- 매각 추진 | 콘텐츠/미디어\n- 유사 보도 4건 | <a href=\"https://www.kado.net/news/articleView.html?idxno=2072380\">기사 1</a> · <a href=\"https://www.widedaily.com/news/articleView.html?idxno=301015\">기사 2</a> · <a href=\"https://www.yna.co.kr/view/AKR20260913059700005?input=1195m\">기사 3</a>\n\n4. <a href=\"https://www.shinailbo.co.kr/news/articleView.html?idxno=5061709\">[이슈+] SK스토아 인수 재시동 건 라포랩스</a>\n- 우선협상대상자 선정 | 금융/핀테크\n- 유사 보도 4건 | <a href=\"https://www.straightnews.co.kr/news/articleView.html?idxno=311037\">기사 1</a> · <a href=\"https://www.donga.com/news/Economy/article/all/20260911/134652771/1\">기사 2</a> · <a href=\"https://news.tf.co.kr/read/economy/2365041.htm\">기사 3</a>\n\n5. <a href=\"https://www.investchosun.com/site/data/html_dir/2026/09/11/2026091180145.html\">태광 빠진 넥스플렉스 매각, 새 SI 찾기 전 '브릿지' 카드 부상</a>\n- 경영권 거래 | 제조/산업재 | 5,300억 원\n- 유사 보도 2건 | <a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202609111528327840103696\">기사 1</a> · <a href=\"https://www.investchosun.com/site/data/html_dir/2026/09/11/2026091180143.html\">기사 2</a>\n\n6. <a href=\"http://www.4th.kr/news/articleView.html?idxno=2117913\">신동빈, 롯데쇼핑 20만3천주 추가 매도…지분 매각 사실상 마무리</a>\n- 233억 원\n- 중요 후속: <a href=\"http://www.consumernews.co.kr/news/articleView.html?idxno=763688\">신동빈 회장, 233억 규모 롯데쇼핑 지분 매각…지분율 9.81→9.09%</a> | 거래액 233억 원\n\n7. <a href=\"https://biz.chosun.com/stock/market_trend/2026/09/14/RHGX23RJCNGLTMXH7N7XRQAMTY/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">디에스케이 인수 잔금 1년째 못 모아... 윤진파트너스, 계약금 157억 몰...</a>\n\n8. <a href=\"https://www.fnnews.com/news/202609140759426200\">'산업용 수처리·폐수처리 플랜트' 유진케임텍 매물로 [fn마켓워치]</a>\n- 에너지/인프라\n\n9. <a href=\"https://www.the-today.com/news/articleView.html?idxno=89974\">강덕수 경영복귀 나서나 4100억 인수 설…SK오션플랜트 경영권 누가 쥐...</a>\n- 관측 | 경영권 인수 가능성 | 에너지/인프라\n\n10. <a href=\"https://dealsite.co.kr/articles/168785\">크레센도 동아지질 매각 또 중단…주관사 KB 책임론</a>\n- 무산·철회 | 경영권 이전\n\n11. <a href=\"https://www.yna.co.kr/view/AKR20260911073300017?input=1195m\">카카오 노조, 소액주주와 손잡나…\"소규모합병 반대 동참을\"</a>\n- 거래 반대\n- 유사 보도 4건 | <a href=\"http://mbnmoney.mbn.co.kr/news/view?news_no=MM1005920652\">기사 1</a> · <a href=\"https://www.youthdaily.co.kr/news/article.html?no=226939\">기사 2</a> · <a href=\"https://byline.network/?p=9004111222619598\">기사 3</a>\n\n12. <a href=\"https://www.greened.kr/news/articleView.html?idxno=349905\">마이리얼트립, 아웃바운드이어 인바운드까지…크리에이트립 인수</a>\n- 경영권 이전 | 소비재/유통\n- 유사 보도 3건 | <a href=\"https://daily.hankooki.com/news/articleView.html?idxno=1405251\">기사 1</a> · <a href=\"https://www.discoverynews.kr/news/articleView.html?idxno=1101238\">기사 2</a> · <a href=\"https://www.news1.kr/industry/general-industry/6287497\">기사 3</a>\n\n13. <a href=\"https://www.tokenpost.kr/news/tech/406826\">로켓랩, 이리듐 80억달러 인수 합의…9월 24일 표결</a>\n- 계약 체결 | 80억 달러\n\n14. <a href=\"https://www.aitimes.kr/news/articleView.html?idxno=41882\">아나로그디바이스, 알리프 세미컨덕터 13.5억달러에 인수...AI 네이티브...</a>\n- 13.5억 달러\n\n15. <a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202609141000449760105028\">어피니티, 버거킹 매각 본격화…10월 중순 예비입찰</a>\n- 예비입찰\n\n16. <a href=\"https://www.hankyung.com/article/202609119043r\">회생 들어간 다원시스, 매각 추진…주관사는 EY한영</a>\n- 매각 추진 | 제조/산업재\n\n17. <a href=\"https://www.hankyung.com/article/202609130849r\">머스트운용, 리파인 자사주 매입 반대에 \"최대주주 지분 매각 시 동일 가...</a>\n- 경영권 거래 | 바이오/헬스케어\n- 유사 보도 1건 | <a href=\"https://news.einfomax.co.kr/news/articleView.html?idxno=4434565\">기사 1</a>\n\n18. <a href=\"https://biz.chosun.com/science-chosun/bio/2026/09/13/DOKGACAVQ5CDVGSKLKJCOSQHX4/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">메드팩토 매각 장기전…‘백토서팁·MP010’ 반전 카드 될까</a>\n- 금융/핀테크\n\n19. <a href=\"https://www.bosa.co.kr/news/articleView.html?idxno=3011905\">메디굿파트너스 인수전 3파전 압축 '마지막 승자는?'</a>\n- 인수 추진 | 바이오/헬스케어\n\n20. <a href=\"https://www.edaily.co.kr/News/Read?newsId=01328406645579792&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">AI 콘텐츠·식품 수직계열화 매물…리테일·자동차 부품사 인수 채비</a>\n- 인수 준비 | 소비재/유통\n\n21. <a href=\"https://biz.sbs.co.kr/article_hub/20000334327?division=NAVER\">엘리슨, 오라클 5천만 주 매각 하루만에 철회…\"추가 매각 없다\"</a>\n- 무산·철회 | 테크/AI/SW\n- 유사 보도 1건 | <a href=\"http://www.joseilbo.com/news/news_read.php?uid=575569&amp;class=53&amp;grp=\">기사 1</a>\n\n<b>[지분투자]</b>\n1. <a href=\"https://www.thebigdata.co.kr/view.php?ud=202609112100471696570d99e4c8_23\">HD현대로보틱스, 스타트업 ‘에이딘로보틱스’에 130억 원 지분 투자</a>\n- SI | 제조/산업재\n- 유사 보도 1건 | <a href=\"https://www.livebiz.today/news/articleView.html?idxno=204820\">기사 1</a>\n\n<b>[스타트업·IPO]</b>\n1. <a href=\"https://www.edaily.co.kr/News/Read?newsId=05120086645579136&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">버추얼도 결국 IP 싸움… 미라클 소속사 어코드엔터, 20억 투자 유치</a>\n- 프리 A | 콘텐츠/미디어 | 투자액 20억 원\n\n2. <a href=\"https://www.digitaltoday.co.kr/news/articleView.html?idxno=700262\">원프레딕트, 기술성평가 통과… 연내 상장예비심사 청구</a>\n- 상장예심 신청 | 테크/AI/SW\n- 유사 보도 1건 | <a href=\"https://www.edaily.co.kr/News/Read?newsId=02256646645580120&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">기사 1</a>\n\n3. <a href=\"https://www.the-stock.kr/news/articleView.html?idxno=33361\">엑티브온 코스닥 상장예비심사 신청</a>\n- 상장예심 신청 | 바이오/헬스케어\n\n추가 1건은 분량 제한으로 전체 후보 목록에 보관했습니다.\n\n<b>[주요 공시]</b>\n1. <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260911800199\">SGC에너지 - 타법인주식및출자증권취득결정</a>\n- 지분 인수 | 공시\n\n2. <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260911800150\">성문전자 - [기재정정]타법인주식및출자증권취득결정</a>\n- 정정 공시 | 공시\n\n3. <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260911900290\">모티브링크 - [기재정정]타법인주식및출자증권취득결정</a>\n- 정정 공시 | 공시\n\n4. <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260911900612\">다이나믹솔루션 - 타법인주식및출자증권취득결정</a>\n- 지분 인수 | 바이오/헬스케어 | 공시\n\n5. <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260911900405\">비투엔 - [기재정정]최대주주변경을수반하는주식양수도계약체결</a>\n- 계약 체결 | 경영권 이전 | 변경: 주식 수 변경 · 거래일정 변경 | 공시\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
