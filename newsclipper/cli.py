@@ -7,7 +7,7 @@ from pathlib import Path
 
 from newsclipper.delivery_receipt import write_telegram_delivery_receipt
 from newsclipper.env import load_dotenv
-from newsclipper.event_history import record_sent_events
+from newsclipper.event_history import load_event_ledger, record_sent_events
 from newsclipper.pipeline import run_pipeline
 from newsclipper.senders.email_sender import send_email_message
 from newsclipper.senders.telegram import (
@@ -30,6 +30,11 @@ def main() -> int:
         default=".briefing-state/events-v1.json",
         help="Persistent cross-day event state for live runs; pass an empty value to disable.",
     )
+    parser.add_argument(
+        "--comparison-event-ledger",
+        default="",
+        help="Existing read-only history baseline for an authorized resend; successful delivery is still recorded in --event-ledger.",
+    )
     parser.add_argument("--send-telegram", action="store_true")
     parser.add_argument(
         "--delivery-receipt",
@@ -50,12 +55,22 @@ def main() -> int:
     out_dir = _resolve_output_dir(args.out, args.archive_root)
     since_hours = _resolve_since_hours(args.since_hours)
     event_ledger_path = Path(args.event_ledger) if args.mode == "live" and str(args.event_ledger).strip() else None
+    comparison_event_ledger_path = event_ledger_path
+    if str(args.comparison_event_ledger).strip():
+        if args.mode != "live" or event_ledger_path is None:
+            raise ValueError("--comparison-event-ledger requires live mode and an enabled --event-ledger.")
+        comparison_event_ledger_path = Path(args.comparison_event_ledger)
+        if not comparison_event_ledger_path.is_file():
+            raise ValueError("--comparison-event-ledger must name an existing ledger file.")
+        if comparison_event_ledger_path.resolve() == event_ledger_path.resolve():
+            raise ValueError("--comparison-event-ledger must be separate from the delivery ledger.")
+        load_event_ledger(comparison_event_ledger_path)
     briefing, outputs = run_pipeline(
         mode=args.mode,
         out_dir=out_dir,
         since_hours=since_hours,
         max_per_query=args.max_per_query,
-        event_ledger_path=event_ledger_path,
+        event_ledger_path=comparison_event_ledger_path,
     )
     print(f"Generated {len(briefing.items)} classified items")
     print(f"Lookback hours: {since_hours}")

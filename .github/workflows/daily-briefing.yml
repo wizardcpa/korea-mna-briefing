@@ -13,6 +13,16 @@ on:
         required: false
         default: false
         type: boolean
+      dry_run:
+        description: "Generate and archive a preview without sending or updating delivery history"
+        required: false
+        default: false
+        type: boolean
+      history_baseline_ref:
+        description: "Optional full commit SHA of pre-delivery history for a corrected resend"
+        required: false
+        default: ""
+        type: string
 
 concurrency:
   group: daily-korean-ma-briefing
@@ -68,11 +78,12 @@ jobs:
               with open(event_path, encoding="utf-8") as event_file:
                   event = json.load(event_file)
           force_send = str(event.get("inputs", {}).get("force_send", "false")).lower() == "true"
+          dry_run = str(event.get("inputs", {}).get("dry_run", "false")).lower() == "true"
 
-          if force_send:
+          if force_send or dry_run:
               with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
                   output.write("should_send=true\n")
-              print("force_send=true. Sending regardless of today's marker.")
+              print("Explicit resend or preview requested; continuing past today's marker.")
               raise SystemExit
 
           marker_exists = os.path.exists(marker_path)
@@ -196,21 +207,58 @@ jobs:
               raise SystemExit(f"Telegram channel access check failed: HTTP {error.code} {read_error(error)}")
           PY
 
-      - name: Generate briefing and send Telegram
+      - name: Prepare comparison history for corrected resend
+        id: comparison_history
+        if: steps.sent_guard.outputs.should_send == 'true' && github.event.inputs.history_baseline_ref != ''
+        env:
+          HISTORY_BASELINE_REF: ${{ github.event.inputs.history_baseline_ref }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+
+          revision = os.environ["HISTORY_BASELINE_REF"]
+          if not re.fullmatch(r"[0-9a-fA-F]{40}", revision):
+              raise SystemExit("history_baseline_ref must be a full 40-character commit SHA")
+          subprocess.run(["git", "fetch", "--depth=1", "origin", revision], check=True)
+          content = subprocess.check_output([
+              "git", "show", f"{revision}:.briefing-state/events-v1.json",
+          ])
+          payload = json.loads(content)
+          if not isinstance(payload.get("events"), dict):
+              raise SystemExit("Comparison history does not contain an events object")
+          path = Path(os.environ["RUNNER_TEMP"]) / "comparison-events.json"
+          path.write_bytes(content)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"path={path}\n")
+          print(f"Using comparison history from {revision}; current delivery history stays in place.")
+          PY
+
+      - name: Generate briefing and optionally send Telegram
         if: steps.sent_guard.outputs.should_send == 'true'
-        run: >
-          python -m newsclipper.cli
-          --mode live
-          --archive-root archive
-          --since-hours auto
-          --max-per-query 100
-          --event-ledger .briefing-state/events-v1.json
-          --delivery-receipt .delivery-receipts/${{ steps.briefing_date.outputs.date }}/${{ github.run_id }}.json
-          --delivery-receipt-latest .delivery-receipts/latest.json
-          --send-telegram
+        env:
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+          COMPARISON_EVENT_LEDGER: ${{ steps.comparison_history.outputs.path }}
+        run: |
+          args=(python -m newsclipper.cli
+            --mode live
+            --archive-root archive
+            --since-hours auto
+            --max-per-query 100
+            --event-ledger .briefing-state/events-v1.json
+            --comparison-event-ledger "$COMPARISON_EVENT_LEDGER"
+            --delivery-receipt .delivery-receipts/${{ steps.briefing_date.outputs.date }}/${{ github.run_id }}.json
+            --delivery-receipt-latest .delivery-receipts/latest.json)
+          if [ "$DRY_RUN" != "true" ]; then
+            args+=(--send-telegram)
+          fi
+          "${args[@]}"
 
       - name: Commit sent marker
-        if: success() && steps.sent_guard.outputs.should_send == 'true'
+        if: success() && steps.sent_guard.outputs.should_send == 'true' && github.event.inputs.dry_run != 'true'
         run: |
           mkdir -p .sent-markers
           {
