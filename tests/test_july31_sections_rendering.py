@@ -108,10 +108,10 @@ class July31SectionsRenderingTest(unittest.TestCase):
             )
         )
         self.assertIn(
-            "[무산·철회] 교보15호스팩 - "
-            "기업인수목적회사관련합병취소ㆍ부인사실발생",
+            '교보15호스팩 - 기업인수목적회사관련합병취소ㆍ부인사실발생',
             text,
         )
+        self.assertIn('무산·철회', text)
         self.assertIn("공시: 합병 결정", text)
 
     def test_public_sale_is_not_rehabilitation_sale_without_court_context(self) -> None:
@@ -131,8 +131,8 @@ class July31SectionsRenderingTest(unittest.TestCase):
             )
         )
 
-        self.assertIn("[공개매각 전환]", text)
-        self.assertNotIn("[회생매각]", text)
+        self.assertIn('- 공개매각 전환', text)
+        self.assertNotIn('- 회생매각', text)
 
     def test_trusted_snippet_court_context_marks_rehabilitation_sale(
         self,
@@ -161,7 +161,7 @@ class July31SectionsRenderingTest(unittest.TestCase):
             )
         )
 
-        self.assertIn("[회생매각]", text)
+        self.assertIn('- 회생매각', text)
 
     def test_internal_merger_uses_reorganization_label(self) -> None:
         item = _classified(
@@ -182,7 +182,7 @@ class July31SectionsRenderingTest(unittest.TestCase):
             )
         )
 
-        self.assertIn("[그룹 내부 합병]", text)
+        self.assertIn('- 그룹 내부 합병', text)
         self.assertNotIn("경영권 이전", text)
 
     def test_internal_integration_uses_reorganization_label(self) -> None:
@@ -204,7 +204,7 @@ class July31SectionsRenderingTest(unittest.TestCase):
             )
         )
 
-        self.assertIn("[그룹 내부 재편]", text)
+        self.assertIn('- 그룹 내부 재편', text)
 
     def test_news_source_and_other_sector_are_omitted_but_link_remains(self) -> None:
         item = _classified(
@@ -225,7 +225,7 @@ class July31SectionsRenderingTest(unittest.TestCase):
 
         self.assertNotIn("언론 보도", text)
         self.assertNotIn("기타", text)
-        self.assertIn("원문 보기 ↗", text)
+        self.assertIn('<a href="https://example.com/july31/sections/7">가비아 공개매수 추진</a>', text)
 
     def test_single_dart_correction_names_the_changed_field(self) -> None:
         item = _classified(
@@ -256,7 +256,7 @@ class July31SectionsRenderingTest(unittest.TestCase):
             )
         )
 
-        self.assertIn("[업데이트·합병비율 변경]", text)
+        self.assertIn('합병비율 변경', text)
         self.assertIn("변경: 합병비율 변경 · 거래일정 변경", text)
         self.assertNotIn("[업데이트·정정 공시]", text)
 
@@ -292,9 +292,11 @@ class July31SectionsRenderingTest(unittest.TestCase):
             )
         )
 
-        self.assertIn("[투자유치] 씨이케이", text)
-        self.assertIn("[프리 A] 다시물결", text)
-        self.assertIn("[프리 B] 메디큐스타", text)
+        self.assertIn('씨이케이', text)
+        self.assertIn('다시물결', text)
+        self.assertIn('프리 A', text)
+        self.assertIn('메디큐스타', text)
+        self.assertIn('프리 B', text)
         self.assertNotIn("[IPO] 씨이케이", text)
 
     def test_live_history_applies_section_cap_and_json_matches_telegram(self) -> None:
@@ -541,9 +543,9 @@ class July31SectionsRenderingTest(unittest.TestCase):
             )
         )
 
-        self.assertIn("[매각 검토]", text)
-        self.assertNotIn("[우선협상]", text)
-        self.assertNotIn("[무산·철회]", text)
+        self.assertIn('- 매각 검토', text)
+        self.assertNotIn('- 우선협상', text)
+        self.assertNotIn('- 무산·철회', text)
 
     def test_acquisition_strategy_update_uses_process_label(self) -> None:
         item = _classified(
@@ -563,7 +565,7 @@ class July31SectionsRenderingTest(unittest.TestCase):
             )
         )
 
-        self.assertIn("[인수 추진]", text)
+        self.assertIn('- 인수 추진', text)
 
     def test_generic_share_gift_does_not_overstate_succession(self) -> None:
         item = _classified(
@@ -583,8 +585,8 @@ class July31SectionsRenderingTest(unittest.TestCase):
             )
         )
 
-        self.assertIn("[지분 변동]", text)
-        self.assertNotIn("[승계]", text)
+        self.assertIn('- 지분 변동', text)
+        self.assertNotIn('- 승계', text)
 
     def test_family_share_gift_keeps_succession_label(self) -> None:
         item = _classified(
@@ -604,7 +606,7 @@ class July31SectionsRenderingTest(unittest.TestCase):
             )
         )
 
-        self.assertIn("[승계]", text)
+        self.assertIn('- 승계', text)
 
     def test_latest_restart_or_completion_outranks_prior_cancellation(self) -> None:
         failed = _classified(
@@ -623,12 +625,12 @@ class July31SectionsRenderingTest(unittest.TestCase):
             (
                 "가비아 주식 공개매수 인수 재추진",
                 "process",
-                "[공개매수]",
+                "- 공개매수",
             ),
             (
                 "가비아 주식 공개매수 인수 완료",
                 "completed",
-                "[거래 종결]",
+                "- 거래 종결",
             ),
         ]
         for offset, (title, deal_status, expected_label) in enumerate(
@@ -667,7 +669,7 @@ class July31SectionsRenderingTest(unittest.TestCase):
                 )
                 self.assertIn(expected_label, text)
                 self.assertNotIn(
-                    "[무산·철회] 가비아 주식 공개매수 계약 취소",
+                    '- 무산·철회',
                     text,
                 )
 
@@ -724,11 +726,12 @@ class July31SectionsRenderingTest(unittest.TestCase):
         )
 
         self.assertIn(
-            "[업데이트·거래 종결] 가비아 주식 공개매수 인수 완료",
+            '가비아 주식 공개매수 인수 완료',
             text,
         )
+        self.assertIn('거래 종결', text)
         self.assertNotIn(
-            "[업데이트·무산·철회] 가비아 주식 공개매수 인수계약 취소",
+            '- 무산·철회',
             text,
         )
 
@@ -769,9 +772,9 @@ class July31SectionsRenderingTest(unittest.TestCase):
             )
         )
 
-        self.assertIn("[기업결합 승인]", approved_text)
-        self.assertIn("[기업결합 심사]", requested_text)
-        self.assertNotIn("[기업결합 승인]", requested_text)
+        self.assertIn('- 기업결합 승인', approved_text)
+        self.assertIn('- 기업결합 심사', requested_text)
+        self.assertNotIn('- 기업결합 승인', requested_text)
 
 
 if __name__ == "__main__":

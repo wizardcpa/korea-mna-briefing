@@ -72,7 +72,7 @@ class August06ContentQualityTest(unittest.TestCase):
         self.assertEqual(len(clusters), 1)
         self.assertNotIn("컨소시엄", history_event_id(clusters[0]))
         self.assertNotIn("국부펀드", history_event_id(clusters[0]))
-        self.assertEqual(_telegram_public_section(clusters[0]), "해외 주요 딜")
+        self.assertEqual(_telegram_public_section(clusters[0]), "M&A·기업재편")
 
     def test_insurance_roundups_do_not_overwrite_lotte_sale_event(self) -> None:
         roundup = _classified(

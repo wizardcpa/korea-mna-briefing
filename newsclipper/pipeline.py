@@ -47,6 +47,8 @@ from newsclipper.renderers import (
     MA_DOMESTIC_SECTION,
     display_cluster_section,
     filter_telegram_delivery_clusters,
+    public_cluster_section,
+    public_cluster_geography,
     select_telegram_delivery_event_ids,
     write_outputs,
 )
@@ -132,6 +134,15 @@ def run_pipeline(
         raw_items = collect_live_items(queries, sources, since_hours=since_hours, max_per_query=max_per_query, source_statuses=source_statuses)
     else:
         raise ValueError("mode must be 'sample' or 'live'")
+    # Preserve collector input before canonical coalescing and classification
+    # mutate snippets/provenance. Contains public source data, never settings.
+    collection_input = [
+        {"title": item.title, "url": item.url, "source": item.source,
+         "published_at": item.published_at.isoformat() if item.published_at else None,
+         "raw_snippet": item.raw_snippet, "origin": item.origin,
+         "metadata": deepcopy(item.metadata)}
+        for item in raw_items if item.origin != "system_error"
+    ]
 
     # Record the actual collection completion separately from the conservative
     # public coverage watermark used by the briefing header.
@@ -242,7 +253,7 @@ def run_pipeline(
     event_statuses: dict[str, str] = {}
     event_facts: dict[str, list[str]] = {}
     event_fact_deltas: dict[str, list[str]] = {}
-    top_count = int(sources.get("output_policy", {}).get("top_items", 3))
+    top_count = min(5, int(sources.get("output_policy", {}).get("top_items", 5)))
     if event_ledger_path is not None:
         history_candidate_ids, event_statuses, event_facts = evaluate_event_history(
             relevant,
@@ -285,13 +296,16 @@ def run_pipeline(
         top_count,
         clusters=quality_public_clusters,
     )
+    selection_diagnostics: dict[str, object] = {}
     display_event_ids = select_telegram_delivery_event_ids(
         telegram_delivery_clusters,
         top_items=provisional_top_items,
         display_event_ids=quality_gate_result.public_event_ids,
         event_statuses=event_statuses,
         event_fact_deltas=event_fact_deltas,
+        selection_diagnostics=selection_diagnostics,
     )
+    source_statuses["selection"] = selection_diagnostics
     visible = set(display_event_ids)
     top_clusters = [
         cluster
@@ -453,6 +467,12 @@ def run_pipeline(
         encoding="utf-8",
     )
     outputs["collection_audit"] = audit_path
+    collection_input_path = Path(out_dir) / "collection_input.json"
+    collection_input_path.write_text(json.dumps({
+        "schema_version": 1, "collection_started_at": collection_started_at.isoformat(),
+        "lookback_hours": since_hours, "items": collection_input,
+    }, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8")
+    outputs["collection_input"] = collection_input_path
     return briefing, outputs
 
 
@@ -2145,39 +2165,48 @@ def _select_top_items(
         key=_top_cluster_sort_key,
         reverse=True,
     )
-    selected = []
-    for cluster in ranked_clusters:
-        if len(selected) >= top_count:
-            break
-        candidate = _cluster_primary_item(cluster)
-        if (
-            candidate.item.origin == "dart"
-            or effective_event_type(candidate) != EVENT_MNA
-            or display_cluster_section(cluster) != MA_DOMESTIC_SECTION
-            or not _is_top_item_candidate(candidate)
-        ):
-            continue
-        selected.append(candidate)
-    return selected
+    candidates = [cluster for cluster in ranked_clusters
+                  if _is_top_item_candidate(_cluster_primary_item(cluster))]
+    selected: list[IssueCluster] = []
+    section_counts: dict[str, int] = {}
+    domestic_count = 0
+    while candidates and len(selected) < min(5, top_count):
+        def priority(cluster: IssueCluster) -> tuple:
+            base = _top_cluster_sort_key(cluster)
+            section = public_cluster_section(cluster)
+            domestic = public_cluster_geography(cluster) == "domestic"
+            # Small editorial bonuses break close importance scores. They do
+            # not force a weak item into the overview just to fill a section.
+            diversity = 12 if section not in section_counts else -6 * section_counts[section]
+            domestic_bonus = 10 if domestic and domestic_count < 3 else 0
+            return (base[0] + diversity + domestic_bonus, *base[1:])
+        chosen = max(candidates, key=priority)
+        candidates.remove(chosen)
+        selected.append(chosen)
+        section = public_cluster_section(chosen)
+        section_counts[section] = section_counts.get(section, 0) + 1
+        domestic_count += public_cluster_geography(chosen) == "domestic"
+    return [_cluster_primary_item(cluster) for cluster in selected]
 
 
 def _is_top_item_candidate(item) -> bool:
-    if item.item.origin == "dart":
-        return False
     event_type = effective_event_type(item)
     story_role = effective_story_role(item)
-    # The core is a decision-useful domestic transaction shortlist, not a
-    # second copy of every domestic M&A-related story.  Reactions, regulation,
-    # analysis and filings remain in their normal sections unless a concrete
-    # transaction/status article exists in the same cluster.
-    if item.control_effect in {"non_control", "internal_reorganization"}:
+    if item.deal_status == "rumor":
         return False
-    if not (
-        event_type == EVENT_MNA
-        and story_role in {"transaction", "status_update"}
-    ):
-        return False
-    return _has_core_headline_materiality(item)
+    if item.item.origin == "dart":
+        parties = explicit_transaction_company_keys(item)
+        return len(parties) >= 2 and not re.search(r"기재정정|첨부정정", item.item.title)
+    if event_type == EVENT_MNA:
+        return story_role in {"transaction", "status_update"} and _has_core_headline_materiality(item)
+    title = item.item.title
+    if event_type in {"minority_equity", "startup_funding"}:
+        return bool(re.search(r"지분\s*투자|투자\s*유치|시리즈|프리\s*A", title, re.I)) and not bool(re.search(r"추진|검토|목표|모집|투자쇼", title))
+    if event_type == "ipo":
+        return bool(re.search(r"상장.{0,12}(?:신청|승인|완료)|상장예비심사", title))
+    if event_type == "governance":
+        return bool(re.search(r"지분.{0,12}(?:증여|상속)|계열\s*분리|경영권\s*분쟁|주주제안|법.{0,10}(?:통과|공포|시행)", title))
+    return False
 
 
 def _has_core_headline_materiality(item) -> bool:

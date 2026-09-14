@@ -99,7 +99,7 @@ class August14HistoryRenderingTest(unittest.TestCase):
 
         self.assertIn("status:preferred-bidder", facts)
         self.assertNotIn("status:failed", facts)
-        self.assertIn("[우선협상대상자 선정]", rendered)
+        self.assertIn("\n- 우선협상대상자 선정", rendered)
         self.assertNotIn("무산·철회", rendered)
         self.assertNotIn("17조 원", rendered)
 
@@ -131,8 +131,9 @@ class August14HistoryRenderingTest(unittest.TestCase):
         self.assertIn("status:preferred-bidder", facts)
         self.assertNotIn("status:contract", facts)
         self.assertNotIn("status:failed", facts)
-        self.assertIn("[우선협상대상자 선정] 알파, 베타 재매각", rendered)
-        self.assertNotIn("[계약 체결]", rendered)
+        self.assertIn(">알파, 베타 재매각 우선협상대상자 선정</a>", rendered)
+        self.assertIn("\n- 우선협상대상자 선정", rendered)
+        self.assertNotIn("\n- 계약 체결", rendered)
 
     def test_operating_metrics_never_become_deal_amounts(self) -> None:
         cases = (
@@ -203,7 +204,7 @@ class August14HistoryRenderingTest(unittest.TestCase):
         )
         self.assertNotIn("지배력 확인 필요", rendered)
 
-    def test_korea_linked_section_requires_structured_korean_party(self) -> None:
+    def test_unified_section_does_not_require_a_korean_party(self) -> None:
         false_crossborder = _item(
             "글로벌 투자자, 영국 구단 인수",
             index=40,
@@ -236,10 +237,11 @@ class August14HistoryRenderingTest(unittest.TestCase):
         retained = filter_telegram_delivery_clusters(clusters)
         rendered = render_telegram(_briefing(clusters))
 
-        self.assertEqual(retained, [clusters[1]])
-        self.assertIn("[한국 연계 크로스보더]", rendered)
+        self.assertEqual(retained, clusters)
+        self.assertIn("[M&amp;A·기업재편]", rendered)
+        self.assertNotIn("[한국 연계 크로스보더]", rendered)
         self.assertIn("오스탈USA", rendered)
-        self.assertNotIn("영국 구단", rendered)
+        self.assertIn("영국 구단", rendered)
 
     def test_procedural_and_counterparty_free_filings_are_suppressed(self) -> None:
         effectiveness = _item(
@@ -343,7 +345,7 @@ class August14HistoryRenderingTest(unittest.TestCase):
         rendered = render_telegram(
             _briefing(clusters, top_items=[commentary, concrete])
         )
-        core = rendered.split("<b>[국내 M&amp;A]</b>", 1)[0]
+        core = rendered.split("<b>[M&amp;A·기업재편]</b>", 1)[0]
         self.assertNotIn("보험업계", core)
         self.assertIn("대구백화점", core)
 
@@ -372,8 +374,8 @@ class August14HistoryRenderingTest(unittest.TestCase):
 
         rendered = render_telegram(_briefing(clusters))
 
-        self.assertIn("[인수 협상]", rendered)
-        self.assertIn("[인수 합의·승인 대기]", rendered)
+        self.assertIn("\n- 인수 협상", rendered)
+        self.assertIn("\n- 인수 합의·승인 대기", rendered)
 
     def test_sports_pending_label_cannot_override_terminal_outcome(self) -> None:
         pending = _item(
@@ -388,13 +390,13 @@ class August14HistoryRenderingTest(unittest.TestCase):
                 "LA 레이커스 인수 완료",
                 "completed",
                 "확정 딜/공시",
-                "[거래 종결] LA 레이커스 인수 완료",
+                "\n- 거래 종결",
             ),
             (
                 "LA 레이커스 인수 무산",
                 "failed",
                 "딜 무산/후속",
-                "[무산·철회] LA 레이커스 인수 무산",
+                "\n- 무산·철회",
             ),
         )
         for index, (title, status, stage, expected) in enumerate(outcomes, 74):
@@ -409,7 +411,8 @@ class August14HistoryRenderingTest(unittest.TestCase):
                 cluster = IssueCluster("lakers-outcome", pending, [pending, latest])
                 rendered = render_telegram(_briefing([cluster]))
                 self.assertIn(expected, rendered)
-                self.assertNotIn("[인수 합의·승인 대기]", rendered)
+                self.assertIn(f">{title}</a>", rendered)
+                self.assertNotIn("\n- 인수 합의·승인 대기", rendered)
 
     def test_failed_negotiation_history_cannot_relabel_latest_decision(self) -> None:
         queries = load_queries()
@@ -436,9 +439,9 @@ class August14HistoryRenderingTest(unittest.TestCase):
         clusters = cluster_items(items)
         self.assertEqual(len(clusters), 1)
         rendered = render_telegram(_briefing(clusters))
-        self.assertIn("[확정] KDB생명 인수 결정", rendered)
-        self.assertNotIn("[인수 협상]", rendered)
-        self.assertNotIn("[무산·철회]", rendered)
+        self.assertIn(">KDB생명 인수 결정</a>", rendered)
+        self.assertNotIn("\n- 인수 협상", rendered)
+        self.assertNotIn("\n- 무산·철회", rendered)
 
     def test_graphy_legacy_delivery_is_inherited_without_resend(self) -> None:
         self.assertIn(

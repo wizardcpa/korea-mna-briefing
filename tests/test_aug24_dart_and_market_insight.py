@@ -231,7 +231,7 @@ class August24MarketInsightTest(unittest.TestCase):
         text = render_telegram(briefing)
 
         self.assertIn("[시장 동향·업계 해설]", text)
-        self.assertEqual(text.count("[시장 해설]"), 2)
+        self.assertEqual(text.count("\n- 시장 해설"), 2)
         self.assertNotIn("[확정] 박영걸", text)
 
     def test_single_deal_analysis_remains_excluded(self) -> None:

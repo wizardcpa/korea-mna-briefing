@@ -314,8 +314,8 @@ class August18HistorySelectionTest(unittest.TestCase):
         )
         cluster = IssueCluster("rotem", rotem, [rotem])
         rendered = render_telegram(_briefing([cluster], top_items=[rotem]))
-        core = rendered.split("<b>[국내 M&amp;A]</b>", 1)[0]
-        self.assertIn("[국내 M&amp;A 핵심]", core)
+        core = rendered.split("<b>[M&amp;A·기업재편]</b>", 1)[0]
+        self.assertIn("[오늘의 하이라이트]", core)
         self.assertIn("현대로템", core)
 
     def test_currency_conversion_is_not_update_or_important_followup(self) -> None:
@@ -395,8 +395,9 @@ class August18HistorySelectionTest(unittest.TestCase):
         }
         rendered = render_telegram(briefing)
         self.assertNotIn("중요 후속", rendered)
-        self.assertNotIn("[업데이트·확정]", rendered)
-        self.assertIn("[업데이트·인수 보도]", rendered)
+        self.assertNotIn("\n- 확정", rendered)
+        self.assertIn("\n- 인수 보도", rendered)
+        self.assertIn("\n- 달라진 점:", rendered)
 
     def test_homeplus_rescue_amount_is_not_deal_price(self) -> None:
         item = _classified(

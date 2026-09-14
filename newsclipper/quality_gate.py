@@ -64,6 +64,11 @@ _GENERIC_PARTIES = {
     "글로벌",
     "전부",
     "일반주주",
+    "창립자",
+    "창업자",
+    "최대주주",
+    "대주주",
+    "소액주주",
     "잔여주식",
     "지분",
     "주식",
@@ -198,7 +203,8 @@ def run_pre_send_quality_gate(
 
     This runs after history but before editorial caps.  It never treats rumor
     or an unconfirmed state as an error by itself.  A card is held only when
-    its evidence, identity, geography, or internal facts are unsafe to publish.
+    its evidence, identity, or internal facts are unsafe to publish.  Geography
+    is an optional field for an otherwise identified corporate transaction.
     """
 
     selected_order = list(dict.fromkeys(selected_event_ids))
@@ -233,6 +239,8 @@ def run_pre_send_quality_gate(
             evidence[event_id] = {"event_id": event_id}
             comparison_facts[event_id] = set()
             continue
+        for item in cluster.items:
+            item.item.metadata.pop("_publication_geography", None)
         facts = set(facts_by_id.get(event_id) or material_event_facts(cluster))
         comparison_facts[event_id] = facts
         card_evidence = _cluster_evidence(cluster, facts=facts, as_of=as_of)
@@ -352,6 +360,20 @@ def run_pre_send_quality_gate(
             {"event_id": event_id, "field": "amount", "evidence": evidence[event_id]["funding_amount_review"]}
             for event_id in selected_order
             if evidence[event_id].get("funding_amount_review", {}).get("suppress_amount")
+        ] + [
+            {
+                "event_id": event_id,
+                "field": "geography",
+                "disposition": "omit_geography_label",
+                "reason_codes": [evidence[event_id]["geography_review_reason"]],
+                "evidence": {
+                    "geographies": evidence[event_id]["geographies"],
+                    "validated_parties": evidence[event_id]["validated_parties"],
+                    "article_urls": evidence[event_id]["article_urls"],
+                },
+            }
+            for event_id in selected_order
+            if evidence[event_id].get("geography_review_reason")
         ],
     )
 
@@ -466,7 +488,23 @@ def _cluster_reason_codes(
         facts=facts,
     )
     if geography_reason:
-        reasons.add(geography_reason)
+        if (
+            is_mna
+            and geography_reason in {
+                "unresolved_transaction_geography",
+                "foreign_only_in_domestic_section",
+                "crossborder_transaction_evidence_missing",
+            }
+            and _has_resolved_transaction_subject(cluster, event_id, evidence)
+        ):
+            # A section/optional country field must not discard a named deal.
+            # Keep the unverified classification visible in the audit without
+            # presenting it as a confirmed domestic/cross-border transaction.
+            evidence["geography_review_reason"] = geography_reason
+            for item in cluster.items:
+                item.item.metadata["_publication_geography"] = GEO_UNKNOWN
+        else:
+            reasons.add(geography_reason)
 
     round_facts = {fact for fact in facts if fact.startswith("round:")}
     if len(round_facts) > 1:
@@ -507,6 +545,46 @@ def _cluster_reason_codes(
         reasons.add("single_property_not_corporate_mna")
 
     return reasons
+
+
+def _has_resolved_transaction_subject(
+    cluster: IssueCluster,
+    event_id: str,
+    evidence: dict[str, Any],
+) -> bool:
+    """Require a named headline transaction before relaxing only geography.
+
+    An article-hash identity, companies found solely in background snippets,
+    generic parties, and non-transaction commentary are not country problems.
+    Their existing quarantine rules remain in force.
+    """
+    if event_id.startswith("event:article:") or evidence.get("policy_topic"):
+        return False
+    if not _claimed_transaction(cluster):
+        return False
+    subjects = {
+        _normalize_token(str(value))
+        for value in (
+            list(evidence.get("validated_parties") or [])
+            + list(evidence.get("target_or_asset") or [])
+        )
+        if not _is_invalid_party(str(value))
+    }
+    for item in cluster.items:
+        if not _TRANSACTION_ACTION_RE.search(item.item.title):
+            continue
+        title = _normalize_token(item.item.title)
+        headline_subjects = {subject for subject in subjects if len(subject) >= 2 and subject in title}
+        if len(headline_subjects) < 2 and re.search(
+            r"(?<![가-힣A-Za-z0-9])(?:기업|회사|업체)(?:을|를|의)?\s*(?:추가\s*)?인수",
+            item.item.title,
+        ):
+            # A named buyer's plan to acquire an unspecified company is not
+            # a resolved deal. A named seller's own sale remains eligible.
+            continue
+        if headline_subjects:
+            return True
+    return False
 
 
 def _cluster_evidence(

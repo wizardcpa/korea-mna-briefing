@@ -50,6 +50,15 @@ LEADING_ROLE_PARTICLE_PREFIX_RE = re.compile(
 )
 
 STOPWORDS = {
+    "창립자",
+    "소액주주에",
+    "주주에",
+    "소규모",
+    "전체",
+    "지금",
+    "구체적인",
+    "있어",
+    "따르면",
     "대규모",
     "잠재",
     "앞두고",
@@ -595,6 +604,65 @@ def extract_companies(item: NewsItem) -> list[str]:
     return _extract_company_evidence(item)["companies"]
 
 
+def headline_equity_parties(title: str) -> tuple[str, str] | None:
+    """Extract an investor and recipient without treating descriptors as names."""
+    match = re.search(
+        rf"^\s*(?:\[[^\]]+\]\s*)*(?P<investor>{COMPANY_CORE})\s*[,，]\s*"
+        rf"(?:(?:스타트업|기업|로봇기업)\s+)?[\"'‘’“”]*(?P<target>{COMPANY_CORE}?)[\"'‘’“”]*"
+        r"(?:에게|에)?\s+(?:\d[\d,.]*\s*(?:조|억|만)?\s*원?\s*)?"
+        r"(?:전략적\s+)?지분\s*투자",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if not match:
+        return None
+    investor = clean_company_candidate(match.group("investor"))
+    target = clean_company_candidate(match.group("target"))
+    if not investor or not target or target in {"스타트업", "스타트업에", "기업", "기업에"} or investor == target:
+        return None
+    return investor, target
+
+
+def headline_share_disposal_target(title: str) -> str:
+    """Bind the traded issuer before share quantities or a stake-sale phrase."""
+    match = re.search(
+        rf"(?<![가-힣A-Za-z0-9])(?P<target>{COMPANY_CORE})\s+"
+        r"(?:(?:주식\s*)?\d[\d,.만천백]*주\s*(?:추가\s*)?(?:장내\s*)?매도|"
+        r"(?:주식|지분)\s*(?:전량\s*)?(?:장내\s*)?(?:매도|매각|처분))",
+        title,
+    )
+    if not match:
+        return ""
+    target = clean_company_candidate(match.group("target"))
+    contextual = clean_company_candidates(_from_title(title), limit=20)
+    if target and target[-1:] in {"이", "가", "의"} and target[:-1] in contextual:
+        return target[:-1]
+    return target
+
+
+def union_merger_company(title: str) -> str:
+    if not re.search(r"합병.{0,15}반대|합병.{0,15}반발", title):
+        return ""
+    match = re.match(r"([가-힣A-Za-z0-9&.]{2,30})\s+인적분할.{0,20}노조", title)
+    if not match:
+        match = re.search(r"(?<![가-힣A-Za-z0-9])([가-힣A-Za-z0-9&.]{2,30}?)\s*노조", title)
+    return clean_company_candidate(match.group(1)) if match else ""
+
+
+def headline_sale_process_target(title: str) -> str:
+    title = re.sub(r"^\s*(?:\[[^\]]+\]\s*)*", "", title)
+    match = re.search(
+        rf"(?:^|\s)(?P<target>{COMPANY_CORE})\s*[,，]\s*(?:재)?매각\s*(?:추진|착수|검토|재추진)", title,
+    ) or re.match(rf"(?P<target>{COMPANY_CORE})\s+인수전\s+\d+파전", title) or re.search(
+        rf"(?P<target>{COMPANY_CORE})\s*[,，]\s*상폐[^,，…]{{0,35}}경영권\s*매각", title,
+    ) or re.match(
+        rf"(?P<target>{COMPANY_CORE})\s+새\s*주인\s*찾(?:는다|기|아).{{0,60}}매각", title,
+    ) or re.match(
+        rf"새\s*주인\s*찾는\s+(?P<target>{COMPANY_CORE})(?=\s|…|\.{3}|$)", title,
+    )
+    return clean_company_candidate(match.group("target")) if match else ""
+
+
 def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
     title = LEADING_BRACKET_RE.sub("", clean_html_text(item.title))
     snippet = clean_html_text(item.raw_snippet)
@@ -606,6 +674,25 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
             dart_candidates.append(match.group(1))
 
     primary_title_candidates = _from_title(title)
+    equity_parties = headline_equity_parties(title)
+    primary_title_candidates.extend(equity_parties or ())
+    disposal_target = headline_share_disposal_target(title)
+    if disposal_target:
+        primary_title_candidates.append(disposal_target)
+    sale_target = headline_sale_process_target(title)
+    if sale_target:
+        primary_title_candidates.append(sale_target)
+    primary_title_candidates.extend(re.findall(
+        rf"[\"'‘“]({COMPANY_CORE})[\"'’”]\s*(?:인수|매각|매입)", title,
+    ))
+    union_company = union_merger_company(title)
+    if union_company:
+        primary_title_candidates.append(union_company)
+    if re.search(r"투자\s*유치", title):
+        # Investor lists use a middle dot and sometimes the abbreviated
+        # source particle '서'. Both are explicit headline evidence.
+        for match in re.finditer(rf"({COMPANY_CORE})(?=·)|({COMPANY_CORE}?)(?:에서|서)\s+\d.*투자\s*유치", title):
+            primary_title_candidates.append(match.group(1) or match.group(2))
     primary_title_candidates.extend(explicit_ipo_roundup_title_issuers(title))
     title_candidates = primary_title_candidates + _from_known_phrases(title)
     title_candidates.extend(_known_transaction_parties(title, snippet))
@@ -654,6 +741,9 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
     companies = _drop_conjunction_particle_variants(
         _drop_dative_particle_variants(clean_company_candidates(candidates, limit=20))
     )
+    companies = [company for company in companies if not (
+        company.endswith("서") and company[:-1] in companies
+    )]
     companies = [
         company
         for company in companies
@@ -994,6 +1084,16 @@ def _infer_news_transaction_party_roles(
     companies: list[str],
 ) -> dict[str, list[str]]:
     company_set = set(companies)
+
+    equity_pair = headline_equity_parties(title)
+    if equity_pair and set(equity_pair).issubset(company_set):
+        return {"buyer": [equity_pair[0]], "target": [equity_pair[1]]}
+    disposal_target = headline_share_disposal_target(title)
+    if disposal_target and disposal_target in company_set:
+        return {"target": [disposal_target]}
+    sale_target = headline_sale_process_target(title)
+    if sale_target and sale_target in company_set:
+        return {"target": [sale_target]}
 
     known_roles = _known_transaction_party_roles(title, snippet, company_set)
     if known_roles:

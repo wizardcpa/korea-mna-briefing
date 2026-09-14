@@ -11,7 +11,10 @@ from functools import lru_cache
 from decimal import Decimal
 
 from newsclipper.amounts import iter_korean_won_amounts
-from newsclipper.company_extractor import clean_company_candidate, extract_companies
+from newsclipper.company_extractor import (
+    clean_company_candidate, extract_companies, headline_equity_parties,
+    headline_share_disposal_target, headline_sale_process_target, union_merger_company,
+)
 from newsclipper.entity_identity import (
     EntityRegistry,
     compact_entity_text,
@@ -1340,6 +1343,15 @@ def _cluster_items_with_entity_identity(
 
 def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
     issue_keys = sorted({issue_key(item) for item in items})
+    reaction_keys = {union_merger_event_key(item) for item in items}
+    if len(reaction_keys) == 1 and "" not in reaction_keys:
+        return next(iter(reaction_keys))
+    # The former bidder-specific alias describes an earlier phase of the
+    # same target sale. It must not override the restarted target process.
+    if all("케이조선" in item.item.title for item in items) and any(
+        re.search(r"재매각|매각\s*재(?:추진|시동)|재도전", item.item.title) for item in items
+    ):
+        return "event:ownership-transfer:케이조선"
     kai_stake_key = _hanwha_kai_stake_cluster_key(items)
     if kai_stake_key:
         return kai_stake_key
@@ -1870,6 +1882,11 @@ def _transaction_subject_conflict(left: ClassifiedItem, right: ClassifiedItem) -
 
 
 def _ownership_event_id(item: ClassifiedItem) -> str | None:
+    if union_merger_event_key(item):
+        return None
+    explicit_target = headline_share_disposal_target(item.item.title) or headline_sale_process_target(item.item.title)
+    if explicit_target:
+        return "event:ownership-transfer:" + _canonical_company_name(explicit_target)
     asset_subject = _transaction_asset_subject(item)
     if asset_subject:
         return "event:ownership-transfer:" + asset_subject
@@ -2923,7 +2940,21 @@ def issue_key(item: ClassifiedItem) -> str:
     return value
 
 
+def union_merger_event_key(item: ClassifiedItem) -> str:
+    company = union_merger_company(item.item.title)
+    if not company or item.story_role != "reaction":
+        return ""
+    partner = re.search(r"([가-힣A-Za-z0-9&.]{2,30}?)(?:와|과)\s+(?:소규모)?합병", item.item.title)
+    scope = _canonical_company_name(company)
+    if partner and (name := _canonical_company_name(partner.group(1))) != scope:
+        scope += "|" + name
+    return "reaction:" + scope + ":merger-opposition"
+
+
 def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
+    reaction_key = union_merger_event_key(item)
+    if reaction_key:
+        return reaction_key
     if item.event_type == EVENT_MARKET_INSIGHT:
         return "url:" + (
             item.item.url.strip().lower() or _normalize(item.item.title)
@@ -4634,7 +4665,9 @@ def _known_aliases(
             aliases.add("엘리먼트")
     if "엘리먼트바이오사이언스" in normalized or "엘리먼트" in normalized or "elementbio" in normalized:
         aliases.add("엘리먼트")
-    if "태광산업" in normalized and "케이조선" in normalized:
+    if "태광산업" in normalized and "케이조선" in normalized and (
+        item is None or "케이조선" in item.item.title
+    ):
         aliases.add("태광산업케이조선")
     if ("fcp" in normalized or "플래쉬라이트" in normalized or "flashlight" in normalized) and "에스원" in normalized:
         aliases.add("fcp에스원")
@@ -5378,6 +5411,9 @@ def _headline_company_mentions_cached(title: str, names: tuple[tuple[str, str], 
 
 def _explicit_funding_recipient(item: ClassifiedItem) -> str:
     title = item.item.title
+    equity_pair = headline_equity_parties(title)
+    if equity_pair:
+        return _canonical_company_name(equity_pair[1])
     mentions = _headline_company_mentions(item)
     dative: set[str] = set()
     for company, _start, end in mentions:
@@ -5554,7 +5590,11 @@ def funding_amount_review(cluster_or_items: IssueCluster | Sequence[ClassifiedIt
                     after = sentence[end:end + 24]
                     if re.search(r"기업\s*가치|밸류에이션|몸값|매출|영업이익", before[-15:] + after[:10]):
                         continue
-                    if re.search(r"투자\s*참여금|출자액|개별\s*투자금|투자분", before + after):
+                    if re.search(r"투자\s*참여금|출자액|개별\s*투자금|투자분", before + after) or (
+                        source == "title" and classified.event_type == "minority_equity"
+                        and headline_equity_parties(item.title)
+                        and _explicit_funding_recipient(classified) in subjects
+                    ):
                         role = "investor_contribution"
                     elif re.search(r"투자\s*유치|투자를?\s*유치|조달|시리즈\s*[a-f].{0,10}유치", sentence, flags=re.IGNORECASE):
                         role = "round_total"
@@ -5587,7 +5627,7 @@ def funding_amount_review(cluster_or_items: IssueCluster | Sequence[ClassifiedIt
 def _coalesce_funding_round_support(clusters: list[IssueCluster]) -> list[IssueCluster]:
     # Recipient-only articles may support exactly one explicit nearby round.
     # Unlabelled coverage must never bridge two separately named rounds.
-    anchors = [cluster for cluster in clusters if all(issue_key(item).startswith("funding:") for item in cluster.items) and any(funding_headline_rounds(item) for item in cluster.items)]
+    anchors = [cluster for cluster in clusters if all(issue_key(item).startswith("funding:") for item in cluster.items)]
     if not anchors:
         return clusters
     attached: dict[int, list[ClassifiedItem]] = {id(anchor): list(anchor.items) for anchor in anchors}
@@ -5597,6 +5637,11 @@ def _coalesce_funding_round_support(clusters: list[IssueCluster]) -> list[IssueC
             continue
         candidates = []
         for anchor in anchors:
+            # A round without a label can anchor investor-side coverage only
+            # when it is one explicit, compatible raise; competing nearby
+            # rounds keep the support unassigned through the unique match gate.
+            if not funding_items_compatible(anchor.items):
+                continue
             members = anchor.items + support.items
             if is_linked_funding_cluster(members):
                 candidates.append(anchor)

@@ -183,8 +183,9 @@ class Aug20EndToEndTest(unittest.TestCase):
             "대구백화점",
         ):
             self.assertIn(company, rendered)
-        self.assertIn("[거래 일정 연기]", rendered)
-        self.assertNotIn("[무산·철회] 대구백화점", rendered)
+        self.assertIn("\n- 거래 일정 연기", rendered)
+        daegu_card = next(block for block in rendered.split("\n\n") if "href=" in block and "대구백화점" in block)
+        self.assertNotIn("\n- 무산·철회", daegu_card)
         self.assertEqual(
             len({history_event_id(cluster) for cluster in eligible}),
             len(eligible),

@@ -345,10 +345,13 @@ class Aug21QualityGateTest(unittest.TestCase):
                 [background],
                 selected_event_ids=[event_id],
             )
-        self.assertEqual(result.public_event_ids, [])
+        # The named sale remains useful in the unified M&A section.  The
+        # foreign customer is not evidence for its optional geography field.
+        self.assertEqual(result.public_event_ids, [event_id])
+        self.assertEqual(result.review_entries, [])
         self.assertIn(
             "crossborder_transaction_evidence_missing",
-            result.review_entries[0].reason_codes,
+            result.field_reviews[0]["reason_codes"],
         )
 
     def test_structured_korean_buyer_and_foreign_target_prove_crossborder(self) -> None:
@@ -402,10 +405,11 @@ class Aug21QualityGateTest(unittest.TestCase):
                 [false_crossborder],
                 selected_event_ids=[event_id],
             )
-        self.assertEqual(result.public_event_ids, [])
+        self.assertEqual(result.public_event_ids, [event_id])
+        self.assertEqual(result.review_entries, [])
         self.assertIn(
             "crossborder_transaction_evidence_missing",
-            result.review_entries[0].reason_codes,
+            result.field_reviews[0]["reason_codes"],
         )
 
     def test_quality_gate_precedes_caps_so_safe_card_backfills_reviewed_card(self) -> None:
@@ -795,9 +799,9 @@ class Aug21QualityGateTest(unittest.TestCase):
             updated_cluster = _cluster(
                 "pending-review-update",
                 _classified(
-                    "한빛산업, 새봄테크 10억원에 인수 검토",
+                    "한빛산업, 새봄테크 10억원에 인수 계약 체결",
                     url="https://example.com/pending-review-update",
-                    deal_status="rumor",
+                    deal_status="signed",
                     transaction_parties=["한빛산업", "새봄테크"],
                 ),
             )

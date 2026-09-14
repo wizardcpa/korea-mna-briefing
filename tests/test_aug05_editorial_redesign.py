@@ -166,8 +166,8 @@ class August05EditorialRedesignTest(unittest.TestCase):
         ]
 
         self.assertLessEqual(len(selected_ids), 32)
-        self.assertEqual(selected_sections.count("국내 M&A"), 14)
-        self.assertEqual(selected_sections.count("한국 연계 크로스보더"), 2)
+        self.assertEqual(selected_sections.count("M&A·기업재편"), 20)
+        self.assertEqual(selected_sections.count("한국 연계 크로스보더"), 0)
         self.assertLessEqual(selected_sections.count("스타트업·IPO"), 3)
         self.assertLessEqual(selected_sections.count("지배구조·승계·제도"), 2)
         self.assertEqual(selected_sections.count("주요 공시"), 5)
@@ -331,9 +331,9 @@ class August05EditorialRedesignTest(unittest.TestCase):
         self.assertNotIn("status:ipo-applied", ipo_facts)
         self.assertEqual(funding.deal_status, "process")
         self.assertEqual(series_a.deal_status, "process")
-        self.assertIn("[상장예심 예정]", text)
-        self.assertIn("[시리즈 B 추진]", text)
-        self.assertIn("[시리즈 A 추진]", text)
+        self.assertIn("\n- 상장예심 예정", text)
+        self.assertIn("\n- 시리즈 B 추진", text)
+        self.assertIn("\n- 시리즈 A 추진", text)
 
     def test_funding_identity_and_amounts_use_investee_and_proceeds(self) -> None:
         furiosa = _classified(
@@ -411,7 +411,7 @@ class August05EditorialRedesignTest(unittest.TestCase):
         self.assertEqual(item.geography, GEO_DOMESTIC)
         self.assertEqual(_select_top_items([item], 3), [item])
         self.assertFalse(any(fact.startswith("price:") for fact in facts), facts)
-        self.assertIn("[국내 M&amp;A]", text)
+        self.assertIn("[M&amp;A·기업재편]", text)
         self.assertNotIn("[해외 주요 딜]", text)
 
     def test_domestic_sale_targets_keep_sale_event_identity(self) -> None:

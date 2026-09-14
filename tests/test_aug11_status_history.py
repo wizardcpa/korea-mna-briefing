@@ -88,8 +88,8 @@ class August11StatusHistoryTest(unittest.TestCase):
         self.assertTrue(is_relevant(classified.item, classified))
         self.assertIn("status:unconfirmed", facts)
         self.assertNotIn("status:failed", facts)
-        self.assertIn("[매각 검토·미확정]", rendered)
-        self.assertNotIn("[무산·철회]", rendered)
+        self.assertIn("\n- 매각 검토·미확정", rendered)
+        self.assertNotIn("\n- 무산·철회", rendered)
 
     def test_explicit_rumor_denial_is_distinct_from_cancellation(self) -> None:
         classified = self._classify(
@@ -105,7 +105,7 @@ class August11StatusHistoryTest(unittest.TestCase):
         self.assertNotEqual(classified.deal_status, "failed")
         self.assertIn("status:denied", facts)
         self.assertNotIn("status:failed", facts)
-        self.assertIn("[매각설 부인]", rendered)
+        self.assertIn("\n- 매각설 부인", rendered)
 
     def test_unconfirmed_company_response_outranks_initial_sale_review(self) -> None:
         initial_report = self._classify(
@@ -131,7 +131,7 @@ class August11StatusHistoryTest(unittest.TestCase):
             )
         )
 
-        self.assertIn("[매각 검토·미확정]", rendered)
+        self.assertIn("\n- 매각 검토·미확정", rendered)
         self.assertIn("유사 보도 1건", rendered)
 
     def test_explicit_withdrawal_decision_remains_failed(self) -> None:
@@ -217,7 +217,7 @@ class August11StatusHistoryTest(unittest.TestCase):
         rendered = render_telegram(briefing)
 
         self.assertIn("오늘 신규·중요 업데이트 없음", rendered)
-        self.assertNotIn("[업데이트", rendered)
+        self.assertNotIn("\n- 달라진 점:", rendered)
 
     def test_hidden_supporting_snippet_does_not_justify_update_badge(self) -> None:
         primary = _manual_item("KDB생명 매각 추진", "kdb-primary")
@@ -244,7 +244,7 @@ class August11StatusHistoryTest(unittest.TestCase):
         rendered = render_telegram(briefing)
 
         self.assertIn("오늘 신규·중요 업데이트 없음", rendered)
-        self.assertNotIn("[업데이트", rendered)
+        self.assertNotIn("\n- 달라진 점:", rendered)
 
     def test_update_with_visible_bid_delta_is_rendered(self) -> None:
         item = _manual_item("KDB생명 매각 본입찰 돌입")
@@ -262,7 +262,7 @@ class August11StatusHistoryTest(unittest.TestCase):
 
         rendered = render_telegram(briefing)
 
-        self.assertIn("[업데이트·본입찰]", rendered)
+        self.assertIn("\n- 달라진 점: 본입찰", rendered)
 
 
 if __name__ == "__main__":

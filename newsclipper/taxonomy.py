@@ -557,7 +557,7 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
     )
     if control_effect == CONTROL_UNKNOWN:
         control_effect = infer_control_effect(title)
-    if control_effect == CONTROL_UNKNOWN:
+    if control_effect == CONTROL_UNKNOWN and not has_transaction_rumor_expression(title):
         control_effect = infer_control_effect(snippet)
     event_type = infer_event_type(
         item,
@@ -822,6 +822,8 @@ def is_tentative_transaction_milestone(title: str) -> bool:
     """Return whether a milestone phrase is explicitly qualified as not final."""
 
     compact = _compact(title)
+    if has_transaction_rumor_expression(compact):
+        return True
     if _is_delayed_or_uncertain_transaction_milestone(compact):
         return True
     if re.search(
@@ -892,6 +894,38 @@ def is_tentative_transaction_milestone(title: str) -> bool:
         or qualified_action
         or qualified_process_milestone
     )
+
+
+def has_transaction_rumor_expression(title: str) -> bool:
+    """Recognize a qualified deal claim independent of feed whitespace.
+
+    Keep the suffix local to the transaction verb: ``인수 설명회`` is not
+    an acquisition rumor, while ``인수 설…`` and ``인수설 확산`` are.
+    """
+
+    compact = _compact(title)
+    matches = re.finditer(
+        r"(?:인수|매각|합병|공개매수)\s*설"
+        r"(?=$|[^가-힣a-z0-9]|은|는|이|에|을|로|과|도|부터)",
+        compact,
+    )
+    for match in matches:
+        following = compact[match.end():]
+        # An explicitly resolved earlier rumor is background to the current
+        # decision. A mere forecast or question still leaves the claim open.
+        if re.match(r"\s*(?:현실로|현실화|사실로|공식화|끝에|딛고)(?=[\s…,.]|$)", following):
+            milestone = re.search(
+                r"(?:인수|매각|합병|공개매수)\s*"
+                r"(?:계약\s*(?:체결|서명)|결정|완료|종결)",
+                following,
+            )
+            if milestone and not re.match(
+                r"\s*(?:[?？]|설|가능성|전망|예정|계획|검토|추진|임박|여부|관측)",
+                following[milestone.end():],
+            ):
+                continue
+        return True
+    return False
 
 
 def _is_delayed_or_uncertain_transaction_milestone(title: str) -> bool:
@@ -1176,14 +1210,7 @@ def infer_deal_status(title: str, stage: str) -> str:
         return STATUS_REVIEW
     if _is_explicit_acquisition_intent(compact):
         return STATUS_REVIEW
-    if any(
-        term in compact
-        for term in (
-            "매각설",
-            "인수설",
-            "합병설",
-        )
-    ):
+    if has_transaction_rumor_expression(compact):
         return STATUS_RUMOR
     if (
         any(

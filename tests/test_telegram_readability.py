@@ -108,27 +108,14 @@ class TelegramReadabilityTest(unittest.TestCase):
 
         text = render_telegram(briefing)
 
-        self.assertEqual(text.count("<b>[국내 M&amp;A]</b>"), 1)
-        self.assertEqual(
-            text.count("<b>[한국 연계 크로스보더]</b>"),
-            1,
-        )
-        self.assertEqual(text.count("<b>[해외 주요 딜]</b>"), 1)
+        self.assertEqual(text.count("<b>[M&amp;A·기업재편]</b>"), 1)
         self.assertNotIn("지역 확인 필요", text)
         self.assertNotIn("해외 거래", text)
-        domestic_section, cross_border_and_foreign = text.split(
-            "<b>[한국 연계 크로스보더]</b>",
-            1,
-        )
-        cross_border_section, foreign_section = cross_border_and_foreign.split(
-            "<b>[해외 주요 딜]</b>",
-            1,
-        )
-        self.assertIn("CJ제일제당", domestic_section)
-        self.assertIn("미국 자회사", cross_border_section)
-        self.assertIn("FIFA", foreign_section)
+        self.assertIn("CJ제일제당", text)
+        self.assertIn("미국 자회사", text)
+        self.assertIn("FIFA", text)
 
-    def test_primary_title_is_plain_text_with_compact_source_link(self) -> None:
+    def test_primary_title_is_escaped_article_link_without_stage_prefix(self) -> None:
         item = _classified(
             "맥쿼리 & 가비아, <공개매수> 추진",
             "https://news.example.com/story?a=1&b=2",
@@ -144,15 +131,15 @@ class TelegramReadabilityTest(unittest.TestCase):
         visible = _visible_text(text)
 
         self.assertIn(
-            "1. [공개매수] 맥쿼리 &amp; 가비아, &lt;공개매수&gt; 추진",
+            '1. <a href="https://news.example.com/story?a=1&amp;b=2">',
             text,
         )
         self.assertIn(
             '<a href="https://news.example.com/story?a=1&amp;b=2">'
-            "원문 보기 ↗</a>",
+            "맥쿼리 &amp; 가비아, &lt;공개매수&gt; 추진</a>",
             text,
         )
-        self.assertNotIn("추진</a>", text)
+        self.assertNotIn("1. [공개매수]", text)
         self.assertNotIn("언론 보도", visible)
         self.assertNotIn("연합뉴스", visible)
         self.assertNotIn("출처", visible)
@@ -247,10 +234,10 @@ class TelegramReadabilityTest(unittest.TestCase):
         visible = _visible_text(text)
 
         self.assertIn(
-            '<a href="https://www.yna.co.kr/view/example">원문 보기 ↗</a>',
+            '<a href="https://www.yna.co.kr/view/example">가비아 공개매수</a>',
             text,
         )
-        self.assertNotIn("가비아 공개매수</a>", text)
+        self.assertNotIn("원문 보기", text)
         self.assertNotIn("언론 보도", visible)
         self.assertNotIn("연합뉴스", visible)
         self.assertNotIn("yna.co.kr", visible)
@@ -274,14 +261,14 @@ class TelegramReadabilityTest(unittest.TestCase):
 
         self.assertIn(
             '<a href="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=1">'
-            "원문 보기 ↗</a>",
+            "가비아 - 공개매수신고서</a>",
             text,
         )
-        self.assertNotIn("공개매수신고서</a>", text)
+        self.assertNotIn("원문 보기", text)
         self.assertTrue(
             any(
-                line == "- 공시 | 원문 보기 ↗"
-                or " | 공시 | 원문 보기 ↗" in line
+                line == "- 공시"
+                or line.endswith(" | 공시")
                 for line in meta_lines
             )
         )
@@ -310,8 +297,10 @@ class TelegramReadabilityTest(unittest.TestCase):
 
         text = render_telegram(briefing)
 
-        self.assertIn("[계약 체결] 블랙스톤", text)
-        self.assertIn("[무산·철회] 현대운용", text)
+        self.assertIn('블랙스톤', text)
+        self.assertIn('계약 체결', text)
+        self.assertIn('현대운용', text)
+        self.assertIn('무산·철회', text)
         self.assertNotIn("[Invest]", text)
         self.assertNotIn("[단독]", text)
         self.assertNotRegex(text, r"\n{3,}")
@@ -419,9 +408,11 @@ class TelegramReadabilityTest(unittest.TestCase):
         )
         text = _visible_text(render_telegram(briefing))
 
-        self.assertIn("[프리 A2] 그린다", text)
-        self.assertIn("[상장예심 통과] 디티에스", text)
-        self.assertNotIn("[시리즈 A] 그린다", text)
+        self.assertIn('그린다', text)
+        self.assertIn('프리 A2', text)
+        self.assertIn('디티에스', text)
+        self.assertIn('상장예심 통과', text)
+        self.assertNotIn('- 시리즈 A', text)
 
     def test_title_specific_deal_status_avoids_overstatement(self) -> None:
         insurance = _classified(
@@ -452,10 +443,13 @@ class TelegramReadabilityTest(unittest.TestCase):
         )
         text = _visible_text(render_telegram(briefing))
 
-        self.assertIn("[인수 검토] 한국투자증권", text)
-        self.assertIn("[법원 일시중단] 美 법원", text)
-        self.assertIn("[지분 인수] IBK캐피탈-팍스톤", text)
-        self.assertNotIn("[우선협상] 한국투자증권", text)
+        self.assertIn('한국투자증권', text)
+        self.assertIn('인수 검토', text)
+        self.assertIn('美 법원', text)
+        self.assertIn('법원 일시중단', text)
+        self.assertIn('IBK캐피탈-팍스톤', text)
+        self.assertIn('지분 인수', text)
+        self.assertNotIn('- 우선협상', text)
 
     def test_non_telegram_outputs_keep_source_urls(self) -> None:
         url = "https://news.example.com/story?a=1&b=2"
@@ -528,9 +522,9 @@ class TelegramReadabilityTest(unittest.TestCase):
         telegram = _visible_text(render_telegram(briefing))
 
         self.assertEqual(payload["eligible_event_count"], 20)
-        self.assertEqual(payload["delivery_card_count"], 14)
-        self.assertEqual(len(payload["delivery_cards"]), 14)
-        self.assertIn("... 외 6개 이슈", telegram)
+        self.assertEqual(payload["delivery_card_count"], 20)
+        self.assertEqual(len(payload["delivery_cards"]), 20)
+        self.assertNotIn("분량 제한", telegram)
 
     def test_splitter_keeps_cards_and_html_links_intact(self) -> None:
         cards = []
@@ -615,13 +609,13 @@ class TelegramReadabilityTest(unittest.TestCase):
         )
 
         text = render_telegram(briefing)
-        self.assertIn("<b>[국내 M&amp;A]</b>\n1.", text)
+        self.assertIn("<b>[M&amp;A·기업재편]</b>\n1.", text)
 
         chunks = _split_message(text)
 
         self.assertEqual(len(chunks), 2)
         self.assertIn("M&amp;A 브리핑 · 2026.07.21 · 계속", chunks[1])
-        self.assertIn("<b>[국내 M&amp;A · 계속]</b>", chunks[1])
+        self.assertIn("<b>[스타트업·IPO]</b>", chunks[1])
         for position, chunk in enumerate(chunks, 1):
             self.assertLessEqual(
                 _visible_utf16_length(f"[{position}/{len(chunks)}]\n{chunk}"),

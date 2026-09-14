@@ -104,8 +104,8 @@ class August11StatusEdgeTest(unittest.TestCase):
                 self.assertNotEqual(classified.deal_status, "failed")
                 self.assertTrue(is_relevant(classified.item, classified))
                 self.assertNotIn("status:failed", facts)
-                self.assertIn("[매각설 부인]", rendered)
-                self.assertNotIn("[무산·철회]", rendered)
+                self.assertIn("\n- 매각설 부인", rendered)
+                self.assertNotIn("\n- 무산·철회", rendered)
 
     def test_actual_contract_cancellation_decision_remains_failed(self) -> None:
         classified = self._classify(
@@ -151,7 +151,7 @@ class August11StatusEdgeTest(unittest.TestCase):
         rendered = render_telegram(briefing)
 
         self.assertIn("오늘 신규·중요 업데이트 없음", rendered)
-        self.assertNotIn("[업데이트", rendered)
+        self.assertNotIn("\n- 달라진 점:", rendered)
 
     def test_visible_dart_transaction_value_still_renders_update(self) -> None:
         item = _dart_merger(custom_field=False, visible_amount=True)
@@ -174,7 +174,7 @@ class August11StatusEdgeTest(unittest.TestCase):
 
         rendered = render_telegram(briefing)
 
-        self.assertIn("[업데이트", rendered)
+        self.assertIn("\n- 달라진 점:", rendered)
         self.assertNotIn("오늘 신규·중요 업데이트 없음", rendered)
         self.assertIn(value_delta, briefing.delivered_event_facts[event_id])
 

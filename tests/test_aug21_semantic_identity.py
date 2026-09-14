@@ -428,7 +428,7 @@ class Aug21SemanticIdentityTest(unittest.TestCase):
                 event_fact_deltas={event_id: ["status:failed"]},
             )
         )
-        self.assertEqual(rendered.count("[무산·철회]"), 1)
+        self.assertEqual(rendered.count("\n- 무산·철회"), 1)
 
         # A later collection may contain only the correction receipt.  Its
         # conservative per-filing ID differs from the paired chain anchor, but
@@ -597,7 +597,7 @@ class Aug21SemanticIdentityTest(unittest.TestCase):
                 event_statuses={event_id: "new"},
             )
         )
-        self.assertNotIn("[무산·철회]", rendered)
+        self.assertNotIn("\n- 무산·철회", rendered)
         self.assertIn("SK스토아", rendered)
 
     def test_multi_issuer_ipo_result_roundup_preserves_aliases_and_parties(self) -> None:

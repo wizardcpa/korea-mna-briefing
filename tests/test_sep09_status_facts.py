@@ -289,7 +289,7 @@ class September09StatusFactsTest(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertEqual(_policy_status_facts(title), {"policy-status:impact"})
                 rendered = render_telegram(Briefing(generated_at=AS_OF, items=[_item(title, kind="governance")], top_items=[]))
-                self.assertIn("[시행 효과]", rendered)
+                self.assertIn("\n- 시행 효과", rendered)
         self.assertEqual(_policy_status_facts("자본시장법 시행령 확정"), {"policy-status:confirmed"})
         self.assertNotIn("policy-status:effective", _policy_status_facts("상법 시행령 개정안 검토"))
         self.assertNotIn("policy-status:impact", _policy_status_facts("개정 상법 시행 후 배당 증가 예상"))
@@ -301,8 +301,8 @@ class September09StatusFactsTest(unittest.TestCase):
             _telegram_material_update_extra(primary, [pending], {"policy-status:effective"})
         )
         rendered = render_telegram(Briefing(generated_at=AS_OF, items=[pending], top_items=[]))
-        self.assertIn("[시행 예정]", rendered)
-        self.assertNotIn("[법령 시행]", rendered)
+        self.assertIn("\n- 시행 예정", rendered)
+        self.assertNotIn("\n- 법령 시행", rendered)
 
     def test_verified_sep09_baselines_invalidate_only_the_false_status(self) -> None:
         for event_id, _kind, url, _old, _actual, false_fact, other_facts in POLLUTED_STATUS_CASES:

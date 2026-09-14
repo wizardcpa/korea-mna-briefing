@@ -86,9 +86,9 @@ class July28CoreAndFilingSectionsTest(unittest.TestCase):
         )
 
         self.assertEqual(classified.deal_status, "completed")
-        self.assertIn("[거래 종결]", render_telegram(briefing))
+        self.assertIn('- 거래 종결', render_telegram(briefing))
 
-    def test_core_is_domestic_ma_only_and_does_not_fill_three_slots(self) -> None:
+    def test_highlights_are_diverse_and_exclude_incomplete_filings(self) -> None:
         domestic = _classified(
             "국내인수자, 국내대상 경영권 인수 계약 체결",
             index=1,
@@ -125,7 +125,10 @@ class July28CoreAndFilingSectionsTest(unittest.TestCase):
             3,
         )
 
-        self.assertEqual(selected, [domestic])
+        self.assertEqual(len(selected), 3)
+        self.assertIn(domestic, selected)
+        self.assertIn(minority, selected)
+        self.assertNotIn(filing, selected)
 
         clusters = [
             IssueCluster(
@@ -151,13 +154,13 @@ class July28CoreAndFilingSectionsTest(unittest.TestCase):
         html = render_html(briefing)
         payload = json.loads(render_json(briefing))
 
-        self.assertIn("<b>[국내 M&amp;A 핵심]</b>", telegram)
-        self.assertIn("## 국내 M&A 핵심", markdown)
-        self.assertIn("<h2>국내 M&amp;A 핵심</h2>", html)
+        self.assertIn("<b>[오늘의 하이라이트]</b>", telegram)
+        self.assertIn("## 오늘의 하이라이트", markdown)
+        self.assertIn("<h2>오늘의 하이라이트</h2>", html)
         self.assertNotIn("오늘 꼭 봐야 할 3건", html)
         self.assertEqual(
             [item["title"] for item in payload["top_items"]],
-            [domestic.item.title],
+            [domestic.item.title, outbound.item.title],
         )
 
     def test_domestic_reaction_does_not_displace_transaction_in_core(self) -> None:

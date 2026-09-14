@@ -81,7 +81,7 @@ class August07ContentQualityTest(unittest.TestCase):
         self.assertEqual(introduced.event_type, EVENT_GOVERNANCE)
         self.assertTrue(is_relevant(introduced.item, introduced))
         self.assertIn(
-            "[법안 발의]",
+            "\n- 법안 발의",
             render_telegram(
                 Briefing(
                     generated_at=AS_OF.astimezone(timezone.utc),
@@ -112,8 +112,11 @@ class August07ContentQualityTest(unittest.TestCase):
                 delivery_clusters=impact_clusters,
             )
         )
-        self.assertIn("[시행 효과]", impact_text)
-        self.assertEqual(impact_text.count("원문 보기"), 1)
+        self.assertIn("\n- 시행 효과", impact_text)
+        self.assertEqual(
+            sum(line[:1].isdigit() and '. <a href="' in line for line in impact_text.splitlines()),
+            1,
+        )
 
     def test_lotte_rental_analysis_requires_a_current_milestone(self) -> None:
         analysis_titles = [
@@ -162,7 +165,7 @@ class August07ContentQualityTest(unittest.TestCase):
                 delivery_clusters=ownerb_cluster,
             )
         )
-        self.assertIn("[시리즈 A]", ownerb_text)
+        self.assertIn("\n- 시리즈 A", ownerb_text)
         self.assertIn("투자액 62억 원", ownerb_text)
 
         sixpence_cluster = cluster_items(sixpence)
@@ -176,7 +179,7 @@ class August07ContentQualityTest(unittest.TestCase):
             )
         )
         self.assertIn("amount:krw:20억", sixpence_facts)
-        self.assertIn("[시드]", sixpence_text)
+        self.assertIn("\n- 시드", sixpence_text)
         self.assertIn("투자액 20억 원", sixpence_text)
         self.assertIn("소비재/유통", sixpence_text)
 
@@ -502,7 +505,7 @@ class August07ContentQualityTest(unittest.TestCase):
         text = render_telegram(briefing)
         event_id = history_event_id(merged[0])
 
-        self.assertIn("[지분 인수]", text)
+        self.assertIn("\n- 지분 인수", text)
         self.assertIn("공동지배", text)
         self.assertNotIn("공동지배 검토", text)
         self.assertIn(

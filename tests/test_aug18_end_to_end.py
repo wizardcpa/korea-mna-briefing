@@ -271,13 +271,14 @@ class August18EndToEndTest(unittest.TestCase):
         )
         rendered = render_telegram(briefing)
 
-        self.assertIn("<b>[국내 M&amp;A 핵심]</b>", rendered)
-        core = rendered.split("<b>[국내 M&amp;A]</b>", 1)[0]
-        self.assertIn("현대로템", core)
-        self.assertIn("<b>[해외 주요 딜]</b>", rendered)
+        self.assertIn("<b>[오늘의 하이라이트]</b>", rendered)
+        core, details = rendered.split("<b>[M&amp;A·기업재편]</b>", 1)
+        self.assertIn("현대로템", details)
+        self.assertIn("스트라이프", core)
+        self.assertNotIn("<b>[해외 주요 딜]</b>", rendered)
         self.assertIn("알리바바", rendered)
-        self.assertEqual(rendered.count("스트라이프"), 1)
-        self.assertIn("[인수 보도]", rendered)
+        self.assertEqual(details.count("스트라이프"), 1)
+        self.assertIn("\n- 인수 보도", rendered)
         self.assertNotIn("중요 후속", rendered)
         for forbidden in (
             "한투가 KDB생명 찜",

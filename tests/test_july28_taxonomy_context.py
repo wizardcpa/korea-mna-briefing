@@ -228,8 +228,8 @@ class July28TaxonomyContextTest(unittest.TestCase):
             )
         )
 
-        self.assertIn("[매각 반대]", text)
-        self.assertNotIn("[무산·철회]", text)
+        self.assertIn("\n- 매각 반대", text)
+        self.assertNotIn("\n- 무산·철회", text)
 
     def test_renderer_uses_classified_process_status_over_background_failure_word(self) -> None:
         item = _news(
@@ -248,8 +248,9 @@ class July28TaxonomyContextTest(unittest.TestCase):
 
         self.assertEqual(classified.stage, "진행 중 딜/매각설")
         self.assertEqual(classified.deal_status, STATUS_PROCESS)
-        self.assertIn("[진행 중]", text)
-        self.assertNotIn("[무산·철회]", text)
+        self.assertNotIn("[진행 중]", text)
+        self.assertIn(classified.item.url, text)
+        self.assertNotIn("\n- 무산·철회", text)
 
     def test_non_ma_keyword_collisions_are_blocked(self) -> None:
         cases = [
@@ -619,7 +620,7 @@ class July28TaxonomyContextTest(unittest.TestCase):
                         top_items=[],
                     )
                 )
-                self.assertNotIn("[계약 체결]", text)
+                self.assertNotIn("\n- 계약 체결", text)
 
     def test_generic_series_label_does_not_hide_an_actual_failed_deal(self) -> None:
         cases = [

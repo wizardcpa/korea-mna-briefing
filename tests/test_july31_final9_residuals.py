@@ -116,7 +116,7 @@ class July31Final9ResidualsTest(unittest.TestCase):
                 delivery_clusters=preflight.clusters,
             )
         )
-        self.assertNotIn("[계약 체결]", telegram)
+        self.assertNotIn("\n- 계약 체결", telegram)
         self.assertEqual(telegram.count("SK오션플랜트"), 1)
 
     def test_acquisition_preparation_is_not_a_confirmed_core_deal(self) -> None:
@@ -183,8 +183,9 @@ class July31Final9ResidualsTest(unittest.TestCase):
                 top_items=[],
             )
         )
-        self.assertIn("[공개매수] 가비아, 독립 특별위원회 설치", rendered)
-        self.assertNotIn("[지분 인수]", rendered)
+        self.assertIn("\n- 공개매수", rendered)
+        self.assertIn("가비아, 독립 특별위원회 설치", rendered)
+        self.assertNotIn("\n- 지분 인수", rendered)
 
     def test_trusted_snippet_still_supplies_status_without_title_milestone(
         self,
@@ -260,10 +261,11 @@ class July31Final9ResidualsTest(unittest.TestCase):
         self.assertIs(cluster.representative, announced)
         telegram = render_telegram(briefing)
         self.assertIn(
-            "[확정] 두산, SK실트론 지분 70.6% 2조3000억원에 인수",
+            "두산, SK실트론 지분 70.6% 2조3000억원에 인수",
             telegram,
         )
-        self.assertNotIn("[우선협상]", telegram)
+        self.assertNotIn("\n- 우선협상", telegram)
+        self.assertNotIn("[확정]", telegram)
 
     def test_korea_linked_deals_have_correct_direction(self) -> None:
         cases = (

@@ -321,7 +321,7 @@ class September01StatusQualityTest(unittest.TestCase):
         self.assertEqual(result.public_event_ids, [event_id])
         self.assertEqual(result.review_entries, [])
 
-    def test_unstructured_unknown_mna_remains_fail_closed(self) -> None:
+    def test_named_unknown_country_mna_is_public_with_geography_review(self) -> None:
         item = _classified(
             "알파PE, 베타테크 경영권 인수 추진",
             index=31,
@@ -341,11 +341,28 @@ class September01StatusQualityTest(unittest.TestCase):
         with patch("newsclipper.quality_gate.history_event_id", return_value=event_id):
             result = run_pre_send_quality_gate([cluster], selected_event_ids=[event_id])
 
-        self.assertEqual(result.public_event_ids, [])
+        self.assertEqual(result.public_event_ids, [event_id])
+        self.assertEqual(result.review_entries, [])
+        self.assertEqual(item.geography, "unknown")
+        self.assertEqual(result.field_reviews[0]["field"], "geography")
+        self.assertEqual(result.field_reviews[0]["disposition"], "omit_geography_label")
         self.assertIn(
             "unresolved_transaction_geography",
-            result.review_entries[0].reason_codes,
+            result.field_reviews[0]["reason_codes"],
         )
+
+    def test_missing_subject_is_still_held_despite_optional_country(self) -> None:
+        item = _classified(
+            "기업 인수 전략 검토",
+            index=32,
+            deal_status="process",
+            stage="진행 중 딜/매각설",
+        )
+        event_id = "event:article:unresolved-subject"
+        with patch("newsclipper.quality_gate.history_event_id", return_value=event_id):
+            result = run_pre_send_quality_gate([_cluster(item)], selected_event_ids=[event_id])
+        self.assertEqual(result.public_event_ids, [])
+        self.assertIn("article_fallback_transaction_identity", result.review_entries[0].reason_codes)
 
 
 if __name__ == "__main__":

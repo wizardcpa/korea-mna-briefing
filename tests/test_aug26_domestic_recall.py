@@ -411,7 +411,7 @@ class August26DomesticRecallTest(unittest.TestCase):
                 delivery_clusters=[cluster],
             )
         )
-        self.assertIn("[관측]", rendered)
+        self.assertIn("\n- 관측", rendered)
 
     def test_samsung_alias_keeps_the_aug26_delivery_baseline(self) -> None:
         samsung = _classified(
@@ -526,7 +526,7 @@ class August26DomesticRecallTest(unittest.TestCase):
                 event_fact_deltas=deltas,
             )
         )
-        self.assertIn("[업데이트·거래 일정 연기]", rendered)
+        self.assertIn("\n- 달라진 점: 거래 일정 연기", rendered)
 
     def test_procurement_and_property_sale_remain_excluded(self) -> None:
         procurement = _classified(

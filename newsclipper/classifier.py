@@ -28,6 +28,7 @@ from newsclipper.taxonomy import (
     ROLE_SERVICE,
     STATUS_RUMOR,
     current_event_evidence_text,
+    has_transaction_rumor_expression,
     infer_editorial_taxonomy,
     infer_control_effect,
     is_current_sale_after_prior_acquisition_cancellation,
@@ -852,7 +853,11 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         # purchase without reopening generic snippet milestone contamination.
         stage = "확정 딜/공시"
         stage_tags = ["경영권 인수"]
-    sector_evidence = _sector_evidence_text(item, fallback=text)
+    sector_evidence = _sector_evidence_text(
+        item,
+        fallback=text,
+        sector_keywords=queries_config.get("sector_keywords", {}),
+    )
     sector, sector_tags = _classify_sector(
         sector_evidence,
         queries_config.get("sector_keywords", {}),
@@ -1318,6 +1323,9 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     if _is_sale_review_headline(title):
         return "진행 중 딜/매각설", ["매각 검토"]
 
+    if has_transaction_rumor_expression(title):
+        return "진행 중 딜/매각설", ["거래 관측"]
+
     if _is_named_pre_signing_acquisition_headline(title):
         return "진행 중 딜/매각설", ["인수 협상"]
 
@@ -1553,7 +1561,12 @@ def _sector_entity_hint(text: str) -> str | None:
     return None
 
 
-def _sector_evidence_text(item: NewsItem, *, fallback: str) -> str:
+def _sector_evidence_text(
+    item: NewsItem,
+    *,
+    fallback: str,
+    sector_keywords: dict[str, list[str]] | None = None,
+) -> str:
     """Prefer the target or funding recipient over investors and advisers."""
 
     metadata = item.metadata if isinstance(item.metadata, dict) else {}
@@ -1568,7 +1581,15 @@ def _sector_evidence_text(item: NewsItem, *, fallback: str) -> str:
                     for clause in re.split(r"(?<=[.!?])\s+|[。|]", item.raw_snippet)
                     if any(target.lower() in clause.lower() for target in targets)
                 ]
-                return " ".join(targets + related)
+                headline_clauses = [
+                    clause.strip()
+                    for clause in re.split(r"[,，;；]", item.title)
+                    if any(target.lower() in clause.lower() for target in targets)
+                ]
+                headline = " ".join(targets + headline_clauses)
+                if _has_sector_evidence(headline, sector_keywords):
+                    return headline
+                return " ".join(targets + [_without_sector_financing_context(value) for value in related])
 
     title = item.title.strip()
     if re.search(r"투자\s*유치|투자를\s*유치|투자받|펀딩|자금\s*조달", title, flags=re.IGNORECASE):
@@ -1596,6 +1617,11 @@ def _sector_evidence_text(item: NewsItem, *, fallback: str) -> str:
 
     if "," in title:
         first_clause, remainder = [value.strip() for value in title.split(",", 1)]
+        if (
+            re.search(r"경영권\s*매각|(?:회사|사업부|지분)\s*매각", remainder)
+            and _has_sector_evidence(first_clause, sector_keywords)
+        ):
+            return first_clause
         if re.search(r"(?:에게|에)\s*(?:경영권|지분|회사)?\s*(?:을\s*)?(?:매각|팔)", remainder):
             return first_clause
         target_match = re.match(
@@ -1606,7 +1632,39 @@ def _sector_evidence_text(item: NewsItem, *, fallback: str) -> str:
         )
         if target_match:
             return target_match.group("target").strip()
-    return fallback
+    # The target's headline description outranks background references to
+    # financing, advisers, or unrelated technology in a search snippet.
+    headline = _without_sector_financing_context(title)
+    if _has_sector_evidence(headline, sector_keywords):
+        return headline
+    return _without_sector_financing_context(fallback)
+
+
+def _has_sector_evidence(text: str, keywords: dict[str, list[str]] | None) -> bool:
+    return bool(
+        _sector_entity_hint(text)
+        or (keywords and _classify_sector(text, keywords)[0] != DEFAULT_SECTOR)
+    )
+
+
+def _without_sector_financing_context(text: str) -> str:
+    """Remove financing/advisory context without assigning a target industry."""
+
+    clauses = re.split(r"(?<=[.!?])\s+|[。|]", text)
+    return " ".join(
+        re.sub(
+            r"금융\s*투자\s*업계|금융\s*투자업|인수\s*금융|금융\s*시장|"
+            r"금융\s*자문|금융\s*주관|금융\s*지원|금융\s*조달",
+            "",
+            clause,
+            flags=re.IGNORECASE,
+        )
+        for clause in clauses
+        if not (
+            re.search(r"주관사|자문사|자문을|자문에|인수\s*금융", clause)
+            and re.search(r"자산운용|증권사|은행|금융", clause)
+        )
+    )
 
 
 def _matched_keywords(text: str, keywords: list[str]) -> list[str]:
@@ -1626,6 +1684,14 @@ def _keyword_in_text(text: str, keyword: str) -> bool:
         return bool(
             re.search(
                 r"오너(?=$|[^가-힣a-z0-9]|일가|경영|가문|리스크|십|승계|[234]세)",
+                lowered,
+            )
+        )
+    if needle == "마트":
+        return bool(
+            re.search(
+                r"(?<![가-힣a-z0-9])마트(?:[은는이가의도냐]|에서|으로|로)?"
+                r"(?=$|[^가-힣a-z0-9])|대형마트|할인마트",
                 lowered,
             )
         )
@@ -4630,6 +4696,8 @@ def _is_concrete_amount_acquisition_headline(title: str) -> bool:
     """
 
     lowered = title.lower()
+    if is_tentative_transaction_milestone(title):
+        return False
     has_acquisition_action = bool(
         re.search(
             r"(?<![가-힣])인수(?=$|[\s.…,:;!?\"'’”)]|했|한|해|하|됐|되|당|완료|계약|결정|추진|예정)",

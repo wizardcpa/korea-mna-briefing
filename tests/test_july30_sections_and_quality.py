@@ -125,9 +125,9 @@ class July30PublicSectionsTest(unittest.TestCase):
             )
         )
 
-        self.assertEqual(text.count("<b>[국내 M&amp;A]</b>"), 1)
-        self.assertEqual(text.count("<b>[한국 연계 크로스보더]</b>"), 1)
-        self.assertEqual(text.count("<b>[해외 주요 딜]</b>"), 1)
+        self.assertEqual(text.count("<b>[M&amp;A·기업재편]</b>"), 1)
+        self.assertEqual(text.count("<b>[M&amp;A·기업재편]</b>"), 1)
+        self.assertEqual(text.count("<b>[M&amp;A·기업재편]</b>"), 1)
         self.assertNotIn("해외·크로스보더 M&amp;A", text)
         self.assertIn("사이에라", text)
         self.assertNotIn("해시키", text)
@@ -257,7 +257,8 @@ class July30PublicSectionsTest(unittest.TestCase):
 
         text = render_telegram(_briefing([unresolved]))
 
-        self.assertNotIn("알파홀딩스", text)
+        self.assertIn("알파홀딩스", text)
+        self.assertIn("<b>[M&amp;A·기업재편]</b>", text)
         self.assertNotIn("<b>[국내 M&amp;A]</b>", text)
 
     def test_policy_filter_precedes_history_and_renderer_assertion(self) -> None:
@@ -345,8 +346,8 @@ class July30PublicSectionsTest(unittest.TestCase):
         self.assertEqual(text.count("<b>[스타트업·IPO]</b>"), 1)
         self.assertNotIn("<b>[스타트업 자금조달]</b>", text)
         self.assertNotIn("<b>[IPO·자본시장]</b>", text)
-        self.assertIn("[시리즈 A]", text)
-        self.assertIn("[상장예심 신청]", text)
+        self.assertIn('- 시리즈 A', text)
+        self.assertIn('- 상장예심 신청', text)
         self.assertEqual(
             {card["display_section"] for card in payload["delivery_cards"]},
             {"스타트업 자금조달", "IPO·자본시장"},
@@ -378,7 +379,7 @@ class July30GovernanceAndQualityTest(unittest.TestCase):
                 self.assertEqual(classified.event_type, EVENT_GOVERNANCE)
                 self.assertTrue(is_relevant(classified.item, classified))
                 self.assertIn(
-                    f"[{_label}]",
+                    f"- {_label}",
                     render_telegram(_briefing([classified])),
                 )
                 policy_facts = material_event_facts(
@@ -394,7 +395,7 @@ class July30GovernanceAndQualityTest(unittest.TestCase):
         text = render_telegram(_briefing(items))
 
         self.assertEqual(text.count("<b>[지배구조·승계·제도]</b>"), 1)
-        self.assertIn("... 외 2개 이슈", text)
+        self.assertIn("추가 2건", text)
 
     def test_unconfirmed_legal_milestones_are_rejected(self) -> None:
         titles = [
@@ -457,7 +458,7 @@ class July30GovernanceAndQualityTest(unittest.TestCase):
                 )
             items.append(classified)
 
-        self.assertIn("[승계]", render_telegram(_briefing(items)))
+        self.assertIn('- 승계', render_telegram(_briefing(items)))
 
     def test_law_reform_aliases_are_scoped_to_the_amendment_subject(self) -> None:
         loyalty_articles = [

@@ -163,7 +163,7 @@ class July31EvidenceTaxonomyTest(unittest.TestCase):
         self.assertEqual(classified.control_effect, CONTROL_TRANSFER)
         self.assertEqual(classified.event_type, EVENT_MNA)
         self.assertNotEqual(classified.stage, STRATEGIC_INVESTMENT_STAGE)
-        self.assertIn("<b>[국내 M&amp;A]</b>", rendered)
+        self.assertIn("<b>[M&amp;A·기업재편]</b>", rendered)
         self.assertNotIn("<b>[지분투자]</b>", rendered)
 
     def test_old_transaction_repackaged_as_analysis_is_not_sent(self) -> None:
@@ -475,7 +475,7 @@ class July31EvidenceTaxonomyTest(unittest.TestCase):
         )
 
         self.assertEqual(classified.deal_status, "rumor")
-        self.assertIn("[관측]", render_telegram(
+        self.assertIn("\n- 관측", render_telegram(
             Briefing(
                 generated_at=datetime(
                     2026, 7, 31, 8, tzinfo=timezone.utc
@@ -596,7 +596,7 @@ class July31EvidenceTaxonomyTest(unittest.TestCase):
         self.assertEqual(item.metadata.get("event_evidence_snippet"), "")
         self.assertEqual(classified.geography, GEO_DOMESTIC)
         self.assertEqual(len(eligible), 1)
-        self.assertIn("<b>[국내 M&amp;A]</b>", rendered)
+        self.assertIn("<b>[M&amp;A·기업재편]</b>", rendered)
         self.assertNotIn("<b>[해외 주요 딜]</b>", rendered)
 
     def test_internal_affiliate_merger_is_not_a_control_transfer(self) -> None:

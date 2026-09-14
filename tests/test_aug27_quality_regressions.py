@@ -95,7 +95,7 @@ class August27QualityRegressionsTest(unittest.TestCase):
                 top_items=[],
             )
         )
-        self.assertIn("[지배구조 해설]", rendered)
+        self.assertIn("\n- 지배구조 해설", rendered)
 
         speculative = _classified(
             "[한화 승계구도] 김동선 독자노선 키우나? 지분 정리 가능성",
@@ -199,7 +199,7 @@ class August27QualityRegressionsTest(unittest.TestCase):
                 top_items=[],
             )
         )
-        self.assertIn("[공개매각 전환]", rendered)
+        self.assertIn("\n- 공개매각 전환", rendered)
         self.assertNotIn("우선협상대상자 선정", rendered)
 
     def test_tender_offer_information_investigation_is_not_a_deal(self) -> None:

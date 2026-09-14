@@ -62,9 +62,10 @@ class RumorInformationPolicyTest(unittest.TestCase):
 
         text = render_telegram(_briefing([item]))
 
-        self.assertIn("<b>[한국 연계 크로스보더]</b>", text)
+        self.assertIn("<b>[M&amp;A·기업재편]</b>", text)
         self.assertNotIn("<b>[국내 M&amp;A]</b>", text)
-        self.assertIn("[관측] SK하이닉스", text)
+        self.assertIn("\n- 관측", text)
+        self.assertIn("SK하이닉스", text)
         self.assertIn("지분 향방 관측", text)
         self.assertNotIn("경영권 거래", text)
 
@@ -84,7 +85,8 @@ class RumorInformationPolicyTest(unittest.TestCase):
         self.assertFalse(is_relevant(generic.item, generic))
 
         text = render_telegram(_briefing([named]))
-        self.assertIn("[관측] SK하이닉스", text)
+        self.assertIn("\n- 관측", text)
+        self.assertIn("SK하이닉스", text)
         self.assertIn("경영권 인수 가능성", text)
 
     def test_tentative_tender_offer_is_not_presented_as_confirmed(self) -> None:
@@ -103,10 +105,12 @@ class RumorInformationPolicyTest(unittest.TestCase):
 
         tentative_text = render_telegram(_briefing([tentative]))
         confirmed_text = render_telegram(_briefing([confirmed]))
-        self.assertIn("[관측] SK, SK시그넷", tentative_text)
+        self.assertIn("\n- 관측", tentative_text)
+        self.assertIn("SK, SK시그넷", tentative_text)
         self.assertIn("공개매수 가능성", tentative_text)
-        self.assertNotIn("[공개매수] SK, SK시그넷", tentative_text)
-        self.assertIn("[공개매수] SK, SK시그넷", confirmed_text)
+        self.assertNotIn("\n- 공개매수", tentative_text)
+        self.assertIn("\n- 공개매수", confirmed_text)
+        self.assertIn("SK, SK시그넷", confirmed_text)
 
     def test_real_process_milestone_wins_over_outlook_words(self) -> None:
         binding_bid = _classified(
@@ -122,11 +126,11 @@ class RumorInformationPolicyTest(unittest.TestCase):
             with self.subTest(title=item.item.title):
                 self.assertNotEqual(item.deal_status, STATUS_RUMOR)
                 self.assertNotIn(
-                    "[관측]",
+                    "\n- 관측",
                     render_telegram(_briefing([item])),
                 )
-        self.assertIn("[본입찰]", render_telegram(_briefing([binding_bid])))
-        self.assertIn("[매각 추진]", render_telegram(_briefing([sale_process])))
+        self.assertIn("\n- 본입찰", render_telegram(_briefing([binding_bid])))
+        self.assertIn("\n- 매각 추진", render_telegram(_briefing([sale_process])))
 
     def test_tentative_process_milestones_are_observations(self) -> None:
         cases = [
@@ -143,7 +147,7 @@ class RumorInformationPolicyTest(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertEqual(item.deal_status, STATUS_RUMOR)
                 text = render_telegram(_briefing([item]))
-                self.assertIn("[관측]", text)
+                self.assertIn("\n- 관측", text)
                 self.assertIn(context, text)
 
     def test_conditional_merger_review_is_regulatory_observation(self) -> None:
@@ -155,8 +159,9 @@ class RumorInformationPolicyTest(unittest.TestCase):
 
         self.assertTrue(is_relevant(item.item, item))
         text = render_telegram(_briefing([item]))
-        self.assertIn("[규제 관측] 한국앤컴퍼니", text)
-        self.assertNotIn("[기업결합 승인] 한국앤컴퍼니", text)
+        self.assertIn("\n- 규제 관측", text)
+        self.assertIn("한국앤컴퍼니", text)
+        self.assertNotIn("\n- 기업결합 승인", text)
 
     def test_regulatory_outcome_and_observation_wording_are_scoped(self) -> None:
         confirmed_cases = [
@@ -188,8 +193,8 @@ class RumorInformationPolicyTest(unittest.TestCase):
             item = _classified(title, offset)
             with self.subTest(title=title):
                 text = render_telegram(_briefing([item]))
-                self.assertIn(f"[{label}]", text)
-                self.assertNotIn("[규제 관측]", text)
+                self.assertIn(f"\n- {label}", text)
+                self.assertNotIn("\n- 규제 관측", text)
 
         observed_titles = [
             "한국앤컴퍼니-롯데렌탈 기업결합 승인 유력",
@@ -213,9 +218,9 @@ class RumorInformationPolicyTest(unittest.TestCase):
             item = _classified(title, offset)
             with self.subTest(title=title):
                 text = render_telegram(_briefing([item]))
-                self.assertIn("[규제 관측]", text)
-                self.assertNotIn("[기업결합 승인]", text)
-                self.assertNotIn("[기업결합 불허]", text)
+                self.assertIn("\n- 규제 관측", text)
+                self.assertNotIn("\n- 기업결합 승인", text)
+                self.assertNotIn("\n- 기업결합 불허", text)
 
 
 class KioxiaRumorIdentityTest(unittest.TestCase):

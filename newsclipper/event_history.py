@@ -36,6 +36,7 @@ from newsclipper.issues import (
     funding_headline_rounds,
     issue_key,
     regulatory_asset_cluster_key,
+    union_merger_event_key,
 )
 from newsclipper.models import Briefing, ClassifiedItem, NewsItem
 from newsclipper.sources.dart import dart_event_family_keys
@@ -117,6 +118,9 @@ MNA_PROCESS_PHASE_RANK = {
 # observed, record_sent_events carries the original first/last-sent history
 # forward without making the old parser output authoritative again.
 LEGACY_EVENT_IDS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
+    "event:ownership-transfer:케이조선": (
+        "event:alias:태광산업케이조선|failed-deal",
+    ),
     "event:alias:삼성sdi삼성디스플레이지분매각|acquisition": (
         # Aug. 26 delivered the same transaction under the shorthand target
         # ``삼디플``.  Preserve that receipt baseline after the reports are
@@ -796,7 +800,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             facts.update(_policy_status_facts(item.title))
         if is_fund_closing_context(item.title):
             facts.update(_fund_size_facts(item.title))
-        if not is_funding_event:
+        if not is_funding_event and classified.deal_status != "rumor":
             if item.origin == "dart":
                 facts.update(_price_facts(transaction_evidence_source))
             else:
@@ -829,7 +833,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
                     transaction_evidence_text,
                 )
             )
-        if is_funding_event and not amount_review.get("suppress_amount"):
+        if is_funding_event and classified.event_type != "minority_equity" and not amount_review.get("suppress_amount"):
             # Round identity deliberately stays stable when a raise grows.
             # Keep the announced amount as a material fact so, for example,
             # a Series B increase from 70억 to 120억 is still surfaced.
@@ -1547,12 +1551,30 @@ def _matching_previous_entries(
             allow_broad_fallback=allow_broad_family_fallback,
         )
     )
-    return [
-        entry
-        for matching_id in sorted(matching_ids)
-        if isinstance((entry := events.get(matching_id)), dict)
-        and _entry_is_recent(entry, current_time)
-    ]
+    entries: list[dict[str, Any]] = []
+    for matching_id in sorted(matching_ids):
+        entry = events.get(matching_id)
+        if not isinstance(entry, dict) or not _entry_is_recent(entry, current_time):
+            continue
+        if (
+            event_id == "event:ownership-transfer:케이조선"
+            and matching_id == "event:alias:태광산업케이조선|failed-deal"
+            and isinstance(exact, dict)
+            and exact.get("last_sent") and entry.get("last_sent")
+            and _parse_ledger_timestamp(exact["last_sent"]) > _parse_ledger_timestamp(entry["last_sent"])
+            and "status:process-restart" in exact.get("facts", [])
+            and not {"status:failed", "status:completed"}.intersection(exact.get("facts", []))
+        ):
+            # Keep historical provenance and commercial facts, but do not
+            # resurrect the old bidder's terminal phase after a later target
+            # restart has already been delivered. Work on a copy; never edit
+            # the operational ledger during history evaluation.
+            entry = dict(entry)
+            for field in ("facts", "observed_facts"):
+                if field in entry:
+                    entry[field] = [value for value in entry[field] if value not in {"status:failed", "status:completed"}]
+        entries.append(entry)
+    return entries
 
 
 def _current_event_provenance(
@@ -2180,6 +2202,8 @@ def _is_trusted_editorial_event_id(
     cluster: IssueCluster,
     semantic_id: str,
 ) -> bool:
+    if semantic_id.startswith("reaction:"):
+        return all(union_merger_event_key(item) == semantic_id for item in cluster.items)
     if semantic_id.startswith("governance-analysis:"):
         parts = semantic_id.rsplit(":", 1)
         return (
@@ -2353,6 +2377,9 @@ def _conservative_funding_event_id(cluster: IssueCluster, semantic_id: str) -> s
     has_explicit_funding_action = False
     has_material_funding_context = False
     for classified in cluster.items:
+        if classified.event_type == "minority_equity":
+            # Investor contribution is not the investee's total round size.
+            continue
         title = classified.item.title
         item_rounds = {"round:" + value for value in funding_headline_rounds(classified)} or _round_facts(title)
         explicit_action = bool(FUNDING_ACTION_RE.search(title))
@@ -3193,6 +3220,12 @@ def _material_additions(current: set[str], previous: set[str]) -> set[str]:
             continue
         if fact == "stage:ongoing" and legacy_denial_correction:
             continue
+        if fact == "stage:ongoing" and not process_restarted and previous and all(
+            value.startswith("control:") or value == "status:observed" for value in previous
+        ):
+            # Early ledgers sometimes recorded only the ownership effect.
+            # Re-extracting a generic ongoing label proves no new milestone.
+            continue
         material.add(fact)
     return material
 
@@ -3869,6 +3902,10 @@ def _leading_counterparty(title: str, ownership_subject: str) -> str:
     if not match:
         return ""
     party = _normalize_material_text(match.group("party"))
+    # A descriptive headline lead naming the target is not a new bidder:
+    # '50년 주방가구 에넥스', '태광 빠진 넥스플렉스', etc.
+    if party.endswith(_normalize_material_text(ownership_subject)):
+        return ""
     if re.search(
         r"(?:\d+(?:조|억|만)?원(?:에)?|공개매수(?:한|해|를)|"
         r"인수(?:한|해|를)|매각(?:한|해|을)|투자(?:한|해|를))",
@@ -3887,6 +3924,7 @@ def _leading_counterparty(title: str, ownership_subject: str) -> str:
         "",
         party,
     )
+    party = re.sub(r"(?:대표이사|회장|대표|사장|의장)$", "", party)
     if not party or party == ownership_subject:
         return ""
     if party in {"단독", "속보", "뉴스", "공시"} or re.fullmatch(r"\d+(?:조|억|만)?원(?:에)?", party):

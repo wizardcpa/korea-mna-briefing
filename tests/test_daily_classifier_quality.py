@@ -564,11 +564,11 @@ class DailyClassifierQualityTest(unittest.TestCase):
             )
         )
 
-        self.assertIn("[정정 공시]", text)
-        self.assertIn("[보완 요구]", text)
-        self.assertIn("[매각 검토]", text)
-        self.assertIn("[인수설 부인]", text)
-        self.assertIn("[소송 판결]", text)
+        self.assertIn("\n- 정정 공시", text)
+        self.assertIn("\n- 보완 요구", text)
+        self.assertIn("\n- 매각 검토", text)
+        self.assertIn("\n- 인수설 부인", text)
+        self.assertIn("\n- 소송 판결", text)
 
 
 if __name__ == "__main__":

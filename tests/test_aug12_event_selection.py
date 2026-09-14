@@ -348,7 +348,7 @@ class August12EventSelectionTest(unittest.TestCase):
                 deal_status="signed",
                 stage="확정 딜/공시",
             )
-            for i in range(1, 15)
+            for i in range(1, 41)
         ]
         roundup = _item(
             "보험사 M&A 판 커졌다…KDB·예별·롯데 다음 타자는",
@@ -370,7 +370,7 @@ class August12EventSelectionTest(unittest.TestCase):
             )
         )
 
-        self.assertEqual(len(selected), 14)
+        self.assertEqual(len(selected), 40)
         self.assertNotIn(history_event_id(clusters[-1]), selected)
 
     def test_attachment_correction_without_visible_delta_is_suppressed(self) -> None:

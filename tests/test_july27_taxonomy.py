@@ -629,12 +629,12 @@ class July27GeographyAndDedupeTest(unittest.TestCase):
         html = render_html(briefing)
         payload = json.loads(render_json(briefing))
 
-        self.assertIn("[한국 연계 크로스보더]", telegram)
-        self.assertIn(f"## {section}", markdown)
-        self.assertIn("<h2>M&amp;A · 지역 확인 필요</h2>", html)
+        self.assertIn("[M&amp;A·기업재편]", telegram)
+        self.assertIn("## M&A·기업재편", markdown)
+        self.assertIn("<h2>M&amp;A·기업재편</h2>", html)
         self.assertEqual(payload["events"][0]["display_section"], section)
         self.assertEqual(payload["events"][0]["geography"], "unknown")
-        self.assertIn("크로스보더", telegram)
+        self.assertNotIn("크로스보더", telegram)
         self.assertNotIn("- 해외 |", telegram)
 
         top_briefing = Briefing(
@@ -647,11 +647,11 @@ class July27GeographyAndDedupeTest(unittest.TestCase):
         top_markdown = render_markdown(top_briefing)
         top_html = render_html(top_briefing)
 
-        self.assertIn("크로스보더", top_telegram)
+        self.assertNotIn("크로스보더", top_telegram)
         self.assertNotIn("- 해외 |", top_telegram)
-        self.assertIn(f"- 표시 섹션: {section}", top_markdown)
+        self.assertIn("- 표시 섹션: M&A·기업재편", top_markdown)
         self.assertIn(
-            '<span class="tag">M&amp;A · 지역 확인 필요</span>',
+            '<span class="tag">M&amp;A·기업재편</span>',
             top_html,
         )
         self.assertNotIn('<span class="tag">크로스보더</span>', top_html)
@@ -706,8 +706,8 @@ class July27RenderingSafetyTest(unittest.TestCase):
         markdown = render_markdown(briefing)
         html = render_html(briefing)
 
-        self.assertIn("IPO·자본시장", markdown)
-        self.assertIn("IPO·자본시장", html)
+        self.assertIn("스타트업·IPO", markdown)
+        self.assertIn("스타트업·IPO", html)
         self.assertNotIn("VC/스타트업 투자", markdown)
         self.assertNotIn("VC/스타트업 투자", html)
 
@@ -827,7 +827,7 @@ class July27DeliveryHistoryTest(unittest.TestCase):
 
         text = render_telegram(briefing)
 
-        self.assertIn("[업데이트", text)
+        self.assertNotIn("[업데이트", text)
         self.assertIn("중요 후속", text)
         self.assertIn("기업결합 승인", text)
         self.assertNotIn("유사 보도 1건", text)

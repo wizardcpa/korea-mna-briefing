@@ -81,7 +81,7 @@ class August31BriefingReliabilityTest(unittest.TestCase):
         self.assertEqual(classified.event_type, "mna")
         self.assertEqual(classified.geography, "domestic")
 
-    def test_unknown_mna_reaches_quality_review_instead_of_silent_drop(self) -> None:
+    def test_named_mna_survives_missing_country_with_field_review(self) -> None:
         cluster = _cluster(
             "알파PE, 베타테크 경영권 인수 추진",
             url="https://example.co.kr/2026/08/31/alpha-beta",
@@ -91,7 +91,7 @@ class August31BriefingReliabilityTest(unittest.TestCase):
         )
         event_id = "event:deal:알파pe|베타테크|acquisition"
 
-        self.assertEqual(filter_telegram_delivery_clusters([cluster]), [])
+        self.assertEqual(filter_telegram_delivery_clusters([cluster]), [cluster])
         self.assertEqual(
             filter_telegram_delivery_clusters(
                 [cluster],
@@ -105,10 +105,14 @@ class August31BriefingReliabilityTest(unittest.TestCase):
                 selected_event_ids=[event_id],
             )
 
-        self.assertEqual(result.public_event_ids, [])
+        self.assertEqual(result.public_event_ids, [event_id])
+        self.assertEqual(result.review_entries, [])
+        self.assertEqual(cluster.representative.geography, "unknown")
+        self.assertEqual(result.field_reviews[0]["field"], "geography")
+        self.assertEqual(result.field_reviews[0]["disposition"], "omit_geography_label")
         self.assertIn(
             "unresolved_transaction_geography",
-            result.review_entries[0].reason_codes,
+            result.field_reviews[0]["reason_codes"],
         )
 
     def test_s_and_i_macquarie_crossborder_roles_are_publishable(self) -> None:
