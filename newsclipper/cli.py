@@ -65,6 +65,9 @@ def main() -> int:
         if comparison_event_ledger_path.resolve() == event_ledger_path.resolve():
             raise ValueError("--comparison-event-ledger must be separate from the delivery ledger.")
         load_event_ledger(comparison_event_ledger_path)
+        # Generation reads the separate baseline, so validate the eventual
+        # recording destination before any message can be sent as well.
+        load_event_ledger(event_ledger_path)
     briefing, outputs = run_pipeline(
         mode=args.mode,
         out_dir=out_dir,

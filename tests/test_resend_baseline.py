@@ -106,6 +106,14 @@ class ResendBaselineTest(unittest.TestCase):
             self.invoke("--comparison-event-ledger", str(self.baseline), mode="sample")
         self.pipeline.assert_not_called()
 
+    def test_invalid_recording_ledger_fails_before_generation_or_send(self):
+        self.current.write_text("not a valid ledger", encoding="utf-8")
+        with self.assertRaises(EventLedgerError):
+            self.invoke("--comparison-event-ledger", str(self.baseline), "--send-telegram")
+        self.pipeline.assert_not_called()
+        self.sender.assert_not_called()
+        self.record.assert_not_called()
+
     def test_comparison_requires_operational_history(self):
         with self.assertRaisesRegex(ValueError, "enabled --event-ledger"):
             self.invoke("--comparison-event-ledger", str(self.baseline), event_ledger="")
