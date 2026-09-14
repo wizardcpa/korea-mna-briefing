@@ -530,7 +530,18 @@ def _cluster_reason_codes(
     if (
         is_mna
         and event_id.startswith("event:article:")
-        and _claimed_transaction(cluster)
+        and (
+            _claimed_transaction(cluster)
+            or (
+                effective_story_role(primary) in {ROLE_TRANSACTION, ROLE_STATUS_UPDATE}
+                and not any(
+                    len(party := _normalize_token(value)) >= 2
+                    and party in _normalize_token(_cluster_title_text(cluster))
+                    for value in evidence.get("validated_parties", [])
+                    if not _is_invalid_party(value)
+                )
+            )
+        )
         and not _has_authoritative_dart_transaction_evidence(cluster, facts)
     ):
         reasons.add("article_fallback_transaction_identity")
