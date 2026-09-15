@@ -1,0 +1,153 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-09-16:35033691005",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-09-16",
+  "generated_at": "2026-09-15T23:13:01.136242+00:00",
+  "sent_at": "2026-09-15T23:13:38+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "35033691005",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "d5eb1be9b944bdaea4947a26ce6538937bcdf043",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/35033691005"
+  },
+  "artifact": {
+    "name": "ma-briefing-35033691005",
+    "telegram_path": "2026-09-16/telegram.txt",
+    "briefing_json_path": "2026-09-16/briefing.json"
+  },
+  "source_message": {
+    "sha256": "ca29c2a2c9c915b66a25bd33e11cb525d9a1d23503ca2250daeeacbebc7154c8",
+    "utf8_bytes": 4271,
+    "visible_utf16_length": 985
+  },
+  "briefing": {
+    "card_count": 20,
+    "event_ids": [
+      "event:ownership-transfer:굿리치",
+      "event:ownership-transfer:케이뱅크",
+      "event:ownership-transfer:삼성전자",
+      "event:ownership-transfer:동아지질",
+      "event:ownership-transfer:갤러리아타임월드",
+      "event:deal:그래피|확보해|acquisition",
+      "event:ownership-transfer:거래업체",
+      "event:ownership-transfer:오르자",
+      "event:ownership-transfer:딜러",
+      "event:ownership-transfer:레오팔레스21",
+      "event:deal:mbk파트너스|임대주택업체|acquisition",
+      "event:deal:금호에이치티|화일약품|acquisition",
+      "event:deal:교보라이프플래닛생명보험|교보생명보험|merger",
+      "event:article:e2d483fbbbeb1b9098a7626e",
+      "event:deal:제주항공|퍼시픽제3호일반사모부동산투자유|acquisition",
+      "event:deal:오성첨단소재주외1인|화일약품|acquisition",
+      "event:funding:삼성전자:round:series-a",
+      "event:capital-market:동원파츠:ipo",
+      "event:funding:코로로직:round:seed",
+      "event:governance:털고:succession:홍명하"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:굿리치": [
+        "party:jc파트너스",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:ownership-transfer:케이뱅크": [
+        "party:우리은행"
+      ],
+      "event:ownership-transfer:삼성전자": [
+        "price:3조원"
+      ],
+      "event:ownership-transfer:동아지질": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:갤러리아타임월드": [
+        "party:한화갤러리아"
+      ],
+      "event:deal:그래피|확보해|acquisition": [
+        "control:control_transfer",
+        "price:491억원",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:ownership-transfer:거래업체": [
+        "party:스택btc",
+        "price:1600만달러"
+      ],
+      "event:ownership-transfer:오르자": [
+        "party:도시바"
+      ],
+      "event:ownership-transfer:딜러": [
+        "party:스택btc"
+      ],
+      "event:ownership-transfer:레오팔레스21": [
+        "party:mbk",
+        "price:2.3조원",
+        "status:tender-offer"
+      ],
+      "event:deal:mbk파트너스|임대주택업체|acquisition": [
+        "price:3조원"
+      ],
+      "event:deal:금호에이치티|화일약품|acquisition": [
+        "filing:share-disposal",
+        "party:금호에이치티",
+        "party:화일약품"
+      ],
+      "event:deal:교보라이프플래닛생명보험|교보생명보험|merger": [
+        "filing:merger-decision",
+        "party:교보라이프플래닛생명보험",
+        "party:교보생명보험"
+      ],
+      "event:article:e2d483fbbbeb1b9098a7626e": [
+        "filing:share-acquisition",
+        "party:원텍"
+      ],
+      "event:deal:제주항공|퍼시픽제3호일반사모부동산투자유|acquisition": [
+        "filing:share-disposal",
+        "party:제주항공"
+      ],
+      "event:deal:오성첨단소재주외1인|화일약품|acquisition": [
+        "control:control_transfer",
+        "filing:share-transfer-contract",
+        "party:화일약품",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:funding:삼성전자:round:series-a": [
+        "round:series-a",
+        "status:observed"
+      ],
+      "event:capital-market:동원파츠:ipo": [
+        "status:ipo-approved"
+      ],
+      "event:funding:코로로직:round:seed": [
+        "round:seed"
+      ],
+      "event:governance:털고:succession:홍명하": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 166,
+        "telegram_sent_at": "2026-09-15T23:13:38+00:00",
+        "sha256": "ca29c2a2c9c915b66a25bd33e11cb525d9a1d23503ca2250daeeacbebc7154c8",
+        "utf8_bytes": 4271,
+        "visible_utf16_length": 985,
+        "text": "M&amp;A 브리핑 · 2026.09.16 08:10 기준\n\n<b>[M&amp;A·기업재편]</b>\n1. <a href=\"https://www.hankyung.com/article/202609156723r\">JC파트너스, 굿리치 지분 매각 완료… 4년 반 만에 엑시트</a>\n- 거래 종결\n\n2. <a href=\"https://news.einfomax.co.kr/news/articleView.html?idxno=4434858\">우리은행, 케이뱅크 지분 매각시 기업대출 1.3조 여력…처분 시기는</a>\n\n3. <a href=\"https://www.safetimes.co.kr/news/articleView.html?idxno=245717\">삼성전자 주주환원의 역설 … 금융계열사 3조 지분 매각</a>\n\n4. <a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202609150846041920105036\">'40년 인연' GS건설, 동아지질 인수 추진</a>\n- 유사 보도 1건 | <a href=\"https://www.mk.co.kr/article/12153507\">기사 1</a>\n\n5. <a href=\"http://www.newsprime.co.kr/news/article.html?no=747792\">한화갤러리아, 타임월드 지분 매각 검토설…\"정해진 바 없다\"</a>\n\n6. <a href=\"https://www.edaily.co.kr/News/Read?newsId=05654726645580448&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">그래피, 491억에 레이 품었다…지분 26% 확보해 경영권 인수</a>\n- 거래 종결\n\n7. <a href=\"https://www.tokenpost.kr/news/breaking/408277\">스택BTC, 최대 1600만달러에 금 거래업체 인수 추진</a>\n\n8. <a href=\"https://www.sedaily.com/article/20091324?ref=naver\">도시바, 키옥시아 주가 오르자 지분 일부 매각…3.6조 원 확보</a>\n\n9. <a href=\"https://www.tokenpost.kr/news/breaking/408444\">스택 BTC, 최대 1200만 파운드에 귀금속 딜러 인수 추진</a>\n\n10. <a href=\"https://www.sedaily.com/article/20091116?ref=naver\">MBK, 日 레오팔레스21 공개매수 참여…최대 2.3조 규모[시그널]</a>\n- 유사 보도 5건 | <a href=\"https://www.yna.co.kr/view/AKR20260915094000008?input=1195m\">기사 1</a> · <a href=\"https://view.asiae.co.kr/article/2026091518072902921\">기사 2</a> · <a href=\"https://biz.sbs.co.kr/article_hub/20000334730?division=NAVER\">기사 3</a>\n\n11. <a href=\"https://www.sisajournal.com/news/articleView.html?idxno=387272\">MBK, 잇단 日 기업 쇼핑…3조원대 임대주택업체 인수 나서</a>\n\n<b>[스타트업·IPO]</b>\n1. <a href=\"https://thetracker.co.kr/View.aspx?No=4228896\">삼성전자 투자 유치…투자 규모 확인 필요</a>\n- 시리즈 A\n- 유사 보도 1건 | <a href=\"https://www.tokenpost.kr/news/breaking/408318\">기사 1</a>\n\n2. <a href=\"https://www.newsis.com/view/NISX20260915_0003789457\">동원파츠, 코스닥 상장예비심사 승인</a>\n- 유사 보도 2건 | <a href=\"https://www.newspim.com/news/view/20260915000207\">기사 1</a> · <a href=\"https://www.edaily.co.kr/News/Read?newsId=02630566645580448&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">기사 2</a>\n\n3. <a href=\"https://www.mt.co.kr/future/2026/09/15/2026091509312712849\">심혈관 시술 방사선 노출 AI로 줄인다…코로로직, 시드 투자유치</a>\n\n추가 3건은 분량 제한으로 전체 후보 목록에 보관했습니다.\n\n<b>[지배구조·승계·제도]</b>\n1. <a href=\"https://www.bloter.net/news/articleView.html?idxno=673667\">[어바웃 G] 클리오 오너 2세 홍명하, 증여세 털고 지분 확대</a>\n\n<b>[주요 공시]</b>\n1. <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915800672\">금호에이치티 - 타법인주식및출자증권처분결정</a>\n- 관련 회사: 화일약품\n\n2. <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915000423\">교보생명보험 - 주요사항보고서(회사합병결정)</a>\n- 관련 회사: 교보라이프플래닛생명보험\n\n3. <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915900482\">원텍 - 타법인주식및출자증권취득결정</a>\n\n4. <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915800786\">제주항공 - 타법인주식및출자증권처분결정</a>\n\n5. <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915900712\">화일약품 - 최대주주변경을수반하는주식양수도계약체결</a>\n\n추가 2건은 분량 제한으로 전체 후보 목록에 보관했습니다.\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
