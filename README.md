@@ -97,6 +97,18 @@ $env:DART_API_KEY="..."
 
 `collection_input.json`은 향후 오류 재현을 위해 파서 적용 전 기사 제목·공개 검색 스니펫·메타데이터를 보관하는 내부 입력 자료입니다. 공개 브리핑에는 원문 스니펫을 그대로 노출하지 않습니다. 2026년 9월 14일 이전 자료는 원천 스니펫 전체가 없으므로, 해당 날짜의 제목 회귀자료를 완전한 원천 수집 재생으로 해석하면 안 됩니다.
 
+동일 사건 검증은 생성된 ID의 유일성만으로 판단하지 않습니다. 9월 15일 회귀자료는 타임월드 법인명·축약명, YTN 감사와 반응 보도, 인수금융 기사에서 바뀐 참여자 순서를 같은 거래로 묶는지 확인합니다. 같은 회사의 별도 부동산 매각, 다른 회사의 감사 사건과 실제 새 계약·무산은 구분해야 합니다. 과거 시점과 계약 파기 요구는 현재 거래단계가 아니며, 투자유치 코칭·캠프는 실제 자금조달과 구분합니다. 서로 다른 역할의 금액 때문에 보류된 거래는 금액 없는 대표제목과 별도 절차 근거가 있을 때 금액을 생략하고 표시하며, 그 금액은 발송 사실에도 넣지 않습니다.
+
+예정된 종결일은 기사 발행일과 대조하며, 미래의 거래 종결을 완료로 기록하지 않습니다. 기존 본계약 보도 이후 실제 컨소시엄 참가자가 합류했다면 그 참가자와 합류를 명시한 제목을 새 정보의 근거로 사용합니다. 위메이드 회귀자료는 서로 다른 검색어에서 수집한 원본 관측 261개를 그대로 재생해 금액 보류, 미래 종결, 참가자 합류와 최종 표시를 함께 검증합니다.
+
+저장된 원천 입력의 전체 재생은 `scripts/replay_saved_collection.py`로 실행합니다. 네트워크와 발송 함수를 차단하고 원본 입력·운영 원장·영수증의 해시가 유지되는지 검사합니다. `--repeat`는 보고서 폴더의 복사 원장에만 발송을 모의 기록한 뒤 동일 입력이 다시 표시되지 않는지 확인합니다. `--expectations`는 생성 ID와 독립적인 편집 정답군을 검사합니다.
+
+```powershell
+python scripts/replay_saved_collection.py --input <archive>/collection_input.json --briefing <archive>/briefing.json --ledger <pre-delivery-ledger.json> --out <separate-report-directory> --repeat --expectations tests/fixtures/sep15_editorial_expectations.json
+```
+
+잘못 저장된 사건 비교 이력은 `.briefing-state/corrections/`의 검토된 교정 계획으로 한정해 고칩니다. 원래 발송 영수증은 수정하지 않습니다. 이미 수집한 기사를 다시 해석한 사실은 `reviewed_comparison_facts`에 비교용으로만 보존하며, 실제 발송 사실로 승격하지 않습니다. 출처로 확인한 이전 사건 ID는 `reviewed_history_aliases`로 한 원장 항목에 연결하고 자동 추출 결과로 이 목록을 확장하지 않습니다. `python -m newsclipper.repair_event_ledger --ledger <ledger.json> --plan <correction.json> --evidence-root .`는 기본적으로 검증만 하며, `--apply`를 명시해야 적용합니다. 근거 파일 해시와 각 항목의 교정 전 내용이 일치해야 하고, 다른 기사·새 관측을 덮어쓰거나 새 발송 시각을 만들 수 없습니다.
+
 제목 복원은 수집 원본 보관 후 분류 전에 수행합니다. 같은 기사 URL의 완전한 수집 제목을 먼저 사용하고, 라이브 모드에서만 공개 원문을 최대 40회·40초 범위에서 조회합니다. 다른 기사로 이동하거나 원제목과 맞지 않는 후보는 채택하지 않습니다. `collection_audit.json`의 `title_recovery`에는 원제목·복원 제목·근거 URL·출처 필드를 보관하고 `source_statuses.title_recovery`에는 성공·실패·예산 초과 건수를 기록합니다. 조회가 실패한 기사를 누락시키거나 제목의 뒷부분을 추측해 작성하지 않습니다.
 
 성공한 텔레그램 발송은 `.delivery-receipts/YYYY-MM-DD/RUN_ID.json`에도 영수증으로 보존합니다. 영수증에는 실제 전송된 메시지 조각의 순서·전문·해시, Telegram 메시지 ID, 실행 정보와 발송 사건 ID가 들어가며 토큰과 비공개 채팅 ID는 저장하지 않습니다. 에이전트는 `.delivery-receipts/latest.json`의 `receipt_path`를 따라가 `delivery.messages`를 순서대로 읽을 수 있습니다. 상세 규약은 [`docs/delivery-receipt-schema.md`](docs/delivery-receipt-schema.md)에 정리했습니다.

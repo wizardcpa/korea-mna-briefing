@@ -67,6 +67,9 @@ from newsclipper.taxonomy import (
     ROLE_REGULATORY,
     ROLE_ROUNDUP,
     current_event_evidence_text,
+    current_transaction_clause,
+    is_future_transaction_completion,
+    current_consortium_participants,
     effective_event_type,
     effective_geography,
     effective_story_role,
@@ -1179,7 +1182,9 @@ def _cluster_transaction_amount(
     cluster: IssueCluster,
     primary: ClassifiedItem,
 ) -> str:
-    if funding_amount_review(cluster).get("suppress_amount"):
+    if funding_amount_review(cluster).get("suppress_amount") or any(
+        item.item.metadata.get("_publication_amount") == "omit" for item in cluster.items
+    ):
         return ""
     primary_amount = _transaction_amount(primary)
     amounts = [
@@ -1286,6 +1291,10 @@ def _telegram_material_update_extra(
     desired_delta = set(material_fact_delta or ())
     if not desired_delta:
         return None
+    omit_amount = any(
+        item.item.metadata.get("_publication_amount") == "omit"
+        for item in [primary, *extras]
+    )
     primary_facts = _telegram_visible_item_facts(primary)
     desired = desired_delta.difference(primary_facts)
     primary_prices = {
@@ -1316,6 +1325,13 @@ def _telegram_material_update_extra(
         ]
     ] = []
     for extra in extras:
+        if omit_amount and (
+            list(iter_korean_won_amounts(extra.item.title))
+            or re.search(r"\$\s*\d|\d[\d,.]*\s*(?:억|만)?\s*(?:달러|usd|eur|유로)", extra.item.title, re.IGNORECASE)
+        ):
+            # Retain its numbered link, without repeating a conflicting amount
+            # in the important-update title.
+            continue
         extra_facts = _telegram_link_title_facts(extra)
         for _label, visible_facts in _telegram_supplement_entries(extra):
             extra_facts.update(visible_facts)
@@ -1323,7 +1339,11 @@ def _telegram_material_update_extra(
         # a changed transaction. A follow-up needs a visible concrete fact.
         extra_facts = {
             fact for fact in extra_facts
-            if fact.startswith(("status:", "round:", "price:", "amount:", "fund-size:", "policy-status:"))
+            if (fact.startswith(("status:", "round:", "price:", "amount:", "fund-size:", "policy-status:"))
+                or fact in {
+                    "party:" + re.sub(r"[^가-힣a-z0-9]+", "", (canonical_company_name(party) or party).lower())
+                    for party in current_consortium_participants(extra.item.title)
+                })
             and fact != "status:observed"
         }
         meaningful = extra_facts.intersection(desired)
@@ -1402,6 +1422,8 @@ def _telegram_delivered_facts(
         reverse=True,
     )[:filing_limit]:
         delivered.update(_telegram_link_title_facts(filing))
+    if any(item.item.metadata.get("_publication_amount") == "omit" for item in cluster.items):
+        delivered = {fact for fact in delivered if not fact.startswith(("amount:", "price:", "deal-field:transaction-value:"))}
     return delivered
 
 
@@ -1527,6 +1549,13 @@ def _telegram_title_facts(item: ClassifiedItem, title: str) -> set[str]:
         tags=[],
     )
     facts = material_event_facts([visible_item])
+    if is_future_transaction_completion(item.item):
+        # The source snippet can disambiguate a truncated closing headline.
+        # Removing that snippet for visible-fact extraction must not reinstate
+        # a completion already contradicted by the article's current evidence.
+        facts.discard("status:completed")
+        if "status:contract" not in facts:
+            facts.discard("stage:confirmed")
     if facts.intersection({"status:contract", "status:completed"}):
         facts.add("stage:confirmed")
     elif facts.intersection({"status:preferred-bidder", "status:binding-bid", "status:preliminary-bid", "status:due-diligence", "status:process-restart"}):
@@ -1841,6 +1870,11 @@ def _telegram_filing_label(item: ClassifiedItem) -> str:
                 return label + " · 완료"
             return label
     title = re.sub(r"^주요사항보고서\s*", "", title)
+    if item.item.metadata.get("_publication_amount") == "omit" and (
+        list(iter_korean_won_amounts(title))
+        or re.search(r"\$\s*\d|\d[\d,.]*\s*(?:억|만)?\s*(?:달러|usd|eur|유로)", title, re.IGNORECASE)
+    ):
+        return "거래 관련 공시"
     return title
 
 
@@ -1859,6 +1893,8 @@ def _briefing_delivery_clusters(briefing: Briefing) -> list[IssueCluster]:
 def _visible_telegram_clusters(
     briefing: Briefing,
     clusters: list[IssueCluster],
+    *,
+    exclusions: list[dict[str, str]] | None = None,
 ) -> list[IssueCluster]:
     """Return only new/updated events and coalesce identical event IDs.
 
@@ -1872,6 +1908,14 @@ def _visible_telegram_clusters(
         return eligible_clusters
 
     visible_ids = set(briefing.display_event_ids)
+    if exclusions is not None:
+        eligible_ids = {history_event_id(cluster) for cluster in eligible_clusters}
+        exclusions.extend(
+            {"event_id": history_event_id(cluster), "title": cluster.representative.item.title,
+             "public_section": _telegram_public_section(cluster), "reason": "publication_eligibility"}
+            for cluster in clusters
+            if history_event_id(cluster) in visible_ids - eligible_ids
+        )
     grouped: dict[str, list[ClassifiedItem]] = {}
     order: list[str] = []
     for cluster in eligible_clusters:
@@ -1894,6 +1938,12 @@ def _visible_telegram_clusters(
             items=members,
         )
         if not _updated_cluster_exposes_material_delta(briefing, cluster):
+            if exclusions is not None:
+                exclusions.append({
+                    "event_id": event_id, "title": representative.item.title,
+                    "public_section": _telegram_public_section(cluster),
+                    "reason": "no_visible_material_delta",
+                })
             continue
         result.append(cluster)
     return result
@@ -2178,6 +2228,8 @@ def _valid_dart_party_name(value: object) -> str:
 def _select_telegram_clusters(
     briefing: Briefing,
     all_clusters: list[IssueCluster],
+    *,
+    exclusions: list[dict[str, str]] | None = None,
 ) -> tuple[list[IssueCluster], list[IssueCluster], dict[str, int]]:
     """Return exactly the clusters that the Telegram renderer will display."""
 
@@ -2186,6 +2238,13 @@ def _select_telegram_clusters(
         for cluster in all_clusters
         if not _is_low_value_dart_correction(briefing, cluster)
     ]
+    if exclusions is not None:
+        selectable_ids = {id(cluster) for cluster in selectable_clusters}
+        exclusions.extend(
+            {"event_id": history_event_id(cluster), "title": cluster.representative.item.title,
+             "public_section": _telegram_public_section(cluster), "reason": "low_value_dart_correction"}
+            for cluster in all_clusters if id(cluster) not in selectable_ids
+        )
     # Highlights no longer reserve slots or repeat titles above the body.
     # Keep the return shape for old callers while selecting every card once.
     top_clusters: list[IssueCluster] = []
@@ -2232,6 +2291,15 @@ def _select_telegram_clusters(
         remaining -= len(visible)
         if remaining <= 0:
             remaining = 0
+    if exclusions is not None:
+        selected_ids = {id(cluster) for cluster in selected}
+        section_approved_ids = {id(cluster) for values in capped.values() for cluster in values}
+        exclusions.extend(
+            {"event_id": history_event_id(cluster), "title": cluster.representative.item.title,
+             "public_section": _telegram_public_section(cluster),
+             "reason": "total_cap" if id(cluster) in section_approved_ids else "section_cap"}
+            for cluster in selectable_clusters if id(cluster) not in selected_ids
+        )
     return selected, top_clusters, omitted
 
 
@@ -2347,8 +2415,9 @@ def select_telegram_delivery_event_ids(
         event_statuses=dict(event_statuses or {}),
         event_fact_deltas=dict(event_fact_deltas or {}),
     )
-    visible = _visible_telegram_clusters(briefing, clusters)
-    selected, top, omitted = _select_telegram_clusters(briefing, visible)
+    exclusions: list[dict[str, str]] = []
+    visible = _visible_telegram_clusters(briefing, clusters, exclusions=exclusions)
+    selected, top, omitted = _select_telegram_clusters(briefing, visible, exclusions=exclusions)
     if selection_diagnostics is not None:
         selected_ids = {history_event_id(cluster) for cluster in selected}
         selection_diagnostics.update({
@@ -2357,11 +2426,8 @@ def select_telegram_delivery_event_ids(
             "selected_by_section": dict(Counter(_telegram_public_section(cluster) for cluster in selected)),
             "omitted_by_section": omitted,
             "highlight_event_ids": [history_event_id(cluster) for cluster in top],
-            "excluded_events": [
-                {"event_id": history_event_id(cluster), "title": _cluster_primary_item(cluster).item.title,
-                 "public_section": _telegram_public_section(cluster)}
-                for cluster in visible if history_event_id(cluster) not in selected_ids
-            ],
+            "excluded_events": exclusions,
+            "exclusion_reason_counts": dict(Counter(row["reason"] for row in exclusions)),
         })
     return list(
         dict.fromkeys(history_event_id(cluster) for cluster in selected)
@@ -3515,7 +3581,7 @@ def _is_funding_process_title(title: str) -> bool:
 
 
 def _transaction_amount(item: ClassifiedItem) -> str:
-    if item.deal_status == "rumor":
+    if item.deal_status == "rumor" or item.item.metadata.get("_publication_amount") == "omit":
         # The original headline retains the reported figure and uncertainty.
         return ""
     fund_amount = _fund_closing_amount(item)
@@ -3536,7 +3602,18 @@ def _transaction_amount(item: ClassifiedItem) -> str:
     ]
 
     title = str(item.item.title or "")
-    snippet = str(item.item.raw_snippet or "")
+    snippet = (
+        str(item.item.raw_snippet or "") if item.item.origin == "dart"
+        else current_event_evidence_text(item.item).removeprefix(item.item.title).strip()
+    )
+    candidates = item.item.metadata.get("company_candidates_by_source", {})
+    if not snippet and not candidates.get("snippet"):
+        # An omitted subject can still label a transaction price explicitly.
+        # Retain the assertion boundary without inventing a competing company.
+        snippet = " ".join(
+            current_transaction_clause(clause)
+            for clause in re.split(r"(?<=[.!?])\s+|[。|]", item.item.raw_snippet)
+        )
     sources = [("title", title)]
     if snippet.strip() and _normalize_amount_source(snippet) != _normalize_amount_source(title):
         sources.append(("snippet", snippet))

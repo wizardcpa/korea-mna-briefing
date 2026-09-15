@@ -1,0 +1,3968 @@
+{
+  "provenance": "Exact original query observations for reviewed Sep 15 event groups, including repeated URLs with different snippets. Group labels were assigned independently of generated event IDs.",
+  "source_sha256": "0088b24200afdea6f23a8bd8a2d8bd511b5d9734a4a9d8d16c40d66389bfc971",
+  "as_of": "2026-09-14T23:10:00.000213+00:00",
+  "lookback_hours": 24,
+  "items": [
+    {
+      "title": "감사원 “尹정부, YTN 지분 매각 과정에 부당 개입”",
+      "url": "https://www.donga.com/news/Politics/article/all/20260914/134668473/2",
+      "source": "donga.com",
+      "published_at": "2026-09-15T04:34:00+09:00",
+      "raw_snippet": "이에 강 전 차관은 한전KDN과 마사회 관계자를 집무실로 불러 지분을 전량 매각하도록 했다. 이에 따라 2023년 10월 시행된 YTN 지분 경쟁입찰에는 3개사만 참여했고 유진그룹의 특수목적회사 유진이엔티가 지분...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "회사 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/020/0003748128?sid=100",
+        "query_provenance": [
+          "회사 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "갤러리아 타임월드 매각설… 충청 유통지도 지각변동 예고",
+      "url": "https://www.ggilbo.com/news/articleView.html?idxno=1181698",
+      "source": "ggilbo.com",
+      "published_at": "2026-09-14T18:54:00+09:00",
+      "raw_snippet": "14일 지역 유통업계에 따르면 한화갤러리아의 종속회사인 한화갤러리아타임월드는 최근 대전 서구 둔산동에 위치한 타임월드점에 대한 매각 방안을 내부적으로 검토 중인 것으로 전해졌다. 실제로 한화갤러리아타임월드...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "회사 매각",
+        "naver_link": "https://www.ggilbo.com/news/articleView.html?idxno=1181698",
+        "query_provenance": [
+          "회사 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "SK스토아 인수 재신청한 라포랩스…연내 성사될까",
+      "url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=865198",
+      "source": "hansbiz.co.kr",
+      "published_at": "2026-09-15T07:14:00+09:00",
+      "raw_snippet": "2017년 12월 물적분할을 통해 별도 법인으로 설립됐으며 2019년 SK텔레콤이 지분 전량을 인수하면서 완전 자회사로 편입됐다. 이번 거래의 첫 관문은 변경승인이다. 방미통위는 변경승인 신청을 받은 뒤 원칙적으로 60일...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "http://www.hansbiz.co.kr/news/articleView.html?idxno=865198",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "“YTN 지분 통매각, 외압 있었다”…감사원, 방통위·산업부에 주의",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8663376&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-15T06:35:00+09:00",
+      "raw_snippet": "[노종면/더불어민주당 의원/지난 4월 : \"도대체 방통위가 왜 그런 총대를 메고 굳이 인수 가격이 다른 그 지분을 합쳐서 한 가격으로 팔게 했는가….\"] 감사원은 이 과정에 당시 이동관 방송통신위원장의 부당한 개입이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012257277?sid=100",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "적자 지속 라포랩스, SK스토아 인수 재도전…'재무구조 개선'이 관건",
+      "url": "https://www.dailian.co.kr/news/view/1690147/?sc=Naver",
+      "source": "dailian.co.kr",
+      "published_at": "2026-09-15T06:32:00+09:00",
+      "raw_snippet": "기존 계약에서는 SK스토아 지분 100%를 약 1100억원에 인수하는 구조였지만, 이번에는 승인 절차가 완료되면 라포랩스가 최대주주로서 경영권을 확보하고 SK텔레콤은 일정 지분을 보유한 주주로 남게 된다. 자금은...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/119/0003132610?sid=101",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "유진ENT \"감사 결과, YTN 인수 승인취소 근거 안돼\"",
+      "url": "https://www.ytn.co.kr/_ln/0106_202609142308467401",
+      "source": "ytn.co.kr",
+      "published_at": "2026-09-14T23:08:00+09:00",
+      "raw_snippet": "YTN 대주주인 유진이엔티는 감사원의 지분 매각 감사 결과를 존중한다며, 이번 감사를 통해 최다액 출자자... 이어 감사원이 YTN 주식이 저가에 매각된 것은 아니라고 판단했고, 입찰·인수 과정에 대해서도 어떠한 위법...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/052/0002407024?sid=103",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "“YTN 지분 통매각, 외압 있었다”…감사원, 방통위·산업부에 주의",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8663167&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T21:44:00+09:00",
+      "raw_snippet": "[노종면/더불어민주당 의원/지난 4월 : \"도대체 방통위가 왜 그런 총대를 메고 굳이 인수 가격이 다른 그 지분을 합쳐서 한 가격으로 팔게 했는가….\"] 감사원은 이 과정에 당시 이동관 방송통신위원장의 부당한 개입이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012257110?sid=100",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"YTN 통매각 결정에 이동관 부당 개입\"",
+      "url": "https://www.newspim.com/news/view/20260914001105",
+      "source": "newspim.com",
+      "published_at": "2026-09-14T19:20:00+09:00",
+      "raw_snippet": "2023년 YTN 지분 매각 과정에서 이동관 당시 방송통신위원장이 '통매각' 결정에 부당하게 관여했다는 감사원... 감사원이 '헐값 매각' 주장을 인정하지 않았고, 입찰과 인수 과정에 대해서도 위법 판단을 내리지 않았다는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://www.newspim.com/news/view/20260914001105",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "갤러리아 타임월드 매각설… 충청 유통지도 지각변동 예고",
+      "url": "https://www.ggilbo.com/news/articleView.html?idxno=1181698",
+      "source": "ggilbo.com",
+      "published_at": "2026-09-14T18:54:00+09:00",
+      "raw_snippet": "2021년 이후 두 번째인데 건물 매각을 추진했던 당시와는 달리 지분 매각이 거론되면서 실제 매각으로... 한화유통이 인수하면서 현재의 간판을 달았다. 이후 약 20여 년간 명품 브랜드를 앞세워 충청권 프리미엄 소비층을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://www.ggilbo.com/news/articleView.html?idxno=1181698",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "유진ENT \"감사 결과, YTN 인수 승인취소 근거 안돼\"",
+      "url": "https://www.ytn.co.kr/_ln/0106_202609141821572421",
+      "source": "ytn.co.kr",
+      "published_at": "2026-09-14T18:21:00+09:00",
+      "raw_snippet": "YTN 대주주인 유진이엔티는 감사원의 지분 매각 감사 결과를 존중한다며, 이번 감사를 통해 최다액 출자자... 이어 감사원이 YTN 주식이 저가에 매각된 것은 아니라고 판단했고, 입찰·인수 과정에 대해서도 어떠한 위법...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/052/0002406937?sid=103",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “YTN 통매각, 이동관 부당 개입”… 범여권 “매각 취소를”",
+      "url": "https://www.segye.com/newsView/20260914516297?OutUrl=naver",
+      "source": "segye.com",
+      "published_at": "2026-09-14T18:15:00+09:00",
+      "raw_snippet": "관련 수사자료, 공수처에 전달 KDN·마사회 합산지분 30.95% 중 29.99% 공동 매각협약 체결 불구 李, 강경성 산업... 이재문 기자 유진그룹의 YTN 인수를 둘러싼 법정 공방도 진행 중이다. 서울행정법원 행정3부는 지난해 11월...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/022/0004158919?sid=100",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "SK그룹 리밸런싱 멈추지 않았다…SK스토아 매각 구조 바꿔 재도전",
+      "url": "http://www.press9.kr/news/articleView.html?idxno=82716",
+      "source": "press9.kr",
+      "published_at": "2026-09-14T18:14:00+09:00",
+      "raw_snippet": "첫 거래는 SK텔레콤이 보유한 SK스토아 지분 100%를 라포랩스에 넘기는 구조였다. 당시 알려진 인수대금은 약 1100억원이었다. 그러나 매출 1000억원에 미치지 못하는 스타트업이 대기업 계열 방송사업자를 인수하는 만큼...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "http://www.press9.kr/news/articleView.html?idxno=82716",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "YTN 인수전에 대기업 제외돼…대통령실도 동원",
+      "url": "https://www.mk.co.kr/article/12152408",
+      "source": "mk.co.kr",
+      "published_at": "2026-09-14T17:59:00+09:00",
+      "raw_snippet": "감사원 \"尹정부 부당개입\" 당초 지분 29.99% 매각 협약 尹정부 압박에 '통매각' 선회 민주 \"특정기업에 특혜\" 공세 유진그룹 \"설득력 없는 주장\" 윤석열 정부가 대기업들의 YTN 인수전 진입을 원천 차단하려는 목적으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/009/0005735092?sid=100",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "윤석열 정부 시절 ‘이동관 방통위’, YTN 지분 매각 ‘부당 개입’했다",
+      "url": "https://www.khan.co.kr/article/202609142121005",
+      "source": "khan.co.kr",
+      "published_at": "2026-09-14T21:21:00+09:00",
+      "raw_snippet": "A씨는 그해 9월5일 KDN과 마사회, 매각 주관사 관계자 등을 불러 두 기관이 보유한 YTN 지분 전부를 동시 매각하도록 지시·요구했다고 감사원은 밝혔다. 마사회는 산업부 소관 공기업이 아니다. KDN과 마사회는 A씨...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/032/0003470381?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤석열 정부, 공공기관 YTN 지분 매각 과정 부당 지시 확인”",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662979&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T19:30:00+09:00",
+      "raw_snippet": "결국 체결 협약과 매각 주관사 의견과는 다르게 지분 전량을 매각하는 것으로 협약 내용을 변경한 입찰 공고가 나왔습니다. 감사원은 공공기관 운영에 관한 법률에서 보장하고 있는 의사결정의 자율성을 침해한 것으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256987?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “YTN 통매각, 이동관 부당 개입”… 범여권 “매각 취소를”",
+      "url": "https://www.segye.com/newsView/20260914516297?OutUrl=naver",
+      "source": "segye.com",
+      "published_at": "2026-09-14T18:15:00+09:00",
+      "raw_snippet": "이 전 위원장이 2023년 8월 말∼9월 초 강 전 차관에게 YTN 지분 전량 매각을 요구했고, 강 전 차관은 다음 날 KDN·마사회 매각 주관사 관계자를 불러 지분을 남김없이 매각하도록 지시했다는 것이다. 이 전 위원장은...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/022/0004158919?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “YTN 매각에 이동관 부당개입”",
+      "url": "https://www.sedaily.com/article/20090785?ref=naver",
+      "source": "sedaily.com",
+      "published_at": "2026-09-14T18:11:00+09:00",
+      "raw_snippet": "14일 감사원이 공개한 ‘공공기관 자산관리 실태’ 감사 결과에 따르면 한전KDN과 한국마사회는 2023년 YTN 지분 매각을 추진하면서 매각주관사와 협의를 거쳐 두 기관의 보유 지분 30.95% 가운데 29.99%만 매각하기로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/011/0004661730?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤석열 정부, 공공기관 YTN 지분 매각 과정 부당 지시 확인”",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662859&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T18:08:00+09:00",
+      "raw_snippet": "결국 체결 협약과 매각 주관사 의견과는 다르게 지분 전량을 매각하는 것으로 협약 내용을 변경한 입찰 공고가 나왔습니다. 감사원은 공공기관 운영에 관한 법률에서 보장하고 있는 의사결정의 자율성을 침해한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256907?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤석열 정부, 공공기관 YTN 지분 매각 과정 부당 지시 확인”",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662817&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T17:03:00+09:00",
+      "raw_snippet": "결국 체결 협약과 매각 주관사 의견과는 다르게 지분 전량을 매각하는 것으로 협약 내용을 변경한 입찰 공고가 나왔습니다. 감사원은 공공기관 운영에 관한 법률에서 보장하고 있는 의사결정의 자율성을 침해한 것으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256864?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “이동관, YTN 지분 전량매각 요구”…공수처에 수사 참고자료 ...",
+      "url": "https://www.ddaily.co.kr/page/view/2026091416261134470",
+      "source": "ddaily.co.kr",
+      "published_at": "2026-09-14T16:42:00+09:00",
+      "raw_snippet": "강 전 차관도 같은날 한전KDN과 한국마사회, 매각 주관사 관계자들을 불러 전량 매각을 지시·요구했다. 결국 두 기관은 기존 협약을 바꿔 YTN 지분 30.95%, 총 1300만주를 전량 매각하기로 했다. 감사원은 “양 기관이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/138/0002241350?sid=105",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원, 이동관 전 방통위원장 \"YTN 매각개입 확인, 수사참고자료 송부...",
+      "url": "https://www.nocutnews.co.kr/news/6577735?utm_source=naver&utm_medium=article&utm_campaign=20260914032456",
+      "source": "nocutnews.co.kr",
+      "published_at": "2026-09-14T15:25:00+09:00",
+      "raw_snippet": "두 기관은 매각주관사와의 회의 등을 통해 YTN 전체 지분 중 1259만 9999주, 즉 29.99%만을 매각하는 것이 방송법에 규정된 '대기업의 방송사 지분 30% 이상 소유제한' 규정을 고려할 때 대기업 등 잠재적 매수자를 제한하지...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/079/0004189095?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤석열 정부, 공공기관 YTN 지분 매각 과정 부당 지시 확인”",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662723&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T14:06:00+09:00",
+      "raw_snippet": "결국 체결 협약과 매각 주관사 의견과는 다르게 지분 전량을 매각하는 것으로 협약 내용을 변경한 입찰 공고가 나왔습니다. 감사원은 공공기관 운영에 관한 법률에서 보장하고 있는 의사결정의 자율성을 침해한 것으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256743?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"이동관, YTN 매각 부당개입…공수처에 수사참고자료 송부\"",
+      "url": "https://www.mediaus.co.kr/news/articleView.html?idxno=318144",
+      "source": "mediaus.co.kr",
+      "published_at": "2026-09-14T13:36:00+09:00",
+      "raw_snippet": "YTN 공기업 지분 매각주관사인 삼일회계법인은 애초 한전 KDN의 지분을 단독 매각하는 것이 바람직하다는 의견을 냈다가 돌연 한국마사회 지분을 합쳐 '통매각'(공동매각)이 적절하다고 입장을 바꿨다. 이에 따라...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://www.mediaus.co.kr/news/articleView.html?idxno=318144",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "YTN 지분 매각에 부당 개입 확인…감사원, 기후부·방미통위에 주의 요...",
+      "url": "https://news.jtbc.co.kr/article/NB12318212?influxDiv=NAVER",
+      "source": "news.jtbc.co.kr",
+      "published_at": "2026-09-14T12:14:00+09:00",
+      "raw_snippet": "그런데 2023년 9월, 당시 이동관 방통위원장은 산업부에 YTN 지분을 전량 매각하도록 요구했고, 산업부는 다음 날 KDN·마사회·매각주관사 관계자를 불러 두 기관이 보유한 YTN 지분을 동시에 전량 매각하도록 지시...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/437/0000510972?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤석열 정부, 공공기관 YTN 지분 매각 과정 부당 지시 확인”",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662631&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T12:10:00+09:00",
+      "raw_snippet": "결국 체결 협약과 매각 주관사 의견과는 다르게 지분 전량을 매각하는 것으로 협약 내용을 변경한 입찰 공고가 나왔습니다. 감사원은 공공기관 운영에 관한 법률에서 보장하고 있는 의사결정의 자율성을 침해한 것으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256694?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “尹정부,YTN 매각 부당개입”…공수처 송부",
+      "url": "https://www.munhwa.com/article/11616835?ref=naver",
+      "source": "munhwa.com",
+      "published_at": "2026-09-14T12:07:00+09:00",
+      "raw_snippet": "하지만 한 달 후인 2023년 9월 이 전 위원장에게서 YTN 지분 전량 매각을 요구받은 강 전 차관은 한전KDN과 마사회, 매각 주관사 관계자를 불러 전량 매각하도록 지시했다. 이 전 위원장은 같은 날 방통위 실무부서에 두...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/021/0002818588?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"산업부·방통위, YTN 지분 전량 매각 위한 협약 변경 지시\"",
+      "url": "https://www.ajunews.com/view/20260914105103731",
+      "source": "ajunews.com",
+      "published_at": "2026-09-14T12:02:00+09:00",
+      "raw_snippet": "그러나 당시 산업부 차관 A씨는 같은 해 9월 당시 방통위원장 B씨로부터 YTN 지분 전량 매각을 요구받은 뒤 한전KDN과 한국마사회, 매각주관사 관계자들을 불러 두 기관의 지분을 동시에 전량 매각하도록 지시·요구한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://www.ajunews.com/view/20260914105103731",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "이동관 요구에 뒤집힌 YTN 지분매각…대기업 입찰도 막혔다",
+      "url": "https://www.sedaily.com/article/20090480?ref=naver",
+      "source": "sedaily.com",
+      "published_at": "2026-09-14T12:01:00+09:00",
+      "raw_snippet": "14일 감사원이 공개한 ‘공공기관 자산관리 실태’ 감사 결과에 따르면 한전KDN과 한국마사회는 2023년 YTN 지분 매각을 추진하면서 매각주관사와 협의를 거쳐 두 기관의 보유 지분 30.95% 가운데 29.99%만 매각하기로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/011/0004661558?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "“前정권, YTN지분 전량매각 지시”… 與 ‘민영화 무효’ 총공세",
+      "url": "https://www.munhwa.com/article/11616809?ref=naver",
+      "source": "munhwa.com",
+      "published_at": "2026-09-14T12:01:00+09:00",
+      "raw_snippet": "한전KDN과 마사회는 결국 두 기관이 체결했던 협약뿐 아니라 매각주관사 의견과 달리 YTN 지분 전량인 1300만 주를 매각하는 것으로 해 입찰공고를 냈다. 2023년 10월 실시된 경쟁 입찰에는 유진그룹과 한세실업...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/021/0002818564?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"YTN 전량매각에 방통위·산업부 개입...저가 매각은 아냐\"",
+      "url": "https://www.ytn.co.kr/_ln/0101_202609141201065820",
+      "source": "ytn.co.kr",
+      "published_at": "2026-09-14T12:01:00+09:00",
+      "raw_snippet": "다만, 두 기관이 경쟁입찰을 통해 YTN 지분을 시장 주가, 매각 주관사가 제시한 가치평가 금액과 양 기관이 정한 예정가격보다 높은 금액으로 지분을 매각 한 점 등을 고려하면, YTN 주식이 저가에 매각된 것은 아닌 것으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/052/0002406737?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “尹 정부, YTN 민영화 부당 개입… 헐값 매각은 아냐”",
+      "url": "https://www.chosun.com/politics/goverment/2026/09/14/WAJJA33S4BEK5AFQGXFV4JGACY/?utm_source=naver&utm_medium=referral&utm_campaign=naver-news",
+      "source": "chosun.com",
+      "published_at": "2026-09-14T12:01:00+09:00",
+      "raw_snippet": "그러나 감사원은 KDN과 마사회가 매각 주관사로 선정한 회계법인이 평가한 YTN 지분 가치는 1주당 1만2005~1만5374원이었고, 유진그룹이 이보다 높은 1주당 2만4610원에 낙찰받았다며, “YTN 주식이 저가에 매각된 것은 아닌...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/023/0003998306?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "산업부·방통위, YTN 지분 매각 개입…감사원 \"자율성 침해\"",
+      "url": "https://www.newsworks.co.kr/news/articleView.html?idxno=853616",
+      "source": "newsworks.co.kr",
+      "published_at": "2026-09-14T12:00:00+09:00",
+      "raw_snippet": "강 차관은 2023년 9월 5일 정부서울청사 14층 차관 집무실로 한전KDN, 한국마사회, 매각주관사 담당자들을 불러 모아 전량 매각을 지시·요구했다. 당시 참석자는 \"차관이 검토를 다시 해보라는 게 아니라 전량 매각을 해야...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://www.newsworks.co.kr/news/articleView.html?idxno=853616",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤 정부 ‘YTN 지분’ 매각 과정 부당 지시…이동관 전 방통위...",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662612&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T12:00:00+09:00",
+      "raw_snippet": "그런데 산업부는 2023년 9월 이동관 전 방통위원장으로부터 YTN 지분을 전량 매각하도록 요구받고, 다음 날 KDN·마사회·매각 주관사 관계자를 불러 두 기관이 보유한 YTN 지분을 동시에 전량 매각하도록 지시...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256681?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “YTN 지분 매각서 이동관 전 방통위원장 부당 개입”",
+      "url": "https://www.joongang.co.kr/article/25461613",
+      "source": "joongang.co.kr",
+      "published_at": "2026-09-14T12:00:00+09:00",
+      "raw_snippet": "A씨는 9월 5일 한전KDN과 마사회, 매각주관사 관계자를 불러 모아 두 기관의 보유 지분을 동시에 전량 매각하도록 지시·요구했다. 특히 같은 날 이 위원장은 방통위 내부 심의나 논의 절차 없이, 실무부서에 주무부처...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/025/0003551171?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"YTN 지분 매각과정 부당 개입\"…이동관·강경성 자료 공수처 송...",
+      "url": "https://www.news1.kr/politics/president/6289431",
+      "source": "news1.kr",
+      "published_at": "2026-09-14T12:00:00+09:00",
+      "raw_snippet": "그러나 같은 해 9월 이동관 전 방통위원장이 강경성 당시 산업부 차관에게 YTN 지분 전량 매각을 요구했고, 강 전 차관은 한전KDN과 한국마사회, 매각주관사 관계자들을 불러 두 기관의 지분을 합쳐 전량 매각하도록...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/421/0009168516?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"이동관 방통위, YTN 매각 부적정 개입… 수사참고자료 송부\"",
+      "url": "https://www.mediatoday.co.kr/news/articleView.html?idxno=337090",
+      "source": "mediatoday.co.kr",
+      "published_at": "2026-09-14T12:00:00+09:00",
+      "raw_snippet": "감사원은 \"따라서 양 기관이 경쟁입찰을 통해 YTN 지분을 시장주가, 매각 주관사가 제시한 가치평가 금액 및 양 기관이 정한 예정가격보다 높은 금액으로 지분을 매각한 점 등을 고려하면, YTN 주식이 저가에 매각된...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/006/0000137712?sid=102",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "스페이스X·에이에스티, 60억달러 주파수 인수전",
+      "url": "https://www.tokenpost.kr/news/breaking/394562",
+      "source": "tokenpost.kr",
+      "published_at": "2026-08-21T09:10:00+09:00",
+      "raw_snippet": "광각관찰은 일부 소식통을 인용해 그레인 매니지먼트가 관심 업체들에 9월 첫째 주까지 예비 입찰서를 제출해 달라고 요청했다고 전했다. 한 소식통은 그레인 매니지먼트가 주파수 면허 매각으로 약 60억 달러를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 예비입찰",
+        "naver_link": "https://www.tokenpost.kr/news/breaking/394562",
+        "query_provenance": [
+          "매각 예비입찰"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "SK스토아 인수 재신청한 라포랩스…연내 성사될까",
+      "url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=865198",
+      "source": "hansbiz.co.kr",
+      "published_at": "2026-09-15T07:14:00+09:00",
+      "raw_snippet": "기존 신청 과정에서 제기된 의견을 반영해 SK텔레콤과 거래구조를 조정하고 새로운 주식매매계약(SPA)을 체결했다. 연내 인수를 마무리하고 SK스토아의 경쟁력을 끌어올릴 수 있을지가 관건이다. ◆ 변경승인 재신청...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "http://www.hansbiz.co.kr/news/articleView.html?idxno=865198",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "적자 지속 라포랩스, SK스토아 인수 재도전…'재무구조 개선'이 관건",
+      "url": "https://www.dailian.co.kr/news/view/1690147/?sc=Naver",
+      "source": "dailian.co.kr",
+      "published_at": "2026-09-15T06:32:00+09:00",
+      "raw_snippet": "이에 라포랩스는 재신청에 앞서 기존 신청 과정에서 제기된 의견을 반영해 SK텔레콤과 거래구조를 조정하고 새로운 주식매매계약(SPA)을 체결했다. 기존 계약에서는 SK스토아 지분 100%를 약 1100억원에 인수하는 구조였지만...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/119/0003132610?sid=101",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "라포랩스, SK스토아 인수 재도전…자금조달 그대로, SKT 지분 남긴다",
+      "url": "http://www.ktnews.com/news/articleView.html?idxno=148553",
+      "source": "ktnews.com",
+      "published_at": "2026-09-14T17:06:00+09:00",
+      "raw_snippet": "라포랩스는 지난해 12월 SK스토아 인수를 위한 SPA를 체결하고 올해 1월 최다액출자자 변경승인을 신청했지만 지난 7월 이를 자진 취하했다. 방미통위는 당시 신청 접수 이후 세 차례 자료 보완을 거쳐 7월 8일부터 10일까지...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "http://www.ktnews.com/news/articleView.html?idxno=148553",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "SK스토아 인수 조건 손본 '퀸잇' 라포랩스 … 이번엔 품을까",
+      "url": "https://biz.newdaily.co.kr/site/data/html/2026/09/14/2026091400116.html",
+      "source": "biz.newdaily.co.kr",
+      "published_at": "2026-09-14T10:54:00+09:00",
+      "raw_snippet": "기존 심사에서 제기된 의견을 반영해 SK텔레콤과 주식매매계약(SPA)을 새로 체결했다. 라포랩스는 지난해 12월 SK스토아 인수 계약을 맺고 올해 1월 변경승인을 신청했다. 그러나 세 차례 보완 절차를 거친 전문가 심사에서...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://biz.newdaily.co.kr/site/data/html/2026/09/14/2026091400116.html",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "적자 지속 라포랩스, SK스토아 인수 재도전…'재무구조 개선'이 관건",
+      "url": "https://www.dailian.co.kr/news/view/1690147/?sc=Naver",
+      "source": "dailian.co.kr",
+      "published_at": "2026-09-15T06:32:00+09:00",
+      "raw_snippet": "기존에는 SK텔레콤이 지분 전량을 매각하고 이탈하는 구조였지만, 이번에는 일정 지분을 보유한 주주로 남는다. 경영권 변경 이후에도 기존 대주주와의 연결고리가 유지되는 만큼 사업의 연속성과 경영 안정성을 높이는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/119/0003132610?sid=101",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "윤석열 정부 시절 ‘이동관 방통위’, YTN 지분 매각 ‘부당 개입’했다",
+      "url": "https://www.khan.co.kr/article/202609142121005",
+      "source": "khan.co.kr",
+      "published_at": "2026-09-14T21:21:00+09:00",
+      "raw_snippet": "다만 YTN 지분의 저가 매각 여부는 판단하기 어렵다고 밝혔다. 감사원은 “최고가격 입찰 조건과 예정 가격 산정이 잘못되지 않았고, 대기업 등이 참여했더라면 경영권 프리미엄이 늘어날 여지도 있으나 그 금액을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/032/0003470381?sid=100",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"이동관, YTN 지분 전량 매각 요구\" 결론‥공수처 자료 송부",
+      "url": "https://imnews.imbc.com/replay/2026/nwdesk/article/6851766_37004.html",
+      "source": "imnews.imbc.com",
+      "published_at": "2026-09-14T19:46:00+09:00",
+      "raw_snippet": "감사원은 다만 예정가격보다 높은 가격에 매각돼 '헐값 매각' 여부는 판단하기 어렵다면서도, 만약 대기업이 경쟁에 참여했다면 경영권 프리미엄이 더 높아졌을 가능성은 있다고 했습니다. 감사원은 당시 방통위와...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/214/0001523884?sid=100",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"YTN 통매각 결정에 이동관 부당 개입\"",
+      "url": "https://www.newspim.com/news/view/20260914001105",
+      "source": "newspim.com",
+      "published_at": "2026-09-14T19:20:00+09:00",
+      "raw_snippet": "다만 당초 계획대로 29.99%만 매각했다면 상황이 달라졌을 가능성은 있다고 봤다. 감사원 관계자는 \"대기업 등이 입찰에 참여하면서 경영권 프리미엄이 더 붙었을 가능성을 배제할 수 없다\"면서도 \"실제로 발생하지 않은...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://www.newspim.com/news/view/20260914001105",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "한화갤러리아, 대전 타임월드 매각하나?",
+      "url": "https://www.goodmorningcc.com/news/articleView.html?idxno=452366",
+      "source": "goodmorningcc.com",
+      "published_at": "2026-09-14T19:18:00+09:00",
+      "raw_snippet": "'지분 매각'이란 타임월드 소유 부동산과 경영권 등을 모두 포함한 매각이다. 타임월드는 한화갤러리아가 지분 100%를 보유해 운영하고 있다. 백화점 영업과 함께 백화점동과 주차빌딩, 별관 등 주요 부동산도 법인이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://www.goodmorningcc.com/news/articleView.html?idxno=452366",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “YTN 통매각, 이동관 부당 개입”… 범여권 “매각 취소를”",
+      "url": "https://www.segye.com/newsView/20260914516297?OutUrl=naver",
+      "source": "segye.com",
+      "published_at": "2026-09-14T18:15:00+09:00",
+      "raw_snippet": "최초 협약대로 매각했을 경우 대기업 등의 참여로 경영권 프리미엄이 높아졌을 가능성에 대해서도 “가정적 상황을 전제로 저가매각 여부를 판단하기는 어렵다”고 했다. 공공기관 자산관리 실태감사 감사원은 윤석열...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/022/0004158919?sid=100",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"YTN 지분 '통매각', 이동관 전 방통위원장 개입\"",
+      "url": "https://www.jibs.co.kr/news/articles/articlesDetail/65519?feed=na",
+      "source": "jibs.co.kr",
+      "published_at": "2026-09-14T18:09:00+09:00",
+      "raw_snippet": "다만 \"최초 협약대로 매각이 이뤄졌다면 대기업 등의 참여로 '경영권 프리미엄'이 증가할 가능성도 배제할 수 없다\"면서도 \"가정적 상황을 전제로 저가매각 여부를 판단하기는 어렵다\"고 덧붙였습니다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/661/0000083235?sid=102",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "갤러리아타임월드 매각 검토 '수면 위'... 대전 유통시장 재편 가능성",
+      "url": "http://www.chungnamilbo.co.kr/news/articleView.html?idxno=909560",
+      "source": "chungnamilbo.co.kr",
+      "published_at": "2026-09-14T17:50:00+09:00",
+      "raw_snippet": "2021년 부동산 매각 추진 당시에는 약 5000억 원 수준이 거론됐으며 이번에 경영권과 부동산을 함께 넘기는 구조로 거래가 추진될 경우 더 높은 가격이 형성될 수 있다는 전망이 업계 일각에서 나온다. 다만 현재까지...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "http://www.chungnamilbo.co.kr/news/articleView.html?idxno=909560",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "직원설명회도 개최…한화갤러리아타임월드 매각 힘받나",
+      "url": "https://www.newsis.com/view/NISX20260914_0003789034",
+      "source": "newsis.com",
+      "published_at": "2026-09-14T17:11:00+09:00",
+      "raw_snippet": "지분 매각은 타임월드 소유 부동산과 경영권 등을 모두 포함한 매각을 말한다. 타임월드 매각설은 직원들을 대상으로 설명회를 가졌다는 내용이 온라인상에 거론되면서 확산되는 양상이다. 일부 부동산 카페 등에선...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/003/0014189414?sid=102",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “이동관 전 방통위원장 YTN 지분 매각에 부당 개입”",
+      "url": "http://journal.kobeta.com/?post_type=post&p=63827",
+      "source": "journal.kobeta.com",
+      "published_at": "2026-09-14T16:58:00+09:00",
+      "raw_snippet": "그러면서 “최초 협약대로 매각이 이뤄졌을 경우 대기업 등 참여로 ‘경영권 프리미엄’이 증가할 가능성도 배제할 수 없다”면서도 “가정적 상황을 전제로 저가매각 여부를 판단하기는 어렵다”고 덧붙였다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "http://journal.kobeta.com/?post_type=post&p=63827",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "한화 품 떠나나…갤러리아타임월드 지분 매각 검토",
+      "url": "https://www.daejonilbo.com/news/articleView.html?idxno=2301142",
+      "source": "daejonilbo.com",
+      "published_at": "2026-09-14T16:56:00+09:00",
+      "raw_snippet": "지분 매각이 이뤄질 경우 부동산뿐 아니라 타임월드의 경영권에도 변화가 생길 수 있는 구조다. 타임월드는 한화가 2000년 동양백화점을 인수한 이후 둔산 상권을 중심으로 대전 백화점 시장의 한 축을 맡아왔다. 직원들도...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/656/0000186775?sid=101",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "갤러리아 타임월드 매각된다?... 지역 유통업계 '술렁'",
+      "url": "https://www.joongdo.co.kr/web/view.php?key=20260914010004538",
+      "source": "joongdo.co.kr",
+      "published_at": "2026-09-14T16:20:00+09:00",
+      "raw_snippet": "점포 중 유일한 별도 법인이기에 전량 매각 시엔 인수자가 경영권 등을 이어받는다. 이렇게 되면 한화 계열사에 속한 직원들에 대한 소속과 인력 운영 체계 등도 달라질 수 있다. 이에 대해 한화갤러리아 측은 \"정해진...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://www.joongdo.co.kr/web/view.php?key=20260914010004538",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “YTN 지분 전량매각에 이동관 개입”…공수처에 자료 송부",
+      "url": "https://www.etoday.co.kr/news/view/2625325",
+      "source": "etoday.co.kr",
+      "published_at": "2026-09-14T16:18:00+09:00",
+      "raw_snippet": "이어 “최초 협약대로 매각이 이뤄졌을 경우 대기업 등 참여로 ‘경영권 프리미엄’이 증가할 가능성도 배제할 수 없다”면서도 “가정적 상황을 전제로 저가매각 여부를 판단하기는 어렵다”고 했다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://www.etoday.co.kr/news/view/2625325",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "한화갤러리아 타임월드 지분매각 추진…누가 주인 되나",
+      "url": "https://www.nocutnews.co.kr/news/6577772?utm_source=naver&utm_medium=article&utm_campaign=20260914033956",
+      "source": "nocutnews.co.kr",
+      "published_at": "2026-09-14T15:40:00+09:00",
+      "raw_snippet": "지분 매각은 타임월드 소유 부동산과 경영권 등을 모두 포함한 매각을 말한다. 매각설은 타임월드가 지난주 직원들을 대상으로 설명회를 진행했다는 내용이 온라인상에 거론되면서 시작됐다. 한 부동산 카페에는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/079/0004189122?sid=102",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원, 이동관 전 방통위원장 \"YTN 매각개입 확인, 수사참고자료 송부...",
+      "url": "https://www.nocutnews.co.kr/news/6577735?utm_source=naver&utm_medium=article&utm_campaign=20260914032456",
+      "source": "nocutnews.co.kr",
+      "published_at": "2026-09-14T15:25:00+09:00",
+      "raw_snippet": "감사원은 그러면서도 \"대기업이 참여했을 경우 '경영권 프리미엄'이 늘어날 여지도 있으나 그 금액을 확정적으로 알 수 없어 저가 매각 여부는 판단하기 곤란하다\"고 덧붙였다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/079/0004189095?sid=100",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “이동관 전 방통위원장, YTN 지분 ‘통매각’ 결정에 개입”",
+      "url": "https://www.hani.co.kr/arti/politics/politics_general/1277689.html",
+      "source": "hani.co.kr",
+      "published_at": "2026-09-14T14:42:00+09:00",
+      "raw_snippet": "그러면서 “최초 협약대로 매각이 이뤄졌을 경우 대기업 등 참여로 ‘경영권 프리미엄’이 증가할 가능성도 배제할 수 없다”면서도 “가정적 상황을 전제로 저가매각 여부를 판단하기는 어렵다”고 밝혔다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/028/0002822969?sid=100",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “이동관, YTN ‘통매각’ 부당 개입”…‘헐값 매각’은 불인정",
+      "url": "https://www.mk.co.kr/article/12151998",
+      "source": "mk.co.kr",
+      "published_at": "2026-09-14T14:21:00+09:00",
+      "raw_snippet": "감사원은 “양 기관이 경쟁입찰을 통해 시장주가·가치평가액·예정가격보다 높은 금액으로 매각한 점을 고려하면 저가에 매각된 것은 아닌 것으로 판단된다”고 짚었다. 대기업 참여 무산으로 경영권 프리미엄이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/009/0005734835?sid=100",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"이동관 방통위, YTN 지분 '전량매각' 부당 개입\"",
+      "url": "http://www.joseilbo.com/news/news_read.php?uid=575630&class=32&grp=",
+      "source": "joseilbo.com",
+      "published_at": "2026-09-14T14:03:00+09:00",
+      "raw_snippet": "당시 KDN·마사회의 YTN 지분 매각은 YTN 경영권을 가질 수 있는 기회였으므로 대기업·일간신문사 5곳 이상이 참여를 희망한 것으로 전해졌다. 다만 KDN·마사회가 지분 전량을 한꺼번에 내놓으면서 이들 중 어떤 곳도...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/123/0002390141?sid=100",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"이동관, YTN 매각 부당개입…공수처에 수사참고자료 송부\"",
+      "url": "https://www.mediaus.co.kr/news/articleView.html?idxno=318144",
+      "source": "mediaus.co.kr",
+      "published_at": "2026-09-14T13:36:00+09:00",
+      "raw_snippet": "감사원은 '한전KDN의 경영권 프리미엄'과 관련해 최초 공동매각협약대로 YTN 지분 매각이 이뤄졌다면 대기업 등 잠재적 매수자 간 경쟁으로 경영권 프리미엄이 높아졌을 가능성을 배제할 수 없다면서 \"YTN 지분 매각...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://www.mediaus.co.kr/news/articleView.html?idxno=318144",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"산업부·방통위, YTN 지분 전량 매각 위한 협약 변경 지시\"",
+      "url": "https://www.ajunews.com/view/20260914105103731",
+      "source": "ajunews.com",
+      "published_at": "2026-09-14T12:02:00+09:00",
+      "raw_snippet": "한전KDN과 한국마사회가 최고가격 입찰 방식과 매각주관사의 평가금액에 따른 예정가격으로 경쟁입찰을 진행했고, 대기업 등이 참여했다면 경영권 프리미엄이 더해질 가능성은 있지만 그 규모를 확정할 수 없다는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://www.ajunews.com/view/20260914105103731",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “尹 정부, YTN 민영화 부당 개입… 헐값 매각은 아냐”",
+      "url": "https://www.chosun.com/politics/goverment/2026/09/14/WAJJA33S4BEK5AFQGXFV4JGACY/?utm_source=naver&utm_medium=referral&utm_campaign=naver-news",
+      "source": "chosun.com",
+      "published_at": "2026-09-14T12:01:00+09:00",
+      "raw_snippet": "KDN과 마사회의 YTN 지분 매각은 YTN 경영권을 가질 수 있는 기회였으므로 대기업·일간신문사 5곳 이상이 참여를 희망하고 있었다. 그러나 KDN과 마사회가 지분 전량을 한꺼번에 내놓으면서, 이들 가운데 아무도 입찰에...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/023/0003998306?sid=100",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "이동관 요구에 뒤집힌 YTN 지분매각…대기업 입찰도 막혔다",
+      "url": "https://www.sedaily.com/article/20090480?ref=naver",
+      "source": "sedaily.com",
+      "published_at": "2026-09-14T12:01:00+09:00",
+      "raw_snippet": "감사원은 다만 대기업 등이 입찰에 참여했더라면 경영권 프리미엄이 늘어날 여지는 있지만 그 금액을 확정할 수 없다며 저가매각 여부는 판단하기 어렵다고 판단했다. 감사원 관계자는 “기후에너지환경부와...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/011/0004661558?sid=100",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "산업부·방통위, YTN 지분 매각 개입…감사원 \"자율성 침해\"",
+      "url": "https://www.newsworks.co.kr/news/articleView.html?idxno=853616",
+      "source": "newsworks.co.kr",
+      "published_at": "2026-09-14T12:00:00+09:00",
+      "raw_snippet": "다만 감사원은 낙찰가가 시장 주가와 매각주관사 평가액을 웃돌아 저가 매각으로 보기는 어렵다고 판단했다. 경영권 프리미엄이 반영되지 않았을 가능성은 남지만 금액을 특정할 수 없다는 이유다. 감사원은 김성환...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://www.newsworks.co.kr/news/articleView.html?idxno=853616",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “YTN 지분 매각서 이동관 전 방통위원장 부당 개입”",
+      "url": "https://www.joongang.co.kr/article/25461613",
+      "source": "joongang.co.kr",
+      "published_at": "2026-09-14T12:00:00+09:00",
+      "raw_snippet": "매각주관사인 회계법인의 평가 금액에 맞춘 예정가격 산정과 최고가격 입찰 조건을 적법하게 거쳐 저가 매각 여부는 단정하기 어렵다는 것이다. 감사원은 “대기업 등이 입찰에 참여했더라면 ‘경영권 프리미엄’...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/025/0003551171?sid=100",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"YTN 지분 매각과정 부당 개입\"…이동관·강경성 자료 공수처 송...",
+      "url": "https://www.news1.kr/politics/president/6289431",
+      "source": "news1.kr",
+      "published_at": "2026-09-14T12:00:00+09:00",
+      "raw_snippet": "감사원은 \"최고가격 입찰 방식과 예정가격 산정에는 문제가 없었고, 대기업 등이 참여했다면 경영권 프리미엄이 더해질 가능성은 있으나 그 규모를 알 수 없어 저가매각 여부는 판단하기 어렵다\"고 설명했다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/421/0009168516?sid=100",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤 정부 ‘YTN 지분’ 매각 과정 부당 지시…이동관 전 방통위...",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662612&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T12:00:00+09:00",
+      "raw_snippet": "또 \"최초 협약대로 매각이 이뤄졌을 경우 대기업 등 참여로 '경영권 프리미엄'이 증가할 가능성도 배제할 수 없지만 가정적 상황을 전제로 저가 매각 여부를 판단하기는 어렵다\"고 덧붙였습니다. [사진 출처 : 연합뉴스]",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256681?sid=100",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"이동관 YTN 지분 매각에 부당 개입‥공수처에 자료 송부\"",
+      "url": "https://imnews.imbc.com/news/2026/politics/article/6851652_36911.html",
+      "source": "imnews.imbc.com",
+      "published_at": "2026-09-14T12:00:00+09:00",
+      "raw_snippet": "감사원은 다만 경쟁입찰의 최고가격 조건과 예정가격 산정에는 문제가 없었고, 대기업 등이 참여했을 경우 경영권 프리미엄이 얼마나 늘어났을지 확정할 수 없어 저가 매각 여부는 판단하기 어렵다고 밝혔습니다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/214/0001523787?sid=100",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "“YTN 지분 통매각, 외압 있었다”…감사원, 방통위·산업부에 주의",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8663376&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-15T06:35:00+09:00",
+      "raw_snippet": "강 전 차관은 이후 이관섭 당시 대통령실 국정기획수석과의 통화에서도 \"YTN 지분 전량 매각은 방통위의 확고한 입장\"이라는 말을 들었다고 진술했는데, 이후 KDN과 마사회 관계자들을 불러 전량 매각을 요구했습니다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012257277?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "적자 지속 라포랩스, SK스토아 인수 재도전…'재무구조 개선'이 관건",
+      "url": "https://www.dailian.co.kr/news/view/1690147/?sc=Naver",
+      "source": "dailian.co.kr",
+      "published_at": "2026-09-15T06:32:00+09:00",
+      "raw_snippet": "기존에는 SK텔레콤이 지분 전량을 매각하고 이탈하는 구조였지만, 이번에는 일정 지분을 보유한 주주로 남는다. 경영권 변경 이후에도 기존 대주주와의 연결고리가 유지되는 만큼 사업의 연속성과 경영 안정성을 높이는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/119/0003132610?sid=101",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “尹정부, YTN 지분 매각 과정에 부당 개입”",
+      "url": "https://www.donga.com/news/Politics/article/all/20260914/134668473/2",
+      "source": "donga.com",
+      "published_at": "2026-09-15T04:34:00+09:00",
+      "raw_snippet": "하지만 이 전 위원장이 2023년 8월 말∼9월 초 업무상 관할이 아닌 강 전 차관에게 연락해 두 기관의 YTN 지분을 전량 매각하라고 지시했다. YTN의 공정성과 공익성이 훼손되지 않도록 대기업 등의 입찰 참여를 제한할...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/020/0003748128?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "“YTN 지분 통매각, 외압 있었다”…감사원, 방통위·산업부에 주의",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8663167&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T21:44:00+09:00",
+      "raw_snippet": "강 전 차관은 이후 이관섭 당시 대통령실 국정기획수석과의 통화에서도 \"YTN 지분 전량 매각은 방통위의 확고한 입장\"이라는 말을 들었다고 진술했는데, 이후 KDN과 마사회 관계자들을 불러 전량 매각을 요구했습니다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012257110?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"尹 정부, YTN 지분 매각 부당 개입 확인\"",
+      "url": "https://www.idaegu.co.kr/news/articleView.html?idxno=559617",
+      "source": "idaegu.co.kr",
+      "published_at": "2026-09-14T21:24:00+09:00",
+      "raw_snippet": "강 전 차관은 곧바로 소관 기관인 한전KDN에 YTN 지분 전량을 매각하도록 지시하고, 소관 기관이 아닌 한국마사회에도 같은 내용을 요구했다. 정부의 이 같은 요구에 한전KDN과 마사회는 기존 협약을 취소하고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://www.idaegu.co.kr/news/articleView.html?idxno=559617",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "윤석열 정부 시절 ‘이동관 방통위’, YTN 지분 매각 ‘부당 개입’했다",
+      "url": "https://www.khan.co.kr/article/202609142121005",
+      "source": "khan.co.kr",
+      "published_at": "2026-09-14T21:21:00+09:00",
+      "raw_snippet": "이 전 위원장은 2023년 8~9월 당시 산업부 차관 A씨에게 YTN 지분을 전량 매각하도록 요구했다고 감사원은 밝혔다. 그는 방통위 실무부서에는 각각 KDN과 마사회의 주무부처인 산업부와 농림축산식품부에 ‘전량 매각이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/032/0003470381?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"이동관, YTN 지분 전량 매각 요구\" 결론‥공수처 자료 송부",
+      "url": "https://imnews.imbc.com/replay/2026/nwdesk/article/6851766_37004.html",
+      "source": "imnews.imbc.com",
+      "published_at": "2026-09-14T19:46:00+09:00",
+      "raw_snippet": "\" 감사 결과 이 전 위원장은 강경성 당시 산업부 차관에게 전화해 \"YTN의 공정성과 공익성이 훼손되지 않도록 대기업 입찰 참여를 제한할 필요가 있다\"며 \"양 기관이 소유한 YTN 지분 전량을 매각하도록 하라\"고 요구한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/214/0001523884?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤석열 정부, 공공기관 YTN 지분 매각 과정 부당 지시 확인”",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662979&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T19:30:00+09:00",
+      "raw_snippet": "결국 체결 협약과 매각 주관사 의견과는 다르게 지분 전량을 매각하는 것으로 협약 내용을 변경한 입찰 공고가 나왔습니다. 감사원은 공공기관 운영에 관한 법률에서 보장하고 있는 의사결정의 자율성을 침해한 것으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256987?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"YTN 통매각 결정에 이동관 부당 개입\"",
+      "url": "https://www.newspim.com/news/view/20260914001105",
+      "source": "newspim.com",
+      "published_at": "2026-09-14T19:20:00+09:00",
+      "raw_snippet": "이어 두 기관이 가진 YTN 지분을 전량 매각하도록 지시·요구했다. 이에 한전KDN과 마사회는 기존 공동매각 협약을 수정했다. 이후 보유 지분 30.95%를 모두 매각하는 내용으로 입찰공고를 냈다. 감사원은 이 과정에서...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://www.newspim.com/news/view/20260914001105",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “YTN 통매각, 이동관 부당 개입”… 범여권 “매각 취소를”",
+      "url": "https://www.segye.com/newsView/20260914516297?OutUrl=naver",
+      "source": "segye.com",
+      "published_at": "2026-09-14T18:15:00+09:00",
+      "raw_snippet": "이 전 위원장이 2023년 8월 말∼9월 초 강 전 차관에게 YTN 지분 전량 매각을 요구했고, 강 전 차관은 다음 날 KDN·마사회 매각 주관사 관계자를 불러 지분을 남김없이 매각하도록 지시했다는 것이다. 이 전 위원장은...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/022/0004158919?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “YTN 매각에 이동관 부당개입”",
+      "url": "https://www.sedaily.com/article/20090785?ref=naver",
+      "source": "sedaily.com",
+      "published_at": "2026-09-14T18:11:00+09:00",
+      "raw_snippet": "하지만 이 전 위원장은 같은 해 9월 한전KDN의 주무부처인 산업통상자원부에 YTN 지분을 전량 매각하도록 요구했다. 산업부는 다음 날 한전KDN·마사회·매각주관사 관계자를 불러 두 기관의 보유 지분을 동시에 전량...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/011/0004661730?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"YTN 지분 '통매각', 이동관 전 방통위원장 개입\"",
+      "url": "https://www.jibs.co.kr/news/articles/articlesDetail/65519?feed=na",
+      "source": "jibs.co.kr",
+      "published_at": "2026-09-14T18:09:00+09:00",
+      "raw_snippet": "강 전 차관은 이후 한전KDN과 마사회 등 관계자들을 불러 지분 전량 매각을 지시·요구했고, 두 기관은 기존 협약을 변경해 지분 전량을 매각하는 내용으로 입찰공고를 냈습니다. 결국 30%를 초과하는 지분까지 한꺼번에...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/661/0000083235?sid=102",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤석열 정부, 공공기관 YTN 지분 매각 과정 부당 지시 확인”",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662859&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T18:08:00+09:00",
+      "raw_snippet": "결국 체결 협약과 매각 주관사 의견과는 다르게 지분 전량을 매각하는 것으로 협약 내용을 변경한 입찰 공고가 나왔습니다. 감사원은 공공기관 운영에 관한 법률에서 보장하고 있는 의사결정의 자율성을 침해한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256907?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "YTN 인수전에 대기업 제외돼…대통령실도 동원",
+      "url": "https://www.mk.co.kr/article/12152408",
+      "source": "mk.co.kr",
+      "published_at": "2026-09-14T17:59:00+09:00",
+      "raw_snippet": "감사원 \"尹정부 부당개입\" 당초 지분 29.99% 매각 협약 尹정부 압박에 '통매각' 선회 민주 \"특정기업에 특혜... 2차관에게 전량 매각을 요구했다. 이에 강 전 차관은 한전KDN과 한국마사회의 매각 담당자에게 전량 매각을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/009/0005735092?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤석열 정부, 공공기관 YTN 지분 매각 과정 부당 지시 확인”",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662817&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T17:03:00+09:00",
+      "raw_snippet": "결국 체결 협약과 매각 주관사 의견과는 다르게 지분 전량을 매각하는 것으로 협약 내용을 변경한 입찰 공고가 나왔습니다. 감사원은 공공기관 운영에 관한 법률에서 보장하고 있는 의사결정의 자율성을 침해한 것으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256864?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “이동관 전 방통위원장 YTN 지분 매각에 부당 개입”",
+      "url": "http://journal.kobeta.com/?post_type=post&p=63827",
+      "source": "journal.kobeta.com",
+      "published_at": "2026-09-14T16:58:00+09:00",
+      "raw_snippet": "이 전 위원장은 2023년 8월 말~9월 초 당시 산업통상자원부 2차관인 A씨에게 한전KDN과 한국마사회가 보유한 YTN 지분을 전량 매각하도록 요구했다. 이후 A씨는 한전KDN와 한국마사회 관계자들을 불러 YTN 지분을 전략...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "http://journal.kobeta.com/?post_type=post&p=63827",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “이동관, YTN 지분 전량매각 요구”…공수처에 수사 참고자료 ...",
+      "url": "https://www.ddaily.co.kr/page/view/2026091416261134470",
+      "source": "ddaily.co.kr",
+      "published_at": "2026-09-14T16:42:00+09:00",
+      "raw_snippet": "2023년 이동관 당시 방송통신위원장이 YTN 지분 매각 과정에서 한전KDN과 한국마사회에 지분 전량 매각을 요구한 사실이 감사원 감사에서 확인됐다. 감사원은 이 과정이 공공기관의 의사결정 자율성을 침해했다고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/138/0002241350?sid=105",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "갤러리아 타임월드 매각된다?... 지역 유통업계 '술렁'",
+      "url": "https://www.joongdo.co.kr/web/view.php?key=20260914010004538",
+      "source": "joongdo.co.kr",
+      "published_at": "2026-09-14T16:20:00+09:00",
+      "raw_snippet": "14일 유통업계 등에 따르면 한화갤러리아 타임월드 지분 매각설이 거론되고 있다. 지분 매각은 타임월드... 점포 중 유일한 별도 법인이기에 전량 매각 시엔 인수자가 경영권 등을 이어받는다. 이렇게 되면 한화...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://www.joongdo.co.kr/web/view.php?key=20260914010004538",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “YTN 지분 전량매각에 이동관 개입”…공수처에 자료 송부",
+      "url": "https://www.etoday.co.kr/news/view/2625325",
+      "source": "etoday.co.kr",
+      "published_at": "2026-09-14T16:18:00+09:00",
+      "raw_snippet": "그러나 이 전 위원장은 같은 해 8월 말부터 9월 초 사이 당시 산업통상자원부 차관 A씨에게 지분 전량 매각을 요구한 것으로 조사됐다. 방통위 실무 부서에는 산업부와 농림축산식품부에 ‘지분을 통합해 전량 매각하는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://www.etoday.co.kr/news/view/2625325",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"이동관, 한전KDN·마사회 YTN 지분 매각에 부당개입\"",
+      "url": "http://www.journalist.or.kr/news/article.html?no=61656",
+      "source": "journalist.or.kr",
+      "published_at": "2026-09-14T15:30:00+09:00",
+      "raw_snippet": "“지분 전량매각 등 매각방식의 결정은 공기업의 자율적 경영을 위해 방송법에 따른 최다액 출자자 변경승인 요건에 포함되지 않는 등 직접적인 연관이 없”다고도 꼬집었다. 앞서 폭로됐던 이 전 방통위원장의...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/127/0000039774?sid=102",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원, 이동관 전 방통위원장 \"YTN 매각개입 확인, 수사참고자료 송부...",
+      "url": "https://www.nocutnews.co.kr/news/6577735?utm_source=naver&utm_medium=article&utm_campaign=20260914032456",
+      "source": "nocutnews.co.kr",
+      "published_at": "2026-09-14T15:25:00+09:00",
+      "raw_snippet": "이에 한전KDN과 마사회는 당초 체결한 협약내용과 다르게 YTN 지분 전량 매각으로 입찰 공고를 하기에 이르렀다. \"그 결과 산업부와 방통위는 한전KDN과 마사회가 정당하게 체결한 공동매각협약을 부당하게 변경하도록...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/079/0004189095?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “이동관 전 방통위원장, YTN 지분 ‘통매각’ 결정에 개입”",
+      "url": "https://www.hani.co.kr/arti/politics/politics_general/1277689.html",
+      "source": "hani.co.kr",
+      "published_at": "2026-09-14T14:42:00+09:00",
+      "raw_snippet": "이관섭 당시 대통령실 국정기획수석은 강 전 차관과 통화에서 ‘지분 전량 매각이 방통위의 확고한 입장이고, 방통위가 이와 관련한 공문을 산업부와 농림축산식품부에 보낼 예정’이라고 했고, 이들 들은 강 전 차관은...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/028/0002822969?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “이동관, YTN ‘통매각’ 부당 개입”…‘헐값 매각’은 불인정",
+      "url": "https://www.mk.co.kr/article/12151998",
+      "source": "mk.co.kr",
+      "published_at": "2026-09-14T14:21:00+09:00",
+      "raw_snippet": "방통위·산업부 외압 확인해 공수처 수사자료 송부 낙찰가 평가액 웃돌아 저가 매각 성립 어려워 윤석열 정부 당시 추진된 YTN 지분 매각 과정에서 이동관 전 방송통신위원장 등이 개입해 공공기관에 지분 전량 매각을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/009/0005734835?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤석열 정부, 공공기관 YTN 지분 매각 과정 부당 지시 확인”",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662723&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T14:06:00+09:00",
+      "raw_snippet": "결국 체결 협약과 매각 주관사 의견과는 다르게 지분 전량을 매각하는 것으로 협약 내용을 변경한 입찰 공고가 나왔습니다. 감사원은 공공기관 운영에 관한 법률에서 보장하고 있는 의사결정의 자율성을 침해한 것으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256743?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "\"이동관, YTN 지분 매각 부당개입‥공수처에 자료송부\"",
+      "url": "https://imnews.imbc.com/replay/2026/nw1400/article/6851677_36974.html",
+      "source": "imnews.imbc.com",
+      "published_at": "2026-09-14T14:05:00+09:00",
+      "raw_snippet": "그런데, 감사 결과 당시 이동관 방통위원장이 강경성 전 산업부 차관에게 YTN 지분 30.95%를 전량 매각하도록 요구한 걸로 드러났습니다. \"YTN의 공정성·공익성이 훼손되지 않도록 대기업 등의 입찰 참여를 제한할 필요가...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/214/0001523808?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"이동관 방통위, YTN 지분 '전량매각' 부당 개입\"",
+      "url": "http://www.joseilbo.com/news/news_read.php?uid=575630&class=32&grp=",
+      "source": "joseilbo.com",
+      "published_at": "2026-09-14T14:03:00+09:00",
+      "raw_snippet": "그런데 이동관 전 방통위원장은 그해 8월 말~9월 초 당시 강경성 산업통상자원부(현 산업통상부) 차관에게 지분 전량을 매각하도록 요구한 데 이어, 산업부·농림부에 '지분을 통합해 전량 매각하는 것이 바람직하다'는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/123/0002390141?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"이동관, YTN 매각 부당개입…공수처에 수사참고자료 송부\"",
+      "url": "https://www.mediaus.co.kr/news/articleView.html?idxno=318144",
+      "source": "mediaus.co.kr",
+      "published_at": "2026-09-14T13:36:00+09:00",
+      "raw_snippet": "감사원은 \"A 씨가 당시 대통령비서실 국정기획수석과의 통화에서 'YTN 지분 전량 매각'이 방통위의 확고한 입장이고, 이와 관련한 공문을 산업부와 농림부에 보낼 예정이라는 사실을 전해 듣고 정부 방침으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://www.mediaus.co.kr/news/articleView.html?idxno=318144",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "YTN 지분 매각에 부당 개입 확인…감사원, 기후부·방미통위에 주의 요...",
+      "url": "https://news.jtbc.co.kr/article/NB12318212?influxDiv=NAVER",
+      "source": "news.jtbc.co.kr",
+      "published_at": "2026-09-14T12:14:00+09:00",
+      "raw_snippet": "그런데 2023년 9월, 당시 이동관 방통위원장은 산업부에 YTN 지분을 전량 매각하도록 요구했고, 산업부는 다음 날 KDN·마사회·매각주관사 관계자를 불러 두 기관이 보유한 YTN 지분을 동시에 전량 매각하도록 지시...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/437/0000510972?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤석열 정부, 공공기관 YTN 지분 매각 과정 부당 지시 확인”",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662631&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T12:10:00+09:00",
+      "raw_snippet": "결국 체결 협약과 매각 주관사 의견과는 다르게 지분 전량을 매각하는 것으로 협약 내용을 변경한 입찰 공고가 나왔습니다. 감사원은 공공기관 운영에 관한 법률에서 보장하고 있는 의사결정의 자율성을 침해한 것으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256694?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"윤 정부, YTN 지분 매각 과정에 부당 개입\"",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008751856&plink=ORI&cooper=NAVER",
+      "source": "news.sbs.co.kr",
+      "published_at": "2026-09-14T12:09:00+09:00",
+      "raw_snippet": "강 전 차관은 곧바로 소관 기관인 한전KDN에 YTN 지분 전량을 매각하도록 지시하고, 소관 기관이 아닌 한국마사회에도 같은 내용을 요구했습니다. 결국 두 기관은 보유 지분 1천3백만 주, 30.95% 전량을 매각하는 걸로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/055/0001388118?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "\"이동관, YTN 지분 매각 부당개입‥공수처에 자료송부\"",
+      "url": "https://imnews.imbc.com/replay/2026/nw1200/article/6851656_36967.html",
+      "source": "imnews.imbc.com",
+      "published_at": "2026-09-14T12:08:00+09:00",
+      "raw_snippet": "◀ 앵커 ▶ 윤석열 정부 당시 YTN의 지분 매각 과정에 정부가 개입해 지분 전량을 매각하도록 압박했다는 감사원 감사 결과가 발표됐습니다. 감사원은 부당한 변경 요구였던 것으로 보고 기후부와...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/214/0001523790?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “尹정부,YTN 매각 부당개입”…공수처 송부",
+      "url": "https://www.munhwa.com/article/11616835?ref=naver",
+      "source": "munhwa.com",
+      "published_at": "2026-09-14T12:07:00+09:00",
+      "raw_snippet": "하지만 한 달 후인 2023년 9월 이 전 위원장에게서 YTN 지분 전량 매각을 요구받은 강 전 차관은 한전KDN과 마사회, 매각 주관사 관계자를 불러 전량 매각하도록 지시했다. 이 전 위원장은 같은 날 방통위 실무부서에 두...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/021/0002818588?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"산업부·방통위, YTN 지분 전량 매각 위한 협약 변경 지시\"",
+      "url": "https://www.ajunews.com/view/20260914105103731",
+      "source": "ajunews.com",
+      "published_at": "2026-09-14T12:02:00+09:00",
+      "raw_snippet": "그러나 당시 산업부 차관 A씨는 같은 해 9월 당시 방통위원장 B씨로부터 YTN 지분 전량 매각을 요구받은 뒤 한전KDN과 한국마사회, 매각주관사 관계자들을 불러 두 기관의 지분을 동시에 전량 매각하도록 지시·요구한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://www.ajunews.com/view/20260914105103731",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "적자 지속 라포랩스, SK스토아 인수 재도전…'재무구조 개선'이 관건",
+      "url": "https://www.dailian.co.kr/news/view/1690147/?sc=Naver",
+      "source": "dailian.co.kr",
+      "published_at": "2026-09-15T06:32:00+09:00",
+      "raw_snippet": "이에 라포랩스는 재신청에 앞서 기존 신청 과정에서 제기된 의견을 반영해 SK텔레콤과 거래구조를 조정하고 새로운 주식매매계약(SPA)을 체결했다. 기존 계약에서는 SK스토아 지분 100%를 약 1100억원에 인수하는 구조였지만...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/119/0003132610?sid=101",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "SK스토아 인수 재신청한 라포랩스…연내 성사될까",
+      "url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=865198",
+      "source": "hansbiz.co.kr",
+      "published_at": "2026-09-15T07:14:00+09:00",
+      "raw_snippet": "인수자금은 라포랩스의 자체 자본으로 전액 마련하고 인수금융이나 외부 차입은 활용하지 않을 계획이다. SK스토아는 2015년 SK브로드밴드의 T커머스 사업부로 'B쇼핑'이라는 이름으로 출범했다. 2017년 12월 물적분할을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "http://www.hansbiz.co.kr/news/articleView.html?idxno=865198",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "적자 지속 라포랩스, SK스토아 인수 재도전…'재무구조 개선'이 관건",
+      "url": "https://www.dailian.co.kr/news/view/1690147/?sc=Naver",
+      "source": "dailian.co.kr",
+      "published_at": "2026-09-15T06:32:00+09:00",
+      "raw_snippet": "자금은 인수금융이나 외부 차입 없이 전액 자기자본으로 조달한다는 방침이다. 기존에는 SK텔레콤이 지분 전량을 매각하고 이탈하는 구조였지만, 이번에는 일정 지분을 보유한 주주로 남는다. 경영권 변경 이후에도 기존...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "https://n.news.naver.com/mnews/article/119/0003132610?sid=101",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "태광산업 이탈로 넥스플렉스 인수 자금 공백… MBK, 부산EP에 재출자 가...",
+      "url": "https://biz.chosun.com/stock/market_trend/2026/09/15/SXPIV6QOJJFGHE4VF3SHGLAYFE/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "source": "biz.chosun.com",
+      "published_at": "2026-09-15T06:01:00+09:00",
+      "raw_snippet": "향후 부산EP의 자금조달 상황과 인수금융 조건에 따라 MBK파트너스의 역할이 결정될 전망이다. 업계 관계자는 “부산EP가 브릿지론 활용 등 여러 방안을 내부적으로 검토 중인 것으로 안다”며 “다만 최종적으로 자금이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "https://n.news.naver.com/mnews/article/366/0001192344?sid=101",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "SK그룹 리밸런싱 멈추지 않았다…SK스토아 매각 구조 바꿔 재도전",
+      "url": "http://www.press9.kr/news/articleView.html?idxno=82716",
+      "source": "press9.kr",
+      "published_at": "2026-09-14T18:14:00+09:00",
+      "raw_snippet": "SK텔레콤이 SK스토아 지분 일부를 계속 보유하는 형태로 거래구조를 조정했고, 라포랩스는 인수금융이나 외부 차입 없이 필요한 인수자금을 모두 자기자본으로 마련하기로 했다. 첫 심사에서 지적된 재무 부담과...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "http://www.press9.kr/news/articleView.html?idxno=82716",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "라포랩스, SK스토아 인수 재도전…자금조달 그대로, SKT 지분 남긴다",
+      "url": "http://www.ktnews.com/news/articleView.html?idxno=148553",
+      "source": "ktnews.com",
+      "published_at": "2026-09-14T17:06:00+09:00",
+      "raw_snippet": "라포랩스는 이번 재신청에서도 인수자금을 전액 자기자본으로 조달하고 인수금융이나 외부 차입은 활용하지 않을 방침이다. 자금조달 방식은 기존 신청 당시와 동일하다. 라포랩스 측은 \"기존 신청 당시와 동일하게...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "http://www.ktnews.com/news/articleView.html?idxno=148553",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "SK그룹 리밸런싱 멈추지 않았다…SK스토아 매각 구조 바꿔 재도전",
+      "url": "http://www.press9.kr/news/articleView.html?idxno=82716",
+      "source": "press9.kr",
+      "published_at": "2026-09-14T18:14:00+09:00",
+      "raw_snippet": "그러나 매출 1000억원에 미치지 못하는 스타트업이 대기업 계열 방송사업자를 인수하는 만큼 라포랩스의 자금조달 능력이 심사 과정에서 쟁점으로 떠올랐다. 라포랩스의 지난해 연결 매출은 856억원, 영업손실은...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "스타트업 인수",
+        "naver_link": "http://www.press9.kr/news/articleView.html?idxno=82716",
+        "query_provenance": [
+          "스타트업 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "라포랩스, SK스토아 인수 재도전…자금조달 그대로, SKT 지분 남긴다",
+      "url": "http://www.ktnews.com/news/articleView.html?idxno=148553",
+      "source": "ktnews.com",
+      "published_at": "2026-09-14T17:06:00+09:00",
+      "raw_snippet": "업계에서는 연 매출 규모가 1000억원에 못 미치는 스타트업이 약 1100억원 규모의 대기업 계열 홈쇼핑사를 인수하는 구조를 두고 재정 안정성에 대한 우려가 제기돼왔다. 방미통위 전체회의에서도 투자자 자금 회수...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "스타트업 인수",
+        "naver_link": "http://www.ktnews.com/news/articleView.html?idxno=148553",
+        "query_provenance": [
+          "스타트업 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "이에스티, 코스닥 상장 예비심사 통과",
+      "url": "https://www.etnews.com/20260914000233",
+      "source": "etnews.com",
+      "published_at": "2026-09-14T13:36:00+09:00",
+      "raw_snippet": "반도체·디스플레이 정전척 전문 기업 이에스티가 한국거래소로부터 코스닥 상장 예비심사 승인을 받았다고 14일 밝혔다. 이에스티는 소재·부품·장비 전문기업으로 기술특례상장 절차를 밟고 있다. 이번 승인을 계기로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "상장예비심사",
+        "naver_link": "https://n.news.naver.com/mnews/article/030/0003466459?sid=105",
+        "query_provenance": [
+          "상장예비심사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "이에스티, 코스닥 상장 예심 통과",
+      "url": "https://www.newstopkorea.com/news/articleView.html?idxno=47642",
+      "source": "newstopkorea.com",
+      "published_at": "2026-09-14T10:58:00+09:00",
+      "raw_snippet": "이에스티가 한국거래소로부터 코스닥 상장 예비심사 승인을 받았다고 14일 밝혔다. 이에스티는 반도체·디스플레이 공정용 핵심부품인 정전척(ESC, Electrostatic Chuck) 전문기업이다. 소재·부품·장비 전문기업으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "상장예비심사",
+        "naver_link": "https://www.newstopkorea.com/news/articleView.html?idxno=47642",
+        "query_provenance": [
+          "상장예비심사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "코스닥 첫 관문 뚫은 '이에스티·에이엘로봇' 상장일은?",
+      "url": "http://www.newswell.co.kr/news/articleView.html?idxno=21844",
+      "source": "newswell.co.kr",
+      "published_at": "2026-09-14T09:06:00+09:00",
+      "raw_snippet": "로봇용 힘·토크 센서와 융합 제어장치 등 특수 목적용 기계 제조업을 영위하는 '에이엘로봇'이 코스닥시장 상장 예비심사를 통과했다. /이미지 사진=클립아트코리아 14일 한국거래소 코스닥시장본부에 따르면...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "상장예비심사",
+        "naver_link": "http://www.newswell.co.kr/news/articleView.html?idxno=21844",
+        "query_provenance": [
+          "상장예비심사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[더벨][이에스티 IPO] 정전척 솔루션 기술력, 코스닥 예비심사승인 초읽...",
+      "url": "https://www.thebell.co.kr/free/content/ArticleView.asp?key=202609100954380880108863",
+      "source": "thebell.co.kr",
+      "published_at": "2026-09-14T07:02:00+09:00",
+      "raw_snippet": "코스닥 상장을 추진 중인 이에스티의 상장예비심사 승인 여부가 이르면 이달 판가름날 전망이다. 반도체·디스플레이 공정용 정전척(ESC) 솔루션을 내세운 거래소 설득 작업이 막바지에 들어선 것으로 파악된다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "상장예비심사",
+        "naver_link": "https://www.thebell.co.kr/free/content/ArticleView.asp?key=202609100954380880108863",
+        "query_provenance": [
+          "상장예비심사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "한국거래소, 이에스티·에이엘로봇 코스닥 상장예심 승인",
+      "url": "https://www.pinpointnews.co.kr/news/articleView.html?idxno=486455",
+      "source": "pinpointnews.co.kr",
+      "published_at": "2026-09-13T09:46:00+09:00",
+      "raw_snippet": "한국거래소 코스닥시장본부는 지난 11일 코스닥시장 상장위원회의 심의·의결을 거쳐 이에스티와 에이엘로봇의 상장예비심사를 승인했다고 밝혔다. 두 회사 모두 일반상장 방식이다. 이에스티는 2016년 4월 설립된...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "상장예비심사",
+        "naver_link": "https://www.pinpointnews.co.kr/news/articleView.html?idxno=486455",
+        "query_provenance": [
+          "상장예비심사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "이에스티·에이엘로봇, 코스닥 상장예심 통과",
+      "url": "https://www.koreareport.co.kr/news/articleView.html?idxno=52864",
+      "source": "koreareport.co.kr",
+      "published_at": "2026-09-11T20:54:00+09:00",
+      "raw_snippet": "반도체·디스플레이 제조공정용 정전척 생산업체 이에스티와 로봇용 센서업체 에이엘로봇이 코스닥시장 상장예비심사를 통과했다. 한국거래소 코스닥시장본부는 11일 코스닥시장 상장위원회의 심의·의결을 거쳐...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "상장예비심사",
+        "naver_link": "https://www.koreareport.co.kr/news/articleView.html?idxno=52864",
+        "query_provenance": [
+          "상장예비심사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "부산 딥테크·AX 스타트업 키운다…시리즈벤처스, 투자유치 '집중 코칭...",
+      "url": "https://www.mt.co.kr/future/2026/09/14/2026091410105612886",
+      "source": "mt.co.kr",
+      "published_at": "2026-09-14T18:00:00+09:00",
+      "raw_snippet": "동남권 특화 액셀러레이터 시리즈벤처스가 부산 지역 딥테크·AX(인공지능 전환) 스타트업의 사업모델과... 이번 캠프는 부산 지역 유망 창업기업의 투자유치 경쟁력을 높이기 위해 마련됐다. 이론 중심의 교육보다...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "스타트업 투자유치",
+        "naver_link": "https://n.news.naver.com/mnews/article/008/0005413567?sid=101",
+        "query_provenance": [
+          "스타트업 투자유치"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "한화 품 떠나나…갤러리아타임월드 지분 매각 검토",
+      "url": "https://www.daejonilbo.com/news/articleView.html?idxno=2301142",
+      "source": "daejonilbo.com",
+      "published_at": "2026-09-14T16:56:00+09:00",
+      "raw_snippet": "지분 매각으로 한화 계열에서 분리될 가능성이 제기되면서 고용 승계와 처우, 향후 조직 운영 등이 직원들의... 테크 계열을 한데 묶으면서 한화그룹 3남 김동선 부사장이 이끄는 독립경영 체제를 본격화했다. 서울 압구정...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "계열분리 독립경영",
+        "naver_link": "https://n.news.naver.com/mnews/article/656/0000186775?sid=101",
+        "query_provenance": [
+          "계열분리 독립경영"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "적자 지속 라포랩스, SK스토아 인수 재도전…'재무구조 개선'이 관건",
+      "url": "https://www.dailian.co.kr/news/view/1690147/?sc=Naver",
+      "source": "dailian.co.kr",
+      "published_at": "2026-09-15T06:32:00+09:00",
+      "raw_snippet": "이에 라포랩스는 재신청에 앞서 기존 신청 과정에서 제기된 의견을 반영해 SK텔레콤과 거래구조를 조정하고 새로운 주식매매계약(SPA)을 체결했다. 기존 계약에서는 SK스토아 지분 100%를 약 1100억원에 인수하는 구조였지만...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/119/0003132610?sid=101",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "SK스토아 인수 재신청한 라포랩스…연내 성사될까",
+      "url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=865198",
+      "source": "hansbiz.co.kr",
+      "published_at": "2026-09-15T07:14:00+09:00",
+      "raw_snippet": "기존 신청 과정에서 제기된 의견을 반영해 SK텔레콤과 거래구조를 조정하고 새로운 주식매매계약(SPA)을 체결했다. 연내 인수를 마무리하고 SK스토아의 경쟁력을 끌어올릴 수 있을지가 관건이다. ◆ 변경승인 재신청...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "http://www.hansbiz.co.kr/news/articleView.html?idxno=865198",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "적자 지속 라포랩스, SK스토아 인수 재도전…'재무구조 개선'이 관건",
+      "url": "https://www.dailian.co.kr/news/view/1690147/?sc=Naver",
+      "source": "dailian.co.kr",
+      "published_at": "2026-09-15T06:32:00+09:00",
+      "raw_snippet": "이에 라포랩스는 재신청에 앞서 기존 신청 과정에서 제기된 의견을 반영해 SK텔레콤과 거래구조를 조정하고 새로운 주식매매계약(SPA)을 체결했다. 기존 계약에서는 SK스토아 지분 100%를 약 1100억원에 인수하는 구조였지만...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/119/0003132610?sid=101",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "라포랩스, SK스토아 인수 재도전…자금조달 그대로, SKT 지분 남긴다",
+      "url": "http://www.ktnews.com/news/articleView.html?idxno=148553",
+      "source": "ktnews.com",
+      "published_at": "2026-09-14T17:06:00+09:00",
+      "raw_snippet": "라포랩스는 지난해 12월 SK스토아 인수를 위한 SPA를 체결하고 올해 1월 최다액출자자 변경승인을 신청했지만 지난 7월 이를 자진 취하했다. 방미통위는 당시 신청 접수 이후 세 차례 자료 보완을 거쳐 7월 8일부터 10일까지...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "http://www.ktnews.com/news/articleView.html?idxno=148553",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "SK스토아 인수 조건 손본 '퀸잇' 라포랩스 … 이번엔 품을까",
+      "url": "https://biz.newdaily.co.kr/site/data/html/2026/09/14/2026091400116.html",
+      "source": "biz.newdaily.co.kr",
+      "published_at": "2026-09-14T10:54:00+09:00",
+      "raw_snippet": "기존 심사에서 제기된 의견을 반영해 SK텔레콤과 주식매매계약(SPA)을 새로 체결했다. 라포랩스는 지난해 12월 SK스토아 인수 계약을 맺고 올해 1월 변경승인을 신청했다. 그러나 세 차례 보완 절차를 거친 전문가 심사에서...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://biz.newdaily.co.kr/site/data/html/2026/09/14/2026091400116.html",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "SK스토아 인수 재신청한 라포랩스…연내 성사될까",
+      "url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=865198",
+      "source": "hansbiz.co.kr",
+      "published_at": "2026-09-15T07:14:00+09:00",
+      "raw_snippet": "변경된 거래구조에 따라 승인이 완료되면 라포랩스가 SK스토아의 경영권을 확보하고 SK텔레콤은 일정 지분을 보유한 주주로 남는다. 인수자금은 라포랩스의 자체 자본으로 전액 마련하고 인수금융이나 외부 차입은...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "http://www.hansbiz.co.kr/news/articleView.html?idxno=865198",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "적자 지속 라포랩스, SK스토아 인수 재도전…'재무구조 개선'이 관건",
+      "url": "https://www.dailian.co.kr/news/view/1690147/?sc=Naver",
+      "source": "dailian.co.kr",
+      "published_at": "2026-09-15T06:32:00+09:00",
+      "raw_snippet": "기존 계약에서는 SK스토아 지분 100%를 약 1100억원에 인수하는 구조였지만, 이번에는 승인 절차가 완료되면 라포랩스가 최대주주로서 경영권을 확보하고 SK텔레콤은 일정 지분을 보유한 주주로 남게 된다. 자금은...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://n.news.naver.com/mnews/article/119/0003132610?sid=101",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "라포랩스, SK스토아 인수 재도전…자금조달 그대로, SKT 지분 남긴다",
+      "url": "http://www.ktnews.com/news/articleView.html?idxno=148553",
+      "source": "ktnews.com",
+      "published_at": "2026-09-14T17:06:00+09:00",
+      "raw_snippet": "4050 라이프스타일 커머스 플랫폼 퀸잇을 운영하는 라포랩스(대표 최희민, 홍주영)가 SK스토아 인수에 다시... 승인이 완료되면 라포랩스가 SK스토아 경영권을 확보하고 SK텔레콤은 일정 지분을 보유한 주주로 남는다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "http://www.ktnews.com/news/articleView.html?idxno=148553",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "SK스토아 인수 조건 손본 '퀸잇' 라포랩스 … 이번엔 품을까",
+      "url": "https://biz.newdaily.co.kr/site/data/html/2026/09/14/2026091400116.html",
+      "source": "biz.newdaily.co.kr",
+      "published_at": "2026-09-14T10:54:00+09:00",
+      "raw_snippet": "이번 재신청에서는 지분 전량을 인수하려던 기존 계획을 수정했다. 승인 절차가 완료되면 라포랩스가 경영권을 넘겨받되 SK텔레콤은 일부 지분을 보유한 주주로 남는다. 구체적인 지분율과 거래금액은 공개하지 않았다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://biz.newdaily.co.kr/site/data/html/2026/09/14/2026091400116.html",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "SK스토아 인수 재신청한 라포랩스…연내 성사될까",
+      "url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=865198",
+      "source": "hansbiz.co.kr",
+      "published_at": "2026-09-15T07:14:00+09:00",
+      "raw_snippet": "변경된 거래구조에 따라 승인이 완료되면 라포랩스가 SK스토아의 경영권을 확보하고 SK텔레콤은 일정 지분을 보유한 주주로 남는다. 인수자금은 라포랩스의 자체 자본으로 전액 마련하고 인수금융이나 외부 차입은...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 인수 완료",
+        "naver_link": "http://www.hansbiz.co.kr/news/articleView.html?idxno=865198",
+        "query_provenance": [
+          "경영권 인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "적자 지속 라포랩스, SK스토아 인수 재도전…'재무구조 개선'이 관건",
+      "url": "https://www.dailian.co.kr/news/view/1690147/?sc=Naver",
+      "source": "dailian.co.kr",
+      "published_at": "2026-09-15T06:32:00+09:00",
+      "raw_snippet": "기존 계약에서는 SK스토아 지분 100%를 약 1100억원에 인수하는 구조였지만, 이번에는 승인 절차가 완료되면 라포랩스가 최대주주로서 경영권을 확보하고 SK텔레콤은 일정 지분을 보유한 주주로 남게 된다. 자금은...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 인수 완료",
+        "naver_link": "https://n.news.naver.com/mnews/article/119/0003132610?sid=101",
+        "query_provenance": [
+          "경영권 인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "라포랩스, SK스토아 인수 재도전…자금조달 그대로, SKT 지분 남긴다",
+      "url": "http://www.ktnews.com/news/articleView.html?idxno=148553",
+      "source": "ktnews.com",
+      "published_at": "2026-09-14T17:06:00+09:00",
+      "raw_snippet": "4050 라이프스타일 커머스 플랫폼 퀸잇을 운영하는 라포랩스(대표 최희민, 홍주영)가 SK스토아 인수에 다시... 승인이 완료되면 라포랩스가 SK스토아 경영권을 확보하고 SK텔레콤은 일정 지분을 보유한 주주로 남는다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 인수 완료",
+        "naver_link": "http://www.ktnews.com/news/articleView.html?idxno=148553",
+        "query_provenance": [
+          "경영권 인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "SK스토아 인수 조건 손본 '퀸잇' 라포랩스 … 이번엔 품을까",
+      "url": "https://biz.newdaily.co.kr/site/data/html/2026/09/14/2026091400116.html",
+      "source": "biz.newdaily.co.kr",
+      "published_at": "2026-09-14T10:54:00+09:00",
+      "raw_snippet": "이번 재신청에서는 지분 전량을 인수하려던 기존 계획을 수정했다. 승인 절차가 완료되면 라포랩스가 경영권을 넘겨받되 SK텔레콤은 일부 지분을 보유한 주주로 남는다. 구체적인 지분율과 거래금액은 공개하지 않았다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 인수 완료",
+        "naver_link": "https://biz.newdaily.co.kr/site/data/html/2026/09/14/2026091400116.html",
+        "query_provenance": [
+          "경영권 인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "윤석열 정부 시절 ‘이동관 방통위’, YTN 지분 매각 ‘부당 개입’했다",
+      "url": "https://www.khan.co.kr/article/202609142121005",
+      "source": "khan.co.kr",
+      "published_at": "2026-09-14T21:21:00+09:00",
+      "raw_snippet": "A씨는 그해 9월5일 KDN과 마사회, 매각 주관사 관계자 등을 불러 두 기관이 보유한 YTN 지분 전부를 동시 매각하도록 지시·요구했다고 감사원은 밝혔다. 마사회는 산업부 소관 공기업이 아니다. KDN과 마사회는 A씨...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/032/0003470381?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤석열 정부, 공공기관 YTN 지분 매각 과정 부당 지시 확인”",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662979&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T19:30:00+09:00",
+      "raw_snippet": "결국 체결 협약과 매각 주관사 의견과는 다르게 지분 전량을 매각하는 것으로 협약 내용을 변경한 입찰 공고가 나왔습니다. 감사원은 공공기관 운영에 관한 법률에서 보장하고 있는 의사결정의 자율성을 침해한 것으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256987?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “YTN 통매각, 이동관 부당 개입”… 범여권 “매각 취소를”",
+      "url": "https://www.segye.com/newsView/20260914516297?OutUrl=naver",
+      "source": "segye.com",
+      "published_at": "2026-09-14T18:15:00+09:00",
+      "raw_snippet": "이 전 위원장이 2023년 8월 말∼9월 초 강 전 차관에게 YTN 지분 전량 매각을 요구했고, 강 전 차관은 다음 날 KDN·마사회 매각 주관사 관계자를 불러 지분을 남김없이 매각하도록 지시했다는 것이다. 이 전 위원장은...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/022/0004158919?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “YTN 매각에 이동관 부당개입”",
+      "url": "https://www.sedaily.com/article/20090785?ref=naver",
+      "source": "sedaily.com",
+      "published_at": "2026-09-14T18:11:00+09:00",
+      "raw_snippet": "14일 감사원이 공개한 ‘공공기관 자산관리 실태’ 감사 결과에 따르면 한전KDN과 한국마사회는 2023년 YTN 지분 매각을 추진하면서 매각주관사와 협의를 거쳐 두 기관의 보유 지분 30.95% 가운데 29.99%만 매각하기로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/011/0004661730?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤석열 정부, 공공기관 YTN 지분 매각 과정 부당 지시 확인”",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662859&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T18:08:00+09:00",
+      "raw_snippet": "결국 체결 협약과 매각 주관사 의견과는 다르게 지분 전량을 매각하는 것으로 협약 내용을 변경한 입찰 공고가 나왔습니다. 감사원은 공공기관 운영에 관한 법률에서 보장하고 있는 의사결정의 자율성을 침해한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256907?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤석열 정부, 공공기관 YTN 지분 매각 과정 부당 지시 확인”",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662817&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T17:03:00+09:00",
+      "raw_snippet": "결국 체결 협약과 매각 주관사 의견과는 다르게 지분 전량을 매각하는 것으로 협약 내용을 변경한 입찰 공고가 나왔습니다. 감사원은 공공기관 운영에 관한 법률에서 보장하고 있는 의사결정의 자율성을 침해한 것으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256864?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “이동관, YTN 지분 전량매각 요구”…공수처에 수사 참고자료 ...",
+      "url": "https://www.ddaily.co.kr/page/view/2026091416261134470",
+      "source": "ddaily.co.kr",
+      "published_at": "2026-09-14T16:42:00+09:00",
+      "raw_snippet": "강 전 차관도 같은날 한전KDN과 한국마사회, 매각 주관사 관계자들을 불러 전량 매각을 지시·요구했다. 결국 두 기관은 기존 협약을 바꿔 YTN 지분 30.95%, 총 1300만주를 전량 매각하기로 했다. 감사원은 “양 기관이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/138/0002241350?sid=105",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원, 이동관 전 방통위원장 \"YTN 매각개입 확인, 수사참고자료 송부...",
+      "url": "https://www.nocutnews.co.kr/news/6577735?utm_source=naver&utm_medium=article&utm_campaign=20260914032456",
+      "source": "nocutnews.co.kr",
+      "published_at": "2026-09-14T15:25:00+09:00",
+      "raw_snippet": "두 기관은 매각주관사와의 회의 등을 통해 YTN 전체 지분 중 1259만 9999주, 즉 29.99%만을 매각하는 것이 방송법에 규정된 '대기업의 방송사 지분 30% 이상 소유제한' 규정을 고려할 때 대기업 등 잠재적 매수자를 제한하지...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/079/0004189095?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤석열 정부, 공공기관 YTN 지분 매각 과정 부당 지시 확인”",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662723&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T14:06:00+09:00",
+      "raw_snippet": "결국 체결 협약과 매각 주관사 의견과는 다르게 지분 전량을 매각하는 것으로 협약 내용을 변경한 입찰 공고가 나왔습니다. 감사원은 공공기관 운영에 관한 법률에서 보장하고 있는 의사결정의 자율성을 침해한 것으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256743?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"이동관, YTN 매각 부당개입…공수처에 수사참고자료 송부\"",
+      "url": "https://www.mediaus.co.kr/news/articleView.html?idxno=318144",
+      "source": "mediaus.co.kr",
+      "published_at": "2026-09-14T13:36:00+09:00",
+      "raw_snippet": "YTN 공기업 지분 매각주관사인 삼일회계법인은 애초 한전 KDN의 지분을 단독 매각하는 것이 바람직하다는 의견을 냈다가 돌연 한국마사회 지분을 합쳐 '통매각'(공동매각)이 적절하다고 입장을 바꿨다. 이에 따라...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://www.mediaus.co.kr/news/articleView.html?idxno=318144",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "YTN 지분 매각에 부당 개입 확인…감사원, 기후부·방미통위에 주의 요...",
+      "url": "https://news.jtbc.co.kr/article/NB12318212?influxDiv=NAVER",
+      "source": "news.jtbc.co.kr",
+      "published_at": "2026-09-14T12:14:00+09:00",
+      "raw_snippet": "그런데 2023년 9월, 당시 이동관 방통위원장은 산업부에 YTN 지분을 전량 매각하도록 요구했고, 산업부는 다음 날 KDN·마사회·매각주관사 관계자를 불러 두 기관이 보유한 YTN 지분을 동시에 전량 매각하도록 지시...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/437/0000510972?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤석열 정부, 공공기관 YTN 지분 매각 과정 부당 지시 확인”",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662631&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T12:10:00+09:00",
+      "raw_snippet": "결국 체결 협약과 매각 주관사 의견과는 다르게 지분 전량을 매각하는 것으로 협약 내용을 변경한 입찰 공고가 나왔습니다. 감사원은 공공기관 운영에 관한 법률에서 보장하고 있는 의사결정의 자율성을 침해한 것으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256694?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “尹정부,YTN 매각 부당개입”…공수처 송부",
+      "url": "https://www.munhwa.com/article/11616835?ref=naver",
+      "source": "munhwa.com",
+      "published_at": "2026-09-14T12:07:00+09:00",
+      "raw_snippet": "하지만 한 달 후인 2023년 9월 이 전 위원장에게서 YTN 지분 전량 매각을 요구받은 강 전 차관은 한전KDN과 마사회, 매각 주관사 관계자를 불러 전량 매각하도록 지시했다. 이 전 위원장은 같은 날 방통위 실무부서에 두...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/021/0002818588?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"산업부·방통위, YTN 지분 전량 매각 위한 협약 변경 지시\"",
+      "url": "https://www.ajunews.com/view/20260914105103731",
+      "source": "ajunews.com",
+      "published_at": "2026-09-14T12:02:00+09:00",
+      "raw_snippet": "그러나 당시 산업부 차관 A씨는 같은 해 9월 당시 방통위원장 B씨로부터 YTN 지분 전량 매각을 요구받은 뒤 한전KDN과 한국마사회, 매각주관사 관계자들을 불러 두 기관의 지분을 동시에 전량 매각하도록 지시·요구한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://www.ajunews.com/view/20260914105103731",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "이동관 요구에 뒤집힌 YTN 지분매각…대기업 입찰도 막혔다",
+      "url": "https://www.sedaily.com/article/20090480?ref=naver",
+      "source": "sedaily.com",
+      "published_at": "2026-09-14T12:01:00+09:00",
+      "raw_snippet": "14일 감사원이 공개한 ‘공공기관 자산관리 실태’ 감사 결과에 따르면 한전KDN과 한국마사회는 2023년 YTN 지분 매각을 추진하면서 매각주관사와 협의를 거쳐 두 기관의 보유 지분 30.95% 가운데 29.99%만 매각하기로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/011/0004661558?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "“前정권, YTN지분 전량매각 지시”… 與 ‘민영화 무효’ 총공세",
+      "url": "https://www.munhwa.com/article/11616809?ref=naver",
+      "source": "munhwa.com",
+      "published_at": "2026-09-14T12:01:00+09:00",
+      "raw_snippet": "한전KDN과 마사회는 결국 두 기관이 체결했던 협약뿐 아니라 매각주관사 의견과 달리 YTN 지분 전량인 1300만 주를 매각하는 것으로 해 입찰공고를 냈다. 2023년 10월 실시된 경쟁 입찰에는 유진그룹과 한세실업...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/021/0002818564?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"YTN 전량매각에 방통위·산업부 개입...저가 매각은 아냐\"",
+      "url": "https://www.ytn.co.kr/_ln/0101_202609141201065820",
+      "source": "ytn.co.kr",
+      "published_at": "2026-09-14T12:01:00+09:00",
+      "raw_snippet": "다만, 두 기관이 경쟁입찰을 통해 YTN 지분을 시장 주가, 매각 주관사가 제시한 가치평가 금액과 양 기관이 정한 예정가격보다 높은 금액으로 지분을 매각 한 점 등을 고려하면, YTN 주식이 저가에 매각된 것은 아닌 것으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/052/0002406737?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “尹 정부, YTN 민영화 부당 개입… 헐값 매각은 아냐”",
+      "url": "https://www.chosun.com/politics/goverment/2026/09/14/WAJJA33S4BEK5AFQGXFV4JGACY/?utm_source=naver&utm_medium=referral&utm_campaign=naver-news",
+      "source": "chosun.com",
+      "published_at": "2026-09-14T12:01:00+09:00",
+      "raw_snippet": "그러나 감사원은 KDN과 마사회가 매각 주관사로 선정한 회계법인이 평가한 YTN 지분 가치는 1주당 1만2005~1만5374원이었고, 유진그룹이 이보다 높은 1주당 2만4610원에 낙찰받았다며, “YTN 주식이 저가에 매각된 것은 아닌...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/023/0003998306?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "산업부·방통위, YTN 지분 매각 개입…감사원 \"자율성 침해\"",
+      "url": "https://www.newsworks.co.kr/news/articleView.html?idxno=853616",
+      "source": "newsworks.co.kr",
+      "published_at": "2026-09-14T12:00:00+09:00",
+      "raw_snippet": "강 차관은 2023년 9월 5일 정부서울청사 14층 차관 집무실로 한전KDN, 한국마사회, 매각주관사 담당자들을 불러 모아 전량 매각을 지시·요구했다. 당시 참석자는 \"차관이 검토를 다시 해보라는 게 아니라 전량 매각을 해야...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://www.newsworks.co.kr/news/articleView.html?idxno=853616",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤 정부 ‘YTN 지분’ 매각 과정 부당 지시…이동관 전 방통위...",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662612&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T12:00:00+09:00",
+      "raw_snippet": "그런데 산업부는 2023년 9월 이동관 전 방통위원장으로부터 YTN 지분을 전량 매각하도록 요구받고, 다음 날 KDN·마사회·매각 주관사 관계자를 불러 두 기관이 보유한 YTN 지분을 동시에 전량 매각하도록 지시...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256681?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “YTN 지분 매각서 이동관 전 방통위원장 부당 개입”",
+      "url": "https://www.joongang.co.kr/article/25461613",
+      "source": "joongang.co.kr",
+      "published_at": "2026-09-14T12:00:00+09:00",
+      "raw_snippet": "A씨는 9월 5일 한전KDN과 마사회, 매각주관사 관계자를 불러 모아 두 기관의 보유 지분을 동시에 전량 매각하도록 지시·요구했다. 특히 같은 날 이 위원장은 방통위 내부 심의나 논의 절차 없이, 실무부서에 주무부처...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/025/0003551171?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"YTN 지분 매각과정 부당 개입\"…이동관·강경성 자료 공수처 송...",
+      "url": "https://www.news1.kr/politics/president/6289431",
+      "source": "news1.kr",
+      "published_at": "2026-09-14T12:00:00+09:00",
+      "raw_snippet": "그러나 같은 해 9월 이동관 전 방통위원장이 강경성 당시 산업부 차관에게 YTN 지분 전량 매각을 요구했고, 강 전 차관은 한전KDN과 한국마사회, 매각주관사 관계자들을 불러 두 기관의 지분을 합쳐 전량 매각하도록...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/421/0009168516?sid=100",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"이동관 방통위, YTN 매각 부적정 개입… 수사참고자료 송부\"",
+      "url": "https://www.mediatoday.co.kr/news/articleView.html?idxno=337090",
+      "source": "mediatoday.co.kr",
+      "published_at": "2026-09-14T12:00:00+09:00",
+      "raw_snippet": "감사원은 \"따라서 양 기관이 경쟁입찰을 통해 YTN 지분을 시장주가, 매각 주관사가 제시한 가치평가 금액 및 양 기관이 정한 예정가격보다 높은 금액으로 지분을 매각한 점 등을 고려하면, YTN 주식이 저가에 매각된...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/006/0000137712?sid=102",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "한화갤러리아 타임월드 지분매각 추진…누가 주인 되나",
+      "url": "https://www.nocutnews.co.kr/news/6577772?utm_source=naver&utm_medium=article&utm_campaign=20260914033956",
+      "source": "nocutnews.co.kr",
+      "published_at": "2026-09-14T15:40:00+09:00",
+      "raw_snippet": "대전 서구 둔산동에 위치한 한화갤러리아타임월드 매각이 추진된다. 어디에 매각 될지 확인되지 않았지만 직원들의 동요도 예상된다. 14일 지역 유통업계와 타임월드에 따르면 갤러리아 본사 차원에서 타임월드 지분...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 중단",
+        "naver_link": "https://n.news.naver.com/mnews/article/079/0004189122?sid=102",
+        "query_provenance": [
+          "매각 중단"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"이동관 방통위, YTN 지분 '전량매각' 부당 개입\"",
+      "url": "http://www.joseilbo.com/news/news_read.php?uid=575630&class=32&grp=",
+      "source": "joseilbo.com",
+      "published_at": "2026-09-14T14:03:00+09:00",
+      "raw_snippet": "앞서 김민석 국무총리(현 더불어민주당 대표)는 지난해 11월 이재명 대통령의 정부 자산매각 전면 중단 지시사항 관련 후속조치 상황을 보고받고 \"헐값 매각 우려가 제기된 와이티엔(YTN) 지분매각 등을 포함, 지난...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 중단",
+        "naver_link": "https://n.news.naver.com/mnews/article/123/0002390141?sid=100",
+        "query_provenance": [
+          "매각 중단"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "SK스토아 인수 조건 손본 '퀸잇' 라포랩스 … 이번엔 품을까",
+      "url": "https://biz.newdaily.co.kr/site/data/html/2026/09/14/2026091400116.html",
+      "source": "biz.newdaily.co.kr",
+      "published_at": "2026-09-14T10:54:00+09:00",
+      "raw_snippet": "앞서 SK브로드밴드노동조합 SK스토아지부는 최근에도 기자회견에서 라포랩스의 재정능력과 사업 운영계획을 문제 삼으며 매각 계약 파기와 재계약 중단을 요구했다. 구성원들의 불안을 해소하지 못하면 인수 이후 조직...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 중단",
+        "naver_link": "https://biz.newdaily.co.kr/site/data/html/2026/09/14/2026091400116.html",
+        "query_provenance": [
+          "매각 중단"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "태광산업 이탈로 넥스플렉스 인수 자금 공백… MBK, 부산EP에 재출자 가...",
+      "url": "https://biz.chosun.com/stock/market_trend/2026/09/15/SXPIV6QOJJFGHE4VF3SHGLAYFE/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "source": "biz.chosun.com",
+      "published_at": "2026-09-15T06:01:00+09:00",
+      "raw_snippet": "넥스플렉스 역시 이미 한 차례 매각이 무산된 만큼 새로운 원매자를 찾아 거래를 처음부터 다시 추진할 경우 회수 시점이 더 늦어진다. 반면 부산EP의 자금 공백을 일부 보완해 거래를 성사시키면 MBK파트너스는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 무산",
+        "naver_link": "https://n.news.naver.com/mnews/article/366/0001192344?sid=101",
+        "query_provenance": [
+          "매각 무산"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “이동관, YTN ‘통매각’ 부당 개입”…‘헐값 매각’은 불인정",
+      "url": "https://www.mk.co.kr/article/12151998",
+      "source": "mk.co.kr",
+      "published_at": "2026-09-14T14:21:00+09:00",
+      "raw_snippet": "감사원은 “양 기관이 경쟁입찰을 통해 시장주가·가치평가액·예정가격보다 높은 금액으로 매각한 점을 고려하면 저가에 매각된 것은 아닌 것으로 판단된다”고 짚었다. 대기업 참여 무산으로 경영권 프리미엄이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 무산",
+        "naver_link": "https://n.news.naver.com/mnews/article/009/0005734835?sid=100",
+        "query_provenance": [
+          "매각 무산"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "SK스토아 인수 재신청한 라포랩스…연내 성사될까",
+      "url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=865198",
+      "source": "hansbiz.co.kr",
+      "published_at": "2026-09-15T07:14:00+09:00",
+      "raw_snippet": "2017년 12월 물적분할을 통해 별도 법인으로 설립됐으며 2019년 SK텔레콤이 지분 전량을 인수하면서 완전 자회사로 편입됐다. 이번 거래의 첫 관문은 변경승인이다. 방미통위는 변경승인 신청을 받은 뒤 원칙적으로 60일...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "http://www.hansbiz.co.kr/news/articleView.html?idxno=865198",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "“YTN 지분 통매각, 외압 있었다”…감사원, 방통위·산업부에 주의",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8663376&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-15T06:35:00+09:00",
+      "raw_snippet": "[노종면/더불어민주당 의원/지난 4월 : \"도대체 방통위가 왜 그런 총대를 메고 굳이 인수 가격이 다른 그... 강 전 차관은 이후 이관섭 당시 대통령실 국정기획수석과의 통화에서도 \"YTN 지분 전량 매각은 방통위의 확고한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012257277?sid=100",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "적자 지속 라포랩스, SK스토아 인수 재도전…'재무구조 개선'이 관건",
+      "url": "https://www.dailian.co.kr/news/view/1690147/?sc=Naver",
+      "source": "dailian.co.kr",
+      "published_at": "2026-09-15T06:32:00+09:00",
+      "raw_snippet": "자금은 인수금융이나 외부 차입 없이 전액 자기자본으로 조달한다는 방침이다. 기존에는 SK텔레콤이 지분 전량을 매각하고 이탈하는 구조였지만, 이번에는 일정 지분을 보유한 주주로 남는다. 경영권 변경 이후에도 기존...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/119/0003132610?sid=101",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "“YTN 지분 통매각, 외압 있었다”…감사원, 방통위·산업부에 주의",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8663167&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T21:44:00+09:00",
+      "raw_snippet": "[노종면/더불어민주당 의원/지난 4월 : \"도대체 방통위가 왜 그런 총대를 메고 굳이 인수 가격이 다른 그... 강 전 차관은 이후 이관섭 당시 대통령실 국정기획수석과의 통화에서도 \"YTN 지분 전량 매각은 방통위의 확고한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012257110?sid=100",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"YTN 통매각 결정에 이동관 부당 개입\"",
+      "url": "https://www.newspim.com/news/view/20260914001105",
+      "source": "newspim.com",
+      "published_at": "2026-09-14T19:20:00+09:00",
+      "raw_snippet": "이어 두 기관이 가진 YTN 지분을 전량 매각하도록 지시·요구했다. 이에 한전KDN과 마사회는 기존 공동매각... 감사원이 '헐값 매각' 주장을 인정하지 않았고, 입찰과 인수 과정에 대해서도 위법 판단을 내리지 않았다는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://www.newspim.com/news/view/20260914001105",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “YTN 통매각, 이동관 부당 개입”… 범여권 “매각 취소를”",
+      "url": "https://www.segye.com/newsView/20260914516297?OutUrl=naver",
+      "source": "segye.com",
+      "published_at": "2026-09-14T18:15:00+09:00",
+      "raw_snippet": "이 전 위원장이 2023년 8월 말∼9월 초 강 전 차관에게 YTN 지분 전량 매각을 요구했고, 강 전 차관은 다음 날... 이재문 기자 유진그룹의 YTN 인수를 둘러싼 법정 공방도 진행 중이다. 서울행정법원 행정3부는 지난해 11월...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/022/0004158919?sid=100",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "YTN 인수전에 대기업 제외돼…대통령실도 동원",
+      "url": "https://www.mk.co.kr/article/12152408",
+      "source": "mk.co.kr",
+      "published_at": "2026-09-14T17:59:00+09:00",
+      "raw_snippet": "감사원 \"尹정부 부당개입\" 당초 지분 29.99% 매각 협약 尹정부 압박에 '통매각' 선회 민주 \"특정기업에 특혜\" 공세 유진그룹 \"설득력 없는 주장\" 윤석열 정부가 대기업들의 YTN 인수전 진입을 원천 차단하려는 목적으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/009/0005735092?sid=100",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "라포랩스, SK스토아 인수 재도전…자금조달 그대로, SKT 지분 남긴다",
+      "url": "http://www.ktnews.com/news/articleView.html?idxno=148553",
+      "source": "ktnews.com",
+      "published_at": "2026-09-14T17:06:00+09:00",
+      "raw_snippet": "기존 계약은 SK텔레콤이 보유한 SK스토아 지분 전량을 라포랩스가 넘겨받는 구조로 인수금액은 약 1100억원으로 알려졌다. 당시 라포랩스는 약 650억원의 현금성 자산과 VC 투자금을 인수 재원으로 활용할 계획이었다. VC...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "http://www.ktnews.com/news/articleView.html?idxno=148553",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “이동관, YTN 지분 전량매각 요구”…공수처에 수사 참고자료 ...",
+      "url": "https://www.ddaily.co.kr/page/view/2026091416261134470",
+      "source": "ddaily.co.kr",
+      "published_at": "2026-09-14T16:42:00+09:00",
+      "raw_snippet": "상황에서 전량 매각 요구가 불가피했다고 주장했지만 감사원은 받아들이지 않았다. 감사원은 “최다액출자자 변경 승인을 받는 것은 매각자가 아닌 지분 인수자가 고려해야 하는 사안”이라며 “산업부가 미리...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/138/0002241350?sid=105",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "갤러리아 타임월드 매각된다?... 지역 유통업계 '술렁'",
+      "url": "https://www.joongdo.co.kr/web/view.php?key=20260914010004538",
+      "source": "joongdo.co.kr",
+      "published_at": "2026-09-14T16:20:00+09:00",
+      "raw_snippet": "14일 유통업계 등에 따르면 한화갤러리아 타임월드 지분 매각설이 거론되고 있다. 지분 매각은 타임월드... 점포 중 유일한 별도 법인이기에 전량 매각 시엔 인수자가 경영권 등을 이어받는다. 이렇게 되면 한화...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://www.joongdo.co.kr/web/view.php?key=20260914010004538",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"이동관, 한전KDN·마사회 YTN 지분 매각에 부당개입\"",
+      "url": "http://www.journalist.or.kr/news/article.html?no=61656",
+      "source": "journalist.or.kr",
+      "published_at": "2026-09-14T15:30:00+09:00",
+      "raw_snippet": "지분인수자가 고려해야 하는 사안이므로 산업부에서 미리 불승인을 방지하기 위해 취한 불가피한 조치였다는 주장은 받아들이기 어렵다”고 했다. “지분 전량매각 등 매각방식의 결정은 공기업의 자율적 경영을 위해...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/127/0000039774?sid=102",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “이동관, YTN ‘통매각’ 부당 개입”…‘헐값 매각’은 불인정",
+      "url": "https://www.mk.co.kr/article/12151998",
+      "source": "mk.co.kr",
+      "published_at": "2026-09-14T14:21:00+09:00",
+      "raw_snippet": "공공기관에 지분 전량 매각을 부당 압박했다는 감사원 감사 결과가 나왔다. 다만 매각 과정에서 제기된... 이 조치로 지분 인수를 검토하던 대기업과 신문사 5곳 이상이 입찰에서 배제됐고, 유진그룹과 한세실업...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/009/0005734835?sid=100",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"이동관 방통위, YTN 지분 '전량매각' 부당 개입\"",
+      "url": "http://www.joseilbo.com/news/news_read.php?uid=575630&class=32&grp=",
+      "source": "joseilbo.com",
+      "published_at": "2026-09-14T14:03:00+09:00",
+      "raw_snippet": "다만 KDN·마사회가 지분 전량을 한꺼번에 내놓으면서 이들 중 어떤 곳도 입찰에 참여하지 못했다고 한다. 이러한 결과로 YTN 지분 인수에서 제한이 없었던 유진그룹과 한세실업, 원코리아미디어만이 입찰에 참여했고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/123/0002390141?sid=100",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"이동관, YTN 매각 부당개입…공수처에 수사참고자료 송부\"",
+      "url": "https://www.mediaus.co.kr/news/articleView.html?idxno=318144",
+      "source": "mediaus.co.kr",
+      "published_at": "2026-09-14T13:36:00+09:00",
+      "raw_snippet": "이후 한전KDN과 마사회는 당초 지분 29.99%만 공동매각하기로 체결한 최초 공동협약 내용을 지분 30.95% 전량을 일괄매각하는 것으로 변경해 입찰공고를 냈다. 감사원은 \"그 결과 당시 YTN 지분인수에 적극적인 의사가 있는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://www.mediaus.co.kr/news/articleView.html?idxno=318144",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"이동관 방통위, YTN 매각 부적정 개입… 수사참고자료 송부\"",
+      "url": "https://www.mediatoday.co.kr/news/articleView.html?idxno=337090",
+      "source": "mediatoday.co.kr",
+      "published_at": "2026-09-14T12:00:00+09:00",
+      "raw_snippet": "출자지분 매각을 각각 추진하던 중 한전KDN 소유지분 전량인 900만 주와 한국마사회 소유지분 400만 주 중... YTN 지분인수에 적극적인 의사가 있는 것으로 확인됐던 대기업 등이 YTN 지분매각 입찰 참여를 할 수 없게 돼...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/006/0000137712?sid=102",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "산업부·방통위, YTN 지분 매각 개입…감사원 \"자율성 침해\"",
+      "url": "https://www.newsworks.co.kr/news/articleView.html?idxno=853616",
+      "source": "newsworks.co.kr",
+      "published_at": "2026-09-14T12:00:00+09:00",
+      "raw_snippet": "99% 공동매각협약을 산업통상부와 방송통신위원회가 개입해 지분 전량 매각으로 바꾸도록 지시한 것으로... 그 결과 YTN 인수에 적극적 의사를 보였던 대기업 등은 지분율 제한에 걸려 입찰 참여 자체가 불가능해졌다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://www.newsworks.co.kr/news/articleView.html?idxno=853616",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "SK스토아 인수 조건 손본 '퀸잇' 라포랩스 … 이번엔 품을까",
+      "url": "https://biz.newdaily.co.kr/site/data/html/2026/09/14/2026091400116.html",
+      "source": "biz.newdaily.co.kr",
+      "published_at": "2026-09-14T10:54:00+09:00",
+      "raw_snippet": "이번 재신청에서는 지분 전량을 인수하려던 기존 계획을 수정했다. 승인 절차가 완료되면 라포랩스가 경영권을 넘겨받되 SK텔레콤은 일부 지분을 보유한 주주로 남는다. 구체적인 지분율과 거래금액은 공개하지 않았다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://biz.newdaily.co.kr/site/data/html/2026/09/14/2026091400116.html",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "“YTN 지분 통매각, 외압 있었다”…감사원, 방통위·산업부에 주의",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8663376&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-15T06:35:00+09:00",
+      "raw_snippet": "강 전 차관은 이후 이관섭 당시 대통령실 국정기획수석과의 통화에서도 \"YTN 지분 전량 매각은 방통위의 확고한 입장\"이라는 말을 들었다고 진술했는데, 이후 KDN과 마사회 관계자들을 불러 전량 매각을 요구했습니다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012257277?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "적자 지속 라포랩스, SK스토아 인수 재도전…'재무구조 개선'이 관건",
+      "url": "https://www.dailian.co.kr/news/view/1690147/?sc=Naver",
+      "source": "dailian.co.kr",
+      "published_at": "2026-09-15T06:32:00+09:00",
+      "raw_snippet": "기존에는 SK텔레콤이 지분 전량을 매각하고 이탈하는 구조였지만, 이번에는 일정 지분을 보유한 주주로 남는다. 경영권 변경 이후에도 기존 대주주와의 연결고리가 유지되는 만큼 사업의 연속성과 경영 안정성을 높이는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/119/0003132610?sid=101",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “尹정부, YTN 지분 매각 과정에 부당 개입”",
+      "url": "https://www.donga.com/news/Politics/article/all/20260914/134668473/2",
+      "source": "donga.com",
+      "published_at": "2026-09-15T04:34:00+09:00",
+      "raw_snippet": "하지만 이 전 위원장이 2023년 8월 말∼9월 초 업무상 관할이 아닌 강 전 차관에게 연락해 두 기관의 YTN 지분을 전량 매각하라고 지시했다. YTN의 공정성과 공익성이 훼손되지 않도록 대기업 등의 입찰 참여를 제한할...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/020/0003748128?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "“YTN 지분 통매각, 외압 있었다”…감사원, 방통위·산업부에 주의",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8663167&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T21:44:00+09:00",
+      "raw_snippet": "강 전 차관은 이후 이관섭 당시 대통령실 국정기획수석과의 통화에서도 \"YTN 지분 전량 매각은 방통위의 확고한 입장\"이라는 말을 들었다고 진술했는데, 이후 KDN과 마사회 관계자들을 불러 전량 매각을 요구했습니다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012257110?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"尹 정부, YTN 지분 매각 부당 개입 확인\"",
+      "url": "https://www.idaegu.co.kr/news/articleView.html?idxno=559617",
+      "source": "idaegu.co.kr",
+      "published_at": "2026-09-14T21:24:00+09:00",
+      "raw_snippet": "강 전 차관은 곧바로 소관 기관인 한전KDN에 YTN 지분 전량을 매각하도록 지시하고, 소관 기관이 아닌 한국마사회에도 같은 내용을 요구했다. 정부의 이 같은 요구에 한전KDN과 마사회는 기존 협약을 취소하고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://www.idaegu.co.kr/news/articleView.html?idxno=559617",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "윤석열 정부 시절 ‘이동관 방통위’, YTN 지분 매각 ‘부당 개입’했다",
+      "url": "https://www.khan.co.kr/article/202609142121005",
+      "source": "khan.co.kr",
+      "published_at": "2026-09-14T21:21:00+09:00",
+      "raw_snippet": "이 전 위원장은 2023년 8~9월 당시 산업부 차관 A씨에게 YTN 지분을 전량 매각하도록 요구했다고 감사원은 밝혔다. 그는 방통위 실무부서에는 각각 KDN과 마사회의 주무부처인 산업부와 농림축산식품부에 ‘전량 매각이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/032/0003470381?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"이동관, YTN 지분 전량 매각 요구\" 결론‥공수처 자료 송부",
+      "url": "https://imnews.imbc.com/replay/2026/nwdesk/article/6851766_37004.html",
+      "source": "imnews.imbc.com",
+      "published_at": "2026-09-14T19:46:00+09:00",
+      "raw_snippet": "\" 감사 결과 이 전 위원장은 강경성 당시 산업부 차관에게 전화해 \"YTN의 공정성과 공익성이 훼손되지 않도록 대기업 입찰 참여를 제한할 필요가 있다\"며 \"양 기관이 소유한 YTN 지분 전량을 매각하도록 하라\"고 요구한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/214/0001523884?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤석열 정부, 공공기관 YTN 지분 매각 과정 부당 지시 확인”",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662979&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T19:30:00+09:00",
+      "raw_snippet": "결국 체결 협약과 매각 주관사 의견과는 다르게 지분 전량을 매각하는 것으로 협약 내용을 변경한 입찰 공고가 나왔습니다. 감사원은 공공기관 운영에 관한 법률에서 보장하고 있는 의사결정의 자율성을 침해한 것으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256987?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"YTN 통매각 결정에 이동관 부당 개입\"",
+      "url": "https://www.newspim.com/news/view/20260914001105",
+      "source": "newspim.com",
+      "published_at": "2026-09-14T19:20:00+09:00",
+      "raw_snippet": "이어 두 기관이 가진 YTN 지분을 전량 매각하도록 지시·요구했다. 이에 한전KDN과 마사회는 기존 공동매각 협약을 수정했다. 이후 보유 지분 30.95%를 모두 매각하는 내용으로 입찰공고를 냈다. 감사원은 이 과정에서...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://www.newspim.com/news/view/20260914001105",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “YTN 통매각, 이동관 부당 개입”… 범여권 “매각 취소를”",
+      "url": "https://www.segye.com/newsView/20260914516297?OutUrl=naver",
+      "source": "segye.com",
+      "published_at": "2026-09-14T18:15:00+09:00",
+      "raw_snippet": "이 전 위원장이 2023년 8월 말∼9월 초 강 전 차관에게 YTN 지분 전량 매각을 요구했고, 강 전 차관은 다음 날 KDN·마사회 매각 주관사 관계자를 불러 지분을 남김없이 매각하도록 지시했다는 것이다. 이 전 위원장은...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/022/0004158919?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “YTN 매각에 이동관 부당개입”",
+      "url": "https://www.sedaily.com/article/20090785?ref=naver",
+      "source": "sedaily.com",
+      "published_at": "2026-09-14T18:11:00+09:00",
+      "raw_snippet": "하지만 이 전 위원장은 같은 해 9월 한전KDN의 주무부처인 산업통상자원부에 YTN 지분을 전량 매각하도록 요구했다. 산업부는 다음 날 한전KDN·마사회·매각주관사 관계자를 불러 두 기관의 보유 지분을 동시에 전량...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/011/0004661730?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"YTN 지분 '통매각', 이동관 전 방통위원장 개입\"",
+      "url": "https://www.jibs.co.kr/news/articles/articlesDetail/65519?feed=na",
+      "source": "jibs.co.kr",
+      "published_at": "2026-09-14T18:09:00+09:00",
+      "raw_snippet": "강 전 차관은 이후 한전KDN과 마사회 등 관계자들을 불러 지분 전량 매각을 지시·요구했고, 두 기관은 기존 협약을 변경해 지분 전량을 매각하는 내용으로 입찰공고를 냈습니다. 결국 30%를 초과하는 지분까지 한꺼번에...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/661/0000083235?sid=102",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤석열 정부, 공공기관 YTN 지분 매각 과정 부당 지시 확인”",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662859&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T18:08:00+09:00",
+      "raw_snippet": "결국 체결 협약과 매각 주관사 의견과는 다르게 지분 전량을 매각하는 것으로 협약 내용을 변경한 입찰 공고가 나왔습니다. 감사원은 공공기관 운영에 관한 법률에서 보장하고 있는 의사결정의 자율성을 침해한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256907?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "YTN 인수전에 대기업 제외돼…대통령실도 동원",
+      "url": "https://www.mk.co.kr/article/12152408",
+      "source": "mk.co.kr",
+      "published_at": "2026-09-14T17:59:00+09:00",
+      "raw_snippet": "감사원 \"尹정부 부당개입\" 당초 지분 29.99% 매각 협약 尹정부 압박에 '통매각' 선회 민주 \"특정기업에 특혜... 2차관에게 전량 매각을 요구했다. 이에 강 전 차관은 한전KDN과 한국마사회의 매각 담당자에게 전량 매각을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/009/0005735092?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤석열 정부, 공공기관 YTN 지분 매각 과정 부당 지시 확인”",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662817&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T17:03:00+09:00",
+      "raw_snippet": "결국 체결 협약과 매각 주관사 의견과는 다르게 지분 전량을 매각하는 것으로 협약 내용을 변경한 입찰 공고가 나왔습니다. 감사원은 공공기관 운영에 관한 법률에서 보장하고 있는 의사결정의 자율성을 침해한 것으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256864?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “이동관 전 방통위원장 YTN 지분 매각에 부당 개입”",
+      "url": "http://journal.kobeta.com/?post_type=post&p=63827",
+      "source": "journal.kobeta.com",
+      "published_at": "2026-09-14T16:58:00+09:00",
+      "raw_snippet": "이 전 위원장은 2023년 8월 말~9월 초 당시 산업통상자원부 2차관인 A씨에게 한전KDN과 한국마사회가 보유한 YTN 지분을 전량 매각하도록 요구했다. 이후 A씨는 한전KDN와 한국마사회 관계자들을 불러 YTN 지분을 전략...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "http://journal.kobeta.com/?post_type=post&p=63827",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “이동관, YTN 지분 전량매각 요구”…공수처에 수사 참고자료 ...",
+      "url": "https://www.ddaily.co.kr/page/view/2026091416261134470",
+      "source": "ddaily.co.kr",
+      "published_at": "2026-09-14T16:42:00+09:00",
+      "raw_snippet": "2023년 이동관 당시 방송통신위원장이 YTN 지분 매각 과정에서 한전KDN과 한국마사회에 지분 전량 매각을 요구한 사실이 감사원 감사에서 확인됐다. 감사원은 이 과정이 공공기관의 의사결정 자율성을 침해했다고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/138/0002241350?sid=105",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "갤러리아 타임월드 매각된다?... 지역 유통업계 '술렁'",
+      "url": "https://www.joongdo.co.kr/web/view.php?key=20260914010004538",
+      "source": "joongdo.co.kr",
+      "published_at": "2026-09-14T16:20:00+09:00",
+      "raw_snippet": "14일 유통업계 등에 따르면 한화갤러리아 타임월드 지분 매각설이 거론되고 있다. 지분 매각은 타임월드... 점포 중 유일한 별도 법인이기에 전량 매각 시엔 인수자가 경영권 등을 이어받는다. 이렇게 되면 한화...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://www.joongdo.co.kr/web/view.php?key=20260914010004538",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “YTN 지분 전량매각에 이동관 개입”…공수처에 자료 송부",
+      "url": "https://www.etoday.co.kr/news/view/2625325",
+      "source": "etoday.co.kr",
+      "published_at": "2026-09-14T16:18:00+09:00",
+      "raw_snippet": "그러나 이 전 위원장은 같은 해 8월 말부터 9월 초 사이 당시 산업통상자원부 차관 A씨에게 지분 전량 매각을 요구한 것으로 조사됐다. 방통위 실무 부서에는 산업부와 농림축산식품부에 ‘지분을 통합해 전량 매각하는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://www.etoday.co.kr/news/view/2625325",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"이동관, 한전KDN·마사회 YTN 지분 매각에 부당개입\"",
+      "url": "http://www.journalist.or.kr/news/article.html?no=61656",
+      "source": "journalist.or.kr",
+      "published_at": "2026-09-14T15:30:00+09:00",
+      "raw_snippet": "“지분 전량매각 등 매각방식의 결정은 공기업의 자율적 경영을 위해 방송법에 따른 최다액 출자자 변경승인 요건에 포함되지 않는 등 직접적인 연관이 없”다고도 꼬집었다. 앞서 폭로됐던 이 전 방통위원장의...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/127/0000039774?sid=102",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원, 이동관 전 방통위원장 \"YTN 매각개입 확인, 수사참고자료 송부...",
+      "url": "https://www.nocutnews.co.kr/news/6577735?utm_source=naver&utm_medium=article&utm_campaign=20260914032456",
+      "source": "nocutnews.co.kr",
+      "published_at": "2026-09-14T15:25:00+09:00",
+      "raw_snippet": "이에 한전KDN과 마사회는 당초 체결한 협약내용과 다르게 YTN 지분 전량 매각으로 입찰 공고를 하기에 이르렀다. \"그 결과 산업부와 방통위는 한전KDN과 마사회가 정당하게 체결한 공동매각협약을 부당하게 변경하도록...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/079/0004189095?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “이동관 전 방통위원장, YTN 지분 ‘통매각’ 결정에 개입”",
+      "url": "https://www.hani.co.kr/arti/politics/politics_general/1277689.html",
+      "source": "hani.co.kr",
+      "published_at": "2026-09-14T14:42:00+09:00",
+      "raw_snippet": "이관섭 당시 대통령실 국정기획수석은 강 전 차관과 통화에서 ‘지분 전량 매각이 방통위의 확고한 입장이고, 방통위가 이와 관련한 공문을 산업부와 농림축산식품부에 보낼 예정’이라고 했고, 이들 들은 강 전 차관은...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/028/0002822969?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “이동관, YTN ‘통매각’ 부당 개입”…‘헐값 매각’은 불인정",
+      "url": "https://www.mk.co.kr/article/12151998",
+      "source": "mk.co.kr",
+      "published_at": "2026-09-14T14:21:00+09:00",
+      "raw_snippet": "방통위·산업부 외압 확인해 공수처 수사자료 송부 낙찰가 평가액 웃돌아 저가 매각 성립 어려워 윤석열 정부 당시 추진된 YTN 지분 매각 과정에서 이동관 전 방송통신위원장 등이 개입해 공공기관에 지분 전량 매각을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/009/0005734835?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤석열 정부, 공공기관 YTN 지분 매각 과정 부당 지시 확인”",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662723&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T14:06:00+09:00",
+      "raw_snippet": "결국 체결 협약과 매각 주관사 의견과는 다르게 지분 전량을 매각하는 것으로 협약 내용을 변경한 입찰 공고가 나왔습니다. 감사원은 공공기관 운영에 관한 법률에서 보장하고 있는 의사결정의 자율성을 침해한 것으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256743?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "\"이동관, YTN 지분 매각 부당개입‥공수처에 자료송부\"",
+      "url": "https://imnews.imbc.com/replay/2026/nw1400/article/6851677_36974.html",
+      "source": "imnews.imbc.com",
+      "published_at": "2026-09-14T14:05:00+09:00",
+      "raw_snippet": "그런데, 감사 결과 당시 이동관 방통위원장이 강경성 전 산업부 차관에게 YTN 지분 30.95%를 전량 매각하도록 요구한 걸로 드러났습니다. \"YTN의 공정성·공익성이 훼손되지 않도록 대기업 등의 입찰 참여를 제한할 필요가...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/214/0001523808?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"이동관 방통위, YTN 지분 '전량매각' 부당 개입\"",
+      "url": "http://www.joseilbo.com/news/news_read.php?uid=575630&class=32&grp=",
+      "source": "joseilbo.com",
+      "published_at": "2026-09-14T14:03:00+09:00",
+      "raw_snippet": "그런데 이동관 전 방통위원장은 그해 8월 말~9월 초 당시 강경성 산업통상자원부(현 산업통상부) 차관에게 지분 전량을 매각하도록 요구한 데 이어, 산업부·농림부에 '지분을 통합해 전량 매각하는 것이 바람직하다'는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/123/0002390141?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"이동관, YTN 매각 부당개입…공수처에 수사참고자료 송부\"",
+      "url": "https://www.mediaus.co.kr/news/articleView.html?idxno=318144",
+      "source": "mediaus.co.kr",
+      "published_at": "2026-09-14T13:36:00+09:00",
+      "raw_snippet": "감사원은 \"A 씨가 당시 대통령비서실 국정기획수석과의 통화에서 'YTN 지분 전량 매각'이 방통위의 확고한 입장이고, 이와 관련한 공문을 산업부와 농림부에 보낼 예정이라는 사실을 전해 듣고 정부 방침으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://www.mediaus.co.kr/news/articleView.html?idxno=318144",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "YTN 지분 매각에 부당 개입 확인…감사원, 기후부·방미통위에 주의 요...",
+      "url": "https://news.jtbc.co.kr/article/NB12318212?influxDiv=NAVER",
+      "source": "news.jtbc.co.kr",
+      "published_at": "2026-09-14T12:14:00+09:00",
+      "raw_snippet": "그런데 2023년 9월, 당시 이동관 방통위원장은 산업부에 YTN 지분을 전량 매각하도록 요구했고, 산업부는 다음 날 KDN·마사회·매각주관사 관계자를 불러 두 기관이 보유한 YTN 지분을 동시에 전량 매각하도록 지시...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/437/0000510972?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤석열 정부, 공공기관 YTN 지분 매각 과정 부당 지시 확인”",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662631&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T12:10:00+09:00",
+      "raw_snippet": "결국 체결 협약과 매각 주관사 의견과는 다르게 지분 전량을 매각하는 것으로 협약 내용을 변경한 입찰 공고가 나왔습니다. 감사원은 공공기관 운영에 관한 법률에서 보장하고 있는 의사결정의 자율성을 침해한 것으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256694?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"윤 정부, YTN 지분 매각 과정에 부당 개입\"",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008751856&plink=ORI&cooper=NAVER",
+      "source": "news.sbs.co.kr",
+      "published_at": "2026-09-14T12:09:00+09:00",
+      "raw_snippet": "강 전 차관은 곧바로 소관 기관인 한전KDN에 YTN 지분 전량을 매각하도록 지시하고, 소관 기관이 아닌 한국마사회에도 같은 내용을 요구했습니다. 결국 두 기관은 보유 지분 1천3백만 주, 30.95% 전량을 매각하는 걸로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/055/0001388118?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "\"이동관, YTN 지분 매각 부당개입‥공수처에 자료송부\"",
+      "url": "https://imnews.imbc.com/replay/2026/nw1200/article/6851656_36967.html",
+      "source": "imnews.imbc.com",
+      "published_at": "2026-09-14T12:08:00+09:00",
+      "raw_snippet": "◀ 앵커 ▶ 윤석열 정부 당시 YTN의 지분 매각 과정에 정부가 개입해 지분 전량을 매각하도록 압박했다는 감사원 감사 결과가 발표됐습니다. 감사원은 부당한 변경 요구였던 것으로 보고 기후부와...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/214/0001523790?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “尹정부,YTN 매각 부당개입”…공수처 송부",
+      "url": "https://www.munhwa.com/article/11616835?ref=naver",
+      "source": "munhwa.com",
+      "published_at": "2026-09-14T12:07:00+09:00",
+      "raw_snippet": "하지만 한 달 후인 2023년 9월 이 전 위원장에게서 YTN 지분 전량 매각을 요구받은 강 전 차관은 한전KDN과 마사회, 매각 주관사 관계자를 불러 전량 매각하도록 지시했다. 이 전 위원장은 같은 날 방통위 실무부서에 두...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/021/0002818588?sid=100",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"산업부·방통위, YTN 지분 전량 매각 위한 협약 변경 지시\"",
+      "url": "https://www.ajunews.com/view/20260914105103731",
+      "source": "ajunews.com",
+      "published_at": "2026-09-14T12:02:00+09:00",
+      "raw_snippet": "그러나 당시 산업부 차관 A씨는 같은 해 9월 당시 방통위원장 B씨로부터 YTN 지분 전량 매각을 요구받은 뒤 한전KDN과 한국마사회, 매각주관사 관계자들을 불러 두 기관의 지분을 동시에 전량 매각하도록 지시·요구한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://www.ajunews.com/view/20260914105103731",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "적자 지속 라포랩스, SK스토아 인수 재도전…'재무구조 개선'이 관건",
+      "url": "https://www.dailian.co.kr/news/view/1690147/?sc=Naver",
+      "source": "dailian.co.kr",
+      "published_at": "2026-09-15T06:32:00+09:00",
+      "raw_snippet": "라포랩스가 최대주주로서 경영권을 확보하고 SK텔레콤은 일정 지분을 보유한 주주로 남게 된다. 자금은... 기존에는 SK텔레콤이 지분 전량을 매각하고 이탈하는 구조였지만, 이번에는 일정 지분을 보유한 주주로 남는다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "최대주주 지분 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/119/0003132610?sid=101",
+        "query_provenance": [
+          "최대주주 지분 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "조국혁신당 \"YTN 불법 매각 즉시 취소하고 바로 잡아야\"",
+      "url": "https://www.ytn.co.kr/_ln/0101_202609142307468659",
+      "source": "ytn.co.kr",
+      "published_at": "2026-09-14T23:07:00+09:00",
+      "raw_snippet": "임명희 대변인은 오늘(14일) 논평에서 법원 판단에 이어 감사원까지 YTN 지분 매각 위법성을 확인한 만큼, 방송미디어통신위원회는 지체 없이 YTN 최대주주변경 승인을 취소하라고 밝혔습니다. 이어 더 이상의 시간 끌기는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "최대주주 지분 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/052/0002407023?sid=100",
+        "query_provenance": [
+          "최대주주 지분 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤석열 정부, 공공기관 YTN 지분 매각 과정 부당 지시 확인”",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662979&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T19:30:00+09:00",
+      "raw_snippet": "지분 30.95%를 3,199억 원에 낙찰받은 유진그룹. 이듬해 방통위는 유진그룹이 신청한 YTN 최대 주주 변경 안건을 조건부 승인했습니다. 하지만 방통위원장과 부위원장 2인 체제 의결 위법 논란이 일었고, '졸속·특혜 매각...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "최대주주 지분 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256987?sid=100",
+        "query_provenance": [
+          "최대주주 지분 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 \"YTN 통매각 결정에 이동관 부당 개입\"",
+      "url": "https://www.newspim.com/news/view/20260914001105",
+      "source": "newspim.com",
+      "published_at": "2026-09-14T19:20:00+09:00",
+      "raw_snippet": "2023년 YTN 지분 매각 과정에서 이동관 당시 방송통신위원장이 '통매각' 결정에 부당하게 관여했다는 감사원... 반면 YTN 최대주주인 유진이엔티는 변경승인을 취소할 법적 근거가 없다고 반박했다. 감사원이 '헐값 매각...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "최대주주 지분 매각",
+        "naver_link": "https://www.newspim.com/news/view/20260914001105",
+        "query_provenance": [
+          "최대주주 지분 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “YTN 통매각, 이동관 부당 개입”… 범여권 “매각 취소를”",
+      "url": "https://www.segye.com/newsView/20260914516297?OutUrl=naver",
+      "source": "segye.com",
+      "published_at": "2026-09-14T18:15:00+09:00",
+      "raw_snippet": "YTN 매각의 부당성과 최대주주 변경 승인 취소를 요구해온 범여권의 주장에도 힘이 실리게 됐다. 윤석열정부 당시 한전KDN과 한국마사회가 보유한 YTN 지분을 전량 ‘통매각’한 과정에 이동관 당시 방송통신위원장의...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "최대주주 지분 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/022/0004158919?sid=100",
+        "query_provenance": [
+          "최대주주 지분 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤석열 정부, 공공기관 YTN 지분 매각 과정 부당 지시 확인”",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662859&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T18:08:00+09:00",
+      "raw_snippet": "지분 30.95%를 3,199억 원에 낙찰받은 유진그룹. 이듬해 방통위는 유진그룹이 신청한 YTN 최대 주주 변경 안건을 조건부 승인했습니다. 하지만 방통위원장과 부위원장 2인 체제 의결 위법 논란이 일었고, '졸속·특혜 매각...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "최대주주 지분 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256907?sid=100",
+        "query_provenance": [
+          "최대주주 지분 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤석열 정부, 공공기관 YTN 지분 매각 과정 부당 지시 확인”",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662817&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T17:03:00+09:00",
+      "raw_snippet": "지분 30.95%를 3,199억 원에 낙찰받은 유진그룹. 이듬해 방통위는 유진그룹이 신청한 YTN 최대 주주 변경 안건을 조건부 승인했습니다. 하지만 방통위원장과 부위원장 2인 체제 의결 위법 논란이 일었고, '졸속·특혜 매각...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "최대주주 지분 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256864?sid=100",
+        "query_provenance": [
+          "최대주주 지분 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "조국혁신당 \"YTN 불법 매각 즉시 취소하고 바로 잡아야\"",
+      "url": "https://www.ytn.co.kr/_ln/0101_202609141451550864",
+      "source": "ytn.co.kr",
+      "published_at": "2026-09-14T14:51:00+09:00",
+      "raw_snippet": "임명희 대변인은 오늘(14일) 논평에서 법원 판단에 이어 감사원까지 YTN 지분 매각 위법성을 확인한 만큼, 방송미디어통신위원회는 지체 없이 YTN 최대주주변경 승인을 취소하라고 밝혔습니다. 이어 더 이상의 시간 끌기는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "최대주주 지분 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/052/0002406821?sid=100",
+        "query_provenance": [
+          "최대주주 지분 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤석열 정부, 공공기관 YTN 지분 매각 과정 부당 지시 확인”",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662723&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T14:06:00+09:00",
+      "raw_snippet": "지분 30.95%를 3,199억 원에 낙찰받은 유진그룹. 이듬해 방통위는 유진그룹이 신청한 YTN 최대 주주 변경 안건을 조건부 승인했습니다. 하지만 방통위원장과 부위원장 2인 체제 의결 위법 논란이 일었고, '졸속·특혜 매각...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "최대주주 지분 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256743?sid=100",
+        "query_provenance": [
+          "최대주주 지분 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “윤석열 정부, 공공기관 YTN 지분 매각 과정 부당 지시 확인”",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8662631&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-14T12:10:00+09:00",
+      "raw_snippet": "지분 30.95%를 3,199억 원에 낙찰받은 유진그룹. 이듬해 방통위는 유진그룹이 신청한 YTN 최대 주주 변경 안건을 조건부 승인했습니다. 하지만 방통위원장과 부위원장 2인 체제 의결 위법 논란이 일었고, '졸속·특혜 매각...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "최대주주 지분 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012256694?sid=100",
+        "query_provenance": [
+          "최대주주 지분 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "감사원 “尹 정부, YTN 민영화 부당 개입… 헐값 매각은 아냐”",
+      "url": "https://www.chosun.com/politics/goverment/2026/09/14/WAJJA33S4BEK5AFQGXFV4JGACY/?utm_source=naver&utm_medium=referral&utm_campaign=naver-news",
+      "source": "chosun.com",
+      "published_at": "2026-09-14T12:01:00+09:00",
+      "raw_snippet": "52% 갖고 있었고, 두 지분을 합하면 30.95%로 최대 주주여서 경영권을 갖고 있었다. 그러나 그해 7월 기획재정부(현 재정경제부)가 세운 ‘공공기관 혁신 가이드라인’에 따라 불필요한 자산을 매각하기로 했고, 여기에...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "최대주주 지분 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/023/0003998306?sid=100",
+        "query_provenance": [
+          "최대주주 지분 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "“前정권, YTN지분 전량매각 지시”… 與 ‘민영화 무효’ 총공세",
+      "url": "https://www.munhwa.com/article/11616809?ref=naver",
+      "source": "munhwa.com",
+      "published_at": "2026-09-14T12:01:00+09:00",
+      "raw_snippet": "현재 법원에서 ‘2인 체제’ 방통위에서 YTN 최대주주를 유진그룹으로 변경하도록 의결한 것이 적법한지를 두고 2심이 진행 중인 상황에서, 그 이전 단계인 YTN 지분 매각 과정에서 부당 지시가 있었다는 감사 결과가...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "최대주주 지분 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/021/0002818564?sid=100",
+        "query_provenance": [
+          "최대주주 지분 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    }
+  ]
+}

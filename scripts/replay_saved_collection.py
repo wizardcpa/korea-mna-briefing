@@ -1,0 +1,229 @@
+"""Replay archived collector input offline, without touching delivery state."""
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+from contextlib import ExitStack
+from copy import deepcopy
+from dataclasses import asdict, is_dataclass
+from datetime import datetime
+import hashlib
+import json
+from pathlib import Path
+import sys
+import time
+from unittest.mock import patch
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO))
+
+from newsclipper.event_history import record_sent_events
+from newsclipper.models import NewsItem
+from newsclipper.pipeline import run_pipeline
+import newsclipper.pipeline as pipeline_module
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def write_json(path, payload):
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def state_snapshot():
+    return {str(p): digest(p) for directory in (".briefing-state", ".delivery-receipts", ".sent-markers")
+            for p in (REPO / directory).rglob("*") if p.is_file()}
+
+
+def code_snapshot():
+    paths = [p for directory in ("newsclipper", "config") for p in (REPO / directory).rglob("*")
+             if p.is_file() and p.suffix in {".py", ".json"}]
+    paths.append(Path(__file__))
+    return {str(p): digest(p) for p in paths}
+
+
+def value_digest(value):
+    def encode(item):
+        if is_dataclass(item):
+            return asdict(item)
+        if isinstance(item, datetime):
+            return item.isoformat()
+        if isinstance(item, set):
+            return sorted(item, key=repr)
+        return str(item)
+    return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True, default=encode).encode("utf-8")).hexdigest()
+
+
+def recorded_entry(events, event_id):
+    owners = [(key, entry) for key, entry in events.items()
+              if key == event_id or event_id in entry.get("reviewed_history_aliases", [])]
+    if len(owners) != 1:
+        raise AssertionError(f"Delivery must resolve to exactly one recorded entry: {event_id}")
+    return owners[0]
+
+
+def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectations=None):
+    input_path, sent_path, ledger_path, out = map(Path, (input_path, sent_path, ledger_path, out))
+    out = out.resolve()
+    protected = [input_path, sent_path, ledger_path, REPO / ".briefing-state/events-v1.json", REPO / ".delivery-receipts/latest.json"]
+    if expectations:
+        protected.append(Path(expectations))
+    if any(p.resolve().is_relative_to(out) for p in protected):
+        raise ValueError("Replay output must not contain original inputs or operational state")
+    for directory in (REPO / ".briefing-state", REPO / ".delivery-receipts", REPO / ".sent-markers"):
+        if out.is_relative_to(directory.resolve()):
+            raise ValueError("Replay output cannot be a delivery-state directory")
+    before = {str(p): digest(p) for p in protected if p.exists()}
+    code_before = code_snapshot()
+    state_before = state_snapshot()
+    payload = json.loads(input_path.read_text(encoding="utf-8"))
+    sent = json.loads(sent_path.read_text(encoding="utf-8"))
+    start = datetime.fromisoformat(payload["collection_started_at"])
+    cutoff = datetime.fromisoformat(sent["collection_cutoff_at"])
+    generated = datetime.fromisoformat(sent["generated_at"])
+    out.mkdir(parents=True, exist_ok=True)
+    comparison = out / "comparison-ledger.json"
+    comparison.write_bytes(ledger_path.read_bytes())
+    ticks = iter((start, cutoff))
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return next(ticks, generated).astimezone(tz)
+
+    class HistoryClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return generated.astimezone(tz)
+
+    def samples():
+        return [NewsItem(
+            title=row["title"], url=row["url"], source=row["source"],
+            published_at=datetime.fromisoformat(row["published_at"]) if row.get("published_at") else None,
+            raw_snippet=row.get("raw_snippet", ""), origin=row.get("origin", "news_search"),
+            metadata=deepcopy(row.get("metadata", {})),
+        ) for row in payload["items"]]
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("Offline replay attempted a network call or delivery")
+
+    stage_times = []
+    preflight_cache = {}
+    with ExitStack() as stack:
+        stack.enter_context(patch("newsclipper.pipeline.sample_items", side_effect=samples))
+        stack.enter_context(patch("newsclipper.pipeline.datetime", Clock))
+        stack.enter_context(patch("newsclipper.event_history.datetime", HistoryClock))
+        for target in (
+            "urllib.request.urlopen", "urllib.request.OpenerDirector.open",
+            "socket.socket.connect", "socket.socket.connect_ex",
+            "newsclipper.senders.telegram.send_telegram_message",
+            "newsclipper.senders.email_sender.send_email_message",
+            "newsclipper.delivery_receipt.write_telegram_delivery_receipt",
+        ):
+            stack.enter_context(patch(target, side_effect=forbidden))
+        for name in ("_coalesce_recent_canonical_items", "run_daily_preflight", "evaluate_event_history", "run_pre_send_quality_gate", "select_telegram_delivery_event_ids"):
+            fn = getattr(pipeline_module, name)
+            def traced(*args, _name=name, _fn=fn, **kwargs):
+                print(f"Starting {_name}", flush=True)
+                began = time.monotonic()
+                signature = value_digest((args, kwargs)) if _name == "run_daily_preflight" else None
+                sources = code_snapshot() if signature else None
+                reused = bool(signature and signature == preflight_cache.get("signature") and sources == preflight_cache.get("sources"))
+                result = deepcopy(preflight_cache["result"]) if reused else _fn(*args, **kwargs)
+                if signature and not reused and sources == code_snapshot():
+                    preflight_cache.update(signature=signature, sources=sources, result=deepcopy(result))
+                stage_times.append({"stage": _name, "seconds": round(time.monotonic() - began, 3), "reused_identical_preflight": reused, **({"input_sha256": signature} if signature else {})})
+                print(f"Finished {_name}: {stage_times[-1]['seconds']}s", flush=True)
+                return result
+            stack.enter_context(patch(f"newsclipper.pipeline.{name}", side_effect=traced))
+        briefing, paths = run_pipeline("sample", out / "preview", since_hours=int(payload["lookback_hours"]), event_ledger_path=comparison)
+        assert comparison.read_bytes() == ledger_path.read_bytes(), "Generation changed the comparison ledger"
+        simulation = out / "simulation-only-ledger.json"
+        simulation.write_bytes(ledger_path.read_bytes())
+        record_sent_events(briefing, simulation, recorded_at=generated)
+        second_cards = None
+        if repeat:
+            ticks = iter((start, cutoff))
+            simulated_hash = digest(simulation)
+            second, second_paths = run_pipeline("sample", out / "repeat-preview", since_hours=int(payload["lookback_hours"]), event_ledger_path=simulation)
+            second_cards = json.loads(second_paths["json"].read_text(encoding="utf-8"))["delivery_cards"]
+            assert digest(simulation) == simulated_hash, "Repeat generation changed simulated history"
+    data = json.loads(paths["json"].read_text(encoding="utf-8"))
+    cards = data["delivery_cards"]
+    checks = {
+        "protected_files_unchanged": all(digest(Path(p)) == sha for p, sha in before.items()),
+        "all_operational_state_unchanged": state_snapshot() == state_before,
+        "source_unchanged_during_replay": code_snapshot() == code_before,
+        "unique_event_ids": len(cards) == len({c["event_id"] for c in cards}),
+    }
+    initial_events = json.loads(ledger_path.read_text(encoding="utf-8"))["events"]
+    simulated_events = json.loads(simulation.read_text(encoding="utf-8"))["events"]
+    unexpected = []
+    newly_recorded_by_event = {}
+    for card in cards:
+        event_id = card["event_id"]
+        recorded_id, recorded = recorded_entry(simulated_events, event_id)
+        recorded_urls = set(recorded.get("observed_url_hashes", []))
+        # Historical facts can move with a corrected ID. Account for their
+        # exact source URLs, never accept an arbitrary current hidden fact.
+        previous = set(initial_events.get(recorded_id, {}).get("facts", []))
+        for entry in initial_events.values():
+            if recorded_urls.intersection(entry.get("observed_url_hashes", [])):
+                previous.update(entry.get("facts", []))
+        newly_recorded = set(recorded.get("facts", [])) - previous
+        newly_recorded_by_event[event_id] = newly_recorded
+        extra = newly_recorded - set((briefing.delivered_event_facts or {}).get(event_id, []))
+        if extra:
+            unexpected.append({"event_id": event_id, "facts": sorted(extra)})
+    checks["no_unexpected_new_sent_facts"] = not unexpected
+    if repeat:
+        checks["same_input_after_simulated_delivery_has_no_cards"] = not second_cards
+    if expectations:
+        golden = json.loads(Path(expectations).read_text(encoding="utf-8"))
+        for group in golden.get("groups", []):
+            matches = [c for c in cards if any(term in c["title"] for term in group["title_contains_any"])]
+            checks[group["name"] + ":card_count"] = len(matches) == group["card_count"]
+            if group.get("forbidden_statuses"):
+                checks[group["name"] + ":supported_status"] = all(c.get("deal_status") not in group["forbidden_statuses"] for c in matches)
+            if group.get("forbidden_facts"):
+                checks[group["name"] + ":supported_facts"] = all(
+                    not set(group["forbidden_facts"]).intersection(facts)
+                    for c in matches for facts in (briefing.event_facts.get(c["event_id"], []),
+                        (briefing.delivered_event_facts or {}).get(c["event_id"], []),
+                        newly_recorded_by_event[c["event_id"]])
+                )
+            if group.get("omit_amount"):
+                checks[group["name"] + ":amount_omitted"] = all(
+                    not any(f.startswith(("price:", "amount:")) for f in (briefing.delivered_event_facts or {}).get(c["event_id"], []))
+                    and not any("억" in value for value in c.get("display_metadata", []))
+                    for c in matches
+                )
+    text = paths["telegram"].read_text(encoding="utf-8")
+    (out / "telegram-preview.html").write_text('<!doctype html><meta charset="utf-8"><title>M&A 미리보기</title><main style="max-width:850px;margin:36px auto;padding:24px;white-space:pre-wrap;font:16px/1.7 system-ui;overflow-wrap:anywhere">' + text + '</main>', encoding="utf-8")
+    result = {
+        "mode": "offline_saved_collection_replay", "input": str(input_path), "input_sha256": digest(input_path),
+        "baseline_sha256": digest(ledger_path), "source_sha256": code_before,
+        "source_item_count": len(payload["items"]), "card_count": len(cards),
+        "section_counts": dict(Counter(c["public_section"] for c in cards)),
+        "checks": checks, "repeat_cards": second_cards, "stage_times": stage_times,
+        "unexpected_new_sent_facts": unexpected,
+        "repeat_scope": "History, quality, selection and rendering rerun. Preflight can reuse only an isolated deep copy when all arguments and complete source/config/script hashes match; otherwise it executes again.",
+        "cards": [{"title": c["title"], "event_id": c["event_id"], "facts": briefing.event_facts.get(c["event_id"], [])} for c in cards],
+    }
+    write_json(out / "verification.json", result)
+    print(json.dumps({k: result[k] for k in ("card_count", "section_counts", "checks")}, ensure_ascii=False, indent=2), flush=True)
+    if not all(checks.values()):
+        raise SystemExit("Replay verification failed; inspect verification.json")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", required=True, type=Path)
+    parser.add_argument("--briefing", required=True, type=Path)
+    parser.add_argument("--ledger", required=True, type=Path)
+    parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--repeat", action="store_true")
+    parser.add_argument("--expectations", type=Path)
+    args = parser.parse_args()
+    replay(args.input, args.briefing, args.ledger, args.out, repeat=args.repeat, expectations=args.expectations)

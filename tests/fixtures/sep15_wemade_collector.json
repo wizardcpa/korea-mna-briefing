@@ -1,0 +1,4762 @@
+{
+  "schema_version": 1,
+  "provenance": {
+    "description": "All saved collector observations for the 56 URLs in the original 2026-09-15 Wemade amount-conflict review. Original titles and query-specific snippets are preserved verbatim; no fetched or reconstructed article text. Ledger is the exact event slice from the pre-send comparison snapshot.",
+    "collection_input_sha256": "0088b24200afdea6f23a8bd8a2d8bd511b5d9734a4a9d8d16c40d66389bfc971",
+    "review_queue_sha256": "bd4c841bdfeab63ca0b12e95db556b2e7178814f2be310f9c0db731afc1cde03",
+    "comparison_ledger_sha256": "8dd5f9d99086820111b93693aeb5182e4ddc652d619bd85e82faf824d30578f6",
+    "github_run_id": "34906826810",
+    "source_artifact": "ma-briefing-34906826810/archive/2026-09-15",
+    "subset_rule": "URL is in original review_queue.items[Wemade].evidence.article_urls",
+    "observations": 261,
+    "canonical_urls": 56
+  },
+  "collection_started_at": "2026-09-14T23:00:45.746973+00:00",
+  "collection_cutoff_at": "2026-09-14T23:10:00.000213+00:00",
+  "generated_at": "2026-09-14T23:12:27.748048+00:00",
+  "lookback_hours": 24,
+  "original_review_event_id": "event:alias:위메이드네오펄스매각|acquisition",
+  "ledger": {
+    "version": 1,
+    "updated_at": "2026-09-14T10:42:38.283263+09:00",
+    "events": {
+      "event:alias:위메이드네오펄스매각|acquisition": {
+        "facts": [
+          "price:9200억원",
+          "stage:confirmed",
+          "status:contract"
+        ],
+        "observed_url_hashes": [
+          "0e8e929f35d01049fe87fceb423406c7ffc904b6bd2f6292df44c131ae354d31",
+          "573faf647dc00d57d1dc6b961165e66922eebf76de170c653983939adcf417cb",
+          "69367663a4023652cc6afbc40efeee259f8e5c3978bdd478d9360f013d47f479",
+          "7314541655ae6d0ad9e05e8e25120ab0b9989c174ffc2a83fa4997d1382b5b9d",
+          "7ea1a707d71e4f94b2c7dd5999a28fb63c5eed5d0750e4f6f9d2be02646ad1b5",
+          "b169551bb56a7bd37b2c9a94859cfb26a9cb33daecf049c6f3114ba88309fadc"
+        ],
+        "observed_family_keys": [],
+        "observed_facts": [
+          "condition:control-transfer",
+          "control:control_transfer",
+          "stage:confirmed",
+          "status:contract"
+        ],
+        "observed_event_aliases": [],
+        "facts_schema_version": 4,
+        "first_seen": "2026-07-27T08:05:14.956321+09:00",
+        "last_seen": "2026-08-28T08:11:13.104408+09:00",
+        "last_sent": "2026-08-03T08:06:53.123713+09:00",
+        "last_sent_status": "updated",
+        "delivery_disposition": "ignored_by_policy",
+        "observed_fingerprints": [
+          "25536b0c33a93361f6c2949b5b4ac8302d88972aeef9e9666a301115dc99b872",
+          "b294364594ac562a80998633796b0af578dc6f0ccb98b26c1f954b7ef7681bb4",
+          "b38b2544d220073dd907b07ae35818c65694dbb89f967c7f31c8940075505b8e",
+          "bb88e2cb75637166735fbccb87a7899b2f29218954ce71b5cb97056741cbc0dc",
+          "c5d4c917dd1a93963df450e2f5dce0253715d111354de9df60062e80f0da7b8f",
+          "ff7d3c78e3781d89dd45bf807dbeeddf256d651c1a951d50ea5eaafd41bd8829"
+        ]
+      }
+    }
+  },
+  "items": [
+    {
+      "title": "중국계 컨소시엄의 위메이드 인수에 10년 '미르 앙숙' 킹넷도 합류했다...",
+      "url": "https://www.huffingtonpost.kr/article/260481",
+      "source": "huffingtonpost.kr",
+      "published_at": "2026-09-14T17:00:00+09:00",
+      "raw_snippet": "로열티를 두고 법정에서 맞섰던 두 회사가 화해한 지 5개월 만에 한 지배구조 아래 묶이게 됐다. 미르 IP를... 지난 6월30일 공시에 따르면 박 회장 지분 39.33%의 매각대금은 9200억 원으로, 이 가운데 계약금 920억 원은 이미...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "회사 매각",
+        "naver_link": "https://www.huffingtonpost.kr/article/260481",
+        "query_provenance": [
+          "회사 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "'미르 IP'로 분쟁한 킹넷, 위메이드 인수전 참여",
+      "url": "https://weekly.hankooki.com/news/articleView.html?idxno=7184017",
+      "source": "weekly.hankooki.com",
+      "published_at": "2026-09-14T18:42:00+09:00",
+      "raw_snippet": "인수 절차를 밟고 있다고 14일 밝혔다. 컨소시엄은 박 의장과 지난 6월 30일 계약을 체결했다. 다음달 30일까지 잔금 지급과 당국 승인을 진행하고 거래를 종결할 예정이다. 절차가 완료되면 컨소시엄은 위메이드 지분...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://weekly.hankooki.com/news/articleView.html?idxno=7184017",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 네오펄스·킹넷 컨소시엄으로 최대주주 변경…지분 40.25%",
+      "url": "http://www.kdfnews.com/news/articleView.html?idxno=187998",
+      "source": "kdfnews.com",
+      "published_at": "2026-09-14T18:00:00+09:00",
+      "raw_snippet": "위메이드와 네오펄스는 투자자 컨소시엄이 지난 6월 30일 박 회장과 주식양수도계약(SPA)을 체결했으며, 오는 10월 30일까지 잔금 지급과 당국 승인 등 거래 종결을 위한 절차를 진행한다고 14일 밝혔다. 관련 절차가...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "http://www.kdfnews.com/news/articleView.html?idxno=187998",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "中 킹넷, 위메이드 인수에 4600억 출자…'미르 독점권' 걸었다",
+      "url": "https://www.bloter.net/news/articleView.html?idxno=673597",
+      "source": "bloter.net",
+      "published_at": "2026-09-14T17:28:00+09:00",
+      "raw_snippet": "네오펄스는 6월30일 박관호 위메이드 회장이 보유한 지분 39.33%를 9200억원에 인수하는 주식양수도계약(SPA)을 체결했다. 거래가 완료되면 기존 보유 지분 0.92%를 합쳐 위메이드 지분 40.25%를 확보하며 최대주주가 된다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/293/0000090452?sid=105",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "중국계 컨소시엄의 위메이드 인수에 10년 '미르 앙숙' 킹넷도 합류했다...",
+      "url": "https://www.huffingtonpost.kr/article/260481",
+      "source": "huffingtonpost.kr",
+      "published_at": "2026-09-14T17:00:00+09:00",
+      "raw_snippet": "위메이드와 게임 투자 플랫폼 네오펄스는 9월14일 공동 입장문을 내고 네오펄스와 킹넷 등이 참여한 투자자 컨소시엄이 박관호 위메이드 대표이사 회장 겸 이사회 의장과 주식양수도계약(SPA)을 맺었다고 밝혔다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.huffingtonpost.kr/article/260481",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "'미르2'로 10년 싸운 中 킹넷, 위메이드 인수 합류",
+      "url": "https://www.sisajournal.com/news/articleView.html?idxno=387152",
+      "source": "sisajournal.com",
+      "published_at": "2026-09-14T16:11:00+09:00",
+      "raw_snippet": "14일 위메이드와 네오펄스에 따르면, 네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄은 지난 6월30일 박관호 위메이드 의장과 주식양수도계약(SPA)을 체결했다. 컨소시엄은 오는 10월30일까지 잔금 지급과 당국 승인 등...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/586/0000138160?sid=101",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 최대 주주 변경…네오펄스, 킹넷 컨소시엄 지분 40.25%",
+      "url": "https://www.greened.kr/news/articleView.html?idxno=350032",
+      "source": "greened.kr",
+      "published_at": "2026-09-14T15:30:00+09:00",
+      "raw_snippet": "위메이드는 14일, 네오펄스, 킹넷 등 투자자 컨소시엄에 대한 공동 입장문을 발표하고, 지난 6월 30일 박관호 위메이드 회장과 주식양수도계약(SPA)을 체결한 후 거래 종결을 위한 제반 절차를 진행 중이라고 밝혔다. 양측은...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.greened.kr/news/articleView.html?idxno=350032",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 최대주주 변경 공동 입장문 발표 및 10월 30일 절차 종결 예고",
+      "url": "https://www.gamechosun.co.kr/webzine/article/view.php?no=225257",
+      "source": "gamechosun.co.kr",
+      "published_at": "2026-09-14T14:30:00+09:00",
+      "raw_snippet": "위메이드와 네오펄스는 최대주주 변경과 관련한 공동 입장문을 통해 게임 전문 투자 플랫폼 네오펄스와 글로벌 게임사 킹넷 등으로 구성된 투자자 컨소시엄이 지난 6월 30일 위메이드 박관호 회장과 주식양수도계약...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.gamechosun.co.kr/webzine/article/view.php?no=225257",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 경영권 매각...네오펄스-킹넷 컨소시엄 \"10월 30일 거래 종결 ...",
+      "url": "https://zdnet.co.kr/view/?no=20260914095851",
+      "source": "zdnet.co.kr",
+      "published_at": "2026-09-14T12:37:00+09:00",
+      "raw_snippet": "위메이드와 네오펄스는 14일 공동 입장문을 통해 \"게임 전문 투자 플랫폼 네오펄스와 글로벌 게임사 킹넷 등으로 구성된 투자자 컨소시엄은 박관호 위메이드 회장과 주식양수도계약(SPA)을 체결했다\"며 \"다음달...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/092/0002437329?sid=105",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 중국 킹넷 경영권 인수 참여에 \"차질없이 진행\" 입장 밝혀",
+      "url": "http://game.dailyesports.com/view.php?ud=202609141227037643da15d9d2_26",
+      "source": "game.dailyesports.com",
+      "published_at": "2026-09-14T12:28:00+09:00",
+      "raw_snippet": "위메이드와 게임 전문 투자 플랫폼 네오펄스는 14일 공동 입장문을 통해 지난 6월 30일 위메이드 박관호 의장과 주식양수도계약(SPA)을 체결했으며, 오는 10월 30일까지 잔금 지급과 당국 승인 등 거래 종결 절차를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://m.sports.naver.com/esports/article/347/0000195661",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "\"10년 앙숙서 동업자로\"… 中 킹넷, 위메이드 인수 컨소시엄 합류",
+      "url": "https://it.chosun.com/news/articleView.html?idxno=2023092170072",
+      "source": "it.chosun.com",
+      "published_at": "2026-09-14T11:48:00+09:00",
+      "raw_snippet": "박관호 위메이드 회장과의 주식양수도계약(SPA)은 지난 6월 30일 네오펄스가 체결했다. 거래가 예정대로 10월 30일까지 마무리되면 네오펄스는 박 회장이 보유한 위메이드 지분 39.33%를 9200억원에 인수한다. 기존 보유분...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://it.chosun.com/news/articleView.html?idxno=2023092170072",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "박관호 위메이드 회장 지분 매각, 거래 상대 '네오펄스·킹넷' 컨소시엄",
+      "url": "https://www.newspost.kr/news/articleView.html?idxno=225637",
+      "source": "newspost.kr",
+      "published_at": "2026-09-14T11:22:00+09:00",
+      "raw_snippet": "위메이드는 14일 \"게임 전문 투자 플랫폼 네오펄스와 글로벌 게임사 킹넷 등으로 구성된 투자자 컨소시엄은 지난 6월 30일 위메이드 박관호 회장과 주식양수도계약(SPA)을 체결했으며, 오는 10월 30일까지 잔금 지급 및 당국...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.newspost.kr/news/articleView.html?idxno=225637",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[이슈] 위메이드, 10월 최대주주 바뀐다…킹넷은 인수 컨소시엄 참여",
+      "url": "https://www.seoultimes.news/news/article.html?no=2000099847",
+      "source": "seoultimes.news",
+      "published_at": "2026-09-14T11:17:00+09:00",
+      "raw_snippet": "위메이드와 네오펄스는 14일 공동 입장문을 내고 지난 6월30일 박 회장과 주식양수도계약(SPA)을 체결했다고 밝혔다. 계약금 920억원은 지급됐으며 잔금은 8280억원이다. 잔금 지급과 당국 승인 등 거래 종결 절차는 오는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.seoultimes.news/news/article.html?no=2000099847",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "킹넷, 위메이드 인수전 공식 합류 '어제의 적이 우군으로'",
+      "url": "https://www.gamevu.co.kr/news/articleView.html?idxno=60790",
+      "source": "gamevu.co.kr",
+      "published_at": "2026-09-14T11:16:00+09:00",
+      "raw_snippet": "위메이드의 실질적 인수 주체인 네오펄스는 지난 6월 위메이드 박관호 의장이 보유하고 있던 위메이드 지분 39.33%를 약 9,200억 원에 일괄 인수하는 주식양수도계약을 체결한 바 있다. 해당 거래가 최종적으로 마무리되면...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.gamevu.co.kr/news/articleView.html?idxno=60790",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 새 최대주주 컨소시엄에 中 킹넷 합류... 중국·IP 사업 확대",
+      "url": "https://www.etnews.com/20260914000157",
+      "source": "etnews.com",
+      "published_at": "2026-09-14T11:05:00+09:00",
+      "raw_snippet": "투자자 컨소시엄은 지난 6월 30일 박관호 위메이드 회장과 주식양수도계약(SPA)을 체결했다. 오는 10월 30일까지 잔금 지급과 관계 당국 승인 등 거래 종결을 위한 절차를 진행한다. 거래가 완료되면 컨소시엄은 위메이드...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/030/0003466401?sid=105",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "中 킹넷, 위메이드 인수 컨소시엄에 참여…\"거래에 이상 없다\"",
+      "url": "https://www.wolyo.co.kr/news/articleView.html?idxno=317733",
+      "source": "wolyo.co.kr",
+      "published_at": "2026-09-14T11:02:00+09:00",
+      "raw_snippet": "네오펄스와 위메이드는 14일 공식 보도자료를 통해 \"네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄은 지난 6월 30일 박관호 위메이드 이사회 의장과 체결한 주식양수도 거래를 오는 10월 30일까지 종결하는 것을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.wolyo.co.kr/news/articleView.html?idxno=317733",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 최대주주 바뀐다…네오펄스·킹넷 컨소시엄 지분 40.25%",
+      "url": "https://www.ddaily.co.kr/page/view/2026091410440792650",
+      "source": "ddaily.co.kr",
+      "published_at": "2026-09-14T10:49:00+09:00",
+      "raw_snippet": "위메이드는 14일 네오펄스·킹넷 등 투자자 컨소시엄과 공동 입장문을 내고 지난 6월30일 박관호 위메이드 회장과 주식양수도계약(SPA)을 체결한 뒤 거래 종결을 위한 절차를 진행 중이라고 밝혔다. 양측은 오는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/138/0002241255?sid=105",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 네오펄스·킹넷 컨소시엄으로 최대주주 변경 절차 진행",
+      "url": "https://www.mydaily.co.kr/page/view/2026091410483025265",
+      "source": "mydaily.co.kr",
+      "published_at": "2026-09-14T10:49:00+09:00",
+      "raw_snippet": "14일 위메이드와 네오펄스는 공동 입장문을 통해 게임 전문 투자 플랫폼 네오펄스와 글로벌 게임사 킹넷 등으로 구성된 투자자 컨소시엄이 지난 6월 30일 박관호 위메이드 회장과 주식양수도계약을 체결했다고 밝혔다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/117/0004105058?sid=105",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "어제의 적이 오늘의 투자자로...킹넷, 위메이드 인수 핵심 투자자로 참...",
+      "url": "https://www.techm.kr/news/articleView.html?idxno=155200",
+      "source": "techm.kr",
+      "published_at": "2026-09-14T10:46:00+09:00",
+      "raw_snippet": "14일 위메이드에 따르면 네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄은 지난 6월 30일 박관호 위메이드 회장과 주식양수도계약(SPA)을 체결했다. 오는 10월 30일까지 잔금 지급 및 당국 승인 등 거래 종결을 위한 제반...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.techm.kr/news/articleView.html?idxno=155200",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "中 킹넷, 위메이드 최대주주 합류...\"차질없이 사업 지속\"",
+      "url": "https://www.fomos.kr/redirect/news_view?news_cate_id=2&entry_id=155883",
+      "source": "fomos.kr",
+      "published_at": "2026-09-14T10:45:00+09:00",
+      "raw_snippet": "네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄은 위메이드 최대주주 변경을 위한 주식양수도계약(SPA)을 체결하고 오는 10월 30일까지 잔금 지급 및 당국 승인 등 거래 종결 절차를 진행 중이다. 이번 절차가 완료되면...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://m.sports.naver.com/esports/article/236/0000256920",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "베일 벗은 위메이드 인수자금… '미르' 분쟁 킹넷이었다",
+      "url": "https://www.sisaweek.com/news/articleView.html?idxno=237862",
+      "source": "sisaweek.com",
+      "published_at": "2026-09-14T10:44:00+09:00",
+      "raw_snippet": "14일 위메이드는 박관호 대표가 6월 30일 지분 전량인 39.33%를 9,200억원에 매각하는 주식양수도계약을 체결한 상대가 네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄이라고 밝혔다. 6월 해당 계약이 처음 공시됐을 때는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.sisaweek.com/news/articleView.html?idxno=237862",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네오펄스, 킹넷과 투자 컨소시엄 구성...10월 위메이드 인수",
+      "url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=700207",
+      "source": "digitaltoday.co.kr",
+      "published_at": "2026-09-14T10:44:00+09:00",
+      "raw_snippet": "14일 위메이드와 네오펄스는 공동 입장문을 통해 \"게임 전문 투자 플랫폼 네오펄스와 글로벌 게임사 킹넷 등으로 구성된 투자자 컨소시엄은 지난 6월 30일 위메이드 박관호 회장과 주식양수도계약(SPA)을 체결했다\"고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=700207",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 중국계 투자 컨소시엄 최대주주 변경…글로벌 사업 확대",
+      "url": "https://www.youthdaily.co.kr/news/article.html?no=227031",
+      "source": "youthdaily.co.kr",
+      "published_at": "2026-09-14T10:40:00+09:00",
+      "raw_snippet": "위메이드와 네오펄스는 14일 공동 입장문을 통해 투자자 컨소시엄이 지난 6월 30일 박관호 회장과 주식양수도계약(SPA)을 체결했다고 밝혔다. 현재 잔금 지급과 당국 승인 등 거래 종결을 위한 절차가 진행 중이며, 오는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.youthdaily.co.kr/news/article.html?no=227031",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 \"경영권 매각 10월 마무리\"…킹넷 등 컨소시엄 지분 40.25%",
+      "url": "https://www.ebn.co.kr/news/articleView.html?idxno=1724111",
+      "source": "ebn.co.kr",
+      "published_at": "2026-09-14T10:34:00+09:00",
+      "raw_snippet": "위메이드와 네오펄스는 14일 공동 입장문을 내고 투자자 컨소시엄이 지난 6월 30일 박관호 위메이드 회장과 주식양수도계약(SPA)을 체결한 뒤 오는 10월 30일까지 잔금 지급과 당국 승인 등 거래 종결을 위한 절차를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.ebn.co.kr/news/articleView.html?idxno=1724111",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "'미르'로 10년 싸운 킹넷… 4000억 들고 위메이드 인수 합류",
+      "url": "http://www.the-biz.co.kr/news/articleView.html?idxno=727810",
+      "source": "the-biz.co.kr",
+      "published_at": "2026-09-14T10:32:00+09:00",
+      "raw_snippet": "14일 게임업계에 따르면 위메이드와 네오펄스는 이날 공동 입장문을 내고 네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄이 박관호 위메이드 의장과 체결한 주식양수도계약(SPA)의 거래 종결 절차를 진행한다고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "http://www.the-biz.co.kr/news/articleView.html?idxno=727810",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 최대주주 네오펄스·킹넷 컨소시엄으로 변경, 중국 '미르' IP 사...",
+      "url": "https://www.businesspost.co.kr/BP?command=article_view&num=447097",
+      "source": "businesspost.co.kr",
+      "published_at": "2026-09-14T10:24:00+09:00",
+      "raw_snippet": "위메이드와 투자자 컨소시엄은 14일 공동 입장문을 내고 컨소시엄이 6월30일 박관호 위메이드 회장과 주식양수도계약(SPA)을 체결했으며 10월30일까지 잔금 지급과 당국 승인 등 거래 종결을 위한 절차를 진행하고 있다고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.businesspost.co.kr/BP?command=article_view&num=447097",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 인수전에 中킹넷…10년 IP분쟁 상대가 투자자로",
+      "url": "http://www.smedaily.co.kr/news/articleView.html?idxno=363110",
+      "source": "smedaily.co.kr",
+      "published_at": "2026-09-14T10:24:00+09:00",
+      "raw_snippet": "위메이드와 네오펄스는 14일 공동 입장문을 내고 \"네오펄스와 글로벌 게임사 킹넷 등으로 구성된 투자자 컨소시엄이 지난 6월 30일 박관호 위메이드 회장과 주식양수도계약(SPA)을 체결했다\"고 밝혔다. 박 회장은 보유한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "http://www.smedaily.co.kr/news/articleView.html?idxno=363110",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 \"최대주주 변경 절차 진행..핵심 사업·조직 운영 차질 없다\"",
+      "url": "http://www.4th.kr/news/articleView.html?idxno=2117967",
+      "source": "4th.kr",
+      "published_at": "2026-09-14T10:22:00+09:00",
+      "raw_snippet": "위메이드와 네오펄스는 14일 공동 입장문을 내고 투자자 컨소시엄이 6월30일 박관호 위메이드 회장과 주식양수도계약(SPA)을 체결한 뒤 10월30일까지 잔금 지급과 관계당국 승인 등 거래 종결 절차를 진행하고 있다고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "http://www.4th.kr/news/articleView.html?idxno=2117967",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 \"최대주주 변경 절차 진행 중\"",
+      "url": "https://www.tgdaily.co.kr/news/articleView.html?idxno=406926",
+      "source": "tgdaily.co.kr",
+      "published_at": "2026-09-14T10:10:00+09:00",
+      "raw_snippet": "박관호 위메이드 회장은 지난 6월 30일 네오펄스 등의 투자자 컨소시엄과 주식양수도계약(SPA)를 체결했다. 또한 내달 30일까지 거래 종결을 위해 잔금 지급 및 당국 승인 등의 절차를 추진해 나간다는 방침이다. 해당...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.tgdaily.co.kr/news/articleView.html?idxno=406926",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 네오펄스 등 투자자 컨소시엄에 최대주주 변경…\"중국·글로...",
+      "url": "https://www.khgames.co.kr/news/articleView.html?idxno=308328",
+      "source": "khgames.co.kr",
+      "published_at": "2026-09-14T10:10:00+09:00",
+      "raw_snippet": "네오펄스와 킹넷 등 투자자 컨소시엄은 지난 6월 30일 위메이드 박관호 회장과 주식양수도계약(SPA)을 체결했다고 14일 밝혔다. 현재 잔금 지급과 당국 승인 등 거래 종결을 위한 제반 절차를 진행 중이며, 오는 10월...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.khgames.co.kr/news/articleView.html?idxno=308328",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "10년 싸운 중국 킹넷, 위메이드 인수전 합류…최대주주 컨소시엄 참여",
+      "url": "https://www.etoday.co.kr/news/view/2625072",
+      "source": "etoday.co.kr",
+      "published_at": "2026-09-14T09:58:00+09:00",
+      "raw_snippet": "게임 전문 투자 플랫폼 네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄은 6월 30일 박관호 위메이드 의장과 주식양수도계약(SPA)을 체결했다. 위메이드와 컨소시엄은 10월 30일까지 잔금 지급과 당국 승인 등 거래...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.etoday.co.kr/news/view/2625072",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "10년 앙숙에서 새 주인으로…중국 킹넷, 위메이드 품는다",
+      "url": "https://www.widedaily.com/news/articleView.html?idxno=301018",
+      "source": "widedaily.com",
+      "published_at": "2026-09-14T09:58:00+09:00",
+      "raw_snippet": "네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄은 박관호 위메이드 회장의 지분을 인수하는 주식양수도계약(SPA)을 맺었다. 오는 10월 30일까지 잔금 납입과 관계 당국 승인 등 인수에 필요한 모든 절차가 마무리될...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.widedaily.com/news/articleView.html?idxno=301018",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "'미르' IP 두고 10년 싸운 중국 킹넷, 위메이드 인수에 4000억 투자",
+      "url": "https://www.topdaily.kr/articles/111920",
+      "source": "topdaily.kr",
+      "published_at": "2026-09-14T09:56:00+09:00",
+      "raw_snippet": "위메이드는 14일 게임 전문 투자 플랫폼 네오펄스와 글로벌 게임사 킹넷 등으로 구성된 투자자 컨소시엄이 지난 6월 30일 박관호 위메이드 회장과 주식양수도계약을 체결했다고 밝혔다. 오는 10월 30일까지 잔금 지급...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.topdaily.kr/articles/111920",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 최대주주 변경···네오펄스·킹넷 컨소시엄, 지분 40.25% 인수",
+      "url": "https://www.globale.co.kr/news/articleView.html?idxno=40360",
+      "source": "globale.co.kr",
+      "published_at": "2026-09-14T09:54:00+09:00",
+      "raw_snippet": "14일 위메이드와 네오펄스는 공동 입장문을 내고 투자자 컨소시엄이 6월 30일 박관호 위메이드 회장과 주식양수도계약(SPA)을 체결했다고 발표했다. 양측은 10월 30일까지 잔금 지급과 금융·규제 당국 승인 등 거래 종결을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.globale.co.kr/news/articleView.html?idxno=40360",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 최대주주 변경 절차 10월 30일까지 진행",
+      "url": "https://www.inven.co.kr/webzine/news/?news=320813",
+      "source": "inven.co.kr",
+      "published_at": "2026-09-14T09:48:00+09:00",
+      "raw_snippet": "게임 전문 투자 플랫폼 네오펄스와 글로벌 게임사 킹넷 등으로 구성된 투자자 컨소시엄은 6월 30일 위메이드 박관호 회장과 주식양수도계약(SPA)을 체결했다. 현재 잔금 지급과 당국 승인 등 거래 종결에 필요한 절차를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://m.sports.naver.com/esports/article/442/0000196581",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "'미르 IP'로 싸우던 中 킹넷, 위메이드 인수 참여…4000억원 투자",
+      "url": "https://www.pinpointnews.co.kr/news/articleView.html?idxno=486650",
+      "source": "pinpointnews.co.kr",
+      "published_at": "2026-09-14T09:34:00+09:00",
+      "raw_snippet": "위메이드와 게임 전문 투자 플랫폼 네오펄스는 14일 공동 입장문을 내고, 네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄이 박관호 위메이드 의장과 주식양수도계약을 체결했다고 밝혔다. 거래가 마무리되면...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.pinpointnews.co.kr/news/articleView.html?idxno=486650",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "‘미르2’로 싸우던 킹넷, 위메이드 최대주주 컨소시엄 합류",
+      "url": "https://theviewers.co.kr/View.aspx?No=4225222",
+      "source": "theviewers.co.kr",
+      "published_at": "2026-09-14T09:32:00+09:00",
+      "raw_snippet": "두 회사는 “네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄은 지난 6월 30일 위메이드 박관호 회장과 주식양수도계약(SPA)을 체결했다”며 “오는 10월 30일까지 잔금 지급 및 당국 승인 등 거래 종결을 위한 제반...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://theviewers.co.kr/View.aspx?No=4225222",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 킹넷·네오펄스 컨소시엄에 지분 40% 양도...내달 딜 클로징",
+      "url": "https://www.asiaa.co.kr/news/articleView.html?idxno=262258",
+      "source": "asiaa.co.kr",
+      "published_at": "2026-09-14T09:28:00+09:00",
+      "raw_snippet": "14일 위메이드와 네오펄스 컨소시엄 공동 입장문에 따르면 투자자 컨소시엄은 지난 6월 30일 박관호 회장과 주식양수도계약(SPA)을 체결했다. 양측은 내달 30일까지 잔금 지급과 금융 및 게임 당국 승인 등 거래 종결을 위한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.asiaa.co.kr/news/articleView.html?idxno=262258",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "'미르의 전설2'로 10년 다툰 킹넷, 위메이드 인수에 4000억 투자",
+      "url": "http://www.inews24.com/view/2005108",
+      "source": "inews24.com",
+      "published_at": "2026-09-14T09:26:00+09:00",
+      "raw_snippet": "위메이드와 네오펄스는 14일 공동 입장문을 통해 네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄이 박관호 위메이드 의장과 주식양수도계약(SPA)을 체결하고 경영권 인수 절차를 진행하고 있다고 밝혔다. 킹넷은 홍콩...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/031/0001057948?sid=105",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "'미르 IP 분쟁' 中게임사 킹넷, 위메이드 인수 참여…4000억원 투자",
+      "url": "https://www.news1.kr/it-science/game-review/6289196",
+      "source": "news1.kr",
+      "published_at": "2026-09-14T09:22:00+09:00",
+      "raw_snippet": "14일 위메이드에 따르면 게임 전문 투자 플랫폼 네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄은 지난 6월 30일 박관호 위메이드 의장과 주식양수도계약(SPA)을 체결했다. 오는 10월 30일까지 잔금 지급과 당국 승인 등...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/421/0009167949?sid=105",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 네오펄스 등 투자자 컨소시엄 최대주주 변경 절차 진행",
+      "url": "https://www.ezyeconomy.com/news/articleView.html?idxno=239704",
+      "source": "ezyeconomy.com",
+      "published_at": "2026-09-14T09:16:00+09:00",
+      "raw_snippet": "위메이드의 최대주주 변경을 위한 주식양수도 절차가 진행 중이다. 투자자 컨소시엄은 거래 종결에 필요한 잔금 지급과 관계 당국 승인 등의 절차를 오는 10월 30일까지 마무리할 예정이다. 게임 전문 투자 플랫폼...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.ezyeconomy.com/news/articleView.html?idxno=239704",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드·네오펄스, 최대주주 변경 공동 입장 발표…\"사업, 차질 없이...",
+      "url": "https://www.fetv.co.kr/news/articleView.html?idxno=310103",
+      "source": "fetv.co.kr",
+      "published_at": "2026-09-14T09:12:00+09:00",
+      "raw_snippet": "위메이드와 네오펄스는 투자자 컨소시엄이 지난 6월 30일 박관호 회장과 주식양수도계약(SPA)을 체결한 뒤 잔금 지급과 당국 승인 등 거래 종결을 위한 절차를 진행하고 있다고 14일 밝혔다. 앞서 박 회장은 보유한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.fetv.co.kr/news/articleView.html?idxno=310103",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네오펄스·킹넷 컨소시엄, 위메이드 지분 40.25% 인수 추진",
+      "url": "http://www.srtimes.kr/news/articleView.html?idxno=212298",
+      "source": "srtimes.kr",
+      "published_at": "2026-09-14T09:06:00+09:00",
+      "raw_snippet": "위메이드는 14일 게임 전문 투자 플랫폼 네오펄스와 글로벌 게임사 킹넷 등으로 구성된 투자자 컨소시엄이 지난 6월 30일 박관호 회장과 주식양수도계약(SPA)을 체결했으며 거래 종결을 위한 절차를 진행하고 있다고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "http://www.srtimes.kr/news/articleView.html?idxno=212298",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "킹넷, 위메이드 경영권 인수 나서..네오펄스 컨소시엄 참여 공식화",
+      "url": "https://kpenews.com/View.aspx?No=4225123",
+      "source": "kpenews.com",
+      "published_at": "2026-09-14T09:04:00+09:00",
+      "raw_snippet": "앞서 박관호 위메이드 회장은 네오펄스에 자신의 보유 지분 전량을 9200억원에 매각하는 주식양수도계약을 체결한 바 있다. 다반 이 계약을 두고 여러 뒷말이 무성했다. 인수 주체인 네오펄스의 정체가 불분명하다는 점...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://kpenews.com/View.aspx?No=4225123",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 최대주주 변경 절차 순항…\"경영권 매각 10월 30일 거래종결\"",
+      "url": "http://www.newsdream.kr/news/articleView.html?idxno=118042",
+      "source": "newsdream.kr",
+      "published_at": "2026-09-14T09:02:00+09:00",
+      "raw_snippet": "위메이드와 네오펄스 컨소시엄은 공동 입장문을 통해 \"지난 6월 30일 박관호 회장과 맺은 주식양수도계약(SPA)에 따라 오는 10월 30일까지 잔금 납입과 당국 인허가 등 거래 종결을 위한 제반 절차를 정상 추진 중\"이라고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "http://www.newsdream.kr/news/articleView.html?idxno=118042",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 중국 대형 게임사 킹넷 경영권 인수 소식에 프리마켓서 10% 급...",
+      "url": "https://www.newsway.co.kr/news/view?ud=2026091408393069208",
+      "source": "newsway.co.kr",
+      "published_at": "2026-09-14T08:52:00+09:00",
+      "raw_snippet": "앞서 투자자 컨소시엄은 지난 6월 30일 박관호 위메이드 회장과 주식양수도계약을 체결했다. 현재는 오는 10월 30일까지 잔금 지급과 당국 승인 등 거래 종결을 위한 제반 절차를 진행하고 있다. 절차가 완료되면...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.newsway.co.kr/news/view?ud=2026091408393069208",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "'미르2'로 10년 싸우더니 최대주주로…킹넷, 위메이드 인수 합류",
+      "url": "https://www.newsis.com/view/NISX20260914_0003787706",
+      "source": "newsis.com",
+      "published_at": "2026-09-14T08:49:00+09:00",
+      "raw_snippet": "위메이드와 게임 전문 투자 플랫폼 네오펄스는 14일 최대주주 변경에 대한 공동 입장문을 내고, 네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄이 박관호 위메이드 회장과 주식양수도계약(SPA)을 체결했다고 공식...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/003/0014187365?sid=105",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 네오펄스와 최대주주 변경 절차 진행...中 시장 퍼블리싱·IP...",
+      "url": "https://www.joongangenews.com/news/articleView.html?idxno=547803",
+      "source": "joongangenews.com",
+      "published_at": "2026-09-14T08:46:00+09:00",
+      "raw_snippet": "14일 위메이드와 네오펄스에 따르면 네오펄스와 중국 게임사 킹넷 등으로 구성된 투자자 컨소시엄은 지난 6월30일 위메이드 창업자인 박관호 이사회 의장과 최대주주 변경을 수반하는 주식양수도계약(SPA)을 체결했다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.joongangenews.com/news/articleView.html?idxno=547803",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 투자자 컨소시엄과 주식양수도계약 관련 입장 밝혀",
+      "url": "http://www.worktoday.co.kr/news/articleView.html?idxno=89193",
+      "source": "worktoday.co.kr",
+      "published_at": "2026-09-14T08:42:00+09:00",
+      "raw_snippet": "위메이드가 게임 전문 투자 플랫폼 네오펄스와 글로벌 게임사 킹넷 등으로 구성된 투자자 컨소시엄과 진행 중인 주식양수도계약(SPA)과 관련해 입장을 밝혔다. 위메이드가 14일 발표한 '위메이드-네오펄스...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "http://www.worktoday.co.kr/news/articleView.html?idxno=89193",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 네오펄스 컨소시엄과 최대주주 변경 입장 발표",
+      "url": "https://www.ajunews.com/view/20260914081608956",
+      "source": "ajunews.com",
+      "published_at": "2026-09-14T08:28:00+09:00",
+      "raw_snippet": "투자자 컨소시엄은 지난 6월 30일 박관호 위메이드 회장과 주식양수도계약을 체결했다. 현재 오는 10월 30일까지 잔금 지급과 당국 승인 등 거래 종결을 위한 제반 절차를 진행하고 있다. 거래가 완료되면 투자자...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.ajunews.com/view/20260914081608956",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드-네오펄스 \"최대주주 변경 절차 진행 중…사업 운영 차질 없을...",
+      "url": "http://www.popcornnews.net/news/articleView.html?idxno=132767",
+      "source": "popcornnews.net",
+      "published_at": "2026-09-14T08:26:00+09:00",
+      "raw_snippet": "위메이드와 네오펄스는 공동 입장문을 통해 네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄이 지난 6월 30일 박관호 위메이드 회장과 주식양수도계약을 체결했다고 14일 밝혔다. 현재는 오는 10월 30일까지 잔금 지급과...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "http://www.popcornnews.net/news/articleView.html?idxno=132767",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드-네오펄스, 최대주주변경에 대한 공동 입장문",
+      "url": "https://www.betanews.net/article/view/beta202609140006",
+      "source": "betanews.net",
+      "published_at": "2026-09-14T08:26:00+09:00",
+      "raw_snippet": "네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄이 지난 6월 30일 위메이드 박관호 회장과 주식양수도계약(SPA)을 체결했으며, 오는 10월 30일까지 잔금 지급 및 당국 승인 등 거래 종결을 위한 제반 절차를 진행하고 있다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.betanews.net/article/view/beta202609140006",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "'미르 IP'로 분쟁한 킹넷, 위메이드 인수전 참여",
+      "url": "https://weekly.hankooki.com/news/articleView.html?idxno=7184017",
+      "source": "weekly.hankooki.com",
+      "published_at": "2026-09-14T18:42:00+09:00",
+      "raw_snippet": "사진=위메이드 네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄은 위메이드 창업자인 박관호 의장과 주식양도계약(SPA)을 체결하고 경영권 인수 절차를 밟고 있다고 14일 밝혔다. 컨소시엄은 박 의장과 지난 6월 30일...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://weekly.hankooki.com/news/articleView.html?idxno=7184017",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "中 킹넷, 위메이드 인수에 4600억 출자…'미르 독점권' 걸었다",
+      "url": "https://www.bloter.net/news/articleView.html?idxno=673597",
+      "source": "bloter.net",
+      "published_at": "2026-09-14T17:28:00+09:00",
+      "raw_snippet": "네오펄스는 6월30일 박관호 위메이드 회장이 보유한 지분 39.33%를 9200억원에 인수하는 주식양수도계약(SPA)을 체결했다. 거래가 완료되면 기존 보유 지분 0.92%를 합쳐 위메이드 지분 40.25%를 확보하며 최대주주가 된다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/293/0000090452?sid=105",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "중국계 컨소시엄의 위메이드 인수에 10년 '미르 앙숙' 킹넷도 합류했다...",
+      "url": "https://www.huffingtonpost.kr/article/260481",
+      "source": "huffingtonpost.kr",
+      "published_at": "2026-09-14T17:00:00+09:00",
+      "raw_snippet": "위메이드 인수 컨소시엄의 일원으로 합류했다. 인수가 마무리되면 컨소시엄은 위메이드 지분 40.25%를 쥐고... 이 싸움은 올해 4월 두 회사가 화해계약을 체결한 뒤 위메이드가 킹넷으로부터 약 430억 원을 받고 한국·중국...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.huffingtonpost.kr/article/260481",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "'미르2'로 10년 싸운 中 킹넷, 위메이드 인수 합류",
+      "url": "https://www.sisajournal.com/news/articleView.html?idxno=387152",
+      "source": "sisajournal.com",
+      "published_at": "2026-09-14T16:11:00+09:00",
+      "raw_snippet": "위메이드 인수 컨소시엄에 합류했다. 네오펄스와 킹넷 등이 참여한 컨소시엄은 거래가 마무리되면... 주식양수도계약(SPA)을 체결했다. 컨소시엄은 오는 10월30일까지 잔금 지급과 당국 승인 등 거래 종결에 필요한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/586/0000138160?sid=101",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 경영권 매각...네오펄스-킹넷 컨소시엄 \"10월 30일 거래 종결 ...",
+      "url": "https://zdnet.co.kr/view/?no=20260914095851",
+      "source": "zdnet.co.kr",
+      "published_at": "2026-09-14T12:37:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결했다\"며 \"다음달 30일까지 잔금 지급 및 당국 승인 등 거래 종결을 위한 제반 절차를 진행하고 있다\"고 밝혔다. 이어 \"인수가 완료되면 최대주주(지분 40.25%)로서 글로벌 및 중국 시장에서...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/092/0002437329?sid=105",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 중국 킹넷 경영권 인수 참여에 \"차질없이 진행\" 입장 밝혀",
+      "url": "http://game.dailyesports.com/view.php?ud=202609141227037643da15d9d2_26",
+      "source": "game.dailyesports.com",
+      "published_at": "2026-09-14T12:28:00+09:00",
+      "raw_snippet": "중국 게임사 킹넷네트워크(이하 킹넷)가 위메이드 경영권 인수에 참여한 가운데, 위메이드가 거래 완료... 주식양수도계약(SPA)을 체결했으며, 오는 10월 30일까지 잔금 지급과 당국 승인 등 거래 종결 절차를 진행한다고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://m.sports.naver.com/esports/article/347/0000195661",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "\"10년 앙숙서 동업자로\"… 中 킹넷, 위메이드 인수 컨소시엄 합류",
+      "url": "https://it.chosun.com/news/articleView.html?idxno=2023092170072",
+      "source": "it.chosun.com",
+      "published_at": "2026-09-14T11:48:00+09:00",
+      "raw_snippet": "박관호 위메이드 회장과의 주식양수도계약(SPA)은 지난 6월 30일 네오펄스가 체결했다. 거래가 예정대로 10월 30일까지 마무리되면 네오펄스는 박 회장이 보유한 위메이드 지분 39.33%를 9200억원에 인수한다. 기존 보유분...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://it.chosun.com/news/articleView.html?idxno=2023092170072",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "박관호 위메이드 회장 지분 매각, 거래 상대 '네오펄스·킹넷' 컨소시엄",
+      "url": "https://www.newspost.kr/news/articleView.html?idxno=225637",
+      "source": "newspost.kr",
+      "published_at": "2026-09-14T11:22:00+09:00",
+      "raw_snippet": "지분 인수에 참여한다. 위메이드는 14일 \"게임 전문 투자 플랫폼 네오펄스와 글로벌 게임사 킹넷 등으로 구성된 투자자 컨소시엄은 지난 6월 30일 위메이드 박관호 회장과 주식양수도계약(SPA)을 체결했으며, 오는 10월...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.newspost.kr/news/articleView.html?idxno=225637",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[이슈] 위메이드, 10월 최대주주 바뀐다…킹넷은 인수 컨소시엄 참여",
+      "url": "https://www.seoultimes.news/news/article.html?no=2000099847",
+      "source": "seoultimes.news",
+      "published_at": "2026-09-14T11:17:00+09:00",
+      "raw_snippet": "33%를 9200억원에 인수하기로 했다. 기존 보유 지분 0.92%까지 합치면 네오펄스의 지분율은 40.25%가 된다. 위메이드와 네오펄스는 14일 공동 입장문을 내고 지난 6월30일 박 회장과 주식양수도계약(SPA)을 체결했다고 밝혔다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.seoultimes.news/news/article.html?no=2000099847",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 새 최대주주 컨소시엄에 中 킹넷 합류... 중국·IP 사업 확대",
+      "url": "https://www.etnews.com/20260914000157",
+      "source": "etnews.com",
+      "published_at": "2026-09-14T11:05:00+09:00",
+      "raw_snippet": "투자자 컨소시엄은 지난 6월 30일 박관호 위메이드 회장과 주식양수도계약(SPA)을 체결했다. 오는 10월... 위메이드 지분 인수가 완료된 이후 위메이드가 네오스피어와 미르 IP 독점 라이선스 계약을 체결하도록 추진하고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/030/0003466401?sid=105",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "어제의 적이 오늘의 투자자로...킹넷, 위메이드 인수 핵심 투자자로 참...",
+      "url": "https://www.techm.kr/news/articleView.html?idxno=155200",
+      "source": "techm.kr",
+      "published_at": "2026-09-14T10:46:00+09:00",
+      "raw_snippet": "/사진=테크M DB, GPT 생성 중국 게임사 킹넷이 위메이드 경영권 인수에 투자자로 참여한다. 과거 '미르의 전설2... 주식양수도계약(SPA)을 체결했다. 오는 10월 30일까지 잔금 지급 및 당국 승인 등 거래 종결을 위한 제반...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.techm.kr/news/articleView.html?idxno=155200",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네오펄스, 킹넷과 투자 컨소시엄 구성...10월 위메이드 인수",
+      "url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=700207",
+      "source": "digitaltoday.co.kr",
+      "published_at": "2026-09-14T10:44:00+09:00",
+      "raw_snippet": "위메이드 CI [사진: 위메이드] 위메이드 인수를 추진 중인 네오펄스가 중국 게임사 킹넷 등과 투자자... 주식양수도계약(SPA)을 체결했다\"고 밝혔다. 이어 \"오는 10월 30일까지 잔금 지급 및 당국 승인 등 거래 종결을 위한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=700207",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "'미르'로 10년 싸운 킹넷… 4000억 들고 위메이드 인수 합류",
+      "url": "http://www.the-biz.co.kr/news/articleView.html?idxno=727810",
+      "source": "the-biz.co.kr",
+      "published_at": "2026-09-14T10:32:00+09:00",
+      "raw_snippet": "중국 게임사 킹넷네트워크가 위메이드 경영권 인수 컨소시엄에 약 4000억원을 투자한다. '미르의 전설... 의장과 체결한 주식양수도계약(SPA)의 거래 종결 절차를 진행한다고 밝혔다. 잔금 지급과 당국 승인 등을 거쳐...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "http://www.the-biz.co.kr/news/articleView.html?idxno=727810",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 인수전에 中킹넷…10년 IP분쟁 상대가 투자자로",
+      "url": "http://www.smedaily.co.kr/news/articleView.html?idxno=363110",
+      "source": "smedaily.co.kr",
+      "published_at": "2026-09-14T10:24:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결했다\"고 밝혔다. 박 회장은 보유한 위메이드 주식 1335만738주를 네오펄스에... 앞서 시장에서는 네오펄스의 지배구조와 인수자금 조달 방식에 관심이 쏠렸다. 네오펄스는 지난해 10월 설립된...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "http://www.smedaily.co.kr/news/articleView.html?idxno=363110",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 \"최대주주 변경 절차 진행..핵심 사업·조직 운영 차질 없다\"",
+      "url": "http://www.4th.kr/news/articleView.html?idxno=2117967",
+      "source": "4th.kr",
+      "published_at": "2026-09-14T10:22:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결한 뒤 10월30일까지 잔금 지급과 관계당국 승인 등 거래 종결 절차를 진행하고... 컨소시엄은 인수 이후 글로벌 및 중국 시장에서 퍼블리싱과 핵심 지식재산권(IP) 라이선스 사업 기회를 확대할...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "http://www.4th.kr/news/articleView.html?idxno=2117967",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "10년 싸운 중국 킹넷, 위메이드 인수전 합류…최대주주 컨소시엄 참여",
+      "url": "https://www.etoday.co.kr/news/view/2625072",
+      "source": "etoday.co.kr",
+      "published_at": "2026-09-14T09:58:00+09:00",
+      "raw_snippet": "위메이드 인수 주체인 네오펄스를 간접적으로 보유한 모회사다. 게임 전문 투자 플랫폼 네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄은 6월 30일 박관호 위메이드 의장과 주식양수도계약(SPA)을 체결했다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.etoday.co.kr/news/view/2625072",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 최대주주 변경···네오펄스·킹넷 컨소시엄, 지분 40.25% 인수",
+      "url": "https://www.globale.co.kr/news/articleView.html?idxno=40360",
+      "source": "globale.co.kr",
+      "published_at": "2026-09-14T09:54:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결했다고 발표했다. 양측은 10월 30일까지 잔금 지급과 금융·규제 당국 승인 등 거래... 분쟁 상대였던 킹넷이 대규모 자금을 투입해 위메이드 인수 컨소시엄에 참여한 것은 장기간 이어진 사법...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.globale.co.kr/news/articleView.html?idxno=40360",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "'미르2'로 싸우던 中 킹넷, 위메이드 인수에 4000억 투자",
+      "url": "https://news.bizwatch.co.kr/article/mobile/2026/09/14/0007",
+      "source": "news.bizwatch.co.kr",
+      "published_at": "2026-09-14T09:50:00+09:00",
+      "raw_snippet": "네오펄스는 지난6월30일 박관호 위메이드 의장이 보유한 위메이드 지분 39.33%를 약 9200억원에 인수하는 주식양수도계(SPA)을 체결했다. 거래는 오는 10월 30일 마무리 될 예정이다. 거래가 완료되면 네오펄스는 기존...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/648/0000050735?sid=101",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "‘미르 IP 분쟁’ 中 킹넷, 위메이드 인수 참여…4000억 투자",
+      "url": "https://biz.chosun.com/it-science/ict/2026/09/14/7FO572OTERGABOCEXM6JAKE6HY/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "source": "biz.chosun.com",
+      "published_at": "2026-09-14T09:33:00+09:00",
+      "raw_snippet": "위메이드 인수에 참여한다. 지난 6월 위메이드 인수를 결정한 네오펄스의 상위 법인인 네오스피어 지분 49... 계약(SPA)을 체결했으며, 10월 30일까지 잔금 지급 및 당국 승인 등 거래 종결을 위한 제반 절차를 진행하고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/366/0001192133?sid=105",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "‘미르2’로 싸우던 킹넷, 위메이드 최대주주 컨소시엄 합류",
+      "url": "https://theviewers.co.kr/View.aspx?No=4225222",
+      "source": "theviewers.co.kr",
+      "published_at": "2026-09-14T09:32:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결했다”며 “오는 10월 30일까지 잔금 지급 및 당국 승인 등 거래 종결을 위한... 한편, 네오펄스가 인수하는 박관호 의장의 위메이드 지분은 39.33%로 거래금액은 약 9200억원이다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://theviewers.co.kr/View.aspx?No=4225222",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 킹넷·네오펄스 컨소시엄에 지분 40% 양도...내달 딜 클로징",
+      "url": "https://www.asiaa.co.kr/news/articleView.html?idxno=262258",
+      "source": "asiaa.co.kr",
+      "published_at": "2026-09-14T09:28:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결했다. 양측은 내달 30일까지 잔금 지급과 금융 및 게임 당국 승인 등 거래 종결을 위한 제반 절차를 마무리 지을 예정이다. 모든 인수 절차가 완료되면 투자자 컨소시엄은 위메이드 지분 40.25%를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.asiaa.co.kr/news/articleView.html?idxno=262258",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "'미르의 전설2'로 10년 다툰 킹넷, 위메이드 인수에 4000억 투자",
+      "url": "http://www.inews24.com/view/2005108",
+      "source": "inews24.com",
+      "published_at": "2026-09-14T09:26:00+09:00",
+      "raw_snippet": "위메이드와 네오펄스는 14일 공동 입장문을 통해 네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄이 박관호 위메이드 의장과 주식양수도계약(SPA)을 체결하고 경영권 인수 절차를 진행하고 있다고 밝혔다. 킹넷은 홍콩...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/031/0001057948?sid=105",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "'미르 IP 분쟁' 中게임사 킹넷, 위메이드 인수 참여…4000억원 투자",
+      "url": "https://www.news1.kr/it-science/game-review/6289196",
+      "source": "news1.kr",
+      "published_at": "2026-09-14T09:22:00+09:00",
+      "raw_snippet": "위메이드 인수에 참여한다. 14일 위메이드에 따르면 게임 전문 투자 플랫폼 네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄은 지난 6월 30일 박관호 위메이드 의장과 주식양수도계약(SPA)을 체결했다. 오는 10월 30일까지...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/421/0009167949?sid=105",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네오펄스·킹넷 컨소시엄, 위메이드 지분 40.25% 인수 추진",
+      "url": "http://www.srtimes.kr/news/articleView.html?idxno=212298",
+      "source": "srtimes.kr",
+      "published_at": "2026-09-14T09:06:00+09:00",
+      "raw_snippet": "위메이드는 14일 게임 전문 투자 플랫폼 네오펄스와 글로벌 게임사 킹넷 등으로 구성된 투자자 컨소시엄이 지난 6월 30일 박관호 회장과 주식양수도계약(SPA)을 체결했으며 거래 종결을 위한 절차를 진행하고 있다고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "http://www.srtimes.kr/news/articleView.html?idxno=212298",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "'미르2'로 10년 싸우더니 최대주주로…킹넷, 위메이드 인수 합류",
+      "url": "https://www.newsis.com/view/NISX20260914_0003787706",
+      "source": "newsis.com",
+      "published_at": "2026-09-14T08:49:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결했다고 공식 발표했다. 컨소시엄은 오는 10월 30일까지 잔금 지급과 당국 승인 등... 계약을 체결했다. 당시에는 인수 주체로 네오펄스가 전면에 나섰지만 이번 공동 입장문을 통해 중국 게임사...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/003/0014187365?sid=105",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 네오펄스와 최대주주 변경 절차 진행...中 시장 퍼블리싱·IP...",
+      "url": "https://www.joongangenews.com/news/articleView.html?idxno=547803",
+      "source": "joongangenews.com",
+      "published_at": "2026-09-14T08:46:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결했다. 거래 대상은 박 의장이 보유한 위메이드 주식 1335만738주로 지분율은 39.33... 위메이드의 6월 계약 당시 공시 내용 이번 공동 입장 발표는 중국 게임사 킹넷이 위메이드 인수 구조에...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.joongangenews.com/news/articleView.html?idxno=547803",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 경영권 매각...네오펄스-킹넷 컨소시엄 \"10월 30일 거래 종결 ...",
+      "url": "https://zdnet.co.kr/view/?no=20260914095851",
+      "source": "zdnet.co.kr",
+      "published_at": "2026-09-14T12:37:00+09:00",
+      "raw_snippet": "중국 게임사 킹넷이 위메이드 경영권 인수 주최인 네오펄스 컨소시엄에 약 4000억원을 투입한 가운데, 위메이드와 네오펄스가 공동 입장문을 내고 매각 절차 등을 추가로 안내했다. 위메이드와 네오펄스는 14일 공동...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/092/0002437329?sid=105",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "'미르 IP'로 분쟁한 킹넷, 위메이드 인수전 참여",
+      "url": "https://weekly.hankooki.com/news/articleView.html?idxno=7184017",
+      "source": "weekly.hankooki.com",
+      "published_at": "2026-09-14T18:42:00+09:00",
+      "raw_snippet": "사진=위메이드 네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄은 위메이드 창업자인 박관호 의장과 주식양도계약(SPA)을 체결하고 경영권 인수 절차를 밟고 있다고 14일 밝혔다. 컨소시엄은 박 의장과 지난 6월 30일...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://weekly.hankooki.com/news/articleView.html?idxno=7184017",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "中 킹넷, 위메이드 인수에 4600억 출자…'미르 독점권' 걸었다",
+      "url": "https://www.bloter.net/news/articleView.html?idxno=673597",
+      "source": "bloter.net",
+      "published_at": "2026-09-14T17:28:00+09:00",
+      "raw_snippet": "올해 2월에는 킹넷 자회사 상하이킹넷과 위메이드 자회사 전기아이피가 화해계약을 체결했다. 이번 인수 참여는 분쟁 정리를 넘어 IP 보유 기업과 지분 관계를 맺는 단계로 나아간다. 킹넷 입장에서는 미르 사업의...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/293/0000090452?sid=105",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "중국계 컨소시엄의 위메이드 인수에 10년 '미르 앙숙' 킹넷도 합류했다...",
+      "url": "https://www.huffingtonpost.kr/article/260481",
+      "source": "huffingtonpost.kr",
+      "published_at": "2026-09-14T17:00:00+09:00",
+      "raw_snippet": "위메이드 인수 컨소시엄의 일원으로 합류했다. 인수가 마무리되면 컨소시엄은 위메이드 지분 40.25%를 쥐고... 이 싸움은 올해 4월 두 회사가 화해계약을 체결한 뒤 위메이드가 킹넷으로부터 약 430억 원을 받고 한국·중국...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.huffingtonpost.kr/article/260481",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "'미르2'로 10년 싸운 中 킹넷, 위메이드 인수 합류",
+      "url": "https://www.sisajournal.com/news/articleView.html?idxno=387152",
+      "source": "sisajournal.com",
+      "published_at": "2026-09-14T16:11:00+09:00",
+      "raw_snippet": "위메이드 인수 컨소시엄에 합류했다. 네오펄스와 킹넷 등이 참여한 컨소시엄은 거래가 마무리되면... 약 10년간 이어진 분쟁은 지난 2월 양측이 화해계약을 체결하면서 일단락됐다. 위메이드는 킹넷으로부터 약...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/586/0000138160?sid=101",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 경영권 매각...네오펄스-킹넷 컨소시엄 \"10월 30일 거래 종결 ...",
+      "url": "https://zdnet.co.kr/view/?no=20260914095851",
+      "source": "zdnet.co.kr",
+      "published_at": "2026-09-14T12:37:00+09:00",
+      "raw_snippet": "'전기(미르의 전설)' IP 권리 확보는 확정 체결이 아닌 '노력 의무' 형태로 계약에 포함됐다. 넥스펄스는 위메이드 지분 인수 과정이 완료되면 위메이드나 관계사가 네오스피어와 전기 IP 독점 라이선스 계약을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/092/0002437329?sid=105",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 중국 킹넷 경영권 인수 참여에 \"차질없이 진행\" 입장 밝혀",
+      "url": "http://game.dailyesports.com/view.php?ud=202609141227037643da15d9d2_26",
+      "source": "game.dailyesports.com",
+      "published_at": "2026-09-14T12:28:00+09:00",
+      "raw_snippet": "네오스피어의 자회사 네오펄스는 박관호 의장이 보유한 위메이드 지분 39.33%를 9200억원에 인수하기로 계약을 체결한 상태다. 기존 보유 지분 0.92%까지 더하면 거래 완료 후 네오펄스의 지분은 40.25%가 된다. 킹넷은 지난...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://m.sports.naver.com/esports/article/347/0000195661",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "\"10년 앙숙서 동업자로\"… 中 킹넷, 위메이드 인수 컨소시엄 합류",
+      "url": "https://it.chosun.com/news/articleView.html?idxno=2023092170072",
+      "source": "it.chosun.com",
+      "published_at": "2026-09-14T11:48:00+09:00",
+      "raw_snippet": "박관호 위메이드 회장과의 주식양수도계약(SPA)은 지난 6월 30일 네오펄스가 체결했다. 거래가 예정대로 10월 30일까지 마무리되면 네오펄스는 박 회장이 보유한 위메이드 지분 39.33%를 9200억원에 인수한다. 기존 보유분...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://it.chosun.com/news/articleView.html?idxno=2023092170072",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[이슈] 위메이드, 10월 최대주주 바뀐다…킹넷은 인수 컨소시엄 참여",
+      "url": "https://www.seoultimes.news/news/article.html?no=2000099847",
+      "source": "seoultimes.news",
+      "published_at": "2026-09-14T11:17:00+09:00",
+      "raw_snippet": "33%를 9200억원에 인수하기로 했다. 기존 보유 지분 0.92%까지 합치면 네오펄스의 지분율은 40.25%가 된다. 위메이드와 네오펄스는 14일 공동 입장문을 내고 지난 6월30일 박 회장과 주식양수도계약(SPA)을 체결했다고 밝혔다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.seoultimes.news/news/article.html?no=2000099847",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "킹넷, 위메이드 인수전 공식 합류 '어제의 적이 우군으로'",
+      "url": "https://www.gamevu.co.kr/news/articleView.html?idxno=60790",
+      "source": "gamevu.co.kr",
+      "published_at": "2026-09-14T11:16:00+09:00",
+      "raw_snippet": "위메이드의 실질적 인수 주체인 네오펄스는 지난 6월 위메이드 박관호 의장이 보유하고 있던 위메이드 지분 39.33%를 약 9,200억 원에 일괄 인수하는 주식양수도계약을 체결한 바 있다. 해당 거래가 최종적으로 마무리되면...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.gamevu.co.kr/news/articleView.html?idxno=60790",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 새 최대주주 컨소시엄에 中 킹넷 합류... 중국·IP 사업 확대",
+      "url": "https://www.etnews.com/20260914000157",
+      "source": "etnews.com",
+      "published_at": "2026-09-14T11:05:00+09:00",
+      "raw_snippet": "위메이드 지분 인수가 완료된 이후 위메이드가 네오스피어와 미르 IP 독점 라이선스 계약을 체결하도록 추진하고, 네오스피어가 다시 사이프러스HK 또는 킹넷 측이 지정한 주체에 이용권을 부여하는 구조다. 다만 독점...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/030/0003466401?sid=105",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "中 킹넷, 위메이드 인수 컨소시엄에 참여…\"거래에 이상 없다\"",
+      "url": "https://www.wolyo.co.kr/news/articleView.html?idxno=317733",
+      "source": "wolyo.co.kr",
+      "published_at": "2026-09-14T11:02:00+09:00",
+      "raw_snippet": "네오펄스는 지난 6월 30일, 박관호 의장이 보유한 보통주 1335만738주(지분율 39.33%)를 총 9200억원에 인수하는 내용의 계약을 체결했다. 네오펄스가 당초 보유한 지분을 포함 총 40.25%의 지분을 확보, 최대주주 자리에...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.wolyo.co.kr/news/articleView.html?idxno=317733",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네오펄스, 킹넷과 투자 컨소시엄 구성...10월 위메이드 인수",
+      "url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=700207",
+      "source": "digitaltoday.co.kr",
+      "published_at": "2026-09-14T10:44:00+09:00",
+      "raw_snippet": "네오펄스는 지난 6월 30일 박 회장이 보유한 위메이드 지분 39.33%를 9200억원에 인수하는 계약을 체결했다. 기존 보유분 0.92%를 더하면 거래 완료 후 지분율은 40.25%로 올라가 최대주주가 된다. 계약금 920억원은 이미...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=700207",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "베일 벗은 위메이드 인수자금… '미르' 분쟁 킹넷이었다",
+      "url": "https://www.sisaweek.com/news/articleView.html?idxno=237862",
+      "source": "sisaweek.com",
+      "published_at": "2026-09-14T10:44:00+09:00",
+      "raw_snippet": "시사위크=조윤찬 기자 중국 자본 네오펄스가 위메이드 경영권을 인수하는 데 사용할 자금 출처가... 14일 위메이드는 박관호 대표가 6월 30일 지분 전량인 39.33%를 9,200억원에 매각하는 주식양수도계약을 체결한 상대가...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.sisaweek.com/news/articleView.html?idxno=237862",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "'미르'로 10년 싸운 킹넷… 4000억 들고 위메이드 인수 합류",
+      "url": "http://www.the-biz.co.kr/news/articleView.html?idxno=727810",
+      "source": "the-biz.co.kr",
+      "published_at": "2026-09-14T10:32:00+09:00",
+      "raw_snippet": "넥스펄스는 위메이드 지분 인수가 완료된 뒤 위메이드가 네오스피어와 미르 IP 독점 라이선스 계약을 체결하도록 추진하기로 했다. 다만 계약은 아직 체결되지 않았으며 구체적인 조건도 공개되지 않았다. 위메이드와...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "http://www.the-biz.co.kr/news/articleView.html?idxno=727810",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 인수전에 中킹넷…10년 IP분쟁 상대가 투자자로",
+      "url": "http://www.smedaily.co.kr/news/articleView.html?idxno=363110",
+      "source": "smedaily.co.kr",
+      "published_at": "2026-09-14T10:24:00+09:00",
+      "raw_snippet": "계약금 920억원은 계약 체결 당시 지급됐으며 남은 잔금은 8280억원이다. 잔금 지급과 당국 승인 등 거래... 앞서 시장에서는 네오펄스의 지배구조와 인수자금 조달 방식에 관심이 쏠렸다. 네오펄스는 지난해 10월 설립된...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "http://www.smedaily.co.kr/news/articleView.html?idxno=363110",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 \"최대주주 변경 절차 진행..핵심 사업·조직 운영 차질 없다\"",
+      "url": "http://www.4th.kr/news/articleView.html?idxno=2117967",
+      "source": "4th.kr",
+      "published_at": "2026-09-14T10:22:00+09:00",
+      "raw_snippet": "네오펄스는 계약 체결 전 위메이드 지분 31만3053주(0.92%)를 보유하고 있었다. 박 회장으로부터 인수할 지분을 합하면 1366만3791주(40.25%)다. 기업결합신고 승인 등 선행조건 충족과 임시주주총회에서 네오펄스가 추천한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "http://www.4th.kr/news/articleView.html?idxno=2117967",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "10년 싸운 중국 킹넷, 위메이드 인수전 합류…최대주주 컨소시엄 참여",
+      "url": "https://www.etoday.co.kr/news/view/2625072",
+      "source": "etoday.co.kr",
+      "published_at": "2026-09-14T09:58:00+09:00",
+      "raw_snippet": "공시에 따르면 네오펄스는 6월 박 의장이 보유한 위메이드 지분 39.33%를 약 9200억원에 인수하는 계약을 체결했다. 거래가 완료되면 네오펄스 측은 기존 보유분을 포함해 위메이드 지분 40.25%를 확보해 최대주주에...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.etoday.co.kr/news/view/2625072",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "10년 싸운 중국 킹넷, 위메이드 인수전 합류…최대주주 컨소시엄 참여",
+      "url": "https://www.etoday.co.kr/news/view/2625072",
+      "source": "etoday.co.kr",
+      "published_at": "2026-09-14T09:58:00+09:00",
+      "raw_snippet": "49% 인수에 약 4000억원 투자 분쟁 종결 5개월 만에 동맹으로…중국·글로벌 사업 확대 위메이드와 오랜... 네오펄스는 홍콩 소재 투자운용사 솅송인베스트먼트가 지분 100%를 보유한 투자 플랫폼이다. 눈에 띄는 대목은...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "글로벌 운용사 인수",
+        "naver_link": "https://www.etoday.co.kr/news/view/2625072",
+        "query_provenance": [
+          "글로벌 운용사 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 경영권 매각...네오펄스-킹넷 컨소시엄 \"10월 30일 거래 종결 ...",
+      "url": "https://zdnet.co.kr/view/?no=20260914095851",
+      "source": "zdnet.co.kr",
+      "published_at": "2026-09-14T12:37:00+09:00",
+      "raw_snippet": "중국 게임사 킹넷이 위메이드 경영권 인수 주최인 네오펄스 컨소시엄에 약 4000억원을 투입한 가운데... 킹넷의 해외투자와 관련한 중국 국가발전개혁위원회·상무부·외환관리국 등의 승인 및 등록 절차, 국내 기업결...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "국내기업 해외 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/092/0002437329?sid=105",
+        "query_provenance": [
+          "국내기업 해외 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 최대 주주 변경…네오펄스, 킹넷 컨소시엄 지분 40.25%",
+      "url": "https://www.greened.kr/news/articleView.html?idxno=350032",
+      "source": "greened.kr",
+      "published_at": "2026-09-14T15:30:00+09:00",
+      "raw_snippet": "거래가 마무리되면 컨소시엄은 위메이드 지분 40.25%를 확보하여 위메이드 최대 주주가 된다. 투자자... 특히 중국 현지 시장과 산업에 대한 풍부한 이해와 경험을 바탕으로 다양한 리스크에 전략적으로 대응할 수 있는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://www.greened.kr/news/articleView.html?idxno=350032",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 경영권 매각...네오펄스-킹넷 컨소시엄 \"10월 30일 거래 종결 ...",
+      "url": "https://zdnet.co.kr/view/?no=20260914095851",
+      "source": "zdnet.co.kr",
+      "published_at": "2026-09-14T12:37:00+09:00",
+      "raw_snippet": "더욱 전략적으로 대응할 수 있는 체계를 구축해 나갈 방침\"이라고 덧붙였다. 위메이드 사옥 이번 공동 입장은 중국 상장 게임사 킹넷이 위메이드 지분 인수 구조에 약 4000억원을 투입한다는 내용을 공시한 이후...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://n.news.naver.com/mnews/article/092/0002437329?sid=105",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 중국 킹넷 경영권 인수 참여에 \"차질없이 진행\" 입장 밝혀",
+      "url": "http://game.dailyesports.com/view.php?ud=202609141227037643da15d9d2_26",
+      "source": "game.dailyesports.com",
+      "published_at": "2026-09-14T12:28:00+09:00",
+      "raw_snippet": "리스크에 전략적으로 대응할 수 있는 체계를 구축할 방침이라고 덧붙였다. 네오스피어의 자회사 네오펄스는 박관호 의장이 보유한 위메이드 지분 39.33%를 9200억원에 인수하기로 계약을 체결한 상태다. 기존 보유 지분...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://m.sports.naver.com/esports/article/347/0000195661",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "킹넷, 위메이드 인수전 공식 합류 '어제의 적이 우군으로'",
+      "url": "https://www.gamevu.co.kr/news/articleView.html?idxno=60790",
+      "source": "gamevu.co.kr",
+      "published_at": "2026-09-14T11:16:00+09:00",
+      "raw_snippet": "킹넷이 단행한 이번 4,000억 원 규모의 투자는 네오펄스가 박 의장의 지분을 매입하기 위해 필요한 거액의 인수 자금을 조달하는 과정에서 필수적인 재무적, 전략적 기반을 제공한 것으로 보인다. 자금 조달에 대한 시장의...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://www.gamevu.co.kr/news/articleView.html?idxno=60790",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 새 최대주주 컨소시엄에 中 킹넷 합류... 중국·IP 사업 확대",
+      "url": "https://www.etnews.com/20260914000157",
+      "source": "etnews.com",
+      "published_at": "2026-09-14T11:05:00+09:00",
+      "raw_snippet": "과거 '미르의 전설2' 지식재산권(IP) 로열티를 놓고 장기간 법적 분쟁을 벌였던 양사가 지분 투자를 계기로 전략적 협력 관계로 전환하는 양상이다. 향후 중국 시장 퍼블리싱과 미르 IP 라이선스 사업 확대에도 속도가...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://n.news.naver.com/mnews/article/030/0003466401?sid=105",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "어제의 적이 오늘의 투자자로...킹넷, 위메이드 인수 핵심 투자자로 참...",
+      "url": "https://www.techm.kr/news/articleView.html?idxno=155200",
+      "source": "techm.kr",
+      "published_at": "2026-09-14T10:46:00+09:00",
+      "raw_snippet": "또 현지 시장과 산업에 대한 풍부한 이해와 경험을 바탕으로 다양한 리스크에 더욱 전략적으로 대응할 수... 네오스피어 지분 49%를 확보할 예정이다. 투자 규모는 약 4000억원이다. 킹넷과 위메이드는 과거 오랜 기간...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://www.techm.kr/news/articleView.html?idxno=155200",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네오펄스, 킹넷과 투자 컨소시엄 구성...10월 위메이드 인수",
+      "url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=700207",
+      "source": "digitaltoday.co.kr",
+      "published_at": "2026-09-14T10:44:00+09:00",
+      "raw_snippet": "네오스피어가 홍콩 성송투자회사를 100% 보유하고, 성송투자가 다시 네오펄스 지분 100%를 보유하고 있다.... 이어 \"현지 시장과 산업에 대한 풍부한 이해와 경험을 바탕으로 다양한 리스크에 더욱 전략적으로 대응할 수...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=700207",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 중국계 투자 컨소시엄 최대주주 변경…글로벌 사업 확대",
+      "url": "https://www.youthdaily.co.kr/news/article.html?no=227031",
+      "source": "youthdaily.co.kr",
+      "published_at": "2026-09-14T10:40:00+09:00",
+      "raw_snippet": "전략적으로 대응할 수 있는 체계를 구축한다는 방침이다. 앞서 위메이드는 지난 6월 박관호 회장이 보유한 지분 39.33%를 네오펄스에 매도한다고 공시한 바 있다. 이번 거래에는 네오펄스와 함께 킹넷 등이 참여하는 투자...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://www.youthdaily.co.kr/news/article.html?no=227031",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 \"경영권 매각 10월 마무리\"…킹넷 등 컨소시엄 지분 40.25%",
+      "url": "https://www.ebn.co.kr/news/articleView.html?idxno=1724111",
+      "source": "ebn.co.kr",
+      "published_at": "2026-09-14T10:34:00+09:00",
+      "raw_snippet": "거래가 종결되면 네오펄스와 중국 게임사 킹넷 등이 참여한 투자자 컨소시엄이 위메이드 지분 40.25%를... 특히 현지 시장과 게임산업에 대한 경험을 활용해 사업 과정에서 발생할 수 있는 리스크에 전략적으로 대응할 수...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://www.ebn.co.kr/news/articleView.html?idxno=1724111",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 인수 나선 中 네오펄스, 지배구조 드러났다 … 핵심은 '킹넷'과...",
+      "url": "https://biz.newdaily.co.kr/site/data/html/2026/09/14/2026091400098.html",
+      "source": "biz.newdaily.co.kr",
+      "published_at": "2026-09-14T10:30:00+09:00",
+      "raw_snippet": "주목할 점은 킹넷의 투자 이후 51%의 지분으로 경영권을 보유하는 최대주주다. 네오스피어의 51% 지분은... 위메이드와 전략적 파트너십을 구축하고, IP ​​라이선싱, 수익 배분, 파생 상품 개발 등 협력 메커니즘을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://biz.newdaily.co.kr/site/data/html/2026/09/14/2026091400098.html",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 \"최대주주 변경 절차 진행..핵심 사업·조직 운영 차질 없다\"",
+      "url": "http://www.4th.kr/news/articleView.html?idxno=2117967",
+      "source": "4th.kr",
+      "published_at": "2026-09-14T10:22:00+09:00",
+      "raw_snippet": "투자자 컨소시엄은 게임 전문 투자 플랫폼 네오펄스와 글로벌 게임사 킹넷 등으로 구성됐다. 거래가 마무리되면 컨소시엄의 위메이드 지분은 합계 40.25%로 늘어 최대주주가 된다. 컨소시엄은 인수 이후 글로벌 및 중국...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "http://www.4th.kr/news/articleView.html?idxno=2117967",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 네오펄스 등 투자자 컨소시엄에 최대주주 변경…\"중국·글로...",
+      "url": "https://www.khgames.co.kr/news/articleView.html?idxno=308328",
+      "source": "khgames.co.kr",
+      "published_at": "2026-09-14T10:10:00+09:00",
+      "raw_snippet": "거래가 종결되면 투자자 컨소시엄은 위메이드의 최대주주 지위를 확보하게 된다. 컨소시엄의 지분율은 누적... 리스크에 전략적으로 대응할 수 있는 체계도 구축할 예정이다. 위메이드는 최대주주 변경 절차와 별개로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://www.khgames.co.kr/news/articleView.html?idxno=308328",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "'미르' IP 두고 10년 싸운 중국 킹넷, 위메이드 인수에 4000억 투자",
+      "url": "https://www.topdaily.kr/articles/111920",
+      "source": "topdaily.kr",
+      "published_at": "2026-09-14T09:56:00+09:00",
+      "raw_snippet": "심화하고 지분 차원의 장기 전략적 결속을 구축할 수 있는 기회”라고 공시를 통해 설명했다. 위메이드는 “사업의 안정적인 운영과 지속적인 성장에 중점을 두고 투자자 컨소시엄과 협력해 관련 절차를 진행할...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://www.topdaily.kr/articles/111920",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 최대주주 변경···네오펄스·킹넷 컨소시엄, 지분 40.25% 인수",
+      "url": "https://www.globale.co.kr/news/articleView.html?idxno=40360",
+      "source": "globale.co.kr",
+      "published_at": "2026-09-14T09:54:00+09:00",
+      "raw_snippet": "절차가 끝나면 투자자 컨소시엄은 위메이드 지분 40.25%를 확보해 최대주주 자리에 오른다. 컨소시엄은... 해소하고 전략적 협력 관계로 전면 전환했음을 뜻한다. 킹넷의 합류로 위메이드는 중국 내 퍼블리싱과 라이선스...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://www.globale.co.kr/news/articleView.html?idxno=40360",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 킹넷·네오펄스 컨소시엄에 지분 40% 양도...내달 딜 클로징",
+      "url": "https://www.asiaa.co.kr/news/articleView.html?idxno=262258",
+      "source": "asiaa.co.kr",
+      "published_at": "2026-09-14T09:28:00+09:00",
+      "raw_snippet": "모든 인수 절차가 완료되면 투자자 컨소시엄은 위메이드 지분 40.25%를 확보해 단일 최대주주 지위를... 리스크에 전략적으로 대응할 수 있는 체계를 구축할 방침이다. 지배구조 변경에도 기존 경영 및 개발 체제는 당분간...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://www.asiaa.co.kr/news/articleView.html?idxno=262258",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "'미르 IP 분쟁' 中게임사 킹넷, 위메이드 인수 참여…4000억원 투자",
+      "url": "https://www.news1.kr/it-science/game-review/6289196",
+      "source": "news1.kr",
+      "published_at": "2026-09-14T09:22:00+09:00",
+      "raw_snippet": "거래가 마무리되면 투자자 컨소시엄은 위메이드 지분 40.25%를 보유한 최대 주주가 된다. 킹넷은 홍콩 자회사... 또 \"현지 시장과 산업에 대한 풍부한 이해와 경험을 바탕으로 다양한 리스크에 더욱 전략적으로 대응할 수...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://n.news.naver.com/mnews/article/421/0009167949?sid=105",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "킹넷, 위메이드 경영권 인수 나서..네오펄스 컨소시엄 참여 공식화",
+      "url": "https://kpenews.com/View.aspx?No=4225123",
+      "source": "kpenews.com",
+      "published_at": "2026-09-14T09:04:00+09:00",
+      "raw_snippet": "더욱 전략적으로 대응할 수 있는 체계를 구축해 나갈 방침이다. 위메이드 측은 “사업의 안정적인 운영과 지속적인 성장에 중점을 두고 투자자 컨소시엄과 긴밀히 협력해 관련 절차를 성실히 진행할 예정”이라며...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://kpenews.com/View.aspx?No=4225123",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 네오펄스와 최대주주 변경 절차 진행...中 시장 퍼블리싱·IP...",
+      "url": "https://www.joongangenews.com/news/articleView.html?idxno=547803",
+      "source": "joongangenews.com",
+      "published_at": "2026-09-14T08:46:00+09:00",
+      "raw_snippet": "네오스피어 지분 49%를 취득하고 2억9800만달러, 한화 약 4000억원을 투자할 계획이다. 네오스피어는 홍콩... 현지 시장과 게임산업에 대한 경험을 활용해 규제와 사업 환경 변화 등에 전략적으로 대응할 수 있는 체계도...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://www.joongangenews.com/news/articleView.html?idxno=547803",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "위메이드-네오펄스 \"최대주주 변경 절차 진행 중…사업 운영 차질 없을...",
+      "url": "http://www.popcornnews.net/news/articleView.html?idxno=132767",
+      "source": "popcornnews.net",
+      "published_at": "2026-09-14T08:26:00+09:00",
+      "raw_snippet": "투자자 컨소시엄은 현지 시장과 산업에 대한 경험을 기반으로 다양한 리스크에 보다 전략적으로 대응할 수 있는 체계를 구축한다는 방침이다. 이는 단순한 지분 인수에 그치지 않고, 위메이드의 해외 사업 실행력과 IP...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "http://www.popcornnews.net/news/articleView.html?idxno=132767",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "'미르 IP'로 분쟁한 킹넷, 위메이드 인수전 참여",
+      "url": "https://weekly.hankooki.com/news/articleView.html?idxno=7184017",
+      "source": "weekly.hankooki.com",
+      "published_at": "2026-09-14T18:42:00+09:00",
+      "raw_snippet": "사진=위메이드 네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄은 위메이드 창업자인 박관호 의장과 주식양도계약(SPA)을 체결하고 경영권 인수 절차를 밟고 있다고 14일 밝혔다. 컨소시엄은 박 의장과 지난 6월 30일...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://weekly.hankooki.com/news/articleView.html?idxno=7184017",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "中 킹넷, 위메이드 인수에 4600억 출자…'미르 독점권' 걸었다",
+      "url": "https://www.bloter.net/news/articleView.html?idxno=673597",
+      "source": "bloter.net",
+      "published_at": "2026-09-14T17:28:00+09:00",
+      "raw_snippet": "올해 2월에는 킹넷 자회사 상하이킹넷과 위메이드 자회사 전기아이피가 화해계약을 체결했다. 이번 인수 참여는 분쟁 정리를 넘어 IP 보유 기업과 지분 관계를 맺는 단계로 나아간다. 킹넷 입장에서는 미르 사업의...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/293/0000090452?sid=105",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "중국계 컨소시엄의 위메이드 인수에 10년 '미르 앙숙' 킹넷도 합류했다...",
+      "url": "https://www.huffingtonpost.kr/article/260481",
+      "source": "huffingtonpost.kr",
+      "published_at": "2026-09-14T17:00:00+09:00",
+      "raw_snippet": "위메이드 인수 컨소시엄의 일원으로 합류했다. 인수가 마무리되면 컨소시엄은 위메이드 지분 40.25%를 쥐고... 이 싸움은 올해 4월 두 회사가 화해계약을 체결한 뒤 위메이드가 킹넷으로부터 약 430억 원을 받고 한국·중국...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.huffingtonpost.kr/article/260481",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'미르2'로 10년 싸운 中 킹넷, 위메이드 인수 합류",
+      "url": "https://www.sisajournal.com/news/articleView.html?idxno=387152",
+      "source": "sisajournal.com",
+      "published_at": "2026-09-14T16:11:00+09:00",
+      "raw_snippet": "위메이드 인수 컨소시엄에 합류했다. 네오펄스와 킹넷 등이 참여한 컨소시엄은 거래가 마무리되면... 약 10년간 이어진 분쟁은 지난 2월 양측이 화해계약을 체결하면서 일단락됐다. 위메이드는 킹넷으로부터 약...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/586/0000138160?sid=101",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 경영권 매각...네오펄스-킹넷 컨소시엄 \"10월 30일 거래 종결 ...",
+      "url": "https://zdnet.co.kr/view/?no=20260914095851",
+      "source": "zdnet.co.kr",
+      "published_at": "2026-09-14T12:37:00+09:00",
+      "raw_snippet": "'전기(미르의 전설)' IP 권리 확보는 확정 체결이 아닌 '노력 의무' 형태로 계약에 포함됐다. 넥스펄스는 위메이드 지분 인수 과정이 완료되면 위메이드나 관계사가 네오스피어와 전기 IP 독점 라이선스 계약을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/092/0002437329?sid=105",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 중국 킹넷 경영권 인수 참여에 \"차질없이 진행\" 입장 밝혀",
+      "url": "http://game.dailyesports.com/view.php?ud=202609141227037643da15d9d2_26",
+      "source": "game.dailyesports.com",
+      "published_at": "2026-09-14T12:28:00+09:00",
+      "raw_snippet": "네오스피어의 자회사 네오펄스는 박관호 의장이 보유한 위메이드 지분 39.33%를 9200억원에 인수하기로 계약을 체결한 상태다. 기존 보유 지분 0.92%까지 더하면 거래 완료 후 네오펄스의 지분은 40.25%가 된다. 킹넷은 지난...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://m.sports.naver.com/esports/article/347/0000195661",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "\"10년 앙숙서 동업자로\"… 中 킹넷, 위메이드 인수 컨소시엄 합류",
+      "url": "https://it.chosun.com/news/articleView.html?idxno=2023092170072",
+      "source": "it.chosun.com",
+      "published_at": "2026-09-14T11:48:00+09:00",
+      "raw_snippet": "박관호 위메이드 회장과의 주식양수도계약(SPA)은 지난 6월 30일 네오펄스가 체결했다. 거래가 예정대로 10월 30일까지 마무리되면 네오펄스는 박 회장이 보유한 위메이드 지분 39.33%를 9200억원에 인수한다. 기존 보유분...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://it.chosun.com/news/articleView.html?idxno=2023092170072",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "[이슈] 위메이드, 10월 최대주주 바뀐다…킹넷은 인수 컨소시엄 참여",
+      "url": "https://www.seoultimes.news/news/article.html?no=2000099847",
+      "source": "seoultimes.news",
+      "published_at": "2026-09-14T11:17:00+09:00",
+      "raw_snippet": "33%를 9200억원에 인수하기로 했다. 기존 보유 지분 0.92%까지 합치면 네오펄스의 지분율은 40.25%가 된다. 위메이드와 네오펄스는 14일 공동 입장문을 내고 지난 6월30일 박 회장과 주식양수도계약(SPA)을 체결했다고 밝혔다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.seoultimes.news/news/article.html?no=2000099847",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "킹넷, 위메이드 인수전 공식 합류 '어제의 적이 우군으로'",
+      "url": "https://www.gamevu.co.kr/news/articleView.html?idxno=60790",
+      "source": "gamevu.co.kr",
+      "published_at": "2026-09-14T11:16:00+09:00",
+      "raw_snippet": "위메이드의 실질적 인수 주체인 네오펄스는 지난 6월 위메이드 박관호 의장이 보유하고 있던 위메이드 지분 39.33%를 약 9,200억 원에 일괄 인수하는 주식양수도계약을 체결한 바 있다. 해당 거래가 최종적으로 마무리되면...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.gamevu.co.kr/news/articleView.html?idxno=60790",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 새 최대주주 컨소시엄에 中 킹넷 합류... 중국·IP 사업 확대",
+      "url": "https://www.etnews.com/20260914000157",
+      "source": "etnews.com",
+      "published_at": "2026-09-14T11:05:00+09:00",
+      "raw_snippet": "위메이드 지분 인수가 완료된 이후 위메이드가 네오스피어와 미르 IP 독점 라이선스 계약을 체결하도록 추진하고, 네오스피어가 다시 사이프러스HK 또는 킹넷 측이 지정한 주체에 이용권을 부여하는 구조다. 다만 독점...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/030/0003466401?sid=105",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "中 킹넷, 위메이드 인수 컨소시엄에 참여…\"거래에 이상 없다\"",
+      "url": "https://www.wolyo.co.kr/news/articleView.html?idxno=317733",
+      "source": "wolyo.co.kr",
+      "published_at": "2026-09-14T11:02:00+09:00",
+      "raw_snippet": "네오펄스는 지난 6월 30일, 박관호 의장이 보유한 보통주 1335만738주(지분율 39.33%)를 총 9200억원에 인수하는 내용의 계약을 체결했다. 네오펄스가 당초 보유한 지분을 포함 총 40.25%의 지분을 확보, 최대주주 자리에...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.wolyo.co.kr/news/articleView.html?idxno=317733",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네오펄스, 킹넷과 투자 컨소시엄 구성...10월 위메이드 인수",
+      "url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=700207",
+      "source": "digitaltoday.co.kr",
+      "published_at": "2026-09-14T10:44:00+09:00",
+      "raw_snippet": "네오펄스는 지난 6월 30일 박 회장이 보유한 위메이드 지분 39.33%를 9200억원에 인수하는 계약을 체결했다. 기존 보유분 0.92%를 더하면 거래 완료 후 지분율은 40.25%로 올라가 최대주주가 된다. 계약금 920억원은 이미...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=700207",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "베일 벗은 위메이드 인수자금… '미르' 분쟁 킹넷이었다",
+      "url": "https://www.sisaweek.com/news/articleView.html?idxno=237862",
+      "source": "sisaweek.com",
+      "published_at": "2026-09-14T10:44:00+09:00",
+      "raw_snippet": "시사위크=조윤찬 기자 중국 자본 네오펄스가 위메이드 경영권을 인수하는 데 사용할 자금 출처가... 14일 위메이드는 박관호 대표가 6월 30일 지분 전량인 39.33%를 9,200억원에 매각하는 주식양수도계약을 체결한 상대가...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.sisaweek.com/news/articleView.html?idxno=237862",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'미르'로 10년 싸운 킹넷… 4000억 들고 위메이드 인수 합류",
+      "url": "http://www.the-biz.co.kr/news/articleView.html?idxno=727810",
+      "source": "the-biz.co.kr",
+      "published_at": "2026-09-14T10:32:00+09:00",
+      "raw_snippet": "넥스펄스는 위메이드 지분 인수가 완료된 뒤 위메이드가 네오스피어와 미르 IP 독점 라이선스 계약을 체결하도록 추진하기로 했다. 다만 계약은 아직 체결되지 않았으며 구체적인 조건도 공개되지 않았다. 위메이드와...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "http://www.the-biz.co.kr/news/articleView.html?idxno=727810",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 인수전에 中킹넷…10년 IP분쟁 상대가 투자자로",
+      "url": "http://www.smedaily.co.kr/news/articleView.html?idxno=363110",
+      "source": "smedaily.co.kr",
+      "published_at": "2026-09-14T10:24:00+09:00",
+      "raw_snippet": "계약금 920억원은 계약 체결 당시 지급됐으며 남은 잔금은 8280억원이다. 잔금 지급과 당국 승인 등 거래... 앞서 시장에서는 네오펄스의 지배구조와 인수자금 조달 방식에 관심이 쏠렸다. 네오펄스는 지난해 10월 설립된...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "http://www.smedaily.co.kr/news/articleView.html?idxno=363110",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 \"최대주주 변경 절차 진행..핵심 사업·조직 운영 차질 없다\"",
+      "url": "http://www.4th.kr/news/articleView.html?idxno=2117967",
+      "source": "4th.kr",
+      "published_at": "2026-09-14T10:22:00+09:00",
+      "raw_snippet": "네오펄스는 계약 체결 전 위메이드 지분 31만3053주(0.92%)를 보유하고 있었다. 박 회장으로부터 인수할 지분을 합하면 1366만3791주(40.25%)다. 기업결합신고 승인 등 선행조건 충족과 임시주주총회에서 네오펄스가 추천한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "http://www.4th.kr/news/articleView.html?idxno=2117967",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "10년 싸운 중국 킹넷, 위메이드 인수전 합류…최대주주 컨소시엄 참여",
+      "url": "https://www.etoday.co.kr/news/view/2625072",
+      "source": "etoday.co.kr",
+      "published_at": "2026-09-14T09:58:00+09:00",
+      "raw_snippet": "공시에 따르면 네오펄스는 6월 박 의장이 보유한 위메이드 지분 39.33%를 약 9200억원에 인수하는 계약을 체결했다. 거래가 완료되면 네오펄스 측은 기존 보유분을 포함해 위메이드 지분 40.25%를 확보해 최대주주에...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.etoday.co.kr/news/view/2625072",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'미르 IP'로 분쟁한 킹넷, 위메이드 인수전 참여",
+      "url": "https://weekly.hankooki.com/news/articleView.html?idxno=7184017",
+      "source": "weekly.hankooki.com",
+      "published_at": "2026-09-14T18:42:00+09:00",
+      "raw_snippet": "사진=위메이드 네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄은 위메이드 창업자인 박관호 의장과 주식양도계약(SPA)을 체결하고 경영권 인수 절차를 밟고 있다고 14일 밝혔다. 컨소시엄은 박 의장과 지난 6월 30일...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://weekly.hankooki.com/news/articleView.html?idxno=7184017",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "中 킹넷, 위메이드 인수에 4600억 출자…'미르 독점권' 걸었다",
+      "url": "https://www.bloter.net/news/articleView.html?idxno=673597",
+      "source": "bloter.net",
+      "published_at": "2026-09-14T17:28:00+09:00",
+      "raw_snippet": "네오펄스는 6월30일 박관호 위메이드 회장이 보유한 지분 39.33%를 9200억원에 인수하는 주식양수도계약(SPA)을 체결했다. 거래가 완료되면 기존 보유 지분 0.92%를 합쳐 위메이드 지분 40.25%를 확보하며 최대주주가 된다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/293/0000090452?sid=105",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "중국계 컨소시엄의 위메이드 인수에 10년 '미르 앙숙' 킹넷도 합류했다...",
+      "url": "https://www.huffingtonpost.kr/article/260481",
+      "source": "huffingtonpost.kr",
+      "published_at": "2026-09-14T17:00:00+09:00",
+      "raw_snippet": "위메이드 인수 컨소시엄의 일원으로 합류했다. 인수가 마무리되면 컨소시엄은 위메이드 지분 40.25%를 쥐고... 이 싸움은 올해 4월 두 회사가 화해계약을 체결한 뒤 위메이드가 킹넷으로부터 약 430억 원을 받고 한국·중국...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.huffingtonpost.kr/article/260481",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'미르2'로 10년 싸운 中 킹넷, 위메이드 인수 합류",
+      "url": "https://www.sisajournal.com/news/articleView.html?idxno=387152",
+      "source": "sisajournal.com",
+      "published_at": "2026-09-14T16:11:00+09:00",
+      "raw_snippet": "위메이드 인수 컨소시엄에 합류했다. 네오펄스와 킹넷 등이 참여한 컨소시엄은 거래가 마무리되면... 주식양수도계약(SPA)을 체결했다. 컨소시엄은 오는 10월30일까지 잔금 지급과 당국 승인 등 거래 종결에 필요한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/586/0000138160?sid=101",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 경영권 매각...네오펄스-킹넷 컨소시엄 \"10월 30일 거래 종결 ...",
+      "url": "https://zdnet.co.kr/view/?no=20260914095851",
+      "source": "zdnet.co.kr",
+      "published_at": "2026-09-14T12:37:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결했다\"며 \"다음달 30일까지 잔금 지급 및 당국 승인 등 거래 종결을 위한 제반 절차를 진행하고 있다\"고 밝혔다. 이어 \"인수가 완료되면 최대주주(지분 40.25%)로서 글로벌 및 중국 시장에서...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/092/0002437329?sid=105",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 중국 킹넷 경영권 인수 참여에 \"차질없이 진행\" 입장 밝혀",
+      "url": "http://game.dailyesports.com/view.php?ud=202609141227037643da15d9d2_26",
+      "source": "game.dailyesports.com",
+      "published_at": "2026-09-14T12:28:00+09:00",
+      "raw_snippet": "중국 게임사 킹넷네트워크(이하 킹넷)가 위메이드 경영권 인수에 참여한 가운데, 위메이드가 거래 완료... 주식양수도계약(SPA)을 체결했으며, 오는 10월 30일까지 잔금 지급과 당국 승인 등 거래 종결 절차를 진행한다고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://m.sports.naver.com/esports/article/347/0000195661",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "\"10년 앙숙서 동업자로\"… 中 킹넷, 위메이드 인수 컨소시엄 합류",
+      "url": "https://it.chosun.com/news/articleView.html?idxno=2023092170072",
+      "source": "it.chosun.com",
+      "published_at": "2026-09-14T11:48:00+09:00",
+      "raw_snippet": "박관호 위메이드 회장과의 주식양수도계약(SPA)은 지난 6월 30일 네오펄스가 체결했다. 거래가 예정대로 10월 30일까지 마무리되면 네오펄스는 박 회장이 보유한 위메이드 지분 39.33%를 9200억원에 인수한다. 기존 보유분...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://it.chosun.com/news/articleView.html?idxno=2023092170072",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "박관호 위메이드 회장 지분 매각, 거래 상대 '네오펄스·킹넷' 컨소시엄",
+      "url": "https://www.newspost.kr/news/articleView.html?idxno=225637",
+      "source": "newspost.kr",
+      "published_at": "2026-09-14T11:22:00+09:00",
+      "raw_snippet": "지분 인수에 참여한다. 위메이드는 14일 \"게임 전문 투자 플랫폼 네오펄스와 글로벌 게임사 킹넷 등으로 구성된 투자자 컨소시엄은 지난 6월 30일 위메이드 박관호 회장과 주식양수도계약(SPA)을 체결했으며, 오는 10월...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.newspost.kr/news/articleView.html?idxno=225637",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "[이슈] 위메이드, 10월 최대주주 바뀐다…킹넷은 인수 컨소시엄 참여",
+      "url": "https://www.seoultimes.news/news/article.html?no=2000099847",
+      "source": "seoultimes.news",
+      "published_at": "2026-09-14T11:17:00+09:00",
+      "raw_snippet": "33%를 9200억원에 인수하기로 했다. 기존 보유 지분 0.92%까지 합치면 네오펄스의 지분율은 40.25%가 된다. 위메이드와 네오펄스는 14일 공동 입장문을 내고 지난 6월30일 박 회장과 주식양수도계약(SPA)을 체결했다고 밝혔다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.seoultimes.news/news/article.html?no=2000099847",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 새 최대주주 컨소시엄에 中 킹넷 합류... 중국·IP 사업 확대",
+      "url": "https://www.etnews.com/20260914000157",
+      "source": "etnews.com",
+      "published_at": "2026-09-14T11:05:00+09:00",
+      "raw_snippet": "투자자 컨소시엄은 지난 6월 30일 박관호 위메이드 회장과 주식양수도계약(SPA)을 체결했다. 오는 10월... 위메이드 지분 인수가 완료된 이후 위메이드가 네오스피어와 미르 IP 독점 라이선스 계약을 체결하도록 추진하고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/030/0003466401?sid=105",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "어제의 적이 오늘의 투자자로...킹넷, 위메이드 인수 핵심 투자자로 참...",
+      "url": "https://www.techm.kr/news/articleView.html?idxno=155200",
+      "source": "techm.kr",
+      "published_at": "2026-09-14T10:46:00+09:00",
+      "raw_snippet": "/사진=테크M DB, GPT 생성 중국 게임사 킹넷이 위메이드 경영권 인수에 투자자로 참여한다. 과거 '미르의 전설2... 주식양수도계약(SPA)을 체결했다. 오는 10월 30일까지 잔금 지급 및 당국 승인 등 거래 종결을 위한 제반...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.techm.kr/news/articleView.html?idxno=155200",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네오펄스, 킹넷과 투자 컨소시엄 구성...10월 위메이드 인수",
+      "url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=700207",
+      "source": "digitaltoday.co.kr",
+      "published_at": "2026-09-14T10:44:00+09:00",
+      "raw_snippet": "위메이드 CI [사진: 위메이드] 위메이드 인수를 추진 중인 네오펄스가 중국 게임사 킹넷 등과 투자자... 주식양수도계약(SPA)을 체결했다\"고 밝혔다. 이어 \"오는 10월 30일까지 잔금 지급 및 당국 승인 등 거래 종결을 위한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=700207",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'미르'로 10년 싸운 킹넷… 4000억 들고 위메이드 인수 합류",
+      "url": "http://www.the-biz.co.kr/news/articleView.html?idxno=727810",
+      "source": "the-biz.co.kr",
+      "published_at": "2026-09-14T10:32:00+09:00",
+      "raw_snippet": "중국 게임사 킹넷네트워크가 위메이드 경영권 인수 컨소시엄에 약 4000억원을 투자한다. '미르의 전설... 의장과 체결한 주식양수도계약(SPA)의 거래 종결 절차를 진행한다고 밝혔다. 잔금 지급과 당국 승인 등을 거쳐...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "http://www.the-biz.co.kr/news/articleView.html?idxno=727810",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 인수전에 中킹넷…10년 IP분쟁 상대가 투자자로",
+      "url": "http://www.smedaily.co.kr/news/articleView.html?idxno=363110",
+      "source": "smedaily.co.kr",
+      "published_at": "2026-09-14T10:24:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결했다\"고 밝혔다. 박 회장은 보유한 위메이드 주식 1335만738주를 네오펄스에... 앞서 시장에서는 네오펄스의 지배구조와 인수자금 조달 방식에 관심이 쏠렸다. 네오펄스는 지난해 10월 설립된...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "http://www.smedaily.co.kr/news/articleView.html?idxno=363110",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 \"최대주주 변경 절차 진행..핵심 사업·조직 운영 차질 없다\"",
+      "url": "http://www.4th.kr/news/articleView.html?idxno=2117967",
+      "source": "4th.kr",
+      "published_at": "2026-09-14T10:22:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결한 뒤 10월30일까지 잔금 지급과 관계당국 승인 등 거래 종결 절차를 진행하고... 컨소시엄은 인수 이후 글로벌 및 중국 시장에서 퍼블리싱과 핵심 지식재산권(IP) 라이선스 사업 기회를 확대할...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "http://www.4th.kr/news/articleView.html?idxno=2117967",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "10년 싸운 중국 킹넷, 위메이드 인수전 합류…최대주주 컨소시엄 참여",
+      "url": "https://www.etoday.co.kr/news/view/2625072",
+      "source": "etoday.co.kr",
+      "published_at": "2026-09-14T09:58:00+09:00",
+      "raw_snippet": "위메이드 인수 주체인 네오펄스를 간접적으로 보유한 모회사다. 게임 전문 투자 플랫폼 네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄은 6월 30일 박관호 위메이드 의장과 주식양수도계약(SPA)을 체결했다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.etoday.co.kr/news/view/2625072",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 최대주주 변경···네오펄스·킹넷 컨소시엄, 지분 40.25% 인수",
+      "url": "https://www.globale.co.kr/news/articleView.html?idxno=40360",
+      "source": "globale.co.kr",
+      "published_at": "2026-09-14T09:54:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결했다고 발표했다. 양측은 10월 30일까지 잔금 지급과 금융·규제 당국 승인 등 거래... 분쟁 상대였던 킹넷이 대규모 자금을 투입해 위메이드 인수 컨소시엄에 참여한 것은 장기간 이어진 사법...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.globale.co.kr/news/articleView.html?idxno=40360",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'미르2'로 싸우던 中 킹넷, 위메이드 인수에 4000억 투자",
+      "url": "https://news.bizwatch.co.kr/article/mobile/2026/09/14/0007",
+      "source": "news.bizwatch.co.kr",
+      "published_at": "2026-09-14T09:50:00+09:00",
+      "raw_snippet": "네오펄스는 지난6월30일 박관호 위메이드 의장이 보유한 위메이드 지분 39.33%를 약 9200억원에 인수하는 주식양수도계(SPA)을 체결했다. 거래는 오는 10월 30일 마무리 될 예정이다. 거래가 완료되면 네오펄스는 기존...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/648/0000050735?sid=101",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "‘미르 IP 분쟁’ 中 킹넷, 위메이드 인수 참여…4000억 투자",
+      "url": "https://biz.chosun.com/it-science/ict/2026/09/14/7FO572OTERGABOCEXM6JAKE6HY/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "source": "biz.chosun.com",
+      "published_at": "2026-09-14T09:33:00+09:00",
+      "raw_snippet": "위메이드 인수에 참여한다. 지난 6월 위메이드 인수를 결정한 네오펄스의 상위 법인인 네오스피어 지분 49... 계약(SPA)을 체결했으며, 10월 30일까지 잔금 지급 및 당국 승인 등 거래 종결을 위한 제반 절차를 진행하고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/366/0001192133?sid=105",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "‘미르2’로 싸우던 킹넷, 위메이드 최대주주 컨소시엄 합류",
+      "url": "https://theviewers.co.kr/View.aspx?No=4225222",
+      "source": "theviewers.co.kr",
+      "published_at": "2026-09-14T09:32:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결했다”며 “오는 10월 30일까지 잔금 지급 및 당국 승인 등 거래 종결을 위한... 한편, 네오펄스가 인수하는 박관호 의장의 위메이드 지분은 39.33%로 거래금액은 약 9200억원이다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://theviewers.co.kr/View.aspx?No=4225222",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 킹넷·네오펄스 컨소시엄에 지분 40% 양도...내달 딜 클로징",
+      "url": "https://www.asiaa.co.kr/news/articleView.html?idxno=262258",
+      "source": "asiaa.co.kr",
+      "published_at": "2026-09-14T09:28:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결했다. 양측은 내달 30일까지 잔금 지급과 금융 및 게임 당국 승인 등 거래 종결을 위한 제반 절차를 마무리 지을 예정이다. 모든 인수 절차가 완료되면 투자자 컨소시엄은 위메이드 지분 40.25%를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.asiaa.co.kr/news/articleView.html?idxno=262258",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'미르의 전설2'로 10년 다툰 킹넷, 위메이드 인수에 4000억 투자",
+      "url": "http://www.inews24.com/view/2005108",
+      "source": "inews24.com",
+      "published_at": "2026-09-14T09:26:00+09:00",
+      "raw_snippet": "위메이드와 네오펄스는 14일 공동 입장문을 통해 네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄이 박관호 위메이드 의장과 주식양수도계약(SPA)을 체결하고 경영권 인수 절차를 진행하고 있다고 밝혔다. 킹넷은 홍콩...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/031/0001057948?sid=105",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'미르 IP 분쟁' 中게임사 킹넷, 위메이드 인수 참여…4000억원 투자",
+      "url": "https://www.news1.kr/it-science/game-review/6289196",
+      "source": "news1.kr",
+      "published_at": "2026-09-14T09:22:00+09:00",
+      "raw_snippet": "위메이드 인수에 참여한다. 14일 위메이드에 따르면 게임 전문 투자 플랫폼 네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄은 지난 6월 30일 박관호 위메이드 의장과 주식양수도계약(SPA)을 체결했다. 오는 10월 30일까지...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/421/0009167949?sid=105",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네오펄스·킹넷 컨소시엄, 위메이드 지분 40.25% 인수 추진",
+      "url": "http://www.srtimes.kr/news/articleView.html?idxno=212298",
+      "source": "srtimes.kr",
+      "published_at": "2026-09-14T09:06:00+09:00",
+      "raw_snippet": "위메이드는 14일 게임 전문 투자 플랫폼 네오펄스와 글로벌 게임사 킹넷 등으로 구성된 투자자 컨소시엄이 지난 6월 30일 박관호 회장과 주식양수도계약(SPA)을 체결했으며 거래 종결을 위한 절차를 진행하고 있다고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "http://www.srtimes.kr/news/articleView.html?idxno=212298",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'미르2'로 10년 싸우더니 최대주주로…킹넷, 위메이드 인수 합류",
+      "url": "https://www.newsis.com/view/NISX20260914_0003787706",
+      "source": "newsis.com",
+      "published_at": "2026-09-14T08:49:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결했다고 공식 발표했다. 컨소시엄은 오는 10월 30일까지 잔금 지급과 당국 승인 등... 계약을 체결했다. 당시에는 인수 주체로 네오펄스가 전면에 나섰지만 이번 공동 입장문을 통해 중국 게임사...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/003/0014187365?sid=105",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 네오펄스와 최대주주 변경 절차 진행...中 시장 퍼블리싱·IP...",
+      "url": "https://www.joongangenews.com/news/articleView.html?idxno=547803",
+      "source": "joongangenews.com",
+      "published_at": "2026-09-14T08:46:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결했다. 거래 대상은 박 의장이 보유한 위메이드 주식 1335만738주로 지분율은 39.33... 위메이드의 6월 계약 당시 공시 내용 이번 공동 입장 발표는 중국 게임사 킹넷이 위메이드 인수 구조에...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.joongangenews.com/news/articleView.html?idxno=547803",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'미르 IP'로 분쟁한 킹넷, 위메이드 인수전 참여",
+      "url": "https://weekly.hankooki.com/news/articleView.html?idxno=7184017",
+      "source": "weekly.hankooki.com",
+      "published_at": "2026-09-14T18:42:00+09:00",
+      "raw_snippet": "경영권 인수 절차를 밟고 있다고 14일 밝혔다. 컨소시엄은 박 의장과 지난 6월 30일 계약을 체결했다. 다음달 30일까지 잔금 지급과 당국 승인을 진행하고 거래를 종결할 예정이다. 절차가 완료되면 컨소시엄은 위메이드...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://weekly.hankooki.com/news/articleView.html?idxno=7184017",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "中 킹넷, 위메이드 인수에 4600억 출자…'미르 독점권' 걸었다",
+      "url": "https://www.bloter.net/news/articleView.html?idxno=673597",
+      "source": "bloter.net",
+      "published_at": "2026-09-14T17:28:00+09:00",
+      "raw_snippet": "네오펄스는 6월30일 박관호 위메이드 회장이 보유한 지분 39.33%를 9200억원에 인수하는 주식양수도계약(SPA)을 체결했다. 거래가 완료되면 기존 보유 지분 0.92%를 합쳐 위메이드 지분 40.25%를 확보하며 최대주주가 된다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://n.news.naver.com/mnews/article/293/0000090452?sid=105",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "중국계 컨소시엄의 위메이드 인수에 10년 '미르 앙숙' 킹넷도 합류했다...",
+      "url": "https://www.huffingtonpost.kr/article/260481",
+      "source": "huffingtonpost.kr",
+      "published_at": "2026-09-14T17:00:00+09:00",
+      "raw_snippet": "컨소시엄은 인수 완료 뒤 중국과 글로벌 시장에서 게임 퍼블리싱, 핵심 IP 라이선스 등으로 사업 영역을 넓힐 방침이다. 현지 시장 경험을 살려 사업 리스크를 관리하는 체계도 마련하기로 했다. 킹넷의 참여에 관심이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://www.huffingtonpost.kr/article/260481",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 경영권 매각...네오펄스-킹넷 컨소시엄 \"10월 30일 거래 종결 ...",
+      "url": "https://zdnet.co.kr/view/?no=20260914095851",
+      "source": "zdnet.co.kr",
+      "published_at": "2026-09-14T12:37:00+09:00",
+      "raw_snippet": "이어 \"인수가 완료되면 최대주주(지분 40.25%)로서 글로벌 및 중국 시장에서 퍼블리싱과 핵심 IP 라이선스 사업 등 다양한 기회 확대에 주력할 계획\"이라며 \"현지 시장과 산업에 대한 풍부한 이해와 경험을 바탕으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://n.news.naver.com/mnews/article/092/0002437329?sid=105",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 중국 킹넷 경영권 인수 참여에 \"차질없이 진행\" 입장 밝혀",
+      "url": "http://game.dailyesports.com/view.php?ud=202609141227037643da15d9d2_26",
+      "source": "game.dailyesports.com",
+      "published_at": "2026-09-14T12:28:00+09:00",
+      "raw_snippet": "중국 게임사 킹넷네트워크(이하 킹넷)가 위메이드 경영권 인수에 참여한 가운데, 위메이드가 거래 완료 이후에도 기존 핵심 사업과 조직 운영을 차질 없이 이어간다는 입장을 밝혔다. 위메이드와 게임 전문 투자...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://m.sports.naver.com/esports/article/347/0000195661",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "\"10년 앙숙서 동업자로\"… 中 킹넷, 위메이드 인수 컨소시엄 합류",
+      "url": "https://it.chosun.com/news/articleView.html?idxno=2023092170072",
+      "source": "it.chosun.com",
+      "published_at": "2026-09-14T11:48:00+09:00",
+      "raw_snippet": "네오스피어의 51% 주주인 네스펄스는 위메이드 지분 인수가 완료되면 위메이드 또는 관계사가 네오스피어와 '미르' IP 독점 라이선스 계약을 맺도록 추진하기로 했다. 계약이 성사되면 네오스피어가 킹넷 측에 관련...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://it.chosun.com/news/articleView.html?idxno=2023092170072",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "박관호 위메이드 회장 지분 매각, 거래 상대 '네오펄스·킹넷' 컨소시엄",
+      "url": "https://www.newspost.kr/news/articleView.html?idxno=225637",
+      "source": "newspost.kr",
+      "published_at": "2026-09-14T11:22:00+09:00",
+      "raw_snippet": "위메이드와 '미르의 전설2' 로열티 분쟁 중 화해금을 지불했던 '킹넷'이 박관호 회장 지분 인수에 참여한다.... 그러면서 \"본 절차 완료 시 투자자 컨소시엄은 위메이드의 최대주주(누적 합계40.25%)로서 글로벌 및 중국...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://www.newspost.kr/news/articleView.html?idxno=225637",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "[이슈] 위메이드, 10월 최대주주 바뀐다…킹넷은 인수 컨소시엄 참여",
+      "url": "https://www.seoultimes.news/news/article.html?no=2000099847",
+      "source": "seoultimes.news",
+      "published_at": "2026-09-14T11:17:00+09:00",
+      "raw_snippet": "킹넷 측 투자계약에는 위메이드 인수가 완료된 이후 미르 계열 IP와 관련한 라이선스 계약을 추진하는 내용도 포함된 것으로 알려졌다. 네오펄스 측도 거래 완료 후 글로벌과 중국 시장에서 퍼블리싱과 핵심 IP...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://www.seoultimes.news/news/article.html?no=2000099847",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "킹넷, 위메이드 인수전 공식 합류 '어제의 적이 우군으로'",
+      "url": "https://www.gamevu.co.kr/news/articleView.html?idxno=60790",
+      "source": "gamevu.co.kr",
+      "published_at": "2026-09-14T11:16:00+09:00",
+      "raw_snippet": "관련 공시 내용에 따르면 네오펄스의 위메이드 지분 인수가 성공적으로 완료된 이후, 위메이드는 네오스피어와 미르 IP에 대한 포괄적인 독점 라이선스 계약을 체결하는 방안을 적극적으로 추진하기로 합의했다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://www.gamevu.co.kr/news/articleView.html?idxno=60790",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 새 최대주주 컨소시엄에 中 킹넷 합류... 중국·IP 사업 확대",
+      "url": "https://www.etnews.com/20260914000157",
+      "source": "etnews.com",
+      "published_at": "2026-09-14T11:05:00+09:00",
+      "raw_snippet": "위메이드 지분 인수가 완료된 이후 위메이드가 네오스피어와 미르 IP 독점 라이선스 계약을 체결하도록 추진하고, 네오스피어가 다시 사이프러스HK 또는 킹넷 측이 지정한 주체에 이용권을 부여하는 구조다. 다만 독점...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://n.news.naver.com/mnews/article/030/0003466401?sid=105",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "어제의 적이 오늘의 투자자로...킹넷, 위메이드 인수 핵심 투자자로 참...",
+      "url": "https://www.techm.kr/news/articleView.html?idxno=155200",
+      "source": "techm.kr",
+      "published_at": "2026-09-14T10:46:00+09:00",
+      "raw_snippet": "/사진=테크M DB, GPT 생성 중국 게임사 킹넷이 위메이드 경영권 인수에 투자자로 참여한다. 과거 '미르의 전설2... 이번 절차가 완료되면 투자자 컨소시엄은 위메이드의 최대주주(누적 합계40.25%)로서 글로벌 및 중국...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://www.techm.kr/news/articleView.html?idxno=155200",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네오펄스, 킹넷과 투자 컨소시엄 구성...10월 위메이드 인수",
+      "url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=700207",
+      "source": "digitaltoday.co.kr",
+      "published_at": "2026-09-14T10:44:00+09:00",
+      "raw_snippet": "네오펄스는 지난 6월 30일 박 회장이 보유한 위메이드 지분 39.33%를 9200억원에 인수하는 계약을 체결했다. 기존 보유분 0.92%를 더하면 거래 완료 후 지분율은 40.25%로 올라가 최대주주가 된다. 계약금 920억원은 이미...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=700207",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "베일 벗은 위메이드 인수자금… '미르' 분쟁 킹넷이었다",
+      "url": "https://www.sisaweek.com/news/articleView.html?idxno=237862",
+      "source": "sisaweek.com",
+      "published_at": "2026-09-14T10:44:00+09:00",
+      "raw_snippet": "시사위크=조윤찬 기자 중국 자본 네오펄스가 위메이드 경영권을 인수하는 데 사용할 자금 출처가... 오는 10월 30일까지 잔금 지급이 완료되고 당국 승인 등 거래 종결이 완료되면 네오펄스 및 킹넷의 컨소시엄이 기존...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://www.sisaweek.com/news/articleView.html?idxno=237862",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'미르'로 10년 싸운 킹넷… 4000억 들고 위메이드 인수 합류",
+      "url": "http://www.the-biz.co.kr/news/articleView.html?idxno=727810",
+      "source": "the-biz.co.kr",
+      "published_at": "2026-09-14T10:32:00+09:00",
+      "raw_snippet": "넥스펄스는 위메이드 지분 인수가 완료된 뒤 위메이드가 네오스피어와 미르 IP 독점 라이선스 계약을 체결하도록 추진하기로 했다. 다만 계약은 아직 체결되지 않았으며 구체적인 조건도 공개되지 않았다. 위메이드와...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "http://www.the-biz.co.kr/news/articleView.html?idxno=727810",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 인수전에 中킹넷…10년 IP분쟁 상대가 투자자로",
+      "url": "http://www.smedaily.co.kr/news/articleView.html?idxno=363110",
+      "source": "smedaily.co.kr",
+      "published_at": "2026-09-14T10:24:00+09:00",
+      "raw_snippet": "앞서 시장에서는 네오펄스의 지배구조와 인수자금 조달 방식에 관심이 쏠렸다. 네오펄스는 지난해 10월... 위메이드와 투자자 컨소시엄은 거래가 완료되면 글로벌·중국 시장에서 게임 퍼블리싱과 핵심 IP 라이선스...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "http://www.smedaily.co.kr/news/articleView.html?idxno=363110",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "10년 싸운 중국 킹넷, 위메이드 인수전 합류…최대주주 컨소시엄 참여",
+      "url": "https://www.etoday.co.kr/news/view/2625072",
+      "source": "etoday.co.kr",
+      "published_at": "2026-09-14T09:58:00+09:00",
+      "raw_snippet": "공시에 따르면 네오펄스는 6월 박 의장이 보유한 위메이드 지분 39.33%를 약 9200억원에 인수하는 계약을 체결했다. 거래가 완료되면 네오펄스 측은 기존 보유분을 포함해 위메이드 지분 40.25%를 확보해 최대주주에...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://www.etoday.co.kr/news/view/2625072",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'미르' IP 두고 10년 싸운 중국 킹넷, 위메이드 인수에 4000억 투자",
+      "url": "https://www.topdaily.kr/articles/111920",
+      "source": "topdaily.kr",
+      "published_at": "2026-09-14T09:56:00+09:00",
+      "raw_snippet": "특히 이번 거래에는 넥스펄스가 위메이드 지분 인수 완료 후 네오스피어와 미르 IP 독점 라이선스 계약을 체결하도록 최선을 다해 추진한다는 조건이 포함된 것으로 전해진다. 네오스피어가 독점권을 확보한 뒤 이를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://www.topdaily.kr/articles/111920",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'미르2'로 싸우던 中 킹넷, 위메이드 인수에 4000억 투자",
+      "url": "https://news.bizwatch.co.kr/article/mobile/2026/09/14/0007",
+      "source": "news.bizwatch.co.kr",
+      "published_at": "2026-09-14T09:50:00+09:00",
+      "raw_snippet": "약 10년간 이어진 분쟁을 마무리한 지 약 5개월 만에 킹넷은 위메이드 인수에 참여하는 투자자로 돌아섰다. 거래 완료 후 투자자 컨소시엄은 글로벌과 중국 시장에서 퍼블리싱과 핵심 IP 라이선스 사업을 확대할...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://n.news.naver.com/mnews/article/648/0000050735?sid=101",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "‘미르 IP 분쟁’ 中 킹넷, 위메이드 인수 참여…4000억 투자",
+      "url": "https://biz.chosun.com/it-science/ict/2026/09/14/7FO572OTERGABOCEXM6JAKE6HY/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "source": "biz.chosun.com",
+      "published_at": "2026-09-14T09:33:00+09:00",
+      "raw_snippet": "네오펄스는 지난 6월 박관호 위메이드 의장이 보유한 위메이드 지분 전량 39.33%를 약 9200억원에 인수하는 계약을 체결했다. 기존 보유 지분까지 더하면 거래 완료 후 네오펄스의 위메이드 지분율은 40.25%로 올라 최대...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://n.news.naver.com/mnews/article/366/0001192133?sid=105",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'미르 IP'로 분쟁한 킹넷, 위메이드 인수전 참여",
+      "url": "https://weekly.hankooki.com/news/articleView.html?idxno=7184017",
+      "source": "weekly.hankooki.com",
+      "published_at": "2026-09-14T18:42:00+09:00",
+      "raw_snippet": "체결하고 경영권 인수 절차를 밟고 있다고 14일 밝혔다. 컨소시엄은 박 의장과 지난 6월 30일 계약을 체결했다. 다음달 30일까지 잔금 지급과 당국 승인을 진행하고 거래를 종결할 예정이다. 절차가 완료되면 컨소시엄은...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 인수 완료",
+        "naver_link": "https://weekly.hankooki.com/news/articleView.html?idxno=7184017",
+        "query_provenance": [
+          "경영권 인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 경영권 매각...네오펄스-킹넷 컨소시엄 \"10월 30일 거래 종결 ...",
+      "url": "https://zdnet.co.kr/view/?no=20260914095851",
+      "source": "zdnet.co.kr",
+      "published_at": "2026-09-14T12:37:00+09:00",
+      "raw_snippet": "중국 게임사 킹넷이 위메이드 경영권 인수 주최인 네오펄스 컨소시엄에 약 4000억원을 투입한 가운데... 이어 \"인수가 완료되면 최대주주(지분 40.25%)로서 글로벌 및 중국 시장에서 퍼블리싱과 핵심 IP 라이선스 사업 등...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 인수 완료",
+        "naver_link": "https://n.news.naver.com/mnews/article/092/0002437329?sid=105",
+        "query_provenance": [
+          "경영권 인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 중국 킹넷 경영권 인수 참여에 \"차질없이 진행\" 입장 밝혀",
+      "url": "http://game.dailyesports.com/view.php?ud=202609141227037643da15d9d2_26",
+      "source": "game.dailyesports.com",
+      "published_at": "2026-09-14T12:28:00+09:00",
+      "raw_snippet": "중국 게임사 킹넷네트워크(이하 킹넷)가 위메이드 경영권 인수에 참여한 가운데, 위메이드가 거래 완료 이후에도 기존 핵심 사업과 조직 운영을 차질 없이 이어간다는 입장을 밝혔다. 위메이드와 게임 전문 투자...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 인수 완료",
+        "naver_link": "https://m.sports.naver.com/esports/article/347/0000195661",
+        "query_provenance": [
+          "경영권 인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "\"10년 앙숙서 동업자로\"… 中 킹넷, 위메이드 인수 컨소시엄 합류",
+      "url": "https://it.chosun.com/news/articleView.html?idxno=2023092170072",
+      "source": "it.chosun.com",
+      "published_at": "2026-09-14T11:48:00+09:00",
+      "raw_snippet": "위메이드 경영권 인수에 2억9800만달러(약 4616억원)를 투입한다. 양측이 지난 4월 로열티 분쟁을 끝낸 지 약... 네오스피어의 51% 주주인 네스펄스는 위메이드 지분 인수가 완료되면 위메이드 또는 관계사가...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 인수 완료",
+        "naver_link": "https://it.chosun.com/news/articleView.html?idxno=2023092170072",
+        "query_provenance": [
+          "경영권 인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "[이슈] 위메이드, 10월 최대주주 바뀐다…킹넷은 인수 컨소시엄 참여",
+      "url": "https://www.seoultimes.news/news/article.html?no=2000099847",
+      "source": "seoultimes.news",
+      "published_at": "2026-09-14T11:17:00+09:00",
+      "raw_snippet": "법적 다툼을 벌였던 킹넷은 분쟁을 정리한 뒤 위메이드 경영권 인수에 투자자로 참여하게 됐다. 킹넷은... 킹넷 측 투자계약에는 위메이드 인수가 완료된 이후 미르 계열 IP와 관련한 라이선스 계약을 추진하는 내용도...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 인수 완료",
+        "naver_link": "https://www.seoultimes.news/news/article.html?no=2000099847",
+        "query_provenance": [
+          "경영권 인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "킹넷, 위메이드 인수전 공식 합류 '어제의 적이 우군으로'",
+      "url": "https://www.gamevu.co.kr/news/articleView.html?idxno=60790",
+      "source": "gamevu.co.kr",
+      "published_at": "2026-09-14T11:16:00+09:00",
+      "raw_snippet": "중국의 대형 게임사인 킹넷이 위메이드의 경영권 인수전에 공식적으로 합류하며 핵심 파트너로 부상했다.... 인수를 주도하는 네오펄스에 간접적으로 경영상 영향력을 행사하게 된다. 이번 거래가 정상적으로 완료되면...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 인수 완료",
+        "naver_link": "https://www.gamevu.co.kr/news/articleView.html?idxno=60790",
+        "query_provenance": [
+          "경영권 인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "어제의 적이 오늘의 투자자로...킹넷, 위메이드 인수 핵심 투자자로 참...",
+      "url": "https://www.techm.kr/news/articleView.html?idxno=155200",
+      "source": "techm.kr",
+      "published_at": "2026-09-14T10:46:00+09:00",
+      "raw_snippet": "/사진=테크M DB, GPT 생성 중국 게임사 킹넷이 위메이드 경영권 인수에 투자자로 참여한다. 과거 '미르의 전설2... 이번 절차가 완료되면 투자자 컨소시엄은 위메이드의 최대주주(누적 합계40.25%)로서 글로벌 및 중국...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 인수 완료",
+        "naver_link": "https://www.techm.kr/news/articleView.html?idxno=155200",
+        "query_provenance": [
+          "경영권 인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "베일 벗은 위메이드 인수자금… '미르' 분쟁 킹넷이었다",
+      "url": "https://www.sisaweek.com/news/articleView.html?idxno=237862",
+      "source": "sisaweek.com",
+      "published_at": "2026-09-14T10:44:00+09:00",
+      "raw_snippet": "시사위크=조윤찬 기자 중국 자본 네오펄스가 위메이드 경영권을 인수하는 데 사용할 자금 출처가... 오는 10월 30일까지 잔금 지급이 완료되고 당국 승인 등 거래 종결이 완료되면 네오펄스 및 킹넷의 컨소시엄이 기존...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 인수 완료",
+        "naver_link": "https://www.sisaweek.com/news/articleView.html?idxno=237862",
+        "query_provenance": [
+          "경영권 인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'미르'로 10년 싸운 킹넷… 4000억 들고 위메이드 인수 합류",
+      "url": "http://www.the-biz.co.kr/news/articleView.html?idxno=727810",
+      "source": "the-biz.co.kr",
+      "published_at": "2026-09-14T10:32:00+09:00",
+      "raw_snippet": "중국 게임사 킹넷네트워크가 위메이드 경영권 인수 컨소시엄에 약 4000억원을 투자한다. '미르의 전설... 33%를 9200억원에 인수하기로 계약했다. 기존 보유분 0.92%를 더하면 거래 완료 후 지분율은 40.25%로 올라 최대주주가...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 인수 완료",
+        "naver_link": "http://www.the-biz.co.kr/news/articleView.html?idxno=727810",
+        "query_provenance": [
+          "경영권 인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 인수전에 中킹넷…10년 IP분쟁 상대가 투자자로",
+      "url": "http://www.smedaily.co.kr/news/articleView.html?idxno=363110",
+      "source": "smedaily.co.kr",
+      "published_at": "2026-09-14T10:24:00+09:00",
+      "raw_snippet": "선임되면 경영권도 이전될 예정이다. 앞서 시장에서는 네오펄스의 지배구조와 인수자금 조달 방식에... 위메이드와 투자자 컨소시엄은 거래가 완료되면 글로벌·중국 시장에서 게임 퍼블리싱과 핵심 IP 라이선스 사업...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 인수 완료",
+        "naver_link": "http://www.smedaily.co.kr/news/articleView.html?idxno=363110",
+        "query_provenance": [
+          "경영권 인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'미르' IP 두고 10년 싸운 중국 킹넷, 위메이드 인수에 4000억 투자",
+      "url": "https://www.topdaily.kr/articles/111920",
+      "source": "topdaily.kr",
+      "published_at": "2026-09-14T09:56:00+09:00",
+      "raw_snippet": "거래가 완료되면 네오스피어 지분은 기존 주주인 넥스펄스(Nexpulse) 51%, 킹넷 측 사이프러스HK 49%로 구성된다. 즉 킹넷은 위메이드 경영권 인수를 추진하는 네오펄스에 직접 출자하는 방식은 아니다. 킹넷은 그간 중국...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 인수 완료",
+        "naver_link": "https://www.topdaily.kr/articles/111920",
+        "query_provenance": [
+          "경영권 인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "中 게임사 킹넷, 위메이드 최대주주로… 4000억원 투자",
+      "url": "https://www.asiatime.co.kr/article/20260914500058",
+      "source": "asiatime.co.kr",
+      "published_at": "2026-09-14T09:26:00+09:00",
+      "raw_snippet": "킹넷→네오스피어→네오펄스→위메이드 지배구조 중국 대형 게임사 킹넷이 위메이드 경영권 인수에 약... 위메이드 측은 \"절차가 완료되면 투자자 컨소시엄은 위메이드의 최대주주로서 글로벌 및 중국 시장에서...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 인수 완료",
+        "naver_link": "https://www.asiatime.co.kr/article/20260914500058",
+        "query_provenance": [
+          "경영권 인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'미르의 전설2'로 10년 다툰 킹넷, 위메이드 인수에 4000억 투자",
+      "url": "http://www.inews24.com/view/2005108",
+      "source": "inews24.com",
+      "published_at": "2026-09-14T09:26:00+09:00",
+      "raw_snippet": "네오펄스는 지난 6월 30일 박 의장이 보유한 위메이드 지분 전량(39.33%)과 경영권을 9200억원에 인수하는 계약을 체결했다. 거래가 완료되면 네오펄스는 기존 보유 지분을 포함해 위메이드 지분 40.25%를 확보해 최대...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 인수 완료",
+        "naver_link": "https://n.news.naver.com/mnews/article/031/0001057948?sid=105",
+        "query_provenance": [
+          "경영권 인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "킹넷, 위메이드 경영권 인수 나서..네오펄스 컨소시엄 참여 공식화",
+      "url": "https://kpenews.com/View.aspx?No=4225123",
+      "source": "kpenews.com",
+      "published_at": "2026-09-14T09:04:00+09:00",
+      "raw_snippet": "14일 업계에 따르면 킹넷은 네오펄스가 추진 중인 위메이드 경영권 인수에 4000억원을 투입한다. 홍콩 자회사 사이프러스HK를 통해 네오펄스의 상위법인 네오스피어 지분 49%를 확보하는 형태다. 추후 거래가 완료될 시...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 인수 완료",
+        "naver_link": "https://kpenews.com/View.aspx?No=4225123",
+        "query_provenance": [
+          "경영권 인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 최대주주 변경 절차 순항…\"경영권 매각 10월 30일 거래종결\"",
+      "url": "http://www.newsdream.kr/news/articleView.html?idxno=118042",
+      "source": "newsdream.kr",
+      "published_at": "2026-09-14T09:02:00+09:00",
+      "raw_snippet": "위메이드의 경영권 매각 작업이 오는 10월 30일 최종 종결 수순을 밟는다. 인수 주체인 컨소시엄에 중국 주요... 거래가 완료되면 네오펄스와 킹넷 중심의 컨소시엄은 지분 40.25%를 보유한 확고한 최대주주로 올라선다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 인수 완료",
+        "naver_link": "http://www.newsdream.kr/news/articleView.html?idxno=118042",
+        "query_provenance": [
+          "경영권 인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 중국 대형 게임사 킹넷 경영권 인수 소식에 프리마켓서 10% 급...",
+      "url": "https://www.newsway.co.kr/news/view?ud=2026091408393069208",
+      "source": "newsway.co.kr",
+      "published_at": "2026-09-14T08:52:00+09:00",
+      "raw_snippet": "중국 대형 게임사 킹넷이 위메이드 경영권 인수 거래 핵심 투자자로 참여한다는 소식에 국내 게임사... 절차가 완료되면 투자자 컨소시엄은 위메이드의 최대주주(누적 합계 40.25%)로서 글로벌 및 중국 시장에서...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 인수 완료",
+        "naver_link": "https://www.newsway.co.kr/news/view?ud=2026091408393069208",
+        "query_provenance": [
+          "경영권 인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'미르2'로 10년 싸우더니 최대주주로…킹넷, 위메이드 인수 합류",
+      "url": "https://www.newsis.com/view/NISX20260914_0003787706",
+      "source": "newsis.com",
+      "published_at": "2026-09-14T08:49:00+09:00",
+      "raw_snippet": "절차가 완료되면 컨소시엄은 누적 합계 40.25%의 지분을 확보해 위메이드 최대주주에 오른다. 앞서 박 회장은 지난 6월 자신이 보유한 위메이드 지분을 네오펄스 측에 매각하는 계약을 체결했다. 당시에는 인수 주체로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 인수 완료",
+        "naver_link": "https://n.news.naver.com/mnews/article/003/0014187365?sid=105",
+        "query_provenance": [
+          "경영권 인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 네오펄스와 최대주주 변경 절차 진행...中 시장 퍼블리싱·IP...",
+      "url": "https://www.joongangenews.com/news/articleView.html?idxno=547803",
+      "source": "joongangenews.com",
+      "published_at": "2026-09-14T08:46:00+09:00",
+      "raw_snippet": "이후 임시주주총회에서 네오펄스가 지정한 이사가 선임되면 경영권도 이전될 예정이다. 위메이드의 6월 계약 당시 공시 내용 이번 공동 입장 발표는 중국 게임사 킹넷이 위메이드 인수 구조에 참여한다는 사실이 중국...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 인수 완료",
+        "naver_link": "https://www.joongangenews.com/news/articleView.html?idxno=547803",
+        "query_provenance": [
+          "경영권 인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 최대주주 변경 절차 순항…\"경영권 매각 10월 30일 거래종결\"",
+      "url": "http://www.newsdream.kr/news/articleView.html?idxno=118042",
+      "source": "newsdream.kr",
+      "published_at": "2026-09-14T09:02:00+09:00",
+      "raw_snippet": "통상 경영권 매각 시 잔금 납입 전까지 주가 변동성과 딜 무산 우려가 상존하지만, 양측이 종결 시한(10월 30일)을 명시하며 순항 중임을 공식화했다. 거래가 완료되면 네오펄스와 킹넷 중심의 컨소시엄은 지분 40.25%를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 무산",
+        "naver_link": "http://www.newsdream.kr/news/articleView.html?idxno=118042",
+        "query_provenance": [
+          "매각 무산"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 네오펄스·킹넷 컨소시엄으로 최대주주 변경…지분 40.25%",
+      "url": "http://www.kdfnews.com/news/articleView.html?idxno=187998",
+      "source": "kdfnews.com",
+      "published_at": "2026-09-14T18:00:00+09:00",
+      "raw_snippet": "위메이드와 네오펄스는 투자자 컨소시엄이 지난 6월 30일 박 회장과 주식양수도계약(SPA)을 체결했으며, 오는... 라이선스 사업 등의 기회를 확대한다는 계획이다. 현지 시장과 게임산업에 대한 경험을 바탕으로 사업...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "http://www.kdfnews.com/news/articleView.html?idxno=187998",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "中 킹넷, 위메이드 인수에 4600억 출자…'미르 독점권' 걸었다",
+      "url": "https://www.bloter.net/news/articleView.html?idxno=673597",
+      "source": "bloter.net",
+      "published_at": "2026-09-14T17:28:00+09:00",
+      "raw_snippet": "지분 확보와 함께 장기적인 미르 사업 기반을 마련하려는 투자로 풀이된다. 위메이드와 네오펄스는 킹넷의... 네오펄스는 6월30일 박관호 위메이드 회장이 보유한 지분 39.33%를 9200억원에 인수하는 주식양수도계약(SPA)을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/293/0000090452?sid=105",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "중국계 컨소시엄의 위메이드 인수에 10년 '미르 앙숙' 킹넷도 합류했다...",
+      "url": "https://www.huffingtonpost.kr/article/260481",
+      "source": "huffingtonpost.kr",
+      "published_at": "2026-09-14T17:00:00+09:00",
+      "raw_snippet": "미르 IP를 축으로 한 위메이드의 중국 사업 판도에도 변화가 일 것으로 보인다. 위메이드와 게임 투자... 주식양수도계약(SPA)을 맺었다고 밝혔다. 컨소시엄은 10월30일을 시한으로 잔금 납입과 당국 승인 등 거래 종결...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.huffingtonpost.kr/article/260481",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'미르2'로 10년 싸운 中 킹넷, 위메이드 인수 합류",
+      "url": "https://www.sisajournal.com/news/articleView.html?idxno=387152",
+      "source": "sisajournal.com",
+      "published_at": "2026-09-14T16:11:00+09:00",
+      "raw_snippet": "25% 확보 예정 '미르의 전설2' 분쟁 끝내고 투자자로…중국 사업 확대 추진 위메이드와 '미르의 전설2... 주식양수도계약(SPA)을 체결했다. 컨소시엄은 오는 10월30일까지 잔금 지급과 당국 승인 등 거래 종결에 필요한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/586/0000138160?sid=101",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 최대 주주 변경…네오펄스, 킹넷 컨소시엄 지분 40.25%",
+      "url": "https://www.greened.kr/news/articleView.html?idxno=350032",
+      "source": "greened.kr",
+      "published_at": "2026-09-14T15:30:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결한 후 거래 종결을 위한 제반 절차를 진행 중이라고 밝혔다. 양측은 오는 10월... 투자자 컨소시엄은 절차가 마무리 되면 글로벌 및 중국 시장에서 퍼블리싱, 핵심 IP 라이선스 사업을 비롯해...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.greened.kr/news/articleView.html?idxno=350032",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 최대주주 변경 공동 입장문 발표 및 10월 30일 절차 종결 예고",
+      "url": "https://www.gamechosun.co.kr/webzine/article/view.php?no=225257",
+      "source": "gamechosun.co.kr",
+      "published_at": "2026-09-14T14:30:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결했다고 밝혔다. 현재 컨소시엄은 오는 10월 30일까지 잔금 지급과 당국 승인 등... 투자자 컨소시엄은 최대주주 변경 이후 글로벌 및 중국 시장에서 퍼블리싱과 핵심 IP 라이선스 사업을 비롯한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.gamechosun.co.kr/webzine/article/view.php?no=225257",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 경영권 매각...네오펄스-킹넷 컨소시엄 \"10월 30일 거래 종결 ...",
+      "url": "https://zdnet.co.kr/view/?no=20260914095851",
+      "source": "zdnet.co.kr",
+      "published_at": "2026-09-14T12:37:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결했다\"며 \"다음달 30일까지 잔금 지급 및 당국 승인 등 거래 종결을 위한 제반... 이어 \"인수가 완료되면 최대주주(지분 40.25%)로서 글로벌 및 중국 시장에서 퍼블리싱과 핵심 IP 라이선스 사업...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/092/0002437329?sid=105",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 중국 킹넷 경영권 인수 참여에 \"차질없이 진행\" 입장 밝혀",
+      "url": "http://game.dailyesports.com/view.php?ud=202609141227037643da15d9d2_26",
+      "source": "game.dailyesports.com",
+      "published_at": "2026-09-14T12:28:00+09:00",
+      "raw_snippet": "핵심 사업과 조직 운영을 차질 없이 이어간다는 입장을 밝혔다. 위메이드와 게임 전문 투자 플랫폼 네오펄스는 14일 공동 입장문을 통해 지난 6월 30일 위메이드 박관호 의장과 주식양수도계약(SPA)을 체결했으며, 오는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://m.sports.naver.com/esports/article/347/0000195661",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "\"10년 앙숙서 동업자로\"… 中 킹넷, 위메이드 인수 컨소시엄 합류",
+      "url": "https://it.chosun.com/news/articleView.html?idxno=2023092170072",
+      "source": "it.chosun.com",
+      "published_at": "2026-09-14T11:48:00+09:00",
+      "raw_snippet": "오랜 분쟁 상대가 인수 파트너로 돌아서면서 위메이드의 지배구조와 중국 사업 전략에도 변화가... 박관호 위메이드 회장과의 주식양수도계약(SPA)은 지난 6월 30일 네오펄스가 체결했다. 거래가 예정대로 10월 30일까지...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://it.chosun.com/news/articleView.html?idxno=2023092170072",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "박관호 위메이드 회장 지분 매각, 거래 상대 '네오펄스·킹넷' 컨소시엄",
+      "url": "https://www.newspost.kr/news/articleView.html?idxno=225637",
+      "source": "newspost.kr",
+      "published_at": "2026-09-14T11:22:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결했으며, 오는 10월 30일까지 잔금 지급 및 당국 승인 등 거래 종결을 위한 제반... 25%)로서 글로벌 및 중국 시장에서 퍼블리싱, 핵심 IP 라이선스 사업 등의 기회 확대에 주력할 계획\"이라고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.newspost.kr/news/articleView.html?idxno=225637",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "[이슈] 위메이드, 10월 최대주주 바뀐다…킹넷은 인수 컨소시엄 참여",
+      "url": "https://www.seoultimes.news/news/article.html?no=2000099847",
+      "source": "seoultimes.news",
+      "published_at": "2026-09-14T11:17:00+09:00",
+      "raw_snippet": "IP 사업 협력 추진 [서울타임즈뉴스 = 최남주 기자] 오는 10월 위메이드의 최대주주가 박관호 회장에서... 위메이드와 네오펄스는 14일 공동 입장문을 내고 지난 6월30일 박 회장과 주식양수도계약(SPA)을 체결했다고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.seoultimes.news/news/article.html?no=2000099847",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "킹넷, 위메이드 인수전 공식 합류 '어제의 적이 우군으로'",
+      "url": "https://www.gamevu.co.kr/news/articleView.html?idxno=60790",
+      "source": "gamevu.co.kr",
+      "published_at": "2026-09-14T11:16:00+09:00",
+      "raw_snippet": "33%를 약 9,200억 원에 일괄 인수하는 주식양수도계약을 체결한 바 있다. 해당 거래가 최종적으로 마무리되면... 특히 이번 킹넷의 투자 계약 이면에는 위메이드의 핵심 자산인 '미르' IP와 관련된 중대한 사업적 합의가...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.gamevu.co.kr/news/articleView.html?idxno=60790",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 새 최대주주 컨소시엄에 中 킹넷 합류... 중국·IP 사업 확대",
+      "url": "https://www.etnews.com/20260914000157",
+      "source": "etnews.com",
+      "published_at": "2026-09-14T11:05:00+09:00",
+      "raw_snippet": "향후 중국 시장 퍼블리싱과 미르 IP 라이선스 사업 확대에도 속도가 붙을 전망이다. 위메이드와 네오펄스는... 투자자 컨소시엄은 지난 6월 30일 박관호 위메이드 회장과 주식양수도계약(SPA)을 체결했다. 오는 10월...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/030/0003466401?sid=105",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "中 킹넷, 위메이드 인수 컨소시엄에 참여…\"거래에 이상 없다\"",
+      "url": "https://www.wolyo.co.kr/news/articleView.html?idxno=317733",
+      "source": "wolyo.co.kr",
+      "published_at": "2026-09-14T11:02:00+09:00",
+      "raw_snippet": "주식양수도 거래를 오는 10월 30일까지 종결하는 것을 목표로 제반 절차를 진행하고 있다\"고 발표했다.... 이날 입장문을 통해 위메이드 측은 \"사업의 안정적인 운영과 지속적인 성장에 중점을 두고 투자자...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.wolyo.co.kr/news/articleView.html?idxno=317733",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 네오펄스·킹넷 컨소시엄으로 최대주주 변경 절차 진행",
+      "url": "https://www.mydaily.co.kr/page/view/2026091410483025265",
+      "source": "mydaily.co.kr",
+      "published_at": "2026-09-14T10:49:00+09:00",
+      "raw_snippet": "주식양수도계약을 체결했다고 밝혔다. 양측은 오는 10월 30일까지 잔금 지급과 당국 승인 등 거래 종결을... 컨소시엄은 최대주주 변경 이후 글로벌 및 중국 시장에서 퍼블리싱과 핵심 지식재산권(IP) 라이선스 사업 등...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/117/0004105058?sid=105",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 최대주주 바뀐다…네오펄스·킹넷 컨소시엄 지분 40.25%",
+      "url": "https://www.ddaily.co.kr/page/view/2026091410440792650",
+      "source": "ddaily.co.kr",
+      "published_at": "2026-09-14T10:49:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결한 뒤 거래 종결을 위한 절차를 진행 중이라고 밝혔다. 양측은 오는 10월30일까지... 컨소시엄은 최대주주 변경 이후 위메이드의 글로벌 및 중국 시장 사업 확대에 나설 계획이다. 퍼블리싱과...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/138/0002241255?sid=105",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "어제의 적이 오늘의 투자자로...킹넷, 위메이드 인수 핵심 투자자로 참...",
+      "url": "https://www.techm.kr/news/articleView.html?idxno=155200",
+      "source": "techm.kr",
+      "published_at": "2026-09-14T10:46:00+09:00",
+      "raw_snippet": "양사의 관계가 'IP 분쟁 당사자'에서 '자본 및 사업 파트너'로 전환되는 모습이다. 14일 위메이드에 따르면 네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄은 지난 6월 30일 박관호 위메이드 회장과 주식양수도계약(SPA)을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.techm.kr/news/articleView.html?idxno=155200",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "中 킹넷, 위메이드 최대주주 합류...\"차질없이 사업 지속\"",
+      "url": "https://www.fomos.kr/redirect/news_view?news_cate_id=2&entry_id=155883",
+      "source": "fomos.kr",
+      "published_at": "2026-09-14T10:45:00+09:00",
+      "raw_snippet": "네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄은 위메이드 최대주주 변경을 위한 주식양수도계약(SPA)을... 위메이드는 \"투자자 컨소시엄과 협력해 관련 절차를 성실히 이행하는 한편, 현재 추진 중인 핵심 사업과...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://m.sports.naver.com/esports/article/236/0000256920",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "베일 벗은 위메이드 인수자금… '미르' 분쟁 킹넷이었다",
+      "url": "https://www.sisaweek.com/news/articleView.html?idxno=237862",
+      "source": "sisaweek.com",
+      "published_at": "2026-09-14T10:44:00+09:00",
+      "raw_snippet": "14일 위메이드는 박관호 대표가 6월 30일 지분 전량인 39.33%를 9,200억원에 매각하는 주식양수도계약을 체결한... 중국 내에서 위메이드의 '미르의 전설2' IP를 활용한 게임 사업으로 규모를 키웠다. 또한 IP 수수료를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.sisaweek.com/news/articleView.html?idxno=237862",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네오펄스, 킹넷과 투자 컨소시엄 구성...10월 위메이드 인수",
+      "url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=700207",
+      "source": "digitaltoday.co.kr",
+      "published_at": "2026-09-14T10:44:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결했다\"고 밝혔다. 이어 \"오는 10월 30일까지 잔금 지급 및 당국 승인 등 거래 종결을... 거래가 마무리되면 투자자 컨소시엄은 위메이드를 기반으로 중국과 글로벌 시장에서 사업 확대에 나설...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=700207",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 중국계 투자 컨소시엄 최대주주 변경…글로벌 사업 확대",
+      "url": "https://www.youthdaily.co.kr/news/article.html?no=227031",
+      "source": "youthdaily.co.kr",
+      "published_at": "2026-09-14T10:40:00+09:00",
+      "raw_snippet": "라이선스 사업 강화에 나설 계획이다. 위메이드와 네오펄스는 14일 공동 입장문을 통해 투자자 컨소시엄이 지난 6월 30일 박관호 회장과 주식양수도계약(SPA)을 체결했다고 밝혔다. 현재 잔금 지급과 당국 승인 등 거래...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.youthdaily.co.kr/news/article.html?no=227031",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 \"경영권 매각 10월 마무리\"…킹넷 등 컨소시엄 지분 40.25%",
+      "url": "https://www.ebn.co.kr/news/articleView.html?idxno=1724111",
+      "source": "ebn.co.kr",
+      "published_at": "2026-09-14T10:34:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결한 뒤 오는 10월 30일까지 잔금 지급과 당국 승인 등 거래 종결을 위한 절차를... 새 최대주주 측은 위메이드의 글로벌 및 중국 사업 확대에 힘을 싣는다. 컨소시엄은 글로벌·중국 시장에서...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.ebn.co.kr/news/articleView.html?idxno=1724111",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'미르'로 10년 싸운 킹넷… 4000억 들고 위메이드 인수 합류",
+      "url": "http://www.the-biz.co.kr/news/articleView.html?idxno=727810",
+      "source": "the-biz.co.kr",
+      "published_at": "2026-09-14T10:32:00+09:00",
+      "raw_snippet": "자본·사업 협력 관계로 전환하게 됐다. 14일 게임업계에 따르면 위메이드와 네오펄스는 이날 공동 입장문을 내고 네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄이 박관호 위메이드 의장과 체결한 주식양수도계약...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "http://www.the-biz.co.kr/news/articleView.html?idxno=727810",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 인수전에 中킹넷…10년 IP분쟁 상대가 투자자로",
+      "url": "http://www.smedaily.co.kr/news/articleView.html?idxno=363110",
+      "source": "smedaily.co.kr",
+      "published_at": "2026-09-14T10:24:00+09:00",
+      "raw_snippet": "위메이드는 중국 자본 참여를 둘러싼 논란이 이어지자 거래 절차가 계획대로 진행되고 있으며 핵심 사업과... 주식양수도계약(SPA)을 체결했다\"고 밝혔다. 박 회장은 보유한 위메이드 주식 1335만738주를 네오펄스에...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "http://www.smedaily.co.kr/news/articleView.html?idxno=363110",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 최대주주 네오펄스·킹넷 컨소시엄으로 변경, 중국 '미르' IP 사...",
+      "url": "https://www.businesspost.co.kr/BP?command=article_view&num=447097",
+      "source": "businesspost.co.kr",
+      "published_at": "2026-09-14T10:24:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결했으며 10월30일까지 잔금 지급과 당국 승인 등 거래 종결을 위한 절차를... 투자자 컨소시엄은 최대주주 변경 뒤 글로벌과 중국 시장에서 게임 퍼블리싱과 핵심 지식재산(IP) 라이선스 사업을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.businesspost.co.kr/BP?command=article_view&num=447097",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 \"최대주주 변경 절차 진행..핵심 사업·조직 운영 차질 없다\"",
+      "url": "http://www.4th.kr/news/articleView.html?idxno=2117967",
+      "source": "4th.kr",
+      "published_at": "2026-09-14T10:22:00+09:00",
+      "raw_snippet": "시장에서 사업 기회를 확대한다는 방침이다. 위메이드와 네오펄스는 14일 공동 입장문을 내고 투자자 컨소시엄이 6월30일 박관호 위메이드 회장과 주식양수도계약(SPA)을 체결한 뒤 10월30일까지 잔금 지급과 관계당국...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "http://www.4th.kr/news/articleView.html?idxno=2117967",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 네오펄스 등 투자자 컨소시엄에 최대주주 변경…\"중국·글로...",
+      "url": "https://www.khgames.co.kr/news/articleView.html?idxno=308328",
+      "source": "khgames.co.kr",
+      "published_at": "2026-09-14T10:10:00+09:00",
+      "raw_snippet": "네오펄스와 킹넷 등 투자자 컨소시엄은 지난 6월 30일 위메이드 박관호 회장과 주식양수도계약(SPA)을... 컨소시엄은 최대주주 변경 이후 글로벌 및 중국 시장을 중심으로 위메이드의 사업 확대에 나설 계획이다. 특히 게임...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.khgames.co.kr/news/articleView.html?idxno=308328",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 \"최대주주 변경 절차 진행 중\"",
+      "url": "https://www.tgdaily.co.kr/news/articleView.html?idxno=406926",
+      "source": "tgdaily.co.kr",
+      "published_at": "2026-09-14T10:10:00+09:00",
+      "raw_snippet": "박관호 위메이드 회장은 지난 6월 30일 네오펄스 등의 투자자 컨소시엄과 주식양수도계약(SPA)를 체결했다.... 이를 통해 중국 및 글로벌 시장에서 퍼블리싱을 비롯해 핵심 판권(IP) 라이선스 등 다양한 사업 확대에 주력할...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.tgdaily.co.kr/news/articleView.html?idxno=406926",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "10년 앙숙에서 새 주인으로…중국 킹넷, 위메이드 품는다",
+      "url": "https://www.widedaily.com/news/articleView.html?idxno=301018",
+      "source": "widedaily.com",
+      "published_at": "2026-09-14T09:58:00+09:00",
+      "raw_snippet": "네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄은 박관호 위메이드 회장의 지분을 인수하는 주식양수도계... 킹넷이 든든한 우군이자 투자자로 돌아서면서 위메이드의 중국 본토 사업에도 대대적인 지각변동이 일어날...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.widedaily.com/news/articleView.html?idxno=301018",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "10년 싸운 중국 킹넷, 위메이드 인수전 합류…최대주주 컨소시엄 참여",
+      "url": "https://www.etoday.co.kr/news/view/2625072",
+      "source": "etoday.co.kr",
+      "published_at": "2026-09-14T09:58:00+09:00",
+      "raw_snippet": "동맹으로…중국·글로벌 사업 확대 위메이드와 오랜 법적 분쟁을 빚었던 중국 게임사 킹넷(Shanghai Kaiying... 주식양수도계약(SPA)을 체결했다. 위메이드와 컨소시엄은 10월 30일까지 잔금 지급과 당국 승인 등 거래...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.etoday.co.kr/news/view/2625072",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'미르' IP 두고 10년 싸운 중국 킹넷, 위메이드 인수에 4000억 투자",
+      "url": "https://www.topdaily.kr/articles/111920",
+      "source": "topdaily.kr",
+      "published_at": "2026-09-14T09:56:00+09:00",
+      "raw_snippet": "25% 최대주주 등극 앞둬…미르 IP 사업에 초점 네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄이 위메이드... 주식양수도계약을 체결했다고 밝혔다. 오는 10월 30일까지 잔금 지급(8280억원)과 당국 승인 등 거래 종결을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.topdaily.kr/articles/111920",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 최대주주 변경···네오펄스·킹넷 컨소시엄, 지분 40.25% 인수",
+      "url": "https://www.globale.co.kr/news/articleView.html?idxno=40360",
+      "source": "globale.co.kr",
+      "published_at": "2026-09-14T09:54:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결했다고 발표했다. 양측은 10월 30일까지 잔금 지급과 금융·규제 당국 승인 등 거래... 라이선스 사업을 비롯한 여러 기회 확대에 주력할 방침이다. 현지 시장과 산업 이해도를 앞세워 리스크...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.globale.co.kr/news/articleView.html?idxno=40360",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 최대주주 변경 절차 10월 30일까지 진행",
+      "url": "https://www.inven.co.kr/webzine/news/?news=320813",
+      "source": "inven.co.kr",
+      "published_at": "2026-09-14T09:48:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결했다. 현재 잔금 지급과 당국 승인 등 거래 종결에 필요한 절차를 밟고 있다. 관련... 컨소시엄은 글로벌 및 중국 시장에서 퍼블리싱과 핵심 IP 라이선스 사업을 비롯한 다양한 기회를 확대하고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://m.sports.naver.com/esports/article/442/0000196581",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'미르 IP'로 싸우던 中 킹넷, 위메이드 인수 참여…4000억원 투자",
+      "url": "https://www.pinpointnews.co.kr/news/articleView.html?idxno=486650",
+      "source": "pinpointnews.co.kr",
+      "published_at": "2026-09-14T09:34:00+09:00",
+      "raw_snippet": "중국 사업 전략에도 변화가 예상된다. 위메이드와 게임 전문 투자 플랫폼 네오펄스는 14일 공동 입장문을 내고, 네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄이 박관호 위메이드 의장과 주식양수도계약을 체결했다고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.pinpointnews.co.kr/news/articleView.html?idxno=486650",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "‘미르2’로 싸우던 킹넷, 위메이드 최대주주 컨소시엄 합류",
+      "url": "https://theviewers.co.kr/View.aspx?No=4225222",
+      "source": "theviewers.co.kr",
+      "published_at": "2026-09-14T09:32:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결했다”며 “오는 10월 30일까지 잔금 지급 및 당국 승인 등 거래 종결을 위한... 위메이드는 최대주주 변경을 통해 글로벌 및 중국 시장에서 퍼블리싱, 핵심 IP 라이선스 사업을 비롯한 다양한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://theviewers.co.kr/View.aspx?No=4225222",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 킹넷·네오펄스 컨소시엄에 지분 40% 양도...내달 딜 클로징",
+      "url": "https://www.asiaa.co.kr/news/articleView.html?idxno=262258",
+      "source": "asiaa.co.kr",
+      "published_at": "2026-09-14T09:28:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결했다. 양측은 내달 30일까지 잔금 지급과 금융 및 게임 당국 승인 등 거래 종결을... 새 최대주주 측은 이번 인수를 통해 위메이드 핵심 경쟁력인 '미르의 전설' 등 지식재산권(IP) 라이선스 사업과...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.asiaa.co.kr/news/articleView.html?idxno=262258",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'미르의 전설2'로 10년 다툰 킹넷, 위메이드 인수에 4000억 투자",
+      "url": "http://www.inews24.com/view/2005108",
+      "source": "inews24.com",
+      "published_at": "2026-09-14T09:26:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결하고 경영권 인수 절차를 진행하고 있다고 밝혔다. 킹넷은 홍콩 자회사... 이후 7개월 만에 킹넷이 위메이드 경영권 인수에 참여하면서 양사의 관계는 법적 다툼에서 사업 협력으로 전환됐다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/031/0001057948?sid=105",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'미르 IP 분쟁' 中게임사 킹넷, 위메이드 인수 참여…4000억원 투자",
+      "url": "https://www.news1.kr/it-science/game-review/6289196",
+      "source": "news1.kr",
+      "published_at": "2026-09-14T09:22:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결했다. 오는 10월 30일까지 잔금 지급과 당국 승인 등 거래 종결 절차를 진행한다.... 킹넷은 중국에서 미르 계열 게임을 주요 사업으로 하고 있고 위메이드는 미르의 원저작권자다. 이번 최대...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/421/0009167949?sid=105",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 네오펄스 등 투자자 컨소시엄 최대주주 변경 절차 진행",
+      "url": "https://www.ezyeconomy.com/news/articleView.html?idxno=239704",
+      "source": "ezyeconomy.com",
+      "published_at": "2026-09-14T09:16:00+09:00",
+      "raw_snippet": "위메이드의 최대주주 변경을 위한 주식양수도 절차가 진행 중이다. 투자자 컨소시엄은 거래 종결에 필요한... 컨소시엄은 최대주주 변경 이후 글로벌 및 중국 시장을 중심으로 퍼블리싱과 핵심 IP 라이선스 사업 등 사업...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.ezyeconomy.com/news/articleView.html?idxno=239704",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드·네오펄스, 최대주주 변경 공동 입장 발표…\"사업, 차질 없이...",
+      "url": "https://www.fetv.co.kr/news/articleView.html?idxno=310103",
+      "source": "fetv.co.kr",
+      "published_at": "2026-09-14T09:12:00+09:00",
+      "raw_snippet": "위메이드와 네오펄스는 투자자 컨소시엄이 지난 6월 30일 박관호 회장과 주식양수도계약(SPA)을 체결한 뒤... 투자자 컨소시엄은 최대주주 변경 이후 글로벌·중국 시장에서 게임 퍼블리싱과 핵심 IP 라이선스 사업...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.fetv.co.kr/news/articleView.html?idxno=310103",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네오펄스·킹넷 컨소시엄, 위메이드 지분 40.25% 인수 추진",
+      "url": "http://www.srtimes.kr/news/articleView.html?idxno=212298",
+      "source": "srtimes.kr",
+      "published_at": "2026-09-14T09:06:00+09:00",
+      "raw_snippet": "퍼블리싱·라이선스 사업 확대에 나설 계획이다. 위메이드는 14일 게임 전문 투자 플랫폼 네오펄스와 글로벌 게임사 킹넷 등으로 구성된 투자자 컨소시엄이 지난 6월 30일 박관호 회장과 주식양수도계약(SPA)을 체결했으며...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "http://www.srtimes.kr/news/articleView.html?idxno=212298",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "킹넷, 위메이드 경영권 인수 나서..네오펄스 컨소시엄 참여 공식화",
+      "url": "https://kpenews.com/View.aspx?No=4225123",
+      "source": "kpenews.com",
+      "published_at": "2026-09-14T09:04:00+09:00",
+      "raw_snippet": "앞서 박관호 위메이드 회장은 네오펄스에 자신의 보유 지분 전량을 9200억원에 매각하는 주식양수도계약을... 라이선스 사업을 비롯한 다양한 기회 확대에 주력할 계획이다. 현지 시장과 산업에 대한 풍부한 이해와...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://kpenews.com/View.aspx?No=4225123",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 최대주주 변경 절차 순항…\"경영권 매각 10월 30일 거래종결\"",
+      "url": "http://www.newsdream.kr/news/articleView.html?idxno=118042",
+      "source": "newsdream.kr",
+      "published_at": "2026-09-14T09:02:00+09:00",
+      "raw_snippet": "위메이드와 네오펄스 컨소시엄은 공동 입장문을 통해 \"지난 6월 30일 박관호 회장과 맺은 주식양수도계약(SPA)... 이에 따라 위메이드의 핵심 자산인 '미르의 전설' 등 주요 IP를 둘러싼 중국 라이선스 및 퍼블리싱 사업이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "http://www.newsdream.kr/news/articleView.html?idxno=118042",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 중국 대형 게임사 킹넷 경영권 인수 소식에 프리마켓서 10% 급...",
+      "url": "https://www.newsway.co.kr/news/view?ud=2026091408393069208",
+      "source": "newsway.co.kr",
+      "published_at": "2026-09-14T08:52:00+09:00",
+      "raw_snippet": "올해는 지분 관계로 묶이면서 중국 내 미르 IP 사업 구도가 빠르게 재편될 전망이다. 위메이드는 이날... 앞서 투자자 컨소시엄은 지난 6월 30일 박관호 위메이드 회장과 주식양수도계약을 체결했다. 현재는 오는 10월...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.newsway.co.kr/news/view?ud=2026091408393069208",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'미르2'로 10년 싸우더니 최대주주로…킹넷, 위메이드 인수 합류",
+      "url": "https://www.newsis.com/view/NISX20260914_0003787706",
+      "source": "newsis.com",
+      "published_at": "2026-09-14T08:49:00+09:00",
+      "raw_snippet": "중국 사업 지형에 지각변동이 예고됐다. 위메이드와 게임 전문 투자 플랫폼 네오펄스는 14일 최대주주... 주식양수도계약(SPA)을 체결했다고 공식 발표했다. 컨소시엄은 오는 10월 30일까지 잔금 지급과 당국 승인 등 거래...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/003/0014187365?sid=105",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 네오펄스와 최대주주 변경 절차 진행...中 시장 퍼블리싱·IP...",
+      "url": "https://www.joongangenews.com/news/articleView.html?idxno=547803",
+      "source": "joongangenews.com",
+      "published_at": "2026-09-14T08:46:00+09:00",
+      "raw_snippet": "(IP) 사업을 확대하겠다는 공동 입장을 밝혔다. 14일 위메이드와 네오펄스에 따르면 네오펄스와 중국 게임사... 주식양수도계약(SPA)을 체결했다. 거래 대상은 박 의장이 보유한 위메이드 주식 1335만738주로 지분율은 39.33...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.joongangenews.com/news/articleView.html?idxno=547803",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 투자자 컨소시엄과 주식양수도계약 관련 입장 밝혀",
+      "url": "http://www.worktoday.co.kr/news/articleView.html?idxno=89193",
+      "source": "worktoday.co.kr",
+      "published_at": "2026-09-14T08:42:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)과 관련해 입장을 밝혔다. 위메이드가 14일 발표한 '위메이드-네오펄스 최대주주변경에... 25%)로서 글로벌 및 중국 시장에서 퍼블리싱, 핵심 IP 라이선스 사업을 비롯한 다양한 기회 확대에 주력할...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "http://www.worktoday.co.kr/news/articleView.html?idxno=89193",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드, 네오펄스 컨소시엄과 최대주주 변경 입장 발표",
+      "url": "https://www.ajunews.com/view/20260914081608956",
+      "source": "ajunews.com",
+      "published_at": "2026-09-14T08:28:00+09:00",
+      "raw_snippet": "10월 30일까지 잔금 지급·당국 승인 등 거래 종결 절차 진행 최대주주 변경 후 글로벌·중국 시장 사업 확대... 투자자 컨소시엄은 지난 6월 30일 박관호 위메이드 회장과 주식양수도계약을 체결했다. 현재 오는 10월...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.ajunews.com/view/20260914081608956",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드-네오펄스, 최대주주변경에 대한 공동 입장문",
+      "url": "https://www.betanews.net/article/view/beta202609140006",
+      "source": "betanews.net",
+      "published_at": "2026-09-14T08:26:00+09:00",
+      "raw_snippet": "네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄이 지난 6월 30일 위메이드 박관호 회장과 주식양수도계약... 25%)로 글로벌 및 중국 시장에서 퍼블리싱, 핵심 IP 라이선스 사업을 비롯한 기회 확대에 주력하고, 현지...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.betanews.net/article/view/beta202609140006",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드-네오펄스 \"최대주주 변경 절차 진행 중…사업 운영 차질 없을...",
+      "url": "http://www.popcornnews.net/news/articleView.html?idxno=132767",
+      "source": "popcornnews.net",
+      "published_at": "2026-09-14T08:26:00+09:00",
+      "raw_snippet": "라이선스 사업 기회를 확대하겠다는 구상도 함께 제시했다. 위메이드와 네오펄스는 공동 입장문을 통해 네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄이 지난 6월 30일 박관호 위메이드 회장과 주식양수도계약을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "http://www.popcornnews.net/news/articleView.html?idxno=132767",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "[전문] 위메이드-네오펄스 최대주주변경에 대한 공동 입장문",
+      "url": "https://www.newswhoplus.com/news/articleView.html?idxno=69584",
+      "source": "newswhoplus.com",
+      "published_at": "2026-09-14T08:02:00+09:00",
+      "raw_snippet": "주식양수도계약(SPA)을 체결했으며, 오는 10월 30일까지 잔금 지급 및 당국 승인 등 거래 종결을 위한 제반... 25%)로서 글로벌 및 중국 시장에서 퍼블리싱, 핵심 IP 라이선스 사업을 비롯한 다양한 기회 확대에 주력할...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.newswhoplus.com/news/articleView.html?idxno=69584",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "베일 벗은 위메이드 인수자금… '미르' 분쟁 킹넷이었다",
+      "url": "https://www.sisaweek.com/news/articleView.html?idxno=237862",
+      "source": "sisaweek.com",
+      "published_at": "2026-09-14T10:44:00+09:00",
+      "raw_snippet": "시사위크=조윤찬 기자 중국 자본 네오펄스가 위메이드 경영권을 인수하는 데 사용할 자금 출처가... 14일 위메이드는 박관호 대표가 6월 30일 지분 전량인 39.33%를 9,200억원에 매각하는 주식양수도계약을 체결한 상대가...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://www.sisaweek.com/news/articleView.html?idxno=237862",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 \"최대주주 변경 절차 진행..핵심 사업·조직 운영 차질 없다\"",
+      "url": "http://www.4th.kr/news/articleView.html?idxno=2117967",
+      "source": "4th.kr",
+      "published_at": "2026-09-14T10:22:00+09:00",
+      "raw_snippet": "박 회장은 6월30일 보유 중인 위메이드 주식 1335만738주(39.33%) 전량을 주당 6만8910원, 총 9200억원에 매각하는... 박 회장으로부터 인수할 지분을 합하면 1366만3791주(40.25%)다. 기업결합신고 승인 등 선행조건 충족과...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "http://www.4th.kr/news/articleView.html?idxno=2117967",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "‘미르 IP 분쟁’ 中 킹넷, 위메이드 인수 참여…4000억 투자",
+      "url": "https://biz.chosun.com/it-science/ict/2026/09/14/7FO572OTERGABOCEXM6JAKE6HY/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "source": "biz.chosun.com",
+      "published_at": "2026-09-14T09:33:00+09:00",
+      "raw_snippet": "네오펄스는 지난 6월 박관호 위메이드 의장이 보유한 위메이드 지분 전량 39.33%를 약 9200억원에 인수하는 계약을 체결했다. 기존 보유 지분까지 더하면 거래 완료 후 네오펄스의 위메이드 지분율은 40.25%로 올라 최대...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/366/0001192133?sid=105",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'미르의 전설2'로 10년 다툰 킹넷, 위메이드 인수에 4000억 투자",
+      "url": "http://www.inews24.com/view/2005108",
+      "source": "inews24.com",
+      "published_at": "2026-09-14T09:26:00+09:00",
+      "raw_snippet": "네오펄스는 지난 6월 30일 박 의장이 보유한 위메이드 지분 전량(39.33%)과 경영권을 9200억원에 인수하는 계약을 체결했다. 거래가 완료되면 네오펄스는 기존 보유 지분을 포함해 위메이드 지분 40.25%를 확보해 최대...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/031/0001057948?sid=105",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "킹넷, 위메이드 경영권 인수 나서..네오펄스 컨소시엄 참여 공식화",
+      "url": "https://kpenews.com/View.aspx?No=4225123",
+      "source": "kpenews.com",
+      "published_at": "2026-09-14T09:04:00+09:00",
+      "raw_snippet": "앞서 박관호 위메이드 회장은 네오펄스에 자신의 보유 지분 전량을 9200억원에 매각하는 주식양수도계약을 체결한 바 있다. 다반 이 계약을 두고 여러 뒷말이 무성했다. 인수 주체인 네오펄스의 정체가 불분명하다는 점...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://kpenews.com/View.aspx?No=4225123",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "中 킹넷, 위메이드 인수에 4600억 출자…'미르 독점권' 걸었다",
+      "url": "https://www.bloter.net/news/articleView.html?idxno=673597",
+      "source": "bloter.net",
+      "published_at": "2026-09-14T17:28:00+09:00",
+      "raw_snippet": "거래가 완료되면 기존 보유 지분 0.92%를 합쳐 위메이드 지분 40.25%를 확보하며 최대주주가 된다. 킹넷의 투자... 지분 매각에 따른 경영진 변화도 예상된다. 위메이드는 \"박관호 대표는 퇴사할 것으로 예상한다\"며 \"(인수...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "최대주주 지분 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/293/0000090452?sid=105",
+        "query_provenance": [
+          "최대주주 지분 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "중국계 컨소시엄의 위메이드 인수에 10년 '미르 앙숙' 킹넷도 합류했다...",
+      "url": "https://www.huffingtonpost.kr/article/260481",
+      "source": "huffingtonpost.kr",
+      "published_at": "2026-09-14T17:00:00+09:00",
+      "raw_snippet": "인수가 마무리되면 컨소시엄은 위메이드 지분 40.25%를 쥐고 최대주주 자리에 오른다. 로열티를 두고... 지난 6월30일 공시에 따르면 박 회장 지분 39.33%의 매각대금은 9200억 원으로, 이 가운데 계약금 920억 원은 이미...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "최대주주 지분 매각",
+        "naver_link": "https://www.huffingtonpost.kr/article/260481",
+        "query_provenance": [
+          "최대주주 지분 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 경영권 매각...네오펄스-킹넷 컨소시엄 \"10월 30일 거래 종결 ...",
+      "url": "https://zdnet.co.kr/view/?no=20260914095851",
+      "source": "zdnet.co.kr",
+      "published_at": "2026-09-14T12:37:00+09:00",
+      "raw_snippet": "내고 매각 절차 등을 추가로 안내했다. 위메이드와 네오펄스는 14일 공동 입장문을 통해 \"게임 전문 투자... 이어 \"인수가 완료되면 최대주주(지분 40.25%)로서 글로벌 및 중국 시장에서 퍼블리싱과 핵심 IP 라이선스 사업...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "최대주주 지분 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/092/0002437329?sid=105",
+        "query_provenance": [
+          "최대주주 지분 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "박관호 위메이드 회장 지분 매각, 거래 상대 '네오펄스·킹넷' 컨소시엄",
+      "url": "https://www.newspost.kr/news/articleView.html?idxno=225637",
+      "source": "newspost.kr",
+      "published_at": "2026-09-14T11:22:00+09:00",
+      "raw_snippet": "위메이드와 '미르의 전설2' 로열티 분쟁 중 화해금을 지불했던 '킹넷'이 박관호 회장 지분 인수에 참여한다.... 그러면서 \"본 절차 완료 시 투자자 컨소시엄은 위메이드의 최대주주(누적 합계40.25%)로서 글로벌 및 중국...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "최대주주 지분 매각",
+        "naver_link": "https://www.newspost.kr/news/articleView.html?idxno=225637",
+        "query_provenance": [
+          "최대주주 지분 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "베일 벗은 위메이드 인수자금… '미르' 분쟁 킹넷이었다",
+      "url": "https://www.sisaweek.com/news/articleView.html?idxno=237862",
+      "source": "sisaweek.com",
+      "published_at": "2026-09-14T10:44:00+09:00",
+      "raw_snippet": "30일 지분 전량인 39.33%를 9,200억원에 매각하는 주식양수도계약을 체결한 상대가 네오펄스와 킹넷 등으로 구성된 투자자 컨소시엄이라고 밝혔다. 6월 해당 계약이 처음 공시됐을 때는 최대주주가 네오펄스가 되고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "최대주주 지분 매각",
+        "naver_link": "https://www.sisaweek.com/news/articleView.html?idxno=237862",
+        "query_provenance": [
+          "최대주주 지분 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "위메이드 최대주주 네오펄스·킹넷 컨소시엄으로 변경, 중국 '미르' IP 사...",
+      "url": "https://www.businesspost.co.kr/BP?command=article_view&num=447097",
+      "source": "businesspost.co.kr",
+      "published_at": "2026-09-14T10:24:00+09:00",
+      "raw_snippet": "위메이드 최대주주가 네오펄스·킹넷 등이 참여한 투자자 컨소시엄으로 변경된다고 밝혔다. <위메이드> 박 회장이 보유한 위메이드 지분 전량 39.33%를 약 9200억 원에 매각하는 거래다. 거래가 끝나면 네오펄스는 기존...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "최대주주 지분 매각",
+        "naver_link": "https://www.businesspost.co.kr/BP?command=article_view&num=447097",
+        "query_provenance": [
+          "최대주주 지분 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "10년 앙숙에서 새 주인으로…중국 킹넷, 위메이드 품는다",
+      "url": "https://www.widedaily.com/news/articleView.html?idxno=301018",
+      "source": "widedaily.com",
+      "published_at": "2026-09-14T09:58:00+09:00",
+      "raw_snippet": "거래가 최종 종결되면 컨소시엄 측은 위메이드 지분 40.25%를 손에 쥐며 최대주주 자리에 오르게 된다. 당초 지난 6월 박 회장의 지분 매각 소식이 처음 알려졌을 때만 해도 네오펄스만이 전면에 등장한 상태였다. 하지만...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "최대주주 지분 매각",
+        "naver_link": "https://www.widedaily.com/news/articleView.html?idxno=301018",
+        "query_provenance": [
+          "최대주주 지분 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    }
+  ]
+}

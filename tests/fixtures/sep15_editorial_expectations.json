@@ -1,0 +1,12 @@
+{
+  "provenance": "Human-reviewed expectations for the Sep 15 archived raw collection, independently specified from generated event IDs. Run against history before the Sep 15 delivery.",
+  "groups": [
+    {"name": "timeworld-sale", "title_contains_any": ["타임월드"], "card_count": 1},
+    {"name": "ytn-audit-and-reactions", "title_contains_any": ["YTN"], "card_count": 1, "forbidden_statuses": ["failed"], "forbidden_facts": ["status:failed", "status:regulatory-approved"]},
+    {"name": "sk-stoa-current-process", "title_contains_any": ["SK스토아"], "card_count": 1, "forbidden_statuses": ["failed"], "forbidden_facts": ["status:failed", "price:1100억원"]},
+    {"name": "fundraising-coaching-not-funding", "title_contains_any": ["집중 코칭"], "card_count": 0},
+    {"name": "generic-budget-outlook-not-a-deal", "title_contains_any": ["더본코리아"], "card_count": 0},
+    {"name": "est-ipo-preserved", "title_contains_any": ["이에스티"], "card_count": 1},
+    {"name": "wemade-supported-process-preserved", "title_contains_any": ["위메이드"], "card_count": 1, "omit_amount": true, "forbidden_statuses": ["completed"], "forbidden_facts": ["status:closed", "status:completed"]}
+  ]
+}

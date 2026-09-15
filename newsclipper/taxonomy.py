@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from datetime import date, timedelta, timezone
 from typing import Any
 
 from newsclipper.dart_reports import is_transaction_cancellation_report
@@ -572,6 +573,8 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
         investor_type = INVESTOR_UNKNOWN
     else:
         deal_status = infer_deal_status(title, stage)
+        if is_future_transaction_completion(item):
+            deal_status = STATUS_SIGNED if has_current_contract_assertion(item) else STATUS_PROCESS
         investor_type = infer_investor_type(current_event_evidence_text(item))
     return EditorialTaxonomy(
         event_type=event_type,
@@ -713,6 +716,10 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
     text = _compact(f"{item.title} {item.raw_snippet}")
     if item.origin == "dart":
         return ROLE_FILING
+    if is_funding_support_content(item.title, item.raw_snippet):
+        return ROLE_SERVICE
+    if is_transaction_comment_or_demand(item.title):
+        return ROLE_REACTION
     if is_material_legal_reform_event(item.title, item.raw_snippet):
         return ROLE_REGULATORY
     if is_material_governance_analysis(
@@ -1067,7 +1074,196 @@ def is_hypothetical_regulatory_analysis(title: str) -> bool:
     return outcome_local_tentative
 
 
-def is_current_transaction_restart(title: str) -> bool:
+def current_consortium_participants(title: str) -> set[str]:
+    """Return named participants explicitly joining this acquisition now.
+
+    A company merely mentioned near a transaction is insufficient. The
+    participant must be the subject of a current joining/participation clause.
+    """
+
+    participants: set[str] = set()
+    headline = re.sub(r"^\s*(?:\[[^\]]+\]\s*)*", "", title)
+    pattern = (
+        r"^(?:(?:中|美|日|중국|미국|일본)\s+)?"
+        r"(?P<party>[가-힣A-Za-z0-9&.]{2,30})\s*[,，]\s*"
+        r"[^,，.!?…]{2,55}?(?:인수전|인수\s*컨소시엄|최대주주\s*컨소시엄)"
+        r"(?:에|으로)?\s*(?:공식\s*)?(?P<action>합류|참여)"
+    )
+    match = re.search(pattern, headline)
+    if match:
+        suffix = re.split(r"[.!?…]", headline[match.end():], maxsplit=1)[0]
+        local = headline[:match.end()] + suffix
+        if (
+            transaction_claim_context(local, match.start("action"), match.end("action")) == "current"
+            and not re.search(r"예정|계획|검토|가능성|전망|불참|미참여|철회|거부|합류설|참여설", local)
+            and not re.match(r"(?:한\s*(?:뒤|이후|당시)|했던|했었던|설)", suffix.strip())
+        ):
+            participants.add(match.group("party"))
+    return participants
+
+
+def has_current_contract_assertion(item: NewsItem) -> bool:
+    """A current signing is independent of a later scheduled completion."""
+
+    evidence = current_event_evidence_text(item)
+    for clause in re.split(r"(?<=[.!?])\s+|[。|]", evidence):
+        dense = re.sub(r"\s+", "", clause.lower())
+        for match in re.finditer(
+            r"(?:(?:본계약|인수계약|매각계약|주식양수도계약|주식매매계약)(?:\(spa\))?|spa)"
+            r"(?:을|를)?(?:새로|새롭게|다시)?재?체결(?:했다|했|해|$|(?=[,·…]))",
+            dense,
+        ):
+            if transaction_claim_context(dense[:match.end()], match.start(), match.end()) != "current":
+                continue
+            if re.match(r"(?:다는|다는보도|했다는보도).{0,20}(?:부인|사실무근)", dense[match.end():]):
+                continue
+            return True
+    return False
+
+
+def is_future_transaction_completion(item: NewsItem) -> bool:
+    """Identify a future closing relative to publication, never today's clock.
+
+    The guard concerns completion only. A contract signed today remains a
+    signed contract even when closing is scheduled for a later calendar date.
+    """
+
+    evidence = current_event_evidence_text(item)
+    snippet = evidence.removeprefix(item.title).strip()
+    provenance = item.metadata.get("company_candidates_by_source", {})
+    title_parties = provenance.get("title", []) if isinstance(provenance, dict) else []
+    snippet_parties = provenance.get("snippet", []) if isinstance(provenance, dict) else []
+    if title_parties and snippet_parties:
+        # A fallback snippet may still contain a different named deal. Such
+        # a future deadline cannot contradict this title's actual completion.
+        clauses = re.split(r"(?<=[.!?])\s+|[。|]", snippet)
+        snippet = " ".join(
+            clause for clause in clauses
+            if not (
+                any(str(party).lower() in clause.lower() for party in snippet_parties)
+                and not any(str(party).lower() in clause.lower() for party in title_parties)
+            )
+        )
+    title = re.sub(r"\s+", "", f"{item.title} {snippet}".lower())
+    completion = r"(?:인수|매각|합병|거래)(?:가|를)?(?:종결|완료)|클로징"
+    if not re.search(completion, title):
+        return False
+    published = item.published_at
+    published_date = published.astimezone(timezone(timedelta(hours=9))).date() if published else None
+    for match in re.finditer(completion, title):
+        prefix = title[max(0, match.start() - 40):match.start()]
+        if re.search(r"내년|다음달|내달|다음주|내주|익월", prefix):
+            return True
+        dates = list(re.finditer(r"(?:(20\d{2})년)?(\d{1,2})월(\d{1,2})일", prefix))
+        if dates and published_date:
+            stated = dates[-1]
+            try:
+                closing_date = date(int(stated[1] or published_date.year), int(stated[2]), int(stated[3]))
+            except ValueError:
+                continue
+            if closing_date > published_date:
+                return True
+    # Search-title truncation can hide "예정". A scoped sentence about
+    # performing the remaining closing steps is contrary evidence of closing.
+    return bool(re.search(
+        r"(?:다음\s*달|내달|내년|익월).{0,60}(?:종결|완료).{0,30}"
+        r"(?:위한|절차|예정|계획)|(?:인수|거래)\s*(?:가\s*)?완료되면",
+        snippet,
+    ))
+
+
+def transaction_claim_context(text: str, start: int = 0, end: int | None = None) -> str:
+    """Classify the assertion surrounding one transaction predicate.
+
+    Company overlap does not prove that a sentence reports today's decision.
+    Consumers share this boundary before promoting a mention to a deal fact.
+    """
+
+    end = len(text) if end is None else end
+    prefix = re.split(r"[.!?。;|…]", text[:start])[-1]
+    suffix = re.split(r"[.!?。;|…]", text[end:])[0]
+    local = text[start:end] + suffix
+    dense_prefix = re.sub(r"\s+", "", prefix.lower())
+    dense = re.sub(r"\s+", "", local.lower())
+    # A demand is not a decision, including coordinated objects such as
+    # "계약 파기와 재계약 중단을 요구했다".
+    if re.search(r"(?:요구|촉구|요청|주장)(?:했|한|하|에|$)|하라|해야(?:한다|한|$)|바로잡아야", dense):
+        if not re.search(r"(?:결정|통보|확정|의결|체결)(?:했|됐|되었)", dense):
+            return "requested"
+    if re.search(r"부인|사실무근|사실이아니|(?:하지|되지)않", dense):
+        return "denied"
+    if re.search(r"(?:지난해|작년|재작년|과거|종전|당시|예전|기존계약|첫거래|지난\d{1,2}월)", dense_prefix):
+        return "historical"
+    if re.match(r"(?:당시|때|됐던|되었던|던|된바|된뒤|된이후)", re.sub(r"\s+", "", suffix)):
+        return "historical"
+    if re.search(r"(?:할|될)경우|(?:되|하)면|예정|가능성|우려|여부|전망|관측|(?:할|될)수", dense):
+        return "conditional"
+    return "current"
+
+
+def is_transaction_comment_or_demand(title: str) -> bool:
+    """A finding, challenge or request does not execute the quoted transaction."""
+
+    dense = re.sub(r"\s+", "", title.lower())
+    if not re.search(r"인수|매각|합병|최대주주|변경승인", dense):
+        return False
+    actual = re.search(
+        r"(?:취소|철회|중단|해제|파기)(?:결정|확정|통보|의결|했다|됐다|되었다)|"
+        r"(?:인수|매각|합병|거래)(?:완료|종결)|(?:계약|spa)(?:을|를)?체결",
+        dense,
+    )
+    if actual and transaction_claim_context(dense, actual.start(), actual.end()) == "current":
+        return False
+    if transaction_claim_context(title) == "requested":
+        return True
+    if re.search(r"(?:취소|철회|중단)(?:를|을)['’\"”]?(?:[.!?…]|$)", dense):
+        return True
+    if re.search(r"(?:취소|철회|중단).{0,18}(?:숙의|논의|검토|여부|언제|근거.{0,5}(?:없|안돼|안되))", dense):
+        return True
+    return bool(
+        re.search(r"감사원|감사결과|감사보고서", dense)
+        and re.search(r"부당|개입|저가|헐값|수사참고자료|수사자료", dense)
+    )
+
+
+def current_transaction_clause(clause: str) -> str:
+    """Remove retrospective/request clauses while retaining a current contrast."""
+
+    marker = re.search(r"(?:지난해|작년|재작년|과거|종전|당시|예전|기존\s*계약|첫\s*거래|지난\s*\d{1,2}월)", clause)
+    if marker:
+        current = re.search(r"(?:이번(?:에는|엔|에)?|현재|새로(?:운|이|운)?|새롭게)", clause[marker.end():])
+        if current:
+            clause = clause[marker.end() + current.start():]
+        else:
+            return ""
+    if transaction_claim_context(clause) in {"requested", "denied"}:
+        return ""
+    return clause.strip()
+
+
+def is_funding_support_content(title: str, snippet: str = "") -> bool:
+    """Distinguish fundraising as a service/purpose from an actual raise."""
+
+    dense = re.sub(r"\s+", "", title.lower())
+    support = bool(re.search(
+        r"투자유치.{0,24}(?:코칭|교육|멘토링|컨설팅|경쟁력|역량|지원|캠프|프로그램|설명회|상담)|"
+        r"(?:코칭|교육|멘토링|캠프|프로그램).{0,24}투자유치",
+        dense,
+    ))
+    if not support:
+        return False
+    # A training company can itself receive investment. Require the main
+    # headline's actual receipt, not a participant's past funding in a snippet.
+    actual = bool(re.search(
+        r"(?:\d[\d,.]*(?:조|억|만)원?|(?:로부터|에서)).{0,20}투자(?:를)?유치"
+        r"(?!['’\"”]*(?:를위한|목표|코칭|교육|멘토링|지원|역량|경쟁력|캠프|프로그램))|"
+        r"투자(?:를)?유치(?:했다|했|완료|성공)|투자(?:를)?받았다",
+        dense,
+    ))
+    return not actual
+
+
+def is_current_transaction_restart(title: str, *, future_completion: bool = False) -> bool:
     """Keep a new application/process separate from an earlier withdrawal."""
 
     dense = re.sub(r"\s+", "", str(title or "").lower())
@@ -1075,10 +1271,15 @@ def is_current_transaction_restart(title: str) -> bool:
     # "merger" in that procedure does not make it a restarted acquisition.
     if re.search(r"스팩|spac", dense) and is_specific_ipo_event(title):
         return False
-    restart = re.search(r"(?:인수|매각|합병).{0,24}?(?:재신청|재추진|재시동|다시추진|재개)", dense)
+    restart = re.search(r"(?:인수|매각|합병).{0,24}?(?:재신청|재추진|재시동|재도전|다시추진|재개|조건손본|구조바꿔)", dense)
     if not restart:
         return False
     following = dense[restart.end():]
+    if re.match(r"(?:을|를)?(?:채비|준비|계획|예정|검토|가능성|전망|관측)", following):
+        # Preparing for a retry does not establish that the process restarted.
+        return False
+    if future_completion:
+        following = re.sub(r"(?:인수|매각|합병|거래)(?:가|를)?(?:종결|완료)", "", following)
     # A restart can itself fail, or advance to signing/closing. Neither is
     # merely the restarted process, and the ordinary outcome rules must win.
     if re.search(r"무산|불발|철회|취하|취소|결렬|중단|몰취|계약해제|계약파기|완료|종결|체결", following):
@@ -1101,6 +1302,9 @@ def contract_failure_state(text: str) -> str:
         r"몰취|계약(?:해제|파기)|계약금[^.!。！,，;；…]{0,16}?반환불가",
         dense,
     ):
+        context = transaction_claim_context(dense, match.start(), match.end())
+        if context in {"requested", "denied", "historical"}:
+            continue
         prefix = dense[max(0, match.start() - 20):match.start()]
         suffix = dense[match.end():match.end() + 28]
         conditional = bool(re.search(
@@ -1124,6 +1328,8 @@ def contract_failure_state(text: str) -> str:
 def infer_deal_status(title: str, stage: str) -> str:
     compact = _compact(title)
     dense = re.sub(r"\s+", "", compact)
+    if is_transaction_comment_or_demand(title):
+        return STATUS_PROCESS if transaction_claim_context(title) == "requested" else STATUS_REVIEW
     if is_current_transaction_restart(title):
         return STATUS_PROCESS
     contract_state = contract_failure_state(title)
@@ -1840,6 +2046,13 @@ def _transaction_local_snippet(item: NewsItem) -> str:
             flags=re.IGNORECASE,
         )
     )
+    # The extractor may identify a company only in the snippet even though
+    # the exact same name appears later in a quoted/feature-style headline.
+    compact_title = _compact_entity_evidence(item.title)
+    title_companies.extend(
+        company for company in snippet_companies
+        if headline_has_anchor and company in compact_title and company not in title_companies
+    )
     if not title_companies:
         selected = "" if headline_has_anchor else item.raw_snippet
         metadata["event_evidence_snippet"] = selected
@@ -1855,11 +2068,42 @@ def _transaction_local_snippet(item: NewsItem) -> str:
     ]
     selected_clauses: list[str] = []
     title_milestones = _transaction_milestone_kinds(item.title)
+    # Resolve a title party's named counterpart once, from an ownership clause.
+    # This supports an omitted buyer in "SK텔레콤과 새 SPA를 체결했다" without
+    # admitting an unrelated transaction merely because it has the same stage.
+    linked_parties = set(title_companies)
+    contract_counterparties = [
+        _compact_entity_evidence(match.group(1))
+        for clause in clauses
+        for match in re.finditer(r"([가-힣A-Za-z][가-힣A-Za-z0-9&.]{1,30})(?:과|와)\s*(?:주식매매계약|주식양수도계약|거래\s*구조)", clause)
+    ]
     for clause in clauses:
-        compact_clause = _compact_entity_evidence(clause)
+        dense_clause = _compact_entity_evidence(clause)
+        if any(company in dense_clause for company in title_companies) and re.search(
+            r"(?:지분|주식|경영권).{0,30}(?:보유|인수|매각)|주주", clause,
+        ):
+            linked_parties.update(
+                company for company in snippet_companies + contract_counterparties
+                if company in dense_clause
+            )
+    background_clauses: list[str] = []
+    for original_clause in clauses:
+        clause = current_transaction_clause(original_clause)
+        if clause != original_clause and re.search(
+            r"지난해|작년|재작년|과거|종전|당시|예전|기존\s*계약|첫\s*거래|지난\s*\d{1,2}월",
+            original_clause,
+        ) and any(company in _compact_entity_evidence(original_clause) for company in title_companies):
+            background_clauses.append(original_clause)
+        if not clause:
+            continue
+        compact_clause = _compact_entity_evidence(original_clause)
         links_title_company = any(
             company in compact_clause for company in title_companies
         )
+        if not links_title_company and is_current_transaction_restart(item.title) and re.search(
+            r"(?:새로|새롭게|새로운|재체결)", clause,
+        ):
+            links_title_company = any(company in compact_clause for company in linked_parties)
         shares_current_milestone = bool(
             title_milestones.intersection(
                 _transaction_milestone_kinds(clause)
@@ -1887,7 +2131,7 @@ def _transaction_local_snippet(item: NewsItem) -> str:
         # competing company named, these clauses are safer than discarding the
         # explicit control condition. Retrospective lead-ins still stay out.
         selected_clauses = [
-            clause
+            current_transaction_clause(clause)
             for clause in clauses
             if not re.match(
                 r"^\s*(?:앞서|과거|이전|지난해|종전|당시|한편|반면|"
@@ -1901,8 +2145,9 @@ def _transaction_local_snippet(item: NewsItem) -> str:
                 flags=re.IGNORECASE,
             )
         ]
-    selected = " ".join(selected_clauses)
+    selected = " ".join(clause for clause in selected_clauses if clause)
     metadata["event_evidence_snippet"] = selected
+    metadata["event_background_snippet"] = " ".join(background_clauses)
     return selected
 
 
@@ -3024,6 +3269,8 @@ def is_concrete_corporate_governance_event(
 def is_specific_startup_funding_event(title: str, snippet: str = "") -> bool:
     headline = _compact(title)
     text = _compact(f"{title} {snippet}")
+    if is_funding_support_content(title, snippet):
+        return False
     explicit_amount_raise = (
         any(
             term in headline
@@ -4176,6 +4423,19 @@ def _has_max_shareholder_transition(text: str) -> bool:
 
 
 def _is_targetless_acquisition_plan(title: str, text: str = "") -> bool:
+    headline = _compact(title)
+    cash_outlook = bool(
+        re.search(r"파킹\s*통장|실탄|인수\s*예산|인수\s*자금|유휴\s*자금", headline)
+        and re.search(r"(?:m&a|인수전|추가\s*인수).{0,18}(?:나설까|나서나|나설지|전망|계획|준비|채비|[.…]{2,}$)", headline)
+        and not _has_concrete_current_transaction_fact(headline)
+    )
+    if cash_outlook:
+        # Time/adverb phrases before '인수전' do not name a target. A named
+        # target still preserves a preparation story, even alongside cash.
+        targets = re.findall(r"([가-힣a-z0-9&.]{2,30})\s+(?:지분\s+)?인수", headline)
+        generic = {"연내", "올해", "내년", "향후", "하반기", "상반기", "추가", "기업", "회사", "업체", "본격"}
+        if not any(target not in generic for target in targets):
+            return True
     has_generic_target = bool(
         re.search(
             r"(?:로봇|ai|바이오|해외|미국)?\s*(?:기업|회사|업체)\s*"
@@ -4281,6 +4541,18 @@ def _is_ipo_roundup(title: str) -> bool:
 
 
 def _is_market_or_strategy_analysis(title: str, text: str) -> bool:
+    if _is_targetless_acquisition_plan(title, text):
+        return True
+    if _is_comparative_deal_valuation_analysis(title):
+        return True
+    if (
+        re.search(r"['‘\"“][^'’\"”]{2,45}(?:인수|매각|합병)['’\"”]", title)
+        and re.search(r"골머리|아픈\s*손가락|실적\s*부진|주주\s*환원|재무\s*부담", title)
+        and not _has_explicit_current_deal_action(title)
+    ):
+        # The quoted transaction identifies the background. The main clause
+        # evaluates its financial/operating implications, not a new milestone.
+        return True
     if _is_new_owner_post_deal_series(title):
         return True
     if _is_broker_research_without_current_deal(title, text):
@@ -4621,6 +4893,8 @@ def is_material_mna_market_insight(title: str, raw_snippet: str = "") -> bool:
     """
 
     headline = _compact(title)
+    if _is_comparative_deal_valuation_analysis(title):
+        return True
     if is_domestic_portfolio_rebalancing_insight(title, raw_snippet):
         return True
     if not any(term in headline for term in ("m&a", "인수합병", "인수·합병")):
@@ -4770,6 +5044,20 @@ def _is_post_sale_operating_analysis(title: str) -> bool:
     )
     return any(term in headline for term in performance_terms) and any(
         term in headline for term in consequence_terms
+    )
+
+
+def _is_comparative_deal_valuation_analysis(title: str) -> bool:
+    """A comparison of sale valuations is not a milestone for either company."""
+
+    headline = _compact(title)
+    return bool(
+        re.match(r"^[가-힣a-z0-9&.]{2,30}\s*[,·ㆍ]\s*[가-힣a-z0-9&.]{2,30}\s", headline)
+        and re.search(r"희망\s*매각가|몸값|기업가치", headline)
+        and re.search(r"사모펀드|업계|시장", headline)
+        and re.search(r"함수|비교|셈법|온도차|엇갈린", headline)
+        and not _has_concrete_current_transaction_fact(headline)
+        and not _has_explicit_current_deal_action(headline)
     )
 
 
@@ -5363,6 +5651,8 @@ def _is_broker_research_without_current_deal(
 
 
 def _is_funding_support_program(title: str) -> bool:
+    if is_funding_support_content(title):
+        return True
     compact = _compact(title)
     has_support_action = bool(
         re.search(

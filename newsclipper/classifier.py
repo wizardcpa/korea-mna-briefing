@@ -29,6 +29,12 @@ from newsclipper.taxonomy import (
     STATUS_RUMOR,
     contract_failure_state,
     current_event_evidence_text,
+    current_transaction_clause,
+    transaction_claim_context,
+    is_funding_support_content,
+    is_transaction_comment_or_demand,
+    is_future_transaction_completion,
+    has_current_contract_assertion,
     has_transaction_rumor_expression,
     infer_editorial_taxonomy,
     infer_control_effect,
@@ -843,6 +849,13 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         item.origin,
         bool(exclude_tags),
     )
+    if stage in {DEFAULT_STAGE, "확정 딜/공시", "진행 중 딜/매각설"} and is_future_transaction_completion(item):
+        if is_current_transaction_restart(item.title, future_completion=True):
+            stage, stage_tags = "진행 중 딜/매각설", ["거래 재추진"]
+        elif has_current_contract_assertion(item):
+            stage, stage_tags = "확정 딜/공시", ["계약 체결"]
+        else:
+            stage, stage_tags = "진행 중 딜/매각설", ["거래 종결 예정"]
     if item.origin != "dart" and is_active_named_sale_process(item):
         stage = "진행 중 딜/매각설"
         stage_tags = ["매각 진행"]
@@ -955,6 +968,8 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
 def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     text = f"{item.title} {item.raw_snippet}"
     title = item.title
+    if is_funding_support_content(title, item.raw_snippet):
+        return False
     if classified.item.origin == "system_error":
         return False
     if (
@@ -1213,6 +1228,8 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
                 or ["거래 취소·부인"],
             )
         return "확정 딜/공시", ["공시"]
+    if is_transaction_comment_or_demand(title):
+        return "진행 중 딜/매각설", ["거래 관련 의견"]
     if is_active_samsung_sdi_display_stake_sale(title, snippet):
         # This event already has a transaction-specific identity/geography
         # guard. Preserve its syndicated broker headlines without weakening
@@ -1902,6 +1919,8 @@ def _has_korean_transaction_context(item: NewsItem, text: str) -> bool:
 
 def _has_startup_vc_text_signal(text: str, title: str | None = None) -> bool:
     headline = title or text
+    if is_funding_support_content(headline, text):
+        return False
     if _is_mature_company_capital_market_case(text):
         return False
     if _is_startup_market_commentary_noise(text):
@@ -2288,6 +2307,8 @@ def _has_explicit_new_governance_action(title: str) -> bool:
 def _has_failed_deal_signal(text: str) -> bool:
     lowered = text.lower()
     failure_text = _without_negated_cancellation_claims(lowered)
+    if transaction_claim_context(failure_text) == "requested":
+        return False
     if _has_unambiguous_failure_outcome(failure_text):
         return True
     if _is_uncertain_failure_reference(failure_text):
@@ -2320,6 +2341,8 @@ def _has_current_preferred_bidder_milestone(title: str, snippet: str = "") -> bo
     )
     current_selection = False
     for mention in selection_mentions:
+        if transaction_claim_context(text, mention.start(), mention.end()) != "current":
+            continue
         prefix = re.split(r"[.!?。;…\n]", text[:mention.start()])[-1][-64:]
         suffix = text[mention.end():mention.end() + 24]
         if re.search(r"지난해|작년|재작년|과거|종전|당초|당시|예전", prefix):
@@ -3483,7 +3506,8 @@ def _is_repackaged_historical_transaction(
         return False
 
     evidence = str(
-        item.metadata.get("event_evidence_snippet")
+        item.metadata.get("event_background_snippet")
+        or item.metadata.get("event_evidence_snippet")
         or current_event_evidence_text(item).removeprefix(item.title).strip()
     )
     event_date = _retrospective_transaction_date(

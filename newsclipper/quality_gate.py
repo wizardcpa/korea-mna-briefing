@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Any, Iterable
 from urllib.parse import parse_qs, urlsplit
 
-from newsclipper.amounts import parse_korean_won_amount
+from newsclipper.amounts import iter_korean_won_amounts, parse_korean_won_amount
 from newsclipper.dart_details import is_dart_schema_label_value
 from newsclipper.event_history import (
     _material_additions,
@@ -241,12 +241,17 @@ def run_pre_send_quality_gate(
             continue
         for item in cluster.items:
             item.item.metadata.pop("_publication_geography", None)
+            item.item.metadata.pop("_publication_amount", None)
         facts = set(facts_by_id.get(event_id) or material_event_facts(cluster))
         comparison_facts[event_id] = facts
         card_evidence = _cluster_evidence(cluster, facts=facts, as_of=as_of)
         evidence[event_id] = card_evidence
         signatures[event_id] = str(card_evidence["semantic_signature"])
         reasons[event_id].update(_cluster_reason_codes(cluster, event_id, facts, card_evidence))
+        if card_evidence.get("transaction_amount_review", {}).get("suppress_amount"):
+            comparison_facts[event_id] = {
+                fact for fact in facts if not fact.startswith("price:")
+            }
 
     duplicate_groups: list[dict[str, Any]] = []
     grouped: dict[str, list[str]] = {}
@@ -363,6 +368,26 @@ def run_pre_send_quality_gate(
         ] + [
             {
                 "event_id": event_id,
+                "field": "amount",
+                "disposition": "omit_amount",
+                "reason_codes": ["mixed_transaction_amount_roles"],
+                "evidence": evidence[event_id]["transaction_amount_review"],
+            }
+            for event_id in selected_order
+            if evidence[event_id].get("transaction_amount_review", {}).get("suppress_amount")
+        ] + [
+            {
+                "event_id": event_id,
+                "field": "transaction_parties",
+                "disposition": "omit_unverified_party_values",
+                "reason_codes": ["non_entity_party_values"],
+                "evidence": evidence[event_id]["party_field_review"],
+            }
+            for event_id in selected_order
+            if evidence[event_id].get("party_field_review")
+        ] + [
+            {
+                "event_id": event_id,
                 "field": "geography",
                 "disposition": "omit_geography_label",
                 "reason_codes": [evidence[event_id]["geography_review_reason"]],
@@ -474,8 +499,20 @@ def _cluster_reason_codes(
     if invalid_parties and not policy_topic:
         if any(item.item.origin == "dart" for item in cluster.items):
             reasons.add("dart_schema_party")
-        else:
+        elif not evidence.get("validated_parties") or any(
+            _normalize_token(value) in {_normalize_token(term) for term in _GENERIC_PARTIES}
+            for value in invalid_parties
+        ):
             reasons.add("invalid_or_generic_party")
+        else:
+            # An incidental bad extraction must not hide a separately proved
+            # named deal. It also must not enter the duplicate signature.
+            evidence["party_field_review"] = {"rejected_values": invalid_parties}
+    if not policy_topic and _invalid_identity_subjects(event_id):
+        # A nonempty hash/ID is not independent proof of a corporate subject.
+        # Check the subject encoded by the legacy ID even if its producer
+        # omitted the offending value from transaction_parties metadata.
+        reasons.add("invalid_identity_subject")
 
     if _dart_asset_transfer_without_control_evidence(cluster):
         reasons.add("dart_asset_transfer_without_control_evidence")
@@ -515,7 +552,13 @@ def _cluster_reason_codes(
         price_facts,
         clusters=[cluster],
     ) and not _has_explicit_price_change([cluster]):
-        reasons.add("conflicting_transaction_amounts")
+        amount_review = _transaction_amount_role_review(cluster, price_facts)
+        evidence["transaction_amount_review"] = amount_review
+        if amount_review["suppress_amount"]:
+            for item in cluster.items:
+                item.item.metadata["_publication_amount"] = "omit"
+        else:
+            reasons.add("conflicting_transaction_amounts")
     amount_facts = {fact for fact in facts if fact.startswith("amount:")}
     if len(amount_facts) > 1:
         reasons.add("conflicting_funding_amounts")
@@ -707,7 +750,7 @@ def _validated_parties(cluster: IssueCluster) -> tuple[list[str], list[str]]:
     invalid = sorted(
         {
             raw
-            for raw in raw_values
+            for raw in [*raw_values, *party_values]
             if _is_invalid_party(raw)
         }
     )
@@ -734,7 +777,24 @@ def _is_invalid_party(value: str) -> bool:
         or normalized in {_normalize_token(value) for value in _GENERIC_PARTIES}
         or is_dart_schema_label_value(str(value))
         or re.fullmatch(r"(?:대상)?기간|직업|성명(?:명칭)?|관계", normalized)
+        # These are grammatical/semantic classes, not company aliases. A
+        # price/legal modifier or inflected predicate cannot be an entity
+        # merely because the upstream title pattern captured it before 매각.
+        or re.fullmatch(r"(?:헐값|[고저]가|불법|부당|적법|합법|전량|일괄|부양용)", normalized)
+        or re.fullmatch(r"\d[\d,.]*(?:(?:만|억|조)\d*)?(?:주|원|달러|퍼센트|%)(?:로|으로|을|를)?", normalized)
+        or re.fullmatch(r"\d[\d,.]*", normalized)
+        or re.search(r"(?:했다|한다|는다|한다는|하는|하며|하면서|으면서|되면서|돌아서면서|체결하고|참여하게)$", normalized)
     )
+
+
+def _invalid_identity_subjects(event_id: str) -> list[str]:
+    if event_id.startswith("event:ownership-transfer:"):
+        values = [event_id.removeprefix("event:ownership-transfer:")]
+    elif event_id.startswith("event:deal:"):
+        values = event_id.removeprefix("event:deal:").split("|")[:-1]
+    else:
+        return []
+    return [value for value in values if _is_invalid_party(value)]
 
 
 def _normalize_party(value: str) -> str:
@@ -1278,6 +1338,78 @@ def _has_conflicting_price_facts(
             if not _price_facts_are_compatible(left, right, clusters=clusters):
                 return True
     return False
+
+
+def _transaction_amount_role_review(
+    cluster: IssueCluster,
+    price_facts: list[str],
+) -> dict[str, Any]:
+    """Keep a proved process when funding components were mistaken for price.
+
+    This does not choose between disputed amounts.  It requires one evidenced
+    transaction total plus separately labelled financing/payment components,
+    and a representative headline whose process is useful without any amount.
+    Two competing total prices, unscoped amounts, or an amount-bearing primary
+    headline keep the existing card quarantine.
+    """
+
+    claims: list[dict[str, Any]] = []
+    totals: set[object] = set()
+    components: set[object] = set()
+    for item in cluster.items:
+        for text in (item.item.title, item.item.raw_snippet):
+            amounts = list(iter_korean_won_amounts(text))
+            for index, amount in enumerate(amounts):
+                # Adjacent amounts are distinct assertions.  A financing verb
+                # beside one must not label a later acquisition total as well.
+                left_edge = max(amount.start - 55, amounts[index - 1].end if index else 0)
+                right_edge = min(amount.end + 45, amounts[index + 1].start if index + 1 < len(amounts) else len(text))
+                before = text[left_edge:amount.start]
+                after = text[amount.end:right_edge]
+                component = bool(
+                    re.search(r"(?:계약금|중도금|잔금|출자금|출자액|투자액|대출금|보증액|채무보증|유상증자).{0,12}$", before)
+                    or re.match(r"\s*(?:을|를|의|규모(?:의)?)?\s*(?:출자|투자|투입|대여|대출|보증|증자)", after)
+                )
+                total = bool(
+                    re.search(r"(?:거래금액|거래액|인수대금|매각대금|매매대금|인수가|매각가|매매가).{0,12}$", before)
+                    or re.match(r"\s*(?:에|으로)\s*.{0,16}?(?:인수|매각|양수|양도)", after)
+                )
+                role = "component" if component else "transaction_total" if total else "unresolved"
+                if role == "component":
+                    components.add(amount.eok)
+                elif role == "transaction_total":
+                    totals.add(amount.eok)
+                if role != "unresolved":
+                    claims.append({
+                        "amount_eok": str(amount.eok), "role": role,
+                        "source_url": item.item.url,
+                        "evidence": text[left_edge:right_edge],
+                    })
+
+    values = [parse_korean_won_amount(fact.removeprefix("price:")) for fact in price_facts]
+    title = cluster.representative.item.title
+    amount_free_title = not list(iter_korean_won_amounts(title)) and not re.search(
+        r"\d[\d,.]*\s*(?:억|만|조)?\s*(?:달러|유로|위안|USD|EUR|CNY)", title, re.I
+    )
+    process_in_title = bool(
+        _TRANSACTION_ACTION_RE.search(title)
+        and re.search(r"계약|절차|종결|완료|추진|진행|협상|입찰|선정", title)
+    )
+    suppress = bool(
+        amount_free_title and process_in_title
+        and len(totals) == 1 and components
+        and all(value is not None and value in totals | components for value in values)
+        and any(value not in totals for value in components)
+    )
+    return {
+        "suppress_amount": suppress,
+        "safe_to_publish_without_amount": suppress,
+        "price_facts": price_facts,
+        "claims": claims,
+        "representative_amount_free": amount_free_title,
+        "representative_process_evidence": process_in_title,
+        "distinct_transaction_total_count": len(totals),
+    }
 
 
 def _price_facts_are_compatible(

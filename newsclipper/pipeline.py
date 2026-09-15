@@ -360,7 +360,14 @@ def run_pipeline(
         )
     )
     preflight_diagnostics["telegram_section_policy_excluded_count"] = (
-        len(quality_gate_result.public_event_ids) - len(display_event_ids)
+        sum(
+            row.get("reason") in {"section_cap", "total_cap"}
+            for row in selection_diagnostics.get("excluded_events", [])
+        )
+    )
+    preflight_diagnostics["telegram_post_quality_visibility_excluded_count"] = sum(
+        row.get("reason") not in {"section_cap", "total_cap"}
+        for row in selection_diagnostics.get("excluded_events", [])
     )
 
     generated_at = datetime.now(timezone.utc)
@@ -1951,6 +1958,11 @@ def _build_collection_audit(
     quality_review_ids = set(quality_gate_result.quarantined_event_ids)
     quality_public_ids = set(quality_gate_result.public_event_ids)
     quality_candidate_ids = selected_ids.union(quality_review_ids)
+    selection_exclusions = {
+        str(row["event_id"]): str(row.get("reason") or "")
+        for row in source_statuses.get("selection", {}).get("excluded_events", [])
+        if row.get("event_id")
+    }
     event_rows: list[dict[str, object]] = []
     event_outcome_counts: dict[str, int] = {}
     for cluster in delivery_clusters:
@@ -1975,6 +1987,9 @@ def _build_collection_audit(
             outcome = "section_or_total_policy_excluded"
         else:
             outcome = "selected_for_delivery"
+        exclusion_reason = selection_exclusions.get(event_id, "")
+        if outcome == "section_or_total_policy_excluded" and exclusion_reason not in {"", "section_cap", "total_cap"}:
+            outcome = exclusion_reason
         event_outcome_counts[outcome] = event_outcome_counts.get(outcome, 0) + 1
         event_rows.append(
             {
@@ -1990,6 +2005,7 @@ def _build_collection_audit(
                     else "not_evaluated"
                 ),
                 "outcome": outcome,
+                **({"exclusion_reason": exclusion_reason} if exclusion_reason else {}),
             }
         )
 
@@ -2003,11 +2019,8 @@ def _build_collection_audit(
     )
     selected_count = len(display_event_ids) if display_event_ids is not None else None
     section_policy_excluded_count = (
-        len(set(history_candidate_ids) - quality_candidate_ids)
-        if history_candidate_ids is not None and display_event_ids is not None
-        else len(quality_public_ids - selected_ids)
-        if display_event_ids is not None
-        else None
+        event_outcome_counts.get("section_or_total_policy_excluded", 0)
+        if display_event_ids is not None else None
     )
     merge_diagnostics = canonical_merge_diagnostics or {
         "input_count": len(recent_items),
@@ -2079,6 +2092,10 @@ def _build_collection_audit(
                 quality_gate_result.duplicate_groups
             ),
             "section_or_total_policy_excluded": section_policy_excluded_count,
+            "post_quality_visibility_excluded": sum(
+                event_outcome_counts.get(reason, 0)
+                for reason in ("no_visible_material_delta", "low_value_dart_correction", "publication_eligibility")
+            ),
         },
         "item_outcome_counts": item_outcome_counts,
         "event_outcome_counts": event_outcome_counts,

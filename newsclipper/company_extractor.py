@@ -50,6 +50,30 @@ LEADING_ROLE_PARTICLE_PREFIX_RE = re.compile(
 )
 
 STOPWORDS = {
+    "헐값",
+    "저가",
+    "불법",
+    "강제",
+    "특혜",
+    "부당",
+    "감사원",
+    "산업부",
+    "산업통상자원부",
+    "방통위",
+    "방송통신위원회",
+    "방미통위",
+    "방송미디어통신위원회",
+    "공수처",
+    "고위공직자범죄수사처",
+    "희망",
+    "민간은행",
+    "어머니",
+    "어머님",
+    "누나",
+    "누님",
+    "제3자",
+    "제3자에",
+    "제3자에게",
     "창립자",
     "소액주주에",
     "주주에",
@@ -663,6 +687,39 @@ def headline_sale_process_target(title: str) -> str:
     return clean_company_candidate(match.group("target")) if match else ""
 
 
+def headline_reported_transaction_target(title: str) -> str:
+    """Resolve the subject of an audit or reaction, excluding its speaker.
+
+    A modifier before ``매각`` describes the transaction, not an entity.
+    Keep the named subject before those modifiers even when a quote contains
+    another sale mention later (``YTN 민영화 ... 헐값 매각은 아냐``).
+    """
+    if not re.search(r"감사|부당\s*개입|불법\s*매각|승인\s*취소|취소.{0,15}(?:촉구|요구|해야|잡아야)", title):
+        return ""
+    pattern = (
+        rf"(?<![가-힣A-Za-z0-9])(?P<target>{COMPANY_CORE}?)"
+        r"(?:의|을|를)?\s+[\"'‘’“”]*"
+        r"(?:(?:지분|주식)\s*)?(?:(?:전량|통|불법|헐값|저가|강제|특혜)\s*)?"
+        r"(?:매각|민영화|인수|최대\s*주주\s*(?:변경\s*)?승인)"
+    )
+    targets = {
+        target for match in re.finditer(pattern, title)
+        if (target := clean_company_candidate(match.group("target")))
+        and target not in {"정부", "정권", "전정권", "윤정부", "변경", "부당", "즉각"}
+        and not re.search(r'\s+["“]매각$', match.group(0))
+    }
+    return next(iter(targets)) if len(targets) == 1 else ""
+
+
+def headline_acquisition_financing_target(title: str) -> str:
+    """The acquired company remains the subject when financiers change."""
+    match = re.search(
+        rf"(?<![가-힣A-Za-z0-9])(?P<target>{COMPANY_CORE})\s+"
+        r"인수\s*(?:자금|금융|재원|대금)", title,
+    )
+    return clean_company_candidate(match.group("target")) if match else ""
+
+
 def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
     title = LEADING_BRACKET_RE.sub("", clean_html_text(item.title))
     snippet = clean_html_text(item.raw_snippet)
@@ -674,6 +731,9 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
             dart_candidates.append(match.group(1))
 
     primary_title_candidates = _from_title(title)
+    for target in (headline_reported_transaction_target(title), headline_acquisition_financing_target(title)):
+        if target:
+            primary_title_candidates.append(target)
     equity_parties = headline_equity_parties(title)
     primary_title_candidates.extend(equity_parties or ())
     disposal_target = headline_share_disposal_target(title)
@@ -1084,6 +1144,10 @@ def _infer_news_transaction_party_roles(
     companies: list[str],
 ) -> dict[str, list[str]]:
     company_set = set(companies)
+
+    contextual_target = headline_reported_transaction_target(title) or headline_acquisition_financing_target(title)
+    if contextual_target and contextual_target in company_set:
+        return {"target": [contextual_target]}
 
     equity_pair = headline_equity_parties(title)
     if equity_pair and set(equity_pair).issubset(company_set):

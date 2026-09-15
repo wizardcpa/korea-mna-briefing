@@ -14,6 +14,7 @@ from newsclipper.amounts import iter_korean_won_amounts
 from newsclipper.company_extractor import (
     clean_company_candidate, extract_companies, headline_equity_parties,
     headline_share_disposal_target, headline_sale_process_target, union_merger_company,
+    headline_reported_transaction_target, headline_acquisition_financing_target,
 )
 from newsclipper.entity_identity import (
     EntityRegistry,
@@ -642,6 +643,9 @@ STRUCTURED_PARTY_STOPWORDS = {
     "측에",
 }
 CANONICAL_ENTITY_ALIASES = {
+    # Legal operator and reported short names. The parent 한화갤러리아 and
+    # individual property-sale scopes remain separate entities/events.
+    "갤러리아타임월드": ("갤러리아타임월드", "갤러리아 타임월드", "한화갤러리아타임월드", "한화갤러리아 타임월드", "타임월드"),
     "미스트랄ai": ("미스트랄", "미스트랄AI", "미스트랄 AI", "Mistral AI", "Mistral"),
     "gs칼텍스": ("GS칼텍스", "GS Caltex"),
     "카리플렉스": ("카리플렉스", "Cariflex"),
@@ -1884,6 +1888,12 @@ def _transaction_subject_conflict(left: ClassifiedItem, right: ClassifiedItem) -
 def _ownership_event_id(item: ClassifiedItem) -> str | None:
     if union_merger_event_key(item):
         return None
+    contextual_target = headline_reported_transaction_target(item.item.title) or headline_acquisition_financing_target(item.item.title)
+    if contextual_target:
+        return "event:ownership-transfer:" + _canonical_company_name(contextual_target)
+    property_subject = _headline_property_sale_subject(item)
+    if property_subject:
+        return "event:ownership-transfer:" + property_subject
     explicit_target = headline_share_disposal_target(item.item.title) or headline_sale_process_target(item.item.title)
     if explicit_target:
         return "event:ownership-transfer:" + _canonical_company_name(explicit_target)
@@ -1923,6 +1933,28 @@ def _ownership_event_id(item: ClassifiedItem) -> str | None:
     if target:
         return "event:ownership-transfer:" + target
     return None
+
+
+def _headline_property_sale_subject(item: ClassifiedItem) -> str:
+    """Keep a named property disposal separate from its owner's share sale.
+
+    Only current-title property actions qualify: historical sale-and-leaseback
+    background in the snippet must not change a current company-sale ID.
+    """
+    match = re.search(
+        r"(?P<owner>[가-힣A-Za-z0-9&.]{2,40})\s+"
+        r"(?P<asset>(?:[가-힣A-Za-z0-9&.]{2,20}\s+)?(?:토지와\s*건물|토지|건물|부동산))\s*"
+        r"(?:만\s*)?(?:매각|양도)", item.item.title,
+    )
+    if not match:
+        return ""
+    owner = _canonical_company_name(match.group("owner"))
+    if not owner:
+        return ""
+    asset = _normalize(match.group("asset"))
+    if re.search(r"세일\s*앤\s*리스백|매각.{0,15}(?:재임차|다시\s*빌려)", item.item.title, re.IGNORECASE):
+        asset += ":sale-leaseback"
+    return f"{owner}:property:{asset}"
 
 
 def _target_led_acquisition_preparation_subject(item: ClassifiedItem) -> str:
@@ -2077,7 +2109,7 @@ def _precontract_sale_target(item: ClassifiedItem) -> str:
     marker_matches = list(
         re.finditer(
             r"우선협상대상자|우선협상|우협|숏리스트|본입찰|예비입찰|"
-            r"인수예정자|인수전|인수추진|인수검토|m&a매물|mna매물|"
+            r"인수예정자|인수전|인수추진|인수검토|인수재(?:신청|도전|추진|시동)|m&a매물|mna매물|"
             r"매물로|매각|실사",
             normalized_title,
         )
@@ -2132,6 +2164,10 @@ def _is_precontract_sale_process(
             "인수예정자",
             "인수추진",
             "인수검토",
+            "인수재신청",
+            "인수재도전",
+            "인수재추진",
+            "인수재시동",
             "우선협상",
             "우협",
             "숏리스트",
@@ -2944,6 +2980,10 @@ def union_merger_event_key(item: ClassifiedItem) -> str:
     company = union_merger_company(item.item.title)
     if not company or item.story_role != "reaction":
         return ""
+
+    linked_parties = _headline_linked_snippet_parties(item)
+    if linked_parties:
+        return linked_parties[1]
     partner = re.search(r"([가-힣A-Za-z0-9&.]{2,30}?)(?:와|과)\s+(?:소규모)?합병", item.item.title)
     scope = _canonical_company_name(company)
     if partner and (name := _canonical_company_name(partner.group(1))) != scope:
@@ -4561,6 +4601,42 @@ def _kdb_life_transaction_role_conflict(
     )
 
 
+def _headline_linked_snippet_parties(item: ClassifiedItem) -> tuple[str, str] | None:
+    """Recover an omitted target from one direct statement by the title actor.
+
+    A named buyer's current action is stronger than a generic headline target
+    such as '베트남 민간은행'. Portfolio lists and historical deal recaps do
+    not meet this narrow grammar and cannot introduce unrelated alias scope.
+    """
+    snippet = item.item.raw_snippet.strip()
+    if not snippet or len(snippet) > 180 or re.search(
+        r"과거|당시|지난|이전|앞서|20\d{2}년|[;；…]|\.{2,}", snippet,
+    ):
+        return None
+    match = re.fullmatch(
+        r"(?P<buyer>[가-힣A-Za-z0-9&.+-]{2,40}?)(?:이|가|은|는)\s+"
+        r"(?:(?:[가-힣]{2,6})\s+)?"
+        r"(?P<target>[가-힣A-Za-z0-9&.+-]{2,40}?)(?:에|의)?\s+"
+        r"(?:증권사\s+)?(?:전략적\s+)?(?:지분(?:을|에)?\s*)?"
+        r"(?:인수|취득|투자)(?:를|에|했|한|한다|했다|\s).{0,35}[.]?",
+        snippet,
+    )
+    if not match:
+        return None
+    buyer = _canonical_company_name(match.group("buyer"))
+    target = _canonical_company_name(match.group("target"))
+    title = _normalize(item.item.title)
+    if not buyer or not target or buyer == target or not _entity_occurs_in_title(buyer, title):
+        return None
+    named_title_parties = {
+        entity for entity in _canonical_entities(item, title)
+        if _entity_occurs_in_title(entity, title)
+    }
+    if named_title_parties.difference({buyer, target}):
+        return None
+    return buyer, target
+
+
 def _known_aliases(
     normalized: str,
     *,
@@ -4732,7 +4808,9 @@ def _known_aliases(
         aliases.add("이지스케이트윈타워")
     if _is_hanmi_lim_share_sale_issue(normalized):
         aliases.add("한미임종훈지분매각")
-    if _is_hanmi_shin_governance_issue(normalized):
+    if _is_hanmi_shin_governance_issue(normalized) and not (
+        "한미임종훈지분매각" in aliases and "신동국" not in normalized
+    ):
         aliases.add("한미신동국지분확대")
         aliases.discard("한미임종훈지분매각")
     if (
@@ -4947,7 +5025,7 @@ def _known_aliases(
         and "호텔롯데" in headline_normalized
     ):
         aliases.add("롯데시티호텔매각")
-    if item is not None and not _validated_identity_only:
+    if aliases and item is not None and not _validated_identity_only:
         roles = item.item.metadata.get("transaction_party_roles")
         validated_roles: list[str] = []
         if isinstance(roles, dict):
@@ -4975,12 +5053,23 @@ def _known_aliases(
             for raw in raw_parties:
                 if value := _canonical_structured_party_name(raw):
                     validated_parties.append(value)
+        linked_parties = _headline_linked_snippet_parties(item)
+        if linked_parties:
+            validated_parties.extend(linked_parties)
         # Structured roles/parties are stronger than search snippets.  When
         # either exists, a durable alias must also be present in the current
-        # headline or that validated identity evidence.  With no structured
-        # evidence, retain the established conservative snippet fallbacks used
-        # by generic follow-up and governance headlines.
-        if validated_roles or validated_parties:
+        # headline or that validated identity evidence. A named headline also
+        # supplies a scope boundary: a portfolio recap's background target
+        # must not relabel every article later joined to that recap. Generic
+        # subjectless follow-ups retain their established snippet fallback.
+        has_identity_evidence = bool(validated_roles or validated_parties)
+        if not has_identity_evidence:
+            normalized_title = _normalize(item.item.title)
+            has_identity_evidence = any(
+                _entity_occurs_in_title(entity, normalized_title)
+                for entity in _canonical_entities(item, normalized_title)
+            )
+        if has_identity_evidence:
             transaction_type = str(
                 item.item.metadata.get("transaction_type") or ""
             ).strip()
@@ -5102,6 +5191,22 @@ def _is_specific_targetless_spac_merger_status(
 def _canonical_deal_key(item: ClassifiedItem, normalized: str, action: str) -> str | None:
     if action not in CANONICAL_DEAL_ACTIONS:
         return None
+
+    if headline_acquisition_financing_target(item.item.title):
+        # Financing reports mention former bidders and lenders alongside the
+        # current buyer. Those names cannot replace the named acquired target.
+        target = _canonical_company_name(headline_acquisition_financing_target(item.item.title))
+        return "event:ownership-transfer:" + target
+
+    roles = item.item.metadata.get("transaction_party_roles")
+    if isinstance(roles, dict) and action in {"acquisition", "control-transfer", "sale-process"}:
+        targets = _structured_transaction_targets(item)
+        buyers = {
+            value for raw in _structured_role_party_values(roles, ("buyer", "acquirer"))
+            if (value := _canonical_structured_party_name(raw))
+        }
+        if len(targets) == 1 and len(buyers) == 1 and targets.isdisjoint(buyers):
+            return "deal:" + "|".join(sorted(targets | buyers)) + "|acquisition"
 
     if action in {"acquisition", "control-transfer"}:
         business_parties = _explicit_headline_business_transfer_parties(item)

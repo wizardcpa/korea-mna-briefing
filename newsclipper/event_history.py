@@ -47,6 +47,11 @@ from newsclipper.taxonomy import (
     EVENT_MARKET_INSIGHT,
     contract_failure_state,
     current_event_evidence_text,
+    transaction_claim_context,
+    is_transaction_comment_or_demand,
+    is_future_transaction_completion,
+    current_consortium_participants,
+    has_current_contract_assertion,
     is_current_transaction_restart,
     is_material_legal_reform_event,
 )
@@ -575,6 +580,15 @@ def evaluate_event_history(
                 for value in previous.get("observed_facts", [])
                 if str(value).strip()
             )
+            # A reviewed parser correction can establish what the already
+            # covered source meant without claiming that every corrected fact
+            # appeared in the sent card.  This baseline is comparison-only.
+            previous_facts.update(
+                str(value)
+                for previous in previous_entries
+                for value in previous.get("reviewed_comparison_facts", [])
+                if str(value).strip()
+            )
             undelivered_structured_facts = {
                 str(value)
                 for previous in previous_entries
@@ -709,7 +723,18 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     )
     for index, classified in enumerate(items):
         item = classified.item
+        if item.origin != "dart" and (
+            classified.story_role in {"analysis", "service", "roundup", "policy", "reaction"}
+            or is_transaction_comment_or_demand(item.title)
+        ):
+            # An article's background transaction is not a new assertion merely
+            # because the article was published today.
+            continue
         headline_text = _normalize_material_text(item.title)
+        facts.update(
+            "party:" + _normalize_material_text(canonical_company_name(party) or party)
+            for party in current_consortium_participants(item.title)
+        )
         text = _normalize_material_text(f"{item.title} {item.raw_snippet}")
         transaction_evidence_source = _transaction_material_evidence_text(item)
         transaction_evidence_text = _normalize_material_text(
@@ -738,7 +763,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             item_status_facts = headline_status_facts
         else:
             item_status_facts = _status_facts(
-                text, source_text=f"{item.title}\n{item.raw_snippet}"
+                transaction_evidence_text, source_text=transaction_evidence_source
             )
         if classified.deal_status in {
             "rumor",
@@ -754,9 +779,11 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         current_supplements = _current_process_supplement_facts(
             classified, transaction_evidence_source
         )
+        if is_future_transaction_completion(item) and has_current_contract_assertion(item):
+            current_supplements.add("status:contract")
         item_status_facts.update(current_supplements)
         has_current_renewed_contract |= "status:contract" in current_supplements
-        current_state = _classified_current_state(classified, text)
+        current_state = _classified_current_state(classified, transaction_evidence_text)
         if (
             current_state == "ongoing"
             and "우선협상대상자 선정" in classified.tags
@@ -997,6 +1024,8 @@ def _classified_current_state(
 
     if classified.story_role == "reaction":
         return ""
+    if is_future_transaction_completion(classified.item):
+        return "confirmed" if has_current_contract_assertion(classified.item) else "ongoing"
     headline = _normalize_material_text(classified.item.title)
     if (
         contract_failure_state(headline) == "risk"
@@ -1056,6 +1085,11 @@ def _classified_current_state(
 def _is_explicit_restart_headline(classified: ClassifiedItem) -> bool:
     if classified.stage != "진행 중 딜/매각설":
         return False
+    if is_current_transaction_restart(
+        classified.item.title,
+        future_completion=is_future_transaction_completion(classified.item),
+    ):
+        return True
     title = _normalize_material_text(classified.item.title)
     return any(
         term in title
@@ -1582,6 +1616,25 @@ def _event_ids_matching_family_keys(
     return set()
 
 
+def _reviewed_history_owner_id(
+    event_id: str, events: dict[str, Any], current_time: datetime,
+) -> str:
+    """Resolve only explicit, reviewed ID links to their one ledger owner.
+
+    Collection/identity heuristics never populate these links.  They are an
+    auditable correction of existing coverage, not a same-company alias rule.
+    """
+    owners = {
+        key for key, entry in events.items()
+        if isinstance(entry, dict)
+        and event_id in entry.get("reviewed_history_aliases", [])
+        and _entry_is_recent(entry, current_time)
+    }
+    if len(owners) > 1 or (owners and event_id in events and event_id not in owners):
+        raise EventLedgerError(f"Ambiguous reviewed history alias: {event_id}")
+    return next(iter(owners)) if owners else event_id
+
+
 def _matching_previous_entries(
     event_id: str,
     url_hashes: set[str],
@@ -1593,6 +1646,9 @@ def _matching_previous_entries(
     current_time: datetime,
 ) -> list[dict[str, Any]]:
     matching_ids: set[str] = set()
+    reviewed_owner = _reviewed_history_owner_id(event_id, events, current_time)
+    if reviewed_owner != event_id:
+        matching_ids.add(reviewed_owner)
     exact = events.get(event_id)
     if isinstance(exact, dict) and _entry_is_recent(exact, current_time):
         matching_ids.add(event_id)
@@ -1718,6 +1774,22 @@ def _merge_record_entries(entries: list[dict[str, Any]]) -> dict[str, Any]:
             default=1,
         ),
     }
+    reviewed_comparison_facts = {
+        str(value)
+        for entry in entries
+        for value in entry.get("reviewed_comparison_facts", [])
+        if str(value).strip()
+    }
+    if reviewed_comparison_facts:
+        merged["reviewed_comparison_facts"] = sorted(reviewed_comparison_facts)
+    reviewed_history_aliases = {
+        str(value)
+        for entry in entries
+        for value in entry.get("reviewed_history_aliases", [])
+        if str(value).strip()
+    }
+    if reviewed_history_aliases:
+        merged["reviewed_history_aliases"] = sorted(reviewed_history_aliases)
     first_seen = [str(entry["first_seen"]) for entry in entries if entry.get("first_seen")]
     last_seen = [
         str(entry.get("last_seen") or entry.get("last_sent"))
@@ -2074,6 +2146,7 @@ def record_sent_events(
     for event_id, status in briefing.event_statuses.items():
         if event_id in quality_review_event_ids:
             continue
+        record_event_id = _reviewed_history_owner_id(event_id, events, current_time)
         provenance = current_provenance.get(
             event_id,
             {
@@ -2099,6 +2172,21 @@ def record_sent_events(
             event_ids_by_family_key,
             current_time,
         )
+        # A newly corrected parser ID can match a reviewed owner by the exact
+        # article URL before anyone has approved that new ID as an alias.
+        # Refresh the owner, without cloning its reviewed links or inventing a
+        # new reusable alias from this one article.
+        linked_reviewed_owners = {
+            key for key, previous in events.items()
+            if isinstance(previous, dict) and previous.get("reviewed_history_aliases")
+            and any(previous is matched for matched in previous_entries)
+        }
+        if linked_reviewed_owners:
+            if len(linked_reviewed_owners) != 1 or (
+                event_id in events and event_id not in linked_reviewed_owners
+            ):
+                raise EventLedgerError(f"Ambiguous reviewed history owner: {event_id}")
+            record_event_id = next(iter(linked_reviewed_owners))
         entry = _merge_record_entries(previous_entries)
         needs_facts_schema_migration = (
             _facts_schema_version(entry) < FACTS_SCHEMA_VERSION
@@ -2131,7 +2219,8 @@ def record_sent_events(
         comparison_facts = sent_facts.union(
             {
                 str(value)
-                for value in entry.get("observed_facts", [])
+                for field in ("observed_facts", "reviewed_comparison_facts")
+                for value in entry.get(field, [])
                 if str(value).strip()
             }
         )
@@ -2139,8 +2228,13 @@ def record_sent_events(
             set(briefing.event_facts.get(event_id, [])),
             comparison_facts,
         ):
-            entry = {}
+            # Reviewed ID links describe the transaction subject and survive a
+            # real restart; the old generation's comparison facts do not.
+            entry = {
+                "reviewed_history_aliases": entry["reviewed_history_aliases"]
+            } if entry.get("reviewed_history_aliases") else {}
             sent_facts = set()
+        reviewed_comparison_facts = set(entry.get("reviewed_comparison_facts", []))
         was_seed_incomplete = entry.get("seed_incomplete") is True
         same_observed_article = bool(
             provenance["fingerprints"].intersection(
@@ -2176,30 +2270,17 @@ def record_sent_events(
             # not every fact merely observed by the collector.  Unchanged
             # events only refresh last_seen.
             sent_facts.update(delivered_event_facts.get(event_id, []))
-        if was_delivered and event_id in briefing.event_fact_deltas:
-            # Facts already present on an updated event are its comparison
-            # baseline, even when a compact card does not print every
-            # structured field. Only the actual delta must be visibly
-            # delivered; otherwise a pre-existing hidden field is invented as
-            # another update on the following day.
-            current_observed = {
-                str(value)
-                for value in briefing.event_facts.get(event_id, [])
-                if str(value).strip()
-            }
-            current_delta = {
-                str(value)
-                for value in briefing.event_fact_deltas.get(event_id, [])
-                if str(value).strip()
-            }
-            sent_facts.update(current_observed.difference(current_delta))
+        # A fact omitted from the material delta is not necessarily an old
+        # delivered fact: new control/filing classifications are non-material
+        # by design. Preserve the actual prior sent facts and explicit renderer
+        # evidence above, without promoting current observations into delivery.
         if needs_facts_schema_migration and (
             same_observed_article or same_observed_url
         ):
             sent_facts.update(
                 _facts_added_by_schema_migrations(
                     set(briefing.event_facts.get(event_id, []))
-                )
+                ).difference(reviewed_comparison_facts)
             )
         entry["facts"] = sorted(sent_facts)
         entry["observed_facts"] = sorted(
@@ -2254,7 +2335,7 @@ def record_sent_events(
                 "seeded_at",
             ):
                 entry.pop(field, None)
-        events[event_id] = entry
+        events[record_event_id] = entry
         sent_aliases = (
             set(provenance["event_aliases"])
             if delivered_event_aliases is None
@@ -2830,6 +2911,8 @@ def _has_regulatory_approval_status(text: str) -> bool:
 
 
 def _has_actual_failed_status(text: str) -> bool:
+    if transaction_claim_context(text) == "requested":
+        return False
     text = re.sub(
         r"(?:특구|지정|허가|면허|자격)취소",
         "",
@@ -4015,6 +4098,8 @@ def _normalize_material_text(value: str) -> str:
 
 
 def _leading_counterparty(title: str, ownership_subject: str) -> str:
+    if is_transaction_comment_or_demand(title):
+        return ""
     normalized_title = _normalize_material_text(title)
     if re.search(
         r"(?:철회|취소|중단).{0,12}(?:하라|촉구|요구|요청|압박|주장)",
@@ -4053,7 +4138,10 @@ def _leading_counterparty(title: str, ownership_subject: str) -> str:
         party,
     )
     party = re.sub(r"(?:대표이사|회장|대표|사장|의장)$", "", party)
-    if not party or party == ownership_subject:
+    # Removing the trailing action can expose a descriptive target lead such
+    # as '태광 빠진 넥스플렉스 매각'. Revalidate the resulting name; otherwise
+    # title-only rendering records that whole phrase as a new counterparty.
+    if not party or party.endswith(_normalize_material_text(ownership_subject)):
         return ""
     if party in {"단독", "속보", "뉴스", "공시"} or re.fullmatch(r"\d+(?:조|억|만)?원(?:에)?", party):
         return ""
@@ -4091,7 +4179,7 @@ def _validate_ledger_payload(payload: dict[str, Any], ledger_path: Path) -> None
             raise EventLedgerError(f"Event ledger contains an invalid event ID: {ledger_path}")
         if not isinstance(entry, dict):
             raise EventLedgerError(f"Event ledger entry must be an object: {event_id}")
-        for field in ("facts", "observed_facts"):
+        for field in ("facts", "observed_facts", "reviewed_comparison_facts"):
             facts = entry.get(field, [])
             if not isinstance(facts, list) or any(
                 not isinstance(value, str) for value in facts
@@ -4120,6 +4208,7 @@ def _validate_ledger_payload(payload: dict[str, Any], ledger_path: Path) -> None
             "observed_fingerprints",
             "observed_family_keys",
             "observed_event_aliases",
+            "reviewed_history_aliases",
         ):
             values = entry.get(field, [])
             if not isinstance(values, list) or any(not isinstance(value, str) for value in values):
