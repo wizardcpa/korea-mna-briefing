@@ -10,11 +10,13 @@ from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from decimal import Decimal
 
-from newsclipper.amounts import iter_korean_won_amounts
+from newsclipper.amounts import iter_korean_won_amounts, iter_foreign_currency_amounts
 from newsclipper.company_extractor import (
     clean_company_candidate, extract_companies, headline_equity_parties,
     headline_share_disposal_target, headline_sale_process_target, union_merger_company,
     headline_reported_transaction_target, headline_acquisition_financing_target,
+    explicit_funding_recipient, evidence_transaction_target,
+    headline_has_generic_acquisition_target,
 )
 from newsclipper.entity_identity import (
     EntityRegistry,
@@ -643,6 +645,13 @@ STRUCTURED_PARTY_STOPWORDS = {
     "측에",
 }
 CANONICAL_ENTITY_ALIASES = {
+    # Legal/trading-name equivalence from the issuer's 2026-09-15 Aquis
+    # announcement 5922780; unrelated unnamed dealer proposals stay separate.
+    "다이렉트불리언": ("다이렉트 불리언", "Direct Bullion", "DB London Ltd"),
+    "스택btc": ("스택BTC", "스택 BTC", "Stack BTC"),
+    # Sep 15 newstopkorea/47665 names 영광YKMC in the headline and its
+    # full Korean legal name in the matching IPO-approval statement.
+    "영광와이케이엠씨": ("영광와이케이엠씨", "영광YKMC"),
     # Legal operator and reported short names. The parent 한화갤러리아 and
     # individual property-sale scopes remain separate entities/events.
     "갤러리아타임월드": ("갤러리아타임월드", "갤러리아 타임월드", "한화갤러리아타임월드", "한화갤러리아 타임월드", "타임월드"),
@@ -1887,6 +1896,12 @@ def _transaction_subject_conflict(left: ClassifiedItem, right: ClassifiedItem) -
 
 def _ownership_event_id(item: ClassifiedItem) -> str | None:
     if union_merger_event_key(item):
+        return None
+    recovered_target = evidence_transaction_target(item.item.title, item.item.raw_snippet)
+    if recovered_target:
+        return "event:ownership-transfer:" + _canonical_company_name(recovered_target)
+    if headline_has_generic_acquisition_target(item.item.title):
+        # An unnamed target cannot become the headline buyer's ownership sale.
         return None
     contextual_target = headline_reported_transaction_target(item.item.title) or headline_acquisition_financing_target(item.item.title)
     if contextual_target:
@@ -5191,6 +5206,9 @@ def _is_specific_targetless_spac_merger_status(
 def _canonical_deal_key(item: ClassifiedItem, normalized: str, action: str) -> str | None:
     if action not in CANONICAL_DEAL_ACTIONS:
         return None
+    recovered_target = evidence_transaction_target(item.item.title, item.item.raw_snippet)
+    if recovered_target and action in {"acquisition", "control-transfer", "sale-process"}:
+        return "event:ownership-transfer:" + _canonical_company_name(recovered_target)
 
     if headline_acquisition_financing_target(item.item.title):
         # Financing reports mention former bidders and lenders alongside the
@@ -5472,16 +5490,11 @@ def _funding_event_key(item: ClassifiedItem, normalized: str, action: str) -> st
     if action == "capital-market" and not is_explicit_raise and not investor_led_funding:
         return None
 
-    if primary_subject:
+    if primary_subject and not _funding_investor_context(primary_subject, item.item.title):
         return "funding:" + primary_subject
 
-    entities = [value for value in _canonical_entities(item, normalized) if value not in FUNDING_NON_SUBJECTS]
-    if entities:
-        return "funding:" + entities[0]
-
-    primary = _primary_company(item)
-    if primary and primary not in FUNDING_NON_SUBJECTS:
-        return "funding:" + primary
+    # Merely being the only recognized company in a snippet does not bind a
+    # recipient role. Large investors are often known before young investees.
     return None
 
 
@@ -5516,6 +5529,9 @@ def _headline_company_mentions_cached(title: str, names: tuple[tuple[str, str], 
 
 def _explicit_funding_recipient(item: ClassifiedItem) -> str:
     title = item.item.title
+    explicit = explicit_funding_recipient(title, item.item.raw_snippet)
+    if explicit:
+        return _canonical_company_name(explicit)
     equity_pair = headline_equity_parties(title)
     if equity_pair:
         return _canonical_company_name(equity_pair[1])
@@ -5687,9 +5703,8 @@ def funding_amount_review(cluster_or_items: IssueCluster | Sequence[ClassifiedIt
                     if not re.search(r"투자\s*참여금|출자액|개별\s*투자금|투자분", sentence):
                         continue
                 amounts = [(amount.start, amount.end, amount.raw, "krw", format((amount.eok * Decimal(100000000)).normalize(), "f")) for amount in iter_korean_won_amounts(sentence)]
-                for match in re.finditer(r"(?P<number>\d[\d,.]*)\s*(?P<unit>억|만)?\s*(?P<currency>유로|달러)", sentence):
-                    value = Decimal(match.group("number").replace(",", "")) * {"억": Decimal(100000000), "만": Decimal(10000), None: Decimal(1)}[match.group("unit")]
-                    amounts.append((match.start(), match.end(), match.group(), "eur" if match.group("currency") == "유로" else "usd", format(value.normalize(), "f")))
+                for amount in iter_foreign_currency_amounts(sentence):
+                    amounts.append((amount.start, amount.end, amount.raw, amount.currency, format(amount.value.normalize(), "f")))
                 for start, end, raw, currency, value in amounts:
                     before = sentence[max(0, start - 32):start]
                     after = sentence[end:end + 24]
@@ -5845,6 +5860,7 @@ def _funding_primary_subject(item: ClassifiedItem) -> str:
             and value not in FUNDING_NON_SUBJECTS
             and value in title_normalized
             and _is_meaningful_company(value)
+            and not _funding_investor_context(value, item.item.title)
         ):
             return value
 
@@ -5867,6 +5883,11 @@ def _funding_investor_context(company: str, title: str) -> bool:
     variants = _entity_registry().variants(company)
     for variant in variants:
         normalized_variant = _normalize(variant)
+        if re.search(
+            re.escape(normalized_variant) + r"(?:가|이)?(?:시리즈[a-f]|프리ipo|시드)?투자(?:에|를)?(?:참여|주도)",
+            normalized_title,
+        ):
+            return True
         if any(
             marker in normalized_title
             for marker in (
@@ -5875,6 +5896,10 @@ def _funding_investor_context(company: str, title: str) -> bool:
                 normalized_variant + "로부터",
                 normalized_variant + "주도",
                 normalized_variant + "참여",
+                normalized_variant + "가찜한",
+                normalized_variant + "이찜한",
+                normalized_variant + "가투자한",
+                normalized_variant + "이투자한",
             )
         ):
             return True
@@ -6071,7 +6096,7 @@ def _has_actual_failed_deal_signal(normalized: str) -> bool:
     # normalization step removed its question mark.
     uncertain_failure = re.search(
         r"(?:무산|불발|철회|결렬|중단)"
-        r"(?:되나|될까|될(?:가능성|우려|위기|수도|수있|전망|관측)|"
+        r"(?:되나|될까|할|될(?:가능성|우려|위기|수도|수있|전망|관측)|"
         r"가능성|우려|위기|기로|갈림길|수도|여부|전망|관측|설)",
         normalized,
     )

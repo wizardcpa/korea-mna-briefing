@@ -68,7 +68,8 @@ class September14EditorialSelectionTest(unittest.TestCase):
         rendered = render_telegram(briefing)
         self.assertIn("인수 설", rendered)
         self.assertNotRegex(rendered, r"\d+\. \[(?:확정|진행|업데이트|소수지분)")
-        self.assertIn(f'1. <a href="{item.item.url}">', rendered)
+        self.assertIn('1. <b>', rendered)
+        self.assertIn(f'<a href="{item.item.url}">원문 열기 ↗</a>', rendered)
         self.assertEqual(_transaction_amount(item), "")
 
     def test_deposit_is_not_promoted_as_total_or_delivered_price(self):

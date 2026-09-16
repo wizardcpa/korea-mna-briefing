@@ -11,8 +11,10 @@ from newsclipper.issues import (
     IssueCluster,
     cluster_event_id,
     cluster_items,
+    canonical_company_name,
     entity_identity_diagnostics,
     event_representative_sort_key,
+    explicit_transaction_company_keys,
     issue_debug,
     issue_key,
     is_linked_funding_cluster,
@@ -30,6 +32,7 @@ from newsclipper.taxonomy import (
     EVENT_MINORITY_EQUITY,
     EVENT_MNA,
     EVENT_STARTUP_FUNDING,
+    current_event_evidence_text,
     effective_event_type,
     effective_story_role,
     is_specific_ipo_event,
@@ -994,11 +997,69 @@ def _cluster_primary_event_types(cluster: IssueCluster) -> set[str]:
         )
         and (
             _is_control_deal_with_residual_minority_followup(cluster)
+            or _is_control_deal_with_stake_coverage(cluster)
             or _is_dominant_explicit_transaction_cluster(cluster, primary_items)
         )
     ):
         return {EVENT_MNA}
     return primary_types
+
+
+def _is_control_deal_with_stake_coverage(cluster: IssueCluster) -> bool:
+    """A sub-50% stake report can describe an evidenced control acquisition.
+
+    Use the same named buyer and target, not article counts or a shared buyer,
+    to reconcile equity-framed headlines with explicit control evidence.
+    Explicit non-control claims remain contradictory and require review.
+    """
+    primary_types = {
+        effective_event_type(item) for item in cluster.items
+        if effective_story_role(item) in {"transaction", "status_update"}
+    }
+    primary_types.discard("review")
+    if not primary_types.issubset({EVENT_MNA, EVENT_MINORITY_EQUITY}):
+        return False
+    anchors: list[set[str]] = []
+    minority_items = []
+    for item in cluster.items:
+        if effective_event_type(item) == EVENT_MINORITY_EQUITY:
+            minority_items.append(item)
+        if effective_event_type(item) != EVENT_MNA or item.control_effect != CONTROL_TRANSFER:
+            continue
+        if item.item.origin == "dart":
+            roles = item.item.metadata.get("transaction_party_roles", {})
+            buyers = roles.get("buyer", []) if isinstance(roles, dict) else []
+            if isinstance(buyers, str):
+                buyers = [buyers]
+            issuer = canonical_company_name(re.split(r"\s+[-–—]\s+", item.item.title, maxsplit=1)[0])
+            for buyer in buyers:
+                pair = {issuer, canonical_company_name(str(buyer))} - {""}
+                if len(pair) == 2:
+                    anchors.append(pair)
+        elif re.search(r"경영권\s*(?:인수|확보|매각|양도)|최대주주\s*(?:변경|등극)", item.item.title):
+            parties = explicit_transaction_company_keys(item)
+            if len(parties) == 2:
+                anchors.append(parties)
+    if not anchors or not minority_items:
+        return False
+    for item in minority_items:
+        title = item.item.title
+        if _has_explicit_non_control_claim(item):
+            return False
+        parties = explicit_transaction_company_keys(item)
+        # A quoted target can be missed by free-text extraction. Match only
+        # complete title tokens against the independently evidenced pair.
+        parties.update(canonical_company_name(token) for token in TITLE_TOKEN_RE.findall(title))
+        if not any(pair.issubset(parties) for pair in anchors):
+            return False
+    return True
+
+
+def _has_explicit_non_control_claim(item: ClassifiedItem) -> bool:
+    return bool(re.search(
+        r"경영권\s*(?:없이|없는|제외)|비경영권|단순\s*투자|경영\s*참여\s*(?:없|안)",
+        current_event_evidence_text(item.item),
+    ))
 
 
 def _is_dominant_explicit_transaction_cluster(
@@ -1122,6 +1183,7 @@ def _is_control_deal_with_residual_minority_followup(
         return False
     if any(
         item.control_effect not in {CONTROL_NON_CONTROL, CONTROL_UNKNOWN}
+        or _has_explicit_non_control_claim(item)
         for item in minority_items
     ):
         return False

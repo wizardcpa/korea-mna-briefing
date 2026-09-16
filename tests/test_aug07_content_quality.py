@@ -115,7 +115,7 @@ class August07ContentQualityTest(unittest.TestCase):
         self.assertIn("개정 상법 시행 첫해", impact_text)
         self.assertNotIn("\n- 시행 효과", impact_text)
         self.assertEqual(
-            sum(line[:1].isdigit() and '. <a href="' in line for line in impact_text.splitlines()),
+            sum(line[:1].isdigit() and '. <b>' in line for line in impact_text.splitlines()),
             1,
         )
 

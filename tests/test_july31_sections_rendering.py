@@ -229,7 +229,7 @@ class July31SectionsRenderingTest(unittest.TestCase):
 
         self.assertNotIn("언론 보도", text)
         self.assertNotIn("기타", text)
-        self.assertIn('<a href="https://example.com/july31/sections/7">가비아 공개매수 추진</a>', text)
+        self.assertIn('<a href="https://example.com/july31/sections/7">원문 열기 ↗</a>', text)
 
     def test_single_dart_correction_names_the_changed_field(self) -> None:
         item = _classified(
@@ -304,7 +304,7 @@ class July31SectionsRenderingTest(unittest.TestCase):
         self.assertIn('프리 시리즈B 투자 유치', text)
         self.assertNotIn("[IPO] 씨이케이", text)
 
-    def test_live_history_applies_section_cap_and_json_matches_telegram(self) -> None:
+    def test_live_history_keeps_all_section_candidates_and_json_matches_telegram(self) -> None:
         items = [
             _classified(
                 f"기업{index}, 최대주주 지분 변경 결정",
@@ -343,9 +343,9 @@ class July31SectionsRenderingTest(unittest.TestCase):
         payload = json.loads(render_json(briefing))
         text = render_telegram(briefing)
 
-        self.assertEqual(len(selected_ids), 2)
+        self.assertEqual(len(selected_ids), 7)
         self.assertTrue(set(selected_ids).issubset(candidate_ids))
-        self.assertEqual(payload["delivery_card_count"], 2)
+        self.assertEqual(payload["delivery_card_count"], 7)
         self.assertEqual(
             {
                 card["event_id"]
@@ -353,7 +353,7 @@ class July31SectionsRenderingTest(unittest.TestCase):
             },
             set(selected_ids),
         )
-        self.assertEqual(sum(text.count(item.item.title) for item in items), 2)
+        self.assertEqual(sum(text.count(item.item.title) for item in items), 7)
 
     def test_unrelated_short_dart_name_cannot_mutate_delivery_event_id(
         self,

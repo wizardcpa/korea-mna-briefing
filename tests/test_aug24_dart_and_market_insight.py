@@ -203,7 +203,7 @@ class August24MarketInsightTest(unittest.TestCase):
         self.assertNotEqual(deal.event_type, EVENT_MARKET_INSIGHT)
         self.assertEqual(len(cluster_items([roundup, deal])), 2)
 
-    def test_market_insights_render_separately_and_are_capped_at_two(self) -> None:
+    def test_market_insights_render_separately_without_section_cap(self) -> None:
         items = [
             _classified(
                 "맘스터치 1조·노랑통닭 2천억 그리고 버거킹까지…M&A 맛집 총출동",
@@ -231,7 +231,7 @@ class August24MarketInsightTest(unittest.TestCase):
         text = render_telegram(briefing)
 
         self.assertIn("[시장 동향·업계 해설]", text)
-        self.assertEqual(text.count('href="'), 2)
+        self.assertEqual(text.count('href="'), 3)
         self.assertNotIn("\n- 시장 해설", text)
         self.assertNotIn("[확정] 박영걸", text)
 

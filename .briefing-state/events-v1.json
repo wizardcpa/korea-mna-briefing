@@ -14274,12 +14274,14 @@
         "price:492억원",
         "stage:confirmed",
         "stage:ongoing",
+        "status:completed",
         "status:contract"
       ],
       "observed_url_hashes": [
         "0950b781d2d5c6bb8126b7f04b04146911f3829dc612fabcb1be6b9d8f7cffbf",
         "43b9c79860a7c0229147fd4b3c519e1189a2a1b189b0cefe94182ecbd3de5aa2",
         "656b7300a8af7ea1e3b2e9aa809b6a2154123a1ef67123db6d0bc7fdc6c501d4",
+        "9f2ea1c37057314e435ace5ec7f5dbec85d20aaff8ad5fe78721eca00c0fd08f",
         "b2254277ba5d27afa85af2a1a0288e45b3901ad913547fc7796a340571c3fc6e",
         "cdffa319c6dbc32f86d5bc98e309040f800f0248be4b1de821db3629831913c7",
         "de95ad9d13aeb1d7cd04094a7248715a9a336c581e026e0029c0e90522f252bf"
@@ -14304,23 +14306,37 @@
         "party:그래피",
         "party:레이",
         "party:이상철외1인",
+        "price:491억원",
         "stage:confirmed",
+        "stake-ratio:26",
+        "status:completed",
         "status:contract"
       ],
       "observed_event_aliases": [],
       "facts_schema_version": 4,
       "first_seen": "2026-08-11T08:06:43.594195+09:00",
-      "last_seen": "2026-09-10T08:12:51.686341+09:00",
-      "last_sent": "2026-09-10T08:12:51.686341+09:00",
-      "last_sent_status": "updated",
+      "last_seen": "2026-09-16T08:13:39.098744+09:00",
+      "last_sent": "2026-09-16T08:13:39.098744+09:00",
+      "last_sent_status": "new",
       "delivery_disposition": "delivered",
       "observed_fingerprints": [
         "426569f0f81dc238a7be81a912e44ba6c926ee8b9c8ab809b02a569b7a6bcac4",
         "5f7e902a4882063c22ca1b4ba340ef8fac9df97acb257241e697b5c9cdabaa32",
         "b6024fcc8a112b1851a384bd2e1d366532d718a30fad9b66087b71debfbd6ec8",
+        "c50444b7486bc3685f7946d6194b2bde10fce10c1b81f1d4602b4a2b249b0ed3",
         "cc64448d4f5a9c5ac08543f647552720636531583df6a05a0d08418c6cc457b8",
         "dd5b9c30c25079b1a796fa7c3db1ad2b378ba7203e6a644e1772919a74e2ca34",
         "ddb95e59bf1c97821b5449590a512c28b5fee030e4e6addf88d8e9c6aff06699"
+      ],
+      "reviewed_comparison_excluded_facts": [
+        "status:completed"
+      ],
+      "reviewed_comparison_facts": [
+        "stage:ongoing",
+        "status:partial-completed"
+      ],
+      "reviewed_history_aliases": [
+        "event:ownership-transfer:레이"
       ]
     },
     "event:funding:어썸레이:amount:krw:75억": {
@@ -31100,37 +31116,6 @@
         "event:alias:라포랩스sk스토아|acquisition"
       ]
     },
-    "event:deal:그래피|확보해|acquisition": {
-      "facts": [
-        "control:control_transfer",
-        "price:491억원",
-        "stage:confirmed",
-        "status:completed"
-      ],
-      "observed_facts": [
-        "condition:control-transfer",
-        "control:control_transfer",
-        "price:491억원",
-        "stage:confirmed",
-        "stake-ratio:26",
-        "status:completed",
-        "status:contract"
-      ],
-      "facts_schema_version": 4,
-      "first_seen": "2026-09-16T08:13:39.098744+09:00",
-      "last_seen": "2026-09-16T08:13:39.098744+09:00",
-      "observed_url_hashes": [
-        "9f2ea1c37057314e435ace5ec7f5dbec85d20aaff8ad5fe78721eca00c0fd08f"
-      ],
-      "observed_family_keys": [],
-      "observed_event_aliases": [],
-      "observed_fingerprints": [
-        "c50444b7486bc3685f7946d6194b2bde10fce10c1b81f1d4602b4a2b249b0ed3"
-      ],
-      "last_sent": "2026-09-16T08:13:39.098744+09:00",
-      "last_sent_status": "new",
-      "delivery_disposition": "delivered"
-    },
     "event:ownership-transfer:굿리치": {
       "facts": [
         "party:jc파트너스",
@@ -31191,31 +31176,6 @@
         "981750dd75bcf7c90607b6af856bacefe8ad9dd9c9a493377b336b70a83615d8",
         "e63f1b50475070c161072ca8d010671cc800ac73f9f5ac59b0de548b0497affc",
         "f494c1b0a8acc2669085861cbcde9fdfd94505084b786d8aacd9c54eaee2fda1"
-      ],
-      "last_sent": "2026-09-16T08:13:39.098744+09:00",
-      "last_sent_status": "new",
-      "delivery_disposition": "delivered"
-    },
-    "event:funding:삼성전자:round:series-a": {
-      "facts": [
-        "round:series-a",
-        "status:observed"
-      ],
-      "observed_facts": [
-        "round:series-a"
-      ],
-      "facts_schema_version": 4,
-      "first_seen": "2026-09-16T08:13:39.098744+09:00",
-      "last_seen": "2026-09-16T08:13:39.098744+09:00",
-      "observed_url_hashes": [
-        "0f66b200a2efa9cf8ba0d3bcb8e6a602e50b4b1fb9d52c676ccd108cfd292118",
-        "b2c8647291010b543cbbd794cbf17b3476bf254672575da4a31e28324edacfd9"
-      ],
-      "observed_family_keys": [],
-      "observed_event_aliases": [],
-      "observed_fingerprints": [
-        "3efef43c869cd2e340021ca6afaae8745eeacf4c5fe5a38e834d75e295ca0daa",
-        "a7bab765ea79460f2eb2bc29e620330f48b642a7fd09e41d1e6748280a489a85"
       ],
       "last_sent": "2026-09-16T08:13:39.098744+09:00",
       "last_sent_status": "new",
@@ -31732,6 +31692,31 @@
       "observed_event_aliases": [],
       "observed_fingerprints": [
         "a08a5dc3cd6c18d9b6fa3d335c06d745c2c6398e29d86fd91aff95a721613204"
+      ],
+      "last_sent": "2026-09-16T08:13:39.098744+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:funding:유클리드:round:series-a": {
+      "facts": [
+        "round:series-a",
+        "status:observed"
+      ],
+      "observed_facts": [
+        "round:series-a"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-09-16T08:13:39.098744+09:00",
+      "last_seen": "2026-09-16T08:13:39.098744+09:00",
+      "observed_url_hashes": [
+        "0f66b200a2efa9cf8ba0d3bcb8e6a602e50b4b1fb9d52c676ccd108cfd292118",
+        "b2c8647291010b543cbbd794cbf17b3476bf254672575da4a31e28324edacfd9"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "3efef43c869cd2e340021ca6afaae8745eeacf4c5fe5a38e834d75e295ca0daa",
+        "a7bab765ea79460f2eb2bc29e620330f48b642a7fd09e41d1e6748280a489a85"
       ],
       "last_sent": "2026-09-16T08:13:39.098744+09:00",
       "last_sent_status": "new",

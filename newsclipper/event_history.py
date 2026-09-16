@@ -50,6 +50,7 @@ from newsclipper.taxonomy import (
     transaction_claim_context,
     is_transaction_comment_or_demand,
     is_future_transaction_completion,
+    has_partial_transaction_completion,
     current_consortium_participants,
     has_current_contract_assertion,
     is_current_transaction_restart,
@@ -470,6 +471,7 @@ def evaluate_event_history(
     as_of: datetime | None = None,
     clusters: list[IssueCluster] | None = None,
     fact_deltas: dict[str, list[str]] | None = None,
+    receipt_dir: str | Path | None = None,
 ) -> tuple[list[str], dict[str, str], dict[str, list[str]]]:
     """Classify current transaction events as new, updated, or unchanged.
 
@@ -483,6 +485,10 @@ def evaluate_event_history(
     previous_events = ledger.get("events", {})
     if not isinstance(previous_events, dict):
         raise EventLedgerError("Event ledger 'events' must be an object.")
+    receipt_ipo_facts = _delivered_ipo_roundup_facts(
+        Path(receipt_dir) if receipt_dir is not None else Path(ledger_path).parent.parent / ".delivery-receipts",
+        current_time,
+    )
 
     event_order: list[str] = []
     current_facts: dict[str, set[str]] = {}
@@ -535,13 +541,13 @@ def evaluate_event_history(
             previous_ids_by_family_key,
             current_time,
         )
-        if not previous_entries:
+        if not previous_entries and not receipt_ipo_facts.get(event_id):
             status = "new"
             additions = {
                 fact for fact in facts if fact != "status:observed"
             }
         else:
-            previous_facts: set[str] = set()
+            previous_facts: set[str] = set(receipt_ipo_facts.get(event_id, ()))
             for previous in previous_entries:
                 entry_facts = {
                     str(value)
@@ -551,6 +557,11 @@ def evaluate_event_history(
                 entry_facts.difference_update(
                     _invalidated_sent_facts_for_entry(event_id, previous)
                 )
+                # A reviewed correction can invalidate a delivered assertion
+                # for comparison while preserving the immutable delivery
+                # facts. Only explicit, evidence-backed correction plans
+                # populate this field; extraction never guesses exclusions.
+                entry_facts.difference_update(previous.get("reviewed_comparison_excluded_facts", []))
                 previous_facts.update(entry_facts)
             previous_facts.update(
                 _identity_implied_sent_facts(event_id, previous_entries)
@@ -678,7 +689,13 @@ def evaluate_event_history(
                     fact for fact in facts if fact != "status:observed"
                 }
             else:
-                additions = _material_additions(set(facts), previous_facts)
+                additions = _material_additions(
+                    set(facts), previous_facts,
+                    explicit_price_change=any(
+                        _has_explicit_transaction_price_revision(item.item.title)
+                        for item in current_items[event_id]
+                    ),
+                )
                 status = "updated" if additions else "unchanged"
         statuses[event_id] = status
         if fact_deltas is not None:
@@ -687,6 +704,52 @@ def evaluate_event_history(
             display_event_ids.append(event_id)
 
     return display_event_ids, statuses, serialized_facts
+
+
+def _delivered_ipo_roundup_facts(receipt_dir: Path, as_of: datetime) -> dict[str, set[str]]:
+    """Recover visible IPO milestones missed by older per-issuer recording.
+
+    An observed alias is insufficient: it may have appeared only behind a
+    generic related-article link. Read the successful delivery receipt's exact
+    numbered title, verify its stored digest and time, and infer only the
+    shared milestone explicitly shown beside all named issuers.
+    """
+
+    result: dict[str, set[str]] = {}
+    if not receipt_dir.is_dir():
+        return result
+    for path in sorted(receipt_dir.glob("*/*.json")):
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            if payload.get("status") != "delivered" or payload.get("channel") != "telegram":
+                continue
+            sent_at = _parse_ledger_timestamp(payload.get("sent_at"))
+            if not timedelta(0) < as_of - sent_at <= EVENT_REUSE_AFTER:
+                continue
+            messages = payload.get("delivery", {}).get("messages", [])
+            for message in messages:
+                text = message.get("text", "")
+                if hashlib.sha256(text.encode("utf-8")).hexdigest() != message.get("sha256"):
+                    continue
+                for line in text.splitlines():
+                    visible = html.unescape(re.sub(r"<[^>]*>", "", line)).strip()
+                    numbered = re.match(r"^\d+\.\s+(.+)$", visible)
+                    if not numbered:
+                        continue
+                    title = numbered.group(1)
+                    issuers = explicit_ipo_roundup_title_issuers(title)
+                    facts = _capital_market_status_facts(title)
+                    if len(issuers) < 2 or len(facts) != 1:
+                        continue
+                    for issuer in issuers:
+                        company = canonical_company_name(issuer)
+                        if company:
+                            result.setdefault(f"event:capital-market:{company}:ipo", set()).update(facts)
+        except (OSError, ValueError, TypeError, AttributeError, EventLedgerError):
+            # Optional migration evidence fails open. It must never invent a
+            # sent baseline when a receipt is incomplete or malformed.
+            continue
+    return result
 
 
 def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[str]:
@@ -784,6 +847,8 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         item_status_facts.update(current_supplements)
         has_current_renewed_contract |= "status:contract" in current_supplements
         current_state = _classified_current_state(classified, transaction_evidence_text)
+        if has_partial_transaction_completion(item):
+            item_status_facts.add("status:partial-completed")
         if (
             current_state == "ongoing"
             and "우선협상대상자 선정" in classified.tags
@@ -1024,6 +1089,8 @@ def _classified_current_state(
 
     if classified.story_role == "reaction":
         return ""
+    if has_partial_transaction_completion(classified.item):
+        return "ongoing"
     if is_future_transaction_completion(classified.item):
         return "confirmed" if has_current_contract_assertion(classified.item) else "ongoing"
     headline = _normalize_material_text(classified.item.title)
@@ -1261,6 +1328,7 @@ def _reconcile_current_event_facts(
         reconciled.discard("status:failed")
         reconciled.discard("status:unconfirmed")
         reconciled.discard("status:denied")
+        reconciled.discard("status:partial-completed")
         reconciled.difference_update(process_facts)
         reconciled.discard("stage:ongoing")
         reconciled.add("stage:confirmed")
@@ -1782,6 +1850,13 @@ def _merge_record_entries(entries: list[dict[str, Any]]) -> dict[str, Any]:
     }
     if reviewed_comparison_facts:
         merged["reviewed_comparison_facts"] = sorted(reviewed_comparison_facts)
+    reviewed_exclusions = {
+        str(value) for entry in entries
+        for value in entry.get("reviewed_comparison_excluded_facts", [])
+        if str(value).strip()
+    }
+    if reviewed_exclusions:
+        merged["reviewed_comparison_excluded_facts"] = sorted(reviewed_exclusions)
     reviewed_history_aliases = {
         str(value)
         for entry in entries
@@ -2128,6 +2203,10 @@ def record_sent_events(
     )
     delivered_event_aliases = briefing.delivered_event_aliases
     displayed_event_ids = set(briefing.display_event_ids)
+    # Apply issuer-level delivery evidence after the ordinary entries. A
+    # standalone observation later in this loop must not overwrite a visible
+    # milestone carried by today's roundup.
+    pending_alias_deliveries: list[tuple[str, dict[str, Any], set[str]]] = []
     # A quality-gate hold is a pending editorial decision, not an observation
     # baseline.  Persisting its current facts would make the next run classify
     # the same unsent event as unchanged, so a later rule correction could
@@ -2315,6 +2394,12 @@ def record_sent_events(
                 }.union(provenance["fingerprints"])
             )
         if was_delivered:
+            exclusions = set(entry.get("reviewed_comparison_excluded_facts", []))
+            exclusions.difference_update(delivered_event_facts.get(event_id, []))
+            if exclusions:
+                entry["reviewed_comparison_excluded_facts"] = sorted(exclusions)
+            else:
+                entry.pop("reviewed_comparison_excluded_facts", None)
             entry["last_sent"] = timestamp
             entry["last_sent_status"] = status
             entry["delivery_disposition"] = "delivered"
@@ -2350,26 +2435,40 @@ def record_sent_events(
                 # would make a later standalone issuer article look already
                 # sent even though its name was hidden behind "기사 N".
                 continue
-            existing_alias = events.get(alias_event_id)
-            if isinstance(existing_alias, dict) and _entry_is_recent(
-                existing_alias,
-                current_time,
-            ):
-                # Once an issuer receives its own article, its milestones must
-                # evolve independently from the other issuers in the roundup.
-                continue
-            alias_entry = dict(entry)
+            alias_facts: set[str] = set()
+            for cluster in observed_clusters:
+                if history_event_id(cluster) != event_id:
+                    continue
+                for article in cluster.items:
+                    single = IssueCluster(cluster.key, article, [article])
+                    if alias_event_id in cluster_event_aliases(single):
+                        alias_facts.update(material_event_facts([article]))
+            alias_facts.intersection_update(delivered_event_facts.get(event_id, []))
+            if alias_facts:
+                pending_alias_deliveries.append((alias_event_id, dict(entry), alias_facts))
+
+    for alias_event_id, source_entry, alias_facts in pending_alias_deliveries:
+        existing_alias = events.get(alias_event_id)
+        if isinstance(existing_alias, dict) and _entry_is_recent(existing_alias, current_time):
+            alias_entry = dict(existing_alias)
+            alias_entry["facts"] = sorted(set(alias_entry.get("facts", [])).union(alias_facts))
+            alias_entry["observed_facts"] = sorted(
+                set(alias_entry.get("observed_facts", [])).union(alias_facts)
+            )
+            for field in ("last_seen", "last_sent", "last_sent_status", "delivery_disposition", "facts_schema_version"):
+                alias_entry[field] = source_entry[field]
+        else:
+            alias_entry = source_entry
+            alias_entry["facts"] = sorted(alias_facts)
+            alias_entry["observed_facts"] = sorted(alias_facts)
             alias_entry["observed_url_hashes"] = []
             alias_entry["observed_fingerprints"] = []
             alias_entry["observed_family_keys"] = []
-            for field in (
-                "seed_incomplete",
-                "seed_url_hashes",
-                "seed_fingerprints",
-                "seeded_at",
-            ):
-                alias_entry.pop(field, None)
-            events[alias_event_id] = alias_entry
+            # An issuer alias must not inherit other issuers as its aliases.
+            alias_entry["observed_event_aliases"] = [alias_event_id]
+        for field in ("seed_incomplete", "seed_url_hashes", "seed_fingerprints", "seeded_at"):
+            alias_entry.pop(field, None)
+        events[alias_event_id] = alias_entry
 
     payload["version"] = LEDGER_VERSION
     payload["updated_at"] = timestamp
@@ -3345,7 +3444,9 @@ def _canonical_decimal_text(value: str) -> str:
     return numeric.lstrip("+")
 
 
-def _material_additions(current: set[str], previous: set[str]) -> set[str]:
+def _material_additions(
+    current: set[str], previous: set[str], *, explicit_price_change: bool = False,
+) -> set[str]:
     additions = current - previous
     if not additions:
         return set()
@@ -3370,7 +3471,7 @@ def _material_additions(current: set[str], previous: set[str]) -> set[str]:
     previous_prices = {
         fact for fact in previous if fact.startswith("price:")
     }
-    if previous_prices:
+    if previous_prices and not explicit_price_change:
         additions = {
             fact
             for fact in additions
@@ -3412,6 +3513,19 @@ def _material_additions(current: set[str], previous: set[str]) -> set[str]:
             continue
         if not _is_material_update_fact(fact):
             continue
+        if fact == "stage:ongoing" and previous and not process_restarted:
+            # A generic progress label is parser enrichment, not a milestone.
+            # Bids, signing and explicit restarts have their own status facts.
+            continue
+        if fact.startswith("price:") and previous_prices and not explicit_price_change:
+            currency = _foreign_price_currency(fact)
+            prior_currencies = {_foreign_price_currency(value) for value in previous_prices}
+            if currency and all(prior_currencies) and currency not in prior_currencies:
+                # Different foreign currencies alone cannot prove a price
+                # change. Do not invent an exchange rate or assert equality;
+                # retain the observations and await like-currency terms or
+                # an explicit price-revision assertion.
+                continue
         if fact.startswith("stage:") and phase_rank.get(fact, 0) <= previous_phase:
             continue
         if fact in ipo_phase_rank and ipo_phase_rank[fact] <= previous_ipo_phase:
@@ -3439,6 +3553,19 @@ def _material_additions(current: set[str], previous: set[str]) -> set[str]:
             continue
         material.add(fact)
     return material
+
+
+def _foreign_price_currency(fact: str) -> str:
+    match = re.fullmatch(r"price:[\d,.]+(?:조|억|만)?(달러|유로|엔|위안|파운드)", fact)
+    return match.group(1) if match else ""
+
+
+def _has_explicit_transaction_price_revision(title: str) -> bool:
+    dense = _normalize_material_text(title)
+    amount = r"(?:인수가|매각가|거래가|거래대금|거래금액|인수대금|매각대금)"
+    change = r"(?:변경|인상|인하|상향|하향|증액|감액|조정|정정|올렸|낮췄)"
+    match = re.search(rf"{amount}.{{0,28}}{change}|{change}(?:된|한)?{amount}", dense)
+    return bool(match and transaction_claim_context(dense, match.start(), match.end()) == "current")
 
 
 def price_facts_are_currency_equivalent(left: str, right: str) -> bool:
@@ -4114,6 +4241,11 @@ def _leading_counterparty(title: str, ownership_subject: str) -> str:
     match = LEADING_COUNTERPARTY_RE.search(title)
     if not match:
         return ""
+    remainder = _normalize_material_text(title[match.end():])
+    if "매각" in remainder and not re.search(r"인수|공개매수|우선협상|컨소시엄", remainder):
+        # A parent announcing its subsidiary sale (or answering a rumor) is
+        # the seller. Naming it again does not establish a newly joined buyer.
+        return ""
     party = _normalize_material_text(match.group("party"))
     # A descriptive headline lead naming the target is not a new bidder:
     # '50년 주방가구 에넥스', '태광 빠진 넥스플렉스', etc.
@@ -4179,7 +4311,7 @@ def _validate_ledger_payload(payload: dict[str, Any], ledger_path: Path) -> None
             raise EventLedgerError(f"Event ledger contains an invalid event ID: {ledger_path}")
         if not isinstance(entry, dict):
             raise EventLedgerError(f"Event ledger entry must be an object: {event_id}")
-        for field in ("facts", "observed_facts", "reviewed_comparison_facts"):
+        for field in ("facts", "observed_facts", "reviewed_comparison_facts", "reviewed_comparison_excluded_facts"):
             facts = entry.get(field, [])
             if not isinstance(facts, list) or any(
                 not isinstance(value, str) for value in facts
@@ -4187,6 +4319,8 @@ def _validate_ledger_payload(payload: dict[str, Any], ledger_path: Path) -> None
                 raise EventLedgerError(
                     f"Event ledger {field} must be a string array: {event_id}"
                 )
+        if not set(entry.get("reviewed_comparison_excluded_facts", [])).issubset(entry.get("facts", [])):
+            raise EventLedgerError(f"Reviewed comparison exclusions must reference recorded delivery facts: {event_id}")
         for field in ("first_seen", "last_seen", "last_sent", "seeded_at"):
             value = entry.get(field)
             if value is not None:

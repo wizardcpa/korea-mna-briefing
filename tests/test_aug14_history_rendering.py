@@ -131,7 +131,7 @@ class August14HistoryRenderingTest(unittest.TestCase):
         self.assertIn("status:preferred-bidder", facts)
         self.assertNotIn("status:contract", facts)
         self.assertNotIn("status:failed", facts)
-        self.assertIn(">알파, 베타 재매각 우선협상대상자 선정</a>", rendered)
+        self.assertIn(">알파, 베타 재매각 우선협상대상자 선정</b>", rendered)
         self.assertNotIn("\n- 우선협상대상자 선정", rendered)
         self.assertNotIn("\n- 계약 체결", rendered)
 
@@ -413,7 +413,7 @@ class August14HistoryRenderingTest(unittest.TestCase):
                 cluster = IssueCluster("lakers-outcome", pending, [pending, latest])
                 rendered = render_telegram(_briefing([cluster]))
                 self.assertIn("status:completed" if status == "completed" else "status:failed", material_event_facts(cluster))
-                self.assertIn(f">{title}</a>", rendered)
+                self.assertIn(f">{title}</b>", rendered)
                 self.assertNotIn("\n- 인수 합의·승인 대기", rendered)
 
     def test_failed_negotiation_history_cannot_relabel_latest_decision(self) -> None:
@@ -441,7 +441,7 @@ class August14HistoryRenderingTest(unittest.TestCase):
         clusters = cluster_items(items)
         self.assertEqual(len(clusters), 1)
         rendered = render_telegram(_briefing(clusters))
-        self.assertIn(">KDB생명 인수 결정</a>", rendered)
+        self.assertIn(">KDB생명 인수 결정</b>", rendered)
         self.assertNotIn("\n- 인수 협상", rendered)
         self.assertNotIn("\n- 무산·철회", rendered)
 

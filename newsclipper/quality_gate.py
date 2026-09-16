@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import re
+from newsclipper.company_extractor import evidence_transaction_target
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal
 from typing import Any, Iterable
 from urllib.parse import parse_qs, urlsplit
 
@@ -242,6 +244,7 @@ def run_pre_send_quality_gate(
         for item in cluster.items:
             item.item.metadata.pop("_publication_geography", None)
             item.item.metadata.pop("_publication_amount", None)
+            item.item.metadata.pop("_publication_primary_url", None)
         facts = set(facts_by_id.get(event_id) or material_event_facts(cluster))
         comparison_facts[event_id] = facts
         card_evidence = _cluster_evidence(cluster, facts=facts, as_of=as_of)
@@ -497,8 +500,21 @@ def _cluster_reason_codes(
     # card merely because a headline extractor once treated ``M&A`` or
     # ``일반주주`` as a company.
     if invalid_parties and not policy_topic:
-        if any(item.item.origin == "dart" for item in cluster.items):
+        dart_items = [item for item in cluster.items if item.item.origin == "dart"]
+        dart_parties, dart_invalid = ([], [])
+        if dart_items:
+            dart_cluster = IssueCluster(cluster.key, dart_items[0], dart_items)
+            dart_parties, dart_invalid = _validated_parties(dart_cluster)
+        if dart_invalid:
+            # Only an invalid value originating in a filing is a DART schema
+            # failure. News-side extraction fragments must retain provenance.
             reasons.add("dart_schema_party")
+            evidence["dart_invalid_parties"] = dart_invalid
+        elif (len(dart_parties) >= 2 and _has_authoritative_dart_transaction_evidence(cluster, facts)
+              and _explicit_buyer_target_action(cluster)):
+            evidence["party_field_review"] = {"rejected_values": invalid_parties,
+                                               "provenance": "news_extraction",
+                                               "validated_filing_parties": dart_parties}
         elif not evidence.get("validated_parties") or any(
             _normalize_token(value) in {_normalize_token(term) for term in _GENERIC_PARTIES}
             for value in invalid_parties
@@ -557,6 +573,8 @@ def _cluster_reason_codes(
         if amount_review["suppress_amount"]:
             for item in cluster.items:
                 item.item.metadata["_publication_amount"] = "omit"
+                if amount_review.get("selected_amount_free_url"):
+                    item.item.metadata["_publication_primary_url"] = amount_review["selected_amount_free_url"]
         else:
             reasons.add("conflicting_transaction_amounts")
     amount_facts = {fact for fact in facts if fact.startswith("amount:")}
@@ -614,8 +632,6 @@ def _has_resolved_transaction_subject(
     """
     if event_id.startswith("event:article:") or evidence.get("policy_topic"):
         return False
-    if not _claimed_transaction(cluster):
-        return False
     subjects = {
         _normalize_token(str(value))
         for value in (
@@ -625,8 +641,24 @@ def _has_resolved_transaction_subject(
         if not _is_invalid_party(str(value))
     }
     for item in cluster.items:
+        bilateral = re.search(
+            r"(?P<left>[가-힣A-Za-z0-9]+)\s*[-·]\s*(?P<right>[가-힣A-Za-z0-9]+)\s+M&A",
+            item.item.title, flags=re.IGNORECASE,
+        )
+        if bilateral and item.deal_status in {"process", "review", "rumor"}:
+            pair = {_normalize_token(bilateral.group("left")), _normalize_token(bilateral.group("right"))}
+            if len(pair) == 2 and pair.issubset(subjects) and re.search(r"협상|타결|논의", item.item.title):
+                return True
         if not _TRANSACTION_ACTION_RE.search(item.item.title):
             continue
+        if not _claimed_transaction(cluster):
+            continue
+        recovered = evidence_transaction_target(item.item.title, item.item.raw_snippet)
+        if recovered and _normalize_token(canonical_company_name(recovered)) in subjects:
+            # This helper only fills a named target from a current, local
+            # transaction clause tied to the headline. Geography remains
+            # unconfirmed; unrelated background companies do not qualify.
+            return True
         title = _normalize_token(item.item.title)
         headline_subjects = {subject for subject in subjects if len(subject) >= 2 and subject in title}
         if len(headline_subjects) < 2 and re.search(
@@ -1353,6 +1385,13 @@ def _transaction_amount_role_review(
     headline keep the existing card quarantine.
     """
 
+    tender_review = _tender_target_scale_amount_review(cluster, price_facts)
+    if tender_review is not None:
+        return tender_review
+    composite_review = _composite_equity_amount_role_review(cluster, price_facts)
+    if composite_review is not None:
+        return composite_review
+
     claims: list[dict[str, Any]] = []
     totals: set[object] = set()
     components: set[object] = set()
@@ -1409,6 +1448,283 @@ def _transaction_amount_role_review(
         "representative_amount_free": amount_free_title,
         "representative_process_evidence": process_in_title,
         "distinct_transaction_total_count": len(totals),
+    }
+
+
+
+
+def _tender_target_scale_amount_review(
+    cluster: IssueCluster,
+    price_facts: list[str],
+) -> dict[str, Any] | None:
+    """Separate a target-size adjective from evidenced tender consideration.
+
+    '3조원대 임대주택업체' does not assert a 3조 purchase price or prove an
+    enterprise valuation. Keep that qualifier in the audit only. A different
+    direct tender price or an unidentified target remains a hard conflict.
+    """
+    event_id = history_event_id(cluster)
+    if not event_id.startswith("event:ownership-transfer:"):
+        return None
+    target = event_id.removeprefix("event:ownership-transfer:")
+    if _is_invalid_party(target) or "status:tender-offer" not in material_event_facts(cluster):
+        return None
+    claims = []
+    candidates = []
+    price_values = {parse_korean_won_amount(fact.removeprefix("price:")) for fact in price_facts}
+    if None in price_values or len(price_values) < 2:
+        return None
+    for item in cluster.items:
+        if item.item.origin == "dart":
+            continue
+        clock = _dual_clock_evidence(item.item.url, item.item.published_at)
+        if item.item.origin in {"naver_news", "news_search"} and clock is not None:
+            if (int(clock["gap_days"]) > _STALE_CLOCK_HARD_LIMIT_DAYS
+                    or (_is_thebell_url(item.item.url) and int(clock["gap_days"]) > _STALE_REPUBLICATION_LIMIT_DAYS)):
+                continue
+        title = item.item.title
+        headline_parties = explicit_transaction_company_keys(item)
+        named_headline = target in {_normalize_party(party) for party in headline_parties}
+        dense_snippet = _normalize_token(item.item.raw_snippet[:220])
+        current_target_offer = bool(re.search(re.escape(target) + r".{0,18}공개매수", dense_snippet))
+        if not named_headline and not current_target_offer:
+            continue
+        amounts = list(iter_korean_won_amounts(title))
+        if (named_headline and not amounts and re.search(r"공개매수|인수전?\s*참여", title)
+                and effective_story_role(item) in {ROLE_TRANSACTION, ROLE_STATUS_UPDATE}
+                and not re.search(r"가능성|가정|인수설|매각설|효과|인수하면", title)):
+            candidates.append(item)
+        for amount in amounts:
+            if amount.eok not in price_values:
+                continue
+            suffix = title[amount.end:]
+            prefix = title[:amount.start]
+            qualifier = bool(
+                re.match(r"대\s*[^,.…]{0,24}(?:업체|기업|회사)\s*(?:인수|매각)", suffix)
+                and not re.search(r"(?:인수가|매각가|대금|거래액|규모)\s*$", prefix)
+                and current_target_offer
+            )
+            role = "target_scale_qualifier" if qualifier else "tender_consideration" if (
+                named_headline and re.search(r"공개매수|인수전?", title)
+            ) else "unresolved"
+            unit = Decimal(10_000) if "조" in amount.raw and "억" not in amount.raw else Decimal(1)
+            numbers = re.findall(r"\d[\d,]*(?:\.\d+)?", amount.raw)
+            decimals = len(numbers[-1].partition(".")[2]) if numbers else 0
+            precision = unit * Decimal(10) ** -decimals
+            claims.append({"value": amount.eok, "precision": precision, "role": role,
+                           "source_url": item.item.url, "evidence": title})
+    direct_values = {claim["value"] for claim in claims if claim["role"] == "tender_consideration"}
+    scale_values = {claim["value"] for claim in claims if claim["role"] == "target_scale_qualifier"}
+    if (len(direct_values) != 1 or not scale_values or not candidates
+            or direct_values.intersection(scale_values)
+            or direct_values | scale_values != price_values
+            or any(claim["role"] == "unresolved" for claim in claims)):
+        return None
+    price = next(iter(direct_values))
+    precision = min(claim["precision"] for claim in claims if claim["role"] == "tender_consideration")
+    for item in cluster.items:
+        for amount in iter_korean_won_amounts(item.item.raw_snippet):
+            if amount.eok not in scale_values:
+                continue
+            before = item.item.raw_snippet[max(0, amount.start - 25):amount.start]
+            after = item.item.raw_snippet[amount.end:amount.end + 30]
+            if (re.search(r"(?:거래금액|인수대금|매각대금|매매대금|공개매수대금)\s*$", before)
+                    or re.match(r"\s*(?:을|를|이|가)?\s*(?:투입|지급|지불)", after)
+                    or re.match(r"\s*에\s*(?:인수|매수|취득)", after)):
+                return None
+    # The direct amount must also be supported by current tender proceeds in
+    # a source, not just a conflicting pair of headline adjectives.
+    direct_urls = {claim["source_url"] for claim in claims if claim["role"] == "tender_consideration"}
+    amount_evidence = []
+    for item in cluster.items:
+        if item.item.url not in direct_urls:
+            continue
+        for amount in iter_korean_won_amounts(item.item.raw_snippet):
+            after = item.item.raw_snippet[amount.end:amount.end + 28]
+            before = item.item.raw_snippet[max(0, amount.start - 45):amount.start]
+            if (re.search(r"투입|공개매수|인수\s*규모", before + after)
+                    and min(price, amount.eok) > 0
+                    and abs(price - amount.eok) <= precision / 2):
+                amount_evidence.append({"source_url": item.item.url,
+                                        "evidence": before + amount.raw + after})
+    if not amount_evidence:
+        return None
+    primary = max(candidates, key=lambda item: (item.score, item.item.url))
+    return {
+        "suppress_amount": True, "safe_to_publish_without_amount": True,
+        "review_kind": "tender_price_and_target_scale_qualifier",
+        "price_facts": price_facts,
+        "selected_amount_free_url": primary.item.url,
+        "target": target,
+        "claims": [{"role": claim["role"], "amount_eok": str(claim["value"]),
+                    "source_url": claim["source_url"], "evidence": claim["evidence"]} for claim in claims],
+        "tender_amount_evidence": amount_evidence,
+        "representative_amount_free": True, "representative_process_evidence": True,
+        "distinct_transaction_total_count": 1,
+    }
+
+
+def _composite_equity_amount_role_review(
+    cluster: IssueCluster,
+    price_facts: list[str],
+) -> dict[str, Any] | None:
+    """Verify an old-share purchase plus new equity without guessing a price.
+
+    A control-change filing establishes buyer, target and old-share proceeds.
+    Independent same-pair coverage must label both components and their total.
+    Seller proceeds are accepted only for a named seller from that filing.
+    Every conflicting price must resolve to one of those evidenced roles.
+    """
+
+    def compact(value: str) -> str:
+        return re.sub(r"[^가-힣a-z0-9]", "", value.lower())
+
+    anchors = []
+    for item in cluster.items:
+        metadata = item.item.metadata
+        if (item.item.origin != "dart" or metadata.get("dart_detail_status") != "ok"
+                or "최대주주변경을수반하는주식양수도계약체결" not in item.item.title):
+            continue
+        roles = metadata.get("transaction_party_roles", {})
+        fields = metadata.get("transaction_material_fields", {})
+        if not isinstance(roles, dict) or not isinstance(fields, dict):
+            continue
+        buyers = roles.get("buyer", [])
+        buyers = [buyers] if isinstance(buyers, str) else buyers
+        sellers = roles.get("seller", [])
+        sellers = [sellers] if isinstance(sellers, str) else sellers
+        if not isinstance(buyers, list) or len(buyers) != 1 or not isinstance(sellers, list):
+            continue
+        buyer = canonical_company_name(str(buyers[0]))
+        target = canonical_company_name(re.split(r"\s+[-–—]\s+", item.item.title, maxsplit=1)[0])
+        value = str(fields.get("transaction_amount", "")).replace(",", "").strip()
+        if not buyer or not target or buyer == target or not re.fullmatch(r"\d+(?:\.\d+)?", value):
+            continue
+        try:
+            contract_date = date.fromisoformat(str(fields.get("contract_date", "")))
+        except ValueError:
+            continue
+        old_amount = Decimal(value) / Decimal(100_000_000)
+        seller_names = {compact(re.split(r"\s*외\s*\d", str(name))[0]) for name in sellers} - {""}
+        anchors.append((buyer, target, old_amount, seller_names, item.item.url, contract_date))
+    if not anchors or len({(row[0], row[1], row[2], row[5]) for row in anchors}) != 1:
+        return None
+    buyer, target, official_old, sellers, filing_url, contract_date = anchors[0]
+    parties = (compact(buyer), compact(target))
+    # Precision belongs to the quoted evidence. Do not give all disputed
+    # amounts a percentage tolerance just because they are in the same deal.
+    amount_re = re.compile(
+        r"(?<![\d,.])(?P<eok>\d[\d,]*(?:\.\d+)?)\s*억"
+        r"(?:\s*(?P<man>\d[\d,]*(?:\.\d+)?)\s*만)?\s*원?"
+        r"(?![\d]|\s*(?:달러|유로|엔|위안|파운드))"
+    )
+    claims: list[dict[str, Any]] = []
+    candidates = []
+    for item in cluster.items:
+        if item.item.origin == "dart":
+            continue
+        if item.item.published_at is None or abs((item.item.published_at.date() - contract_date).days) > 3:
+            continue
+        clock = _dual_clock_evidence(item.item.url, item.item.published_at)
+        if item.item.origin in {"naver_news", "news_search"} and clock is not None:
+            gap = int(clock["gap_days"])
+            if (gap > _STALE_CLOCK_HARD_LIMIT_DAYS
+                    or (_is_thebell_url(item.item.url) and gap > _STALE_REPUBLICATION_LIMIT_DAYS)):
+                # Replacing the representative must not bypass the same
+                # publisher/search-clock checks applied to the original.
+                continue
+        title = item.item.title
+        # A shared investor, a mention in a roundup or a different target is
+        # not enough to attach a component to this transaction.
+        title_tokens = {compact(token) for token in re.findall(r"[가-힣A-Za-z0-9&]+", title)}
+        if not all(any(token == party or token in {party + suffix for suffix in ("가", "는", "은", "이", "의", "를", "을", "에")}
+                       for token in title_tokens) for party in parties):
+            continue
+        snippet = item.item.raw_snippet
+        clauses = re.split(r"(?<!\d)[.!?。|](?!\d)", snippet)
+        combined = any(
+            re.search(r"(?:이번\s*거래|인수|취득).{0,80}구주.{0,50}인수.{0,60}(?:유상증자|신주).{0,30}(?:참여|인수)", clause)
+            or re.search(r"구주.{0,70}(?:유상증자|신주).{0,40}(?:합한|합계|총액)", clause)
+            for clause in clauses
+        )
+        if (not list(amount_re.finditer(title)) and not list(iter_korean_won_amounts(title))
+                and not re.search(r"\d[\d,.]*\s*(?:달러|유로|파운드|엔|위안)", title)
+                and _TRANSACTION_ACTION_RE.search(title)
+                and effective_story_role(item) in {ROLE_TRANSACTION, ROLE_STATUS_UPDATE}
+                and not re.search(r"가능성|가정|인수설|매각설|실적|효과|인수하면", title)):
+            candidates.append(item)
+        for is_title, text in ((True, title), (False, snippet)):
+            for match in amount_re.finditer(text):
+                value = Decimal(match.group("eok").replace(",", ""))
+                last_number = match.group("eok").replace(",", "")
+                unit = Decimal(1)
+                if match.group("man"):
+                    last_number = match.group("man").replace(",", "")
+                    value += Decimal(last_number) / Decimal(10_000)
+                    unit = Decimal("0.0001")
+                precision = unit * (Decimal(10) ** Decimal(-len(last_number.partition(".")[2])))
+                before = text[max(0, match.start() - 90):match.start()]
+                after = text[match.end():match.end() + 35]
+                role = ""
+                if is_title and combined and re.search(r"인수|취득|확보", title):
+                    role = "combined_equity_total"
+                elif re.search(r"구주.{0,65}$", before) and re.match(r"\s*(?:에|를|을)?\s*인수", after):
+                    role = "old_share_consideration"
+                elif re.search(r"신주\s*인수대금\s*$", before):
+                    role = "new_equity_subscription"
+                elif (any(name in compact(before) for name in sellers)
+                      and re.search(r"매도인|보유|매각", before)
+                      and re.match(r"\s*(?:에|을|를)?\s*(?:매각|양도)", after)):
+                    role = "seller_proceeds"
+                if role:
+                    claims.append({"role": role, "value": value, "precision": precision,
+                                   "source_url": item.item.url,
+                                   "evidence": text[max(0, match.start() - 90):match.end() + 35]})
+    grouped = {role: [claim for claim in claims if claim["role"] == role] for role in
+               ("combined_equity_total", "old_share_consideration", "new_equity_subscription", "seller_proceeds")}
+    totals, old, new = (grouped[role] for role in
+                        ("combined_equity_total", "old_share_consideration", "new_equity_subscription"))
+    if not totals or not old or not new or not candidates:
+        return None
+    if any(claim["value"] <= 0 for claim in claims):
+        return None
+
+    def same(left, right):
+        return abs(left["value"] - right["value"]) <= max(left["precision"], right["precision"]) / 2
+
+    if any(not same(rows[0], claim) for rows in (totals, old, new) for claim in rows[1:]):
+        return None
+    if any(abs(claim["value"] - official_old) > claim["precision"] / 2 for claim in old):
+        return None
+    if abs(totals[0]["value"] - old[0]["value"] - new[0]["value"]) > sum(
+            claim["precision"] for claim in (totals[0], old[0], new[0])) / 2:
+        return None
+    if any(not Decimal(0) < claim["value"] < official_old for claim in grouped["seller_proceeds"]):
+        return None
+    for fact in price_facts:
+        value = parse_korean_won_amount(fact.removeprefix("price:"))
+        if value is None:
+            return None
+        # The event fact may be rounded to whole 억 while its source says
+        # 억+만원. Reconcile only within that explicit unit of precision.
+        raw = fact.removeprefix("price:")
+        precision = Decimal(1) if re.fullmatch(r"[\d,]+억(?:원)?", raw) else Decimal("0.0001")
+        if not any(same({"value": value, "precision": precision}, claim) for claim in claims):
+            return None
+    primary = max(candidates, key=lambda item: (item.score, item.item.url))
+    return {
+        "suppress_amount": True,
+        "safe_to_publish_without_amount": True,
+        "review_kind": "evidenced_composite_equity_purchase",
+        "price_facts": price_facts,
+        "selected_amount_free_url": primary.item.url,
+        "buyer": buyer, "target": target, "control_filing_url": filing_url,
+        "claims": [{"role": claim["role"], "amount_eok": str(claim["value"]),
+                    "precision_eok": str(claim["precision"]), "source_url": claim["source_url"],
+                    "evidence": claim["evidence"]} for claim in claims],
+        "representative_amount_free": True,
+        "representative_process_evidence": True,
+        "distinct_transaction_total_count": 1,
     }
 
 
@@ -1494,15 +1810,19 @@ def _duplicate_group_fact_conflicts(
 
 
 def _has_explicit_price_change(clusters: list[IssueCluster]) -> bool:
-    text = " ".join(_cluster_text(cluster) for cluster in clusters)
     amount_term = r"(?:거래금액|인수가|매각가|매매가|가격|대금|인수대금|매각대금)"
     change_term = r"(?:변경|정정|조정|증액|감액|상향|하향)"
-    return bool(
+    # A closing schedule changing in one sentence does not establish a price
+    # change merely because the next sentence mentions acquisition proceeds.
+    return any(
         re.search(
             rf"{amount_term}.{{0,24}}{change_term}|{change_term}.{{0,24}}{amount_term}",
-            text,
+            clause,
             flags=re.IGNORECASE,
         )
+        for cluster in clusters for item in cluster.items
+        for text in (item.item.title, item.item.raw_snippet)
+        for clause in re.split(r"(?<!\d)[.!?。|](?!\d)", text)
     )
 
 

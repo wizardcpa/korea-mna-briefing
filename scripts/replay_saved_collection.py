@@ -63,12 +63,17 @@ def recorded_entry(events, event_id):
     return owners[0]
 
 
-def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectations=None):
+def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectations=None, receipt_dir=None):
     input_path, sent_path, ledger_path, out = map(Path, (input_path, sent_path, ledger_path, out))
     out = out.resolve()
     protected = [input_path, sent_path, ledger_path, REPO / ".briefing-state/events-v1.json", REPO / ".delivery-receipts/latest.json"]
     if expectations:
         protected.append(Path(expectations))
+    if receipt_dir is not None:
+        receipt_dir = Path(receipt_dir).resolve()
+        if not receipt_dir.is_dir():
+            raise ValueError("Receipt evidence directory does not exist")
+        protected.extend(receipt_dir.rglob("*.json"))
     if any(p.resolve().is_relative_to(out) for p in protected):
         raise ValueError("Replay output must not contain original inputs or operational state")
     for directory in (REPO / ".briefing-state", REPO / ".delivery-receipts", REPO / ".sent-markers"):
@@ -125,6 +130,8 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
         for name in ("_coalesce_recent_canonical_items", "run_daily_preflight", "evaluate_event_history", "run_pre_send_quality_gate", "select_telegram_delivery_event_ids"):
             fn = getattr(pipeline_module, name)
             def traced(*args, _name=name, _fn=fn, **kwargs):
+                if _name == "evaluate_event_history" and receipt_dir is not None:
+                    kwargs["receipt_dir"] = receipt_dir
                 print(f"Starting {_name}", flush=True)
                 began = time.monotonic()
                 signature = value_digest((args, kwargs)) if _name == "run_daily_preflight" else None
@@ -183,7 +190,10 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
         golden = json.loads(Path(expectations).read_text(encoding="utf-8"))
         for group in golden.get("groups", []):
             matches = [c for c in cards if any(term in c["title"] for term in group["title_contains_any"])]
-            checks[group["name"] + ":card_count"] = len(matches) == group["card_count"]
+            if "card_count" in group:
+                checks[group["name"] + ":card_count"] = len(matches) == group["card_count"]
+            if "max_card_count" in group:
+                checks[group["name"] + ":max_card_count"] = len(matches) <= group["max_card_count"]
             if group.get("forbidden_statuses"):
                 checks[group["name"] + ":supported_status"] = all(c.get("deal_status") not in group["forbidden_statuses"] for c in matches)
             if group.get("forbidden_facts"):
@@ -225,5 +235,6 @@ if __name__ == "__main__":
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--repeat", action="store_true")
     parser.add_argument("--expectations", type=Path)
+    parser.add_argument("--receipts", type=Path, help="Read-only prior delivery receipt evidence")
     args = parser.parse_args()
-    replay(args.input, args.briefing, args.ledger, args.out, repeat=args.repeat, expectations=args.expectations)
+    replay(args.input, args.briefing, args.ledger, args.out, repeat=args.repeat, expectations=args.expectations, receipt_dir=args.receipts)

@@ -1365,6 +1365,12 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     if _is_transaction_feasibility_headline(title):
         return "진행 중 딜/매각설", ["거래 가능성"]
 
+    if _is_pending_negotiation_headline(title):
+        # "협상을 중단할..." in a truncated search snippet is one possible
+        # outcome of live talks, not proof of withdrawal. The current headline
+        # explicitly says the negotiations are unresolved.
+        return "진행 중 딜/매각설", ["인수 협상"]
+
     if _is_acquisition_financing_commentary_noise(title):
         return DEFAULT_STAGE, []
 
@@ -1788,10 +1794,11 @@ def _score_item(item: NewsItem, stage: str, risk_tags: list[str]) -> int:
         for tag in ["검토", "가능성", "루머", "관측", "거론"]
     ):
         score -= 12
-    if _has_failed_deal_signal(text):
+    if _has_failed_deal_signal(text) and not _is_pending_negotiation_headline(item.title):
         score -= 18
     relevant_signal = (
         _has_strong_transaction_signal(item.title)
+        or _is_pending_negotiation_headline(item.title)
         or _is_concrete_amount_acquisition_headline(item.title)
         or _has_capital_market_signal(text)
         or _has_strategic_investment_signal(text, title=item.title)
@@ -1806,6 +1813,14 @@ def _score_item(item: NewsItem, stage: str, risk_tags: list[str]) -> int:
     if item.origin != "dart" and not relevant_signal:
         score -= 25
     return max(0, min(score, 100))
+
+
+def _is_pending_negotiation_headline(title: str) -> bool:
+    return bool(
+        re.search(r"타결\s*(?:가능성|여부)|협상\s*(?:기한|마감)|(?:인수|매각|m&a).{0,15}성사\s*(?:가능성|여부)", title, re.IGNORECASE)
+        and (_has_transaction_signal(title) or re.search(r"\bm&a\b", title, re.IGNORECASE))
+        and not _has_unambiguous_failure_outcome(title)
+    )
 
 
 def _confidence(item: NewsItem, stage: str, risk_tags: list[str]) -> str:

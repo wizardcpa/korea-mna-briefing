@@ -809,7 +809,7 @@ class PipelineTest(unittest.TestCase):
         self.assertIn('기업결합 심사 착수', text)
         self.assertIn('지분 10% 증여', text)
 
-    def test_regulatory_governance_section_is_limited_to_policy_cap(self) -> None:
+    def test_regulatory_governance_section_keeps_all_current_actions(self) -> None:
         queries = load_queries()
         actions = [
             ("가온그룹", "장남 김가온", 5),
@@ -835,8 +835,8 @@ class PipelineTest(unittest.TestCase):
         briefing = Briefing(generated_at=datetime(2026, 7, 20, 8, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
 
-        self.assertEqual(text.count("https://example.com/governance-"), 2)
-        self.assertIn("추가 3건", text)
+        self.assertEqual(text.count("https://example.com/governance-"), 5)
+        self.assertNotIn("추가 3건", text)
 
     def test_deal_specific_regulatory_news_is_attached_to_ma_transaction(self) -> None:
         queries = load_queries()

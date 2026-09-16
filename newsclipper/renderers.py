@@ -69,6 +69,7 @@ from newsclipper.taxonomy import (
     current_event_evidence_text,
     current_transaction_clause,
     is_future_transaction_completion,
+    has_partial_transaction_completion,
     current_consortium_participants,
     effective_event_type,
     effective_geography,
@@ -130,14 +131,8 @@ TELEGRAM_SECTION_ORDER = [
     DART_SECTION,
 ]
 KST = timezone(timedelta(hours=9))
-TELEGRAM_SECTION_LIMITS = {
-    MARKET_INSIGHT_SECTION: 2,
-    MINORITY_EQUITY_SECTION: 2,
-    TELEGRAM_STARTUP_IPO_SECTION: 3,
-    TELEGRAM_GOVERNANCE_SECTION: 2,
-    "확인 필요": 1,
-    DART_SECTION: 5,
-}
+# Sections share one editorial budget. M&A receives the first slots; there
+# are no per-section or geographic count quotas.
 TELEGRAM_TOTAL_CARD_LIMIT = 40
 TELEGRAM_SELECTION_PRIORITY = [
     TELEGRAM_MA_SECTION,
@@ -148,7 +143,6 @@ TELEGRAM_SELECTION_PRIORITY = [
     TELEGRAM_GOVERNANCE_SECTION,
     "확인 필요",
 ]
-OVERSEAS_MAJOR_DEAL_LIMIT = 2
 OVERSEAS_MAJOR_DEAL_MIN_WON = 1_000_000_000_000
 OVERSEAS_MAJOR_DEAL_MIN_USD = 1_000_000_000
 HEADLINE_AMOUNT_BOUNDARY_RE = re.compile(
@@ -506,6 +500,7 @@ def render_markdown(briefing: Briefing) -> str:
                 _markdown_item(
                     _cluster_primary_item(cluster),
                     display_section_override=section,
+                    editorial_item=_cluster_editorial_item(cluster),
                 )
             )
     return "\n".join(lines).strip() + "\n"
@@ -582,7 +577,7 @@ def render_telegram(briefing: Briefing) -> str:
                 )
             )
         if omitted_by_section.get(section, 0):
-            lines.append(_tg(f"추가 {omitted_by_section[section]}건은 분량 제한으로 전체 후보 목록에 보관했습니다."))
+            lines.append(_tg(f"추가 {omitted_by_section[section]}건은 전체 {TELEGRAM_TOTAL_CARD_LIMIT}건 제한으로 전체 후보 목록에 보관했습니다."))
         lines.append("")
     return _compact_telegram_spacing("\n".join(lines))
 
@@ -599,6 +594,7 @@ def render_html(briefing: Briefing) -> str:
                 _cluster_primary_item(cluster),
                 display_section_override=section,
                 geography_override=public_cluster_geography(cluster),
+                editorial_item=_cluster_editorial_item(cluster),
             )
             for cluster in section_clusters
         )
@@ -715,13 +711,15 @@ def _markdown_item(
     item: ClassifiedItem,
     *,
     display_section_override: str | None = None,
+    editorial_item: ClassifiedItem | None = None,
 ) -> list[str]:
+    editorial = editorial_item or item
     lines = [f"### {item.item.title}"]
     companies = _companies(item)
     if companies:
         lines.append(f"- 관련 회사: {companies}")
     display_section = display_section_override or _display_section(item)
-    if display_section != item.stage:
+    if display_section != editorial.stage:
         lines.append(f"- 표시 섹션: {display_section}")
     lines.extend(
         [
@@ -729,12 +727,12 @@ def _markdown_item(
             f"- 요약: {item.summary}",
         ]
     )
-    status_label = _telegram_title_tag(item)
+    status_label = _telegram_title_tag(editorial)
     if status_label:
         lines.append(f"- 상태: {status_label}")
     lines.extend(
         [
-            f"- 섹터: {item.sector}",
+            f"- 섹터: {editorial.sector}",
             f"- 출처: {item.item.source}",
             f"- 링크: {item.item.url}",
             "",
@@ -748,13 +746,15 @@ def _html_card(
     *,
     display_section_override: str | None = None,
     geography_override: str | None = None,
+    editorial_item: ClassifiedItem | None = None,
 ) -> str:
+    editorial = editorial_item or item
     display_section = display_section_override or _display_section(item)
     tags = [display_section]
-    if effective_event_type(item) == EVENT_MNA or item.item.origin == "dart":
-        tags.append(_transaction_status_label(item))
+    if effective_event_type(editorial) == EVENT_MNA or editorial.item.origin == "dart":
+        tags.append(_transaction_status_label(editorial))
     else:
-        status_label = _telegram_title_tag(item)
+        status_label = _telegram_title_tag(editorial)
         if status_label:
             tags.append(status_label)
     geography_label = {
@@ -762,10 +762,10 @@ def _html_card(
         GEO_OUTBOUND: "아웃바운드",
         GEO_CROSS_BORDER: "크로스보더",
         GEO_FOREIGN: "해외",
-    }.get(geography_override or effective_geography(item))
+    }.get(geography_override or effective_geography(editorial))
     if geography_label:
         tags.append(geography_label)
-    tags.append(item.sector)
+    tags.append(editorial.sector)
     tag_html = "".join(f"<span class=\"tag\">{html.escape(tag)}</span>" for tag in tags)
     companies = _companies(item)
     company_html = f"<div class=\"company\">{html.escape(companies)}</div>" if companies else ""
@@ -797,7 +797,7 @@ def _telegram_item_lines(
 ) -> list[str]:
     clean_title = title_override or _telegram_display_title(item.item.title)
     safe_url = _safe_telegram_url(item.item.url)
-    lines = [f"{idx}. " + (_telegram_link(item.item.url, clean_title) if safe_url else _tg(clean_title))]
+    lines = [f"{idx}. <b>{_tg(clean_title)}</b>"]
     supplements = _telegram_supplement_entries(
         item,
         title=clean_title,
@@ -812,6 +812,8 @@ def _telegram_item_lines(
     # values, so never turn those into a generic "달라진 점" assertion.
     if supplements:
         lines.append(_tg("- " + " | ".join(label for label, _facts in supplements)))
+    if safe_url:
+        lines.append(_telegram_link(item.item.url, "원문 열기 ↗"))
     lines.append("")
     return lines
 
@@ -826,7 +828,7 @@ def _telegram_supplement_entries(
     related_companies: list[str] | None = None,
     evidence_facts: set[str] | None = None,
 ) -> list[tuple[str, set[str]]]:
-    """One optional line of evidenced facts missing from the linked title.
+    """One optional line of evidenced facts missing from the headline.
 
     Sector, control taxonomy, investor type and unqualified amounts remain
     internal data. Each returned fact set is also the delivery receipt's
@@ -903,6 +905,7 @@ def _telegram_title_already_describes_stage(title: str, label: str) -> bool:
 def _telegram_supplement_stage_facts(label: str) -> set[str]:
     labels = {
         "거래 종결": "status:completed", "계약 체결": "status:contract",
+        "일부 거래 완료·잔여 거래 예정": "status:partial-completed",
         "우선협상대상자 선정": "status:preferred-bidder",
         "본입찰": "status:binding-bid", "예비입찰": "status:preliminary-bid",
         "실사 착수": "status:due-diligence", "거래 일정 연기": "status:process-delayed",
@@ -921,9 +924,10 @@ def _telegram_supplement_stage_facts(label: str) -> set[str]:
 
 def _telegram_cluster_presentation_kwargs(cluster: IssueCluster) -> dict:
     primary = _cluster_primary_item(cluster)
+    editorial = _cluster_editorial_item(cluster)
     stage_label_override = None
     deal_status_override = None
-    if effective_event_type(primary) == EVENT_GOVERNANCE:
+    if effective_event_type(editorial) == EVENT_GOVERNANCE:
         governance_labels = {
             _governance_status_label(cluster_item)
             for cluster_item in cluster.items
@@ -933,12 +937,12 @@ def _telegram_cluster_presentation_kwargs(cluster: IssueCluster) -> dict:
         # when another report in the same event states it explicitly.
         if "승계" in governance_labels:
             stage_label_override = "승계"
-    if effective_event_type(primary) == EVENT_STARTUP_FUNDING:
-        stage_label_override = _cluster_funding_label(cluster, primary)
+    if effective_event_type(editorial) == EVENT_STARTUP_FUNDING:
+        stage_label_override = _cluster_funding_label(cluster, editorial)
     material_status_label = (
         _cluster_material_status_label(cluster)
-        if effective_event_type(primary) == EVENT_MNA
-        and _has_explicit_taxonomy(primary)
+        if effective_event_type(editorial) == EVENT_MNA
+        and _has_explicit_taxonomy(editorial)
         else ""
     )
     if material_status_label:
@@ -961,7 +965,7 @@ def _telegram_cluster_presentation_kwargs(cluster: IssueCluster) -> dict:
         }.get(material_status_label)
     supporting_filing_profile = _cluster_supporting_filing_profile(
         cluster,
-        primary,
+        editorial,
     )
     if supporting_filing_profile is not None:
         stage_label_override, deal_status_override = supporting_filing_profile
@@ -1081,6 +1085,7 @@ def _cluster_material_status_label(cluster: IssueCluster) -> str:
         return ""
     primary_label = _transaction_status_label(primary)
     fact_labels = {
+        "일부 거래 완료·잔여 거래 예정": "status:partial-completed",
         "거래 종결": "status:completed",
         "계약 체결": "status:contract",
         "공개매각 전환": "status:public-sale-preparation",
@@ -1095,6 +1100,7 @@ def _cluster_material_status_label(cluster: IssueCluster) -> str:
     if fact_labels.get(primary_label) in facts:
         return primary_label
     for fact, label in (
+        ("status:partial-completed", "일부 거래 완료·잔여 거래 예정"),
         ("status:completed", "거래 종결"),
         ("status:failed", "무산·철회"),
         ("status:process-delayed", "거래 일정 연기"),
@@ -1374,7 +1380,7 @@ def _telegram_delivered_facts(
     cluster: IssueCluster,
     material_fact_delta: set[str] | None = None,
 ) -> set[str]:
-    primary = _cluster_primary_item(cluster)
+    primary = _cluster_editorial_item(cluster)
     desired_delta = set(material_fact_delta or ())
     presentation = _telegram_cluster_presentation_kwargs(cluster)
     delivered = _telegram_title_facts(
@@ -1384,7 +1390,7 @@ def _telegram_delivered_facts(
     if funding_amount_review(cluster).get("suppress_amount"):
         # The neutral headline and numbered source links expose no amount.
         return {fact for fact in delivered if not fact.startswith(("amount:", "price:"))}
-    if _cluster_supporting_filing_profile(cluster, primary) is not None:
+    if _cluster_supporting_filing_profile(cluster, _cluster_editorial_item(cluster)) is not None:
         delivered.discard("stage:ongoing")
     extras = [item for item in cluster.items if not _same_cluster_item(item, primary)]
     news_extras = [item for item in extras if item.item.origin != "dart"]
@@ -1549,7 +1555,7 @@ def _telegram_title_facts(item: ClassifiedItem, title: str) -> set[str]:
         tags=[],
     )
     facts = material_event_facts([visible_item])
-    if is_future_transaction_completion(item.item):
+    if is_future_transaction_completion(item.item) or has_partial_transaction_completion(item.item):
         # The source snippet can disambiguate a truncated closing headline.
         # Removing that snippet for visible-fact extraction must not reinstate
         # a completion already contradicted by the article's current evidence.
@@ -1981,14 +1987,13 @@ def filter_telegram_delivery_clusters(
     """
 
     retained_ids: set[int] = set()
-    foreign_candidates: list[tuple[float, IssueCluster]] = []
     for cluster in clusters:
         if (
             _is_low_value_dart_cluster(cluster)
             or _is_non_mna_self_share_dart_cluster(cluster)
         ):
             continue
-        primary = _cluster_primary_item(cluster)
+        primary = _cluster_editorial_item(cluster)
         if not _has_explicit_taxonomy(primary):
             retained_ids.add(id(cluster))
             continue
@@ -2012,22 +2017,12 @@ def filter_telegram_delivery_clusters(
             retained_ids.add(id(cluster))
             continue
 
-        materiality = _overseas_major_deal_materiality(cluster)
-        if materiality is not None:
-            foreign_candidates.append((materiality, cluster))
-
-    foreign_candidates.sort(
-        key=lambda value: (value[0], _cluster_sort_key(value[1])),
-        reverse=True,
-    )
-    selected_foreign_ids = {
-        id(cluster)
-        for _materiality, cluster in foreign_candidates[:OVERSEAS_MAJOR_DEAL_LIMIT]
-    }
+        if _overseas_major_deal_materiality(cluster) is not None:
+            retained_ids.add(id(cluster))
     return [
         cluster
         for cluster in clusters
-        if id(cluster) in selected_foreign_ids or id(cluster) in retained_ids
+        if id(cluster) in retained_ids
     ]
 
 
@@ -2248,41 +2243,17 @@ def _select_telegram_clusters(
     # Highlights no longer reserve slots or repeat titles above the body.
     # Keep the return shape for old callers while selecting every card once.
     top_clusters: list[IssueCluster] = []
-    top_counts: Counter[str] = Counter()
-    capped_top = []
-    for cluster in top_clusters:
-        section = _telegram_public_section(cluster)
-        if top_counts[section] < TELEGRAM_SECTION_LIMITS.get(section, TELEGRAM_TOTAL_CARD_LIMIT):
-            capped_top.append(cluster)
-            top_counts[section] += 1
-    top_clusters = capped_top
-    selected = list(top_clusters)
-    selected_ids = {id(cluster) for cluster in top_clusters}
-    top_section_counts = Counter(
-        _telegram_public_section(cluster) for cluster in top_clusters
-    )
+    selected: list[IssueCluster] = []
     grouped: dict[str, list[IssueCluster]] = defaultdict(list)
     for cluster in selectable_clusters:
-        if id(cluster) in selected_ids:
-            continue
         grouped[_telegram_public_section(cluster)].append(cluster)
     for clusters in grouped.values():
         clusters.sort(key=_telegram_editorial_sort_key, reverse=True)
 
     omitted: dict[str, int] = {}
-    capped: dict[str, list[IssueCluster]] = {}
-    for section in TELEGRAM_SECTION_ORDER:
-        section_clusters = grouped.get(section, [])
-        section_limit = TELEGRAM_SECTION_LIMITS.get(section, TELEGRAM_TOTAL_CARD_LIMIT)
-        body_limit = max(0, section_limit - top_section_counts.get(section, 0))
-        capped[section] = section_clusters[:body_limit]
-        hidden = len(section_clusters) - body_limit
-        if hidden > 0:
-            omitted[section] = hidden
-
-    remaining = max(0, TELEGRAM_TOTAL_CARD_LIMIT - len(selected))
+    remaining = TELEGRAM_TOTAL_CARD_LIMIT
     for section in TELEGRAM_SELECTION_PRIORITY:
-        section_clusters = capped.get(section, [])
+        section_clusters = grouped.get(section, [])
         visible = section_clusters[:remaining]
         selected.extend(visible)
         hidden_by_total = len(section_clusters) - len(visible)
@@ -2293,11 +2264,10 @@ def _select_telegram_clusters(
             remaining = 0
     if exclusions is not None:
         selected_ids = {id(cluster) for cluster in selected}
-        section_approved_ids = {id(cluster) for values in capped.values() for cluster in values}
         exclusions.extend(
             {"event_id": history_event_id(cluster), "title": cluster.representative.item.title,
              "public_section": _telegram_public_section(cluster),
-             "reason": "total_cap" if id(cluster) in section_approved_ids else "section_cap"}
+             "reason": "total_cap"}
             for cluster in selectable_clusters if id(cluster) not in selected_ids
         )
     return selected, top_clusters, omitted
@@ -2393,7 +2363,7 @@ def select_telegram_delivery_event_ids(
 
     Event history can identify more new or updated events than a concise daily
     message should carry.  This helper deliberately reuses the renderer's
-    eligibility, ranking, core selection, and section caps so the pipeline can
+    eligibility, M&A-first ranking, and shared total budget so the pipeline can
     persist only the exact event IDs that Telegram will render.
     """
 
@@ -2496,6 +2466,27 @@ def _same_cluster_item(left: ClassifiedItem, right: ClassifiedItem) -> bool:
 
 
 def _cluster_primary_item(cluster: IssueCluster) -> ClassifiedItem:
+    reviewed_urls = {
+        str(item.item.metadata["_publication_primary_url"])
+        for item in cluster.items if item.item.metadata.get("_publication_primary_url")
+    }
+    if len(reviewed_urls) == 1:
+        # The quality gate may select an existing amount-free headline when
+        # a proved composite transaction has differently scoped prices. Keep
+        # its own source link, rather than rewriting another outlet's title.
+        reviewed = [item for item in cluster.items if item.item.url in reviewed_urls]
+        if reviewed:
+            return max(reviewed, key=_cluster_item_sort_key)
+    return _cluster_editorial_item(cluster)
+
+
+def _cluster_editorial_item(cluster: IssueCluster) -> ClassifiedItem:
+    """Choose the transaction evidence used for eligibility and ranking.
+
+    An approved source override changes the displayed headline and link only.
+    Its individual article taxonomy must not demote a verified transaction or
+    bypass the existing publication policy.
+    """
     news_items = [item for item in cluster.items if item.item.origin != "dart"]
     transaction_news_items = [
         item
@@ -2589,7 +2580,7 @@ def _cluster_display_section(cluster: IssueCluster) -> str:
         item.item.origin == "dart" for item in cluster.items
     ):
         return DART_SECTION
-    primary = _cluster_primary_item(cluster)
+    primary = _cluster_editorial_item(cluster)
     section = _display_section(primary)
     if not _has_explicit_taxonomy(primary) or effective_event_type(primary) != EVENT_MNA:
         return section
@@ -2944,7 +2935,7 @@ def _cluster_geography(cluster: IssueCluster) -> str:
 
 
 def _cluster_sort_key(cluster: IssueCluster) -> tuple[int, bool, int, int, datetime]:
-    primary = _cluster_primary_item(cluster)
+    primary = _cluster_editorial_item(cluster)
     stage_priority = {
         "진행 중 딜/매각설": 3,
         "확정 딜/공시": 2,
@@ -2958,7 +2949,7 @@ def _telegram_editorial_sort_key(
 ) -> tuple:
     """Rank concrete milestones ahead of plans and commentary within a section."""
 
-    primary = _cluster_primary_item(cluster)
+    primary = _cluster_editorial_item(cluster)
     role_priority = {
         ROLE_FILING: 5,
         "status_update": 5,
@@ -3000,9 +2991,9 @@ def _telegram_editorial_sort_key(
 def _dart_cluster_materiality_priority(cluster: IssueCluster) -> int:
     """Rank complete transaction filings ahead of procedural or sparse rows.
 
-    The public DART section is intentionally capped.  A filing that identifies
-    a real counterparty and reader-visible terms must not lose that limited
-    space to an issuer-only correction or a procedural notice merely because
+    All sections share the total card budget. A filing that identifies
+    a real counterparty and reader-visible terms must not lose its place
+    to an issuer-only correction or a procedural notice merely because
     the latter received a slightly higher generic article score.
     """
 
@@ -3075,7 +3066,7 @@ def _dart_cluster_materiality_priority(cluster: IssueCluster) -> int:
 
 
 def _is_telegram_roundup_cluster(cluster: IssueCluster) -> bool:
-    primary = _cluster_primary_item(cluster)
+    primary = _cluster_editorial_item(cluster)
     if effective_story_role(primary) == ROLE_ROUNDUP:
         return True
     compact = re.sub(r"\s+", "", primary.item.title.lower())
@@ -4218,6 +4209,8 @@ def _sports_acquisition_approval_pending(item: ClassifiedItem) -> bool:
 
 def _transaction_status_label(item: ClassifiedItem) -> str:
     title = item.item.title.lower()
+    if has_partial_transaction_completion(item.item):
+        return "일부 거래 완료·잔여 거래 예정"
     if item.item.origin == "dart":
         text = f"{item.item.title} {item.item.raw_snippet}".lower()
     else:
@@ -4688,14 +4681,16 @@ def _cluster_to_dict_with_entity_identity(
     is_top: bool = False,
 ) -> dict[str, object]:
     primary = _cluster_primary_item(cluster)
+    editorial = _cluster_editorial_item(cluster)
     event_id = history_event_id(cluster)
-    primary_issue = issue_debug(primary)
+    editorial_issue = issue_debug(editorial)
     presentation = _telegram_cluster_presentation_kwargs(cluster)
     presentation["title"] = presentation.pop("title_override")
     supplements = _telegram_supplement_entries(primary, **presentation)
     return {
         "event_id": event_id,
         "representative_article_id": _article_id(primary),
+        "classification_article_id": _article_id(editorial),
         "article_ids": [_article_id(item) for item in cluster.items],
         "article_count": len(cluster.items),
         "title": _funding_display_title(cluster) or _telegram_display_title(primary.item.title),
@@ -4704,16 +4699,16 @@ def _cluster_to_dict_with_entity_identity(
         "display_metadata": [label for label, _facts in supplements],
         "display_section": _cluster_display_section(cluster),
         "public_section": _telegram_public_section(cluster),
-        "stage": primary.stage,
-        "event_type": effective_event_type(primary),
-        "deal_status": primary.deal_status,
-        "control_effect": primary.control_effect,
-        "investor_type": primary.investor_type,
+        "stage": editorial.stage,
+        "event_type": effective_event_type(editorial),
+        "deal_status": editorial.deal_status,
+        "control_effect": editorial.control_effect,
+        "investor_type": editorial.investor_type,
         "geography": _cluster_geography(cluster),
         "public_geography": public_cluster_geography(cluster),
-        "story_role": effective_story_role(primary),
-        "sector": primary.sector,
-        "issue_action": primary_issue["action"],
+        "story_role": effective_story_role(editorial),
+        "sector": editorial.sector,
+        "issue_action": editorial_issue["action"],
         "transaction_parties": _cluster_transaction_parties(cluster),
         "related_companies": _telegram_cluster_related_companies(cluster),
         "status": briefing.event_statuses.get(event_id, "observed"),

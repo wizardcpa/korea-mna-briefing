@@ -210,7 +210,7 @@ class July30PublicSectionsTest(unittest.TestCase):
             render_telegram(_briefing([major])),
         )
 
-    def test_only_two_largest_eligible_foreign_deals_are_kept(self) -> None:
+    def test_all_eligible_foreign_deals_are_kept_without_two_card_cap(self) -> None:
         foreign_deals = [
             _classified(
                 f"{buyer}, {amount}억달러에 {target} 인수",
@@ -237,12 +237,12 @@ class July30PublicSectionsTest(unittest.TestCase):
             cluster.representative.item.title for cluster in retained
         }
 
-        self.assertEqual(len(retained), 2)
-        self.assertNotIn(
+        self.assertEqual(len(retained), 4)
+        self.assertIn(
             "알파원, 10억달러에 베타원 인수",
             retained_titles,
         )
-        self.assertNotIn(
+        self.assertIn(
             "알파투, 20억달러에 베타투 인수",
             retained_titles,
         )
@@ -395,7 +395,8 @@ class July30GovernanceAndQualityTest(unittest.TestCase):
         text = render_telegram(_briefing(items))
 
         self.assertEqual(text.count("<b>[지배구조·승계·제도]</b>"), 1)
-        self.assertIn("추가 2건", text)
+        self.assertNotIn("추가 2건", text)
+        self.assertEqual(sum(text.count(item.item.url) for item in items), len(items))
 
     def test_unconfirmed_legal_milestones_are_rejected(self) -> None:
         titles = [

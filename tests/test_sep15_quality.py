@@ -107,7 +107,7 @@ class September15QualityTest(unittest.TestCase):
         result, _ = gate([row], ["status:contract"], event_id="event:deal:3s|새별컴퍼니|acquisition")
         self.assertEqual(len(result.public_event_ids), 1)
 
-    def test_audit_separates_unshown_updates_from_actual_section_capacity(self):
+    def test_audit_attributes_only_unshown_updates_without_section_cap(self):
         items = [article(name + " 코스닥 상장예심 통과", companies=[name], event_type="ipo")
                  for name in ("햇살테크", "달빛테크", "별빛테크", "노을테크")]
         hidden = article("푸른테크 인수 절차 진행", companies=["푸른테크"])
@@ -120,8 +120,8 @@ class September15QualityTest(unittest.TestCase):
             clusters, display_event_ids=ids, event_statuses={ids[-1]: "updated"},
             event_fact_deltas={ids[-1]: []}, selection_diagnostics=diagnostics,
         )
-        self.assertEqual(len(selected), 3)
-        self.assertEqual(diagnostics["exclusion_reason_counts"], {"no_visible_material_delta": 1, "section_cap": 1})
+        self.assertEqual(len(selected), 4)
+        self.assertEqual(diagnostics["exclusion_reason_counts"], {"no_visible_material_delta": 1})
         raw = [item.item for item in items]
         audit = _build_collection_audit(
             mode="sample", since_hours=24, collection_started_at=NOW,
@@ -132,7 +132,7 @@ class September15QualityTest(unittest.TestCase):
             quality_gate_result=QualityGateResult(public_event_ids=ids, review_entries=[]),
             event_model_v2_shadow={}, source_statuses={"selection": diagnostics},
         )
-        self.assertEqual(audit["counts"]["section_or_total_policy_excluded"], 1)
+        self.assertEqual(audit["counts"]["section_or_total_policy_excluded"], 0)
         self.assertEqual(audit["counts"]["post_quality_visibility_excluded"], 1)
         self.assertEqual(audit["event_outcome_counts"]["no_visible_material_delta"], 1)
         self.assertEqual(audit["counts"]["quality_gate_public"],

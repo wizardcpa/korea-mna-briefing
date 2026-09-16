@@ -1,0 +1,104 @@
+{
+  "provenance": "Editorial acceptance criteria from the Sep16 diagnosis, independent of generated event IDs. Use raw run35033691005 inputs, pre-delivery d5eb1be ledger and prior delivery receipt evidence.",
+  "groups": [
+    {
+      "name": "me2on-control-deal-recovered",
+      "title_contains_any": [
+        "미투온"
+      ],
+      "card_count": 1,
+      "forbidden_statuses": [
+        "completed"
+      ],
+      "forbidden_facts": [
+        "status:completed",
+        "price:655억원",
+        "price:701억원"
+      ]
+    },
+    {
+      "name": "mbk-leopalace-one-deal",
+      "title_contains_any": [
+        "MBK"
+      ],
+      "card_count": 1
+    },
+    {
+      "name": "stack-btc-no-generic-target-duplicates",
+      "title_contains_any": [
+        "스택BTC",
+        "스택 BTC"
+      ],
+      "max_card_count": 1
+    },
+    {
+      "name": "samsung-not-fundraising-recipient",
+      "title_contains_any": [
+        "삼성전자 투자 유치"
+      ],
+      "card_count": 0
+    },
+    {
+      "name": "dongwon-already-delivered-approval",
+      "title_contains_any": [
+        "동원파츠"
+      ],
+      "card_count": 0
+    },
+    {
+      "name": "timeworld-no-new-generic-enrichment",
+      "title_contains_any": [
+        "타임월드"
+      ],
+      "card_count": 0
+    },
+    {
+      "name": "ray-partial-not-whole-completion",
+      "title_contains_any": [
+        "그래피"
+      ],
+      "card_count": 1,
+      "forbidden_statuses": [
+        "completed"
+      ],
+      "forbidden_facts": [
+        "status:completed"
+      ]
+    },
+    {
+      "name": "sangsang-negotiation-not-failure",
+      "title_contains_any": [
+        "상상인-KBI"
+      ],
+      "card_count": 1,
+      "forbidden_statuses": [
+        "failed"
+      ],
+      "forbidden_facts": [
+        "status:failed"
+      ]
+    },
+    {
+      "name": "korologic-one-funding-round",
+      "title_contains_any": [
+        "코로로직"
+      ],
+      "card_count": 1
+    },
+    {
+      "name": "yeonggwang-alias-already-delivered",
+      "title_contains_any": [
+        "영광YKMC",
+        "영광와이케이엠씨"
+      ],
+      "card_count": 0
+    },
+    {
+      "name": "kt-subsidiary-sale-recovered",
+      "title_contains_any": [
+        "박윤영 체제 KT"
+      ],
+      "card_count": 1
+    }
+  ]
+}

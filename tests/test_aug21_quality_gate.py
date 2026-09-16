@@ -433,7 +433,7 @@ class Aug21QualityGateTest(unittest.TestCase):
                     transaction_parties=[f"한빛산업{index}", f"새봄테크{index}"],
                 ),
             )
-            for index in range(14)
+            for index in range(40)
         ]
         clusters = [reviewed, *safe_clusters]
         candidate_ids = [history_event_id(cluster) for cluster in clusters]
@@ -449,7 +449,7 @@ class Aug21QualityGateTest(unittest.TestCase):
 
         self.assertEqual(len(result.review_entries), 1)
         self.assertNotIn(candidate_ids[0], selected)
-        self.assertEqual(len(selected), 14)
+        self.assertEqual(len(selected), 40)
         self.assertIn(candidate_ids[-1], selected)
 
     def test_new_split_id_is_compared_with_same_run_unchanged_event(self) -> None:
@@ -966,15 +966,15 @@ class Aug21QualityGateTest(unittest.TestCase):
                     transaction_parties=["한빛산업", f"새봄테크{index}"],
                 ),
             )
-            for index in range(29)
+            for index in range(51)
         ]
-        event_ids = [f"event:audit:{index}" for index in range(29)]
+        event_ids = [f"event:audit:{index}" for index in range(51)]
         event_id_by_cluster = {
             id(cluster): event_id
             for cluster, event_id in zip(clusters, event_ids)
         }
-        public_event_ids = event_ids[:26]
-        display_event_ids = public_event_ids[:18]
+        public_event_ids = event_ids[:48]
+        display_event_ids = public_event_ids[:40]
         review_entries = [
             QualityReviewEntry(
                 event_id=event_id,
@@ -982,7 +982,7 @@ class Aug21QualityGateTest(unittest.TestCase):
                 reason_codes=["test-review"],
                 confidence="high",
             )
-            for cluster, event_id in zip(clusters[26:], event_ids[26:])
+            for cluster, event_id in zip(clusters[48:], event_ids[48:])
         ]
         classified = [cluster.representative for cluster in clusters]
         raw_items = [item.item for item in classified]
@@ -1021,10 +1021,10 @@ class Aug21QualityGateTest(unittest.TestCase):
                 source_statuses={},
             )
 
-        self.assertEqual(audit["counts"]["quality_gate_candidates"], 29)
-        self.assertEqual(audit["counts"]["quality_gate_public"], 26)
+        self.assertEqual(audit["counts"]["quality_gate_candidates"], 51)
+        self.assertEqual(audit["counts"]["quality_gate_public"], 48)
         self.assertEqual(audit["counts"]["quality_review"], 3)
-        self.assertEqual(audit["counts"]["delivery_selected"], 18)
+        self.assertEqual(audit["counts"]["delivery_selected"], 40)
         self.assertEqual(
             audit["counts"]["section_or_total_policy_excluded"],
             8,
@@ -1041,7 +1041,7 @@ class Aug21QualityGateTest(unittest.TestCase):
         self.assertEqual(len(excluded_rows), 8)
         self.assertEqual(
             {row["event_id"] for row in excluded_rows},
-            set(public_event_ids[18:]),
+            set(public_event_ids[40:]),
         )
         self.assertNotIn(
             "telegram_eligible_no_history_filter",

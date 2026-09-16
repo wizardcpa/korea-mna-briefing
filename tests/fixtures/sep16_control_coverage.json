@@ -1,0 +1,123 @@
+{
+  "source": "saved collection_input.json, run35033691005; original observations",
+  "items": [
+    {
+      "title": "카카오게임즈, 미투온 지분 39.56% 인수…980억 규모 경영권 확보",
+      "url": "https://zdnet.co.kr/view/?no=20260915171533",
+      "source": "zdnet.co.kr",
+      "published_at": "2026-09-15T17:20:00+09:00",
+      "raw_snippet": "이시우 카카오게임즈 대표는 \"이번 인수는 새 경영체제 하에 사업성과 수익성이 검증된 인수합병 전략을 실행한 첫 행보로, 미래를 위한 M&A는 지속해 나갈 것\"이라며 \"미투온이 보유한 다양한 IP 콘텐츠 영역으로의...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "M&A 인수 합병",
+        "naver_link": "https://n.news.naver.com/mnews/article/092/0002437553?sid=105",
+        "query_provenance": [
+          "M&A 인수 합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "카카오게임즈, 캐주얼 게임사 '미투온' 지분 39.6% 980억에 인수",
+      "url": "http://www.consumernews.co.kr/news/articleView.html?idxno=763910",
+      "source": "consumernews.co.kr",
+      "published_at": "2026-09-15T17:56:00+09:00",
+      "raw_snippet": "이시우 카카오게임즈 대표는 \"이번 인수는 새 경영체제 하에 사업성과 수익성이 검증된 인수합병 전략을 실행한 첫 행보로, 앞으로도 카카오게임즈의 미래를 위한 M&A는 지속해 나갈 것\"이라며 \"미투온이 보유한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "M&A 인수 합병",
+        "naver_link": "http://www.consumernews.co.kr/news/articleView.html?idxno=763910",
+        "query_provenance": [
+          "M&A 인수 합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "미투온 - 최대주주변경을수반하는주식양수도계약체결",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915900552",
+      "source": "OpenDART",
+      "published_at": "2026-09-15T23:59:59+09:00",
+      "raw_snippet": "최대주주변경을수반하는주식양수도계약체결              ",
+      "origin": "dart",
+      "metadata": {
+        "corp_code": "00965813",
+        "receipt_no": "20260915900552",
+        "dart_report_family": "최대주주변경을수반하는주식양수도계약체결",
+        "dart_is_correction": false,
+        "stock_code": "201490",
+        "entity_refs": [
+          {
+            "entity_id": "dart:00965813",
+            "name": "미투온",
+            "kind": "company",
+            "role": "issuer",
+            "identifiers": {
+              "dart_corp_code": "00965813",
+              "stock_code": "201490"
+            }
+          }
+        ],
+        "transaction_type": "control-transfer",
+        "transaction_parties": [
+          "미투온",
+          "카카오게임즈",
+          "손창욱 외 8인"
+        ],
+        "transaction_party_roles": {
+          "buyer": [
+            "카카오게임즈"
+          ],
+          "seller": [
+            "손창욱 외 8인"
+          ]
+        },
+        "transaction_material_fields": {
+          "ownership_relationship": "변경 전 최대주주와 특수관계인",
+          "share_count": "7,011,390",
+          "transaction_amount": "70,113,900,000",
+          "contract_date": "2026-09-15",
+          "holding_ratio": "33.16",
+          "parties": [
+            "미투온",
+            "카카오게임즈",
+            "손창욱 외 8인"
+          ]
+        },
+        "companies": [
+          "미투온",
+          "카카오게임즈",
+          "손창욱 외 8인"
+        ],
+        "dart_detail_status": "ok",
+        "dart_event_family_keys": [
+          "dart:receipt:00965813:20260915900552",
+          "dart:deal:00965813:최대주주변경을수반하는주식양수도계약체결:066091ab5141fffc",
+          "dart:family:00965813:최대주주변경을수반하는주식양수도계약체결"
+        ]
+      }
+    },
+    {
+      "title": "미투온, 카카오게임즈에 경영권 넘긴다…701억원 규모 주식양도",
+      "url": "https://www.edaily.co.kr/News/Read?newsId=04231206645580448&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "source": "edaily.co.kr",
+      "published_at": "2026-09-15T16:04:00+09:00",
+      "raw_snippet": "양수도 규모는 701만1390주(지분율 21.43%), 701억1390만원이다. 1주당 매매가는 1만원이다. 주요 매도인은 기존 최대주주 손창욱으로, 655만주(지분율 20.02%)를 655억원에 매각한다. 이 외 최원석 등이 46만1390주를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/018/0006369797?sid=101",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    }
+  ]
+}

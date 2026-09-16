@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -19,6 +20,7 @@ from newsclipper.models import Briefing, ClassifiedItem, NewsItem
 from newsclipper.pipeline import _select_top_items
 from newsclipper.renderers import (
     _telegram_public_section,
+    render_json,
     render_telegram,
     select_telegram_delivery_event_ids,
 )
@@ -123,7 +125,7 @@ class August05EditorialRedesignTest(unittest.TestCase):
             [(item.item.title, item.event_type, item.story_role) for item in items],
         )
 
-    def test_live_selection_caps_support_sections_and_keeps_deals_first(self) -> None:
+    def test_live_selection_uses_total_capacity_and_keeps_deals_first(self) -> None:
         items: list[ClassifiedItem] = []
         index = 1
         section_specs = [
@@ -132,7 +134,7 @@ class August05EditorialRedesignTest(unittest.TestCase):
             (2, EVENT_MNA, GEO_FOREIGN, ROLE_TRANSACTION, "해외 인수 2조원"),
             (2, EVENT_MINORITY_EQUITY, GEO_DOMESTIC, ROLE_TRANSACTION, "지분 투자"),
             (12, EVENT_STARTUP_FUNDING, GEO_DOMESTIC, ROLE_TRANSACTION, "투자 유치"),
-            (13, EVENT_GOVERNANCE, GEO_DOMESTIC, ROLE_STATUS_UPDATE, "승계 지분 변경"),
+            (13, EVENT_GOVERNANCE, GEO_DOMESTIC, ROLE_STATUS_UPDATE, "최대주주 지분 변경 결정"),
             (5, EVENT_MNA, GEO_DOMESTIC, ROLE_FILING, "합병 결정"),
         ]
         for count, event_type, geography, role, label in section_specs:
@@ -165,11 +167,11 @@ class August05EditorialRedesignTest(unittest.TestCase):
             if history_event_id(cluster) in selected_ids
         ]
 
-        self.assertLessEqual(len(selected_ids), 32)
+        self.assertEqual(len(selected_ids), 40)
         self.assertEqual(selected_sections.count("M&A·기업재편"), 20)
         self.assertEqual(selected_sections.count("한국 연계 크로스보더"), 0)
-        self.assertLessEqual(selected_sections.count("스타트업·IPO"), 3)
-        self.assertLessEqual(selected_sections.count("지배구조·승계·제도"), 2)
+        self.assertEqual(selected_sections.count("스타트업·IPO"), 12)
+        self.assertEqual(selected_sections.count("지배구조·승계·제도"), 1)
         self.assertEqual(selected_sections.count("주요 공시"), 5)
 
     def test_overflow_is_observed_not_sent_and_does_not_repeat(self) -> None:
@@ -180,7 +182,7 @@ class August05EditorialRedesignTest(unittest.TestCase):
                 event_type=EVENT_GOVERNANCE,
                 story_role=ROLE_STATUS_UPDATE,
             )
-            for index in range(1, 8)
+            for index in range(1, 46)
         ]
         clusters = _clusters(items)
 
@@ -210,7 +212,13 @@ class August05EditorialRedesignTest(unittest.TestCase):
                 event_facts=facts,
                 event_fact_deltas=deltas,
             )
-            render_telegram(briefing)
+            telegram = render_telegram(briefing)
+            payload = json.loads(render_json(briefing))
+            self.assertEqual({card["event_id"] for card in payload["delivery_cards"]}, set(selected))
+            self.assertEqual(set(briefing.delivered_event_facts), set(selected))
+            for cluster in clusters:
+                expected = int(history_event_id(cluster) in selected)
+                self.assertEqual(telegram.count(f'href="{cluster.representative.item.url}"'), expected)
             record_sent_events(briefing, ledger, recorded_at=AS_OF)
             entries = load_event_ledger(ledger)["events"]
             repeated, repeated_statuses, _ = evaluate_event_history(
@@ -220,10 +228,10 @@ class August05EditorialRedesignTest(unittest.TestCase):
                 clusters=clusters,
             )
 
-        self.assertEqual(len(selected), 2)
+        self.assertEqual(len(selected), 40)
         self.assertEqual(
             sum(entry.get("delivery_disposition") == "delivered" for entry in entries.values()),
-            2,
+            40,
         )
         self.assertEqual(
             sum(

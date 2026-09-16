@@ -559,7 +559,8 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
     )
     if control_effect == CONTROL_UNKNOWN:
         control_effect = infer_control_effect(title)
-    if control_effect == CONTROL_UNKNOWN and not has_transaction_rumor_expression(title):
+    if (control_effect == CONTROL_UNKNOWN and not has_transaction_rumor_expression(title)
+            and not _is_partial_share_disposal(title)):
         control_effect = infer_control_effect(snippet)
     event_type = infer_event_type(
         item,
@@ -573,6 +574,8 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
         investor_type = INVESTOR_UNKNOWN
     else:
         deal_status = infer_deal_status(title, stage)
+        if has_partial_transaction_completion(item):
+            deal_status = STATUS_PROCESS
         if is_future_transaction_completion(item):
             deal_status = STATUS_SIGNED if has_current_contract_assertion(item) else STATUS_PROCESS
         investor_type = infer_investor_type(current_event_evidence_text(item))
@@ -624,6 +627,11 @@ def infer_event_type(
         item.raw_snippet,
     ):
         return EVENT_MARKET_INSIGHT
+    if _is_partial_share_disposal(item.title) and control_effect == CONTROL_UNKNOWN:
+        # A partial disposal is an actual share transaction, but background
+        # discussion of another shareholder's convertible bonds proves no
+        # current change in control.
+        return EVENT_MINORITY_EQUITY
     if story_role in {ROLE_ANALYSIS, ROLE_ROUNDUP, ROLE_POLICY, ROLE_SERVICE}:
         return EVENT_NON_DEAL
     if item.origin != "dart" and is_non_deal_transaction_content(
@@ -1145,6 +1153,12 @@ def is_future_transaction_completion(item: NewsItem) -> bool:
             )
         )
     title = re.sub(r"\s+", "", f"{item.title} {snippet}".lower())
+    if re.search(
+        r"(?:잔여|나머지|2차).{0,16}(?:지분|주식|거래|인수|취득).{0,20}"
+        r"(?:마치면|완료되면|예정|계획)",
+        title,
+    ) and not re.search(r"(?:잔여|나머지|2차).{0,24}(?:완료|종결|마쳤)", re.sub(r"\s+", "", item.title)):
+        return True
     completion = r"(?:인수|매각|합병|거래)(?:가|를)?(?:종결|완료)|클로징"
     if not re.search(completion, title):
         return False
@@ -1170,6 +1184,54 @@ def is_future_transaction_completion(item: NewsItem) -> bool:
         r"(?:위한|절차|예정|계획)|(?:인수|거래)\s*(?:가\s*)?완료되면",
         snippet,
     ))
+
+
+def has_partial_transaction_completion(item: NewsItem) -> bool:
+    """Distinguish a completed tranche from the still-pending whole deal.
+
+    Both the achieved step and remaining acquisition must be explicit in the
+    same transaction's evidence. A later full-closing headline takes priority
+    over a snippet recapping the earlier staged purchase.
+    """
+
+    headline = re.sub(r"\s+", "", item.title.lower())
+    if (re.search(r"(?:인수|매각|거래)(?:완료|종결)", headline)
+            and not re.search(r"1차|일부|첫", headline)
+            and not is_tentative_transaction_milestone(item.title)):
+        return False
+    if re.search(
+        r"(?:잔여|나머지|최종|2차|전체).{0,24}"
+        r"(?:인수|거래|취득|양수|잔금).{0,12}(?:완료|종결|완납|마쳤)",
+        headline,
+    ) and not is_tentative_transaction_milestone(item.title):
+        return False
+    scoped = current_event_evidence_text(item)
+    # A sentence beginning "15일 1차 거래..." refers back to the named deal
+    # in its immediately preceding sentence. The general snippet scoper may
+    # omit it because it repeats neither company name.
+    previous_is_scoped = False
+    continuations: list[str] = []
+    for clause in re.split(r"(?<=[.!?])\s+|[。|]", item.raw_snippet):
+        dense_clause = re.sub(r"\s+", "", clause)
+        is_scoped = bool(clause.strip() and clause.strip() in scoped)
+        if previous_is_scoped and re.match(
+            r"(?:(?:오는)?\d{1,2}일)?(?:1차|2차|잔여|나머지|후속)", dense_clause,
+        ):
+            continuations.append(clause)
+            is_scoped = True
+        previous_is_scoped = is_scoped
+    evidence = re.sub(r"\s+", "", (scoped + " " + " ".join(continuations)).lower())
+    completed_step = re.search(
+        r"(?:1차|일부|첫).{0,35}(?:거래|인수|최대주주변경|지분취득)"
+        r".{0,25}(?:완료됐|완료했|완료되었|마쳤|종결됐|종결했)",
+        evidence,
+    )
+    pending_step = re.search(
+        r"(?:잔여|나머지|2차|후속).{0,24}(?:지분|주식|거래|인수|취득|양도)"
+        r".{0,35}(?:예정|계획|마치면|완료되면|남아|남았)",
+        evidence,
+    )
+    return bool(completed_step and pending_step)
 
 
 def transaction_claim_context(text: str, start: int = 0, end: int | None = None) -> str:
@@ -1619,6 +1681,8 @@ def infer_control_effect(text: str) -> str:
     ):
         return CONTROL_TRANSFER
     if _has_explicit_control_transfer_milestone(compact):
+        return CONTROL_TRANSFER
+    if _has_asserted_control_acquisition(compact):
         return CONTROL_TRANSFER
     percentages = _ownership_percentages(compact)
     if (
@@ -3400,6 +3464,8 @@ def is_specific_startup_funding_event(title: str, snippet: str = "") -> bool:
 def is_specific_minority_equity_event(title: str, snippet: str = "") -> bool:
     headline = _compact(title)
     text = _compact(f"{title} {snippet}")
+    if _is_partial_share_disposal(title):
+        return True
     if _is_full_exit_of_disclosed_minority_holding(title, snippet):
         return True
     if _is_new_convertible_equity_investment(headline):
@@ -3420,6 +3486,12 @@ def is_specific_minority_equity_event(title: str, snippet: str = "") -> bool:
     if any(term in text for term in CONTROL_TRANSFER_TERMS + JOINT_CONTROL_TERMS):
         return False
     return is_concrete_equity_transaction(title, snippet)
+
+
+def _is_partial_share_disposal(title: str) -> bool:
+    return bool(re.search(r"(?:지분|주식)\s*(?:의\s*)?일부\s*(?:매각|처분|매도)", title)) and not any(
+        term in _compact(title) for term in CONTROL_TRANSFER_TERMS + JOINT_CONTROL_TERMS
+    ) and not _has_asserted_control_acquisition(_compact(title))
 
 
 def _is_mature_corporate_investment_event(
@@ -4883,6 +4955,21 @@ def _is_market_or_strategy_analysis(title: str, text: str) -> bool:
     return False
 
 
+def _is_shareholder_return_disposal_analysis(title: str, snippet: str) -> bool:
+    headline = _compact(title)
+    if _has_concrete_current_transaction_fact(headline) or re.search(
+        r"(?:블록딜|지분\s*(?:처분|매각)|주식\s*(?:처분|매각)).{0,16}"
+        r"(?:결정|체결|완료|종결|마쳤|실시했)", headline,
+    ):
+        return False
+    return bool(
+        re.search(r"주주\s*환원|자사주\s*소각", headline)
+        and re.search(r"역설|영향|분석|효과", headline)
+        and re.search(r"(?:지분|주식)\s*매각", headline)
+        and re.search(r"분석한\s*결과|소각\s*내역|공시.{0,30}분석", snippet)
+    )
+
+
 def is_material_mna_market_insight(title: str, raw_snippet: str = "") -> bool:
     """Keep a narrow set of Korea-focused M&A market commentary.
 
@@ -4893,6 +4980,14 @@ def is_material_mna_market_insight(title: str, raw_snippet: str = "") -> bool:
     """
 
     headline = _compact(title)
+    if _is_shareholder_return_disposal_analysis(title, raw_snippet):
+        return True
+    if re.search(r"(?:지분|주식).{0,12}(?:매각|처분)\s*(?:시(?!점|장)|하면|할\s*경우)", headline) and re.search(
+        r"여력|효과|시기|가능", headline,
+    ):
+        # A what-if capital calculation is useful context, not evidence that
+        # the company has launched or decided a disposal.
+        return True
     if _is_comparative_deal_valuation_analysis(title):
         return True
     if is_domestic_portfolio_rebalancing_insight(title, raw_snippet):
@@ -5059,6 +5154,22 @@ def _is_comparative_deal_valuation_analysis(title: str) -> bool:
         and not _has_concrete_current_transaction_fact(headline)
         and not _has_explicit_current_deal_action(headline)
     )
+
+
+def _has_asserted_control_acquisition(text: str) -> bool:
+    """An explicit control assertion outranks a sub-50-percent holding."""
+
+    for match in re.finditer(
+        r"경영권\s*(?:확보|취득)|최대주주(?:로|에)?\s*(?:등극|올라|올랐)",
+        text,
+    ):
+        if transaction_claim_context(text, match.start(), match.end()) != "current":
+            continue
+        local = text[max(0, match.start() - 20):match.end() + 25]
+        if re.search(r"사전\s*작업|포석|목표|노리|위한|예정|가능성|추진|못했|실패", local):
+            continue
+        return True
+    return False
 
 
 def _is_multi_deal_market_roundup(title: str) -> bool:

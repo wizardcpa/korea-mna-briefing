@@ -115,7 +115,7 @@ class TelegramReadabilityTest(unittest.TestCase):
         self.assertIn("미국 자회사", text)
         self.assertIn("FIFA", text)
 
-    def test_primary_title_is_escaped_article_link_without_stage_prefix(self) -> None:
+    def test_primary_title_is_escaped_bold_text_with_separate_source_link(self) -> None:
         item = _classified(
             "맥쿼리 & 가비아, <공개매수> 추진",
             "https://news.example.com/story?a=1&b=2",
@@ -131,12 +131,12 @@ class TelegramReadabilityTest(unittest.TestCase):
         visible = _visible_text(text)
 
         self.assertIn(
-            '1. <a href="https://news.example.com/story?a=1&amp;b=2">',
+            '1. <b>맥쿼리 &amp; 가비아, &lt;공개매수&gt; 추진</b>',
             text,
         )
         self.assertIn(
             '<a href="https://news.example.com/story?a=1&amp;b=2">'
-            "맥쿼리 &amp; 가비아, &lt;공개매수&gt; 추진</a>",
+            "원문 열기 ↗</a>",
             text,
         )
         self.assertNotIn("1. [공개매수]", text)
@@ -234,7 +234,7 @@ class TelegramReadabilityTest(unittest.TestCase):
         visible = _visible_text(text)
 
         self.assertIn(
-            '<a href="https://www.yna.co.kr/view/example">가비아 공개매수</a>',
+            '<a href="https://www.yna.co.kr/view/example">원문 열기 ↗</a>',
             text,
         )
         self.assertNotIn("원문 보기", text)
@@ -242,7 +242,7 @@ class TelegramReadabilityTest(unittest.TestCase):
         self.assertNotIn("연합뉴스", visible)
         self.assertNotIn("yna.co.kr", visible)
 
-    def test_dart_title_link_uses_filing_source_type(self) -> None:
+    def test_dart_source_link_preserves_filing_section(self) -> None:
         item = _classified(
             "가비아 - 공개매수신고서",
             "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=1",
@@ -261,7 +261,7 @@ class TelegramReadabilityTest(unittest.TestCase):
 
         self.assertIn(
             '<a href="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=1">'
-            "가비아 - 공개매수신고서</a>",
+            "원문 열기 ↗</a>",
             text,
         )
         self.assertNotIn("원문 보기", text)
@@ -493,7 +493,7 @@ class TelegramReadabilityTest(unittest.TestCase):
             set(payload["events"][0]["article_ids"]).issubset(article_ids)
         )
 
-    def test_json_delivery_cards_match_telegram_section_cap(self) -> None:
+    def test_json_delivery_cards_match_telegram_without_section_cap(self) -> None:
         items = [
             _classified(
                 f"매수자{index}, 대상회사{index} 인수 추진",

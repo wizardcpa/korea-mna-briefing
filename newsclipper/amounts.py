@@ -17,7 +17,7 @@ KOREAN_WON_AMOUNT_PATTERN = re.compile(
     r"(?P<jo_eok_korean>\d+\s*천(?:\s*\d+\s*백)?|\d+\s*백)"
     r")\s*억)?"
     r"|(?P<eok>\d[\d,]*(?:\.\d+)?)\s*억"
-    r")\s*원?(?!\s*(?:미\s*달러|달러|불|usd|유로|eur|엔(?:화)?|jpy|위안|cny|파운드|gbp))"
+    r")\s*원?(?!\s*(?:\d[\d,.]*\s*만\s*)?(?:미\s*달러|달러|불|usd|유로|eur|엔(?:화)?|jpy|위안|cny|파운드|gbp))"
     r"(?=$|[^\d])",
     flags=re.IGNORECASE,
 )
@@ -29,6 +29,32 @@ class KoreanWonAmount:
     start: int
     end: int
     eok: Decimal
+
+
+@dataclass(frozen=True)
+class ForeignCurrencyAmount:
+    raw: str
+    start: int
+    end: int
+    currency: str
+    value: Decimal
+
+
+def iter_foreign_currency_amounts(text: str) -> Iterator[ForeignCurrencyAmount]:
+    """Parse compound Korean foreign amounts without losing the 억 component."""
+    number = r"\d[\d,]*(?:\.\d+)?"
+    pattern = re.compile(
+        rf"(?<![\d,.])(?:(?P<eok>{number})\s*억\s*"
+        rf"(?:(?P<eok_man>{number})\s*만)?|(?P<man>{number})\s*만|(?P<base>{number}))"
+        r"\s*(?P<currency>미\s*달러|달러|유로|파운드|엔|위안)",
+    )
+    currencies = {"미달러": "usd", "달러": "usd", "유로": "eur", "파운드": "gbp", "엔": "jpy", "위안": "cny"}
+    for match in pattern.finditer(str(text or "")):
+        value = Decimal(0)
+        for group, factor in (("eok", 100000000), ("eok_man", 10000), ("man", 10000), ("base", 1)):
+            if match.group(group):
+                value += Decimal(match.group(group).replace(",", "")) * factor
+        yield ForeignCurrencyAmount(match.group(), match.start(), match.end(), currencies[re.sub(r"\s+", "", match.group("currency"))], value)
 
 
 def iter_korean_won_amounts(text: str) -> Iterator[KoreanWonAmount]:

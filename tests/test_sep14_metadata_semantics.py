@@ -202,7 +202,7 @@ class September14MetadataSemanticsTest(unittest.TestCase):
                 self.assertEqual(_material_additions({evaluation}, {later}), set())
                 self.assertEqual(_material_additions({later}, {evaluation}), {later})
 
-    def test_three_card_cap_keeps_achieved_technical_evaluation_before_fundraising_plan(self):
+    def test_achieved_technical_evaluation_ranks_before_fundraising_plan(self):
         titles = (
             "원프레딕트, 기술성평가 통과… 연내 상장예비심사 청구",
             "어코드엔터, 20억 프리 A 투자 유치",
@@ -215,9 +215,10 @@ class September14MetadataSemanticsTest(unittest.TestCase):
             item.geography = "domestic"
         clusters = cluster_items(items)
         selected = select_telegram_delivery_event_ids(clusters)
-        self.assertEqual(len(selected), 3)
+        self.assertEqual(len(selected), 4)
         self.assertIn("event:capital-market:원프레딕트:ipo", selected)
-        self.assertFalse(any("오브로" in event_id for event_id in selected))
+        planned = next(event_id for event_id in selected if "오브로" in event_id)
+        self.assertLess(selected.index("event:capital-market:원프레딕트:ipo"), selected.index(planned))
 
     def test_relative_deadlines_do_not_override_explicit_completed_application(self):
         for deadline in ("연내", "월내", "분기 내", "내달"):

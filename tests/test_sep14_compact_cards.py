@@ -34,12 +34,13 @@ class September14CompactCardsTest(unittest.TestCase):
             event_fact_deltas={event_id: ["party:새로추출된회사", "deal-field:target:opaque"]},
         )
 
-    def test_linked_title_is_once_without_highlights_or_internal_metadata(self):
+    def test_bold_title_is_once_without_highlights_or_internal_metadata(self):
         item = self.item("기업1, 미래테크 공개매수 추진")
         briefing = self.briefing(item)
         telegram = render_telegram(briefing)
         self.assertEqual(telegram.count(item.item.title), 1)
-        self.assertIn(f'<a href="{item.item.url}">{item.item.title}</a>', telegram)
+        self.assertIn(f'<b>{item.item.title}</b>', telegram)
+        self.assertIn(f'<a href="{item.item.url}">원문 열기 ↗</a>', telegram)
         for text in (telegram, render_markdown(briefing), render_html(briefing)):
             self.assertNotIn(CORE_SECTION_TITLE, text)
         self.assertNotIn("금융/핀테크", telegram)

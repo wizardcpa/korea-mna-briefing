@@ -95,11 +95,11 @@ class Aug20PipelineRenderingTest(unittest.TestCase):
 
         sparse = [
             filing(f"절차기업{index} - 기타경영사항", index)
-            for index in range(1, 6)
+            for index in range(1, 41)
         ]
         material = filing(
             "BGF에코머티리얼즈 - 타법인주식및출자증권취득결정",
-            10,
+            50,
             {
                 "transaction_parties": [
                     "BGF에코머티리얼즈",
@@ -130,7 +130,7 @@ class Aug20PipelineRenderingTest(unittest.TestCase):
             event_fact_deltas={event_id: ["stage:confirmed"] for event_id in event_ids},
         )
 
-        self.assertEqual(len(selected), 5)
+        self.assertEqual(len(selected), 40)
         self.assertIn(history_event_id(clusters[-1]), selected)
 
     def test_repeated_corrections_do_not_multiply_dart_materiality(self) -> None:
