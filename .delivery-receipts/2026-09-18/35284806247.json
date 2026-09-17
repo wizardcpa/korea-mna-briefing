@@ -1,0 +1,211 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-09-18:35284806247",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-09-18",
+  "generated_at": "2026-09-17T23:14:11.215917+00:00",
+  "sent_at": "2026-09-17T23:15:28+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "35284806247",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "1b2f15c915ed8d5dd32c35548491e2f53be0fab4",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/35284806247"
+  },
+  "artifact": {
+    "name": "ma-briefing-35284806247",
+    "telegram_path": "2026-09-18/telegram.txt",
+    "briefing_json_path": "2026-09-18/briefing.json"
+  },
+  "source_message": {
+    "sha256": "06eb2a02c59f7f32ec04c19c1002650ac06f5867891b7d5d59b55e62a269139b",
+    "utf8_bytes": 7675,
+    "visible_utf16_length": 1946
+  },
+  "briefing": {
+    "card_count": 31,
+    "event_ids": [
+      "event:ownership-transfer:맥쿼리측",
+      "event:alias:sk실트론매각|acquisition",
+      "event:ownership-transfer:본사",
+      "event:ownership-transfer:홈플러스온라인사업부",
+      "event:deal:카디프생명|한국투자금융지주|acquisition",
+      "event:ownership-transfer:맘스터치",
+      "event:ownership-transfer:19개점",
+      "event:ownership-transfer:홈플러스회생계획에따라대형마트사업부문",
+      "event:ownership-transfer:홈플러스인가이후대형마트사업부문",
+      "event:ownership-transfer:앤씨앤",
+      "event:article:04625daf80acdf7bbadcdaa8",
+      "event:ownership-transfer:한화갤러리아",
+      "event:ownership-transfer:nhn벅스",
+      "event:ownership-transfer:수상한",
+      "event:ownership-transfer:인도네시아",
+      "event:deal:쌍방울|정운호|acquisition",
+      "event:ownership-transfer:국채",
+      "event:ownership-transfer:직접",
+      "event:deal:다보링크|테라사이언스|acquisition",
+      "event:deal:dnmautopowerprivate|모티브링크|acquisition",
+      "event:deal:롯데케미칼|에이치앤엘어드밴스드주식회사h&ladvancedco|acquisition",
+      "event:article:7042fd8193b62bbcb1d69715",
+      "event:funding:인핸스:round:series-c",
+      "event:article:a90646d2cf98f1bb6a4e308f",
+      "event:funding:오아시스마켓:amount:krw:300억",
+      "event:funding:엘디카본:amount:krw:300억",
+      "event:funding:오아시스:amount:krw:300억",
+      "event:funding:피디알브이:round:seed",
+      "event:funding:사이오닉ai:round:series-b",
+      "event:article:93ff51a0e33c911b972e89f0",
+      "event:article:f6fd1dabc8e328f718777fad"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:맥쿼리측": [
+        "party:가비아",
+        "status:tender-offer"
+      ],
+      "event:alias:sk실트론매각|acquisition": [
+        "party:sk실트론",
+        "price:9700억원",
+        "stage:confirmed",
+        "status:contract",
+        "status:regulatory-review"
+      ],
+      "event:ownership-transfer:본사": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:홈플러스온라인사업부": [
+        "party:본사",
+        "stage:confirmed",
+        "status:contract",
+        "status:observed"
+      ],
+      "event:deal:카디프생명|한국투자금융지주|acquisition": [
+        "price:800억원"
+      ],
+      "event:ownership-transfer:맘스터치": [
+        "stage:ongoing",
+        "status:preliminary-bid"
+      ],
+      "event:ownership-transfer:19개점": [
+        "party:19개점",
+        "status:observed"
+      ],
+      "event:ownership-transfer:홈플러스회생계획에따라대형마트사업부문": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:홈플러스인가이후대형마트사업부문": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:앤씨앤": [
+        "control:control_transfer",
+        "party:비투엔"
+      ],
+      "event:article:04625daf80acdf7bbadcdaa8": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:한화갤러리아": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:nhn벅스": [
+        "status:failed"
+      ],
+      "event:ownership-transfer:수상한": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:ownership-transfer:인도네시아": [
+        "party:kb국민은행"
+      ],
+      "event:deal:쌍방울|정운호|acquisition": [
+        "status:failed",
+        "status:observed"
+      ],
+      "event:ownership-transfer:국채": [
+        "status:failed"
+      ],
+      "event:ownership-transfer:직접": [
+        "status:failed"
+      ],
+      "event:deal:다보링크|테라사이언스|acquisition": [
+        "control:control_transfer",
+        "filing:share-disposal",
+        "filing:share-transfer-contract",
+        "party:다보링크",
+        "party:엠피에스인베스트",
+        "party:테라사이언스",
+        "stage:confirmed",
+        "status:contract",
+        "status:observed"
+      ],
+      "event:deal:dnmautopowerprivate|모티브링크|acquisition": [
+        "filing:share-acquisition",
+        "party:dnmautopowerprivate",
+        "party:motilinkindiaprivate",
+        "party:모티브링크",
+        "status:observed"
+      ],
+      "event:deal:롯데케미칼|에이치앤엘어드밴스드주식회사h&ladvancedco|acquisition": [
+        "filing:share-acquisition",
+        "party:롯데케미칼"
+      ],
+      "event:article:7042fd8193b62bbcb1d69715": [
+        "control:business_transfer",
+        "filing:deal-completion",
+        "party:주성코퍼레이션",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:funding:인핸스:round:series-c": [
+        "amount:krw:512억",
+        "party:lg",
+        "party:포스코",
+        "round:series-c"
+      ],
+      "event:article:a90646d2cf98f1bb6a4e308f": [],
+      "event:funding:오아시스마켓:amount:krw:300억": [
+        "amount:krw:300억"
+      ],
+      "event:funding:엘디카본:amount:krw:300억": [
+        "amount:krw:300억"
+      ],
+      "event:funding:오아시스:amount:krw:300억": [
+        "amount:krw:300억"
+      ],
+      "event:funding:피디알브이:round:seed": [
+        "round:seed"
+      ],
+      "event:funding:사이오닉ai:round:series-b": [
+        "status:observed"
+      ],
+      "event:article:93ff51a0e33c911b972e89f0": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:article:f6fd1dabc8e328f718777fad": [
+        "status:regulatory-criminal-referral",
+        "status:regulatory-enforcement"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 168,
+        "telegram_sent_at": "2026-09-17T23:15:28+00:00",
+        "sha256": "06eb2a02c59f7f32ec04c19c1002650ac06f5867891b7d5d59b55e62a269139b",
+        "utf8_bytes": 7675,
+        "visible_utf16_length": 1946,
+        "text": "M&amp;A 브리핑 · 2026.09.18 08:10 기준\n\n<b>[M&amp;A·기업재편]</b>\n1. <b>가비아, 맥쿼리측 공개매수 실패..응모 저조에 매수 제로</b>\n<a href=\"https://www.smarttoday.co.kr/ko-kr/articles/111776\">원문 열기 ↗</a>\n\n2. <b>두산, CCL에 9700억 투자…실트론 인수 이어 AI 밸류체인 넓힌다</b>\n- 계약 체결 | 관련 회사: SK실트론\n<a href=\"https://www.greened.kr/news/articleView.html?idxno=350363\">원문 열기 ↗</a>\n- 중요 후속: <a href=\"https://www.etnews.com/20260917000489\">두산, SK실트론 인수 본격화…기업결합 심사 돌입</a>\n- 유사 보도 1건 | <a href=\"https://biz.sbs.co.kr/article_hub/20000335373?division=NAVER\">추가 보도</a>\n\n3. <b>﻿홈플러스, 67개 대형마트·본사·온라인 '통매각'… 19개 폐점점포 부동산도 처분 - 메디컬투데이</b>\n<a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=613635\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.econovill.com/news/articleView.html?idxno=751094\">추가 보도</a>\n\n4. <b>새 주인 찾는 홈플러스, 67개점 포함 잔존 사업 M&amp;A 착수</b>\n- 계약 체결 | 관련 회사: 본사\n<a href=\"http://www.enewstoday.co.kr/news/articleView.html?idxno=2471684\">원문 열기 ↗</a>\n- 유사 보도 8건 | <a href=\"http://www.breaknews.com/1237420\">추가 보도</a>\n\n5. <b>[IB탈탈털기] 한국투자금융, 카디프생명 800억 인수 막바지…싼 라이선스 뒤 적자 부담 - 뉴스워커</b>\n<a href=\"https://www.newsworker.co.kr/news/articleView.html?idxno=504774\">원문 열기 ↗</a>\n\n6. <b>매각 재도전 맘스터치, 이달말 예비입찰…‘1조 몸값’ 시험대[마켓인]</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=04631366645581104&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a>\n\n7. <b>‘매각 재시동’ 홈플러스, 실적이 중요한데…추석 특수 못 누렸다</b>\n- 관련 회사: 19개점\n<a href=\"https://biz.heraldcorp.com/article/10876644?ref=naver\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"http://www.biztribune.co.kr/news/articleView.html?idxno=359234\">추가 보도</a>\n\n8. <b>홈플러스, 67개점 새 주인 찾는다···자가점포 19곳 매각</b>\n<a href=\"http://www.finomy.com/news/articleView.html?idxno=261872\">원문 열기 ↗</a>\n\n9. <b>홈플러스, 회생계획 인가 후 대형마트 M&amp;A·자가점포 매각 착수</b>\n<a href=\"https://www.mydaily.co.kr/page/view/2026091713434429599\">원문 열기 ↗</a>\n\n10. <b>비투엔, 앤씨앤 경영권 인수 추진…차량용 반도체로 사업 확장</b>\n<a href=\"https://www.mt.co.kr/stock/2026/09/17/2026091708482954428\">원문 열기 ↗</a>\n- 유사 보도 4건 | <a href=\"https://www.edaily.co.kr/News/Read?newsId=02801126645581104&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">추가 보도</a>\n\n11. <b>카카오게임즈, 넷마블식 M&amp;A 택했다…적자 탈출 승부수</b>\n<a href=\"https://www.newspim.com/news/view/20260917000895\">원문 열기 ↗</a>\n\n12. <b>한화갤러리아 \"대전 한화갤러리아 매각 검토 중\"</b>\n<a href=\"https://news.einfomax.co.kr/news/articleView.html?idxno=4435474\">원문 열기 ↗</a>\n\n13. <b>(단독)NHN벅스 매각 재추진 무산</b>\n<a href=\"http://www.newstomato.com/ReadNews.aspx?no=1314129&amp;inflow=N\">원문 열기 ↗</a>\n\n14. <b>[세종메디칼 미스터리] 수상한 경영권 매각, 한몸처럼 움직인 세력들</b>\n<a href=\"https://news.dealsitetv.com/articles/176098\">원문 열기 ↗</a>\n\n15. <b>KB국민은행, KB데이터시스템 인도네시아 지분 95.1% 인수 추진</b>\n<a href=\"https://www.fnnews.com/news/202609171216489733\">원문 열기 ↗</a>\n\n16. <b>정운호, 쌍방울 인수 1년 만에 광림에 지분 다시 넘겨</b>\n- 무산·철회\n<a href=\"https://bizhankook.com/articles/jung-un-ho-ssangbangwool-acquisition-reversal.html\">원문 열기 ↗</a>\n\n17. <b>BOE, 기준금리 3.75%로 동결…내년 4월까지 보유 국채 매각 중단(종합)</b>\n<a href=\"https://news.einfomax.co.kr/news/articleView.html?idxno=4435498\">원문 열기 ↗</a>\n\n18. <b>연 460억파운드 QT, 영란은행 장기채 직접 매각 중단</b>\n<a href=\"https://www.tokenpost.kr/news/economy/409777\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>AI 에이전트 스타트업 인핸스, 512억 원 투자유치</b>\n- 시리즈 C | 관련 회사: 포스코, LG\n<a href=\"https://www.hankookilbo.com/news/article/A2026091717180002243?did=NA\">원문 열기 ↗</a>\n- 유사 보도 7건 | <a href=\"https://byline.network/?p=9004111222620511\">추가 보도</a>\n\n2. <b>막 오른 3조 브룩필드 데이터센터 투자 유치, 대형 은행 총출동</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202609171503266480108968\">원문 열기 ↗</a>\n\n3. <b>오아시스마켓, 토스로부터 300억원 투자 유치…전용관 협력도</b>\n<a href=\"https://zdnet.co.kr/view/?no=20260917143831\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.megaeconomy.co.kr/news/newsview.php?ncode=1065591941542402\">추가 보도</a>\n\n4. <b>주주 동의 얻은 엘디카본, 300억 투자유치 속도낸다</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202609170925098320106914\">원문 열기 ↗</a>\n\n5. <b>\"300억 투자유치\" 오아시스마켓, 토스쇼핑에 '전용관' 오픈</b>\n<a href=\"https://www.catchnews.kr/news/articleView.html?idxno=128579\">원문 열기 ↗</a>\n\n6. <b>피디알브이, 시드 투자·LIPSⅡ 이어 ‘프리팁스’ 최종 선정… 데이터 기반 실내 식물 관리 기술사업화 본격화</b>\n<a href=\"https://www.nbntv.kr/news/articleView.html?idxno=340818\">원문 열기 ↗</a>\n\n7. <b>사이오닉에이아이 투자 유치…투자 규모 확인 필요</b>\n<a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202609161421030840104474\">원문 열기 ↗</a>\n\n<b>[지배구조·승계·제도]</b>\n1. <b>화일약품 5년새 네 번째 최대주주 변경…매출 3년 연속 감소</b>\n<a href=\"https://www.dailypharm.com/user/news/342619?REFERER=NP\">원문 열기 ↗</a>\n\n2. <b>미공개정보 악용에 칼 빼든 금융당국…불공정거래 4건 검찰 고발</b>\n<a href=\"http://www.joseilbo.com/news/news_read.php?uid=575857&amp;class=53&amp;grp=\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>다보링크 - [기재정정]최대주주변경을수반하는주식양수도계약체결</b>\n- 관련 회사: 테라사이언스, 엠피에스인베스트\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260917900374\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260917000340\">공시: 타법인 주식 처분</a>\n\n2. <b>모티브링크 - 타법인주식및출자증권취득결정</b>\n- 관련 회사: MOTILINK INDIA PRIVATE, DNM AUTOPOWER PRIVATE\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260917900571\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260917900593\">공시: 타법인 주식 취득</a>\n\n3. <b>롯데케미칼 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260917800656\">원문 열기 ↗</a>\n\n4. <b>주성코퍼레이션 - 합병등종료보고서(영업양수도)</b>\n- 거래 종결\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260917000150\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
