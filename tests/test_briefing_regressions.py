@@ -123,7 +123,7 @@ class BriefingRegressionTest(unittest.TestCase):
         briefing = Briefing(generated_at=datetime(2026, 6, 18, 8, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
         self.assertIn("유사 보도 3건", text)
-        self.assertEqual(text.count("https://example.com/nd-"), 4)
+        self.assertEqual(text.count("https://example.com/nd-"), 2)
         self.assertNotIn("관련 요청", text)
 
     def test_governance_articles_for_same_company_are_clustered(self) -> None:
@@ -325,7 +325,7 @@ class BriefingRegressionTest(unittest.TestCase):
         text = render_telegram(briefing)
 
         self.assertIn("유사 보도 3건", text)
-        self.assertEqual(text.count("https://example.com/curacle-"), 4)
+        self.assertEqual(text.count("https://example.com/curacle-"), 2)
 
     def test_juvelook_vaim_sale_articles_are_clustered(self) -> None:
         queries = load_queries()
@@ -351,7 +351,7 @@ class BriefingRegressionTest(unittest.TestCase):
         self.assertIn("유사 보도 1건", text)
         self.assertEqual(text.count("https://example.com/vaim-"), 2)
         self.assertEqual(text.count("바임 매각 주관사"), 1)
-        self.assertIn("기사 1", text)
+        self.assertIn("추가 보도", text)
         self.assertNotIn("인베스트조선", text)
 
     def test_nexxus_onestore_stake_acquisition_clusters_without_claiming_control(self) -> None:
@@ -423,7 +423,7 @@ class BriefingRegressionTest(unittest.TestCase):
 
         self.assertIn("유사 보도 3건", text)
         self.assertNotIn("관련 공시", text)
-        self.assertEqual(text.count("https://example.com/ns-homeplus-"), 4)
+        self.assertEqual(text.count("https://example.com/ns-homeplus-"), 2)
 
     def test_gunsan_shipyard_sale_articles_are_clustered(self) -> None:
         queries = load_queries()
@@ -469,7 +469,7 @@ class BriefingRegressionTest(unittest.TestCase):
         text = render_telegram(briefing)
 
         self.assertIn("유사 보도 4건", text)
-        self.assertEqual(text.count("https://example.com/gunsan-"), 4)
+        self.assertEqual(text.count("https://example.com/gunsan-"), 2)
 
     def test_lotte_nonlife_sale_articles_are_clustered(self) -> None:
         queries = load_queries()
@@ -621,7 +621,7 @@ class BriefingRegressionTest(unittest.TestCase):
         text = render_telegram(briefing)
 
         self.assertIn("유사 보도 2건", text)
-        self.assertEqual(text.count("https://example.com/yebyeol-"), 3)
+        self.assertEqual(text.count("https://example.com/yebyeol-"), 2)
         self.assertNotIn("<b>[진행 중 딜/매각설]</b>", text)
         self.assertNotIn("<b>[딜 무산/후속]</b>", text)
 
@@ -683,7 +683,7 @@ class BriefingRegressionTest(unittest.TestCase):
         text = render_telegram(briefing)
 
         self.assertIn("유사 보도 2건", text)
-        self.assertEqual(text.count("https://example.com/lotte-rental-"), 3)
+        self.assertEqual(text.count("https://example.com/lotte-rental-"), 2)
         self.assertEqual(text.count("<b>[M&amp;A·기업재편]</b>"), 1)
         self.assertNotIn("<b>[경영권·규제 업데이트]</b>", text)
 
@@ -779,7 +779,7 @@ class BriefingRegressionTest(unittest.TestCase):
         self.assertIn("관련 공시 1건", text)
         self.assertNotIn("<b>[비경영권 지분투자]</b>", text)
         self.assertNotIn("<b>[공시 확인 필요]</b>", text)
-        self.assertEqual(text.count("wemade-"), 3)
+        self.assertEqual(text.count("wemade-"), 2)
         self.assertIn("dart.fss.or.kr", text)
 
     def test_hanwha_acuon_articles_cluster_across_sections(self) -> None:
@@ -819,7 +819,7 @@ class BriefingRegressionTest(unittest.TestCase):
         text = render_telegram(briefing)
 
         self.assertIn("유사 보도 3건", text)
-        self.assertEqual(text.count("https://example.com/acuon-"), 4)
+        self.assertEqual(text.count("https://example.com/acuon-"), 2)
         self.assertEqual(text.count("<b>[M&amp;A·기업재편]</b>"), 1)
         self.assertNotIn("<b>[해외·크로스보더 M&amp;A]</b>", text)
 
@@ -1031,7 +1031,7 @@ class BriefingRegressionTest(unittest.TestCase):
         text = render_telegram(briefing)
 
         self.assertIn("유사 보도 2건", text)
-        self.assertEqual(text.count("https://example.com/ktwin-"), 3)
+        self.assertEqual(text.count("https://example.com/ktwin-"), 2)
 
     def test_related_news_and_dart_share_sale_events_cluster(self) -> None:
         queries = load_queries()

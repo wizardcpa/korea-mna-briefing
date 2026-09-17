@@ -282,7 +282,7 @@ class PipelineTest(unittest.TestCase):
         briefing = Briefing(generated_at=datetime(2026, 6, 8, 9, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
         self.assertIn("유사 보도 1건", text)
-        self.assertIn("기사 1", text)
+        self.assertIn("추가 보도", text)
         self.assertNotIn("후속: example2.com", text)
         self.assertIn("https://example.com/kdb-1", text)
         self.assertIn("https://example.com/kdb-2", text)
@@ -1064,7 +1064,7 @@ class PipelineTest(unittest.TestCase):
         briefing = Briefing(generated_at=datetime(2026, 6, 12, 9, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
         self.assertIn("유사 보도 3건", text)
-        self.assertEqual(text.count("https://example.com/ssg-"), 4)
+        self.assertEqual(text.count("https://example.com/ssg-"), 2)
 
     def test_minority_investment_taxonomy_splits_strategic_and_vc(self) -> None:
         queries = load_queries()

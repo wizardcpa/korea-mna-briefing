@@ -966,6 +966,85 @@ def attach_companies(item: NewsItem) -> None:
         )
         if roles:
             item.metadata["transaction_party_roles"] = roles
+    resource = resource_asset_transaction(item.title, item.raw_snippet)
+    if item.origin != "dart" and resource:
+        # The parent is named in the article, but the unnamed subsidiary
+        # owns the asset. Do not silently turn its parent into the seller.
+        item.metadata["transaction_party_roles"] = {
+            "buyer": [resource["buyer"]],
+            "target": [resource["asset"]],
+            "seller_parent": [resource["seller_parent"]],
+        }
+        item.metadata["asset"] = resource["asset"]
+        item.metadata["target_country"] = resource["country"]
+
+
+def resource_asset_transaction(title: str, snippet: str) -> dict[str, str]:
+    """Extract a resource asset only with a named owner, basin and current deal.
+
+    A generic overseas investment headline cannot establish an asset identity.
+    Require the same resource type in the current title and the explicit
+    acquisition sentence, plus a named basin in its immediate continuation.
+    """
+
+    lead = re.match(
+        rf"^\s*(?:\[[^\]]+\]\s*)*(?P<buyer>{COMPANY_CORE})\s*[,，]\s*"
+        r"(?:美|미국)\s+(?P<kind>셰일가스|셰일오일|유전|가스전)",
+        title,
+    )
+    if not lead or any(term in title for term in ("지난해", "작년", "과거", "당시")):
+        return {}
+    buyer = clean_company_candidate(lead.group("buyer"))
+    kind = lead.group("kind")
+    ownership = re.search(
+        rf"(?P<parent>{COMPANY_CORE})의\s+자회사가\s+보유한\s+{kind}\s*자산"
+        r"(?:을|의)?\s*(?:지분\s*)?(?:100\s*%\s*)?인수"
+        r"[^.!?。]{0,45}(?:본계약|계약)을?\s*체결했다(?=\s*(?:[.。]|$))",
+        snippet,
+    )
+    if not buyer or not ownership:
+        return {}
+    prefix = re.split(r"[.!?。]", snippet[:ownership.start()])[-1]
+    actors = re.findall(
+        r"(?<![가-힣A-Za-z0-9])([가-힣A-Za-z0-9&.+㈜-]{2,40}?)(?:은|는|이|가)\s+",
+        prefix,
+    )
+    buyer_names = {buyer}
+    if buyer in {"포스코인터", "포스코인터내셔널"}:
+        buyer_names.update({"포스코인터", "포스코인터내셔널"})
+    # The acquisition sentence must explicitly name the headline buyer as
+    # its actor. A headline alone cannot lend its buyer to another company's
+    # contract in a following sentence or a later clause of this sentence.
+    if not actors or actors[-1] not in buyer_names:
+        return {}
+    clause = prefix + snippet[ownership.start():ownership.end()]
+    if any(term in clause for term in ("지난해", "작년", "과거", "당시")):
+        return {}
+    continuation = re.sub(r"^\s*[.。]\s*", "", snippet[ownership.end():]).strip()
+    asset_sentence = re.split(r"[.!?。]", continuation, maxsplit=1)[0]
+    if re.search(r"한편|반면|다른\s*(?:기업|회사|자산)|별도", asset_sentence):
+        return {}
+    # Accept only the immediately following asset/location description. A
+    # later sentence about another producer cannot name this asset's basin.
+    if not re.match(
+        r"^(?:(?:인수\s*대상|해당\s*자산|이\s*자산)(?:은|는|이|가)?\s*|"
+        r"(?:미국\s+)?[가-힣A-Za-z-]{2,30}(?:주\s+|\s+분지))",
+        asset_sentence,
+    ):
+        return {}
+    basin = re.search(
+        r"(?P<name>[가-힣A-Za-z-]{2,30})\s+분지",
+        asset_sentence[:150],
+    )
+    parent = clean_company_candidate(ownership.group("parent"))
+    if not parent or not basin:
+        return {}
+    return {
+        "buyer": buyer,
+        "seller_parent": parent,
+        "asset": f"{parent} 자회사 미국 {basin.group('name')} 분지 {kind} 자산",
+        "country": "US",
+    }
 
 
 def _is_transaction_adviser_only(

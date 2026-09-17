@@ -56,7 +56,7 @@ from newsclipper.sample_data import sample_items
 from newsclipper.sources.dart import DartClient
 from newsclipper.sources.direct import DirectSourceClient
 from newsclipper.sources.naver import NaverNewsClient
-from newsclipper.sources.title_recovery import recover_article_titles
+from newsclipper.sources.title_recovery import recover_article_titles, _looks_truncated
 from newsclipper.taxonomy import (
     EVENT_MNA,
     effective_event_type,
@@ -190,8 +190,21 @@ def run_pipeline(
     # publisher titles before classification, so a missing final word such as
     # "우려" cannot turn a risk into a completed transaction. Offline replays
     # can still use a complete same-URL observation without network access.
+    # Spend the bounded publisher-read budget on likely briefing candidates
+    # first. Hundreds of unrelated search results previously consumed it
+    # before a selected article's clipped headline could be restored. This is
+    # only a fetch priority: classify every item again after title recovery.
+    title_priority_urls: set[str] = set()
+    if mode == "live":
+        title_candidates, _ = _coalesce_recent_canonical_items(recent_items)
+        for candidate in title_candidates:
+            if not _looks_truncated(candidate.title):
+                continue
+            preliminary = classify_item(candidate, queries)
+            if is_relevant(candidate, preliminary):
+                title_priority_urls.add(candidate.url)
     source_statuses["title_recovery"] = recover_article_titles(
-        recent_items, allow_network=mode == "live",
+        recent_items, allow_network=mode == "live", priority_urls=title_priority_urls,
     )
     # Search providers can return the same canonical article once per query,
     # with slightly different titles or snippets.  Merge that evidence before

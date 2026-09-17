@@ -1,0 +1,1481 @@
+{
+  "source": "Saved search observations from workflow 35160355849, no live fetch or manual enrichment.",
+  "items": [
+    {
+      "title": "\"미공개정보 이용 뿌리 뽑겠다\" 증선위, 4건 무더기 검찰 고발",
+      "url": "http://www.newsroad.co.kr/news/articleView.html?idxno=64465",
+      "source": "newsroad.co.kr",
+      "published_at": "2026-09-17T07:20:00+09:00",
+      "raw_snippet": "증권선물위원회가 공개매수와 지분 양수도 과정에서 미공개 중요정보를 악용한 불공정거래 4건을 적발해... 이 밖에 상장사 주식 양수도와 경영권 인수에 참여한 재무적 투자자들이 양수도계약 체결 사실을 미리 알고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "http://www.newsroad.co.kr/news/articleView.html?idxno=64465",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "\"미공개정보 이용 뿌리 뽑겠다\" 증선위, 4건 무더기 검찰 고발",
+      "url": "http://www.newsroad.co.kr/news/articleView.html?idxno=64465",
+      "source": "newsroad.co.kr",
+      "published_at": "2026-09-17T07:20:00+09:00",
+      "raw_snippet": "이 밖에 상장사 주식 양수도와 경영권 인수에 참여한 재무적 투자자들이 양수도계약 체결 사실을 미리 알고 지인들에게 알린 뒤 주식 매매를 하게 하고, 이후 계약 취소 예정 사실을 인지한 뒤 보유 주식을 처분해...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "http://www.newsroad.co.kr/news/articleView.html?idxno=64465",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "증선위, 미공개정보 이용 4건 고발·과징금 부과",
+      "url": "https://www.newspim.com/news/view/20260917000045",
+      "source": "newspim.com",
+      "published_at": "2026-09-17T07:18:00+09:00",
+      "raw_snippet": "증권선물위원회(이하 증선위)가 공개매수와 유상증자, 경영권 양수도 등 미공개중요정보를 이용해 주식을 거래한 4건의 불공정거래 사건에 대해 검찰 고발·통보와 과징금 부과 조치를 했다. 2·3차 정보수령자가...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.newspim.com/news/view/20260917000045",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "미공개정보 이용 4건, 증선위 검찰 고발·과징금 의결",
+      "url": "https://www.tokenpost.kr/news/policy/408954",
+      "source": "tokenpost.kr",
+      "published_at": "2026-09-16T19:24:00+09:00",
+      "raw_snippet": "세 번째 사건에서는 상장사 주식과 경영권 양수도계약에 참여한 재무적 투자자 2명이 계약 체결 정보를 지인에게 전달해 주식 매매에 이용하게 한 혐의를 받았다. 이들은 이후 계약 취소 예정 사실을 알게 되자 보유...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.tokenpost.kr/news/policy/408954",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "증선위, 공개매수·양수도 미공개정보 이용 4건 檢 고발·통보",
+      "url": "https://www.yna.co.kr/view/AKR20260916177700002?input=1195m",
+      "source": "yna.co.kr",
+      "published_at": "2026-09-16T19:13:00+09:00",
+      "raw_snippet": "이외에도 상장사 양수도 상장회사 주식과 경영권 인수에 참여한 재무적 투자자들이 양수도계약 체결 정보를 지인들에게 전달해 주식을 매매하게 하고, 계약 취소 예정 사실을 알고 보유 주식을 매도해 수억원 규모의...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/001/0016316074?sid=101",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "지인의 지인까지 샜다…증선위, 미공개정보로 수억 꿀꺽한 일당 적발",
+      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4435255",
+      "source": "news.einfomax.co.kr",
+      "published_at": "2026-09-16T19:08:00+09:00",
+      "raw_snippet": "업무 수행 중 얻은 주식·경영권 양수도계약 관련 '호재성 미공개정보'를 이용해 차명 계좌로 E사 주식을 취득·처분했다. 또 친인척들에게 이 미공개정보를 알려 E사 주식 매수에 이용하게 해 수억원 상당의 부당이득을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://news.einfomax.co.kr/news/articleView.html?idxno=4435255",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "유상증자 미리 알고 매도…'미공개 정보 이용' 금융당국에 덜미",
+      "url": "https://news.mtn.co.kr/news-detail/2026091618520884650",
+      "source": "news.mtn.co.kr",
+      "published_at": "2026-09-16T18:56:00+09:00",
+      "raw_snippet": "또 상장사 경영권 인수에 참여한 재무적 투자자가 이 과정에서 취득한 양수도계약 체결 정보를 지인에게 전달하거나 호재성 미공개 정보를 이용해 차명 계좌로 주식을 취득해 부당이득을 취한 혐의도 무더기 적발됐다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://news.mtn.co.kr/news-detail/2026091618520884650",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "증선위, 공개매수 미공개정보 이용 불공정거래 4건에 과징금 조치",
+      "url": "https://biz.chosun.com/stock/stock_general/2026/09/16/LJ4U7NLJWJHOHFTQ2F4DC7JJEY/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "source": "biz.chosun.com",
+      "published_at": "2026-09-16T18:35:00+09:00",
+      "raw_snippet": "또 상장회사 K의 주식 및 경영권 인수에 참여한 재무적투자자는 양수도계약 체결정보를 지인에게 전달해 K사 주식을 매매하게 하고, 양수도계약 취소 정보를 이용해 자신이 보유한 K사 주식을 매도해 수억원 상당의...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/366/0001192851?sid=101",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "\"공시 전에 팔고 지인에게 전달\"…금융위, 미공개정보 이용 4건 적발",
+      "url": "https://www.newsworks.co.kr/news/articleView.html?idxno=853988",
+      "source": "newsworks.co.kr",
+      "published_at": "2026-09-16T18:32:00+09:00",
+      "raw_snippet": "상장사 K의 재무적투자자가 주식·경영권 양수도계약 체결 정보를 지인에게 전달하고 이를 K사 주식 매매에 이용하게 한 사례도 확인됐다. 이들은 계약 취소 예정 사실을 미리 알고 K사 주식을 매도해 수억원 상당의...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.newsworks.co.kr/news/articleView.html?idxno=853988",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "공개매수 정보로 수억 챙겼다…증선위, 미공개정보 이용 4건 적발",
+      "url": "https://biz.sbs.co.kr/article_hub/20000335088?division=NAVER",
+      "source": "biz.sbs.co.kr",
+      "published_at": "2026-09-16T18:21:00+09:00",
+      "raw_snippet": "대량취득자의 대리인은 업무 중 알게 된 주식·경영권 양수도계약 관련 호재성 정보를 이용해 차명계좌 등으로 해당 회사 주식을 거래했습니다. 이와 함께 친인척에게도 정보를 전달해 주식 매수에 이용하게 하는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/374/0000533325?sid=101",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "미공개정보로 부당이득·손실회피…증선위, 상장사 내부자 대거 적발",
+      "url": "https://www.newsis.com/view/NISX20260916_0003792715",
+      "source": "newsis.com",
+      "published_at": "2026-09-16T18:21:00+09:00",
+      "raw_snippet": "상장사 주식과 경영권 인수에 참여한 재무적 투자자(FI)가 주식을 매매하는 과정에서 손실 회피를 저지른 사례도 적발됐다. 이 투자자는 양수도계약 체결 정보를 지인에게 전달해 매수하게 한 뒤 해당 계약이 취소될...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/003/0014195401?sid=101",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "금융위, '미공개 정보이용' 주식 매매 행위자 무더기 송치",
+      "url": "https://view.asiae.co.kr/article/2026091618144802891",
+      "source": "view.asiae.co.kr",
+      "published_at": "2026-09-16T18:16:00+09:00",
+      "raw_snippet": "그는 주식 양수도계약 관련 미공개 중요정보를 알고 차명계좌로 E사 주식을 매매하고, 친인척 2명에게 해당 정보를 전달해 수억원을 벌어들인 것으로 조사됐다. 금융위 관계자는 \"앞으로도 미공개 중요정보를 이용한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/277/0005817413?sid=101",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "공개매수부터 경영권 인수까지⋯증선위, 미공개정보 이용자 검찰 고발",
+      "url": "https://www.etoday.co.kr/news/view/2626442",
+      "source": "etoday.co.kr",
+      "published_at": "2026-09-16T18:06:00+09:00",
+      "raw_snippet": "이들은 주식 및 경영권 양수도계약 정보를 지인에게 전달해 주식거래에 이용하게 하고, 계약 취소 예정 사실을 알게 된 뒤에는 보유주식을 매도해 수억원의 손실을 피한 것으로 조사됐다. 또 다른 사건에서는 제조업체...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.etoday.co.kr/news/view/2626442",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "증선위, 공개매수 미공개정보 이용 불공정거래 4건 조치",
+      "url": "http://www.inews24.com/view/2006439",
+      "source": "inews24.com",
+      "published_at": "2026-09-16T18:05:00+09:00",
+      "raw_snippet": "L·M은 투자 과정에서 취득한 K사의 양수도계약 체결 정보를 지인 N·O에게 전달해 주식 매매에 이용하게 했다. 이후 양수도계약이 취소될 예정이라는 사실을 알게 되자 보유 주식을 매도해 수억원 상당의 손실을 회피한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/031/0001059079?sid=101",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "\"미공개정보 이용 뿌리 뽑겠다\" 증선위, 4건 무더기 검찰 고발",
+      "url": "http://www.newsroad.co.kr/news/articleView.html?idxno=64465",
+      "source": "newsroad.co.kr",
+      "published_at": "2026-09-17T07:20:00+09:00",
+      "raw_snippet": "증권선물위원회가 공개매수와 지분 양수도 과정에서 미공개 중요정보를 악용한 불공정거래 4건을 적발해 검찰에 넘겼다. 수억원대 부당이득과 수십억원대 손실 회피가 확인된 가운데, 일부 임원은 법상 보고의무까지...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "http://www.newsroad.co.kr/news/articleView.html?idxno=64465",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "증선위, 미공개정보 이용 4건 고발·과징금 부과",
+      "url": "https://www.newspim.com/news/view/20260917000045",
+      "source": "newspim.com",
+      "published_at": "2026-09-17T07:18:00+09:00",
+      "raw_snippet": "증권선물위원회(이하 증선위)가 공개매수와 유상증자, 경영권 양수도 등 미공개중요정보를 이용해 주식을 거래한 4건의 불공정거래 사건에 대해 검찰 고발·통보와 과징금 부과 조치를 했다. 2·3차 정보수령자가...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://www.newspim.com/news/view/20260917000045",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "미공개정보 이용 4건, 증선위 검찰 고발·과징금 의결",
+      "url": "https://www.tokenpost.kr/news/policy/408954",
+      "source": "tokenpost.kr",
+      "published_at": "2026-09-16T19:24:00+09:00",
+      "raw_snippet": "공개매수와 유상증자, 경영권 거래 관련 미공개정보를 이용한 불공정거래 4건에 대해 금융당국이 검찰 고발·통보와 과징금 부과를 의결했다. 금융위원회는 증권선물위원회가 16일 제16차 정례회의에서 자본시장법상...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://www.tokenpost.kr/news/policy/408954",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "증선위, 공개매수·양수도 미공개정보 이용 4건 檢 고발·통보",
+      "url": "https://www.yna.co.kr/view/AKR20260916177700002?input=1195m",
+      "source": "yna.co.kr",
+      "published_at": "2026-09-16T19:13:00+09:00",
+      "raw_snippet": "금융위원회 산하 증권선물위원회는 16일 정례회의에서 공개매수 예정회사 임직원이나 양수도 계약 관련 재무적 투자자의 미공개 증요정보 이용행위 등 4건을 검찰에 고발·통보했다고 밝혔다. 공개매수 예정 회사와 그...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://n.news.naver.com/mnews/article/001/0016316074?sid=101",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "지인의 지인까지 샜다…증선위, 미공개정보로 수억 꿀꺽한 일당 적발",
+      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4435255",
+      "source": "news.einfomax.co.kr",
+      "published_at": "2026-09-16T19:08:00+09:00",
+      "raw_snippet": "증선위, 제16차 정례회의서 의결 금융위원회[신민경 기자] 공개매수와 유상증자, 경영권 양수도 관련 미공개정보가 가족과 지인을 거쳐 3차 정보수령자에게까지 흘러 들어간 불공정거래 사건이 무더기로 적발됐다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://news.einfomax.co.kr/news/articleView.html?idxno=4435255",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "유상증자 미리 알고 매도…'미공개 정보 이용' 금융당국에 덜미",
+      "url": "https://news.mtn.co.kr/news-detail/2026091618520884650",
+      "source": "news.mtn.co.kr",
+      "published_at": "2026-09-16T18:56:00+09:00",
+      "raw_snippet": "증선위에 따르면 공개매수 예정인 A 회사와 계열사 임직원 등 5명이 공개매수 정보를 이용해 주식을 거래하거나, 지인과 가족 등 11명에게 정보를 전달해 수억 원 상당의 부당이득을 취한 것으로 조사됐다. 특히 해당...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://news.mtn.co.kr/news-detail/2026091618520884650",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "미공개 정보로 부당이득...금융당국, 검찰 고발",
+      "url": "https://www.ytn.co.kr/_ln/0102_202609161846335337",
+      "source": "ytn.co.kr",
+      "published_at": "2026-09-16T18:46:00+09:00",
+      "raw_snippet": "금융위원회 증권선물위원회는 지난 2024년 6월부터 1년가량 업무 과정에서 알게 된 정보를 주식 매매에 이용한 혐의를 받는 공개매수 예정인 A사와 그 계열사 임직원 등 5명을 적발했습니다. 또 이들에게서 정보를 받아...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://n.news.naver.com/mnews/article/052/0002407920?sid=101",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "\"부당이득의 최대 2배 과징금\"…금융당국, 미공개정보 이용자 검찰 고발...",
+      "url": "https://www.dailian.co.kr/news/view/1691348/?sc=Naver",
+      "source": "dailian.co.kr",
+      "published_at": "2026-09-16T18:43:00+09:00",
+      "raw_snippet": "금융위원회 증권선물위원회는 16일 제16차 정례회의 의결을 통해 ▲공개매수 예정회사의 임직원 및 정보수령자 ▲신기술 사업 금융전문회사 경영진 ▲상장회사의 주식 및 경영권 인수에 참여한 재무적 투자자 ▲제조업체...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://n.news.naver.com/mnews/article/119/0003133540?sid=101",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "증선위, 공개매수 미공개정보 이용 불공정거래 4건에 과징금 조치",
+      "url": "https://biz.chosun.com/stock/stock_general/2026/09/16/LJ4U7NLJWJHOHFTQ2F4DC7JJEY/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "source": "biz.chosun.com",
+      "published_at": "2026-09-16T18:35:00+09:00",
+      "raw_snippet": "공개매수 등 미공개정보 이용 시 1년 이상 징역 등 형사처벌 부당이득 2배의 과징금 부과도 2차 정보수령자도 부당이득 1.5배 과징금 가능 공개매수와 유상증자, 경영권 양수도 등 주요 경영 이벤트와 관련한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://n.news.naver.com/mnews/article/366/0001192851?sid=101",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "\"공시 전에 팔고 지인에게 전달\"…금융위, 미공개정보 이용 4건 적발",
+      "url": "https://www.newsworks.co.kr/news/articleView.html?idxno=853988",
+      "source": "newsworks.co.kr",
+      "published_at": "2026-09-16T18:32:00+09:00",
+      "raw_snippet": "금융당국이 공개매수와 유상증자 등 미공개정보를 이용해 부당이득을 취한 불공정거래 행위를 적발해 관련자들을 검찰에 넘겼다. 16일 금융위원회 산하 증권선물위원회는 정례회의를 열고 자본시장법상 미공개중요정보...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://www.newsworks.co.kr/news/articleView.html?idxno=853988",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "금융위, 미공개 정보 이용해 부당 이득 취한 4곳 검찰 고발",
+      "url": "https://www.ajunews.com/view/20260916181806474",
+      "source": "ajunews.com",
+      "published_at": "2026-09-16T18:32:00+09:00",
+      "raw_snippet": "금융위원회와 금융감독원은 제16차 증권선물위원회 정례회의를 열고 공개매수 예정 회사의 임직원, 신기술사업금융 전문회사 경영진, 상장사 주식 및 경영권 인수에 참여한 재무적 투자자, 제조업체 주식 대량취득자...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://www.ajunews.com/view/20260916181806474",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "공개매수 정보로 수억 챙겼다…증선위, 미공개정보 이용 4건 적발",
+      "url": "https://biz.sbs.co.kr/article_hub/20000335088?division=NAVER",
+      "source": "biz.sbs.co.kr",
+      "published_at": "2026-09-16T18:21:00+09:00",
+      "raw_snippet": "첫 번째 사건에서는 공개매수 예정회사 A와 계열회사 B의 임직원 C 등 5명이 직무 과정에서 알게 된 공개매수 실시 정보를 2024년 6월부터 지난해 6월까지 계열사 주식 매매에 이용하거나 지인·가족 등 11명에게 전달해...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://n.news.naver.com/mnews/article/374/0000533325?sid=101",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "미공개정보로 부당이득·손실회피…증선위, 상장사 내부자 대거 적발",
+      "url": "https://www.newsis.com/view/NISX20260916_0003792715",
+      "source": "newsis.com",
+      "published_at": "2026-09-16T18:21:00+09:00",
+      "raw_snippet": "이번에 적발된 모 공개매수예정 회사와 계열사 직원들은 공개매수 관련 미공개정보를 입수한 뒤 이를 직접 주식 매매에 이용하거나 지인과 가족에게 전달해 수억원의 부당이득을 취득했다. 해당 계열사 임원들은 타인...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://n.news.naver.com/mnews/article/003/0014195401?sid=101",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "“공개매수 정보, 지인에 지인까지”…금융당국, 미공개정보 이용 적발",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8665130&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-16T18:18:00+09:00",
+      "raw_snippet": "증선위에 따르면, 공개매수 예정인 A 회사와 계열사 임직원 등 5명이 공개매수 정보를 이용해 주식을 거래하거나, 지인과 가족 등 11명에게 정보를 전달해 수억 원 상당의 부당이득을 취한 것으로 조사됐습니다. 특히 해당...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012258579?sid=101",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "금융위, '미공개 정보이용' 주식 매매 행위자 무더기 송치",
+      "url": "https://view.asiae.co.kr/article/2026091618144802891",
+      "source": "view.asiae.co.kr",
+      "published_at": "2026-09-16T18:16:00+09:00",
+      "raw_snippet": "금융위원회는 16일 정례회의에서 미공개 중요정보 이용 행위를 한 공개매수 예정회사 A사와 관계회사 B사 임직원 5명에 대한 검찰 고발 및 통보를 의결했다. 금융위에 따르면 이들은 2024년 6월부터 지난해 6월까지...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://n.news.naver.com/mnews/article/277/0005817413?sid=101",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "증선위, 미공개중요정보 악용한 불공정거래 4건 적발…검찰 고발 및 과...",
+      "url": "https://www.pointe.co.kr/news/articleView.html?idxno=84857",
+      "source": "pointe.co.kr",
+      "published_at": "2026-09-16T18:08:00+09:00",
+      "raw_snippet": "이번에 적발된 사례는 총 네 건으로, 공개매수 예정 회사의 임직원을 비롯해 신기술사업금융전문회사 경영진, 재무적 투자자, 주식 대량취득자의 대리인 등이 연루된 것으로 확인됐다. 이번 조치는 서로 다른 법인에서...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://www.pointe.co.kr/news/articleView.html?idxno=84857",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "공개매수부터 경영권 인수까지⋯증선위, 미공개정보 이용자 검찰 고발",
+      "url": "https://www.etoday.co.kr/news/view/2626442",
+      "source": "etoday.co.kr",
+      "published_at": "2026-09-16T18:06:00+09:00",
+      "raw_snippet": "이투데이=박정호 기자 | 공개매수 임직원·경영진·재무적 투자자 등 4건 적발 내부정보 이용해 수억원 부당이득·수십억원 손실 회피 2·3차 정보수령자도 시장질서 교란행위로 과징금 공개매수와 유상증자, 경영권 인수...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://www.etoday.co.kr/news/view/2626442",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "증선위, 공개매수 미공개정보 이용 불공정거래 4건 조치",
+      "url": "http://www.inews24.com/view/2006439",
+      "source": "inews24.com",
+      "published_at": "2026-09-16T18:05:00+09:00",
+      "raw_snippet": "공개매수와 유상증자, 경영권 양수도 등 주요 경영 이벤트와 관련한 미공개정보를 이용해 주식 거래에 나선 내부자와 정보수령자들이 금융당국의 제재를 받았다. 증권선물위원회는 16일 열린 제16차 정례회의에서...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://n.news.naver.com/mnews/article/031/0001059079?sid=101",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "\"미공개정보 이용 뿌리 뽑겠다\" 증선위, 4건 무더기 검찰 고발",
+      "url": "http://www.newsroad.co.kr/news/articleView.html?idxno=64465",
+      "source": "newsroad.co.kr",
+      "published_at": "2026-09-17T07:20:00+09:00",
+      "raw_snippet": "이 밖에 상장사 주식 양수도와 경영권 인수에 참여한 재무적 투자자들이 양수도계약 체결 사실을 미리 알고 지인들에게 알린 뒤 주식 매매를 하게 하고, 이후 계약 취소 예정 사실을 인지한 뒤 보유 주식을 처분해...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "http://www.newsroad.co.kr/news/articleView.html?idxno=64465",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "증선위, 미공개정보 이용 4건 고발·과징금 부과",
+      "url": "https://www.newspim.com/news/view/20260917000045",
+      "source": "newspim.com",
+      "published_at": "2026-09-17T07:18:00+09:00",
+      "raw_snippet": "세 번째 사건은 상장사 K의 주식과 경영권 인수에 참여한 재무적 투자자들이 양수도계약 체결 정보를 지인에게 전달해 K사 주식 거래에 이용하도록 한 사례다. 이들은 이후 계약 취소 예정 정보를 알게 되자 보유 주식을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.newspim.com/news/view/20260917000045",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "미공개정보 이용 4건, 증선위 검찰 고발·과징금 의결",
+      "url": "https://www.tokenpost.kr/news/policy/408954",
+      "source": "tokenpost.kr",
+      "published_at": "2026-09-16T19:24:00+09:00",
+      "raw_snippet": "세 번째 사건에서는 상장사 주식과 경영권 양수도계약에 참여한 재무적 투자자 2명이 계약 체결 정보를... 네 번째 사건에서는 제조업체 주식과 경영권을 인수하기로 한 대량취득자의 대리인이 차명계좌 등을 이용해 해당...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.tokenpost.kr/news/policy/408954",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "증선위, 공개매수·양수도 미공개정보 이용 4건 檢 고발·통보",
+      "url": "https://www.yna.co.kr/view/AKR20260916177700002?input=1195m",
+      "source": "yna.co.kr",
+      "published_at": "2026-09-16T19:13:00+09:00",
+      "raw_snippet": "이외에도 상장사 양수도 상장회사 주식과 경영권 인수에 참여한 재무적 투자자들이 양수도계약 체결 정보를 지인들에게 전달해 주식을 매매하게 하고, 계약 취소 예정 사실을 알고 보유 주식을 매도해 수억원 규모의...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/001/0016316074?sid=101",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "지인의 지인까지 샜다…증선위, 미공개정보로 수억 꿀꺽한 일당 적발",
+      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4435255",
+      "source": "news.einfomax.co.kr",
+      "published_at": "2026-09-16T19:08:00+09:00",
+      "raw_snippet": "C의 주식·경영권 인수에 참여한 재무적 투자자들은 투자에 참여하는 과정에서 얻은 양수도계약 체결 정보를 지인들에 전달해 C사 주식 매매에 이용하게 했다. 또 이 계약이 취소될 예정이란 점을 알게 되자 이 정보를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://news.einfomax.co.kr/news/articleView.html?idxno=4435255",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "유상증자 미리 알고 매도…'미공개 정보 이용' 금융당국에 덜미",
+      "url": "https://news.mtn.co.kr/news-detail/2026091618520884650",
+      "source": "news.mtn.co.kr",
+      "published_at": "2026-09-16T18:56:00+09:00",
+      "raw_snippet": "또 상장사 경영권 인수에 참여한 재무적 투자자가 이 과정에서 취득한 양수도계약 체결 정보를 지인에게 전달하거나 호재성 미공개 정보를 이용해 차명 계좌로 주식을 취득해 부당이득을 취한 혐의도 무더기 적발됐다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://news.mtn.co.kr/news-detail/2026091618520884650",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "증선위, 공개매수 미공개정보 이용 불공정거래 4건에 과징금 조치",
+      "url": "https://biz.chosun.com/stock/stock_general/2026/09/16/LJ4U7NLJWJHOHFTQ2F4DC7JJEY/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "source": "biz.chosun.com",
+      "published_at": "2026-09-16T18:35:00+09:00",
+      "raw_snippet": "또 상장회사 K의 주식 및 경영권 인수에 참여한 재무적투자자는 양수도계약 체결정보를 지인에게 전달해 K사 주식을 매매하게 하고, 양수도계약 취소 정보를 이용해 자신이 보유한 K사 주식을 매도해 수억원 상당의...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/366/0001192851?sid=101",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "공개매수 정보로 수억 챙겼다…증선위, 미공개정보 이용 4건 적발",
+      "url": "https://biz.sbs.co.kr/article_hub/20000335088?division=NAVER",
+      "source": "biz.sbs.co.kr",
+      "published_at": "2026-09-16T18:21:00+09:00",
+      "raw_snippet": "상장사 경영권 인수에 참여한 재무적투자자들이 계약 체결과 취소 정보를 이용한 사례도 있었습니다. 상장회사 K의 주식과 경영권 인수에 참여한 재무적투자자 2명은 투자에 참여하는 과정에서 취득한 K사의 양수도계약...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/374/0000533325?sid=101",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "미공개정보로 부당이득·손실회피…증선위, 상장사 내부자 대거 적발",
+      "url": "https://www.newsis.com/view/NISX20260916_0003792715",
+      "source": "newsis.com",
+      "published_at": "2026-09-16T18:21:00+09:00",
+      "raw_snippet": "상장사 주식과 경영권 인수에 참여한 재무적 투자자(FI)가 주식을 매매하는 과정에서 손실 회피를 저지른 사례도 적발됐다. 이 투자자는 양수도계약 체결 정보를 지인에게 전달해 매수하게 한 뒤 해당 계약이 취소될...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/003/0014195401?sid=101",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "금융위, '미공개 정보이용' 주식 매매 행위자 무더기 송치",
+      "url": "https://view.asiae.co.kr/article/2026091618144802891",
+      "source": "view.asiae.co.kr",
+      "published_at": "2026-09-16T18:16:00+09:00",
+      "raw_snippet": "이들은 한 상장사 주식 및 경영권 인수에 나서며 알게 된 양수도계약 체결 정보를 지인 2명에게 전달해 주식 매매에 이용하게 한 뒤, 해당 계약이 취소될 것을 미리 알고 보유 주식을 매도해 수억원의 손실을 피한 것으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/277/0005817413?sid=101",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "증선위, 공개매수 미공개정보 이용 불공정거래 4건 조치",
+      "url": "http://www.inews24.com/view/2006439",
+      "source": "inews24.com",
+      "published_at": "2026-09-16T18:05:00+09:00",
+      "raw_snippet": "상장사 K의 주식 및 경영권 인수에 참여한 재무적 투자자 L·M도 미공개정보를 이용한 혐의로 조치를 받았다. L·M은 투자 과정에서 취득한 K사의 양수도계약 체결 정보를 지인 N·O에게 전달해 주식 매매에 이용하게 했다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/031/0001059079?sid=101",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "\"미공개정보 이용 뿌리 뽑겠다\" 증선위, 4건 무더기 검찰 고발",
+      "url": "http://www.newsroad.co.kr/news/articleView.html?idxno=64465",
+      "source": "newsroad.co.kr",
+      "published_at": "2026-09-17T07:20:00+09:00",
+      "raw_snippet": "금융위원회 산하 증권선물위원회는 16일 정례회의에서 공개매수 예정 회사 임직원과 양수도 계약 관련... 이 밖에 상장사 주식 양수도와 경영권 인수에 참여한 재무적 투자자들이 양수도계약 체결 사실을 미리 알고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "http://www.newsroad.co.kr/news/articleView.html?idxno=64465",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "증선위, 미공개정보 이용 4건 고발·과징금 부과",
+      "url": "https://www.newspim.com/news/view/20260917000045",
+      "source": "newspim.com",
+      "published_at": "2026-09-17T07:18:00+09:00",
+      "raw_snippet": "17일 금융위원회에 따르면 증선위는 전날 열린 제16차 정례회의에서 ▲공개매수 예정회사와 계열회사 임직원·정보수령자 ▲신기술사업금융전문회사 경영진 ▲상장회사 주식·경영권 인수에 참여한 재무적 투자자...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "https://www.newspim.com/news/view/20260917000045",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "미공개정보 이용 4건, 증선위 검찰 고발·과징금 의결",
+      "url": "https://www.tokenpost.kr/news/policy/408954",
+      "source": "tokenpost.kr",
+      "published_at": "2026-09-16T19:24:00+09:00",
+      "raw_snippet": "공개매수와 유상증자, 경영권 거래 관련 미공개정보를 이용한 불공정거래 4건에 대해 금융당국이 검찰 고발... 네 번째 사건에서는 제조업체 주식과 경영권을 인수하기로 한 대량취득자의 대리인이 차명계좌 등을 이용해...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "https://www.tokenpost.kr/news/policy/408954",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "증선위, 공개매수·양수도 미공개정보 이용 4건 檢 고발·통보",
+      "url": "https://www.yna.co.kr/view/AKR20260916177700002?input=1195m",
+      "source": "yna.co.kr",
+      "published_at": "2026-09-16T19:13:00+09:00",
+      "raw_snippet": "금융위원회 산하 증권선물위원회는 16일 정례회의에서 공개매수 예정회사 임직원이나 양수도 계약 관련... 이외에도 상장사 양수도 상장회사 주식과 경영권 인수에 참여한 재무적 투자자들이 양수도계약 체결 정보를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "https://n.news.naver.com/mnews/article/001/0016316074?sid=101",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "지인의 지인까지 샜다…증선위, 미공개정보로 수억 꿀꺽한 일당 적발",
+      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4435255",
+      "source": "news.einfomax.co.kr",
+      "published_at": "2026-09-16T19:08:00+09:00",
+      "raw_snippet": "증선위, 제16차 정례회의서 의결 금융위원회[신민경 기자] 공개매수와 유상증자, 경영권 양수도 관련... C의 주식·경영권 인수에 참여한 재무적 투자자들은 투자에 참여하는 과정에서 얻은 양수도계약 체결 정보를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "https://news.einfomax.co.kr/news/articleView.html?idxno=4435255",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "유상증자 미리 알고 매도…'미공개 정보 이용' 금융당국에 덜미",
+      "url": "https://news.mtn.co.kr/news-detail/2026091618520884650",
+      "source": "news.mtn.co.kr",
+      "published_at": "2026-09-16T18:56:00+09:00",
+      "raw_snippet": "이밖에도 신기술사업금융전문 B사의 대표는 투자 중인 상장사의 유상증자 정보를 공시하기 전에 알고 주식을 팔아 수십억 원의 손실을 피한 것으로 나타났다. 또 상장사 경영권 인수에 참여한 재무적 투자자가 이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "https://news.mtn.co.kr/news-detail/2026091618520884650",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "\"부당이득의 최대 2배 과징금\"…금융당국, 미공개정보 이용자 검찰 고발...",
+      "url": "https://www.dailian.co.kr/news/view/1691348/?sc=Naver",
+      "source": "dailian.co.kr",
+      "published_at": "2026-09-16T18:43:00+09:00",
+      "raw_snippet": "금융위원회 증권선물위원회는 16일 제16차 정례회의 의결을 통해 ▲공개매수 예정회사의 임직원 및 정보수령자 ▲신기술 사업 금융전문회사 경영진 ▲상장회사의 주식 및 경영권 인수에 참여한 재무적 투자자 ▲제조업체...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "https://n.news.naver.com/mnews/article/119/0003133540?sid=101",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "증선위, 공개매수 미공개정보 이용 불공정거래 4건에 과징금 조치",
+      "url": "https://biz.chosun.com/stock/stock_general/2026/09/16/LJ4U7NLJWJHOHFTQ2F4DC7JJEY/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "source": "biz.chosun.com",
+      "published_at": "2026-09-16T18:35:00+09:00",
+      "raw_snippet": "정보수령자들이 금융 당국의 제재를 받았다. 증권선물위원회는 16일 열린 제16차 정례회의에서... 또 상장회사 K의 주식 및 경영권 인수에 참여한 재무적투자자는 양수도계약 체결정보를 지인에게 전달해 K사 주식을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "https://n.news.naver.com/mnews/article/366/0001192851?sid=101",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "금융위, 미공개 정보 이용해 부당 이득 취한 4곳 검찰 고발",
+      "url": "https://www.ajunews.com/view/20260916181806474",
+      "source": "ajunews.com",
+      "published_at": "2026-09-16T18:32:00+09:00",
+      "raw_snippet": "금융위원회와 금융감독원은 제16차 증권선물위원회 정례회의를 열고 공개매수 예정 회사의 임직원, 신기술사업금융 전문회사 경영진, 상장사 주식 및 경영권 인수에 참여한 재무적 투자자, 제조업체 주식 대량취득자...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "https://www.ajunews.com/view/20260916181806474",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "공개매수 정보로 수억 챙겼다…증선위, 미공개정보 이용 4건 적발",
+      "url": "https://biz.sbs.co.kr/article_hub/20000335088?division=NAVER",
+      "source": "biz.sbs.co.kr",
+      "published_at": "2026-09-16T18:21:00+09:00",
+      "raw_snippet": "금융위원회 증선위는 오늘(16일) 제16차 정례회의에서 미공개중요정보 이용 혐의가 확인된 4건에 대해... 상장사 경영권 인수에 참여한 재무적투자자들이 계약 체결과 취소 정보를 이용한 사례도 있었습니다. 상장회사 K의...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "https://n.news.naver.com/mnews/article/374/0000533325?sid=101",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "미공개정보로 부당이득·손실회피…증선위, 상장사 내부자 대거 적발",
+      "url": "https://www.newsis.com/view/NISX20260916_0003792715",
+      "source": "newsis.com",
+      "published_at": "2026-09-16T18:21:00+09:00",
+      "raw_snippet": "관련자들이 금융당국에 대거 적발됐다. 금융위원회 산하 증권선물위원회는 16일 제16차 정례회의에서... 상장사 주식과 경영권 인수에 참여한 재무적 투자자(FI)가 주식을 매매하는 과정에서 손실 회피를 저지른 사례도...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "https://n.news.naver.com/mnews/article/003/0014195401?sid=101",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "“공개매수 정보, 지인에 지인까지”…금융당국, 미공개정보 이용 적발",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8665130&ref=A",
+      "source": "news.kbs.co.kr",
+      "published_at": "2026-09-16T18:18:00+09:00",
+      "raw_snippet": "또, 신기술사업금융전문 B사의 대표는 투자 중인 상장사의 유상증자 정보를 공시하기 전에 알고 주식을 팔아 수십억 원의 손실을 피한 것으로 나타났습니다. 이 밖에도 상장사 경영권 인수에 참여한 재무적 투자자가 이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "https://n.news.naver.com/mnews/article/056/0012258579?sid=101",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "금융위, '미공개 정보이용' 주식 매매 행위자 무더기 송치",
+      "url": "https://view.asiae.co.kr/article/2026091618144802891",
+      "source": "view.asiae.co.kr",
+      "published_at": "2026-09-16T18:16:00+09:00",
+      "raw_snippet": "금융위원회는 16일 정례회의에서 미공개 중요정보 이용 행위를 한 공개매수 예정회사 A사와 관계회사 B사... 이들은 한 상장사 주식 및 경영권 인수에 나서며 알게 된 양수도계약 체결 정보를 지인 2명에게 전달해 주식...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "https://n.news.naver.com/mnews/article/277/0005817413?sid=101",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "공개매수부터 경영권 인수까지⋯증선위, 미공개정보 이용자 검찰 고발",
+      "url": "https://www.etoday.co.kr/news/view/2626442",
+      "source": "etoday.co.kr",
+      "published_at": "2026-09-16T18:06:00+09:00",
+      "raw_snippet": "경영권 인수 등 미공개 내부정보를 이용해 주식을 거래하거나 지인에게 정보를 넘긴 불공정거래 4건이... 금융위원회 산하 증권선물위원회는 16일 제16차 정례회의에서 미공개중요정보를 이용한 불공정거래 4건에 대해...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "https://www.etoday.co.kr/news/view/2626442",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "증선위, 공개매수 미공개정보 이용 불공정거래 4건 조치",
+      "url": "http://www.inews24.com/view/2006439",
+      "source": "inews24.com",
+      "published_at": "2026-09-16T18:05:00+09:00",
+      "raw_snippet": "정보수령자들이 금융당국의 제재를 받았다. 증권선물위원회는 16일 열린 제16차 정례회의에서... 상장사 K의 주식 및 경영권 인수에 참여한 재무적 투자자 L·M도 미공개정보를 이용한 혐의로 조치를 받았다. L·M은 투자...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "https://n.news.naver.com/mnews/article/031/0001059079?sid=101",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "\"미공개정보 이용 뿌리 뽑겠다\" 증선위, 4건 무더기 검찰 고발",
+      "url": "http://www.newsroad.co.kr/news/articleView.html?idxno=64465",
+      "source": "newsroad.co.kr",
+      "published_at": "2026-09-17T07:20:00+09:00",
+      "raw_snippet": "이 밖에 상장사 주식 양수도와 경영권 인수에 참여한 재무적 투자자들이 양수도계약 체결 사실을 미리 알고 지인들에게 알린 뒤 주식 매매를 하게 하고, 이후 계약 취소 예정 사실을 인지한 뒤 보유 주식을 처분해...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "http://www.newsroad.co.kr/news/articleView.html?idxno=64465",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "증선위, 미공개정보 이용 4건 고발·과징금 부과",
+      "url": "https://www.newspim.com/news/view/20260917000045",
+      "source": "newspim.com",
+      "published_at": "2026-09-17T07:18:00+09:00",
+      "raw_snippet": "세 번째 사건은 상장사 K의 주식과 경영권 인수에 참여한 재무적 투자자들이 양수도계약 체결 정보를 지인에게 전달해 K사 주식 거래에 이용하도록 한 사례다. 이들은 이후 계약 취소 예정 정보를 알게 되자 보유 주식을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.newspim.com/news/view/20260917000045",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "미공개정보 이용 4건, 증선위 검찰 고발·과징금 의결",
+      "url": "https://www.tokenpost.kr/news/policy/408954",
+      "source": "tokenpost.kr",
+      "published_at": "2026-09-16T19:24:00+09:00",
+      "raw_snippet": "세 번째 사건에서는 상장사 주식과 경영권 양수도계약에 참여한 재무적 투자자 2명이 계약 체결 정보를... 네 번째 사건에서는 제조업체 주식과 경영권을 인수하기로 한 대량취득자의 대리인이 차명계좌 등을 이용해 해당...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.tokenpost.kr/news/policy/408954",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "증선위, 공개매수·양수도 미공개정보 이용 4건 檢 고발·통보",
+      "url": "https://www.yna.co.kr/view/AKR20260916177700002?input=1195m",
+      "source": "yna.co.kr",
+      "published_at": "2026-09-16T19:13:00+09:00",
+      "raw_snippet": "이외에도 상장사 양수도 상장회사 주식과 경영권 인수에 참여한 재무적 투자자들이 양수도계약 체결 정보를 지인들에게 전달해 주식을 매매하게 하고, 계약 취소 예정 사실을 알고 보유 주식을 매도해 수억원 규모의...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/001/0016316074?sid=101",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "지인의 지인까지 샜다…증선위, 미공개정보로 수억 꿀꺽한 일당 적발",
+      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4435255",
+      "source": "news.einfomax.co.kr",
+      "published_at": "2026-09-16T19:08:00+09:00",
+      "raw_snippet": "C의 주식·경영권 인수에 참여한 재무적 투자자들은 투자에 참여하는 과정에서 얻은 양수도계약 체결 정보를 지인들에 전달해 C사 주식 매매에 이용하게 했다. 또 이 계약이 취소될 예정이란 점을 알게 되자 이 정보를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://news.einfomax.co.kr/news/articleView.html?idxno=4435255",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "유상증자 미리 알고 매도…'미공개 정보 이용' 금융당국에 덜미",
+      "url": "https://news.mtn.co.kr/news-detail/2026091618520884650",
+      "source": "news.mtn.co.kr",
+      "published_at": "2026-09-16T18:56:00+09:00",
+      "raw_snippet": "또 상장사 경영권 인수에 참여한 재무적 투자자가 이 과정에서 취득한 양수도계약 체결 정보를 지인에게 전달하거나 호재성 미공개 정보를 이용해 차명 계좌로 주식을 취득해 부당이득을 취한 혐의도 무더기 적발됐다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://news.mtn.co.kr/news-detail/2026091618520884650",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "증선위, 공개매수 미공개정보 이용 불공정거래 4건에 과징금 조치",
+      "url": "https://biz.chosun.com/stock/stock_general/2026/09/16/LJ4U7NLJWJHOHFTQ2F4DC7JJEY/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "source": "biz.chosun.com",
+      "published_at": "2026-09-16T18:35:00+09:00",
+      "raw_snippet": "또 상장회사 K의 주식 및 경영권 인수에 참여한 재무적투자자는 양수도계약 체결정보를 지인에게 전달해 K사 주식을 매매하게 하고, 양수도계약 취소 정보를 이용해 자신이 보유한 K사 주식을 매도해 수억원 상당의...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/366/0001192851?sid=101",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "공개매수 정보로 수억 챙겼다…증선위, 미공개정보 이용 4건 적발",
+      "url": "https://biz.sbs.co.kr/article_hub/20000335088?division=NAVER",
+      "source": "biz.sbs.co.kr",
+      "published_at": "2026-09-16T18:21:00+09:00",
+      "raw_snippet": "상장사 경영권 인수에 참여한 재무적투자자들이 계약 체결과 취소 정보를 이용한 사례도 있었습니다. 상장회사 K의 주식과 경영권 인수에 참여한 재무적투자자 2명은 투자에 참여하는 과정에서 취득한 K사의 양수도계약...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/374/0000533325?sid=101",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "미공개정보로 부당이득·손실회피…증선위, 상장사 내부자 대거 적발",
+      "url": "https://www.newsis.com/view/NISX20260916_0003792715",
+      "source": "newsis.com",
+      "published_at": "2026-09-16T18:21:00+09:00",
+      "raw_snippet": "상장사 주식과 경영권 인수에 참여한 재무적 투자자(FI)가 주식을 매매하는 과정에서 손실 회피를 저지른 사례도 적발됐다. 이 투자자는 양수도계약 체결 정보를 지인에게 전달해 매수하게 한 뒤 해당 계약이 취소될...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/003/0014195401?sid=101",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "금융위, '미공개 정보이용' 주식 매매 행위자 무더기 송치",
+      "url": "https://view.asiae.co.kr/article/2026091618144802891",
+      "source": "view.asiae.co.kr",
+      "published_at": "2026-09-16T18:16:00+09:00",
+      "raw_snippet": "이들은 한 상장사 주식 및 경영권 인수에 나서며 알게 된 양수도계약 체결 정보를 지인 2명에게 전달해 주식 매매에 이용하게 한 뒤, 해당 계약이 취소될 것을 미리 알고 보유 주식을 매도해 수억원의 손실을 피한 것으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/277/0005817413?sid=101",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "증선위, 공개매수 미공개정보 이용 불공정거래 4건 조치",
+      "url": "http://www.inews24.com/view/2006439",
+      "source": "inews24.com",
+      "published_at": "2026-09-16T18:05:00+09:00",
+      "raw_snippet": "상장사 K의 주식 및 경영권 인수에 참여한 재무적 투자자 L·M도 미공개정보를 이용한 혐의로 조치를 받았다. L·M은 투자 과정에서 취득한 K사의 양수도계약 체결 정보를 지인 N·O에게 전달해 주식 매매에 이용하게 했다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/031/0001059079?sid=101",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "\"미공개정보 이용 뿌리 뽑겠다\" 증선위, 4건 무더기 검찰 고발",
+      "url": "http://www.newsroad.co.kr/news/articleView.html?idxno=64465",
+      "source": "newsroad.co.kr",
+      "published_at": "2026-09-17T07:20:00+09:00",
+      "raw_snippet": "증권선물위원회가 공개매수와 지분 양수도 과정에서 미공개 중요정보를 악용한 불공정거래 4건을 적발해... 신기술사업금융전문회사 대표이사 B씨의 미공개정보 이용 행위도 적발됐다. B씨는 회사가 업무집행조합원(GP)...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "http://www.newsroad.co.kr/news/articleView.html?idxno=64465",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "증선위, 미공개정보 이용 4건 고발·과징금 부과",
+      "url": "https://www.newspim.com/news/view/20260917000045",
+      "source": "newspim.com",
+      "published_at": "2026-09-17T07:18:00+09:00",
+      "raw_snippet": "증권선물위원회(이하 증선위)가 공개매수와 유상증자, 경영권 양수도 등 미공개중요정보를 이용해 주식을... 임직원·정보수령자 ▲신기술사업금융전문회사 경영진 ▲상장회사 주식·경영권 인수에 참여한 재무적...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.newspim.com/news/view/20260917000045",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "미공개정보 이용 4건, 증선위 검찰 고발·과징금 의결",
+      "url": "https://www.tokenpost.kr/news/policy/408954",
+      "source": "tokenpost.kr",
+      "published_at": "2026-09-16T19:24:00+09:00",
+      "raw_snippet": "두 번째 사건에서는 신기술사업금융전문회사 대표이사가 업무집행 조합원으로 운용하는 투자조합이 투자한... 세 번째 사건에서는 상장사 주식과 경영권 양수도계약에 참여한 재무적 투자자 2명이 계약 체결 정보를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.tokenpost.kr/news/policy/408954",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "증선위, 공개매수·양수도 미공개정보 이용 4건 檢 고발·통보",
+      "url": "https://www.yna.co.kr/view/AKR20260916177700002?input=1195m",
+      "source": "yna.co.kr",
+      "published_at": "2026-09-16T19:13:00+09:00",
+      "raw_snippet": "금융위원회 산하 증권선물위원회는 16일 정례회의에서 공개매수 예정회사 임직원이나 양수도 계약 관련... 증선위는 이와 함께 신기술사업금융전문회사 대표이사의 미공개중요정보 이용 행위도 적발했다. 대표이사 B씨는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/001/0016316074?sid=101",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "지인의 지인까지 샜다…증선위, 미공개정보로 수억 꿀꺽한 일당 적발",
+      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4435255",
+      "source": "news.einfomax.co.kr",
+      "published_at": "2026-09-16T19:08:00+09:00",
+      "raw_snippet": "증선위, 제16차 정례회의서 의결 금융위원회[신민경 기자] 공개매수와 유상증자, 경영권 양수도 관련... 신기술사업금융전문회사 B의 경우 경영진이 미공개중요정보를 이용했다. 대표이사는 회사가 업무집행조합원으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://news.einfomax.co.kr/news/articleView.html?idxno=4435255",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "유상증자 미리 알고 매도…'미공개 정보 이용' 금융당국에 덜미",
+      "url": "https://news.mtn.co.kr/news-detail/2026091618520884650",
+      "source": "news.mtn.co.kr",
+      "published_at": "2026-09-16T18:56:00+09:00",
+      "raw_snippet": "이밖에도 신기술사업금융전문 B사의 대표는 투자 중인 상장사의 유상증자 정보를 공시하기 전에 알고... 또 상장사 경영권 인수에 참여한 재무적 투자자가 이 과정에서 취득한 양수도계약 체결 정보를 지인에게...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://news.mtn.co.kr/news-detail/2026091618520884650",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "증선위, 공개매수 미공개정보 이용 불공정거래 4건에 과징금 조치",
+      "url": "https://biz.chosun.com/stock/stock_general/2026/09/16/LJ4U7NLJWJHOHFTQ2F4DC7JJEY/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "source": "biz.chosun.com",
+      "published_at": "2026-09-16T18:35:00+09:00",
+      "raw_snippet": "5배 과징금 가능 공개매수와 유상증자, 경영권 양수도 등 주요 경영 이벤트와 관련한 미공개정보를 이용해... 신기술사업금융전문회사 G의 대표이사 H는 G사가 업무집행조합원으로 운용하는 투자조합 I가 투자하고 있는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/366/0001192851?sid=101",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "\"공시 전에 팔고 지인에게 전달\"…금융위, 미공개정보 이용 4건 적발",
+      "url": "https://www.newsworks.co.kr/news/articleView.html?idxno=853988",
+      "source": "newsworks.co.kr",
+      "published_at": "2026-09-16T18:32:00+09:00",
+      "raw_snippet": "신기술사업금융전문회사 경영진의 미공개중요정보 이용 행위도 적발됐다. 대표 H씨는 상장사 J의 주주배정... 상장사 K의 재무적투자자가 주식·경영권 양수도계약 체결 정보를 지인에게 전달하고 이를 K사 주식 매매에...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.newsworks.co.kr/news/articleView.html?idxno=853988",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "미공개정보로 부당이득·손실회피…증선위, 상장사 내부자 대거 적발",
+      "url": "https://www.newsis.com/view/NISX20260916_0003792715",
+      "source": "newsis.com",
+      "published_at": "2026-09-16T18:21:00+09:00",
+      "raw_snippet": "한 신기술사업금융전문회사 대표는 자사 투자조합이 보유한 상장사의 주주배정 유상증자 실시라는 악재성... 이 투자자는 양수도계약 체결 정보를 지인에게 전달해 매수하게 한 뒤 해당 계약이 취소될 예정이라는 악재성...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/003/0014195401?sid=101",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "공개매수 정보로 수억 챙겼다…증선위, 미공개정보 이용 4건 적발",
+      "url": "https://biz.sbs.co.kr/article_hub/20000335088?division=NAVER",
+      "source": "biz.sbs.co.kr",
+      "published_at": "2026-09-16T18:21:00+09:00",
+      "raw_snippet": "신기술사업금융전문회사 대표가 투자 중인 상장사의 유상증자 정보를 미리 알고 주식을 처분한 사례도... 상장회사 K의 주식과 경영권 인수에 참여한 재무적투자자 2명은 투자에 참여하는 과정에서 취득한 K사의 양수도계...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/374/0000533325?sid=101",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "금융위, '미공개 정보이용' 주식 매매 행위자 무더기 송치",
+      "url": "https://view.asiae.co.kr/article/2026091618144802891",
+      "source": "view.asiae.co.kr",
+      "published_at": "2026-09-16T18:16:00+09:00",
+      "raw_snippet": "금융위는 신기술사업금융전문회사 C사 대표도 검찰에 넘겼다. 조사 결과 그는 운용 펀드에서 투자하는... 이들은 한 상장사 주식 및 경영권 인수에 나서며 알게 된 양수도계약 체결 정보를 지인 2명에게 전달해 주식...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/277/0005817413?sid=101",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "공개매수부터 경영권 인수까지⋯증선위, 미공개정보 이용자 검찰 고발",
+      "url": "https://www.etoday.co.kr/news/view/2626442",
+      "source": "etoday.co.kr",
+      "published_at": "2026-09-16T18:06:00+09:00",
+      "raw_snippet": "신기술사업금융전문회사 대표는 투자조합이 투자한 상장사의 주주배정 유상증자 계획을 사전에 파악하고... 이들은 주식 및 경영권 양수도계약 정보를 지인에게 전달해 주식거래에 이용하게 하고, 계약 취소 예정 사실을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.etoday.co.kr/news/view/2626442",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "증선위, 공개매수 미공개정보 이용 불공정거래 4건 조치",
+      "url": "http://www.inews24.com/view/2006439",
+      "source": "inews24.com",
+      "published_at": "2026-09-16T18:05:00+09:00",
+      "raw_snippet": "공개매수와 유상증자, 경영권 양수도 등 주요 경영 이벤트와 관련한 미공개정보를 이용해 주식 거래에 나선... 신기술사업금융전문회사 G의 대표이사 H는 투자조합이 투자한 상장사 J의 주주배정 유상증자 관련...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/031/0001059079?sid=101",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    }
+  ]
+}

@@ -39,6 +39,7 @@ from newsclipper.issues import (
     issue_key,
     regulatory_asset_cluster_key,
     union_merger_event_key,
+    enforcement_cluster_key,
 )
 from newsclipper.models import Briefing, ClassifiedItem, NewsItem
 from newsclipper.sources.dart import dart_event_family_keys
@@ -55,6 +56,11 @@ from newsclipper.taxonomy import (
     has_current_contract_assertion,
     is_current_transaction_restart,
     is_material_legal_reform_event,
+    is_regulatory_application_withdrawal,
+    is_filing_correction_request,
+    has_terminated_spa_after_application_withdrawal,
+    is_transaction_enforcement_coverage,
+    is_transaction_enforcement_event,
 )
 
 
@@ -129,6 +135,17 @@ MNA_PROCESS_PHASE_RANK = {
 # observed, record_sent_events carries the original first/last-sent history
 # forward without making the old parser output authoritative again.
 LEGACY_EVENT_IDS_BY_CURRENT_ID: dict[str, tuple[str, ...]] = {
+    "event:enforcement:ssc:2026-09-16:insider-information:meeting-16:cases-4": (
+        "event:ownership-transfer:증선위",
+    ),
+    "event:alias:네이버진도그린태양광|strategic-stake": (
+        "event:article:d3bc6f489aadb90e4f68e0ad",
+        "event:deal:네이버|태양광|strategic-stake",
+    ),
+    "event:deal:교보라이프플래닛생명|교보생명|merger": (
+        "event:deal:교보라이프플래닛생명보험|교보생명보험|merger",
+        "event:deal:교보생명|라이프플래닛|merger",
+    ),
     "event:ownership-transfer:케이조선": (
         "event:alias:태광산업케이조선|failed-deal",
     ),
@@ -485,10 +502,9 @@ def evaluate_event_history(
     previous_events = ledger.get("events", {})
     if not isinstance(previous_events, dict):
         raise EventLedgerError("Event ledger 'events' must be an object.")
-    receipt_ipo_facts = _delivered_ipo_roundup_facts(
-        Path(receipt_dir) if receipt_dir is not None else Path(ledger_path).parent.parent / ".delivery-receipts",
-        current_time,
-    )
+    receipts = Path(receipt_dir) if receipt_dir is not None else Path(ledger_path).parent.parent / ".delivery-receipts"
+    receipt_ipo_facts = _delivered_ipo_roundup_facts(receipts, current_time)
+    receipt_title_facts = _delivered_semantic_facts_by_url(receipts, current_time)
 
     event_order: list[str] = []
     current_facts: dict[str, set[str]] = {}
@@ -563,6 +579,11 @@ def evaluate_event_history(
                 # populate this field; extraction never guesses exclusions.
                 entry_facts.difference_update(previous.get("reviewed_comparison_excluded_facts", []))
                 previous_facts.update(entry_facts)
+                if previous.get("last_sent"):
+                    for url_hash in _entry_url_hashes(previous):
+                        visible = receipt_title_facts.get(url_hash, set())
+                        previous_facts.update(visible if event_id.startswith("event:enforcement:") else
+                            visible.intersection({"status:unconfirmed", "status:denied"}))
             previous_facts.update(
                 _identity_implied_sent_facts(event_id, previous_entries)
             )
@@ -739,7 +760,10 @@ def _delivered_ipo_roundup_facts(receipt_dir: Path, as_of: datetime) -> dict[str
                     title = numbered.group(1)
                     issuers = explicit_ipo_roundup_title_issuers(title)
                     facts = _capital_market_status_facts(title)
-                    if len(issuers) < 2 or len(facts) != 1:
+                    if not issuers and facts == {"status:ipo-registration-filed"}:
+                        issuer = _visible_ipo_registration_issuer(title)
+                        issuers = [issuer] if issuer else []
+                    if not issuers or len(facts) != 1:
                         continue
                     for issuer in issuers:
                         company = canonical_company_name(issuer)
@@ -748,6 +772,69 @@ def _delivered_ipo_roundup_facts(receipt_dir: Path, as_of: datetime) -> dict[str
         except (OSError, ValueError, TypeError, AttributeError, EventLedgerError):
             # Optional migration evidence fails open. It must never invent a
             # sent baseline when a receipt is incomplete or malformed.
+            continue
+    return result
+
+
+def _visible_ipo_registration_issuer(title: str) -> str:
+    """A single visible IPO issuer whose new filing predated issuer IDs."""
+
+    if not re.search(r"\bipo\b|기업공개|상장|코스닥|코스피", title, re.IGNORECASE):
+        return ""
+    cleaned = re.sub(r"^\s*(?:\[[^]]+\]\s*)*(?:['\"‘“][^'\"’”]+['\"’”]\s*)?", "", title)
+    match = re.match(
+        r"(?P<issuer>[가-힣A-Za-z0-9&.+]{2,40})\s*[,，]\s*"
+        r"(?:(?:코스닥|코스피)\s*상장\s*(?:향한\s*)?)?"
+        r"증권신고서\s*(?:제출|접수)", cleaned,
+    )
+    return canonical_company_name(match.group("issuer")) if match else ""
+
+
+def _delivered_semantic_facts_by_url(receipt_dir: Path, as_of: datetime) -> dict[str, set[str]]:
+    """Recover only a response actually visible in a verified prior delivery.
+
+    Older parsers missed synonymous responses and labelled enforcement news as
+    transactions. A matched event alone cannot prove the fact was sent; its title, primary
+    article URL, receipt digest, and strictly earlier delivery time must agree.
+    """
+
+    result: dict[str, set[str]] = {}
+    if not receipt_dir.is_dir():
+        return result
+    for path in sorted(receipt_dir.glob("*/*.json")):
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            if payload.get("status") != "delivered" or payload.get("channel") != "telegram":
+                continue
+            sent_at = _parse_ledger_timestamp(payload.get("sent_at"))
+            if not timedelta(0) < as_of - sent_at <= EVENT_REUSE_AFTER:
+                continue
+            for message in payload.get("delivery", {}).get("messages", []):
+                text = message.get("text", "")
+                if hashlib.sha256(text.encode("utf-8")).hexdigest() != message.get("sha256"):
+                    continue
+                # Old cards linked the numbered headline itself. New cards put
+                # a plain headline above a dedicated primary-source link.
+                for card in re.split(r"(?m)(?=^\d+\.\s)", text):
+                    lines = card.splitlines()
+                    if not lines:
+                        continue
+                    title = html.unescape(re.sub(r"<[^>]*>", "", lines[0])).strip()
+                    if not re.match(r"^\d+\.\s", title):
+                        continue
+                    fact = _deal_disclaimer_status_fact(title)
+                    facts = {fact} if fact else set()
+                    if is_transaction_enforcement_event(title):
+                        facts.update(_regulatory_enforcement_facts(title, ""))
+                    if not facts:
+                        continue
+                    link = re.search(r'<a\s+href="([^"]+)"[^>]*>(.*?)</a>', lines[0])
+                    if not link:
+                        link = next((match for line in lines[1:]
+                            if (match := re.search(r'<a\s+href="([^"]+)"[^>]*>원문\s*(?:열기|보기)[^<]*</a>', line))), None)
+                    if link and (url_hash := event_url_hash(html.unescape(link.group(1)))):
+                        result.setdefault(url_hash, set()).update(facts)
+        except (OSError, ValueError, TypeError, AttributeError, EventLedgerError):
             continue
     return result
 
@@ -786,6 +873,18 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     )
     for index, classified in enumerate(items):
         item = classified.item
+        if item.origin != "dart" and is_transaction_enforcement_coverage(item.title, item.raw_snippet):
+            # A regulator's action can describe a cancelled takeover, tender
+            # offer or trading gain as background. None of those descriptions
+            # is a fresh transaction milestone or purchase price.
+            facts.update(_regulatory_enforcement_facts(item.title, item.raw_snippet))
+            state_observations.append((event_item_chronology_key(classified, index), "enforcement", False))
+            continue
+        if item.origin == "dart" and is_filing_correction_request(item.title):
+            facts.add("status:filing-correction-requested")
+            facts.add("filing:correction-request")
+            state_observations.append((event_item_chronology_key(classified, index), "correction-requested", False))
+            continue
         if item.origin != "dart" and (
             classified.story_role in {"analysis", "service", "roundup", "policy", "reaction"}
             or is_transaction_comment_or_demand(item.title)
@@ -845,6 +944,8 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         if is_future_transaction_completion(item) and has_current_contract_assertion(item):
             current_supplements.add("status:contract")
         item_status_facts.update(current_supplements)
+        if classified.event_type != "ipo":
+            item_status_facts.discard("status:ipo-registration-filed")
         has_current_renewed_contract |= "status:contract" in current_supplements
         current_state = _classified_current_state(classified, transaction_evidence_text)
         if has_partial_transaction_completion(item):
@@ -1000,6 +1101,20 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     return facts or {"status:observed"}
 
 
+def _regulatory_enforcement_facts(title: str, snippet: str) -> set[str]:
+    if not is_transaction_enforcement_event(title, snippet):
+        return {"status:observed"}
+    facts = {"status:regulatory-enforcement"}
+    dense = _normalize_material_text(title)
+    if re.search(r"고발|검찰통보", dense):
+        facts.add("status:regulatory-criminal-referral")
+    if re.search(r"과징금(?:을)?(?:부과|의결|결정)|과징금\d", dense):
+        facts.add("status:regulatory-fine")
+    if re.search(r"수사의뢰|송치", dense):
+        facts.add("status:regulatory-investigation-referral")
+    return facts
+
+
 def _current_process_supplement_facts(
     classified: ClassifiedItem,
     evidence_source: str,
@@ -1089,6 +1204,12 @@ def _classified_current_state(
 
     if classified.story_role == "reaction":
         return ""
+    if is_filing_correction_request(classified.item.title):
+        return "correction-requested"
+    if has_terminated_spa_after_application_withdrawal(classified.item):
+        return "failed"
+    if is_regulatory_application_withdrawal(classified.item.title, classified.item.raw_snippet):
+        return "ongoing"
     if has_partial_transaction_completion(classified.item):
         return "ongoing"
     if is_future_transaction_completion(classified.item):
@@ -2487,6 +2608,8 @@ def _is_trusted_editorial_event_id(
     cluster: IssueCluster,
     semantic_id: str,
 ) -> bool:
+    if semantic_id.startswith("enforcement:"):
+        return semantic_id == enforcement_cluster_key(cluster.items)
     if semantic_id.startswith("reaction:"):
         return all(union_merger_event_key(item) == semantic_id for item in cluster.items)
     if semantic_id.startswith("governance-analysis:"):
@@ -2908,6 +3031,8 @@ def _status_facts(text: str, *, source_text: str | None = None) -> set[str]:
         facts.discard("status:preferred-bidder")
     if _has_regulatory_approval_status(text):
         facts.add("status:regulatory-approved")
+    if is_regulatory_application_withdrawal(source_text or text):
+        facts.add("status:regulatory-application-withdrawn")
     if _has_transaction_process_delay(text):
         facts.add("status:process-delayed")
     if any(
@@ -2980,6 +3105,8 @@ def _deal_disclaimer_status_fact(text: str) -> str:
             "결정된것없다",
             "결정된바없다",
             "구체적으로정해진바없다",
+            "정해진바없다",
+            "정해진것없다",
         )
     ):
         return "status:unconfirmed"
@@ -3056,6 +3183,7 @@ IPO_STATUS_PATTERNS = {
     "status:ipo-technical-evaluation-passed": r"기술성평가(?:를)?(?:승인|통과)",
     "status:ipo-applied": r"(?:상장)?(?:예비심사|예심)(?:신청|청구|접수)|상장신청서제출",
     "status:ipo-approved": r"(?:상장)?(?:예비심사|예심)(?:승인|통과)|상장승인",
+    "status:ipo-registration-filed": r"증권신고서(?:를)?(?:제출|접수)(?!요구)",
     "status:ipo-listed": r"상장(?:완료|성공|첫날)|(?:거래|매매)개시|(?:코스닥|코스피|증시)입성",
 }
 POLICY_STATUS_PATTERNS = {
@@ -3112,7 +3240,7 @@ def _milestone_states(text: str, patterns: dict[str, str]) -> dict[str, set[str]
                 states["negated"].add(fact)
                 continue
             pending = re.search(
-                r"예정|계획|목표|추진|전망|예상|기대|가능성|유력|관측|준비|대기|"
+                r"예정|계획|목표|추진|검토|논의|전망|예상|기대|가능성|유력|관측|준비|대기|"
                 r"위해|위한|도전|정조준|"
                 r"앞두|앞둔|^앞|^(?:을|를)?앞|^전(?:$|까지|에)|"
                 r"d-\d+|(?:할|될)(?:듯|까|수|것)|여부|[?？]",
@@ -3141,7 +3269,13 @@ def _milestone_states(text: str, patterns: dict[str, str]) -> dict[str, set[str]
 def _capital_market_status_facts(text: str) -> set[str]:
     """Extract achieved IPO milestones, not goals, expectations or denials."""
 
-    return _milestone_states(text, IPO_STATUS_PATTERNS)["asserted"]
+    facts = _milestone_states(text, IPO_STATUS_PATTERNS)["asserted"]
+    # An existing issuer's financing prospectus is not an IPO milestone.
+    if re.search(r"유상증자|전환사채|신주인수권부사채|회사채", text) and not re.search(
+        r"기업공개|\bipo\b|신규상장|상장예비심사|코스닥상장|코스피상장", text, re.IGNORECASE,
+    ):
+        facts.discard("status:ipo-registration-filed")
+    return facts
 
 
 def _capital_market_pending_status_facts(text: str) -> set[str]:
@@ -3492,7 +3626,8 @@ def _material_additions(
         "status:ipo-technical-evaluation-passed": 1,
         "status:ipo-applied": 2,
         "status:ipo-approved": 3,
-        "status:ipo-listed": 4,
+        "status:ipo-registration-filed": 4,
+        "status:ipo-listed": 5,
     }
     previous_ipo_phase = max(
         (ipo_phase_rank.get(value, 0) for value in previous),
@@ -3644,6 +3779,26 @@ def _legacy_event_mapping_is_compatible(
         for value in (entry.get(key) or [])
     }
     url_hashes = _entry_url_hashes(entry)
+
+    if current_id == "event:enforcement:ssc:2026-09-16:insider-information:meeting-16:cases-4":
+        # A generic agency ID is compatible only with the particular report
+        # actually delivered for this dated meeting and four-case batch.
+        return bool(
+            legacy_id == "event:ownership-transfer:증선위"
+            and entry.get("last_sent")
+            and event_url_hash("https://www.yna.co.kr/view/AKR20260916177700002?input=1195m") in url_hashes
+        )
+
+    if current_id == "event:alias:네이버진도그린태양광|strategic-stake":
+        # Sept. 17 actually delivered both 216 MW Jindo/Gurin source titles.
+        # The old generic Naver/solar key must not become an alias for every
+        # solar investment; require its exact archived article provenance.
+        source_by_legacy = {
+            "event:article:d3bc6f489aadb90e4f68e0ad": "http://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202609160274&t=NN",
+            "event:deal:네이버|태양광|strategic-stake": "https://www.dailian.co.kr/news/view/1691058/?sc=Naver",
+        }
+        source = source_by_legacy.get(legacy_id)
+        return bool(entry.get("last_sent") and source and event_url_hash(source) in url_hashes)
 
     sgc_current = "event:deal:sgc그린파워|노앤파트너스|strategic-stake"
     polluted_kai = "event:alias:kai인수전|acquisition"

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-from newsclipper.company_extractor import evidence_transaction_target
+from newsclipper.company_extractor import evidence_transaction_target, resource_asset_transaction
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
@@ -894,6 +894,11 @@ def _target_asset_values(cluster: IssueCluster) -> list[str]:
                 normalized = _normalize_party(str(value or ""))
                 if normalized and not _is_invalid_party(normalized):
                     result.add(normalized)
+        resource = resource_asset_transaction(item.item.title, item.item.raw_snippet)
+        if resource:
+            # This is a named, owner- and location-qualified asset, not a
+            # company. Older collection snapshots lack the derived metadata.
+            result.add(_normalize_token(resource["asset"]))
     return sorted(result)
 
 
@@ -1100,6 +1105,14 @@ def _curated_current_transaction_geographies(cluster: IssueCluster) -> set[str]:
     for classified in cluster.items:
         item = classified.item
         parties = explicit_transaction_company_keys(classified)
+        resource = resource_asset_transaction(item.title, item.raw_snippet)
+        if resource and _party_matches_known_korean_term(canonical_company_name(resource["buyer"])):
+            # Both the buyer's current contract and the foreign resource asset
+            # must be bound by the extractor; background overseas mentions
+            # alone cannot establish a cross-border transaction.
+            result.add("korean")
+            if resource["country"] not in _KOREAN_COUNTRY_CODES:
+                result.add("foreign")
         if parties.intersection(korean_companies) and re.search(
             r"매각|인수|지분.{0,12}(?:취득|투자)|흡수합병|합병\s*(?:추진|결정)", item.title
         ):

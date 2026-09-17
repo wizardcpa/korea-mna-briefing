@@ -93,7 +93,7 @@ class July3BriefingRegressionTest(unittest.TestCase):
         text = render_telegram(briefing)
 
         self.assertIn("유사 보도 2건", text)
-        self.assertEqual(text.count("https://example.com/ktwin-"), 3)
+        self.assertEqual(text.count("https://example.com/ktwin-"), 2)
 
     def test_related_news_and_dart_share_sale_events_cluster(self) -> None:
         queries = load_queries()

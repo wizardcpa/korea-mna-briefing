@@ -17,6 +17,7 @@ from newsclipper.company_extractor import (
     headline_reported_transaction_target, headline_acquisition_financing_target,
     explicit_funding_recipient, evidence_transaction_target,
     headline_has_generic_acquisition_target,
+    resource_asset_transaction,
 )
 from newsclipper.entity_identity import (
     EntityRegistry,
@@ -39,6 +40,7 @@ from newsclipper.taxonomy import (
     is_current_sale_after_prior_acquisition_cancellation,
     is_mandatory_tender_offer_legal_reform_event,
     is_samsung_sdi_display_stake_sale_title,
+    is_transaction_enforcement_coverage,
 )
 
 
@@ -645,6 +647,14 @@ STRUCTURED_PARTY_STOPWORDS = {
     "측에",
 }
 CANONICAL_ENTITY_ALIASES = {
+    "교보생명": ("교보생명", "교보생명보험"),
+    "교보라이프플래닛생명": (
+        "교보라이프플래닛생명", "교보라이프플래닛생명보험",
+        "교보라이프플래닛", "라이프플래닛",
+    ),
+    "헥토헬스케어": ("헥토헬스케어", "헥토헬스"),
+    "포스코인터내셔널": ("포스코인터내셔널", "포스코인터"),
+    "거린에너지": ("거린에너지", "Gurin Energy"),
     # Legal/trading-name equivalence from the issuer's 2026-09-15 Aquis
     # announcement 5922780; unrelated unnamed dealer proposals stay separate.
     "다이렉트불리언": ("다이렉트 불리언", "Direct Bullion", "DB London Ltd"),
@@ -997,6 +1007,8 @@ ALIAS_ACTION_OVERRIDES = {
     "lg생활건강에이본매각": "acquisition",
     "kdb생명": "acquisition",
     "홈플러스매각": "acquisition",
+    "네이버진도그린태양광": "strategic-stake",
+    "현대홈쇼핑분할합병": "governance-analysis",
     "앤트로픽데카르트": "acquisition",
     "태광산업케이조선": "failed-deal",
     "fcp에스원": "shareholder-activism",
@@ -1140,6 +1152,8 @@ def _cluster_items_with_entity_identity(
     # greedy pass could miss A-C when A-B and B-C expressed different stages.
     parents = list(range(len(items)))
     keys = [issue_key(item) for item in items]
+    enforcement_assignments = _enforcement_anchor_assignments(items)
+    keys = [enforcement_assignments.get(id(item), key) for item, key in zip(items, keys)]
     component_members = [{index} for index in range(len(items))]
     component_event_ids = [_component_conflict_event_ids(item) for item in items]
     spac_targets_by_subject: dict[str, set[str]] = {}
@@ -1231,6 +1245,17 @@ def _cluster_items_with_entity_identity(
         left = items[left_index]
         for right_index in ordered_indices[left_position + 1 :]:
             right = items[right_index]
+            left_enforcement = is_transaction_enforcement_coverage(left.item.title, left.item.raw_snippet)
+            right_enforcement = is_transaction_enforcement_coverage(right.item.title, right.item.raw_snippet)
+            same_enforcement_batch = bool(
+                enforcement_assignments.get(id(left))
+                and enforcement_assignments.get(id(left)) == enforcement_assignments.get(id(right))
+            )
+            if (left_enforcement or right_enforcement) and not same_enforcement_batch:
+                # An institution or an incidental transaction word is not a
+                # shared enforcement case. Do not let fuzzy merging bypass
+                # the dated announcement and matching-case evidence below.
+                continue
             if (
                 left.event_type == EVENT_MARKET_INSIGHT
                 or right.event_type == EVENT_MARKET_INSIGHT
@@ -1306,6 +1331,7 @@ def _cluster_items_with_entity_identity(
                 and not dart_withdrawal_bridge
                 and not graphy_ray_dart_bridge
                 and not hanwha_kai_regulatory_bridge
+                and not same_enforcement_batch
             ):
                 continue
             if (
@@ -1355,6 +1381,9 @@ def _cluster_items_with_entity_identity(
 
 
 def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
+    enforcement_key = enforcement_cluster_key(items)
+    if enforcement_key:
+        return enforcement_key
     issue_keys = sorted({issue_key(item) for item in items})
     reaction_keys = {union_merger_event_key(item) for item in items}
     if len(reaction_keys) == 1 and "" not in reaction_keys:
@@ -1783,6 +1812,8 @@ def _component_conflict_event_ids(item: ClassifiedItem) -> set[str]:
         # build-up and a separate LIG (or other third-party) filing/review.
         result.add(f"kai-stake-acquirer:{third_party_kai_acquirer}")
     item_key = issue_key(item)
+    if item_key.startswith("enforcement:"):
+        result.add(item_key)
     named_asset = _named_regulatory_transaction_asset(item.item.title)
     named_owner_scope = (
         _explicit_named_regulatory_asset_owner_scope(item, named_asset)
@@ -1887,6 +1918,9 @@ def _is_ipo_roundup(item: ClassifiedItem) -> bool:
 
 
 def _transaction_subject_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
+    left_scope = _governance_reorganization_scope(left)
+    if left_scope and left_scope == _governance_reorganization_scope(right):
+        return False
     if not (_has_ownership_event_signal(left) and _has_ownership_event_signal(right)):
         return False
     left_subjects = _transaction_subjects(left)
@@ -1895,7 +1929,13 @@ def _transaction_subject_conflict(left: ClassifiedItem, right: ClassifiedItem) -
 
 
 def _ownership_event_id(item: ClassifiedItem) -> str | None:
+    if is_transaction_enforcement_coverage(item.item.title, item.item.raw_snippet):
+        return None
     if union_merger_event_key(item):
+        return None
+    if _governance_reorganization_scope(item):
+        # The described split/merger is context for one governance analysis,
+        # not a fresh ownership transfer of whichever affiliate was quoted.
         return None
     recovered_target = evidence_transaction_target(item.item.title, item.item.raw_snippet)
     if recovered_target:
@@ -2445,6 +2485,10 @@ def _transaction_asset_subject(item: ClassifiedItem) -> str:
     ``사업`` deliberately fail closed.
     """
 
+    resource = resource_asset_transaction(item.item.title, item.item.raw_snippet)
+    if resource:
+        return _normalize(resource["asset"])
+
     structured_subject = _structured_business_unit_asset_subject(item)
     if structured_subject:
         return structured_subject
@@ -2494,6 +2538,8 @@ def _transaction_asset_subject(item: ClassifiedItem) -> str:
     )
     for match in asset_pattern.finditer(evidence):
         asset = _normalize(match.group("asset"))
+        if _asset_contains_prose(asset):
+            continue
         if asset in {
             "공장",
             "후공정공장",
@@ -2611,7 +2657,7 @@ def _looks_like_business_unit(value: str) -> bool:
 
 def _business_unit_asset_name(value: str, owners: set[str]) -> str:
     normalized = _normalize(value)
-    if not _looks_like_business_unit(normalized):
+    if not _looks_like_business_unit(normalized) or _asset_contains_prose(normalized):
         return ""
     for owner in sorted(owners, key=len, reverse=True):
         normalized_owner = _normalize(owner)
@@ -2622,6 +2668,14 @@ def _business_unit_asset_name(value: str, owners: set[str]) -> str:
     if normalized in {"사업부", "사업부문", "영업부문"}:
         return ""
     return normalized
+
+
+def _asset_contains_prose(value: str) -> bool:
+    """Reject sentence fragments accidentally captured before an asset noun."""
+
+    return bool(
+        re.search(r"\d+개(?:매각|점포)|예정이다|덜어낸|본체인|여기에|매각할", value)
+    )
 
 
 def _context_qualified_business_unit_asset(
@@ -3007,6 +3061,9 @@ def union_merger_event_key(item: ClassifiedItem) -> str:
 
 
 def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
+    if is_transaction_enforcement_coverage(item.item.title, item.item.raw_snippet):
+        evidence = _enforcement_evidence(item)
+        return str(evidence.get("key") or "url:" + item.item.url)
     reaction_key = union_merger_event_key(item)
     if reaction_key:
         return reaction_key
@@ -3087,6 +3144,9 @@ def _governance_analysis_event_key(
     ):
         return None
 
+    reorganization_scope = _governance_reorganization_scope(item)
+    if reorganization_scope:
+        return f"alias:{reorganization_scope}|governance-analysis"
     subjects = sorted(aliases)
     if not subjects:
         subjects = _canonical_metadata_companies(item)
@@ -3102,6 +3162,148 @@ def _governance_analysis_event_key(
         timezone(timedelta(hours=9))
     ).date().isoformat()
     return f"governance-analysis:{subject}:{published_date}"
+
+
+def _governance_reorganization_scope(item: ClassifiedItem) -> str:
+    """Identify coverage of the same named restructuring, not a whole group.
+
+    The abbreviated department-store headline reports the broadcasting
+    approval deadline of Hyundai Home Shopping's split-and-merger. The other
+    account names that subsidiary and its holding company. Require those
+    structural steps; a dividend or family gift in the same group is separate.
+    """
+
+    if item.event_type != "governance" or item.story_role != "analysis":
+        return ""
+    title = _normalize(item.item.title.replace("현대百", "현대백화점"))
+    detail = _normalize(item.item.raw_snippet)
+    if not any(term in title for term in ("현대지에프홀딩스", "현대백화점", "현대홈쇼핑")):
+        return ""
+    if not re.search(r"지배구조.*개편|개편.*지배구조", title):
+        return ""
+    if "분할" not in detail or "합병" not in detail:
+        return ""
+    named_structure = (
+        "현대홈쇼핑" in detail
+        and "현대지에프홀딩스" in detail
+        and any(term in detail for term in ("투자부문", "인적분할", "주식교환"))
+    )
+    approval_structure = (
+        "현대백화점" in title
+        and any(term in detail for term in ("방미통위", "방송미디어통신위원회"))
+        and "분할등기" in detail
+        and "채권자이의제출" in detail
+    )
+    return "현대홈쇼핑분할합병" if named_structure or approval_structure else ""
+
+
+def _enforcement_evidence(item: ClassifiedItem) -> dict[str, object]:
+    title, snippet = item.item.title, item.item.raw_snippet
+    if not is_transaction_enforcement_coverage(title, snippet) or item.item.published_at is None:
+        return {}
+    text = _normalize(f"{title} {snippet}")
+    if "미공개" not in text or "정보" not in text:
+        return {}
+    # A prosecution or court decision is a later proceeding, even if its
+    # background cites the commission's original announcement.
+    if re.search(r"(?:^|[.…])\s*(?:검찰|법원|금감원|금융감독원|공정위)\s*[,，]", title):
+        return {}
+    authority = "ssc" if any(term in text for term in ("증선위", "증권선물위원회")) else (
+        "financial-regulator" if "금융위원회" in text or "금융위" in text else ""
+    )
+    if not authority:
+        return {}
+    published = item.item.published_at.astimezone(timezone(timedelta(hours=9))).date()
+    meeting = re.search(r"제\s*(\d+)\s*차\s*(?:증권선물위원회\s*)?정례회의", f"{title} {snippet}")
+    session_day = re.search(
+        r"(?<!\d)(?:(?P<year>20\d{2})년\s*)?(?:(?P<month>\d{1,2})월\s*)?"
+        r"(?P<day>\d{1,2})일\s*(?:열린\s*)?(?:제\d+차\s*)?정례회의", snippet,
+    )
+    day = published
+    if session_day:
+        try:
+            day = date(
+                int(session_day.group("year") or published.year),
+                int(session_day.group("month") or published.month),
+                int(session_day.group("day")),
+            )
+            if day > published:
+                return {}
+        except ValueError:
+            return {}
+    elif re.search(r"전날\s*(?:열린\s*)?(?:제\d+차\s*)?정례회의", snippet):
+        day -= timedelta(days=1)
+    count_match = re.search(r"(?<!\d)(\d+)\s*(?:건|곳)", f"{title} {snippet}")
+    count = count_match.group(1) if count_match else "4" if "총네건" in text else ""
+    cases: set[str] = set()
+    if "공개매수" in text and any(value in text for value in ("임직원", "직원")):
+        cases.add("tender-employees")
+    if "신기술" in text and any(value in text for value in ("대표", "경영진", "금융전문회사")):
+        cases.add("venture-finance-manager")
+    if "재무적투자자" in text and any(value in text for value in ("양수도", "경영권", "계약")):
+        cases.add("financial-investor-control-contract")
+    if "대량취득자" in text and any(value in text for value in ("대리인", "제조업체")):
+        cases.add("control-buyer-agent")
+    details: set[str] = set()
+    if "tender-employees" in cases and "5명" in text and "2024년6월" in text:
+        details.add("tender-employee-5-june2024")
+    number = meeting.group(1) if meeting else ""
+    key = (
+        f"enforcement:ssc:{day.isoformat()}:insider-information:meeting-{number}:cases-{count}"
+        if authority == "ssc" and number and count and len(cases) >= 2 else ""
+    )
+    return {"key": key, "date": day.isoformat(), "authority": authority,
+            "meeting": number, "count": count, "cases": cases, "details": details}
+
+
+def _enforcement_anchor_assignments(items: Sequence[ClassifiedItem]) -> dict[int, str]:
+    evidence = {id(item): _enforcement_evidence(item) for item in items}
+    anchors: dict[str, dict[str, object]] = {}
+    assignments: dict[int, str] = {}
+    for item_id, value in evidence.items():
+        key = str(value.get("key") or "")
+        if not key:
+            continue
+        assignments[item_id] = key
+        if key not in anchors:
+            anchors[key] = {**value, "cases": set(value["cases"]), "details": set(value["details"])}
+        else:
+            anchors[key]["cases"].update(value["cases"])
+            anchors[key]["details"].update(value["details"])
+    # First attach articles with an explicit common batch or several matching
+    # cases. Their very specific case detail can then attach a short report
+    # that describes just that case. Ambiguous support never joins two anchors.
+    for _ in range(2):
+        additions: list[tuple[int, str]] = []
+        for item_id, value in evidence.items():
+            if not value or item_id in assignments:
+                continue
+            matching: list[str] = []
+            for key, anchor in anchors.items():
+                if value["date"] != anchor["date"]:
+                    continue
+                if any(value[field] and value[field] != anchor[field] for field in ("meeting", "count")):
+                    continue
+                common = set(value["cases"]) & set(anchor["cases"])
+                precise = set(value["details"]) & set(anchor["details"])
+                explicit_batch = value["meeting"] and value["count"]
+                if len(common) >= 2 or precise or (explicit_batch and common):
+                    matching.append(key)
+            if len(matching) == 1:
+                additions.append((item_id, matching[0]))
+        for item_id, key in additions:
+            assignments[item_id] = key
+            anchors[key]["cases"].update(evidence[item_id]["cases"])
+            anchors[key]["details"].update(evidence[item_id]["details"])
+    return assignments
+
+
+def enforcement_cluster_key(items: Sequence[ClassifiedItem]) -> str | None:
+    if not items:
+        return None
+    assignments = _enforcement_anchor_assignments(items)
+    keys = {assignments.get(id(item)) for item in items}
+    return next(iter(keys)) if len(keys) == 1 and None not in keys else None
 
 
 def _tax_reform_policy_event_key(item: ClassifiedItem) -> str | None:
@@ -4141,7 +4343,7 @@ def _has_structured_transaction_parties(item: ClassifiedItem) -> bool:
 
 def _canonical_structured_party_name(value: str) -> str:
     normalized = _normalize(value)
-    if not normalized or normalized in STRUCTURED_PARTY_STOPWORDS:
+    if not normalized or normalized in STRUCTURED_PARTY_STOPWORDS or _asset_contains_prose(normalized):
         return ""
     identity = _entity_registry().resolve(value)
     if identity:
@@ -4537,9 +4739,45 @@ def _is_homeplus_company_sale_process_issue(normalized_title: str) -> bool:
             "원매자",
             "우선협상대상자",
             "스토킹호스",
+            "재매각",
+            "매각재시동",
+            "매각다시",
+            "경영권매각",
+            "새주인찾기",
+            "다시매물로",
         )
     )
-    return "매각" in homeplus_context and (current_deadline or concrete_process)
+    return (
+        "매각" in homeplus_context and (current_deadline or concrete_process)
+    ) or any(term in homeplus_context for term in ("새주인찾기", "다시매물로"))
+
+
+def _is_naver_jindo_solar_stake_issue(item: ClassifiedItem) -> bool:
+    """Recognize the evidenced 216 MW Jindo project, not its developer's equity.
+
+    The project name is absent from two syndicated headlines. Their explicit
+    developer, capacity and solar asset identify the same project described by
+    Naver's release. A bare developer, another capacity/location, or a PPA with
+    no equity proposal cannot become this investment event.
+    """
+
+    title = _normalize(item.item.title.replace("㎿", "MW"))
+    evidence = _normalize(f"{item.item.title} {item.item.raw_snippet}")
+    if "네이버" not in title or not any(
+        term in evidence for term in ("지분투자", "지분인수", "지분취득", "일부지분")
+    ):
+        return False
+    if not any(term in title for term in ("투자", "인수", "취득", "mou", "협력")):
+        return False
+    if any(term in title for term in ("지난해", "작년", "과거", "당시")):
+        return False
+    if "진도그린태양광" in title:
+        return True
+    return bool(
+        re.search(r"거린에너지(?:와)?216mw(?:규모)?(?:진도)?태양광", title)
+        or re.search(r"216mw(?:규모)?거린에너지태양광", title)
+        or re.search(r"(?:진도216mw|216mw진도)태양광", title)
+    )
 
 
 def _has_explicit_kdb_life_buyer_target(item: ClassifiedItem | None) -> bool:
@@ -4677,6 +4915,8 @@ def _known_aliases(
     homeplus_title = _normalize(item.item.title) if item is not None else normalized
     if _is_homeplus_company_sale_process_issue(homeplus_title):
         aliases.add("홈플러스매각")
+    if item is not None and _is_naver_jindo_solar_stake_issue(item):
+        aliases.add("네이버진도그린태양광")
     anthropic_decart_evidence = (
         _normalize(item.item.title)
         if item is not None
@@ -5419,6 +5659,8 @@ def _capital_market_event_key(item: ClassifiedItem, normalized: str, action: str
 def _capital_market_primary_subject(item: ClassifiedItem) -> str:
     title = item.item.title
     patterns = (
+        r"(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,30})\s*[,，]\s*"
+        r"(?:정정\s*)?증권신고서\s*(?:제출|접수)",
         r"^\s*\[(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,30})\s+IPO\]",
         r"(?P<subject>[가-힣A-Za-z0-9&.㈜]{2,30})\s*[,，]\s*"
         r"(?:(?:코스닥|코스피)\s*)?상장\s*(?:예비심사|예심|신청|청구|승인|통과)",

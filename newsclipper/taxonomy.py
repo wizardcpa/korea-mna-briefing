@@ -236,6 +236,10 @@ BUSINESS_TRANSFER_TERMS = (
 )
 
 KOREAN_PARTY_TERMS = (
+    # The company's own footer identifies the Korean legal entity and Seoul
+    # address: https://hectohealthcare.com/career/welfare?mkey=43
+    "헥토헬스케어",
+    "헥토헬스",
     "삼성",
     "sk",
     "현대",
@@ -568,12 +572,17 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
         story_role=story_role,
         control_effect=control_effect,
     )
-    if event_type == EVENT_MARKET_INSIGHT:
+    if event_type == EVENT_MARKET_INSIGHT or (
+        event_type == EVENT_GOVERNANCE
+        and (story_role == ROLE_ANALYSIS or is_transaction_enforcement_coverage(item.title, item.raw_snippet))
+    ):
         deal_status = STATUS_UNKNOWN
         control_effect = CONTROL_UNKNOWN
         investor_type = INVESTOR_UNKNOWN
     else:
         deal_status = infer_deal_status(title, stage)
+        if has_terminated_spa_after_application_withdrawal(item):
+            deal_status = STATUS_FAILED
         if has_partial_transaction_completion(item):
             deal_status = STATUS_PROCESS
         if is_future_transaction_completion(item):
@@ -615,6 +624,8 @@ def infer_event_type(
     control_effect: str,
 ) -> str:
     text = _compact(f"{item.title} {item.raw_snippet}")
+    if item.origin != "dart" and is_transaction_enforcement_coverage(item.title, item.raw_snippet):
+        return EVENT_GOVERNANCE
     if story_role == ROLE_ANALYSIS and is_material_governance_analysis(
         item.title,
         item.raw_snippet,
@@ -724,6 +735,8 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
     text = _compact(f"{item.title} {item.raw_snippet}")
     if item.origin == "dart":
         return ROLE_FILING
+    if is_transaction_enforcement_coverage(item.title, item.raw_snippet):
+        return ROLE_REGULATORY
     if is_funding_support_content(item.title, item.raw_snippet):
         return ROLE_SERVICE
     if is_transaction_comment_or_demand(item.title):
@@ -1387,9 +1400,71 @@ def contract_failure_state(text: str) -> str:
     return "risk" if states else ""
 
 
+def is_filing_correction_request(title: str) -> bool:
+    """A regulator's request is not a corrected filing or deal approval."""
+
+    return bool(re.search(r"정정\s*신고서\s*제출\s*요구", str(title or "")))
+
+
+def is_regulatory_application_withdrawal(title: str, snippet: str = "") -> bool:
+    """Distinguish withdrawing an approval application from ending the SPA.
+
+    An explicit current contract cancellation remains terminal. The scope of
+    a bare ``철회`` attached to an approval application is only that procedure,
+    even when an article discusses the risk that negotiations could fail.
+    """
+
+    dense = re.sub(r"[^가-힣a-z0-9]", "", str(title or "").lower())
+    withdrawal = re.search(r"(?:승인|인가)(?:신청|심사)(?:서)?(?:을|를)?(?:철회|취하)", dense)
+    if not withdrawal:
+        return False
+    suffix = dense[withdrawal.end():withdrawal.end() + 18]
+    if re.match(r"(?:하지않|하지못|안했|않았|예정|검토|가능성|할까|여부)", suffix):
+        return False
+    # Removing the application clause makes a separate actual SPA failure
+    # distinguishable from the withdrawn procedural application itself.
+    remaining = dense[:withdrawal.start()] + dense[withdrawal.end():]
+    if contract_failure_state(remaining) == "failed":
+        return False
+    if re.search(r"(?:거래|인수|매각|협상)(?:가|는|은|이)?(?:최종)?(?:무산|결렬|포기|중단)(?:됐다|했다|확정|결정|통보)", remaining):
+        return False
+    if _current_spa_cancellation_in_snippet(title, title) or _current_spa_cancellation_in_snippet(title, snippet):
+        return False
+    return True
+
+
+def _current_spa_cancellation_in_snippet(title: str, snippet: str) -> bool:
+    """Use an explicit same-party current cancellation, not a recap or risk."""
+
+    parties = set(re.findall(r"[A-Z][A-Z0-9]{1,}|[가-힣]{2,}(?:은행|그룹|보험|생명)", title))
+    lead = re.match(r"^([가-힣A-Za-z][가-힣A-Za-z0-9&]{1,30})\s*[,，]", title)
+    if lead:
+        parties.add(lead.group(1))
+    for original in re.split(r"(?<=[.!?])\s+|[。|]", snippet):
+        clause = current_transaction_clause(original)
+        if not clause or not (any(party in clause for party in parties) or re.match(r"\s*(?:양측|양사|이번\s*거래)", clause)):
+            continue
+        dense = re.sub(r"\s+", "", clause.lower())
+        match = re.search(
+            r"(?:주식매매|주식양수도|인수|매각|본)?계약(?:자체)?(?:을|를|이|가|은|는)?"
+            r"(?:최종)?(?:해제|해지|파기)(?:하기로(?:결정|합의)|(?:가)?확정|했|됐|되었|통보)", dense,
+        )
+        if match and transaction_claim_context(dense, match.start(), match.end()) == "current":
+            return True
+    return False
+
+
+def has_terminated_spa_after_application_withdrawal(item: NewsItem) -> bool:
+    return is_regulatory_application_withdrawal(item.title) and _current_spa_cancellation_in_snippet(item.title, item.raw_snippet)
+
+
 def infer_deal_status(title: str, stage: str) -> str:
     compact = _compact(title)
     dense = re.sub(r"\s+", "", compact)
+    if is_filing_correction_request(title):
+        return STATUS_REVIEW
+    if is_regulatory_application_withdrawal(title):
+        return STATUS_PROCESS
     if is_transaction_comment_or_demand(title):
         return STATUS_PROCESS if transaction_claim_context(title) == "requested" else STATUS_REVIEW
     if is_current_transaction_restart(title):
@@ -3075,6 +3150,102 @@ def is_material_legal_reform_event(title: str, snippet: str = "") -> bool:
     return any(re.search(pattern, headline) for pattern in milestone_patterns)
 
 
+def named_governance_subject(title: str) -> str:
+    """Identify a headline subject without requiring publisher punctuation."""
+    generic = {
+        "가업", "기업", "중소기업", "중견기업", "상속세", "증여세", "승계", "지배구조",
+        "업계", "재계", "금융권", "금융지주", "국내", "한국", "정부", "주주", "오너",
+        "사업", "계열", "지분", "주식", "흔들리는", "후계자", "세무사님", "경제", "m&a",
+        "기획", "분석", "칼럼", "사설", "오피니언", "어바웃", "about", "일반주주",
+        "대주주", "최대주주", "특수관계인", "일가", "투자자", "재벌", "기업주", "증권사", "지주사",
+        "계열분리", "제약", "바이오", "반도체", "유통", "건설", "금융", "산업",
+    }
+    tags = re.findall(r"^\s*\[([^\]]+)\]", title)
+    body = re.sub(r"^(?:\s*\[[^\]]+\])+\s*", "", title).strip()
+    # A company series tag can supply a subject, but an editorial badge such
+    # as "MD포커스" cannot supply an entity when the headline is generic.
+    subject_tags = [
+        tag for tag in tags
+        if not re.search(r"(?:포커스|기획|칼럼|리포트|브리핑|오피니언)$", tag.strip())
+    ]
+    for candidate in [body, *subject_tags]:
+        match = re.match(r"^[\"'‘’“”]?(?P<subject>[가-힣A-Za-z0-9&.㈜百]{2,35})", candidate)
+        if not match:
+            continue
+        subject = match.group("subject")
+        if len(subject) > 3:
+            subject = re.sub(r"(?:의|은|는)$", "", subject)
+        if subject.lower() not in generic and not re.fullmatch(r"\d+", subject):
+            return subject
+    return ""
+
+
+def is_transaction_enforcement_coverage(title: str, snippet: str = "") -> bool:
+    """A regulator's market-abuse report concerns enforcement, not buying control."""
+    headline = _compact(title)
+    text = _compact(f"{title} {snippet}")
+    authority = re.search(r"증선위|증권선물위원회|금융위|금감원|금융감독원|검찰|법원|거래소", headline)
+    misconduct_pattern = r"미공개(?:중요)?\s*정보|내부자\s*거래|불공정\s*거래|선행\s*매매|주가\s*조작"
+    misconduct = re.search(misconduct_pattern, text)
+    headline_context = re.search(misconduct_pattern, headline) or re.search(r"고발|통보|기소|과징금|제재|송치|조치", headline)
+    return bool(authority and misconduct and headline_context)
+
+
+def is_transaction_enforcement_event(title: str, snippet: str = "") -> bool:
+    """Require the current action, rather than a proposed or denied sanction."""
+    headline = _compact(title)
+    action = re.search(r"고발|통보|기소|과징금|제재|송치|조치", headline)
+    uncertain = re.search(r"(?:고발|통보|기소|과징금|제재|송치|조치).{0,12}(?:검토|예정|가능성|전망|촉구|해야|요구)", headline)
+    negated = re.search(r"(?:고발|통보|기소|과징금|제재|송치|조치)(?:을|를)?\s*(?:안\s|않|없|취소|철회)", headline)
+    return bool(is_transaction_enforcement_coverage(title, snippet) and action and not uncertain and not negated)
+
+
+def is_ownership_trading_concern(title: str, snippet: str = "") -> bool:
+    """Keep a named owner's trading concern as analysis, never as a new buyout."""
+    headline = _compact(title)
+    return bool(
+        named_governance_subject(title)
+        and re.search(r"오너|대주주|최대주주|특수관계인|일가", headline)
+        and re.search(r"지분\s*(?:매집|매수|매입|취득)|선행\s*매매|내부자\s*거래|미공개\s*정보", headline)
+        and re.search(r"의혹|수상한|논란|선행\s*매매|내부자\s*거래|지분\s*(?:매입|매수).{0,4}[?？]", headline)
+    )
+
+
+def is_corporate_reorganization_explainer(title: str, snippet: str = "") -> bool:
+    """Recognize capital-return coverage tied to a specific ongoing restructuring."""
+    headline = _compact(title)
+    detail = _compact(snippet)
+    return bool(
+        named_governance_subject(title)
+        and re.search(r"주주\s*환원|자사주\s*소각|매각\s*차익.{0,20}주주", headline)
+        and not re.search(r"(?:인수|매각|합병).{0,12}(?:계약\s*체결|완료|종결|합의)", headline)
+        and re.search(r"인적\s*분할|무증자.{0,12}합병|주식\s*교환", detail)
+        and re.search(r"추진|진행|계획|합병하는|분할.{0,20}(?:하면|예정|결정)|신설회사", detail)
+    )
+
+
+def is_general_succession_guidance(title: str, snippet: str = "") -> bool:
+    """Separate tax advice from a company's evidenced ownership change."""
+    headline = _compact(title).lower()
+    detail = _compact(snippet)
+    # A tax-advice brand before a comma is not evidence that its own shares
+    # changed hands. General guidance must not pass merely on "주식 증여";
+    # retain a company's reported gift when the headline states its concrete
+    # size or completed action even if tax planning is discussed.
+    succession_guidance = re.search(
+        r"(?:절세|세무|상속세|증여세).{0,18}(?:칼럼|상담|조언|컨설팅|가이드|전략|방법)|"
+        r"(?:가업\s*승계|비상장\s*주식).{0,25}(?:골든타임|노하우|가이드|준비\s*방법|절세\s*전략)",
+        f"{headline} {detail}",
+    )
+    concrete_succession = re.search(
+        r"(?:지분|주식).{0,18}(?:\d+(?:\.\d+)?\s*%|\d[\d,.]*\s*(?:만|억)?\s*주)"
+        r".{0,12}(?:증여|상속)(?!\s*(?:시|하면|할\s*경우|하는\s*방법))|"
+        r"(?:증여|상속)\s*(?:했다|완료|결정|공시)|(?:승계|후계)\s*(?:공식화|확정|완료)",
+        headline,
+    )
+    return bool(succession_guidance and not concrete_succession)
+
+
 def is_material_governance_analysis(
     title: str,
     snippet: str = "",
@@ -3082,25 +3253,16 @@ def is_material_governance_analysis(
     source: str = "",
     url: str = "",
 ) -> bool:
-    """Admit a narrow, source-backed analysis of a current ownership structure.
-
-    Governance features are normally excluded because broad succession and
-    owner-profile articles quickly overwhelm actual transactions.  A small
-    set of specialist publications can still add useful context when the
-    headline identifies both a named subject and a concrete structural fact.
-    """
-
-    source_text = f"{source} {url}".lower()
-    trusted_domains = (
-        "thebell.co.kr",
-        "investchosun.com",
-        "dealsite.co.kr",
-        "news.bizwatch.co.kr",
-    )
-    if not any(domain in source_text for domain in trusted_domains):
-        return False
-
+    """Require a named company and concrete current structure, not a media list."""
     headline = _compact(title).lower()
+    detail = _compact(snippet)
+    structural_detail = re.search(r"주식\s*교환|인적\s*분할|물적\s*분할|분할\s*등기|투자\s*부문|(?:합병|분할)\s*비율|100%\s*자회사|(?:지분|의결권).{0,12}\d+(?:\.\d+)?\s*%", detail)
+    current_progress = re.search(r"추진|진행|거쳐|편입|합병하는|마쳐야|남은|기한|승인|현재|올해|(?:분할|합병).{0,12}(?:앞두|준비|계획|예정|작업)", detail)
+    current_structure = bool(structural_detail and current_progress)
+    if is_general_succession_guidance(title, snippet):
+        return False
+    if is_ownership_trading_concern(title, snippet) or is_corporate_reorganization_explainer(title, snippet):
+        return True
     if not any(
         term in headline
         for term in (
@@ -3119,7 +3281,7 @@ def is_material_governance_analysis(
         )
     ):
         return False
-    if any(
+    if not current_structure and any(
         term in headline
         for term in (
             "?",
@@ -3153,25 +3315,28 @@ def is_material_governance_analysis(
     ):
         return False
 
-    named_subject = bool(
-        re.match(r"^(?:\[[^\]]{2,60}\]\s*)+", title.strip())
-        or re.match(
-            r"^[\"'‘’“”]?[가-힣A-Za-z0-9&.㈜]{2,35}(?:그룹)?[,，]",
-            title.strip(),
-        )
-    )
-    if not named_subject:
+    if not named_governance_subject(title):
         return False
-
+    if re.search(r"회동|간담회|세미나|포럼|토론회|상담|교육", headline):
+        return False
+    # A current acquisition milestone remains a transaction even when the
+    # headline also mentions governance as its rationale.
+    if re.search(r"(?:인수|매각|합병).{0,12}(?:계약\s*체결|완료|종결|합의)", headline):
+        return False
     structural_patterns = (
         r"(?:사업|계열).{0,12}(?:갈랐|분리|떼어|나눴)",
         r"(?:지분|주식).{0,18}(?:그대로|정리|재배치|이전|증여|상속)",
         r"(?:선분리|선분할).{0,12}(?:후정리|지분정리)",
-        r"(?:지배|소유|지분)구조.{0,16}(?:개편|재편|변화|정리)",
         r"(?:독자노선|독자 노선).{0,18}(?:사업|계열|지분|승계)",
         r"(?:승계|계열분리).{0,18}(?:구조|단계|정리|분리)",
     )
-    return any(re.search(pattern, headline) for pattern in structural_patterns)
+    if any(re.search(pattern, headline) for pattern in structural_patterns):
+        return True
+    if not re.search(r"(?:지배|소유|지분)구조.{0,16}(?:개편|재편|변화|정리)", headline):
+        return False
+    if re.search(r"아직.{0,20}(?:확정|결정).{0,8}(?:않|없)|구체적.{0,20}(?:미정|확정되지)", detail):
+        return False
+    return current_structure
 
 
 def is_mandatory_tender_offer_legal_reform_event(title: str) -> bool:
@@ -3289,7 +3454,7 @@ def is_concrete_corporate_governance_event(
     """Recognize an executed company-level governance or succession action."""
 
     headline = _compact(title).lower()
-    if _is_broker_research_without_current_deal(headline, snippet):
+    if _is_broker_research_without_current_deal(headline, snippet) or is_general_succession_guidance(title, snippet):
         return False
     if any(
         term in headline

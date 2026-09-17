@@ -1,0 +1,1181 @@
+{
+  "source_sha256": {
+    "2026-09-17-diagnosis\\artifacts\\ma-briefing-35160355849\\archive\\2026-09-17\\collection_input.json": "7cb38086b61c516b512fe30735f6905c1c3be4c11e0b6aae638e9c2cd0c586fc",
+    "2026-09-16-diagnosis\\artifacts\\ma-briefing-35033691005\\archive\\2026-09-16\\collection_input.json": "25769db67bfdaad703315fd78e88a3f5c9044823c95c29ec3ca3d009fe7e2b81",
+    "2026-09-16-diagnosis\\artifacts\\ma-briefing-35033691005\\.delivery-receipts\\2026-09-16\\35033691005.json": "ebaea6717ab46de64277fa4c42ddcf2c4c06aa2bb628c89570de7abe8d0c15ad",
+    "2026-09-17-diagnosis/artifacts/ma-briefing-35160355849/.delivery-receipts/2026-09-17/35160355849.json": "a917795a7506fcc17884d0ebef2c1a48b98cdf5a827ba391af865718564a2582"
+  },
+  "items": [
+    {
+      "title": "대전 갤러리아타임월드 매각 추진설...회사 측 \"확정된 것 없다\"",
+      "url": "http://www.dtnews24.com/news/articleView.html?idxno=815277",
+      "source": "dtnews24.com",
+      "published_at": "2026-09-16T11:24:00+09:00",
+      "raw_snippet": "지분 매각은 타임월드가 소유한 부동산과 경영권 등을 포함하는 방식으로 실제 매각이 이뤄질 경우 소유권과 운영 주체가 함께 변경될 가능성이 있다. 다만 현재까지 구체적인 매수 주체나 매각 조건 등은 확인되지 않았다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "http://www.dtnews24.com/news/articleView.html?idxno=815277",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "교보생명, 라이프플래닛 품는다…지주 전환 속도",
+      "url": "https://www.sentv.co.kr/article/view/sentv202609160138",
+      "source": "sentv.co.kr",
+      "published_at": "2026-09-16T18:46:00+09:00",
+      "raw_snippet": "금융지주 전환을 추진하는 가운데, SBI저축은행 인수와 AXA손해보험 인수 검토에 이어 내부 사업 구조도 재편하는 모습입니다. 교보생명이 인터넷 생명보험 자회사 라이프플래닛을 흡수합병합니다. 교보생명은 지난...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "https://www.sentv.co.kr/article/view/sentv202609160138",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "'지구데이터 인텔리전스' 다비오, 증권신고서 제출…IPO 본격화",
+      "url": "https://www.edaily.co.kr/News/Read?newsId=02774886645580776&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "source": "edaily.co.kr",
+      "published_at": "2026-09-16T09:01:00+09:00",
+      "raw_snippet": "다비오는 올해 지정 전문평가기관의 기술성 평가를 통과한 데 이어 코스닥 상장예비심사 승인을 받았다. 회사는 하반기 코스닥시장 상장을 목표로 기관투자자 대상 수요예측과 일반청약 등을 진행할 예정이다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "상장예비심사",
+        "naver_link": "https://n.news.naver.com/mnews/article/018/0006370137?sid=101",
+        "query_provenance": [
+          "상장예비심사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "교보생명, 라이프플래닛 흡수합병 추진… 독립법인에서 '본사 디지털 사...",
+      "url": "https://www.ilyoseoul.co.kr/news/articleView.html?idxno=522626",
+      "source": "ilyoseoul.co.kr",
+      "published_at": "2026-09-16T13:02:00+09:00",
+      "raw_snippet": "라이프플래닛 지분 100%를 보유하고 있어 소규모 합병 방식으로 진행된다. 신주를 발행하지 않는 무증자... 위한 전략적 선택\"이라고 설명했다. 이어 라이프플래닛의 디지털 기술 활용 계획에 대해서는 \"합병 이후...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://www.ilyoseoul.co.kr/news/articleView.html?idxno=522626",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 거린에너지 216MW 태양광에 지분 투자…AI 데이터센터 전력 확보...",
+      "url": "https://www.dailian.co.kr/news/view/1691058/?sc=Naver",
+      "source": "dailian.co.kr",
+      "published_at": "2026-09-16T10:28:00+09:00",
+      "raw_snippet": "프로젝트에 지분 투자와 장기 전력구매계약(PPA)을 함께 추진한다. 발전 사업에 직접 투자하면서... PPA와 전략적 투자를 통해 데이터센터의 재생에너지 전환 기반을 강화하겠다\"고 말했다. 네이버는 2020년 '2040 Carbon...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://n.news.naver.com/mnews/article/119/0003133266?sid=105",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 216㎿ 규모 거린에너지 태양광 사업 지분 투자",
+      "url": "http://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202609160274&t=NN",
+      "source": "wowtv.co.kr",
+      "published_at": "2026-09-16T09:59:00+09:00",
+      "raw_snippet": "네이버는 장기적 전력구매계약과 프로젝트 지분 투자를 함께 추진하며 재생에너지 확보 포트폴리오를 다변화할 방침이다. 채선주 네이버 전략사업대표는 \"네이버는 장기 PPA와 전략적 투자를 통해 데이터센터의...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://n.news.naver.com/mnews/article/215/0001266131?sid=105",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네오오토 - 정정신고서제출요구( 2026.09.07. 제출 증권신고서(주식의포괄적교환ㆍ이전) )",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260916100004",
+      "source": "OpenDART",
+      "published_at": "2026-09-16T23:59:59+09:00",
+      "raw_snippet": "정정신고서제출요구( 2026.09.07. 제출 증권신고서(주식의포괄적교환ㆍ이전) )",
+      "origin": "dart",
+      "metadata": {
+        "corp_code": "00876865",
+        "receipt_no": "20260916100004",
+        "dart_report_family": "신고서제출요구2026.09.07.제출증권신고서주식의포괄적교환이전",
+        "dart_is_correction": true,
+        "dart_correction_kind": "정정",
+        "stock_code": "212560",
+        "entity_refs": [
+          {
+            "entity_id": "dart:00876865",
+            "name": "네오오토",
+            "kind": "company",
+            "role": "issuer",
+            "identifiers": {
+              "dart_corp_code": "00876865",
+              "stock_code": "212560"
+            }
+          }
+        ],
+        "dart_event_family_keys": [
+          "dart:family:00876865:신고서제출요구2026.09.07.제출증권신고서주식의포괄적교환이전"
+        ]
+      }
+    },
+    {
+      "title": "원텍 - 타법인주식및출자증권취득결정",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260916900255",
+      "source": "OpenDART",
+      "published_at": "2026-09-16T23:59:59+09:00",
+      "raw_snippet": "타법인주식및출자증권취득결정              ",
+      "origin": "dart",
+      "metadata": {
+        "corp_code": "01407909",
+        "receipt_no": "20260916900255",
+        "dart_report_family": "타법인주식및출자증권취득결정",
+        "dart_is_correction": false,
+        "stock_code": "336570",
+        "entity_refs": [
+          {
+            "entity_id": "dart:01407909",
+            "name": "원텍",
+            "kind": "company",
+            "role": "issuer",
+            "identifiers": {
+              "dart_corp_code": "01407909",
+              "stock_code": "336570"
+            }
+          }
+        ],
+        "transaction_type": "acquisition",
+        "transaction_parties": [
+          "원텍",
+          "원메디코"
+        ],
+        "transaction_party_roles": {
+          "target": [
+            "원메디코"
+          ]
+        },
+        "transaction_value": "13,274,278,596",
+        "transaction_material_fields": {
+          "share_count": "40,038",
+          "transaction_amount": "13,274,278,596",
+          "holding_ratio": "39.03",
+          "closing_date": "2026-09-18",
+          "target": "원메디코",
+          "parties": [
+            "원텍",
+            "원메디코"
+          ]
+        },
+        "companies": [
+          "원텍",
+          "원메디코"
+        ],
+        "dart_detail_status": "ok",
+        "dart_event_family_keys": [
+          "dart:receipt:01407909:20260916900255",
+          "dart:deal:01407909:타법인주식및출자증권취득결정:244535c953908f4f",
+          "dart:family:01407909:타법인주식및출자증권취득결정"
+        ]
+      }
+    },
+    {
+      "title": "그래피, 레이 경영권 인수 완료",
+      "url": "https://www.newspim.com/news/view/20260916000724",
+      "source": "newspim.com",
+      "published_at": "2026-09-16T14:09:00+09:00",
+      "raw_snippet": "세계 최초 다이렉트 3D 프린팅 기반 형상기억 교정장치(SMA)를 상용화한 그래피가 디지털 덴탈 솔루션 전문기업 레이의 경영권 인수를 완료했다고 16일 밝혔다. 그래피는 레이홀딩스와 이상철 대표가 보유한 주식 총...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://www.newspim.com/news/view/20260916000724",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "그래피, 레이 경영권 인수 완료",
+      "url": "https://www.newspim.com/news/view/20260916000724",
+      "source": "newspim.com",
+      "published_at": "2026-09-16T14:09:00+09:00",
+      "raw_snippet": "세계 최초 다이렉트 3D 프린팅 기반 형상기억 교정장치(SMA)를 상용화한 그래피가 디지털 덴탈 솔루션 전문기업 레이의 경영권 인수를 완료했다고 16일 밝혔다. 그래피는 레이홀딩스와 이상철 대표가 보유한 주식 총...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 인수 완료",
+        "naver_link": "https://www.newspim.com/news/view/20260916000724",
+        "query_provenance": [
+          "경영권 인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "상상인저축은행 매각 '안갯속'···'승인신청 철회' KBI \"협의 지속\"",
+      "url": "https://www.seoulfn.com/news/articleView.html?idxno=638043",
+      "source": "seoulfn.com",
+      "published_at": "2026-09-16T09:57:00+09:00",
+      "raw_snippet": "상상인그룹은 금융당국의 주식처분명령에 따라 매각을 추진해왔다. KBI그룹과의 거래가 최종 무산되면 새로운 인수자를 물색해야 하는 만큼, 이번 협의 결과가 매각 일정의 분수령이 될 전망이다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 무산",
+        "naver_link": "https://www.seoulfn.com/news/articleView.html?idxno=638043",
+        "query_provenance": [
+          "매각 무산"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "교보생명, 라이프플래닛 흡수합병…디지털 보험 역량 결집",
+      "url": "http://www.sisacast.kr/news/articleView.html?idxno=100173",
+      "source": "sisacast.kr",
+      "published_at": "2026-09-16T18:28:00+09:00",
+      "raw_snippet": "보험 회계·건전성 제도의 변화도 합병 결정에 영향을 미쳤다. 교보생명은 새 국제회계기준(IFRS17)과 신지급여력제도(K-ICS) 도입 이후 단기·소액·저축성보험 중심의 디지털 생보사가 독자적으로 보험계약서비스마진(CSM)...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "합병 결정",
+        "naver_link": "http://www.sisacast.kr/news/articleView.html?idxno=100173",
+        "query_provenance": [
+          "합병 결정"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "교보생명, 라이프플래닛 품는다…지주 전환 속도",
+      "url": "https://www.sentv.co.kr/article/view/sentv202609160138",
+      "source": "sentv.co.kr",
+      "published_at": "2026-09-16T18:46:00+09:00",
+      "raw_snippet": "금융지주 전환을 추진하는 가운데, SBI저축은행 인수와 AXA손해보험 인수 검토에 이어 내부 사업 구조도 재편하는 모습입니다. 교보생명이 인터넷 생명보험 자회사 라이프플래닛을 흡수합병합니다. 교보생명은 지난...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "합병 검토",
+        "naver_link": "https://www.sentv.co.kr/article/view/sentv202609160138",
+        "query_provenance": [
+          "합병 검토"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "그래피, 491억에 레이 품었다…지분 26% 확보해 경영권 인수",
+      "url": "https://www.edaily.co.kr/News/Read?newsId=05654726645580448&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "source": "edaily.co.kr",
+      "published_at": "2026-09-15T20:59:00+09:00",
+      "raw_snippet": "그래피(318060)는 오는 16일 잔여 지분 인수까지 마치면 레이 지분 26.14%를 보유하게 된다. 레이는 15일 저녁 최대주주가 이상철 외 14인에서 그래피 외 8인으로 변경됐다고 장 마감 후 공시했다. 변경 후 최대주주 측...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/018/0006369989?sid=101",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "그래피, 491억에 레이 품었다…지분 26% 확보해 경영권 인수",
+      "url": "https://www.edaily.co.kr/News/Read?newsId=05654726645580448&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "source": "edaily.co.kr",
+      "published_at": "2026-09-15T20:59:00+09:00",
+      "raw_snippet": "그래피의 레이 인수 절차는 지난 9일 최대주주 변경을 수반하는 주식양수도 계약 체결 공시 이후 본격화됐다. 15일 1차 거래로 최대주주 변경이 실제 완료됐고, 16일 2차 지분 인수와 이사회 개편이 예정돼 있어...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/018/0006369989?sid=101",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "그래피, 491억에 레이 품었다…지분 26% 확보해 경영권 인수",
+      "url": "https://www.edaily.co.kr/News/Read?newsId=05654726645580448&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "source": "edaily.co.kr",
+      "published_at": "2026-09-15T20:59:00+09:00",
+      "raw_snippet": "2차 거래 대상 주식은 레이홀딩스가 2024년 2월 교환사채(EB)를 발행하면서 한국예탁결제원에 예탁했던 물량이다. 레이홀딩스는 15일 사채권자들에게 이를 상환해 해당 주식을 돌려받은 뒤 16일 그래피에 양도할...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식교환",
+        "naver_link": "https://n.news.naver.com/mnews/article/018/0006369989?sid=101",
+        "query_provenance": [
+          "주식교환"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "한화갤러리아, 타임월드 지분 매각 검토설…\"정해진 바 없다\"",
+      "url": "http://www.newsprime.co.kr/news/article.html?no=747792",
+      "source": "newsprime.co.kr",
+      "published_at": "2026-09-15T15:16:00+09:00",
+      "raw_snippet": "지분 매각이 이뤄진다면 부동산뿐 아니라 경영권에도 변화가 생길 수 있는 구조다. 타임월드점은 1997년 동양백화점으로 문을 열었다. 2000년 한화갤러리아의 전신인 한화유통이 인수한 뒤 갤러리아 타임월드로 이름을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "http://www.newsprime.co.kr/news/article.html?no=747792",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "그래피, 491억에 레이 품었다…지분 26% 확보해 경영권 인수",
+      "url": "https://www.edaily.co.kr/News/Read?newsId=05654726645580448&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "source": "edaily.co.kr",
+      "published_at": "2026-09-15T20:59:00+09:00",
+      "raw_snippet": "그래피의 레이 인수 절차는 지난 9일 최대주주 변경을 수반하는 주식양수도 계약 체결 공시 이후 본격화됐다. 15일 1차 거래로 최대주주 변경이 실제 완료됐고, 16일 2차 지분 인수와 이사회 개편이 예정돼 있어...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/018/0006369989?sid=101",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "교보생명보험 - 주요사항보고서(회사합병결정)",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915000423",
+      "source": "OpenDART",
+      "published_at": "2026-09-15T23:59:59+09:00",
+      "raw_snippet": "주요사항보고서(회사합병결정)",
+      "origin": "dart",
+      "metadata": {
+        "corp_code": "00112882",
+        "receipt_no": "20260915000423",
+        "dart_report_family": "주요사항보고서회사합병결정",
+        "dart_is_correction": false,
+        "entity_refs": [
+          {
+            "entity_id": "dart:00112882",
+            "name": "교보생명보험",
+            "kind": "company",
+            "role": "issuer",
+            "identifiers": {
+              "dart_corp_code": "00112882"
+            }
+          }
+        ],
+        "transaction_type": "merger",
+        "transaction_parties": [
+          "교보생명보험",
+          "교보라이프플래닛생명보험"
+        ],
+        "transaction_party_roles": {
+          "surviving_company": [
+            "교보생명보험"
+          ],
+          "dissolving_company": [
+            "교보라이프플래닛생명보험"
+          ]
+        },
+        "transaction_material_fields": {
+          "effective_date": "2027년 04월 01일",
+          "share_count": "취득원가(백만원)",
+          "holding_ratio": "취득원가(백만원)",
+          "parties": [
+            "교보생명보험",
+            "교보라이프플래닛생명보험"
+          ]
+        },
+        "companies": [
+          "교보생명보험",
+          "교보라이프플래닛생명보험"
+        ],
+        "dart_detail_status": "ok",
+        "dart_event_family_keys": [
+          "dart:receipt:00112882:20260915000423",
+          "dart:deal:00112882:주요사항보고서회사합병결정:ed3ade2b56892c18",
+          "dart:family:00112882:주요사항보고서회사합병결정"
+        ]
+      }
+    },
+    {
+      "title": "원텍 - 타법인주식및출자증권취득결정",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915900482",
+      "source": "OpenDART",
+      "published_at": "2026-09-15T23:59:59+09:00",
+      "raw_snippet": "타법인주식및출자증권취득결정              ",
+      "origin": "dart",
+      "metadata": {
+        "corp_code": "01407909",
+        "receipt_no": "20260915900482",
+        "dart_report_family": "타법인주식및출자증권취득결정",
+        "dart_is_correction": false,
+        "stock_code": "336570",
+        "entity_refs": [
+          {
+            "entity_id": "dart:01407909",
+            "name": "원텍",
+            "kind": "company",
+            "role": "issuer",
+            "identifiers": {
+              "dart_corp_code": "01407909",
+              "stock_code": "336570"
+            }
+          }
+        ],
+        "transaction_type": "acquisition",
+        "transaction_parties": [
+          "원텍"
+        ],
+        "transaction_value": "10,808,701,410",
+        "transaction_material_fields": {
+          "share_count": "11,689",
+          "transaction_amount": "10,808,701,410",
+          "holding_ratio": "7.79",
+          "closing_date": "2026-06-11",
+          "parties": [
+            "원텍"
+          ]
+        },
+        "companies": [
+          "원텍"
+        ],
+        "dart_detail_status": "ok",
+        "dart_event_family_keys": [
+          "dart:receipt:01407909:20260915900482",
+          "dart:deal:01407909:타법인주식및출자증권취득결정:bde530391d36f29b",
+          "dart:family:01407909:타법인주식및출자증권취득결정"
+        ]
+      }
+    },
+    {
+      "title": "그래피, 491억에 레이 품었다…지분 26% 확보해 경영권 인수",
+      "url": "https://www.edaily.co.kr/News/Read?newsId=05654726645580448&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "source": "edaily.co.kr",
+      "published_at": "2026-09-15T20:59:00+09:00",
+      "raw_snippet": "그래피의 레이 인수 절차는 지난 9일 최대주주 변경을 수반하는 주식양수도 계약 체결 공시 이후 본격화됐다. 15일 1차 거래로 최대주주 변경이 실제 완료됐고, 16일 2차 지분 인수와 이사회 개편이 예정돼 있어...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/018/0006369989?sid=101",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "그래피, 491억에 레이 품었다…지분 26% 확보해 경영권 인수",
+      "url": "https://www.edaily.co.kr/News/Read?newsId=05654726645580448&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "source": "edaily.co.kr",
+      "published_at": "2026-09-15T20:59:00+09:00",
+      "raw_snippet": "변경을 수반하는 주식양수도 계약 체결 공시 이후 본격화됐다. 15일 1차 거래로 최대주주 변경이 실제 완료됐고, 16일 2차 지분 인수와 이사회 개편이 예정돼 있어 경영권 이전 절차가 마무리 단계에 들어갔다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://n.news.naver.com/mnews/article/018/0006369989?sid=101",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "그래피, 491억에 레이 품었다…지분 26% 확보해 경영권 인수",
+      "url": "https://www.edaily.co.kr/News/Read?newsId=05654726645580448&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "source": "edaily.co.kr",
+      "published_at": "2026-09-15T20:59:00+09:00",
+      "raw_snippet": "변경을 수반하는 주식양수도 계약 체결 공시 이후 본격화됐다. 15일 1차 거래로 최대주주 변경이 실제 완료됐고, 16일 2차 지분 인수와 이사회 개편이 예정돼 있어 경영권 이전 절차가 마무리 단계에 들어갔다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 인수 완료",
+        "naver_link": "https://n.news.naver.com/mnews/article/018/0006369989?sid=101",
+        "query_provenance": [
+          "경영권 인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "그래피, 491억에 레이 품었다…지분 26% 확보해 경영권 인수",
+      "url": "https://www.edaily.co.kr/News/Read?newsId=05654726645580448&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "source": "edaily.co.kr",
+      "published_at": "2026-09-15T20:59:00+09:00",
+      "raw_snippet": "분야에서 사업 접점이 있다. 이번 지분 인수는 그래피가 레이의 최대주주에 올라 경영에 직접 참여하는 구조다. 그래피의 레이 인수 절차는 지난 9일 최대주주 변경을 수반하는 주식양수도 계약 체결 공시 이후...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/018/0006369989?sid=101",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    }
+  ],
+  "history_before": {
+    "event:ownership-transfer:갤러리아타임월드": {
+      "facts": [
+        "party:한화갤러리아",
+        "status:observed"
+      ],
+      "observed_url_hashes": [
+        "1c1c3b3403d0654231428fdbe29032c54688a3534bb53039b9113cd116b82b36",
+        "2b8949f88d5876f0fc669729e05c203df200f61c0169297f8e73a4c3c31defb3",
+        "40784815a3c88d806b4e2716c89883df2adca1331a18f8fc8858ddf8acde4804",
+        "5357d4d5abf5753f2b89ee6353d2c43893d8de94058faf592d7c7bb0b28c8076",
+        "6ac246edcee3f9c156908ac0a0c1b4a7a16e1881d98bf2fce2a440228339234a",
+        "840a79aaee6e6b050d131394d2819786affcc76cda524377c1504c3f2bcd6678",
+        "96b6f89495b9398004ee3269d8772e49b2ed49cdb5c4717985164c0cddd0faa7",
+        "e0e5b8ad667c79c648f91f5ba7b4f1fab877117a92d0ba606497958e6dc6aed8"
+      ],
+      "observed_family_keys": [],
+      "observed_facts": [
+        "party:한화갤러리아",
+        "stage:ongoing"
+      ],
+      "observed_event_aliases": [],
+      "facts_schema_version": 4,
+      "first_seen": "2026-09-15T08:13:11.324689+09:00",
+      "last_seen": "2026-09-16T08:13:39.098744+09:00",
+      "last_sent": "2026-09-16T08:13:39.098744+09:00",
+      "last_sent_status": "updated",
+      "delivery_disposition": "delivered",
+      "observed_fingerprints": [
+        "06737810bbb24c72bd544efd130b5ec5c2b1c58dc3dbbb96e4ae6f5208ed3a91",
+        "7238eaf3a9cd15aed1edbd7d1aaf4bd567cdc6057687c54b975256ed34369a09",
+        "92b78d27752012ae56d31ffe2d6793de2502d83b62b9ebfd4405599ea99edfba",
+        "94a4f249eee95d11656369d89afb9b59de1d745fd4c55d80adb01815f09e6b45",
+        "95f88c38df9d39579ce05d57f8a6d922fac042a02ab95f86f20528c4e164131c",
+        "9f71582688dfe8b8f03604ff792ab006b79b3c6df91ac1ac02d9b3606024cfe9",
+        "a281df245be3d6884f3ce30d3aa43016175751856d5df49b7584e9f7b2948359",
+        "eae7e17fbd2ae7b5a7f505aebee4a8a3131847a4860e04323a6b2b0fc4a97d4b"
+      ]
+    },
+    "event:deal:교보라이프플래닛생명보험|교보생명보험|merger": {
+      "facts": [
+        "filing:merger-decision",
+        "party:교보라이프플래닛생명보험",
+        "party:교보생명보험"
+      ],
+      "observed_facts": [
+        "deal-field:effective-date:2c94fe5e03b847563762",
+        "deal-field:holding-ratio:8c1350df7cbfee980e0c",
+        "deal-field:share-count:8c1350df7cbfee980e0c",
+        "filing:merger-decision",
+        "party:교보라이프플래닛생명보험",
+        "party:교보생명보험",
+        "stage:confirmed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-09-16T08:13:39.098744+09:00",
+      "last_seen": "2026-09-16T08:13:39.098744+09:00",
+      "observed_url_hashes": [
+        "ba5c95c01640351288911be8cb4b0a0fe1824eda8a476482762000c87515a87f"
+      ],
+      "observed_family_keys": [
+        "dart:deal:00112882:주요사항보고서회사합병결정:ed3ade2b56892c18",
+        "dart:family:00112882:주요사항보고서회사합병결정",
+        "dart:receipt:00112882:20260915000423"
+      ],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "8757341db7b702c7cb9f31c40ed52424a995885d41c270dea9c19099a24f95cb"
+      ],
+      "last_sent": "2026-09-16T08:13:39.098744+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:deal:그래피|레이|acquisition": {
+      "facts": [
+        "condition:control-transfer",
+        "control:control_transfer",
+        "deal-field:closing-date:b1a48acb297f804bfcd7",
+        "deal-field:contract-date:4d103f0f7e71848dfade",
+        "deal-field:holding-ratio:3228c0dd944c6456351a",
+        "deal-field:holding-ratio:693ff421717a09f61bb0",
+        "deal-field:share-count:3f071c0bfe876bfb402b",
+        "deal-field:share-count:8cf5d81f06a78634bd7d",
+        "deal-field:share-count:beb91e0843ffaefd7632",
+        "deal-field:transaction-amount:8c6a611cc6ad7e9373fe",
+        "deal-field:transaction-amount:a73e02ddefe83d8c923c",
+        "filing:share-acquisition",
+        "filing:share-transfer-contract",
+        "party:그래피",
+        "party:레이",
+        "party:양도주식수",
+        "party:이상철외1인",
+        "price:491억원",
+        "price:492억원",
+        "stage:confirmed",
+        "stage:ongoing",
+        "status:completed",
+        "status:contract"
+      ],
+      "observed_url_hashes": [
+        "0950b781d2d5c6bb8126b7f04b04146911f3829dc612fabcb1be6b9d8f7cffbf",
+        "43b9c79860a7c0229147fd4b3c519e1189a2a1b189b0cefe94182ecbd3de5aa2",
+        "656b7300a8af7ea1e3b2e9aa809b6a2154123a1ef67123db6d0bc7fdc6c501d4",
+        "9f2ea1c37057314e435ace5ec7f5dbec85d20aaff8ad5fe78721eca00c0fd08f",
+        "b2254277ba5d27afa85af2a1a0288e45b3901ad913547fc7796a340571c3fc6e",
+        "cdffa319c6dbc32f86d5bc98e309040f800f0248be4b1de821db3629831913c7",
+        "de95ad9d13aeb1d7cd04094a7248715a9a336c581e026e0029c0e90522f252bf"
+      ],
+      "observed_family_keys": [
+        "dart:deal:00828761:최대주주변경을수반하는주식양수도계약체결:58ecc53e481ebfcb",
+        "dart:deal:01565054:주요사항보고서타법인주식및출자증권양수결정:3aa58e1f4abdae98",
+        "dart:family:00828761:최대주주변경을수반하는주식양수도계약체결",
+        "dart:family:01565054:주요사항보고서타법인주식및출자증권양수결정",
+        "dart:receipt:00828761:20260810900896",
+        "dart:receipt:01565054:20260810000702"
+      ],
+      "observed_facts": [
+        "condition:control-transfer",
+        "control:control_transfer",
+        "deal-field:contract-date:4d103f0f7e71848dfade",
+        "deal-field:holding-ratio:693ff421717a09f61bb0",
+        "deal-field:ownership-relationship:560be1d493a3507f316f",
+        "deal-field:share-count:8cf5d81f06a78634bd7d",
+        "deal-field:transaction-amount:a73e02ddefe83d8c923c",
+        "filing:share-transfer-contract",
+        "party:그래피",
+        "party:레이",
+        "party:이상철외1인",
+        "price:491억원",
+        "stage:confirmed",
+        "stake-ratio:26",
+        "status:completed",
+        "status:contract"
+      ],
+      "observed_event_aliases": [],
+      "facts_schema_version": 4,
+      "first_seen": "2026-08-11T08:06:43.594195+09:00",
+      "last_seen": "2026-09-16T08:13:39.098744+09:00",
+      "last_sent": "2026-09-16T08:13:39.098744+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered",
+      "observed_fingerprints": [
+        "426569f0f81dc238a7be81a912e44ba6c926ee8b9c8ab809b02a569b7a6bcac4",
+        "5f7e902a4882063c22ca1b4ba340ef8fac9df97acb257241e697b5c9cdabaa32",
+        "b6024fcc8a112b1851a384bd2e1d366532d718a30fad9b66087b71debfbd6ec8",
+        "c50444b7486bc3685f7946d6194b2bde10fce10c1b81f1d4602b4a2b249b0ed3",
+        "cc64448d4f5a9c5ac08543f647552720636531583df6a05a0d08418c6cc457b8",
+        "dd5b9c30c25079b1a796fa7c3db1ad2b378ba7203e6a644e1772919a74e2ca34",
+        "ddb95e59bf1c97821b5449590a512c28b5fee030e4e6addf88d8e9c6aff06699"
+      ],
+      "reviewed_comparison_excluded_facts": [
+        "status:completed"
+      ],
+      "reviewed_comparison_facts": [
+        "stage:ongoing",
+        "status:partial-completed"
+      ],
+      "reviewed_history_aliases": [
+        "event:ownership-transfer:레이"
+      ]
+    },
+    "event:article:e2d483fbbbeb1b9098a7626e": {
+      "facts": [
+        "filing:share-acquisition",
+        "party:원텍"
+      ],
+      "observed_facts": [
+        "deal-field:closing-date:483c9f23f17a5c68df23",
+        "deal-field:holding-ratio:06cd042f3f5e20e9893f",
+        "deal-field:share-count:e909fff8f835bfdac13e",
+        "deal-field:transaction-amount:561cf17f337c4848e2f5",
+        "deal-field:transaction-value:561cf17f337c4848e2f5",
+        "filing:share-acquisition",
+        "party:원텍",
+        "stage:confirmed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-09-16T08:13:39.098744+09:00",
+      "last_seen": "2026-09-16T08:13:39.098744+09:00",
+      "observed_url_hashes": [
+        "1aba6f0e68852ed2c063007a27e568d9d25e1af309025b7f70bb3a34633c725b"
+      ],
+      "observed_family_keys": [
+        "dart:deal:01407909:타법인주식및출자증권취득결정:bde530391d36f29b",
+        "dart:family:01407909:타법인주식및출자증권취득결정",
+        "dart:receipt:01407909:20260915900482"
+      ],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "0431b6e7a6edb2bf8ca49ef37e6cbd30fa5abb00bd048be70e7e4dd0e5f6d5e4"
+      ],
+      "last_sent": "2026-09-16T08:13:39.098744+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    }
+  },
+  "delivery_receipt": {
+    "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+    "schema_version": 1,
+    "receipt_id": "telegram:2026-09-16:35033691005",
+    "status": "delivered",
+    "provenance": "live_telegram_api",
+    "channel": "telegram",
+    "briefing_date": "2026-09-16",
+    "generated_at": "2026-09-15T23:13:01.136242+00:00",
+    "sent_at": "2026-09-15T23:13:38+00:00",
+    "repository": "wizardcpa/korea-mna-briefing",
+    "workflow_run": {
+      "run_id": "35033691005",
+      "run_attempt": "1",
+      "workflow": "Daily Korean M&A Briefing",
+      "event": "workflow_dispatch",
+      "source_sha": "d5eb1be9b944bdaea4947a26ce6538937bcdf043",
+      "ref_name": "main",
+      "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/35033691005"
+    },
+    "artifact": {
+      "name": "ma-briefing-35033691005",
+      "telegram_path": "2026-09-16/telegram.txt",
+      "briefing_json_path": "2026-09-16/briefing.json"
+    },
+    "source_message": {
+      "sha256": "ca29c2a2c9c915b66a25bd33e11cb525d9a1d23503ca2250daeeacbebc7154c8",
+      "utf8_bytes": 4271,
+      "visible_utf16_length": 985
+    },
+    "briefing": {
+      "card_count": 20,
+      "event_ids": [
+        "event:ownership-transfer:굿리치",
+        "event:ownership-transfer:케이뱅크",
+        "event:ownership-transfer:삼성전자",
+        "event:ownership-transfer:동아지질",
+        "event:ownership-transfer:갤러리아타임월드",
+        "event:deal:그래피|확보해|acquisition",
+        "event:ownership-transfer:거래업체",
+        "event:ownership-transfer:오르자",
+        "event:ownership-transfer:딜러",
+        "event:ownership-transfer:레오팔레스21",
+        "event:deal:mbk파트너스|임대주택업체|acquisition",
+        "event:deal:금호에이치티|화일약품|acquisition",
+        "event:deal:교보라이프플래닛생명보험|교보생명보험|merger",
+        "event:article:e2d483fbbbeb1b9098a7626e",
+        "event:deal:제주항공|퍼시픽제3호일반사모부동산투자유|acquisition",
+        "event:deal:오성첨단소재주외1인|화일약품|acquisition",
+        "event:funding:삼성전자:round:series-a",
+        "event:capital-market:동원파츠:ipo",
+        "event:funding:코로로직:round:seed",
+        "event:governance:털고:succession:홍명하"
+      ],
+      "delivered_event_facts": {
+        "event:ownership-transfer:굿리치": [
+          "party:jc파트너스",
+          "stage:confirmed",
+          "status:completed"
+        ],
+        "event:ownership-transfer:케이뱅크": [
+          "party:우리은행"
+        ],
+        "event:ownership-transfer:삼성전자": [
+          "price:3조원"
+        ],
+        "event:ownership-transfer:동아지질": [
+          "status:observed"
+        ],
+        "event:ownership-transfer:갤러리아타임월드": [
+          "party:한화갤러리아"
+        ],
+        "event:deal:그래피|확보해|acquisition": [
+          "control:control_transfer",
+          "price:491억원",
+          "stage:confirmed",
+          "status:completed"
+        ],
+        "event:ownership-transfer:거래업체": [
+          "party:스택btc",
+          "price:1600만달러"
+        ],
+        "event:ownership-transfer:오르자": [
+          "party:도시바"
+        ],
+        "event:ownership-transfer:딜러": [
+          "party:스택btc"
+        ],
+        "event:ownership-transfer:레오팔레스21": [
+          "party:mbk",
+          "price:2.3조원",
+          "status:tender-offer"
+        ],
+        "event:deal:mbk파트너스|임대주택업체|acquisition": [
+          "price:3조원"
+        ],
+        "event:deal:금호에이치티|화일약품|acquisition": [
+          "filing:share-disposal",
+          "party:금호에이치티",
+          "party:화일약품"
+        ],
+        "event:deal:교보라이프플래닛생명보험|교보생명보험|merger": [
+          "filing:merger-decision",
+          "party:교보라이프플래닛생명보험",
+          "party:교보생명보험"
+        ],
+        "event:article:e2d483fbbbeb1b9098a7626e": [
+          "filing:share-acquisition",
+          "party:원텍"
+        ],
+        "event:deal:제주항공|퍼시픽제3호일반사모부동산투자유|acquisition": [
+          "filing:share-disposal",
+          "party:제주항공"
+        ],
+        "event:deal:오성첨단소재주외1인|화일약품|acquisition": [
+          "control:control_transfer",
+          "filing:share-transfer-contract",
+          "party:화일약품",
+          "stage:confirmed",
+          "status:contract"
+        ],
+        "event:funding:삼성전자:round:series-a": [
+          "round:series-a",
+          "status:observed"
+        ],
+        "event:capital-market:동원파츠:ipo": [
+          "status:ipo-approved"
+        ],
+        "event:funding:코로로직:round:seed": [
+          "round:seed"
+        ],
+        "event:governance:털고:succession:홍명하": [
+          "status:observed"
+        ]
+      }
+    },
+    "delivery": {
+      "message_count": 1,
+      "message_id_capture": "captured",
+      "messages": [
+        {
+          "sequence": 1,
+          "telegram_message_id": 166,
+          "telegram_sent_at": "2026-09-15T23:13:38+00:00",
+          "sha256": "ca29c2a2c9c915b66a25bd33e11cb525d9a1d23503ca2250daeeacbebc7154c8",
+          "utf8_bytes": 4271,
+          "visible_utf16_length": 985,
+          "text": "M&amp;A 브리핑 · 2026.09.16 08:10 기준\n\n<b>[M&amp;A·기업재편]</b>\n1. <a href=\"https://www.hankyung.com/article/202609156723r\">JC파트너스, 굿리치 지분 매각 완료… 4년 반 만에 엑시트</a>\n- 거래 종결\n\n2. <a href=\"https://news.einfomax.co.kr/news/articleView.html?idxno=4434858\">우리은행, 케이뱅크 지분 매각시 기업대출 1.3조 여력…처분 시기는</a>\n\n3. <a href=\"https://www.safetimes.co.kr/news/articleView.html?idxno=245717\">삼성전자 주주환원의 역설 … 금융계열사 3조 지분 매각</a>\n\n4. <a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202609150846041920105036\">'40년 인연' GS건설, 동아지질 인수 추진</a>\n- 유사 보도 1건 | <a href=\"https://www.mk.co.kr/article/12153507\">기사 1</a>\n\n5. <a href=\"http://www.newsprime.co.kr/news/article.html?no=747792\">한화갤러리아, 타임월드 지분 매각 검토설…\"정해진 바 없다\"</a>\n\n6. <a href=\"https://www.edaily.co.kr/News/Read?newsId=05654726645580448&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">그래피, 491억에 레이 품었다…지분 26% 확보해 경영권 인수</a>\n- 거래 종결\n\n7. <a href=\"https://www.tokenpost.kr/news/breaking/408277\">스택BTC, 최대 1600만달러에 금 거래업체 인수 추진</a>\n\n8. <a href=\"https://www.sedaily.com/article/20091324?ref=naver\">도시바, 키옥시아 주가 오르자 지분 일부 매각…3.6조 원 확보</a>\n\n9. <a href=\"https://www.tokenpost.kr/news/breaking/408444\">스택 BTC, 최대 1200만 파운드에 귀금속 딜러 인수 추진</a>\n\n10. <a href=\"https://www.sedaily.com/article/20091116?ref=naver\">MBK, 日 레오팔레스21 공개매수 참여…최대 2.3조 규모[시그널]</a>\n- 유사 보도 5건 | <a href=\"https://www.yna.co.kr/view/AKR20260915094000008?input=1195m\">기사 1</a> · <a href=\"https://view.asiae.co.kr/article/2026091518072902921\">기사 2</a> · <a href=\"https://biz.sbs.co.kr/article_hub/20000334730?division=NAVER\">기사 3</a>\n\n11. <a href=\"https://www.sisajournal.com/news/articleView.html?idxno=387272\">MBK, 잇단 日 기업 쇼핑…3조원대 임대주택업체 인수 나서</a>\n\n<b>[스타트업·IPO]</b>\n1. <a href=\"https://thetracker.co.kr/View.aspx?No=4228896\">삼성전자 투자 유치…투자 규모 확인 필요</a>\n- 시리즈 A\n- 유사 보도 1건 | <a href=\"https://www.tokenpost.kr/news/breaking/408318\">기사 1</a>\n\n2. <a href=\"https://www.newsis.com/view/NISX20260915_0003789457\">동원파츠, 코스닥 상장예비심사 승인</a>\n- 유사 보도 2건 | <a href=\"https://www.newspim.com/news/view/20260915000207\">기사 1</a> · <a href=\"https://www.edaily.co.kr/News/Read?newsId=02630566645580448&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">기사 2</a>\n\n3. <a href=\"https://www.mt.co.kr/future/2026/09/15/2026091509312712849\">심혈관 시술 방사선 노출 AI로 줄인다…코로로직, 시드 투자유치</a>\n\n추가 3건은 분량 제한으로 전체 후보 목록에 보관했습니다.\n\n<b>[지배구조·승계·제도]</b>\n1. <a href=\"https://www.bloter.net/news/articleView.html?idxno=673667\">[어바웃 G] 클리오 오너 2세 홍명하, 증여세 털고 지분 확대</a>\n\n<b>[주요 공시]</b>\n1. <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915800672\">금호에이치티 - 타법인주식및출자증권처분결정</a>\n- 관련 회사: 화일약품\n\n2. <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915000423\">교보생명보험 - 주요사항보고서(회사합병결정)</a>\n- 관련 회사: 교보라이프플래닛생명보험\n\n3. <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915900482\">원텍 - 타법인주식및출자증권취득결정</a>\n\n4. <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915800786\">제주항공 - 타법인주식및출자증권처분결정</a>\n\n5. <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915900712\">화일약품 - 최대주주변경을수반하는주식양수도계약체결</a>\n\n추가 2건은 분량 제한으로 전체 후보 목록에 보관했습니다.\n"
+        }
+      ]
+    },
+    "destination": "@mna_news_daily"
+  },
+  "subsequent_delivery_receipt": {
+    "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+    "schema_version": 1,
+    "receipt_id": "telegram:2026-09-17:35160355849",
+    "status": "delivered",
+    "provenance": "live_telegram_api",
+    "channel": "telegram",
+    "briefing_date": "2026-09-17",
+    "generated_at": "2026-09-16T23:13:00.826521+00:00",
+    "sent_at": "2026-09-16T23:14:00+00:00",
+    "repository": "wizardcpa/korea-mna-briefing",
+    "workflow_run": {
+      "run_id": "35160355849",
+      "run_attempt": "1",
+      "workflow": "Daily Korean M&A Briefing",
+      "event": "workflow_dispatch",
+      "source_sha": "ebaad250bc84fe76e93bfd4165db6dd16ea12c0e",
+      "ref_name": "main",
+      "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/35160355849"
+    },
+    "artifact": {
+      "name": "ma-briefing-35160355849",
+      "telegram_path": "2026-09-17/telegram.txt",
+      "briefing_json_path": "2026-09-17/briefing.json"
+    },
+    "source_message": {
+      "sha256": "f16f96fa87baaf19d1c3a807aa52099c1e4b51c6c65b8d2aae5375f79700674e",
+      "utf8_bytes": 7885,
+      "visible_utf16_length": 1721
+    },
+    "briefing": {
+      "card_count": 29,
+      "event_ids": [
+        "event:alias:홈플러스매각|acquisition",
+        "event:deal:그래피|레이|acquisition",
+        "event:deal:교보생명|라이프플래닛|merger",
+        "event:article:47fea1d8db2ce8a3b3404bff",
+        "event:ownership-transfer:67개매각할예정이다마트사업부",
+        "event:deal:미투온|카카오게임즈|acquisition",
+        "event:ownership-transfer:에어프레미아",
+        "event:ownership-transfer:덜어낸본체인대형마트사업부",
+        "event:ownership-transfer:미투온",
+        "event:ownership-transfer:여기에마트사업부",
+        "event:ownership-transfer:두나무",
+        "event:article:38bf8dcf05a217f83ee68351",
+        "event:ownership-transfer:증선위",
+        "event:ownership-transfer:갤러리아타임월드",
+        "event:ownership-transfer:오스탈",
+        "event:ownership-transfer:형제농업",
+        "event:ownership-transfer:충남도",
+        "event:ownership-transfer:팜젠사이언스알에프바이오톡신연구사업부",
+        "event:ownership-transfer:상상인저축은행",
+        "event:deal:원메디코|원텍|acquisition",
+        "event:deal:hanjungamericaco미국|한중엔시에스|acquisition",
+        "event:deal:비투엔|앤씨앤대한민국|acquisition",
+        "event:deal:태웅로직스|태웅이커머스홀딩스주식회사대한민국|acquisition",
+        "event:article:e1266e79e91b76ec6d96acc6",
+        "event:article:d3bc6f489aadb90e4f68e0ad",
+        "event:deal:네이버|태양광|strategic-stake",
+        "event:funding:아미팜:round:pre-ipo",
+        "event:funding:센디:round:series-b",
+        "event:article:e6ca9b25c0813095c2f5559f"
+      ],
+      "delivered_event_facts": {
+        "event:alias:홈플러스매각|acquisition": [
+          "control:control_transfer",
+          "party:부동산",
+          "party:분리",
+          "party:홈플러스경영권매각재추진"
+        ],
+        "event:deal:그래피|레이|acquisition": [
+          "control:control_transfer",
+          "stage:confirmed",
+          "status:completed"
+        ],
+        "event:deal:교보생명|라이프플래닛|merger": [
+          "status:observed"
+        ],
+        "event:article:47fea1d8db2ce8a3b3404bff": [
+          "control:control_transfer",
+          "stage:confirmed",
+          "status:contract"
+        ],
+        "event:ownership-transfer:67개매각할예정이다마트사업부": [
+          "status:observed"
+        ],
+        "event:deal:미투온|카카오게임즈|acquisition": [
+          "control:control_transfer",
+          "price:980억원"
+        ],
+        "event:ownership-transfer:에어프레미아": [
+          "party:vig파트너스"
+        ],
+        "event:ownership-transfer:덜어낸본체인대형마트사업부": [
+          "status:observed"
+        ],
+        "event:ownership-transfer:미투온": [
+          "control:control_transfer",
+          "status:observed"
+        ],
+        "event:ownership-transfer:여기에마트사업부": [
+          "status:observed"
+        ],
+        "event:ownership-transfer:두나무": [],
+        "event:article:38bf8dcf05a217f83ee68351": [
+          "status:observed"
+        ],
+        "event:ownership-transfer:증선위": [
+          "status:tender-offer"
+        ],
+        "event:ownership-transfer:갤러리아타임월드": [
+          "stage:ongoing",
+          "status:unconfirmed"
+        ],
+        "event:ownership-transfer:오스탈": [
+          "status:observed"
+        ],
+        "event:ownership-transfer:형제농업": [
+          "party:hcei"
+        ],
+        "event:ownership-transfer:충남도": [
+          "status:failed"
+        ],
+        "event:ownership-transfer:팜젠사이언스알에프바이오톡신연구사업부": [
+          "status:failed"
+        ],
+        "event:ownership-transfer:상상인저축은행": [
+          "status:failed"
+        ],
+        "event:deal:원메디코|원텍|acquisition": [
+          "filing:share-acquisition",
+          "party:원메디코",
+          "party:원텍"
+        ],
+        "event:deal:hanjungamericaco미국|한중엔시에스|acquisition": [
+          "filing:share-acquisition",
+          "party:한중엔시에스"
+        ],
+        "event:deal:비투엔|앤씨앤대한민국|acquisition": [
+          "filing:share-acquisition",
+          "party:비투엔"
+        ],
+        "event:deal:태웅로직스|태웅이커머스홀딩스주식회사대한민국|acquisition": [
+          "filing:share-acquisition",
+          "party:태웅로직스"
+        ],
+        "event:article:e1266e79e91b76ec6d96acc6": [
+          "status:observed"
+        ],
+        "event:article:d3bc6f489aadb90e4f68e0ad": [
+          "status:observed"
+        ],
+        "event:deal:네이버|태양광|strategic-stake": [
+          "status:observed"
+        ],
+        "event:funding:아미팜:round:pre-ipo": [
+          "amount:krw:205억"
+        ],
+        "event:funding:센디:round:series-b": [
+          "amount:krw:30억",
+          "party:콜즈다이나믹스",
+          "party:현대투자파트너스",
+          "round:series-b"
+        ],
+        "event:article:e6ca9b25c0813095c2f5559f": [
+          "status:observed"
+        ]
+      }
+    },
+    "delivery": {
+      "message_count": 1,
+      "message_id_capture": "captured",
+      "messages": [
+        {
+          "sequence": 1,
+          "telegram_message_id": 167,
+          "telegram_sent_at": "2026-09-16T23:14:00+00:00",
+          "sha256": "f16f96fa87baaf19d1c3a807aa52099c1e4b51c6c65b8d2aae5375f79700674e",
+          "utf8_bytes": 7885,
+          "visible_utf16_length": 1721,
+          "text": "M&amp;A 브리핑 · 2026.09.17 08:10 기준\n\n<b>[M&amp;A·기업재편]</b>\n1. <b>홈플러스 경영권 매각 재추진, 희망퇴직 등 정상화 방안도 검토</b>\n- 관련 회사: 부동산, 분리\n<a href=\"https://www.businesspost.co.kr/BP?command=article_view&amp;num=447388\">원문 열기 ↗</a>\n- 유사 보도 11건 | <a href=\"https://www.seoulfn.com/news/articleView.html?idxno=638124\">기사 1</a> · <a href=\"https://www.investchosun.com/site/data/html_dir/2026/09/16/2026091680162.html\">기사 2</a> · <a href=\"https://www.m-i.kr/news/articleView.html?idxno=1414902\">기사 3</a>\n\n2. <b>그래피, 레이 경영권 인수 완료</b>\n<a href=\"https://www.newspim.com/news/view/20260916000724\">원문 열기 ↗</a>\n- 유사 보도 4건 | <a href=\"http://www.paxetv.com/news/articleView.html?idxno=282059\">기사 1</a> · <a href=\"https://www.edaily.co.kr/News/Read?newsId=03929446645580776&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">기사 2</a> · <a href=\"https://www.edaily.co.kr/News/Read?newsId=03863846645580776&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">기사 3</a>\n\n3. <b>교보생명, 라이프플래닛 흡수합병…디지털 보험 역량 결집</b>\n<a href=\"http://www.sisacast.kr/news/articleView.html?idxno=100173\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.ilyoseoul.co.kr/news/articleView.html?idxno=522626\">기사 1</a> · <a href=\"https://www.sentv.co.kr/article/view/sentv202609160138\">기사 2</a>\n\n4. <b>위메이드 9200억 경영권 거래, 킹넷이 절반 부담…'미르' 독점권도 추진</b>\n- 계약 체결\n<a href=\"http://www.popcornnews.net/news/articleView.html?idxno=133168\">원문 열기 ↗</a>\n\n5. <b>홈플러스 새 주인 찾기 본격화…이르면 이번주 티저레터 발송</b>\n<a href=\"https://www.fnnews.com/news/202609161655087044\">원문 열기 ↗</a>\n\n6. <b>미투온 3840원 상한가…카카오게임즈, 980억원에 경영권 인수</b>\n<a href=\"https://www.job-post.co.kr/news/articleView.html?idxno=227860\">원문 열기 ↗</a>\n\n7. <b>VIG파트너스, 에어프레미아 인수 추진..이스타와 한솥밥 '매출 1조 LCC'</b>\n<a href=\"https://kpenews.com/View.aspx?No=4229373\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://biz.chosun.com/industry/company/2026/09/16/VE6MU7UMU5AWHM45GARU2XWQYU/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">기사 1</a>\n\n8. <b>몸집 줄인 홈플러스 재매각…사업부·부동산 ‘투트랙’ 승부수[시그널] | 서울경제</b>\n<a href=\"https://www.sedaily.com/article/20091731?ref=naver\">원문 열기 ↗</a>\n\n9. <b>미투온 오너家 수상한 거래…경영권 매각 전 지분 매집 '평가익 400% ↑'</b>\n<a href=\"https://view.asiae.co.kr/article/2026091609032007180\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"http://www.koreastocknews.com/news/articleView.html?idxno=121267\">기사 1</a>\n\n10. <b>홈플러스 매각 다시 닻 올린다…대형마트·부동산 '투트랙'</b>\n<a href=\"https://www.hankyung.com/article/202609167210r\">원문 열기 ↗</a>\n\n11. <b>두나무 매각차익 주주에 돌려준다…카카오X \"3년간 3000억 자사주 소각\"[일문일답]</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=04746166645580776&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a>\n\n12. <b>한화의 KAI 인수 반대에 LIG 노조까지 가세… 기득권 지키려 벌써부터 실력 행사 예고하나</b>\n<a href=\"https://www.chosun.com/economy/industry-company/2026/09/17/G4UO6FKN6VGYVEWSICFLTOO3MM/?utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=naver-news\">원문 열기 ↗</a>\n\n13. <b>증선위, 공개매수·양수도 미공개정보 이용 4건 檢 고발·통보</b>\n<a href=\"https://www.yna.co.kr/view/AKR20260916177700002?input=1195m\">원문 열기 ↗</a>\n- 유사 보도 3건 | <a href=\"https://biz.chosun.com/stock/stock_general/2026/09/16/LJ4U7NLJWJHOHFTQ2F4DC7JJEY/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">기사 1</a> · <a href=\"https://biz.sbs.co.kr/article_hub/20000335088?division=NAVER\">기사 2</a> · <a href=\"http://www.inews24.com/view/2006439\">기사 3</a>\n\n14. <b>대전 갤러리아타임월드 매각 추진설...회사 측 \"확정된 것 없다\"</b>\n<a href=\"http://www.dtnews24.com/news/articleView.html?idxno=815277\">원문 열기 ↗</a>\n\n15. <b>호주 \"오스탈 매각 관여 안 해\"…한화 美 군함 공급망 진입 열렸다</b>\n<a href=\"https://www.g-enews.com/view.php?ud=202609170645391463fbbec65dfb_1\">원문 열기 ↗</a>\n\n16. <b>HCEI, '음식물폐기물 처리업' CEK바이오익산·형제농업 인수 추진</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202609160901042780106325\">원문 열기 ↗</a>\n\n17. <b>충남도, ‘금강수목원’ 내년 초 전면 재개장...민간매각 중단</b>\n<a href=\"http://www.breaknews.com/1237178\">원문 열기 ↗</a>\n\n18. <b>팜젠사이언스, 자체개발·전담본부 신설…톡신 매각 논의 중단</b>\n<a href=\"https://www.medipana.com/news/articleView.html?idxno=417777\">원문 열기 ↗</a>\n\n19. <b>상상인저축은행 매각 '안갯속'···'승인신청 철회' KBI \"협의 지속\"</b>\n<a href=\"https://www.seoulfn.com/news/articleView.html?idxno=638043\">원문 열기 ↗</a>\n\n<b>[지분투자]</b>\n1. <b>네이버, 216㎿ 규모 거린에너지 태양광 사업 지분 투자</b>\n<a href=\"http://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202609160274&amp;t=NN\">원문 열기 ↗</a>\n\n2. <b>네이버, 거린에너지 216MW 태양광에 지분 투자…AI 데이터센터 전력 확보...</b>\n<a href=\"https://www.dailian.co.kr/news/view/1691058/?sc=Naver\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>‘지방감소 주사제 개발’ 아미팜, 205억 원 투자 유치 [투자 ABC]</b>\n<a href=\"https://www.sedaily.com/article/20091895?ref=naver\">원문 열기 ↗</a>\n\n2. <b>센디, 30억원 규모 시리즈B 브릿지 투자 유치</b>\n- 관련 회사: 현대투자파트너스, 콜즈다이나믹스\n<a href=\"https://byline.network/?p=9004111222620322\">원문 열기 ↗</a>\n- 유사 보도 5건 | <a href=\"https://platum.kr/archives/294640\">기사 1</a> · <a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=865626\">기사 2</a> · <a href=\"https://www.hankyung.com/article/202609168961h\">기사 3</a>\n\n3. <b>'지구데이터 인텔리전스' 다비오, 증권신고서 제출…IPO 본격화</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=02774886645580776&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>원텍 - 타법인주식및출자증권취득결정</b>\n- 관련 회사: 원메디코\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260916900255\">원문 열기 ↗</a>\n\n2. <b>한중엔시에스 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260916900193\">원문 열기 ↗</a>\n\n3. <b>비투엔 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260916900639\">원문 열기 ↗</a>\n\n4. <b>태웅로직스 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260916900347\">원문 열기 ↗</a>\n\n5. <b>네오오토 - 정정신고서제출요구( 2026.09.07. 제출 증권신고서(주식의포괄적교환ㆍ이전) )</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260916100004\">원문 열기 ↗</a>\n"
+        }
+      ]
+    },
+    "destination": "@mna_news_daily"
+  },
+  "naver_sent_history": {
+    "event:article:d3bc6f489aadb90e4f68e0ad": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "status:observed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-09-17T08:14:01.186400+09:00",
+      "last_seen": "2026-09-17T08:14:01.186400+09:00",
+      "observed_url_hashes": [
+        "de8382f2ae061a59f2e975f9b5dce8752faeeb70f20c09649a3ac0ff02b7e9a7"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "fabc71b77c67bdf16056745cf4b46cc75951c07ed16ecbdc92b6cab333233bb3"
+      ],
+      "last_sent": "2026-09-17T08:14:01.186400+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:deal:네이버|태양광|strategic-stake": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "status:observed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-09-17T08:14:01.186400+09:00",
+      "last_seen": "2026-09-17T08:14:01.186400+09:00",
+      "observed_url_hashes": [
+        "547f50f1b5e2e09d16c2fdd6617cc250a566875f3f2b5cab8fc4d7d8447b9b4b"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "78d6aed1c3e8e68207ac73d4c175e7fa5369717b31c68dbc31b4eea0d903334a"
+      ],
+      "last_sent": "2026-09-17T08:14:01.186400+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    }
+  },
+  "enforcement_sent_history": {
+    "event:ownership-transfer:증선위": {
+      "facts": [
+        "status:tender-offer"
+      ],
+      "observed_facts": [
+        "condition:control-transfer",
+        "control:control_transfer",
+        "stage:confirmed",
+        "status:tender-offer"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-09-17T08:14:01.186400+09:00",
+      "last_seen": "2026-09-17T08:14:01.186400+09:00",
+      "observed_url_hashes": [
+        "514aa825fadb34364712646621845cb56bdcf334a0e8bc8c733cf6e26ca9a617",
+        "7d660700ee5b6ca16009e98dcbd66f9b3724120e3b3f91e61f0e09274768e7ac",
+        "9d290324eeb0a906c30602ad862e35757239903126b5c9fc92a5c85a09c444f7",
+        "dbefe2214749b8516fed4313b4c8916333bc47f912e6304c24296f33e46ebb9f"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "a0099927365afaae400cccef5932b90bfc1ed44298ab6d65a84741f0942f936f",
+        "b04f0314b9434a4b74ef9564c9beaf72cc1e299cf78a2ac0cfb049268b4b5581",
+        "b9186f94185ed5e474eb8df075bc949afbb0d15d3bbbace14ab4630df5ab6a64",
+        "fb9866204af48b3e28571a5f14764698d85cbf999fd5c3affacdbc3907f912cb"
+      ],
+      "last_sent": "2026-09-17T08:14:01.186400+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    }
+  }
+}

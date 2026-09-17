@@ -170,7 +170,7 @@ class TelegramReadabilityTest(unittest.TestCase):
         self.assertIn("유사 보도 1건", text)
         self.assertIn("관련 공시 1건", text)
         self.assertIn("공시: 공개매수 신고", text)
-        self.assertIn("기사 1", text)
+        self.assertIn("추가 보도", text)
         self.assertNotIn("한국경제", text)
         self.assertIn('href="https://news.example.com/alternate"', text)
         self.assertEqual(sum("유사 보도 1건" in line for line in lines), 1)

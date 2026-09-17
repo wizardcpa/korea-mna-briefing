@@ -140,7 +140,7 @@ class September16HistoryTest(unittest.TestCase):
     def test_seller_name_and_generic_stage_do_not_make_timeworld_an_update(self):
         row = self.saved("747792")
         event_id = history_event_id(cluster_items([row])[0])
-        self.seed(event_id, ["status:observed"])
+        self.seed(event_id, ["status:observed", "status:unconfirmed"])
         facts = material_event_facts([row])
         self.assertNotIn("party:한화갤러리아", facts)
         display, statuses, _ = evaluate_event_history([row], self.ledger, as_of=AS_OF)

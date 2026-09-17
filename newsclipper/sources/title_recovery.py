@@ -32,6 +32,7 @@ def recover_article_titles(
     timeout_seconds: float = 4.0,
     total_budget_seconds: float = 40.0,
     max_response_bytes: int = 524288,
+    priority_urls: set[str] | None = None,
 ) -> dict[str, Any]:
     """Restore truncated titles only from matching, publicly observed text.
 
@@ -81,7 +82,12 @@ def recover_article_titles(
     # Prioritize transaction headlines before publisher/recentness. Otherwise
     # recent interviews and market features from specialist publishers exhaust
     # the budget before an older, truncated current-deal article is reached.
-    pending.sort(key=lambda group: _fetch_priority(group[1]), reverse=True)
+    priority_keys = {canonical_article_url_key(url) for url in (priority_urls or ())}
+    pending.sort(
+        key=lambda group: (group[0] in priority_keys, *_fetch_priority(group[1])),
+        reverse=True,
+    )
+    stats["priority_articles"] = sum(key in priority_keys for key, _ in pending)
     failures: Counter[str] = Counter()
     deadline = started + max(0.0, total_budget_seconds)
     for key, members in pending:

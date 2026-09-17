@@ -1,0 +1,134 @@
+{
+  "provenance": "September 17 actual delivery diagnosis. Replay run35160355849 raw input against ebaad25 pre-delivery history and verified earlier receipts. Assertions are independent of generated event IDs.",
+  "groups": [
+    {
+      "name": "homeplus-one-sale",
+      "title_contains_any": [
+        "홈플러스"
+      ],
+      "card_count": 1
+    },
+    {
+      "name": "naver-one-project",
+      "title_contains_any": [
+        "네이버"
+      ],
+      "card_count": 1,
+      "forbidden_statuses": [
+        "completed"
+      ],
+      "forbidden_facts": [
+        "status:completed"
+      ]
+    },
+    {
+      "name": "kyobo-already-delivered-merger",
+      "title_contains_any": [
+        "교보생명",
+        "라이프플래닛"
+      ],
+      "card_count": 0
+    },
+    {
+      "name": "timeworld-synonymous-denial",
+      "title_contains_any": [
+        "타임월드"
+      ],
+      "card_count": 0
+    },
+    {
+      "name": "graphy-real-closing-update",
+      "title_contains_any": [
+        "그래피"
+      ],
+      "card_count": 1
+    },
+    {
+      "name": "sangsang-procedure-not-failed-spa",
+      "title_contains_any": [
+        "상상인저축은행"
+      ],
+      "card_count": 1,
+      "forbidden_statuses": [
+        "failed"
+      ],
+      "forbidden_facts": [
+        "status:failed"
+      ]
+    },
+    {
+      "name": "hecto-recovered-investment",
+      "title_contains_any": [
+        "헥토헬스"
+      ],
+      "card_count": 1
+    },
+    {
+      "name": "posco-recovered-asset",
+      "title_contains_any": [
+        "포스코인터"
+      ],
+      "card_count": 1
+    },
+    {
+      "name": "hyundai-governance-one-analysis",
+      "title_contains_any": [
+        "현대지에프홀딩스",
+        "현대百"
+      ],
+      "card_count": 1
+    },
+    {
+      "name": "dabio-current-ipo-filing",
+      "title_contains_any": [
+        "다비오"
+      ],
+      "card_count": 1
+    },
+    {
+      "name": "wontech-distinct-filing-retained",
+      "title_contains_any": [
+        "원텍"
+      ],
+      "card_count": 1
+    },
+    {
+      "name": "neoauto-correction-request",
+      "title_contains_any": [
+        "네오오토"
+      ],
+      "card_count": 1,
+      "forbidden_facts": [
+        "stage:confirmed",
+        "status:completed",
+        "status:contract"
+      ]
+    },
+    {
+      "name": "governance-general-advice-and-preview-excluded",
+      "title_contains_any": [
+        "가업 승계, 혜택",
+        "승계절차 논의 주목",
+        "상속세, OECD"
+      ],
+      "card_count": 0
+    },
+    {
+      "name": "one-enforcement-announcement",
+      "title_contains_any": [
+        "미공개정보",
+        "미공개 정보",
+        "공개매수부터 경영권 인수까지"
+      ],
+      "card_count": 1
+    },
+    {
+      "name": "general-roundup-and-speculative-feature-excluded",
+      "title_contains_any": [
+        "제약 오너 일가",
+        "계열분리 속도 내는 신세계"
+      ],
+      "card_count": 0
+    }
+  ]
+}

@@ -76,6 +76,9 @@ from newsclipper.taxonomy import (
     effective_story_role,
     is_hypothetical_regulatory_analysis,
     is_material_governance_analysis,
+    is_transaction_enforcement_event,
+    named_governance_subject,
+    is_general_succession_guidance,
     is_material_legal_reform_event,
     is_tentative_transaction_milestone,
 )
@@ -869,6 +872,7 @@ def _telegram_supplement_entries(
         company for company in (related_companies or [])
         if (key := re.sub(r"[^가-힣a-z0-9]", "", company.lower()))
         and key not in title_key
+        and key not in {"부동산", "분리", "분할", "사업부", "마트사업부", "대형마트", "본체", "경영권", "지분", "자회사", "계열사"}
     ]
     if related:
         entries.append((
@@ -913,6 +917,13 @@ def _telegram_supplement_stage_facts(label: str) -> set[str]:
         "기업결합 심사": "status:regulatory-review", "기업결합 승인": "status:regulatory-approved",
         "기업결합 불허": "status:regulatory-blocked", "상장예심 신청": "status:ipo-applied",
         "상장예심 승인": "status:ipo-approved", "상장 완료": "status:ipo-listed",
+        "증권신고서 제출": "status:ipo-registration-filed",
+        "정정신고서 제출 요구": "status:filing-correction-requested",
+        "승인신청 철회": "status:regulatory-application-withdrawn",
+        "규제 집행": "status:regulatory-enforcement",
+        "검찰 고발": "status:regulatory-criminal-referral",
+        "수사 의뢰·송치": "status:regulatory-investigation-referral",
+        "과징금 부과": "status:regulatory-fine",
         "시드": "round:seed", "프리 A": "round:pre-a", "프리A": "round:pre-a",
         "시리즈 A": "round:series-a", "시리즈 B": "round:series-b",
         "시리즈 C": "round:series-c", "시리즈 D": "round:series-d",
@@ -1050,8 +1061,8 @@ def _telegram_cluster_lines(
             reverse=True,
         )[:news_limit]
         news_links = [
-            _telegram_link(extra.item.url, f"기사 {link_index}")
-            for link_index, extra in enumerate(selected_news_extras, 1)
+            _telegram_link(extra.item.url, "추가 보도")
+            for extra in selected_news_extras
         ]
         coverage_line = _tg(f"- 유사 보도 {len(linkable_news_extras)}건")
         if news_links:
@@ -1633,6 +1644,13 @@ def _telegram_material_fact_labels(
         "status:regulatory-blocked": "기업결합 불허",
         "status:ipo-applied": "상장예심 신청",
         "status:ipo-approved": "상장예심 승인",
+        "status:ipo-registration-filed": "증권신고서 제출",
+        "status:filing-correction-requested": "정정신고서 제출 요구",
+        "status:regulatory-application-withdrawn": "승인신청 철회",
+        "status:regulatory-enforcement": "규제 집행",
+        "status:regulatory-criminal-referral": "검찰 고발",
+        "status:regulatory-investigation-referral": "수사 의뢰·송치",
+        "status:regulatory-fine": "과징금 부과",
         "status:ipo-listed": "상장 완료",
         "policy-status:proposal": "세제개편안",
         "policy-status:confirmed": "제도 확정",
@@ -1840,11 +1858,11 @@ def _telegram_related_link_limits(
     filing_extras: list[ClassifiedItem],
 ) -> tuple[int, int]:
     if news_extras and filing_extras:
-        news_limit = min(2, len(news_extras))
+        news_limit = 1
         filing_limit = min(TELEGRAM_SIMILAR_LINK_LIMIT - news_limit, len(filing_extras))
         return news_limit, max(1, filing_limit)
     if news_extras:
-        return min(TELEGRAM_SIMILAR_LINK_LIMIT, len(news_extras)), 0
+        return 1, 0
     return 0, min(TELEGRAM_SIMILAR_LINK_LIMIT, len(filing_extras))
 
 
@@ -2029,6 +2047,8 @@ def filter_telegram_delivery_clusters(
 def _is_public_governance_cluster(cluster: IssueCluster) -> bool:
     """Require a current named action or a concrete legal milestone."""
 
+    if any(is_transaction_enforcement_event(item.item.title, item.item.raw_snippet) for item in cluster.items):
+        return True
     if any(
         is_material_legal_reform_event(
             item.item.title,
@@ -2064,21 +2084,11 @@ def _is_public_governance_cluster(cluster: IssueCluster) -> bool:
 
 def _has_named_current_governance_action(item: ClassifiedItem) -> bool:
     title = re.sub(r"^(?:\[[^\]]+\]\s*)+", "", item.item.title).strip()
-    subject = re.match(
-        r"^[\"'‘’“”]?(?P<subject>[^,，…]{2,45})[,，]",
-        title,
-    )
-    if not subject:
+    if not named_governance_subject(item.item.title):
         return False
-    subject_text = subject.group("subject").strip(" \"'‘’“”")
-    if subject_text in {
-        "업계",
-        "재계",
-        "금융권",
-        "중소기업",
-        "중견기업",
-        "후계자 없어 폐업 고려",
-    }:
+    if is_general_succession_guidance(item.item.title, item.item.raw_snippet):
+        return False
+    if re.search(r"회동|간담회|세미나|포럼|토론회|상담|교육", title):
         return False
     action_patterns = (
         r"(?:지분|주식).{0,24}(?:증여|상속|매각|처분|취득|소각)",
@@ -3452,13 +3462,14 @@ def _startup_investment_label(item: ClassifiedItem) -> str:
         ("상장예심 통과", (r"상장\s*(?:예비심사|예심)\s*(?:통과|승인)",)),
         ("상장예심 신청", (r"상장\s*(?:예비심사|예심)\s*(?:신청|청구|접수)",)),
         ("상장 철회", (r"상장\s*(?:철회|취하)",)),
-        ("증권신고서 제출", (r"증권신고서.{0,12}(?:제출|정정)",)),
+        ("증권신고서 제출", (r"증권신고서\s*(?:를\s*)?(?:제출|접수)(?!\s*요구)",)),
         ("공모주 청약", (r"청약",)),
         ("재상장", (r"재상장",)),
     ]
     ipo_required_facts = {
         "상장예심 통과": "status:ipo-approved",
         "상장예심 신청": "status:ipo-applied",
+        "증권신고서 제출": "status:ipo-registration-filed",
     }
     round_labels = [
         ("프리시드", ["프리시드", "프리 시드", "pre-seed", "pre seed"]),
@@ -4153,6 +4164,12 @@ def _is_dart_correction_title(title: str) -> bool:
 
 def _telegram_display_title(value: str) -> str:
     title = re.sub(r"\s+", " ", str(value or "")).strip()
+    # A publisher's HTML title can append branding after the actual headline.
+    # Remove only known trailing brands, never a substantive subtitle.
+    title = re.sub(
+        r"\s*[|｜]\s*(?:서울경제|한국경제|매일경제|조선비즈|연합뉴스|머니투데이|이데일리|뉴스핌|뉴시스)\s*$",
+        "", title,
+    )
     # Correct an observed publisher typo only in the presentation layer; the
     # source title remains intact in JSON and the linked article.
     title = re.sub(r"(?<=인수)\s+안냐(?=[,，\s])", " 아냐", title)

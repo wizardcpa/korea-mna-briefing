@@ -44,6 +44,8 @@ from newsclipper.taxonomy import (
     is_concrete_equity_transaction,
     is_current_completion_with_background_opposition,
     is_material_governance_analysis,
+    is_transaction_enforcement_coverage,
+    is_transaction_enforcement_event,
     is_material_legal_reform_event,
     is_material_mna_market_insight,
     is_named_business_transfer_transaction,
@@ -59,6 +61,9 @@ from newsclipper.taxonomy import (
     is_tentative_transaction_milestone,
     is_transaction_action_negated_or_contrasted,
     is_unconfirmed_corporate_governance_action,
+    is_regulatory_application_withdrawal,
+    is_filing_correction_request,
+    has_terminated_spa_after_application_withdrawal,
 )
 
 
@@ -849,6 +854,12 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         item.origin,
         bool(exclude_tags),
     )
+    if item.origin == "dart" and is_filing_correction_request(item.title):
+        stage, stage_tags = DEFAULT_STAGE, ["정정신고서 제출 요구"]
+    elif has_terminated_spa_after_application_withdrawal(item):
+        stage, stage_tags = FAILED_DEAL_STAGE, ["계약 해지"]
+    elif is_regulatory_application_withdrawal(item.title, item.raw_snippet):
+        stage, stage_tags = "진행 중 딜/매각설", ["승인신청 철회"]
     if stage in {DEFAULT_STAGE, "확정 딜/공시", "진행 중 딜/매각설"} and is_future_transaction_completion(item):
         if is_current_transaction_restart(item.title, future_completion=True):
             stage, stage_tags = "진행 중 딜/매각설", ["거래 재추진"]
@@ -883,6 +894,13 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         sector_tags = [sector_hint]
     risk_tags = _matched_keywords(text, queries_config.get("risk_keywords", []))
     taxonomy = infer_editorial_taxonomy(item, stage)
+    if taxonomy.event_type == EVENT_GOVERNANCE and (
+        taxonomy.story_role == ROLE_ANALYSIS
+        or is_transaction_enforcement_coverage(item.title, item.raw_snippet)
+    ):
+        stage = GOVERNANCE_STAGE
+        stage_tags = ["규제 집행" if is_transaction_enforcement_event(item.title, item.raw_snippet) else "지배구조 분석"]
+        taxonomy = infer_editorial_taxonomy(item, stage)
     if is_non_control_capital_restructuring(item.title, item.raw_snippet):
         # This is a governance/capital-restructuring update, not a control
         # sale. The transaction-local snippet can be narrower than the raw
@@ -972,6 +990,8 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if classified.item.origin == "system_error":
         return False
+    if classified.event_type == EVENT_GOVERNANCE and is_transaction_enforcement_coverage(title, item.raw_snippet):
+        return is_transaction_enforcement_event(title, item.raw_snippet)
     if (
         classified.event_type == EVENT_GOVERNANCE
         and classified.story_role == ROLE_ANALYSIS
@@ -1228,6 +1248,8 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
                 or ["거래 취소·부인"],
             )
         return "확정 딜/공시", ["공시"]
+    if is_transaction_enforcement_coverage(title, snippet):
+        return GOVERNANCE_STAGE, ["규제 관련 보도"]
     if is_transaction_comment_or_demand(title):
         return "진행 중 딜/매각설", ["거래 관련 의견"]
     if is_active_samsung_sdi_display_stake_sale(title, snippet):
