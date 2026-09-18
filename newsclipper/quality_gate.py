@@ -1,7 +1,11 @@
 from __future__ import annotations
 
 import re
-from newsclipper.company_extractor import evidence_transaction_target, resource_asset_transaction
+from newsclipper.company_extractor import (
+    OVERSEAS_SUBSIDIARY_COUNTRIES,
+    evidence_transaction_target,
+    resource_asset_transaction,
+)
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
@@ -99,6 +103,7 @@ _GENERIC_PARTIES = {
     "인수자",
     "대상회사",
     "거래대상회사",
+    *OVERSEAS_SUBSIDIARY_COUNTRIES,
 }
 
 _TRANSACTION_ACTION_RE = re.compile(
@@ -845,6 +850,14 @@ def _is_invalid_party(value: str) -> bool:
     return bool(
         not normalized
         or normalized in {_normalize_token(value) for value in _GENERIC_PARTIES}
+        # A location or an unnamed affiliate is not a corporate target.
+        # Match the whole value so a verified legal name such as
+        # KB데이터시스템 인도네시아 remains a valid party.
+        or re.fullmatch(r"(?:현지|해외|외국)(?:회사|업체|법인|자회사|계열사)", normalized)
+        or re.fullmatch(
+            rf"(?:현지)?(?:{'|'.join(OVERSEAS_SUBSIDIARY_COUNTRIES)})(?:법인|회사|자회사|계열사)?",
+            normalized,
+        )
         or is_dart_schema_label_value(str(value))
         or re.fullmatch(r"(?:대상)?기간|직업|성명(?:명칭)?|관계", normalized)
         # These are grammatical/semantic classes, not company aliases. A

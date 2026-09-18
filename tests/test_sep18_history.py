@@ -216,13 +216,15 @@ class September18HistoryTest(unittest.TestCase):
 
     def test_grounded_editorial_subject_does_not_create_a_descriptive_counterparty(self):
         actual = self.saved("articles/176098")
-        self.assertEqual(material_event_facts([actual]), {"control:control_transfer", "stage:ongoing"})
+        self.assertEqual((actual.event_type, actual.story_role), ("governance", "analysis"))
+        self.assertEqual(material_event_facts([actual]), {"status:observed"})
         for adjective in ("수상한", "논란의", "의문의", "불투명한"):
             item = self.article(f"[세종메디칼 미스터리] {adjective} 경영권 매각, 한몸처럼 움직인 세력들",
                                 "세종메디칼 경영권 매각의 경과를 분석한다.")
             facts = material_event_facts([item])
             self.assertFalse(any(fact.startswith("party:") for fact in facts), adjective)
-            self.assertIn("stage:ongoing", facts)
+            self.assertNotIn("stage:ongoing", facts)
+            self.assertNotIn("control:control_transfer", facts)
         # The series badge itself must not erase a genuinely named buyer or
         # the independent control-transfer and process facts.
         for prefix in ("", "[세종메디칼 미스터리] "):
@@ -231,6 +233,38 @@ class September18HistoryTest(unittest.TestCase):
             facts = material_event_facts([named_buyer])
             self.assertIn("party:누리파트너스", facts)
             self.assertTrue({"condition:control-transfer", "control:control_transfer", "stage:ongoing"}.issubset(facts))
+
+    def test_correcting_actual_delivered_retrospective_does_not_resend_it(self):
+        # Actual September 18 delivery recorded the adjective as the target.
+        # Retain that immutable evidence; the same URL/title is already read.
+        path = Path(__file__).parent / "fixtures/sep18_followup_delivered_history.json"
+        self.write_ledger(json.loads(path.read_text(encoding="utf-8"))["events"])
+        self.add_receipt(self.fixture["delivery_receipt"])
+        item = self.saved("articles/176098")
+        display, _, facts, _ = self.evaluate([item], when=NEXT_DAY)
+        self.assertEqual(display, [])
+        self.assertTrue(all("stage:ongoing" not in values and "party:수상한" not in values for values in facts.values()))
+
+    def test_entity_and_filing_corrections_do_not_repeat_actual_delivered_articles(self):
+        fixtures = Path(__file__).parent / "fixtures"
+        saved_history = json.loads((fixtures / "sep18_followup_delivered_history.json").read_text(encoding="utf-8"))
+        self.write_ledger(saved_history["events"])
+        self.add_receipt(self.fixture["delivery_receipt"])
+        for fixture_name, marker in (("sep18_entity_followup_raw.json", "KB국민은행"),
+                                     ("sep18_entity_followup_raw.json", "인핸스"),
+                                     ("sep18_filing_followup_raw.json", "")):
+            with self.subTest(marker=marker or "separated filings"):
+                rows = json.loads((fixtures / fixture_name).read_text(encoding="utf-8"))["items"]
+                raw = []
+                for row in rows:
+                    if marker not in row["title"]:
+                        continue
+                    row["published_at"] = datetime.fromisoformat(row["published_at"])
+                    raw.append(NewsItem(**row))
+                self.assertTrue(raw)
+                canonical, _ = _coalesce_recent_canonical_items(raw)
+                items = [classify_item(item, self.queries) for item in canonical]
+                self.assertEqual(self.evaluate(items, when=NEXT_DAY)[0], [])
 
     def test_split_filing_compatibility_needs_actual_link_and_unchanged_document(self):
         self.write_ledger(self.fixture["history_after"])

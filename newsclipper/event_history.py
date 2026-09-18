@@ -482,6 +482,25 @@ CURRENT_FACT_BASELINE_LEGACY_SPLITS = {
     "event:deal:sgc그린파워|노앤파트너스|strategic-stake",
 }
 
+# The September 18 legacy card attached two filings without preserving facts
+# per source. Its aggregate observed facts cannot prove which document owned
+# a value. These exact URL/title and complete fact digests were verified from
+# the saved collection and successful receipt; they are comparison-only.
+# See tests/fixtures/sep18_filing_followup_raw.json. A changed field (including
+# another attachment's old value) must not match this immutable observation.
+VERIFIED_DART_OBSERVATION_BASELINES: dict[str, tuple[str, str]] = {
+    # DART 20260917000340: Terra Science disposal correction.
+    "8bab1d39f904103852901eb716def4169fa01cf2782ea6e1bb0aa535db5f32d6": (
+        "2026-09-18T08:15:28.282146+09:00",
+        "6887327f59801013f810c687ec593e00e5a627d9e3be25e9c588adbfded8a24e",
+    ),
+    # DART 20260917900374: Dabolink control-transfer contract correction.
+    "4f8c5eedfecd3340511b2b3b80aeea23f9d996c0acc4c16049018634ab7a6aa3": (
+        "2026-09-18T08:15:28.282146+09:00",
+        "bc4ab0b2cd08a8c1bbe037c15acd0c636a924e02cd6cf87511b7df4aeba4c11f",
+    ),
+}
+
 
 class EventLedgerError(RuntimeError):
     """Raised when the persisted event ledger cannot be trusted."""
@@ -598,15 +617,32 @@ def evaluate_event_history(
                             # or previously polluted ownership event.
                             previous_facts.update(visible.intersection({"status:failed"}))
                     observed = {str(value) for value in previous.get("observed_facts", [])}
-                    if len([value for value in observed if value.startswith("deal-field:target:")]) > 1:
-                        # Splitting an old multi-target DART card must not make
-                        # the same already-linked filing look new. Keep these
-                        # exact, previously observed values comparison-only;
-                        # unseen documents and changed values remain updates.
-                        for item in current_items[event_id]:
-                            url_hash = event_url_hash(item.item.url)
-                            if item.item.origin == "dart" and url_hash in _entry_url_hashes(previous) and "provenance:linked-dart" in receipt_title_facts.get(url_hash, set()):
-                                previous_facts.update(material_event_facts([item]).intersection(observed))
+                    # A split may have had only one known target; the other
+                    # filing was attached without a target. Exact URL/title
+                    # provenance plus an actually delivered filing link can
+                    # retain its unchanged observed values for comparison.
+                    # This never marks those hidden values as displayed facts.
+                    prior_fingerprints = set(previous.get("observed_fingerprints", []))
+                    for item in current_items[event_id]:
+                        if item.item.origin != "dart":
+                            continue
+                        url_hash = event_url_hash(item.item.url)
+                        item_facts = material_event_facts([item])
+                        verified_snapshot = any(
+                            (baseline := VERIFIED_DART_OBSERVATION_BASELINES.get(fingerprint))
+                            and str(previous.get("last_sent")) == baseline[0]
+                            and hashlib.sha256("\n".join(sorted(item_facts)).encode("utf-8")).hexdigest() == baseline[1]
+                            for fingerprint in _observation_fingerprints(item)
+                        )
+                        legacy_multi_target = len([value for value in observed if value.startswith("deal-field:target:")]) > 1
+                        if (
+                            url_hash in _entry_url_hashes(previous)
+                            and "provenance:linked-dart" in receipt_title_facts.get(url_hash, set())
+                            and (legacy_multi_target or (
+                                verified_snapshot and _observation_fingerprints(item).intersection(prior_fingerprints)
+                            ))
+                        ):
+                            previous_facts.update(item_facts.intersection(observed))
             previous_facts.update(
                 _identity_implied_sent_facts(event_id, previous_entries)
             )
@@ -667,10 +703,13 @@ def evaluate_event_history(
                     # The exact article was already recorded after a successful
                     # delivery.  Hydrate any parser-only fact changes so an ID
                     # refactor cannot turn the same article into an update.
+                    item_facts = material_event_facts([item])
+                    verified_legacy_source = item.item.origin == "dart" and bool(
+                        _observation_fingerprints(item).intersection(VERIFIED_DART_OBSERVATION_BASELINES)
+                    )
                     previous_facts.update(
-                        material_event_facts([item]).difference(
-                            undelivered_structured_facts
-                        )
+                        fact for fact in item_facts.difference(undelivered_structured_facts)
+                        if not verified_legacy_source or not fact.startswith("deal-field:")
                     )
             for previous in previous_entries:
                 if not _seed_hydration_is_allowed(previous, current_time):
@@ -682,10 +721,12 @@ def evaluate_event_history(
                 }
                 for item in current_items[event_id]:
                     if _observation_fingerprints(item).intersection(seed_fingerprints):
+                        verified_legacy_source = item.item.origin == "dart" and bool(
+                            _observation_fingerprints(item).intersection(VERIFIED_DART_OBSERVATION_BASELINES)
+                        )
                         previous_facts.update(
-                            material_event_facts([item]).difference(
-                                undelivered_structured_facts
-                            )
+                            fact for fact in material_event_facts([item]).difference(undelivered_structured_facts)
+                            if not verified_legacy_source or not fact.startswith("deal-field:")
                         )
             facts_schema_is_outdated = any(
                 _facts_schema_version(previous) < FACTS_SCHEMA_VERSION

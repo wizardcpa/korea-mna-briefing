@@ -574,6 +574,22 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
     if (control_effect == CONTROL_UNKNOWN and not has_transaction_rumor_expression(title)
             and not _is_partial_share_disposal(title)):
         control_effect = infer_control_effect(snippet)
+    if item.origin != "dart" and _is_existing_direct_stake_increase(title, snippet):
+        # An increase in the buyer's direct holding does not establish a
+        # change of ultimate control. Group ownership is only asserted when
+        # the evidence explicitly says it remains with the same controller.
+        control_effect = (
+            CONTROL_INTERNAL_REORGANIZATION
+            if (
+                _has_explicit_continuing_group_control(snippet)
+                or any(
+                    re.match(r"\s*(?:이번|이)\s*(?:거래|인수|지분\s*인수)", clause)
+                    and _has_explicit_continuing_group_control(clause)
+                    for clause in re.split(r"(?<=[.!?])\s+|\n+", item.raw_snippet)
+                )
+            )
+            else CONTROL_UNKNOWN
+        )
     event_type = infer_event_type(
         item,
         stage,
@@ -715,11 +731,19 @@ def infer_event_type(
     # legacy stage classifier saw words such as "인수 계약".  Control facts
     # take precedence; otherwise the card explicitly says that control still
     # needs confirmation instead of silently calling it M&A.
+    if (
+        _is_existing_direct_stake_increase(item.title, _transaction_local_snippet(item))
+        and any(value > 50 for value in _ownership_percentages(item.title))
+    ):
+        # A majority block being transferred is corporate restructuring even
+        # when the evidence does not establish a new ultimate controller.
+        return EVENT_MNA
     if is_specific_minority_equity_event(item.title, item.raw_snippet):
         if control_effect in {
             CONTROL_TRANSFER,
             CONTROL_BUSINESS_TRANSFER,
             CONTROL_JOINT,
+            CONTROL_INTERNAL_REORGANIZATION,
         }:
             return EVENT_MNA
         if control_effect == CONTROL_UNKNOWN and _has_max_shareholder_transition(text):
@@ -2110,6 +2134,33 @@ def _is_internal_reorganization(text: str) -> bool:
     )
 
 
+def _is_existing_direct_stake_increase(title: str, snippet: str) -> bool:
+    headline = _compact(title)
+    detail = _compact(snippet)
+    if not re.search(r"지분.{0,22}(?:인수|취득|매입)", headline):
+        return False
+    if re.search(r"경영권\s*(?:인수|취득|확보)|최대주주\s*(?:변경|등극)", headline):
+        return False
+    return bool(re.search(
+        r"직접\s*지분율.{0,14}(?:기존|현재).{0,14}(?:확대|늘어|높아)|"
+        r"(?:기존|현재).{0,8}직접\s*지분율.{0,18}(?:확대|늘어|높아)",
+        detail,
+    ))
+
+
+def _has_explicit_continuing_group_control(text: str) -> bool:
+    """Direct ownership can move while the ultimate controller stays put."""
+    compact = _compact(text)
+    continuing = re.search(
+        r"최종\s*지배(?:력|주주|권)(?:은|는|이|가)?.{0,28}(?:유지|그대로|변동\s*없)",
+        compact,
+    )
+    if not continuing:
+        return False
+    clause = compact[continuing.start():continuing.end() + 16]
+    return not re.search(r"유지되지|유지하지|유지할지|유지\s*여부|유지.{0,6}(?:불확실|미정|의문)", clause)
+
+
 def is_active_named_sale_process(item: NewsItem) -> bool:
     """Recover a named sale only from a current, subject-bound process clause."""
 
@@ -3185,6 +3236,8 @@ def named_governance_subject(title: str) -> str:
         "기획", "분석", "칼럼", "사설", "오피니언", "어바웃", "about", "일반주주",
         "대주주", "최대주주", "특수관계인", "일가", "투자자", "재벌", "기업주", "증권사", "지주사",
         "계열분리", "제약", "바이오", "반도체", "유통", "건설", "금융", "산업",
+        "수상한", "논란의", "의문의", "불투명한", "과거", "재조명", "거래",
+        "미스터리", "이면", "돌아본", "다시",
     }
     tags = re.findall(r"^\s*\[([^\]]+)\]", title)
     body = re.sub(r"^(?:\s*\[[^\]]+\])+\s*", "", title).strip()
@@ -3237,6 +3290,69 @@ def is_ownership_trading_concern(title: str, snippet: str = "") -> bool:
     )
 
 
+def has_current_ownership_transaction_action(title: str) -> bool:
+    """A current ownership milestone outranks a retrospective second clause."""
+    if not named_governance_subject(title):
+        return False
+    headline = _compact(title)
+    if not re.search(r"경영권|최대주주|(?:구주|지분)\s*(?:매각|인수|거래)", headline):
+        return False
+    action_pattern = (
+        r"(?:인수|매각|합병)(?:\s*절차)?\s*(?:을|를)?\s*"
+        r"(?:재추진|추진|재개|착수|결정|완료|종결|본입찰|예비입찰|(?:본)?계약\s*체결)"
+    )
+    for clause in re.split(r"[…⋯]|\.{2,}|[;|]|(?<=[.!?])\s+", headline):
+        action = re.search(action_pattern, clause)
+        if not action and failure_is_transaction_outcome(clause):
+            action = re.search(r"무산|철회|중단|불발|실패|취소|계약\s*(?:해제|해지|파기)", clause)
+        if not action:
+            continue
+        prefix, suffix = clause[:action.start()], clause[action.end():]
+        historical = re.search(r"과거|당시|\d+\s*년\s*전|지난\s*20\d{2}\s*년", prefix)
+        resumed = historical and re.search(
+            r"이번|오늘|현재|올해|이날|딛고|넘어", prefix[historical.end():]
+        )
+        retrospective_object = re.match(r"\s*(?:의\s*)?(?:이면|전말|복기|재조명|당시)", suffix)
+        quoted_history = re.search(r"(?:했다는|했던|했었다는|당시).{0,12}(?:증언|회고|진술)", suffix)
+        if (not historical or resumed) and not retrospective_object and not quoted_history:
+            return True
+    return False
+
+
+def is_ownership_transaction_scrutiny(title: str, snippet: str = "") -> bool:
+    """Keep scrutiny of an ownership deal without inventing a live sale.
+
+    Search observations may preserve the investigation headline while cutting
+    the year or historical lead. An explicit scrutiny frame plus a named
+    ownership transaction is sufficient for analysis; publication time alone
+    is never evidence that the transaction is progressing today. A separate
+    current deal action in the headline still wins.
+    """
+    headline = _compact(title)
+    detail = _compact(snippet)
+    if not named_governance_subject(title):
+        return False
+    ownership = re.search(
+        r"경영권\s*(?:매각|인수|거래|이전|교체)|"
+        r"최대주주\s*(?:변경|교체)|(?:구주|지분)\s*(?:매각|인수|거래)",
+        headline,
+    )
+    if not ownership:
+        return False
+    scrutiny = re.search(
+        r"수상한|논란의|의문의|불투명한|의혹|주가\s*조작|불공정\s*거래|재조명|"
+        r"(?:거래|매각|인수|교체|이전).{0,8}(?:이면|전말|복기)",
+        headline,
+    )
+    historical_lead = (
+        re.search(r"과거|당시|\d+\s*년\s*전|지난\s*20\d{2}\s*년", detail)
+        and re.search(r"재조명|의혹|주가\s*조작|불공정\s*거래|거래\s*과정", detail)
+    )
+    if not scrutiny and not historical_lead:
+        return False
+    return not has_current_ownership_transaction_action(title)
+
+
 def is_corporate_reorganization_explainer(title: str, snippet: str = "") -> bool:
     """Recognize capital-return coverage tied to a specific ongoing restructuring."""
     headline = _compact(title)
@@ -3287,7 +3403,11 @@ def is_material_governance_analysis(
     current_structure = bool(structural_detail and current_progress)
     if is_general_succession_guidance(title, snippet):
         return False
-    if is_ownership_trading_concern(title, snippet) or is_corporate_reorganization_explainer(title, snippet):
+    if (
+        is_ownership_trading_concern(title, snippet)
+        or is_ownership_transaction_scrutiny(title, snippet)
+        or is_corporate_reorganization_explainer(title, snippet)
+    ):
         return True
     if not any(
         term in headline

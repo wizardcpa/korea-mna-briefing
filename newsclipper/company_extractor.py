@@ -28,6 +28,13 @@ TRANSACTION_LEAD_RE = re.compile(
 )
 NUMERIC_BRAND_NAMES = {"8퍼센트", "11번가", "3M"}
 NUMERIC_BRAND_NAMES_UPPER = {name.upper() for name in NUMERIC_BRAND_NAMES}
+OVERSEAS_SUBSIDIARY_COUNTRIES = (
+    "인도네시아", "베트남", "말레이시아", "싱가포르", "필리핀", "태국",
+    "인도", "중국", "일본", "미국", "영국", "독일", "프랑스", "호주", "캐나다",
+)
+OVERSEAS_SUBSIDIARY_NAME_RE = re.compile(
+    rf"(?P<owner>{COMPANY_CORE})\s+(?P<country>{'|'.join(OVERSEAS_SUBSIDIARY_COUNTRIES)})(?:법인)?"
+)
 LEADING_COMPANY_DESCRIPTORS = {
     "글로벌",
     "국내",
@@ -849,6 +856,68 @@ def headline_acquisition_financing_target(title: str) -> str:
     return clean_company_candidate(match.group("target")) if match else ""
 
 
+def named_overseas_subsidiary_parties(title: str, snippet: str) -> tuple[str, str] | None:
+    """Retain a country-qualified subsidiary only with an explicit legal entity.
+
+    A country in a market-expansion headline cannot stand in for an unnamed
+    target. The headline must identify the owner and country before a stake
+    acquisition, and the snippet must call that same compound name a legal entity.
+    """
+    match = re.match(
+        rf"^\s*(?P<buyer>{COMPANY_CORE})\s*[,，]\s*"
+        rf"(?P<target>{OVERSEAS_SUBSIDIARY_NAME_RE.pattern})\s+"
+        r"지분\s+(?:\d+(?:\.\d+)?\s*%\s*)?인수", clean_html_text(title),
+    )
+    if not match:
+        return None
+    if match.group("owner") in {"현지", "해외", "국내", "해당", "자회사", "계열사", "법인", "기업"}:
+        return None
+    buyer = clean_company_candidate(match.group("buyer"))
+    target = clean_company_candidate(match.group("target"))
+    observed = re.sub(r"\s+", "", clean_html_text(snippet))
+    legal_entity = re.escape(match.group("owner")) + r"(?:의)?" + re.escape(match.group("country")) + r"법인"
+    if not buyer or not target or buyer == target or not re.search(legal_entity, observed):
+        return None
+    return buyer, target
+
+
+def explicit_funding_investors(title: str, snippet: str) -> list[str]:
+    """Names from this funding round's investor list, not customers or old rounds."""
+    if not re.search(r"투자\s*유치|시리즈\s*[A-E]\s*(?:투자|유치)", title, re.IGNORECASE):
+        return []
+    investors: list[str] = []
+    for match in re.finditer(
+        r"(?:이번|신규)\s*(?:투자|라운드)(?:에는|에)\s+([^.!?\n|]{2,240})", snippet,
+    ):
+        clause = re.sub(r"\s+", "", match.group(1))
+        if re.search(r"불참|부인|사실(?:이)?아니|사실무근|사실과다르|가능성|소문|참여(?:하지|여부|할|하면|예정|계획)|(?:검토|논의)중", clause):
+            continue
+        asserted_participation = bool(re.search(r"(?:참여|합류|주도)(?:했|한다|하고있다)", clause))
+        # Search excerpts can end inside an explicit investor list. Accept
+        # that truncated list only when its immediately preceding sentence
+        # confirms that this round was actually received or raised.
+        prior_sentence = re.split(r"[.!?]\s*", snippet[:match.start()].rstrip().rstrip('.!?'))[-1]
+        confirmed_round = bool(
+            not re.search(r"지난|작년|당시|앞서", prior_sentence)
+            and re.search(r"투자를?\s*받았|투자를?\s*유치했|투자\s*유치에\s*성공했", prior_sentence)
+        )
+        truncated_list = snippet[match.end():].startswith(('...', '…'))
+        if not asserted_participation and not (confirmed_round and truncated_list):
+            continue
+        names = re.split(r"\s+(?:등이?|및|참여|주도)|(?:참여했|참여한|참여할|나섰)", match.group(1), maxsplit=1)[0]
+        for name in re.split(r"[,，·ㆍ]|(?:와|과)\s+", names):
+            name = name.strip()
+            if name.endswith(("이", "가", "은", "는")):
+                base = name[:-1]
+                if (STRONG_COMPANY_ENDING_RE.search(base) or base.endswith("기술투자")
+                        or re.fullmatch(ACRONYM_COMPANY, base)):
+                    name = base
+            company = clean_company_candidate(name)
+            if company and company not in investors:
+                investors.append(company)
+    return investors
+
+
 def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
     title = LEADING_BRACKET_RE.sub("", clean_html_text(item.title))
     snippet = clean_html_text(item.raw_snippet)
@@ -860,6 +929,8 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
             dart_candidates.append(match.group(1))
 
     primary_title_candidates = _from_title(title)
+    subsidiary_pair = named_overseas_subsidiary_parties(title, snippet)
+    primary_title_candidates.extend(subsidiary_pair or ())
     tender_pair = target_led_tender_parties(item.title, snippet)
     editorial_subject = editorial_transaction_subject(item.title, snippet)
     primary_title_candidates.extend(tender_pair or ())
@@ -909,6 +980,8 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
             str(value) for value in transaction_parties if str(value).strip()
         )
     snippet_candidates = _from_known_phrases(snippet)
+    funding_investors = explicit_funding_investors(title, snippet)
+    snippet_candidates.extend(funding_investors)
     snippet_candidates.extend(value for value in (recovered_target, recovered_recipient) if value and value not in primary_title_candidates)
 
     by_source = {
@@ -930,7 +1003,7 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
     accepted_snippet = [
         company
         for company in by_source["snippet"]
-        if company in {recovered_target, recovered_recipient} or not _is_unlinked_background_company(
+        if company in {recovered_target, recovered_recipient, *funding_investors} or not _is_unlinked_background_company(
             company,
             title=title,
             snippet=snippet,
@@ -946,6 +1019,10 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
     )]
     if tender_pair:
         companies = [company for company in companies if company != tender_pair[0] + "측"]
+    if subsidiary_pair:
+        # The geography is part of the observed subsidiary name, not a
+        # second company. Retain unresolved evidence when no such name exists.
+        companies = [company for company in companies if company not in OVERSEAS_SUBSIDIARY_COUNTRIES]
     companies = [
         company
         for company in companies
@@ -1007,9 +1084,12 @@ def attach_companies(item: NewsItem) -> None:
         item.metadata.get("transaction_party_roles"),
         dict,
     ):
+        subsidiary_pair = named_overseas_subsidiary_parties(item.title, item.raw_snippet)
         tender_pair = target_led_tender_parties(item.title, item.raw_snippet)
         editorial_subject = editorial_transaction_subject(item.title, item.raw_snippet)
-        if tender_pair:
+        if subsidiary_pair:
+            roles = {"buyer": [subsidiary_pair[0]], "target": [subsidiary_pair[1]]}
+        elif tender_pair:
             roles = {"buyer": [tender_pair[0]], "target": [tender_pair[1]]}
         elif editorial_subject:
             roles = {"target": [editorial_subject]}
@@ -2347,7 +2427,7 @@ def clean_company_candidate(raw: str) -> str:
     )
     if owned_business_unit:
         value = owned_business_unit.group("owner").strip()
-    if not value or value in STOPWORDS or value.upper() in STOPWORDS:
+    if not value or value in STOPWORDS or value.upper() in STOPWORDS or value == "직접":
         return ""
     # Categories and conjugated predicates are evidence about a company, not
     # legal names. Never let adjacency to an action turn them into event IDs.
@@ -2373,6 +2453,10 @@ def clean_company_candidate(raw: str) -> str:
         return ""
     if " " in value:
         is_acronym_company = bool(re.fullmatch(ACRONYM_COMPANY, value))
+        subsidiary_name = OVERSEAS_SUBSIDIARY_NAME_RE.fullmatch(value)
+        is_acronym_company = is_acronym_company or bool(
+            subsidiary_name and clean_company_candidate(subsidiary_name.group("owner"))
+        )
         is_acronym_company = is_acronym_company or bool(re.fullmatch(
             r"[가-힣]{2,20}\s+[A-Z][A-Z0-9]{1,7}|[A-Z][A-Za-z0-9&.-]+(?:\s+[A-Z][A-Za-z0-9&.-]+){1,3}", value,
         ))

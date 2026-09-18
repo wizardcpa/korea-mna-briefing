@@ -1971,6 +1971,14 @@ def explicit_current_transaction_targets(item: ClassifiedItem) -> set[str]:
 
 def transaction_scope_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     """Hard scope boundaries shared by semantic and fallback clustering."""
+    analysis_left = left.event_type == "governance" and left.story_role == "analysis"
+    analysis_right = right.event_type == "governance" and right.story_role == "analysis"
+    if analysis_left != analysis_right:
+        current = right if analysis_left else left
+        if current.event_type in {"mna", "minority_equity"} and current.story_role in {"transaction", "status_update", "filing"}:
+            return True
+    if _unproven_equity_filing_link(left, right):
+        return True
     left_key, right_key = issue_key(left), issue_key(right)
     if left_key.startswith("bidder-withdrawal:") or right_key.startswith("bidder-withdrawal:"):
         return left_key != right_key
@@ -1985,7 +1993,51 @@ def transaction_scope_conflict(left: ClassifiedItem, right: ClassifiedItem) -> b
     return bool(targets_left and targets_right and targets_left.isdisjoint(targets_right))
 
 
+def _unproven_equity_filing_link(left: ClassifiedItem, right: ClassifiedItem) -> bool:
+    """A shared filing issuer alone does not establish the same contract.
+
+    A seller can dispose of several investments. Missing target/party fields
+    must not be filled from another issuer's filing just because that issuer
+    names the seller. Correction payment prose is not contract identity: it
+    can mix old and revised dates or several instalments.
+    """
+    if left.item.origin != "dart" or right.item.origin != "dart":
+        return False
+    equity_form = r"타법인주식|출자증권|주식양수도|최대주주변경"
+    if not all(re.search(equity_form, _normalize(item.item.title)) for item in (left, right)):
+        return False
+    left_issuer = _canonical_company_name(left.item.title.partition(" - ")[0])
+    right_issuer = _canonical_company_name(right.item.title.partition(" - ")[0])
+    if not left_issuer or not right_issuer:
+        return False
+    left_receipt, right_receipt = _dart_receipt_number(left), _dart_receipt_number(right)
+    left_original = _dart_receipt_number(left, "dart_original_receipt_no")
+    right_original = _dart_receipt_number(right, "dart_original_receipt_no")
+    if ((left_receipt and left_receipt == right_receipt)
+        or (left_original and left_original in {right_receipt, right_original})
+        or (right_original and right_original in {left_receipt, left_original})):
+        return False
+    left_targets = explicit_current_transaction_targets(left)
+    right_targets = explicit_current_transaction_targets(right)
+    for item, issuer, targets in ((left, left_issuer, left_targets), (right, right_issuer, right_targets)):
+        if "최대주주변경을수반하는주식양수도계약" in _normalize(item.item.title):
+            targets.add(issuer)
+    if left_issuer == right_issuer:
+        # An unnamed second disposal cannot inherit the target of the first
+        # or obstruct its evidenced link to another issuer's filing.
+        return bool(left_targets) != bool(right_targets)
+    # A common buyer/seller can transact in several assets. Require a
+    # shared target, plus another explicit party, for cross-issuer support.
+    shared = explicit_transaction_company_keys(left).intersection(explicit_transaction_company_keys(right))
+    return len(shared) < 2 or not left_targets.intersection(right_targets)
+
+
 def _ownership_event_id(item: ClassifiedItem) -> str | None:
+    if item.event_type == "governance" and item.story_role == "analysis":
+        # A scrutiny article can quote the target and its historical sale.
+        # Keep its governance identity instead of overriding it with the
+        # current takeover's ownership ID during history-card coalescing.
+        return None
     if bidder_withdrawal_event_key(item):
         return None
     if is_transaction_enforcement_coverage(item.item.title, item.item.raw_snippet):

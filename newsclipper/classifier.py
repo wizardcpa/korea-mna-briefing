@@ -53,6 +53,7 @@ from newsclipper.taxonomy import (
     is_concrete_equity_transaction,
     is_current_completion_with_background_opposition,
     is_material_governance_analysis,
+    has_current_ownership_transaction_action,
     is_transaction_enforcement_coverage,
     is_transaction_enforcement_event,
     is_material_legal_reform_event,
@@ -3897,6 +3898,11 @@ def _is_historical_transaction_litigation_or_retrospective_noise(title: str, tex
     if not any(term in lowered_text for term in transaction_terms):
         return False
     if _is_historical_failure_then_current_completion(title):
+        return False
+
+    if has_current_ownership_transaction_action(title):
+        # An earlier transaction in a secondary clause does not invalidate a
+        # named buyer's current bid, signing or renewed sale process.
         return False
 
     current_transaction_impact_terms = [

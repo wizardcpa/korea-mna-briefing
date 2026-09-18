@@ -528,7 +528,7 @@ class DailyGlobalDedupeTest(unittest.TestCase):
             "event:deal:동아쏘시오홀딩스|동아제약|merger",
         )
 
-    def test_related_dabolink_terra_dart_filings_form_one_event(self) -> None:
+    def test_only_confirmed_dabolink_terra_filings_form_one_event(self) -> None:
         items = [
             _classified(
                 "테라사이언스 - [기재정정]타법인주식및출자증권처분결정",
@@ -567,13 +567,17 @@ class DailyGlobalDedupeTest(unittest.TestCase):
 
         clusters = cluster_items(items)
 
-        self.assertEqual(len(clusters), 1)
+        self.assertEqual(len(clusters), 2)
+        confirmed = next(cluster for cluster in clusters if items[2] in cluster.items)
+        self.assertEqual({item.item.url for item in confirmed.items}, {items[0].item.url, items[2].item.url})
+        unproved = next(cluster for cluster in clusters if items[1] in cluster.items)
+        self.assertEqual(unproved.items, [items[1]])
         self.assertNotIn(
             "양수도주식수",
             issue_debug(items[1])["canonical_entities"],
         )
         self.assertEqual(
-            history_event_id(clusters[0]),
+            history_event_id(confirmed),
             "event:deal:다보링크|테라사이언스|acquisition",
         )
 

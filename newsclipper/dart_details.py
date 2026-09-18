@@ -449,9 +449,10 @@ def _html_rows(document: str) -> list[list[str]]:
             _clean_html(cell)
             for cell in re.findall(r"<t[dh]\b[^>]*>(.*?)</t[dh]>", row_html, flags=re.IGNORECASE | re.DOTALL)
         ]
-        cleaned = [cell for cell in cells if cell]
-        if cleaned:
-            rows.append(cleaned)
+        if any(cells):
+            # Column positions are meaningful in before/after correction
+            # tables. Dropping an empty after-cell shifts the reason into it.
+            rows.append(cells)
     return rows
 
 
@@ -641,15 +642,12 @@ def _party_quality(value: str) -> tuple[int, int]:
 
 
 def _extract_transaction_value(rows: list[list[str]]) -> str:
-    for cells in rows:
-        for index, label in enumerate(cells[:-1]):
-            normalized = _normalize_label(label)
-            if not any(term in normalized for term in VALUE_LABEL_TERMS):
-                continue
-            value = cells[index + 1].strip()
-            if re.search(r"\d", value):
-                return value
-    return ""
+    # Both public value and history facts must use the same current column.
+    # Reading the cell immediately after the label selects ``정정 전`` in a
+    # correction table and disagrees with the material transaction amount.
+    fields = _extract_transaction_material_fields(rows, parties=[], role_values={})
+    value = str(fields.get("transaction_amount") or "")
+    return value if re.search(r"\d", value) else ""
 
 
 def _extract_transaction_material_fields(
@@ -683,15 +681,12 @@ def _extract_transaction_material_fields(
             if not field:
                 continue
             value = ""
-            if (
-                correction_after_column is not None
-                and correction_after_column < len(cells)
-                and correction_after_column > index
-            ):
-                value = _clean_material_value(
-                    cells[correction_after_column]
-                )
-            if not value:
+            if correction_after_column is not None:
+                if correction_after_column < len(cells) and correction_after_column > index:
+                    value = _clean_material_value(cells[correction_after_column])
+                # An empty/deleted/missing new value is not permission to
+                # reuse the old value (or the correction-reason column).
+            else:
                 value = _next_material_value(cells, index + 1)
             if not value:
                 continue
@@ -724,6 +719,8 @@ def _clean_material_value(raw_value: str) -> str:
     value = re.sub(r"\s+", " ", raw_value).strip(" .,:;|")
     normalized = _normalize_label(value)
     if not normalized or normalized in DART_ROLE_ONLY_TERMS:
+        return ""
+    if normalized in {"삭제", "항목삭제", "내용삭제", "기재삭제", "삭제함", "공란", "미기재"}:
         return ""
     if normalized in {
         term

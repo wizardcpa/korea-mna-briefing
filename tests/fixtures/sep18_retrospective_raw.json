@@ -1,0 +1,99 @@
+{
+  "source": "Saved raw Sept18 collection; article body independently reviewed 2026-09-18",
+  "source_url": "https://news.dealsitetv.com/articles/176098",
+  "verified_editorial_context": "Current scrutiny of 2021 ownership transactions, not a newly initiated sale",
+  "items": [
+    {
+      "title": "[세종메디칼 미스터리] 수상한 경영권 매각, 한몸처럼 움직인 세력들",
+      "url": "https://news.dealsitetv.com/articles/176098",
+      "source": "news.dealsitetv.com",
+      "published_at": "2026-09-17T13:44:00+09:00",
+      "raw_snippet": "① FI가 프리미엄 지급, 경영권은 타임이 저렴하게 가져가…FI는 단기간 차익실현 최근 정치권과 주주들을... 이들은 주가급등 2달전 기존 최대주주로부터 프리미엄을 얹어 구주를 인수했는데, 경영권은 다른 곳에...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://news.dealsitetv.com/articles/176098",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[세종메디칼 미스터리] 수상한 경영권 매각, 한몸처럼 움직인 세력들",
+      "url": "https://news.dealsitetv.com/articles/176098",
+      "source": "news.dealsitetv.com",
+      "published_at": "2026-09-17T13:44:00+09:00",
+      "raw_snippet": "같은해 10월 27일과 28일 이틀간 뉴하라19호 투자조합을 제외한 3개 조합이 지분을 전량 매도했다. 매도단가 역시 비슷했다. BMC컨소시엄은 27일 201만주를 5445원에 매도했고, 28일 128만주를 4159원에 매도했다. 21-13호 마사...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://news.dealsitetv.com/articles/176098",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[세종메디칼 미스터리] 수상한 경영권 매각, 한몸처럼 움직인 세력들",
+      "url": "https://news.dealsitetv.com/articles/176098",
+      "source": "news.dealsitetv.com",
+      "published_at": "2026-09-17T13:44:00+09:00",
+      "raw_snippet": "세종메디칼은 코로나19 치료제를 개발하던 제넨셀 인수를 재료로 주가가 급등했는데, FI들은... 같은해 10월 27일과 28일 이틀간 뉴하라19호 투자조합을 제외한 3개 조합이 지분을 전량 매도했다. 매도단가 역시...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://news.dealsitetv.com/articles/176098",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "[세종메디칼 미스터리] 수상한 경영권 매각, 한몸처럼 움직인 세력들",
+      "url": "https://news.dealsitetv.com/articles/176098",
+      "source": "news.dealsitetv.com",
+      "published_at": "2026-09-17T13:44:00+09:00",
+      "raw_snippet": "같은해 10월 27일과 28일 이틀간 뉴하라19호 투자조합을 제외한 3개 조합이 지분을 전량 매도했다. 매도단가 역시 비슷했다. BMC컨소시엄은 27일 201만주를 5445원에 매도했고, 28일 128만주를 4159원에 매도했다. 21-13호 마사...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://news.dealsitetv.com/articles/176098",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    }
+  ],
+  "direct_ownership_items": [
+    {
+      "title": "KB국민은행, KB데이터시스템 인도네시아 지분 95.1% 인수 추진",
+      "url": "https://www.fnnews.com/news/202609171216489733",
+      "source": "fnnews.com",
+      "published_at": "2026-09-17T13:19:00+09:00",
+      "raw_snippet": "KB 데이터시스템 인도네시아법인이 16일 발표한 공시에 따르면 인수가 완료되면 KB국민은행의 직접 지분율은 기존보다 확대돼 발행·납입 주식의 99.99%를 보유하게 된다. 이번 거래는 인도네시아에서 KB금융그룹...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://n.news.naver.com/mnews/article/014/0005577329?sid=101",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    }
+  ]
+}

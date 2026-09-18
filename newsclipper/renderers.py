@@ -16,7 +16,7 @@ from newsclipper.amounts import (
     iter_korean_won_amounts,
     parse_korean_won_amount,
 )
-from newsclipper.company_extractor import clean_company_candidate, extract_companies
+from newsclipper.company_extractor import clean_company_candidate, extract_companies, explicit_funding_investors
 from newsclipper.event_semantics import (
     has_confirmed_regulatory_approval,
     has_non_transaction_amount_context,
@@ -3898,6 +3898,15 @@ def _telegram_cluster_related_companies_with_entity_identity(
         for term in ("공개매각", "공개 매각", "재입찰")
     )
     normalized_primary_title = re.sub(r"[^가-힣a-z0-9]", "", primary.item.title.lower())
+    current_funding_investors = {
+        name
+        for item in cluster.items
+        for name in explicit_funding_investors(item.item.title, item.item.raw_snippet)
+    }
+    normalized_funding_investors = {
+        re.sub(r"[^가-힣a-z0-9]", "", name.lower())
+        for name in current_funding_investors
+    }
     title_aliases = {
         alias
         for token in TITLE_TOKEN_RE.findall(primary.item.title)
@@ -3916,6 +3925,9 @@ def _telegram_cluster_related_companies_with_entity_identity(
         structured_parties = classified.item.metadata.get("transaction_parties")
         if not isinstance(structured_parties, list):
             structured_parties = []
+        structured_parties = list(structured_parties) + explicit_funding_investors(
+            classified.item.title, classified.item.raw_snippet,
+        )
         structured_keys = {
             alias
             for candidate in structured_parties
@@ -3932,7 +3944,8 @@ def _telegram_cluster_related_companies_with_entity_identity(
                     for candidate in raw_sellers
                     if (alias := _company_alias_key(str(candidate)))
                 )
-        candidates = list(extract_companies(classified.item))
+        candidates = explicit_funding_investors(classified.item.title, classified.item.raw_snippet)
+        candidates.extend(extract_companies(classified.item))
         candidates.extend(str(candidate) for candidate in structured_parties)
         for candidate in candidates:
             company = clean_company_candidate(candidate)
@@ -3940,6 +3953,14 @@ def _telegram_cluster_related_companies_with_entity_identity(
                 continue
             alias = _company_alias_key(company)
             normalized_company = re.sub(r"[^가-힣a-z0-9]", "", company.lower())
+            # Headlines may shorten a participating subsidiary to its group.
+            # Preserve the explicitly named investor for display only; never
+            # turn the group and its subsidiary into a global entity alias.
+            if (
+                normalized_company not in normalized_funding_investors
+                and any(name.startswith(normalized_company) for name in normalized_funding_investors)
+            ):
+                continue
             if (
                 not alias
                 or normalized_company in normalized_primary_title

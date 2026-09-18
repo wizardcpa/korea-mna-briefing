@@ -127,6 +127,61 @@ def restore_archived_titles(items, evidence, *, evidence_path, evidence_sha256):
     return dict(restored)
 
 
+def editorial_checks(golden, cards, events, event_facts, delivered_facts, newly_recorded):
+    """Check independently specified editorial outcomes, including omissions."""
+    checks = {}
+    normalize = lambda value: "".join(str(value).split()).casefold()
+    for group in golden.get("groups", []):
+        name = group["name"]
+        matches = [c for c in cards if any(term in c["title"] for term in group["title_contains_any"])]
+        if "card_count" in group:
+            checks[name + ":card_count"] = len(matches) == group["card_count"]
+        if "max_card_count" in group:
+            checks[name + ":max_card_count"] = len(matches) <= group["max_card_count"]
+        for key, same in (("same_event_source_urls", True), ("separate_event_source_urls", False)):
+            if group.get(key):
+                owners = [{e["event_id"] for e in events
+                           if any(fragment in link["url"] for link in e.get("source_links", []))}
+                          for fragment in group[key]]
+                checks[name + (":same_event_including_held" if same else ":separate_events_including_held")] = (
+                    all(len(value) == 1 for value in owners)
+                    and (all(value == owners[0] for value in owners) if same
+                         else len(set.union(*owners)) == len(owners)))
+        for field, key in (("public_section", "section"), ("story_role", "story_role")):
+            if field in group:
+                checks[name + ":" + key] = all(c.get(field) == group[field] for c in matches)
+        if group.get("forbidden_statuses"):
+            checks[name + ":supported_status"] = all(c.get("deal_status") not in group["forbidden_statuses"] for c in matches)
+        if group.get("required_facts"):
+            checks[name + ":required_facts"] = all(set(group["required_facts"]).issubset(event_facts.get(c["event_id"], [])) for c in matches)
+        if group.get("title_must_contain"):
+            checks[name + ":title_meaning_preserved"] = all(all(term in c["title"] for term in group["title_must_contain"]) for c in matches)
+        if group.get("title_must_not_contain"):
+            checks[name + ":no_title_noise"] = all(not any(term in c["title"] for term in group["title_must_not_contain"]) for c in matches)
+        if group.get("forbidden_facts"):
+            checks[name + ":supported_facts"] = all(
+                not set(group["forbidden_facts"]).intersection(facts)
+                for c in matches for facts in (event_facts.get(c["event_id"], []),
+                    delivered_facts.get(c["event_id"], []), newly_recorded.get(c["event_id"], [])))
+        for field in ("related_companies", "transaction_parties"):
+            for prefix in ("required_", "forbidden_"):
+                key = prefix + field
+                if group.get(key):
+                    required = {normalize(value) for value in group[key]}
+                    checks[name + ":" + key] = all(
+                        required.issubset({normalize(v) for v in c.get(field, [])}) if prefix == "required_"
+                        else not required.intersection({normalize(v) for v in c.get(field, [])}) for c in matches)
+        if group.get("metadata_must_contain"):
+            checks[name + ":metadata_meaning_preserved"] = all(
+                all(normalize(term) in normalize(" | ".join(c.get("display_metadata", [])))
+                    for term in group["metadata_must_contain"]) for c in matches)
+        if group.get("omit_amount"):
+            checks[name + ":amount_omitted"] = all(
+                not any(f.startswith(("price:", "amount:", "funding-target:")) for f in delivered_facts.get(c["event_id"], []))
+                and not any("억" in value for value in c.get("display_metadata", [])) for c in matches)
+    return checks
+
+
 def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectations=None, receipt_dir=None, title_evidence_path=None):
     input_path, sent_path, ledger_path, out = map(Path, (input_path, sent_path, ledger_path, out))
     out = out.resolve()
@@ -281,49 +336,8 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
         checks["same_input_after_simulated_delivery_has_no_cards"] = not second_cards
     if expectations:
         golden = json.loads(Path(expectations).read_text(encoding="utf-8"))
-        for group in golden.get("groups", []):
-            matches = [c for c in cards if any(term in c["title"] for term in group["title_contains_any"])]
-            if "card_count" in group:
-                checks[group["name"] + ":card_count"] = len(matches) == group["card_count"]
-            if "max_card_count" in group:
-                checks[group["name"] + ":max_card_count"] = len(matches) <= group["max_card_count"]
-            if group.get("same_event_source_urls"):
-                owners = []
-                for fragment in group["same_event_source_urls"]:
-                    owners.append({event["event_id"] for event in data["events"]
-                                   if any(fragment in link["url"] for link in event.get("source_links", []))})
-                checks[group["name"] + ":same_event_including_held"] = bool(owners) and all(
-                    len(value) == 1 and value == owners[0] for value in owners)
-            if group.get("forbidden_statuses"):
-                checks[group["name"] + ":supported_status"] = all(c.get("deal_status") not in group["forbidden_statuses"] for c in matches)
-            if group.get("public_section"):
-                checks[group["name"] + ":section"] = all(c.get("public_section") == group["public_section"] for c in matches)
-            if group.get("required_facts"):
-                checks[group["name"] + ":required_facts"] = all(
-                    set(group["required_facts"]).issubset(briefing.event_facts.get(c["event_id"], []))
-                    for c in matches
-                )
-            if group.get("title_must_contain"):
-                checks[group["name"] + ":title_meaning_preserved"] = all(
-                    all(term in c["title"] for term in group["title_must_contain"]) for c in matches
-                )
-            if group.get("title_must_not_contain"):
-                checks[group["name"] + ":no_title_noise"] = all(
-                    not any(term in c["title"] for term in group["title_must_not_contain"]) for c in matches
-                )
-            if group.get("forbidden_facts"):
-                checks[group["name"] + ":supported_facts"] = all(
-                    not set(group["forbidden_facts"]).intersection(facts)
-                    for c in matches for facts in (briefing.event_facts.get(c["event_id"], []),
-                        (briefing.delivered_event_facts or {}).get(c["event_id"], []),
-                        newly_recorded_by_event[c["event_id"]])
-                )
-            if group.get("omit_amount"):
-                checks[group["name"] + ":amount_omitted"] = all(
-                    not any(f.startswith(("price:", "amount:", "funding-target:")) for f in (briefing.delivered_event_facts or {}).get(c["event_id"], []))
-                    and not any("억" in value for value in c.get("display_metadata", []))
-                    for c in matches
-                )
+        checks.update(editorial_checks(golden, cards, data["events"], briefing.event_facts,
+                                      briefing.delivered_event_facts or {}, newly_recorded_by_event))
     text = paths["telegram"].read_text(encoding="utf-8")
     (out / "telegram-preview.html").write_text('<!doctype html><meta charset="utf-8"><title>M&A 미리보기</title><main style="max-width:850px;margin:36px auto;padding:24px;white-space:pre-wrap;font:16px/1.7 system-ui;overflow-wrap:anywhere">' + text + '</main>', encoding="utf-8")
     result = {

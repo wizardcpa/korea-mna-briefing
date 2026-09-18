@@ -145,7 +145,8 @@ class September18IdentityTest(unittest.TestCase):
     def test_actual_series_subject_survives_but_adjective_is_not_company(self):
         row = self.actual('세종메디칼 미스터리')[0]
         self.assertEqual(row.item.metadata['transaction_party_roles']['target'], ['세종메디칼'])
-        self.assertEqual(history_event_id(cluster_items([row])[0]), 'event:ownership-transfer:세종메디칼')
+        self.assertEqual((row.event_type, row.story_role), ('governance', 'analysis'))
+        self.assertEqual(history_event_id(cluster_items([row])[0]), 'event:governance-analysis:세종메디칼:2026-09-17')
         self.assertNotIn('수상한', row.item.metadata['companies'])
         self.assertEqual(clean_company_candidate('수상한고양이'), '수상한고양이')
         for title, snippet in (

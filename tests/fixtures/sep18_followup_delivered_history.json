@@ -1,0 +1,190 @@
+{
+  "provenance": "Read-only excerpts of actual September 18 sent ledger at GitHub 649b777; paired with unchanged receipt in sep18_history_raw.json. Do not rewrite original sent facts.",
+  "events": {
+    "event:ownership-transfer:수상한": {
+      "facts": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "observed_facts": [
+        "control:control_transfer",
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-09-18T08:15:28.282146+09:00",
+      "last_seen": "2026-09-18T08:15:28.282146+09:00",
+      "observed_url_hashes": [
+        "d8132230bd370d36a760b2ad72a66f432006c19f620515fc8a7ab827ded98434"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "09ed811d3cc25a19ee1af920f1ec6fe50a2c9e0d66325f83c9f1d5d36303274a"
+      ],
+      "last_sent": "2026-09-18T08:15:28.282146+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:인도네시아": {
+      "facts": [
+        "party:kb국민은행"
+      ],
+      "observed_facts": [
+        "control:control_transfer",
+        "party:kb국민은행",
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-09-18T08:15:28.282146+09:00",
+      "last_seen": "2026-09-18T08:15:28.282146+09:00",
+      "observed_url_hashes": [
+        "8dc3cf792063686db9ce3b698709b59f488d44ab51ab91be24073694bf87a482"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "5c246d2038c5dfee18ddd62105b7c3daf5a0970428639e46807c942fca43d8c4"
+      ],
+      "last_sent": "2026-09-18T08:15:28.282146+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:funding:인핸스:round:series-c": {
+      "facts": [
+        "amount:krw:512억",
+        "party:lg",
+        "party:포스코",
+        "round:series-c"
+      ],
+      "observed_facts": [
+        "amount:krw:512억",
+        "round:series-c"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-09-18T08:15:28.282146+09:00",
+      "last_seen": "2026-09-18T08:15:28.282146+09:00",
+      "observed_url_hashes": [
+        "28c247056851d243ebc551c343d924687c3d0ad41e63e115e98108bf684fd188",
+        "36f9a6b3865d4453a636ffbf82861bf439fd334e2b5831d5f16e057e929bc23b",
+        "5c307125c0fd75bff39eb9029e6ac70ce59b32d5aef7d91ea46b86b4f2b3a588",
+        "6609ac253cad4e00e0ddba7979e3593961ecfdddfc51312e9f1485cb18cfa50b",
+        "9001947f92a8aa1592aea26017034ddd90d4f26b2908ebfa40057a8d31eb91a7",
+        "930bdb28ca9c51195ae229a6448157d047b1f330847523154c81928579bcb8de",
+        "a007dae7f3f84fda5d285242bef2313b2fd8651616fac7dc018b1ad3c43eb250",
+        "c00c526e0a0bb50c84a67aa200009a6585ffd9aaa2732b731ac027f8d02b2281"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "2e253966f91b0dbf1873941dcd12eb2c076bd61e599b1ad1411a24b31aec66f6",
+        "35af19f5b2d247fb748bb91f88fd40cd9a3d95477b17c0f9dd8bfedaa7709a7b",
+        "39355faa1213b7411432cb17f9e531b1230809447111533f4089004cdad8b715",
+        "39d4598385988d3a7c232a97836c89f545a068e1128dde62cf77c24317f72de1",
+        "4a2c4e9d5b9bb4162dbb5eedcf174c42dc7e31f8ee339ec45ae246ef82466782",
+        "4dff9b6dad9a36e0eb9b5f92638b7aad23f53d333648923300bec806f01e3649",
+        "4fed796862b2ce20af65c4e10a5d0e2a98461246292bf32c844b560eb2bc4f20",
+        "6a9338ee4720d74bb17ac824efff59261424fa1d2c3045af97503ff4cfb3d689",
+        "7304d0853cb902afd102991dbdf95417972afeb6f4f423425622eb6cdf92d250",
+        "d6cf7f693677ecb8e6cbd4a8449ff00ce84808a9b115cd93cd164ecc5f7300eb",
+        "dfce838ca27478aa1719e4a53b35dd97f08ad0aa1b8e77d4fdc4f6120ad93f08"
+      ],
+      "last_sent": "2026-09-18T08:15:28.282146+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:deal:다보링크|테라사이언스|acquisition": {
+      "facts": [
+        "condition:control-transfer",
+        "control:control_transfer",
+        "deal-field:closing-date:7adde3ab68e3a013b2bc",
+        "deal-field:holding-ratio:1bd95f4c70927edb5024",
+        "deal-field:holding-ratio:40ffb112b7f10d10d5a7",
+        "deal-field:ownership-relationship:f7aa981a518dfc289bec",
+        "deal-field:share-count:22c16e38d9805b24f722",
+        "deal-field:share-count:3f071c0bfe876bfb402b",
+        "deal-field:share-count:81a8dafed2adeb24ce19",
+        "deal-field:share-count:8e3d7c270f6e1f00a78f",
+        "deal-field:target:a697f4f74855f49bc2c8",
+        "deal-field:transaction-amount:23eb4864e8375b64677c",
+        "deal-field:transaction-amount:240980fb76b47d82a3c9",
+        "deal-field:transaction-amount:373f589eeb602c224577",
+        "deal-field:transaction-amount:b4390eadf2e796cb1a60",
+        "deal-field:transaction-amount:f594d31e86498bd6d619",
+        "deal-field:transaction-value:23eb4864e8375b64677c",
+        "deal-field:transaction-value:240980fb76b47d82a3c9",
+        "deal-field:transaction-value:f594d31e86498bd6d619",
+        "filing:share-disposal",
+        "filing:share-transfer-contract",
+        "party:다보링크",
+        "party:양수도주식수",
+        "party:엠피에스인베스트",
+        "party:테라사이언스",
+        "stage:confirmed",
+        "status:contract",
+        "status:failed",
+        "status:observed"
+      ],
+      "observed_url_hashes": [
+        "120ba1a4e8708b418c19493a0545bd21644505e65f73c95115b638191522d9a9",
+        "431c3fa5a6e2e28c09952a6b80c9bcf9bcbe73f2a24277352321d99b18ae63e3",
+        "4f728d2b32c9138790230be8e7bd8f0b86468d1ad46dd21b151454585f1f0132",
+        "533c82f8140e8c7af0e6e562324bdaea5bac54c8f16e9c386945598cef711cd0",
+        "9d0afb92636f1506853e41dd3750668efd9ea4c35539128ac5a4cad06191caa8",
+        "b1feffed700916d8f58dedddbeec57701fbcb555696edd8624dc520d54967e4d",
+        "b2349ff87628b06db1b95b2846e95f17ba5cadd0c0650774680c0bdd037061da",
+        "c30ac5807d203cc2d3e77de617954f06faa44e91d5068bfe951f212650c22d09",
+        "ce2adb4160a1fd41ff708b4b75312f155b6fc34a9967ae4481352bea73ab37ae"
+      ],
+      "observed_family_keys": [
+        "dart:deal:00373021:주요사항보고서타법인주식및출자증권양도결정:2e74b2a8e01bd659",
+        "dart:deal:00373021:주요사항보고서타법인주식및출자증권양도결정:2f0d8b1c4dd62ae2",
+        "dart:deal:00373021:타법인주식및출자증권처분결정:9f29cd0883d0d5a6",
+        "dart:deal:00373021:타법인주식및출자증권처분결정자율공시:9f29cd0883d0d5a6",
+        "dart:deal:00373021:타법인주식및출자증권처분결정철회:9f29cd0883d0d5a6",
+        "dart:deal:01416642:최대주주변경을수반하는주식양수도계약체결:74f063636d37f6b3",
+        "dart:family:00373021:주요사항보고서타법인주식및출자증권양도결정",
+        "dart:family:00373021:타법인주식및출자증권처분결정",
+        "dart:family:00373021:타법인주식및출자증권처분결정자율공시",
+        "dart:family:00373021:타법인주식및출자증권처분결정철회",
+        "dart:family:01416642:최대주주변경을수반하는주식양수도계약체결"
+      ],
+      "observed_facts": [
+        "condition:control-transfer",
+        "control:control_transfer",
+        "deal-field:closing-date:7adde3ab68e3a013b2bc",
+        "deal-field:contract-date:7adde3ab68e3a013b2bc",
+        "deal-field:ownership-relationship:f7aa981a518dfc289bec",
+        "deal-field:share-count:294769b3c120ffb615c4",
+        "deal-field:share-count:3f071c0bfe876bfb402b",
+        "deal-field:transaction-amount:d0352eb58461247abf06",
+        "deal-field:transaction-amount:f22a0beea8d6cf9be8f4",
+        "deal-field:transaction-value:d0352eb58461247abf06",
+        "filing:share-disposal",
+        "filing:share-transfer-contract",
+        "party:다보링크",
+        "party:엠피에스인베스트",
+        "party:테라사이언스",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "observed_event_aliases": [],
+      "facts_schema_version": 4,
+      "first_seen": "2026-07-27T08:05:14.956321+09:00",
+      "last_seen": "2026-09-18T08:15:28.282146+09:00",
+      "last_sent": "2026-09-18T08:15:28.282146+09:00",
+      "last_sent_status": "updated",
+      "delivery_disposition": "delivered",
+      "observed_fingerprints": [
+        "07951c1daa7ab202391cb76bdae9c3b87bdf68d61207c1f9453d45d25f99573a",
+        "2d9ef1e6a008f2b5cca351561b6622111954ead518c2319cbcc5cbd36495b208",
+        "311ea10e5b33002fe23f0f89980f72e94015cc257840e1faa0eda2265a106ecb",
+        "3b21a2a42336f330d97d69198bc65b437f7486ae294c24d0defec7b60683621e",
+        "4f8c5eedfecd3340511b2b3b80aeea23f9d996c0acc4c16049018634ab7a6aa3",
+        "8bab1d39f904103852901eb716def4169fa01cf2782ea6e1bb0aa535db5f32d6",
+        "909b325a45a0cb10441aca1b3f295c0404c88637670c1e65b7a8be8410f2947a",
+        "a16ce600c123bb5660de27fdd17403ffa86805d0e6f0b8eda4e7a8422ffafd98",
+        "ece69f1e4f4ff21266880215086a395e84c3c6d3e4d9b77160db79529ddbe389"
+      ]
+    }
+  }
+}

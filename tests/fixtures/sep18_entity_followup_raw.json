@@ -1,0 +1,271 @@
+{
+  "source": "Actual run 35284806247; canonical coalesced original search observations for KB Indonesia and Enhans funding",
+  "items": [
+    {
+      "title": "인핸스, 512억 원 규모 시리즈 C 투자 유치…누적 810억 원, 사업적 신뢰...",
+      "url": "https://www.aitimes.kr/news/articleView.html?idxno=41972",
+      "source": "aitimes.kr",
+      "published_at": "2026-09-17T12:20:00+09:00",
+      "raw_snippet": "한편, 인핸스는 이번 시리즈 C에 앞서 2025년 1월 시리즈 B 투자를 유치했으며, 2026년 4월 네이버벤처스로부터 전략투자를 유치한 바 있다. 네이버벤처스는 설립 이후 실리콘밸리를 중심으로 해외 스타트업에 투자해...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "스타트업 투자유치",
+        "naver_link": "https://www.aitimes.kr/news/articleView.html?idxno=41972",
+        "query_provenance": [
+          "스타트업 투자유치",
+          "시리즈B 투자유치"
+        ],
+        "collection_passes": [
+          "initial"
+        ],
+        "canonical_article_url": "aitimes.kr/news/articleView.html?idxno=41972",
+        "canonical_duplicate_count": 2,
+        "canonical_source_urls": [
+          "https://www.aitimes.kr/news/articleView.html?idxno=41972"
+        ],
+        "canonical_sources": [
+          "aitimes.kr"
+        ],
+        "canonical_origins": [
+          "naver_news"
+        ]
+      }
+    },
+    {
+      "title": "인핸스, 512억원 규모 시리즈C 투자 유치",
+      "url": "https://byline.network/?p=9004111222620511",
+      "source": "byline.network",
+      "published_at": "2026-09-17T13:36:00+09:00",
+      "raw_snippet": "인핸스 창사 이래 최대 규모 투자 유치로, 현재 누적 투자금은 810억원이다. 시리즈 C는 기존 주주인... 마이크로소프트 Pegasus 프로그램 선정과 마이크로소프트 AI 스타트업 얼라이언스 참여 등 글로벌 사업 기반도 함께...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "스타트업 투자유치",
+        "naver_link": "https://byline.network/?p=9004111222620511",
+        "query_provenance": [
+          "스타트업 투자유치"
+        ],
+        "collection_passes": [
+          "initial"
+        ],
+        "canonical_article_url": "byline.network/?p=9004111222620511",
+        "canonical_duplicate_count": 1,
+        "canonical_source_urls": [
+          "https://byline.network/?p=9004111222620511"
+        ],
+        "canonical_sources": [
+          "byline.network"
+        ],
+        "canonical_origins": [
+          "naver_news"
+        ]
+      }
+    },
+    {
+      "title": "AX 솔루션 인핸스, 512억원 시리즈C 유치 “인프라·데이터 고도화 집중...",
+      "url": "https://www.ddaily.co.kr/page/view/2026091709182127611",
+      "source": "ddaily.co.kr",
+      "published_at": "2026-09-17T09:24:00+09:00",
+      "raw_snippet": "기업 대상 인공지능(AI) 전환(AX)을 제공하는 기업 인핸스가 512억원 규모 시리즈C 투자 유치에 성공했다. 기존 고객사인 포스코·LG·롯데그룹 계열 투자사가 전략적 투자자로 합류하면서 실제 솔루션 도입 과정에서...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "시리즈B 투자유치",
+        "naver_link": "https://n.news.naver.com/mnews/article/138/0002241734?sid=105",
+        "query_provenance": [
+          "시리즈B 투자유치"
+        ],
+        "collection_passes": [
+          "initial"
+        ],
+        "canonical_article_url": "ddaily.co.kr/page/view/2026091709182127611",
+        "canonical_duplicate_count": 1,
+        "canonical_source_urls": [
+          "https://www.ddaily.co.kr/page/view/2026091709182127611"
+        ],
+        "canonical_sources": [
+          "ddaily.co.kr"
+        ],
+        "canonical_origins": [
+          "naver_news"
+        ]
+      }
+    },
+    {
+      "title": "KB국민은행, KB데이터시스템 인도네시아 지분 95.1% 인수 추진",
+      "url": "https://www.fnnews.com/news/202609171216489733",
+      "source": "fnnews.com",
+      "published_at": "2026-09-17T13:19:00+09:00",
+      "raw_snippet": "KB 데이터시스템 인도네시아법인이 16일 발표한 공시에 따르면 인수가 완료되면 KB국민은행의 직접 지분율은 기존보다 확대돼 발행·납입 주식의 99.99%를 보유하게 된다. 이번 거래는 인도네시아에서 KB금융그룹...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://n.news.naver.com/mnews/article/014/0005577329?sid=101",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ],
+        "canonical_article_url": "fnnews.com/news/202609171216489733",
+        "canonical_duplicate_count": 1,
+        "canonical_source_urls": [
+          "https://www.fnnews.com/news/202609171216489733"
+        ],
+        "canonical_sources": [
+          "fnnews.com"
+        ],
+        "canonical_origins": [
+          "naver_news"
+        ]
+      }
+    },
+    {
+      "title": "AI 에이전트 스타트업 인핸스, 512억 원 투자유치",
+      "url": "https://www.hankookilbo.com/news/article/A2026091717180002243?did=NA",
+      "source": "hankookilbo.com",
+      "published_at": "2026-09-17T17:24:00+09:00",
+      "raw_snippet": "인공지능(AI) 에이전트를 개발하는 신생기업(스타트업) 인핸스는 17일 512억 원 규모의 시리즈C 투자를 받았다고 밝혔다. 이번 투자에는 포스코기술투자와 LG CNS, 롯데벤처스, 타임폴리오자산운용, 스톤브릿지벤처스...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "스타트업 투자유치",
+        "naver_link": "https://n.news.naver.com/mnews/article/469/0000954669?sid=105",
+        "query_provenance": [
+          "스타트업 투자유치"
+        ],
+        "collection_passes": [
+          "initial"
+        ],
+        "canonical_article_url": "hankookilbo.com/news/article/A2026091717180002243",
+        "canonical_duplicate_count": 1,
+        "canonical_source_urls": [
+          "https://www.hankookilbo.com/news/article/A2026091717180002243?did=NA"
+        ],
+        "canonical_sources": [
+          "hankookilbo.com"
+        ],
+        "canonical_origins": [
+          "naver_news"
+        ]
+      }
+    },
+    {
+      "title": "인핸스, 512억 시리즈 C 투자 유치…포스코·LG·롯데 그룹 전략투자 참...",
+      "url": "https://www.hellot.net/news/article.html?no=115027",
+      "source": "hellot.net",
+      "published_at": "2026-09-17T16:12:00+09:00",
+      "raw_snippet": "엔터프라이즈 에이전틱 AI 기업 인핸스(Enhans, 대표 이승현)가 512억 원 규모의 시리즈 C 투자를 유치했다... AI 스타트업 얼라이언스 참여로 글로벌 사업 기반도 갖췄다. 인핸스는 이번 투자금을 AgentOS의 데이터...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "스타트업 투자유치",
+        "naver_link": "https://www.hellot.net/news/article.html?no=115027",
+        "query_provenance": [
+          "스타트업 투자유치"
+        ],
+        "collection_passes": [
+          "initial"
+        ],
+        "canonical_article_url": "hellot.net/news/article.html?no=115027",
+        "canonical_duplicate_count": 1,
+        "canonical_source_urls": [
+          "https://www.hellot.net/news/article.html?no=115027"
+        ],
+        "canonical_sources": [
+          "hellot.net"
+        ],
+        "canonical_origins": [
+          "naver_news"
+        ]
+      }
+    },
+    {
+      "title": "대기업 고객사도 투자했다...인핸스, 512억 시리즈C 투자 유치",
+      "url": "https://www.mk.co.kr/article/12155295",
+      "source": "mk.co.kr",
+      "published_at": "2026-09-17T13:45:00+09:00",
+      "raw_snippet": "기업용 에이전틱 AI 솔루션 개발해 제공 포스코기술투자·LG CNS 등 대기업 투자 참여 기업용 에이전틱 인공지능(AI) 스타트업 인핸스가 512억원 규모 시리즈C 투자를 유치했다고 17일 밝혔다. 누적 투자금은 810억원이다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "스타트업 투자유치",
+        "naver_link": "https://n.news.naver.com/mnews/article/009/0005736619?sid=105",
+        "query_provenance": [
+          "스타트업 투자유치"
+        ],
+        "collection_passes": [
+          "initial"
+        ],
+        "canonical_article_url": "mk.co.kr/article/12155295",
+        "canonical_duplicate_count": 1,
+        "canonical_source_urls": [
+          "https://www.mk.co.kr/article/12155295"
+        ],
+        "canonical_sources": [
+          "mk.co.kr"
+        ],
+        "canonical_origins": [
+          "naver_news"
+        ]
+      }
+    },
+    {
+      "title": "인핸스, 512억 원 규모 시리즈 C 투자 유치…누적 810억 원",
+      "url": "https://platum.kr/archives/294731",
+      "source": "platum.kr",
+      "published_at": "2026-09-17T09:32:00+09:00",
+      "raw_snippet": "포스코·LG·롯데 그룹 내 고객사들이 인핸스 솔루션을 실제 업무에 도입해 운영 중인 가운데, 각 그룹 계열사가 전략적 투자자로 참여한 것은 이번이 처음이다.이번 시리즈 C에 앞서 2025년 1월 시리즈 B 투자를 유치...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "시리즈B 투자유치",
+        "naver_link": "https://platum.kr/archives/294731",
+        "query_provenance": [
+          "시리즈B 투자유치"
+        ],
+        "collection_passes": [
+          "initial"
+        ],
+        "canonical_article_url": "platum.kr/archives/294731",
+        "canonical_duplicate_count": 1,
+        "canonical_source_urls": [
+          "https://platum.kr/archives/294731"
+        ],
+        "canonical_sources": [
+          "platum.kr"
+        ],
+        "canonical_origins": [
+          "naver_news"
+        ]
+      }
+    },
+    {
+      "title": "인핸스, 512억원 시리즈C 유치…고객사였던 LG·포스코·롯데 계열사 주...",
+      "url": "https://www.venturesquare.net/1114540/",
+      "source": "venturesquare.net",
+      "published_at": "2026-09-17T08:19:00+09:00",
+      "raw_snippet": "VentureSquare 직접 수집 스타트업/VC 후보 | 규모의 시리즈C 투자를 유치했다고 17일 발표했다. 이번 투자로 누적 투자금은... as a new domain in enterprise AI. Enhance has completed its largest investment round since its founding, attracting... | 규모의 시리즈C 투자를 유치했다고 17일 발표했다. 이번 투자로 누적 투자금은... Series B investment in January 225 and received strategic investment from Naver Ventures in April 2026. With the...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "시리즈A 투자유치",
+        "naver_link": "https://www.venturesquare.net/1114540/",
+        "query_provenance": [
+          "시리즈A 투자유치",
+          "시리즈B 투자유치"
+        ],
+        "collection_passes": [
+          "initial",
+          "direct_initial"
+        ],
+        "direct_source": "venturesquare",
+        "canonical_article_url": "venturesquare.net/1114540",
+        "canonical_duplicate_count": 3,
+        "canonical_source_urls": [
+          "https://www.venturesquare.net/1114540/"
+        ],
+        "canonical_sources": [
+          "venturesquare.net"
+        ],
+        "canonical_origins": [
+          "direct_source",
+          "naver_news"
+        ]
+      }
+    }
+  ]
+}
