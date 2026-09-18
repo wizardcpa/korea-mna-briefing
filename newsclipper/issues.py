@@ -4770,9 +4770,10 @@ def _is_homeplus_company_sale_process_issue(normalized_title: str) -> bool:
         return False
     # Bundled remaining-business disposals can include property in the same
     # plan. A subtitle about those properties is not a property-only sale.
+    if re.search(r"온라인(?:사업부(?:문)?|사업|부문)?(?:만|단독|별도).{0,4}매각", normalized_title):
+        return False
     bundled_operating_scope = bool(
-        "본사" in normalized_title
-        and "온라인" in normalized_title
+        "온라인" in normalized_title
         and ("점포" in normalized_title or re.search(r"\d+개점", normalized_title))
     )
     bundled_business = bool(

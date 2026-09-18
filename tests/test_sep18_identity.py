@@ -39,7 +39,7 @@ class September18IdentityTest(unittest.TestCase):
 
     def test_actual_homeplus_five_cards_become_one_sale_process(self):
         rows = self.actual('홈플러스')
-        self.assertEqual(len(rows), 20)
+        self.assertEqual(len(rows), 21)
         # Verify every source identity, not merely the visible-card count:
         # held or previously delivered sources must have the same owner too.
         self.assertEqual({issue_key(row) for row in rows}, {'alias:홈플러스매각|acquisition'})
@@ -49,7 +49,7 @@ class September18IdentityTest(unittest.TestCase):
             self.assertEqual(history_event_id(clusters[0]), 'event:alias:홈플러스매각|acquisition')
         preflight = run_daily_preflight(rows)
         self.assertEqual(len(preflight.clusters), 1)
-        self.assertEqual(len(preflight.clusters[0].items), 20)
+        self.assertEqual(len(preflight.clusters[0].items), 21)
 
     def test_property_only_express_sale_and_homeplus_as_buyer_stay_separate(self):
         titles = [
@@ -63,6 +63,10 @@ class September18IdentityTest(unittest.TestCase):
         self.assertEqual(len(cluster_items(rows)), 5)
         for row in rows[1:]:
             self.assertNotIn('홈플러스매각', issue_key(row))
+        online_only_after_store_sale = self.article(
+            '홈플러스, 67개 점포 매각 뒤 온라인 사업부만 별도 매각 추진', index=6,
+        )
+        self.assertNotIn('홈플러스매각', issue_key(online_only_after_store_sale))
 
     def test_company_labels_and_counted_assets_are_not_companies(self):
         for value in ('본사', '대형마트', '19개점', '67개점', '19곳', '자가점포', '나섰고'):

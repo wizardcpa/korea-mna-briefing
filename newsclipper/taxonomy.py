@@ -4015,12 +4015,28 @@ def _is_public_entity_investment_attraction(title: str) -> bool:
     )
 
 
+def is_bundled_operating_business_sale(title: str) -> bool:
+    """A named operating bundle is distinct from the properties it also sells."""
+    dense = re.sub(r"\s+", "", _compact(title))
+    if "통매각" not in dense:
+        return False
+    scope = dense.split("통매각", 1)[0]
+    if re.search(r"부동산|건물|토지|사옥|폐점|자가점포", scope):
+        return False
+    return bool(
+        "대형마트" in scope and any(term in scope for term in ("본사", "온라인"))
+        or re.search(r"사업(?:부문|부)|영업권|영업조직", scope)
+    )
+
+
 def _is_single_store_asset_sale(title: str, text: str) -> bool:
     """Separate one retail branch/property sale from enterprise M&A."""
 
     headline = _compact(title)
     combined = _compact(text)
     if "매각" not in headline:
+        return False
+    if is_bundled_operating_business_sale(title):
         return False
     if any(
         term in headline
@@ -4085,6 +4101,8 @@ def _is_property_asset_roundup(title: str, text: str) -> bool:
 
     headline = _compact(title)
     combined = _compact(text)
+    if is_bundled_operating_business_sale(title):
+        return False
     if any(
         term in combined
         for term in (
@@ -4321,6 +4339,7 @@ def is_non_deal_transaction_content(title: str, snippet: str = "") -> bool:
         return True
     if (
         "매각" in headline
+        and not is_bundled_operating_business_sale(title)
         and (
             any(
                 term in headline

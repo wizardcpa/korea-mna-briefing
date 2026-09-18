@@ -58,6 +58,7 @@ from newsclipper.taxonomy import (
     is_material_legal_reform_event,
     is_material_mna_market_insight,
     is_named_business_transfer_transaction,
+    is_bundled_operating_business_sale,
     is_non_deal_transaction_content,
     is_non_control_capital_restructuring,
     is_active_samsung_sdi_display_stake_sale,
@@ -4544,6 +4545,8 @@ def _is_comprehensive_ip_business_acquisition(title: str, snippet: str) -> bool:
 def _is_explicit_sale_launch_headline(title: str) -> bool:
     lowered = title.lower()
     dense = re.sub(r"\s+", "", lowered)
+    if is_bundled_operating_business_sale(title) and not _confirmed_headline_transaction_tags(title):
+        return True
     if re.search(r"(?:매각|인수|합병).{0,45}(?:새\s*원매자|신규\s*인수후보).{0,20}(?:재추진|재개)", lowered):
         return True
     if "매각" in dense and any(

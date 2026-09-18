@@ -1,7 +1,7 @@
 {
   "provenance": "Independent editorial assertions from the September 18 actual delivery diagnosis. Replay archived collector input with pre-delivery history, and in sequence after September 17. Company matches deliberately do not depend on generated event IDs.",
   "groups": [
-    {"name":"homeplus-one-sale-at-most","title_contains_any":["홈플러스"],"max_card_count":1,"forbidden_statuses":["signed","completed"],"forbidden_facts":["status:contract","status:completed"],"same_event_source_urls":["613635","2471684","261872","2026091713434429599","12084554","20260917000242"]},
+    {"name":"homeplus-one-sale-at-most","title_contains_any":["홈플러스"],"max_card_count":1,"forbidden_statuses":["signed","completed"],"forbidden_facts":["status:contract","status:completed"],"same_event_source_urls":["613635","2471684","261872","2026091713434429599","12084554","20260917000242","20260917500214"]},
     {"name":"oasis-one-funding-round","title_contains_any":["오아시스"],"card_count":1,"public_section":"스타트업·IPO"},
     {"name":"motilink-two-distinct-targets","title_contains_any":["모티브링크"],"card_count":2,"public_section":"주요 공시"},
     {"name":"central-bank-bond-sales-excluded","title_contains_any":["BOE","영란은행"],"card_count":0},

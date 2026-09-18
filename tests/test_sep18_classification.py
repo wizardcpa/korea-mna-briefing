@@ -49,6 +49,30 @@ class September18ClassificationTests(unittest.TestCase):
                 self.assertEqual(c.deal_status, "process")
                 self.assertTrue(is_relevant(c.item, c))
 
+    def test_recovered_bundle_title_remains_a_sale_process(self):
+        raw = json.loads((Path(__file__).parent / "fixtures/sep18_identity_raw.json").read_text(encoding="utf-8"))["items"]
+        rows = []
+        for row in raw:
+            if "613635" not in row["url"]:
+                continue
+            row["published_at"] = datetime.fromisoformat(row["published_at"])
+            rows.append(NewsItem(**row))
+        self.assertTrue(rows)
+        item = _coalesce_recent_canonical_items(rows)[0][0]
+        item.title = "\ufeff홈플러스, 67개 대형마트·본사·온라인 '통매각'… 19개 폐점점포 부동산도 처분 - 메디컬투데이"
+        c = classify_item(item, self.config)
+        self.assertTrue(is_relevant(item, c))
+        self.assertEqual(c.event_type, "mna")
+        self.assertEqual(c.deal_status, "process")
+        self.assertFalse(confirmed_contract_clauses(item.title, item.raw_snippet))
+        # A title-only bundle must not depend on which snippet a portal chose.
+        c = self.article(item.title)
+        self.assertTrue(is_relevant(c.item, c))
+        self.assertEqual(c.deal_status, "process")
+        for title in ("홈플러스, 대형마트 19개 점포 부동산 통매각", "홈플러스, 폐점 점포·본사 사옥 통매각"):
+            c = self.article(title)
+            self.assertFalse(is_relevant(c.item, c), title)
+
     def test_operating_capex_cannot_be_acquisition_representative(self):
         c = self.saved_article("350363")
         self.assertFalse(is_relevant(c.item, c))

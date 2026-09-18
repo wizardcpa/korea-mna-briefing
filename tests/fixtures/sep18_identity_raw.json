@@ -2261,6 +2261,39 @@
           "naver_news"
         ]
       }
+    },
+    {
+      "title": "홈플러스, 67개 점포·온라인 매각 본격화…새 주인 찾기 시동",
+      "url": "https://www.asiatime.co.kr/article/20260917500214",
+      "source": "asiatime.co.kr",
+      "published_at": "2026-09-17T11:24:00+09:00",
+      "raw_snippet": "잔존사업부문 매각에 본격 착수했다. 회생계획안 인가로 급한 불을 끈 데 이어 사업 재편과 새 주인 찾기를 동시에 추진하면서 회생절차의 다음 단계에 들어선 모습이다. 재개장한 홈플러스 모습. (사진=연합뉴스) 17일... | (사진=연합뉴스) 17일 유통업계와 투자은행(IB)업계에 따르면 홈플러스 매각주관사인 삼일회계법인은 이르면 이번 주 잠재적 인수 후보들을 대상으로 티저레터(투자안내문)를 발송할 예정이다. 매각 대상은 대형마트 핵심... | 대형마트 사업은 영업양수도 방식의 매각이 추진된다. 사업부문 매각과 별개로 폐점 점포 가운데 자가점포 19곳의 부동산 매각도 병행된다. 사업을 유지할 핵심 점포와 매각 대상 부동산을 분리해 자산 유동화와 영업...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://www.asiatime.co.kr/article/20260917500214",
+        "query_provenance": [
+          "매각 주관사",
+          "사업 양수도",
+          "사업부 매각",
+          "영업양수도"
+        ],
+        "collection_passes": [
+          "initial",
+          "catchup"
+        ],
+        "canonical_article_url": "asiatime.co.kr/article/20260917500214",
+        "canonical_duplicate_count": 7,
+        "canonical_source_urls": [
+          "https://www.asiatime.co.kr/article/20260917500214"
+        ],
+        "canonical_sources": [
+          "asiatime.co.kr"
+        ],
+        "canonical_origins": [
+          "naver_news"
+        ]
+      }
     }
   ]
 }
