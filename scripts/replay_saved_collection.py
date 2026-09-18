@@ -18,8 +18,10 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
 from newsclipper.event_history import record_sent_events
+from newsclipper.dedupe import canonical_article_url_key
 from newsclipper.models import NewsItem
 from newsclipper.pipeline import run_pipeline
+from newsclipper.sources.title_recovery import _is_completion, _is_public_article_url, _looks_truncated, _title_text
 import newsclipper.pipeline as pipeline_module
 
 
@@ -39,7 +41,7 @@ def state_snapshot():
 def code_snapshot():
     paths = [p for directory in ("newsclipper", "config") for p in (REPO / directory).rglob("*")
              if p.is_file() and p.suffix in {".py", ".json"}]
-    paths.append(Path(__file__))
+    paths.extend((REPO / "scripts").glob("replay_*.py"))
     return {str(p): digest(p) for p in paths}
 
 
@@ -63,10 +65,80 @@ def recorded_entry(events, event_id):
     return owners[0]
 
 
-def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectations=None, receipt_dir=None):
+def archived_title_recoveries(audit, collection, briefing):
+    """Read recorded publisher evidence from the matching collection audit.
+
+    A final briefing title alone is insufficient. The archived metadata must
+    establish the original title, accepted source field and same article URL.
+    No archive classification, company or deal fact is reused.
+    """
+    clocks = (
+        (audit.get("collection_started_at"), collection.get("collection_started_at")),
+        (audit.get("collection_cutoff_at"), briefing.get("collection_cutoff_at")),
+        (audit.get("generated_at"), briefing.get("generated_at")),
+    )
+    if any(not actual or not expected or datetime.fromisoformat(actual) != datetime.fromisoformat(expected)
+           for actual, expected in clocks):
+        raise ValueError("Title recovery evidence does not belong to this archived collection")
+    allowed = {"same_url_observation": {"title"}, "publisher_page": {"og:title", "twitter:title", "title"}}
+    evidence = {}
+    conflicts = set()
+    rejected = 0
+    for row in audit.get("items", []):
+        recovery = row.get("title_recovery")
+        if not isinstance(recovery, dict):
+            continue
+        original, restored = recovery.get("original_title"), recovery.get("recovered_title")
+        source_url = recovery.get("evidence_url")
+        row_url = row.get("url")
+        if (recovery.get("status") != "recovered"
+            or not isinstance(recovery.get("source_field"), str)
+            or recovery.get("source_field") not in allowed.get(str(recovery.get("method")), set())
+            or not all(isinstance(value, str) and value.strip() for value in (original, restored, source_url, row_url))
+            or not _is_public_article_url(source_url) or not _is_public_article_url(row_url)
+            or canonical_article_url_key(source_url) != canonical_article_url_key(row_url)
+            or _title_text(str(row.get("title", ""))) != _title_text(restored)
+            or not _looks_truncated(original) or not _is_completion(original, restored)):
+            rejected += 1
+            continue
+        key = (canonical_article_url_key(row_url), _title_text(original))
+        if key in evidence and evidence[key]["recovered_title"] != recovery["recovered_title"]:
+            conflicts.add(key)
+        evidence[key] = deepcopy(recovery)
+    for key in conflicts:
+        evidence.pop(key, None)
+    return evidence, {"accepted_recoveries": len(evidence), "rejected_records": rejected, "conflicting_recoveries": len(conflicts)}
+
+
+def restore_archived_titles(items, evidence, *, evidence_path, evidence_sha256):
+    """Apply only to a still-truncated matching raw observation, in memory."""
+    restored = Counter()
+    for item in items:
+        key = (canonical_article_url_key(item.url), _title_text(item.title))
+        recovery = evidence.get(key)
+        if not recovery or not _looks_truncated(item.title):
+            continue
+        item.title = _title_text(recovery["recovered_title"])
+        item.metadata["title_recovery"] = deepcopy(recovery)
+        item.metadata["replay_title_evidence"] = {
+            "kind": "archived_title_recovery", "path": str(evidence_path), "sha256": evidence_sha256,
+        }
+        restored[recovery["method"]] += 1
+    return dict(restored)
+
+
+def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectations=None, receipt_dir=None, title_evidence_path=None):
     input_path, sent_path, ledger_path, out = map(Path, (input_path, sent_path, ledger_path, out))
     out = out.resolve()
     protected = [input_path, sent_path, ledger_path, REPO / ".briefing-state/events-v1.json", REPO / ".delivery-receipts/latest.json"]
+    if title_evidence_path is None:
+        candidate = sent_path.parent / "collection_audit.json"
+        title_evidence_path = candidate if candidate.is_file() else None
+    if title_evidence_path is not None:
+        title_evidence_path = Path(title_evidence_path).resolve()
+        if not title_evidence_path.is_file():
+            raise ValueError("Archived title evidence file does not exist")
+        protected.append(title_evidence_path)
     if expectations:
         protected.append(Path(expectations))
     if receipt_dir is not None:
@@ -84,6 +156,12 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
     state_before = state_snapshot()
     payload = json.loads(input_path.read_text(encoding="utf-8"))
     sent = json.loads(sent_path.read_text(encoding="utf-8"))
+    title_evidence, title_evidence_review = {}, {"status": "not_available"}
+    if title_evidence_path is not None:
+        title_evidence, title_evidence_review = archived_title_recoveries(
+            json.loads(title_evidence_path.read_text(encoding="utf-8")), payload, sent,
+        )
+        title_evidence_review.update(status="validated_archive", path=str(title_evidence_path), sha256=digest(title_evidence_path))
     start = datetime.fromisoformat(payload["collection_started_at"])
     cutoff = datetime.fromisoformat(sent["collection_cutoff_at"])
     generated = datetime.fromisoformat(sent["generated_at"])
@@ -115,10 +193,25 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
 
     stage_times = []
     preflight_cache = {}
+    recovery_runs = []
     with ExitStack() as stack:
         stack.enter_context(patch("newsclipper.pipeline.sample_items", side_effect=samples))
         stack.enter_context(patch("newsclipper.pipeline.datetime", Clock))
         stack.enter_context(patch("newsclipper.event_history.datetime", HistoryClock))
+        original_recovery = pipeline_module.recover_article_titles
+        def offline_recovery(items, **kwargs):
+            # Run the current same-URL observation logic first. Replay archived
+            # publisher reads only afterwards, never as fabricated raw input.
+            kwargs["allow_network"] = False
+            stats = original_recovery(items, **kwargs)
+            archived = restore_archived_titles(items, title_evidence,
+                evidence_path=title_evidence_path, evidence_sha256=title_evidence_review.get("sha256", ""))
+            stats["archived_recovered_items"] = sum(archived.values())
+            stats["archived_recovery_methods"] = archived
+            stats["recovered_items"] += sum(archived.values())
+            recovery_runs.append({"archived_recovered_items": sum(archived.values()), "methods": archived})
+            return stats
+        stack.enter_context(patch("newsclipper.pipeline.recover_article_titles", side_effect=offline_recovery))
         for target in (
             "urllib.request.urlopen", "urllib.request.OpenerDirector.open",
             "socket.socket.connect", "socket.socket.connect_ex",
@@ -194,8 +287,30 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
                 checks[group["name"] + ":card_count"] = len(matches) == group["card_count"]
             if "max_card_count" in group:
                 checks[group["name"] + ":max_card_count"] = len(matches) <= group["max_card_count"]
+            if group.get("same_event_source_urls"):
+                owners = []
+                for fragment in group["same_event_source_urls"]:
+                    owners.append({event["event_id"] for event in data["events"]
+                                   if any(fragment in link["url"] for link in event.get("source_links", []))})
+                checks[group["name"] + ":same_event_including_held"] = bool(owners) and all(
+                    len(value) == 1 and value == owners[0] for value in owners)
             if group.get("forbidden_statuses"):
                 checks[group["name"] + ":supported_status"] = all(c.get("deal_status") not in group["forbidden_statuses"] for c in matches)
+            if group.get("public_section"):
+                checks[group["name"] + ":section"] = all(c.get("public_section") == group["public_section"] for c in matches)
+            if group.get("required_facts"):
+                checks[group["name"] + ":required_facts"] = all(
+                    set(group["required_facts"]).issubset(briefing.event_facts.get(c["event_id"], []))
+                    for c in matches
+                )
+            if group.get("title_must_contain"):
+                checks[group["name"] + ":title_meaning_preserved"] = all(
+                    all(term in c["title"] for term in group["title_must_contain"]) for c in matches
+                )
+            if group.get("title_must_not_contain"):
+                checks[group["name"] + ":no_title_noise"] = all(
+                    not any(term in c["title"] for term in group["title_must_not_contain"]) for c in matches
+                )
             if group.get("forbidden_facts"):
                 checks[group["name"] + ":supported_facts"] = all(
                     not set(group["forbidden_facts"]).intersection(facts)
@@ -205,7 +320,7 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
                 )
             if group.get("omit_amount"):
                 checks[group["name"] + ":amount_omitted"] = all(
-                    not any(f.startswith(("price:", "amount:")) for f in (briefing.delivered_event_facts or {}).get(c["event_id"], []))
+                    not any(f.startswith(("price:", "amount:", "funding-target:")) for f in (briefing.delivered_event_facts or {}).get(c["event_id"], []))
                     and not any("억" in value for value in c.get("display_metadata", []))
                     for c in matches
                 )
@@ -215,6 +330,7 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
         "mode": "offline_saved_collection_replay", "input": str(input_path), "input_sha256": digest(input_path),
         "baseline_sha256": digest(ledger_path), "source_sha256": code_before,
         "source_item_count": len(payload["items"]), "card_count": len(cards),
+        "archived_title_evidence": {**title_evidence_review, "replay_runs": recovery_runs},
         "section_counts": dict(Counter(c["public_section"] for c in cards)),
         "checks": checks, "repeat_cards": second_cards, "stage_times": stage_times,
         "unexpected_new_sent_facts": unexpected,
@@ -236,5 +352,6 @@ if __name__ == "__main__":
     parser.add_argument("--repeat", action="store_true")
     parser.add_argument("--expectations", type=Path)
     parser.add_argument("--receipts", type=Path, help="Read-only prior delivery receipt evidence")
+    parser.add_argument("--title-evidence", type=Path, help="Read-only matching collection audit; defaults to the briefing's sibling collection_audit.json")
     args = parser.parse_args()
-    replay(args.input, args.briefing, args.ledger, args.out, repeat=args.repeat, expectations=args.expectations, receipt_dir=args.receipts)
+    replay(args.input, args.briefing, args.ledger, args.out, repeat=args.repeat, expectations=args.expectations, receipt_dir=args.receipts, title_evidence_path=args.title_evidence)

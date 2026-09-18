@@ -628,6 +628,42 @@ def extract_companies(item: NewsItem) -> list[str]:
     return _extract_company_evidence(item)["companies"]
 
 
+def target_led_tender_parties(title: str, snippet: str = "") -> tuple[str, str] | None:
+    """Resolve 'Target, Bidder-side tender outcome' with target corroboration.
+
+    The side suffix is grammatical evidence local to this headline. It is
+    never stripped from arbitrary company names or registered as an alias.
+    """
+    match = re.match(
+        rf"^\s*(?:\[[^\]]+\]\s*)*(?P<target>{COMPANY_CORE})\s*[,，]\s*"
+        rf"(?P<buyer>{COMPANY_CORE}?)\s*측\s+공개매수", title,
+    )
+    if not match:
+        return None
+    target = clean_company_candidate(match.group("target"))
+    buyer = clean_company_candidate(match.group("buyer"))
+    if not target or not buyer or target == buyer:
+        return None
+    if not re.search(rf"(?<![가-힣A-Za-z0-9]){re.escape(target)}(?:의|에\s*대한)?\s+공개매수", snippet):
+        return None
+    return buyer, target
+
+
+def editorial_transaction_subject(title: str, snippet: str = "") -> str:
+    """Keep a named series subject when the headline action is generic.
+
+    A series about one company may discuss another target. Require both a
+    generic control-sale headline and the same named company in its text.
+    """
+    match = re.match(rf"^\s*\[(?P<name>{COMPANY_CORE})\s+미스터리\]\s*(?P<rest>.+)$", title)
+    if not match or not re.match(r"(?:(?:수상한|논란의|의문의|불투명한)\s+)?경영권\s*(?:매각|거래|분쟁)", match.group("rest")):
+        return ""
+    name = clean_company_candidate(match.group("name"))
+    if name and re.search(rf"(?<![가-힣A-Za-z0-9]){re.escape(name)}(?=$|[^가-힣A-Za-z0-9]|은|는|이|가|의)", snippet):
+        return name
+    return ""
+
+
 def explicit_funding_recipient(title: str, snippet: str = "") -> str:
     """Bind a raise to its recipient, including previously unknown companies.
 
@@ -635,6 +671,11 @@ def explicit_funding_recipient(title: str, snippet: str = "") -> str:
     recipient. Snippet recovery requires a local, current fundraising clause.
     """
     patterns = (
+        # A quoted amount/raise comes before the actual recipient in some
+        # headlines. Keep that explicit headline subject ahead of an
+        # abbreviated legal name encountered later in a search snippet.
+        rf"^[\"'‘“]\s*\d[\d,.]*\s*(?:조|억|만)?\s*원?\s*투자\s*유치[\"'’”]\s*"
+        rf"(?P<name>{COMPANY_CORE})\s*[,，]",
         rf"(?P<name>{COMPANY_CORE})\s+[\"'‘“]?"
         r"(?:시드|시리즈\s*[a-f]|프리\s*[a-f])\s*투자[\"'’”]?\s*유치",
         rf"(?P<name>{COMPANY_CORE})[\"'’”]*\s*[,，]\s*"
@@ -819,6 +860,11 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
             dart_candidates.append(match.group(1))
 
     primary_title_candidates = _from_title(title)
+    tender_pair = target_led_tender_parties(item.title, snippet)
+    editorial_subject = editorial_transaction_subject(item.title, snippet)
+    primary_title_candidates.extend(tender_pair or ())
+    if editorial_subject:
+        primary_title_candidates.append(editorial_subject)
     recovered_target = evidence_transaction_target(title, snippet)
     recovered_recipient = explicit_funding_recipient(title, snippet)
     primary_title_candidates.extend(value for value in (
@@ -898,6 +944,8 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
     companies = [company for company in companies if not (
         company.endswith("서") and company[:-1] in companies
     )]
+    if tender_pair:
+        companies = [company for company in companies if company != tender_pair[0] + "측"]
     companies = [
         company
         for company in companies
@@ -959,11 +1007,18 @@ def attach_companies(item: NewsItem) -> None:
         item.metadata.get("transaction_party_roles"),
         dict,
     ):
-        roles = _infer_news_transaction_party_roles(
-            LEADING_BRACKET_RE.sub("", clean_html_text(item.title)),
-            clean_html_text(item.raw_snippet),
-            companies,
-        )
+        tender_pair = target_led_tender_parties(item.title, item.raw_snippet)
+        editorial_subject = editorial_transaction_subject(item.title, item.raw_snippet)
+        if tender_pair:
+            roles = {"buyer": [tender_pair[0]], "target": [tender_pair[1]]}
+        elif editorial_subject:
+            roles = {"target": [editorial_subject]}
+        else:
+            roles = _infer_news_transaction_party_roles(
+                LEADING_BRACKET_RE.sub("", clean_html_text(item.title)),
+                clean_html_text(item.raw_snippet),
+                companies,
+            )
         if roles:
             item.metadata["transaction_party_roles"] = roles
     resource = resource_asset_transaction(item.title, item.raw_snippet)
@@ -1110,6 +1165,18 @@ def _named_acquisition_pair(title: str) -> tuple[str, str] | None:
     for the target.  Keep this recognizer title-anchored and require the
     acquisition action so ordinary company lists are unaffected.
     """
+
+    new_owner = re.match(
+        rf"^[\"'‘’“”]*(?P<target>{COMPANY_CORE})\s+(?:새\s*주인|인수자)(?:에|은)\s+"
+        rf"(?P<buyer>{COMPANY_CORE})(?=$|[\s.…⋯,:;!?‘’“”\[])",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if new_owner:
+        buyer = clean_company_candidate(new_owner.group("buyer"))
+        target = clean_company_candidate(new_owner.group("target"))
+        if buyer and target and buyer != target:
+            return buyer, target
 
     target_led = re.match(
         rf"^[\"'‘’“”]*(?P<target>{COMPANY_CORE})\s+"
@@ -2284,7 +2351,9 @@ def clean_company_candidate(raw: str) -> str:
         return ""
     # Categories and conjugated predicates are evidence about a company, not
     # legal names. Never let adjacency to an action turn them into event IDs.
-    if re.fullmatch(r"(?:[가-힣]*업체|[가-힣]*판매사|딜러|오르자|확보해|털고|(?:검증|확보|선택|확정|결정|예정)(?:된|한))", value):
+    if re.fullmatch(r"(?:[가-힣]*업체|[가-힣]*판매사|딜러|본사|자가점포|대형마트|점포|오르자|확보해|털고|나섰고|나서고|나선|찾는|찾는다|수상한|논란의|의문의|불투명한|(?:검증|확보|선택|확정|결정|예정)(?:된|한))", value):
+        return ""
+    if re.fullmatch(r"\d+(?:개점|개매장|개점포|개|곳)(?:의)?", value):
         return ""
     if BUSINESS_UNIT_LABEL_RE.fullmatch(re.sub(r"\s+", "", value)):
         return ""

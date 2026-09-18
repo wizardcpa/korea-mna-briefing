@@ -19,6 +19,11 @@ from newsclipper.dart_details import is_dart_schema_label_value
 from newsclipper.dedupe import canonical_article_url_key
 from newsclipper.company_extractor import explicit_ipo_roundup_title_issuers
 from newsclipper.entity_identity import legacy_acronym_event_ids
+from newsclipper.transaction_evidence import (
+    confirmed_contract_clauses,
+    failure_is_transaction_outcome,
+    headline_is_operational_investment,
+)
 from newsclipper.event_semantics import (
     has_confirmed_regulatory_approval,
     has_non_transaction_amount_context,
@@ -40,6 +45,7 @@ from newsclipper.issues import (
     regulatory_asset_cluster_key,
     union_merger_event_key,
     enforcement_cluster_key,
+    bidder_withdrawal_event_key,
 )
 from newsclipper.models import Briefing, ClassifiedItem, NewsItem
 from newsclipper.sources.dart import dart_event_family_keys
@@ -513,6 +519,7 @@ def evaluate_event_history(
     current_family_keys: dict[str, set[str]] = {}
     current_has_dart_correction: dict[str, bool] = {}
     observed_clusters = clusters if clusters is not None else cluster_items(items)
+    _annotate_uncertain_enforcement_republication(observed_clusters, previous_events, receipt_title_facts, current_time)
     for cluster in observed_clusters:
         event_id = history_event_id(cluster)
         if event_id not in current_facts:
@@ -584,6 +591,22 @@ def evaluate_event_history(
                         visible = receipt_title_facts.get(url_hash, set())
                         previous_facts.update(visible if event_id.startswith("event:enforcement:") else
                             visible.intersection({"status:unconfirmed", "status:denied"}))
+                        if url_hash in current_url_hashes[event_id]:
+                            # A corrected failure parser can recover a fact
+                            # explicitly visible in this exact sent source.
+                            # Never borrow it from another article in a broad
+                            # or previously polluted ownership event.
+                            previous_facts.update(visible.intersection({"status:failed"}))
+                    observed = {str(value) for value in previous.get("observed_facts", [])}
+                    if len([value for value in observed if value.startswith("deal-field:target:")]) > 1:
+                        # Splitting an old multi-target DART card must not make
+                        # the same already-linked filing look new. Keep these
+                        # exact, previously observed values comparison-only;
+                        # unseen documents and changed values remain updates.
+                        for item in current_items[event_id]:
+                            url_hash = event_url_hash(item.item.url)
+                            if item.item.origin == "dart" and url_hash in _entry_url_hashes(previous) and "provenance:linked-dart" in receipt_title_facts.get(url_hash, set()):
+                                previous_facts.update(material_event_facts([item]).intersection(observed))
             previous_facts.update(
                 _identity_implied_sent_facts(event_id, previous_entries)
             )
@@ -727,6 +750,76 @@ def evaluate_event_history(
     return display_event_ids, statuses, serialized_facts
 
 
+def _annotate_uncertain_enforcement_republication(
+    clusters: list[IssueCluster], previous_events: dict[str, Any],
+    receipt_facts: dict[str, set[str]], as_of: datetime,
+) -> None:
+    """Request review of a possible repeat without inventing event identity.
+
+    A generic authority and case count do not establish the same enforcement
+    batch. A verified prior delivery, matching action/category and a close
+    publication date can flag the uncertainty, but never suppress or merge it.
+    """
+    anchors: dict[str, dict[str, Any]] = {}
+    for current_id in set(previous_events).union(LEGACY_EVENT_IDS_BY_CURRENT_ID):
+        match = re.fullmatch(r"event:enforcement:(ssc):(\d{4}-\d{2}-\d{2}):insider-information:meeting-\d+:cases-(\d+)", current_id)
+        if not match:
+            continue
+        for prior_id in (current_id, *LEGACY_EVENT_IDS_BY_CURRENT_ID.get(current_id, ())):
+            entry = previous_events.get(prior_id)
+            if not isinstance(entry, dict) or not entry.get("last_sent") or not _entry_is_recent(entry, as_of):
+                continue
+            if prior_id != current_id and not _legacy_event_mapping_is_compatible(current_id, prior_id, entry):
+                continue
+            if not any("status:regulatory-criminal-referral" in receipt_facts.get(value, set()) for value in _entry_url_hashes(entry)):
+                continue
+            anchors[current_id] = {"date": datetime.fromisoformat(match[2]).date(), "count": int(match[3])}
+    for cluster in clusters:
+        for item in cluster.items:
+            item.item.metadata.pop("_history_duplicate_review", None)
+        if not history_event_id(cluster).startswith("event:article:"):
+            continue
+        candidates: set[str] = set()
+        for item in cluster.items:
+            title, snippet = item.item.title, item.item.raw_snippet
+            if not is_transaction_enforcement_event(title, snippet) or not item.item.published_at:
+                continue
+            if "status:regulatory-criminal-referral" not in _regulatory_enforcement_facts(title, snippet):
+                continue
+            text = f"{title} {snippet}"
+            if not re.search(r"미공개\s*(?:중요\s*)?정보|내부자\s*거래", text):
+                continue
+            if not re.search(r"금융당국|증선위|증권선물위원회", title):
+                continue
+            if re.search(r"금감원|금융감독원|경찰|공정위|미국|중국|일본|SEC|금융청", title):
+                continue
+            counts = {int(value) for value in re.findall(r"(?:불공정\s*거래\s*)?(\d+)\s*건(?:을|의|에|\s|[·…,.])", text)}
+            if len(counts) != 1:
+                continue
+            published = _as_kst(item.item.published_at)
+            action_days = {int(day) for day in re.findall(r"(?<!\d)(\d{1,2})일.{0,25}(?:고발|통보|의결|회의)", text)}
+            explicit_dates = re.findall(r"20\d{2}[-./]\d{1,2}[-./]\d{1,2}|(?:20\d{2}\s*년\s*)?\d{1,2}\s*월\s*\d{1,2}\s*일", text)
+            if explicit_dates:
+                continue  # A full date requires an exact, separately parsed event.
+            for event_id, anchor in anchors.items():
+                anchor_start = datetime.combine(anchor["date"], datetime.min.time(), tzinfo=published.tzinfo)
+                elapsed = published - anchor_start
+                if not timedelta(0) <= elapsed <= timedelta(hours=48) or counts != {anchor["count"]}:
+                    continue
+                if action_days and action_days != {anchor["date"].day}:
+                    continue
+                candidates.add(event_id)
+        if candidates:
+            review = {
+                "candidate_event_ids": sorted(candidates),
+                "matched_evidence": ["same_explicit_case_count", "same_misconduct_category:insider-information", "same_action:criminal-referral", "published_within_48h"],
+                "missing_evidence": ["meeting_or_action_date", "specific_case_identity"],
+                "prior_delivery_verified": True,
+            }
+            for item in cluster.items:
+                item.item.metadata["_history_duplicate_review"] = review
+
+
 def _delivered_ipo_roundup_facts(receipt_dir: Path, as_of: datetime) -> dict[str, set[str]]:
     """Recover visible IPO milestones missed by older per-issuer recording.
 
@@ -826,6 +919,13 @@ def _delivered_semantic_facts_by_url(receipt_dir: Path, as_of: datetime) -> dict
                     facts = {fact} if fact else set()
                     if is_transaction_enforcement_event(title):
                         facts.update(_regulatory_enforcement_facts(title, ""))
+                    elif failure_is_transaction_outcome(title):
+                        facts.add("status:failed")
+                    for source in re.finditer(r'<a\s+href="([^"]+)"[^>]*>(.*?)</a>', card):
+                        source_url = html.unescape(source.group(1))
+                        label = html.unescape(re.sub(r"<[^>]*>", "", source.group(2)))
+                        if urlsplit(source_url).hostname == "dart.fss.or.kr" and re.search(r"원문|공시|타법인|주요사항", label):
+                            result.setdefault(event_url_hash(source_url), set()).add("provenance:linked-dart")
                     if not facts:
                         continue
                     link = re.search(r'<a\s+href="([^"]+)"[^>]*>(.*?)</a>', lines[0])
@@ -841,6 +941,9 @@ def _delivered_semantic_facts_by_url(receipt_dir: Path, as_of: datetime) -> dict
 
 def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[str]:
     items = cluster.items if isinstance(cluster, IssueCluster) else list(cluster)
+    items = [item for item in items if item.item.origin == "dart" or not headline_is_operational_investment(item.item.title, item.item.raw_snippet)]
+    if not items:
+        return {"status:observed"}
     if items and all(
         item.event_type == EVENT_MARKET_INSIGHT for item in items
     ):
@@ -879,6 +982,12 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             # is a fresh transaction milestone or purchase price.
             facts.update(_regulatory_enforcement_facts(item.title, item.raw_snippet))
             state_observations.append((event_item_chronology_key(classified, index), "enforcement", False))
+            continue
+        if item.origin != "dart" and (is_legal_reform_event or is_material_legal_reform_event(item.title, item.raw_snippet)):
+            # A tender-offer rule passing a committee is legislation, not a
+            # company's tender offer or a transfer of control.
+            facts.update(_policy_status_facts(item.title))
+            state_observations.append((event_item_chronology_key(classified, index), "policy", False))
             continue
         if item.origin == "dart" and is_filing_correction_request(item.title):
             facts.add("status:filing-correction-requested")
@@ -944,6 +1053,10 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         if is_future_transaction_completion(item) and has_current_contract_assertion(item):
             current_supplements.add("status:contract")
         item_status_facts.update(current_supplements)
+        if item.origin != "dart" and "status:contract" in item_status_facts:
+            scoped_snippet = transaction_evidence_source.removeprefix(item.title).strip()
+            if not confirmed_contract_clauses(item.title, scoped_snippet):
+                item_status_facts.discard("status:contract")
         if classified.event_type != "ipo":
             item_status_facts.discard("status:ipo-registration-filed")
         has_current_renewed_contract |= "status:contract" in current_supplements
@@ -1047,12 +1160,12 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             headline_amounts = _funding_material_amount_discriminators(
                 item.title
             )
-            facts.update(
-                headline_amounts
-                or _funding_material_amount_discriminators(
-                    transaction_evidence_source
-                )
-            )
+            funding_amounts = headline_amounts or _funding_material_amount_discriminators(transaction_evidence_source)
+            if any(claim.get("role") == "round_target" and claim.get("url") == item.url for claim in amount_review.get("claims", [])):
+                facts.update(value.replace("amount:", "funding-target:", 1) for value in funding_amounts)
+                facts.add("status:funding-process")
+            else:
+                facts.update(funding_amounts)
         if item.origin == "dart":
             filing = _dart_filing_family(text)
             if filing:
@@ -1206,6 +1319,13 @@ def _classified_current_state(
         return ""
     if is_filing_correction_request(classified.item.title):
         return "correction-requested"
+    if (
+        classified.item.origin == "dart"
+        and _dart_filing_family(_normalize_material_text(classified.item.title)) == "deal-cancellation"
+    ):
+        # Official cancellation form names may contain ``취소ㆍ부인`` as a
+        # fixed label. That is not a journalistic denial of the cancellation.
+        return "failed"
     if has_terminated_spa_after_application_withdrawal(classified.item):
         return "failed"
     if is_regulatory_application_withdrawal(classified.item.title, classified.item.raw_snippet):
@@ -1222,7 +1342,8 @@ def _classified_current_state(
         return "ongoing"
     if (
         classified.stage == "딜 무산/후속"
-        and _has_actual_failed_status(normalized_text)
+        and failure_is_transaction_outcome(classified.item.title,
+            _transaction_material_evidence_text(classified.item).removeprefix(classified.item.title).strip())
     ):
         return "failed"
     if classified.deal_status == "completed":
@@ -1234,7 +1355,7 @@ def _classified_current_state(
         # headline says a new owner was selected.  Require the current
         # headline itself to state the cancellation.
         headline = _normalize_material_text(classified.item.title)
-        if _has_actual_failed_status(headline):
+        if failure_is_transaction_outcome(classified.item.title):
             return "failed"
         if _is_current_process_headline(classified):
             return "ongoing"
@@ -1261,6 +1382,11 @@ def _classified_current_state(
     terminal_facts = _status_facts(normalized_text).intersection(
         {"status:completed", "status:failed"}
     )
+    if "status:failed" in terminal_facts and not failure_is_transaction_outcome(
+        classified.item.title,
+        _transaction_material_evidence_text(classified.item).removeprefix(classified.item.title).strip(),
+    ):
+        terminal_facts.discard("status:failed")
     if len(terminal_facts) == 1:
         return next(iter(terminal_facts)).removeprefix("status:")
     if classified.stage == "진행 중 딜/매각설":
@@ -2608,6 +2734,8 @@ def _is_trusted_editorial_event_id(
     cluster: IssueCluster,
     semantic_id: str,
 ) -> bool:
+    if semantic_id.startswith("bidder-withdrawal:"):
+        return all(bidder_withdrawal_event_key(item) == semantic_id for item in cluster.items)
     if semantic_id.startswith("enforcement:"):
         return semantic_id == enforcement_cluster_key(cluster.items)
     if semantic_id.startswith("reaction:"):
@@ -3193,6 +3321,21 @@ POLICY_STATUS_PATTERNS = {
     "policy-status:confirmed": r"국무회의의결|정부안확정|시행령확정",
     "policy-status:proposal": r"발의",
 }
+LEGISLATIVE_STAGE_PATTERNS = {
+    "policy-status:subcommittee-passed": r"(?:법안심사소위원회|법안소위|법안소위원회|소위원회|소위)(?:를|에서)?(?:심사|전체회의)?(?:통과|의결|가결)",
+    "policy-status:committee-passed": r"(?:정무위원회|정무위|법제사법위원회|법사위|상임위원회|상임위)(?:를|에서)?(?:전체회의)?(?:통과|의결|가결)",
+    "policy-status:passed": r"(?:국회본회의|본회의|국회)(?:를|에서)?(?:최종)?(?:통과|의결|가결)",
+}
+POLICY_PHASE_RANK = {
+    "policy-status:reported": 0,
+    "policy-status:proposal": 1,
+    "policy-status:subcommittee-passed": 2,
+    "policy-status:committee-passed": 3,
+    "policy-status:passed": 4,
+    "policy-status:promulgated": 5,
+    "policy-status:effective-pending": 5,
+    "policy-status:effective": 6,
+}
 
 
 def _status_fact_clauses(text: str) -> list[str]:
@@ -3243,7 +3386,7 @@ def _milestone_states(text: str, patterns: dict[str, str]) -> dict[str, set[str]
                 r"예정|계획|목표|추진|검토|논의|전망|예상|기대|가능성|유력|관측|준비|대기|"
                 r"위해|위한|도전|정조준|"
                 r"앞두|앞둔|^앞|^(?:을|를)?앞|^전(?:$|까지|에)|"
-                r"d-\d+|(?:할|될)(?:듯|까|수|것)|여부|[?？]",
+                r"d-\d+|(?:할|될)(?:듯|까|수|것)|(?:하|되)면|(?:한|된)다면|(?:할|될)경우|여부|[?？]",
                 suffix,
             )
             completed = re.search(
@@ -3633,6 +3776,7 @@ def _material_additions(
         (ipo_phase_rank.get(value, 0) for value in previous),
         default=0,
     )
+    previous_policy_phase = max((POLICY_PHASE_RANK.get(value, -1) for value in previous), default=-1)
     previous_mna_phase = max(
         (MNA_PROCESS_PHASE_RANK.get(value, 0) for value in previous),
         default=0,
@@ -3664,6 +3808,8 @@ def _material_additions(
         if fact.startswith("stage:") and phase_rank.get(fact, 0) <= previous_phase:
             continue
         if fact in ipo_phase_rank and ipo_phase_rank[fact] <= previous_ipo_phase:
+            continue
+        if fact in POLICY_PHASE_RANK and POLICY_PHASE_RANK[fact] <= previous_policy_phase:
             continue
         if (
             fact in MNA_PROCESS_PHASE_RANK
@@ -3916,6 +4062,7 @@ def _is_material_update_fact(fact: str) -> bool:
             "round:",
             "amount:",
             "funding-amount:",
+            "funding-target:",
             "fund-size:",
             "policy-status:",
             "stake-ratio:",
@@ -4046,6 +4193,20 @@ def _fund_size_facts(text: str) -> set[str]:
 
 def _policy_status_facts(text: str) -> set[str]:
     states = _milestone_states(text, POLICY_STATUS_PATTERNS)
+    legislative = _milestone_states(text, LEGISLATIVE_STAGE_PATTERNS)["asserted"]
+    # Headlines often put the committee actor before a comma and the bill
+    # before its verb. Join that one actor-led headline while preserving the
+    # action's own future/negative modifiers.
+    actor_led = re.match(r"^\s*(?:\[[^\]]+\]\s*)?(정무위(?:원회)?|법사위|상임위|법안소위|국회\s*본회의)\s*[,，]\s*(.+)$", text)
+    if actor_led:
+        actor, rest = actor_led.groups()
+        passed = re.search(r"통과|의결|가결", rest)
+        if passed:
+            localized = actor + passed.group() + rest[passed.end():]
+            legislative.update(_milestone_states(localized, LEGISLATIVE_STAGE_PATTERNS)["asserted"])
+    if legislative:
+        states["asserted"].discard("policy-status:passed")
+        states["asserted"].update(legislative)
     compact = re.sub(r"\s+", "", str(text or "").lower())
     for clause in _status_fact_clauses(text):
         if (
@@ -4057,9 +4218,8 @@ def _policy_status_facts(text: str) -> set[str]:
             )["asserted"]
         ):
             return {"policy-status:impact"}
-    for fact in POLICY_STATUS_PATTERNS:
-        if fact in states["asserted"]:
-            return {fact}
+    if states["asserted"]:
+        return {max(states["asserted"], key=lambda value: POLICY_PHASE_RANK.get(value, 1))}
     if "policy-status:effective" in states["pending"]:
         return {"policy-status:effective-pending"}
     if any(term in compact for term in ("세제개편", "세법개정안", "세제개편안")):

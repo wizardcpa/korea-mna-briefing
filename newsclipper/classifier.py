@@ -9,6 +9,15 @@ from newsclipper.dart_reports import (
     is_transaction_cancellation_report,
 )
 from newsclipper.models import ClassifiedItem, NewsItem
+from newsclipper.transaction_evidence import (
+    confirmed_contract_clauses,
+    failure_is_transaction_outcome,
+    has_only_background_failure,
+    headline_is_operational_investment,
+    is_project_finance_fundraising,
+    is_support_selection_with_past_funding,
+    is_bidder_withdrawal,
+)
 from newsclipper.taxonomy import (
     CONTROL_BUSINESS_TRANSFER,
     CONTROL_JOINT,
@@ -80,6 +89,7 @@ LEGACY_STARTUP_VC_STAGE = "스타트업/VC"
 FAILED_DEAL_TERMS = [
     "불발",
     "무산",
+    "실패",
     "철회",
     "취하",
     "취소",
@@ -860,7 +870,7 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         stage, stage_tags = FAILED_DEAL_STAGE, ["계약 해지"]
     elif is_regulatory_application_withdrawal(item.title, item.raw_snippet):
         stage, stage_tags = "진행 중 딜/매각설", ["승인신청 철회"]
-    if stage in {DEFAULT_STAGE, "확정 딜/공시", "진행 중 딜/매각설"} and is_future_transaction_completion(item):
+    if stage in {DEFAULT_STAGE, "확정 딜/공시", "진행 중 딜/매각설"} and is_future_transaction_completion(item) and not is_bidder_withdrawal(item.title):
         if is_current_transaction_restart(item.title, future_completion=True):
             stage, stage_tags = "진행 중 딜/매각설", ["거래 재추진"]
         elif has_current_contract_assertion(item):
@@ -986,6 +996,12 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
 def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     text = f"{item.title} {item.raw_snippet}"
     title = item.title
+    if item.origin != "dart" and (
+        headline_is_operational_investment(title, item.raw_snippet)
+        or is_project_finance_fundraising(title, item.raw_snippet)
+        or is_support_selection_with_past_funding(title, item.raw_snippet)
+    ):
+        return False
     if is_funding_support_content(title, item.raw_snippet):
         return False
     if classified.item.origin == "system_error":
@@ -1046,6 +1062,8 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if _is_non_equity_debt_transaction(title):
         return False
+    if is_bidder_withdrawal(title) and classified.event_type == EVENT_MNA:
+        return True
     if classified.event_type == EVENT_MNA and (
         _is_explicit_sale_launch_headline(title)
         or _is_named_acquisition_preparation_headline(title)
@@ -1252,6 +1270,8 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
         return GOVERNANCE_STAGE, ["규제 관련 보도"]
     if is_transaction_comment_or_demand(title):
         return "진행 중 딜/매각설", ["거래 관련 의견"]
+    if is_bidder_withdrawal(title):
+        return FAILED_DEAL_STAGE, ["인수 참여 철회"]
     if is_active_samsung_sdi_display_stake_sale(title, snippet):
         # This event already has a transaction-specific identity/geography
         # guard. Preserve its syndicated broker headlines without weakening
@@ -1260,6 +1280,9 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     if (
         _is_non_ma_facility_or_operator_selection(title, text)
         or _is_non_equity_debt_transaction(title)
+        or headline_is_operational_investment(title, snippet)
+        or is_project_finance_fundraising(title, snippet)
+        or is_support_selection_with_past_funding(title, snippet)
         or _is_profile_or_post_transaction_analysis_noise(title, snippet)
         or _is_editorial_series_without_current_transaction(title)
         or _is_non_enterprise_asset_resale_headline(title)
@@ -1398,6 +1421,16 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
 
     if _is_explicit_sale_launch_headline(title):
         return "진행 중 딜/매각설", ["매각 추진"]
+
+    # A business-transfer mechanism is not a signed contract. In particular,
+    # "M&A 착수" must remain a process when the lead only explains how a future
+    # contract would be executed. DART decisions were handled above.
+    if re.search(r"(?:m&a|인수합병|영업\s*양수도).{0,18}(?:착수|추진|돌입|검토)", title, re.I):
+        if not confirmed_contract_clauses(title, snippet):
+            return "진행 중 딜/매각설", ["거래 추진"]
+    if re.search(r"영업\s*양수도", text) and not confirmed_contract_clauses(title, snippet):
+        if not _confirmed_headline_transaction_tags(title):
+            return "진행 중 딜/매각설", ["사업 양수도 검토"]
 
     if _is_contract_term_extension_headline(title):
         return "진행 중 딜/매각설", ["계약기간 연장"]
@@ -1556,6 +1589,8 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     for stage, keywords in stage_keywords.items():
         normalized_stage = _normalize_stage_label(stage)
         if normalized_stage in {REGULATORY_STAGE, STRATEGIC_INVESTMENT_STAGE, STARTUP_VC_STAGE}:
+            continue
+        if normalized_stage == FAILED_DEAL_STAGE and has_only_background_failure(text):
             continue
         matches = _matched_keywords(text, keywords)
         if normalized_stage == "확정 딜/공시" and not _has_strong_transaction_signal(text):
@@ -2344,6 +2379,8 @@ def _has_explicit_new_governance_action(title: str) -> bool:
 def _has_failed_deal_signal(text: str) -> bool:
     lowered = text.lower()
     failure_text = _without_negated_cancellation_claims(lowered)
+    if has_only_background_failure(failure_text):
+        return False
     if transaction_claim_context(failure_text) == "requested":
         return False
     if _has_unambiguous_failure_outcome(failure_text):
@@ -2352,6 +2389,9 @@ def _has_failed_deal_signal(text: str) -> bool:
         return False
     if _is_transaction_opposition_or_withdrawal_demand(failure_text):
         return _has_unambiguous_failure_outcome(failure_text)
+    # "실패하면" and an unsuccessful business strategy are not deal outcomes.
+    if "실패" in failure_text and not any(term in failure_text for term in FAILED_DEAL_TERMS if term != "실패"):
+        return failure_is_transaction_outcome(failure_text)
     return any(term in failure_text for term in FAILED_DEAL_TERMS)
 
 
@@ -3062,6 +3102,8 @@ def _is_non_equity_debt_transaction(title: str) -> bool:
         "사모사채",
         "공모사채",
         "국채",
+        "장기채",
+        "단기채",
         "지방채",
         "금융채",
         "은행채",
@@ -3139,7 +3181,7 @@ def _is_non_equity_debt_transaction(title: str) -> bool:
     ):
         return False
 
-    debt_action_terms = ["인수", "공개매수", "매입", "매수", "상환", "조기상환", "발행"]
+    debt_action_terms = ["인수", "공개매수", "매입", "매수", "매각", "처분", "상환", "조기상환", "발행"]
     return any(term in debt_text for term in debt_action_terms)
 
 
@@ -4502,6 +4544,8 @@ def _is_comprehensive_ip_business_acquisition(title: str, snippet: str) -> bool:
 def _is_explicit_sale_launch_headline(title: str) -> bool:
     lowered = title.lower()
     dense = re.sub(r"\s+", "", lowered)
+    if re.search(r"(?:매각|인수|합병).{0,45}(?:새\s*원매자|신규\s*인수후보).{0,20}(?:재추진|재개)", lowered):
+        return True
     if "매각" in dense and any(
         term in dense
         for term in ("투자설명서발송", "im발송", "티저레터발송")

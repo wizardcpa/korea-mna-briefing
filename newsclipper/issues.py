@@ -11,6 +11,7 @@ from functools import lru_cache
 from decimal import Decimal
 
 from newsclipper.amounts import iter_korean_won_amounts, iter_foreign_currency_amounts
+from newsclipper.transaction_evidence import failure_is_transaction_outcome
 from newsclipper.company_extractor import (
     clean_company_candidate, extract_companies, headline_equity_parties,
     headline_share_disposal_target, headline_sale_process_target, union_merger_company,
@@ -1205,6 +1206,12 @@ def _cluster_items_with_entity_identity(
         right_root = find(right_index)
         if left_root == right_root:
             return
+        if any(
+            transaction_scope_conflict(items[a], items[b])
+            for a in component_members[left_root]
+            for b in component_members[right_root]
+        ):
+            return
         combined_indices = component_members[left_root] | component_members[right_root]
         funding_members = [items[index] for index in combined_indices if keys[index].startswith("funding:")]
         if len(funding_members) > 1 and not funding_items_compatible(funding_members, allow_undated=True):
@@ -1385,6 +1392,8 @@ def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
     if enforcement_key:
         return enforcement_key
     issue_keys = sorted({issue_key(item) for item in items})
+    if len(issue_keys) == 1 and issue_keys[0].startswith("bidder-withdrawal:"):
+        return issue_keys[0]
     reaction_keys = {union_merger_event_key(item) for item in items}
     if len(reaction_keys) == 1 and "" not in reaction_keys:
         return next(iter(reaction_keys))
@@ -1797,6 +1806,11 @@ def _is_graphy_ray_issuer_only_dart_filing(item: ClassifiedItem) -> bool:
 
 def _component_conflict_event_ids(item: ClassifiedItem) -> set[str]:
     result: set[str] = set()
+    bidder_key = bidder_withdrawal_event_key(item)
+    if bidder_key:
+        # A bidder leaving a consortium is not the continuing acquirer's
+        # purchase of the target or its parent.
+        return {bidder_key}
     ownership_id = _ownership_event_id(item)
     if ownership_id:
         result.add(ownership_id)
@@ -1928,7 +1942,52 @@ def _transaction_subject_conflict(left: ClassifiedItem, right: ClassifiedItem) -
     return bool(left_subjects and right_subjects and left_subjects.isdisjoint(right_subjects))
 
 
+def explicit_current_transaction_targets(item: ClassifiedItem) -> set[str]:
+    """Return targets strong enough to veto a later fuzzy delivery merge.
+
+    Official filing fields are authoritative. News role extraction is only
+    trusted when the target is also explicitly present in the current title;
+    a historical deal in a search snippet is not a target conflict.
+    """
+    # Seller-led reports can name the unit while buyer-led reports put its
+    # owner in target roles. Compare the same owner-qualified asset in both
+    # directions before comparing the coarse company role field.
+    if re.search(r"사업부|영업부문|공장", item.item.title):
+        asset = _transaction_asset_subject(item)
+        if asset:
+            return {asset}
+    roles = item.item.metadata.get("transaction_party_roles") or {}
+    fields = item.item.metadata.get("transaction_material_fields") or {}
+    raw = _structured_role_party_values(roles, ("target",)) if isinstance(roles, dict) else []
+    if item.item.origin == "dart" and isinstance(fields, dict) and fields.get("target"):
+        raw.append(str(fields["target"]))
+    title = _normalize(item.item.title)
+    return {
+        target for value in raw
+        if (target := _canonical_structured_party_name(value))
+        and (item.item.origin == "dart" or _entity_occurs_in_title(target, title))
+    }
+
+
+def transaction_scope_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
+    """Hard scope boundaries shared by semantic and fallback clustering."""
+    left_key, right_key = issue_key(left), issue_key(right)
+    if left_key.startswith("bidder-withdrawal:") or right_key.startswith("bidder-withdrawal:"):
+        return left_key != right_key
+    if left_key.startswith("alias:") and right_key.startswith("alias:"):
+        return left_key != right_key
+    # Complementary merger disclosures may reverse survivor/disappearing
+    # company roles. Their separate legal linkage guard remains responsible.
+    if "합병" in left.item.title or "합병" in right.item.title:
+        return False
+    targets_left = explicit_current_transaction_targets(left)
+    targets_right = explicit_current_transaction_targets(right)
+    return bool(targets_left and targets_right and targets_left.isdisjoint(targets_right))
+
+
 def _ownership_event_id(item: ClassifiedItem) -> str | None:
+    if bidder_withdrawal_event_key(item):
+        return None
     if is_transaction_enforcement_coverage(item.item.title, item.item.raw_snippet):
         return None
     if union_merger_event_key(item):
@@ -2674,7 +2733,12 @@ def _asset_contains_prose(value: str) -> bool:
     """Reject sentence fragments accidentally captured before an asset noun."""
 
     return bool(
-        re.search(r"\d+개(?:매각|점포)|예정이다|덜어낸|본체인|여기에|매각할", value)
+        re.search(
+            r"\d+개(?:매각|점포)|예정이다|덜어낸|본체인|여기에|매각할|"
+            r"(?:회생계획안?|계획|방침)에따라|(?:인가|승인)이후|"
+            r"(?:발표|공시|밝힌|설명한)(?:뒤|후)|(?:나섰고|나서고|진행하는)",
+            value,
+        )
     )
 
 
@@ -3061,6 +3125,9 @@ def union_merger_event_key(item: ClassifiedItem) -> str:
 
 
 def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
+    bidder_key = bidder_withdrawal_event_key(item)
+    if bidder_key:
+        return bidder_key
     if is_transaction_enforcement_coverage(item.item.title, item.item.raw_snippet):
         evidence = _enforcement_evidence(item)
         return str(evidence.get("key") or "url:" + item.item.url)
@@ -4345,6 +4412,8 @@ def _canonical_structured_party_name(value: str) -> str:
     normalized = _normalize(value)
     if not normalized or normalized in STRUCTURED_PARTY_STOPWORDS or _asset_contains_prose(normalized):
         return ""
+    if normalized in {"본사", "대형마트", "자가점포", "점포"} or re.fullmatch(r"\d+(?:개점|개점포|곳)", normalized):
+        return ""
     identity = _entity_registry().resolve(value)
     if identity:
         return identity.canonical_name
@@ -4699,8 +4768,25 @@ def _is_homeplus_company_sale_process_issue(normalized_title: str) -> bool:
         )
     ):
         return False
-    # Store and property sales do not transfer Homeplus as a company.
-    if any(
+    # Bundled remaining-business disposals can include property in the same
+    # plan. A subtitle about those properties is not a property-only sale.
+    bundled_operating_scope = bool(
+        "본사" in normalized_title
+        and "온라인" in normalized_title
+        and ("점포" in normalized_title or re.search(r"\d+개점", normalized_title))
+    )
+    bundled_business = bool(
+        (any(term in normalized_title for term in ("대형마트", "잔존사업"))
+         or bundled_operating_scope)
+        and any(term in normalized_title for term in ("m&a", "매각", "새주인찾"))
+    )
+    # An online-only division disposal is a different asset from the bundled
+    # residual business, even when both articles say "sale process".
+    if "온라인" in normalized_title and not bundled_business and "본사" not in normalized_title:
+        return False
+    if any(term in normalized_title for term in ("영등포점", "동대문점")):
+        return False
+    if not bundled_business and any(
         term in normalized_title
         for term in (
             "점포매각",
@@ -4712,6 +4798,21 @@ def _is_homeplus_company_sale_process_issue(normalized_title: str) -> bool:
         )
     ):
         return False
+
+    if bundled_business:
+        return True
+    # Local coverage may name only the regional stores included in the
+    # company sale. The leading clause must name the company-wide process;
+    # a standalone store/property sale does not satisfy this grammar.
+    if (
+        re.match(r"홈플러스(?:매각착수|m&a본격화)", normalized_title)
+        and re.search(r"영업(?:점)?\d+(?:개점|곳)", normalized_title)
+        and any(term in normalized_title for term in ("포함", "모두매각대상"))
+    ):
+        return True
+    # Sale qualifiers can precede the named company in the headline.
+    if re.search(r"(?:매각재시동|매각재추진|재매각).{0,12}홈플러스", normalized_title):
+        return True
 
     current_deadline = bool(
         re.search(
@@ -4744,12 +4845,15 @@ def _is_homeplus_company_sale_process_issue(normalized_title: str) -> bool:
             "매각다시",
             "경영권매각",
             "새주인찾기",
+            "새주인찾는",
+            "새주인찾는다",
+            "통매각",
             "다시매물로",
         )
     )
     return (
         "매각" in homeplus_context and (current_deadline or concrete_process)
-    ) or any(term in homeplus_context for term in ("새주인찾기", "다시매물로"))
+    ) or any(term in homeplus_context for term in ("새주인찾기", "새주인찾는", "새주인찾는다", "다시매물로"))
 
 
 def _is_naver_jindo_solar_stake_issue(item: ClassifiedItem) -> bool:
@@ -4913,7 +5017,10 @@ def _known_aliases(
     if _is_kdb_life_sale_issue(kdb_identity_evidence, item=item):
         aliases.add("kdb생명")
     homeplus_title = _normalize(item.item.title) if item is not None else normalized
-    if _is_homeplus_company_sale_process_issue(homeplus_title):
+    homeplus_buyer = bool(item and isinstance(item.item.metadata.get("transaction_party_roles"), dict)
+                         and "홈플러스" in item.item.metadata["transaction_party_roles"].get("buyer", [])
+                         and explicit_current_transaction_targets(item).difference({"홈플러스"}))
+    if not homeplus_buyer and _is_homeplus_company_sale_process_issue(homeplus_title):
         aliases.add("홈플러스매각")
     if item is not None and _is_naver_jindo_solar_stake_issue(item):
         aliases.add("네이버진도그린태양광")
@@ -5194,7 +5301,7 @@ def _known_aliases(
         )
     ):
         aliases.add("라포랩스sk스토아")
-    if _is_uber_delivery_hero_issue(normalized):
+    if _is_uber_delivery_hero_issue(normalized) and not (item and bidder_withdrawal_event_key(item)):
         aliases.add("우버딜리버리히어로")
     if "테일러메이드" in normalized and any(
         term in normalized for term in ("매각", "인수", "우선협상", "우협", "입찰")
@@ -5718,7 +5825,7 @@ def _funding_event_key(item: ClassifiedItem, normalized: str, action: str) -> st
         return None
     if item.stage != "VC/스타트업 투자" and action != "startup-funding" and not is_explicit_raise:
         return None
-    primary_subject = _funding_primary_subject(item)
+    primary_subject = _contextual_funding_company(item, _funding_primary_subject(item))
     investor_led_funding = bool(
         primary_subject
         and re.search(
@@ -5773,7 +5880,7 @@ def _explicit_funding_recipient(item: ClassifiedItem) -> str:
     title = item.item.title
     explicit = explicit_funding_recipient(title, item.item.raw_snippet)
     if explicit:
-        return _canonical_company_name(explicit)
+        return _contextual_funding_company(item, _canonical_company_name(explicit))
     equity_pair = headline_equity_parties(title)
     if equity_pair:
         return _canonical_company_name(equity_pair[1])
@@ -5958,6 +6065,8 @@ def funding_amount_review(cluster_or_items: IssueCluster | Sequence[ClassifiedIt
                         and _explicit_funding_recipient(classified) in subjects
                     ):
                         role = "investor_contribution"
+                    elif _funding_amount_is_target(before, sentence[end:end + 55]):
+                        role = "round_target"
                     elif re.search(r"투자\s*유치|투자를?\s*유치|조달|시리즈\s*[a-f].{0,10}유치", sentence, flags=re.IGNORECASE):
                         role = "round_total"
                     else:
@@ -5984,6 +6093,27 @@ def funding_amount_review(cluster_or_items: IssueCluster | Sequence[ClassifiedIt
         "safe_to_publish_without_amount": suppress,
         "review_scope": "amount" if suppress else "event" if conflicts else "",
     }
+
+
+def _funding_amount_is_target(before: str, after: str) -> bool:
+    """A planned raise is a target, never money already received.
+
+    Bind the qualifier to this amount's following clause. A prior completed
+    round or a later business expansion must not change the amount's role.
+    """
+    clause = re.split(r"[,;…]|\.{2,}|[.!?]\s|\d[\d,.]*\s*(?:조|억|만)\s*원?", after, maxsplit=1)[0]
+    funding = r"(?:시리즈\s*[a-f]|프리\s*(?:ipo|[a-f])|시드|투자\s*유치|조달|펀딩)"
+    planned = r"(?:추진|목표|계획|예정|나섰|나선|나서|착수|준비|모색|속도\s*(?:낸|내))"
+    if re.search(r"(?:유치|조달)(?:했다|했으며|했고|해\s|에\s*성공)|(?:유치|조달)\s*(?:완료|성공|마무리|후|뒤)", clause):
+        return False
+    if re.search(funding + r".{0,18}" + planned + r"(?:액|금액|규모|는|은|을|를|로|최대|최소|\s|[:：])*$", before, re.IGNORECASE):
+        return True
+    if re.search(funding + r".{0,22}" + planned, clause, re.IGNORECASE):
+        return True
+    return bool(
+        re.search(funding, before[-24:], re.IGNORECASE)
+        and re.match(r"\s*(?:규모(?:의)?\s*)?(?:투자\s*유치\s*)?" + planned, clause)
+    )
 
 
 def _coalesce_funding_round_support(clusters: list[IssueCluster]) -> list[IssueCluster]:
@@ -6023,6 +6153,21 @@ def _coalesce_funding_round_support(clusters: list[IssueCluster]) -> list[IssueC
             cluster = IssueCluster(key=_cluster_event_id_for_items(members), representative=members[0], items=members)
         result.append(cluster)
     return result
+
+
+def _contextual_funding_company(item: ClassifiedItem, name: str) -> str:
+    # The Korean retailer's legal/brand shorthand collides with a global
+    # activist fund. Only the evidenced grocery-commerce context maps it.
+    if name != "오아시스":
+        return name
+    title = _normalize(item.item.title)
+    evidence = _normalize(f"{item.item.title} {item.item.raw_snippet}")
+    retailer = "오아시스마켓" in evidence or (
+        "토스" in title and any(term in evidence for term in ("새벽배송", "신선식품", "커머스"))
+    )
+    if retailer and not any(term in title for term in ("매니지먼트", "행동주의", "니덱")):
+        return "오아시스마켓"
+    return name
 
 
 def _funding_primary_subject(item: ClassifiedItem) -> str:
@@ -6104,7 +6249,7 @@ def _funding_primary_subject(item: ClassifiedItem) -> str:
             and _is_meaningful_company(value)
             and not _funding_investor_context(value, item.item.title)
         ):
-            return value
+            return _contextual_funding_company(item, value)
 
     lead = re.split(
         r"[,·]|\s+(?:시리즈\s?[A-E]|Series\s?[A-E]|투자\s*유치|투자유치|프리\s?A|Pre-?A)",
@@ -6459,6 +6604,51 @@ def _is_bnk_jb_merger_opposition(normalized_title: str) -> bool:
         and has_opposition_actor
         and has_opposition_action
     )
+
+
+def bidder_withdrawal_event_key(item: ClassifiedItem) -> str:
+    """Scope an explicitly withdrawing bidder independently of other bidders.
+
+    Only the headline's present action binds the parties. A background
+    consortium or a second company's acquisition cannot supply the actor.
+    """
+    title = re.sub(r"^\s*(?:\[[^\]]+\]\s*)*", "", item.item.title)
+    withdrawal = re.compile(
+        r"철회|중단|접었|손\s*뗐|발\s*뺀|없던\s*일로|"
+        r"(?:안\s*(?:한|하)|(?:하지\s*)?않기로)"
+    )
+    if ("인수" not in title or not withdrawal.search(title)
+            or re.search(r"지난해|작년|과거|당시|철회했던", title)
+            or not failure_is_transaction_outcome(title)):
+        return ""
+    names = _headline_company_mentions(item)
+    # Parenthesized brand aliases can yield two mentions of one target.
+    names = [entry for index, entry in enumerate(names)
+             if not index or entry[0] != names[index - 1][0]
+             or not re.fullmatch(r"[\s(（]*", title[names[index - 1][2]:entry[1]])]
+    for match in re.finditer(r"인수(?:전|설)?", title):
+        action_end = re.search(r"[.…⋯]|\.{2,}", title[match.end():])
+        rest = title[match.end():match.end() + action_end.start()] if action_end else title[match.end():]
+        if not withdrawal.search(rest) and not any(entry[1] > match.end() for entry in names):
+            # A closing quote after an ellipsis can explain the same named
+            # bidder's withdrawal; no later named actor may supply it.
+            rest = title[match.end():]
+        if not withdrawal.search(rest):
+            continue
+        # Conditional failure is not an observed withdrawal decision.
+        if re.search(r"철회(?:하면|한다면|할\s*경우)|중단(?:하면|할\s*경우)|무산(?:되면|될\s*경우)", rest):
+            continue
+        before = [entry for entry in names if entry[2] <= match.start()]
+        if len(before) >= 2:
+            buyer, target = before[-2][0], before[-1][0]
+            if buyer != target and not re.search(r"[.…⋯]", title[before[-2][2]:before[-1][1]]):
+                return f"bidder-withdrawal:{buyer}|{target}:acquisition"
+        # "Target acquisition withdrawn by Buyer" order.
+        reversed_actor = re.match(r"\s*철회한\s+", rest)
+        after = [entry for entry in names if entry[1] >= match.end()]
+        if before and reversed_actor and after:
+            return f"bidder-withdrawal:{after[0][0]}|{before[-1][0]}:acquisition"
+    return ""
 
 
 def _is_uber_delivery_hero_issue(normalized: str) -> bool:

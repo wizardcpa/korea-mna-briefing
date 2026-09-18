@@ -1,0 +1,159 @@
+"""Small, shared checks for what a transaction sentence actually asserts.
+
+These helpers preserve original clauses: conditions, old transactions and an
+assessment of business strategy must not become today's signing or failure.
+Callers remain responsible for matching the parties to the headline event.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+import re
+
+
+@dataclass(frozen=True, slots=True)
+class TransactionClaim:
+    text: str
+    action: str
+    modality: str
+    current: bool
+
+
+_HISTORICAL = re.compile(r"지난해|작년|재작년|과거|종전|당시|예전|지난\s*\d{1,2}\s*월|기존\s*계약")
+_CONTRACT = re.compile(
+    r"(?:주식\s*(?:양수도|매매)\s*계약|(?:인수|매각|합병|영업\s*양수도)\s*계약|본계약|spa|계약)"
+    r"(?:\s*\(spa\))?\s*(?:을|를|이|이란|은)?\s*(?:새로|새롭게|다시|재)?\s*"
+    r"(?:체결|맺|조인)", re.I,
+)
+_FAILURE = re.compile(r"불발|무산|실패|철회|취하|취소|결렬|중단|몰취|원점으로|계약\s*(?:해제|해지|파기)|계약금[^.!?。|]{0,20}?반환\s*불가")
+_TRANSACTION = re.compile(r"인수|매각|합병|공개매수|입찰|주식|지분|경영권|최대주주\s*변경|계약|협상|매수|거래|매매|매물|m&a", re.I)
+
+
+def _clauses(text: str) -> list[str]:
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+|[。|]|\n+", str(text or "")) if s.strip()]
+
+
+def _modality(clause: str, start: int, end: int) -> str:
+    """Inspect the assertion locally, retaining a later current contrast."""
+    prefix, suffix = clause[:start], clause[end:end + 60]
+    # Restrict every modality to this action, not to a later approval,
+    # cancellation condition or another company's sentence.
+    attached = re.split(r"(?:했|됐|되었)(?:고|으며|지만)|해\s|한\s*뒤|한\s*후|[,.…⋯]", suffix, maxsplit=1)[0]
+    if re.search(r"(?:되면|된다면|될\s*경우|될\s*때|되기\s*전|하기\s*전|한다면|하면|할\s*경우|할\s*때|여부|가능성|우려|위기|리스크|직전|위험|할까|될까|하나\?|되나(?:\s|[?？]|$)|(?:될|할)\s*수\s*(?:있|없))", attached):
+        return "conditional"
+    if re.search(r"예정|계획|목표|추진|검토|협의|논의|예고|앞두|남겨|준비|전망", attached):
+        return "prospective"
+    if re.search(r"(?:하지|되지|하지는|되지는)\s*않|사실.{0,6}없|사실무근|부인|아니(?:다|라고)|거짓", attached):
+        return "denied"
+    if re.search(r"요구|촉구|해야|하라|해라|말라", attached):
+        return "requested"
+    if _HISTORICAL.search(prefix) and not re.search(r"(?:이번(?:에는|엔|에)?|현재|새롭게|새로|재추진|딛고|넘어|그러나|하지만|이후|뒤\s|후\s).*$", prefix[_HISTORICAL.search(prefix).end():]):
+        return "historical"
+    return "asserted"
+
+
+def current_transaction_claims(title: str, snippet: str = "") -> list[TransactionClaim]:
+    result: list[TransactionClaim] = []
+    for clause in _clauses(title) + _clauses(snippet):
+        for match in _CONTRACT.finditer(clause):
+            modality = _modality(clause, match.start(), match.end())
+            result.append(TransactionClaim(clause, "contract", modality, modality == "asserted"))
+        for match in _FAILURE.finditer(clause):
+            modality = _modality(clause, match.start(), match.end())
+            before = clause[max(0, match.start() - 55):match.start()]
+            assessment = r"사업\s*다각화|시너지|성장\s*전략|경영\s*전략|사업\s*확장|재도약|정상화|(?:인수\s*)?실탄\s*마련|인수\s*자금\s*조달"
+            if re.search(assessment, before):
+                # A distinct subsequent deal clause can still fail; the last
+                # grammatical subject before the outcome must be a deal.
+                tail = re.split(assessment, before)[-1]
+                if not _TRANSACTION.search(tail):
+                    modality = "assessment"
+            result.append(TransactionClaim(clause, "failure", modality, modality == "asserted"))
+    return result
+
+
+def confirmed_contract_clauses(title: str, snippet: str = "") -> list[str]:
+    return list(dict.fromkeys(c.text for c in current_transaction_claims(title, snippet)
+                             if c.action == "contract" and c.current))
+
+
+def failure_is_transaction_outcome(title: str, snippet: str = "") -> bool:
+    if is_bidder_withdrawal(title):
+        return True
+    for claim in current_transaction_claims(title, snippet):
+        if claim.action == "failure" and claim.current and _TRANSACTION.search(claim.text):
+            return True
+    return False
+
+
+def is_bidder_withdrawal(title: str, snippet: str = "") -> bool:
+    """A reported bidder exit, including a decision to end acquisition review."""
+    main = re.split(r"[…⋯]|\.{2,}", str(title or ""), maxsplit=1)[0]
+    match = re.search(
+        r"인수(?:전)?(?:\s*(?:참여|추진|검토(?:했다가)?|계획|의향))?(?:에서|서|을|를)?\s*"
+        r"(?:안\s*(?:한다|하기로|하겠다)|않기로|하지\s*않기로|"
+        r"(?:(?:최종|공식)\s*)?(?:철회|중단)|(?:최종\s*)?접었|손\s*뗐|발\s*뺀|없던\s*일로)", main,
+    )
+    return bool(match and _modality(main, match.start(), match.end()) == "asserted")
+
+
+def is_fundraising_process_headline(title: str) -> bool:
+    """A target or active fundraising effort is not an achieved round."""
+    headline = str(title or "").lower()
+    for clause in re.split(r"[…⋯]|\.{2,}|[;|]", headline):
+        match = re.search(
+            r"(?:투자\s*유치|자금\s*조달|펀딩)(?:에|를|는)?\s*"
+            r"(?:추진|목표|계획|예정|나선|나서|나섰|속도\s*낸|속도(?:를)?\s*내|착수|준비|모색)",
+            clause,
+        )
+        if match and not re.search(r"(?:유치|조달)\s*(?:완료|성공|마무리|했다)", clause[:match.start()]):
+            return True
+    return False
+
+
+def has_only_background_failure(text: str) -> bool:
+    claims = [c for c in current_transaction_claims(text) if c.action == "failure"]
+    return bool(claims) and all(c.modality in {"assessment", "historical"} for c in claims)
+
+
+def headline_is_operational_investment(title: str, snippet: str = "") -> bool:
+    """An expansion headline cannot reuse an older acquisition as its event."""
+    headline = str(title or "").lower()
+    if re.search(r"투자\s*유치|시리즈\s*[a-e]|시드\s*투자", headline):
+        return False
+    main = re.split(r"[…]|\.{2,}", headline, maxsplit=1)[0]
+    if _TRANSACTION.search(main):
+        return False
+    operational = bool(re.search(
+        r"(?:ccl|설비|공장|생산\s*능력|증설|연구\s*개발|r&d|데이터센터).{0,28}"
+        r"(?:\d[\d,.]*\s*(?:조|억|만)|투자|확대|증설)|"
+        r"(?:\d[\d,.]*\s*(?:조|억|만)).{0,18}(?:설비|증설|생산\s*능력)", main,
+    ))
+    if not operational:
+        return False
+    # A genuinely announced acquisition in a second clause remains useful.
+    remainder = headline[len(main):]
+    return not re.search(r"(?:인수|매각|합병).{0,12}(?:계약\s*체결|완료|추진|결정)", remainder)
+
+
+def is_project_finance_fundraising(title: str, snippet: str = "") -> bool:
+    headline = str(title or "").lower()
+    text = f"{headline} {snippet}".lower()
+    if not re.search(r"투자\s*유치|자금\s*조달|펀딩", headline):
+        return False
+    if not re.search(r"데이터센터|발전소|물류센터|프로젝트|인프라|팩토리", headline):
+        return False
+    if re.search(r"스타트업|시리즈\s*[a-e]|시드\s*투자|지분\s*(?:투자|취득|인수)|소수\s*지분", headline):
+        return False
+    return bool(re.search(r"대형\s*은행|대주단|인프라\s*금융|프로젝트\s*파이낸싱|(?<![a-z])pf(?![a-z])|대출|차입", text))
+
+
+def is_support_selection_with_past_funding(title: str, snippet: str = "") -> bool:
+    """A grant/program selection is distinct from the earlier seed round."""
+    headline = str(title or "").lower()
+    if not re.search(r"프리\s*팁스|pre[-\s]*tips|팁스|(?<![a-z])tips(?![a-z])|lips|지원\s*사업", headline):
+        return False
+    if not re.search(r"선정|합격|지원\s*대상", headline):
+        return False
+    current_part = re.split(r"이후|이어|바탕으로|힘입어|거쳐", headline)[-1]
+    actual_raise = re.search(r"(?:\d[\d,.]*\s*(?:억|만|조)\s*원|시리즈\s*[a-e]|시드).{0,12}투자\s*(?:유치|완료|확보)", current_part)
+    return not bool(actual_raise)

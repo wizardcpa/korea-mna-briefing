@@ -18,6 +18,7 @@ from newsclipper.event_history import (
 )
 from newsclipper.issues import (
     IssueCluster,
+    bidder_withdrawal_event_key,
     canonical_company_name,
     explicit_transaction_company_keys,
     funding_amount_review,
@@ -79,6 +80,10 @@ _GENERIC_PARTIES = {
     "사업부",
     "사업부문",
     "영업부문",
+    "본사",
+    "국채",
+    "장기채",
+    "직접",
     "대상기간",
     "직업",
     "성명",
@@ -486,6 +491,18 @@ def _cluster_reason_codes(
     primary = cluster.representative
     is_mna = effective_event_type(primary) == EVENT_MNA
     policy_topic = str(evidence.get("policy_topic") or "")
+    prior_duplicate_reviews = [
+        marker for item in cluster.items
+        if isinstance(marker := item.item.metadata.get("_history_duplicate_review"), dict)
+        and marker.get("prior_delivery_verified") is True
+        and marker.get("candidate_event_ids")
+        and marker.get("missing_evidence")
+    ]
+    if prior_duplicate_reviews:
+        # This is an unresolved comparison, not proof of a duplicate. Preserve
+        # its new-event status and evidence for review, never mark it as sent.
+        reasons.add("uncertain_prior_enforcement_duplicate")
+        evidence["prior_duplicate_review"] = prior_duplicate_reviews
 
     if policy_topic and section in {
         MA_DOMESTIC_SECTION,
@@ -515,6 +532,10 @@ def _cluster_reason_codes(
             evidence["party_field_review"] = {"rejected_values": invalid_parties,
                                                "provenance": "news_extraction",
                                                "validated_filing_parties": dart_parties}
+        elif evidence.get("headline_bound_withdrawal_parties"):
+            evidence["party_field_review"] = {"rejected_values": invalid_parties,
+                                               "provenance": "news_extraction",
+                                               "validated_headline_parties": evidence["headline_bound_withdrawal_parties"]}
         elif not evidence.get("validated_parties") or any(
             _normalize_token(value) in {_normalize_token(term) for term in _GENERIC_PARTIES}
             for value in invalid_parties
@@ -680,6 +701,11 @@ def _cluster_evidence(
     as_of: datetime | None,
 ) -> dict[str, Any]:
     parties, invalid_parties = _validated_parties(cluster)
+    withdrawal_parties = _headline_bound_withdrawal_parties(cluster)
+    unbound_parties = []
+    if withdrawal_parties:
+        unbound_parties = sorted(set(parties).difference(withdrawal_parties))
+        parties = withdrawal_parties
     action = _cluster_action(cluster)
     # A policy reference in a search snippet is background, not the current
     # article's intent.  Only headlines may turn a card into a policy event;
@@ -742,6 +768,8 @@ def _cluster_evidence(
         "action": action,
         "validated_parties": parties,
         "invalid_parties": invalid_parties,
+        "headline_bound_withdrawal_parties": withdrawal_parties,
+        "unbound_context_parties": unbound_parties,
         "target_or_asset": target_asset,
         "facts": sorted(facts),
         "funding_amount_review": funding_amount_review(cluster),
@@ -753,6 +781,16 @@ def _cluster_evidence(
         "republished_clock_conflict": republished,
         "evaluated_at": (as_of or datetime.now(timezone.utc)).isoformat(),
     }
+
+
+def _headline_bound_withdrawal_parties(cluster: IssueCluster) -> list[str]:
+    keys = {bidder_withdrawal_event_key(item) for item in cluster.items}
+    if len(keys) != 1 or "" in keys:
+        return []
+    match = re.fullmatch(r"bidder-withdrawal:([^|:]+)\|([^|:]+):acquisition", next(iter(keys)))
+    if not match or any(_is_invalid_party(value) for value in match.groups()):
+        return []
+    return sorted(match.groups())
 
 
 def _validated_parties(cluster: IssueCluster) -> tuple[list[str], list[str]]:
@@ -815,6 +853,8 @@ def _is_invalid_party(value: str) -> bool:
         or re.fullmatch(r"(?:헐값|[고저]가|불법|부당|적법|합법|전량|일괄|부양용)", normalized)
         or re.fullmatch(r"\d[\d,.]*(?:(?:만|억|조)\d*)?(?:주|원|달러|퍼센트|%)(?:로|으로|을|를)?", normalized)
         or re.fullmatch(r"\d[\d,.]*", normalized)
+        or re.fullmatch(r"\d+(?:개)?(?:점|곳|점포|매장|사업장)", normalized)
+        or re.search(r"(?:계획에따라|인가이후|인가후|계획인가후)", normalized)
         or re.search(r"(?:했다|한다|는다|한다는|하는|하며|하면서|으면서|되면서|돌아서면서|체결하고|참여하게)$", normalized)
     )
 

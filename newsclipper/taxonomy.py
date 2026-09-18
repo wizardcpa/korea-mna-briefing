@@ -7,6 +7,14 @@ from typing import Any
 
 from newsclipper.dart_reports import is_transaction_cancellation_report
 from newsclipper.models import ClassifiedItem, NewsItem
+from newsclipper.transaction_evidence import (
+    failure_is_transaction_outcome,
+    headline_is_operational_investment,
+    is_project_finance_fundraising,
+    is_support_selection_with_past_funding,
+    is_bidder_withdrawal,
+    is_fundraising_process_headline,
+)
 
 
 EVENT_MNA = "mna"
@@ -585,8 +593,11 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
             deal_status = STATUS_FAILED
         if has_partial_transaction_completion(item):
             deal_status = STATUS_PROCESS
-        if is_future_transaction_completion(item):
+        if is_future_transaction_completion(item) and not failure_is_transaction_outcome(title):
             deal_status = STATUS_SIGNED if has_current_contract_assertion(item) else STATUS_PROCESS
+        if is_bidder_withdrawal(title):
+            deal_status = STATUS_FAILED
+            control_effect = infer_control_effect(title)
         investor_type = infer_investor_type(current_event_evidence_text(item))
     return EditorialTaxonomy(
         event_type=event_type,
@@ -626,6 +637,8 @@ def infer_event_type(
     text = _compact(f"{item.title} {item.raw_snippet}")
     if item.origin != "dart" and is_transaction_enforcement_coverage(item.title, item.raw_snippet):
         return EVENT_GOVERNANCE
+    if item.origin != "dart" and is_bidder_withdrawal(item.title):
+        return EVENT_MNA
     if story_role == ROLE_ANALYSIS and is_material_governance_analysis(
         item.title,
         item.raw_snippet,
@@ -692,6 +705,12 @@ def infer_event_type(
         return EVENT_MNA
     if stage == "지배구조/승계":
         return EVENT_GOVERNANCE
+    if (stage == "딜 무산/후속" and failure_is_transaction_outcome(item.title)
+            and re.search(r"(?:인수|매각|합병|공개매수)", item.title)
+            and not re.search(r"소수\s*지분|지분\s*투자", item.title)):
+        # A bidder's current withdrawal must not become a minority investment
+        # because the lead recalls an old stake purchase or consortium plan.
+        return EVENT_MNA
     # A concrete stake purchase remains an equity investment even when the
     # legacy stage classifier saw words such as "인수 계약".  Control facts
     # take precedence; otherwise the card explicitly says that control still
@@ -735,6 +754,12 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
     text = _compact(f"{item.title} {item.raw_snippet}")
     if item.origin == "dart":
         return ROLE_FILING
+    if is_bidder_withdrawal(item.title):
+        return ROLE_STATUS_UPDATE
+    if is_support_selection_with_past_funding(item.title, item.raw_snippet):
+        return ROLE_SERVICE
+    if headline_is_operational_investment(item.title, item.raw_snippet):
+        return ROLE_ANALYSIS
     if is_transaction_enforcement_coverage(item.title, item.raw_snippet):
         return ROLE_REGULATORY
     if is_funding_support_content(item.title, item.raw_snippet):
@@ -1519,7 +1544,8 @@ def infer_deal_status(title: str, stage: str) -> str:
         # not a signed agreement and not a free-standing market rumor.
         return STATUS_PROCESS
     if stage == "VC/스타트업 투자" and (
-        re.search(
+        is_fundraising_process_headline(title)
+        or re.search(
             r"투자유치(?:를)?(?:추진|계획|예정|검토|나서|시동|착수|본격화|돌입)",
             dense,
         )
@@ -3420,7 +3446,11 @@ def is_mandatory_tender_offer_legal_reform_event(title: str) -> bool:
         "민주당",
         "국민의힘",
     )
-    return any(term in headline for term in legislative_markers)
+    committee_milestone = bool(re.search(
+        r"(?:정무위|상임위|법사위|법안\s*소위|소위원회|소위).{0,12}(?:통과|의결|상정)",
+        headline,
+    ))
+    return committee_milestone or any(term in headline for term in legislative_markers)
 
 
 _UNCONFIRMED_GOVERNANCE_PATTERNS = (
@@ -3498,6 +3528,9 @@ def is_concrete_corporate_governance_event(
 def is_specific_startup_funding_event(title: str, snippet: str = "") -> bool:
     headline = _compact(title)
     text = _compact(f"{title} {snippet}")
+    if (is_project_finance_fundraising(title, snippet)
+            or is_support_selection_with_past_funding(title, snippet)):
+        return False
     if is_funding_support_content(title, snippet):
         return False
     explicit_amount_raise = (
@@ -4166,6 +4199,9 @@ def _is_full_exit_of_disclosed_minority_holding(
 def is_non_deal_transaction_content(title: str, snippet: str = "") -> bool:
     headline = _compact(title)
     text = _compact(f"{title} {snippet}")
+    if (headline_is_operational_investment(title, snippet)
+            or is_support_selection_with_past_funding(title, snippet)):
+        return True
     if (
         any(
             term in headline

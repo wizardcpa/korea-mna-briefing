@@ -19,6 +19,7 @@ from newsclipper.issues import (
     issue_key,
     is_linked_funding_cluster,
     sort_event_items_for_representative,
+    transaction_scope_conflict,
 )
 from newsclipper.models import ClassifiedItem
 from newsclipper.taxonomy import (
@@ -342,6 +343,23 @@ def _fallback_duplicate_candidates(
                     ),
                 }
             )
+    # A target-less report can resemble two same-issuer filings. It must not
+    # bridge their independently evidenced targets into a single component.
+    neighbours: dict[int, set[int]] = {}
+    for candidate in candidates:
+        a, b = int(candidate["_left_index"]), int(candidate["_right_index"])
+        neighbours.setdefault(a, set()).add(b)
+        neighbours.setdefault(b, set()).add(a)
+    ambiguous = {
+        index for index, matches in neighbours.items()
+        if any(
+            _cluster_scope_conflict(clusters[a], clusters[b])
+            for a in matches for b in matches if a < b
+        )
+    }
+    candidates = [candidate for candidate in candidates if not (
+        candidate["_left_index"] in ambiguous or candidate["_right_index"] in ambiguous
+    )]
     subjectless_match_counts = Counter(
         int(index)
         for candidate in candidates
@@ -382,6 +400,7 @@ def _coalesce_fallback_duplicate_clusters(
         return clusters, []
 
     parents = list(range(len(clusters)))
+    members = [{index} for index in range(len(clusters))]
 
     def find(index: int) -> int:
         while parents[index] != index:
@@ -393,7 +412,12 @@ def _coalesce_fallback_duplicate_clusters(
         left_root = find(left)
         right_root = find(right)
         if left_root != right_root:
-            parents[max(left_root, right_root)] = min(left_root, right_root)
+            if any(_cluster_scope_conflict(clusters[a], clusters[b])
+                   for a in members[left_root] for b in members[right_root]):
+                return
+            retained, consumed = min(left_root, right_root), max(left_root, right_root)
+            parents[consumed] = retained
+            members[retained].update(members[consumed])
 
     involved: set[int] = set()
     for candidate in candidates:
@@ -456,7 +480,28 @@ def _coalesce_fallback_duplicate_clusters(
     return coalesce_history_event_clusters(result), diagnostics
 
 
+def _cluster_scope_conflict(left: IssueCluster, right: IssueCluster) -> bool:
+    return any(transaction_scope_conflict(a, b) for a in left.items for b in right.items)
+
+
 def _fallback_candidate_reason(
+    left: IssueCluster,
+    right: IssueCluster,
+    *,
+    left_debug: dict[str, object],
+    right_debug: dict[str, object],
+) -> str:
+    # Resolve cheap entity/action/title support before the stricter scope
+    # parser. Most all-pairs comparisons cannot possibly merge.
+    reason = _unscoped_fallback_candidate_reason(
+        left, right, left_debug=left_debug, right_debug=right_debug,
+    )
+    if reason and _cluster_scope_conflict(left, right):
+        return ""
+    return reason
+
+
+def _unscoped_fallback_candidate_reason(
     left: IssueCluster,
     right: IssueCluster,
     *,

@@ -112,6 +112,16 @@ $env:DART_API_KEY="..."
 python scripts/replay_saved_collection.py --input <archive>/collection_input.json --briefing <archive>/briefing.json --ledger <pre-delivery-ledger.json> --out <separate-report-directory> --repeat --expectations tests/fixtures/sep15_editorial_expectations.json
 ```
 
+서로 다른 날짜의 표현 변화는 동일 입력 반복 검사만으로 검증하지 않습니다. `scripts/replay_briefing_sequence.py`는 날짜순 원천 입력을 처리하고 앞날의 모의 발송 이력을 다음 날에 이어 사용합니다. manifest는 `input`, `briefing`, 선택적 `expectations` 경로를 가진 JSON 배열이며 경로는 manifest 기준입니다. 첫날 이전 원장을 `--ledger`, 실제 영수증 폴더를 `--receipts`로 전달합니다. 결과는 별도 보고서 폴더에만 쓰고 네트워크·발송·운영 이력 쓰기를 차단합니다.
+
+오프라인 재생은 같은 archive의 `collection_audit.json`에 보관된 제목 복원 증거도 검사합니다. 수집 시각·원문 URL·잘린 원제목·복원 출처 필드가 일치하는 경우에만 복원된 제목을 재사용합니다. 원시 수집 입력은 바꾸지 않으며, 증거 파일의 해시와 재사용 건수를 검증 보고서에 남깁니다. 기존 분류·회사·거래 사실은 재사용하지 않고 현재 코드로 다시 계산합니다.
+
+```powershell
+python scripts/replay_briefing_sequence.py --manifest <sequence.json> --ledger <before-first-day.json> --receipts .delivery-receipts --out <separate-report-directory>
+```
+
+9월 18일 회귀자료는 홈플러스 매각 표현과 오아시스 투자유치 별칭을 같은 사건으로 묶으면서 서로 다른 모티브링크 인수 대상은 유지하는지 검사합니다. 입찰자 철회는 다른 입찰자의 인수 추진과 구분하고, 법안 소위·상임위·본회의 통과도 각각의 단계로 비교합니다. 조건부 계약, 과거 계약과 사업전략 평가를 현재 계약 체결·거래 무산으로 바꾸지 않습니다. 투자유치 목표액은 조달 완료액과 다른 사실로 보존하고 최대·목표·추진이라는 제목의 의미를 유지합니다. 사건 정체성이 확인되지 않은 유사 불공정거래 보도는 기존 발송 건과 확정 병합하지 않고 근거가 붙은 검토 대상으로 남깁니다.
+
 잘못 저장된 사건 비교 이력은 `.briefing-state/corrections/`의 검토된 교정 계획으로 한정해 고칩니다. 원래 발송 영수증은 수정하지 않습니다. 이미 수집한 기사를 다시 해석한 사실은 `reviewed_comparison_facts`에 비교용으로만 보존하며, 실제 발송 사실로 승격하지 않습니다. 잘못 표시된 사실은 `reviewed_comparison_excluded_facts`로 비교에서만 제외하고 원래 `facts`와 영수증은 보존합니다. 나중에 실제로 해당 사실을 달성해 발송하면 그 제외를 해제합니다. 출처로 확인한 이전 사건 ID는 `reviewed_history_aliases`로 한 원장 항목에 연결하고 자동 추출 결과로 이 목록을 확장하지 않습니다. `python -m newsclipper.repair_event_ledger --ledger <ledger.json> --plan <correction.json> --evidence-root .`는 기본적으로 검증만 하며, `--apply`를 명시해야 적용합니다. 근거 파일 해시와 각 항목의 교정 전 내용이 일치해야 하고, 다른 기사·새 관측을 덮어쓰거나 새 발송 시각을 만들 수 없습니다.
 
 제목 복원은 수집 원본 보관 후 최종 분류 전에 수행합니다. 같은 기사 URL의 완전한 수집 제목을 먼저 사용하고, 라이브 모드에서만 공개 원문을 최대 40회·40초 범위에서 조회합니다. 잘린 제목의 후보를 예비 분류해 실제 브리핑 적격 기사를 먼저 조회하므로 일반 검색 결과가 복원 예산을 먼저 소진하지 않게 합니다. 복원 후에는 전체 기사를 다시 최종 분류합니다. 다른 기사로 이동하거나 원제목과 맞지 않는 후보는 채택하지 않습니다. `collection_audit.json`의 `title_recovery`에는 원제목·복원 제목·근거 URL·출처 필드를 보관하고 `source_statuses.title_recovery`에는 성공·실패·예산 초과 건수를 기록합니다. 조회가 실패한 기사를 누락시키거나 제목의 뒷부분을 추측해 작성하지 않습니다.

@@ -1,0 +1,1859 @@
+{
+  "source": "2026-09-18 collection_input.json; selected original collector observations",
+  "items": [
+    {
+      "title": "네이버, 배민 인수 철회…\"최종적으로 추진 않기로\"",
+      "url": "https://biz.sbs.co.kr/article_hub/20000335414?division=NAVER",
+      "source": "biz.sbs.co.kr",
+      "published_at": "2026-09-18T06:51:00+09:00",
+      "raw_snippet": "진행했지만, 최종적으로 인수를 추진하지 않기로 결정했다\"고 밝혔습니다. 네이버는 지난 5월 우버와 컨소시엄을 구성해 우아한형제들 지분 인수를 추진한다는 보도에 대해 \"구체적으로 결정된 바 없다\"고 밝힌 바 있습니다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/374/0000533612?sid=101",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 철회…우버가 단독으로 매수",
+      "url": "https://www.hankyung.com/article/2026091724031",
+      "source": "hankyung.com",
+      "published_at": "2026-09-17T22:55:00+09:00",
+      "raw_snippet": "우버는 지난 7월 독일 주식시장에 상장된 DH 지분 전량을 22조원에 공개 매수한다고 밝혔다. 네이버 역시 기존 3대 사업에 집중하기로 하면서 배달의민족 지분 인수 계획을 접은 것으로 알려졌다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/015/0005333682?sid=105",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 인수설 4개월 만에 배민 인수 최종 철회",
+      "url": "https://www.bloter.net/news/articleView.html?idxno=673946",
+      "source": "bloter.net",
+      "published_at": "2026-09-17T21:43:00+09:00",
+      "raw_snippet": "17일 금융감독원 전자공시스템에 따르면 네이버는 이날 '풍문 또는 보도에 대한 해명'에 대대해 공시하고 \"배달의민족 지분 인수를 검토했으나 경영환경 등의 변화에 따라 인수하지 않기로 결정했다\"고 밝혔다. 올해 5월...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/293/0000090624?sid=105",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "두산, CCL에 9700억 투자…실트론 인수 이어 AI 밸류체인 넓힌다",
+      "url": "https://www.greened.kr/news/articleView.html?idxno=350363",
+      "source": "greened.kr",
+      "published_at": "2026-09-17T20:15:00+09:00",
+      "raw_snippet": "지난 7월 SK㈜가 보유한 SK실트론 지분 70.6%를 약 2조 3000억원에 인수하는 주식매매계약을 체결했다. SK실트론은 반도체 기초 소재인 실리콘 웨이퍼를 생산하는 업체로, 두산은 2031년까지 매출을 약 3조원으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://www.greened.kr/news/articleView.html?idxno=350363",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 추진 공식 철회…\"경영환경 변화\"",
+      "url": "https://www.dailian.co.kr/news/view/1691879/?sc=Naver",
+      "source": "dailian.co.kr",
+      "published_at": "2026-09-17T19:01:00+09:00",
+      "raw_snippet": "네이버는 배달의민족 인수 추진설에 대한 재공시를 통해 \"당사는 배달의민족 지분 인수에 대해 검토했으나, 경영환경 등의 변화에 따라 인수하지 않기로 결정했다\"고 17일 공시했다. 네이버의 배민 인수 가능성은 지난 5월...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/119/0003134038?sid=101",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "새 주인 찾는 홈플러스, 67개점 포함 잔존 사업 M&A 착수",
+      "url": "http://www.enewstoday.co.kr/news/articleView.html?idxno=2471684",
+      "source": "enewstoday.co.kr",
+      "published_at": "2026-09-17T14:30:00+09:00",
+      "raw_snippet": "본사와 온라인사업부문을 포함한 대형마트 사업은 영업양수도 방식으로 진행한다. 폐점점포 가운데 자가 매장 19곳의 부동산은 개별 매각할 예정이다. 홈플러스는 회생계획안에 자가 매장 19개점 처분을 통한 재무구조...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "영업양수도",
+        "naver_link": "http://www.enewstoday.co.kr/news/articleView.html?idxno=2471684",
+        "query_provenance": [
+          "영업양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 본사·온라인 포함 대형마트 M&A 착수",
+      "url": "https://dealsite.co.kr/articles/169222",
+      "source": "dealsite.co.kr",
+      "published_at": "2026-09-17T13:56:00+09:00",
+      "raw_snippet": "본사·온라인·마트 영업양수도 방식…폐점 점포 부동산은 개별 매각 홈플러스가 회생계획안에 따라 본사와 온라인사업부문을 포함한 대형마트 67개점과 폐점 점포 가운데 자가매장 19개점의 부동산 매각에 착수한다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "영업양수도",
+        "naver_link": "https://dealsite.co.kr/articles/169222",
+        "query_provenance": [
+          "영업양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[재계 빅4, 지배구조 2.0 리포트③] 최태원, 자사주 방패 태운다…‘32%...",
+      "url": "https://www.mydaily.co.kr/page/view/2026091512174659352",
+      "source": "mydaily.co.kr",
+      "published_at": "2026-09-16T07:00:00+09:00",
+      "raw_snippet": "여기에 노소영 아트센터 나비 관장에게 9440억원을 지급하라는 재산분할 소송 판결도 지배구조 부담... 이 가운데 상당 부분은 2015년 SK C&C와 옛 SK㈜의 합병 과정에서 형성됐다. 자사주는 회사가 보유하는 동안 의결권이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "분할합병",
+        "naver_link": "https://n.news.naver.com/mnews/article/117/0004105778?sid=103",
+        "query_provenance": [
+          "분할합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "가비아, 맥쿼리측 공개매수 실패..응모 저조에 매수 제로",
+      "url": "https://www.smarttoday.co.kr/ko-kr/articles/111776",
+      "source": "smarttoday.co.kr",
+      "published_at": "2026-09-18T07:52:00+09:00",
+      "raw_snippet": "맥쿼리자산운용이 진행해온 가비아 공개매수가 실패했다. 응모주식수가 최저 매수 수량에 한참 미치지 못했다. 18일 디씨케이인베스트먼트가 제출한 공개매수결과보고서에 따르면 디씨케이측이 진행한 공개매수...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://www.smarttoday.co.kr/ko-kr/articles/111776",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 철회…우버가 단독으로 매수",
+      "url": "https://www.hankyung.com/article/2026091724031",
+      "source": "hankyung.com",
+      "published_at": "2026-09-17T22:55:00+09:00",
+      "raw_snippet": "우버는 지난 7월 독일 주식시장에 상장된 DH 지분 전량을 22조원에 공개 매수한다고 밝혔다. 네이버 역시 기존 3대 사업에 집중하기로 하면서 배달의민족 지분 인수 계획을 접은 것으로 알려졌다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://n.news.naver.com/mnews/article/015/0005333682?sid=105",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 접었다..\"경영환경 변화\"",
+      "url": "http://www.4th.kr/news/articleView.html?idxno=2118282",
+      "source": "4th.kr",
+      "published_at": "2026-09-17T18:04:00+09:00",
+      "raw_snippet": "우버는 7월16일 DH와 기업결합 계약을 맺고 DH 주주들에게 주당 41.50유로(약 6만6048원)를 지급하는 공개매수를 추진하기로 했다. 거래가 성사되면 우버는 배민을 포함해 딜리버리히어로가 운영하는 50개 시장의 사업을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "http://www.4th.kr/news/articleView.html?idxno=2118282",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버 '배민' 인수 철회 공시, 시장엔 어떤 영향 미치나",
+      "url": "https://www.klnews.co.kr/news/articleView.html?idxno=322787",
+      "source": "klnews.co.kr",
+      "published_at": "2026-09-17T17:48:00+09:00",
+      "raw_snippet": "애초 네이버는 우버와 2:8 지분율로 컨소시엄을 구성, 배달의민족 인수를 검토했으나, 우버가 지난 7월 배달의민족이 아닌 모회사 딜리버리히어로를 약 22조 원에 공개매수하기로 하면서 배달의민족 매각 절차가...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://www.klnews.co.kr/news/articleView.html?idxno=322787",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "우버·네이버 동맹 불발…네이버 \"배민 지분 인수 안 한다\"",
+      "url": "https://www.ddaily.co.kr/page/view/2026091716520406310",
+      "source": "ddaily.co.kr",
+      "published_at": "2026-09-17T17:21:00+09:00",
+      "raw_snippet": "우버는 지난 7월16일 배민만 별도로 사들이는 방식이 아니라 모회사인 독일 딜리버리히어로(DH)를 인수하기 위한 공개매수 계획을 발표했다. 모든 DH 주주에게 주당 41.50유로를 제시했으며 지분 100% 기준 기업가치는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://n.news.naver.com/mnews/article/138/0002241873?sid=105",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 접었다..\"경영환경 변화\"",
+      "url": "http://www.4th.kr/news/articleView.html?idxno=2118282",
+      "source": "4th.kr",
+      "published_at": "2026-09-17T18:04:00+09:00",
+      "raw_snippet": "거래는 우버가 이미 보유한 주식을 포함해 딜리버리히어로 자기주식을 제외한 발행주식의 50%+1주 이상을 확보하고, 각국 기업결합 심사 등 규제당국의 승인을 받는 것을 조건으로 한다. 배민 운영사 우아한형제들은...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "기업결합 심사",
+        "naver_link": "http://www.4th.kr/news/articleView.html?idxno=2118282",
+        "query_provenance": [
+          "기업결합 심사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 않기로 최종 결정…우버 단독 인수 예정",
+      "url": "https://www.seoul.co.kr/news/economy/industry/2026/09/17/20260917500231?wlog_tag3=naver",
+      "source": "seoul.co.kr",
+      "published_at": "2026-09-17T16:28:00+09:00",
+      "raw_snippet": "양측의 거래는 기업결합 심사 등을 거쳐 내년 하반기 마무리될 예정이다. 우버는 이번 인수를 통해 한국 시장에서 기존 차량 호출을 넘어 배달 앱까지 아우르는 모빌리티 생태계를 구축한다는 계획이다. 국내 배달...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "기업결합 심사",
+        "naver_link": "https://n.news.naver.com/mnews/article/081/0003681304?sid=101",
+        "query_provenance": [
+          "기업결합 심사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버 \"배달의민족(배민) 인수하지 않기로 결정했다\"",
+      "url": "https://www.moneystorm.kr/news/articleView.html?idxno=6593",
+      "source": "moneystorm.kr",
+      "published_at": "2026-09-17T15:48:00+09:00",
+      "raw_snippet": "네이버는 국내 이커머스시장의 강자여서 배민을 직접 품을 경우 공정위의 기업결합 심사 및 독과점 논란이라는 장벽을 넘어야 한다. 이를 피하기위해 초기에 지분율을 19.9%로 제한하는 일종의 꼼수 구조까지...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "기업결합 심사",
+        "naver_link": "https://www.moneystorm.kr/news/articleView.html?idxno=6593",
+        "query_provenance": [
+          "기업결합 심사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버 \"배달의민족(배민) 인수하지 않기로 결정했다\"",
+      "url": "https://www.moneystorm.kr/news/articleView.html?idxno=6593",
+      "source": "moneystorm.kr",
+      "published_at": "2026-09-17T15:48:00+09:00",
+      "raw_snippet": "네이버는 국내 이커머스시장의 강자여서 배민을 직접 품을 경우 공정위의 기업결합 심사 및 독과점 논란이라는 장벽을 넘어야 한다. 이를 피하기위해 초기에 지분율을 19.9%로 제한하는 일종의 꼼수 구조까지...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공정위 기업결합",
+        "naver_link": "https://www.moneystorm.kr/news/articleView.html?idxno=6593",
+        "query_provenance": [
+          "공정위 기업결합"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 안 한다…\"경영환경 변화\"",
+      "url": "http://www.newsprime.co.kr/news/article.html?no=748245",
+      "source": "newsprime.co.kr",
+      "published_at": "2026-09-17T16:22:00+09:00",
+      "raw_snippet": "앞서 네이버는 우버와 컨소시엄을 꾸려 배달의민족 예비입찰에 참여했던 것으로 알려졌다. 인수가 논의됐을 당시 지분 구성은 네이버와 우버가 각각 2대 8 수준이었던 걸로 전해졌다. 당시 네이버는 \"사업 경쟁력...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "예비입찰",
+        "naver_link": "http://www.newsprime.co.kr/news/article.html?no=748245",
+        "query_provenance": [
+          "예비입찰"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 검토 4개월 만에 중단…\"경영환경 변화\" [공시pick]",
+      "url": "http://www.joseilbo.com/news/news_read.php?uid=575905&class=17&grp=",
+      "source": "joseilbo.com",
+      "published_at": "2026-09-17T15:18:00+09:00",
+      "raw_snippet": "우아한형제들의 모회사인 독일 딜리버리히어로(DH)는 당시 JP모건을 매각 주관사로 선정하고 네이버 등 국내외 대기업과 글로벌 사모펀드 등에 인수 의사를 타진한 것으로 전해졌다. 시장에서 거론된 우아한형제들의...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/123/0002390408?sid=101",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "새 주인 찾는 홈플러스, 67개점 포함 잔존 사업 M&A 착수",
+      "url": "http://www.enewstoday.co.kr/news/articleView.html?idxno=2471684",
+      "source": "enewstoday.co.kr",
+      "published_at": "2026-09-17T14:30:00+09:00",
+      "raw_snippet": "매각 주관사인 삼일회계법인은 이번 주 내 잠재적 인수 후보군에 투자안내서를 발송할 예정이다. 앞서 홈플러스는 기업형 슈퍼마켓(SSM) 사업부인 홈플러스 익스프레스를 하림그룹 NS홈쇼핑에 매각했다. 본사와...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "http://www.enewstoday.co.kr/news/articleView.html?idxno=2471684",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 본사·온라인 포함 대형마트 M&A 착수",
+      "url": "https://dealsite.co.kr/articles/169222",
+      "source": "dealsite.co.kr",
+      "published_at": "2026-09-17T13:56:00+09:00",
+      "raw_snippet": "매각주관사인 삼일회계법인은 이번 주 내 잠재적 인수후보군을 대상으로 투자안내서를 발송할 예정이다. 앞서 홈플러스는 SSM사업부인 홈플러스 익스프레스를 하림그룹 NS홈쇼핑에 매각했다. 남아 있는 대형마트와...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://dealsite.co.kr/articles/169222",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "SK쉴더스, 자회사 '캡스텍' 매각 수순",
+      "url": "https://dealsite.co.kr/articles/165932",
+      "source": "dealsite.co.kr",
+      "published_at": "2026-07-24T16:42:00+09:00",
+      "raw_snippet": "업계에 따르면 SK쉴더스는 인력 파견기업 자회사 캡스텍의 매각 우선협상대상자로 제네시스PE를 최근 지정했다. 제네시스PE는 본실사를 진행했으며 현재 실사 마무리 단계인 것으로 알려졌다. SK쉴더스 관계자는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 본실사",
+        "naver_link": "https://dealsite.co.kr/articles/165932",
+        "query_provenance": [
+          "매각 본실사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[단독] 정운호, 쌍방울 인수 1년 만에 광림에 지분 다시 넘겨",
+      "url": "https://bizhankook.com/articles/jung-un-ho-ssangbangwool-acquisition-reversal.html",
+      "source": "bizhankook.com",
+      "published_at": "2026-09-17T10:18:00+09:00",
+      "raw_snippet": "2014년 2월 쌍방울 지분 24.78%와 경영권을 인수하며 최대주주에 오른 뒤 2025년 1월까지 10년 넘게 쌍방울을... 정운호 전 대표가 쌍방울 대표에서 물러난 것도 지분 매각이 영향을 미친 것으로 풀이된다. 세계프라임개발이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://bizhankook.com/articles/jung-un-ho-ssangbangwool-acquisition-reversal.html",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "새 주인 찾는 홈플러스, 67개점 포함 잔존 사업 M&A 착수",
+      "url": "http://www.enewstoday.co.kr/news/articleView.html?idxno=2471684",
+      "source": "enewstoday.co.kr",
+      "published_at": "2026-09-17T14:30:00+09:00",
+      "raw_snippet": "앞서 홈플러스는 기업형 슈퍼마켓(SSM) 사업부인 홈플러스 익스프레스를 하림그룹 NS홈쇼핑에 매각했다. 본사와 온라인사업부문을 포함한 대형마트 사업은 영업양수도 방식으로 진행한다. 폐점점포 가운데 자가 매장...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업부 매각",
+        "naver_link": "http://www.enewstoday.co.kr/news/articleView.html?idxno=2471684",
+        "query_provenance": [
+          "사업부 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 본사·온라인 포함 대형마트 M&A 착수",
+      "url": "https://dealsite.co.kr/articles/169222",
+      "source": "dealsite.co.kr",
+      "published_at": "2026-09-17T13:56:00+09:00",
+      "raw_snippet": "남아 있는 대형마트와 온라인사업부, 본사 매각은 영업양수도 방식으로, 폐점 점포 부동산은 개별매각 방식으로 진행된다. 홈플러스는 회생계획안을 통해 ▲폐점 점포 중 19개 자가매장 매각을 통한 재무구조 개선 ▲영업...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업부 매각",
+        "naver_link": "https://dealsite.co.kr/articles/169222",
+        "query_provenance": [
+          "사업부 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 접었다..\"경영환경 변화\"",
+      "url": "http://www.4th.kr/news/articleView.html?idxno=2118282",
+      "source": "4th.kr",
+      "published_at": "2026-09-17T18:04:00+09:00",
+      "raw_snippet": "공정거래위원회는 2020년 딜리버리히어로가 우아한형제들 주식 약 88%를 취득하는 기업결합을 승인하면서 DH가 당시 운영하던 요기요 지분 전량을 매각하도록 조건을 부과했다. 딜리버리히어로는 2021년 3월...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "http://www.4th.kr/news/articleView.html?idxno=2118282",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[단독] 정운호, 쌍방울 인수 1년 만에 광림에 지분 다시 넘겨",
+      "url": "https://bizhankook.com/articles/jung-un-ho-ssangbangwool-acquisition-reversal.html",
+      "source": "bizhankook.com",
+      "published_at": "2026-09-17T10:18:00+09:00",
+      "raw_snippet": "광림 지분 12.88%도 보유하고 있다. 세계프라임개발은 지난해 1월 광림이 보유하던 쌍방울 지분 12.04% 전량을... 정운호 전 대표가 쌍방울 대표에서 물러난 것도 지분 매각이 영향을 미친 것으로 풀이된다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://bizhankook.com/articles/jung-un-ho-ssangbangwool-acquisition-reversal.html",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "두산, CCL에 9700억 투자…실트론 인수 이어 AI 밸류체인 넓힌다",
+      "url": "https://www.greened.kr/news/articleView.html?idxno=350363",
+      "source": "greened.kr",
+      "published_at": "2026-09-17T20:15:00+09:00",
+      "raw_snippet": "최근 SK실트론 인수 계약을 체결한 데 이어 반도체 웨이퍼와 테스트, AI 데이터센터용 소재로 사업 영역을 넓히고 있다. ㈜두산은 국내와 중국에 총 9700억원을 투자해 하이엔드 CCL 생산능력을 확대한다고 17일...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.greened.kr/news/articleView.html?idxno=350363",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 지분 인수 안 한다",
+      "url": "https://www.fnnews.com/news/202609171715090644",
+      "source": "fnnews.com",
+      "published_at": "2026-09-17T17:18:00+09:00",
+      "raw_snippet": "한편 우버는 DH와 7월 16일(현지시간) 사업결합 계약을 체결하고 지분 100%를 총 148억 달러(약 21조 9000억 원)에 인수할 예정이다. DH가 지분 100%를 보유한 우아한형제들도 우버 산하로 편입된다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/014/0005577547?sid=105",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 지분 인수 않기로…\"경영환경 변화 고려\"",
+      "url": "https://www.mt.co.kr/tech/2026/09/17/2026091717070619992",
+      "source": "mt.co.kr",
+      "published_at": "2026-09-17T17:11:00+09:00",
+      "raw_snippet": "한편 우버는 지난 7월16일 DH와 사업결합 계약을 체결했다. 우버는 DH 지분 100%를 총 148억달러(약 21조9000억원)에 인수할 예정이다. DH가 지분 100%를 보유한 우아한형제들도 인수가 마무리되면 우버 산하로 편입된다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/008/0005415443?sid=105",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 지분 인수 않기로…4개월 만에 결론",
+      "url": "https://www.seoultimes.news/news/article.html?no=2000100014",
+      "source": "seoultimes.news",
+      "published_at": "2026-09-17T17:09:00+09:00",
+      "raw_snippet": "“경영환경 변화 따라 인수하지 않기로 결정” 5월 우버와 공동 인수설…8조원 규모 거래 거론 우버, 7월 DH 지분 100% 인수 계약 체결 [서울타임즈뉴스 = 최남주 기자] 네이버가 배달의민족 지분을 인수하지 않기로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.seoultimes.news/news/article.html?no=2000100014",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수설 4개월 만에 종지부…\"경영환경 변화에 철회\"",
+      "url": "https://www.newsway.co.kr/news/view?ud=2026091716301567165",
+      "source": "newsway.co.kr",
+      "published_at": "2026-09-17T16:34:00+09:00",
+      "raw_snippet": "우버는 지난 7월 16일 DH와 사업결합 계약을 체결하고 DH 지분 100%를 총 148억달러(약 21조9000억원)에 인수하기로 했다. 거래는 규제 당국의 승인 등을 거쳐 2027년 하반기 완료될 예정이다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.newsway.co.kr/news/view?ud=2026091716301567165",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 않기로 최종 결정…우버 단독 인수 예정",
+      "url": "https://www.seoul.co.kr/news/economy/industry/2026/09/17/20260917500231?wlog_tag3=naver",
+      "source": "seoul.co.kr",
+      "published_at": "2026-09-17T16:28:00+09:00",
+      "raw_snippet": "그러나 이후 우버가 지난 7월 DH의 지분 100%를 인수하는 사업결합 계약을 체결하면서 네이버와의 공동 인수는 없던 일이 됐다. 당시 우버는 기존 주주 지분을 주당 41.5유로에 사들이기로 하고 DH 전체 기업가치를 148억달러...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/081/0003681304?sid=101",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, '배민' 인수 안 하기로 최종 결정...\"경영환경 변화\"",
+      "url": "https://www.ekoreanews.co.kr/news/articleView.html?idxno=88187",
+      "source": "ekoreanews.co.kr",
+      "published_at": "2026-09-17T16:20:00+09:00",
+      "raw_snippet": "이런 가운데 우버는 DH와 지난 7월 16일 사업결합 계약을 체결하고 지분 100%를 148억 달러, 약 21조 9000억 원에 인수할 예정이다. 우아한형제들도 우버 산하로 편입되게 된다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.ekoreanews.co.kr/news/articleView.html?idxno=88187",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 안 한다…\"경영환경 변화 등 이유\"",
+      "url": "https://www.pinpointnews.co.kr/news/articleView.html?idxno=488130",
+      "source": "pinpointnews.co.kr",
+      "published_at": "2026-09-17T16:18:00+09:00",
+      "raw_snippet": "한편 우버는 네이버와 별개로 딜리버리히어로 인수를 추진하고 있다. 지난 7월에는 딜리버리히어로와 사업결합 계약을 체결하고 지분 100%를 주당 41.50유로에 공개매수하는 절차를 진행 중이다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.pinpointnews.co.kr/news/articleView.html?idxno=488130",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수전 최종 철회… \"경영환경 변화\"",
+      "url": "https://www.newscj.com/news/articleView.html?idxno=3433537",
+      "source": "newscj.com",
+      "published_at": "2026-09-17T16:18:00+09:00",
+      "raw_snippet": "우버는 지난 7월 16일(현지시간) DH와 사업결합 계약을 체결하고 DH의 지분 100%를 총 148억 달러(약 21조 9000억원)에 인수하기로 했다. 이에 따라 규제 당국의 승인 등을 거쳐 거래가 완료되면 DH가 지분 100%를 보유한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.newscj.com/news/articleView.html?idxno=3433537",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 검토 접었다…\"경영환경 변화\"",
+      "url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=701416",
+      "source": "digitaltoday.co.kr",
+      "published_at": "2026-09-17T16:08:00+09:00",
+      "raw_snippet": "우버는 지난 7월 16일 DH와 사업결합 계약을 체결하고 DH 지분 100%를 총 148억달러(약 21조9000억원)에 인수하기로 했다. 거래는 규제 당국의 승인 등을 거쳐 2027년 하반기 완료될 예정이다. 거래가 마무리되면 DH가 지분 100%를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=701416",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 철회⋯“경영환경 변화”",
+      "url": "https://www.viva100.com/article/20260917501175",
+      "source": "viva100.com",
+      "published_at": "2026-09-17T15:54:00+09:00",
+      "raw_snippet": "한편, 우버는 DH와 7월 16일(현지시간) 사업결합 계약을 체결하고 지분 100%를 총 148억 달러(약 21조9000억원)에 인수할 예정이다. DH가 지분 100%를 보유한 우아한형제들도 우버 산하로 편입된다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.viva100.com/article/20260917501175",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버 “배민 인수 참여 안한다”…우버 단독 인수로 가닥",
+      "url": "https://www.donga.com/news/Economy/article/all/20260917/134689430/1",
+      "source": "donga.com",
+      "published_at": "2026-09-17T15:37:00+09:00",
+      "raw_snippet": "한편 우버는 DH와 7월16일(현지시간) 사업결합 계약을 체결하고 지분 100%를 총 148억 달러(약 21조9000억 원)에 인수할 예정이다. DH가 지분 100%를 보유한 우아한형제들도 우버 산하로 편입된다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/020/0003748955?sid=101",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 인수설 4개월 만에 배민 인수 최종 철회",
+      "url": "https://www.bloter.net/news/articleView.html?idxno=673946",
+      "source": "bloter.net",
+      "published_at": "2026-09-17T21:43:00+09:00",
+      "raw_snippet": "당초 글로벌 운송 플랫폼 우버와 손잡고 배민 운영사 우아한형제들 인수에 나설 수 있다는 관측이 제기됐지만 이번 결정으로 최종 무산됐다. 17일 금융감독원 전자공시스템에 따르면 네이버는 이날 '풍문 또는 보도에...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "https://n.news.naver.com/mnews/article/293/0000090624?sid=105",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 접었다..\"경영환경 변화\"",
+      "url": "http://www.4th.kr/news/articleView.html?idxno=2118282",
+      "source": "4th.kr",
+      "published_at": "2026-09-17T18:04:00+09:00",
+      "raw_snippet": "/사진=네이버 네이버가 약 4개월간 이어온 배달의민족 지분 인수 검토를 중단하고 인수하지 않기로 최종... 우버는 지난달 27일 독일 금융감독청(BaFin)의 승인을 거쳐 공개매수 절차에 들어갔다. 공개매수 기간은...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "http://www.4th.kr/news/articleView.html?idxno=2118282",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "우버·네이버 동맹 불발…네이버 \"배민 지분 인수 안 한다\"",
+      "url": "https://www.ddaily.co.kr/page/view/2026091716520406310",
+      "source": "ddaily.co.kr",
+      "published_at": "2026-09-17T17:21:00+09:00",
+      "raw_snippet": "17일 네이버는 금융감독원 전자공시시스템 공시를 통해 \"배달의민족 지분 인수에 대해 검토했으나 경영환경 등의 변화에 따라 인수하지 않기로 결정했다\"고 밝혔다. 지난 5월 처음 관련 해명공시를 낸 이후 두 차례...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "https://n.news.naver.com/mnews/article/138/0002241873?sid=105",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 검토 4개월 만에 중단…\"경영환경 변화\" [공시pick]",
+      "url": "http://www.joseilbo.com/news/news_read.php?uid=575905&class=17&grp=",
+      "source": "joseilbo.com",
+      "published_at": "2026-09-17T15:18:00+09:00",
+      "raw_snippet": "우아한형제들의 모회사인 독일 딜리버리히어로(DH)는 당시 JP모건을 매각 주관사로 선정하고 네이버 등 국내외 대기업과 글로벌 사모펀드 등에 인수 의사를 타진한 것으로 전해졌다. 시장에서 거론된 우아한형제들의...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사모펀드 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/123/0002390408?sid=101",
+        "query_provenance": [
+          "사모펀드 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버 '배민' 인수 철회 공시, 시장엔 어떤 영향 미치나",
+      "url": "https://www.klnews.co.kr/news/articleView.html?idxno=322787",
+      "source": "klnews.co.kr",
+      "published_at": "2026-09-17T17:48:00+09:00",
+      "raw_snippet": "배달의민족은 우버의 글로벌 네트워크에 편입되며 해외 진출 기회가 확대될 수 있다. 반면 네이버의 철회로 국내 ICT 기업들의 배달 플랫폼 직접 참여는 줄어들 가능성이 커지게 됐다. 이번 네이버의 배달의민족 인수...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "국내기업 해외 인수",
+        "naver_link": "https://www.klnews.co.kr/news/articleView.html?idxno=322787",
+        "query_provenance": [
+          "국내기업 해외 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "피디알브이, 시드 투자·LIPSⅡ 이어 '프리팁스' 최종 선정… 데이터 기...",
+      "url": "https://www.nbntv.kr/news/articleView.html?idxno=340818",
+      "source": "nbntv.kr",
+      "published_at": "2026-09-17T17:02:00+09:00",
+      "raw_snippet": "시드 투자 유치와 LIPSⅡ(혁신소상공인 투자연계지원) 선정에 이어 중소벤처기업부의 '2026년 프리팁스(Pre... 피디알브이는 식물과 공간을 기술로 연결하는 바이오필릭 테크 스타트업이다. 한영진 대표가 약 8년간...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "스타트업 투자유치",
+        "naver_link": "https://www.nbntv.kr/news/articleView.html?idxno=340818",
+        "query_provenance": [
+          "스타트업 투자유치"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 4개월 만에 '없던 일로'···8조 빅딜 결국 무산",
+      "url": "https://www.smartbizn.com/news/articleView.html?idxno=154228",
+      "source": "smartbizn.com",
+      "published_at": "2026-09-18T08:00:00+09:00",
+      "raw_snippet": "인수설이 처음 제기된 이후 우버와의 컨소시엄부터 지분 투자와 전략적 제휴까지 여러 가능성이 거론됐지만 네이버는 결국 배민을 인수하지 않는 쪽으로 결론을 내렸다. 18일 네이버에 따르면, 회사는 전날 배달의민족...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://www.smartbizn.com/news/articleView.html?idxno=154228",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[재계 빅4, 지배구조 2.0 리포트③] 최태원, 자사주 방패 태운다…‘32%...",
+      "url": "https://www.mydaily.co.kr/page/view/2026091512174659352",
+      "source": "mydaily.co.kr",
+      "published_at": "2026-09-16T07:00:00+09:00",
+      "raw_snippet": "개정 상법 시행으로 대기업 지배구조의 문법이 달라졌기 때문이다. 개정 상법은 이사에게 전체 주주의 이익을 보호할 책임을 부여하고, 소수 주주가 추천한 인사의 이사회 진입 문턱을 낮췄다. 자사주를 활용한 경영권...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "상법 개정 시행",
+        "naver_link": "https://n.news.naver.com/mnews/article/117/0004105778?sid=103",
+        "query_provenance": [
+          "상법 개정 시행"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[재계 빅4, 지배구조 2.0 리포트③] 최태원, 자사주 방패 태운다…‘32%...",
+      "url": "https://www.mydaily.co.kr/page/view/2026091512174659352",
+      "source": "mydaily.co.kr",
+      "published_at": "2026-09-16T07:00:00+09:00",
+      "raw_snippet": "마이데일리는 개정 상법 이후 삼성·SK·현대자동차·LG 등 4대 그룹 이사회의 변화와 승계 구도에 미칠... 최 회장은 SK㈜ 지분 17.9%를 보유한 최대주주다. 특수관계인 지분까지 합하면 총수 측 지분율은 약 25.4%다. SK그룹의...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "최대주주 변경 승계",
+        "naver_link": "https://n.news.naver.com/mnews/article/117/0004105778?sid=103",
+        "query_provenance": [
+          "최대주주 변경 승계"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[재계 빅4, 지배구조 2.0 리포트③] 최태원, 자사주 방패 태운다…‘32%...",
+      "url": "https://www.mydaily.co.kr/page/view/2026091512174659352",
+      "source": "mydaily.co.kr",
+      "published_at": "2026-09-16T07:00:00+09:00",
+      "raw_snippet": "자사주를 활용한 경영권 방어에도 제동을 걸었다. 총수의 지배력은 이제 지분과 계열사 간 연결고리만으로... 재계 관계자는 “대표이사와 이사회 의장을 분리하고 현장 경영 경험을 갖춘 독립이사를 의장으로 선임한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "계열분리 독립경영",
+        "naver_link": "https://n.news.naver.com/mnews/article/117/0004105778?sid=103",
+        "query_provenance": [
+          "계열분리 독립경영"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 않기로…우버 단독 인수 예정",
+      "url": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202609171826379000103686",
+      "source": "thebell.co.kr",
+      "published_at": "2026-09-17T19:04:49+09:00",
+      "raw_snippet": "네이버, 배민 인수 않기로 최종 결정…우버 단독 인수 예정 [주요 언론] 네이버가 우버와 컨소시엄을 구성해 배달의민족(배민) 지분을 인수하는 방안을 검토했으나 최종적으로 인수하지 ...",
+      "origin": "direct_source",
+      "metadata": {
+        "direct_source": "thebell_mna",
+        "original_published_at": "2026-09-17T19:04:49+09:00",
+        "publication_clock_source": "thebell_mna_listing",
+        "direct_source_page": 1,
+        "direct_source_page_url": "https://www.thebell.co.kr/front/newslist.asp?page=1&Code=0103&sdate=2026-09-18&np=",
+        "collection_passes": [
+          "direct_initial"
+        ]
+      }
+    },
+    {
+      "title": "막 오른 3조 브룩필드 데이터센터 투자 유치, 대형 은행 총출동",
+      "url": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202609171503266480108968",
+      "source": "thebell.co.kr",
+      "published_at": "2026-09-17T15:39:11+09:00",
+      "raw_snippet": "브룩필드자산운용(이하 브룩필드)이 네이버와 추진하는 인공지능(AI) 팩토리 사업을 두고 국내 대형 은행들의 경쟁이 시작됐다. 국내 인프라 금융시장에서 보기 드문 대형 우량자산을 확보하기 위해 주요 ...",
+      "origin": "direct_source",
+      "metadata": {
+        "direct_source": "thebell_mna",
+        "original_published_at": "2026-09-17T15:39:11+09:00",
+        "publication_clock_source": "thebell_mna_listing",
+        "direct_source_page": 1,
+        "direct_source_page_url": "https://www.thebell.co.kr/front/newslist.asp?page=1&Code=0103&sdate=2026-09-18&np=",
+        "collection_passes": [
+          "direct_initial"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 않기로…우버 단독 인수 예정",
+      "url": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202609171826379000103686",
+      "source": "thebell.co.kr",
+      "published_at": "2026-09-17T19:04:49+09:00",
+      "raw_snippet": "네이버, 배민 인수 않기로 최종 결정…우버 단독 인수 예정 [주요 언론] 네이버가 우버와 컨소시엄을 구성해 배달의민족(배민) 지분을 인수하는 방안을 검토했으나 최종적으로 인수하지 ...",
+      "origin": "direct_source",
+      "metadata": {
+        "direct_source": "thebell_mna",
+        "original_published_at": "2026-09-17T19:04:49+09:00",
+        "publication_clock_source": "thebell_mna_listing",
+        "direct_source_page": 1,
+        "direct_source_page_url": "https://www.thebell.co.kr/front/newslist.asp?page=1&Code=0103&sdate=2026-09-18&np=",
+        "collection_passes": [
+          "direct_catchup"
+        ]
+      }
+    },
+    {
+      "title": "막 오른 3조 브룩필드 데이터센터 투자 유치, 대형 은행 총출동",
+      "url": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202609171503266480108968",
+      "source": "thebell.co.kr",
+      "published_at": "2026-09-17T15:39:11+09:00",
+      "raw_snippet": "브룩필드자산운용(이하 브룩필드)이 네이버와 추진하는 인공지능(AI) 팩토리 사업을 두고 국내 대형 은행들의 경쟁이 시작됐다. 국내 인프라 금융시장에서 보기 드문 대형 우량자산을 확보하기 위해 주요 ...",
+      "origin": "direct_source",
+      "metadata": {
+        "direct_source": "thebell_mna",
+        "original_published_at": "2026-09-17T15:39:11+09:00",
+        "publication_clock_source": "thebell_mna_listing",
+        "direct_source_page": 1,
+        "direct_source_page_url": "https://www.thebell.co.kr/front/newslist.asp?page=1&Code=0103&sdate=2026-09-18&np=",
+        "collection_passes": [
+          "direct_catchup"
+        ]
+      }
+    },
+    {
+      "title": "두산, CCL에 9700억 투자…실트론 인수 이어 AI 밸류체인 넓힌다",
+      "url": "https://www.greened.kr/news/articleView.html?idxno=350363",
+      "source": "greened.kr",
+      "published_at": "2026-09-17T20:15:00+09:00",
+      "raw_snippet": "최근 SK실트론 인수 계약을 체결한 데 이어 반도체 웨이퍼와 테스트, AI 데이터센터용 소재로 사업 영역을 넓히고 있다. ㈜두산은 국내와 중국에 총 9700억원을 투자해 하이엔드 CCL 생산능력을 확대한다고 17일...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.greened.kr/news/articleView.html?idxno=350363",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 지분 인수 안 한다",
+      "url": "https://www.fnnews.com/news/202609171715090644",
+      "source": "fnnews.com",
+      "published_at": "2026-09-17T17:18:00+09:00",
+      "raw_snippet": "한편 우버는 DH와 7월 16일(현지시간) 사업결합 계약을 체결하고 지분 100%를 총 148억 달러(약 21조 9000억 원)에 인수할 예정이다. DH가 지분 100%를 보유한 우아한형제들도 우버 산하로 편입된다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/014/0005577547?sid=105",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 지분 인수 않기로…\"경영환경 변화 고려\"",
+      "url": "https://www.mt.co.kr/tech/2026/09/17/2026091717070619992",
+      "source": "mt.co.kr",
+      "published_at": "2026-09-17T17:11:00+09:00",
+      "raw_snippet": "한편 우버는 지난 7월16일 DH와 사업결합 계약을 체결했다. 우버는 DH 지분 100%를 총 148억달러(약 21조9000억원)에 인수할 예정이다. DH가 지분 100%를 보유한 우아한형제들도 인수가 마무리되면 우버 산하로 편입된다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/008/0005415443?sid=105",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 지분 인수 않기로…4개월 만에 결론",
+      "url": "https://www.seoultimes.news/news/article.html?no=2000100014",
+      "source": "seoultimes.news",
+      "published_at": "2026-09-17T17:09:00+09:00",
+      "raw_snippet": "“경영환경 변화 따라 인수하지 않기로 결정” 5월 우버와 공동 인수설…8조원 규모 거래 거론 우버, 7월 DH 지분 100% 인수 계약 체결 [서울타임즈뉴스 = 최남주 기자] 네이버가 배달의민족 지분을 인수하지 않기로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.seoultimes.news/news/article.html?no=2000100014",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수설 4개월 만에 종지부…\"경영환경 변화에 철회\"",
+      "url": "https://www.newsway.co.kr/news/view?ud=2026091716301567165",
+      "source": "newsway.co.kr",
+      "published_at": "2026-09-17T16:34:00+09:00",
+      "raw_snippet": "우버는 지난 7월 16일 DH와 사업결합 계약을 체결하고 DH 지분 100%를 총 148억달러(약 21조9000억원)에 인수하기로 했다. 거래는 규제 당국의 승인 등을 거쳐 2027년 하반기 완료될 예정이다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.newsway.co.kr/news/view?ud=2026091716301567165",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 않기로 최종 결정…우버 단독 인수 예정",
+      "url": "https://www.seoul.co.kr/news/economy/industry/2026/09/17/20260917500231?wlog_tag3=naver",
+      "source": "seoul.co.kr",
+      "published_at": "2026-09-17T16:28:00+09:00",
+      "raw_snippet": "그러나 이후 우버가 지난 7월 DH의 지분 100%를 인수하는 사업결합 계약을 체결하면서 네이버와의 공동 인수는 없던 일이 됐다. 당시 우버는 기존 주주 지분을 주당 41.5유로에 사들이기로 하고 DH 전체 기업가치를 148억달러...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/081/0003681304?sid=101",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, '배민' 인수 안 하기로 최종 결정...\"경영환경 변화\"",
+      "url": "https://www.ekoreanews.co.kr/news/articleView.html?idxno=88187",
+      "source": "ekoreanews.co.kr",
+      "published_at": "2026-09-17T16:20:00+09:00",
+      "raw_snippet": "이런 가운데 우버는 DH와 지난 7월 16일 사업결합 계약을 체결하고 지분 100%를 148억 달러, 약 21조 9000억 원에 인수할 예정이다. 우아한형제들도 우버 산하로 편입되게 된다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.ekoreanews.co.kr/news/articleView.html?idxno=88187",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 안 한다…\"경영환경 변화 등 이유\"",
+      "url": "https://www.pinpointnews.co.kr/news/articleView.html?idxno=488130",
+      "source": "pinpointnews.co.kr",
+      "published_at": "2026-09-17T16:18:00+09:00",
+      "raw_snippet": "한편 우버는 네이버와 별개로 딜리버리히어로 인수를 추진하고 있다. 지난 7월에는 딜리버리히어로와 사업결합 계약을 체결하고 지분 100%를 주당 41.50유로에 공개매수하는 절차를 진행 중이다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.pinpointnews.co.kr/news/articleView.html?idxno=488130",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수전 최종 철회… \"경영환경 변화\"",
+      "url": "https://www.newscj.com/news/articleView.html?idxno=3433537",
+      "source": "newscj.com",
+      "published_at": "2026-09-17T16:18:00+09:00",
+      "raw_snippet": "우버는 지난 7월 16일(현지시간) DH와 사업결합 계약을 체결하고 DH의 지분 100%를 총 148억 달러(약 21조 9000억원)에 인수하기로 했다. 이에 따라 규제 당국의 승인 등을 거쳐 거래가 완료되면 DH가 지분 100%를 보유한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.newscj.com/news/articleView.html?idxno=3433537",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 검토 접었다…\"경영환경 변화\"",
+      "url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=701416",
+      "source": "digitaltoday.co.kr",
+      "published_at": "2026-09-17T16:08:00+09:00",
+      "raw_snippet": "우버는 지난 7월 16일 DH와 사업결합 계약을 체결하고 DH 지분 100%를 총 148억달러(약 21조9000억원)에 인수하기로 했다. 거래는 규제 당국의 승인 등을 거쳐 2027년 하반기 완료될 예정이다. 거래가 마무리되면 DH가 지분 100%를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=701416",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 철회⋯“경영환경 변화”",
+      "url": "https://www.viva100.com/article/20260917501175",
+      "source": "viva100.com",
+      "published_at": "2026-09-17T15:54:00+09:00",
+      "raw_snippet": "한편, 우버는 DH와 7월 16일(현지시간) 사업결합 계약을 체결하고 지분 100%를 총 148억 달러(약 21조9000억원)에 인수할 예정이다. DH가 지분 100%를 보유한 우아한형제들도 우버 산하로 편입된다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.viva100.com/article/20260917501175",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버 “배민 인수 참여 안한다”…우버 단독 인수로 가닥",
+      "url": "https://www.donga.com/news/Economy/article/all/20260917/134689430/1",
+      "source": "donga.com",
+      "published_at": "2026-09-17T15:37:00+09:00",
+      "raw_snippet": "한편 우버는 DH와 7월16일(현지시간) 사업결합 계약을 체결하고 지분 100%를 총 148억 달러(약 21조9000억 원)에 인수할 예정이다. DH가 지분 100%를 보유한 우아한형제들도 우버 산하로 편입된다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/020/0003748955?sid=101",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 인수설 4개월 만에 배민 인수 최종 철회",
+      "url": "https://www.bloter.net/news/articleView.html?idxno=673946",
+      "source": "bloter.net",
+      "published_at": "2026-09-17T21:43:00+09:00",
+      "raw_snippet": "첫 공시 이후 약 4개월 만이다. 한편 우버는 올해 7월16일(현지시간) DH의 지분 100%를 총 148억달러(약 21조 9000억 원)에 인수한다고 밝혔다. 인수가 완료되면 DH가 지분 100%를 보유한 우아한형제들도 우버 산하로 편입된다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://n.news.naver.com/mnews/article/293/0000090624?sid=105",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 우아한형제들 인수 안 한다…경영환경 변화에 결정",
+      "url": "https://www.newsquest.co.kr/news/articleView.html?idxno=301204",
+      "source": "newsquest.co.kr",
+      "published_at": "2026-09-17T17:50:00+09:00",
+      "raw_snippet": "인수 완료 시 DH가 보유한 배달의민족 운영사 우아한형제들도 우버 계열로 편입된다. 우버는 한국을 핵심 시장으로 삼고 배민의 브랜드, 기술, 인재에 대한 투자를 지속하겠다는 계획을 밝힌 바 있다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://www.newsquest.co.kr/news/articleView.html?idxno=301204",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "우버·네이버 동맹 불발…네이버 \"배민 지분 인수 안 한다\"",
+      "url": "https://www.ddaily.co.kr/page/view/2026091716520406310",
+      "source": "ddaily.co.kr",
+      "published_at": "2026-09-17T17:21:00+09:00",
+      "raw_snippet": "양사가 이미 국내에서 멤버십 등 제휴 관계를 구축하고 있는 만큼 우버의 DH 인수가 완료된 이후 배민을 포함해 검색·지도·커머스·멤버십 등에서 협력 범위가 어떻게 달라질지가 다음 관전 포인트가 될 수 있다는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://n.news.naver.com/mnews/article/138/0002241873?sid=105",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수설 4개월 만에 종지부…\"경영환경 변화에 철회\"",
+      "url": "https://www.newsway.co.kr/news/view?ud=2026091716301567165",
+      "source": "newsway.co.kr",
+      "published_at": "2026-09-17T16:34:00+09:00",
+      "raw_snippet": "우버는 지난 7월 16일 DH와 사업결합 계약을 체결하고 DH 지분 100%를 총 148억달러(약 21조9000억원)에 인수하기로 했다. 거래는 규제 당국의 승인 등을 거쳐 2027년 하반기 완료될 예정이다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://www.newsway.co.kr/news/view?ud=2026091716301567165",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수전 최종 철회… \"경영환경 변화\"",
+      "url": "https://www.newscj.com/news/articleView.html?idxno=3433537",
+      "source": "newscj.com",
+      "published_at": "2026-09-17T16:18:00+09:00",
+      "raw_snippet": "우버는 지난 7월 16일(현지시간) DH와 사업결합 계약을 체결하고 DH의 지분 100%를 총 148억 달러(약 21조 9000억원)에 인수하기로 했다. 이에 따라 규제 당국의 승인 등을 거쳐 거래가 완료되면 DH가 지분 100%를 보유한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://www.newscj.com/news/articleView.html?idxno=3433537",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 검토 접었다…\"경영환경 변화\"",
+      "url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=701416",
+      "source": "digitaltoday.co.kr",
+      "published_at": "2026-09-17T16:08:00+09:00",
+      "raw_snippet": "우버는 지난 7월 16일 DH와 사업결합 계약을 체결하고 DH 지분 100%를 총 148억달러(약 21조9000억원)에 인수하기로 했다. 거래는 규제 당국의 승인 등을 거쳐 2027년 하반기 완료될 예정이다. 거래가 마무리되면 DH가 지분 100%를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=701416",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 검토 중단…“경영환경 변화 등 요인”",
+      "url": "https://www.sentv.co.kr/article/view/sentv202609170181",
+      "source": "sentv.co.kr",
+      "published_at": "2026-09-17T16:02:00+09:00",
+      "raw_snippet": "한편 우버는 지난 7월16일(현지시간) DH와 사업결합 계약을 맺고 DH 지분 100%를 148억 달러(약 21조9000억원)에 인수하기로 했다. 거래가 완료되면 DH가 지분 100%를 보유한 우아한형제들도 우버 산하로 편입된다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://www.sentv.co.kr/article/view/sentv202609170181",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, '8조 배민' 인수 손 뗐다",
+      "url": "https://www.thelec.kr/news/articleView.html?idxno=62461",
+      "source": "thelec.kr",
+      "published_at": "2026-09-17T15:42:00+09:00",
+      "raw_snippet": "네이버가 배달의민족을 인수하지 않기로 했다. 지난 5월 우버와 컨소시엄을 구성해 8조원에 배달의민족을... 하반기 거래 종결을 목표로 하고 있다. 거래가 완료되면 배달의민족은 우버의 글로벌 배달 사업망에 편입된다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://www.thelec.kr/news/articleView.html?idxno=62461",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 검토 4개월 만에 중단…\"경영환경 변화\" [공시pick]",
+      "url": "http://www.joseilbo.com/news/news_read.php?uid=575905&class=17&grp=",
+      "source": "joseilbo.com",
+      "published_at": "2026-09-17T15:18:00+09:00",
+      "raw_snippet": "다만 이후 매각 구도에는 변화가 생겼다. 우버는 지난 7월 DH를 148억달러에 인수하기로 합의했다. 거래는 규제 당국의 승인 등을 거쳐 2027년 하반기 완료될 예정이다. 당시 DH의 기업가치는 약 148억달러로 평가됐다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://n.news.naver.com/mnews/article/123/0002390408?sid=101",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 검토 4개월 만에 중단…\"경영환경 변화\" [공시pick]",
+      "url": "http://www.joseilbo.com/news/news_read.php?uid=575905&class=17&grp=",
+      "source": "joseilbo.com",
+      "published_at": "2026-09-17T15:18:00+09:00",
+      "raw_snippet": "우아한형제들의 모회사인 독일 딜리버리히어로(DH)는 당시 JP모건을 매각 주관사로 선정하고 네이버 등 국내외 대기업과 글로벌 사모펀드 등에 인수 의사를 타진한 것으로 전해졌다. 시장에서 거론된 우아한형제들의...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/123/0002390408?sid=101",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "새 주인 찾는 홈플러스, 67개점 포함 잔존 사업 M&A 착수",
+      "url": "http://www.enewstoday.co.kr/news/articleView.html?idxno=2471684",
+      "source": "enewstoday.co.kr",
+      "published_at": "2026-09-17T14:30:00+09:00",
+      "raw_snippet": "매각 주관사인 삼일회계법인은 이번 주 내 잠재적 인수 후보군에 투자안내서를 발송할 예정이다. 앞서 홈플러스는 기업형 슈퍼마켓(SSM) 사업부인 홈플러스 익스프레스를 하림그룹 NS홈쇼핑에 매각했다. 본사와...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "http://www.enewstoday.co.kr/news/articleView.html?idxno=2471684",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 본사·온라인 포함 대형마트 M&A 착수",
+      "url": "https://dealsite.co.kr/articles/169222",
+      "source": "dealsite.co.kr",
+      "published_at": "2026-09-17T13:56:00+09:00",
+      "raw_snippet": "매각주관사인 삼일회계법인은 이번 주 내 잠재적 인수후보군을 대상으로 투자안내서를 발송할 예정이다. 앞서 홈플러스는 SSM사업부인 홈플러스 익스프레스를 하림그룹 NS홈쇼핑에 매각했다. 남아 있는 대형마트와...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://dealsite.co.kr/articles/169222",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "BOE, 기준금리 3.75%로 동결…내년 4월까지 보유 국채 매각 중단(종합)",
+      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4435498",
+      "source": "news.einfomax.co.kr",
+      "published_at": "2026-09-17T23:20:00+09:00",
+      "raw_snippet": "APF 국채를 시장이 아닌 정부에 매각하는 방식으로 대신 실행될 수 있는 모델을 검토 중이며, 2027년 4월까지 구체적 운영방식을 발표할 예정이라고 밝혔다. 대신 2027년 4월까지 APF 국채 매각은 일시 중단된다고 설명했다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 중단",
+        "naver_link": "https://news.einfomax.co.kr/news/articleView.html?idxno=4435498",
+        "query_provenance": [
+          "매각 중단"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "연 460억파운드 QT, 영란은행 장기채 직접 매각 중단",
+      "url": "https://www.tokenpost.kr/news/economy/409777",
+      "source": "tokenpost.kr",
+      "published_at": "2026-09-17T23:12:00+09:00",
+      "raw_snippet": "영란은행의 장기 국채 매각 중단 가능성은 앞서 20년물과 30년물 국채 매각 중단 여부가 검토됐던 과정에서 시장의 관심을 받아왔다. 당시 시장에서는 2027년 9월까지의 12개월 국채 보유액 축소 목표가 기존...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 중단",
+        "naver_link": "https://www.tokenpost.kr/news/economy/409777",
+        "query_provenance": [
+          "매각 중단"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 접었다..\"경영환경 변화\"",
+      "url": "http://www.4th.kr/news/articleView.html?idxno=2118282",
+      "source": "4th.kr",
+      "published_at": "2026-09-17T18:04:00+09:00",
+      "raw_snippet": "/사진=네이버 네이버가 약 4개월간 이어온 배달의민족 지분 인수 검토를 중단하고 인수하지 않기로 최종... 양사 사업이 중복되는 일부 유럽·중남미 지역 등 14개 시장은 별도로 SSW파트너스에 매각하는 구조다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 중단",
+        "naver_link": "http://www.4th.kr/news/articleView.html?idxno=2118282",
+        "query_provenance": [
+          "매각 중단"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버 '배민' 인수 철회 공시, 시장엔 어떤 영향 미치나",
+      "url": "https://www.klnews.co.kr/news/articleView.html?idxno=322787",
+      "source": "klnews.co.kr",
+      "published_at": "2026-09-17T17:48:00+09:00",
+      "raw_snippet": "애초 네이버는 우버와 2:8 지분율로 컨소시엄을 구성, 배달의민족 인수를 검토했으나, 우버가 지난 7월 배달의민족이 아닌 모회사 딜리버리히어로를 약 22조 원에 공개매수하기로 하면서 배달의민족 매각 절차가 중단됐...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 중단",
+        "naver_link": "https://www.klnews.co.kr/news/articleView.html?idxno=322787",
+        "query_provenance": [
+          "매각 중단"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수전서 발 뺀다…“경영환경 변화”",
+      "url": "https://www.etoday.co.kr/news/view/2626907",
+      "source": "etoday.co.kr",
+      "published_at": "2026-09-17T16:20:00+09:00",
+      "raw_snippet": "아닌 딜리버리히어로 전체를 인수하기로 하면서 상황이 달라졌다. 우버는 7월 딜리버리히어로를 약 22조원에 공개매수한다고 발표했다. 이에 배달의민족 매각 절차도 중단됐고, 네이버 역시 지분 인수 검토를 종료했다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 중단",
+        "naver_link": "https://www.etoday.co.kr/news/view/2626907",
+        "query_provenance": [
+          "매각 중단"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수전 최종 철회… \"경영환경 변화\"",
+      "url": "https://www.newscj.com/news/articleView.html?idxno=3433537",
+      "source": "newscj.com",
+      "published_at": "2026-09-17T16:18:00+09:00",
+      "raw_snippet": "네이버가 우버와 컨소시엄을 구성해 추진해 온 배달의민족(배민) 지분 인수 검토를 최종적으로 중단하고... 그러나 네이버가 인수를 검토하는 과정에서 배민을 둘러싼 전체 매각 구도에도 큰 변화가 생겼다. 우버는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 중단",
+        "naver_link": "https://www.newscj.com/news/articleView.html?idxno=3433537",
+        "query_provenance": [
+          "매각 중단"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 검토 접었다…\"경영환경 변화\"",
+      "url": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=701416",
+      "source": "digitaltoday.co.kr",
+      "published_at": "2026-09-17T16:08:00+09:00",
+      "raw_snippet": "네이버 사옥 [사진: 네이버] 네이버가 배달의민족 지분 인수 검토를 중단했다. 지난 5월 우버와 함께... 우아한형제들의 매각가는 약 8조원이었다. 네이버는 보도 직후 \"사업 경쟁력 강화를 위해 다양한 방안을 검토 중...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 중단",
+        "naver_link": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=701416",
+        "query_provenance": [
+          "매각 중단"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버 \"배달의민족(배민) 인수하지 않기로 결정했다\"",
+      "url": "https://www.moneystorm.kr/news/articleView.html?idxno=6593",
+      "source": "moneystorm.kr",
+      "published_at": "2026-09-17T15:48:00+09:00",
+      "raw_snippet": "네이버의 배민 인수검토가 중단된 가장 결정적인 이유는 우버가 배민 모회사인 독일 딜리버리히어로(DH) 자체를 통째로 인수하면서 매각 구도와 경영환경이 완전히 바뀌었기 때문이다. 당초 우버와 네이버는 컨소시움...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 중단",
+        "naver_link": "https://www.moneystorm.kr/news/articleView.html?idxno=6593",
+        "query_provenance": [
+          "매각 중단"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 검토 4개월 만에 중단…\"경영환경 변화\" [공시pick]",
+      "url": "http://www.joseilbo.com/news/news_read.php?uid=575905&class=17&grp=",
+      "source": "joseilbo.com",
+      "published_at": "2026-09-17T15:18:00+09:00",
+      "raw_snippet": "네이버가 배달의민족 운영사 우아한형제들 지분 인수 검토를 중단했다. 지난 5월 인수설이 제기된 지 약... 우아한형제들의 모회사인 독일 딜리버리히어로(DH)는 당시 JP모건을 매각 주관사로 선정하고 네이버 등 국내외...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 중단",
+        "naver_link": "https://n.news.naver.com/mnews/article/123/0002390408?sid=101",
+        "query_provenance": [
+          "매각 중단"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 4개월 만에 '없던 일로'···8조 빅딜 결국 무산",
+      "url": "https://www.smartbizn.com/news/articleView.html?idxno=154228",
+      "source": "smartbizn.com",
+      "published_at": "2026-09-18T08:00:00+09:00",
+      "raw_snippet": "딜리버리히어로가 희망하는 배민 매각가는 약 8조원으로 거론된 반면 네이버의 올해 1분기 말 연결 기준 현금 및 현금성 자산은 약 6조원 수준이었다. 네이버파이낸셜과 두나무 간 포괄적 주식교환을 둘러싼...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 무산",
+        "naver_link": "https://www.smartbizn.com/news/articleView.html?idxno=154228",
+        "query_provenance": [
+          "매각 무산"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "우버·네이버 동맹 불발…네이버 \"배민 지분 인수 안 한다\"",
+      "url": "https://www.ddaily.co.kr/page/view/2026091716520406310",
+      "source": "ddaily.co.kr",
+      "published_at": "2026-09-17T17:21:00+09:00",
+      "raw_snippet": "이에 따라 배민 매각을 둘러싼 전제 자체도 달라졌다. 우버는 지난 7월16일 배민만 별도로 사들이는 방식이... 한편 IT업계에서는 네이버의 지분 참여가 무산됐다고 해서 우버와의 사업적 연결고리까지 사라지는 것은...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 무산",
+        "naver_link": "https://n.news.naver.com/mnews/article/138/0002241873?sid=105",
+        "query_provenance": [
+          "매각 무산"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "[단독] 정운호, 쌍방울 인수 1년 만에 광림에 지분 다시 넘겨",
+      "url": "https://bizhankook.com/articles/jung-un-ho-ssangbangwool-acquisition-reversal.html",
+      "source": "bizhankook.com",
+      "published_at": "2026-09-17T10:18:00+09:00",
+      "raw_snippet": "정운호 전 대표가 쌍방울 대표에서 물러난 것도 지분 매각이 영향을 미친 것으로 풀이된다.... 쌍방울을 통한 사업 다각화를 노려볼 수 있었지만 무산된 셈이다. 한편 광림은 앞서 지난해 11월 쌍방울 지분 17.73%를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 무산",
+        "naver_link": "https://bizhankook.com/articles/jung-un-ho-ssangbangwool-acquisition-reversal.html",
+        "query_provenance": [
+          "매각 무산"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "새 주인 찾는 홈플러스, 67개점 포함 잔존 사업 M&A 착수",
+      "url": "http://www.enewstoday.co.kr/news/articleView.html?idxno=2471684",
+      "source": "enewstoday.co.kr",
+      "published_at": "2026-09-17T14:30:00+09:00",
+      "raw_snippet": "앞서 홈플러스는 기업형 슈퍼마켓(SSM) 사업부인 홈플러스 익스프레스를 하림그룹 NS홈쇼핑에 매각했다. 본사와 온라인사업부문을 포함한 대형마트 사업은 영업양수도 방식으로 진행한다. 폐점점포 가운데 자가 매장...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업부 매각",
+        "naver_link": "http://www.enewstoday.co.kr/news/articleView.html?idxno=2471684",
+        "query_provenance": [
+          "사업부 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 본사·온라인 포함 대형마트 M&A 착수",
+      "url": "https://dealsite.co.kr/articles/169222",
+      "source": "dealsite.co.kr",
+      "published_at": "2026-09-17T13:56:00+09:00",
+      "raw_snippet": "남아 있는 대형마트와 온라인사업부, 본사 매각은 영업양수도 방식으로, 폐점 점포 부동산은 개별매각 방식으로 진행된다. 홈플러스는 회생계획안을 통해 ▲폐점 점포 중 19개 자가매장 매각을 통한 재무구조 개선 ▲영업...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업부 매각",
+        "naver_link": "https://dealsite.co.kr/articles/169222",
+        "query_provenance": [
+          "사업부 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "새 주인 찾는 홈플러스, 67개점 포함 잔존 사업 M&A 착수",
+      "url": "http://www.enewstoday.co.kr/news/articleView.html?idxno=2471684",
+      "source": "enewstoday.co.kr",
+      "published_at": "2026-09-17T14:30:00+09:00",
+      "raw_snippet": "본사와 온라인사업부문을 포함한 대형마트 사업은 영업양수도 방식으로 진행한다. 폐점점포 가운데 자가 매장 19곳의 부동산은 개별 매각할 예정이다. 홈플러스는 회생계획안에 자가 매장 19개점 처분을 통한 재무구조...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "영업양수도",
+        "naver_link": "http://www.enewstoday.co.kr/news/articleView.html?idxno=2471684",
+        "query_provenance": [
+          "영업양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 본사·온라인 포함 대형마트 M&A 착수",
+      "url": "https://dealsite.co.kr/articles/169222",
+      "source": "dealsite.co.kr",
+      "published_at": "2026-09-17T13:56:00+09:00",
+      "raw_snippet": "본사·온라인·마트 영업양수도 방식…폐점 점포 부동산은 개별 매각 홈플러스가 회생계획안에 따라 본사와 온라인사업부문을 포함한 대형마트 67개점과 폐점 점포 가운데 자가매장 19개점의 부동산 매각에 착수한다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "영업양수도",
+        "naver_link": "https://dealsite.co.kr/articles/169222",
+        "query_provenance": [
+          "영업양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "새 주인 찾는 홈플러스, 67개점 포함 잔존 사업 M&A 착수",
+      "url": "http://www.enewstoday.co.kr/news/articleView.html?idxno=2471684",
+      "source": "enewstoday.co.kr",
+      "published_at": "2026-09-17T14:30:00+09:00",
+      "raw_snippet": "본사와 온라인사업부문을 포함한 대형마트 사업은 영업양수도 방식으로 진행한다. 폐점점포 가운데 자가 매장 19곳의 부동산은 개별 매각할 예정이다. 홈플러스는 회생계획안에 자가 매장 19개점 처분을 통한 재무구조...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "http://www.enewstoday.co.kr/news/articleView.html?idxno=2471684",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 본사·온라인 포함 대형마트 M&A 착수",
+      "url": "https://dealsite.co.kr/articles/169222",
+      "source": "dealsite.co.kr",
+      "published_at": "2026-09-17T13:56:00+09:00",
+      "raw_snippet": "남아 있는 대형마트와 온라인사업부, 본사 매각은 영업양수도 방식으로, 폐점 점포 부동산은 개별매각 방식으로 진행된다. 홈플러스는 회생계획안을 통해 ▲폐점 점포 중 19개 자가매장 매각을 통한 재무구조 개선 ▲영업...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://dealsite.co.kr/articles/169222",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 철회…우버가 단독으로 매수",
+      "url": "https://www.hankyung.com/article/2026091724031",
+      "source": "hankyung.com",
+      "published_at": "2026-09-17T22:55:00+09:00",
+      "raw_snippet": "이후 우버가 배달의민족 모회사인 DH 전체를 인수하겠다고 나서면서 상황이 달라졌다. 우버는 지난 7월 독일 주식시장에 상장된 DH 지분 전량을 22조원에 공개 매수한다고 밝혔다. 네이버 역시 기존 3대 사업에 집중하기로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/015/0005333682?sid=105",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 접었다..\"경영환경 변화\"",
+      "url": "http://www.4th.kr/news/articleView.html?idxno=2118282",
+      "source": "4th.kr",
+      "published_at": "2026-09-17T18:04:00+09:00",
+      "raw_snippet": "요기요 지분 전량을 매각하도록 조건을 부과했다. 딜리버리히어로는 2021년 3월 우아한형제들 인수 절차를 마무리한 뒤 같은 해 10월 요기요 운영사 지분 100%를 GS리테일·어피니티에쿼티파트너스·퍼미라 컨소시엄에...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "http://www.4th.kr/news/articleView.html?idxno=2118282",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 지분 인수 않기로…4개월 만에 결론",
+      "url": "https://www.seoultimes.news/news/article.html?no=2000100014",
+      "source": "seoultimes.news",
+      "published_at": "2026-09-17T17:09:00+09:00",
+      "raw_snippet": "계약에서 평가된 DH의 전체 기업가치는 148억달러로, 약 21조9000억원이다. DH는 배민 운영사 우아한형제들의 지분 전량을 갖고 있다. 우버의 DH 인수 절차가 마무리되면 우아한형제들도 우버 산하에 들어가게 된다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://www.seoultimes.news/news/article.html?no=2000100014",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "[단독] 정운호, 쌍방울 인수 1년 만에 광림에 지분 다시 넘겨",
+      "url": "https://bizhankook.com/articles/jung-un-ho-ssangbangwool-acquisition-reversal.html",
+      "source": "bizhankook.com",
+      "published_at": "2026-09-17T10:18:00+09:00",
+      "raw_snippet": "세계프라임개발은 지난해 1월 광림이 보유하던 쌍방울 지분 12.04% 전량을 인수해 최대주주에 올랐다. 부동산 개발 업체인 세계프라임개발의 최대주주는 정운호 전 네이처리퍼블릭 대표다. 정 전 대표는 지난해 2월...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://bizhankook.com/articles/jung-un-ho-ssangbangwool-acquisition-reversal.html",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "네이버, 배민 인수 접었다..\"경영환경 변화\"",
+      "url": "http://www.4th.kr/news/articleView.html?idxno=2118282",
+      "source": "4th.kr",
+      "published_at": "2026-09-17T18:04:00+09:00",
+      "raw_snippet": "공정거래위원회는 2020년 딜리버리히어로가 우아한형제들 주식 약 88%를 취득하는 기업결합을 승인하면서 DH가 당시 운영하던 요기요 지분 전량을 매각하도록 조건을 부과했다. 딜리버리히어로는 2021년 3월...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "http://www.4th.kr/news/articleView.html?idxno=2118282",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "[단독] 정운호, 쌍방울 인수 1년 만에 광림에 지분 다시 넘겨",
+      "url": "https://bizhankook.com/articles/jung-un-ho-ssangbangwool-acquisition-reversal.html",
+      "source": "bizhankook.com",
+      "published_at": "2026-09-17T10:18:00+09:00",
+      "raw_snippet": "광림 지분 12.88%도 보유하고 있다. 세계프라임개발은 지난해 1월 광림이 보유하던 쌍방울 지분 12.04% 전량을... 정운호 전 대표가 쌍방울 대표에서 물러난 것도 지분 매각이 영향을 미친 것으로 풀이된다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://bizhankook.com/articles/jung-un-ho-ssangbangwool-acquisition-reversal.html",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "[단독] 정운호, 쌍방울 인수 1년 만에 광림에 지분 다시 넘겨",
+      "url": "https://bizhankook.com/articles/jung-un-ho-ssangbangwool-acquisition-reversal.html",
+      "source": "bizhankook.com",
+      "published_at": "2026-09-17T10:18:00+09:00",
+      "raw_snippet": "현재 광림의 최대주주는 지분 16.63%를 보유한 강수진 씨다. 강 씨는 원영식 오션인더블유 회장의 아내로... 정운호 전 대표가 쌍방울 대표에서 물러난 것도 지분 매각이 영향을 미친 것으로 풀이된다. 세계프라임개발이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "최대주주 지분 매각",
+        "naver_link": "https://bizhankook.com/articles/jung-un-ho-ssangbangwool-acquisition-reversal.html",
+        "query_provenance": [
+          "최대주주 지분 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "[재계 빅4, 지배구조 2.0 리포트③] 최태원, 자사주 방패 태운다…‘32%...",
+      "url": "https://www.mydaily.co.kr/page/view/2026091512174659352",
+      "source": "mydaily.co.kr",
+      "published_at": "2026-09-16T07:00:00+09:00",
+      "raw_snippet": "최 회장은 SK㈜ 지분 17.9%를 보유한 최대주주다. 특수관계인 지분까지 합하면 총수 측 지분율은 약 25.4%다.... 할 지분 부담도 커지기 때문이다. 반면 자사주라는 잠재적인 우호 지분은 사라진다. 자사주는 제3자에게 매각...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "최대주주 지분 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/117/0004105778?sid=103",
+        "query_provenance": [
+          "최대주주 지분 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    }
+  ]
+}

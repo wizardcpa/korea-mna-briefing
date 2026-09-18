@@ -1,0 +1,72 @@
+{
+  "source_archive": "..\\reports\\2026-09-18-diagnosis\\artifacts\\ma-briefing-35284806247\\archive\\2026-09-18",
+  "collection": {
+    "schema_version": 1,
+    "collection_started_at": "2026-09-17T23:00:48.335483+00:00",
+    "lookback_hours": 24,
+    "items": [
+      {
+        "title": "[IB탈탈털기] 한국투자금융, 카디프생명 800억 인수 막바지…싼 라이선...",
+        "url": "https://www.newsworker.co.kr/news/articleView.html?idxno=504774",
+        "source": "newsworker.co.kr",
+        "published_at": "2026-09-17T08:10:00+09:00",
+        "raw_snippet": "라이선스와 경영권을 확보한다. 다만 BNP파리바카디프와 신한은행에 돌아갈 금액, 가격조정 조건, 거래 종결 전 손익을 반영하는 방식은 공개되지 않았다. 지분율을 기준으로 매각대금을 단순 배분할 수는 있지만 실제...",
+        "origin": "naver_news",
+        "metadata": {
+          "query": "경영권 매각",
+          "naver_link": "https://www.newsworker.co.kr/news/articleView.html?idxno=504774",
+          "query_provenance": [
+            "경영권 매각"
+          ],
+          "collection_passes": [
+            "initial"
+          ]
+        }
+      }
+    ]
+  },
+  "audit": {
+    "schema_version": 1,
+    "collection_started_at": "2026-09-17T23:00:48.335483+00:00",
+    "collection_cutoff_at": "2026-09-17T23:10:00.000231+00:00",
+    "generated_at": "2026-09-17T23:14:11.215917+00:00",
+    "items": [
+      {
+        "title": "[IB탈탈털기] 한국투자금융, 카디프생명 800억 인수 막바지…싼 라이선스 뒤 적자 부담 - 뉴스워커",
+        "url": "https://www.newsworker.co.kr/news/articleView.html?idxno=504774",
+        "title_recovery": {
+          "status": "recovered",
+          "original_title": "[IB탈탈털기] 한국투자금융, 카디프생명 800억 인수 막바지…싼 라이선...",
+          "recovered_title": "[IB탈탈털기] 한국투자금융, 카디프생명 800억 인수 막바지…싼 라이선스 뒤 적자 부담 - 뉴스워커",
+          "method": "publisher_page",
+          "source_field": "og:title",
+          "evidence_url": "https://www.newsworker.co.kr/news/articleView.html?idxno=504774"
+        },
+        "canonical_url": "newsworker.co.kr/news/articleView.html?idxno=504774",
+        "source": "newsworker.co.kr",
+        "origin": "naver_news",
+        "published_at": "2026-09-17T08:10:00+09:00",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ],
+        "outcome": "canonical_relevant",
+        "classification": {
+          "relevant": true,
+          "stage": "확정 딜/공시",
+          "event_type": "mna",
+          "deal_status": "announced",
+          "geography": "domestic",
+          "story_role": "transaction",
+          "score": 65
+        }
+      }
+    ]
+  },
+  "briefing": {
+    "generated_at": "2026-09-17T23:14:11.215917+00:00",
+    "collection_cutoff_at": "2026-09-17T23:10:00.000231+00:00"
+  }
+}

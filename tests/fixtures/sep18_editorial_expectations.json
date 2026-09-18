@@ -1,0 +1,21 @@
+{
+  "provenance": "Independent editorial assertions from the September 18 actual delivery diagnosis. Replay archived collector input with pre-delivery history, and in sequence after September 17. Company matches deliberately do not depend on generated event IDs.",
+  "groups": [
+    {"name":"homeplus-one-sale-at-most","title_contains_any":["홈플러스"],"max_card_count":1,"forbidden_statuses":["signed","completed"],"forbidden_facts":["status:contract","status:completed"],"same_event_source_urls":["613635","2471684","261872","2026091713434429599","12084554","20260917000242"]},
+    {"name":"oasis-one-funding-round","title_contains_any":["오아시스"],"card_count":1,"public_section":"스타트업·IPO"},
+    {"name":"motilink-two-distinct-targets","title_contains_any":["모티브링크"],"card_count":2,"public_section":"주요 공시"},
+    {"name":"central-bank-bond-sales-excluded","title_contains_any":["BOE","영란은행"],"card_count":0},
+    {"name":"operating-investment-not-deal-title","title_contains_any":["CCL","9700억","9,700억"],"card_count":0},
+    {"name":"doosan-current-review","title_contains_any":["실트론"],"card_count":1,"required_facts":["status:regulatory-review"],"forbidden_facts":["price:9700억원","price:9,700억원","price:krw:9700억","amount:krw:9700억"]},
+    {"name":"funding-target-meaning-preserved","title_contains_any":["사이오닉"],"card_count":1,"title_must_contain":["최대","1000억","추진"],"title_must_not_contain":["확인 필요"],"required_facts":["funding-target:krw:1000억"],"forbidden_facts":["amount:krw:1000억"]},
+    {"name":"bidder-withdrawal-recovered","title_contains_any":["네이버"],"card_count":1,"public_section":"M&A·기업재편","required_facts":["status:failed"]},
+    {"name":"mandatory-tender-policy-milestone","title_contains_any":["의무공개매수"],"card_count":1,"public_section":"지배구조·승계·제도","required_facts":["policy-status:committee-passed"]},
+    {"name":"stx-bumhan-deal-recovered","title_contains_any":["범한","STX"],"card_count":1,"public_section":"M&A·기업재편","forbidden_statuses":["completed"],"forbidden_facts":["status:completed"]},
+    {"name":"gabia-failed-tender-outcome","title_contains_any":["가비아"],"card_count":1,"required_facts":["status:failed"]},
+    {"name":"ssangbangwool-assessment-not-deal-failure","title_contains_any":["쌍방울","정운호"],"max_card_count":1,"forbidden_statuses":["failed"],"forbidden_facts":["status:failed"]},
+    {"name":"infrastructure-financing-not-startup","title_contains_any":["브룩필드"],"card_count":0},
+    {"name":"program-selection-not-new-round","title_contains_any":["피디알브이","프리팁스"],"card_count":0},
+    {"name":"ambiguous-enforcement-held-for-review","title_contains_any":["불공정거래 4건","미공개정보 악용"],"card_count":0},
+    {"name":"publisher-noise-removed","title_contains_any":["카디프생명","홈플러스"],"title_must_not_contain":["\ufeff","메디컬투데이","뉴스워커","IB탈탈털기"]}
+  ]
+}

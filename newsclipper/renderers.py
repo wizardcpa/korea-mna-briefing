@@ -34,6 +34,7 @@ from newsclipper.event_history import (
 )
 from newsclipper.dart_details import is_dart_schema_label_value
 from newsclipper.issues import (
+    bidder_withdrawal_event_key,
     IssueCluster,
     canonical_company_name,
     entity_identity_context,
@@ -293,6 +294,10 @@ TELEGRAM_COMPANY_NOISE_TOKENS = GENERIC_COMPANY_TOKENS | {
     "매도인",
     "사업",
     "사업부",
+    "본사",
+    "개정안",
+    "법안",
+    "단독",
     "부문",
     "소재",
     "스팩",
@@ -924,6 +929,9 @@ def _telegram_supplement_stage_facts(label: str) -> set[str]:
         "검찰 고발": "status:regulatory-criminal-referral",
         "수사 의뢰·송치": "status:regulatory-investigation-referral",
         "과징금 부과": "status:regulatory-fine",
+        "법안소위 통과": "policy-status:subcommittee-passed",
+        "상임위 통과": "policy-status:committee-passed",
+        "법안 통과": "policy-status:passed",
         "시드": "round:seed", "프리 A": "round:pre-a", "프리A": "round:pre-a",
         "시리즈 A": "round:series-a", "시리즈 B": "round:series-b",
         "시리즈 C": "round:series-c", "시리즈 D": "round:series-d",
@@ -1150,6 +1158,15 @@ def _funding_display_title(cluster: IssueCluster) -> str:
     if not review.get("suppress_amount"):
         return ""
     recipient = re.sub(r"ai$", "AI", str(review["recipient"]))
+    primary = _cluster_primary_item(cluster)
+    planned_claim = any(claim.get("role") == "round_target" and claim.get("url") == primary.item.url
+                        for claim in review.get("claims", []))
+    if planned_claim or (primary.deal_status in {"process", "review"} and re.search(
+        r"추진|목표|계획|예정|나섰|나선|나서|착수|준비|모색|속도\s*(?:낸|내)", primary.item.title
+    )):
+        label = _cluster_funding_label(cluster, primary).removesuffix(" 추진")
+        round_label = f"{label} " if label and label != "투자유치" else ""
+        return f"{recipient} {round_label}투자유치 추진…투자 규모 확인 필요"
     return f"{recipient} 투자 유치…투자 규모 확인 필요"
 
 
@@ -1356,7 +1373,7 @@ def _telegram_material_update_extra(
         # a changed transaction. A follow-up needs a visible concrete fact.
         extra_facts = {
             fact for fact in extra_facts
-            if (fact.startswith(("status:", "round:", "price:", "amount:", "fund-size:", "policy-status:"))
+            if (fact.startswith(("status:", "round:", "price:", "amount:", "funding-target:", "fund-size:", "policy-status:"))
                 or fact in {
                     "party:" + re.sub(r"[^가-힣a-z0-9]+", "", (canonical_company_name(party) or party).lower())
                     for party in current_consortium_participants(extra.item.title)
@@ -1400,7 +1417,7 @@ def _telegram_delivered_facts(
     delivered.update(_telegram_cluster_visible_summary_facts(cluster, primary))
     if funding_amount_review(cluster).get("suppress_amount"):
         # The neutral headline and numbered source links expose no amount.
-        return {fact for fact in delivered if not fact.startswith(("amount:", "price:"))}
+        return {fact for fact in delivered if not fact.startswith(("amount:", "funding-target:", "price:"))}
     if _cluster_supporting_filing_profile(cluster, _cluster_editorial_item(cluster)) is not None:
         delivered.discard("stage:ongoing")
     extras = [item for item in cluster.items if not _same_cluster_item(item, primary)]
@@ -1440,7 +1457,7 @@ def _telegram_delivered_facts(
     )[:filing_limit]:
         delivered.update(_telegram_link_title_facts(filing))
     if any(item.item.metadata.get("_publication_amount") == "omit" for item in cluster.items):
-        delivered = {fact for fact in delivered if not fact.startswith(("amount:", "price:", "deal-field:transaction-value:"))}
+        delivered = {fact for fact in delivered if not fact.startswith(("amount:", "funding-target:", "price:", "deal-field:transaction-value:"))}
     return delivered
 
 
@@ -1591,7 +1608,7 @@ def _telegram_title_facts(item: ClassifiedItem, title: str) -> set[str]:
         and re.search(title_control_patterns[item.control_effect], title)
     ) else set()
     amount = "" if item.deal_status == "rumor" else _transaction_amount(visible_item)
-    return {fact for fact in facts if not fact.startswith(("price:", "amount:", "control:", "deal-field:"))}.union(
+    return {fact for fact in facts if not fact.startswith(("price:", "amount:", "funding-target:", "control:", "deal-field:"))}.union(
         _visible_amount_facts(facts, amount), explicit_control,
         _telegram_visible_structured_facts(item, title),
     )
@@ -1654,6 +1671,8 @@ def _telegram_material_fact_labels(
         "status:ipo-listed": "상장 완료",
         "policy-status:proposal": "세제개편안",
         "policy-status:confirmed": "제도 확정",
+        "policy-status:subcommittee-passed": "법안소위 통과",
+        "policy-status:committee-passed": "상임위 통과",
         "policy-status:passed": "법안 통과",
         "policy-status:promulgated": "법령 공포",
         "policy-status:effective": "법령 시행",
@@ -1841,7 +1860,7 @@ def _visible_amount_facts(facts: set[str], rendered_amount: str) -> set[str]:
     displayed_won = {amount.eok for amount in iter_korean_won_amounts(rendered_amount)}
     result = set()
     for fact in facts:
-        if not fact.startswith(("price:", "amount:", "fund-size:")):
+        if not fact.startswith(("price:", "amount:", "funding-target:", "fund-size:")):
             continue
         fact_won = {amount.eok for amount in iter_korean_won_amounts(fact)}
         if fact_won and fact_won.intersection(displayed_won):
@@ -3403,6 +3422,8 @@ def _governance_status_label(item: ClassifiedItem) -> str:
         for fact, label in (
             ("policy-status:impact", "시행 효과"),
             ("policy-status:proposal", "법안 발의"),
+            ("policy-status:subcommittee-passed", "법안소위 통과"),
+            ("policy-status:committee-passed", "상임위 통과"),
             ("policy-status:passed", "법안 통과"),
             ("policy-status:promulgated", "법령 공포"),
             ("policy-status:confirmed", "제도 확정"),
@@ -3865,6 +3886,11 @@ def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
 def _telegram_cluster_related_companies_with_entity_identity(
     cluster: IssueCluster,
 ) -> list[str]:
+    withdrawal_keys = {bidder_withdrawal_event_key(item) for item in cluster.items}
+    if len(withdrawal_keys) == 1 and next(iter(withdrawal_keys)).startswith("bidder-withdrawal:"):
+        # Both the withdrawing bidder and target are explicit in the headline.
+        # Other bidders/consortium background are not parties to this action.
+        return []
     primary = _cluster_primary_item(cluster)
     primary_milestone_rank = _deal_milestone_rank(primary.item.title)
     primary_is_open_sale_reset = any(
@@ -4099,7 +4125,7 @@ def _looks_like_company_name(value: str) -> bool:
         return False
     if re.fullmatch(r"[\d\s.,%+\-]+", name):
         return False
-    if re.fullmatch(r"\d+(?:분기|년|월|일|명|건|개|곳|%)", name):
+    if re.fullmatch(r"\d+(?:분기|년|월|일|명|건|개|곳|%|(?:개)?(?:점|점포|매장|사업장))", name):
         return False
     if re.search(
         r"(?:만으로도|하면서도|이후에도|부터|까지|으로도|로도|와도|과도|들이|들도|했다|한다)$",
@@ -4163,11 +4189,12 @@ def _is_dart_correction_title(title: str) -> bool:
 
 
 def _telegram_display_title(value: str) -> str:
-    title = re.sub(r"\s+", " ", str(value or "")).strip()
+    title = re.sub(r"[\ufeff\u200b\u2060]", "", str(value or ""))
+    title = re.sub(r"\s+", " ", title).strip()
     # A publisher's HTML title can append branding after the actual headline.
     # Remove only known trailing brands, never a substantive subtitle.
     title = re.sub(
-        r"\s*[|｜]\s*(?:서울경제|한국경제|매일경제|조선비즈|연합뉴스|머니투데이|이데일리|뉴스핌|뉴시스)\s*$",
+        r"\s*(?:[|｜]|\s[-–—])\s*(?:서울경제|한국경제|매일경제|조선비즈|연합뉴스|머니투데이|이데일리|뉴스핌|뉴시스|메디컬투데이|뉴스워커)\s*$",
         "", title,
     )
     # Correct an observed publisher typo only in the presentation layer; the
@@ -4175,7 +4202,7 @@ def _telegram_display_title(value: str) -> str:
     title = re.sub(r"(?<=인수)\s+안냐(?=[,，\s])", " 아냐", title)
     # Publisher/editorial badges duplicate our own status label.  Preserve
     # topical brackets such as "[우버 배민 인수]" and roundup labels.
-    return re.sub(r"^(?:\[(?:단독|속보|invest|더벨)\]\s*)+", "", title, flags=re.IGNORECASE)
+    return re.sub(r"^(?:(?:\[(?:단독|속보|invest|더벨|IB탈탈털기)\]|\(단독\))\s*)+", "", title, flags=re.IGNORECASE)
 
 
 def _compact_telegram_spacing(value: str) -> str:
@@ -4704,13 +4731,20 @@ def _cluster_to_dict_with_entity_identity(
     presentation = _telegram_cluster_presentation_kwargs(cluster)
     presentation["title"] = presentation.pop("title_override")
     supplements = _telegram_supplement_entries(primary, **presentation)
+    display_title = _funding_display_title(cluster) or _telegram_display_title(primary.item.title)
     return {
         "event_id": event_id,
         "representative_article_id": _article_id(primary),
         "classification_article_id": _article_id(editorial),
         "article_ids": [_article_id(item) for item in cluster.items],
         "article_count": len(cluster.items),
-        "title": _funding_display_title(cluster) or _telegram_display_title(primary.item.title),
+        "title": display_title,
+        "title_presentation": {
+            "source_title": primary.item.title,
+            "display_title": display_title,
+            "changes": (["funding_amount_uncertainty"] if _funding_display_title(cluster) else
+                        ["display_cleanup"] if display_title != primary.item.title else []),
+        },
         "funding_amount_review": funding_amount_review(cluster),
         "summary": primary.summary,
         "display_metadata": [label for label, _facts in supplements],
@@ -4760,6 +4794,11 @@ def _cluster_transaction_parties(cluster: IssueCluster) -> list[str]:
 def _cluster_transaction_parties_with_entity_identity(
     cluster: IssueCluster,
 ) -> list[str]:
+    withdrawal_keys = {bidder_withdrawal_event_key(item) for item in cluster.items}
+    if len(withdrawal_keys) == 1:
+        match = re.fullmatch(r"bidder-withdrawal:([^|:]+)\|([^|:]+):acquisition", next(iter(withdrawal_keys)))
+        if match:
+            return list(match.groups())
     parties: list[str] = []
     seen: set[str] = set()
     primary = _cluster_primary_item(cluster)
