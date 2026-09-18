@@ -214,6 +214,24 @@ class September18HistoryTest(unittest.TestCase):
         self.assertTrue(display)
         self.assertEqual(set(status.values()), {"new"})
 
+    def test_grounded_editorial_subject_does_not_create_a_descriptive_counterparty(self):
+        actual = self.saved("articles/176098")
+        self.assertEqual(material_event_facts([actual]), {"control:control_transfer", "stage:ongoing"})
+        for adjective in ("수상한", "논란의", "의문의", "불투명한"):
+            item = self.article(f"[세종메디칼 미스터리] {adjective} 경영권 매각, 한몸처럼 움직인 세력들",
+                                "세종메디칼 경영권 매각의 경과를 분석한다.")
+            facts = material_event_facts([item])
+            self.assertFalse(any(fact.startswith("party:") for fact in facts), adjective)
+            self.assertIn("stage:ongoing", facts)
+        # The series badge itself must not erase a genuinely named buyer or
+        # the independent control-transfer and process facts.
+        for prefix in ("", "[세종메디칼 미스터리] "):
+            named_buyer = self.article(prefix + "누리파트너스, 세종메디칼 경영권 인수 추진",
+                                       "누리파트너스가 세종메디칼 경영권 인수를 추진한다.")
+            facts = material_event_facts([named_buyer])
+            self.assertIn("party:누리파트너스", facts)
+            self.assertTrue({"condition:control-transfer", "control:control_transfer", "stage:ongoing"}.issubset(facts))
+
     def test_split_filing_compatibility_needs_actual_link_and_unchanged_document(self):
         self.write_ledger(self.fixture["history_after"])
         item = self.saved("20260917900593")

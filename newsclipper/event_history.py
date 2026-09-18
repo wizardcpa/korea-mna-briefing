@@ -17,7 +17,7 @@ from newsclipper.amounts import (
 )
 from newsclipper.dart_details import is_dart_schema_label_value
 from newsclipper.dedupe import canonical_article_url_key
-from newsclipper.company_extractor import explicit_ipo_roundup_title_issuers
+from newsclipper.company_extractor import editorial_transaction_subject, explicit_ipo_roundup_title_issuers
 from newsclipper.entity_identity import legacy_acronym_event_ids
 from newsclipper.transaction_evidence import (
     confirmed_contract_clauses,
@@ -1171,7 +1171,12 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             if filing:
                 facts.add(f"filing:{filing}")
         if ownership_subject:
-            counterparty = _leading_counterparty(item.title, ownership_subject)
+            editorial_subject = editorial_transaction_subject(item.title, item.raw_snippet)
+            anchored_subject = _normalize_material_text(canonical_company_name(editorial_subject) or editorial_subject)
+            # The company extractor has already grounded this generic series
+            # headline in its named subject and snippet. Its descriptive lead
+            # (e.g. "수상한 경영권 매각") cannot name an additional bidder.
+            counterparty = "" if anchored_subject == _normalize_material_text(ownership_subject) else _leading_counterparty(item.title, ownership_subject)
             if counterparty:
                 facts.add(f"party:{counterparty}")
 
