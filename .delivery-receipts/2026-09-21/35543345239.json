@@ -1,0 +1,141 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-09-21:35543345239",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-09-21",
+  "generated_at": "2026-09-20T23:12:20.525987+00:00",
+  "sent_at": "2026-09-20T23:12:48+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "35543345239",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "1d25d8eb30a822a6bceb616ebd76bc1e4fe787b1",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/35543345239"
+  },
+  "artifact": {
+    "name": "ma-briefing-35543345239",
+    "telegram_path": "2026-09-21/telegram.txt",
+    "briefing_json_path": "2026-09-21/briefing.json"
+  },
+  "source_message": {
+    "sha256": "4aa4cd06c8d9f0f92b28a21c4c38c7112849c481eb3c963fa8b0fbc1290885de",
+    "utf8_bytes": 4423,
+    "visible_utf16_length": 1093
+  },
+  "briefing": {
+    "card_count": 20,
+    "event_ids": [
+      "event:ownership-transfer:리파인",
+      "event:ownership-transfer:우아한형제들",
+      "event:ownership-transfer:한화첨단소재",
+      "event:ownership-transfer:에피소드컴퍼니",
+      "event:bidder-withdrawal:네이버|우아한형제들:acquisition",
+      "event:ownership-transfer:동전주까지",
+      "event:deal:필리조선소|한화시스템|acquisition",
+      "event:ownership-transfer:재차",
+      "event:ownership-transfer:올스프링",
+      "event:deal:애플|프리즘ml|acquisition",
+      "event:deal:에피소드미디어|코퍼스코리아|acquisition",
+      "event:deal:국일제지|에스엠국일|merger",
+      "event:deal:앱튼|지피씨알대한민국|acquisition",
+      "event:deal:cg인바이츠|vistainvitesdigitalwardlimited중국|acquisition",
+      "event:article:b872c98d57a53739f8eb18c9",
+      "event:capital-market:케이엠에프:ipo",
+      "event:funding:위얼라이브:round:series-a",
+      "event:funding:덴탈로보틱스:round:seed",
+      "event:article:39666c5b33bf0e1a13ac6cb9",
+      "event:governance-analysis:ceo:2026-09-20"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:리파인": [
+        "party:리얼티파인",
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:우아한형제들": [
+        "party:네이버"
+      ],
+      "event:ownership-transfer:한화첨단소재": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:에피소드컴퍼니": [
+        "filing:share-disposal",
+        "status:observed"
+      ],
+      "event:bidder-withdrawal:네이버|우아한형제들:acquisition": [
+        "status:failed"
+      ],
+      "event:ownership-transfer:동전주까지": [
+        "status:tender-offer"
+      ],
+      "event:deal:필리조선소|한화시스템|acquisition": [],
+      "event:ownership-transfer:재차": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:올스프링": [
+        "price:40억달러"
+      ],
+      "event:deal:애플|프리즘ml|acquisition": [],
+      "event:deal:에피소드미디어|코퍼스코리아|acquisition": [
+        "filing:share-acquisition",
+        "party:에피소드미디어",
+        "party:코퍼스코리아"
+      ],
+      "event:deal:국일제지|에스엠국일|merger": [
+        "filing:merger-decision",
+        "party:국일제지",
+        "party:에스엠국일",
+        "party:한덕철광산업"
+      ],
+      "event:deal:앱튼|지피씨알대한민국|acquisition": [
+        "filing:share-acquisition",
+        "party:앱튼"
+      ],
+      "event:deal:cg인바이츠|vistainvitesdigitalwardlimited중국|acquisition": [
+        "filing:share-acquisition",
+        "party:cg인바이츠"
+      ],
+      "event:article:b872c98d57a53739f8eb18c9": [
+        "control:business_transfer",
+        "party:영덕풍력발전",
+        "status:observed"
+      ],
+      "event:capital-market:케이엠에프:ipo": [
+        "status:ipo-approved"
+      ],
+      "event:funding:위얼라이브:round:series-a": [
+        "round:series-a"
+      ],
+      "event:funding:덴탈로보틱스:round:seed": [
+        "round:seed"
+      ],
+      "event:article:39666c5b33bf0e1a13ac6cb9": [
+        "status:ipo-approved"
+      ],
+      "event:governance-analysis:ceo:2026-09-20": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 169,
+        "telegram_sent_at": "2026-09-20T23:12:48+00:00",
+        "sha256": "4aa4cd06c8d9f0f92b28a21c4c38c7112849c481eb3c963fa8b0fbc1290885de",
+        "utf8_bytes": 4423,
+        "visible_utf16_length": 1093,
+        "text": "M&amp;A 브리핑 · 2026.09.21 08:10 기준\n\n<b>[M&amp;A·기업재편]</b>\n1. <b>[공시]리얼티파인, 리파인 공개매수 완료…지분 76%대</b>\n<a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=866761\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260918000018\">공시: 공개매수결과보고서</a>\n\n2. <b>네이버, 배민 대신 핵심사업 택했다…8조원 인수전 철수</b>\n<a href=\"http://www.seouleconews.com/news/articleView.html?idxno=93838\">원문 열기 ↗</a>\n\n3. <b>한화솔루션, '2조 몸값' 한화첨단소재 매각 본격화</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202609181131203160104385\">원문 열기 ↗</a>\n\n4. <b>[공시]에피소드컴퍼니,자회사 매각…신규 투자 재원 확보</b>\n<a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=866767\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260918000443\">공시: 타법인 주식 처분</a>\n\n5. <b>네이버, 배민 인수 4개월 만에 '없던 일로'···8조 빅딜 결국 무산</b>\n<a href=\"https://www.smartbizn.com/news/articleView.html?idxno=154228\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://platum.kr/archives/294880\">추가 보도</a>\n\n6. <b>현금 없는 동전주까지 공개매수…펀더멘털 약해 퇴출 위험 여전 [시그널]</b>\n<a href=\"https://www.sedaily.com/article/20093171?ref=naver\">원문 열기 ↗</a>\n\n7. <b>한화시스템, 美 필리조선소 지분 60% 매각…3251억원 유동성 확보</b>\n<a href=\"https://www.m-i.kr/news/articleView.html?idxno=1416232\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.investchosun.com/site/data/html_dir/2026/09/18/2026091880190.html\">추가 보도</a>\n\n8. <b>서울시, DMC 홍보관용지 재차 매각 공고…이번엔 새 주인 찾을까</b>\n<a href=\"https://www.yna.co.kr/view/AKR20260918116900004?input=1195m\">원문 열기 ↗</a>\n\n9. <b>40억달러 올스프링 매각 검토…자산운용 M&amp;A 기록적 규모</b>\n<a href=\"https://www.tokenpost.kr/news/general/410471\">원문 열기 ↗</a>\n\n10. <b>'애플 인수설' 프리즘ML, 270억 매개변수 모델 5.9GB로 압축</b>\n<a href=\"https://www.aitimes.com/news/articleView.html?idxno=215479\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>케이엠에프, 코스닥 상장예비심사 승인</b>\n<a href=\"https://www.newsis.com/view/NISX20260918_0003795145\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.biotimes.co.kr/news/articleView.html?idxno=34584\">추가 보도</a>\n\n2. <b>위얼라이브 시리즈 A 투자 유치</b>\n<a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=866508\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.venturesquare.net/1114983/\">추가 보도</a>\n\n3. <b>치과에서 '석션' 해주는 AI로봇…덴탈로보틱스, 시드투자 유치</b>\n<a href=\"https://www.mt.co.kr/future/2026/09/18/2026091815044963489\">원문 열기 ↗</a>\n\n4. <b>한국거래소, KB·한국투자 스팩 2종 상장 승인</b>\n<a href=\"https://www.pinpointnews.co.kr/news/articleView.html?idxno=488619\">원문 열기 ↗</a>\n\n<b>[지배구조·승계·제도]</b>\n1. <b>[금감원, 금융지주 승계 수술] 이찬진 경고 지배구조 개편 가속…23일 회...</b>\n<a href=\"https://www.g-enews.com/view.php?ud=202609181411532252e30fcb1ba8_1\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>코퍼스코리아 - 타법인주식및출자증권취득결정</b>\n- 관련 회사: 에피소드미디어\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260918900686\">원문 열기 ↗</a>\n\n2. <b>국일제지 - 주요사항보고서(회사합병결정)</b>\n- 관련 회사: 에스엠국일, 한덕철광산업\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260918000371\">원문 열기 ↗</a>\n\n3. <b>앱튼 - [기재정정]타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260918900458\">원문 열기 ↗</a>\n\n4. <b>CG인바이츠 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260918900386\">원문 열기 ↗</a>\n\n5. <b>영덕풍력발전 - 영업양도결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260918000103\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
