@@ -1,0 +1,178 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-09-22:35665519058",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-09-22",
+  "generated_at": "2026-09-21T23:13:14.074077+00:00",
+  "sent_at": "2026-09-21T23:14:21+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "35665519058",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "a40f9eb6c42ab76ea08c6de33a2752e5c4e0e759",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/35665519058"
+  },
+  "artifact": {
+    "name": "ma-briefing-35665519058",
+    "telegram_path": "2026-09-22/telegram.txt",
+    "briefing_json_path": "2026-09-22/briefing.json"
+  },
+  "source_message": {
+    "sha256": "9e94c70b4d8afe519d3b6f19bb31ca9c2961a22ddbe78f4e4820a385e9f1acda",
+    "utf8_bytes": 5960,
+    "visible_utf16_length": 1468
+  },
+  "briefing": {
+    "card_count": 25,
+    "event_ids": [
+      "event:ownership-transfer:dl그룹",
+      "event:ownership-transfer:에어프레미아도",
+      "event:ownership-transfer:중앙일보",
+      "event:ownership-transfer:가비아",
+      "event:ownership-transfer:대산그린에너지",
+      "event:ownership-transfer:화성코스메틱",
+      "event:deal:에스엠국일|한덕철광산업|merger",
+      "event:ownership-transfer:석달새",
+      "event:deal:kt|나스미디어|acquisition",
+      "event:ownership-transfer:상상인저축kbi",
+      "event:ownership-transfer:상상인저축은행kbi",
+      "event:deal:아시아경제|올인이룸|acquisition",
+      "event:deal:스모트로닉|아이엘모빌리티|acquisition",
+      "event:deal:유진기업|지구레미콘|merger",
+      "event:deal:아이엘|아이엘모빌리티대한민국|acquisition",
+      "event:article:abe1fb14219838d4befe052e",
+      "event:article:d9dff0643356a73e8c20d509",
+      "event:deal:lg생활건강|넘어|strategic-stake",
+      "event:funding:케이바이오게이트웨이:round:seed",
+      "event:funding:옥스머티리얼즈:round:series-a",
+      "event:article:fde1d76f64c923d4b74663d0",
+      "event:article:ea8649d502bec5b3294af5e4",
+      "event:capital-market:엠아이티:ipo",
+      "event:article:f5bbda28ce6d9dd709c71ef4",
+      "event:governance-analysis:sk이터닉스:2026-09-21"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:dl그룹": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:에어프레미아도": [
+        "party:vig파트너스"
+      ],
+      "event:ownership-transfer:중앙일보": [
+        "party:ok금융",
+        "party:글로벌세아",
+        "status:observed"
+      ],
+      "event:ownership-transfer:가비아": [
+        "party:맥쿼리자산운용",
+        "status:failed",
+        "status:take-private",
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:대산그린에너지": [
+        "price:1000억원",
+        "status:failed"
+      ],
+      "event:ownership-transfer:화성코스메틱": [
+        "party:나우코스",
+        "stage:confirmed",
+        "status:contract",
+        "status:observed"
+      ],
+      "event:deal:에스엠국일|한덕철광산업|merger": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:석달새": [
+        "party:mbk파트너스"
+      ],
+      "event:deal:kt|나스미디어|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:상상인저축kbi": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:상상인저축은행kbi": [
+        "status:process-delayed"
+      ],
+      "event:deal:아시아경제|올인이룸|acquisition": [
+        "control:control_transfer",
+        "filing:share-transfer-contract",
+        "party:아시아경제",
+        "party:키스톤프라이빗에쿼티",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:스모트로닉|아이엘모빌리티|acquisition": [
+        "filing:share-disposal",
+        "party:스모트로닉",
+        "party:아이엘모빌리티"
+      ],
+      "event:deal:유진기업|지구레미콘|merger": [
+        "filing:merger-decision",
+        "party:유진기업",
+        "party:지구레미콘",
+        "party:천안기업"
+      ],
+      "event:deal:아이엘|아이엘모빌리티대한민국|acquisition": [
+        "filing:share-acquisition",
+        "party:아이엘"
+      ],
+      "event:article:abe1fb14219838d4befe052e": [
+        "filing:share-acquisition",
+        "party:상상스테이"
+      ],
+      "event:article:d9dff0643356a73e8c20d509": [
+        "status:observed"
+      ],
+      "event:deal:lg생활건강|넘어|strategic-stake": [
+        "status:observed"
+      ],
+      "event:funding:케이바이오게이트웨이:round:seed": [
+        "amount:krw:12억",
+        "round:seed"
+      ],
+      "event:funding:옥스머티리얼즈:round:series-a": [
+        "round:series-a",
+        "status:observed"
+      ],
+      "event:article:fde1d76f64c923d4b74663d0": [
+        "status:ipo-approved"
+      ],
+      "event:article:ea8649d502bec5b3294af5e4": [
+        "status:ipo-applied",
+        "status:ipo-listed"
+      ],
+      "event:capital-market:엠아이티:ipo": [
+        "status:ipo-applied"
+      ],
+      "event:article:f5bbda28ce6d9dd709c71ef4": [
+        "status:observed"
+      ],
+      "event:governance-analysis:sk이터닉스:2026-09-21": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 170,
+        "telegram_sent_at": "2026-09-21T23:14:21+00:00",
+        "sha256": "9e94c70b4d8afe519d3b6f19bb31ca9c2961a22ddbe78f4e4820a385e9f1acda",
+        "utf8_bytes": 5960,
+        "visible_utf16_length": 1468,
+        "text": "M&amp;A 브리핑 · 2026.09.22 08:10 기준\n\n<b>[M&amp;A·기업재편]</b>\n1. <b>DL그룹, 'D타워 효제' 매각 착수 \"사업계획 연장선\"</b>\n<a href=\"https://www.fetv.co.kr/news/articleView.html?idxno=310597\">원문 열기 ↗</a>\n\n2. <b>VIG파트너스, 이스타항공 이어 에어프레미아도 인수 추진 … 상조업체 4곳 인수 후 '통매각' 재연하나</b>\n<a href=\"https://biz.newdaily.co.kr/site/data/html/2026/09/21/2026092100108.html\">원문 열기 ↗</a>\n\n3. <b>중앙일보, 인수전 흥행…6곳 인수의향서 제출</b>\n- 관련 회사: 글로벌세아, OK금융\n<a href=\"https://www.etnews.com/20260921000438\">원문 열기 ↗</a>\n- 유사 보도 5건 | <a href=\"https://biz.chosun.com/stock/stock_general/2026/09/21/ZFSNHAGPENCKTKRU7Z5JYLGAPM/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">추가 보도</a>\n\n4. <b>자진 상폐 위한 공개매수 무산… 가비아의 앞날은</b>\n- 관련 회사: 맥쿼리자산운용\n<a href=\"https://www.sisaweek.com/news/articleView.html?idxno=238008\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.epnc.co.kr/news/articleView.html?idxno=407175\">추가 보도</a>\n\n5. <b>한화에너지, '1000억 기대' 대산그린에너지 매각 사실상 무산</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202609211216314040102347\">원문 열기 ↗</a>\n\n6. <b>맥쿼리, 화성코스메틱 인수 본계약</b>\n- 관련 회사: 나우코스\n<a href=\"https://biz.heraldcorp.com/article/10880429?ref=naver\">원문 열기 ↗</a>\n- 중요 후속: <a href=\"https://www.hankyung.com/article/202609206474r\">맥쿼리, 'K뷰티' 화성코스메틱·나우코스 인수 본계약 체결</a>\n- 유사 보도 1건 | <a href=\"https://biz.chosun.com/stock/stock_general/2026/09/21/MHNGM3V6WJBWVIUSTZW4U2QAQA/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">추가 보도</a>\n\n7. <b>에스엠국일, 한덕철광산업 흡수합병 결정…사업 다각화 속도</b>\n<a href=\"https://www.newsis.com/view/NISX20260921_0003798169\">원문 열기 ↗</a>\n\n8. <b>MBK파트너스, 일본서 석달새 3.8조원대 인수전 참여</b>\n<a href=\"https://www.mt.co.kr/stock/2026/09/21/2026092113465893241\">원문 열기 ↗</a>\n\n9. <b>KT, 나스미디어 지분 43% 매각 추진…경영권 프리미엄은 누구 몫?</b>\n<a href=\"https://www.newsworker.co.kr/news/articleView.html?idxno=505483\">원문 열기 ↗</a>\n\n10. <b>상상인저축-KBI, 매각 협상 장기화…'거래조건' 다시 맞춘다</b>\n<a href=\"https://www.fetv.co.kr/news/articleView.html?idxno=310611\">원문 열기 ↗</a>\n\n11. <b>상상인저축은행-KBI 매각 협상 '연장전'…10월12일까지 재협의</b>\n<a href=\"https://www.ebn.co.kr/news/articleView.html?idxno=1725139\">원문 열기 ↗</a>\n\n<b>[지분투자]</b>\n1. <b>프런티어PE, 반도체 장비사 아센디아 소수지분 투자 추진</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202609211359356160102349\">원문 열기 ↗</a>\n\n2. <b>LG생건 놓친 토리든, 구다이 품으로?…소수지분 넘어 인수설 '솔솔'</b>\n<a href=\"https://news.tf.co.kr/read/economy/2368241.htm\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>'그린바이오 소재' 케이바이오게이트웨이, 12억원 규모 시드투자 유치</b>\n<a href=\"https://www.etnews.com/20260921000445\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.mt.co.kr/future/2026/09/22/2026092109292998451\">추가 보도</a>\n\n2. <b>옥스머티리얼즈, SABA서 투자 유치</b>\n- 시리즈 A\n<a href=\"https://www.hankyung.com/article/2026092189471\">원문 열기 ↗</a>\n\n3. <b>제논·옵토닉스, 코스닥 상장예비심사 승인</b>\n<a href=\"https://www.fnnews.com/news/202609211806414654\">원문 열기 ↗</a>\n\n4. <b>반도체 검사 장비 전문 엠아이티, 코스닥 입성 시동…상장예비심사 청구</b>\n<a href=\"https://www.widedaily.com/news/articleView.html?idxno=301311\">원문 열기 ↗</a>\n\n5. <b>엠아이티, 코스닥 상장예비심사 청구…IPO 본격화</b>\n<a href=\"https://www.mt.co.kr/future/2026/09/21/2026092111005783188\">원문 열기 ↗</a>\n- 유사 보도 3건 | <a href=\"https://www.thelec.kr/news/articleView.html?idxno=62581\">추가 보도</a>\n\n6. <b>스팩 합병 상장 '뚝'… 3년 내 짝 못 찾고 줄줄이 상폐</b>\n<a href=\"http://www.the-biz.co.kr/news/articleView.html?idxno=728183\">원문 열기 ↗</a>\n\n<b>[지배구조·승계·제도]</b>\n1. <b>[SK 인사 시그널]⑤ 디스커버리 계열분리·경영승계…최창원에 남은 과제</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=674109\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>아시아경제 - 최대주주변경을수반하는주식양수도계약체결</b>\n- 관련 회사: 키스톤프라이빗에쿼티\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260921900571\">원문 열기 ↗</a>\n\n2. <b>스모트로닉 - [기재정정]타법인주식및출자증권처분결정</b>\n- 관련 회사: 아이엘모빌리티\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260921900420\">원문 열기 ↗</a>\n\n3. <b>유진기업 - 주요사항보고서(회사합병결정)</b>\n- 관련 회사: 지구레미콘, 천안기업\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260921000298\">원문 열기 ↗</a>\n- 관련 공시 2건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260921000344\">공시: 합병 결정</a> · <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260921000350\">공시: 합병 결정</a>\n\n4. <b>아이엘 - [기재정정]타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260921900215\">원문 열기 ↗</a>\n\n5. <b>상상스테이 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260921000342\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
