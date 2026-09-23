@@ -1,0 +1,182 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-09-24:35931376722",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-09-24",
+  "generated_at": "2026-09-23T23:13:25.344679+00:00",
+  "sent_at": "2026-09-23T23:14:43+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "35931376722",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "e8cdc831ae5444338eb60ba14e345ac26b69822a",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/35931376722"
+  },
+  "artifact": {
+    "name": "ma-briefing-35931376722",
+    "telegram_path": "2026-09-24/telegram.txt",
+    "briefing_json_path": "2026-09-24/briefing.json"
+  },
+  "source_message": {
+    "sha256": "48a0fae26058de245b223c677efd787502ce01f999d5e7ce294975d83557470b",
+    "utf8_bytes": 6003,
+    "visible_utf16_length": 1545
+  },
+  "briefing": {
+    "card_count": 25,
+    "event_ids": [
+      "event:deal:구미현외5인|씨싸이트|acquisition",
+      "event:ownership-transfer:ey한영",
+      "event:article:050d14b98c74f225b6b1542c",
+      "event:article:88192538dc6c86c425d005a3",
+      "event:deal:세아fsi|핑거|acquisition",
+      "event:alias:우버딜리버리히어로|acquisition",
+      "event:ownership-transfer:pe",
+      "event:ownership-transfer:이리듐",
+      "event:ownership-transfer:임원",
+      "event:ownership-transfer:잭니클라우스gc",
+      "event:ownership-transfer:pef",
+      "event:deal:동부엔텍|엠케이전자|acquisition",
+      "event:deal:삼영무역|에스와이티에탄올|merger",
+      "event:deal:이재영외3인|케이쓰리아이|acquisition",
+      "event:deal:ptbnsi인도네시아|에코프로|acquisition",
+      "event:article:ca668cd80752a6ed7abc1ad9",
+      "event:funding:개발:round:series-a",
+      "event:funding:겨냥:round:pre-a",
+      "event:article:ad486cec9632d13f115acc13",
+      "event:funding:에티포스:round:series-c",
+      "event:funding:경콘진",
+      "event:capital-market:한국투자증권:ipo",
+      "event:article:e3a0914f8abfc951908a1bf1",
+      "event:funding:나노캠프",
+      "event:alias:자본시장법개정:의무공개매수|legal-reform"
+    ],
+    "delivered_event_facts": {
+      "event:deal:구미현외5인|씨싸이트|acquisition": [
+        "control:control_transfer",
+        "filing:share-transfer-contract",
+        "status:observed"
+      ],
+      "event:ownership-transfer:ey한영": [
+        "status:observed"
+      ],
+      "event:article:050d14b98c74f225b6b1542c": [
+        "status:observed"
+      ],
+      "event:article:88192538dc6c86c425d005a3": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:deal:세아fsi|핑거|acquisition": [
+        "price:1550억원"
+      ],
+      "event:alias:우버딜리버리히어로|acquisition": [
+        "party:모회사",
+        "party:택시",
+        "stage:confirmed",
+        "status:completed",
+        "status:observed",
+        "status:regulatory-review"
+      ],
+      "event:ownership-transfer:pe": [
+        "price:1.4조원"
+      ],
+      "event:ownership-transfer:이리듐": [
+        "party:로켓랩",
+        "price:19억달러"
+      ],
+      "event:ownership-transfer:임원": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:잭니클라우스gc": [
+        "party:포스코그룹",
+        "status:observed",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:pef": [
+        "price:1.4조원"
+      ],
+      "event:deal:동부엔텍|엠케이전자|acquisition": [
+        "filing:share-disposal",
+        "party:동부엔텍",
+        "party:엠케이전자"
+      ],
+      "event:deal:삼영무역|에스와이티에탄올|merger": [
+        "filing:deal-completion",
+        "party:삼영무역",
+        "party:에스와이티에탄올",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:deal:이재영외3인|케이쓰리아이|acquisition": [
+        "control:control_transfer",
+        "filing:share-transfer-contract",
+        "party:케이쓰리아이",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:ptbnsi인도네시아|에코프로|acquisition": [
+        "filing:share-acquisition",
+        "party:에코프로"
+      ],
+      "event:article:ca668cd80752a6ed7abc1ad9": [
+        "status:observed"
+      ],
+      "event:funding:개발:round:series-a": [
+        "amount:krw:50억",
+        "round:series-a"
+      ],
+      "event:funding:겨냥:round:pre-a": [
+        "amount:krw:30억",
+        "party:머리",
+        "round:pre-a"
+      ],
+      "event:article:ad486cec9632d13f115acc13": [
+        "party:시그나이트",
+        "party:아모레퍼시픽",
+        "round:pre-a"
+      ],
+      "event:funding:에티포스:round:series-c": [
+        "round:series-c",
+        "status:observed"
+      ],
+      "event:funding:경콘진": [
+        "status:observed"
+      ],
+      "event:capital-market:한국투자증권:ipo": [
+        "status:ipo-approved"
+      ],
+      "event:article:e3a0914f8abfc951908a1bf1": [
+        "status:observed"
+      ],
+      "event:funding:나노캠프": [
+        "status:observed"
+      ],
+      "event:alias:자본시장법개정:의무공개매수|legal-reform": [
+        "policy-status:committee-passed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 172,
+        "telegram_sent_at": "2026-09-23T23:14:43+00:00",
+        "sha256": "48a0fae26058de245b223c677efd787502ce01f999d5e7ce294975d83557470b",
+        "utf8_bytes": 6003,
+        "visible_utf16_length": 1545,
+        "text": "M&amp;A 브리핑 · 2026.09.24 08:10 기준\n\n<b>[M&amp;A·기업재편]</b>\n1. <b>씨싸이트, 구미현 외 5인과 최대주주 변경 주식양수도 계약</b>\n<a href=\"https://www.newsis.com/view/NISX20260923_0003802580\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260923900730\">공시: 최대주주 변경 계약</a>\n\n2. <b>중앙그룹 JTBC도 새 주인 찾기 속도… EY한영 매각 주관</b>\n<a href=\"https://biz.chosun.com/stock/stock_general/2026/09/23/PLL4OFUXRZF5PACZC4ARE6HYWE/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n\n3. <b>버거 M&amp;A 대전…맘스터치는 '수익성', 버거킹은 '팀홀튼'[마켓인]</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=04319766645583072&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a>\n\n4. <b>[코스닥 상장사 매물 분석] 벡트, 대주주 계약조건 양보 속 경영권...</b>\n<a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202609230055359890108665\">원문 열기 ↗</a>\n\n5. <b>핑거, 세아FSI·S&amp;G홀딩스 1550억원에 인수… 제조 피지컬 AI 본격화</b>\n<a href=\"https://www.mt.co.kr/stock/2026/09/23/2026092309523144151\">원문 열기 ↗</a>\n\n6. <b>배달의민족 새 주인 우버도 '원 플랫폼' 강조, 김범석 '장보기·쇼핑' 확...</b>\n- 거래 종결 | 관련 회사: 택시, 모회사\n<a href=\"https://www.businesspost.co.kr/BP?command=article_view&amp;num=447907\">원문 열기 ↗</a>\n- 중요 후속: <a href=\"https://www.jnilbo.com/news/articleView.html?idxno=90000068191\">\"우버, 배달의민족 품는다\"…공정위 심사 착수, 배달시장 판도 흔들까</a>\n- 유사 보도 7건 | <a href=\"https://www.asiaa.co.kr/news/articleView.html?idxno=263939\">추가 보도</a>\n\n7. <b>KIC, 1.4조원대 해외 PE 지분 매각 추진…PJT 자문사 선임</b>\n<a href=\"https://www.greened.kr/news/articleView.html?idxno=350713\">원문 열기 ↗</a>\n\n8. <b>로켓랩, 19억달러 ATM 완료…이리듐 인수 자금 확보</b>\n<a href=\"https://www.tokenpost.kr/news/breaking/412905\">원문 열기 ↗</a>\n\n9. <b>최대주주·임원 지분 매각 뒤 주가 폭락...5년간 300곳 넘어</b>\n<a href=\"https://www.econovill.com/news/articleView.html?idxno=751512\">원문 열기 ↗</a>\n\n10. <b>포스코, 잭니클라우스GC 매각 착수… 골프장 최고가 깰지 관심</b>\n- 우선협상대상자 선정 | 관련 회사: 포스코그룹\n<a href=\"https://www.donga.com/news/Economy/article/all/20260923/134729900/2\">원문 열기 ↗</a>\n- 유사 보도 10건 | <a href=\"https://www.seoul.co.kr/news/economy/industry/2026/09/23/20260923500304?wlog_tag3=naver\">추가 보도</a>\n\n11. <b>KIC, 1.4조 해외 PEF 지분 매각 추진…PJT 자문사 선임 [fn마켓워치]</b>\n<a href=\"https://www.fnnews.com/news/202609230842244465\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>아폴론, 비침습 연속혈당측정기 개발에 50억원 투자 유치…당뇨 환자 검증 나선다</b>\n- 시리즈 A\n<a href=\"http://digitalchosun.dizzo.com/site/data/html_dir/2026/09/23/2026092380061.html\">원문 열기 ↗</a>\n- 유사 보도 4건 | <a href=\"https://www.hitnews.co.kr/news/articleView.html?idxno=79369\">추가 보도</a>\n\n2. <b>마케마케, 프리A 30억 원 투자 유치</b>\n- 관련 회사: 머리\n<a href=\"https://www.mk.co.kr/article/12160073\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://platum.kr/archives/295135\">추가 보도</a>\n\n3. <b>물로 생기는 피부·모발 문제 푼 마케마케 …30억 프리A 투자유치</b>\n- 관련 회사: 시그나이트, 아모레퍼시픽\n<a href=\"https://www.mt.co.kr/future/2026/09/23/2026092313401841311\">원문 열기 ↗</a>\n\n4. <b>에티포스 투자 유치…투자 규모 확인 필요</b>\n- 시리즈 C\n<a href=\"https://www.mt.co.kr/future/2026/09/23/2026092311162212776\">원문 열기 ↗</a>\n\n5. <b>경기도·경콘진, 민관 협력 ‘G-VIP’로 콘텐츠 기업 투자유치 상반기 95억 결실</b>\n<a href=\"https://hbnpress.com/news/view/1065599622801392\">원문 열기 ↗</a>\n\n6. <b>한국투자증권, 옵토닉스 IPO 주관…코스닥 상장 예비심사 승인</b>\n<a href=\"http://www.press9.kr/news/articleView.html?idxno=83279\">원문 열기 ↗</a>\n\n7. <b>'상장 철회 1년반 만에'…엠아이티, 영업이익 4배 키워 재도전 [IPO 엑스레이]</b>\n<a href=\"https://www.etoday.co.kr/news/view/2628664\">원문 열기 ↗</a>\n\n8. <b>'고체 전해질 제조' 나노캠프, 100억대 투자유치 시동</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202609221730077280108940\">원문 열기 ↗</a>\n\n<b>[지배구조·승계·제도]</b>\n1. <b>국회 상임위 통과한 의무공개매수제도… M&amp;A 시장판도 흔드나?</b>\n<a href=\"https://www.segye.com/newsView/20260922517518?OutUrl=naver\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>엠케이전자 - [기재정정]타법인주식및출자증권처분결정</b>\n- 관련 회사: 동부엔텍\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260923900215\">원문 열기 ↗</a>\n\n2. <b>삼영무역 - 합병등종료보고서(합병)</b>\n- 거래 종결 | 관련 회사: 에스와이티에탄올\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260923000258\">원문 열기 ↗</a>\n\n3. <b>케이쓰리아이 - 최대주주변경을수반하는주식양수도계약체결</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260923900518\">원문 열기 ↗</a>\n\n4. <b>에코프로 - [기재정정]타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260923900362\">원문 열기 ↗</a>\n\n5. <b>에스케이키파운드리 - 주식교환ㆍ이전결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260923000546\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
