@@ -1,0 +1,73 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-09-25:36070518253",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-09-25",
+  "generated_at": "2026-09-24T23:11:27.670085+00:00",
+  "sent_at": "2026-09-24T23:11:39+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "36070518253",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "892753929d65d587d801b909809fe6ea178c20ad",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/36070518253"
+  },
+  "artifact": {
+    "name": "ma-briefing-36070518253",
+    "telegram_path": "2026-09-25/telegram.txt",
+    "briefing_json_path": "2026-09-25/briefing.json"
+  },
+  "source_message": {
+    "sha256": "4374ecd2d94d2b693688226506935e3ba34f2ec6230ea09668052bb9940f8121",
+    "utf8_bytes": 823,
+    "visible_utf16_length": 242
+  },
+  "briefing": {
+    "card_count": 4,
+    "event_ids": [
+      "event:alias:홈플러스매각|acquisition",
+      "event:deal:비즈링크|인터플렉스|acquisition",
+      "event:deal:물색설|온도파이낸스|acquisition",
+      "event:article:42f9330bcdc7d5105953bd9a"
+    ],
+    "delivered_event_facts": {
+      "event:alias:홈플러스매각|acquisition": [
+        "status:failed",
+        "status:observed"
+      ],
+      "event:deal:비즈링크|인터플렉스|acquisition": [
+        "price:1.151조원",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:deal:물색설|온도파이낸스|acquisition": [
+        "status:observed"
+      ],
+      "event:article:42f9330bcdc7d5105953bd9a": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 173,
+        "telegram_sent_at": "2026-09-24T23:11:39+00:00",
+        "sha256": "4374ecd2d94d2b693688226506935e3ba34f2ec6230ea09668052bb9940f8121",
+        "utf8_bytes": 823,
+        "visible_utf16_length": 242,
+        "text": "M&amp;A 브리핑 · 2026.09.25 08:10 기준\n\n<b>[M&amp;A·기업재편]</b>\n1. <b>“선량한 인수자 찾아 달라”…재매각 나선 홈플러스의 호소 [비즈360]</b>\n- 무산·철회\n<a href=\"https://biz.heraldcorp.com/article/10882785?ref=naver\">원문 열기 ↗</a>\n\n2. <b>비즈링크, 1조1510억원에 인터플렉스 인수 완료</b>\n<a href=\"https://www.tokenpost.kr/news/breaking/413182\">원문 열기 ↗</a>\n\n3. <b>온도파이낸스, 창업자 사망 뒤 인수자 물색설 강력 부인</b>\n<a href=\"https://www.tokenpost.kr/news/breaking/413774\">원문 열기 ↗</a>\n\n<b>[지배구조·승계·제도]</b>\n1. <b>상속세 주식으로 받았는데, 관리 못 해 930억 원 날렸다</b>\n<a href=\"https://imnews.imbc.com/replay/2026/nwdesk/article/6853978_37004.html\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
