@@ -1,0 +1,87 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-09-28:36357218087",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-09-28",
+  "generated_at": "2026-09-27T23:11:47.377732+00:00",
+  "sent_at": "2026-09-27T23:12:04+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "36357218087",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "faf00a76b593e55830094238241555c7ef12fee0",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/36357218087"
+  },
+  "artifact": {
+    "name": "ma-briefing-36357218087",
+    "telegram_path": "2026-09-28/telegram.txt",
+    "briefing_json_path": "2026-09-28/briefing.json"
+  },
+  "source_message": {
+    "sha256": "f2b306b8c26d1449a252e9d0c01b09290c77cf53122b4d5c0fb85f5cdf8ec90e",
+    "utf8_bytes": 1807,
+    "visible_utf16_length": 452
+  },
+  "briefing": {
+    "card_count": 7,
+    "event_ids": [
+      "event:ownership-transfer:한진칼",
+      "event:alias:홈플러스매각|acquisition",
+      "event:deal:코인글래스|코인마켓캡|acquisition",
+      "event:deal:노스캐피털|문페이|acquisition",
+      "event:alias:우버딜리버리히어로|acquisition",
+      "event:funding:아폴론:round:series-a",
+      "event:article:e631572e17a7f0468e6197d0"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:한진칼": [
+        "party:호반",
+        "status:tender-offer"
+      ],
+      "event:alias:홈플러스매각|acquisition": [
+        "party:jtbc",
+        "party:중앙일보",
+        "status:observed"
+      ],
+      "event:deal:코인글래스|코인마켓캡|acquisition": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:deal:노스캐피털|문페이|acquisition": [
+        "status:observed"
+      ],
+      "event:alias:우버딜리버리히어로|acquisition": [
+        "status:observed"
+      ],
+      "event:funding:아폴론:round:series-a": [
+        "amount:krw:50억",
+        "round:series-a"
+      ],
+      "event:article:e631572e17a7f0468e6197d0": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 174,
+        "telegram_sent_at": "2026-09-27T23:12:04+00:00",
+        "sha256": "f2b306b8c26d1449a252e9d0c01b09290c77cf53122b4d5c0fb85f5cdf8ec90e",
+        "utf8_bytes": 1807,
+        "visible_utf16_length": 452,
+        "text": "M&amp;A 브리핑 · 2026.09.28 08:10 기준\n\n<b>[M&amp;A·기업재편]</b>\n1. <b>[마켓인]호반, 조원태 지분 역전 초읽기…한진칼 공개매수 나설까</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=02250086645584056&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a>\n\n2. <b>고비 넘긴 홈플러스…새 주인 찾기는 첩첩산중[시그널INSIDE]</b>\n- 관련 회사: 중앙일보, JTBC\n<a href=\"https://www.sedaily.com/article/20094722?ref=naver\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202609271002571640108595\">추가 보도</a>\n\n3. <b>코인마켓캡, 파생상품 데이터 코인글래스 인수 완료</b>\n<a href=\"https://www.tokenpost.kr/news/breaking/414109\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.digitaltoday.co.kr/news/articleView.html?idxno=703004\">추가 보도</a>\n\n4. <b>문페이, 노스 캐피털 인수 계약…토큰화 증권 확대</b>\n<a href=\"https://www.tokenpost.kr/news/breaking/413963\">원문 열기 ↗</a>\n\n5. <b>우버, 배민 인수 시동…우버 vs 쿠팡 ‘거인들의 맞대결’ 실현되나</b>\n<a href=\"https://www.ekn.kr/web/view.php?key=20260928021399133\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>아폴론, 시리즈A 50억 투자유치..\"비침습 CGM 개발\"</b>\n<a href=\"https://www.biospectator.com/view/news_view.php?varAtcId=29905\">원문 열기 ↗</a>\n\n<b>[지배구조·승계·제도]</b>\n1. <b>“상속세로 받은 주식, 10년간 929억 손실 처리”...캠코 물납증권 처분 도마</b>\n<a href=\"https://www.thepublic.kr/news/articleView.html?idxno=320094\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
