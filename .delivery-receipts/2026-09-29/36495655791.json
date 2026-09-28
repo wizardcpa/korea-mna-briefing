@@ -1,0 +1,199 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-09-29:36495655791",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-09-29",
+  "generated_at": "2026-09-28T23:12:33.600794+00:00",
+  "sent_at": "2026-09-28T23:13:25+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "36495655791",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "07b04b3b94d6de6463af986ce5e9008604350a89",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/36495655791"
+  },
+  "artifact": {
+    "name": "ma-briefing-36495655791",
+    "telegram_path": "2026-09-29/telegram.txt",
+    "briefing_json_path": "2026-09-29/briefing.json"
+  },
+  "source_message": {
+    "sha256": "829090cef059d96b049c3882f862875739f737d702febab653925b1ad1ce23e3",
+    "utf8_bytes": 6409,
+    "visible_utf16_length": 1599
+  },
+  "briefing": {
+    "card_count": 30,
+    "event_ids": [
+      "event:deal:민팃|티앤케이pe|acquisition",
+      "event:ownership-transfer:메디굿파트너스",
+      "event:ownership-transfer:메타보라",
+      "event:ownership-transfer:하나펀드서비스",
+      "event:ownership-transfer:hmm",
+      "event:deal:kai|노조|acquisition",
+      "event:deal:bstr|spac|merger",
+      "event:deal:골드필즈|노던스타|acquisition",
+      "event:deal:세무조사|우아한형제들|acquisition",
+      "event:ownership-transfer:ok금융",
+      "event:deal:비투엔|앤씨앤|acquisition",
+      "event:deal:isc|iscvinamanufacturingcompany|acquisition",
+      "event:deal:탑선|티에스에너지9호|acquisition",
+      "event:deal:탑선|함구미태양광|acquisition",
+      "event:deal:kx|엠앤씨넷미디어|merger",
+      "event:deal:디지아이|양도주식|acquisition",
+      "event:deal:구미현외5인|씨싸이트|acquisition",
+      "event:deal:predisurgesas프랑스|엠아이텍|acquisition",
+      "event:article:7a17b41b483e9e18c7311396",
+      "event:article:c7552c7298e201b62aad77eb",
+      "event:funding:스페클립스:round:pre-ipo",
+      "event:article:16bb3fe3f4407fcc7eb1b664",
+      "event:article:1cfbb122317774af0a64d637",
+      "event:funding:리옵스:round:series-a",
+      "event:funding:넥스세라는:round:series-b",
+      "event:article:f6335cbb49c68fc9f0a8f13a",
+      "event:article:b551ac5fe1fef7b95851b23b",
+      "event:article:5863a1732b896b9e751bda83",
+      "event:capital-market:넥스아이:ipo",
+      "event:funding:상장"
+    ],
+    "delivered_event_facts": {
+      "event:deal:민팃|티앤케이pe|acquisition": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:ownership-transfer:메디굿파트너스": [
+        "party:현대그린푸드",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:메타보라": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:하나펀드서비스": [
+        "party:내부통제",
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:hmm": [
+        "status:observed"
+      ],
+      "event:deal:kai|노조|acquisition": [
+        "status:observed"
+      ],
+      "event:deal:bstr|spac|merger": [
+        "status:observed"
+      ],
+      "event:deal:골드필즈|노던스타|acquisition": [
+        "price:37조원"
+      ],
+      "event:deal:세무조사|우아한형제들|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:ok금융": [
+        "status:observed"
+      ],
+      "event:deal:비투엔|앤씨앤|acquisition": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:deal:isc|iscvinamanufacturingcompany|acquisition": [
+        "filing:share-acquisition",
+        "party:isc"
+      ],
+      "event:deal:탑선|티에스에너지9호|acquisition": [
+        "filing:share-acquisition",
+        "party:탑선",
+        "party:티에스에너지9호"
+      ],
+      "event:deal:탑선|함구미태양광|acquisition": [
+        "filing:share-acquisition",
+        "party:탑선",
+        "party:함구미태양광"
+      ],
+      "event:deal:kx|엠앤씨넷미디어|merger": [
+        "filing:deal-completion",
+        "party:kx",
+        "party:엠앤씨넷미디어",
+        "party:케이엑스이노베이션",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:deal:디지아이|양도주식|acquisition": [
+        "filing:share-acquisition",
+        "party:디지아이"
+      ],
+      "event:deal:구미현외5인|씨싸이트|acquisition": [
+        "control:control_transfer",
+        "filing:share-transfer-contract",
+        "party:씨싸이트",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:predisurgesas프랑스|엠아이텍|acquisition": [
+        "filing:share-acquisition",
+        "party:엠아이텍"
+      ],
+      "event:article:7a17b41b483e9e18c7311396": [
+        "status:regulatory-approved"
+      ],
+      "event:article:c7552c7298e201b62aad77eb": [
+        "status:observed"
+      ],
+      "event:funding:스페클립스:round:pre-ipo": [
+        "round:pre-ipo"
+      ],
+      "event:article:16bb3fe3f4407fcc7eb1b664": [
+        "status:ipo-applied"
+      ],
+      "event:article:1cfbb122317774af0a64d637": [
+        "price:183억원",
+        "round:series-b"
+      ],
+      "event:funding:리옵스:round:series-a": [
+        "amount:krw:40억",
+        "round:series-a"
+      ],
+      "event:funding:넥스세라는:round:series-b": [
+        "amount:krw:220억",
+        "round:series-b"
+      ],
+      "event:article:f6335cbb49c68fc9f0a8f13a": [
+        "status:ipo-approved"
+      ],
+      "event:article:b551ac5fe1fef7b95851b23b": [
+        "round:seed",
+        "status:observed"
+      ],
+      "event:article:5863a1732b896b9e751bda83": [
+        "round:seed"
+      ],
+      "event:capital-market:넥스아이:ipo": [
+        "status:ipo-registration-filed"
+      ],
+      "event:funding:상장": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 175,
+        "telegram_sent_at": "2026-09-28T23:13:25+00:00",
+        "sha256": "829090cef059d96b049c3882f862875739f737d702febab653925b1ad1ce23e3",
+        "utf8_bytes": 6409,
+        "visible_utf16_length": 1599,
+        "text": "M&amp;A 브리핑 · 2026.09.29 08:10 기준\n\n<b>[M&amp;A·기업재편]</b>\n1. <b>티앤케이PE, 민팃 인수 완료…에코맥스와 협업 나서나</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202609281400298040103095\">원문 열기 ↗</a>\n\n2. <b>현대그린푸드, 아산재단 '메디굿파트너스' 인수 우선협상자 선정</b>\n- 우선협상대상자 선정\n<a href=\"https://www.bosa.co.kr/news/articleView.html?idxno=3012844\">원문 열기 ↗</a>\n\n3. <b>카카오게임즈, 메타보라 웹3 게임 사업 매각 추진…협상 '막바지...</b>\n<a href=\"http://www.inews24.com/view/2009478\">원문 열기 ↗</a>\n\n4. <b>하나펀드서비스, 공무원연금기금 일반사무관리사 우선협상대상자 선정</b>\n- 관련 회사: 내부통제\n<a href=\"https://www.siminilbo.co.kr/news/newsview.php?ncode=1160289459864752\">원문 열기 ↗</a>\n- 유사 보도 12건 | <a href=\"https://daily.hankooki.com/news/articleView.html?idxno=1410119\">추가 보도</a>\n\n5. <b>HMM 연내 매각 물건너가자…2차 자사주 매입 부상 [시그널]</b>\n<a href=\"https://www.sedaily.com/article/20095636?ref=naver\">원문 열기 ↗</a>\n\n6. <b>한화의 KAI 인수, 험난할 듯…노조, 강력한 반대 투쟁 나서</b>\n<a href=\"http://www.nongaek.com/news/articleView.html?idxno=96933\">원문 열기 ↗</a>\n\n7. <b>BSTR·CEPO, SPAC 합병 계약 종료…비상장 유지</b>\n<a href=\"https://www.tokenpost.kr/news/breaking/415384\">원문 열기 ↗</a>\n\n8. <b>호주 금광업체 노던스타, 골드필즈의 37조원 인수제안 거절</b>\n<a href=\"https://www.yna.co.kr/view/AKR20260928110700009?input=1195m\">원문 열기 ↗</a>\n\n9. <b>매각 시동 건 배민…세무조사·공정위 제재 등으로 '8조 몸값' 흔들리나</b>\n<a href=\"https://it.chosun.com/news/articleView.html?idxno=2023092170944\">원문 열기 ↗</a>\n\n10. <b>[OK금융 M&amp;A] 번번이 인수 문턱서 '스톱'…이번엔 중앙일보 품을까</b>\n<a href=\"https://www.newstopkorea.com/news/articleView.html?idxno=47872\">원문 열기 ↗</a>\n\n11. <b>비투엔, 앤씨앤 경영권 인수…차량용 영상·반도체로 사업 확장</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=674568\">원문 열기 ↗</a>\n\n<b>[지분투자]</b>\n1. <b>웨스팅하우스 지분 투자, ‘EU 경쟁법’ 위반 소지 변수로</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=01626886645585040&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>스페클립스, 150억 프리IPO 투자 유치…기업가치 1800억원</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=02502646645584712&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a>\n\n2. <b>에이스엔지니어링 등 벤처기업 4곳, 코스닥 상장예비심사 신청</b>\n<a href=\"https://www.yna.co.kr/view/AKR20260928149600008?input=1195m\">원문 열기 ↗</a>\n\n3. <b>183억원 시리즈B 투자 유치 히츠, ‘AI 과학자’ 상용화 속도… 올해 11월 출시</b>\n<a href=\"https://biz.chosun.com/science-chosun/science/2026/09/28/T4LHBGAU7NEM7AYAEJXEJARELU/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n\n4. <b>리옵스, 시리즈A 1차 40억원 투자유치… \"조선소 3D 공간 인프라 구축\"</b>\n<a href=\"https://www.mt.co.kr/future/2026/09/29/2026092813205127550\">원문 열기 ↗</a>\n\n5. <b>넥스세라, 220억원 투자 유치…‘주사 대신 안약’ 황반변성 치료제 개...</b>\n- 시리즈 B\n<a href=\"https://www.mk.co.kr/article/12162480\">원문 열기 ↗</a>\n\n6. <b>솔리스·럭스코·셀트릭스, 스팩 합병 상장예심 통과</b>\n<a href=\"https://www.koreareport.co.kr/news/articleView.html?idxno=53267\">원문 열기 ↗</a>\n\n7. <b>\"AI칩 바뀌어도 문제없다\" 바이스트라타, 서울대기술지주 투자유치</b>\n- 시드\n<a href=\"https://www.mt.co.kr/future/2026/09/28/2026092809535995816\">원문 열기 ↗</a>\n\n8. <b>엔드게임벤처스, 시드 투자 이어 뷰티 브랜드 '베이시아' 론칭</b>\n<a href=\"https://www.gpkorea.com/news/articleView.html?idxno=147081\">원문 열기 ↗</a>\n\n9. <b>넥스아이, 증권신고서 제출…코스닥 상장 절차 돌입</b>\n<a href=\"https://www.hitnews.co.kr/news/articleView.html?idxno=79458\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.medigatenews.com/news/2230777206\">추가 보도</a>\n\n10. <b>낸드 플래시 호황에 불 붙은 투자유치…韓中日 상장·증설 '총력전'</b>\n<a href=\"https://www.newsis.com/view/NISX20260928_0003804961\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>ISC - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260928900382\">원문 열기 ↗</a>\n\n2. <b>탑선 - 타법인주식및출자증권취득결정</b>\n- 관련 회사: 티에스에너지9호\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260928600824\">원문 열기 ↗</a>\n\n3. <b>탑선 - 타법인주식및출자증권취득결정</b>\n- 관련 회사: 함구미태양광\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260928600712\">원문 열기 ↗</a>\n\n4. <b>KX - 합병등종료보고서(합병)</b>\n- 거래 종결 | 관련 회사: 엠앤씨넷미디어, 케이엑스이노베이션\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260928000317\">원문 열기 ↗</a>\n\n5. <b>디지아이 - 주요사항보고서(타법인주식및출자증권양수결정)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260928000226\">원문 열기 ↗</a>\n\n6. <b>씨싸이트 - [기재정정]최대주주변경을수반하는주식양수도계약체결</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260928900330\">원문 열기 ↗</a>\n\n7. <b>엠아이텍 - [기재정정]타법인주식및출자증권취득결정(자율공시)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260928900118\">원문 열기 ↗</a>\n\n8. <b>휴비츠 - 기타경영사항(자율공시) (소규모합병 승인 이사회 결의(주주총회 갈음) 결과보고)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260928900257\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
