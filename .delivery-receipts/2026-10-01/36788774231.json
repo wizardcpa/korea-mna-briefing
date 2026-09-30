@@ -1,0 +1,258 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-10-01:36788774231",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-10-01",
+  "generated_at": "2026-09-30T23:15:40.509812+00:00",
+  "sent_at": "2026-09-30T23:16:47+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "36788774231",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "3315217de4f7ec05623b637e9a9b80dcb834177a",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/36788774231"
+  },
+  "artifact": {
+    "name": "ma-briefing-36788774231",
+    "telegram_path": "2026-10-01/telegram.txt",
+    "briefing_json_path": "2026-10-01/briefing.json"
+  },
+  "source_message": {
+    "sha256": "47aed2890b1e1e8945bfa7b6b39c8b1cb516b22ad532e0832598deb04397928c",
+    "utf8_bytes": 9317,
+    "visible_utf16_length": 2255
+  },
+  "briefing": {
+    "card_count": 39,
+    "event_ids": [
+      "event:deal:애큐온캐피탈|한화생명|acquisition",
+      "event:alias:롯데렌탈tpg|acquisition",
+      "event:ownership-transfer:참존",
+      "event:alias:예별손보매각|acquisition",
+      "event:deal:카스카디아cc|한국투자금융지주|acquisition",
+      "event:ownership-transfer:동원홈푸드",
+      "event:article:494d71c1667b447c8a35afbf",
+      "event:ownership-transfer:유비즈솔루션",
+      "event:deal:램프|현대모비스|acquisition",
+      "event:ownership-transfer:현대모비스op모빌리티와램프사업",
+      "event:ownership-transfer:현대모비스램프사업부",
+      "event:ownership-transfer:핀셋",
+      "event:ownership-transfer:xbox",
+      "event:deal:끌었던|아리바이오|failed-deal",
+      "event:deal:법원|워너브러더스|acquisition",
+      "event:deal:아스타|에스디바이오센서|acquisition",
+      "event:deal:오르비텍|파인테크닉스|acquisition",
+      "event:deal:에스케이플라즈마|티움바이오|acquisition",
+      "event:deal:엑스페릭스|위드윈투자조합80호|acquisition",
+      "event:deal:디에스케이|시너지이노베이션외2인|acquisition",
+      "event:deal:globalshremetalgshm|ls에코에너지|acquisition",
+      "event:deal:sbs|에스비에스에이아이케이콘텐츠허브프로젝트위탁관리부동산투자회사가칭|acquisition",
+      "event:deal:vinadnccoltd가칭베트남|파인디앤씨|acquisition",
+      "event:article:f8e7520fead3dcc5607713ee",
+      "event:article:e265d4a1d2ea98b2cb28476e",
+      "event:article:cc92ac431be807cba4fe406d",
+      "event:article:8363c55cbbee313f9c8a30ba",
+      "event:article:39a1993a213055920d2d5c9a",
+      "event:article:6dc24a67bb8ac3d62105c973",
+      "event:funding:동원:amount:krw:40억",
+      "event:article:f38880ac91f5c7f1347f2d51",
+      "event:funding:에스이노베:round:pre-a",
+      "event:article:36b8f94e0578b04a9de4bf21",
+      "event:funding:에스이노베이션스:round:pre-a",
+      "event:capital-market:셀트릭스:ipo",
+      "event:article:61a7cca7d3e6c6312964b2c5",
+      "event:article:a17b8218e7e9bc77dd63521f",
+      "event:article:ac39b946e44168a60e57490c",
+      "event:governance-analysis:코리아디앤아이에:2026-09-30"
+    ],
+    "delivered_event_facts": {
+      "event:deal:애큐온캐피탈|한화생명|acquisition": [
+        "filing:share-acquisition",
+        "stage:confirmed",
+        "status:contract",
+        "status:observed"
+      ],
+      "event:alias:롯데렌탈tpg|acquisition": [
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:참존": [
+        "party:동원그룹"
+      ],
+      "event:alias:예별손보매각|acquisition": [
+        "status:observed"
+      ],
+      "event:deal:카스카디아cc|한국투자금융지주|acquisition": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:ownership-transfer:동원홈푸드": [
+        "status:observed"
+      ],
+      "event:article:494d71c1667b447c8a35afbf": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:유비즈솔루션": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:deal:램프|현대모비스|acquisition": [
+        "price:2조원"
+      ],
+      "event:ownership-transfer:현대모비스op모빌리티와램프사업": [
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:ownership-transfer:현대모비스램프사업부": [
+        "control:business_transfer",
+        "price:6000억원",
+        "status:observed"
+      ],
+      "event:ownership-transfer:핀셋": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:xbox": [
+        "party:xbox매각설부인한샤르마",
+        "stage:ongoing",
+        "status:denied"
+      ],
+      "event:deal:끌었던|아리바이오|failed-deal": [
+        "status:failed"
+      ],
+      "event:deal:법원|워너브러더스|acquisition": [],
+      "event:deal:아스타|에스디바이오센서|acquisition": [
+        "control:control_transfer",
+        "filing:share-transfer-contract",
+        "party:아스타",
+        "party:에스디바이오센서",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:오르비텍|파인테크닉스|acquisition": [
+        "control:control_transfer",
+        "filing:share-disposal",
+        "filing:share-transfer-contract",
+        "party:성진홀딩스",
+        "party:파인테크닉스",
+        "stage:confirmed",
+        "status:contract",
+        "status:observed"
+      ],
+      "event:deal:에스케이플라즈마|티움바이오|acquisition": [
+        "filing:share-disposal",
+        "party:에스케이플라즈마",
+        "party:티움바이오"
+      ],
+      "event:deal:엑스페릭스|위드윈투자조합80호|acquisition": [
+        "filing:share-disposal",
+        "party:엑스페릭스",
+        "party:위드윈투자조합80호"
+      ],
+      "event:deal:디에스케이|시너지이노베이션외2인|acquisition": [
+        "control:control_transfer",
+        "filing:share-transfer-contract",
+        "party:디에스케이",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:globalshremetalgshm|ls에코에너지|acquisition": [
+        "filing:share-acquisition",
+        "party:ls에코에너지"
+      ],
+      "event:deal:sbs|에스비에스에이아이케이콘텐츠허브프로젝트위탁관리부동산투자회사가칭|acquisition": [
+        "filing:share-acquisition",
+        "party:sbs"
+      ],
+      "event:deal:vinadnccoltd가칭베트남|파인디앤씨|acquisition": [
+        "filing:share-acquisition",
+        "party:파인디앤씨"
+      ],
+      "event:article:f8e7520fead3dcc5607713ee": [
+        "filing:share-acquisition",
+        "party:우성머티리얼스"
+      ],
+      "event:article:e265d4a1d2ea98b2cb28476e": [
+        "filing:share-acquisition",
+        "party:크로넥스"
+      ],
+      "event:article:cc92ac431be807cba4fe406d": [
+        "filing:share-disposal",
+        "party:퀀텀레일"
+      ],
+      "event:article:8363c55cbbee313f9c8a30ba": [
+        "filing:share-acquisition",
+        "party:아이씨티케이"
+      ],
+      "event:article:39a1993a213055920d2d5c9a": [
+        "filing:deal-completion",
+        "party:kr모터스",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:article:6dc24a67bb8ac3d62105c973": [
+        "filing:deal-completion",
+        "party:한중엔시에스",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:funding:동원:amount:krw:40억": [
+        "amount:krw:40억",
+        "round:series-a"
+      ],
+      "event:article:f38880ac91f5c7f1347f2d51": [
+        "price:30억원"
+      ],
+      "event:funding:에스이노베:round:pre-a": [
+        "party:신용보증기금",
+        "party:퀀텀벤처스코리아",
+        "round:pre-a"
+      ],
+      "event:article:36b8f94e0578b04a9de4bf21": [
+        "status:observed"
+      ],
+      "event:funding:에스이노베이션스:round:pre-a": [
+        "amount:krw:30억",
+        "party:신용보증기금",
+        "party:퀀텀벤처스코리아",
+        "round:pre-a"
+      ],
+      "event:capital-market:셀트릭스:ipo": [
+        "status:ipo-registration-filed"
+      ],
+      "event:article:61a7cca7d3e6c6312964b2c5": [
+        "status:observed"
+      ],
+      "event:article:a17b8218e7e9bc77dd63521f": [
+        "status:regulatory-criminal-referral",
+        "status:regulatory-enforcement"
+      ],
+      "event:article:ac39b946e44168a60e57490c": [
+        "status:observed"
+      ],
+      "event:governance-analysis:코리아디앤아이에:2026-09-30": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 177,
+        "telegram_sent_at": "2026-09-30T23:16:47+00:00",
+        "sha256": "47aed2890b1e1e8945bfa7b6b39c8b1cb516b22ad532e0832598deb04397928c",
+        "utf8_bytes": 9317,
+        "visible_utf16_length": 2255,
+        "text": "M&amp;A 브리핑 · 2026.10.01 08:10 기준\n\n<b>[M&amp;A·기업재편]</b>\n1. <b>EQT, 한화생명·센트로이드PE 컨소에 애큐온그룹 매각 계약 체결</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=674773\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260930801006\">공시: 타법인 주식 취득</a>\n\n2. <b>현금만으로 롯데렌탈 산 TPG, 곧장 빚 낸다… 공개매수에 활용 가능성</b>\n<a href=\"https://biz.chosun.com/stock/market_trend/2026/10/01/CKDPUCFULNH7ZABVOJYMIYAQL4/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n\n3. <b>동원그룹, 참존 인수 추진…수산·식품 넘어 화장품까지 영토 확장</b>\n<a href=\"https://www.etoday.co.kr/news/view/2631138\">원문 열기 ↗</a>\n- 유사 보도 24건 | <a href=\"https://www.sedaily.com/article/20096757?ref=naver\">추가 보도</a>\n\n4. <b>[초점+] 인수전 단골 OK금융, 보험·언론까지···이번엔 결실 맺을까</b>\n<a href=\"https://www.seoulfn.com/news/articleView.html?idxno=639013\">원문 열기 ↗</a>\n\n5. <b>1년 넘게 표류한 카스카디아CC…한투금융, 경영권 인수 '등판'</b>\n<a href=\"https://www.thepublic.kr/news/articleView.html?idxno=320592\">원문 열기 ↗</a>\n\n6. <b>동원홈푸드, 참존 최종인수예정자 선정…화장품 사업 진출 시동</b>\n<a href=\"https://www.news1.kr/industry/distribution/6306665\">원문 열기 ↗</a>\n\n7. <b>매각 앞둔 위메이드서 노조 출범…고용안정 요구</b>\n<a href=\"https://www.lcnews.co.kr/news/articleView.html?idxno=209040\">원문 열기 ↗</a>\n\n8. <b>광무, 유비즈솔루션 인수 완료…100% 자회사 편입</b>\n<a href=\"https://www.mt.co.kr/stock/2026/09/30/2026093008232190080\">원문 열기 ↗</a>\n- 유사 보도 4건 | <a href=\"https://www.nbntv.kr/news/articleView.html?idxno=340888\">추가 보도</a>\n\n9. <b>현대모비스, 2조대 램프 매각 본계약…외형 줄이고 미래차 ‘외부 매출’ 키운다</b>\n<a href=\"https://sateconomy.co.kr/news/view/1065586777971561\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://biz.sbs.co.kr/article_hub/20000337445?division=NAVER\">추가 보도</a>\n\n10. <b>현대모비스, OP모빌리티와 램프사업 매각 본계약 체결</b>\n<a href=\"http://www.smarttimes.co.kr/news/articleView.html?idxno=49363\">원문 열기 ↗</a>\n- 유사 보도 3건 | <a href=\"http://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202609300146&amp;t=NN\">추가 보도</a>\n\n11. <b>현대모비스, 램프사업부 매각 본계약</b>\n<a href=\"https://www.mk.co.kr/article/12165148\">원문 열기 ↗</a>\n- 중요 후속: <a href=\"https://www.joongang.co.kr/article/25466065\">현대모비스, 램프사업부 매각…프랑스 OP에 6000억원대</a>\n- 유사 보도 4건 | <a href=\"https://www.ajunews.com/view/20260930154701934\">추가 보도</a>\n\n12. <b>[기업 리포트] 현대모비스, 램프 사업 떼어 佛 OP에 핀셋 매각…‘선택과 집중’으로 체질 개선 시동</b>\n<a href=\"http://www.bizwnews.com/news/articleView.html?idxno=147768\">원문 열기 ↗</a>\n\n13. <b>Xbox 매각설 부인한 샤르마, 3200명 감원은 계속</b>\n<a href=\"https://www.tokenpost.kr/news/tech/416653\">원문 열기 ↗</a>\n\n14. <b>아리바이오, 2년 끌었던 합병 중단 … 승부처는 'AR1001' 데이터</b>\n<a href=\"https://biz.newdaily.co.kr/site/data/html/2026/09/30/2026093000171.html\">원문 열기 ↗</a>\n\n15. <b>美법원, 파라마운트의 워너브러더스 인수 허용…149조원 '메가딜'</b>\n<a href=\"https://www.news1.kr/world/usa-canada/6306808\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.mt.co.kr/world/2026/10/01/2026100104410247955\">추가 보도</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>로맨시브, 동원, 롯데 등 대기업으로 부터 40억원 투자 유치 성공</b>\n- 시리즈 A\n<a href=\"https://magazine.hankyung.com/job-joy/article/202609305885d\">원문 열기 ↗</a>\n\n2. <b>서로 다른 물류로봇도 한곳서 관리…DGIST 창업기업, 30억원 투자 유치</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=05559606645585368&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a>\n\n3. <b>DGIST 창업기업 에스이노베이션스, 30억원 Pre-A 투자 유치</b>\n- 관련 회사: 퀀텀벤처스코리아, 신용보증기금\n<a href=\"https://www.kyongbuk.co.kr/news/articleView.html?idxno=4085867\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://news.bbsi.co.kr/news/articleView.html?idxno=4109361\">추가 보도</a>\n\n4. <b>셀트릭스, 스팩합병으로 코스닥行…성장축은 '반려동물 사업'</b>\n<a href=\"https://www.newsway.co.kr/news/view?ud=2026093015261597161\">원문 열기 ↗</a>\n\n5. <b>\"AMR 설치·유지보수 자동화\"…에스이노베이션스, 30억 투자유치</b>\n- 프리 A | 관련 회사: 퀀텀벤처스코리아, 신용보증기금\n<a href=\"https://www.mt.co.kr/tech/2026/10/01/2026093008544071659\">원문 열기 ↗</a>\n\n6. <b>셀트릭스, 증권신고서 제출</b>\n<a href=\"https://www.newspim.com/news/view/20260930000186\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.edaily.co.kr/News/Read?newsId=02837206645585368&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">추가 보도</a>\n\n<b>[지배구조·승계·제도]</b>\n1. <b>경영권 양수 정보 이용해 수억원 부당이득… 증선위, 법인 대표 등 고발</b>\n<a href=\"https://biz.chosun.com/stock/stock_general/2026/09/30/FAYPCEBVCBECHETM5XJME2HPAA/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://view.asiae.co.kr/article/2026093020052715379\">추가 보도</a>\n\n2. <b>증선위, 대표 시세조종행위 등 불공정거래 3건 檢 고발·통보</b>\n<a href=\"https://www.yna.co.kr/view/AKR20260930190900002?input=1195m\">원문 열기 ↗</a>\n\n3. <b>증선위, 법인 대표 시세조종 등 3건 조치</b>\n<a href=\"https://www.newspim.com/news/view/20260930001344\">원문 열기 ↗</a>\n\n4. <b>BS그룹 '헐값 지분 매각' 의혹…공정위 심의 착수</b>\n<a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=616884\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>아스타 - [기재정정]최대주주변경을수반하는주식양수도계약체결</b>\n- 관련 회사: 에스디바이오센서\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260930901323\">원문 열기 ↗</a>\n\n2. <b>파인테크닉스 - [기재정정]최대주주변경을수반하는주식양수도계약체결</b>\n- 관련 회사: 성진홀딩스\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260930900602\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260930900449\">공시: 타법인 주식 처분</a>\n\n3. <b>티움바이오 - 타법인주식및출자증권처분결정</b>\n- 관련 회사: 에스케이플라즈마\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260930900853\">원문 열기 ↗</a>\n\n4. <b>엑스페릭스 - [기재정정]타법인주식및출자증권처분결정</b>\n- 관련 회사: 위드윈투자조합80호\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260930900692\">원문 열기 ↗</a>\n\n5. <b>디에스케이 - [기재정정]최대주주변경을수반하는주식양수도계약체결</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260930900826\">원문 열기 ↗</a>\n\n6. <b>LS에코에너지 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260930800068\">원문 열기 ↗</a>\n\n7. <b>SBS - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260930800847\">원문 열기 ↗</a>\n\n8. <b>파인디앤씨 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260930900754\">원문 열기 ↗</a>\n\n9. <b>우성머티리얼스 - [기재정정]주요사항보고서(타법인주식및출자증권양수결정)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260930000504\">원문 열기 ↗</a>\n\n10. <b>크로넥스 - [기재정정]주요사항보고서(타법인주식및출자증권양수결정)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260930000668\">원문 열기 ↗</a>\n\n11. <b>퀀텀레일 - [기재정정]주요사항보고서(타법인주식및출자증권양도결정)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260930000561\">원문 열기 ↗</a>\n\n12. <b>아이씨티케이 - 주요사항보고서(타법인주식및출자증권양수결정)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260930000681\">원문 열기 ↗</a>\n\n13. <b>KR모터스 - 합병등종료보고서(합병)</b>\n- 거래 종결\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260930000726\">원문 열기 ↗</a>\n\n14. <b>한중엔시에스 - 합병등종료보고서(합병)</b>\n- 거래 종결\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260930000321\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
