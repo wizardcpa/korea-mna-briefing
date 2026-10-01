@@ -1,0 +1,249 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-10-02:36938395538",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-10-02",
+  "generated_at": "2026-10-01T23:13:00.586367+00:00",
+  "sent_at": "2026-10-01T23:14:08+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "36938395538",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "4dad0573dc31bcc8f570cd49ad66a062ce0375a1",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/36938395538"
+  },
+  "artifact": {
+    "name": "ma-briefing-36938395538",
+    "telegram_path": "2026-10-02/telegram.txt",
+    "briefing_json_path": "2026-10-02/briefing.json"
+  },
+  "source_message": {
+    "sha256": "db9cb980c90df389264f88c68d73dfc8149d87e4c315ebbc146aca166de700dd",
+    "utf8_bytes": 8641,
+    "visible_utf16_length": 2258
+  },
+  "briefing": {
+    "card_count": 40,
+    "event_ids": [
+      "event:ownership-transfer:현대모비스6천억원에램프사업",
+      "event:deal:솔브레인네트워크|솔브레인홀딩스|merger",
+      "event:article:56060f1c82dadc5ec934ef2b",
+      "event:ownership-transfer:ok금융",
+      "event:article:aa7f058d353b30c2c6d058d8",
+      "event:ownership-transfer:중앙일보",
+      "event:ownership-transfer:참존기업",
+      "event:ownership-transfer:현대모비스김귀연대신증권연구원은사업부",
+      "event:ownership-transfer:현대모비스6000억램프사업",
+      "event:ownership-transfer:sk넥실리스도레이첨단소재fccl사업부",
+      "event:deal:오르비텍|파인테크닉스|acquisition",
+      "event:ownership-transfer:현대모비스램프사업",
+      "event:ownership-transfer:램프",
+      "event:ownership-transfer:가비아",
+      "event:deal:브라더스|워너브러더스|merger",
+      "event:deal:amd|월드랩스|acquisition",
+      "event:deal:idt|sk바이오사이언스|acquisition",
+      "event:deal:rcps|일동제약|acquisition",
+      "event:ownership-transfer:프리스코",
+      "event:ownership-transfer:능인선원",
+      "event:ownership-transfer:카스카디아cc",
+      "event:ownership-transfer:lcd",
+      "event:deal:워너브러더스|파라마운트|acquisition",
+      "event:alias:nhn인베스트먼트흡수합병|merger",
+      "event:deal:메타케어|제이케이메디|merger",
+      "event:deal:대진첨단소재|와이엠피라이팅|merger",
+      "event:deal:푸른재무안정신기술투자조합제1호|핑거|acquisition",
+      "event:article:0ebf532cbb6382dc27412838",
+      "event:article:df77a83f05a9ffb24c9a155d",
+      "event:article:bac6770c66f410d45aa98e88",
+      "event:article:36647f17f2771926555e45b8",
+      "event:article:1d9bfa595d62378e8fe3c00e",
+      "event:article:c703d033a166908b1da01853",
+      "event:article:ce5fdc037bf967152334643f",
+      "event:article:40f0a7ca091fe3c99d7b21dc",
+      "event:funding:자리컴퍼니:round:series-a",
+      "event:funding:자리톡:round:series-a",
+      "event:funding:시흥시",
+      "event:funding:신선고:round:pre-a",
+      "event:funding:디라:round:seed"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:현대모비스6천억원에램프사업": [
+        "status:observed"
+      ],
+      "event:deal:솔브레인네트워크|솔브레인홀딩스|merger": [
+        "filing:merger-decision",
+        "status:observed"
+      ],
+      "event:article:56060f1c82dadc5ec934ef2b": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:ok금융": [
+        "price:1.5조원"
+      ],
+      "event:article:aa7f058d353b30c2c6d058d8": [
+        "price:20억원"
+      ],
+      "event:ownership-transfer:중앙일보": [
+        "party:태광그룹",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:참존기업": [
+        "party:동원그룹"
+      ],
+      "event:ownership-transfer:현대모비스김귀연대신증권연구원은사업부": [
+        "price:6000억원"
+      ],
+      "event:ownership-transfer:현대모비스6000억램프사업": [
+        "price:6000억원"
+      ],
+      "event:ownership-transfer:sk넥실리스도레이첨단소재fccl사업부": [
+        "status:observed"
+      ],
+      "event:deal:오르비텍|파인테크닉스|acquisition": [
+        "stage:confirmed",
+        "status:completed",
+        "status:observed"
+      ],
+      "event:ownership-transfer:현대모비스램프사업": [
+        "price:6000억원",
+        "status:observed"
+      ],
+      "event:ownership-transfer:램프": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:가비아": [
+        "status:tender-offer"
+      ],
+      "event:deal:브라더스|워너브러더스|merger": [
+        "price:150조원"
+      ],
+      "event:deal:amd|월드랩스|acquisition": [
+        "price:11조원"
+      ],
+      "event:deal:idt|sk바이오사이언스|acquisition": [
+        "stage:confirmed",
+        "status:contract",
+        "status:observed"
+      ],
+      "event:deal:rcps|일동제약|acquisition": [
+        "price:367억원"
+      ],
+      "event:ownership-transfer:프리스코": [
+        "party:에이원큐브텍"
+      ],
+      "event:ownership-transfer:능인선원": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:카스카디아cc": [
+        "party:한투금융"
+      ],
+      "event:ownership-transfer:lcd": [
+        "status:failed"
+      ],
+      "event:deal:워너브러더스|파라마운트|acquisition": [
+        "price:150조원"
+      ],
+      "event:alias:nhn인베스트먼트흡수합병|merger": [
+        "filing:deal-completion",
+        "party:nhn",
+        "party:엔에이치엔인베스트먼트",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:deal:메타케어|제이케이메디|merger": [
+        "filing:deal-completion",
+        "party:메타케어",
+        "party:제이케이메디",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:deal:대진첨단소재|와이엠피라이팅|merger": [
+        "filing:merger-decision",
+        "party:대진첨단소재",
+        "party:와이엠피라이팅"
+      ],
+      "event:deal:푸른재무안정신기술투자조합제1호|핑거|acquisition": [
+        "filing:share-acquisition",
+        "party:핑거"
+      ],
+      "event:article:0ebf532cbb6382dc27412838": [
+        "control:business_transfer",
+        "party:한국콜마",
+        "status:observed"
+      ],
+      "event:article:df77a83f05a9ffb24c9a155d": [
+        "control:business_transfer",
+        "filing:deal-completion",
+        "party:에스에스알",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:article:bac6770c66f410d45aa98e88": [
+        "filing:share-acquisition",
+        "party:명성라이픽스"
+      ],
+      "event:article:36647f17f2771926555e45b8": [
+        "filing:deal-completion",
+        "party:싸이토젠",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:article:1d9bfa595d62378e8fe3c00e": [
+        "control:business_transfer",
+        "party:콜마오랄스",
+        "status:observed"
+      ],
+      "event:article:c703d033a166908b1da01853": [
+        "control:business_transfer",
+        "party:퍼시픽산업",
+        "status:observed"
+      ],
+      "event:article:ce5fdc037bf967152334643f": [
+        "status:observed"
+      ],
+      "event:article:40f0a7ca091fe3c99d7b21dc": [
+        "status:observed"
+      ],
+      "event:funding:자리컴퍼니:round:series-a": [
+        "amount:krw:145억",
+        "round:series-a"
+      ],
+      "event:funding:자리톡:round:series-a": [
+        "amount:krw:145억",
+        "round:series-a"
+      ],
+      "event:funding:시흥시": [
+        "status:observed"
+      ],
+      "event:funding:신선고:round:pre-a": [
+        "round:pre-a"
+      ],
+      "event:funding:디라:round:seed": [
+        "round:seed",
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 178,
+        "telegram_sent_at": "2026-10-01T23:14:08+00:00",
+        "sha256": "db9cb980c90df389264f88c68d73dfc8149d87e4c315ebbc146aca166de700dd",
+        "utf8_bytes": 8641,
+        "visible_utf16_length": 2258,
+        "text": "M&amp;A 브리핑 · 2026.10.02 08:10 기준\n\n<b>[M&amp;A·기업재편]</b>\n1. <b>현대모비스,6천억원에 램프사업 매각한다…프랑스 OP와 본계약</b>\n<a href=\"http://www.seouleconews.com/news/articleView.html?idxno=94060\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"http://www.koreastocknews.com/news/articleView.html?idxno=121537\">추가 보도</a>\n\n2. <b>솔브레인홀딩스, 솔브레인네트워크 흡수합병 결정</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=390216\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261001000489\">공시: 합병 결정</a>\n\n3. <b>'몸값 1조' 맘스터치, 새 주인 찾는다…실적·글로벌 흥행 '쌍끌이'</b>\n<a href=\"https://www.ziksir.com/news/articleView.html?idxno=148008\">원문 열기 ↗</a>\n\n4. <b>MG손해보험 4년 만에 OK금융에 매각…1.5조 투입해 정상화 추진</b>\n<a href=\"https://www.hankyung.com/article/202609217845r\">원문 열기 ↗</a>\n\n5. <b>케이휴머스, 해성에어로 주담대로 20억 조달…아인스스카이 지분 확대 유력</b>\n<a href=\"https://www.greened.kr/news/articleView.html?idxno=351253\">원문 열기 ↗</a>\n\n6. <b>태광그룹, 중앙일보 인수전 참여 배경은?...리더십 부재 해결이 관건</b>\n- 우선협상대상자 선정\n<a href=\"http://www.lkp.news/news/articleView.html?idxno=84545\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.insight.co.kr/news/576087\">추가 보도</a>\n\n7. <b>동원그룹, 참존기업 인수전 참여… 식품사업 넘어 'K-뷰티' 산업 진출</b>\n<a href=\"https://www.s-journal.co.kr/news/articleView.html?idxno=44112\">원문 열기 ↗</a>\n\n8. <b>현대모비스, 영업익 1% 줄이고 램프 6000억 가치 매각…자본효율 높인다</b>\n<a href=\"https://sateconomy.co.kr/news/view/1065585388944342\">원문 열기 ↗</a>\n\n9. <b>현대모비스, 6000억 램프사업 매각...주주환원 효과 주목</b>\n<a href=\"https://www.ekoreanews.co.kr/news/articleView.html?idxno=88378\">원문 열기 ↗</a>\n\n10. <b>공정위, '어펄마-도레이첨단소재 FCCL' 기업결합 공청회 이르면 이달 개최</b>\n<a href=\"https://zdnet.co.kr/view/?no=20261001144900\">원문 열기 ↗</a>\n\n11. <b>오르비텍, 파인테크닉스 414만주 매각 완료…“신사업 재원 확보”</b>\n- 거래 종결\n<a href=\"https://www.hankyung.com/article/202610017623i\">원문 열기 ↗</a>\n\n12. <b>현대모비스, 램프사업 매각 본계약 '미래 車 재편' 본궤도</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=674810\">원문 열기 ↗</a>\n- 중요 후속: <a href=\"https://www.sisajournal.com/news/articleView.html?idxno=388868\">현대모비스, 램프사업 6000억원에 매각…노조 \"법적 대응\"</a>\n- 유사 보도 3건 | <a href=\"http://www.the-biz.co.kr/news/articleView.html?idxno=728639\">추가 보도</a>\n\n13. <b>현대모비스, 램프 매각 본계약…주가 40만원선 '분수령'</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=674791\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.topdaily.kr/articles/112191\">추가 보도</a>\n\n14. <b>가비아 공개매수 취득 0주·1570억 SPA 해제…10월 주총 3석이 변수</b>\n<a href=\"https://www.newsworker.co.kr/news/articleView.html?idxno=506681\">원문 열기 ↗</a>\n\n15. <b>150조원 규모 파라마운트-워너 브라더스 합병의 마지막 장애 해소돼</b>\n<a href=\"https://www.newsis.com/view/NISX20261001_0003811415\">원문 열기 ↗</a>\n\n16. <b>AMD, AI 칩 넘어 '현실을 읽는 AI'로…월드랩스 11조원 인수</b>\n<a href=\"https://www.jemin.com/news/articleView.html?idxno=843734\">원문 열기 ↗</a>\n\n17. <b>SK바이오사이언스, IDT 인수 2년…글로벌 생산 시너지 구체화</b>\n- 계약 체결\n<a href=\"https://www.news1.kr/bio/pharmaceutical-bio/6307652\">원문 열기 ↗</a>\n\n18. <b>일동제약, 아이디언스 RCPS 367억 인수…외부 FI 지분·권리 그룹 안으로</b>\n<a href=\"https://www.medicopharma.co.kr/news/articleView.html?idxno=69703\">원문 열기 ↗</a>\n\n19. <b>에이원큐브텍, 베이커리 브랜드 운영사 '프리스코' 인수 추진</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202610010826334460105783\">원문 열기 ↗</a>\n\n20. <b>“능인선원 매각 협상 나서라” 국제신문 사활 건 총력투쟁</b>\n<a href=\"http://www.kookje.co.kr/news2011/asp/newsbody.asp?code=0300&amp;key=20261002.22001000194\">원문 열기 ↗</a>\n\n21. <b>한투금융, 카스카디아CC 인수 검토</b>\n<a href=\"https://www.fnnews.com/news/202610011807393316\">원문 열기 ↗</a>\n\n22. <b>‘수익성 개선에 찬물?…LG디스플레이, 난징 LCD 매각 철회로 구조조정 ‘변수’” - 뉴스퀘스트</b>\n<a href=\"https://www.newsquest.co.kr/news/articleView.html?idxno=301928\">원문 열기 ↗</a>\n\n23. <b>美 법원 제동 풀렸다… 파라마운트, 150조원 '워너브라더스' 인수 6일 마무리</b>\n<a href=\"https://it.chosun.com/news/articleView.html?idxno=2023092171214\">원문 열기 ↗</a>\n\n<b>[지분투자]</b>\n1. <b>원전 종주국에 한국형 첫 수출…웨스팅하우스 지분 5~10% 인수</b>\n<a href=\"https://www.hankyung.com/article/2026100185791\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>자리톡 운영사 자리컴퍼니, 145억원 시리즈A 투자 유치</b>\n<a href=\"https://magazine.hankyung.com/job-joy/article/202610017858d\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.mt.co.kr/future/2026/10/01/2026100111435494342\">추가 보도</a>\n\n2. <b>자리톡, 145억원 규모 시리즈A 투자 유치</b>\n<a href=\"https://www.hankyung.com/article/202610017635O\">원문 열기 ↗</a>\n- 유사 보도 3건 | <a href=\"https://www.seoul.co.kr/news/economy/2026/10/01/20261001500137?wlog_tag3=naver\">추가 보도</a>\n\n3. <b>시흥시, 1일 ‘투자유치 촉진 조례’ 공포…기업 투자 시 최대 5억-고용 보조금 신설 - CNB뉴스</b>\n<a href=\"https://www.cnbnews.com/news/articleView.html?idxno=1017923\">원문 열기 ↗</a>\n\n4. <b>신선고, 필요한 곳만 골라 냉각한다…MYSC서 Pre-A 투자 유치</b>\n<a href=\"https://www.venturesquare.net/1117480/\">원문 열기 ↗</a>\n\n5. <b>디라이브, 삼성화재로부터 투자 유치</b>\n- 시드\n<a href=\"https://www.mt.co.kr/industry/2026/10/01/2026100114040769623\">원문 열기 ↗</a>\n\n추가 2건은 전체 40건 제한으로 전체 후보 목록에 보관했습니다.\n\n<b>[지배구조·승계·제도]</b>\n추가 4건은 전체 40건 제한으로 전체 후보 목록에 보관했습니다.\n\n<b>[주요 공시]</b>\n1. <b>NHN - 합병등종료보고서(합병)</b>\n- 거래 종결 | 관련 회사: 엔에이치엔인베스트먼트\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261001000559\">원문 열기 ↗</a>\n\n2. <b>메타케어 - 합병등종료보고서(합병)</b>\n- 거래 종결 | 관련 회사: 제이케이메디\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261001000456\">원문 열기 ↗</a>\n\n3. <b>대진첨단소재 - [기재정정]주요사항보고서(회사합병결정)</b>\n- 관련 회사: 와이엠피라이팅\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261001000567\">원문 열기 ↗</a>\n\n4. <b>핑거 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261001900536\">원문 열기 ↗</a>\n\n5. <b>한국콜마 - 특수관계인에대한영업양도</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261001000180\">원문 열기 ↗</a>\n\n6. <b>에스에스알 - 합병등종료보고서(영업양수도)</b>\n- 거래 종결\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261001000146\">원문 열기 ↗</a>\n\n7. <b>명성라이픽스 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261001000279\">원문 열기 ↗</a>\n\n8. <b>싸이토젠 - 합병등종료보고서(합병)</b>\n- 거래 종결\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261001000367\">원문 열기 ↗</a>\n\n9. <b>콜마오랄스 - 특수관계인으로부터영업양수</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261001000229\">원문 열기 ↗</a>\n\n10. <b>퍼시픽산업 - 영업양수결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261001000357\">원문 열기 ↗</a>\n\n11. <b>휴맥스 - 증권발행실적보고서(합병등)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261001000301\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
