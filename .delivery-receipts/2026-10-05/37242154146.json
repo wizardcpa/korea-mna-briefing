@@ -1,0 +1,232 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-10-05:37242154146",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-10-05",
+  "generated_at": "2026-10-04T23:12:54.336856+00:00",
+  "sent_at": "2026-10-04T23:13:47+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "37242154146",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "1b3a0458e1121ec0d97519d3318776968792ef97",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/37242154146"
+  },
+  "artifact": {
+    "name": "ma-briefing-37242154146",
+    "telegram_path": "2026-10-05/telegram.txt",
+    "briefing_json_path": "2026-10-05/briefing.json"
+  },
+  "source_message": {
+    "sha256": "b4b521b252228e50e1652525a705d0e94ac2610504549c76fbd4a8e89aae5967",
+    "utf8_bytes": 8577,
+    "visible_utf16_length": 2231
+  },
+  "briefing": {
+    "card_count": 38,
+    "event_ids": [
+      "event:ownership-transfer:아이스크림에듀",
+      "event:article:39cb867576a95cd2d9af50c7",
+      "event:ownership-transfer:sk지분",
+      "event:ownership-transfer:ligd&a",
+      "event:ownership-transfer:9440억원어치",
+      "event:ownership-transfer:현대모비스2조원램프사업",
+      "event:ownership-transfer:참존",
+      "event:ownership-transfer:mg손보",
+      "event:ownership-transfer:바탕",
+      "event:ownership-transfer:sll중앙",
+      "event:ownership-transfer:위메이드",
+      "event:article:9e16885e836f25e4a797aa91",
+      "event:deal:골프장|동양레저|acquisition",
+      "event:deal:무증자|자연과환경|merger",
+      "event:deal:메시|엘덴세|acquisition",
+      "event:ownership-transfer:최태원",
+      "event:ownership-transfer:효제는",
+      "event:ownership-transfer:렉스필드cc",
+      "event:deal:누빈|슈로더|acquisition",
+      "event:ownership-transfer:아마존",
+      "event:deal:수협은행|슈나이더일렉트릭|acquisition",
+      "event:deal:nmsi|버킷스튜디오|acquisition",
+      "event:deal:자연과환경|한림에코텍|merger",
+      "event:deal:s&k폴리텍|선진엔지니어링|merger",
+      "event:article:d2a5350d77e65312da0b9e60",
+      "event:article:c2f23c7399834b8366a669d1",
+      "event:funding:하이브랩:round:pre-ipo",
+      "event:article:6851baa0a56ab6e25a496f81",
+      "event:article:5036d3c354b706d67885e872",
+      "event:capital-market:뱅크샐러드:ipo",
+      "event:funding:제이드래곤게임즈:round:seed",
+      "event:funding:로맨시브:round:series-a",
+      "event:article:0783e7d74658e9b970537c4f",
+      "event:funding:참가기업:amount:krw:121억",
+      "event:funding:코자아:round:series-a",
+      "event:funding:등서:round:pre-a",
+      "event:article:0540fd7b3f1a8ddb58651305",
+      "event:governance-analysis:hs효성:2026-10-02"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:아이스크림에듀": [
+        "control:control_transfer",
+        "party:시공테크",
+        "status:tender-offer"
+      ],
+      "event:article:39cb867576a95cd2d9af50c7": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:sk지분": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:ligd&a": [
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:9440억원어치": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:현대모비스2조원램프사업": [
+        "price:2조원"
+      ],
+      "event:ownership-transfer:참존": [
+        "party:동원"
+      ],
+      "event:ownership-transfer:mg손보": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:바탕": [
+        "status:shareholder-reaction"
+      ],
+      "event:ownership-transfer:sll중앙": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:위메이드": [
+        "status:observed"
+      ],
+      "event:article:9e16885e836f25e4a797aa91": [
+        "status:observed"
+      ],
+      "event:deal:골프장|동양레저|acquisition": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:deal:무증자|자연과환경|merger": [
+        "status:observed"
+      ],
+      "event:deal:메시|엘덴세|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:최태원": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:효제는": [
+        "status:observed",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:렉스필드cc": [
+        "status:observed"
+      ],
+      "event:deal:누빈|슈로더|acquisition": [
+        "party:누빈자산운용",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:ownership-transfer:아마존": [
+        "status:observed"
+      ],
+      "event:deal:수협은행|슈나이더일렉트릭|acquisition": [
+        "price:3조원"
+      ],
+      "event:deal:nmsi|버킷스튜디오|acquisition": [
+        "control:control_transfer",
+        "filing:share-transfer-contract",
+        "party:nmsi",
+        "party:버킷스튜디오",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:자연과환경|한림에코텍|merger": [
+        "filing:merger-decision",
+        "party:자연과환경",
+        "party:한림에코텍"
+      ],
+      "event:deal:s&k폴리텍|선진엔지니어링|merger": [
+        "filing:deal-completion",
+        "party:선진엔지니어링",
+        "party:에스엔케이폴리텍",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:article:d2a5350d77e65312da0b9e60": [
+        "filing:deal-completion",
+        "party:듀켐바이오",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:article:c2f23c7399834b8366a669d1": [
+        "filing:deal-completion",
+        "party:동아쏘시오홀딩스",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:funding:하이브랩:round:pre-ipo": [
+        "round:pre-ipo"
+      ],
+      "event:article:6851baa0a56ab6e25a496f81": [
+        "status:ipo-applied"
+      ],
+      "event:article:5036d3c354b706d67885e872": [
+        "price:40억원"
+      ],
+      "event:capital-market:뱅크샐러드:ipo": [
+        "status:ipo-applied"
+      ],
+      "event:funding:제이드래곤게임즈:round:seed": [
+        "round:seed"
+      ],
+      "event:funding:로맨시브:round:series-a": [
+        "party:등에",
+        "round:series-a",
+        "status:observed"
+      ],
+      "event:article:0783e7d74658e9b970537c4f": [
+        "price:3억원"
+      ],
+      "event:funding:참가기업:amount:krw:121억": [
+        "amount:krw:121억"
+      ],
+      "event:funding:코자아:round:series-a": [
+        "round:series-a"
+      ],
+      "event:funding:등서:round:pre-a": [
+        "round:pre-a"
+      ],
+      "event:article:0540fd7b3f1a8ddb58651305": [
+        "status:observed"
+      ],
+      "event:governance-analysis:hs효성:2026-10-02": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 179,
+        "telegram_sent_at": "2026-10-04T23:13:47+00:00",
+        "sha256": "b4b521b252228e50e1652525a705d0e94ac2610504549c76fbd4a8e89aae5967",
+        "utf8_bytes": 8577,
+        "visible_utf16_length": 2231,
+        "text": "M&amp;A 브리핑 · 2026.10.05 08:10 기준\n\n<b>[M&amp;A·기업재편]</b>\n1. <b>시공테크, 아이스크림에듀 공개매수 마무리… 최대주주 측 지분 60.88%</b>\n<a href=\"https://www.greened.kr/news/articleView.html?idxno=351396\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261002000167\">공시: 공개매수결과보고서</a>\n\n2. <b>저축은행 하반기 '새판짜기' 속도전…M&amp;A·리브랜딩 잇따라</b>\n<a href=\"https://www.dailian.co.kr/news/view/1697382/?sc=Naver\">원문 열기 ↗</a>\n\n3. <b>최태원, ‘이혼 재산분할’ SK지분 9440억 매각 결정</b>\n<a href=\"https://www.donga.com/news/Economy/article/all/20261002/134779062/2\">원문 열기 ↗</a>\n- 유사 보도 4건 | <a href=\"https://www.segye.com/newsView/20261002511719?OutUrl=naver\">추가 보도</a>\n\n4. <b>KF-21 장거리 공대공 미사일…LIG D&amp;A·한화에어로, 우선협상대상자 선정</b>\n<a href=\"https://www.etoday.co.kr/news/view/2632170\">원문 열기 ↗</a>\n\n5. <b>SK 최태원, SK㈜ 지분 9440억원어치 매각…재산분할 자금 마련</b>\n<a href=\"https://www.industrynews.co.kr/news/articleView.html?idxno=86948\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.hankyung.com/article/202610020743i\">추가 보도</a>\n\n6. <b>현대모비스, 2조원 램프사업 매각…미래차 중심 사업 재편 속도</b>\n<a href=\"http://www.newscape.co.kr/news/articleView.html?idxno=124884\">원문 열기 ↗</a>\n\n7. <b>동원, 참존 인수 추진…식품 기업의 화장품 도전, 관건은 ‘브랜드 재건’ &lt; 식음료 &lt; 소비자 &lt; 기사본문 - 파이낸셜투데이</b>\n<a href=\"http://www.ftoday.co.kr/news/articleView.html?idxno=366431\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.sentv.co.kr/article/view/sentv202610020160\">추가 보도</a>\n\n8. <b>4년 끈 MG손보 매각 막바지…OK금융, 손보업 진출 시동</b>\n<a href=\"https://www.ntoday.co.kr/news/articleView.html?idxno=129793\">원문 열기 ↗</a>\n\n9. <b>최태원, ‘주주가치 최우선’ 바탕 지분 매각</b>\n<a href=\"https://www.segye.com/newsView/20261004506907?OutUrl=naver\">원문 열기 ↗</a>\n\n10. <b>중앙일보-JTBC 이어…SLL중앙도 연내 매각 착수</b>\n<a href=\"https://dealsite.co.kr/articles/169968\">원문 열기 ↗</a>\n\n11. <b>한국 대표 IP '미르' 중국 품으로…'위메이드 매각'이 던진 경고장</b>\n<a href=\"https://www.ntoday.co.kr/news/articleView.html?idxno=129766\">원문 열기 ↗</a>\n\n12. <b>컬리, 넥스트키친 지분 100% 확보…HMR·RMR 사업 체계 재편</b>\n<a href=\"http://www.lawissue.co.kr/view.php?ud=202610021313409969204ead0791_12\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261002000047\">공시: 주식교환·이전</a>\n\n13. <b>동양레저, 파인크리크·파인밸리 인수 완료…“차입 2,200억 상환계획부터 밝혀야” - ㅍㅍㅅㅅ PPSS</b>\n<a href=\"https://www.ppss.kr/news/articleView.html?idxno=313635\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.mhns.co.kr/news/articleView.html?idxno=762676\">추가 보도</a>\n\n14. <b>자연과환경, 한림에코텍 무증자 합병 결정</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=391220\">원문 열기 ↗</a>\n\n15. <b>메시, 스페인 2부 엘덴세 지분 전량 인수⋯두 번째 구단주 행보</b>\n<a href=\"https://www.etoday.co.kr/news/view/2631893\">원문 열기 ↗</a>\n\n16. <b>최태원, 노소영 재산분할 대비 SK지분 9천440억원 매각키로(종합2보)</b>\n<a href=\"https://www.yna.co.kr/view/AKR20261002132253003?input=1195m\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.wikitree.co.kr/articles/1163614\">추가 보도</a>\n\n17. <b>새 매각 전략 짠 홈플…D타워 효제는 매물로 등장 [M&amp;A복덕방]</b>\n- 우선협상대상자 선정\n<a href=\"https://www.mk.co.kr/article/12168038\">원문 열기 ↗</a>\n\n18. <b>웅진그룹, 렉스필드CC 매각 착수 [시그널]</b>\n<a href=\"https://www.sedaily.com/article/20097658?ref=naver\">원문 열기 ↗</a>\n\n19. <b>누빈, 슈로더 인수 완료…운용자산 4000조원 '매머드 운용사' 탄생</b>\n- 관련 회사: 누빈자산운용\n<a href=\"https://www.hankyung.com/article/202610020392r\">원문 열기 ↗</a>\n- 유사 보도 7건 | <a href=\"https://biz.newdaily.co.kr/site/data/html/2026/10/02/2026100200092.html\">추가 보도</a>\n\n20. <b>아마존, 엔비디아 AI칩 80억달러 매각 추진…재무 부담 완화</b>\n<a href=\"https://view.asiae.co.kr/article/2026100215311901371\">원문 열기 ↗</a>\n\n21. <b>슈나이더일렉트릭, 美 PTC 3조원 인수 협상…자사 최대 규모 딜</b>\n<a href=\"https://www.imaeil.com/page/view/2026100507432157526\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>하이브랩, 프리IPO 1차 투자 유치…기업가치 1000억원</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=04359126645608984&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a>\n- 유사 보도 5건 | <a href=\"https://www.newstopkorea.com/news/articleView.html?idxno=47993\">추가 보도</a>\n\n2. <b>뱅크샐러드 IPO 닻 올렸다…코스닥 상장예심 청구</b>\n<a href=\"https://www.yna.co.kr/view/AKR20261002141900017?input=1195m\">원문 열기 ↗</a>\n\n3. <b>헤브블루 운영사, 타임폴리오서 40억원 투자 유치</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=391239\">원문 열기 ↗</a>\n\n4. <b>뱅크샐러드, 코스닥 상장예비심사 청구… 지난해 매출 77% 늘어 260억원</b>\n<a href=\"https://platum.kr/archives/295714\">원문 열기 ↗</a>\n- 유사 보도 12건 | <a href=\"https://www.newsis.com/view/NISX20261002_0003812970\">추가 보도</a>\n\n5. <b>'오딘' 개발진이 설립한 제이드래곤게임즈, 시드투자 유치</b>\n<a href=\"https://www.mt.co.kr/future/2026/10/02/2026100210034113989\">원문 열기 ↗</a>\n\n6. <b>로맨시브 투자 유치…투자 규모 확인 필요</b>\n- 시리즈 A | 관련 회사: 등에\n<a href=\"https://www.mt.co.kr/future/2026/10/02/2026100210000532079\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.epnc.co.kr/news/articleView.html?idxno=407696\">추가 보도</a>\n\n7. <b>'AI기반 금융 의사결정' 관악연구소, 서울대기술지주서 3억 투자유치</b>\n<a href=\"https://www.mt.co.kr/future/2026/10/02/2026100209504057390\">원문 열기 ↗</a>\n\n8. <b>예탁결제원 ‘K-CAMP 대전 7기’ 성료⋯참가기업 121억 투자유치</b>\n<a href=\"https://www.viva100.com/article/20261002500434\">원문 열기 ↗</a>\n\n9. <b>동원·롯데가 찜한 수면 스타트업…코자아, 시리즈A 40억 유치</b>\n<a href=\"https://www.hankyung.com/article/202610029442r\">원문 열기 ↗</a>\n\n10. <b>LG전자 사내벤처 출신 냉각 스타트업 신선고, MYSC 등서 프리A 투자 유치</b>\n<a href=\"https://platum.kr/archives/295647\">원문 열기 ↗</a>\n\n<b>[지배구조·승계·제도]</b>\n1. <b>적자 회사 주식으로 상속세 내겠다… 法 \"물납 거부 적법\"</b>\n<a href=\"https://view.asiae.co.kr/article/2026100321504952262\">원문 열기 ↗</a>\n\n2. <b>[이슈] HS효성, 자회사 지분 30% 확보…계열분리엔 조현상 잔여 지분 과제 - 더투데이</b>\n<a href=\"https://www.the-today.com/news/articleView.html?idxno=91089\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>버킷스튜디오 - 최대주주변경을수반하는주식양수도계약체결</b>\n- 관련 회사: NMSI\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261002900880\">원문 열기 ↗</a>\n\n2. <b>자연과환경 - 주요사항보고서(회사합병결정)</b>\n- 관련 회사: 한림에코텍\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261002000418\">원문 열기 ↗</a>\n\n3. <b>S&amp;K폴리텍 - 합병등종료보고서(합병)</b>\n- 거래 종결 | 관련 회사: 선진엔지니어링, 에스엔케이폴리텍\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261002000373\">원문 열기 ↗</a>\n\n4. <b>듀켐바이오 - 합병등종료보고서(합병)</b>\n- 거래 종결\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261002000041\">원문 열기 ↗</a>\n\n5. <b>동아쏘시오홀딩스 - 합병등종료보고서(합병)</b>\n- 거래 종결\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261002000364\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
