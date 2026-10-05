@@ -1,0 +1,79 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-10-06:37385979597",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-10-06",
+  "generated_at": "2026-10-05T23:11:33.041187+00:00",
+  "sent_at": "2026-10-05T23:11:45+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "37385979597",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "b0fe889fddf98d93a9b5fad8b845cce0f9ec0cdd",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/37385979597"
+  },
+  "artifact": {
+    "name": "ma-briefing-37385979597",
+    "telegram_path": "2026-10-06/telegram.txt",
+    "briefing_json_path": "2026-10-06/briefing.json"
+  },
+  "source_message": {
+    "sha256": "be01a3f8f0dae39f1a92bd1b21d780d13cb7375f70a4b29eece5259d50eb9e3b",
+    "utf8_bytes": 1475,
+    "visible_utf16_length": 362
+  },
+  "briefing": {
+    "card_count": 6,
+    "event_ids": [
+      "event:ownership-transfer:중앙일보",
+      "event:deal:골프장|한국투자금융지주|acquisition",
+      "event:deal:ai|슈나이더|acquisition",
+      "event:article:294b595d2d02ec3075ddb7f7",
+      "event:funding:오픈ai:amount:krw:40조",
+      "event:funding:코라운드"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:중앙일보": [
+        "status:failed",
+        "status:observed"
+      ],
+      "event:deal:골프장|한국투자금융지주|acquisition": [
+        "status:observed"
+      ],
+      "event:deal:ai|슈나이더|acquisition": [
+        "price:226억달러"
+      ],
+      "event:article:294b595d2d02ec3075ddb7f7": [
+        "status:observed"
+      ],
+      "event:funding:오픈ai:amount:krw:40조": [
+        "amount:krw:40조"
+      ],
+      "event:funding:코라운드": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 180,
+        "telegram_sent_at": "2026-10-05T23:11:45+00:00",
+        "sha256": "be01a3f8f0dae39f1a92bd1b21d780d13cb7375f70a4b29eece5259d50eb9e3b",
+        "utf8_bytes": 1475,
+        "visible_utf16_length": 362,
+        "text": "M&amp;A 브리핑 · 2026.10.06 08:10 기준\n\n<b>[M&amp;A·기업재편]</b>\n1. <b>중앙일보 인수전에 삼성·CJ·BGF 다 빠졌다</b>\n- 무산·철회\n<a href=\"https://www.thepublic.kr/news/articleView.html?idxno=321119\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://news.dealsitetv.com/articles/176393\">추가 보도</a>\n\n2. <b>한국금융지주, 골프장 인수설에 거론된 '리얼에셋운용'은</b>\n<a href=\"https://www.fetv.co.kr/news/articleView.html?idxno=311201\">원문 열기 ↗</a>\n\n3. <b>슈나이더, 美 PTC 226억달러에 인수…AI·산업SW 영토 확장</b>\n<a href=\"https://www.joongangenews.com/news/articleView.html?idxno=552661\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.hankyung.com/article/2026100537661\">추가 보도</a>\n\n<b>[시장 동향·업계 해설]</b>\n1. <b>이강석 대우건설 대표 \"전략적 M&amp;A 검토\"</b>\n<a href=\"https://www.hankyung.com/article/2026100538001\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>오픈AI, UAE 펀드·블랙록과 40조원 투자유치 협상</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=02325526645610296&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a>\n\n2. <b>‘할랄 뷰티’ 뚫은 코라운드, 억 단위 투자 유치</b>\n<a href=\"https://www.asiatime.co.kr/article/20261005500050\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
