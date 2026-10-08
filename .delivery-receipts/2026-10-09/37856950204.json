@@ -1,0 +1,181 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-10-09:37856950204",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-10-09",
+  "generated_at": "2026-10-08T23:12:21.053082+00:00",
+  "sent_at": "2026-10-08T23:12:54+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "37856950204",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "0a8baec412d6a48e608e3042f6af489eb1f1de9c",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/37856950204"
+  },
+  "artifact": {
+    "name": "ma-briefing-37856950204",
+    "telegram_path": "2026-10-09/telegram.txt",
+    "briefing_json_path": "2026-10-09/briefing.json"
+  },
+  "source_message": {
+    "sha256": "85d33b5f44e89c30cb687338ff0c95dc3bf2f0cb8d3cdd62e4c6ea79293a7df4",
+    "utf8_bytes": 6004,
+    "visible_utf16_length": 1457
+  },
+  "briefing": {
+    "card_count": 27,
+    "event_ids": [
+      "event:ownership-transfer:bgf에코머티리얼즈",
+      "event:ownership-transfer:아이파킹",
+      "event:ownership-transfer:듀오",
+      "event:ownership-transfer:휘닉스중앙",
+      "event:ownership-transfer:버거킹",
+      "event:bidder-withdrawal:태광그룹|중앙일보:acquisition",
+      "event:deal:부광약품|유니온제약|acquisition",
+      "event:article:6eee7a8751d22c156ca566ee",
+      "event:deal:알테오젠|알테오젠바이오로직스|merger",
+      "event:ownership-transfer:pf",
+      "event:ownership-transfer:매드엑스컴퍼니",
+      "event:ownership-transfer:레이커스",
+      "event:ownership-transfer:bidv",
+      "event:deal:enchemamerica|엔켐|acquisition",
+      "event:article:f025ac2eb5723342b4ccbc16",
+      "event:article:30b0bfe29f70c0633c939637",
+      "event:ownership-transfer:블루엠텍",
+      "event:article:1a46345de32f1277689df845",
+      "event:article:2d4218b53f8167a9fa3abc23",
+      "event:article:ec997c3d3cd0330eb6ac1a15",
+      "event:funding:웨이비나:round:seed",
+      "event:capital-market:엔키화이트햇:ipo",
+      "event:capital-market:베르티스:ipo",
+      "event:funding:cck솔루션",
+      "event:capital-market:마더스제약:ipo",
+      "event:article:f3e782d647ad1bdce3e703a1",
+      "event:alias:현대홈쇼핑분할합병|governance-analysis"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:bgf에코머티리얼즈": [
+        "filing:tender-offer-report",
+        "price:150억원",
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:아이파킹": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:듀오": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:휘닉스중앙": [
+        "party:글로벌레저기업클럽메드"
+      ],
+      "event:ownership-transfer:버거킹": [
+        "party:메가커피"
+      ],
+      "event:bidder-withdrawal:태광그룹|중앙일보:acquisition": [
+        "status:failed"
+      ],
+      "event:deal:부광약품|유니온제약|acquisition": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:article:6eee7a8751d22c156ca566ee": [
+        "filing:share-acquisition",
+        "price:5969억원",
+        "status:observed",
+        "status:process-delayed"
+      ],
+      "event:deal:알테오젠|알테오젠바이오로직스|merger": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:pf": [
+        "price:1700억원"
+      ],
+      "event:ownership-transfer:매드엑스컴퍼니": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:레이커스": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:bidv": [
+        "price:14억달러"
+      ],
+      "event:deal:enchemamerica|엔켐|acquisition": [
+        "filing:share-disposal",
+        "party:thegrowhub",
+        "party:엔켐"
+      ],
+      "event:article:f025ac2eb5723342b4ccbc16": [
+        "control:business_transfer",
+        "party:엔탑자산관리",
+        "status:observed"
+      ],
+      "event:article:30b0bfe29f70c0633c939637": [
+        "filing:deal-completion",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:ownership-transfer:블루엠텍": [
+        "control:control_transfer",
+        "filing:share-transfer-contract",
+        "party:블루엠텍",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:article:1a46345de32f1277689df845": [
+        "filing:share-disposal",
+        "party:대림통상"
+      ],
+      "event:article:2d4218b53f8167a9fa3abc23": [
+        "filing:share-acquisition",
+        "party:현대비앤지스틸"
+      ],
+      "event:article:ec997c3d3cd0330eb6ac1a15": [
+        "price:2000억원"
+      ],
+      "event:funding:웨이비나:round:seed": [
+        "amount:krw:2억",
+        "round:seed"
+      ],
+      "event:capital-market:엔키화이트햇:ipo": [
+        "status:ipo-approved"
+      ],
+      "event:capital-market:베르티스:ipo": [
+        "status:ipo-applied"
+      ],
+      "event:funding:cck솔루션": [
+        "status:observed"
+      ],
+      "event:capital-market:마더스제약:ipo": [
+        "status:ipo-approved"
+      ],
+      "event:article:f3e782d647ad1bdce3e703a1": [
+        "status:observed"
+      ],
+      "event:alias:현대홈쇼핑분할합병|governance-analysis": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 183,
+        "telegram_sent_at": "2026-10-08T23:12:54+00:00",
+        "sha256": "85d33b5f44e89c30cb687338ff0c95dc3bf2f0cb8d3cdd62e4c6ea79293a7df4",
+        "utf8_bytes": 6004,
+        "visible_utf16_length": 1457,
+        "text": "M&amp;A 브리핑 · 2026.10.09 08:10 기준\n\n<b>[M&amp;A·기업재편]</b>\n1. <b>종가보다 17% 비싸게…BGF에코머티리얼즈, 150억 자사주 공개매수</b>\n<a href=\"https://www.ebn.co.kr/news/articleView.html?idxno=1727148\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"http://www.thefirstmedia.net/news/articleView.html?idxno=210408\">추가 보도</a>\n- 관련 공시 2건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261008000001\">공시: 공개매수 신고</a> · <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261008000002\">공시: 공개매수 설명서</a>\n\n2. <b>SK이노 E&amp;S, '주차 솔루션' 아이파킹 매각 추진</b>\n<a href=\"https://www.hankyung.com/article/2026100817641\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://biz.chosun.com/stock/stock_general/2026/10/08/VXGQ3DHAKZAEZEXYHZVMHB3K3E/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">추가 보도</a>\n\n3. <b>'결혼정보회사 1위' 듀오, M&amp;A 매물로 나왔다</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202610080751224360105182\">원문 열기 ↗</a>\n\n4. <b>글로벌 레저기업 클럽메드, 휘닉스중앙 인수 검토 [시그널]</b>\n<a href=\"https://www.sedaily.com/article/20099643?ref=naver\">원문 열기 ↗</a>\n\n5. <b>메가커피, 버거킹 인수 검토...F&amp;B 인수합병 '큰손' 부상</b>\n<a href=\"https://www.livebiz.today/news/articleView.html?idxno=205450\">원문 열기 ↗</a>\n\n6. <b>태광그룹, 중앙일보 인수 의사 철회</b>\n<a href=\"http://www.journalist.or.kr/news/article.html?no=61823\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.mediatoday.co.kr/news/articleView.html?idxno=337602\">추가 보도</a>\n\n7. <b>부광약품, 유니온제약 인수 완료…부광유니파마 출범</b>\n<a href=\"https://www.cstimes.com/news/articleView.html?idxno=723445\">원문 열기 ↗</a>\n\n8. <b>엔켐, 5969억원 규모 미국 자회사 합병 일정 12월 7일로 연기…더그로우허브 지분 85% 취득 예정</b>\n<a href=\"https://www.cbci.co.kr/news/articleView.html?idxno=613474\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261008900219\">공시: 타법인 주식 취득</a>\n\n9. <b>알테오젠, 15일 주주 대상 IR 연다…알테오젠바이오로직스 합병 관련 설명</b>\n<a href=\"https://www.cbci.co.kr/news/articleView.html?idxno=613621\">원문 열기 ↗</a>\n\n10. <b>'주말 51만원' 황제 퍼블릭 골프장의 몰락…1700억 PF에 매각 추진</b>\n<a href=\"https://realty.chosun.com/site/data/html_dir/2026/10/08/2026100802526.html\">원문 열기 ↗</a>\n\n11. <b>한컴, 여행플랫폼 '매드엑스컴퍼니' 지분 매각…편입 1년만에 손절</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=675262\">원문 열기 ↗</a>\n\n12. <b>레이커스 매각 놓고 버스家 법적 분쟁…형제 5명, 지니 버스에 공식 반...</b>\n<a href=\"https://sports.khan.co.kr/article/202610081709003?pt=nv\">원문 열기 ↗</a>\n\n13. <b>하나은행, 베트남 BIDV 지분 추가 매입 검토…최대 14억 달러 지분 매각</b>\n<a href=\"https://www.theguru.co.kr/news/article.html?no=108013\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>알테오젠 5.45% 조정…2000억원 투자 유치 이후 변동성</b>\n<a href=\"https://www.job-post.co.kr/news/articleView.html?idxno=231315\">원문 열기 ↗</a>\n\n2. <b>\"심전도만으로 혈액검사 예측\"…웨이비나, 2억 시드투자 유치</b>\n<a href=\"https://www.mt.co.kr/future/2026/10/08/2026100809341484590\">원문 열기 ↗</a>\n\n3. <b>[장외시황] 마더스제약과 엔키화이트햇, 코스닥 상장예비심사 통과</b>\n<a href=\"https://www.etoday.co.kr/news/view/2634001\">원문 열기 ↗</a>\n\n4. <b>베르티스, 코스닥 상장예비심사 신청…영업손실 80억</b>\n<a href=\"https://www.junggi.co.kr/news/articleView.html?idxno=38038\">원문 열기 ↗</a>\n\n5. <b>CCK솔루션, 리벨리온 투자 유치…‘국산 AI 풀스택’으로 금융·공공 공략</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=03880246645610952&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a>\n\n6. <b>마더스제약, 코스닥 상장예비심사 통과…IPO 본격화</b>\n<a href=\"https://www.medicaltimes.com/Main/News/NewsView.html?ID=1171092&amp;ref=naverpc\">원문 열기 ↗</a>\n\n<b>[지배구조·승계·제도]</b>\n1. <b>‘워크아웃’ 기업 15곳에 6400억 쏟았지만…최대주주 교체는 1곳 뿐</b>\n<a href=\"https://www.sedaily.com/article/20099641?ref=naver\">원문 열기 ↗</a>\n\n2. <b>BGF·이마트·현대지에프홀딩스, 지배구조 개편 '박차'</b>\n<a href=\"http://www.srtimes.kr/news/articleView.html?idxno=214326\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>엔켐 - [기재정정]주요사항보고서(타법인주식및출자증권양도결정)</b>\n- 관련 회사: THE GROWHUB\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261008000178\">원문 열기 ↗</a>\n\n2. <b>엔탑자산관리 - 영업양도결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261008000229\">원문 열기 ↗</a>\n\n3. <b>케이프 - 합병등종료보고서(합병)</b>\n- 거래 종결\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261008000704\">원문 열기 ↗</a>\n\n4. <b>블루엠텍 - 최대주주변경을수반하는주식양수도계약체결</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261008900913\">원문 열기 ↗</a>\n\n5. <b>대림통상 - 타법인주식및출자증권처분결정(자율공시)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261008800876\">원문 열기 ↗</a>\n\n6. <b>현대비앤지스틸 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261008800469\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
