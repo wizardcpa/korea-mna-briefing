@@ -1,0 +1,206 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-10-14:38481514531",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-10-14",
+  "generated_at": "2026-10-13T23:17:41.895294+00:00",
+  "sent_at": "2026-10-13T23:20:06+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "38481514531",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "cce2007e555fd0569e403ddef6227d6f286a4ec8",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/38481514531"
+  },
+  "artifact": {
+    "name": "ma-briefing-38481514531",
+    "telegram_path": "2026-10-14/telegram.txt",
+    "briefing_json_path": "2026-10-14/briefing.json"
+  },
+  "source_message": {
+    "sha256": "fe3d7020a24e6f7112636009f2b6b377a95fbb9904956eeeb7b640c87f5e8323",
+    "utf8_bytes": 7973,
+    "visible_utf16_length": 2055
+  },
+  "briefing": {
+    "card_count": 33,
+    "event_ids": [
+      "event:ownership-transfer:홀딩스",
+      "event:ownership-transfer:폴리펩타이드그룹",
+      "event:ownership-transfer:우정항공",
+      "event:deal:교보생명|라플|merger",
+      "event:ownership-transfer:태광타워",
+      "event:alias:앤트로픽데카르트|acquisition",
+      "event:alias:cj제일제당전분당매각|acquisition",
+      "event:article:c89a15c4974bda8047573d15",
+      "event:ownership-transfer:본점",
+      "event:ownership-transfer:한화kai",
+      "event:alias:삼성바이오폴리펩타이드|acquisition",
+      "event:deal:경동나비엔|사업자산|acquisition",
+      "event:deal:기준|완미족발|acquisition",
+      "event:deal:메디컬|스테리스|acquisition",
+      "event:deal:제일엠앤에스|푸른인베스트먼트|acquisition",
+      "event:ownership-transfer:프롬바이오",
+      "event:deal:미래에셋|미리캐피탈|acquisition",
+      "event:ownership-transfer:ytn",
+      "event:ownership-transfer:상상인저축은행",
+      "event:deal:에코프로|에코프로비엠|acquisition",
+      "event:deal:노벨티노빌리티|코아스|acquisition",
+      "event:deal:sk네트웍스|업스테이지upstageco|acquisition",
+      "event:article:abcf1ede1daf8cc7af7eef02",
+      "event:capital-market:태석광학:ipo",
+      "event:funding:아크:amount:krw:200억",
+      "event:article:75ff78698fef198ac9453170",
+      "event:funding:기업들:amount:krw:135억",
+      "event:funding:싣고:round:series-a",
+      "event:funding:탑재부터:amount:krw:135억",
+      "event:article:f906d4d9e5b343324284d074",
+      "event:funding:날고:amount:krw:135억",
+      "event:article:a29ea7a26f47b88b7917ff58",
+      "event:governance-analysis:현대해상:2026-10-13"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:홀딩스": [
+        "stage:confirmed",
+        "status:completed",
+        "status:observed"
+      ],
+      "event:ownership-transfer:폴리펩타이드그룹": [
+        "party:삼성바이오",
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:우정항공": [
+        "stage:confirmed",
+        "status:contract",
+        "status:observed"
+      ],
+      "event:deal:교보생명|라플|merger": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:태광타워": [
+        "status:observed"
+      ],
+      "event:alias:앤트로픽데카르트|acquisition": [
+        "status:observed"
+      ],
+      "event:alias:cj제일제당전분당매각|acquisition": [
+        "control:business_transfer",
+        "stage:ongoing",
+        "status:binding-bid"
+      ],
+      "event:article:c89a15c4974bda8047573d15": [],
+      "event:ownership-transfer:본점": [],
+      "event:ownership-transfer:한화kai": [
+        "status:observed"
+      ],
+      "event:alias:삼성바이오폴리펩타이드|acquisition": [
+        "party:내달",
+        "stage:confirmed",
+        "status:completed",
+        "status:tender-offer"
+      ],
+      "event:deal:경동나비엔|사업자산|acquisition": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:deal:기준|완미족발|acquisition": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:deal:메디컬|스테리스|acquisition": [
+        "price:21억달러"
+      ],
+      "event:deal:제일엠앤에스|푸른인베스트먼트|acquisition": [],
+      "event:ownership-transfer:프롬바이오": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:deal:미래에셋|미리캐피탈|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:ytn": [
+        "status:failed"
+      ],
+      "event:ownership-transfer:상상인저축은행": [
+        "price:1107억원",
+        "stage:ongoing",
+        "status:failed",
+        "status:regulatory-application-withdrawn"
+      ],
+      "event:deal:에코프로|에코프로비엠|acquisition": [
+        "filing:share-acquisition",
+        "party:에코프로",
+        "party:에코프로비엠"
+      ],
+      "event:deal:노벨티노빌리티|코아스|acquisition": [
+        "filing:share-acquisition",
+        "party:노벨티노빌리티",
+        "party:코아스"
+      ],
+      "event:deal:sk네트웍스|업스테이지upstageco|acquisition": [
+        "filing:share-acquisition",
+        "party:sk네트웍스"
+      ],
+      "event:article:abcf1ede1daf8cc7af7eef02": [
+        "filing:deal-completion",
+        "party:hlb글로벌",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:capital-market:태석광학:ipo": [
+        "status:ipo-approved"
+      ],
+      "event:funding:아크:amount:krw:200억": [
+        "amount:krw:200억"
+      ],
+      "event:article:75ff78698fef198ac9453170": [
+        "status:observed"
+      ],
+      "event:funding:기업들:amount:krw:135억": [
+        "amount:krw:135억"
+      ],
+      "event:funding:싣고:round:series-a": [
+        "amount:krw:135억",
+        "round:series-a"
+      ],
+      "event:funding:탑재부터:amount:krw:135억": [
+        "amount:krw:135억"
+      ],
+      "event:article:f906d4d9e5b343324284d074": [
+        "status:ipo-approved"
+      ],
+      "event:funding:날고:amount:krw:135억": [
+        "amount:krw:135억"
+      ],
+      "event:article:a29ea7a26f47b88b7917ff58": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:governance-analysis:현대해상:2026-10-13": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 186,
+        "telegram_sent_at": "2026-10-13T23:20:06+00:00",
+        "sha256": "fe3d7020a24e6f7112636009f2b6b377a95fbb9904956eeeb7b640c87f5e8323",
+        "utf8_bytes": 7973,
+        "visible_utf16_length": 2055,
+        "text": "M&amp;A 브리핑 · 2026.10.14 08:10 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>휴맥스, 홀딩스 흡수합병 완료... 최대주주 변대규로 변경</b>\n- 거래 종결\n<a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=872351\">원문 열기 ↗</a>\n\n2. <b>삼성바이오, 폴리펩타이드그룹 공개매수 성공…응모율 87.88%</b>\n<a href=\"https://www.industrynews.co.kr/news/articleView.html?idxno=87470\">원문 열기 ↗</a>\n- 유사 보도 5건 | <a href=\"https://www.lawissue.co.kr/view.php?ud=202610132243256677f4ab64559d_12\">추가 보도</a>\n\n3. <b>삼성SDS, 우정항공 지분 전량 인수…항공화물 운영·가시성 강화</b>\n- 계약 체결\n<a href=\"https://zdnet.co.kr/view/?no=20261012174804\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.itdaily.kr/news/articleView.html?idxno=242138\">추가 보도</a>\n\n4. <b>[교보생명 구조개편] 새 자본규제 앞 백기…라플 합병 '나비 효과'</b>\n<a href=\"https://news.dealsitetv.com/articles/176748\">원문 열기 ↗</a>\n\n5. <b>하나자산신탁, 역삼 태광타워 매각 추진… 우협에 미래에셋자산운용</b>\n<a href=\"https://biz.chosun.com/stock/market_trend/2026/10/14/26SGKSUZEJGMXEDK426XSWNBQI/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n\n6. <b>아마존, AI 스타트업 디카트 인수 협상… 기업가치 약 9조원</b>\n<a href=\"https://news.appstory.co.kr/daily19636\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.ddaily.co.kr/page/view/2026101308225591547\">추가 보도</a>\n\n7. <b>CJ제일제당 전분당 사업부 매각, 본입찰 이달 21일로 연기</b>\n<a href=\"https://www.investchosun.com/site/data/html_dir/2026/10/13/2026101380027.html\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"http://www.smedaily.co.kr/news/articleView.html?idxno=364540\">추가 보도</a>\n\n8. <b>홈플러스, 2000억 수혈에도 납품 신용거래 막혀…10월 말 M&amp;A 분수령</b>\n<a href=\"https://sateconomy.co.kr/news/view/1065574961036881\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"http://www.segyebiz.com/newsView/20261013519122?OutUrl=naver\">추가 보도</a>\n\n9. <b>[대백 본점 매각] 4년 전보다 825억원 낮은 가격…재무 위기 얼마나 심각...</b>\n<a href=\"https://www.yeongnam.com/web/view.php?key=20261013023534360\">원문 열기 ↗</a>\n\n10. <b>[2026 국감] 방사청장, 한화-KAI 인수 가능성에 \"국익 중심 검토\"</b>\n<a href=\"http://www.inews24.com/view/2014630\">원문 열기 ↗</a>\n\n<b>[한국 연계 M&amp;A]</b>\n1. <b>삼성바이오, 폴리펩타이드그룹 공개매수 조건 충족 “11월 인수 완료”</b>\n- 관련 회사: 내달\n<a href=\"https://www.sedaily.com/article/20100983?ref=naver\">원문 열기 ↗</a>\n- 유사 보도 58건 | <a href=\"http://www.paxetv.com/news/articleView.html?idxno=284048\">추가 보도</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>[Biz&amp;Law] 경동나비엔, 캐나다 스마트원 사업자산 인수 완료</b>\n<a href=\"http://www.the-biz.co.kr/news/articleView.html?idxno=729094\">원문 열기 ↗</a>\n\n2. <b>완미족발, 기업가치 기준 경영권 양수도 체결…이상화 대표 중심 새 경영 체제 구축</b>\n<a href=\"https://www.fntoday.co.kr/news/articleView.html?idxno=395156\">원문 열기 ↗</a>\n\n3. <b>스테리스, 수술용 의료소모품 업체 조더스 메디컬 21억달러에 인수</b>\n<a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=618447\">원문 열기 ↗</a>\n\n4. <b>'최대 390억 베팅' 푸른인베스트먼트, 제일엠앤에스 인수</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202610130810429300104334\">원문 열기 ↗</a>\n\n5. <b>‘건기식 강자’ 프롬바이오, 경영권 매각 추진...‘탈모 신약’ 반전 안 통했다</b>\n<a href=\"https://biz.chosun.com/science-chosun/bio/2026/10/14/LNE3HVBD2NGPTLB2XNDFMO3MZQ/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n\n6. <b>美 미리캐피탈, 미코 2대 주주로…넴 인수금융은 산은·미래에셋 주선</b>\n<a href=\"https://www.hankyung.com/article/2026101379521\">원문 열기 ↗</a>\n\n7. <b>[2026 국감]김현 의원, YTN 매각 책임 추궁···KT '통일TV 중단' 사과</b>\n<a href=\"http://www.finomy.com/news/articleView.html?idxno=263482\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.shinailbo.co.kr/news/articleView.html?idxno=5071002\">추가 보도</a>\n\n8. <b>[이슈] 상상인저축銀 1107억 매각 왜 장기 표류하나…계약 해제권에 손...</b>\n<a href=\"https://www.the-today.com/news/articleView.html?idxno=91614\">원문 열기 ↗</a>\n- 중요 후속: <a href=\"https://www.the-today.com/news/articleView.html?idxno=91662\">상상인저축銀 매각 5차례 연기…승인 신청 철회한 KBI '인수 의지'가 해명 전부?(2부) - 더투데이</a>\n- 유사 보도 2건 | <a href=\"http://www.koreastocknews.com/news/articleView.html?idxno=121711\">추가 보도</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>태석광학, 코스닥 상장예비심사 통과</b>\n<a href=\"https://www.yna.co.kr/view/AKR20261013165600008?input=1195m\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://biz.sbs.co.kr/article_hub/20000339722?division=NAVER\">추가 보도</a>\n\n2. <b>의료AI 아크, 200억 투자 유치 이어 정부 R&amp;D 지원까지 확보</b>\n<a href=\"https://kormedi.com/?p=2884006\">원문 열기 ↗</a>\n\n3. <b>천안시 'C-STAR' 기업, 민간 투자 유치·누리호 탑재 성과 올려</b>\n<a href=\"https://www.m-i.kr/news/articleView.html?idxno=2005407\">원문 열기 ↗</a>\n\n4. <b>천안시 'C-STAR' 기업들, 누리호 탑재·135억 투자 유치 등 성과</b>\n<a href=\"https://www.newstnt.com/news/articleView.html?idxno=722657\">원문 열기 ↗</a>\n\n5. <b>[천안 24시] 누리호 싣고 135억 투자 유치까지…천안 ‘C-STAR’ 스타트업 미래 성장동력으로 부상 - 시사저널</b>\n- 시리즈 A\n<a href=\"https://www.sisajournal.com/news/articleView.html?idxno=389897\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"http://www.chungnamilbo.co.kr/news/articleView.html?idxno=914263\">추가 보도</a>\n\n6. <b>누리호 탑재부터 135억 투자 유치까지…천안시 C-STAR 기업들 ‘두각’</b>\n<a href=\"http://www.sisanews24.co.kr/19617\">원문 열기 ↗</a>\n\n7. <b>한국거래소, 태석광학 코스닥 상장예비심사 승인</b>\n<a href=\"https://www.pinpointnews.co.kr/news/articleView.html?idxno=495011\">원문 열기 ↗</a>\n\n8. <b>천안 스타트업, 우주로 날고 135억 투자유치까지…'산업대전환' 가속</b>\n<a href=\"https://www.ccdn.co.kr/news/articleView.html?idxno=1104332\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>브이아이자산운용, 싱가포르 법인으로 최대주주 변경</b>\n<a href=\"https://www.dailybrief.co.kr/news/articleView.html?idxno=6975\">원문 열기 ↗</a>\n\n2. <b>정몽윤 현대해상 회장, 장남에 지분 6% 증여…승계는 '아직'</b>\n<a href=\"https://www.newstopkorea.com/news/articleView.html?idxno=48134\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>에코프로 - [기재정정]타법인주식및출자증권취득결정</b>\n- 관련 회사: 에코프로비엠\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261013900404\">원문 열기 ↗</a>\n\n2. <b>코아스 - [기재정정]타법인주식및출자증권취득결정</b>\n- 관련 회사: 노벨티노빌리티\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261013800426\">원문 열기 ↗</a>\n\n3. <b>SK네트웍스 - 타법인주식및출자증권취득결정(자율공시)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261013800573\">원문 열기 ↗</a>\n\n4. <b>HLB글로벌 - 합병등종료보고서(합병)</b>\n- 거래 종결\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261013000283\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
