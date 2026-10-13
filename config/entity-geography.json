@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "entities": [
+    {
+      "name": "파로홀딩스",
+      "canonical_name": "파로홀딩스",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.xn--hg3bqc248ay9b.kr/index",
+      "official_domains": ["xn--hg3bqc248ay9b.kr"],
+      "checked_at": "2026-10-13",
+      "verification_method": "official_page",
+      "evidence_text": "상호명: (주)파로홀딩스. 주소: 서울 강남구 논현동 118길 20, 3층"
+    },
+    {
+      "name": "완미족발",
+      "canonical_name": "파로홀딩스",
+      "country": "KR",
+      "relationship": "brand_operator",
+      "source_url": "https://www.xn--hg3bqc248ay9b.kr/index",
+      "official_domains": ["xn--hg3bqc248ay9b.kr"],
+      "checked_at": "2026-10-13",
+      "verification_method": "official_page",
+      "evidence_text": "완미족발 공식 사이트. 상호명: (주)파로홀딩스. 주소: 서울 강남구 논현동 118길 20, 3층"
+    },
+    {
+      "name": "가제트코리아",
+      "canonical_name": "가제트코리아",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.gadget.network/home",
+      "official_domains": ["gadget.network"],
+      "checked_at": "2026-10-13",
+      "verification_method": "official_search_index",
+      "evidence_text": "가제트코리아 본사 : 서울특별시 강서구 마곡중앙5로 22, 9층. 싱가포르법인은 별도로 표시됨."
+    },
+    {
+      "name": "유심사",
+      "canonical_name": "가제트코리아",
+      "country": "KR",
+      "relationship": "brand_operator",
+      "source_url": "https://www.gadget.network/home",
+      "relationship_source_url": "https://www.usimsa.com/terms/usimsa-terms",
+      "relationship_verification_method": "official_page",
+      "official_domains": ["gadget.network"],
+      "checked_at": "2026-10-13",
+      "verification_method": "official_search_index",
+      "evidence_text": "가제트코리아는 eSIM 기반 데이터 로밍 플랫폼 '유심사'를 운영. 본사 : 서울특별시 강서구 마곡중앙5로 22, 9층. 싱가포르법인은 별도."
+    }
+  ]
+}

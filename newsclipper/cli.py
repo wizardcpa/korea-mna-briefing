@@ -28,6 +28,11 @@ def main() -> int:
     parser.add_argument("--max-per-query", type=int, default=100)
     parser.add_argument("--archive-root", default="")
     parser.add_argument(
+        "--geography-cache",
+        default="",
+        help="Optional country-evidence cache for live runs, separate from delivery history.",
+    )
+    parser.add_argument(
         "--event-ledger",
         default=".briefing-state/events-v1.json",
         help="Persistent cross-day event state for live runs; pass an empty value to disable.",
@@ -83,6 +88,7 @@ def main() -> int:
         since_hours=since_hours,
         max_per_query=args.max_per_query,
         event_ledger_path=comparison_event_ledger_path,
+        geography_cache_path=Path(args.geography_cache) if args.mode == "live" and args.geography_cache else None,
     )
     print(f"Generated {len(briefing.items)} classified items")
     print(f"Lookback hours: {since_hours}")

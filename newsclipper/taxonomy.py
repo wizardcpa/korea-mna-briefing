@@ -20,6 +20,7 @@ from newsclipper.event_semantics import (
 
 from newsclipper.dart_reports import is_transaction_cancellation_report
 from newsclipper.models import ClassifiedItem, NewsItem
+from newsclipper.geography_evidence import validated_geography_parties
 from newsclipper.transaction_evidence import (
     confirmed_contract_clauses,
     failure_is_transaction_outcome,
@@ -69,6 +70,7 @@ GEO_DOMESTIC = "domestic"
 GEO_INBOUND = "inbound"
 GEO_OUTBOUND = "outbound"
 GEO_CROSS_BORDER = "cross_border"
+GEO_KOREA_RELATED = "korea_related"
 GEO_FOREIGN = "foreign"
 GEO_UNKNOWN = "unknown"
 
@@ -715,6 +717,12 @@ def effective_story_role(item: ClassifiedItem) -> str:
 
 
 def effective_geography(item: ClassifiedItem) -> str:
+    verified = verified_transaction_geography(item.item)
+    if verified:
+        return verified
+    if item.geography == GEO_KOREA_RELATED:
+        # This new classification requires evidence, not a caller-supplied label.
+        return GEO_UNKNOWN
     if item.geography and item.geography != GEO_UNKNOWN:
         return item.geography
     return infer_geography(item.item)
@@ -2741,6 +2749,9 @@ def is_active_samsung_sdi_display_stake_sale(
 
 
 def infer_geography(item: NewsItem) -> str:
+    verified = verified_transaction_geography(item)
+    if verified:
+        return verified
     metadata_geography = _metadata_geography(item.metadata)
     if metadata_geography:
         return metadata_geography
@@ -2825,6 +2836,65 @@ def infer_geography(item: NewsItem) -> str:
     if _has_strong_domestic_transaction_evidence(item):
         return GEO_DOMESTIC
     return GEO_UNKNOWN
+
+
+def verified_transaction_geography(item: NewsItem) -> str:
+    """Separate a proved Korean connection from an unproved deal direction.
+
+    Evidence belongs to the actual legal entity in a current transaction role.
+    A parent's country cannot be inherited by an overseas subsidiary or brand.
+    An empty result means no accepted evidence; ``unknown`` means accepted but
+    insufficient or contradictory evidence and must not fall back to a guess.
+    """
+
+    parties = validated_geography_parties(item)
+    if not parties:
+        return ""
+    entity_countries: dict[str, set[str]] = {}
+    role_countries: dict[str, set[str]] = {}
+    for party in parties:
+        country = party["country"]
+        entity_countries.setdefault(party["canonical_name"].casefold(), set()).add(country)
+        role_countries.setdefault(party["role"], set()).add(country)
+    if any(len(countries) > 1 for countries in entity_countries.values()):
+        return GEO_UNKNOWN
+    for role, countries in role_countries.items():
+        prior_country = str(item.metadata.get(f"{role}_country") or "").strip().upper()
+        if prior_country in {"KOR", "KOREA", "SOUTH KOREA"}:
+            prior_country = "KR"
+        if prior_country and prior_country not in countries:
+            return GEO_UNKNOWN
+    buyers = role_countries.get("buyer", set())
+    targets = role_countries.get("target", set())
+    sellers = role_countries.get("seller", set())
+    korean = "KR" in set().union(*role_countries.values())
+    roles = item.metadata.get("transaction_party_roles")
+    if isinstance(roles, dict):
+        for role in ("buyer", "target"):
+            raw_names = roles.get(role, [])
+            if isinstance(raw_names, str):
+                raw_names = [raw_names]
+            if not isinstance(raw_names, list):
+                continue
+            proved_names = {
+                _compact(party[field])
+                for party in parties if party["role"] == role
+                for field in ("name", "canonical_name")
+            }
+            if any(_compact(name) not in proved_names for name in raw_names if name):
+                # A known Korean co-buyer does not establish the nationality
+                # of the rest of its consortium.
+                return GEO_KOREA_RELATED if korean else GEO_UNKNOWN
+    if buyers and targets:
+        if buyers == targets == {"KR"}:
+            return GEO_KOREA_RELATED if sellers - {"KR"} else GEO_DOMESTIC
+        if buyers == {"KR"} and "KR" not in targets:
+            return GEO_OUTBOUND
+        if "KR" not in buyers and targets == {"KR"}:
+            return GEO_INBOUND
+        if not korean:
+            return GEO_FOREIGN
+    return GEO_KOREA_RELATED if korean else GEO_UNKNOWN
 
 
 def is_foreign_news_desk(item: NewsItem) -> bool:

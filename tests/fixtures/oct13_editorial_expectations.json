@@ -20,6 +20,8 @@
     {"name":"hanwha-split-analysis-subject-preserved","title_contains_any":["한화 인적분할"],"card_count":1,"public_section":"지배구조·상속·승계","forbidden_transaction_parties":["다만"]},
     {"name":"frontier-minority-closing-preserved","title_contains_any":["프런티어PE"],"card_count":1,"public_section":"지분투자","required_transaction_parties":["아센디아"],"required_facts":["status:completed"]},
     {"name":"cgbio-current-subsidiary-stake-increase","title_contains_any":["시지바이오"],"card_count":1,"public_section":"지분투자","required_transaction_parties":["시지바이오","시지메드텍"],"forbidden_statuses":["failed"],"forbidden_facts":["status:failed","control:control_transfer"]},
+    {"name":"wanmi-verified-korean-connection","title_contains_any":["완미족발"],"card_count":1,"public_section":"한국 연계 M&A"},
+    {"name":"usimsa-verified-korean-connection","title_contains_any":["유심사"],"card_count":1,"public_section":"한국 연계 M&A"},
     {"name":"no-publisher-suffix-noise","title_contains_any":["한화","완미족발"],"title_must_not_contain":["투어코리아","데일리환경","ㅍㅍㅅㅅ PPSS"]}
   ]
 }

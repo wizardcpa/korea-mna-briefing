@@ -1,0 +1,376 @@
+"""Conservative, source-backed geography for currently unidentified parties.
+
+This does not infer nationality from a name, investor, parent or publisher. A
+brand's operator is evidence about that brand only, never an identity alias.
+"""
+from __future__ import annotations
+
+import codecs
+import html
+import json
+import re
+import time
+import urllib.parse
+import urllib.request
+from datetime import date, datetime
+from functools import lru_cache
+from html.parser import HTMLParser
+from pathlib import Path
+from typing import Any
+
+from newsclipper.dedupe import canonical_article_url_key
+from newsclipper.models import ClassifiedItem, NewsItem
+from newsclipper.sources.title_recovery import _is_public_article_url, _SameArticleRedirect
+
+REGISTRY_PATH = Path(__file__).resolve().parents[1] / "config" / "entity-geography.json"
+CACHE_TTL_DAYS = 30
+REGISTRY_TTL_DAYS = 365
+_ROLES = {"buyer", "seller", "target"}
+_PLACES = {
+    "KR": r"대한민국|한국|서울(?:특별시)?|부산(?:광역시)?|인천(?:광역시)?|대전(?:광역시)?|경기도",
+    "US": r"미국", "GB": r"영국", "JP": r"일본", "CN": r"중국",
+    "SG": r"싱가포르", "DE": r"독일", "FR": r"프랑스", "CA": r"캐나다",
+    "AU": r"호주", "IN": r"인도", "ID": r"인도네시아", "VN": r"베트남",
+}
+
+
+def _day(value: Any) -> date | None:
+    if isinstance(value, datetime):
+        return value.date()
+    if isinstance(value, date):
+        return value
+    try:
+        return date.fromisoformat(str(value)[:10])
+    except (TypeError, ValueError):
+        return None
+
+
+def _name(value: str) -> str:
+    # Preserve overseas subsidiary suffixes and punctuation such as M&S.
+    value = re.sub(r"\(\s*주\s*\)|㈜|주식회사", "", str(value))
+    return re.sub(r"\s+", "", value).casefold()
+
+
+def _mentioned(name: str, text: str) -> bool:
+    escaped = re.escape(_name(name))
+    compact = _name(text)
+    return bool(re.search(r"(?<![a-z0-9가-힣])" + escaped + r"(?=$|[^a-z0-9가-힣]|[은는이가을를의와과](?:[^a-z0-9가-힣]|$))", compact)) or bool(
+        re.search(r"(?<![a-z0-9가-힣])" + re.escape(name) + r"(?=$|[^a-z0-9가-힣]|[은는이가을를의와과](?:\s|$))", text, re.I)
+    )
+
+
+def _names_a_subsidiary(name: str, title: str) -> bool:
+    places = "|".join(_PLACES.values())
+    return bool(re.search(
+        rf"(?<![a-zA-Z0-9가-힣]){re.escape(name)}(?:의)?\s+"
+        rf"(?:(?:{places}|국내|해외|현지|말레이시아|태국|필리핀)\s*)?"
+        r"(?:법인|자회사|지사|지점)(?=[은는이가을를의\s,.'’\"”]|$)", title,
+    ))
+
+
+def _bindings(item: NewsItem) -> list[tuple[str, str]]:
+    roles = item.metadata.get("transaction_party_roles", {})
+    if not roles:
+        # Some target-led cards intentionally have no buyer. Read explicit
+        # headline grammar without changing persisted identity metadata.
+        names = item.metadata.get("companies", [])
+        names = names if isinstance(names, list) else []
+        names = set(name for name in names if isinstance(name, str)) | {row.get("name", "") for row in _load_registry() if isinstance(row, dict)}
+        targets = []
+        for name in names:
+            if not name or not _mentioned(name, item.title) or _names_a_subsidiary(name, item.title):
+                continue
+            token = re.escape(name)
+            if re.search(rf"(?:^|[\s'‘\"“]){token}['’\"”]?\s+(?:경영권\s*)?인수(?:\s|[.…]|$)", item.title) or re.match(
+                rf"^[\s'‘\"“]*{token}['’\"”]?\s*[,，]\s*경영권\s*(?:양수도|매각|양도)\s*(?:계약|추진|검토|체결)", item.title,
+            ):
+                targets.append(("target", name))
+        return sorted(targets)
+    if not isinstance(roles, dict):
+        return []
+    result = []
+    for role in sorted(_ROLES):
+        values = roles.get(role, [])
+        if isinstance(values, str):
+            values = [values]
+        if isinstance(values, list):
+            for name in values:
+                if isinstance(name, str) and len(_name(name)) >= 2 and _mentioned(name, item.title + " " + item.raw_snippet) and not _names_a_subsidiary(name, item.title):
+                    result.append((role, name))
+    return result
+
+
+def _load_registry(path: Path | str | None = None) -> list[dict]:
+    try:
+        source = Path(path or REGISTRY_PATH)
+        stat = source.stat()
+        return _cached_registry(str(source.resolve()), stat.st_mtime_ns, stat.st_size)
+    except (OSError, ValueError, TypeError, AttributeError):
+        return []
+
+
+@lru_cache(maxsize=8)
+def _cached_registry(path: str, mtime_ns: int, size: int) -> list[dict]:
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    return data.get("entities", []) if data.get("schema_version") == 1 else []
+
+
+def _valid_registry_row(row: dict, as_of: date) -> bool:
+    if any(not isinstance(row.get(key), str) for key in (
+        "name", "canonical_name", "country", "relationship", "source_url", "checked_at", "verification_method", "evidence_text",
+    )):
+        return False
+    checked = _day(row.get("checked_at"))
+    if not checked or not 0 <= (as_of - checked).days <= REGISTRY_TTL_DAYS:
+        return False
+    source = row.get("source_url", "")
+    if not _is_public_article_url(source) or row.get("country") not in _PLACES:
+        return False
+    host = (urllib.parse.urlsplit(source).hostname or "").lower()
+    domains = row.get("official_domains", [])
+    if not isinstance(domains, list) or not any(host == d or host.endswith("." + d) for d in domains if isinstance(d, str) and d):
+        return False
+    return bool(row.get("name") and row.get("canonical_name") and row.get("evidence_text")
+                and row.get("relationship") in {"exact_legal_entity", "brand_operator"}
+                and row.get("verification_method") in {"official_search_index", "official_page"})
+
+
+def _asserted_location(sentence: str, match: re.Match) -> bool:
+    # A denial of the *deal* does not negate an asserted headquarters modifier.
+    # Stop at that distinct predicate, but retain nationality/headquarters
+    # corrections and uncertainty attached to the location claim itself.
+    tail = sentence[match.end():]
+    deal = re.search(r"인수|매각|합병|공개\s*매수|경영권|투자\s*유치", tail)
+    if deal:
+        tail = tail[:deal.start()]
+    context = sentence[max(0, match.start() - 24):match.end()] + tail
+    return not bool(re.search(
+        r"아니|아닌|아님|아냐|않|못하|사실\s*무근|허위|거짓|오보|오기|오류|정정|잘못|부인|부정"
+        r"|추정|추측|미확인|불확실|불명확|불명|가능성|소문|루머|주장"
+        r"|확인\s*(?:되지|안|할\s*수\s*없)|(?:본사|소재지|국적).{0,20}(?:알\s*수\s*없|확인\s*필요)"
+        r"|(?:것으로|듯하|듯\s*보|것\s*같).{0,12}(?:보인|보여|보이|추측|추정)", context,
+    ))
+
+
+def _location_evidence(text: str, name: str) -> list[tuple[str, str]]:
+    """Require a literal party immediately connected to its own headquarters."""
+    target = re.escape(name)
+    places = "|".join(_PLACES.values())
+    foreign_suffix = rf"(?!\s*(?:(?:{places}|국내|해외|현지|말레이시아|태국|필리핀)\s*)?(?:법인|지사|자회사|지점))"
+    boundary = foreign_suffix + r"(?=$|[\s,.'\"’”()·]|[은는이가을를의와과](?:\s|$))"
+    findings = []
+    for sentence in re.split(r"(?<=[.!?。])\s+|[\r\n]+", html.unescape(text)):
+        if re.search(r"과거|이전\s*본사|본사.{0,20}(?:이전할|옮길|예정)", sentence):
+            continue
+        for country, places in _PLACES.items():
+            location = rf"(?:{places})"
+            patterns = [
+                rf"{location}(?:에|에다)\s*본사(?:를|을)\s*(?:둔|두고\s*있는)\s*{target}{boundary}",
+                rf"(?<![a-zA-Z0-9가-힣]){target}(?:은|는|의)?\s*(?:본사(?:는|가)?\s*:?\s*)?{location}(?:에|에다)\s*본사(?:를|을)\s*(?:두|뒀)",
+                rf"(?<![a-zA-Z0-9가-힣]){target}(?:의)?\s*본사(?:는|가)?\s*:?\s*{location}(?:에|\s|$)",
+                rf"{location}\s*(?:소재|기반)의?\s*(?:기업|회사|법인)?\s*{target}{boundary}",
+                rf"(?<![a-zA-Z0-9가-힣]){target}(?:은|는)\s*{location}\s*(?:기업|회사|법인)(?:이|으로|이다|\s|$)",
+            ]
+            if any(_asserted_location(sentence, match) for pattern in patterns for match in re.finditer(pattern, sentence, re.I)):
+                findings.append((country, sentence.strip()[:1000]))
+    return findings
+
+
+def validated_geography_parties(item: NewsItem) -> list[dict[str, Any]]:
+    evidence = item.metadata.get("geography_evidence", {})
+    if not isinstance(evidence, dict) or evidence.get("schema_version") != 1:
+        return []
+    as_of = _day(evidence.get("as_of"))
+    if as_of is None:
+        return []
+    bindings = {(role, _name(name)) for role, name in _bindings(item)}
+    registry = _load_registry()
+    result = []
+    for row in evidence.get("parties", []) if isinstance(evidence.get("parties"), list) else []:
+        if not isinstance(row, dict) or any(not isinstance(row.get(key), str) for key in (
+            "role", "name", "canonical_name", "country", "relationship", "source_url", "checked_at", "verification_method", "evidence_text",
+        )) or (row.get("role"), _name(row.get("name", ""))) not in bindings:
+            continue
+        checked = _day(row.get("checked_at"))
+        if not checked or checked > as_of or not _is_public_article_url(row.get("source_url", "")):
+            continue
+        method = row.get("verification_method")
+        if method in {"official_search_index", "official_page"}:
+            keys = ("canonical_name", "country", "relationship", "source_url", "checked_at", "verification_method", "evidence_text")
+            if not any(_name(record.get("name", "")) == _name(row["name"])
+                       and all(record.get(key) == row.get(key) for key in keys)
+                       and _valid_registry_row(record, as_of) for record in registry if isinstance(record, dict)):
+                continue
+        elif method in {"article_snippet", "article_body"}:
+            quote = row.get("evidence_text", "")
+            if (as_of - checked).days > CACHE_TTL_DAYS or row.get("relationship") != "exact_legal_entity" or _name(row.get("canonical_name", "")) != _name(row["name"]):
+                continue
+            if canonical_article_url_key(row["source_url"]) != canonical_article_url_key(item.url):
+                continue
+            if method == "article_snippet" and quote not in html.unescape(item.raw_snippet):
+                continue
+            if (row.get("country"), quote) not in _location_evidence(quote, row["name"]):
+                continue
+        else:
+            continue
+        if row not in result:
+            result.append(dict(row))
+    return result
+
+
+def _article_rows(item: NewsItem, text: str, method: str, as_of: date) -> list[dict]:
+    return [dict(role=role, name=name, canonical_name=name, country=country,
+                 source_url=item.url, checked_at=as_of.isoformat(), relationship="exact_legal_entity",
+                 verification_method=method, evidence_text=quote)
+            for role, name in _bindings(item) for country, quote in _location_evidence(text, name)]
+
+
+class _ArticleBody(HTMLParser):
+    """Only explicit article containers; publisher footers never provide evidence."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack: list[tuple[str, bool, bool]] = []
+        self.parts: list[str] = []
+        self.urls: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        marker = " ".join(str(attrs.get(key, "")) for key in ("id", "class", "itemprop"))
+        active = tag == "article" or bool(re.search(r"(?:^|\s)(?:article[-_]?body|articleBodyContents|article-view-content|newsct_article|newsEndContents|articleBody)(?:\s|$)", marker, re.I))
+        excluded = tag in {"footer", "nav", "aside", "header", "script", "style", "form"} or bool(re.search(r"footer|related|recommend|advert|copyright|reporter|author-bio", marker, re.I))
+        if tag == "link" and "canonical" in (attrs.get("rel") or "").split():
+            self.urls.append(attrs.get("href") or "")
+        if tag == "meta" and (attrs.get("property") or "").lower() == "og:url":
+            self.urls.append(attrs.get("content") or "")
+        if tag not in {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}:
+            self.stack.append((tag, active, excluded))
+        if tag in {"p", "br", "div"}:
+            self.parts.append("\n")
+
+    def handle_endtag(self, tag):
+        for index in range(len(self.stack) - 1, -1, -1):
+            if self.stack[index][0] == tag:
+                del self.stack[index:]
+                break
+        if tag in {"p", "div", "article"}:
+            self.parts.append("\n")
+
+    def handle_data(self, data):
+        if any(active for _, active, _ in self.stack) and not any(excluded for _, _, excluded in self.stack):
+            self.parts.append(data)
+
+
+def _article_text(markup: str, source_url: str) -> str:
+    parser = _ArticleBody()
+    parser.feed(markup)
+    if any(canonical_article_url_key(urllib.parse.urljoin(source_url, url)) != canonical_article_url_key(source_url) for url in parser.urls if url):
+        return ""
+    return "".join(parser.parts)
+
+
+def _fetch_article(url: str, *, timeout: float, deadline: float) -> tuple[str, str]:
+    request = urllib.request.Request(url, headers={"User-Agent": "Korea-MNA-Briefing/1.0", "Accept-Encoding": "identity"})
+    with urllib.request.build_opener(_SameArticleRedirect()).open(request, timeout=timeout) as response:
+        final_url = response.geturl()
+        if not _is_public_article_url(final_url) or canonical_article_url_key(final_url) != canonical_article_url_key(url):
+            raise ValueError("Geography source changed article")
+        if response.headers.get_content_type() not in {"text/html", "application/xhtml+xml"}:
+            raise ValueError("Geography source is not HTML")
+        chunks, remaining = [], 524288
+        reader = getattr(response, "read1", response.read)
+        while remaining and time.monotonic() < deadline:
+            chunk = reader(min(65536, remaining))
+            if not chunk:
+                break
+            chunks.append(chunk)
+            remaining -= len(chunk)
+        payload = b"".join(chunks)
+        encoding = response.headers.get_content_charset()
+    for candidate in dict.fromkeys([encoding or "utf-8", "utf-8", "cp949"]):
+        try:
+            return codecs.getincrementaldecoder(candidate)(errors="strict").decode(payload, final=False), final_url
+        except (LookupError, UnicodeDecodeError):
+            continue
+    raise ValueError("Unknown geography source encoding")
+
+
+def enrich_unknown_geographies(
+    classified_items: list[ClassifiedItem], *, as_of: datetime | date,
+    registry_path: Path | str | None = None, allow_network: bool = False,
+    cache_path: Path | str | None = None, max_pages: int = 8,
+    timeout_seconds: float = 4.0, budget_seconds: float = 20.0,
+) -> dict[str, Any]:
+    """Attach evidence only; caller decides geography by reclassifying changed items."""
+    day = _day(as_of)
+    if day is None:
+        raise ValueError("A valid geography evidence cutoff is required")
+    started = time.monotonic()
+    deadline = started + max(0, min(20.0, budget_seconds))
+    stats: dict[str, Any] = dict(examined=0, enriched=0, requests=0, fetch_failures=0,
+                                cache_hits=0, budget_skipped=0, enriched_urls=[])
+    registry = _load_registry(registry_path)
+    cache: dict[str, Any] = {}
+    if cache_path is not None:
+        try:
+            stored = json.loads(Path(cache_path).read_text(encoding="utf-8"))
+            cache = stored.get("articles", {}) if stored.get("schema_version") == 1 else {}
+            if not isinstance(cache, dict):
+                cache = {}
+        except (OSError, ValueError, TypeError, AttributeError):
+            pass
+    fetched: dict[str, str] = {}
+    changed_cache = False
+    for classified in classified_items:
+        if classified.geography != "unknown":
+            continue
+        item = classified.item
+        stats["examined"] += 1
+        bindings = _bindings(item)
+        if not bindings:
+            continue
+        rows = []
+        for role, name in bindings:
+            rows.extend(dict(record, role=role, name=name) for record in registry
+                        if isinstance(record, dict) and _name(record.get("name", "")) == _name(name) and _valid_registry_row(record, day))
+        rows.extend(_article_rows(item, item.raw_snippet, "article_snippet", day))
+        key = canonical_article_url_key(item.url)
+        original = item.metadata.get("geography_evidence")
+        if not rows and isinstance(cache.get(key), dict):
+            item.metadata["geography_evidence"] = dict(cache[key], as_of=day.isoformat())
+            rows = validated_geography_parties(item)
+            stats["cache_hits"] += bool(rows)
+        if not rows and allow_network and _is_public_article_url(item.url):
+            if key not in fetched and (stats["requests"] >= min(8, max_pages) or time.monotonic() >= deadline):
+                stats["budget_skipped"] += 1
+            else:
+                if key not in fetched:
+                    stats["requests"] += 1
+                    try:
+                        markup, final_url = _fetch_article(item.url, timeout=max(.001, min(4.0, timeout_seconds, deadline-time.monotonic())), deadline=deadline)
+                        fetched[key] = _article_text(markup, final_url)
+                    except Exception:
+                        stats["fetch_failures"] += 1
+                        fetched[key] = ""
+                rows = _article_rows(item, fetched.get(key, ""), "article_body", day)
+                if rows and cache_path is not None:
+                    cache[key] = dict(schema_version=1, as_of=day.isoformat(), parties=rows)
+                    changed_cache = True
+        if rows:
+            item.metadata["geography_evidence"] = dict(schema_version=1, as_of=day.isoformat(), parties=rows)
+            if item.metadata["geography_evidence"] != original:
+                stats["enriched"] += 1
+                if key not in stats["enriched_urls"]:
+                    stats["enriched_urls"].append(key)
+        elif original is None:
+            item.metadata.pop("geography_evidence", None)
+        else:
+            item.metadata["geography_evidence"] = original
+    if cache_path is not None and changed_cache:
+        path = Path(cache_path)
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(dict(schema_version=1, articles=cache), ensure_ascii=False, indent=2), encoding="utf-8")
+        except OSError:
+            stats["cache_write_failed"] = True
+    stats["elapsed_seconds"] = round(time.monotonic() - started, 3)
+    return stats

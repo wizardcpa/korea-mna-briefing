@@ -14,6 +14,7 @@ from typing import Any, Iterable
 from urllib.parse import parse_qs, urlsplit
 
 from newsclipper.amounts import iter_korean_won_amounts, parse_korean_won_amount
+from newsclipper.geography_evidence import validated_geography_parties
 from newsclipper.dart_details import is_dart_schema_label_value
 from newsclipper.event_history import (
     _material_additions,
@@ -31,6 +32,7 @@ from newsclipper.issues import (
 )
 from newsclipper.renderers import (
     MA_CROSS_BORDER_SECTION,
+    MA_KOREA_RELATED_SECTION,
     MA_DOMESTIC_SECTION,
     MA_GLOBAL_SECTION,
     REGULATORY_GOVERNANCE_SECTION,
@@ -41,6 +43,7 @@ from newsclipper.taxonomy import (
     EVENT_MINORITY_EQUITY,
     EVENT_MNA,
     GEO_FOREIGN,
+    GEO_KOREA_RELATED,
     GEO_UNKNOWN,
     ROLE_REGULATORY,
     ROLE_STATUS_UPDATE,
@@ -50,6 +53,7 @@ from newsclipper.taxonomy import (
     effective_event_type,
     effective_geography,
     effective_story_role,
+    verified_transaction_geography,
 )
 
 
@@ -514,6 +518,7 @@ def _cluster_reason_codes(
     if policy_topic and section in {
         MA_DOMESTIC_SECTION,
         MA_CROSS_BORDER_SECTION,
+        MA_KOREA_RELATED_SECTION,
         MA_GLOBAL_SECTION,
     }:
         reasons.add("policy_in_mna_section")
@@ -1047,6 +1052,19 @@ def _geography_reason(
 ) -> str:
     geographies = {effective_geography(item) for item in cluster.items}
     event_type = effective_event_type(cluster.representative)
+    verified_geographies = {
+        verified_transaction_geography(item.item) for item in cluster.items
+    } - {""}
+    if GEO_UNKNOWN in verified_geographies:
+        return "unresolved_transaction_geography"
+    if (
+        GEO_KOREA_RELATED in geographies
+        and not geographies.intersection({"inbound", "outbound", "cross_border"})
+        and GEO_KOREA_RELATED in verified_geographies
+    ):
+        # A verified Korean party is enough for the neutral Korea-linked heading.
+        # Requiring a foreign counterparty here would invent a deal direction.
+        return ""
     if (
         event_type == EVENT_MINORITY_EQUITY
         and geographies
@@ -1113,6 +1131,12 @@ def _has_verified_korean_transaction_link(
     transaction filing with a Korean issuer identity.
     """
 
+    if any(
+        verified_transaction_geography(item.item)
+        in {"domestic", "inbound", "outbound", GEO_KOREA_RELATED}
+        for item in cluster.items
+    ):
+        return True
     if _country_codes(cluster).intersection(_KOREAN_COUNTRY_CODES):
         return True
     if "korean" in _structured_role_party_geographies(cluster):
@@ -1144,6 +1168,8 @@ def _country_codes(cluster: IssueCluster) -> set[str]:
     result: set[str] = set()
     for item in cluster.items:
         metadata = item.item.metadata
+        if verified_transaction_geography(item.item) != GEO_UNKNOWN:
+            result.update(party["country"] for party in validated_geography_parties(item.item))
         for key in ("buyer_country", "seller_country", "target_country", "country"):
             value = str(metadata.get(key) or "").strip().upper()
             if value:

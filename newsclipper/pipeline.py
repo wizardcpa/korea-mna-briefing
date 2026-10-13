@@ -23,6 +23,7 @@ from newsclipper.event_model_v2 import (
     PUBLISHABLE_EVENT_KINDS,
 )
 from newsclipper.event_history import evaluate_event_history, history_event_id
+from newsclipper.geography_evidence import enrich_unknown_geographies
 from newsclipper.event_semantics import (
     has_non_transaction_amount_context,
     is_fund_closing_context,
@@ -123,6 +124,7 @@ def run_pipeline(
     since_hours: int = 24,
     max_per_query: int = 100,
     event_ledger_path: str | Path | None = None,
+    geography_cache_path: str | Path | None = None,
 ) -> tuple[Briefing, dict[str, Path]]:
     queries = load_queries()
     sources = load_sources()
@@ -214,6 +216,30 @@ def run_pipeline(
         _coalesce_recent_canonical_items(recent_items)
     )
     classified = [classify_item(item, queries) for item in classification_items]
+    relevant_candidates = [
+        item for item in classified if is_relevant(item.item, item)
+    ]
+    relevant_candidates.sort(key=lambda value: (value.score, value.item.published_at or datetime.min.replace(tzinfo=timezone.utc)), reverse=True)
+    # Country evidence is separate from transaction identity and delivery
+    # history. Resolve only eligible, geographically incomplete candidates;
+    # sample/replay mode can use saved evidence but never fetch article pages.
+    geography_before = {
+        id(item.item): deepcopy(item.item.metadata.get("geography_evidence"))
+        for item in relevant_candidates
+    }
+    source_statuses["geography_enrichment"] = enrich_unknown_geographies(
+        relevant_candidates,
+        as_of=collection_completed_at.astimezone(KST),
+        allow_network=mode == "live",
+        cache_path=geography_cache_path if mode == "live" else None,
+    )
+    classified = [
+        classify_item(item.item, queries)
+        if id(item.item) in geography_before
+        and geography_before[id(item.item)] != item.item.metadata.get("geography_evidence")
+        else item
+        for item in classified
+    ]
     relevant_candidates = [
         item for item in classified if is_relevant(item.item, item)
     ]
@@ -1928,6 +1954,9 @@ def _build_collection_audit(
                 "url": raw_item.url,
                 **({"title_recovery": deepcopy(raw_item.metadata["title_recovery"])}
                    if isinstance(raw_item.metadata.get("title_recovery"), dict) else {}),
+                **({"geography_evidence": deepcopy(classified_item.item.metadata["geography_evidence"])}
+                   if classified_item is not None
+                   and isinstance(classified_item.item.metadata.get("geography_evidence"), dict) else {}),
                 "canonical_url": canonical_url,
                 "source": raw_item.source,
                 "origin": raw_item.origin,

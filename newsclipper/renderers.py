@@ -48,6 +48,7 @@ from newsclipper.issues import (
     sort_event_items_for_representative,
 )
 from newsclipper.item_quality import representative_sort_key
+from newsclipper.geography_evidence import validated_geography_parties
 from newsclipper.models import Briefing, ClassifiedItem
 from newsclipper.preflight import canonical_article_url, coalesce_history_event_clusters
 from newsclipper.taxonomy import (
@@ -63,6 +64,7 @@ from newsclipper.taxonomy import (
     GEO_DOMESTIC,
     GEO_FOREIGN,
     GEO_INBOUND,
+    GEO_KOREA_RELATED,
     GEO_OUTBOUND,
     GEO_UNKNOWN,
     FOREIGN_ACTOR_TERMS,
@@ -80,6 +82,7 @@ from newsclipper.taxonomy import (
     effective_event_type,
     effective_geography,
     effective_story_role,
+    verified_transaction_geography,
     is_hypothetical_regulatory_analysis,
     is_material_governance_analysis,
     is_transaction_enforcement_event,
@@ -94,6 +97,7 @@ CROSS_BORDER_SECTION = "해외 PE/크로스보더"
 MA_TRANSACTION_SECTION = "M&A 거래"
 MA_DOMESTIC_SECTION = "M&A · 국내 거래"
 MA_CROSS_BORDER_SECTION = "M&A · 한국 연계 크로스보더"
+MA_KOREA_RELATED_SECTION = "M&A · 한국 연계"
 MA_GLOBAL_SECTION = "M&A · 해외 거래"
 MA_UNKNOWN_GEOGRAPHY_SECTION = "M&A · 지역 확인 필요"
 TELEGRAM_MA_SECTION = "M&A · 지역 확인 중"
@@ -125,6 +129,7 @@ SECTION_ORDER = [
     MA_DOMESTIC_SECTION,
     MARKET_INSIGHT_SECTION,
     MA_CROSS_BORDER_SECTION,
+    MA_KOREA_RELATED_SECTION,
     MA_GLOBAL_SECTION,
     MA_UNKNOWN_GEOGRAPHY_SECTION,
     MA_TRANSACTION_SECTION,
@@ -792,6 +797,7 @@ def _html_card(
         GEO_INBOUND: "인바운드",
         GEO_OUTBOUND: "아웃바운드",
         GEO_CROSS_BORDER: "크로스보더",
+        GEO_KOREA_RELATED: "한국 연계",
         GEO_FOREIGN: "해외",
     }.get(geography_override or effective_geography(editorial))
     if geography_label:
@@ -2673,6 +2679,7 @@ def _cluster_display_section(cluster: IssueCluster) -> str:
         GEO_INBOUND: MA_CROSS_BORDER_SECTION,
         GEO_OUTBOUND: MA_CROSS_BORDER_SECTION,
         GEO_CROSS_BORDER: MA_CROSS_BORDER_SECTION,
+        GEO_KOREA_RELATED: MA_KOREA_RELATED_SECTION,
         GEO_FOREIGN: MA_GLOBAL_SECTION,
     }.get(geography, MA_UNKNOWN_GEOGRAPHY_SECTION)
 
@@ -2697,6 +2704,7 @@ def _telegram_public_section(cluster: IssueCluster) -> str:
     if internal_section not in {
         MA_DOMESTIC_SECTION,
         MA_CROSS_BORDER_SECTION,
+        MA_KOREA_RELATED_SECTION,
         MA_GLOBAL_SECTION,
         MA_UNKNOWN_GEOGRAPHY_SECTION,
         MA_TRANSACTION_SECTION,
@@ -2707,6 +2715,7 @@ def _telegram_public_section(cluster: IssueCluster) -> str:
         GEO_INBOUND: TELEGRAM_MA_CROSS_BORDER_SECTION,
         GEO_OUTBOUND: TELEGRAM_MA_CROSS_BORDER_SECTION,
         GEO_CROSS_BORDER: TELEGRAM_MA_CROSS_BORDER_SECTION,
+        GEO_KOREA_RELATED: TELEGRAM_MA_CROSS_BORDER_SECTION,
         GEO_FOREIGN: TELEGRAM_MA_GLOBAL_SECTION,
     }.get(geography, TELEGRAM_MA_SECTION)
 
@@ -2725,6 +2734,8 @@ def public_cluster_geography(cluster: IssueCluster) -> str:
 
 def _telegram_best_fit_geography(cluster: IssueCluster) -> str:
     geography = _cluster_geography(cluster)
+    if geography == GEO_KOREA_RELATED:
+        return geography
     if geography in {GEO_INBOUND, GEO_OUTBOUND, GEO_CROSS_BORDER}:
         if _structured_korean_transaction_party_present(cluster):
             return geography
@@ -2786,6 +2797,10 @@ def _cluster_has_live_party_provenance(cluster: IssueCluster) -> bool:
 
 def _structured_korean_transaction_party_present(cluster: IssueCluster) -> bool:
     for classified in cluster.items:
+        if verified_transaction_geography(classified.item) in {
+            GEO_DOMESTIC, GEO_INBOUND, GEO_OUTBOUND, GEO_KOREA_RELATED,
+        }:
+            return True
         metadata = classified.item.metadata
         if _party_matches_known_korean_term(classified.item.title):
             return True
@@ -3045,6 +3060,8 @@ def _cluster_geography(cluster: IssueCluster) -> str:
         return GEO_INBOUND
     if GEO_OUTBOUND in geographies:
         return GEO_OUTBOUND
+    if GEO_KOREA_RELATED in geographies:
+        return GEO_KOREA_RELATED
     if GEO_DOMESTIC in geographies and GEO_FOREIGN in geographies:
         # Conflicting per-article guesses are not proof of a cross-border
         # transaction.  Keep the aggregate unresolved unless an article
@@ -3098,7 +3115,7 @@ def _telegram_editorial_sort_key(
     )
     concrete_priority = 0 if _is_telegram_roundup_cluster(cluster) else 1
     geography = public_cluster_geography(cluster)
-    korea_priority = (2 if geography in {GEO_DOMESTIC, GEO_INBOUND, GEO_OUTBOUND, GEO_CROSS_BORDER}
+    korea_priority = (2 if geography in {GEO_DOMESTIC, GEO_INBOUND, GEO_OUTBOUND, GEO_CROSS_BORDER, GEO_KOREA_RELATED}
                       else 0 if geography == GEO_FOREIGN else 1)
     return (
         concrete_priority,
@@ -3445,6 +3462,7 @@ def display_section(item: ClassifiedItem) -> str:
             GEO_INBOUND: MA_CROSS_BORDER_SECTION,
             GEO_OUTBOUND: MA_CROSS_BORDER_SECTION,
             GEO_CROSS_BORDER: MA_CROSS_BORDER_SECTION,
+            GEO_KOREA_RELATED: MA_KOREA_RELATED_SECTION,
             GEO_FOREIGN: MA_GLOBAL_SECTION,
         }.get(effective_geography(item), MA_UNKNOWN_GEOGRAPHY_SECTION)
     if event_type == EVENT_MINORITY_EQUITY:
@@ -4812,6 +4830,21 @@ def _has_cross_border_transaction(text: str) -> bool:
 
 def _item_to_dict(item: ClassifiedItem) -> dict[str, object]:
     issue = issue_debug(item)
+    geography_parties = validated_geography_parties(item.item)
+    geography_evidence = {}
+    if geography_parties:
+        raw_evidence = item.item.metadata.get("geography_evidence", {})
+        fields = (
+            "role", "name", "canonical_name", "country", "source_url", "checked_at",
+            "relationship", "verification_method", "evidence_text",
+            "relationship_source_url", "relationship_verification_method",
+        )
+        geography_evidence = {"geography_evidence": {
+            "schema_version": 1,
+            "as_of": raw_evidence.get("as_of"),
+            "parties": [{field: row[field] for field in fields if field in row}
+                        for row in geography_parties],
+        }}
     return {
         "article_id": _article_id(item),
         "title": item.item.title,
@@ -4829,6 +4862,7 @@ def _item_to_dict(item: ClassifiedItem) -> dict[str, object]:
         "control_effect": item.control_effect,
         "investor_type": item.investor_type,
         "geography": effective_geography(item),
+        **geography_evidence,
         "story_role": effective_story_role(item),
         "sector": item.sector,
         "confidence": item.confidence,

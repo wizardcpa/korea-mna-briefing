@@ -118,6 +118,16 @@ jobs:
               print(f"No sent marker found via {event_name}: {marker_path}. Continuing.")
           PY
 
+      - name: Restore verified country evidence
+        if: steps.sent_guard.outputs.should_send == 'true'
+        continue-on-error: true
+        uses: actions/cache@v4
+        with:
+          path: .cache/geography-v1.json
+          key: geography-v1-${{ runner.os }}-${{ hashFiles('newsclipper/geography_evidence.py', 'config/entity-geography.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            geography-v1-${{ runner.os }}-${{ hashFiles('newsclipper/geography_evidence.py', 'config/entity-geography.json') }}-
+
       - name: Check required secrets
         if: steps.sent_guard.outputs.should_send == 'true'
         run: |
@@ -266,6 +276,7 @@ jobs:
             --since-hours auto
             --max-per-query 100
             --event-ledger .briefing-state/events-v1.json
+            --geography-cache .cache/geography-v1.json
             --comparison-event-ledger "$COMPARISON_EVENT_LEDGER"
             --delivery-receipt .delivery-receipts/${{ steps.briefing_date.outputs.date }}/${{ github.run_id }}.json
             --delivery-receipt-latest .delivery-receipts/latest.json)

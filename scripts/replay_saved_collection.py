@@ -6,7 +6,7 @@ from collections import Counter
 from contextlib import ExitStack
 from copy import deepcopy
 from dataclasses import asdict, is_dataclass
-from datetime import datetime
+from datetime import date, datetime
 import hashlib
 import json
 from pathlib import Path
@@ -20,6 +20,7 @@ sys.path.insert(0, str(REPO))
 from newsclipper.event_history import record_sent_events
 from newsclipper.dedupe import canonical_article_url_key
 from newsclipper.models import NewsItem
+from newsclipper.geography_evidence import validated_geography_parties
 from newsclipper.pipeline import run_pipeline
 from newsclipper.sources.title_recovery import _is_completion, _is_public_article_url, _looks_truncated, _title_text
 import newsclipper.pipeline as pipeline_module
@@ -65,13 +66,7 @@ def recorded_entry(events, event_id):
     return owners[0]
 
 
-def archived_title_recoveries(audit, collection, briefing):
-    """Read recorded publisher evidence from the matching collection audit.
-
-    A final briefing title alone is insufficient. The archived metadata must
-    establish the original title, accepted source field and same article URL.
-    No archive classification, company or deal fact is reused.
-    """
+def _validate_archive_clocks(audit, collection, briefing, kind):
     clocks = (
         (audit.get("collection_started_at"), collection.get("collection_started_at")),
         (audit.get("collection_cutoff_at"), briefing.get("collection_cutoff_at")),
@@ -79,7 +74,17 @@ def archived_title_recoveries(audit, collection, briefing):
     )
     if any(not actual or not expected or datetime.fromisoformat(actual) != datetime.fromisoformat(expected)
            for actual, expected in clocks):
-        raise ValueError("Title recovery evidence does not belong to this archived collection")
+        raise ValueError(f"{kind} evidence does not belong to this archived collection")
+
+
+def archived_title_recoveries(audit, collection, briefing):
+    """Read recorded publisher evidence from the matching collection audit.
+
+    A final briefing title alone is insufficient. The archived metadata must
+    establish the original title, accepted source field and same article URL.
+    No archive classification, company or deal fact is reused.
+    """
+    _validate_archive_clocks(audit, collection, briefing, "Title recovery")
     allowed = {"same_url_observation": {"title"}, "publisher_page": {"og:title", "twitter:title", "title"}}
     evidence = {}
     conflicts = set()
@@ -125,6 +130,105 @@ def restore_archived_titles(items, evidence, *, evidence_path, evidence_sha256):
         }
         restored[recovery["method"]] += 1
     return dict(restored)
+
+
+def _geography_conflicts(parties):
+    countries = {}
+    for party in parties:
+        key = (party["role"], "".join(party["canonical_name"].split()).casefold())
+        countries.setdefault(key, set()).add(party["country"])
+    return any(len(values) > 1 for values in countries.values())
+
+
+def archived_geography_evidence(audit, collection, briefing):
+    """Index saved evidence, never saved country labels or party assignments."""
+    _validate_archive_clocks(audit, collection, briefing, "Geography")
+    cutoff = datetime.fromisoformat(briefing["collection_cutoff_at"]).astimezone(pipeline_module.KST).date()
+    evidence, conflicts = {}, set()
+    rejected = 0
+    for row in audit.get("items", []):
+        saved = row.get("geography_evidence")
+        if not isinstance(saved, dict):
+            continue
+        url, title = row.get("url"), row.get("title")
+        try:
+            saved_day = date.fromisoformat(saved.get("as_of", ""))
+        except (ValueError, TypeError):
+            saved_day = None
+        if (saved.get("schema_version") != 1 or saved_day != cutoff
+                or not isinstance(url, str) or not _is_public_article_url(url)
+                or not isinstance(title, str) or not _title_text(title)
+                or not isinstance(saved.get("parties"), list)):
+            rejected += 1
+            continue
+        key = (canonical_article_url_key(url), _title_text(title))
+        accepted = []
+        for party in saved["parties"]:
+            if (not isinstance(party, dict) or not all(isinstance(party.get(field), str)
+                    and party[field].strip() for field in
+                    ("role", "name", "canonical_name", "country", "source_url", "checked_at"))):
+                rejected += 1
+                continue
+            try:
+                checked = date.fromisoformat(party["checked_at"])
+            except ValueError:
+                rejected += 1
+                continue
+            if checked > cutoff or not _is_public_article_url(party["source_url"]):
+                rejected += 1
+                continue
+            if party not in accepted:
+                accepted.append(deepcopy(party))
+        if not accepted:
+            continue
+        merged = evidence.setdefault(key, {"schema_version": 1, "as_of": saved_day.isoformat(), "parties": []})
+        merged["parties"].extend(party for party in accepted if party not in merged["parties"])
+        if _geography_conflicts(merged["parties"]):
+            conflicts.add(key)
+    # Keep potentially contradictory rows for current-party validation. A
+    # valid contradiction must survive into taxonomy as unknown, while an
+    # invalid/expired row must not veto otherwise supported country evidence.
+    return evidence, {"accepted_items": len(evidence), "accepted_records": sum(len(v["parties"]) for v in evidence.values()),
+        "rejected_records": rejected, "conflicting_items": len(conflicts)}
+
+
+def restore_archived_geographies(items, evidence, *, as_of, evidence_path, evidence_sha256):
+    """Validate archived rows against freshly classified parties, in memory."""
+    applied, records, rejected, conflicts, urls = 0, 0, 0, 0, []
+    for classified in items:
+        item = classified.item
+        key = (canonical_article_url_key(item.url), _title_text(item.title))
+        saved = evidence.get(key)
+        if not saved or classified.geography != "unknown":
+            continue
+        # Only current classification binds roles. The archived audit's
+        # company lists, taxonomy and section are deliberately never copied.
+        probe = deepcopy(item)
+        probe.metadata["geography_evidence"] = deepcopy(saved)
+        probe.metadata["geography_evidence"]["as_of"] = as_of.date().isoformat()
+        valid = validated_geography_parties(probe)
+        rejected += len(saved["parties"]) - len(valid)
+        current = validated_geography_parties(item)
+        merged = current + [party for party in valid if party not in current]
+        if _geography_conflicts(merged):
+            conflicts += 1
+            # Do not silently prefer today's registry/snippet over a valid
+            # archived source. Taxonomy sees both and keeps geography unknown.
+        if not valid:
+            continue
+        restored = {"schema_version": 1, "as_of": as_of.date().isoformat(), "parties": merged}
+        if item.metadata.get("geography_evidence") == restored:
+            continue
+        item.metadata["geography_evidence"] = restored
+        item.metadata["replay_geography_evidence"] = {
+            "kind": "archived_geography_evidence", "path": str(evidence_path), "sha256": evidence_sha256,
+        }
+        applied += 1
+        records += len(valid)
+        urls.append(key[0])
+    return {"archived_applied_items": applied, "archived_applied_records": records,
+        "archived_rejected_records": rejected, "archived_conflicting_items": conflicts,
+        "archived_enriched_urls": urls}
 
 
 def editorial_checks(golden, cards, events, event_facts, delivered_facts, newly_recorded):
@@ -230,11 +334,15 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
     payload = json.loads(input_path.read_text(encoding="utf-8"))
     sent = json.loads(sent_path.read_text(encoding="utf-8"))
     title_evidence, title_evidence_review = {}, {"status": "not_available"}
+    geography_evidence, geography_evidence_review = {}, {"status": "not_available"}
     if title_evidence_path is not None:
+        audit = json.loads(title_evidence_path.read_text(encoding="utf-8"))
         title_evidence, title_evidence_review = archived_title_recoveries(
-            json.loads(title_evidence_path.read_text(encoding="utf-8")), payload, sent,
+            audit, payload, sent,
         )
         title_evidence_review.update(status="validated_archive", path=str(title_evidence_path), sha256=digest(title_evidence_path))
+        geography_evidence, geography_evidence_review = archived_geography_evidence(audit, payload, sent)
+        geography_evidence_review.update(status="validated_archive", path=str(title_evidence_path), sha256=digest(title_evidence_path))
     start = datetime.fromisoformat(payload["collection_started_at"])
     cutoff = datetime.fromisoformat(sent["collection_cutoff_at"])
     generated = datetime.fromisoformat(sent["generated_at"])
@@ -267,6 +375,7 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
     stage_times = []
     preflight_cache = {}
     recovery_runs = []
+    geography_runs = []
     with ExitStack() as stack:
         stack.enter_context(patch("newsclipper.pipeline.sample_items", side_effect=samples))
         stack.enter_context(patch("newsclipper.pipeline.datetime", Clock))
@@ -285,6 +394,22 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
             recovery_runs.append({"archived_recovered_items": sum(archived.values()), "methods": archived})
             return stats
         stack.enter_context(patch("newsclipper.pipeline.recover_article_titles", side_effect=offline_recovery))
+        original_geography = pipeline_module.enrich_unknown_geographies
+        def offline_geography(items, **kwargs):
+            # This hook runs after raw input was snapshotted and classified.
+            # The pipeline observes the metadata change and reclassifies it.
+            before_geography = {id(item.item): deepcopy(item.item.metadata.get("geography_evidence")) for item in items}
+            kwargs.update(allow_network=False, cache_path=None)
+            stats = original_geography(items, **kwargs)
+            archived = restore_archived_geographies(items, geography_evidence,
+                as_of=kwargs["as_of"], evidence_path=title_evidence_path,
+                evidence_sha256=geography_evidence_review.get("sha256", ""))
+            stats.update(archived)
+            stats["enriched"] = sum(before_geography[id(item.item)] != item.item.metadata.get("geography_evidence") for item in items)
+            stats["enriched_urls"] = list(dict.fromkeys(stats.get("enriched_urls", []) + archived["archived_enriched_urls"]))
+            geography_runs.append({**archived, "requests": stats.get("requests", 0)})
+            return stats
+        stack.enter_context(patch("newsclipper.pipeline.enrich_unknown_geographies", side_effect=offline_geography))
         for target in (
             "urllib.request.urlopen", "urllib.request.OpenerDirector.open",
             "socket.socket.connect", "socket.socket.connect_ex",
@@ -363,6 +488,7 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
         "baseline_sha256": digest(ledger_path), "source_sha256": code_before,
         "source_item_count": len(payload["items"]), "card_count": len(cards),
         "archived_title_evidence": {**title_evidence_review, "replay_runs": recovery_runs},
+        "archived_geography_evidence": {**geography_evidence_review, "replay_runs": geography_runs},
         "section_counts": dict(Counter(c["public_section"] for c in cards)),
         "checks": checks, "repeat_cards": second_cards, "stage_times": stage_times,
         "unexpected_new_sent_facts": unexpected,

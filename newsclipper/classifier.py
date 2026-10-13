@@ -48,6 +48,7 @@ from newsclipper.taxonomy import (
     GEO_INBOUND,
     GEO_OUTBOUND,
     GEO_CROSS_BORDER,
+    GEO_KOREA_RELATED,
     ROLE_ANALYSIS,
     ROLE_POLICY,
     ROLE_ROUNDUP,
@@ -2008,7 +2009,7 @@ def _has_korean_transaction_context(item: NewsItem, text: str) -> bool:
     geography = infer_geography(item)
     if geography == GEO_FOREIGN:
         return False
-    if geography in {GEO_INBOUND, GEO_OUTBOUND, GEO_CROSS_BORDER}:
+    if geography in {GEO_INBOUND, GEO_OUTBOUND, GEO_CROSS_BORDER, GEO_KOREA_RELATED}:
         return True
     if has_foreign_signal or has_foreign_currency or is_foreign_news_desk(item) or any(
         term in lowered for term in KNOWN_FOREIGN_STARTUP_TERMS

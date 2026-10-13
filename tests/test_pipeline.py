@@ -16,6 +16,14 @@ from newsclipper.renderers import display_section, render_telegram
 
 
 class PipelineTest(unittest.TestCase):
+    def setUp(self) -> None:
+        from unittest.mock import patch
+        # Live collection is stubbed below; country enrichment must not contact
+        # publishers from these unit tests either.
+        fetch = patch("newsclipper.geography_evidence._fetch_article", side_effect=OSError("offline test"))
+        fetch.start()
+        self.addCleanup(fetch.stop)
+
     def test_sample_pipeline_outputs_files(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             briefing, outputs = run_pipeline(mode="sample", out_dir=Path(tmp))
