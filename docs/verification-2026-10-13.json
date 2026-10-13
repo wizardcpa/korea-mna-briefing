@@ -1,0 +1,188 @@
+{
+  "review_date": "2026-10-13",
+  "base_commit": "ff0c9823390162ed1b5f6076b407c279dcb015ef",
+  "code_commit": "eafdc2ea28268c4a2fac6f0a32123ac16adf3a07",
+  "github_ci": {
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/38339494485",
+    "status": "completed",
+    "conclusion": "success",
+    "headSha": "eafdc2ea28268c4a2fac6f0a32123ac16adf3a07"
+  },
+  "archived_source_runs": {
+    "2026-10-08": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/37699714990",
+    "2026-10-12": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/38182635169",
+    "2026-10-13": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/38319831113"
+  },
+  "local_tests": {
+    "module_count": 143,
+    "test_count": 1708,
+    "source_unchanged": true,
+    "operational_state_unchanged": true
+  },
+  "post_suite_formatting": "Removed one trailing blank line from tests/test_oct08_editorial_history.py; its full test module passed again and staged git diff --check passed.",
+  "saved_collection_replays": {
+    "oct08": {
+      "input_sha256": "a1c72b39037ebca60a6541c664e579bb5064afac3711f1bbc10bb9045b47f5f4",
+      "baseline_sha256": "463546a24610d83f52985109432d89c2bf1605e07245c63202f3f3708093468e",
+      "source_item_count": 7396,
+      "card_count": 18,
+      "section_counts": {
+        "국내 M&A": 1,
+        "M&A · 지역 확인 중": 1,
+        "해외 주요 M&A": 1,
+        "주요 공시": 6,
+        "기업재편": 1,
+        "지분투자": 2,
+        "스타트업·IPO": 3,
+        "지배구조·상속·승계": 3
+      },
+      "checks": {
+        "protected_files_unchanged": true,
+        "all_operational_state_unchanged": true,
+        "source_unchanged_during_replay": true,
+        "unique_event_ids": true,
+        "no_unexpected_new_sent_facts": true,
+        "same_input_after_simulated_delivery_has_no_cards": true
+      },
+      "repeat_cards": []
+    },
+    "oct13": {
+      "input_sha256": "b7a70a4c3599c66bb9165855610670c61c165d1d64f4267ce513d1fdf1f5f46c",
+      "baseline_sha256": "e87aa6f1741f0cac5377c2325032c5cc196ac9b417b29d6ac2cc541353270f7a",
+      "source_item_count": 7387,
+      "card_count": 19,
+      "section_counts": {
+        "국내 M&A": 8,
+        "한국 연계 M&A": 1,
+        "M&A · 지역 확인 중": 2,
+        "지분투자": 2,
+        "스타트업·IPO": 3,
+        "지배구조·상속·승계": 3
+      },
+      "checks": {
+        "protected_files_unchanged": true,
+        "all_operational_state_unchanged": true,
+        "source_unchanged_during_replay": true,
+        "unique_event_ids": true,
+        "no_unexpected_new_sent_facts": true,
+        "same_input_after_simulated_delivery_has_no_cards": true,
+        "hanwha-one-personal-tender:card_count": true,
+        "hanwha-one-personal-tender:same_event_including_held": true,
+        "hanwha-one-personal-tender:section": true,
+        "hanwha-one-personal-tender:forbidden_transaction_parties": true,
+        "sds-one-signed-acquisition:card_count": true,
+        "sds-one-signed-acquisition:same_event_including_held": true,
+        "sds-one-signed-acquisition:section": true,
+        "sds-one-signed-acquisition:supported_status": true,
+        "troops-one-small-foreign-deal:card_count": true,
+        "troops-one-small-foreign-deal:same_event_including_held": true,
+        "sangsang-one-renegotiation:card_count": true,
+        "sangsang-one-renegotiation:same_event_including_held": true,
+        "cnm-one-ipo-event:card_count": true,
+        "cnm-one-ipo-event:same_event_including_held": true,
+        "cnm-one-ipo-event:forbidden_transaction_parties": true,
+        "fund-formation-not-startup-financing:card_count": true,
+        "seminar-not-a-sale:card_count": true,
+        "cumulative-program-statistics-not-a-new-round:card_count": true,
+        "analyst-rating-withdrawal-not-deal-failure:card_count": true,
+        "ambiguous-self-tender-not-external-ma:card_count": true,
+        "premier-current-contract-restored:card_count": true,
+        "premier-current-contract-restored:section": true,
+        "premier-current-contract-restored:supported_status": true,
+        "baim-sale-process-restored:card_count": true,
+        "baim-sale-process-restored:section": true,
+        "baim-sale-process-restored:forbidden_transaction_parties": true,
+        "no-current-deal-tech-dispute:card_count": true,
+        "skt-review-is-not-a-contract:card_count": true,
+        "skt-review-is-not-a-contract:supported_status": true,
+        "homeplus-unchanged-sale-not-resent:card_count": true,
+        "homeplus-unchanged-sale-not-resent:candidate_preserved": true,
+        "homeplus-unchanged-sale-not-resent:candidate_history_status": true,
+        "homeplus-unchanged-sale-not-resent:candidate_subject": true,
+        "homeplus-unchanged-sale-not-resent:candidate_supported_facts": true,
+        "bluemtech-postfixed-target-preserved:card_count": true,
+        "bluemtech-postfixed-target-preserved:required_transaction_parties": true,
+        "hanwha-split-analysis-subject-preserved:card_count": true,
+        "hanwha-split-analysis-subject-preserved:section": true,
+        "hanwha-split-analysis-subject-preserved:forbidden_transaction_parties": true,
+        "frontier-minority-closing-preserved:card_count": true,
+        "frontier-minority-closing-preserved:section": true,
+        "frontier-minority-closing-preserved:required_facts": true,
+        "frontier-minority-closing-preserved:required_transaction_parties": true,
+        "cgbio-current-subsidiary-stake-increase:card_count": true,
+        "cgbio-current-subsidiary-stake-increase:section": true,
+        "cgbio-current-subsidiary-stake-increase:supported_status": true,
+        "cgbio-current-subsidiary-stake-increase:supported_facts": true,
+        "cgbio-current-subsidiary-stake-increase:required_transaction_parties": true,
+        "no-publisher-suffix-noise:no_title_noise": true
+      },
+      "repeat_cards": []
+    }
+  },
+  "sequential_days": {
+    "mode": "sequential_saved_days_simulated_history",
+    "days": [
+      {
+        "input_sha256": "d09206e38289615700f2e2c818476739a0ca3ff75b62e7cd4afb1bf246492bea",
+        "baseline_sha256": "b835b95f3502352c028ca9c885edb723e237c66d8b06c7d2c63e67f22733c55e",
+        "source_item_count": 7361,
+        "card_count": 24,
+        "section_counts": {
+          "국내 M&A": 11,
+          "한국 연계 M&A": 1,
+          "M&A · 지역 확인 중": 5,
+          "해외 주요 M&A": 1,
+          "지분투자": 1,
+          "스타트업·IPO": 2,
+          "지배구조·상속·승계": 3
+        },
+        "checks": {
+          "protected_files_unchanged": true,
+          "all_operational_state_unchanged": true,
+          "source_unchanged_during_replay": true,
+          "unique_event_ids": true,
+          "no_unexpected_new_sent_facts": true
+        }
+      },
+      {
+        "input_sha256": "b7a70a4c3599c66bb9165855610670c61c165d1d64f4267ce513d1fdf1f5f46c",
+        "baseline_sha256": "9d8489b285d71c1e998f37c3f87cf747d2e6d912a04b1c97ca6b224411644d14",
+        "source_item_count": 7387,
+        "card_count": 19,
+        "section_counts": {
+          "국내 M&A": 8,
+          "한국 연계 M&A": 1,
+          "M&A · 지역 확인 중": 2,
+          "지분투자": 2,
+          "스타트업·IPO": 3,
+          "지배구조·상속·승계": 3
+        },
+        "checks": {
+          "protected_files_unchanged": true,
+          "all_operational_state_unchanged": true,
+          "source_unchanged_during_replay": true,
+          "unique_event_ids": true,
+          "no_unexpected_new_sent_facts": true,
+          "same_input_after_simulated_delivery_has_no_cards": true
+        }
+      }
+    ],
+    "operational_state_unchanged": true,
+    "source_unchanged": true
+  },
+  "presentation": {
+    "viewportWidth": 430,
+    "documentWidth": 430,
+    "primaryLinks": 19,
+    "boldTitlesLinked": 0,
+    "titleColor": "rgb(0, 0, 0)",
+    "unsupportedLinks": []
+  },
+  "live_send_performed": false,
+  "limitations": [
+    "Archived replay restores only verified title recoveries saved with the original collection; it does not prove future publisher fetches will succeed.",
+    "The conflicting Hanwha 1400억원 headline remains in the amount audit. The public card uses an actual amount-free headline and records no unresolved price fact.",
+    "The pre-existing material_facts JSON field contains observed evidence, including quarantined claims. Verified receipts and delivered_event_facts identify facts actually shown to the user.",
+    "Geography without sufficient party evidence remains explicitly unresolved. No future zero-error guarantee is implied by these regressions."
+  ]
+}
