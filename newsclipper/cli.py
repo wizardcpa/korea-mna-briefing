@@ -5,6 +5,8 @@ import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from newsclipper.business_calendar import lookback_hours, non_business_day_reason
+
 from newsclipper.delivery_receipt import write_telegram_delivery_receipt
 from newsclipper.env import load_dotenv
 from newsclipper.event_history import load_event_ledger, record_sent_events
@@ -22,7 +24,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Korean M&A news clipping pipeline")
     parser.add_argument("--mode", choices=["sample", "live"], default="sample")
     parser.add_argument("--out", default="output")
-    parser.add_argument("--since-hours", default="24")
+    parser.add_argument("--since-hours", default="auto")
     parser.add_argument("--max-per-query", type=int, default=100)
     parser.add_argument("--archive-root", default="")
     parser.add_argument(
@@ -47,8 +49,15 @@ def main() -> int:
         help="Write a pointer to the latest successful delivery receipt.",
     )
     parser.add_argument("--send-email", action="store_true")
+    parser.add_argument("--send-on-holiday", action="store_true",
+                        help="Explicitly allow a manual delivery on a Korean holiday or weekend.")
     args = parser.parse_args()
 
+    if args.mode == "live" and (args.send_telegram or args.send_email) and not args.send_on_holiday:
+        reason = non_business_day_reason(datetime.now(KST).date())
+        if reason:
+            print(f"Delivery skipped: {reason}")
+            return 0
     load_dotenv()
     if args.mode == "live" and not _has_live_source_credentials():
         raise RuntimeError("Live mode requires NAVER_CLIENT_ID/NAVER_CLIENT_SECRET or DART_API_KEY.")
@@ -128,7 +137,7 @@ def _resolve_since_hours(value: str, now: datetime | None = None) -> int:
     normalized = str(value).strip().lower()
     current = now or datetime.now(KST)
     if normalized == "auto":
-        return 72 if current.astimezone(KST).weekday() == 0 else 24
+        return lookback_hours(current)
     try:
         hours = int(normalized)
     except ValueError as exc:

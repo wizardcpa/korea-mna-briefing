@@ -9,7 +9,7 @@ from newsclipper.models import Briefing
 from newsclipper.pipeline import _select_top_items
 from newsclipper.renderers import (
     CORE_SECTION_TITLE,
-    TELEGRAM_MA_SECTION,
+    TELEGRAM_MA_DOMESTIC_SECTION,
     _telegram_visible_item_facts,
     _transaction_amount,
     render_json,
@@ -30,7 +30,7 @@ class September14EditorialSelectionTest(unittest.TestCase):
         diagnostics = {}
         selected = select_telegram_delivery_event_ids(clusters, selection_diagnostics=diagnostics)
         self.assertEqual(len(selected), 40)
-        self.assertEqual(diagnostics["omitted_by_section"], {TELEGRAM_MA_SECTION: 3})
+        self.assertEqual(diagnostics["omitted_by_section"], {TELEGRAM_MA_DOMESTIC_SECTION: 3})
         briefing = Briefing(datetime.now(timezone.utc), items, [], delivery_clusters=clusters,
                             display_event_ids=selected, source_statuses={"selection": diagnostics})
         rendered = render_telegram(briefing)
@@ -50,7 +50,7 @@ class September14EditorialSelectionTest(unittest.TestCase):
                             display_event_ids=selected)
         rendered = render_telegram(briefing)
         self.assertNotIn(CORE_SECTION_TITLE, rendered)
-        self.assertIn("[M&amp;A·기업재편]", rendered)
+        self.assertIn("[국내 M&amp;A]", rendered)
         for item in items:
             self.assertEqual(rendered.count(f'href="{item.item.url}"'), 1)
         payload = json.loads(render_json(briefing))

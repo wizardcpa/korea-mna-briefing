@@ -1,0 +1,990 @@
+{
+  "provenance": "Actual Oct13 Homeplus cluster raw observations, prior comparison-ledger entries and digest-preserved Oct12 sent receipt. Transport/account data omitted.",
+  "items": [
+    {
+      "title": "홈플러스 매출, 목표의 30% 수준…통매각 난항에 분리매각 관측",
+      "url": "http://www.metroseoul.co.kr/article/20261012500534",
+      "source": "metroseoul.co.kr",
+      "published_at": "2026-10-12T16:42:00+09:00",
+      "raw_snippet": "홈플러스는 매각 주관사 삼일회계법인을 통해 자가 점포 67개를 포함한 마트 사업 부문을 영업양수도 방식으로 넘기는 인수합병(M&A)을 추진하고 있다. 이달 말까지 인수 의향자를 찾겠다는 계획이지만 아직 인수에 나선...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "M&A 인수 합병",
+        "naver_link": "http://www.metroseoul.co.kr/article/20261012500534",
+        "query_provenance": [
+          "M&A 인수 합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스 매출, 목표의 30% 수준…통매각 난항에 분리매각 관측",
+      "url": "http://www.metroseoul.co.kr/article/20261012500534",
+      "source": "metroseoul.co.kr",
+      "published_at": "2026-10-12T16:42:00+09:00",
+      "raw_snippet": "기업회생 절차를 밟고 있는 홈플러스가 9월 서울회생법원에서 열린 관계인집회에서 회생계획안 가결 및... 인수합병(M&A)을 추진하고 있다. 이달 말까지 인수 의향자를 찾겠다는 계획이지만 아직 인수에 나선 곳은 없는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "기업 합병",
+        "naver_link": "http://www.metroseoul.co.kr/article/20261012500534",
+        "query_provenance": [
+          "기업 합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스 매출, 목표의 30% 수준…통매각 난항에 분리매각 관측",
+      "url": "http://www.metroseoul.co.kr/article/20261012500534",
+      "source": "metroseoul.co.kr",
+      "published_at": "2026-10-12T16:42:00+09:00",
+      "raw_snippet": "이달 초 매출이 회사 목표의 30% 안팎에 머문 것으로 알려지면서 통매각이 무산의 가능성이 제기되고 있다. 11일 유통업계에 따르면 홈플러스의 매출은 9월 중순 목표 대비 40% 수준에서 이달 초 30% 안팎으로 떨어졌다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "회사 매각",
+        "naver_link": "http://www.metroseoul.co.kr/article/20261012500534",
+        "query_provenance": [
+          "회사 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 매각 난항·매출 급락…분리 매각 가능할까",
+      "url": "https://www.financialpost.co.kr/news/articleView.html?idxno=279729",
+      "source": "financialpost.co.kr",
+      "published_at": "2026-10-12T08:58:00+09:00",
+      "raw_snippet": "또 현재 추진 중인 매각은 기존 주식을 인수하는 방식이 아닌 영업양수도 구조여서 인수 비용 절감으로 직결되지는 않는다. 홈플러스는 본사·온라인사업부·대형마트 67개점을 묶어 일괄 매각을 추진하고 있다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.financialpost.co.kr/news/articleView.html?idxno=279729",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스 매출, 목표의 30% 수준…통매각 난항에 분리매각 관측",
+      "url": "http://www.metroseoul.co.kr/article/20261012500534",
+      "source": "metroseoul.co.kr",
+      "published_at": "2026-10-12T16:42:00+09:00",
+      "raw_snippet": "홈플러스는 매각 주관사 삼일회계법인을 통해 자가 점포 67개를 포함한 마트 사업 부문을 영업양수도 방식으로 넘기는 인수합병(M&A)을 추진하고 있다. 이달 말까지 인수 의향자를 찾겠다는 계획이지만 아직 인수에 나선...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "영업양수도",
+        "naver_link": "http://www.metroseoul.co.kr/article/20261012500534",
+        "query_provenance": [
+          "영업양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스 매출 부진에 분리 매각 가능성…대구 4개점 고용 향방 주목",
+      "url": "https://www.idaegu.com/news/articleView.html?idxno=666206",
+      "source": "idaegu.com",
+      "published_at": "2026-10-12T14:46:00+09:00",
+      "raw_snippet": "현재 홈플러스는 전국 67개 대형마트 점포와 본사, 온라인사업부문 등을 영업양수도 방식으로 일괄 매각하는 방안을 추진하고 있다. 매각 주관사인 삼일회계법인을 통해 잠재적 인수 후보군에 투자안내서를 발송하고 이달...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "영업양수도",
+        "naver_link": "https://www.idaegu.com/news/articleView.html?idxno=666206",
+        "query_provenance": [
+          "영업양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 매각 난항·매출 급락…분리 매각 가능할까",
+      "url": "https://www.financialpost.co.kr/news/articleView.html?idxno=279729",
+      "source": "financialpost.co.kr",
+      "published_at": "2026-10-12T08:58:00+09:00",
+      "raw_snippet": "또 현재 추진 중인 매각은 기존 주식을 인수하는 방식이 아닌 영업양수도 구조여서 인수 비용 절감으로 직결되지는 않는다. 홈플러스는 본사·온라인사업부·대형마트 67개점을 묶어 일괄 매각을 추진하고 있다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "영업양수도",
+        "naver_link": "https://www.financialpost.co.kr/news/articleView.html?idxno=279729",
+        "query_provenance": [
+          "영업양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 매출 목표치 30% ‘뚝’…통매각 무산되나",
+      "url": "https://biz.heraldcorp.com/article/10898885?ref=naver",
+      "source": "biz.heraldcorp.com",
+      "published_at": "2026-10-12T08:23:00+09:00",
+      "raw_snippet": "홈플러스는 자가 점포인 대형마트 67개점을 포함해 마트 사업 부문 등 본사를 영업양수도 방식으로 넘기는 인수합병(M&A)을 추진하고 있다. 기업 회생 절차를 밟고 있는 홈플러스는 M&A를 통한 외부 자금 유입 없이는 독자...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "영업양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/016/0002707815?sid=101",
+        "query_provenance": [
+          "영업양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스 매출, 목표의 30% 수준…통매각 난항에 분리매각 관측",
+      "url": "http://www.metroseoul.co.kr/article/20261012500534",
+      "source": "metroseoul.co.kr",
+      "published_at": "2026-10-12T16:42:00+09:00",
+      "raw_snippet": "홈플러스는 매각 주관사 삼일회계법인을 통해 자가 점포 67개를 포함한 마트 사업 부문을 영업양수도 방식으로 넘기는 인수합병(M&A)을 추진하고 있다. 이달 말까지 인수 의향자를 찾겠다는 계획이지만 아직 인수에 나선...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "http://www.metroseoul.co.kr/article/20261012500534",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스 매출 부진에 분리 매각 가능성…대구 4개점 고용 향방 주목",
+      "url": "https://www.idaegu.com/news/articleView.html?idxno=666206",
+      "source": "idaegu.com",
+      "published_at": "2026-10-12T14:46:00+09:00",
+      "raw_snippet": "매각 주관사인 삼일회계법인을 통해 잠재적 인수 후보군에 투자안내서를 발송하고 이달 말까지 인수 의향자를 확보한다는 계획이지만, 현재까지 뚜렷한 인수 후보는 나타나지 않은 것으로 전해졌다. 이에 업계에서는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://www.idaegu.com/news/articleView.html?idxno=666206",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "﻿재개장 두 달 만에 매출 3분의 1 토막…홈플러스 매각 '적신호'",
+      "url": "https://www.mdtoday.co.kr/news/articleView.html?idxno=618186",
+      "source": "mdtoday.co.kr",
+      "published_at": "2026-10-12T12:42:00+09:00",
+      "raw_snippet": "홈플러스는 매각 주관사 삼일회계법인을 통해 자가 점포 67개를 포함한 마트 사업 부문을 통째로 넘기는 '통매각'을 추진 중이지만, 아직 뚜렷한 인수 후보가 나타나지 않은 것으로 알려졌다. 업계 일각에서는 통매각이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://www.mdtoday.co.kr/news/articleView.html?idxno=618186",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 매각 난항·매출 급락…분리 매각 가능할까",
+      "url": "https://www.financialpost.co.kr/news/articleView.html?idxno=279729",
+      "source": "financialpost.co.kr",
+      "published_at": "2026-10-12T08:58:00+09:00",
+      "raw_snippet": "매각주관사인 삼일회계법인은 지난달 잠재적 인수 후보들에게 투자안내서를 보냈다. 네이버·현대백화점그룹·GS리테일 등이 인수 후보로 거론됐지만 모두 극구 부인했다. 일부 국내외 기업이 검토 중이라는 관측에도...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://www.financialpost.co.kr/news/articleView.html?idxno=279729",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 매출 목표치 30% ‘뚝’…통매각 무산되나",
+      "url": "https://biz.heraldcorp.com/article/10898885?ref=naver",
+      "source": "biz.heraldcorp.com",
+      "published_at": "2026-10-12T08:23:00+09:00",
+      "raw_snippet": "이에 홈플러스는 매각 주관사 삼일회계법인을 통해 잠재적 인수 후보군에게 투자안내서를 발송했다. 이달 말까지 인수 의향자를 찾을 계획이지만, 현재까지는 무소식이다. 인수 의향자가 나오지 않으면 분리 매각...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/016/0002707815?sid=101",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "재개장 불구 매출 반등 없는 홈플러스... 통매각 불발 땐 '분리매각' 가...",
+      "url": "http://www.newskr.kr/news/articleView.html?idxno=107064",
+      "source": "newskr.kr",
+      "published_at": "2026-10-12T14:12:00+09:00",
+      "raw_snippet": "묶어 매각하는 인수합병(M&A) 절차에 들어갔다. 폐점 점포 중 회사가 소유한 부동산 19곳은 별도로 매각하는... 2015년 홈플러스 인수 당시 약 2조5000억원을 투입한 MBK는 이번 조치로 지분과 경영권을 모두 잃었다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "http://www.newskr.kr/news/articleView.html?idxno=107064",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "재개장 불구 매출 반등 없는 홈플러스... 통매각 불발 땐 '분리매각' 가...",
+      "url": "http://www.newskr.kr/news/articleView.html?idxno=107064",
+      "source": "newskr.kr",
+      "published_at": "2026-10-12T14:12:00+09:00",
+      "raw_snippet": "홈플러스는 법원의 회생계획 인가 이후 지난 9월 본사와 온라인사업부, 영업 중인 대형마트 67개 점포를 묶어 매각하는 인수합병(M&A) 절차에 들어갔다. 폐점 점포 중 회사가 소유한 부동산 19곳은 별도로 매각하는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업부 매각",
+        "naver_link": "http://www.newskr.kr/news/articleView.html?idxno=107064",
+        "query_provenance": [
+          "사업부 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 매각 난항·매출 급락…분리 매각 가능할까",
+      "url": "https://www.financialpost.co.kr/news/articleView.html?idxno=279729",
+      "source": "financialpost.co.kr",
+      "published_at": "2026-10-12T08:58:00+09:00",
+      "raw_snippet": "홈플러스는 본사·온라인사업부·대형마트 67개점을 묶어 일괄 매각을 추진하고 있다. 매각주관사인 삼일회계법인은 지난달 잠재적 인수 후보들에게 투자안내서를 보냈다. 네이버·현대백화점그룹·GS리테일 등이 인수...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업부 매각",
+        "naver_link": "https://www.financialpost.co.kr/news/articleView.html?idxno=279729",
+        "query_provenance": [
+          "사업부 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "재개장 불구 매출 반등 없는 홈플러스... 통매각 불발 땐 '분리매각' 가...",
+      "url": "http://www.newskr.kr/news/articleView.html?idxno=107064",
+      "source": "newskr.kr",
+      "published_at": "2026-10-12T14:12:00+09:00",
+      "raw_snippet": "묶어 매각하는 인수합병(M&A) 절차에 들어갔다. 폐점 점포 중 회사가 소유한 부동산 19곳은 별도로 매각하는... 14일 전량 무상소각됐다. 2015년 홈플러스 인수 당시 약 2조5000억원을 투입한 MBK는 이번 조치로 지분과...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "http://www.newskr.kr/news/articleView.html?idxno=107064",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 매각 난항·매출 급락…분리 매각 가능할까",
+      "url": "https://www.financialpost.co.kr/news/articleView.html?idxno=279729",
+      "source": "financialpost.co.kr",
+      "published_at": "2026-10-12T08:58:00+09:00",
+      "raw_snippet": "MBK 지분이 전량 소각에 이어 매각을 리드한 핵심 인사가 손을 떼는 모습도 매각 추진의 일관성이 흔들릴 수 있다는 지적이다. 현재 홈플러스의 9000명이 넘는 직원의 고용 문제도 있다. 일괄 매각이 아닌 점포별 매각이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://www.financialpost.co.kr/news/articleView.html?idxno=279729",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 2.5조 원 전량 소각… 매각 작업 속도 낼까?",
+      "url": "https://www.fntoday.co.kr/news/articleView.html?idxno=395003",
+      "source": "fntoday.co.kr",
+      "published_at": "2026-10-12T08:36:00+09:00",
+      "raw_snippet": "보통주를 전량 무상소각했다. 법원의 회생계획안 인가에 따른 조치이다. 이로써 일각에서는 홈플러스의... 시장에서는 이번 지분 정리가 홈플러스의 매각 작업에 호재로 작용할 것으로 보고 있다. 복잡하게 얽혀 있던...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://www.fntoday.co.kr/news/articleView.html?idxno=395003",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "'원아시아펀드 배임 의혹' 되풀이하는 MBK·영풍…고려아연 \"적대적 M&A용...",
+      "url": "https://www.industrynews.co.kr/news/articleView.html?idxno=87380",
+      "source": "industrynews.co.kr",
+      "published_at": "2026-10-12T17:16:00+09:00",
+      "raw_snippet": "사모펀드 출자 구조상 성립하기 어려운 주장을 2년 넘게 반복하며 시장과 주주들에게 혼란을 가중시키고... MBK는 홈플러스 인수 당시 활용했던 상환전환우선주(RCPS)의 상환 조건을 변경하는 과정에서 투자자 이익을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사모펀드 인수",
+        "naver_link": "https://www.industrynews.co.kr/news/articleView.html?idxno=87380",
+        "query_provenance": [
+          "사모펀드 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 2.5조 원 전량 소각… 매각 작업 속도 낼까?",
+      "url": "https://www.fntoday.co.kr/news/articleView.html?idxno=395003",
+      "source": "fntoday.co.kr",
+      "published_at": "2026-10-12T08:36:00+09:00",
+      "raw_snippet": "대주주인 사모펀드(PEF) 운용사 MBK파트너스가 보유 중이던 2조5000억 원 규모의 홈플러스 보통주를 전량 무상소각했다. 법원의 회생계획안 인가에 따른 조치이다. 이로써 일각에서는 홈플러스의 인수합병(M&A) 절차도...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사모펀드 인수",
+        "naver_link": "https://www.fntoday.co.kr/news/articleView.html?idxno=395003",
+        "query_provenance": [
+          "사모펀드 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 2.5조 원 전량 소각… 매각 작업 속도 낼까?",
+      "url": "https://www.fntoday.co.kr/news/articleView.html?idxno=395003",
+      "source": "fntoday.co.kr",
+      "published_at": "2026-10-12T08:36:00+09:00",
+      "raw_snippet": "사모펀드(PEF) 운용사 MBK파트너스가 보유 중이던 2조5000억 원 규모의 홈플러스 보통주를 전량 무상소각했다.... 시장에서는 이번 지분 정리가 홈플러스의 매각 작업에 호재로 작용할 것으로 보고 있다. 복잡하게 얽혀...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "PEF 매각",
+        "naver_link": "https://www.fntoday.co.kr/news/articleView.html?idxno=395003",
+        "query_provenance": [
+          "PEF 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "'원아시아펀드 배임 의혹' 되풀이하는 MBK·영풍…고려아연 \"적대적 M&A용...",
+      "url": "https://www.industrynews.co.kr/news/articleView.html?idxno=87380",
+      "source": "industrynews.co.kr",
+      "published_at": "2026-10-12T17:16:00+09:00",
+      "raw_snippet": "사모펀드 체계상 출자자(LP)는 자금 운용에 직접 관여할 수 없으며, 투자처 발굴과 실사, 집행은 운용사(GP)의... 고려아연은 \"글로벌 불확실성과 미국 제련소 건설 등 당면 과제가 산적한 상황에서 소모적인 의혹 제기는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "글로벌 운용사 인수",
+        "naver_link": "https://www.industrynews.co.kr/news/articleView.html?idxno=87380",
+        "query_provenance": [
+          "글로벌 운용사 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 2.5조 원 전량 소각… 매각 작업 속도 낼까?",
+      "url": "https://www.fntoday.co.kr/news/articleView.html?idxno=395003",
+      "source": "fntoday.co.kr",
+      "published_at": "2026-10-12T08:36:00+09:00",
+      "raw_snippet": "이번 무상소각으로 MBK 측은 홈플러스 인수 당시 투입했던 보통주 지분과 대주주로서의 권리를 포기한... 현재 국내외 전략적 투자자(SI) 및 재무적 투자자(FI) 다수가 인수를 검토 중인 것으로 알려졌다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://www.fntoday.co.kr/news/articleView.html?idxno=395003",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스 매출, 목표의 30% 수준…통매각 난항에 분리매각 관측",
+      "url": "http://www.metroseoul.co.kr/article/20261012500534",
+      "source": "metroseoul.co.kr",
+      "published_at": "2026-10-12T16:42:00+09:00",
+      "raw_snippet": "홈플러스는 매각 주관사 삼일회계법인을 통해 자가 점포 67개를 포함한 마트 사업 부문을 영업양수도 방식으로 넘기는 인수합병(M&A)을 추진하고 있다. 이달 말까지 인수 의향자를 찾겠다는 계획이지만 아직 인수에 나선...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "http://www.metroseoul.co.kr/article/20261012500534",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스 매출 부진에 분리 매각 가능성…대구 4개점 고용 향방 주목",
+      "url": "https://www.idaegu.com/news/articleView.html?idxno=666206",
+      "source": "idaegu.com",
+      "published_at": "2026-10-12T14:46:00+09:00",
+      "raw_snippet": "매각 주관사인 삼일회계법인을 통해 잠재적 인수 후보군에 투자안내서를 발송하고 이달 말까지 인수 의향자를 확보한다는 계획이지만, 현재까지 뚜렷한 인수 후보는 나타나지 않은 것으로 전해졌다. 이에 업계에서는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://www.idaegu.com/news/articleView.html?idxno=666206",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "﻿재개장 두 달 만에 매출 3분의 1 토막…홈플러스 매각 '적신호'",
+      "url": "https://www.mdtoday.co.kr/news/articleView.html?idxno=618186",
+      "source": "mdtoday.co.kr",
+      "published_at": "2026-10-12T12:42:00+09:00",
+      "raw_snippet": "홈플러스는 매각 주관사 삼일회계법인을 통해 자가 점포 67개를 포함한 마트 사업 부문을 통째로 넘기는 '통매각'을 추진 중이지만, 아직 뚜렷한 인수 후보가 나타나지 않은 것으로 알려졌다. 업계 일각에서는 통매각이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://www.mdtoday.co.kr/news/articleView.html?idxno=618186",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 매각 난항·매출 급락…분리 매각 가능할까",
+      "url": "https://www.financialpost.co.kr/news/articleView.html?idxno=279729",
+      "source": "financialpost.co.kr",
+      "published_at": "2026-10-12T08:58:00+09:00",
+      "raw_snippet": "매각주관사인 삼일회계법인은 지난달 잠재적 인수 후보들에게 투자안내서를 보냈다. 네이버·현대백화점그룹·GS리테일 등이 인수 후보로 거론됐지만 모두 극구 부인했다. 일부 국내외 기업이 검토 중이라는 관측에도...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://www.financialpost.co.kr/news/articleView.html?idxno=279729",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 매출 목표치 30% ‘뚝’…통매각 무산되나",
+      "url": "https://biz.heraldcorp.com/article/10898885?ref=naver",
+      "source": "biz.heraldcorp.com",
+      "published_at": "2026-10-12T08:23:00+09:00",
+      "raw_snippet": "이에 홈플러스는 매각 주관사 삼일회계법인을 통해 잠재적 인수 후보군에게 투자안내서를 발송했다. 이달 말까지 인수 의향자를 찾을 계획이지만, 현재까지는 무소식이다. 인수 의향자가 나오지 않으면 분리 매각...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/016/0002707815?sid=101",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스 매출, 목표의 30% 수준…통매각 난항에 분리매각 관측",
+      "url": "http://www.metroseoul.co.kr/article/20261012500534",
+      "source": "metroseoul.co.kr",
+      "published_at": "2026-10-12T16:42:00+09:00",
+      "raw_snippet": "이달 초 매출이 회사 목표의 30% 안팎에 머문 것으로 알려지면서 통매각이 무산의 가능성이 제기되고 있다. 11일 유통업계에 따르면 홈플러스의 매출은 9월 중순 목표 대비 40% 수준에서 이달 초 30% 안팎으로 떨어졌다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 무산",
+        "naver_link": "http://www.metroseoul.co.kr/article/20261012500534",
+        "query_provenance": [
+          "매각 무산"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "﻿재개장 두 달 만에 매출 3분의 1 토막…홈플러스 매각 '적신호'",
+      "url": "https://www.mdtoday.co.kr/news/articleView.html?idxno=618186",
+      "source": "mdtoday.co.kr",
+      "published_at": "2026-10-12T12:42:00+09:00",
+      "raw_snippet": "업계 일각에서는 통매각이 무산될 경우 사업성 있는 점포는 타 유통업체에 넘기고 부동산 가치가 높은 자산은 따로 매각하는 '분리매각' 가능성이 제기된다. 최근 김광일 MBK파트너스 부회장이 홈플러스 관리인 자리에서...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 무산",
+        "naver_link": "https://www.mdtoday.co.kr/news/articleView.html?idxno=618186",
+        "query_provenance": [
+          "매각 무산"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 매출 목표치 30% ‘뚝’…통매각 무산되나",
+      "url": "https://biz.heraldcorp.com/article/10898885?ref=naver",
+      "source": "biz.heraldcorp.com",
+      "published_at": "2026-10-12T08:23:00+09:00",
+      "raw_snippet": "대형마트를 인수할 사업자를 찾지 못하면 분리매각 수순을 밟게 될 것이라는 전망이 나온다. 12일... 이에 홈플러스는 매각 주관사 삼일회계법인을 통해 잠재적 인수 후보군에게 투자안내서를 발송했다. 이달 말까지 인수...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 무산",
+        "naver_link": "https://n.news.naver.com/mnews/article/016/0002707815?sid=101",
+        "query_provenance": [
+          "매각 무산"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "재개장 불구 매출 반등 없는 홈플러스... 통매각 불발 땐 '분리매각' 가...",
+      "url": "http://www.newskr.kr/news/articleView.html?idxno=107064",
+      "source": "newskr.kr",
+      "published_at": "2026-10-12T14:12:00+09:00",
+      "raw_snippet": "홈플러스는 법원의 회생계획 인가 이후 지난 9월 본사와 온라인사업부, 영업 중인 대형마트 67개 점포를 묶어 매각하는 인수합병(M&A) 절차에 들어갔다. 폐점 점포 중 회사가 소유한 부동산 19곳은 별도로 매각하는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업부 매각",
+        "naver_link": "http://www.newskr.kr/news/articleView.html?idxno=107064",
+        "query_provenance": [
+          "사업부 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 매각 난항·매출 급락…분리 매각 가능할까",
+      "url": "https://www.financialpost.co.kr/news/articleView.html?idxno=279729",
+      "source": "financialpost.co.kr",
+      "published_at": "2026-10-12T08:58:00+09:00",
+      "raw_snippet": "홈플러스는 본사·온라인사업부·대형마트 67개점을 묶어 일괄 매각을 추진하고 있다. 매각주관사인 삼일회계법인은 지난달 잠재적 인수 후보들에게 투자안내서를 보냈다. 네이버·현대백화점그룹·GS리테일 등이 인수...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업부 매각",
+        "naver_link": "https://www.financialpost.co.kr/news/articleView.html?idxno=279729",
+        "query_provenance": [
+          "사업부 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스 매출, 목표의 30% 수준…통매각 난항에 분리매각 관측",
+      "url": "http://www.metroseoul.co.kr/article/20261012500534",
+      "source": "metroseoul.co.kr",
+      "published_at": "2026-10-12T16:42:00+09:00",
+      "raw_snippet": "홈플러스는 매각 주관사 삼일회계법인을 통해 자가 점포 67개를 포함한 마트 사업 부문을 영업양수도 방식으로 넘기는 인수합병(M&A)을 추진하고 있다. 이달 말까지 인수 의향자를 찾겠다는 계획이지만 아직 인수에 나선...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "영업양수도",
+        "naver_link": "http://www.metroseoul.co.kr/article/20261012500534",
+        "query_provenance": [
+          "영업양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스 매출 부진에 분리 매각 가능성…대구 4개점 고용 향방 주목",
+      "url": "https://www.idaegu.com/news/articleView.html?idxno=666206",
+      "source": "idaegu.com",
+      "published_at": "2026-10-12T14:46:00+09:00",
+      "raw_snippet": "현재 홈플러스는 전국 67개 대형마트 점포와 본사, 온라인사업부문 등을 영업양수도 방식으로 일괄 매각하는 방안을 추진하고 있다. 매각 주관사인 삼일회계법인을 통해 잠재적 인수 후보군에 투자안내서를 발송하고 이달...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "영업양수도",
+        "naver_link": "https://www.idaegu.com/news/articleView.html?idxno=666206",
+        "query_provenance": [
+          "영업양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 매각 난항·매출 급락…분리 매각 가능할까",
+      "url": "https://www.financialpost.co.kr/news/articleView.html?idxno=279729",
+      "source": "financialpost.co.kr",
+      "published_at": "2026-10-12T08:58:00+09:00",
+      "raw_snippet": "또 현재 추진 중인 매각은 기존 주식을 인수하는 방식이 아닌 영업양수도 구조여서 인수 비용 절감으로 직결되지는 않는다. 홈플러스는 본사·온라인사업부·대형마트 67개점을 묶어 일괄 매각을 추진하고 있다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "영업양수도",
+        "naver_link": "https://www.financialpost.co.kr/news/articleView.html?idxno=279729",
+        "query_provenance": [
+          "영업양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 매출 목표치 30% ‘뚝’…통매각 무산되나",
+      "url": "https://biz.heraldcorp.com/article/10898885?ref=naver",
+      "source": "biz.heraldcorp.com",
+      "published_at": "2026-10-12T08:23:00+09:00",
+      "raw_snippet": "홈플러스는 자가 점포인 대형마트 67개점을 포함해 마트 사업 부문 등 본사를 영업양수도 방식으로 넘기는 인수합병(M&A)을 추진하고 있다. 기업 회생 절차를 밟고 있는 홈플러스는 M&A를 통한 외부 자금 유입 없이는 독자...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "영업양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/016/0002707815?sid=101",
+        "query_provenance": [
+          "영업양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스 매출, 목표의 30% 수준…통매각 난항에 분리매각 관측",
+      "url": "http://www.metroseoul.co.kr/article/20261012500534",
+      "source": "metroseoul.co.kr",
+      "published_at": "2026-10-12T16:42:00+09:00",
+      "raw_snippet": "홈플러스는 매각 주관사 삼일회계법인을 통해 자가 점포 67개를 포함한 마트 사업 부문을 영업양수도 방식으로 넘기는 인수합병(M&A)을 추진하고 있다. 이달 말까지 인수 의향자를 찾겠다는 계획이지만 아직 인수에 나선...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "http://www.metroseoul.co.kr/article/20261012500534",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스 매출 부진에 분리 매각 가능성…대구 4개점 고용 향방 주목",
+      "url": "https://www.idaegu.com/news/articleView.html?idxno=666206",
+      "source": "idaegu.com",
+      "published_at": "2026-10-12T14:46:00+09:00",
+      "raw_snippet": "현재 홈플러스는 전국 67개 대형마트 점포와 본사, 온라인사업부문 등을 영업양수도 방식으로 일괄 매각하는 방안을 추진하고 있다. 매각 주관사인 삼일회계법인을 통해 잠재적 인수 후보군에 투자안내서를 발송하고 이달...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.idaegu.com/news/articleView.html?idxno=666206",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 매각 난항·매출 급락…분리 매각 가능할까",
+      "url": "https://www.financialpost.co.kr/news/articleView.html?idxno=279729",
+      "source": "financialpost.co.kr",
+      "published_at": "2026-10-12T08:58:00+09:00",
+      "raw_snippet": "또 현재 추진 중인 매각은 기존 주식을 인수하는 방식이 아닌 영업양수도 구조여서 인수 비용 절감으로 직결되지는 않는다. 홈플러스는 본사·온라인사업부·대형마트 67개점을 묶어 일괄 매각을 추진하고 있다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.financialpost.co.kr/news/articleView.html?idxno=279729",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 매출 목표치 30% ‘뚝’…통매각 무산되나",
+      "url": "https://biz.heraldcorp.com/article/10898885?ref=naver",
+      "source": "biz.heraldcorp.com",
+      "published_at": "2026-10-12T08:23:00+09:00",
+      "raw_snippet": "홈플러스는 자가 점포인 대형마트 67개점을 포함해 마트 사업 부문 등 본사를 영업양수도 방식으로 넘기는 인수합병(M&A)을 추진하고 있다. 기업 회생 절차를 밟고 있는 홈플러스는 M&A를 통한 외부 자금 유입 없이는 독자...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/016/0002707815?sid=101",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "재개장 불구 매출 반등 없는 홈플러스... 통매각 불발 땐 '분리매각' 가...",
+      "url": "http://www.newskr.kr/news/articleView.html?idxno=107064",
+      "source": "newskr.kr",
+      "published_at": "2026-10-12T14:12:00+09:00",
+      "raw_snippet": "대주주였던 MBK파트너스가 보유하던 홈플러스 보통주 약 240만주는 지난 9월 14일 전량 무상소각됐다. 2015년 홈플러스 인수 당시 약 2조5000억원을 투입한 MBK는 이번 조치로 지분과 경영권을 모두 잃었다. 김광일...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "http://www.newskr.kr/news/articleView.html?idxno=107064",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 매각 난항·매출 급락…분리 매각 가능할까",
+      "url": "https://www.financialpost.co.kr/news/articleView.html?idxno=279729",
+      "source": "financialpost.co.kr",
+      "published_at": "2026-10-12T08:58:00+09:00",
+      "raw_snippet": "홈플러스 최대주주였던 MBK파트너스의 지분이 전량 무상소각되면서 기업회생, 정상화를 위한 갈길이 더욱... 14일 전량 무상소각됐다. MBK는 2015년 홈플러스 인수 당시 약 2조5000억원의 자기자본을 투입했지만, 11년 만에...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://www.financialpost.co.kr/news/articleView.html?idxno=279729",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 2.5조 원 전량 소각… 매각 작업 속도 낼까?",
+      "url": "https://www.fntoday.co.kr/news/articleView.html?idxno=395003",
+      "source": "fntoday.co.kr",
+      "published_at": "2026-10-12T08:36:00+09:00",
+      "raw_snippet": "자로 전량 무상소각 처리됐다. 앞서 서울회생법원은 지난달 2일 관계인집회를 열고 홈플러스의 회생계획안을 최종 인가한 바 있다. 이번 무상소각으로 MBK 측은 홈플러스 인수 당시 투입했던 보통주 지분과...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://www.fntoday.co.kr/news/articleView.html?idxno=395003",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "재개장 불구 매출 반등 없는 홈플러스... 통매각 불발 땐 '분리매각' 가...",
+      "url": "http://www.newskr.kr/news/articleView.html?idxno=107064",
+      "source": "newskr.kr",
+      "published_at": "2026-10-12T14:12:00+09:00",
+      "raw_snippet": "묶어 매각하는 인수합병(M&A) 절차에 들어갔다. 폐점 점포 중 회사가 소유한 부동산 19곳은 별도로 매각하는... 14일 전량 무상소각됐다. 2015년 홈플러스 인수 당시 약 2조5000억원을 투입한 MBK는 이번 조치로 지분과...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "http://www.newskr.kr/news/articleView.html?idxno=107064",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 매각 난항·매출 급락…분리 매각 가능할까",
+      "url": "https://www.financialpost.co.kr/news/articleView.html?idxno=279729",
+      "source": "financialpost.co.kr",
+      "published_at": "2026-10-12T08:58:00+09:00",
+      "raw_snippet": "MBK 지분이 전량 소각에 이어 매각을 리드한 핵심 인사가 손을 떼는 모습도 매각 추진의 일관성이 흔들릴 수 있다는 지적이다. 현재 홈플러스의 9000명이 넘는 직원의 고용 문제도 있다. 일괄 매각이 아닌 점포별 매각이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://www.financialpost.co.kr/news/articleView.html?idxno=279729",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 2.5조 원 전량 소각… 매각 작업 속도 낼까?",
+      "url": "https://www.fntoday.co.kr/news/articleView.html?idxno=395003",
+      "source": "fntoday.co.kr",
+      "published_at": "2026-10-12T08:36:00+09:00",
+      "raw_snippet": "보통주를 전량 무상소각했다. 법원의 회생계획안 인가에 따른 조치이다. 이로써 일각에서는 홈플러스의... 시장에서는 이번 지분 정리가 홈플러스의 매각 작업에 호재로 작용할 것으로 보고 있다. 복잡하게 얽혀 있던...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://www.fntoday.co.kr/news/articleView.html?idxno=395003",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    }
+  ],
+  "prior_events": {
+    "event:ownership-transfer:홈플러스": {
+      "facts": [
+        "control:business_transfer",
+        "stage:ongoing"
+      ],
+      "observed_facts": [
+        "control:business_transfer",
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-09-03T08:11:36.787596+09:00",
+      "last_seen": "2026-09-03T08:11:36.787596+09:00",
+      "observed_url_hashes": [
+        "1851c33c02c914fc318aab7d6cfd196bb0758ec037dd9d1b55727ed3b0ee5360"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "a4c2ce8419b10f275b2140207f0c35638dd30c647ff21e372a520862bbc12805"
+      ],
+      "last_sent": "2026-09-03T08:11:36.787596+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:alias:홈플러스매각|acquisition": {
+      "facts": [
+        "party:jtbc",
+        "party:중앙일보",
+        "price:2.5조원",
+        "status:failed",
+        "status:observed"
+      ],
+      "observed_url_hashes": [
+        "04bda5efbfbeb0032419f86b38877a0a45c3b49f57f30977b0715e6df49c33d3",
+        "1687ffa59b45bdf998fcbcca3f29878c0c47c9f515ade64dff80a0fda695db0a",
+        "1b543a8332718cbfdde7142d8a6a995b70f9c1d31f426ab48de5bda630b0f009",
+        "1bc51fb32f2de46c2cd380e4c007e42d539a9e223afd9ac9f5f969b40ea58fcb",
+        "35b9ee2b749df5541ca04f191ecb45ba4eac62e37bedd04a89e32f42d5090748",
+        "3b435d95da9f5ac127ea6c6dc00cbacdcd73824d2bae4c0c9caecdf2380d8674",
+        "4217b3b5ae87e55e2e7cf2f42ad2f45a4ad86430f48f25534b7613b16b5bd092",
+        "42e5b71cbf89a1a9959f265794ff017920a94a4a381d15dc3b9ff91c99fc705f",
+        "555b1c97b2908924d1b643e36eddb2f5f46fd4a153b39a21968ba00c89ca80f8",
+        "556781e6d20bbbfde3396cc23bf0cb788c8b08a56bd28c53a9df98434fc4b043",
+        "6a3519856862dd1831e8d26c4310d01f05e92d0bf63259266396c9be7deebccf",
+        "6b11cfec533629ff483ffc32a820090cae521589e657c35e370d526d81477c53",
+        "749e5433516c5e7567a6a89feba54c773b152ca5713b7508976ab01f7474cca6",
+        "75b6d2213831f2b4028daf790a4ccd60c382696812946ec6a4246a8ebe3ff807",
+        "7831257c89a9819cf9895818fee5c9b8f7a0ad0de7ec54620a4dae48e2d5cf2f",
+        "80bfc1a40c9a0586e732ecf58f74309fe2a771b9c42a314f951e57f3e7a842f9",
+        "81cf896c05b635c0ffb9d9809be2efb23c7a0ced1ef7c5db3c80501dade6680d",
+        "90805bcc60667f30fb1ca3d4a0804f1ddbc8cbd5c893715ea5de277861f3f3d9",
+        "951b43cca5a2e42284e33de9c6728628c5a762f87af3227b94e5129a362eb554",
+        "a020ef9e999d7cdf52a4c1683a25224e00c00cbf2d99d45287c5d85e1dd9d54e",
+        "b0b65c0c8f0ebd7bdd5cf37157bb2401c23a3fa5fb44fce98d649ac24c9e7936",
+        "b5b54900ffe934b59f9d03c888dedc2698ad62535ced0db1493f0fabc9d8466d",
+        "bfe61be4abc6e40ed29cbad6633fb63d870070f09c801189d8dd53724577d207",
+        "d3ab7a01e1366cd7d81ce3b741f3495219bee01833342cf43e1d1bfb88e73c90",
+        "ddfd5234b8bf928b405fc4e2ee173da27b67f9d35d87dd3dda3e96eae564f1ef",
+        "e0a66e3015db780a0c6df81b367d3fc3c2386c31365e7292536d64bb6e66bad1",
+        "e6dfeee6c460c62d153a2801582da5f442c3be80074e3e0c10b550a8da555157",
+        "ee5c71b5a6e75bc908bec15d4096568c932a97554cd2ecf33e6d7c78bc32ea7b"
+      ],
+      "observed_family_keys": [],
+      "observed_facts": [
+        "control:business_transfer",
+        "status:failed"
+      ],
+      "observed_event_aliases": [],
+      "facts_schema_version": 4,
+      "first_seen": "2026-09-28T08:12:04.422940+09:00",
+      "last_seen": "2026-10-12T08:13:35.734813+09:00",
+      "last_sent": "2026-10-12T08:13:35.734813+09:00",
+      "last_sent_status": "updated",
+      "delivery_disposition": "delivered",
+      "observed_fingerprints": [
+        "0f6fb1137a5727cb313a58949dfb4a2e25a2e8ac688e186febef54afd7c0e2dd",
+        "1c9605ec7f0aa3889e4a4baeec8590753dbb4b6f2c7d948dce28e7d711a11213",
+        "21a461848a56553a6c5f7f437a7fa6d0250bf38ad53ddfa81e233eeaf4a590d4",
+        "277b2b2c9a97ea3dc1c83a6ad9451c79e386fec83ed91f5fba09fba145a344e9",
+        "306d7a8e5b0d7c59516c78fa59609f2cca053656d7008a01fac44c353b4726a0",
+        "33f420ac3de80576de3dfc1ad78c5c2207a9e82875989db06289cf0b3c727d19",
+        "34c8a3ead140969110ba519d7e643e19e33665b469a8f675ed6f8960a8028be5",
+        "36665709145e394ffd9fd52a4dac7b6cc3cdd375c407dadc2909399e199a0b91",
+        "373a6053f6e6a82a9f60f2a495ee1d22b68f1e36c23bde793a440108c5c27632",
+        "3d887a02b537702e87ac6c7fd6966021ad885a9764989910cd7b2383f61544cf",
+        "3dc0f20eb74f213bdb44ca820332a70a8d789998668ca0694d6eb8de195a06ad",
+        "5d36907db2792a61b4ece12ebdfcd4d9e441570c888c7f39689df7ab29b0389b",
+        "66e7f99eb3656e383795a4051badd951ccfe97b1a2b9de9610a50b46842979c6",
+        "7619ba6d69bc0840a2423286501fe004b64506986f5e54c4db167190dbcfa35f",
+        "7733b470059f77ef2a6b13d2960647ce51fc12083c9f14bc11a00dfff3c5ec2b",
+        "7bf51bfd7bbacdaa2f65239e585a064f1671dfad04b07f64d0716b0467460cf3",
+        "821f4908ed395b8c56a61cc3936315e76f8314a95bc1ad83c1b0d686e4d10f78",
+        "8993aeefc29d4fd85e0596f941747dae6c592821642ce82c46025bd1e8ec87c9",
+        "8aa61b6b145fe4474aab958350fe9923935a49ea45f17757e8fc3f71cb479ed8",
+        "99cab748334119a598b5be2d4f97326f75da8994458c1f1b48d7b5f588eca5c4",
+        "9ddf51c33f0089aad79f7c141ffab3e42737df70cc6e045b6d489881b14e5922",
+        "c45d225e95899158400898a458a17a5d857f3dfcf7bb60452217bb3c8ddd2c70",
+        "ca3602f386fdf91cd063c51646fa9ef16226c8f5db4d3d460be72f66f4d11647",
+        "d8dad95516987eb77433092ad09d76d5b7de64d5b12706a91b5237bcd293a0e1",
+        "df6e729e48a191bc332e14dbf16040be0f7fc0789e6b115725869a55e0d03a18",
+        "e0c66e6097d08215dc574a7cd40c933b50114fae7e2bb99bb4de0c6982647b9c",
+        "f1c250f39ea5830134aef667a3fb6d177fd2d2dc724c7ce127a18911214716c5",
+        "f847be387fe6ffd51e356970df5161ab39b0aa5d3521e2893ef4acf9fbc467de",
+        "fe780758664d7c3a8bbae3d960273694b3a6fdc04bf6ba7e4c55c948b036ed46"
+      ]
+    }
+  },
+  "prior_receipt": {
+    "status": "delivered",
+    "channel": "telegram",
+    "sent_at": "2026-10-11T23:13:35+00:00",
+    "delivery": {
+      "messages": [
+        {
+          "text": "M&amp;A 브리핑 · 2026.10.12 08:10 기준\n\n<b>[M&amp;A·기업재편]</b>\n1. <b>HD현대마린솔루션, '골텐스' 지분 전량 인수 계약… 엔진 정비망 확대</b>\n<a href=\"https://www.financialpost.co.kr/news/articleView.html?idxno=279579\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"http://www.ftoday.co.kr/news/articleView.html?idxno=366967\">추가 보도</a>\n\n2. <b>OK금융, 예별손보 인수 본계약 체결…종합금융그룹 시동</b>\n<a href=\"https://daily.hankooki.com/news/articleView.html?idxno=1413266\">원문 열기 ↗</a>\n\n3. <b>한화 삼남 김동선, M&amp;S 공개매수 나선다…주당 8000원</b>\n<a href=\"https://www.sedaily.com/article/20100263?ref=naver\">원문 열기 ↗</a>\n\n4. <b>CJ씨푸드 김동환, 9억 부족인데…주주 손놓나[더시그널]</b>\n<a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=870842\">원문 열기 ↗</a>\n\n5. <b>하루 매출 30억원대로 추락…홈플러스, 매출 부진에 매각도 난항</b>\n<a href=\"https://www.etoday.co.kr/news/view/2634348\">원문 열기 ↗</a>\n\n6. <b>코람코자산신탁, 여의도 ABL타워 인수 우선협상대상자로 선정</b>\n<a href=\"https://biz.sbs.co.kr/article_hub/20000339258?division=NAVER\">원문 열기 ↗</a>\n\n7. <b>매출 추락에 멈춰선 M&amp;A…홈플, 분리매각 카드도 ‘불투명’</b>\n- 관련 회사: MBK파트너스\n<a href=\"https://www.dt.co.kr/article/12088335?ref=naver\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://news.tf.co.kr/read/economy/2374529.htm\">추가 보도</a>\n\n8. <b>중앙일보 매각, 6000억 몸값에 고만고만한 원매자들 부담</b>\n- 우선협상대상자 선정\n<a href=\"https://www.investchosun.com/site/data/html_dir/2026/10/08/2026100880174.html\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202610092153080800108588\">추가 보도</a>\n\n9. <b>디오션자산운용, SK오션플랜트 인수 추진…지역 상생안 협의 착수</b>\n<a href=\"https://www.ziksir.com/news/articleView.html?idxno=148885\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.sentv.co.kr/article/view/sentv202610110002\">추가 보도</a>\n\n10. <b>홈플러스, 매출 목표의 30%…통매각 불발 시 분리매각</b>\n<a href=\"https://www.slist.kr/news/articleView.html?idxno=772477\">원문 열기 ↗</a>\n- 유사 보도 16건 | <a href=\"https://www.yna.co.kr/view/AKR20261009011700030?input=1195m\">추가 보도</a>\n\n11. <b>트루골프, 폴리매스 인수 완료…2027년 1분기 사업 출시 계획</b>\n<a href=\"https://www.tokenpost.kr/news/cryptocurrency/420583\">원문 열기 ↗</a>\n\n12. <b>[글로벌 바이오워치]GE헬스케어, 1.3조원에 방사성의약품 CMO 인수</b>\n<a href=\"https://news.bizwatch.co.kr/article/healthcare/2026/10/08/0022\">원문 열기 ↗</a>\n\n13. <b>HD현대마린, 3315억에 美 골텐스 인수…엔진 정비 경쟁력 강화</b>\n<a href=\"https://www.apnews.kr/news/articleView.html?idxno=3051918\">원문 열기 ↗</a>\n\n14. <b>42만명 정보 털린 듀오, 2000억대 매각 추진…국감에선 “획일적 보상 어...</b>\n<a href=\"https://wemakenews.co.kr/news/view.php?no=26494\">원문 열기 ↗</a>\n\n15. <b>\"악플 도배\" 후폭풍…여에스더, 회사 매각까지 고민한 사연</b>\n<a href=\"http://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202610100017&amp;t=NN\">원문 열기 ↗</a>\n- 유사 보도 3건 | <a href=\"http://www.osen.co.kr/article/G1112890719\">추가 보도</a>\n\n16. <b>“주인 바뀌어도 독도는 지켰다”...삼천리에 매각된 뒤에도 ‘독도 표기’ 고집한 성경김</b>\n<a href=\"https://www.insight.co.kr/news/577238\">원문 열기 ↗</a>\n\n17. <b>머스크, 美 이동통신 도전장…스페이스X, 저대역 주파수 11조원에 인수</b>\n<a href=\"https://biz.sbs.co.kr/article_hub/20000339216?division=NAVER\">원문 열기 ↗</a>\n- 유사 보도 5건 | <a href=\"https://www.news1.kr/world/usa-canada/6315824\">추가 보도</a>\n\n18. <b>美 비아트리스, 16.5억 달러에 파시라 인수…비마약성 진통제 영토 넓힌...</b>\n<a href=\"https://www.g-enews.com/view.php?ud=202610102252509421fda4f5ab74_1\">원문 열기 ↗</a>\n\n19. <b>'5조6000억 월드컵 매각' 초대형 파문→조국마저 지지 철회했는데…인판티노 FIFA 회장 '대반전', 경쟁자들이 알아서 사라졌다</b>\n<a href=\"https://www.spotvnews.co.kr/news/articleView.html?idxno=1012159\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>타입세이프, '제브' 출시 3주 만에 대규모 투자 유치...기업가치 10조 등극 - AI타임스</b>\n<a href=\"https://www.aitimes.com/news/articleView.html?idxno=216111\">원문 열기 ↗</a>\n\n2. <b>KTE, 코스닥 상장예비심사 통과...연내 상장 추진</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=675393\">원문 열기 ↗</a>\n\n<b>[지배구조·승계·제도]</b>\n1. <b>[현대모비스 재편 셈법]④ '자사주 소각' 주주가치·지배력 움직인다</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=675281\">원문 열기 ↗</a>\n\n2. <b>현대해상, 경영 참여 이어 지분 이전까지..정경선 부사장 승계 기반 강화 - 한국정경신문</b>\n<a href=\"https://kpenews.com/View.aspx?No=4257709\">원문 열기 ↗</a>\n\n3. <b>공정위, 한화 셋째 김동선 지주사 전환 인정⋯계열분리 본격화</b>\n<a href=\"https://www.autodaily.co.kr/news/articleView.html?idxno=601060\">원문 열기 ↗</a>\n",
+          "sha256": "2dcba78b91dacf7ff580f051f250b72805aca1969b61c0eb971f9b0fd26993cc"
+        }
+      ]
+    }
+  }
+}

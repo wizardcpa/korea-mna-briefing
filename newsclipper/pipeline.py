@@ -374,12 +374,12 @@ def run_pipeline(
     )
     preflight_diagnostics["telegram_section_policy_excluded_count"] = (
         sum(
-            row.get("reason") in {"section_cap", "total_cap"}
+            row.get("reason") in {"section_cap", "total_cap", "overseas_cap"}
             for row in selection_diagnostics.get("excluded_events", [])
         )
     )
     preflight_diagnostics["telegram_post_quality_visibility_excluded_count"] = sum(
-        row.get("reason") not in {"section_cap", "total_cap"}
+        row.get("reason") not in {"section_cap", "total_cap", "overseas_cap"}
         for row in selection_diagnostics.get("excluded_events", [])
     )
 
@@ -2001,7 +2001,7 @@ def _build_collection_audit(
         else:
             outcome = "selected_for_delivery"
         exclusion_reason = selection_exclusions.get(event_id, "")
-        if outcome == "section_or_total_policy_excluded" and exclusion_reason not in {"", "section_cap", "total_cap"}:
+        if outcome == "section_or_total_policy_excluded" and exclusion_reason not in {"", "section_cap", "total_cap", "overseas_cap"}:
             outcome = exclusion_reason
         event_outcome_counts[outcome] = event_outcome_counts.get(outcome, 0) + 1
         event_rows.append(

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import json
 import re
 import unittest
@@ -100,15 +101,20 @@ class TelegramReadabilityTest(unittest.TestCase):
             item.event_type = "mna"
             item.story_role = "transaction"
         known_cross_border.geography = "cross_border"
+        supporting_foreign = copy.deepcopy(foreign_unknown)
+        supporting_foreign.item.url = "https://second-publisher.test/fifa"
+        supporting_foreign.item.source = "Second publisher"
         briefing = Briefing(
             generated_at=datetime(2026, 7, 29, 8, tzinfo=timezone.utc),
-            items=[domestic_unknown, foreign_unknown, known_cross_border],
+            items=[domestic_unknown, foreign_unknown, supporting_foreign, known_cross_border],
             top_items=[],
         )
 
         text = render_telegram(briefing)
 
-        self.assertEqual(text.count("<b>[M&amp;A·기업재편]</b>"), 1)
+        self.assertEqual(text.count("<b>[국내 M&amp;A]</b>"), 1)
+        self.assertEqual(text.count("<b>[한국 연계 M&amp;A]</b>"), 1)
+        self.assertEqual(text.count("<b>[해외 주요 M&amp;A]</b>"), 1)
         self.assertNotIn("지역 확인 필요", text)
         self.assertNotIn("해외 거래", text)
         self.assertIn("CJ제일제당", text)
@@ -605,7 +611,7 @@ class TelegramReadabilityTest(unittest.TestCase):
         )
 
         text = render_telegram(briefing)
-        self.assertIn("<b>[M&amp;A·기업재편]</b>\n1.", text)
+        self.assertIn("<b>[M&amp;A · 지역 확인 중]</b>\n1.", text)
 
         chunks = _split_message(text)
 

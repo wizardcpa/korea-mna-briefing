@@ -17,7 +17,7 @@ from newsclipper.pipeline import (
     _select_top_items,
 )
 from newsclipper.quality_gate import run_pre_send_quality_gate
-from newsclipper.renderers import _telegram_public_section
+from newsclipper.renderers import _telegram_public_section, filter_telegram_delivery_clusters
 from newsclipper.taxonomy import (
     EVENT_GOVERNANCE,
     EVENT_MNA,
@@ -170,6 +170,9 @@ class Aug21GoldenReplayTest(unittest.TestCase):
                     _telegram_public_section(cluster),
                     row["expected_section"],
                 )
+                if row.get("expected_delivery") is False:
+                    # Source quality alone cannot bypass current foreign-deal policy.
+                    self.assertEqual(filter_telegram_delivery_clusters([cluster]), [])
                 if disposition == "review_stale_time_conflict":
                     self.assertNotIn(event_id, public_ids)
                     self.assertIn("stale_dual_clock_conflict", review_by_id[event_id].reason_codes)

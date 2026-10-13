@@ -6,6 +6,8 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from tests.test_aug05_editorial_redesign import _add_independent_coverage
+
 from newsclipper.classifier import classify_item
 from newsclipper.config import load_queries
 from newsclipper.event_history import (
@@ -204,7 +206,7 @@ class August14HistoryRenderingTest(unittest.TestCase):
         )
         self.assertNotIn("지배력 확인 필요", rendered)
 
-    def test_unified_section_does_not_require_a_korean_party(self) -> None:
+    def test_unresolved_transaction_is_retained_beside_korea_linked_deal(self) -> None:
         false_crossborder = _item(
             "글로벌 투자자, 영국 구단 인수",
             index=40,
@@ -238,7 +240,7 @@ class August14HistoryRenderingTest(unittest.TestCase):
         rendered = render_telegram(_briefing(clusters))
 
         self.assertEqual(retained, clusters)
-        self.assertIn("[M&amp;A·기업재편]", rendered)
+        self.assertIn("[한국 연계 M&amp;A]", rendered)
         self.assertNotIn("[한국 연계 크로스보더]", rendered)
         self.assertIn("오스탈USA", rendered)
         self.assertIn("영국 구단", rendered)
@@ -345,7 +347,7 @@ class August14HistoryRenderingTest(unittest.TestCase):
         rendered = render_telegram(
             _briefing(clusters, top_items=[commentary, concrete])
         )
-        core = rendered.split("<b>[M&amp;A·기업재편]</b>", 1)[0]
+        core = rendered.split("<b>[국내 M&amp;A]</b>", 1)[0]
         self.assertNotIn("보험업계", core)
         self.assertNotIn("대구백화점", core)
         self.assertNotIn("오늘의 하이라이트", rendered)
@@ -370,8 +372,8 @@ class August14HistoryRenderingTest(unittest.TestCase):
             stage="확정 딜/공시",
         )
         clusters = [
-            IssueCluster("anthropic", anthropic, [anthropic, talks]),
-            IssueCluster("lakers", lakers, [lakers]),
+            _add_independent_coverage(IssueCluster("anthropic", anthropic, [anthropic, talks])),
+            _add_independent_coverage(IssueCluster("lakers", lakers, [lakers])),
         ]
 
         rendered = render_telegram(_briefing(clusters))
@@ -410,7 +412,7 @@ class August14HistoryRenderingTest(unittest.TestCase):
                     deal_status=status,
                     stage=stage,
                 )
-                cluster = IssueCluster("lakers-outcome", pending, [pending, latest])
+                cluster = _add_independent_coverage(IssueCluster("lakers-outcome", pending, [pending, latest]))
                 rendered = render_telegram(_briefing([cluster]))
                 self.assertIn("status:completed" if status == "completed" else "status:failed", material_event_facts(cluster))
                 self.assertIn(f">{title}</b>", rendered)

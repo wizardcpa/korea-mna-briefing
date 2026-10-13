@@ -4,11 +4,26 @@ import re
 from dataclasses import dataclass
 from datetime import date, timedelta, timezone
 from typing import Any
+from urllib.parse import urlsplit
+
+from newsclipper.event_semantics import (
+    has_ambiguous_rejected_bid_and_tender,
+    is_funding_program_cumulative_result,
+    is_investment_fund_raising,
+    is_investment_recommendation_article,
+    is_business_dispute_without_current_deal,
+    is_unconfirmed_transaction_headline,
+    is_owner_stake_tender_offer,
+    is_self_tender_offer,
+    is_transaction_education_event,
+)
 
 from newsclipper.dart_reports import is_transaction_cancellation_report
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.transaction_evidence import (
+    confirmed_contract_clauses,
     failure_is_transaction_outcome,
+    has_only_conditional_failure,
     headline_is_operational_investment,
     is_project_finance_fundraising,
     is_support_selection_with_past_funding,
@@ -151,6 +166,8 @@ STARTUP_FUNDING_ROUND_TERMS = (
     "pre-ipo",
     "라운드",
     "round",
+    "브릿지",
+    "브리지",
 )
 MATURE_CORPORATE_INVESTEE_TERMS = (
     "네이버",
@@ -244,6 +261,13 @@ BUSINESS_TRANSFER_TERMS = (
 )
 
 KOREAN_PARTY_TERMS = (
+    # Exact Korean legal entities verified from their official company profile
+    # and Korea Institute of Fusion Energy's participating-company directory:
+    # https://premierpartners.co.kr/kr/about-premier-partners/
+    # https://www.ace4u.kr/sub0710/fcompanyfull/download/id/934/type/etc
+    # The ambiguous shorthand '프리미어' is deliberately not a country alias.
+    "프리미어파트너스",
+    "삼영검사엔지니어링",
     # The company's own footer identifies the Korean legal entity and Seoul
     # address: https://hectohealthcare.com/career/welfare?mkey=43
     "헥토헬스케어",
@@ -432,6 +456,16 @@ KOREAN_PARTY_TERMS = (
     "코스닥",
 )
 FOREIGN_ACTOR_TERMS = (
+    # TROOPS 2025 Form 20-F (filed 2026): principal executive office Hong Kong.
+    # https://www.sec.gov/Archives/edgar/data/1412095/000110465926052000/troo-20251231x20f.htm
+    "troops",
+    "트룹스",
+    "파라마운트",
+    "paramount",
+    "워너브라더스",
+    "워너브러더스",
+    "warner bros",
+    "warner brothers",
     "캐노피우스",
     "canopius",
     "카리플렉스",
@@ -571,8 +605,11 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
     )
     if control_effect == CONTROL_UNKNOWN:
         control_effect = infer_control_effect(title)
+    unconfirmed_transaction = is_unconfirmed_transaction_headline(item.title)
     if (control_effect == CONTROL_UNKNOWN and not has_transaction_rumor_expression(title)
-            and not _is_partial_share_disposal(title)):
+            and not unconfirmed_transaction
+            and not _is_partial_share_disposal(title)
+            and not is_acquisition_investment_participation(title, snippet)):
         control_effect = infer_control_effect(snippet)
     if item.origin != "dart" and _is_existing_direct_stake_increase(title, snippet):
         # An increase in the buyer's direct holding does not establish a
@@ -596,12 +633,21 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
         story_role=story_role,
         control_effect=control_effect,
     )
+    if item.origin != "dart" and (
+        is_owner_stake_tender_offer(item.title, item.raw_snippet)
+        or is_self_tender_offer(item.title, item.raw_snippet)
+        or has_ambiguous_rejected_bid_and_tender(item.title, item.raw_snippet)
+    ):
+        # A personal stake increase and an issuer buyback do not establish an
+        # external control transfer. Do not inherit one from another clause.
+        control_effect = CONTROL_UNKNOWN
     if event_type == EVENT_MARKET_INSIGHT or (
         event_type == EVENT_GOVERNANCE
         and (story_role == ROLE_ANALYSIS or is_transaction_enforcement_coverage(item.title, item.raw_snippet))
     ):
         deal_status = STATUS_UNKNOWN
-        control_effect = CONTROL_UNKNOWN
+        if control_effect != CONTROL_INTERNAL_REORGANIZATION:
+            control_effect = CONTROL_UNKNOWN
         investor_type = INVESTOR_UNKNOWN
     else:
         deal_status = infer_deal_status(title, stage)
@@ -615,6 +661,28 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
             deal_status = STATUS_FAILED
             control_effect = infer_control_effect(title)
         investor_type = infer_investor_type(current_event_evidence_text(item))
+    if event_type == EVENT_NON_DEAL:
+        deal_status = STATUS_UNKNOWN
+        control_effect = CONTROL_UNKNOWN
+    elif item.origin != "dart" and is_self_tender_offer(item.title, item.raw_snippet):
+        deal_status = _owner_tender_status(item.title)
+        control_effect = CONTROL_NON_CONTROL
+    elif item.origin != "dart" and has_ambiguous_rejected_bid_and_tender(item.title, item.raw_snippet):
+        deal_status = STATUS_REVIEW
+    elif item.origin != "dart" and is_owner_stake_tender_offer(item.title, item.raw_snippet):
+        deal_status = _owner_tender_status(item.title)
+    elif item.origin != "dart" and unconfirmed_transaction:
+        deal_status = STATUS_REVIEW
+    elif item.origin != "dart" and is_existing_subsidiary_stake_increase(item.title, item.raw_snippet):
+        # The parent's separate sale process is background to this holding
+        # increase. It provides neither control transfer nor a failure stage.
+        current_title = item.title.split(",", 1)[-1]
+        current_status = infer_deal_status(current_title, "")
+        deal_status = (
+            current_status
+            if current_status in {STATUS_SIGNED, STATUS_COMPLETED, STATUS_FAILED}
+            else STATUS_ANNOUNCED
+        )
     return EditorialTaxonomy(
         event_type=event_type,
         deal_status=deal_status,
@@ -623,6 +691,15 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
         geography=infer_geography(item),
         story_role=story_role,
     )
+
+
+def _owner_tender_status(title: str) -> str:
+    dense = re.sub(r"\s+", "", title)
+    if re.search(r"공개매수(?:를|가|에)?(?:실패|철회|취소|무산)(?!가능|우려|위험|전망|검토)", dense):
+        return STATUS_FAILED
+    if re.search(r"공개매수(?:를|가|에)?(?:완료|성공)(?!예정|시|하면|할|가능|전망|목표)", dense):
+        return STATUS_COMPLETED
+    return STATUS_PROCESS
 
 
 def effective_event_type(item: ClassifiedItem) -> str:
@@ -651,6 +728,26 @@ def infer_event_type(
     control_effect: str,
 ) -> str:
     text = _compact(f"{item.title} {item.raw_snippet}")
+    if item.origin != "dart":
+        if is_existing_subsidiary_stake_increase(item.title, item.raw_snippet):
+            return EVENT_MINORITY_EQUITY
+        if _is_stock_price_reaction(item.title) and (
+            is_owner_stake_tender_offer(item.title, item.raw_snippet)
+            or re.search(r"공개\s*매수\s*첫날", item.title)
+        ):
+            return EVENT_NON_DEAL
+        if is_self_tender_offer(item.title, item.raw_snippet) or is_owner_stake_tender_offer(item.title, item.raw_snippet):
+            return EVENT_GOVERNANCE
+        if has_ambiguous_rejected_bid_and_tender(item.title, item.raw_snippet):
+            return EVENT_REVIEW
+        if (
+            is_investment_recommendation_article(item.title, item.raw_snippet)
+            or is_business_dispute_without_current_deal(item.title, item.raw_snippet)
+            or is_transaction_education_event(item.title)
+            or is_funding_program_cumulative_result(item.title, item.raw_snippet)
+            or is_investment_fund_raising(item.title, item.raw_snippet)
+        ):
+            return EVENT_NON_DEAL
     if item.origin != "dart" and is_transaction_enforcement_coverage(item.title, item.raw_snippet):
         return EVENT_GOVERNANCE
     if item.origin != "dart" and is_bidder_withdrawal(item.title):
@@ -778,6 +875,16 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
     text = _compact(f"{item.title} {item.raw_snippet}")
     if item.origin == "dart":
         return ROLE_FILING
+    if is_self_tender_offer(item.title, item.raw_snippet) or is_owner_stake_tender_offer(item.title, item.raw_snippet):
+        return ROLE_STATUS_UPDATE
+    if is_investment_recommendation_article(item.title, item.raw_snippet):
+        return ROLE_ANALYSIS
+    if is_business_dispute_without_current_deal(item.title, item.raw_snippet):
+        return ROLE_ANALYSIS
+    if is_transaction_education_event(item.title) or is_funding_program_cumulative_result(item.title, item.raw_snippet):
+        return ROLE_SERVICE
+    if is_investment_fund_raising(item.title, item.raw_snippet):
+        return ROLE_ANALYSIS
     if is_bidder_withdrawal(item.title):
         return ROLE_STATUS_UPDATE
     if is_support_selection_with_past_funding(item.title, item.raw_snippet):
@@ -792,6 +899,8 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
         return ROLE_REACTION
     if is_material_legal_reform_event(item.title, item.raw_snippet):
         return ROLE_REGULATORY
+    if _is_policy_event(title):
+        return ROLE_POLICY
     if is_material_governance_analysis(
         item.title,
         item.raw_snippet,
@@ -1172,9 +1281,23 @@ def current_consortium_participants(title: str) -> set[str]:
     return participants
 
 
+def has_current_contract_headline(title: str) -> bool:
+    """Recognize a signed transaction, including natural-language 맺어 forms."""
+    if is_tentative_transaction_milestone(title) or failure_is_transaction_outcome(title):
+        return False
+    transaction_contract = re.search(
+        r"주식\s*(?:매매|양수도)\s*계약|(?:인수|매각|합병|영업\s*양수도)\s*계약|본계약",
+        title,
+        flags=re.IGNORECASE,
+    )
+    return bool(transaction_contract and confirmed_contract_clauses(title))
+
+
 def has_current_contract_assertion(item: NewsItem) -> bool:
     """A current signing is independent of a later scheduled completion."""
 
+    if has_current_contract_headline(item.title):
+        return True
     evidence = current_event_evidence_text(item)
     for clause in re.split(r"(?<=[.!?])\s+|[。|]", evidence):
         dense = re.sub(r"\s+", "", clause.lower())
@@ -1350,12 +1473,34 @@ def is_transaction_comment_or_demand(title: str) -> bool:
     )
 
 
-def current_transaction_clause(clause: str) -> str:
+def current_transaction_clause(clause: str, *, reference_year: int | None = None) -> str:
     """Remove retrospective/request clauses while retaining a current contrast."""
 
     marker = re.search(r"(?:지난해|작년|재작년|과거|종전|당시|예전|기존\s*계약|첫\s*거래|지난\s*\d{1,2}월)", clause)
+    if not marker and reference_year is not None:
+        for dated in re.finditer(r"(?<!\d)(20\d{2})년", clause):
+            if int(dated.group(1)) >= reference_year:
+                continue
+            following = clause[dated.end():]
+            action = re.search(r"인수|매각|취득|지분\s*확보|투자|계약", following)
+            # A company profile or financial reporting year does not date the
+            # later acquisition verb: "2025년 매출 ... 기록한 회사를 인수" is
+            # current deal evidence. Only let a transaction's own year remove
+            # its clause; explicit current contrasts below remain eligible.
+            dated_profile = re.search(
+                r"설립|창업|창립|출범|출시|매출|영업\s*이익|순이익|당기\s*순손익|"
+                r"영업\s*손실|순손실|실적|재무\s*제표|회계\s*연도",
+                following[:action.start()] if action else following,
+            )
+            if action and not dated_profile:
+                marker = dated
+                break
     if marker:
-        current = re.search(r"(?:이번(?:에는|엔|에)?|현재|새로(?:운|이|운)?|새롭게)", clause[marker.end():])
+        current_year = rf"|(?<!\d){reference_year}년" if reference_year is not None else ""
+        current = re.search(
+            rf"(?:이번(?:에는|엔|에)?|현재|새로(?:운|이|운)?|새롭게|올해(?:에는|엔|에)?{current_year})",
+            clause[marker.end():],
+        )
         if current:
             clause = clause[marker.end() + current.start():]
         else:
@@ -1374,6 +1519,10 @@ def is_funding_support_content(title: str, snippet: str = "") -> bool:
         r"(?:코칭|교육|멘토링|캠프|프로그램).{0,24}투자유치",
         dense,
     ))
+    support = support or bool(
+        re.search(r"투자유치|스케일업|스타트업", dense)
+        and re.search(r"투자쇼|투자박람회|투자설명회|데모데이|(?:ir|아이알)데이", dense)
+    )
     if not support:
         return False
     # A training company can itself receive investment. Require the main
@@ -1510,6 +1659,8 @@ def has_terminated_spa_after_application_withdrawal(item: NewsItem) -> bool:
 def infer_deal_status(title: str, stage: str) -> str:
     compact = _compact(title)
     dense = re.sub(r"\s+", "", compact)
+    if is_unconfirmed_transaction_headline(title):
+        return STATUS_REVIEW
     if is_filing_correction_request(title):
         return STATUS_REVIEW
     if is_regulatory_application_withdrawal(title):
@@ -1619,6 +1770,9 @@ def infer_deal_status(title: str, stage: str) -> str:
         for term in (
             "거래 종결",
             "인수 완료",
+            "인수 종결",
+            "매각 종결",
+            "합병 종결",
             "매각 완료",
             "합병 완료",
             "잔금 완납",
@@ -1632,7 +1786,7 @@ def infer_deal_status(title: str, stage: str) -> str:
         and any(term in compact for term in ("인수", "매입", "거래", "지분"))
     ):
         return STATUS_COMPLETED
-    if (
+    if has_current_contract_headline(title) or (
         not is_tentative_transaction_milestone(title)
         and any(
             term in compact
@@ -2097,17 +2251,68 @@ def _is_internal_reorganization(text: str) -> bool:
     """Recognize mergers that reorganize entities under the same owner."""
 
     compact = _compact(text)
+    # The main action can reorganize existing ownership without a merger.
+    # A cancelled sponsor holding is not a purchase price or a new owner;
+    # later "sale momentum" language does not change that event's nature.
+    main_clause = re.split(r"…|⋯|\.{3}", compact, maxsplit=1)[0]
+    if not re.search(
+        r"(?:경영권|회사|사업부|지분).{0,12}(?:인수|매각).{0,12}(?:계약|완료|종결)|"
+        r"최대주주\s*변경|외부\s*(?:매각|인수)",
+        main_clause,
+    ):
+        if (
+            re.search(r"(?:지분|주식).{0,32}(?:전량|무상)\s*소각", main_clause)
+            and not re.search(r"자사주|자기\s*주식", main_clause)
+        ):
+            return True
+        if re.search(r"계열사\s*(?:간\s*)?지분\s*(?:정리|이관|재배치)", main_clause):
+            return True
     has_merger = any(
         term in compact
         for term in ("합병", "흡수합병", "통합", "그룹 내부 재편", "그룹내 재편")
     )
     if not has_merger:
         return False
+    # "Subsidiary" describes a relationship to its owner, not automatically
+    # to the headline acquirer. Explicit competitors and a different named
+    # parent are external parties even when the merger absorbs a subsidiary.
+    if re.search(r"(?:경쟁사|타사|다른\s*(?:회사|기업|그룹)|타\s*그룹).{0,40}(?:자회사|계열사)", compact):
+        return False
+    subject = re.match(r"\[?(?P<party>[가-힣a-z0-9&.·-]{2,40})(?:,|\s)", compact)
+    if subject:
+        parent = subject.group("party")
+        descriptors = {
+            "완전", "보유", "산하", "비상장", "상장", "주요", "핵심", "직속",
+            "국내", "해외", "미국", "일본", "중국", "유럽", "한국", "현지",
+            "물류", "부동산", "금융", "보험", "바이오", "제약", "제조", "판매", "생산",
+        }
+        for owner in re.finditer(
+            r"(?P<party>[가-힣a-z0-9&.·-]{2,40})\s+(?:완전\s*|100%\s*)?(?:자회사|계열사)",
+            compact,
+        ):
+            if (
+                owner.group("party").endswith(("을", "를"))
+                and re.match(r"로\s*(?:편입|전환|만들)", compact[owner.end():])
+            ):
+                # "A가 B를 100% 자회사로 편입" names B as the subsidiary
+                # object, not as a separate parent owning the subsidiary.
+                continue
+            name = owner.group("party").removesuffix("의")
+            if name != parent and name not in descriptors:
+                return False
     explicit_internal = any(
         term in compact
         for term in (
             "자회사 통합",
+            "자회사 흡수합병",
+            "자회사를 흡수합병",
+            "자회사와 합병",
+            "자회사와의 합병",
             "계열사 통합",
+            "계열사 흡수합병",
+            "계열사를 흡수합병",
+            "계열사와 합병",
+            "계열사와의 합병",
             "계열사 간 합병",
             "계열사간 합병",
             "그룹 내부 합병",
@@ -2135,6 +2340,8 @@ def _is_internal_reorganization(text: str) -> bool:
 
 
 def _is_existing_direct_stake_increase(title: str, snippet: str) -> bool:
+    if is_existing_subsidiary_stake_increase(title, snippet):
+        return True
     headline = _compact(title)
     detail = _compact(snippet)
     if not re.search(r"지분.{0,22}(?:인수|취득|매입)", headline):
@@ -2146,6 +2353,27 @@ def _is_existing_direct_stake_increase(title: str, snippet: str) -> bool:
         r"(?:기존|현재).{0,8}직접\s*지분율.{0,18}(?:확대|늘어|높아)",
         detail,
     ))
+
+
+def is_existing_subsidiary_stake_increase(title: str, snippet: str = "") -> bool:
+    """Bind an achieved increase to the already-owned subsidiary in the title."""
+    headline = _compact(title)
+    if re.search(r"경영권\s*(?:인수|취득|확보)|최대주주\s*(?:변경|등극)", headline):
+        return False
+    target = re.search(r"(?P<name>[가-힣a-z0-9&.]{2,40})(?:의)?\s+지분\s*(?:추가\s*)?(?:확대|확보|매입|인수|취득)", headline)
+    if not target:
+        return False
+    name = target['name']
+    for clause in re.split(r"(?<=[.!?])\s+|[。|]", _compact(snippet)):
+        if re.search(r"지난해|작년|과거|당시|(?:19|20)\d{2}년|별개\s*거래", clause):
+            continue
+        if not re.search(rf"자회사(?:인)?\s*{re.escape(name)}(?:의)?\s*지분", clause):
+            continue
+        if re.search(r"경영권\s*(?:인수|취득|확보)|최대주주\s*(?:변경|등극)", clause):
+            continue
+        if re.search(r"지분(?:을|은|이)?\s*추가\s*(?:확보|취득|매입)(?:하면서|했다|한|해|했)", clause):
+            return True
+    return False
 
 
 def _has_explicit_continuing_group_control(text: str) -> bool:
@@ -2304,7 +2532,7 @@ def _transaction_local_snippet(item: NewsItem) -> str:
             )
     background_clauses: list[str] = []
     for original_clause in clauses:
-        clause = current_transaction_clause(original_clause)
+        clause = current_transaction_clause(original_clause, reference_year=item.published_at.year if item.published_at else None)
         if clause != original_clause and re.search(
             r"지난해|작년|재작년|과거|종전|당시|예전|기존\s*계약|첫\s*거래|지난\s*\d{1,2}월",
             original_clause,
@@ -2347,7 +2575,7 @@ def _transaction_local_snippet(item: NewsItem) -> str:
         # competing company named, these clauses are safer than discarding the
         # explicit control condition. Retrospective lead-ins still stay out.
         selected_clauses = [
-            current_transaction_clause(clause)
+            current_transaction_clause(clause, reference_year=item.published_at.year if item.published_at else None)
             for clause in clauses
             if not re.match(
                 r"^\s*(?:앞서|과거|이전|지난해|종전|당시|한편|반면|"
@@ -2389,6 +2617,8 @@ def _transaction_milestone_kinds(text: str) -> set[str]:
 def _is_uncertain_failure_reference(text: str) -> bool:
     """Return true when failure is discussed as an option, not an outcome."""
 
+    if has_only_conditional_failure(text):
+        return True
     compact = _compact(text)
     contract_state = contract_failure_state(text)
     if contract_state == "failed":
@@ -2587,9 +2817,19 @@ def infer_geography(item: NewsItem) -> str:
         return GEO_FOREIGN
     if has_korean:
         return GEO_DOMESTIC
+    if is_specific_startup_funding_event(item.title, item.raw_snippet) and is_foreign_news_desk(item):
+        # A foreign-news desk is useful negative context for a translated
+        # funding headline. Won conversions and Hangul names cannot establish
+        # a Korean party when the feed has omitted the issuer's nationality.
+        return GEO_FOREIGN
     if _has_strong_domestic_transaction_evidence(item):
         return GEO_DOMESTIC
     return GEO_UNKNOWN
+
+
+def is_foreign_news_desk(item: NewsItem) -> bool:
+    """Recognize an explicit international-news section, never a hostname."""
+    return bool(re.search(r"/(?:world|international|global-news)(?:/|$)", urlsplit(item.url).path.lower()))
 
 
 def _geography_evidence_text(item: NewsItem) -> str:
@@ -2915,7 +3155,11 @@ def _headline_transaction_geography(title: str) -> str:
 
 def _party_nationality(clause: str) -> str:
     compact = _compact(clause)
-    explicit_korean_party = _has_korean_party_context(compact)
+    explicit_korean_party = _has_korean_party_context(compact) or bool(re.match(
+        r"\s*(?:한국|국내)\s+(?!(?:시장|매출|진출|공략|사업|경제)(?:\s|$))"
+        r"[가-힣a-z0-9][가-힣a-z0-9&.-]+",
+        compact,
+    ))
     explicit_foreign_party = _has_foreign_party_context(compact)
     if explicit_korean_party and not explicit_foreign_party:
         return "kr"
@@ -3648,6 +3892,8 @@ def is_concrete_corporate_governance_event(
 def is_specific_startup_funding_event(title: str, snippet: str = "") -> bool:
     headline = _compact(title)
     text = _compact(f"{title} {snippet}")
+    if is_funding_program_cumulative_result(title, snippet) or is_investment_fund_raising(title, snippet):
+        return False
     if (is_project_finance_fundraising(title, snippet)
             or is_support_selection_with_past_funding(title, snippet)):
         return False
@@ -3780,6 +4026,10 @@ def is_specific_startup_funding_event(title: str, snippet: str = "") -> bool:
 
 
 def is_specific_minority_equity_event(title: str, snippet: str = "") -> bool:
+    if is_acquisition_investment_participation(title, snippet):
+        return True
+    if is_existing_subsidiary_stake_increase(title, snippet):
+        return True
     headline = _compact(title)
     text = _compact(f"{title} {snippet}")
     if _is_partial_share_disposal(title):
@@ -3949,6 +4199,65 @@ def is_concrete_equity_transaction(title: str, snippet: str = "") -> bool:
         )
         return (has_specific_amount or has_named_recipient) and has_equity_context
     return False
+
+
+def is_acquisition_investment_participation(title: str, snippet: str = "") -> bool:
+    """A financial contribution to another bidder's purchase proves no control."""
+    headline = _compact(title)
+    if re.search(
+        r"공동\s*(?:인수|경영|지배)|경영권\s*인수|단독\s*인수|"
+        r"인수\s*금융|대출|브릿지론|브리지론|대주단",
+        headline,
+    ):
+        return False
+    has_participation = re.search(r"인수(?:전|거래)?['’\"”]?(?:에)?\s*참여", headline)
+    has_contribution = re.search(
+        r"\d[\d,.]*\s*(?:(?:조|천|억|만)(?:\s*\d[\d,.]*\s*(?:천|억|만))*\s*(?:원|달러|usd|유로|eur)?|원|달러|usd|유로|eur)"
+        r".{0,12}(?:투입|출자|투자)",
+        headline,
+    )
+    direct_investment = re.search(r"인수(?:전|거래)?(?:에)?\s*.{0,24}(?:투자|출자)", headline)
+    if not ((has_participation or direct_investment) and has_contribution):
+        return False
+    # Spending money and joining an acquisition also describes an ordinary
+    # bidder. Require an explicit contributor role or another bidder owning
+    # the acquisition before treating the headline company as an investor.
+    explicit_contributor = re.search(
+        r"재무적\s*투자자|소수\s*지분\s*투자자|출자자|투자자로|자금\s*지원|"
+        r"(?<![a-z])fi(?:로|로서|참여|\s)",
+        headline,
+    )
+    other_bidder = re.search(
+        r"(?:[,…⋯]|\.{3})\s*[가-힣a-z0-9&.·-]{2,40}"
+        r"(?:의\s+[^,;…⋯]{2,60}|사\s+['‘\"“][^'’\"”]{2,60})"
+        r"인수['’\"”]?(?:에)?\s*참여",
+        headline,
+    )
+    # ``인수전에 투자`` is not a statement that this investor controls the
+    # target. Require supporting investor/third-party consortium evidence;
+    # ordinary bidders merely announcing an acquisition remain M&A.
+    contribution_evidence = bool(direct_investment and re.search(
+        r"투자자로\s*참여|인수(?:전|거래)?(?:에)?\s*(?:[가-힣a-z0-9&.]{2,40}(?:가|이)\s*)?투자|"
+        r"(?:운용사|캐피털|캐피탈).{0,60}(?:구성한|추진하는).{0,30}컨소시엄.{0,16}참여|"
+        r"컨소시엄에\s*참여|신주.{0,16}(?:간접\s*)?투자",
+        _compact(snippet),
+    ))
+    if not (explicit_contributor or other_bidder or contribution_evidence):
+        return False
+    subject = re.match(
+        r"^(?:\[[^]]+\]\s*)*(?P<party>[가-힣a-z0-9&.·-]{2,40})(?:,|\s)",
+        headline,
+    )
+    if subject:
+        for clause in re.split(r"(?<=[.!?])\s+|[。|]", _compact(snippet)):
+            if not re.search(re.escape(subject.group("party")) + r"(?:은|는|이|가)?\s", clause):
+                continue
+            if (
+                infer_control_effect(clause) in {CONTROL_TRANSFER, CONTROL_JOINT, CONTROL_BUSINESS_TRANSFER}
+                and transaction_claim_context(clause) == "current"
+            ):
+                return False
+    return True
 
 
 def _is_bilateral_strategic_equity_event(
@@ -4337,6 +4646,12 @@ def _is_full_exit_of_disclosed_minority_holding(
 def is_non_deal_transaction_content(title: str, snippet: str = "") -> bool:
     headline = _compact(title)
     text = _compact(f"{title} {snippet}")
+    if (is_investment_recommendation_article(title, snippet)
+            or is_business_dispute_without_current_deal(title, snippet)
+            or is_transaction_education_event(title)
+            or is_funding_program_cumulative_result(title, snippet)
+            or is_investment_fund_raising(title, snippet)):
+        return True
     if (headline_is_operational_investment(title, snippet)
             or is_support_selection_with_past_funding(title, snippet)):
         return True
@@ -4647,6 +4962,7 @@ def _is_stock_price_reaction(title: str) -> bool:
         for term in (
             "급등",
             "급락",
+            "치솟",
             "상한가",
             "하한가",
             "강세",
@@ -4892,6 +5208,11 @@ def _is_service_or_interview(title: str) -> bool:
 
 
 def _is_policy_event(title: str) -> bool:
+    if (
+        re.search(r"(?:자본시장|금융시장|금융권).{0,12}(?:구조\s*개혁|제도\s*개편|정책\s*개혁)", title)
+        and not re.search(r"(?:인수|매각|합병|공개매수|주식양수도)", title)
+    ):
+        return True
     return any(term in title for term in ("대통령", "이 대통령", "정부")) and any(
         term in title for term in ("vc", "벤처캐피탈", "투자자 간담회", "투자 확대 요청")
     )
@@ -4953,6 +5274,10 @@ def _is_ipo_roundup(title: str) -> bool:
 
 
 def _is_market_or_strategy_analysis(title: str, text: str) -> bool:
+    if (re.search(r"인수\s*투자", title)
+            and re.search(r"그림은|구상은|청사진|셈법", title)
+            and not _has_explicit_current_deal_action(title)):
+        return True
     if _is_targetless_acquisition_plan(title, text):
         return True
     if _is_comparative_deal_valuation_analysis(title):

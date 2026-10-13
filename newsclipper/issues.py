@@ -13,11 +13,15 @@ from decimal import Decimal
 from newsclipper.amounts import iter_korean_won_amounts, iter_foreign_currency_amounts
 from newsclipper.transaction_evidence import failure_is_transaction_outcome
 from newsclipper.company_extractor import (
+    COMPANY_CORE,
     clean_company_candidate, extract_companies, headline_equity_parties,
     headline_share_disposal_target, headline_sale_process_target, union_merger_company,
     headline_reported_transaction_target, headline_acquisition_financing_target,
     explicit_funding_recipient, evidence_transaction_target,
     headline_has_generic_acquisition_target,
+    headline_control_sale_parties,
+    personal_stake_transaction_parties, qualified_acquisition_parties,
+    corroborated_article_target,
     resource_asset_transaction,
 )
 from newsclipper.entity_identity import (
@@ -37,6 +41,7 @@ from newsclipper.dart_reports import is_acquisition_withdrawal_report
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.taxonomy import (
     EVENT_MARKET_INSIGHT,
+    is_acquisition_investment_participation,
     is_material_governance_analysis,
     is_current_sale_after_prior_acquisition_cancellation,
     is_mandatory_tender_offer_legal_reform_event,
@@ -648,6 +653,14 @@ STRUCTURED_PARTY_STOPWORDS = {
     "측에",
 }
 CANONICAL_ENTITY_ALIASES = {
+    # Oct 12 announcement names the full issuer and M&S abbreviation;
+    # Bloter/675412 uses Hanwha Machinery. Bare '머시너리' stays contextual.
+    "한화m&s": ("한화M&S", "한화머시너리앤서비스홀딩스", "한화머시너리"),
+    "상상인저축은행": ("상상인저축은행", "상상인저축", "상상인저축銀"),
+    # The issuer's Oct 12 EFFORCE merger announcement and Tokenpost's
+    # two language variants identify these parties, not similarly named firms.
+    "troops": ("TROOPS", "트룹스"),
+    "efforce": ("EFFORCE", "EFFORCE Group", "에포스"),
     "교보생명": ("교보생명", "교보생명보험"),
     "교보라이프플래닛생명": (
         "교보라이프플래닛생명", "교보라이프플래닛생명보험",
@@ -1289,6 +1302,7 @@ def _cluster_items_with_entity_identity(
             hanwha_kai_regulatory_bridge = (
                 _should_merge_hanwha_kai_stake_regulatory_bridge(left, right)
             )
+            share_exchange_bridge = _should_merge_share_exchange_acquisition(left, right)
             same_curated_event = (
                 keys[left_index] == keys[right_index]
                 and keys[left_index].startswith("alias:")
@@ -1339,10 +1353,12 @@ def _cluster_items_with_entity_identity(
                 and not graphy_ray_dart_bridge
                 and not hanwha_kai_regulatory_bridge
                 and not same_enforcement_batch
+                and not share_exchange_bridge
             ):
                 continue
             if (
                 same_key_merge
+                or share_exchange_bridge
                 or named_regulatory_asset_bridge
                 or dart_withdrawal_bridge
                 or _should_merge_spac_merger_event(
@@ -1391,6 +1407,9 @@ def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
     enforcement_key = enforcement_cluster_key(items)
     if enforcement_key:
         return enforcement_key
+    personal_key = _personal_stake_cluster_key(items)
+    if personal_key:
+        return personal_key
     issue_keys = sorted({issue_key(item) for item in items})
     if len(issue_keys) == 1 and issue_keys[0].startswith("bidder-withdrawal:"):
         return issue_keys[0]
@@ -1410,7 +1429,13 @@ def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
     if len(alias_keys) == 1:
         # Curated aliases intentionally describe a known transaction and must
         # outrank a weak title regex such as "인수와 공개매수".
-        return alias_keys[0]
+        aliases = set(alias_keys[0].removeprefix("alias:").rsplit("|", 1)[0].split("|"))
+        if aliases.intersection(ALIAS_ACTION_OVERRIDES) or not any(
+            headline_sale_process_target(item.item.title) for item in items
+        ):
+            return alias_keys[0]
+        # A dynamically extracted seller target is not a curated deal alias.
+        # Let its explicit target-centred identity survive the history gate.
 
     regulatory_asset_key = regulatory_asset_cluster_key(items)
     if regulatory_asset_key:
@@ -1548,6 +1573,43 @@ def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
     return issue_keys[0]
 
 
+def _personal_stake_cluster_key(items: Sequence[ClassifiedItem]) -> str | None:
+    """Keep a verified buyer/issuer pair above a broad ownership/theme key."""
+    pairs = {
+        tuple(_canonical_company_name(value) for value in pair)
+        for item in items
+        if (pair := personal_stake_transaction_parties(item.item.title, item.item.raw_snippet))
+    }
+    if len(pairs) != 1:
+        return None
+    buyer, target = next(iter(pairs))
+    verified_observations = {
+        (item.item.url, _normalize(item.item.title), item.item.published_at)
+        for item in items
+        if (pair := personal_stake_transaction_parties(item.item.title, item.item.raw_snippet))
+        and tuple(_canonical_company_name(value) for value in pair) == (buyer, target)
+    }
+    for item in items:
+        title = _normalize(item.item.title)
+        reconciled = _reconciled_owner_tender_key(item)
+        if reconciled == 'deal:' + '|'.join(sorted((buyer, target))) + '|strategic-stake':
+            continue
+        # Collection queries can return the exact same article with different
+        # snippets. Share only its verified pair, never a new URL or headline.
+        if (item.item.url, title, item.item.published_at) in verified_observations:
+            continue
+        if item.item.origin == "dart":
+            issuer = _canonical_company_name(item.item.title.partition(" - ")[0])
+            if issuer != target or "공개매수" not in title:
+                return None
+        elif not (_entity_occurs_in_title(buyer, title)
+                  and (_entity_occurs_in_title(target, title)
+                       or personal_stake_transaction_parties(item.item.title, item.item.raw_snippet))
+                  and re.search(r"공개매수|지분", title)):
+            return None
+    return "deal:" + "|".join(sorted((buyer, target))) + "|strategic-stake"
+
+
 def _shared_structured_deal_key(items: Sequence[ClassifiedItem]) -> str | None:
     """Recover the common transaction pair from related multi-party filings.
 
@@ -1589,6 +1651,29 @@ def _shared_structured_deal_key(items: Sequence[ClassifiedItem]) -> str | None:
         return None
     core_entities = sorted(shared_entities)
     return "deal:" + "|".join(core_entities) + "|" + next(iter(actions))
+
+
+def _should_merge_share_exchange_acquisition(left: ClassifiedItem, right: ClassifiedItem) -> bool:
+    """Bind two reports of one all-share deal despite acquire/merge wording.
+
+    Both reports must identify exactly the same two parties and current signed
+    contracts within one week. A mere same-company merger, cash investment,
+    older combination, or targetless report cannot supply this bridge.
+    """
+    left_key, right_key = issue_key(left), issue_key(right)
+    if not left_key.startswith("deal:") or not right_key.startswith("deal:"):
+        return False
+    lp, la = left_key.removeprefix("deal:").rsplit("|", 1)
+    rp, ra = right_key.removeprefix("deal:").rsplit("|", 1)
+    if lp != rp or len(lp.split("|")) != 2 or {la, ra} != {"acquisition", "merger"}:
+        return False
+    merger = left if la == "merger" else right
+    if not re.search(r"(?:전량|전액)\s*주식\s*(?:교환|교환\s*방식|합병)", merger.item.raw_snippet):
+        return False
+    if any(item.item.origin == "dart" or item.deal_status not in {"signed", "completed"}
+           or not item.item.published_at for item in (left, right)):
+        return False
+    return abs(left.item.published_at - right.item.published_at) <= timedelta(days=7)
 
 
 def _should_merge_transaction_event(left: ClassifiedItem, right: ClassifiedItem) -> bool:
@@ -1971,6 +2056,21 @@ def explicit_current_transaction_targets(item: ClassifiedItem) -> set[str]:
 
 def transaction_scope_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     """Hard scope boundaries shared by semantic and fallback clustering."""
+    internal_left = _reconciled_internal_transfer_key(left)
+    internal_right = _reconciled_internal_transfer_key(right)
+    if internal_left and internal_right:
+        return internal_left != internal_right
+    left_investment = is_acquisition_investment_participation(left.item.title, left.item.raw_snippet)
+    right_investment = is_acquisition_investment_participation(right.item.title, right.item.raw_snippet)
+    if left_investment != right_investment:
+        other = right if left_investment else left
+        if other.event_type == 'mna':
+            return True
+    personal_left = personal_stake_transaction_parties(left.item.title, left.item.raw_snippet)
+    personal_right = personal_stake_transaction_parties(right.item.title, right.item.raw_snippet)
+    if personal_left and personal_right:
+        if tuple(map(_canonical_company_name, personal_left)) != tuple(map(_canonical_company_name, personal_right)):
+            return True
     analysis_left = left.event_type == "governance" and left.story_role == "analysis"
     analysis_right = right.event_type == "governance" and right.story_role == "analysis"
     if analysis_left != analysis_right:
@@ -2033,6 +2133,18 @@ def _unproven_equity_filing_link(left: ClassifiedItem, right: ClassifiedItem) ->
 
 
 def _ownership_event_id(item: ClassifiedItem) -> str | None:
+    if _reconciled_owner_tender_key(item):
+        return None
+    if _reconciled_internal_transfer_key(item):
+        return None
+    if _completed_combination_key(item) or is_acquisition_investment_participation(item.item.title, item.item.raw_snippet):
+        return None
+    if personal_stake_transaction_parties(item.item.title, item.item.raw_snippet):
+        return None
+    if qualified_acquisition_parties(item.item.title):
+        return None
+    if corroborated_article_target(item.item.title, item.item.raw_snippet):
+        return None
     if item.event_type == "governance" and item.story_role == "analysis":
         # A scrutiny article can quote the target and its historical sale.
         # Keep its governance identity instead of overriding it with the
@@ -2043,6 +2155,16 @@ def _ownership_event_id(item: ClassifiedItem) -> str | None:
     if is_transaction_enforcement_coverage(item.item.title, item.item.raw_snippet):
         return None
     if union_merger_event_key(item):
+        return None
+    if headline_control_sale_parties(item.item.title) and not re.search(
+        r"경영권(?:을)?\s*매각\s*(?:(?:본계약|계약)\s*)?"
+        r"(?:추진|검토|협상|절차|착수|예정|논의|준비|계획|시도)",
+        item.item.title,
+    ):
+        # Explicit target/buyer control-sale roles must retain the bilateral
+        # key used by the buyer's acquisition coverage and earlier receipts.
+        # A named prospective bidder is still part of the target's sale
+        # process until the headline actually asserts the transfer/signing.
         return None
     if _governance_reorganization_scope(item):
         # The described split/merger is context for one governance analysis,
@@ -3177,6 +3299,39 @@ def union_merger_event_key(item: ClassifiedItem) -> str:
 
 
 def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
+    owner_key = _reconciled_owner_tender_key(item)
+    if owner_key:
+        return owner_key
+    internal_key = _reconciled_internal_transfer_key(item)
+    if internal_key:
+        return internal_key
+    combination_key = _completed_combination_key(item)
+    if combination_key:
+        return combination_key
+    if is_acquisition_investment_participation(item.item.title, item.item.raw_snippet):
+        roles = item.item.metadata.get('transaction_party_roles', {})
+        buyers = roles.get('buyer', []) if isinstance(roles, dict) else []
+        targets = roles.get('target', []) if isinstance(roles, dict) else []
+        if not buyers or not targets:
+            buyer_match = re.match(rf"^(?:\[[^]]+\]\s*)?(?P<buyer>{COMPANY_CORE})\s*[,，]", item.item.title)
+            target_matches = list(re.finditer(rf"(?P<target>{COMPANY_CORE})\s*[’'\"]?\s*인수", item.item.title))
+            if buyer_match and len(target_matches) == 1:
+                buyers = [buyer_match['buyer']]
+                targets = [target_matches[0]['target']]
+        if len(buyers) == 1 and len(targets) == 1:
+            buyer = _canonical_company_name(str(buyers[0]).removesuffix('그룹'))
+            target = _canonical_company_name(str(targets[0]))
+            if buyer and target and buyer != target:
+                return 'deal:' + '|'.join(sorted((buyer, target))) + '|strategic-stake'
+    personal_pair = personal_stake_transaction_parties(item.item.title, item.item.raw_snippet)
+    if personal_pair:
+        return "deal:" + "|".join(sorted(_canonical_company_name(p) for p in personal_pair)) + "|strategic-stake"
+    qualified_pair = qualified_acquisition_parties(item.item.title)
+    correction = corroborated_article_target(item.item.title, item.item.raw_snippet)
+    if correction:
+        return "deal:" + "|".join(sorted(_canonical_company_name(p) for p in (correction[0], correction[2]))) + "|acquisition"
+    if qualified_pair:
+        return "deal:" + "|".join(sorted(_canonical_company_name(p) for p in qualified_pair)) + "|acquisition"
     bidder_key = bidder_withdrawal_event_key(item)
     if bidder_key:
         return bidder_key
@@ -3244,6 +3399,34 @@ def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
     if len(tokens) >= 2:
         return "topic:" + "|".join(sorted(tokens[:3])) + "|" + action
     return "url:" + (item.item.url.strip().lower() or _normalize(item.item.title))
+
+
+def _reconciled_owner_tender_key(item: ClassifiedItem) -> str | None:
+    evidence = item.item.metadata.get('owner_tender_taxonomy_reconciliation')
+    if not isinstance(evidence, dict) or item.event_type != 'governance' or not evidence.get('anchor_url'):
+        return None
+    buyer = _canonical_company_name(str(evidence.get('buyer', '')))
+    issuer = _canonical_company_name(str(evidence.get('issuer', '')))
+    return 'deal:' + '|'.join(sorted((buyer, issuer))) + '|strategic-stake' if buyer and issuer and buyer != issuer else None
+
+
+def _completed_combination_key(item: ClassifiedItem) -> str | None:
+    evidence = item.item.metadata.get('completed_combination_identity')
+    if not isinstance(evidence, dict) or item.deal_status != 'completed' or not evidence.get('anchor_url'):
+        return None
+    parties = {_canonical_company_name(str(party)) for party in evidence.get('parties', [])} - {''}
+    return 'deal:' + '|'.join(sorted(parties)) + '|acquisition' if len(parties) == 2 else None
+
+
+def _reconciled_internal_transfer_key(item: ClassifiedItem) -> str | None:
+    evidence = item.item.metadata.get('reconciled_internal_transfer')
+    if not isinstance(evidence, dict) or item.control_effect != 'internal_reorganization':
+        return None
+    buyer = _canonical_company_name(str(evidence.get('buyer', '')))
+    target = _canonical_company_name(str(evidence.get('target', '')))
+    if not buyer or not target or buyer == target or not evidence.get('anchor_url'):
+        return None
+    return 'deal:' + '|'.join(sorted((buyer, target))) + '|acquisition'
 
 
 def _governance_analysis_event_key(
@@ -4534,6 +4717,8 @@ def _explicit_headline_transaction_action(title: str) -> str:
     """Return a current headline milestone before considering future plans."""
 
     normalized = _normalize(title)
+    if headline_control_sale_parties(title):
+        return "control-transfer"
     if "최대주주" in normalized and any(
         term in normalized
         for term in (
@@ -5232,6 +5417,7 @@ def _known_aliases(
         item is not None
         and item.stage == "지배구조/승계"
         and _is_hanwha_succession_theme(normalized)
+        and not re.search(r"공개\s*매수", item.item.title)
     ):
         aliases.add("한화그룹승계")
     taekwang_truston_evidence = normalized
@@ -5604,6 +5790,11 @@ def _is_specific_targetless_spac_merger_status(
 
 
 def _canonical_deal_key(item: ClassifiedItem, normalized: str, action: str) -> str | None:
+    control_sale_pair = headline_control_sale_parties(item.item.title)
+    if control_sale_pair:
+        parties = {_canonical_company_name(value) for value in control_sale_pair}
+        if len(parties) == 2 and "" not in parties:
+            return "deal:" + "|".join(sorted(parties)) + "|acquisition"
     if action not in CANONICAL_DEAL_ACTIONS:
         return None
     recovered_target = evidence_transaction_target(item.item.title, item.item.raw_snippet)
@@ -5836,7 +6027,7 @@ def _capital_market_primary_subject(item: ClassifiedItem) -> str:
         if not match:
             continue
         value = _canonical_company_name(match.group("subject"))
-        if value and value not in FUNDING_NON_SUBJECTS and _is_meaningful_company(value):
+        if value and clean_company_candidate(value) and value not in FUNDING_NON_SUBJECTS and _is_meaningful_company(value):
             return value
 
     # A title-leading issuer is acceptable only for a concrete IPO milestone;
@@ -5972,7 +6163,11 @@ def _explicit_funding_recipient(item: ClassifiedItem) -> str:
 
 
 _FUNDING_ROUND_RE = re.compile(
-    r"(?<![A-Za-z])(?:(?P<pre>프리|pre)[\s-]*)?(?:시리즈|series)\s*(?P<series>[a-f])(?![a-z])|"
+    r"(?<![A-Za-z])(?:(?P<pre>프리|pre)[\s-]*(?:(?:시리즈|series)\s*)?|"
+    r"(?:시리즈|series)\s*)(?P<series>[a-f])(?![a-z])|"
+    r"(?P<bridge>(?<![가-힣A-Za-z0-9])(?:브릿지|브리지|bridge)(?=\s*"
+    r"(?:\d[\d,.억만천백조 ]*(?:원|달러|유로)?\s*)?"
+    r"(?:투자|라운드|펀딩|유치|조달|funding|round|financing)))|"
     r"(?P<seed>(?<![가-힣A-Za-z0-9])시드(?=투자|라운드|펀딩|유치|조달|[^가-힣A-Za-z0-9]|$)|"
     r"프리\s*-?\s*시드|(?<![A-Za-z0-9])(?:pre[\s-]*)?seed(?![A-Za-z0-9]))|"
     r"(?P<preipo>프리\s*ipo|pre[\s-]*ipo)",
@@ -5997,6 +6192,8 @@ def funding_headline_rounds(item: ClassifiedItem) -> set[str]:
     for match in _FUNDING_ROUND_RE.finditer(text):
         if match.group("series"):
             rounds.add(("pre-" if match.group("pre") else "series-") + match.group("series").lower())
+        elif match.group("bridge"):
+            rounds.add("bridge")
         elif match.group("seed"):
             rounds.add("seed")
         else:

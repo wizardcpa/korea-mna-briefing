@@ -8,7 +8,8 @@ from newsclipper.event_history import history_event_id
 from newsclipper.models import Briefing
 from newsclipper.renderers import (
     DART_SECTION, MARKET_INSIGHT_SECTION, MINORITY_EQUITY_SECTION,
-    TELEGRAM_GOVERNANCE_SECTION, TELEGRAM_MA_SECTION, TELEGRAM_STARTUP_IPO_SECTION,
+    TELEGRAM_GOVERNANCE_SECTION, TELEGRAM_MA_DOMESTIC_SECTION,
+    TELEGRAM_MA_GLOBAL_SECTION, TELEGRAM_STARTUP_IPO_SECTION,
     filter_telegram_delivery_clusters, public_cluster_section,
     render_json, render_telegram, select_telegram_delivery_event_ids,
 )
@@ -18,13 +19,13 @@ from newsclipper.taxonomy import (
     GEO_CROSS_BORDER, GEO_DOMESTIC, GEO_FOREIGN, ROLE_FILING,
     ROLE_STATUS_UPDATE, ROLE_TRANSACTION,
 )
-from tests.test_aug05_editorial_redesign import AS_OF, _clusters, _manual
+from tests.test_aug05_editorial_redesign import AS_OF, _add_independent_coverage, _clusters, _manual
 
 
 class September16SelectionPolicyTest(unittest.TestCase):
-    def test_every_section_can_exceed_its_former_cap_without_omissions(self):
+    def test_domestic_and_supporting_sections_can_exceed_former_caps_without_omissions(self):
         specs = (
-            (5, EVENT_MNA, ROLE_TRANSACTION, "국내 경영권 인수", "naver_news", TELEGRAM_MA_SECTION),
+            (5, EVENT_MNA, ROLE_TRANSACTION, "국내 경영권 인수", "naver_news", TELEGRAM_MA_DOMESTIC_SECTION),
             (4, EVENT_MINORITY_EQUITY, ROLE_TRANSACTION, "소수지분 투자", "naver_news", MINORITY_EQUITY_SECTION),
             (4, EVENT_MARKET_INSIGHT, "analysis", "국내 M&A 시장 분석", "naver_news", MARKET_INSIGHT_SECTION),
             (6, EVENT_STARTUP_FUNDING, ROLE_TRANSACTION, "10억원 시리즈 A 투자 유치", "naver_news", TELEGRAM_STARTUP_IPO_SECTION),
@@ -73,6 +74,9 @@ class September16SelectionPolicyTest(unittest.TestCase):
             item.score = 1 if index <= 37 else 1000 + index
             items.append(item)
         clusters = _clusters(items)
+        for cluster in clusters:
+            if cluster.representative.geography == GEO_FOREIGN:
+                _add_independent_coverage(cluster)
         diagnostics = {}
         selected = select_telegram_delivery_event_ids(clusters, selection_diagnostics=diagnostics)
         ids = [history_event_id(cluster) for cluster in clusters]
@@ -80,21 +84,26 @@ class September16SelectionPolicyTest(unittest.TestCase):
         self.assertEqual(set(selected[:37]), set(ids[:37]))
         self.assertEqual(len(set(selected).intersection(ids[37:42])), 3)
         self.assertFalse(set(selected).intersection(ids[42:]))
-        self.assertEqual(diagnostics["exclusion_reason_counts"], {"total_cap": 12})
-        self.assertEqual(diagnostics["omitted_by_section"], {TELEGRAM_MA_SECTION: 2, TELEGRAM_STARTUP_IPO_SECTION: 10})
-        self.assertTrue(all(row["reason"] == "total_cap" for row in diagnostics["excluded_events"]))
+        self.assertEqual(diagnostics["exclusion_reason_counts"], {"overseas_cap": 2, "total_cap": 10})
+        self.assertEqual(diagnostics["omitted_by_section"], {TELEGRAM_MA_GLOBAL_SECTION: 2, TELEGRAM_STARTUP_IPO_SECTION: 10})
+        self.assertEqual(Counter(row["reason"] for row in diagnostics["excluded_events"]),
+                         {"overseas_cap": 2, "total_cap": 10})
         self.assertEqual(set(selected).union(row["event_id"] for row in diagnostics["excluded_events"]), set(ids))
 
-    def test_foreign_amount_eligibility_remains_without_foreign_count_quota(self):
+    def test_foreign_amount_eligibility_requires_coverage_and_selection_has_three_card_quota(self):
         items = [_manual(f"기업{index}, {amount} 인수", index=index,
                          event_type=EVENT_MNA, geography=GEO_FOREIGN)
                  for index, amount in enumerate(("1조원", "2조원", "3조원", "10억달러", "500억원"), 1)]
-        clusters = _clusters(items)
+        clusters = [_add_independent_coverage(cluster) for cluster in _clusters(items)]
         retained = filter_telegram_delivery_clusters(clusters)
         self.assertEqual({history_event_id(cluster) for cluster in retained},
                          {history_event_id(cluster) for cluster in clusters[:4]})
         self.assertEqual(Counter(public_cluster_section(cluster) for cluster in retained),
-                         {TELEGRAM_MA_SECTION: 4})
+                         {TELEGRAM_MA_GLOBAL_SECTION: 4})
+        diagnostics = {}
+        selected = select_telegram_delivery_event_ids(clusters, selection_diagnostics=diagnostics)
+        self.assertEqual(len(selected), 3)
+        self.assertEqual(diagnostics["exclusion_reason_counts"], {"overseas_cap": 1})
 
 
 if __name__ == "__main__":

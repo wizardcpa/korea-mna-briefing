@@ -63,7 +63,7 @@ class RumorInformationPolicyTest(unittest.TestCase):
 
         text = render_telegram(_briefing([item]))
 
-        self.assertIn("<b>[M&amp;A·기업재편]</b>", text)
+        self.assertIn("<b>[한국 연계 M&amp;A]</b>", text)
         self.assertNotIn("<b>[국내 M&amp;A]</b>", text)
         self.assertIn(escape(item.item.title, quote=False), text)
         self.assertIn("SK하이닉스", text)

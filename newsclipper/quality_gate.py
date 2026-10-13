@@ -4,6 +4,7 @@ import re
 from newsclipper.company_extractor import (
     OVERSEAS_SUBSIDIARY_COUNTRIES,
     evidence_transaction_target,
+    personal_stake_transaction_parties,
     resource_asset_transaction,
 )
 from dataclasses import dataclass, field
@@ -36,6 +37,7 @@ from newsclipper.renderers import (
     display_cluster_section,
 )
 from newsclipper.taxonomy import (
+    current_transaction_clause,
     EVENT_MINORITY_EQUITY,
     EVENT_MNA,
     GEO_FOREIGN,
@@ -1258,6 +1260,14 @@ def _trusted_curated_party_geographies(
     }
     if len(parties) < 2:
         return bound_countries
+    for classified in cluster.items:
+        for party in explicit_transaction_company_keys(classified):
+            if party and not _is_invalid_party(party):
+                # A country immediately qualifying an explicit headline party
+                # is usable evidence even when the extractor cannot determine
+                # its ownership role (e.g. acquiring a named foreign business
+                # division). Market/customer mentions remain insufficient.
+                bound_countries.update(_explicit_role_country_context(party, classified.item.title))
     korean_terms = {
         str(term).strip().lower()
         for term in KOREAN_PARTY_TERMS
@@ -1451,6 +1461,9 @@ def _transaction_amount_role_review(
     headline keep the existing card quarantine.
     """
 
+    owner_review = _owner_tender_amount_claim_review(cluster, price_facts)
+    if owner_review is not None:
+        return owner_review
     tender_review = _tender_target_scale_amount_review(cluster, price_facts)
     if tender_review is not None:
         return tender_review
@@ -1517,6 +1530,152 @@ def _transaction_amount_role_review(
     }
 
 
+
+
+def _owner_tender_amount_claim_review(
+    cluster: IssueCluster, price_facts: list[str],
+) -> dict[str, Any] | None:
+    """Isolate an internally inconsistent headline, never choose its amount.
+
+    A verified personal tender may retain an existing amount-free headline
+    when its current offer terms agree, but one source's headline disagrees
+    with that same source's explicit purchase consideration. Competing current
+    consideration in the bodies, unknown prices and different parties still
+    fail. The unresolved headline claim remains in the audit, not sent facts.
+    """
+    event_id = history_event_id(cluster)
+    if not event_id.startswith('event:deal:') or not event_id.endswith('|strategic-stake'):
+        return None
+    parties = set(event_id.removeprefix('event:deal:').rsplit('|', 1)[0].split('|'))
+    if len(parties) != 2 or any(effective_event_type(i) != 'governance' for i in cluster.items):
+        return None
+    rows, totals, unit_prices, claims, candidates = [], set(), set(), [], []
+    for item in cluster.items:
+        pair = personal_stake_transaction_parties(item.item.title, item.item.raw_snippet)
+        if not pair or {canonical_company_name(p) for p in pair} != parties or not item.item.published_at:
+            # Do not silently discard a competing total whose party evidence
+            # cannot be tied to the verified tender.
+            if re.search(r'(?:주식\s*매입대금|공개매수\s*대금|총\s*매수금액)', item.item.raw_snippet):
+                return None
+            continue
+        year = item.item.published_at.year
+        clauses = re.split(r'\s*\|\s*|(?<=[.!?])\s+', item.item.raw_snippet)
+        detail = ' | '.join(
+            c if re.match(r'^\s*전량\s*매수할\s*경우\s*필요한\s*주식\s*매입대금', c)
+            else current_transaction_clause(c, reference_year=year)
+            for c in clauses
+        )
+        text = item.item.title + ' ' + detail
+        if not re.search(r'공개\s*매수', text) or not re.search(r'(?:지분\s*\d[\d.]*\s*%|\d[\d,]*\s*만\s*주)', text):
+            if re.search(r'(?:주식\s*매입대금|공개매수\s*대금|총\s*매수금액)', detail):
+                return None
+            continue
+        own_totals = set()
+        for amount in re.finditer(
+            r'(?:주식\s*매입대금|공개매수\s*대금|매수\s*대금|총\s*매수금액)'
+            r'(?:은|는|이|가)?\s*(?:약\s*)?(?P<eok>\d[\d,.]*)\s*억'
+            r'(?:\s*(?P<man>\d[\d,]*)\s*만)?\s*원', detail,
+        ):
+            value = Decimal(amount['eok'].replace(',', ''))
+            if amount['man']:
+                value += Decimal(amount['man'].replace(',', '')) / Decimal(10000)
+            own_totals.add(value)
+            claims.append({'role':'current_tender_consideration','amount_eok':str(value),
+                           'source_url':item.item.url,'evidence':amount[0]})
+        totals.update(own_totals)
+        for match in re.finditer(r'(?:주당|공개매수가(?:격)?(?:는|은)?)\s*(\d[\d,]*)\s*원', detail):
+            value = Decimal(match[1].replace(',', '')) / Decimal(100000000)
+            unit_prices.add(value)
+            claims.append({'role':'price_per_share','amount_eok':str(value),
+                           'source_url':item.item.url,'evidence':match[0]})
+        for clause in clauses:
+            if (re.search(r'지난해|작년|과거|\d{4}년', clause)
+                    and not current_transaction_clause(clause, reference_year=year).strip()):
+                if list(iter_korean_won_amounts(clause)):
+                    claims.append({'role':'historical_background','source_url':item.item.url,'evidence':clause})
+        title_amounts = list(iter_korean_won_amounts(item.item.title))
+        rows.append((item, own_totals, title_amounts))
+        clock = _dual_clock_evidence(item.item.url, item.item.published_at)
+        fresh = clock is None or (int(clock['gap_days']) <= _STALE_CLOCK_HARD_LIMIT_DAYS
+                 and (not _is_thebell_url(item.item.url) or int(clock['gap_days']) <= _STALE_REPUBLICATION_LIMIT_DAYS))
+        if (fresh and not title_amounts and re.search(r'공개\s*매수', item.item.title)
+                and not re.search(r'가능성|가정|인수설|매각설|하면|할까', item.item.title)):
+            candidates.append(item)
+    if len(totals) != 1 or len(unit_prices) != 1 or not candidates:
+        return None
+    total = next(iter(totals))
+    # Audit every current body amount, including reports whose terse wording
+    # did not yield a personal pair above. Unknown consideration wording must
+    # fail closed, rather than silently bypass a short list of price labels.
+    for item in cluster.items:
+        if not item.item.published_at:
+            return None
+        year = item.item.published_at.year
+        for original in re.split(r'\s*\|\s*|(?<=[.!?])\s+', item.item.raw_snippet):
+            clause = (original if re.match(r'^\s*전량\s*매수할\s*경우\s*필요한\s*주식\s*매입대금', original)
+                      else current_transaction_clause(original, reference_year=year))
+            amounts = [(a.start, a.end, a.eok) for a in iter_korean_won_amounts(clause)]
+            # Preserve the 만 component in consideration such as 1284억8000만.
+            for match in re.finditer(r'(\d[\d,.]*)\s*억\s*(\d[\d,]*)\s*만\s*원', clause):
+                amounts = [a for a in amounts if not (a[0] < match.end() and match.start() < a[1])]
+                amounts.append((match.start(), match.end(), Decimal(match[1].replace(',','')) + Decimal(match[2].replace(',',''))/10000))
+            for start, end, value in amounts:
+                before, after = clause[max(0,start-24):start], clause[end:end+30]
+                future_plan = bool(
+                    any(int(y) > year for y in re.findall(r'(\d{4})년까지', clause))
+                    and re.search(r'설비투자|연구개발|계열사|회사는', clause)
+                    and re.search(r'투자|CAPEX|R&D', clause)
+                    and not re.search(r'공개\s*매수|매입대금|인수대금|거래금액', clause)
+                )
+                fee = bool(re.search(r'(?:매수\s*)?수수료\s*(?:최대|약)?\s*$', before))
+                offer_context = bool(re.search(r'공개\s*매수|매수가|지분\s*인수|개인\s*자금|사재|투입되는\s*돈|주식\s*매입대금|발행주식.{0,24}%.*투입', clause))
+                lower_bound = bool(re.match(r'\s*이상', after) and offer_context and value <= total)
+                same_consideration = bool(offer_context and abs(value-total) <= Decimal('0.5'))
+                if future_plan:
+                    role = 'future_business_investment_plan'
+                elif fee:
+                    role = 'tender_fee'
+                elif lower_bound:
+                    role = 'tender_funding_lower_bound'
+                elif same_consideration:
+                    role = 'current_tender_consideration'
+                else:
+                    return None
+                claims.append({'role':role,'amount_eok':str(value),'source_url':item.item.url,'evidence':clause})
+    quarantine, direct_values, direct_urls = [], set(), set()
+    for item, own_totals, title_amounts in rows:
+        for amount in title_amounts:
+            # An integer 억 headline may round the explicitly stated amount.
+            precision = Decimal('0.5') if re.fullmatch(r'\d[\d,]*\s*억\s*원?', amount.raw.strip()) else Decimal('0.00001')
+            if abs(amount.eok-total) <= precision:
+                direct_values.add(amount.eok)
+                direct_urls.add(item.item.url)
+            elif own_totals == {total}:
+                quarantine.append({'reason':'headline_body_consideration_mismatch',
+                    'amount_eok':str(amount.eok), 'source_url':item.item.url,
+                    'headline':item.item.title, 'current_body_amount_eok':str(total)})
+            else:
+                return None
+    if not quarantine or len(direct_urls) < 2:
+        return None
+    values = set()
+    for fact in price_facts:
+        raw = fact.removeprefix('price:')
+        value = parse_korean_won_amount(raw)
+        if value is None and re.fullmatch(r'\d[\d,]*원', raw):
+            value = Decimal(raw[:-1].replace(',', '')) / Decimal(100000000)
+        if value is None:
+            return None
+        values.add(value)
+    explained = direct_values | totals | unit_prices | {Decimal(q['amount_eok']) for q in quarantine}
+    if not values.issubset(explained):
+        return None
+    primary = max(candidates, key=lambda item: (item.score, item.item.url))
+    return {'suppress_amount':True, 'safe_to_publish_without_amount':True,
+        'review_kind':'owner_tender_headline_claim_quarantine', 'price_facts':price_facts,
+        'selected_amount_free_url':primary.item.url, 'claims':claims,
+        'quarantined_amount_claims':quarantine, 'distinct_transaction_total_count':1,
+        'representative_amount_free':True, 'representative_process_evidence':True}
 
 
 def _tender_target_scale_amount_review(

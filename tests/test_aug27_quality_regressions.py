@@ -95,7 +95,7 @@ class August27QualityRegressionsTest(unittest.TestCase):
                 top_items=[],
             )
         )
-        self.assertIn("[지배구조·승계·제도]", rendered)
+        self.assertIn("[지배구조·상속·승계]", rendered)
         self.assertIn("독자노선", rendered)
 
         speculative = _classified(

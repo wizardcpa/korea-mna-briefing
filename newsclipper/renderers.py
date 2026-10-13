@@ -18,9 +18,12 @@ from newsclipper.amounts import (
 )
 from newsclipper.company_extractor import clean_company_candidate, extract_companies, explicit_funding_investors
 from newsclipper.event_semantics import (
+    amount_is_share_cancellation,
     has_confirmed_regulatory_approval,
     has_non_transaction_amount_context,
     is_fund_closing_context,
+    is_owner_stake_tender_offer,
+    is_self_tender_offer,
     is_tax_reform_policy_title,
 )
 from newsclipper.event_history import (
@@ -40,6 +43,7 @@ from newsclipper.issues import (
     entity_identity_context,
     entity_name_variants,
     funding_amount_review,
+    funding_headline_rounds,
     issue_debug,
     sort_event_items_for_representative,
 )
@@ -47,6 +51,7 @@ from newsclipper.item_quality import representative_sort_key
 from newsclipper.models import Briefing, ClassifiedItem
 from newsclipper.preflight import canonical_article_url, coalesce_history_event_clusters
 from newsclipper.taxonomy import (
+    CONTROL_INTERNAL_REORGANIZATION,
     EVENT_GOVERNANCE,
     EVENT_IPO,
     EVENT_MARKET_INSIGHT,
@@ -91,18 +96,23 @@ MA_DOMESTIC_SECTION = "M&A · 국내 거래"
 MA_CROSS_BORDER_SECTION = "M&A · 한국 연계 크로스보더"
 MA_GLOBAL_SECTION = "M&A · 해외 거래"
 MA_UNKNOWN_GEOGRAPHY_SECTION = "M&A · 지역 확인 필요"
-TELEGRAM_MA_SECTION = "M&A·기업재편"
-# Import aliases remain available; geography stays in the internal taxonomy.
-TELEGRAM_MA_DOMESTIC_SECTION = TELEGRAM_MA_SECTION
-TELEGRAM_MA_CROSS_BORDER_SECTION = TELEGRAM_MA_SECTION
-TELEGRAM_MA_GLOBAL_SECTION = TELEGRAM_MA_SECTION
+TELEGRAM_MA_SECTION = "M&A · 지역 확인 중"
+TELEGRAM_MA_DOMESTIC_SECTION = "국내 M&A"
+TELEGRAM_MA_CROSS_BORDER_SECTION = "한국 연계 M&A"
+TELEGRAM_MA_GLOBAL_SECTION = "해외 주요 M&A"
+REORGANIZATION_SECTION = "기업재편"
+TELEGRAM_MA_SECTIONS = {
+    TELEGRAM_MA_DOMESTIC_SECTION, TELEGRAM_MA_CROSS_BORDER_SECTION,
+    TELEGRAM_MA_GLOBAL_SECTION, TELEGRAM_MA_SECTION,
+}
 MARKET_INSIGHT_SECTION = "시장 동향·업계 해설"
 MINORITY_EQUITY_SECTION = "지분투자"
 STARTUP_FUNDING_SECTION = "스타트업 자금조달"
 IPO_SECTION = "IPO·자본시장"
 REGULATORY_GOVERNANCE_SECTION = "경영권·규제 업데이트"
 TELEGRAM_STARTUP_IPO_SECTION = "스타트업·IPO"
-TELEGRAM_GOVERNANCE_SECTION = "지배구조·승계·제도"
+TELEGRAM_GOVERNANCE_SECTION = "지배구조·상속·승계"
+LEGAL_POLICY_SECTION = "법·제도"
 DART_SECTION = "주요 공시"
 CORE_SECTION_TITLE = "오늘의 하이라이트"
 # Backward-compatible import aliases. These names were previously both stage
@@ -126,29 +136,41 @@ SECTION_ORDER = [
     DART_SECTION,
 ]
 TELEGRAM_SECTION_ORDER = [
+    TELEGRAM_MA_DOMESTIC_SECTION,
+    TELEGRAM_MA_CROSS_BORDER_SECTION,
     TELEGRAM_MA_SECTION,
+    TELEGRAM_MA_GLOBAL_SECTION,
+    REORGANIZATION_SECTION,
     MARKET_INSIGHT_SECTION,
     MINORITY_EQUITY_SECTION,
     TELEGRAM_STARTUP_IPO_SECTION,
     TELEGRAM_GOVERNANCE_SECTION,
+    LEGAL_POLICY_SECTION,
     "확인 필요",
     DART_SECTION,
 ]
 KST = timezone(timedelta(hours=9))
-# Sections share one editorial budget. M&A receives the first slots; there
-# are no per-section or geographic count quotas.
+# Korea-linked M&A receives the first slots of the shared editorial budget.
+# Purely foreign deals additionally have a small, independently applied cap.
 TELEGRAM_TOTAL_CARD_LIMIT = 40
+TELEGRAM_OVERSEAS_CARD_LIMIT = 3
 TELEGRAM_SELECTION_PRIORITY = [
+    TELEGRAM_MA_DOMESTIC_SECTION,
+    TELEGRAM_MA_CROSS_BORDER_SECTION,
     TELEGRAM_MA_SECTION,
+    TELEGRAM_MA_GLOBAL_SECTION,
     DART_SECTION,
+    REORGANIZATION_SECTION,
     MINORITY_EQUITY_SECTION,
     MARKET_INSIGHT_SECTION,
     TELEGRAM_STARTUP_IPO_SECTION,
     TELEGRAM_GOVERNANCE_SECTION,
+    LEGAL_POLICY_SECTION,
     "확인 필요",
 ]
 OVERSEAS_MAJOR_DEAL_MIN_WON = 1_000_000_000_000
 OVERSEAS_MAJOR_DEAL_MIN_USD = 1_000_000_000
+# Currency-specific editorial cutoffs, not equivalent values or a live FX rate.
 HEADLINE_AMOUNT_BOUNDARY_RE = re.compile(
     r"\d+(?:\.\d+)?\s*조(?:\s*\d+(?:\.\d+)?\s*억)?\s*(?:원)?"
     r"|\d+(?:\.\d+)?\s*억\s*(?:원|(?:미\s*)?달러)"
@@ -585,7 +607,8 @@ def render_telegram(briefing: Briefing) -> str:
                 )
             )
         if omitted_by_section.get(section, 0):
-            lines.append(_tg(f"추가 {omitted_by_section[section]}건은 전체 {TELEGRAM_TOTAL_CARD_LIMIT}건 제한으로 전체 후보 목록에 보관했습니다."))
+            limit_text = f"해외 주요 거래 {TELEGRAM_OVERSEAS_CARD_LIMIT}건" if section == TELEGRAM_MA_GLOBAL_SECTION and len(clusters) >= TELEGRAM_OVERSEAS_CARD_LIMIT else f"전체 {TELEGRAM_TOTAL_CARD_LIMIT}건"
+            lines.append(_tg(f"추가 {omitted_by_section[section]}건은 {limit_text} 제한으로 전체 후보 목록에 보관했습니다."))
         lines.append("")
     return _compact_telegram_spacing("\n".join(lines))
 
@@ -933,6 +956,7 @@ def _telegram_supplement_stage_facts(label: str) -> set[str]:
         "상임위 통과": "policy-status:committee-passed",
         "법안 통과": "policy-status:passed",
         "시드": "round:seed", "프리 A": "round:pre-a", "프리A": "round:pre-a",
+        "브리지": "round:bridge", "브릿지": "round:bridge",
         "시리즈 A": "round:series-a", "시리즈 B": "round:series-b",
         "시리즈 C": "round:series-c", "시리즈 D": "round:series-d",
         "시리즈 E": "round:series-e", "프리 IPO": "round:pre-ipo",
@@ -1182,6 +1206,7 @@ def _cluster_funding_label(
     if len(round_facts) != 1:
         return _startup_investment_label(primary)
     label = {
+        "round:bridge": "브리지",
         "round:seed": "시드",
         "round:pre-a": "프리 A",
         "round:series-a": "시리즈 A",
@@ -1331,6 +1356,13 @@ def _telegram_material_update_extra(
     )
     primary_facts = _telegram_visible_item_facts(primary)
     desired = desired_delta.difference(primary_facts)
+    if primary_facts.intersection({"status:contract", "status:completed"}):
+        desired.difference_update({
+            "status:preferred-bidder", "status:binding-bid",
+            "status:preliminary-bid", "status:due-diligence",
+        })
+    if "status:completed" in primary_facts:
+        desired.discard("status:contract")
     primary_prices = {
         fact for fact in primary_facts if fact.startswith("price:")
     }
@@ -2016,10 +2048,11 @@ def filter_telegram_delivery_clusters(
     """Apply reader-facing eligibility before event-history evaluation.
 
     Korea-linked transactions retain the full briefing coverage. Purely
-    foreign transactions require a material value in a current headline.
+    foreign transactions require a material value in a current headline and
+    either an official first-party source or coverage by multiple publishers.
     Unresolved geography is retained for the quality gate to validate the
     transaction itself; an uncertain country alone does not remove a card
-    from the unified public section. ``retain_unresolved_for_review`` remains
+    from the separately labelled unresolved section. ``retain_unresolved_for_review`` remains
     an accepted compatibility argument. The input list is the audit source.
     """
 
@@ -2035,6 +2068,13 @@ def filter_telegram_delivery_clusters(
             retained_ids.add(id(cluster))
             continue
         event_type = effective_event_type(primary)
+        if _telegram_best_fit_geography(cluster) == GEO_FOREIGN and any(
+            is_self_tender_offer(item.item.title, item.item.raw_snippet)
+            for item in cluster.items
+        ):
+            # A foreign issuer repurchasing its own shares is not an overseas
+            # acquisition or a Korean ownership/succession event.
+            continue
         if (
             event_type == EVENT_GOVERNANCE
             and not _is_public_governance_cluster(cluster)
@@ -2046,15 +2086,20 @@ def filter_telegram_delivery_clusters(
 
         geography = _telegram_best_fit_geography(cluster)
         if geography == GEO_UNKNOWN and event_type == EVENT_MNA:
-            # The quality gate validates identity; the unified section does
+            # The quality gate validates identity; the unresolved section does
             # not require a country label to retain a concrete transaction.
             retained_ids.add(id(cluster))
             continue
         if geography != GEO_FOREIGN:
             retained_ids.add(id(cluster))
             continue
+        if event_type == EVENT_MINORITY_EQUITY:
+            continue
 
-        if _overseas_major_deal_materiality(cluster) is not None:
+        if (
+            _overseas_major_deal_materiality(cluster) is not None
+            and (_has_official_transaction_source(cluster) or _independent_publisher_count(cluster) >= 2)
+        ):
             retained_ids.add(id(cluster))
     return [
         cluster
@@ -2066,6 +2111,8 @@ def filter_telegram_delivery_clusters(
 def _is_public_governance_cluster(cluster: IssueCluster) -> bool:
     """Require a current named action or a concrete legal milestone."""
 
+    if any(is_owner_stake_tender_offer(item.item.title, item.item.raw_snippet) for item in cluster.items):
+        return True
     if any(is_transaction_enforcement_event(item.item.title, item.item.raw_snippet) for item in cluster.items):
         return True
     if any(
@@ -2280,10 +2327,14 @@ def _select_telegram_clusters(
         clusters.sort(key=_telegram_editorial_sort_key, reverse=True)
 
     omitted: dict[str, int] = {}
+    omitted_by_foreign_cap: set[int] = set()
     remaining = TELEGRAM_TOTAL_CARD_LIMIT
     for section in TELEGRAM_SELECTION_PRIORITY:
         section_clusters = grouped.get(section, [])
-        visible = section_clusters[:remaining]
+        limit = min(remaining, TELEGRAM_OVERSEAS_CARD_LIMIT) if section == TELEGRAM_MA_GLOBAL_SECTION else remaining
+        visible = section_clusters[:limit]
+        if section == TELEGRAM_MA_GLOBAL_SECTION and remaining >= TELEGRAM_OVERSEAS_CARD_LIMIT:
+            omitted_by_foreign_cap.update(id(cluster) for cluster in section_clusters[limit:])
         selected.extend(visible)
         hidden_by_total = len(section_clusters) - len(visible)
         if hidden_by_total > 0:
@@ -2296,7 +2347,7 @@ def _select_telegram_clusters(
         exclusions.extend(
             {"event_id": history_event_id(cluster), "title": cluster.representative.item.title,
              "public_section": _telegram_public_section(cluster),
-             "reason": "total_cap"}
+             "reason": "overseas_cap" if id(cluster) in omitted_by_foreign_cap else "total_cap"}
             for cluster in selectable_clusters if id(cluster) not in selected_ids
         )
     return selected, top_clusters, omitted
@@ -2421,6 +2472,7 @@ def select_telegram_delivery_event_ids(
         selected_ids = {history_event_id(cluster) for cluster in selected}
         selection_diagnostics.update({
             "total_limit": TELEGRAM_TOTAL_CARD_LIMIT,
+            "overseas_limit": TELEGRAM_OVERSEAS_CARD_LIMIT,
             "eligible_by_section": dict(Counter(_telegram_public_section(cluster) for cluster in visible)),
             "selected_by_section": dict(Counter(_telegram_public_section(cluster) for cluster in selected)),
             "omitted_by_section": omitted,
@@ -2610,6 +2662,8 @@ def _cluster_display_section(cluster: IssueCluster) -> str:
     ):
         return DART_SECTION
     primary = _cluster_editorial_item(cluster)
+    if primary.control_effect == CONTROL_INTERNAL_REORGANIZATION:
+        return REORGANIZATION_SECTION
     section = _display_section(primary)
     if not _has_explicit_taxonomy(primary) or effective_event_type(primary) != EVENT_MNA:
         return section
@@ -2630,16 +2684,16 @@ def _telegram_public_section(cluster: IssueCluster) -> str:
     if internal_section in {STARTUP_FUNDING_SECTION, IPO_SECTION}:
         return TELEGRAM_STARTUP_IPO_SECTION
     if internal_section == REGULATORY_GOVERNANCE_SECTION:
+        primary = _cluster_editorial_item(cluster)
+        if is_material_legal_reform_event(primary.item.title, primary.item.raw_snippet):
+            return LEGAL_POLICY_SECTION
         return TELEGRAM_GOVERNANCE_SECTION
 
     primary = _cluster_primary_item(cluster)
-    geography = _telegram_best_fit_geography(cluster)
-    if (
-        internal_section == MINORITY_EQUITY_SECTION
-        and geography == GEO_FOREIGN
-        and _overseas_major_deal_materiality(cluster) is not None
-    ):
-        return TELEGRAM_MA_GLOBAL_SECTION
+    geography = (
+        GEO_UNKNOWN if any(item.item.metadata.get("_publication_geography") == GEO_UNKNOWN for item in cluster.items)
+        else _telegram_best_fit_geography(cluster)
+    )
     if internal_section not in {
         MA_DOMESTIC_SECTION,
         MA_CROSS_BORDER_SECTION,
@@ -2648,7 +2702,13 @@ def _telegram_public_section(cluster: IssueCluster) -> str:
         MA_TRANSACTION_SECTION,
     }:
         return internal_section
-    return TELEGRAM_MA_SECTION
+    return {
+        GEO_DOMESTIC: TELEGRAM_MA_DOMESTIC_SECTION,
+        GEO_INBOUND: TELEGRAM_MA_CROSS_BORDER_SECTION,
+        GEO_OUTBOUND: TELEGRAM_MA_CROSS_BORDER_SECTION,
+        GEO_CROSS_BORDER: TELEGRAM_MA_CROSS_BORDER_SECTION,
+        GEO_FOREIGN: TELEGRAM_MA_GLOBAL_SECTION,
+    }.get(geography, TELEGRAM_MA_SECTION)
 
 
 def public_cluster_section(cluster: IssueCluster) -> str:
@@ -2676,11 +2736,11 @@ def _telegram_best_fit_geography(cluster: IssueCluster) -> str:
     if geography != GEO_UNKNOWN:
         return geography
 
-    # A domestic/foreign conflict is useful presentation evidence even when it
-    # is not strong enough to overwrite the stored transaction direction.
+    # Disagreeing guesses across articles do not establish a Korean party in
+    # a foreign deal. Keep the same unresolved country in every output.
     member_geographies = {effective_geography(item) for item in cluster.items}
     if GEO_DOMESTIC in member_geographies and GEO_FOREIGN in member_geographies:
-        return GEO_CROSS_BORDER
+        return GEO_UNKNOWN
 
     country_codes: set[str] = set()
     for item in cluster.items:
@@ -2798,6 +2858,38 @@ def _overseas_major_deal_materiality(cluster: IssueCluster) -> float | None:
     return max(values) if values else None
 
 
+def _has_official_transaction_source(cluster: IssueCluster) -> bool:
+    """Honor direct filing/company/regulator evidence without a media quota.
+
+    Use the same explicit origin provenance as the evidence model. A newspaper
+    quoting a company or a domain that merely looks official is not sufficient.
+    The materiality and transaction-quality requirements still apply.
+    """
+    return any(
+        item.item.origin in {"dart", "company_release", "press_release", "regulator", "government"}
+        and _safe_telegram_url(item.item.url)
+        for item in cluster.items
+    )
+
+
+def _independent_publisher_count(cluster: IssueCluster) -> int:
+    """Count publisher domains, never search-query duplicates or portal mirrors.
+
+    This is an auditable coverage signal for the short foreign-deal digest,
+    not a claim that a company is famous or reports have independent reporting.
+    Syndication cannot be inferred solely from distinct publisher domains.
+    """
+    publishers = set()
+    for item in cluster.items:
+        host = (urlsplit(item.item.url).hostname or "").lower().rstrip(".")
+        labels = host.split(".")
+        if len(labels) < 2 or host.endswith(("naver.com", "daum.net")):
+            continue
+        domain = ".".join(labels[-3:]) if ".".join(labels[-2:]) in {"co.kr", "or.kr", "co.uk", "com.au", "co.jp", "com.cn", "com.hk", "com.sg"} else ".".join(labels[-2:])
+        publishers.add(domain)
+    return len(publishers)
+
+
 def _headline_transaction_values(title: str) -> tuple[float, float]:
     lowered = title.lower().replace(",", "")
     won_value = 0.0
@@ -2856,6 +2948,8 @@ def _amount_is_transaction_value(
     start: int,
     end: int,
 ) -> bool:
+    if amount_is_share_cancellation(title, start, end):
+        return False
     amount_spans = [
         match.span()
         for match in HEADLINE_AMOUNT_BOUNDARY_RE.finditer(title)
@@ -3008,7 +3102,7 @@ def _telegram_editorial_sort_key(
                       else 0 if geography == GEO_FOREIGN else 1)
     return (
         concrete_priority,
-        korea_priority if _telegram_public_section(cluster) == TELEGRAM_MA_SECTION else 1,
+        korea_priority if _telegram_public_section(cluster) in TELEGRAM_MA_SECTIONS else 1,
         _dart_cluster_materiality_priority(cluster),
         domestic_startup_priority,
         role_priority,
@@ -3341,6 +3435,8 @@ def display_section(item: ClassifiedItem) -> str:
         return DART_SECTION
     if event_type == EVENT_MARKET_INSIGHT:
         return MARKET_INSIGHT_SECTION
+    if item.control_effect == CONTROL_INTERNAL_REORGANIZATION:
+        return REORGANIZATION_SECTION
     if story_role == ROLE_REGULATORY or event_type == EVENT_GOVERNANCE:
         return REGULATORY_GOVERNANCE_SECTION
     if event_type == EVENT_MNA:
@@ -3493,6 +3589,7 @@ def _startup_investment_label(item: ClassifiedItem) -> str:
         "증권신고서 제출": "status:ipo-registration-filed",
     }
     round_labels = [
+        ("브리지", ["브릿지", "브리지", "bridge"]),
         ("프리시드", ["프리시드", "프리 시드", "pre-seed", "pre seed"]),
         ("프리 A2", ["프리a2", "프리 a2", "pre-a2", "pre a2"]),
         (
@@ -3539,10 +3636,18 @@ def _startup_investment_label(item: ClassifiedItem) -> str:
         if _funding_round_terms_match(title, terms):
             return f"{label} 추진" if funding_process else label
 
-    # A generic funding headline may omit the round while the current snippet
-    # contains it.  Round names are safe fallbacks; IPO words are not.
-    for label, terms in round_labels:
-        if _funding_round_terms_match(text, terms):
+    # Only same-recipient, current transaction evidence may supply a missing
+    # headline round. A historical round in an unrestricted snippet is not
+    # evidence about this raise.
+    current_rounds = funding_headline_rounds(item)
+    round_names = {
+        "bridge": "브리지", "seed": "시드", "pre-a": "프리 A",
+        "pre-b": "프리 B", "pre-c": "프리 C", "pre-ipo": "프리IPO",
+        **{f"series-{letter}": f"시리즈 {letter.upper()}" for letter in "abcdef"},
+    }
+    if len(current_rounds) == 1:
+        label = round_names.get(next(iter(current_rounds)))
+        if label:
             return f"{label} 추진" if funding_process else label
 
     # Backward compatibility for hand-built items without the additive
@@ -3562,6 +3667,12 @@ def _startup_investment_label(item: ClassifiedItem) -> str:
 
 
 def _funding_round_terms_match(text: str, terms: list[str]) -> bool:
+    if "bridge" in terms:
+        return bool(re.search(
+            r"(?<![가-힣A-Za-z0-9])(?:브릿지|브리지|bridge)[\s-]*"
+            r"(?:투자|라운드|펀딩|조달|유치|round|funding)",
+            text, flags=re.IGNORECASE,
+        ))
     for term in terms:
         if term not in {"시드", "seed"} and term in text:
             return True
@@ -3719,6 +3830,8 @@ def _is_material_transaction_amount(
 ) -> bool:
     """Accept amounts tied to the current transaction, not snippet history."""
 
+    if amount_span is not None and amount_is_share_cancellation(context, *amount_span):
+        return False
     if _amount_context_is_background_metric(context, amount_span=amount_span):
         return False
 
@@ -4212,10 +4325,16 @@ def _is_dart_correction_title(title: str) -> bool:
 def _telegram_display_title(value: str) -> str:
     title = re.sub(r"[\ufeff\u200b\u2060]", "", str(value or ""))
     title = re.sub(r"\s+", " ", title).strip()
+    # A complete quoted headline can be followed by a clipped known series
+    # tag. Remove that tag only; substantive/unknown brackets remain intact.
+    title = re.sub(r"\s+\[TD취재기[^\]\[]*(?:\.{2,}|…|⋯)\s*$", "", title)
+    # Providers sometimes stack two truncation markers. Retain one marker so
+    # this cleanup never pretends that a truncated sentence was recovered.
+    title = re.sub(r"(?:…|⋯)(?:\s*\.{2,})+\s*$", "…", title)
     # A publisher's HTML title can append branding after the actual headline.
     # Remove only known trailing brands, never a substantive subtitle.
     title = re.sub(
-        r"\s*(?:[|｜]|\s[-–—])\s*(?:서울경제|한국경제|매일경제|조선비즈|연합뉴스|머니투데이|이데일리|뉴스핌|뉴시스|메디컬투데이|뉴스워커)\s*$",
+        r"\s*(?:[|｜]|\s[-–—])\s*(?:서울경제|한국경제|매일경제|조선비즈|연합뉴스|머니투데이|이데일리|뉴스핌|뉴시스|메디컬투데이|뉴스워커|투어코리아|데일리환경|ㅍㅍㅅㅅ(?:\s+PPSS)?)\s*$",
         "", title,
     )
     # Correct an observed publisher typo only in the presentation layer; the

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import json
 import tempfile
 import unittest
@@ -112,6 +113,15 @@ def _clusters(items: list[ClassifiedItem]) -> list[IssueCluster]:
     ]
 
 
+def _add_independent_coverage(cluster: IssueCluster) -> IssueCluster:
+    """A second publisher covers the same transaction, not another search hit."""
+    corroborating = copy.deepcopy(cluster.representative)
+    corroborating.item.url = corroborating.item.url.replace("example.com", "second-publisher.test")
+    corroborating.item.source = "second-publisher.test"
+    cluster.items.append(corroborating)
+    return cluster
+
+
 class August05EditorialRedesignTest(unittest.TestCase):
     def test_generic_divestiture_remedy_is_not_a_transaction(self) -> None:
         titles = [
@@ -153,6 +163,9 @@ class August05EditorialRedesignTest(unittest.TestCase):
                 index += 1
 
         clusters = _clusters(items)
+        for cluster in clusters:
+            if cluster.representative.geography == GEO_FOREIGN:
+                _add_independent_coverage(cluster)
         candidate_ids = [history_event_id(cluster) for cluster in clusters]
         selected_ids = set(
             select_telegram_delivery_event_ids(
@@ -168,10 +181,11 @@ class August05EditorialRedesignTest(unittest.TestCase):
         ]
 
         self.assertEqual(len(selected_ids), 40)
-        self.assertEqual(selected_sections.count("M&A·기업재편"), 20)
-        self.assertEqual(selected_sections.count("한국 연계 크로스보더"), 0)
+        self.assertEqual(selected_sections.count("국내 M&A"), 16)
+        self.assertEqual(selected_sections.count("한국 연계 M&A"), 2)
+        self.assertEqual(selected_sections.count("해외 주요 M&A"), 2)
         self.assertEqual(selected_sections.count("스타트업·IPO"), 12)
-        self.assertEqual(selected_sections.count("지배구조·승계·제도"), 1)
+        self.assertEqual(selected_sections.count("지배구조·상속·승계"), 1)
         self.assertEqual(selected_sections.count("주요 공시"), 5)
 
     def test_overflow_is_observed_not_sent_and_does_not_repeat(self) -> None:
@@ -420,7 +434,7 @@ class August05EditorialRedesignTest(unittest.TestCase):
         self.assertEqual(item.geography, GEO_DOMESTIC)
         self.assertEqual(_select_top_items([item], 3), [item])
         self.assertFalse(any(fact.startswith("price:") for fact in facts), facts)
-        self.assertIn("[M&amp;A·기업재편]", text)
+        self.assertIn("[국내 M&amp;A]", text)
         self.assertNotIn("[해외 주요 딜]", text)
 
     def test_domestic_sale_targets_keep_sale_event_identity(self) -> None:

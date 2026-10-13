@@ -314,7 +314,7 @@ class August18HistorySelectionTest(unittest.TestCase):
         )
         cluster = IssueCluster("rotem", rotem, [rotem])
         rendered = render_telegram(_briefing([cluster], top_items=[rotem]))
-        core = rendered.split("<b>[M&amp;A·기업재편]</b>", 1)[0]
+        core = rendered.split("<b>[국내 M&amp;A]</b>", 1)[0]
         self.assertNotIn("[오늘의 하이라이트]", rendered)
         self.assertNotIn("현대로템", core)
         self.assertEqual(rendered.count("현대로템"), 1)
@@ -387,6 +387,8 @@ class August18HistorySelectionTest(unittest.TestCase):
             stage="확정 딜/공시",
             source="tokenpost.kr",
         )
+        won.item.url = "https://wikitree.co.kr/aug18-history-13"
+        usd.item.url = "https://tokenpost.kr/aug18-history-14"
         cluster = IssueCluster("stripe", usd, [usd, won])
         event_id = history_event_id(cluster)
         briefing = _briefing([cluster])

@@ -69,7 +69,7 @@ class September14PipelineReplayTest(unittest.TestCase):
             self.assertEqual(len(cards), len({c["event_id"] for c in cards}))
             self.assertEqual(len(cards), data["delivery_card_count"])
             self.assertNotIn("오늘의 하이라이트", text)
-            self.assertIn("M&amp;A·기업재편", text)
+            self.assertIn("국내 M&amp;A", text)
             for old_section in ("국내 M&amp;A 핵심", "한국 연계 크로스보더", "해외 주요 딜"):
                 self.assertNotIn(old_section, text)
             self.assertIsNone(re.search(

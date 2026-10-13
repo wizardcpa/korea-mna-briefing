@@ -1,0 +1,257 @@
+{
+  "provenance": "Unchanged raw observations from October 13 archived collection_input.json; selected originally delivered URLs.",
+  "items": [
+    {
+      "title": "상상인저축銀 매각 재협상 또 연기 … KBI그룹 \"내년 상반기 기대\"",
+      "url": "https://biz.newdaily.co.kr/site/data/html/2026/10/12/2026101200321.html",
+      "source": "biz.newdaily.co.kr",
+      "published_at": "2026-10-12T16:22:00+09:00",
+      "raw_snippet": "이 경우 각 당사자는 상대방에게 서면으로 통지해 주식양수도계약을 해제할 수 있다. 상상인저축은행 매각은 금융당국의 주식처분명령에 따른 것이다. 금융위는 2023년 대주주 적격성 문제를 이유로 상상인에...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://biz.newdaily.co.kr/site/data/html/2026/10/12/2026101200321.html",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "삼성SDS, 우정화물 인수로 물류 사업 강화",
+      "url": "https://www.seoulfn.com/news/articleView.html?idxno=639833",
+      "source": "seoulfn.com",
+      "published_at": "2026-10-12T16:07:00+09:00",
+      "raw_snippet": "12일 삼성SDS에 따르면 회사는 이날 우정항공 지분 100%를 인수하는 주식양수도계약을 체결했다. 인수 금액은 공개되지 않았으며, 연내 인수 절차를 마무리해 우정항공을 자회사로 편입할 예정이다. 이번 인수는 삼성SDS가...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.seoulfn.com/news/articleView.html?idxno=639833",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "삼성SDS, 우정항공 인수 계약…인천공항 거점 항공물류 강화",
+      "url": "https://www.newsis.com/view/NISX20261012_0003822249",
+      "source": "newsis.com",
+      "published_at": "2026-10-12T14:36:00+09:00",
+      "raw_snippet": "삼성SDS는 12일 우정항공 지분 100%를 인수하는 주식양수도계약을 체결하고 이를 임직원에게 공지했다. 우정항공은 여러 화주의 화물을 모아 항공편에 실어 보내는 '항공화물 혼재' 사업을 하는 회사다. 국적 항공사 및...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/003/0014247114?sid=105",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "트룹스, 에포스와 536억원 규모 주식교환 합병 계약",
+      "url": "https://www.tokenpost.kr/news/breaking/421523",
+      "source": "tokenpost.kr",
+      "published_at": "2026-10-12T23:52:00+09:00",
+      "raw_snippet": "트룹스가 에포스와 4000만달러(약 536억원) 규모의 전량 주식 교환 방식 합병 계약을 체결했다고 크립토브리핑(Crypto Briefing)이 보도했다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식교환",
+        "naver_link": "https://www.tokenpost.kr/news/breaking/421523",
+        "query_provenance": [
+          "주식교환"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "지분 19% 매입 김동선, 한화M&S 최대주주로… 독립경영 속도",
+      "url": "https://www.asiatoday.co.kr/kn/view.php?key=20261013010003442",
+      "source": "asiatoday.co.kr",
+      "published_at": "2026-10-12T17:56:00+09:00",
+      "raw_snippet": "발행주식 총수의 약 19%로, 총 1284억8000만원이 투입된다. 매수가는 주당 8000원으로 지난 8일 종가(6080원)보다... 지분 교환 등이 가능한 시나리오로 거론된다. 다만 구체적인 거래 방식이나 시점은 확정되지 않았다. 김...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식교환",
+        "naver_link": "https://www.asiatoday.co.kr/kn/view.php?key=20261013010003442",
+        "query_provenance": [
+          "주식교환"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김동선, 한화M&S 1285억원 공개매수…\"테크·라이프 성장 자신감\"",
+      "url": "https://www.apnews.kr/news/articleView.html?idxno=3051997",
+      "source": "apnews.kr",
+      "published_at": "2026-10-13T04:32:00+09:00",
+      "raw_snippet": "[사진 = 한화머시너리앤서비스홀딩스] 김승연 한화그룹 회장의 삼남인 김동선 한화머시너리앤서비스홀딩스(이하 한화M&S, 0220W0) 미래전략총괄 사장이 개인 자금으로 자사주 공개매수에 나선다. 지난 8월 인적분할을 통해...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://www.apnews.kr/news/articleView.html?idxno=3051997",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김동선 한화M&S 사장, 개인 자금 1,285억원 투입해 지분 19% 공개매수",
+      "url": "https://www.webeconomy.co.kr/news/articleView.html?idxno=2331775",
+      "source": "webeconomy.co.kr",
+      "published_at": "2026-10-13T00:56:00+09:00",
+      "raw_snippet": "김동선 한화머시너리앤서비스홀딩스(한화M&S) 미래전략총괄 사장이 개인 자금 약 1,285억원을 투입해 회사 보통주 1,606만주를 공개매수한다. 한화M&S는 김 사장이 10월 12일부터 11월 2일까지 전체 보통주의 약 19%를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://www.webeconomy.co.kr/news/articleView.html?idxno=2331775",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "한화M&S 김동선 미래전략총괄 사장, 1285억 사재로 공개매수… \"책임경영...",
+      "url": "https://www.tournews21.com/news/articleView.html?idxno=145456",
+      "source": "tournews21.com",
+      "published_at": "2026-10-12T17:20:00+09:00",
+      "raw_snippet": "김동선 한화머시너리앤서비스홀딩스(한화M&S) 미래전략총괄 사장이 개인 자금 약 1285억원을 들여 회사 보통주의 약 19%를 공개매수한다. 매수 가격은 주당 8000원으로 지난 8일 종가보다 32% 높으며, 매수는 다음 달 2일까지...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://www.tournews21.com/news/articleView.html?idxno=145456",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "TROOPS, 스티브 워즈니악 설립 EFFORCE와 조건부 인수 계약",
+      "url": "https://www.tokenpost.kr/news/breaking/421525",
+      "source": "tokenpost.kr",
+      "published_at": "2026-10-12T23:58:00+09:00",
+      "raw_snippet": "나스닥 상장사 TROOPS($TROO)가 EFFORCE Group과 조건부 주식 매매 계약을 체결하고 디지털 자산 인프라 사업 확장에 나섰다. TROOPS는 2026년 10월 12일 발표에서 EFFORCE와 계약을 맺었다고 밝혔다. EFFORCE는 애플...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.tokenpost.kr/news/breaking/421525",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "씨앤엠, 청구 4주 만에 코스닥 상장예비심사 통과…연내 상장 추진",
+      "url": "https://www.thedailypost.kr/news/articleView.html?idxno=116155",
+      "source": "thedailypost.kr",
+      "published_at": "2026-10-12T18:10:00+09:00",
+      "raw_snippet": "ㅣ데일리포스트=곽민구 기자ㅣ모션 솔루션 기업 씨앤엠이 한국거래소 코스닥시장 상장예비심사를 통과하며 연내 상장을 위한 본격적인 절차에 돌입했다. 씨앤엠은 \"한국거래소로부터 코스닥시장 상장예비심사...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "상장예비심사",
+        "naver_link": "https://www.thedailypost.kr/news/articleView.html?idxno=116155",
+        "query_provenance": [
+          "상장예비심사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "씨앤엠, 코스닥 상장예비심사 승인",
+      "url": "https://www.newsis.com/view/NISX20261012_0003821451",
+      "source": "newsis.com",
+      "published_at": "2026-10-12T08:53:00+09:00",
+      "raw_snippet": "모션 솔루션 기업 씨앤엠은 지난 8일 한국거래소로부터 코스닥시장 상장예비심사 승인을 받았다고 12일 밝혔다. 씨앤엠은 대표 주관사인 한국투자증권과 함께 연내 코스닥 상장을 목표 공모 절차에 착수할 예정이다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "상장예비심사",
+        "naver_link": "https://n.news.naver.com/mnews/article/003/0014245781?sid=101",
+        "query_provenance": [
+          "상장예비심사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김동선 한화M&S 사장, 1285억 규모 '공개매수' 승부수…책임경영·지배력...",
+      "url": "https://www.dailyt.co.kr/newsView/dlt202610120017",
+      "source": "dailyt.co.kr",
+      "published_at": "2026-10-12T11:04:00+09:00",
+      "raw_snippet": "12일 금융투자업계에 따르면 김 사장은 이날부터 다음 달 2일까지 22일간 한화M&S 보통주 1606만 주를... 다지기'의 전략적 승부수로 바라보고 있다. 재계의 한 관계자는 \"김 사장이 시장 프리미엄을 30% 이상 얹어 지분 19%를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://www.dailyt.co.kr/newsView/dlt202610120017",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "한화 3세 김동선, 머시너리 지분 19% 공개매수…24.8%로 확대",
+      "url": "https://www.bloter.net/news/articleView.html?idxno=675412",
+      "source": "bloter.net",
+      "published_at": "2026-10-12T09:25:00+09:00",
+      "raw_snippet": "한화에너지는 그룹 승계 및 지배구조 개편 과정에서 핵심 고리 역할을 하는 기업이다. 김 회장의 장남인 김동관 수석부회장이 50.0%, 차남 김동원 한화생명 부회장 20.0%, 김 실장이 10.0% 등을 보유 중이다. 나머지 20%는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지배구조 개편 승계",
+        "naver_link": "https://n.news.naver.com/mnews/article/293/0000091445?sid=101",
+        "query_provenance": [
+          "지배구조 개편 승계"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "상상인저축 매각협상 '또또또' 연기···KBI \"이견 좁히는 중\"",
+      "url": "https://www.seoulfn.com/news/articleView.html?idxno=639844",
+      "source": "seoulfn.com",
+      "published_at": "2026-10-12T16:27:00+09:00",
+      "raw_snippet": "거래조건 협의와 승인 절차가 남아 있어 인수 완료 시점은 유동적이다. 그룹 측은 내년 상반기 결과를 기대하고 있지만, 승인 신청을 다시 진행해야 하는 만큼 구체적인 일정은 확정되지 않았다. ◇라온, 적자 확대...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://www.seoulfn.com/news/articleView.html?idxno=639844",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    }
+  ]
+}

@@ -345,7 +345,7 @@ class PipelineTest(unittest.TestCase):
         briefing = Briefing(generated_at=datetime(2026, 6, 11, 9, tzinfo=timezone.utc), items=classified, top_items=[classified[0]])
         text = render_telegram(briefing)
         self.assertIn("유사 보도 1건", text)
-        section_text = text.split("<b>[M&amp;A·기업재편]</b>", 1)[1]
+        section_text = text.split("<b>[국내 M&amp;A]</b>", 1)[1]
         self.assertIn("파이브가이즈", section_text)
         self.assertIn("KDB생명", section_text)
 
@@ -354,14 +354,14 @@ class PipelineTest(unittest.TestCase):
         news = [
             NewsItem(
                 title="스타벅스, 日 법인 지분 매각 검토… 中 이어 亞 시장 판짜기 대수술",
-                url="https://example.com/starbucks-1",
+                url="https://g-enews.com/starbucks-1",
                 source="g-enews.com",
                 raw_snippet="스타벅스가 일본 법인 지분 매각과 IPO 가능성을 검토하고 있다.",
                 origin="naver_news",
             ),
             NewsItem(
                 title="日스타벅스 4.8조에 팔리나...中법인 매각 2개월만에 추가 매각 검토",
-                url="https://example.com/starbucks-2",
+                url="https://sedaily.com/starbucks-2",
                 source="sedaily.com",
                 raw_snippet="일본 스타벅스 법인 매각 검토 소식이 전해졌다.",
                 origin="naver_news",
@@ -371,7 +371,7 @@ class PipelineTest(unittest.TestCase):
         self.assertTrue(all(item.stage == "진행 중 딜/매각설" for item in classified))
         briefing = Briefing(generated_at=datetime(2026, 6, 11, 9, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
-        self.assertIn("<b>[M&amp;A·기업재편]</b>", text)
+        self.assertIn("<b>[해외 주요 M&amp;A]</b>", text)
         self.assertNotIn("- 해외 |", text)
         self.assertIn("유사 보도 1건", text)
         self.assertNotIn("<b>[스타트업·IPO]</b>", text)
@@ -448,7 +448,7 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(text.count('href="https://example.com/top"'), 1)
         self.assertIn("KDB생명 매각 본입찰", text)
 
-    def test_cross_border_deals_use_inline_tag_in_ma_section(self) -> None:
+    def test_cross_border_deals_use_korea_linked_ma_section(self) -> None:
         queries = load_queries()
         news = [
             NewsItem(
@@ -469,7 +469,7 @@ class PipelineTest(unittest.TestCase):
         classified = [classify_item(item, queries) for item in news]
         briefing = Briefing(generated_at=datetime(2026, 6, 8, 9, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
-        self.assertIn("<b>[M&amp;A·기업재편]</b>", text)
+        self.assertIn("<b>[한국 연계 M&amp;A]</b>", text)
         self.assertIn("포테그라", text)
         self.assertTrue(any(item.geography in {"inbound", "outbound", "cross_border"} for item in classified))
         self.assertNotIn("- 크로스보더 |", text)
@@ -802,8 +802,8 @@ class PipelineTest(unittest.TestCase):
         briefing = Briefing(generated_at=datetime(2026, 7, 20, 8, tzinfo=timezone.utc), items=classified, top_items=[])
         text = render_telegram(briefing)
 
-        self.assertEqual(text.count("<b>[지배구조·승계·제도]</b>"), 1)
-        self.assertEqual(text.count("<b>[M&amp;A·기업재편]</b>"), 1)
+        self.assertEqual(text.count("<b>[지배구조·상속·승계]</b>"), 1)
+        self.assertEqual(text.count("<b>[국내 M&amp;A]</b>"), 1)
         self.assertNotIn("<b>[공정위/규제]</b>", text)
         self.assertNotIn("<b>[지배구조/승계]</b>", text)
         self.assertIn('기업결합 심사 착수', text)
@@ -866,8 +866,8 @@ class PipelineTest(unittest.TestCase):
         text = render_telegram(briefing)
 
         self.assertEqual(len(cluster_items(classified)), 1)
-        self.assertIn("<b>[M&amp;A·기업재편]</b>", text)
-        self.assertNotIn("<b>[지배구조·승계·제도]</b>", text)
+        self.assertIn("<b>[국내 M&amp;A]</b>", text)
+        self.assertNotIn("<b>[지배구조·상속·승계]</b>", text)
         self.assertIn("유사 보도 1건", text)
 
     def test_generic_mandatory_tender_offer_policy_is_not_a_deal_item(self) -> None:

@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from typing import Any
 
 from newsclipper.dedupe import canonical_article_url_key
+from newsclipper.company_extractor import COMPANY_CORE, personal_stake_transaction_parties, headline_equity_parties
+from newsclipper.event_semantics import is_owner_stake_tender_offer
 from newsclipper.event_history import history_event_id
 from newsclipper.issues import (
     IssueCluster,
@@ -15,6 +17,9 @@ from newsclipper.issues import (
     entity_identity_diagnostics,
     event_representative_sort_key,
     explicit_transaction_company_keys,
+    explicit_current_transaction_targets,
+    entity_identity_context,
+    entity_name_variants,
     issue_debug,
     issue_key,
     is_linked_funding_cluster,
@@ -28,12 +33,14 @@ from newsclipper.taxonomy import (
     CONTROL_NON_CONTROL,
     CONTROL_TRANSFER,
     CONTROL_UNKNOWN,
+    CONTROL_INTERNAL_REORGANIZATION,
     EVENT_IPO,
     EVENT_GOVERNANCE,
     EVENT_MINORITY_EQUITY,
     EVENT_MNA,
     EVENT_STARTUP_FUNDING,
     current_event_evidence_text,
+    current_transaction_clause,
     effective_event_type,
     effective_story_role,
     is_specific_ipo_event,
@@ -81,6 +88,9 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
     """
 
     canonical_items, url_groups = _dedupe_canonical_urls(items)
+    owner_tender_reconciliations = _reconcile_owner_tender_taxonomy(canonical_items)
+    internal_transfer_reconciliations = _reconcile_internal_stake_transfers(canonical_items)
+    completed_combination_reconciliations = _reconcile_completed_combinations(canonical_items)
     clusters = cluster_items(canonical_items)
     history_groups = _duplicate_history_event_groups(clusters)
     delivery_clusters = coalesce_history_event_clusters(clusters)
@@ -129,6 +139,9 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
         ),
         "input_items": len(items),
         "output_items": len(canonical_items),
+        "owner_tender_taxonomy_reconciliations": owner_tender_reconciliations,
+        "internal_transfer_reconciliations": internal_transfer_reconciliations,
+        "completed_combination_reconciliations": completed_combination_reconciliations,
         "canonical_url_duplicates_collapsed": sum(
             int(group["duplicate_count"]) for group in url_groups
         ),
@@ -178,6 +191,215 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
         clusters=delivery_clusters,
         diagnostics=diagnostics,
     )
+
+
+def _reconcile_owner_tender_taxonomy(items: list[ClassifiedItem]) -> list[dict[str, Any]]:
+    """Carry explicit owner/issuer evidence into matching same-day coverage.
+
+    A headline saying only that an individual buys a stake can be labelled
+    M&A or minority equity, while another report identifies the same person's
+    existing issuer role and private funding. Reconcile only that named pair
+    and current tender/purchase, before clustering; majority voting would hide
+    genuine control disagreements. Preserve each article's progress status.
+    """
+    anchors: list[tuple[ClassifiedItem, str, str]] = []
+    for item in items:
+        if item.item.origin == "dart" or not is_owner_stake_tender_offer(item.item.title, item.item.raw_snippet):
+            continue
+        parties = personal_stake_transaction_parties(item.item.title, item.item.raw_snippet)
+        if parties:
+            anchors.append((item, *(canonical_company_name(party) for party in parties)))
+    reconciliations: list[dict[str, Any]] = []
+    for item in items:
+        if item.item.origin == "dart" or effective_event_type(item) not in {EVENT_MNA, EVENT_MINORITY_EQUITY}:
+            continue
+        title = item.item.title
+        if (item.control_effect in {CONTROL_TRANSFER, CONTROL_BUSINESS_TRANSFER, CONTROL_JOINT}
+                or re.search(r"적대적|경영권\s*(?:인수|매각|분쟁)|외부\s*인수|상장폐지", title)):
+            continue
+        current_purchase = bool(re.search(r"공개\s*매수|지분.{0,30}(?:매입|매수|사들|확대)|지분\s*\d+(?:\.\d+)?\s*%\s*매입", title))
+        pending_owner_change = bool(re.search(r"최대주주.{0,10}(?:눈앞|등극|임박)", title) and re.search(r"지분\s*\d+(?:\.\d+)?\s*%\s*공개\s*매수", item.item.raw_snippet))
+        if not current_purchase and not pending_owner_change:
+            continue
+        parties = personal_stake_transaction_parties(title, item.item.raw_snippet)
+        named_pair = tuple(canonical_company_name(party) for party in parties) if parties else None
+        title_keys = {canonical_company_name(token) for token in TITLE_TOKEN_RE.findall(title)}
+        transaction_keys = explicit_transaction_company_keys(item)
+        evidence_keys = transaction_keys | title_keys
+        matches = []
+        for anchor, buyer, issuer in anchors:
+            # Do not propagate identity from historical background or a later
+            # share purchase by the same person. Missing dates require review.
+            if (not item.item.published_at or not anchor.item.published_at
+                    or item.item.published_at.date() != anchor.item.published_at.date()):
+                continue
+            if named_pair and named_pair != (buyer, issuer):
+                continue
+            if buyer not in title_keys or issuer not in evidence_keys:
+                continue
+            if transaction_keys - {buyer, issuer}:
+                continue
+            # Different advertised stake sizes establish different purchases.
+            ratio_pattern = r"지분\s*(\d+(?:\.\d+)?)\s*%"
+            ratio = re.search(ratio_pattern, title)
+            anchor_ratios = {
+                float(match[1])
+                for other, other_buyer, other_issuer in anchors
+                if (other_buyer, other_issuer) == (buyer, issuer)
+                and other.item.published_at
+                and other.item.published_at.date() == item.item.published_at.date()
+                and (match := re.search(ratio_pattern, other.item.title))
+            }
+            if ratio and anchor_ratios and float(ratio[1]) not in anchor_ratios:
+                continue
+            matches.append((anchor, buyer, issuer))
+        if not matches or len({(buyer, issuer) for _, buyer, issuer in matches}) != 1:
+            continue
+        anchor, buyer, issuer = matches[0]
+        previous = {key: getattr(item, key) for key in ("event_type", "story_role", "control_effect", "stage")}
+        item.event_type = EVENT_GOVERNANCE
+        item.story_role = "status_update"
+        item.control_effect = CONTROL_UNKNOWN
+        item.stage = "지배구조/승계"
+        evidence = {
+            "title": title, "buyer": buyer, "issuer": issuer,
+            "anchor_url": anchor.item.url, "previous": previous,
+        }
+        item.item.metadata["owner_tender_taxonomy_reconciliation"] = evidence
+        reconciliations.append(evidence)
+    return reconciliations
+
+
+def _reconcile_internal_stake_transfers(items: list[ClassifiedItem]) -> list[dict[str, Any]]:
+    """Use a named parent/subsidiary holding transfer as one current event.
+
+    The source must explicitly say the parent buys a holding from its own
+    subsidiary. Group strategy alone, an external purchase and an issuer-only
+    filing never provide this evidence. Raw roles are retained in diagnostics.
+    """
+    pattern = re.compile(
+        rf"(?P<buyer>{COMPANY_CORE})(?:가|는|은|이)\s*(?:\d+일\s*)?"
+        rf"자회사(?:인)?\s*(?P<seller>{COMPANY_CORE})(?:가|이)\s*"
+        rf"보유(?:하고\s*있던|한)\s*(?:계열사\s*)?(?P<target>{COMPANY_CORE})"
+        r"(?:\s*\([^)]*\))?\s*(?:지분|보통주)"
+    )
+    anchors = []
+    changes = []
+    with entity_identity_context(items):
+        for item in items:
+            if item.item.origin == 'dart' or not item.item.published_at:
+                continue
+            current_detail = ' | '.join(
+                current_transaction_clause(clause, reference_year=item.item.published_at.year)
+                for clause in re.split(r'\s*\|\s*|(?<=[.!?])\s+', item.item.raw_snippet)
+            )
+            for match in pattern.finditer(current_detail):
+                buyer = canonical_company_name(match['buyer'].removesuffix('그룹'))
+                seller = canonical_company_name(match['seller'])
+                target = canonical_company_name(match['target'])
+                if not all((buyer, seller, target)) or len({buyer, seller, target}) != 3:
+                    continue
+                if not re.search(r"인수|매입|사들|직접|편입", item.item.title + ' ' + match.string[match.end():match.end()+100]):
+                    continue
+                # An unrelated background paragraph cannot supply the parent.
+                if not any(variant.lower() in item.item.title.lower() for variant in entity_name_variants(buyer)):
+                    continue
+                explicit_targets = explicit_current_transaction_targets(item)
+                if pair := headline_equity_parties(item.item.title):
+                    explicit_targets.add(canonical_company_name(pair[1]))
+                if explicit_targets and target not in explicit_targets:
+                    continue
+                if re.search(r'인수|매입|사들', item.item.title) and not any(
+                    variant.lower() in item.item.title.lower() for variant in entity_name_variants(target)
+                ):
+                    continue
+                anchors.append((item, buyer, seller, target))
+        for item in items:
+            if item.item.origin == 'dart' or not item.item.published_at:
+                continue
+            if effective_event_type(item) not in {EVENT_MNA, EVENT_GOVERNANCE, EVENT_MINORITY_EQUITY}:
+                continue
+            title, detail = item.item.title, item.item.raw_snippet
+            if not re.search(r"지배\s*구조|자회사\s*편입|지분.{0,20}(?:인수|매입)", title):
+                continue
+            matches = []
+            for anchor, buyer, seller, target in anchors:
+                if item.item.published_at.date() != anchor.item.published_at.date():
+                    continue
+                explicit_targets = explicit_current_transaction_targets(item)
+                if pair := headline_equity_parties(title):
+                    explicit_targets.add(canonical_company_name(pair[1]))
+                if explicit_targets and target not in explicit_targets:
+                    continue
+                if re.search(r'별개\s*거래|이전과(?:는)?\s*별개|외부\s*(?:기업|회사).{0,25}인수', detail):
+                    continue
+                has = lambda name, text: any(re.search(rf"(?<![가-힣A-Za-z0-9]){re.escape(variant)}(?=\W|[은는이가의를를]|그룹|$)", text, re.I) for variant in entity_name_variants(name))
+                # A concrete acquisition headline needs the same target in
+                # the headline; background holdings cannot supply its object.
+                if re.search(r'인수|매입|사들', title) and not has(target, title):
+                    continue
+                if has(buyer, title) and has(seller, detail) and has(target, title + ' ' + detail):
+                    matches.append((anchor, buyer, seller, target))
+            if not matches or len({(b, s, t) for _, b, s, t in matches}) != 1:
+                continue
+            anchor, buyer, seller, target = matches[0]
+            previous = {key: getattr(item, key) for key in ('event_type','control_effect','story_role')}
+            previous['transaction_party_roles'] = item.item.metadata.get('transaction_party_roles')
+            item.event_type = EVENT_MNA
+            item.control_effect = CONTROL_INTERNAL_REORGANIZATION
+            item.story_role = 'transaction'
+            item.item.metadata['transaction_party_roles'] = {'buyer':[buyer], 'seller':[seller], 'target':[target]}
+            item.item.metadata['transaction_parties'] = [buyer, seller, target]
+            evidence = {'buyer':buyer, 'seller':seller, 'target':target, 'anchor_url':anchor.item.url, 'previous':previous}
+            item.item.metadata['reconciled_internal_transfer'] = evidence
+            changes.append({'title':title, **evidence})
+    return changes
+
+
+def _reconcile_completed_combinations(items: list[ClassifiedItem]) -> list[dict[str, Any]]:
+    """Bind acquire/merge wording when the same completed pair is explicit."""
+    changes = []
+    with entity_identity_context(items):
+        anchors = []
+        for item in items:
+            match = re.match(rf"(?P<left>{COMPANY_CORE})\s*[·ㆍ]\s*(?P<right>{COMPANY_CORE})\s*합병\s*완료", item.item.title)
+            if item.event_type != EVENT_MNA or item.deal_status != 'completed' or not match:
+                continue
+            pair = {canonical_company_name(match['left']), canonical_company_name(match['right'])} - {''}
+            # Existing identity extraction can expand a short title name from
+            # this report's explicit lead (e.g. Warner -> Warner Discovery).
+            existing = issue_key(item)
+            if existing.startswith('deal:') and existing.endswith('|merger'):
+                contextual = set(existing.removeprefix('deal:').rsplit('|', 1)[0].split('|'))
+                if len(contextual) == 2 and any(name in contextual for name in pair):
+                    pair = contextual
+            if len(pair) == 2:
+                anchors.append((item, pair))
+        for item in items:
+            if item.event_type != EVENT_MNA or item.deal_status != 'completed' or not item.item.published_at:
+                continue
+            matches = []
+            text = item.item.title + ' ' + item.item.raw_snippet
+            for anchor, pair in anchors:
+                if not anchor.item.published_at or item.item.published_at.date() != anchor.item.published_at.date():
+                    continue
+                if not all(any(v.lower() in text.lower() for v in entity_name_variants(name)) for name in pair):
+                    continue
+                # Both full participants, or one explicit acquirer plus a
+                # short target expanded by the current completion sentence.
+                title_names = [name for name in pair if any(v.lower() in item.item.title.lower() for v in entity_name_variants(name))]
+                if len(title_names) < 1:
+                    continue
+                if len(title_names) == 1 and not re.search(r"인수(?:를)?\s*(?:완료|마무리)", item.item.raw_snippet):
+                    continue
+                matches.append((anchor, pair))
+            if not matches or len({frozenset(pair) for _, pair in matches}) != 1:
+                continue
+            anchor, pair = matches[0]
+            evidence = {'parties': sorted(pair), 'anchor_url': anchor.item.url}
+            item.item.metadata['completed_combination_identity'] = evidence
+            changes.append({'title': item.item.title, **evidence})
+    return changes
 
 
 def coalesce_history_event_clusters(
@@ -1043,11 +1265,76 @@ def _cluster_primary_event_types(cluster: IssueCluster) -> set[str]:
         and (
             _is_control_deal_with_residual_minority_followup(cluster)
             or _is_control_deal_with_stake_coverage(cluster)
+            or _is_named_subunit_acquisition_with_undisclosed_control(cluster)
+            or _is_internal_transfer_with_governance_coverage(cluster)
             or _is_dominant_explicit_transaction_cluster(cluster, primary_items)
         )
     ):
         return {EVENT_MNA}
     return primary_types
+
+
+def _is_internal_transfer_with_governance_coverage(cluster: IssueCluster) -> bool:
+    primary = [item for item in cluster.items if effective_story_role(item) in {'transaction', 'status_update'}]
+    if {effective_event_type(item) for item in primary} != {EVENT_MNA, EVENT_GOVERNANCE}:
+        return False
+    transfers = [item for item in primary if effective_event_type(item) == EVENT_MNA]
+    if not transfers or any(not item.item.metadata.get('reconciled_internal_transfer') for item in transfers):
+        return False
+    identities = {tuple(item.item.metadata['reconciled_internal_transfer'][k] for k in ('buyer','seller','target')) for item in transfers}
+    if len(identities) != 1:
+        return False
+    buyer, seller, _target = next(iter(identities))
+    for item in primary:
+        if effective_event_type(item) != EVENT_GOVERNANCE:
+            continue
+        if not (re.search(r'지배\s*구조.{0,20}(?:개편|단순화|재편)', item.item.title)
+                and buyer.lower() in item.item.title.lower() and seller.lower() in item.item.raw_snippet.lower()):
+            return False
+    return True
+
+
+def _is_named_subunit_acquisition_with_undisclosed_control(cluster: IssueCluster) -> bool:
+    """An undisclosed stake size is not affirmative minority/control evidence.
+
+    Keep the named business-unit acquisition and signed share contract in one
+    M&A card when only the labels differ. This changes neither control effect
+    nor transaction progress; explicit non-control or minority claims still
+    require their own classification and must not pass this reconciliation.
+    """
+    primary = [item for item in cluster.items if effective_story_role(item) in {"transaction", "status_update"}]
+    if {effective_event_type(item) for item in primary} != {EVENT_MNA, EVENT_MINORITY_EQUITY}:
+        return False
+    if any(item.control_effect != CONTROL_UNKNOWN or _has_explicit_non_control_claim(item) for item in primary):
+        return False
+    if any(re.search(r"소수\s*지분|비경영권|지분\s*\d+(?:\.\d+)?\s*%", current_event_evidence_text(item.item)) for item in primary):
+        return False
+    anchors = []
+    for item in primary:
+        parties = explicit_transaction_company_keys(item)
+        unit = re.search(r"([가-힣]{2,12})\s*(?:사업\s*)?부문\s*(?:지분\s*)?인수", item.item.title)
+        if effective_event_type(item) == EVENT_MNA and len(parties) == 2 and unit:
+            anchors.append((parties, unit[1]))
+    if not anchors:
+        return False
+    if len({(frozenset(parties), unit) for parties, unit in anchors}) != 1:
+        return False
+    anchor_parties = anchors[0][0]
+    if any(explicit_transaction_company_keys(item) != anchor_parties for item in primary if effective_event_type(item) == EVENT_MNA):
+        return False
+    for item in primary:
+        if effective_event_type(item) != EVENT_MINORITY_EQUITY:
+            continue
+        evidence = current_event_evidence_text(item.item)
+        if not re.search(r"주식\s*매매\s*계약|주식\s*취득\s*계약", evidence):
+            return False
+        keys = explicit_transaction_company_keys(item)
+        tokens = TITLE_TOKEN_RE.findall(evidence)
+        keys.update(canonical_company_name(token) for token in tokens)
+        keys.update(canonical_company_name(re.sub(r"(?:은|는|이|가|의|을|를)$", "", token)) for token in tokens)
+        if not any(parties.issubset(keys) and re.search(rf"{re.escape(unit)}\s*(?:사업\s*)?부문", evidence) for parties, unit in anchors):
+            return False
+    return True
 
 
 def _is_control_deal_with_stake_coverage(cluster: IssueCluster) -> bool:

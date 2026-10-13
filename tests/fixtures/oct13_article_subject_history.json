@@ -1,0 +1,132 @@
+{
+  "description": "Actual Oct 13 sent ledger projection for four recovered article identities, with the exact digest-verified receipt messages; no transport/account fields.",
+  "prior_events": {
+    "event:ownership-transfer:홈플러스": {
+      "facts": [
+        "control:business_transfer",
+        "stage:ongoing"
+      ],
+      "observed_facts": [
+        "control:business_transfer",
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-09-03T08:11:36.787596+09:00",
+      "last_seen": "2026-09-03T08:11:36.787596+09:00",
+      "observed_url_hashes": [
+        "1851c33c02c914fc318aab7d6cfd196bb0758ec037dd9d1b55727ed3b0ee5360"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "a4c2ce8419b10f275b2140207f0c35638dd30c647ff21e372a520862bbc12805"
+      ],
+      "last_sent": "2026-09-03T08:11:36.787596+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:article:7f91ee4b922b937fe68ee164": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "control:non_control"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-10-13T08:16:10.861563+09:00",
+      "last_seen": "2026-10-13T08:16:10.861563+09:00",
+      "observed_url_hashes": [
+        "16b6acb53a08b760898ae0bd59246013ea3a6825506b5341ea528234396f79ad"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "e347ba5383b978077f650423939111d60c99dd10d199739a85d8a69a96ae2eca"
+      ],
+      "last_sent": "2026-10-13T08:16:10.861563+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:산은인베": {
+      "facts": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "observed_facts": [
+        "control:control_transfer",
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-10-13T08:16:10.861563+09:00",
+      "last_seen": "2026-10-13T08:16:10.861563+09:00",
+      "observed_url_hashes": [
+        "7c94e2553f0ec5178fe0c4d936524e24aa5f7e38b431e42412842a21c973e2c4"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "60e263e01e2d54633ef25f29769533fda05f4b940cf8b322f5fbfa9da74345cc"
+      ],
+      "last_sent": "2026-10-13T08:16:10.861563+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:분리": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-10-13T08:16:10.861563+09:00",
+      "last_seen": "2026-10-13T08:16:10.861563+09:00",
+      "observed_url_hashes": [
+        "4fd54780e9de8ef47392b43c98564554a01da6c11f8234d880468360e674f20a"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "865d1931a9f22bbaee44b809618a8d9a12dc42233e3686259c1d7108d65b9e72"
+      ],
+      "last_sent": "2026-10-13T08:16:10.861563+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:governance-analysis:다만:2026-10-12": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "status:observed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-10-13T08:16:10.861563+09:00",
+      "last_seen": "2026-10-13T08:16:10.861563+09:00",
+      "observed_url_hashes": [
+        "5ed91347885b88153f31aad29653a089978592fd5bfedeb4f82bf34dfccaea7e"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "d2b48ee10102357d3dbd7915c148cedf0fcacbadb3a3249a9e03ecae98db4cc3"
+      ],
+      "last_sent": "2026-10-13T08:16:10.861563+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    }
+  },
+  "prior_receipt": {
+    "status": "delivered",
+    "channel": "telegram",
+    "sent_at": "2026-10-12T23:16:10+00:00",
+    "delivery": {
+      "messages": [
+        {
+          "text": "M&amp;A 브리핑 · 2026.10.13 08:10 기준\n\n<b>[M&amp;A·기업재편]</b>\n1. <b>삼성SDS, 우정항공 인수 계약…인천공항 거점 항공물류 강화</b>\n<a href=\"https://www.newsis.com/view/NISX20261012_0003822249\">원문 열기 ↗</a>\n- 유사 보도 28건 | <a href=\"https://www.financialpost.co.kr/news/articleView.html?idxno=279765\">추가 보도</a>\n\n2. <b>김동선, 한화M&amp;S 1285억원 공개매수…\"테크·라이프 성장 자신감\"</b>\n<a href=\"https://www.apnews.kr/news/articleView.html?idxno=3051997\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"http://www.biztribune.co.kr/news/articleView.html?idxno=360480\">추가 보도</a>\n\n3. <b>김동선 한화M&amp;S 사장, 개인 자금 1,285억원 투입해 지분 19% 공개매수</b>\n<a href=\"https://www.webeconomy.co.kr/news/articleView.html?idxno=2331775\">원문 열기 ↗</a>\n\n4. <b>한화M&amp;S 김동선 미래전략총괄 사장, 1285억 사재로 공개매수… \"책임경영 차원\" - 투어코리아</b>\n<a href=\"https://www.tournews21.com/news/articleView.html?idxno=145456\">원문 열기 ↗</a>\n\n5. <b>김동선 한화M&amp;S 사장, 1285억 규모 '공개매수' 승부수…책임경영·지배력 강화 '정조준' - 데일리환경</b>\n<a href=\"https://www.dailyt.co.kr/newsView/dlt202610120017\">원문 열기 ↗</a>\n\n6. <b>삼성SDS, 우정화물 인수로 물류 사업 강화</b>\n- 계약 체결\n<a href=\"https://www.seoulfn.com/news/articleView.html?idxno=639833\">원문 열기 ↗</a>\n\n7. <b>화일약품, 750억에 팔리는데…회장 장남이 이끌던 곳이 인수</b>\n<a href=\"http://www.fieldnews.kr/news/articleView.html?idxno=32114\">원문 열기 ↗</a>\n\n8. <b>SKT, '제타' 운영사 스캐터랩 지분 처분하나…\"확정된 것 없어\"</b>\n<a href=\"https://www.mt.co.kr/tech/2026/10/12/2026101218064494370\">원문 열기 ↗</a>\n\n9. <b>매각 난항 시지바이오, 시지메드텍 지분 확대에 담긴 셈법</b>\n<a href=\"https://www.viva100.com/article/20261012500586\">원문 열기 ↗</a>\n\n10. <b>더시에나그룹, 골프존카운티 인수 추진</b>\n<a href=\"http://www.golfin.co.kr/news/articleView.html?idxno=7981\">원문 열기 ↗</a>\n\n11. <b>[딜 인사이드] 산은인베에 경영권 매각…몸값 낮췄다 I 블루엠텍①</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=675464\">원문 열기 ↗</a>\n\n12. <b>상상인저축銀 매각 재협상 또 연기 … KBI그룹 \"내년 상반기 기대\"</b>\n- 관련 회사: 상상인저축은행\n<a href=\"https://biz.newdaily.co.kr/site/data/html/2026/10/12/2026101200321.html\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=871933\">추가 보도</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261012900286\">공시: 타법인 주식 처분</a>\n\n13. <b>한화솔루션, M&amp;A 실사 빌미로 중소기업 '베이퍼 챔버' 기술 탈취 의혹…...</b>\n<a href=\"https://www.jbnews.com/news/articleView.html?idxno=1513275\">원문 열기 ↗</a>\n\n14. <b>홈플러스 매출 부진에 분리 매각 가능성…대구 4개점 고용 향방 주목</b>\n<a href=\"https://www.idaegu.com/news/articleView.html?idxno=666206\">원문 열기 ↗</a>\n\n15. <b>[삼성바이오로직스, 폴리펩타이드 인수] UBS, 인수·피인수 양사 ...</b>\n- 무산·철회\n<a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202610121243301200106110\">원문 열기 ↗</a>\n\n16. <b>\"카카오엔터, 레이블과 갈등 수면 위…비상장 지분이 족쇄로\" [TD취재기...</b>\n<a href=\"http://www.tvdaily.co.kr/read.php3?aid=17917846201805321002\">원문 열기 ↗</a>\n\n17. <b>TROOPS, 스티브 워즈니악 설립 EFFORCE와 조건부 인수 계약</b>\n<a href=\"https://www.tokenpost.kr/news/breaking/421525\">원문 열기 ↗</a>\n\n18. <b>완미족발, 경영권 양수도 계약 체결…이상화 대표 중심의 경영 체제 전환 추진 - ㅍㅍㅅㅅ PPSS</b>\n<a href=\"https://www.ppss.kr/news/articleView.html?idxno=315131\">원문 열기 ↗</a>\n\n19. <b>트룹스, 에포스와 536억원 규모 주식교환 합병 계약</b>\n<a href=\"https://www.tokenpost.kr/news/breaking/421523\">원문 열기 ↗</a>\n\n20. <b>스카이AI, 포워드 인수 제안 거절하고 2억100만달러 공개매수 추진</b>\n<a href=\"https://www.tokenpost.kr/news/breaking/421370\">원문 열기 ↗</a>\n\n21. <b>상상인저축 매각협상 '또또또' 연기···KBI \"이견 좁히는 중\"</b>\n<a href=\"https://www.seoulfn.com/news/articleView.html?idxno=639844\">원문 열기 ↗</a>\n\n22. <b>E&amp;F PE-J&amp;M, eSIM 브랜드 '유심사' 인수 추진</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202610120815086880107694\">원문 열기 ↗</a>\n\n23. <b>이숲, 26일 온라인 스토어 매각 세미나 개최</b>\n<a href=\"https://www.mt.co.kr/industry/2026/10/12/2026101213190873229\">원문 열기 ↗</a>\n\n24. <b>[글로벌] 아마존, 10조원 들여 AI 기업 인수 추진...엔비디아 의존도 낮추나</b>\n<a href=\"https://www.techm.kr/news/articleView.html?idxno=155983\">원문 열기 ↗</a>\n\n<b>[지분투자]</b>\n1. <b>한화 3세 김동선, 머시너리 지분 19% 공개매수…24.8%로 확대</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=675412\">원문 열기 ↗</a>\n\n2. <b>지분 19% 매입 김동선, 한화M&amp;S 최대주주로… 독립경영 속도</b>\n<a href=\"https://www.asiatoday.co.kr/kn/view.php?key=20261013010003442\">원문 열기 ↗</a>\n\n3. <b>프런티어PE, 반도체 장비사 아센디아 소수지분 인수 종결</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202610121452563720103659\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>제이앤티지·데스틴파워, 코스닥 상장예비심사 통과</b>\n<a href=\"https://www.yna.co.kr/view/AKR20261012164400008?input=1195m\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://view.asiae.co.kr/article/2026101218185200476\">추가 보도</a>\n\n2. <b>[뉴스워커_KT&amp;G] 청년창업 10년간 192개 팀 배출…누적 투자유치 131억원</b>\n<a href=\"https://www.newsworker.co.kr/news/articleView.html?idxno=508115\">원문 열기 ↗</a>\n\n3. <b>씨앤엠, 코스닥 상장예비심사 승인</b>\n<a href=\"https://www.newsis.com/view/NISX20261012_0003821451\">원문 열기 ↗</a>\n- 유사 보도 4건 | <a href=\"https://www.pinpointnews.co.kr/news/articleView.html?idxno=494583\">추가 보도</a>\n\n4. <b>씨앤엠, 청구 4주 만에 코스닥 상장예비심사 통과…연내 상장 추진</b>\n<a href=\"https://www.thedailypost.kr/news/articleView.html?idxno=116155\">원문 열기 ↗</a>\n\n5. <b>세미솔루션, 코스닥 시장 상장예비심사 신청</b>\n<a href=\"https://www.junggi.co.kr/news/articleView.html?idxno=38051\">원문 열기 ↗</a>\n\n6. <b>\"소뱅, 중동 투자자들로부터 133조원 투자유치 추진\"</b>\n<a href=\"https://www.yna.co.kr/view/AKR20261012050300009?input=1195m\">원문 열기 ↗</a>\n\n7. <b>\"소프트뱅크, 중동 투자자에게 133조원 투자유치 추진\"</b>\n<a href=\"https://biz.sbs.co.kr/article_hub/20000339345?division=NAVER\">원문 열기 ↗</a>\n\n<b>[지배구조·승계·제도]</b>\n1. <b>BGF그룹, 형제 계열분리 멀어지나…차남 키운 반도체 지주사로</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=675474\">원문 열기 ↗</a>\n\n2. <b>[한화 인적분할, 갈라진 주주가치③] 사업 재편, 주주환원은 한쪽에만?</b>\n<a href=\"http://www.smarttimes.co.kr/news/articleView.html?idxno=49512\">원문 열기 ↗</a>\n",
+          "sha256": "675a141a5b2583fb4b441ff9ddc77b6838ffbf9c827855a4cce826e1e98d3103"
+        }
+      ]
+    }
+  }
+}

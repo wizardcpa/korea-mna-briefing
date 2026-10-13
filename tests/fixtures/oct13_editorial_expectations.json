@@ -1,0 +1,25 @@
+{
+  "provenance": "Independent expectations from the October 13 delivered-message diagnosis. For use with the actual October 13 collection input and October 12 delivery baseline. Same-event assertions inspect all candidates, including held cards.",
+  "groups": [
+    {"name":"hanwha-one-personal-tender","title_contains_any":["김동선"],"card_count":1,"public_section":"지배구조·상속·승계","same_event_source_urls":["3051997","2331775","145456","dlt202610120017","675412","20261013010003442"],"forbidden_transaction_parties":["테크","투입해","사재로","책임경영","보다"]},
+    {"name":"sds-one-signed-acquisition","title_contains_any":["삼성SDS"],"card_count":1,"public_section":"국내 M&A","same_event_source_urls":["NISX20261012_0003822249","639833"],"forbidden_statuses":["completed"]},
+    {"name":"troops-one-small-foreign-deal","title_contains_any":["TROOPS","트룹스"],"card_count":0,"same_event_source_urls":["421525","421523"]},
+    {"name":"sangsang-one-renegotiation","title_contains_any":["상상인"],"card_count":1,"same_event_source_urls":["2026101200321","639844"]},
+    {"name":"cnm-one-ipo-event","title_contains_any":["씨앤엠"],"card_count":1,"same_event_source_urls":["NISX20261012_0003821451","116155"],"forbidden_transaction_parties":["만에"]},
+    {"name":"fund-formation-not-startup-financing","title_contains_any":["133조","소프트뱅크","소뱅"],"card_count":0},
+    {"name":"seminar-not-a-sale","title_contains_any":["이숲","매각 세미나"],"card_count":0},
+    {"name":"cumulative-program-statistics-not-a-new-round","title_contains_any":["192개","KT&G","누적 투자유치"],"card_count":0},
+    {"name":"analyst-rating-withdrawal-not-deal-failure","title_contains_any":["UBS","폴리펩타이드"],"card_count":0},
+    {"name":"ambiguous-self-tender-not-external-ma","title_contains_any":["스카이AI"],"card_count":0},
+    {"name":"premier-current-contract-restored","title_contains_any":["삼영검사엔지니어링"],"card_count":1,"public_section":"국내 M&A","forbidden_statuses":["completed"]},
+    {"name":"baim-sale-process-restored","title_contains_any":["바임"],"card_count":1,"public_section":"국내 M&A","forbidden_transaction_parties":["인수하며","운용사들","원대에"]},
+    {"name":"no-current-deal-tech-dispute","title_contains_any":["기술 탈취","기술탈취","카카오엔터"],"card_count":0},
+    {"name":"skt-review-is-not-a-contract","title_contains_any":["스캐터랩"],"card_count":1,"forbidden_statuses":["announced","signed","completed"]},
+    {"name":"homeplus-unchanged-sale-not-resent","title_contains_any":["홈플러스"],"card_count":0,"candidate_source_urls":["666206"],"candidate_status":"unchanged","candidate_required_parties":["홈플러스"],"candidate_forbidden_facts":["status:failed","status:contract","status:completed","price:2.5조원"]},
+    {"name":"bluemtech-postfixed-target-preserved","title_contains_any":["블루엠텍"],"card_count":1,"required_transaction_parties":["블루엠텍"]},
+    {"name":"hanwha-split-analysis-subject-preserved","title_contains_any":["한화 인적분할"],"card_count":1,"public_section":"지배구조·상속·승계","forbidden_transaction_parties":["다만"]},
+    {"name":"frontier-minority-closing-preserved","title_contains_any":["프런티어PE"],"card_count":1,"public_section":"지분투자","required_transaction_parties":["아센디아"],"required_facts":["status:completed"]},
+    {"name":"cgbio-current-subsidiary-stake-increase","title_contains_any":["시지바이오"],"card_count":1,"public_section":"지분투자","required_transaction_parties":["시지바이오","시지메드텍"],"forbidden_statuses":["failed"],"forbidden_facts":["status:failed","control:control_transfer"]},
+    {"name":"no-publisher-suffix-noise","title_contains_any":["한화","완미족발"],"title_must_not_contain":["투어코리아","데일리환경","ㅍㅍㅅㅅ PPSS"]}
+  ]
+}

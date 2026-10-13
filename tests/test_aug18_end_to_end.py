@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import json
 import tempfile
 import unittest
@@ -38,7 +39,7 @@ class August18EndToEndTest(unittest.TestCase):
     ) -> ClassifiedItem:
         item = NewsItem(
             title=title,
-            url=f"https://example.com/aug18-e2e-{key}",
+            url=f"https://{source}/aug18-e2e-{key}",
             source=source,
             published_at=AS_OF - timedelta(minutes=30),
             raw_snippet=snippet,
@@ -159,6 +160,13 @@ class August18EndToEndTest(unittest.TestCase):
                 },
             ),
         ]
+        # The later local-currency report is the intended representative.
+        stripe_krw = next(item for item in candidates if item.item.metadata.get("fixture_key") == "stripe-krw")
+        stripe_krw.item.published_at += timedelta(minutes=1)
+        alibaba_support = copy.deepcopy(next(item for item in candidates if item.item.metadata.get("fixture_key") == "alibaba-games"))
+        alibaba_support.item.url = "https://second-publisher.test/alibaba-games"
+        alibaba_support.item.source = "second-publisher.test"
+        candidates.append(alibaba_support)
         relevant = [
             item for item in candidates if is_relevant(item.item, item)
         ]
@@ -272,7 +280,7 @@ class August18EndToEndTest(unittest.TestCase):
         rendered = render_telegram(briefing)
 
         self.assertNotIn("<b>[오늘의 하이라이트]</b>", rendered)
-        core, details = rendered.split("<b>[M&amp;A·기업재편]</b>", 1)
+        core, details = rendered.split("<b>[국내 M&amp;A]</b>", 1)
         self.assertIn("현대로템", details)
         self.assertNotIn("스트라이프", core)
         self.assertNotIn("<b>[해외 주요 딜]</b>", rendered)

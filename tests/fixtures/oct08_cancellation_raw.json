@@ -1,0 +1,761 @@
+{
+  "provenance": "Actual October 8 archived collection query observations for the Homeplus cancelled-equity event.",
+  "items": [
+    {
+      "title": "MBK, 홈플러스 지분 240만주 전량 무상소각[시그널]",
+      "url": "https://www.sedaily.com/article/20099184?ref=naver",
+      "source": "sedaily.com",
+      "published_at": "2026-10-07T17:32:00+09:00",
+      "raw_snippet": "기존 대주주의 지분과 경영권이 사라지면서 향후 인수합병(M&A)시 매수자 부담이 덜어질 것으로 전망된다. 7일 서울회생법원 및 투자은행(IB) 업계에 따르면 MBK 측 특수목적법인(SPC)이 보유해온 홈플러스 보통주 약...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "M&A 인수 합병",
+        "naver_link": "https://n.news.naver.com/mnews/article/011/0004669116?sid=101",
+        "query_provenance": [
+          "M&A 인수 합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 2조5000억원 어치 전량 소각…새 주인 찾기 본격화",
+      "url": "http://www.issuenbiz.com/news/articleView.html?idxno=80416",
+      "source": "issuenbiz.com",
+      "published_at": "2026-10-07T15:52:00+09:00",
+      "raw_snippet": "이에 따라 홈플러스의 새 주인 찾기를 위한 인가 전 인수·합병(M&A) 작업이 본격화될 전망이다. 7일 서울회생법원과 투자은행(IB)·유통업계에 따르면 MBK 측 특수목적법인(SPC)이 보유한 홈플러스 보통주 약 240만주는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "M&A 인수 합병",
+        "naver_link": "http://www.issuenbiz.com/news/articleView.html?idxno=80416",
+        "query_provenance": [
+          "M&A 인수 합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "2.5조 지분 사라진 홈플러스...새 주인 찾기는?",
+      "url": "https://hbnpress.com/news/view/1065587580996005",
+      "source": "hbnpress.com",
+      "published_at": "2026-10-07T14:06:00+09:00",
+      "raw_snippet": "M&A가 성사되면 변경 회생계획을 통해 영업양수도 대금을 회생채권 변제에 활용할 방침이다. 메리츠증권·메리츠화재·메리츠캐피탈이 마련한 2000억원 규모 긴급운영자금(DIP) 금융은 선순위 담보대출과 별도다. 해당...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "영업양수도",
+        "naver_link": "https://hbnpress.com/news/view/1065587580996005",
+        "query_provenance": [
+          "영업양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 240만주 전량 무상소각[시그널]",
+      "url": "https://www.sedaily.com/article/20099184?ref=naver",
+      "source": "sedaily.com",
+      "published_at": "2026-10-07T17:32:00+09:00",
+      "raw_snippet": "홈플러스는 현재 매각 주관사인 삼일회계법인을 통해 국내외 인수 후보군에 투자안내서를 발송한 상태다. 조건이 맞는 인수 제안이 접수되면 개별 협상에 나설 것으로 예상된다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/011/0004669116?sid=101",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 2조5000억원 어치 전량 소각…새 주인 찾기 본격화",
+      "url": "http://www.issuenbiz.com/news/articleView.html?idxno=80416",
+      "source": "issuenbiz.com",
+      "published_at": "2026-10-07T15:52:00+09:00",
+      "raw_snippet": "홈플러스와 매각 주관사인 삼일회계법인은 국내외 전략적·재무적 투자자를 대상으로 투자안내서를 배포하며 인수 후보를 물색하고 있다. 다만 지분 소각이 MBK 측의 모든 재무적 책임까지 없애는 것은 아니다. MBK와...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "http://www.issuenbiz.com/news/articleView.html?idxno=80416",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 2조5000억원 어치 전량 소각…매각 본격화",
+      "url": "https://www.abcn.kr/news/articleView.html?idxno=92803",
+      "source": "abcn.kr",
+      "published_at": "2026-10-07T15:10:00+09:00",
+      "raw_snippet": "한편 홈플러스와 매각 주관사인 삼일회계법인은 국내외 전략적·재무적 투자자들에게 투자안내서를 배포하며 인수 후보 물색에 나섰다. 기존 대주주 지분이 소멸하면서 인수자의 부담은 줄었지만, 매출 회복과 상품...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://www.abcn.kr/news/articleView.html?idxno=92803",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 희망퇴직 실시···MBK 지분도 전량 소각",
+      "url": "https://www.seoulfn.com/news/articleView.html?idxno=639543",
+      "source": "seoulfn.com",
+      "published_at": "2026-10-07T14:27:00+09:00",
+      "raw_snippet": "홈플러스와 매각 주관사 삼일회계법인은 국내외 전략적 투자자(SI)와 재무적 투자자(FI) 등을 대상으로 투자안내서(티저레터)를 전달하며 새 주인 찾기에 나선 상태다. 다만 기대했던 수준의 매출 회복이 아직 이뤄지지...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://www.seoulfn.com/news/articleView.html?idxno=639543",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 240만주 전량 무상소각[시그널]",
+      "url": "https://www.sedaily.com/article/20099184?ref=naver",
+      "source": "sedaily.com",
+      "published_at": "2026-10-07T17:32:00+09:00",
+      "raw_snippet": "기존 대주주의 지분과 경영권이 사라지면서 향후 인수합병(M&A)시 매수자 부담이 덜어질 것으로 전망된다.... 홈플러스 매각이 난항을 겪고 있는 가운데 지분 구조가 단순화되면서 원매자를 찾는데 긍정적인 효과가...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/011/0004669116?sid=101",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 2조5000억원 어치 전량 소각…새 주인 찾기 본격화",
+      "url": "http://www.issuenbiz.com/news/articleView.html?idxno=80416",
+      "source": "issuenbiz.com",
+      "published_at": "2026-10-07T15:52:00+09:00",
+      "raw_snippet": "지분과 경영권이 모두 소멸했다. 이에 따라 홈플러스의 새 주인 찾기를 위한 인가 전 인수·합병(M&A) 작업이... 홈플러스와 매각 주관사인 삼일회계법인은 국내외 전략적·재무적 투자자를 대상으로 투자안내서를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "http://www.issuenbiz.com/news/articleView.html?idxno=80416",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 240만주 전량 무상소각[시그널]",
+      "url": "https://www.sedaily.com/article/20099184?ref=naver",
+      "source": "sedaily.com",
+      "published_at": "2026-10-07T17:32:00+09:00",
+      "raw_snippet": "MBK파트너스가 보유하고 있는 홈플러스 보통주 약 240만 주를 전량 무상소각했다. 기존 대주주의 지분과... 홈플러스 매각이 난항을 겪고 있는 가운데 지분 구조가 단순화되면서 원매자를 찾는데 긍정적인 효과가...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/011/0004669116?sid=101",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 2조5000억원 어치 전량 소각…새 주인 찾기 본격화",
+      "url": "http://www.issuenbiz.com/news/articleView.html?idxno=80416",
+      "source": "issuenbiz.com",
+      "published_at": "2026-10-07T15:52:00+09:00",
+      "raw_snippet": "홈플러스 영등포점/사진=홈플러스 제공 홈플러스 대주주였던 MBK파트너스가 보유 지분을 전량... 별도의 지분 인수 조건을 협상할 필요가 없게 됐다. 홈플러스와 매각 주관사인 삼일회계법인은 국내외 전략적·재무적...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "http://www.issuenbiz.com/news/articleView.html?idxno=80416",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 2조5000억원 어치 전량 소각…매각 본격화",
+      "url": "https://www.abcn.kr/news/articleView.html?idxno=92803",
+      "source": "abcn.kr",
+      "published_at": "2026-10-07T15:10:00+09:00",
+      "raw_snippet": "주식을 전량 무상소각했다. 법원의 회생계획 인가에 따라 기존 대주주 지분이 완전히 사라지면서... 홈플러스는 매각에 앞서 대규모 점포·인력 구조조정도 진행했다. 회생절차에 들어간 이후 대형마트 126개를 67개 핵심...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://www.abcn.kr/news/articleView.html?idxno=92803",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 희망퇴직 실시···MBK 지분도 전량 소각",
+      "url": "https://www.seoulfn.com/news/articleView.html?idxno=639543",
+      "source": "seoulfn.com",
+      "published_at": "2026-10-07T14:27:00+09:00",
+      "raw_snippet": "MBK가 특수목적법인(SPC)을 통해 보유했던 홈플러스 보통주 약 240만주는 지난달 14일 전량 무상소각됐다.... 지분 정리가 마무리되면서 매각을 위한 걸림돌도 일부 해소됐다는 평가가 나온다. 기존 주주와 관련한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://www.seoulfn.com/news/articleView.html?idxno=639543",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "2.5조 지분 사라진 홈플러스...새 주인 찾기는?",
+      "url": "https://hbnpress.com/news/view/1065587580996005",
+      "source": "hbnpress.com",
+      "published_at": "2026-10-07T14:06:00+09:00",
+      "raw_snippet": "MBK파트너스가 홈플러스 보통주를 전량 무상소각하면서 향후 매각 과정에 어떤 영향을 미칠지 주목된다. 홈플러스가 새 주인 찾기에 나선 가운데 지분 소각이 실제 M&A 속도로 이어질지는 채권 변제와 영업 정상화...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://hbnpress.com/news/view/1065587580996005",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "'2.5조 규모 주식' 전량 소각한 MBK…홈플러스 매각 속도",
+      "url": "https://www.hankyung.com/article/202610077808g",
+      "source": "hankyung.com",
+      "published_at": "2026-10-07T11:54:00+09:00",
+      "raw_snippet": "MBK 측은 사재 출연, 현금 지원, 지급보증 등을 합쳐 총 6000억원 규모의 재무적 부담을 지고 폐점 점포 자산 매각 등 회생계획 이행에 참여하고 있다. 자본시장에서는 대주주 지분 전량 소각으로 홈플러스의 원매자...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/015/0005339992?sid=101",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 2조5000억원 어치 전량 소각…매각 본격화",
+      "url": "https://www.abcn.kr/news/articleView.html?idxno=92803",
+      "source": "abcn.kr",
+      "published_at": "2026-10-07T15:10:00+09:00",
+      "raw_snippet": "ABC뉴스=김성용 기자 / 홈플러스 대주주인 사모펀드 운용사 MBK파트너스가 2조5000억원 규모의 보유 주식을... 이에 따라 MBK는 홈플러스 인수에 투입한 2조5000억원 상당의 보통주 지분과 주주로서의 권리를 모두 잃었다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사모펀드 인수",
+        "naver_link": "https://www.abcn.kr/news/articleView.html?idxno=92803",
+        "query_provenance": [
+          "사모펀드 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "'2.5조 규모 주식' 전량 소각한 MBK…홈플러스 매각 속도",
+      "url": "https://www.hankyung.com/article/202610077808g",
+      "source": "hankyung.com",
+      "published_at": "2026-10-07T11:54:00+09:00",
+      "raw_snippet": "사모펀드 운용사 MBK파트너스가 보유 중이던 2조5000억원 규모의 홈플러스 보통주 전량을 무상소각했다. 법원 인가를 받은 회생계획안 이행 조치로, 기존 대주주 지분이 완전히 소멸되면서 진행 중인 홈플러스 인수합병...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사모펀드 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/015/0005339992?sid=101",
+        "query_provenance": [
+          "사모펀드 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 2조5000억원 어치 전량 소각…매각 본격화",
+      "url": "https://www.abcn.kr/news/articleView.html?idxno=92803",
+      "source": "abcn.kr",
+      "published_at": "2026-10-07T15:10:00+09:00",
+      "raw_snippet": "인수에 투입한 2조5000억원 상당의 보통주 지분과 주주로서의 권리를 모두 잃었다. 무상소각은 별도의 보상 없이 기존 주식을 없애는 절차로, 기업회생 과정에서 기존 주주의 책임을 반영하고 새로운 투자자를 유치하기...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "투자유치 인수",
+        "naver_link": "https://www.abcn.kr/news/articleView.html?idxno=92803",
+        "query_provenance": [
+          "투자유치 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 2조5000억원 어치 전량 소각…새 주인 찾기 본격화",
+      "url": "http://www.issuenbiz.com/news/articleView.html?idxno=80416",
+      "source": "issuenbiz.com",
+      "published_at": "2026-10-07T15:52:00+09:00",
+      "raw_snippet": "홈플러스와 매각 주관사인 삼일회계법인은 국내외 전략적·재무적 투자자를 대상으로 투자안내서를 배포하며 인수 후보를 물색하고 있다. 다만 지분 소각이 MBK 측의 모든 재무적 책임까지 없애는 것은 아니다. MBK와...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "http://www.issuenbiz.com/news/articleView.html?idxno=80416",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 2조5000억원 어치 전량 소각…매각 본격화",
+      "url": "https://www.abcn.kr/news/articleView.html?idxno=92803",
+      "source": "abcn.kr",
+      "published_at": "2026-10-07T15:10:00+09:00",
+      "raw_snippet": "한편 홈플러스와 매각 주관사인 삼일회계법인은 국내외 전략적·재무적 투자자들에게 투자안내서를 배포하며 인수 후보 물색에 나섰다. 기존 대주주 지분이 소멸하면서 인수자의 부담은 줄었지만, 매출 회복과 상품...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://www.abcn.kr/news/articleView.html?idxno=92803",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 희망퇴직 실시···MBK 지분도 전량 소각",
+      "url": "https://www.seoulfn.com/news/articleView.html?idxno=639543",
+      "source": "seoulfn.com",
+      "published_at": "2026-10-07T14:27:00+09:00",
+      "raw_snippet": "기존 주주와 관련한 권리관계가 정리된 만큼 새 투자자는 기존 지분을 인수하는 데 자금을 투입하기보다 신규 자금과 사업 정상화에 집중할 수 있게 됐다. 홈플러스와 매각 주관사 삼일회계법인은 국내외 전략적 투자...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://www.seoulfn.com/news/articleView.html?idxno=639543",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "2.5조 지분 사라진 홈플러스...새 주인 찾기는?",
+      "url": "https://hbnpress.com/news/view/1065587580996005",
+      "source": "hbnpress.com",
+      "published_at": "2026-10-07T14:06:00+09:00",
+      "raw_snippet": "보통주 전량 소각으로 MBK가 보유했던 지분과 해당 주주 권리도 소멸했다. 이번 소각은 홈플러스가 새 주인을 찾고 있는 시점에 이뤄졌다. 홈플러스는 현재 국내외 전략적투자자(SI)와 재무적투자자(FI) 등을 대상으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://hbnpress.com/news/view/1065587580996005",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 240만주 전량 무상소각[시그널]",
+      "url": "https://www.sedaily.com/article/20099184?ref=naver",
+      "source": "sedaily.com",
+      "published_at": "2026-10-07T17:32:00+09:00",
+      "raw_snippet": "홈플러스는 현재 매각 주관사인 삼일회계법인을 통해 국내외 인수 후보군에 투자안내서를 발송한 상태다. 조건이 맞는 인수 제안이 접수되면 개별 협상에 나설 것으로 예상된다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://n.news.naver.com/mnews/article/011/0004669116?sid=101",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 2조5000억원 어치 전량 소각…새 주인 찾기 본격화",
+      "url": "http://www.issuenbiz.com/news/articleView.html?idxno=80416",
+      "source": "issuenbiz.com",
+      "published_at": "2026-10-07T15:52:00+09:00",
+      "raw_snippet": "홈플러스와 매각 주관사인 삼일회계법인은 국내외 전략적·재무적 투자자를 대상으로 투자안내서를 배포하며 인수 후보를 물색하고 있다. 다만 지분 소각이 MBK 측의 모든 재무적 책임까지 없애는 것은 아니다. MBK와...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "http://www.issuenbiz.com/news/articleView.html?idxno=80416",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 2조5000억원 어치 전량 소각…매각 본격화",
+      "url": "https://www.abcn.kr/news/articleView.html?idxno=92803",
+      "source": "abcn.kr",
+      "published_at": "2026-10-07T15:10:00+09:00",
+      "raw_snippet": "한편 홈플러스와 매각 주관사인 삼일회계법인은 국내외 전략적·재무적 투자자들에게 투자안내서를 배포하며 인수 후보 물색에 나섰다. 기존 대주주 지분이 소멸하면서 인수자의 부담은 줄었지만, 매출 회복과 상품...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://www.abcn.kr/news/articleView.html?idxno=92803",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 희망퇴직 실시···MBK 지분도 전량 소각",
+      "url": "https://www.seoulfn.com/news/articleView.html?idxno=639543",
+      "source": "seoulfn.com",
+      "published_at": "2026-10-07T14:27:00+09:00",
+      "raw_snippet": "홈플러스와 매각 주관사 삼일회계법인은 국내외 전략적 투자자(SI)와 재무적 투자자(FI) 등을 대상으로 투자안내서(티저레터)를 전달하며 새 주인 찾기에 나선 상태다. 다만 기대했던 수준의 매출 회복이 아직 이뤄지지...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://www.seoulfn.com/news/articleView.html?idxno=639543",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 희망퇴직 실시···MBK 지분도 전량 소각",
+      "url": "https://www.seoulfn.com/news/articleView.html?idxno=639543",
+      "source": "seoulfn.com",
+      "published_at": "2026-10-07T14:27:00+09:00",
+      "raw_snippet": "자체가 중단될 가능성도 있다. 이번 희망퇴직은 점포 감소로 커진 비용 부담을 낮추기 위한 조치로... 지분 정리가 마무리되면서 매각을 위한 걸림돌도 일부 해소됐다는 평가가 나온다. 기존 주주와 관련한 권리관계가...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 중단",
+        "naver_link": "https://www.seoulfn.com/news/articleView.html?idxno=639543",
+        "query_provenance": [
+          "매각 중단"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "2.5조 지분 사라진 홈플러스...새 주인 찾기는?",
+      "url": "https://hbnpress.com/news/view/1065587580996005",
+      "source": "hbnpress.com",
+      "published_at": "2026-10-07T14:06:00+09:00",
+      "raw_snippet": "M&A가 성사되면 변경 회생계획을 통해 영업양수도 대금을 회생채권 변제에 활용할 방침이다. 메리츠증권·메리츠화재·메리츠캐피탈이 마련한 2000억원 규모 긴급운영자금(DIP) 금융은 선순위 담보대출과 별도다. 해당...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "영업양수도",
+        "naver_link": "https://hbnpress.com/news/view/1065587580996005",
+        "query_provenance": [
+          "영업양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 240만주 전량 무상소각[시그널]",
+      "url": "https://www.sedaily.com/article/20099184?ref=naver",
+      "source": "sedaily.com",
+      "published_at": "2026-10-07T17:32:00+09:00",
+      "raw_snippet": "MBK파트너스가 보유하고 있는 홈플러스 보통주 약 240만 주를 전량 무상소각했다. 기존 대주주의 지분과 경영권이 사라지면서 향후 인수합병(M&A)시 매수자 부담이 덜어질 것으로 전망된다. 7일 서울회생법원 및...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/011/0004669116?sid=101",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 2조5000억원 어치 전량 소각…새 주인 찾기 본격화",
+      "url": "http://www.issuenbiz.com/news/articleView.html?idxno=80416",
+      "source": "issuenbiz.com",
+      "published_at": "2026-10-07T15:52:00+09:00",
+      "raw_snippet": "홈플러스 영등포점/사진=홈플러스 제공 홈플러스 대주주였던 MBK파트너스가 보유 지분을 전량 무상소각하면서 기존 대주주의 지분과 경영권이 모두 소멸했다. 이에 따라 홈플러스의 새 주인 찾기를 위한 인가 전 인수...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "http://www.issuenbiz.com/news/articleView.html?idxno=80416",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 2조5000억원 어치 전량 소각…매각 본격화",
+      "url": "https://www.abcn.kr/news/articleView.html?idxno=92803",
+      "source": "abcn.kr",
+      "published_at": "2026-10-07T15:10:00+09:00",
+      "raw_snippet": "14일 전량 무상소각됐다. 서울회생법원이 지난달 2일 홈플러스 회생계획안을 최종 인가한 데 따른 조치다. 이에 따라 MBK는 홈플러스 인수에 투입한 2조5000억원 상당의 보통주 지분과 주주로서의 권리를 모두 잃었다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://www.abcn.kr/news/articleView.html?idxno=92803",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 희망퇴직 실시···MBK 지분도 전량 소각",
+      "url": "https://www.seoulfn.com/news/articleView.html?idxno=639543",
+      "source": "seoulfn.com",
+      "published_at": "2026-10-07T14:27:00+09:00",
+      "raw_snippet": "MBK가 특수목적법인(SPC)을 통해 보유했던 홈플러스 보통주 약 240만주는 지난달 14일 전량 무상소각됐다.... 기존 주주와 관련한 권리관계가 정리된 만큼 새 투자자는 기존 지분을 인수하는 데 자금을 투입하기보다 신규...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://www.seoulfn.com/news/articleView.html?idxno=639543",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "2.5조 지분 사라진 홈플러스...새 주인 찾기는?",
+      "url": "https://hbnpress.com/news/view/1065587580996005",
+      "source": "hbnpress.com",
+      "published_at": "2026-10-07T14:06:00+09:00",
+      "raw_snippet": "보통주 전량 소각으로 MBK가 보유했던 지분과 해당 주주 권리도 소멸했다. 이번 소각은 홈플러스가 새... 홈플러스는 현재 국내외 전략적투자자(SI)와 재무적투자자(FI) 등을 대상으로 투자안내서를 배포하며 인수...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://hbnpress.com/news/view/1065587580996005",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'2.5조 규모 주식' 전량 소각한 MBK…홈플러스 매각 속도",
+      "url": "https://www.hankyung.com/article/202610077808g",
+      "source": "hankyung.com",
+      "published_at": "2026-10-07T11:54:00+09:00",
+      "raw_snippet": "보통주 전량을 무상소각했다. 법원 인가를 받은 회생계획안 이행 조치로, 기존 대주주 지분이 완전히 소멸되면서 진행 중인 홈플러스 인수합병(M&A) 작업도 한층 속도를 낼 전망이다. 7일 업계에 따르면 MBK파트너스가...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/015/0005339992?sid=101",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "MBK파트너스, 홈플러스 보통주 전량 무상소각…새 주인 찾나",
+      "url": "http://www.iminju.net/news/articleView.html?idxno=170479",
+      "source": "iminju.net",
+      "published_at": "2026-10-07T11:14:00+09:00",
+      "raw_snippet": "민주신문=변현경 기자｜MBK파트너스가 약 2조5000억 원 규모의 홈플러스 보통주 전량을 무상 소각했다. 기존 대주주의 지분이 사라지면서 홈플러스는 새로운 인수자를 찾기 위한 구조 정비에 속도를 낼 전망이다. 7일...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "http://www.iminju.net/news/articleView.html?idxno=170479",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 240만주 전량 무상소각[시그널]",
+      "url": "https://www.sedaily.com/article/20099184?ref=naver",
+      "source": "sedaily.com",
+      "published_at": "2026-10-07T17:32:00+09:00",
+      "raw_snippet": "MBK파트너스가 보유하고 있는 홈플러스 보통주 약 240만 주를 전량 무상소각했다. 기존 대주주의 지분과... 홈플러스 매각이 난항을 겪고 있는 가운데 지분 구조가 단순화되면서 원매자를 찾는데 긍정적인 효과가...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/011/0004669116?sid=101",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 2조5000억원 어치 전량 소각…새 주인 찾기 본격화",
+      "url": "http://www.issuenbiz.com/news/articleView.html?idxno=80416",
+      "source": "issuenbiz.com",
+      "published_at": "2026-10-07T15:52:00+09:00",
+      "raw_snippet": "홈플러스 영등포점/사진=홈플러스 제공 홈플러스 대주주였던 MBK파트너스가 보유 지분을 전량... 별도의 지분 인수 조건을 협상할 필요가 없게 됐다. 홈플러스와 매각 주관사인 삼일회계법인은 국내외 전략적·재무적...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "http://www.issuenbiz.com/news/articleView.html?idxno=80416",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 홈플러스 지분 2조5000억원 어치 전량 소각…매각 본격화",
+      "url": "https://www.abcn.kr/news/articleView.html?idxno=92803",
+      "source": "abcn.kr",
+      "published_at": "2026-10-07T15:10:00+09:00",
+      "raw_snippet": "주식을 전량 무상소각했다. 법원의 회생계획 인가에 따라 기존 대주주 지분이 완전히 사라지면서... 홈플러스는 매각에 앞서 대규모 점포·인력 구조조정도 진행했다. 회생절차에 들어간 이후 대형마트 126개를 67개 핵심...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://www.abcn.kr/news/articleView.html?idxno=92803",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스, 희망퇴직 실시···MBK 지분도 전량 소각",
+      "url": "https://www.seoulfn.com/news/articleView.html?idxno=639543",
+      "source": "seoulfn.com",
+      "published_at": "2026-10-07T14:27:00+09:00",
+      "raw_snippet": "MBK가 특수목적법인(SPC)을 통해 보유했던 홈플러스 보통주 약 240만주는 지난달 14일 전량 무상소각됐다.... 지분 정리가 마무리되면서 매각을 위한 걸림돌도 일부 해소됐다는 평가가 나온다. 기존 주주와 관련한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://www.seoulfn.com/news/articleView.html?idxno=639543",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "2.5조 지분 사라진 홈플러스...새 주인 찾기는?",
+      "url": "https://hbnpress.com/news/view/1065587580996005",
+      "source": "hbnpress.com",
+      "published_at": "2026-10-07T14:06:00+09:00",
+      "raw_snippet": "MBK파트너스가 홈플러스 보통주를 전량 무상소각하면서 향후 매각 과정에 어떤 영향을 미칠지 주목된다. 홈플러스가 새 주인 찾기에 나선 가운데 지분 소각이 실제 M&A 속도로 이어질지는 채권 변제와 영업 정상화...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://hbnpress.com/news/view/1065587580996005",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'2.5조 규모 주식' 전량 소각한 MBK…홈플러스 매각 속도",
+      "url": "https://www.hankyung.com/article/202610077808g",
+      "source": "hankyung.com",
+      "published_at": "2026-10-07T11:54:00+09:00",
+      "raw_snippet": "MBK 측은 사재 출연, 현금 지원, 지급보증 등을 합쳐 총 6000억원 규모의 재무적 부담을 지고 폐점 점포 자산 매각 등 회생계획 이행에 참여하고 있다. 자본시장에서는 대주주 지분 전량 소각으로 홈플러스의 원매자...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/015/0005339992?sid=101",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "'2.5조 규모 주식' 전량 소각한 MBK…홈플러스 매각 속도",
+      "url": "https://www.hankyung.com/article/202610077808g",
+      "source": "hankyung.com",
+      "published_at": "2026-10-07T11:54:00+09:00",
+      "raw_snippet": "인수합병(M&A) 작업도 한층 속도를 낼 전망이다. 7일 업계에 따르면 MBK파트너스가 특수목적법인(SPC)을 통해... 국내외 전략적 투자자(SI)와 재무적 투자자(FI) 등 복수의 원매자가 인수를 검토 중인 것으로 전해졌다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "합병 검토",
+        "naver_link": "https://n.news.naver.com/mnews/article/015/0005339992?sid=101",
+        "query_provenance": [
+          "합병 검토"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    }
+  ]
+}

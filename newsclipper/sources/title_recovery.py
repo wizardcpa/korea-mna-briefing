@@ -8,6 +8,7 @@ import time
 import urllib.parse
 import urllib.request
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from typing import Any
 
@@ -33,6 +34,7 @@ def recover_article_titles(
     total_budget_seconds: float = 40.0,
     max_response_bytes: int = 524288,
     priority_urls: set[str] | None = None,
+    max_workers: int = 4,
 ) -> dict[str, Any]:
     """Restore truncated titles only from matching, publicly observed text.
 
@@ -90,42 +92,69 @@ def recover_article_titles(
     stats["priority_articles"] = sum(key in priority_keys for key, _ in pending)
     failures: Counter[str] = Counter()
     deadline = started + max(0.0, total_budget_seconds)
+    fetch_queue: list[tuple[str, list[NewsItem]]] = []
     for key, members in pending:
         if not allow_network:
             stats["network_disabled"] += 1
             continue
-        if stats["requests"] >= max(0, max_fetches) or time.monotonic() >= deadline:
+        if len(fetch_queue) >= max(0, max_fetches) or time.monotonic() >= deadline:
             stats["budget_skipped"] += 1
             continue
         url = members[0].url
         if not _is_public_article_url(url):
             stats["unsafe_url_skipped"] += 1
             continue
-        stats["requests"] += 1
+        fetch_queue.append((key, members))
+
+    # A slow publisher must not consume the entire shared budget before the
+    # other selected candidates get a chance. Submit bounded batches in the
+    # existing priority order, and apply results on this thread deterministically.
+    def fetch_one(key: str, members: list[NewsItem]) -> tuple:
+        if time.monotonic() >= deadline:
+            return ("budget_skipped", None)
         try:
             markup, final_url, byte_count = _fetch_page(
-                url, timeout=min(timeout_seconds, max(0.001, deadline - time.monotonic())),
+                members[0].url, timeout=min(timeout_seconds, max(0.001, deadline - time.monotonic())),
                 deadline=deadline, max_bytes=max(1, max_response_bytes),
             )
-            stats["bytes_read"] += byte_count
             candidates = _page_titles(markup, final_url, key)
         except Exception as error:
-            # These are optional public-page reads. A failed restoration must
-            # never discard an otherwise usable collected article.
-            stats["fetch_failures"] += 1
-            failures[type(error).__name__] += 1
-            continue
-        recovered = False
-        for item in members:
-            for source_field, title in candidates:
-                if _is_completion(item.title, title):
-                    _apply_recovery(item, title, "publisher_page", source_field, final_url)
-                    stats["publisher_recovered_items"] += 1
-                    stats["recovered_items"] += 1
-                    recovered = True
-                    break
-        if not recovered:
-            stats["no_acceptable_title"] += 1
+            return ("fetch_failure", type(error).__name__)
+        return ("fetched", (candidates, final_url, byte_count))
+
+    stats["article_outcomes"] = []
+    workers = max(1, min(4, max_workers))
+    with ThreadPoolExecutor(max_workers=workers) as executor:
+        for start in range(0, len(fetch_queue), workers):
+            batch = fetch_queue[start:start + workers]
+            futures = [executor.submit(fetch_one, key, members) for key, members in batch]
+            for (key, members), future in zip(batch, futures):
+                outcome, result = future.result()
+                audit = {"url": members[0].url, "priority": key in priority_keys, "status": outcome}
+                stats["article_outcomes"].append(audit)
+                if outcome == "budget_skipped":
+                    stats["budget_skipped"] += 1
+                    continue
+                stats["requests"] += 1
+                if outcome == "fetch_failure":
+                    stats["fetch_failures"] += 1
+                    failures[result] += 1
+                    audit["error_type"] = result
+                    continue
+                candidates, final_url, byte_count = result
+                stats["bytes_read"] += byte_count
+                recovered = False
+                for item in members:
+                    for source_field, title in candidates:
+                        if _is_completion(item.title, title):
+                            _apply_recovery(item, title, "publisher_page", source_field, final_url)
+                            stats["publisher_recovered_items"] += 1
+                            stats["recovered_items"] += 1
+                            recovered = True
+                            break
+                audit["status"] = "recovered" if recovered else "no_acceptable_title"
+                if not recovered:
+                    stats["no_acceptable_title"] += 1
     if stats["fetch_failures"] or stats["budget_skipped"]:
         stats["status"] = "partial"
     stats["failure_types"] = dict(sorted(failures.items()))

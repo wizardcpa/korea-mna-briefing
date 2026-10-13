@@ -10,7 +10,8 @@ from newsclipper.issues import IssueCluster
 from newsclipper.models import Briefing
 from newsclipper.quality_gate import run_pre_send_quality_gate
 from newsclipper.renderers import (
-    TELEGRAM_MA_SECTION,
+    TELEGRAM_MA_DOMESTIC_SECTION,
+    TELEGRAM_MA_GLOBAL_SECTION,
     filter_telegram_delivery_clusters,
     public_cluster_section,
     render_json,
@@ -28,7 +29,7 @@ class September16PublicationPrimaryTest(unittest.TestCase):
         event_id = history_event_id(cluster)
         result = run_pre_send_quality_gate([cluster], selected_event_ids=[event_id])
         self.assertEqual(result.public_event_ids, [event_id])
-        self.assertEqual(public_cluster_section(cluster), TELEGRAM_MA_SECTION)
+        self.assertEqual(public_cluster_section(cluster), TELEGRAM_MA_DOMESTIC_SECTION)
 
         briefing = Briefing(
             datetime.fromisoformat("2026-09-16T08:10:00+09:00"),
@@ -37,12 +38,12 @@ class September16PublicationPrimaryTest(unittest.TestCase):
         telegram = render_telegram(briefing)
         payload = json.loads(render_json(briefing))
         source = next(item for item in cluster.items if item.item.url == "https://dealsite.co.kr/articles/169084")
-        self.assertIn(f"<b>[{html.escape(TELEGRAM_MA_SECTION)}]</b>", telegram)
+        self.assertIn(f"<b>[{html.escape(TELEGRAM_MA_DOMESTIC_SECTION)}]</b>", telegram)
         self.assertIn(f"<b>{html.escape(source.item.title)}</b>", telegram)
         self.assertIn(f'<a href="{source.item.url}">원문 열기 ↗</a>', telegram)
         self.assertNotIn("[확인 필요]", telegram)
         card = payload["delivery_cards"][0]
-        self.assertEqual(card["public_section"], TELEGRAM_MA_SECTION)
+        self.assertEqual(card["public_section"], TELEGRAM_MA_DOMESTIC_SECTION)
         self.assertEqual(card["event_type"], EVENT_MNA)
         articles = {row["article_id"]: row for row in payload["articles"]}
         displayed_source = articles[card["representative_article_id"]]
@@ -72,7 +73,7 @@ class September16PublicationPrimaryTest(unittest.TestCase):
         )
         self.assertEqual(len(selected), 40)
         self.assertEqual(selected[0], event_id)
-        self.assertEqual(diagnostics["selected_by_section"][TELEGRAM_MA_SECTION], 1)
+        self.assertEqual(diagnostics["selected_by_section"][TELEGRAM_MA_DOMESTIC_SECTION], 1)
         self.assertEqual(diagnostics["exclusion_reason_counts"], {"total_cap": 1})
 
     def test_reviewed_source_cannot_bypass_foreign_transaction_amount_eligibility(self):
@@ -83,7 +84,7 @@ class September16PublicationPrimaryTest(unittest.TestCase):
         for item in (transaction, source):
             item.item.metadata["_publication_primary_url"] = source.item.url
         cluster = IssueCluster("foreign-source-review", transaction, [transaction, source])
-        self.assertEqual(public_cluster_section(cluster), TELEGRAM_MA_SECTION)
+        self.assertEqual(public_cluster_section(cluster), TELEGRAM_MA_GLOBAL_SECTION)
         self.assertEqual(filter_telegram_delivery_clusters([cluster]), [])
 
 

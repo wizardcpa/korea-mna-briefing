@@ -1,0 +1,247 @@
+{
+  "provenance": {
+    "type": "verified_receipt_headline_projection_not_collector_replay",
+    "prior_source_sha": "f986a85a478fb0aa6c0e0d9dc6430e4458f23b07",
+    "prior_receipt": ".delivery-receipts/2026-10-07/37544085895.json",
+    "current_receipt": ".delivery-receipts/2026-10-08/37699714990.json",
+    "limitation": "Only actually delivered title and primary URL are projected. Missing collector snippets, metadata, and publication times are not reconstructed."
+  },
+  "as_of": "2026-10-08T08:10:00+09:00",
+  "prior_events": {
+    "event:deal:nmsi|버킷스튜디오|acquisition": {
+      "facts": [
+        "control:control_transfer",
+        "filing:share-transfer-contract",
+        "party:nmsi",
+        "party:버킷스튜디오",
+        "price:1000억원",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "observed_url_hashes": [
+        "290c544027f9d49303892de356f72a0025b69801b34019fc745c056d63810b0f",
+        "2c1705796a17923a900036b48a56fc0e274596530e87d41743ae175aab967ecb"
+      ],
+      "observed_family_keys": [
+        "dart:deal:00378220:최대주주변경을수반하는주식양수도계약체결:f2f93a98b6ea2a99",
+        "dart:family:00378220:최대주주변경을수반하는주식양수도계약체결",
+        "dart:receipt:00378220:20261002900880"
+      ],
+      "observed_facts": [
+        "condition:control-transfer",
+        "control:control_transfer",
+        "price:1000억원",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "observed_event_aliases": [],
+      "facts_schema_version": 4,
+      "first_seen": "2026-10-05T08:13:48.065698+09:00",
+      "last_seen": "2026-10-07T08:14:04.100654+09:00",
+      "last_sent": "2026-10-07T08:14:04.100654+09:00",
+      "last_sent_status": "updated",
+      "delivery_disposition": "delivered",
+      "observed_fingerprints": [
+        "948725379f6499cf410e8ba4e10f77356e6e0b00b159706929bb396cf7622c48",
+        "f15924e3ebeeca040f8434a72153dad08535223d833d58039a6d2b4fa56e6eec"
+      ]
+    },
+    "event:funding:빅크": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "status:observed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-10-07T08:14:04.100654+09:00",
+      "last_seen": "2026-10-07T08:14:04.100654+09:00",
+      "observed_url_hashes": [
+        "edcf283d870b2b378b6193fb258a38127288ed0abfd350892c3b393a495f3039"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "145e3eef42217d7078bbe71df4b353b68522c0779ec72ac0192b0072ee6f01b8"
+      ],
+      "last_sent": "2026-10-07T08:14:04.100654+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    }
+  },
+  "prior_receipt": {
+    "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+    "schema_version": 1,
+    "receipt_id": "telegram:2026-10-07:37544085895",
+    "status": "delivered",
+    "provenance": "live_telegram_api",
+    "channel": "telegram",
+    "briefing_date": "2026-10-07",
+    "generated_at": "2026-10-06T23:13:04.275326+00:00",
+    "sent_at": "2026-10-06T23:14:03+00:00",
+    "repository": "wizardcpa/korea-mna-briefing",
+    "workflow_run": {
+      "run_id": "37544085895",
+      "run_attempt": "1",
+      "workflow": "Daily Korean M&A Briefing",
+      "event": "workflow_dispatch",
+      "source_sha": "0c076dd3a22b56a026323153c032aafa4d7a51a7",
+      "ref_name": "main",
+      "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/37544085895"
+    },
+    "artifact": {
+      "name": "ma-briefing-37544085895",
+      "telegram_path": "2026-10-07/telegram.txt",
+      "briefing_json_path": "2026-10-07/briefing.json"
+    },
+    "source_message": {
+      "sha256": "295ba1c7d598d2ded4f15dda7b4abe240544cc0a041bf4597031e02fc111f2b5",
+      "utf8_bytes": 5227,
+      "visible_utf16_length": 1378
+    },
+    "briefing": {
+      "card_count": 22,
+      "event_ids": [
+        "event:article:4e6e2f7bce595d1d2fbe1cb7",
+        "event:ownership-transfer:sk",
+        "event:ownership-transfer:주인",
+        "event:deal:nmsi|버킷스튜디오|acquisition",
+        "event:ownership-transfer:우리금융",
+        "event:ownership-transfer:대출자산",
+        "event:ownership-transfer:hs애드",
+        "event:ownership-transfer:상상인저축",
+        "event:ownership-transfer:외압",
+        "event:ownership-transfer:골프장",
+        "event:ownership-transfer:프랭크버거",
+        "event:deal:ptc|슈나이더일렉트릭|acquisition",
+        "event:article:ce4d34092346ba9a199904d0",
+        "event:deal:파라택시스이더리움|파라택시스코리아|merger",
+        "event:article:4e87f0ce749d35c9784da7e0",
+        "event:deal:sk|최태원|strategic-stake",
+        "event:funding:알테오젠:amount:krw:2000억",
+        "event:funding:빅크",
+        "event:funding:더만타스토리:round:seed",
+        "event:article:7519b66e7325797209eb91b1",
+        "event:article:bcf63eb2839dc5d8cd8e0995",
+        "event:governance-analysis:남영우:2026-10-06"
+      ],
+      "delivered_event_facts": {
+        "event:article:4e6e2f7bce595d1d2fbe1cb7": [
+          "filing:merger-decision",
+          "party:알테오젠바이오로직스",
+          "status:observed"
+        ],
+        "event:ownership-transfer:sk": [
+          "party:거버넌스포럼",
+          "price:9440억원"
+        ],
+        "event:ownership-transfer:주인": [
+          "control:control_transfer",
+          "party:엠젠솔루션심상원"
+        ],
+        "event:deal:nmsi|버킷스튜디오|acquisition": [
+          "control:control_transfer",
+          "price:1000억원"
+        ],
+        "event:ownership-transfer:우리금융": [
+          "status:observed"
+        ],
+        "event:ownership-transfer:대출자산": [
+          "status:observed"
+        ],
+        "event:ownership-transfer:hs애드": [
+          "status:observed"
+        ],
+        "event:ownership-transfer:상상인저축": [
+          "status:observed"
+        ],
+        "event:ownership-transfer:외압": [
+          "status:observed"
+        ],
+        "event:ownership-transfer:골프장": [
+          "status:observed"
+        ],
+        "event:ownership-transfer:프랭크버거": [
+          "status:observed"
+        ],
+        "event:deal:ptc|슈나이더일렉트릭|acquisition": [
+          "price:20조원"
+        ],
+        "event:article:ce4d34092346ba9a199904d0": [
+          "filing:merger-decision",
+          "party:ibks제24호스팩",
+          "party:업종"
+        ],
+        "event:deal:파라택시스이더리움|파라택시스코리아|merger": [
+          "filing:merger-decision",
+          "party:파라택시스이더리움",
+          "party:파라택시스코리아"
+        ],
+        "event:article:4e87f0ce749d35c9784da7e0": [
+          "status:observed"
+        ],
+        "event:deal:sk|최태원|strategic-stake": [],
+        "event:funding:알테오젠:amount:krw:2000억": [
+          "amount:krw:2000억"
+        ],
+        "event:funding:빅크": [
+          "status:observed"
+        ],
+        "event:funding:더만타스토리:round:seed": [
+          "round:seed"
+        ],
+        "event:article:7519b66e7325797209eb91b1": [
+          "price:42조원"
+        ],
+        "event:article:bcf63eb2839dc5d8cd8e0995": [
+          "status:observed"
+        ],
+        "event:governance-analysis:남영우:2026-10-06": [
+          "status:observed"
+        ]
+      }
+    },
+    "delivery": {
+      "message_count": 1,
+      "message_id_capture": "captured",
+      "messages": [
+        {
+          "sequence": 1,
+          "telegram_message_id": 181,
+          "telegram_sent_at": "2026-10-06T23:14:03+00:00",
+          "sha256": "295ba1c7d598d2ded4f15dda7b4abe240544cc0a041bf4597031e02fc111f2b5",
+          "utf8_bytes": 5227,
+          "visible_utf16_length": 1378,
+          "text": "M&amp;A 브리핑 · 2026.10.07 08:10 기준\n\n<b>[M&amp;A·기업재편]</b>\n1. <b>알테오젠, 자회사 합병 결정…\"개발·상업화 역량 통합\"</b>\n- 관련 회사: 알테오젠바이오로직스\n<a href=\"http://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202610060154&amp;t=NN\">원문 열기 ↗</a>\n- 유사 보도 4건 | <a href=\"https://www.hitnews.co.kr/news/articleView.html?idxno=79678\">추가 보도</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261006000420\">공시: 합병 결정</a>\n\n2. <b>최태원, SK 지분 9440억원 매각⋯'3%룰' 회피 포석이었나</b>\n- 관련 회사: 거버넌스포럼\n<a href=\"https://www.autodaily.co.kr/news/articleView.html?idxno=600966\">원문 열기 ↗</a>\n- 유사 보도 7건 | <a href=\"https://www.chosun.com/economy/stock-finance/2026/10/07/OYTZV6I4LVEK7M3IZ3VGKSTD6Y/?utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=naver-news\">추가 보도</a>\n\n3. <b>[기업사냥꾼의 그림자①] 엠젠솔루션 심상원, 시장가 3배 '경영권 프리미엄'…새 주인 인수자금 출처 '안갯속'</b>\n<a href=\"https://daily.hankooki.com/news/articleView.html?idxno=1412358\">원문 열기 ↗</a>\n\n4. <b>美 NMSI, 버킷스튜디오 경영권 인수 본계약…거래 규모 약 1000억원</b>\n<a href=\"https://www.fnnews.com/news/202610061037010547\">원문 열기 ↗</a>\n\n5. <b>포스코, 우리금융 지분 전량 매각…우리금융 주가 ‘출렁’ [재계톡톡]</b>\n<a href=\"https://www.mk.co.kr/article/12167240\">원문 열기 ↗</a>\n\n6. <b>월가, 역대 최대 600억달러 AI 칩 대출자산 매각 착수⋯투자 수요 시험대 [금리 넘어선 AI 투자 열기]</b>\n<a href=\"https://www.etoday.co.kr/news/view/2632886\">원문 열기 ↗</a>\n\n7. <b>[THE COMPASS] 카벤디쉬, HS애드 지분 매각…LG그룹 파트너십 정리 수순</b>\n<a href=\"https://www.fntimes.com/html/view.php?ud=202610061521179640a837df6494_18\">원문 열기 ↗</a>\n\n8. <b>라온저축銀, KBI체제서 자본적정성 빨간불…상상인저축 인수전 '가시밭' &lt; 금융/핀테크 &lt; 금융 &lt; 기사본문 - 블로터</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=675083\">원문 열기 ↗</a>\n\n9. <b>[재경부 국감] 김남준, YTN 등 尹정부 공공기관 자산매각…손실 은폐에 외압 매각</b>\n<a href=\"https://www.tfmedia.co.kr/news/article.html?no=207763\">원문 열기 ↗</a>\n\n10. <b>주말 그린피만 48만원짜리 골프장 매각하는 포스코그룹, 무슨 일?</b>\n<a href=\"https://realty.chosun.com/site/data/html_dir/2026/10/06/2026100602624.html\">원문 열기 ↗</a>\n\n11. <b>버거 시장 노리는 BBQ…프랭크버거 인수 검토 [시그널]</b>\n<a href=\"https://www.sedaily.com/article/20098483?ref=naver\">원문 열기 ↗</a>\n\n12. <b>슈나이더일렉트릭, 美 PTC 20조원에 인수</b>\n<a href=\"https://www.gokorea.kr/news/articleView.html?idxno=880549\">원문 열기 ↗</a>\n\n<b>[지분투자]</b>\n1. <b>최태원, SK 지분 2.3% 팔아 9440억 확보…의결권 30.5% 유지</b>\n<a href=\"http://www.press9.kr/news/articleView.html?idxno=83730\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>알테오젠, 2000억원 투자 유치 성공…신규 생산시설 건설 속도</b>\n<a href=\"https://www.econovill.com/news/articleView.html?idxno=752854\">원문 열기 ↗</a>\n- 유사 보도 4건 | <a href=\"https://www.dailymedi.com/news/news_view.php?wr_id=941170\">추가 보도</a>\n\n2. <b>빅크, 대성창투·나우아이비서 브리지 투자 유치</b>\n<a href=\"https://it.chosun.com/news/articleView.html?idxno=2023092171494\">원문 열기 ↗</a>\n\n3. <b>\"저작권·품질 해결한 AI 영상 생성\"…더만타스토리, 시드투자 유치</b>\n<a href=\"https://www.mt.co.kr/future/2026/10/06/2026100614230776756\">원문 열기 ↗</a>\n\n4. <b>오일머니 줄선 오픈AI … 42조원 투자유치 추진</b>\n<a href=\"https://www.mk.co.kr/article/12169456\">원문 열기 ↗</a>\n\n<b>[지배구조·승계·제도]</b>\n1. <b>국제약품 오너 3세 승계, 지분으로 한발 더 진전</b>\n<a href=\"https://www.monews.co.kr/news/articleView.html?idxno=414359\">원문 열기 ↗</a>\n- 유사 보도 3건 | <a href=\"https://www.ngetnews.com/news/articleView.html?idxno=554165\">추가 보도</a>\n\n2. <b>국제약품 3세 승계 속도, 남영우 지분 전량 장남 남태훈에 증여</b>\n<a href=\"https://www.kpanews.co.kr/news/articleView.html?idxno=545676\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>IBKS제24호스팩 - [첨부정정]주요사항보고서(회사합병결정)</b>\n- 관련 회사: 업종\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261006000267\">원문 열기 ↗</a>\n\n2. <b>파라택시스이더리움 - [기재정정]주요사항보고서(회사합병결정)</b>\n- 관련 회사: 파라택시스코리아\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261006000297\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261006000301\">공시: 합병 결정</a>\n\n3. <b>럭스코 - 증권신고서(합병)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261006000111\">원문 열기 ↗</a>\n"
+        }
+      ]
+    },
+    "destination": "@mna_news_daily"
+  },
+  "items": [
+    {
+      "title": "버킷스튜디오, 美금융사 NMSI와 경영권 매각 본계약 체결",
+      "url": "https://www.dt.co.kr/article/12087815?ref=naver",
+      "source": "receipt_headline_projection",
+      "published_at": null,
+      "raw_snippet": "",
+      "origin": "news_search"
+    },
+    {
+      "title": "버킷스튜디오 최대주주, NMSI에 경영권 매각…매매가 약 1000억",
+      "url": "https://www.mt.co.kr/stock/2026/10/07/2026100714014316489",
+      "source": "receipt_headline_projection",
+      "published_at": null,
+      "raw_snippet": "",
+      "origin": "news_search"
+    },
+    {
+      "title": "빅크, 브릿지 투자 유치…글로벌 '엔터테인먼트 OS' 구축",
+      "url": "https://www.forbeskorea.co.kr/news/articleView.html?idxno=402657",
+      "source": "receipt_headline_projection",
+      "published_at": null,
+      "raw_snippet": "",
+      "origin": "news_search"
+    }
+  ]
+}

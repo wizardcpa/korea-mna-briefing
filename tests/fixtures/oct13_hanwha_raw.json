@@ -1,0 +1,743 @@
+{
+  "provenance": "All 34 unique archived Oct 13 URLs whose title mentions Hanwha M&S or Machinery and tender/stake, before classification. These include stock reactions and governance analysis, not all must be delivered. Also includes all raw observations of the same owner/issuer maximum-shareholder follow-up (4th.kr 2119609), which omitted tender words from the headline.",
+  "items": [
+    {
+      "title": "김동선, 한화M&S 지분 확대 승부수…지배력 넘어 성과 입증할까",
+      "url": "https://www.ceoscoredaily.com/page/view/2026101214131108422",
+      "source": "ceoscoredaily.com",
+      "published_at": "2026-10-13T07:00:00+09:00",
+      "raw_snippet": "지난 8월 인적분할로 테크·라이프 사업을 별도 지주회사로 떼어낸 데 이어 지배력까지 강화하면서 김... 유통 부문에서는 한화갤러리아가 대전 타임월드점 매각을 추진하고 있다. 한화갤러리아가 보유한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "회사 매각",
+        "naver_link": "https://www.ceoscoredaily.com/page/view/2026101214131108422",
+        "query_provenance": [
+          "회사 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김동선 사장, 1285억 들여 한화M&S 공개매수",
+      "url": "https://www.hankyung.com/article/2026101269271",
+      "source": "hankyung.com",
+      "published_at": "2026-10-12T18:59:00+09:00",
+      "raw_snippet": "그는 지난해 12월 보유하고 있던 한화에너지 지분 15%를 약 8000억원에 매각했다. 공개매수가 완료되면 김... 회사 관계자는 “한화 테크·라이프 부문이 지닌 성장 잠재력이 그동안 주가에 충분히 반영되지 못했다”...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "회사 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/015/0005341680?sid=101",
+        "query_provenance": [
+          "회사 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김동선, 한화M&S 공개매수… 독립경영 속도",
+      "url": "https://www.segye.com/newsView/20261012519185?OutUrl=naver",
+      "source": "segye.com",
+      "published_at": "2026-10-13T06:02:00+09:00",
+      "raw_snippet": "김 사장은 지분 인수를 위해 약 1285억원의 개인 자금을 사용할 예정이다. 계획대로 공개매수에 성공하면 김 사장의 한화 M&S 지배력은 확고해진다. 우선 경영에 직접적인 영향을 주는 지분율이 5.81%에서 24.81%로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/022/0004166113?sid=101",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "지분 19% 매입 김동선, 한화M&S 최대주주로… 독립경영 속도",
+      "url": "https://www.asiatoday.co.kr/kn/view.php?key=20261013010003442",
+      "source": "asiatoday.co.kr",
+      "published_at": "2026-10-12T17:56:00+09:00",
+      "raw_snippet": "발행주식 총수의 약 19%로, 총 1284억8000만원이 투입된다. 매수가는 주당 8000원으로 지난 8일 종가(6080원)보다... 지분 교환 등이 가능한 시나리오로 거론된다. 다만 구체적인 거래 방식이나 시점은 확정되지 않았다. 김...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식교환",
+        "naver_link": "https://www.asiatoday.co.kr/kn/view.php?key=20261013010003442",
+        "query_provenance": [
+          "주식교환"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "한화 3남 김동선, 1285억 투입해 한화M&S 지분 19% 공개매수...",
+      "url": "https://www.moneystorm.kr/news/articleView.html?idxno=7172",
+      "source": "moneystorm.kr",
+      "published_at": "2026-10-12T11:25:00+09:00",
+      "raw_snippet": "회사 측은 \"공개매수자(김동선 사장)는 응모주식수가 매수예정수량을 하회할 경우 전량 매수할 예정이며... 김 사장은 이번 공개매수에 그치지 않고, 아버지 김 회장 및 형제들과 지분 교환 등을 통해 더 지분을 확보...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식교환",
+        "naver_link": "https://www.moneystorm.kr/news/articleView.html?idxno=7172",
+        "query_provenance": [
+          "주식교환"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김동선 공개매수 첫날 … 주가 24% 치솟은 한화M&S",
+      "url": "https://www.mk.co.kr/article/12173908",
+      "source": "mk.co.kr",
+      "published_at": "2026-10-12T17:35:00+09:00",
+      "raw_snippet": "이날 공개매수 공고에 따르면 김 사장은 현재 회사 합병, 분할, 청산, 중요자산 영업양도, 배당정책 변화 등 사업내용이나 지배구조를 변동시키는 중요 사항에 대한 계획은 갖고 있지 않다고 밝혔다. 다만 회사...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "분할합병",
+        "naver_link": "https://n.news.naver.com/mnews/article/009/0005747404?sid=101",
+        "query_provenance": [
+          "분할합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김동선 한화M&S 사장, 1285억원 들여 지분 19% 공개매수…최대주주로 올...",
+      "url": "https://www.socialvalue.kr/news/view/1065594308510020",
+      "source": "socialvalue.kr",
+      "published_at": "2026-10-12T15:32:00+09:00",
+      "raw_snippet": "또한 합병과 분할, 청산, 주요 자산이나 영업 양도, 배당정책 변경 등 회사의 지배구조나 사업 내용에 중대한 영향을 미치는 사안에 대해서도 현재 구체적인 계획은 없다는 입장이다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "분할합병",
+        "naver_link": "https://www.socialvalue.kr/news/view/1065594308510020",
+        "query_provenance": [
+          "분할합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김동선 사장, 개인 자금 1285억 투입해 한화M&S 지분 19% 공개매수",
+      "url": "http://www.consumernews.co.kr/news/articleView.html?idxno=765637",
+      "source": "consumernews.co.kr",
+      "published_at": "2026-10-12T11:24:00+09:00",
+      "raw_snippet": "지난 8월 인적분할을 통해 설립돼 같은 달 유가증권시장에 상장됐다. 테크 부문에는 한화비전과... 한화M&S는 2030년까지 설비투자 2조1000억 원과 연구개발 2조원, 인수합병 6000억 원 등 총 4조7000억 원을 테크...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "분할합병",
+        "naver_link": "http://www.consumernews.co.kr/news/articleView.html?idxno=765637",
+        "query_provenance": [
+          "분할합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김동선, 1285억원 들여 한화M&S 지분 19% 공개매수…독립경영 기반 강화",
+      "url": "http://www.ftoday.co.kr/news/articleView.html?idxno=367018",
+      "source": "ftoday.co.kr",
+      "published_at": "2026-10-12T10:12:00+09:00",
+      "raw_snippet": "한화M&S는 지난 8월 1일 ㈜한화에서 테크·라이프 사업부문을 인적분할해 설립됐으며 같은 달 3일 공식... 회사는 2030년까지 설비투자(CAPEX) 2조1000억원, 연구개발(R&D) 2조원, 인수합병(M&A) 6000억원 등 총 4조7000억원을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "분할합병",
+        "naver_link": "http://www.ftoday.co.kr/news/articleView.html?idxno=367018",
+        "query_provenance": [
+          "분할합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김동선은 왜 지금 한화M&S를 사들이나…1285억 공개매수의 셈법",
+      "url": "https://www.smarttoday.co.kr/ko-kr/articles/112484",
+      "source": "smarttoday.co.kr",
+      "published_at": "2026-10-12T09:26:00+09:00",
+      "raw_snippet": "향후 합병이나 분할 등 구체적인 지배구조 변경 계획은 없다는 입장이다. 지주회사 체제 정비도 진행되고 있다. 한화M&S는 지난 8일 공정거래위원회로부터 지주회사 기준요건을 충족한다는 심사 결과를 통보받았다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "분할합병",
+        "naver_link": "https://www.smarttoday.co.kr/ko-kr/articles/112484",
+        "query_provenance": [
+          "분할합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김동선, 한화M&S 1606만주 공개매수…책임경영 강화",
+      "url": "https://news.dealsitetv.com/articles/176839",
+      "source": "news.dealsitetv.com",
+      "published_at": "2026-10-12T09:18:00+09:00",
+      "raw_snippet": "다만 이번 공개매수 이후 자진 상장폐지나 합병·분할 등 중대한 지배구조 변경을 추진할 계획은 없다고 밝혔다. 공개매수를 통해 특수관계인 합산 지분율이 주주총회 특별결의 요건을 충족하는 수준까지 높아질 수...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "분할합병",
+        "naver_link": "https://news.dealsitetv.com/articles/176839",
+        "query_provenance": [
+          "분할합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[Invest]김동선 사장, 한화M&S 지분 19% 공개매수 추진…1285억원 투입",
+      "url": "https://www.investchosun.com/site/data/html_dir/2026/10/12/2026101280007.html",
+      "source": "investchosun.com",
+      "published_at": "2026-10-12T07:58:00+09:00",
+      "raw_snippet": "향후 합병이나 분할 등 구체적인 지배구조 변경 계획은 없지만, 지주회사 행위제한 요건을 해소하기 위한 자회사 지분 취득이나 처분 등을 검토할 수 있다는 설명이다. [인베스트조선 유료서비스 2026년 10월12일 07:56...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "분할합병",
+        "naver_link": "https://www.investchosun.com/site/data/html_dir/2026/10/12/2026101280007.html",
+        "query_provenance": [
+          "분할합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[Invest]한화M&S 주가 약세 속 김동선 지분 확대…'책임경영' 향한 엇갈...",
+      "url": "https://www.investchosun.com/site/data/html_dir/2026/10/12/2026101280084.html",
+      "source": "investchosun.com",
+      "published_at": "2026-10-13T07:02:00+09:00",
+      "raw_snippet": "김동선 한화머시너리앤서비스홀딩스(한화M&S) 미래전략총괄 사장이 자사 지분 공개매수에 나서면서 그 배경에 관심이 쏠리고 있다. 인적분할 이후 주가가 크게 하락한 상황에서 김 사장이 상장 초기 거래가격보다...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://www.investchosun.com/site/data/html_dir/2026/10/12/2026101280084.html",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김동선 한화M&S '공개매수' 단행, \"32% 프리미엄…사재 1285억\"",
+      "url": "http://www.biztribune.co.kr/news/articleView.html?idxno=360480",
+      "source": "biztribune.co.kr",
+      "published_at": "2026-10-13T06:10:00+09:00",
+      "raw_snippet": "김동선 한화머시너리앤서비스홀딩스(이하 한화M&S) 미래전략총괄 사장이 개인 자금을 들여 한화M&S 보통주 공개매수에 나선다. 한화M&S는 12일 김 사장이 이날부터 다음 달 2일까지 22일간 보통주 1606만주를 기존...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "http://www.biztribune.co.kr/news/articleView.html?idxno=360480",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김동선, 한화M&S 1285억원 공개매수…\"테크·라이프 성장 자신감\"",
+      "url": "https://www.apnews.kr/news/articleView.html?idxno=3051997",
+      "source": "apnews.kr",
+      "published_at": "2026-10-13T04:32:00+09:00",
+      "raw_snippet": "[사진 = 한화머시너리앤서비스홀딩스] 김승연 한화그룹 회장의 삼남인 김동선 한화머시너리앤서비스홀딩스(이하 한화M&S, 0220W0) 미래전략총괄 사장이 개인 자금으로 자사주 공개매수에 나선다. 지난 8월 인적분할을 통해...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://www.apnews.kr/news/articleView.html?idxno=3051997",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김동선 한화M&S 사장, 개인 자금 1,285억원 투입해 지분 19% 공개매수",
+      "url": "https://www.webeconomy.co.kr/news/articleView.html?idxno=2331775",
+      "source": "webeconomy.co.kr",
+      "published_at": "2026-10-13T00:56:00+09:00",
+      "raw_snippet": "김동선 한화머시너리앤서비스홀딩스(한화M&S) 미래전략총괄 사장이 개인 자금 약 1,285억원을 투입해 회사 보통주 1,606만주를 공개매수한다. 한화M&S는 김 사장이 10월 12일부터 11월 2일까지 전체 보통주의 약 19%를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://www.webeconomy.co.kr/news/articleView.html?idxno=2331775",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김동선 한화M&S 사장, 사재 1285억 들여 주식 공개매수",
+      "url": "https://www.donga.com/news/Economy/article/all/20261012/134827897/2",
+      "source": "donga.com",
+      "published_at": "2026-10-13T00:32:00+09:00",
+      "raw_snippet": "김동선 한화머시너리앤서비스홀딩스(한화M&S) 미래전략총괄 사장(사진)이 사재 1285억 원을 들여 회사 주식 공개 매수에 나선다. 한화M&S는 12일 김 사장이 이날부터 11월 2일까지 22일간 보통주 1606만 주를 기존...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://n.news.naver.com/mnews/article/020/0003754428?sid=101",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "‘한화 3남’ 김동선, 한화M&S 주식 1285억원 공개매수",
+      "url": "https://www.kmib.co.kr/article/view.asp?arcid=9000021946&cp=nv",
+      "source": "kmib.co.kr",
+      "published_at": "2026-10-13T00:26:00+09:00",
+      "raw_snippet": "김승연 한화그룹 회장의 3남 김동선 한화머시너리앤서비스홀딩스(한화M&S) 미래전략총괄 사장이 사재를 투입해 한화M&S 주식 19%를 공개매수한다. 투입되는 돈은 약 1285억원 규모로, 매수가 완료되면 지분율 24.81%의...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://n.news.naver.com/mnews/article/005/0001878248?sid=101",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김동선 한화M&S 사장, 보통주 1606만주 공개매수 추진",
+      "url": "https://www.lawissue.co.kr/view.php?ud=202610122324262797f4ab64559d_12",
+      "source": "lawissue.co.kr",
+      "published_at": "2026-10-12T23:26:00+09:00",
+      "raw_snippet": "김동선 한화머시너리앤서비스홀딩스(한화M&S) 미래전략총괄 사장이 약 1285억원의 개인 자금을 투입해 한화M&S 보통주 1606만주를 공개매수한다고 12일 밝혔다. 이번 공개매수는 10월 12일부터 11월 2일까지 22일간 진행되며...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://www.lawissue.co.kr/view.php?ud=202610122324262797f4ab64559d_12",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김동선, 한화M&S 지분 대규모 공개매수",
+      "url": "https://www.kfenews.co.kr/news/articleView.html?idxno=666144",
+      "source": "kfenews.co.kr",
+      "published_at": "2026-10-12T20:10:00+09:00",
+      "raw_snippet": "사재 1000억원 이상을 투입해 대규모 지분 공개매수에 나서며 강력한 책임경영 의지를 보였다. 12일 전자공시시스템에 따르면 김 사장은 이날부터 오는 11월 2일까지 22일간 한화M&S 보통주 1606만주를 공개매수한다. 이는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://www.kfenews.co.kr/news/articleView.html?idxno=666144",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김동선 한화M&S 사장, 보통주 공개매수…\"책임경영 일환, 주주가치 제고...",
+      "url": "https://www.sportschosun.com/life/2026-10-12/202610120100076840004965",
+      "source": "sportschosun.com",
+      "published_at": "2026-10-12T18:26:00+09:00",
+      "raw_snippet": "김동선 한화머시너리앤서비스홀딩스(한화M&S) 미래전략총괄 사장이 한화M&S 보통주 공개매수에 나선다. 공개매수는 기존 주주의 주식을 일정 수준의 프리미엄을 얹어 시장 가격보다 높은 가격에 사들이는 제도다. 12일...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://n.news.naver.com/mnews/article/076/0004455285?sid=101",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김동선, 한화M&S 지분 19% 사들인다",
+      "url": "https://www.fnnews.com/news/202610121814288450",
+      "source": "fnnews.com",
+      "published_at": "2026-10-12T18:16:00+09:00",
+      "raw_snippet": "김동선 한화머시너리앤서비스홀딩스(한화M&S) 미래전략총괄 사장(사진)이 회사 보통주 공개매수에 나선다. 12일 업계에 따르면 김 사장은 이날부터 다음 달 2일까지 한화M&S 보통주 1606만주를 공개매수한다. 전체...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://n.news.naver.com/mnews/article/014/0005587979?sid=101",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "한화 3남 김동선 공개매수에…한화M&S 24% 급등",
+      "url": "https://www.sedaily.com/article/20100650?ref=naver",
+      "source": "sedaily.com",
+      "published_at": "2026-10-12T17:58:00+09:00",
+      "raw_snippet": "한화그룹 3남인 김동선 미래전략총괄 사장의 공개매수 추진에 한화머시너리앤서비스홀딩스(한화M&S) 주가가 급등했다. 12일 한국거래소에 따르면 한화M&S는 전 거래일보다 24.01% 오른 7540원에 정규장을 마감했다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://n.news.naver.com/mnews/article/011/0004670429?sid=101",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김동선, 한화M&S 1606만주 공개매수 단행",
+      "url": "https://www.siminilbo.co.kr/news/newsview.php?ncode=1160290544000940",
+      "source": "siminilbo.co.kr",
+      "published_at": "2026-10-12T17:46:00+09:00",
+      "raw_snippet": "(사진=한화M&S 제공) 김동선 한화머시너리앤서비스홀딩스(이하 한화M&S) 미래전략총괄 사장이 한화M&S 보통주 약 19% 공개매수를 단행한다. 12일 금융감독원 전자공시시스템에 따르면 김 사장은 이날부터 11월 2일까지...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://www.siminilbo.co.kr/news/newsview.php?ncode=1160290544000940",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "\"책임경영\"... 김동선 사장, 한화M&S 보통주 공개매수 단행",
+      "url": "http://www.newsbrite.net/news/articleView.html?idxno=200862",
+      "source": "newsbrite.net",
+      "published_at": "2026-10-12T17:46:00+09:00",
+      "raw_snippet": "전날(8일) 종가(6080원)와 비교하면 약32% 프리미엄이 가산된 것으로 최근 5년간 이뤄진 공개매수 프리미엄 평균을 웃도는 수준이다. 공개매수 물량은 전체 보통주의 약 19% 수준으로 총 1285억 가량의 김 사장 개인 자금을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "http://www.newsbrite.net/news/articleView.html?idxno=200862",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "한화M&S 김동선 미래전략총괄 사장, 1285억 사재로 공개매수… \"책임경영...",
+      "url": "https://www.tournews21.com/news/articleView.html?idxno=145456",
+      "source": "tournews21.com",
+      "published_at": "2026-10-12T17:20:00+09:00",
+      "raw_snippet": "김동선 한화머시너리앤서비스홀딩스(한화M&S) 미래전략총괄 사장이 개인 자금 약 1285억원을 들여 회사 보통주의 약 19%를 공개매수한다. 매수 가격은 주당 8000원으로 지난 8일 종가보다 32% 높으며, 매수는 다음 달 2일까지...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://www.tournews21.com/news/articleView.html?idxno=145456",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김동선, 한화M&S 지분 19% 공개매수...1400억 들여 지배력 강화",
+      "url": "http://www.popcornnews.net/news/articleView.html?idxno=135586",
+      "source": "popcornnews.net",
+      "published_at": "2026-10-12T10:48:00+09:00",
+      "raw_snippet": "전량 매수할 경우 필요한 주식 매입대금은 1284억8000만 원이다. 여기에 매수 수수료 최대 2억 원과 기타... 당시 지분 매각은 증여세 납부와 신규 사업 투자 등을 위한 자금 확보 차원으로 알려졌다. 이에 이번...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "http://www.popcornnews.net/news/articleView.html?idxno=135586",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김동선 한화M&S 사장, 1285억 규모 '공개매수' 승부수…책임경영·지배력...",
+      "url": "https://www.dailyt.co.kr/newsView/dlt202610120017",
+      "source": "dailyt.co.kr",
+      "published_at": "2026-10-12T11:04:00+09:00",
+      "raw_snippet": "12일 금융투자업계에 따르면 김 사장은 이날부터 다음 달 2일까지 22일간 한화M&S 보통주 1606만 주를... 다지기'의 전략적 승부수로 바라보고 있다. 재계의 한 관계자는 \"김 사장이 시장 프리미엄을 30% 이상 얹어 지분 19%를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://www.dailyt.co.kr/newsView/dlt202610120017",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "한화 3남 김동선, 한화M&S 공개매수..최대주주 등극",
+      "url": "https://www.smarttoday.co.kr/ko-kr/articles/112469",
+      "source": "smarttoday.co.kr",
+      "published_at": "2026-10-12T08:10:00+09:00",
+      "raw_snippet": "한화그룹 3남 김동선 한화머시너리앤서비스홀딩스(이화 한화M&S) 미래전략총괄 사장이 한화M&S 지분 매입에... 지주회사 체제 출범 이후 '테크솔루션' 부문과 '라이프솔루션' 부문의 전략적 협업 및 투자를 통해 F&B와...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://www.smarttoday.co.kr/ko-kr/articles/112469",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "한화 3세 김동선, 머시너리 지분 19% 공개매수…24.8%로 확대",
+      "url": "https://www.bloter.net/news/articleView.html?idxno=675412",
+      "source": "bloter.net",
+      "published_at": "2026-10-12T09:25:00+09:00",
+      "raw_snippet": "한화에너지는 그룹 승계 및 지배구조 개편 과정에서 핵심 고리 역할을 하는 기업이다. 김 회장의 장남인 김동관 수석부회장이 50.0%, 차남 김동원 한화생명 부회장 20.0%, 김 실장이 10.0% 등을 보유 중이다. 나머지 20%는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지배구조 개편 승계",
+        "naver_link": "https://n.news.naver.com/mnews/article/293/0000091445?sid=101",
+        "query_provenance": [
+          "지배구조 개편 승계"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김동선, 독립경영 강화 속도전…한화M&S 지분 19% 공개매수",
+      "url": "https://www.mk.co.kr/article/12173217",
+      "source": "mk.co.kr",
+      "published_at": "2026-10-12T06:01:00+09:00",
+      "raw_snippet": "주당 8000원…1285억 매수 성공땐 지분 25% 최대주주 지배구조 개편에 힘 실릴듯 김동선... 한화M&S는 지난 8월 1일 (주)한화에서 인적분할돼 같은 달 3일 출범한 지주회사로, 한화그룹 승계 구도상 김 사장 몫으로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지배구조 개편 승계",
+        "naver_link": "https://n.news.naver.com/mnews/article/009/0005746906?sid=101",
+        "query_provenance": [
+          "지배구조 개편 승계"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김동선, ‘1285억 규모’ 한화M&S 지분 19% 공개매수… 주가 20%대 급등",
+      "url": "https://www.mediawatch.kr/news/article.html?no=261315",
+      "source": "mediawatch.kr",
+      "published_at": "2026-10-12T10:34:00+09:00",
+      "raw_snippet": "주당 8000원에 1606만주 매수 직전 종가보다 32% 높은 가격 제시 지분율 5.81%→24.81%로 확대 추진 독립경영... 앞서 한화그룹은 올해 1월 이사회에서 테크·라이프 부문을 신설 법인으로 분리하는 인적분할을 결의했으며...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "계열분리 독립경영",
+        "naver_link": "https://www.mediawatch.kr/news/article.html?no=261315",
+        "query_provenance": [
+          "계열분리 독립경영"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "한화머시너리앤서비스홀딩스 - 공개매수설명서",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261012000002",
+      "source": "OpenDART",
+      "published_at": "2026-10-12T23:59:59+09:00",
+      "raw_snippet": "공개매수설명서",
+      "origin": "dart",
+      "metadata": {
+        "corp_code": "02042949",
+        "receipt_no": "20261012000002",
+        "dart_report_family": "공개매수설명서",
+        "dart_is_correction": false,
+        "stock_code": "0220W0",
+        "entity_refs": [
+          {
+            "entity_id": "dart:02042949",
+            "name": "한화머시너리앤서비스홀딩스",
+            "kind": "company",
+            "role": "issuer",
+            "identifiers": {
+              "dart_corp_code": "02042949",
+              "stock_code": "02200"
+            }
+          }
+        ],
+        "transaction_type": "take-private",
+        "transaction_parties": [
+          "한화머시너리앤서비스홀딩스"
+        ],
+        "transaction_party_roles": {
+          "target": [
+            "한화머시너리앤서비스홀딩스"
+          ]
+        },
+        "non_mna_corporate_action": true,
+        "transaction_material_fields": {
+          "share_count": "34,330",
+          "holding_ratio": "변동원인",
+          "target": "한화머시너리앤서비스홀딩스",
+          "parties": [
+            "한화머시너리앤서비스홀딩스"
+          ]
+        },
+        "companies": [
+          "한화머시너리앤서비스홀딩스"
+        ],
+        "dart_detail_status": "ok",
+        "dart_event_family_keys": [
+          "dart:receipt:02042949:20261012000002",
+          "dart:deal:02042949:공개매수설명서:fb2142cbeb9f2924",
+          "dart:family:02042949:공개매수설명서"
+        ]
+      }
+    },
+    {
+      "title": "한화머시너리앤서비스홀딩스 - 공개매수신고서",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261012000001",
+      "source": "OpenDART",
+      "published_at": "2026-10-12T23:59:59+09:00",
+      "raw_snippet": "공개매수신고서",
+      "origin": "dart",
+      "metadata": {
+        "corp_code": "02042949",
+        "receipt_no": "20261012000001",
+        "dart_report_family": "공개매수신고서",
+        "dart_is_correction": false,
+        "stock_code": "0220W0",
+        "entity_refs": [
+          {
+            "entity_id": "dart:02042949",
+            "name": "한화머시너리앤서비스홀딩스",
+            "kind": "company",
+            "role": "issuer",
+            "identifiers": {
+              "dart_corp_code": "02042949",
+              "stock_code": "02200"
+            }
+          }
+        ],
+        "transaction_type": "take-private",
+        "transaction_parties": [
+          "한화머시너리앤서비스홀딩스"
+        ],
+        "transaction_party_roles": {
+          "target": [
+            "한화머시너리앤서비스홀딩스"
+          ]
+        },
+        "non_mna_corporate_action": true,
+        "transaction_material_fields": {
+          "share_count": "34,330",
+          "holding_ratio": "변동원인",
+          "target": "한화머시너리앤서비스홀딩스",
+          "parties": [
+            "한화머시너리앤서비스홀딩스"
+          ]
+        },
+        "companies": [
+          "한화머시너리앤서비스홀딩스"
+        ],
+        "dart_detail_status": "ok",
+        "dart_event_family_keys": [
+          "dart:receipt:02042949:20261012000001",
+          "dart:deal:02042949:공개매수신고서:fb2142cbeb9f2924",
+          "dart:family:02042949:공개매수신고서"
+        ]
+      }
+    },
+    {
+      "title": "김동선, 한화M&S 최대주주 눈앞…독립경영 기반 다진다",
+      "url": "http://www.4th.kr/news/articleView.html?idxno=2119609",
+      "source": "4th.kr",
+      "published_at": "2026-10-12T21:46:00+09:00",
+      "raw_snippet": "합병·분할이나 배당정책 변경 등 주요 경영사항에 대한 구체적인 계획도 현재 없다고 했다. 다만 지주회사 행위제한을 해소하기 위해 지주회사 설립 후 2년 안에 자회사 등의 지분 취득·처분이나 합병 등 지배구조...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "분할합병",
+        "naver_link": "http://www.4th.kr/news/articleView.html?idxno=2119609",
+        "query_provenance": [
+          "분할합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김동선, 한화M&S 최대주주 눈앞…독립경영 기반 다진다",
+      "url": "http://www.4th.kr/news/articleView.html?idxno=2119609",
+      "source": "4th.kr",
+      "published_at": "2026-10-12T21:46:00+09:00",
+      "raw_snippet": "김동선 부사장(사진 오른쪽 끝)이 동행하고 있다./한화 한화가 3남 김동선 한화머시너리앤서비스홀딩스(한화M&S) 미래전략총괄 사장이 한화M&S 지분 19% 공개매수에 나선다. 매수가 완료되면 김 사장은 한화에너지를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "http://www.4th.kr/news/articleView.html?idxno=2119609",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김동선, 한화M&S 최대주주 눈앞…독립경영 기반 다진다",
+      "url": "http://www.4th.kr/news/articleView.html?idxno=2119609",
+      "source": "4th.kr",
+      "published_at": "2026-10-12T21:46:00+09:00",
+      "raw_snippet": "다만 지주회사 행위제한을 해소하기 위해 지주회사 설립 후 2년 안에 자회사 등의 지분 취득·처분이나 합병 등 지배구조 개편을 검토할 수 있다고 공시했다. 한화M&S는 지난 8일 공정거래위원회로부터 지주회사 전환...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "합병 검토",
+        "naver_link": "http://www.4th.kr/news/articleView.html?idxno=2119609",
+        "query_provenance": [
+          "합병 검토"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    }
+  ]
+}

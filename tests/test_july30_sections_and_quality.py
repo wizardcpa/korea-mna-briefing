@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import json
 import tempfile
 import unittest
@@ -26,6 +27,7 @@ from newsclipper.renderers import (
     filter_telegram_delivery_clusters,
     render_json,
     render_telegram,
+    select_telegram_delivery_event_ids,
 )
 from newsclipper.taxonomy import (
     EVENT_GOVERNANCE,
@@ -57,6 +59,13 @@ def _classified(
         metadata=dict(metadata or {}),
     )
     return classify_item(item, load_queries())
+
+
+def _corroborated(item):
+    supporting = copy.deepcopy(item)
+    supporting.item.url = supporting.item.url.replace("example.com", "second-publisher.test")
+    supporting.item.source = "second-publisher.test"
+    return [item, supporting]
 
 
 def _briefing(items):
@@ -119,15 +128,15 @@ class July30PublicSectionsTest(unittest.TestCase):
                 [
                     domestic,
                     korea_linked,
-                    foreign_major,
+                    *_corroborated(foreign_major),
                     foreign_undisclosed,
                 ]
             )
         )
 
-        self.assertEqual(text.count("<b>[M&amp;A·기업재편]</b>"), 1)
-        self.assertEqual(text.count("<b>[M&amp;A·기업재편]</b>"), 1)
-        self.assertEqual(text.count("<b>[M&amp;A·기업재편]</b>"), 1)
+        self.assertEqual(text.count("<b>[국내 M&amp;A]</b>"), 1)
+        self.assertEqual(text.count("<b>[한국 연계 M&amp;A]</b>"), 1)
+        self.assertEqual(text.count("<b>[해외 주요 M&amp;A]</b>"), 1)
         self.assertNotIn("해외·크로스보더 M&amp;A", text)
         self.assertIn("사이에라", text)
         self.assertNotIn("해시키", text)
@@ -155,23 +164,23 @@ class July30PublicSectionsTest(unittest.TestCase):
             index=15,
         )
 
-        self.assertIn("사이에라", render_telegram(_briefing([at_threshold])))
+        self.assertIn("사이에라", render_telegram(_briefing(_corroborated(at_threshold))))
         self.assertNotIn(
             "사이에라",
-            render_telegram(_briefing([below_threshold])),
+            render_telegram(_briefing(_corroborated(below_threshold))),
         )
         self.assertNotIn(
             "해시키",
-            render_telegram(_briefing([stale_large_snippet])),
+            render_telegram(_briefing(_corroborated(stale_large_snippet))),
         )
         self.assertNotIn(
             "해시키",
-            render_telegram(_briefing([large_valuation_small_price])),
+            render_telegram(_briefing(_corroborated(large_valuation_small_price))),
         )
         self.assertNotIn(
             "해시키",
             render_telegram(
-                _briefing([labeled_large_valuation_small_price])
+                _briefing(_corroborated(labeled_large_valuation_small_price))
             ),
         )
 
@@ -203,14 +212,14 @@ class July30PublicSectionsTest(unittest.TestCase):
         )
         self.assertNotIn(
             "사이에라",
-            render_telegram(_briefing([below])),
+            render_telegram(_briefing(_corroborated(below))),
         )
         self.assertIn(
             "사이에라",
-            render_telegram(_briefing([major])),
+            render_telegram(_briefing(_corroborated(major))),
         )
 
-    def test_all_eligible_foreign_deals_are_kept_without_two_card_cap(self) -> None:
+    def test_eligible_foreign_deals_are_retained_for_audit_but_only_three_are_selected(self) -> None:
         foreign_deals = [
             _classified(
                 f"{buyer}, {amount}억달러에 {target} 인수",
@@ -231,13 +240,17 @@ class July30PublicSectionsTest(unittest.TestCase):
         ]
 
         retained = filter_telegram_delivery_clusters(
-            cluster_items(foreign_deals)
+            cluster_items([source for item in foreign_deals for source in _corroborated(item)])
         )
         retained_titles = {
             cluster.representative.item.title for cluster in retained
         }
 
         self.assertEqual(len(retained), 4)
+        diagnostics = {}
+        selected = select_telegram_delivery_event_ids(retained, selection_diagnostics=diagnostics)
+        self.assertEqual(len(selected), 3)
+        self.assertEqual(diagnostics["exclusion_reason_counts"], {"overseas_cap": 1})
         self.assertIn(
             "알파원, 10억달러에 베타원 인수",
             retained_titles,
@@ -258,7 +271,7 @@ class July30PublicSectionsTest(unittest.TestCase):
         text = render_telegram(_briefing([unresolved]))
 
         self.assertIn("알파홀딩스", text)
-        self.assertIn("<b>[M&amp;A·기업재편]</b>", text)
+        self.assertIn("<b>[M&amp;A · 지역 확인 중]</b>", text)
         self.assertNotIn("<b>[국내 M&amp;A]</b>", text)
 
     def test_policy_filter_precedes_history_and_renderer_assertion(self) -> None:
@@ -394,7 +407,8 @@ class July30GovernanceAndQualityTest(unittest.TestCase):
 
         text = render_telegram(_briefing(items))
 
-        self.assertEqual(text.count("<b>[지배구조·승계·제도]</b>"), 1)
+        self.assertEqual(text.count("<b>[지배구조·상속·승계]</b>"), 1)
+        self.assertEqual(text.count("<b>[법·제도]</b>"), 1)
         self.assertNotIn("추가 2건", text)
         self.assertEqual(sum(text.count(item.item.url) for item in items), len(items))
 

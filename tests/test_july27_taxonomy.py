@@ -630,9 +630,9 @@ class July27GeographyAndDedupeTest(unittest.TestCase):
         html = render_html(briefing)
         payload = json.loads(render_json(briefing))
 
-        self.assertIn("[M&amp;A·기업재편]", telegram)
-        self.assertIn("## M&A·기업재편", markdown)
-        self.assertIn("<h2>M&amp;A·기업재편</h2>", html)
+        self.assertIn("[M&amp;A · 지역 확인 중]", telegram)
+        self.assertIn("## M&A · 지역 확인 중", markdown)
+        self.assertIn("<h2>M&amp;A · 지역 확인 중</h2>", html)
         self.assertEqual(payload["events"][0]["display_section"], section)
         self.assertEqual(payload["events"][0]["geography"], "unknown")
         self.assertNotIn("크로스보더", telegram)
@@ -650,9 +650,9 @@ class July27GeographyAndDedupeTest(unittest.TestCase):
 
         self.assertNotIn("크로스보더", top_telegram)
         self.assertNotIn("- 해외 |", top_telegram)
-        self.assertIn("- 표시 섹션: M&A·기업재편", top_markdown)
+        self.assertIn("- 표시 섹션: M&A · 지역 확인 중", top_markdown)
         self.assertIn(
-            '<span class="tag">M&amp;A·기업재편</span>',
+            '<span class="tag">M&amp;A · 지역 확인 중</span>',
             top_html,
         )
         self.assertNotIn('<span class="tag">크로스보더</span>', top_html)

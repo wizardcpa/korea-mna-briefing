@@ -45,7 +45,7 @@ class September17GovernanceCoverageTest(unittest.TestCase):
         gate = run_pre_send_quality_gate(clusters, selected_event_ids=event_ids, as_of=AS_OF)
         self.assertEqual(set(gate.public_event_ids), set(event_ids), gate.review_entries)
         rendered = render_telegram(Briefing(AS_OF, items, [], delivery_clusters=clusters, display_event_ids=event_ids))
-        self.assertIn("[지배구조·승계·제도]", rendered)
+        self.assertIn("[기업재편]", rendered)
         self.assertNotIn("거래 종결", rendered)
 
     def test_saved_general_tax_advice_and_unconfirmed_meeting_stay_out(self):

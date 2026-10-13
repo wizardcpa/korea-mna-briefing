@@ -1,5 +1,17 @@
 from __future__ import annotations
 
+from newsclipper.event_semantics import (
+    has_ambiguous_rejected_bid_and_tender,
+    is_funding_program_cumulative_result,
+    is_investment_fund_raising,
+    is_investment_recommendation_article,
+    is_business_dispute_without_current_deal,
+    is_unconfirmed_transaction_headline,
+    is_owner_stake_tender_offer,
+    is_self_tender_offer,
+    is_transaction_education_event,
+)
+
 import re
 from datetime import date, datetime, timedelta, timezone
 
@@ -13,6 +25,7 @@ from newsclipper.transaction_evidence import (
     confirmed_contract_clauses,
     failure_is_transaction_outcome,
     has_only_background_failure,
+    has_only_conditional_failure,
     headline_is_operational_investment,
     is_project_finance_fundraising,
     is_support_selection_with_past_funding,
@@ -31,6 +44,10 @@ from newsclipper.taxonomy import (
     EVENT_NON_DEAL,
     EVENT_REVIEW,
     EVENT_STARTUP_FUNDING,
+    GEO_FOREIGN,
+    GEO_INBOUND,
+    GEO_OUTBOUND,
+    GEO_CROSS_BORDER,
     ROLE_ANALYSIS,
     ROLE_POLICY,
     ROLE_ROUNDUP,
@@ -44,9 +61,14 @@ from newsclipper.taxonomy import (
     is_transaction_comment_or_demand,
     is_future_transaction_completion,
     has_current_contract_assertion,
+    has_current_contract_headline,
     has_transaction_rumor_expression,
     infer_editorial_taxonomy,
     infer_control_effect,
+    infer_geography,
+    is_foreign_news_desk,
+    is_acquisition_investment_participation,
+    is_existing_subsidiary_stake_increase,
     is_current_sale_after_prior_acquisition_cancellation,
     is_current_transaction_restart,
     is_concrete_corporate_governance_event,
@@ -1010,6 +1032,8 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if classified.event_type == EVENT_GOVERNANCE and is_transaction_enforcement_coverage(title, item.raw_snippet):
         return is_transaction_enforcement_event(title, item.raw_snippet)
+    if classified.event_type == EVENT_GOVERNANCE and is_owner_stake_tender_offer(title, item.raw_snippet):
+        return True
     if (
         classified.event_type == EVENT_GOVERNANCE
         and classified.story_role == ROLE_ANALYSIS
@@ -1268,6 +1292,21 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
                 or ["거래 취소·부인"],
             )
         return "확정 딜/공시", ["공시"]
+    if (is_investment_recommendation_article(title, snippet)
+            or is_business_dispute_without_current_deal(title, snippet)
+            or is_transaction_education_event(title)
+            or is_funding_program_cumulative_result(title, snippet)
+            or is_investment_fund_raising(title, snippet)
+            or has_ambiguous_rejected_bid_and_tender(title, snippet)):
+        return DEFAULT_STAGE, []
+    if is_self_tender_offer(title, snippet):
+        return GOVERNANCE_STAGE, ["자사주 공개매수"]
+    if is_owner_stake_tender_offer(title, snippet):
+        return GOVERNANCE_STAGE, ["주주 지분 확대"]
+    if is_unconfirmed_transaction_headline(title):
+        return "진행 중 딜/매각설", ["거래 미확정"]
+    if is_existing_subsidiary_stake_increase(title, snippet):
+        return STRATEGIC_INVESTMENT_STAGE, ["기존 자회사 지분 확대"]
     if is_transaction_enforcement_coverage(title, snippet):
         return GOVERNANCE_STAGE, ["규제 관련 보도"]
     if is_transaction_comment_or_demand(title):
@@ -1294,6 +1333,8 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
         return DEFAULT_STAGE, []
     if is_specific_startup_funding_event(title, snippet):
         return STARTUP_VC_STAGE, ["투자 유치"]
+    if is_acquisition_investment_participation(title, snippet):
+        return STRATEGIC_INVESTMENT_STAGE, ["인수 투자 참여"]
     if _is_explicit_minority_stake_headline(title):
         return STRATEGIC_INVESTMENT_STAGE, ["소수지분 취득"]
     if _is_primary_naver_dunamu_regulatory_article(title, text):
@@ -1592,7 +1633,9 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
         normalized_stage = _normalize_stage_label(stage)
         if normalized_stage in {REGULATORY_STAGE, STRATEGIC_INVESTMENT_STAGE, STARTUP_VC_STAGE}:
             continue
-        if normalized_stage == FAILED_DEAL_STAGE and has_only_background_failure(text):
+        if normalized_stage == FAILED_DEAL_STAGE and (
+            has_only_background_failure(text) or has_only_conditional_failure(text)
+        ):
             continue
         matches = _matched_keywords(text, keywords)
         if normalized_stage == "확정 딜/공시" and not _has_strong_transaction_signal(text):
@@ -1962,7 +2005,12 @@ def _has_korean_transaction_context(item: NewsItem, text: str) -> bool:
             flags=re.IGNORECASE,
         )
     )
-    if has_foreign_signal or has_foreign_currency or any(
+    geography = infer_geography(item)
+    if geography == GEO_FOREIGN:
+        return False
+    if geography in {GEO_INBOUND, GEO_OUTBOUND, GEO_CROSS_BORDER}:
+        return True
+    if has_foreign_signal or has_foreign_currency or is_foreign_news_desk(item) or any(
         term in lowered for term in KNOWN_FOREIGN_STARTUP_TERMS
     ):
         return has_korean_party_or_market
@@ -2381,7 +2429,7 @@ def _has_explicit_new_governance_action(title: str) -> bool:
 def _has_failed_deal_signal(text: str) -> bool:
     lowered = text.lower()
     failure_text = _without_negated_cancellation_claims(lowered)
-    if has_only_background_failure(failure_text):
+    if has_only_background_failure(failure_text) or has_only_conditional_failure(failure_text):
         return False
     if transaction_claim_context(failure_text) == "requested":
         return False
@@ -2400,6 +2448,8 @@ def _has_failed_deal_signal(text: str) -> bool:
 def _has_current_preferred_bidder_milestone(title: str, snippet: str = "") -> bool:
     """Keep a live preferred-bidder result above historical failed attempts."""
 
+    if has_current_contract_headline(title):
+        return False
     headline = re.sub(r"\s+", " ", str(title or "")).strip().lower()
     if (
         "우선협상대상자 지정기간" in headline
@@ -2534,6 +2584,8 @@ def _without_negated_cancellation_claims(text: str) -> str:
 
 def _is_uncertain_failure_reference(text: str) -> bool:
     lowered = text.lower()
+    if has_only_conditional_failure(text):
+        return True
     contract_state = contract_failure_state(lowered)
     if contract_state == "failed":
         return False
@@ -4191,6 +4243,8 @@ def _confirmed_headline_transaction_tags(title: str) -> list[str]:
             return ["사업 양수도"]
         return ["주식양수도"]
 
+    if has_current_contract_headline(title):
+        return ["계약 체결"]
     return []
 
 

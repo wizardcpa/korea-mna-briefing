@@ -138,6 +138,24 @@ def editorial_checks(golden, cards, events, event_facts, delivered_facts, newly_
             checks[name + ":card_count"] = len(matches) == group["card_count"]
         if "max_card_count" in group:
             checks[name + ":max_card_count"] = len(matches) <= group["max_card_count"]
+        if group.get("candidate_source_urls"):
+            candidates = [e for e in events if any(fragment in link.get("url", "")
+                for fragment in group["candidate_source_urls"] for link in e.get("source_links", []))]
+            checks[name + ":candidate_preserved"] = bool(candidates) and all(
+                any(fragment in link.get("url", "") for e in candidates for link in e.get("source_links", []))
+                for fragment in group["candidate_source_urls"])
+            if "candidate_status" in group:
+                checks[name + ":candidate_history_status"] = bool(candidates) and all(
+                    e.get("status") == group["candidate_status"] for e in candidates)
+            if group.get("candidate_required_parties"):
+                parties = {normalize(value) for value in group["candidate_required_parties"]}
+                checks[name + ":candidate_subject"] = bool(candidates) and all(
+                    parties.issubset({normalize(value) for value in e.get("transaction_parties", [])})
+                    for e in candidates)
+            if group.get("candidate_forbidden_facts"):
+                checks[name + ":candidate_supported_facts"] = bool(candidates) and all(
+                    not set(group["candidate_forbidden_facts"]).intersection(e.get("material_facts", []))
+                    for e in candidates)
         for key, same in (("same_event_source_urls", True), ("separate_event_source_urls", False)):
             if group.get(key):
                 owners = [{e["event_id"] for e in events

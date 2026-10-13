@@ -22,15 +22,18 @@ from newsclipper.entity_identity import legacy_acronym_event_ids
 from newsclipper.transaction_evidence import (
     confirmed_contract_clauses,
     failure_is_transaction_outcome,
+    has_only_conditional_failure,
     headline_is_operational_investment,
 )
 from newsclipper.event_semantics import (
+    amount_is_share_cancellation,
     has_confirmed_regulatory_approval,
     has_non_transaction_amount_context,
     is_fund_closing_context,
 )
 from newsclipper.issues import (
     ALIAS_ACTION_OVERRIDES,
+    FUNDING_NEWS_WINDOW,
     IssueCluster,
     canonical_company_name,
     cluster_event_id,
@@ -529,7 +532,8 @@ def evaluate_event_history(
         raise EventLedgerError("Event ledger 'events' must be an object.")
     receipts = Path(receipt_dir) if receipt_dir is not None else Path(ledger_path).parent.parent / ".delivery-receipts"
     receipt_ipo_facts = _delivered_ipo_roundup_facts(receipts, current_time)
-    receipt_title_facts = _delivered_semantic_facts_by_url(receipts, current_time)
+    delivered_cards: list[tuple[str, str, datetime]] = []
+    receipt_title_facts = _delivered_semantic_facts_by_url(receipts, current_time, delivered_cards=delivered_cards)
 
     event_order: list[str] = []
     current_facts: dict[str, set[str]] = {}
@@ -567,6 +571,12 @@ def evaluate_event_history(
         previous_events,
         current_time,
     )
+    corrected_receipt_facts = _receipt_identity_comparison_facts(
+        delivered_cards, current_items, previous_events, previous_ids_by_url_hash,
+    )
+    receipt_invalidated_facts = _receipt_conditional_failure_exclusions(
+        delivered_cards, previous_events, previous_ids_by_url_hash,
+    )
     statuses: dict[str, str] = {}
     display_event_ids: list[str] = []
     serialized_facts: dict[str, list[str]] = {}
@@ -582,14 +592,17 @@ def evaluate_event_history(
             previous_ids_by_url_hash,
             previous_ids_by_family_key,
             current_time,
+            receipt_title_facts=receipt_title_facts,
+            receipt_invalidated_facts=receipt_invalidated_facts,
         )
-        if not previous_entries and not receipt_ipo_facts.get(event_id):
+        if not previous_entries and not receipt_ipo_facts.get(event_id) and not corrected_receipt_facts.get(event_id):
             status = "new"
             additions = {
                 fact for fact in facts if fact != "status:observed"
             }
         else:
             previous_facts: set[str] = set(receipt_ipo_facts.get(event_id, ()))
+            previous_facts.update(corrected_receipt_facts.get(event_id, ()))
             for previous in previous_entries:
                 entry_facts = {
                     str(value)
@@ -610,6 +623,8 @@ def evaluate_event_history(
                         visible = receipt_title_facts.get(url_hash, set())
                         previous_facts.update(visible if event_id.startswith("event:enforcement:") else
                             visible.intersection({"status:unconfirmed", "status:denied"}))
+                        if _receipt_funding_round_matches(event_id, visible):
+                            previous_facts.update(value for value in visible if value.startswith("round:"))
                         if url_hash in current_url_hashes[event_id]:
                             # A corrected failure parser can recover a fact
                             # explicitly visible in this exact sent source.
@@ -924,12 +939,16 @@ def _visible_ipo_registration_issuer(title: str) -> str:
     return canonical_company_name(match.group("issuer")) if match else ""
 
 
-def _delivered_semantic_facts_by_url(receipt_dir: Path, as_of: datetime) -> dict[str, set[str]]:
-    """Recover only a response actually visible in a verified prior delivery.
+def _delivered_semantic_facts_by_url(
+    receipt_dir: Path, as_of: datetime, *,
+    delivered_cards: list[tuple[str, str, datetime]] | None = None,
+) -> dict[str, set[str]]:
+    """Recover only semantics visible in a verified prior delivery.
 
-    Older parsers missed synonymous responses and labelled enforcement news as
-    transactions. A matched event alone cannot prove the fact was sent; its title, primary
-    article URL, receipt digest, and strictly earlier delivery time must agree.
+    Older parsers missed responses and funding rounds or labelled enforcement
+    news as transactions. A matched event alone cannot prove a fact was sent;
+    its title, primary article URL, receipt digest, and strictly earlier
+    delivery time must agree.
     """
 
     result: dict[str, set[str]] = {}
@@ -956,12 +975,28 @@ def _delivered_semantic_facts_by_url(receipt_dir: Path, as_of: datetime) -> dict
                     title = html.unescape(re.sub(r"<[^>]*>", "", lines[0])).strip()
                     if not re.match(r"^\d+\.\s", title):
                         continue
+                    primary_link = re.search(r'<a\s+href="([^"]+)"[^>]*>(.*?)</a>', lines[0])
+                    if not primary_link:
+                        primary_link = next((match for line in lines[1:]
+                            if (match := re.search(r'<a\s+href="([^"]+)"[^>]*>원문\s*(?:열기|보기)[^<]*</a>', line))), None)
+                    if (delivered_cards is not None and primary_link
+                            and as_of - sent_at <= timedelta(days=7) and len(delivered_cards) < 1000):
+                        delivered_cards.append((re.sub(r"^\d+\.\s+", "", title),
+                            html.unescape(primary_link.group(1)), sent_at))
                     fact = _deal_disclaimer_status_fact(title)
                     facts = {fact} if fact else set()
                     if is_transaction_enforcement_event(title):
                         facts.update(_regulatory_enforcement_facts(title, ""))
                     elif failure_is_transaction_outcome(title):
                         facts.add("status:failed")
+                    funding_title = re.sub(r"^\d+\.\s+", "", title)
+                    funding_lead = LEADING_COUNTERPARTY_RE.match(funding_title)
+                    funding_rounds = _round_facts(funding_title)
+                    if funding_lead and len(funding_rounds) == 1 and FUNDING_ACTION_RE.search(funding_title):
+                        subject = _normalize_funding_subject(canonical_company_name(funding_lead.group("party")))
+                        if subject and subject not in AMBIGUOUS_FUNDING_SUBJECTS:
+                            facts.update(funding_rounds)
+                            facts.add("funding-subject:" + subject)
                     for source in re.finditer(r'<a\s+href="([^"]+)"[^>]*>(.*?)</a>', card):
                         source_url = html.unescape(source.group(1))
                         label = html.unescape(re.sub(r"<[^>]*>", "", source.group(2)))
@@ -977,6 +1012,162 @@ def _delivered_semantic_facts_by_url(receipt_dir: Path, as_of: datetime) -> dict
                         result.setdefault(url_hash, set()).update(facts)
         except (OSError, ValueError, TypeError, AttributeError, EventLedgerError):
             continue
+    return result
+
+
+def _receipt_conditional_failure_exclusions(
+    cards: list[tuple[str, str, datetime]],
+    events: dict[str, Any],
+    ids_by_url_hash: dict[str, set[str]],
+) -> dict[str, set[str]]:
+    """Correct a conditional failure only in the read-only comparison view.
+
+    The receipt parser already verified delivery, digest and recency. An old
+    failed fact is invalidated only when its own source URL was delivered in
+    the entry's latest sent batch and that headline explicitly states a
+    contingency. Any verified actual failure owned by the same entry vetoes
+    the correction; a later real failed delivery therefore remains a baseline.
+    """
+    conditional: set[str] = set()
+    asserted: set[str] = set()
+    for title, url, sent_at in cards:
+        for event_id in ids_by_url_hash.get(event_url_hash(url), ()):
+            entry = events.get(event_id)
+            if not isinstance(entry, dict) or "status:failed" not in entry.get("facts", []):
+                continue
+            if failure_is_transaction_outcome(title):
+                asserted.add(event_id)
+            if (entry.get("last_sent")
+                    and abs(_parse_ledger_timestamp(entry["last_sent"]) - sent_at) <= timedelta(minutes=2)
+                    and re.search(r"인수|매각|합병|공개\s*매수|계약|협상", title)
+                    and has_only_conditional_failure(title)):
+                conditional.add(event_id)
+    return {event_id: {"status:failed"} for event_id in conditional - asserted}
+
+
+def _receipt_transaction_signature(item: ClassifiedItem) -> tuple[str, str, str] | None:
+    """Require two explicit parties, never a company-only history alias."""
+    from newsclipper.company_extractor import (
+        COMPANY_CORE, headline_control_sale_parties, personal_stake_transaction_parties,
+    )
+
+    title, snippet = item.item.title, item.item.raw_snippet
+    roles = item.item.metadata.get("transaction_party_roles", {})
+    buyers = {canonical_company_name(value) for value in roles.get("buyer", [])}
+    targets = {canonical_company_name(value) for value in roles.get("target", [])}
+    personal = personal_stake_transaction_parties(title, snippet)
+    if personal:
+        buyers, targets = {canonical_company_name(personal[0])}, {canonical_company_name(personal[1])}
+    all_share = bool(re.search(r"(?:전량|전액)?\s*주식교환\s*(?:합병|인수)", title))
+    if all_share and (len(buyers) != 1 or len(targets) != 1):
+        pair = re.match(rf"^(?P<buyer>{COMPANY_CORE})\s*[,，]\s*(?P<target>{COMPANY_CORE})(?:와|과)\s", title)
+        if pair:
+            buyers = {canonical_company_name(pair.group("buyer"))}
+            targets = {canonical_company_name(pair.group("target"))}
+    if len(buyers) != 1 or len(targets) != 1 or not all(buyers | targets) or buyers == targets:
+        return None
+    if personal or re.search(r"공개\s*매수", title):
+        family = "stake"
+    elif re.search(r"인수|양수", title) or all_share:
+        family = "acquisition"
+    elif (item.story_role == "transaction"
+          and (sale_pair := headline_control_sale_parties(title))
+          and buyers == {canonical_company_name(sale_pair[0])}
+          and targets == {canonical_company_name(sale_pair[1])}
+          and not re.search(r"지난해|작년|과거|당시|전년|매각\s*(?:했던|한\s*후|이후)", title)):
+        # Target-led control sales and acquisitions describe the same deal
+        # only when the headline binds both roles. An unscoped sale mention
+        # or background company cannot bridge an old, polluted event ID.
+        family = "acquisition"
+    else:
+        return None
+    return next(iter(buyers)), next(iter(targets)), family
+
+
+def _receipt_analysis_signature(
+    item: ClassifiedItem, *, delivered_headline: bool = False,
+) -> tuple[str, str] | None:
+    """Match an identical named-company analysis, preserving dated event IDs."""
+    from newsclipper.company_extractor import COMPANY_CORE, clean_company_candidate
+
+    if not delivered_headline and (item.event_type != "governance" or item.story_role != "analysis"):
+        return None
+    title = re.sub(r"\s+", " ", html.unescape(item.item.title)).strip()
+    subject = re.match(
+        rf"^\[(?P<company>{COMPANY_CORE})\s+(?:인적분할|물적분할)(?=\s|[,，\]])",
+        title,
+    )
+    if not subject or not (name := clean_company_candidate(subject.group("company"))):
+        return None
+    return canonical_company_name(name), title
+
+
+def _receipt_identity_comparison_facts(
+    cards: list[tuple[str, str, datetime]],
+    current_items: dict[str, list[ClassifiedItem]], events: dict[str, Any],
+    ids_by_url_hash: dict[str, set[str]],
+) -> dict[str, set[str]]:
+    """Rebuild a comparison baseline from actual delivered headline evidence.
+
+    Corrected entity parsing may replace a polluted old ID while a new publisher
+    repeats the same deal. Only a successful, digest-verified receipt, a primary
+    URL owned by a ledger entry sent in that batch, and an exact bilateral party
+    match bridge that change. A named split-analysis also requires its entire
+    headline to match; its dated ID policy remains unchanged. No old entry's
+    unscoped facts are imported. Parsing
+    is bounded to 1,000 recent cards and each source/title is parsed only once.
+    """
+    wanted: dict[tuple[str, str, str], set[str]] = {}
+    wanted_analyses: dict[tuple[str, str], set[str]] = {}
+    for event_id, items in current_items.items():
+        if event_id.startswith("event:governance-analysis:"):
+            analysis_signatures = [_receipt_analysis_signature(item) for item in items]
+            if analysis_signatures and all(analysis_signatures) and len(set(analysis_signatures)) == 1:
+                wanted_analyses.setdefault(analysis_signatures[0], set()).add(event_id)
+            continue
+        if not event_id.startswith(("event:deal:", "event:ownership-transfer:")):
+            continue
+        signatures = {signature for item in items if (signature := _receipt_transaction_signature(item))}
+        if len(signatures) == 1:
+            wanted.setdefault(next(iter(signatures)), set()).add(event_id)
+    if not (wanted or wanted_analyses) or not cards:
+        return {}
+    from newsclipper.classifier import classify_item
+    from newsclipper.config import load_queries
+
+    queries = load_queries()
+    result: dict[str, set[str]] = {}
+    seen: set[tuple[str, str]] = set()
+    for title, url, sent_at in cards:
+        url_hash = event_url_hash(url)
+        if (url_hash, title) in seen:
+            continue
+        seen.add((url_hash, title))
+        entries = [events[key] for key in ids_by_url_hash.get(url_hash, ()) if isinstance(events.get(key), dict)]
+        if not any(entry.get("last_sent") and abs(_parse_ledger_timestamp(entry["last_sent"]) - sent_at) <= timedelta(minutes=2)
+                   for entry in entries):
+            continue
+        # The empty snippet is deliberate: metadata and an unseen article body
+        # cannot supply facts that the recipient never saw in the sent card.
+        projected = classify_item(NewsItem(title, url, urlsplit(url).hostname or "", sent_at, "", "news_search"), queries)
+        # A saved headline has no original article body, so today's classifier
+        # may conservatively label it review. The current article must be a
+        # governance analysis, and the full named-company headline must still
+        # match exactly; the verified receipt proves that headline was sent.
+        analysis_signature = _receipt_analysis_signature(projected, delivered_headline=True)
+        if analysis_signature in wanted_analyses:
+            for event_id in wanted_analyses[analysis_signature]:
+                result.setdefault(event_id, set()).add("status:observed")
+        signature = _receipt_transaction_signature(projected)
+        if signature not in wanted:
+            continue
+        facts = material_event_facts([projected])
+        facts.update({"party:" + signature[0], "party:" + signature[1]})
+        if ("stage:confirmed" in facts and re.search(r"(?:인수|합병|주식양수도)\s*계약", title)
+                and not re.search(r"예정|검토|추진|가능성|협상|논의", title)):
+            facts.add("status:contract")
+        for event_id in wanted[signature]:
+            result.setdefault(event_id, set()).update(facts)
     return result
 
 
@@ -1150,7 +1341,14 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             # monotonic phase guard below does not hide a real new process.
             item_status_facts.add("status:process-restart")
         facts.update(item_status_facts)
-        facts.update(_round_facts(transaction_evidence_source))
+        if is_funding_event:
+            # The source-aware round extractor checks the current recipient
+            # and historical qualifiers before admitting snippet evidence.
+            # A past raise mentioned below an unlabelled headline must not
+            # become the identity or material fact of today's financing.
+            facts.update("round:" + value for value in funding_headline_rounds(classified))
+        else:
+            facts.update(_round_facts(transaction_evidence_source))
         headline_round_facts.update(_round_facts(item.title))
         if is_policy_event:
             facts.update(_policy_status_facts(item.title))
@@ -1201,7 +1399,19 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             headline_amounts = _funding_material_amount_discriminators(
                 item.title
             )
-            funding_amounts = headline_amounts or _funding_material_amount_discriminators(transaction_evidence_source)
+            funding_amounts = headline_amounts or {
+                value
+                for claim in amount_review.get("claims", [])
+                if claim.get("url") == item.url
+                and claim.get("source") == "snippet"
+                and claim.get("role") in {"round_total", "round_target"}
+                and (
+                    not _round_facts(item.title)
+                    or not _round_facts(str(claim.get("evidence") or ""))
+                    or _round_facts(item.title) == _round_facts(str(claim.get("evidence") or ""))
+                )
+                for value in _funding_material_amount_discriminators(str(claim.get("evidence") or ""))
+            }
             if any(claim.get("role") == "round_target" and claim.get("url") == item.url for claim in amount_review.get("claims", [])):
                 facts.update(value.replace("amount:", "funding-target:", 1) for value in funding_amounts)
                 facts.add("status:funding-process")
@@ -1379,6 +1589,8 @@ def _classified_current_state(
     if has_partial_transaction_completion(classified.item):
         return "ongoing"
     if is_future_transaction_completion(classified.item):
+        return "confirmed" if has_current_contract_assertion(classified.item) else "ongoing"
+    if _has_only_pending_or_negated_completion(classified.item.title):
         return "confirmed" if has_current_contract_assertion(classified.item) else "ongoing"
     headline = _normalize_material_text(classified.item.title)
     if (
@@ -2005,6 +2217,9 @@ def _matching_previous_entries(
     event_ids_by_url_hash: dict[str, set[str]],
     event_ids_by_family_key: dict[str, set[str]],
     current_time: datetime,
+    *,
+    receipt_title_facts: dict[str, set[str]] | None = None,
+    receipt_invalidated_facts: dict[str, set[str]] | None = None,
 ) -> list[dict[str, Any]]:
     matching_ids: set[str] = set()
     reviewed_owner = _reviewed_history_owner_id(event_id, events, current_time)
@@ -2013,6 +2228,22 @@ def _matching_previous_entries(
     exact = events.get(event_id)
     if isinstance(exact, dict) and _entry_is_recent(exact, current_time):
         matching_ids.add(event_id)
+    if receipt_title_facts and event_id.startswith("event:funding:"):
+        subject, separator, discriminator = event_id.removeprefix("event:funding:").partition(":")
+        legacy_id = "event:funding:" + subject
+        legacy_entry = events.get(legacy_id)
+        if (
+            separator and discriminator.startswith("round:")
+            and isinstance(legacy_entry, dict)
+            and legacy_entry.get("last_sent")
+            and timedelta(0) < current_time - _parse_ledger_timestamp(legacy_entry["last_sent"]) <= FUNDING_NEWS_WINDOW
+            and _receipt_funding_rounds_for_entry(subject, legacy_entry, receipt_title_facts) == {discriminator}
+        ):
+            # A newly understood round can refine yesterday's generic ID,
+            # but only its verified delivered headline proves which round.
+            # The short news window avoids linking a later independent raise
+            # merely because the recipient and round label happen to recur.
+            matching_ids.add(legacy_id)
     for legacy_id in LEGACY_EVENT_IDS_BY_CURRENT_ID.get(event_id, ()):
         legacy_entry = events.get(legacy_id)
         if isinstance(legacy_entry, dict) and _legacy_event_mapping_is_compatible(
@@ -2036,6 +2267,23 @@ def _matching_previous_entries(
         entry = events.get(matching_id)
         if not isinstance(entry, dict) or not _entry_is_recent(entry, current_time):
             continue
+        if receipt_invalidated_facts and (excluded := receipt_invalidated_facts.get(matching_id)):
+            # Evaluation must never rewrite the sent ledger. Correct only the
+            # comparison copy, including observed state used by legacy matching.
+            entry = dict(entry)
+            for field in ("facts", "observed_facts"):
+                if field in entry:
+                    entry[field] = [value for value in entry[field] if value not in excluded]
+        if receipt_title_facts and event_id.startswith("event:funding:"):
+            subject, _, discriminator = event_id.removeprefix("event:funding:").partition(":")
+            if matching_id == "event:funding:" + subject and discriminator.startswith("round:"):
+                delivered_rounds = _receipt_funding_rounds_for_entry(subject, entry, receipt_title_facts)
+                if delivered_rounds.difference({discriminator}):
+                    # A generic old entry may aggregate several rounds. Its
+                    # amount facts have no source ownership, so even a known
+                    # bridge headline cannot attribute a Series B amount to
+                    # that bridge. Fail closed, including URL-linked matches.
+                    continue
         if (
             event_id == "event:ownership-transfer:케이조선"
             and matching_id == "event:alias:태광산업케이조선|failed-deal"
@@ -2055,6 +2303,31 @@ def _matching_previous_entries(
                     entry[field] = [value for value in entry[field] if value not in {"status:failed", "status:completed"}]
         entries.append(entry)
     return entries
+
+
+def _receipt_funding_round_matches(event_id: str, visible: set[str]) -> bool:
+    if not event_id.startswith("event:funding:"):
+        return False
+    subject, _, discriminator = event_id.removeprefix("event:funding:").partition(":")
+    return (
+        discriminator.startswith("round:")
+        and "funding-subject:" + subject in visible
+        and {value for value in visible if value.startswith("round:")} == {discriminator}
+    )
+
+
+def _receipt_funding_rounds_for_entry(
+    subject: str,
+    entry: dict[str, Any],
+    receipt_title_facts: dict[str, set[str]],
+) -> set[str]:
+    return {
+        fact
+        for url_hash in _entry_url_hashes(entry)
+        if "funding-subject:" + subject in receipt_title_facts.get(url_hash, set())
+        for fact in receipt_title_facts[url_hash]
+        if fact.startswith("round:")
+    }
 
 
 def _current_event_provenance(
@@ -2457,6 +2730,9 @@ def record_sent_events(
         return
     timestamp = (recorded_at or datetime.now(timezone.utc)).astimezone(KST).isoformat()
     current_time = datetime.fromisoformat(timestamp)
+    receipt_title_facts = _delivered_semantic_facts_by_url(
+        Path(ledger_path).parent.parent / ".delivery-receipts", current_time,
+    )
     payload = load_event_ledger(ledger_path)
     events = payload.setdefault("events", {})
     observed_clusters = (
@@ -2543,6 +2819,7 @@ def record_sent_events(
             event_ids_by_url_hash,
             event_ids_by_family_key,
             current_time,
+            receipt_title_facts=receipt_title_facts,
         )
         # A newly corrected parser ID can match a reviewed owner by the exact
         # article URL before anyone has approved that new ID as an alias.
@@ -3164,9 +3441,13 @@ def _latest_timestamp_value(values: list[str]) -> str:
 
 def _status_facts(text: str, *, source_text: str | None = None) -> set[str]:
     groups = {
-        "status:completed": ["거래종결", "인수완료", "잔금완납", "대금완납", "클로징"],
+        "status:completed": [
+            "거래종결", "인수완료", "매각완료", "양도완료", "양수완료",
+            "잔금완납", "대금완납", "클로징",
+        ],
         "status:contract": [
             "주식양수도계약",
+            "주식매매계약",
             "본계약",
             "spa체결",
             "인수계약체결",
@@ -3199,7 +3480,7 @@ def _status_facts(text: str, *, source_text: str | None = None) -> set[str]:
         text,
     ):
         facts.add("status:public-sale-preparation")
-    if is_fund_closing_context(text):
+    if is_fund_closing_context(text) or _has_only_pending_or_negated_completion(source_text or text):
         facts.discard("status:completed")
     if "우선협상대상자지정기간" in text and "연장" in text:
         facts.discard("status:preferred-bidder")
@@ -3235,6 +3516,34 @@ def _status_facts(text: str, *, source_text: str | None = None) -> set[str]:
         _capital_market_status_facts(source_text if source_text is not None else text)
     )
     return facts
+
+
+def _has_only_pending_or_negated_completion(text: str) -> bool:
+    """Keep an explicitly qualified closing out of visible completion facts.
+
+    The title-only renderer clears inferred status labels, so the legacy fact
+    fallback must observe these qualifiers too. In particular, adding sale and
+    transfer synonyms must not turn ``매각 완료 예정`` into a delivered closing.
+    """
+
+    dense = re.sub(r"\s+", "", str(text or "").lower())
+    matches = list(re.finditer(
+        r"(?:인수|매각|양도|양수|합병|거래)(?:가|를)?(?:완료|종결)|클로징",
+        dense,
+    ))
+    if not matches:
+        return False
+    for match in matches:
+        tail = dense[match.end():]
+        prefix = dense[max(0, match.start() - 20):match.start()]
+        if (
+            re.match(r"(?:[\"'‘’“”])?(?:예정|계획|추진|가능성|전망|목표|임박|직전|앞두|앞둔|눈앞|관측|여부|설(?:$|[에이은는]))", tail)
+            or re.match(r"(?:하지|되지|한것은|된것은|된게|한게)(?:못|않|아니)|(?:하지|되지)못|아직아니", tail)
+            or re.search(r"내년|다음달|내달|다음주|내주|익월", prefix)
+        ):
+            continue
+        return False
+    return True
 
 
 def _has_transaction_process_delay(text: str) -> bool:
@@ -3811,6 +4120,12 @@ def _material_additions(
 
     phase_rank = {"stage:ongoing": 1, "stage:confirmed": 2}
     previous_phase = max((phase_rank.get(value, 0) for value in previous), default=0)
+    if previous.intersection({"status:contract", "status:completed"}):
+        # Signing/closing already establishes the coarser confirmed phase.
+        # A parser later learning that phase label is not another milestone,
+        # including when the signing exists only in a reviewed comparison
+        # baseline. Keep the original delivered facts unchanged.
+        previous_phase = max(previous_phase, phase_rank["stage:confirmed"])
     ipo_phase_rank = {
         "status:ipo-technical-evaluation-passed": 1,
         "status:ipo-applied": 2,
@@ -4186,6 +4501,11 @@ def _is_new_generation(current: set[str], previous: set[str]) -> bool:
 def _round_facts(text: str) -> set[str]:
     lowered = str(text or "").lower()
     patterns = {
+        "bridge": (
+            r"(?<![가-힣A-Za-z0-9])(?:브릿지|브리지|bridge)(?=\s*"
+            r"(?:\d[\d,.억만천백조 ]*(?:원|달러|유로)?\s*)?"
+            r"(?:투자|라운드|펀딩|유치|조달|round|funding|financing))",
+        ),
         "seed": (
             r"(?<![가-힣A-Za-z0-9])시드(?=(?:투자|라운드|펀딩|유치|조달|[^가-힣A-Za-z0-9]|$))",
             r"프리\s*[-]?\s*시드",
@@ -4309,6 +4629,8 @@ def _price_facts(
         source,
         flags=re.IGNORECASE,
     ):
+        if amount_is_share_cancellation(source, match.start(), match.end()):
+            continue
         prefix = source[max(0, match.start() - 32) : match.start()]
         context = source[
             max(0, match.start() - 48) : min(len(source), match.end() + 48)
@@ -4353,6 +4675,8 @@ def _price_facts(
         facts.add(f"price:{number}{unit}{currency}")
 
     for amount in iter_korean_won_amounts(source):
+        if amount_is_share_cancellation(source, amount.start, amount.end):
+            continue
         prefix = source[max(0, amount.start - 32) : amount.start]
         context = source[
             max(0, amount.start - 48) : min(len(source), amount.end + 48)
@@ -4543,7 +4867,7 @@ def _amount_has_explicit_deal_price_context(
     return bool(
         re.search(
             r"(?:공개매수가|공개매수\s*가격|매수가|주당|매각가|"
-            r"인수가|거래\s*(?:대금|금액)|매매\s*대금|"
+            r"인수가|(?:인수|매각|거래)\s*(?:대금|금액)|매매\s*대금|"
             r"양수가액|양도가액|투자금|투자액)"
             r"\s*(?:은|는|이|가|약)?\s*$",
             prefix,

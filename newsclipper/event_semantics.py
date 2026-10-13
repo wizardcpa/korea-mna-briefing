@@ -1,10 +1,173 @@
 from __future__ import annotations
+from newsclipper.amounts import iter_foreign_currency_amounts, iter_korean_won_amounts
+
 
 import re
 
 
 def compact_event_text(value: str) -> str:
     return re.sub(r"\s+", "", str(value or "")).lower()
+
+
+def is_unconfirmed_transaction_headline(title: str) -> bool:
+    """An issuer's denial of a decision must not match bare ``확정``."""
+    dense = compact_event_text(title)
+    if not re.search(r"인수|매각|합병|공개매수|지분.{0,8}처분", dense):
+        return False
+    # A firm contract with an undecided price/timetable is still a contract.
+    if re.search(r"(?:인수|매각|합병|주식양수도)계약(?:을)?(?:체결|맺)|(?:인수|매각|합병)(?:완료|종결)", dense):
+        return False
+    return bool(re.search(
+        r"(?:확정|결정)(?:된|한|된바|한바)?(?:것|사항|내용|바)?(?:은|이|는)?(?:없|않)|"
+        r"정해진(?:것|사항)(?:은|이)?없|아직미확정", dense
+    ))
+
+
+def is_business_dispute_without_current_deal(title: str, snippet: str = "") -> bool:
+    """A technology/label dispute does not itself announce a share sale."""
+    dense = compact_event_text(title)
+    dispute = bool(
+        re.search(r"기술.{0,6}(?:탈취|유출).{0,12}(?:의혹|분쟁|논란)|(?:탈취|유출)의혹", dense)
+        or (re.search(r"레이블|소속사", dense) and re.search(r"갈등|분쟁|족쇄", dense))
+    )
+    if not dispute:
+        return False
+    current_action = (
+        r"(?:인수|매각|합병|지분처분|주식양수도)(?:계약)?(?:을|를)?"
+        r"(?:체결|맺|완료|종결|철회|취소|무산|추진|검토|착수|개시|결정)|"
+        r"(?:매각|인수)(?:절차|협상)(?:를)?(?:개시|착수)|"
+        r"본입찰|예비입찰|우선협상대상자"
+    )
+    if re.search(current_action, dense):
+        return False
+    # Preserve an explicit new transaction in the lead. Historical IPO
+    # promises and old acquisitions in background cannot meet this guard.
+    for clause in re.split(r"\s*[|]\s*|(?<=[.!?])\s+", snippet):
+        if re.search(r"이번|이날|이달|최근|새로|금일", clause) and re.search(current_action, compact_event_text(clause)):
+            if not re.search(r"과거|당시|했던|앞서|전제로|\d+년\s*전", clause):
+                return False
+    return True
+
+
+def is_investment_recommendation_article(title: str, snippet: str = "") -> bool:
+    """A broker withdrawing a buy rating does not cancel the acquisition."""
+    from newsclipper.taxonomy import is_active_samsung_sdi_display_stake_sale
+
+    # Preserve the existing, identity-bound sale-process exception. It checks
+    # the seller/target and a live process, and rejects an old completed sale.
+    # A mere target-price note or the UBS advisory/rating story does not pass.
+    if is_active_samsung_sdi_display_stake_sale(title, snippet):
+        return False
+    headline = re.sub(r"^(?:\s*\[[^]]+\])+\s*", "", str(title or ""))
+    dense = compact_event_text(headline)
+    # A current transaction assertion outside the series badge wins.
+    if re.search(r"(?:인수|매각|합병|주식양수도)(?:계약)?(?:을|를)?(?:체결|완료|종결|철회|취소|무산|해지|추진|검토|승인|본입찰)", dense):
+        return False
+    rating = r"투자의견|목표주가|목표가|적정주가|적정가|매수의견|매수['’\"”]?철회|중립으로하향"
+    if re.search(rating, dense):
+        return True
+    # The provider may truncate precisely before the recommendation wording.
+    return bool(
+        re.search(r"\.\.\.|…|⋯", headline)
+        and re.match(r"\s*(?:[A-Za-z]{2,12}|[가-힣]{1,12}증권)\s*[,，]", headline)
+        and re.search(rating, compact_event_text(snippet))
+    )
+
+
+def is_transaction_education_event(title: str) -> bool:
+    dense = compact_event_text(title)
+    if re.search(r"(?:직원|임직원|주주)(?:대상)?설명회", dense) and re.search(r"인수|매각|합병", dense):
+        # An employee/shareholder briefing is part of the named live process,
+        # not a seminar selling general M&A education.
+        return False
+    event = re.search(r"세미나|설명회|강연|교육|포럼|워크숍", dense)
+    if not event or not re.search(r"개최|개막|연다|참가자모집|수강생모집", dense):
+        return False
+    return not re.search(r"(?:인수|매각|합병)계약(?:을|를)?(?:체결|맺)|투자(?:를)?유치(?:했다|완료|성공)", dense)
+
+
+def is_funding_program_cumulative_result(title: str, snippet: str = "") -> bool:
+    dense = compact_event_text(title)
+    return bool(
+        re.search(r"누적.{0,8}투자유치|누적.{0,15}(?:억원|조원).{0,8}투자유치", dense)
+        and re.search(r"\d+개(?:팀|기업|사)|\d+년간|창업지원|성과공유|캠프|프로그램", dense)
+        and not re.search(r"(?:이번|신규|시리즈[a-f]|브릿지|브리지|시드).{0,20}투자유치", dense)
+    )
+
+
+def is_investment_fund_raising(title: str, snippet: str = "") -> bool:
+    headline = compact_event_text(title)
+    if is_named_acquisition_financing_headline(title):
+        # A fund close can be the current financing update of a named live
+        # acquisition. Keep that deal link without treating fund size as price.
+        return False
+    if re.search(r"펀드(?:로부터|에서).{0,25}투자(?:를)?유치", headline):
+        return False
+    if re.search(r"(?:시리즈[a-f]|브릿지|브리지|시드).{0,20}투자유치", headline):
+        return False
+    if re.search(r"펀드.{0,20}(?:결성|조성|모집|클로징)|펀드레이징", headline):
+        # A company receiving a fund's investment is a separate current event.
+        return not re.search(r"펀드(?:로부터|에서).{0,25}투자(?:를)?유치", headline)
+    return bool(
+        re.search(r"투자유치|자금조달", headline)
+        and re.search(r"(?:투자자|출자자|기관|lp)(?:들)?(?:로부터|에게)", headline)
+        and re.search(r"(?:새|신규|인수를위한|투자를위한)펀드.{0,6}(?:조성|결성)|자금.{0,35}펀드(?:를)?조성", compact_event_text(snippet))
+    )
+
+
+def is_named_acquisition_financing_headline(title: str) -> bool:
+    """Require the current headline, not an old portfolio name in a snippet."""
+    target_pattern = re.compile(
+        r"(?:^|[,，:;…⋯!?]|\.{3})\s*[\"'‘’“”]?"
+        r"(?P<target>[가-힣a-z0-9&.㈜-]{2,40})[\"'‘’“”]?\s+"
+        r"(?:경영권\s*)?인수(?:전)?\s*"
+        r"(?:에\s*(?:투입|사용)|(?:재원|자금)\s*(?:확보|마련))"
+        r"(?!했|됐|했던|된|하던|한\s*바)",
+        flags=re.IGNORECASE,
+    )
+    generic = re.compile(
+        r"(?:(?:유망|국내외|국내|해외|글로벌|중소|대형|ai|인공지능|로봇|테크|바이오|게임|플랫폼)*)"
+        r"(?:기업|회사|업체|스타트업|자회사|계열사|사업부|사업부문)",
+        flags=re.IGNORECASE,
+    )
+    return any(not generic.fullmatch(match['target']) for match in target_pattern.finditer(str(title or '')))
+
+
+def is_self_tender_offer(title: str, snippet: str = "") -> bool:
+    headline = compact_event_text(title)
+    if "공개매수" not in headline:
+        return False
+    if is_owner_stake_tender_offer(title, snippet):
+        # Journalists also call a director's personal purchases "자사주";
+        # that does not make the issuer the buyer of its own shares.
+        return False
+    if re.search(r"경영권인수|적대적인수", headline):
+        return False
+    pattern = r"(?:자사주|자기주식|자사(?:의)?주식|자기(?:의)?주식|자사보통주).{0,24}(?:공개매수|재매입)"
+    return any(re.search(pattern, compact_event_text(clause)) for clause in [title, *re.split(r"[。|]|(?<=[.!?])\s+", snippet)])
+
+
+def has_ambiguous_rejected_bid_and_tender(title: str, snippet: str = "") -> bool:
+    dense = compact_event_text(title)
+    return bool(
+        re.search(r"인수제안(?:을)?거절.{0,40}공개매수", dense)
+        and not is_self_tender_offer(title, snippet)
+    )
+
+
+def is_owner_stake_tender_offer(title: str, snippet: str = "") -> bool:
+    from newsclipper.company_extractor import personal_stake_transaction_parties
+
+    headline = compact_event_text(title)
+    text = compact_event_text(title + " " + snippet)
+    if "공개매수" not in text or not re.search(r"지분|공개매수", headline):
+        return False
+    # Use the same role-bound issuer/person evidence as event identity.
+    if not personal_stake_transaction_parties(title, snippet):
+        return False
+    if re.search(r"적대적|경영권인수|경영권매각|경영권분쟁|외부인수|상장폐지", headline):
+        return False
+    return True
 
 
 def is_fund_closing_context(value: str) -> bool:
@@ -40,9 +203,76 @@ def has_explicit_transaction_price_context(value: str) -> bool:
     )
 
 
-def has_non_transaction_amount_context(value: str) -> bool:
+def amount_is_share_cancellation(value: str, start: int, end: int) -> bool:
+    """Bind a cancellation/reduction amount to its own nearby clause.
+
+    A share cancellation can prepare a sale, but its book amount is not the
+    sale consideration.  Inspect each amount separately so a genuine price
+    in the same headline survives alongside the capital action.
+    """
+
+    text = str(value or "")
+    before = text[max(0, start - 48):start]
+    after = text[end:min(len(text), end + 48)]
+    # An explicit price immediately introducing this amount, or the amount
+    # directly qualifying an acquisition, has a different role even when
+    # another clause discusses cancelling shares.
+    if re.search(
+        r"(?:거래|매매|양수도|양수|양도|인수|매각)\s*(?:대금|금액|가액|가)"
+        r"\s*(?:은|는|이|가|약|총|:)?\s*$",
+        before,
+    ) or re.match(r"\s*(?:에|으로)\s*(?:인수|매각|양수|양도)", after):
+        return False
+
+    # Do not cross another amount: ``소각 후 매각대금 500억원`` and a
+    # later, separate sale price must not inherit the cancellation role.
+    before = re.split(r"[\d…;|!?]|\.(?!\d)", before)[-1]
+    after = re.split(r"[\d…;|!?]|\.(?!\d)", after)[0]
+    cancellation_label = (
+        r"(?:소각\s*(?:금액|규모|가액|액)|감자\s*(?:금액|규모|액)|"
+        r"(?:자사주|자기주식|보통주|주식|지분|자본금)\s*(?:전량\s*)?(?:소각|감자))"
+    )
+    if re.search(
+        cancellation_label + r"\s*(?:은|는|이|가|:)?\s*(?:약|총|무려)?\s*$",
+        before,
+    ):
+        return True
+
+    if re.match(
+        r"[\s\"'‘’“”]*(?:어치|규모(?:의)?|상당(?:의)?|의)?\s*"
+        r"(?:자사주|자기\s*주식|보통주(?:\s*지분)?|주식|지분|자본금)"
+        r"\s*(?:이|가|은|는|을|를)?\s*(?:과\s*주주로서의\s*권리를\s*)?"
+        r"(?:전량|모두|전액)?\s*(?:사라(?:진|졌)|소멸|잃(?:었|은))",
+        after,
+    ):
+        # A written-off equity value, including a historical acquisition
+        # investment whose shares/rights were lost, is not a new sale price.
+        # Require the loss to describe this amount's shares directly; general
+        # operating losses or a different transaction remain separate.
+        return True
+
+    return bool(re.match(
+        r"[\s\"'‘’“”]*(?:어치|규모(?:의)?|상당(?:의)?|의)?\s*"
+        r"(?:(?:자사주|자기\s*주식|보통주|주식|지분|자본금)[\s\"'‘’“”]*(?:을|를)?)?\s*"
+        r"(?:전량|모두|전액)?\s*(?:을|를)?\s*"
+        r"(?:소각|감자)(?=$|[\s\"'‘’“”.,…·:;!?]|한|하|했|해|후|결정|완료|추진|예정)",
+        after,
+    ))
+
+
+def has_non_transaction_amount_context(
+    value: str,
+    *,
+    amount_span: tuple[int, int] | None = None,
+) -> bool:
     """Return whether a nearby amount describes financing or another metric."""
 
+    if amount_span is not None and amount_is_share_cancellation(value, *amount_span):
+        return True
+    if amount_span is None:
+        amounts = [*iter_korean_won_amounts(value), *iter_foreign_currency_amounts(value)]
+        if amounts and all(amount_is_share_cancellation(value, amount.start, amount.end) for amount in amounts):
+            return True
     if has_explicit_transaction_price_context(value):
         return False
     compact = compact_event_text(value)

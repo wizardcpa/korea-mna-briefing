@@ -35,6 +35,13 @@ def _clauses(text: str) -> list[str]:
 def _modality(clause: str, start: int, end: int) -> str:
     """Inspect the assertion locally, retaining a later current contrast."""
     prefix, suffix = clause[:start], clause[end:end + 60]
+    if _FAILURE.fullmatch(clause[start:end]) and re.match(
+        r"\s*(?:땐|때(?:는|에)?|시(?:에는|엔|에)?(?=\s|[,，]|$)|의\s*가능성)",
+        suffix,
+    ):
+        # A contingency such as '통매각 불발 땐 분리매각' does not
+        # assert that the sale has failed. Bind this to the failure mention.
+        return "conditional"
     # Restrict every modality to this action, not to a later approval,
     # cancellation condition or another company's sentence.
     attached = re.split(r"(?:했|됐|되었)(?:고|으며|지만)|해\s|한\s*뒤|한\s*후|[,.…⋯]", suffix, maxsplit=1)[0]
@@ -113,6 +120,11 @@ def is_fundraising_process_headline(title: str) -> bool:
 def has_only_background_failure(text: str) -> bool:
     claims = [c for c in current_transaction_claims(text) if c.action == "failure"]
     return bool(claims) and all(c.modality in {"assessment", "historical"} for c in claims)
+
+
+def has_only_conditional_failure(text: str) -> bool:
+    claims = [c for c in current_transaction_claims(text) if c.action == "failure"]
+    return bool(claims) and all(c.modality == "conditional" for c in claims)
 
 
 def headline_is_operational_investment(title: str, snippet: str = "") -> bool:

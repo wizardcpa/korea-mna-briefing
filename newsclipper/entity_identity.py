@@ -320,8 +320,19 @@ class EntityRegistry:
                 observed_names.setdefault(normalized, [])
                 if raw not in observed_names[normalized]:
                     observed_names[normalized].append(raw)
+            bilingual = _bilingual_legal_acronym(raw)
             latin_key = _latin_acronym_key(raw)
             hangul_key = _hangul_acronym_key(raw)
+            if bilingual:
+                # The same acronym is explicitly repeated in Korean and
+                # Latin in one legal-name field. This is stronger evidence
+                # than deleting arbitrary Latin text or a holding-company
+                # suffix from an otherwise unrelated name.
+                korean, latin = bilingual
+                bucket = candidates.setdefault(latin.lower(), {"latin": [], "hangul": []})
+                for form, alias in (("hangul", raw), ("hangul", korean), ("latin", latin)):
+                    if alias not in bucket[form]:
+                        bucket[form].append(alias)
             key = latin_key or hangul_key
             if not key:
                 continue
@@ -428,6 +439,26 @@ def strip_legal_entity_suffix(normalized: str) -> str:
 
 def acronym_identity_key(value: str) -> str:
     return _latin_acronym_key(value) or _hangul_acronym_key(value)
+
+
+def _bilingual_legal_acronym(value: str) -> tuple[str, str] | None:
+    """Recognize an exact Hangul acronym plus its Latin legal spelling.
+
+    Require character-for-character pronunciation equality, so an English
+    subsidiary/holding name or an unrelated parenthetical name cannot be
+    silently linked to the Korean company.
+    """
+    match = re.fullmatch(
+        r"(?P<korean>[가-힣]+)\s*\(?\s*(?P<latin>[A-Za-z]{2,6}?)\s*"
+        r"(?:Co\.?\s*,?\s*(?:Ltd\.?|Limited)|Corporation|Corp\.?|Inc\.?|Ltd\.?)\s*\)?",
+        value, flags=re.IGNORECASE,
+    )
+    if not match:
+        return None
+    korean, latin = match.group("korean"), match.group("latin").upper()
+    if not _latin_acronym_key(latin) or _hangul_acronym_key(korean) != latin.lower():
+        return None
+    return korean, latin
 
 
 def _latin_acronym_key(value: str) -> str:

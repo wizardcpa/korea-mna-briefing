@@ -1,0 +1,401 @@
+{
+  "description": "Exact Oct 13 collected observations for target and governance subject regressions; merge same-URL observations before classification.",
+  "items": [
+    {
+      "title": "[딜 인사이드] 산은인베에 경영권 매각…몸값 낮췄다 I 블루엠텍①",
+      "url": "https://www.bloter.net/news/articleView.html?idxno=675464",
+      "source": "bloter.net",
+      "published_at": "2026-10-12T15:35:00+09:00",
+      "raw_snippet": "구주 231억·CB 360억…지난해 무산된 매각 재추진 12일 금융감독원 전자공시시스템에 따르면 블루엠텍은 8일 산은인베스트먼트와 최대주주 변경을 수반하는 주식양수도 계약을 체결했다. 산은인베스트먼트는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/293/0000091467?sid=101",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[딜 인사이드] 산은인베에 경영권 매각…몸값 낮췄다 I 블루엠텍①",
+      "url": "https://www.bloter.net/news/articleView.html?idxno=675464",
+      "source": "bloter.net",
+      "published_at": "2026-10-12T15:35:00+09:00",
+      "raw_snippet": "주식양수도 계약을 체결했다. 산은인베스트먼트는 한국산업은행이 지분 100%를 보유한 투자회사다. 거래가... 다만 영업손실 20억원을 기록하는 등 수익성 확보는 과제로 남아 있다. 산은인베스트먼트가 이러한 사업...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "영업양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/293/0000091467?sid=101",
+        "query_provenance": [
+          "영업양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스 매출 부진에 분리 매각 가능성…대구 4개점 고용 향방 주목",
+      "url": "https://www.idaegu.com/news/articleView.html?idxno=666206",
+      "source": "idaegu.com",
+      "published_at": "2026-10-12T14:46:00+09:00",
+      "raw_snippet": "현재 홈플러스는 전국 67개 대형마트 점포와 본사, 온라인사업부문 등을 영업양수도 방식으로 일괄 매각하는 방안을 추진하고 있다. 매각 주관사인 삼일회계법인을 통해 잠재적 인수 후보군에 투자안내서를 발송하고 이달...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "영업양수도",
+        "naver_link": "https://www.idaegu.com/news/articleView.html?idxno=666206",
+        "query_provenance": [
+          "영업양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[한화 인적분할, 갈라진 주주가치③] 사업 재편, 주주환원은 한쪽에만?",
+      "url": "http://www.smarttimes.co.kr/news/articleView.html?idxno=49512",
+      "source": "smarttimes.co.kr",
+      "published_at": "2026-10-12T10:52:00+09:00",
+      "raw_snippet": "㈜한화의 인적분할 이후 두 회사가 주주에게 제시한 기업가치 제고 방안의 차이가 부각되고 있다.... 설비투자에 2조1,000억원, 연구개발에 2조원, 인수·합병에 6,000억원을 배정했다.신설법인은 첫해 주당배당금 1,000원도...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "분할합병",
+        "naver_link": "http://www.smarttimes.co.kr/news/articleView.html?idxno=49512",
+        "query_provenance": [
+          "분할합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스 매출 부진에 분리 매각 가능성…대구 4개점 고용 향방 주목",
+      "url": "https://www.idaegu.com/news/articleView.html?idxno=666206",
+      "source": "idaegu.com",
+      "published_at": "2026-10-12T14:46:00+09:00",
+      "raw_snippet": "매각 주관사인 삼일회계법인을 통해 잠재적 인수 후보군에 투자안내서를 발송하고 이달 말까지 인수 의향자를 확보한다는 계획이지만, 현재까지 뚜렷한 인수 후보는 나타나지 않은 것으로 전해졌다. 이에 업계에서는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://www.idaegu.com/news/articleView.html?idxno=666206",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[딜 인사이드] 산은인베에 경영권 매각…몸값 낮췄다 I 블루엠텍①",
+      "url": "https://www.bloter.net/news/articleView.html?idxno=675464",
+      "source": "bloter.net",
+      "published_at": "2026-10-12T15:35:00+09:00",
+      "raw_snippet": "지난해 말 한 차례 무산됐던 경영권 매각을 재추진한 끝에 구주 인수와 신규 전환사채(CB) 발행을 결합한 거래 구조를 확정했다. 전체 거래 규모는 약 591억원으로, 기존 주주에게 지급하는 인수대금보다 회사에 직접...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/293/0000091467?sid=101",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[딜 인사이드] 산은인베에 경영권 매각…몸값 낮췄다 I 블루엠텍①",
+      "url": "https://www.bloter.net/news/articleView.html?idxno=675464",
+      "source": "bloter.net",
+      "published_at": "2026-10-12T15:35:00+09:00",
+      "raw_snippet": "전체 발행주식의 21.07%로, 기존 최대주주 측이 보유 지분을 전량 매각하는 구조다. 주당 인수가격은 3235원으로 총 매각대금은 약 231억원이다. 계약금 없이 거래종결일에 대금을 일시 지급하는 조건이며 거래종결...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/293/0000091467?sid=101",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[딜 인사이드] 산은인베에 경영권 매각…몸값 낮췄다 I 블루엠텍①",
+      "url": "https://www.bloter.net/news/articleView.html?idxno=675464",
+      "source": "bloter.net",
+      "published_at": "2026-10-12T15:35:00+09:00",
+      "raw_snippet": "CB 발행 공시에 따르면 산은인베스트먼트는 자신이 업무집행사원(GP)으로 참여하는 기관전용 사모펀드 또는 투자목적회사에 CB 인수계약상 지위를 이전할 예정이다. 펀드 출자자는 블루엠텍의 직접 주주로 나타나지...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사모펀드 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/293/0000091467?sid=101",
+        "query_provenance": [
+          "사모펀드 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[딜 인사이드] 산은인베에 경영권 매각…몸값 낮췄다 I 블루엠텍①",
+      "url": "https://www.bloter.net/news/articleView.html?idxno=675464",
+      "source": "bloter.net",
+      "published_at": "2026-10-12T15:35:00+09:00",
+      "raw_snippet": "산은인베스트먼트는 한국산업은행이 지분 100%를 보유한 투자회사다. 거래가 예정대로 종결되면... 이번 인수에 전략적투자자(SI)로 참여할 것으로 알려졌던 콜마그룹의 최종 투자 여부는 확인되지 않고 있다. 앞서...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://n.news.naver.com/mnews/article/293/0000091467?sid=101",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[한화 인적분할, 갈라진 주주가치③] 사업 재편, 주주환원은 한쪽에만?",
+      "url": "http://www.smarttimes.co.kr/news/articleView.html?idxno=49512",
+      "source": "smarttimes.co.kr",
+      "published_at": "2026-10-12T10:52:00+09:00",
+      "raw_snippet": "\"김장원 BNK투자증권 연구원다만 완전한 계열분리보다는 사업군별 독립경영과 맞춤형 성장 전략을 추진할 계기로 평가했다.이 같은 분석이 분할의 목적을 승계로만 단정하는 근거는 아니다. 다만 오너 일가의 경영...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "계열분리 독립경영",
+        "naver_link": "http://www.smarttimes.co.kr/news/articleView.html?idxno=49512",
+        "query_provenance": [
+          "계열분리 독립경영"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스 매출 부진에 분리 매각 가능성…대구 4개점 고용 향방 주목",
+      "url": "https://www.idaegu.com/news/articleView.html?idxno=666206",
+      "source": "idaegu.com",
+      "published_at": "2026-10-12T14:46:00+09:00",
+      "raw_snippet": "매각 주관사인 삼일회계법인을 통해 잠재적 인수 후보군에 투자안내서를 발송하고 이달 말까지 인수 의향자를 확보한다는 계획이지만, 현재까지 뚜렷한 인수 후보는 나타나지 않은 것으로 전해졌다. 이에 업계에서는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 주관사",
+        "naver_link": "https://www.idaegu.com/news/articleView.html?idxno=666206",
+        "query_provenance": [
+          "매각 주관사"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "[딜 인사이드] 산은인베에 경영권 매각…몸값 낮췄다 I 블루엠텍①",
+      "url": "https://www.bloter.net/news/articleView.html?idxno=675464",
+      "source": "bloter.net",
+      "published_at": "2026-10-12T15:35:00+09:00",
+      "raw_snippet": "구주 231억·CB 360억…지난해 무산된 매각 재추진 12일 금융감독원 전자공시시스템에 따르면 블루엠텍은 8일 산은인베스트먼트와 최대주주 변경을 수반하는 주식양수도 계약을 체결했다. 산은인베스트먼트는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 무산",
+        "naver_link": "https://n.news.naver.com/mnews/article/293/0000091467?sid=101",
+        "query_provenance": [
+          "매각 무산"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "[딜 인사이드] 산은인베에 경영권 매각…몸값 낮췄다 I 블루엠텍①",
+      "url": "https://www.bloter.net/news/articleView.html?idxno=675464",
+      "source": "bloter.net",
+      "published_at": "2026-10-12T15:35:00+09:00",
+      "raw_snippet": "주식양수도 계약을 체결했다. 산은인베스트먼트는 한국산업은행이 지분 100%를 보유한 투자회사다. 거래가... 다만 영업손실 20억원을 기록하는 등 수익성 확보는 과제로 남아 있다. 산은인베스트먼트가 이러한 사업...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "영업양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/293/0000091467?sid=101",
+        "query_provenance": [
+          "영업양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스 매출 부진에 분리 매각 가능성…대구 4개점 고용 향방 주목",
+      "url": "https://www.idaegu.com/news/articleView.html?idxno=666206",
+      "source": "idaegu.com",
+      "published_at": "2026-10-12T14:46:00+09:00",
+      "raw_snippet": "현재 홈플러스는 전국 67개 대형마트 점포와 본사, 온라인사업부문 등을 영업양수도 방식으로 일괄 매각하는 방안을 추진하고 있다. 매각 주관사인 삼일회계법인을 통해 잠재적 인수 후보군에 투자안내서를 발송하고 이달...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "영업양수도",
+        "naver_link": "https://www.idaegu.com/news/articleView.html?idxno=666206",
+        "query_provenance": [
+          "영업양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "[딜 인사이드] 산은인베에 경영권 매각…몸값 낮췄다 I 블루엠텍①",
+      "url": "https://www.bloter.net/news/articleView.html?idxno=675464",
+      "source": "bloter.net",
+      "published_at": "2026-10-12T15:35:00+09:00",
+      "raw_snippet": "콜마그룹이 의약품 제조 계열사 HK이노엔을 보유하고 있는 만큼 블루엠텍의 유통망과 사업적 연계가 가능하다는 분석도 제기됐다. 그러나 8일 공시된 주식양수도계약과 CB 발행결정에는 산은인베스트먼트가 거래...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://n.news.naver.com/mnews/article/293/0000091467?sid=101",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "홈플러스 매출 부진에 분리 매각 가능성…대구 4개점 고용 향방 주목",
+      "url": "https://www.idaegu.com/news/articleView.html?idxno=666206",
+      "source": "idaegu.com",
+      "published_at": "2026-10-12T14:46:00+09:00",
+      "raw_snippet": "현재 홈플러스는 전국 67개 대형마트 점포와 본사, 온라인사업부문 등을 영업양수도 방식으로 일괄 매각하는 방안을 추진하고 있다. 매각 주관사인 삼일회계법인을 통해 잠재적 인수 후보군에 투자안내서를 발송하고 이달...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사업 양수도",
+        "naver_link": "https://www.idaegu.com/news/articleView.html?idxno=666206",
+        "query_provenance": [
+          "사업 양수도"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "[딜 인사이드] 산은인베에 경영권 매각…몸값 낮췄다 I 블루엠텍①",
+      "url": "https://www.bloter.net/news/articleView.html?idxno=675464",
+      "source": "bloter.net",
+      "published_at": "2026-10-12T15:35:00+09:00",
+      "raw_snippet": "전체 발행주식의 21.07%로, 기존 최대주주 측이 보유 지분을 전량 매각하는 구조다. 주당 인수가격은 3235원으로 총 매각대금은 약 231억원이다. 계약금 없이 거래종결일에 대금을 일시 지급하는 조건이며 거래종결...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/293/0000091467?sid=101",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "[한화 인적분할, 갈라진 주주가치③] 사업 재편, 주주환원은 한쪽에만?",
+      "url": "http://www.smarttimes.co.kr/news/articleView.html?idxno=49512",
+      "source": "smarttimes.co.kr",
+      "published_at": "2026-10-12T10:52:00+09:00",
+      "raw_snippet": "제1우선주 전량을 매입해 소각하는 방안도 내놓았다.㈜한화 (존속법인)보통주 약 445만주 소각최소... 주요 자회사 지분가치의 재평가 기대에 주주환원 정책이 더해지면서 존속법인의 투자 매력이 높아졌다는 분석이다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "http://www.smarttimes.co.kr/news/articleView.html?idxno=49512",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "[딜 인사이드] 산은인베에 경영권 매각…몸값 낮췄다 I 블루엠텍①",
+      "url": "https://www.bloter.net/news/articleView.html?idxno=675464",
+      "source": "bloter.net",
+      "published_at": "2026-10-12T15:35:00+09:00",
+      "raw_snippet": "전체 발행주식의 21.07%로, 기존 최대주주 측이 보유 지분을 전량 매각하는 구조다. 주당 인수가격은 3235원으로 총 매각대금은 약 231억원이다. 계약금 없이 거래종결일에 대금을 일시 지급하는 조건이며 거래종결...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/293/0000091467?sid=101",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "[딜 인사이드] 산은인베에 경영권 매각…몸값 낮췄다 I 블루엠텍①",
+      "url": "https://www.bloter.net/news/articleView.html?idxno=675464",
+      "source": "bloter.net",
+      "published_at": "2026-10-12T15:35:00+09:00",
+      "raw_snippet": "전체 발행주식의 21.07%로, 기존 최대주주 측이 보유 지분을 전량 매각하는 구조다. 주당 인수가격은 3235원으로 총 매각대금은 약 231억원이다. 계약금 없이 거래종결일에 대금을 일시 지급하는 조건이며 거래종결...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "최대주주 지분 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/293/0000091467?sid=101",
+        "query_provenance": [
+          "최대주주 지분 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "프런티어PE, 반도체 장비사 아센디아 소수지분 인수 종결",
+      "url": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202610121452563720103659",
+      "source": "thebell.co.kr",
+      "published_at": "2026-10-12T15:12:23+09:00",
+      "raw_snippet": "국내 사모펀드(PEF) 운용사 프런티어프라이빗에쿼티(이하 프런티어PE)가 반도체 플라즈마 공정용 무선주파수(RF) 장비 전문기업 아센디아에 대한 투자를 마무리했다. 글로벌 업체들이 과점해 온 시장에...",
+      "origin": "direct_source",
+      "metadata": {
+        "direct_source": "thebell_mna",
+        "original_published_at": "2026-10-12T15:12:23+09:00",
+        "publication_clock_source": "thebell_mna_listing",
+        "direct_source_page": 1,
+        "direct_source_page_url": "https://www.thebell.co.kr/front/newslist.asp?page=1&Code=0103&sdate=2026-10-13&np=",
+        "collection_passes": [
+          "direct_initial"
+        ]
+      }
+    },
+    {
+      "title": "프런티어PE, 반도체 장비사 아센디아 소수지분 인수 종결",
+      "url": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202610121452563720103659",
+      "source": "thebell.co.kr",
+      "published_at": "2026-10-12T15:12:23+09:00",
+      "raw_snippet": "국내 사모펀드(PEF) 운용사 프런티어프라이빗에쿼티(이하 프런티어PE)가 반도체 플라즈마 공정용 무선주파수(RF) 장비 전문기업 아센디아에 대한 투자를 마무리했다. 글로벌 업체들이 과점해 온 시장에...",
+      "origin": "direct_source",
+      "metadata": {
+        "direct_source": "thebell_mna",
+        "original_published_at": "2026-10-12T15:12:23+09:00",
+        "publication_clock_source": "thebell_mna_listing",
+        "direct_source_page": 1,
+        "direct_source_page_url": "https://www.thebell.co.kr/front/newslist.asp?page=1&Code=0103&sdate=2026-10-13&np=",
+        "collection_passes": [
+          "direct_catchup"
+        ]
+      }
+    }
+  ]
+}

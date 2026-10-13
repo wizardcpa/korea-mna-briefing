@@ -21,7 +21,7 @@ class EditorialContractTest(unittest.TestCase):
         name = 'kb-indonesia-internal-reorganization-recovered'
         self.assertFalse(self.check(name, [])[name + ':card_count'])
         card = {'event_id':'kb','title':'KB국민은행, KB데이터시스템 인도네시아 지분 95.1% 인수 추진',
-                'public_section':'M&A·기업재편','deal_status':'process',
+                'public_section':'기업재편','deal_status':'process',
                 'transaction_parties':['KB국민은행','KB데이터시스템인도네시아']}
         self.assertTrue(all(self.check(name, [card]).values()))
         card['transaction_parties'] = ['KB국민은행','인도네시아','직접']
@@ -32,12 +32,12 @@ class EditorialContractTest(unittest.TestCase):
     def test_retrospective_reclassification_must_fix_both_card_and_history_facts(self):
         name = 'sejong-retrospective-governance-analysis'
         card = {'event_id':'sejong','title':'[세종메디칼 미스터리] 수상한 경영권 매각',
-                'public_section':'지배구조·승계·제도','story_role':'analysis','deal_status':'unknown'}
+                'public_section':'지배구조·상속·승계','story_role':'analysis','deal_status':'unknown'}
         self.assertTrue(all(self.check(name, [card]).values()))
         for layer in ('facts','sent','recorded'):
             with self.subTest(layer=layer):
                 self.assertFalse(self.check(name, [card], **{layer:{'sejong':['stage:ongoing']}})[name + ':supported_facts'])
-        wrong = dict(card, public_section='M&A·기업재편', story_role='transaction', deal_status='process')
+        wrong = dict(card, public_section='국내 M&A', story_role='transaction', deal_status='process')
         result = self.check(name, [wrong])
         self.assertFalse(result[name + ':section'])
         self.assertFalse(result[name + ':story_role'])
@@ -66,6 +66,21 @@ class EditorialContractTest(unittest.TestCase):
         events[1]['event_id'] = 'dabo'
         self.assertFalse(self.check(name, [card], events=events)[name + ':separate_events_including_held'])
         self.assertFalse(self.check(name, [card], events=events[:1])[name + ':separate_events_including_held'])
+
+    def test_suppressed_candidate_requires_history_and_correct_internal_facts(self):
+        golden = {'groups': [{'name': 'repeat', 'title_contains_any': ['홈플러스'],
+            'card_count': 0, 'candidate_source_urls': ['666206'],
+            'candidate_status': 'unchanged', 'candidate_required_parties': ['홈플러스'],
+            'candidate_forbidden_facts': ['status:failed']}]}
+        event = {'event_id': 'homeplus', 'status': 'unchanged',
+            'transaction_parties': ['홈플러스'], 'material_facts': ['stage:ongoing'],
+            'source_links': [{'url': 'https://example.test/666206'}]}
+        check = lambda events: editorial_checks(golden, [], events, {}, {}, {})
+        self.assertTrue(all(check([event]).values()))
+        self.assertFalse(check([])['repeat:candidate_preserved'])
+        self.assertFalse(check([dict(event, status='held')])['repeat:candidate_history_status'])
+        self.assertFalse(check([dict(event, transaction_parties=['분리'])])['repeat:candidate_subject'])
+        self.assertFalse(check([dict(event, material_facts=['status:failed'])])['repeat:candidate_supported_facts'])
 
 
 if __name__ == '__main__':

@@ -14,7 +14,7 @@
       "expected_kind": "governance",
       "expected_group": "mandatory_tender_offer_bill_20260821",
       "expected_disposition": "publish_one",
-      "expected_section": "지배구조·승계·제도"
+      "expected_section": "법·제도"
     },
     {
       "case_id": "mandatory_tender_bill_2",
@@ -26,7 +26,7 @@
       "expected_kind": "governance",
       "expected_group": "mandatory_tender_offer_bill_20260821",
       "expected_disposition": "merge",
-      "expected_section": "지배구조·승계·제도"
+      "expected_section": "법·제도"
     },
     {
       "case_id": "mandatory_tender_bill_3",
@@ -38,7 +38,7 @@
       "expected_kind": "governance",
       "expected_group": "mandatory_tender_offer_bill_20260821",
       "expected_disposition": "merge",
-      "expected_section": "지배구조·승계·제도"
+      "expected_section": "법·제도"
     },
     {
       "case_id": "mandatory_tender_bill_4",
@@ -50,7 +50,7 @@
       "expected_kind": "governance",
       "expected_group": "mandatory_tender_offer_bill_20260821",
       "expected_disposition": "merge",
-      "expected_section": "지배구조·승계·제도"
+      "expected_section": "법·제도"
     },
     {
       "case_id": "hyundai_ev_merger_full",
@@ -62,7 +62,7 @@
       "expected_kind": "mna",
       "expected_group": "hyundai_engineering_ev_charging_merger",
       "expected_disposition": "publish_one",
-      "expected_section": "M&A·기업재편",
+      "expected_section": "국내 M&A",
       "expected_top": true
     },
     {
@@ -75,7 +75,7 @@
       "expected_kind": "mna",
       "expected_group": "hyundai_engineering_ev_charging_merger",
       "expected_disposition": "merge",
-      "expected_section": "M&A·기업재편"
+      "expected_section": "국내 M&A"
     },
     {
       "case_id": "hyundai_ev_merger_dart_issuer",
@@ -95,7 +95,7 @@
       "expected_kind": "mna",
       "expected_group": "hyundai_engineering_ev_charging_merger",
       "expected_disposition": "merge",
-      "expected_section": "M&A·기업재편"
+      "expected_section": "국내 M&A"
     },
     {
       "case_id": "hyundai_ev_merger_dart_target",
@@ -115,7 +115,7 @@
       "expected_kind": "mna",
       "expected_group": "hyundai_engineering_ev_charging_merger",
       "expected_disposition": "merge",
-      "expected_section": "M&A·기업재편"
+      "expected_section": "국내 M&A"
     },
     {
       "case_id": "daesan_approval_named_parties",
@@ -127,7 +127,7 @@
       "expected_kind": "mna",
       "expected_group": "daesan_1_combination_approval",
       "expected_disposition": "publish_one",
-      "expected_section": "M&A·기업재편"
+      "expected_section": "국내 M&A"
     },
     {
       "case_id": "daesan_approval_abbreviated",
@@ -139,7 +139,7 @@
       "expected_kind": "mna",
       "expected_group": "daesan_1_combination_approval",
       "expected_disposition": "merge",
-      "expected_section": "M&A·기업재편"
+      "expected_section": "국내 M&A"
     },
     {
       "case_id": "daesan_approval_explicit_merger",
@@ -151,7 +151,7 @@
       "expected_kind": "mna",
       "expected_group": "daesan_1_combination_approval",
       "expected_disposition": "merge",
-      "expected_section": "M&A·기업재편"
+      "expected_section": "국내 M&A"
     },
     {
       "case_id": "kakao_ent_financing_extension",
@@ -193,7 +193,7 @@
       "expected_kind": "mna",
       "expected_group": "five_guys_sale",
       "expected_disposition": "review_stale_time_conflict",
-      "expected_section": "M&A·기업재편"
+      "expected_section": "국내 M&A"
     },
     {
       "case_id": "spacex_cognition_denial",
@@ -205,7 +205,8 @@
       "expected_kind": "mna",
       "expected_group": "spacex_cognition",
       "expected_disposition": "publish_one",
-      "expected_section": "M&A·기업재편"
+      "expected_section": "해외 주요 M&A",
+      "expected_delivery": false
     },
     {
       "case_id": "innopia_domestic_sale",
@@ -217,7 +218,7 @@
       "expected_kind": "mna",
       "expected_group": "innopia_sale",
       "expected_disposition": "publish_one",
-      "expected_section": "M&A·기업재편"
+      "expected_section": "국내 M&A"
     },
     {
       "case_id": "atlaslink_property_acquisition",
@@ -257,7 +258,7 @@
       "expected_kind": "governance",
       "expected_group": "capital_markets_merger_fair_value_20260821",
       "expected_disposition": "publish_one",
-      "expected_section": "지배구조·승계·제도"
+      "expected_section": "법·제도"
     },
     {
       "case_id": "merger_fair_value_law_2",
@@ -269,7 +270,7 @@
       "expected_kind": "governance",
       "expected_group": "capital_markets_merger_fair_value_20260821",
       "expected_disposition": "merge",
-      "expected_section": "지배구조·승계·제도"
+      "expected_section": "법·제도"
     },
     {
       "case_id": "alpha_ai_acquisition_withdrawal_notice",
@@ -315,7 +316,7 @@
       "expected_kind": "mna",
       "expected_group": "sk_stoa_buyer_search",
       "expected_disposition": "publish_one",
-      "expected_section": "M&A·기업재편"
+      "expected_section": "국내 M&A"
     }
   ]
 }
