@@ -1,0 +1,201 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-10-15:38651384508",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-10-15",
+  "generated_at": "2026-10-14T23:16:24.580773+00:00",
+  "sent_at": "2026-10-14T23:18:21+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "38651384508",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "782f80d518c394814afe9a80ca65ba3e8939a200",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/38651384508"
+  },
+  "artifact": {
+    "name": "ma-briefing-38651384508",
+    "telegram_path": "2026-10-15/telegram.txt",
+    "briefing_json_path": "2026-10-15/briefing.json"
+  },
+  "source_message": {
+    "sha256": "bd158cfdcf2866567a77dd08cd3b68c7daa75ce6b4916e8148082265ec1d8a22",
+    "utf8_bytes": 8556,
+    "visible_utf16_length": 2207
+  },
+  "briefing": {
+    "card_count": 35,
+    "event_ids": [
+      "event:deal:mbk파트너스|고려아연|acquisition",
+      "event:deal:고려아연|영풍|acquisition",
+      "event:ownership-transfer:확정하고",
+      "event:ownership-transfer:자본",
+      "event:article:2c1065c6e8fe25948066fbf6",
+      "event:ownership-transfer:캐릭터닷ai",
+      "event:ownership-transfer:트레일오브비츠",
+      "event:ownership-transfer:아워홈",
+      "event:alias:위메이드네오펄스매각|acquisition",
+      "event:ownership-transfer:오픈ai",
+      "event:ownership-transfer:엘리시티",
+      "event:ownership-transfer:관계인집회가",
+      "event:article:228f75e2addf2b7c8e4353c6",
+      "event:article:e593b7b8e5e0f136aa2e88c1",
+      "event:article:f9879a75050e4c14c05efb32",
+      "event:article:801bb73659506bbda95585a4",
+      "event:article:378d2c6e58d835af71f7b802",
+      "event:article:7f05b73d67bde5ca9468cac4",
+      "event:ownership-transfer:웨스팅하우스",
+      "event:article:341c662b492232537d550733",
+      "event:deal:삼성|웨스팅하우스|strategic-stake",
+      "event:funding:유치와:amount:krw:7500",
+      "event:funding:경남창조경제혁신센터",
+      "event:funding:스위치원:round:series-a",
+      "event:funding:피트인:round:series-a",
+      "event:capital-market:셀렉트스타:ipo",
+      "event:funding:모티프드라이브:amount:krw:65억",
+      "event:funding:경북도:amount:krw:8000만",
+      "event:article:7d7d83e6df2626d661a52647",
+      "event:deal:삼성전자|상속세|strategic-stake",
+      "event:governance-analysis:주총까지:2026-10-14",
+      "event:governance-analysis:한화m&s:2026-10-14",
+      "event:governance-analysis:현대지에프홀딩스:2026-10-15",
+      "event:governance-analysis:한화:2026-10-14",
+      "event:governance-analysis:현대홈쇼핑:2026-10-14"
+    ],
+    "delivered_event_facts": {
+      "event:deal:mbk파트너스|고려아연|acquisition": [
+        "status:observed"
+      ],
+      "event:deal:고려아연|영풍|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:확정하고": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:자본": [
+        "status:process-delayed"
+      ],
+      "event:article:2c1065c6e8fe25948066fbf6": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:캐릭터닷ai": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:트레일오브비츠": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:아워홈": [
+        "status:observed"
+      ],
+      "event:alias:위메이드네오펄스매각|acquisition": [
+        "control:control_transfer",
+        "filing:share-transfer-contract",
+        "party:네오펄스",
+        "party:중국계",
+        "price:200억원",
+        "stage:confirmed",
+        "status:completed",
+        "status:observed"
+      ],
+      "event:ownership-transfer:오픈ai": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:엘리시티": [
+        "party:아이온큐"
+      ],
+      "event:ownership-transfer:관계인집회가": [],
+      "event:article:228f75e2addf2b7c8e4353c6": [
+        "filing:deal-completion",
+        "party:원포유",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:article:e593b7b8e5e0f136aa2e88c1": [
+        "status:observed"
+      ],
+      "event:article:f9879a75050e4c14c05efb32": [
+        "status:regulatory-approved"
+      ],
+      "event:article:801bb73659506bbda95585a4": [
+        "status:observed"
+      ],
+      "event:article:378d2c6e58d835af71f7b802": [],
+      "event:article:7f05b73d67bde5ca9468cac4": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:웨스팅하우스": [
+        "party:sk그룹"
+      ],
+      "event:article:341c662b492232537d550733": [
+        "status:observed"
+      ],
+      "event:deal:삼성|웨스팅하우스|strategic-stake": [
+        "status:observed"
+      ],
+      "event:funding:유치와:amount:krw:7500": [],
+      "event:funding:경남창조경제혁신센터": [
+        "status:observed"
+      ],
+      "event:funding:스위치원:round:series-a": [
+        "party:부산연합기술지주",
+        "party:포스코기술투자",
+        "round:series-a"
+      ],
+      "event:funding:피트인:round:series-a": [
+        "round:series-a"
+      ],
+      "event:capital-market:셀렉트스타:ipo": [
+        "status:ipo-applied"
+      ],
+      "event:funding:모티프드라이브:amount:krw:65억": [
+        "amount:krw:65억",
+        "party:케이런벤처스",
+        "party:토니인베스트먼트"
+      ],
+      "event:funding:경북도:amount:krw:8000만": [],
+      "event:article:7d7d83e6df2626d661a52647": [
+        "status:observed"
+      ],
+      "event:deal:삼성전자|상속세|strategic-stake": [
+        "party:상속세",
+        "status:observed"
+      ],
+      "event:governance-analysis:주총까지:2026-10-14": [
+        "status:observed"
+      ],
+      "event:governance-analysis:한화m&s:2026-10-14": [
+        "status:observed"
+      ],
+      "event:governance-analysis:현대지에프홀딩스:2026-10-15": [
+        "status:observed"
+      ],
+      "event:governance-analysis:한화:2026-10-14": [
+        "status:observed"
+      ],
+      "event:governance-analysis:현대홈쇼핑:2026-10-14": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 187,
+        "telegram_sent_at": "2026-10-14T23:18:21+00:00",
+        "sha256": "bd158cfdcf2866567a77dd08cd3b68c7daa75ce6b4916e8148082265ec1d8a22",
+        "utf8_bytes": 8556,
+        "visible_utf16_length": 2207,
+        "text": "M&amp;A 브리핑 · 2026.10.15 08:10 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>고려아연 지분 콜옵션 기한 도래에 부담 커지는 영풍</b>\n<a href=\"https://news.bizwatch.co.kr/article/industry/2026/10/14/0033\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.etnews.com/20261014000353\">추가 보도</a>\n\n2. <b>영풍·MBK 계약서에 쏠린 눈…고려아연 지분 얼마에 [PS]</b>\n<a href=\"https://sports.donga.com/economy/article/all/20261014/134839653/1\">원문 열기 ↗</a>\n\n3. <b>‘1월’까지 계획안 내야하는 JTBC…주관사 EY한영 확정하고 매각 본격화</b>\n<a href=\"https://biz.heraldcorp.com/article/10902851?ref=naver\">원문 열기 ↗</a>\n\n4. <b>위메이드, 중국 자본 매각 일정 두 달 연기</b>\n<a href=\"https://www.chosun.com/economy/tech_it/2026/10/14/73BXSNOY7BDRPLOBPH6DBNSXQQ/?utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=naver-news\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://view.asiae.co.kr/article/2026101420072090714\">추가 보도</a>\n\n5. <b>[현장] KAI 노조, 청와대 앞 상경투쟁…한화 인수 반대 넘어 정부 결단 촉구</b>\n<a href=\"http://www.popcornnews.net/news/articleView.html?idxno=135970\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>캐릭터닷AI, 파산 신청...디즈니에 270억 자산 매각 추진</b>\n<a href=\"https://www.aitimes.com/news/articleView.html?idxno=216237\">원문 열기 ↗</a>\n\n2. <b>\"오픈AI, 사이버보안업체 '트레일오브비츠' 인수 추진\"</b>\n<a href=\"https://www.yna.co.kr/view/AKR20261014042500009?input=1195m\">원문 열기 ↗</a>\n\n3. <b>아워홈 매각 뒤 구미현의 패션·뷰티사업 도전 녹녹치 않아 보이는 이유 : '2년 적자' 본느, '1% 미만 이익' 씨싸이트 복원은 험난하다</b>\n<a href=\"https://www.huffingtonpost.kr/article/261207\">원문 열기 ↗</a>\n\n4. <b>박관호 위메이드 매각 12월 연기..\"거래종결 선행조건 충족 지연\"</b>\n- 관련 회사: 네오펄스, 중국계\n<a href=\"http://www.4th.kr/news/articleView.html?idxno=2119757\">원문 열기 ↗</a>\n- 중요 후속: <a href=\"https://www.yna.co.kr/view/AKR20261014165900017?input=1195m\">9천200억 위메이드 매각, 중국계 인수 12월로 연기</a>\n- 유사 보도 28건 | <a href=\"https://www.newspim.com/news/view/20261014001283\">추가 보도</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261014900192\">공시: 최대주주 변경 계약</a>\n\n5. <b>오픈AI, 사이버보안 강화 위해 전문 스타트업 인수 추진</b>\n<a href=\"https://www.aitimes.com/news/articleView.html?idxno=216256\">원문 열기 ↗</a>\n\n6. <b>아이온큐, 엘리시티 인수 추진…양자컴퓨팅 넘어 사이버보안 사업 확대</b>\n<a href=\"https://www.jemin.com/news/articleView.html?idxno=844445\">원문 열기 ↗</a>\n\n7. <b>100억 체불·자력 생존 불가 ‘국제신문’… 27일 관계인집회가 매각·존폐 분수령</b>\n<a href=\"http://www.lkp.news/news/articleView.html?idxno=84951\">원문 열기 ↗</a>\n\n<b>[지분투자]</b>\n1. <b>오아, 물류로봇 '파이브레인에이아이'에 지분 투자</b>\n<a href=\"https://www.klnews.co.kr/news/articleView.html?idxno=323090\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.irobotnews.com/news/articleView.html?idxno=48992\">추가 보도</a>\n\n2. <b>SK·삼성·현대차·두산 '팀 코리아', 美 웨스팅하우스에 4조 지분 투자...</b>\n<a href=\"https://www.news1.kr/industry/general-industry/6320400\">원문 열기 ↗</a>\n- 유사 보도 3건 | <a href=\"https://www.joongang.co.kr/article/25469807\">추가 보도</a>\n\n3. <b>곽재선 회장, KG스틸 10만주 매입…지분 0.20%로 확대</b>\n<a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=872700\">원문 열기 ↗</a>\n\n4. <b>SK그룹, 컨소시엄 구성해 미국 웨스팅하우스 지분 인수 검토</b>\n<a href=\"https://www.g-enews.com/view.php?ud=20261014195254458227fa31d75c_1\">원문 열기 ↗</a>\n- 유사 보도 8건 | <a href=\"https://biz.chosun.com/industry/company/2026/10/14/PG5KGOQFAJGIVEYOKJ7N2I2HH4/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">추가 보도</a>\n\n5. <b>AI 전력 확보 나선 SK, 美 웨스팅하우스 지분 투자 검토</b>\n<a href=\"http://www.inews24.com/view/2015139\">원문 열기 ↗</a>\n\n6. <b>삼성·SK, 美 원전 시장 개척 … 웨스팅하우스 '조(兆) 단위' 지분 투자 검토</b>\n<a href=\"https://biz.newdaily.co.kr/site/data/html/2026/10/14/2026101400388.html\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>알테오젠 22만7500원 상승…투자 유치와 합병 절차 주목</b>\n<a href=\"https://www.job-post.co.kr/news/articleView.html?idxno=232233\">원문 열기 ↗</a>\n\n2. <b>경남창조경제혁신센터, 스타트업 30개사·투자기관 15곳 연결…지역 투자유치 기회 확대</b>\n<a href=\"https://www.venturesquare.net/1119786/\">원문 열기 ↗</a>\n\n3. <b>스위치원, 300억 시리즈A 투자유치…금·디지털자산 사업 확대</b>\n- 관련 회사: 부산연합기술지주, 포스코기술투자\n<a href=\"https://www.mt.co.kr/future/2026/10/14/2026101414075828413\">원문 열기 ↗</a>\n\n4. <b>피트인 시리즈 A 투자유치 추진…투자 규모 확인 필요</b>\n<a href=\"https://www.sisajournal-e.com/news/articleView.html?idxno=424302\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.bloter.net/news/articleView.html?idxno=675575\">추가 보도</a>\n\n5. <b>SBI인베스트 포트폴리오사 셀렉트스타, 코스닥 상장 예비심사 청구</b>\n<a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=872542\">원문 열기 ↗</a>\n\n6. <b>카메라 기반 자율주행 AI 모티프드라이브, 65억 투자 유치… 내년 초 실차 데모 - 플래텀</b>\n- 관련 회사: 토니인베스트먼트, 케이런벤처스\n<a href=\"https://platum.kr/archives/296212\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.venturesquare.net/1119889/\">추가 보도</a>\n\n7. <b>경북도, 스타트업 9개사 36억8000만원 투자 유치 성과</b>\n<a href=\"https://www.shinailbo.co.kr/news/articleView.html?idxno=5071470\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>홍라희 관장, 이재용 회장에 삼성전자 지분 증여, 규모는?</b>\n<a href=\"https://www.wikitree.co.kr/articles/1166026\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.ilyoseoul.co.kr/news/articleView.html?idxno=523656\">추가 보도</a>\n\n2. <b>상속분 모두 정리한 홍라희…이재용 중심 지분재편 속도</b>\n- 관련 회사: 상속세\n<a href=\"https://dealsite.co.kr/articles/170672\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.sisajournal-e.com/news/articleView.html?idxno=424303\">추가 보도</a>\n\n3. <b>이규석 현대모비스 램프 사업 6천억 '헐값 매각 추진' 논란에 '정의선 위한 지배구조 개편' 시선, 11월 주총까지 매각가격 근거 설득 절실</b>\n<a href=\"https://www.huffingtonpost.kr/article/261218\">원문 열기 ↗</a>\n\n4. <b>[김동선의 뉴한화] 한화M&amp;S, 계열분리까지 남은 '지분 퍼즐'</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=675645\">원문 열기 ↗</a>\n\n5. <b>현대지에프홀딩스, 지배구조 재편·주주환원 ‘가속도’</b>\n<a href=\"https://biz.chosun.com/stock/stock_general/2026/10/15/FYWQHAU4GZATFCIFKTVIZNQWQY/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n\n6. <b>이사회 의장 내놓은 한화 오너가…3세 승계·구조개편 '명분' 얻는다</b>\n<a href=\"https://www.newsworks.co.kr/news/articleView.html?idxno=856405\">원문 열기 ↗</a>\n\n7. <b>현대홈쇼핑, 한섬 지분 42.92%로 확대…현대백화점그룹 지배구조 개편 속도</b>\n<a href=\"https://sateconomy.co.kr/news/view/1065599905024738\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>원포유 - 합병등종료보고서(합병)</b>\n- 거래 종결\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261014000175\">원문 열기 ↗</a>\n\n2. <b>알테오젠 - 증권신고서(합병)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261014000077\">원문 열기 ↗</a>\n\n3. <b>바이오인프라 - 기타경영사항(자율공시) (소규모합병 승인 이사회 결의(주주총회 갈음) 결과 보고)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261014900515\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
