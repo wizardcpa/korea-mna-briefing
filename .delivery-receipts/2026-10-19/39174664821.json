@@ -1,0 +1,195 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-10-19:39174664821",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-10-19",
+  "generated_at": "2026-10-18T23:15:59.941755+00:00",
+  "sent_at": "2026-10-18T23:18:34+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "39174664821",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "c421bd93782472147c85356d942bfdd546a280ae",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/39174664821"
+  },
+  "artifact": {
+    "name": "ma-briefing-39174664821",
+    "telegram_path": "2026-10-19/telegram.txt",
+    "briefing_json_path": "2026-10-19/briefing.json"
+  },
+  "source_message": {
+    "sha256": "8eea0e42c3f7c4b32bbae638eae0f84a6e2a1ca7e4beb1437ba07478de2bfb32",
+    "utf8_bytes": 7622,
+    "visible_utf16_length": 1885
+  },
+  "briefing": {
+    "card_count": 32,
+    "event_ids": [
+      "event:alias:삼성바이오폴리펩타이드|acquisition",
+      "event:ownership-transfer:위메이드",
+      "event:alias:kdb생명|acquisition",
+      "event:ownership-transfer:한국파크골프",
+      "event:deal:아스타|에스디바이오센서와|acquisition",
+      "event:alias:네이버두나무|regulatory",
+      "event:alias:한미신동국지분확대|shareholder-activism",
+      "event:deal:랩코프|최대|acquisition",
+      "event:deal:디비어스|리슈몽|acquisition",
+      "event:deal:삼전|스톤브릿지|acquisition",
+      "event:ownership-transfer:중앙일보",
+      "event:ownership-transfer:ytn",
+      "event:ownership-transfer:포스코그룹",
+      "event:ownership-transfer:웅진이",
+      "event:ownership-transfer:카리플렉스",
+      "event:ownership-transfer:김민재",
+      "event:deal:바이오포트|패밀리팜|acquisition",
+      "event:deal:infinitypartnerslimited홍콩|파인테크닉스|acquisition",
+      "event:deal:광동대림건재오금유한공사dbm|대림통상|acquisition",
+      "event:deal:키움증권|한화오션hanwhaoceanco|acquisition",
+      "event:article:40d6535dbebc4842c597c044",
+      "event:deal:대원|대원모방|merger",
+      "event:article:7175bbe4f731003d818b3d64",
+      "event:funding:휴로틱스:round:series-a",
+      "event:funding:퀀텀캣:round:bridge",
+      "event:capital-market:이노보테라퓨틱스:ipo",
+      "event:funding:테솔로",
+      "event:article:0928cd3e96a20d14ae8e9409",
+      "event:article:18012b6249d00d570f480c83",
+      "event:article:d9718c081a0ebe345a1fc52a",
+      "event:governance-analysis:스타벅스:2026-10-18",
+      "event:governance-analysis:오너가:2026-10-16"
+    ],
+    "delivered_event_facts": {
+      "event:alias:삼성바이오폴리펩타이드|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:위메이드": [
+        "status:process-delayed"
+      ],
+      "event:alias:kdb생명|acquisition": [
+        "status:process-delayed"
+      ],
+      "event:ownership-transfer:한국파크골프": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:deal:아스타|에스디바이오센서와|acquisition": [
+        "status:failed"
+      ],
+      "event:alias:네이버두나무|regulatory": [
+        "status:observed"
+      ],
+      "event:alias:한미신동국지분확대|shareholder-activism": [
+        "status:tender-offer"
+      ],
+      "event:deal:랩코프|최대|acquisition": [
+        "price:7200만달러"
+      ],
+      "event:deal:디비어스|리슈몽|acquisition": [
+        "status:observed"
+      ],
+      "event:deal:삼전|스톤브릿지|acquisition": [
+        "price:2000억원"
+      ],
+      "event:ownership-transfer:중앙일보": [
+        "party:cj그룹",
+        "party:cj그룹다우키움그룹과손잡고중앙일보인수전참여추진",
+        "stage:ongoing",
+        "status:binding-bid"
+      ],
+      "event:ownership-transfer:ytn": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:포스코그룹": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:웅진이": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:카리플렉스": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:김민재": [
+        "status:failed"
+      ],
+      "event:deal:바이오포트|패밀리팜|acquisition": [
+        "filing:share-acquisition",
+        "party:바이오포트",
+        "party:패밀리팜"
+      ],
+      "event:deal:infinitypartnerslimited홍콩|파인테크닉스|acquisition": [
+        "filing:share-disposal",
+        "party:파인테크닉스"
+      ],
+      "event:deal:광동대림건재오금유한공사dbm|대림통상|acquisition": [
+        "filing:share-disposal",
+        "party:대림통상"
+      ],
+      "event:deal:키움증권|한화오션hanwhaoceanco|acquisition": [
+        "filing:share-acquisition",
+        "party:키움증권"
+      ],
+      "event:article:40d6535dbebc4842c597c044": [
+        "filing:share-disposal",
+        "party:한화시스템"
+      ],
+      "event:deal:대원|대원모방|merger": [
+        "filing:merger-decision",
+        "status:observed"
+      ],
+      "event:article:7175bbe4f731003d818b3d64": [],
+      "event:funding:휴로틱스:round:series-a": [
+        "amount:krw:250억",
+        "round:series-a"
+      ],
+      "event:funding:퀀텀캣:round:bridge": [
+        "round:bridge"
+      ],
+      "event:capital-market:이노보테라퓨틱스:ipo": [
+        "status:ipo-approved"
+      ],
+      "event:funding:테솔로": [
+        "status:observed"
+      ],
+      "event:article:0928cd3e96a20d14ae8e9409": [
+        "status:process-delayed"
+      ],
+      "event:article:18012b6249d00d570f480c83": [
+        "filing:share-disposal",
+        "price:1160억원",
+        "status:observed",
+        "status:shareholder-reaction"
+      ],
+      "event:article:d9718c081a0ebe345a1fc52a": [
+        "status:observed"
+      ],
+      "event:governance-analysis:스타벅스:2026-10-18": [
+        "status:observed"
+      ],
+      "event:governance-analysis:오너가:2026-10-16": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 189,
+        "telegram_sent_at": "2026-10-18T23:18:34+00:00",
+        "sha256": "8eea0e42c3f7c4b32bbae638eae0f84a6e2a1ca7e4beb1437ba07478de2bfb32",
+        "utf8_bytes": 7622,
+        "visible_utf16_length": 1885,
+        "text": "M&amp;A 브리핑 · 2026.10.19 08:10 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>삼성바이오로직스, 폴리펩타이드 인수 내년 1분기 가능성…규제심사 변수</b>\n<a href=\"https://www.medicopharma.co.kr/news/articleView.html?idxno=69900\">원문 열기 ↗</a>\n\n2. <b>위메이드 매각 '제동'…잔금 8280억원 지급 두 달 연기</b>\n<a href=\"http://www.srtimes.kr/news/articleView.html?idxno=215001\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://daily.hankooki.com/news/articleView.html?idxno=1415709\">추가 보도</a>\n\n3. <b>KDB생명 매각 계약 지연… 자본확충 놓고 산은·한투 줄다리기</b>\n<a href=\"https://biz.chosun.com/stock/finance/2026/10/26/BWZQZMBFD5AVFKRZQF6FCWLMSY/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.sisajournal-e.com/news/articleView.html?idxno=424380\">추가 보도</a>\n\n4. <b>'신생' 셀베인인베스트먼트, 한국파크골프 경영권 인수 추진</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202610161002593240105232\">원문 열기 ↗</a>\n\n5. <b>아스타, 에스디바이오센서와 지분양수도 계약 해제</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=393668\">원문 열기 ↗</a>\n\n6. <b>실적 부진에 두나무 결합도 지연···네이버, 반등 열쇠는 AI[stock&amp;톡]</b>\n<a href=\"https://www.newsway.co.kr/news/view?ud=2026101413364672813\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>한미약품 분쟁 2차전…신동국, '공개매수 패싱' 파장</b>\n<a href=\"http://www.newsprime.co.kr/news/article.html?no=751314\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.bloter.net/news/articleView.html?idxno=675910\">추가 보도</a>\n\n2. <b>랩코프, OPKO 진단사업 일부 최대 8억7200만달러에 인수</b>\n<a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=619073\">원문 열기 ↗</a>\n\n3. <b>까르띠에 모기업 리슈몽, 1.3조 몸값 디비어스 인수 참전…명품가 ‘원...</b>\n<a href=\"https://www.g-enews.com/view.php?ud=20261016140754541fda4f5ab74_1\">원문 열기 ↗</a>\n\n4. <b>[주간사모펀드] 스톤브릿지, 삼전·닉스 공급사 포이스 2000억 인수</b>\n<a href=\"https://news.tf.co.kr/read/economy/2377277.htm\">원문 열기 ↗</a>\n\n5. <b>CJ그룹 다우키움그룹과 손잡고 중앙일보 인수전 참여 추진, 19일 본입찰</b>\n<a href=\"https://www.businesspost.co.kr/BP?command=article_view&amp;num=449602\">원문 열기 ↗</a>\n- 중요 후속: <a href=\"https://www.thepublic.kr/news/articleView.html?idxno=322626\">CJ그룹, 다우키움과 손잡고 중앙일보 인수전 참여…본입찰 흥행하나</a>\n- 유사 보도 32건 | <a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=619171\">추가 보도</a>\n\n6. <b>과방위, 'YTN 매각 외압 의혹' 이관섭 국감 증인 채택</b>\n<a href=\"https://www.mediaus.co.kr/news/articleView.html?idxno=318489\">원문 열기 ↗</a>\n\n7. <b>포스코그룹, 비핵심 자산 매각 속도…미래 투자 확대</b>\n<a href=\"https://www.sentv.co.kr/article/view/sentv202610160153\">원문 열기 ↗</a>\n\n8. <b>코웨이 팔아도 끝까지 지켰던 렉스필드CC…웅진이 매각 카드 꺼낸 이유</b>\n<a href=\"https://www.mt.co.kr/policy/2026/10/17/2026101613585355662\">원문 열기 ↗</a>\n\n9. <b>DL케미칼 카리플렉스 매각 검토…확정된 사항 없어</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=394055\">원문 열기 ↗</a>\n\n10. <b>김민재 'EPL 입성' 무산...바이에른 뮌헨 '매각 불가' 선언! 'UCL 우승'이 목표, \"1월 이적 불가능→콤파니+본인 잔류 선호\"</b>\n<a href=\"https://www.mydaily.co.kr/page/view/2026101823060166012\">원문 열기 ↗</a>\n\n<b>[기업재편]</b>\n1. <b>대원, 100% 자회사 대원모방 흡수합병 결정</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=393653\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261016000409\">공시: 합병 결정</a>\n\n<b>[지분투자]</b>\n1. <b>[재계 이슈] '정용진의 승부수'… 신세계, 美 워너 지분 인수에 10억달러 투자 글로벌 IP로 리테일·컬처 결합… 아시아 '콘텐츠 허브' 도약</b>\n<a href=\"https://economychosun.com/site/data/html_dir/2026/10/12/2026101200016.html\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>휴로틱스, 250억원 시리즈A 투자 유치</b>\n<a href=\"https://www.dailymedi.com/news/news_view.php?wr_id=941540\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.sedaily.com/article/20102770?ref=naver\">추가 보도</a>\n\n2. <b>퀀텀캣, 미국 NASCAR·반도체 성과 잇달아…50억원 브릿지 투자 유치</b>\n<a href=\"https://www.mt.co.kr/industry/2026/10/16/2026101614515616294\">원문 열기 ↗</a>\n\n3. <b>이노보테라퓨틱스, 코스닥 상장예비심사 승인…사업 경쟁력 입증</b>\n<a href=\"https://www.ebn.co.kr/news/articleView.html?idxno=1728130\">원문 열기 ↗</a>\n- 유사 보도 10건 | <a href=\"https://www.medigatenews.com/news/2055649581\">추가 보도</a>\n\n4. <b>로봇 솔루션 스타트업 '테솔로', 삼성·포스코 투자 유치로 도약 발판</b>\n<a href=\"https://www.g-enews.com/view.php?ud=2026101608455867490c8c1c064d_1\">원문 열기 ↗</a>\n\n5. <b>한화플러스제5호스팩 합병 임시주총 11월 12일로 연기</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=393954\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>현대엘리베이터, 무벡스 지분 1160억 매각 “주주가치 제고”</b>\n<a href=\"https://biz.chosun.com/industry/company/2026/10/16/BOVMIMMF3ZCHZDXENBFSEKXJBA/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.hankyung.com/article/202610166808i\">추가 보도</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261016800672\">공시: 타법인 주식 처분</a>\n\n2. <b>상속세 땐 신용, 지분 이전엔 주식담보…이재용 회장이 은행서...</b>\n<a href=\"https://www.investchosun.com/site/data/html_dir/2026/10/16/2026101680100.html\">원문 열기 ↗</a>\n\n3. <b>남매 계열분리 앞둔 신세계 빨라지는 '인사 시계'</b>\n<a href=\"https://www.sisajournal.com/news/articleView.html?idxno=390265\">원문 열기 ↗</a>\n\n4. <b>제약사 오너가, 지분 잇따라 증여…주가 낮을 때 승계 속도</b>\n<a href=\"https://news.mtn.co.kr/article/2026101615494456309\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>바이오포트 - 타법인주식및출자증권취득결정(자율공시)</b>\n- 관련 회사: 패밀리팜\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261016900857\">원문 열기 ↗</a>\n\n2. <b>파인테크닉스 - 타법인주식및출자증권처분결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261016900460\">원문 열기 ↗</a>\n\n3. <b>대림통상 - [기재정정]타법인주식및출자증권처분결정(자율공시)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261016800559\">원문 열기 ↗</a>\n\n4. <b>키움증권 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261016800887\">원문 열기 ↗</a>\n\n5. <b>한화시스템 - 주요사항보고서(타법인주식및출자증권양도결정)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261016000478\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
