@@ -1,0 +1,191 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-10-20:39338807006",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-10-20",
+  "generated_at": "2026-10-19T23:14:49.177832+00:00",
+  "sent_at": "2026-10-19T23:17:18+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "39338807006",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "c4c5f730831cd872b6e6add9ef72ad67a25f0bb2",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/39338807006"
+  },
+  "artifact": {
+    "name": "ma-briefing-39338807006",
+    "telegram_path": "2026-10-20/telegram.txt",
+    "briefing_json_path": "2026-10-20/briefing.json"
+  },
+  "source_message": {
+    "sha256": "e831e6542b8b7cbed850236061a3554831230ccb645e3e6de149f4da50dfa180",
+    "utf8_bytes": 7221,
+    "visible_utf16_length": 1856
+  },
+  "briefing": {
+    "card_count": 27,
+    "event_ids": [
+      "event:ownership-transfer:에스원",
+      "event:deal:현대로템|현대위아|acquisition",
+      "event:article:5d97c4ec53ccb7c38e49b041",
+      "event:ownership-transfer:jtbc",
+      "event:ownership-transfer:현대로템에",
+      "event:ownership-transfer:위아특수사업부",
+      "event:ownership-transfer:오션",
+      "event:alias:롯데손보매각|롯데카드매각|acquisition",
+      "event:ownership-transfer:차량용지난달30일op모빌리티와램프사업",
+      "event:ownership-transfer:현금",
+      "event:ownership-transfer:중앙일보",
+      "event:ownership-transfer:사임",
+      "event:ownership-transfer:이정재",
+      "event:ownership-transfer:김소영",
+      "event:ownership-transfer:기술이전",
+      "event:deal:대원저축은행|핀다|acquisition",
+      "event:deal:snt모티브|스맥|acquisition",
+      "event:deal:snt홀딩스|스맥|acquisition",
+      "event:deal:씨아이테크|씨엠티엑스|acquisition",
+      "event:deal:유니슨|유니슨에너지|acquisition",
+      "event:deal:dh오토넥스|거래년도|merger",
+      "event:article:0db864c30296d19a66394cdc",
+      "event:funding:마이베네핏:round:series-a",
+      "event:article:cc7cc3525182cbd42e94a87f",
+      "event:article:cf115dc34ac5fc67b8aaa315",
+      "event:governance-analysis:삼성:2026-10-19",
+      "event:governance-analysis:lx홀딩스:2026-10-19"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:에스원": [
+        "filing:tender-offer-report",
+        "price:4500억원",
+        "status:tender-offer"
+      ],
+      "event:deal:현대로템|현대위아|acquisition": [
+        "control:business_transfer",
+        "party:현대위아",
+        "price:3584억원",
+        "status:observed"
+      ],
+      "event:article:5d97c4ec53ccb7c38e49b041": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:jtbc": [
+        "status:observed",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:현대로템에": [
+        "price:3584억원"
+      ],
+      "event:ownership-transfer:위아특수사업부": [
+        "control:business_transfer",
+        "party:현대로템",
+        "price:3584억원"
+      ],
+      "event:ownership-transfer:오션": [
+        "status:observed"
+      ],
+      "event:alias:롯데손보매각|롯데카드매각|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:차량용지난달30일op모빌리티와램프사업": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:현금": [
+        "party:skyai",
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:중앙일보": [
+        "party:cj",
+        "party:다우키움",
+        "price:5000억원",
+        "stage:ongoing",
+        "status:preferred-bidder",
+        "status:process-delayed"
+      ],
+      "event:ownership-transfer:사임": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:이정재": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:김소영": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:기술이전": [
+        "status:observed"
+      ],
+      "event:deal:대원저축은행|핀다|acquisition": [
+        "stage:confirmed",
+        "status:contract",
+        "status:observed"
+      ],
+      "event:deal:snt모티브|스맥|acquisition": [
+        "filing:share-acquisition",
+        "party:snt모티브",
+        "party:스맥"
+      ],
+      "event:deal:snt홀딩스|스맥|acquisition": [
+        "filing:share-disposal",
+        "party:snt홀딩스",
+        "party:스맥"
+      ],
+      "event:deal:씨아이테크|씨엠티엑스|acquisition": [
+        "filing:share-disposal",
+        "party:씨아이테크",
+        "party:씨엠티엑스"
+      ],
+      "event:deal:유니슨|유니슨에너지|acquisition": [
+        "filing:share-acquisition",
+        "party:유니슨",
+        "party:유니슨에너지"
+      ],
+      "event:deal:dh오토넥스|거래년도|merger": [
+        "filing:merger-decision",
+        "party:dh오토넥스",
+        "party:대유플러스자산관리",
+        "party:디에이치오토넥스"
+      ],
+      "event:article:0db864c30296d19a66394cdc": [
+        "status:observed"
+      ],
+      "event:funding:마이베네핏:round:series-a": [
+        "amount:krw:30억",
+        "round:series-a"
+      ],
+      "event:article:cc7cc3525182cbd42e94a87f": [
+        "status:observed"
+      ],
+      "event:article:cf115dc34ac5fc67b8aaa315": [
+        "party:중앙일보",
+        "status:shareholder-reaction"
+      ],
+      "event:governance-analysis:삼성:2026-10-19": [
+        "status:observed"
+      ],
+      "event:governance-analysis:lx홀딩스:2026-10-19": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 190,
+        "telegram_sent_at": "2026-10-19T23:17:18+00:00",
+        "sha256": "e831e6542b8b7cbed850236061a3554831230ccb645e3e6de149f4da50dfa180",
+        "utf8_bytes": 7221,
+        "visible_utf16_length": 1856,
+        "text": "M&amp;A 브리핑 · 2026.10.20 08:10 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>에스원, 4500억 원 규모 공개매수 추진…기존 자사주 포함 최대 23% 소각</b>\n<a href=\"http://www.newsdream.kr/news/articleView.html?idxno=120187\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.sisajournal-e.com/news/articleView.html?idxno=424420\">추가 보도</a>\n- 관련 공시 2건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261020000003\">공시: 공개매수 신고</a> · <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261020000004\">공시: 공개매수 설명서</a>\n\n2. <b>현대로템, 위아 방산 3584억에 인수…인력 전원 승계·생산공정 신설 [종합]</b>\n- 관련 회사: 현대위아\n<a href=\"https://www.etoday.co.kr/news/view/2637291\">원문 열기 ↗</a>\n- 유사 보도 10건 | <a href=\"https://www.newsis.com/view/NISX20261019_0003831771\">추가 보도</a>\n- 관련 공시 3건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261019000077\">공시: 특수관계인에대한영업양도</a> · <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261019000134\">공시: 특수관계인으로부터영업양수</a>\n\n3. <b>[주총 포커스] 이엠앤아이, 새 주인 맞아 교육사업 전환 추진</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=675950\">원문 열기 ↗</a>\n\n4. <b>중앙일보 인수 우선협상자에 다우키움…JTBC 매각 공고는 내달로</b>\n- 우선협상대상자 선정\n<a href=\"https://www.kbmaeil.com/article/20261020500012\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.slist.kr/news/articleView.html?idxno=774699\">추가 보도</a>\n\n5. <b>현대로템, 현대위아 방산사업 3584억원에 인수</b>\n<a href=\"https://sateconomy.co.kr/news/view/1065597457400389\">원문 열기 ↗</a>\n- 유사 보도 14건 | <a href=\"https://www.chosun.com/economy/industry-company/2026/10/19/OSXSOBNWYJGANMJGSOW3GTC2GU/?utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=naver-news\">추가 보도</a>\n\n6. <b>현대로템, 위아 특수사업부 3584억원에 인수…\"방산 수직계열화\"</b>\n<a href=\"http://www.newsfc.co.kr/news/articleView.html?idxno=81830\">원문 열기 ↗</a>\n\n7. <b>[한화에어로 해부④] 한화시스템, 오션 지분 전량 매각 결정… 남는 주가정산 의무</b>\n<a href=\"http://www.newsroad.co.kr/news/articleView.html?idxno=66007\">원문 열기 ↗</a>\n\n8. <b>\"롯데손보는 필요라도 했지\"…롯데카드 매각은 더 어렵다</b>\n<a href=\"https://www.investchosun.com/site/data/html_dir/2026/10/19/2026101980186.html\">원문 열기 ↗</a>\n\n9. <b>[기업 이모저모] 현대모비스 주주는 사업 매각가 보려면 프랑스 가야 하나</b>\n<a href=\"https://news.einfomax.co.kr/news/articleView.html?idxno=4439815\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>SkyAI, SOL 전량 매도 후 주식·워런트 최대 95% 현금 공개매수 보도</b>\n<a href=\"https://www.tokenpost.kr/news/breaking/424357\">원문 열기 ↗</a>\n\n2. <b>중앙일보 우선협상대상자 선정…JTBC는 매각 공고 11월로 연기</b>\n- 거래액 5,000억 원 | 관련 회사: 다우키움, CJ\n<a href=\"https://www.yna.co.kr/view/AKR20261019150200008?input=1195m\">원문 열기 ↗</a>\n- 중요 후속: <a href=\"https://www.segye.com/newsView/20261019525553?OutUrl=naver\">중앙일보 인수 협상자에 다우키움·CJ…인수가 5000억원대</a>\n- 유사 보도 80건 | <a href=\"https://www.gokorea.kr/news/articleView.html?idxno=881976\">추가 보도</a>\n\n3. <b>문학동네 김소영 공동대표 돌연 사임... 지분 매각 추진 때문?</b>\n<a href=\"https://www.chosun.com/culture-life/culture_general/2026/10/19/HODVGJNE6BA3LF7PQAUT35DHHM/?utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=naver-news\">원문 열기 ↗</a>\n\n4. <b>정우성 사임·이정재 지분 매각…아티스트스튜디오, 2년 만에 사명 변경</b>\n<a href=\"http://www.stoo.com/article.php?aid=109439054952\">원문 열기 ↗</a>\n\n5. <b>문학동네 김소영 대표 사임…\"대주주 매각 항의 차원일 것\"</b>\n<a href=\"https://www.hankyung.com/article/202610191359i\">원문 열기 ↗</a>\n\n6. <b>제약바이오협회, 27일 상생교류회 개최…기술이전·기업 매각 전략 공유</b>\n<a href=\"https://www.financialpost.co.kr/news/articleView.html?idxno=281246\">원문 열기 ↗</a>\n\n7. <b>핀다, 대원저축은행 인수 '9부 능선' 넘었다</b>\n- 계약 체결\n<a href=\"https://www.fntoday.co.kr/news/articleView.html?idxno=395581\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.pointdaily.co.kr/news/articleView.html?idxno=322695\">추가 보도</a>\n\n<b>[시장 동향·업계 해설]</b>\n1. <b>24년째 M&amp;A 외길 정경수 부대표 \"내년 시장, AI·K컬처가 이끈다\" [회계법...</b>\n<a href=\"https://www.hankyung.com/article/202609094300r\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>마이베네핏, 시리즈A 30억 투자 유치… 인바디 전략적 투자자 합류</b>\n<a href=\"https://www.mt.co.kr/future/2026/10/19/2026101916362951981\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>조대규 교보생명 대표, 본업 성장에 지주사 전환까지⋯'교보맨'의 승부수 [보험 CEO 연임 레이스 ②]</b>\n<a href=\"https://www.etoday.co.kr/news/view/2637410\">원문 열기 ↗</a>\n\n2. <b>행동주의펀드 FCP \"오리온 오너일가, 등기이사나 무보수 택일해야\"</b>\n- 관련 회사: 중앙일보\n<a href=\"https://www.newsworks.co.kr/news/articleView.html?idxno=856911\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.pointdaily.co.kr/news/articleView.html?idxno=322769\">추가 보도</a>\n\n3. <b>[1 이재용 삼성 지배력 튼튼한가]삼성, 상속은 끝났지만 지배구조 개편은 아직 진행형</b>\n<a href=\"https://www.naeil.com/news/read/605542?ref=naver\">원문 열기 ↗</a>\n\n4. <b>LX홀딩스, 지분 승계 마침표… 구형모, 증여세 부담·신사업 성과 시험...</b>\n<a href=\"http://www.thevaluenews.co.kr/news/view.php?idx=202429\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>SNT모티브 - 타법인주식및출자증권취득결정(자율공시)</b>\n- 관련 회사: 스맥\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261020800010\">원문 열기 ↗</a>\n\n2. <b>SNT홀딩스 - 타법인주식및출자증권처분결정(자율공시)</b>\n- 관련 회사: 스맥\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261020800012\">원문 열기 ↗</a>\n\n3. <b>씨아이테크 - 타법인주식및출자증권처분결정</b>\n- 관련 회사: 씨엠티엑스\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261019800306\">원문 열기 ↗</a>\n\n4. <b>유니슨 - 타법인주식및출자증권취득결정</b>\n- 관련 회사: 유니슨에너지\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261019900628\">원문 열기 ↗</a>\n\n5. <b>DH오토넥스 - 주요사항보고서(회사합병결정)</b>\n- 관련 회사: 대유플러스자산관리, 디에이치오토넥스\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261019000292\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
