@@ -10,7 +10,7 @@ from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from decimal import Decimal
 
-from newsclipper.amounts import iter_korean_won_amounts, iter_foreign_currency_amounts
+from newsclipper.amounts import iter_korean_won_amounts, iter_foreign_currency_amounts, korean_won_amounts_compatible
 from newsclipper.transaction_evidence import failure_is_transaction_outcome
 from newsclipper.company_extractor import (
     COMPANY_CORE,
@@ -23,6 +23,8 @@ from newsclipper.company_extractor import (
     personal_stake_transaction_parties, qualified_acquisition_parties,
     corroborated_article_target,
     resource_asset_transaction,
+    headline_personnel_change_subject, headline_primary_transaction_clause,
+    headline_sale_process_subject, is_plausible_transaction_entity,
 )
 from newsclipper.entity_identity import (
     EntityRegistry,
@@ -1149,6 +1151,92 @@ def cluster_event_id(cluster_or_items: IssueCluster | Sequence[ClassifiedItem]) 
             return _cluster_event_id_for_items(items)
 
 
+def _business_unit_label(value: str) -> str:
+    label = _normalize(value).replace("사업부문", "사업부").replace("영업부문", "사업부")
+    return "특수사업부" if label == "특수사업" else label
+
+
+def _business_unit_subject(item: ClassifiedItem) -> str:
+    evidence = item.item.metadata.get("canonical_business_unit") or item.item.metadata.get("business_unit_evidence")
+    if not isinstance(evidence, dict):
+        return ""
+    owner = _canonical_company_name(str(evidence.get("seller") or ""))
+    buyer = _canonical_company_name(str(evidence.get("buyer") or ""))
+    asset = _business_unit_label(str(evidence.get("asset") or ""))
+    if asset == "방산":
+        asset = "방산사업"
+    if not owner or not buyer or owner == buyer or not asset:
+        return ""
+    return owner + asset
+
+
+def _reconcile_business_unit_labels(items: Sequence[ClassifiedItem]) -> None:
+    """Share only explicitly evidenced unit synonyms within one owner/buyer pair.
+
+    A generic "특수사업부" may not bridge defence and rail units. A label
+    whose evidence points at more than one qualified unit stays unresolved.
+    """
+    grouped: dict[tuple[str, str], list[tuple[ClassifiedItem, dict]]] = {}
+    for item in items:
+        item.item.metadata.pop("canonical_business_unit", None)
+        evidence = item.item.metadata.get("business_unit_evidence")
+        if not isinstance(evidence, dict):
+            continue
+        pair = tuple(_canonical_company_name(str(evidence.get(role) or "")) for role in ("seller", "buyer"))
+        if all(pair) and pair[0] != pair[1]:
+            grouped.setdefault(pair, []).append((item, evidence))
+    for pair, rows in grouped.items():
+        mappings: dict[str, set[str]] = {}
+        for _item, evidence in rows:
+            labels = {_business_unit_label(str(label)) for label in evidence.get("asset_aliases", [])}
+            if len(labels) < 2:
+                continue
+            qualifiers = {
+                re.sub(r"(?:특수)?(?:사업부|사업)$", "", label)
+                for label in labels
+            } - {"", "특수"}
+            if len(qualifiers) != 1:
+                continue
+            qualifier = next(iter(qualifiers))
+            canonical = qualifier + ("특수사업부" if any("특수사업부" in label for label in labels) else "사업")
+            for label in labels | {canonical}:
+                mappings.setdefault(label, set()).add(canonical)
+        for label, candidates in mappings.items():
+            qualifiers = {re.sub(r"(?:특수)?(?:사업부|사업)$", "", value) for value in candidates}
+            if len(qualifiers) == 1:
+                mappings[label] = {max(candidates, key=lambda value: ("특수사업부" in value, len(value)))}
+        for item, evidence in rows:
+            labels = {_business_unit_label(str(label)) for label in evidence.get("asset_aliases", [])}
+            # Prefer the named/qualified label over a shared generic label.
+            qualified = {label for label in labels if label not in {"사업부", "특수사업부", "사업"}}
+            candidates = set().union(*(mappings.get(label, set()) for label in (qualified or labels)))
+            qualifiers = {re.sub(r"(?:특수)?(?:사업부|사업)$", "", value) for value in candidates}
+            if candidates and len(qualifiers) == 1:
+                candidates = {max(candidates, key=lambda value: ("특수사업부" in value, len(value)))}
+            if len(candidates) == 1:
+                item.item.metadata["canonical_business_unit"] = {
+                    "seller": pair[0], "buyer": pair[1], "asset": next(iter(candidates)),
+                }
+
+
+def _personnel_event_key(item: ClassifiedItem) -> str:
+    subject = headline_personnel_change_subject(item.item.title)
+    if not subject:
+        return ""
+    kind = "rename" if re.search(r"사명\s*변경", item.item.title) else "executive-departure"
+    actors = {
+        match["actor"] for match in re.finditer(
+            r"(?P<actor>[가-힣]{2,4})\s+(?:공동\s*)?(?:대표이사|대표|회장|사장)",
+            item.item.title,
+        ) if match["actor"] != subject
+    }
+    reverse = re.match(rf"(?P<actor>[가-힣]{{2,4}})\s+{re.escape(subject)}\s+", item.item.title)
+    if reverse:
+        actors.add(reverse["actor"])
+    suffix = ":" + "|".join(sorted(actors)) if actors else ""
+    return f"governance:{_canonical_company_name(subject)}:{kind}{suffix}"
+
+
 def cluster_items(items: list[ClassifiedItem]) -> list[IssueCluster]:
     with entity_identity_context(items):
         with _cluster_identity_cache_context():
@@ -1160,6 +1248,7 @@ def _cluster_items_with_entity_identity(
 ) -> list[IssueCluster]:
     if not items:
         return []
+    _reconcile_business_unit_labels(items)
 
     # Pairwise connected components make the result independent of which
     # article happened to become the representative first.  The previous
@@ -1430,12 +1519,17 @@ def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
         # Curated aliases intentionally describe a known transaction and must
         # outrank a weak title regex such as "인수와 공개매수".
         aliases = set(alias_keys[0].removeprefix("alias:").rsplit("|", 1)[0].split("|"))
-        if aliases.intersection(ALIAS_ACTION_OVERRIDES) or not any(
-            headline_sale_process_target(item.item.title) for item in items
+        if aliases.intersection(ALIAS_ACTION_OVERRIDES) or (
+            not any(headline_sale_process_target(item.item.title) for item in items)
+            and not any(_business_unit_subject(item) for item in items)
         ):
             return alias_keys[0]
         # A dynamically extracted seller target is not a curated deal alias.
         # Let its explicit target-centred identity survive the history gate.
+
+    unit_subjects = {_business_unit_subject(item) for item in items} - {""}
+    if len(unit_subjects) == 1:
+        return "event:ownership-transfer:" + next(iter(unit_subjects))
 
     regulatory_asset_key = regulatory_asset_cluster_key(items)
     if regulatory_asset_key:
@@ -2037,6 +2131,9 @@ def explicit_current_transaction_targets(item: ClassifiedItem) -> set[str]:
     # Seller-led reports can name the unit while buyer-led reports put its
     # owner in target roles. Compare the same owner-qualified asset in both
     # directions before comparing the coarse company role field.
+    unit_key = _business_unit_subject(item)
+    if unit_key:
+        return {unit_key}
     if re.search(r"사업부|영업부문|공장", item.item.title):
         asset = _transaction_asset_subject(item)
         if asset:
@@ -2050,12 +2147,19 @@ def explicit_current_transaction_targets(item: ClassifiedItem) -> set[str]:
     return {
         target for value in raw
         if (target := _canonical_structured_party_name(value))
+        and is_plausible_transaction_entity(value, title=item.item.title, snippet=item.item.raw_snippet)
         and (item.item.origin == "dart" or _entity_occurs_in_title(target, title))
     }
 
 
 def transaction_scope_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     """Hard scope boundaries shared by semantic and fallback clustering."""
+    personnel_left, personnel_right = _personnel_event_key(left), _personnel_event_key(right)
+    if personnel_left or personnel_right:
+        return personnel_left != personnel_right
+    unit_left, unit_right = _business_unit_subject(left), _business_unit_subject(right)
+    if unit_left and unit_right:
+        return unit_left != unit_right
     internal_left = _reconciled_internal_transfer_key(left)
     internal_right = _reconciled_internal_transfer_key(right)
     if internal_left and internal_right:
@@ -2133,6 +2237,11 @@ def _unproven_equity_filing_link(left: ClassifiedItem, right: ClassifiedItem) ->
 
 
 def _ownership_event_id(item: ClassifiedItem) -> str | None:
+    if _personnel_event_key(item):
+        return None
+    unit_subject = _business_unit_subject(item)
+    if unit_subject:
+        return "event:ownership-transfer:" + unit_subject
     if _reconciled_owner_tender_key(item):
         return None
     if _reconciled_internal_transfer_key(item):
@@ -2376,13 +2485,16 @@ def _explicit_postposed_control_sale_parties(
 
 
 def _precontract_sale_target(item: ClassifiedItem) -> str:
-    title = item.item.title
+    title = headline_primary_transaction_clause(item.item.title)
     normalized_title = _normalize(title)
     if not _is_precontract_sale_process(
         normalized_title,
         deal_status=item.deal_status,
     ):
         return ""
+    named_process = headline_sale_process_subject(title)
+    if named_process:
+        return _canonical_company_name(named_process)
 
     postposed_target = _postposed_control_sale_target(item)
     if postposed_target:
@@ -2407,7 +2519,9 @@ def _precontract_sale_target(item: ClassifiedItem) -> str:
 
     candidates: list[tuple[int, int, str]] = []
     for entity in _canonical_entity_set(item):
-        if not entity or entity in TRANSACTION_SUBJECT_STOPWORDS:
+        if not entity or entity in TRANSACTION_SUBJECT_STOPWORDS or not is_plausible_transaction_entity(
+            entity, title=title, snippet=item.item.raw_snippet,
+        ):
             continue
         variants = _entity_registry().variants(entity)
         positions: list[tuple[int, int]] = []
@@ -2718,6 +2832,9 @@ def _transaction_asset_subject(item: ClassifiedItem) -> str:
     ``사업`` deliberately fail closed.
     """
 
+    unit_subject = _business_unit_subject(item)
+    if unit_subject:
+        return unit_subject
     resource = resource_asset_transaction(item.item.title, item.item.raw_snippet)
     if resource:
         return _normalize(resource["asset"])
@@ -3299,6 +3416,9 @@ def union_merger_event_key(item: ClassifiedItem) -> str:
 
 
 def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
+    personnel_key = _personnel_event_key(item)
+    if personnel_key:
+        return personnel_key
     owner_key = _reconciled_owner_tender_key(item)
     if owner_key:
         return owner_key
@@ -3362,8 +3482,12 @@ def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
     governance_analysis_key = _governance_analysis_event_key(item, aliases)
     if governance_analysis_key:
         return governance_analysis_key
-    if aliases:
+    unit_subject = _business_unit_subject(item)
+    if aliases and (not unit_subject or aliases.intersection(ALIAS_ACTION_OVERRIDES)):
         return "alias:" + "|".join(sorted(aliases)) + "|" + _alias_action(aliases, action)
+
+    if unit_subject:
+        return "event:ownership-transfer:" + unit_subject
 
     semantic_key = (
         _dart_acquisition_withdrawal_event_key(item)
@@ -6270,7 +6394,8 @@ def funding_amount_review(cluster_or_items: IssueCluster | Sequence[ClassifiedIt
 
     History/rendering must both honor ``suppress_amount`` before the gate can
     publish a neutral funding card. Raw evidence and contributor claims remain
-    available here; no currency conversion or tolerance equates two numbers.
+    available here. Only same-currency, written-precision rounding can equate
+    two current values; explicit revisions remain separate claims.
     """
     items = cluster_or_items.items if isinstance(cluster_or_items, IssueCluster) else list(cluster_or_items)
     if not any(
@@ -6329,7 +6454,22 @@ def funding_amount_review(cluster_or_items: IssueCluster | Sequence[ClassifiedIt
     values_by_role: dict[tuple[str, str], set[str]] = {}
     for claim in claims:
         values_by_role.setdefault((claim["role"], claim["currency"]), set()).add(claim["value"])
-    conflicts = sorted(f"{role}:{currency}" for (role, currency), values in values_by_role.items() if len(values) > 1)
+    explicit_revision = any(
+        re.search(r"(?:투자유치액|투자금액|조달액).{0,20}(?:변경|상향|하향|증액|감액|조정|정정)",
+                  re.sub(r"\s+", "", claim["evidence"]))
+        for claim in claims
+    )
+    conflicts = sorted(
+        f"{role}:{currency}" for (role, currency), values in values_by_role.items()
+        if len(values) > 1 and not (
+            currency == "krw" and not explicit_revision
+            and korean_won_amounts_compatible([
+                amount.eok for claim in claims
+                if claim["role"] == role and claim["currency"] == currency
+                for amount in iter_korean_won_amounts(claim["raw"])
+            ])
+        )
+    )
     multiple_roles = len({claim["role"] for claim in claims}) > 1
     scoped = len(subjects) == 1 and len(rounds) == 1 and is_linked_funding_cluster(items)
     suppress = scoped and bool(conflicts or multiple_roles)

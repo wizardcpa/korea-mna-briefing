@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from datetime import date, timedelta, timezone
+from functools import lru_cache
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -19,6 +20,7 @@ from newsclipper.event_semantics import (
 )
 
 from newsclipper.dart_reports import is_transaction_cancellation_report
+from newsclipper.company_extractor import headline_personnel_change_subject, headline_primary_transaction_clause
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.geography_evidence import validated_geography_parties
 from newsclipper.transaction_evidence import (
@@ -588,7 +590,7 @@ FOREIGN_CONTEXT_TERMS = (
 
 
 def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
-    title = _compact(item.title)
+    title = _compact(headline_primary_transaction_clause(item.title))
     snippet = _compact(_transaction_local_snippet(item))
     story_role = infer_story_role(item, stage)
     # The headline describes the current article event. Search snippets often
@@ -613,6 +615,12 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
             and not _is_partial_share_disposal(title)
             and not is_acquisition_investment_participation(title, snippet)):
         control_effect = infer_control_effect(snippet)
+    if (
+        item.origin != "dart"
+        and control_effect in {CONTROL_UNKNOWN, CONTROL_BUSINESS_TRANSFER}
+        and is_explicit_internal_business_transfer(item.title, item.raw_snippet)
+    ):
+        control_effect = CONTROL_INTERNAL_REORGANIZATION
     if item.origin != "dart" and _is_existing_direct_stake_increase(title, snippet):
         # An increase in the buyer's direct holding does not establish a
         # change of ultimate control. Group ownership is only asserted when
@@ -737,6 +745,8 @@ def infer_event_type(
 ) -> str:
     text = _compact(f"{item.title} {item.raw_snippet}")
     if item.origin != "dart":
+        if headline_personnel_change_subject(item.title):
+            return EVENT_GOVERNANCE
         if is_existing_subsidiary_stake_increase(item.title, item.raw_snippet):
             return EVENT_MINORITY_EQUITY
         if _is_stock_price_reaction(item.title) and (
@@ -883,6 +893,8 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
     text = _compact(f"{item.title} {item.raw_snippet}")
     if item.origin == "dart":
         return ROLE_FILING
+    if headline_personnel_change_subject(item.title):
+        return ROLE_REACTION
     if is_self_tender_offer(item.title, item.raw_snippet) or is_owner_stake_tender_offer(item.title, item.raw_snippet):
         return ROLE_STATUS_UPDATE
     if is_investment_recommendation_article(item.title, item.raw_snippet):
@@ -2306,6 +2318,12 @@ def _is_internal_reorganization(text: str) -> bool:
                 # object, not as a separate parent owning the subsidiary.
                 continue
             name = owner.group("party").removesuffix("의")
+            if re.fullmatch(
+                r"(?:발행|교부|출자|투자)(?:해|하여|하고|하며)|통해|위해", name
+            ):
+                # The token immediately before "자회사" can be a connective
+                # verb ("신주 발행해 자회사 흡수합병"), not another owner.
+                continue
             if name != parent and name not in descriptors:
                 return False
     explicit_internal = any(
@@ -2345,6 +2363,25 @@ def _is_internal_reorganization(text: str) -> bool:
             "외부 매각",
         )
     )
+
+
+@lru_cache(maxsize=2048)
+def is_explicit_internal_business_transfer(title: str, snippet: str) -> bool:
+    """Require a current intra-group transfer assertion, not a shared brand."""
+    if not is_named_business_transfer_transaction(title):
+        return False
+    for clause in re.split(r"(?<=[.!?])\s+|[|\r\n]+", snippet):
+        if re.search(r"과거|지난(?:해|달|주)|작년|전년|(?:과거|종전|이전)에|아니|아닌|외부\s*(?:매각|인수)|다른\s*그룹", clause):
+            continue
+        if not re.search(
+            r"(?:계열사|계열회사)\s*간\s*(?:영업\s*양수도|사업\s*양수도|사업부\s*이관)"
+            r"|(?:그룹\s*(?:내|내부)|동일\s*그룹).{0,20}(?:영업\s*양수도|사업\s*양수도|사업부\s*이관)",
+            clause,
+        ):
+            continue
+        if re.search(r"이번|이날|양사|계약(?:을)?\s*체결|이사회\s*승인", clause):
+            return True
+    return False
 
 
 def _is_existing_direct_stake_increase(title: str, snippet: str) -> bool:

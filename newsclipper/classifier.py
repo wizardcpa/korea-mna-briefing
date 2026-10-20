@@ -15,7 +15,7 @@ from newsclipper.event_semantics import (
 import re
 from datetime import date, datetime, timedelta, timezone
 
-from newsclipper.company_extractor import attach_companies, extract_companies
+from newsclipper.company_extractor import attach_companies, extract_companies, headline_primary_transaction_clause
 from newsclipper.dart_reports import (
     is_supporting_financial_report,
     is_transaction_cancellation_report,
@@ -883,7 +883,7 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         )
     exclude_tags = _matched_keywords(text, queries_config.get("exclude_keywords", []))
     stage, stage_tags = _classify_stage(
-        item.title,
+        headline_primary_transaction_clause(item.title),
         event_snippet,
         queries_config.get("stage_keywords", {}),
         item.origin,
@@ -1634,9 +1634,7 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
         normalized_stage = _normalize_stage_label(stage)
         if normalized_stage in {REGULATORY_STAGE, STRATEGIC_INVESTMENT_STAGE, STARTUP_VC_STAGE}:
             continue
-        if normalized_stage == FAILED_DEAL_STAGE and (
-            has_only_background_failure(text) or has_only_conditional_failure(text)
-        ):
+        if normalized_stage == FAILED_DEAL_STAGE and not _has_failed_deal_signal(text):
             continue
         matches = _matched_keywords(text, keywords)
         if normalized_stage == "확정 딜/공시" and not _has_strong_transaction_signal(text):
@@ -2430,6 +2428,13 @@ def _has_explicit_new_governance_action(title: str) -> bool:
 def _has_failed_deal_signal(text: str) -> bool:
     lowered = text.lower()
     failure_text = _without_negated_cancellation_claims(lowered)
+    # A target's halted operations do not mean its acquisition was cancelled.
+    # Keep independent deal-failure wording elsewhere in the sentence.
+    failure_text = re.sub(
+        r"(?:영업|생산|조업|운영|서비스)(?:이|가|을|를|의)?\s*"
+        r"(?:(?:전면|일시(?:적(?:으로)?)?|사실상)\s*)?(?:중단|정지|멈춤)",
+        "", failure_text,
+    )
     if has_only_background_failure(failure_text) or has_only_conditional_failure(failure_text):
         return False
     if transaction_claim_context(failure_text) == "requested":

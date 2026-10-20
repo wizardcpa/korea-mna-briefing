@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from decimal import Decimal, InvalidOperation
-from typing import Iterator
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from typing import Iterable, Iterator
 
 
 # Keep this pattern shared by delivery rendering and event-history facts.  In
@@ -17,7 +17,8 @@ KOREAN_WON_AMOUNT_PATTERN = re.compile(
     r"(?P<jo_eok_korean>\d+\s*천(?:\s*\d+\s*백)?|\d+\s*백)"
     r")\s*억)?"
     r"|(?P<eok>\d[\d,]*(?:\.\d+)?)\s*억"
-    r")\s*원?(?!\s*(?:\d[\d,.]*\s*만\s*)?(?:미\s*달러|달러|불|usd|유로|eur|엔(?:화)?|jpy|위안|cny|파운드|gbp))"
+    r")(?:\s*(?P<man>\d[\d,]*(?:\.\d+)?)\s*만)?"
+    r"\s*원?(?!\s*(?:\d[\d,.]*\s*만\s*)?(?:미\s*달러|달러|불|usd|유로|eur|엔(?:화)?|jpy|위안|cny|파운드|gbp))"
     r"(?=$|[^\d])",
     flags=re.IGNORECASE,
 )
@@ -57,19 +58,37 @@ def iter_foreign_currency_amounts(text: str) -> Iterator[ForeignCurrencyAmount]:
         yield ForeignCurrencyAmount(match.group(), match.start(), match.end(), currencies[re.sub(r"\s+", "", match.group("currency"))], value)
 
 
-def iter_korean_won_amounts(text: str) -> Iterator[KoreanWonAmount]:
+def iter_korean_won_amounts(
+    text: str, *, include_small_amounts: bool = False,
+) -> Iterator[KoreanWonAmount]:
     """Yield Korean won amounts normalized to units of 100 million won."""
 
-    for match in KOREAN_WON_AMOUNT_PATTERN.finditer(str(text or "")):
+    value = str(text or "")
+    occupied: list[tuple[int, int]] = []
+    for match in KOREAN_WON_AMOUNT_PATTERN.finditer(value):
+        if (
+            not match.group().rstrip().endswith("원")
+            and re.match(r"\s*(?:쌍|개|명|주|건|회|대|톤)(?=[\s,.;·…]|$)", value[match.end():])
+        ):
+            continue
         eok = _match_eok_value(match)
         if eok is None:
             continue
+        occupied.append(match.span())
         yield KoreanWonAmount(
             raw=match.group(0),
             start=match.start(),
             end=match.end(),
             eok=eok,
         )
+    if include_small_amounts:
+        # Funding facts also accept small seed rounds. Keep that opt-in so a
+        # per-share price elsewhere cannot become a corporate purchase price.
+        for match in re.finditer(r"(?<![\d,.])(\d[\d,]*(?:\.\d+)?)\s*만\s*원", value):
+            if any(start <= match.start() < end for start, end in occupied):
+                continue
+            yield KoreanWonAmount(match.group(), match.start(), match.end(),
+                                  _decimal_number(match.group(1)) / Decimal(10000))
 
 
 def parse_korean_won_amount(value: str) -> Decimal | None:
@@ -94,6 +113,55 @@ def canonical_korean_won_amount(eok: Decimal) -> str:
     return f"{_decimal_text(value)}억원"
 
 
+def parse_funding_amount_fact(fact: str) -> Decimal | None:
+    """Read current and legacy KRW funding facts in units of 억원."""
+    match = re.fullmatch(r"amount:krw:(\d+(?:\.\d+)?)(조|억|만)?", str(fact))
+    if not match:
+        return None
+    exponent = {"조": 4, "억": 0, "만": -4, None: -8}
+    return Decimal(match.group(1)).scaleb(exponent[match.group(2)])
+
+
+def korean_won_amounts_compatible(values: Iterable[Decimal]) -> bool:
+    """Accept precise/coarse reports of one amount, never broad proximity.
+
+    A coarser written amount must be the half-up rounding of every finer one,
+    and the spread may not exceed one percent. Decimal precision is retained:
+    34.0 and 34.2 are distinct, while integer 34 can summarize 34.2. Trailing
+    zeros in an integer can be headline rounding (3584 -> 3600).
+    Callers must separately reject an explicit price revision.
+    """
+    amounts = list(values)
+    if not amounts:
+        return True
+    if min(amounts) <= 0:
+        return len(set(amounts)) <= 1
+    if (max(amounts) - min(amounts)) / min(amounts) > Decimal("0.01"):
+        return False
+    for left in amounts:
+        for right in amounts:
+            if left == right:
+                continue
+            left_quantum = _written_amount_quantum(left)
+            right_quantum = _written_amount_quantum(right)
+            coarse, fine, quantum = (
+                (left, right, left_quantum) if left_quantum > right_quantum
+                else (right, left, right_quantum)
+            )
+            if left_quantum == right_quantum:
+                return False
+            if (fine / quantum).quantize(Decimal(1), rounding=ROUND_HALF_UP) * quantum != coarse:
+                return False
+    return True
+
+
+def _written_amount_quantum(value: Decimal) -> Decimal:
+    exponent = value.as_tuple().exponent
+    if exponent < 0:
+        return Decimal(1).scaleb(exponent)
+    return Decimal(1).scaleb(value.normalize().as_tuple().exponent)
+
+
 def format_korean_won_amount(eok: Decimal) -> str:
     """Return the compact, readable Telegram representation of a won amount."""
 
@@ -115,16 +183,21 @@ def format_korean_won_amount(eok: Decimal) -> str:
 def _match_eok_value(match: re.Match[str]) -> Decimal | None:
     try:
         if match.group("jo"):
-            value = _decimal_number(match.group("jo")) * Decimal("10000")
+            value = _decimal_number(match.group("jo")).scaleb(4)
             if match.group("jo_eok"):
                 value += _decimal_number(match.group("jo_eok"))
             elif match.group("jo_eok_korean"):
                 value += Decimal(
                     _korean_large_number_fragment(match.group("jo_eok_korean"))
                 )
+            if match.group("man"):
+                value += _decimal_number(match.group("man")) / Decimal(10000)
             return value
         if match.group("eok"):
-            return _decimal_number(match.group("eok"))
+            return _decimal_number(match.group("eok")) + (
+                _decimal_number(match.group("man")) / Decimal(10000)
+                if match.group("man") else Decimal(0)
+            )
     except (InvalidOperation, ValueError):
         return None
     return None

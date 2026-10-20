@@ -13,11 +13,17 @@ from urllib.parse import urlsplit, urlunsplit
 from newsclipper.amounts import (
     canonical_korean_won_amount,
     iter_korean_won_amounts,
+    korean_won_amounts_compatible,
+    parse_funding_amount_fact,
     parse_korean_won_amount,
 )
 from newsclipper.dart_details import is_dart_schema_label_value
 from newsclipper.dedupe import canonical_article_url_key
-from newsclipper.company_extractor import editorial_transaction_subject, explicit_ipo_roundup_title_issuers
+from newsclipper.company_extractor import (
+    editorial_transaction_subject,
+    explicit_ipo_roundup_title_issuers,
+    headline_primary_transaction_clause,
+)
 from newsclipper.entity_identity import legacy_acronym_event_ids
 from newsclipper.transaction_evidence import (
     confirmed_contract_clauses,
@@ -1052,6 +1058,21 @@ def _receipt_transaction_signature(item: ClassifiedItem) -> tuple[str, str, str]
     )
 
     title, snippet = item.item.title, item.item.raw_snippet
+    unit = item.item.metadata.get("canonical_business_unit") or item.item.metadata.get("business_unit_evidence")
+    if isinstance(unit, dict):
+        buyer = canonical_company_name(str(unit.get("buyer") or ""))
+        seller = canonical_company_name(str(unit.get("seller") or ""))
+        labels = [str(unit.get("asset") or ""), *map(str, unit.get("asset_aliases", []))]
+        qualifiers = {
+            re.sub(r"(?:특수)?(?:사업부문|영업부문|사업부|사업)$", "", re.sub(r"\s+", "", value))
+            for value in labels
+        } - {"", "특수"}
+        # Owner-qualified assets prevent two units sold by the same companies
+        # from inheriting one another's delivery history. Generic units alone
+        # cannot borrow a specific unit's receipt facts.
+        if buyer and seller and buyer != seller and len(qualifiers) == 1:
+            return buyer, seller + next(iter(qualifiers)) + "사업", "business-transfer"
+        return None
     roles = item.item.metadata.get("transaction_party_roles", {})
     buyers = {canonical_company_name(value) for value in roles.get("buyer", [])}
     targets = {canonical_company_name(value) for value in roles.get("target", [])}
@@ -1102,6 +1123,25 @@ def _receipt_analysis_signature(
     return canonical_company_name(name), title
 
 
+def _receipt_corrected_event_signature(item: ClassifiedItem) -> tuple[str, str] | None:
+    """Recognize only an evidenced actor event or issuer self-tender.
+
+    These are not company-only aliases for all M&A. Personnel requires the
+    same named departing executive. Self-tender excludes a director's purchase
+    and external targets; price, stake and outcome remain material facts.
+    """
+    from newsclipper.issues import _personnel_event_key
+    from newsclipper.event_semantics import self_tender_issuer
+
+    personnel = _personnel_event_key(item)
+    if ":executive-departure:" in personnel:
+        return "personnel", personnel
+    issuer = canonical_company_name(self_tender_issuer(item.item.title, item.item.raw_snippet))
+    if issuer:
+        return "issuer-self-tender", issuer
+    return None
+
+
 def _receipt_identity_comparison_facts(
     cards: list[tuple[str, str, datetime]],
     current_items: dict[str, list[ClassifiedItem]], events: dict[str, Any],
@@ -1119,7 +1159,11 @@ def _receipt_identity_comparison_facts(
     """
     wanted: dict[tuple[str, str, str], set[str]] = {}
     wanted_analyses: dict[tuple[str, str], set[str]] = {}
+    wanted_corrections: dict[tuple[str, str], set[str]] = {}
     for event_id, items in current_items.items():
+        corrections = {_receipt_corrected_event_signature(item) for item in items}
+        if len(corrections) == 1 and None not in corrections:
+            wanted_corrections.setdefault(next(iter(corrections)), set()).add(event_id)
         if event_id.startswith("event:governance-analysis:"):
             analysis_signatures = [_receipt_analysis_signature(item) for item in items]
             if analysis_signatures and all(analysis_signatures) and len(set(analysis_signatures)) == 1:
@@ -1130,7 +1174,7 @@ def _receipt_identity_comparison_facts(
         signatures = {signature for item in items if (signature := _receipt_transaction_signature(item))}
         if len(signatures) == 1:
             wanted.setdefault(next(iter(signatures)), set()).add(event_id)
-    if not (wanted or wanted_analyses) or not cards:
+    if not (wanted or wanted_analyses or wanted_corrections) or not cards:
         return {}
     from newsclipper.classifier import classify_item
     from newsclipper.config import load_queries
@@ -1158,6 +1202,11 @@ def _receipt_identity_comparison_facts(
         if analysis_signature in wanted_analyses:
             for event_id in wanted_analyses[analysis_signature]:
                 result.setdefault(event_id, set()).add("status:observed")
+        correction_signature = _receipt_corrected_event_signature(projected)
+        if correction_signature in wanted_corrections:
+            visible_facts = material_event_facts([projected])
+            for event_id in wanted_corrections[correction_signature]:
+                result.setdefault(event_id, set()).update(visible_facts or {"status:observed"})
         signature = _receipt_transaction_signature(projected)
         if signature not in wanted:
             continue
@@ -1208,6 +1257,14 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     )
     for index, classified in enumerate(items):
         item = classified.item
+        if item.origin != "dart":
+            primary_title = headline_primary_transaction_clause(item.title)
+            if primary_title != item.title:
+                # A second named transaction in a mixed headline must not
+                # donate its delay/price to the leading event. Preserve the
+                # complete original article on the source item.
+                item = replace(item, title=primary_title)
+                classified = replace(classified, item=item)
         if item.origin != "dart" and is_transaction_enforcement_coverage(item.title, item.raw_snippet):
             # A regulator's action can describe a cancelled takeover, tender
             # offer or trading gain as background. None of those descriptions
@@ -3276,19 +3333,40 @@ def _normalize_funding_subject(value: str) -> str:
 
 
 def _funding_amount_discriminators(value: str) -> set[str]:
+    return {fact for _, fact in _funding_amount_candidates(value)}
+
+
+def _funding_amount_candidates(value: str) -> list[tuple[tuple[int, int], str]]:
+    """Use the same compound-KRW parser as review and display."""
     text = str(value or "").lower().replace(",", "")
-    result: set[str] = set()
+    candidates: list[tuple[tuple[int, int], str]] = []
     occupied: list[tuple[int, int]] = []
-    for match in FUNDING_AMOUNT_RE.finditer(text):
-        unit = match.group("unit") or ""
-        currency = "krw" if match.group("currency") == "원" else "usd"
-        result.add(f"amount:{currency}:{match.group('number')}{unit}")
-        occupied.append(match.span())
-    for match in FUNDING_BARE_WON_RE.finditer(text):
-        if any(start <= match.start() and match.end() <= end for start, end in occupied):
-            continue
-        result.add(f"amount:krw:{match.group('number')}{match.group('unit')}")
-    return result
+    for amount in iter_korean_won_amounts(text, include_small_amounts=True):
+        span = (amount.start, amount.end)
+        occupied.append(span)
+        if amount.eok >= 1:
+            if "." in amount.raw:
+                value_text = (
+                    format(amount.eok.scaleb(-4), "f") + "조"
+                    if amount.eok >= 10000 else format(amount.eok, "f") + "억"
+                )
+            else:
+                value_text = canonical_korean_won_amount(amount.eok).removesuffix("원")
+        else:
+            value_text = format((amount.eok * 10000).normalize(), "f") + "만"
+        candidates.append((span, "amount:krw:" + value_text))
+    for pattern in (FUNDING_AMOUNT_RE, FUNDING_BARE_WON_RE):
+        for match in pattern.finditer(text):
+            if any(start <= match.start() < end for start, end in occupied):
+                continue
+            unit = match.group("unit") or ""
+            currency = (
+                "usd" if pattern is FUNDING_AMOUNT_RE and match.group("currency") == "달러"
+                else "krw"
+            )
+            candidates.append((match.span(), f"amount:{currency}:{match.group('number')}{unit}"))
+            occupied.append(match.span())
+    return candidates
 
 
 def _funding_material_amount_discriminators(value: str) -> set[str]:
@@ -3309,27 +3387,7 @@ def _funding_material_amount_discriminators(value: str) -> set[str]:
         match.span() for match in FUNDING_BACKGROUND_AMOUNT_RE.finditer(text)
     ]
 
-    candidates: list[tuple[tuple[int, int], str]] = []
-    occupied: list[tuple[int, int]] = []
-    for match in FUNDING_AMOUNT_RE.finditer(text):
-        unit = match.group("unit") or ""
-        currency = "krw" if match.group("currency") == "원" else "usd"
-        candidates.append(
-            (
-                match.span(),
-                f"amount:{currency}:{match.group('number')}{unit}",
-            )
-        )
-        occupied.append(match.span())
-    for match in FUNDING_BARE_WON_RE.finditer(text):
-        if any(start <= match.start() and match.end() <= end for start, end in occupied):
-            continue
-        candidates.append(
-            (
-                match.span(),
-                f"amount:krw:{match.group('number')}{match.group('unit')}",
-            )
-        )
+    candidates = _funding_amount_candidates(text)
 
     result: set[str] = set()
     for amount_span, fact in candidates:
@@ -4100,6 +4158,17 @@ def _material_additions(
         )
     }
 
+    if not explicit_price_change:
+        prior_funding = [value for fact in previous
+                         if (value := parse_funding_amount_fact(fact)) is not None]
+        additions = {
+            fact for fact in additions
+            if not (
+                (value := parse_funding_amount_fact(fact)) is not None
+                and any(korean_won_amounts_compatible([value, prior]) for prior in prior_funding)
+            )
+        }
+
     previous_prices = {
         fact for fact in previous if fact.startswith("price:")
     }
@@ -4204,7 +4273,7 @@ def _foreign_price_currency(fact: str) -> str:
 
 def _has_explicit_transaction_price_revision(title: str) -> bool:
     dense = _normalize_material_text(title)
-    amount = r"(?:인수가|매각가|거래가|거래대금|거래금액|인수대금|매각대금)"
+    amount = r"(?:인수가|매각가|거래가|거래대금|거래금액|인수대금|매각대금|투자유치액|투자금액|조달액)"
     change = r"(?:변경|인상|인하|상향|하향|증액|감액|조정|정정|올렸|낮췄)"
     match = re.search(rf"{amount}.{{0,28}}{change}|{change}(?:된|한)?{amount}", dense)
     return bool(match and transaction_claim_context(dense, match.start(), match.end()) == "current")
@@ -4228,6 +4297,8 @@ def price_facts_are_currency_equivalent(left: str, right: str) -> bool:
     right_value = right.removeprefix("price:").replace(",", "")
     left_won = parse_korean_won_amount(left_value)
     right_won = parse_korean_won_amount(right_value)
+    if left_won is not None and right_won is not None:
+        return korean_won_amounts_compatible([left_won, right_won])
     if (left_won is None) == (right_won is None):
         return False
 

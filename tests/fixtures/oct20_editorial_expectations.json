@@ -1,0 +1,95 @@
+{
+  "provenance": "Human-reviewed October 20 raw collection and sent-message diagnosis. Expectations compare transactions, article URLs and omissions, not generated IDs. Replay against October 19 delivered history.",
+  "forbidden_identity_subjects": ["사임", "김소영", "이정재", "현금", "기술이전", "현대로템에", "거래년도"],
+  "require_complete_delivery_titles": true,
+  "groups": [
+    {
+      "name": "one-hyundai-defense-business-transfer",
+      "title_contains_any": ["현대로템", "현대위아", "위아 방산"],
+      "card_count": 1,
+      "public_section": "기업재편",
+      "same_event_source_urls": ["2637291", "1065597457400389", "idxno=81830", "idxno=1728319"],
+      "forbidden_transaction_parties": ["현대로템에", "전차", "열관리", "부분"]
+    },
+    {
+      "name": "one-joongang-bidder-selection",
+      "title_contains_any": ["중앙일보"],
+      "match_event_types": ["mna"],
+      "card_count": 1,
+      "public_section": "국내 M&A",
+      "same_event_source_urls": ["20261020500012", "AKR20261019150200008"],
+      "title_must_not_contain": ["JTBC"],
+      "required_facts": ["status:preferred-bidder"],
+      "forbidden_facts": ["status:process-delayed"],
+      "forbidden_transaction_parties": ["오리온주주들", "본입찰", "새주인"]
+    },
+    {
+      "name": "one-publisher-personnel-change",
+      "title_contains_any": ["문학동네"],
+      "card_count": 1,
+      "public_section": "지배구조·상속·승계",
+      "same_event_source_urls": ["HODVGJNE6BA3LF7PQAUT35DHHM", "202610191359i"],
+      "forbidden_transaction_parties": ["사임", "김소영"]
+    },
+    {
+      "name": "self-tenders-are-not-acquisitions",
+      "title_contains_any": ["에스원", "SkyAI", "스카이AI"],
+      "match_event_types": ["mna"],
+      "card_count": 0
+    },
+    {
+      "name": "preserve-domestic-issuer-buyback",
+      "title_contains_any": ["에스원"],
+      "card_count": 1,
+      "public_section": "지배구조·상속·승계"
+    },
+    {
+      "name": "networking-event-is-not-a-deal",
+      "title_contains_any": ["상생교류회", "제약바이오협회"],
+      "card_count": 0
+    },
+    {
+      "name": "restore-compound-amount-funding",
+      "title_contains_any": ["올쏘케어"],
+      "card_count": 1,
+      "public_section": "스타트업·IPO",
+      "required_transaction_parties": ["올쏘케어"],
+      "forbidden_facts": ["amount:krw:2000만"]
+    },
+    {
+      "name": "preserve-other-funding",
+      "title_contains_any": ["마이베네핏"],
+      "card_count": 1,
+      "public_section": "스타트업·IPO"
+    },
+    {
+      "name": "restore-named-sale-process",
+      "title_contains_any": ["버거킹"],
+      "card_count": 1
+    },
+    {
+      "name": "restore-parent-subsidiary-merger",
+      "title_contains_any": ["알테오젠"],
+      "card_count": 1,
+      "public_section": "기업재편"
+    },
+    {
+      "name": "preserve-finda-current-update",
+      "title_contains_any": ["핀다"],
+      "card_count": 1,
+      "forbidden_statuses": ["failed", "denied"],
+      "required_transaction_parties": ["핀다", "대원저축은행"]
+    },
+    {
+      "name": "preserve-governance",
+      "title_contains_any": ["LX홀딩스", "오리온 오너일가", "조대규", "상속은 끝났지만"],
+      "card_count": 4,
+      "public_section": "지배구조·상속·승계"
+    },
+    {
+      "name": "hold-unverified-publication-clock",
+      "title_contains_any": ["24년째 M&A 외길"],
+      "card_count": 0
+    }
+  ]
+}

@@ -305,7 +305,7 @@ class Aug21QualityGateTest(unittest.TestCase):
         self.assertEqual(result.public_event_ids, [event_id])
         self.assertEqual(result.review_entries, [])
 
-    def test_article_fallback_claimed_transaction_is_reviewed(self) -> None:
+    def test_article_fallback_with_explicit_named_sale_subject_can_publish(self) -> None:
         fallback = _cluster(
             "fallback",
             _classified(
@@ -323,11 +323,10 @@ class Aug21QualityGateTest(unittest.TestCase):
                 [fallback],
                 selected_event_ids=[fallback_id],
             )
-        self.assertEqual(result.public_event_ids, [])
-        self.assertIn(
-            "article_fallback_transaction_identity",
-            result.review_entries[0].reason_codes,
-        )
+        # An article-hash ID is a clustering limitation, not evidence that the
+        # explicitly named company sale is irrelevant or unidentified.
+        self.assertEqual(result.public_event_ids, [fallback_id])
+        self.assertEqual(result.review_entries, [])
 
     def test_background_foreign_customer_does_not_prove_crossborder(self) -> None:
         background = _cluster(

@@ -80,10 +80,26 @@ def is_transaction_education_event(title: str) -> bool:
         # An employee/shareholder briefing is part of the named live process,
         # not a seminar selling general M&A education.
         return False
-    event = re.search(r"세미나|설명회|강연|교육|포럼|워크숍", dense)
-    if not event or not re.search(r"개최|개막|연다|참가자모집|수강생모집", dense):
+    # A concrete new agreement announced at an event remains a transaction.
+    if re.search(
+        r"(?:인수|매각|합병|주식양수도)계약(?:을|를)?(?:체결|맺)"
+        r"|(?:인수|매각|합병)(?:을|를)?(?:완료|종결|공식발표)"
+        r"|투자(?:를)?유치(?:했다|완료|성공)",
+        dense,
+    ):
         return False
-    return not re.search(r"(?:인수|매각|합병)계약(?:을|를)?(?:체결|맺)|투자(?:를)?유치(?:했다|완료|성공)", dense)
+    opening = re.search(r"개최|개막|연다|열린다|마련|참가자모집|수강생모집", dense)
+    event = re.search(r"세미나|설명회|강연|교육|포럼|워크숍|교류회|간담회|컨퍼런스|심포지엄", dense)
+    # The activity, rather than just an event-name dictionary, establishes
+    # that generic transactions are the subject taught/shared, not new deals.
+    knowledge_activity = re.search(
+        r"(?:인수|매각|합병|m&a|투자유치|기술이전).{0,18}"
+        r"(?:전략|사례|경험|기법|실무|노하우).{0,14}(?:공유|소개|발표|강의|논의)",
+        dense,
+    )
+    if not opening or not (event or knowledge_activity):
+        return False
+    return True
 
 
 def is_funding_program_cumulative_result(title: str, snippet: str = "") -> bool:
@@ -133,6 +149,20 @@ def is_named_acquisition_financing_headline(title: str) -> bool:
     return any(not generic.fullmatch(match['target']) for match in target_pattern.finditer(str(title or '')))
 
 
+def _tender_headline_issuer(title: str) -> str:
+    match = re.match(
+        r"^\s*(?:\[[^\]]+\]\s*)*[\"'‘“]?([가-힣A-Za-z0-9&.-]+)"
+        r"(?:\s*[,，]|\s+(?=\d[\d,.]*\s*(?:조|억|만)(?:\s*원)?\s*공개\s*매수))",
+        title,
+    )
+    return match.group(1) if match else ""
+
+
+def self_tender_issuer(title: str, snippet: str = "") -> str:
+    """Return the locally bound issuer only for a verified own-share offer."""
+    return _tender_headline_issuer(title) if is_self_tender_offer(title, snippet) else ""
+
+
 def is_self_tender_offer(title: str, snippet: str = "") -> bool:
     headline = compact_event_text(title)
     if "공개매수" not in headline:
@@ -141,16 +171,90 @@ def is_self_tender_offer(title: str, snippet: str = "") -> bool:
         # Journalists also call a director's personal purchases "자사주";
         # that does not make the issuer the buyer of its own shares.
         return False
-    if re.search(r"경영권인수|적대적인수", headline):
+    if re.search(r"경영권인수|적대적인수", headline) or _has_external_tender_target(title):
         return False
-    pattern = r"(?:자사주|자기주식|자사(?:의)?주식|자기(?:의)?주식|자사보통주).{0,24}(?:공개매수|재매입)"
-    return any(re.search(pattern, compact_event_text(clause)) for clause in [title, *re.split(r"[。|]|(?<=[.!?])\s+", snippet)])
+    own = r"(?:자사주|자기주식|(?:자사|당사|자기)(?:의)?(?:발행)?(?:주식|보통주))"
+    action = r"(?:공개매수|재매입)"
+    pattern = rf"{own}.{{0,32}}{action}|{action}.{{0,40}}{own}.{{0,24}}(?:취득|매입|소각|재매입)"
+    issuer = _tender_headline_issuer(title)
+    other_issuer = re.search(
+        r"(?<![가-힣A-Za-z0-9])([가-힣A-Za-z0-9&.-]+?)(?:은|는|이|가|의)\s+"
+        r"(?:자사주|자기주식)", title,
+    )
+    has_other_issuer = bool(
+        issuer and other_issuer
+        and other_issuer.group(1) not in {"기존", "현재", "당사", "자사", "자기"}
+        and compact_event_text(issuer) != compact_event_text(other_issuer.group(1))
+    )
+    if re.search(pattern, headline) and not has_other_issuer:
+        return True
+    # An abbreviated headline can put the purpose only in the lead. Bind
+    # that evidence to the issuer, not another company's background buyback.
+    for clause in re.split(r"[。|]|(?<=[.!?])\s+", snippet):
+        dense = compact_event_text(clause)
+        if issuer and re.search(
+            re.escape(compact_event_text(issuer))
+            + rf"(?:의)?(?:이번)?공개매수(?:는|가)(?:회사|당사)(?:가|는){own}",
+            dense,
+        ):
+            # Even a search snippet clipped immediately after "자기주식을"
+            # explicitly binds this issuer's tender to its own shares.
+            return True
+        if not re.search(pattern, dense):
+            continue
+        if issuer and compact_event_text(issuer) not in dense:
+            # Generic subject continuations are allowed; an explicit other
+            # company as the subject cannot provide this issuer's own-share fact.
+            if re.match(r"\s*[가-힣A-Za-z0-9&.-]{2,}(?:은|는|이|가)\s+", clause):
+                continue
+        return True
+    return False
+
+
+def _has_external_tender_target(title: str) -> bool:
+    """A named other issuer wins over the buyer's background cancellation."""
+    body = re.split(r"[,，]", title, maxsplit=1)
+    if len(body) < 2:
+        return False
+    issuer = compact_event_text(re.sub(r"^\s*(?:\[[^\]]+\]\s*)*", "", body[0]))
+    before = re.split(r"공개\s*매수", body[1], maxsplit=1)[0]
+    if not before or len(before) == len(body[1]):
+        return False
+    generic = {"자사주", "자기주식", "자사", "자기", "당사", "보통주", "주식", "지분",
+               "발행주식", "현금", "최대", "기존", "전량", "규모", "소각", "보유"}
+    # Only the clause immediately preceding the tender can name its target.
+    clause = re.sub(r"[\"'‘’“”]", "", re.split(r"…|⋯|\.{3}|[;]", before)[-1])
+    named_securities = re.search(
+        r"(?<![가-힣A-Za-z0-9])([가-힣A-Za-z][가-힣A-Za-z0-9&.-]{1,30})\s+(?:주식|보통주)[·ㆍ와과및 ]+(?:워런트|신주인수권)",
+        clause,
+    )
+    if named_securities:
+        name = named_securities.group(1).removesuffix("의")
+        if name not in generic and compact_event_text(name) != issuer:
+            return True
+    for match in re.finditer(
+        r"(?<![가-힣A-Za-z0-9])(?P<name>[가-힣A-Za-z][가-힣A-Za-z0-9&.-]{1,30})(?:의)?\s+"
+        r"(?:(?:지분|주식|보통주)(?:을|를)?\s*(?:\d[\d,.]*\s*%\s*)?"
+        r"|(?:발행\s*주식)\s*|(?:\d[\d,.]*\s*(?:조|억|만)?\s*원(?:에|어치)?\s*)|(?:에\s*대한\s*))?$",
+        clause,
+    ):
+        name = match.group("name")
+        if name not in generic and compact_event_text(name) != issuer:
+            return True
+    return False
 
 
 def has_ambiguous_rejected_bid_and_tender(title: str, snippet: str = "") -> bool:
     dense = compact_event_text(title)
     return bool(
-        re.search(r"인수제안(?:을)?거절.{0,40}공개매수", dense)
+        (
+            re.search(r"인수제안(?:을)?거절.{0,40}공개매수", dense)
+            or (
+                re.search(r"(?:주식|보통주).{0,12}(?:워런트|신주인수권).{0,40}공개매수", dense)
+                and not _has_external_tender_target(title)
+                and not re.search(r"경영권인수|적대적인수", dense)
+            )
+        )
         and not is_self_tender_offer(title, snippet)
     )
 

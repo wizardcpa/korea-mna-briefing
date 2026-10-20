@@ -114,6 +114,8 @@ $env:DART_API_KEY="..."
 
 저장된 원천 입력의 전체 재생은 `scripts/replay_saved_collection.py`로 실행합니다. 네트워크와 발송 함수를 차단하고 원본 입력·운영 원장·영수증의 해시가 유지되는지 검사합니다. `--repeat`는 보고서 폴더의 복사 원장에만 발송을 모의 기록한 뒤 동일 입력이 다시 표시되지 않는지 확인합니다. `--expectations`는 생성 ID와 독립적인 편집 정답군을 검사합니다. `--receipts`에 당시 발송 영수증 폴더를 지정하면 이전에 실제 표시된 IPO 이정표를 읽기 전용으로 확인하며, 생성 시각 이후 영수증은 사용하지 않습니다.
 
+10월 20일 회귀 기준은 `tests/fixtures/oct20_editorial_expectations.json`입니다. 동일 거래의 기사 URL 묶음, 정상 기사 보존, 섹션, 잘못 추출된 주체, 완결된 표시 제목을 함께 검사합니다. 거래 ID가 서로 다르다는 이유만으로 중복 검증을 통과시키지 않습니다. 사업부 명칭은 소유회사와 현재 거래 근거로 연결하고, 국가 근거는 같은 법인·거래 역할에만 공유합니다. 보류를 줄이더라도 일반 명사나 배경 회사명을 거래 대상으로 인정하지 않습니다.
+
 ```powershell
 python scripts/replay_saved_collection.py --input <archive>/collection_input.json --briefing <archive>/briefing.json --ledger <pre-delivery-ledger.json> --out <separate-report-directory> --repeat --expectations tests/fixtures/sep15_editorial_expectations.json
 ```

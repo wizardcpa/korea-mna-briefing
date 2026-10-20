@@ -165,7 +165,9 @@ class August18SemanticQualityTest(unittest.TestCase):
         )
         self.assertEqual(
             buyer_item.metadata.get("transaction_party_roles"),
-            {"buyer": ["현대로템"], "target": ["현대위아"]},
+            # Both directions describe the operating unit, not a purchase of
+            # the seller's entire company.
+            {"seller": ["현대위아"], "buyer": ["현대로템"], "target": ["방산 특수사업부"]},
         )
         self.assertNotIn("현대로템에", seller_item.metadata.get("companies", []))
         for item, classified in (

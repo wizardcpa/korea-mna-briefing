@@ -237,7 +237,15 @@ def editorial_checks(golden, cards, events, event_facts, delivered_facts, newly_
     normalize = lambda value: "".join(str(value).split()).casefold()
     for group in golden.get("groups", []):
         name = group["name"]
-        matches = [c for c in cards if any(term in c["title"] for term in group["title_contains_any"])]
+        matches = [
+            c for c in cards
+            if any(term in c["title"] for term in group["title_contains_any"])
+            and all(term in c["title"] for term in group.get("title_contains_all", []))
+            and (
+                not group.get("match_event_types")
+                or c.get("event_type") in group["match_event_types"]
+            )
+        ]
         if "card_count" in group:
             checks[name + ":card_count"] = len(matches) == group["card_count"]
         if "max_card_count" in group:
@@ -301,6 +309,21 @@ def editorial_checks(golden, cards, events, event_facts, delivered_facts, newly_
             checks[name + ":amount_omitted"] = all(
                 not any(f.startswith(("price:", "amount:", "funding-target:")) for f in delivered_facts.get(c["event_id"], []))
                 and not any("억" in value for value in c.get("display_metadata", [])) for c in matches)
+    # These independent, human-reviewed constraints deliberately do not derive
+    # correctness from the event IDs produced by the extraction being tested.
+    forbidden_subjects = {normalize(v) for v in golden.get("forbidden_identity_subjects", [])}
+    if forbidden_subjects:
+        checks["no_non_entity_identity_subjects"] = all(
+            not forbidden_subjects.intersection(
+                normalize(part) for part in c["event_id"].split(":")[-1].split("|")
+            )
+            for c in cards
+        )
+    if golden.get("require_complete_delivery_titles"):
+        from newsclipper.sources.title_recovery import is_truncated_title
+        checks["complete_delivery_titles"] = all(
+            not is_truncated_title(c["title"]) for c in cards
+        )
     return checks
 
 

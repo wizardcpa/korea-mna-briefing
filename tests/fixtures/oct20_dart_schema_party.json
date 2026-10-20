@@ -1,0 +1,66 @@
+{
+  "title": "DH오토넥스 - 주요사항보고서(회사합병결정)",
+  "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261019000292",
+  "source": "OpenDART",
+  "published_at": "2026-10-19T23:59:59+09:00",
+  "raw_snippet": "주요사항보고서(회사합병결정)",
+  "origin": "dart",
+  "metadata": {
+    "corp_code": "00126089",
+    "receipt_no": "20261019000292",
+    "dart_report_family": "주요사항보고서회사합병결정",
+    "dart_is_correction": false,
+    "stock_code": "000300",
+    "entity_refs": [
+      {
+        "entity_id": "dart:00126089",
+        "name": "DH오토넥스",
+        "kind": "company",
+        "role": "issuer",
+        "identifiers": {
+          "dart_corp_code": "00126089",
+          "stock_code": "000300"
+        }
+      }
+    ],
+    "transaction_type": "merger",
+    "transaction_parties": [
+      "DH오토넥스",
+      "디에이치오토넥스",
+      "대유플러스자산관리",
+      "거래년도"
+    ],
+    "transaction_party_roles": {
+      "surviving_company": [
+        "디에이치오토넥스"
+      ],
+      "dissolving_company": [
+        "대유플러스자산관리"
+      ],
+      "seller": [
+        "거래년도"
+      ]
+    },
+    "internal_reorganization": true,
+    "transaction_material_fields": {
+      "parties": [
+        "DH오토넥스",
+        "디에이치오토넥스",
+        "대유플러스자산관리",
+        "거래년도"
+      ]
+    },
+    "companies": [
+      "DH오토넥스",
+      "디에이치오토넥스",
+      "대유플러스자산관리",
+      "거래년도"
+    ],
+    "dart_detail_status": "ok",
+    "dart_event_family_keys": [
+      "dart:receipt:00126089:20261019000292",
+      "dart:deal:00126089:주요사항보고서회사합병결정:bbc300d6dea84d1a",
+      "dart:family:00126089:주요사항보고서회사합병결정"
+    ]
+  }
+}

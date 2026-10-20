@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 
 from newsclipper.models import NewsItem
+from newsclipper.dart_details import is_dart_schema_label_value
 from newsclipper.text import clean_html_text
 
 
@@ -981,11 +982,272 @@ def headline_share_disposal_target(title: str) -> str:
     )
     if not match:
         return ""
+    # Ellipses separate clauses. In "대표 사임... 지분 매각 때문?" the
+    # token before the stake clause is an action, not the traded issuer.
+    if re.search(r"\.{2,}", match.group("target")):
+        return ""
+    personnel_subject = headline_personnel_change_subject(title)
+    if personnel_subject:
+        return ""
     target = clean_company_candidate(match.group("target"))
     contextual = clean_company_candidates(_from_title(title), limit=20)
     if target and target[-1:] in {"이", "가", "의"} and target[:-1] in contextual:
         return target[:-1]
     return target
+
+
+def headline_personnel_change_subject(title: str) -> str:
+    """Resolve the issuer of an executive change, without treating people as issuers.
+
+    This identifies the current headline event only. A quote by an executive
+    announcing a purchase is not a personnel change, and an explicit takeover
+    followed by a leadership plan remains a transaction.
+    """
+    title = LEADING_BRACKET_RE.sub("", clean_html_text(title)).strip()
+    change = re.search(r"사임|사퇴|퇴임|해임|대표\s*교체|사명\s*변경", title)
+    if not change:
+        return ""
+    # A signed/control transaction in the leading clause takes precedence.
+    lead = re.split(r"…|⋯|\.{3}", title, maxsplit=1)[0]
+    if re.search(r"(?:인수|매각|양수도|합병)\s*(?:계약|완료|종결|결정|체결)", lead):
+        return ""
+    # "person 사임·person 지분 매각…Issuer, 사명 변경"
+    renamed = re.search(
+        rf"(?:^|…|⋯|\.{{3}})\s*(?P<company>{COMPANY_CORE})\s*[,，]\s*"
+        r"[^.!?]{0,40}사명\s*변경", title,
+    )
+    if renamed:
+        return clean_company_candidate(renamed.group("company"))
+    executive = re.match(
+        rf"^(?P<first>{COMPANY_CORE})\s+(?P<second>{COMPANY_CORE})\s+"
+        r"(?:공동\s*)?(?:대표이사|대표|회장|부회장|사장)\s*"
+        r"(?:돌연\s*|갑작스레\s*|이달\s*말\s*)?(?:사임|사퇴|퇴임|해임)",
+        title,
+    )
+    if not executive:
+        return ""
+    first, second = executive.group("first"), executive.group("second")
+    # Korean personal names require a name-position clue. Never remove a
+    # three-character company globally (카카오, 네이버, etc.).
+    first_person = bool(re.fullmatch(r"[가-힣]{2,3}", first))
+    second_person = bool(re.fullmatch(r"[가-힣]{2,3}", second))
+    if second_person and (len(first) >= 4 or not first_person):
+        return clean_company_candidate(first)
+    if first_person and (len(second) >= 4 or not second_person):
+        return clean_company_candidate(second)
+    return ""
+
+
+def headline_primary_transaction_clause(title: str) -> str:
+    """Scope mixed sale-process headlines to their first named event.
+
+    The complete source title remains available in NewsItem.title. This only
+    applies when BOTH sides of an ellipsis independently name a sale target.
+    Ordinary supplementary clauses and seller/buyer phrasing stay intact.
+    """
+    clauses = re.split(r"\s*(?:…|⋯|\.{3})\s*", title, maxsplit=1)
+    if len(clauses) != 2:
+        return title
+    first, second = clauses
+    target_pattern = (
+        rf"^(?P<company>{COMPANY_CORE}?)(?:은|는)?\s+"
+        r"(?:인수\s+)?(?:우선협상대상자?|우선협상자|우협|"
+        r"매각(?:은|는)?\s*(?:공고|본입찰|추진|속도|재개|재추진))"
+    )
+    left = re.match(target_pattern, LEADING_BRACKET_RE.sub("", first))
+    right = re.match(target_pattern, second)
+    if left and right and left["company"] != right["company"]:
+        return first.strip()
+    return title
+
+
+def is_plausible_transaction_entity(
+    value: str, *, title: str = "", snippet: str = "",
+) -> bool:
+    """Reject non-entities before a heuristic target becomes a trusted ID.
+
+    This is a negative validation layer, not proof of incorporation or a
+    transaction role. Explicit personal buyers should be validated separately
+    with personal_stake_transaction_parties; they are not traded companies.
+    """
+    if is_dart_schema_label_value(value):
+        return False
+    if re.fullmatch(r"[가-힣]{2,4}\s*외\s*\d+\s*인", value.strip()):
+        return True
+    # DART can identify the named transferred unit rather than an incorporated
+    # company. The company formatter deliberately drops such units; that is
+    # not evidence that an independently bound transaction asset is invalid.
+    named_unit = re.fullmatch(
+        r"(?P<name>[가-힣A-Za-z0-9&.]{2,30})\s*(?:사업부|사업부문|영업부문)",
+        value.strip(),
+    )
+    if named_unit and named_unit["name"] not in {"특수", "해당", "주요", "핵심", "관련"}:
+        return True
+    # Legal filings often retain a bilingual legal-name parenthesis. The
+    # registry decides whether the two names are aliases; this negative check
+    # only validates the independently named leading party.
+    unqualified = re.sub(r"\s*\([^()]*[A-Za-z][^()]*\)\s*$", "", value)
+    cleaned = clean_company_candidate(unqualified)
+    if not cleaned:
+        return False
+    if re.fullmatch(
+        r"(?:사임|사퇴|퇴임|취임|유임|해임|현금|전액|전량|지분|주식|"
+        r"기술이전|전략|공유|거쳐|확정하고|현재까지|토대로|따라|만나|외에|"
+        r"보험|전통보험|잔여지분)",
+        cleaned,
+    ):
+        return False
+    subject = headline_personnel_change_subject(title) if title else ""
+    if subject and cleaned != subject and re.fullmatch(r"[가-힣]{2,4}", cleaned):
+        if re.search(
+            re.escape(cleaned) + r"\s*(?:(?:공동\s*)?(?:대표이사|대표|회장|사장)|"
+            r"사임|사퇴|지분\s*매각)", title,
+        ):
+            return False
+    # A dative particle is not part of the identity when the clean name is
+    # independently present in this article. Do not truncate actual names.
+    if cleaned.endswith(("에게", "에")):
+        base = cleaned.removesuffix("에게") if cleaned.endswith("에게") else cleaned[:-1]
+        if len(base) >= 2 and re.search(
+            rf"(?<![가-힣A-Za-z0-9]){re.escape(base)}(?=\s|[,，]|(?:은|는|이|가|의)\s)",
+            f"{title} {snippet}",
+        ):
+            return False
+    return True
+
+
+def headline_sale_process_subject(title: str) -> str:
+    """Bind a named issuer before a process milestone, not its advisers."""
+    title = headline_primary_transaction_clause(LEADING_BRACKET_RE.sub("", title))
+    match = re.match(
+        rf"^(?P<target>{COMPANY_CORE}?)\s+"
+        r"(?:(?:경영권\s*)?(?:인수|매각)\s*)?"
+        r"(?:예비입찰|본입찰|우선협상대상자?|우선협상자|우협)"
+        r"(?=\s|에|로|선정|마감|결과|$)", title,
+    )
+    if not match:
+        match = re.match(
+            rf"^(?P<target>{COMPANY_CORE}?)\s+매각(?:은|는)?\s+(?:속도|재개|재추진)",
+            title,
+        )
+    target = clean_company_candidate(match["target"]) if match else ""
+    return target if is_plausible_transaction_entity(target, title=title) else ""
+
+
+def named_subsidiary_merger_parties(title: str, snippet: str) -> tuple[str, str] | None:
+    """Use the current issuer's explicit named subsidiary merger clause."""
+    lead = re.match(rf"^(?P<issuer>{COMPANY_CORE})\s*[,，]", title)
+    if not lead or not re.search(r"자회사|종속회사", title) or "흡수합병" not in title:
+        return None
+    issuer = clean_company_candidate(lead["issuer"])
+    match = re.search(
+        rf"(?<![가-힣A-Za-z0-9]){re.escape(issuer)}(?:은|는|이|가)?\s+"
+        rf"(?:종속회사|자회사)(?:인)?\s+(?P<target>{COMPANY_CORE}?)(?:를|을)\s+"
+        r"[^.!?]{0,30}흡수합병(?:한다고|하기로|할|한다|했다)", snippet,
+    )
+    target = clean_company_candidate(match["target"]) if match else ""
+    if issuer and target and issuer != target:
+        return issuer, target
+    return None
+
+
+def business_unit_transaction_evidence(title: str, snippet: str) -> dict[str, object]:
+    """Extract a current owner/buyer/unit tuple with local unit-name evidence.
+
+    Short owner names are expanded only when the same article explicitly
+    names a longer owner of that unit. Unit synonym links come from parentheses
+    in that article; they are never global company or asset aliases.
+    """
+    unit = r"(?:[가-힣A-Za-z]{1,20}\s*)?(?:특수사업부문|특수사업부|사업부문|사업부|영업부문|사업)|방산"
+    amount = r"(?:\d[\d,.]*\s*(?:조|억|만)?\s*(?:원)?(?:에)?\s*)?"
+    buyer_lead = re.match(rf"^(?P<buyer>{COMPANY_CORE})\s*[,，]", title)
+    if buyer_lead:
+        lead_clause, *later_clauses = re.split(r"…|⋯|\.{3}", title)
+        if not re.search(r"인수|매각|양도|양수", lead_clause):
+            for clause in later_clauses:
+                if re.match(r"\s*(?:과거|지난해|작년|당시)", clause):
+                    continue
+                if re.match(rf"\s*{amount}{COMPANY_CORE}?(?:의)?\s+{unit}\s*{amount}인수", clause):
+                    title = buyer_lead["buyer"] + ", " + clause.strip()
+                    break
+    match = re.match(
+        rf"^(?P<buyer>{COMPANY_CORE})\s*[,，]\s*{amount}[‘'“\"]?"
+        rf"(?P<seller>{COMPANY_CORE}?)(?:의)?\s+"
+        rf"(?P<asset>{unit})[’'”\"]?\s*{amount}인수", title,
+    )
+    if match:
+        seller, buyer, asset = match["seller"], match["buyer"], match["asset"]
+    else:
+        match = re.match(
+            rf"^(?P<seller>{COMPANY_CORE})\s*[,，]\s*"
+            rf"(?P<asset>{unit})\s*떼고[^…⋯]*[⋯…]\s*"
+            rf"(?P<buyer>{COMPANY_CORE}?)(?:에게|에)\s*{amount}매각", title,
+        )
+        if not match:
+            standard = _seller_led_business_transfer(title)
+            if not standard:
+                # A seller-led title can omit the buyer while its current
+                # transaction sentence explicitly names the unit recipient.
+                seller_lead = re.match(
+                    rf"^(?P<seller>{COMPANY_CORE})\s*[,，]\s*"
+                    rf"(?P<asset>{unit})\s*{amount}매각", title,
+                )
+                recipients = list(re.finditer(
+                    rf"(?:이번\s*거래|해당\s*사업|동\s*사업|이\s*사업)"
+                    rf"[^.!?]{{0,140}}?\s+(?P<buyer>{COMPANY_CORE}?)(?:에게|에)\s*"
+                    r"(?:넘기|양도|이전)", snippet,
+                ))
+                buyers = {
+                    clean_company_candidate(m["buyer"]) for m in recipients
+                    if not re.search(r"과거|지난해|당시", m.group())
+                } - {""}
+                if not seller_lead or len(buyers) != 1:
+                    return {}
+                standard = (seller_lead["seller"], next(iter(buyers)), seller_lead["asset"])
+            seller, buyer, asset = standard
+        else:
+            seller, buyer, asset = match["seller"], match["buyer"], match["asset"]
+    seller, buyer = clean_company_candidate(seller), clean_company_candidate(buyer)
+    display_asset = re.sub(r"\s+", " ", asset).strip()
+    asset = re.sub(r"\s+", "", asset)
+    if not seller or not buyer or seller == buyer or not asset:
+        return {}
+    # "지갑사업 인수" can denote acquisition of the named operating company.
+    # Do not replace its established company identity with a unit based only
+    # on the loose noun 사업. A typed unit, stated price, or explicit unit
+    # description is needed before imposing an asset-level scope boundary.
+    if not re.search(r"사업부|영업부문|방산", asset) and not (
+        re.search(r"\d[\d,.]*\s*(?:조|억|만)\s*(?:원|달러|유로)", title)
+        or re.search(r"사업부|영업부문", snippet)
+    ):
+        return {}
+    # "위아 특수사업부" / "현대위아의 특수사업부(방산사업)".
+    owner_matches = list(re.finditer(
+        rf"(?P<owner>[가-힣A-Za-z0-9&.]*{re.escape(seller)})(?:의|가|는)?\s+"
+        rf"(?P<asset>{unit})(?=[(（\s를은가의·]|$)", snippet,
+    ))
+    longer = {
+        clean_company_candidate(m["owner"]) for m in owner_matches
+        if m["owner"].endswith(seller) and len(m["owner"]) > len(seller)
+        and not re.search(r"과거|지난해|이전에", snippet[max(0, m.start() - 12):m.start()])
+    }
+    if len(longer) == 1:
+        seller = next(iter(longer))
+    aliases = {asset}
+    for m in re.finditer(
+        rf"(?P<first>{unit})\s*[(（](?P<second>{unit})[)）]", snippet,
+    ):
+        first, second = (re.sub(r"\s+", "", m[k]) for k in ("first", "second"))
+        first = first.removeprefix(seller).removeprefix("의")
+        if asset in {first, second} or asset.removesuffix("사업") in {
+            first.removesuffix("사업"), second.removesuffix("사업")
+        }:
+            aliases.update((first, second))
+    # Bare sector wording is the same unit label as "sector사업" only in a
+    # headline that has already supplied the explicit owner and buyer.
+    if asset == "방산":
+        aliases.add("방산사업")
+    return {"seller": seller, "buyer": buyer, "asset": asset, "display_asset": display_asset, "asset_aliases": sorted(aliases)}
 
 
 def union_merger_company(title: str) -> str:
@@ -1121,7 +1383,9 @@ def explicit_funding_investors(title: str, snippet: str) -> list[str]:
 
 
 def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
-    title = LEADING_BRACKET_RE.sub("", clean_html_text(item.title))
+    title = headline_primary_transaction_clause(
+        LEADING_BRACKET_RE.sub("", clean_html_text(item.title))
+    )
     snippet = clean_html_text(item.raw_snippet)
 
     dart_candidates: list[str] = []
@@ -1131,6 +1395,16 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
             dart_candidates.append(match.group(1))
 
     primary_title_candidates = _from_title(title)
+    personnel_subject = headline_personnel_change_subject(title)
+    process_subject = headline_sale_process_subject(title)
+    subsidiary_merger = named_subsidiary_merger_parties(title, snippet)
+    unit_evidence = business_unit_transaction_evidence(title, snippet)
+    primary_title_candidates.extend(
+        value for value in (personnel_subject, process_subject) if value
+    )
+    primary_title_candidates.extend(subsidiary_merger or ())
+    if unit_evidence:
+        primary_title_candidates.extend((str(unit_evidence["seller"]), str(unit_evidence["buyer"])))
     personal_pair = personal_stake_transaction_parties(title, snippet)
     qualified_pair = qualified_acquisition_parties(title)
     corrected_target = corroborated_article_target(title, snippet)
@@ -1190,6 +1464,22 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
     primary_title_candidates.extend(explicit_ipo_roundup_title_issuers(title))
     title_candidates = primary_title_candidates + _from_known_phrases(title)
     title_candidates.extend(_known_transaction_parties(title, snippet))
+    if unit_evidence:
+        seller, buyer = str(unit_evidence["seller"]), str(unit_evidence["buyer"])
+        def unit_party_candidate(value: str) -> bool:
+            cleaned = clean_company_candidate(value)
+            return not (
+                cleaned in {buyer + "에", buyer + "에게"}
+                or (len(cleaned) >= 2 and cleaned != seller and seller.endswith(cleaned))
+            )
+        title_candidates = [value for value in title_candidates if unit_party_candidate(value)]
+        primary_title_candidates = [
+            value for value in primary_title_candidates if unit_party_candidate(value)
+        ]
+    if personnel_subject:
+        title_candidates = primary_title_candidates = [personnel_subject]
+    elif process_subject:
+        primary_title_candidates = [process_subject]
     explicit_pair = personal_pair or qualified_pair
     if explicit_pair:
         title_candidates = list(explicit_pair)
@@ -1276,6 +1566,11 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
             snippet=snippet,
         )
     ]
+    companies = [
+        company for company in companies
+        if is_plausible_transaction_entity(company, title=title, snippet=snippet)
+        and (not personnel_subject or company == personnel_subject)
+    ]
     if explicit_pair:
         companies = [name for name in companies if name in explicit_pair or name in by_source["structured"]]
     if corrected_target:
@@ -1303,7 +1598,45 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
     }
 
 
+def _remove_dart_schema_parties(item: NewsItem) -> None:
+    """Quarantine leaked table labels while preserving independently named parties."""
+    rejected = set(item.metadata.get("dart_rejected_schema_parties") or [])
+
+    def parties(value):
+        if isinstance(value, list):
+            return [entry for entry in value if parties(entry) is not None]
+        if isinstance(value, str) and is_dart_schema_label_value(value):
+            rejected.add(value)
+            return None
+        return value
+
+    for field in ("companies", "transaction_parties", "canonical_entities"):
+        if field in item.metadata:
+            item.metadata[field] = parties(item.metadata[field])
+    for field in ("transaction_party_roles", "transaction_material_fields"):
+        values = item.metadata.get(field)
+        if not isinstance(values, dict):
+            continue
+        for role in list(values):
+            if field == "transaction_material_fields" and role not in {
+                "parties", "target", "buyer", "seller", "surviving_company", "dissolving_company",
+            }:
+                continue
+            cleaned = parties(values[role])
+            if cleaned:
+                values[role] = cleaned
+            else:
+                values.pop(role)
+    if rejected:
+        item.metadata["dart_rejected_schema_parties"] = sorted(rejected)
+
+
 def attach_companies(item: NewsItem) -> None:
+    if item.origin == "dart":
+        _remove_dart_schema_parties(item)
+    primary_title = headline_primary_transaction_clause(item.title)
+    if primary_title != item.title:
+        item.metadata["primary_event_title"] = primary_title
     evidence = _extract_company_evidence(item)
     companies = evidence["companies"]
     if companies:
@@ -1317,13 +1650,36 @@ def attach_companies(item: NewsItem) -> None:
         item.metadata.get("transaction_party_roles"),
         dict,
     ):
-        subsidiary_pair = named_overseas_subsidiary_parties(item.title, item.raw_snippet)
+        subsidiary_pair = named_overseas_subsidiary_parties(primary_title, item.raw_snippet)
         tender_pair = target_led_tender_parties(item.title, item.raw_snippet)
         personal_pair = personal_stake_transaction_parties(item.title, item.raw_snippet)
         qualified_pair = qualified_acquisition_parties(item.title)
         corrected_target = corroborated_article_target(item.title, item.raw_snippet)
         editorial_subject = editorial_transaction_subject(item.title, item.raw_snippet)
-        if personal_pair or qualified_pair:
+        personnel_subject = headline_personnel_change_subject(primary_title)
+        process_subject = headline_sale_process_subject(primary_title)
+        subsidiary_merger = named_subsidiary_merger_parties(primary_title, item.raw_snippet)
+        unit_evidence = business_unit_transaction_evidence(primary_title, item.raw_snippet)
+        known_roles = _known_transaction_party_roles(
+            primary_title, item.raw_snippet, set(companies),
+        )
+        if personnel_subject:
+            roles = {}
+        elif subsidiary_merger:
+            roles = {"surviving_company": [subsidiary_merger[0]], "dissolving_company": [subsidiary_merger[1]]}
+            item.metadata["transaction_parties"] = list(subsidiary_merger)
+            item.metadata["transaction_type"] = "merger"
+        elif known_roles:
+            # A vetted transaction alias already binds the exact transferred
+            # business across name/language variants. Keep that stronger
+            # evidence ahead of the generic owner/unit parser.
+            roles = known_roles
+        elif unit_evidence:
+            item.metadata["business_unit_evidence"] = unit_evidence
+            roles = {"seller": [str(unit_evidence["seller"])], "buyer": [str(unit_evidence["buyer"])], "target": [str(unit_evidence["display_asset"])]}
+        elif process_subject:
+            roles = {"target": [process_subject]}
+        elif personal_pair or qualified_pair:
             pair = personal_pair or qualified_pair
             roles = {"buyer": [pair[0]], "target": [pair[1]]}
         elif corrected_target:
@@ -1340,7 +1696,7 @@ def attach_companies(item: NewsItem) -> None:
             roles = {"target": [editorial_subject]}
         else:
             roles = _infer_news_transaction_party_roles(
-                LEADING_BRACKET_RE.sub("", clean_html_text(item.title)),
+                LEADING_BRACKET_RE.sub("", clean_html_text(primary_title)),
                 clean_html_text(item.raw_snippet),
                 companies,
             )
@@ -2163,6 +2519,9 @@ def _from_title(title: str) -> list[str]:
         title,
     )
     candidates: list[str] = []
+    personnel_subject = headline_personnel_change_subject(title)
+    if personnel_subject:
+        return [personnel_subject]
     # A named bilateral M&A headline is usable even when the article only
     # discusses the coming negotiation deadline, rather than a sale verb.
     bilateral = re.search(

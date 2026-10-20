@@ -4,6 +4,7 @@ import re
 from newsclipper.company_extractor import (
     OVERSEAS_SUBSIDIARY_COUNTRIES,
     evidence_transaction_target,
+    is_plausible_transaction_entity,
     personal_stake_transaction_parties,
     resource_asset_transaction,
 )
@@ -13,7 +14,12 @@ from decimal import Decimal
 from typing import Any, Iterable
 from urllib.parse import parse_qs, urlsplit
 
-from newsclipper.amounts import iter_korean_won_amounts, parse_korean_won_amount
+from newsclipper.amounts import (
+    iter_korean_won_amounts,
+    korean_won_amounts_compatible,
+    parse_funding_amount_fact,
+    parse_korean_won_amount,
+)
 from newsclipper.geography_evidence import validated_geography_parties
 from newsclipper.dart_details import is_dart_schema_label_value
 from newsclipper.event_history import (
@@ -36,8 +42,10 @@ from newsclipper.renderers import (
     MA_DOMESTIC_SECTION,
     MA_GLOBAL_SECTION,
     REGULATORY_GOVERNANCE_SECTION,
+    delivery_cluster_title,
     display_cluster_section,
 )
+from newsclipper.sources.title_recovery import is_truncated_title
 from newsclipper.taxonomy import (
     current_transaction_clause,
     EVENT_MINORITY_EQUITY,
@@ -557,7 +565,7 @@ def _cluster_reason_codes(
             # An incidental bad extraction must not hide a separately proved
             # named deal. It also must not enter the duplicate signature.
             evidence["party_field_review"] = {"rejected_values": invalid_parties}
-    if not policy_topic and _invalid_identity_subjects(event_id):
+    if not policy_topic and _invalid_identity_subjects(event_id, cluster=cluster):
         # A nonempty hash/ID is not independent proof of a corporate subject.
         # Check the subject encoded by the legacy ID even if its producer
         # omitted the offending value from transaction_parties metadata.
@@ -611,7 +619,11 @@ def _cluster_reason_codes(
         else:
             reasons.add("conflicting_transaction_amounts")
     amount_facts = {fact for fact in facts if fact.startswith("amount:")}
-    if len(amount_facts) > 1:
+    amount_values = [parse_funding_amount_fact(fact) for fact in amount_facts]
+    if len(amount_facts) > 1 and not (
+        all(value is not None for value in amount_values)
+        and korean_won_amounts_compatible(amount_values)
+    ):
         reasons.add("conflicting_funding_amounts")
     if _has_conflicting_current_status(facts):
         reasons.add("conflicting_current_status")
@@ -637,6 +649,7 @@ def _cluster_reason_codes(
             )
         )
         and not _has_authoritative_dart_transaction_evidence(cluster, facts)
+        and not _has_resolved_transaction_subject(cluster, event_id, evidence)
     ):
         reasons.add("article_fallback_transaction_identity")
 
@@ -649,6 +662,8 @@ def _cluster_reason_codes(
     ):
         reasons.add("single_property_not_corporate_mna")
 
+    if is_truncated_title(delivery_cluster_title(cluster)):
+        reasons.add("incomplete_delivery_title")
     return reasons
 
 
@@ -657,13 +672,12 @@ def _has_resolved_transaction_subject(
     event_id: str,
     evidence: dict[str, Any],
 ) -> bool:
-    """Require a named headline transaction before relaxing only geography.
+    """Require an evidenced subject before relaxing geography or a hash ID.
 
-    An article-hash identity, companies found solely in background snippets,
-    generic parties, and non-transaction commentary are not country problems.
-    Their existing quarantine rules remain in force.
+    A hash ID alone proves nothing. Companies found solely in background
+    snippets, generic parties, and non-transaction commentary still fail.
     """
-    if event_id.startswith("event:article:") or evidence.get("policy_topic"):
+    if evidence.get("policy_topic"):
         return False
     subjects = {
         _normalize_token(str(value))
@@ -687,11 +701,32 @@ def _has_resolved_transaction_subject(
         if not _claimed_transaction(cluster):
             continue
         recovered = evidence_transaction_target(item.item.title, item.item.raw_snippet)
-        if recovered and _normalize_token(canonical_company_name(recovered)) in subjects:
+        if (
+            recovered
+            and is_plausible_transaction_entity(
+                recovered, title=item.item.title, snippet=item.item.raw_snippet,
+            )
+            and _normalize_token(canonical_company_name(recovered)) in subjects
+        ):
             # This helper only fills a named target from a current, local
             # transaction clause tied to the headline. Geography remains
             # unconfirmed; unrelated background companies do not qualify.
             return True
+        # The legacy ID format is not the proof boundary. A named company
+        # immediately bound to a current acquisition clause can be evidenced
+        # even when older extraction fell back to an article hash.
+        for subject in subjects:
+            if not is_plausible_transaction_entity(
+                subject, title=item.item.title, snippet=item.item.raw_snippet,
+            ):
+                continue
+            if re.search(
+                rf"(?<![가-힣A-Za-z0-9]){re.escape(subject)}(?:의)?\s*"
+                r"(?:경영권|지분(?:\s*\d+(?:\.\d+)?\s*%)?)?\s*"
+                r"(?:인수|매각|합병|양수|양도)(?:\s|[은는이가를을,，…]|$)",
+                item.item.title, flags=re.I,
+            ):
+                return True
         title = _normalize_token(item.item.title)
         headline_subjects = {subject for subject in subjects if len(subject) >= 2 and subject in title}
         if len(headline_subjects) < 2 and re.search(
@@ -701,7 +736,9 @@ def _has_resolved_transaction_subject(
             # A named buyer's plan to acquire an unspecified company is not
             # a resolved deal. A named seller's own sale remains eligible.
             continue
-        if headline_subjects:
+        # A hash fallback needs an independently recovered target. Merely
+        # mentioning a named buyer does not prove which company is for sale.
+        if headline_subjects and not event_id.startswith("event:article:"):
             return True
     return False
 
@@ -829,15 +866,31 @@ def _validated_parties(cluster: IssueCluster) -> tuple[list[str], list[str]]:
         if isinstance(canonical_entities, list):
             party_values.update(str(value) for value in canonical_entities)
 
+    context_title = " | ".join(item.item.title for item in cluster.items)
+    context_snippet = " | ".join(item.item.raw_snippet for item in cluster.items)
+    personal_parties = {
+        _normalize_party(value)
+        for item in cluster.items
+        for value in (personal_stake_transaction_parties(item.item.title, item.item.raw_snippet) or ())
+    }
+
+    def invalid_in_context(value: str) -> bool:
+        return _is_invalid_party(value) or (
+            _normalize_party(value) not in personal_parties
+            and not is_plausible_transaction_entity(
+                value, title=context_title, snippet=context_snippet,
+            )
+        )
+
     invalid = sorted(
         {
             raw
             for raw in [*raw_values, *party_values]
-            if _is_invalid_party(raw)
+            if invalid_in_context(raw)
         }
     )
     for raw in raw_values:
-        if _is_invalid_party(raw):
+        if invalid_in_context(raw):
             continue
         if canonical := canonical_company_name(raw):
             party_values.add(canonical)
@@ -846,7 +899,7 @@ def _validated_parties(cluster: IssueCluster) -> tuple[list[str], list[str]]:
             normalized
             for value in party_values
             if (normalized := _normalize_party(value))
-            and not _is_invalid_party(normalized)
+            and not invalid_in_context(normalized)
         }
     )
     return valid, invalid
@@ -856,6 +909,7 @@ def _is_invalid_party(value: str) -> bool:
     normalized = _normalize_token(value)
     return bool(
         not normalized
+        or not is_plausible_transaction_entity(value)
         or normalized in {_normalize_token(value) for value in _GENERIC_PARTIES}
         # A location or an unnamed affiliate is not a corporate target.
         # Match the whole value so a verified legal name such as
@@ -879,14 +933,26 @@ def _is_invalid_party(value: str) -> bool:
     )
 
 
-def _invalid_identity_subjects(event_id: str) -> list[str]:
+def _invalid_identity_subjects(
+    event_id: str, *, cluster: IssueCluster | None = None,
+) -> list[str]:
     if event_id.startswith("event:ownership-transfer:"):
         values = [event_id.removeprefix("event:ownership-transfer:")]
     elif event_id.startswith("event:deal:"):
         values = event_id.removeprefix("event:deal:").split("|")[:-1]
     else:
         return []
-    return [value for value in values if _is_invalid_party(value)]
+    contextual_invalid: set[str] = set()
+    if cluster is not None:
+        _, invalid = _validated_parties(cluster)
+        # Reject the invalid spelling itself. Company-name normalization can
+        # erase both a generic unit label and a valid owner-qualified asset;
+        # two empty normalization results must not invalidate the asset ID.
+        contextual_invalid = {_normalize_token(value) for value in invalid}
+    return [
+        value for value in values
+        if _is_invalid_party(value) or _normalize_token(value) in contextual_invalid
+    ]
 
 
 def _normalize_party(value: str) -> str:
@@ -1991,6 +2057,8 @@ def _price_facts_are_compatible(
     right_won = parse_korean_won_amount(right.removeprefix("price:"))
     if left_won is None or right_won is None or min(left_won, right_won) <= 0:
         return False
+    if korean_won_amounts_compatible([left_won, right_won]):
+        return True
     # Korean publishers frequently round a large foreign-currency price to the
     # nearest trillion won.  Keep this tolerance deliberately narrow: ordinary
     # domestic KRW prices that differ by 10-15% are potentially material deal
@@ -2113,6 +2181,12 @@ def safe_article_url_date(url: str) -> date | None:
     except ValueError:
         return None
     query = parse_qs(parsed.query)
+    # Hankyung's dated article keys include a trailing desk letter. Scope this
+    # format to its publisher so opaque alphanumeric IDs elsewhere stay opaque.
+    if (parsed.hostname or "").lower() in {"hankyung.com", "www.hankyung.com"}:
+        match = re.fullmatch(r"/article/(20\d{6})\d{4}[a-z]?", parsed.path, re.I)
+        if match and (value := _parse_yyyymmdd(match.group(1))):
+            return value
     date_query_keys = [
         "newskey",
         "news_key",

@@ -12,6 +12,7 @@ import re
 import time
 import urllib.parse
 import urllib.request
+from collections import deque
 from datetime import date, datetime
 from functools import lru_cache
 from html.parser import HTMLParser
@@ -171,6 +172,16 @@ def _location_evidence(text: str, name: str) -> list[tuple[str, str]]:
                 rf"{location}\s*(?:소재|기반)의?\s*(?:기업|회사|법인)?\s*{target}{boundary}",
                 rf"(?<![a-zA-Z0-9가-힣]){target}(?:은|는)\s*{location}\s*(?:기업|회사|법인)(?:이|으로|이다|\s|$)",
             ]
+            # A factual description such as "문학동네는 한국 최대 단행본
+            # 출판사" establishes that exact company's country.  Market rank
+            # alone ("한국 시장 점유율 1위") and a customer's nationality do not.
+            nationality = r"(?:대한민국|한국|국내)" if country == "KR" else location
+            company_kind = r"(?:기업|회사|법인|출판사|은행|운용사|제조사|스타트업)"
+            modifiers = r"(?:(?:최대|최초|대표적|주요|유수|선도|신생|단행본|전문|온라인|비상장|상장|반도체|핀테크|바이오|소프트웨어)\s*){0,3}"
+            patterns.extend([
+                rf"(?<![a-zA-Z0-9가-힣]){target}(?:은|는)\s*{nationality}(?:의)?\s*{modifiers}{company_kind}(?:이|으로|로|다|인|이며|,|\s|$)",
+                rf"{nationality}(?:의)?\s*{modifiers}{company_kind}\s*['‘\"“]?{target}{boundary}",
+            ])
             if any(_asserted_location(sentence, match) for pattern in patterns for match in re.finditer(pattern, sentence, re.I)):
                 findings.append((country, sentence.strip()[:1000]))
     return findings
@@ -201,14 +212,23 @@ def validated_geography_parties(item: NewsItem) -> list[dict[str, Any]]:
                        and all(record.get(key) == row.get(key) for key in keys)
                        and _valid_registry_row(record, as_of) for record in registry if isinstance(record, dict)):
                 continue
-        elif method in {"article_snippet", "article_body"}:
+        elif method in {"article_snippet", "article_body", "shared_article_snippet", "shared_article_body"}:
             quote = row.get("evidence_text", "")
             if (as_of - checked).days > CACHE_TTL_DAYS or row.get("relationship") != "exact_legal_entity" or _name(row.get("canonical_name", "")) != _name(row["name"]):
                 continue
-            if canonical_article_url_key(row["source_url"]) != canonical_article_url_key(item.url):
-                continue
-            if method == "article_snippet" and quote not in html.unescape(item.raw_snippet):
-                continue
+            if method.startswith("shared_"):
+                # Nationality is a fact about this exact legal entity, not
+                # about its earlier transaction role. Keep the original
+                # publisher and quotation when using it for another article.
+                if _name(row.get("source_name", "")) != _name(row["name"]):
+                    continue
+                if method == "shared_article_snippet" and quote not in html.unescape(str(row.get("source_snippet", ""))):
+                    continue
+            else:
+                if canonical_article_url_key(row["source_url"]) != canonical_article_url_key(item.url):
+                    continue
+                if method == "article_snippet" and quote not in html.unescape(item.raw_snippet):
+                    continue
             if (row.get("country"), quote) not in _location_evidence(quote, row["name"]):
                 continue
         else:
@@ -223,6 +243,40 @@ def _article_rows(item: NewsItem, text: str, method: str, as_of: date) -> list[d
                  source_url=item.url, checked_at=as_of.isoformat(), relationship="exact_legal_entity",
                  verification_method=method, evidence_text=quote)
             for role, name in _bindings(item) for country, quote in _location_evidence(text, name)]
+
+
+def _shared_article_rows(item: NewsItem, sources: list[dict], as_of: date) -> list[dict]:
+    """Reuse literal entity facts without aliases or parent-country inheritance."""
+    result = []
+    for role, name in _bindings(item):
+        for source in sources:
+            if not isinstance(source, dict) or _name(source.get("name", "")) != _name(name):
+                continue
+            if canonical_article_url_key(str(source.get("source_url", ""))) == canonical_article_url_key(item.url):
+                continue
+            if source.get("relationship") != "exact_legal_entity" or _name(source.get("canonical_name", "")) != _name(name):
+                continue
+            checked = _day(source.get("checked_at"))
+            method = str(source.get("verification_method", "")).removeprefix("shared_")
+            if method not in {"article_snippet", "article_body"} or not checked or not 0 <= (as_of - checked).days <= CACHE_TTL_DAYS:
+                continue
+            quote = source.get("evidence_text")
+            if not isinstance(quote, str) or not _is_public_article_url(str(source.get("source_url", ""))):
+                continue
+            if (source.get("country"), quote) not in _location_evidence(quote, name):
+                continue
+            # Never convert a brand's operator into an alias for its brand,
+            # nor a parent's country into a subsidiary's country.
+            row = dict(source, role=role, name=name, canonical_name=name,
+                       verification_method="shared_" + method, source_name=name)
+            if method == "article_snippet":
+                snippet = source.get("source_snippet", quote)
+                if not isinstance(snippet, str) or quote not in html.unescape(snippet):
+                    continue
+                row["source_snippet"] = snippet
+            if row not in result:
+                result.append(row)
+    return result
 
 
 class _ArticleBody(HTMLParser):
@@ -307,7 +361,9 @@ def enrich_unknown_geographies(
     started = time.monotonic()
     deadline = started + max(0, min(20.0, budget_seconds))
     stats: dict[str, Any] = dict(examined=0, enriched=0, requests=0, fetch_failures=0,
-                                cache_hits=0, budget_skipped=0, enriched_urls=[])
+                                cache_hits=0, budget_skipped=0, enriched_urls=[],
+                                unbound_items=0, entity_groups=0,
+                                shared_evidence_items=0, requested_urls=[])
     registry = _load_registry(registry_path)
     cache: dict[str, Any] = {}
     if cache_path is not None:
@@ -320,6 +376,18 @@ def enrich_unknown_geographies(
             pass
     fetched: dict[str, str] = {}
     changed_cache = False
+    # Read every existing quotation before spending network requests. Evidence
+    # discovered in the 20th headline must also benefit the first headline.
+    shared_sources: list[dict] = []
+    for classified in classified_items:
+        shared_sources.extend(_article_rows(classified.item, classified.item.raw_snippet, "article_snippet", day))
+    for stored in cache.values():
+        if isinstance(stored, dict) and stored.get("schema_version") == 1:
+            source_rows = stored.get("parties", [])
+            if isinstance(source_rows, list):
+                shared_sources.extend(row for row in source_rows if isinstance(row, dict))
+    entries = []
+    groups: dict[tuple[str, ...], deque] = {}
     for classified in classified_items:
         if classified.geography != "unknown":
             continue
@@ -327,6 +395,7 @@ def enrich_unknown_geographies(
         stats["examined"] += 1
         bindings = _bindings(item)
         if not bindings:
+            stats["unbound_items"] += 1
             continue
         rows = []
         for role, name in bindings:
@@ -335,27 +404,65 @@ def enrich_unknown_geographies(
         rows.extend(_article_rows(item, item.raw_snippet, "article_snippet", day))
         key = canonical_article_url_key(item.url)
         original = item.metadata.get("geography_evidence")
-        if not rows and isinstance(cache.get(key), dict):
+        if isinstance(cache.get(key), dict):
             item.metadata["geography_evidence"] = dict(cache[key], as_of=day.isoformat())
-            rows = validated_geography_parties(item)
-            stats["cache_hits"] += bool(rows)
-        if not rows and allow_network and _is_public_article_url(item.url):
-            if key not in fetched and (stats["requests"] >= min(8, max_pages) or time.monotonic() >= deadline):
-                stats["budget_skipped"] += 1
+            cached_rows = validated_geography_parties(item)
+            rows.extend(row for row in cached_rows if row not in rows)
+            stats["cache_hits"] += bool(cached_rows)
+            if original is None:
+                item.metadata.pop("geography_evidence", None)
             else:
-                if key not in fetched:
-                    stats["requests"] += 1
-                    try:
-                        markup, final_url = _fetch_article(item.url, timeout=max(.001, min(4.0, timeout_seconds, deadline-time.monotonic())), deadline=deadline)
-                        fetched[key] = _article_text(markup, final_url)
-                    except Exception:
-                        stats["fetch_failures"] += 1
-                        fetched[key] = ""
-                rows = _article_rows(item, fetched.get(key, ""), "article_body", day)
-                if rows and cache_path is not None:
-                    cache[key] = dict(schema_version=1, as_of=day.isoformat(), parties=rows)
-                    changed_cache = True
+                item.metadata["geography_evidence"] = original
+        entry = dict(item=item, key=key, original=original, rows=rows)
+        entries.append(entry)
+        # Offer one publisher per actual target before another publisher for
+        # the same target. One widely syndicated deal cannot consume all eight
+        # page reads while another company's sole report is never attempted.
+        targets = tuple(sorted({_name(name) for role, name in bindings if role == "target"}))
+        entity_key = targets or tuple(sorted({_name(name) for _, name in bindings}))
+        groups.setdefault(entity_key, deque()).append(entry)
+
+    stats["entity_groups"] = len(groups)
+    pending = deque(groups.values())
+    while pending:
+        group = pending.popleft()
+        entry = group.popleft()
+        if group:
+            pending.append(group)
+        item, key, rows = entry["item"], entry["key"], entry["rows"]
+        shared = _shared_article_rows(item, shared_sources, day)
+        rows.extend(row for row in shared if row not in rows)
+        if rows or not allow_network or not _is_public_article_url(item.url):
+            continue
+        if key not in fetched and (stats["requests"] >= min(8, max_pages) or time.monotonic() >= deadline):
+            stats["budget_skipped"] += 1
+            continue
+        if key not in fetched:
+            stats["requests"] += 1
+            stats["requested_urls"].append(item.url)
+            try:
+                markup, final_url = _fetch_article(item.url, timeout=max(.001, min(4.0, timeout_seconds, deadline-time.monotonic())), deadline=deadline)
+                fetched[key] = _article_text(markup, final_url)
+            except Exception:
+                stats["fetch_failures"] += 1
+                fetched[key] = ""
+        body_rows = _article_rows(item, fetched.get(key, ""), "article_body", day)
+        rows.extend(body_rows)
+        shared_sources.extend(body_rows)
+        if body_rows and cache_path is not None:
+            cache[key] = dict(schema_version=1, as_of=day.isoformat(), parties=body_rows)
+            changed_cache = True
+
+    for entry in entries:
+        item, key, rows, original = entry["item"], entry["key"], entry["rows"], entry["original"]
+        # Include later discoveries and contradictions rather than silently
+        # keeping whichever publisher happened to be processed first.
+        rows.extend(row for row in _shared_article_rows(item, shared_sources, day) if row not in rows)
         if rows:
+            stats["shared_evidence_items"] += any(
+                str(row.get("verification_method", "")).startswith("shared_")
+                for row in rows
+            )
             item.metadata["geography_evidence"] = dict(schema_version=1, as_of=day.isoformat(), parties=rows)
             if item.metadata["geography_evidence"] != original:
                 stats["enriched"] += 1

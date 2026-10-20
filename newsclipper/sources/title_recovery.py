@@ -16,7 +16,7 @@ from newsclipper.dedupe import canonical_article_url_key
 from newsclipper.models import NewsItem
 
 
-_TRUNCATED_END = re.compile(r"(?:\.{3,}|…+|‥+)\s*(?:[\"'”’])?\s*(?:[-|]\s*[^|]{1,45})?$")
+_TRUNCATED_END = re.compile(r"(?:\.{3,}|…+|⋯+|‥+)\s*(?:[\"'”’])?\s*(?:[-|]\s*[^|]{1,45})?$")
 _SPECIALIST_DOMAINS = ("biz.chosun.com", "thebell.co.kr", "investchosun.com", "dealsite.co.kr")
 _MAX_TITLE_LENGTH = 500
 _TRANSACTION_HEADLINE = re.compile(
@@ -164,6 +164,71 @@ def recover_article_titles(
 
 def _looks_truncated(value: str) -> bool:
     return bool(_TRUNCATED_END.search(value.strip()))
+
+
+def is_truncated_title(value: str) -> bool:
+    return _looks_truncated(value)
+
+
+def complete_headline_prefix(value: str, *, source_url: str = "") -> str:
+    """Return only a complete, already-observed clause from a clipped title.
+
+    This is display shortening, never source-title recovery. Prefer a verified
+    complete title for the same event first. Keep the original text in audit.
+    Missing core words and later denials cannot be safely shortened.
+    """
+    title = _title_text(value)
+    if not _looks_truncated(title):
+        return ""
+    # Incomplete trailing series labels do not change a complete headline.
+    badge = re.search(r"\s+\[[^\]]*(?:\.{3,}|…+|‥+)\s*$", title)
+    known_badge = bool(badge and re.match(
+        r"\s+\[(?:회계법|마켓인|시그(?:널)?|인터뷰|기업분석|딜\s*인사이드|IB\s*토마토|취재기)",
+        badge.group(), flags=re.IGNORECASE,
+    ))
+    if badge and not known_badge:
+        try:
+            host = (urllib.parse.urlsplit(source_url).hostname or "").lower()
+        except ValueError:
+            host = ""
+        # The publisher uses the [fn마켓워치] series label. A single clipped
+        # letter is not enough evidence on any other publisher.
+        known_badge = (
+            (host == "fnnews.com" or host.endswith(".fnnews.com"))
+            and bool(re.fullmatch(r"\s+\[fn?(?:마켓워치)?(?:\.{3,}|…+|‥+)\s*", badge.group(), re.I))
+        )
+    if badge and known_badge and not re.search(
+        r"부인|철회|무산|취소|정정|검토|우려|가능성|사실무근|거절|불발|보류|중단|철수|포기|실패|불허",
+        badge.group(),
+    ):
+        prefix = title[:badge.start()].rstrip()
+        if len(_comparison_text(prefix)) >= 12 and not _looks_truncated(prefix):
+            return prefix
+    parts = re.split(r"\s*(?:…+|⋯+|\.{3,})\s*", title)
+    if len(parts) < 3:
+        return ""
+    prefix, rest = parts[0].rstrip(), " ".join(parts[1:])
+    if re.search(
+        r"아니|부인|사실무근|오보|정정|취소|철회|무산|없다|불확실|우려|가능성"
+        r"|거절|불발|보류|중단|철수|포기|실패|불허",
+        rest,
+    ):
+        return ""
+    complete_action_clause = (
+        len(_comparison_text(prefix)) >= 10
+        and re.search(r"[,，]", prefix)
+        and re.search(
+            r"(?:추진|검토|완료|체결|승인|마침표|확대|축소|선정|인수|매각|합병|변경|사임|연기|통과|불발|나서|나선다)$",
+            prefix,
+        )
+    )
+    complete_financing_clause = (
+        len(_comparison_text(prefix)) >= 14
+        and re.search(r"(?:인수|매각)\s+자금\s+공백$", prefix)
+    )
+    if complete_action_clause or complete_financing_clause:
+        return prefix
+    return ""
 
 
 def _title_text(value: str) -> str:

@@ -16,7 +16,10 @@ from newsclipper.amounts import (
     iter_korean_won_amounts,
     parse_korean_won_amount,
 )
-from newsclipper.company_extractor import clean_company_candidate, extract_companies, explicit_funding_investors
+from newsclipper.company_extractor import (
+    clean_company_candidate, extract_companies, explicit_funding_investors,
+    headline_primary_transaction_clause,
+)
 from newsclipper.event_semantics import (
     amount_is_share_cancellation,
     has_confirmed_regulatory_approval,
@@ -51,6 +54,7 @@ from newsclipper.item_quality import representative_sort_key
 from newsclipper.geography_evidence import validated_geography_parties
 from newsclipper.models import Briefing, ClassifiedItem
 from newsclipper.preflight import canonical_article_url, coalesce_history_event_clusters
+from newsclipper.sources.title_recovery import complete_headline_prefix, is_truncated_title
 from newsclipper.taxonomy import (
     CONTROL_INTERNAL_REORGANIZATION,
     EVENT_GOVERNANCE,
@@ -85,6 +89,7 @@ from newsclipper.taxonomy import (
     verified_transaction_geography,
     is_hypothetical_regulatory_analysis,
     is_material_governance_analysis,
+    is_explicit_internal_business_transfer,
     is_transaction_enforcement_event,
     named_governance_subject,
     is_general_succession_guidance,
@@ -832,7 +837,7 @@ def _telegram_item_lines(
     title_override: str | None = None,
     evidence_facts: set[str] | None = None,
 ) -> list[str]:
-    clean_title = title_override or _telegram_display_title(item.item.title)
+    clean_title = title_override or _telegram_display_title(item.item.title, source_url=item.item.url)
     safe_url = _safe_telegram_url(item.item.url)
     lines = [f"{idx}. <b>{_tg(clean_title)}</b>"]
     supplements = _telegram_supplement_entries(
@@ -872,7 +877,7 @@ def _telegram_supplement_entries(
     source, so hidden metadata is never marked as if readers saw it.
     """
 
-    title = title or _telegram_display_title(item.item.title)
+    title = title or _telegram_display_title(item.item.title, source_url=item.item.url)
     title_facts = _telegram_title_facts(item, title)
     evidence = material_event_facts([item]) if evidence_facts is None else evidence_facts
     entries: list[tuple[str, set[str]]] = []
@@ -1074,7 +1079,7 @@ def _telegram_cluster_lines(
         update_title = (
             f"공시: {_telegram_filing_label(material_extra)}"
             if is_material_filing
-            else _telegram_display_title(material_extra.item.title)
+            else _telegram_display_title(material_extra.item.title, source_url=material_extra.item.url)
         )
         update_line = (
             _tg("- 중요 공시: " if is_material_filing else "- 중요 후속: ")
@@ -1450,7 +1455,7 @@ def _telegram_delivered_facts(
     desired_delta = set(material_fact_delta or ())
     presentation = _telegram_cluster_presentation_kwargs(cluster)
     delivered = _telegram_title_facts(
-        primary, presentation["title_override"] or _telegram_display_title(primary.item.title)
+        primary, presentation["title_override"] or _telegram_display_title(primary.item.title, source_url=primary.item.url)
     )
     delivered.update(_telegram_cluster_visible_summary_facts(cluster, primary))
     if funding_amount_review(cluster).get("suppress_amount"):
@@ -1549,7 +1554,7 @@ def _telegram_delivered_event_aliases(
         update_title = (
             f"공시: {_telegram_filing_label(material_extra)}"
             if material_extra.item.origin == "dart"
-            else _telegram_display_title(material_extra.item.title)
+            else _telegram_display_title(material_extra.item.title, source_url=material_extra.item.url)
         )
         visible_fragments.append(update_title)
 
@@ -1880,7 +1885,7 @@ def _material_fact_priority(fact: str) -> int:
 def _telegram_visible_item_facts(item: ClassifiedItem) -> set[str]:
     """Extract facts from fields the Telegram card actually exposes."""
 
-    facts = _telegram_title_facts(item, _telegram_display_title(item.item.title))
+    facts = _telegram_title_facts(item, _telegram_display_title(item.item.title, source_url=item.item.url))
     for _label, visible_facts in _telegram_supplement_entries(item):
         facts.update(visible_facts)
     if facts.intersection({"status:contract", "status:completed"}):
@@ -2564,7 +2569,45 @@ def _cluster_primary_item(cluster: IssueCluster) -> ClassifiedItem:
         reviewed = [item for item in cluster.items if item.item.url in reviewed_urls]
         if reviewed:
             return max(reviewed, key=_cluster_item_sort_key)
-    return _cluster_editorial_item(cluster)
+    primary = _cluster_editorial_item(cluster)
+    if not is_truncated_title(primary.item.title):
+        return primary
+    if complete_headline_prefix(primary.item.title, source_url=primary.item.url):
+        return primary
+    # A same-day complete source headline can supply the link only when its
+    # milestone and amount facts agree. The broad "process" status alone
+    # cannot distinguish preliminary bidding from preferred-bidder selection.
+    milestone_prefixes = ("status:", "stage:", "round:", "price:", "amount:", "stake:")
+    current_milestones = {
+        fact for fact in material_event_facts([primary])
+        if fact.startswith(milestone_prefixes)
+    }
+    alternatives = [
+        item for item in cluster.items
+        if item.item.origin != "dart"
+        and not is_truncated_title(item.item.title)
+        and effective_event_type(item) == effective_event_type(primary)
+        and effective_story_role(item) == effective_story_role(primary)
+        and item.deal_status == primary.deal_status
+        and (
+            primary.item.published_at is None
+            or (
+                item.item.published_at is not None
+                and item.item.published_at.date() >= primary.item.published_at.date()
+            )
+        )
+        and {
+            fact for fact in material_event_facts([item])
+            if fact.startswith(milestone_prefixes)
+        } == current_milestones
+    ]
+    return max(alternatives, key=_cluster_item_sort_key) if alternatives else primary
+
+
+def delivery_cluster_title(cluster: IssueCluster) -> str:
+    """Return the exact title the selected card can safely display."""
+    primary = _cluster_primary_item(cluster)
+    return _funding_display_title(cluster) or _telegram_display_title(primary.item.title, source_url=primary.item.url)
 
 
 def _cluster_editorial_item(cluster: IssueCluster) -> ClassifiedItem:
@@ -2586,6 +2629,16 @@ def _cluster_editorial_item(cluster: IssueCluster) -> ClassifiedItem:
         if effective_event_type(item) == EVENT_MNA
     ]
     candidates = deal_news_items or transaction_news_items or news_items or cluster.items
+    internal_business_transfers = [
+        item for item in candidates
+        if item.control_effect == CONTROL_INTERNAL_REORGANIZATION
+        and is_explicit_internal_business_transfer(item.item.title, item.item.raw_snippet)
+    ]
+    if internal_business_transfers:
+        # A report that explicitly identifies the same-group transaction
+        # supplies the control relationship for the common deal. Another
+        # outlet's shorter "사업 인수" wording must not erase that evidence.
+        return max(internal_business_transfers, key=_cluster_item_sort_key)
     current_state_primary = _cluster_current_state_primary(cluster, candidates)
     if current_state_primary is not None:
         return current_state_primary
@@ -2749,12 +2802,13 @@ def _telegram_best_fit_geography(cluster: IssueCluster) -> str:
 
     # Disagreeing guesses across articles do not establish a Korean party in
     # a foreign deal. Keep the same unresolved country in every output.
-    member_geographies = {effective_geography(item) for item in cluster.items}
+    country_items = _transaction_country_items(cluster)
+    member_geographies = {effective_geography(item) for item in country_items}
     if GEO_DOMESTIC in member_geographies and GEO_FOREIGN in member_geographies:
         return GEO_UNKNOWN
 
     country_codes: set[str] = set()
-    for item in cluster.items:
+    for item in country_items:
         metadata = item.item.metadata if isinstance(item.item.metadata, dict) else {}
         for field in ("buyer_country", "target_country", "country"):
             value = str(metadata.get(field) or "").strip().upper()
@@ -2763,10 +2817,10 @@ def _telegram_best_fit_geography(cluster: IssueCluster) -> str:
 
     text = " ".join(
         f"{item.item.title} {item.item.raw_snippet}"
-        for item in cluster.items
+        for item in country_items
     ).lower()
     has_korean_evidence = (
-        any(item.item.origin == "dart" for item in cluster.items)
+        any(item.item.origin == "dart" for item in country_items)
         or any(code in KOREAN_COUNTRY_CODES for code in country_codes)
         or any(term.lower() in text for term in TELEGRAM_KOREAN_BEST_FIT_TERMS)
     )
@@ -2796,7 +2850,7 @@ def _cluster_has_live_party_provenance(cluster: IssueCluster) -> bool:
 
 
 def _structured_korean_transaction_party_present(cluster: IssueCluster) -> bool:
-    for classified in cluster.items:
+    for classified in _transaction_country_items(cluster):
         if verified_transaction_geography(classified.item) in {
             GEO_DOMESTIC, GEO_INBOUND, GEO_OUTBOUND, GEO_KOREA_RELATED,
         }:
@@ -3049,8 +3103,22 @@ def _amount_is_transaction_value(
     return False
 
 
+def _transaction_country_items(cluster: IssueCluster) -> list[ClassifiedItem]:
+    """Observers' nationality is not the nationality of the deal.
+
+    A reaction or industry commentary can share the deal's issue key while
+    discussing a foreign shareholder or adviser. Prefer the reports of the
+    actual transaction when determining the countries of its parties.
+    """
+    transaction_items = [
+        item for item in cluster.items
+        if effective_story_role(item) in {"transaction", "status_update", "filing", "regulatory"}
+    ]
+    return transaction_items or cluster.items
+
+
 def _cluster_geography(cluster: IssueCluster) -> str:
-    geographies = {effective_geography(item) for item in cluster.items}
+    geographies = {effective_geography(item) for item in _transaction_country_items(cluster)}
     if GEO_CROSS_BORDER in geographies or {
         GEO_INBOUND,
         GEO_OUTBOUND,
@@ -4340,9 +4408,13 @@ def _is_dart_correction_title(title: str) -> bool:
     )
 
 
-def _telegram_display_title(value: str) -> str:
+def _telegram_display_title(value: str, *, source_url: str = "") -> str:
     title = re.sub(r"[\ufeff\u200b\u2060]", "", str(value or ""))
     title = re.sub(r"\s+", " ", title).strip()
+    # Keep the source intact in the audit. A mixed headline can name two
+    # independent sales; the card describes the first, bound transaction.
+    title = headline_primary_transaction_clause(title)
+    title = complete_headline_prefix(title, source_url=source_url) or title
     # A complete quoted headline can be followed by a clipped known series
     # tag. Remove that tag only; substantive/unknown brackets remain intact.
     title = re.sub(r"\s+\[TD취재기[^\]\[]*(?:\.{2,}|…|⋯)\s*$", "", title)
@@ -4905,7 +4977,7 @@ def _cluster_to_dict_with_entity_identity(
     presentation = _telegram_cluster_presentation_kwargs(cluster)
     presentation["title"] = presentation.pop("title_override")
     supplements = _telegram_supplement_entries(primary, **presentation)
-    display_title = _funding_display_title(cluster) or _telegram_display_title(primary.item.title)
+    display_title = _funding_display_title(cluster) or _telegram_display_title(primary.item.title, source_url=primary.item.url)
     return {
         "event_id": event_id,
         "representative_article_id": _article_id(primary),
@@ -4917,6 +4989,8 @@ def _cluster_to_dict_with_entity_identity(
             "source_title": primary.item.title,
             "display_title": display_title,
             "changes": (["funding_amount_uncertainty"] if _funding_display_title(cluster) else
+                        ["complete_source_clause"] if complete_headline_prefix(primary.item.title, source_url=primary.item.url) else
+                        ["primary_event_clause"] if headline_primary_transaction_clause(primary.item.title) != primary.item.title else
                         ["display_cleanup"] if display_title != primary.item.title else []),
         },
         "funding_amount_review": funding_amount_review(cluster),
