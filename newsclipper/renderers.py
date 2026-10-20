@@ -28,6 +28,8 @@ from newsclipper.event_semantics import (
     is_fund_closing_context,
     is_owner_stake_tender_offer,
     is_self_tender_offer,
+    self_tender_issuer,
+    is_transaction_education_event,
     is_tax_reform_policy_title,
 )
 from newsclipper.event_history import (
@@ -1061,7 +1063,9 @@ def _telegram_cluster_lines(
         primary,
         news_extras + filing_extras,
         material_fact_delta,
-        primary_visible_facts=_telegram_primary_card_facts(cluster, primary),
+        primary_visible_facts=_telegram_primary_card_facts(
+            cluster, primary, include_related_party_facts=False,
+        ),
     ) if not suppress_amount else None
     linkable_news_extras = [
         item
@@ -1483,7 +1487,9 @@ def _telegram_delivered_facts(
         primary,
         news_extras + filing_extras,
         material_fact_delta,
-        primary_visible_facts=primary_facts,
+        primary_visible_facts=_telegram_primary_card_facts(
+            cluster, primary, include_related_party_facts=False,
+        ),
     )
     linkable_news_extras = [
         item
@@ -1521,6 +1527,8 @@ def _telegram_delivered_facts(
 def _telegram_primary_card_facts(
     cluster: IssueCluster,
     primary: ClassifiedItem,
+    *,
+    include_related_party_facts: bool = True,
 ) -> set[str]:
     """Use the actual displayed title and cluster-promoted metadata together."""
     presentation = _telegram_cluster_presentation_kwargs(cluster)
@@ -1529,7 +1537,14 @@ def _telegram_primary_card_facts(
         presentation["title_override"]
         or _telegram_display_title(primary.item.title, source_url=primary.item.url),
     )
-    facts.update(_telegram_cluster_visible_summary_facts(cluster, primary))
+    summary_facts = _telegram_cluster_visible_summary_facts(cluster, primary)
+    if not include_related_party_facts:
+        # A related-company name alone does not explain a newly joined
+        # consortium participant. Keep its explicit participation headline
+        # eligible as a follow-up, while retaining the displayed name in the
+        # complete delivery facts.
+        summary_facts = {fact for fact in summary_facts if not fact.startswith("party:")}
+    facts.update(summary_facts)
     return facts
 
 
@@ -1576,7 +1591,9 @@ def _telegram_delivered_event_aliases(
         primary,
         extras,
         material_fact_delta,
-        primary_visible_facts=_telegram_primary_card_facts(cluster, primary),
+        primary_visible_facts=_telegram_primary_card_facts(
+            cluster, primary, include_related_party_facts=False,
+        ),
     )
     if material_extra is not None:
         # Unlike ordinary "기사 N" links, an important-update link exposes a
@@ -2154,6 +2171,13 @@ def _is_public_governance_cluster(cluster: IssueCluster) -> bool:
     """Require a current named action or a concrete legal milestone."""
 
     if any(is_owner_stake_tender_offer(item.item.title, item.item.raw_snippet) for item in cluster.items):
+        return True
+    if any(
+        effective_event_type(item) == EVENT_GOVERNANCE
+        and self_tender_issuer(item.item.title, item.item.raw_snippet)
+        and not is_transaction_education_event(item.item.title)
+        for item in cluster.items
+    ):
         return True
     if any(is_transaction_enforcement_event(item.item.title, item.item.raw_snippet) for item in cluster.items):
         return True

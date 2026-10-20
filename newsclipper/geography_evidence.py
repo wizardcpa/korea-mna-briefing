@@ -13,6 +13,7 @@ import time
 import urllib.parse
 import urllib.request
 from collections import deque
+from copy import deepcopy
 from datetime import date, datetime
 from functools import lru_cache
 from html.parser import HTMLParser
@@ -33,6 +34,13 @@ _PLACES = {
     "SG": r"싱가포르", "DE": r"독일", "FR": r"프랑스", "CA": r"캐나다",
     "AU": r"호주", "IN": r"인도", "ID": r"인도네시아", "VN": r"베트남",
 }
+_KOREAN_OPERATING_REGIONS = (
+    r"서울(?:특별시)?|부산(?:광역시)?|대구(?:광역시)?|인천(?:광역시)?|"
+    r"광주(?:광역시)?|대전(?:광역시)?|울산(?:광역시)?|세종(?:특별자치시)?|"
+    r"경기(?:도)?|강원(?:도|특별자치도)?|충북|충남|충청북도|충청남도|"
+    r"전북|전남|전라북도|전북특별자치도|전라남도|경북|경남|경상북도|경상남도|"
+    r"제주(?:도|특별자치도)?"
+)
 
 
 def _day(value: Any) -> date | None:
@@ -187,7 +195,7 @@ def _location_evidence(text: str, name: str) -> list[tuple[str, str]]:
     return findings
 
 
-def korean_transaction_target_operations(item: NewsItem) -> list[dict[str, str]]:
+def _literal_korean_target_operations(item: NewsItem) -> list[dict[str, str]]:
     """Evidence about the current target's Korean operation, not incorporation.
 
     "한국 [brand] 매각" scopes the asset being sold even when the brand's
@@ -222,6 +230,14 @@ def korean_transaction_target_operations(item: NewsItem) -> list[dict[str, str]]
             rf"(?:(?:경영권|지분)\s*)?{action}",
             re.I,
         )
+        regions = rf"(?:{_KOREAN_OPERATING_REGIONS})"
+        operating_area = re.compile(
+            rf"(?<![가-힣a-z0-9]){re.escape(name)}(?:은|는)\s+{regions}"
+            rf"(?:\s*(?:[·ㆍ,/]|및|와|과)\s*{regions})*"
+            r"(?:을|를)\s+영업(?:구역|권)으로\s+둔\s+"
+            r"(?:(?:소형|지역|지방)\s+)?(?:저축은행|은행)(?:이다|이며)(?=$|[\s.,，])",
+            re.I,
+        )
         for sentence in re.split(r"(?<=[.!?。])\s+|[|\r\n]+", html.unescape(item.title + "\n" + item.raw_snippet)):
             if re.search(
                 r"과거|당시|지난(?:해|달|주)|작년|전년|종전|예전에|"
@@ -233,13 +249,77 @@ def korean_transaction_target_operations(item: NewsItem) -> list[dict[str, str]]
             if years and (item.published_at is None or any(year < item.published_at.year for year in years)):
                 continue
             match = scope.search(sentence)
+            method = "literal_current_target_scope"
+            if match is None and _mentioned(name, item.title):
+                # A named bank's current operating territory links this
+                # target to Korea, without asserting incorporation or the
+                # nationality of its parent, buyer or prospective bidders.
+                match = operating_area.search(sentence)
+                method = "literal_target_operating_area"
             if match and _asserted_location(sentence, match):
                 result.append({
                     "name": name, "role": "target", "operation_country": "KR",
                     "relationship": "current_transaction_target_operation",
                     "source_url": item.url, "evidence_text": sentence.strip(),
-                    "verification_method": "literal_current_target_scope",
+                    "verification_method": method,
                 })
+    return result
+
+
+def _operation_party_key(item: NewsItem) -> tuple[tuple[str, str], ...]:
+    bindings = [(role, _name(name)) for role, name in _bindings(item) if role in {"buyer", "target"}]
+    return tuple(sorted(set(bindings))) if {role for role, _ in bindings} == {"buyer", "target"} else ()
+
+
+def _shared_target_operation_rows(item: NewsItem, sources: list[dict], as_of: date) -> list[dict]:
+    """Recheck same-day, same-party operation quotations without country inference."""
+    parties = _operation_party_key(item)
+    if not parties or item.published_at is None:
+        return []
+    foreign_places = "|".join(value for country, value in _PLACES.items() if country != "KR")
+    for role, name in _bindings(item):
+        if role == "target" and re.search(
+            rf"(?:{foreign_places})\s+{re.escape(name)}(?=$|[\s의,，])", item.title,
+        ):
+            return []
+    result = []
+    for row in sources:
+        if not isinstance(row, dict) or any(not isinstance(row.get(key), str) for key in (
+            "source_title", "source_url", "source_published_at", "source_snippet",
+        )) or not isinstance(row.get("source_party_roles"), dict):
+            continue
+        try:
+            published_at = datetime.fromisoformat(row["source_published_at"])
+            if published_at.date() != item.published_at.date() or not 0 <= (as_of - published_at.date()).days <= CACHE_TTL_DAYS:
+                continue
+            source = NewsItem(
+                row["source_title"], row["source_url"], "geography_provenance",
+                published_at=published_at, raw_snippet=row["source_snippet"],
+                metadata={"transaction_party_roles": row["source_party_roles"]},
+            )
+        except (KeyError, TypeError, ValueError):
+            continue
+        if _operation_party_key(source) != parties:
+            continue
+        if canonical_article_url_key(source.url) == canonical_article_url_key(item.url):
+            continue
+        for proof in _literal_korean_target_operations(source):
+            if proof["verification_method"] != "literal_target_operating_area":
+                continue
+            if all(row.get(key) == value for key, value in proof.items()):
+                result.append(dict(row))
+                break
+    return result
+
+
+def korean_transaction_target_operations(item: NewsItem) -> list[dict[str, Any]]:
+    result = _literal_korean_target_operations(item)
+    evidence = item.metadata.get("geography_evidence", {})
+    if isinstance(evidence, dict) and evidence.get("schema_version") == 1:
+        day = _day(evidence.get("as_of"))
+        sources = evidence.get("operations")
+        if day is not None and isinstance(sources, list):
+            result.extend(_shared_target_operation_rows(item, sources, day))
     return result
 
 
@@ -406,6 +486,7 @@ def _fetch_article(url: str, *, timeout: float, deadline: float) -> tuple[str, s
 
 def enrich_unknown_geographies(
     classified_items: list[ClassifiedItem], *, as_of: datetime | date,
+    evidence_items: list[ClassifiedItem] | None = None,
     registry_path: Path | str | None = None, allow_network: bool = False,
     cache_path: Path | str | None = None, max_pages: int = 8,
     timeout_seconds: float = 4.0, budget_seconds: float = 20.0,
@@ -435,8 +516,20 @@ def enrich_unknown_geographies(
     # Read every existing quotation before spending network requests. Evidence
     # discovered in the 20th headline must also benefit the first headline.
     shared_sources: list[dict] = []
+    operation_sources: list[dict] = []
     for classified in classified_items:
         shared_sources.extend(_article_rows(classified.item, classified.item.raw_snippet, "article_snippet", day))
+    for classified in evidence_items or []:
+        source = classified.item
+        if source.published_at is None or not _operation_party_key(source):
+            continue
+        for proof in _literal_korean_target_operations(source):
+            if proof["verification_method"] == "literal_target_operating_area":
+                operation_sources.append(dict(
+                    proof, source_title=source.title, source_snippet=source.raw_snippet,
+                    source_published_at=source.published_at.isoformat(),
+                    source_party_roles=deepcopy(source.metadata["transaction_party_roles"]),
+                ))
     for stored in cache.values():
         if isinstance(stored, dict) and stored.get("schema_version") == 1:
             source_rows = stored.get("parties", [])
@@ -469,7 +562,8 @@ def enrich_unknown_geographies(
                 item.metadata.pop("geography_evidence", None)
             else:
                 item.metadata["geography_evidence"] = original
-        entry = dict(item=item, key=key, original=original, rows=rows)
+        entry = dict(item=item, key=key, original=original, rows=rows,
+                     operations=_shared_target_operation_rows(item, operation_sources, day))
         entries.append(entry)
         # Offer one publisher per actual target before another publisher for
         # the same target. One widely syndicated deal cannot consume all eight
@@ -488,7 +582,7 @@ def enrich_unknown_geographies(
         item, key, rows = entry["item"], entry["key"], entry["rows"]
         shared = _shared_article_rows(item, shared_sources, day)
         rows.extend(row for row in shared if row not in rows)
-        if rows or not allow_network or not _is_public_article_url(item.url):
+        if rows or entry["operations"] or not allow_network or not _is_public_article_url(item.url):
             continue
         if key not in fetched and (stats["requests"] >= min(8, max_pages) or time.monotonic() >= deadline):
             stats["budget_skipped"] += 1
@@ -514,12 +608,15 @@ def enrich_unknown_geographies(
         # Include later discoveries and contradictions rather than silently
         # keeping whichever publisher happened to be processed first.
         rows.extend(row for row in _shared_article_rows(item, shared_sources, day) if row not in rows)
-        if rows:
-            stats["shared_evidence_items"] += any(
+        operations = entry["operations"]
+        if rows or operations:
+            stats["shared_evidence_items"] += bool(operations) or any(
                 str(row.get("verification_method", "")).startswith("shared_")
                 for row in rows
             )
             item.metadata["geography_evidence"] = dict(schema_version=1, as_of=day.isoformat(), parties=rows)
+            if operations:
+                item.metadata["geography_evidence"]["operations"] = operations
             if item.metadata["geography_evidence"] != original:
                 stats["enriched"] += 1
                 if key not in stats["enriched_urls"]:

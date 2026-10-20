@@ -41,7 +41,8 @@
       "name": "preserve-domestic-issuer-buyback",
       "title_contains_any": ["에스원"],
       "card_count": 1,
-      "public_section": "지배구조·상속·승계"
+      "public_section": "지배구조·상속·승계",
+      "required_facts": ["status:tender-offer"]
     },
     {
       "name": "networking-event-is-not-a-deal",
@@ -82,6 +83,7 @@
       "name": "preserve-finda-current-update",
       "title_contains_any": ["핀다"],
       "card_count": 1,
+      "public_section": "한국 연계 M&A",
       "forbidden_statuses": ["failed", "denied", "completed"],
       "required_transaction_parties": ["핀다", "대원저축은행"],
       "required_facts": ["status:regulatory-subcommittee-passed"],

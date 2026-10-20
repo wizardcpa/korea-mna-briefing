@@ -2941,7 +2941,11 @@ def verified_transaction_geography(item: NewsItem) -> str:
     if not parties:
         # The target's Korean operation is proved, but the brand/operator's
         # incorporation and an unnamed buyer's country are not inferred.
-        return GEO_KOREA_RELATED if korean_operation else ""
+        if korean_operation:
+            # Preserve an explicit buyer/target direction already stated in
+            # the headline before using the less specific operation scope.
+            return _headline_transaction_geography(item.title) or GEO_KOREA_RELATED
+        return ""
     entity_countries: dict[str, set[str]] = {}
     role_countries: dict[str, set[str]] = {}
     for party in parties:

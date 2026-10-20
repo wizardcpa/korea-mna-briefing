@@ -1,0 +1,182 @@
+{
+  "source": "Oct20 actual collection_input, two news and two DART filings; prior unrelated S1 deals retained",
+  "items": [
+    {
+      "title": "에스원 4500억 공개매수, 신청은 어떻게?···안분비례·세금 따져봐야",
+      "url": "https://www.sisajournal-e.com/news/articleView.html?idxno=424420",
+      "source": "sisajournal-e.com",
+      "published_at": "2026-10-19T17:00:00+09:00",
+      "raw_snippet": "장내에서 매각하는 소액주주는 주식 매매차익에 대해 양도소득세를 내지 않는다. 증권거래세와 농어촌특별세 등 거래 관련 세금만 부담하는 것이 일반적이다. 그러나 에스원의 이번 공개매수는 회사가 자기주식을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "회사 매각",
+        "naver_link": "https://www.sisajournal-e.com/news/articleView.html?idxno=424420",
+        "query_provenance": [
+          "회사 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "에스원, 4500억 원 규모 공개매수 추진…기존 자사주 포함 최대 23% 소각",
+      "url": "http://www.newsdream.kr/news/articleView.html?idxno=120187",
+      "source": "newsdream.kr",
+      "published_at": "2026-10-19T09:06:00+09:00",
+      "raw_snippet": "에스원은 상법 개정에 따른 제도 변화에 부응하고 자본 효율성과 주주가치를 높이기 위해 이번... 대규모 자사주 매입·소각이 시행되면 주요 주주들의 지분율도 변화할 전망이다. 통상 자사주 소각으로 전체...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "상법 개정 시행",
+        "naver_link": "http://www.newsdream.kr/news/articleView.html?idxno=120187",
+        "query_provenance": [
+          "상법 개정 시행"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "에스원 - [기재정정]공개매수설명서",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261020000004",
+      "source": "OpenDART",
+      "published_at": "2026-10-20T23:59:59+09:00",
+      "raw_snippet": "[기재정정]공개매수설명서",
+      "origin": "dart",
+      "metadata": {
+        "corp_code": "00158501",
+        "receipt_no": "20261020000004",
+        "dart_report_family": "공개매수설명서",
+        "dart_is_correction": true,
+        "dart_correction_kind": "기재정정",
+        "stock_code": "012750",
+        "entity_refs": [
+          {
+            "entity_id": "dart:00158501",
+            "name": "에스원",
+            "kind": "company",
+            "role": "issuer",
+            "identifiers": {
+              "dart_corp_code": "00158501",
+              "stock_code": "012750"
+            }
+          }
+        ],
+        "transaction_type": "take-private",
+        "transaction_parties": [
+          "에스원"
+        ],
+        "transaction_party_roles": {
+          "target": [
+            "에스원"
+          ]
+        },
+        "non_mna_corporate_action": true,
+        "transaction_material_fields": {
+          "share_count": "4,188,939",
+          "holding_ratio": "수량 (주)",
+          "target": "에스원",
+          "parties": [
+            "에스원"
+          ]
+        },
+        "companies": [
+          "에스원"
+        ],
+        "dart_detail_status": "ok",
+        "dart_event_family_keys": [
+          "dart:deal:00158501:공개매수설명서:01e93f1e6c2f6607",
+          "dart:family:00158501:공개매수설명서"
+        ]
+      }
+    },
+    {
+      "title": "에스원 - [기재정정]공개매수신고서",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261020000003",
+      "source": "OpenDART",
+      "published_at": "2026-10-20T23:59:59+09:00",
+      "raw_snippet": "[기재정정]공개매수신고서",
+      "origin": "dart",
+      "metadata": {
+        "corp_code": "00158501",
+        "receipt_no": "20261020000003",
+        "dart_report_family": "공개매수신고서",
+        "dart_is_correction": true,
+        "dart_correction_kind": "기재정정",
+        "stock_code": "012750",
+        "entity_refs": [
+          {
+            "entity_id": "dart:00158501",
+            "name": "에스원",
+            "kind": "company",
+            "role": "issuer",
+            "identifiers": {
+              "dart_corp_code": "00158501",
+              "stock_code": "012750"
+            }
+          }
+        ],
+        "transaction_type": "take-private",
+        "transaction_parties": [
+          "에스원"
+        ],
+        "transaction_party_roles": {
+          "target": [
+            "에스원"
+          ]
+        },
+        "non_mna_corporate_action": true,
+        "transaction_material_fields": {
+          "share_count": "4,188,939",
+          "holding_ratio": "수량 (주)",
+          "target": "에스원",
+          "parties": [
+            "에스원"
+          ]
+        },
+        "companies": [
+          "에스원"
+        ],
+        "dart_detail_status": "ok",
+        "dart_event_family_keys": [
+          "dart:deal:00158501:공개매수신고서:01e93f1e6c2f6607",
+          "dart:family:00158501:공개매수신고서"
+        ]
+      }
+    }
+  ],
+  "prior_events": {
+    "event:deal:에스원|젠스타메이트|acquisition": {
+      "facts": [
+        "stage:ongoing"
+      ],
+      "first_seen": "2026-07-22T08:02:55.484568+09:00",
+      "last_seen": "2026-07-22T08:02:55.484568+09:00",
+      "last_sent": "2026-07-22T08:02:55.484568+09:00",
+      "last_sent_status": "new"
+    },
+    "event:deal:sk쉴더스|에스원|acquisition": {
+      "facts": [
+        "stage:ongoing"
+      ],
+      "observed_facts": [
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-08-31T08:11:21.153805+09:00",
+      "last_seen": "2026-08-31T08:11:21.153805+09:00",
+      "observed_url_hashes": [
+        "e2a78a73e73e4f2b2db6c5b32bda55d2bf1162a081a8f05d575ef1d67b929d1b"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "c6981543b37e31733b5658c76c323f9a07a30c26797d546157f1ab62eefbe989"
+      ],
+      "last_sent": "2026-08-31T08:11:21.153805+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    }
+  }
+}

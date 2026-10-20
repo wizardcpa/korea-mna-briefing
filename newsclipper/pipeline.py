@@ -229,6 +229,7 @@ def run_pipeline(
     }
     source_statuses["geography_enrichment"] = enrich_unknown_geographies(
         relevant_candidates,
+        evidence_items=classified,
         as_of=collection_completed_at.astimezone(KST),
         allow_network=mode == "live",
         cache_path=geography_cache_path if mode == "live" else None,

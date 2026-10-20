@@ -20,7 +20,7 @@ sys.path.insert(0, str(REPO))
 from newsclipper.event_history import record_sent_events
 from newsclipper.dedupe import canonical_article_url_key
 from newsclipper.models import NewsItem
-from newsclipper.geography_evidence import validated_geography_parties
+from newsclipper.geography_evidence import korean_transaction_target_operations, validated_geography_parties
 from newsclipper.pipeline import run_pipeline
 from newsclipper.sources.title_recovery import _is_completion, _is_public_article_url, _looks_truncated, _title_text
 import newsclipper.pipeline as pipeline_module
@@ -217,6 +217,12 @@ def restore_archived_geographies(items, evidence, *, as_of, evidence_path, evide
         if not valid:
             continue
         restored = {"schema_version": 1, "as_of": as_of.date().isoformat(), "parties": merged}
+        current_operations = [
+            row for row in korean_transaction_target_operations(item)
+            if row in item.metadata.get("geography_evidence", {}).get("operations", [])
+        ]
+        if current_operations:
+            restored["operations"] = deepcopy(current_operations)
         if item.metadata.get("geography_evidence") == restored:
             continue
         item.metadata["geography_evidence"] = restored
