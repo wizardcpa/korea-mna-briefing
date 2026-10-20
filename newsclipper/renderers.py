@@ -4111,6 +4111,16 @@ def _telegram_cluster_related_companies_with_entity_identity(
         for token in TITLE_TOKEN_RE.findall(primary.item.title)
         if (alias := _company_alias_key(token))
     }
+    unit_parties = _cluster_bound_business_unit_parties(cluster)
+    if unit_parties:
+        # The unit, its products, and the owner's remaining businesses are not
+        # companies. Preserve the locally evidenced roles instead of extracting
+        # fresh company candidates from every supporting article.
+        return [
+            company for company in unit_parties
+            if re.sub(r"[^가-힣a-z0-9]", "", company.lower()) not in normalized_primary_title
+            and _company_alias_key(company) not in title_aliases
+        ]
 
     families: dict[str, list[str]] = defaultdict(list)
     supporting_items: dict[str, set[int]] = defaultdict(set)
@@ -5039,6 +5049,26 @@ def _cluster_transaction_parties(cluster: IssueCluster) -> list[str]:
         return _cluster_transaction_parties_with_entity_identity(cluster)
 
 
+def _cluster_bound_business_unit_parties(cluster: IssueCluster) -> list[str]:
+    """Use an unambiguous, locally bound owner/buyer pair for unit transfers."""
+    pairs: dict[tuple[str, str], list[str]] = {}
+    for classified in cluster.items:
+        evidence = (
+            classified.item.metadata.get("business_unit_evidence")
+            or classified.item.metadata.get("canonical_business_unit")
+        )
+        if not isinstance(evidence, dict) or not evidence.get("asset"):
+            continue
+        parties = [
+            clean_company_candidate(str(evidence.get(role) or ""))
+            for role in ("seller", "buyer")
+        ]
+        keys = tuple(_company_alias_key(company) for company in parties)
+        if all(parties) and all(keys) and keys[0] != keys[1]:
+            pairs.setdefault(keys, parties)
+    return next(iter(pairs.values())) if len(pairs) == 1 else []
+
+
 def _cluster_transaction_parties_with_entity_identity(
     cluster: IssueCluster,
 ) -> list[str]:
@@ -5047,6 +5077,9 @@ def _cluster_transaction_parties_with_entity_identity(
         match = re.fullmatch(r"bidder-withdrawal:([^|:]+)\|([^|:]+):acquisition", next(iter(withdrawal_keys)))
         if match:
             return list(match.groups())
+    unit_parties = _cluster_bound_business_unit_parties(cluster)
+    if unit_parties:
+        return unit_parties
     parties: list[str] = []
     seen: set[str] = set()
     primary = _cluster_primary_item(cluster)

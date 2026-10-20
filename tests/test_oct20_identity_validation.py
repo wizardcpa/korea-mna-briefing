@@ -17,6 +17,11 @@ from newsclipper.issues import cluster_items, issue_key, transaction_scope_confl
 from newsclipper.models import NewsItem
 from newsclipper.preflight import run_daily_preflight
 from newsclipper.quality_gate import run_pre_send_quality_gate
+from newsclipper.renderers import (
+    _cluster_transaction_parties,
+    _telegram_cluster_lines,
+    _telegram_cluster_related_companies,
+)
 
 
 class Oct20IdentityValidationTests(unittest.TestCase):
@@ -122,6 +127,15 @@ class Oct20IdentityValidationTests(unittest.TestCase):
             result.clusters, selected_event_ids=[history_event_id(c) for c in result.clusters],
         )
         self.assertEqual(gate.public_event_ids,[unit_id])
+        # The 36 reports repeat product/strategy words such as 전차 and 열관리.
+        # Repeated headline occurrences do not make them transaction parties.
+        unit_cluster = unit_clusters[0]
+        self.assertEqual(set(_cluster_transaction_parties(unit_cluster)), {"현대위아", "현대로템"})
+        self.assertEqual(_telegram_cluster_related_companies(unit_cluster), [])
+        card = "\n".join(_telegram_cluster_lines(unit_cluster, 1, True))
+        self.assertNotIn("관련 회사:", card)
+        self.assertIn("현대로템", card)
+        self.assertIn("현대위아", card)
 
     def test_business_units_of_same_owner_and_buyer_remain_distinct(self):
         defence=self.article("한빛전자, 푸른테크 방산사업 3584억원에 인수",
@@ -141,6 +155,13 @@ class Oct20IdentityValidationTests(unittest.TestCase):
         self.assertEqual(business_unit_transaction_evidence(title, current)["buyer"], "한빛전자")
         self.assertEqual(business_unit_transaction_evidence(
             title, "지난해 별도 사업을 한빛전자에 넘겼다."), {})
+        seller_only = cluster_items([self.article(title, current)])[0]
+        self.assertEqual(set(_cluster_transaction_parties(seller_only)), {"푸른테크", "한빛전자"})
+        self.assertEqual(_telegram_cluster_related_companies(seller_only), ["한빛전자"])
+        self.assertIn(
+            "관련 회사: 한빛전자",
+            "\n".join(_telegram_cluster_lines(seller_only, 1, True)),
+        )
 
     def test_actual_dart_schema_label_is_quarantined_before_identity(self):
         row = json.loads((Path(__file__).parent/"fixtures/oct20_dart_schema_party.json").read_text(encoding="utf-8"))
