@@ -1,0 +1,438 @@
+{
+  "provenance": {
+    "description": "All original query observations for the five Oct20 Munhakdongne executive-departure URLs affected by the relevance correction. No article text was synthesized.",
+    "source_sha256": "d3651c59ecb4ff9264878b928373e87defdbd2402bb244c3df269b8240323d2d",
+    "source_url_fragments": [
+      "HODVGJNE6BA3LF7PQAUT35DHHM",
+      "202610191359i",
+      "05300486645614560",
+      "idxno=874290",
+      "20261019522316"
+    ]
+  },
+  "as_of": "2026-10-20T08:10:00+09:00",
+  "items": [
+    {
+      "title": "문학동네 김소영 공동대표 돌연 사임... 지분 매각 추진 때문?",
+      "url": "https://www.chosun.com/culture-life/culture_general/2026/10/19/HODVGJNE6BA3LF7PQAUT35DHHM/?utm_source=naver&utm_medium=referral&utm_campaign=naver-news",
+      "source": "chosun.com",
+      "published_at": "2026-10-19T19:23:00+09:00",
+      "raw_snippet": "강 전 대표는 지난달 말 기타 주주인 1기 편집위원들을 만났고, 이달 초 문학동네 자회사 대표들을 만나 매각 방안 등을 논의했으나 아직 합의점을 찾지는 못한 것으로 알려졌다. 다만 강 전 대표의 지분 매각 의지는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "회사 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/023/0004004707?sid=103",
+        "query_provenance": [
+          "회사 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "문학동네 김소영 공동대표 이달 말 사임…지분 매각과 관련 있나",
+      "url": "https://www.segye.com/newsView/20261019522316?OutUrl=naver",
+      "source": "segye.com",
+      "published_at": "2026-10-19T19:04:00+09:00",
+      "raw_snippet": "대주주가 지분 매각을 추진 중인 출판사 문학동네의 김소영 공동대표가 이달 말 사임한다. 내년 말까지... 단독으로 회사를 이끄는 방식이다. 이후 새로운 대표를 선임해 다시 3년간 공동대표 체제를 유지한다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "회사 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/022/0004167924?sid=103",
+        "query_provenance": [
+          "회사 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "문학동네 김소영 대표 사임…\"대주주 매각 항의 차원일 것\"",
+      "url": "https://www.hankyung.com/article/202610191359i",
+      "source": "hankyung.com",
+      "published_at": "2026-10-19T17:45:00+09:00",
+      "raw_snippet": "2019년 회사 대표 자리에 올랐다. 현재 문학동네는 김소영·이현자 공동대표 체제다. 김 대표는 이날 사임 배경에 대해서 밝히지 않았다. 출판사 안팎에서는 최대주주인 강병선(필명 강태형) 전 대표의 지분 매각에 대한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "회사 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/015/0005344090?sid=103",
+        "query_provenance": [
+          "회사 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "문학동네 김소영 공동대표 사임... 대주주 지분 매각 '진통'",
+      "url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=874290",
+      "source": "hansbiz.co.kr",
+      "published_at": "2026-10-19T21:20:00+09:00",
+      "raw_snippet": "인수 측은 100% 완전 지분 매입을 요구하는 것으로 알려졌으나, 분산된 지분을 가진 1기 편집위원 등 초기 주주들과의 매각 합의는 파행을 거듭하고 있다. 지난달 23일 열린 주주 회동에서도 합의점에 도달하지 못한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "http://www.hansbiz.co.kr/news/articleView.html?idxno=874290",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "문학동네 김소영 공동대표 사임... 대주주 지분 매각 '진통'",
+      "url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=874290",
+      "source": "hansbiz.co.kr",
+      "published_at": "2026-10-19T21:20:00+09:00",
+      "raw_snippet": "문학동네 창립자인 강병선(필명 강태형) 전 대표는 자신이 보유한 지분 41.5%의 전량 매각을 추진하며 복수의 기업들과 수백억에서 최대 1000억 원대 매각 협상을 진행 중이다. 인수 측은 100% 완전 지분 매입을 요구하는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "http://www.hansbiz.co.kr/news/articleView.html?idxno=874290",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "김소영 문학동네 공동대표 사임…최대주주 지분 매각 추진 이후 한 달여...",
+      "url": "https://www.edaily.co.kr/News/Read?newsId=05300486645614560&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "source": "edaily.co.kr",
+      "published_at": "2026-10-19T21:13:00+09:00",
+      "raw_snippet": "앞서 지난 9월 중순 문학동네를 세운 강병선(필명 강태형·시인) 창립자는 자신이 보유 중인 지분 41.5% 매각을 추진하는 것으로 파악됐다. 다만 인수 의향을 밝힌 기업들이 지분 전량(100%)를 사들이는 방안을 제안한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/018/0006391769?sid=103",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "문학동네 김소영 공동대표 돌연 사임... 지분 매각 추진 때문?",
+      "url": "https://www.chosun.com/culture-life/culture_general/2026/10/19/HODVGJNE6BA3LF7PQAUT35DHHM/?utm_source=naver&utm_medium=referral&utm_campaign=naver-news",
+      "source": "chosun.com",
+      "published_at": "2026-10-19T19:23:00+09:00",
+      "raw_snippet": "지난달 문학동네 창립자이자 최대 주주인 강태형(본명 강병선) 전 대표가 보유 지분 41.5% 전량 매각을 추진한다는 소식이 알려졌다. 문학동네는 한국 최대 단행본 출판사로, 지난해 기준 매출 1위(369억원)를 기록했다. 이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/023/0004004707?sid=103",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "문학동네 김소영 공동대표 이달 말 사임…지분 매각과 관련 있나",
+      "url": "https://www.segye.com/newsView/20261019522316?OutUrl=naver",
+      "source": "segye.com",
+      "published_at": "2026-10-19T19:04:00+09:00",
+      "raw_snippet": "문학동네 창립자인 강병선(필명 강태형·시인)씨는 자신이 보유한 지분 41.5% 전량을 매각하는 방안을 추진하고 있다. 복수의 기업과 만나 매각 방안을 타진해 왔으며, 매각 규모는 수백억원에서 많게는 1000억원대에 이를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/022/0004167924?sid=103",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "문학동네 김소영 대표 사임…\"대주주 매각 항의 차원일 것\"",
+      "url": "https://www.hankyung.com/article/202610191359i",
+      "source": "hankyung.com",
+      "published_at": "2026-10-19T17:45:00+09:00",
+      "raw_snippet": "강 전 대표는 현재 자신이 보유한 지분 41.5% 전량 매각을 추진 중이다. 해외에 체류 중이던 그는 최근 기타 주주인 문학동네 1기 편집위원 등과 만나 매각 방침을 설명하고 공동 매각 등을 제안한 것으로 알려졌다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/015/0005344090?sid=103",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "문학동네 김소영 공동대표 사임... 대주주 지분 매각 '진통'",
+      "url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=874290",
+      "source": "hansbiz.co.kr",
+      "published_at": "2026-10-19T21:20:00+09:00",
+      "raw_snippet": "문학동네 창립자인 강병선(필명 강태형) 전 대표는 자신이 보유한 지분 41.5%의 전량 매각을 추진하며 복수의 기업들과 수백억에서 최대 1000억 원대 매각 협상을 진행 중이다. 인수 측은 100% 완전 지분 매입을 요구하는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "http://www.hansbiz.co.kr/news/articleView.html?idxno=874290",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "김소영 문학동네 공동대표 사임…최대주주 지분 매각 추진 이후 한 달여...",
+      "url": "https://www.edaily.co.kr/News/Read?newsId=05300486645614560&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "source": "edaily.co.kr",
+      "published_at": "2026-10-19T21:13:00+09:00",
+      "raw_snippet": "5% 매각을 추진하는 것으로 파악됐다. 다만 인수 의향을 밝힌 기업들이 지분 전량(100%)를 사들이는 방안을 제안한 것으로 알려지면서 아직까지 구체적인 매각에 대한 진행 소식은 전해진 바 없다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/018/0006391769?sid=103",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "문학동네 김소영 공동대표 이달 말 사임…지분 매각과 관련 있나",
+      "url": "https://www.segye.com/newsView/20261019522316?OutUrl=naver",
+      "source": "segye.com",
+      "published_at": "2026-10-19T19:04:00+09:00",
+      "raw_snippet": "인수 방안으로는 강 창립자의 지분만 매입하는 방식 외에 지분 100%를 인수하는 방안도 논의되는 것으로 전해졌다. 강 창립자는 지난달 23일 주식을 보유한 1기 편집위원 등과 만나 주식 전량 매각 방안 등을 논의했으나...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/022/0004167924?sid=103",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "문학동네 김소영 대표 사임…\"대주주 매각 항의 차원일 것\"",
+      "url": "https://www.hankyung.com/article/202610191359i",
+      "source": "hankyung.com",
+      "published_at": "2026-10-19T17:45:00+09:00",
+      "raw_snippet": "다른 기업이 문학동네를 인수할 경우 이 역시 흔들릴 수 있다는 전망이 나온다. 강 전 대표는 현재 자신이 보유한 지분 41.5% 전량 매각을 추진 중이다. 해외에 체류 중이던 그는 최근 기타 주주인 문학동네 1기 편집위원...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/015/0005344090?sid=103",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "문학동네 김소영 공동대표 사임... 대주주 지분 매각 '진통'",
+      "url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=874290",
+      "source": "hansbiz.co.kr",
+      "published_at": "2026-10-19T21:20:00+09:00",
+      "raw_snippet": "문학동네 창립자인 강병선(필명 강태형) 전 대표는 자신이 보유한 지분 41.5%의 전량 매각을 추진하며 복수의 기업들과 수백억에서 최대 1000억 원대 매각 협상을 진행 중이다. 인수 측은 100% 완전 지분 매입을 요구하는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "http://www.hansbiz.co.kr/news/articleView.html?idxno=874290",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "김소영 문학동네 공동대표 사임…최대주주 지분 매각 추진 이후 한 달여...",
+      "url": "https://www.edaily.co.kr/News/Read?newsId=05300486645614560&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "source": "edaily.co.kr",
+      "published_at": "2026-10-19T21:13:00+09:00",
+      "raw_snippet": "앞서 지난 9월 중순 문학동네를 세운 강병선(필명 강태형·시인) 창립자는 자신이 보유 중인 지분 41.5% 매각을 추진하는 것으로 파악됐다. 다만 인수 의향을 밝힌 기업들이 지분 전량(100%)를 사들이는 방안을 제안한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/018/0006391769?sid=103",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "문학동네 김소영 공동대표 돌연 사임... 지분 매각 추진 때문?",
+      "url": "https://www.chosun.com/culture-life/culture_general/2026/10/19/HODVGJNE6BA3LF7PQAUT35DHHM/?utm_source=naver&utm_medium=referral&utm_campaign=naver-news",
+      "source": "chosun.com",
+      "published_at": "2026-10-19T19:23:00+09:00",
+      "raw_snippet": "지난달 문학동네 창립자이자 최대 주주인 강태형(본명 강병선) 전 대표가 보유 지분 41.5% 전량 매각을 추진한다는 소식이 알려졌다. 문학동네는 한국 최대 단행본 출판사로, 지난해 기준 매출 1위(369억원)를 기록했다. 이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/023/0004004707?sid=103",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "문학동네 김소영 공동대표 이달 말 사임…지분 매각과 관련 있나",
+      "url": "https://www.segye.com/newsView/20261019522316?OutUrl=naver",
+      "source": "segye.com",
+      "published_at": "2026-10-19T19:04:00+09:00",
+      "raw_snippet": "문학동네 창립자인 강병선(필명 강태형·시인)씨는 자신이 보유한 지분 41.5% 전량을 매각하는 방안을 추진하고 있다. 복수의 기업과 만나 매각 방안을 타진해 왔으며, 매각 규모는 수백억원에서 많게는 1000억원대에 이를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/022/0004167924?sid=103",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "문학동네 김소영 대표 사임…\"대주주 매각 항의 차원일 것\"",
+      "url": "https://www.hankyung.com/article/202610191359i",
+      "source": "hankyung.com",
+      "published_at": "2026-10-19T17:45:00+09:00",
+      "raw_snippet": "강 전 대표는 현재 자신이 보유한 지분 41.5% 전량 매각을 추진 중이다. 해외에 체류 중이던 그는 최근 기타 주주인 문학동네 1기 편집위원 등과 만나 매각 방침을 설명하고 공동 매각 등을 제안한 것으로 알려졌다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/015/0005344090?sid=103",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "김소영 문학동네 공동대표 사임…최대주주 지분 매각 추진 이후 한 달여...",
+      "url": "https://www.edaily.co.kr/News/Read?newsId=05300486645614560&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "source": "edaily.co.kr",
+      "published_at": "2026-10-19T21:13:00+09:00",
+      "raw_snippet": "최대주주 강병선 창립자의 지분 매각 소식 이후 약 한 달여 만으로 갑작스런 퇴진에 이목이 쏠린다. 19일 문학동네 관계자에 따르면 김 대표는 이날 회의에서 이번 달까지 근무할 것이라며 사임 의사를 밝혔다. 현재...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "최대주주 지분 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/018/0006391769?sid=103",
+        "query_provenance": [
+          "최대주주 지분 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "문학동네 김소영 공동대표 돌연 사임... 지분 매각 추진 때문?",
+      "url": "https://www.chosun.com/culture-life/culture_general/2026/10/19/HODVGJNE6BA3LF7PQAUT35DHHM/?utm_source=naver&utm_medium=referral&utm_campaign=naver-news",
+      "source": "chosun.com",
+      "published_at": "2026-10-19T19:23:00+09:00",
+      "raw_snippet": "지난달 문학동네 창립자이자 최대 주주인 강태형(본명 강병선) 전 대표가 보유 지분 41.5% 전량 매각을 추진한다는 소식이 알려졌다. 문학동네는 한국 최대 단행본 출판사로, 지난해 기준 매출 1위(369억원)를 기록했다. 이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "최대주주 지분 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/023/0004004707?sid=103",
+        "query_provenance": [
+          "최대주주 지분 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "문학동네 김소영 대표 사임…\"대주주 매각 항의 차원일 것\"",
+      "url": "https://www.hankyung.com/article/202610191359i",
+      "source": "hankyung.com",
+      "published_at": "2026-10-19T17:45:00+09:00",
+      "raw_snippet": "최대주주인 창립자가 지분 매각을 추진하고 있는 출판사 문학동네의 대표가 사임 의사를 밝혔다. 출판사 안팎에서는 지분 매각에 대한 항의 차원이라는 분석이 나오고 있다. 19일 출판계에 따르면 김소영 문학동네...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "최대주주 지분 매각",
+        "naver_link": "https://n.news.naver.com/mnews/article/015/0005344090?sid=103",
+        "query_provenance": [
+          "최대주주 지분 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    }
+  ],
+  "prior_events": {
+    "event:ownership-transfer:문학동네": {
+      "facts": [
+        "stage:ongoing",
+        "status:observed"
+      ],
+      "observed_url_hashes": [
+        "23a0fcf49d62bcf24699d4501e1d3f078ae171774035bbc8b7497799d4b960ac",
+        "770233209141141e2512b6cbbc94f43558311c1f2c6d95048dbd951ad226555c",
+        "77eb898b804e24e559782be707eb435e90614e287fdc7040fd588648b1796ae9",
+        "7a4cece429af16ff72ad94c2c57af41ee2547cccefde5e6d05497df793d2c87f",
+        "7f0169597f5552dd8f5993856ca4f1de21dad7e76e09653b1d501f3fb3ccae9d",
+        "8dc0577417c7b6ba6503d8b6e20647d1116050bb6d49febcdc68d0b5ced91df2",
+        "95d4499579b1ad313fe6c0edd5b9cbf80a0246042a36bb93397d5fe2207bee9d",
+        "9a6d3e95d9666762e4786f6c3bcb9e5740628c6daf8d8e157e025f469a963a4f",
+        "d3adee86d16fe244f694465c4eea3db28e1a58cde5a9d94920ebd6d108966dbf",
+        "efdc65d54e5dedef62ccf748a8ccba0c1b6e85b070ed7f47cc0f26612824b3bc"
+      ],
+      "observed_family_keys": [],
+      "observed_facts": [
+        "control:control_transfer",
+        "stage:ongoing"
+      ],
+      "observed_event_aliases": [],
+      "facts_schema_version": 4,
+      "first_seen": "2026-09-14T08:11:41.141485+09:00",
+      "last_seen": "2026-09-15T08:13:11.324689+09:00",
+      "last_sent": "2026-09-14T10:42:38.283263+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered",
+      "observed_fingerprints": [
+        "1c501d9c6088d306dfd23cb64b253f90ebf65a234e3e71f0ec4a3fb5f242c780",
+        "2a6d65af87bc257ef8368a295cc4bec05616a3df666bd986fb48eb845c76dfaf",
+        "5309cf53cd37f518f7297fc07f0c83fa0cc7080bf7a9b14cda70494c8398afe1",
+        "5fe7a22fbb5c1d3830bd63bb35fccbaa9e9a7aef9e1bc709b0efa0ee69ae7f89",
+        "7a86090e7037c38df8e47f7127bbc2946805fa01907127ef6220d3393db89d36",
+        "9db3516138d9bca02a94743ba725a44fa708b42ddd34cfb1c41c61c5f3ea9df3",
+        "a895a3ec37a6e758a49fa7012c630da7ff187bd32b175ce1d1cd3964ebd5ed3c",
+        "b08382ce77c82306ec28db45d732116dc314d449a089971fa797fae0caa43cb2",
+        "ee87b94f3785f27c76eb5c3e9b43ff19191cc12aa9c638c8df880b925a0a8ff7",
+        "fed3e1cb5711bfe822e4954584e18030d23af32853204bd85b82b210110fe1d6"
+      ]
+    }
+  }
+}

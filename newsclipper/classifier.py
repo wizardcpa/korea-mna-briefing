@@ -19,7 +19,10 @@ import re
 from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 
-from newsclipper.company_extractor import attach_companies, extract_companies, headline_primary_transaction_clause
+from newsclipper.company_extractor import (
+    attach_companies, extract_companies, headline_primary_transaction_clause,
+    headline_personnel_change_subject,
+)
 from newsclipper.dart_reports import (
     is_supporting_financial_report,
     is_transaction_cancellation_report,
@@ -2423,6 +2426,8 @@ def _has_governance_signal(item: ClassifiedItem, text: str) -> bool:
     ]
     if not meaningful_companies:
         return False
+    if _is_ownership_linked_executive_departure(item.item):
+        return True
     if is_non_control_capital_restructuring(
         item.item.title,
         item.item.raw_snippet,
@@ -2432,6 +2437,48 @@ def _has_governance_signal(item: ClassifiedItem, text: str) -> bool:
         concrete_action
         or any(_keyword_in_text(headline, term) for term in GOVERNANCE_TERMS)
     )
+
+
+def _is_ownership_linked_executive_departure(item: NewsItem) -> bool:
+    """Keep an actual departure linked to an active ownership transaction.
+
+    A question about why a named executive resigned does not make the
+    resignation itself speculative. Ordinary appointments and hypothetical
+    departures remain outside this narrow governance signal.
+    """
+    subject = headline_personnel_change_subject(item.title)
+    if not subject:
+        return False
+    lead = re.split(r"…|⋯|\.{3}", item.title, maxsplit=1)[0]
+    departure = re.search(r"사임|사퇴|퇴임|해임", lead)
+    if not departure:
+        return False
+    suffix = lead[departure.end():]
+    if (
+        re.search(r"과거|지난해|작년|재작년|\d{4}년|\d+\s*년\s*전|회고", lead)
+        or "?" in lead or "？" in lead
+        or re.match(r"\s*(?:(?:을|를)\s*)?(?:가능성|설|전망|검토|예정|요구|압박|"
+                    r"촉구|부인|사실\s*무근|하나|할까|할지|인지|할\s*수|할\s*경우|한다면|"
+                    r"하지\s*않|안\s*(?:해|한다|했다))", suffix)
+    ):
+        return False
+    if not re.search(
+        r"(?:지분|최대\s*주주|대주주|경영권).{0,18}(?:매각|양도|인수|변경|갈등)",
+        item.title,
+    ):
+        return False
+    if subject not in item.raw_snippet:
+        return False
+    for clause in re.split(r"(?<=[.!?。])\s+|\s+\|\s+", item.raw_snippet):
+        if re.search(r"과거|지난해|작년|재작년|\d+\s*년\s*전", clause):
+            continue
+        if re.search(
+            r"(?:지분|경영권).{0,40}(?:매각|양도|인수).{0,15}(?:추진|진행|논의)|"
+            r"(?:최대\s*주주|대주주).{0,35}(?:변경|매각\s*추진)",
+            clause,
+        ):
+            return True
+    return False
 
 
 def _is_editorial_governance_series(title: str) -> bool:
