@@ -1,0 +1,180 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-10-21:39512099510",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-10-21",
+  "generated_at": "2026-10-20T23:24:59.515868+00:00",
+  "sent_at": "2026-10-20T23:28:45+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "39512099510",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "f3f526ac4cf7be22218e17b495b1b21b66fb6806",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/39512099510"
+  },
+  "artifact": {
+    "name": "ma-briefing-39512099510",
+    "telegram_path": "2026-10-21/telegram.txt",
+    "briefing_json_path": "2026-10-21/briefing.json"
+  },
+  "source_message": {
+    "sha256": "611c037c97b3ca685c0bb1e1046545d5147a0715feb2082c96a138d705a358e4",
+    "utf8_bytes": 6663,
+    "visible_utf16_length": 1681
+  },
+  "briefing": {
+    "card_count": 28,
+    "event_ids": [
+      "event:alias:롯데손보매각|acquisition",
+      "event:article:7ed241c24792c840c6aa6a53",
+      "event:article:fa0930ad043ef22f88674740",
+      "event:ownership-transfer:실크밸리gc",
+      "event:ownership-transfer:현대위아노조는특수사업부",
+      "event:ownership-transfer:jtbc는",
+      "event:ownership-transfer:sk해운",
+      "event:ownership-transfer:대선조선",
+      "event:deal:마뗑킴|역합병|merger",
+      "event:ownership-transfer:중앙일보",
+      "event:article:cae832a0c77c80331a761820",
+      "event:ownership-transfer:언론",
+      "event:ownership-transfer:kr모터스창원공장",
+      "event:ownership-transfer:인바이츠벤처스",
+      "event:deal:수협은행|한국투자금융지주|acquisition",
+      "event:ownership-transfer:티빙",
+      "event:deal:ds단석|디에스오르비온|acquisition",
+      "event:deal:고려제강|키스트론|acquisition",
+      "event:deal:빅텐츠|한일오닉스|acquisition",
+      "event:article:7c3b708695bdcc53a72192cf",
+      "event:funding:와룡식품:amount:krw:30억",
+      "event:funding:한국산업은행",
+      "event:article:5786a3a75d1ca8aca4d7f937",
+      "event:article:5298305b7bd230f0b5810555",
+      "event:article:e90dfb832774747bbceaffa3",
+      "event:governance-analysis:kai인수전:2026-10-20",
+      "event:article:84776d8bb154cad8f31f2190",
+      "event:governance-analysis:에이플러스에셋:2026-10-20"
+    ],
+    "delivered_event_facts": {
+      "event:alias:롯데손보매각|acquisition": [
+        "price:6933억원"
+      ],
+      "event:article:7ed241c24792c840c6aa6a53": [
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "event:article:fa0930ad043ef22f88674740": [
+        "status:observed",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:실크밸리gc": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:현대위아노조는특수사업부": [
+        "price:3584억원"
+      ],
+      "event:ownership-transfer:jtbc는": [
+        "status:process-delayed"
+      ],
+      "event:ownership-transfer:sk해운": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:대선조선": [
+        "status:observed"
+      ],
+      "event:deal:마뗑킴|역합병|merger": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:중앙일보": [
+        "party:다우기술",
+        "party:신세계",
+        "party:팀에",
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "event:article:cae832a0c77c80331a761820": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:언론": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:kr모터스창원공장": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:인바이츠벤처스": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:deal:수협은행|한국투자금융지주|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:티빙": [
+        "status:observed"
+      ],
+      "event:deal:ds단석|디에스오르비온|acquisition": [
+        "filing:share-acquisition",
+        "party:ds단석",
+        "party:디에스오르비온"
+      ],
+      "event:deal:고려제강|키스트론|acquisition": [
+        "filing:share-disposal",
+        "party:고려제강",
+        "party:키스트론"
+      ],
+      "event:deal:빅텐츠|한일오닉스|acquisition": [
+        "filing:share-disposal",
+        "party:빅텐츠",
+        "party:한일오닉스"
+      ],
+      "event:article:7c3b708695bdcc53a72192cf": [],
+      "event:funding:와룡식품:amount:krw:30억": [
+        "amount:krw:30억"
+      ],
+      "event:funding:한국산업은행": [
+        "status:observed"
+      ],
+      "event:article:5786a3a75d1ca8aca4d7f937": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:article:5298305b7bd230f0b5810555": [
+        "party:이환성",
+        "party:입양해",
+        "status:observed"
+      ],
+      "event:article:e90dfb832774747bbceaffa3": [
+        "status:observed"
+      ],
+      "event:governance-analysis:kai인수전:2026-10-20": [
+        "status:observed"
+      ],
+      "event:article:84776d8bb154cad8f31f2190": [
+        "status:observed"
+      ],
+      "event:governance-analysis:에이플러스에셋:2026-10-20": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 191,
+        "telegram_sent_at": "2026-10-20T23:28:45+00:00",
+        "sha256": "611c037c97b3ca685c0bb1e1046545d5147a0715feb2082c96a138d705a358e4",
+        "utf8_bytes": 6663,
+        "visible_utf16_length": 1681,
+        "text": "M&amp;A 브리핑 · 2026.10.21 08:10 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>신한금융, 롯데손보 6933억 인수 계약…잔여지분·자본확충 ‘두 비용’ 남아</b>\n<a href=\"https://www.newsworker.co.kr/news/articleView.html?idxno=509445\">원문 열기 ↗</a>\n\n2. <b>중앙일보 우협대상자 다우키움 선정... JTBC 매각은 11월로 연기</b>\n<a href=\"https://www.tjb.co.kr/news05/bodo/view/id/105064\">원문 열기 ↗</a>\n- 유사 보도 5건 | <a href=\"https://www.smartbizn.com/news/articleView.html?idxno=156966\">추가 보도</a>\n\n3. <b>'이병철이 세운 중앙일보' 손자 이재현·외손녀 정유경 인수 나섰다</b>\n- 우선협상대상자 선정\n<a href=\"https://www.pointdaily.co.kr/news/articleView.html?idxno=322926\">원문 열기 ↗</a>\n\n4. <b>경기 이천 ‘실크밸리GC’ 매물로…몸값 2500억[시그널]</b>\n<a href=\"https://www.sedaily.com/article/20103724?ref=naver\">원문 열기 ↗</a>\n\n5. <b>현대로템 방산 수직계열화 완성 현대위아 특수사업 3584억 인수</b>\n<a href=\"http://www.smedaily.co.kr/news/articleView.html?idxno=364878\">원문 열기 ↗</a>\n\n6. <b>중앙일보는 다우키움 우선협상 속도... JTBC는 매각 공고 11월로 연기</b>\n<a href=\"http://www.kdfnews.com/news/articleView.html?idxno=189558\">원문 열기 ↗</a>\n\n7. <b>SK해운 매각 불발에 IPO 검토…한앤코, LNG로 몸값 높일까</b>\n<a href=\"https://news.tf.co.kr/read/economy/2378329.htm\">원문 열기 ↗</a>\n\n8. <b>대선조선 매각 걸림돌 제거…2대주주 가처분 모두 기각</b>\n<a href=\"https://www.etoday.co.kr/news/view/2637652\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>마뗑킴, 모회사 하고하우스 흡수합병…브랜드가 지주사를 품는 역합병</b>\n<a href=\"https://www.junggi.co.kr/news/articleView.html?idxno=38162\">원문 열기 ↗</a>\n\n2. <b>다우키움·CJ, 중앙일보 인수 우선협상대상자 선정…신세계도 동참</b>\n- 관련 회사: 다우기술, 팀에\n<a href=\"https://www.g-enews.com/view.php?ud=202610201442016782923c501012_1\">원문 열기 ↗</a>\n- 중요 후속: <a href=\"https://www.kmib.co.kr/article/20261020502153\">신세계, 중앙일보 인수전 참여… 다우키움·CJ 컨소시엄에 투자</a>\n- 유사 보도 115건 | <a href=\"https://www.jnilbo.com/news/articleView.html?idxno=90000075190\">추가 보도</a>\n\n3. <b>엔베스터, 영실업 회수 난항에도 케이씨 인수…자금조달 관건</b>\n<a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202610191235418080102474\">원문 열기 ↗</a>\n\n4. <b>언론 인수전에 가려진 오리온의 중심 '두 축'…주주환원 늘리고 본업 투자도 확대 - 인더스트리뉴스</b>\n<a href=\"https://www.industrynews.co.kr/news/articleView.html?idxno=87817\">원문 열기 ↗</a>\n\n5. <b>KR모터스, 창원공장 매각…부채 털고 다이나맥 시너지 본격화</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=03260326645614888&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a>\n\n6. <b>[인바이츠벤처스M&amp;A]경영권 매각 시나리오 뜯어보니</b>\n<a href=\"https://www.newstopkorea.com/news/articleView.html?idxno=48326\">원문 열기 ↗</a>\n\n7. <b>속도 더딘 한투금융 카스카디아CC 인수 협상…운영 방침 변수</b>\n<a href=\"https://www.investchosun.com/site/data/html_dir/2026/10/21/2026102180010.html\">원문 열기 ↗</a>\n\n8. <b>콘텐트리중앙, 티빙 지분 매각 보도에 \"다양한 대안 검토 중\" 입장</b>\n<a href=\"https://www.topstarnews.net/news/articleView.html?idxno=16252893\">원문 열기 ↗</a>\n\n<b>[지분투자]</b>\n1. <b>JB금융, AI 기술기업 업스테이지에 400억원 투자···지분 약 2% 매입</b>\n<a href=\"https://www.cnbnews.com/news/articleView.html?idxno=1020039\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://biz.newdaily.co.kr/site/data/html/2026/10/20/2026102000250.html\">추가 보도</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>경산시, 와룡식품 30억 원 투자 유치…압량읍 제2공장 건립</b>\n<a href=\"https://tk.newdaily.co.kr/site/data/html/2026/10/20/2026102000389.html\">원문 열기 ↗</a>\n\n2. <b>한국산업은행, 지역 성장 펀드 만들고 투자 유치 ‘V’ [제4회 서울상생금융대상]</b>\n<a href=\"https://www.seoul.co.kr/news/economy/finance/2026/10/21/20261021014004?wlog_tag3=naver\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>[DCM] 롯데렌탈 공모채 1500억…최대주주 교체에 조기상환 변수</b>\n<a href=\"https://www.fntimes.com/html/view.php?ud=202610201148051110141825007d_18\">원문 열기 ↗</a>\n\n2. <b>CEO를 양아들로 삼아 경영권 맡겨… 세라젬, 혈연 관계보다 전문성 중시</b>\n- 관련 회사: 입양해, 이환성\n<a href=\"https://www.chosun.com/economy/industry-company/2026/10/21/WU5OP6U7KJERPHLU524INN7MNU/?utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=naver-news\">원문 열기 ↗</a>\n- 유사 보도 35건 | <a href=\"https://www.fnnews.com/news/202610201812141501\">추가 보도</a>\n\n3. <b>동일산업, 최대주주 오순택에서 오승민으로 변경</b>\n<a href=\"http://www.snmnews.com/news/articleView.html?idxno=576165\">원문 열기 ↗</a>\n\n4. <b>황기연 수은 행장, \"KAI 지분 매각 계획 없어\" … 민영화 의혹 부인</b>\n<a href=\"https://biz.newdaily.co.kr/site/data/html/2026/10/20/2026102000252.html\">원문 열기 ↗</a>\n\n5. <b>세라젬 창업주, 전문경영인 양자 입양···지분 10% 증여, 승계 본격화</b>\n<a href=\"http://www.finomy.com/news/articleView.html?idxno=264140\">원문 열기 ↗</a>\n\n6. <b>에이플러스에셋, 2030년까지 ROE 15%·주주환원율 40% 달성 추진</b>\n<a href=\"https://www.etnews.com/20261020000372\">원문 열기 ↗</a>\n- 유사 보도 3건 | <a href=\"http://www.srtimes.kr/news/articleView.html?idxno=215339\">추가 보도</a>\n\n<b>[주요 공시]</b>\n1. <b>DS단석 - 타법인주식및출자증권취득결정</b>\n- 관련 회사: 디에스오르비온\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261020800255\">원문 열기 ↗</a>\n\n2. <b>키스트론 - 타법인주식및출자증권처분결정(자율공시)</b>\n- 관련 회사: 고려제강\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261020900517\">원문 열기 ↗</a>\n\n3. <b>빅텐츠 - 타법인주식및출자증권처분결정</b>\n- 관련 회사: 한일오닉스\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261020900446\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
