@@ -20,7 +20,11 @@ from newsclipper.event_semantics import (
 )
 
 from newsclipper.dart_reports import is_transaction_cancellation_report
-from newsclipper.company_extractor import headline_personnel_change_subject, headline_primary_transaction_clause
+from newsclipper.company_extractor import (
+    business_unit_transaction_evidence,
+    headline_personnel_change_subject,
+    headline_primary_transaction_clause,
+)
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.geography_evidence import validated_geography_parties
 from newsclipper.transaction_evidence import (
@@ -2367,10 +2371,39 @@ def _is_internal_reorganization(text: str) -> bool:
 
 @lru_cache(maxsize=2048)
 def is_explicit_internal_business_transfer(title: str, snippet: str) -> bool:
-    """Require a current intra-group transfer assertion, not a shared brand."""
+    """Bind the current intra-group relationship to the headline's unit deal."""
     if not is_named_business_transfer_transaction(title):
         return False
-    for clause in re.split(r"(?<=[.!?])\s+|[|\r\n]+", snippet):
+    unit = business_unit_transaction_evidence(title, snippet)
+    seller, buyer = str(unit.get("seller") or ""), str(unit.get("buyer") or "")
+    if not seller or not buyer:
+        return False
+    clauses = re.split(r"(?<=[.!?])\s+|[|\r\n]+", snippet)
+    different_event = re.compile(r"^\s*(?:한편|이와\s*(?:별개|별도)로|별도로|다른\s*거래)")
+
+    def mentions(text: str, company: str) -> bool:
+        return bool(re.search(
+            rf"(?<![가-힣a-z0-9]){re.escape(company)}"
+            r"(?:의|은|는|이|가|을|를|와|과|에|에서)?(?=$|[\s,.'\"’”()·])",
+            text, re.I,
+        ))
+
+    def bound_transaction(text: str) -> bool:
+        if different_event.search(text) or re.search(r"과거|지난(?:해|달|주)|작년|전년", text):
+            return False
+        if mentions(text, seller) and mentions(text, buyer):
+            return True
+        # A named seller's explicitly stated transaction target may describe
+        # the same unit more formally than the headline (방산/특수사업부).
+        return bool(
+            mentions(text, seller)
+            and re.search(r"(?:인수|매각|거래|양도|양수)\s*대상", text)
+            and re.search(r"사업부|사업|영업부문", text)
+        )
+
+    for index, clause in enumerate(clauses):
+        if different_event.search(clause):
+            continue
         if re.search(r"과거|지난(?:해|달|주)|작년|전년|(?:과거|종전|이전)에|아니|아닌|외부\s*(?:매각|인수)|다른\s*그룹", clause):
             continue
         if not re.search(
@@ -2379,7 +2412,26 @@ def is_explicit_internal_business_transfer(title: str, snippet: str) -> bool:
             clause,
         ):
             continue
-        if re.search(r"이번|이날|양사|계약(?:을)?\s*체결|이사회\s*승인", clause):
+        if not re.search(r"이번|이날|양사|계약(?:을)?\s*체결|이사회\s*승인", clause):
+            continue
+        if bound_transaction(clause):
+            return True
+        # "양사" may refer to an adjacent, explicitly bound transaction.
+        # A sentence naming a different pair cannot borrow that antecedent.
+        named_pair = re.search(
+            r"([가-힣a-z0-9&.+-]{2,40}?)(?:와|과|·|및)\s*"
+            r"([가-힣a-z0-9&.+-]{2,40}?)(?:은|는|이|가)(?=\s|,|$)",
+            clause, re.I,
+        )
+        if named_pair and not all(
+            mentions(clause, company) for company in (seller, buyer)
+        ):
+            continue
+        if re.search(r"양사|이번\s*거래|이\s*거래|해당\s*거래", clause) and any(
+            bound_transaction(clauses[neighbor])
+            for neighbor in (index - 1, index + 1)
+            if 0 <= neighbor < len(clauses)
+        ):
             return True
     return False
 

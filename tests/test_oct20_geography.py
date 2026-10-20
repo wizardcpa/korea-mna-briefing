@@ -139,7 +139,7 @@ class October20GeographyTests(unittest.TestCase):
     def test_current_affiliate_business_transfer_requires_explicit_relationship(self):
         title = "현대로템, K2 전차 주포까지 생산…현대위아 방산사업 인수"
         item = NewsItem(title=title, url="https://news.example/transfer", source="fixture",
-                        raw_snippet="현대차그룹 계열사 간 영업양수도 방식으로, 양사는 이날 각각 이사회 승인을 거쳐 계약을 체결했다.")
+                        raw_snippet="현대차그룹 계열사 간 영업양수도 방식으로, 양사는 이날 각각 이사회 승인을 거쳐 계약을 체결했다. 인수 대상은 현대위아 특수사업부문의 영업자산과 부채 등 사업 전체다.")
         self.assertEqual(infer_editorial_taxonomy(item, "확정 딜/공시").control_effect, "internal_reorganization")
         explicit = article("현대위아 방산사업", item.url, geography="domestic")
         explicit.item = copy.deepcopy(item)
@@ -181,6 +181,46 @@ class October20GeographyTests(unittest.TestCase):
         item.title = "핀다, 대원저축은행 인수 협상 결렬"
         result = classify_item(item, queries)
         self.assertEqual(result.deal_status, "failed")
+
+    def test_internal_unit_transfer_cannot_borrow_another_deals_group_relationship(self):
+        title = "세림전자, 미래소재 반도체사업부 인수"
+        main = "세림전자는 미래소재와 반도체사업부 인수 계약을 맺었다."
+        unrelated = (
+            "계열사 간 영업양수도 방식으로, 양사는 이날 각각 이사회 승인을 거쳐 계약을 체결했다.",
+            main + " 이와 별개로, 누리그룹 계열사 간 영업양수도 방식으로, 양사는 이날 각각 이사회 승인을 거쳐 계약을 체결했다.",
+            main + " 한편 누리그룹 계열사 간 영업양수도 방식으로, 양사는 이날 각각 이사회 승인을 거쳐 계약을 체결했다.",
+            main + " 다온물류와 가람운송은 계열사 간 영업양수도 방식으로 이날 계약을 체결했다. 양사는 사업을 재편한다.",
+            main + " 다온물류와 가람운송은 계열사 간 영업양수도 방식으로, 양사는 이날 각각 이사회 승인을 거쳐 계약을 체결했다.",
+        )
+        for snippet in unrelated:
+            item = NewsItem(title, "https://news.example/other-deal", "fixture", raw_snippet=snippet)
+            self.assertEqual(infer_editorial_taxonomy(item, "확정 딜/공시").control_effect, "business_transfer", snippet)
+        for snippet in (
+            "이번 세림전자와 미래소재 거래는 계열사 간 영업양수도 방식으로, 양사는 이날 이사회 승인을 거쳐 계약을 체결했다.",
+            main + " 이번 거래는 계열사 간 영업양수도 방식으로, 양사는 이날 각각 이사회 승인을 거쳐 계약을 체결했다.",
+        ):
+            item = NewsItem(title, "https://news.example/same-deal", "fixture", raw_snippet=snippet)
+            self.assertEqual(infer_editorial_taxonomy(item, "확정 딜/공시").control_effect, "internal_reorganization", snippet)
+
+    def test_actual_rotem_relationship_keeps_seller_only_report_in_reorganization(self):
+        from newsclipper.preflight import run_daily_preflight
+
+        rows = json.loads((Path(__file__).parent / "fixtures/oct20_business_unit_observations.json").read_text(encoding="utf-8"))
+        selected = [
+            row for row in rows
+            if "idxno=1728319" in row["url"] or "202610191644369710ea14faf6f5" in row["url"]
+        ]
+        self.assertEqual(len(selected), 2)
+        classified = []
+        for row in selected:
+            row["published_at"] = datetime.fromisoformat(row["published_at"])
+            classified.append(classify_item(NewsItem(**row), load_queries()))
+        explicit = next(item for item in classified if "g-enews.com" in item.item.url)
+        self.assertEqual(explicit.control_effect, "internal_reorganization")
+        clusters = run_daily_preflight(classified).clusters
+        self.assertEqual(len(clusters), 1)
+        self.assertEqual(len(clusters[0].items), 2)
+        self.assertEqual(public_cluster_section(clusters[0]), "기업재편")
 
 
 if __name__ == "__main__":
