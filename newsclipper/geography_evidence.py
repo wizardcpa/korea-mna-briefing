@@ -187,6 +187,62 @@ def _location_evidence(text: str, name: str) -> list[tuple[str, str]]:
     return findings
 
 
+def korean_transaction_target_operations(item: NewsItem) -> list[dict[str, str]]:
+    """Evidence about the current target's Korean operation, not incorporation.
+
+    "한국 [brand] 매각" scopes the asset being sold even when the brand's
+    operator and a prospective buyer have no verified legal-entity country.
+    These rows are deliberately separate from validated_geography_parties.
+    """
+    if not _is_public_article_url(item.url):
+        return []
+    targets = {name for role, name in _bindings(item) if role == "target"}
+    if not targets and not item.metadata.get("transaction_party_roles"):
+        # The headline may name the sale target before any bidder exists.
+        names = item.metadata.get("companies", [])
+        for name in names if isinstance(names, list) else []:
+            if isinstance(name, str) and len(_name(name)) >= 2 and re.match(
+                rf"^[\s'‘\"“]*{re.escape(name)}['’\"”]?\s+(?:매각|예비입찰|본입찰)(?=\s|[,，.…]|$)",
+                item.title,
+            ):
+                targets.add(name)
+    result = []
+    foreign_places = "|".join(value for country, value in _PLACES.items() if country != "KR")
+    for name in targets:
+        if _names_a_subsidiary(name, item.title) or re.search(
+            rf"(?:{foreign_places})\s+{re.escape(name)}(?=$|[\s의,，])", item.title,
+        ):
+            continue
+        action = r"(?:매각|인수|양수도)"
+        scope = re.compile(
+            rf"(?<![가-힣a-z0-9])(?:대한민국|한국|국내)\s+{re.escape(name)}(?:의)?\s+"
+            rf"(?:(?:경영권|지분|사업부?|영업)\s*)?{action}"
+            rf"|(?<![가-힣a-z0-9])(?:대한민국|한국|국내)\s+{re.escape(name)}\s+"
+            rf"운영사\s+[가-힣a-z0-9&.+㈜-]{{2,40}}(?:\([a-z0-9 .&-]{{1,40}}\))?\s+"
+            rf"(?:(?:경영권|지분)\s*)?{action}",
+            re.I,
+        )
+        for sentence in re.split(r"(?<=[.!?。])\s+|[|\r\n]+", html.unescape(item.title + "\n" + item.raw_snippet)):
+            if re.search(
+                r"과거|당시|지난(?:해|달|주)|작년|전년|종전|예전에|"
+                r"(?:매각|인수|양수도).{0,12}(?:때와|때처럼|사례|사례와|와\s*달리)",
+                sentence,
+            ):
+                continue
+            years = [int(value) for value in re.findall(r"\b(20\d{2})\s*년", sentence)]
+            if years and (item.published_at is None or any(year < item.published_at.year for year in years)):
+                continue
+            match = scope.search(sentence)
+            if match and _asserted_location(sentence, match):
+                result.append({
+                    "name": name, "role": "target", "operation_country": "KR",
+                    "relationship": "current_transaction_target_operation",
+                    "source_url": item.url, "evidence_text": sentence.strip(),
+                    "verification_method": "literal_current_target_scope",
+                })
+    return result
+
+
 def validated_geography_parties(item: NewsItem) -> list[dict[str, Any]]:
     evidence = item.metadata.get("geography_evidence", {})
     if not isinstance(evidence, dict) or evidence.get("schema_version") != 1:

@@ -934,7 +934,9 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
     risk_tags = _matched_keywords(text, queries_config.get("risk_keywords", []))
     subcommittee_passed = (
         item.origin != "dart"
-        and has_regulatory_subcommittee_passage(current_event_evidence_text(item))
+        and has_regulatory_subcommittee_passage(
+            current_event_evidence_text(item), title=item.title, published_at=item.published_at,
+        )
         and not has_confirmed_regulatory_approval(item.title)
         and not failure_is_transaction_outcome(item.title)
     )
@@ -1050,9 +1052,13 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if classified.item.origin == "system_error":
         return False
+    if is_transaction_education_event(title):
+        return False
     if (
         classified.event_type == EVENT_MNA
-        and has_regulatory_subcommittee_passage(current_event_evidence_text(item))
+        and has_regulatory_subcommittee_passage(
+            current_event_evidence_text(item), title=item.title, published_at=item.published_at,
+        )
     ):
         # The future post-acquisition board appointment in a snippet is not
         # the current event; do not let personnel-noise rules erase the review.

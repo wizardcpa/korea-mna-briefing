@@ -65,7 +65,8 @@
     {
       "name": "restore-named-sale-process",
       "title_contains_any": ["버거킹"],
-      "card_count": 1
+      "card_count": 1,
+      "public_section": "한국 연계 M&A"
     },
     {
       "name": "preserve-alteogen-candidate-without-repeating-sent-merger",

@@ -1346,7 +1346,9 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         item_status_facts.update(current_supplements)
         if (
             classified.deal_status == "regulatory_review"
-            and has_regulatory_subcommittee_passage(transaction_evidence_source)
+            and has_regulatory_subcommittee_passage(
+                transaction_evidence_source, title=item.title, published_at=item.published_at,
+            )
             and "status:regulatory-approved" not in headline_status_facts
         ):
             item_status_facts.add("status:regulatory-subcommittee-passed")

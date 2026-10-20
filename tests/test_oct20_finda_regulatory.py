@@ -69,6 +69,32 @@ class October20FindaRegulatoryTest(unittest.TestCase):
             self.assertEqual(_material_additions(intermediate, {later}), set())
             self.assertEqual(_material_additions({later}, intermediate), {later})
 
+    def test_historical_committee_example_cannot_promote_a_seminar_or_anniversary(self):
+        snippet = (
+            "금융위원회는 2025년 6월 안건소위원회에서 누리금융의 가람저축은행 인수를 위한 "
+            "대주주 변경 심사 승인안을 통과시켰다."
+        )
+        for title in (
+            "누리금융, 저축은행 인수 전략 세미나 개최",
+            "누리금융, 가람저축은행 인수 1주년…비대면 영업 성과",
+        ):
+            item = NewsItem(
+                title, "https://example.com/retrospective", "example.com",
+                self.as_of, snippet, "naver_news",
+            )
+            classified = classify_item(item, self.queries)
+            self.assertFalse(is_relevant(item, classified), title)
+            self.assertNotIn("status:regulatory-subcommittee-passed", material_event_facts([classified]))
+        self.assertFalse(has_regulatory_subcommittee_passage(snippet, published_at=self.as_of))
+        self.assertTrue(has_regulatory_subcommittee_passage(
+            snippet, published_at=self.as_of.replace(year=2025, month=6),
+        ))
+        current = snippet.replace("2025년 6월", "2026년 10월")
+        self.assertTrue(has_regulatory_subcommittee_passage(current, published_at=self.as_of))
+        self.assertFalse(has_regulatory_subcommittee_passage(
+            current, title="누리금융, 저축은행 인수 전략 세미나 개최", published_at=self.as_of,
+        ))
+
     def test_pending_only_articles_still_respect_the_actual_incomplete_seed(self):
         relevant = [
             item for item in self.actual()

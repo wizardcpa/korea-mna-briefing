@@ -64,8 +64,10 @@ class October20RelevanceAmountsTest(unittest.TestCase):
         for title in [
             '공개매수로 자기주식 취득하면 세금은?',
             '자사주 공개매수 세금 전략 세미나 개최',
+            '가람회계법인, 자사주 공개매수 세무 세미나 개최',
+            '에스원, 자사주 공개매수 세무 세미나 개최',
         ]:
-            item = self.classify(title)
+            item = self.classify(title, '상장기업을 대상으로 자기주식 공개매수 및 소각에 관한 세무 실무와 사례를 공유한다.')
             self.assertFalse(is_relevant(item.item, item), title)
 
     def test_tender_purpose_handles_reverse_order_but_preserves_other_company(self):

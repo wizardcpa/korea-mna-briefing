@@ -3,6 +3,7 @@ from newsclipper.amounts import iter_foreign_currency_amounts, iter_korean_won_a
 
 
 import re
+from datetime import datetime
 
 
 def compact_event_text(value: str) -> str:
@@ -441,13 +442,23 @@ def has_non_transaction_amount_context(
     )
 
 
-def has_regulatory_subcommittee_passage(value: str) -> bool:
+def has_regulatory_subcommittee_passage(
+    value: str, *, title: str = "", published_at: datetime | None = None,
+) -> bool:
     """Recognize a completed transaction review step, not final permission.
 
     Consume transaction-scoped evidence. A future plenary vote can coexist
     with an already passed agenda-subcommittee review in separate sentences.
     """
 
+    if is_transaction_education_event(title):
+        return False
+    dense_title = compact_event_text(title)
+    if re.search(
+        r"(?:인수|합병|거래).{0,24}(?:\d+주년|회고|돌아보|기념|경험공유)",
+        dense_title,
+    ):
+        return False
     dense_value = compact_event_text(value)
     if re.search(
         r"(?:최종승인|최종의결)(?:을|를)?(?:받았|받아|했|됐|완료)|"
@@ -457,6 +468,14 @@ def has_regulatory_subcommittee_passage(value: str) -> bool:
         return False
     for clause in re.split(r"(?<=[.!?])\s+|[。|\n]", value):
         dense = compact_event_text(clause)
+        explicit_years = [int(year) for year in re.findall(r"((?:19|20)\d{2})년", dense)]
+        if explicit_years and (
+            published_at is None or any(year < published_at.year for year in explicit_years)
+        ):
+            # Compare against this article's date, never the replay machine's
+            # current year. Without a publication date, an explicitly dated
+            # background approval is insufficient evidence of a new step.
+            continue
         if not (
             re.search(r"금융위원회|금융위|금융당국", dense)
             and re.search(r"안건소위원회|안건소위", dense)

@@ -26,7 +26,7 @@ from newsclipper.company_extractor import (
     headline_primary_transaction_clause,
 )
 from newsclipper.models import ClassifiedItem, NewsItem
-from newsclipper.geography_evidence import validated_geography_parties
+from newsclipper.geography_evidence import korean_transaction_target_operations, validated_geography_parties
 from newsclipper.transaction_evidence import (
     confirmed_contract_clauses,
     failure_is_transaction_outcome,
@@ -2936,9 +2936,12 @@ def verified_transaction_geography(item: NewsItem) -> str:
     insufficient or contradictory evidence and must not fall back to a guess.
     """
 
+    korean_operation = bool(korean_transaction_target_operations(item))
     parties = validated_geography_parties(item)
     if not parties:
-        return ""
+        # The target's Korean operation is proved, but the brand/operator's
+        # incorporation and an unnamed buyer's country are not inferred.
+        return GEO_KOREA_RELATED if korean_operation else ""
     entity_countries: dict[str, set[str]] = {}
     role_countries: dict[str, set[str]] = {}
     for party in parties:
@@ -2956,7 +2959,7 @@ def verified_transaction_geography(item: NewsItem) -> str:
     buyers = role_countries.get("buyer", set())
     targets = role_countries.get("target", set())
     sellers = role_countries.get("seller", set())
-    korean = "KR" in set().union(*role_countries.values())
+    korean = korean_operation or "KR" in set().union(*role_countries.values())
     roles = item.metadata.get("transaction_party_roles")
     if isinstance(roles, dict):
         for role in ("buyer", "target"):
