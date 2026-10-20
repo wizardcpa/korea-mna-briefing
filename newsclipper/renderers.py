@@ -2172,13 +2172,41 @@ def _is_public_governance_cluster(cluster: IssueCluster) -> bool:
 
     if any(is_owner_stake_tender_offer(item.item.title, item.item.raw_snippet) for item in cluster.items):
         return True
-    if any(
-        effective_event_type(item) == EVENT_GOVERNANCE
-        and self_tender_issuer(item.item.title, item.item.raw_snippet)
-        and not is_transaction_education_event(item.item.title)
+    issuer_tenders = [
+        (item, self_tender_issuer(item.item.title, item.item.raw_snippet))
         for item in cluster.items
-    ):
-        return True
+        if effective_event_type(item) == EVENT_GOVERNANCE
+        and not is_transaction_education_event(item.item.title)
+    ]
+    issuer_tenders = [(item, issuer) for item, issuer in issuer_tenders if issuer]
+    if issuer_tenders:
+        # Issuer buybacks belong in the Korean governance brief only when the
+        # transaction's Korean connection is proved. A ticker, Hangul headline,
+        # or an unrelated company's filing cannot supply that connection.
+        for item, issuer in issuer_tenders:
+            if verified_transaction_geography(item.item) in {
+                GEO_DOMESTIC, GEO_INBOUND, GEO_OUTBOUND, GEO_CROSS_BORDER,
+                GEO_KOREA_RELATED,
+            }:
+                return True
+            issuer_key = canonical_company_name(issuer).casefold()
+            for filing in cluster.items:
+                metadata = filing.item.metadata
+                corp_code = str(metadata.get("corp_code") or "").strip()
+                if filing.item.origin != "dart" or not corp_code:
+                    continue
+                refs = metadata.get("entity_refs")
+                if not isinstance(refs, list):
+                    continue
+                if any(
+                    isinstance(ref, dict)
+                    and ref.get("role") == "issuer"
+                    and ref.get("entity_id") == f"dart:{corp_code}"
+                    and canonical_company_name(str(ref.get("name") or "")).casefold() == issuer_key
+                    for ref in refs
+                ):
+                    return True
+        return False
     if any(is_transaction_enforcement_event(item.item.title, item.item.raw_snippet) for item in cluster.items):
         return True
     if any(

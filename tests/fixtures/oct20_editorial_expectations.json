@@ -38,6 +38,11 @@
       "card_count": 0
     },
     {
+      "name": "exclude-korea-unrelated-issuer-buybacks-from-all-sections",
+      "title_contains_any": ["SKYA", "SkyAI", "스카이AI"],
+      "card_count": 0
+    },
+    {
       "name": "preserve-domestic-issuer-buyback",
       "title_contains_any": ["에스원"],
       "card_count": 1,
