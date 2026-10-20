@@ -113,6 +113,17 @@ def canonical_korean_won_amount(eok: Decimal) -> str:
     return f"{_decimal_text(value)}억원"
 
 
+def is_bid_offer_amount(text: str, start: int, end: int) -> bool:
+    """Recognize the amount explicitly offered in a bidding headline."""
+    return bool(
+        re.match(r"\s*(?:대)?\s*(?:을|를|으로)?\s*제시", text[end:end + 20])
+        and re.search(
+            r"우선협상|우협|입찰",
+            text[max(0, start - 48):end + 48],
+        )
+    )
+
+
 def parse_funding_amount_fact(fact: str) -> Decimal | None:
     """Read current and legacy KRW funding facts in units of 억원."""
     match = re.fullmatch(r"amount:krw:(\d+(?:\.\d+)?)(조|억|만)?", str(fact))

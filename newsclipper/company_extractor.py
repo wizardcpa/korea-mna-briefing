@@ -4,6 +4,7 @@ import re
 
 from newsclipper.models import NewsItem
 from newsclipper.dart_details import is_dart_schema_label_value
+from newsclipper.entity_identity import acronym_to_hangul, compact_entity_text
 from newsclipper.text import clean_html_text
 
 
@@ -1151,6 +1152,56 @@ def named_subsidiary_merger_parties(title: str, snippet: str) -> tuple[str, str]
     return None
 
 
+def regulatory_acquisition_parties(title: str, snippet: str) -> tuple[str, str] | None:
+    """Bind the acquisition explicitly named as a shareholder-review subject."""
+    if not re.search(r"인수|품나|품는다|출범|대주주", title):
+        return None
+    pairs: set[tuple[str, str]] = set()
+    pattern = re.compile(
+        rf"(?P<buyer>{COMPANY_CORE})의\s+(?P<target>{COMPANY_CORE})\s*인수(?:를)?\s*위한\s+"
+        r"대주주\s*변경\s*(?:심사\s*)?승인안"
+    )
+    headline_pair = qualified_acquisition_parties(title)
+    explicit_headline = re.match(
+        rf"^(?P<buyer>{COMPANY_CORE})\s*[,，]\s*(?P<target>{COMPANY_CORE})\s+인수",
+        LEADING_BRACKET_RE.sub("", title),
+    )
+    if explicit_headline and explicit_headline["target"] not in {
+        "기업", "회사", "업체", "은행", "저축은행", "사업", "사업부", "경영권", "지분",
+    }:
+        headline_pair = (
+            clean_company_candidate(explicit_headline["buyer"]),
+            clean_company_candidate(explicit_headline["target"]),
+        )
+    for sentence in re.split(r"(?<=[.!?。])\s+|[\r\n]+", snippet):
+        for match in pattern.finditer(sentence):
+            prefix = sentence[:match.start()]
+            if re.search(
+                r"과거|지난해|작년|재작년|\d{4}년|"
+                r"(?:다른|별개|종전|이전)\s*(?:거래|주주|사례)|비교\s*사례",
+                prefix,
+            ):
+                continue
+            buyer, target = (
+                clean_company_candidate(match["buyer"]),
+                clean_company_candidate(match["target"]),
+            )
+            if not buyer or not target or buyer == target:
+                continue
+            if not any(re.search(
+                rf"(?<![가-힣A-Za-z0-9]){re.escape(name)}(?=$|[^가-힣A-Za-z0-9]|[은는이가의를])",
+                title,
+            ) for name in (buyer, target)):
+                continue
+            if headline_pair and headline_pair != (buyer, target):
+                continue
+            if not all(is_plausible_transaction_entity(name, title=title, snippet=sentence)
+                       for name in (buyer, target)):
+                continue
+            pairs.add((buyer, target))
+    return next(iter(pairs)) if len(pairs) == 1 else None
+
+
 def business_unit_transaction_evidence(title: str, snippet: str) -> dict[str, object]:
     """Extract a current owner/buyer/unit tuple with local unit-name evidence.
 
@@ -1407,6 +1458,7 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
         primary_title_candidates.extend((str(unit_evidence["seller"]), str(unit_evidence["buyer"])))
     personal_pair = personal_stake_transaction_parties(title, snippet)
     qualified_pair = qualified_acquisition_parties(title)
+    regulatory_pair = regulatory_acquisition_parties(title, snippet)
     corrected_target = corroborated_article_target(title, snippet)
     if personal_pair or qualified_pair:
         primary_title_candidates = list(personal_pair or qualified_pair)
@@ -1480,9 +1532,10 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
         title_candidates = primary_title_candidates = [personnel_subject]
     elif process_subject:
         primary_title_candidates = [process_subject]
-    explicit_pair = personal_pair or qualified_pair
+    explicit_pair = personal_pair or qualified_pair or regulatory_pair
     if explicit_pair:
         title_candidates = list(explicit_pair)
+        primary_title_candidates = list(explicit_pair)
     if corrected_target:
         title_candidates = [name for name in title_candidates if name != corrected_target[1]]
     structured_candidates: list[str] = []
@@ -1631,9 +1684,73 @@ def _remove_dart_schema_parties(item: NewsItem) -> None:
         item.metadata["dart_rejected_schema_parties"] = sorted(rejected)
 
 
+def _bind_dart_merger_issuer_spelling(item: NewsItem) -> None:
+    """Bind an issuer's exact acronym spelling inside its own merger filing.
+
+    This is scoped official-ID evidence, not a general transliteration alias:
+    both the issuer reference and a structured merger role must exist, and the
+    complete company suffix must match after pronouncing only a Latin acronym.
+    """
+    if item.metadata.get("transaction_type") != "merger":
+        return
+    references = item.metadata.get("entity_refs")
+    roles = item.metadata.get("transaction_party_roles")
+    corp_code = str(item.metadata.get("corp_code") or "").strip()
+    title_issuer = CORP_REPORT_RE.match(item.title)
+    if not isinstance(references, list) or not isinstance(roles, dict) or not corp_code or not title_issuer:
+        return
+    official_id = f"dart:{corp_code}"
+    issuer = next((
+        reference for reference in references
+        if isinstance(reference, dict)
+        and reference.get("role") == "issuer"
+        and reference.get("entity_id") == official_id
+        and compact_entity_text(str(reference.get("name") or ""))
+        == compact_entity_text(title_issuer.group(1))
+    ), None)
+    if issuer is None:
+        return
+
+    def spelling_key(value: str) -> str:
+        name = clean_company_candidate(value)
+        match = re.fullmatch(r"([A-Z]{2,6})([가-힣]{2,})", name)
+        if match:
+            return acronym_to_hangul(match[1]) + match[2]
+        return name
+
+    issuer_name = str(issuer["name"])
+    issuer_key = spelling_key(issuer_name)
+    for role in ("surviving_company", "dissolving_company"):
+        candidates = roles.get(role) or []
+        if isinstance(candidates, str):
+            candidates = [candidates]
+        if not isinstance(candidates, list):
+            continue
+        for candidate in candidates:
+            if not isinstance(candidate, str) or candidate == issuer_name:
+                continue
+            if spelling_key(candidate) != issuer_key:
+                continue
+            existing = [
+                reference for reference in references
+                if isinstance(reference, dict)
+                and compact_entity_text(str(reference.get("name") or ""))
+                == compact_entity_text(candidate)
+            ]
+            if existing:
+                continue
+            references.append({
+                **issuer,
+                "name": candidate,
+                "role": role,
+                "identity_evidence": "dart_merger_issuer_exact_acronym_spelling",
+            })
+
+
 def attach_companies(item: NewsItem) -> None:
     if item.origin == "dart":
         _remove_dart_schema_parties(item)
+        _bind_dart_merger_issuer_spelling(item)
     primary_title = headline_primary_transaction_clause(item.title)
     if primary_title != item.title:
         item.metadata["primary_event_title"] = primary_title
@@ -1654,6 +1771,7 @@ def attach_companies(item: NewsItem) -> None:
         tender_pair = target_led_tender_parties(item.title, item.raw_snippet)
         personal_pair = personal_stake_transaction_parties(item.title, item.raw_snippet)
         qualified_pair = qualified_acquisition_parties(item.title)
+        regulatory_pair = regulatory_acquisition_parties(primary_title, item.raw_snippet)
         corrected_target = corroborated_article_target(item.title, item.raw_snippet)
         editorial_subject = editorial_transaction_subject(item.title, item.raw_snippet)
         personnel_subject = headline_personnel_change_subject(primary_title)
@@ -1674,6 +1792,14 @@ def attach_companies(item: NewsItem) -> None:
             # business across name/language variants. Keep that stronger
             # evidence ahead of the generic owner/unit parser.
             roles = known_roles
+        elif regulatory_pair:
+            roles = {"buyer": [regulatory_pair[0]], "target": [regulatory_pair[1]]}
+            item.metadata["transaction_type"] = "acquisition"
+            item.metadata["transaction_parties"] = list(regulatory_pair)
+            item.metadata["regulatory_acquisition_subject"] = {
+                "buyer": regulatory_pair[0], "target": regulatory_pair[1],
+                "source": "explicit_shareholder_change_review_clause",
+            }
         elif unit_evidence:
             item.metadata["business_unit_evidence"] = unit_evidence
             roles = {"seller": [str(unit_evidence["seller"])], "buyer": [str(unit_evidence["buyer"])], "target": [str(unit_evidence["display_asset"])]}

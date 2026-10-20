@@ -441,6 +441,47 @@ def has_non_transaction_amount_context(
     )
 
 
+def has_regulatory_subcommittee_passage(value: str) -> bool:
+    """Recognize a completed transaction review step, not final permission.
+
+    Consume transaction-scoped evidence. A future plenary vote can coexist
+    with an already passed agenda-subcommittee review in separate sentences.
+    """
+
+    dense_value = compact_event_text(value)
+    if re.search(
+        r"(?:최종승인|최종의결)(?:을|를)?(?:받았|받아|했|됐|완료)|"
+        r"(?:인수|거래)(?:를|가)?(?:완료했|종결했|완료됐|종결됐)",
+        dense_value,
+    ):
+        return False
+    for clause in re.split(r"(?<=[.!?])\s+|[。|\n]", value):
+        dense = compact_event_text(clause)
+        if not (
+            re.search(r"금융위원회|금융위|금융당국", dense)
+            and re.search(r"안건소위원회|안건소위", dense)
+            and re.search(r"대주주변경|기업결합", dense)
+            and re.search(r"인수|합병|기업결합", dense)
+        ):
+            continue
+        if re.search(
+            r"과거|지난해|작년|당시|지난\d{1,2}월|"
+            r"(?:통과|가결|의결)(?:할|될|시킬|시키는|될것|할것)|"
+            r"(?:통과|가결|의결).{0,8}(?:예정|전망|예상|관측|기대|가능성|여부|못했|않았|실패)|"
+            r"철회|취소|무산|부결",
+            dense,
+        ):
+            continue
+        if re.search(
+            r"(?:승인안|심사안|인수안|합병안|기업결합심사)(?:을|를|이|가)?"
+            r"(?:통과시켰|통과했|통과됐|통과하였|통과되었|가결했|가결됐|의결했)|"
+            r"(?:인수|합병|기업결합).{0,30}안건소위(?:원회)?(?:를)?통과(?:[.…]|$)",
+            dense,
+        ):
+            return True
+    return False
+
+
 def has_confirmed_regulatory_approval(value: str) -> bool:
     """Distinguish an approval outcome from an application or wait state."""
 

@@ -10,6 +10,7 @@ from newsclipper.company_extractor import (
     headline_personnel_change_subject,
     headline_primary_transaction_clause,
     is_plausible_transaction_entity,
+    regulatory_acquisition_parties,
 )
 from newsclipper.config import load_queries
 from newsclipper.event_history import history_event_id
@@ -173,6 +174,70 @@ class Oct20IdentityValidationTests(unittest.TestCase):
         event_id = history_event_id(cluster_items([article])[0])
         self.assertNotIn("거래년도", event_id)
         self.assertNotIn("event:article:", event_id)
+        cluster = cluster_items([article])[0]
+        self.assertEqual(_telegram_cluster_related_companies(cluster), ["대유플러스자산관리"])
+        self.assertEqual(len(_cluster_transaction_parties(cluster)), 2)
+
+    def test_dart_issuer_spelling_requires_official_context_and_exact_suffix(self):
+        def filing(*, origin="dart", candidate="에이비솔루션", references=True):
+            item = NewsItem(
+                title="AB솔루션 - 주요사항보고서(회사합병결정)",
+                url="https://example.com/issuer-spelling",
+                source="OpenDART", origin=origin,
+                metadata={
+                    "corp_code": "12345678", "transaction_type": "merger",
+                    "transaction_party_roles": {"surviving_company": [candidate]},
+                    "entity_refs": [{
+                        "name": "AB솔루션", "entity_id": "dart:12345678",
+                        "role": "issuer", "kind": "company",
+                        "identifiers": {"dart_corp_code": "12345678"},
+                    }] if references else [],
+                },
+            )
+            attach_companies(item)
+            return item.metadata["entity_refs"]
+
+        linked = filing()
+        self.assertEqual([ref["entity_id"] for ref in linked], ["dart:12345678"] * 2)
+        for options in (
+            {"origin": "naver_news"},
+            {"references": False},
+            {"candidate": "에이비솔루션자산관리"},
+            {"candidate": "에이씨솔루션"},
+        ):
+            self.assertFalse(any(
+                ref["name"] == options.get("candidate", "에이비솔루션")
+                for ref in filing(**options)
+            ), options)
+
+    def test_current_shareholder_review_keeps_acquisition_identity(self):
+        title = "[이슈] '대출비교 플랫폼' 핀다, 핀테크 최초로 저축은행 품나"
+        snippet = ("금융위원회는 지난 16일 안건소위원회에서 핀다의 대원저축은행 인수를 위한 "
+                   "대주주 변경 심사 승인안을 통과시켰다.")
+        self.assertEqual(regulatory_acquisition_parties(title, snippet), ("핀다", "대원저축은행"))
+        article = self.article(title, snippet, index=90)
+        self.assertEqual(set(article.item.metadata["companies"]), {"핀다", "대원저축은행"})
+        self.assertEqual(article.item.metadata["transaction_party_roles"],
+                         {"buyer": ["핀다"], "target": ["대원저축은행"]})
+        # An approval stage must not force a fresh standalone regulatory ID.
+        article.stage = "공정위/규제"
+        article.story_role = "regulatory"
+        self.assertEqual(history_event_id(cluster_items([article])[0]),
+                         "event:deal:대원저축은행|핀다|acquisition")
+        for unrelated_title, unrelated_snippet in (
+            (title, snippet.replace("지난 16일", "지난해")),
+            (title, snippet.replace("금융위원회는", "다른 거래 사례에서 금융위원회는")),
+            ("푸른금융, 한빛저축은행 인수 추진", snippet),
+            ("핀다, 한빛저축은행 인수 추진", snippet),
+        ):
+            with self.subTest(title=unrelated_title, snippet=unrelated_snippet):
+                self.assertIsNone(regulatory_acquisition_parties(unrelated_title, unrelated_snippet))
+        self.assertEqual(
+            regulatory_acquisition_parties(
+                "새봄금융, 저축은행 인수 승인 기대",
+                "금융위는 새봄금융의 푸른저축은행 인수를 위한 대주주 변경 승인안을 의결했다.",
+            ), ("새봄금융", "푸른저축은행"),
+        )
 
 
 if __name__=="__main__":

@@ -12,6 +12,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 from newsclipper.amounts import (
     canonical_korean_won_amount,
+    is_bid_offer_amount,
     iter_korean_won_amounts,
     korean_won_amounts_compatible,
     parse_funding_amount_fact,
@@ -34,6 +35,7 @@ from newsclipper.transaction_evidence import (
 from newsclipper.event_semantics import (
     amount_is_share_cancellation,
     has_confirmed_regulatory_approval,
+    has_regulatory_subcommittee_passage,
     has_non_transaction_amount_context,
     is_fund_closing_context,
 )
@@ -1342,6 +1344,12 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         if is_future_transaction_completion(item) and has_current_contract_assertion(item):
             current_supplements.add("status:contract")
         item_status_facts.update(current_supplements)
+        if (
+            classified.deal_status == "regulatory_review"
+            and has_regulatory_subcommittee_passage(transaction_evidence_source)
+            and "status:regulatory-approved" not in headline_status_facts
+        ):
+            item_status_facts.add("status:regulatory-subcommittee-passed")
         if item.origin != "dart" and "status:contract" in item_status_facts:
             scoped_snippet = transaction_evidence_source.removeprefix(item.title).strip()
             if not confirmed_contract_clauses(item.title, scoped_snippet):
@@ -4237,6 +4245,14 @@ def _material_additions(
                 continue
         if fact.startswith("stage:") and phase_rank.get(fact, 0) <= previous_phase:
             continue
+        if (
+            fact == "status:regulatory-subcommittee-passed"
+            and previous.intersection({"status:regulatory-approved", "status:completed"})
+            and not process_restarted
+        ):
+            # Learning an earlier committee step after a delivered final
+            # approval/closing is not another advancement of the same deal.
+            continue
         if fact in ipo_phase_rank and ipo_phase_rank[fact] <= previous_ipo_phase:
             continue
         if fact in POLICY_PHASE_RANK and POLICY_PHASE_RANK[fact] <= previous_policy_phase:
@@ -4784,7 +4800,7 @@ def _price_facts(
             r"주식양수도|투자\s*유치|투자금|투자액",
             context,
             flags=re.IGNORECASE,
-        ):
+        ) and not is_bid_offer_amount(source, amount.start, amount.end):
             continue
         facts.add(f"price:{canonical_korean_won_amount(amount.eok)}")
 

@@ -1,0 +1,974 @@
+{
+  "source": "2026-10-20 collection_input and pre-delivery ledger; unchanged raw observations",
+  "items": [
+    {
+      "title": "금융당국 대주주 변경 '승인'…핀다저축은행 출범 '초읽기'",
+      "url": "https://www.asiatime.co.kr/article/20261019500238",
+      "source": "asiatime.co.kr",
+      "published_at": "2026-10-19T14:36:00+09:00",
+      "raw_snippet": "우려…'자본·심사' 구축 방점 둘듯 [아시아타임즈=신도 기자] 대출 비교 플랫폼을 운영하는 핀다가... 2019년부터 쌓아온 대출 비교·중개 데이터와 AI 기술력을 결합해 전국 단위 비대면 영업에 집중한다는 방침이다. 2대...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "기업결합 심사",
+        "naver_link": "https://www.asiatime.co.kr/article/20261019500238",
+        "query_provenance": [
+          "기업결합 심사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "핀다,핀테크 최초 대원저축은행 인수 초읽기…AI 활용 비대면 영업",
+      "url": "http://www.seouleconews.com/news/articleView.html?idxno=94422",
+      "source": "seouleconews.com",
+      "published_at": "2026-10-19T13:54:00+09:00",
+      "raw_snippet": "대출 비교 플랫폼을 운영하는 핀다가 핀테크 기업 최초로 저축은행 인수를 눈앞에 뒀다. 19일 금융권에 따르면 금융위원회는 지난 16일 안건소위원회에서 핀다의 대원저축은행 인수를 위한 대주주 변경심사 승인안을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "기업결합 심사",
+        "naver_link": "http://www.seouleconews.com/news/articleView.html?idxno=94422",
+        "query_provenance": [
+          "기업결합 심사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 핀테크 최초 저축은행 인수 눈앞…이번주 금융위 최종 승인",
+      "url": "https://www.dnews.co.kr/uhtml/view.jsp?idxno=202610191156031890127",
+      "source": "dnews.co.kr",
+      "published_at": "2026-10-19T13:20:00+09:00",
+      "raw_snippet": "대출 비교 플랫폼을 운영하는 핀다가 핀테크 기업 최초로 저축은행 인수를 목전에 뒀다. 19일 금융권에 따르면 금융위원회는 지난 16일 안건소위원회에서 핀다의 대원저축은행 인수를 위한 대주주 변경 심사 승인안을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "기업결합 심사",
+        "naver_link": "https://www.dnews.co.kr/uhtml/view.jsp?idxno=202610191156031890127",
+        "query_provenance": [
+          "기업결합 심사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 대원저축은행 인수 눈앞…AI 기반 금융사 도약 추진",
+      "url": "https://www.industrynews.co.kr/news/articleView.html?idxno=87742",
+      "source": "industrynews.co.kr",
+      "published_at": "2026-10-19T09:36:00+09:00",
+      "raw_snippet": "인더스트리뉴스 이주엽 기자 대출 비교 플랫폼 핀다가 대원저축은행 인수를 눈앞에 두면서 핀테크 기업의... 2019년부터 축적한 대출 비교·중개 데이터와 AI 기술을 결합해 전국 단위 비대면 영업을 확대할 방침이다. 2대...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "기업결합 심사",
+        "naver_link": "https://www.industrynews.co.kr/news/articleView.html?idxno=87742",
+        "query_provenance": [
+          "기업결합 심사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[이슈] '대출비교 플랫폼' 핀다, 핀테크 최초로 저축은행 품나",
+      "url": "https://www.startuptoday.co.kr/news/articleView.html?idxno=816224",
+      "source": "startuptoday.co.kr",
+      "published_at": "2026-10-19T09:34:00+09:00",
+      "raw_snippet": "핀테크 기업 최초로 저축은행 인수를 앞두고 있다. 19일 금융권에 따르면 금융위원회는 지난 16일 안건소위원회에서 핀다의 대원저축은행 인수를 위한 대주주 변경 심사 승인안을 통과시켰다. 금융위는 오는 23일...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "기업결합 심사",
+        "naver_link": "https://www.startuptoday.co.kr/news/articleView.html?idxno=816224",
+        "query_provenance": [
+          "기업결합 심사"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "대출 비교하던 핀다, 저축은행 직접 품는다...AI 기반 비대면 영업 '승부...",
+      "url": "https://www.thepublic.kr/news/articleView.html?idxno=322759",
+      "source": "thepublic.kr",
+      "published_at": "2026-10-19T16:44:00+09:00",
+      "raw_snippet": "핀다는 앞서 약 120억원에 지분 전량을 인수하는 주식매매계약(SPA)을 체결했다. 인수 완료 후에는 이사회와 주주총회를 열어 신임 대표를 선임하고, 경북 경주에 있는 본점 이전을 추진할 계획이다. '핀다저축은행' 등 관련...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.thepublic.kr/news/articleView.html?idxno=322759",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "금융당국 대주주 변경 '승인'…핀다저축은행 출범 '초읽기'",
+      "url": "https://www.asiatime.co.kr/article/20261019500238",
+      "source": "asiatime.co.kr",
+      "published_at": "2026-10-19T14:36:00+09:00",
+      "raw_snippet": "핀다는 120억원을 투입해 대원저축은행 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다. 핀다는 인수가 마무리되는 대로 이사회 및 주주총회를 열어 신임 대표를 선임한 뒤, 현재 경북 경주에 있는 본점 이전 작업에...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.asiatime.co.kr/article/20261019500238",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "핀다,핀테크 최초 대원저축은행 인수 초읽기…AI 활용 비대면 영업",
+      "url": "http://www.seouleconews.com/news/articleView.html?idxno=94422",
+      "source": "seouleconews.com",
+      "published_at": "2026-10-19T13:54:00+09:00",
+      "raw_snippet": "핀다는 약 120억원을 투입해 대원저축은행 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다. 금융당국의 최종 의결이후 후속조치도 순차적으로 진행될 것으로 보인다. 핀다는 인수가 마무리되는대로 이사회 및...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "http://www.seouleconews.com/news/articleView.html?idxno=94422",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 핀테크 최초 저축은행 인수 초읽기…비대면 영업에 승부 건다",
+      "url": "https://magazine.hankyung.com/business/article/202610190287b",
+      "source": "magazine.hankyung.com",
+      "published_at": "2026-10-19T13:43:00+09:00",
+      "raw_snippet": "핀다는 약 120억원을 투입해 대원저축은행 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다. 이는 사업 영역을 다각화하며 새로운 수익원을 확보하려는 움직임으로 풀이된다. 핀다의 지난해 말 기준 당기순손실은...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/050/0000112111?sid=101",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 핀테크 최초 저축은행 인수 눈앞…이번주 금융위 최종 승인",
+      "url": "https://www.dnews.co.kr/uhtml/view.jsp?idxno=202610191156031890127",
+      "source": "dnews.co.kr",
+      "published_at": "2026-10-19T13:20:00+09:00",
+      "raw_snippet": "핀다는 약 120억 원을 투입해 대원저축은행 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다. 금융당국의 최종 의결 이후 후속 조치도 순차적으로 진행될 것으로 보인다. 핀다는 인수가 마무리되는 대로 이사회 및...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.dnews.co.kr/uhtml/view.jsp?idxno=202610191156031890127",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "“웬만한 일은 AI가” 직원 50명도 안 되는 은행 나온다…핀다의 ‘도전...",
+      "url": "https://biz.heraldcorp.com/article/10906766?ref=naver",
+      "source": "biz.heraldcorp.com",
+      "published_at": "2026-10-19T13:10:00+09:00",
+      "raw_snippet": "핀다는 약 120억원을 투입해 대원저축은행 지분 100%를 인수하는 주식매매계약(SPA)을 체결하고 금융당국의 최종 승인을 기다리고 있다. 금융위원회는 오는 21일 정례회의에서 대주주 변경 승인안을 심의·의결할 예정이다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/016/0002711257?sid=101",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 대원저축은행 인수 눈앞-핀테크 최초 저축은행 진출 가시화",
+      "url": "https://www.mediafine.co.kr/news/articleView.html?idxno=92999",
+      "source": "mediafine.co.kr",
+      "published_at": "2026-10-19T12:56:00+09:00",
+      "raw_snippet": "대원저축은행 지분 100%를 약 120억원에 인수하는 주식매매계약(SPA)도 체결했다. 인수가 완료되면 이사회와 주주총회를 거쳐 신임 대표를 선임하고, 경북 경주에 있는 본점 이전을 추진할 계획이다. 이미 '핀다저축은행...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.mediafine.co.kr/news/articleView.html?idxno=92999",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 대원저축은행 인수 '9부 능선' 넘었다",
+      "url": "https://www.fntoday.co.kr/news/articleView.html?idxno=395581",
+      "source": "fntoday.co.kr",
+      "published_at": "2026-10-19T09:54:00+09:00",
+      "raw_snippet": "2019년 대출 비교·중개 서비스로 출발한 핀다는 사업 영토를 확장하기 위해 지난 6월부터 저축은행 인수전에 본격 착수했다. 핀다는 약 120억 원을 투입해 대원저축은행 지분 100%를 매입하는 주식매매계약(SPA)을 체결하고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.fntoday.co.kr/news/articleView.html?idxno=395581",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 대원저축은행 인수 눈앞…AI 기반 금융사 도약 추진",
+      "url": "https://www.industrynews.co.kr/news/articleView.html?idxno=87742",
+      "source": "industrynews.co.kr",
+      "published_at": "2026-10-19T09:36:00+09:00",
+      "raw_snippet": "핀다는 지난 6월부터 인수를 추진해 왔으며 약 120억원을 투입해 대원저축은행 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다. 인수가 완료되면 핀다는 이사회와 주주총회를 열어 신임 대표를 선임하고 현재 경북...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.industrynews.co.kr/news/articleView.html?idxno=87742",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[이슈] '대출비교 플랫폼' 핀다, 핀테크 최초로 저축은행 품나",
+      "url": "https://www.startuptoday.co.kr/news/articleView.html?idxno=816224",
+      "source": "startuptoday.co.kr",
+      "published_at": "2026-10-19T09:34:00+09:00",
+      "raw_snippet": "이후 핀다는 약 120억 원을 투입해 대원저축은행 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다. 금융당국의 최종 의결을 앞둔 핀다는 인수가 마무리되는 대로 이사회 및 주주총회를 열어 신임 대표를 선임하고 현재...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.startuptoday.co.kr/news/articleView.html?idxno=816224",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 대원저축은행 품는다…핀테크 첫 저축은행 인수 눈앞",
+      "url": "https://www.pointdaily.co.kr/news/articleView.html?idxno=322695",
+      "source": "pointdaily.co.kr",
+      "published_at": "2026-10-19T09:16:00+09:00",
+      "raw_snippet": "핀다는 지난 6월 대원저축은행 지분 100%를 약 120억원에 인수하는 주식매매계약(SPA)을 체결해 인수 작업에 착수했다. 대출 상품을 비교·중개하는 플랫폼 사업에서 나아가 여신과 수신 기능을 갖춘 금융사를 직접 운영하고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.pointdaily.co.kr/news/articleView.html?idxno=322695",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "새우가 고래를 먹었다...핀다, 핀테크 최초 저축은행 인수 눈앞",
+      "url": "https://www.livebiz.today/news/articleView.html?idxno=205695",
+      "source": "livebiz.today",
+      "published_at": "2026-10-19T09:12:00+09:00",
+      "raw_snippet": "주식매매계약(SPA)을 체결했다. 핀다 측은 인수가 완료되는 대로 이사회 및 주주총회를 열어 신임 대표를 선임한 뒤, 현재 경북 경주에 있는 본점을 이전할 계획이다. 이미 '핀다저축은행(가칭)' 등의 상표권 출원을 마친...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.livebiz.today/news/articleView.html?idxno=205695",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 저축은행 품고 금융사로 도약...대원저축은행 인수 초읽기",
+      "url": "https://www.youthdaily.co.kr/news/article.html?no=228496",
+      "source": "youthdaily.co.kr",
+      "published_at": "2026-10-19T08:34:00+09:00",
+      "raw_snippet": "대원저축은행 지분 100%를 약 120억원에 인수하는 주식매매계약(SPA)도 체결했다. 인수 절차가 마무리되면 경영진 교체와 본점 이전 등 후속 작업에 착수할 계획이다. 핀다는 이사회와 주주총회를 열어 신임 대표를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.youthdaily.co.kr/news/article.html?no=228496",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 핀테크 최초 저축은행 인수 눈앞…21일 금융위 정례회의 상정",
+      "url": "https://biz.sbs.co.kr/article_hub/20000340653?division=NAVER",
+      "source": "biz.sbs.co.kr",
+      "published_at": "2026-10-19T06:22:00+09:00",
+      "raw_snippet": "핀다는 약 120억 원을 투입해 대원저축은행 지분 100%를 인수하는 주식매매계약(SPA)을 체결했습니다. 금융당국의 최종 의결 이후 후속 조치도 순차적으로 진행될 것으로 보입니다. 핀다는 인수가 마무리되는 대로 이사회...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/374/0000538432?sid=101",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 핀테크 최초 저축은행 인수 눈앞…AI 활용 비대면 영업",
+      "url": "https://www.yna.co.kr/view/AKR20261018026100002?input=1195m",
+      "source": "yna.co.kr",
+      "published_at": "2026-10-19T05:59:00+09:00",
+      "raw_snippet": "핀다는 약 120억 원을 투입해 대원저축은행 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다. 금융당국의 최종 의결 이후 후속 조치도 순차적으로 진행될 것으로 보인다. 핀다는 인수가 마무리되는 대로 이사회 및...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/001/0016384339?sid=101",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "대출 비교하던 핀다, 저축은행 직접 품는다...AI 기반 비대면 영업 '승부...",
+      "url": "https://www.thepublic.kr/news/articleView.html?idxno=322759",
+      "source": "thepublic.kr",
+      "published_at": "2026-10-19T16:44:00+09:00",
+      "raw_snippet": "핀다는 앞서 약 120억원에 지분 전량을 인수하는 주식매매계약(SPA)을 체결했다. 인수 완료 후에는 이사회와... 기존 주주인 대아저축은행이 2015년부터 매각을 추진하면서 사실상 영업이 중단된 상태다. 올해 상반기 기준...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://www.thepublic.kr/news/articleView.html?idxno=322759",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "“웬만한 일은 AI가” 직원 50명도 안 되는 은행 나온다…핀다의 ‘도전...",
+      "url": "https://biz.heraldcorp.com/article/10906766?ref=naver",
+      "source": "biz.heraldcorp.com",
+      "published_at": "2026-10-19T13:10:00+09:00",
+      "raw_snippet": "JB금융그룹은 2023년 핀다에 전략적 투자를 단행해 지분 약 15%를 확보한 주요 주주다. 핀다 관계자는 “JB금융그룹은 두 창업자 다음으로 지분을 많이 보유한 주주”라며 “향후 증자를 진행하면 JB금융그룹이 함께 참여할...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://n.news.naver.com/mnews/article/016/0002711257?sid=101",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "대출 비교하던 핀다, 저축은행 직접 품는다...AI 기반 비대면 영업 '승부...",
+      "url": "https://www.thepublic.kr/news/articleView.html?idxno=322759",
+      "source": "thepublic.kr",
+      "published_at": "2026-10-19T16:44:00+09:00",
+      "raw_snippet": "핀다는 앞서 약 120억원에 지분 전량을 인수하는 주식매매계약(SPA)을 체결했다. 인수 완료 후에는 이사회와 주주총회를 열어 신임 대표를 선임하고, 경북 경주에 있는 본점 이전을 추진할 계획이다. '핀다저축은행' 등 관련...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.thepublic.kr/news/articleView.html?idxno=322759",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "금융당국 대주주 변경 '승인'…핀다저축은행 출범 '초읽기'",
+      "url": "https://www.asiatime.co.kr/article/20261019500238",
+      "source": "asiatime.co.kr",
+      "published_at": "2026-10-19T14:36:00+09:00",
+      "raw_snippet": "핀다는 120억원을 투입해 대원저축은행 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다. 핀다는 인수가 마무리되는 대로 이사회 및 주주총회를 열어 신임 대표를 선임한 뒤, 현재 경북 경주에 있는 본점 이전 작업에...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.asiatime.co.kr/article/20261019500238",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "핀다,핀테크 최초 대원저축은행 인수 초읽기…AI 활용 비대면 영업",
+      "url": "http://www.seouleconews.com/news/articleView.html?idxno=94422",
+      "source": "seouleconews.com",
+      "published_at": "2026-10-19T13:54:00+09:00",
+      "raw_snippet": "핀다는 약 120억원을 투입해 대원저축은행 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다. 금융당국의 최종 의결이후 후속조치도 순차적으로 진행될 것으로 보인다. 핀다는 인수가 마무리되는대로 이사회 및...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "http://www.seouleconews.com/news/articleView.html?idxno=94422",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 핀테크 최초 저축은행 인수 초읽기…비대면 영업에 승부 건다",
+      "url": "https://magazine.hankyung.com/business/article/202610190287b",
+      "source": "magazine.hankyung.com",
+      "published_at": "2026-10-19T13:43:00+09:00",
+      "raw_snippet": "핀다는 약 120억원을 투입해 대원저축은행 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다. 이는 사업 영역을 다각화하며 새로운 수익원을 확보하려는 움직임으로 풀이된다. 핀다의 지난해 말 기준 당기순손실은...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/050/0000112111?sid=101",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 핀테크 최초 저축은행 인수 눈앞…이번주 금융위 최종 승인",
+      "url": "https://www.dnews.co.kr/uhtml/view.jsp?idxno=202610191156031890127",
+      "source": "dnews.co.kr",
+      "published_at": "2026-10-19T13:20:00+09:00",
+      "raw_snippet": "핀다는 약 120억 원을 투입해 대원저축은행 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다. 금융당국의 최종 의결 이후 후속 조치도 순차적으로 진행될 것으로 보인다. 핀다는 인수가 마무리되는 대로 이사회 및...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.dnews.co.kr/uhtml/view.jsp?idxno=202610191156031890127",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "“웬만한 일은 AI가” 직원 50명도 안 되는 은행 나온다…핀다의 ‘도전...",
+      "url": "https://biz.heraldcorp.com/article/10906766?ref=naver",
+      "source": "biz.heraldcorp.com",
+      "published_at": "2026-10-19T13:10:00+09:00",
+      "raw_snippet": "핀다는 약 120억원을 투입해 대원저축은행 지분 100%를 인수하는 주식매매계약(SPA)을 체결하고 금융당국의 최종 승인을 기다리고 있다. 금융위원회는 오는 21일 정례회의에서 대주주 변경 승인안을 심의·의결할 예정이다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/016/0002711257?sid=101",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 대원저축은행 인수 눈앞-핀테크 최초 저축은행 진출 가시화",
+      "url": "https://www.mediafine.co.kr/news/articleView.html?idxno=92999",
+      "source": "mediafine.co.kr",
+      "published_at": "2026-10-19T12:56:00+09:00",
+      "raw_snippet": "대원저축은행 지분 100%를 약 120억원에 인수하는 주식매매계약(SPA)도 체결했다. 인수가 완료되면 이사회와 주주총회를 거쳐 신임 대표를 선임하고, 경북 경주에 있는 본점 이전을 추진할 계획이다. 이미 '핀다저축은행...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.mediafine.co.kr/news/articleView.html?idxno=92999",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 대원저축은행 인수 '9부 능선' 넘었다",
+      "url": "https://www.fntoday.co.kr/news/articleView.html?idxno=395581",
+      "source": "fntoday.co.kr",
+      "published_at": "2026-10-19T09:54:00+09:00",
+      "raw_snippet": "2019년 대출 비교·중개 서비스로 출발한 핀다는 사업 영토를 확장하기 위해 지난 6월부터 저축은행 인수전에 본격 착수했다. 핀다는 약 120억 원을 투입해 대원저축은행 지분 100%를 매입하는 주식매매계약(SPA)을 체결하고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.fntoday.co.kr/news/articleView.html?idxno=395581",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 대원저축은행 인수 눈앞…AI 기반 금융사 도약 추진",
+      "url": "https://www.industrynews.co.kr/news/articleView.html?idxno=87742",
+      "source": "industrynews.co.kr",
+      "published_at": "2026-10-19T09:36:00+09:00",
+      "raw_snippet": "핀다는 지난 6월부터 인수를 추진해 왔으며 약 120억원을 투입해 대원저축은행 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다. 인수가 완료되면 핀다는 이사회와 주주총회를 열어 신임 대표를 선임하고 현재 경북...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.industrynews.co.kr/news/articleView.html?idxno=87742",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "[이슈] '대출비교 플랫폼' 핀다, 핀테크 최초로 저축은행 품나",
+      "url": "https://www.startuptoday.co.kr/news/articleView.html?idxno=816224",
+      "source": "startuptoday.co.kr",
+      "published_at": "2026-10-19T09:34:00+09:00",
+      "raw_snippet": "이후 핀다는 약 120억 원을 투입해 대원저축은행 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다. 금융당국의 최종 의결을 앞둔 핀다는 인수가 마무리되는 대로 이사회 및 주주총회를 열어 신임 대표를 선임하고 현재...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.startuptoday.co.kr/news/articleView.html?idxno=816224",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 대원저축은행 품는다…핀테크 첫 저축은행 인수 눈앞",
+      "url": "https://www.pointdaily.co.kr/news/articleView.html?idxno=322695",
+      "source": "pointdaily.co.kr",
+      "published_at": "2026-10-19T09:16:00+09:00",
+      "raw_snippet": "핀다는 지난 6월 대원저축은행 지분 100%를 약 120억원에 인수하는 주식매매계약(SPA)을 체결해 인수 작업에 착수했다. 대출 상품을 비교·중개하는 플랫폼 사업에서 나아가 여신과 수신 기능을 갖춘 금융사를 직접 운영하고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.pointdaily.co.kr/news/articleView.html?idxno=322695",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "새우가 고래를 먹었다...핀다, 핀테크 최초 저축은행 인수 눈앞",
+      "url": "https://www.livebiz.today/news/articleView.html?idxno=205695",
+      "source": "livebiz.today",
+      "published_at": "2026-10-19T09:12:00+09:00",
+      "raw_snippet": "주식매매계약(SPA)을 체결했다. 핀다 측은 인수가 완료되는 대로 이사회 및 주주총회를 열어 신임 대표를 선임한 뒤, 현재 경북 경주에 있는 본점을 이전할 계획이다. 이미 '핀다저축은행(가칭)' 등의 상표권 출원을 마친...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.livebiz.today/news/articleView.html?idxno=205695",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 저축은행 품고 금융사로 도약...대원저축은행 인수 초읽기",
+      "url": "https://www.youthdaily.co.kr/news/article.html?no=228496",
+      "source": "youthdaily.co.kr",
+      "published_at": "2026-10-19T08:34:00+09:00",
+      "raw_snippet": "대원저축은행 지분 100%를 약 120억원에 인수하는 주식매매계약(SPA)도 체결했다. 인수 절차가 마무리되면 경영진 교체와 본점 이전 등 후속 작업에 착수할 계획이다. 핀다는 이사회와 주주총회를 열어 신임 대표를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://www.youthdaily.co.kr/news/article.html?no=228496",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 핀테크 최초 저축은행 인수 눈앞…21일 금융위 정례회의 상정",
+      "url": "https://biz.sbs.co.kr/article_hub/20000340653?division=NAVER",
+      "source": "biz.sbs.co.kr",
+      "published_at": "2026-10-19T06:22:00+09:00",
+      "raw_snippet": "핀다는 약 120억 원을 투입해 대원저축은행 지분 100%를 인수하는 주식매매계약(SPA)을 체결했습니다. 금융당국의 최종 의결 이후 후속 조치도 순차적으로 진행될 것으로 보입니다. 핀다는 인수가 마무리되는 대로 이사회...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/374/0000538432?sid=101",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 핀테크 최초 저축은행 인수 눈앞…AI 활용 비대면 영업",
+      "url": "https://www.yna.co.kr/view/AKR20261018026100002?input=1195m",
+      "source": "yna.co.kr",
+      "published_at": "2026-10-19T05:59:00+09:00",
+      "raw_snippet": "핀다는 약 120억 원을 투입해 대원저축은행 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다. 금융당국의 최종 의결 이후 후속 조치도 순차적으로 진행될 것으로 보인다. 핀다는 인수가 마무리되는 대로 이사회 및...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "SPA 체결 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/001/0016384339?sid=101",
+        "query_provenance": [
+          "SPA 체결 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "대출 비교하던 핀다, 저축은행 직접 품는다...AI 기반 비대면 영업 '승부...",
+      "url": "https://www.thepublic.kr/news/articleView.html?idxno=322759",
+      "source": "thepublic.kr",
+      "published_at": "2026-10-19T16:44:00+09:00",
+      "raw_snippet": "인수 완료 후에는 이사회와 주주총회를 열어 신임 대표를 선임하고, 경북 경주에 있는 본점 이전을 추진할 계획이다. '핀다저축은행' 등 관련 상표권도 출원했다. 사명 변경을 비롯한 주요 사항은 본점 이전 일정에 맞춰...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://www.thepublic.kr/news/articleView.html?idxno=322759",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "금융당국 대주주 변경 '승인'…핀다저축은행 출범 '초읽기'",
+      "url": "https://www.asiatime.co.kr/article/20261019500238",
+      "source": "asiatime.co.kr",
+      "published_at": "2026-10-19T14:36:00+09:00",
+      "raw_snippet": "금융당국이 대주주 변경을 사실상 승인해 대원저축은행 인수 완료를 앞둔 덕이다. 향후 핀다저축은행으로의 출범 이후 비대면 사업을 중심으로 사업을 전개한다는 입장이다. (사진=핀다) 19일 금융권에 따르면...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://www.asiatime.co.kr/article/20261019500238",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 대원저축은행 인수 눈앞-핀테크 최초 저축은행 진출 가시화",
+      "url": "https://www.mediafine.co.kr/news/articleView.html?idxno=92999",
+      "source": "mediafine.co.kr",
+      "published_at": "2026-10-19T12:56:00+09:00",
+      "raw_snippet": "인수가 완료되면 이사회와 주주총회를 거쳐 신임 대표를 선임하고, 경북 경주에 있는 본점 이전을 추진할 계획이다. 이미 '핀다저축은행(가칭)' 등의 상표권을 출원했으며, 본점 이전 일정에 맞춰 사명 변경 등도 발표할...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://www.mediafine.co.kr/news/articleView.html?idxno=92999",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "대출 비교하던 핀다, 저축은행 직접 품는다...AI 기반 비대면 영업 '승부...",
+      "url": "https://www.thepublic.kr/news/articleView.html?idxno=322759",
+      "source": "thepublic.kr",
+      "published_at": "2026-10-19T16:44:00+09:00",
+      "raw_snippet": "기존 주주인 대아저축은행이 2015년부터 매각을 추진하면서 사실상 영업이 중단된 상태다. 올해 상반기 기준 총자산은 31억원이며 총여신은 사실상 없는 수준이다. 더퍼블릭",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 중단",
+        "naver_link": "https://www.thepublic.kr/news/articleView.html?idxno=322759",
+        "query_provenance": [
+          "매각 중단"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "핀다,핀테크 최초 대원저축은행 인수 초읽기…AI 활용 비대면 영업",
+      "url": "http://www.seouleconews.com/news/articleView.html?idxno=94422",
+      "source": "seouleconews.com",
+      "published_at": "2026-10-19T13:54:00+09:00",
+      "raw_snippet": "대원저축은행은 대구·경북·강원을 영업권으로 둔 소형 저축은행으로, 2015년부터 기존 주주인 대아저축은행이 매각을 추진하면서 사실상 영업이 중단됐다. 올해 상반기 기준 총자산 31억원이며, 총여신은 0원 수준이다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 중단",
+        "naver_link": "http://www.seouleconews.com/news/articleView.html?idxno=94422",
+        "query_provenance": [
+          "매각 중단"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 핀테크 최초 저축은행 인수 초읽기…비대면 영업에 승부 건다",
+      "url": "https://magazine.hankyung.com/business/article/202610190287b",
+      "source": "magazine.hankyung.com",
+      "published_at": "2026-10-19T13:43:00+09:00",
+      "raw_snippet": "대원저축은행은 대구·경북·강원을 영업구역으로 둔 소형 저축은행이다. 2015년부터 기존 주주인 대아저축은행이 매각을 추진하며 사실상 영업이 중단된 상태다. 올해 상반기 기준 총자산은 31억원, 총여신은 0원 수준이다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 중단",
+        "naver_link": "https://n.news.naver.com/mnews/article/050/0000112111?sid=101",
+        "query_provenance": [
+          "매각 중단"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 핀테크 최초 저축은행 인수 눈앞…이번주 금융위 최종 승인",
+      "url": "https://www.dnews.co.kr/uhtml/view.jsp?idxno=202610191156031890127",
+      "source": "dnews.co.kr",
+      "published_at": "2026-10-19T13:20:00+09:00",
+      "raw_snippet": "한편 대원저축은행은 대구·경북·강원을 영업권으로 둔 소형 저축은행으로, 2015년부터 기존 주주인 대아저축은행이 매각을 추진하면서 사실상 영업이 중단됐다. 올해 상반기 기준 총자산 31억원이며, 총여신은 0원...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 중단",
+        "naver_link": "https://www.dnews.co.kr/uhtml/view.jsp?idxno=202610191156031890127",
+        "query_provenance": [
+          "매각 중단"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 대원저축은행 인수 눈앞-핀테크 최초 저축은행 진출 가시화",
+      "url": "https://www.mediafine.co.kr/news/articleView.html?idxno=92999",
+      "source": "mediafine.co.kr",
+      "published_at": "2026-10-19T12:56:00+09:00",
+      "raw_snippet": "대구·경북·강원을 영업권으로 둔 소형 저축은행이다. 2015년부터 기존 주주인 대아저축은행이 매각을 추진하면서 사실상 영업이 중단된 상태다. 올해 상반기 기준 총자산은 31억원이며, 총여신은 0원 수준이다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 중단",
+        "naver_link": "https://www.mediafine.co.kr/news/articleView.html?idxno=92999",
+        "query_provenance": [
+          "매각 중단"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 대원저축은행 인수 '9부 능선' 넘었다",
+      "url": "https://www.fntoday.co.kr/news/articleView.html?idxno=395581",
+      "source": "fntoday.co.kr",
+      "published_at": "2026-10-19T09:54:00+09:00",
+      "raw_snippet": "한편, 인수 대상인 대원저축은행은 2015년 대아저축은행이 매각을 추진한 이후 사실상 영업이 중단된 소형 저축은행이다. 올해 상반기 기준 총자산은 31억 원에 불과하며, 총여신은 0원 수준이다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 중단",
+        "naver_link": "https://www.fntoday.co.kr/news/articleView.html?idxno=395581",
+        "query_provenance": [
+          "매각 중단"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 대원저축은행 인수 눈앞…AI 기반 금융사 도약 추진",
+      "url": "https://www.industrynews.co.kr/news/articleView.html?idxno=87742",
+      "source": "industrynews.co.kr",
+      "published_at": "2026-10-19T09:36:00+09:00",
+      "raw_snippet": "대원저축은행은 대구·경북·강원을 영업권으로 둔 소형 저축은행이다. 기존 주주인 대아저축은행이 2015년부터 매각을 추진하면서 사실상 영업이 중단됐다. 올해 상반기 기준 총자산은 31억원이며 총여신은 0원 수준이다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 중단",
+        "naver_link": "https://www.industrynews.co.kr/news/articleView.html?idxno=87742",
+        "query_provenance": [
+          "매각 중단"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 대원저축은행 품는다…핀테크 첫 저축은행 인수 눈앞",
+      "url": "https://www.pointdaily.co.kr/news/articleView.html?idxno=322695",
+      "source": "pointdaily.co.kr",
+      "published_at": "2026-10-19T09:16:00+09:00",
+      "raw_snippet": "기존 주주인 대아저축은행이 지난 2015년부터 매각을 추진했다. 사실상 영업이 중단된 상태다. 올해 상반기 기준 총자산은 31억원, 총여신은 0원 수준이다. 핀다의 인수가 마무리되면 기존 영업 기반을 정비하고 새 사업...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 중단",
+        "naver_link": "https://www.pointdaily.co.kr/news/articleView.html?idxno=322695",
+        "query_provenance": [
+          "매각 중단"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "새우가 고래를 먹었다...핀다, 핀테크 최초 저축은행 인수 눈앞",
+      "url": "https://www.livebiz.today/news/articleView.html?idxno=205695",
+      "source": "livebiz.today",
+      "published_at": "2026-10-19T09:12:00+09:00",
+      "raw_snippet": "대원저축은행은 대구·경북·강원을 영업권으로 둔 소형 저축은행으로, 2015년부터 기존 주주인 대아저축은행이 매각을 추진하면서 사실상 영업이 중단됐다. 올해 상반기 기준 총자산은 31억원에 불과하다. 핀다는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 중단",
+        "naver_link": "https://www.livebiz.today/news/articleView.html?idxno=205695",
+        "query_provenance": [
+          "매각 중단"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 저축은행 품고 금융사로 도약...대원저축은행 인수 초읽기",
+      "url": "https://www.youthdaily.co.kr/news/article.html?no=228496",
+      "source": "youthdaily.co.kr",
+      "published_at": "2026-10-19T08:34:00+09:00",
+      "raw_snippet": "기존 주주인 대아저축은행이 2015년부터 매각을 추진하면서 사실상 영업이 중단된 상태다. 올해 상반기 기준 총자산은 31억원이며 총여신은 0원 수준이다. 이번 인수가 성사되면 핀다는 기존 대출 중개 플랫폼에서 직접...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 중단",
+        "naver_link": "https://www.youthdaily.co.kr/news/article.html?no=228496",
+        "query_provenance": [
+          "매각 중단"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "핀다, 핀테크 최초 저축은행 인수 눈앞…21일 금융위 정례회의 상정",
+      "url": "https://biz.sbs.co.kr/article_hub/20000340653?division=NAVER",
+      "source": "biz.sbs.co.kr",
+      "published_at": "2026-10-19T06:22:00+09:00",
+      "raw_snippet": "한편 대원저축은행은 대구·경북·강원을 영업권으로 둔 소형 저축은행으로, 2015년부터 기존 주주인 대아저축은행이 매각을 추진하면서 사실상 영업이 중단됐습니다. 올해 상반기 기준 총자산 31억원이며, 총여신은 0원...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 중단",
+        "naver_link": "https://n.news.naver.com/mnews/article/374/0000538432?sid=101",
+        "query_provenance": [
+          "매각 중단"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "대출 비교하던 핀다, 저축은행 직접 품는다...AI 기반 비대면 영업 '승부...",
+      "url": "https://www.thepublic.kr/news/articleView.html?idxno=322759",
+      "source": "thepublic.kr",
+      "published_at": "2026-10-19T16:44:00+09:00",
+      "raw_snippet": "핀다는 앞서 약 120억원에 지분 전량을 인수하는 주식매매계약(SPA)을 체결했다. 인수 완료 후에는 이사회와 주주총회를 열어 신임 대표를 선임하고, 경북 경주에 있는 본점 이전을 추진할 계획이다. '핀다저축은행' 등 관련...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://www.thepublic.kr/news/articleView.html?idxno=322759",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "대출 비교하던 핀다, 저축은행 직접 품는다...AI 기반 비대면 영업 '승부...",
+      "url": "https://www.thepublic.kr/news/articleView.html?idxno=322759",
+      "source": "thepublic.kr",
+      "published_at": "2026-10-19T16:44:00+09:00",
+      "raw_snippet": "핀다는 앞서 약 120억원에 지분 전량을 인수하는 주식매매계약(SPA)을 체결했다. 인수 완료 후에는 이사회와... 기존 주주인 대아저축은행이 2015년부터 매각을 추진하면서 사실상 영업이 중단된 상태다. 올해 상반기 기준...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 매각",
+        "naver_link": "https://www.thepublic.kr/news/articleView.html?idxno=322759",
+        "query_provenance": [
+          "지분 전량 매각"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    }
+  ],
+  "prior_events": {
+    "event:deal:대원저축은행|핀다|acquisition": {
+      "facts": [
+        "stage:ongoing"
+      ],
+      "first_seen": "2026-07-21T08:01:35+09:00",
+      "last_seen": "2026-07-21T08:01:35+09:00",
+      "seed_incomplete": true,
+      "seed_url_hashes": [
+        "8c588e2e5abd1ffcfdfc2f114cabecc3885eff332126b4157b7a51643882be49"
+      ],
+      "last_sent": "2026-07-21T08:01:35+09:00",
+      "last_sent_status": "new"
+    }
+  }
+}

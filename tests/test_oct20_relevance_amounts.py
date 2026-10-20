@@ -50,7 +50,23 @@ class October20RelevanceAmountsTest(unittest.TestCase):
             self.assertTrue(is_self_tender_offer(item.title, item.raw_snippet), item.title)
             classified.append(classify_item(item, self.queries))
             self.assertEqual(classified[-1].event_type, 'governance', item.title)
+            self.assertTrue(is_relevant(item, classified[-1]), item.title)
         self.assertEqual(len(cluster_items(classified)), 1)
+
+    def test_named_self_tender_remains_relevant_without_generic_governance_words(self):
+        for title, snippet in [
+            ('네온시큐리티, 7200억원 공개매수…기존 자사주 포함 25% 소각', ''),
+            ('가람 7200억 공개매수, 신청 방법은', '가람의 이번 공개매수는 회사가 자기주식을...'),
+        ]:
+            item = self.classify(title, snippet)
+            self.assertEqual(item.event_type, 'governance')
+            self.assertTrue(is_relevant(item.item, item), title)
+        for title in [
+            '공개매수로 자기주식 취득하면 세금은?',
+            '자사주 공개매수 세금 전략 세미나 개최',
+        ]:
+            item = self.classify(title)
+            self.assertFalse(is_relevant(item.item, item), title)
 
     def test_tender_purpose_handles_reverse_order_but_preserves_other_company(self):
         for title, snippet in [

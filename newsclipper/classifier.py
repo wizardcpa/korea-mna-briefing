@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from newsclipper.event_semantics import (
     has_ambiguous_rejected_bid_and_tender,
+    has_confirmed_regulatory_approval,
+    has_regulatory_subcommittee_passage,
     is_funding_program_cumulative_result,
     is_investment_fund_raising,
     is_investment_recommendation_article,
@@ -9,10 +11,12 @@ from newsclipper.event_semantics import (
     is_unconfirmed_transaction_headline,
     is_owner_stake_tender_offer,
     is_self_tender_offer,
+    self_tender_issuer,
     is_transaction_education_event,
 )
 
 import re
+from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 
 from newsclipper.company_extractor import attach_companies, extract_companies, headline_primary_transaction_clause
@@ -928,7 +932,22 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         sector = sector_hint
         sector_tags = [sector_hint]
     risk_tags = _matched_keywords(text, queries_config.get("risk_keywords", []))
+    subcommittee_passed = (
+        item.origin != "dart"
+        and has_regulatory_subcommittee_passage(current_event_evidence_text(item))
+        and not has_confirmed_regulatory_approval(item.title)
+        and not failure_is_transaction_outcome(item.title)
+    )
+    if subcommittee_passed:
+        stage, stage_tags = REGULATORY_STAGE, ["안건소위 통과"]
     taxonomy = infer_editorial_taxonomy(item, stage)
+    if subcommittee_passed:
+        # A completed intermediate review remains a live acquisition even
+        # when its headline asks whether the buyer will eventually close.
+        taxonomy = replace(
+            taxonomy, event_type=EVENT_MNA, deal_status="regulatory_review",
+            story_role="transaction",
+        )
     if taxonomy.event_type == EVENT_GOVERNANCE and (
         taxonomy.story_role == ROLE_ANALYSIS
         or is_transaction_enforcement_coverage(item.title, item.raw_snippet)
@@ -1031,9 +1050,22 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if classified.item.origin == "system_error":
         return False
+    if (
+        classified.event_type == EVENT_MNA
+        and has_regulatory_subcommittee_passage(current_event_evidence_text(item))
+    ):
+        # The future post-acquisition board appointment in a snippet is not
+        # the current event; do not let personnel-noise rules erase the review.
+        return True
     if classified.event_type == EVENT_GOVERNANCE and is_transaction_enforcement_coverage(title, item.raw_snippet):
         return is_transaction_enforcement_event(title, item.raw_snippet)
-    if classified.event_type == EVENT_GOVERNANCE and is_owner_stake_tender_offer(title, item.raw_snippet):
+    if classified.event_type == EVENT_GOVERNANCE and (
+        is_owner_stake_tender_offer(title, item.raw_snippet)
+        or self_tender_issuer(title, item.raw_snippet)
+    ):
+        # A named issuer buying/cancelling its own shares is a concrete
+        # capital action. After classification moves it out of M&A, generic
+        # governance keywords must not discard the same verified event.
         return True
     if (
         classified.event_type == EVENT_GOVERNANCE

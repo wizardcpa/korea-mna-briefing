@@ -4040,6 +4040,10 @@ def _should_merge_dart_acquisition_withdrawal(
 def _regulatory_event_key(item: ClassifiedItem) -> str | None:
     if item.stage != REGULATORY_STAGE and item.story_role != "regulatory":
         return None
+    if item.item.metadata.get("regulatory_acquisition_subject"):
+        # A shareholder-review milestone belongs to its explicitly bound
+        # buyer/target acquisition, including headlines that only say "품나".
+        return None
 
     normalized_title = _normalize(item.item.title)
     named_asset = _named_regulatory_transaction_asset(item.item.title)

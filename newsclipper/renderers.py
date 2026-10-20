@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 from newsclipper.amounts import (
     KOREAN_WON_AMOUNT_PATTERN,
     format_korean_won_amount,
+    is_bid_offer_amount,
     iter_korean_won_amounts,
     parse_korean_won_amount,
 )
@@ -954,6 +955,7 @@ def _telegram_supplement_stage_facts(label: str) -> set[str]:
         "실사 착수": "status:due-diligence", "거래 일정 연기": "status:process-delayed",
         "무산·철회": "status:failed", "공개매수": "status:tender-offer",
         "기업결합 심사": "status:regulatory-review", "기업결합 승인": "status:regulatory-approved",
+        "안건소위 통과·최종 승인 대기": "status:regulatory-subcommittee-passed",
         "기업결합 불허": "status:regulatory-blocked", "상장예심 신청": "status:ipo-applied",
         "상장예심 승인": "status:ipo-approved", "상장 완료": "status:ipo-listed",
         "증권신고서 제출": "status:ipo-registration-filed",
@@ -1059,6 +1061,7 @@ def _telegram_cluster_lines(
         primary,
         news_extras + filing_extras,
         material_fact_delta,
+        primary_visible_facts=_telegram_primary_card_facts(cluster, primary),
     ) if not suppress_amount else None
     linkable_news_extras = [
         item
@@ -1088,7 +1091,7 @@ def _telegram_cluster_lines(
         covered_facts = _telegram_material_extra_facts(
             material_extra
         ).intersection(material_fact_delta or set()).difference(
-            _telegram_visible_item_facts(primary)
+            _telegram_primary_card_facts(cluster, primary)
         )
         fact_labels = [
             label for label, facts in _telegram_supplement_entries(material_extra)
@@ -1132,6 +1135,10 @@ def _cluster_material_status_label(cluster: IssueCluster) -> str:
     titles = " ".join(item.item.title for item in cluster.items).lower()
     facts = material_event_facts(cluster)
     primary = _cluster_primary_item(cluster)
+    if "status:regulatory-subcommittee-passed" in facts and not facts.intersection({
+        "status:regulatory-approved", "status:regulatory-blocked", "status:completed",
+    }):
+        return "안건소위 통과·최종 승인 대기"
     if (
         primary.deal_status == "rumor"
         or is_tentative_transaction_milestone(primary.item.title)
@@ -1357,6 +1364,8 @@ def _telegram_material_update_extra(
     primary: ClassifiedItem,
     extras: list[ClassifiedItem],
     material_fact_delta: set[str] | None = None,
+    *,
+    primary_visible_facts: set[str] | None = None,
 ) -> ClassifiedItem | None:
     desired_delta = set(material_fact_delta or ())
     if not desired_delta:
@@ -1365,7 +1374,10 @@ def _telegram_material_update_extra(
         item.item.metadata.get("_publication_amount") == "omit"
         for item in [primary, *extras]
     )
-    primary_facts = _telegram_visible_item_facts(primary)
+    primary_facts = (
+        set(primary_visible_facts) if primary_visible_facts is not None
+        else _telegram_visible_item_facts(primary)
+    )
     desired = desired_delta.difference(primary_facts)
     if primary_facts.intersection({"status:contract", "status:completed"}):
         desired.difference_update({
@@ -1374,6 +1386,10 @@ def _telegram_material_update_extra(
         })
     if "status:completed" in primary_facts:
         desired.discard("status:contract")
+    if "status:preferred-bidder" in primary_facts:
+        desired.difference_update({"status:binding-bid", "status:preliminary-bid"})
+    elif "status:binding-bid" in primary_facts:
+        desired.discard("status:preliminary-bid")
     primary_prices = {
         fact for fact in primary_facts if fact.startswith("price:")
     }
@@ -1451,13 +1467,10 @@ def _telegram_delivered_facts(
     cluster: IssueCluster,
     material_fact_delta: set[str] | None = None,
 ) -> set[str]:
-    primary = _cluster_editorial_item(cluster)
+    primary = _cluster_primary_item(cluster)
     desired_delta = set(material_fact_delta or ())
-    presentation = _telegram_cluster_presentation_kwargs(cluster)
-    delivered = _telegram_title_facts(
-        primary, presentation["title_override"] or _telegram_display_title(primary.item.title, source_url=primary.item.url)
-    )
-    delivered.update(_telegram_cluster_visible_summary_facts(cluster, primary))
+    primary_facts = _telegram_primary_card_facts(cluster, primary)
+    delivered = set(primary_facts)
     if funding_amount_review(cluster).get("suppress_amount"):
         # The neutral headline and numbered source links expose no amount.
         return {fact for fact in delivered if not fact.startswith(("amount:", "funding-target:", "price:"))}
@@ -1470,6 +1483,7 @@ def _telegram_delivered_facts(
         primary,
         news_extras + filing_extras,
         material_fact_delta,
+        primary_visible_facts=primary_facts,
     )
     linkable_news_extras = [
         item
@@ -1489,7 +1503,7 @@ def _telegram_delivered_facts(
         delivered.update(_telegram_link_title_facts(material_extra))
         material_extra_delta = _telegram_material_extra_facts(
             material_extra
-        ).intersection(desired_delta).difference(_telegram_visible_item_facts(primary))
+        ).intersection(desired_delta).difference(primary_facts)
         for _label, facts in _telegram_supplement_entries(material_extra):
             if facts.intersection(material_extra_delta):
                 delivered.update(facts)
@@ -1502,6 +1516,21 @@ def _telegram_delivered_facts(
     if any(item.item.metadata.get("_publication_amount") == "omit" for item in cluster.items):
         delivered = {fact for fact in delivered if not fact.startswith(("amount:", "funding-target:", "price:", "deal-field:transaction-value:"))}
     return delivered
+
+
+def _telegram_primary_card_facts(
+    cluster: IssueCluster,
+    primary: ClassifiedItem,
+) -> set[str]:
+    """Use the actual displayed title and cluster-promoted metadata together."""
+    presentation = _telegram_cluster_presentation_kwargs(cluster)
+    facts = _telegram_title_facts(
+        primary,
+        presentation["title_override"]
+        or _telegram_display_title(primary.item.title, source_url=primary.item.url),
+    )
+    facts.update(_telegram_cluster_visible_summary_facts(cluster, primary))
+    return facts
 
 
 def _telegram_cluster_visible_summary_facts(
@@ -1547,6 +1576,7 @@ def _telegram_delivered_event_aliases(
         primary,
         extras,
         material_fact_delta,
+        primary_visible_facts=_telegram_primary_card_facts(cluster, primary),
     )
     if material_extra is not None:
         # Unlike ordinary "기사 N" links, an important-update link exposes a
@@ -1700,6 +1730,7 @@ def _telegram_material_fact_labels(
         "status:due-diligence": "실사 착수",
         "status:process-delayed": "거래 일정 연기",
         "status:regulatory-review": "기업결합 심사",
+        "status:regulatory-subcommittee-passed": "안건소위 통과·최종 승인 대기",
         "status:regulatory-approved": "기업결합 승인",
         "status:regulatory-blocked": "기업결합 불허",
         "status:ipo-applied": "상장예심 신청",
@@ -3811,7 +3842,7 @@ def _transaction_amount(item: ClassifiedItem) -> str:
     patterns = [
         KOREAN_WON_AMOUNT_PATTERN.pattern
         + r"(?:대)?(?=\s*(?:에|을|를|으로|규모|투입|투자|유치|중|가운데|"
-        + r"조달|(?:프리\s*)?시드|시리즈|series|인수(?!전)|매각|거래|평가|"
+        + r"조달|제시|(?:프리\s*)?시드|시리즈|series|인수(?!전)|매각|거래|평가|"
         + r"(?:초대형|대형)?\s*m&a|"
         + r"[^,.!?…]{1,36}(?:인수(?!전)|매각|합병|양수|양도|공개매수)|$))",
         (
@@ -3962,6 +3993,8 @@ def _is_material_transaction_amount(
                 flags=re.IGNORECASE,
             )
         )
+    if amount_span is not None and is_bid_offer_amount(context, *amount_span):
+        return True
     return bool(
         re.search(
             r"인수|매각|합병|거래|양수|양도|경영권|지분|공개매수|"
