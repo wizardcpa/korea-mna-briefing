@@ -37,6 +37,7 @@ from newsclipper.event_semantics import (
     is_tax_reform_policy_title,
 )
 from newsclipper.event_history import (
+    _current_named_executive_departure,
     _has_explicit_transaction_price_revision,
     _capital_market_pending_status_facts,
     _capital_market_status_facts,
@@ -53,6 +54,7 @@ from newsclipper.issues import (
     canonical_company_name,
     entity_identity_context,
     entity_name_variants,
+    event_item_chronology_key,
     funding_amount_review,
     funding_headline_rounds,
     issue_debug,
@@ -2732,6 +2734,15 @@ def _cluster_primary_item(cluster: IssueCluster) -> ClassifiedItem:
         if reviewed:
             return max(reviewed, key=_cluster_item_sort_key)
     primary = _cluster_editorial_item(cluster)
+    if effective_event_type(primary) == EVENT_GOVERNANCE:
+        departures = [(item, _current_named_executive_departure(item)) for item in cluster.items]
+        if all(evidence for _, evidence in departures) and len({evidence[0] for _, evidence in departures}) == 1:
+            terminal_items = [item for item, evidence in departures if evidence[1]]
+            if terminal_items:
+                # Publish the latest explicit personnel outcome itself. An
+                # older withdrawal headline must not hide a later completed
+                # departure, or silently record that unseen completion.
+                primary = max(terminal_items, key=event_item_chronology_key)
     if not is_truncated_title(primary.item.title):
         return primary
     if complete_headline_prefix(primary.item.title, source_url=primary.item.url):

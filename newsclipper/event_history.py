@@ -1140,13 +1140,12 @@ def _receipt_corrected_event_signature(item: ClassifiedItem) -> tuple[str, str] 
     same named departing executive. Self-tender excludes a director's purchase
     and external targets; price, stake and outcome remain material facts.
     """
-    from newsclipper.issues import _personnel_event_key
     from newsclipper.event_semantics import self_tender_issuer
     from newsclipper.company_extractor import governance_succession_evidence
 
-    personnel = _personnel_event_key(item)
-    if ":executive-departure:" in personnel:
-        return "personnel", personnel
+    personnel = _current_named_executive_departure(item)
+    if personnel:
+        return "personnel", personnel[0]
     succession = governance_succession_evidence(item.item.title, item.item.raw_snippet)
     if succession.get("company") and succession.get("recipient"):
         # Never infer the recipient from the company alone. A different named
@@ -1257,6 +1256,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     regulatory_observations: list[
         tuple[tuple[datetime, int, str, int], str]
     ] = []
+    personnel_observations: list[tuple[tuple[datetime, int, str, int], str]] = []
     headline_round_facts: set[str] = set()
     has_current_renewed_contract = False
     event_id = cluster_event_id(items)
@@ -1309,6 +1309,14 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             facts.add("status:shareholder-reaction")
             facts.update(_visible_shareholder_demand_facts(item.title))
             state_observations.append((event_item_chronology_key(classified, index), "shareholder-demand", False))
+            continue
+        departure = _current_named_executive_departure(classified)
+        if departure:
+            # The actor's current departure is the event. A sale described as
+            # its background cannot donate transaction milestones or prices.
+            if departure[1]:
+                personnel_observations.append((event_item_chronology_key(classified, index), departure[1]))
+            state_observations.append((event_item_chronology_key(classified, index), "personnel", False))
             continue
         if item.origin != "dart" and (
             classified.story_role in {"analysis", "service", "roundup", "policy", "reaction"}
@@ -1558,6 +1566,8 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         facts.difference_update({fact for fact in facts if fact.startswith("round:")})
         facts.add("round:" + str(amount_review["round"]))
 
+    if personnel_observations:
+        facts.add("status:executive-departure-" + max(personnel_observations, key=lambda value: value[0])[1])
     latest_state = _latest_material_event_state(state_observations)
     if not latest_state:
         if any(item.stage == "확정 딜/공시" for item in items):
@@ -3218,6 +3228,39 @@ def _is_trusted_alias_event_id(semantic_id: str) -> bool:
     return bool(aliases.intersection(ALIAS_ACTION_OVERRIDES))
 
 
+def _current_named_executive_departure(item: ClassifiedItem) -> tuple[str, str] | None:
+    """Validate the existing company/person key using the current headline only."""
+    if item.event_type != "governance":
+        return None
+    from newsclipper.issues import _personnel_event_key
+
+    key = _personnel_event_key(item)
+    if not re.fullmatch(
+        r"governance:[^:]+:executive-departure:[가-힣]{2,4}", key,
+    ):
+        return None
+    lead = re.split(r"…|⋯|\.{3}", html.unescape(item.item.title), maxsplit=1)[0]
+    action = re.search(r"사임|사퇴|퇴임|해임", lead)
+    if not action or re.search(
+        r"과거|지난해|작년|재작년|당시|\d{4}년|\d+\s*년\s*전|회고|재취임|복귀\s*후|다시|재차", lead,
+    ) or re.search(r"[?？]", lead):
+        return None
+    suffix = lead[action.end():].strip()
+    if re.match(
+        r"(?:(?:을|를)\s*)?(?:가능성|설|전망|검토|요구|압박|촉구|부인|사실\s*무근|"
+        r"하나|할까|할지|인지|할\s*수|할\s*경우|한다면|하지\s*않|안\s*(?:해|한다|했다))", suffix,
+    ):
+        return None
+    terminal = re.match(r"(?:(?:을|를)\s*)?(?P<state>완료|철회|취소|했다|하였다)", suffix)
+    if terminal and not re.match(
+        r"\s*(?:(?:은|는|이|가)\s*)?(?:예정|계획|목표|가능|전망|검토|여부|부인|사실\s*무근|"
+        r"아니|보도\s*(?:를\s*)?부인|하지\s*않|안\s*했)", suffix[terminal.end():],
+    ):
+        state = "withdrawn" if terminal["state"] in {"철회", "취소"} else "completed"
+        return key, state
+    return key, ""
+
+
 def _is_trusted_editorial_event_id(
     cluster: IssueCluster,
     semantic_id: str,
@@ -3261,6 +3304,11 @@ def _is_trusted_editorial_event_id(
         )
     if semantic_id.startswith("governance:"):
         parts = semantic_id.split(":")
+        if len(parts) == 4 and parts[2] == "executive-departure":
+            return bool(cluster.items) and all(
+                (evidence := _current_named_executive_departure(item))
+                and evidence[0] == semantic_id for item in cluster.items
+            )
         if len(parts) == 4 and parts[2] == "shareholder-demand":
             for item in cluster.items:
                 evidence = shareholder_engagement_evidence(item.item.title, item.item.raw_snippet)
