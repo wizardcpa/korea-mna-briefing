@@ -45,9 +45,12 @@ def _modality(clause: str, start: int, end: int) -> str:
             r"그러나|하지만|한편|(?:했|됐)(?:고|으며|지만)", prefix,
         )[-1]
         future = re.search(r"향후|앞으로|추후|장차|내년|내달|다음\s*(?:달|주)", local_prefix)
+        confirmed_past = re.match(
+            r"\s*(?:한|은)\s*(?:것으로|사실이)\s*(?:확인(?:됐|되었)|알려졌)", suffix,
+        ) and not _HISTORICAL.search(local_prefix)
         if future and not re.search(r"오늘|이날|금일|어제|이미|지난\s*\d+\s*일", local_prefix[future.end():]) and not re.match(
             r"\s*(?:했|하였|해(?:서|\s|$)|됐|되었)", suffix,
-        ):
+        ) and not confirmed_past:
             return "prospective"
     if _FAILURE.fullmatch(clause[start:end]) and re.match(
         r"\s*(?:땐|때(?:는|에)?|시(?:에는|엔|에)?(?=\s|[,，]|$)|의\s*가능성)",
