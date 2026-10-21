@@ -18,6 +18,20 @@
       "candidate_source_urls": ["idxno=364878"], "candidate_status": "unchanged"
     },
     {
+      "name": "same-named-publisher-departure-is-not-new-next-day",
+      "title_contains_any": ["김소영"], "card_count": 0,
+      "candidate_source_urls": ["ddaily.co.kr/page/view/2026102011100124767"],
+      "candidate_status": "unchanged",
+      "candidate_required_parties": ["문학동네"]
+    },
+    {
+      "name": "current-preipo-funding-is-not-a-cumulative-amount-conflict",
+      "title_contains_any": ["더휴식"], "card_count": 1,
+      "public_section": "스타트업·IPO",
+      "required_facts": ["amount:krw:650억"],
+      "forbidden_facts": ["amount:krw:1078억"]
+    },
+    {
       "name": "ceragem-one-succession-event",
       "title_contains_any": ["세라젬"], "card_count": 1,
       "match_source_urls": ["chosun.com/economy/industry-company/2026/10/21/WU5OP6U7KJERPHLU524INN7MNU", "finomy.com/news/articleView.html?idxno=264140", "segye.com/newsView/20261020519020", "viva100.com/article/20261020501140"],
