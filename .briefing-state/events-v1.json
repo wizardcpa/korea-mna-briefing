@@ -49696,7 +49696,13 @@
       ],
       "last_sent": "2026-10-20T08:17:19.237455+09:00",
       "last_sent_status": "new",
-      "delivery_disposition": "delivered"
+      "delivery_disposition": "delivered",
+      "reviewed_history_aliases": [
+        "event:governance:오리온:shareholder-demand:fcp"
+      ],
+      "reviewed_comparison_facts": [
+        "condition:shareholder-demand:board-accountability"
+      ]
     },
     "event:alias:롯데손보매각|롯데카드매각|acquisition": {
       "facts": [
@@ -50113,7 +50119,10 @@
       ],
       "last_sent": "2026-10-21T08:28:46.222188+09:00",
       "last_sent_status": "new",
-      "delivery_disposition": "delivered"
+      "delivery_disposition": "delivered",
+      "reviewed_comparison_facts": [
+        "condition:litigation-cleared"
+      ]
     },
     "event:funding:와룡식품:amount:krw:30억": {
       "facts": [
@@ -50459,7 +50468,8 @@
         "status:observed"
       ],
       "observed_facts": [
-        "control:non_control"
+        "control:non_control",
+        "status:observed"
       ],
       "facts_schema_version": 4,
       "first_seen": "2026-10-21T08:28:46.222188+09:00",
@@ -50476,6 +50486,7 @@
         "2e4486990ad39c9a55480f9945540a2d696f8f08dd5efcdc736016ed0fc34199",
         "32e4aefce627e9d1575ba4c70248e2aa617a5b75172f00a1478a1298c43f01b6",
         "3407c950a985280bac69e534222a1dd0fdb255644d2395fe747dd021c9313672",
+        "43cc0595e36d34b80db5a462dca64a3185591bc1bdb70f0f2b8ebafbf355591e",
         "44e55125f3e97a7b70c1c57e90e4a3ec8fbff88cf615a6d76e508ebbab5769be",
         "47c044a7f2880b7d2d2b24473d593f7be1f0205729ec3cd7e9282c66ad6762ee",
         "515a36d52f5812568de3486f7b29523bd9265dd3ec68c644ad232b21277aa906",
@@ -50530,6 +50541,7 @@
         "9ab57765c2f4a1e3ea12212cae4e8c7b116ff500c53b420aa89bc2225fed7ce9",
         "a30ee83c2c9b9dd80fb26da6158f8d82762d82b60a7ab8877f7da6d488be8823",
         "ae5fb54ce26631e931e76f07c1abe08dc83c27980777d261ff6b556a092f11bb",
+        "b25ce685bd58361581695323b316049e7e85e579f72ebf3734d839594e618eb9",
         "b825abf9c7595389bdd6541cfd5cd3fab440b375beacd829d33c3152dd5c9f5d",
         "b859bfa6f40792c788f3c86d15fe280432d1774d0fa34279dea3a7c1f5028a6c",
         "b9eabc5735a1c98e4e5792df0ab61ce30bf7b7e97365378ec04c6e115729a748",
@@ -50544,7 +50556,11 @@
       ],
       "last_sent": "2026-10-21T08:28:46.222188+09:00",
       "last_sent_status": "new",
-      "delivery_disposition": "delivered"
+      "delivery_disposition": "delivered",
+      "reviewed_history_aliases": [
+        "event:article:84776d8bb154cad8f31f2190",
+        "event:governance:세라젬:succession:이환성|이경수"
+      ]
     },
     "event:ownership-transfer:인바이츠벤처스": {
       "facts": [
@@ -50565,28 +50581,6 @@
       "observed_event_aliases": [],
       "observed_fingerprints": [
         "93a9288cf3ef9b907eab81748310338301bf470196040a75df6c164b102bce56"
-      ],
-      "last_sent": "2026-10-21T08:28:46.222188+09:00",
-      "last_sent_status": "new",
-      "delivery_disposition": "delivered"
-    },
-    "event:article:84776d8bb154cad8f31f2190": {
-      "facts": [
-        "status:observed"
-      ],
-      "observed_facts": [
-        "status:observed"
-      ],
-      "facts_schema_version": 4,
-      "first_seen": "2026-10-21T08:28:46.222188+09:00",
-      "last_seen": "2026-10-21T08:28:46.222188+09:00",
-      "observed_url_hashes": [
-        "43cc0595e36d34b80db5a462dca64a3185591bc1bdb70f0f2b8ebafbf355591e"
-      ],
-      "observed_family_keys": [],
-      "observed_event_aliases": [],
-      "observed_fingerprints": [
-        "b25ce685bd58361581695323b316049e7e85e579f72ebf3734d839594e618eb9"
       ],
       "last_sent": "2026-10-21T08:28:46.222188+09:00",
       "last_sent_status": "new",
