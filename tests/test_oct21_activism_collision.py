@@ -32,6 +32,23 @@ def saved_items(urls=None):
 
 
 class Oct21ActivismCollisionTests(unittest.TestCase):
+    def test_denied_letter_is_not_a_current_shareholder_demand(self):
+        snippet = '앞서 가온펀드가 푸른식품에 배당 확대를 요구하는 공개서한을 보냈다는 보도가 나왔다.'
+        for title in (
+            '가온펀드, 푸른식품 공개서한 발송 부인',
+            '가온펀드, 푸른식품 공개서한 발송설 "사실무근"',
+            '가온펀드, 푸른식품 공개서한 발송한 사실 없다',
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(shareholder_engagement_evidence(title, snippet), {})
+                classified = classify_item(NewsItem(
+                    title=title, raw_snippet=snippet,
+                    url='https://example.com/letter-denial', source='example.com',
+                    origin='naver_news', published_at=datetime.fromisoformat('2026-10-20T12:00:00+09:00'),
+                ), load_queries())
+                for cluster in run_daily_preflight([classified]).clusters:
+                    self.assertNotIn(':shareholder-demand:', history_event_id(cluster))
+
     def test_public_takeover_proposal_is_not_a_shareholder_demand(self):
         title = '새봄캐피탈, 푸른기술에 공개서한…주당 5만원 인수 제안'
         snippet = '새봄캐피탈은 푸른기술 이사회에 공개서한으로 인수 제안을 전달하고 협상을 요구했다.'

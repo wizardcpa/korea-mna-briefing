@@ -1161,6 +1161,12 @@ def _shareholder_engagement_evidence(title: str, snippet: str) -> dict:
     headline = LEADING_BRACKET_RE.sub("", clean_html_text(title)).strip()
     if re.match(r"^(?:지난해|작년|과거|당시)\s", headline):
         return {}
+    if re.search(
+        r"공개서한.{0,12}(?:발송|전달|발표).{0,12}"
+        r"(?:부인|사실무근|(?:사실|적)(?:이|은)?\s*없|하지\s*않)",
+        headline,
+    ):
+        return {}
     if re.search(r"(?:인수|공개매수)(?:를)?\s*(?:제안|제의)|인수\s*(?:가격|대금).{0,25}제시", headline) and not re.search(
         r"(?:제안|제의)(?:을|를|의)?\s*(?:철회|거부|중단).{0,12}(?:요구|촉구|하라)", headline,
     ):
