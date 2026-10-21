@@ -241,17 +241,29 @@ def editorial_checks(golden, cards, events, event_facts, delivered_facts, newly_
     """Check independently specified editorial outcomes, including omissions."""
     checks = {}
     normalize = lambda value: "".join(str(value).split()).casefold()
+    def group_matches_card(group, card):
+        title = card.get("title", "")
+        title_match = (
+            any(term in title for term in group.get("title_contains_any", []))
+            and all(term in title for term in group.get("title_contains_all", []))
+        )
+        source_urls = [card.get("url", ""), card.get("representative_url", "")]
+        source_urls.extend(link.get("url", "") for link in card.get("source_links", []))
+        source_match = any(
+            fragment and fragment in url
+            for fragment in group.get("match_source_urls", [])
+            for url in source_urls if url
+        )
+        # A representative can legitimately omit the issuer's name. Its
+        # independently reviewed source URL still identifies the card, while
+        # event-type restrictions apply equally to either matching route.
+        return (title_match or source_match) and (
+            not group.get("match_event_types")
+            or card.get("event_type") in group["match_event_types"]
+        )
     for group in golden.get("groups", []):
         name = group["name"]
-        matches = [
-            c for c in cards
-            if any(term in c["title"] for term in group["title_contains_any"])
-            and all(term in c["title"] for term in group.get("title_contains_all", []))
-            and (
-                not group.get("match_event_types")
-                or c.get("event_type") in group["match_event_types"]
-            )
-        ]
+        matches = [c for c in cards if group_matches_card(group, c)]
         if "card_count" in group:
             checks[name + ":card_count"] = len(matches) == group["card_count"]
         if "max_card_count" in group:

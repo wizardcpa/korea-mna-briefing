@@ -168,7 +168,9 @@ def _location_evidence(text: str, name: str) -> list[tuple[str, str]]:
     foreign_suffix = rf"(?!\s*(?:(?:{places}|국내|해외|현지|말레이시아|태국|필리핀)\s*)?(?:법인|지사|자회사|지점))"
     boundary = foreign_suffix + r"(?=$|[\s,.'\"’”()·]|[은는이가을를의와과](?:\s|$))"
     findings = []
-    for sentence in re.split(r"(?<=[.!?。])\s+|[\r\n]+", html.unescape(text)):
+    # Canonical collection joins independent search observations with " | ".
+    # Treat that separator as a boundary, not as part of a nationality claim.
+    for sentence in re.split(r"(?<=[.!?。])\s+|[|\r\n]+", html.unescape(text)):
         if re.search(r"과거|이전\s*본사|본사.{0,20}(?:이전할|옮길|예정)", sentence):
             continue
         for country, places in _PLACES.items():
@@ -179,6 +181,15 @@ def _location_evidence(text: str, name: str) -> list[tuple[str, str]]:
                 rf"(?<![a-zA-Z0-9가-힣]){target}(?:의)?\s*본사(?:는|가)?\s*:?\s*{location}(?:에|\s|$)",
                 rf"{location}\s*(?:소재|기반)의?\s*(?:기업|회사|법인)?\s*{target}{boundary}",
                 rf"(?<![a-zA-Z0-9가-힣]){target}(?:은|는)\s*{location}\s*(?:기업|회사|법인)(?:이|으로|이다|\s|$)",
+                # An explicit subject modifier ("독일 매수회사가 ...") is
+                # nationality, unlike travel or market prose around a name.
+                # Anchor it at the sentence start so a past/comparison clause
+                # cannot lend its country to the current headline transaction.
+                rf"^[\s'‘\"“]*{location}\s+{target}{foreign_suffix}(?:은|는|이|가)\s",
+                # Headquarters descriptions can include a city and a narrow
+                # industry descriptor before the exact named company.
+                rf"{location}(?:\s+[가-힣A-Za-z]+){{0,2}}에\s*본사를\s*둔\s+"
+                rf"(?:[가-힣A-Za-z0-9()·-]+\s+){{0,12}}[가-힣A-Za-z]*(?:기업|회사)\s+{target}{boundary}",
             ]
             # A factual description such as "문학동네는 한국 최대 단행본
             # 출판사" establishes that exact company's country.  Market rank
@@ -271,6 +282,36 @@ def _operation_party_key(item: NewsItem) -> tuple[tuple[str, str], ...]:
     return tuple(sorted(set(bindings))) if {role for role, _ in bindings} == {"buyer", "target"} else ()
 
 
+def _same_day_country_source(item: NewsItem, row: dict, as_of: date) -> bool:
+    """Bind a filtered observation to the same current buyer/target pair."""
+    if item.published_at is None or not _operation_party_key(item):
+        return False
+    if any(not isinstance(row.get(key), str) for key in (
+        "source_title", "source_url", "source_published_at", "source_snippet",
+    )) or not isinstance(row.get("source_party_roles"), dict):
+        return False
+    try:
+        published = datetime.fromisoformat(row["source_published_at"])
+        if published.date() != item.published_at.date() or not 0 <= (as_of - published.date()).days <= 1:
+            return False
+        source = NewsItem(
+            row["source_title"], row["source_url"], "geography_provenance",
+            published_at=published, raw_snippet=row["source_snippet"],
+            metadata={"transaction_party_roles": row["source_party_roles"]},
+        )
+    except (KeyError, TypeError, ValueError):
+        return False
+    # A role field alone is insufficient: both current parties must occur in
+    # the source headline, and the headline must name their acquisition.
+    bindings = _bindings(source)
+    return bool(
+        _operation_party_key(source) == _operation_party_key(item)
+        and all(_mentioned(name, source.title) for role, name in bindings if role in {"buyer", "target"})
+        and re.search(r"인수|매각|양수도|합병", source.title)
+        and not re.search(r"과거|지난해|작년|당시|사례|비교|20\d{2}년", source.title)
+    )
+
+
 def _shared_target_operation_rows(item: NewsItem, sources: list[dict], as_of: date) -> list[dict]:
     """Recheck same-day, same-party operation quotations without country inference."""
     parties = _operation_party_key(item)
@@ -360,6 +401,8 @@ def validated_geography_parties(item: NewsItem) -> list[dict[str, Any]]:
                     continue
                 if method == "shared_article_snippet" and quote not in html.unescape(str(row.get("source_snippet", ""))):
                     continue
+                if row.get("source_scope") == "same_day_transaction" and not _same_day_country_source(item, row, as_of):
+                    continue
             else:
                 if canonical_article_url_key(row["source_url"]) != canonical_article_url_key(item.url):
                     continue
@@ -400,6 +443,8 @@ def _shared_article_rows(item: NewsItem, sources: list[dict], as_of: date) -> li
             if not isinstance(quote, str) or not _is_public_article_url(str(source.get("source_url", ""))):
                 continue
             if (source.get("country"), quote) not in _location_evidence(quote, name):
+                continue
+            if source.get("source_scope") == "same_day_transaction" and not _same_day_country_source(item, source, as_of):
                 continue
             # Never convert a brand's operator into an alias for its brand,
             # nor a parent's country into a subsidiary's country.
@@ -523,6 +568,20 @@ def enrich_unknown_geographies(
         source = classified.item
         if source.published_at is None or not _operation_party_key(source):
             continue
+        # A newsworthiness filter must not discard a literal country fact
+        # about the same current transaction. Preserve the original document
+        # and require the dated buyer/target binding again at consumption.
+        for proof in _article_rows(source, source.raw_snippet, "article_snippet", day):
+            if re.search(r"과거|지난해|작년|당시|사례|비교|20\d{2}년", proof["evidence_text"]):
+                continue
+            row = dict(
+                proof, source_scope="same_day_transaction",
+                source_title=source.title, source_snippet=source.raw_snippet,
+                source_published_at=source.published_at.isoformat(),
+                source_party_roles=deepcopy(source.metadata["transaction_party_roles"]),
+            )
+            if _same_day_country_source(source, row, day):
+                shared_sources.append(row)
         for proof in _literal_korean_target_operations(source):
             if proof["verification_method"] == "literal_target_operating_area":
                 operation_sources.append(dict(

@@ -21,9 +21,11 @@ from newsclipper.amounts import (
 from newsclipper.dart_details import is_dart_schema_label_value
 from newsclipper.dedupe import canonical_article_url_key
 from newsclipper.company_extractor import (
+    clean_company_candidate,
     editorial_transaction_subject,
     explicit_ipo_roundup_title_issuers,
     headline_primary_transaction_clause,
+    is_plausible_transaction_entity,
     shareholder_engagement_evidence,
 )
 from newsclipper.entity_identity import legacy_acronym_event_ids
@@ -1477,6 +1479,16 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             control_conditions = _explicit_control_condition_facts(
                 classified.control_effect, transaction_evidence_text,
             )
+            if item.origin != "dart" and classified.control_effect == "control_transfer":
+                # '경영권 인수 우선협상대상자' describes the known deal,
+                # not a newly announced change to its control conditions.
+                # A headline or a directly asserted current change in the
+                # body can still establish that separate material fact.
+                control_conditions = _explicit_control_condition_facts(
+                    classified.control_effect, headline_text,
+                )
+                if _has_current_control_condition_change(transaction_evidence_source):
+                    control_conditions.add("condition:control-transfer")
             # Governance coverage can receive a default non-control label
             # without asserting a deal term. A corrected succession identity
             # must not turn that hidden label into next day's material update.
@@ -4036,6 +4048,19 @@ def _dart_structured_material_facts(classified: ClassifiedItem) -> set[str]:
     return facts
 
 
+def _has_current_control_condition_change(text: str) -> bool:
+    for clause in re.split(r"(?<=[.!?])\s+|[。|]", text):
+        for match in re.finditer(
+            r"경영권\s*(?:인수|이전)(?:하는)?\s*(?:조건|방식|구조)(?:을|으로|이)?\s*"
+            r"(?:(?:새로|새롭게)\s*)?(?:변경했|전환했|바꿨|확정했|확정됐)|"
+            r"비경영권.{0,16}(?:경영권\s*(?:인수|이전)|경영권)(?:으로|\s*거래로|\s*인수로)?\s*"
+            r"(?:변경했|전환했|바꿨|확정했|확정됐)", clause,
+        ):
+            if transaction_claim_context(clause, match.start(), match.end()) == "current":
+                return True
+    return False
+
+
 def _explicit_control_condition_facts(
     control_effect: str,
     normalized_text: str,
@@ -5107,7 +5132,26 @@ def _leading_counterparty(title: str, ownership_subject: str) -> str:
         # A parent announcing its subsidiary sale (or answering a rumor) is
         # the seller. Naming it again does not establish a newly joined buyer.
         return ""
-    party = _normalize_material_text(match.group("party"))
+    raw_party = match.group("party").strip()
+    # A family/industry grouping is not a named bidder. Keep the individual
+    # companies elsewhere in the article, never this collective label.
+    if re.search(r"^범\s*[가-힣]{2,12}가(?:\s|$)|(?:기업|업체|계열사|그룹)들$|오너\s*일가$", raw_party):
+        return ""
+    owner_qualified = re.fullmatch(
+        r"[가-힣]{2,4}(?:\s*(?:회장|사장|대표))?의\s+(?P<company>[가-힣A-Za-z0-9&.]{2,30})",
+        raw_party,
+    )
+    if owner_qualified:
+        raw_party = owner_qualified["company"]
+    # Preserve spaces until entity validation: deleting them first turns
+    # '대상기업 매각 속도전' and '대상기업 새 주인' into plausible-looking names.
+    candidate = re.sub(r"^(?:기로에\s*선|갈림길에\s*선|시험대에\s*선)\s*", "", raw_party)
+    candidate = re.sub(r"\s*(?:경영권|지분|주식)?\s*(?:인수전|인수|매각|합병|공개매수)$", "", candidate)
+    candidate = re.sub(r"\s*(?:대표이사|회장|대표|사장|의장)$", "", candidate)
+    candidate = clean_company_candidate(candidate)
+    if not candidate or not is_plausible_transaction_entity(candidate, title=title):
+        return ""
+    party = _normalize_material_text(candidate)
     # A descriptive headline lead naming the target is not a new bidder:
     # '50년 주방가구 에넥스', '태광 빠진 넥스플렉스', etc.
     if party.endswith(_normalize_material_text(ownership_subject)):

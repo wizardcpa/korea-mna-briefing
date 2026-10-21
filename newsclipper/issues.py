@@ -1285,6 +1285,7 @@ def _reconcile_governance_successions(items: Sequence[ClassifiedItem]) -> None:
     anchors: dict[tuple[str, str], list[dict]] = {}
     for item in items:
         item.item.metadata.pop("canonical_succession", None)
+        item.item.metadata.pop("succession_identity_ambiguous", None)
         evidence = item.item.metadata.get("governance_succession_evidence")
         if isinstance(evidence, dict) and evidence.get("recipient"):
             key = (_canonical_company_name(str(evidence["company"])), str(evidence["method"]))
@@ -1306,6 +1307,10 @@ def _reconcile_governance_successions(items: Sequence[ClassifiedItem]) -> None:
             compatible = [a for a in compatible if a["recipient"] == evidence["recipient"]]
         recipients = {str(a["recipient"]) for a in compatible}
         donors = {str(a["donor"]) for a in compatible if a.get("donor")}
+        if (not evidence.get("recipient") and len(recipients) > 1) or (
+            not evidence.get("donor") and len(donors) > 1
+        ):
+            item.item.metadata["succession_identity_ambiguous"] = True
         if len(recipients) == 1 and len(donors) <= 1 and (not evidence.get("recipient") or not evidence.get("donor")):
             item.item.metadata["canonical_succession"] = {
                 **evidence, "recipient": next(iter(recipients)),
@@ -2253,6 +2258,8 @@ def transaction_scope_conflict(left: ClassifiedItem, right: ClassifiedItem) -> b
         return True
     succession_left, succession_right = _succession_evidence(left), _succession_evidence(right)
     if succession_left and succession_right:
+        if any(item.item.metadata.get("succession_identity_ambiguous") for item in (left, right)):
+            return True
         if _canonical_company_name(str(succession_left["company"])) != _canonical_company_name(str(succession_right["company"])):
             return True
         for role in ("donor", "recipient"):
@@ -6822,6 +6829,13 @@ def _funding_investor_context(company: str, title: str) -> bool:
 
 
 def _canonical_entities(item: ClassifiedItem, normalized: str) -> list[str]:
+    succession = _succession_evidence(item)
+    if succession.get("company"):
+        # The donor/recipient are typed people, not additional companies.
+        # Searching the global registry through the full succession prose
+        # would re-introduce people learned from another article's headline.
+        company = _canonical_company_name(str(succession["company"]))
+        return [company] if company else []
     found: list[str] = []
     seen: set[str] = set()
     normalized_title = _normalize(item.item.title)

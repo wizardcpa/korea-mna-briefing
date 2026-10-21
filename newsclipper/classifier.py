@@ -23,6 +23,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from newsclipper.company_extractor import (
     attach_companies, extract_companies, headline_primary_transaction_clause,
+    headline_primary_transaction_target, is_plausible_transaction_entity,
     headline_personnel_change_subject,
 )
 from newsclipper.dart_reports import (
@@ -1139,6 +1140,7 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         or _is_named_acquisition_preparation_headline(title)
         or is_named_business_transfer_transaction(title)
         or is_active_named_sale_process(item)
+        or _has_named_preferred_negotiation_progress(title)
     ):
         # These are narrow, title-led transaction milestones. Search snippets
         # can contain market commentary or historical context, but must not
@@ -1449,6 +1451,12 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     # wins and proceeds through the failed-deal branch below.
     if _has_current_preferred_bidder_milestone(title, snippet):
         return "진행 중 딜/매각설", ["우선협상대상자 선정"]
+
+    if _has_named_preferred_negotiation_progress(title):
+        # A named target/bidder can be negotiating without this article
+        # announcing a new selection. Do not borrow another deal's delay
+        # from a second headline clause or the search snippet.
+        return "진행 중 딜/매각설", ["우선협상 진행"]
 
     if is_current_transaction_restart(title):
         return "진행 중 딜/매각설", ["거래 재추진"]
@@ -2543,6 +2551,23 @@ def _has_failed_deal_signal(text: str) -> bool:
     if "실패" in failure_text and not any(term in failure_text for term in FAILED_DEAL_TERMS if term != "실패"):
         return failure_is_transaction_outcome(failure_text)
     return any(term in failure_text for term in FAILED_DEAL_TERMS)
+
+
+def _has_named_preferred_negotiation_progress(title: str) -> bool:
+    headline = headline_primary_transaction_clause(title)
+    match = re.fullmatch(
+        r"(?P<target>[가-힣A-Za-z0-9&.]{2,30})(?:은|는)\s+"
+        r"(?P<bidder>[가-힣A-Za-z0-9&.]{2,30})\s+"
+        r"우선\s*협상\s*(?:속도|진행|본격화)(?:를?\s*(?:낸다|높인다))?",
+        headline.strip(),
+    )
+    if not match or headline_primary_transaction_target(headline) != match["target"]:
+        return False
+    generic = {"회사", "기업", "업체", "사용자", "구직자", "취업자", "노조", "노사", "근로자", "협상", "정부"}
+    return all(
+        name not in generic and is_plausible_transaction_entity(name, title=headline)
+        for name in (match["target"], match["bidder"])
+    )
 
 
 def _has_current_preferred_bidder_milestone(title: str, snippet: str = "") -> bool:
@@ -5684,6 +5709,8 @@ def _has_event_level_transaction_signal(title: str, text: str) -> bool:
         return True
     if _is_comprehensive_ip_business_acquisition(title, text):
         return True
+    if _is_named_corporate_acquisition_headline(title):
+        return True
     if is_named_business_transfer_transaction(title):
         return True
     if _is_active_sale_deadline_headline(title):
@@ -5755,6 +5782,20 @@ def _has_event_level_transaction_signal(title: str, text: str) -> bool:
         return True
     headline_terms = ["인수", "매각", "합병", "공개매수", "경영권", "지분", "입찰", "실사", "우선협상", "m&a"]
     return any(term in lowered_title for term in headline_terms) and _has_strong_transaction_signal(text)
+
+
+def _is_named_corporate_acquisition_headline(title: str) -> bool:
+    """A named corporate object remains a deal without the suffix '추진'."""
+    match = re.fullmatch(
+        r"(?P<buyer>[가-힣A-Za-z0-9&.]{2,30})\s*[,，]\s*"
+        r"[^,，.!?…]{0,60}(?:개발사|제조사|운용사|기업|업체|회사)\s+"
+        r"(?P<target>[가-힣A-Za-z0-9&.]{2,30})\s+인수",
+        title.strip(),
+    )
+    if not match or re.search(r"과거|지난해|작년|회고|기념|사례|당시|인수했던", title):
+        return False
+    return all(is_plausible_transaction_entity(name, title=title)
+               for name in (match["buyer"], match["target"]))
 
 
 def _is_active_sale_deadline_headline(title: str) -> bool:

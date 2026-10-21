@@ -35,6 +35,20 @@ def _clauses(text: str) -> list[str]:
 def _modality(clause: str, start: int, end: int) -> str:
     """Inspect the assertion locally, retaining a later current contrast."""
     prefix, suffix = clause[:start], clause[end:end + 60]
+    if _CONTRACT.fullmatch(clause[start:end]):
+        # Search snippets can end at '향후 ... 계약을 체결하고...' before
+        # the eventual '예정이다'. Keep that local forward time modifier;
+        # an earlier planning clause or an explicit past signing does not
+        # make a separate current contract prospective.
+        local_prefix = re.split(
+            r"[,，;…⋯]|(?:한|수립|검토|논의|확정)\s*(?:후|뒤)|"
+            r"그러나|하지만|한편|(?:했|됐)(?:고|으며|지만)", prefix,
+        )[-1]
+        future = re.search(r"향후|앞으로|추후|장차|내년|내달|다음\s*(?:달|주)", local_prefix)
+        if future and not re.search(r"오늘|이날|금일|어제|이미|지난\s*\d+\s*일", local_prefix[future.end():]) and not re.match(
+            r"\s*(?:했|하였|해(?:서|\s|$)|됐|되었)", suffix,
+        ):
+            return "prospective"
     if _FAILURE.fullmatch(clause[start:end]) and re.match(
         r"\s*(?:땐|때(?:는|에)?|시(?:에는|엔|에)?(?=\s|[,，]|$)|의\s*가능성)",
         suffix,

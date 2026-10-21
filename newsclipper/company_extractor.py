@@ -744,16 +744,34 @@ def personal_stake_transaction_parties(title: str, snippet: str = "") -> tuple[s
 
 
 def qualified_acquisition_parties(title: str) -> tuple[str, str] | None:
-    """Skip a founder descriptor and conditional modifier around a named deal."""
+    """Bind named parties across an explicit target-company descriptor."""
+    cleaned_title = LEADING_BRACKET_RE.sub("", clean_html_text(title))
     match = re.match(
         rf"^(?P<buyer>{COMPANY_CORE})\s*[,，]\s*"
         r"(?:[가-힣A-Za-z]+\s+){1,3}(?:설립|창업한|세운)\s+"
         rf"(?P<target>{COMPANY_CORE})(?:와|과)(?:\s+조건부)?\s+인수\s*계약",
-        LEADING_BRACKET_RE.sub("", clean_html_text(title)), flags=re.IGNORECASE,
+        cleaned_title, flags=re.IGNORECASE,
     )
+    if not match:
+        match = re.match(
+            rf"^(?P<buyer>{COMPANY_CORE})\s*[,，]\s*"
+            r"(?:[가-힣A-Za-z0-9·/-]+\s+){0,4}(?:개발사|제조사)\s+"
+            rf"[‘'\"“]?(?P<target>{COMPANY_CORE})[’'\"”]?\s+인수(?=$|\s|[.…⋯,，])",
+            cleaned_title, flags=re.IGNORECASE,
+        )
+    if not match:
+        match = re.match(
+            rf"^(?P<buyer>{COMPANY_CORE})\s*[,，]\s*"
+            r"\d[\d,.]*\s*(?:조|억|만)(?:\s*\d[\d,.]*\s*(?:억|만))?\s*"
+            r"(?:원|달러|유로|파운드)에\s+"
+            rf"[‘'\"“]?(?P<target>{COMPANY_CORE})[’'\"”]?\s+인수(?=$|\s|[.…⋯,，])",
+            cleaned_title, flags=re.IGNORECASE,
+        )
     if not match:
         return None
     buyer, target = (clean_company_candidate(match.group(key)) for key in ("buyer", "target"))
+    if target.endswith(("공장", "사업부", "사업부문")):
+        return None
     return (buyer, target) if buyer and target and buyer != target else None
 
 
@@ -1275,15 +1293,21 @@ def _governance_succession_evidence(
     clean_title = LEADING_BRACKET_RE.sub("", title)
     candidates: set[str] = set()
     patterns = (
+        rf"(?P<company>{COMPANY_CORE}?)(?:은|는|이|가)\s+[‘'\"“]?(?:비혈연\s*)?승계",
         rf"(?P<company>{COMPANY_CORE}?)\s+(?:창업주|후계자|경영권\s*승계)",
         rf"(?P<company>{COMPANY_CORE}?)\s+[가-힣]{{2,4}}\s+(?:회장|사장|대표)",
-        rf"(?P<company>{COMPANY_CORE}?)\s+[가-힣]{{2,4}}\s+(?:파격\s*)?승계",
+        rf"(?P<company>{COMPANY_CORE}?)\s+(?P<person>[가-힣]{{2,4}})\s+(?:파격\s*)?승계",
         rf"[가-힣]{{2,4}}\s+(?P<company>{COMPANY_CORE}?)\s+(?:창업주|회장|사장)",
         rf"(?:^|…|⋯|\.{2,}|[”\"])\s*(?P<company>{COMPANY_CORE})\s*[,，]",
         rf"(?P<company>{COMPANY_CORE})\s+회장의\s+[^.!?]{{0,12}}승계",
     )
     for pattern in patterns:
         for match in re.finditer(pattern, clean_title):
+            person = match.groupdict().get("person")
+            if person and not re.search(
+                rf"(?<![가-힣]){re.escape(person)}\s*(?:\(\d+\))?\s*(?:회장|대표|창업주|사장)", text,
+            ):
+                continue
             name = clean_company_candidate(match["company"])
             if name:
                 candidates.add(name)
@@ -1310,6 +1334,7 @@ def _governance_succession_evidence(
         or re.search(rf"(?:기업|회사)\s+{re.escape(name)}(?=\W|의|은|는|$)", snippet)
         or re.search(rf"{re.escape(name)}\s+(?:창업주|후계자|경영권\s*승계|회장의)", clean_title)
         or re.search(rf"(?:^|…|⋯|\.{2,}|[”\"])\s*{re.escape(name)}\s*[,，]", clean_title)
+        or re.search(rf"{re.escape(name)}(?:은|는|이|가)\s+[‘'\"“]?(?:비혈연\s*)?승계", clean_title)
     }
     hinted = bool(company_hint and re.search(
         rf"(?<![가-힣A-Za-z0-9]){re.escape(company_hint)}(?=$|[^가-힣A-Za-z0-9]|[은는이가의])", text,
@@ -1328,19 +1353,21 @@ def _governance_succession_evidence(
     company_re = re.escape(company)
     for pattern in (
         rf"{company_re}\s+(?P<person>[가-힣]{{2,4}})\s*(?:\(\d+\))?\s*(?:회장|창업주)",
-        rf"(?P<person>[가-힣]{{2,4}})\s+{company_re}\s+(?:회장|창업주)",
+        # A free preceding token also matched verbs in '택한 Company 창업주'.
+        # In the reversed name/company order require a clause opening.
+        rf"(?:^|[.!?…⋯,，]\s*)(?P<person>[가-힣]{{2,4}})\s+{company_re}\s+(?:회장|창업주)",
         rf"{company_re}(?:의)?\s+창업주\s+(?P<person>[가-힣]{{2,4}})",
     ):
-        donors.update(m["person"] for m in re.finditer(pattern, text))
+        donors.update(m["person"] for part in (title, snippet) for m in re.finditer(pattern, part))
     recipient_text = title + " " + " ".join(
         clause for clause in re.split(r"(?<=[.!?])\s+|\|", snippet)
         if not re.search(r"지난해|작년|과거|당시|다른\s*사례", clause)
         and re.search(rf"(?<![가-힣A-Za-z0-9]){company_re}(?=$|[^가-힣A-Za-z0-9]|[은는이가의])", clause)
     )
     for pattern in (
-        r"(?P<person>[가-힣]{2,4})\s*대표(?:이사)?(?:에게|에)\s+(?:지분|주식|경영권|승계)",
-        r"(?P<person>[가-힣]{2,4})\s*대표(?:이사)?(?:가|를)?\s+(?:(?:성인\s*)?양자|입양|승계)",
-        r"(?:전문경영인|후계자)\s+(?P<person>[가-힣]{2,4})\s*대표",
+        r"(?P<person>[가-힣]{2,4})\s*(?:\(\d+\))?\s*대표(?:이사)?(?:에게|에)\s+(?:지분|주식|경영권|승계)",
+        r"(?P<person>[가-힣]{2,4})\s*(?:\(\d+\))?\s*대표(?:이사)?(?:가|를)?\s+(?:(?:성인\s*)?양자|아들로\s*입양|입양|승계)",
+        r"(?:전문경영인(?:인)?|후계자)\s+(?P<person>[가-힣]{2,4})\s*(?:\(\d+\))?\s*대표",
     ):
         recipients.update(m["person"] for m in re.finditer(pattern, recipient_text))
     recipients.difference_update({company, "전문경영인", "차세대"})
@@ -1409,7 +1436,7 @@ def is_plausible_transaction_entity(
     if re.fullmatch(
         r"(?:사임|사퇴|퇴임|취임|유임|해임|현금|전액|전량|지분|주식|"
         r"기술이전|전략|공유|거쳐|확정하고|현재까지|토대로|따라|만나|외에|"
-        r"보험|전통보험|잔여지분)",
+        r"보험|전통보험|잔여지분|역합병|흡수합병|인적분할|물적분할)",
         cleaned,
     ):
         return False
@@ -1783,6 +1810,29 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
             "provenance": {value: ["explicit_shareholder_demand"] for value in companies},
             "candidates_by_source": {"title": companies, "structured": [], "snippet": []},
         }
+
+    succession = item.metadata.get("canonical_succession") or item.metadata.get("governance_succession_evidence")
+    if isinstance(succession, dict) and succession.get("company"):
+        # Reconciliation may have resolved an anonymous headline from an
+        # explicit same-article issuer clause. Re-parsing a shortened headline
+        # must not replace that typed issuer with a modifier such as '파격'.
+        bound = governance_succession_evidence(
+            item.title, item.raw_snippet, company_hint=str(succession["company"]),
+        )
+        if bound:
+            companies = [bound["company"]]
+            in_title = bool(re.search(
+                rf"(?<![가-힣A-Za-z0-9]){re.escape(bound['company'])}(?=$|[^가-힣A-Za-z0-9]|[은는이가의])",
+                item.title,
+            ))
+            return {
+                "companies": companies,
+                "provenance": {bound["company"]: ["explicit_succession_issuer"]},
+                "candidates_by_source": {
+                    "title": companies if in_title else [], "structured": [],
+                    "snippet": [] if in_title else companies,
+                },
+            }
 
     dart_candidates: list[str] = []
     if item.origin == "dart":
