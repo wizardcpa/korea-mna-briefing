@@ -25,6 +25,7 @@ from newsclipper.company_extractor import (
     editorial_transaction_subject,
     explicit_ipo_roundup_title_issuers,
     headline_primary_transaction_clause,
+    headline_primary_transaction_target,
     is_plausible_transaction_entity,
     shareholder_engagement_evidence,
 )
@@ -144,11 +145,12 @@ TRUSTED_DEAL_ACTIONS = {
 }
 MNA_PROCESS_PHASE_RANK = {
     "status:preliminary-bid": 1,
-    "status:due-diligence": 2,
-    "status:binding-bid": 3,
-    "status:preferred-bidder": 4,
-    "status:contract": 5,
-    "status:completed": 6,
+    "status:preliminary-bid-closed": 2,
+    "status:due-diligence": 3,
+    "status:binding-bid": 4,
+    "status:preferred-bidder": 5,
+    "status:contract": 6,
+    "status:completed": 7,
 }
 
 # Event identity became stricter after the 2026-07-22 delivery.  These aliases
@@ -1327,6 +1329,11 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             transaction_evidence_source
         )
         headline_status_facts = _status_facts(headline_text, source_text=item.title)
+        if _has_closed_preliminary_bid(item.title, published_at=item.published_at):
+            # A scheduled bid and receipt of actual bids are different
+            # milestones. Only the current, visible headline can establish
+            # the latter; a historical bid in the snippet cannot.
+            headline_status_facts.add("status:preliminary-bid-closed")
         if "status:regulatory-approved" in headline_status_facts:
             regulatory_observations.append(
                 (event_item_chronology_key(classified, index), "approved")
@@ -1959,6 +1966,7 @@ def _reconcile_current_event_facts(
         "status:preferred-bidder",
         "status:binding-bid",
         "status:preliminary-bid",
+        "status:preliminary-bid-closed",
         "status:due-diligence",
     }
     if "status:public-sale-preparation" in reconciled:
@@ -3604,6 +3612,35 @@ def _earliest_timestamp_value(values: list[str]) -> str:
 
 def _latest_timestamp_value(values: list[str]) -> str:
     return max(values, key=lambda value: _parse_ledger_timestamp(value))
+
+
+def _has_closed_preliminary_bid(title: str, *, published_at: datetime | None = None) -> bool:
+    """Recognize an asserted close of bidding for a named current deal."""
+
+    headline = headline_primary_transaction_clause(str(title or ""))
+    if not headline_primary_transaction_target(headline):
+        return False
+    # Retrospectives and schedules do not establish a new completed bidding
+    # step. A date without an affirmative verb can itself be a deadline.
+    if re.search(r"지난해|작년|재작년|과거|당시|\d+\s*년\s*전|회고|회상|사례|기념", headline):
+        return False
+    years = [int(value) for value in re.findall(r"(?<!\d)(20\d{2})\s*년", headline)]
+    if years and (published_at is None or any(year < published_at.year for year in years)):
+        return False
+    for match in re.finditer(r"예비\s*입찰\s*(?:접수\s*)?(?:을|이|은|는|가)?\s*(?:마감|종료)", headline):
+        prefix = headline[:match.start()]
+        suffix = headline[match.end():]
+        if re.search(r"내일|다음\s*(?:주|달)|내주|내달|오는|향후|앞으로|추후", prefix):
+            continue
+        if re.match(r"\s*(?:[\"'‘’“”])?\s*(?:예정|계획|추진|가능|전망|목표|임박|앞두|앞둔|직전|여부|할|후|전|까지|취소|철회|연기|실패|못|않|아니|안\s|하지|되지|된\s*것은|한\s*것은)", suffix):
+            continue
+        if re.search(r"[?？]|사실무근|마감.{0,12}(?:부인|취소|철회|연기|불발)", headline):
+            continue
+        if re.search(r"\d{1,2}\s*(?:일|월)\s*$", prefix) and not re.match(r"\s*(?:했다|됐다|하였다|되었다|완료)", suffix):
+            continue
+        if re.match(r"\s*(?:$|[,，…⋯]|\.{2,}|·{2,}|했다|됐다|하였다|되었다|완료)", suffix):
+            return True
+    return False
 
 
 def _status_facts(text: str, *, source_text: str | None = None) -> set[str]:

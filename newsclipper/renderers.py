@@ -1389,14 +1389,16 @@ def _telegram_material_update_extra(
     if primary_facts.intersection({"status:contract", "status:completed"}):
         desired.difference_update({
             "status:preferred-bidder", "status:binding-bid",
-            "status:preliminary-bid", "status:due-diligence",
+            "status:preliminary-bid", "status:preliminary-bid-closed", "status:due-diligence",
         })
     if "status:completed" in primary_facts:
         desired.discard("status:contract")
     if "status:preferred-bidder" in primary_facts:
-        desired.difference_update({"status:binding-bid", "status:preliminary-bid"})
+        desired.difference_update({"status:binding-bid", "status:preliminary-bid", "status:preliminary-bid-closed"})
     elif "status:binding-bid" in primary_facts:
-        desired.discard("status:preliminary-bid")
+        desired.difference_update({"status:preliminary-bid", "status:preliminary-bid-closed"})
+    elif "status:due-diligence" in primary_facts:
+        desired.discard("status:preliminary-bid-closed")
     primary_prices = {
         fact for fact in primary_facts if fact.startswith("price:")
     }
