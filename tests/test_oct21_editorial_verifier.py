@@ -131,6 +131,50 @@ class October21EditorialVerifierTest(unittest.TestCase):
                 wrong[field].append("역합병")
                 self.assertFalse(self.check(group, [wrong])[group["name"] + ":forbidden_" + field])
 
+    def identity_subject_check(self, event_id, event_type="governance"):
+        result = editorial_checks(
+            {"groups": [], "forbidden_identity_subjects": ["김소영", "사임"]},
+            [{"event_id": event_id, "event_type": event_type}], [], {}, {}, {},
+        )
+        return result["no_non_entity_identity_subjects"]
+
+    def test_named_departure_checks_company_slot_instead_of_named_person(self):
+        self.assertTrue(self.identity_subject_check("event:governance:문학동네:executive-departure:김소영"))
+        self.assertTrue(self.identity_subject_check("event:governance:푸른출판:executive-departure:박민수"))
+
+    def test_named_person_or_non_entity_in_company_slot_remains_forbidden(self):
+        for identity in (
+            "event:governance:김소영:executive-departure:박민수",
+            "event:governance:사임:executive-departure:박민수",
+            "event:ownership-transfer:김소영",
+            "event:deal:푸른출판|김소영|acquisition",
+            "event:deal:김소영|푸른출판|acquisition",
+        ):
+            with self.subTest(identity=identity):
+                self.assertFalse(self.identity_subject_check(identity))
+
+    def test_malformed_or_wrongly_typed_departure_identity_is_not_exempted(self):
+        for identity in (
+            "event:governance:문학동네:executive-departure",
+            "event:governance::executive-departure:박민수",
+            "event:governance:  :executive-departure:박민수",
+            "event:governance:문학동네:executive-departure:",
+            "event:governance:문학동네:executive-departure:박민수:extra",
+            "event:governance:문학동네:executive-departure:박민수|김영수",
+            "event:governance:문학동네|푸른출판:executive-departure:박민수",
+            "event:governance:문학동네:executive-departure:123",
+            "event:mna:문학동네:executive-departure:박민수",
+            "governance:문학동네:executive-departure:박민수",
+            "event:governance:문학동네:executive-departure-invalid:박민수",
+        ):
+            with self.subTest(identity=identity):
+                self.assertFalse(self.identity_subject_check(identity))
+        for event_type in ("mna", "review", "", None):
+            with self.subTest(event_type=event_type):
+                self.assertFalse(self.identity_subject_check(
+                    "event:governance:문학동네:executive-departure:박민수", event_type,
+                ))
+
 
 if __name__ == "__main__":
     unittest.main()

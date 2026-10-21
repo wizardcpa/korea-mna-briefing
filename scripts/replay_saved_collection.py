@@ -10,6 +10,7 @@ from datetime import date, datetime
 import hashlib
 import json
 from pathlib import Path
+import re
 import sys
 import time
 from unittest.mock import patch
@@ -331,11 +332,25 @@ def editorial_checks(golden, cards, events, event_facts, delivered_facts, newly_
     # correctness from the event IDs produced by the extraction being tested.
     forbidden_subjects = {normalize(v) for v in golden.get("forbidden_identity_subjects", [])}
     if forbidden_subjects:
+        def has_valid_identity_subject(card):
+            identity = card["event_id"]
+            parts = identity.split(":")
+            if any(part.startswith("executive-departure") for part in parts):
+                # This typed identity has separate company and person slots.
+                # Validate its shape before checking the company subject; a
+                # person in the company slot must still fail the same guard.
+                departure = re.fullmatch(
+                    r"event:governance:(?P<company>[^:|]+):executive-departure:(?P<person>[가-힣]{2,4})",
+                    identity,
+                )
+                if not departure or card.get("event_type") != "governance":
+                    return False
+                subject = normalize(departure["company"])
+                return bool(subject) and subject not in forbidden_subjects
+            return not forbidden_subjects.intersection(normalize(part) for part in parts[-1].split("|"))
+
         checks["no_non_entity_identity_subjects"] = all(
-            not forbidden_subjects.intersection(
-                normalize(part) for part in c["event_id"].split(":")[-1].split("|")
-            )
-            for c in cards
+            has_valid_identity_subject(card) for card in cards
         )
     if golden.get("require_complete_delivery_titles"):
         from newsclipper.sources.title_recovery import is_truncated_title
