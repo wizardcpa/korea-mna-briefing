@@ -1703,8 +1703,14 @@ def _telegram_title_facts(item: ClassifiedItem, title: str) -> set[str]:
         and re.search(title_control_patterns[item.control_effect], title)
     ) else set()
     amount = "" if item.deal_status == "rumor" else _transaction_amount(visible_item)
+    visible_amounts = _visible_amount_facts(facts, amount)
+    if effective_event_type(item) == EVENT_STARTUP_FUNDING and item.deal_status != "rumor":
+        # These facts were extracted from this displayed title alone. The
+        # funding parser distinguishes a current raise from a cumulative total;
+        # an adjacent cumulative label must not erase the current visible raise.
+        visible_amounts.update(fact for fact in facts if fact.startswith("amount:"))
     return {fact for fact in facts if not fact.startswith(("price:", "amount:", "funding-target:", "control:", "deal-field:"))}.union(
-        _visible_amount_facts(facts, amount), explicit_control,
+        visible_amounts, explicit_control,
         _telegram_visible_structured_facts(item, title),
     )
 
@@ -3991,7 +3997,7 @@ def _transaction_amount(item: ClassifiedItem) -> str:
     patterns = [
         KOREAN_WON_AMOUNT_PATTERN.pattern
         + r"(?:대)?(?=\s*(?:에|을|를|으로|규모|투입|투자|유치|중|가운데|"
-        + r"조달|제시|(?:프리\s*)?시드|시리즈|series|인수(?!전)|매각|거래|평가|"
+        + r"조달|제시|(?:프리\s*)?시드|프리\s*ipo|pre-?\s*ipo|시리즈|series|인수(?!전)|매각|거래|평가|"
         + r"(?:초대형|대형)?\s*m&a|"
         + r"[^,.!?…]{1,36}(?:인수(?!전)|매각|합병|양수|양도|공개매수)|$))",
         (

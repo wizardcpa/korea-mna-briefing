@@ -13,6 +13,7 @@ from urllib.parse import urlsplit, urlunsplit
 from newsclipper.amounts import (
     canonical_korean_won_amount,
     is_bid_offer_amount,
+    is_cumulative_funding_amount,
     iter_korean_won_amounts,
     korean_won_amounts_compatible,
     parse_funding_amount_fact,
@@ -3508,6 +3509,8 @@ def _funding_material_amount_discriminators(value: str) -> set[str]:
 
     result: set[str] = set()
     for amount_span, fact in candidates:
+        if is_cumulative_funding_amount(text, *amount_span):
+            continue
         positive_distance = min(
             _span_distance(amount_span, context_span)
             for context_span in positive_spans

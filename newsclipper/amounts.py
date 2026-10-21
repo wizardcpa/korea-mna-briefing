@@ -41,6 +41,22 @@ class ForeignCurrencyAmount:
     value: Decimal
 
 
+def is_cumulative_funding_amount(text: str, start: int, end: int) -> bool:
+    """Bind a cumulative-funding label to this amount, never the whole story.
+
+    In ``650억 투자 유치…누적 투자금 1,078억``, ``투자금`` is closer to
+    the second number than ``누적``. Proximity alone cannot make it a new
+    round. A separate current amount elsewhere in the sentence stays valid.
+    """
+    funding = r"(?:투자(?:\s*유치)?|유치|조달)(?:\s*(?:금액|금|액|규모))?"
+    cumulative = rf"누적(?:\s*{funding})?"
+    before, after = text[max(0, start - 60):start], text[end:end + 40]
+    return bool(
+        re.search(rf"(?<![가-힣A-Za-z0-9]){cumulative}(?:은|는|이|가)?\s*(?:총\s*)?(?:약\s*)?$", before)
+        or re.match(rf"\s*(?:의\s*)?누적\s*{funding}(?=$|[\s,，.…]|은|는|이|가)", after)
+    )
+
+
 def iter_foreign_currency_amounts(text: str) -> Iterator[ForeignCurrencyAmount]:
     """Parse compound Korean foreign amounts without losing the 억 component."""
     number = r"\d[\d,]*(?:\.\d+)?"
