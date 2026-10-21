@@ -1199,6 +1199,7 @@ def _shareholder_engagement_evidence(title: str, snippet: str) -> dict:
         rf"(?:^|[,，]\s*|[\"“])(?P<company>{COMPANY_CORE})\s*(?:에게|에)\s+[\"“]?(?:공개서한|배당|(?:{COMPANY_CORE}\s+)?인수|경영|주주|오너|등기이사)",
         rf"[,，]\s*(?P<company>{COMPANY_CORE})\s+(?:공개서한|오너|지배주주)",
         rf"[,，]\s*(?P<company>{COMPANY_CORE})\s+비판한\s+공개서한",
+        rf"[,，]\s*(?P<company>{COMPANY_CORE})\s+대상\s+(?:주주\s*)?캠페인\s*(?:개시|시작|착수)",
         rf"^[\"“'‘]?(?P<company>{COMPANY_CORE})\s*[,，]\s*(?:행동주의|[^.!?]{{0,70}}(?:주주\s*반발|중단하라))",
         rf"^(?P<company>{COMPANY_CORE})\s+주주들?\s*[,，]",
     )
