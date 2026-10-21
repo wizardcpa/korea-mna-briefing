@@ -1,0 +1,242 @@
+{
+  "schema": "korea-mna-briefing.ledger-correction.v1",
+  "correction_id": "2026-10-21-ceragem-succession-identity",
+  "evidence": [
+    {
+      "path": ".delivery-receipts/2026-10-21/39512099510.json",
+      "sha256": "f945c3634db7ebf51067a888946609da126a6674fed9f43ae6ca58dc004b0b36"
+    },
+    {
+      "path": "tests/fixtures/oct21_identity_observations.json",
+      "sha256": "d00a97072fa7b1c333f0e401c37dc94e06ce619f4efb76772effddd32581a729"
+    }
+  ],
+  "changes": [
+    {
+      "event_id": "event:article:5298305b7bd230f0b5810555",
+      "before": {
+        "facts": [
+          "party:이환성",
+          "party:입양해",
+          "status:observed"
+        ],
+        "observed_facts": [
+          "control:non_control"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-10-21T08:28:46.222188+09:00",
+        "last_seen": "2026-10-21T08:28:46.222188+09:00",
+        "observed_url_hashes": [
+          "09e7c1ebc6cb27e902f09c215f049c8c936ced831d66015295b358e607df35cf",
+          "0c0b600677c4afc268743a563c6d2977a5796717a150e4e595e3e74eefba4ce1",
+          "0e2b71be307d13607e01a0ddc1c1f43b2befd66b6691909c24060fda367fcbe9",
+          "150984a8634aa5d973e1775aaba688e57d92afe2a27f98ca0f4d0d60de838d15",
+          "18cc8d5baf3e2e2164c885869f2467eeac0a5bd44da5e9456c1a6c49e3f112c6",
+          "1dcaeb2a39ba0eccd1ec09ccbd161c89c01d6a88e76e16bef973c1a4b86bd5de",
+          "23b3d2aac4d1fbb917697618060f0023784b183b1aabcdbeddcc48b199713921",
+          "26f93553bcd7f6e74c7eb99a87bf9d78afaee2bd6a6026e29d2a4ee48d038a33",
+          "2e4486990ad39c9a55480f9945540a2d696f8f08dd5efcdc736016ed0fc34199",
+          "32e4aefce627e9d1575ba4c70248e2aa617a5b75172f00a1478a1298c43f01b6",
+          "3407c950a985280bac69e534222a1dd0fdb255644d2395fe747dd021c9313672",
+          "44e55125f3e97a7b70c1c57e90e4a3ec8fbff88cf615a6d76e508ebbab5769be",
+          "47c044a7f2880b7d2d2b24473d593f7be1f0205729ec3cd7e9282c66ad6762ee",
+          "515a36d52f5812568de3486f7b29523bd9265dd3ec68c644ad232b21277aa906",
+          "63dea65b928b5bd8ff521811be5e175c47734fdf94bf2c2682f03f0acf6a9e73",
+          "6649a10fe9c619508a657079d41fd44e39d72174bb23bdf83905c34dc655cb31",
+          "69110e3356559b87feeca25c31b62840ce52b2c0b84480611d316451f2327e23",
+          "6ba28552c5c3ddb69f564bfc714c1d85b65e14bb4be60af3e4981b8bd4c54cc1",
+          "765c572bf0ecd1809aaac2481d31b21343eb66a4c88b719114879ca118a2eb0e",
+          "849d129f62cf3c9ecc449a0af324b402684f5b315a606c0815e75cf45629e140",
+          "895e4af55c733a8f4b01111de8609c3122b935067684ca21dcb4cdc3a3fe012a",
+          "8ec8207d73c5ca66d25987130a737c246c5b3c8c7e3c6f8d862c9160fc89b8b1",
+          "8fc39d94d0d96fd2b8752c86dcc8f4046d66dec0ddea02d09002cfd4164d954f",
+          "9443309ec04fbe477a2b88f0dddf3f2665d9fb14d3f12bba49408158ebe81031",
+          "9c2d66ce58e801065c9428d5c05d8a00d396811ddbc3a231cfbb4f7f0e218fac",
+          "9fb816806477e640d3881776fb09b0412f3da7b31ab9d19024d9b46e0018efcb",
+          "a16e2d333092f5f4cede8f4537e3dd542eea674090447b660906c480c3ee638f",
+          "a8b3223e7b1ae81679610b1d23c4dd9785c4bdae29c45ced415d25c4d7b4c485",
+          "ac9541471868a9c5a40edb6c61b9d778aa3a26e79219bd48775389c38e72985a",
+          "ae229368409eb8ed2534bd4a6eef39374687faae5a18904c42b6057321765659",
+          "b5fdcf0b855d8526d0235660561089986c2c212aa7b16f0d1fcc57cc2395bd17",
+          "c9c6b50975141a37d9cea562030ce6c6a804ea7c4be65661dde51fc4f1fd2d21",
+          "cdea28c7be184bd6964736b80f75b8eb1c0d69edd4c3e0db34eb505ea38b3966",
+          "d0d3e6b0fcb1fe3fbe287ecc4f244118c7a369d3c2a48b9daaafb2bf0cbc53db",
+          "e1d857b3247086b35d1e7f77a2305694888a24be9a8ad38bcc95b3ce820f2dfd",
+          "f12effcee8c6391618ea4dd2f4059b9561f8bb897f0cd211a192aa290a826e01"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "0254b1cced379071033b29c48c22a4c343605508cf82de08568a21df0814bbc8",
+          "038cb8e2f92a241e960c5aa88da274fcdb049503e525a707b788438bf1792b67",
+          "092262fdcb6024846368904aefbdd657ee4705ba036fa013639bc7d61d66d032",
+          "1169a21f2decb87ff3a742f3b055e0aa4d1030ea86231a71d81c0a191e6c32de",
+          "12e501f006822af5ca189d6c237f32cf2794fec6a3379633a2b771c93402d671",
+          "1eca98578134f80cc1dadffe2e2e05ff8b896bad5433f3d276529e8fe415eb69",
+          "203c752b206a9c4d8475296efd8c5b2f85a9799827cdec16cd9164cbdbd8a8ff",
+          "2289eb835f3f37b2647496742b38f8f8cca5b8273f21f0c855201689fed6576d",
+          "3086661838647b7b2b48fffd1aef241c7cfc908414666b7b5cc6c542f510f11f",
+          "389bb0960ad4a6f05f78800f444550208911dd7a0a4bf78935903da849df33eb",
+          "522f87af6ddd2e462a73bfde734b40c831255c7c2eb7f5dfafea11e8a32ca4ce",
+          "582044eb25aaf7ea3e7e957b8cf3996eda491d33b873699d6ae6b230b0c8af71",
+          "645b6cfefd2ce98574df7d9f4e900cc61df62fed9ca117354a8ecd24024e0232",
+          "6622f5230a8893b41eae76a6b507838eeb56b4be2cd183825f4ffd720b9ea0ff",
+          "67c73a92b786047a183ffb821173d35316a1e4513f146c3ac1f5935589423ff0",
+          "7402d3b2b78ee5e9d35eeffd268fb57f455c2882812025991348e3beb9e1f076",
+          "771964977f7e3acf6df0694db93374c1c246bbe234e796bcd0d30d3bb8e818c1",
+          "7b254d61f82e39e752749a4d6a7910a3fd2c14e568aa6b727867bd2013c2086b",
+          "87bba013acb9ecb7bf4c865e763bf36821ce54c16bc00583fe585fc019773b55",
+          "8c3c57008310c5e045790157e6f40921a6b742b6df24fb7afe1c9203f6517859",
+          "8e88bb585bb5112400750c55e2ece9a462b155c58ae4bad87b7eb15398e3902e",
+          "9a02675db82676ba6964520291a32106bfc3a3ea192794c3ac0649d7387128ec",
+          "9ab57765c2f4a1e3ea12212cae4e8c7b116ff500c53b420aa89bc2225fed7ce9",
+          "a30ee83c2c9b9dd80fb26da6158f8d82762d82b60a7ab8877f7da6d488be8823",
+          "ae5fb54ce26631e931e76f07c1abe08dc83c27980777d261ff6b556a092f11bb",
+          "b825abf9c7595389bdd6541cfd5cd3fab440b375beacd829d33c3152dd5c9f5d",
+          "b859bfa6f40792c788f3c86d15fe280432d1774d0fa34279dea3a7c1f5028a6c",
+          "b9eabc5735a1c98e4e5792df0ab61ce30bf7b7e97365378ec04c6e115729a748",
+          "ca443c34cc16bd3896fab9071e53e72d9409f7e09ba93c27b9abb975fa6efcc2",
+          "cb91602b004a8a2431ae3f03055853b8e603521adc6a1ca63450a540c174935e",
+          "ce2896443bc2e8f33ee39bf7c650508fdd4b41263a9afda228deaafeed3d3d5f",
+          "ce626f2f2ac2322f92a6ad27d798d1f5acda6d90574d7e354f47115b23c9ae2d",
+          "d3b676dbefc1015a1ce58427f49c20ac1804cd266e7f35fec77330644922c32c",
+          "d6951fe086cb3eb45f8cf452e54d3514866082804a49f09a2a462a953431b2a6",
+          "ec99a26950a93515094d3623758b2b2b786c19d316fa16a1e9d7ff0ac2986c29",
+          "edeb1d38214b843b8355636839b209577a6d7820ce9605a46ebb270797237062"
+        ],
+        "last_sent": "2026-10-21T08:28:46.222188+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      },
+      "after": {
+        "facts": [
+          "party:이환성",
+          "party:입양해",
+          "status:observed"
+        ],
+        "observed_facts": [
+          "control:non_control",
+          "status:observed"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-10-21T08:28:46.222188+09:00",
+        "last_seen": "2026-10-21T08:28:46.222188+09:00",
+        "observed_url_hashes": [
+          "09e7c1ebc6cb27e902f09c215f049c8c936ced831d66015295b358e607df35cf",
+          "0c0b600677c4afc268743a563c6d2977a5796717a150e4e595e3e74eefba4ce1",
+          "0e2b71be307d13607e01a0ddc1c1f43b2befd66b6691909c24060fda367fcbe9",
+          "150984a8634aa5d973e1775aaba688e57d92afe2a27f98ca0f4d0d60de838d15",
+          "18cc8d5baf3e2e2164c885869f2467eeac0a5bd44da5e9456c1a6c49e3f112c6",
+          "1dcaeb2a39ba0eccd1ec09ccbd161c89c01d6a88e76e16bef973c1a4b86bd5de",
+          "23b3d2aac4d1fbb917697618060f0023784b183b1aabcdbeddcc48b199713921",
+          "26f93553bcd7f6e74c7eb99a87bf9d78afaee2bd6a6026e29d2a4ee48d038a33",
+          "2e4486990ad39c9a55480f9945540a2d696f8f08dd5efcdc736016ed0fc34199",
+          "32e4aefce627e9d1575ba4c70248e2aa617a5b75172f00a1478a1298c43f01b6",
+          "3407c950a985280bac69e534222a1dd0fdb255644d2395fe747dd021c9313672",
+          "43cc0595e36d34b80db5a462dca64a3185591bc1bdb70f0f2b8ebafbf355591e",
+          "44e55125f3e97a7b70c1c57e90e4a3ec8fbff88cf615a6d76e508ebbab5769be",
+          "47c044a7f2880b7d2d2b24473d593f7be1f0205729ec3cd7e9282c66ad6762ee",
+          "515a36d52f5812568de3486f7b29523bd9265dd3ec68c644ad232b21277aa906",
+          "63dea65b928b5bd8ff521811be5e175c47734fdf94bf2c2682f03f0acf6a9e73",
+          "6649a10fe9c619508a657079d41fd44e39d72174bb23bdf83905c34dc655cb31",
+          "69110e3356559b87feeca25c31b62840ce52b2c0b84480611d316451f2327e23",
+          "6ba28552c5c3ddb69f564bfc714c1d85b65e14bb4be60af3e4981b8bd4c54cc1",
+          "765c572bf0ecd1809aaac2481d31b21343eb66a4c88b719114879ca118a2eb0e",
+          "849d129f62cf3c9ecc449a0af324b402684f5b315a606c0815e75cf45629e140",
+          "895e4af55c733a8f4b01111de8609c3122b935067684ca21dcb4cdc3a3fe012a",
+          "8ec8207d73c5ca66d25987130a737c246c5b3c8c7e3c6f8d862c9160fc89b8b1",
+          "8fc39d94d0d96fd2b8752c86dcc8f4046d66dec0ddea02d09002cfd4164d954f",
+          "9443309ec04fbe477a2b88f0dddf3f2665d9fb14d3f12bba49408158ebe81031",
+          "9c2d66ce58e801065c9428d5c05d8a00d396811ddbc3a231cfbb4f7f0e218fac",
+          "9fb816806477e640d3881776fb09b0412f3da7b31ab9d19024d9b46e0018efcb",
+          "a16e2d333092f5f4cede8f4537e3dd542eea674090447b660906c480c3ee638f",
+          "a8b3223e7b1ae81679610b1d23c4dd9785c4bdae29c45ced415d25c4d7b4c485",
+          "ac9541471868a9c5a40edb6c61b9d778aa3a26e79219bd48775389c38e72985a",
+          "ae229368409eb8ed2534bd4a6eef39374687faae5a18904c42b6057321765659",
+          "b5fdcf0b855d8526d0235660561089986c2c212aa7b16f0d1fcc57cc2395bd17",
+          "c9c6b50975141a37d9cea562030ce6c6a804ea7c4be65661dde51fc4f1fd2d21",
+          "cdea28c7be184bd6964736b80f75b8eb1c0d69edd4c3e0db34eb505ea38b3966",
+          "d0d3e6b0fcb1fe3fbe287ecc4f244118c7a369d3c2a48b9daaafb2bf0cbc53db",
+          "e1d857b3247086b35d1e7f77a2305694888a24be9a8ad38bcc95b3ce820f2dfd",
+          "f12effcee8c6391618ea4dd2f4059b9561f8bb897f0cd211a192aa290a826e01"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "0254b1cced379071033b29c48c22a4c343605508cf82de08568a21df0814bbc8",
+          "038cb8e2f92a241e960c5aa88da274fcdb049503e525a707b788438bf1792b67",
+          "092262fdcb6024846368904aefbdd657ee4705ba036fa013639bc7d61d66d032",
+          "1169a21f2decb87ff3a742f3b055e0aa4d1030ea86231a71d81c0a191e6c32de",
+          "12e501f006822af5ca189d6c237f32cf2794fec6a3379633a2b771c93402d671",
+          "1eca98578134f80cc1dadffe2e2e05ff8b896bad5433f3d276529e8fe415eb69",
+          "203c752b206a9c4d8475296efd8c5b2f85a9799827cdec16cd9164cbdbd8a8ff",
+          "2289eb835f3f37b2647496742b38f8f8cca5b8273f21f0c855201689fed6576d",
+          "3086661838647b7b2b48fffd1aef241c7cfc908414666b7b5cc6c542f510f11f",
+          "389bb0960ad4a6f05f78800f444550208911dd7a0a4bf78935903da849df33eb",
+          "522f87af6ddd2e462a73bfde734b40c831255c7c2eb7f5dfafea11e8a32ca4ce",
+          "582044eb25aaf7ea3e7e957b8cf3996eda491d33b873699d6ae6b230b0c8af71",
+          "645b6cfefd2ce98574df7d9f4e900cc61df62fed9ca117354a8ecd24024e0232",
+          "6622f5230a8893b41eae76a6b507838eeb56b4be2cd183825f4ffd720b9ea0ff",
+          "67c73a92b786047a183ffb821173d35316a1e4513f146c3ac1f5935589423ff0",
+          "7402d3b2b78ee5e9d35eeffd268fb57f455c2882812025991348e3beb9e1f076",
+          "771964977f7e3acf6df0694db93374c1c246bbe234e796bcd0d30d3bb8e818c1",
+          "7b254d61f82e39e752749a4d6a7910a3fd2c14e568aa6b727867bd2013c2086b",
+          "87bba013acb9ecb7bf4c865e763bf36821ce54c16bc00583fe585fc019773b55",
+          "8c3c57008310c5e045790157e6f40921a6b742b6df24fb7afe1c9203f6517859",
+          "8e88bb585bb5112400750c55e2ece9a462b155c58ae4bad87b7eb15398e3902e",
+          "9a02675db82676ba6964520291a32106bfc3a3ea192794c3ac0649d7387128ec",
+          "9ab57765c2f4a1e3ea12212cae4e8c7b116ff500c53b420aa89bc2225fed7ce9",
+          "a30ee83c2c9b9dd80fb26da6158f8d82762d82b60a7ab8877f7da6d488be8823",
+          "ae5fb54ce26631e931e76f07c1abe08dc83c27980777d261ff6b556a092f11bb",
+          "b25ce685bd58361581695323b316049e7e85e579f72ebf3734d839594e618eb9",
+          "b825abf9c7595389bdd6541cfd5cd3fab440b375beacd829d33c3152dd5c9f5d",
+          "b859bfa6f40792c788f3c86d15fe280432d1774d0fa34279dea3a7c1f5028a6c",
+          "b9eabc5735a1c98e4e5792df0ab61ce30bf7b7e97365378ec04c6e115729a748",
+          "ca443c34cc16bd3896fab9071e53e72d9409f7e09ba93c27b9abb975fa6efcc2",
+          "cb91602b004a8a2431ae3f03055853b8e603521adc6a1ca63450a540c174935e",
+          "ce2896443bc2e8f33ee39bf7c650508fdd4b41263a9afda228deaafeed3d3d5f",
+          "ce626f2f2ac2322f92a6ad27d798d1f5acda6d90574d7e354f47115b23c9ae2d",
+          "d3b676dbefc1015a1ce58427f49c20ac1804cd266e7f35fec77330644922c32c",
+          "d6951fe086cb3eb45f8cf452e54d3514866082804a49f09a2a462a953431b2a6",
+          "ec99a26950a93515094d3623758b2b2b786c19d316fa16a1e9d7ff0ac2986c29",
+          "edeb1d38214b843b8355636839b209577a6d7820ce9605a46ebb270797237062"
+        ],
+        "last_sent": "2026-10-21T08:28:46.222188+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered",
+        "reviewed_history_aliases": [
+          "event:article:84776d8bb154cad8f31f2190",
+          "event:governance:세라젬:succession:이환성|이경수"
+        ]
+      },
+      "reason": "Both delivered article groups resolve from archived source clauses to the same issuer, donor and recipient. Preserve only existing sent facts and timestamps; connect the corrected identity for future new-outlet coverage."
+    },
+    {
+      "event_id": "event:article:84776d8bb154cad8f31f2190",
+      "before": {
+        "facts": [
+          "status:observed"
+        ],
+        "observed_facts": [
+          "status:observed"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-10-21T08:28:46.222188+09:00",
+        "last_seen": "2026-10-21T08:28:46.222188+09:00",
+        "observed_url_hashes": [
+          "43cc0595e36d34b80db5a462dca64a3185591bc1bdb70f0f2b8ebafbf355591e"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "b25ce685bd58361581695323b316049e7e85e579f72ebf3734d839594e618eb9"
+        ],
+        "last_sent": "2026-10-21T08:28:46.222188+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      },
+      "after": null,
+      "reason": "Consolidate the second delivered group into the original owner, preserving all existing facts, provenance and a reviewed alias."
+    }
+  ]
+}

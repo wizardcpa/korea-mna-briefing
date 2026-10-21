@@ -59,6 +59,7 @@ from newsclipper.issues import (
     bidder_withdrawal_event_key,
 )
 from newsclipper.models import Briefing, ClassifiedItem, NewsItem
+from newsclipper.history_context import collect_verified_contexts, merge_verified_contexts
 from newsclipper.sources.dart import dart_event_family_keys
 from newsclipper.sources.title_recovery import _is_completion, _looks_truncated, _title_text
 from newsclipper.taxonomy import (
@@ -1134,10 +1135,19 @@ def _receipt_corrected_event_signature(item: ClassifiedItem) -> tuple[str, str] 
     """
     from newsclipper.issues import _personnel_event_key
     from newsclipper.event_semantics import self_tender_issuer
+    from newsclipper.company_extractor import governance_succession_evidence
 
     personnel = _personnel_event_key(item)
     if ":executive-departure:" in personnel:
         return "personnel", personnel
+    succession = governance_succession_evidence(item.item.title, item.item.raw_snippet)
+    if succession.get("company") and succession.get("recipient"):
+        # Never infer the recipient from the company alone. A different named
+        # beneficiary is a different event even when every other word matches.
+        return "succession", "|".join((
+            canonical_company_name(succession["company"]),
+            succession.get("donor", ""), succession["recipient"], succession.get("method", ""),
+        ))
     issuer = canonical_company_name(self_tender_issuer(item.item.title, item.item.raw_snippet))
     if issuer:
         return "issuer-self-tender", issuer
@@ -1452,13 +1462,19 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             "joint_control",
             "non_control",
         }:
-            facts.add(f"control:{classified.control_effect}")
-            facts.update(
-                _explicit_control_condition_facts(
-                    classified.control_effect,
-                    transaction_evidence_text,
-                )
+            control_conditions = _explicit_control_condition_facts(
+                classified.control_effect, transaction_evidence_text,
             )
+            # Governance coverage can receive a default non-control label
+            # without asserting a deal term. A corrected succession identity
+            # must not turn that hidden label into next day's material update.
+            # Explicit no-control conditions and equity-investment evidence
+            # retain their existing update behavior.
+            if not (classified.event_type == "governance"
+                    and classified.control_effect == "non_control"
+                    and not control_conditions):
+                facts.add(f"control:{classified.control_effect}")
+            facts.update(control_conditions)
         if is_funding_event and classified.event_type != "minority_equity" and not amount_review.get("suppress_amount"):
             # Round identity deliberately stays stable when a raise grows.
             # Keep the announced amount as a material fact so, for example,
@@ -2498,6 +2514,12 @@ def _merge_record_entries(entries: list[dict[str, Any]]) -> dict[str, Any]:
     }
     if reviewed_history_aliases:
         merged["reviewed_history_aliases"] = sorted(reviewed_history_aliases)
+    contexts = merge_verified_contexts([
+        row for entry in entries for row in entry.get("verified_contexts", [])
+        if isinstance(row, dict)
+    ])
+    if contexts:
+        merged["verified_contexts"] = contexts
     first_seen = [str(entry["first_seen"]) for entry in entries if entry.get("first_seen")]
     last_seen = [
         str(entry.get("last_seen") or entry.get("last_sent"))
@@ -2811,6 +2833,12 @@ def record_sent_events(
         briefing.items,
         clusters=observed_clusters,
     )
+    current_contexts: dict[str, list[dict[str, Any]]] = {}
+    for cluster in observed_clusters:
+        context_id = history_event_id(cluster)
+        current_contexts.setdefault(context_id, []).extend(
+            collect_verified_contexts(cluster, context_id, current_time)
+        )
     event_ids_by_url_hash = _recent_event_ids_by_url_hash(events, current_time)
     event_ids_by_family_key = _recent_event_ids_by_family_key(
         events,
@@ -3007,6 +3035,11 @@ def record_sent_events(
             }
         )
         entry["facts_schema_version"] = FACTS_SCHEMA_VERSION
+        contexts = merge_verified_contexts(
+            list(entry.get("verified_contexts", [])) + current_contexts.get(event_id, [])
+        )
+        if contexts:
+            entry["verified_contexts"] = contexts
         entry["first_seen"] = entry.get("first_seen") or timestamp
         entry["last_seen"] = timestamp
         entry["observed_url_hashes"] = sorted(
@@ -5122,6 +5155,9 @@ def _validate_ledger_payload(payload: dict[str, Any], ledger_path: Path) -> None
             if not isinstance(values, list) or any(not isinstance(value, str) for value in values):
                 raise EventLedgerError(f"Event ledger {field} must be a string array: {event_id}")
         disposition = entry.get("delivery_disposition")
+        contexts = entry.get("verified_contexts", [])
+        if not isinstance(contexts, list) or any(not isinstance(row, dict) for row in contexts):
+            raise EventLedgerError(f"Event ledger verified_contexts must be an object array: {event_id}")
         if disposition is not None and disposition not in {
             "delivered",
             "ignored_by_policy",

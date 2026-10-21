@@ -22,7 +22,8 @@ from newsclipper.event_model_v2 import (
     GENERATION_REQUIRED_EVENT_KINDS,
     PUBLISHABLE_EVENT_KINDS,
 )
-from newsclipper.event_history import evaluate_event_history, history_event_id
+from newsclipper.event_history import evaluate_event_history, history_event_id, load_event_ledger
+from newsclipper.history_context import restore_verified_contexts
 from newsclipper.geography_evidence import enrich_unknown_geographies
 from newsclipper.event_semantics import (
     has_non_transaction_amount_context,
@@ -284,6 +285,11 @@ def run_pipeline(
     preflight_diagnostics["delivery_candidate_section_counts"] = (
         _cluster_section_counts(delivery_clusters)
     )
+    if event_ledger_path is not None:
+        restore_verified_contexts(
+            delivery_clusters, load_event_ledger(event_ledger_path)["events"],
+            collection_cutoff_at, history_event_id,
+        )
     telegram_delivery_clusters = filter_telegram_delivery_clusters(
         delivery_clusters,
         retain_unresolved_for_review=True,
@@ -310,6 +316,7 @@ def run_pipeline(
             event_ledger_path,
             clusters=telegram_delivery_clusters,
             fact_deltas=event_fact_deltas,
+            as_of=collection_cutoff_at,
         )
         preflight_diagnostics["telegram_history_candidate_count"] = len(
             history_candidate_ids
@@ -483,13 +490,18 @@ def run_pipeline(
     if event_model_v2_shadow_path is not None:
         outputs["event_model_v2_shadow"] = event_model_v2_shadow_path
     review_path = Path(out_dir) / "review_queue.json"
+    review_payload = review_queue_payload(
+        quality_gate_result, generated_at=generated_at,
+        delivered_event_ids=display_event_ids,
+    )
+    review_payload["editorial_candidates"] = [
+        deepcopy(item.item.metadata["editorial_review"])
+        for item in classified
+        if isinstance(item.item.metadata.get("editorial_review"), dict)
+    ]
     review_path.write_text(
         json.dumps(
-            review_queue_payload(
-                quality_gate_result,
-                generated_at=generated_at,
-                delivered_event_ids=display_event_ids,
-            ),
+            review_payload,
             ensure_ascii=False,
             indent=2,
         )
@@ -1942,6 +1954,8 @@ def _build_collection_audit(
             outcome = "classification_missing"
         elif is_preclassification_duplicate:
             outcome = "canonical_url_duplicate"
+        elif isinstance(classified_item.item.metadata.get("editorial_review"), dict):
+            outcome = "editorial_review"
         elif id(classified_item) not in relevant_ids:
             outcome = "classifier_irrelevant"
         elif id(classified_item) not in canonical_ids:
@@ -1958,6 +1972,9 @@ def _build_collection_audit(
                 **({"geography_evidence": deepcopy(classified_item.item.metadata["geography_evidence"])}
                    if classified_item is not None
                    and isinstance(classified_item.item.metadata.get("geography_evidence"), dict) else {}),
+                **({"editorial_review": deepcopy(classified_item.item.metadata["editorial_review"])}
+                   if classified_item is not None
+                   and isinstance(classified_item.item.metadata.get("editorial_review"), dict) else {}),
                 "canonical_url": canonical_url,
                 "source": raw_item.source,
                 "origin": raw_item.origin,

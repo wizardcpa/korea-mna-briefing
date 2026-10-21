@@ -25,6 +25,7 @@ from newsclipper.company_extractor import (
     resource_asset_transaction,
     headline_personnel_change_subject, headline_primary_transaction_clause,
     headline_sale_process_subject, is_plausible_transaction_entity,
+    headline_primary_transaction_target, governance_succession_evidence,
 )
 from newsclipper.entity_identity import (
     EntityRegistry,
@@ -1237,6 +1238,81 @@ def _personnel_event_key(item: ClassifiedItem) -> str:
     return f"governance:{_canonical_company_name(subject)}:{kind}{suffix}"
 
 
+def _succession_evidence(item: ClassifiedItem) -> dict:
+    value = item.item.metadata.get("canonical_succession") or item.item.metadata.get("governance_succession_evidence")
+    return value if isinstance(value, dict) else {}
+
+
+def _succession_event_key(item: ClassifiedItem) -> str:
+    evidence = _succession_evidence(item)
+    company = _canonical_company_name(str(evidence.get("company") or ""))
+    recipient = str(evidence.get("recipient") or "")
+    if company and recipient:
+        donor = str(evidence.get("donor") or "")
+        actors = f"{_normalize(donor)}|{_normalize(recipient)}" if donor else _normalize(recipient)
+        return f"governance:{company}:succession:{actors}"
+    return ""
+
+
+def _reconcile_governance_successions(items: Sequence[ClassifiedItem]) -> None:
+    """Complete anonymous recipient coverage only from a unique same-day event.
+
+    The issuer, succession method and any named donor must agree. A company
+    with two recipients cannot use an anonymous story to bridge the gifts.
+    """
+    known_companies = {
+        str(e["company"]) for item in items
+        if isinstance(e := item.item.metadata.get("governance_succession_evidence"), dict)
+        and e.get("company")
+    }
+    for item in items:
+        if item.item.metadata.get("governance_succession_evidence") or item.event_type != "governance":
+            continue
+        text = f"{item.item.title} {item.item.raw_snippet}"
+        matches = {
+            company for company in known_companies
+            if re.search(rf"(?<![가-힣A-Za-z0-9]){re.escape(company)}(?=$|[^가-힣A-Za-z0-9]|[은는이가의])", item.item.title)
+            or (re.search(r"양자|양아들|입양", item.item.title) and re.search(
+                rf"(?<![가-힣A-Za-z0-9]){re.escape(company)}\s+(?:지분|주식)", item.item.raw_snippet,
+            ))
+        }
+        if len(matches) == 1:
+            evidence = governance_succession_evidence(item.item.title, item.item.raw_snippet, company_hint=next(iter(matches)))
+            if evidence:
+                item.item.metadata["governance_succession_evidence"] = evidence
+                item.item.metadata["companies"] = [evidence["company"]]
+    anchors: dict[tuple[str, str], list[dict]] = {}
+    for item in items:
+        item.item.metadata.pop("canonical_succession", None)
+        evidence = item.item.metadata.get("governance_succession_evidence")
+        if isinstance(evidence, dict) and evidence.get("recipient"):
+            key = (_canonical_company_name(str(evidence["company"])), str(evidence["method"]))
+            anchors.setdefault(key, []).append(evidence)
+    for item in items:
+        evidence = item.item.metadata.get("governance_succession_evidence")
+        if not isinstance(evidence, dict):
+            continue
+        key = (_canonical_company_name(str(evidence["company"])), str(evidence["method"]))
+        candidates = anchors.get(key, [])
+        if key[1] == "share-succession" and evidence.get("donor"):
+            candidates = candidates + [a for (company, _method), rows in anchors.items()
+                                       if company == key[0] for a in rows
+                                       if a.get("donor") == evidence["donor"]]
+        compatible = [a for a in candidates if not (
+            a.get("donor") and evidence.get("donor") and a["donor"] != evidence["donor"]
+        )]
+        if evidence.get("recipient"):
+            compatible = [a for a in compatible if a["recipient"] == evidence["recipient"]]
+        recipients = {str(a["recipient"]) for a in compatible}
+        donors = {str(a["donor"]) for a in compatible if a.get("donor")}
+        if len(recipients) == 1 and len(donors) <= 1 and (not evidence.get("recipient") or not evidence.get("donor")):
+            item.item.metadata["canonical_succession"] = {
+                **evidence, "recipient": next(iter(recipients)),
+                "donor": evidence.get("donor") or next(iter(donors), ""),
+                "source": "unique_same_delivery_company_method_recipient",
+            }
+
+
 def cluster_items(items: list[ClassifiedItem]) -> list[IssueCluster]:
     with entity_identity_context(items):
         with _cluster_identity_cache_context():
@@ -1249,6 +1325,7 @@ def _cluster_items_with_entity_identity(
     if not items:
         return []
     _reconcile_business_unit_labels(items)
+    _reconcile_governance_successions(items)
 
     # Pairwise connected components make the result independent of which
     # article happened to become the representative first.  The previous
@@ -1493,6 +1570,9 @@ def _cluster_items_with_entity_identity(
 
 
 def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
+    succession_keys = {_succession_event_key(item) for item in items}
+    if len(succession_keys) == 1 and "" not in succession_keys:
+        return next(iter(succession_keys))
     enforcement_key = enforcement_cluster_key(items)
     if enforcement_key:
         return enforcement_key
@@ -1985,6 +2065,9 @@ def _is_graphy_ray_issuer_only_dart_filing(item: ClassifiedItem) -> bool:
 
 def _component_conflict_event_ids(item: ClassifiedItem) -> set[str]:
     result: set[str] = set()
+    succession_key = _succession_event_key(item)
+    if succession_key:
+        return {succession_key}
     bidder_key = bidder_withdrawal_event_key(item)
     if bidder_key:
         # A bidder leaving a consortium is not the continuing acquirer's
@@ -2154,6 +2237,13 @@ def explicit_current_transaction_targets(item: ClassifiedItem) -> set[str]:
 
 def transaction_scope_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     """Hard scope boundaries shared by semantic and fallback clustering."""
+    succession_left, succession_right = _succession_evidence(left), _succession_evidence(right)
+    if succession_left and succession_right:
+        if _canonical_company_name(str(succession_left["company"])) != _canonical_company_name(str(succession_right["company"])):
+            return True
+        for role in ("donor", "recipient"):
+            if succession_left.get(role) and succession_right.get(role) and succession_left[role] != succession_right[role]:
+                return True
     personnel_left, personnel_right = _personnel_event_key(left), _personnel_event_key(right)
     if personnel_left or personnel_right:
         return personnel_left != personnel_right
@@ -2237,7 +2327,7 @@ def _unproven_equity_filing_link(left: ClassifiedItem, right: ClassifiedItem) ->
 
 
 def _ownership_event_id(item: ClassifiedItem) -> str | None:
-    if _personnel_event_key(item):
+    if _personnel_event_key(item) or _succession_evidence(item):
         return None
     unit_subject = _business_unit_subject(item)
     if unit_subject:
@@ -2279,6 +2369,9 @@ def _ownership_event_id(item: ClassifiedItem) -> str | None:
         # The described split/merger is context for one governance analysis,
         # not a fresh ownership transfer of whichever affiliate was quoted.
         return None
+    primary_target = headline_primary_transaction_target(item.item.title, item.item.raw_snippet)
+    if primary_target:
+        return "event:ownership-transfer:" + _canonical_company_name(primary_target)
     recovered_target = evidence_transaction_target(item.item.title, item.item.raw_snippet)
     if recovered_target:
         return "event:ownership-transfer:" + _canonical_company_name(recovered_target)
@@ -3027,7 +3120,8 @@ def _asset_contains_prose(value: str) -> bool:
         re.search(
             r"\d+개(?:매각|점포)|예정이다|덜어낸|본체인|여기에|매각할|"
             r"(?:회생계획안?|계획|방침)에따라|(?:인가|승인)이후|"
-            r"(?:발표|공시|밝힌|설명한)(?:뒤|후)|(?:나섰고|나서고|진행하는)",
+            r"(?:발표|공시|밝힌|설명한)(?:뒤|후)|(?:나섰고|나서고|진행하는)|"
+            r"(?:노조|노동조합|직원|관계자)(?:는|가|의|도)",
             value,
         )
     )
@@ -3416,6 +3510,9 @@ def union_merger_event_key(item: ClassifiedItem) -> str:
 
 
 def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
+    succession_key = _succession_event_key(item)
+    if succession_key:
+        return succession_key
     personnel_key = _personnel_event_key(item)
     if personnel_key:
         return personnel_key

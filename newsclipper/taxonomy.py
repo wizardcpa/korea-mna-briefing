@@ -11,6 +11,7 @@ from newsclipper.event_semantics import (
     has_ambiguous_rejected_bid_and_tender,
     is_funding_program_cumulative_result,
     is_investment_fund_raising,
+    is_named_acquisition_financing_headline,
     is_investment_recommendation_article,
     is_business_dispute_without_current_deal,
     is_unconfirmed_transaction_headline,
@@ -24,6 +25,7 @@ from newsclipper.company_extractor import (
     business_unit_transaction_evidence,
     headline_personnel_change_subject,
     headline_primary_transaction_clause,
+    parent_absorption_parties,
 )
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.geography_evidence import korean_transaction_target_operations, validated_geography_parties
@@ -749,6 +751,19 @@ def infer_event_type(
 ) -> str:
     text = _compact(f"{item.title} {item.raw_snippet}")
     if item.origin != "dart":
+        if is_municipal_facility_investment(item.title, item.raw_snippet):
+            evidence = _secondary_acquisition_review_evidence(item.raw_snippet)
+            if evidence:
+                item.metadata["editorial_review"] = {
+                    "reason_codes": ["municipal_capex_not_funding", "secondary_acquisition_requires_review"],
+                    "source_url": item.url,
+                    "headline": item.title,
+                    "evidence_text": evidence,
+                }
+                return EVENT_REVIEW
+            return EVENT_NON_DEAL
+        if is_bidder_operating_outlook(item.title) or is_bond_issuance_with_deal_background(item.title):
+            return EVENT_NON_DEAL
         if headline_personnel_change_subject(item.title):
             return EVENT_GOVERNANCE
         if is_existing_subsidiary_stake_increase(item.title, item.raw_snippet):
@@ -897,6 +912,10 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
     text = _compact(f"{item.title} {item.raw_snippet}")
     if item.origin == "dart":
         return ROLE_FILING
+    if is_bidder_operating_outlook(item.title) or is_bond_issuance_with_deal_background(item.title):
+        return ROLE_ANALYSIS
+    if is_municipal_facility_investment(item.title, item.raw_snippet):
+        return ROLE_ANALYSIS
     if headline_personnel_change_subject(item.title):
         return ROLE_REACTION
     if is_self_tender_offer(item.title, item.raw_snippet) or is_owner_stake_tender_offer(item.title, item.raw_snippet):
@@ -1534,9 +1553,82 @@ def current_transaction_clause(clause: str, *, reference_year: int | None = None
     return clause.strip()
 
 
+def is_bidder_operating_outlook(title: str) -> bool:
+    """A bidder's earnings outlook does not update the acquisition process."""
+
+    dense = re.sub(r"\s+", "", title)
+    return bool(
+        re.search(r"인수전.{0,18}(?:부담|불확실성|우려).{0,12}(?:완화|해소|줄어|감소)", dense)
+        and re.search(r"성장|실적|매출|이익|수익성|주가|투자심리", dense)
+        and not re.search(r"우선협상.{0,8}선정|(?:인수|매각|합병|거래|계약).{0,10}(?:체결|종결|완료|승인|철회|무산)", dense)
+    )
+
+
+def is_bond_issuance_with_deal_background(title: str) -> bool:
+    """Keep a bond issuance separate from its old ownership/CoC background."""
+
+    dense = re.sub(r"\s+", "", title)
+    main = re.split(r"…|⋯|\.{3}", dense, maxsplit=1)[0]
+    if not re.search(r"(?:공모채|회사채|채권).{0,16}(?:\d|발행|수요예측|조달)", main):
+        return False
+    if is_named_acquisition_financing_headline(title) or re.search(r"인수(?:금융|자금|대금|재원)", dense):
+        return False
+    return not bool(re.search(
+        r"(?:인수|매각|합병|거래|계약).{0,10}(?:체결|종결|완료|승인|철회|무산)|"
+        r"최대주주.{0,6}(?:변경|교체).{0,6}(?:확정|완료)", dense,
+    ))
+
+
+def is_municipal_facility_investment(title: str, snippet: str = "") -> bool:
+    """A city's factory-location investment is CAPEX, not the firm's round."""
+
+    clean = re.sub(r"^(?:\[[^]]+\]\s*)+", "", str(title or "")).strip()
+    if not re.match(r"[가-힣]{1,12}(?:시|군|구|도)(?:[,，]|\s)", clean):
+        return False
+    dense = re.sub(r"\s+", "", clean)
+    if not re.search(r"투자(?:유치|협약)", dense):
+        return False
+    if re.search(r"시리즈[a-fA-F]|시드|브릿지|브리지|지분투자|유상증자", dense):
+        return False
+    return bool(
+        re.search(r"(?:공장|생산시설|제조시설|제조설비|산업단지).{0,12}(?:건립|증설|신설|조성|이전)", dense)
+        or (re.search(r"투자(?:양해각서|협약)|투자\s*mou", snippet, re.IGNORECASE)
+            and re.search(r"(?:공장|생산시설|제조시설|제조설비).{0,16}(?:건립|증설|신설|이전)", snippet))
+    )
+
+
+def _secondary_acquisition_review_evidence(snippet: str) -> str:
+    # Preserve source text for editorial review; never synthesize another card
+    # or treat the facility budget as the separate acquisition's consideration.
+    return " | ".join(dict.fromkeys(
+        clause.strip() for clause in re.split(r"(?<=[.!?])\s+|\s*\|\s*", snippet)
+        if re.search(r"(?:을|를)\s*(?:인수|합병)|인수[·ㆍ\s]*합병", clause)
+    ))
+
+
+def _is_funding_provider_aggregate_result(title: str, snippet: str) -> bool:
+    dense = re.sub(r"\s+", "", title)
+    if re.search(r"시리즈[a-fA-F]|시드|브릿지|브리지|(?:로부터|에서).{0,16}투자유치", dense):
+        return False
+    main = re.split(r"…|⋯|\.{3}", dense, maxsplit=1)[0]
+    if (re.search(r"\d[\d,.]*(?:조|억|만)(?:원|달러)?.{0,12}투자(?:를)?유치", main)
+            and not re.search(r"\d+개(?:사|기업|회사|팀)|누적|지원성과", main)):
+        # A recipient's current raise wins over aggregate program history in
+        # its snippet or a later headline clause.
+        return False
+    provider = re.search(r"펀드(?:를)?만들|펀드(?:조성|결성)|창업지원|성장지원|상생금융대상|지원성과", dense)
+    aggregate = re.search(
+        r"(?:지원|육성|보육).{0,40}(?:스타트업|기업|회사|팀).{0,12}\d+개.{0,25}"
+        r"(?:\d+개(?:회사|기업|사|팀))?.{0,20}투자(?:를)?유치", re.sub(r"\s+", "", snippet),
+    )
+    return bool(provider and aggregate)
+
+
 def is_funding_support_content(title: str, snippet: str = "") -> bool:
     """Distinguish fundraising as a service/purpose from an actual raise."""
 
+    if _is_funding_provider_aggregate_result(title, snippet):
+        return True
     dense = re.sub(r"\s+", "", title.lower())
     support = bool(re.search(
         r"투자유치.{0,24}(?:코칭|교육|멘토링|컨설팅|경쟁력|역량|지원|캠프|프로그램|설명회|상담)|"
@@ -2275,6 +2367,10 @@ def _is_internal_reorganization(text: str) -> bool:
     """Recognize mergers that reorganize entities under the same owner."""
 
     compact = _compact(text)
+    if parent_absorption_parties(text):
+        # A named subsidiary absorbing its own named parent changes the legal
+        # structure; its existing parent's 100% holding is not a new takeover.
+        return True
     # The main action can reorganize existing ownership without a merger.
     # A cancelled sponsor holding is not a purchase price or a new owner;
     # later "sale momentum" language does not change that event's nature.
@@ -3434,6 +3530,18 @@ def _contains_geography_term(text: str, term: str) -> bool:
 
 def _has_foreign_party_context(text: str) -> bool:
     compact = _compact(text)
+    # An existing overseas subsidiary's operating outlook does not locate
+    # another company named in the acquisition headline. Only remove an
+    # explicit operating clause with no transaction action of its own.
+    places = "|".join(re.escape(_compact(term)) for term in ("해외", *FOREIGN_CONTEXT_TERMS))
+    outlooks = list(re.finditer(
+        rf"(?:{places})\s*(?:현지\s*)?(?:법인|자회사|사업부)(?:의)?\s*"
+        r"(?:성장|실적|매출|이익|수익성|판매|수출|생산량)", compact,
+    ))
+    for match in reversed(outlooks):
+        following_clause = re.split(r"[.!?。|;…⋯]", compact[match.end():], maxsplit=1)[0]
+        if not re.search(r"인수|매각|합병|지분|투자", following_clause):
+            compact = compact[:match.start()] + compact[match.end():]
     if re.search(
         r"해외\s*.{0,12}(?:기업|회사|업체|법인|자회사|사업부|투자자|펀드)",
         compact,

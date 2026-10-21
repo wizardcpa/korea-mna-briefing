@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 
 from newsclipper.models import NewsItem
 from newsclipper.dart_details import is_dart_schema_label_value
@@ -1039,6 +1040,38 @@ def headline_personnel_change_subject(title: str) -> str:
     return ""
 
 
+@lru_cache(maxsize=8192)
+def _headline_process_target(clause: str) -> str:
+    """Bind the target of a process clause before comparing whole headlines."""
+    clause = LEADING_BRACKET_RE.sub("", clause).strip()
+    milestone = r"(?:우선협상(?:대상자?|자)?|우협(?:대상자)?|예비입찰|본입찰)"
+    patterns = (
+        # Buyer-first reports still identify Target as the acquired issuer.
+        rf"(?<![가-힣A-Za-z0-9])(?P<target>{COMPANY_CORE}?)\s+인수\s+{milestone}",
+        rf"(?<![가-힣A-Za-z0-9])(?P<target>{COMPANY_CORE}?)\s+인수\s+(?:공식화|추진)",
+        rf"[,，]\s*(?P<target>{COMPANY_CORE}?)(?:은|는)?\s+{milestone}",
+        rf"^(?P<target>{COMPANY_CORE}?)(?:은|는)?\s+(?:인수\s+)?{milestone}",
+        # Target는 Buyer 우선협상 속도: the intervening name is the bidder.
+        rf"^(?P<target>{COMPANY_CORE}?)(?:은|는)\s+{COMPANY_CORE}\s+{milestone}",
+        rf"^(?P<target>{COMPANY_CORE}?)(?:은|는)?\s+새\s*주인\s*(?:후보|윤곽)",
+        rf"^(?P<target>{COMPANY_CORE}?)(?:은|는)?\s+인수전\s+[‘'\"]",
+        rf"(?<![가-힣A-Za-z0-9])(?P<target>{COMPANY_CORE}?)(?:은|는)?\s+"
+        r"매각(?:은|는)?\s*(?:공고|본입찰|추진|속도|재개|재추진|내달|다음\s*달|\d+월|연기)",
+    )
+    for pattern in patterns:
+        match = re.search(pattern, clause, flags=re.I)
+        if match:
+            if re.match(r"\s*(?:팀|컨소시엄|컨소|연합)", clause[match.end():]):
+                # 'Buyer 우협 팀에 참여' describes the bidder's team; Buyer
+                # is not the acquired issuer despite the nearby milestone.
+                continue
+            name = clean_company_candidate(match["target"])
+            if name and name not in {"인수", "매각", "컨소시엄", "주관사"}:
+                return name
+    return ""
+
+
+@lru_cache(maxsize=8192)
 def headline_primary_transaction_clause(title: str) -> str:
     """Scope mixed sale-process headlines to their first named event.
 
@@ -1046,20 +1079,163 @@ def headline_primary_transaction_clause(title: str) -> str:
     applies when BOTH sides of an ellipsis independently name a sale target.
     Ordinary supplementary clauses and seller/buyer phrasing stay intact.
     """
-    clauses = re.split(r"\s*(?:…|⋯|\.{3})\s*", title, maxsplit=1)
+    clauses = re.split(r"\s*(?:…|⋯|\.{2,}|·{2,})\s*", title, maxsplit=1)
     if len(clauses) != 2:
         return title
     first, second = clauses
-    target_pattern = (
-        rf"^(?P<company>{COMPANY_CORE}?)(?:은|는)?\s+"
-        r"(?:인수\s+)?(?:우선협상대상자?|우선협상자|우협|"
-        r"매각(?:은|는)?\s*(?:공고|본입찰|추진|속도|재개|재추진))"
-    )
-    left = re.match(target_pattern, LEADING_BRACKET_RE.sub("", first))
-    right = re.match(target_pattern, second)
-    if left and right and left["company"] != right["company"]:
+    left, right = _headline_process_target(first), _headline_process_target(second)
+    if left and right and left != right:
         return first.strip()
     return title
+
+
+@lru_cache(maxsize=8192)
+def headline_primary_transaction_target(title: str, snippet: str = "") -> str:
+    """Resolve a process target, including a company framed through its owners.
+
+    A person named before '인수' is not the acquired company. A snippet can
+    complete that headline only when its explicit sale target is also named
+    in the headline; another portfolio company cannot supply the target.
+    """
+    scoped = headline_primary_transaction_clause(title)
+    # When the first clause is a signed/completed deal, a second process
+    # clause cannot supply its target merely because the parser knows it.
+    first = re.split(r"…|⋯|\.{2,}|·{2,}", scoped, maxsplit=1)[0]
+    target = _headline_process_target(first)
+    if target:
+        return target
+    if not re.search(r"인수|매각", scoped) or not re.search(
+        r"손자|손녀|외손|창업주|회장|사장|대표|세운", scoped,
+    ):
+        return ""
+    targets = {
+        name for match in re.finditer(
+            rf"(?<![가-힣A-Za-z0-9])(?P<target>{COMPANY_CORE}?)\s+"
+            r"(?:매각\s+주관사|인수\s+우선협상|매각\s+본입찰)", snippet,
+        )
+        if (name := clean_company_candidate(match["target"]))
+        and re.search(rf"(?<![가-힣A-Za-z0-9]){re.escape(name)}(?=$|[^가-힣A-Za-z0-9]|[은는이가의를])", scoped)
+    }
+    return next(iter(targets)) if len(targets) == 1 else ""
+
+
+def governance_succession_evidence(
+    title: str, snippet: str = "", *, company_hint: str = "",
+) -> dict[str, str]:
+    # Every caller gets its own flat evidence record. Only text parsing is
+    # cached; per-article reconciliation must never modify another article.
+    return dict(_governance_succession_evidence(title, snippet, company_hint))
+
+
+@lru_cache(maxsize=8192)
+def _governance_succession_evidence(
+    title: str, snippet: str, company_hint: str,
+) -> dict[str, str]:
+    """Separate the issuer from people in a current succession report.
+
+    Adoption is a method of succession, not a company or a new acquisition.
+    Anonymous recipient reports retain the company and method; only a unique
+    matching same-day named recipient may complete their identity later.
+    """
+    text = f"{title} {snippet}"
+    if not re.search(r"승계|증여|경영권\s*(?:이양|맡겨)", title):
+        return {}
+    # Scope this evidence to concrete ownership succession, not generic
+    # management appointments or speculative plans unrelated to share gifts.
+    if not re.search(r"지분|주식|경영권|양자|양아들|입양", text):
+        return {}
+    clean_title = LEADING_BRACKET_RE.sub("", title)
+    candidates: set[str] = set()
+    patterns = (
+        rf"(?P<company>{COMPANY_CORE}?)\s+(?:창업주|후계자|경영권\s*승계)",
+        rf"(?P<company>{COMPANY_CORE}?)\s+[가-힣]{{2,4}}\s+(?:회장|사장|대표)",
+        rf"(?P<company>{COMPANY_CORE}?)\s+[가-힣]{{2,4}}\s+(?:파격\s*)?승계",
+        rf"[가-힣]{{2,4}}\s+(?P<company>{COMPANY_CORE}?)\s+(?:창업주|회장|사장)",
+        rf"(?:^|…|⋯|\.{2,}|[”\"])\s*(?P<company>{COMPANY_CORE})\s*[,，]",
+        rf"(?P<company>{COMPANY_CORE})\s+회장의\s+[^.!?]{{0,12}}승계",
+    )
+    for pattern in patterns:
+        for match in re.finditer(pattern, clean_title):
+            name = clean_company_candidate(match["company"])
+            if name:
+                candidates.add(name)
+    for match in re.finditer(rf"(?P<company>{COMPANY_CORE}?)(?:은|는)\s+", snippet):
+        name = clean_company_candidate(match["company"])
+        if name and name not in {"증여", "승계", "입양", "지분", "이번", "이런", "경영권", "성인", "양자", "전문경영인"} and re.search(rf"(?<![가-힣A-Za-z0-9]){re.escape(name)}(?=$|[^가-힣A-Za-z0-9]|(?:은|는|이|가|의)\s)", title):
+            candidates.add(name)
+    if not candidates and re.search(r"양자|양아들|입양", title):
+        for clause in re.split(r"(?<=[.!?])\s+|\|", snippet):
+            if re.search(r"지난해|작년|과거|당시|다른\s*사례", clause):
+                continue
+            match = re.search(rf"(?:기업|회사)\s+(?P<company>{COMPANY_CORE}?)(?:의|은|는)\s", clause)
+            if match and re.search(r"지분|주식|증여|승계", clause):
+                candidates.add(clean_company_candidate(match["company"]))
+    candidates = {
+        name for name in candidates
+        if not re.fullmatch(r"창업주|전문경영인|회장|사장|대표|CEO(?:에)?|어린|독특한|파격|직원|양자(?:에게)?|입양(?:한|해|하고)?", name, flags=re.I)
+    }
+    # Repeated grammatical company anchors disambiguate Company Person 회장
+    # from Person Company 회장, without a hardcoded list of family names.
+    anchored = {
+        name for name in candidates
+        if re.search(rf"(?<![가-힣A-Za-z0-9]){re.escape(name)}(?:은|는|이|가|의)\s", snippet)
+        or re.search(rf"(?:기업|회사)\s+{re.escape(name)}(?=\W|의|은|는|$)", snippet)
+        or re.search(rf"{re.escape(name)}\s+(?:창업주|후계자|경영권\s*승계|회장의)", clean_title)
+        or re.search(rf"(?:^|…|⋯|\.{2,}|[”\"])\s*{re.escape(name)}\s*[,，]", clean_title)
+    }
+    hinted = bool(company_hint and re.search(
+        rf"(?<![가-힣A-Za-z0-9]){re.escape(company_hint)}(?=$|[^가-힣A-Za-z0-9]|[은는이가의])", text,
+    ))
+    if hinted:
+        company = company_hint
+    elif len(anchored) == 1:
+        company = next(iter(anchored))
+    elif len(candidates) == 1:
+        company = next(iter(candidates))
+    else:
+        return {}
+    if company in {"대표", "회장", "창업주", "전문경영인", "양아들", "양자"}:
+        return {}
+    donors, recipients = set(), set()
+    company_re = re.escape(company)
+    for pattern in (
+        rf"{company_re}\s+(?P<person>[가-힣]{{2,4}})\s*(?:\(\d+\))?\s*(?:회장|창업주)",
+        rf"(?P<person>[가-힣]{{2,4}})\s+{company_re}\s+(?:회장|창업주)",
+        rf"{company_re}(?:의)?\s+창업주\s+(?P<person>[가-힣]{{2,4}})",
+    ):
+        donors.update(m["person"] for m in re.finditer(pattern, text))
+    recipient_text = title + " " + " ".join(
+        clause for clause in re.split(r"(?<=[.!?])\s+|\|", snippet)
+        if not re.search(r"지난해|작년|과거|당시|다른\s*사례", clause)
+        and re.search(rf"(?<![가-힣A-Za-z0-9]){company_re}(?=$|[^가-힣A-Za-z0-9]|[은는이가의])", clause)
+    )
+    for pattern in (
+        r"(?P<person>[가-힣]{2,4})\s*대표(?:이사)?(?:에게|에)\s+(?:지분|주식|경영권|승계)",
+        r"(?P<person>[가-힣]{2,4})\s*대표(?:이사)?(?:가|를)?\s+(?:(?:성인\s*)?양자|입양|승계)",
+        r"(?:전문경영인|후계자)\s+(?P<person>[가-힣]{2,4})\s*대표",
+    ):
+        recipients.update(m["person"] for m in re.finditer(pattern, recipient_text))
+    recipients.difference_update({company, "전문경영인", "차세대"})
+    donors.discard(company)
+    method = "adoption" if re.search(r"입양|양자|양아들", text) else "share-succession"
+    return {
+        "company": company,
+        "donor": next(iter(donors)) if len(donors) == 1 else "",
+        "recipient": next(iter(recipients)) if len(recipients) == 1 else "",
+        "method": method,
+        "source": "headline_company_and_succession_roles",
+    }
+
+
+def parent_absorption_parties(title: str) -> tuple[str, str] | None:
+    match = re.match(
+        rf"^(?P<survivor>{COMPANY_CORE})\s*[,，]\s*"
+        rf"(?:자신의\s+)?모회사\s+(?P<parent>{COMPANY_CORE})\s*흡수합병", title,
+    )
+    if not match or re.search(r"스팩|SPAC|신규\s*인수|인수\s*후", title, flags=re.I):
+        return None
+    pair = tuple(clean_company_candidate(match[k]) for k in ("survivor", "parent"))
+    return pair if all(pair) and pair[0] != pair[1] else None
 
 
 def is_plausible_transaction_entity(
@@ -1091,6 +1267,17 @@ def is_plausible_transaction_entity(
     cleaned = clean_company_candidate(unqualified)
     if not cleaned:
         return False
+    if re.fullmatch(r"(?:팀|노조|직원|주주|관계자)(?:에|에게|는|가|의|도)", cleaned):
+        return False
+    if re.fullmatch(r"입양(?:해|하고|한)?|삼아|맡겨", cleaned) and re.search(
+        r"승계|증여|양자|양아들|경영권", f"{title} {snippet}",
+    ):
+        return False
+    if title and re.search(
+        rf"(?:손자|손녀|외손자|외손녀|장남|차남|장녀|차녀)\s+{re.escape(cleaned)}(?=\W|[은는이가의]|$)",
+        title,
+    ) and not personal_stake_transaction_parties(title, snippet):
+        return False
     if re.fullmatch(
         r"(?:사임|사퇴|퇴임|취임|유임|해임|현금|전액|전량|지분|주식|"
         r"기술이전|전략|공유|거쳐|확정하고|현재까지|토대로|따라|만나|외에|"
@@ -1120,6 +1307,9 @@ def is_plausible_transaction_entity(
 def headline_sale_process_subject(title: str) -> str:
     """Bind a named issuer before a process milestone, not its advisers."""
     title = headline_primary_transaction_clause(LEADING_BRACKET_RE.sub("", title))
+    scoped_target = _headline_process_target(title)
+    if scoped_target and is_plausible_transaction_entity(scoped_target, title=title):
+        return scoped_target
     match = re.match(
         rf"^(?P<target>{COMPANY_CORE}?)\s+"
         r"(?:(?:경영권\s*)?(?:인수|매각)\s*)?"
@@ -1211,6 +1401,18 @@ def business_unit_transaction_evidence(title: str, snippet: str) -> dict[str, ob
     """
     unit = r"(?:[가-힣A-Za-z]{1,20}\s*)?(?:특수사업부문|특수사업부|사업부문|사업부|영업부문|사업)|방산"
     amount = r"(?:\d[\d,.]*\s*(?:조|억|만)?\s*(?:원)?(?:에)?\s*)?"
+    # Newspaper headlines may omit the comma and insert the buyer's strategic
+    # rationale. Require a priced, explicitly named seller/unit acquisition;
+    # the intervening rationale cannot become part of the owner or asset.
+    unpunctuated = re.match(
+        rf"^(?P<buyer>{COMPANY_CORE})\s+"
+        r"[^,，.!?…]{0,45}?(?:강화|확대|완성|확보|일원화)\s+"
+        rf"(?P<seller>{COMPANY_CORE})\s+(?P<asset>{unit})\s+"
+        r"(?P<price>\d[\d,.]*\s*(?:조|억|만)\s*원?(?:에)?)\s*인수", title,
+    )
+    if unpunctuated:
+        title = (f"{unpunctuated['buyer']}, {unpunctuated['seller']} "
+                 f"{unpunctuated['asset']} {unpunctuated['price']} 인수")
     buyer_lead = re.match(rf"^(?P<buyer>{COMPANY_CORE})\s*[,，]", title)
     if buyer_lead:
         lead_clause, *later_clauses = re.split(r"…|⋯|\.{3}", title)
@@ -1285,6 +1487,13 @@ def business_unit_transaction_evidence(title: str, snippet: str) -> dict[str, ob
     if len(longer) == 1:
         seller = next(iter(longer))
     aliases = {asset}
+    # A shortened unit label can be completed only by the same owner's
+    # explicit local name. Labour-union reaction text is not an asset owner.
+    for m in re.finditer(
+        rf"(?<![가-힣A-Za-z0-9]){re.escape(seller)}(?:의)?\s+"
+        rf"(?P<long>{re.escape(asset)}(?:부문|부))(?=[은는이가의\s(（]|$)", snippet,
+    ):
+        aliases.add(m["long"])
     for m in re.finditer(
         rf"(?P<first>{unit})\s*[(（](?P<second>{unit})[)）]", snippet,
     ):
@@ -1447,8 +1656,9 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
 
     primary_title_candidates = _from_title(title)
     personnel_subject = headline_personnel_change_subject(title)
-    process_subject = headline_sale_process_subject(title)
-    subsidiary_merger = named_subsidiary_merger_parties(title, snippet)
+    process_subject = headline_primary_transaction_target(title, snippet) or headline_sale_process_subject(title)
+    succession = governance_succession_evidence(title, snippet)
+    subsidiary_merger = named_subsidiary_merger_parties(title, snippet) or parent_absorption_parties(title)
     unit_evidence = business_unit_transaction_evidence(title, snippet)
     primary_title_candidates.extend(
         value for value in (personnel_subject, process_subject) if value
@@ -1528,7 +1738,9 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
         primary_title_candidates = [
             value for value in primary_title_candidates if unit_party_candidate(value)
         ]
-    if personnel_subject:
+    if succession:
+        title_candidates = primary_title_candidates = [succession["company"]]
+    elif personnel_subject:
         title_candidates = primary_title_candidates = [personnel_subject]
     elif process_subject:
         primary_title_candidates = [process_subject]
@@ -1583,6 +1795,8 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
         )
     ]
     candidates = by_source["title"] + by_source["structured"] + accepted_snippet
+    if succession:
+        candidates = [succession["company"]]
     companies = _drop_conjunction_particle_variants(
         _drop_dative_particle_variants(clean_company_candidates(candidates, limit=20))
     )
@@ -1754,6 +1968,9 @@ def attach_companies(item: NewsItem) -> None:
     primary_title = headline_primary_transaction_clause(item.title)
     if primary_title != item.title:
         item.metadata["primary_event_title"] = primary_title
+    succession = governance_succession_evidence(primary_title, item.raw_snippet)
+    if succession:
+        item.metadata["governance_succession_evidence"] = succession
     evidence = _extract_company_evidence(item)
     companies = evidence["companies"]
     if companies:
@@ -1775,13 +1992,13 @@ def attach_companies(item: NewsItem) -> None:
         corrected_target = corroborated_article_target(item.title, item.raw_snippet)
         editorial_subject = editorial_transaction_subject(item.title, item.raw_snippet)
         personnel_subject = headline_personnel_change_subject(primary_title)
-        process_subject = headline_sale_process_subject(primary_title)
-        subsidiary_merger = named_subsidiary_merger_parties(primary_title, item.raw_snippet)
+        process_subject = headline_primary_transaction_target(primary_title, item.raw_snippet) or headline_sale_process_subject(primary_title)
+        subsidiary_merger = named_subsidiary_merger_parties(primary_title, item.raw_snippet) or parent_absorption_parties(primary_title)
         unit_evidence = business_unit_transaction_evidence(primary_title, item.raw_snippet)
         known_roles = _known_transaction_party_roles(
             primary_title, item.raw_snippet, set(companies),
         )
-        if personnel_subject:
+        if personnel_subject or succession:
             roles = {}
         elif subsidiary_merger:
             roles = {"surviving_company": [subsidiary_merger[0]], "dissolving_company": [subsidiary_merger[1]]}

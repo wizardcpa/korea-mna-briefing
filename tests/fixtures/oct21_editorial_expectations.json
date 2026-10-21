@@ -1,0 +1,38 @@
+{
+  "provenance": "Reviewed October 21 actual collection and October 20 delivered history. Assertions use article URLs and editorial facts independently of generated identity strings.",
+  "forbidden_identity_subjects": ["JTBC는", "현대위아노조는특수사업부", "금에", "삼아", "입양해", "역합병"],
+  "require_complete_delivery_titles": true,
+  "groups": [
+    {
+      "name": "joongang-one-material-participant-update",
+      "title_contains_any": ["중앙일보"], "match_event_types": ["mna"], "card_count": 1,
+      "public_section": "국내 M&A",
+      "same_event_source_urls": ["tjb.co.kr/news05/bodo/view/id/105064", "idxno=322926", "idxno=189558", "202610201442016782923c501012_1"],
+      "required_facts": ["party:신세계"],
+      "forbidden_transaction_parties": ["팀에", "JTBC는", "정유경", "정유경의신세계"],
+      "forbidden_related_companies": ["팀에", "정유경", "JTBC는"]
+    },
+    {
+      "name": "hyundai-new-outlet-is-not-a-new-deal",
+      "title_contains_any": ["현대로템", "현대위아"], "card_count": 0,
+      "candidate_source_urls": ["idxno=364878"], "candidate_status": "unchanged"
+    },
+    {
+      "name": "ceragem-one-succession-event",
+      "title_contains_any": ["세라젬"], "card_count": 1,
+      "public_section": "지배구조·상속·승계",
+      "same_event_source_urls": ["WU5OP6U7KJERPHLU524INN7MNU", "idxno=264140"],
+      "forbidden_related_companies": ["입양해", "이환성", "입양", "삼아", "양아들"]
+    },
+    {
+      "name": "parent-absorption-is-internal-restructuring",
+      "title_contains_any": ["마뗑킴"], "card_count": 1,
+      "public_section": "기업재편",
+      "forbidden_transaction_parties": ["역합병", "하고하우스가", "있는"]
+    },
+    {"name": "factory-capex-is-not-startup-round", "title_contains_any": ["와룡식품"], "card_count": 0},
+    {"name": "support-program-award-is-not-funding", "title_contains_any": ["한국산업은행", "서울상생금융대상"], "card_count": 0},
+    {"name": "preserve-real-upstage-equity", "title_contains_any": ["업스테이지"], "card_count": 1, "public_section": "지분투자"},
+    {"name": "preserve-separate-shipbuilder-litigation-update", "title_contains_any": ["대선조선"], "card_count": 1}
+  ]
+}

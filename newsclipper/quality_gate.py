@@ -4,6 +4,7 @@ import re
 from newsclipper.company_extractor import (
     OVERSEAS_SUBSIDIARY_COUNTRIES,
     evidence_transaction_target,
+    headline_primary_transaction_target,
     is_plausible_transaction_entity,
     personal_stake_transaction_parties,
     resource_asset_transaction,
@@ -44,6 +45,7 @@ from newsclipper.renderers import (
     REGULATORY_GOVERNANCE_SECTION,
     delivery_cluster_title,
     display_cluster_section,
+    verified_cluster_geography,
 )
 from newsclipper.sources.title_recovery import is_truncated_title
 from newsclipper.taxonomy import (
@@ -700,6 +702,19 @@ def _has_resolved_transaction_subject(
             continue
         if not _claimed_transaction(cluster):
             continue
+        primary_target = headline_primary_transaction_target(item.item.title, item.item.raw_snippet)
+        if primary_target:
+            # An owner-led headline may name several people before "인수".
+            # Only the independently bound company is the acquired subject;
+            # the person's presence in a legacy ID cannot replace that proof.
+            if (
+                _normalize_token(canonical_company_name(primary_target)) in subjects
+                and is_plausible_transaction_entity(
+                    primary_target, title=item.item.title, snippet=item.item.raw_snippet,
+                )
+            ):
+                return True
+            continue
         recovered = evidence_transaction_target(item.item.title, item.item.raw_snippet)
         if (
             recovered
@@ -1118,15 +1133,15 @@ def _geography_reason(
 ) -> str:
     geographies = {effective_geography(item) for item in cluster.items}
     event_type = effective_event_type(cluster.representative)
-    verified_geographies = {
-        verified_transaction_geography(item.item) for item in cluster.items
-    } - {""}
-    if GEO_UNKNOWN in verified_geographies:
+    verified_geography = verified_cluster_geography(cluster)
+    if verified_geography == GEO_UNKNOWN:
         return "unresolved_transaction_geography"
+    if verified_geography:
+        geographies = {verified_geography}
     if (
         GEO_KOREA_RELATED in geographies
         and not geographies.intersection({"inbound", "outbound", "cross_border"})
-        and GEO_KOREA_RELATED in verified_geographies
+        and verified_geography == GEO_KOREA_RELATED
     ):
         # A verified Korean party is enough for the neutral Korea-linked heading.
         # Requiring a foreign counterparty here would invent a deal direction.
@@ -1159,9 +1174,11 @@ def _geography_reason(
     if section == MA_DOMESTIC_SECTION:
         if geographies == {GEO_FOREIGN}:
             return "foreign_only_in_domestic_section"
-        if _FOREIGN_ONLY_ACTOR_RE.search(text) and not _KOREAN_ACTOR_RE.search(text):
+        if not verified_geography and _FOREIGN_ONLY_ACTOR_RE.search(text) and not _KOREAN_ACTOR_RE.search(text):
             return "foreign_only_in_domestic_section"
     if section == MA_CROSS_BORDER_SECTION:
+        if verified_geography in {"inbound", "outbound", "cross_border"}:
+            return ""
         country_codes = _country_codes(cluster)
         has_korean = bool(country_codes.intersection(_KOREAN_COUNTRY_CODES))
         has_foreign = bool(country_codes.difference(_KOREAN_COUNTRY_CODES))

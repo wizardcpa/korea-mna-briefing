@@ -839,7 +839,7 @@ class Aug21QualityGateTest(unittest.TestCase):
     def test_pipeline_passes_unchanged_eligible_events_to_quality_comparison(self) -> None:
         observed: dict[str, object] = {}
 
-        def fake_history(items, ledger_path, *, clusters, fact_deltas):
+        def fake_history(items, ledger_path, *, clusters, fact_deltas, as_of):
             event_ids = list(
                 dict.fromkeys(history_event_id(cluster) for cluster in clusters)
             )

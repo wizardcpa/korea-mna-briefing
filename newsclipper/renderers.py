@@ -20,6 +20,8 @@ from newsclipper.amounts import (
 from newsclipper.company_extractor import (
     clean_company_candidate, extract_companies, explicit_funding_investors,
     headline_primary_transaction_clause,
+    governance_succession_evidence, is_plausible_transaction_entity,
+    personal_stake_transaction_parties, business_unit_transaction_evidence,
 )
 from newsclipper.event_semantics import (
     amount_is_share_cancellation,
@@ -2722,12 +2724,45 @@ def _cluster_editorial_item(cluster: IssueCluster) -> ClassifiedItem:
         # supplies the control relationship for the common deal. Another
         # outlet's shorter "사업 인수" wording must not erase that evidence.
         return max(internal_business_transfers, key=_cluster_item_sort_key)
+    restored_internal = [item for item in candidates if _has_same_event_internal_transfer_history(cluster, item)]
+    if restored_internal:
+        return replace(max(restored_internal, key=_cluster_item_sort_key),
+                       control_effect=CONTROL_INTERNAL_REORGANIZATION)
     current_state_primary = _cluster_current_state_primary(cluster, candidates)
     if current_state_primary is not None:
         return current_state_primary
     if cluster.representative in candidates:
         return cluster.representative
     return max(candidates, key=_cluster_item_sort_key)
+
+
+def _has_same_event_internal_transfer_history(cluster: IssueCluster, item: ClassifiedItem) -> bool:
+    record = item.item.metadata.get("_history_internal_reorganization")
+    if not isinstance(record, dict) or record.get("event_id") != history_event_id(cluster):
+        return False
+    source_title, source_snippet = str(record.get("source_title") or ""), str(record.get("source_snippet") or "")
+    if not is_explicit_internal_business_transfer(source_title, source_snippet):
+        return False
+    current = business_unit_transaction_evidence(item.item.title, item.item.raw_snippet)
+    previous = business_unit_transaction_evidence(source_title, source_snippet)
+    if not current or not previous or not item.item.published_at:
+        return False
+    try:
+        observed = datetime.fromisoformat(str(record.get("observed_at") or "").replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if not 0 <= (item.item.published_at.date() - observed.date()).days <= 30:
+        return False
+    for role in ("buyer", "seller"):
+        names = {re.sub(r"\s+", "", canonical_company_name(str(value.get(role) or ""))).casefold()
+                 for value in (record, current, previous)}
+        if len(names) != 1 or "" in names:
+            return False
+    def asset_keys(value: dict) -> set[str]:
+        return {re.sub(r"\s+", "", str(asset)).casefold() for asset in
+                [value.get("asset"), *value.get("asset_aliases", [])] if asset}
+    recorded_assets = {re.sub(r"\s+", "", str(asset)).casefold() for asset in record.get("assets", []) if asset}
+    return bool(asset_keys(current).intersection(asset_keys(previous), recorded_assets))
 
 
 def _cluster_current_state_primary(
@@ -2869,6 +2904,9 @@ def public_cluster_geography(cluster: IssueCluster) -> str:
 
 
 def _telegram_best_fit_geography(cluster: IssueCluster) -> str:
+    verified = verified_cluster_geography(cluster)
+    if verified:
+        return verified
     geography = _cluster_geography(cluster)
     if geography == GEO_KOREA_RELATED:
         return geography
@@ -3201,6 +3239,9 @@ def _transaction_country_items(cluster: IssueCluster) -> list[ClassifiedItem]:
 
 
 def _cluster_geography(cluster: IssueCluster) -> str:
+    verified = verified_cluster_geography(cluster)
+    if verified:
+        return verified
     geographies = {effective_geography(item) for item in _transaction_country_items(cluster)}
     if GEO_CROSS_BORDER in geographies or {
         GEO_INBOUND,
@@ -3223,6 +3264,42 @@ def _cluster_geography(cluster: IssueCluster) -> str:
     if GEO_FOREIGN in geographies:
         return GEO_FOREIGN
     return GEO_UNKNOWN
+
+
+def verified_cluster_geography(cluster: IssueCluster) -> str:
+    """Prefer transaction-bound evidence over per-article country guesses.
+
+    Empty means there is no accepted evidence. Unknown means accepted evidence
+    conflicts and must not fall back to majority voting or a publisher hint.
+    """
+    geographies: set[str] = set()
+    countries_by_entity: dict[str, set[str]] = defaultdict(set)
+    for member in _transaction_country_items(cluster):
+        geography = verified_transaction_geography(member.item)
+        if not geography:
+            continue
+        geographies.add(geography)
+        for party in validated_geography_parties(member.item):
+            entity = canonical_company_name(party["canonical_name"]).casefold()
+            if entity:
+                countries_by_entity[entity].add(party["country"])
+    if not geographies:
+        return ""
+    if GEO_UNKNOWN in geographies or any(len(values) > 1 for values in countries_by_entity.values()):
+        return GEO_UNKNOWN
+    if GEO_DOMESTIC in geographies and GEO_FOREIGN in geographies:
+        return GEO_UNKNOWN
+    if GEO_CROSS_BORDER in geographies or {GEO_INBOUND, GEO_OUTBOUND}.issubset(geographies):
+        return GEO_CROSS_BORDER
+    if GEO_INBOUND in geographies:
+        return GEO_INBOUND
+    if GEO_OUTBOUND in geographies:
+        return GEO_OUTBOUND
+    if GEO_DOMESTIC in geographies:
+        return GEO_DOMESTIC
+    if GEO_KOREA_RELATED in geographies:
+        return GEO_KOREA_RELATED
+    return GEO_FOREIGN
 
 
 def _cluster_sort_key(cluster: IssueCluster) -> tuple[int, bool, int, int, datetime]:
@@ -4214,6 +4291,19 @@ def _telegram_cluster_related_companies_with_entity_identity(
     title_role_aliases: set[str] = set()
     title_role_ranks: dict[str, list[int]] = defaultdict(list)
     first_seen: dict[str, int] = {}
+    people: set[str] = set()
+    for member in cluster.items:
+        succession = governance_succession_evidence(member.item.title, member.item.raw_snippet)
+        people.update(_company_alias_key(str(succession.get(role) or ""))
+                      for role in ("donor", "recipient") if succession.get(role))
+        personal = personal_stake_transaction_parties(member.item.title, member.item.raw_snippet)
+        if personal:
+            people.add(_company_alias_key(personal[0]))
+        references = member.item.metadata.get("entity_refs") or []
+        if isinstance(references, list):
+            people.update(_company_alias_key(str(reference.get("name") or ""))
+                          for reference in references if isinstance(reference, dict)
+                          and reference.get("kind") == "person")
     position = 0
     for item_index, classified in enumerate(cluster.items):
         structured_parties = classified.item.metadata.get("transaction_parties")
@@ -4243,9 +4333,16 @@ def _telegram_cluster_related_companies_with_entity_identity(
         candidates.extend(str(candidate) for candidate in structured_parties)
         for candidate in candidates:
             company = clean_company_candidate(candidate)
-            if not company or not _looks_like_company_name(company):
+            if (
+                not company or not _looks_like_company_name(company)
+                or not is_plausible_transaction_entity(
+                    company, title=classified.item.title, snippet=classified.item.raw_snippet,
+                )
+            ):
                 continue
             alias = _company_alias_key(company)
+            if alias in people:
+                continue
             normalized_company = re.sub(r"[^가-힣a-z0-9]", "", company.lower())
             # Headlines may shorten a participating subsidiary to its group.
             # Preserve the explicitly named investor for display only; never
