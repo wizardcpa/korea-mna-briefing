@@ -15,6 +15,7 @@ from newsclipper.amounts import (
     format_korean_won_amount,
     is_bid_offer_amount,
     iter_korean_won_amounts,
+    korean_won_amounts_compatible,
     parse_korean_won_amount,
 )
 from newsclipper.company_extractor import (
@@ -36,6 +37,7 @@ from newsclipper.event_semantics import (
     is_tax_reform_policy_title,
 )
 from newsclipper.event_history import (
+    _has_explicit_transaction_price_revision,
     _capital_market_pending_status_facts,
     _capital_market_status_facts,
     _policy_status_facts,
@@ -1285,6 +1287,9 @@ def _cluster_transaction_amount(
         for category, _value in profiles
         if category != "plain"
     }
+    corroborated = _corroborated_business_transfer_amount(cluster, primary, profiles)
+    if corroborated:
+        return corroborated
     if len(values) != 1 or len(categories) > 1:
         return ""
     if primary_amount:
@@ -1295,6 +1300,43 @@ def _cluster_transaction_amount(
         for amount, (category, _value) in zip(amounts, profiles)
         if category == preferred_category
     )
+
+
+def _corroborated_business_transfer_amount(
+    cluster: IssueCluster,
+    primary: ClassifiedItem,
+    profiles: list[tuple[str, str]],
+) -> str:
+    """Print a missing price only when named same-business headlines agree."""
+    subject = business_unit_transaction_evidence(primary.item.title, "")
+    if not subject or effective_event_type(primary) != EVENT_MNA:
+        return ""
+    if any(category not in {"plain", "transaction"} for category, _ in profiles):
+        return ""
+    if any(_has_explicit_transaction_price_revision(row.item.title) for row in cluster.items):
+        return ""
+    values = [parse_korean_won_amount(value) for _, value in profiles]
+    if any(value is None for value in values) or not korean_won_amounts_compatible(values):
+        return ""
+    supporting: list[tuple[str, str]] = []
+    for row in cluster.items:
+        evidence = business_unit_transaction_evidence(row.item.title, "")
+        if not evidence or any(
+            canonical_company_name(evidence.get(role, "")) != canonical_company_name(subject.get(role, ""))
+            for role in ("buyer", "seller")
+        ) or not set(evidence.get("asset_aliases", [])).intersection(subject.get("asset_aliases", [])):
+            continue
+        title_only = replace(row, item=replace(row.item, raw_snippet="", metadata={}))
+        amount = _transaction_amount(title_only)
+        category, value = _cluster_amount_profile(amount)
+        if category in {"plain", "transaction"} and parse_korean_won_amount(value) is not None:
+            supporting.append((urlsplit(row.item.url).hostname or row.item.source, amount))
+    if len({source for source, _ in supporting}) < 2:
+        return ""
+    # Every candidate passed the strict precise/coarse rounding comparison;
+    # use an actually printed amount, never an average or invented precision.
+    chosen = Counter(amount for _, amount in supporting).most_common(1)[0][0]
+    return chosen if chosen.startswith("거래액 ") else "거래액 " + chosen
 
 
 def _cluster_amount_profile(amount: str) -> tuple[str, str]:
@@ -1678,6 +1720,15 @@ def _telegram_title_facts(item: ClassifiedItem, title: str) -> set[str]:
         tags=[],
     )
     facts = material_event_facts([visible_item])
+    # An acquisition title can insert a product clause before its named asset.
+    # Preserve the buyer/seller visible in that title without borrowing roles
+    # from an undisplayed snippet or parser metadata.
+    title_roles = business_unit_transaction_evidence(title, "") if effective_event_type(item) == EVENT_MNA else {}
+    facts.update(
+        "party:" + re.sub(r"[^가-힣a-z0-9&]", "", canonical_company_name(name).lower())
+        for role in ("buyer", "seller")
+        if (name := title_roles.get(role, "")) and is_plausible_transaction_entity(name)
+    )
     if is_future_transaction_completion(item.item) or has_partial_transaction_completion(item.item):
         # The source snippet can disambiguate a truncated closing headline.
         # Removing that snippet for visible-fact extraction must not reinstate
