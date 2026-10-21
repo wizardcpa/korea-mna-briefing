@@ -160,7 +160,7 @@ class October21HistoryCorrectionTests(unittest.TestCase):
         current = deepcopy(source)
         current.url = 'https://new-outlet.example/succession/explicit-condition'
         current.source, current.published_at, current.metadata = 'new-outlet', AS_OF, {}
-        current.raw_snippet += ' 이번 지분 증여로 경영권 변동은 없다.'
+        current.title += '…경영권 변동은 없다'
         classified = classify_item(current, self.queries)
         self.assertEqual(classified.event_type, 'governance')
         facts = material_event_facts([classified])
