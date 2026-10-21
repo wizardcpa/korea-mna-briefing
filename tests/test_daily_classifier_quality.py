@@ -433,7 +433,8 @@ class DailyClassifierQualityTest(unittest.TestCase):
         )
         classified = classify_item(item, self.queries)
 
-        self.assertEqual(classified.stage, FAILED_DEAL_STAGE)
+        self.assertEqual(classified.stage, "진행 중 딜/매각설")
+        self.assertNotEqual(classified.deal_status, "failed")
         self.assertTrue(is_relevant(item, classified))
 
     def test_simple_foreign_regulatory_approval_is_retained(self) -> None:

@@ -84,6 +84,10 @@ def confirmed_contract_clauses(title: str, snippet: str = "") -> list[str]:
 
 
 def failure_is_transaction_outcome(title: str, snippet: str = "") -> bool:
+    from newsclipper.event_semantics import has_rejected_transaction_application, has_invalidated_transaction_ruling
+
+    if has_rejected_transaction_application(title) or has_invalidated_transaction_ruling(title):
+        return True
     if is_bidder_withdrawal(title):
         return True
     for claim in current_transaction_claims(title, snippet):

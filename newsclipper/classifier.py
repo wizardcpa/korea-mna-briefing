@@ -4,6 +4,8 @@ from newsclipper.event_semantics import (
     has_ambiguous_rejected_bid_and_tender,
     has_confirmed_regulatory_approval,
     has_regulatory_subcommittee_passage,
+    has_rejected_transaction_application,
+    has_invalidated_transaction_ruling,
     is_funding_program_cumulative_result,
     is_investment_fund_raising,
     is_investment_recommendation_article,
@@ -1390,8 +1392,15 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
         and not _confirmed_headline_transaction_tags(title)
     ):
         return STRATEGIC_INVESTMENT_STAGE, ["기존 주주 추가 투자"]
+    if has_rejected_transaction_application(title) or has_invalidated_transaction_ruling(title):
+        return FAILED_DEAL_STAGE, ["거래 불허·무효 판결"]
     if _is_current_transaction_litigation_outcome(title):
-        return FAILED_DEAL_STAGE, ["거래 소송 판결"]
+        if _has_unambiguous_failure_outcome(title) or _is_court_transaction_pause(title):
+            return FAILED_DEAL_STAGE, ["거래 소송 판결"]
+        # A dismissed shareholder challenge can remove a closing obstacle.
+        # The existence of a judgment alone proves neither deal failure nor
+        # completion; retain it as a live transaction update.
+        return "진행 중 딜/매각설", ["거래 소송 판결"]
     # Court-approved restructuring acquisitions often mention a rights issue,
     # which is otherwise an exclusion signal.  The named buyer and approved
     # plan are the current transaction milestone and must win first.

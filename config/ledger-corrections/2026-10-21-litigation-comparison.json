@@ -1,0 +1,65 @@
+{
+  "schema": "korea-mna-briefing.ledger-correction.v1",
+  "correction_id": "2026-10-21-delivered-litigation-outcome",
+  "evidence": [
+    {
+      "path": ".delivery-receipts/2026-10-21/39512099510.json",
+      "sha256": "f945c3634db7ebf51067a888946609da126a6674fed9f43ae6ca58dc004b0b36"
+    }
+  ],
+  "changes": [
+    {
+      "event_id": "event:ownership-transfer:대선조선",
+      "before": {
+        "facts": [
+          "status:observed"
+        ],
+        "observed_facts": [
+          "condition:control-transfer",
+          "control:control_transfer"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-10-21T08:28:46.222188+09:00",
+        "last_seen": "2026-10-21T08:28:46.222188+09:00",
+        "observed_url_hashes": [
+          "9d7f9f94299c7ebb4f9cd7b1a7a51d465867631f4aff4e4b1d760d468514d41d"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "a9f12e0892bda712ab90f84826ae73635d8ae56574bbfa21876f3adcd663148d"
+        ],
+        "last_sent": "2026-10-21T08:28:46.222188+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      },
+      "after": {
+        "facts": [
+          "status:observed"
+        ],
+        "observed_facts": [
+          "condition:control-transfer",
+          "control:control_transfer"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-10-21T08:28:46.222188+09:00",
+        "last_seen": "2026-10-21T08:28:46.222188+09:00",
+        "observed_url_hashes": [
+          "9d7f9f94299c7ebb4f9cd7b1a7a51d465867631f4aff4e4b1d760d468514d41d"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "a9f12e0892bda712ab90f84826ae73635d8ae56574bbfa21876f3adcd663148d"
+        ],
+        "last_sent": "2026-10-21T08:28:46.222188+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered",
+        "reviewed_comparison_facts": [
+          "condition:litigation-cleared"
+        ]
+      },
+      "reason": "The digest-verified delivered headline explicitly reported dismissal of sale-blocking injunctions. Retain that visible outcome only as a comparison baseline after the parser correction; do not change sent facts, observation facts, or timestamps."
+    }
+  ]
+}

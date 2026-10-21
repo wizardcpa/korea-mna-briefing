@@ -2237,6 +2237,10 @@ def explicit_current_transaction_targets(item: ClassifiedItem) -> set[str]:
 
 def transaction_scope_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     """Hard scope boundaries shared by semantic and fallback clustering."""
+    property_left = _headline_property_sale_subject(left)
+    property_right = _headline_property_sale_subject(right)
+    if property_left and property_right and property_left != property_right:
+        return True
     succession_left, succession_right = _succession_evidence(left), _succession_evidence(right)
     if succession_left and succession_right:
         if _canonical_company_name(str(succession_left["company"])) != _canonical_company_name(str(succession_right["company"])):
@@ -2724,6 +2728,11 @@ def _entity_variant_occurs(
     normalized_variant = _normalize(variant)
     if not normalized_variant:
         return False
+    if re.search(r"[\u3400-\u4dbf\u4e00-\u9fff]", variant):
+        # Compact normalization drops Han characters. A newsroom spelling
+        # such as '수협銀' must not become '수협' inside '인수 협상'.
+        # Require the original alias, including its distinguishing character.
+        return bool(re.search(re.escape(variant), raw_text, flags=re.IGNORECASE))
     if normalized_variant in {"태광", "애강"}:
         # ``태광`` is a newsroom shorthand for 태광산업, but it is also a
         # substring of unrelated legal names such as TKG태광 and 태광PE.

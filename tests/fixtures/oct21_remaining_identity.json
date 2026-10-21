@@ -1,0 +1,22 @@
+{
+  "source_run": "39512099510",
+  "description": "Coalesced source text from the saved Oct21 collection; no classifier fields reused.",
+  "articles": [
+    {
+      "title": "언론 인수전에 가려진 오리온의 중심 '두 축'…주주환원 늘리고 본업 투자도 확대 - 인더스트리뉴스",
+      "url": "https://www.industrynews.co.kr/news/articleView.html?idxno=87817",
+      "raw_snippet": "20일 투자은행(IB) 업계에 따르면 중앙일보 경영권 매각주관사인 삼일회계법인은 전날 다우키움그룹과 CJ그룹 컨소시엄을 우선협상대상자로 선정했다. 오리온은 본입찰에 참여했으나 최종 선정에서는 제외됐다. 이번...",
+      "source": "industrynews.co.kr",
+      "origin": "naver_news",
+      "published_at": "2026-10-20T11:30:00+09:00"
+    },
+    {
+      "title": "[Invest]속도 더딘 한투금융 카스카디아CC 인수 협상…운영 방침 변수",
+      "url": "https://www.investchosun.com/site/data/html_dir/2026/10/21/2026102180010.html",
+      "raw_snippet": "한투리얼에셋은 그룹 내 주요 계열사 자금으로 부동산 펀드를 조성해 유니골프앤리조트 지분 인수와 차입금 상환 자금을 마련하는 방안을 검토하고 있다. 시장에서는 유니골프앤리조트 인수와 차입금 상환 등에 3000억원... | 한 투자업계 관계자는 “미래에셋 사례처럼 금융그룹이 인수한 뒤 고객들의 이용 여건이 달라질 수 있는 만큼 고객 혜택과 향후 운영 방침이 어느 정도 정리돼야 협상도 진전될 수 있을 것”이라고 말했다.시장 일각에선... | 인수 대상은 이장원 전 유니켐 대표가 유니리조트개발을 통해 보유한 유니골프앤리조트 지분 전량이다. 한투리얼에셋은 모회사인 유니리조트개발을 함께 인수하는 방안도 열어둔 것으로 알려졌다.카스카디아CC는 27홀...",
+      "source": "investchosun.com",
+      "origin": "naver_news",
+      "published_at": "2026-10-21T07:12:00+09:00"
+    }
+  ]
+}

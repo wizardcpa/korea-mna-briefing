@@ -112,6 +112,9 @@ STOPWORDS = {
     "투자은행",
     "회사",
     "기업",
+    "언론",
+    "언론사",
+    "매체",
     "자회사",
     "계열사",
     "플랫폼",
@@ -1048,6 +1051,7 @@ def _headline_process_target(clause: str) -> str:
     patterns = (
         # Buyer-first reports still identify Target as the acquired issuer.
         rf"(?<![가-힣A-Za-z0-9])(?P<target>{COMPANY_CORE}?)\s+인수\s+{milestone}",
+        rf"(?<![가-힣A-Za-z0-9])(?P<target>{COMPANY_CORE}?)\s+인수\s+(?:협상|교섭)",
         rf"(?<![가-힣A-Za-z0-9])(?P<target>{COMPANY_CORE}?)\s+인수\s+(?:공식화|추진)",
         rf"[,，]\s*(?P<target>{COMPANY_CORE}?)(?:은|는)?\s+{milestone}",
         rf"^(?P<target>{COMPANY_CORE}?)(?:은|는)?\s+(?:인수\s+)?{milestone}",
@@ -1066,6 +1070,20 @@ def _headline_process_target(clause: str) -> str:
                 # is not the acquired issuer despite the nearby milestone.
                 continue
             name = clean_company_candidate(match["target"])
+            if re.fullmatch(r"(?:토지|건물|부동산|부지|공장|점포|지점|사업부|사업부문)", name):
+                # A bare asset category cannot replace an owner/location-
+                # qualified asset identity (e.g. 부산 건물 vs 서울 건물).
+                continue
+            if re.fullmatch(r"[A-Za-z][A-Za-z0-9&.+-]*", name) and re.search(
+                r"[A-Za-z][A-Za-z0-9&.+-]*\s+$", clause[:match.start("target")],
+            ):
+                # COMPANY_CORE is one token. Do not let its last token
+                # override an evidenced multiword company such as Direct
+                # Bullion; otherwise leave recovery to the existing parser.
+                complete_name = evidence_transaction_target(clause)
+                if complete_name:
+                    return complete_name
+                continue
             if name and name not in {"인수", "매각", "컨소시엄", "주관사"}:
                 return name
     return ""

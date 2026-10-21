@@ -10,6 +10,82 @@ def compact_event_text(value: str) -> str:
     return re.sub(r"\s+", "", str(value or "")).lower()
 
 
+def has_rejected_transaction_application(title: str) -> bool:
+    """A rejected acquisition application differs from a rejected challenge.
+
+    Bind the ruling to the application for the deal itself. A shareholder's
+    injunction or invalidity lawsuit cannot satisfy this local grammar.
+    """
+    from newsclipper.taxonomy import transaction_claim_context
+
+    dense = compact_event_text(title)
+    pattern = (
+        r"(?:인수|매각|합병|기업결합)(?:승인|허가|인가)?"
+        r"(?:신청|신고|승인안|심사)(?:을|를|이|가|은|는)?"
+        r"(?:최종|전부|모두)?(?:기각|각하|불허)"
+    )
+    for match in re.finditer(pattern, dense):
+        if transaction_claim_context(dense, match.start(), match.end()) != "current":
+            continue
+        tail = dense[match.end():]
+        if re.match(r"(?:은|는|이|가)?(?:가능성|우려|전망|예상|예정|될까|될수|않|안|아니|여부|[?？])", tail):
+            continue
+        if re.match(r"(?:결정|처분)?(?:을|를)?취소(?:소송|청구|요구|신청)", tail):
+            continue
+        return True
+    return False
+
+
+def has_invalidated_transaction_ruling(title: str) -> bool:
+    """An actual transaction-nullity ruling, not an invalidity claim."""
+    from newsclipper.taxonomy import transaction_claim_context
+
+    dense = compact_event_text(title)
+    for match in re.finditer(
+        r"(?:인수|매각|합병|거래)(?:계약)?(?:이|가|은|는)?"
+        r"(?:무효|취소)(?:라는)?(?:판결|확정)", dense,
+    ):
+        if transaction_claim_context(dense, match.start(), match.end()) != "current":
+            continue
+        if re.match(r"(?:을|를)?(?:파기|뒤집|취소(?:소송|청구|요구|신청))", dense[match.end():]):
+            continue
+        return True
+    return False
+
+
+def has_cleared_transaction_challenge(title: str, snippet: str = "") -> bool:
+    """A current dismissed challenge clears a deal obstacle, not the deal.
+
+    Only the headline supplies this milestone. A pending deal must not borrow
+    an old or unrelated lawsuit outcome from a search snippet.
+    """
+    from newsclipper.taxonomy import transaction_claim_context
+
+    clauses = re.split(r"[…⋯]|\.{2,}|[;|]", compact_event_text(title))
+    primary = clauses[0]
+    if not re.search(r"인수|매각|합병|거래|공개매수", primary):
+        return False
+    # A procedural continuation shares the leading deal; a newly named deal
+    # in a later clause must establish its own event rather than donate facts.
+    scoped = primary + "…" + "…".join(
+        clause for clause in clauses[1:]
+        if re.match(r"(?:(?:\d+대|소액|기존)?주주|법원|재판부|가처분|소송)", clause)
+    )
+    if re.search(r"(?:가처분|기각|무효판결)(?:결정)?취소(?:소송|청구)", scoped):
+        return False
+    removal = bool(re.search(r"(?:걸림돌|불확실성|장애물).{0,12}(?:제거|해소)", primary))
+    pattern = (
+        r"(?:(?:금지|정지|중지)가처분(?:신청)?|(?:무효|취소)(?:청구)?소송|무효청구소송)"
+        r"[^…|;]{0,15}(?:기각|각하)"
+    )
+    if removal:
+        pattern = r"(?:가처분|소송)(?:신청)?[^…|;]{0,15}(?:기각|각하)"
+    for match in re.finditer(pattern, scoped):
+        if transaction_claim_context(scoped, match.start(), match.end()) == "current":
+            return True
+    return False
+
+
 def is_unconfirmed_transaction_headline(title: str) -> bool:
     """An issuer's denial of a decision must not match bare ``확정``."""
     dense = compact_event_text(title)

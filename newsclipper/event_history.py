@@ -36,6 +36,7 @@ from newsclipper.event_semantics import (
     amount_is_share_cancellation,
     has_confirmed_regulatory_approval,
     has_regulatory_subcommittee_passage,
+    has_cleared_transaction_challenge,
     has_non_transaction_amount_context,
     is_fund_closing_context,
 )
@@ -1303,6 +1304,8 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             # because the article was published today.
             continue
         headline_text = _normalize_material_text(item.title)
+        if has_cleared_transaction_challenge(item.title):
+            facts.add("condition:litigation-cleared")
         facts.update(
             "party:" + _normalize_material_text(canonical_company_name(party) or party)
             for party in current_consortium_participants(item.title)

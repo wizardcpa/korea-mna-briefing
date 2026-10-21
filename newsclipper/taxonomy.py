@@ -1557,11 +1557,25 @@ def is_bidder_operating_outlook(title: str) -> bool:
     """A bidder's earnings outlook does not update the acquisition process."""
 
     dense = re.sub(r"\s+", "", title)
-    return bool(
+    current_milestone = re.search(
+        r"우선협상.{0,8}선정|(?:인수|매각|합병|거래|계약).{0,10}(?:체결|종결|완료|승인|철회|무산)|"
+        r"(?:예비|본|신규)?입찰.{0,12}(?:참여|제출|돌입|착수|개시|실시)|"
+        r"인수전.{0,8}(?:합류|참여|참전|진출)", dense,
+    )
+    if current_milestone:
+        return False
+    relieved_bidder_outlook = bool(
         re.search(r"인수전.{0,18}(?:부담|불확실성|우려).{0,12}(?:완화|해소|줄어|감소)", dense)
         and re.search(r"성장|실적|매출|이익|수익성|주가|투자심리", dense)
-        and not re.search(r"우선협상.{0,8}선정|(?:인수|매각|합병|거래|계약).{0,10}(?:체결|종결|완료|승인|철회|무산)", dense)
     )
+    # The acquisition is an attention-grabbing backdrop here. The article's
+    # subject is the bidder's ordinary operating/return strategy; an old bid
+    # or another consortium's milestone in a snippet cannot create a new deal.
+    overshadowed_operations = bool(
+        re.search(r"인수전(?:에가려진|에가려졌던|이가린)", dense)
+        and re.search(r"본업|주주환원|배당|실적|매출|수익성", dense)
+    )
+    return relieved_bidder_outlook or overshadowed_operations
 
 
 def is_bond_issuance_with_deal_background(title: str) -> bool:
@@ -1572,6 +1586,18 @@ def is_bond_issuance_with_deal_background(title: str) -> bool:
     if not re.search(r"(?:공모채|회사채|채권).{0,16}(?:\d|발행|수요예측|조달)", main):
         return False
     if is_named_acquisition_financing_headline(title) or re.search(r"인수(?:금융|자금|대금|재원)", dense):
+        return False
+    financed_target = re.search(
+        r"(?:공모채|회사채|채권).{0,16}(?:발행|조달)(?:해|하여|으로|로)\s*"
+        r"(?P<target>[가-힣A-Za-z0-9&.·-]{2,40})\s+"
+        r"(?:(?:경영권|지분|사업부)\s+)?인수\s*(?:추진|검토|계획|착수)", title,
+    )
+    if financed_target and not re.search(
+        r"채권|회사채|공모채|전환사채|신주인수권부사채|본드|^(?:CB|BW)$",
+        financed_target["target"], re.IGNORECASE,
+    ):
+        # Issuing debt *to acquire the named company* is a current acquisition
+        # action, unlike a bond story merely recalling an ownership change.
         return False
     return not bool(re.search(
         r"(?:인수|매각|합병|거래|계약).{0,10}(?:체결|종결|완료|승인|철회|무산)|"
