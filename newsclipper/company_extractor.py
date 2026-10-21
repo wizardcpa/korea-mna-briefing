@@ -1145,6 +1145,109 @@ def governance_succession_evidence(
     return dict(_governance_succession_evidence(title, snippet, company_hint))
 
 
+def shareholder_engagement_evidence(title: str, snippet: str = "") -> dict:
+    """Bind a current shareholder demand to its addressee and sender.
+
+    An acquisition discussed in the demand is not the company receiving the
+    letter. Parallel, independently authored letters retain all senders and
+    cannot furnish a single campaign identity.
+    """
+    evidence = _shareholder_engagement_evidence(title, snippet)
+    return {**evidence, "actors": list(evidence["actors"])} if evidence else {}
+
+
+@lru_cache(maxsize=8192)
+def _shareholder_engagement_evidence(title: str, snippet: str) -> dict:
+    headline = LEADING_BRACKET_RE.sub("", clean_html_text(title)).strip()
+    if re.match(r"^(?:지난해|작년|과거|당시)\s", headline):
+        return {}
+    if re.search(r"(?:인수|공개매수)(?:를)?\s*(?:제안|제의)|인수\s*(?:가격|대금).{0,25}제시", headline) and not re.search(
+        r"(?:제안|제의)(?:을|를|의)?\s*(?:철회|거부|중단).{0,12}(?:요구|촉구|하라)", headline,
+    ):
+        # A public acquisition proposal is still a proposed transaction;
+        # its delivery by open letter does not make it shareholder activism.
+        return {}
+    # The company's actual decision remains a transaction, even when a
+    # previous shareholder letter explains why it happened.
+    if re.search(
+        r"(?:인수|입찰|매각)(?:전|\s*추진|\s*참여)?(?:을|를|에서)?\s*"
+        r"(?:철회|포기|중단)(?!하라)(?:\s*(?:결정|확정|발표|완료|공시|했다|한다|하기로)|\s*$)",
+        headline,
+    ):
+        return {}
+    if not re.search(
+        r"행동주의|공개서한|(?:주주|투자사)(?:들)?(?:의)?\s*(?:반발|반대)|주주들?[^.!?]{0,50}제동|"
+        r"공세|저격|촉구|중단하라|택일|(?:오너|지배주주).{0,30}(?:무보수|책임)|"
+        r"(?:주주|배당|보수|인수|경영).{0,30}요구",
+        headline,
+    ):
+        return {}
+    if not re.search(r"공개서한|행동주의|주주|오너|이사회|등기이사|무보수", f"{headline} {snippet}"):
+        return {}
+
+    company = ""
+    subject_patterns = (
+        rf"(?:공세|공격)\s*맞은\s+(?P<company>{COMPANY_CORE})",
+        rf"[\"“'‘](?P<company>{COMPANY_CORE})\s+(?:오너|지배주주|이사회)",
+        rf"[\"“'‘](?P<company>{COMPANY_CORE})[\"”'’]\s*(?:오너|이사회)",
+        rf"(?:^|[,，]\s*|[\"“])(?P<company>{COMPANY_CORE})\s*(?:에게|에)\s+[\"“]?(?:공개서한|배당|(?:{COMPANY_CORE}\s+)?인수|경영|주주|오너|등기이사)",
+        rf"[,，]\s*(?P<company>{COMPANY_CORE})\s+(?:공개서한|오너|지배주주)",
+        rf"[,，]\s*(?P<company>{COMPANY_CORE})\s+비판한\s+공개서한",
+        rf"^[\"“'‘]?(?P<company>{COMPANY_CORE})\s*[,，]\s*(?:행동주의|[^.!?]{{0,70}}(?:주주\s*반발|중단하라))",
+        rf"^(?P<company>{COMPANY_CORE})\s+주주들?\s*[,，]",
+    )
+    for pattern in subject_patterns:
+        match = re.search(pattern, headline)
+        if match:
+            company = clean_company_candidate(match["company"])
+            if company:
+                break
+    if not company:
+        return {}
+
+    actors: list[str] = []
+    actor_names = rf"{COMPANY_CORE}(?:\s*·\s*(?:美\s*|미국\s*)?{COMPANY_CORE})*"
+    actor_patterns = (
+        rf"행동주의\s*(?:펀드|투자사)?\s*(?P<actors>{actor_names})(?=\s*[,，\"“]|\s|$)",
+        rf"^(?P<actors>{actor_names})\s*[,，]\s*(?:이번엔|{re.escape(company)}(?:에|\s))",
+        rf"^(?P<actors>{actor_names})\s*[\"“]\s*{re.escape(company)}\s+",
+        rf"(?P<actors>{actor_names})\s*[,，]\s*(?:이사회에\s*)?공개서한",
+    )
+    for text in (headline, snippet):
+        for pattern in actor_patterns:
+            match = re.search(pattern, text)
+            if not match:
+                continue
+            candidates = [clean_company_candidate(re.sub(r"^(?:美|미국)\s*", "", v.strip())) for v in match["actors"].split("·")]
+            candidates = [v for v in candidates if v and v != company and v not in {"펀드", "캠페인", "공세", "투자사"}]
+            if candidates:
+                actors = candidates
+                break
+        if actors:
+            break
+    if not actors:
+        # A named sender must perform the demand in this clause. A company
+        # merely mentioned in an older acquisition cannot supply this role.
+        for clause in re.split(r"[|.!?]|\.{3}|…", snippet):
+            if not re.search(r"요구|촉구|공개서한", clause):
+                continue
+            match = re.search(
+                rf"(?<![가-힣A-Za-z0-9])(?P<actor>{COMPANY_CORE}?)(?:은|는|가|측은|측이)\s+",
+                clause,
+            )
+            if match:
+                candidate = clean_company_candidate(match["actor"])
+                if candidate and candidate != company and candidate not in {"이사회", "투자사", "양사", "두투자사", "이들"}:
+                    actors = [candidate]
+                    break
+    actors = list(dict.fromkeys(actors))
+    return {
+        "company": company, "actor": actors[0] if len(actors) == 1 else "",
+        "actors": tuple(actors), "ambiguous": len(actors) != 1,
+        "action": "shareholder-demand", "source": "explicit_current_shareholder_demand",
+    }
+
+
 @lru_cache(maxsize=8192)
 def _governance_succession_evidence(
     title: str, snippet: str, company_hint: str,
@@ -1665,6 +1768,14 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
         LEADING_BRACKET_RE.sub("", clean_html_text(item.title))
     )
     snippet = clean_html_text(item.raw_snippet)
+    engagement = shareholder_engagement_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
+    if engagement:
+        companies = list(dict.fromkeys([engagement["company"], *engagement["actors"]]))
+        return {
+            "companies": companies,
+            "provenance": {value: ["explicit_shareholder_demand"] for value in companies},
+            "candidates_by_source": {"title": companies, "structured": [], "snippet": []},
+        }
 
     dart_candidates: list[str] = []
     if item.origin == "dart":
@@ -1989,6 +2100,12 @@ def attach_companies(item: NewsItem) -> None:
     succession = governance_succession_evidence(primary_title, item.raw_snippet)
     if succession:
         item.metadata["governance_succession_evidence"] = succession
+    engagement = shareholder_engagement_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
+    if engagement:
+        item.metadata["shareholder_engagement_evidence"] = engagement
+        # The letter sender and recipient are not buyer/seller/target roles.
+        item.metadata["transaction_party_roles"] = {}
+        item.metadata.pop("transaction_parties", None)
     evidence = _extract_company_evidence(item)
     companies = evidence["companies"]
     if companies:
@@ -2873,6 +2990,12 @@ def _transaction_milestone_kinds(text: str) -> set[str]:
     }
 
 
+@lru_cache(maxsize=2)
+def _compiled_company_patterns(patterns: tuple[str, ...]) -> tuple[re.Pattern[str], ...]:
+    """Keep the two immutable company-pattern lists outside re's evicting cache."""
+    return tuple(re.compile(pattern, re.IGNORECASE) for pattern in patterns)
+
+
 def _from_title(title: str) -> list[str]:
     title = re.sub(
         r"^\s*(?:美|英|日|中|獨|佛|加|豪|印)\s*",
@@ -3207,8 +3330,8 @@ def _from_title(title: str) -> list[str]:
         rf"({COMPANY_NAME})\s+\d[\d,.가-힣]*?(?:에|으로)?\s+(?:인수|매입)",
         rf"({COMPANY_NAME})\s+(?:주식|지분)\s+\d[\d,.가-힣%]*\s+(?:취득|인수|매각|양도|처분)",
     ]
-    for pattern in patterns:
-        candidates.extend(re.findall(pattern, title, flags=re.IGNORECASE))
+    for pattern in _compiled_company_patterns(tuple(patterns)):
+        candidates.extend(pattern.findall(title))
 
     # 지배구조 기사에서 쉼표 뒤에 명시된 별도 회사만 제한적으로 수집한다.
     candidates.extend(
@@ -3260,8 +3383,8 @@ def _from_known_phrases(text: str) -> list[str]:
         r"([가-힣A-Za-z0-9&.]+(?:인베스트먼트|벤처스|캐피탈|캐피털|파트너스|자산운용|PEF?))",
     ]
     found: list[str] = []
-    for pattern in patterns:
-        found.extend(re.findall(pattern, text, flags=re.IGNORECASE))
+    for pattern in _compiled_company_patterns(tuple(patterns)):
+        found.extend(pattern.findall(text))
     return _drop_context_particle_variants(found)
 
 

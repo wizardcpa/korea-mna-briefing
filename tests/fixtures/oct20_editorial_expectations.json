@@ -103,10 +103,29 @@
       "forbidden_related_companies": ["디에이치오토넥스"]
     },
     {
-      "name": "preserve-governance",
-      "title_contains_any": ["LX홀딩스", "오리온 오너일가", "조대규", "상속은 끝났지만"],
-      "card_count": 4,
+      "name": "preserve-other-governance",
+      "title_contains_any": ["LX홀딩스", "조대규", "상속은 끝났지만"],
+      "card_count": 3,
       "public_section": "지배구조·상속·승계"
+    },
+    {
+      "name": "preserve-one-orion-shareholder-demand",
+      "title_contains_any": ["오리온"],
+      "match_event_types": ["governance"],
+      "card_count": 1,
+      "public_section": "지배구조·상속·승계",
+      "same_event_source_urls": [
+        "newsworks.co.kr/news/articleView.html?idxno=856911",
+        "pointdaily.co.kr/news/articleView.html?idxno=322769",
+        "sejungilbo.com/news/articleView.html?idxno=60695",
+        "esgeconomy.com/news/articleView.html?idxno=17045",
+        "sedaily.com/article/20103084"
+      ],
+      "forbidden_statuses": ["failed", "completed"],
+      "forbidden_facts": ["status:failed", "status:completed", "control:control_transfer"],
+      "required_transaction_parties": ["오리온", "FCP"],
+      "forbidden_related_companies": ["중앙일보"],
+      "evidence_note": "The October 19 FCP letter concerns Orion governance. All named outlets must stay in one shareholder-demand event, separate from the Joongang acquisition and independently authored letters. Check event roles and preserved sources instead of requiring one outlet's headline wording."
     },
     {
       "name": "hold-unverified-publication-clock",

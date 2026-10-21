@@ -22,6 +22,7 @@ from newsclipper.company_extractor import (
     headline_primary_transaction_clause,
     governance_succession_evidence, is_plausible_transaction_entity,
     personal_stake_transaction_parties, business_unit_transaction_evidence,
+    shareholder_engagement_evidence,
 )
 from newsclipper.event_semantics import (
     amount_is_share_cancellation,
@@ -2172,6 +2173,23 @@ def filter_telegram_delivery_clusters(
 def _is_public_governance_cluster(cluster: IssueCluster) -> bool:
     """Require a current named action or a concrete legal milestone."""
 
+    engagements = [
+        evidence for item in cluster.items
+        if (evidence := shareholder_engagement_evidence(item.item.title, item.item.raw_snippet))
+    ]
+    if engagements:
+        # Independently authored letters summarized together must not become
+        # an inferred single sender's action. The public identity must retain
+        # the same proved addressee and sender throughout this event.
+        identities = {
+            (canonical_company_name(evidence["company"]), canonical_company_name(evidence.get("actor", "")))
+            for evidence in engagements
+            if not evidence.get("ambiguous") and evidence.get("actor")
+            and evidence.get("company") and evidence.get("action") == "shareholder-demand"
+        }
+        return len(identities) == 1 and len(engagements) == len(cluster.items) and all(
+            not evidence.get("ambiguous") and evidence.get("actor") for evidence in engagements
+        )
     if any(is_owner_stake_tender_offer(item.item.title, item.item.raw_snippet) for item in cluster.items):
         return True
     issuer_tenders = [

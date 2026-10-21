@@ -26,6 +26,7 @@ from newsclipper.company_extractor import (
     headline_personnel_change_subject,
     headline_primary_transaction_clause,
     parent_absorption_parties,
+    shareholder_engagement_evidence,
 )
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.geography_evidence import korean_transaction_target_operations, validated_geography_parties
@@ -751,6 +752,8 @@ def infer_event_type(
 ) -> str:
     text = _compact(f"{item.title} {item.raw_snippet}")
     if item.origin != "dart":
+        if shareholder_engagement_evidence(item.title, item.raw_snippet):
+            return EVENT_GOVERNANCE
         if is_municipal_facility_investment(item.title, item.raw_snippet):
             evidence = _secondary_acquisition_review_evidence(item.raw_snippet)
             if evidence:
@@ -912,6 +915,8 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
     text = _compact(f"{item.title} {item.raw_snippet}")
     if item.origin == "dart":
         return ROLE_FILING
+    if shareholder_engagement_evidence(item.title, item.raw_snippet):
+        return ROLE_STATUS_UPDATE
     if is_bidder_operating_outlook(item.title) or is_bond_issuance_with_deal_background(item.title):
         return ROLE_ANALYSIS
     if is_municipal_facility_investment(item.title, item.raw_snippet):

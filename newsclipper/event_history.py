@@ -24,6 +24,7 @@ from newsclipper.company_extractor import (
     editorial_transaction_subject,
     explicit_ipo_roundup_title_issuers,
     headline_primary_transaction_clause,
+    shareholder_engagement_evidence,
 )
 from newsclipper.entity_identity import legacy_acronym_event_ids
 from newsclipper.transaction_evidence import (
@@ -1296,6 +1297,14 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             facts.add("filing:correction-request")
             state_observations.append((event_item_chronology_key(classified, index), "correction-requested", False))
             continue
+        if item.origin != "dart" and shareholder_engagement_evidence(item.title, item.raw_snippet):
+            # A shareholder's request is its own current action. Acquisition
+            # prices, failed past investments and control changes discussed in
+            # that letter do not describe the outcome of this request.
+            facts.add("status:shareholder-reaction")
+            facts.update(_visible_shareholder_demand_facts(item.title))
+            state_observations.append((event_item_chronology_key(classified, index), "shareholder-demand", False))
+            continue
         if item.origin != "dart" and (
             classified.story_role in {"analysis", "service", "roundup", "policy", "reaction"}
             or is_transaction_comment_or_demand(item.title)
@@ -1554,6 +1563,38 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         ),
     )
     return facts or {"status:observed"}
+
+
+def _visible_shareholder_demand_facts(title: str) -> set[str]:
+    """Distinguish demands explicitly stated in the current public headline.
+
+    This helper is called only after actor/issuer/action evidence is verified.
+    Snippet-only requests cannot become a sent baseline through a generic
+    'public letter' title. Nor does asking for withdrawal assert withdrawal.
+    """
+    facts: set[str] = set()
+    for clause in re.split(r"…|⋯|\.{3}|[|;]", title):
+        dense = re.sub(r"\s+", "", clause)
+        if re.search(r"지난해|작년|당시|과거|요구했던|촉구했던", dense):
+            continue
+        if re.search(
+            r"(?:요구|촉구|제안)(?:는|은|를|을)?(?:하지않|안했|안한다|안했다|없|아니|부인|"
+            r"검토|예정|계획|가능성)|(?:요구|촉구|제안).{0,6}(?:계획없|사실없|사실무근)", dense,
+        ):
+            continue
+        if re.search(r"등기이사.{0,24}(?:복귀|책임|무보수|택일)", dense):
+            facts.add("condition:shareholder-demand:board-accountability")
+        if re.search(r"배당(?:금|성향)?(?:을|를)?(?:확대|상향|증액)|(?:확대|상향|증액).{0,8}배당", dense):
+            facts.add("condition:shareholder-demand:dividend-increase")
+        withdrawal = re.search(
+            r"(?P<target>[가-힣A-Za-z0-9&.·-]{2,40})(?:의)?\s+(?:경영권\s+)?"
+            r"인수(?:를)?\s*(?:중단|철회|포기)", clause,
+        )
+        if withdrawal:
+            target = canonical_company_name(withdrawal["target"]).casefold()
+            if target:
+                facts.add("condition:shareholder-demand:acquisition-withdrawal:" + target)
+    return facts
 
 
 def _regulatory_enforcement_facts(title: str, snippet: str) -> set[str]:
@@ -3199,6 +3240,16 @@ def _is_trusted_editorial_event_id(
         )
     if semantic_id.startswith("governance:"):
         parts = semantic_id.split(":")
+        if len(parts) == 4 and parts[2] == "shareholder-demand":
+            for item in cluster.items:
+                evidence = shareholder_engagement_evidence(item.item.title, item.item.raw_snippet)
+                if (item.event_type != "governance" or not evidence
+                        or evidence.get("ambiguous") or not evidence.get("actor")
+                        or evidence.get("action") != "shareholder-demand"
+                        or canonical_company_name(evidence["company"]).casefold() != parts[1]
+                        or canonical_company_name(evidence["actor"]).casefold() != parts[3]):
+                    return False
+            return bool(cluster.items)
         return (
             len(parts) == 4
             and parts[2] == "succession"

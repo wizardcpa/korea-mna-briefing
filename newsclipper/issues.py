@@ -26,6 +26,7 @@ from newsclipper.company_extractor import (
     headline_personnel_change_subject, headline_primary_transaction_clause,
     headline_sale_process_subject, is_plausible_transaction_entity,
     headline_primary_transaction_target, governance_succession_evidence,
+    shareholder_engagement_evidence,
 )
 from newsclipper.entity_identity import (
     EntityRegistry,
@@ -2065,6 +2066,9 @@ def _is_graphy_ray_issuer_only_dart_filing(item: ClassifiedItem) -> bool:
 
 def _component_conflict_event_ids(item: ClassifiedItem) -> set[str]:
     result: set[str] = set()
+    engagement_key = _shareholder_engagement_event_key(item)
+    if engagement_key:
+        return {engagement_key}
     succession_key = _succession_event_key(item)
     if succession_key:
         return {succession_key}
@@ -2237,6 +2241,12 @@ def explicit_current_transaction_targets(item: ClassifiedItem) -> set[str]:
 
 def transaction_scope_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     """Hard scope boundaries shared by semantic and fallback clustering."""
+    engagement_left = _shareholder_engagement_event_key(left)
+    engagement_right = _shareholder_engagement_event_key(right)
+    if engagement_left or engagement_right:
+        # A demand addressed to a bidder is not the bidder's acquisition.
+        # An unresolved multi-sender roundup must not join two letters.
+        return engagement_left != engagement_right
     property_left = _headline_property_sale_subject(left)
     property_right = _headline_property_sale_subject(right)
     if property_left and property_right and property_left != property_right:
@@ -2331,6 +2341,8 @@ def _unproven_equity_filing_link(left: ClassifiedItem, right: ClassifiedItem) ->
 
 
 def _ownership_event_id(item: ClassifiedItem) -> str | None:
+    if _shareholder_engagement_event_key(item):
+        return None
     if _personnel_event_key(item) or _succession_evidence(item):
         return None
     unit_subject = _business_unit_subject(item)
@@ -3518,7 +3530,23 @@ def union_merger_event_key(item: ClassifiedItem) -> str:
     return "reaction:" + scope + ":merger-opposition"
 
 
+def _shareholder_engagement_event_key(item: ClassifiedItem) -> str:
+    if item.item.origin == "dart":
+        return ""
+    evidence = shareholder_engagement_evidence(item.item.title, item.item.raw_snippet)
+    if not evidence:
+        return ""
+    company = _canonical_company_name(str(evidence["company"]))
+    actor = _canonical_company_name(str(evidence.get("actor") or ""))
+    if not company or not actor or evidence.get("ambiguous"):
+        return "url:" + (item.item.url.strip().lower() or _normalize(item.item.title))
+    return f"governance:{company}:shareholder-demand:{actor}"
+
+
 def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
+    engagement_key = _shareholder_engagement_event_key(item)
+    if engagement_key:
+        return engagement_key
     succession_key = _succession_event_key(item)
     if succession_key:
         return succession_key

@@ -1,0 +1,82 @@
+{
+  "schema": "korea-mna-briefing.ledger-correction.v1",
+  "correction_id": "2026-10-21-orion-shareholder-demand-identity",
+  "evidence": [
+    {
+      "path": ".delivery-receipts/2026-10-20/39338807006.json",
+      "sha256": "1c48b0f408e61d45880025018e724230ae286543db50d51ee7c2bb7eab8b2abc"
+    }
+  ],
+  "changes": [
+    {
+      "event_id": "event:article:cf115dc34ac5fc67b8aaa315",
+      "before": {
+        "facts": [
+          "party:중앙일보",
+          "status:shareholder-reaction"
+        ],
+        "observed_facts": [
+          "condition:control-transfer",
+          "control:control_transfer",
+          "status:failed",
+          "status:shareholder-reaction"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-10-20T08:17:19.237455+09:00",
+        "last_seen": "2026-10-20T08:17:19.237455+09:00",
+        "observed_url_hashes": [
+          "236c8a96efdd01f8e27b9ea0b866ba731160373a91b82e729d7ca1949ce3cdc1",
+          "36876d7005b496dc5970bfec0f53e76313cd76dd36ed8b58b398d7f381815d9d",
+          "ec188f115508d40ee18316fbe672062fbc0d4b3a36937257776f305f4533f265"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "0a12326f7db99721bf02096cdd3ec1cbaf8644f7b5a15fd095c8554eaaac1e1a",
+          "88c117a529e67cae3d2b87052c7c6c8287faf8dd1dfdd2e81f3a6fd68b974604",
+          "ce63d6077548e78ed1d9357f5af97390d84c48814c745aec18471b6fd6ca63a9"
+        ],
+        "last_sent": "2026-10-20T08:17:19.237455+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      },
+      "after": {
+        "facts": [
+          "party:중앙일보",
+          "status:shareholder-reaction"
+        ],
+        "observed_facts": [
+          "condition:control-transfer",
+          "control:control_transfer",
+          "status:failed",
+          "status:shareholder-reaction"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-10-20T08:17:19.237455+09:00",
+        "last_seen": "2026-10-20T08:17:19.237455+09:00",
+        "observed_url_hashes": [
+          "236c8a96efdd01f8e27b9ea0b866ba731160373a91b82e729d7ca1949ce3cdc1",
+          "36876d7005b496dc5970bfec0f53e76313cd76dd36ed8b58b398d7f381815d9d",
+          "ec188f115508d40ee18316fbe672062fbc0d4b3a36937257776f305f4533f265"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "0a12326f7db99721bf02096cdd3ec1cbaf8644f7b5a15fd095c8554eaaac1e1a",
+          "88c117a529e67cae3d2b87052c7c6c8287faf8dd1dfdd2e81f3a6fd68b974604",
+          "ce63d6077548e78ed1d9357f5af97390d84c48814c745aec18471b6fd6ca63a9"
+        ],
+        "last_sent": "2026-10-20T08:17:19.237455+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered",
+        "reviewed_history_aliases": [
+          "event:governance:오리온:shareholder-demand:fcp"
+        ],
+        "reviewed_comparison_facts": [
+          "condition:shareholder-demand:board-accountability"
+        ]
+      },
+      "reason": "The successful digest-verified receipt names FCP, Orion and its demand for registered-director responsibility or unpaid service. Link only that delivered shareholder action to the corrected identity; retain all historical sent facts, observation facts and timestamps. Do not import background acquisition failure or control-transfer observations."
+    }
+  ]
+}
