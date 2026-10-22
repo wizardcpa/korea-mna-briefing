@@ -1,0 +1,239 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-10-23:39868911942",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-10-23",
+  "generated_at": "2026-10-22T23:19:59.788635+00:00",
+  "sent_at": "2026-10-22T23:21:14+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "39868911942",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "7195d2a99cfb12f664ad9c4d1c38ea12c530edfc",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/39868911942"
+  },
+  "artifact": {
+    "name": "ma-briefing-39868911942",
+    "telegram_path": "2026-10-23/telegram.txt",
+    "briefing_json_path": "2026-10-23/briefing.json"
+  },
+  "source_message": {
+    "sha256": "e8b2eab75484adfd699b2aa2a094c505290bee0390b0ab5918cd32a649504d97",
+    "utf8_bytes": 9332,
+    "visible_utf16_length": 2399
+  },
+  "briefing": {
+    "card_count": 40,
+    "event_ids": [
+      "event:ownership-transfer:jb금융",
+      "event:ownership-transfer:형들도",
+      "event:deal:부동산|비비안|strategic-stake",
+      "event:deal:mbk파트너스|이매진아시아|acquisition",
+      "event:ownership-transfer:bnk금융",
+      "event:ownership-transfer:대진기계",
+      "event:ownership-transfer:bnk",
+      "event:ownership-transfer:jtbc골프",
+      "event:ownership-transfer:jtbc골프도",
+      "event:ownership-transfer:중앙일보",
+      "event:ownership-transfer:중앙일보jtbc",
+      "event:ownership-transfer:금융회사",
+      "event:ownership-transfer:jb금융그룹",
+      "event:ownership-transfer:대백",
+      "event:deal:골프존카운티|씨엘|acquisition",
+      "event:ownership-transfer:케이조선",
+      "event:article:4d7880c4b689d11fa676e076",
+      "event:article:c578e6a30f21069e6dd11b16",
+      "event:deal:무역보험공사|선박금융|acquisition",
+      "event:ownership-transfer:김동선",
+      "event:ownership-transfer:신동국",
+      "event:deal:길리어드|신약|acquisition",
+      "event:article:15242774de863017d3f98a62",
+      "event:ownership-transfer:푸드나무",
+      "event:ownership-transfer:jb우리캐피탈",
+      "event:ownership-transfer:원더모빌리티",
+      "event:ownership-transfer:완전",
+      "event:deal:로아홀딩스컴퍼니그룹|폴라리스우노|acquisition",
+      "event:ownership-transfer:천경준",
+      "event:deal:ipark현대산업개발|잠실마이스|acquisition",
+      "event:deal:알티모빌리티|휴맥스|acquisition",
+      "event:article:8909653e1b742f3dc22685b7",
+      "event:deal:비즈플레이|비플페이|merger",
+      "event:deal:sjg세종|에스제이지아메리카sjgamerica|acquisition",
+      "event:article:c888a0f3827de220d04c0140",
+      "event:article:7974ecdc34e0d4be1af7c0a2",
+      "event:article:bbe74744d012cf30ebbf2f4b",
+      "event:funding:충주시:amount:krw:200억",
+      "event:funding:아리바이오:amount:krw:115억",
+      "event:article:acc8e89769c9fc248cbb49f5"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:jb금융": [
+        "stage:confirmed",
+        "status:contract",
+        "status:observed"
+      ],
+      "event:ownership-transfer:형들도": [
+        "status:tender-offer"
+      ],
+      "event:deal:부동산|비비안|strategic-stake": [
+        "price:240억원"
+      ],
+      "event:deal:mbk파트너스|이매진아시아|acquisition": [
+        "price:94억원"
+      ],
+      "event:ownership-transfer:bnk금융": [
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:대진기계": [
+        "party:에스엠국일",
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:bnk": [
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:jtbc골프": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:jtbc골프도": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:중앙일보": [
+        "party:cj올리브",
+        "status:observed",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:중앙일보jtbc": [
+        "party:jtbc",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:금융회사": [
+        "party:jb금융그룹"
+      ],
+      "event:ownership-transfer:jb금융그룹": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:대백": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:deal:골프존카운티|씨엘|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:케이조선": [
+        "party:태광그룹"
+      ],
+      "event:article:4d7880c4b689d11fa676e076": [
+        "status:observed"
+      ],
+      "event:article:c578e6a30f21069e6dd11b16": [
+        "status:observed"
+      ],
+      "event:deal:무역보험공사|선박금융|acquisition": [
+        "price:1.1291조원"
+      ],
+      "event:ownership-transfer:김동선": [
+        "price:2100억원",
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:신동국": [
+        "status:tender-offer"
+      ],
+      "event:deal:길리어드|신약|acquisition": [
+        "price:7500만달러"
+      ],
+      "event:article:15242774de863017d3f98a62": [
+        "status:preferred-bidder",
+        "status:shareholder-reaction"
+      ],
+      "event:ownership-transfer:푸드나무": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:jb우리캐피탈": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:원더모빌리티": [
+        "party:이동의즐거움"
+      ],
+      "event:ownership-transfer:완전": [
+        "party:스탠다드차타드"
+      ],
+      "event:deal:로아홀딩스컴퍼니그룹|폴라리스우노|acquisition": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:ownership-transfer:천경준": [
+        "status:observed"
+      ],
+      "event:deal:ipark현대산업개발|잠실마이스|acquisition": [
+        "filing:share-acquisition",
+        "party:ipark현대산업개발",
+        "party:잠실마이스"
+      ],
+      "event:deal:알티모빌리티|휴맥스|acquisition": [
+        "filing:share-acquisition",
+        "party:알티모빌리티",
+        "party:휴맥스"
+      ],
+      "event:article:8909653e1b742f3dc22685b7": [
+        "filing:merger-decision",
+        "party:ibks제25호스팩",
+        "party:업종"
+      ],
+      "event:deal:비즈플레이|비플페이|merger": [
+        "filing:merger-decision",
+        "party:비즈플레이",
+        "party:일자"
+      ],
+      "event:deal:sjg세종|에스제이지아메리카sjgamerica|acquisition": [
+        "filing:share-acquisition",
+        "party:sjg세종"
+      ],
+      "event:article:c888a0f3827de220d04c0140": [
+        "filing:share-acquisition",
+        "party:쌍방울"
+      ],
+      "event:article:7974ecdc34e0d4be1af7c0a2": [
+        "filing:share-disposal",
+        "party:라인게임즈"
+      ],
+      "event:article:bbe74744d012cf30ebbf2f4b": [
+        "status:regulatory-approved"
+      ],
+      "event:funding:충주시:amount:krw:200억": [
+        "amount:krw:200억"
+      ],
+      "event:funding:아리바이오:amount:krw:115억": [
+        "price:115억원"
+      ],
+      "event:article:acc8e89769c9fc248cbb49f5": [
+        "amount:krw:3000억",
+        "amount:krw:500억"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 193,
+        "telegram_sent_at": "2026-10-22T23:21:14+00:00",
+        "sha256": "e8b2eab75484adfd699b2aa2a094c505290bee0390b0ab5918cd32a649504d97",
+        "utf8_bytes": 9332,
+        "visible_utf16_length": 2399,
+        "text": "M&amp;A 브리핑 · 2026.10.23 08:10 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>JB금융, 키르기스스탄 금융사 2곳 인수 추진</b>\n- 계약 체결\n<a href=\"http://www.ftoday.co.kr/news/articleView.html?idxno=367910\">원문 열기 ↗</a>\n- 유사 보도 5건 | <a href=\"http://www.jeollailbo.com/news/articleView.html?idxno=814489\">추가 보도</a>\n\n2. <b>[김동선의 뉴한화] 형들도 공개매수 응모한다…M&amp;S 지분 정리 '첫발'</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=676424\">원문 열기 ↗</a>\n\n3. <b>비비안, 최대주주 쌍방울 부동산 240억에 인수</b>\n<a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=875370\">원문 열기 ↗</a>\n\n4. <b>MBK·영풍 “고려아연 94억 이매진아시아 인수 활용 의혹”</b>\n<a href=\"https://dealsite.co.kr/articles/171131\">원문 열기 ↗</a>\n\n5. <b>BNK금융, AI 플랫폼 구축 우선협상대상자에 삼성SDS</b>\n<a href=\"https://www.yna.co.kr/view/AKR20261022175900051?input=1195m\">원문 열기 ↗</a>\n- 유사 보도 5건 | <a href=\"https://www.livebiz.today/news/articleView.html?idxno=205851\">추가 보도</a>\n\n6. <b>에스엠국일, 대진기계 인수 우선협상대상자 선정…실사·인수조건 협의 예정</b>\n<a href=\"https://www.cbci.co.kr/news/articleView.html?idxno=618324\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.vegannews.co.kr/news/article.html?no=395788\">추가 보도</a>\n\n7. <b>BNK, 그룹 AI 구축 사업 우선협상대상자 ‘삼성SDS’</b>\n<a href=\"https://www.busan.com/view/busan/view.php?code=2026102218051317191\">원문 열기 ↗</a>\n\n8. <b>중앙그룹, JTBC골프 매물로…계열사 매각 '박차'</b>\n<a href=\"https://www.sisajournal.com/news/articleView.html?idxno=391363\">원문 열기 ↗</a>\n\n9. <b>‘골프 중계 강자’ JTBC골프도 매물로… 중앙그룹 쪼개 팔기 가속</b>\n<a href=\"https://biz.chosun.com/stock/market_trend/2026/10/22/J5POP66CTZA6DM4UCYN7ES55MY/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n\n10. <b>속도내는 중앙일보 매각작업…다우키움·범삼성가 연합군 50:30:20 지분배분 | 아주경제</b>\n- 우선협상대상자 선정 | 관련 회사: CJ올리브\n<a href=\"https://www.ajunews.com/view/20261022161954927\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://news.sbs.co.kr/news/endPage.do?news_id=N1008810166&amp;plink=ORI&amp;cooper=NAVER\">추가 보도</a>\n\n11. <b>현금 3400억 쥔 CJ올리브네트웍스…중앙일보 인수에 돈 댈 수 있나</b>\n- 우선협상대상자 선정 | 관련 회사: JTBC\n<a href=\"https://www.peoplewatch.co.kr/article/view/ppw202610220009\">원문 열기 ↗</a>\n- 유사 보도 3건 | <a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202610201155560840104659\">추가 보도</a>\n\n12. <b>JB금융그룹, 키르기스스탄 금융회사 인수 추진...'인도네시아 이어 중앙아시아 진출'</b>\n<a href=\"https://sjbnews.com/news/news.php?number=890640\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"http://www.domin.co.kr/news/articleView.html?idxno=1572862\">추가 보도</a>\n\n13. <b>JB금융그룹, 키르기스스탄 금융사 인수 추진…중앙아시아 거점 마련</b>\n<a href=\"https://www.100ssd.co.kr/news/articleView.html?idxno=213749\">원문 열기 ↗</a>\n- 유사 보도 3건 | <a href=\"https://www.polinews.co.kr/news/articleView.html?idxno=746535\">추가 보도</a>\n\n14. <b>대백 최대 주주 주식 처분 제한…경영권 매각, 법적 분쟁 비화</b>\n<a href=\"https://www.nocutnews.co.kr/news/6595266?utm_source=naver&amp;utm_medium=article&amp;utm_campaign=20261022101321\">원문 열기 ↗</a>\n\n15. <b>'MOU 체결' 씨엘·더시에나, 골프존카운티 품는다</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202610220850594080107766\">원문 열기 ↗</a>\n\n16. <b>[재계 포커스] 태광그룹, 케이조선 인수 재도전…조선업에서 '제2의 성장축' 찾기 - 폴리뉴스 Polinews</b>\n<a href=\"https://www.polinews.co.kr/news/articleView.html?idxno=746537\">원문 열기 ↗</a>\n\n17. <b>인화정공, 자금 여력 앞세워 M&amp;A 모색...조선·방산 검토</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=676343\">원문 열기 ↗</a>\n\n18. <b>현대모비스 소액주주, 램프사업 매각 반대..\"가격 근거·대금 공개해야\" &lt; 모빌리티 &lt; 증시 &lt; 경제 &lt; 기사본문 - 포쓰저널</b>\n<a href=\"http://www.4th.kr/news/articleView.html?idxno=2120193\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>무역보험공사, 용선계약 체결 조건 없이 선박금융 1조1291억 인수</b>\n<a href=\"http://www.newsroad.co.kr/news/articleView.html?idxno=66244\">원문 열기 ↗</a>\n\n2. <b>형들 지분도 산다…김동선, 공개매수 2100억원으로 확대</b>\n<a href=\"https://view.asiae.co.kr/article/2026102209494024272\">원문 열기 ↗</a>\n\n3. <b>신동국 회장, 공개매수 의무 위반 의혹…\"법적 문제없다\" 반박</b>\n<a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=620285\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://news.mtn.co.kr/article/2026102215353679535\">추가 보도</a>\n\n4. <b>길리어드, 염증질환 신약 12억7500만달러에 인수</b>\n<a href=\"https://www.medipana.com/news/articleView.html?idxno=419892\">원문 열기 ↗</a>\n\n5. <b>英 행동주의펀드 AVI “다우기술의 중앙일보 인수, 반대”</b>\n- 우선협상대상자 선정\n<a href=\"https://www.mk.co.kr/article/12182768\">원문 열기 ↗</a>\n\n6. <b>'푸드나무 인수 추진' 그린하버, 인프라 넘어 기업투자 넓힌다</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202610221553553440102267\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.vegannews.co.kr/news/article.html?no=395540\">추가 보도</a>\n\n7. <b>JB우리캐피탈, 중앙아시아 첫 진출...키르기스스탄 금융사 인수 추진</b>\n<a href=\"http://www.popcornnews.net/news/articleView.html?idxno=136953\">원문 열기 ↗</a>\n\n8. <b>이동의즐거움, '전세버스 1위' 원더모빌리티 인수 추진</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202610220811365940109232\">원문 열기 ↗</a>\n\n9. <b>스탠다드차타드, 조디아 커스터디 완전 인수 추진 보도</b>\n<a href=\"https://www.tokenpost.kr/news/breaking/425738\">원문 열기 ↗</a>\n\n10. <b>로아홀딩스컴퍼니그룹, 폴라리스우노 경영권 인수</b>\n<a href=\"https://www.mt.co.kr/stock/2026/10/22/2026102208121518878\">원문 열기 ↗</a>\n\n11. <b>[어바웃 G] 씨젠, 천경준 매각 땐 특별결의 외부 찬성표 7배 필요</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=676459\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>충주시, 피지컬 AI 로봇업체 첫 투자 유치…서울다이나믹스㈜ 200억원</b>\n<a href=\"https://www.ccdailynews.com/news/articleView.html?idxno=2447632\">원문 열기 ↗</a>\n\n2. <b>아리바이오 \"푸싱제약서 115억 규모 투자 유치\"</b>\n<a href=\"https://www.newsis.com/view/NISX20261022_0003836143\">원문 열기 ↗</a>\n\n3. <b>[로봇 밸류 인플레] 서울대 투모로로보틱스 500억 투자유치…3000억 밸류</b>\n<a href=\"https://dealsite.co.kr/articles/171099\">원문 열기 ↗</a>\n\n추가 7건은 전체 40건 제한으로 전체 후보 목록에 보관했습니다.\n\n<b>[지배구조·상속·승계]</b>\n추가 7건은 전체 40건 제한으로 전체 후보 목록에 보관했습니다.\n\n<b>[주요 공시]</b>\n1. <b>IPARK현대산업개발 - 타법인주식및출자증권취득결정</b>\n- 관련 회사: 잠실마이스\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022800176\">원문 열기 ↗</a>\n\n2. <b>휴맥스 - 타법인주식및출자증권취득결정</b>\n- 관련 회사: 알티모빌리티\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022900489\">원문 열기 ↗</a>\n\n3. <b>IBKS제25호스팩 - [기재정정]주요사항보고서(회사합병결정)</b>\n- 관련 회사: 업종\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261021000442\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022000206\">공시: 합병 결정</a>\n\n4. <b>비즈플레이 - 주요사항보고서(회사합병결정)</b>\n- 관련 회사: 일자\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022000063\">원문 열기 ↗</a>\n\n5. <b>SJG세종 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022800724\">원문 열기 ↗</a>\n\n6. <b>쌍방울 - 주요사항보고서(타법인주식및출자증권양수결정)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022000454\">원문 열기 ↗</a>\n\n7. <b>라인게임즈 - 타법인주식및출자증권처분결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022000406\">원문 열기 ↗</a>\n\n8. <b>에스엠국일 - 기타경영사항(자율공시) (소규모합병 승인 이사회 결의(주주총회 갈음) 결과보고)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022900441\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
