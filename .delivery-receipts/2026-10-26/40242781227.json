@@ -1,0 +1,140 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-10-26:40242781227",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-10-26",
+  "generated_at": "2026-10-25T23:23:44.861605+00:00",
+  "sent_at": "2026-10-25T23:25:54+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "40242781227",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "be34d604517a502af8af6ff5f599d4fd3ecba119",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/40242781227"
+  },
+  "artifact": {
+    "name": "ma-briefing-40242781227",
+    "telegram_path": "2026-10-26/telegram.txt",
+    "briefing_json_path": "2026-10-26/briefing.json"
+  },
+  "source_message": {
+    "sha256": "f277b58190cd8be6ed68b321d0e9ec1a63c8314f9a264da1be79733669fdeda1",
+    "utf8_bytes": 4157,
+    "visible_utf16_length": 1137
+  },
+  "briefing": {
+    "card_count": 18,
+    "event_ids": [
+      "event:deal:삼성sds|우정항공|acquisition",
+      "event:ownership-transfer:서해구",
+      "event:ownership-transfer:지지부진한",
+      "event:deal:대원저축은행|전북은행|acquisition",
+      "event:article:07d0948fcc3fa99d0f34d1da",
+      "event:ownership-transfer:문학동네",
+      "event:ownership-transfer:다우키움그룹",
+      "event:ownership-transfer:코오롱글로텍카매트사업부",
+      "event:ownership-transfer:롬앤",
+      "event:article:dfe4207d5259955fc7b94494",
+      "event:ownership-transfer:다우키움",
+      "event:ownership-transfer:문학동네도",
+      "event:deal:hd현대|건립은|acquisition",
+      "event:capital-market:제14호스팩:ipo",
+      "event:ownership-transfer:ytn",
+      "event:article:05fd986d582cae6c652d7e0d",
+      "event:article:e386621d02d337edf7cd044b",
+      "event:governance-analysis:이마트:2026-10-23"
+    ],
+    "delivered_event_facts": {
+      "event:deal:삼성sds|우정항공|acquisition": [
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:ownership-transfer:서해구": [
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:지지부진한": [
+        "status:observed"
+      ],
+      "event:deal:대원저축은행|전북은행|acquisition": [
+        "party:ai",
+        "party:핀다와저축은행",
+        "status:observed"
+      ],
+      "event:article:07d0948fcc3fa99d0f34d1da": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:문학동네": [
+        "party:다우키움그룹",
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:다우키움그룹": [
+        "party:중앙일보",
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:코오롱글로텍카매트사업부": [
+        "price:400억원",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:ownership-transfer:롬앤": [
+        "status:tender-offer"
+      ],
+      "event:article:dfe4207d5259955fc7b94494": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:다우키움": [
+        "status:observed",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:문학동네도": [
+        "party:다우키움그룹",
+        "status:preferred-bidder"
+      ],
+      "event:deal:hd현대|건립은|acquisition": [
+        "status:failed",
+        "status:observed"
+      ],
+      "event:capital-market:제14호스팩:ipo": [
+        "status:ipo-approved"
+      ],
+      "event:ownership-transfer:ytn": [
+        "control:control_transfer",
+        "status:failed"
+      ],
+      "event:article:05fd986d582cae6c652d7e0d": [
+        "status:observed"
+      ],
+      "event:article:e386621d02d337edf7cd044b": [
+        "status:observed"
+      ],
+      "event:governance-analysis:이마트:2026-10-23": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 194,
+        "telegram_sent_at": "2026-10-25T23:25:54+00:00",
+        "sha256": "f277b58190cd8be6ed68b321d0e9ec1a63c8314f9a264da1be79733669fdeda1",
+        "utf8_bytes": 4157,
+        "visible_utf16_length": 1137,
+        "text": "M&amp;A 브리핑 · 2026.10.26 08:10 기준\nDART: 조회 실패 / OpenDART 공시목록 1페이지 요청이 3회 실패했습니다: timed out\n\n<b>[국내 M&amp;A]</b>\n1. <b>삼성SDS, 우정항공 지분 100% 인수 계약 체결</b>\n<a href=\"https://www.ksg.co.kr/news/main_newsView.jsp?pNum=148330\">원문 열기 ↗</a>\n\n2. <b>서해구, 차기 구금고 우선협상대상자 ‘하나은행’ 선정</b>\n<a href=\"https://www.kgnews.co.kr/news/article.html?no=916548\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.gukjenews.com/news/articleView.html?idxno=3731337\">추가 보도</a>\n\n3. <b>JTBC노조 \"지지부진한 매각 절차에 구성원 불안감 호소\"</b>\n<a href=\"https://www.mediaus.co.kr/news/articleView.html?idxno=318613\">원문 열기 ↗</a>\n\n4. <b>전북은행, 핀다와 대원저축은행 공동 인수</b>\n- 관련 회사: 핀다와 저축은행, AI\n<a href=\"http://www.jjn.co.kr/news/articleView.html?idxno=1055405\">원문 열기 ↗</a>\n- 유사 보도 8건 | <a href=\"https://sjbnews.com/news/news.php?number=890726\">추가 보도</a>\n\n5. <b>SK브로드밴드, M&amp;A 검토…데이터센터 분리 후 신사업 찾는다</b>\n<a href=\"https://news.mtn.co.kr/article/2026102309170775602\">원문 열기 ↗</a>\n\n<b>[한국 연계 M&amp;A]</b>\n1. <b>다우키움그룹, 중앙일보 이어 문학동네 인수 추진…우선협상대상자 선정</b>\n<a href=\"https://www.yna.co.kr/view/AKR20261023174800005?input=1195m\">원문 열기 ↗</a>\n- 유사 보도 24건 | <a href=\"https://www.news1.kr/life-culture/book/6330845\">추가 보도</a>\n\n2. <b>다우키움그룹, 대형 출판사 '문학동네' 우선협상대상자 선정</b>\n- 관련 회사: 중앙일보\n<a href=\"http://www.yonhapnewstv.co.kr/news/AKR20261023211856pWC\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.dailian.co.kr/news/view/1705572/?sc=Naver\">추가 보도</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>코오롱글로텍, 인조잔디·카매트 사업 400억 원에 매각 완료</b>\n<a href=\"https://bizhankook.com/articles/kolon-glotech-sells-business-units.html\">원문 열기 ↗</a>\n\n2. <b>'롬앤 공개매수' 마루베니, 경영권 대신 오너 지분 우선매수권 확보</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=676526\">원문 열기 ↗</a>\n\n3. <b>피스피스스튜디오 합병 공시, 계약서 날인본으로 정정</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=396758\">원문 열기 ↗</a>\n\n4. <b>중앙일보 이어 문학동네까지…다우키움, 인수 우선협상자로 선정</b>\n- 우선협상대상자 선정\n<a href=\"https://www.etoday.co.kr/news/view/2639602\">원문 열기 ↗</a>\n\n5. <b>다우키움그룹, 중앙일보 이어 문학동네도 인수 추진</b>\n- 우선협상대상자 선정\n<a href=\"https://www.joongang.co.kr/article/25472345\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.mk.co.kr/article/12184330\">추가 보도</a>\n\n6. <b>HD현대, 美조선소 건립은 인수 실패 탓… 투자 지역·규모도 미정 [biz-플러스]</b>\n- 무산·철회\n<a href=\"https://www.sedaily.com/article/20105554?ref=naver\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>한국거래소, SK증권 제14호스팩 코스닥 상장 승인...27일 거래</b>\n<a href=\"https://www.pinpointnews.co.kr/news/articleView.html?idxno=498198\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>YTN 최대주주 변경승인 취소 청문, 이르면 11월 초 개최</b>\n<a href=\"https://www.news1.kr/it-science/cc-newmedia/6329973\">원문 열기 ↗</a>\n\n2. <b>이건희 6주기…상속 마무리·지분 재편한 삼성, 남은 과제는</b>\n<a href=\"https://dealsite.co.kr/articles/171225\">원문 열기 ↗</a>\n\n3. <b>이재용의 삼성 지배력 강화 수순…상속세 완납 후 4.5조 지분 재배치</b>\n<a href=\"https://www.ilyoseoul.co.kr/news/articleView.html?idxno=524076\">원문 열기 ↗</a>\n\n4. <b>정용진 이마트 대표 복귀…신세계 계열분리 독립경영 정비</b>\n<a href=\"https://biz.heraldcorp.com/article/10912078?ref=naver\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
