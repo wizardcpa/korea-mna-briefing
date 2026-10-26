@@ -1,0 +1,221 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-10-27:40416691175",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-10-27",
+  "generated_at": "2026-10-26T23:21:12.887687+00:00",
+  "sent_at": "2026-10-26T23:22:28+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "40416691175",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "7b515794c83cde278254191e13e6e3f6edac5c31",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/40416691175"
+  },
+  "artifact": {
+    "name": "ma-briefing-40416691175",
+    "telegram_path": "2026-10-27/telegram.txt",
+    "briefing_json_path": "2026-10-27/briefing.json"
+  },
+  "source_message": {
+    "sha256": "7bfa1bf50bcb62684704d69330727aee3c3f23d7612a762c50069cf3c6653bee",
+    "utf8_bytes": 7835,
+    "visible_utf16_length": 1929
+  },
+  "briefing": {
+    "card_count": 36,
+    "event_ids": [
+      "event:ownership-transfer:김동선",
+      "event:deal:삼성바이오로직스|폴리펩타이드|acquisition",
+      "event:deal:벤슨|아워홈|acquisition",
+      "event:article:5345a1deadd33284e47646e0",
+      "event:ownership-transfer:hll중앙도",
+      "event:ownership-transfer:위메이드",
+      "event:alias:대구백화점매각|acquisition",
+      "event:article:05a64a19cc22f4750d5d6c4a",
+      "event:article:8aa9dff4d07bb92c6a721c9f",
+      "event:ownership-transfer:진주공장",
+      "event:ownership-transfer:대산",
+      "event:ownership-transfer:코맥스",
+      "event:ownership-transfer:핀테크까지저축은행",
+      "event:deal:상상인저축은행|저축은행|acquisition",
+      "event:ownership-transfer:hll중앙",
+      "event:ownership-transfer:거대자본",
+      "event:deal:nice평가정보|나이스프라퍼티|acquisition",
+      "event:deal:aps|upi|merger",
+      "event:deal:거래구분|애경케미칼|merger",
+      "event:deal:아이윈|아이윈오토|merger",
+      "event:deal:앤에스알시|에이루트|merger",
+      "event:deal:코람코라이프로지스위탁관리부동산투자회사koramcolifelogisreit|코람코라이프인프라리츠|acquisition",
+      "event:article:896e3cbe2dc58addbf7962f8",
+      "event:deal:국도인터내셔널kukdointernational|국도화학|acquisition",
+      "event:deal:sm|카카오엔터|strategic-stake",
+      "event:funding:홍성군:amount:krw:3억",
+      "event:funding:허브:round:series-b",
+      "event:funding:입셀",
+      "event:funding:큐블랙ai:round:seed",
+      "event:capital-market:에버스핀:ipo",
+      "event:funding:중소",
+      "event:funding:소프트베리:round:series-a",
+      "event:article:6b68e9552471b35c95b10223",
+      "event:article:79161173360057a32df5f4c9",
+      "event:governance-analysis:부친:2026-10-26",
+      "event:article:17688d72200e4e46fb9f50b3"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:김동선": [
+        "price:2100억원",
+        "status:shareholder-reaction",
+        "status:tender-offer"
+      ],
+      "event:deal:삼성바이오로직스|폴리펩타이드|acquisition": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:deal:벤슨|아워홈|acquisition": [
+        "control:business_transfer",
+        "status:observed"
+      ],
+      "event:article:5345a1deadd33284e47646e0": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:hll중앙도": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:위메이드": [
+        "price:9200억원"
+      ],
+      "event:alias:대구백화점매각|acquisition": [
+        "control:control_transfer",
+        "price:1300억원"
+      ],
+      "event:article:05a64a19cc22f4750d5d6c4a": [
+        "status:observed"
+      ],
+      "event:article:8aa9dff4d07bb92c6a721c9f": [
+        "status:failed",
+        "status:observed"
+      ],
+      "event:ownership-transfer:진주공장": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:대산": [
+        "price:784억원"
+      ],
+      "event:ownership-transfer:코맥스": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:핀테크까지저축은행": [
+        "status:observed"
+      ],
+      "event:deal:상상인저축은행|저축은행|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:hll중앙": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:거대자본": [
+        "status:observed"
+      ],
+      "event:deal:nice평가정보|나이스프라퍼티|acquisition": [
+        "filing:share-acquisition",
+        "party:nice평가정보",
+        "party:나이스프라퍼티"
+      ],
+      "event:deal:aps|upi|merger": [
+        "filing:merger-decision",
+        "party:aps",
+        "party:upi"
+      ],
+      "event:deal:거래구분|애경케미칼|merger": [
+        "filing:merger-decision",
+        "party:거래구분",
+        "party:애경케미칼"
+      ],
+      "event:deal:아이윈|아이윈오토|merger": [
+        "filing:merger-decision",
+        "party:아이윈",
+        "party:아이윈오토"
+      ],
+      "event:deal:앤에스알시|에이루트|merger": [
+        "filing:merger-decision",
+        "party:앤에스알시",
+        "party:에이루트"
+      ],
+      "event:deal:코람코라이프로지스위탁관리부동산투자회사koramcolifelogisreit|코람코라이프인프라리츠|acquisition": [
+        "filing:share-acquisition",
+        "party:코람코라이프인프라리츠"
+      ],
+      "event:article:896e3cbe2dc58addbf7962f8": [
+        "control:business_transfer",
+        "party:베러스쿱크리머리",
+        "status:observed"
+      ],
+      "event:deal:국도인터내셔널kukdointernational|국도화학|acquisition": [
+        "filing:share-acquisition",
+        "party:국도화학"
+      ],
+      "event:deal:sm|카카오엔터|strategic-stake": [
+        "status:observed"
+      ],
+      "event:funding:홍성군:amount:krw:3억": [
+        "amount:krw:3억"
+      ],
+      "event:funding:허브:round:series-b": [
+        "amount:krw:50억",
+        "round:series-b"
+      ],
+      "event:funding:입셀": [
+        "status:observed"
+      ],
+      "event:funding:큐블랙ai:round:seed": [
+        "round:seed"
+      ],
+      "event:capital-market:에버스핀:ipo": [
+        "status:ipo-applied"
+      ],
+      "event:funding:중소": [
+        "status:observed"
+      ],
+      "event:funding:소프트베리:round:series-a": [
+        "funding-target:krw:30억",
+        "round:series-a",
+        "status:funding-process"
+      ],
+      "event:article:6b68e9552471b35c95b10223": [
+        "status:observed"
+      ],
+      "event:article:79161173360057a32df5f4c9": [
+        "status:observed"
+      ],
+      "event:governance-analysis:부친:2026-10-26": [
+        "status:observed"
+      ],
+      "event:article:17688d72200e4e46fb9f50b3": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 195,
+        "telegram_sent_at": "2026-10-26T23:22:28+00:00",
+        "sha256": "7bfa1bf50bcb62684704d69330727aee3c3f23d7612a762c50069cf3c6653bee",
+        "utf8_bytes": 7835,
+        "visible_utf16_length": 1929,
+        "text": "M&amp;A 브리핑 · 2026.10.27 08:10 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>[한화 인적분할, 갈라진 주주가치-후속①] 김동선 사장 2100억 공개매수, 일반주주에게 남는 것</b>\n<a href=\"http://www.smarttimes.co.kr/news/articleView.html?idxno=50030\">원문 열기 ↗</a>\n\n2. <b>삼성바이오로직스, 폴리펩타이드 경영권 이전 채비…10% 의결권 제한 해제</b>\n<a href=\"https://www.medicopharma.co.kr/news/articleView.html?idxno=70040\">원문 열기 ↗</a>\n\n3. <b>아워홈, '벤슨' 인수해 가맹사업 본격 진출</b>\n<a href=\"https://www.fetv.co.kr/news/articleView.html?idxno=312429\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261026000038\">공시: 특수관계인으로부터영업양수</a>\n\n4. <b>[기자수첩] 다우키움그룹의 중앙일보 인수, 키움증권이 발목 잡나</b>\n<a href=\"http://www.newsprime.co.kr/news/article.html?no=752326\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"http://www.newsfc.co.kr/news/articleView.html?idxno=81973\">추가 보도</a>\n\n5. <b>중앙그룹, 분리 매각 계속… 콘텐트리중앙 자회사, HLL중앙도 매물로</b>\n<a href=\"https://biz.chosun.com/stock/stock_general/2026/10/26/QKIZX52RUFHMTLUOYK7LGVBF7A/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n\n6. <b>미뤄진 위메이드 9200억 매각…법안 가정 땐 대주주 전량·잔여주주 16%</b>\n<a href=\"http://www.popcornnews.net/news/articleView.html?idxno=137274\">원문 열기 ↗</a>\n\n7. <b>대구백화점 경영권 분쟁, 1300억 본점 매각 변수로</b>\n<a href=\"https://www.kyongbuk.co.kr/news/articleView.html?idxno=4088534\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.hidomin.com/news/articleView.html?idxno=726580\">추가 보도</a>\n\n8. <b>국감 넘겼지만 KAIㆍHMM 새주인 찾기 ‘제자리’</b>\n<a href=\"https://www.dnews.co.kr/uhtml/view.jsp?idxno=202610261451415830175\">원문 열기 ↗</a>\n\n9. <b>SK하이닉스, '키오시아 지분 차익 16조 특별배당' 보도에 \"확정사항 없다\" - ZDNet korea</b>\n- 무산·철회\n<a href=\"https://zdnet.co.kr/view/?no=20261026144216\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>이누스 진주공장 매각 추진에 노동계 반발···“80여 명 고용대책 마련해야”</b>\n<a href=\"https://www.pennmike.com/news/articleView.html?idxno=130309\">원문 열기 ↗</a>\n\n2. <b>LG화학, 대산 BPA 사업 784억원에 매각… 석화사업 재편 지속</b>\n<a href=\"http://www.biztribune.co.kr/news/articleView.html?idxno=361317\">원문 열기 ↗</a>\n\n3. <b>도어락 ‘밀레’ 매물로…코맥스·솔리티 등 매각 잇따라 [시그널]</b>\n<a href=\"https://www.sedaily.com/article/20106245?ref=naver\">원문 열기 ↗</a>\n\n4. <b>보험사·핀테크까지 저축은행 인수전 가세…업계 지각변동 본격화</b>\n<a href=\"https://www.ddaily.co.kr/page/view/2026102611385549990\">원문 열기 ↗</a>\n\n5. <b>상상인저축은행, 매각 줄다리기...매력도 높은 '악동의 왝더독' 어찌할꼬?</b>\n<a href=\"https://www.financialpost.co.kr/news/articleView.html?idxno=270015\">원문 열기 ↗</a>\n\n6. <b>콘텐트리중앙, HLL중앙 매각설 관련 검토 중…구체적 결정 없어</b>\n<a href=\"https://www.topstarnews.net/news/articleView.html?idxno=16258410\">원문 열기 ↗</a>\n\n7. <b>문학동네, 거대자본에 매각 가시화…출판계 “기대보단 우려”</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=03608006645616856&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a>\n\n<b>[지분투자]</b>\n1. <b>카카오엔터, SM 지분 21.6% 추가 확보 추진</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202610260809295240101289\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>홍성군, 투자유치자문관 12일까지 공개 모집…10명 내외 위촉·최대 3억원 포상</b>\n<a href=\"https://www.gukjenews.com/news/articleView.html?idxno=3733314\">원문 열기 ↗</a>\n\n2. <b>서울 AI 허브, 투자유치 50억원 이상 AI 기업 키운다…2027년 베이비유니콘센터 조성 추진</b>\n- 시리즈 B\n<a href=\"https://www.venturesquare.net/1122764/\">원문 열기 ↗</a>\n\n3. <b>유도만능줄기세포 치료제 개발사 입셀, 빅무브벤처스 등서 투자 유치</b>\n<a href=\"https://platum.kr/archives/297061\">원문 열기 ↗</a>\n\n4. <b>\"비전AI 최적화 시간·비용 줄인다\"…큐블랙에이아이 시드 투자 유치</b>\n<a href=\"https://www.mt.co.kr/future/2026/10/26/2026102608114789442\">원문 열기 ↗</a>\n\n5. <b>[장외시황] 에버스핀·티카로스, 코스닥 상장예비심사 청구</b>\n<a href=\"https://www.etoday.co.kr/news/view/2640199\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.junggi.co.kr/news/articleView.html?idxno=38232\">추가 보도</a>\n\n6. <b>경과원 \"경기도내 중소·벤처기업 투자유치 기회 확대\"</b>\n<a href=\"https://www.newspim.com/news/view/20261026000996\">원문 열기 ↗</a>\n\n7. <b>소프트베리, 30억 시리즈A 브릿지 추진</b>\n<a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202610230703107420108387\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>한화 막내가 형들 주식을 증여받지 않고 사들이는 까닭은?</b>\n<a href=\"https://www.chosun.com/economy/stock-finance/2026/10/27/72JLIVF6JJF3HLTRJJHOQX2I44/?utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=naver-news\">원문 열기 ↗</a>\n\n2. <b>한화 막내는 왜 형들 주식을 증여받지 않고 사들이나</b>\n<a href=\"https://www.chosun.com/economy/stock-finance/2026/10/26/GFFB6KDASND7LM7SPYX6NHVDDY/?utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=naver-news\">원문 열기 ↗</a>\n\n3. <b>[오너一家②] 현대해상 정경선 부사장, 부친 지분 증여로 승계 기반 강화</b>\n<a href=\"https://www.ilyoseoul.co.kr/news/articleView.html?idxno=524086\">원문 열기 ↗</a>\n\n4. <b>신세계그룹 인사 단행, 남매 계열 분리 '성큼'</b>\n<a href=\"https://www.ngetnews.com/news/articleView.html?idxno=555096\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>NICE평가정보 - 타법인주식및출자증권취득결정</b>\n- 관련 회사: 나이스프라퍼티\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261026800210\">원문 열기 ↗</a>\n\n2. <b>APS - 주요사항보고서(회사합병결정)</b>\n- 관련 회사: UPI\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261026000284\">원문 열기 ↗</a>\n\n3. <b>애경케미칼 - 주요사항보고서(회사합병결정)</b>\n- 관련 회사: 거래구분\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261026000318\">원문 열기 ↗</a>\n\n4. <b>아이윈 - 주요사항보고서(회사합병결정)</b>\n- 관련 회사: 아이윈오토\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261026000365\">원문 열기 ↗</a>\n\n5. <b>에이루트 - 주요사항보고서(회사합병결정)</b>\n- 관련 회사: 앤에스알시\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261026000222\">원문 열기 ↗</a>\n\n6. <b>코람코라이프인프라리츠 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261026800469\">원문 열기 ↗</a>\n\n7. <b>베러스쿱크리머리 - 특수관계인에대한영업양도</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261026000042\">원문 열기 ↗</a>\n\n8. <b>국도화학 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261026800708\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
