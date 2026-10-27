@@ -1,0 +1,184 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-10-28:40599038860",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-10-28",
+  "generated_at": "2026-10-27T23:21:56.414139+00:00",
+  "sent_at": "2026-10-27T23:23:15+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "40599038860",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "f30e5f41017527db7d6c04a09e08f93035b17c1c",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/40599038860"
+  },
+  "artifact": {
+    "name": "ma-briefing-40599038860",
+    "telegram_path": "2026-10-28/telegram.txt",
+    "briefing_json_path": "2026-10-28/briefing.json"
+  },
+  "source_message": {
+    "sha256": "a823f1ec3d18dac177384c37b29bc42d011e80447ee5243400520cdf67f06af9",
+    "utf8_bytes": 6670,
+    "visible_utf16_length": 1688
+  },
+  "briefing": {
+    "card_count": 30,
+    "event_ids": [
+      "event:deal:jb금융|대원저축은행|acquisition",
+      "event:deal:더금영|현대차증권노버스파트너스|acquisition",
+      "event:ownership-transfer:mbk파트너스",
+      "event:article:66fe4f0a5a53db80ee075537",
+      "event:deal:gre자산운용|gs서초타워|acquisition",
+      "event:ownership-transfer:대원저축은행",
+      "event:ownership-transfer:필리조선소",
+      "event:article:f334a7e212bb74a4f7eb35c8",
+      "event:ownership-transfer:아크로호",
+      "event:ownership-transfer:가비아",
+      "event:ownership-transfer:jyp",
+      "event:ownership-transfer:bpa",
+      "event:ownership-transfer:상우기업",
+      "event:ownership-transfer:hll중앙까지",
+      "event:ownership-transfer:뉴넥스",
+      "event:ownership-transfer:제주대동",
+      "event:ownership-transfer:도어대시",
+      "event:deal:hybeamericas|하이브|acquisition",
+      "event:deal:두나무|하이브|acquisition",
+      "event:deal:두산로보틱스|두산신기술투자조합2호|acquisition",
+      "event:deal:인천도시가스|청라아이디씨피에프브이|acquisition",
+      "event:article:a723db3c3ea051d7921f9317",
+      "event:funding:경기혁신센터서:round:seed",
+      "event:article:49e3425dc626644ee968588b",
+      "event:governance:오너일가:succession:이재용",
+      "event:article:db102fc6b3c8026498edcba3",
+      "event:article:06d8c54f47c47a3d57c92e4f",
+      "event:governance-analysis:kai인수전:2026-10-27",
+      "event:governance-analysis:한화그룹승계:2026-10-27",
+      "event:governance-analysis:롯데렌탈:2026-10-27"
+    ],
+    "delivered_event_facts": {
+      "event:deal:jb금융|대원저축은행|acquisition": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:deal:더금영|현대차증권노버스파트너스|acquisition": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:ownership-transfer:mbk파트너스": [
+        "status:tender-offer"
+      ],
+      "event:article:66fe4f0a5a53db80ee075537": [
+        "status:observed"
+      ],
+      "event:deal:gre자산운용|gs서초타워|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:대원저축은행": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:필리조선소": [
+        "status:observed"
+      ],
+      "event:article:f334a7e212bb74a4f7eb35c8": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:아크로호": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:가비아": [
+        "party:얼라인파트너스",
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:jyp": [
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:bpa": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:상우기업": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:hll중앙까지": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:뉴넥스": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:제주대동": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:도어대시": [
+        "status:observed"
+      ],
+      "event:deal:hybeamericas|하이브|acquisition": [
+        "filing:share-acquisition",
+        "party:하이브"
+      ],
+      "event:deal:두나무|하이브|acquisition": [
+        "filing:share-disposal",
+        "party:두나무",
+        "party:하이브"
+      ],
+      "event:deal:두산로보틱스|두산신기술투자조합2호|acquisition": [
+        "filing:share-acquisition",
+        "party:두산로보틱스",
+        "party:두산신기술투자조합2호"
+      ],
+      "event:deal:인천도시가스|청라아이디씨피에프브이|acquisition": [
+        "filing:share-acquisition",
+        "party:인천도시가스",
+        "status:observed"
+      ],
+      "event:article:a723db3c3ea051d7921f9317": [
+        "status:observed"
+      ],
+      "event:funding:경기혁신센터서:round:seed": [
+        "round:seed"
+      ],
+      "event:article:49e3425dc626644ee968588b": [
+        "party:222명도",
+        "status:observed"
+      ],
+      "event:governance:오너일가:succession:이재용": [],
+      "event:article:db102fc6b3c8026498edcba3": [
+        "status:observed"
+      ],
+      "event:article:06d8c54f47c47a3d57c92e4f": [
+        "status:regulatory-criminal-referral",
+        "status:regulatory-enforcement"
+      ],
+      "event:governance-analysis:kai인수전:2026-10-27": [
+        "status:observed"
+      ],
+      "event:governance-analysis:한화그룹승계:2026-10-27": [
+        "status:observed"
+      ],
+      "event:governance-analysis:롯데렌탈:2026-10-27": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 196,
+        "telegram_sent_at": "2026-10-27T23:23:15+00:00",
+        "sha256": "a823f1ec3d18dac177384c37b29bc42d011e80447ee5243400520cdf67f06af9",
+        "utf8_bytes": 6670,
+        "visible_utf16_length": 1688,
+        "text": "M&amp;A 브리핑 · 2026.10.28 08:10 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>JB금융·핀다, 대원저축은행 인수 완료…'AI 금융' 공동경영</b>\n<a href=\"http://www.srtimes.kr/news/articleView.html?idxno=215953\">원문 열기 ↗</a>\n\n2. <b>'1500억 베팅' 현대차증권-노버스파트너스, 더금영 인수 완료</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202610270745128480104169\">원문 열기 ↗</a>\n\n3. <b>영풍·MBK, 공개매수가 인상에도 콜옵션 70만원 고정…배임 의혹 제기</b>\n<a href=\"https://www.kyeonggi.com/article/20261027580484\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.youthdaily.co.kr/news/article.html?no=228934\">추가 보도</a>\n\n4. <b>[재계] 김동선, 최대주주 돼도···한화호텔 지분 50%는 별도 과제</b>\n<a href=\"https://www.womaneconomy.co.kr/news/articleView.html?idxno=260228\">원문 열기 ↗</a>\n\n5. <b>GRE자산운용, GS서초타워 품는다 [시그널]</b>\n<a href=\"https://www.sedaily.com/article/20106579?ref=naver\">원문 열기 ↗</a>\n\n6. <b>JB금융그룹-핀다, 대원저축은행 인수 추진…'은행과 핀테크' 협업</b>\n<a href=\"https://www.100ssd.co.kr/news/articleView.html?idxno=213889\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.the-today.com/news/articleView.html?idxno=92472\">추가 보도</a>\n\n7. <b>[컨콜] 한화시스템 \"3분기 순이익 감소, 필리조선소 지분 매각 영향\"</b>\n<a href=\"https://www.newspim.com/news/view/20261027001200\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://news.mtn.co.kr/article/2026102717293616866\">추가 보도</a>\n\n8. <b>이스타항공 보유한 VIG, 에어프레미아도 품는다</b>\n<a href=\"https://www.fnnews.com/news/202610270949534951\">원문 열기 ↗</a>\n\n9. <b>李 구상 앞장선 '아크로호' 매각 검토…빙해 운항 한계 드러났다</b>\n<a href=\"https://www.ajunews.com/view/20261026165053883\">원문 열기 ↗</a>\n\n<b>[한국 연계 M&amp;A]</b>\n1. <b>얼라인파트너스, \"맥쿼리와 가비아 공개매수가 5.3만원 인상·KINX 19만원 공개매수 합의\"</b>\n<a href=\"https://www.smarttoday.co.kr/ko-kr/articles/113187\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>JYP 인수하겠다는데 연매출 66억…수상한 공개매수 발표 [시그널]</b>\n<a href=\"https://www.sedaily.com/article/20106722?ref=naver\">원문 열기 ↗</a>\n- 유사 보도 6건 | <a href=\"https://www.chosun.com/economy/stock-finance/2026/10/28/4DJGGEHGUVC3FODMVVV64XTU4Y/?utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=naver-news\">추가 보도</a>\n\n2. <b>LG화학, BPA 매각 결정…자산 팔고 설비 줄이는 석화업계</b>\n<a href=\"https://www.g-enews.com/view.php?ud=20261027151959418724debea800_1\">원문 열기 ↗</a>\n\n3. <b>SG PE, 액상소석회 생산 '상우기업' 매각 추진</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202610261801407760108679\">원문 열기 ↗</a>\n\n4. <b>콘텐트리중앙, 흑자 HLL중앙까지 매각 검토…현금 확보와 이익 기반 사이 선택</b>\n<a href=\"https://sateconomy.co.kr/news/view/1065574874631400\">원문 열기 ↗</a>\n\n5. <b>뉴넥스, 공개경쟁입찰 방식 매각 추진…11월 13일 인수의향서 마감</b>\n<a href=\"https://www.gokorea.kr/news/articleView.html?idxno=882809\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.thebilliards.kr/news/articleView.html?idxno=32288\">추가 보도</a>\n\n6. <b>대동, 제주대동 지분 매각 검토…투자자 물색</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=676809\">원문 열기 ↗</a>\n\n7. <b>인스타카트, AI 쇼핑카트 사업 접는다…도어대시 매각설 속 사업 재편</b>\n<a href=\"https://zdnet.co.kr/view/?no=20261027092437\">원문 열기 ↗</a>\n\n<b>[시장 동향·업계 해설]</b>\n1. <b>\"내년 M&amp;A 시장 양극화 뚜렷, 중견기업 사업재편 매물 늘듯\" [인터뷰]</b>\n<a href=\"https://www.fnnews.com/news/202610271809120211\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>'AI 맛집·여행 지도' 니어랩스, 경기혁신센터서 시드 투자 유치</b>\n<a href=\"https://www.mt.co.kr/future/2026/10/27/2026102715015953257\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>이재용, 올해 주식 5조원 순취득…대기업 오너 일가 1위</b>\n- 관련 회사: 222명도\n<a href=\"https://www.kado.net/news/articleView.html?idxno=2080958\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.newsian.co.kr/news/articleView.html?idxno=100060\">추가 보도</a>\n\n2. <b>대기업 오너일가 222명 지분변동…이재용 회장, 주식 5조원 취득 '1위'</b>\n<a href=\"https://www.ebn.co.kr/news/articleView.html?idxno=1729398\">원문 열기 ↗</a>\n\n3. <b>이랜드이츠, 리테일 자회사 된다…지배구조 재편 착수</b>\n<a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202610271118438160105212\">원문 열기 ↗</a>\n\n4. <b>주가조작 칼 빼든 중수청...증선위 고발 8건 일선청에 배당</b>\n<a href=\"https://www.tfmedia.co.kr/news/article.html?no=208416\">원문 열기 ↗</a>\n\n5. <b>수은 \"당장 매각 없다\"면서도 여지… KAI 지배구조 개편 수면 위로</b>\n<a href=\"https://www.dailian.co.kr/news/view/1706749/?sc=Naver\">원문 열기 ↗</a>\n\n6. <b>가족회사 지분·배당이 독립경영 자금으로…김동선의 승계 구조</b>\n<a href=\"https://www.the-today.com/news/articleView.html?idxno=92484\">원문 열기 ↗</a>\n\n7. <b>롯데렌탈, 롯데지주 브랜드 계약 단축…계열 분리 가속화</b>\n<a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=876842\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>하이브 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261027800546\">원문 열기 ↗</a>\n\n2. <b>하이브 - 타법인주식및출자증권처분결정</b>\n- 관련 회사: 두나무\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261027800539\">원문 열기 ↗</a>\n\n3. <b>두산로보틱스 - 타법인주식및출자증권취득결정</b>\n- 관련 회사: 두산신기술투자조합2호\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261027800562\">원문 열기 ↗</a>\n\n4. <b>인천도시가스 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261027800589\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261027800684\">공시: 타법인 주식 취득</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
