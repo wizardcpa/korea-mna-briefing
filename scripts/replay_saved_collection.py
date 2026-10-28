@@ -21,7 +21,9 @@ sys.path.insert(0, str(REPO))
 from newsclipper.event_history import record_sent_events
 from newsclipper.dedupe import canonical_article_url_key
 from newsclipper.models import NewsItem
-from newsclipper.geography_evidence import korean_transaction_target_operations, validated_geography_parties
+from newsclipper.geography_evidence import (
+    korean_transaction_target_operations, validated_geography_parties, validated_geography_subjects,
+)
 from newsclipper.pipeline import run_pipeline
 from newsclipper.sources.title_recovery import _is_completion, _is_public_article_url, _looks_truncated, _title_text
 import newsclipper.pipeline as pipeline_module
@@ -224,6 +226,16 @@ def restore_archived_geographies(items, evidence, *, as_of, evidence_path, evide
         ]
         if current_operations:
             restored["operations"] = deepcopy(current_operations)
+        # Replacing party evidence must not erase independently verified
+        # headline-company proof used by overseas eligibility. Revalidate at
+        # this replay's cutoff rather than trusting the current record's clock.
+        subject_probe = deepcopy(item)
+        if not isinstance(subject_probe.metadata.get("geography_evidence"), dict):
+            subject_probe.metadata["geography_evidence"] = {}
+        subject_probe.metadata.setdefault("geography_evidence", {})["as_of"] = as_of.date().isoformat()
+        current_subjects = validated_geography_subjects(subject_probe)
+        if current_subjects:
+            restored["subjects"] = deepcopy(current_subjects)
         if item.metadata.get("geography_evidence") == restored:
             continue
         item.metadata["geography_evidence"] = restored
