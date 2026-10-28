@@ -5,6 +5,7 @@ from datetime import datetime
 from pathlib import Path
 
 from newsclipper.classifier import classify_item, is_relevant
+from newsclipper.company_extractor import clean_company_candidate
 from newsclipper.event_history import material_event_facts
 from newsclipper.issues import IssueCluster
 from newsclipper.models import NewsItem
@@ -49,6 +50,9 @@ class October28JypCompleteEditorialFlowTests(unittest.TestCase):
         delivered=_telegram_delivered_facts(cluster)
         self.assertTrue({'status:tender-claim-warning','status:tender-claim-denied'}.issubset(delivered),delivered)
         self.assertFalse({'stage:confirmed','status:tender-offer','status:contract','status:completed'}.intersection(delivered),delivered)
+        self.assertNotIn('관련 회사: 투자그룹', text)
+        for article in cluster.items:
+            self.assertNotIn('투자그룹', article.item.metadata.get('companies', []))
 
     def test_body_qualified_neutral_representative_uses_an_explicit_source_headline(self):
         original=next(item for item in self.relevant if '4DJGGEHGUVC3' in item.item.url)
@@ -87,6 +91,14 @@ class October28JypCompleteEditorialFlowTests(unittest.TestCase):
         ):
             with self.subTest(title=title):
                 self.assertTrue(is_transaction_enforcement_coverage(title))
+
+    def test_generic_investment_group_is_not_a_company_but_named_groups_survive(self):
+        for value in ('투자그룹', '투자 그룹', '해외 투자그룹', '일본계투자그룹', '미국계 투자자 그룹'):
+            with self.subTest(value=value):
+                self.assertEqual(clean_company_candidate(value), '')
+        for value in ('한국투자금융그룹', '더넥스록그룹', 'JB금융그룹', '바른투자그룹'):
+            with self.subTest(value=value):
+                self.assertEqual(clean_company_candidate(value), value)
 
 
 if __name__=='__main__':

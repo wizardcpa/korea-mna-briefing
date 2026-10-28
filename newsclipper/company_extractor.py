@@ -3899,6 +3899,14 @@ def clean_company_candidate(raw: str) -> str:
     ):
         words.pop(0)
     value = " ".join(words)
+    # A role/category can be extracted next to a transaction verb, but it
+    # does not identify a company. Match the whole description so named
+    # firms such as 한국투자금융그룹 or 더넥스록그룹 remain intact.
+    if re.fullmatch(
+        r"(?:(?:국내|해외|외국|일본계|중국계|미국계|영국계|유럽계|글로벌|대형)\s*)?"
+        r"투자\s*(?:자\s*)?그룹(?:들)?", value,
+    ):
+        return ""
     owned_business_unit = re.fullmatch(
         r"(?P<owner>.+?)\s+(?:[^\s]+(?:사업부문|사업부|사업|영업부문))",
         value,
