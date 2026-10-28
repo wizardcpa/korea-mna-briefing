@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from copy import deepcopy
 from collections import OrderedDict
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
@@ -26,7 +27,8 @@ from newsclipper.company_extractor import (
     headline_personnel_change_subject, headline_primary_transaction_clause,
     headline_sale_process_subject, is_plausible_transaction_entity,
     headline_primary_transaction_target, governance_succession_evidence,
-    shareholder_engagement_evidence,
+    shareholder_engagement_evidence, ownership_statistics_evidence,
+    joint_acquisition_evidence,
 )
 from newsclipper.entity_identity import (
     EntityRegistry,
@@ -1153,9 +1155,117 @@ def cluster_event_id(cluster_or_items: IssueCluster | Sequence[ClassifiedItem]) 
             return _cluster_event_id_for_items(items)
 
 
+def verified_typed_event_key(cluster_or_items: IssueCluster | Sequence[ClassifiedItem]) -> str:
+    """Rebuild typed identity from source observations, not a saved key prefix.
+
+    Callers comparing a proposed history ID must require exact equality. Every
+    member must independently support the typed event after narrowly scoped
+    reconciliation; stale or forged canonical metadata cannot establish trust.
+    """
+    source = cluster_or_items.items if isinstance(cluster_or_items, IssueCluster) else cluster_or_items
+    items = deepcopy(list(source))
+    if not items:
+        return ""
+    for item in items:
+        item.item.metadata.pop("joint_acquisition_evidence", None)
+        evidence = joint_acquisition_evidence(item.item.title, item.item.raw_snippet)
+        if evidence:
+            item.item.metadata["joint_acquisition_evidence"] = evidence
+    with entity_identity_context(items):
+        with _cluster_identity_cache_context():
+            _reconcile_joint_acquisitions(items)
+            _reconcile_ownership_statistics(items)
+            keys = {_ownership_statistics_key(item) or _joint_acquisition_key(item) for item in items}
+            return next(iter(keys)) if len(keys) == 1 and "" not in keys else ""
+
+
 def _business_unit_label(value: str) -> str:
     label = _normalize(value).replace("사업부문", "사업부").replace("영업부문", "사업부")
     return "특수사업부" if label == "특수사업" else label
+
+
+def _joint_acquisition_key(item: ClassifiedItem) -> str:
+    evidence = item.item.metadata.get("canonical_joint_acquisition") or item.item.metadata.get("joint_acquisition_evidence")
+    if not isinstance(evidence, dict):
+        return ""
+    target = _canonical_company_name(str(evidence.get("target") or ""))
+    buyers = {_canonical_company_name(str(value)) for value in evidence.get("buyers", [])} - {"", target}
+    if not target or len(buyers) < 2:
+        return ""
+    return "deal:" + "|".join(sorted({target, *buyers})) + "|acquisition"
+
+
+def _reconcile_joint_acquisitions(items: Sequence[ClassifiedItem]) -> None:
+    evidence_rows = []
+    relations: dict[tuple[str, str], set[str]] = {}
+    for item in items:
+        item.item.metadata.pop("canonical_joint_acquisition", None)
+        evidence = item.item.metadata.get("joint_acquisition_evidence")
+        if not isinstance(evidence, dict):
+            continue
+        target = _canonical_company_name(str(evidence["target"]))
+        evidence_rows.append((item, evidence, target))
+        for group, buyer in evidence.get("group_representatives", {}).items():
+            relations.setdefault((target, _canonical_company_name(group)), set()).add(_canonical_company_name(buyer))
+    for item, evidence, target in evidence_rows:
+        buyers = []
+        for raw in evidence["buyers"]:
+            buyer = _canonical_company_name(str(raw))
+            group = _canonical_company_name(str(raw).removesuffix("그룹"))
+            represented = relations.get((target, group), set())
+            buyers.append(next(iter(represented)) if len(represented) == 1 else buyer)
+        if len(set(buyers)) >= 2:
+            item.item.metadata["canonical_joint_acquisition"] = {
+                "target": target, "buyers": sorted(set(buyers)),
+                "source": "same_target_explicit_group_representation",
+            }
+
+
+def _ownership_statistics_key(item: ClassifiedItem) -> str:
+    evidence = item.item.metadata.get("canonical_ownership_statistics") or {}
+    if not isinstance(evidence, dict) or not evidence.get("as_of") or not evidence.get("leader"):
+        return ""
+    return "report:owner-shareholdings:" + ":".join(
+        _normalize(str(evidence.get(field) or "unknown"))
+        for field in ("organisation", "as_of", "population", "leader")
+    )
+
+
+def _reconcile_ownership_statistics(items: Sequence[ClassifiedItem]) -> None:
+    groups: dict[tuple[str, str], list[tuple[ClassifiedItem, dict]]] = {}
+    for item in items:
+        item.item.metadata.pop("canonical_ownership_statistics", None)
+        evidence = ownership_statistics_evidence(item.item.title, item.item.raw_snippet)
+        if not evidence or not evidence.get("leader") or not item.item.published_at:
+            continue
+        published = item.item.published_at.astimezone(timezone(timedelta(hours=9)))
+        row = dict(evidence)
+        if row.get("as_of"):
+            match = re.fullmatch(r"(?:(\d{1,2})월)?(\d{1,2})일", row["as_of"])
+            if match:
+                try:
+                    row["as_of"] = date(published.year, int(match[1] or published.month), int(match[2])).isoformat()
+                except ValueError:
+                    row.pop("as_of", None)
+        if row.get("period") in {"올해", "지난해", "작년"}:
+            row["period"] = str(published.year - int(row["period"] != "올해")) + "년"
+        if row.get("as_of"):
+            item.item.metadata["canonical_ownership_statistics"] = dict(row)
+        # Only this delivery's same-day observations can complete absent report
+        # dimensions. The resulting ID uses the explicit survey cutoff, never
+        # the publication date, so a later outlet does not create a new survey.
+        groups.setdefault((published.date().isoformat(), row["leader"]), []).append((item, row))
+    for rows in groups.values():
+        dimensions = {field: {row[field] for _, row in rows if row.get(field)}
+                      for field in ("organisation", "as_of", "population", "leader", "period")}
+        if any(len(values) > 1 for values in dimensions.values()):
+            continue
+        merged = {field: next(iter(values)) for field, values in dimensions.items() if values}
+        if not merged.get("as_of"):
+            continue
+        merged["evidence_urls"] = sorted({item.item.url for item, _ in rows})
+        for item, _ in rows:
+            item.item.metadata["canonical_ownership_statistics"] = dict(merged)
 
 
 def _business_unit_subject(item: ClassifiedItem) -> str:
@@ -1332,6 +1442,8 @@ def _cluster_items_with_entity_identity(
         return []
     _reconcile_business_unit_labels(items)
     _reconcile_governance_successions(items)
+    _reconcile_joint_acquisitions(items)
+    _reconcile_ownership_statistics(items)
 
     # Pairwise connected components make the result independent of which
     # article happened to become the representative first.  The previous
@@ -1576,6 +1688,10 @@ def _cluster_items_with_entity_identity(
 
 
 def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
+    for resolver in (_ownership_statistics_key, _joint_acquisition_key):
+        keys = {resolver(item) for item in items}
+        if len(keys) == 1 and "" not in keys:
+            return next(iter(keys))
     succession_keys = {_succession_event_key(item) for item in items}
     if len(succession_keys) == 1 and "" not in succession_keys:
         return next(iter(succession_keys))
@@ -2070,6 +2186,9 @@ def _is_graphy_ray_issuer_only_dart_filing(item: ClassifiedItem) -> bool:
 
 
 def _component_conflict_event_ids(item: ClassifiedItem) -> set[str]:
+    typed_key = _ownership_statistics_key(item) or _joint_acquisition_key(item)
+    if typed_key:
+        return {typed_key}
     result: set[str] = set()
     engagement_key = _shareholder_engagement_event_key(item)
     if engagement_key:
@@ -2246,6 +2365,12 @@ def explicit_current_transaction_targets(item: ClassifiedItem) -> set[str]:
 
 def transaction_scope_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     """Hard scope boundaries shared by semantic and fallback clustering."""
+    left_report, right_report = _ownership_statistics_key(left), _ownership_statistics_key(right)
+    if left_report or right_report:
+        return left_report != right_report
+    left_joint, right_joint = _joint_acquisition_key(left), _joint_acquisition_key(right)
+    if left_joint and right_joint:
+        return left_joint != right_joint
     engagement_left = _shareholder_engagement_event_key(left)
     engagement_right = _shareholder_engagement_event_key(right)
     if engagement_left or engagement_right:
@@ -2348,6 +2473,8 @@ def _unproven_equity_filing_link(left: ClassifiedItem, right: ClassifiedItem) ->
 
 
 def _ownership_event_id(item: ClassifiedItem) -> str | None:
+    if _ownership_statistics_key(item) or _joint_acquisition_key(item):
+        return None
     if _shareholder_engagement_event_key(item):
         return None
     if _personnel_event_key(item) or _succession_evidence(item):
@@ -3551,6 +3678,9 @@ def _shareholder_engagement_event_key(item: ClassifiedItem) -> str:
 
 
 def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
+    typed_key = _ownership_statistics_key(item) or _joint_acquisition_key(item)
+    if typed_key:
+        return typed_key
     engagement_key = _shareholder_engagement_event_key(item)
     if engagement_key:
         return engagement_key
@@ -4487,6 +4617,8 @@ def _named_regulatory_transaction_asset(title: str) -> str:
 
 
 def _governance_event_key(item: ClassifiedItem) -> str | None:
+    if ownership_statistics_evidence(item.item.title, item.item.raw_snippet):
+        return None
     if item.stage != "지배구조/승계" and item.event_type != "governance":
         return None
     compact_title = _normalize(item.item.title)
