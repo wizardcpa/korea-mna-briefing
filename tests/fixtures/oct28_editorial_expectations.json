@@ -70,6 +70,21 @@
       "forbidden_transaction_parties": ["이스타항공"]
     },
     {
+      "name": "past-portfolio-financing-response-is-one-commentary-event",
+      "match_source_urls": ["youthdaily.co.kr/news/article.html?no=228934", "pinpointnews.co.kr/news/articleView.html?idxno=498965"],
+      "card_count": 1,
+      "public_section": "시장 동향·업계 해설",
+      "story_role": "analysis",
+      "same_event_source_urls": ["youthdaily.co.kr/news/article.html?no=228934", "pinpointnews.co.kr/news/articleView.html?idxno=498965"],
+      "forbidden_facts": ["stage:confirmed", "status:tender-offer", "status:contract", "status:completed", "price:10000억원", "price:4000억원"]
+    },
+    {
+      "name": "korea-zinc-call-option-dispute-is-not-portfolio-financing-response",
+      "match_source_urls": ["kyeonggi.com/article/20261027580484"],
+      "card_count": 1,
+      "separate_event_source_urls": ["kyeonggi.com/article/20261027580484", "youthdaily.co.kr/news/article.html?no=228934"]
+    },
+    {
       "name": "hanwha-past-philly-sale-earnings-impact-is-not-a-current-deal",
       "match_source_urls": ["newspim.com/news/view/20261027001200", "news.mtn.co.kr/article/2026102717293616866"],
       "card_count": 0
