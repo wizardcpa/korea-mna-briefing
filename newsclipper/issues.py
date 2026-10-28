@@ -659,6 +659,13 @@ STRUCTURED_PARTY_STOPWORDS = {
     "측에",
 }
 CANONICAL_ENTITY_ALIASES = {
+    # Exact issuer/trading names, not a prefix alias for JYP subsidiaries.
+    # Official issuer notice links [JYP Ent] to the Korean legal name:
+    # https://www.jype.com/ko/board/ir-news/arhpj33m (2025-03-08).
+    # KRX filing identifies JYP Ent. as listed issuer 035900:
+    # https://kind.krx.co.kr/external/2019/08/09/000166/20190809000305/00637.htm
+    "jyp": ("JYP", "JYP Ent", "JYP Ent.", "JYP Entertainment", "JYP엔터",
+            "JYP엔터테인먼트", "제이와이피엔터테인먼트", "주식회사 제이와이피엔터테인먼트"),
     # Oct 12 announcement names the full issuer and M&S abbreviation;
     # Bloter/675412 uses Hanwha Machinery. Bare '머시너리' stays contextual.
     "한화m&s": ("한화M&S", "한화머시너리앤서비스홀딩스", "한화머시너리"),
@@ -2925,6 +2932,17 @@ def _entity_variant_occurs(
 
     normalized_variant = _normalize(variant)
     if not normalized_variant:
+        return False
+    if _entity_registry().canonical_name(variant) == "jyp":
+        # These documented issuer aliases are exact names. In particular,
+        # JYP Ent/Entertainment must not match an English subsidiary prefix.
+        for match in re.finditer(
+            rf"(?<![0-9A-Za-z가-힣]){re.escape(variant)}"
+            r"(?=$|[^0-9A-Za-z가-힣]|(?:은|는|이|가|의|을|를|와|과|도)(?![0-9A-Za-z가-힣]))",
+            raw_text, flags=re.IGNORECASE,
+        ):
+            if not re.match(r"\s+[A-Za-z]", raw_text[match.end():]):
+                return True
         return False
     if re.search(r"[\u3400-\u4dbf\u4e00-\u9fff]", variant):
         # Compact normalization drops Han characters. A newsroom spelling
