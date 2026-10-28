@@ -1,6 +1,6 @@
 {
   "provenance": "Independent editorial expectations for the actual 2026-10-28 08:10 KST collection, GitHub run 40599038860. Source URLs, titles, snippets and DART targets reviewed against the archived collection and original briefing, before inspecting the corrected output. Recipient roles and visible counterstatement links additionally require output review.",
-  "forbidden_identity_subjects": ["222명도", "경기혁신센터서", "자본"],
+  "forbidden_identity_subjects": ["222명도", "경기혁신센터서", "자본", "투자그룹"],
   "require_complete_delivery_titles": true,
   "groups": [
     {
@@ -45,8 +45,8 @@
       "required_facts": ["status:tender-claim-warning", "status:tender-claim-denied"],
       "forbidden_facts": ["stage:confirmed", "status:tender-offer", "status:contract", "status:completed"],
       "forbidden_statuses": ["announced", "signed", "completed"],
-      "forbidden_transaction_parties": ["자본"],
-      "forbidden_related_companies": ["자본"]
+      "forbidden_transaction_parties": ["자본", "투자그룹"],
+      "forbidden_related_companies": ["자본", "투자그룹"]
     },
     {
       "name": "koramco-mixed-korean-number-is-2700-not-700",
