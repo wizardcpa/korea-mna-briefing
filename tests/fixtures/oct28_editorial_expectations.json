@@ -10,6 +10,7 @@
       "card_count": 1,
       "public_section": "국내 M&A",
       "same_event_source_urls": ["srtimes.kr/news/articleView.html?idxno=215953", "100ssd.co.kr/news/articleView.html?idxno=213889", "the-today.com/news/articleView.html?idxno=92472"],
+      "required_facts": ["status:completed"],
       "required_transaction_parties": ["대원저축은행"]
     },
     {
