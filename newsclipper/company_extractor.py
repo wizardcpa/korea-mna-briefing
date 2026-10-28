@@ -1403,6 +1403,9 @@ def headline_primary_transaction_target(title: str, snippet: str = "") -> str:
     portfolio_pair = portfolio_prefixed_acquisition_parties(title)
     if portfolio_pair:
         return portfolio_pair[1]
+    tender_pair = target_led_tender_parties(title, snippet)
+    if tender_pair:
+        return tender_pair[1]
     response_target = issuer_tender_response_target(title, snippet)
     if response_target:
         return response_target
@@ -1422,6 +1425,9 @@ def headline_primary_transaction_target(title: str, snippet: str = "") -> str:
         # not match the immediate post-comma ownership-dispute clause.
         return clean_company_candidate(dispute_target["target"])
     tender_target_patterns = (
+        # A quoted leading issuer can be followed by the acting bidder:
+        # "'Target', Bidder가 공개매수". Leave that syntax to the existing
+        # quote/particle parser instead of promoting Bidder가 to a target.
         rf"[,，]\s*(?P<target>{COMPANY_CORE})\s+(?:지분\s*(?:(?:최대|최소)\s*)?\d+(?:[~∼-]\d+)?%?\s*)?공개\s*매수",
         rf"^\s*(?:금감원|금융감독원|당국)\s*[,，]?\s*['\"‘“]?(?P<target>{COMPANY_CORE})\s+공개\s*매수",
         rf"^\s*신고서(?:도)?\s*없이\s+(?P<target>{COMPANY_CORE})\s+공개\s*매수",
@@ -1429,6 +1435,8 @@ def headline_primary_transaction_target(title: str, snippet: str = "") -> str:
     )
     for pattern in tender_target_patterns:
         if match := re.search(pattern, title):
+            if pattern == tender_target_patterns[0] and title[:match.start()].rstrip().endswith(("'", '"', "’", "”")):
+                continue
             if candidate := clean_company_candidate(match["target"]):
                 return candidate
     scoped = headline_primary_transaction_clause(title)
@@ -2610,8 +2618,14 @@ def attach_companies(item: NewsItem) -> None:
         elif unit_evidence:
             item.metadata["business_unit_evidence"] = unit_evidence
             roles = {"seller": [str(unit_evidence["seller"])], "buyer": [str(unit_evidence["buyer"])], "target": [str(unit_evidence["display_asset"])]}
+        elif tender_pair:
+            roles = {"buyer": [tender_pair[0]], "target": [tender_pair[1]]}
         elif process_subject:
-            roles = {"target": [process_subject]}
+            inferred = (_infer_news_transaction_party_roles(primary_title, item.raw_snippet, companies)
+                        if re.search(r"공개\s*매수", primary_title) else {})
+            # A target hint must not discard an explicit buyer-target pair.
+            # Keep the pair only when it independently names this same target.
+            roles = inferred if inferred.get("target") == [process_subject] else {"target": [process_subject]}
         elif personal_pair or qualified_pair:
             pair = personal_pair or qualified_pair
             roles = {"buyer": [pair[0]], "target": [pair[1]]}
@@ -2623,8 +2637,6 @@ def attach_companies(item: NewsItem) -> None:
             }
         elif subsidiary_pair:
             roles = {"buyer": [subsidiary_pair[0]], "target": [subsidiary_pair[1]]}
-        elif tender_pair:
-            roles = {"buyer": [tender_pair[0]], "target": [tender_pair[1]]}
         elif editorial_subject:
             roles = {"target": [editorial_subject]}
         else:
