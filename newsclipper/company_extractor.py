@@ -706,14 +706,6 @@ def joint_acquisition_evidence(title: str, snippet: str = "") -> dict[str, objec
         r"(?:공동\s*)?(?:인수|품었|품는다)", lead,
     )
     if not match:
-        with_partner = re.match(
-            rf"^(?P<first>{COMPANY_CORE})\s*[,，]\s*(?P<second>{COMPANY_CORE}?)(?:와|과)\s+"
-            rf"(?:함께\s+)?(?P<target>{COMPANY_CORE})\s+(?:공동\s*)?인수", lead,
-        )
-        if with_partner:
-            match = {"buyers": with_partner["first"] + "·" + with_partner["second"],
-                     "target": with_partner["target"]}
-    if not match:
         return {}
     buyers = [clean_company_candidate(value) for value in re.split(r"\s*[·ㆍ/-]\s*", match["buyers"])]
     target = clean_company_candidate(match["target"])
