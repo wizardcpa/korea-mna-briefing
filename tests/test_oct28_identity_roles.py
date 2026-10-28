@@ -109,6 +109,46 @@ class October28IdentityRolesTest(unittest.TestCase):
         second = self.synthetic('이재용, 올해 주식 순취득…오너일가 223명 중 1위', '조사는 지난 27일까지 공시를 집계했다.')
         self.assertEqual(len(cluster_items([first, second])), 2)
 
+    def test_named_property_acquisition_keeps_buyer_and_current_asset(self):
+        items = [self.article(fragment) for fragment in ('idxno=50994', '20261027145959943', '202610277799r',
+            'idxno=317483', 'AKR202610270382', '2026102709065122174', 'NISX20261027_0003842203')]
+        clusters = cluster_items(items)
+        self.assertEqual(len(clusters), 1)
+        self.assertEqual(clusters[0].key, 'asset-acquisition:코람코라이프인프라리츠:안양물류센터')
+        self.assertEqual(verified_typed_event_key(clusters[0]), clusters[0].key)
+        later = copy.deepcopy(items[0])
+        later.item.url = 'https://new-outlet.example/next-day'
+        later.item.raw_snippet = '롯데 덕평 물류센터 인수도 연내 완료한다는 계획이다.'
+        self.assertEqual(cluster_items([later])[0].key, clusters[0].key)
+        self.assertEqual(verified_typed_event_key([later]), verified_typed_event_key(clusters[0]))
+
+    def test_different_property_or_buyer_does_not_merge(self):
+        items = [self.synthetic(title) for title in (
+            '새봄리츠, 평택물류센터 인수', '새봄리츠, 안성물류센터 인수',
+            '한빛리츠, 평택물류센터 인수', '새봄리츠, 대형 물류센터 인수')]
+        self.assertEqual(len(cluster_items(items)), 4)
+        self.assertEqual(verified_typed_event_key([items[-1]]), '')
+
+    def test_owner_and_product_unit_are_reconciled_without_promoting_product_to_company(self):
+        items = [self.article(fragment) for fragment in ('04634646645616856', '2026102618232559726',
+            'no=1318093', 'idxno=193797', '20261027151959418724', 'idxno=676829')]
+        clusters = cluster_items(items)
+        self.assertEqual(len(clusters), 1)
+        self.assertEqual(clusters[0].key, 'asset-sale:lg화학:대산bpa사업:국도화학')
+        self.assertEqual(verified_typed_event_key(clusters[0]), clusters[0].key)
+        self.assertTrue(all('BPA' not in extract_companies(item.item) for item in items))
+
+    def test_distinct_locations_and_buyers_block_ambiguous_business_unit_hint(self):
+        items = [self.synthetic(title) for title in (
+            '한빛화학, 평택 ABS 사업 새봄화학에 매각',
+            '한빛화학, 안성 ABS 사업 새봄화학에 매각',
+            '한빛화학, ABS 매각 결정',
+        )]
+        self.assertEqual(len(cluster_items(items)), 3)
+        self.assertEqual(verified_typed_event_key([items[-1]]), '')
+        other = self.synthetic('한빛화학, 평택 ABS 사업 늘봄화학에 매각')
+        self.assertEqual(len(cluster_items([items[0], other])), 2)
+
 
 if __name__ == '__main__':
     unittest.main()

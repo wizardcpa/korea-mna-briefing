@@ -28,7 +28,7 @@ from newsclipper.company_extractor import (
     headline_sale_process_subject, is_plausible_transaction_entity,
     headline_primary_transaction_target, governance_succession_evidence,
     shareholder_engagement_evidence, ownership_statistics_evidence,
-    joint_acquisition_evidence,
+    joint_acquisition_evidence, scoped_asset_transaction_evidence,
 )
 from newsclipper.entity_identity import (
     EntityRegistry,
@@ -1171,11 +1171,16 @@ def verified_typed_event_key(cluster_or_items: IssueCluster | Sequence[Classifie
         evidence = joint_acquisition_evidence(item.item.title, item.item.raw_snippet)
         if evidence:
             item.item.metadata["joint_acquisition_evidence"] = evidence
+        item.item.metadata.pop("scoped_asset_evidence", None)
+        asset = scoped_asset_transaction_evidence(item.item.title, item.item.raw_snippet)
+        if asset:
+            item.item.metadata["scoped_asset_evidence"] = asset
     with entity_identity_context(items):
         with _cluster_identity_cache_context():
             _reconcile_joint_acquisitions(items)
             _reconcile_ownership_statistics(items)
-            keys = {_ownership_statistics_key(item) or _joint_acquisition_key(item) for item in items}
+            _reconcile_scoped_assets(items)
+            keys = {_ownership_statistics_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item) for item in items}
             return next(iter(keys)) if len(keys) == 1 and "" not in keys else ""
 
 
@@ -1229,6 +1234,49 @@ def _ownership_statistics_key(item: ClassifiedItem) -> str:
         _normalize(str(evidence.get(field) or "unknown"))
         for field in ("organisation", "as_of", "population", "leader")
     )
+
+
+def _scoped_asset_key(item: ClassifiedItem) -> str:
+    evidence = item.item.metadata.get("canonical_scoped_asset") or item.item.metadata.get("scoped_asset_evidence")
+    if not isinstance(evidence, dict) or not evidence.get("asset"):
+        return ""
+    asset = _normalize(str(evidence["asset"]))
+    if evidence.get("kind") == "property" and evidence.get("buyer"):
+        return "asset-acquisition:" + _canonical_company_name(evidence["buyer"]) + ":" + asset
+    if evidence.get("kind") == "business_unit" and evidence.get("seller"):
+        return "asset-sale:" + _canonical_company_name(evidence["seller"]) + ":" + asset + ":" + _canonical_company_name(evidence.get("buyer") or "unknown")
+    return ""
+
+
+def _reconcile_scoped_assets(items: Sequence[ClassifiedItem]) -> None:
+    groups: dict[tuple[str, str], list[tuple[ClassifiedItem, dict]]] = {}
+    for item in items:
+        item.item.metadata.pop("canonical_scoped_asset", None)
+        evidence = item.item.metadata.get("scoped_asset_evidence")
+        if not isinstance(evidence, dict):
+            continue
+        if evidence.get("kind") == "property":
+            item.item.metadata["canonical_scoped_asset"] = dict(evidence)
+        elif evidence.get("kind") in {"business_unit", "business_unit_hint"}:
+            groups.setdefault((_canonical_company_name(evidence["seller"]), evidence["product"]), []).append((item, evidence))
+    for rows in groups.values():
+        explicit = [evidence for _, evidence in rows if evidence["kind"] == "business_unit"]
+        places = {evidence["place"] for evidence in explicit if evidence.get("place")}
+        buyers = {_canonical_company_name(evidence["buyer"]) for evidence in explicit if evidence.get("buyer")}
+        if not explicit or len(places) > 1 or len(buyers) > 1:
+            continue
+        exemplar = max(explicit, key=lambda evidence: (bool(evidence.get("place")), bool(evidence.get("buyer"))))
+        canonical = dict(exemplar)
+        canonical["buyer"] = next(iter(buyers), "")
+        canonical["place"] = next(iter(places), "")
+        canonical["asset"] = canonical["place"] + canonical["product"] + "사업"
+        canonical["evidence_urls"] = sorted({item.item.url for item, evidence in rows if evidence["kind"] == "business_unit"})
+        for item, _ in rows:
+            item.item.metadata["canonical_scoped_asset"] = dict(canonical)
+            item.item.metadata["transaction_party_roles"] = {
+                "seller": [canonical["seller"]], "target": [canonical["asset"]],
+                **({"buyer": [canonical["buyer"]]} if canonical["buyer"] else {}),
+            }
 
 
 def _reconcile_ownership_statistics(items: Sequence[ClassifiedItem]) -> None:
@@ -1444,6 +1492,7 @@ def _cluster_items_with_entity_identity(
     _reconcile_governance_successions(items)
     _reconcile_joint_acquisitions(items)
     _reconcile_ownership_statistics(items)
+    _reconcile_scoped_assets(items)
 
     # Pairwise connected components make the result independent of which
     # article happened to become the representative first.  The previous
@@ -1688,7 +1737,7 @@ def _cluster_items_with_entity_identity(
 
 
 def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
-    for resolver in (_ownership_statistics_key, _joint_acquisition_key):
+    for resolver in (_ownership_statistics_key, _joint_acquisition_key, _scoped_asset_key):
         keys = {resolver(item) for item in items}
         if len(keys) == 1 and "" not in keys:
             return next(iter(keys))
@@ -2186,7 +2235,7 @@ def _is_graphy_ray_issuer_only_dart_filing(item: ClassifiedItem) -> bool:
 
 
 def _component_conflict_event_ids(item: ClassifiedItem) -> set[str]:
-    typed_key = _ownership_statistics_key(item) or _joint_acquisition_key(item)
+    typed_key = _ownership_statistics_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item)
     if typed_key:
         return {typed_key}
     result: set[str] = set()
@@ -2371,6 +2420,9 @@ def transaction_scope_conflict(left: ClassifiedItem, right: ClassifiedItem) -> b
     left_joint, right_joint = _joint_acquisition_key(left), _joint_acquisition_key(right)
     if left_joint and right_joint:
         return left_joint != right_joint
+    left_asset, right_asset = _scoped_asset_key(left), _scoped_asset_key(right)
+    if left_asset and right_asset:
+        return left_asset != right_asset
     engagement_left = _shareholder_engagement_event_key(left)
     engagement_right = _shareholder_engagement_event_key(right)
     if engagement_left or engagement_right:
@@ -2473,7 +2525,7 @@ def _unproven_equity_filing_link(left: ClassifiedItem, right: ClassifiedItem) ->
 
 
 def _ownership_event_id(item: ClassifiedItem) -> str | None:
-    if _ownership_statistics_key(item) or _joint_acquisition_key(item):
+    if _ownership_statistics_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item):
         return None
     if _shareholder_engagement_event_key(item):
         return None
@@ -3678,7 +3730,7 @@ def _shareholder_engagement_event_key(item: ClassifiedItem) -> str:
 
 
 def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
-    typed_key = _ownership_statistics_key(item) or _joint_acquisition_key(item)
+    typed_key = _ownership_statistics_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item)
     if typed_key:
         return typed_key
     engagement_key = _shareholder_engagement_event_key(item)

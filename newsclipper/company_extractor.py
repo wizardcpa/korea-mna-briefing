@@ -701,6 +701,14 @@ def joint_acquisition_evidence(title: str, snippet: str = "") -> dict[str, objec
         r"(?:공동\s*)?(?:인수|품었|품는다)", lead,
     )
     if not match:
+        with_partner = re.match(
+            rf"^(?P<first>{COMPANY_CORE})\s*[,，]\s*(?P<second>{COMPANY_CORE}?)(?:와|과)\s+"
+            rf"(?:함께\s+)?(?P<target>{COMPANY_CORE})\s+(?:공동\s*)?인수", lead,
+        )
+        if with_partner:
+            match = {"buyers": with_partner["first"] + "·" + with_partner["second"],
+                     "target": with_partner["target"]}
+    if not match:
         return {}
     buyers = [clean_company_candidate(value) for value in re.split(r"\s*[·ㆍ/-]\s*", match["buyers"])]
     target = clean_company_candidate(match["target"])
@@ -736,6 +744,69 @@ def issuer_tender_response_target(title: str, snippet: str = "") -> str:
     if not issuer or not re.search(r"당사\s*지분|제안.{0,12}(?:없|않)|인수설.{0,8}부인", f"{title} {snippet}"):
         return ""
     return issuer
+
+
+def scoped_asset_transaction_evidence(title: str, snippet: str = "") -> dict[str, str]:
+    """Keep a headline's named property or owner/product unit as an asset.
+
+    Only the current headline supplies the asset. A second facility mentioned
+    in background copy cannot replace it. Bare product acronyms are hints for
+    same-owner, unique-unit reconciliation, never standalone company targets.
+    """
+    lead = re.sub(r"^\s*(?:\[[^\]]+\]\s*)*", "", title)
+    joint = re.match(rf"^(?P<a>{COMPANY_CORE})[·ㆍ](?P<b>{COMPANY_CORE})\s*[,，]\s*(?P<body>.+)", lead)
+    if joint and re.search(r"합작|공동\s*출자", joint["body"]):
+        transfer = re.search(
+            rf"(?P<buyer>{COMPANY_CORE}?)(?:이|가)\s+(?P<seller>{COMPANY_CORE})의\s+"
+            r"(?P<product>[A-Z][A-Z0-9]{1,11})\s*사업(?:부)?(?:을|를)\s*인수", snippet,
+        )
+        if transfer and {transfer["buyer"], transfer["seller"]} == {joint["a"], joint["b"]}:
+            unit = re.search(r"(?:[가-힣]{2,8}\s+)?" + re.escape(transfer["product"]) + r"\s*사업(?:부)?", joint["body"])
+            if unit:
+                # Both named parties and the same product are explicit in the
+                # current ownership-transfer sentence of this JV article.
+                lead = f"{transfer['seller']}, {unit[0]} {transfer['buyer']}에 매각"
+    price = r"(?:\d[\d,.천백십조억만\s]*(?:원|달러)?(?:에|규모)?\s*)?"
+    property_match = re.match(
+        rf"^(?P<buyer>{COMPANY_CORE})\s*[,，]\s*[‘'“\"]?"
+        r"(?P<asset>[가-힣A-Za-z0-9&.]{2,25}\s*(?:물류센터|데이터센터))\s*"
+        rf"{price}(?:전격\s*)?인수", lead,
+    )
+    if property_match:
+        buyer = clean_company_candidate(property_match["buyer"])
+        asset = re.sub(r"\s+", "", property_match["asset"])
+        qualifier = re.sub(r"(?:물류센터|데이터센터)$", "", asset)
+        if buyer and qualifier not in {"신규", "우량", "대형", "신축", "국내", "해외", "새로운"}:
+            return {"kind": "property", "buyer": buyer, "asset": asset,
+                    "source": "headline_named_property_acquisition"}
+    owner_lead = re.match(rf"^(?P<seller>{COMPANY_CORE})\s*[,，]\s*(?P<body>.+)", lead)
+    if not owner_lead or not re.search(r"매각|양도|사업\s*정리", owner_lead["body"]):
+        return {}
+    seller = clean_company_candidate(owner_lead["seller"])
+    body = owner_lead["body"]
+    buyer = ""
+    buyer_match = re.search(rf"(?P<buyer>{COMPANY_CORE}?)(?:에게|에)\s*(?:매각|양도|[A-Za-z가-힣]+\s*사업)", body)
+    if buyer_match:
+        buyer = clean_company_candidate(buyer_match["buyer"])
+    # Uppercase product abbreviations and an optional place qualifier are
+    # explicitly typed by 사업/사업부. Do not absorb the destination buyer.
+    unit = re.search(
+        r"(?:(?P<place>[가-힣]{2,8})\s+)?(?P<product>[A-Z][A-Z0-9]{1,11})\s*"
+        r"사업(?:부문|부)?(?=\s|[을를은는,.…]|$)", body,
+    )
+    if unit and seller:
+        place = unit["place"] or ""
+        if buyer and place in {buyer + "에", buyer + "에게"}:
+            place = ""
+        product = unit["product"]
+        return {"kind": "business_unit", "seller": seller, "buyer": buyer,
+                "asset": place + product + "사업", "product": product, "place": place,
+                "source": "headline_owner_product_business_unit"}
+    hint = re.match(r"(?P<product>[A-Z][A-Z0-9]{1,11})\s+매각", body)
+    if hint and seller:
+        return {"kind": "business_unit_hint", "seller": seller, "product": hint["product"],
+                "source": "headline_owner_acronym_sale_hint"}
+    return {}
 
 
 def target_led_tender_parties(title: str, snippet: str = "") -> tuple[str, str] | None:
@@ -1942,6 +2013,12 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
     if response_target:
         return {"companies": [response_target], "provenance": {response_target: ["explicit_issuer_response"]},
                 "candidates_by_source": {"title": [response_target], "structured": [], "snippet": []}}
+    asset = scoped_asset_transaction_evidence(title, snippet) if item.origin != "dart" else {}
+    if asset:
+        companies = list(dict.fromkeys(asset[role] for role in ("buyer", "seller") if asset.get(role)))
+        return {"companies": companies,
+                "provenance": {name: ["explicit_asset_transaction_party"] for name in companies},
+                "candidates_by_source": {"title": companies, "structured": [], "snippet": []}}
     engagement = shareholder_engagement_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
     if engagement:
         companies = list(dict.fromkeys([engagement["company"], *engagement["actors"]]))
@@ -2299,6 +2376,9 @@ def attach_companies(item: NewsItem) -> None:
     statistics = ownership_statistics_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
     joint = joint_acquisition_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
     response_target = issuer_tender_response_target(item.title, item.raw_snippet) if item.origin != "dart" else ""
+    asset = scoped_asset_transaction_evidence(primary_title, item.raw_snippet) if item.origin != "dart" else {}
+    if asset:
+        item.metadata["scoped_asset_evidence"] = asset
     if statistics:
         item.metadata["ownership_statistics_evidence"] = statistics
         item.metadata["transaction_party_roles"] = {}
@@ -2309,6 +2389,11 @@ def attach_companies(item: NewsItem) -> None:
     elif response_target:
         item.metadata["transaction_party_roles"] = {"target": [response_target]}
         item.metadata["issuer_tender_response_target"] = response_target
+    elif asset and asset["kind"] != "business_unit_hint":
+        item.metadata["transaction_party_roles"] = {
+            **{role: [asset[role]] for role in ("buyer", "seller") if asset.get(role)},
+            "target": [asset["asset"]],
+        }
     if primary_title != item.title:
         item.metadata["primary_event_title"] = primary_title
     succession = governance_succession_evidence(primary_title, item.raw_snippet)
