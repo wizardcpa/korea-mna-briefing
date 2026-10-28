@@ -20,7 +20,7 @@
       "card_count": 1,
       "public_section": "지배구조·상속·승계",
       "story_role": "analysis",
-      "same_event_source_urls": ["kado.net/news/articleView.html?idxno=2080958", "ebn.co.kr/news/articleView.html?idxno=1729398"],
+      "same_event_source_urls": ["kado.net/news/articleView.html?idxno=2080958", "ebn.co.kr/news/articleView.html?idxno=1729398", "yna.co.kr/view/AKR20261027167300003"],
       "forbidden_transaction_parties": ["222명도", "222명"],
       "forbidden_related_companies": ["222명도", "222명"],
       "forbidden_facts": ["stage:confirmed", "status:tender-offer", "status:contract", "status:completed"]
@@ -57,6 +57,17 @@
       "required_facts": ["price:2700억원"],
       "title_must_contain": ["안양물류센터"],
       "forbidden_facts": ["price:700억원", "status:preferred-bidder", "status:shareholder-reaction"]
+    },
+    {
+      "name": "vig-air-premia-acquisition-keeps-completed-diligence-in-one-card",
+      "title_contains_any": ["에어프레미아"],
+      "match_source_urls": ["fnnews.com/news/202610270949534951", "idxno=2011031"],
+      "card_count": 1,
+      "same_event_source_urls": ["fnnews.com/news/202610270949534951", "idxno=2011031"],
+      "required_facts": ["status:due-diligence-completed"],
+      "forbidden_facts": ["status:completed"],
+      "required_transaction_parties": ["에어프레미아"],
+      "forbidden_transaction_parties": ["이스타항공"]
     },
     {
       "name": "hanwha-past-philly-sale-earnings-impact-is-not-a-current-deal",
