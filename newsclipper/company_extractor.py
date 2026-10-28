@@ -641,6 +641,51 @@ def extract_companies(item: NewsItem) -> list[str]:
     return _extract_company_evidence(item)["companies"]
 
 
+def ownership_statistics_evidence(title: str, snippet: str = "") -> dict[str, str]:
+    """Identify an ownership survey, not an individual purchase or succession.
+
+    A ranking can mention historic gifts and planned tenders in its methodology.
+    Those passages are evidence about the survey, not a new transaction of the
+    headline person. Return only explicitly observed report dimensions; callers
+    must not turn a missing company, period or research organisation into one.
+    """
+    if not re.search(r"오너\s*일가|대기업\s*오너|총수\s*일가", title):
+        return {}
+    if not re.search(r"주식|지분", title) or not re.search(
+        r"순\s*(?:취득|처분)|지분\s*변동", title,
+    ):
+        return {}
+    text = f"{title} {snippet}"
+    if not re.search(r"\d+\s*위|순위|조사|집계|통계|\d+\s*명", text):
+        return {}
+    evidence = {"topic": "owner-shareholdings"}
+    leader = re.search(
+        r"^(?:\[[^\]]+\]\s*)*(?P<name>[가-힣]{2,4})\s*[,，]", title,
+    ) or re.search(
+        r"(?:…|\.{3})\s*(?P<name>[가-힣]{2,4})\s*(?:회장|부회장|대표|사장)", title,
+    )
+    if leader:
+        evidence["leader"] = leader["name"]
+    population = re.search(r"(?:오너\s*일가|총수\s*일가)\s*(\d+)\s*명", title)
+    if population:
+        evidence["population"] = population[1]
+    period = re.search(r"20\d{2}\s*년|올해|지난해|작년", title)
+    if period:
+        evidence["period"] = re.sub(r"\s+", "", period[0])
+    as_of = re.search(r"(?:지난\s*)?(\d{1,2}월\s*\d{1,2}일|\d{1,2}일)까지", snippet)
+    if as_of:
+        evidence["as_of"] = re.sub(r"\s+", "", as_of[1])
+    organisation = re.search(
+        r"(?:기업데이터연구소|기업분석연구소|기업분석전문(?:기관|업체))\s*"
+        r"[‘'\"]?([가-힣A-Za-z0-9&.]{2,30})", text,
+    )
+    if organisation:
+        name = clean_company_candidate(organisation[1])
+        if name:
+            evidence["organisation"] = name
+    return evidence
+
+
 def target_led_tender_parties(title: str, snippet: str = "") -> tuple[str, str] | None:
     """Resolve 'Target, Bidder-side tender outcome' with target corroboration.
 
