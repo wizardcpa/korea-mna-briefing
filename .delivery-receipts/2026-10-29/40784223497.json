@@ -1,0 +1,233 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-10-29:40784223497",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-10-29",
+  "generated_at": "2026-10-28T23:24:37.267684+00:00",
+  "sent_at": "2026-10-28T23:27:26+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "40784223497",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "0a1e2acec916e3839fff94f49afa3553530638b8",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/40784223497"
+  },
+  "artifact": {
+    "name": "ma-briefing-40784223497",
+    "telegram_path": "2026-10-29/telegram.txt",
+    "briefing_json_path": "2026-10-29/briefing.json"
+  },
+  "source_message": {
+    "sha256": "88312870e223219399eb7c9148662a26d447fd0e8623b37ba6c7cce4c8e24310",
+    "utf8_bytes": 9023,
+    "visible_utf16_length": 2356
+  },
+  "briefing": {
+    "card_count": 37,
+    "event_ids": [
+      "event:article:2b5c4ee46958a6280a242ddc",
+      "event:deal:에치엔지|콜마비앤에이치|merger",
+      "event:deal:mbk파트너스|오스템|take-private",
+      "event:ownership-transfer:2450억블라인드pef",
+      "event:ownership-transfer:카운티",
+      "event:ownership-transfer:상상인",
+      "event:deal:골프존카운티|더시에나|씨엘운용|acquisition",
+      "event:ownership-transfer:네이버",
+      "event:ownership-transfer:동시",
+      "event:ownership-transfer:jyp",
+      "event:ownership-transfer:맥쿼리",
+      "event:deal:가비아|한국인터넷인프라홀딩스|acquisition",
+      "event:ownership-transfer:미리도",
+      "event:ownership-transfer:kinx도",
+      "event:deal:록히드마틴|마리타임|acquisition",
+      "event:ownership-transfer:스카이ai",
+      "event:deal:인텔|클래스큐|acquisition",
+      "event:article:9f09209b4315f6b156b06798",
+      "event:ownership-transfer:미래에셋",
+      "event:article:8a2747c3c8c16a3136ee567e",
+      "event:article:9b2bb3ec35cd43c97320809b",
+      "event:article:47939743057ef415ea9afcc3",
+      "event:article:4af392839d18b486cca80e9d",
+      "event:funding:바이온사이트:round:series-b",
+      "event:funding:멀티스케일인스트루먼트:round:pre-a",
+      "event:capital-market:크리오스:ipo",
+      "event:article:ae226afc7e561af95f841494",
+      "event:article:0d26a3c6d6c48f2b138af5fc",
+      "event:article:04ec017b1468dbd31bdb9b46",
+      "event:article:2c8193baea2ceaebe798a113",
+      "event:article:89b83940fe49db5bc3f9bfd3",
+      "event:article:6d156ebbbd3c99cf3f96b80d",
+      "event:article:140143dbbd2ee5c2ebcaa1be",
+      "event:article:2a959b088b79c6b8926fbd9a",
+      "event:article:fecd2fea2245379dce22b89b",
+      "event:article:9279ae3196b82904bffea366",
+      "event:article:b7122884b083b7c917ec7493"
+    ],
+    "delivered_event_facts": {
+      "event:article:2b5c4ee46958a6280a242ddc": [
+        "party:골프존홀딩스",
+        "party:씨엘자산운용",
+        "price:1.8조원",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:에치엔지|콜마비앤에이치|merger": [
+        "filing:merger-decision",
+        "party:거래구분",
+        "status:observed"
+      ],
+      "event:deal:mbk파트너스|오스템|take-private": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:2450억블라인드pef": [
+        "party:우정사업본부",
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:카운티": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:상상인": [
+        "status:observed"
+      ],
+      "event:deal:골프존카운티|더시에나|씨엘운용|acquisition": [
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:ownership-transfer:네이버": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:동시": [
+        "party:맥쿼리",
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:jyp": [
+        "status:tender-claim",
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:맥쿼리": [
+        "party:케이아이엔엑스",
+        "status:tender-offer"
+      ],
+      "event:deal:가비아|한국인터넷인프라홀딩스|acquisition": [
+        "control:control_transfer",
+        "filing:share-transfer-contract",
+        "party:얼라인파트너스",
+        "party:한국인터넷인프라홀딩스",
+        "price:4933억원",
+        "stage:confirmed",
+        "status:contract",
+        "status:observed",
+        "status:take-private",
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:미리도": [
+        "party:맥쿼리",
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:kinx도": [
+        "status:failed",
+        "status:tender-offer"
+      ],
+      "event:deal:록히드마틴|마리타임|acquisition": [
+        "price:5000만달러",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:ownership-transfer:스카이ai": [
+        "price:2844억원",
+        "status:tender-offer"
+      ],
+      "event:deal:인텔|클래스큐|acquisition": [
+        "status:observed"
+      ],
+      "event:article:9f09209b4315f6b156b06798": [
+        "price:5000만달러"
+      ],
+      "event:ownership-transfer:미래에셋": [
+        "status:observed"
+      ],
+      "event:article:8a2747c3c8c16a3136ee567e": [
+        "status:failed"
+      ],
+      "event:article:9b2bb3ec35cd43c97320809b": [
+        "filing:share-acquisition",
+        "party:호텔아이파크"
+      ],
+      "event:article:47939743057ef415ea9afcc3": [
+        "status:observed"
+      ],
+      "event:article:4af392839d18b486cca80e9d": [
+        "filing:correction-request",
+        "status:filing-correction-requested"
+      ],
+      "event:funding:바이온사이트:round:series-b": [
+        "amount:krw:150억",
+        "round:series-b"
+      ],
+      "event:funding:멀티스케일인스트루먼트:round:pre-a": [
+        "round:pre-a"
+      ],
+      "event:capital-market:크리오스:ipo": [
+        "status:ipo-applied"
+      ],
+      "event:article:ae226afc7e561af95f841494": [
+        "status:observed"
+      ],
+      "event:article:0d26a3c6d6c48f2b138af5fc": [
+        "status:observed"
+      ],
+      "event:article:04ec017b1468dbd31bdb9b46": [
+        "status:ownership-survey"
+      ],
+      "event:article:2c8193baea2ceaebe798a113": [
+        "status:ownership-survey"
+      ],
+      "event:article:89b83940fe49db5bc3f9bfd3": [
+        "status:ownership-survey"
+      ],
+      "event:article:6d156ebbbd3c99cf3f96b80d": [
+        "status:ownership-survey"
+      ],
+      "event:article:140143dbbd2ee5c2ebcaa1be": [
+        "status:ownership-survey"
+      ],
+      "event:article:2a959b088b79c6b8926fbd9a": [
+        "status:regulatory-criminal-referral",
+        "status:regulatory-enforcement"
+      ],
+      "event:article:fecd2fea2245379dce22b89b": [
+        "status:regulatory-criminal-referral",
+        "status:regulatory-enforcement"
+      ],
+      "event:article:9279ae3196b82904bffea366": [
+        "status:observed"
+      ],
+      "event:article:b7122884b083b7c917ec7493": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 197,
+        "telegram_sent_at": "2026-10-28T23:27:26+00:00",
+        "sha256": "88312870e223219399eb7c9148662a26d447fd0e8623b37ba6c7cce4c8e24310",
+        "utf8_bytes": 9023,
+        "visible_utf16_length": 2356,
+        "text": "M&amp;A 브리핑 · 2026.10.29 08:10 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>더시에나그룹, 골프존카운티 인수…MBK와 SPA 체결</b>\n- 기업가치 1조 8,000억 원 | 관련 회사: 씨엘 자산운용, 골프존홀딩스\n<a href=\"https://www.investchosun.com/site/data/html_dir/2026/10/28/2026102880024.html\">원문 열기 ↗</a>\n- 유사 보도 35건 | <a href=\"https://news.mtn.co.kr/article/2026102810572476052\">추가 보도</a>\n\n2. <b>콜마홀딩스, 계열사 경영 효율화…콜마비앤에이치·에치엔지 합병</b>\n- 관련 회사: 거래구분\n<a href=\"http://www.4th.kr/news/articleView.html?idxno=2120616\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://news.dealsitetv.com/articles/177678\">추가 보도</a>\n- 관련 공시 2건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261028000374\">공시: 합병 결정</a> · <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261028000427\">공시: 합병 결정</a>\n\n3. <b>MBK 파트너스, 민주노총 주장에 정면 반박… “오스템·홈플러스 관련 사실관계 왜곡됐다” - 잡포스트(JOBPOST)</b>\n<a href=\"https://www.job-post.co.kr/news/articleView.html?idxno=235133\">원문 열기 ↗</a>\n\n4. <b>우정사업본부, 2450억 블라인드 PEF 우선협상대상자 6곳 선정</b>\n<a href=\"https://www.topdaily.kr/articles/112549\">원문 열기 ↗</a>\n\n5. <b>김병주 VS 김영찬…골프존홀딩스, 카운티 매각전 참여하고선 왜</b>\n<a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=877207\">원문 열기 ↗</a>\n\n6. <b>[기획] 상상인, PBR 0.7배 목표…계열사 매각 변수</b>\n<a href=\"https://www.kfenews.co.kr/news/articleView.html?idxno=667103\">원문 열기 ↗</a>\n\n7. <b>더시에나·씨엘운용, 골프존카운티 품는다…MBK와 SPA 체결</b>\n<a href=\"https://www.etoday.co.kr/news/view/2641002\">원문 열기 ↗</a>\n\n8. <b>네이버 손자회사 '케이크', 매각 불발에 사업 정리 검토</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202610280827160540101935\">원문 열기 ↗</a>\n\n<b>[한국 연계 M&amp;A]</b>\n1. <b>맥쿼리, 가비아·KINX 동시 인수 추진…얼라인·미리도 공개매수 지지</b>\n<a href=\"https://www.yna.co.kr/view/AKR20261028105100008?input=1195m\">원문 열기 ↗</a>\n- 유사 보도 4건 | <a href=\"https://view.asiae.co.kr/article/2026102811030289452\">추가 보도</a>\n\n2. <b>금감원, JYP 공개매수 주시…“신고서 제출 전 언론 보도 상당히 이례적” - 내외경제TV</b>\n<a href=\"https://www.nbntv.co.kr/news/articleView.html?idxno=4026623\">원문 열기 ↗</a>\n- 해명·주의: <a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202610270948316160108864\">[JYP엔터 공개매수 예고 파장] 베일 싸인 넥스록·SVCV, 재무·자금...</a>\n- 유사 보도 1건 | <a href=\"https://www.munhwa.com/article/11627053?ref=naver\">추가 보도</a>\n\n3. <b>케이아이엔엑스, 맥쿼리 공개매수 합의에 上…가비아도 급등</b>\n<a href=\"https://www.hankyung.com/article/2026102896736\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.sedaily.com/article/20107041?ref=naver\">추가 보도</a>\n\n4. <b>얼라인파트너스, \"맥쿼리와 가비아 공개매수가 5.3만원 인상·KINX 19만원 공개매수 합의\"</b>\n- 계약 체결 | 관련 회사: 한국인터넷인프라홀딩스\n<a href=\"https://www.smarttoday.co.kr/ko-kr/articles/113187\">원문 열기 ↗</a>\n- 중요 후속: <a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=876991\">가비아, 맥쿼리 품으로…4933억 규모 경영권 매각·상장폐지 추진</a>\n- 유사 보도 3건 | <a href=\"https://www.bloter.net/news/articleView.html?idxno=676922\">추가 보도</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261028900198\">공시: 최대주주 변경 계약</a>\n\n5. <b>맥쿼리, 가비아·KINX 공개 매수 동시 추진...얼라인·미리도 공개매수 지지 - 생생비즈플러스</b>\n<a href=\"https://www.livebiz.today/news/articleView.html?idxno=205998\">원문 열기 ↗</a>\n\n6. <b>1차 공개매수 실패한 맥쿼리, 가비아 매수가 인상…자회사 KINX도 공개매수</b>\n- 무산·철회\n<a href=\"https://www.thepublic.kr/news/articleView.html?idxno=324072\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>울트라 마리타임 인수 완료…록히드마틴, 34억5000만달러 거래</b>\n<a href=\"https://www.tokenpost.kr/news/market/427495\">원문 열기 ↗</a>\n\n2. <b>스카이AI, 바스티온 합의 뒤 공개매수 한도 2844억원으로 늘렸다</b>\n<a href=\"https://www.tokenpost.kr/news/breaking/428520\">원문 열기 ↗</a>\n\n3. <b>인텔, 이스라엘 양자컴퓨팅 스타트업 클래스큐 인수 합의</b>\n<a href=\"https://www.tokenpost.kr/news/breaking/427795\">원문 열기 ↗</a>\n\n4. <b>16억5000만달러에 자이언트 이글 인수 합의한 크로거</b>\n<a href=\"https://www.tokenpost.kr/news/general/428635\">원문 열기 ↗</a>\n\n5. <b>박현주 미래에셋그룹 회장 \"29일 M&amp;A 발표\"…일본 증권사 인수 추진</b>\n<a href=\"http://www.press9.kr/news/articleView.html?idxno=85060\">원문 열기 ↗</a>\n\n6. <b>[가비아 넥스트] 인수 합의에 임시주총 철회…경영권 분쟁 '마침표'</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=677011\">원문 열기 ↗</a>\n- 유사 보도 8건 | <a href=\"https://www.mk.co.kr/article/12188290\">추가 보도</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>AI 신약개발 바이온사이트, 시리즈B 라운드 150억원 조달</b>\n<a href=\"https://www.hankyung.com/article/202610277217r\">원문 열기 ↗</a>\n\n2. <b>'차세대 반도체 구조측정' 멀티스케일인스트루먼트, 프리A 투자유치</b>\n<a href=\"https://www.mt.co.kr/future/2026/10/28/2026102815315467891\">원문 열기 ↗</a>\n\n3. <b>크리오스, 코스닥 시장 상장예비심사 신청</b>\n<a href=\"https://www.junggi.co.kr/news/articleView.html?idxno=38266\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>올해 대기업 오너일가 주식취득 상위 10명 보니...이재용 5조원 1위</b>\n<a href=\"https://www.esgeconomy.com/news/articleView.html?idxno=17153\">원문 열기 ↗</a>\n\n2. <b>대기업 오너 일가, 올해 주식 7조원 넘게 취득…이재용 회장 혼자 5조원 육박 - 중앙이코노미뉴스</b>\n<a href=\"https://www.joongangenews.com/news/articleView.html?idxno=558935\">원문 열기 ↗</a>\n\n3. <b>올해 오너일가 주식 순취득 1위 이재용…5조원 육박</b>\n<a href=\"https://www.m-i.kr/news/articleView.html?idxno=2011535\">원문 열기 ↗</a>\n\n4. <b>오너 일가 222명 주식 지분변동 … 이재용 회장 ‘5조’ 1위</b>\n<a href=\"https://www.globalepic.co.kr/view.php?ud=20261028122817455748439a4874_29\">원문 열기 ↗</a>\n\n5. <b>대기업 오너 일가 222명 주식 지분 변동…이재용 5조원 육박·정기선 6000억원</b>\n<a href=\"https://www.thepublic.kr/news/articleView.html?idxno=324067\">원문 열기 ↗</a>\n\n6. <b>\"지분 승계로 5조원 확보\"…이재용 회장, 대기업 오너 주식 순취득 1위</b>\n<a href=\"https://view.asiae.co.kr/article/2026102810493504280\">원문 열기 ↗</a>\n\n7. <b>2위와 무려 8배 격차…대기업 오너 중 지분 순취득 '압도적 1위'는?</b>\n<a href=\"https://www.wikitree.co.kr/articles/1169927\">원문 열기 ↗</a>\n\n<b>[법·제도]</b>\n1. <b>증선위, 미공개정보로 부당이득 취한 내부자 중수청 고발</b>\n<a href=\"https://www.yna.co.kr/view/AKR20261028176900002?input=1195m\">원문 열기 ↗</a>\n- 유사 보도 7건 | <a href=\"https://www.tfmedia.co.kr/news/article.html?no=208463\">추가 보도</a>\n\n2. <b>증선위 “미공개 정보로 12억원 부당이득 내부자 고발”</b>\n<a href=\"https://www.khan.co.kr/article/202610281916001\">원문 열기 ↗</a>\n\n3. <b>이정재·정우성 투자 정보로 12.5억 부당이득…증선위, 관련자 고발</b>\n<a href=\"https://news.einfomax.co.kr/news/articleView.html?idxno=4441706\">원문 열기 ↗</a>\n\n4. <b>증선위 “미공개 유상증자 정보로 12억 챙긴 내부자, 중수청 고발”</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=05822006645617512&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>호텔아이파크 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261028000252\">원문 열기 ↗</a>\n\n2. <b>알에프텍 - 증권발행실적보고서(합병등)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261028000269\">원문 열기 ↗</a>\n\n3. <b>알테오젠 - 정정신고서제출요구( 2026.10.19. 제출 증권신고서(합병) )</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261028100055\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
