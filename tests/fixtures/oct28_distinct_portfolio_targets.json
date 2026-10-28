@@ -1,0 +1,95 @@
+{
+  "provenance": "Raw saved collection observations from GitHub run 40599038860, 2026-10-28. Duplicate identical URL/title/snippet observations removed; no role or classification answers added.",
+  "items": [
+    {
+      "title": "MBK파트너스 “오스템임플란트 차입금 1조원…인수 후 고용 444명 증가”",
+      "url": "https://www.hellot.net/news/article.html?no=115830",
+      "source": "hellot.net",
+      "published_at": "2026-10-27T17:38:00+09:00",
+      "raw_snippet": "홈플러스에 대해서는 회생절차 개시 전까지 인위적인 인력 구조조정을 실시하지 않았다고 회사 측은 밝혔다. 2019년에는 약 1만4200명의 무기계약직을 정규직으로 전환했다고 설명했다. 점포 매각과 폐점은 대주주의...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "회사 매각",
+        "naver_link": "https://www.hellot.net/news/article.html?no=115830",
+        "query_provenance": [
+          "회사 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "영풍·MBK, 공개매수가 인상에도 콜옵션 70만원 고정…배임 의혹 제기",
+      "url": "https://www.kyeonggi.com/article/20261027580484",
+      "source": "kyeonggi.com",
+      "published_at": "2026-10-27T17:20:00+09:00",
+      "raw_snippet": "경영협력계약을 체결하면서 공개매수가격 변동을 콜옵션 행사가격에 반영하는 조항을 마련했다. 당초... 공개매수가격 인상에는 추가 자금 조달과 인수 비용 검토 등이 수반되는 만큼 계약 변경 이전부터 관련 논의가...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/666/0000129401?sid=101",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "MBK파트너스 “오스템임플란트 차입금 1조원…인수 후 고용 444명 증가”",
+      "url": "https://www.hellot.net/news/article.html?no=115830",
+      "source": "hellot.net",
+      "published_at": "2026-10-27T17:38:00+09:00",
+      "raw_snippet": "인수 과정에서 거론된 1조7000억원은 공개매수에 필요한 자금을 일시적으로 조달한 브릿지론이며, 공개매수 완료 후 실제 실행된 차입금은 1조원이라고 설명했다. 이에 따른 차입 비율은 전체 인수 및 상장폐지...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://www.hellot.net/news/article.html?no=115830",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "MBK \"오스템임플란트 인수 차입금 1조원…홈플러스에 4천억원 지원\"",
+      "url": "https://www.youthdaily.co.kr/news/article.html?no=228934",
+      "source": "youthdaily.co.kr",
+      "published_at": "2026-10-27T15:48:00+09:00",
+      "raw_snippet": "브릿지론 1조7천억원과 실제 차입금 구분…인수 직전 대비 국내 고용 444명 증가 홈플러스 회생 이후 사재... 공개매수 완료 이후 실제 실행된 차입금은 1조원이라는 설명이다. 이는 약 2조5천억원 규모의 공개매수 및...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://www.youthdaily.co.kr/news/article.html?no=228934",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "MBK, 오스템임플란트 논란 반박…\"인수 후 고용 444명 늘어\"",
+      "url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=876805",
+      "source": "hansbiz.co.kr",
+      "published_at": "2026-10-27T15:48:00+09:00",
+      "raw_snippet": "인수 자금 조달과 관련해서는 공개매수 과정에서 금융기관으로부터 일시적으로 빌린 1조 7000억원 규모의 브릿지론과 공개매수 완료 후 실제 실행된 차입금 1조원을 구분해야 한다고 주장했다. 공개매수와...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "http://www.hansbiz.co.kr/news/articleView.html?idxno=876805",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    }
+  ]
+}

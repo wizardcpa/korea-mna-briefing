@@ -2419,8 +2419,57 @@ def explicit_current_transaction_targets(item: ClassifiedItem) -> set[str]:
     }
 
 
+def _headline_acquisition_commentary_subject(item: ClassifiedItem) -> str:
+    """Scope a bidder's acquisition-financing/rebuttal report to its named subject.
+
+    This is a merge boundary, not proof of a current acquisition or a role
+    assignment. A sponsor can discuss several portfolio companies on one day;
+    shared sponsor and background tender-offer language are not one deal.
+    """
+    if item.item.origin == "dart":
+        return ""
+    title = re.sub(r"^\s*(?:\[[^\]]+\]\s*)*", "", item.item.title)
+    match = re.match(
+        r"(?P<speaker>[가-힣A-Za-z0-9&.+㈜-]{2,40})\s*[,，\"'‘’“”][\s,，\"'‘’“”]*"
+        r"(?P<subject>[가-힣A-Za-z0-9&.+㈜-]{2,40}?)(?:의)?\s+"
+        r"(?P<context>인수\s*(?:차입금|금융|자금|비용)|차입금|논란\s*반박)",
+        title,
+    )
+    if not match or not re.search(r"인수\s*(?:후|직전|과정|차입금|금융|자금|비용)", title):
+        return ""
+    subject = match["subject"]
+    if not is_plausible_transaction_entity(subject, title=item.item.title, snippet=""):
+        return ""
+    canonical = _canonical_company_name(subject)
+    return canonical if canonical and canonical != _canonical_company_name(match["speaker"]) else ""
+
+
+def _acquisition_commentary_scope_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
+    for commentary, other in ((left, right), (right, left)):
+        subject = _headline_acquisition_commentary_subject(commentary)
+        if not subject:
+            continue
+        other_subject = _headline_acquisition_commentary_subject(other)
+        if other_subject:
+            return subject != other_subject
+        targets = explicit_current_transaction_targets(other)
+        if targets:
+            return subject not in targets
+        if _entity_occurs_in_title(subject, _normalize(other.item.title)):
+            continue
+        # A title-less follow-up can retain a direct, current target statement;
+        # an incidental portfolio mention in its search snippet cannot bridge it.
+        recovered = evidence_transaction_target(other.item.title, other.item.raw_snippet)
+        if recovered and _canonical_company_name(recovered) == subject:
+            continue
+        return True
+    return False
+
+
 def transaction_scope_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     """Hard scope boundaries shared by semantic and fallback clustering."""
+    if _acquisition_commentary_scope_conflict(left, right):
+        return True
     left_report, right_report = _ownership_statistics_key(left), _ownership_statistics_key(right)
     if left_report or right_report:
         return left_report != right_report
