@@ -28,6 +28,7 @@ from newsclipper.company_extractor import (
     headline_primary_transaction_clause,
     headline_primary_transaction_target,
     is_plausible_transaction_entity,
+    ownership_statistics_evidence,
     shareholder_engagement_evidence,
 )
 from newsclipper.entity_identity import legacy_acronym_event_ids
@@ -85,6 +86,7 @@ from newsclipper.taxonomy import (
     has_terminated_spa_after_application_withdrawal,
     is_transaction_enforcement_coverage,
     is_transaction_enforcement_event,
+    tender_offer_claim_context,
 )
 
 
@@ -1276,6 +1278,21 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     )
     for index, classified in enumerate(items):
         item = classified.item
+        if item.origin != "dart" and ownership_statistics_evidence(item.title, item.raw_snippet):
+            # Aggregated ownership research is not a purchase by the ranked
+            # person. Its methodology may count future tenders and historic
+            # gifts; those cannot become this card's price or deal milestone.
+            facts.add("status:ownership-survey")
+            state_observations.append((event_item_chronology_key(classified, index), "survey", False))
+            continue
+        claim = tender_offer_claim_context(item.title, item.raw_snippet) if item.origin != "dart" else ""
+        if claim:
+            # Preserve the assertion and the target's response separately.
+            # Neither establishes that an offer was filed, financed or closed.
+            facts.add({"claim": "status:tender-claim", "warning": "status:tender-claim-warning",
+                       "denied": "status:tender-claim-denied"}[claim])
+            state_observations.append((event_item_chronology_key(classified, index), "tender-claim", False))
+            continue
         if item.origin != "dart":
             primary_title = headline_primary_transaction_clause(item.title)
             if primary_title != item.title:
