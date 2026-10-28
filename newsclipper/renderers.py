@@ -61,7 +61,9 @@ from newsclipper.issues import (
     sort_event_items_for_representative,
 )
 from newsclipper.item_quality import representative_sort_key
-from newsclipper.geography_evidence import validated_geography_parties
+from newsclipper.geography_evidence import (
+    all_headline_subjects_verified_foreign, validated_geography_parties, validated_geography_subjects,
+)
 from newsclipper.models import Briefing, ClassifiedItem
 from newsclipper.preflight import canonical_article_url, coalesce_history_event_clusters
 from newsclipper.sources.title_recovery import complete_headline_prefix, is_truncated_title
@@ -2209,11 +2211,13 @@ def filter_telegram_delivery_clusters(
 
         geography = _telegram_best_fit_geography(cluster)
         if geography == GEO_UNKNOWN and event_type == EVENT_MNA:
-            # The quality gate validates identity; the unresolved section does
-            # not require a country label to retain a concrete transaction.
-            retained_ids.add(id(cluster))
-            continue
-        if geography != GEO_FOREIGN:
+            # Missing roles cannot let verified foreign companies bypass the
+            # overseas materiality policy. A named Korean/unsupported-local
+            # candidate still remains visible pending its country evidence.
+            if not _unresolved_geography_requires_overseas_policy(cluster):
+                retained_ids.add(id(cluster))
+                continue
+        elif geography != GEO_FOREIGN:
             retained_ids.add(id(cluster))
             continue
         if event_type == EVENT_MINORITY_EQUITY:
@@ -2503,13 +2507,21 @@ def _select_telegram_clusters(
 
     omitted: dict[str, int] = {}
     omitted_by_foreign_cap: set[int] = set()
+    overseas_candidates = sorted(
+        (cluster for cluster in selectable_clusters if _overseas_selection_scope(cluster)),
+        key=_telegram_editorial_sort_key, reverse=True,
+    )
+    allowed_overseas = {id(cluster) for cluster in overseas_candidates[:TELEGRAM_OVERSEAS_CARD_LIMIT]}
     remaining = TELEGRAM_TOTAL_CARD_LIMIT
     for section in TELEGRAM_SELECTION_PRIORITY:
         section_clusters = grouped.get(section, [])
-        limit = min(remaining, TELEGRAM_OVERSEAS_CARD_LIMIT) if section == TELEGRAM_MA_GLOBAL_SECTION else remaining
-        visible = section_clusters[:limit]
-        if section == TELEGRAM_MA_GLOBAL_SECTION and remaining >= TELEGRAM_OVERSEAS_CARD_LIMIT:
-            omitted_by_foreign_cap.update(id(cluster) for cluster in section_clusters[limit:])
+        in_scope = []
+        for cluster in section_clusters:
+            if _overseas_selection_scope(cluster) and id(cluster) not in allowed_overseas:
+                omitted_by_foreign_cap.add(id(cluster))
+            else:
+                in_scope.append(cluster)
+        visible = in_scope[:remaining]
         selected.extend(visible)
         hidden_by_total = len(section_clusters) - len(visible)
         if hidden_by_total > 0:
@@ -3044,6 +3056,37 @@ def _telegram_best_fit_geography(cluster: IssueCluster) -> str:
     if has_foreign_evidence:
         return GEO_FOREIGN
     return GEO_UNKNOWN
+
+
+def _unresolved_geography_requires_overseas_policy(cluster: IssueCluster) -> bool:
+    """Keep geographic uncertainty separate from overseas selection rules.
+
+    A verified foreign target with an unidentified buyer does not prove a
+    foreign-only deal. It still needs the overseas coverage threshold until a
+    Korean link is proved. Completely unidentified local candidates are not
+    discarded, and a proved Korean connection always takes precedence.
+    """
+    if _structured_korean_transaction_party_present(cluster):
+        return False
+    for member in _transaction_country_items(cluster):
+        rows = validated_geography_parties(member.item)
+        if any(row["country"] == "KR" for row in rows):
+            return False
+    return any(
+        all_headline_subjects_verified_foreign(member.item)
+        or any(row["role"] == "target" and row["country"] != "KR"
+               for row in validated_geography_parties(member.item))
+        for member in _transaction_country_items(cluster)
+    )
+
+
+def _overseas_selection_scope(cluster: IssueCluster) -> bool:
+    if effective_event_type(_cluster_editorial_item(cluster)) != EVENT_MNA:
+        return False
+    geography = _telegram_best_fit_geography(cluster)
+    return geography == GEO_FOREIGN or (
+        geography == GEO_UNKNOWN and _unresolved_geography_requires_overseas_policy(cluster)
+    )
 
 
 def _cluster_has_live_party_provenance(cluster: IssueCluster) -> bool:
@@ -5187,8 +5230,9 @@ def _has_cross_border_transaction(text: str) -> bool:
 def _item_to_dict(item: ClassifiedItem) -> dict[str, object]:
     issue = issue_debug(item)
     geography_parties = validated_geography_parties(item.item)
+    geography_subjects = validated_geography_subjects(item.item)
     geography_evidence = {}
-    if geography_parties:
+    if geography_parties or geography_subjects:
         raw_evidence = item.item.metadata.get("geography_evidence", {})
         fields = (
             "role", "name", "canonical_name", "country", "source_url", "checked_at",
@@ -5201,6 +5245,8 @@ def _item_to_dict(item: ClassifiedItem) -> dict[str, object]:
             "parties": [{field: row[field] for field in fields if field in row}
                         for row in geography_parties],
         }}
+        if geography_subjects:
+            geography_evidence["geography_evidence"]["subjects"] = [dict(row) for row in geography_subjects]
     return {
         "article_id": _article_id(item),
         "title": item.item.title,

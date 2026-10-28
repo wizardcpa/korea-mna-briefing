@@ -13,7 +13,6 @@ import time
 import urllib.parse
 import urllib.request
 from collections import deque
-from copy import deepcopy
 from datetime import date, datetime
 from functools import lru_cache
 from html.parser import HTMLParser
@@ -94,7 +93,7 @@ def _bindings(item: NewsItem) -> list[tuple[str, str]]:
                 rf"^[\s'‘\"“]*{token}['’\"”]?\s*[,，]\s*경영권\s*(?:양수도|매각|양도)\s*(?:계약|추진|검토|체결)", item.title,
             ):
                 targets.append(("target", name))
-        return sorted(targets)
+        return sorted(set(targets) | set(_headline_sale_bindings(item, names)))
     if not isinstance(roles, dict):
         return []
     result = []
@@ -107,6 +106,112 @@ def _bindings(item: NewsItem) -> list[tuple[str, str]]:
                 if isinstance(name, str) and len(_name(name)) >= 2 and _mentioned(name, item.title + " " + item.raw_snippet) and not _names_a_subsidiary(name, item.title):
                     result.append((role, name))
     return result
+
+
+def _headline_sale_bindings(item: NewsItem, names: set[str]) -> list[tuple[str, str]]:
+    """Bind named current parties for country checks without inventing a buyer.
+
+    Company extraction can identify a seller and target yet leave the role
+    dictionary empty, especially before bidding begins.  A country lookup must
+    not depend on the existence of an acquirer.  These bindings are deliberately
+    local to geography and never replace the transaction identity metadata.
+    """
+    title = str(item.metadata.get("primary_event_title") or item.title)
+    title = re.sub(r"^(?:\s*\[[^\]]+\]\s*)+", "", title)
+    clause = re.split(r"[…]|\.{3}|[;；]", title, maxsplit=1)[0]
+    if re.search(r"과거|지난해|작년|당시|사례|세미나|설명회|강연|교육|전략\s*공유", clause):
+        return []
+    action = re.search(r"매각|양도|인수|양수도|공개매수", clause)
+    if action is None:
+        return []
+    before = clause[:action.start()]
+    after = clause[action.end():]
+    if re.match(r"(?:한|했던|됐던)\s", after):
+        return []
+    candidates = {
+        name.strip() for name in names
+        if isinstance(name, str) and len(_name(name)) >= 2
+        and not _names_a_subsidiary(name, clause)
+    }
+    # A raw headline candidate may include a particle while the same source
+    # also supplies the clean legal name.  Use that evidenced clean spelling.
+    candidates = {name for name in candidates if not any(
+        other != name and re.fullmatch(re.escape(other) + r"(?:까지|마저|조차|도|만)", name)
+        for other in candidates
+    )}
+    matches = []
+    for name in candidates:
+        pattern = rf"(?<![가-힣A-Za-z0-9]){re.escape(name)}(?:['’\"”])?(?:까지|마저|조차|도|만)?(?=\s|[,，]|$)"
+        found = list(re.finditer(pattern, before, re.I))
+        if found:
+            matches.append((found[-1].start(), name))
+    if not matches:
+        return []
+    # The object nearest the transaction verb is the named target.  Require
+    # only transaction nouns after it, so an incidental earlier company cannot
+    # become the target of an unnamed subsidiary, building or business.
+    position, target = max(matches)
+    tail = before[position + len(target):]
+    tail = re.sub(r"^[’'\"”]?(?:까지|마저|조차|도|만)?\s*", "", tail)
+    if re.fullmatch(r"(?:[,，]\s*)?(?:(?:경영권|지분|전량|일부|주식|공개경쟁입찰|경쟁입찰|방식|회생|회사|기업)\s*)*", tail) is None:
+        return []
+    result = [("target", target)]
+    lead = re.match(r"^[\s'‘\"“]*(?P<name>[^,，]+?)['’\"”]?\s*[,，]", clause)
+    if lead:
+        counterparty = lead["name"].strip()
+        if counterparty in candidates and counterparty != target:
+            role = "seller" if action.group() in {"매각", "양도"} else "buyer"
+            result.append((role, counterparty))
+    return result
+
+
+def _bound_role_metadata(item: NewsItem) -> dict[str, list[str]]:
+    result: dict[str, list[str]] = {}
+    for role, name in _bindings(item):
+        result.setdefault(role, []).append(name)
+    return result
+
+
+def _headline_subject_names(item: NewsItem) -> set[str]:
+    """Names actually present in the headline, without claiming deal roles."""
+    names = item.metadata.get("companies", [])
+    return {name for name in names if isinstance(name, str) and _mentioned(name, item.title)
+            and not _names_a_subsidiary(name, item.title)} if isinstance(names, list) else set()
+
+
+def validated_geography_subjects(item: NewsItem) -> list[dict[str, Any]]:
+    """Verified company nationalities whose current transaction roles are unknown.
+
+    These rows cannot establish a buyer, target, or transaction direction. They
+    only prevent a wholly foreign headline from bypassing overseas selection
+    merely because its role parser failed.
+    """
+    evidence = item.metadata.get("geography_evidence", {})
+    if not isinstance(evidence, dict) or evidence.get("schema_version") != 1:
+        return []
+    day = _day(evidence.get("as_of"))
+    names = {_name(name) for name in _headline_subject_names(item)}
+    if day is None or not names:
+        return []
+    registry = _load_registry()
+    result = []
+    for row in evidence.get("subjects", []) if isinstance(evidence.get("subjects"), list) else []:
+        if not isinstance(row, dict) or _name(row.get("name", "")) not in names:
+            continue
+        if any(row == record and _valid_registry_row(record, day) for record in registry if isinstance(record, dict)):
+            result.append(dict(row))
+    return result
+
+
+def all_headline_subjects_verified_foreign(item: NewsItem) -> bool:
+    names = {_name(name) for name in _headline_subject_names(item)}
+    rows = validated_geography_subjects(item)
+    countries: dict[str, set[str]] = {}
+    for row in rows:
+        countries.setdefault(_name(row["name"]), set()).add(row["country"])
+    return bool(names) and names.issubset(countries) and all(
+        len(countries[name]) == 1 and "KR" not in countries[name] for name in names
+    )
 
 
 def _load_registry(path: Path | str | None = None) -> list[dict]:
@@ -278,8 +383,15 @@ def _literal_korean_target_operations(item: NewsItem) -> list[dict[str, str]]:
 
 
 def _operation_party_key(item: NewsItem) -> tuple[tuple[str, str], ...]:
-    bindings = [(role, _name(name)) for role, name in _bindings(item) if role in {"buyer", "target"}]
-    return tuple(sorted(set(bindings))) if {role for role, _ in bindings} == {"buyer", "target"} else ()
+    bindings = [(role, _name(name)) for role, name in _bindings(item)]
+    roles = {role for role, _ in bindings}
+    # A pre-bid sale has a target (and sometimes a seller), not an unidentified
+    # buyer. Keep that exact scope instead of sharing from another bidder or
+    # another named asset merely because the parent company is the same.
+    if "target" not in roles:
+        return ()
+    allowed = {"buyer", "target"} if "buyer" in roles else {"seller", "target"}
+    return tuple(sorted(set((role, name) for role, name in bindings if role in allowed)))
 
 
 def _same_day_country_source(item: NewsItem, row: dict, as_of: date) -> bool:
@@ -306,7 +418,7 @@ def _same_day_country_source(item: NewsItem, row: dict, as_of: date) -> bool:
     bindings = _bindings(source)
     return bool(
         _operation_party_key(source) == _operation_party_key(item)
-        and all(_mentioned(name, source.title) for role, name in bindings if role in {"buyer", "target"})
+        and all(_mentioned(name, source.title) for role, name in bindings if role in {"buyer", "seller", "target"})
         and re.search(r"인수|매각|양수도|합병", source.title)
         and not re.search(r"과거|지난해|작년|당시|사례|비교|20\d{2}년", source.title)
     )
@@ -578,7 +690,7 @@ def enrich_unknown_geographies(
                 proof, source_scope="same_day_transaction",
                 source_title=source.title, source_snippet=source.raw_snippet,
                 source_published_at=source.published_at.isoformat(),
-                source_party_roles=deepcopy(source.metadata["transaction_party_roles"]),
+                source_party_roles=_bound_role_metadata(source),
             )
             if _same_day_country_source(source, row, day):
                 shared_sources.append(row)
@@ -587,7 +699,7 @@ def enrich_unknown_geographies(
                 operation_sources.append(dict(
                     proof, source_title=source.title, source_snippet=source.raw_snippet,
                     source_published_at=source.published_at.isoformat(),
-                    source_party_roles=deepcopy(source.metadata["transaction_party_roles"]),
+                    source_party_roles=_bound_role_metadata(source),
                 ))
     for stored in cache.values():
         if isinstance(stored, dict) and stored.get("schema_version") == 1:
@@ -601,9 +713,19 @@ def enrich_unknown_geographies(
             continue
         item = classified.item
         stats["examined"] += 1
+        headline_names = {_name(name) for name in _headline_subject_names(item)}
+        subjects = [dict(record) for record in registry if isinstance(record, dict)
+                    and _name(record.get("name", "")) in headline_names and _valid_registry_row(record, day)]
         bindings = _bindings(item)
         if not bindings:
             stats["unbound_items"] += 1
+            if subjects:
+                original = item.metadata.get("geography_evidence")
+                updated = dict(schema_version=1, as_of=day.isoformat(), parties=[], subjects=subjects)
+                if updated != original:
+                    item.metadata["geography_evidence"] = updated
+                    stats["enriched"] += 1
+                    stats["enriched_urls"].append(canonical_article_url_key(item.url))
             continue
         rows = []
         for role, name in bindings:
@@ -621,7 +743,7 @@ def enrich_unknown_geographies(
                 item.metadata.pop("geography_evidence", None)
             else:
                 item.metadata["geography_evidence"] = original
-        entry = dict(item=item, key=key, original=original, rows=rows,
+        entry = dict(item=item, key=key, original=original, rows=rows, subjects=subjects,
                      operations=_shared_target_operation_rows(item, operation_sources, day))
         entries.append(entry)
         # Offer one publisher per actual target before another publisher for
@@ -668,12 +790,14 @@ def enrich_unknown_geographies(
         # keeping whichever publisher happened to be processed first.
         rows.extend(row for row in _shared_article_rows(item, shared_sources, day) if row not in rows)
         operations = entry["operations"]
-        if rows or operations:
+        if rows or operations or entry["subjects"]:
             stats["shared_evidence_items"] += bool(operations) or any(
                 str(row.get("verification_method", "")).startswith("shared_")
                 for row in rows
             )
             item.metadata["geography_evidence"] = dict(schema_version=1, as_of=day.isoformat(), parties=rows)
+            if entry["subjects"]:
+                item.metadata["geography_evidence"]["subjects"] = entry["subjects"]
             if operations:
                 item.metadata["geography_evidence"]["operations"] = operations
             if item.metadata["geography_evidence"] != original:

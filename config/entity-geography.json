@@ -46,6 +46,29 @@
       "checked_at": "2026-10-13",
       "verification_method": "official_search_index",
       "evidence_text": "가제트코리아는 eSIM 기반 데이터 로밍 플랫폼 '유심사'를 운영. 본사 : 서울특별시 강서구 마곡중앙5로 22, 9층. 싱가포르법인은 별도."
+    },
+    {
+      "name": "인스타카트",
+      "canonical_name": "Maplebear Inc. (Instacart)",
+      "country": "US",
+      "relationship": "brand_operator",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1579091/000157909125000015/R9.htm",
+      "official_domains": ["sec.gov"],
+      "checked_at": "2026-10-28",
+      "source_document_year": 2025,
+      "verification_method": "official_search_index",
+      "evidence_text": "Maplebear Inc., doing business as Instacart, was incorporated in Delaware and is headquartered in San Francisco, California. Official 2025 SEC filing search excerpt; establishes company identity/location only, not any current acquisition."
+    },
+    {
+      "name": "도어대시",
+      "canonical_name": "DoorDash, Inc.",
+      "country": "US",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://ir.doordash.com/resources/investor-faqs/default.aspx",
+      "official_domains": ["ir.doordash.com"],
+      "checked_at": "2026-10-28",
+      "verification_method": "official_search_index",
+      "evidence_text": "DoorDash headquarters: San Francisco, CA 94107. Official investor FAQ search excerpt; establishes headquarters only, not any current acquisition."
     }
   ]
 }
