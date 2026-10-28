@@ -69,6 +69,83 @@
       "checked_at": "2026-10-28",
       "verification_method": "official_search_index",
       "evidence_text": "DoorDash headquarters: San Francisco, CA 94107. Official investor FAQ search excerpt; establishes headquarters only, not any current acquisition."
+    },
+    {
+      "name": "LG화학",
+      "canonical_name": "LG화학",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.lgchem.com/company/company-information/about?lang=en_US",
+      "official_domains": ["lgchem.com"],
+      "checked_at": "2026-10-28",
+      "verification_method": "official_page",
+      "evidence_text": "LG Chem official company information identifies its headquarters in Seoul, South Korea. This is evidence about LG화학 itself, not the location of an unnamed subsidiary or transferred asset."
+    },
+    {
+      "name": "JYP",
+      "canonical_name": "JYP엔터테인먼트",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.jype.com/ko/JYP/Contact",
+      "official_domains": ["jype.com"],
+      "checked_at": "2026-10-28",
+      "verification_method": "official_page",
+      "evidence_text": "JYP official Contact page identifies JYP CENTER at 205 Gangdong-daero, Gangdong-gu, Seoul, Republic of Korea. Overseas subsidiaries are listed separately and do not inherit this headquarters evidence."
+    },
+    {
+      "name": "JYP엔터",
+      "canonical_name": "JYP엔터테인먼트",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.jype.com/ko/JYP/Contact",
+      "official_domains": ["jype.com"],
+      "checked_at": "2026-10-28",
+      "verification_method": "official_page",
+      "evidence_text": "JYP official Contact page identifies JYP CENTER at 205 Gangdong-daero, Gangdong-gu, Seoul, Republic of Korea. Overseas subsidiaries are listed separately and do not inherit this headquarters evidence."
+    },
+    {
+      "name": "JYP엔터테인먼트",
+      "canonical_name": "JYP엔터테인먼트",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.jype.com/ko/JYP/Contact",
+      "official_domains": ["jype.com"],
+      "checked_at": "2026-10-28",
+      "verification_method": "official_page",
+      "evidence_text": "JYP official Contact page identifies JYP CENTER at 205 Gangdong-daero, Gangdong-gu, Seoul, Republic of Korea. Overseas subsidiaries are listed separately and do not inherit this headquarters evidence."
+    },
+    {
+      "name": "SG PE",
+      "canonical_name": "에스지프라이빗에쿼티",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.sgpef.com/en/?pages=overview",
+      "official_domains": ["sgpef.com"],
+      "checked_at": "2026-10-28",
+      "verification_method": "official_page",
+      "evidence_text": "SG Private Equity official overview describes it as a private equity firm in Korea. The nationality of a portfolio company or prospective buyer is not inferred from this seller evidence."
+    },
+    {
+      "name": "HLL중앙",
+      "canonical_name": "에이치엘엘중앙",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.hll.kr/",
+      "official_domains": ["hll.kr"],
+      "checked_at": "2026-10-28",
+      "verification_method": "official_page",
+      "evidence_text": "공식 사이트 법인 정보: 에이치엘엘중앙(주), 서울시 강남구 도산대로 156, 사업자등록번호 887-86-02919. 미국 Hearst는 주주 배경이며 이 회사와 동일한 법인으로 취급하지 않는다."
+    },
+    {
+      "name": "에이치엘엘중앙",
+      "canonical_name": "에이치엘엘중앙",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.hll.kr/",
+      "official_domains": ["hll.kr"],
+      "checked_at": "2026-10-28",
+      "verification_method": "official_page",
+      "evidence_text": "공식 사이트 법인 정보: 에이치엘엘중앙(주), 서울시 강남구 도산대로 156, 사업자등록번호 887-86-02919. 미국 Hearst는 주주 배경이며 이 회사와 동일한 법인으로 취급하지 않는다."
     }
   ]
 }

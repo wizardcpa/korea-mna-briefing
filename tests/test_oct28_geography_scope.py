@@ -157,6 +157,45 @@ class October28GeographyScopeTests(unittest.TestCase):
         uncorroborated.representative.item.origin = "naver_news"
         self.assertEqual(filter_telegram_delivery_clusters([uncorroborated]), [])
 
+    def test_official_korean_target_or_seller_proves_link_without_inventing_direction(self):
+        for title, names, role, name in (
+            ("JYP 인수하겠다는데…수상한 공개매수 발표", ["JYP"], "target", "JYP"),
+            ("LG화학, BPA 매각 결정", ["LG화학", "BPA"], "seller", "LG화학"),
+            ("SG PE, 액상소석회 생산 '상우기업' 매각 추진", ["SG PE", "상우기업"], "seller", "SG PE"),
+            ("콘텐트리중앙, 흑자 HLL중앙까지 매각 검토", ["콘텐트리중앙", "HLL중앙까지", "HLL중앙"], "target", "HLL중앙"),
+        ):
+            with self.subTest(title=title):
+                row = article(title, names=names)
+                enrich_unknown_geographies([row], as_of=NOW)
+                self.assertEqual(verified_transaction_geography(row.item), "korea_related")
+                self.assertIn((role, name, "KR"), {(p["role"], p["name"], p["country"]) for p in validated_geography_parties(row.item)})
+                self.assertNotIn("buyer_country", row.item.metadata)
+                self.assertNotEqual(infer_geography(row.item), "domestic")
+
+    def test_registry_parent_country_cannot_fill_an_overseas_subsidiary(self):
+        row = article("새매수인, LG화학 미국 자회사 인수 추진", names=["LG화학"], roles={"target": ["LG화학"]})
+        enrich_unknown_geographies([row], as_of=NOW)
+        self.assertEqual(validated_geography_parties(row.item), [])
+        self.assertEqual(validated_geography_subjects(row.item), [])
+
+    def test_one_foreign_background_subject_cannot_make_other_unknown_company_foreign(self):
+        row = article("새빛소재, 사업 재편…인스타카트 제휴 검토", names=["새빛소재", "인스타카트"])
+        enrich_unknown_geographies([row], as_of=NOW)
+        self.assertEqual(len(validated_geography_subjects(row.item)), 1)
+        self.assertFalse(all_headline_subjects_verified_foreign(row.item))
+        self.assertEqual(filter_telegram_delivery_clusters([cluster(row)]), [cluster(row)])
+
+    def test_forged_subject_country_or_changed_headline_does_not_survive_validation(self):
+        row = article("인스타카트, 사업 재편…도어대시 매각설", names=["인스타카트", "도어대시"])
+        enrich_unknown_geographies([row], as_of=NOW)
+        before = copy.deepcopy(row.item.metadata)
+        row.item.metadata["geography_evidence"]["subjects"][0]["country"] = "KR"
+        self.assertEqual(len(validated_geography_subjects(row.item)), 1)
+        self.assertFalse(all_headline_subjects_verified_foreign(row.item))
+        row.item.metadata = before
+        row.item.title = "새빛소재, 사업 재편 검토"
+        self.assertEqual(validated_geography_subjects(row.item), [])
+
 
 if __name__ == "__main__":
     unittest.main()
