@@ -3808,6 +3808,34 @@ def named_governance_subject(title: str) -> str:
     return ""
 
 
+def tender_offer_claim_context(title: str, snippet: str = "") -> str:
+    """Describe an asserted or disputed tender, not a proved bid milestone.
+
+    The current headline must own the claim or response. A warning in an old
+    search snippet cannot downgrade a subsequently filed offer, and a rejected
+    proposal is different from the target saying it received no proposal.
+    """
+    headline = _compact(title)
+    if not re.search(r"공개\s*매수", headline):
+        return ""
+    if re.search(r"(?:지난해|작년|과거|당시).{0,30}(?:제안|부인|경고|주의)", headline):
+        return ""
+    if re.search(
+        r"(?:인수|공개\s*매수)\s*제안(?:을|이|은|는)?\s*"
+        r"(?:없|받(?:은|지).{0,5}(?:없|않))", headline,
+    ):
+        return "denied"
+    if re.search(
+        r"수상한|정체\s*불명|허위|진위|실체\s*(?:불명|논란)|"
+        r"(?:금감원|금융감독원|당국).{0,24}(?:예의\s*주시|경고|주의)|"
+        r"투자자.{0,12}(?:주의|경고)", headline,
+    ):
+        return "warning"
+    if re.search(r"(?:인수|공개\s*매수)\s*하겠다|공개\s*매수.{0,12}(?:주장|공언)", headline):
+        return "claim"
+    return ""
+
+
 def is_transaction_enforcement_coverage(title: str, snippet: str = "") -> bool:
     """A regulator's market-abuse report concerns enforcement, not buying control."""
     headline = _compact(title)
