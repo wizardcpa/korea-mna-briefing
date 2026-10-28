@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 from functools import lru_cache
 
+from newsclipper.amounts import iter_korean_won_amounts
 from newsclipper.models import NewsItem
 from newsclipper.dart_details import is_dart_schema_label_value
 from newsclipper.entity_identity import acronym_to_hangul, compact_entity_text
@@ -690,6 +691,48 @@ def ownership_statistics_evidence(title: str, snippet: str = "") -> dict[str, st
         if name:
             evidence["organisation"] = name
     return evidence
+
+
+def portfolio_finance_rebuttal_evidence(title: str, snippet: str = "") -> dict[str, object]:
+    """Identify a source-backed response about already acquired businesses.
+
+    This is commentary identity evidence, never a new loan, acquisition price,
+    or assurance that the speaker's claims are true. An explicit new milestone
+    or funding execution in the headline stays outside this narrow category.
+    """
+    if re.search(r"계약\s*체결|인수\s*(?:완료|종결|추진)|실사\s*완료|투자\s*유치|"
+                 r"(?:신규|새로|추가)\s*(?:자금|대출|지원|투자)|지원.{0,12}(?:집행|실행|확정)", title):
+        return {}
+    text = f"{title} {snippet}"
+    if not re.search(r"반박|해명|설명|주장|밝혔", text) or not re.search(
+        r"공개매수\s*완료\s*(?:후|이후)|인수\s*(?:후|직전|과정)", text,
+    ):
+        return {}
+    lead = re.match(rf"^(?:\[[^\]]+\]\s*)*(?P<speaker>{COMPANY_CORE})\s*[,，\"'‘’“”]+\s*(?P<body>.+)", title)
+    if not lead:
+        return {}
+    body = lead["body"]
+    subject_clause = re.match(r"(?P<subjects>[가-힣A-Za-z0-9&.+㈜·ㆍ-]+)\s+"
+                              r"(?:인수\s*차입금|차입금|논란|부실화)", body)
+    if not subject_clause:
+        return {}
+    speaker = clean_company_candidate(lead["speaker"])
+    targets = [clean_company_candidate(name) for name in re.split(r"[·ㆍ]", subject_clause["subjects"])]
+    for support in re.finditer(rf"(?:…|\,|\.{3})\s*(?P<target>{COMPANY_CORE}?)(?:에|에는)\s*\d[^…]{{0,30}}지원", body):
+        targets.append(clean_company_candidate(support["target"]))
+    targets = list(dict.fromkeys(name for name in targets if name and name != speaker))
+    if not speaker or not targets:
+        return {}
+    claims = []
+    for amount in iter_korean_won_amounts(snippet):
+        before = snippet[max(0, amount.start - 45):amount.start]
+        if re.search(r"실제\s*(?:실행된\s*)?차입금(?:은|이)?\s*$", before):
+            claims.append((format(amount.eok, "f"), snippet[max(0, amount.start - 45):amount.end]))
+    if len({value for value, _ in claims}) != 1:
+        return {}
+    return {"speaker": speaker, "targets": targets,
+            "claim_signature": "past-acquisition-actual-borrowing:" + claims[0][0] + "억원",
+            "evidence_text": claims[0][1], "source": "named_headline_and_past_finance_response"}
 
 
 def portfolio_prefixed_acquisition_parties(title: str) -> tuple[str, str] | None:
