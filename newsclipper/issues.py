@@ -27,7 +27,7 @@ from newsclipper.company_extractor import (
     headline_personnel_change_subject, headline_primary_transaction_clause,
     headline_sale_process_subject, is_plausible_transaction_entity,
     headline_primary_transaction_target, governance_succession_evidence,
-    shareholder_engagement_evidence, ownership_statistics_evidence,
+    shareholder_engagement_evidence, ownership_statistics_evidence, portfolio_finance_rebuttal_evidence,
     joint_acquisition_evidence, scoped_asset_transaction_evidence,
 )
 from newsclipper.entity_identity import (
@@ -1186,8 +1186,9 @@ def verified_typed_event_key(cluster_or_items: IssueCluster | Sequence[Classifie
         with _cluster_identity_cache_context():
             _reconcile_joint_acquisitions(items)
             _reconcile_ownership_statistics(items)
+            _reconcile_portfolio_responses(items)
             _reconcile_scoped_assets(items)
-            keys = {_ownership_statistics_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item) for item in items}
+            keys = {_ownership_statistics_key(item) or _portfolio_response_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item) for item in items}
             return next(iter(keys)) if len(keys) == 1 and "" not in keys else ""
 
 
@@ -1241,6 +1242,97 @@ def _ownership_statistics_key(item: ClassifiedItem) -> str:
         _normalize(str(evidence.get(field) or "unknown"))
         for field in ("organisation", "as_of", "population", "leader")
     )
+
+
+def _portfolio_response_key(item: ClassifiedItem) -> str:
+    evidence = item.item.metadata.get("canonical_portfolio_response") or {}
+    if not isinstance(evidence, dict) or not all(evidence.get(key) for key in ("speaker", "as_of", "subjects", "claim_signature")):
+        return ""
+    return "report:portfolio-response:" + ":".join((
+        _normalize(str(evidence["speaker"])), _normalize(str(evidence["as_of"])),
+        "|".join(sorted(_normalize(str(subject)) for subject in evidence["subjects"])),
+        _normalize(str(evidence["claim_signature"])),
+    ))
+
+
+def _reconcile_portfolio_responses(items: Sequence[ClassifiedItem]) -> None:
+    """Join a response only on named subjects and the same explicit claim.
+
+    A short subject can expand locally only when another named portfolio
+    subject and the exact financing claim independently match. Ambiguous
+    expansions and subsets remain separate; no corporate aliases are saved.
+    """
+    observations = []
+    for item in items:
+        item.item.metadata.pop("canonical_portfolio_response", None)
+        evidence = portfolio_finance_rebuttal_evidence(item.item.title, item.item.raw_snippet)
+        if not evidence or not item.item.published_at:
+            continue
+        published = item.item.published_at.astimezone(timezone(timedelta(hours=9))).date()
+        # A publisher's next-day repost is not a new statement. Only a date
+        # explicitly attached to the statement itself distinguishes editions.
+        day = "undated"
+        if evidence.get("statement_date"):
+            date_parts = re.fullmatch(r"(?:(20\d{2})년)?(?:(\d{1,2})월)?(\d{1,2})일", str(evidence["statement_date"]))
+            if not date_parts:
+                continue
+            year, month, date = date_parts.groups()
+            try:
+                issued = published.replace(year=int(year or published.year), month=int(month or published.month), day=int(date))
+                if issued > published and not year:
+                    if month:
+                        issued = issued.replace(year=issued.year - 1)
+                    else:
+                        previous_month = published.replace(day=1) - timedelta(days=1)
+                        issued = previous_month.replace(day=int(date))
+                if issued > published:
+                    continue
+            except ValueError:
+                continue
+            day = issued.isoformat()
+        speaker = _canonical_company_name(str(evidence["speaker"]))
+        subjects = {_canonical_company_name(str(value)) for value in evidence["targets"]} - {"", speaker}
+        if subjects:
+            observations.append((item, subjects, speaker, day, str(evidence["claim_signature"]), published.isoformat()))
+    groups: dict[tuple[str, str, str], list[tuple[ClassifiedItem, set[str]]]] = {}
+    for item, subjects, speaker, day, claim, published in observations:
+        if day == "undated":
+            contemporaries = [row for row in observations if row[2] == speaker and row[4] == claim and row[5] == published]
+            connected = set(subjects)
+            previous = set()
+            while previous != connected:
+                previous = set(connected)
+                for _, other_subjects, *_ in contemporaries:
+                    if connected.intersection(other_subjects):
+                        connected.update(other_subjects)
+            dates = {row[3] for row in contemporaries if row[3] != "undated" and connected.intersection(row[1])}
+            if len(dates) == 1:
+                day = next(iter(dates))
+        groups.setdefault((speaker, day, claim), []).append((item, subjects))
+    for (speaker, day, claim), rows in groups.items():
+        expansions: dict[str, set[str]] = {}
+        for _, left in rows:
+            for _, right in rows:
+                if len(left) < 2 or len(right) < 2 or not left.intersection(right):
+                    continue
+                a, b = left - right, right - left
+                if len(a) != 1 or len(b) != 1:
+                    continue
+                short, long = sorted((next(iter(a)), next(iter(b))), key=len)
+                if len(short) >= 3 and long.startswith(short) and long != short:
+                    expansions.setdefault(short, set()).add(long)
+        resolved = [(item, {next(iter(expansions[name])) if len(expansions.get(name, set())) == 1 else name for name in subjects})
+                    for item, subjects in rows]
+        subject_sets = {frozenset(subjects) for _, subjects in resolved}
+        anchors = {subjects for subjects in subject_sets if not any(subjects < other for other in subject_sets)}
+        for item, subjects in resolved:
+            matches = [anchor for anchor in anchors if subjects.issubset(anchor)]
+            canonical = set(matches[0]) if len(matches) == 1 else subjects
+            item.item.metadata["canonical_portfolio_response"] = {
+                "speaker": speaker, "as_of": day, "subjects": sorted(canonical), "claim_signature": claim,
+                "source_urls": sorted({source.item.url for source, topic in resolved if topic.issubset(canonical)}),
+                "source": "same_statement_named_subjects_and_identical_past_finance_claim",
+            }
 
 
 def _scoped_asset_key(item: ClassifiedItem) -> str:
@@ -1499,6 +1591,7 @@ def _cluster_items_with_entity_identity(
     _reconcile_governance_successions(items)
     _reconcile_joint_acquisitions(items)
     _reconcile_ownership_statistics(items)
+    _reconcile_portfolio_responses(items)
     _reconcile_scoped_assets(items)
 
     # Pairwise connected components make the result independent of which
@@ -1744,7 +1837,7 @@ def _cluster_items_with_entity_identity(
 
 
 def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
-    for resolver in (_ownership_statistics_key, _joint_acquisition_key, _scoped_asset_key):
+    for resolver in (_ownership_statistics_key, _portfolio_response_key, _joint_acquisition_key, _scoped_asset_key):
         keys = {resolver(item) for item in items}
         if len(keys) == 1 and "" not in keys:
             return next(iter(keys))
@@ -2242,7 +2335,7 @@ def _is_graphy_ray_issuer_only_dart_filing(item: ClassifiedItem) -> bool:
 
 
 def _component_conflict_event_ids(item: ClassifiedItem) -> set[str]:
-    typed_key = _ownership_statistics_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item)
+    typed_key = _ownership_statistics_key(item) or _portfolio_response_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item)
     if typed_key:
         return {typed_key}
     result: set[str] = set()
@@ -2378,6 +2471,9 @@ def _is_ipo_roundup(item: ClassifiedItem) -> bool:
 
 
 def _transaction_subject_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
+    left_response, right_response = _portfolio_response_key(left), _portfolio_response_key(right)
+    if left_response or right_response:
+        return left_response != right_response
     left_scope = _governance_reorganization_scope(left)
     if left_scope and left_scope == _governance_reorganization_scope(right):
         return False
@@ -2492,6 +2588,9 @@ def _unresolved_business_unit_owner_conflict(left: ClassifiedItem, right: Classi
 
 def transaction_scope_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     """Hard scope boundaries shared by semantic and fallback clustering."""
+    left_response, right_response = _portfolio_response_key(left), _portfolio_response_key(right)
+    if left_response or right_response:
+        return left_response != right_response
     if _acquisition_commentary_scope_conflict(left, right):
         return True
     if _unresolved_business_unit_owner_conflict(left, right):
@@ -2607,7 +2706,7 @@ def _unproven_equity_filing_link(left: ClassifiedItem, right: ClassifiedItem) ->
 
 
 def _ownership_event_id(item: ClassifiedItem) -> str | None:
-    if _ownership_statistics_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item):
+    if _ownership_statistics_key(item) or _portfolio_response_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item):
         return None
     if _shareholder_engagement_event_key(item):
         return None
@@ -3823,7 +3922,7 @@ def _shareholder_engagement_event_key(item: ClassifiedItem) -> str:
 
 
 def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
-    typed_key = _ownership_statistics_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item)
+    typed_key = _ownership_statistics_key(item) or _portfolio_response_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item)
     if typed_key:
         return typed_key
     engagement_key = _shareholder_engagement_event_key(item)

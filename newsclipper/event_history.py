@@ -2418,6 +2418,56 @@ def _reviewed_history_owner_id(
     return next(iter(owners)) if owners else event_id
 
 
+def _portfolio_response_sources(cluster: IssueCluster) -> list[dict[str, str]]:
+    """Keep raw members of one proved response, not a global company alias."""
+    key = verified_typed_event_key(cluster)
+    if not key.startswith("report:portfolio-response:"):
+        return []
+    return [
+        {"title": item.item.title, "url": item.item.url,
+         "raw_snippet": item.item.raw_snippet,
+         "published_at": item.item.published_at.isoformat()}
+        for item in cluster.items if item.item.published_at
+    ]
+
+
+def _validated_portfolio_response_aliases(
+    event_id: str, entry: dict[str, Any], current_time: datetime,
+) -> set[str]:
+    """Rebuild exact source-member scopes before comparing a later repost.
+
+    A brief headline may omit one response subject or use a locally proved
+    short form. Its independently reconstructed report key can match the
+    delivered response only while the complete saved source set still proves
+    that response. Saved canonical metadata or arbitrary alias strings cannot.
+    """
+    if not event_id.startswith("event:report:portfolio-response:") or not entry.get("last_sent"):
+        return set()
+    rows = entry.get("portfolio_response_sources")
+    if not isinstance(rows, list) or not rows or len(rows) > 40:
+        return set()
+    items = []
+    try:
+        sent = _parse_ledger_timestamp(entry["last_sent"])
+        for row in rows:
+            if not isinstance(row, dict) or any(not isinstance(row.get(key), str)
+                    for key in ("title", "url", "raw_snippet", "published_at")):
+                return set()
+            published = datetime.fromisoformat(row["published_at"])
+            if (published.tzinfo is None or published > sent or sent > current_time
+                    or not row["url"].startswith(("https://", "http://"))):
+                return set()
+            source = NewsItem(title=row["title"], url=row["url"], source="event-history",
+                              raw_snippet=row["raw_snippet"], published_at=published)
+            items.append(ClassifiedItem(source, "", "", "", 0, ""))
+    except (ValueError, TypeError):
+        return set()
+    if "event:" + verified_typed_event_key(items) != event_id:
+        return set()
+    return {"event:" + key for item in items
+            if (key := verified_typed_event_key([item])).startswith("report:portfolio-response:")}
+
+
 def _matching_previous_entries(
     event_id: str,
     url_hashes: set[str],
@@ -2438,6 +2488,14 @@ def _matching_previous_entries(
     exact = events.get(event_id)
     if isinstance(exact, dict) and _entry_is_recent(exact, current_time):
         matching_ids.add(event_id)
+    if event_id.startswith("event:report:portfolio-response:"):
+        response_owners = {
+            previous_id for previous_id, entry in events.items()
+            if isinstance(entry, dict) and _entry_is_recent(entry, current_time)
+            and event_id in _validated_portfolio_response_aliases(previous_id, entry, current_time)
+        }
+        if len(response_owners) == 1:
+            matching_ids.update(response_owners)
     if receipt_title_facts and event_id.startswith("event:funding:"):
         subject, separator, discriminator = event_id.removeprefix("event:funding:").partition(":")
         legacy_id = "event:funding:" + subject
@@ -2961,11 +3019,14 @@ def record_sent_events(
         clusters=observed_clusters,
     )
     current_contexts: dict[str, list[dict[str, Any]]] = {}
+    current_portfolio_sources: dict[str, list[dict[str, str]]] = {}
     for cluster in observed_clusters:
         context_id = history_event_id(cluster)
         current_contexts.setdefault(context_id, []).extend(
             collect_verified_contexts(cluster, context_id, current_time)
         )
+        if context_id.startswith("event:report:portfolio-response:") and (sources := _portfolio_response_sources(cluster)):
+            current_portfolio_sources[context_id] = sources
     event_ids_by_url_hash = _recent_event_ids_by_url_hash(events, current_time)
     event_ids_by_family_key = _recent_event_ids_by_family_key(
         events,
@@ -3191,6 +3252,8 @@ def record_sent_events(
                 }.union(provenance["fingerprints"])
             )
         if was_delivered:
+            if sources := current_portfolio_sources.get(event_id):
+                entry["portfolio_response_sources"] = sources
             exclusions = set(entry.get("reviewed_comparison_excluded_facts", []))
             exclusions.difference_update(delivered_event_facts.get(event_id, []))
             if exclusions:

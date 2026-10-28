@@ -707,19 +707,25 @@ def portfolio_finance_rebuttal_evidence(title: str, snippet: str = "") -> dict[s
         return {}
     text = f"{title} {snippet}"
     if not re.search(r"반박|해명|설명|주장|밝혔", text) or not re.search(
-        r"공개매수\s*완료\s*(?:후|이후)|인수\s*(?:후|직전|과정)", text,
+        r"(?:공개매수(?:가)?|절차)\s*완료(?:된)?\s*(?:후|이후|뒤)|인수\s*(?:후|직전|과정)", text,
     ):
         return {}
     lead = re.match(rf"^(?:\[[^\]]+\]\s*)*(?P<speaker>{COMPANY_CORE})\s*[,，\"'‘’“”]+\s*(?P<body>.+)", title)
     if not lead:
         return {}
     body = lead["body"]
-    subject_clause = re.match(r"(?P<subjects>[가-힣A-Za-z0-9&.+㈜·ㆍ-]+)\s+"
-                              r"(?:인수\s*차입금|차입금|논란|부실화)", body)
-    if not subject_clause:
-        return {}
     speaker = clean_company_candidate(lead["speaker"])
-    targets = [clean_company_candidate(name) for name in re.split(r"[·ㆍ]", subject_clause["subjects"])]
+    targets = []
+    for subject_clause in re.finditer(
+        r"(?:^|…|⋯|\.{2,}|[\"“])\s*(?P<subjects>[가-힣A-Za-z0-9&.+㈜·ㆍ-]+)\s+"
+        r"(?:인수\s*차입금|(?:실제\s*)?차입금|차입\s*비율|논란|부실화|"
+        r"고용[·ㆍ]차입\s*논란|(?:관련\s*)?노조\s*주장|인위적\s*구조조정|고배당)", body,
+    ):
+        targets.extend(clean_company_candidate(name) for name in re.split(r"[·ㆍ]", subject_clause["subjects"]))
+    # A clipped coordinated headline can still name the second subject; no
+    # action, nationality, or transaction role is inferred from that fragment.
+    for support in re.finditer(r"%[·ㆍ](?P<target>[가-힣A-Za-z0-9&㈜-]{2,40})(?=\.{2,}|…|$)", body):
+        targets.append(clean_company_candidate(support["target"]))
     for support in re.finditer(rf"(?:…|\,|\.{3})\s*(?P<target>{COMPANY_CORE}?)(?:에|에는)\s*\d[^…]{{0,30}}지원", body):
         targets.append(clean_company_candidate(support["target"]))
     targets = list(dict.fromkeys(name for name in targets if name and name != speaker))
@@ -728,7 +734,7 @@ def portfolio_finance_rebuttal_evidence(title: str, snippet: str = "") -> dict[s
     claims = []
     for amount in iter_korean_won_amounts(snippet):
         before = snippet[max(0, amount.start - 45):amount.start]
-        if re.search(r"실제\s*(?:실행된\s*)?차입금(?:은|이)?\s*$", before):
+        if re.search(r"(?:실제\s*(?:실행된\s*)?|(?:공개매수(?:가)?|절차)\s*완료(?:된)?\s*(?:후|이후|뒤)\s*실행된\s*)차입금(?:은|이)?\s*$", before):
             claims.append((format(amount.eok, "f"), snippet[max(0, amount.start - 45):amount.end]))
     if len({value for value, _ in claims}) != 1:
         return {}

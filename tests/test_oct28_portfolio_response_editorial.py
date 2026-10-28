@@ -22,7 +22,7 @@ class PortfolioResponseEditorialTests(unittest.TestCase):
 
     def test_current_explanation_of_past_buyout_is_context_without_fresh_deal_facts(self):
         rows = [row for row in self.actual() if portfolio_finance_rebuttal_evidence(row.item.title, row.item.raw_snippet)]
-        self.assertEqual(len(rows), 4)
+        self.assertEqual(len(rows), 7)
         for row in rows:
             with self.subTest(title=row.item.title):
                 self.assertEqual((row.event_type, row.story_role, row.deal_status), ('market_insight', 'analysis', 'unknown'))

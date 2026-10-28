@@ -42,8 +42,9 @@ class DistinctPortfolioTargetTests(unittest.TestCase):
                       for fragment in ("no=228934", "idxno=876805", "no=115830")]
             self.assertTrue(all(len(owner) == 1 for owner in owners))
             self.assertEqual(owners[0], owners[1])
-            # Missing linkage between two rebuttals is not permission to put
-            # either of them under a different, unnamed-target option dispute.
+            self.assertEqual(owners[0], owners[2])
+            # The source-backed financing response stays separate from the
+            # other option dispute even though both mention the same sponsor.
             self.assertTrue(all(dispute[0]["event_id"] not in owner for owner in owners))
 
     def test_generic_named_portfolio_boundaries_do_not_infer_missing_target(self):
