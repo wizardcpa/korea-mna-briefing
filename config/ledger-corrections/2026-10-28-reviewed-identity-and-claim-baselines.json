@@ -1,0 +1,734 @@
+{
+  "schema": "korea-mna-briefing.ledger-correction.v1",
+  "correction_id": "2026-10-28-reviewed-identity-and-claim-baselines",
+  "status": "reviewed",
+  "source_sha": "435cff223fda3d7a6d3d733cbbecf4c177b54d8d",
+  "live_receipt": "telegram:2026-10-28:40599038860",
+  "delivered_source_sha": "f30e5f41017527db7d6c04a09e08f93035b17c1c",
+  "evidence": [
+    {
+      "path": ".delivery-receipts/2026-10-28/40599038860.json",
+      "sha256": "6add95ed299decccf447c1ee61eacfddc324100a624edf0441736050c965fb3b"
+    },
+    {
+      "path": "tests/fixtures/oct28_identity_observations.json",
+      "sha256": "87a43aed079e2d5cbc190d7bfb2dc7307680249233e589ed64728c50e1f27dbf"
+    },
+    {
+      "path": "tests/fixtures/oct28_added_replay_observations.json",
+      "sha256": "7b21d9dde25c142e2e34275762e561b26a0e19eaf96f0fff0b1205912435688f"
+    },
+    {
+      "path": "tests/fixtures/oct28_jyp_full_observations.json",
+      "sha256": "5bbd67f7b9a7117b02fdd861a5d6b79f2ec634208eec4ac3d8a951f5cb305985"
+    }
+  ],
+  "changes": [
+    {
+      "event_id": "event:deal:jb금융|대원저축은행|acquisition",
+      "reason": "Oct28 receipt delivered the completed JB금융·핀다–대원저축은행 card and a separate duplicate 대원저축은행 card. The latter source explicitly names JB금융그룹 전북은행 and 핀다, 120억원, 60%/40%. The additional 보도 link also explicitly names 전북은행·핀다. Preserve both original ledger records and sent facts; add only two exact, same-target consortium identities to one owner and retain already observed price/control semantics for comparison. No global JB금융↔전북은행 company alias. Existing duplicate owner event:ownership-transfer:대원저축은행 remains unchanged, preventing alias-owner ambiguity.",
+      "before": {
+        "facts": [
+          "stage:confirmed",
+          "status:completed"
+        ],
+        "observed_facts": [
+          "control:joint_control",
+          "stage:confirmed",
+          "status:completed"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-10-28T08:23:15.515709+09:00",
+        "last_seen": "2026-10-28T08:23:15.515709+09:00",
+        "observed_url_hashes": [
+          "cbf775b9a3531fc975545b0019a719ac04dbaec3441772e2bae891938b27541d"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "5d7c45a0f4d5468573624d5f5c82f26ab2e6881d99caa0e22f4cf5d8b3f76524"
+        ],
+        "last_sent": "2026-10-28T08:23:15.515709+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      },
+      "after": {
+        "facts": [
+          "stage:confirmed",
+          "status:completed"
+        ],
+        "observed_facts": [
+          "control:joint_control",
+          "stage:confirmed",
+          "status:completed"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-10-28T08:23:15.515709+09:00",
+        "last_seen": "2026-10-28T08:23:15.515709+09:00",
+        "observed_url_hashes": [
+          "cbf775b9a3531fc975545b0019a719ac04dbaec3441772e2bae891938b27541d"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "5d7c45a0f4d5468573624d5f5c82f26ab2e6881d99caa0e22f4cf5d8b3f76524"
+        ],
+        "last_sent": "2026-10-28T08:23:15.515709+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered",
+        "reviewed_history_aliases": [
+          "event:deal:jb금융|대원저축은행|핀다|acquisition",
+          "event:deal:대원저축은행|전북은행|핀다|acquisition"
+        ],
+        "reviewed_comparison_facts": [
+          "control:control_transfer",
+          "control:joint_control",
+          "price:120억원"
+        ]
+      }
+    },
+    {
+      "event_id": "event:article:49e3425dc626644ee968588b",
+      "reason": "Oct28 receipt primary Kado and separate EBN card cover the same owner-shareholding survey, with 222 people and leader 이재용. Same-day Slist source explicitly supplies the Oct22 survey cutoff. 222명도 is a count plus particle, not a company. Preserve actual sent facts and the separate old succession-labelled entry; exclude the false party only from comparison and bind one exact dated report key to one owner. The old observed tender-offer phrase is methodology, not a current tender event, and is not copied into comparison facts. Organisation remains unknown because this reviewed subset does not prove one.",
+      "before": {
+        "facts": [
+          "party:222명도",
+          "status:observed"
+        ],
+        "observed_facts": [
+          "price:4.9524조원",
+          "status:tender-offer"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-10-28T08:23:15.515709+09:00",
+        "last_seen": "2026-10-28T08:23:15.515709+09:00",
+        "observed_url_hashes": [
+          "41b233bf89bb3445f43432b64ac3e833348667a60b01bca0fc09020820107d08",
+          "427a58261ca256582357103c3f70fff2b8fb9956b7976b0197f55ee8fc556000",
+          "61d4830205ed2e4f38059880bce05c913e807b6517a4e96c32ad8a329d52d367"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "4c9c8b65b3cb97d4b3f9c4b79f8993a3243b246ed78356bddcb1e4386961b5dc",
+          "58b5c8c8384401725138a3002906d44071a6830dd75fa277382e5bd12d1c790b",
+          "a4d8b9ed4de274b59931b32d2e96808872e600062ca03dc44af9915b08832331",
+          "b337692704373516e746024a454fef05c9ebba783c53f468ac0514fdfcb2281e"
+        ],
+        "last_sent": "2026-10-28T08:23:15.515709+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      },
+      "after": {
+        "facts": [
+          "party:222명도",
+          "status:observed"
+        ],
+        "observed_facts": [
+          "price:4.9524조원",
+          "status:tender-offer"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-10-28T08:23:15.515709+09:00",
+        "last_seen": "2026-10-28T08:23:15.515709+09:00",
+        "observed_url_hashes": [
+          "41b233bf89bb3445f43432b64ac3e833348667a60b01bca0fc09020820107d08",
+          "427a58261ca256582357103c3f70fff2b8fb9956b7976b0197f55ee8fc556000",
+          "61d4830205ed2e4f38059880bce05c913e807b6517a4e96c32ad8a329d52d367"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "4c9c8b65b3cb97d4b3f9c4b79f8993a3243b246ed78356bddcb1e4386961b5dc",
+          "58b5c8c8384401725138a3002906d44071a6830dd75fa277382e5bd12d1c790b",
+          "a4d8b9ed4de274b59931b32d2e96808872e600062ca03dc44af9915b08832331",
+          "b337692704373516e746024a454fef05c9ebba783c53f468ac0514fdfcb2281e"
+        ],
+        "last_sent": "2026-10-28T08:23:15.515709+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered",
+        "reviewed_history_aliases": [
+          "event:report:owner-shareholdings:unknown:20261022:222:이재용"
+        ],
+        "reviewed_comparison_facts": [
+          "status:ownership-survey"
+        ],
+        "reviewed_comparison_excluded_facts": [
+          "party:222명도"
+        ]
+      }
+    },
+    {
+      "event_id": "event:funding:경기혁신센터서:round:seed",
+      "reason": "The actual delivered MT headline explicitly names 니어랩스 as the company raising seed funding from 경기혁신센터. The old identity used an investor plus particle as recipient. Preserve seed facts and all timestamps; alias only the corrected recipient and the same round. Other 경기혁신센터 investments or a new 니어랩스 round are not aliased.",
+      "before": {
+        "facts": [
+          "round:seed"
+        ],
+        "observed_facts": [
+          "round:seed"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-10-28T08:23:15.515709+09:00",
+        "last_seen": "2026-10-28T08:23:15.515709+09:00",
+        "observed_url_hashes": [
+          "f093fde1f3afc430b18724cffbeb355e168f30b2bf23018991a44d25c088ad91"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "9a028cb45f016091c649bde462cfc6c23ae6bf2bd0083265bb98628616c24190"
+        ],
+        "last_sent": "2026-10-28T08:23:15.515709+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      },
+      "after": {
+        "facts": [
+          "round:seed"
+        ],
+        "observed_facts": [
+          "round:seed"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-10-28T08:23:15.515709+09:00",
+        "last_seen": "2026-10-28T08:23:15.515709+09:00",
+        "observed_url_hashes": [
+          "f093fde1f3afc430b18724cffbeb355e168f30b2bf23018991a44d25c088ad91"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "9a028cb45f016091c649bde462cfc6c23ae6bf2bd0083265bb98628616c24190"
+        ],
+        "last_sent": "2026-10-28T08:23:15.515709+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered",
+        "reviewed_history_aliases": [
+          "event:funding:니어랩스:round:seed"
+        ]
+      }
+    },
+    {
+      "event_id": "event:ownership-transfer:jyp",
+      "reason": "The actual sent Sedaily primary headline says 수상한 공개매수 발표 and questions the claimant. Correct only the comparison meaning from formal tender-offer to tender-claim-warning. Keep receipt/sent facts immutable. DO NOT add denied or tender-claim-denied: the Oct28 receipt did not display the issuer denial. It must remain eligible as a real newly visible counterstatement. JYP/JYP Ent issuer spellings now normalize through documented official issuer aliases in source; no additional history alias is required and subsidiaries are excluded.",
+      "before": {
+        "facts": [
+          "status:tender-offer"
+        ],
+        "observed_facts": [
+          "stage:confirmed",
+          "status:tender-offer"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-10-28T08:23:15.515709+09:00",
+        "last_seen": "2026-10-28T08:23:15.515709+09:00",
+        "observed_url_hashes": [
+          "2e23b4fe4a1e554f919ab3c2083536732b31d4cc8d43727a24bdda4cad9c03b5",
+          "35c3bb9ebe771ac3d159615aaa94b05b85b5320ccb3899b9e011c3aece38b58d",
+          "4feb2a9b33f81787d9603d463a98bc334161da4e3ba2d81f55f1b869e60e04b5",
+          "73f9854efb07396e2c2023c620d9e94f0a55622a446820ffe3f06534c5dd3f9b",
+          "75f19fac9add62e5ea4e9932f78fbdcbdf076b396f18ceeaf4dbd8ba6e3423ae",
+          "894f4efbbd03fd991dc06e954f5756047d13084e2ef90f22ac6ab8920deff430",
+          "f49a4a6c4e17e1660a114a38e6cb9cfd2e99cc53487540d808d29a0066087211"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "11ac5c95da8fdcfb3d030df899afa65119d6ad0d9edadb8d5ec4d2b76701258e",
+          "3de44c0bba1e6951d0ad8b5d4789bfc0d2ec214d37c49588447bc9fc6367cd74",
+          "69f0ff8a015403090cd8d512f5249d324b29d2ece329bd3e706eeea78da176ea",
+          "769c3e8a43fd51a6bae765fab357eefe12bf2dc6cf68e3414d527ff53795b404",
+          "83793224706d851aec9822e6fcd662c17dcfdd2bddd0b2b692b0f7bcaa37c0fd",
+          "8a747627350ca889bf5f95f6727d8c6c8279ca2c9f41f5d596f27441b775d8d0",
+          "a9e7c82e648fb7e55b5b7543673ee9691cfd3d8b2012f2197f2d0107c2f1f2ac"
+        ],
+        "last_sent": "2026-10-28T08:23:15.515709+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      },
+      "after": {
+        "facts": [
+          "status:tender-offer"
+        ],
+        "observed_facts": [
+          "stage:confirmed",
+          "status:tender-offer"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-10-28T08:23:15.515709+09:00",
+        "last_seen": "2026-10-28T08:23:15.515709+09:00",
+        "observed_url_hashes": [
+          "2e23b4fe4a1e554f919ab3c2083536732b31d4cc8d43727a24bdda4cad9c03b5",
+          "35c3bb9ebe771ac3d159615aaa94b05b85b5320ccb3899b9e011c3aece38b58d",
+          "4feb2a9b33f81787d9603d463a98bc334161da4e3ba2d81f55f1b869e60e04b5",
+          "73f9854efb07396e2c2023c620d9e94f0a55622a446820ffe3f06534c5dd3f9b",
+          "75f19fac9add62e5ea4e9932f78fbdcbdf076b396f18ceeaf4dbd8ba6e3423ae",
+          "894f4efbbd03fd991dc06e954f5756047d13084e2ef90f22ac6ab8920deff430",
+          "f49a4a6c4e17e1660a114a38e6cb9cfd2e99cc53487540d808d29a0066087211"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "11ac5c95da8fdcfb3d030df899afa65119d6ad0d9edadb8d5ec4d2b76701258e",
+          "3de44c0bba1e6951d0ad8b5d4789bfc0d2ec214d37c49588447bc9fc6367cd74",
+          "69f0ff8a015403090cd8d512f5249d324b29d2ece329bd3e706eeea78da176ea",
+          "769c3e8a43fd51a6bae765fab357eefe12bf2dc6cf68e3414d527ff53795b404",
+          "83793224706d851aec9822e6fcd662c17dcfdd2bddd0b2b692b0f7bcaa37c0fd",
+          "8a747627350ca889bf5f95f6727d8c6c8279ca2c9f41f5d596f27441b775d8d0",
+          "a9e7c82e648fb7e55b5b7543673ee9691cfd3d8b2012f2197f2d0107c2f1f2ac"
+        ],
+        "last_sent": "2026-10-28T08:23:15.515709+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered",
+        "reviewed_comparison_facts": [
+          "status:tender-claim-warning"
+        ],
+        "reviewed_comparison_excluded_facts": [
+          "status:tender-offer"
+        ]
+      }
+    },
+    {
+      "event_id": "event:ownership-transfer:bpa",
+      "reason": "The actual sent G-enews primary is LG화학 BPA 매각 결정; the archived same-transaction Newsway source explicitly supplies 대산 BPA 사업 and buyer 국도화학. The current scoped asset reconciliation yields this exact seller+asset+buyer key. Preserve receipt and timestamps and baseline only the visible decision. Do not alias generic event:ownership-transfer:lg화학, other BPA assets, other sites, or another buyer. The same-day in-window G-enews primary and Wikileaks193797 companion identify LG화학 대산 BPA 사업, but their current target-scoped evidence does not establish a buyer role. Add only that exact seller/site/business/unknown-buyer key to the original delivered BPA owner. Do not infer 국도화학 as a current buyer, change sent facts, or alias other business assets or corporate control transfers.",
+      "before": {
+        "facts": [
+          "status:observed"
+        ],
+        "observed_facts": [
+          "stage:confirmed"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-10-28T08:23:15.515709+09:00",
+        "last_seen": "2026-10-28T08:23:15.515709+09:00",
+        "observed_url_hashes": [
+          "d377abdf4f1e32c7ddb7c8a02f311e9689b6f9048974e320ef1c0222c84ffb37"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "9bf6770f6b2fead29da547d365921303b98eed7731b7f321f43367004aa821b4"
+        ],
+        "last_sent": "2026-10-28T08:23:15.515709+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      },
+      "after": {
+        "facts": [
+          "status:observed"
+        ],
+        "observed_facts": [
+          "stage:confirmed"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-10-28T08:23:15.515709+09:00",
+        "last_seen": "2026-10-28T08:23:15.515709+09:00",
+        "observed_url_hashes": [
+          "d377abdf4f1e32c7ddb7c8a02f311e9689b6f9048974e320ef1c0222c84ffb37"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "9bf6770f6b2fead29da547d365921303b98eed7731b7f321f43367004aa821b4"
+        ],
+        "last_sent": "2026-10-28T08:23:15.515709+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered",
+        "reviewed_history_aliases": [
+          "event:asset-sale:lg화학:대산bpa사업:국도화학",
+          "event:asset-sale:lg화학:대산bpa사업:unknown"
+        ],
+        "reviewed_comparison_facts": [
+          "stage:confirmed"
+        ]
+      }
+    }
+  ],
+  "source_archive": {
+    "provider": "GitHub Actions",
+    "run_id": "40599038860",
+    "artifact_name": "ma-briefing-40599038860",
+    "source_sha": "f30e5f41017527db7d6c04a09e08f93035b17c1c",
+    "files": [
+      {
+        "path": "archive/2026-10-28/collection_input.json",
+        "sha256": "995ed28612bdae89ae1cad6f6c004652c0e4e49e29f48c6dc3455fd99e0919ae"
+      },
+      {
+        "path": "archive/2026-10-28/collection_audit.json",
+        "sha256": "39f86edccec6d31acd62b3784f08105dea2a3ff28a64925eaddfc529206cd088"
+      },
+      {
+        "path": "archive/2026-10-28/briefing.json",
+        "sha256": "b1cf2e3a3cc4e67c0da17a6d513696004570b96502e291d95df4bc717fe505f6"
+      }
+    ],
+    "note": "Archived run evidence is traced by run/artifact/file digest. The correction CLI validates repository-relative immutable receipt and actual-source fixtures above, so no absolute local archive path is required."
+  },
+  "review": {
+    "scope": "Five exact history identity/comparison corrections only. Sent facts, observed facts, timestamps, receipts and separate historical owner records are preserved. This plan has not been operationally applied.",
+    "application_status": "not_applied",
+    "original_proposal_sha256": "405a028972425a29728b9aeddba5e1468262cde8757e4dc84ba3f33b9826a4a2",
+    "validation_source_sha": "435cff223fda3d7a6d3d733cbbecf4c177b54d8d",
+    "validation_report": {
+      "name": "final-ledger-correction-plan-release-validation.json"
+    },
+    "focused_validation": {
+      "method": "Classify/cluster original archived source rows on final source; replace only URLs and evaluate at 2026-10-29 against the report-only corrected ledger. The 150억원 and Series A counterfactuals explicitly change those facts. Current computed facts are reported here without altering any original sent or observed ledger facts.",
+      "checks": {
+        "daewon": true,
+        "ownership_survey": true,
+        "nearlabs": true,
+        "lg_bpa": true,
+        "koramco": true,
+        "jyp": true,
+        "daewon_single_jb": true,
+        "jyp_warning_only": true,
+        "daewon_new_price": true,
+        "nearlabs_new_round": true
+      },
+      "cases": {
+        "daewon": {
+          "ids": [
+            "event:deal:대원저축은행|전북은행|핀다|acquisition"
+          ],
+          "statuses": {
+            "event:deal:대원저축은행|전북은행|핀다|acquisition": "unchanged"
+          },
+          "deltas": {
+            "event:deal:대원저축은행|전북은행|핀다|acquisition": []
+          },
+          "facts": {
+            "event:deal:대원저축은행|전북은행|핀다|acquisition": [
+              "control:control_transfer",
+              "control:joint_control",
+              "price:120억원",
+              "stage:confirmed",
+              "status:completed"
+            ]
+          }
+        },
+        "ownership_survey": {
+          "ids": [
+            "event:report:owner-shareholdings:unknown:20261022:222:이재용"
+          ],
+          "statuses": {
+            "event:report:owner-shareholdings:unknown:20261022:222:이재용": "unchanged"
+          },
+          "deltas": {
+            "event:report:owner-shareholdings:unknown:20261022:222:이재용": []
+          },
+          "facts": {
+            "event:report:owner-shareholdings:unknown:20261022:222:이재용": [
+              "status:ownership-survey"
+            ]
+          }
+        },
+        "nearlabs": {
+          "ids": [
+            "event:funding:니어랩스:round:seed"
+          ],
+          "statuses": {
+            "event:funding:니어랩스:round:seed": "unchanged"
+          },
+          "deltas": {
+            "event:funding:니어랩스:round:seed": []
+          },
+          "facts": {
+            "event:funding:니어랩스:round:seed": [
+              "round:seed"
+            ]
+          }
+        },
+        "jyp": {
+          "ids": [
+            "event:ownership-transfer:jyp"
+          ],
+          "statuses": {
+            "event:ownership-transfer:jyp": "updated"
+          },
+          "deltas": {
+            "event:ownership-transfer:jyp": [
+              "status:tender-claim-denied"
+            ]
+          },
+          "facts": {
+            "event:ownership-transfer:jyp": [
+              "status:tender-claim-denied",
+              "status:tender-claim-warning"
+            ]
+          }
+        },
+        "koramco": {
+          "ids": [
+            "event:asset-acquisition:코람코라이프인프라리츠:안양물류센터"
+          ],
+          "statuses": {
+            "event:asset-acquisition:코람코라이프인프라리츠:안양물류센터": "new"
+          },
+          "deltas": {
+            "event:asset-acquisition:코람코라이프인프라리츠:안양물류센터": [
+              "price:2700억원",
+              "stage:confirmed"
+            ]
+          },
+          "facts": {
+            "event:asset-acquisition:코람코라이프인프라리츠:안양물류센터": [
+              "price:2700억원",
+              "stage:confirmed"
+            ]
+          }
+        },
+        "lg_bpa": {
+          "ids": [
+            "event:asset-sale:lg화학:대산bpa사업:국도화학"
+          ],
+          "statuses": {
+            "event:asset-sale:lg화학:대산bpa사업:국도화학": "unchanged"
+          },
+          "deltas": {
+            "event:asset-sale:lg화학:대산bpa사업:국도화학": []
+          },
+          "facts": {
+            "event:asset-sale:lg화학:대산bpa사업:국도화학": [
+              "stage:confirmed"
+            ]
+          }
+        },
+        "daewon_single_jb": {
+          "ids": [
+            "event:deal:jb금융|대원저축은행|핀다|acquisition"
+          ],
+          "statuses": {
+            "event:deal:jb금융|대원저축은행|핀다|acquisition": "unchanged"
+          },
+          "deltas": {
+            "event:deal:jb금융|대원저축은행|핀다|acquisition": []
+          },
+          "facts": {
+            "event:deal:jb금융|대원저축은행|핀다|acquisition": [
+              "control:joint_control",
+              "stage:confirmed",
+              "status:completed"
+            ]
+          }
+        },
+        "jyp_warning_only": {
+          "ids": [
+            "event:ownership-transfer:jyp"
+          ],
+          "statuses": {
+            "event:ownership-transfer:jyp": "unchanged"
+          },
+          "deltas": {
+            "event:ownership-transfer:jyp": []
+          },
+          "facts": {
+            "event:ownership-transfer:jyp": [
+              "status:tender-claim-warning"
+            ]
+          }
+        },
+        "daewon_new_price": {
+          "ids": [
+            "event:deal:대원저축은행|전북은행|핀다|acquisition"
+          ],
+          "statuses": {
+            "event:deal:대원저축은행|전북은행|핀다|acquisition": "updated"
+          },
+          "deltas": {
+            "event:deal:대원저축은행|전북은행|핀다|acquisition": [
+              "price:150억원"
+            ]
+          },
+          "facts": {
+            "event:deal:대원저축은행|전북은행|핀다|acquisition": [
+              "control:control_transfer",
+              "price:150억원",
+              "stage:ongoing"
+            ]
+          }
+        },
+        "nearlabs_new_round": {
+          "ids": [
+            "event:funding:니어랩스:round:series-a"
+          ],
+          "statuses": {
+            "event:funding:니어랩스:round:series-a": "new"
+          },
+          "deltas": {
+            "event:funding:니어랩스:round:series-a": [
+              "round:series-a"
+            ]
+          },
+          "facts": {
+            "event:funding:니어랩스:round:series-a": [
+              "round:series-a"
+            ]
+          }
+        }
+      },
+      "protected_files_unchanged": true
+    },
+    "not_corrected": {
+      "koramco": {
+        "event_id": "event:asset-acquisition:코람코라이프인프라리츠:안양물류센터",
+        "reason": "Previously held and not delivered. Do not create a sent baseline or alias. The corrected 2700억원 event remains new."
+      },
+      "separate_historical_records": [
+        "event:ownership-transfer:대원저축은행",
+        "event:governance:오너일가:succession:이재용"
+      ],
+      "jyp_unseen_denial": "Only the previously visible warning becomes the comparison baseline. The current status:tender-claim-denied remains updated until its counterstatement is actually displayed and delivered."
+    },
+    "limits": [
+      "The original 10 history conditions and six exact-asset alias conditions passed on 435cff2. Full-collection replay and CI remain separate release gates; their completion is not asserted by this plan.",
+      "Ownership survey identity requires an evidenced survey cutoff, population and leader. No institution is inferred when absent. An uncorroborated article missing these fields may retain a fallback ID; never merge surveys solely by person.",
+      "BPA aliases cover only LG화학 대산 BPA 사업 with the observed 국도화학 variant or the same exact asset with buyer unknown. Generic LG화학/BPA-only identities, other sites/businesses and other named buyers are not aliased; unknown is never rewritten as a known buyer.",
+      "JYP issuer aliases have official issuer/stock-listing evidence in code. JYP subsidiaries are distinct. Denial is now typed as tender-claim-denied; it is deliberately absent from this already-sent comparison baseline.",
+      "Daewon aliases link only the exact already observed consortium/target variants, not every JB금융 and 전북은행 event. The 120억원 and control facts are comparison evidence; old completed sent facts and timestamps are preserved without asserting a newly verified closing date.",
+      "The plan must be rejected if immutable evidence hashes or any of the five exact before records change before application. No sent timestamp may be advanced by this correction."
+    ],
+    "alias_extension": {
+      "source_sha": "435cff223fda3d7a6d3d733cbbecf4c177b54d8d",
+      "owner_event_id": "event:ownership-transfer:bpa",
+      "added_alias": "event:asset-sale:lg화학:대산bpa사업:unknown",
+      "basis": "The immutable receipt lists the original BPA event with sent status:observed. Its archived delivered card points only to the G-enews URL. Both in-window source observations resolve to the exact scoped asset key; the second source is corroboration, not a separately delivered item.",
+      "source_urls": [
+        "https://www.g-enews.com/view.php?ud=20261027151959418724debea800_1",
+        "https://www.wikileaks-kr.org/news/articleView.html?idxno=193797"
+      ],
+      "no_buyer_inference": true,
+      "sent_facts_unchanged": true,
+      "validation": {
+        "checks": {
+          "bpa_same_asset_new_url_next_day": true,
+          "bpa_other_site": true,
+          "bpa_other_business": true,
+          "bpa_new_transaction_amount": true,
+          "bpa_corporate_control_sale": true,
+          "bpa_different_buyer": true
+        },
+        "cases": {
+          "bpa_same_asset_new_url_next_day": {
+            "ids": [
+              "event:asset-sale:lg화학:대산bpa사업:unknown"
+            ],
+            "statuses": {
+              "event:asset-sale:lg화학:대산bpa사업:unknown": "unchanged"
+            },
+            "deltas": {
+              "event:asset-sale:lg화학:대산bpa사업:unknown": []
+            },
+            "facts": {
+              "event:asset-sale:lg화학:대산bpa사업:unknown": [
+                "control:business_transfer",
+                "stage:ongoing"
+              ]
+            }
+          },
+          "bpa_other_site": {
+            "ids": [
+              "event:asset-sale:lg화학:여수bpa사업:unknown"
+            ],
+            "statuses": {
+              "event:asset-sale:lg화학:여수bpa사업:unknown": "new"
+            },
+            "deltas": {
+              "event:asset-sale:lg화학:여수bpa사업:unknown": [
+                "control:business_transfer",
+                "stage:ongoing"
+              ]
+            },
+            "facts": {
+              "event:asset-sale:lg화학:여수bpa사업:unknown": [
+                "control:business_transfer",
+                "stage:ongoing"
+              ]
+            }
+          },
+          "bpa_other_business": {
+            "ids": [
+              "event:asset-sale:lg화학:대산abs사업:unknown"
+            ],
+            "statuses": {
+              "event:asset-sale:lg화학:대산abs사업:unknown": "new"
+            },
+            "deltas": {
+              "event:asset-sale:lg화학:대산abs사업:unknown": [
+                "control:business_transfer",
+                "stage:ongoing"
+              ]
+            },
+            "facts": {
+              "event:asset-sale:lg화학:대산abs사업:unknown": [
+                "control:business_transfer",
+                "stage:ongoing"
+              ]
+            }
+          },
+          "bpa_new_transaction_amount": {
+            "ids": [
+              "event:asset-sale:lg화학:대산bpa사업:unknown"
+            ],
+            "statuses": {
+              "event:asset-sale:lg화학:대산bpa사업:unknown": "updated"
+            },
+            "deltas": {
+              "event:asset-sale:lg화학:대산bpa사업:unknown": [
+                "price:2000억원"
+              ]
+            },
+            "facts": {
+              "event:asset-sale:lg화학:대산bpa사업:unknown": [
+                "control:business_transfer",
+                "price:2000억원",
+                "stage:ongoing"
+              ]
+            }
+          },
+          "bpa_corporate_control_sale": {
+            "ids": [
+              "event:ownership-transfer:lg화학"
+            ],
+            "statuses": {
+              "event:ownership-transfer:lg화학": "new"
+            },
+            "deltas": {
+              "event:ownership-transfer:lg화학": [
+                "control:control_transfer",
+                "stage:ongoing"
+              ]
+            },
+            "facts": {
+              "event:ownership-transfer:lg화학": [
+                "control:control_transfer",
+                "stage:ongoing"
+              ]
+            }
+          },
+          "bpa_different_buyer": {
+            "ids": [
+              "event:asset-sale:lg화학:대산bpa사업:한빛화학"
+            ],
+            "statuses": {
+              "event:asset-sale:lg화학:대산bpa사업:한빛화학": "new"
+            },
+            "deltas": {
+              "event:asset-sale:lg화학:대산bpa사업:한빛화학": [
+                "stage:confirmed"
+              ]
+            },
+            "facts": {
+              "event:asset-sale:lg화학:대산bpa사업:한빛화학": [
+                "stage:confirmed"
+              ]
+            }
+          }
+        },
+        "method": "Only the two actual in-window LG BPA source observations; publish dates advanced one day and URLs replaced. Other site, business, buyer, corporate control and amount cases are explicit counterfactuals. No buyer is inferred for the unknown-buyer baseline."
+      }
+    }
+  }
+}

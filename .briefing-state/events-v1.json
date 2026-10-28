@@ -54099,7 +54099,16 @@
       ],
       "last_sent": "2026-10-28T08:23:15.515709+09:00",
       "last_sent_status": "new",
-      "delivery_disposition": "delivered"
+      "delivery_disposition": "delivered",
+      "reviewed_history_aliases": [
+        "event:deal:jb금융|대원저축은행|핀다|acquisition",
+        "event:deal:대원저축은행|전북은행|핀다|acquisition"
+      ],
+      "reviewed_comparison_facts": [
+        "control:control_transfer",
+        "control:joint_control",
+        "price:120억원"
+      ]
     },
     "event:deal:더금영|현대차증권노버스파트너스|acquisition": {
       "facts": [
@@ -54159,7 +54168,13 @@
       ],
       "last_sent": "2026-10-28T08:23:15.515709+09:00",
       "last_sent_status": "new",
-      "delivery_disposition": "delivered"
+      "delivery_disposition": "delivered",
+      "reviewed_comparison_facts": [
+        "status:tender-claim-warning"
+      ],
+      "reviewed_comparison_excluded_facts": [
+        "status:tender-offer"
+      ]
     },
     "event:ownership-transfer:mbk파트너스": {
       "facts": [
@@ -54208,7 +54223,10 @@
       ],
       "last_sent": "2026-10-28T08:23:15.515709+09:00",
       "last_sent_status": "new",
-      "delivery_disposition": "delivered"
+      "delivery_disposition": "delivered",
+      "reviewed_history_aliases": [
+        "event:funding:니어랩스:round:seed"
+      ]
     },
     "event:article:66fe4f0a5a53db80ee075537": {
       "facts": [
@@ -54289,7 +54307,14 @@
       ],
       "last_sent": "2026-10-28T08:23:15.515709+09:00",
       "last_sent_status": "new",
-      "delivery_disposition": "delivered"
+      "delivery_disposition": "delivered",
+      "reviewed_history_aliases": [
+        "event:asset-sale:lg화학:대산bpa사업:국도화학",
+        "event:asset-sale:lg화학:대산bpa사업:unknown"
+      ],
+      "reviewed_comparison_facts": [
+        "stage:confirmed"
+      ]
     },
     "event:ownership-transfer:hll중앙까지": {
       "facts": [
@@ -54486,7 +54511,16 @@
       ],
       "last_sent": "2026-10-28T08:23:15.515709+09:00",
       "last_sent_status": "new",
-      "delivery_disposition": "delivered"
+      "delivery_disposition": "delivered",
+      "reviewed_history_aliases": [
+        "event:report:owner-shareholdings:unknown:20261022:222:이재용"
+      ],
+      "reviewed_comparison_facts": [
+        "status:ownership-survey"
+      ],
+      "reviewed_comparison_excluded_facts": [
+        "party:222명도"
+      ]
     },
     "event:governance:오너일가:succession:이재용": {
       "facts": [],
