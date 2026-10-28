@@ -2466,9 +2466,35 @@ def _acquisition_commentary_scope_conflict(left: ClassifiedItem, right: Classifi
     return False
 
 
+def _unresolved_business_unit_owner_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
+    """Do not repair an explicit but unresolved unit owner through fuzzy merging."""
+    for unresolved, anchored in ((left, right), (right, left)):
+        if unresolved.item.origin == "dart" or unresolved.item.metadata.get("business_unit_evidence"):
+            continue
+        evidence = anchored.item.metadata.get("canonical_business_unit") or anchored.item.metadata.get("business_unit_evidence")
+        if not isinstance(evidence, dict) or not evidence.get("seller") or not evidence.get("buyer"):
+            continue
+        match = re.search(
+            r"(?P<buyer>[가-힣A-Za-z0-9&.+㈜-]{2,40})\s*[,，]\s*"
+            r"(?P<owner>[가-힣A-Za-z0-9&.+㈜-]{2,40}?)(?:의)?\s+"
+            r"(?:특수사업부|방산(?:사업부|사업)?|[가-힣A-Za-z0-9]{2,15}사업부)"
+            r"[^…⋯.]{0,35}인수",
+            unresolved.item.title,
+        )
+        if not match or not is_plausible_transaction_entity(match["owner"], title=unresolved.item.title, snippet=""):
+            continue
+        buyer = _canonical_company_name(match["buyer"])
+        owner = _canonical_company_name(match["owner"])
+        if buyer == _canonical_company_name(str(evidence["buyer"])) and owner != _canonical_company_name(str(evidence["seller"])):
+            return True
+    return False
+
+
 def transaction_scope_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     """Hard scope boundaries shared by semantic and fallback clustering."""
     if _acquisition_commentary_scope_conflict(left, right):
+        return True
+    if _unresolved_business_unit_owner_conflict(left, right):
         return True
     left_report, right_report = _ownership_statistics_key(left), _ownership_statistics_key(right)
     if left_report or right_report:

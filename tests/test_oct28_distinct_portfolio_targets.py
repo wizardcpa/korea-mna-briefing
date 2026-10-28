@@ -77,6 +77,18 @@ class DistinctPortfolioTargetTests(unittest.TestCase):
         ordinary = observation("하늘PE, 새빛소재 인수 계약 체결")
         self.assertEqual(_headline_acquisition_commentary_subject(ordinary), "")
 
+    def test_unresolved_unit_owner_spelling_is_not_repaired_by_shared_buyer(self):
+        anchored = observation("한빛전자, 푸른테크 특수사업부 인수")
+        anchored.item.metadata["business_unit_evidence"] = {
+            "seller": "푸른테크", "buyer": "한빛전자", "asset": "특수사업부"}
+        uncertain = observation("한빛전자, 푸른태크 특수사업부 인수",
+            snippet="푸른테크 특수사업부는 지난해 매각이 거론됐다.")
+        same = observation("한빛전자, 푸른테크 특수사업부 인수")
+        before = deepcopy(uncertain.item.metadata)
+        self.assertTrue(transaction_scope_conflict(anchored, uncertain))
+        self.assertFalse(transaction_scope_conflict(anchored, same))
+        self.assertEqual(uncertain.item.metadata, before)
+
 
 if __name__ == "__main__":
     unittest.main()
