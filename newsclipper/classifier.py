@@ -90,6 +90,7 @@ from newsclipper.taxonomy import (
     is_transaction_enforcement_coverage,
     is_transaction_enforcement_event,
     tender_offer_claim_context,
+    is_current_property_acquisition_announcement,
     is_corporate_hierarchy_reorganization,
     is_completed_acquisition_diligence,
     is_material_legal_reform_event,
@@ -1460,6 +1461,10 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     # historical clauses must not overwrite the live event.  An explicit
     # current collapse (for example, the bidder returning its status) still
     # wins and proceeds through the failed-deal branch below.
+    if tender_offer_claim_context(title, snippet):
+        return "진행 중 딜/매각설", ["공개매수 주장·해명"]
+    if is_current_property_acquisition_announcement(title):
+        return "확정 딜/공시", _confirmed_headline_transaction_tags(title) or ["인수"]
     if _has_current_preferred_bidder_milestone(title, snippet):
         return "진행 중 딜/매각설", ["우선협상대상자 선정"]
 
@@ -2585,6 +2590,8 @@ def _has_current_preferred_bidder_milestone(title: str, snippet: str = "") -> bo
     """Keep a live preferred-bidder result above historical failed attempts."""
 
     if has_current_contract_headline(title):
+        return False
+    if is_current_property_acquisition_announcement(title):
         return False
     headline = re.sub(r"\s+", " ", str(title or "")).strip().lower()
     if (

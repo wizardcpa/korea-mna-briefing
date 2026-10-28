@@ -27,6 +27,7 @@ from newsclipper.company_extractor import (
     headline_primary_transaction_clause,
     parent_absorption_parties,
     ownership_statistics_evidence,
+    scoped_asset_transaction_evidence,
     shareholder_engagement_evidence,
 )
 from newsclipper.models import ClassifiedItem, NewsItem
@@ -705,6 +706,12 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
         deal_status = "denied" if tender_context == "denied" else STATUS_REVIEW
         control_effect = CONTROL_UNKNOWN
         investor_type = INVESTOR_UNKNOWN
+    elif item.origin != "dart" and is_current_property_acquisition_announcement(item.title):
+        # A retrospective auction paragraph does not change the headline's
+        # present acquisition announcement back into preferred-bidder selection.
+        # An announcement alone also does not prove that closing has happened.
+        headline_status = infer_deal_status(item.title, "")
+        deal_status = headline_status if headline_status in {STATUS_SIGNED, STATUS_COMPLETED, STATUS_FAILED} else STATUS_ANNOUNCED
     return EditorialTaxonomy(
         event_type=event_type,
         deal_status=deal_status,
@@ -3909,6 +3916,19 @@ def is_corporate_hierarchy_reorganization(title: str) -> bool:
     )
 
 
+def is_current_property_acquisition_announcement(title: str) -> bool:
+    """A named property acquisition is current; prior auction steps are context."""
+    headline = _compact(title)
+    evidence = scoped_asset_transaction_evidence(title)
+    if evidence.get("kind") != "property":
+        return False
+    return not re.search(
+        r"우선\s*협상|우협|입찰|협상|인수\s*설|검토|추진|예정|계획|전망|"
+        r"가능성|유력|후보|나선|나서|채비|타진|[?？]|"
+        r"지난해|작년|과거|인수\s*(?:후|이후|당시)", headline,
+    )
+
+
 def tender_offer_claim_context(title: str, snippet: str = "") -> str:
     """Describe an asserted or disputed tender, not a proved bid milestone.
 
@@ -3917,28 +3937,34 @@ def tender_offer_claim_context(title: str, snippet: str = "") -> str:
     proposal is different from the target saying it received no proposal.
     """
     headline = _compact(title)
-    if not re.search(r"공개\s*매수", headline):
+    tender_headline = bool(re.search(r"공개\s*매수", headline))
+    denial_headline = bool(re.search(r"인수\s*설.{0,18}(?:부인|해명)", headline))
+    if not tender_headline and not denial_headline:
         return ""
     if re.search(r"(?:지난해|작년|과거|당시).{0,30}(?:제안|부인|경고|주의)", headline):
         return ""
     if re.search(
-        r"(?:인수|공개\s*매수)\s*제안(?:을|이|은|는)?\s*"
-        r"(?:없|받(?:은|지).{0,5}(?:없|않))", headline,
+        r"(?:인수|공개\s*매수)?\s*제안(?:을|이|은|는)?\s*"
+        r"(?:없|받(?:은|지).{0,8}(?:없|않))", headline,
     ):
         return "denied"
+    if not tender_headline:
+        return ""
     # An achieved filing/completion is not turned into an unverified offer by
     # a trailing discussion of an old rumour or routine regulatory attention.
     achieved = re.search(r"공개\s*매수\s*(?:신고서\s*(?:제출|접수)|완료|성공)", headline)
     if achieved and not re.search(r"허위|수상한|정체\s*불명", headline[:achieved.end()]):
         if not re.match(r".{0,10}(?:예정|설\s*부인|사실\s*(?:아니|아냐))", headline[achieved.end():]):
             return ""
+    if has_current_contract_headline(title):
+        return ""
     if re.search(
         r"수상한|정체\s*불명|허위|진위|실체\s*(?:불명|논란)|"
         r"(?:금감원|금융감독원|당국).{0,24}(?:예의\s*주시|경고|주의)|"
         r"투자자.{0,12}(?:주의|경고)", headline,
     ):
         return "warning"
-    if re.search(r"(?:인수|공개\s*매수)\s*하겠다|공개\s*매수.{0,12}(?:주장|공언)", headline):
+    if re.search(r"(?:인수|공개\s*매수)\s*하겠다|공개\s*매수.{0,12}(?:주장|공언|예고)", headline):
         return "claim"
     return ""
 
