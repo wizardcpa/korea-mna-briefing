@@ -25,6 +25,7 @@ from newsclipper.company_extractor import (
     attach_companies, extract_companies, headline_primary_transaction_clause,
     headline_primary_transaction_target, is_plausible_transaction_entity,
     headline_personnel_change_subject,
+    portfolio_finance_rebuttal_evidence,
 )
 from newsclipper.dart_reports import (
     is_supporting_financial_report,
@@ -953,6 +954,10 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
     if subcommittee_passed:
         stage, stage_tags = REGULATORY_STAGE, ["안건소위 통과"]
     taxonomy = infer_editorial_taxonomy(item, stage)
+    if taxonomy.event_type == EVENT_MARKET_INSIGHT and portfolio_finance_rebuttal_evidence(item.title, item.raw_snippet):
+        # A current explanation of an old buyout's financing is commentary.
+        # Its past tender completion must not survive as today's deal stage.
+        stage, stage_tags = "시장 해설", ["과거 인수금융 해명"]
     if subcommittee_passed:
         # A completed intermediate review remains a live acquisition even
         # when its headline asks whether the buyer will eventually close.

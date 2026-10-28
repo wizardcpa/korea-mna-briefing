@@ -28,6 +28,7 @@ from newsclipper.company_extractor import (
     headline_primary_transaction_target,
     parent_absorption_parties,
     ownership_statistics_evidence,
+    portfolio_finance_rebuttal_evidence,
     scoped_asset_transaction_evidence,
     shareholder_engagement_evidence,
 )
@@ -767,6 +768,8 @@ def infer_event_type(
     if item.origin != "dart":
         if is_transaction_earnings_recap(item.title, item.raw_snippet) or is_general_enforcement_administration(item.title):
             return EVENT_NON_DEAL
+        if portfolio_finance_rebuttal_evidence(item.title, item.raw_snippet):
+            return EVENT_MARKET_INSIGHT
         if ownership_statistics_evidence(item.title, item.raw_snippet) or is_corporate_hierarchy_reorganization(item.title):
             return EVENT_GOVERNANCE
         if tender_offer_claim_context(item.title, item.raw_snippet):
@@ -936,6 +939,8 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
     text = _compact(f"{item.title} {item.raw_snippet}")
     if item.origin == "dart":
         return ROLE_FILING
+    if portfolio_finance_rebuttal_evidence(item.title, item.raw_snippet):
+        return ROLE_ANALYSIS
     if is_transaction_earnings_recap(item.title, item.raw_snippet) or is_general_enforcement_administration(item.title):
         return ROLE_ANALYSIS
     if ownership_statistics_evidence(item.title, item.raw_snippet):
@@ -6162,6 +6167,8 @@ def is_material_mna_market_insight(title: str, raw_snippet: str = "") -> bool:
     """
 
     headline = _compact(title)
+    if portfolio_finance_rebuttal_evidence(title, raw_snippet):
+        return True
     if _is_shareholder_return_disposal_analysis(title, raw_snippet):
         return True
     if re.search(r"(?:지분|주식).{0,12}(?:매각|처분)\s*(?:시(?!점|장)|하면|할\s*경우)", headline) and re.search(
