@@ -26,6 +26,7 @@ from newsclipper.company_extractor import (
     headline_personnel_change_subject,
     headline_primary_transaction_clause,
     parent_absorption_parties,
+    ownership_statistics_evidence,
     shareholder_engagement_evidence,
 )
 from newsclipper.models import ClassifiedItem, NewsItem
@@ -700,6 +701,10 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
             if current_status in {STATUS_SIGNED, STATUS_COMPLETED, STATUS_FAILED}
             else STATUS_ANNOUNCED
         )
+    if item.origin != "dart" and (tender_context := tender_offer_claim_context(item.title, item.raw_snippet)):
+        deal_status = "denied" if tender_context == "denied" else STATUS_REVIEW
+        control_effect = CONTROL_UNKNOWN
+        investor_type = INVESTOR_UNKNOWN
     return EditorialTaxonomy(
         event_type=event_type,
         deal_status=deal_status,
@@ -752,6 +757,14 @@ def infer_event_type(
 ) -> str:
     text = _compact(f"{item.title} {item.raw_snippet}")
     if item.origin != "dart":
+        if is_transaction_earnings_recap(item.title, item.raw_snippet) or is_general_enforcement_administration(item.title):
+            return EVENT_NON_DEAL
+        if ownership_statistics_evidence(item.title, item.raw_snippet) or is_corporate_hierarchy_reorganization(item.title):
+            return EVENT_GOVERNANCE
+        if tender_offer_claim_context(item.title, item.raw_snippet):
+            return EVENT_MNA
+        if is_completed_acquisition_diligence(item.title):
+            return EVENT_MNA
         if shareholder_engagement_evidence(item.title, item.raw_snippet):
             return EVENT_GOVERNANCE
         if is_municipal_facility_investment(item.title, item.raw_snippet):
@@ -915,6 +928,17 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
     text = _compact(f"{item.title} {item.raw_snippet}")
     if item.origin == "dart":
         return ROLE_FILING
+    if is_transaction_earnings_recap(item.title, item.raw_snippet) or is_general_enforcement_administration(item.title):
+        return ROLE_ANALYSIS
+    if ownership_statistics_evidence(item.title, item.raw_snippet):
+        return ROLE_ANALYSIS
+    if is_corporate_hierarchy_reorganization(item.title):
+        return ROLE_STATUS_UPDATE
+    if is_completed_acquisition_diligence(item.title):
+        return ROLE_STATUS_UPDATE
+    tender_context = tender_offer_claim_context(item.title, item.raw_snippet)
+    if tender_context:
+        return ROLE_REGULATORY if tender_context == "warning" else ROLE_REACTION
     if shareholder_engagement_evidence(item.title, item.raw_snippet):
         return ROLE_STATUS_UPDATE
     if is_bidder_operating_outlook(item.title) or is_bond_issuance_with_deal_background(item.title):
@@ -1806,6 +1830,11 @@ def has_terminated_spa_after_application_withdrawal(item: NewsItem) -> bool:
 def infer_deal_status(title: str, stage: str) -> str:
     compact = _compact(title)
     dense = re.sub(r"\s+", "", compact)
+    tender_context = tender_offer_claim_context(title)
+    if tender_context:
+        return "denied" if tender_context == "denied" else STATUS_REVIEW
+    if is_completed_acquisition_diligence(title):
+        return STATUS_PROCESS
     if is_unconfirmed_transaction_headline(title):
         return STATUS_REVIEW
     if is_filing_correction_request(title):
@@ -3808,6 +3837,78 @@ def named_governance_subject(title: str) -> str:
     return ""
 
 
+def is_completed_acquisition_diligence(title: str) -> bool:
+    """A finished acquisition diligence is progress, never deal completion."""
+    headline = _compact(title)
+    return bool(
+        re.search(r"인수|매각|m&a", headline)
+        and re.search(r"실사\s*(?:완료|마쳤|마쳐|종료)", headline)
+        and not re.search(r"(?:인수|매각).{0,12}(?:계약\s*체결|종결)|(?:인수|매각)\s*완료", headline)
+        and not re.search(r"실사\s*(?:완료|마쳤|마쳐|종료).{0,12}(?:예정|계획|목표|아니|아냐|부인|않|못|[?？])", headline)
+        and not re.search(r"지난\s*(?:해|달|분기|\d+월)|과거|당시", headline)
+    )
+
+
+def is_transaction_earnings_recap(title: str, snippet: str = "") -> bool:
+    """An earnings effect of an old deal is not a fresh transaction event."""
+    headline = _compact(title)
+    if not re.search(r"인수|매각|합병", headline):
+        return False
+    if not re.search(r"순이익|순익|영업이익|영업익|순손실|영업손실|매출|실적|회계|중단영업", headline):
+        return False
+    # Keep the concrete transaction in a mixed earnings/conference-call title.
+    if re.search(
+        r"(?:인수|매각|합병).{0,12}(?:계약\s*체결|결정|추진|검토|재개|완료|종결)|"
+        r"(?:본입찰|예비입찰|우선협상대상자)|실사\s*(?:완료|마쳐|착수)|"
+        r"(?:인수|매각)\s*가격.{0,8}(?:합의|확정)|기업결합.{0,10}승인", headline,
+    ) and not re.search(r"지난\s*(?:달|해|분기|\d+월)|앞서|과거", headline):
+        return False
+    return bool(
+        re.search(r"(?:인수|매각|합병).{0,16}(?:영향|효과|손익|손실|반영)|"
+                  r"(?:이익|순익|실적|손실).{0,16}(?:인수|매각|합병)\s*영향", headline)
+        or (re.search(r"[1-4]분기|상반기|하반기|연간", headline)
+            and re.search(r"호조|성장|증가|감소|급증|급감|개선|흑자|적자|[↑↓]", headline))
+    )
+
+
+def is_general_enforcement_administration(title: str) -> bool:
+    """Routine case allocation is not a company governance transaction."""
+    headline = _compact(title)
+    return bool(
+        re.search(r"증선위|검찰|중수청|금융당국|금감원", headline)
+        and re.search(r"주가\s*조작|불공정\s*거래|증권\s*범죄", headline)
+        and re.search(r"(?:사건|\d+\s*건).{0,16}(?:배당|이첩)|일선청.{0,8}배당", headline)
+        and not re.search(r"(?:공개\s*매수|경영권|인수|합병|지분).{0,24}(?:고발|기소|제재|과징금)", headline)
+    )
+
+
+def is_ownership_structure_analysis(title: str) -> bool:
+    """A quantified remaining ownership task is an analysis of control."""
+    headline = _compact(title)
+    return bool(
+        named_governance_subject(title)
+        and re.search(r"최대주주.{0,12}(?:돼도|되어도|됐지만|되었지만)", headline)
+        and re.search(r"(?:지분|의결권).{0,12}\d+(?:\.\d+)?\s*%", headline)
+        and re.search(r"별도\s*과제|남은\s*과제|넘어야|남았다", headline)
+        and not re.search(r"(?:인수|매각).{0,12}(?:계약|완료|종결)", headline)
+    )
+
+
+def is_corporate_hierarchy_reorganization(title: str) -> bool:
+    """Recognize a current corporate hierarchy change without inferring control.
+
+    The publication belongs under reorganization. This alone does not prove
+    common ultimate ownership or justify an internal-control fact.
+    """
+    headline = _compact(title)
+    return bool(
+        named_governance_subject(title)
+        and re.search(r"자회사(?:로|가)?\s*(?:된다|편입|전환)|계열사\s*간\s*지분\s*(?:이관|재배치)", headline)
+        and re.search(r"(?:지배|소유)\s*구조\s*재편|그룹\s*(?:내|내부)\s*재편", headline)
+        and not re.search(r"외부\s*(?:매각|인수)|경영권\s*인수|(?:인수|매각).{0,12}(?:계약|종결|완료)|검토|가능성|[?？]", headline)
+    )
+
+
 def tender_offer_claim_context(title: str, snippet: str = "") -> str:
     """Describe an asserted or disputed tender, not a proved bid milestone.
 
@@ -3825,6 +3926,12 @@ def tender_offer_claim_context(title: str, snippet: str = "") -> str:
         r"(?:없|받(?:은|지).{0,5}(?:없|않))", headline,
     ):
         return "denied"
+    # An achieved filing/completion is not turned into an unverified offer by
+    # a trailing discussion of an old rumour or routine regulatory attention.
+    achieved = re.search(r"공개\s*매수\s*(?:신고서\s*(?:제출|접수)|완료|성공)", headline)
+    if achieved and not re.search(r"허위|수상한|정체\s*불명", headline[:achieved.end()]):
+        if not re.match(r".{0,10}(?:예정|설\s*부인|사실\s*(?:아니|아냐))", headline[achieved.end():]):
+            return ""
     if re.search(
         r"수상한|정체\s*불명|허위|진위|실체\s*(?:불명|논란)|"
         r"(?:금감원|금융감독원|당국).{0,24}(?:예의\s*주시|경고|주의)|"
@@ -3973,6 +4080,8 @@ def is_material_governance_analysis(
     url: str = "",
 ) -> bool:
     """Require a named company and concrete current structure, not a media list."""
+    if ownership_statistics_evidence(title, snippet) or is_ownership_structure_analysis(title):
+        return True
     headline = _compact(title).lower()
     detail = _compact(snippet)
     structural_detail = re.search(r"주식\s*교환|인적\s*분할|물적\s*분할|분할\s*등기|투자\s*부문|(?:합병|분할)\s*비율|100%\s*자회사|(?:지분|의결권).{0,12}\d+(?:\.\d+)?\s*%", detail)

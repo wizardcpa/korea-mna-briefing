@@ -21,6 +21,7 @@ from newsclipper.amounts import (
 from newsclipper.company_extractor import (
     clean_company_candidate, extract_companies, explicit_funding_investors,
     headline_primary_transaction_clause,
+    headline_primary_transaction_target,
     governance_succession_evidence, is_plausible_transaction_entity,
     personal_stake_transaction_parties, business_unit_transaction_evidence,
     shareholder_engagement_evidence,
@@ -103,6 +104,8 @@ from newsclipper.taxonomy import (
     is_material_governance_analysis,
     is_explicit_internal_business_transfer,
     is_transaction_enforcement_event,
+    is_corporate_hierarchy_reorganization,
+    tender_offer_claim_context,
     named_governance_subject,
     is_general_succession_guidance,
     is_material_legal_reform_event,
@@ -1097,8 +1100,11 @@ def _telegram_cluster_lines(
             if is_material_filing
             else _telegram_display_title(material_extra.item.title, source_url=material_extra.item.url)
         )
+        update_prefix = "- 중요 공시: " if is_material_filing else "- 중요 후속: "
+        if not is_material_filing and tender_offer_claim_context(material_extra.item.title):
+            update_prefix = "- 해명·주의: "
         update_line = (
-            _tg("- 중요 공시: " if is_material_filing else "- 중요 후속: ")
+            _tg(update_prefix)
             + _telegram_link(material_extra.item.url, update_title)
         )
         covered_facts = _telegram_material_extra_facts(
@@ -1413,6 +1419,37 @@ def _cluster_supporting_filing_profile(
     return next(iter(profiles)) if len(profiles) == 1 else None
 
 
+def _tender_counterstatement_extra(
+    primary: ClassifiedItem, extras: list[ClassifiedItem],
+) -> ClassifiedItem | None:
+    """Keep a current response beside a disputed claim, including a new card."""
+    context = tender_offer_claim_context(primary.item.title)
+    if not context or primary.item.published_at is None:
+        return None
+    target = headline_primary_transaction_target(primary.item.title)
+    if not target or not is_plausible_transaction_entity(target):
+        return None
+    target = canonical_company_name(target)
+    primary_time = event_item_chronology_key(primary)[0]
+    candidates = []
+    for extra in extras:
+        other_context = tender_offer_claim_context(extra.item.title)
+        if not other_context or other_context == context or extra.item.origin == "dart":
+            continue
+        other_target = headline_primary_transaction_target(extra.item.title)
+        if not other_target or canonical_company_name(other_target) != target:
+            continue
+        if extra.item.published_at is None or abs(event_item_chronology_key(extra)[0] - primary_time) > timedelta(days=2):
+            continue
+        candidates.append(extra)
+    if not candidates:
+        return None
+    return max(candidates, key=lambda row: (
+        {"denied": 3, "warning": 2, "claim": 1}[tender_offer_claim_context(row.item.title)],
+        event_item_chronology_key(row)[0],
+    ))
+
+
 def _telegram_material_update_extra(
     primary: ClassifiedItem,
     extras: list[ClassifiedItem],
@@ -1420,6 +1457,9 @@ def _telegram_material_update_extra(
     *,
     primary_visible_facts: set[str] | None = None,
 ) -> ClassifiedItem | None:
+    counterstatement = _tender_counterstatement_extra(primary, extras)
+    if counterstatement is not None:
+        return counterstatement
     desired_delta = set(material_fact_delta or ())
     if not desired_delta:
         return None
@@ -2963,7 +3003,10 @@ def _telegram_public_section(cluster: IssueCluster) -> str:
         return TELEGRAM_STARTUP_IPO_SECTION
     if internal_section == REGULATORY_GOVERNANCE_SECTION:
         primary = _cluster_editorial_item(cluster)
-        if is_material_legal_reform_event(primary.item.title, primary.item.raw_snippet):
+        if is_corporate_hierarchy_reorganization(primary.item.title):
+            return REORGANIZATION_SECTION
+        if (is_material_legal_reform_event(primary.item.title, primary.item.raw_snippet)
+                or is_transaction_enforcement_event(primary.item.title, primary.item.raw_snippet)):
             return LEGAL_POLICY_SECTION
         return TELEGRAM_GOVERNANCE_SECTION
 

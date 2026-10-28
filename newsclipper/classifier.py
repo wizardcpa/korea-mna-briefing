@@ -89,6 +89,9 @@ from newsclipper.taxonomy import (
     has_current_ownership_transaction_action,
     is_transaction_enforcement_coverage,
     is_transaction_enforcement_event,
+    tender_offer_claim_context,
+    is_corporate_hierarchy_reorganization,
+    is_completed_acquisition_diligence,
     is_material_legal_reform_event,
     is_material_mna_market_insight,
     is_named_business_transfer_transaction,
@@ -1058,6 +1061,14 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if classified.item.origin == "system_error":
         return False
+    if item.origin != "dart" and (
+        tender_offer_claim_context(title, item.raw_snippet)
+        or is_corporate_hierarchy_reorganization(title)
+        or is_completed_acquisition_diligence(title)
+    ):
+        # A disputed offer's target response and a current hierarchy change
+        # remain useful, even without a conventional acquisition milestone.
+        return True
     if is_transaction_education_event(title):
         return False
     if (
