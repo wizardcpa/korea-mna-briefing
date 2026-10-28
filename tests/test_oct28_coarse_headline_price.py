@@ -32,6 +32,9 @@ class CoarseHeadlinePriceTest(unittest.TestCase):
     def test_same_article_and_filing_support_select_existing_precise_headline(self):
         event_id, result = self.review()
         self.assertEqual(result.public_event_ids, [event_id], result.review_entries)
+        rounding = next(row for row in result.field_reviews if row.get('disposition') == 'prefer_precise_source')
+        self.assertEqual(rounding['evidence']['normalized_price_facts'], ['price:980억원'])
+        self.assertIn('dart.fss.or.kr', rounding['evidence']['coarse_headline_normalizations'][0]['official_source_url'])
         primary_url = self.coarse.item.metadata['_publication_primary_url']
         primary = next(item for item in self.cluster.items if item.item.url == primary_url)
         self.assertIn('980', primary.item.title)

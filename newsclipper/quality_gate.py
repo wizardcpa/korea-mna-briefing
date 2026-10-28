@@ -409,6 +409,12 @@ def run_pre_send_quality_gate(
             for event_id in selected_order
             if evidence[event_id].get("transaction_amount_review", {}).get("suppress_amount")
         ] + [
+            {"event_id": event_id, "field": "amount", "disposition": "prefer_precise_source",
+             "reason_codes": ["corroborated_coarse_headline_rounding"],
+             "evidence": evidence[event_id]["transaction_amount_review"]}
+            for event_id in selected_order
+            if evidence[event_id].get("transaction_amount_review", {}).get("resolved_rounding")
+        ] + [
             {
                 "event_id": event_id,
                 "field": "transaction_parties",
