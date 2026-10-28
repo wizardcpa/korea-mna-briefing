@@ -1335,6 +1335,16 @@ def headline_primary_transaction_target(title: str, snippet: str = "") -> str:
         # disputed target. A buyer discussing another company's dispute does
         # not match the immediate post-comma ownership-dispute clause.
         return clean_company_candidate(dispute_target["target"])
+    tender_target_patterns = (
+        rf"[,，]\s*(?P<target>{COMPANY_CORE})\s+(?:지분\s*(?:(?:최대|최소)\s*)?\d+(?:[~∼-]\d+)?%?\s*)?공개\s*매수",
+        rf"^\s*(?:금감원|금융감독원|당국)\s*[,，]?\s*['\"‘“]?(?P<target>{COMPANY_CORE})\s+공개\s*매수",
+        rf"^\s*신고서(?:도)?\s*없이\s+(?P<target>{COMPANY_CORE})\s+공개\s*매수",
+        rf"^[\"“‘'][^\"”’']{{1,50}}인수한다더니[\"”’']\s*(?:…|⋯|\.{{2,}})\s*(?P<target>{COMPANY_CORE})\s*[,，]",
+    )
+    for pattern in tender_target_patterns:
+        if match := re.search(pattern, title):
+            if candidate := clean_company_candidate(match["target"]):
+                return candidate
     scoped = headline_primary_transaction_clause(title)
     # When the first clause is a signed/completed deal, a second process
     # clause cannot supply its target merely because the parser knows it.

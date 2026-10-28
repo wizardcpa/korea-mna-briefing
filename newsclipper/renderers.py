@@ -2786,6 +2786,18 @@ def _cluster_primary_item(cluster: IssueCluster) -> ClassifiedItem:
         if reviewed:
             return max(reviewed, key=_cluster_item_sort_key)
     primary = _cluster_editorial_item(cluster)
+    if tender_offer_claim_context(primary.item.title, primary.item.raw_snippet) and not tender_offer_claim_context(primary.item.title):
+        # A neutral headline qualified only by its body would otherwise appear
+        # as an established tender. Show an existing same-target headline that
+        # states the claim/warning, so delivery facts stay visible and auditable.
+        target = canonical_company_name(headline_primary_transaction_target(primary.item.title))
+        explicit = [item for item in cluster.items
+            if item.item.origin != "dart" and not is_truncated_title(item.item.title)
+            and tender_offer_claim_context(item.item.title) in {"claim", "warning"}
+            and target and canonical_company_name(headline_primary_transaction_target(item.item.title)) == target]
+        if explicit:
+            primary = max(explicit, key=lambda item: (
+                tender_offer_claim_context(item.item.title) == "warning", _cluster_item_sort_key(item)))
     if effective_event_type(primary) == EVENT_GOVERNANCE:
         departures = [(item, _current_named_executive_departure(item)) for item in cluster.items]
         if all(evidence for _, evidence in departures) and len({evidence[0] for _, evidence in departures}) == 1:

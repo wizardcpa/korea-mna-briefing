@@ -25,6 +25,7 @@ from newsclipper.company_extractor import (
     business_unit_transaction_evidence,
     headline_personnel_change_subject,
     headline_primary_transaction_clause,
+    headline_primary_transaction_target,
     parent_absorption_parties,
     ownership_statistics_evidence,
     scoped_asset_transaction_evidence,
@@ -945,7 +946,9 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
         return ROLE_STATUS_UPDATE
     tender_context = tender_offer_claim_context(item.title, item.raw_snippet)
     if tender_context:
-        return ROLE_REGULATORY if tender_context == "warning" else ROLE_REACTION
+        # A warning about an asserted offer is a response within that deal,
+        # not a separate merger-review or completed enforcement proceeding.
+        return ROLE_REACTION
     if shareholder_engagement_evidence(item.title, item.raw_snippet):
         return ROLE_STATUS_UPDATE
     if is_bidder_operating_outlook(item.title) or is_bond_issuance_with_deal_background(item.title):
@@ -3939,7 +3942,25 @@ def tender_offer_claim_context(title: str, snippet: str = "") -> str:
     headline = _compact(title)
     tender_headline = bool(re.search(r"공개\s*매수", headline))
     denial_headline = bool(re.search(r"인수\s*설.{0,18}(?:부인|해명)", headline))
-    if not tender_headline and not denial_headline:
+    acquisition_claim = bool(re.search(r"인수하겠다던|인수한다더니", headline))
+    if not tender_headline and not denial_headline and not acquisition_claim:
+        return ""
+    target = headline_primary_transaction_target(title)
+    current_clauses: list[str] = []
+    target_pattern = ""
+    if target and snippet:
+        from newsclipper.issues import canonical_company_name, entity_name_variants
+
+        names = {target, *entity_name_variants(canonical_company_name(target))}
+        target_pattern = "(?:" + "|".join(re.escape(name) for name in sorted(names, key=len, reverse=True) if name) + ")"
+        target_pattern += r"(?=\s|[.,…('\"“”‘’]|(?:은|는|이|가|의)(?:\s|$))"
+        clauses = re.split(r"\s+\|\s+|(?<=[.!?])\s+", snippet)
+        current_clauses = [clause for clause in clauses if not re.search(r"지난해|작년|과거|당시", clause)]
+    snippet_tender_claim = acquisition_claim and bool(target_pattern) and any(
+        re.search(rf"(?<![가-힣A-Za-z0-9]){target_pattern}.{{0,70}}공개\s*매수", clause, re.I)
+        for clause in current_clauses
+    )
+    if not tender_headline and not denial_headline and not snippet_tender_claim:
         return ""
     if re.search(r"(?:지난해|작년|과거|당시).{0,30}(?:제안|부인|경고|주의)", headline):
         return ""
@@ -3948,7 +3969,7 @@ def tender_offer_claim_context(title: str, snippet: str = "") -> str:
         r"(?:없|받(?:은|지).{0,8}(?:없|않))", headline,
     ):
         return "denied"
-    if not tender_headline:
+    if not tender_headline and not snippet_tender_claim:
         return ""
     # An achieved filing/completion is not turned into an unverified offer by
     # a trailing discussion of an old rumour or routine regulatory attention.
@@ -3959,13 +3980,30 @@ def tender_offer_claim_context(title: str, snippet: str = "") -> str:
     if has_current_contract_headline(title):
         return ""
     if re.search(
-        r"수상한|정체\s*불명|허위|진위|실체\s*(?:불명|논란)|"
+        r"수상한|정체\s*불명|허위|진위|실체(?:도)?\s*(?:불명|불분명|논란)|신고서(?:도)?\s*없이|"
         r"(?:금감원|금융감독원|당국).{0,24}(?:예의\s*주시|경고|주의)|"
         r"투자자.{0,12}(?:주의|경고)", headline,
     ):
         return "warning"
     if re.search(r"(?:인수|공개\s*매수)\s*하겠다|공개\s*매수.{0,12}(?:주장|공언|예고)", headline):
         return "claim"
+    # A neutral process headline can omit the target's explicit denial.
+    # Only a statement bound to the same named target in this article may
+    # qualify it as an unverified claim; unrelated or historical denials do not.
+    if target_pattern:
+        own_denial = any(re.search(
+            rf"(?<![가-힣A-Za-z0-9]){target_pattern}(?:은|는|측은|측이)?\s+.{{0,55}}"
+            r"제안(?:을|은|는)?\s*받(?:은|았|지).{0,10}(?:없|않)", clause, re.I,
+        ) for clause in current_clauses)
+        actual_filing = any(re.search(
+            rf"(?<![가-힣A-Za-z0-9]){target_pattern}.{{0,70}}공개\s*매수\s*신고서(?:를|가)?\s*"
+            r"(?:제출했|제출됐|제출했다|접수됐|접수했다)", clause, re.I,
+        ) for clause in current_clauses)
+        same_target_plan = any(re.search(
+            rf"(?<![가-힣A-Za-z0-9]){target_pattern}.{{0,70}}공개\s*매수.{{0,16}}(?:계획|추진|검토)", clause, re.I,
+        ) for clause in current_clauses)
+        if not actual_filing and (own_denial or (snippet_tender_claim and same_target_plan)):
+            return "claim"
     return ""
 
 
@@ -3973,6 +4011,17 @@ def is_transaction_enforcement_coverage(title: str, snippet: str = "") -> bool:
     """A regulator's market-abuse report concerns enforcement, not buying control."""
     headline = _compact(title)
     text = _compact(f"{title} {snippet}")
+    # Monitoring an unverified tender and promising an investigation *if*
+    # misconduct appears is a response to that offer, not a commenced case.
+    # Keep actual investigations, charges and sanctions as enforcement events.
+    if (
+        "공개매수" in headline
+        and re.search(r"(?:금감원|금융감독원|당국).{0,30}예의\s*주시", headline)
+        and re.search(r"의심\s*시|발견\s*시|확인\s*시", headline)
+        and not re.search(r"고발|기소|과징금|제재|송치|수사\s*착수|조사\s*착수\s*(?:했다|결정|발표)", headline)
+        and headline_primary_transaction_target(title)
+    ):
+        return False
     authority = re.search(r"증선위|증권선물위원회|금융위|금감원|금융감독원|검찰|법원|거래소", headline)
     misconduct_pattern = r"미공개(?:중요)?\s*정보|내부자\s*거래|불공정\s*거래|선행\s*매매|주가\s*조작"
     misconduct = re.search(misconduct_pattern, text)

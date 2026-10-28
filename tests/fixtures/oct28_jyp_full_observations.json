@@ -1,0 +1,977 @@
+{
+  "provenance": "Actual run 40599038860 collection_input: every unique JYP headline observation dated Oct26-28; all query-variant snippets retained; exact repeated observations removed.",
+  "items": [
+    {
+      "title": "박진영 없는 JYP '너무 쉽다'…'지분 15%' 적대적 M&A '먹잇감'",
+      "url": "https://www.news1.kr/finance/general-stock/6333857",
+      "source": "news1.kr",
+      "published_at": "2026-10-28T06:00:00+09:00",
+      "raw_snippet": "공개매수 주체의 실체가 불분명함에도 최대 주주 지분율이 낮은 기업은 외부 세력의 적대적 인수합병(M&A)에 취약하다는 점이 새삼 부각됐다. 특히 자사주 소각 의무화 등을 담은 개정 상법 시행으로 기존 경영권 방어...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "M&A 인수 합병",
+        "naver_link": "https://n.news.naver.com/mnews/article/421/0009254133?sid=101",
+        "query_provenance": [
+          "M&A 인수 합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[증시키워드] 앤트로픽 훈풍에 삼전·닉스 급등…JYP '日 자본 인수설'에...",
+      "url": "https://www.etoday.co.kr/news/view/2640842",
+      "source": "etoday.co.kr",
+      "published_at": "2026-10-28T07:50:00+09:00",
+      "raw_snippet": "기업공개(IPO) 기대감이 국내 반도체주에 훈풍을 불어넣고 있다. 삼성전자와 SK하이닉스가 동반 급등한 가운데 삼성전기와 SK스퀘어도 강세를 보였다. JYP엔터테인먼트는 일본계 투자그룹의 지분 인수 추진...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "기업 인수",
+        "naver_link": "https://www.etoday.co.kr/news/view/2640842",
+        "query_provenance": [
+          "기업 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JYP 인수하겠다던 넥스록, 법인 없이 실체도 불분명",
+      "url": "https://www.kmib.co.kr/article/20261027502339",
+      "source": "kmib.co.kr",
+      "published_at": "2026-10-28T00:20:00+09:00",
+      "raw_snippet": "인수합병과 관련한 내용에는 “채권 등을 발행해 5000만달러를 모두 조달했다”고 신고했지만, 정작 돈을... 공개매수 계획이 미리 노출되면 주가가 뛰어 기업의 인수 비용만 커지기 때문이다. 2015년 미국에서는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "기업 합병",
+        "naver_link": "https://n.news.naver.com/mnews/article/005/0001881296?sid=101",
+        "query_provenance": [
+          "기업 합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[증시키워드] 앤트로픽 훈풍에 삼전·닉스 급등…JYP '日 자본 인수설'에...",
+      "url": "https://www.etoday.co.kr/news/view/2640842",
+      "source": "etoday.co.kr",
+      "published_at": "2026-10-28T07:50:00+09:00",
+      "raw_snippet": "JYP엔터테인먼트는 일본계 투자그룹의 지분 인수 추진 소식에 투자자들의 관심이 집중됐다. 28일 금융투자업계에 따르면 이날 장 시작 전 네이버페이증권 인기 종목은 SK하이닉스, 삼성전자, NAVER, 삼성전기...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://www.etoday.co.kr/news/view/2640842",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "박진영 없는 JYP '너무 쉽다'…'지분 15%' 적대적 M&A '먹잇감'",
+      "url": "https://www.news1.kr/finance/general-stock/6333857",
+      "source": "news1.kr",
+      "published_at": "2026-10-28T06:00:00+09:00",
+      "raw_snippet": "포이즌필은 적대적 인수자가 일정 수준 이상의 지분을 확보하면 다른 주주들이 할인된 가격으로 신주를 살 수 있도록 해 인수자의 지분율을 낮추는 제도다. 차등의결권은 창업자 등 특정 주주가 보유한 주식에 더 많은...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/421/0009254133?sid=101",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JYP Ent. “지분 인수 제안받은 사실 없어” 공시",
+      "url": "https://www.vegannews.co.kr/news/article.html?no=397630",
+      "source": "vegannews.co.kr",
+      "published_at": "2026-10-28T05:12:00+09:00",
+      "raw_snippet": "JYP Ent.가 지분 인수 제안을 받은 사실이 없다고 27일 공시했다. 회사는 금융감독원 전자공시시스템에 제출한 ‘풍문 또는 보도에 대한 해명’에서 이같이 밝혔다. 공시에서 해명 대상으로 지목한 보도는 일본계 자본의...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://www.vegannews.co.kr/news/article.html?no=397630",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "일본계 투자그룹, JYP 지분 최대 50% 공개매수 추진",
+      "url": "https://www.chosun.com/economy/stock-finance/2026/10/28/4DJGGEHGUVC3FODMVVV64XTU4Y/?utm_source=naver&utm_medium=referral&utm_campaign=naver-news",
+      "source": "chosun.com",
+      "published_at": "2026-10-28T00:36:00+09:00",
+      "raw_snippet": "다만 JYP는 지분 인수 제안을 받은 적이 없다고 밝혔다. 27일 업계에 따르면 두 회사는 전날 한국어 보도자료를 내고 JYP엔터 발행 주식의 25~50%를 공개 매수하는 방안을 검토 중이라고 밝혔다. 기준 주가에 30...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/023/0004006290?sid=101",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JYP 인수하겠다던 넥스록, 법인 없이 실체도 불분명",
+      "url": "https://www.kmib.co.kr/article/20261027502339",
+      "source": "kmib.co.kr",
+      "published_at": "2026-10-28T00:20:00+09:00",
+      "raw_snippet": "JYP엔터는 “지분 인수 관련 제안을 받은 바 없다”고 밝혔지만, 27일 전 거래일보다 6.81% 오른 3만8450원에 본장을 마쳤다. 장중 한때 4만1500원까지 치솟기도 했다. 넥스록에 대한 정확한 정보는 알려지지 않았다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/005/0001881296?sid=101",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JYP Ent, 일본계 자본 공개매수설 해명…\"지분 인수 제안 없어\"",
+      "url": "https://www.topstarnews.net/news/articleView.html?idxno=16259939",
+      "source": "topstarnews.net",
+      "published_at": "2026-10-28T00:18:00+09:00",
+      "raw_snippet": "JYP Ent는 해명에서 \"언론 보도된 당사 지분 인수와 관련해 당사는 제안 받은 사항이 없음을 알려드립니다\"라고 밝혀, 보도된 공개매수 및 지분 인수설을 부인했다. 이번 해명 공시는 변상봉 부사장이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://www.topstarnews.net/news/articleView.html?idxno=16259939",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JYP 지분 공개매수에 금감원 '주의'…이상거래 여부 조사 착수",
+      "url": "https://www.mdtoday.co.kr/news/articleView.html?idxno=621304",
+      "source": "mdtoday.co.kr",
+      "published_at": "2026-10-27T23:28:00+09:00",
+      "raw_snippet": "이와 관련해 JYP엔터테인먼트는 \"당사 지분 인수 관련 제안은 받은 바 없다\"고 공식적으로 밝혔다. 공개매수 계획은 더넥스록그룹과 SVCV가 11월 중 JYP엔터테인먼트 주식 공개매수에 나설 예정이라는 내용의 보도자료를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://www.mdtoday.co.kr/news/articleView.html?idxno=621304",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JYP 인수설에 주가 상승…금감원 경고 “손실 위험 유의”",
+      "url": "https://www.mk.co.kr/article/12187679",
+      "source": "mk.co.kr",
+      "published_at": "2026-10-27T21:26:00+09:00",
+      "raw_snippet": "일본계 투자그룹이 JYP엔터테인먼트의 지분 인수를 추진하겠다고 밝힌 가운데, 금융감독원이 투자자들에게 주의를 당부했다. 금융감독원은 27일 ‘JYP 주식 공개매수 보도 관련 투자자 유의사항’을 내고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://m.entertain.naver.com/article/009/0005754922",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JYP, 경영권 분쟁 번지나…日 투자그룹 공개매수 예고",
+      "url": "http://www.4th.kr/news/articleView.html?idxno=2120538",
+      "source": "4th.kr",
+      "published_at": "2026-10-27T21:20:00+09:00",
+      "raw_snippet": "JYP는 26일 밤 입장문을 통해 \"당사 지분 인수 관련 제안받은 바 없다\"고 밝혔다. 27일 공시에서도 같은 입장을 재확인했다. JYP 주가는 공개매수 추진 기대감에 급등했다. 26일 야간거래에서 한때 4만4000원까지 치솟은...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "http://www.4th.kr/news/articleView.html?idxno=2120538",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "금감원, JYP 공개매수 예고 '예의주시'…\"불공정거래 의심 시 조사\"",
+      "url": "https://www.newsian.co.kr/news/articleView.html?idxno=100046",
+      "source": "newsian.co.kr",
+      "published_at": "2026-10-27T20:52:00+09:00",
+      "raw_snippet": "앞서 전날 오후 일부 언론은 일본계 투자그룹이 JYP엔터 지분 인수와 공개매수를 계획하고 있다고 보도했다. 더 넥스로크(NEXROC) 그룹과 SVCV는 다음 달 20일 개시를 목표로 JYP엔터 지분 25~50%에 대한 공개매수를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://www.newsian.co.kr/news/articleView.html?idxno=100046",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "日 투자그룹, JYP엔터 공개매수 추진에…금감원 \"거래 예의주시\"",
+      "url": "https://www.hankyung.com/article/2026102789827",
+      "source": "hankyung.com",
+      "published_at": "2026-10-27T20:08:00+09:00",
+      "raw_snippet": "더 넥스록 그룹과 SVCV는 지난 26일 JYP 지분 인수 계획을 공개했다. 이르면 다음달 공개매수를 시작해 발행 주식의 25~50%를 확보하겠다는 내용이다. 발표 이후 주가는 가파르게 올랐다. JYP는 전날 시간 외 거래에서 14% 넘게...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/015/0005347236?sid=101",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "\"JYP엔터 사들이겠다\" 日투자사 인수선언에…당국 \"예의주시\"",
+      "url": "http://www.inews24.com/view/2019632",
+      "source": "inews24.com",
+      "published_at": "2026-10-27T19:56:00+09:00",
+      "raw_snippet": "전날 일본계 투자그룹 더 넥스록 그룹(The NEXROC Group)과 SVCV(SVCV, Inc.)는 보도자료를 내고 \"JYP 지분 인수를 추진한다. 양사는 이르면 오는 11월 공개매수에 나설 계획\"이라고 밝혔다. 인수 목표는 JYP 발행 주식의 25∼50%로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/031/0001069827?sid=101",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "금감원, JYP 공개매수 보도에 \"불공정거래 의심 시 신속 조사\"",
+      "url": "https://www.newspim.com/news/view/20261027001464",
+      "source": "newspim.com",
+      "published_at": "2026-10-27T19:51:00+09:00",
+      "raw_snippet": "일본계 자본의 JYP엔터테인먼트 지분 인수 추진 보도로 주가 변동성이 커지자 금융감독원이 투자자들에게 주의를 당부했다. 공개매수신고서가 제출되지 않은 상황에서는 인수 주체와 자금 등에 관한 정보를 확인하기...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://www.newspim.com/news/view/20261027001464",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "신고서 없이 JYP 공개매수 발표…금감원 “매우 이례적” 경고",
+      "url": "https://www.joongang.co.kr/article/25473322",
+      "source": "joongang.co.kr",
+      "published_at": "2026-10-27T19:46:00+09:00",
+      "raw_snippet": "앞서 일본계 투자그룹인 더 넥스록 그룹(The NEXROC Group)과 SVCV는 전날 보도자료를 통해 JYP 지분 인수를 추진한다고 발표했다. 양사는 이르면 11월 공개매수에 나설 계획이며, 인수 목표는 JYP 발행 주식의 25∼50%라고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/025/0003560913?sid=101",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JYP 인수설에 주가 '출렁'…금감원 \"불공정거래 여부 들여다본다\"",
+      "url": "https://www.ngonews.kr/news/articleView.html?idxno=241618",
+      "source": "ngonews.kr",
+      "published_at": "2026-10-27T19:34:00+09:00",
+      "raw_snippet": "JYP엔터테인먼트의 지분 인수 계획을 둘러싼 발표가 주식시장에 파장을 일으키자 금융감독원이 시장 감시에 나섰다. 정식 공개매수 신고서가 제출되기 전 인수 의향이 먼저 공개된 만큼, 투자자들의 신중한 판단이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://www.ngonews.kr/news/articleView.html?idxno=241618",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JYP 지분 인수 추진 발표에 주가 ‘들썩’…금감원 “불공정거래 예의주...",
+      "url": "https://www.mk.co.kr/article/12187530",
+      "source": "mk.co.kr",
+      "published_at": "2026-10-27T19:30:00+09:00",
+      "raw_snippet": "앞서 일본계 투자그룹 더 넥스록 그룹과 SVCV는 전날 보도자료를 내고 JYP 지분 인수를 추진한다고 밝혔다. 양측은 이르면 11월 공개매수에 나설 계획이며, 인수 목표는 JYP 발행 주식의 25~50%라고 설명했다. 관련 소식이...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/009/0005754909?sid=101",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "당국 'JYP 공개매수' 예의주시…\"불공정거래 의심 시 조사착수\"",
+      "url": "http://www.yonhapnewstv.co.kr/news/AKR20261027192827CAL",
+      "source": "yonhapnewstv.co.kr",
+      "published_at": "2026-10-27T19:29:00+09:00",
+      "raw_snippet": "앞서 전날 일본계 투자그룹인 더 넥스록 그룹과 SVCV는 보도자료를 내고 \"JYP 지분 인수를 추진하고 양사는 이르면 오는 11월 공개매수에 나설 계획\"이라며 \"인수 목표는 JYP 발행 주식의 25∼50%\"라고 밝혔습니다. 관련 보도...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/422/0000920067?sid=101",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "금감원 'JYP 공개매수' 예의주시‥\"불공정거래 의심 시 조사착수\"",
+      "url": "https://imnews.imbc.com/news/2026/econo/article/6861135_36932.html",
+      "source": "imnews.imbc.com",
+      "published_at": "2026-10-27T19:28:00+09:00",
+      "raw_snippet": "관련 보도 이후 어제 JYP엔터테인먼트 주가는 애프터마켓에서 14%대로 급등세를 보였고, 오늘도 6% 넘게 상승 마감하기도 했습니다. JYP 측은 \"지분 인수와 관련한 제안을 받은 바 없다\"고 밝혔습니다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/214/0001531758?sid=101",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "“日 투자그룹 인수한다더니”…JYP, 4만4000원 찍고 ‘출렁’",
+      "url": "http://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202610270203&t=NN",
+      "source": "wowtv.co.kr",
+      "published_at": "2026-10-27T19:27:00+09:00",
+      "raw_snippet": "앞서 지난 26일 오후 일본계 투자그룹이 JYP 지분 인수와 공개매수를 계획하고 있다는 소식이 전해졌다. 해당 소식 이후 주가는 크게 출렁였다. JYP 주가는 지난 26일 애프터마켓에서 4만4천원까지 올랐다가 27일 장중에는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/215/0001270700?sid=101",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JYP 공개매수 예고에 주가 급등락…금감원 \"이상거래 예의주시\"",
+      "url": "http://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202610270196&t=NN",
+      "source": "wowtv.co.kr",
+      "published_at": "2026-10-27T19:00:00+09:00",
+      "raw_snippet": "앞서 전날 일본계 투자그룹인 더 넥스록 그룹(The NEXROC Group)과 SVCV(SVCV, Inc.)는 보도자료를 내고 \"JYP 지분 인수를 추진한다. 양사는 이르면 오는 11월 공개매수에 나설 계획\"이라며 \"인수 목표는 JYP 발행 주식의 25∼50...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/215/0001270697?sid=101",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[증시키워드] 앤트로픽 훈풍에 삼전·닉스 급등…JYP '日 자본 인수설'에...",
+      "url": "https://www.etoday.co.kr/news/view/2640842",
+      "source": "etoday.co.kr",
+      "published_at": "2026-10-28T07:50:00+09:00",
+      "raw_snippet": "일본계 투자그룹 더 넥스록 그룹과 SVCV는 이르면 다음 달 JYP 지분 공개매수에 나설 계획이라고 밝혔다. 인수 목표는 발행주식의 25~50%다. 공개매수 가격은 기준 주가에 30%의 프리미엄을 더하는 방안을 검토하고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://www.etoday.co.kr/news/view/2640842",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "박진영 없는 JYP '너무 쉽다'…'지분 15%' 적대적 M&A '먹잇감'",
+      "url": "https://www.news1.kr/finance/general-stock/6333857",
+      "source": "news1.kr",
+      "published_at": "2026-10-28T06:00:00+09:00",
+      "raw_snippet": "일본계 투자그룹이 JYP엔터테인먼트(035900) 지분 공개매수를 예고하면서 국내 상장사의 경영권 방어 문제가 다시 수면 위로 떠올랐다. 공개매수 주체의 실체가 불분명함에도 최대 주주 지분율이 낮은 기업은 외부 세력의...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://n.news.naver.com/mnews/article/421/0009254133?sid=101",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JYP Ent. “지분 인수 제안받은 사실 없어” 공시",
+      "url": "https://www.vegannews.co.kr/news/article.html?no=397630",
+      "source": "vegannews.co.kr",
+      "published_at": "2026-10-28T05:12:00+09:00",
+      "raw_snippet": "지분 인수 및 공개매수 추진에 관한 내용이다. 회사는 해당 지분 인수와 관련해 제안을 받은 사항이 없다고 밝혔다. ※ 이 기사는 정보 제공을 목적으로 하며, 특정 종목의 매수·매도를 권유하지 않습니다. 투자 판단...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://www.vegannews.co.kr/news/article.html?no=397630",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "일본계 투자그룹, JYP 지분 최대 50% 공개매수 추진",
+      "url": "https://www.chosun.com/economy/stock-finance/2026/10/28/4DJGGEHGUVC3FODMVVV64XTU4Y/?utm_source=naver&utm_medium=referral&utm_campaign=naver-news",
+      "source": "chosun.com",
+      "published_at": "2026-10-28T00:36:00+09:00",
+      "raw_snippet": "JYP “인수 제안 받은 적 없어” 일본계 투자 그룹이라고 밝힌 더 넥스록 그룹(The NEXROC Group)과 SVCV가 JYP엔터테인먼트 지분 공개 매수를 추진한다고 발표하면서 JYP 주가가 급등했다. 두 회사는 지분을 최대 50%까지...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://n.news.naver.com/mnews/article/023/0004006290?sid=101",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JYP 인수하겠다던 넥스록, 법인 없이 실체도 불분명",
+      "url": "https://www.kmib.co.kr/article/20261027502339",
+      "source": "kmib.co.kr",
+      "published_at": "2026-10-28T00:20:00+09:00",
+      "raw_snippet": "JYP엔터테인먼트(JYP엔터) 지분 공개매수를 예고한 일본계 ‘더 넥스록 그룹’(넥스록)의 실체가 불분명한 것으로 나타났다. 일본 투자그룹을 표방한 이 업체는 한국 금융당국에 공개매수신고서를 제출하지도 않은...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://n.news.naver.com/mnews/article/005/0001881296?sid=101",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JYP Ent, 일본계 자본 공개매수설 해명…\"지분 인수 제안 없어\"",
+      "url": "https://www.topstarnews.net/news/articleView.html?idxno=16259939",
+      "source": "topstarnews.net",
+      "published_at": "2026-10-28T00:18:00+09:00",
+      "raw_snippet": "JYP Ent.(035900)가 일본계 자본의 지분 공개매수 선언 관련 보도에 대해 사실이 아니라는 입장을 밝혔다. 2026년 10월 27일 한국거래소 공시에 따르면 JYP Ent는 같은 날 YTN이 보도한 \"일본계 자본, 지분 '공개매수' 선언....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://www.topstarnews.net/news/articleView.html?idxno=16259939",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JYP 지분 공개매수에 금감원 '주의'…이상거래 여부 조사 착수",
+      "url": "https://www.mdtoday.co.kr/news/articleView.html?idxno=621304",
+      "source": "mdtoday.co.kr",
+      "published_at": "2026-10-27T23:28:00+09:00",
+      "raw_snippet": "일본계 투자그룹 더넥스록그룹과 SVCV가 JYP엔터테인먼트 지분 25~50% 인수를 목표로 공개매수를 추진하겠다고 밝히면서, JYP엔터테인먼트 주가가 단기간에 큰 폭으로 등락했다. 26일 애프터마켓에서 JYP 주가는 정규장...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://www.mdtoday.co.kr/news/articleView.html?idxno=621304",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JYP 인수설에 주가 상승…금감원 경고 “손실 위험 유의”",
+      "url": "https://www.mk.co.kr/article/12187679",
+      "source": "mk.co.kr",
+      "published_at": "2026-10-27T21:26:00+09:00",
+      "raw_snippet": "금융감독원은 27일 ‘JYP 주식 공개매수 보도 관련 투자자 유의사항’을 내고 “공개매수신고서를 제출하기 전 보도자료를 배포해 공개매수 의사를 공개적으로 표명하는 경우는 매우 이례적”이라고 지적했다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://m.entertain.naver.com/article/009/0005754922",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JYP, 경영권 분쟁 번지나…日 투자그룹 공개매수 예고",
+      "url": "http://www.4th.kr/news/articleView.html?idxno=2120538",
+      "source": "4th.kr",
+      "published_at": "2026-10-27T21:20:00+09:00",
+      "raw_snippet": "JYP는 인수 제안을 받은 사실이 없다고 밝혔으며, 공개매수 신고서도 제출되지 않아 실제 인수 주체와 자금 조달 능력은 확인되지 않은 상태다. 금융감독원은 27일 JYP 공개매수 추진 발표와 관련해 이상 거래와 법규...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "http://www.4th.kr/news/articleView.html?idxno=2120538",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JYP엔터테인먼트 일본계 자본의 인수 시도 예고 받았다, 박진영 경영권...",
+      "url": "https://www.businesspost.co.kr/BP?command=article_view&num=450417",
+      "source": "businesspost.co.kr",
+      "published_at": "2026-10-27T17:00:00+09:00",
+      "raw_snippet": "박진영 JYP엔터테인먼트 창의성총괄책임자(CCO)가 일본 투자그룹의 경영권 확보 시도 움직임에 어떤... 외부 투자자가 시장가격보다 높은 공개매수 가격을 제시한다면 투자 수익을 우선하는 주주들은 주식을 매각하는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://www.businesspost.co.kr/BP?command=article_view&num=450417",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[공식] JYP, 日투자그룹 인수설 부인 \"제안받은 바 없다\"",
+      "url": "https://www.mydaily.co.kr/page/view/2026102621555924693",
+      "source": "mydaily.co.kr",
+      "published_at": "2026-10-26T22:14:00+09:00",
+      "raw_snippet": "앞서 같은 날 YTN은 일본계 투자 그룹인 넥스록 그룹과 SVCV 주식회사가 경영권을 확보할 수 있는 수준의... JYP는 지난 8일 신사옥 부지로 예정했던 고덕동 토지를 매각하고, 약 960억 원을 들여 서울 성내동 현 사옥...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://m.entertain.naver.com/article/117/0004118718",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[증시키워드] 앤트로픽 훈풍에 삼전·닉스 급등…JYP '日 자본 인수설'에...",
+      "url": "https://www.etoday.co.kr/news/view/2640842",
+      "source": "etoday.co.kr",
+      "published_at": "2026-10-28T07:50:00+09:00",
+      "raw_snippet": "JYP엔터테인먼트는 일본계 투자그룹의 지분 인수 추진 소식에 투자자들의 관심이 집중됐다. 28일... 공급 계약을 체결했다. 지난해 말 계약 물량을 포함하면 총 1.5GWh 규모다. 공급 제품은 기존 제품보다...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://www.etoday.co.kr/news/view/2640842",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "박진영 없는 JYP '너무 쉽다'…'지분 15%' 적대적 M&A '먹잇감'",
+      "url": "https://www.news1.kr/finance/general-stock/6333857",
+      "source": "news1.kr",
+      "published_at": "2026-10-28T06:00:00+09:00",
+      "raw_snippet": "한 금융투자업계 관계자는 \"이번 JYP 공개매수 논란은 실제 인수전으로 이어질지 여부와 별개로 국내 상장사의 경영권 방어 취약점을 보여주고 있다\"며 \"기업이 적대적 M&A에 대응할 수 있는 제도 도입도 논의해야 할 때...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "https://n.news.naver.com/mnews/article/421/0009254133?sid=101",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JYP 인수하겠다던 넥스록, 법인 없이 실체도 불분명",
+      "url": "https://www.kmib.co.kr/article/20261027502339",
+      "source": "kmib.co.kr",
+      "published_at": "2026-10-28T00:20:00+09:00",
+      "raw_snippet": "일본 투자그룹을 표방한 이 업체는 한국 금융당국에 공개매수신고서를 제출하지도 않은 상태에서 보도자료로 인수계획을 밝혔다. 자금 조달 능력에도 의문이 제기된다. 공개매수 발표 전후 JYP엔터의 주가가...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "https://n.news.naver.com/mnews/article/005/0001881296?sid=101",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JYP 지분 공개매수에 금감원 '주의'…이상거래 여부 조사 착수",
+      "url": "https://www.mdtoday.co.kr/news/articleView.html?idxno=621304",
+      "source": "mdtoday.co.kr",
+      "published_at": "2026-10-27T23:28:00+09:00",
+      "raw_snippet": "일본계 투자그룹 더넥스록그룹과 SVCV가 JYP엔터테인먼트 지분 25~50% 인수를 목표로 공개매수를... 금융감독원은 이번 공개매수 추진과 관련해 시장 동향을 면밀히 살피고 있다고 밝혔다. 금감원 관계자는 \"굉장히...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "https://www.mdtoday.co.kr/news/articleView.html?idxno=621304",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "금감원, JYP 공개매수 예고 '예의주시'…\"불공정거래 의심 시 조사\"",
+      "url": "https://www.newsian.co.kr/news/articleView.html?idxno=100046",
+      "source": "newsian.co.kr",
+      "published_at": "2026-10-27T20:52:00+09:00",
+      "raw_snippet": "［뉴시안= 조은주 기자］금융감독원이 일본계 투자그룹의 JYP엔터테인먼트 공개매수 추진 보도 이후 주가... 앞서 전날 오후 일부 언론은 일본계 투자그룹이 JYP엔터 지분 인수와 공개매수를 계획하고 있다고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수금융",
+        "naver_link": "https://www.newsian.co.kr/news/articleView.html?idxno=100046",
+        "query_provenance": [
+          "인수금융"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JYP엔터테인먼트 일본계 자본의 인수 시도 예고 받았다, 박진영 경영권...",
+      "url": "https://www.businesspost.co.kr/BP?command=article_view&num=450417",
+      "source": "businesspost.co.kr",
+      "published_at": "2026-10-27T17:00:00+09:00",
+      "raw_snippet": "실제 인수 실적이 명확하게 확인되지 않고 있다. 미국 증권 당국에 제출된 관련 자료에는 투자자 수가 0명으로 기재돼 있다. 더넥스록그룹 홈페이지에 게시된 투자자문 문서에서는 글로벌 사모펀드 운용사 칼라일과...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사모펀드 인수",
+        "naver_link": "https://www.businesspost.co.kr/BP?command=article_view&num=450417",
+        "query_provenance": [
+          "사모펀드 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "\"JYP 지분 50% 인수\" 선언했지만…일본 투자그룹, 수상한 정황 [종합]",
+      "url": "https://www.xportsnews.com/article/2211877",
+      "source": "xportsnews.com",
+      "published_at": "2026-10-27T14:22:00+09:00",
+      "raw_snippet": "일본계 투자그룹이 JYP엔터테인먼트의 지분을 인수하겠다고 나서 이목이 쏠렸다. 지난 26일 일본계... 자체 공개한 공식 투자자문 설명서에는 글로벌 사모펀드 칼라일의 약칭을 그대로 베껴 쓰는 등 허술한 면을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사모펀드 인수",
+        "naver_link": "https://m.entertain.naver.com/article/311/0002073028",
+        "query_provenance": [
+          "사모펀드 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "日 투자사, JYP 지분 최대 50% 인수 추진…주가 8%↑",
+      "url": "https://www.mk.co.kr/article/12186883",
+      "source": "mk.co.kr",
+      "published_at": "2026-10-27T13:37:00+09:00",
+      "raw_snippet": "인수를 추진하는 두 회사는 실체가 불명확하다는 지적도 받았다. 넥스록이 홈페이지에 게재한 투자자문 문서에서는 글로벌 사모펀드 운용사 칼라일 자료와 동일한 문구가 발견됐다. 칼라일이 사용하는 약칭...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사모펀드 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/024/0000109202?sid=101",
+        "query_provenance": [
+          "사모펀드 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JYP·SM·YG까지 노린다더니...실체 추적하자 수상한 흔적들 [자막뉴스]",
+      "url": "https://www.ytn.co.kr/_ln/0134_202610271239243058",
+      "source": "ytn.co.kr",
+      "published_at": "2026-10-27T12:39:00+09:00",
+      "raw_snippet": "정작 JYP는 인수 관련 제안을 받은 바 없다고 선을 그었고, 취재진이 확인한 결과 두 회사의 실체는 불분명한... 자체 공개한 공식 투자자문 설명서에는 글로벌 사모펀드 칼라일의 약칭을 그대로 베껴 쓰기도 했습니다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사모펀드 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/052/0002424401?sid=103",
+        "query_provenance": [
+          "사모펀드 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "수상한 JYP '인수 시도'...앞서 \"SM·YG도 인수후보\"",
+      "url": "https://www.ytn.co.kr/_ln/0106_202610271227118197",
+      "source": "ytn.co.kr",
+      "published_at": "2026-10-27T12:27:00+09:00",
+      "raw_snippet": "어제(26일) 일본계 자본이 JYP엔터테인먼트 지분을 대량 인수하겠다고 공언하면서 주가가 순식간에... 자체 공개한 공식 투자자문 설명서에는 글로벌 사모펀드 칼라일의 약칭을 그대로 베껴 쓰기도 했습니다. 주간사와...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사모펀드 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/052/0002424271?sid=103",
+        "query_provenance": [
+          "사모펀드 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JYP 산다는 넥스록…자금·법인·이력 곳곳에 '물음표'",
+      "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4441227",
+      "source": "news.einfomax.co.kr",
+      "published_at": "2026-10-27T08:52:00+09:00",
+      "raw_snippet": "만한 인수합병(M&A) 실적 등 핵심 정보가 공개 자료를 통해 명확히 확인되지 않고 있어서다. 또한 넥스록이 홈페이지에 게재한 투자자문 문서에서는 글로벌 사모펀드 운용사 칼라일의 자료와 동일 문구가 발견됐고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사모펀드 인수",
+        "naver_link": "https://news.einfomax.co.kr/news/articleView.html?idxno=4441227",
+        "query_provenance": [
+          "사모펀드 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JYP 인수하겠다는데 연매출 66억…수상한 공개매수 발표 [시그널]",
+      "url": "https://www.sedaily.com/article/20106722?ref=naver",
+      "source": "sedaily.com",
+      "published_at": "2026-10-27T17:22:00+09:00",
+      "raw_snippet": "미국 증권당국에 제출한 자금조달 신고서에서는 대규모 투자 유치를 밝히면서도 투자자 수를 ‘0명’으로 표기했다. 수천억 원 규모의 인수 계획을 뒷받침할 재원이 확인되지 않은 가운데 일방적 발표만으로 주가가...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "투자유치 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/011/0004675698?sid=101",
+        "query_provenance": [
+          "투자유치 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "日투자사가 JYP Ent. 인수? 주가는 뛰는데 현실화 가능성은 [엔터코노미...",
+      "url": "https://news.mtn.co.kr/article/2026102716230429420",
+      "source": "news.mtn.co.kr",
+      "published_at": "2026-10-27T17:22:00+09:00",
+      "raw_snippet": "물론 매출만으로 기업의 보유 자산이나 외부 투자 유치 능력까지 판단할 수는 없지만, 수천억원대 인수를 뒷받침할 구체적인 자금 조달 계획은 아직 확인되지 않았다.뿐만 아니라 해당 신고서에는 증권...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "투자유치 인수",
+        "naver_link": "https://news.mtn.co.kr/article/2026102716230429420",
+        "query_provenance": [
+          "투자유치 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[증시키워드] 앤트로픽 훈풍에 삼전·닉스 급등…JYP '日 자본 인수설'에...",
+      "url": "https://www.etoday.co.kr/news/view/2640842",
+      "source": "etoday.co.kr",
+      "published_at": "2026-10-28T07:50:00+09:00",
+      "raw_snippet": "이투데이=김범근 기자 | AI 기업 앤트로픽의 기업공개(IPO) 기대감이 국내 반도체주에 훈풍을 불어넣고 있다. 삼성전자와 SK하이닉스가 동반 급등한 가운데 삼성전기와 SK스퀘어도 강세를 보였다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "IPO 기업공개",
+        "naver_link": "https://www.etoday.co.kr/news/view/2640842",
+        "query_provenance": [
+          "IPO 기업공개"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[Invest]\"JYP 사겠다\"는 수상한 투자자…공개매수 소동에서 드러난 JYP 취...",
+      "url": "https://www.investchosun.com/site/data/html_dir/2026/10/27/2026102780066.html",
+      "source": "investchosun.com",
+      "published_at": "2026-10-27T11:20:00+09:00",
+      "raw_snippet": "수천억원을 들여 JYP엔터테인먼트 경영권을 인수하겠다는 해외 투자그룹이 등장했다. 정작 인수 주체의... JYP 인수 재원을 입증할 수는 없다.넥스록 측과 국내 엔터테인먼트 기업의 접점이 이번이 처음은 아니라는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "국내기업 해외 인수",
+        "naver_link": "https://www.investchosun.com/site/data/html_dir/2026/10/27/2026102780066.html",
+        "query_provenance": [
+          "국내기업 해외 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "日 투자그룹 공개매수설에 JYP Ent. 장 초반 12%대 급등 [엔터주Why]",
+      "url": "https://news.mtn.co.kr/article/2026102709181235599",
+      "source": "news.mtn.co.kr",
+      "published_at": "2026-10-27T09:40:00+09:00",
+      "raw_snippet": "인수 규모 때문이다. 최대 50%의 지분을 확보할 경우 기존 최대주주를 넘어서는 지분을 보유하게 돼 경영권에도 영향을 미칠 수 있다. 글로벌 K팝 시장에서 입지를 구축한 국내 주요 엔터테인먼트 기업에 해외...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "국내기업 해외 인수",
+        "naver_link": "https://news.mtn.co.kr/article/2026102709181235599",
+        "query_provenance": [
+          "국내기업 해외 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "박진영 없는 JYP '너무 쉽다'…'지분 15%' 적대적 M&A '먹잇감'",
+      "url": "https://www.news1.kr/finance/general-stock/6333857",
+      "source": "news1.kr",
+      "published_at": "2026-10-28T06:00:00+09:00",
+      "raw_snippet": "특히 자사주 소각 의무화 등을 담은 개정 상법 시행으로 기존 경영권 방어 수단이 제한되면서 포이즌필(신주인수선택권) 등 대체 방어 장치가 필요하다는 목소리도 커지고 있다. 28일 금융투자업계에 따르면 일본계...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "상법 개정 시행",
+        "naver_link": "https://n.news.naver.com/mnews/article/421/0009254133?sid=101",
+        "query_provenance": [
+          "상법 개정 시행"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "박진영 없는 JYP '너무 쉽다'…'지분 15%' 적대적 M&A '먹잇감'",
+      "url": "https://www.news1.kr/finance/general-stock/6333857",
+      "source": "news1.kr",
+      "published_at": "2026-10-28T06:00:00+09:00",
+      "raw_snippet": "공개매수 주체의 실체가 불분명함에도 최대 주주 지분율이 낮은 기업은 외부 세력의 적대적 인수합병(M&A)에... 금융감독원은 공개매수 진행 여부가 결정될 때까지 지속해서 상황을 모니터링하기로 했다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "합병 결정",
+        "naver_link": "https://n.news.naver.com/mnews/article/421/0009254133?sid=101",
+        "query_provenance": [
+          "합병 결정"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "박진영 없는 JYP '너무 쉽다'…'지분 15%' 적대적 M&A '먹잇감'",
+      "url": "https://www.news1.kr/finance/general-stock/6333857",
+      "source": "news1.kr",
+      "published_at": "2026-10-28T06:00:00+09:00",
+      "raw_snippet": "공개매수 주체의 실체가 불분명함에도 최대 주주 지분율이 낮은 기업은 외부 세력의 적대적 인수합병(M&A)에... 방안을 검토하고 있다고 밝히면서 주가 변동성을 키웠다. 넥스록 측은 아직 금융당국에 공개매수신고서를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "합병 검토",
+        "naver_link": "https://n.news.naver.com/mnews/article/421/0009254133?sid=101",
+        "query_provenance": [
+          "합병 검토"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "신고서도 없이 JYP 공개매수 띄운 日 넥스록… 자금력에도 ‘물음표’",
+      "url": "https://biz.chosun.com/stock/stock_general/2026/10/27/SYIEFF6UONCUHCECMZGLRKEVZY/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "source": "biz.chosun.com",
+      "published_at": "2026-10-27T16:05:00+09:00",
+      "raw_snippet": "공개매수 가격은 기준 주가에 30%의 프리미엄을 더한 수준을 검토 중인 것으로 알려졌다. 기준주가... 몸집이 수십배 큰 기업을 인수합병(M&A)에 나서겠다고 선언한 셈이다. 게다가 더 넥스록은 최근 3주 사이 미국·일본...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "합병 검토",
+        "naver_link": "https://n.news.naver.com/mnews/article/366/0001200646?sid=101",
+        "query_provenance": [
+          "합병 검토"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    }
+  ]
+}
