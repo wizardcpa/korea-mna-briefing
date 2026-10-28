@@ -1406,6 +1406,9 @@ def headline_primary_transaction_target(title: str, snippet: str = "") -> str:
     tender_pair = target_led_tender_parties(title, snippet)
     if tender_pair:
         return tender_pair[1]
+    personal_pair = personal_stake_transaction_parties(title, snippet)
+    if personal_pair:
+        return personal_pair[1]
     response_target = issuer_tender_response_target(title, snippet)
     if response_target:
         return response_target
@@ -1435,8 +1438,13 @@ def headline_primary_transaction_target(title: str, snippet: str = "") -> str:
     )
     for pattern in tender_target_patterns:
         if match := re.search(pattern, title):
-            if pattern == tender_target_patterns[0] and title[:match.start()].rstrip().endswith(("'", '"', "’", "”")):
-                continue
+            if pattern == tender_target_patterns[0]:
+                if title[:match.start()].rstrip().endswith(("'", '"', "’", "”")):
+                    continue
+                if re.match(r"\s*(?:소식|발표)(?:에|로|으로)(?=\s|[,.…])", title[match.end():]):
+                    # 'Target, Bidder 공개매수 소식에 상한가' is a market
+                    # reaction. Its post-comma name is not a target hint.
+                    continue
             if candidate := clean_company_candidate(match["target"]):
                 return candidate
     scoped = headline_primary_transaction_clause(title)
@@ -2620,15 +2628,16 @@ def attach_companies(item: NewsItem) -> None:
             roles = {"seller": [str(unit_evidence["seller"])], "buyer": [str(unit_evidence["buyer"])], "target": [str(unit_evidence["display_asset"])]}
         elif tender_pair:
             roles = {"buyer": [tender_pair[0]], "target": [tender_pair[1]]}
+        elif personal_pair:
+            roles = {"buyer": [personal_pair[0]], "target": [personal_pair[1]]}
         elif process_subject:
             inferred = (_infer_news_transaction_party_roles(primary_title, item.raw_snippet, companies)
                         if re.search(r"공개\s*매수", primary_title) else {})
             # A target hint must not discard an explicit buyer-target pair.
             # Keep the pair only when it independently names this same target.
             roles = inferred if inferred.get("target") == [process_subject] else {"target": [process_subject]}
-        elif personal_pair or qualified_pair:
-            pair = personal_pair or qualified_pair
-            roles = {"buyer": [pair[0]], "target": [pair[1]]}
+        elif qualified_pair:
+            roles = {"buyer": [qualified_pair[0]], "target": [qualified_pair[1]]}
         elif corrected_target:
             roles = {"buyer": [corrected_target[0]], "target": [corrected_target[2]]}
             item.metadata["article_target_correction"] = {
