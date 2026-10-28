@@ -92,7 +92,7 @@
   },
   "historical_comparison_correction": {
     "plan": "config/ledger-corrections/2026-10-28-reviewed-identity-and-claim-baselines.json",
-    "plan_sha256": "f924c227541130570c0cf1a85b2312d33ad23e3ed8d816819a6447d5af48de45",
+    "plan_sha256": "5c78c8989bc27c6954e2c1b51a1c416c59b9cac8f299ec156ab43d3e699d47c3",
     "exact_entry_count": 5,
     "validation_checks": {
       "daewon": true,
@@ -114,7 +114,9 @@
     },
     "comparison_fields_only": true,
     "sent_facts_and_timestamps_preserved": true,
-    "preserved_receipt_and_marker_files": 157
+    "preserved_receipt_and_marker_files": 157,
+    "reviewed_plan_source_sha256": "f924c227541130570c0cf1a85b2312d33ad23e3ed8d816819a6447d5af48de45",
+    "plan_line_ending_normalization": "Git LF normalization only; parsed correction plan unchanged."
   },
   "telegram_payload_checks": {
     "message_count": 1,
