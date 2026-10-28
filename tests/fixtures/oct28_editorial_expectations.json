@@ -55,8 +55,8 @@
       "card_count": 1,
       "same_event_source_urls": ["yna.co.kr/view/AKR20261027038200008", "view.asiae.co.kr/article/2026102709065122174"],
       "required_facts": ["price:2700억원"],
-      "forbidden_facts": ["price:700억원"],
-      "required_transaction_parties": ["안양물류센터"]
+      "title_must_contain": ["안양물류센터"],
+      "forbidden_facts": ["price:700억원", "status:preferred-bidder", "status:shareholder-reaction"]
     },
     {
       "name": "hanwha-past-philly-sale-earnings-impact-is-not-a-current-deal",

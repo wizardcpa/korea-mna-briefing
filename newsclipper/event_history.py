@@ -89,6 +89,7 @@ from newsclipper.taxonomy import (
     is_transaction_enforcement_event,
     tender_offer_claim_context,
     is_completed_acquisition_diligence,
+    is_current_property_acquisition_announcement,
 )
 
 
@@ -727,6 +728,8 @@ def evaluate_event_history(
                     str(value) for previous in previous_entries if previous.get("last_sent")
                     for value in previous.get("observed_facts", [])
                     if str(value).startswith("price:")
+                    and str(value) not in _invalidated_sent_facts_for_entry(event_id, previous)
+                    and str(value) not in previous.get("reviewed_comparison_excluded_facts", [])
                 }
                 if not any(_has_explicit_transaction_price_revision(item.item.title)
                            for item in current_items[event_id]):
@@ -1433,6 +1436,11 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
                 item_status_facts.discard("status:contract")
         if classified.event_type != "ipo":
             item_status_facts.discard("status:ipo-registration-filed")
+        if is_current_property_acquisition_announcement(item.title):
+            # Historical auction steps in the body do not describe the current
+            # named-property acquisition announcement. This does not assert
+            # signing or closing; those still require their own evidence.
+            item_status_facts.discard("status:preferred-bidder")
         has_current_renewed_contract |= "status:contract" in current_supplements
         current_state = _classified_current_state(classified, transaction_evidence_text)
         if has_partial_transaction_completion(item):
@@ -1440,6 +1448,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         if (
             current_state == "ongoing"
             and "우선협상대상자 선정" in classified.tags
+            and not is_current_property_acquisition_announcement(item.title)
             and _preferred_bidder_tag_applies_to_event(
                 event_id,
                 classified,
@@ -3766,7 +3775,7 @@ def _status_facts(text: str, *, source_text: str | None = None) -> set[str]:
             "공개매각준비",
         ],
         "status:regulatory-blocked": ["기업결합불허", "승인불허", "심사기각"],
-        "status:shareholder-reaction": ["주주서한", "주주가치", "행동주의", "이해상충", "대체인수자"],
+        "status:shareholder-reaction": ["주주서한", "주주가치", "행동주의", "대체인수자"],
     }
     facts = {
         fact
