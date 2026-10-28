@@ -1,0 +1,106 @@
+{
+  "provenance": "Independent editorial expectations for the actual 2026-10-28 08:10 KST collection, GitHub run 40599038860. Source URLs, titles, snippets and DART targets reviewed against the archived collection and original briefing, before inspecting the corrected output. Recipient roles and visible counterstatement links additionally require output review.",
+  "forbidden_identity_subjects": ["222명도", "경기혁신센터서", "자본"],
+  "require_complete_delivery_titles": true,
+  "groups": [
+    {
+      "name": "daewon-one-joint-acquisition-event",
+      "title_contains_any": ["대원저축은행"],
+      "match_source_urls": ["srtimes.kr/news/articleView.html?idxno=215953", "100ssd.co.kr/news/articleView.html?idxno=213889"],
+      "card_count": 1,
+      "public_section": "국내 M&A",
+      "same_event_source_urls": ["srtimes.kr/news/articleView.html?idxno=215953", "100ssd.co.kr/news/articleView.html?idxno=213889", "the-today.com/news/articleView.html?idxno=92472"],
+      "required_transaction_parties": ["대원저축은행"]
+    },
+    {
+      "name": "owner-shareholding-survey-is-one-report-not-a-tender-offer",
+      "title_contains_any": ["오너일가", "오너 일가"],
+      "title_contains_all": ["이재용"],
+      "match_source_urls": ["kado.net/news/articleView.html?idxno=2080958", "ebn.co.kr/news/articleView.html?idxno=1729398"],
+      "card_count": 1,
+      "public_section": "지배구조·상속·승계",
+      "story_role": "analysis",
+      "same_event_source_urls": ["kado.net/news/articleView.html?idxno=2080958", "ebn.co.kr/news/articleView.html?idxno=1729398"],
+      "forbidden_transaction_parties": ["222명도", "222명"],
+      "forbidden_related_companies": ["222명도", "222명"],
+      "forbidden_facts": ["stage:confirmed", "status:tender-offer", "status:contract", "status:completed"]
+    },
+    {
+      "name": "nearlabs-is-the-funding-recipient",
+      "title_contains_any": ["니어랩스"],
+      "match_source_urls": ["mt.co.kr/future/2026/10/27/2026102715015953257"],
+      "card_count": 1,
+      "public_section": "스타트업·IPO",
+      "title_must_contain": ["니어랩스"],
+      "required_transaction_parties": ["니어랩스"],
+      "forbidden_transaction_parties": ["맛집", "경기혁신센터서"],
+      "forbidden_related_companies": ["맛집", "경기혁신센터서"]
+    },
+    {
+      "name": "jyp-claim-warning-and-target-denial-share-one-event",
+      "title_contains_any": ["JYP", "jyp", "제이와이피"],
+      "match_source_urls": ["sedaily.com/article/20106722", "topstarnews.net/news/articleView.html?idxno=16259939"],
+      "card_count": 1,
+      "same_event_source_urls": ["sedaily.com/article/20106722", "topstarnews.net/news/articleView.html?idxno=16259939"],
+      "required_facts": ["status:tender-claim-warning", "status:tender-claim-denied"],
+      "forbidden_facts": ["stage:confirmed", "status:tender-offer", "status:contract", "status:completed"],
+      "forbidden_statuses": ["announced", "signed", "completed"],
+      "forbidden_transaction_parties": ["자본"],
+      "forbidden_related_companies": ["자본"]
+    },
+    {
+      "name": "koramco-mixed-korean-number-is-2700-not-700",
+      "title_contains_any": ["코람코라이프인프라리츠"],
+      "match_source_urls": ["yna.co.kr/view/AKR20261027038200008", "view.asiae.co.kr/article/2026102709065122174"],
+      "card_count": 1,
+      "same_event_source_urls": ["yna.co.kr/view/AKR20261027038200008", "view.asiae.co.kr/article/2026102709065122174"],
+      "required_facts": ["price:2700억원"],
+      "forbidden_facts": ["price:700억원"],
+      "required_transaction_parties": ["안양물류센터"]
+    },
+    {
+      "name": "hanwha-past-philly-sale-earnings-impact-is-not-a-current-deal",
+      "match_source_urls": ["newspim.com/news/view/20261027001200", "news.mtn.co.kr/article/2026102717293616866"],
+      "card_count": 0
+    },
+    {
+      "name": "routine-enforcement-case-allocation-is-not-governance-news",
+      "match_source_urls": ["tfmedia.co.kr/news/article.html?no=208416"],
+      "card_count": 0
+    },
+    {
+      "name": "eland-eats-subsidiary-hierarchy-change-is-restructuring",
+      "title_contains_any": ["이랜드이츠"],
+      "match_source_urls": ["thebell.co.kr/free/content/ArticleView.asp?key=202610271118438160105212"],
+      "card_count": 1,
+      "public_section": "기업재편"
+    },
+    {
+      "name": "hybe-acquisition-and-disposal-remain-distinct-filing-events",
+      "match_source_urls": ["rcpNo=20261027800546", "rcpNo=20261027800539"],
+      "card_count": 2,
+      "public_section": "주요 공시",
+      "separate_event_source_urls": ["rcpNo=20261027800546", "rcpNo=20261027800539"]
+    },
+    {
+      "name": "hybe-acquisition-target-is-hybe-americas",
+      "match_source_urls": ["rcpNo=20261027800546"],
+      "card_count": 1,
+      "required_transaction_parties": ["HYBE Americas"],
+      "required_facts": ["filing:share-acquisition"]
+    },
+    {
+      "name": "hybe-disposal-target-is-dunamu",
+      "match_source_urls": ["rcpNo=20261027800539"],
+      "card_count": 1,
+      "required_transaction_parties": ["두나무"],
+      "required_facts": ["filing:share-disposal"]
+    },
+    {
+      "name": "instacart-unverified-foreign-sale-rumour-is-not-domestic-unknown-fallback",
+      "title_contains_any": ["인스타카트"],
+      "match_source_urls": ["zdnet.co.kr/view/?no=20261027092437"],
+      "card_count": 0
+    }
+  ]
+}

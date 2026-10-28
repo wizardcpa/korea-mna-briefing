@@ -64,6 +64,7 @@ from newsclipper.issues import (
     union_merger_event_key,
     enforcement_cluster_key,
     bidder_withdrawal_event_key,
+    verified_typed_event_key,
 )
 from newsclipper.models import Briefing, ClassifiedItem, NewsItem
 from newsclipper.history_context import collect_verified_contexts, merge_verified_contexts
@@ -87,6 +88,7 @@ from newsclipper.taxonomy import (
     is_transaction_enforcement_coverage,
     is_transaction_enforcement_event,
     tender_offer_claim_context,
+    is_completed_acquisition_diligence,
 )
 
 
@@ -713,6 +715,22 @@ def evaluate_event_history(
                 for value in previous.get("reviewed_comparison_facts", [])
                 if str(value).strip()
             )
+            if all(item.item.origin != "dart" for item in current_items[event_id]):
+                # An optional snippet price deliberately omitted from an
+                # already delivered card is not newly reported merely because
+                # another publisher repeats that same snippet. Keep it only
+                # as a comparison baseline; never rewrite delivered facts.
+                # An explicit price revision remains eligible, as do
+                # previously unseen amounts. This applies only to news;
+                # undisplayed structured filing corrections remain eligible.
+                prior_observed_prices = {
+                    str(value) for previous in previous_entries if previous.get("last_sent")
+                    for value in previous.get("observed_facts", [])
+                    if str(value).startswith("price:")
+                }
+                if not any(_has_explicit_transaction_price_revision(item.item.title)
+                           for item in current_items[event_id]):
+                    previous_facts.update(prior_observed_prices.intersection(facts))
             undelivered_structured_facts = {
                 str(value)
                 for previous in previous_entries
@@ -1464,6 +1482,8 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             # fresh preliminary bid. Preserve that lifecycle reset so the
             # monotonic phase guard below does not hide a real new process.
             item_status_facts.add("status:process-restart")
+        if is_completed_acquisition_diligence(item.title):
+            item_status_facts.add("status:due-diligence-completed")
         facts.update(item_status_facts)
         if is_funding_event:
             # The source-aware round extractor checks the current recipient
@@ -1996,6 +2016,7 @@ def _reconcile_current_event_facts(
         "status:preliminary-bid",
         "status:preliminary-bid-closed",
         "status:due-diligence",
+        "status:due-diligence-completed",
     }
     if "status:public-sale-preparation" in reconciled:
         # A switch from bilateral talks to a public sale starts a fresh process
@@ -2225,6 +2246,11 @@ def _history_event_id_with_entity_identity(cluster: IssueCluster) -> str:
     semantic_id = cluster_event_id(cluster)
     if semantic_id.startswith("event:ownership-transfer:"):
         return semantic_id
+    if semantic_id.startswith(("report:", "deal:", "asset-acquisition:", "asset-sale:")):
+        # Rebuild the entire typed key from source evidence. A saved prefix or
+        # canonical metadata alone must never establish a durable history ID.
+        if verified_typed_event_key(cluster) == semantic_id:
+            return "event:" + semantic_id
     if _is_trusted_editorial_event_id(cluster, semantic_id):
         return "event:" + semantic_id
     if _is_trusted_deal_event_id(cluster, semantic_id):
@@ -4474,6 +4500,15 @@ def _material_additions(
             continue
         if fact in ipo_phase_rank and ipo_phase_rank[fact] <= previous_ipo_phase:
             continue
+        if (
+            fact == "status:due-diligence-completed"
+            and previous.intersection({"status:contract", "status:completed"})
+            and not process_restarted
+        ):
+            # Diligence can finish after preferred-bidder selection, so it is
+            # not a lower-ranked bidding phase. A later recap after signing or
+            # closing, however, is not a new milestone without an explicit restart.
+            continue
         if fact in POLICY_PHASE_RANK and POLICY_PHASE_RANK[fact] <= previous_policy_phase:
             continue
         if (
@@ -4791,7 +4826,9 @@ def _is_new_generation(current: set[str], previous: set[str]) -> bool:
         # even though the public section remains the active-rumor stream.
         return False
     active = {
-        "stage:ongoing",
+        # A generic ongoing label can be a syndicated recap after closing.
+        # Require an actual process assertion to create a new generation.
+        "status:process-restart",
         "status:tender-offer",
         "status:preliminary-bid",
         "status:binding-bid",

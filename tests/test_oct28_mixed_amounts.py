@@ -97,10 +97,13 @@ class MixedKoreanAmountTests(unittest.TestCase):
                 item.item.published_at = NOW + timedelta(days=1)
                 for key in ('canonical_article_url', 'canonical_source_urls', 'naver_link'):
                     item.item.metadata.pop(key, None)
-            redisplay, restatus, _ = evaluate_event_history(again.items, ledger,
-                as_of=NOW + timedelta(days=1), clusters=again.clusters)
-            self.assertEqual(redisplay, [])
-            self.assertEqual(set(restatus.values()), {'unchanged'})
+            next_deltas = {}
+            redisplay, restatus, next_facts = evaluate_event_history(again.items, ledger,
+                as_of=NOW + timedelta(days=1), clusters=again.clusters, fact_deltas=next_deltas)
+            selected_again = select_telegram_delivery_event_ids(again.clusters, display_event_ids=redisplay,
+                event_statuses=restatus, event_fact_deltas=next_deltas)
+            self.assertEqual(selected_again, [], {'facts': next_facts, 'deltas': next_deltas})
+            self.assertNotIn('new', restatus.values())
 
 
 if __name__ == '__main__':

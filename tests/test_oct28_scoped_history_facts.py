@@ -55,6 +55,25 @@ class ScopedOctober28HistoryTests(unittest.TestCase):
         self.assertIn('status:tender-offer', _material_additions(facts, {'status:tender-claim-warning'}))
         self.assertEqual(_material_additions({'status:tender-claim-denied'}, {'status:tender-claim-denied'}), set())
 
+    def test_current_diligence_completion_is_not_transaction_closing(self):
+        item = self.classify('[컨콜] 한화시스템 "오스탈USA 실사 완료…인수가격 논의 앞둬"')
+        facts = material_event_facts([item])
+        self.assertIn('status:due-diligence-completed', facts)
+        self.assertNotIn('status:completed', facts)
+        self.assertIn('status:due-diligence-completed', _material_additions(facts, {'status:preferred-bidder'}))
+        self.assertEqual(_material_additions(facts, facts), set())
+        for prior in ('status:contract', 'status:completed'):
+            self.assertNotIn('status:due-diligence-completed', _material_additions(facts, {prior}))
+
+    def test_diligence_completion_requires_a_current_assertion(self):
+        for title in (
+            '한빛, 새봄 실사 완료 예정…인수가격 논의 앞둬',
+            '한빛, 새봄 실사 완료 안돼…인수가격 논의 못해',
+            '한빛, 지난해 새봄 실사 완료…올해 실적 발표',
+        ):
+            with self.subTest(title=title):
+                self.assertNotIn('status:due-diligence-completed', material_event_facts([self.classify(title)]))
+
 
 if __name__ == '__main__':
     unittest.main()
