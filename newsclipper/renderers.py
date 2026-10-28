@@ -4090,6 +4090,8 @@ def _transaction_amount(item: ClassifiedItem) -> str:
         for pattern in patterns:
             matches = re.finditer(pattern, text, flags=re.IGNORECASE)
             for match in matches:
+                if (match.groupdict().get("jo") or match.groupdict().get("eok")) and parse_korean_won_amount(match.group().removesuffix("대")) is None:
+                    continue
                 before = text[max(0, match.start() - 30):match.start()]
                 after = text[match.end():match.end() + 24]
                 if re.search(r"(?:계약(?:보증)?금|중도금|잔금)(?:은|는|으로|인|이)?\s*(?:약\s*)?$", before) or re.match(r"\s*(?:의\s*)?(?:계약(?:보증)?금|중도금|잔금)", after):
@@ -4141,6 +4143,8 @@ def _fund_closing_amount(item: ClassifiedItem) -> str:
         title,
         flags=re.IGNORECASE,
     ):
+        if parse_korean_won_amount(match.group()) is None:
+            continue
         context = title[
             max(0, match.start() - 32) : min(len(title), match.end() + 32)
         ]
