@@ -57,6 +57,15 @@ class October28IdentityRolesTest(unittest.TestCase):
         )]
         self.assertEqual(len(cluster_items(items)), 3)
 
+    def test_auction_bidders_do_not_override_target_sale_process_identity(self):
+        first = self.synthetic('푸른금융·새봄, 다온은행 인수 우선협상대상자 선정',
+            '푸른금융과 새봄 컨소시엄이 함께 인수 협상에 나선다.')
+        second = self.synthetic('다온은행 매각 우선협상자에 푸른금융 선정')
+        self.assertEqual(joint_acquisition_evidence(first.item.title, first.item.raw_snippet), {})
+        self.assertEqual(len(cluster_items([first, second])), 1)
+        self.assertEqual(joint_acquisition_evidence('늘봄, 새봄과 다온은행 인수전 합류',
+            '늘봄은 새봄과 함께 투자자로 참여한다.'), {})
+
     def test_numeric_people_counts_are_not_company_names(self):
         for value in ('222명도', '35명은', '19곳도', '222명', '자본', '일본계자본', '오너일가'):
             with self.subTest(value=value):

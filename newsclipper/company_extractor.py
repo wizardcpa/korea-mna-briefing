@@ -692,6 +692,11 @@ def joint_acquisition_evidence(title: str, snippet: str = "") -> dict[str, objec
     Group representation is evidence local to this target and article. It is
     never a global assertion that a parent and its subsidiary are one company.
     """
+    # Preferred bidders and auction participants are not a new closed buyer
+    # group. Preserve the existing target sale-process identity; promoting
+    # their list to buyers would split it from the seller's process coverage.
+    if re.search(r"우선협상|예비입찰|본입찰|인수전", title):
+        return {}
     if not re.search(r"공동|함께|컨소시엄", f"{title} {snippet}"):
         return {}
     lead = re.sub(r"^\s*(?:\[[^\]]+\]\s*)*[\"'‘“][^\"'’”]{1,60}[\"'’”]\s*", "", title)
