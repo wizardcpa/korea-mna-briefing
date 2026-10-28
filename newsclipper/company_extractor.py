@@ -701,7 +701,9 @@ def portfolio_finance_rebuttal_evidence(title: str, snippet: str = "") -> dict[s
     or funding execution in the headline stays outside this narrow category.
     """
     if re.search(r"계약\s*체결|인수\s*(?:완료|종결|추진)|실사\s*완료|투자\s*유치|"
-                 r"(?:신규|새로|추가)\s*(?:자금|대출|지원|투자)|지원.{0,12}(?:집행|실행|확정)", title):
+                 r"(?:신규|새로|추가)\s*(?:자금|대출|지원|투자)|지원.{0,12}(?:집행|실행|확정)|"
+                 r"공개매수.{0,12}(?:신고서|공고).{0,8}(?:제출|접수|공시)|"
+                 r"(?:조사|수사)\s*착수|고발|제재|판결|기업결합\s*승인", title):
         return {}
     text = f"{title} {snippet}"
     if not re.search(r"반박|해명|설명|주장|밝혔", text) or not re.search(
@@ -730,9 +732,16 @@ def portfolio_finance_rebuttal_evidence(title: str, snippet: str = "") -> dict[s
             claims.append((format(amount.eok, "f"), snippet[max(0, amount.start - 45):amount.end]))
     if len({value for value, _ in claims}) != 1:
         return {}
-    return {"speaker": speaker, "targets": targets,
+    result = {"speaker": speaker, "targets": targets,
             "claim_signature": "past-acquisition-actual-borrowing:" + claims[0][0] + "억원",
             "evidence_text": claims[0][1], "source": "named_headline_and_past_finance_response"}
+    statement_date = re.search(
+        r"(?P<date>(?:20\d{2}년\s*)?(?:\d{1,2}월\s*)?\d{1,2}일)\s*"
+        r"(?:(?:배포한|낸|발표한|공개한)\s*)?(?:입장문|해명자료|설명자료|반박자료)", snippet,
+    )
+    if statement_date:
+        result["statement_date"] = re.sub(r"\s+", "", statement_date["date"])
+    return result
 
 
 def portfolio_prefixed_acquisition_parties(title: str) -> tuple[str, str] | None:
@@ -2117,6 +2126,12 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
     if item.origin != "dart" and statistics:
         return {"companies": [], "provenance": {},
                 "candidates_by_source": {"title": [], "structured": [], "snippet": []}}
+    response = portfolio_finance_rebuttal_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
+    if response:
+        companies = list(dict.fromkeys([response["speaker"], *response["targets"]]))
+        return {"companies": companies,
+                "provenance": {name: ["named_portfolio_finance_response"] for name in companies},
+                "candidates_by_source": {"title": companies, "structured": [], "snippet": []}}
     joint = joint_acquisition_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
     if joint:
         companies = list(dict.fromkeys([*joint["buyers"], joint["target"], *joint["group_representatives"].values()]))
@@ -2495,6 +2510,7 @@ def attach_companies(item: NewsItem) -> None:
         _bind_dart_merger_issuer_spelling(item)
     primary_title = headline_primary_transaction_clause(item.title)
     statistics = ownership_statistics_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
+    portfolio_response = portfolio_finance_rebuttal_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
     joint = joint_acquisition_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
     portfolio_pair = portfolio_prefixed_acquisition_parties(item.title) if item.origin != "dart" else None
     response_target = issuer_tender_response_target(item.title, item.raw_snippet) if item.origin != "dart" else ""
@@ -2503,6 +2519,10 @@ def attach_companies(item: NewsItem) -> None:
         item.metadata["scoped_asset_evidence"] = asset
     if statistics:
         item.metadata["ownership_statistics_evidence"] = statistics
+        item.metadata["transaction_party_roles"] = {}
+        item.metadata.pop("transaction_parties", None)
+    elif portfolio_response:
+        item.metadata["portfolio_finance_rebuttal_evidence"] = portfolio_response
         item.metadata["transaction_party_roles"] = {}
         item.metadata.pop("transaction_parties", None)
     elif joint:
