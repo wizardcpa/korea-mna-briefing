@@ -14,7 +14,7 @@ _ARABIC_NUMBER = r"\d[\d,]*(?:\.\d+)?"
 # the last digits of '2천700억' creates a false 700억 price conflict.
 _AMOUNT_NUMBER = rf"{_ARABIC_NUMBER}(?:\s*[천백십]\s*(?:{_ARABIC_NUMBER})?)*"
 KOREAN_WON_AMOUNT_PATTERN = re.compile(
-    rf"(?<![\d,.천백십조兆억만])(?:"
+    rf"(?<![\d천백십조兆억만])(?<!\d[,.])(?:"
     rf"(?P<jo>{_AMOUNT_NUMBER})\s*(?:조|兆)"
     rf"(?:\s*(?P<jo_eok>{_AMOUNT_NUMBER})\s*억)?"
     rf"|(?P<eok>{_AMOUNT_NUMBER})\s*억"
@@ -106,7 +106,7 @@ def iter_korean_won_amounts(
     if include_small_amounts:
         # Funding facts also accept small seed rounds. Keep that opt-in so a
         # per-share price elsewhere cannot become a corporate purchase price.
-        for match in re.finditer(rf"(?<![\d,.천백십조兆억만])({_AMOUNT_NUMBER})\s*만\s*원", value):
+        for match in re.finditer(rf"(?<![\d천백십조兆억만])(?<!\d[,.])({_AMOUNT_NUMBER})\s*만\s*원", value):
             if _continues_amount(value, match.start()) or any(start <= match.start() < end for start, end in occupied):
                 continue
             try:

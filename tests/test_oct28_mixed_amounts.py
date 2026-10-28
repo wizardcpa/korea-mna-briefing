@@ -50,6 +50,7 @@ class MixedKoreanAmountTests(unittest.TestCase):
             '2천700억 달러', '1조 2천700억 달러', '34억 2000만 달러',
             '2천700억명도 조사', '30억쌍 분석', '2천3천억원',
             '2백3천억원', '2천1700억원', '1조 12000억원',
+            '1.2.3억원',
         ):
             with self.subTest(text=text):
                 self.assertEqual(list(iter_korean_won_amounts(text)), [])
@@ -57,6 +58,9 @@ class MixedKoreanAmountTests(unittest.TestCase):
         self.assertEqual([a.eok for a in iter_korean_won_amounts('토지 200억원, 건물 500억원')],
                          [Decimal(200), Decimal(500)])
         self.assertEqual([a.eok for a in iter_korean_won_amounts('경기 이천 700억원 인수')], [Decimal(700)])
+        for text in ('인수...2조3000억원 규모', '인수,2조3천억원 규모', '거래…2조 3,000억원'):
+            with self.subTest(text=text):
+                self.assertEqual([a.eok for a in iter_korean_won_amounts(text)], [Decimal(23000)])
 
     def test_small_seed_amount_does_not_restart_inside_a_compound(self):
         self.assertEqual([a.eok for a in iter_korean_won_amounts('1천500만원', include_small_amounts=True)], [Decimal('.15')])
