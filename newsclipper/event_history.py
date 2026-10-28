@@ -28,6 +28,7 @@ from newsclipper.company_extractor import (
     headline_primary_transaction_clause,
     headline_primary_transaction_target,
     is_plausible_transaction_entity,
+    joint_acquisition_evidence,
     ownership_statistics_evidence,
     shareholder_engagement_evidence,
 )
@@ -615,6 +616,11 @@ def evaluate_event_history(
             current_time,
             receipt_title_facts=receipt_title_facts,
             receipt_invalidated_facts=receipt_invalidated_facts,
+            current_joint_id_is_verified=(
+                event_id.startswith("event:deal:")
+                and _same_source_bound_joint_target(current_items[event_id])
+                and "event:" + verified_typed_event_key(current_items[event_id]) == event_id
+            ),
         )
         if not previous_entries and not receipt_ipo_facts.get(event_id) and not corrected_receipt_facts.get(event_id):
             status = "new"
@@ -2442,19 +2448,64 @@ def _portfolio_response_sources(cluster: IssueCluster) -> list[dict[str, str]]:
     ]
 
 
+def _same_source_bound_joint_target(items: list[ClassifiedItem]) -> bool:
+    targets: set[str] = set()
+    for item in items:
+        evidence = joint_acquisition_evidence(item.item.title, item.item.raw_snippet)
+        if not evidence or len(evidence.get("buyers", [])) < 2:
+            return False
+        target = canonical_company_name(str(evidence.get("target") or ""))
+        if not target:
+            return False
+        targets.add(target)
+    return bool(items) and len(targets) == 1
+
+
+def _joint_acquisition_sources(cluster: IssueCluster) -> list[dict[str, str]]:
+    """Retain only exact-source joint buyer roles for one named target."""
+    if not _same_source_bound_joint_target(cluster.items):
+        return []
+    key = verified_typed_event_key(cluster)
+    if not key.startswith("deal:") or key != cluster_event_id(cluster):
+        return []
+    return [
+        {"title": item.item.title, "url": item.item.url,
+         "raw_snippet": item.item.raw_snippet,
+         "published_at": item.item.published_at.isoformat()}
+        for item in cluster.items if item.item.published_at
+    ]
+
+
 def _validated_portfolio_response_aliases(
     event_id: str, entry: dict[str, Any], current_time: datetime,
 ) -> set[str]:
+    return _validated_source_member_aliases(event_id, entry, current_time,
+        semantic_prefix="report:portfolio-response:", source_field="portfolio_response_sources")
+
+
+def _validated_joint_acquisition_aliases(
+    event_id: str, entry: dict[str, Any], current_time: datetime,
+) -> set[str]:
+    return _validated_source_member_aliases(event_id, entry, current_time,
+        semantic_prefix="deal:", source_field="joint_acquisition_sources")
+
+
+def _validated_source_member_aliases(
+    event_id: str, entry: dict[str, Any], current_time: datetime,
+    *, semantic_prefix: str, source_field: str,
+) -> set[str]:
     """Rebuild exact source-member scopes before comparing a later repost.
 
-    A brief headline may omit one response subject or use a locally proved
-    short form. Its independently reconstructed report key can match the
-    delivered response only while the complete saved source set still proves
-    that response. Saved canonical metadata or arbitrary alias strings cannot.
+    A response may use a locally proved short subject, or a joint-acquisition
+    source may name the buyer's group instead of the legal buyer. Its own key
+    can match the delivered event only while the entire saved source set still
+    proves that event. Joint deals additionally require one exact named target
+    and explicit joint buyer roles in every source. Saved canonical metadata
+    or arbitrary alias strings cannot establish these links.
     """
-    if not event_id.startswith("event:report:portfolio-response:") or not entry.get("last_sent"):
+    if not event_id.startswith("event:" + semantic_prefix) or not entry.get("last_sent"):
         return set()
-    rows = entry.get("portfolio_response_sources")
+    rows = entry.get(source_field)
     if not isinstance(rows, list) or not rows or len(rows) > 40:
         return set()
     items = []
@@ -2473,10 +2524,12 @@ def _validated_portfolio_response_aliases(
             items.append(ClassifiedItem(source, "", "", "", 0, ""))
     except (ValueError, TypeError):
         return set()
+    if semantic_prefix == "deal:" and not _same_source_bound_joint_target(items):
+        return set()
     if "event:" + verified_typed_event_key(items) != event_id:
         return set()
     return {"event:" + key for item in items
-            if (key := verified_typed_event_key([item])).startswith("report:portfolio-response:")}
+            if (key := verified_typed_event_key([item])).startswith(semantic_prefix)}
 
 
 def _matching_previous_entries(
@@ -2491,6 +2544,7 @@ def _matching_previous_entries(
     *,
     receipt_title_facts: dict[str, set[str]] | None = None,
     receipt_invalidated_facts: dict[str, set[str]] | None = None,
+    current_joint_id_is_verified: bool = False,
 ) -> list[dict[str, Any]]:
     matching_ids: set[str] = set()
     reviewed_owner = _reviewed_history_owner_id(event_id, events, current_time)
@@ -2507,6 +2561,14 @@ def _matching_previous_entries(
         }
         if len(response_owners) == 1:
             matching_ids.update(response_owners)
+    if current_joint_id_is_verified and event_id.startswith("event:deal:"):
+        joint_owners = {
+            previous_id for previous_id, entry in events.items()
+            if isinstance(entry, dict) and _entry_is_recent(entry, current_time)
+            and event_id in _validated_joint_acquisition_aliases(previous_id, entry, current_time)
+        }
+        if len(joint_owners) == 1:
+            matching_ids.update(joint_owners)
     if receipt_title_facts and event_id.startswith("event:funding:"):
         subject, separator, discriminator = event_id.removeprefix("event:funding:").partition(":")
         legacy_id = "event:funding:" + subject
@@ -3031,6 +3093,7 @@ def record_sent_events(
     )
     current_contexts: dict[str, list[dict[str, Any]]] = {}
     current_portfolio_sources: dict[str, list[dict[str, str]]] = {}
+    current_joint_sources: dict[str, list[dict[str, str]]] = {}
     for cluster in observed_clusters:
         context_id = history_event_id(cluster)
         current_contexts.setdefault(context_id, []).extend(
@@ -3038,6 +3101,8 @@ def record_sent_events(
         )
         if context_id.startswith("event:report:portfolio-response:") and (sources := _portfolio_response_sources(cluster)):
             current_portfolio_sources[context_id] = sources
+        if context_id.startswith("event:deal:") and (sources := _joint_acquisition_sources(cluster)):
+            current_joint_sources[context_id] = sources
     event_ids_by_url_hash = _recent_event_ids_by_url_hash(events, current_time)
     event_ids_by_family_key = _recent_event_ids_by_family_key(
         events,
@@ -3114,6 +3179,7 @@ def record_sent_events(
             event_ids_by_family_key,
             current_time,
             receipt_title_facts=receipt_title_facts,
+            current_joint_id_is_verified=event_id in current_joint_sources,
         )
         # A newly corrected parser ID can match a reviewed owner by the exact
         # article URL before anyone has approved that new ID as an alias.
@@ -3265,6 +3331,8 @@ def record_sent_events(
         if was_delivered:
             if sources := current_portfolio_sources.get(event_id):
                 entry["portfolio_response_sources"] = sources
+            if sources := current_joint_sources.get(event_id):
+                entry["joint_acquisition_sources"] = sources
             exclusions = set(entry.get("reviewed_comparison_excluded_facts", []))
             exclusions.difference_update(delivered_event_facts.get(event_id, []))
             if exclusions:

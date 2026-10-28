@@ -7,7 +7,7 @@ import unittest
 
 from newsclipper.classifier import classify_item
 from newsclipper.config import load_queries
-from newsclipper.event_history import evaluate_event_history, history_event_id, material_event_facts, record_sent_events
+from newsclipper.event_history import _validated_joint_acquisition_aliases, evaluate_event_history, history_event_id, material_event_facts, record_sent_events
 from newsclipper.issues import cluster_items
 from newsclipper.models import Briefing, NewsItem
 from newsclipper.renderers import render_telegram, select_telegram_delivery_event_ids
@@ -106,6 +106,12 @@ class TypedHistoryTests(unittest.TestCase):
                     self.assertIn('인수 완료', text)
                     self.assertIn('status:completed', briefing.delivered_event_facts[event_id])
                 record_sent_events(briefing, ledger, recorded_at=NOW)
+                if prefix == 'event:deal:':
+                    saved = json.loads(ledger.read_text(encoding='utf-8'))['events'][event_id]
+                    self.assertEqual(len(saved['joint_acquisition_sources']), 4)
+                    poisoned = deepcopy(saved)
+                    poisoned['joint_acquisition_sources'][0]['title'] = '하늘PE, 별빛저축은행 인수 완료'
+                    self.assertEqual(_validated_joint_acquisition_aliases(event_id, poisoned, NOW+timedelta(days=1)), set())
                 again = deepcopy(items)
                 for index, item in enumerate(again):
                     item.item.url = f'https://new-publisher.example/coverage/{index}'
@@ -124,6 +130,36 @@ class TypedHistoryTests(unittest.TestCase):
                 self.assertEqual(selected, [], {'facts': next_facts, 'deltas': next_deltas})
                 self.assertNotIn('new', restatus.values())
                 if prefix == 'event:deal:':
+                    for single in again:
+                        single_clusters = cluster_items([deepcopy(single)])
+                        single_deltas = {}
+                        single_display, single_status, _ = evaluate_event_history(
+                            [single], ledger, as_of=NOW+timedelta(days=1), clusters=single_clusters,
+                            fact_deltas=single_deltas)
+                        self.assertEqual(select_telegram_delivery_event_ids(single_clusters,
+                            display_event_ids=single_display, event_statuses=single_status,
+                            event_fact_deltas=single_deltas), [], (single.item.title, single_status))
+                    completed = next(item for item in again if '인수 완료' in item.item.title)
+                    for change in ('buyer', 'target', 'restart'):
+                        raw = deepcopy(completed.item)
+                        raw.url = 'https://new-publisher.example/different-' + change
+                        raw.metadata = {}
+                        if change == 'buyer':
+                            raw.title = raw.title.replace('JB금융', '푸른금융')
+                            raw.raw_snippet = raw.raw_snippet.replace('JB금융', '푸른금융')
+                        elif change == 'target':
+                            raw.title = raw.title.replace('대원저축은행', '별빛저축은행')
+                            raw.raw_snippet = raw.raw_snippet.replace('대원저축은행', '별빛저축은행')
+                        else:
+                            raw.title = 'JB금융·핀다, 대원저축은행 공동 인수 재추진…새 협상 개시'
+                            raw.raw_snippet = 'JB금융과 핀다가 대원저축은행 공동 인수를 재추진한다.'
+                        changed_item = classify_item(raw, load_queries())
+                        changed_clusters = cluster_items([changed_item])
+                        change_deltas = {}
+                        change_display, change_status, _ = evaluate_event_history([changed_item], ledger,
+                            as_of=NOW+timedelta(days=1), clusters=changed_clusters, fact_deltas=change_deltas)
+                        self.assertTrue(change_display, (change, change_status, change_deltas))
+                        self.assertNotIn('unchanged', change_status.values(), change)
                     changed = deepcopy(again)
                     for item in changed:
                         item.item.raw_snippet = item.item.raw_snippet.replace('120억', '150억')
