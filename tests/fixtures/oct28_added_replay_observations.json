@@ -1,0 +1,257 @@
+{
+  "provenance": "Original raw observations from saved GitHub run 40599038860. Identical URL/title/snippet duplicates omitted; all distinct observed text retained.",
+  "items": [
+    {
+      "title": "이재용, 올해 주식 5조원 순취득…대기업 오너 일가 1위",
+      "url": "https://www.kado.net/news/articleView.html?idxno=2080958",
+      "source": "kado.net",
+      "published_at": "2026-10-28T07:57:00+09:00",
+      "raw_snippet": "연내 거래가 완료될 예정인 증여·매매 계획과 공개매수 예정 수량도 포함됐다. 거래 단가가 확인되지 않은 경우 변동일 종가를 적용했으며, 예정 거래는 공시된 금액 또는 공시일 종가를 기준으로 산정했다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://n.news.naver.com/mnews/article/654/0000207907?sid=101",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "올해 오너 일가 222명 주식 지분변동…이재용 회장 순취득 4조9524억원 1...",
+      "url": "https://www.khan.co.kr/article/202610280748001",
+      "source": "khan.co.kr",
+      "published_at": "2026-10-28T07:48:00+09:00",
+      "raw_snippet": "조사에는 연내 완료 예정인 증여·매매 계획과 공개매수 예정 수량도 포함됐다. 이 회장은 지난 1월2일 모친인 홍라희 리움미술관 명예관장으로부터 삼성물산 주식 180만8577주를 증여받았다. 당시 종가 기준...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://n.news.naver.com/mnews/article/032/0003478984?sid=101",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "이재용, 오너 일가 주식 순취득 1위…2위 정기선 HD현대 회장",
+      "url": "https://www.slist.kr/news/articleView.html?idxno=776895",
+      "source": "slist.kr",
+      "published_at": "2026-10-28T06:56:00+09:00",
+      "raw_snippet": "조사는 지난 22일까지 각 그룹이 제출한 공시를 기준으로 했으며, 연내 완료 예정인 증여·매매 계획과 공개매수 예정 수량도 반영했다. 거래 단가를 확인할 수 없으면 변동일 종가를 적용했고, 예정 거래는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://www.slist.kr/news/articleView.html?idxno=776895",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "이재용, 올해 주식 순취득 4조9524억원…대기업 오너일가 222명도 지분 변...",
+      "url": "https://www.newsian.co.kr/news/articleView.html?idxno=100060",
+      "source": "newsian.co.kr",
+      "published_at": "2026-10-28T06:56:00+09:00",
+      "raw_snippet": "이번 조사는 단순한 실제 거래뿐 아니라 연내 완료 예정인 증여·매매와 공개매수 예정 수량도 포함했다. 거래 단가가 확인되지 않은 경우 변동일 종가를 적용했으며, 예정 거래는 공시 금액 또는 공시일 종가를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://www.newsian.co.kr/news/articleView.html?idxno=100060",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "대기업 오너일가 222명 지분변동…이재용 회장, 주식 5조원 취득 '1위'",
+      "url": "https://www.ebn.co.kr/news/articleView.html?idxno=1729398",
+      "source": "ebn.co.kr",
+      "published_at": "2026-10-28T06:30:00+09:00",
+      "raw_snippet": "연내 거래가 완료될 예정인 증여·매매 계획과 공개매수 예정 물량도 집계에 반영했다. 거래 가격이 확인되지 않은 경우에는 지분 변동일 종가를, 예정 거래는 공시 금액 또는 공시일 종가를 적용했다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://www.ebn.co.kr/news/articleView.html?idxno=1729398",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "올해 오너일가 222명 주식 지분변동…5조원 취득한 이재용 1위",
+      "url": "https://www.yna.co.kr/view/AKR20261027167300003?input=1195m",
+      "source": "yna.co.kr",
+      "published_at": "2026-10-28T06:00:00+09:00",
+      "raw_snippet": "이번 조사는 지난 22일까지 각 그룹이 제출한 공시를 기준으로 했으며, 연내 거래가 완료될 예정인 증여·매매 계획과 공개매수 예정 수량도 포함했다. 거래 단가가 확인되지 않은 경우에는 변동일 종가를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공개매수",
+        "naver_link": "https://n.news.naver.com/mnews/article/001/0016404731?sid=101",
+        "query_provenance": [
+          "공개매수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "VIG, 에어프레미아 인수 실사 완료…이스타와 한솥밥 먹는다",
+      "url": "https://www.m-i.kr/news/articleView.html?idxno=2011031",
+      "source": "m-i.kr",
+      "published_at": "2026-10-27T17:10:00+09:00",
+      "raw_snippet": "02%)가 보유한 경영권 지분 70.28%다. 업계에서는 인수 가격으로 3000억~4000억원 수준을 추정하고 있으며, 정밀... 동반 매각을 도모하는 구상이다. 2004년 합병 후 지주회사 체제 아래 에어프랑스와 KLM 두 브랜드를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://www.m-i.kr/news/articleView.html?idxno=2011031",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "VIG, 에어프레미아 인수 실사 완료…이스타와 한솥밥 먹는다",
+      "url": "https://www.m-i.kr/news/articleView.html?idxno=2011031",
+      "source": "m-i.kr",
+      "published_at": "2026-10-27T17:10:00+09:00",
+      "raw_snippet": "매일일보 = 정경화 기자 | 이스타항공의 최대주주인 사모펀드(PEF) 운용사 VIG파트너스가 에어프레미아 인수를 위한 3주간의 정밀 실사를 마치고 본격적인 매매 가격 협상에 들어갔다. 27일 업계에 따르면...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사모펀드 인수",
+        "naver_link": "https://www.m-i.kr/news/articleView.html?idxno=2011031",
+        "query_provenance": [
+          "사모펀드 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "이스타항공 보유한 VIG, 에어프레미아도 품는다",
+      "url": "https://www.fnnews.com/news/202610270949534951",
+      "source": "fnnews.com",
+      "published_at": "2026-10-27T09:56:00+09:00",
+      "raw_snippet": "이스타항공의 최대주주인 사모펀드 운용사 VIG파트너스가 에어프레미아 인수를 위한 실사를 마치고 본격적인 가격 협상에 나섰다. 인수가 성사되면 두 항공사의 독립적인 운영 체계를 유지하면서 중·단거리와 장거리...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사모펀드 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/014/0005594920?sid=101",
+        "query_provenance": [
+          "사모펀드 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "VIG, 에어프레미아 인수 실사 완료…이스타와 한솥밥 먹는다",
+      "url": "https://www.m-i.kr/news/articleView.html?idxno=2011031",
+      "source": "m-i.kr",
+      "published_at": "2026-10-27T17:10:00+09:00",
+      "raw_snippet": "매일일보 = 정경화 기자 | 이스타항공의 최대주주인 사모펀드(PEF) 운용사 VIG파트너스가 에어프레미아... 동반 매각을 도모하는 구상이다. 2004년 합병 후 지주회사 체제 아래 에어프랑스와 KLM 두 브랜드를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "PEF 매각",
+        "naver_link": "https://www.m-i.kr/news/articleView.html?idxno=2011031",
+        "query_provenance": [
+          "PEF 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "이재용, 올해 주식 순취득 4조9524억원…대기업 오너일가 222명도 지분 변...",
+      "url": "https://www.newsian.co.kr/news/articleView.html?idxno=100060",
+      "source": "newsian.co.kr",
+      "published_at": "2026-10-28T06:56:00+09:00",
+      "raw_snippet": "대기업 오너일가의 주식 취득에는 증여와 친족 간 지분 거래가 상당 부분 반영됐다. 특히 미성년자 명의로 이뤄진 대규모 주식 취득은 가족 간 지분 이전과 향후 경영권 승계 구조를 살펴볼 때...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "기업 승계 지분 증여",
+        "naver_link": "https://www.newsian.co.kr/news/articleView.html?idxno=100060",
+        "query_provenance": [
+          "기업 승계 지분 증여"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "대기업 오너일가 222명 지분변동…이재용 회장, 주식 5조원 취득 '1위'",
+      "url": "https://www.ebn.co.kr/news/articleView.html?idxno=1729398",
+      "source": "ebn.co.kr",
+      "published_at": "2026-10-28T06:30:00+09:00",
+      "raw_snippet": "주요 대기업 오너일가의 지분 변동에는 가족 간 증여와 장외거래가 상당한 영향을 미친 것으로... 특히 대규모 지분 이전은 향후 그룹 지배구조와 경영권 승계 구도에도 영향을 미칠 수 있다는 점에서 주목된다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "기업 승계 지분 증여",
+        "naver_link": "https://www.ebn.co.kr/news/articleView.html?idxno=1729398",
+        "query_provenance": [
+          "기업 승계 지분 증여"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "VIG, 에어프레미아 인수 실사 완료…이스타와 한솥밥 먹는다",
+      "url": "https://www.m-i.kr/news/articleView.html?idxno=2011031",
+      "source": "m-i.kr",
+      "published_at": "2026-10-27T17:10:00+09:00",
+      "raw_snippet": "에어프레미아 인수를 위한 3주간의 정밀 실사를 마치고 본격적인 매매 가격 협상에 들어갔다. 27일 업계에... 인수 거래 대상은 김정규 타이어뱅크 회장 일가의 개인회사인 AP홀딩스(48.26%)와 타이어뱅크(22.02%)가...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://www.m-i.kr/news/articleView.html?idxno=2011031",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "VIG, 에어프레미아 인수 실사 완료…이스타와 한솥밥 먹는다",
+      "url": "https://www.m-i.kr/news/articleView.html?idxno=2011031",
+      "source": "m-i.kr",
+      "published_at": "2026-10-27T17:10:00+09:00",
+      "raw_snippet": "인수 거래 대상은 김정규 타이어뱅크 회장 일가의 개인회사인 AP홀딩스(48.26%)와 타이어뱅크(22.02%)가 보유한 경영권 지분 70.28%다. 업계에서는 인수 가격으로 3000억~4000억원 수준을 추정하고 있으며, 정밀 실사 결과를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 인수 완료",
+        "naver_link": "https://www.m-i.kr/news/articleView.html?idxno=2011031",
+        "query_provenance": [
+          "경영권 인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    }
+  ]
+}

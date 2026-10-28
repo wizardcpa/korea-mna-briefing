@@ -666,6 +666,9 @@ def ownership_statistics_evidence(title: str, snippet: str = "") -> dict[str, st
         r"^(?:\[[^\]]+\]\s*)*(?P<name>[가-힣]{2,4})\s*[,，]", title,
     ) or re.search(
         r"(?:…|\.{3})\s*(?P<name>[가-힣]{2,4})\s*(?:회장|부회장|대표|사장)", title,
+    ) or re.search(
+        r"(?<![가-힣])(?P<name>[가-힣]{2,4})(?:\s*(?:회장|부회장|대표|사장))?"
+        r"\s*['\"‘’“”]?1\s*위", title,
     )
     if leader:
         evidence["leader"] = leader["name"]
@@ -687,6 +690,28 @@ def ownership_statistics_evidence(title: str, snippet: str = "") -> dict[str, st
         if name:
             evidence["organisation"] = name
     return evidence
+
+
+def portfolio_prefixed_acquisition_parties(title: str) -> tuple[str, str] | None:
+    """Keep an existing holding separate from the next acquisition in a headline.
+
+    Both current parties are explicit after the portfolio description. The
+    short buyer name is used exactly as written, without inferring a global
+    alias to any similarly named fund or legal entity in the snippet.
+    """
+    match = re.match(
+        r"^(?:\[[^\]]+\]\s*)*[가-힣A-Za-z0-9&.+㈜-]{2,40}(?:을|를)?\s+"
+        r"(?:보유한|거느린|품은|인수한)\s+(?P<buyer>[가-힣A-Za-z0-9&.+㈜-]{2,40})\s*[,，]\s*"
+        r"(?P<target>[가-힣A-Za-z0-9&.+㈜-]{2,40}?)(?:도|까지)?\s+"
+        r"(?:품는다|인수(?:\s|$)|사들인다)",
+        title,
+    )
+    if not match:
+        return None
+    buyer, target = (clean_company_candidate(match[role]) for role in ("buyer", "target"))
+    if not buyer or not target or buyer == target:
+        return None
+    return buyer, target
 
 
 def joint_acquisition_evidence(title: str, snippet: str = "") -> dict[str, object]:
@@ -1317,6 +1342,9 @@ def headline_primary_transaction_target(title: str, snippet: str = "") -> str:
     complete that headline only when its explicit sale target is also named
     in the headline; another portfolio company cannot supply the target.
     """
+    portfolio_pair = portfolio_prefixed_acquisition_parties(title)
+    if portfolio_pair:
+        return portfolio_pair[1]
     response_target = issuer_tender_response_target(title, snippet)
     if response_target:
         return response_target
@@ -2053,6 +2081,12 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
                 "provenance": {name: ["explicit_joint_transaction"] for name in companies},
                 "candidates_by_source": {"title": [*joint["buyers"], joint["target"]],
                     "structured": [], "snippet": list(joint["group_representatives"].values())}}
+    portfolio_pair = portfolio_prefixed_acquisition_parties(item.title) if item.origin != "dart" else None
+    if portfolio_pair:
+        companies = list(portfolio_pair)
+        return {"companies": companies,
+                "provenance": {name: ["current_headline_after_portfolio_context"] for name in companies},
+                "candidates_by_source": {"title": companies, "structured": [], "snippet": []}}
     response_target = issuer_tender_response_target(item.title, item.raw_snippet) if item.origin != "dart" else ""
     if response_target:
         return {"companies": [response_target], "provenance": {response_target: ["explicit_issuer_response"]},
@@ -2419,6 +2453,7 @@ def attach_companies(item: NewsItem) -> None:
     primary_title = headline_primary_transaction_clause(item.title)
     statistics = ownership_statistics_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
     joint = joint_acquisition_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
+    portfolio_pair = portfolio_prefixed_acquisition_parties(item.title) if item.origin != "dart" else None
     response_target = issuer_tender_response_target(item.title, item.raw_snippet) if item.origin != "dart" else ""
     asset = scoped_asset_transaction_evidence(primary_title, item.raw_snippet) if item.origin != "dart" else {}
     if asset:
@@ -2430,6 +2465,8 @@ def attach_companies(item: NewsItem) -> None:
     elif joint:
         item.metadata["joint_acquisition_evidence"] = joint
         item.metadata["transaction_party_roles"] = {"buyer": joint["buyers"], "target": [joint["target"]]}
+    elif portfolio_pair:
+        item.metadata["transaction_party_roles"] = {"buyer": [portfolio_pair[0]], "target": [portfolio_pair[1]]}
     elif response_target:
         item.metadata["transaction_party_roles"] = {"target": [response_target]}
         item.metadata["issuer_tender_response_target"] = response_target
