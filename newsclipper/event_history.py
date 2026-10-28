@@ -1276,6 +1276,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     state_observations: list[
         tuple[tuple[datetime, int, str, int], str, bool]
     ] = []
+    completed_reopenings: set[tuple[datetime, int, str, int]] = set()
     regulatory_observations: list[
         tuple[tuple[datetime, int, str, int], str]
     ] = []
@@ -1479,13 +1480,16 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             if current_state in {"completed", "failed"}:
                 item_status_facts.add(f"status:{current_state}")
         if current_state:
+            observation_order = event_item_chronology_key(classified, index)
             state_observations.append(
                 (
-                    event_item_chronology_key(classified, index),
+                    observation_order,
                     current_state,
                     _is_current_process_headline(classified),
                 )
             )
+            if _is_current_process_headline(classified, require_milestone=True):
+                completed_reopenings.add(observation_order)
         if _is_explicit_restart_headline(classified):
             # A restarted sale can legitimately return from binding bid to a
             # fresh preliminary bid. Preserve that lifecycle reset so the
@@ -1614,7 +1618,9 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
 
     if personnel_observations:
         facts.add("status:executive-departure-" + max(personnel_observations, key=lambda value: value[0])[1])
-    latest_state = _latest_material_event_state(state_observations)
+    latest_state = _latest_material_event_state(
+        state_observations, completed_reopenings=completed_reopenings,
+    )
     if not latest_state:
         if any(item.stage == "확정 딜/공시" for item in items):
             latest_state = "confirmed"
@@ -1865,22 +1871,18 @@ def _is_explicit_restart_headline(classified: ClassifiedItem) -> bool:
         future_completion=is_future_transaction_completion(classified.item),
     ):
         return True
-    title = _normalize_material_text(classified.item.title)
-    return any(
-        term in title
-        for term in (
-            "재추진",
-            "다시추진",
-            "재매각",
-            "재입찰",
-            "협상재개",
-            "입찰재개",
-            "새원매자",
-        )
-    )
+    # Keep lexical boundaries: '새빛소재 매각' must not become '재매각'
+    # when whitespace is removed. The scoped restart parser above handles
+    # dense transaction phrases such as '매각재추진' independently.
+    return bool(re.search(
+        r"(?<![가-힣A-Za-z0-9])(?:재\s*추진|다시\s*추진|재\s*매각|재\s*입찰|"
+        r"협상\s*재개|입찰\s*재개|새\s*원매자)", classified.item.title,
+    ))
 
 
-def _is_current_process_headline(classified: ClassifiedItem) -> bool:
+def _is_current_process_headline(
+    classified: ClassifiedItem, *, require_milestone: bool = False,
+) -> bool:
     """Return whether an ongoing headline can supersede an older terminal state.
 
     Publication time alone is not enough: search results can publish a recap
@@ -1938,23 +1940,26 @@ def _is_current_process_headline(classified: ClassifiedItem) -> bool:
         return False
 
     current_process_terms = (
-        "매각추진",
-        "인수추진",
-        "매각착수",
-        "인수검토",
-        "매각검토",
         "우선협상대상자선정",
         "우협선정",
         "본입찰",
         "예비입찰",
         "실사착수",
-        "협상중",
-        "계약기간연장",
-        "계약기한연장",
-        "협상연장",
-        "재협의",
-        "재협상",
     )
+    if not require_milestone:
+        current_process_terms += (
+            "매각추진",
+            "인수추진",
+            "매각착수",
+            "인수검토",
+            "매각검토",
+            "협상중",
+            "계약기간연장",
+            "계약기한연장",
+            "협상연장",
+            "재협의",
+            "재협상",
+        )
     return any(term in title for term in current_process_terms)
 
 
@@ -1962,6 +1967,8 @@ def _latest_material_event_state(
     observations: list[
         tuple[tuple[datetime, int, str, int], str, bool]
     ],
+    *,
+    completed_reopenings: set[tuple[datetime, int, str, int]] | None = None,
 ) -> str:
     if not observations:
         return ""
@@ -1981,6 +1988,10 @@ def _latest_material_event_state(
         if value[1] in {"confirmed", "ongoing", "unconfirmed"}
         and value[2]
         and value[0] > latest_terminal[0]
+        # A late article saying only "인수 추진" can recap the same closing.
+        # Reopening an explicitly completed deal requires an actual milestone
+        # or restart, not publication time plus a generic progress label.
+        and (latest_terminal[1] != "completed" or value[0] in (completed_reopenings or set()))
     ]
     if later_current_processes:
         return max(

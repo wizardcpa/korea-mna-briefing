@@ -7,7 +7,7 @@ import unittest
 
 from newsclipper.classifier import classify_item
 from newsclipper.config import load_queries
-from newsclipper.event_history import evaluate_event_history, history_event_id, record_sent_events
+from newsclipper.event_history import evaluate_event_history, history_event_id, material_event_facts, record_sent_events
 from newsclipper.issues import cluster_items
 from newsclipper.models import Briefing, NewsItem
 from newsclipper.renderers import render_telegram, select_telegram_delivery_event_ids
@@ -17,6 +17,66 @@ NOW = datetime.fromisoformat('2026-10-28T08:10:00+09:00')
 
 
 class TypedHistoryTests(unittest.TestCase):
+    def test_actual_completion_survives_later_progress_and_is_a_material_update(self):
+        rows = json.loads((Path(__file__).parent / 'fixtures/oct28_identity_observations.json').read_text(encoding='utf-8'))['items']
+        fragments = ('idxno=215953', 'idxno=213889', 'idxno=92472', 'A202610270145')
+        items = [classify_item(NewsItem(**{**deepcopy(row), 'published_at': datetime.fromisoformat(row['published_at'])}), load_queries())
+                 for row in rows if any(fragment in row['url'] for fragment in fragments)]
+        clusters = cluster_items(items)
+        event_id = history_event_id(clusters[0])
+        late = next(item for item in items if '100ssd.co.kr' in item.item.url)
+        self.assertIn('완료됐다고 22일 밝혔다', late.item.raw_snippet)
+        prior = classify_item(NewsItem('전북은행·핀다, 대원저축은행 공동 인수 추진',
+            'https://fixture.example/prior-joint-acquisition', 'fixture', NOW-timedelta(days=2),
+            '전북은행과 핀다가 대원저축은행 공동 인수를 협상 중이다.'), load_queries())
+        prior_clusters = cluster_items([prior])
+        self.assertEqual(history_event_id(prior_clusters[0]), event_id)
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = Path(directory)/'events.json'
+            display, statuses, facts = evaluate_event_history([prior], ledger, as_of=NOW-timedelta(days=1), clusters=prior_clusters)
+            briefing = Briefing(NOW-timedelta(days=1), [prior], [], delivery_clusters=prior_clusters,
+                display_event_ids=display, event_statuses=statuses, event_facts=facts)
+            render_telegram(briefing)
+            record_sent_events(briefing, ledger, recorded_at=NOW-timedelta(days=1))
+            delta = {}
+            display, statuses, facts = evaluate_event_history(items, ledger, as_of=NOW, clusters=clusters, fact_deltas=delta)
+            self.assertEqual(statuses[event_id], 'updated')
+            self.assertIn('status:completed', delta[event_id])
+            self.assertIn('status:completed', facts[event_id])
+            self.assertNotIn('stage:ongoing', facts[event_id])
+            self.assertIn(event_id, select_telegram_delivery_event_ids(clusters, display_event_ids=display,
+                event_statuses=statuses, event_fact_deltas=delta))
+            changed = []
+            for item in items:
+                raw = deepcopy(item.item)
+                raw.title = raw.title.replace('대원저축은행', '별빛저축은행')
+                raw.raw_snippet = raw.raw_snippet.replace('대원저축은행', '별빛저축은행')
+                raw.url += '#different-target'
+                raw.metadata = {}
+                changed.append(classify_item(raw, load_queries()))
+            changed_clusters = cluster_items(changed)
+            self.assertNotEqual(history_event_id(changed_clusters[0]), event_id)
+
+    def test_completion_does_not_hide_real_restart_new_bid_or_cancellation(self):
+        def classified(title, age, snippet=''):
+            return classify_item(NewsItem(title, 'https://fixture.example/' + title, 'fixture',
+                NOW-timedelta(hours=age), snippet), load_queries())
+        completed = classified('하늘PE, 새빛소재 인수 완료', 3)
+        for title in ('하늘PE, 새빛소재 인수 추진', '새빛소재 매각 검토', '새빛소재 매각 협상 중'):
+            late = classified(title, 1)
+            for ordered in ([completed, late], [late, completed]):
+                facts = material_event_facts(ordered)
+                self.assertIn('status:completed', facts, title)
+                self.assertNotIn('stage:ongoing', facts, title)
+        for title in ('새빛소재 재매각 추진…새 원매자 물색', '새빛소재 새 매각 본입찰 실시'):
+            facts = material_event_facts([completed, classified(title, 1)])
+            self.assertIn('stage:ongoing', facts, title)
+            self.assertNotIn('status:completed', facts, title)
+        cancelled = classified('하늘PE, 새빛소재 인수 계약 해제 확정', 1)
+        facts = material_event_facts([completed, cancelled])
+        self.assertIn('status:failed', facts)
+        self.assertNotIn('status:completed', facts)
+
     def test_joint_and_survey_cards_survive_a_new_publisher_url_without_resending(self):
         rows = json.loads((Path(__file__).parent / 'fixtures/oct28_identity_observations.json').read_text(encoding='utf-8'))['items']
         for fragments, prefix in (
@@ -30,12 +90,21 @@ class TypedHistoryTests(unittest.TestCase):
                 self.assertEqual(len(clusters), 1)
                 event_id = history_event_id(clusters[0])
                 self.assertTrue(event_id.startswith(prefix), event_id)
+                if prefix == 'event:deal:':
+                    # The later '인수 추진' headline itself reports completion
+                    # in its source snippet; it cannot undo the completed card.
+                    self.assertIn('status:completed', material_event_facts(clusters[0]))
+                    self.assertNotIn('stage:ongoing', material_event_facts(clusters[0]))
                 ledger = Path(directory) / 'events.json'
                 deltas = {}
                 display, statuses, facts = evaluate_event_history(items, ledger, as_of=NOW, clusters=clusters, fact_deltas=deltas)
                 briefing = Briefing(NOW, items, [], delivery_clusters=clusters, display_event_ids=display,
                                     event_statuses=statuses, event_facts=facts, event_fact_deltas=deltas)
-                self.assertTrue(render_telegram(briefing))
+                text = render_telegram(briefing)
+                self.assertTrue(text)
+                if prefix == 'event:deal:':
+                    self.assertIn('인수 완료', text)
+                    self.assertIn('status:completed', briefing.delivered_event_facts[event_id])
                 record_sent_events(briefing, ledger, recorded_at=NOW)
                 again = deepcopy(items)
                 for index, item in enumerate(again):
