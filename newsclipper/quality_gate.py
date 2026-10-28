@@ -11,7 +11,7 @@ from newsclipper.company_extractor import (
 )
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 from typing import Any, Iterable
 from urllib.parse import parse_qs, urlsplit
 
@@ -281,6 +281,10 @@ def run_pre_send_quality_gate(
             comparison_facts[event_id] = {
                 fact for fact in facts if not fact.startswith("price:")
             }
+        elif card_evidence.get("transaction_amount_review", {}).get("resolved_rounding"):
+            comparison_facts[event_id] = {
+                fact for fact in facts if not fact.startswith("price:")
+            } | set(card_evidence["transaction_amount_review"]["normalized_price_facts"])
 
     duplicate_groups: list[dict[str, Any]] = []
     grouped: dict[str, list[str]] = {}
@@ -611,9 +615,13 @@ def _cluster_reason_codes(
         price_facts,
         clusters=[cluster],
     ) and not _has_explicit_price_change([cluster]):
-        amount_review = _transaction_amount_role_review(cluster, price_facts)
+        amount_review = (_coarse_headline_total_role_review(cluster, price_facts)
+                         or _transaction_amount_role_review(cluster, price_facts))
         evidence["transaction_amount_review"] = amount_review
-        if amount_review["suppress_amount"]:
+        if amount_review.get("resolved_rounding"):
+            for item in cluster.items:
+                item.item.metadata["_publication_primary_url"] = amount_review["selected_precise_url"]
+        elif amount_review["suppress_amount"]:
             for item in cluster.items:
                 item.item.metadata["_publication_amount"] = "omit"
                 if amount_review.get("selected_amount_free_url"):
@@ -1896,6 +1904,142 @@ def _tender_target_scale_amount_review(
         "representative_amount_free": True, "representative_process_evidence": True,
         "distinct_transaction_total_count": 1,
     }
+
+
+def _coarse_headline_total_role_review(cluster: IssueCluster, price_facts: list[str]) -> dict[str, Any] | None:
+    values = {fact: parse_korean_won_amount(fact.removeprefix("price:")) for fact in price_facts}
+    if any(value is None for value in values.values()):
+        return None
+    for filing in cluster.items:
+        metadata = filing.item.metadata
+        if filing.item.origin != "dart" or "타법인주식및출자증권취득결정" not in filing.item.title:
+            continue
+        fields = metadata.get("transaction_material_fields") or {}
+        roles = metadata.get("transaction_party_roles") or {}
+        if not isinstance(fields, dict) or not isinstance(roles, dict):
+            continue
+        targets = roles.get("target") or [fields.get("target")]
+        targets = [targets] if isinstance(targets, str) else targets
+        if not isinstance(targets, list) or len(targets) != 1 or not targets[0]:
+            continue
+        buyer = canonical_company_name(re.split(r"\s+[-–—]\s+", filing.item.title, maxsplit=1)[0])
+        target = canonical_company_name(str(targets[0]))
+        for total in set(values.values()):
+            evidence = _corroborated_coarse_headline_totals(
+                cluster, buyer=buyer, target=target, total=total, precision=Decimal(1),
+            )
+            if not evidence or set(values.values()) - {total, *(Decimal(row["coarse_amount_eok"]) for row in evidence)}:
+                continue
+            candidates = []
+            for item in cluster.items:
+                if (item.item.origin == "dart" or not item.item.published_at or not filing.item.published_at
+                        or abs((item.item.published_at.date() - filing.item.published_at.date()).days) > 3
+                        or not {buyer, target}.issubset(explicit_transaction_company_keys(item))
+                        or not any(amount.eok == total for amount in iter_korean_won_amounts(item.item.title))):
+                    continue
+                clock = _dual_clock_evidence(item.item.url, item.item.published_at)
+                if clock and (int(clock["gap_days"]) > _STALE_CLOCK_HARD_LIMIT_DAYS
+                              or (_is_thebell_url(item.item.url) and int(clock["gap_days"]) > _STALE_REPUBLICATION_LIMIT_DAYS)):
+                    continue
+                candidates.append(item)
+            if not candidates:
+                continue
+            primary = max(candidates, key=lambda item: (item.score, item.item.url))
+            return {"suppress_amount": False, "resolved_rounding": True,
+                    "review_kind": "officially_corroborated_coarse_headline_total",
+                    "selected_precise_url": primary.item.url,
+                    "normalized_price_facts": [fact for fact, value in values.items() if value == total],
+                    "coarse_headline_normalizations": evidence}
+    return None
+
+
+def _corroborated_coarse_headline_totals(
+    cluster: IssueCluster, *, buyer: str, target: str, total: Decimal, precision: Decimal,
+) -> list[dict[str, str]]:
+    """Explain coarse headline rounding with the same article and official total.
+
+    This is source-specific precision evidence, not a wider price tolerance.
+    A precise competing headline/body, missing same-article support, different
+    filing target, correction, or price-change claim prevents the explanation.
+    """
+    if _has_explicit_price_change([cluster]):
+        return []
+    official = []
+    for item in cluster.items:
+        metadata = item.item.metadata
+        if (item.item.origin != "dart" or metadata.get("dart_detail_status") != "ok"
+                or "타법인주식및출자증권취득결정" not in item.item.title):
+            continue
+        issuer = canonical_company_name(re.split(r"\s+[-–—]\s+", item.item.title, maxsplit=1)[0])
+        fields = metadata.get("transaction_material_fields") or {}
+        roles = metadata.get("transaction_party_roles") or {}
+        if not isinstance(fields, dict) or not isinstance(roles, dict):
+            continue
+        targets = roles.get("target") or [fields.get("target")]
+        targets = [targets] if isinstance(targets, str) else targets
+        if (not isinstance(targets, list) or issuer != buyer
+                or {canonical_company_name(str(name)) for name in targets if name} != {target}):
+            continue
+        if metadata.get("dart_is_correction"):
+            return []
+        raw = str(fields.get("transaction_amount") or metadata.get("transaction_value") or "").replace(",", "")
+        if not re.fullmatch(r"\d+(?:\.\d+)?", raw):
+            continue
+        value = Decimal(raw) / Decimal(100_000_000)
+        if value > 0:
+            official.append((item, value))
+    if not official or len({value for _, value in official}) != 1:
+        return []
+    filing, official_total = official[0]
+    if abs(official_total - total) > precision / 2:
+        return []
+
+    def names_pair(text: str) -> bool:
+        tokens = re.findall(r"[가-힣A-Za-z0-9&]+", text)
+        keys = {canonical_company_name(token) for token in tokens}
+        keys.update(canonical_company_name(re.sub(r"(?:은|는|이|가|의|을|를)$", "", token)) for token in tokens)
+        return {buyer, target}.issubset(keys)
+
+    explanations = []
+    for item in cluster.items:
+        if item.item.origin == "dart" or not names_pair(item.item.title):
+            continue
+        if (not item.item.published_at or not filing.item.published_at
+                or abs((item.item.published_at.date() - filing.item.published_at.date()).days) > 3):
+            continue
+        for amount in iter_korean_won_amounts(item.item.title):
+            # '1천억' reports a thousand-eok unit. '1000억원' states a precise
+            # integer-eok amount and deliberately cannot use this exception.
+            if not re.fullmatch(r"\d+\s*천\s*억\s*원?", amount.raw.strip()):
+                continue
+            unit = Decimal(1000)
+            if (official_total / unit).quantize(Decimal(1), rounding=ROUND_HALF_UP) * unit != amount.eok:
+                continue
+            support = []
+            for clause in re.split(r"(?<!\d)[.!?。|](?!\d)", item.item.raw_snippet):
+                if not names_pair(clause) or re.search(r"과거|지난해|작년|당시|이전|앞서|가능성|가정|추정", clause):
+                    continue
+                for detail in iter_korean_won_amounts(clause):
+                    if (detail.eok == total and abs(detail.eok - official_total) <= precision / 2
+                            and re.match(r"\s*(?:에|을|를)?\s*(?:인수|취득)", clause[detail.end:])):
+                        support.append(clause.strip())
+            if not support:
+                continue
+            # Every occurrence of this conflicting value must be the same
+            # coarse headline convention, never a precise competing claim.
+            competing = any(
+                observed.eok == amount.eok and (not in_title or not re.fullmatch(
+                    r"\d+\s*천\s*억\s*원?", observed.raw.strip()))
+                for member in cluster.items if member.item.origin != "dart"
+                for in_title, text in ((True, member.item.title), (False, member.item.raw_snippet))
+                for observed in iter_korean_won_amounts(text)
+            )
+            if not competing:
+                explanations.append({"coarse_amount_eok": str(amount.eok), "precise_amount_eok": str(total),
+                    "official_amount_eok": str(official_total), "headline_unit_eok": str(unit),
+                    "source_url": item.item.url, "official_source_url": filing.item.url,
+                    "same_article_evidence": support[0]})
+    return explanations
 
 
 def _composite_equity_amount_role_review(
