@@ -90,6 +90,9 @@ STOPWORDS = {
     "소규모",
     "전체",
     "지금",
+    "당장",
+    "물색",
+    "가족회사",
     "구체적인",
     "있어",
     "따르면",
@@ -998,6 +1001,18 @@ def explicit_funding_recipient(title: str, snippet: str = "") -> str:
         rf"^\s*[\"'‘“][^\"'’”]{{1,80}}[\"'’”]\s+(?={COMPANY_CORE}\s*[,，])",
         "", title,
     )
+    # The prefix belongs to the round, never to the issuer. A comma-led
+    # recipient is stronger than a later loose 'name 시리즈B' match.
+    pre_series = re.match(
+        rf"^\s*(?:\[[^\]]+\]\s*)*(?P<name>{COMPANY_CORE})\s*[,，]\s*"
+        r"(?:\d[\d,.]*\s*(?:억|만)?\s*원?\s*)?"
+        r"(?:프리\s*시리즈|pre[- ]*series)\s*[a-f]\s*투자\s*유치",
+        recipient_title, flags=re.IGNORECASE,
+    )
+    if pre_series:
+        name = clean_company_candidate(pre_series["name"])
+        if name:
+            return name
     recipient_led = re.match(
         rf"^\s*(?:\[[^\]]+\]\s*)*[\"'‘“]*(?P<name>{COMPANY_CORE})[\"'’”]*\s*[,，]\s*"
         rf"{COMPANY_NAME}(?:으로부터|로부터|에서|서)\s+"
@@ -1995,6 +2010,18 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
         LEADING_BRACKET_RE.sub("", clean_html_text(item.title))
     )
     snippet = clean_html_text(item.raw_snippet)
+    described_recipient = re.match(
+        rf"^\s*[\"'‘“][^\"'’”]{{1,80}}[\"'’”]\s+(?P<name>{COMPANY_CORE})\s*[,，]", title,
+    )
+    if described_recipient and re.search(r"투자\s*유치", title):
+        recipient = explicit_funding_recipient(title, snippet)
+        if recipient and recipient == clean_company_candidate(described_recipient["name"]):
+            investors = explicit_funding_investors(title, snippet)
+            companies = list(dict.fromkeys([recipient, *investors]))
+            return {"companies": companies,
+                    "provenance": {name: ["explicit_funding_party"] for name in companies},
+                    "candidates_by_source": {"title": [name for name in companies if name in title],
+                        "structured": [], "snippet": [name for name in companies if name not in title]}}
     statistics = ownership_statistics_evidence(item.title, item.raw_snippet)
     if item.origin != "dart" and statistics:
         return {"companies": [], "provenance": {},
