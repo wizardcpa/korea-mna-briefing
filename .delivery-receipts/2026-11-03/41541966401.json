@@ -1,0 +1,240 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-11-03:41541966401",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-11-03",
+  "generated_at": "2026-11-02T23:33:35.018524+00:00",
+  "sent_at": "2026-11-02T23:38:14+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "41541966401",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "67564d29f59580360f3bc2e2eb46cb7dd5f9f781",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/41541966401"
+  },
+  "artifact": {
+    "name": "ma-briefing-41541966401",
+    "telegram_path": "2026-11-03/telegram.txt",
+    "briefing_json_path": "2026-11-03/briefing.json"
+  },
+  "source_message": {
+    "sha256": "26a2ffd07f00b989a29c4423ebcaadce7c93d256384dbef90f6f9973ed2c1f2b",
+    "utf8_bytes": 8859,
+    "visible_utf16_length": 2214
+  },
+  "briefing": {
+    "card_count": 39,
+    "event_ids": [
+      "event:ownership-transfer:kisco홀딩스",
+      "event:alias:이지스케이트윈타워|acquisition",
+      "event:ownership-transfer:영풍",
+      "event:ownership-transfer:삼성바이오로직스",
+      "event:ownership-transfer:한국투자금융지주",
+      "event:article:22b03f453a9fb3875819b058",
+      "event:deal:skspe|메카트로|acquisition",
+      "event:alias:위메이드네오펄스매각|acquisition",
+      "event:deal:한진그룹|호반그룹|acquisition",
+      "event:article:70a394fdcef67f7c4dc08862",
+      "event:article:7ffaa9169da5650d8cd8c7d1",
+      "event:ownership-transfer:대선조선",
+      "event:ownership-transfer:아직",
+      "event:deal:기내식|대한항공|acquisition",
+      "event:article:b8a58e9ebcb33591aa162730",
+      "event:article:13f4a7d148d104e7aff57e51",
+      "event:ownership-transfer:가비아",
+      "event:deal:데이터링커|명성a&t|acquisition",
+      "event:deal:교환|마벨|acquisition",
+      "event:deal:우성|우성유통|merger",
+      "event:ownership-transfer:프리드라이프",
+      "event:ownership-transfer:티맵",
+      "event:deal:전략적투자자|키스톤pe|strategic-stake",
+      "event:ownership-transfer:한화시스템",
+      "event:ownership-transfer:창원문화복합타운",
+      "event:deal:그린플러스|아리바이오홀딩스|acquisition",
+      "event:deal:kat|한국카본|merger",
+      "event:deal:메타랩스|메타에스앤씨|merger",
+      "event:article:3c5a1d225b5d0fcd53c859d2",
+      "event:article:24529015f771e3029167f0ec",
+      "event:article:2cf6bf1fd738dbbe76499ab0",
+      "event:funding:프리모테라:round:pre-a",
+      "event:funding:울산콘텐츠기업지원센터",
+      "event:capital-market:슈퍼브ai:ipo",
+      "event:capital-market:오렌지스퀘어:ipo",
+      "event:funding:9월경:round:pre-a",
+      "event:article:eb66e137753b45662f91b553",
+      "event:article:bc904ba39aa334d04d6f4ce8",
+      "event:article:a3684eb60daeab88a3fc324b"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:kisco홀딩스": [
+        "status:tender-offer"
+      ],
+      "event:alias:이지스케이트윈타워|acquisition": [
+        "price:1조원"
+      ],
+      "event:ownership-transfer:영풍": [
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:삼성바이오로직스": [
+        "price:2.7조원"
+      ],
+      "event:ownership-transfer:한국투자금융지주": [
+        "status:observed"
+      ],
+      "event:article:22b03f453a9fb3875819b058": [
+        "status:shareholder-reaction"
+      ],
+      "event:deal:skspe|메카트로|acquisition": [
+        "price:1000억원"
+      ],
+      "event:alias:위메이드네오펄스매각|acquisition": [
+        "control:control_transfer",
+        "status:observed",
+        "status:process-delayed"
+      ],
+      "event:deal:한진그룹|호반그룹|acquisition": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:article:70a394fdcef67f7c4dc08862": [
+        "party:호반그룹"
+      ],
+      "event:article:7ffaa9169da5650d8cd8c7d1": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:대선조선": [
+        "party:동일스틸럭스",
+        "stage:ongoing"
+      ],
+      "event:ownership-transfer:아직": [
+        "stage:ongoing",
+        "status:denied"
+      ],
+      "event:deal:기내식|대한항공|acquisition": [],
+      "event:article:b8a58e9ebcb33591aa162730": [
+        "status:regulatory-review"
+      ],
+      "event:article:13f4a7d148d104e7aff57e51": [
+        "control:control_transfer",
+        "status:regulatory-review"
+      ],
+      "event:ownership-transfer:가비아": [
+        "party:맥쿼리",
+        "status:tender-offer"
+      ],
+      "event:deal:데이터링커|명성a&t|acquisition": [
+        "status:observed"
+      ],
+      "event:deal:교환|마벨|acquisition": [
+        "price:1150억달러"
+      ],
+      "event:deal:우성|우성유통|merger": [
+        "price:40억원",
+        "status:regulatory-approved"
+      ],
+      "event:ownership-transfer:프리드라이프": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:티맵": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:deal:전략적투자자|키스톤pe|strategic-stake": [
+        "price:2300억원"
+      ],
+      "event:ownership-transfer:한화시스템": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:창원문화복합타운": [
+        "status:failed"
+      ],
+      "event:deal:그린플러스|아리바이오홀딩스|acquisition": [
+        "control:control_transfer",
+        "filing:share-transfer-contract",
+        "party:그린플러스",
+        "party:아리바이오홀딩스",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:kat|한국카본|merger": [
+        "filing:deal-completion",
+        "party:립스",
+        "party:한국카본",
+        "party:한국항공기술케이에이티",
+        "stage:confirmed",
+        "status:completed",
+        "status:observed"
+      ],
+      "event:deal:메타랩스|메타에스앤씨|merger": [
+        "filing:deal-completion",
+        "party:메타랩스",
+        "party:메타에스앤씨",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:article:3c5a1d225b5d0fcd53c859d2": [
+        "filing:deal-completion",
+        "party:sjg세종",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:article:24529015f771e3029167f0ec": [
+        "filing:deal-completion",
+        "party:아하",
+        "stage:confirmed",
+        "status:completed",
+        "status:observed"
+      ],
+      "event:article:2cf6bf1fd738dbbe76499ab0": [
+        "status:regulatory-approved"
+      ],
+      "event:funding:프리모테라:round:pre-a": [
+        "round:pre-a"
+      ],
+      "event:funding:울산콘텐츠기업지원센터": [
+        "status:observed"
+      ],
+      "event:capital-market:슈퍼브ai:ipo": [
+        "status:ipo-applied"
+      ],
+      "event:capital-market:오렌지스퀘어:ipo": [
+        "status:ipo-applied"
+      ],
+      "event:funding:9월경:round:pre-a": [
+        "round:pre-a"
+      ],
+      "event:article:eb66e137753b45662f91b553": [
+        "status:observed"
+      ],
+      "event:article:bc904ba39aa334d04d6f4ce8": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:article:a3684eb60daeab88a3fc324b": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 198,
+        "telegram_sent_at": "2026-11-02T23:38:14+00:00",
+        "sha256": "26a2ffd07f00b989a29c4423ebcaadce7c93d256384dbef90f6f9973ed2c1f2b",
+        "utf8_bytes": 8859,
+        "visible_utf16_length": 2214,
+        "text": "M&amp;A 브리핑 · 2026.11.03 08:10 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>KISCO홀딩스, 한국철강 잔여 지분 공개매수…주당 1만 3,000원</b>\n<a href=\"http://www.ferrotimes.com/news/articleView.html?idxno=51268\">원문 열기 ↗</a>\n- 유사 보도 3건 | <a href=\"https://www.bloter.net/news/articleView.html?idxno=677413\">추가 보도</a>\n\n2. <b>돌아온 조갑주號 순항…이지스운용, 광화문 케이트윈타워 1조 인수 [시그널]</b>\n<a href=\"https://www.sedaily.com/article/20109123?ref=naver\">원문 열기 ↗</a>\n\n3. <b>MBK 고려아연 콜옵션의 이면…83만원 공개매수에 영풍 지분은 70만원 기준, 왜?</b>\n<a href=\"https://www.newsworker.co.kr/news/articleView.html?idxno=511849\">원문 열기 ↗</a>\n\n4. <b>삼성바이오, 2.7조 펩타이드 기업 인수 막바지... 지분 97.98% 확보</b>\n<a href=\"https://www.insight.co.kr/news/580295\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://biz.chosun.com/science-chosun/bio/2026/11/02/K3DLOTASMBEKXKVGUH34S4LCEA/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">추가 보도</a>\n\n5. <b>IBK기업은행, 한국금융지주 보유 지분 전량 매각</b>\n<a href=\"https://www.newsis.com/view/NISX20261102_0003851750\">원문 열기 ↗</a>\n- 유사 보도 9건 | <a href=\"https://www.etoday.co.kr/news/view/2643189\">추가 보도</a>\n\n6. <b>가비아서 판 뒤집은 행동주의…'공동전선' 넓어진다[마켓인]</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=05303766645641784&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a>\n\n7. <b>SKS PE, '1000억' 메카트로 인수 마무리</b>\n<a href=\"https://www.newstopkorea.com/news/articleView.html?idxno=48678\">원문 열기 ↗</a>\n\n8. <b>위메이드, 경영권 이전 연말로 연기…신작 출시 ‘불투명’</b>\n- 거래 일정 연기\n<a href=\"https://www.sentv.co.kr/article/view/sentv202611020138\">원문 열기 ↗</a>\n\n9. <b>호반그룹, 한진칼 최대주주 등극…조원태 경영권 시험대</b>\n<a href=\"https://www.cstimes.com/news/articleView.html?idxno=726258\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.livebiz.today/news/articleView.html?idxno=206119\">추가 보도</a>\n\n10. <b>조원태, 한진칼 지분 370억원 추가 매입…호반 추격 속 지분 강화</b>\n- 관련 회사: 호반그룹\n<a href=\"https://www.mydaily.co.kr/page/view/2026110223425251114\">원문 열기 ↗</a>\n- 유사 보도 31건 | <a href=\"https://www.joongang.co.kr/article/25475032\">추가 보도</a>\n\n11. <b>홈플러스, 새 주인 찾기 장기전…11월 운영자금 확보 '고비'</b>\n<a href=\"https://www.news1.kr/industry/distribution/6340249\">원문 열기 ↗</a>\n\n12. <b>동일스틸럭스, 대선조선 지분 처분 11월 13일로 연기…거래 종결 지연</b>\n<a href=\"http://www.ferrotimes.com/news/articleView.html?idxno=51227\">원문 열기 ↗</a>\n\n13. <b>산은, 한진칼 경영권 칼자루 쥐었다...\"아직 매각 계획없다\"</b>\n<a href=\"https://www.fnnews.com/news/202611021511030488\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.sedaily.com/article/20109182?ref=naver\">추가 보도</a>\n\n14. <b>대한항공 기내식 인수 공정위 승인…한앤코 7700억 ‘엑시트’[시그널]</b>\n<a href=\"https://www.sedaily.com/article/20109134?ref=naver\">원문 열기 ↗</a>\n\n15. <b>한진칼 최대주주 오른 호반, 공정위 기업결합 심사</b>\n<a href=\"https://www.dnews.co.kr/uhtml/view.jsp?idxno=202611021536015120232\">원문 열기 ↗</a>\n\n16. <b>한진칼 최대주주 호반그룹으로 바뀌나…기업결합 심사 중</b>\n<a href=\"https://www.sisajournal.com/news/articleView.html?idxno=392559\">원문 열기 ↗</a>\n\n<b>[한국 연계 M&amp;A]</b>\n1. <b>맥쿼리, 가비아 공개매수 재추진…KINX까지 인수 대상 확대</b>\n<a href=\"https://www.epnc.co.kr/news/articleView.html?idxno=409132\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>명성A&amp;T, AI 솔루션 기업 데이터링커 지분 100% 인수 계약</b>\n<a href=\"https://www.donga.com/news/Economy/article/all/20261030/134939142/1\">원문 열기 ↗</a>\n- 유사 보도 3건 | <a href=\"https://www.etnews.com/20261030000238\">추가 보도</a>\n\n2. <b>마벨, 1,150억달러 추정 루멘텀 주식 교환 인수 합의</b>\n<a href=\"https://www.tokenpost.kr/news/ai/431485\">원문 열기 ↗</a>\n\n3. <b>우성, 우성유통 흡수합병 승인…40억 규모 주주환원 추진</b>\n<a href=\"https://www.hankyung.com/article/202611020557O\">원문 열기 ↗</a>\n\n4. <b>웅진, 프리드라이프 지분 49% 매각 추진…몸값 2조 거론</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=677315\">원문 열기 ↗</a>\n\n5. <b>SK스퀘어, 티맵 경영권 매각 추진…AI·반도체 투자 집중</b>\n<a href=\"http://www.dailypop.kr/news/articleView.html?idxno=104013\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://dealsite.co.kr/articles/171823\">추가 보도</a>\n\n6. <b>키스톤PE, 전략적투자자와 실크밸리GC 약 2300억에 인수 [fn마켓워치]</b>\n<a href=\"https://www.fnnews.com/news/202611020922403277\">원문 열기 ↗</a>\n\n7. <b>한화, 美 필리조선소 경영권 방산 계열로…한화시스템 지분 매각</b>\n<a href=\"https://thetracker.co.kr/View.aspx?No=4292666\">원문 열기 ↗</a>\n\n8. <b>창원문화복합타운 매각 불발</b>\n<a href=\"http://www.kookje.co.kr/news2011/asp/newsbody.asp?code=0300&amp;key=20261103.22008008222\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>프리모테라, 프리A 투자유치 완료 [시그널]</b>\n<a href=\"https://www.sedaily.com/article/20109158?ref=naver\">원문 열기 ↗</a>\n\n2. <b>울산콘텐츠기업지원센터, 콘텐츠기업 맞춤형 컨설팅으로 투자유치 연계 강화 - 데일리경제</b>\n<a href=\"https://www.kdpress.co.kr/news/articleView.html?idxno=209673\">원문 열기 ↗</a>\n\n3. <b>슈퍼브AI, 코스닥 시장 상장예비심사 신청</b>\n<a href=\"https://www.junggi.co.kr/news/articleView.html?idxno=38323\">원문 열기 ↗</a>\n\n4. <b>'와우패스' 오렌지스퀘어, 코스닥 상장예비심사 신청</b>\n<a href=\"https://www.junggi.co.kr/news/articleView.html?idxno=38318\">원문 열기 ↗</a>\n\n5. <b>프리모테라, Pre-A 투자유치 성공…혁신신약 개발 가속화</b>\n<a href=\"https://www.newstopkorea.com/news/articleView.html?idxno=48675\">원문 열기 ↗</a>\n\n6. <b>시리즈벤처스 ‘넥서스’서 주목받은 스타트업...동남권 미래 산업 그린다</b>\n<a href=\"https://www.news2day.co.kr/article/20261102500201\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>그린플러스 최대주주 변경 계약, 양도 물량 170만주로 조정</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=399680\">원문 열기 ↗</a>\n\n2. <b>이렘, 두 달 만에 또 임시주총…지배구조 재편 속도</b>\n<a href=\"http://www.snmnews.com/news/articleView.html?idxno=576791\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>그린플러스 - [기재정정]최대주주변경을수반하는주식양수도계약체결</b>\n- 관련 회사: 아리바이오홀딩스\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261102900855\">원문 열기 ↗</a>\n\n2. <b>한국카본 - 합병등종료보고서(합병)</b>\n- 거래 종결 | 관련 회사: 립스, 한국항공기술케이에이티\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261102000095\">원문 열기 ↗</a>\n- 관련 공시 3건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261102000096\">공시: 합병 종료보고</a> · <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261102000097\">공시: 합병 종료보고</a> · <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261102000098\">공시: 합병 종료보고</a>\n\n3. <b>메타랩스 - 합병등종료보고서(합병)</b>\n- 거래 종결 | 관련 회사: 메타에스앤씨\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261102000207\">원문 열기 ↗</a>\n\n4. <b>SJG세종 - 합병등종료보고서(합병)</b>\n- 거래 종결\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261102000203\">원문 열기 ↗</a>\n\n5. <b>아하 - 합병등종료보고서(합병)</b>\n- 거래 종결\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261102000048\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261102000070\">공시: 합병 종료보고</a>\n\n6. <b>솔브레인홀딩스 - 기타경영사항(자율공시) (소규모합병 승인 이사회 결의(주주총회 갈음) 결과보고)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261102900507\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
