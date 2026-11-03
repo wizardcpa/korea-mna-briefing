@@ -1,0 +1,211 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-11-04:41735635665",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-11-04",
+  "generated_at": "2026-11-03T23:33:46.160819+00:00",
+  "sent_at": "2026-11-03T23:37:31+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "41735635665",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "318c90f4ff93ac00ec6500010f08e68e690a277a",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/41735635665"
+  },
+  "artifact": {
+    "name": "ma-briefing-41735635665",
+    "telegram_path": "2026-11-04/telegram.txt",
+    "briefing_json_path": "2026-11-04/briefing.json"
+  },
+  "source_message": {
+    "sha256": "0339752c88f36147199abacc7ad26e2cb462058ebeb5a87c88fe3bdbbb970174",
+    "utf8_bytes": 7177,
+    "visible_utf16_length": 1903
+  },
+  "briefing": {
+    "card_count": 34,
+    "event_ids": [
+      "event:deal:삼성생명|에스원|acquisition",
+      "event:alias:이지스케이트윈타워|acquisition",
+      "event:article:62b941a2dae86f27d160a578",
+      "event:ownership-transfer:티맵",
+      "event:ownership-transfer:베바스토위해배터리시스템사업부",
+      "event:ownership-transfer:1년내",
+      "event:ownership-transfer:휘닉스중앙",
+      "event:ownership-transfer:회생법원에",
+      "event:ownership-transfer:공개경쟁입찰로",
+      "event:ownership-transfer:본격",
+      "event:ownership-transfer:전주점",
+      "event:ownership-transfer:전주점도",
+      "event:ownership-transfer:산업은행",
+      "event:article:6cee5d0861d7af597a1fbde3",
+      "event:article:49875f683d916452d93882e4",
+      "event:deal:aio|넷앱|acquisition",
+      "event:ownership-transfer:루멘텀",
+      "event:alias:테일러메이드매각|acquisition",
+      "event:ownership-transfer:리더스디벨럽먼트",
+      "event:ownership-transfer:인수보다",
+      "event:deal:정안철강|풍전비철|acquisition",
+      "event:deal:스모트로닉|오트로닉|acquisition",
+      "event:deal:비트맥스|한국첨단소재|acquisition",
+      "event:article:b55f7d115936abed8a61d3b4",
+      "event:article:243ee9a034b9d72bc9e07fb4",
+      "event:deal:네이버|엔비디아|strategic-stake",
+      "event:deal:ga|삼성생명|strategic-stake",
+      "event:funding:무빈:round:series-a",
+      "event:funding:위고페어:round:pre-a",
+      "event:funding:퍼스트바이오:amount:krw:100억",
+      "event:funding:프리:round:pre-a",
+      "event:funding:티디에스이노베이션:round:pre-a",
+      "event:funding:프리뉴:amount:krw:166억",
+      "event:article:b314b88e7f5ca0cf821fe664"
+    ],
+    "delivered_event_facts": {
+      "event:deal:삼성생명|에스원|acquisition": [
+        "party:삼성생명",
+        "status:tender-offer"
+      ],
+      "event:alias:이지스케이트윈타워|acquisition": [
+        "price:1.05조원"
+      ],
+      "event:article:62b941a2dae86f27d160a578": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:티맵": [
+        "price:4000억원",
+        "status:observed"
+      ],
+      "event:ownership-transfer:베바스토위해배터리시스템사업부": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:1년내": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:휘닉스중앙": [
+        "stage:ongoing",
+        "status:binding-bid"
+      ],
+      "event:ownership-transfer:회생법원에": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:공개경쟁입찰로": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:본격": [
+        "status:observed",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:전주점": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:전주점도": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:산업은행": [
+        "status:observed"
+      ],
+      "event:article:6cee5d0861d7af597a1fbde3": [
+        "status:observed"
+      ],
+      "event:article:49875f683d916452d93882e4": [
+        "status:observed"
+      ],
+      "event:deal:aio|넷앱|acquisition": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:ownership-transfer:루멘텀": [
+        "price:1150억달러"
+      ],
+      "event:alias:테일러메이드매각|acquisition": [
+        "price:4조원"
+      ],
+      "event:ownership-transfer:리더스디벨럽먼트": [
+        "party:뉴레이크"
+      ],
+      "event:ownership-transfer:인수보다": [
+        "status:observed"
+      ],
+      "event:deal:정안철강|풍전비철|acquisition": [
+        "status:observed"
+      ],
+      "event:deal:스모트로닉|오트로닉|acquisition": [
+        "control:control_transfer",
+        "filing:share-transfer-contract",
+        "party:스모트로닉",
+        "party:오트로닉",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:비트맥스|한국첨단소재|acquisition": [
+        "filing:share-acquisition",
+        "party:비트맥스",
+        "party:한국첨단소재"
+      ],
+      "event:article:b55f7d115936abed8a61d3b4": [
+        "filing:share-acquisition",
+        "party:비트맥스"
+      ],
+      "event:article:243ee9a034b9d72bc9e07fb4": [
+        "filing:share-disposal",
+        "party:한국첨단소재"
+      ],
+      "event:deal:네이버|엔비디아|strategic-stake": [
+        "price:1.3조원"
+      ],
+      "event:deal:ga|삼성생명|strategic-stake": [
+        "status:observed"
+      ],
+      "event:funding:무빈:round:series-a": [
+        "round:series-a",
+        "status:observed"
+      ],
+      "event:funding:위고페어:round:pre-a": [
+        "amount:krw:10억",
+        "party:알바트로스",
+        "party:알바트로스인베스트먼트",
+        "round:pre-a",
+        "round:series-a"
+      ],
+      "event:funding:퍼스트바이오:amount:krw:100억": [
+        "amount:krw:100억"
+      ],
+      "event:funding:프리:round:pre-a": [
+        "amount:krw:10억",
+        "round:series-a"
+      ],
+      "event:funding:티디에스이노베이션:round:pre-a": [
+        "amount:krw:63억",
+        "round:pre-a"
+      ],
+      "event:funding:프리뉴:amount:krw:166억": [
+        "amount:krw:166억"
+      ],
+      "event:article:b314b88e7f5ca0cf821fe664": [
+        "policy-status:confirmed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 199,
+        "telegram_sent_at": "2026-11-03T23:37:31+00:00",
+        "sha256": "0339752c88f36147199abacc7ad26e2cb462058ebeb5a87c88fe3bdbbb970174",
+        "utf8_bytes": 7177,
+        "visible_utf16_length": 1903,
+        "text": "M&amp;A 브리핑 · 2026.11.04 08:10 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>삼성생명, 에스원 지분 공개매수 참여…\"금산법 리스크 해소\"</b>\n<a href=\"https://www.investchosun.com/site/data/html_dir/2026/11/03/2026110380188.html\">원문 열기 ↗</a>\n- 유사 보도 3건 | <a href=\"http://www.press9.kr/news/articleView.html?idxno=85522\">추가 보도</a>\n\n2. <b>이지스자산운용, 광화문 케이트윈타워 1조500억원에 인수</b>\n<a href=\"http://www.press9.kr/news/articleView.html?idxno=85489\">원문 열기 ↗</a>\n\n3. <b>M&amp;A를 하면 한국 바이오헬스 산업은 강해지는가</b>\n<a href=\"https://www.hitnews.co.kr/news/articleView.html?idxno=80351\">원문 열기 ↗</a>\n\n4. <b>티맵 매각 추진에 KB 투자 회수 변수…기업가치 조정 주목</b>\n<a href=\"http://www.ftoday.co.kr/news/articleView.html?idxno=368822\">원문 열기 ↗</a>\n- 중요 후속: <a href=\"https://biz.heraldcorp.com/article/10924453?ref=naver\">“4000억이나 베팅했는데” 티맵 매각 추진에 사모펀드도 복잡한 투자금 회수 셈법</a>\n\n5. <b>베바스토, 배터리 부문 매각 추진…현대차·기아 공급망 변수</b>\n<a href=\"https://www.g-enews.com/view.php?ud=2026110309031053392bd56fbc3c_1\">원문 열기 ↗</a>\n\n6. <b>韓 기업 CEO 절반이상 \"1년내 M&amp;A나 사업 매각 추진\"</b>\n<a href=\"https://www.hankyung.com/article/202611032542r\">원문 열기 ↗</a>\n\n7. <b>휘닉스중앙 이르면 16일 본입찰</b>\n<a href=\"https://www.mk.co.kr/article/12194986\">원문 열기 ↗</a>\n\n8. <b>JTBC, 매각 절차 속도…회생법원에 매각공고안 허가 신청</b>\n<a href=\"http://www.yonhapnewstv.co.kr/news/AKR20261103115030FE8\">원문 열기 ↗</a>\n\n9. <b>JTBC, 공개경쟁입찰로 매각…이르면 내주 초 매각공고</b>\n<a href=\"https://www.mk.co.kr/article/12194543\">원문 열기 ↗</a>\n\n10. <b>JTBC 본격 매각 절차 돌입…9일 매각공고 게시</b>\n- 우선협상대상자 선정\n<a href=\"https://www.ddaily.co.kr/page/view/2026110318234868560\">원문 열기 ↗</a>\n\n11. <b>롯데百 전주점 매물로…\"신규 점포 이전 추진\"</b>\n<a href=\"https://www.fnnews.com/news/202611031818424495\">원문 열기 ↗</a>\n\n12. <b>롯데백화점 전주점도 매물로</b>\n<a href=\"https://www.hankyung.com/article/2026110335531\">원문 열기 ↗</a>\n\n13. <b>한진칼 분쟁 '캐스팅보트' 쥔 산업은행…지분 매각·이사 추천권 변수</b>\n<a href=\"https://www.news1.kr/finance/bank/6341957\">원문 열기 ↗</a>\n\n14. <b>한국콜마 손잡은 산은인베스트, 블루엠텍 인수 눈앞</b>\n<a href=\"https://www.newstopkorea.com/news/articleView.html?idxno=48731\">원문 열기 ↗</a>\n\n15. <b>호반 신고에 조원태 370억 맞매입…한진칼 '쌍방 기업결합 신고' 가나</b>\n<a href=\"https://www.newsis.com/view/NISX20261103_0003853100\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>넷앱, PEAK:AIO 인수 완료…AI 스토리지 기술 확보</b>\n<a href=\"https://byline.network/?p=9004111222625919\">원문 열기 ↗</a>\n\n2. <b>마벨, 루멘텀 1150억달러 인수…삼성전자·SK하이닉스 AI 시장에도 변수</b>\n<a href=\"https://sateconomy.co.kr/news/view/1065584504813732\">원문 열기 ↗</a>\n- 유사 보도 8건 | <a href=\"https://news.mtn.co.kr/article/2026110308011210643\">추가 보도</a>\n\n3. <b>테일러메이드 '4조 매각' 다시 속도…센트로이드, 이달 계약 추진</b>\n<a href=\"https://www.ebn.co.kr/news/articleView.html?idxno=1730308\">원문 열기 ↗</a>\n\n4. <b>뉴레이크, 의료폐기물 처리업체 '리더스디벨럽먼트' 인수 추진</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202611030753271160108673\">원문 열기 ↗</a>\n\n5. <b>韓 CEO, 인수보다 매각에 눈독…카브아웃 검토 8배 급증 [fn마켓워치]</b>\n<a href=\"https://www.fnnews.com/news/202611031453008585\">원문 열기 ↗</a>\n\n6. <b>'비철계 M&amp;A 큰손' 풍전비철, 정안철강 인수 유력 [fn마켓워치]</b>\n<a href=\"https://www.fnnews.com/news/202611030759533388\">원문 열기 ↗</a>\n\n<b>[지분투자]</b>\n1. <b>엔비디아, 네이버 1.3조 투자금 6일 납부…지분율 4.13% 확보 예정</b>\n<a href=\"https://www.newsis.com/view/NISX20261103_0003853537\">원문 열기 ↗</a>\n- 유사 보도 9건 | <a href=\"http://www.kjdaily.com/article.php?aid=1793718099691201276\">추가 보도</a>\n\n2. <b>삼성생명, 대형 GA 지분 투자 '만지작'... 생보업계 '제판분리' 판도 요동칠까 - 중앙이코노미뉴스</b>\n<a href=\"https://www.joongangenews.com/news/articleView.html?idxno=560832\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>무빈 투자 유치…투자 규모 확인 필요</b>\n- 시리즈 A\n<a href=\"https://www.hankookilbo.com/news/article/A2026110317450003111?did=NA\">원문 열기 ↗</a>\n- 유사 보도 13건 | <a href=\"https://www.dt.co.kr/article/12092916?ref=naver\">추가 보도</a>\n\n2. <b>위고페어, 프리 시리즈A 10억원 투자 유치</b>\n- 프리 A | 관련 회사: 알바트로스인베스트먼트, 알바트로스\n<a href=\"https://byline.network/?p=9004111222625857\">원문 열기 ↗</a>\n- 유사 보도 4건 | <a href=\"https://www.tfmedia.co.kr/news/article.html?no=208605\">추가 보도</a>\n\n3. <b>퍼스트바이오, 100억 추가 투자 유치…SK바이오팜 SI 참여</b>\n<a href=\"http://www.docdocdoc.co.kr/news/articleView.html?idxno=3044267\">원문 열기 ↗</a>\n\n4. <b>위고페어, AI 브랜드 보호 기술로 10억 프리 시리즈A 투자 유치</b>\n<a href=\"https://www.aitimes.com/news/articleView.html?idxno=216949\">원문 열기 ↗</a>\n\n5. <b>네이처 실린 반도체 신기술…티디에스이노베이션, 63억 투자유치</b>\n- 프리 A\n<a href=\"https://www.mt.co.kr/future/2026/11/04/2026110310490111691\">원문 열기 ↗</a>\n\n6. <b>[스타트업 투자] 드론 제작·판매·서비스…프리뉴, 166억 투자유치</b>\n<a href=\"https://www.junggi.co.kr/news/articleView.html?idxno=38343\">원문 열기 ↗</a>\n\n<b>[법·제도]</b>\n1. <b>[IPO 제도 개편] 금융위, '자본시장법 시행령 개정안' 국무회의 의결…6개월 이상 장기 보유 기관에 공모주 우선 배정</b>\n<a href=\"https://www.cbci.co.kr/news/articleView.html?idxno=622792\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>스모트로닉 - [기재정정]최대주주변경을수반하는주식양수도계약체결</b>\n- 관련 회사: 오트로닉\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261103900673\">원문 열기 ↗</a>\n\n2. <b>한국첨단소재 - 타법인주식및출자증권취득결정</b>\n- 관련 회사: 비트맥스\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261103900573\">원문 열기 ↗</a>\n\n3. <b>비트맥스 - 주요사항보고서(타법인주식및출자증권양수결정)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261103000332\">원문 열기 ↗</a>\n\n4. <b>한국첨단소재 - 주요사항보고서(타법인주식및출자증권양도결정)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261103000291\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
