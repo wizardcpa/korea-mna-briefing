@@ -1,0 +1,243 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-11-06:42126186001",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-11-06",
+  "generated_at": "2026-11-05T23:33:37.345908+00:00",
+  "sent_at": "2026-11-05T23:37:39+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "42126186001",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "9002b428729171cd34a527777d247106543da35e",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/42126186001"
+  },
+  "artifact": {
+    "name": "ma-briefing-42126186001",
+    "telegram_path": "2026-11-06/telegram.txt",
+    "briefing_json_path": "2026-11-06/briefing.json"
+  },
+  "source_message": {
+    "sha256": "1bbde8aa5ee29a4479bb994a40074d352d2c4f0ec7f54b91bfa73e20310976fe",
+    "utf8_bytes": 9509,
+    "visible_utf16_length": 2403
+  },
+  "briefing": {
+    "card_count": 39,
+    "event_ids": [
+      "event:article:5f5533931bf38823176ec869",
+      "event:deal:sk주식|최태원|acquisition",
+      "event:deal:sk가스|sk어드밴스드|merger",
+      "event:article:1875a62a490a8ddb94a5964c",
+      "event:deal:롯데손보|신한금융|acquisition",
+      "event:deal:김동선|한화m&s|acquisition",
+      "event:deal:동아에스티|디앤티홀딩컴퍼니|acquisition",
+      "event:ownership-transfer:언론보도에따르면전분당사업부",
+      "event:ownership-transfer:코어엔텍",
+      "event:ownership-transfer:버넥트",
+      "event:ownership-transfer:sk에코플랜트",
+      "event:article:8c57b595e6fcbc96f4f1abee",
+      "event:alias:dl그룹카리플렉스|acquisition",
+      "event:ownership-transfer:골프존카운티",
+      "event:deal:아이온큐|엘리시티|acquisition",
+      "event:ownership-transfer:f1팀",
+      "event:ownership-transfer:시큐리티",
+      "event:ownership-transfer:정대선",
+      "event:ownership-transfer:뮤직플랜트",
+      "event:ownership-transfer:화장품사",
+      "event:article:1e6a3f95d56c60eccbb51919",
+      "event:article:c7143b07e5ea1d03ad88b7b7",
+      "event:article:7eee2098676510562f7857ae",
+      "event:article:4644b283bb56188f2d0539a9",
+      "event:ownership-transfer:한국철강",
+      "event:article:b9bae76a7e29dd14f3ccccdb",
+      "event:article:af13e08a27053773ea196529",
+      "event:article:50e1f3ffd5fd393b531d0e2c",
+      "event:funding:에이치에너지:amount:krw:250억",
+      "event:funding:인슈어:round:series-b",
+      "event:funding:에이아:round:series-a",
+      "event:funding:화성특례시",
+      "event:capital-market:그레이스:ipo",
+      "event:funding:하남시:amount:krw:10조",
+      "event:deal:변경|한진칼|acquisition",
+      "event:article:e8184cf5cb45cbc2ff223561",
+      "event:governance-analysis:mbk파트너스:2026-11-05",
+      "event:governance-analysis:카카오:2026-11-05",
+      "event:governance-analysis:코콤:2026-11-05"
+    ],
+    "delivered_event_facts": {
+      "event:article:5f5533931bf38823176ec869": [
+        "status:failed"
+      ],
+      "event:deal:sk주식|최태원|acquisition": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:deal:sk가스|sk어드밴스드|merger": [
+        "filing:deal-completion",
+        "stage:confirmed",
+        "status:completed",
+        "status:observed"
+      ],
+      "event:article:1875a62a490a8ddb94a5964c": [
+        "price:5200억원"
+      ],
+      "event:deal:롯데손보|신한금융|acquisition": [
+        "status:observed"
+      ],
+      "event:deal:김동선|한화m&s|acquisition": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:deal:동아에스티|디앤티홀딩컴퍼니|acquisition": [
+        "filing:share-disposal",
+        "price:399억원",
+        "status:observed"
+      ],
+      "event:ownership-transfer:언론보도에따르면전분당사업부": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:코어엔텍": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:버넥트": [
+        "stage:ongoing",
+        "status:denied"
+      ],
+      "event:ownership-transfer:sk에코플랜트": [
+        "party:sk",
+        "price:1.4462조원",
+        "status:failed",
+        "status:tender-offer"
+      ],
+      "event:article:8c57b595e6fcbc96f4f1abee": [
+        "control:control_transfer",
+        "status:regulatory-review"
+      ],
+      "event:alias:dl그룹카리플렉스|acquisition": [
+        "party:dl그룹",
+        "price:1.8조원",
+        "status:observed",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:골프존카운티": [
+        "party:mbk파트너스",
+        "party:골프존홀딩스",
+        "status:observed",
+        "status:shareholder-reaction"
+      ],
+      "event:deal:아이온큐|엘리시티|acquisition": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:ownership-transfer:f1팀": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:시큐리티": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:정대선": [
+        "price:150억원"
+      ],
+      "event:ownership-transfer:뮤직플랜트": [
+        "party:힐스프링인베"
+      ],
+      "event:ownership-transfer:화장품사": [
+        "status:observed"
+      ],
+      "event:article:1e6a3f95d56c60eccbb51919": [
+        "control:business_transfer",
+        "party:엘에스메탈",
+        "status:observed"
+      ],
+      "event:article:c7143b07e5ea1d03ad88b7b7": [
+        "control:business_transfer",
+        "filing:deal-completion",
+        "party:에스트래픽",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:article:7eee2098676510562f7857ae": [
+        "filing:share-disposal",
+        "party:비엘팜텍"
+      ],
+      "event:article:4644b283bb56188f2d0539a9": [
+        "filing:share-acquisition",
+        "party:서앤파트너스",
+        "status:observed"
+      ],
+      "event:ownership-transfer:한국철강": [
+        "party:한국철강",
+        "status:tender-offer"
+      ],
+      "event:article:b9bae76a7e29dd14f3ccccdb": [
+        "control:business_transfer",
+        "party:엘에스글로벌인코퍼레이티드",
+        "status:observed"
+      ],
+      "event:article:af13e08a27053773ea196529": [
+        "status:observed"
+      ],
+      "event:article:50e1f3ffd5fd393b531d0e2c": [
+        "status:observed"
+      ],
+      "event:funding:에이치에너지:amount:krw:250억": [
+        "funding-target:krw:250억",
+        "status:funding-process"
+      ],
+      "event:funding:인슈어:round:series-b": [
+        "round:series-b"
+      ],
+      "event:funding:에이아:round:series-a": [
+        "round:series-a"
+      ],
+      "event:funding:화성특례시": [
+        "status:observed"
+      ],
+      "event:capital-market:그레이스:ipo": [
+        "status:ipo-applied"
+      ],
+      "event:funding:하남시:amount:krw:10조": [
+        "amount:krw:10조"
+      ],
+      "event:deal:변경|한진칼|acquisition": [
+        "status:observed"
+      ],
+      "event:article:e8184cf5cb45cbc2ff223561": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:governance-analysis:mbk파트너스:2026-11-05": [
+        "status:observed"
+      ],
+      "event:governance-analysis:카카오:2026-11-05": [
+        "status:observed"
+      ],
+      "event:governance-analysis:코콤:2026-11-05": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 200,
+        "telegram_sent_at": "2026-11-05T23:37:39+00:00",
+        "sha256": "1bbde8aa5ee29a4479bb994a40074d352d2c4f0ec7f54b91bfa73e20310976fe",
+        "utf8_bytes": 9509,
+        "visible_utf16_length": 2403,
+        "text": "M&amp;A 브리핑 · 2026.11.06 08:10 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>[한진칼 지분 경쟁] 금호는 차익실현 대우는 인수 철회...호반의 세번째 선택은</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=677807\">원문 열기 ↗</a>\n\n2. <b>최태원, SK주식 9440억원 매각 완료…재산분할금 마련</b>\n<a href=\"https://economist.co.kr/article/view/ecn202611050047\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.kmib.co.kr/article/20261105501845\">추가 보도</a>\n\n3. <b>SK가스, SK어드밴스드와 무증자 합병 완료</b>\n- 거래 종결\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=401056\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000217\">공시: 합병 종료보고</a>\n\n4. <b>다우-CJ컨소시엄, 중앙일보 5천200억 인수 계약</b>\n<a href=\"https://imnews.imbc.com/replay/2026/nw930/article/6863343_36996.html\">원문 열기 ↗</a>\n- 유사 보도 6건 | <a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=623179\">추가 보도</a>\n\n5. <b>[롯데손해보험 인사 전망] 신한 인수계약 후 첫 연말… 통제책임자 3명 임기 만료</b>\n<a href=\"https://www.newsclaim.co.kr/news/articleView.html?idxno=3081529\">원문 열기 ↗</a>\n\n6. <b>김동선, 한화M&amp;S 최대주주 등극…지분 32.99% 확보</b>\n<a href=\"https://www.delighti.co.kr/news/articleView.html?idxno=124467\">원문 열기 ↗</a>\n\n7. <b>동아에스티, 디앤티홀딩컴퍼니 지분 399억원에 전량 매각</b>\n<a href=\"https://www.dailypharm.com/user/news/344245?REFERER=NP\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105800408\">공시: 타법인 주식 처분</a>\n\n8. <b>“비주력 매각+미국 합작사…CJ제일제당, 재무구조·원가 경쟁력 동시에 잡는다” - 뉴스퀘스트</b>\n<a href=\"https://www.newsquest.co.kr/news/articleView.html?idxno=304351\">원문 열기 ↗</a>\n\n9. <b>E&amp;F PE-IS동서, '8000억 몸값' 코어엔텍 매각 재개</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202611050927048640103970\">원문 열기 ↗</a>\n\n10. <b>버넥트, 최대주주 지분 매각설 부인…\"경영권 매각 추진 사실 없어\"</b>\n<a href=\"https://www.the-stock.kr/news/articleView.html?idxno=33725\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.mk.co.kr/article/12197845\">추가 보도</a>\n\n11. <b>SK㈜, SK에코플랜트 지분 100% 품는다… IPO 전격 철회</b>\n<a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=623207\">원문 열기 ↗</a>\n- 중요 후속: <a href=\"https://sateconomy.co.kr/news/view/1065573487135715\">SK, SK에코플랜트 주식 공개매수…최대 1조4462억원 투입</a>\n\n12. <b>호반 이어 조원태 회장도 기업결합 심사…한진칼 최대주주 ‘핑퐁전’ [비즈360]</b>\n<a href=\"https://biz.heraldcorp.com/article/10926614?ref=naver\">원문 열기 ↗</a>\n\n<b>[한국 연계 M&amp;A]</b>\n1. <b>DL케미칼, 카리플렉스 매각 추진…글랜우드PE와 구속력 있는 MOU</b>\n- 우선협상대상자 선정 | 관련 회사: DL그룹\n<a href=\"https://www.industrynews.co.kr/news/articleView.html?idxno=88958\">원문 열기 ↗</a>\n- 중요 후속: <a href=\"https://www.thepublic.kr/news/articleView.html?idxno=325287\">DL그룹, 알짜 계열사 카리플렉스 1.8조 매각 추진…석화 불황에 재무개선 속도</a>\n- 유사 보도 1건 | <a href=\"https://www.safetimes.co.kr/news/articleView.html?idxno=247204\">추가 보도</a>\n\n2. <b>'경쟁 탈락' vs '하루 전 파기'…골프존카운티 매각 '점입가경'</b>\n- 관련 회사: MBK파트너스, 골프존홀딩스\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=677820\">원문 열기 ↗</a>\n- 중요 후속: <a href=\"https://view.asiae.co.kr/article/2026110515200591348\">\"골프존카운티 매각 수용해야\" 터톤캐피탈, 골프존홀딩스에 주주서한</a>\n- 유사 보도 2건 | <a href=\"https://www.pointdaily.co.kr/news/articleView.html?idxno=324900\">추가 보도</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>[서학!스타] 아이온큐, 엘리시티 인수 완료…양자컴퓨터 넘어 보안 시장까지 확대하나?</b>\n<a href=\"https://www.cbci.co.kr/news/articleView.html?idxno=623530\">원문 열기 ↗</a>\n\n2. <b>캐딜락 F1팀 지분 매각 추진...리버풀 구단주 FSG 인수 협상</b>\n<a href=\"https://www.gpkorea.com/news/articleView.html?idxno=148323\">원문 열기 ↗</a>\n\n3. <b>팔로알토 네트웍스, 클러치 시큐리티 인수 추진…AI 에이전트 인증 관리 겨냥</b>\n<a href=\"https://www.digitaltoday.co.kr/news/articleView.html?idxno=713136\">원문 열기 ↗</a>\n\n4. <b>‘노현정 남편’ 정대선, 150억 회사 매각 후 상조업 진출</b>\n<a href=\"https://www.mk.co.kr/article/12198440\">원문 열기 ↗</a>\n\n5. <b>힐스프링인베, K팝 음반 유통사 '뮤직플랜트' 인수 추진</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202611050817326340109372\">원문 열기 ↗</a>\n\n6. <b>시지트로닉스, 화장품사에 매각…공시 빠진 2차 증자 '변수'</b>\n<a href=\"https://dealsite.co.kr/articles/172069\">원문 열기 ↗</a>\n\n<b>[지분투자]</b>\n1. <b>한화M&amp;S 최대주주 김동선 사장으로 변경…지분 32.99% 확보</b>\n<a href=\"http://www.kjdaily.com/article.php?aid=1793891110691382276\">원문 열기 ↗</a>\n\n2. <b>한진칼 최대주주, 호반건설로 변경 확정…지분 20.69% 확보</b>\n<a href=\"https://sateconomy.co.kr/news/view/1065593967907762\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>에이치에너지, 250억 투자유치 추진…스틱 후속 참여</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202611050937066840103880\">원문 열기 ↗</a>\n\n2. <b>가상자산 보험사 소터 인슈어, 시리즈B 2차 투자 마쳐</b>\n<a href=\"https://www.tokenpost.kr/news/breaking/433215\">원문 열기 ↗</a>\n\n3. <b>에이아이비즈, 시리즈 A 투자 유치로 'AI 제조 에이전트' 강화</b>\n<a href=\"https://www.mt.co.kr/industry/2026/11/05/2026110514212620554\">원문 열기 ↗</a>\n\n4. <b>화성특례시, AI 엑스포 ‘MARS 2026’ 3일차 돌입…투자유치·공공혁신 성과 주목</b>\n<a href=\"https://www.fntoday.co.kr/news/articleView.html?idxno=397125\">원문 열기 ↗</a>\n\n5. <b>[장외시황] 그레이스, 상장예비심사 청구</b>\n<a href=\"https://www.etoday.co.kr/news/view/2644704\">원문 열기 ↗</a>\n\n6. <b>하남시, 기업 투자유치 본격화…2030년 투자유치 10조원 도전</b>\n<a href=\"https://www.kmib.co.kr/article/20261105502325\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003282197&amp;CMPT_CD=P0010&amp;utm_source=naver&amp;utm_medium=newsearch&amp;utm_campaign=naver_news\">추가 보도</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>호반그룹, 한진칼 최대주주 됐다… 경영권 분쟁 본격화하나</b>\n<a href=\"https://weekly.donga.com/3/all/11/6447916/1\">원문 열기 ↗</a>\n- 유사 보도 3건 | <a href=\"http://www.smedaily.co.kr/news/articleView.html?idxno=365726\">추가 보도</a>\n\n2. <b>한진칼 최대주주 호반으로 변경···조원태, 맞불 매입에 살얼음판 대치 - 서울파이낸스</b>\n<a href=\"https://www.seoulfn.com/news/articleView.html?idxno=641959\">원문 열기 ↗</a>\n\n3. <b>MBK·골프존, 지분 매각 놓고 갈등…영풍과 맺은 고려아연 계약도 재조명</b>\n<a href=\"https://www.kyeonggi.com/article/20261105580421\">원문 열기 ↗</a>\n\n4. <b>카카오, 1500억 자사주 소각 '먼저'…인적분할 한 달 연기한다</b>\n<a href=\"https://www.insightkorea.co.kr/news/articleView.html?idxno=258202\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://it.chosun.com/news/articleView.html?idxno=3000000000331\">추가 보도</a>\n\n5. <b>적자 전환에도 승계는 착착…코콤, 저평가 속 지분 증여</b>\n<a href=\"https://www.sentv.co.kr/article/view/sentv202611040217\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>엘에스메탈 - 특수관계인에대한영업양도</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000324\">원문 열기 ↗</a>\n\n2. <b>에스트래픽 - 합병등종료보고서(영업양수도)</b>\n- 거래 종결\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000247\">원문 열기 ↗</a>\n\n3. <b>비엘팜텍 - 주요사항보고서(타법인주식및출자증권양도결정)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000460\">원문 열기 ↗</a>\n\n4. <b>서앤파트너스 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000481\">원문 열기 ↗</a>\n- 관련 공시 2건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000533\">공시: 타법인 주식 취득</a> · <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000539\">공시: 타법인 주식 취득</a>\n\n5. <b>한국철강 - 공개매수에관한의견표명서</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000204\">원문 열기 ↗</a>\n\n6. <b>엘에스글로벌인코퍼레이티드 - 특수관계인으로부터영업양수</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000310\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "destination": "@mna_news_daily"
+}
