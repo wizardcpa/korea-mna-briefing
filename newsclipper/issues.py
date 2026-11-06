@@ -2595,6 +2595,24 @@ def _unresolved_business_unit_owner_conflict(left: ClassifiedItem, right: Classi
 
 def transaction_scope_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     """Hard scope boundaries shared by semantic and fallback clustering."""
+    personal_sale_left = _personal_share_disposal_key(left)
+    personal_sale_right = _personal_share_disposal_key(right)
+    if personal_sale_left or personal_sale_right:
+        # A person's sale of issuer shares is not that issuer's separate
+        # acquisition, funding or asset sale. A shared company token must not
+        # bridge these events through an otherwise ambiguous supporting item.
+        if personal_sale_left == personal_sale_right:
+            return False
+        # A short headline can omit an executive title but still explicitly
+        # name exactly the corroborated holder and issuer. Sharing just the
+        # issuer or an unrelated role remains insufficient.
+        for known, candidate in ((personal_sale_left, right), (personal_sale_right, left)):
+            if not known:
+                continue
+            pair = personal_share_disposal_parties(candidate.item.title, candidate.item.raw_snippet, require_person_evidence=False)
+            if pair and known == "deal:" + "|".join(sorted(_canonical_company_name(value) for value in pair)) + "|strategic-stake":
+                return False
+        return True
     if _dart_business_transfer_conflict(left, right):
         return True
     left_response, right_response = _portfolio_response_key(left), _portfolio_response_key(right)

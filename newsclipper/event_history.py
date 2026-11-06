@@ -29,6 +29,7 @@ from newsclipper.company_extractor import (
     headline_primary_transaction_target,
     is_plausible_transaction_entity,
     joint_acquisition_evidence,
+    largest_shareholder_change_parties,
     ownership_statistics_evidence,
     personal_share_disposal_parties,
     shareholder_engagement_evidence,
@@ -623,6 +624,7 @@ def evaluate_event_history(
                 and _same_source_bound_joint_target(current_items[event_id])
                 and "event:" + verified_typed_event_key(current_items[event_id]) == event_id
             ),
+            current_personal_disposal_pair=_current_personal_disposal_pair(current_items[event_id]),
         )
         if not previous_entries and not receipt_ipo_facts.get(event_id) and not corrected_receipt_facts.get(event_id):
             status = "new"
@@ -1209,7 +1211,15 @@ def _receipt_identity_comparison_facts(
     wanted: dict[tuple[str, str, str], set[str]] = {}
     wanted_analyses: dict[tuple[str, str], set[str]] = {}
     wanted_corrections: dict[tuple[str, str], set[str]] = {}
+    wanted_owner_results: dict[tuple[str, str], set[str]] = {}
     for event_id, items in current_items.items():
+        owner_pairs = {
+            tuple(canonical_company_name(value) for value in pair) if pair else None
+            for item in items
+            for pair in [largest_shareholder_change_parties(item.item.title, item.item.raw_snippet)]
+        }
+        if len(owner_pairs) == 1 and None not in owner_pairs:
+            wanted_owner_results.setdefault(next(iter(owner_pairs)), set()).add(event_id)
         corrections = {_receipt_corrected_event_signature(item) for item in items}
         if len(corrections) == 1 and None not in corrections:
             wanted_corrections.setdefault(next(iter(corrections)), set()).add(event_id)
@@ -1223,7 +1233,7 @@ def _receipt_identity_comparison_facts(
         signatures = {signature for item in items if (signature := _receipt_transaction_signature(item))}
         if len(signatures) == 1:
             wanted.setdefault(next(iter(signatures)), set()).add(event_id)
-    if not (wanted or wanted_analyses or wanted_corrections) or not cards:
+    if not (wanted or wanted_analyses or wanted_corrections or wanted_owner_results) or not cards:
         return {}
     from newsclipper.classifier import classify_item
     from newsclipper.config import load_queries
@@ -1243,6 +1253,12 @@ def _receipt_identity_comparison_facts(
         # The empty snippet is deliberate: metadata and an unseen article body
         # cannot supply facts that the recipient never saw in the sent card.
         projected = classify_item(NewsItem(title, url, urlsplit(url).hostname or "", sent_at, "", "news_search"), queries)
+        delivered_owner = largest_shareholder_change_parties(title)
+        owner_pair = tuple(canonical_company_name(value) for value in delivered_owner) if delivered_owner else None
+        for event_id in wanted_owner_results.get(owner_pair, ()):
+            result.setdefault(event_id, set()).update(_delivered_owner_result_comparison_facts(
+                title, url, sent_at, current_items[event_id],
+            ))
         # A saved headline has no original article body, so today's classifier
         # may conservatively label it review. The current article must be a
         # governance analysis, and the full named-company headline must still
@@ -1267,6 +1283,45 @@ def _receipt_identity_comparison_facts(
         for event_id in wanted[signature]:
             result.setdefault(event_id, set()).update(facts)
     return result
+
+
+def _delivered_owner_result_comparison_facts(
+    title: str, url: str, sent_at: datetime, items: list[ClassifiedItem],
+) -> set[str]:
+    """Compare contemporaneous coverage of a verified delivered owner result.
+
+    A parser correction can unite cards that were previously withheld. Their
+    already-published tender result is not a second ownership change. Require
+    the original sent source in this same verified party-pair cohort, a visible
+    stake ratio, and publication before delivery. Never persist these facts as
+    displayed facts or absorb later reporting/explicit price revisions.
+    """
+    if not any(event_url_hash(item.item.url) == event_url_hash(url) for item in items):
+        return set()
+    ratios = re.findall(r"지분(?:율)?\s*(\d+(?:\.\d+)?)\s*%", title)
+    if len(ratios) != 1:
+        return set()
+    from decimal import Decimal, ROUND_HALF_UP
+    baseline_ratio = Decimal(ratios[0])
+    eligible = []
+    for item in items:
+        published = item.item.published_at
+        if not published or not timedelta(0) <= sent_at - published <= timedelta(days=2):
+            continue
+        headline = item.item.title
+        if _has_explicit_transaction_price_revision(headline) or re.search(
+            r"추가\s*(?:매입|취득|확보|공개\s*매수)|재차|다시\s*(?:최대주주|공개매수)|"
+            r"공개\s*매수\s*(?:가|가격|대금).{0,24}(?:인상|인하|변경|조정)", headline,
+        ):
+            return set()
+        claimed = re.findall(r"지분(?:율)?\s*(\d+(?:\.\d+)?)\s*%", headline)
+        if any(
+            baseline_ratio.quantize(Decimal(1).scaleb(Decimal(value).as_tuple().exponent), rounding=ROUND_HALF_UP)
+            != Decimal(value) for value in claimed
+        ):
+            return set()
+        eligible.append(item)
+    return material_event_facts(eligible) if eligible else set()
 
 
 def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[str]:
@@ -2574,6 +2629,15 @@ def _validated_source_member_aliases(
             if (key := verified_typed_event_key([item])).startswith(semantic_prefix)}
 
 
+def _current_personal_disposal_pair(items: list[ClassifiedItem]) -> tuple[str, str] | None:
+    pairs = {
+        tuple(canonical_company_name(value) for value in pair)
+        for item in items
+        if (pair := personal_share_disposal_parties(item.item.title, item.item.raw_snippet))
+    }
+    return next(iter(pairs)) if len(pairs) == 1 else None
+
+
 def _matching_previous_entries(
     event_id: str,
     url_hashes: set[str],
@@ -2587,6 +2651,7 @@ def _matching_previous_entries(
     receipt_title_facts: dict[str, set[str]] | None = None,
     receipt_invalidated_facts: dict[str, set[str]] | None = None,
     current_joint_id_is_verified: bool = False,
+    current_personal_disposal_pair: tuple[str, str] | None = None,
 ) -> list[dict[str, Any]]:
     matching_ids: set[str] = set()
     reviewed_owner = _reviewed_history_owner_id(event_id, events, current_time)
@@ -2595,6 +2660,21 @@ def _matching_previous_entries(
     exact = events.get(event_id)
     if isinstance(exact, dict) and _entry_is_recent(exact, current_time):
         matching_ids.add(event_id)
+    if current_personal_disposal_pair:
+        holder, issuer = current_personal_disposal_pair
+        expected_id = "event:deal:" + "|".join(sorted((holder, issuer))) + "|strategic-stake"
+        legacy_id = "event:ownership-transfer:" + issuer
+        legacy_entry = events.get(legacy_id)
+        if event_id == expected_id and isinstance(legacy_entry, dict):
+            named_parties = {
+                canonical_company_name(value.removeprefix("party:"))
+                for value in legacy_entry.get("facts", [])
+                if isinstance(value, str) and value.startswith("party:")
+            }
+            # Old issuer-only keys must prove the same personal holder. A
+            # company match alone would borrow another shareholder's history.
+            if holder in named_parties and not named_parties.difference({holder, issuer}):
+                matching_ids.add(legacy_id)
     if event_id.startswith("event:report:portfolio-response:"):
         response_owners = {
             previous_id for previous_id, entry in events.items()

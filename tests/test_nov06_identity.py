@@ -1,4 +1,5 @@
 import copy
+import hashlib
 import json
 import unittest
 import tempfile
@@ -8,7 +9,7 @@ from pathlib import Path
 from newsclipper.classifier import classify_item
 from newsclipper.company_extractor import clean_company_candidate, explicit_funding_recipient, headline_primary_transaction_target, largest_shareholder_change_parties, personal_share_disposal_parties
 from newsclipper.config import load_queries
-from newsclipper.event_history import evaluate_event_history, history_event_id, material_event_facts
+from newsclipper.event_history import evaluate_event_history, event_url_hash, history_event_id, material_event_facts
 from newsclipper.issues import cluster_items, funding_amount_review, issue_key
 from newsclipper.models import NewsItem
 from newsclipper.pipeline import _coalesce_recent_canonical_items
@@ -89,6 +90,51 @@ class NovemberIdentityTests(unittest.TestCase):
                         lead.replace('한화M&S는', '한화에너지는'),
                         lead.replace('변경에 관한 사항을 공시했다', '변경 예정이라고 밝혔다')):
             self.assertIsNone(largest_shareholder_change_parties(title, invalid))
+
+    def test_already_delivered_owner_result_survives_new_identity_and_full_cohort(self):
+        rows = json.loads((Path(__file__).parent / 'fixtures/nov06_hanwha_collection.json').read_text(encoding='utf-8'))
+        canonical, _ = _coalesce_recent_canonical_items([
+            NewsItem(**{**row, 'published_at': datetime.fromisoformat(row['published_at'])}) for row in rows
+        ])
+        items = [classify_item(item, self.config) for item in canonical]
+        original = next(item for item in items if 'idxno=124467' in item.item.url)
+        sent_at = datetime.fromisoformat('2026-11-06T08:37:39+09:00')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            ledger = root / 'events.json'
+            old_entry = {'last_sent': sent_at.isoformat(), 'last_seen': sent_at.isoformat(),
+                'first_seen': sent_at.isoformat(), 'facts_schema_version': 4,
+                'facts': ['control:control_transfer', 'status:observed'],
+                'observed_facts': ['control:control_transfer', 'stake-ratio:32.99', 'status:tender-offer'],
+                'observed_url_hashes': [event_url_hash(original.item.url)]}
+            ledger.write_text(json.dumps({'version': 1, 'events': {
+                'event:deal:김동선|한화m&s|acquisition': old_entry}}), encoding='utf-8')
+            receipts = root / 'receipts'
+            receipt_path = receipts / '2026-11-06' / 'sent.json'
+            receipt_path.parent.mkdir(parents=True)
+            message = f'1. <b>{original.item.title}</b>\n<a href="{original.item.url}">원문 열기 ↗</a>'
+            receipt = {'status': 'delivered', 'channel': 'telegram', 'sent_at': sent_at.isoformat(),
+                'delivery': {'messages': [{'text': message, 'sha256': hashlib.sha256(message.encode()).hexdigest()}]}}
+            receipt_path.write_text(json.dumps(receipt), encoding='utf-8')
+            before = ledger.read_bytes()
+            result = run_daily_preflight(items)
+            evaluate = lambda candidates: evaluate_event_history(candidates, ledger,
+                as_of=sent_at+timedelta(hours=2), receipt_dir=receipts)
+            self.assertEqual(evaluate(result.items)[0], [])
+            self.assertEqual(ledger.read_bytes(), before)
+            for title, published in [
+                ('김동선, 한화M&S 최대주주 등극…지분 40% 확보', sent_at-timedelta(hours=1)),
+                ('김동선, 2000억원 공개매수 마무리…한화M&S 최대주주 올라', sent_at+timedelta(minutes=1)),
+                ('김동선, 한화M&S 최대주주 등극…공개매수 가격 2000억원으로 인상', sent_at-timedelta(hours=1)),
+                ('김동선, 한화M&S 최대주주 등극…지분 33% 추가 취득', sent_at-timedelta(hours=1)),
+            ]:
+                with self.subTest(title=title):
+                    changed = self.synthetic(title, '김동선 사장이 한화M&S 주식을 공개매수했다.')
+                    changed.item.published_at = published
+                    self.assertTrue(evaluate(items + [changed])[0])
+            receipt['delivery']['messages'][0]['sha256'] = 'invalid'
+            receipt_path.write_text(json.dumps(receipt), encoding='utf-8')
+            self.assertTrue(evaluate(items)[0])
 
     def test_personal_sale_binds_holder_to_issuer_without_employer_guess(self):
         title = '최태원 SK그룹 회장, 9440억원 규모 지분 매각 완료'

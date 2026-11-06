@@ -987,11 +987,11 @@ def personal_share_disposal_parties(
     headline = re.sub(r"㈜|\(주\)|주식회사\s*", "", headline)
     lead = re.sub(r"㈜|\(주\)|주식회사\s*", "", lead)
     first_clause = re.split(r"…|⋯|\.{2,}", headline, maxsplit=1)[0]
-    if not re.search(r"매각|처분|팔았", first_clause):
+    if not re.search(r"매각|매도|처분|팔았", first_clause):
         later_clause = headline[len(first_clause):].lstrip("…⋯. ")
         if re.match(r"[가-힣]{2,4}\s*[,，]", later_clause):
             headline = later_clause
-    if not re.search(r"매각|처분|팔았", headline):
+    if not re.search(r"매각|매도|처분|팔았", headline):
         return None
     if re.search(r"경영권|최대주주\s*(?:변경|교체)|지배권\s*(?:이전|매각)", headline):
         return None
@@ -1017,15 +1017,20 @@ def personal_share_disposal_parties(
     # Restrict direct evidence to the same headline clause, before later news
     # about another manager or another transaction starts.
     segment = re.split(r"…|⋯|\.{2,}", headline, maxsplit=1)[0]
-    if not re.search(r"매각|처분|팔았", segment):
+    if not re.search(r"매각|매도|처분|팔았", segment):
         remainder = headline[len(segment):]
         if re.search(r"[가-힣]{2,4}\s*[,，]", remainder):
             return None
         segment = headline
     match = re.search(
         rf"(?<![가-힣A-Za-z0-9])(?P<issuer>{COMPANY_CORE}?)\s*"
-        r"(?:주식|지분)(?:을|를)?\s*[^…⋯.!?]{0,55}?(?:매각|처분|팔았)", segment,
+        r"(?:주식|지분)(?:을|를)?\s*[^…⋯.!?]{0,55}?(?:매각|매도|처분|팔았)", segment,
     )
+    if not match:
+        match = re.search(
+            rf"(?<![가-힣A-Za-z0-9])(?P<issuer>{COMPANY_CORE}?)\s+"
+            r"\d[\d,.만천백십]*\s*주\s*(?:추가\s*)?(?:매도|매각|처분)", segment,
+        )
     issuer = clean_company_candidate(match["issuer"]) if match else ""
     if not issuer:
         # 'X Group chairman sold shares' is not enough. Recover only the
@@ -1037,7 +1042,7 @@ def personal_share_disposal_parties(
             r"(?:낮아|하락|줄|감소)", lead,
         )
         issuer = clean_company_candidate(reduced["issuer"]) if reduced else ""
-    if not issuer or issuer == holder:
+    if not issuer or issuer == holder or issuer in {"사임", "퇴진", "용퇴", "은퇴"}:
         return None
     return holder, issuer
 

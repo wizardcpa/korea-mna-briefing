@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.geography_evidence import enrich_unknown_geographies, validated_geography_parties
-from newsclipper.models import NewsItem, Briefing
+from newsclipper.models import NewsItem, ClassifiedItem, Briefing
 from newsclipper.issues import cluster_items
 from newsclipper.renderers import filter_telegram_delivery_clusters, select_telegram_delivery_event_ids, render_telegram, display_cluster_section
 from newsclipper.event_history import evaluate_event_history, history_event_id, material_event_facts
@@ -141,6 +141,44 @@ class NovemberClassificationTest(unittest.TestCase):
         candidate = classified("김민수 100억 규모 새빛 주식 매각 완료")
         candidate.item.published_at -= timedelta(days=1)
         self.assertEqual(_reconcile_personal_share_disposals([anchor, candidate]), [])
+
+    def test_full_pipeline_context_keeps_personal_disposal_apart_from_issuer_buyout(self):
+        fixture = json.loads((Path(__file__).parent / "fixtures/nov06_full_preflight_context.json").read_text(encoding="utf-8"))
+        rows = []
+        for record in fixture["items"]:
+            fields = dict(record)
+            source = dict(fields.pop("item"))
+            source["published_at"] = datetime.fromisoformat(source["published_at"]) if source.get("published_at") else None
+            rows.append(ClassifiedItem(item=NewsItem(**source), **fields))
+        self.assertEqual(len(rows), 188)
+        result = run_daily_preflight(rows)
+        owner_id = "event:deal:sk|최태원|strategic-stake"
+        owners = [cluster for cluster in result.clusters if history_event_id(cluster) == owner_id]
+        self.assertEqual(len(owners), 1)
+        owner = owners[0]
+        self.assertEqual(len(owner.items), 32)
+        self.assertEqual({row.event_type for row in owner.items}, {"governance"})
+        self.assertTrue(all("최태원" in row.item.title for row in owner.items))
+        self.assertIn("매각 완료", owner.representative.item.title)
+        self.assertFalse(any("최태원" in row["title"] for row in result.diagnostics["taxonomy_conflict_clusters_withheld"]))
+        buyouts = [cluster for cluster in result.clusters if any("에코플랜트" in row.item.title and "공개매수" in row.item.title for row in cluster.items)]
+        self.assertTrue(buyouts)
+        self.assertTrue(all(owner_id != history_event_id(cluster) for cluster in buyouts))
+        prior = json.loads((Path(__file__).parent / "fixtures/nov06_owner_sale_observations.json").read_text(encoding="utf-8"))["prior_ledger"]
+        deltas = {}
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = Path(directory) / "events.json"
+            ledger.write_text(json.dumps(prior, ensure_ascii=False), encoding="utf-8")
+            ids, statuses, facts = evaluate_event_history(rows, ledger, as_of=NOW, clusters=result.clusters, fact_deltas=deltas)
+        self.assertEqual(statuses[owner_id], "updated")
+        self.assertIn("status:completed", facts[owner_id])
+        self.assertIn("price:9440억원", facts[owner_id])
+        self.assertTrue({"price:5440억원", "price:4000억원"}.isdisjoint(facts[owner_id]))
+        delivery = filter_telegram_delivery_clusters(result.clusters, retain_unresolved_for_review=True)
+        gate = run_pre_send_quality_gate(delivery, selected_event_ids=ids, event_facts=facts, as_of=NOW)
+        self.assertIn(owner_id, gate.public_event_ids)
+        selected = select_telegram_delivery_event_ids(delivery, display_event_ids=gate.public_event_ids, event_statuses=statuses, event_fact_deltas=deltas)
+        self.assertIn(owner_id, selected)
 
     def test_actual_sigetronics_buyer_country_requires_exact_current_role(self):
         fixture = json.loads((Path(__file__).parent / "fixtures/nov06_sigetronics_observations.json").read_text(encoding="utf-8"))

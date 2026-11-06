@@ -88,8 +88,23 @@ class September14IdentityHistoryTest(unittest.TestCase):
             ledger(path, {"event:ownership-transfer:롯데쇼핑": entry(["party:신동빈", "price:423억원", "stage:ongoing"])})
             delta = {}
             _display, statuses, _facts = evaluate_event_history([row], path, as_of=AS_OF, fact_deltas=delta)
-            self.assertEqual(statuses["event:ownership-transfer:롯데쇼핑"], "updated")
-            self.assertEqual(delta["event:ownership-transfer:롯데쇼핑"], ["price:233억원"])
+            current_id = "event:deal:롯데쇼핑|신동빈|strategic-stake"
+            self.assertEqual(statuses[current_id], "updated")
+            self.assertEqual(delta[current_id], ["price:233억원"])
+
+    def test_personal_disposal_legacy_issuer_needs_same_named_holder(self):
+        row = article("신동빈 회장, 233억 규모 롯데쇼핑 지분 매각…지분율 9.81→9.09%", 2)
+        current_id = "event:deal:롯데쇼핑|신동빈|strategic-stake"
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "events.json"
+            for holder, expected in [("신동빈", "unchanged"), ("다른주주", "new")]:
+                ledger(path, {"event:ownership-transfer:롯데쇼핑": entry(["party:"+holder, "price:233억원", "stage:ongoing"])})
+                self.assertEqual(evaluate_event_history([row], path, as_of=AS_OF)[1][current_id], expected)
+            row.item.title = row.item.title.replace("233억", "300억")
+            ledger(path, {"event:ownership-transfer:롯데쇼핑": entry(["party:신동빈", "price:233억원", "stage:ongoing"])})
+            deltas = {}
+            self.assertEqual(evaluate_event_history([row], path, as_of=AS_OF, fact_deltas=deltas)[1][current_id], "updated")
+            self.assertIn("price:300억원", deltas[current_id])
 
     def test_speculative_price_is_not_a_confirmed_transaction_term(self):
         rumor = article("SK오션플랜트, 4100억 인수 설…경영권 누가 쥐나")

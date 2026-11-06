@@ -1777,6 +1777,10 @@ def is_retrospective_business_profile(title: str) -> bool:
 
 
 def is_personal_liquidity_share_sale(title: str, snippet: str = "") -> bool:
+    if headline_personnel_change_subject(title):
+        return False
+    if re.search(r"(?:매각|처분)(?:한|했던)\s*(?:속사정|배경|이유)", title):
+        return False
     if re.search(r"시나리오|가능성|전망|할까|할지|대안|선택지", title) and not re.search(r"(?:매각|처분).{0,10}(?:완료|종결|계약\s*체결|결정)", title):
         return False
     parties = personal_share_disposal_parties(title, snippet)

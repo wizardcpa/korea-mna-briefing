@@ -6,7 +6,7 @@ from collections import Counter
 from contextlib import ExitStack
 from copy import deepcopy
 from dataclasses import asdict, is_dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 import hashlib
 import json
 from pathlib import Path
@@ -387,7 +387,7 @@ def editorial_checks(golden, cards, events, event_facts, delivered_facts, newly_
     return checks
 
 
-def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectations=None, receipt_dir=None, title_evidence_path=None):
+def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectations=None, receipt_dir=None, title_evidence_path=None, history_as_of=None):
     input_path, sent_path, ledger_path, out = map(Path, (input_path, sent_path, ledger_path, out))
     out = out.resolve()
     protected = [input_path, sent_path, ledger_path, REPO / ".briefing-state/events-v1.json", REPO / ".delivery-receipts/latest.json"]
@@ -429,6 +429,10 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
     start = datetime.fromisoformat(payload["collection_started_at"])
     cutoff = datetime.fromisoformat(sent["collection_cutoff_at"])
     generated = datetime.fromisoformat(sent["generated_at"])
+    if history_as_of is not None and (history_as_of.tzinfo is None or history_as_of < cutoff):
+        raise ValueError("History comparison time must be timezone-aware and no earlier than the saved cutoff")
+    comparison_time = history_as_of or cutoff
+    simulation_timestamp = max(generated, comparison_time)
     out.mkdir(parents=True, exist_ok=True)
     comparison = out / "comparison-ledger.json"
     comparison.write_bytes(ledger_path.read_bytes())
@@ -442,7 +446,7 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
     class HistoryClock(datetime):
         @classmethod
         def now(cls, tz=None):
-            return generated.astimezone(tz)
+            return comparison_time.astimezone(tz)
 
     def samples():
         return [NewsItem(
@@ -504,8 +508,10 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
         for name in ("_coalesce_recent_canonical_items", "run_daily_preflight", "evaluate_event_history", "run_pre_send_quality_gate", "select_telegram_delivery_event_ids"):
             fn = getattr(pipeline_module, name)
             def traced(*args, _name=name, _fn=fn, **kwargs):
-                if _name == "evaluate_event_history" and receipt_dir is not None:
-                    kwargs["receipt_dir"] = receipt_dir
+                if _name == "evaluate_event_history":
+                    kwargs["as_of"] = comparison_time
+                    if receipt_dir is not None:
+                        kwargs["receipt_dir"] = receipt_dir
                 print(f"Starting {_name}", flush=True)
                 began = time.monotonic()
                 signature = value_digest((args, kwargs)) if _name == "run_daily_preflight" else None
@@ -522,10 +528,11 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
         assert comparison.read_bytes() == ledger_path.read_bytes(), "Generation changed the comparison ledger"
         simulation = out / "simulation-only-ledger.json"
         simulation.write_bytes(ledger_path.read_bytes())
-        record_sent_events(briefing, simulation, recorded_at=generated)
+        record_sent_events(briefing, simulation, recorded_at=simulation_timestamp)
         second_cards = None
         if repeat:
             ticks = iter((start, cutoff))
+            comparison_time = simulation_timestamp + timedelta(seconds=1)
             simulated_hash = digest(simulation)
             second, second_paths = run_pipeline("sample", out / "repeat-preview", since_hours=int(payload["lookback_hours"]), event_ledger_path=simulation)
             second_cards = json.loads(second_paths["json"].read_text(encoding="utf-8"))["delivery_cards"]
@@ -566,6 +573,8 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
     result = {
         "mode": "offline_saved_collection_replay", "input": str(input_path), "input_sha256": digest(input_path),
         "baseline_sha256": digest(ledger_path), "source_sha256": code_before,
+        "history_comparison_as_of": (history_as_of or cutoff).isoformat(),
+        "repeat_history_comparison_as_of": comparison_time.isoformat() if repeat else None,
         "source_item_count": len(payload["items"]), "card_count": len(cards),
         "archived_title_evidence": {**title_evidence_review, "replay_runs": recovery_runs},
         "archived_geography_evidence": {**geography_evidence_review, "replay_runs": geography_runs},
@@ -591,5 +600,6 @@ if __name__ == "__main__":
     parser.add_argument("--expectations", type=Path)
     parser.add_argument("--receipts", type=Path, help="Read-only prior delivery receipt evidence")
     parser.add_argument("--title-evidence", type=Path, help="Read-only matching collection audit; defaults to the briefing's sibling collection_audit.json")
+    parser.add_argument("--history-as-of", type=datetime.fromisoformat, help="Later comparison clock for already-delivered history; original collection and title evidence stay unchanged")
     args = parser.parse_args()
-    replay(args.input, args.briefing, args.ledger, args.out, repeat=args.repeat, expectations=args.expectations, receipt_dir=args.receipts, title_evidence_path=args.title_evidence)
+    replay(args.input, args.briefing, args.ledger, args.out, repeat=args.repeat, expectations=args.expectations, receipt_dir=args.receipts, title_evidence_path=args.title_evidence, history_as_of=args.history_as_of)
