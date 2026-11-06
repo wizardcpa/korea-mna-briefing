@@ -2,13 +2,16 @@ from datetime import datetime, timedelta
 import json
 from pathlib import Path
 import unittest
+import tempfile
 from unittest.mock import patch
 
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.geography_evidence import enrich_unknown_geographies, validated_geography_parties
-from newsclipper.models import NewsItem
+from newsclipper.models import NewsItem, Briefing
 from newsclipper.issues import cluster_items
-from newsclipper.renderers import filter_telegram_delivery_clusters
+from newsclipper.renderers import filter_telegram_delivery_clusters, select_telegram_delivery_event_ids, render_telegram, display_cluster_section
+from newsclipper.event_history import evaluate_event_history, history_event_id, material_event_facts
+from newsclipper.quality_gate import run_pre_send_quality_gate
 from newsclipper.taxonomy import infer_geography
 from newsclipper.preflight import _reconcile_internal_merger_filings
 from newsclipper.dart_details import extract_dart_transaction_detail
@@ -89,6 +92,77 @@ class NovemberClassificationTest(unittest.TestCase):
         self.assertTrue(is_relevant(row.item, row))
         control_sale = classified("상속세 마련 위해 대원회사 경영권 매각 계약 체결")
         self.assertEqual(control_sale.event_type, "mna")
+
+    def test_actual_owner_sale_survives_history_quality_and_rendering(self):
+        fixture = json.loads((Path(__file__).parent / "fixtures/nov06_owner_sale_observations.json").read_text(encoding="utf-8"))
+        raw = [NewsItem(value["title"], value["url"], value["source"], datetime.fromisoformat(value["published_at"]), value["raw_snippet"], value["origin"], dict(value.get("metadata", {}))) for value in fixture["items"]]
+        items, _ = _coalesce_recent_canonical_items(raw)
+        self.assertEqual(len(items), 32)
+        rows = [classify_item(item, QUERIES) for item in items]
+        result = run_daily_preflight([row for row in rows if is_relevant(row.item, row)])
+        self.assertFalse(result.diagnostics["taxonomy_conflict_clusters_withheld"])
+        self.assertEqual(len(result.clusters), 1)
+        cluster = result.clusters[0]
+        event_id = "event:deal:sk|최태원|strategic-stake"
+        self.assertEqual(history_event_id(cluster), event_id)
+        self.assertEqual(len(cluster.items), 32)
+        self.assertEqual(cluster.representative.event_type, "governance")
+        self.assertIn("매각 완료", cluster.representative.item.title)
+        facts = material_event_facts(cluster)
+        self.assertTrue({"price:9440억원", "status:completed"}.issubset(facts))
+        self.assertTrue({"price:5440억원", "price:4000억원"}.isdisjoint(facts))
+        deltas = {}
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = Path(directory) / "events.json"
+            ledger.write_text(json.dumps(fixture["prior_ledger"], ensure_ascii=False), encoding="utf-8")
+            ids, statuses, history_facts = evaluate_event_history(rows, ledger, as_of=NOW, clusters=result.clusters, fact_deltas=deltas)
+        self.assertEqual(ids, [event_id])
+        self.assertEqual(statuses[event_id], "updated")
+        self.assertIn("status:completed", deltas[event_id])
+        delivery = filter_telegram_delivery_clusters(result.clusters)
+        gate = run_pre_send_quality_gate(delivery, selected_event_ids=ids, event_facts=history_facts, as_of=NOW)
+        self.assertEqual(gate.public_event_ids, [event_id])
+        self.assertEqual(gate.review_entries, [])
+        selected = select_telegram_delivery_event_ids(delivery, display_event_ids=gate.public_event_ids, event_statuses=statuses, event_fact_deltas=deltas)
+        self.assertEqual(selected, [event_id])
+        text = render_telegram(Briefing(NOW, rows, [], delivery_clusters=delivery, display_event_ids=selected, event_statuses=statuses, event_facts=history_facts, event_fact_deltas=deltas))
+        self.assertIn("지배구조", text)
+        self.assertIn("매각 완료", text)
+        self.assertEqual(text.count("원문 열기"), 1)
+
+    def test_personal_role_corroboration_requires_same_holder_issuer_and_day(self):
+        from newsclipper.preflight import _reconcile_personal_share_disposals
+        anchor = classified("김민수 회장, 새빛 지분 100억원 매각 완료")
+        candidate = classified("김민수 100억 규모 새빛 주식 매각 완료")
+        self.assertEqual(len(_reconcile_personal_share_disposals([anchor, candidate])), 1)
+        self.assertEqual(candidate.event_type, "governance")
+        for title in ("이민수 100억 규모 새빛 주식 매각 완료", "김민수 100억 규모 한빛 주식 매각 완료"):
+            self.assertEqual(_reconcile_personal_share_disposals([anchor, classified(title)]), [])
+        candidate = classified("김민수 100억 규모 새빛 주식 매각 완료")
+        candidate.item.published_at -= timedelta(days=1)
+        self.assertEqual(_reconcile_personal_share_disposals([anchor, candidate]), [])
+
+    def test_actual_sigetronics_buyer_country_requires_exact_current_role(self):
+        fixture = json.loads((Path(__file__).parent / "fixtures/nov06_sigetronics_observations.json").read_text(encoding="utf-8"))
+        raw = [NewsItem(value["title"], value["url"], value["source"], datetime.fromisoformat(value["published_at"]), value["raw_snippet"], value["origin"], dict(value.get("metadata", {}))) for value in fixture["items"]]
+        items, _ = _coalesce_recent_canonical_items(raw)
+        rows = [classify_item(item, QUERIES) for item in items]
+        enrich_unknown_geographies(rows, as_of=NOW)
+        sale = next(row for row in rows if "172069" in row.item.url)
+        sale = classify_item(sale.item, QUERIES)
+        self.assertEqual(sale.geography, "domestic")
+        parties = validated_geography_parties(sale.item)
+        self.assertEqual({(p["role"], p["country"]) for p in parties}, {("buyer", "KR"), ("target", "KR")})
+        self.assertTrue(any("20261105000297" in p["source_url"] for p in parties if p["role"] == "buyer"))
+        for snippet in (
+            "케이앤인터내셔널은 지난해 시지트로닉스가 발행하는 신주를 인수했다.",
+            "케이앤인터내셔널은 다른회사가 발행하는 신주를 인수한다.",
+            "시지트로닉스 고객사 케이앤인터내셔널은 인수를 검토한다.",
+        ):
+            row = classified("시지트로닉스, 화장품사에 매각", snippet)
+            enrich_unknown_geographies([row], as_of=NOW)
+            self.assertNotEqual(classify_item(row.item, QUERIES).geography, "domestic")
+            self.assertFalse(any(p["role"] == "buyer" for p in validated_geography_parties(row.item)))
 
     def test_largest_holder_result_does_not_claim_control(self):
         for title in (

@@ -18,7 +18,7 @@ from unittest.mock import patch
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-from newsclipper.event_history import record_sent_events
+from newsclipper.event_history import LEGACY_EVENT_IDS_BY_CURRENT_ID, record_sent_events
 from newsclipper.dedupe import canonical_article_url_key
 from newsclipper.models import NewsItem
 from newsclipper.geography_evidence import (
@@ -67,6 +67,21 @@ def recorded_entry(events, event_id):
     if len(owners) != 1:
         raise AssertionError(f"Delivery must resolve to exactly one recorded entry: {event_id}")
     return owners[0]
+
+
+def prior_sent_facts(initial_events, event_id, recorded_id, recorded_urls):
+    """Recognize existing sent facts carried by an explicit historical ID map.
+
+    Old receipts may predate URL provenance. Only the reviewed static map and
+    actual prior sent facts count; observations and similarly named events do
+    not authorize a new fact in the simulated delivery ledger.
+    """
+    owners = {recorded_id, event_id, *LEGACY_EVENT_IDS_BY_CURRENT_ID.get(event_id, ())}
+    facts = set()
+    for key, entry in initial_events.items():
+        if key in owners or recorded_urls.intersection(entry.get("observed_url_hashes", [])):
+            facts.update(entry.get("facts", []))
+    return facts
 
 
 def _validate_archive_clocks(audit, collection, briefing, kind):
@@ -533,10 +548,7 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
         recorded_urls = set(recorded.get("observed_url_hashes", []))
         # Historical facts can move with a corrected ID. Account for their
         # exact source URLs, never accept an arbitrary current hidden fact.
-        previous = set(initial_events.get(recorded_id, {}).get("facts", []))
-        for entry in initial_events.values():
-            if recorded_urls.intersection(entry.get("observed_url_hashes", [])):
-                previous.update(entry.get("facts", []))
+        previous = prior_sent_facts(initial_events, event_id, recorded_id, recorded_urls)
         newly_recorded = set(recorded.get("facts", [])) - previous
         newly_recorded_by_event[event_id] = newly_recorded
         extra = newly_recorded - set((briefing.delivered_event_facts or {}).get(event_id, []))

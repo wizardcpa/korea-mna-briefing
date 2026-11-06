@@ -978,7 +978,7 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         stage = GOVERNANCE_STAGE
         stage_tags = ["규제 집행" if is_transaction_enforcement_event(item.title, item.raw_snippet) else "지배구조 분석"]
         taxonomy = infer_editorial_taxonomy(item, stage)
-    if is_non_control_capital_restructuring(item.title, item.raw_snippet):
+    if is_non_control_capital_restructuring(item.title, item.raw_snippet) and not is_personal_liquidity_share_sale(item.title, item.raw_snippet):
         # This is a governance/capital-restructuring update, not a control
         # sale. The transaction-local snippet can be narrower than the raw
         # evidence, so keep the explicit PRS/retained-control pair here too.

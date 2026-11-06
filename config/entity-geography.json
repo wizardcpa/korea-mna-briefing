@@ -2,6 +2,28 @@
   "schema_version": 1,
   "entities": [
     {
+      "name": "케이앤인터내셔널",
+      "canonical_name": "케이앤인터내셔널",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000297",
+      "official_domains": ["dart.fss.or.kr"],
+      "checked_at": "2026-11-06",
+      "verification_method": "official_page",
+      "evidence_text": "주식등의대량보유상황보고서 제1부 2. 대량보유자 가. 보고자: (주)케이앤인터내셔널, 보고자 구분 국내법인, 국적 대한민국, 본점 인천광역시 연수구, 사업자등록번호 402-88-00539, 화장품제조업."
+    },
+    {
+      "name": "케이앤인터네셔널",
+      "canonical_name": "케이앤인터내셔널",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000297",
+      "official_domains": ["dart.fss.or.kr"],
+      "checked_at": "2026-11-06",
+      "verification_method": "official_page",
+      "evidence_text": "같은 보고서 보유주식 표의 케이앤인터네셔널은 보고자 (주)케이앤인터내셔널과 사업자등록번호 402-88-00539가 일치한다. 보고자 구분 국내법인, 국적 대한민국."
+    },
+    {
       "name": "소터 인슈어",
       "canonical_name": "Soter Insurance Limited",
       "country": "BM",

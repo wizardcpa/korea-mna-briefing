@@ -14,6 +14,7 @@ from newsclipper.classifier import classify_item
 from newsclipper.config import load_queries
 from newsclipper.models import NewsItem
 from newsclipper.pipeline import _coalesce_recent_canonical_items
+from scripts.replay_saved_collection import prior_sent_facts
 
 KST = timezone(timedelta(hours=9))
 
@@ -131,6 +132,28 @@ class RegexRuntimeTests(unittest.TestCase):
 
 
 class AcquisitionAmountTests(unittest.TestCase):
+    def test_personal_liquidity_total_does_not_become_component_prices(self):
+        item = NewsItem(title='최태원 회장, SK 주식 9440억원 매각 완료',
+            raw_snippet='최태원 회장은 SK 주식 5440억원을 매각하고 나머지 4000억원은 PRS 계약을 맺었다.',
+            url='https://example.com/owner-sale', source='example.com', origin='naver_news',
+            published_at=datetime(2026, 11, 5, 18, tzinfo=KST))
+        canonical, _ = _coalesce_recent_canonical_items([item])
+        facts = material_event_facts([classify_item(canonical[0], load_queries())])
+        self.assertIn('price:9440억원', facts)
+        self.assertIn('status:completed', facts)
+        self.assertNotIn('price:5440억원', facts)
+        self.assertNotIn('price:4000억원', facts)
+
+    def test_replay_recognizes_only_explicit_legacy_sent_facts(self):
+        current = 'event:alias:dl그룹카리플렉스|acquisition'
+        original = 'event:deal:dl그룹|카리플렉스|acquisition'
+        events = {
+            original: {'facts': ['stage:ongoing'], 'observed_facts': ['price:1.8조원']},
+            'event:deal:dl그룹|다른회사|acquisition': {'facts': ['price:2조원']},
+        }
+        self.assertEqual(prior_sent_facts(events, current, current, set()), {'stage:ongoing'})
+        self.assertEqual(prior_sent_facts(events, 'new', 'new', set()), set())
+
     def test_aggregate_acquisition_price_survives_new_share_unit_price(self):
         text = '신주 76만2195주를 주당 2624원(20억원)에 발행한다. 구주와 신주를 합친 인수 대금은 약 40억원이다.'
         facts = _price_facts(text, explicit_only=True)

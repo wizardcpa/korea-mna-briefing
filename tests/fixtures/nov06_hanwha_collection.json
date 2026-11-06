@@ -160,5 +160,23 @@
         "initial"
       ]
     }
+  },
+  {
+    "title": "[분석] 김동선, 한화M&S 지휘봉…지분 33% 확보 '거버넌스 강화'",
+    "url": "https://www.financialpost.co.kr/news/articleView.html?idxno=285122",
+    "source": "financialpost.co.kr",
+    "published_at": "2026-11-05T23:22:00+09:00",
+    "raw_snippet": "한화M&S는 김동선 사장의 주식 공개매수 결과를 반영해, 5일 최대주주 변경에 관한 사항을 공시하고 나섰다. 앞서 김 사장은 '책임경영 강화' 차원에서 지난달 12일부터 이달 2일까지 주식 공개매수를 집중적으로...",
+    "origin": "naver_news",
+    "metadata": {
+      "query": "공개매수",
+      "naver_link": "https://www.financialpost.co.kr/news/articleView.html?idxno=285122",
+      "query_provenance": [
+        "공개매수"
+      ],
+      "collection_passes": [
+        "initial"
+      ]
+    }
   }
 ]

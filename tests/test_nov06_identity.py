@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from newsclipper.classifier import classify_item
-from newsclipper.company_extractor import clean_company_candidate, explicit_funding_recipient, headline_primary_transaction_target, largest_shareholder_change_parties
+from newsclipper.company_extractor import clean_company_candidate, explicit_funding_recipient, headline_primary_transaction_target, largest_shareholder_change_parties, personal_share_disposal_parties
 from newsclipper.config import load_queries
 from newsclipper.event_history import evaluate_event_history, history_event_id, material_event_facts
 from newsclipper.issues import cluster_items, funding_amount_review, issue_key
@@ -76,10 +76,50 @@ class NovemberIdentityTests(unittest.TestCase):
         result = run_daily_preflight(classified)
         self.assertEqual(len(result.clusters), 1, [issue_key(item) for item in classified])
         cluster = result.clusters[0]
-        self.assertEqual(len(cluster.items), 9)
+        self.assertEqual(len(cluster.items), 10)
         self.assertEqual(history_event_id(cluster), 'event:deal:김동선|한화m&s|strategic-stake')
         for item in classified:
             self.assertNotIn('억원', item.item.metadata.get('companies', []))
+
+    def test_indirect_owner_result_needs_current_named_tender_filing(self):
+        title = "[분석] 김동선, 한화M&S 지휘봉…지분 33% 확보 '거버넌스 강화'"
+        lead = '한화M&S는 김동선 사장의 주식 공개매수 결과를 반영해, 5일 최대주주 변경에 관한 사항을 공시했다.'
+        self.assertEqual(largest_shareholder_change_parties(title, lead), ('김동선', '한화M&S'))
+        for invalid in ('지난해 ' + lead, lead.replace('김동선', '김동관'),
+                        lead.replace('한화M&S는', '한화에너지는'),
+                        lead.replace('변경에 관한 사항을 공시했다', '변경 예정이라고 밝혔다')):
+            self.assertIsNone(largest_shareholder_change_parties(title, invalid))
+
+    def test_personal_sale_binds_holder_to_issuer_without_employer_guess(self):
+        title = '최태원 SK그룹 회장, 9440억원 규모 지분 매각 완료'
+        snippet = '이에 따라 최 회장의 SK 지분율은 17.76%에서 15.49%로 낮아졌다.'
+        self.assertEqual(personal_share_disposal_parties(title, snippet), ('최태원', 'SK'))
+        self.assertIsNone(personal_share_disposal_parties(title, '최 회장은 지분을 매각했다.'))
+        self.assertIsNone(personal_share_disposal_parties(title, snippet.replace('최 회장', '김 회장')))
+        self.assertIsNone(personal_share_disposal_parties('최태원 회장, SK 경영권 지분 매각'))
+        self.assertIsNone(personal_share_disposal_parties('한빛, SK 지분 매각'))
+        combined = '장동현 SK 부회장 경영 일선서 퇴진…최태원, SK㈜ 지분 9440억 매각'
+        self.assertIsNone(personal_share_disposal_parties(combined))
+        self.assertEqual(personal_share_disposal_parties(combined, require_person_evidence=False), ('최태원', 'SK'))
+
+    def test_personal_sale_keys_keep_different_holders_and_issuers_separate(self):
+        titles = ['최태원 회장, SK 지분 9440억원 매각 완료',
+                  '김철수 회장, SK 지분 9440억원 매각 완료',
+                  '최태원 회장, LG 지분 9440억원 매각 완료']
+        items = [self.synthetic(title) for title in titles]
+        self.assertEqual(len(cluster_items(items)), 3)
+        self.assertEqual(issue_key(items[0]), 'deal:sk|최태원|strategic-stake')
+        wrong_evidence = self.synthetic('한빛, SK 지분 매각')
+        wrong_evidence.item.metadata['personal_share_disposal_evidence'] = {
+            'holder': '최태원', 'issuer': 'SK', 'corroborated_by': ['https://example.com/proof'],
+        }
+        self.assertNotEqual(issue_key(wrong_evidence), 'deal:sk|최태원|strategic-stake')
+
+    def test_countermove_word_is_not_a_related_company(self):
+        self.assertEqual(clean_company_candidate('맞불'), '')
+        item = self.synthetic('호반건설, 한진칼 최대주주 됐다…대한항공 맞불',
+                              '호반그룹은 최대주주 변경 사항을 공시했다.')
+        self.assertNotIn('맞불', item.item.metadata.get('companies', []))
 
     def test_passive_sale_to_generic_buyer_keeps_named_target(self):
         title = '시지트로닉스, 화장품사에 매각…공시 빠진 2차 증자 변수'

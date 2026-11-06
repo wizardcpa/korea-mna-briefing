@@ -30,6 +30,7 @@ from newsclipper.company_extractor import (
     is_plausible_transaction_entity,
     joint_acquisition_evidence,
     ownership_statistics_evidence,
+    personal_share_disposal_parties,
     shareholder_engagement_evidence,
 )
 from newsclipper.entity_identity import legacy_acronym_event_ids
@@ -1279,6 +1280,11 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         # Amounts and deal names in a market roundup are examples, not facts
         # about a single transaction represented by this commentary card.
         return {"status:observed"}
+    personal_disposal = all(row.event_type == "governance" for row in items) and any(
+        personal_share_disposal_parties(row.item.title, row.item.raw_snippet)
+        or row.item.metadata.get("personal_share_disposal_evidence")
+        for row in items
+    )
     facts: set[str] = set()
     state_observations: list[
         tuple[tuple[datetime, int, str, int], str, bool]
@@ -1533,13 +1539,17 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
                 # and admit snippet-only amounts only when the amount is directly
                 # labelled as this transaction's price.
                 facts.update(_price_facts(item.title))
-                facts.update(
-                    _price_facts(
-                        transaction_evidence_source,
-                        explicit_only=True,
+                if not personal_disposal:
+                    facts.update(
+                        _price_facts(
+                            transaction_evidence_source,
+                            explicit_only=True,
+                        )
                     )
-                )
-                facts.update(_linked_aggregate_acquisition_price_facts(item, transaction_evidence_source))
+                    facts.update(_linked_aggregate_acquisition_price_facts(item, transaction_evidence_source))
+                # Personal liquidity reports can split a headline total into
+                # a block sale and PRS financing. Snippet components are not
+                # alternate deal prices; retain only the headline's amounts.
         if item.origin != "dart":
             facts.update(_confirmed_news_stake_ratio_facts(classified))
         if item.origin == "dart":

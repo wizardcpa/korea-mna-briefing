@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from newsclipper.dedupe import canonical_article_url_key
-from newsclipper.company_extractor import COMPANY_CORE, personal_stake_transaction_parties, headline_equity_parties
+from newsclipper.company_extractor import COMPANY_CORE, personal_stake_transaction_parties, personal_share_disposal_parties, headline_equity_parties
 from newsclipper.event_semantics import is_owner_stake_tender_offer
 from newsclipper.event_history import history_event_id
 from newsclipper.issues import (
@@ -76,6 +76,42 @@ class DailyPreflightResult:
     diagnostics: dict[str, Any]
 
 
+def _reconcile_personal_share_disposals(items: list[ClassifiedItem]) -> list[dict[str, Any]]:
+    """Supply omitted personal-role evidence only for the exact same pair/day.
+
+    A company name alone is not a person. Weak headline parses can join a
+    holder/issuer event only when another current article proves that exact
+    holder is an individual disposing shares of that exact issuer.
+    """
+    anchors: dict[tuple[str, str, Any], list[str]] = {}
+    for row in items:
+        if row.item.origin == "dart" or row.event_type != EVENT_GOVERNANCE or not row.item.published_at:
+            continue
+        pair = personal_share_disposal_parties(row.item.title, row.item.raw_snippet)
+        if pair:
+            anchors.setdefault((*pair, row.item.published_at.date()), []).append(row.item.url)
+    changes = []
+    for row in items:
+        if row.item.origin == "dart" or not row.item.published_at:
+            continue
+        if personal_share_disposal_parties(row.item.title, row.item.raw_snippet):
+            continue
+        pair = personal_share_disposal_parties(row.item.title, row.item.raw_snippet, require_person_evidence=False)
+        if not pair:
+            continue
+        source_urls = anchors.get((*pair, row.item.published_at.date()), [])
+        if not source_urls:
+            continue
+        evidence = {"holder": pair[0], "issuer": pair[1], "corroborated_by": sorted(set(source_urls))}
+        row.item.metadata["personal_share_disposal_evidence"] = evidence
+        previous_type = row.event_type
+        row.event_type = EVENT_GOVERNANCE
+        row.story_role = "status_update"
+        row.control_effect = CONTROL_UNKNOWN
+        changes.append({"url": row.item.url, "previous_type": previous_type, **evidence})
+    return changes
+
+
 def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
     """Apply conservative, same-delivery safety checks.
 
@@ -88,6 +124,7 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
     """
 
     canonical_items, url_groups = _dedupe_canonical_urls(items)
+    personal_disposal_reconciliations = _reconcile_personal_share_disposals(canonical_items)
     owner_tender_reconciliations = _reconcile_owner_tender_taxonomy(canonical_items)
     internal_transfer_reconciliations = _reconcile_internal_stake_transfers(canonical_items)
     internal_merger_reconciliations = _reconcile_internal_merger_filings(canonical_items)
@@ -141,6 +178,7 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
         "input_items": len(items),
         "output_items": len(canonical_items),
         "owner_tender_taxonomy_reconciliations": owner_tender_reconciliations,
+        "personal_share_disposal_reconciliations": personal_disposal_reconciliations,
         "internal_transfer_reconciliations": internal_transfer_reconciliations,
         "internal_merger_reconciliations": internal_merger_reconciliations,
         "completed_combination_reconciliations": completed_combination_reconciliations,

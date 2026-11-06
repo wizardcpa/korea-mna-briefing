@@ -1,0 +1,59 @@
+{
+  "source": "Actual Nov6 raw observations; buyer nationality independently verified from DART 20261105000297.",
+  "items": [
+    {
+      "title": "케이앤인터내셔널, 시지트로닉스 지분 5.56% 보고",
+      "url": "https://www.vegannews.co.kr/news/article.html?no=401077",
+      "source": "vegannews.co.kr",
+      "published_at": "2026-11-05T21:50:00+09:00",
+      "raw_snippet": "주식 양수도 계약이 완료돼 최대주주 변경이 확정되면 관련 사항을 별도 공시한다는 내용도 담겼다. 이번 보고만으로 주식 양수도와 최대주주 변경이 완료된 것은 아니다. 시지트로닉스는 10월 29일 별도 공시에서...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식양수도",
+        "naver_link": "https://www.vegannews.co.kr/news/article.html?no=401077",
+        "query_provenance": [
+          "주식양수도"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "시지트로닉스, 화장품사에 매각…공시 빠진 2차 증자 '변수'",
+      "url": "https://dealsite.co.kr/articles/172069",
+      "source": "dealsite.co.kr",
+      "published_at": "2026-11-06T08:02:00+09:00",
+      "raw_snippet": "변경 계약을 체결했다. 케이앤인터내셔널은 이와 별도로 시지트로닉스가 발행하는 신주 76만2195주를 주당 2624원(20억원)에 제3자배정 방식으로 인수한다. 구주와 신주를 합친 인수 대금은 약 40억원이다. 구주 매각가...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://dealsite.co.kr/articles/172069",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "시지트로닉스, 화장품사에 매각…공시 빠진 2차 증자 '변수'",
+      "url": "https://dealsite.co.kr/articles/172069",
+      "source": "dealsite.co.kr",
+      "published_at": "2026-11-06T08:02:00+09:00",
+      "raw_snippet": "경영권 매각에 나섰다. 그러나 새 주인이 투입하는 40억원 가운데 회사에 유입되는 자금은 절반에 그치고... 지분율은 25% 수준까지 오르지만 증자가 무산되면 안정적인 경영권 지분을 확보하기 어렵다”고 우려했다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 무산",
+        "naver_link": "https://dealsite.co.kr/articles/172069",
+        "query_provenance": [
+          "매각 무산"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    }
+  ]
+}

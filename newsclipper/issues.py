@@ -21,7 +21,7 @@ from newsclipper.company_extractor import (
     explicit_funding_recipient, evidence_transaction_target,
     headline_has_generic_acquisition_target,
     headline_control_sale_parties,
-    personal_stake_transaction_parties, largest_shareholder_change_parties, qualified_acquisition_parties,
+    personal_stake_transaction_parties, largest_shareholder_change_parties, personal_share_disposal_parties, qualified_acquisition_parties,
     corroborated_article_target,
     resource_asset_transaction,
     headline_personnel_change_subject, headline_primary_transaction_clause,
@@ -1838,6 +1838,9 @@ def _cluster_items_with_entity_identity(
 
 
 def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
+    personal_sales = {_personal_share_disposal_key(item) for item in items}
+    if len(personal_sales) == 1 and "" not in personal_sales:
+        return next(iter(personal_sales))
     ownership_results = {_largest_shareholder_change_key(item) for item in items}
     if len(ownership_results) == 1 and "" not in ownership_results:
         return next(iter(ownership_results))
@@ -4007,6 +4010,9 @@ def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
     owner_change_key = _largest_shareholder_change_key(item)
     if owner_change_key:
         return owner_change_key
+    personal_sale_key = _personal_share_disposal_key(item)
+    if personal_sale_key:
+        return personal_sale_key
     internal_key = _reconciled_internal_transfer_key(item)
     if internal_key:
         return internal_key
@@ -4108,6 +4114,21 @@ def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
     if len(tokens) >= 2:
         return "topic:" + "|".join(sorted(tokens[:3])) + "|" + action
     return "url:" + (item.item.url.strip().lower() or _normalize(item.item.title))
+
+
+def _personal_share_disposal_key(item: ClassifiedItem) -> str:
+    pair = personal_share_disposal_parties(item.item.title, item.item.raw_snippet)
+    if not pair:
+        evidence = item.item.metadata.get("personal_share_disposal_evidence")
+        if isinstance(evidence, dict) and evidence.get("corroborated_by"):
+            candidate = personal_share_disposal_parties(
+                item.item.title, item.item.raw_snippet, require_person_evidence=False,
+            )
+            if candidate == (evidence.get("holder"), evidence.get("issuer")):
+                pair = candidate
+    if not pair:
+        return ""
+    return "deal:" + "|".join(sorted(_canonical_company_name(value) for value in pair)) + "|strategic-stake"
 
 
 def _largest_shareholder_change_key(item: ClassifiedItem) -> str:

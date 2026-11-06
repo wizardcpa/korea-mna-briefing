@@ -32,6 +32,7 @@ from newsclipper.company_extractor import (
     scoped_asset_transaction_evidence,
     shareholder_engagement_evidence,
     largest_shareholder_change_parties,
+    personal_share_disposal_parties,
 )
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.geography_evidence import korean_transaction_target_operations, validated_geography_parties, transaction_geography_headline
@@ -725,6 +726,19 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
         # An announcement alone also does not prove that closing has happened.
         headline_status = infer_deal_status(item.title, "")
         deal_status = headline_status if headline_status in {STATUS_SIGNED, STATUS_COMPLETED, STATUS_FAILED} else STATUS_ANNOUNCED
+    elif item.origin != "dart" and is_personal_liquidity_share_sale(item.title, item.raw_snippet):
+        # Personal disposal is separate from another group's buyout, IPO or
+        # personnel news in the snippet. Retained control/PRS does not erase
+        # an explicit current closing in the headline.
+        deal_status = infer_deal_status(item.title, "진행 중 딜/매각설")
+        if not is_tentative_transaction_milestone(item.title) and re.search(
+            r"(?:매각|처분)\s*(?:끝냈|마쳤|했다|완료|종결)|팔았다", item.title,
+        ):
+            deal_status = STATUS_COMPLETED
+        control_effect = CONTROL_NON_CONTROL if re.search(
+            r"(?:최대주주|경영권|지배력|지배권).{0,15}(?:유지|변동\s*없|영향\s*없)",
+            item.title + " " + item.raw_snippet,
+        ) else CONTROL_UNKNOWN
     return EditorialTaxonomy(
         event_type=event_type,
         deal_status=deal_status,
@@ -785,7 +799,7 @@ def infer_event_type(
             return EVENT_MARKET_INSIGHT
         if is_personal_liquidity_share_sale(item.title, item.raw_snippet) or is_self_tender_shareholder_disposal(item.title, item.raw_snippet):
             return EVENT_GOVERNANCE
-        if largest_shareholder_change_parties(item.title) and control_effect not in {CONTROL_TRANSFER, CONTROL_JOINT}:
+        if largest_shareholder_change_parties(item.title, item.raw_snippet) and control_effect not in {CONTROL_TRANSFER, CONTROL_JOINT}:
             return EVENT_GOVERNANCE
         if is_transaction_earnings_recap(item.title, item.raw_snippet) or is_general_enforcement_administration(item.title):
             return EVENT_NON_DEAL
@@ -968,7 +982,7 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
         return ROLE_SERVICE
     if is_personal_liquidity_share_sale(item.title, item.raw_snippet) or is_self_tender_shareholder_disposal(item.title, item.raw_snippet):
         return ROLE_STATUS_UPDATE
-    if largest_shareholder_change_parties(item.title):
+    if largest_shareholder_change_parties(item.title, item.raw_snippet):
         return ROLE_STATUS_UPDATE
     if portfolio_finance_rebuttal_evidence(item.title, item.raw_snippet):
         return ROLE_ANALYSIS
@@ -1765,6 +1779,12 @@ def is_retrospective_business_profile(title: str) -> bool:
 def is_personal_liquidity_share_sale(title: str, snippet: str = "") -> bool:
     if re.search(r"시나리오|가능성|전망|할까|할지|대안|선택지", title) and not re.search(r"(?:매각|처분).{0,10}(?:완료|종결|계약\s*체결|결정)", title):
         return False
+    parties = personal_share_disposal_parties(title, snippet)
+    if parties:
+        # The holder/issuer pair proves this is a personal share disposal.
+        # Purpose need not be repeated in every outlet's headline. Control
+        # sales remain M&A, and background deals cannot supply that claim.
+        return not bool(re.search(r"경영권\s*(?:매각|이전|인수)|최대주주\s*(?:변경|교체|상실)", title))
     if not re.search(r"(?:재산\s*분할|이혼|상속세|증여세).{0,20}(?:마련|확보|대비)|(?:재산분할금|상속세|증여세)", title):
         return False
     if not re.search(r"(?:주식|지분).{0,24}(?:매각|처분)", title):

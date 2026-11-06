@@ -114,7 +114,8 @@ def _bindings(item: NewsItem) -> list[tuple[str, str]]:
                 rf"^[\s'‘\"“]*{token}['’\"”]?\s*[,，]\s*경영권\s*(?:양수도|매각|양도)\s*(?:계약|추진|검토|체결)", item.title,
             ):
                 targets.append(("target", name))
-        return sorted(set(targets) | set(_headline_sale_bindings(item, names)))
+        bindings = sorted(set(targets) | set(_headline_sale_bindings(item, names)))
+        return sorted(set(bindings) | set(_current_snippet_buyers(item, bindings)))
     if not isinstance(roles, dict):
         return []
     result = []
@@ -126,7 +127,39 @@ def _bindings(item: NewsItem) -> list[tuple[str, str]]:
             for name in values:
                 if isinstance(name, str) and len(_name(name)) >= 2 and _mentioned(name, item.title + " " + item.raw_snippet) and not _names_a_subsidiary(name, item.title):
                     result.append((role, name))
-    return result
+    return sorted(set(result) | set(_current_snippet_buyers(item, result)))
+
+
+def _current_snippet_buyers(item: NewsItem, bindings: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Bind an explicitly named acquirer of the headline target's shares.
+
+    A generic buyer in the title can be named in the source lead. Require the
+    same target and direct subject/object grammar; an investor, customer or
+    parent mentioned elsewhere is not a counterparty country signal.
+    """
+    if any(role == "buyer" for role, _ in bindings):
+        return []
+    targets = {name for role, name in bindings if role == "target" and _mentioned(name, item.title)}
+    if not targets:
+        return []
+    text = item.raw_snippet
+    dense = _name(text)
+    names = {row.get("name", "") for row in _load_registry() if isinstance(row, dict)}
+    names = {name for name in names if name and name not in targets and _name(name) in dense}
+    buyers = set()
+    for clause in re.split(r"(?<=[.!?。])\s+|\n", text):
+        if re.search(r"지난해|작년|과거|당시|이전\s*거래", clause):
+            continue
+        for buyer in names:
+            for target in targets:
+                if re.search(
+                    rf"(?:^|\s){re.escape(buyer)}(?:은|는|이|가)\s*"
+                    rf"(?:(?:이와\s*별도로|이번에|현재|추가로|또한)\s*)?{re.escape(target)}"
+                    r"(?:가\s*발행하는|의)?\s*(?:신주|주식|지분)[^.!?。]{0,100}"
+                    r"(?:인수|취득)(?:한다|했다|할|하기로|하는)", clause,
+                ):
+                    buyers.add(("buyer", buyer))
+    return sorted(buyers)
 
 
 def _headline_sale_bindings(item: NewsItem, names: set[str]) -> list[tuple[str, str]]:

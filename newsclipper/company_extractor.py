@@ -929,6 +929,26 @@ def largest_shareholder_change_parties(title: str, snippet: str = "") -> tuple[s
         rf"^(?P<buyer>{COMPANY_CORE}){role}\s*[,，]\s*\d[\d,.]*\s*(?:조|억|만)?원\s*"
         rf"공개매수\s*(?:마무리|완료|종료)(?:…|⋯|\.{{2,}})\s*(?P<target>{issuer})\s+최대주주\s*{result}",
     )
+    # An analytical headline can report the same completed ownership result
+    # without repeating 'largest shareholder'. Require the named issuer and
+    # person in the headline AND one current lead sentence linking their
+    # tender result to the ownership-change filing. A mere stake holding or
+    # historical reference must not manufacture a change of control.
+    indirect = re.match(
+        rf"^(?P<buyer>[가-힣]{{2,4}}){role}\s*[,，]\s*(?P<target>{issuer})\s+"
+        r"(?:지휘봉|지분\s*\d+(?:\.\d+)?\s*%\s*확보)", headline,
+    )
+    if indirect:
+        buyer, target = indirect["buyer"], indirect["target"]
+        for clause in re.split(r"(?<=[.!?。])\s+|\n", clean_html_text(snippet)):
+            if re.search(r"지난해|작년|과거|당시|한때|앞서|변경\s*(?:예정|가능|검토)", clause):
+                continue
+            if re.search(
+                rf"(?<![가-힣A-Za-z0-9]){re.escape(target)}(?:은|는|이|가)\s+"
+                rf"{re.escape(buyer)}{role}(?:의)?\s+(?:주식\s+)?공개매수\s+결과"
+                r"[^.!?。]{0,100}최대주주\s+변경[^.!?。]{0,30}공시", clause,
+            ):
+                return buyer, target
     for pattern in patterns:
         match = re.match(pattern, headline)
         if not match:
@@ -949,6 +969,77 @@ def largest_shareholder_change_parties(title: str, snippet: str = "") -> tuple[s
                     break
             return buyer, target
     return None
+
+
+@lru_cache(maxsize=8192)
+def personal_share_disposal_parties(
+    title: str, snippet: str = "", *, require_person_evidence: bool = True,
+) -> tuple[str, str] | None:
+    """Bind an individual's disposed shares to their named issuer.
+
+    Employment is not issuer evidence. If a headline omits the issuer, only
+    that holder's explicitly reduced issuer stake in the lead can supply it.
+    This identity intentionally survives a change from announced to completed
+    disposal and matches the existing holder/issuer strategic-stake ledger.
+    """
+    headline = LEADING_BRACKET_RE.sub("", clean_html_text(title)).strip()
+    lead = clean_html_text(snippet)
+    headline = re.sub(r"㈜|\(주\)|주식회사\s*", "", headline)
+    lead = re.sub(r"㈜|\(주\)|주식회사\s*", "", lead)
+    first_clause = re.split(r"…|⋯|\.{2,}", headline, maxsplit=1)[0]
+    if not re.search(r"매각|처분|팔았", first_clause):
+        later_clause = headline[len(first_clause):].lstrip("…⋯. ")
+        if re.match(r"[가-힣]{2,4}\s*[,，]", later_clause):
+            headline = later_clause
+    if not re.search(r"매각|처분|팔았", headline):
+        return None
+    if re.search(r"경영권|최대주주\s*(?:변경|교체)|지배권\s*(?:이전|매각)", headline):
+        return None
+    role = r"(?:회장|부회장|사장|대표|창업주|창업자)"
+    # Start with a personal subject, including a leading quotation describing
+    # the purpose. A short Korean company name alone is never a person.
+    person = re.match(
+        rf"^(?:[‘'\"][^’'\"]+[’'\"]\s*(?:마련한\s+)?)?"
+        rf"(?P<holder>[가-힣]{{2,4}})(?=\s|[,，])", headline,
+    )
+    if not person:
+        return None
+    holder = person["holder"]
+    if not clean_company_candidate(holder) or re.search(
+        r"(?:그룹|은행|증권|보험|공사|공단|재단)$", holder,
+    ):
+        return None
+    holder_context = headline[person.start():person.end() + 35]
+    if require_person_evidence and not (re.search(role, holder_context)
+            or re.search(rf"(?<![가-힣])(?:{re.escape(holder)}|{re.escape(holder[:1])})\s+(?:{COMPANY_CORE}\s+)?{role}", lead)
+            or re.search(r"재산\s*분할|이혼|개인\s*자금", headline + " " + lead)):
+        return None
+    # Restrict direct evidence to the same headline clause, before later news
+    # about another manager or another transaction starts.
+    segment = re.split(r"…|⋯|\.{2,}", headline, maxsplit=1)[0]
+    if not re.search(r"매각|처분|팔았", segment):
+        remainder = headline[len(segment):]
+        if re.search(r"[가-힣]{2,4}\s*[,，]", remainder):
+            return None
+        segment = headline
+    match = re.search(
+        rf"(?<![가-힣A-Za-z0-9])(?P<issuer>{COMPANY_CORE}?)\s*"
+        r"(?:주식|지분)(?:을|를)?\s*[^…⋯.!?]{0,55}?(?:매각|처분|팔았)", segment,
+    )
+    issuer = clean_company_candidate(match["issuer"]) if match else ""
+    if not issuer:
+        # 'X Group chairman sold shares' is not enough. Recover only the
+        # issuer whose same holder's stake is explicitly reported as falling.
+        reduced = re.search(
+            rf"(?<![가-힣])(?:{re.escape(holder)}|{re.escape(holder[:1])})\s+{role}의\s+"
+            rf"(?P<issuer>{COMPANY_CORE}?)\s*지분율(?:은|이)?\s+"
+            r"\d+(?:\.\d+)?\s*%에서\s*\d+(?:\.\d+)?\s*%로\s*"
+            r"(?:낮아|하락|줄|감소)", lead,
+        )
+        issuer = clean_company_candidate(reduced["issuer"]) if reduced else ""
+    if not issuer or issuer == holder:
+        return None
+    return holder, issuer
 
 
 def personal_stake_transaction_parties(title: str, snippet: str = "") -> tuple[str, str] | None:
@@ -4086,7 +4177,7 @@ def clean_company_candidate(raw: str) -> str:
     if owned_business_unit:
         value = owned_business_unit.group("owner").strip()
     if not value or value in STOPWORDS or value.upper() in STOPWORDS or value in {
-        "직접", "본격", "변경", "무증자", "프리", "회생법원", "회생법원에", "공개경쟁입찰로",
+        "직접", "본격", "변경", "무증자", "프리", "맞불", "회생법원", "회생법원에", "공개경쟁입찰로",
     }:
         return ""
     if re.fullmatch(r"(?:조|억|만|천)?원|달러|유로|파운드|(?:화장품|금융|보험|제약|바이오|반도체|게임|통신|유통|건설)사", value):
