@@ -5,7 +5,7 @@ from copy import deepcopy
 from datetime import datetime, timedelta
 from typing import Any, Callable
 import json
-import re
+from newsclipper import regex as re
 
 from newsclipper.company_extractor import business_unit_transaction_evidence
 from newsclipper.geography_evidence import (

@@ -6,6 +6,7 @@ import re
 import urllib.parse
 import urllib.request
 import zipfile
+from decimal import Decimal
 from typing import Any
 
 
@@ -18,8 +19,8 @@ ROLE_TERMS = {
     "merger_party": ("합병상대회사", "피합병회사", "합병회사"),
     "surviving_company": ("존속회사", "합병존속회사"),
     "dissolving_company": ("소멸회사", "합병소멸회사"),
-    "buyer": ("양수인", "매수인", "인수자"),
-    "seller": ("양도인", "매도인", "거래상대방"),
+    "buyer": ("양수인", "매수인", "인수자", "영업양수자"),
+    "seller": ("양도인", "매도인", "거래상대방", "영업양도자"),
 }
 ROLE_PRIORITY = (
     "target",
@@ -45,7 +46,7 @@ COMPANY_FIELD_BOUNDARY_TERMS = {
     "회사와의관계",
     "발행회사와의관계",
 }
-VALUE_LABEL_TERMS = ("양수금액", "양도가액", "취득금액", "처분금액", "거래금액", "거래대금")
+VALUE_LABEL_TERMS = ("양수금액", "양도금액", "양수가액", "양도가액", "취득금액", "처분금액", "거래금액", "거래대금")
 DART_ROLE_ONLY_TERMS = {
     "대표",
     "대표자",
@@ -54,6 +55,8 @@ DART_ROLE_ONLY_TERMS = {
     "기타비상무이사",
     "양수인",
     "양도인",
+    "영업양수자",
+    "영업양도자",
     "매수인",
     "매도인",
     "인수자",
@@ -99,6 +102,8 @@ MERGER_ROLE_MARKERS = (
 MATERIAL_FIELD_LABELS = {
     "transaction_amount": (
         "양수금액",
+        "양도금액",
+        "양수가액",
         "양도가액",
         "취득금액",
         "처분금액",
@@ -141,7 +146,10 @@ MATERIAL_FIELD_LABELS = {
         "취득예정일",
         "처분예정일",
         "종료예정일",
+        "양수일자",
+        "양도일자",
     ),
+    "business_scope": ("양수목적물", "양도목적물"),
     "conditions": (
         "선행조건",
         "거래조건",
@@ -207,13 +215,18 @@ def extract_dart_transaction_detail(
     report_name: str,
 ) -> dict[str, Any]:
     rows = _html_rows(document)
+    transaction_type = _transaction_type(report_name)
+    role_terms = dict(ROLE_TERMS)
+    if transaction_type == "sale":
+        role_terms["seller"] = tuple(term for term in ROLE_TERMS["seller"] if term != "거래상대방")
+        role_terms["buyer"] = (*ROLE_TERMS["buyer"], "거래상대방")
     role_values: dict[str, list[str]] = {role: [] for role in ROLE_TERMS}
 
     for cells in rows:
         if not cells:
             continue
         normalized_cells = [_normalize_label(value) for value in cells]
-        for role, terms in ROLE_TERMS.items():
+        for role, terms in role_terms.items():
             role_indexes = [
                 index
                 for index, value in enumerate(normalized_cells)
@@ -254,7 +267,7 @@ def extract_dart_transaction_detail(
             role, company = inline_party
             _append_unique(role_values[role], company)
 
-    if not role_values["target"] and _transaction_type(report_name) == "sale":
+    if not role_values["target"] and transaction_type == "sale":
         explicit_target = _explicit_full_disposal_target(document)
         if explicit_target:
             _append_unique(role_values["target"], explicit_target)
@@ -268,24 +281,26 @@ def extract_dart_transaction_detail(
             if _company_key(company) != issuer_key:
                 _append_unique(parties, company, key=_company_key)
 
-    transaction_type = _transaction_type(report_name)
     result: dict[str, Any] = {
         "transaction_type": transaction_type,
         "transaction_parties": parties,
     }
-    compact_roles = {role: values for role, values in role_values.items() if values}
-    if compact_roles:
-        result["transaction_party_roles"] = compact_roles
-    transaction_value = _extract_transaction_value(rows)
-    if transaction_value:
-        result["transaction_value"] = transaction_value
     material_fields = _extract_transaction_material_fields(
         rows,
         parties=parties,
         role_values=role_values,
     )
+    transaction_value = str(material_fields.get("transaction_amount") or "")
     if transaction_value:
-        material_fields.setdefault("transaction_amount", transaction_value)
+        result["transaction_value"] = transaction_value
+    # A labeled counterparty belongs on the opposite side from the issuer.
+    if transaction_type == "sale" and role_values["buyer"]:
+        role_values["seller"] = [issuer]
+    elif transaction_type == "acquisition" and role_values["seller"]:
+        role_values["buyer"] = [issuer]
+    compact_roles = {role: values for role, values in role_values.items() if values}
+    if compact_roles:
+        result["transaction_party_roles"] = compact_roles
     if transaction_type == "merger" and _has_internal_merger_evidence(
         document,
         issuer=issuer,
@@ -447,7 +462,7 @@ def _html_rows(document: str) -> list[list[str]]:
         row_html = match.group("row") or ""
         cells = [
             _clean_html(cell)
-            for cell in re.findall(r"<t[dh]\b[^>]*>(.*?)</t[dh]>", row_html, flags=re.IGNORECASE | re.DOTALL)
+            for _, cell in re.findall(r"<(td|th|te|tu)\b[^>]*>(.*?)</\1>", row_html, flags=re.IGNORECASE | re.DOTALL)
         ]
         if any(cells):
             # Column positions are meaningful in before/after correction
@@ -457,8 +472,8 @@ def _html_rows(document: str) -> list[list[str]]:
 
 
 def _html_blocks(document: str) -> list[str]:
-    blocks = re.findall(r"<(?:td|p)\b[^>]*>(.*?)</(?:td|p)>", document, flags=re.IGNORECASE | re.DOTALL)
-    return [value for block in blocks if (value := _clean_html(block))]
+    blocks = re.findall(r"<(td|te|tu|p)\b[^>]*>(.*?)</\1>", document, flags=re.IGNORECASE | re.DOTALL)
+    return [value for _, block in blocks if (value := _clean_html(block))]
 
 
 def _clean_html(value: str) -> str:
@@ -593,6 +608,7 @@ def _inline_merger_role_party(value: str) -> tuple[str, str] | None:
 
     match = re.fullmatch(
         r"\s*(?:[-·]\s*|\(\s*\d+\s*\)\s*)?"
+        r"(?:합병\s*(?:전|후)\s*[:：]\s*)?"
         r"(?P<company>[가-힣A-Za-z0-9&.·㈜()\- ]{2,80}?)\s*"
         r"\((?P<role>합병회사|피합병회사|존속회사|소멸회사|"
         r"합병존속회사|합병소멸회사)\)\s*[.,;]?\s*",
@@ -661,9 +677,14 @@ def _extract_transaction_material_fields(
 
     result: dict[str, Any] = {}
     correction_after_column: int | None = None
+    currency_unit = ""
     for cells in rows:
         if not cells:
             correction_after_column = None
+            continue
+        unit_match = re.fullmatch(r"\(?\s*단위\s*[:：]\s*(백만\s*원|천\s*원|억\s*원|원)\s*\)?", " ".join(cells).strip())
+        if unit_match:
+            currency_unit = re.sub(r"\s+", "", unit_match.group(1))
             continue
         row_after_column = _correction_after_column([cells])
         if row_after_column is not None:
@@ -691,6 +712,19 @@ def _extract_transaction_material_fields(
                 value = _next_material_value(cells, index + 1)
             if not value:
                 continue
+            if field in {"transaction_amount", "share_count", "holding_ratio"}:
+                # A missing TE/TU value must never turn the next TD label
+                # (for example 소유주식수(주)) into a numeric deal fact.
+                if not re.match(r"^[+−-]?\d", value):
+                    continue
+                if field == "share_count" and not re.fullmatch(r"[\d,]+(?:\.\d+)?\s*(?:주|좌)?", value):
+                    continue
+            if field == "transaction_amount" and re.fullmatch(r"[\d,]+(?:\.\d+)?", value):
+                label_unit = re.search(r"\((백만\s*원|천\s*원|억\s*원|원)\)", label)
+                unit = re.sub(r"\s+", "", label_unit.group(1)) if label_unit else currency_unit
+                multiplier = {"백만원": 1_000_000, "천원": 1_000, "억원": 100_000_000}.get(unit)
+                if multiplier:
+                    value = format(Decimal(value.replace(",", "")) * multiplier, "f")
             # Prefer the first explicit value for a field. DART correction
             # tables commonly repeat the same label in explanatory footnotes.
             result.setdefault(field, value)
@@ -719,7 +753,7 @@ def _correction_after_column(rows: list[list[str]]) -> int | None:
 def _clean_material_value(raw_value: str) -> str:
     value = re.sub(r"\s+", " ", raw_value).strip(" .,:;|")
     normalized = _normalize_label(value)
-    if not normalized or normalized in DART_ROLE_ONLY_TERMS:
+    if not normalized or _is_dart_schema_label(normalized):
         return ""
     if normalized in {"삭제", "항목삭제", "내용삭제", "기재삭제", "삭제함", "공란", "미기재"}:
         return ""
@@ -791,13 +825,15 @@ def _has_internal_merger_evidence(
     if len(party_keys) < 2:
         return False
 
-    ownership_terms = (
+    ownership_terms = tuple(_normalize_label(term) for term in (
         "완전자회사",
         "100%자회사",
         "주식을100%소유",
+        "주식을100%보유",
         "지분을100%소유",
+        "지분100%를소유",
         "발행주식총수를소유",
-    )
+    ))
     issuer_key = _company_key(issuer)
     counterpart_keys = party_keys.difference({issuer_key})
     for cells in _html_rows(document):

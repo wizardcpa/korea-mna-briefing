@@ -1,0 +1,177 @@
+import copy
+import json
+import unittest
+import tempfile
+from datetime import datetime, timedelta
+from pathlib import Path
+
+from newsclipper.classifier import classify_item
+from newsclipper.company_extractor import clean_company_candidate, explicit_funding_recipient, headline_primary_transaction_target, largest_shareholder_change_parties
+from newsclipper.config import load_queries
+from newsclipper.event_history import evaluate_event_history, history_event_id, material_event_facts
+from newsclipper.issues import cluster_items, funding_amount_review, issue_key
+from newsclipper.models import NewsItem
+from newsclipper.pipeline import _coalesce_recent_canonical_items
+from newsclipper.preflight import run_daily_preflight
+
+
+class NovemberIdentityTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.config = load_queries()
+        cls.rows = json.loads((Path(__file__).parent / 'fixtures/nov06_identity_observations.json').read_text(encoding='utf-8'))
+        cls.cache = {}
+
+    def article(self, fragment):
+        row = next(row for row in self.rows if fragment in row['url'])
+        if row['url'] not in self.cache:
+            raw = copy.deepcopy(row)
+            raw['published_at'] = datetime.fromisoformat(raw['published_at'])
+            self.cache[row['url']] = classify_item(NewsItem(**raw), self.config)
+        return copy.deepcopy(self.cache[row['url']])
+
+    def synthetic(self, title, snippet=''):
+        return classify_item(NewsItem(title, 'https://example.com/'+str(hash(title)), 'fixture',
+            datetime.fromisoformat('2026-11-06T07:00:00+09:00'), snippet), self.config)
+
+    def assert_one_event(self, fragments):
+        items = [self.article(fragment) for fragment in fragments]
+        clusters = cluster_items(items)
+        self.assertEqual(len(clusters), 1, [issue_key(item) for item in items])
+        self.assertEqual(history_event_id(clusters[0]), history_event_id(cluster_items(items[::-1])[0]))
+        self.assertFalse(history_event_id(clusters[0]).startswith('event:article:'))
+        return clusters[0]
+
+    def test_jtbc_sale_process_keeps_one_issuer(self):
+        cluster = self.assert_one_event(('AKR20261103115030FE8', '12194543', '2026110318234868560'))
+        self.assertIn('jtbc', history_event_id(cluster))
+        self.assertNotIn('status:preferred-bidder', material_event_facts(cluster.items))
+
+    def test_store_sale_additive_particle_does_not_split_asset(self):
+        self.assert_one_event(('202611031818424495', '2026110335531'))
+
+    def test_different_stores_and_buyer_led_sale_keep_targets(self):
+        items = [self.synthetic('롯데백화점 전주점도 매물로', '롯데쇼핑은 전주점 매각을 추진한다.'),
+                 self.synthetic('롯데백화점 광주점도 매물로', '롯데쇼핑은 광주점 매각을 추진한다.'),
+                 self.synthetic('한빛, 새봄 매각 추진')]
+        self.assertEqual(len(cluster_items(items)), 3)
+        self.assertNotIn('ownership-transfer:한빛', issue_key(items[-1]))
+
+    def test_recipient_does_not_become_round_prefix(self):
+        self.assert_one_event(('9004111222625857', 'idxno=216949'))
+        self.assertEqual(explicit_funding_recipient('새봄, 푸른기업의 10억 프리 시리즈A 투자 유치 주도'), '')
+        self.assertEqual(explicit_funding_recipient("에이아이비즈, 시리즈 A 투자 유치로 'AI 제조 에이전트' 강화",
+            '전문기업 에이아이비즈(대표 하승재)가 최근 시리즈A 투자를 유치했다고 밝혔다.'), '에이아이비즈')
+
+    def test_target_first_owner_result_matches_buyer_first(self):
+        cluster = self.assert_one_event(('idxno=124467', '1793891110691382276'))
+        self.assertIn('김동선', history_event_id(cluster))
+        self.assertIn('한화m&s', history_event_id(cluster))
+
+    def test_all_collected_hanwha_results_survive_normal_canonical_entry_point(self):
+        rows = json.loads((Path(__file__).parent / 'fixtures/nov06_hanwha_collection.json').read_text(encoding='utf-8'))
+        raw = [NewsItem(**{**row, 'published_at': datetime.fromisoformat(row['published_at'])}) for row in rows]
+        canonical, _ = _coalesce_recent_canonical_items(raw)
+        classified = [classify_item(item, self.config) for item in canonical]
+        result = run_daily_preflight(classified)
+        self.assertEqual(len(result.clusters), 1, [issue_key(item) for item in classified])
+        cluster = result.clusters[0]
+        self.assertEqual(len(cluster.items), 9)
+        self.assertEqual(history_event_id(cluster), 'event:deal:김동선|한화m&s|strategic-stake')
+        for item in classified:
+            self.assertNotIn('억원', item.item.metadata.get('companies', []))
+
+    def test_passive_sale_to_generic_buyer_keeps_named_target(self):
+        title = '시지트로닉스, 화장품사에 매각…공시 빠진 2차 증자 변수'
+        item = self.synthetic(title, '시지트로닉스 경영권 지분을 화장품 업체가 인수한다.')
+        self.assertEqual(headline_primary_transaction_target(title), '시지트로닉스')
+        self.assertEqual(history_event_id(cluster_items([item])[0]), 'event:ownership-transfer:시지트로닉스')
+        other = self.synthetic('새봄, 화장품사에 매각…2차 증자')
+        self.assertEqual(len(cluster_items([item, other])), 2)
+
+    def test_confirmed_owner_result_not_hypothesis_or_unrelated_owner(self):
+        self.assertIsNone(largest_shareholder_change_parties('김동선, 한화M&S 최대주주 돼도 별도 과제'))
+        one = self.synthetic('한빛 최대주주 김철수 사장으로 변경…지분 32.99% 확보')
+        two = self.synthetic('새봄 최대주주 김철수 사장으로 변경…지분 32.99% 확보')
+        other = self.synthetic('한빛 최대주주 박영수 사장으로 변경…지분 33% 확보')
+        self.assertEqual(len(cluster_items([one, two, other])), 3)
+
+    def test_hanjin_group_and_short_owner_names_match(self):
+        self.assert_one_event(('6447916', 'idxno=641959', '1065593967907762'))
+
+    def test_each_owner_result_repost_alone_is_unchanged_next_day(self):
+        for fragments in (('idxno=124467', '1793891110691382276'),
+                          ('6447916', 'idxno=641959', '1065593967907762')):
+            cluster = self.assert_one_event(fragments)
+            sent_at = max(item.item.published_at for item in cluster.items)
+            with tempfile.TemporaryDirectory() as directory:
+                ledger = Path(directory) / 'events.json'
+                ledger.write_text(json.dumps({'version': 1, 'events': {history_event_id(cluster): {
+                    'facts': sorted(material_event_facts(cluster)), 'facts_schema_version': 4,
+                    'first_seen': sent_at.isoformat(), 'last_seen': sent_at.isoformat(), 'last_sent': sent_at.isoformat(),
+                }}}), encoding='utf-8')
+                for fragment in fragments:
+                    original = self.article(fragment).item
+                    repeated = classify_item(NewsItem(original.title, 'https://another.example/'+fragment,
+                        'fixture', sent_at + timedelta(days=1), original.raw_snippet), self.config)
+                    display, statuses, _ = evaluate_event_history([repeated], ledger, as_of=sent_at + timedelta(days=1, hours=1))
+                    self.assertFalse(display, (fragment, statuses))
+                    self.assertEqual(set(statuses.values()), {'unchanged'})
+
+    def test_non_entities_are_not_transaction_parties(self):
+        for value in ('본격', '변경', '무증자', '프리', '회생법원에', '공개경쟁입찰로', '억원', '화장품사'):
+            self.assertEqual(clean_company_candidate(value), '')
+        for value in ('프리뉴', '프리드라이프', '본아이에프'):
+            self.assertEqual(clean_company_candidate(value), value)
+        self.assertEqual(clean_company_candidate('SK주식'), 'SK')
+
+    def test_multiword_targets_keep_the_distinguishing_name(self):
+        for title, target in (
+            ('팔로알토 네트웍스, 클러치 시큐리티 인수 추진', '클러치 시큐리티'),
+            ('캐딜락 F1팀 지분 매각 추진…FSG 협상', '캐딜락 F1팀'),
+            ('하늘 F1팀 지분 매각 추진…새봄 협상', '하늘 F1팀'),
+        ):
+            self.assertEqual(headline_primary_transaction_target(title), target)
+        self.assertEqual(explicit_funding_recipient('가상자산 보험사 소터 인슈어, 시리즈B 2차 투자 마쳐'), '소터 인슈어')
+
+    def test_ipo_withdrawal_does_not_cancel_current_buyout(self):
+        item = self.synthetic('SK㈜, SK에코플랜트 지분 100% 품는다… IPO 전격 철회',
+            'SK는 공개매수 종료 후 주식교환 절차를 거쳐 지분 100%를 최종 확보할 방침이다.')
+        facts = material_event_facts([item])
+        self.assertNotIn('status:failed', facts)
+        self.assertNotIn('status:completed', facts)
+
+    def test_unset_sale_price_outweighs_headline_estimate(self):
+        items = [self.article(fragment) for fragment in ('idxno=88958', 'idxno=325287')]
+        facts = material_event_facts(items)
+        self.assertFalse(any(fact.startswith('price:') for fact in facts), facts)
+        signed = self.synthetic('글랜우드PE, 카리플렉스 1.7조원 인수 계약 체결',
+            '글랜우드PE는 카리플렉스 주식매매계약을 체결했다.')
+        signed.item.published_at = max(item.item.published_at for item in items) + timedelta(days=1)
+        self.assertIn('price:1.7조원', material_event_facts(items + [signed]))
+
+    def test_past_unpriced_deal_does_not_erase_current_signed_price(self):
+        item = self.synthetic('푸른기업, 새봄 500억원 인수 계약 체결',
+            '푸른기업은 새봄 주식매매계약을 체결했다. 지난해 다른 거래의 매각 가격은 확정되지 않았다.')
+        self.assertIn('price:500억원', material_event_facts([item]))
+
+    def test_same_total_paraphrase_keeps_funding_amount(self):
+        first = self.article('A2026110317450003111')
+        second = self.synthetic('무빈, 100억원 시리즈 A 투자 유치', '무빈은 시리즈A 투자 라운드에서 100억원을 확보했다고 밝혔다.')
+        third = self.synthetic('무빈, 100억원 시리즈 A 투자 유치…새 투자자 합류', '무빈은 100억원의 투자를 확보했다.')
+        third.item.published_at = second.item.published_at = first.item.published_at + timedelta(hours=1)
+        cluster = cluster_items([first, second, third])[0]
+        self.assertEqual(len(cluster.items), 3)
+        self.assertFalse(funding_amount_review(cluster)['suppress_amount'])
+        self.assertIn('amount:krw:100억', material_event_facts(cluster.items))
+
+    def test_different_total_or_investor_contribution_stays_reviewed(self):
+        for snippet in ('무빈은 120억원의 투자를 확보했다.', '무빈의 개별 투자금은 100억원이다.'):
+            first = self.article('A2026110317450003111')
+            other = self.synthetic('무빈, 시리즈 A 투자 유치', snippet)
+            other.item.published_at = first.item.published_at
+            self.assertTrue(funding_amount_review([first, other])['suppress_amount'])
+
+
+if __name__ == '__main__':
+    unittest.main()

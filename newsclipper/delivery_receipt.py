@@ -3,7 +3,8 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from datetime import datetime, timezone
+import re
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -22,6 +23,7 @@ def write_telegram_delivery_receipt(
     responses: Sequence[Mapping[str, Any]],
     briefing_date: str,
     generated_at: datetime,
+    collection_cutoff_at: datetime | None = None,
     event_ids: Sequence[str] = (),
     delivered_event_facts: Mapping[str, Sequence[str]] | None = None,
     latest_path: str | Path | None = None,
@@ -118,6 +120,8 @@ def write_telegram_delivery_receipt(
         },
     }
     destination = context.get("destination", "")
+    if collection_cutoff_at is not None:
+        receipt["collection_cutoff_at"] = collection_cutoff_at.isoformat()
     if destination.startswith("@"):
         receipt["destination"] = destination
 
@@ -139,6 +143,60 @@ def write_telegram_delivery_receipt(
         _atomic_write(Path(latest_path), _json_bytes(latest))
 
     return receipt
+
+
+def last_delivered_collection_cutoff(latest_path: str | Path) -> datetime | None:
+    """Read a verified successful receipt without mistaking send time for coverage.
+
+    Legacy receipts store the coverage watermark in their exact sent header.
+    Fall back to that briefing day's start if the old header is unavailable.
+    A malformed existing pointer must be repaired instead of silently skipping
+    the period it may cover. Missing state is expected on a first installation.
+    """
+    latest_file = Path(latest_path)
+    if not latest_file.is_file():
+        return None
+    latest = json.loads(latest_file.read_text(encoding="utf-8"))
+    receipt_root = latest_file.resolve().parent
+    reference = Path(latest["receipt_path"])
+    # Writers historically use paths relative to their working directory.
+    # Downloaded artifact trees instead resolve the standard receipt-folder
+    # prefix relative to this pointer's parent. Support both representations
+    # only within the receipt directory, with a single existing match.
+    candidates = {(receipt_root.parent / reference).resolve(), reference.resolve()}
+    contained = {path for path in candidates if path.is_relative_to(receipt_root)}
+    if not contained:
+        raise ValueError("Delivery receipt path escapes the receipt directory.")
+    existing = [path for path in contained if path.is_file()]
+    if len(existing) > 1:
+        raise ValueError("Delivery receipt path is ambiguous.")
+    if not existing:
+        raise FileNotFoundError("Referenced delivery receipt does not exist.")
+    receipt_path = existing[0]
+    receipt_bytes = receipt_path.read_bytes()
+    if hashlib.sha256(receipt_bytes).hexdigest() != latest.get("receipt_sha256"):
+        raise ValueError("Latest delivery receipt checksum mismatch.")
+    receipt = json.loads(receipt_bytes)
+    if (receipt.get("schema") != RECEIPT_SCHEMA
+            or receipt.get("status") != "delivered"
+            or receipt.get("receipt_id") != latest.get("receipt_id")):
+        raise ValueError("Latest delivery receipt is not a matching successful delivery.")
+    kst = timezone(timedelta(hours=9))
+    if receipt.get("collection_cutoff_at"):
+        cutoff = datetime.fromisoformat(receipt["collection_cutoff_at"])
+        if cutoff.tzinfo is None:
+            raise ValueError("Delivery coverage watermark must include a timezone.")
+    else:
+        messages = receipt.get("delivery", {}).get("messages", [])
+        text = messages[0].get("text", "") if messages else ""
+        header = re.search(r"브리핑\s*·\s*(\d{4}\.\d{2}\.\d{2} \d{2}:\d{2}) 기준", text)
+        cutoff = (
+            datetime.strptime(header.group(1), "%Y.%m.%d %H:%M").replace(tzinfo=kst)
+            if header else datetime.fromisoformat(receipt["briefing_date"]).replace(tzinfo=kst)
+        )
+    if cutoff > datetime.fromisoformat(receipt["sent_at"]):
+        raise ValueError("Delivery coverage watermark is later than its delivery.")
+    return cutoff
 
 
 def _message_receipt_row(

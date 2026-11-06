@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import re
+from newsclipper import regex as re
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from typing import Iterable, Iterator

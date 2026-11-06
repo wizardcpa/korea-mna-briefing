@@ -7,7 +7,7 @@ Callers remain responsible for matching the parties to the headline event.
 from __future__ import annotations
 
 from dataclasses import dataclass
-import re
+from newsclipper import regex as re
 
 
 @dataclass(frozen=True, slots=True)

@@ -8,7 +8,7 @@ from __future__ import annotations
 import codecs
 import html
 import json
-import re
+from newsclipper import regex as re
 import time
 import urllib.parse
 import urllib.request
@@ -32,6 +32,7 @@ _PLACES = {
     "US": r"미국", "GB": r"영국", "JP": r"일본", "CN": r"중국",
     "SG": r"싱가포르", "DE": r"독일", "FR": r"프랑스", "CA": r"캐나다",
     "AU": r"호주", "IN": r"인도", "ID": r"인도네시아", "VN": r"베트남",
+    "IL": r"이스라엘", "BM": r"버뮤다",
 }
 _KOREAN_OPERATING_REGIONS = (
     r"서울(?:특별시)?|부산(?:광역시)?|대구(?:광역시)?|인천(?:광역시)?|"
@@ -59,6 +60,20 @@ def _name(value: str) -> str:
     return re.sub(r"\s+", "", value).casefold()
 
 
+def transaction_geography_headline(title: str) -> str:
+    """Exclude a downstream customer's market-impact clause from deal parties."""
+    parts = re.split(r"…|⋯|\.{3}", title, maxsplit=1)
+    if len(parts) != 2:
+        return title
+    current, impact = parts
+    if (re.search(r"인수|매각|합병|공개매수", current)
+            and re.search(r"공급망|시장.{0,8}변수|업계.{0,8}영향|고객사.{0,8}영향", impact)
+            and not re.search(r"인수|매각|합병|공개매수|투자|지분", impact)):
+        return current
+    return title
+
+
+@lru_cache(maxsize=16384)
 def _mentioned(name: str, text: str) -> bool:
     escaped = re.escape(_name(name))
     compact = _name(text)
@@ -67,6 +82,7 @@ def _mentioned(name: str, text: str) -> bool:
     )
 
 
+@lru_cache(maxsize=16384)
 def _names_a_subsidiary(name: str, title: str) -> bool:
     places = "|".join(_PLACES.values())
     return bool(re.search(
@@ -84,6 +100,11 @@ def _bindings(item: NewsItem) -> list[tuple[str, str]]:
         names = item.metadata.get("companies", [])
         names = names if isinstance(names, list) else []
         names = set(name for name in names if isinstance(name, str)) | {row.get("name", "") for row in _load_registry() if isinstance(row, dict)}
+        # Registry entries unrelated to this headline cannot supply a role.
+        # Avoid compiling several regular expressions for every registered
+        # company each time the same source is validated or shared.
+        headline = _name(item.title)
+        names = {name for name in names if _name(name) in headline}
         targets = []
         for name in names:
             if not name or not _mentioned(name, item.title) or _names_a_subsidiary(name, item.title):
@@ -175,7 +196,8 @@ def _bound_role_metadata(item: NewsItem) -> dict[str, list[str]]:
 def _headline_subject_names(item: NewsItem) -> set[str]:
     """Names actually present in the headline, without claiming deal roles."""
     names = item.metadata.get("companies", [])
-    return {name for name in names if isinstance(name, str) and _mentioned(name, item.title)
+    title = transaction_geography_headline(item.title)
+    return {name for name in names if isinstance(name, str) and _mentioned(name, title)
             and not _names_a_subsidiary(name, item.title)} if isinstance(names, list) else set()
 
 
@@ -266,6 +288,7 @@ def _asserted_location(sentence: str, match: re.Match) -> bool:
     ))
 
 
+@lru_cache(maxsize=8192)
 def _location_evidence(text: str, name: str) -> list[tuple[str, str]]:
     """Require a literal party immediately connected to its own headquarters."""
     target = re.escape(name)
@@ -301,7 +324,7 @@ def _location_evidence(text: str, name: str) -> list[tuple[str, str]]:
             # alone ("한국 시장 점유율 1위") and a customer's nationality do not.
             nationality = r"(?:대한민국|한국|국내)" if country == "KR" else location
             company_kind = r"(?:기업|회사|법인|출판사|은행|운용사|제조사|스타트업)"
-            modifiers = r"(?:(?:최대|최초|대표적|주요|유수|선도|신생|단행본|전문|온라인|비상장|상장|반도체|핀테크|바이오|소프트웨어)\s*){0,3}"
+            modifiers = r"(?:(?:최대|최초|대표적|주요|유수|선도|신생|단행본|전문|온라인|비상장|상장|반도체|핀테크|바이오|소프트웨어|보안|양자|스토리지|AI)\s*){0,3}"
             patterns.extend([
                 rf"(?<![a-zA-Z0-9가-힣]){target}(?:은|는)\s*{nationality}(?:의)?\s*{modifiers}{company_kind}(?:이|으로|로|다|인|이며|,|\s|$)",
                 rf"{nationality}(?:의)?\s*{modifiers}{company_kind}\s*['‘\"“]?{target}{boundary}",
@@ -653,7 +676,6 @@ def enrich_unknown_geographies(
     if day is None:
         raise ValueError("A valid geography evidence cutoff is required")
     started = time.monotonic()
-    deadline = started + max(0, min(20.0, budget_seconds))
     stats: dict[str, Any] = dict(examined=0, enriched=0, requests=0, fetch_failures=0,
                                 cache_hits=0, budget_skipped=0, enriched_urls=[],
                                 unbound_items=0, entity_groups=0,
@@ -754,6 +776,10 @@ def enrich_unknown_geographies(
         groups.setdefault(entity_key, deque()).append(entry)
 
     stats["entity_groups"] = len(groups)
+    # Source validation is CPU work. Give the bounded network phase its own
+    # deadline so slow validation cannot silently prevent every article read.
+    stats["preparation_seconds"] = round(time.monotonic() - started, 3)
+    deadline = time.monotonic() + max(0, min(20.0, budget_seconds))
     pending = deque(groups.values())
     while pending:
         group = pending.popleft()

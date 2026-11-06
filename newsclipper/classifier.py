@@ -17,9 +17,10 @@ from newsclipper.event_semantics import (
     is_transaction_education_event,
 )
 
-import re
+from newsclipper import regex as re
 from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
+from newsclipper.geography_evidence import all_headline_subjects_verified_foreign
 
 from newsclipper.company_extractor import (
     attach_companies, extract_companies, headline_primary_transaction_clause,
@@ -68,6 +69,11 @@ from newsclipper.taxonomy import (
     contract_failure_state,
     current_event_evidence_text,
     current_transaction_clause,
+    current_buyout_after_ipo_withdrawal,
+    is_retrospective_business_profile,
+    is_public_investment_promotion,
+    is_personal_liquidity_share_sale,
+    is_self_tender_shareholder_disposal,
     transaction_claim_context,
     is_funding_support_content,
     is_transaction_comment_or_demand,
@@ -898,7 +904,7 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         )
     exclude_tags = _matched_keywords(text, queries_config.get("exclude_keywords", []))
     stage, stage_tags = _classify_stage(
-        headline_primary_transaction_clause(item.title),
+        current_buyout_after_ipo_withdrawal(item.title) or headline_primary_transaction_clause(item.title),
         event_snippet,
         queries_config.get("stage_keywords", {}),
         item.origin,
@@ -1057,6 +1063,13 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
 def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     text = f"{item.title} {item.raw_snippet}"
     title = item.title
+    if item.origin != "dart" and (
+        is_retrospective_business_profile(title)
+        or is_public_investment_promotion(title, item.raw_snippet)
+    ):
+        return False
+    if classified.event_type == EVENT_GOVERNANCE and (is_personal_liquidity_share_sale(title, item.raw_snippet) or is_self_tender_shareholder_disposal(title, item.raw_snippet)):
+        return True
     if item.origin != "dart" and (
         headline_is_operational_investment(title, item.raw_snippet)
         or is_project_finance_fundraising(title, item.raw_snippet)
@@ -2088,6 +2101,10 @@ def _has_korean_transaction_context(item: NewsItem, text: str) -> bool:
         return False
     if geography in {GEO_INBOUND, GEO_OUTBOUND, GEO_CROSS_BORDER, GEO_KOREA_RELATED}:
         return True
+    if all_headline_subjects_verified_foreign(item) and not has_korean_party_or_market:
+        # Verified overseas investees cannot become Korean solely because
+        # the publisher transliterated their names into Hangul.
+        return False
     if has_foreign_signal or has_foreign_currency or is_foreign_news_desk(item) or any(
         term in lowered for term in KNOWN_FOREIGN_STARTUP_TERMS
     ):

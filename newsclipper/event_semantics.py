@@ -2,7 +2,7 @@ from __future__ import annotations
 from newsclipper.amounts import iter_foreign_currency_amounts, iter_korean_won_amounts
 
 
-import re
+from newsclipper import regex as re
 from datetime import datetime
 
 

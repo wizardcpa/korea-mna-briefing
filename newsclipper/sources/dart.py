@@ -230,7 +230,10 @@ class DartClient:
                     or (
                         isinstance(detail, dict)
                         and (
-                            detail.get("transaction_material_fields")
+                            any(
+                                name != "parties" and value not in (None, "", [], {})
+                                for name, value in (detail.get("transaction_material_fields") or {}).items()
+                            )
                             or detail.get("internal_reorganization")
                         )
                     )

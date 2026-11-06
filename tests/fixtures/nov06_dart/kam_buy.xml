@@ -1,0 +1,491 @@
+<!-- Public OpenDART document 20261103900573 -->
+<table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormD6_Form0_Table0" style="margin:0px 0px 20px 0px;width:599px;border:1px solid #666666;">
+
+     <tbody>
+
+      <tr>
+
+       <td rowspan="3" width="102"> <span style="width:102px;font-size:10pt;">1. 발행회사</span> </td>
+
+       <td width="169"> <span style="width:169px;font-size:10pt;">회사명(국적)</span> </td>
+
+       <td width="132"> <span class="xforms_input" style="width:132px;font-size:10pt;">비트맥스 주식회사</span> </td>
+
+       <td width="101"> <span style="width:101px;font-size:10pt;">대표이사</span> </td>
+
+       <td width="95"> <span class="xforms_input" style="width:95px;font-size:10pt;">홍상혁</span> </td>
+
+      </tr>
+
+      <tr>
+
+       <td width="169"> <span style="width:169px;font-size:10pt;">자본금(원)</span> </td>
+
+       <td width="132"> <span class="xforms_input" style="width:132px;font-size:10pt;text-align:right;">7,145,851,000</span> </td>
+
+       <td width="101"> <span style="width:101px;font-size:10pt;">회사와 관계</span> </td>
+
+       <td width="95"> <span class="xforms_input" style="width:95px;font-size:10pt;">계열회사</span> </td>
+
+      </tr>
+
+      <tr>
+
+       <td width="169"> <span style="width:169px;font-size:10pt;">발행주식총수(주)</span> </td>
+
+       <td width="132"> <span class="xforms_input" style="width:132px;font-size:10pt;text-align:right;">14,291,702</span> </td>
+
+       <td width="101"> <span style="width:101px;font-size:10pt;">주요사업</span> </td>
+
+       <td width="95"> <span class="xforms_input" style="width:95px;font-size:10pt;">소프트웨어 자문, 개발, 공급업</span> </td>
+
+      </tr>
+
+      <tr>
+
+       <td colspan="2" width="271"> <span style="width:271px;font-size:10pt;">-최근 6월 이내 제3자 배정에 의한 신주취득 여부</span> </td>
+
+       <td colspan="3" width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;">아니오</span> </td>
+
+      </tr>
+
+      <tr>
+
+       <td rowspan="5" width="102"> <span style="width:102px;font-size:10pt;">2. 취득내역</span> </td>
+
+       <td width="169"> <span style="width:169px;font-size:10pt;">취득주식수(주)</span> </td>
+
+       <td colspan="3" width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;text-align:right;">13,961,520</span> </td>
+
+      </tr>
+
+      <tr>
+
+       <td width="169"> <span style="width:169px;font-size:10pt;">취득금액(원)</span> </td>
+
+       <td colspan="3" width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;text-align:right;">21,556,586,880</span> </td>
+
+      </tr>
+
+      <tr>
+
+       <td width="169"> <span style="width:169px;font-size:10pt;">자기자본(원)</span> </td>
+
+       <td colspan="3" width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;text-align:right;">41,484,716,263</span> </td>
+
+      </tr>
+
+      <tr>
+
+       <td width="169"> <span style="width:169px;font-size:10pt;">자기자본대비(%)</span> </td>
+
+       <td colspan="3" width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;text-align:right;">51.96</span> </td>
+
+      </tr>
+
+      <tr>
+
+       <td width="169"> <span style="width:169px;font-size:10pt;">대기업 여부</span> </td>
+
+       <td colspan="3" width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;">미해당</span> </td>
+
+      </tr>
+
+      <tr>
+
+       <td rowspan="2" width="102"> <span style="width:102px;font-size:10pt;">3. 취득후 소유주식수 및 지분비율</span> </td>
+
+       <td width="169"> <span style="width:169px;font-size:10pt;">소유주식수(주)</span> </td>
+
+       <td colspan="3" width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;text-align:right;">13,961,520</span> </td>
+
+      </tr>
+
+      <tr>
+
+       <td width="169"> <span style="width:169px;font-size:10pt;">지분비율(%)</span> </td>
+
+       <td colspan="3" width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;text-align:right;">49.42</span> </td>
+
+      </tr>
+
+      <tr>
+
+       <td colspan="2" width="271"> <span style="width:271px;font-size:10pt;">4. 취득방법</span> </td>
+
+       <td colspan="3" width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;">현물출자에 의한 제3자배정 신주 취득</span> </td>
+
+      </tr>
+
+      <tr>
+
+       <td colspan="2" width="271"> <span style="width:271px;font-size:10pt;">5. 취득목적</span> </td>
+
+       <td colspan="3" width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;">투자구조 및 지배구조 개편, 비트맥스 신주 취득</span> </td>
+
+      </tr>
+
+      <tr>
+
+       <td colspan="2" width="271"> <span style="width:271px;font-size:10pt;">6. 취득예정일자</span> </td>
+
+       <td colspan="3" width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;">2026-12-29</span> </td>
+
+      </tr>
+
+      <tr>
+
+       <td colspan="2" width="271"> <span style="width:271px;font-size:10pt;">7. 자산양수의 주요사항보고서 제출대상 여부</span> </td>
+
+       <td colspan="3" width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;">해당사항없음</span> </td>
+
+      </tr>
+
+      <tr>
+
+       <td colspan="2" width="271"> <span style="width:271px;font-size:10pt;">-최근 사업연도말 자산총액(원)</span> </td>
+
+       <td width="132"> <span class="xforms_input" style="width:132px;font-size:10pt;text-align:right;">18,440,910,502</span> </td>
+
+       <td width="101"> <span style="width:101px;font-size:10pt;">취득가액/자산총액(%)</span> </td>
+
+       <td width="95"> <span class="xforms_input" style="width:95px;font-size:10pt;text-align:right;">116.90</span> </td>
+
+      </tr>
+
+      <tr>
+
+       <td colspan="2" width="271"> <span style="width:271px;font-size:10pt;">8. 우회상장 해당 여부</span> </td>
+
+       <td colspan="3" width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;">해당사항없음</span> </td>
+
+      </tr>
+
+      <tr>
+
+       <td colspan="2" width="271"> <span style="width:271px;font-size:10pt;">-향후 6월이내 제3자배정 증자 등 계획</span> </td>
+
+       <td colspan="3" width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;">해당사항없음</span> </td>
+
+      </tr>
+
+      <tr>
+
+       <td colspan="2" width="271"> <span style="width:271px;font-size:10pt;">9. 발행회사(타법인)의 우회상장 요건 충족여부</span> </td>
+
+       <td colspan="3" width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;">해당사항없음</span> </td>
+
+      </tr>
+
+      <tr>
+
+       <td colspan="2" width="271"> <span style="width:271px;font-size:10pt;">10. 이사회결의일(결정일)</span> </td>
+
+       <td colspan="3" width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;">2026-11-03</span> </td>
+
+      </tr>
+
+      <tr>
+
+       <td rowspan="2" width="102"> <span style="width:102px;font-size:10pt;">-사외이사 참석여부</span> </td>
+
+       <td width="169"> <span style="width:169px;font-size:10pt;">참석(명)</span> </td>
+
+       <td colspan="3" width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;text-align:right;">1</span> </td>
+
+      </tr>
+
+      <tr>
+
+       <td width="169"> <span style="width:169px;font-size:10pt;">불참(명)</span> </td>
+
+       <td colspan="3" width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;text-align:right;">0</span> </td>
+
+      </tr>
+
+      <tr>
+
+       <td colspan="2" width="271"> <span style="width:271px;font-size:10pt;">-감사(감사위원) 참석여부</span> </td>
+
+       <td colspan="3" width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;">참석</span> </td>
+
+      </tr>
+
+      <tr>
+
+       <td colspan="2" width="271"> <span style="width:271px;font-size:10pt;">11. 공정거래위원회 신고대상 여부</span> </td>
+
+       <td colspan="3" width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;">미해당</span> </td>
+
+      </tr>
+
+      <tr>
+
+       <td colspan="2" width="271"> <span style="width:271px;font-size:10pt;">12. 풋옵션계약 등의 체결여부</span> </td>
+
+       <td colspan="3" width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;">아니오</span> </td>
+
+      </tr>
+
+      <tr>
+
+       <td colspan="2" width="271"> <span style="width:271px;font-size:10pt;">-계약내용</span> </td>
+
+       <td colspan="3" width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;">-</span> </td>
+
+      </tr>
+
+      <tr>
+
+       <td colspan="2" width="271"> <span style="width:271px;font-size:10pt;">13. 기타 투자판단에 참고할 사항</span> </td>
+
+       <td colspan="3" width="328"> <span class="xforms_input" style="width:328px;font-size:10pt;">- 상기 '1. 발행회사'의 자본금 및 발행주식총수는 비트맥스 주식회사의 2026년 7월 14일 추가상장 공시 이후 발행주식총수를 기준으로 작성하였습니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">- 상기 '2. 취득내역'의 자기자본은 당사의 최근 사업연도말 개별재무제표상 자기자본에 공시사유 발생일까지의 자본금 및 자본잉여금 증감액을 반영하여 산정한 금액입니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">- 상기 취득은 당사가 보유한 루센트투자조합 출자지분 21,700,000좌를 비트맥스 주식회사의 제3자배정 유상증자에 현물출자하고, 그 대가로 신주를 인수하는 거래입니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">- 본 거래는 현물출자에 관한 감정 및 법원 심사, 조합원 동의 등 관련 절차의 이행을 전제로 하며, 관계기관 협의 결과에 따라 거래조건 및 일정이 변경될 수 있습니다. <br xmlns:java="http://xml.apache.org/xalan/java"> <br xmlns:java="http://xml.apache.org/xalan/java">- 본 건 현물출자 재산의 평가금액은 21,556,587,285원이며, 당사가 인수하는 비트맥스 주식회사의 신주인수대금은 21,556,586,880원입니다. 평가금액과 신주인수대금의 차액 405원은 비트맥스 주식회사가 당사에 현금으로 지급할 예정입니다.</span> </td>
+
+      </tr>
+
+     </tbody>
+
+    </table>
+<table border="1" bordercolordark="white" bordercolorlight="#666666" cellpadding="1" cellspacing="0" id="XFormG1_Form0_RepeatTable0" style="margin:0px 0px 20px 0px;width:584px;font-size:10pt;border:1px solid #7f7f7f;">
+
+        <tbody>
+
+         <tr>
+
+          <td colspan="4" width="584"> <span style="width:584px;font-size:10pt;">1. 인적사항</span> </td>
+
+         </tr>
+
+         <tr>
+
+          <td colspan="4" width="584"> <span style="width:584px;font-size:10pt;">- 기본사항</span> </td>
+
+         </tr>
+
+         <tr>
+
+          <td width="146"> <span style="width:146px;font-size:10pt;text-align:center;">성명(명칭)</span> </td>
+
+          <td width="129"> <span style="width:129px;font-size:10pt;text-align:center;">국적</span> </td>
+
+          <td width="163"> <span style="width:163px;font-size:10pt;text-align:center;">주소(본점소재지)[읍ㆍ면ㆍ동까지만 기재]</span> </td>
+
+          <td width="146"> <span style="width:146px;font-size:10pt;text-align:center;">생년월일(사업자등록번호 등)</span> </td>
+
+         </tr>
+
+         <tr>
+
+          <td width="146"> <span class="xforms_input" style="width:146px;font-size:10pt;">비트맥스 주식회사</span> </td>
+
+          <td width="129"> <span class="xforms_input" style="width:129px;font-size:10pt;">대한민국</span> </td>
+
+          <td width="163"> <span class="xforms_input" style="width:163px;font-size:10pt;">서울특별시 강남구 논현동</span> </td>
+
+          <td width="146"> <span class="xforms_input" style="width:146px;font-size:10pt;">114-86-83769</span> </td>
+
+         </tr>
+
+         <tr>
+
+          <td colspan="2" width="275"> <span style="width:275px;font-size:10pt;text-align:center;">직업(사업내용)</span> </td>
+
+          <td colspan="2" width="309"> <span class="xforms_input" style="width:309px;font-size:10pt;">소프트웨어 개발 및 공급업</span> </td>
+
+         </tr>
+
+         <tr>
+
+          <td colspan="4" width="584"> <span style="width:584px;font-size:10pt;">- 최대주주ㆍ대표이사ㆍ대표집행임원 현황 및 재무상황 등(상대방이 법인인 경우)</span> </td>
+
+         </tr>
+
+         <tr>
+
+          <td width="146"> <span style="width:146px;font-size:10pt;text-align:center;">구분</span> </td>
+
+          <td width="129"> <span style="width:129px;font-size:10pt;text-align:center;">성명</span> </td>
+
+          <td width="163"> <span style="width:163px;font-size:10pt;text-align:center;">주식수</span> </td>
+
+          <td width="146"> <span style="width:146px;font-size:10pt;text-align:center;">지분율(%)</span> </td>
+
+         </tr>
+
+         <tr>
+
+          <td width="146"> <span class="xforms_input" style="width:146px;font-size:10pt;">최대주주</span> </td>
+
+          <td width="129"> <span class="xforms_input" style="width:129px;font-size:10pt;">메타플랫폼투자조합</span> </td>
+
+          <td width="163"> <span class="xforms_input" style="width:163px;font-size:10pt;text-align:right;">1,690,686</span> </td>
+
+          <td width="146"> <span class="xforms_input" style="width:146px;font-size:10pt;text-align:right;">11.83</span> </td>
+
+         </tr>
+
+         <tr>
+
+          <td width="146"> <span class="xforms_input" style="width:146px;font-size:10pt;">대표이사</span> </td>
+
+          <td width="129"> <span class="xforms_input" style="width:129px;font-size:10pt;">홍상혁</span> </td>
+
+          <td width="163"> <span class="xforms_input" style="width:163px;font-size:10pt;text-align:right;">-</span> </td>
+
+          <td width="146"> <span class="xforms_input" style="width:146px;font-size:10pt;text-align:right;">-</span> </td>
+
+         </tr>
+
+         <tr>
+
+          <td colspan="4" width="584"> <span style="width:584px;font-size:10pt;text-align:right;">(단위 : 백만원)</span> </td>
+
+         </tr>
+
+         <tr>
+
+          <td width="146"> <span style="width:146px;font-size:10pt;">해당 사업연도</span> </td>
+
+          <td width="129"> <span class="xforms_input" style="width:129px;font-size:10pt;">2025</span> </td>
+
+          <td width="163"> <span style="width:163px;font-size:10pt;">결산기</span> </td>
+
+          <td width="146"> <span class="xforms_input" style="width:146px;font-size:10pt;">12</span> </td>
+
+         </tr>
+
+         <tr>
+
+          <td width="146"> <span style="width:146px;font-size:10pt;">자산총계</span> </td>
+
+          <td width="129"> <span class="xforms_input" style="width:129px;font-size:10pt;text-align:right;">107,159</span> </td>
+
+          <td width="163"> <span style="width:163px;font-size:10pt;">자본금</span> </td>
+
+          <td width="146"> <span class="xforms_input" style="width:146px;font-size:10pt;text-align:right;">20,969</span> </td>
+
+         </tr>
+
+         <tr>
+
+          <td width="146"> <span style="width:146px;font-size:10pt;">부채총계</span> </td>
+
+          <td width="129"> <span class="xforms_input" style="width:129px;font-size:10pt;text-align:right;">96,548</span> </td>
+
+          <td width="163"> <span style="width:163px;font-size:10pt;">매출액</span> </td>
+
+          <td width="146"> <span class="xforms_input" style="width:146px;font-size:10pt;text-align:right;">27,215</span> </td>
+
+         </tr>
+
+         <tr>
+
+          <td width="146"> <span style="width:146px;font-size:10pt;">자본총계</span> </td>
+
+          <td width="129"> <span class="xforms_input" style="width:129px;font-size:10pt;text-align:right;">10,612</span> </td>
+
+          <td width="163"> <span style="width:163px;font-size:10pt;">당기순손익</span> </td>
+
+          <td width="146"> <span class="xforms_input" style="width:146px;font-size:10pt;text-align:right;">-96,351</span> </td>
+
+         </tr>
+
+         <tr>
+
+          <td width="146"> <span style="width:146px;font-size:10pt;">외부감사인</span> </td>
+
+          <td width="129"> <span class="xforms_input" style="width:129px;font-size:10pt;">삼덕회계법인</span> </td>
+
+          <td width="163"> <span style="width:163px;font-size:10pt;">휴업 여부</span> </td>
+
+          <td width="146"> <span class="xforms_input" style="width:146px;font-size:10pt;">아니오</span> </td>
+
+         </tr>
+
+         <tr>
+
+          <td width="146"> <span style="width:146px;font-size:10pt;">감사의견</span> </td>
+
+          <td width="129"> <span class="xforms_input" style="width:129px;font-size:10pt;">적정</span> </td>
+
+          <td width="163"> <span style="width:163px;font-size:10pt;">폐업 여부</span> </td>
+
+          <td width="146"> <span class="xforms_input" style="width:146px;font-size:10pt;">아니오</span> </td>
+
+         </tr>
+
+         <tr>
+
+          <td colspan="4" width="584"> <span style="width:584px;font-size:10pt;">2. 상대방과의 관계</span> </td>
+
+         </tr>
+
+         <tr>
+
+          <td colspan="2" width="275"> <span style="width:275px;font-size:10pt;">1. 회사와 상대방과의 관계</span> </td>
+
+          <td colspan="2" width="309"> <span class="xforms_input" style="width:309px;font-size:10pt;">계열회사</span> </td>
+
+         </tr>
+
+         <tr>
+
+          <td colspan="2" width="275"> <span style="width:275px;font-size:10pt;">2. 회사의 최대주주ㆍ임원과 상대방과의 관계</span> </td>
+
+          <td width="163"> <span style="width:163px;font-size:10pt;text-align:center;">성명</span> </td>
+
+          <td width="146"> <span style="width:146px;font-size:10pt;text-align:center;">상대방과의 관계</span> </td>
+
+         </tr>
+
+         <tr>
+
+          <td colspan="2" width="275"> <span class="xforms_input" style="width:275px;font-size:10pt;">최대주주</span> </td>
+
+          <td width="163"> <span class="xforms_input" style="width:163px;font-size:10pt;">나카모토투자조합</span> </td>
+
+          <td width="146"> <span class="xforms_input" style="width:146px;font-size:10pt;">관계회사</span> </td>
+
+         </tr>
+
+         <tr>
+
+          <td colspan="4" width="584"> <span style="width:584px;font-size:10pt;">3. 최근 3년간 거래내역(일상적 거래 제외)</span> </td>
+
+         </tr>
+
+         <tr>
+
+          <td width="146"> <span style="width:146px;font-size:10pt;text-align:center;">구분</span> </td>
+
+          <td colspan="3" width="438"> <span style="width:438px;font-size:10pt;text-align:center;">거래 내역</span> </td>
+
+         </tr>
+
+         <tr>
+
+          <td width="146"> <span style="width:146px;font-size:10pt;text-align:center;">당해년도</span> </td>
+
+          <td colspan="3" width="438"> <span class="xforms_input" style="width:438px;font-size:10pt;">비트맥스 전환사채 취득 11.5억</span> </td>
+
+         </tr>
+
+         <tr>
+
+          <td width="146"> <span style="width:146px;font-size:10pt;text-align:center;">전년도</span> </td>
+
+          <td colspan="3" width="438"> <span class="xforms_input" style="width:438px;font-size:10pt;">-</span> </td>
+
+         </tr>
+
+         <tr>
+
+          <td width="146"> <span style="width:146px;font-size:10pt;text-align:center;">전전년도</span> </td>
+
+          <td colspan="3" width="438"> <span class="xforms_input" style="width:438px;font-size:10pt;">-</span> </td>
+
+         </tr>
+
+        </tbody>
+
+       </table>

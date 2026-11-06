@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import argparse
+import math
 import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from newsclipper.business_calendar import lookback_hours, non_business_day_reason
 
-from newsclipper.delivery_receipt import write_telegram_delivery_receipt
+from newsclipper.delivery_receipt import last_delivered_collection_cutoff, write_telegram_delivery_receipt
 from newsclipper.env import load_dotenv
 from newsclipper.event_history import load_event_ledger, record_sent_events
 from newsclipper.pipeline import run_pipeline
@@ -67,7 +68,10 @@ def main() -> int:
     if args.mode == "live" and not _has_live_source_credentials():
         raise RuntimeError("Live mode requires NAVER_CLIENT_ID/NAVER_CLIENT_SECRET or DART_API_KEY.")
     out_dir = _resolve_output_dir(args.out, args.archive_root)
-    since_hours = _resolve_since_hours(args.since_hours)
+    since_hours = _resolve_since_hours(
+        args.since_hours,
+        latest_receipt_path=args.delivery_receipt_latest if args.mode == "live" else "",
+    )
     event_ledger_path = Path(args.event_ledger) if args.mode == "live" and str(args.event_ledger).strip() else None
     comparison_event_ledger_path = event_ledger_path
     if str(args.comparison_event_ledger).strip():
@@ -112,6 +116,7 @@ def main() -> int:
                 responses=responses,
                 briefing_date=briefing.generated_at_kst.strftime("%Y-%m-%d"),
                 generated_at=briefing.generated_at,
+                collection_cutoff_at=briefing.collection_cutoff_at,
                 event_ids=delivered_event_ids,
                 delivered_event_facts=delivered_facts,
                 latest_path=(
@@ -139,11 +144,18 @@ def _resolve_output_dir(out: str, archive_root: str) -> Path:
     return Path(archive_root) / today
 
 
-def _resolve_since_hours(value: str, now: datetime | None = None) -> int:
+def _resolve_since_hours(
+    value: str, now: datetime | None = None, *, latest_receipt_path: str = "",
+) -> int:
     normalized = str(value).strip().lower()
     current = now or datetime.now(KST)
     if normalized == "auto":
-        return lookback_hours(current)
+        hours = lookback_hours(current)
+        cutoff = last_delivered_collection_cutoff(latest_receipt_path) if latest_receipt_path else None
+        if cutoff is not None:
+            recovery_hours = math.ceil((current - cutoff).total_seconds() / 3600)
+            hours = max(hours, recovery_hours)
+        return hours
     try:
         hours = int(normalized)
     except ValueError as exc:

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import re
+from newsclipper import regex as re
 from dataclasses import dataclass
 from datetime import date, timedelta, timezone
 from functools import lru_cache
@@ -31,9 +31,10 @@ from newsclipper.company_extractor import (
     portfolio_finance_rebuttal_evidence,
     scoped_asset_transaction_evidence,
     shareholder_engagement_evidence,
+    largest_shareholder_change_parties,
 )
 from newsclipper.models import ClassifiedItem, NewsItem
-from newsclipper.geography_evidence import korean_transaction_target_operations, validated_geography_parties
+from newsclipper.geography_evidence import korean_transaction_target_operations, validated_geography_parties, transaction_geography_headline
 from newsclipper.transaction_evidence import (
     confirmed_contract_clauses,
     failure_is_transaction_outcome,
@@ -601,7 +602,7 @@ FOREIGN_CONTEXT_TERMS = (
 
 
 def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
-    title = _compact(headline_primary_transaction_clause(item.title))
+    title = _compact(current_buyout_after_ipo_withdrawal(item.title) or headline_primary_transaction_clause(item.title))
     snippet = _compact(_transaction_local_snippet(item))
     story_role = infer_story_role(item, stage)
     # The headline describes the current article event. Search snippets often
@@ -648,6 +649,16 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
             )
             else CONTROL_UNKNOWN
         )
+    if item.origin != "dart" and largest_shareholder_change_parties(item.title, item.raw_snippet):
+        # Being the largest holder does not by itself prove control. A
+        # shareholder-rank result needs an explicit control fact or majority
+        # holding before it can become a takeover rather than governance.
+        percentages = _ownership_percentages(title)
+        explicit_control = re.search(r"경영권\s*(?:인수|확보|취득|이전|양수도)|공동\s*지배", title + " " + snippet)
+        if not explicit_control and not (percentages and max(percentages) > 50):
+            control_effect = CONTROL_NON_CONTROL if percentages else CONTROL_UNKNOWN
+    if item.origin != "dart" and is_self_tender_shareholder_disposal(item.title, item.raw_snippet):
+        control_effect = CONTROL_NON_CONTROL
     event_type = infer_event_type(
         item,
         stage,
@@ -766,6 +777,16 @@ def infer_event_type(
 ) -> str:
     text = _compact(f"{item.title} {item.raw_snippet}")
     if item.origin != "dart":
+        if is_retrospective_business_profile(item.title) or is_public_investment_promotion(item.title, item.raw_snippet):
+            return EVENT_NON_DEAL
+        if is_governance_deal_history_analysis(item.title, item.raw_snippet):
+            return EVENT_MARKET_INSIGHT
+        if is_portfolio_transaction_impact_analysis(item.title, item.raw_snippet):
+            return EVENT_MARKET_INSIGHT
+        if is_personal_liquidity_share_sale(item.title, item.raw_snippet) or is_self_tender_shareholder_disposal(item.title, item.raw_snippet):
+            return EVENT_GOVERNANCE
+        if largest_shareholder_change_parties(item.title) and control_effect not in {CONTROL_TRANSFER, CONTROL_JOINT}:
+            return EVENT_GOVERNANCE
         if is_transaction_earnings_recap(item.title, item.raw_snippet) or is_general_enforcement_administration(item.title):
             return EVENT_NON_DEAL
         if portfolio_finance_rebuttal_evidence(item.title, item.raw_snippet):
@@ -939,6 +960,16 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
     text = _compact(f"{item.title} {item.raw_snippet}")
     if item.origin == "dart":
         return ROLE_FILING
+    if is_governance_deal_history_analysis(item.title, item.raw_snippet) or is_portfolio_transaction_impact_analysis(item.title, item.raw_snippet):
+        return ROLE_ANALYSIS
+    if is_retrospective_business_profile(item.title):
+        return ROLE_ANALYSIS
+    if is_public_investment_promotion(item.title, item.raw_snippet):
+        return ROLE_SERVICE
+    if is_personal_liquidity_share_sale(item.title, item.raw_snippet) or is_self_tender_shareholder_disposal(item.title, item.raw_snippet):
+        return ROLE_STATUS_UPDATE
+    if largest_shareholder_change_parties(item.title):
+        return ROLE_STATUS_UPDATE
     if portfolio_finance_rebuttal_evidence(item.title, item.raw_snippet):
         return ROLE_ANALYSIS
     if is_transaction_earnings_recap(item.title, item.raw_snippet) or is_general_enforcement_administration(item.title):
@@ -1649,6 +1680,135 @@ def is_bond_issuance_with_deal_background(title: str) -> bool:
     ))
 
 
+def is_public_investment_promotion(title: str, snippet: str = "") -> bool:
+    """Municipal attraction targets and trade shows are not company funding."""
+    clean = re.sub(r"^(?:\[[^]]+\]\s*)+", "", title).strip()
+    public_subject = re.match(r"[가-힣]{1,12}(?:특례시|특별시|광역시|시|군|구|도)(?:[,，]|\s)", clean)
+    funding_action = re.search(r"투자\s*유치", clean)
+    if not funding_action or not public_subject:
+        return False
+    if _municipal_named_completed_funding(clean, snippet):
+        return False
+    # A named investee's actual round can appear in a municipality's headline.
+    if re.search(r"시리즈\s*[A-Fa-f]|시드|프리\s*[A-Fa-f]|브리[지짓]|브릿지|지분\s*투자", clean):
+        return False
+    return bool(re.search(r"엑스포|박람회|설명회|투자\s*유치.{0,24}(?:목표|도전|본격화)|투자\s*거점|청사진|공공혁신", clean)) or bool(
+        # The municipality itself is attracting development projects; a named
+        # company's new financing result was explicitly protected above.
+        re.match(r"\s*\d[\d,.]*\s*(?:조|억|만)\s*원\s*투자\s*유치\s*추진", clean[public_subject.end():])
+        and re.search(r"거점\s*조성|도시\s*개발|기업\s*입지|투자\s*대상지|자족\s*용지", clean + " " + snippet)
+    )
+
+
+def is_governance_deal_history_analysis(title: str, snippet: str) -> bool:
+    """A current ownership dispute can introduce an acquirer's old failures."""
+    if not re.search(r"지분\s*경쟁|최대주주|경영권\s*분쟁", title):
+        return False
+    if not re.search(r"선택은|세\s*번째|세번째|행보|되짚|돌아본|과거", title):
+        return False
+    if not re.search(r"과거\s*인수\s*합병|과거\s*인수합병|거슬러\s*올라|과거.{0,15}행보", snippet, re.I):
+        return False
+    return not bool(re.search(r"(?:오늘|이날|이번에).{0,30}(?:인수|매각|합병).{0,12}(?:계약|완료|철회|무산)", snippet))
+
+
+def is_portfolio_transaction_impact_analysis(title: str, snippet: str) -> bool:
+    """Separate financial-effect commentary from a new named transaction."""
+    if not re.search(r"재무\s*구조|원가\s*경쟁력|실적\s*회복|수익성", title):
+        return False
+    if not re.search(r"비주력\s*매각|사업\s*재편|자산\s*매각", title):
+        return False
+    if re.search(r"(?:인수|매각|합병).{0,10}(?:계약\s*체결|완료|종결|본입찰|예비입찰|착수|결정)", title):
+        return False
+    return bool(re.search(r"언론\s*보도에\s*따르면|언론\s*추정|투자의견|목표주가|증권.{0,20}연구원", snippet))
+
+
+def _municipal_named_completed_funding(title: str, snippet: str) -> bool:
+    """Protect an actual named investee's financing result in a city report."""
+    event = re.split(r"[,，]", title, maxsplit=1)
+    if len(event) != 2:
+        return False
+    match = re.match(
+        r"\s*(?:(?:관내\s*기업|스타트업|벤처기업)\s+)?"
+        r"(?P<target>[가-힣A-Za-z][가-힣A-Za-z0-9&.]{1,39})(?:이|가)?\s+"
+        r"\d[\d,.]*\s*(?:억|만|조)\s*원(?:의|\s*규모)?\s*투자\s*유치",
+        event[1],
+    )
+    if not match or match["target"] in {"기업", "기업들", "스타트업", "벤처기업", "지역기업", "관내기업", "투자"}:
+        return False
+    target = re.escape(match["target"])
+    for clause in re.split(r"(?<=[.!?])\s+|[|\r\n]+", snippet):
+        if re.search(r"과거|지난해|작년|누적|목표|계획|예정|추진|사례", clause):
+            continue
+        if not re.search(rf"(?<![가-힣A-Za-z0-9]){target}(?:은|는|이|가)?\s", clause):
+            continue
+        if not re.search(r"투자사|투자자|벤처캐피탈|신주|유상증자|신규\s*자금|투자금", clause):
+            continue
+        if re.search(r"(?:투자|자금|투자금).{0,35}(?:유치했|유치를\s*완료|조달했|납입됐)", clause):
+            return True
+    return False
+
+
+def is_retrospective_business_profile(title: str) -> bool:
+    """Bind a past deal to the current personnel or new-business story."""
+    history = re.search(r"(?:인수계약|인수|매각)(?:\s*(?:을|를)?\s*(?:체결|완료)(?:한|하고)?)?\s*(?:후|이후)", title)
+    if not history:
+        return False
+    # The historical phrase can follow a separate current deal in the first
+    # clause. Protect either side's actual transaction, excluding the past
+    # acquisition/sale phrase itself from the check.
+    current_action = r"(?:인수|매각|합병|공개매수).{0,12}(?:추진|계약|완료|종결|무산|검토|착수)|재매각|재인수|품었다|사들였다"
+    if any(re.search(current_action, part) for part in (title[:history.start()], title[history.end():])):
+        return False
+    return bool(re.search(r"임기\s*만료|연임|인사\s*전망|상조업\s*진출|상조사업\s*진출|신사업\s*진출|경영\s*복귀", title))
+
+
+def is_personal_liquidity_share_sale(title: str, snippet: str = "") -> bool:
+    if re.search(r"시나리오|가능성|전망|할까|할지|대안|선택지", title) and not re.search(r"(?:매각|처분).{0,10}(?:완료|종결|계약\s*체결|결정)", title):
+        return False
+    if not re.search(r"(?:재산\s*분할|이혼|상속세|증여세).{0,20}(?:마련|확보|대비)|(?:재산분할금|상속세|증여세)", title):
+        return False
+    if not re.search(r"(?:주식|지분).{0,24}(?:매각|처분)", title):
+        return False
+    return not bool(re.search(r"경영권\s*(?:매각|이전|인수)|최대주주\s*(?:변경|교체|상실)", title + " " + snippet))
+
+
+def is_self_tender_shareholder_disposal(title: str, snippet: str = "") -> bool:
+    """An existing holder sells into the issuer's own-share offer, not a bid."""
+    headline = re.sub(r"^(?:\s*\[[^\]]+\]\s*)+", "", title)
+    holder = re.match(r"(?P<name>[가-힣A-Za-z0-9&.㈜]+)\s*[,，]", headline)
+    if not holder or not re.search(r"공개\s*매수.{0,8}(?:참여|응모)|(?:지분|주식).{0,20}(?:매각|매도|처분)", headline):
+        return False
+    if re.search(r"경영권\s*(?:인수|확보|취득)", headline):
+        return False
+    issuer = re.match(r"\s*(?P<name>[가-힣A-Za-z0-9&.㈜]+)\s+", headline[holder.end():])
+    if not issuer:
+        return False
+    for clause in re.split(r"(?<=[.!?])\s+|[|\r\n]+", snippet):
+        if re.search(r"과거|지난해|작년|당시|이전\s*거래", clause):
+            continue
+        if not re.search(re.escape(holder["name"]) + r"(?:은|는|이|가|의)?(?:\s|,)", clause):
+            continue
+        if not re.search(re.escape(issuer["name"]) + r"(?:의|이|가|은|는)?\s*(?:(?:진행|실시)하는\s*)?(?:자사주|자기\s*주식)\s*공개\s*매수", clause):
+            continue
+        if re.search(r"(?:자사주|자기\s*주식)\s*공개\s*매수.{0,18}(?:참여|응모)", clause) and re.search(r"(?:보유\s*)?(?:지분|주식).{0,20}(?:매각|매도|처분)", clause):
+            return True
+    return False
+
+
+def current_buyout_after_ipo_withdrawal(title: str) -> str:
+    """An IPO withdrawal does not cancel the parallel buyout of shareholders."""
+    if not re.search(r"(?:ipo|기업공개|상장).{0,10}(?:철회|포기|취소|중단|접고|대신)", title, re.I):
+        return ""
+    clauses = re.split(r"…|⋯|\.{2,}|[;；]", title)
+    current = [clause for clause in clauses if re.search(
+        r"(?:지분|주식).{0,24}(?:매수|인수|확보|품는다)|완전\s*자회사(?:화|\s*전환|\s*편입)", clause,
+    ) and not re.search(r"(?:매수|인수|계약).{0,8}(?:철회|포기|취소|중단|무산)", clause)]
+    if not current:
+        return ""
+    result = " ".join(current)
+    return re.sub(r"(?:ipo|기업공개|상장).{0,10}(?:철회|포기|취소|중단|접고|대신)[,，·\s]*", "", result, flags=re.I).strip()
+
+
 def is_municipal_facility_investment(title: str, snippet: str = "") -> bool:
     """A city's factory-location investment is CAPEX, not the firm's round."""
 
@@ -1843,6 +2003,9 @@ def has_terminated_spa_after_application_withdrawal(item: NewsItem) -> bool:
 
 
 def infer_deal_status(title: str, stage: str) -> str:
+    buyout = current_buyout_after_ipo_withdrawal(title)
+    if buyout:
+        return infer_deal_status(buyout, "진행 중 딜/매각설")
     compact = _compact(title)
     dense = re.sub(r"\s+", "", compact)
     tender_context = tender_offer_claim_context(title)
@@ -3049,7 +3212,7 @@ def infer_geography(item: NewsItem) -> str:
         # this transaction-specific direction instead of changing every use.
         return GEO_INBOUND
 
-    headline_geography = _headline_transaction_geography(item.title)
+    headline_geography = _headline_transaction_geography(transaction_geography_headline(item.title))
     if headline_geography:
         return headline_geography
 
@@ -3179,6 +3342,9 @@ def _geography_evidence_text(item: NewsItem) -> str:
     the full evidence and continue through the existing direction rules.
     """
 
+    bounded_title = transaction_geography_headline(item.title)
+    if bounded_title != item.title:
+        return bounded_title + " " + _transaction_local_snippet(item)
     title = _compact(item.title)
     descriptor = re.match(
         r"^\s*[\"'‘’“”][^\"'‘’“”]{2,100}[\"'‘’“”]\s*"
@@ -3202,6 +3368,7 @@ def _has_known_korean_company_metadata(item: NewsItem) -> bool:
     """Use only curated entity evidence; Hangul alone is not nationality."""
 
     metadata = item.metadata if isinstance(item.metadata, dict) else {}
+    bounded_title = transaction_geography_headline(item.title)
     values: list[str] = []
     for key in ("companies", "transaction_parties"):
         raw_values = metadata.get(key)
@@ -3209,6 +3376,8 @@ def _has_known_korean_company_metadata(item: NewsItem) -> bool:
             values.append(raw_values)
         elif isinstance(raw_values, list):
             values.extend(str(value) for value in raw_values if value)
+    if bounded_title != item.title:
+        values = [value for value in values if _contains_geography_term(bounded_title, value)]
     return any(
         _contains_geography_term(value, term)
         for value in values
@@ -6166,7 +6335,21 @@ def is_material_mna_market_insight(title: str, raw_snippet: str = "") -> bool:
     into this category.
     """
 
+    if is_portfolio_transaction_impact_analysis(title, raw_snippet) or is_governance_deal_history_analysis(title, raw_snippet):
+        return True
     headline = _compact(title)
+    if (
+        re.search(r"(?:韓|한국|국내).{0,12}(?:기업\s*)?ceo", title, re.I)
+        and re.search(r"인수|매각|카브아웃|m&a", headline)
+        and re.search(r"절반|\d+\s*%|\d+\s*배|급증|설문|조사", headline + " " + raw_snippet)
+    ):
+        return True
+    if (
+        re.search(r"m&a(?:를)?\s*하면", headline)
+        and re.search(r"한국|국내", headline)
+        and re.search(r"산업.{0,20}(?:강해지는가|경쟁력|효과)", headline)
+    ):
+        return True
     if portfolio_finance_rebuttal_evidence(title, raw_snippet):
         return True
     if _is_shareholder_return_disposal_analysis(title, raw_snippet):

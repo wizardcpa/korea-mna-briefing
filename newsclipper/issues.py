@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import re
+from newsclipper import regex as re
 from copy import deepcopy
 from collections import OrderedDict
 from collections.abc import Iterator, Sequence
@@ -21,7 +21,7 @@ from newsclipper.company_extractor import (
     explicit_funding_recipient, evidence_transaction_target,
     headline_has_generic_acquisition_target,
     headline_control_sale_parties,
-    personal_stake_transaction_parties, qualified_acquisition_parties,
+    personal_stake_transaction_parties, largest_shareholder_change_parties, qualified_acquisition_parties,
     corroborated_article_target,
     resource_asset_transaction,
     headline_personnel_change_subject, headline_primary_transaction_clause,
@@ -1188,7 +1188,7 @@ def verified_typed_event_key(cluster_or_items: IssueCluster | Sequence[Classifie
             _reconcile_ownership_statistics(items)
             _reconcile_portfolio_responses(items)
             _reconcile_scoped_assets(items)
-            keys = {_ownership_statistics_key(item) or _portfolio_response_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item) for item in items}
+            keys = {_dart_business_transfer_key(item) or _ownership_statistics_key(item) or _portfolio_response_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item) for item in items}
             return next(iter(keys)) if len(keys) == 1 and "" not in keys else ""
 
 
@@ -1593,6 +1593,7 @@ def _cluster_items_with_entity_identity(
     _reconcile_ownership_statistics(items)
     _reconcile_portfolio_responses(items)
     _reconcile_scoped_assets(items)
+    _mark_conflicting_dart_business_terms(items)
 
     # Pairwise connected components make the result independent of which
     # article happened to become the representative first.  The previous
@@ -1837,6 +1838,9 @@ def _cluster_items_with_entity_identity(
 
 
 def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
+    ownership_results = {_largest_shareholder_change_key(item) for item in items}
+    if len(ownership_results) == 1 and "" not in ownership_results:
+        return next(iter(ownership_results))
     for resolver in (_ownership_statistics_key, _portfolio_response_key, _joint_acquisition_key, _scoped_asset_key):
         keys = {resolver(item) for item in items}
         if len(keys) == 1 and "" not in keys:
@@ -2588,6 +2592,8 @@ def _unresolved_business_unit_owner_conflict(left: ClassifiedItem, right: Classi
 
 def transaction_scope_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     """Hard scope boundaries shared by semantic and fallback clustering."""
+    if _dart_business_transfer_conflict(left, right):
+        return True
     left_response, right_response = _portfolio_response_key(left), _portfolio_response_key(right)
     if left_response or right_response:
         return left_response != right_response
@@ -2666,6 +2672,60 @@ def transaction_scope_conflict(left: ClassifiedItem, right: ClassifiedItem) -> b
     return bool(targets_left and targets_right and targets_left.isdisjoint(targets_right))
 
 
+def _dart_business_transfer_identity(item: ClassifiedItem) -> tuple | None:
+    if item.item.origin != "dart" or not re.search(r"영업양[수도]", item.item.title):
+        return None
+    metadata = item.item.metadata
+    fields = metadata.get("transaction_material_fields") or {}
+    roles = metadata.get("transaction_party_roles") or {}
+    buyer = tuple(sorted(_canonical_company_name(value) for value in roles.get("buyer", [])))
+    seller = tuple(sorted(_canonical_company_name(value) for value in roles.get("seller", [])))
+    scope = str(fields.get("business_scope") or "").lower().split("사업", 1)[0]
+    scope = re.sub(r"stainless\s*steel|스테인리스(?:강관|관)?", "sts", scope)
+    assets = tuple(sorted(set(re.findall(r"[가-힣a-z0-9]+", scope)) - {"및", "등", "부문"}))
+    return (buyer, seller, assets) if buyer and seller and assets else None
+
+
+def _dart_business_transfer_key(item: ClassifiedItem) -> str:
+    identity = _dart_business_transfer_identity(item)
+    if not identity or item.item.metadata.get("dart_business_terms_conflict"):
+        return ""
+    buyer, seller, assets = identity
+    return "deal:" + "|".join(("+".join(buyer), "+".join(seller) + "+".join(assets) + "사업", "business-transfer"))
+
+
+def _mark_conflicting_dart_business_terms(items: Sequence[ClassifiedItem]) -> None:
+    candidates = []
+    for item in items:
+        item.item.metadata.pop("dart_business_terms_conflict", None)
+        identity = _dart_business_transfer_identity(item)
+        if identity:
+            candidates.append((item, identity))
+    for index, (left, identity) in enumerate(candidates):
+        for right, other_identity in candidates[index + 1:]:
+            if identity == other_identity and _dart_business_transfer_conflict(left, right):
+                left.item.metadata["dart_business_terms_conflict"] = True
+                right.item.metadata["dart_business_terms_conflict"] = True
+
+
+def _dart_business_transfer_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
+    identities = [_dart_business_transfer_identity(item) for item in (left, right)]
+    if not all(identities):
+        return False
+    if identities[0] != identities[1]:
+        return True
+    # An explicit correction can change consideration or the closing date.
+    # Opposite-side filings must agree before they can corroborate one deal.
+    if left.item.metadata.get("transaction_type") == right.item.metadata.get("transaction_type"):
+        return False
+    fields = [item.item.metadata.get("transaction_material_fields") or {} for item in (left, right)]
+    for name in ("transaction_amount", "closing_date"):
+        values = [re.sub(r"[^\d.]" if name == "transaction_amount" else r"\D", "", str(row.get(name) or "")) for row in fields]
+        if all(values) and values[0] != values[1]:
+            return True
+    return False
+
+
 def _unproven_equity_filing_link(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     """A shared filing issuer alone does not establish the same contract.
 
@@ -2706,6 +2766,8 @@ def _unproven_equity_filing_link(left: ClassifiedItem, right: ClassifiedItem) ->
 
 
 def _ownership_event_id(item: ClassifiedItem) -> str | None:
+    if _dart_business_transfer_identity(item):
+        return None
     if _ownership_statistics_key(item) or _portfolio_response_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item):
         return None
     if _shareholder_engagement_event_key(item):
@@ -3105,7 +3167,7 @@ def _entity_variant_occurs(
     """
 
     normalized_variant = _normalize(variant)
-    if not normalized_variant:
+    if not normalized_variant or normalized_variant not in normalized_text:
         return False
     if _entity_registry().canonical_name(variant) == "jyp":
         # These documented issuer aliases are exact names. In particular,
@@ -3922,6 +3984,11 @@ def _shareholder_engagement_event_key(item: ClassifiedItem) -> str:
 
 
 def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
+    if item.item.metadata.get("dart_business_terms_conflict"):
+        return "url:" + item.item.url
+    business_transfer = _dart_business_transfer_key(item)
+    if business_transfer:
+        return business_transfer
     typed_key = _ownership_statistics_key(item) or _portfolio_response_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item)
     if typed_key:
         return typed_key
@@ -3937,6 +4004,9 @@ def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
     owner_key = _reconciled_owner_tender_key(item)
     if owner_key:
         return owner_key
+    owner_change_key = _largest_shareholder_change_key(item)
+    if owner_change_key:
+        return owner_change_key
     internal_key = _reconciled_internal_transfer_key(item)
     if internal_key:
         return internal_key
@@ -4038,6 +4108,18 @@ def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
     if len(tokens) >= 2:
         return "topic:" + "|".join(sorted(tokens[:3])) + "|" + action
     return "url:" + (item.item.url.strip().lower() or _normalize(item.item.title))
+
+
+def _largest_shareholder_change_key(item: ClassifiedItem) -> str:
+    pair = largest_shareholder_change_parties(item.item.title, item.item.raw_snippet)
+    if not pair:
+        return ""
+    buyer, target = pair
+    # Group/bare editorial references denote the same named owner here.
+    # Operating subsidiaries require article-local co-reference evidence.
+    buyer = _canonical_company_name(buyer.removesuffix("그룹"))
+    target = _canonical_company_name(target)
+    return "deal:" + "|".join(sorted((buyer, target))) + "|strategic-stake"
 
 
 def _reconciled_owner_tender_key(item: ClassifiedItem) -> str | None:
@@ -6963,7 +7045,7 @@ def funding_amount_review(cluster_or_items: IssueCluster | Sequence[ClassifiedIt
                         role = "investor_contribution"
                     elif _funding_amount_is_target(before, sentence[end:end + 55]):
                         role = "round_target"
-                    elif re.search(r"투자\s*유치|투자를?\s*유치|조달|시리즈\s*[a-f].{0,10}유치", sentence, flags=re.IGNORECASE):
+                    elif re.search(r"투자\s*유치|투자를?\s*유치|조달|시리즈\s*[a-f].{0,10}유치|시리즈\s*[a-f]\s*투자\s*라운드에서.{0,30}확보", sentence, flags=re.IGNORECASE):
                         role = "round_total"
                     else:
                         role = "unresolved"
@@ -6991,7 +7073,15 @@ def funding_amount_review(cluster_or_items: IssueCluster | Sequence[ClassifiedIt
             ])
         )
     )
-    multiple_roles = len({claim["role"] for claim in claims}) > 1
+    # An unclassified paraphrase of the corroborated total does not contradict
+    # that total. Differing unresolved values and explicitly different roles
+    # (individual contribution/target) still require amount review.
+    confirmed_totals = {(claim["currency"], claim["value"]) for claim in claims if claim["role"] == "round_total"}
+    roles = {
+        claim["role"] for claim in claims
+        if not (claim["role"] == "unresolved" and (claim["currency"], claim["value"]) in confirmed_totals)
+    }
+    multiple_roles = len(roles) > 1
     scoped = len(subjects) == 1 and len(rounds) == 1 and is_linked_funding_cluster(items)
     suppress = scoped and bool(conflicts or multiple_roles)
     return {
@@ -8876,7 +8966,50 @@ def sort_event_items_for_representative(
         and is_linked_funding_cluster(ordered)
     ):
         ordered.sort(key=lambda item: item.event_type != "startup_funding")
+    latest_correction = _latest_same_deal_dart_correction(ordered)
+    if latest_correction is not None:
+        ordered.remove(latest_correction)
+        ordered.insert(0, latest_correction)
     return ordered
+
+
+def _latest_same_deal_dart_correction(
+    items: Sequence[ClassifiedItem],
+) -> ClassifiedItem | None:
+    """Prefer current corrected text only within one evidenced filing chain."""
+    if not items or any(item.item.origin != "dart" for item in items):
+        return None
+    newest = max(items, key=event_item_chronology_key)
+    if not newest.item.metadata.get("dart_is_correction"):
+        return None
+    issuer_families = {
+        (
+            _canonical_company_name(item.item.title.partition(" - ")[0]),
+            _normalize(str(item.item.metadata.get("dart_report_family") or "")),
+        )
+        for item in items
+    }
+    if len(issuer_families) != 1 or not all(next(iter(issuer_families))):
+        return None
+    # Receipt linkage supports genuine term changes. Without that linkage,
+    # require the target and dated lot to match, not merely the report name.
+    anchors = {
+        _dart_receipt_number(item, "dart_original_receipt_no")
+        or ("" if item.item.metadata.get("dart_is_correction") else _dart_receipt_number(item))
+        for item in items
+    }
+    if len(anchors) == 1 and "" not in anchors:
+        return newest
+    lots = set()
+    for item in items:
+        fields = item.item.metadata.get("transaction_material_fields") or {}
+        target = _canonical_company_name(str(fields.get("target") or ""))
+        shares = re.sub(r"[^\d]", "", str(fields.get("share_count") or ""))
+        closing = re.sub(r"[^\d]", "", str(fields.get("closing_date") or ""))
+        if not target or not shares or not closing:
+            return None
+        lots.add((target, shares, closing))
+    return newest if len(lots) == 1 else None
 
 
 def select_event_representative(

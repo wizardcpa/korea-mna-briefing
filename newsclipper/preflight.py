@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import re
+from newsclipper import regex as re
 from collections import Counter
 from dataclasses import dataclass
 from typing import Any
@@ -90,6 +90,7 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
     canonical_items, url_groups = _dedupe_canonical_urls(items)
     owner_tender_reconciliations = _reconcile_owner_tender_taxonomy(canonical_items)
     internal_transfer_reconciliations = _reconcile_internal_stake_transfers(canonical_items)
+    internal_merger_reconciliations = _reconcile_internal_merger_filings(canonical_items)
     completed_combination_reconciliations = _reconcile_completed_combinations(canonical_items)
     clusters = cluster_items(canonical_items)
     history_groups = _duplicate_history_event_groups(clusters)
@@ -141,6 +142,7 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
         "output_items": len(canonical_items),
         "owner_tender_taxonomy_reconciliations": owner_tender_reconciliations,
         "internal_transfer_reconciliations": internal_transfer_reconciliations,
+        "internal_merger_reconciliations": internal_merger_reconciliations,
         "completed_combination_reconciliations": completed_combination_reconciliations,
         "canonical_url_duplicates_collapsed": sum(
             int(group["duplicate_count"]) for group in url_groups
@@ -353,6 +355,56 @@ def _reconcile_internal_stake_transfers(items: list[ClassifiedItem]) -> list[dic
             evidence = {'buyer':buyer, 'seller':seller, 'target':target, 'anchor_url':anchor.item.url, 'previous':previous}
             item.item.metadata['reconciled_internal_transfer'] = evidence
             changes.append({'title':title, **evidence})
+    return changes
+
+
+def _reconcile_internal_merger_filings(items: list[ClassifiedItem]) -> list[dict[str, Any]]:
+    """Use an identified same-day filing's internal-merger fact for its news."""
+    changes = []
+    with entity_identity_context(items):
+        anchors = []
+        for row in items:
+            metadata = row.item.metadata
+            if (row.item.origin != "dart" or not row.item.published_at
+                    or metadata.get("transaction_type") != "merger"
+                    or metadata.get("internal_reorganization") is not True):
+                continue
+            names = metadata.get("transaction_party_roles", {}).get("merger_party", [])
+            if not isinstance(names, list):
+                continue
+            pair = {canonical_company_name(name) for name in names if isinstance(name, str)} - {""}
+            if len(pair) == 2:
+                anchors.append((row, pair))
+        if not anchors:
+            return changes
+        pattern = re.compile(
+            rf"^(?P<left>{COMPANY_CORE})\s*[,·ㆍ]\s*(?P<right>{COMPANY_CORE}?)"
+            r"(?:와|과)?\s+(?:(?:무증자|소규모|흡수)\s*)?(?:흡수)?합병(?:\s|$)"
+        )
+        for row in items:
+            if row.item.origin == "dart" or not row.item.published_at:
+                continue
+            title = re.sub(r"^(?:\s*\[[^\]]+\]\s*)+", "", row.item.title)
+            match = pattern.match(title)
+            if not match or re.search(r"과거|지난해|작년|무산|철회|취소|외부\s*매각|경영권\s*매각", title):
+                continue
+            pair = {canonical_company_name(match["left"]), canonical_company_name(match["right"])} - {""}
+            matches = [anchor for anchor, names in anchors
+                       if pair == names and len(pair) == 2
+                       and row.item.published_at.date() == anchor.item.published_at.date()]
+            if not matches:
+                continue
+            anchor = max(matches, key=lambda value: value.item.published_at)
+            evidence = {
+                "parties": sorted(pair), "anchor_url": anchor.item.url,
+                "anchor_published_at": anchor.item.published_at.isoformat(),
+                "evidence_field": "internal_reorganization",
+                "previous_control_effect": row.control_effect,
+            }
+            row.control_effect = CONTROL_INTERNAL_REORGANIZATION
+            row.event_type = EVENT_MNA
+            row.item.metadata["reconciled_internal_merger"] = evidence
+            changes.append({"title": row.item.title, **evidence})
     return changes
 
 

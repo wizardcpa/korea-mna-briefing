@@ -36,7 +36,7 @@ concurrency:
 jobs:
   send-briefing:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     permissions:
       contents: write
       actions: read
@@ -49,9 +49,9 @@ jobs:
       DART_API_KEY: ${{ secrets.DART_API_KEY }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: "@mna_news_daily"
-      # The source commonly publishes its morning batch at 08:02 KST.  The
-      # pipeline performs a focused second Naver pass after this boundary.
-      NAVER_CATCHUP_NOT_BEFORE_KST: "08:10"
+      # The external scheduler starts at 08:10 KST. Collect immediately and
+      # use the actual final collection pass as the public coverage time.
+      NAVER_CATCHUP_NOT_BEFORE_KST: ""
 
     steps:
       - name: Check out repository

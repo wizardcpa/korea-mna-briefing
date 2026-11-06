@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-import re
+from newsclipper import regex as re
 from dataclasses import dataclass
+from functools import lru_cache
 from itertools import product
 from typing import Any, Mapping, Sequence
 
@@ -422,7 +423,12 @@ class EntityRegistry:
 
 
 def compact_entity_text(value: str) -> str:
-    normalized = str(value).lower()
+    return _compact_entity_text(str(value))
+
+
+@lru_cache(maxsize=8192)
+def _compact_entity_text(value: str) -> str:
+    normalized = value.lower()
     normalized = normalized.replace("日", "일본").replace("美", "미국").replace("中", "중국")
     normalized = normalized.replace("重", "중공업").replace("社", "")
     return re.sub(r"[^가-힣a-z0-9&]+", "", normalized)

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import re
+from newsclipper import regex as re
 from datetime import datetime, timezone
 
 from newsclipper.models import ClassifiedItem

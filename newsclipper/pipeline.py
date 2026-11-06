@@ -127,11 +127,21 @@ def run_pipeline(
     event_ledger_path: str | Path | None = None,
     geography_cache_path: str | Path | None = None,
 ) -> tuple[Briefing, dict[str, Path]]:
+    phase_started = time.perf_counter()
+    phase_timings: dict[str, float] = {}
+
+    def record_phase(name: str) -> None:
+        nonlocal phase_started
+        finished = time.perf_counter()
+        phase_timings[name] = round(finished - phase_started, 3)
+        phase_started = finished
+        print(f"pipeline_phase {name} seconds={phase_timings[name]}", flush=True)
+
     queries = load_queries()
     sources = load_sources()
     collection_started_at = datetime.now(timezone.utc)
 
-    source_statuses: dict[str, dict] = {}
+    source_statuses: dict[str, dict] = {"processing_seconds": phase_timings}
     if mode == "sample":
         raw_items = sample_items()
     elif mode == "live":
@@ -151,6 +161,7 @@ def run_pipeline(
     # Record the actual collection completion separately from the conservative
     # public coverage watermark used by the briefing header.
     collection_completed_at = datetime.now(timezone.utc)
+    record_phase("collection")
     # A sequential catch-up pass cannot promise coverage through its final
     # query's completion for queries that ran first.  Use the pass start as a
     # conservative public watermark; all catch-up queries begin at or after
@@ -209,6 +220,7 @@ def run_pipeline(
     source_statuses["title_recovery"] = recover_article_titles(
         recent_items, allow_network=mode == "live", priority_urls=title_priority_urls,
     )
+    record_phase("title_recovery")
     # Search providers can return the same canonical article once per query,
     # with slightly different titles or snippets.  Merge that evidence before
     # classification so a URL cannot be both relevant and irrelevant merely
@@ -221,6 +233,7 @@ def run_pipeline(
         item for item in classified if is_relevant(item.item, item)
     ]
     relevant_candidates.sort(key=lambda value: (value.score, value.item.published_at or datetime.min.replace(tzinfo=timezone.utc)), reverse=True)
+    record_phase("classification")
     # Country evidence is separate from transaction identity and delivery
     # history. Resolve only eligible, geographically incomplete candidates;
     # sample/replay mode can use saved evidence but never fetch article pages.
@@ -246,6 +259,7 @@ def run_pipeline(
         item for item in classified if is_relevant(item.item, item)
     ]
     relevant_candidates.sort(key=lambda value: (value.score, value.item.published_at or datetime.min.replace(tzinfo=timezone.utc)), reverse=True)
+    record_phase("geography")
     preflight = run_daily_preflight(relevant_candidates)
     relevant = preflight.items
     delivery_clusters, supporting_dart_merges = (
@@ -301,6 +315,7 @@ def run_pipeline(
         len(delivery_clusters) - len(telegram_delivery_clusters)
     )
     source_statuses["preflight"] = preflight_diagnostics
+    record_phase("preflight")
 
     display_event_ids: list[str] | None = None
     history_candidate_ids: list[str] | None = None
@@ -321,6 +336,7 @@ def run_pipeline(
         preflight_diagnostics["telegram_history_candidate_count"] = len(
             history_candidate_ids
         )
+    record_phase("history")
 
     # Semantic safety is applied after history has identified new/updated
     # candidates but before section and total caps.  This ordering lets a safe
@@ -417,6 +433,7 @@ def run_pipeline(
         for row in selection_diagnostics.get("excluded_events", [])
     )
 
+    record_phase("quality_and_selection")
     generated_at = datetime.now(timezone.utc)
     event_model_v2_shadow, event_model_v2_shadow_path = (
         _write_event_model_v2_shadow_fail_open(
@@ -443,6 +460,7 @@ def run_pipeline(
     if isinstance(shadow_error, dict):
         event_model_v2_source_status["error"] = shadow_error
     source_statuses["event_model_v2_shadow"] = event_model_v2_source_status
+    record_phase("event_model_audit")
     source_statuses["collection"] = {
         "status": "ok",
         "started_at": collection_started_at.isoformat(),
@@ -487,6 +505,7 @@ def run_pipeline(
         ],
     )
     outputs = write_outputs(briefing, Path(out_dir))
+    record_phase("render_outputs")
     if event_model_v2_shadow_path is not None:
         outputs["event_model_v2_shadow"] = event_model_v2_shadow_path
     review_path = Path(out_dir) / "review_queue.json"
@@ -531,6 +550,7 @@ def run_pipeline(
         source_statuses=source_statuses,
         canonical_merge_diagnostics=canonical_merge_diagnostics,
     )
+    record_phase("collection_audit")
     audit_path.write_text(
         json.dumps(audit_payload, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
@@ -1267,8 +1287,9 @@ def _wait_for_naver_catchup_window(
 ) -> dict[str, object]:
     """Delay only an early-morning production catch-up to its safe boundary.
 
-    The GitHub workflow sets ``NAVER_CATCHUP_NOT_BEFORE_KST=08:10``.  Manual
-    runs at unrelated hours never wait, and an accidentally very early run is
+    An optional ``NAVER_CATCHUP_NOT_BEFORE_KST`` enables this boundary. The
+    08:10 external schedule leaves it unset. Runs at unrelated hours never
+    wait, and an accidentally very early run is
     capped at a 15-minute window instead of sleeping until the next morning.
     """
 

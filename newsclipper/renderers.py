@@ -3,7 +3,7 @@ from __future__ import annotations
 import html
 import hashlib
 import json
-import re
+from newsclipper import regex as re
 from collections import Counter, defaultdict
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
@@ -64,6 +64,7 @@ from newsclipper.issues import (
 from newsclipper.item_quality import representative_sort_key
 from newsclipper.geography_evidence import (
     all_headline_subjects_verified_foreign, validated_geography_parties, validated_geography_subjects,
+    transaction_geography_headline,
 )
 from newsclipper.models import Briefing, ClassifiedItem
 from newsclipper.preflight import canonical_article_url, coalesce_history_event_clusters
@@ -3092,7 +3093,7 @@ def _telegram_best_fit_geography(cluster: IssueCluster) -> str:
                 country_codes.add(value)
 
     text = " ".join(
-        f"{item.item.title} {item.item.raw_snippet}"
+        f"{transaction_geography_headline(item.item.title)} {item.item.raw_snippet}"
         for item in country_items
     ).lower()
     has_korean_evidence = (
@@ -3104,7 +3105,7 @@ def _telegram_best_fit_geography(cluster: IssueCluster) -> str:
         any(code not in KOREAN_COUNTRY_CODES for code in country_codes)
         or any(term.lower() in text for term in TELEGRAM_FOREIGN_BEST_FIT_TERMS)
     )
-    if has_korean_evidence and has_foreign_evidence:
+    if has_korean_evidence and has_foreign_evidence and _structured_korean_transaction_party_present(cluster):
         return GEO_CROSS_BORDER
     if has_korean_evidence and _structured_korean_transaction_party_present(cluster):
         return GEO_DOMESTIC
@@ -3163,7 +3164,8 @@ def _structured_korean_transaction_party_present(cluster: IssueCluster) -> bool:
         }:
             return True
         metadata = classified.item.metadata
-        if _party_matches_known_korean_term(classified.item.title):
+        scoped_title = transaction_geography_headline(classified.item.title)
+        if _party_matches_known_korean_term(scoped_title):
             return True
         roles = metadata.get("transaction_party_roles")
         if isinstance(roles, dict):
@@ -3184,6 +3186,7 @@ def _structured_korean_transaction_party_present(cluster: IssueCluster) -> bool:
             title_candidates = candidates.get("title")
             if isinstance(title_candidates, list) and any(
                 _party_matches_known_korean_term(str(candidate))
+                and (scoped_title == classified.item.title or str(candidate).casefold() in scoped_title.casefold())
                 for candidate in title_candidates
             ):
                 return True

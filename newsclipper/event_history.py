@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import html
 import json
-import re
+from newsclipper import regex as re
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -91,6 +91,7 @@ from newsclipper.taxonomy import (
     tender_offer_claim_context,
     is_completed_acquisition_diligence,
     is_current_property_acquisition_announcement,
+    current_buyout_after_ipo_withdrawal,
 )
 
 
@@ -1322,7 +1323,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             state_observations.append((event_item_chronology_key(classified, index), "tender-claim", False))
             continue
         if item.origin != "dart":
-            primary_title = headline_primary_transaction_clause(item.title)
+            primary_title = current_buyout_after_ipo_withdrawal(item.title) or headline_primary_transaction_clause(item.title)
             if primary_title != item.title:
                 # A second named transaction in a mixed headline must not
                 # donate its delay/price to the leading event. Preserve the
@@ -1538,6 +1539,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
                         explicit_only=True,
                     )
                 )
+                facts.update(_linked_aggregate_acquisition_price_facts(item, transaction_evidence_source))
         if item.origin != "dart":
             facts.update(_confirmed_news_stake_ratio_facts(classified))
         if item.origin == "dart":
@@ -1650,7 +1652,37 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             else ""
         ),
     )
+    if _current_sale_price_is_unset(items):
+        facts.difference_update({fact for fact in facts if fact.startswith("price:")})
     return facts or {"status:observed"}
+
+
+def _current_sale_price_is_unset(items: list[ClassifiedItem]) -> bool:
+    """Retain an unpriced process when peer headlines quote an estimate.
+
+    A later signed price establishes a new fact. Earlier purchase costs and
+    projections cannot override an explicit current statement that the sale
+    price is still undecided.
+    """
+    undecided = []
+    for index, classified in enumerate(items):
+        item = classified.item
+        if item.origin == "dart" or not re.search(r"매각|인수", item.title):
+            continue
+        for clause in re.split(r"(?<=[다요])\.|[!?]|\|", item.title + " " + item.raw_snippet):
+            if re.search(r"지난해|작년|과거|당시|다른\s*거래|별도\s*거래", clause):
+                continue
+            if re.search(r"(?:매각|인수|거래)\s*(?:가격|대금|금액|규모).{0,18}(?:미정|확정되지\s*않|정해지지\s*않|미확정)", clause):
+                undecided.append(event_item_chronology_key(classified, index))
+    if not undecided:
+        return False
+    latest = max(undecided)
+    return not any(
+        event_item_chronology_key(classified, index) > latest
+        and has_current_contract_assertion(classified.item)
+        and _price_facts(classified.item.title)
+        for index, classified in enumerate(items)
+    )
 
 
 def _visible_shareholder_demand_facts(title: str) -> set[str]:
@@ -5087,6 +5119,28 @@ def _policy_status_facts(text: str) -> set[str]:
     return {"policy-status:reported"}
 
 
+def _linked_aggregate_acquisition_price_facts(item: NewsItem, scoped: str) -> set[str]:
+    """Retain an adjacent explicit total after its scoped share-purchase clause.
+
+    Company-free totals are normally excluded from snippet evidence. A literal
+    old/new share total can refer back to the immediately preceding accepted
+    new-share purchase, but cannot cross search observations or unrelated prose.
+    """
+    facts: set[str] = set()
+    for observation in str(item.raw_snippet or "").split("|"):
+        clauses = [part.strip() for part in re.split(r"(?<=[.!?])\s+|。", observation) if part.strip()]
+        for previous, current in zip(clauses, clauses[1:]):
+            if previous not in scoped or not re.search(r"신주.{0,100}인수", previous):
+                continue
+            if re.fullmatch(
+                r"구주와\s*신주를\s*(?:합친|합산한)\s*(?:총\s*)?인수\s*대금은?\s*"
+                r"(?:약\s*)?\d[\d,.]*\s*(?:조|억|만)\s*원(?:이다|입니다)[.!]?",
+                current,
+            ):
+                facts.update(_price_facts(current, explicit_only=True))
+    return facts
+
+
 def _price_facts(
     text: str,
     *,
@@ -5098,6 +5152,13 @@ def _price_facts(
         r"(?:공개매수가|매수가|주당)\s*(\d[\d,]*(?:\.\d+)?\s*원)",
         source,
     ):
+        # Subscription prices belong to newly issued shares, not to the total
+        # consideration. Keep tender offer unit prices as material terms.
+        before = source[max(0, match.start() - 55):match.start()]
+        if match.group().startswith("주당") and re.search(
+            r"신주|증자|발행\s*가|발행\s*가격", before,
+        ) and not re.search(r"공개매수|매수가", before):
+            continue
         normalized_price = re.sub(r"\s+", "", match.group(1)).replace(",", "")
         facts.add(f"price:{normalized_price}")
 
@@ -5363,7 +5424,7 @@ def _amount_has_explicit_deal_price_context(
             r"(?:공개매수가|공개매수\s*가격|매수가|주당|매각가|"
             r"인수가|(?:인수|매각|거래)\s*(?:대금|금액)|매매\s*대금|"
             r"양수가액|양도가액|투자금|투자액)"
-            r"\s*(?:은|는|이|가|약)?\s*$",
+            r"\s*(?:은|는|이|가)?\s*(?:총\s*)?(?:약\s*)?$",
             prefix,
             flags=re.IGNORECASE,
         )

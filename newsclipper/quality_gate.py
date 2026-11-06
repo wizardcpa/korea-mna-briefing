@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import re
+from newsclipper import regex as re
 from newsclipper.company_extractor import (
     OVERSEAS_SUBSIDIARY_COUNTRIES,
     evidence_transaction_target,
@@ -36,6 +36,7 @@ from newsclipper.issues import (
     explicit_transaction_company_keys,
     funding_amount_review,
     issue_debug,
+    verified_typed_event_key,
 )
 from newsclipper.renderers import (
     MA_CROSS_BORDER_SECTION,
@@ -971,6 +972,21 @@ def _invalid_identity_subjects(
         values = event_id.removeprefix("event:deal:").split("|")[:-1]
     else:
         return []
+    if (
+        cluster is not None
+        and event_id.endswith("|business-transfer")
+        and event_id == "event:" + verified_typed_event_key(cluster)
+    ):
+        # A verified business-transfer subject contains the seller plus the
+        # transferred business, not another legal entity. Validate the actual
+        # counterparties instead of rejecting the owner-qualified asset as a
+        # malformed company. A saved/prefix-only key cannot enable this path.
+        values = [
+            str(value)
+            for item in cluster.items
+            for role in ("buyer", "seller")
+            for value in (item.item.metadata.get("transaction_party_roles") or {}).get(role, [])
+        ]
     contextual_invalid: set[str] = set()
     if cluster is not None:
         _, invalid = _validated_parties(cluster)
@@ -1109,6 +1125,15 @@ def _semantic_signature(
 ) -> str:
     if policy_topic:
         return policy_topic
+    if all(
+        item.item.origin == "dart" and re.search(r"영업양[수도]", item.item.title)
+        for item in cluster.items
+    ):
+        typed_key = verified_typed_event_key(cluster)
+        if typed_key.endswith("|business-transfer"):
+            # The same companies can transfer multiple different businesses.
+            # Preserve the structured asset scope in the final duplicate gate.
+            return typed_key
     subjects = sorted(set(parties).union(target_asset))
     if len(subjects) >= 2:
         return "deal:" + "|".join(subjects) + f"|{action}"
