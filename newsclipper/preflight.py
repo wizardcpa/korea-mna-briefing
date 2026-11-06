@@ -96,7 +96,11 @@ def _reconcile_personal_share_disposals(items: list[ClassifiedItem]) -> list[dic
             continue
         if personal_share_disposal_parties(row.item.title, row.item.raw_snippet):
             continue
-        pair = personal_share_disposal_parties(row.item.title, row.item.raw_snippet, require_person_evidence=False)
+        candidates = tuple(sorted({(holder, issuer) for holder, issuer, day in anchors if day == row.item.published_at.date()}))
+        pair = personal_share_disposal_parties(
+            row.item.title, row.item.raw_snippet, require_person_evidence=False,
+            holder_candidates=candidates,
+        )
         if not pair:
             continue
         source_urls = anchors.get((*pair, row.item.published_at.date()), [])

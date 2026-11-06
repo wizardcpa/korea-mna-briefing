@@ -925,6 +925,8 @@ def largest_shareholder_change_parties(title: str, snippet: str = "") -> tuple[s
     result = r"(?:등극|됐다|되었다|올랐다|올라|로(?=\s|…|⋯|·|\.|$))"
     patterns = (
         rf"^(?P<buyer>{COMPANY_CORE}){role}\s*[,，]\s*(?P<target>{issuer})\s+최대주주\s*{result}",
+        rf"^(?:\d+년간\s+지분\s+늘린\s+)?(?P<buyer>{COMPANY_CORE}){role}\s*[,，]\s*"
+        rf"(?:(?:{COMPANY_CORE})\s+제치고\s+)?(?P<target>{issuer})\s+최대주주\s*{result}",
         rf"^(?P<target>{issuer})\s*[,，]?\s+최대주주\s*[,，]?\s*(?P<buyer>{COMPANY_CORE}?){role}(?:으로|로)\s+변경",
         rf"^(?P<buyer>{COMPANY_CORE}){role}\s*[,，]\s*\d[\d,.]*\s*(?:조|억|만)?원\s*"
         rf"공개매수\s*(?:마무리|완료|종료)(?:…|⋯|\.{{2,}})\s*(?P<target>{issuer})\s+최대주주\s*{result}",
@@ -974,6 +976,7 @@ def largest_shareholder_change_parties(title: str, snippet: str = "") -> tuple[s
 @lru_cache(maxsize=8192)
 def personal_share_disposal_parties(
     title: str, snippet: str = "", *, require_person_evidence: bool = True,
+    holder_candidates: tuple[tuple[str, str], ...] = (),
 ) -> tuple[str, str] | None:
     """Bind an individual's disposed shares to their named issuer.
 
@@ -996,6 +999,33 @@ def personal_share_disposal_parties(
     if re.search(r"경영권|최대주주\s*(?:변경|교체)|지배권\s*(?:이전|매각)", headline):
         return None
     role = r"(?:회장|부회장|사장|대표|창업주|창업자)"
+    issuer_first = re.match(
+        rf"^(?P<issuer>{COMPANY_CORE}?)\s+(?:지분|주식)\s+"
+        r"[^…⋯.!?]{0,45}(?:매각|매도|처분)\s*(?:완료|마무리)", headline,
+    )
+    if issuer_first:
+        issuer = clean_company_candidate(issuer_first["issuer"])
+        # Anonymous headlines must identify this issuer's disposing holder in
+        # the lead. A surname alone is resolved only against unique same-day
+        # named-holder evidence supplied by preflight, never world knowledge.
+        reference = re.search(
+            rf"(?<![가-힣])(?P<holder>[가-힣]{{1,4}})\s+{role}의\s+"
+            rf"{re.escape(issuer)}\s+(?:보유\s+)?지분율(?:은|이)?\s+(?:기존\s+)?"
+            r"\d+(?:\.\d+)?\s*%에서\s*\d+(?:\.\d+)?\s*%로"
+            r"[^\n。]{0,25}(?:낮아|하락|줄|감소|떨어졌)", lead,
+        ) if issuer else None
+        if reference:
+            holder = reference["holder"]
+            if len(holder) >= 2:
+                return holder, issuer
+            matches = {
+                name for name, company in holder_candidates
+                if name.startswith(holder) and len(name) >= 2
+                and clean_company_candidate(company).casefold().replace(" ", "") == issuer.casefold().replace(" ", "")
+            }
+            if len(matches) == 1:
+                return next(iter(matches)), issuer
+        return None
     # Start with a personal subject, including a leading quotation describing
     # the purpose. A short Korean company name alone is never a person.
     person = re.match(

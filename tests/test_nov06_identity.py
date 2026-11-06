@@ -167,6 +167,74 @@ class NovemberIdentityTests(unittest.TestCase):
                               '호반그룹은 최대주주 변경 사항을 공시했다.')
         self.assertNotIn('맞불', item.item.metadata.get('companies', []))
 
+    def actual_identity_gaps(self):
+        rows = json.loads((Path(__file__).parent / 'fixtures/nov06_actual_identity_gaps.json').read_text(encoding='utf-8'))
+        return [classify_item(NewsItem(**{**row, 'published_at': datetime.fromisoformat(row['published_at'])}), self.config) for row in rows]
+
+    def test_anonymous_disposal_joins_all_named_actual_observations(self):
+        rows = json.loads((Path(__file__).parent / 'fixtures/nov06_owner_sale_observations.json').read_text(encoding='utf-8'))['items']
+        raw = [NewsItem(**{**row, 'published_at': datetime.fromisoformat(row['published_at'])}) for row in rows]
+        anonymous = next(item for item in self.actual_identity_gaps() if '20261105580552' in item.item.url)
+        canonical, _ = _coalesce_recent_canonical_items(raw + [anonymous.item])
+        result = run_daily_preflight([classify_item(item, self.config) for item in canonical])
+        self.assertEqual(len(result.clusters), 1)
+        self.assertEqual(len(result.clusters[0].items), 33)
+        self.assertEqual(history_event_id(result.clusters[0]), 'event:deal:sk|최태원|strategic-stake')
+        self.assertIn(anonymous.item.url, {item.item.url for item in result.clusters[0].items})
+
+    def test_anonymous_surname_requires_unique_holder_same_issuer_and_day(self):
+        anonymous = next(item for item in self.actual_identity_gaps() if '20261105580552' in item.item.url)
+        title, snippet = anonymous.item.title, anonymous.item.raw_snippet
+        self.assertIsNone(personal_share_disposal_parties(title, snippet))
+        self.assertEqual(personal_share_disposal_parties(title, snippet,
+            holder_candidates=(('최태원', 'SK'), ('최창원', 'LG'))), ('최태원', 'SK'))
+        self.assertIsNone(personal_share_disposal_parties(title, snippet,
+            holder_candidates=(('최태원', 'SK'), ('최창원', 'SK'))))
+        self.assertIsNone(personal_share_disposal_parties(title, snippet,
+            holder_candidates=(('김철수', 'SK'), ('최태원', 'LG'))))
+        for candidates in ([], [('최태원', -1)], [('최태원', 0), ('최창원', 0)]):
+            with self.subTest(candidates=candidates):
+                rows = [copy.deepcopy(anonymous)]
+                for holder, day_offset in candidates:
+                    item = self.synthetic(f'{holder} 회장, SK 주식 9440억원 매각 완료')
+                    item.item.published_at = anonymous.item.published_at + timedelta(days=day_offset)
+                    rows.append(item)
+                result = run_daily_preflight(rows)
+                self.assertNotIn('personal_share_disposal_evidence', rows[0].item.metadata)
+                self.assertTrue(any(len(cluster.items) == 1 and cluster.items[0].item.url == anonymous.item.url for cluster in result.clusters))
+
+    def test_actual_hanjin_result_target_never_becomes_meeting_or_rival_group(self):
+        items = [item for item in self.actual_identity_gaps() if '한진칼' in item.item.title]
+        result = run_daily_preflight(items)
+        self.assertEqual(len(result.clusters), 1)
+        self.assertEqual(len(result.clusters[0].items), 11)
+        self.assertEqual(history_event_id(result.clusters[0]), 'event:deal:한진칼|호반|strategic-stake')
+        rival = self.synthetic('조원태, 한진칼 최대주주 등극…지분 22% 확보')
+        self.assertNotEqual(history_event_id(cluster_items(items + [rival])[0]), 'event:deal:주총|호반|strategic-stake')
+        gap = self.synthetic('대한항공 최대주주 0.11%P 승부')
+        self.assertGreater(len(cluster_items(items + [gap])), 1)
+
+    def test_owner_result_price_excludes_rival_but_preserves_separate_purchase(self):
+        rows = json.loads((Path(__file__).parent / 'fixtures/nov06_owner_price_scope_observations.json').read_text(encoding='utf-8'))
+        items = [classify_item(NewsItem(**{**row, 'published_at': datetime.fromisoformat(row['published_at'])}), self.config) for row in rows]
+        owner = next(item for item in items if item.item.title.startswith('호반,'))
+        rival = next(item for item in items if item.item.title.startswith('조원태,'))
+        self.assertNotIn('price:370억원', material_event_facts([owner]))
+        self.assertIn('price:370억원', material_event_facts([rival]))
+        own_price = self.synthetic('호반, 한진칼 최대주주 등극…호반 370억원 추가 지분 인수',
+                                   '호반의 추가 주식 매입 대금은 370억원이다.')
+        self.assertIn('price:370억원', material_event_facts([own_price]))
+        kim = self.synthetic('김동선, 1838억원 공개매수 마무리…한화M&S 최대주주 올라')
+        self.assertIn('price:1838억원', material_event_facts([kim]))
+        owner.item.raw_snippet += ' 조원태의 인수대금은 370억원이다.'
+        self.assertNotIn('price:370억원', material_event_facts([owner]))
+        full = [item for item in self.actual_identity_gaps() if '한진칼' in item.item.title]
+        facts = material_event_facts(run_daily_preflight(full).clusters[0])
+        self.assertNotIn('price:370억원', facts)
+        # The source explicitly says Hoban itself filed the combination on
+        # Nov2; this is not the rival purchase's price or regulatory action.
+        self.assertIn('status:regulatory-review', facts)
+
     def test_passive_sale_to_generic_buyer_keeps_named_target(self):
         title = '시지트로닉스, 화장품사에 매각…공시 빠진 2차 증자 변수'
         item = self.synthetic(title, '시지트로닉스 경영권 지분을 화장품 업체가 인수한다.')

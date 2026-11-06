@@ -1,0 +1,736 @@
+[
+  {
+    "title": "[이슈플러스] 호반, 한진칼 최대주주로…‘단순투자’ 다음 행보는?",
+    "url": "https://www.sentv.co.kr/article/view/sentv202611050175",
+    "source": "sentv.co.kr",
+    "published_at": "2026-11-05T18:04:00+09:00",
+    "raw_snippet": "호반그룹은 2022년 사모펀드 KCGI로부터 한진칼 지분을 인수하며 2대 주주가 됐습니다. 이후 호반건설과 호반호텔앤리조트 등 계열사를 통해 주식을 꾸준히 사들였는데요. 7월에 20.15%까지 올라서며 조 회장 측을...",
+    "origin": "naver_news",
+    "metadata": {
+      "query": "사모펀드 인수",
+      "naver_link": "https://www.sentv.co.kr/article/view/sentv202611050175",
+      "query_provenance": [
+        "사모펀드 인수"
+      ],
+      "collection_passes": [
+        "initial"
+      ],
+      "search_published_at": "2026-11-05T18:04:00+09:00",
+      "canonical_article_url": "sentv.co.kr/article/view/sentv202611050175",
+      "canonical_duplicate_count": 1,
+      "canonical_source_urls": [
+        "https://www.sentv.co.kr/article/view/sentv202611050175"
+      ],
+      "canonical_sources": [
+        "sentv.co.kr"
+      ],
+      "canonical_origins": [
+        "naver_news"
+      ],
+      "companies": [
+        "호반",
+        "한진칼"
+      ],
+      "company_provenance": {
+        "호반": [
+          "title"
+        ],
+        "한진칼": [
+          "snippet"
+        ]
+      },
+      "company_candidates_by_source": {
+        "title": [
+          "호반"
+        ],
+        "structured": [],
+        "snippet": [
+          "한진칼"
+        ]
+      },
+      "event_evidence_snippet": "이후 호반건설과 호반호텔앤리조트 등 계열사를 통해 주식을 꾸준히 사들였는데요.",
+      "event_background_snippet": ""
+    }
+  },
+  {
+    "title": "호반, 한진칼 최대주주로…조원태 측과 0.11%p 격차",
+    "url": "https://www.koreareport.co.kr/news/articleView.html?idxno=54324",
+    "source": "koreareport.co.kr",
+    "published_at": "2026-11-05T09:56:00+09:00",
+    "raw_snippet": "호반그룹은 2022년 사모펀드 KCGI로부터 한진칼 지분을 인수해 2대 주주에 오른 뒤 계열사들을 통해 보유 지분을 늘려 왔다. 지난 7월 지분율을 20.15%로 높인 데 이어 추가 매입으로 조 회장 측을 앞섰고, 지난달... | 계약대로 매입이 완료되면 조 회장 측 지분율은 21.07%로 높아진다. 호반건설 측이 현재 지분을 유지한다면 조 회장 측이 0.38%포인트 차이로 최대주주 지위를 되찾게 된다. 최대주주 변경이 곧바로 경영권 변동으로...",
+    "origin": "naver_news",
+    "metadata": {
+      "query": "경영권 인수 완료",
+      "naver_link": "https://www.koreareport.co.kr/news/articleView.html?idxno=54324",
+      "query_provenance": [
+        "경영권 인수 완료",
+        "사모펀드 인수"
+      ],
+      "collection_passes": [
+        "initial",
+        "catchup"
+      ],
+      "search_published_at": "2026-11-05T09:56:00+09:00",
+      "canonical_article_url": "koreareport.co.kr/news/articleView.html?idxno=54324",
+      "canonical_duplicate_count": 2,
+      "canonical_source_urls": [
+        "https://www.koreareport.co.kr/news/articleView.html?idxno=54324"
+      ],
+      "canonical_sources": [
+        "koreareport.co.kr"
+      ],
+      "canonical_origins": [
+        "naver_news"
+      ],
+      "companies": [
+        "호반",
+        "한진칼"
+      ],
+      "company_provenance": {
+        "호반": [
+          "title"
+        ],
+        "한진칼": [
+          "snippet"
+        ]
+      },
+      "company_candidates_by_source": {
+        "title": [
+          "호반"
+        ],
+        "structured": [],
+        "snippet": [
+          "한진칼",
+          "곧바로"
+        ]
+      },
+      "event_evidence_snippet": "호반건설 측이 현재 지분을 유지한다면 조 회장 측이 0.38%포인트 차이로 최대주주 지위를 되찾게 된다.",
+      "event_background_snippet": ""
+    }
+  },
+  {
+    "title": "호반그룹, 한진칼 최대주주 됐다… 경영권 분쟁 본격화하나",
+    "url": "https://weekly.donga.com/3/all/11/6447916/1",
+    "source": "weekly.donga.com",
+    "published_at": "2026-11-06T07:02:00+09:00",
+    "raw_snippet": "호반그룹은 지난달 말 자체 지분 확인 과정에서 기존 최대주주인 조원태 한진그룹 회장 일가의 합산 지분율을 넘어선 것을 파악해 공정거래위원회(공정위)에 기업 결합을 신고한 것으로 알려졌다. 공정거래법상...",
+    "origin": "naver_news",
+    "metadata": {
+      "query": "공정위 기업결합",
+      "naver_link": "https://n.news.naver.com/mnews/article/037/0000039098?sid=101",
+      "query_provenance": [
+        "공정위 기업결합"
+      ],
+      "collection_passes": [
+        "initial"
+      ],
+      "search_published_at": "2026-11-06T07:02:00+09:00",
+      "canonical_article_url": "weekly.donga.com/3/all/11/6447916/1",
+      "canonical_duplicate_count": 1,
+      "canonical_source_urls": [
+        "https://weekly.donga.com/3/all/11/6447916/1"
+      ],
+      "canonical_sources": [
+        "weekly.donga.com"
+      ],
+      "canonical_origins": [
+        "naver_news"
+      ],
+      "companies": [
+        "호반그룹",
+        "자체",
+        "합산"
+      ],
+      "company_provenance": {
+        "호반그룹": [
+          "title"
+        ],
+        "자체": [
+          "snippet"
+        ],
+        "합산": [
+          "snippet"
+        ]
+      },
+      "company_candidates_by_source": {
+        "title": [
+          "호반그룹"
+        ],
+        "structured": [],
+        "snippet": [
+          "자체",
+          "합산"
+        ]
+      },
+      "event_evidence_snippet": "호반그룹은 지난달 말 자체 지분 확인 과정에서 기존 최대주주인 조원태 한진그룹 회장 일가의 합산 지분율을 넘어선 것을 파악해 공정거래위원회(공정위)에 기업 결합을 신고한 것으로 알려졌다.",
+      "event_background_snippet": ""
+    }
+  },
+  {
+    "title": "한진칼 최대주주 0.11%P 승부",
+    "url": "http://www.smedaily.co.kr/news/articleView.html?idxno=365726",
+    "source": "smedaily.co.kr",
+    "published_at": "2026-11-05T10:40:00+09:00",
+    "raw_snippet": "호반그룹의 지분 확대는 2022년 한진그룹 경영권 분쟁에 참여했던 사모펀드 KCGI의 한진칼 지분을 인수하면서 시작됐다. 이후 계열사를 통해 장내 매수를 이어온 호반은 올해 7월 10일 기준 20.15%까지 지분을 끌어올려... | 되면 기업결합 신고 대상이 된다. 호반은 지난달 신고를 마치고 심사를 받고 있다. 심사 기간은 원칙적으로 30일이며 필요하면 최대 90일 연장될 수 있다. 한진칼의 최대주주 변경 공시는 공정위 신고와는 별개로...",
+    "origin": "naver_news",
+    "metadata": {
+      "query": "공정위 기업결합",
+      "naver_link": "http://www.smedaily.co.kr/news/articleView.html?idxno=365726",
+      "query_provenance": [
+        "공정위 기업결합",
+        "사모펀드 인수"
+      ],
+      "collection_passes": [
+        "initial"
+      ],
+      "search_published_at": "2026-11-05T10:40:00+09:00",
+      "canonical_article_url": "smedaily.co.kr/news/articleView.html?idxno=365726",
+      "canonical_duplicate_count": 2,
+      "canonical_source_urls": [
+        "http://www.smedaily.co.kr/news/articleView.html?idxno=365726"
+      ],
+      "canonical_sources": [
+        "smedaily.co.kr"
+      ],
+      "canonical_origins": [
+        "naver_news"
+      ],
+      "companies": [
+        "호반그룹",
+        "한진그룹",
+        "한진칼",
+        "까지"
+      ],
+      "company_provenance": {
+        "호반그룹": [
+          "snippet"
+        ],
+        "한진그룹": [
+          "snippet"
+        ],
+        "한진칼": [
+          "snippet"
+        ],
+        "까지": [
+          "snippet"
+        ]
+      },
+      "company_candidates_by_source": {
+        "title": [],
+        "structured": [],
+        "snippet": [
+          "호반그룹",
+          "한진그룹",
+          "한진칼",
+          "까지"
+        ]
+      },
+      "event_evidence_snippet": "호반그룹의 지분 확대는 2022년 한진그룹 경영권 분쟁에 참여했던 사모펀드 KCGI의 한진칼 지분을 인수하면서 시작됐다. 이후 계열사를 통해 장내 매수를 이어온 호반은 올해 7월 10일 기준 20.15%까지 지분을 끌어올려... | 되면 기업결합 신고 대상이 된다. 호반은 지난달 신고를 마치고 심사를 받고 있다. 심사 기간은 원칙적으로 30일이며 필요하면 최대 90일 연장될 수 있다. 한진칼의 최대주주 변경 공시는 공정위 신고와는 별개로..."
+    }
+  },
+  {
+    "title": "호반, 조원태 제치고 한진칼 최대주주로....3월 주총 경영권 분쟁 풍향계로",
+    "url": "http://www.opinionnews.co.kr/news/articleView.html?idxno=146682",
+    "source": "opinionnews.co.kr",
+    "published_at": "2026-11-05T09:56:00+09:00",
+    "raw_snippet": "간 경영권 분쟁이 더욱 격화할 것으로 보인다. 사진제공=한진그룹(왼쪽), 호반그룹 호반그룹이 한진그룹... 조 회장이 공시에서 밝힌 추가 지분 매입을 완료할 경우 조 회장 측 지분율은 21.07%로 높아진다. 호반그룹은... | 일반적으로 공정위 기업결합 심사에 30일이 소요된다. 사안에 따라 최대 90일까지 연장할 수 있다. 주목할 건 이번 공시에서도 호반그룹은 지분 인수 목적을 '단순투자'로 밝혔다는 점이다. 경영 참여가 아닌 투자라는...",
+    "origin": "naver_news",
+    "metadata": {
+      "query": "경영권 인수 완료",
+      "naver_link": "http://www.opinionnews.co.kr/news/articleView.html?idxno=146682",
+      "query_provenance": [
+        "경영권 인수 완료",
+        "공정위 기업결합"
+      ],
+      "collection_passes": [
+        "initial",
+        "catchup"
+      ],
+      "search_published_at": "2026-11-05T09:56:00+09:00",
+      "title_recovery": {
+        "status": "recovered",
+        "original_title": "호반, 조원태 제치고 한진칼 최대주주로....3월 주총 경영권 분쟁 풍향...",
+        "recovered_title": "호반, 조원태 제치고 한진칼 최대주주로....3월 주총 경영권 분쟁 풍향계로",
+        "method": "publisher_page",
+        "source_field": "og:title",
+        "evidence_url": "http://www.opinionnews.co.kr/news/articleView.html?idxno=146682"
+      },
+      "replay_title_evidence": {
+        "kind": "archived_title_recovery",
+        "path": "C:\\Users\\yhjoo\\Documents\\뉴스클리핑\\reports\\2026-11-06-review\\run-42126186001\\ma-briefing-42126186001\\archive\\2026-11-06\\collection_audit.json",
+        "sha256": "c7b6aa3fcbc6a9abebedb9294357bd10b32e64c56692241776177e166dd0654e"
+      },
+      "canonical_article_url": "opinionnews.co.kr/news/articleView.html?idxno=146682",
+      "canonical_duplicate_count": 2,
+      "canonical_source_urls": [
+        "http://www.opinionnews.co.kr/news/articleView.html?idxno=146682"
+      ],
+      "canonical_sources": [
+        "opinionnews.co.kr"
+      ],
+      "canonical_origins": [
+        "naver_news"
+      ],
+      "companies": [
+        "호반",
+        "주총",
+        "호반그룹"
+      ],
+      "company_provenance": {
+        "호반": [
+          "title"
+        ],
+        "주총": [
+          "title"
+        ],
+        "호반그룹": [
+          "snippet"
+        ]
+      },
+      "company_candidates_by_source": {
+        "title": [
+          "호반",
+          "주총"
+        ],
+        "structured": [],
+        "snippet": [
+          "호반그룹"
+        ]
+      },
+      "event_evidence_snippet": "주목할 건 이번 공시에서도 호반그룹은 지분 인수 목적을 '단순투자'로 밝혔다는 점이다.",
+      "event_background_snippet": ""
+    }
+  },
+  {
+    "title": "4년간 지분 늘린 호반, 한진칼 최대주주로…12월 재역전 변수",
+    "url": "https://www.asiatime.co.kr/article/20261105500043",
+    "source": "asiatime.co.kr",
+    "published_at": "2026-11-05T09:30:00+09:00",
+    "raw_snippet": "호반그룹은 2022년 행동주의 사모펀드 KCGI가 보유했던 한진칼 주식을 인수해 2대 주주에 올랐다. 이후... 실제 경영권 확보에는 우호지분도 변수다. 조 회장 측과 협력 관계에 있는 델타항공과 산업은행은 지난 6월 말...",
+    "origin": "naver_news",
+    "metadata": {
+      "query": "경영권 인수 완료",
+      "naver_link": "https://www.asiatime.co.kr/article/20261105500043",
+      "query_provenance": [
+        "경영권 인수 완료"
+      ],
+      "collection_passes": [
+        "catchup"
+      ],
+      "search_published_at": "2026-11-05T09:30:00+09:00",
+      "publisher_url_date": "2026-11-05",
+      "canonical_article_url": "asiatime.co.kr/article/20261105500043",
+      "canonical_duplicate_count": 1,
+      "canonical_source_urls": [
+        "https://www.asiatime.co.kr/article/20261105500043"
+      ],
+      "canonical_sources": [
+        "asiatime.co.kr"
+      ],
+      "canonical_origins": [
+        "naver_news"
+      ],
+      "companies": [
+        "4년간"
+      ],
+      "company_provenance": {
+        "4년간": [
+          "title"
+        ]
+      },
+      "company_candidates_by_source": {
+        "title": [
+          "4년간"
+        ],
+        "structured": [],
+        "snippet": []
+      },
+      "event_evidence_snippet": "실제 경영권 확보에는 우호지분도 변수다.",
+      "event_background_snippet": ""
+    }
+  },
+  {
+    "title": "한진칼 최대주주 호반으로 변경···조원태, 맞불 매입에 살얼음판 대치 - 서울파이낸스",
+    "url": "https://www.seoulfn.com/news/articleView.html?idxno=641959",
+    "source": "seoulfn.com",
+    "published_at": "2026-11-05T09:14:00+09:00",
+    "raw_snippet": "매입 절차가 완료되면 조 회장 측 지분은 1406만3919주(21.07%)로 확대돼 호반건설 측을 0.38%포인트 앞서게 된다. 업계에서는 이번 최대주주 변경이 즉각적인 경영권 변동으로 이어지지는 않을 것으로 보고 있다. 조...",
+    "origin": "naver_news",
+    "metadata": {
+      "query": "경영권 인수 완료",
+      "naver_link": "https://www.seoulfn.com/news/articleView.html?idxno=641959",
+      "query_provenance": [
+        "경영권 인수 완료"
+      ],
+      "collection_passes": [
+        "catchup"
+      ],
+      "search_published_at": "2026-11-05T09:14:00+09:00",
+      "title_recovery": {
+        "status": "recovered",
+        "original_title": "한진칼 최대주주 호반으로 변경···조원태, 맞불 매입에 살얼음판 대...",
+        "recovered_title": "한진칼 최대주주 호반으로 변경···조원태, 맞불 매입에 살얼음판 대치 - 서울파이낸스",
+        "method": "publisher_page",
+        "source_field": "og:title",
+        "evidence_url": "https://www.seoulfn.com/news/articleView.html?idxno=641959"
+      },
+      "replay_title_evidence": {
+        "kind": "archived_title_recovery",
+        "path": "C:\\Users\\yhjoo\\Documents\\뉴스클리핑\\reports\\2026-11-06-review\\run-42126186001\\ma-briefing-42126186001\\archive\\2026-11-06\\collection_audit.json",
+        "sha256": "c7b6aa3fcbc6a9abebedb9294357bd10b32e64c56692241776177e166dd0654e"
+      },
+      "canonical_article_url": "seoulfn.com/news/articleView.html?idxno=641959",
+      "canonical_duplicate_count": 1,
+      "canonical_source_urls": [
+        "https://www.seoulfn.com/news/articleView.html?idxno=641959"
+      ],
+      "canonical_sources": [
+        "seoulfn.com"
+      ],
+      "canonical_origins": [
+        "naver_news"
+      ],
+      "companies": [
+        "즉각적인"
+      ],
+      "company_provenance": {
+        "즉각적인": [
+          "snippet"
+        ]
+      },
+      "company_candidates_by_source": {
+        "title": [],
+        "structured": [],
+        "snippet": [
+          "즉각적인"
+        ]
+      },
+      "event_evidence_snippet": "매입 절차가 완료되면 조 회장 측 지분은 1406만3919주(21.07%)로 확대돼 호반건설 측을 0.38%포인트 앞서게 된다. 업계에서는 이번 최대주주 변경이 즉각적인 경영권 변동으로 이어지지는 않을 것으로 보고 있다. 조..."
+    }
+  },
+  {
+    "title": "SK㈜ 지분 9천440억원 매각 완료…재산분할 자금 확보",
+    "url": "https://www.kyeonggi.com/article/20261105580552",
+    "source": "kyeonggi.com",
+    "published_at": "2026-11-05T19:09:00+09:00",
+    "raw_snippet": "대규모 주식 처분으로 최 회장의 SK㈜ 보유 지분율은 기존 17.76%에서 15.49%로 2.27%포인트(p) 떨어졌다. 보유... 대량 매각이 시장 가격에 미칠 충격을 줄이기 위해 전략적 투자자를 상대로 한 약 5천440억원 규모의...",
+    "origin": "naver_news",
+    "metadata": {
+      "query": "전략적 투자 지분",
+      "naver_link": "https://n.news.naver.com/mnews/article/666/0000130830?sid=101",
+      "query_provenance": [
+        "전략적 투자 지분"
+      ],
+      "collection_passes": [
+        "initial"
+      ],
+      "search_published_at": "2026-11-05T19:09:00+09:00",
+      "publisher_url_date": "2026-11-05",
+      "canonical_article_url": "kyeonggi.com/article/20261105580552",
+      "canonical_duplicate_count": 1,
+      "canonical_source_urls": [
+        "https://www.kyeonggi.com/article/20261105580552"
+      ],
+      "canonical_sources": [
+        "kyeonggi.com"
+      ],
+      "canonical_origins": [
+        "naver_news"
+      ],
+      "companies": [
+        "SK"
+      ],
+      "company_provenance": {
+        "SK": [
+          "title"
+        ]
+      },
+      "company_candidates_by_source": {
+        "title": [
+          "SK"
+        ],
+        "structured": [],
+        "snippet": [
+          "대량"
+        ]
+      },
+      "event_evidence_snippet": "대규모 주식 처분으로 최 회장의 SK㈜ 보유 지분율은 기존 17.76%에서 15.49%로 2.27%포인트(p) 떨어졌다.",
+      "event_background_snippet": ""
+    }
+  },
+  {
+    "title": "호반, 한진칼 최대주주 등극…조원태 370억 맞불에 지분 경쟁 격화",
+    "url": "https://www.pinpointnews.co.kr/news/articleView.html?idxno=501608",
+    "source": "pinpointnews.co.kr",
+    "published_at": "2026-11-05T15:32:00+09:00",
+    "raw_snippet": "호반그룹이 공시한 지분 인수 목적은 '단순투자'다. 조 회장도 추가 지분 확보에 나섰다. 조 회장은 지난... 계약대로 매입이 완료되면 조 회장 측 합산 지분율은 약 21.07%로 높아져 호반그룹을 0.38%포인트 앞서게 된다.... | 호반그룹은 2022년 사모펀드 운용사 KCGI로부터 한진칼 지분을 인수하며 2대 주주로 올라선 이후 계열사들을 통해 지분을 꾸준히 확대했다. 올해 7월 지분율을 20.15%까지 높인 데 이어 이번 추가 매수로 조 회장 측을... | 향후 항공사 통합 작업이 마무리되면 공적자금 회수 차원의 지분 매각이 추진될 수 있다는 관측이 나온다.... 관여하려면 지분 보유 목적 변경 등 관련 절차를 거쳐야 한다. 호반그룹이 한진칼 최대주주 지위를 확보한... | 향후 경영권 구도의 핵심 변수는 산업은행의 지분 처리와 내년 3월 한진칼 정기 주주총회다. 산업은행은 대한항공의 아시아나항공 인수를 포함한 항공업 구조조정을 지원하기 위해 2020년 한진칼에 약 8000억원을... | 호반그룹은 지분 보유 목적을 '단순투자'로 밝히고 있지만 내년 3월 주주총회를 앞두고 경영권 참여... 향후 항공사 통합 작업이 마무리되면 공적자금 회수 차원의 지분 매각이 추진될 수 있다는 관측이 나온다....",
+    "origin": "naver_news",
+    "metadata": {
+      "query": "경영권 매각",
+      "naver_link": "https://www.pinpointnews.co.kr/news/articleView.html?idxno=501608",
+      "query_provenance": [
+        "경영권 매각",
+        "경영권 인수 완료",
+        "사모펀드 인수",
+        "인수 완료",
+        "최대주주 지분 매각"
+      ],
+      "collection_passes": [
+        "initial",
+        "catchup"
+      ],
+      "search_published_at": "2026-11-05T15:32:00+09:00",
+      "canonical_article_url": "pinpointnews.co.kr/news/articleView.html?idxno=501608",
+      "canonical_duplicate_count": 5,
+      "canonical_source_urls": [
+        "https://www.pinpointnews.co.kr/news/articleView.html?idxno=501608"
+      ],
+      "canonical_sources": [
+        "pinpointnews.co.kr"
+      ],
+      "canonical_origins": [
+        "naver_news"
+      ],
+      "companies": [
+        "호반",
+        "한진칼",
+        "산업은행",
+        "호반그룹",
+        "공시한",
+        "합산",
+        "아시아나항공"
+      ],
+      "company_provenance": {
+        "호반": [
+          "title"
+        ],
+        "한진칼": [
+          "title",
+          "snippet"
+        ],
+        "산업은행": [
+          "snippet"
+        ],
+        "호반그룹": [
+          "snippet"
+        ],
+        "공시한": [
+          "snippet"
+        ],
+        "합산": [
+          "snippet"
+        ],
+        "아시아나항공": [
+          "snippet"
+        ]
+      },
+      "company_candidates_by_source": {
+        "title": [
+          "호반",
+          "한진칼"
+        ],
+        "structured": [],
+        "snippet": [
+          "차원",
+          "산업은행",
+          "호반그룹",
+          "공시한",
+          "합산",
+          "한진칼",
+          "관여하려면",
+          "아시아나항공"
+        ]
+      },
+      "event_evidence_snippet": "호반그룹이 공시한 지분 인수 목적은 '단순투자'다. 계약대로 매입이 완료되면 조 회장 측 합산 지분율은 약 21.07%로 높아져 호반그룹을 0.38%포인트 앞서게 된다.... 향후 경영권 구도의 핵심 변수는 산업은행의 지분 처리와 내년 3월 한진칼 정기 주주총회다. 산업은행은 대한항공의 아시아나항공 인수를 포함한 항공업 구조조정을 지원하기 위해 2020년 한진칼에 약 8000억원을... 호반그룹은 지분 보유 목적을 '단순투자'로 밝히고 있지만 내년 3월 주주총회를 앞두고 경영권 참여...",
+      "event_background_snippet": ""
+    }
+  },
+  {
+    "title": "한진칼 최대주주 호반으로 변경…조원태 회장 추가 매입 예고",
+    "url": "https://www.jnilbo.com/news/articleView.html?idxno=90000080111",
+    "source": "jnilbo.com",
+    "published_at": "2026-11-05T18:12:00+09:00",
+    "raw_snippet": "호반그룹은 지난 2022년 KCGI의 한진칼 지분을 인수한 이후 지분을 꾸준히 확대해왔다. 호반그룹은 2일... 49%)를 추가로 매입하는 계약을 체결함에 따라 조만간 다시 바뀔 가능성이 있다. 이 경우 조 회장 측 지분은 21.... | 최대주주 변경이 경영권 이전을 의미하는 것은 아니다. 조 회장 측은 델타항공(14.90%)과 산업은행(10.58... 전까지 매각 계획이 없다고 밝혔다. 다만 양사 통합과 내년 초 저비용항공사(LCC) 통합이 마무리되면 지분... | 호반그룹은 지난 2022년 KCGI의 한진칼 지분을 인수한 이후 지분을 꾸준히 확대해왔다. 호반그룹은 2일 장내 매수를 통해 조 회장 측을 추월했고 같은 날 공정거래위원회에 기업결합을 신고했다. 상장회사 지분을 15... | 한진그룹 지주회사인 한진칼은 호반건설 외 3인으로 최대주주가 변경됐다고 5일 밝혔다. 호반 4개 계열사... 전까지 매각 계획이 없다고 밝혔다. 다만 양사 통합과 내년 초 저비용항공사(LCC) 통합이 마무리되면 지분... | 공정위 심사와 3% 룰 변수…호반 이사회 장악 한계 공정위는 기업결합 신고가 접수되면 실질적 지배력 변화와 시장 경쟁 영향을 검토한다. 경쟁제한 우려가 적으면 간이심사로 마무리되지만 가능성이 크면...",
+    "origin": "naver_news",
+    "metadata": {
+      "query": "경영권 매각",
+      "naver_link": "https://www.jnilbo.com/news/articleView.html?idxno=90000080111",
+      "query_provenance": [
+        "경영권 매각",
+        "공정위 기업결합",
+        "기업결합 심사",
+        "인수 계약 체결",
+        "지분 인수",
+        "회사 매각"
+      ],
+      "collection_passes": [
+        "initial",
+        "catchup"
+      ],
+      "search_published_at": "2026-11-05T18:12:00+09:00",
+      "canonical_article_url": "jnilbo.com/news/articleView.html?idxno=90000080111",
+      "canonical_duplicate_count": 7,
+      "canonical_source_urls": [
+        "https://www.jnilbo.com/news/articleView.html?idxno=90000080111"
+      ],
+      "canonical_sources": [
+        "jnilbo.com"
+      ],
+      "canonical_origins": [
+        "naver_news"
+      ],
+      "companies": [
+        "한진칼",
+        "마무리되면",
+        "상장회사",
+        "전까지"
+      ],
+      "company_provenance": {
+        "한진칼": [
+          "snippet"
+        ],
+        "마무리되면": [
+          "snippet"
+        ],
+        "상장회사": [
+          "snippet"
+        ],
+        "전까지": [
+          "snippet"
+        ]
+      },
+      "company_candidates_by_source": {
+        "title": [],
+        "structured": [],
+        "snippet": [
+          "한진칼",
+          "마무리되면",
+          "상장회사",
+          "전까지"
+        ]
+      },
+      "event_evidence_snippet": "호반그룹은 지난 2022년 KCGI의 한진칼 지분을 인수한 이후 지분을 꾸준히 확대해왔다. 호반그룹은 2일... 49%)를 추가로 매입하는 계약을 체결함에 따라 조만간 다시 바뀔 가능성이 있다. 이 경우 조 회장 측 지분은 21.... | 최대주주 변경이 경영권 이전을 의미하는 것은 아니다. 조 회장 측은 델타항공(14.90%)과 산업은행(10.58... 전까지 매각 계획이 없다고 밝혔다. 다만 양사 통합과 내년 초 저비용항공사(LCC) 통합이 마무리되면 지분... | 호반그룹은 지난 2022년 KCGI의 한진칼 지분을 인수한 이후 지분을 꾸준히 확대해왔다. 호반그룹은 2일 장내 매수를 통해 조 회장 측을 추월했고 같은 날 공정거래위원회에 기업결합을 신고했다. 상장회사 지분을 15... | 한진그룹 지주회사인 한진칼은 호반건설 외 3인으로 최대주주가 변경됐다고 5일 밝혔다. 호반 4개 계열사... 전까지 매각 계획이 없다고 밝혔다. 다만 양사 통합과 내년 초 저비용항공사(LCC) 통합이 마무리되면 지분... | 공정위 심사와 3% 룰 변수…호반 이사회 장악 한계 공정위는 기업결합 신고가 접수되면 실질적 지배력 변화와 시장 경쟁 영향을 검토한다. 경쟁제한 우려가 적으면 간이심사로 마무리되지만 가능성이 크면..."
+    }
+  },
+  {
+    "title": "한진칼 최대주주 호반그룹으로 변경...12월 약 370억원 규모 추가 매입에 재역전 가능성",
+    "url": "https://www.cbci.co.kr/news/articleView.html?idxno=623467",
+    "source": "cbci.co.kr",
+    "published_at": "2026-11-05T10:14:00+09:00",
+    "raw_snippet": "호반그룹은 2022년 사모펀드 KCGI가 보유하고 있던 한진칼 지분을 인수하면서 주요 주주로 올라섰다. 이후 계열사들을 통해 주식을 추가 확보하며 지분율을 확대해 왔다. 이번 최대주주 변경은 호반그룹이 한진칼 지분을... | 예정된 거래가 완료되고 다른 주요 주주의 지분 변동이 없다면 조 회장 측이 최대주주 지위를 되찾을... 따라서 현재 단계에서 호반그룹이 경영권 인수를 공식화했다고 단정하기는 어렵다. 한진칼은 대한항공을 비롯한...",
+    "origin": "naver_news",
+    "metadata": {
+      "query": "경영권 인수 완료",
+      "naver_link": "https://www.cbci.co.kr/news/articleView.html?idxno=623467",
+      "query_provenance": [
+        "경영권 인수 완료",
+        "사모펀드 인수"
+      ],
+      "collection_passes": [
+        "initial",
+        "catchup"
+      ],
+      "search_published_at": "2026-11-05T10:14:00+09:00",
+      "title_recovery": {
+        "status": "recovered",
+        "original_title": "한진칼 최대주주 호반그룹으로 변경...12월 약 370억원 규모 추가 매입에...",
+        "recovered_title": "한진칼 최대주주 호반그룹으로 변경...12월 약 370억원 규모 추가 매입에 재역전 가능성",
+        "method": "publisher_page",
+        "source_field": "og:title",
+        "evidence_url": "https://www.cbci.co.kr/news/articleView.html?idxno=623467"
+      },
+      "replay_title_evidence": {
+        "kind": "archived_title_recovery",
+        "path": "C:\\Users\\yhjoo\\Documents\\뉴스클리핑\\reports\\2026-11-06-review\\run-42126186001\\ma-briefing-42126186001\\archive\\2026-11-06\\collection_audit.json",
+        "sha256": "c7b6aa3fcbc6a9abebedb9294357bd10b32e64c56692241776177e166dd0654e"
+      },
+      "canonical_article_url": "cbci.co.kr/news/articleView.html?idxno=623467",
+      "canonical_duplicate_count": 2,
+      "canonical_source_urls": [
+        "https://www.cbci.co.kr/news/articleView.html?idxno=623467"
+      ],
+      "canonical_sources": [
+        "cbci.co.kr"
+      ],
+      "canonical_origins": [
+        "naver_news"
+      ],
+      "companies": [
+        "호반그룹",
+        "한진칼"
+      ],
+      "company_provenance": {
+        "호반그룹": [
+          "snippet"
+        ],
+        "한진칼": [
+          "snippet"
+        ]
+      },
+      "company_candidates_by_source": {
+        "title": [],
+        "structured": [],
+        "snippet": [
+          "호반그룹",
+          "한진칼"
+        ]
+      },
+      "event_evidence_snippet": "호반그룹은 2022년 사모펀드 KCGI가 보유하고 있던 한진칼 지분을 인수하면서 주요 주주로 올라섰다. 이후 계열사들을 통해 주식을 추가 확보하며 지분율을 확대해 왔다. 이번 최대주주 변경은 호반그룹이 한진칼 지분을... | 예정된 거래가 완료되고 다른 주요 주주의 지분 변동이 없다면 조 회장 측이 최대주주 지위를 되찾을... 따라서 현재 단계에서 호반그룹이 경영권 인수를 공식화했다고 단정하기는 어렵다. 한진칼은 대한항공을 비롯한..."
+    }
+  },
+  {
+    "title": "한진칼 최대주주, 호반건설로 변경 확정…지분 20.69% 확보",
+    "url": "https://sateconomy.co.kr/news/view/1065593967907762",
+    "source": "sateconomy.co.kr",
+    "published_at": "2026-11-05T15:26:00+09:00",
+    "raw_snippet": "다만 현재 계약은 체결 단계로 주식 취득이 완료된 것은 아니다. 한편 호반그룹은 최대주주 변경과 관련해 공정거래위원회에 기업결합을 신고했다. 심사 결과는 아직 확정되지 않았다. 토요경제 | 호반그룹은 2022년 사모펀드 KCGI가 보유하던 한진칼 지분을 인수해 2대 주주에 올랐다. 이후 계열사를... 계획대로 거래가 완료되면 조 회장의 개인 지분율은 5.75%에서 6.23%로 높아진다. 호반건설 측의 현재 보유... | 호반그룹은 2022년 사모펀드 KCGI가 보유하던 한진칼 지분을 인수해 2대 주주에 올랐다. 이후 계열사를 통해 주식을 추가 취득해 왔다. 조원태 회장도 지분 추가 확보를 추진하고 있다. 조 회장은 지난 2일 한진칼...",
+    "origin": "naver_news",
+    "metadata": {
+      "query": "기업결합 심사",
+      "naver_link": "https://sateconomy.co.kr/news/view/1065593967907762",
+      "query_provenance": [
+        "기업결합 심사",
+        "사모펀드 인수",
+        "인수 완료"
+      ],
+      "collection_passes": [
+        "initial",
+        "catchup"
+      ],
+      "search_published_at": "2026-11-05T15:26:00+09:00",
+      "canonical_article_url": "sateconomy.co.kr/news/view/1065593967907762",
+      "canonical_duplicate_count": 3,
+      "canonical_source_urls": [
+        "https://sateconomy.co.kr/news/view/1065593967907762"
+      ],
+      "canonical_sources": [
+        "sateconomy.co.kr"
+      ],
+      "canonical_origins": [
+        "naver_news"
+      ],
+      "companies": [
+        "한진칼",
+        "회장도"
+      ],
+      "company_provenance": {
+        "한진칼": [
+          "snippet"
+        ],
+        "회장도": [
+          "snippet"
+        ]
+      },
+      "company_candidates_by_source": {
+        "title": [],
+        "structured": [],
+        "snippet": [
+          "한진칼",
+          "회장도"
+        ]
+      },
+      "event_evidence_snippet": "",
+      "event_background_snippet": ""
+    }
+  }
+]

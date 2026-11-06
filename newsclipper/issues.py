@@ -1844,6 +1844,32 @@ def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
     ownership_results = {_largest_shareholder_change_key(item) for item in items}
     if len(ownership_results) == 1 and "" not in ownership_results:
         return next(iter(ownership_results))
+    named_owner_results = ownership_results - {""}
+    if len(named_owner_results) == 1:
+        # A terse share-gap headline names the issuer but omits the winning
+        # holder. It can support a cluster whose named result unanimously
+        # binds that issuer/holder; its background companies cannot replace
+        # the tenable headline target. A rival named result never qualifies.
+        named_pairs = {
+            (_canonical_company_name(pair[0].removesuffix("그룹")), _canonical_company_name(pair[1]))
+            for item in items
+            if (pair := largest_shareholder_change_parties(item.item.title, item.item.raw_snippet))
+        }
+        if len(named_pairs) == 1:
+            _holder, issuer = next(iter(named_pairs))
+            compatible = True
+            for item in items:
+                if _largest_shareholder_change_key(item):
+                    continue
+                gap = re.fullmatch(
+                    rf"(?P<issuer>{COMPANY_CORE})\s+최대주주\s+\d+(?:\.\d+)?\s*%\s*[Pp]\s*(?:승부|격차|차이)",
+                    item.item.title.strip(),
+                )
+                if not gap or _canonical_company_name(gap['issuer']) != issuer:
+                    compatible = False
+                    break
+            if compatible:
+                return next(iter(named_owner_results))
     for resolver in (_ownership_statistics_key, _portfolio_response_key, _joint_acquisition_key, _scoped_asset_key):
         keys = {resolver(item) for item in items}
         if len(keys) == 1 and "" not in keys:
@@ -4141,6 +4167,7 @@ def _personal_share_disposal_key(item: ClassifiedItem) -> str:
         if isinstance(evidence, dict) and evidence.get("corroborated_by"):
             candidate = personal_share_disposal_parties(
                 item.item.title, item.item.raw_snippet, require_person_evidence=False,
+                holder_candidates=((str(evidence.get("holder", "")), str(evidence.get("issuer", ""))),),
             )
             if candidate == (evidence.get("holder"), evidence.get("issuer")):
                 pair = candidate

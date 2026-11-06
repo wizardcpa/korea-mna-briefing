@@ -1593,8 +1593,9 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
                 # amount.  Treat the current headline as the default price source
                 # and admit snippet-only amounts only when the amount is directly
                 # labelled as this transaction's price.
-                facts.update(_price_facts(item.title))
-                if not personal_disposal:
+                price_headline = _owner_result_primary_price_title(item.title, item.raw_snippet)
+                facts.update(_price_facts(price_headline))
+                if not personal_disposal and price_headline == item.title:
                     facts.update(
                         _price_facts(
                             transaction_evidence_source,
@@ -2627,6 +2628,33 @@ def _validated_source_member_aliases(
         return set()
     return {"event:" + key for item in items
             if (key := verified_typed_event_key([item])).startswith(semantic_prefix)}
+
+
+def _owner_result_primary_price_title(title: str, snippet: str = "") -> str:
+    """Keep a rival's purchase amount out of a completed owner-change card.
+
+    The first clause must independently establish the same named ownership
+    result. Thus a buyer's own amount followed by its target/result remains
+    intact, as does a standalone rival purchase or regulatory-review article.
+    """
+    pair = largest_shareholder_change_parties(title, snippet)
+    clauses = re.split(r"…|⋯|\.{2,}|·{2,}", title, maxsplit=1)
+    if not pair or len(clauses) != 2:
+        return title
+    primary_pair = largest_shareholder_change_parties(clauses[0], snippet)
+    if primary_pair != pair:
+        return title
+    rival = re.match(
+        r"\s*(?P<party>[가-힣A-Za-z][가-힣A-Za-z0-9&.]{1,39})"
+        r"(?:\s+(?:회장|부회장|사장|대표))?\s*[,，]?\s*"
+        r"\d[\d,.]*\s*(?:조|억|만)(?:원)?[^.!?。]{0,24}"
+        r"(?:맞불|인수|매입|매수|취득)", clauses[1],
+    )
+    if not rival or not clean_company_candidate(rival['party']):
+        return title
+    owner = canonical_company_name(pair[0].removesuffix("그룹"))
+    rival_owner = canonical_company_name(rival['party'].removesuffix("그룹"))
+    return clauses[0] if rival_owner and rival_owner != owner else title
 
 
 def _current_personal_disposal_pair(items: list[ClassifiedItem]) -> tuple[str, str] | None:

@@ -156,15 +156,30 @@ class NovemberClassificationTest(unittest.TestCase):
         owners = [cluster for cluster in result.clusters if history_event_id(cluster) == owner_id]
         self.assertEqual(len(owners), 1)
         owner = owners[0]
-        self.assertEqual(len(owner.items), 32)
+        owner_fixture = json.loads((Path(__file__).parent / "fixtures/nov06_owner_sale_observations.json").read_text(encoding="utf-8"))
+        anonymous_url = "https://www.kyeonggi.com/article/20261105580552"
+        expected_urls = {row["url"] for row in owner_fixture["items"]} | {anonymous_url}
+        self.assertEqual(len(expected_urls), 33)
+        self.assertEqual({row.item.url for row in owner.items}, expected_urls)
+        self.assertEqual(len(owner.items), 33)
         self.assertEqual({row.event_type for row in owner.items}, {"governance"})
-        self.assertTrue(all("최태원" in row.item.title for row in owner.items))
+        anonymous = next(row for row in owner.items if row.item.url == anonymous_url)
+        self.assertNotIn("최태원", anonymous.item.title)
+        self.assertIn("최 회장의 SK", anonymous.item.raw_snippet)
+        evidence = anonymous.item.metadata["personal_share_disposal_evidence"]
+        self.assertEqual((evidence["holder"], evidence["issuer"]), ("최태원", "SK"))
+        self.assertTrue(evidence["corroborated_by"])
+        # Count every known source, including an anonymous headline. Merely
+        # asserting one named-holder cluster would miss a second URL-fallback
+        # card carrying the same disposition under an issuer-only headline.
+        source_clusters = [cluster for cluster in result.clusters if any(row.item.url in expected_urls for row in cluster.items)]
+        self.assertEqual([history_event_id(cluster) for cluster in source_clusters], [owner_id])
         self.assertIn("매각 완료", owner.representative.item.title)
         self.assertFalse(any("최태원" in row["title"] for row in result.diagnostics["taxonomy_conflict_clusters_withheld"]))
         buyouts = [cluster for cluster in result.clusters if any("에코플랜트" in row.item.title and "공개매수" in row.item.title for row in cluster.items)]
         self.assertTrue(buyouts)
         self.assertTrue(all(owner_id != history_event_id(cluster) for cluster in buyouts))
-        prior = json.loads((Path(__file__).parent / "fixtures/nov06_owner_sale_observations.json").read_text(encoding="utf-8"))["prior_ledger"]
+        prior = owner_fixture["prior_ledger"]
         deltas = {}
         with tempfile.TemporaryDirectory() as directory:
             ledger = Path(directory) / "events.json"
@@ -179,6 +194,9 @@ class NovemberClassificationTest(unittest.TestCase):
         self.assertIn(owner_id, gate.public_event_ids)
         selected = select_telegram_delivery_event_ids(delivery, display_event_ids=gate.public_event_ids, event_statuses=statuses, event_fact_deltas=deltas)
         self.assertIn(owner_id, selected)
+        selected_source_clusters = [cluster for cluster in delivery if history_event_id(cluster) in selected and any(row.item.url in expected_urls for row in cluster.items)]
+        self.assertEqual([history_event_id(cluster) for cluster in selected_source_clusters], [owner_id])
+        self.assertEqual({row.item.url for cluster in selected_source_clusters for row in cluster.items}, expected_urls)
 
     def test_actual_sigetronics_buyer_country_requires_exact_current_role(self):
         fixture = json.loads((Path(__file__).parent / "fixtures/nov06_sigetronics_observations.json").read_text(encoding="utf-8"))
