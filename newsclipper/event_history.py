@@ -93,6 +93,7 @@ from newsclipper.taxonomy import (
     tender_offer_claim_context,
     is_completed_acquisition_diligence,
     is_current_property_acquisition_announcement,
+    has_current_owner_result_control_denial,
     current_buyout_after_ipo_withdrawal,
 )
 
@@ -1324,6 +1325,29 @@ def _delivered_owner_result_comparison_facts(
     return material_event_facts(eligible) if eligible else set()
 
 
+def _same_owner_result_denies_control(items: list[ClassifiedItem]) -> bool:
+    """Share an explicit denial only within one evidenced owner/issuer result."""
+    if not items or any(row.item.origin == "dart" or row.event_type != "governance" for row in items):
+        return False
+    pairs = {
+        (canonical_company_name(pair[0].removesuffix("그룹")), canonical_company_name(pair[1]))
+        for row in items
+        if (pair := largest_shareholder_change_parties(row.item.title, row.item.raw_snippet))
+    }
+    if len(pairs) != 1:
+        return False
+    _, issuer = next(iter(pairs))
+    for row in items:
+        title = row.item.title
+        if _normalize_material_text(issuer) not in _normalize_material_text(title):
+            return False
+        if (re.search(r"경영권\s*(?:인수|확보|취득|이전|양수도)|공동\s*지배|"
+                      r"50(?:\.0+)?\s*%\s*\+\s*1\s*주", title)
+                or any(float(value) > 50 for value in re.findall(r"(?:지분|주식)\s*(\d+(?:\.\d+)?)\s*%", title))):
+            return False
+    return any(has_current_owner_result_control_denial(row.item.title, row.item.raw_snippet) for row in items)
+
+
 def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[str]:
     items = cluster.items if isinstance(cluster, IssueCluster) else list(cluster)
     items = [item for item in items if item.item.origin == "dart" or not headline_is_operational_investment(item.item.title, item.item.raw_snippet)]
@@ -1340,6 +1364,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         or row.item.metadata.get("personal_share_disposal_evidence")
         for row in items
     )
+    owner_control_denied = _same_owner_result_denies_control(items)
     facts: set[str] = set()
     state_observations: list[
         tuple[tuple[datetime, int, str, int], str, bool]
@@ -1615,7 +1640,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             "business_transfer",
             "joint_control",
             "non_control",
-        }:
+        } and not (owner_control_denied and classified.control_effect == "control_transfer"):
             control_conditions = _explicit_control_condition_facts(
                 classified.control_effect, transaction_evidence_text,
             )

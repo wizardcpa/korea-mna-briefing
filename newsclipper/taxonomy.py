@@ -656,7 +656,9 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
         # holding before it can become a takeover rather than governance.
         percentages = _ownership_percentages(title)
         explicit_control = re.search(r"경영권\s*(?:인수|확보|취득|이전|양수도)|공동\s*지배", title + " " + snippet)
-        if not explicit_control and not (percentages and max(percentages) > 50):
+        if has_current_owner_result_control_denial(item.title, item.raw_snippet):
+            control_effect = CONTROL_NON_CONTROL
+        elif not explicit_control and not (percentages and max(percentages) > 50):
             control_effect = CONTROL_NON_CONTROL if percentages else CONTROL_UNKNOWN
     if item.origin != "dart" and is_self_tender_shareholder_disposal(item.title, item.raw_snippet):
         control_effect = CONTROL_NON_CONTROL
@@ -1774,6 +1776,49 @@ def is_retrospective_business_profile(title: str) -> bool:
     if any(re.search(current_action, part) for part in (title[:history.start()], title[history.end():])):
         return False
     return bool(re.search(r"임기\s*만료|연임|인사\s*전망|상조업\s*진출|상조사업\s*진출|신사업\s*진출|경영\s*복귀", title))
+
+
+def has_current_owner_result_control_denial(title: str, snippet: str = "") -> bool:
+    """A reported largest holder can explicitly disclaim a control transfer.
+
+    Bind investment-purpose evidence to the same named owner. An explicit
+    control acquisition or a majority in the current headline takes priority;
+    another company's or a historical investment purpose is not a denial.
+    """
+    pair = largest_shareholder_change_parties(title, snippet)
+    if not pair:
+        return False
+    if re.search(r"경영권\s*(?:인수|확보|취득|이전|양수도)|공동\s*지배", title):
+        return False
+    percentages = _ownership_percentages(title)
+    if (percentages and max(percentages) > 50) or re.search(r"50(?:\.0+)?\s*%\s*\+\s*1\s*주", title):
+        return False
+    owner, issuer = pair
+    owner = owner.removesuffix("그룹")
+    owner_pattern = rf"(?<![가-힣A-Za-z0-9]){re.escape(owner)}(?:그룹)?(?:은|는|이|가|의)?(?=\s|[,，])"
+    denial = False
+    for clause in re.split(r"(?<=[.!?。])\s+|\n|\|", snippet):
+        if re.search(r"지난해|작년|과거|당시|종전|예전|앞서|(?:19|20)\d{2}년", clause):
+            continue
+        current_denial = bool(re.search(
+            r"(?:이번\s*)?최대주주\s*변경.{0,35}경영권\s*(?:이전|변동|인수).{0,30}"
+            r"(?:아니|않|없|어렵)", clause,
+        ))
+        current_denial = current_denial and bool(issuer in clause and re.search(owner_pattern, clause))
+        current_purpose = bool(re.search(
+            owner_pattern + rf"\s*(?:공시한\s*)?(?:{re.escape(issuer)}(?:의)?\s*)?"
+            r"(?:지분\s*(?:보유|인수)|주식\s*보유|투자)\s*목적.{0,25}단순\s*투자", clause,
+        ))
+        # Keep explicit control acquisition by this same owner/issuer. The
+        # contrary purpose may describe an earlier holding, not today's deal.
+        if not current_denial and re.search(owner_pattern, clause) and issuer in clause and re.search(
+            r"경영권(?:을|의)?\s*(?:인수|확보|취득|이전)(?:를|을)?\s*(?:했다|완료|확정|체결)|"
+            r"지분\s*(?:5[1-9]|[6-9]\d|100)(?:\.\d+)?\s*%.{0,15}(?:인수|취득|확보)", clause,
+        ):
+            return False
+        if current_denial or current_purpose:
+            denial = True
+    return denial
 
 
 def is_personal_liquidity_share_sale(title: str, snippet: str = "") -> bool:

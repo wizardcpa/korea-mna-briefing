@@ -9,11 +9,13 @@ from pathlib import Path
 from newsclipper.classifier import classify_item
 from newsclipper.company_extractor import clean_company_candidate, explicit_funding_recipient, headline_primary_transaction_target, largest_shareholder_change_parties, personal_share_disposal_parties
 from newsclipper.config import load_queries
-from newsclipper.event_history import evaluate_event_history, event_url_hash, history_event_id, material_event_facts
+from newsclipper.event_history import evaluate_event_history, event_url_hash, history_event_id, material_event_facts, record_sent_events
 from newsclipper.issues import cluster_items, funding_amount_review, issue_key
-from newsclipper.models import NewsItem
+from newsclipper.models import NewsItem, Briefing
 from newsclipper.pipeline import _coalesce_recent_canonical_items
 from newsclipper.preflight import run_daily_preflight
+from newsclipper.quality_gate import run_pre_send_quality_gate
+from newsclipper.renderers import render_telegram, select_telegram_delivery_event_ids, _telegram_title_facts
 
 
 class NovemberIdentityTests(unittest.TestCase):
@@ -234,6 +236,58 @@ class NovemberIdentityTests(unittest.TestCase):
         # The source explicitly says Hoban itself filed the combination on
         # Nov2; this is not the rival purchase's price or regulatory action.
         self.assertIn('status:regulatory-review', facts)
+
+    def test_owner_result_changed_stake_selects_visible_source_and_records_only_shown_fact(self):
+        items = [item for item in self.actual_identity_gaps() if '한진칼' in item.item.title]
+        result = run_daily_preflight(items)
+        event_id = 'event:deal:한진칼|호반|strategic-stake'
+        now = datetime.fromisoformat('2026-11-06T08:10:00+09:00')
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = Path(directory) / 'events.json'
+            ledger.write_text(json.dumps({'version': 1, 'events': {event_id: {
+                'facts': ['party:호반', 'status:tender-offer', 'stake-ratio:20.15'],
+                'facts_schema_version': 4, 'last_sent': '2026-09-28T08:30:00+09:00',
+                'last_seen': '2026-09-28T08:30:00+09:00'}}}), encoding='utf-8')
+            deltas = {}
+            ids, statuses, facts = evaluate_event_history(result.items, ledger, as_of=now,
+                clusters=result.clusters, fact_deltas=deltas, receipt_dir=Path(directory)/'receipts')
+            self.assertIn('stake-ratio:20.69', deltas[event_id])
+            gate = run_pre_send_quality_gate(result.clusters, selected_event_ids=ids, event_facts=facts, as_of=now)
+            selected = select_telegram_delivery_event_ids(result.clusters, display_event_ids=gate.public_event_ids,
+                event_statuses=statuses, event_fact_deltas=deltas)
+            self.assertEqual(selected, [event_id])
+            briefing = Briefing(now, result.items, [], delivery_clusters=result.clusters,
+                display_event_ids=selected, event_statuses=statuses, event_facts=facts, event_fact_deltas=deltas)
+            text = render_telegram(briefing)
+            self.assertEqual(text.count('원문 열기'), 1)
+            self.assertIn('지분 20.69% 확보', text)
+            self.assertIn('https://sateconomy.co.kr/news/view/1065593967907762', text)
+            self.assertNotIn('관련 회사: 4년간', text)
+            self.assertIn('stake-ratio:20.69', briefing.delivered_event_facts[event_id])
+            record_sent_events(briefing, ledger, recorded_at=now)
+            after_ids, after_statuses, _ = evaluate_event_history(result.items, ledger,
+                as_of=now+timedelta(hours=1), clusters=result.clusters, receipt_dir=Path(directory)/'receipts')
+            self.assertEqual(after_ids, [])
+            self.assertEqual(after_statuses[event_id], 'unchanged')
+
+    def test_owner_result_visible_ratio_excludes_gap_other_holder_and_future(self):
+        for title in ('호반, 한진칼 최대주주로…조원태 측과 0.11%p 격차',
+                      '호반, 한진칼 최대주주 됐다…조원태 지분 21.07% 확보 예정',
+                      '호반, 한진칼 최대주주 됐다…조원태 지분 21.07% 확보',
+                      '호반, 한진칼 최대주주 됐다…지분 21.07% 확보 예정'):
+            item = self.synthetic(title, '호반이 한진칼 지분 20.69%를 확보했다.')
+            self.assertFalse(any(fact.startswith('stake-ratio:') for fact in _telegram_title_facts(item, title)), title)
+        item = self.synthetic('호반, 한진칼 최대주주 됐다…지분 20.69% 확보')
+        self.assertIn('stake-ratio:20.69', _telegram_title_facts(item, item.item.title))
+        for duration in ('4년간', '3개월째', '5일동안'):
+            self.assertEqual(clean_company_candidate(duration), '')
+
+    def test_owner_result_without_visible_stake_still_fails_closed(self):
+        items = [item for item in self.actual_identity_gaps() if '한진칼' in item.item.title and '20.69' not in item.item.title]
+        cluster = run_daily_preflight(items).clusters[0]
+        event_id = history_event_id(cluster)
+        self.assertEqual(select_telegram_delivery_event_ids([cluster], display_event_ids=[event_id],
+            event_statuses={event_id:'updated'}, event_fact_deltas={event_id:['stake-ratio:20.69']}), [])
 
     def test_passive_sale_to_generic_buyer_keeps_named_target(self):
         title = '시지트로닉스, 화장품사에 매각…공시 빠진 2차 증자 변수'

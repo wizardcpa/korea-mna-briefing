@@ -24,6 +24,7 @@ from newsclipper.company_extractor import (
     headline_primary_transaction_target,
     governance_succession_evidence, is_plausible_transaction_entity,
     personal_stake_transaction_parties, business_unit_transaction_evidence,
+    largest_shareholder_change_parties,
     shareholder_engagement_evidence,
 )
 from newsclipper.event_semantics import (
@@ -39,6 +40,7 @@ from newsclipper.event_semantics import (
 )
 from newsclipper.event_history import (
     _current_named_executive_departure,
+    _confirmed_news_stake_ratio_facts,
     _has_explicit_transaction_price_revision,
     _capital_market_pending_status_facts,
     _capital_market_status_facts,
@@ -1765,6 +1767,18 @@ def _telegram_title_facts(item: ClassifiedItem, title: str) -> set[str]:
         tags=[],
     )
     facts = material_event_facts([visible_item])
+    if largest_shareholder_change_parties(title):
+        # The title itself proves the ownership result and prints its stake.
+        # Recover only that explicit ratio; do not restore hidden classifier
+        # status/control fields discarded above or infer ratios from a snippet.
+        clauses = re.split(r"…|⋯|\.{2,}|·{2,}", title)
+        owner_ratio_title = " … ".join([
+            clauses[0],
+            *(clause for clause in clauses[1:] if re.match(r"\s*(?:지분(?:율)?|보유\s*지분|의결권|주식)\s*\d", clause)),
+        ])
+        facts.update(_confirmed_news_stake_ratio_facts(replace(
+            visible_item, item=replace(visible_news, title=owner_ratio_title), deal_status="announced",
+        )))
     # An acquisition title can insert a product clause before its named asset.
     # Preserve the buyer/seller visible in that title without borrowing roles
     # from an undisplayed snippet or parser metadata.
@@ -2179,6 +2193,8 @@ def _visible_telegram_clusters(
             items=members,
         )
         if not _updated_cluster_exposes_material_delta(briefing, cluster):
+            cluster = _owner_result_with_visible_stake_delta(briefing, cluster)
+        if not _updated_cluster_exposes_material_delta(briefing, cluster):
             if exclusions is not None:
                 exclusions.append({
                     "event_id": event_id, "title": representative.item.title,
@@ -2188,6 +2204,52 @@ def _visible_telegram_clusters(
             continue
         result.append(cluster)
     return result
+
+
+def _owner_result_with_visible_stake_delta(
+    briefing: Briefing, cluster: IssueCluster,
+) -> IssueCluster:
+    """Choose an existing same-owner headline that actually shows the update.
+
+    This is a presentation fallback, not permission to deliver invisible facts.
+    Retain the ordinary representative whenever it already explains a delta;
+    only a proved current ownership result's explicit changed stake qualifies.
+    """
+    event_id = history_event_id(cluster)
+    if briefing.event_statuses.get(event_id) != "updated":
+        return cluster
+    ratios = {fact for fact in briefing.event_fact_deltas.get(event_id, []) if fact.startswith("stake-ratio:")}
+    if not ratios:
+        return cluster
+    pairs = {
+        (canonical_company_name(pair[0].removesuffix("그룹")), canonical_company_name(pair[1]))
+        for item in cluster.items
+        if (pair := largest_shareholder_change_parties(item.item.title, item.item.raw_snippet))
+    }
+    if len(pairs) != 1:
+        return cluster
+    pair = next(iter(pairs))
+    if event_id != "event:deal:" + "|".join(sorted(pair)) + "|strategic-stake":
+        return cluster
+    for candidate in sort_event_items_for_representative(cluster.items):
+        if (candidate.item.origin == "dart" or is_truncated_title(candidate.item.title)
+                or effective_event_type(candidate) != EVENT_GOVERNANCE):
+            continue
+        candidate_pair = largest_shareholder_change_parties(candidate.item.title, candidate.item.raw_snippet)
+        if not candidate_pair or (
+            canonical_company_name(candidate_pair[0].removesuffix("그룹")),
+            canonical_company_name(candidate_pair[1]),
+        ) != pair:
+            continue
+        title_facts = _telegram_title_facts(candidate, _telegram_display_title(candidate.item.title, source_url=candidate.item.url))
+        if not ratios.intersection(title_facts):
+            continue
+        proposed = IssueCluster(key=cluster.key, representative=candidate, items=cluster.items)
+        # Existing source overrides and lifecycle selection remain authoritative.
+        # A candidate helps only if the actual rendered card exposes the ratio.
+        if ratios.intersection(_telegram_primary_card_facts(proposed, _cluster_primary_item(proposed))):
+            return proposed
+    return cluster
 
 
 def _updated_cluster_exposes_material_delta(
@@ -2740,6 +2802,8 @@ def _assert_display_event_ids_rendered(
             representative=members[0],
             items=members,
         )
+        if not _updated_cluster_exposes_material_delta(briefing, candidate):
+            candidate = _owner_result_with_visible_stake_delta(briefing, candidate)
         if not _updated_cluster_exposes_material_delta(briefing, candidate):
             suppressed_updates.add(event_id)
     expected = [event_id for event_id in expected if event_id not in suppressed_updates]

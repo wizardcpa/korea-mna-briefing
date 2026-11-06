@@ -4154,6 +4154,8 @@ def clean_company_candidate(raw: str) -> str:
     if "⋯" in value:
         value = value.rsplit("⋯", 1)[-1]
     value = value.replace("주식회사 ", "").replace("㈜", "").replace("(주)", "").strip()
+    if re.fullmatch(r"\d+\s*(?:년|개월|월|일|주|분기)\s*(?:간|째|동안)", value):
+        return ""
     ticker_shares = re.fullmatch(r"([A-Za-z][A-Za-z0-9&.+-]{1,15})주식", value)
     if ticker_shares:
         value = ticker_shares[1]
