@@ -1,0 +1,202 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-11-09:42533857778",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-11-09",
+  "generated_at": "2026-11-08T23:14:32.781731+00:00",
+  "sent_at": "2026-11-08T23:15:23+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "42533857778",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "581c39cce645aef0aa509eb977286ebcbd7ffde8",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/42533857778"
+  },
+  "artifact": {
+    "name": "ma-briefing-42533857778",
+    "telegram_path": "2026-11-09/telegram.txt",
+    "briefing_json_path": "2026-11-09/briefing.json"
+  },
+  "source_message": {
+    "sha256": "1528e4db4103c5d9db931050e0d1477c4449498547153dc0c055da1c19cdbc50",
+    "utf8_bytes": 7463,
+    "visible_utf16_length": 1938
+  },
+  "briefing": {
+    "card_count": 33,
+    "event_ids": [
+      "event:ownership-transfer:디앤티홀딩컴퍼니",
+      "event:deal:sk바이오팜|오파칼림|acquisition",
+      "event:ownership-transfer:해태htb",
+      "event:ownership-transfer:골프존카운티",
+      "event:ownership-transfer:티맵모빌리티",
+      "event:ownership-transfer:홈플러스협상도난항대형마트사업부",
+      "event:deal:악순환|홈플러스|acquisition",
+      "event:ownership-transfer:자금난",
+      "event:ownership-transfer:최태원",
+      "event:deal:론자|머크|acquisition",
+      "event:ownership-transfer:중고차",
+      "event:ownership-transfer:부코핀파이낸스",
+      "event:ownership-transfer:펩타이드",
+      "event:ownership-transfer:골프존",
+      "event:ownership-transfer:pef",
+      "event:deal:로쿠|폭스|acquisition",
+      "event:deal:다우|중앙일보|acquisition",
+      "event:ownership-transfer:레터박스",
+      "event:ownership-transfer:윌비에스엔티",
+      "event:ownership-transfer:우리투자증권",
+      "event:ownership-transfer:화장품",
+      "event:article:46d378db04525a20371071f5",
+      "event:deal:finonewenergy|피노|acquisition",
+      "event:deal:루멘스바이오스|폴라리스우노|acquisition",
+      "event:deal:오로라동반성장프로젝트펀드제3호사모투자합자회사|효성화학|acquisition",
+      "event:deal:snt로보틱스|snt모티브|merger",
+      "event:ownership-transfer:아이패밀리에스씨",
+      "event:article:1e4c24984940d1a5b3d465c3",
+      "event:funding:페퍼게임즈:round:series-a",
+      "event:deal:sk|재상고|strategic-stake",
+      "event:governance-analysis:현대차그룹:2026-11-06",
+      "event:article:7771bcd2f553ac87ca5d942a",
+      "event:governance-analysis:신세계:2026-11-06"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:디앤티홀딩컴퍼니": [],
+      "event:deal:sk바이오팜|오파칼림|acquisition": [],
+      "event:ownership-transfer:해태htb": [
+        "stage:ongoing",
+        "status:binding-bid"
+      ],
+      "event:ownership-transfer:골프존카운티": [
+        "party:더시에나"
+      ],
+      "event:ownership-transfer:티맵모빌리티": [
+        "party:골드만삭스"
+      ],
+      "event:ownership-transfer:홈플러스협상도난항대형마트사업부": [
+        "status:observed"
+      ],
+      "event:deal:악순환|홈플러스|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:자금난": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:최태원": [
+        "price:9440억원"
+      ],
+      "event:deal:론자|머크|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:중고차": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:부코핀파이낸스": [
+        "price:289억원",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:ownership-transfer:펩타이드": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:골프존": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:pef": [
+        "status:tender-offer"
+      ],
+      "event:deal:로쿠|폭스|acquisition": [
+        "price:29.5조원",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:deal:다우|중앙일보|acquisition": [
+        "price:5200억원",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:ownership-transfer:레터박스": [
+        "party:뉴욕타임스"
+      ],
+      "event:ownership-transfer:윌비에스엔티": [
+        "party:우투증권"
+      ],
+      "event:ownership-transfer:우리투자증권": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:화장품": [
+        "party:진시스템"
+      ],
+      "event:article:46d378db04525a20371071f5": [
+        "price:54억달러"
+      ],
+      "event:deal:finonewenergy|피노|acquisition": [
+        "filing:share-acquisition",
+        "party:finonewenergy",
+        "party:피노"
+      ],
+      "event:deal:루멘스바이오스|폴라리스우노|acquisition": [
+        "filing:share-acquisition",
+        "party:루멘스바이오스",
+        "party:폴라리스우노"
+      ],
+      "event:deal:오로라동반성장프로젝트펀드제3호사모투자합자회사|효성화학|acquisition": [
+        "filing:share-acquisition",
+        "party:오로라동반성장프로젝트펀드제3호사모투자합자회사",
+        "party:효성화학"
+      ],
+      "event:deal:snt로보틱스|snt모티브|merger": [
+        "filing:deal-completion",
+        "party:snt로보틱스",
+        "party:snt모티브",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:ownership-transfer:아이패밀리에스씨": [
+        "party:아이패밀리에스씨",
+        "status:tender-offer"
+      ],
+      "event:article:1e4c24984940d1a5b3d465c3": [
+        "filing:correction-request",
+        "status:filing-correction-requested"
+      ],
+      "event:funding:페퍼게임즈:round:series-a": [
+        "round:series-a"
+      ],
+      "event:deal:sk|재상고|strategic-stake": [
+        "status:observed"
+      ],
+      "event:governance-analysis:현대차그룹:2026-11-06": [
+        "status:observed"
+      ],
+      "event:article:7771bcd2f553ac87ca5d942a": [
+        "status:observed"
+      ],
+      "event:governance-analysis:신세계:2026-11-06": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 201,
+        "telegram_sent_at": "2026-11-08T23:15:23+00:00",
+        "sha256": "1528e4db4103c5d9db931050e0d1477c4449498547153dc0c055da1c19cdbc50",
+        "utf8_bytes": 7463,
+        "visible_utf16_length": 1938,
+        "text": "M&amp;A 브리핑 · 2026.11.09 08:11 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>동아ST, 디앤티홀딩컴퍼니 지분 전량 매각…399억원 회수</b>\n<a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=623518\">원문 열기 ↗</a>\n\n2. <b>“SK바이오팜의 승부수…바이오헤븐서 ‘오파칼림’ 인수, 12월 1조 빅딜 마무리” - 뉴스퀘스트</b>\n<a href=\"https://www.newsquest.co.kr/news/articleView.html?idxno=304461\">원문 열기 ↗</a>\n\n3. <b>‘포도봉봉’ 해태htb 본입찰 2파전… 메가커피·고도파트너스 격돌</b>\n<a href=\"https://biz.chosun.com/stock/stock_general/2026/11/06/DLWYQHOYLZDELI6EOVGHN6YTEI/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.sedaily.com/article/20111191?ref=naver\">추가 보도</a>\n\n4. <b>더시에나, 1조8000억 골프존카운티 인수 추진…자금조달·주주 갈등 변수</b>\n<a href=\"https://www.thepublic.kr/news/articleView.html?idxno=325462\">원문 열기 ↗</a>\n\n5. <b>골드만삭스, 티맵모빌리티 인수 추진…KB국민은행 '6.39% 향배' 촉각</b>\n<a href=\"https://www.financialpost.co.kr/news/articleView.html?idxno=285242\">원문 열기 ↗</a>\n\n6. <b>홈플러스, 급여·납품대금 줄줄이 밀려…매각 협상도 난항</b>\n<a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=623724\">원문 열기 ↗</a>\n\n7. <b>월급 밀리고 매대는 '텅텅'…홈플러스, 자금 악순환에 매각도 난항</b>\n<a href=\"http://mbn.mk.co.kr/pages/news/newsView.php?category=mbn00003&amp;news_seq_no=5229634\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"http://www.yonhapnewstv.co.kr/news/AKR20261108103751N2s\">추가 보도</a>\n\n8. <b>\"월급도 납품 대금도 못 준다\"…홈플러스, 자금난에 매각까지 안갯속</b>\n<a href=\"https://www.hidomin.com/news/articleView.html?idxno=728317\">원문 열기 ↗</a>\n\n9. <b>최태원, 9440억 지분 매각 속 AI 투자 강조…“전 세계가 이 게임에 들어와 있다”</b>\n<a href=\"http://www.biztribune.co.kr/news/articleView.html?idxno=362035\">원문 열기 ↗</a>\n\n10. <b>[글로벌 바이오워치]론자, 머크 CDMO 사업 인수…생산거점 5곳</b>\n<a href=\"https://news.bizwatch.co.kr/article/healthcare/2026/11/06/0010\">원문 열기 ↗</a>\n\n11. <b>[분석] 롯데렌탈, 중고차 매각 부진에도 이익 성장…렌탈 본업이 버팀목</b>\n<a href=\"http://www.biztribune.co.kr/news/articleView.html?idxno=362037\">원문 열기 ↗</a>\n\n12. <b>[투데이온] 털어낸 KB·품에 안은 JB…부코핀파이낸스 289억 매각 '윈윈 클로징' - 더투데이</b>\n<a href=\"https://www.the-today.com/news/articleView.html?idxno=93186\">원문 열기 ↗</a>\n\n13. <b>[지분View] 삼성바이오, 펩타이드 인수 눈앞…지분 97.98% 확보</b>\n<a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=880475\">원문 열기 ↗</a>\n\n14. <b>골프존 매각, 계약 하루 전 협상 중단 논란…MBK, 일정 조율 여부엔 답변 없어</b>\n<a href=\"https://www.ppss.kr/news/articleView.html?idxno=319415\">원문 열기 ↗</a>\n\n<b>[한국 연계 M&amp;A]</b>\n1. <b>해외 PEF, 전량 공개매수 대세…국내 중소형사는 경영권만 인수[시그널]</b>\n<a href=\"https://www.sedaily.com/article/20111205?ref=naver\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>폭스, 29조5000억에 로쿠 인수…\"방송사가 스트리밍 품었다\"</b>\n- 거래 종결\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=02161526645643752&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a>\n\n2. <b>중앙일보, 다우·CJ컨소시엄 품에…5천200억 인수 계약 체결</b>\n<a href=\"http://journal.kobeta.com/?post_type=post&amp;p=64384\">원문 열기 ↗</a>\n\n3. <b>뉴욕타임스, 영화 커뮤니티 플랫폼 '레터박스' 인수 추진</b>\n<a href=\"https://news.einfomax.co.kr/news/articleView.html?idxno=4443531\">원문 열기 ↗</a>\n\n4. <b>우투증권, '소부장' 윌비에스엔티 인수금융 단독 주선 확정</b>\n<a href=\"https://www.kbanker.co.kr/news/articleView.html?idxno=226380\">원문 열기 ↗</a>\n\n5. <b>'윌비에스엔티 인수' 비에이PE·TKG, 우리투자증권과 인수금융 협의</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202611061345291320103876\">원문 열기 ↗</a>\n\n6. <b>진시스템, '매출 50억' 문턱…화장품·건기식 기업 인수 추진</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=677956\">원문 열기 ↗</a>\n\n<b>[해외 주요 M&amp;A]</b>\n1. <b>중국 정부, 소프트뱅크의 ABB 로봇 사업 인수 불허…54억 달러 거래 무산 위기 - 로봇신문</b>\n<a href=\"https://www.irobotnews.com/news/articleView.html?idxno=49427\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.aitimes.com/news/articleView.html?idxno=217137\">추가 보도</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>페퍼게임즈, 시리즈A 투자 유치</b>\n<a href=\"https://www.tgdaily.co.kr/news/articleView.html?idxno=407849\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>재상고 선택한 최태원 회장, 9440억원 규모 SK 지분 매각…노소영 재산분할금 마련 차원</b>\n<a href=\"http://www.srtimes.kr/news/articleView.html?idxno=216898\">원문 열기 ↗</a>\n\n2. <b>솔리다임 불똥 튄 보스턴다이내믹스…정의선 회장 ‘지배구조 개편 재원’ 꼬이나</b>\n<a href=\"https://ilyo.co.kr/?ac=article_view&amp;entry_id=513480\">원문 열기 ↗</a>\n\n3. <b>위기 때마다 ‘구원투수’ 이석구…신세계 계열분리 앞두고 백화점부문까지 맡았다</b>\n<a href=\"https://www.asiatoday.co.kr/kn/view.php?key=20261106010002608\">원문 열기 ↗</a>\n\n4. <b>정유경, 신세계 '사장급 컨트롤타워' 가동…이석구에 계열분리 중책</b>\n<a href=\"https://www.apnews.kr/news/articleView.html?idxno=3052910\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://news.bizwatch.co.kr/article/consumer/2026/11/06/0025\">추가 보도</a>\n\n<b>[주요 공시]</b>\n1. <b>피노 - 타법인주식및출자증권취득결정</b>\n- 관련 회사: FINO NEW ENERGY\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106900877\">원문 열기 ↗</a>\n\n2. <b>루멘스바이오스 - [기재정정]타법인주식및출자증권취득결정</b>\n- 관련 회사: 폴라리스우노\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106900969\">원문 열기 ↗</a>\n\n3. <b>효성화학 - 타법인주식및출자증권취득결정</b>\n- 관련 회사: 오로라동반성장프로젝트펀드제3호사모투자합자회사\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106800831\">원문 열기 ↗</a>\n\n4. <b>SNT모티브 - 합병등종료보고서(합병)</b>\n- 거래 종결 | 관련 회사: SNT로보틱스\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106000474\">원문 열기 ↗</a>\n\n5. <b>아이패밀리에스씨 - 공개매수에관한의견표명서</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106000043\">원문 열기 ↗</a>\n\n6. <b>SK이노베이션 - 정정신고서제출요구( 2026.10.28. 제출 증권신고서(합병) )</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106100004\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "collection_cutoff_at": "2026-11-08T23:11:53.011649+00:00",
+  "destination": "@mna_news_daily"
+}
