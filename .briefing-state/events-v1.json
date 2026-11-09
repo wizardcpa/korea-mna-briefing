@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-11-09T08:15:23.669596+09:00",
+  "updated_at": "2026-11-10T08:15:21.677194+09:00",
   "events": {
     "event:article:649617ae1686cd33a6653b46": {
       "facts": [
@@ -1714,20 +1714,23 @@
         "status:observed"
       ],
       "observed_url_hashes": [
+        "394f562eff38eb9d0653da346ea72c17f8f577e38aa2eff8f68a2319f89b8cac",
         "5580fcca4efe448be4f64e482bbff08d4fa2228445b23977d640287133261f84",
         "6bb408a13118629ad8f0465db0b74e7b06d1848e853f7329a2dfa7b0015b2e4c",
         "809ecdd9fe9598357ac8ad8efb7de3f4ea2921bde9bf685805a525f1ee8fb63a",
         "87b6c79df4dc8bfb89cf407e9387bfcaf89bb5a498532a492d7884ad35f0f654",
-        "ac481bd16d26c242428abb1e9162e1d838a02456f0308cc34dfbac889f694aa2"
+        "ac481bd16d26c242428abb1e9162e1d838a02456f0308cc34dfbac889f694aa2",
+        "ad450fac66ca8c5601f2080e30929b53f54682a3009834c8d79ece51b878959e",
+        "c9aca09be5bed81324138f3f9a18c2622b98838d09bc4725c6ad907a2d7628eb"
       ],
       "observed_family_keys": [],
       "observed_facts": [
-        "stage:ongoing"
+        "status:observed"
       ],
       "observed_event_aliases": [],
       "facts_schema_version": 4,
       "first_seen": "2026-10-19T08:18:34.632197+09:00",
-      "last_seen": "2026-11-06T08:37:39.632189+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
       "last_sent": "2026-10-19T08:18:34.632197+09:00",
       "last_sent_status": "new",
       "delivery_disposition": "delivered",
@@ -1736,8 +1739,13 @@
         "4fc96636df4f9b4eb28641e2ecdab8d96efa7d6da30ced5d12853b77742e282c",
         "5a5ddcd60c019197cdf9b190b7bd5aefc124caf05c9457b2ae75635806f94015",
         "603b61eb071b71e5a4ef5c49a4fc4d64d06f63adbd59bb359cbcb16ffd28942a",
+        "60e5eafaefec7da900adffa89c2f430353aef5b847aa0940af176a53a09d6f83",
+        "7fcb1da8051c84e2a8b364a7cd7ee8ec5b1e35ee30c064f57bdf3832b2b9029b",
+        "be4ba0e906efe404a3930eeed1e82018a307d6b1fe5180db3fefd3ee53d6a260",
         "cd489a2f49e0dd8603d06052f5c093c5827cbb49d35ecb635674bff68fb14f3a",
-        "d49e7895559afa958397dde212c6dd1d0547ab96b6bad2c96e07a2a053e6ded7"
+        "d49e7895559afa958397dde212c6dd1d0547ab96b6bad2c96e07a2a053e6ded7",
+        "d90d71260bd1a760258cc0df1443ff80e68980e0ac9122cbc66f9ae0624484c2",
+        "f0001ae4f446735fd23f90604f93cc146bf3548d2f933494b56f45a77297d726"
       ]
     },
     "event:article:1fd96a5600e6fcf8cfa90c00": {
@@ -6427,6 +6435,7 @@
         "40c575436317fe52eb3c8dbf71dd4ce1515e0f23ff9ba645547b330d011b734d",
         "421915c227da972953cd444177f8e2c10380fb69ac22a683f56a69c03e3b3e3c",
         "453eded788bd154dc685c5ad709ffbcebf10dbc1dcc66a656f1e448f9c187c6e",
+        "456a0652d9e8cf73af750378bafaaca4df96223f3f9cbf96409b70b21a105188",
         "4a2b8b290df40db6828fc5b34b5ca4f6b12f5171155d778d3c76cb0ebcf484a0",
         "4b7785d557c19f45cef61e21eb4bc692fa14ec3def5bead28150aa8e81c980b8",
         "4b81ecee0de1d3f966eb9bd39aa3e2e290b2d5faaa9c7b4ddd01aacac279dafd",
@@ -6563,12 +6572,13 @@
       ],
       "observed_family_keys": [],
       "observed_facts": [
+        "price:1.5조원",
         "stage:ongoing"
       ],
       "observed_event_aliases": [],
       "facts_schema_version": 4,
       "first_seen": "2026-07-29T08:03:37.358944+09:00",
-      "last_seen": "2026-11-09T08:15:23.669596+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
       "last_sent": "2026-10-19T08:18:34.632197+09:00",
       "last_sent_status": "updated",
       "delivery_disposition": "delivered",
@@ -6655,6 +6665,7 @@
         "66aaec7707710d9c1ddd16bd510a4894f12b753bbfec19c50dd0d8af0bbbf289",
         "6ad6bcc6641b876730b523c57c7919e83c2cc55ba3528222261604964337471d",
         "6bb9a87e92165e8445cc71be4d61bcb913a4a5dc34bb2c75432f0c02e919baec",
+        "6bd8d4083ab81d61fd832f638bdb44a6e4c6bcd989a98fdf5b955e50f6d32c66",
         "6e831659361bb4b36a110ad12537d6fc001fc263c087c38d219caebc239acfdc",
         "6f01fd8fd98cc1b0364774d4ee6ad61af3c794c67193fcfe400583ba45909711",
         "6f32abd1c8d50ff53ba136722e98acdc180868773cbbb0017e7790103136b81d",
@@ -6692,6 +6703,7 @@
         "a16f0feac14f3f2ef8bb2f5a0826c097ca69fa058bef928bb933cd132854c27b",
         "a49670f35fa45dada37fd94eadd4d9bf0ff92a8c35ef2a8316b55dcd15385c38",
         "a4cad08821068035de33c9ed15ef08c61653ea02b10fc6de85a40efb7d6a648d",
+        "a5d80e1cf7ace6d7774a9db081092df67f64afb8e96aee51ce1669d30032b250",
         "a693354d8a4c4db8f85ab7840dce78e2553409f6d7bad2d458644fec49ae240d",
         "a778891ed198b9d06413b7334ae93844d341e86f379cf3457b42fdcdbb5f585f",
         "a7970c909556cd5fdc4f1fe22e7198a0ddb221a163f4f640e1c1df4d0a07789c",
@@ -8364,26 +8376,28 @@
         "0abd5f80647b6507c888fb84df74e9f2c1683770c68dfdb8b748ed2c07bcf5a8",
         "6a5712556473073f6fd8a0b99911559e447bb1664512af372dbb0e429ff16cc1",
         "b350519be50f4cda27540d68e263e33b30dcbd2a9cf0874282eec41176733c0c",
+        "e54374d9b309bb051a7f25adb6023424c2c893843b1f6b2804eec2b37ac39d32",
         "fcb9386371f6caf3a8c3a4a55bf6107d8acb80796f7dd9da4834db9b170b43e5"
       ],
       "observed_family_keys": [],
       "observed_facts": [
-        "stage:ongoing",
-        "status:binding-bid"
+        "control:control_transfer",
+        "stage:ongoing"
       ],
       "observed_event_aliases": [],
       "facts_schema_version": 4,
       "first_seen": "2026-07-30T08:04:09.628809+09:00",
-      "last_seen": "2026-11-09T08:15:23.669596+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
       "last_sent": "2026-11-09T08:15:23.669596+09:00",
       "last_sent_status": "updated",
+      "delivery_disposition": "delivered",
       "observed_fingerprints": [
         "19e4b9e11fa1562c74e1d12d05df4bf39c6c04e1397df7372080e3bed2270fe1",
+        "268fc67a7d1d981aa134af732c83ffb11686a7a2e56f8754a82f261d64631e0f",
         "5264a9988e77350001f20e047ef7f11a7b6b77ed5d9d88df53b4292485c21b27",
         "776eee1f55bb3e95cf1e510f8e0ce8a0741a8fe89f89680e843a26ec01bfd1d1",
         "b3988e47ea0c6f4c90ece577434b698b4ca73a4002e5311c019af35a826d0acb"
-      ],
-      "delivery_disposition": "delivered"
+      ]
     },
     "event:article:13b75e3482e8fadae862ea02": {
       "facts": [
@@ -10668,10 +10682,24 @@
         "filing:share-disposal",
         "party:대선조선",
         "party:동일스틸럭스",
-        "stage:confirmed"
+        "price:67.7141억원",
+        "stage:confirmed",
+        "status:completed",
+        "status:observed"
+      ],
+      "observed_url_hashes": [
+        "642632eb229d692e0d6de94468eb17bcb1340c3e1c32bf1ea2018c899edde5fe",
+        "a049f37b57997d018c93936891b9016f36cfcdd548b7f6fd08394cb02ef3ae47",
+        "ca77f06d9552346219f962a580ad4c7751a1bda6d57e708c0aab82721b50a245"
+      ],
+      "observed_family_keys": [
+        "dart:deal:00172945:타법인주식및출자증권처분결정:ebcc0573975c4de6",
+        "dart:family:00172945:타법인주식및출자증권처분결정",
+        "dart:receipt:00172945:20260731900258"
       ],
       "observed_facts": [
-        "deal-field:closing-date:de548c47930cfa3a8d5f",
+        "control:control_transfer",
+        "deal-field:closing-date:dd627efcb5b4f7a56b1d",
         "deal-field:share-count:320380138f6c2e071734",
         "deal-field:target:801c8841c14b05b870cd",
         "deal-field:transaction-amount:2471f7e9ea4964119df1",
@@ -10679,26 +10707,22 @@
         "filing:share-disposal",
         "party:대선조선",
         "party:동일스틸럭스",
-        "stage:confirmed"
-      ],
-      "facts_schema_version": 3,
-      "first_seen": "2026-08-03T08:06:53.123713+09:00",
-      "last_seen": "2026-08-03T08:06:53.123713+09:00",
-      "observed_url_hashes": [
-        "a049f37b57997d018c93936891b9016f36cfcdd548b7f6fd08394cb02ef3ae47"
-      ],
-      "observed_family_keys": [
-        "dart:deal:00172945:타법인주식및출자증권처분결정:ebcc0573975c4de6",
-        "dart:family:00172945:타법인주식및출자증권처분결정",
-        "dart:receipt:00172945:20260731900258"
+        "price:67.7141억원",
+        "stage:confirmed",
+        "status:completed"
       ],
       "observed_event_aliases": [],
+      "facts_schema_version": 4,
+      "first_seen": "2026-08-03T08:06:53.123713+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "updated",
+      "delivery_disposition": "delivered",
       "observed_fingerprints": [
-        "085cd591d004829ace13edf484c629c442fa4c91f4c65d3221c2ded49957fc84"
-      ],
-      "last_sent": "2026-08-03T08:06:53.123713+09:00",
-      "last_sent_status": "new",
-      "delivery_disposition": "delivered"
+        "085cd591d004829ace13edf484c629c442fa4c91f4c65d3221c2ded49957fc84",
+        "75afd96699517042a0f1a5df4ff6f4c4ee44ff8a06b31bb6924ccfcaf34f96ad",
+        "c39a7578bbb8dcdcae58662a283e9cc90869efef22909a4f5d2a42b9d59f159c"
+      ]
     },
     "event:deal:bvnk|마스터카드|acquisition": {
       "facts": [
@@ -11832,24 +11856,25 @@
       "observed_url_hashes": [
         "0d82e6290927234884c4b8ab8b30294b2d46da0d3e5ad80485fe6b59020d765a",
         "4bb851c1ca26409072b81417e6a69f5916a9d6c04d437c92800defd25b666aa4",
-        "a0cc11c5fefd0bbb5a364766a8e396ced1c5a4ea11ba90c115f2eb1f7b0e9cb9"
+        "a0cc11c5fefd0bbb5a364766a8e396ced1c5a4ea11ba90c115f2eb1f7b0e9cb9",
+        "cdfc388c20c2a0de409c09956bfbd1a78bd7b2dad3dc6c076aa0427c4fa37896"
       ],
       "observed_family_keys": [],
       "observed_facts": [
         "control:control_transfer",
         "stage:ongoing",
-        "status:preliminary-bid",
-        "status:process-restart"
+        "status:binding-bid"
       ],
       "observed_event_aliases": [],
       "facts_schema_version": 4,
       "first_seen": "2026-08-05T08:04:57.003680+09:00",
-      "last_seen": "2026-09-18T08:15:28.282146+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
       "last_sent": "2026-09-18T08:15:28.282146+09:00",
       "last_sent_status": "updated",
       "delivery_disposition": "delivered",
       "observed_fingerprints": [
         "a59a78c4fd6897a941fbbcf1caf801f3196269a73e29d0fd92569d4e02877e27",
+        "b7502a56dfa477ffb1b3cf62d602e93a91b865595573c6bafc2a15fe8ff2292b",
         "dbcaa0e1c92e852908cf28b2cf179438a6154871120e5e3effa8d1b24b1d0609",
         "e8e2bb99afce5e4ef1c80c6eaaf4f9bd13dc8a99313496e533a8c4d2721c5c14"
       ]
@@ -12064,8 +12089,10 @@
         "policy-status:reported"
       ],
       "observed_url_hashes": [
+        "2cb54838e5c6c0e2d384329fd3782ee57a9c0461b697fb62a60554c248770b04",
         "3d5c4524b48215de564acff281c6d710ffd0ed29b4cf7d7a2bc855257c19d857",
-        "49c36c471dc25af60a585558b2cea0a95a8cc956e7bd218e1649b6d93d0e85b0"
+        "49c36c471dc25af60a585558b2cea0a95a8cc956e7bd218e1649b6d93d0e85b0",
+        "a88cf3152a92fd271c445970bb6e5c16ec004404e6acaaedb2f1bdcea0e2df7f"
       ],
       "observed_family_keys": [],
       "observed_facts": [
@@ -12074,13 +12101,15 @@
       "observed_event_aliases": [],
       "facts_schema_version": 4,
       "first_seen": "2026-08-05T08:04:57.003680+09:00",
-      "last_seen": "2026-08-07T08:05:35.105469+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
       "last_sent": "2026-08-05T08:04:57.003680+09:00",
       "last_sent_status": "new",
       "delivery_disposition": "delivered",
       "observed_fingerprints": [
         "22c89576aa009b9142e24389702b208608535e57e59ed55405425b802fad6134",
-        "7c6fa29ec87eee07af6f09345791245277fe403d63cd9530bfbd8133e71ae49d"
+        "7c6fa29ec87eee07af6f09345791245277fe403d63cd9530bfbd8133e71ae49d",
+        "b74e526bf8dce1df5adc00b7a1afb7607d22a7cc8bfff990905e1530fbb16bc3",
+        "fc1a21358ba82ea25865b056561ae463738f62066a48addc934d5a93249f207b"
       ]
     },
     "event:policy:tax-reform:2026:business-succession-deduction": {
@@ -18469,6 +18498,7 @@
       ],
       "observed_url_hashes": [
         "0666dcc566c1fdb8062aa05fe4f79e1348c78efb456510b43418535c4854b621",
+        "083387bcb28ffd5b55c8fcf0310d97657de2354c6ae9629ef60847685b868263",
         "2023b9711c1186cd03739fdf6e5afaa998703efb372e41c66036e70111b256c1",
         "25bcf07b3b5f7057015d333ca146f787c4c9fdcedbf64caff09508408002dadd",
         "4ea661306fea9db6f51611cc29663740a35285c1c0e4a0ee871a950a34a8fa3b",
@@ -18488,7 +18518,7 @@
       "observed_event_aliases": [],
       "facts_schema_version": 4,
       "first_seen": "2026-08-04T08:03:14.330673+09:00",
-      "last_seen": "2026-11-09T08:15:23.669596+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
       "last_sent": "2026-08-07T08:05:35.105469+09:00",
       "last_sent_status": "new",
       "delivery_disposition": "delivered",
@@ -18500,6 +18530,7 @@
         "7821a9b7111e4d4122345749e415b92400d7dc26f67bd3bd8b9d6a629f315f35",
         "95a30ea60cbd7ac53794ed8b06b99c45e1f9d13d0e2101a27ed14062c01876f6",
         "b0436269e297a65a07290c5d59a1381037891c5431cb9ee26fa54a1c2555a941",
+        "b51c7f3836dc98555a8130df7ac2e79c0ad161a0aa78adeb2bf71ff2463458c6",
         "df2962b025f8baaa81da37441fd575af17ef99a103e5e434b4072846f7c2c80e",
         "f362ea76007c02d1ffb3b646a46ad3ca07eded5cae9358aaeb74220338fc3887",
         "f4c915c726ed85d484c4b75f06d60bc7181666fb478593b25bca6d266a96174d",
@@ -26660,6 +26691,7 @@
         "01d177d3fd664ccefdca034a02101e68faa0b3049c74759f165466918e24a50c",
         "04b91c100050bd3bdc11e6fb886914c91a740f0243aa18cb624dbddf661752a3",
         "0a13cd9f0ce653fd4d6abb5e63ec19bc91b34ba2059f8adbbf97cd3f8596bc9a",
+        "0a2c243bc4174c6d5fe8fc8171d4f4af39daaefbffc637bde75fa8802bf6a864",
         "0f3b8df746f7a726979c350df0f6601271420794865888558aad25309cfe267c",
         "13b35cc5d4bc2e919a2b5cf1403f18eb85f5cc9dadeeb1fa5cf85d8c05f0caf8",
         "14c89eafb027d085d8e80878b04235c0722f31c023a86e12eea7cd608f98d35a",
@@ -26667,12 +26699,14 @@
         "1c3a272dabcf9744ea625e2a2a784d8f72845d6f7b7fff83debc00d38006bd76",
         "29b7298d09e3ae58a67331df2e6147bc377b5f2c6d735437fc722bfe0316321e",
         "2b6123ca0eb69156af2259b52b7a818ad1fde577df7dcfbde0998518a39cc780",
+        "2f6261d99d0a432b9ecbc4db0794fc8e276f3c32d49bb64bd1052a462f61d74d",
         "301cf6fa0d192cc34b84b474a4cf1039151f0c4ebe52ed92417f42d8ec3c98db",
         "3512c1852ea1161418ea015d9f3d7596c0ec8751880439564c844b3eebcb7570",
         "3806848824b78f3d2cca1bfe4fec8d8ab6194a771ae465c62dd222efb7c39b9b",
         "3bc15394d3af065e2a2259bb318fd1e58cd104886043f74cb6c614a941578290",
         "3e94ecc130fb8537b4f2a1d638b51f759f5b9103698b279912c9a5d478d09508",
         "3f3b2541de1e033f0571b5c09f9f123f05ad6ca4ef2464b6a734d0402b48e2c7",
+        "3fe6e788b1ba0a3010e385fe50b6eea9e9521c689c4987340e5ded887a56bf75",
         "432184d8bc4ee6e3ae66124b198f1052a59d90ba29c812844f27cf7a779e9e61",
         "4858bc994de00b458cf30d9c4cad8a97b2b2d915b79fecce3c2cbec45c661d47",
         "57d6585c326617a16d4042eff6b9eb7b469ed3fafaf104a69b185f3e14eac0e4",
@@ -26704,18 +26738,22 @@
         "a18136d384f42a3fa1e6eb27eebcf63eb4f64259d18e0d10e2eb6269236503fa",
         "a2c1206ed984ca771664f7b21c6021dddd86d68ef5f6ff74c5d960752d0de1f8",
         "a5cb0ab9d0994766ecbdfadf30e60274c4de7a7d8c6081bcb182e34bf4a1c6b8",
+        "aba898b968060ae8e6688844acc3821bbf262ea097f93ec59e32aa524a2fc97d",
         "b2defa119e0a426755d5d29349d7b407d478707d466b7ec412479593967a73a0",
         "b34ce1006f9ef8d7d580c66da8535ca7cd6297dc2f9dabaa6857eecdb41f70db",
         "b7477589ebce6ea7e0747941b3e3d977a27c6111bb95ef11c9a02d5e58cfaf4d",
         "baf70edf4c0a2ac5cb6999b7a08aaed59fac7c9ebc7b7db4ec7f862859e3c11d",
         "bb0cce0c40c8568dd08736e3a53b68e325857575ce59743a16c6b523690757c2",
+        "bb50521632c9e90b8fdf8fa07bdfe1fdafb99c90daec9504562a119902330373",
         "c01160e4b2aac98765c17956dddf2f197173490d19488185498f851bde75980d",
         "c0fdfa6b9160ce2d8ee618767a2378b2f419bee7e6306158a1a9d68572c291f2",
         "c1b60b7af19b995a3963095bcbf027d2564890c3e2bb6f4cc4a26832f884cbe7",
         "c1cda800a170126acd281bfcbc97f09a34403fe086901def9bbee09ba603037f",
         "c28e1ac43edf45b785b9faaae26fb3500d96158ef802d85001023df32edeaef7",
+        "cdab246f0be4966adb6dea5cb38cf9b77208500bb3f77c8bae50120d91fb2ac5",
         "d11a7632ce73db89becf7fdf57f1826c684ff4e16b9df018d3c879ff856434c9",
         "d17311aeda9f047c75a2584ece98560a796ebe5874fc4cc54f7481900d06f89a",
+        "d3fd870eb5a83d6b250c0b84f63802e48645f06a5f7ee4e77d485fa38471e148",
         "d4bd822924a33386f0c095285f083d9b83b2a2d4e34e3a2f8165df60b908e9d1",
         "d4d622f0c726c0248079ddd51114c7f4749a1e671d4247ae075192fe7d305b33",
         "e0be9056f581b62428cbddfd1e6d2f18cc0f8f86f9616f0a12f23ee7493faedd",
@@ -26723,7 +26761,8 @@
         "e8567897fd9c962f946b6e99f05aea6bf241f46db4b5924838e77a71bd905d98",
         "e85bd0ed8e6cce0ae6eed78efaf0949a3578d6aa90d38bf503bcbcb5e6b19b91",
         "fb15c8f311651692fb083a4037634800eddc6a0ea78157d15f1ad853d39c5cf5",
-        "fc007b7dd3132577403e21ef5e1cb67720c5d0b3fde989beae5b1b38f56f2b4b"
+        "fc007b7dd3132577403e21ef5e1cb67720c5d0b3fde989beae5b1b38f56f2b4b",
+        "ff4e4a822878866b0f651938227e6685a6e881fedc006a67c273b915caba44eb"
       ],
       "observed_family_keys": [],
       "observed_facts": [
@@ -26732,7 +26771,7 @@
       "observed_event_aliases": [],
       "facts_schema_version": 4,
       "first_seen": "2026-09-02T08:13:52.181910+09:00",
-      "last_seen": "2026-11-09T08:15:23.669596+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
       "last_sent": "2026-09-24T08:14:43.343151+09:00",
       "last_sent_status": "updated",
       "delivery_disposition": "delivered",
@@ -26759,6 +26798,7 @@
         "4bd8d45c3390cbe14e809898e832c00c4ef935cfa3845bc58841189100f4e938",
         "4dff4685109ed61da11063d2f2cb462c903bedd79eee49caeb772d7ebdb1261e",
         "5bef146925324096c44e58209466bbae4adbd3d8f4daea4cdfed0963851026d8",
+        "5c492f3045a5bd891fe4d96b3bc13734a5c093f12d62a475a85f2911c1a4e3f9",
         "5cddb908fc53f99905d962490974302a89a063273c49180c1150599b7c28d895",
         "5db5012864f846dc73022947a1357552cf4f60f8a2f8d3df86df52c0a7ab8797",
         "5e3e41ece7af3605dcb1a78d58fcd08e15eb3c10fa2129570242520bab2d932d",
@@ -26768,14 +26808,18 @@
         "6e054bb4138f7844a38c704d5f003d8109f6b107aaf0dcb6691bec19cf76ca50",
         "6f429c698f19c321481c1429c1c2ff2ddcf676a347b716e7cddbaa6504f6ea20",
         "72bee7e5354a298a8bb3ecb390132faf13883df7262b42ef5a2e5ca16a6192ab",
+        "72de2c0836f0e8429858f699e2706494f29fe835a504304dc69494f4b3325939",
         "76a158c81d82d2ddb87de0d7e13fac35a611376430251ea4006738eb25744f94",
         "7a2f33f552c88b33a7188a0f6cb4288b6291337cd90a127e0dd474bc28114c45",
         "7d7c0cd1fbf1e95df4820ddedb3d9cdaa45fd6ab135eb8a8b7a9cb3c15d9698f",
         "839e29be7534f69dea59c8dd38bc1b09c5a74323430f88cb9678b1e7b93cab5d",
+        "88f4b70fec006563d2c32a5da487f1f975ddc062ebd886e0f21f2124090b73b6",
         "8a00fd435d50a6edae5255ba3419c39a74f68219b0f2527687ab8321fe232a9f",
         "9448e69067e5b649982725eb8c1f474bb23b1b04e6e45164c7d60b1c3146bf13",
         "9b1dd554c3898c6aebc0a3d8807d456e49b4e3a9e02bb799e166dce1d90294cd",
         "9d275d377b46fadb827912601fdded1bdcc0683eeb0a99f77c61e354a1877cab",
+        "9d40521dbf37074f5eeff49bb6083e9d9691ce5cf01402a3ef94df62e9dc0e92",
+        "a2a86be49dd79c01be2d2eb4d3a7768972a0709266b73b7881592b651168b01e",
         "a435e6c8864b6c51ab1d8b00cf8e78a2955917988512404dd06a53b7de160899",
         "a50a5b93ee484dfc34d6aaa8ac714a837df3a4a98bda7a3973e3c6ebd75a5a1a",
         "a56fa8983e2c0f313283bd6c031c73ba43cf021d9f9d3e2bb2c0040cbe9bd395",
@@ -26790,6 +26834,7 @@
         "c4c43802618d83c3dcf012b60d0d63b1fc47496d46d94388c9ad7ad1dd7eb3d5",
         "c686258a31e3f9e4e7190436f5f739a92f8c393f2bbd0d79ba90763e6d092d34",
         "c733e8c5ebf59832b34c13c816103f1d803a04eef7e2ffbbb760c761cca54c69",
+        "cb3342a94ed16c16de3b349e072c46b2dd8477dbc2867e46f6aee8b276fbe5b3",
         "cdcc961e6bf6d899b43bd115e7cf0ea0722f47005adff72da58023ec7d5a9153",
         "cdf8111766bb147663331ebaaa48740b0cd3ade4cedc58e22dfcfa3a9904856f",
         "d3ea3109f8f43fd61e5c0a6da0ecac20012ec7b5e91ece5cf3df4d3fef1780d3",
@@ -26800,15 +26845,18 @@
         "dccce55a878cbf16d8e094d22f85968343ee2814fdfccdd2aa2138559e109c50",
         "dd760ddef40d047b7abfc94f2bc89893e1165cef31ad4bba4995f991fdcb2901",
         "de30776b47247858984f4f962236e0c7ddad0901acd403f01e25409ef02d74ad",
+        "deb9b8fa6b721120d6f4c528aee01c3df0651c8c289a8336a5bfc6c93b815ede",
         "df6a06954957d786d209bb1165ee7d95e21fcbb421d84b721c5a7a1694175883",
         "e4586e92e9625d9b2037d1816e26c6b9da5db91e9ae11eecb1744f831a0bb30a",
         "e64629b72877e98b4e347bcca03de5df1f5718f51009acc0469a59a9f36dd546",
         "e855f0cdc10a0fb0114037a119499e3b7ce43214f4020cbee1da980250c72dd6",
         "eb6788480ffd73250e381f394a1539f1274301cba4f970a1b759254c3213ae16",
         "ef938b26c1a3e1261a5a59f7e4a26dcc7559e4829d321ebaaaa9330ba2f8b6c5",
+        "f3a494ff60b802d3ca54a245bd7e8c2b189dd1f9360ea92620a40014bb3f8239",
         "f5975490966dd6e2437c253439963dce15ce277fec24cd90a23781f83a4a1c9e",
         "f5c81e312b36b0823425bb175892d3d5f7ddd4b9ff3bf2dfb149d7ad64c52ce3",
         "f68bfa419d450e727a14a8c59cba6af745268fa6ef8d3de5ef20eb99c822251f",
+        "f69398c80c3480454681ab44602829383e8bb8b7d709fa046f5325670a0f7750",
         "fa6677c0a0ce8612d6c796e60b8d5a42f9ea356f52c668b03a685f9c0df1b8fa",
         "fade29f07c7efa42a44a337a4e276db7ce3a287a456306b407b2db5b019d8474",
         "fc00ac5c7b8093707900485e6604ae004d83c4d9dba41a9228be4e51cb231a24",
@@ -27437,34 +27485,63 @@
         "status:preferred-bidder"
       ],
       "observed_url_hashes": [
+        "034a88d8d49b5105ca4a78d6f16a7b3e0850106a855ee40abbfe713eb58a1e9e",
         "04092e6af0f2e29ee8bb6f0f4d25a11255bc36361802783a4d8cc7058221d6cd",
         "04bc297e87143a07bd0a72ba19785ea0a5b11823a5dc2e7bf8748b1dada338f5",
+        "051b892c45cfd60c3d8f95330838185ed56f121c21116e31647425e2c8750dca",
+        "12a9fe20d6de8e821eee84238083bf9f130fc48f31ba40c1826b8f5993bf2e77",
+        "132fc68604f1a074084eb4f1947d135cea409b808b42632a0a52611a5e789da5",
         "19a8629764bcc4c7cbbeea9e2fa57e79a3dd4bd7e92077a71d18ef4604d1f584",
         "1bf397e1dcaada1869a7f5c08f41795d38941ea2b9441cfa3a187a1723c897e6",
+        "24032443383a164ea34942963d91c0ee7626eb7d1c72626a6efbdf683c77c783",
+        "36ee2ab7342943f6b06650c57e8c2f2c01888888d51e9afa2f678f9bf8763fde",
+        "38883f9509c5ca78e66e9da329594e90c0eed9518e0a87ec18a6b4afa18f2c5f",
         "391d8001f38458692c66b5d00f710c00e409cc899d0abcc179c07c2fb7ae64a2",
+        "4070e85fcdc99f1857e51032d4ffe776de50ac0ed21fa9993aa312e70b44f49d",
+        "4253f3ae9f85ae2b9bb5d183c29ded912765b190eed15e02c2e4f3895d7c826b",
         "4db727109a01e5e1e5f32872c7d9f00b637cd6931f825923282841dd338102e8",
         "51b1143613a2cac0165af44fb68f45c634e02efd77486b4540f244bf6d55206e",
         "532448da586bdea66c38efca6944cad7aa68a334f221d9f4317f17835c5db1b4",
+        "53ca35ef15280f34dd7a7e9a2b254933b351b9eb0b8d1a347112d5fa175b5b24",
+        "5fb7d9508db1d7a9c89e2ea2a5779778419bafdaf87d5b5a2f40400641434bb6",
+        "60b3d5cb44ce4af47baa2f34d6aa412482e4b8946a19d80f6f9cf9fbb216da10",
         "63dbfd6706b28d55c3cf073d2be0cac7c1cb1a35b70a6fdf88de7c7f8760741c",
         "67a03132c67a4ce227bf905c3c86d21fa9dacbb882e64cc23360decf19297590",
+        "6b22a6d90b4774cb61a28f2388ff33eea5b2c471c40913a37dc98bbbef0027b7",
         "6c86e4419ccfb84f902116c1c72b0fdd076ee558b36ef8cccab831a4dc484f97",
+        "71b12814c58d2c0b34bad14ed829dfab3dfbaa1eb1265e19f3f7f6bd9167a803",
+        "72e0a0948c20f7158d592dd953eb1fdfd4d0822cbe1d3a1cca0bd16dfcee7721",
         "7ab0a9375626d8197d7403c3325093a765719347eb2774b7c8d453f51cbcf9e9",
+        "7b9453df61139573a979fbea351c331e5cd670c1ad0d29f33d9ec0bafbbec21a",
         "80bf40ab423438013e389c65d9a0a291d287c032c3ca876d2cefb0c3637150d9",
+        "858a562dfe4a095a4eb7bd772c117f2934f1f894a331a1cf35305714bae0efe7",
         "8e4b5b07f9b20e5530103ef40c94682de477fd90ee9406ed638411c2dd9255f4",
         "9284b8d6d4ef82fdb576b1904f9480fb03f14b1a92a8618da209ae3201b69756",
         "9475640478bcbdb0b699ccd5e4a86c39d4ffaaba5f376a29d0d8c02d83ea13dc",
         "95b2d3013b6308a36ee6d76c7584cf44d273235a9457ded7ca2030d4e2c61670",
         "99f59061a0d5ce56b68bcbb047b047bb6eef1978b7bbe269db7c1d92eef19203",
+        "9cd9a6af496061c637fdf9ac15bb0b7c923e167691fe5fce9e90131164e484b7",
+        "9ce53c4124ade77e989bd740ce2f3ac26863726e2fac9bd60f43f5c4aa75de9d",
+        "9dc6453618075ba24d59d94ffb09948741a13bed8dc9a3d902aaa45b1ffe3b00",
         "a843e9e8a98d8474d037b230e74f81b9a058b70976feb5abab56e3446aafa36b",
+        "b1d54498203408b8064f8938026fb98ec90962f13231335a02fed8bba445692c",
+        "b70c9dc2cd553ff26b526e789af6614eb65975329b57b6d1abddbf28696aec80",
+        "b99148d9fa715ee1eb7c5c1779ba693508147c76d5482a6ba0539df522a12c4c",
         "ba2def22f5ff53e6a79333a6002aa5ba423cef9530fcc9316d96b7c3af7fa9f8",
         "bf920b2047eb95984f603054c2219b98c58285861725fa79ce6ef91024c0da11",
         "c215430888e4b294488f22c81e540f5817b2412efb1164eab34a85ffc8656a0e",
         "c24ccadcd772958a836d227b98df6d483a6a3b704f9322f74746ae8150092406",
         "c28aa208a708e2df112018b6f9892200e2508ac38f8119717428ea9a1c4f3e0d",
+        "c5cb936ce6d85ead84e7af75df9415930a4ecd733cec4a62ffd268ccbac3d228",
         "e198b3880b7be294be3c41d402d76549a8a9cfd969ef57506b47a4e159781fc1",
+        "e359990e10bc75a3356466c7ca43a773e4123bc1501c42626cac95e404131631",
         "e40ae99abee9737ea5fe3c04dcdb10bcb5bfdc25e2be2d003cef3cadbe006540",
+        "e4ba8ad261b7c580744a4303c74a36d776d3049e716d9a255636ddb050b0a494",
         "e5fdd3eb8ec075a0f7a81796cdd90fa4da0c9c00ad0b6f3a4c2edb15d6ae3e53",
+        "eaa03b7e66f1c552bdf3f1275c511aa169a5c5a7f543a387194c8a12261035ba",
+        "eb9d6e23918fd43fd716194a2cfc289bbcd75fb44246d3b6c3cddc8500bb3046",
         "ec595a32dfa7c9bc14a3412d2ac27d08348340c78483106c8c6e594f83665f9b",
+        "ee9760fde2121341e4e37010a5d34088469602d8fa37888e2113f236aa861248",
         "ef03bbf3cb58225857beb74f3fd8d1fff6fd33fed0ff6ffba94e5a375ffac9a3",
         "faa5a74d513841b1d1f227ad6b43e9e7f33b11640026532ca157088431656140",
         "fafbf63d8a59215d0baff6a3c1cc2334e37a16b821bf93e4b40c4b436721acc9"
@@ -27472,48 +27549,81 @@
       "observed_family_keys": [],
       "observed_facts": [
         "control:control_transfer",
-        "stage:ongoing"
+        "stage:ongoing",
+        "status:binding-bid",
+        "status:preferred-bidder"
       ],
       "observed_event_aliases": [],
       "facts_schema_version": 4,
       "first_seen": "2026-09-03T08:11:36.787596+09:00",
-      "last_seen": "2026-11-09T08:15:23.669596+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
       "last_sent": "2026-10-20T08:17:19.237455+09:00",
       "last_sent_status": "updated",
       "delivery_disposition": "delivered",
       "observed_fingerprints": [
+        "00d58785da355aba1a3a895d9f1afc2a92dcb8498ca2ff1496bb7473fc7b9d59",
         "03a7a331c5c7af83000188a13d01bdd13d07346855a34ef9976043ffa7a329d6",
         "0482675c21c7fd8474fde56984690a48269672a9a032e329260a8b569a12e273",
+        "052306f2318d64bdf3c82227b64d66cde1ab6ac8c2a5a08d98e58c67a1efdd37",
         "06b160700047555a44c01193a3b3255d0c45e8f82ec2c6a7b612c18e706be030",
+        "0766a30d3ad7a77c701106b01b9f06d05fc4759e51753b90142d6cab7c3250e5",
         "07992766e8b0629ec3ebfa881222a411b44d9c0ce684ac212415f2e0b8678a48",
+        "1fc19348124dfa3a268a3ea581a509fd47efb47a2786f5e305dd88d30ef49e3e",
         "22433ee26d173680f92f339c25027d43699e3692d2deceaf7e149a7a562bed0d",
         "23a6c711ac90467c0b8aeec4f539422dff05be27cd148b0ee6e17c7c39609154",
+        "25701ec52a5a7de28e7886a83ef9c526d29fa13fed8aa893ecd8c6555503d833",
         "2739afb87896818e6a606881abf58efeacea19f4d4e71817f5a9d05d72d076ba",
         "2e630932172dcfa5f19e7ab806aa0d04b22e673314a46a8d05e91323d7191de0",
+        "2ef8882ff9fc6bdaae5261c5b6e48689230cac5b555919dadd2f0845a6c60ba5",
+        "2f2b85d838a555878c2e45a9202203f4c8c0896c24e0c70eecb0e239dad7aaf1",
         "3044f0b4409f31a9da7aa7e084aad98cb08fa91e7619e88160dacf125edf06ba",
+        "34749cfa4820e5d6ed2facbb18564cd3c77cc9b652b919815aed2cd6a9a8052a",
         "3b1238f8e9104524a9635e9f20568ca2447204d32ea93fd4a0ce9050f77bc221",
         "3e9a333b6f5b34337327b7fc3ea69d5d017dc8a1dbd485b9b2ae88868eb5483b",
+        "3f8209e50eeede0c72dcfb7fb48ab307dc3765e8fcd36f7558e1ece92d621312",
+        "488d8a6538a70f83d58beb82b2c9fe957c897dfd79b5a922c0d4a626d0554aca",
+        "50d3ce0aed3edc047f02088b5d02d378571d04df825c8b2d40e0a0518d69cb70",
         "5e4bb5fad709da451e28e37555c76e6e7291f44f11d21a865b7492fff2df8d4b",
         "611da7c77b5918af846500cbe0c35e4e955c0cae39345128cc07040d8072ebdd",
         "6671138a82ef4497d7124cd64a2ece483ee40f9e917cc387eef9f8d1924468d5",
+        "76117a5ee555111a87f06227393b095c36297cf8be70e924a39cee229dd3b609",
         "76203db4a9c4091e0937debeb013d2bd91cf3eb41cfeedefcf35e38fea253425",
         "7a0149473816cbd5415ef4cefaa26f33e8f2eecbf257ac783e480a68fc5b7617",
         "7a43f88d54f2f2198595f889db27ea61b4552ddbe90d904f7d36544a0930f759",
+        "8008db6c138528c901f82850eec3e9d15fb1f026add02fe4a9c5c67c3b54fa6f",
         "85fbdca82670525cc0626cc193aefcfe7193d65fdf0f2a6e71fab1efea671aa2",
         "8e173bd3690fd997b962d5e5134c525f49bf608cfa8681d02042cb6adc12ce94",
         "8ec209595383fb56d0a1ed6bb62b93a16535fe32835a8f3fa50c09a3fa2b34a2",
         "95f022c47c3d6e06da06bd47cc0229f116862af7e239cd53e8d4fd7a08b9c1ff",
         "9be737965e3ac637665592d77207fee0077f157f5f19320db60e902e35b42dc7",
         "a052899e68cf65f6232d227e3ada487bb08345cba9ab6f38eab909c2b7200575",
+        "ab93cda312bcbd9d4b4cbe19b173c3c78e1f6118cfbe798d5f976e01661940ed",
+        "b168efceb313080eaafae500cfbdbfc6d7cf5893f6f78156595bb80f91f031c1",
+        "b42d093449b45c21f8e0c9ac5a7360f7178ecacc8ca03ffc08fa7a4c4d2e3a88",
+        "b977b6400225cfbab2d70608ad8a9da7b0a263f7f05f94ea47ca9e67cf753147",
+        "babadf73ea9d432319eb595e1653607d9f4e9b768d32a60e54c7094c8f5ddf7e",
+        "bb5b43a08e5ba1cee1e545fcbc9700505e79231bb42dd5865c8792a65fd27325",
         "bdbafc797c5698a11d4b053dd1061fd376dd178e5dabe609c8f74595caa5534c",
         "c1ef301e2d08fec678aaa8eab9a5d93f69b7e9ece5ab65cdeb6530ef88b76106",
+        "c213f642d02619b73cdeedde31fb1f5ab0af80dda87c569b28e30e972f940ef6",
+        "c6178c9212995fea15fd0e241caa5cd20911474dfb10807f91e0c6dfb36c5883",
         "c6fd6472c40a344467643566b908ee0ec7c68c6a625c9c7a7279f6c3d7b9757c",
         "d32f279968bbe564fd35fab9b1fc4daeb4fbdae5b08053e4eff716faca48f630",
+        "d3b8cc149631697b0acb3f8002041d0b82d06ee0e1ee3445b68d8f876f64b632",
         "de277c6170c45aaf108ffcedab3a6d9af57415f4c35bb4004ba96d22c0c2b5d1",
         "df44297f8eb9a866afe746b5566aec934e171d2eab1364fde650b0895f6c4ae9",
+        "e168f9b776a92be5abca73f040e325b22e1fca7dbb880470b7ed2bf55039eb7c",
+        "e1b8080ac7cbb3cccdaee36bfdbbcb5290b06c4eacc9b53514f75e28f3220d80",
+        "e2af08e6ef428533df617fe9dcb59f81a4808ac8186fdd991558750030c8780d",
         "e4b804a11bb75842dd1726c22acf0092ed3a8a6c5a5f1f818caf61937462efec",
+        "e69ca06f18a939cf1567c6887a6c31a28e012872a0cc40c74b78900c0532300c",
         "e8e4229c495ae1645bc5dd08cbeb0ddffc983cff51f24603171ac2ae6d266de4",
-        "eb7e3284d4907c94e9ffc69fbea0f235c7f0e3edde4e40c4df15eaaae3c1df9d"
+        "e9e0710e4721fffbd106fd288be84227594e0e9e7258ad79fca44bd54ad9785b",
+        "eb7e3284d4907c94e9ffc69fbea0f235c7f0e3edde4e40c4df15eaaae3c1df9d",
+        "ed7fd6f540216d735bb2caeac033ad86376ba72cf174981513f758e0bcf48ffc",
+        "f2bcb89cd606c047ef7173ec42542dd235fa30a360b25df5fcc535844d30b56c",
+        "f556b38d2648ea833d1589de6812378a19459f28961ed2ae45ca60494a4f61ab",
+        "fbebbb1ee574ed1e9241cec4c64615ec95d65168174f8d2fa9655e720f9fb327"
       ]
     },
     "event:ownership-transfer:법원": {
@@ -48805,23 +48915,25 @@
       "facts": [
         "status:observed"
       ],
+      "observed_url_hashes": [
+        "5a180e0c02cd1d912b938dcb604e67bd0d9af3d4dac2f515f77aeb9539475d8f",
+        "bcd543c8719dfcec131a81aff72b26936bc7a82aca3a347ac6d8aee8e9705905"
+      ],
+      "observed_family_keys": [],
       "observed_facts": [
         "stage:ongoing"
       ],
+      "observed_event_aliases": [],
       "facts_schema_version": 4,
       "first_seen": "2026-10-19T08:18:34.632197+09:00",
-      "last_seen": "2026-10-19T08:18:34.632197+09:00",
-      "observed_url_hashes": [
-        "5a180e0c02cd1d912b938dcb604e67bd0d9af3d4dac2f515f77aeb9539475d8f"
-      ],
-      "observed_family_keys": [],
-      "observed_event_aliases": [],
-      "observed_fingerprints": [
-        "92f38f86c124ccb49f62ad29cb56832e33daf3ad16b0a3ce974aa3f4356d84cd"
-      ],
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
       "last_sent": "2026-10-19T08:18:34.632197+09:00",
       "last_sent_status": "new",
-      "delivery_disposition": "delivered"
+      "delivery_disposition": "delivered",
+      "observed_fingerprints": [
+        "92f38f86c124ccb49f62ad29cb56832e33daf3ad16b0a3ce974aa3f4356d84cd",
+        "be8906a5d71157e18b3e79d4bbaa009c5e24d7ed767e0c245c09bdc7f4b67746"
+      ]
     },
     "event:ownership-transfer:한국파크골프": {
       "facts": [
@@ -59325,25 +59437,25 @@
     },
     "event:ownership-transfer:디앤티홀딩컴퍼니": {
       "facts": [],
+      "observed_url_hashes": [
+        "1dbdbfd8372c0be512732319a2127985d6047fddbe5908cfecd9e225f655bc76"
+      ],
+      "observed_family_keys": [],
       "observed_facts": [
         "control:control_transfer",
         "price:399억원",
         "stage:confirmed"
       ],
+      "observed_event_aliases": [],
       "facts_schema_version": 4,
       "first_seen": "2026-11-09T08:15:23.669596+09:00",
-      "last_seen": "2026-11-09T08:15:23.669596+09:00",
-      "observed_url_hashes": [
-        "1dbdbfd8372c0be512732319a2127985d6047fddbe5908cfecd9e225f655bc76"
-      ],
-      "observed_family_keys": [],
-      "observed_event_aliases": [],
-      "observed_fingerprints": [
-        "5221d963c8263682f7a56b8c932cd9a4346ee43e3a309f85cafda6062df5124e"
-      ],
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
       "last_sent": "2026-11-09T08:15:23.669596+09:00",
       "last_sent_status": "new",
-      "delivery_disposition": "delivered"
+      "delivery_disposition": "delivered",
+      "observed_fingerprints": [
+        "5221d963c8263682f7a56b8c932cd9a4346ee43e3a309f85cafda6062df5124e"
+      ]
     },
     "event:deal:sk바이오팜|오파칼림|acquisition": {
       "facts": [],
@@ -59734,24 +59846,24 @@
       "facts": [
         "status:observed"
       ],
-      "observed_facts": [
-        "status:observed"
-      ],
-      "facts_schema_version": 4,
-      "first_seen": "2026-11-09T08:15:23.669596+09:00",
-      "last_seen": "2026-11-09T08:15:23.669596+09:00",
       "observed_url_hashes": [
         "01fc07d60898ab26b872ad5d46e76cb29db8f277236698ecfe43c40fce237c8f"
       ],
       "observed_family_keys": [],
+      "observed_facts": [
+        "status:observed"
+      ],
       "observed_event_aliases": [],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-09T08:15:23.669596+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent": "2026-11-09T08:15:23.669596+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered",
       "observed_fingerprints": [
         "1a56d91eeffc1a8da872f832d4c389cfa9cbf49035ec2f44e3a1d5707eb4a06d",
         "a5cbc4f893385b9307b35f3a00832e06722a0743d13e32330274e51993f8f1f5"
-      ],
-      "last_sent": "2026-11-09T08:15:23.669596+09:00",
-      "last_sent_status": "new",
-      "delivery_disposition": "delivered"
+      ]
     },
     "event:governance-analysis:신세계:2026-11-06": {
       "facts": [
@@ -59982,6 +60094,611 @@
         "e2a33ec61c70a196dac5f1e87cfd0d8ca3ea554738592baaee1c2128839743f7"
       ],
       "last_sent": "2026-11-09T08:15:23.669596+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:deal:웰컴금융|인바이츠벤처스|failed-deal": {
+      "facts": [
+        "status:failed"
+      ],
+      "observed_facts": [
+        "status:failed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "d8830ab8c83be5fc80e8470818b5ad69da61b4f50f220a995292ce2a8626cada"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "d86ed36cb4c18de71ddbe6416868b29459e334213c62be6831da407e1f7833fa"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:deal:씨플랫폼|투케이엠시스템즈|merger": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "stage:confirmed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "a3d1ac098a792c3a887b0c955d2ea338ec75de809aa3b92d1a66cb217b2ec6cd"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "d2ec854751e54967a0f5e7ce5b9768065ab56114651d9f0c4f001a15bcb659ac"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:funding:하이템포왈츠:round:pre-a": {
+      "facts": [
+        "amount:krw:12억",
+        "round:pre-a"
+      ],
+      "observed_facts": [
+        "amount:krw:12억",
+        "round:pre-a"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "55d45e3c5ee7b4698756d5e79a5d3d13c5604d364c1f3a0f1f69a7648db3f9ac",
+        "7a16301f09d87b7d181607c1111a5d5cf3b1a55a5f2b29e9bbbca2d16d976984"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "399f7bcb31fa0e1c90e42a8d4952d1049aca713ef4d29992b362018340fa13e0",
+        "9dbd78cd7513b2152ed4a1762a83060b054d6035f6f0defb50ca14b94d585ce3",
+        "de396e6b8c9ebead600f6555df3e8f46d96db698ef164ac8c3ed884561677c6e"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:article:6cf32f128fcb9576ddf07ea9": {
+      "facts": [],
+      "observed_facts": [
+        "price:1.3조원"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "f7725d836d480cd64930a5dcfb1451001e609a3fa9fb1cd2c37c82ce98098582"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "ced6280f2221fca17ca9cfcd2a342aee9d0a9c084a1d60c78488e7e8c0c77f9c",
+        "ff65d8aeb89c9d1a84698a12d4ce0ef9fafa843e473de4d730f80eeb963ee686"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:funding:리젠이노팜:round:series-a": {
+      "facts": [
+        "round:series-a"
+      ],
+      "observed_facts": [
+        "amount:krw:50억",
+        "round:series-a"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "69d3492e91d25824d07caeb584cbb6f2457afdca1faf990e8771d75db9c928c9"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "fb0f477d0adff7320c7d4ffc65497cc1437c720b16a6aeb0e674a2eddda680a2"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:funding:위튼컴퍼니:round:seed": {
+      "facts": [
+        "round:seed"
+      ],
+      "observed_facts": [
+        "round:seed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "ac37b6a9af5de8d7db40efa6e8fd660446556efd4396db743f141005cc2b6438"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "4503d9eebd702066977fb268682de8a5e0725cd73c689ecd9cd976193828952a"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:funding:제엠제코:amount:krw:150억": {
+      "facts": [
+        "amount:krw:150억"
+      ],
+      "observed_facts": [
+        "amount:krw:150억"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "8002aa4046219a83992f71d8554a91a6f59df3bd5e7fb5377caf5a20bd130523"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "125ed23b68f19b80c21c1467d1fe72f37289da434efa4cea83578a336098a971"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:funding:애드오아시스:round:pre-a": {
+      "facts": [
+        "party:jsg인베스트먼트",
+        "party:선보엔젤파트너스",
+        "round:pre-a",
+        "status:observed"
+      ],
+      "observed_facts": [
+        "amount:krw:40억",
+        "round:pre-a"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "358a3eafe0281edd8f7b2a29c43e08315cd1bd6e1f029987a187b201cdf6b7dd"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "39e920b30c606d6fc6eb6600084a7b685c3bb36dd260251861b2eb4c83c3f1fe"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:article:b4abd3abd5c34be0e451035e": {
+      "facts": [
+        "status:ipo-applied"
+      ],
+      "observed_facts": [
+        "status:ipo-applied"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "9e65e259f903da85b6ca559e5ee864cb2b25cb9dde8972909210d7ec7ddddb71"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "20c0eef2645ea8644b998216f5b05426501d5a3692836db8c87904b00496f63e",
+        "4ab49261c470712ad8252a6193c1fd30fa641dce0c6ba27d8322bf05f64e8ed0"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:deal:구글|데이터센터|acquisition": {
+      "facts": [
+        "price:170억달러"
+      ],
+      "observed_facts": [
+        "price:170억달러",
+        "stage:confirmed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "e085041e668058630bdd6006fcfbc6f1defcccd5c7eb75dd2f74ff5f11c8c5ea"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "3de68943838ccfed93da47cc3cfbca38a0f5d127ca3de72ecc0e14d8b007f16c"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:deal:jsr|미쓰이화학|acquisition": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "stage:confirmed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "87bb4ea364f84be7f11572a8de67b083cbafa8c3235860e846078912a06b8592"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "85aeae6aa6b518a82fbfbc4d2befec95d9a6adbbf06814140783e49597418664"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:deal:낙찰자|서현진|acquisition": {
+      "facts": [],
+      "observed_facts": [
+        "price:26억원",
+        "stage:confirmed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "cad7f31f6b4086c8816bd5e59e06b9314d75422e9ce565d090ea80231c378b03"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "5ad064d69cfc715497569fc68d3e1b5080194e526257d795a1f54bc8b357aa59"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:한화세미텍": {
+      "facts": [
+        "stage:ongoing",
+        "status:denied"
+      ],
+      "observed_facts": [
+        "stage:ongoing",
+        "status:denied"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "ef74a6511adde0e93c108d523f561cad68333223dac23a3d3fda2ee549c0c1bf"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "dd3ed4a36008a778f9d7b0bb8647a7856899d8a783179f19a4dd170b9985156c"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:광교청사": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "0b20e3052ebce568bf224e9de1fb805b9feefe4d441cfcae0302d3d4769307bd",
+        "863241d151086a6e290e8dacfeea61a30630190d4a0ab5394152523440bca04b"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "546ff28ec7c1e7a919579da2e4a4cc6ceebacb79c266c1efded0845818ffef16",
+        "d2aa389eaf1676377e5c97d37224443551a1048446c92087290c6adea00aa2be"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:파이낸셜뉴스": {
+      "facts": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "observed_facts": [
+        "control:control_transfer",
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "57348696462a241538177da62522239a4c12bb647882c76e383c79f5adbd0fba"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "cd7ffc510adfbebe25a8ef090614b90d1c63c6f7a0783752953e3044e3241637"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:엘리시아": {
+      "facts": [
+        "party:고도파트너스"
+      ],
+      "observed_facts": [
+        "party:고도파트너스",
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "75093871fef454ba6451fcd4973748b2359960cf0bd2dcf5ab4ae420a5c7f770",
+        "bb6bc73462be0ac9ee8b55b22feff67ea5f25922e7fedf7c6d0463aae0857648",
+        "c187eccc99e485b996fde5d817d3690697352634b5c2dc8153d0d2ef488bdfb5"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "12758d33ca1a3040f4abef6ac398614ace5ab6985daf9e5f5a908c375f2db0b8",
+        "73382ab2442cd6f2e5023453c5779f20c480e00a1a60f9cab214b1863e89cf03",
+        "7a300f678b88b9bd5b58c95ed436c79c540d5e86f92fb73ad3bed56312779d4e"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:리버원": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "7a0a5a2c3a29ff814f40599349493387e6c5f679264642dfed398224833047b8"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "76b9d842da02958289b6527862fb547627a652cc8364a7f24eea06b1ad51cdd8"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:funding:엔비디아:round:series-c": {
+      "facts": [
+        "round:series-c"
+      ],
+      "observed_facts": [
+        "round:series-c"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "395ba4a6708e054c4138e910fe00cd794b7f5c6d57c8ac980928ae5f6cc85ea7"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "1c0a24fdd659cfe9ba9bfd0c699c70dc8b5831f7059429a1f840563ba8ce0e0f"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:funding:업스테이지": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "status:observed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "dc2a4023cc2045e86aab18428aad92d77014b48de1e8d2e9348d0dd177dbfebc"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "a7e82e3501f4094a196213f332fcfbba6811876f89795f9dc6c0653281ad24f2"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:공정하게": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "15edc4715cff09446e5edb3441ea7cc350dbd72f717840cf813d8405872c0d18",
+        "802e6639ab2570c361e94faf7ed27037c2fd40f527b85c80c0d547394ad0e138"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "c6c4f4ee05a0817b5378b00109175258681b529259fc8f083f1f8f381bcaed62",
+        "ef24ba3b5a776b4e04fce241e31e7765b52c0bb28b9b2efbe95315f3f458e25c"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:공개": {
+      "facts": [
+        "party:태광",
+        "status:observed"
+      ],
+      "observed_facts": [
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "38e75988c5a3071b54bd09c95e38d99c3bd1968174e9fc53acbdf0d7266d5a22",
+        "c10de836b5f067f61c776850751d2f33a7302591b6b3b20dbff3511fdc9ed195"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "4bf2de777235e24ac701fe67aa5e3d4ef91f7d8eedad0e2960877e83a41e4b1d",
+        "97881faf5f908ee592009ada3c72b9edfeecc98c52b8366192157ee6524530a5"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:유치로": {
+      "facts": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "observed_facts": [
+        "control:control_transfer",
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "7d482b74649c626bd3b2e1f0682fd3074f1f54c0fb8b61553f2c58c7dc47eff6"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "07d6b0d2594eadefe3bac8ee01d159cc3d5f7dfb764e96a915a7d345add55f6b",
+        "b4989c98820c5acbe2fbfe1cb08e3bf59ead0b87b1f890e29daa069a3ce19684"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:항공업계": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "7f7f99cf37d72ba88c15478d863c13007085a376205ed13bcd2a8bc01c4319ee"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "68d3f5e3a44b7d5a403368f7efbdcfe4be0d762f0a79c5b7f606165be57e68ca",
+        "8c362c2ce2d7b195b84d0f71eadea8801738b5cbc2a9ced552012a4e930429e9"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:deal:레시피그룹|머슬암드|merger": {
+      "facts": [
+        "filing:merger-decision",
+        "party:레시피그룹",
+        "party:머슬암드"
+      ],
+      "observed_facts": [
+        "deal-field:effective-date:93ccb6595ee6df3e3429",
+        "deal-field:merger-ratio:6efd6a27d96866ed1bab",
+        "deal-field:ownership-relationship:e57f2b26d562aec6d0e3",
+        "deal-field:target:ad4c62a1783a74826ccf",
+        "filing:merger-decision",
+        "party:레시피그룹",
+        "party:머슬암드",
+        "stage:confirmed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "10662276d040e08531e45b8fc3eacefe9bdf331bded0c5cff30fadc99747a30a"
+      ],
+      "observed_family_keys": [
+        "dart:deal:01816161:회사합병결정:40ff2dd5fcea5086",
+        "dart:family:01816161:회사합병결정",
+        "dart:receipt:01816161:20261109000190"
+      ],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "69633b09f179a5ea7d2cb73966c2ff6df102a60e8223b5d6dc7e69a42a7278a0"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:article:21d14281e50fe03f7fb8c1c2": {
+      "facts": [
+        "filing:share-acquisition",
+        "party:스피어"
+      ],
+      "observed_facts": [
+        "deal-field:closing-date:dd627efcb5b4f7a56b1d",
+        "deal-field:holding-ratio:d77ccb69e3f915ed75b4",
+        "deal-field:share-count:6a42947db232f778ff3e",
+        "deal-field:transaction-amount:0eb75faef90e93daf5ec",
+        "deal-field:transaction-value:0eb75faef90e93daf5ec",
+        "filing:share-acquisition",
+        "party:스피어",
+        "stage:confirmed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "7c7533caca71391652082e656f3800168f77c15671c7d4e55a3b8fc4cbb92ea4"
+      ],
+      "observed_family_keys": [
+        "dart:deal:01336762:타법인주식및출자증권취득결정:f78bf30204b9f275",
+        "dart:family:01336762:타법인주식및출자증권취득결정",
+        "dart:receipt:01336762:20261109900498"
+      ],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "129185ea5057324761472d3a4bb211ec6384b308e4f89c401618ca9bcf1c2829"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
       "last_sent_status": "new",
       "delivery_disposition": "delivered"
     }

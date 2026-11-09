@@ -1,0 +1,170 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-11-10:42718239894",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-11-10",
+  "generated_at": "2026-11-09T23:14:35.981806+00:00",
+  "sent_at": "2026-11-09T23:15:21+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "42718239894",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "c2730ac2e8ed5981b43b9c28bb5b0955240ab628",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/42718239894"
+  },
+  "artifact": {
+    "name": "ma-briefing-42718239894",
+    "telegram_path": "2026-11-10/telegram.txt",
+    "briefing_json_path": "2026-11-10/briefing.json"
+  },
+  "source_message": {
+    "sha256": "347082a283a24075d2aedb21e64700888bc40cf6e324f80a285e3eeae1944e42",
+    "utf8_bytes": 5695,
+    "visible_utf16_length": 1478
+  },
+  "briefing": {
+    "card_count": 26,
+    "event_ids": [
+      "event:deal:대선조선|동일스틸럭스|acquisition",
+      "event:ownership-transfer:한화세미텍",
+      "event:ownership-transfer:공정하게",
+      "event:ownership-transfer:공개",
+      "event:ownership-transfer:유치로",
+      "event:deal:씨플랫폼|투케이엠시스템즈|merger",
+      "event:deal:구글|데이터센터|acquisition",
+      "event:deal:jsr|미쓰이화학|acquisition",
+      "event:deal:낙찰자|서현진|acquisition",
+      "event:ownership-transfer:엘리시아",
+      "event:ownership-transfer:리버원",
+      "event:ownership-transfer:항공업계",
+      "event:ownership-transfer:광교청사",
+      "event:ownership-transfer:파이낸셜뉴스",
+      "event:deal:웰컴금융|인바이츠벤처스|failed-deal",
+      "event:deal:레시피그룹|머슬암드|merger",
+      "event:article:21d14281e50fe03f7fb8c1c2",
+      "event:article:6cf32f128fcb9576ddf07ea9",
+      "event:funding:하이템포왈츠:round:pre-a",
+      "event:funding:리젠이노팜:round:series-a",
+      "event:funding:위튼컴퍼니:round:seed",
+      "event:funding:제엠제코:amount:krw:150억",
+      "event:funding:애드오아시스:round:pre-a",
+      "event:article:b4abd3abd5c34be0e451035e",
+      "event:funding:엔비디아:round:series-c",
+      "event:funding:업스테이지"
+    ],
+    "delivered_event_facts": {
+      "event:deal:대선조선|동일스틸럭스|acquisition": [
+        "filing:share-disposal",
+        "price:67.7141억원",
+        "stage:confirmed",
+        "status:completed",
+        "status:observed"
+      ],
+      "event:ownership-transfer:한화세미텍": [
+        "stage:ongoing",
+        "status:denied"
+      ],
+      "event:ownership-transfer:공정하게": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:공개": [
+        "party:태광",
+        "status:observed"
+      ],
+      "event:ownership-transfer:유치로": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:deal:씨플랫폼|투케이엠시스템즈|merger": [
+        "status:observed"
+      ],
+      "event:deal:구글|데이터센터|acquisition": [
+        "price:170억달러"
+      ],
+      "event:deal:jsr|미쓰이화학|acquisition": [
+        "status:observed"
+      ],
+      "event:deal:낙찰자|서현진|acquisition": [],
+      "event:ownership-transfer:엘리시아": [
+        "party:고도파트너스"
+      ],
+      "event:ownership-transfer:리버원": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:항공업계": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:광교청사": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:파이낸셜뉴스": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:deal:웰컴금융|인바이츠벤처스|failed-deal": [
+        "status:failed"
+      ],
+      "event:deal:레시피그룹|머슬암드|merger": [
+        "filing:merger-decision",
+        "party:레시피그룹",
+        "party:머슬암드"
+      ],
+      "event:article:21d14281e50fe03f7fb8c1c2": [
+        "filing:share-acquisition",
+        "party:스피어"
+      ],
+      "event:article:6cf32f128fcb9576ddf07ea9": [],
+      "event:funding:하이템포왈츠:round:pre-a": [
+        "amount:krw:12억",
+        "round:pre-a"
+      ],
+      "event:funding:리젠이노팜:round:series-a": [
+        "round:series-a"
+      ],
+      "event:funding:위튼컴퍼니:round:seed": [
+        "round:seed"
+      ],
+      "event:funding:제엠제코:amount:krw:150억": [
+        "amount:krw:150억"
+      ],
+      "event:funding:애드오아시스:round:pre-a": [
+        "party:jsg인베스트먼트",
+        "party:선보엔젤파트너스",
+        "round:pre-a",
+        "status:observed"
+      ],
+      "event:article:b4abd3abd5c34be0e451035e": [
+        "status:ipo-applied"
+      ],
+      "event:funding:엔비디아:round:series-c": [
+        "round:series-c"
+      ],
+      "event:funding:업스테이지": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 202,
+        "telegram_sent_at": "2026-11-09T23:15:21+00:00",
+        "sha256": "347082a283a24075d2aedb21e64700888bc40cf6e324f80a285e3eeae1944e42",
+        "utf8_bytes": 5695,
+        "visible_utf16_length": 1478,
+        "text": "M&amp;A 브리핑 · 2026.11.10 08:11 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>동일스틸럭스, 대선조선 지분 67억7141만원에 매각 완료</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=402580\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109900702\">공시: 타법인 주식 처분</a>\n\n2. <b>한화세미텍, 신임 대표에 37세 김진우 총괄…매각설엔 \"사실무근\"</b>\n<a href=\"https://news.mtn.co.kr/article/2026110917352636132\">원문 열기 ↗</a>\n\n3. <b>JTBC, 내년 1월 새 주인 찾는다 \"공정하게 매각 진행할 것\"</b>\n<a href=\"https://economist.co.kr/article/view/ecn202611090003\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://isplus.com/article/view/isp202611090029\">추가 보도</a>\n\n4. <b>JTBC 결국 새 주인 찾는다…오늘부터 공개 매각, 내년 1월 윤곽</b>\n- 관련 회사: 태광\n<a href=\"https://www.mk.co.kr/article/12202012\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.newsverse.kr/news/articleView.html?idxno=11876\">추가 보도</a>\n\n5. <b>JTBC 신규 자본 유치로 경영권 매각 본격화 : 내년 1월이면 새 주인 윤곽 드러난다</b>\n<a href=\"https://www.huffingtonpost.kr/article/261896\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>씨플랫폼, 투케이엠시스템즈 흡수합병 결정</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=402605\">원문 열기 ↗</a>\n\n2. <b>구글, 사업 차질 빚은 크루소 AI 데이터센터 인수…170억달러 투자</b>\n<a href=\"https://www.aitimes.com/news/articleView.html?idxno=217148\">원문 열기 ↗</a>\n\n3. <b>미쓰이화학, JSR 인수…반도체소재 공룡 탄생</b>\n<a href=\"https://www.hankyung.com/article/2026110957861\">원문 열기 ↗</a>\n\n4. <b>'26억 전세금 못 받은' 서현진, 대부분 돌려받나…잔액도 낙찰자 인수</b>\n<a href=\"https://www.mt.co.kr/estate/2026/11/09/2026110917255884566\">원문 열기 ↗</a>\n\n5. <b>고도파트너스, 'K-베이비' 유아용품기업 엘리시아 인수 추진</b>\n<a href=\"https://www.hankyung.com/article/202611094634r\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.sedaily.com/article/20112201?ref=naver\">추가 보도</a>\n\n6. <b>세큐리타이즈($SECZ) 시간외 10% 올라…리버원 인수 추진</b>\n<a href=\"https://www.tokenpost.kr/news/breaking/435457\">원문 열기 ↗</a>\n\n7. <b>포화된 하늘길에 새판짜기…항공업계, 통합·인수전 속도 [하늘길 새판짜기]</b>\n<a href=\"https://www.etoday.co.kr/news/view/2645759\">원문 열기 ↗</a>\n\n8. <b>'광교청사 매각 검토' 추미애…\"재선 걸고 완공까지 책임질까\"</b>\n<a href=\"https://news.tf.co.kr/read/national/2386350.htm\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.kgnews.co.kr/news/article.html?no=918797\">추가 보도</a>\n\n9. <b>파이낸셜뉴스 경영권 매각 검토하나?… 잠재 원매자 물밑 접촉</b>\n<a href=\"https://biz.chosun.com/stock/market_trend/2026/11/10/F25ZP6QSHBCQZF5R4JV5XYPFRQ/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n\n10. <b>웰컴금융, 신기사 인바이츠벤처스 인수 '불발' [fn마켓워치]</b>\n<a href=\"https://www.fnnews.com/news/202611090909063256\">원문 열기 ↗</a>\n\n<b>[지분투자]</b>\n1. <b>젠슨 황 스캔들 하루 전 네이버 1.3조 지분 투자 마무리…'AI 팩토리' 동맹 괜찮나</b>\n<a href=\"https://www.newsis.com/view/NISX20261109_0003860688\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>하이템포왈츠, 12억원 투자 유치…모토몬트 해외 유통망 확대</b>\n- 프리 A\n<a href=\"https://www.m-i.kr/news/articleView.html?idxno=2016332\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.econovill.com/news/articleView.html?idxno=756529\">추가 보도</a>\n\n2. <b>리젠이노팜, 시리즈A 유치…에임드바이오 2대주주 등극</b>\n<a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202611090938371440103082\">원문 열기 ↗</a>\n\n3. <b>성분·함량 개인화한 스킨케어…위튼컴퍼니 시드투자 유치</b>\n<a href=\"https://www.mt.co.kr/future/2026/11/09/2026110910561862343\">원문 열기 ↗</a>\n\n4. <b>제엠제코 150억 투자유치, IMM인베·삼성증권 등 참여</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202611090806042980103752\">원문 열기 ↗</a>\n\n5. <b>애드오아시스, 교보증권 투자 유치… 광고 사업 협력 강화</b>\n- 프리 A | 관련 회사: 선보엔젤파트너스, JSG인베스트먼트\n<a href=\"https://www.sedaily.com/article/20111774?ref=naver\">원문 열기 ↗</a>\n\n6. <b>신규 상장 예비심사 신청 화제: 그레이스·패스트파이브·카카오페이증권 주목</b>\n<a href=\"https://www.gokorea.kr/news/articleView.html?idxno=884828\">원문 열기 ↗</a>\n\n7. <b>업스테이지 \"엔비디아 투자 유치 예정\"…시리즈C 2차 진행</b>\n<a href=\"https://www.newsis.com/view/NISX20261109_0003861016\">원문 열기 ↗</a>\n\n8. <b>업스테이지, 엔비디아 투자 유치 추진 … 글로벌 빅테크 주주 확보 눈앞</b>\n<a href=\"http://www.worktoday.co.kr/news/articleView.html?idxno=91728\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>레시피그룹 - 회사합병결정</b>\n- 관련 회사: 머슬암드\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109000190\">원문 열기 ↗</a>\n\n2. <b>스피어 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109900498\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "collection_cutoff_at": "2026-11-09T23:11:59.417036+00:00",
+  "destination": "@mna_news_daily"
+}
