@@ -1,0 +1,190 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-11-11:42921088613",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-11-11",
+  "generated_at": "2026-11-10T23:16:35.004945+00:00",
+  "sent_at": "2026-11-10T23:18:47+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "42921088613",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "98b5a7a61b134447d434e705c5f22baf0a36224b",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/42921088613"
+  },
+  "artifact": {
+    "name": "ma-briefing-42921088613",
+    "telegram_path": "2026-11-11/telegram.txt",
+    "briefing_json_path": "2026-11-11/briefing.json"
+  },
+  "source_message": {
+    "sha256": "4ac30aa670195471f43c47f0f446dc5c297bf9215809ad86b4aa8be94e61a609",
+    "utf8_bytes": 6426,
+    "visible_utf16_length": 1545
+  },
+  "briefing": {
+    "card_count": 29,
+    "event_ids": [
+      "event:ownership-transfer:씨씨에스",
+      "event:ownership-transfer:jtbc도",
+      "event:article:7965adf0f050bdd958673fc8",
+      "event:ownership-transfer:메탈링크",
+      "event:ownership-transfer:현대lng해운",
+      "event:ownership-transfer:위기",
+      "event:article:6a1730c9d2fa88cc05e7d838",
+      "event:alias:네이버두나무|regulatory",
+      "event:alias:한화오스탈usa|acquisition",
+      "event:deal:캐노피우스|한국투자공사|strategic-stake",
+      "event:ownership-transfer:더블다운인터액티브",
+      "event:ownership-transfer:경기도청",
+      "event:ownership-transfer:kic",
+      "event:deal:ptecoprobnsiinvestment|에코프로비엠|acquisition",
+      "event:deal:디아이개발|디아이건설|merger",
+      "event:deal:디아이건설|엘리움건설|merger",
+      "event:deal:디아이건설|엘리움주택개발|merger",
+      "event:article:2f28d6b07e87687086fbac86",
+      "event:deal:삼성화재해상보험|포튜나탑코유한회사fortunatopco|acquisition",
+      "event:article:cd5eb54425d6ed63b09f77d3",
+      "event:article:b2aff735c05389da4d96f1c0",
+      "event:funding:시흥산업진흥원",
+      "event:funding:모토몬트:round:pre-a",
+      "event:article:959233aaea279d7933e31c76",
+      "event:article:398239b8546ac4df681a2e0a",
+      "event:article:9cb6b85717a9afee2c9a177c",
+      "event:ownership-transfer:아리바이오랩",
+      "event:governance-analysis:영풍:2026-11-10",
+      "event:policy:kftc:2026:merger-remedy-supervision"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:씨씨에스": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:jtbc도": [
+        "stage:confirmed",
+        "status:contract",
+        "status:sale-notice-published"
+      ],
+      "event:article:7965adf0f050bdd958673fc8": [
+        "filing:deal-completion",
+        "stage:confirmed",
+        "status:completed",
+        "status:observed"
+      ],
+      "event:ownership-transfer:메탈링크": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:ownership-transfer:현대lng해운": [
+        "status:regulatory-approved"
+      ],
+      "event:ownership-transfer:위기": [
+        "status:observed"
+      ],
+      "event:article:6a1730c9d2fa88cc05e7d838": [
+        "status:observed"
+      ],
+      "event:alias:네이버두나무|regulatory": [
+        "status:observed",
+        "status:regulatory-review"
+      ],
+      "event:alias:한화오스탈usa|acquisition": [
+        "status:due-diligence-completed"
+      ],
+      "event:deal:캐노피우스|한국투자공사|strategic-stake": [
+        "price:3억달러"
+      ],
+      "event:ownership-transfer:더블다운인터액티브": [
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:경기도청": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:kic": [
+        "status:observed"
+      ],
+      "event:deal:ptecoprobnsiinvestment|에코프로비엠|acquisition": [
+        "filing:share-acquisition",
+        "party:에코프로비엠"
+      ],
+      "event:deal:디아이개발|디아이건설|merger": [
+        "filing:merger-decision",
+        "party:디아이개발",
+        "party:디아이건설"
+      ],
+      "event:deal:디아이건설|엘리움건설|merger": [
+        "filing:merger-decision",
+        "party:디아이건설",
+        "party:엘리움건설"
+      ],
+      "event:deal:디아이건설|엘리움주택개발|merger": [
+        "filing:merger-decision",
+        "party:디아이건설",
+        "party:엘리움주택개발"
+      ],
+      "event:article:2f28d6b07e87687086fbac86": [
+        "control:business_transfer",
+        "party:금오도해상풍력",
+        "status:observed"
+      ],
+      "event:deal:삼성화재해상보험|포튜나탑코유한회사fortunatopco|acquisition": [
+        "filing:share-acquisition",
+        "party:삼성화재해상보험"
+      ],
+      "event:article:cd5eb54425d6ed63b09f77d3": [
+        "status:observed"
+      ],
+      "event:article:b2aff735c05389da4d96f1c0": [
+        "status:observed"
+      ],
+      "event:funding:시흥산업진흥원": [
+        "status:observed"
+      ],
+      "event:funding:모토몬트:round:pre-a": [
+        "amount:krw:12억",
+        "round:pre-a"
+      ],
+      "event:article:959233aaea279d7933e31c76": [
+        "price:27.5억원"
+      ],
+      "event:article:398239b8546ac4df681a2e0a": [
+        "status:observed"
+      ],
+      "event:article:9cb6b85717a9afee2c9a177c": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:아리바이오랩": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:governance-analysis:영풍:2026-11-10": [
+        "status:observed"
+      ],
+      "event:policy:kftc:2026:merger-remedy-supervision": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 203,
+        "telegram_sent_at": "2026-11-10T23:18:47+00:00",
+        "sha256": "4ac30aa670195471f43c47f0f446dc5c297bf9215809ad86b4aa8be94e61a609",
+        "utf8_bytes": 6426,
+        "visible_utf16_length": 1545,
+        "text": "M&amp;A 브리핑 · 2026.11.11 08:12 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>씨씨에스, 상장 유지 기로에서 매각 재추진… 구주 팔고 증자는 조건부</b>\n<a href=\"https://biz.chosun.com/stock/market_trend/2026/11/10/R3BHVQYUYJDVTI2CHXLJJJKWF4/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n\n2. <b>중앙, 다우·CJ 컨소와 신주인수계약 체결… JTBC도 매각공고 게시</b>\n<a href=\"http://www.journalist.or.kr/news/article.html?no=62048\">원문 열기 ↗</a>\n\n3. <b>금호석유화학, 특수가스 자회사 흡수합병 마무리</b>\n- 거래 종결\n<a href=\"http://www.inews24.com/view/2024610\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000132\">공시: 합병 종료보고</a>\n\n4. <b>세븐브릿지PE, 전선업체 '메탈링크' 경영권 매각 시동</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202611100921394320107732\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202611100957563600108340\">추가 보도</a>\n\n5. <b>현대LNG해운 매각 최종 관문 넘었다… 정부 안보심사 조건부 승인</b>\n<a href=\"https://biz.chosun.com/stock/market_trend/2026/11/10/VZV346YWPBCQJLT2XWUMPT2L7U/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n\n6. <b>현금 대신 보증금 털어 납품대금 막은 홈플러스…공급 중단 위기에 매각도 표류</b>\n<a href=\"https://www.widedaily.com/news/articleView.html?idxno=303305\">원문 열기 ↗</a>\n\n7. <b>보험사 M&amp;A 검토만 2년째…한투, ‘한국판 벅셔해서웨이’ 먹구름</b>\n<a href=\"https://www.hankyung.com/article/202611095417r\">원문 열기 ↗</a>\n\n8. <b>공정위, 네이버·두나무 기업결합 심의 개시…연내 결론 목표</b>\n- 기업결합 심사\n<a href=\"https://www.yna.co.kr/view/PYH20261110132800013?input=1196m\">원문 열기 ↗</a>\n- 유사 보도 64건 | <a href=\"https://www.yna.co.kr/view/PYH20261110132900013?input=1196m\">추가 보도</a>\n\n<b>[한국 연계 M&amp;A]</b>\n1. <b>한화, 美해상서 천무 사격시험…\"오스탈USA 인수 실사 마쳐\"</b>\n<a href=\"https://biz.sbs.co.kr/article_hub/20000345449?division=NAVER\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>한국투자공사, 英 캐노피우스 인수에 3억달러 투자</b>\n<a href=\"http://www.biztribune.co.kr/news/articleView.html?idxno=362227\">원문 열기 ↗</a>\n\n2. <b>더블유게임즈, 더블다운인터액티브 잔여 지분 공개매수</b>\n<a href=\"https://view.asiae.co.kr/article/2026111008111126689\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.cstimes.com/news/articleView.html?idxno=727265\">추가 보도</a>\n\n3. <b>“곳간 비었다고 집부터 파나”…광교 주민들, 경기도청 매각 반발</b>\n<a href=\"https://www.donga.com/news/Society/article/all/20261110/135001228/1\">원문 열기 ↗</a>\n\n4. <b>KIC, 삼성화재와 英보험사 공동인수…\"전략적 투자 힘껏 추진\"</b>\n<a href=\"https://news.mtn.co.kr/article/2026111013293735763\">원문 열기 ↗</a>\n\n<b>[지분투자]</b>\n1. <b>엔젠바이오, 최대주주 80억 원 추가 출자…태양광 사업 진출 추진</b>\n<a href=\"https://www.biotimes.co.kr/news/articleView.html?idxno=36062\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.medipana.com/news/articleView.html?idxno=421442\">추가 보도</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>삼일PwC '로보월드'서 AI·로봇기업 투자유치·성장 자문</b>\n<a href=\"https://www.newsis.com/view/NISX20261110_0003862632\">원문 열기 ↗</a>\n\n2. <b>시흥산업진흥원, 벤처캐피탈협회와 지역 스타트업 투자유치 협력</b>\n<a href=\"https://www.siminilbo.co.kr/news/newsview.php?ncode=1160284173451709\">원문 열기 ↗</a>\n\n3. <b>단일 제품으로 20개국 간 모토몬트, 프리A 12억 투자 유치</b>\n<a href=\"https://platum.kr/archives/298135\">원문 열기 ↗</a>\n\n4. <b>노을, 지구홀딩스서 27억5000만원 투자 유치…최대주주 바뀐다</b>\n<a href=\"https://platum.kr/archives/298216\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>금융지주사 전환 고민 커진 케이프</b>\n<a href=\"https://www.fnnews.com/news/202611101813172532\">원문 열기 ↗</a>\n\n2. <b>은행연합회, 차기 회장 선임 절차 착수…13일 후보군 윤곽</b>\n<a href=\"https://www.financialpost.co.kr/news/articleView.html?idxno=285954\">원문 열기 ↗</a>\n\n3. <b>아리바이오랩, 최대주주 변경 앞두고 치매 예방백신 공개</b>\n<a href=\"https://www.pinpointnews.co.kr/news/articleView.html?idxno=502668\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"http://www.popcornnews.net/news/articleView.html?idxno=139328\">추가 보도</a>\n\n4. <b>재조명받는 영풍 오너 일가 지분거래</b>\n<a href=\"https://www.naeil.com/news/read/608240?ref=naver\">원문 열기 ↗</a>\n\n<b>[법·제도]</b>\n1. <b>공정위, 기업결합 '감시 사각지대' 차단 … 현장점검 권한 강화</b>\n<a href=\"https://www.safetimes.co.kr/news/articleView.html?idxno=247352\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>에코프로비엠 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110900843\">원문 열기 ↗</a>\n\n2. <b>디아이개발 - 회사합병결정</b>\n- 관련 회사: 디아이건설\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000427\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000429\">공시: 합병 결정</a>\n\n3. <b>엘리움건설 - 회사합병결정</b>\n- 관련 회사: 디아이건설\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000423\">원문 열기 ↗</a>\n\n4. <b>엘리움주택개발 - 회사합병결정</b>\n- 관련 회사: 디아이건설\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000426\">원문 열기 ↗</a>\n\n5. <b>금오도해상풍력 - 영업양도결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000026\">원문 열기 ↗</a>\n\n6. <b>삼성화재해상보험 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110800003\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "collection_cutoff_at": "2026-11-10T23:12:19.840880+00:00",
+  "destination": "@mna_news_daily"
+}
