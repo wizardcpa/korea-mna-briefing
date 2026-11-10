@@ -1,0 +1,149 @@
+{
+  "provenance": "Eight actual canonical Nov. 10 collection observations; display titles from saved replay, original snippets preserved",
+  "items": [
+    {
+      "title": "미쓰이화학, JSR 15조에 인수…\"日 반도체 소재 재편 주도\"",
+      "url": "https://www.mt.co.kr/world/2026/11/09/2026110918385565123",
+      "source": "mt.co.kr",
+      "published_at": "2026-11-09T19:19:00+09:00",
+      "raw_snippet": "일본 화학업계 사상 최대 규모의 인수·합병(M&A)으로 평가된다. 미쓰이화학과 JSR는 2027회계연도 하반기 거래 종결을 목표로 하고 있다. 주식 취득 금액은 1조3921억엔이며 이 가운데 2000억엔은 DBJ가 출자한다. 부채를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "M&A 인수 합병",
+        "naver_link": "https://n.news.naver.com/mnews/article/008/0005438680?sid=101",
+        "query_provenance": [
+          "M&A 인수 합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "미쓰이화학, JSR 인수…반도체소재 공룡 탄생",
+      "url": "https://www.hankyung.com/article/2026110957861",
+      "source": "hankyung.com",
+      "published_at": "2026-11-09T18:05:00+09:00",
+      "raw_snippet": "2027회계연도 하반기(2027년 10월~2028년 3월) 인수 완료를 목표로 한다. 미쓰이화학은 반도체 회로 원판을 보호하는 펠리클, 제조 과정에서 웨이퍼 손상을 막는 수지 테이프 등을 생산한다. JSR은 반도체 제조에...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://n.news.naver.com/mnews/article/015/0005351961?sid=104",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "日미쓰이화학, 반도체소재 기업 JSR 인수…日화학업계 최대 M&A",
+      "url": "https://www.yna.co.kr/view/AKR20261109145600073?input=1195m",
+      "source": "yna.co.kr",
+      "published_at": "2026-11-09T17:48:00+09:00",
+      "raw_snippet": "이는 일본 화학업계 최대 규모의 인수·합병(M&A)으로 전해졌다. JSR은 반도체 제조용 소재인 포토레지스트(감광액) 분야의 세계적 기업으로, 2024년에 JIC가 약 1조엔(8조5천억원)으로 이 회사를 인수한 뒤...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "M&A 인수 합병",
+        "naver_link": "https://n.news.naver.com/mnews/article/001/0016431989?sid=104",
+        "query_provenance": [
+          "M&A 인수 합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "미쓰이화학 'JSR' 인수, 日 화학업계 최대 M&A",
+      "url": "https://www.newstopkorea.com/news/articleView.html?idxno=48893",
+      "source": "newstopkorea.com",
+      "published_at": "2026-11-09T18:10:00+09:00",
+      "raw_snippet": "로이터와 지지통신은 일본 화학업계 최대 규모 인수·합병(M&A)이라고 보도했다. 거래금액은 지분가치 1조3921억엔과 이자부채 등 4479억엔으로 구성된다. 지분가치에는 DBJ의 투자금 2000억엔이 포함돼 있다. 최종...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "M&A 인수 합병",
+        "naver_link": "https://www.newstopkorea.com/news/articleView.html?idxno=48893",
+        "query_provenance": [
+          "M&A 인수 합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "미쓰이화학, 반도체 소재 기업 JSR 인수 발표",
+      "url": "https://www.ajunews.com/view/20261109190256683",
+      "source": "ajunews.com",
+      "published_at": "2026-11-09T19:14:00+09:00",
+      "raw_snippet": "이는 일본 화학업계 최대 규모의 인수합병(M&A)로 전해졌다. JSR은 반도체 제조용 소재인 포토레지스트(감광액) 분야의 세계적 기업으로, 2024년에 JIC가 약 1조엔(8조5000억원)으로 이 회사를 인수한 뒤...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "M&A 인수 합병",
+        "naver_link": "https://www.ajunews.com/view/20261109190256683",
+        "query_provenance": [
+          "M&A 인수 합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "일 미쓰이화학, 반도체소재 기업 JSR 인수...일 화학업계 최대 M&A",
+      "url": "https://www.ytn.co.kr/_ln/0104_202611091904415026",
+      "source": "ytn.co.kr",
+      "published_at": "2026-11-09T19:04:00+09:00",
+      "raw_snippet": "이는 일본 화학업계 최대 규모의 인수·합병으로 전해졌습니다. JSR은 반도체 제조용 소재인 포토레지스트(감광액) 분야의 세계적 기업입니다. 2024년에 JIC가 약 1조 엔(8조5천억 원)으로 이 회사를 인수한 뒤...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "M&A 인수 합병",
+        "naver_link": "https://n.news.naver.com/mnews/article/052/0002430473?sid=104",
+        "query_provenance": [
+          "M&A 인수 합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "日화학업계 최대 M&A…미쓰이화학, 포토레지스트 JSR 인수",
+      "url": "https://biz.sbs.co.kr/article_hub/20000345231?division=NAVER",
+      "source": "biz.sbs.co.kr",
+      "published_at": "2026-11-09T18:16:00+09:00",
+      "raw_snippet": "이는 일본 화학업계 최대 규모의 인수·합병(M&A)으로 전해졌습니다. JSR은 반도체 제조용 소재인 포토레지스트(감광액) 분야의 세계적 기업으로, 2024년에 JIC가 약 1조엔(8조5천억원)으로 이 회사를 인수한 뒤...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "M&A 인수 합병",
+        "naver_link": "https://n.news.naver.com/mnews/article/374/0000542596?sid=104",
+        "query_provenance": [
+          "M&A 인수 합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "日미쓰이화학, 반도체소재 기업 JSR 인수…日화학업계 최대 M&A",
+      "url": "https://biz.sbs.co.kr/article_hub/20000345229?division=NAVER",
+      "source": "biz.sbs.co.kr",
+      "published_at": "2026-11-09T18:12:00+09:00",
+      "raw_snippet": "인수는 2027회계연도 하반기까지 마무리할 계획이라고 미쓰이화학은 밝혔는데, 이는 일본 화학업계 최대 규모의 인수·합병(M&A)으로 전해졌습니다. JSR은 반도체 제조용 소재 포토레지스트(감광액) 분야 세계적...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "M&A 인수 합병",
+        "naver_link": "https://n.news.naver.com/mnews/article/374/0000542595?sid=104",
+        "query_provenance": [
+          "M&A 인수 합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    }
+  ]
+}

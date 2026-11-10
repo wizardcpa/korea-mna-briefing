@@ -1,15 +1,16 @@
 from copy import deepcopy
-from datetime import datetime
+from datetime import datetime, timedelta
 import json
 from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.company_extractor import announced_corporate_acquisition_parties
-from newsclipper.event_history import history_event_id, material_event_facts
+from newsclipper.event_history import evaluate_event_history, event_url_hash, history_event_id, material_event_facts
 from newsclipper.geography_evidence import enrich_unknown_geographies, validated_geography_parties
-from newsclipper.issues import cluster_items
+from newsclipper.issues import cluster_event_id, cluster_items, issue_key
 from newsclipper.models import NewsItem
 from newsclipper.pipeline import _coalesce_recent_canonical_items
 from newsclipper.preflight import run_daily_preflight
@@ -137,8 +138,41 @@ class November10ClassificationTest(unittest.TestCase):
         self.assertEqual(row.event_type, "market_insight")
         self.assertEqual(row.story_role, "analysis")
         self.assertTrue(is_relevant(row.item, row))
+        cluster = cluster_items([row, deepcopy(row)])[0]
+        self.assertEqual(len(cluster.items), 2)
+        self.assertTrue(issue_key(row).startswith("url:"))
+        self.assertTrue(cluster_event_id(cluster).startswith("url:"))
+        self.assertTrue(history_event_id(cluster).startswith("event:article:"))
         concrete = classify("항공업계 재편…한빛항공, 새빛항공 지분 100% 인수 계약 체결")
         self.assertEqual(concrete.event_type, "mna")
+
+    def test_reclassified_industry_commentary_keeps_exact_sent_source_history(self):
+        row = snapshot_rows("포화된 하늘길")[0]
+        cluster = cluster_items([row])[0]
+        current_id = history_event_id(cluster)
+        previous_time = NOW - timedelta(hours=1)
+        facts = sorted(material_event_facts(cluster))
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = Path(directory) / "events.json"
+            ledger.write_text(json.dumps({"version": 1, "events": {
+                "event:ownership-transfer:항공업계": {
+                    "facts": facts, "observed_facts": facts, "facts_schema_version": 4,
+                    "first_seen": previous_time.isoformat(), "last_seen": previous_time.isoformat(),
+                    "last_sent": previous_time.isoformat(),
+                    "observed_url_hashes": [event_url_hash(row.item.url)],
+                },
+            }}, ensure_ascii=False), encoding="utf-8")
+            before = ledger.read_bytes()
+            display, statuses, _ = evaluate_event_history(
+                [row], ledger, as_of=NOW, clusters=[cluster],
+                receipt_dir=Path(directory) / "no-receipts",
+            )
+            self.assertEqual(display, [])
+            self.assertEqual(statuses[current_id], "unchanged")
+            self.assertEqual(ledger.read_bytes(), before)
+        generic = classify("반도체업계, 통합·인수전 속도…산업 구조 재편", "국내 업계의 통합 흐름을 살펴본다.")
+        self.assertEqual(generic.event_type, "market_insight")
+        self.assertTrue(history_event_id(cluster_items([generic])[0]).startswith("event:article:"))
 
     def test_actual_named_subsidiary_merger_is_internal_reorganization(self):
         row = snapshot_rows("씨플랫폼")[0]

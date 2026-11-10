@@ -124,6 +124,12 @@ _GENERIC_PARTIES = {
     "인수자",
     "대상회사",
     "거래대상회사",
+    # Asset classes do not identify the company or the owner-qualified asset
+    # being acquired. Keep named units (e.g. 안양물류센터) distinct.
+    "데이터센터",
+    "AI데이터센터",
+    "물류센터",
+    "생산설비",
     *OVERSEAS_SUBSIDIARY_COUNTRIES,
 }
 

@@ -172,6 +172,29 @@ class November10QualityTests(unittest.TestCase):
         self.assertTrue(_headline_evidence_signature(ordinary))
         self.assertEqual(_headline_evidence_signature(ordinary), _headline_evidence_signature(battery))
 
+    def test_generic_data_center_cannot_be_published_as_a_corporate_target(self):
+        title = '구글, 사업 차질 빚은 크루소 AI 데이터센터 인수…170억달러 투자'
+        snippet = ('이는 데이터센터 건설을 위한 투자 계획으로, 크루소에 지급한 인수대금은 공개되지 않았다. '
+                   '크루소는 오픈AI·오라클의 스타게이트 프로젝트에 참여하는 AI 데이터센터 전문 스타트업으로, '
+                   '지난 9월 39억달러를 조달하며...')
+        item = classify_item(NewsItem(title,
+            'https://www.aitimes.com/news/articleView.html?idxno=217148', 'aitimes.com',
+            datetime.fromisoformat('2026-11-09T11:36:00+09:00'), snippet, 'naver_news'), self.config)
+        from newsclipper.issues import cluster_items
+        cluster = cluster_items([item])[0]
+        result = self.gate([cluster])
+        self.assertFalse(result.public_event_ids)
+        self.assertIn('invalid_identity_subject', result.review_entries[0].reason_codes)
+        self.assertEqual(cluster.representative.item.url, item.item.url)
+        self.assertNotIn('price:170억달러', material_event_facts(cluster))
+
+    def test_named_data_center_is_not_rejected_as_generic_asset_class(self):
+        cluster = article('한빛, 새봄데이터센터 인수 추진',
+                          metadata={'companies': ['한빛', '새봄데이터센터']})
+        result = self.gate([cluster])
+        self.assertEqual(result.review_entries, [])
+        self.assertEqual(len(result.public_event_ids), 1)
+
     def test_actual_general_merger_remedy_reform_is_one_public_policy_card(self):
         clusters = self.actual('policy')
         result = self.gate(clusters)

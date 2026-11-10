@@ -10,7 +10,7 @@ import unittest
 from newsclipper.classifier import classify_item
 from newsclipper.company_extractor import clean_company_candidate, explicit_funding_recipient, headline_primary_transaction_target
 from newsclipper.config import load_queries
-from newsclipper.event_history import evaluate_event_history, event_url_hash, history_event_id, material_event_facts, _sale_launch_facts, _capital_market_status_facts
+from newsclipper.event_history import evaluate_event_history, event_url_hash, history_event_id, material_event_facts, record_sent_events, _sale_launch_facts, _capital_market_status_facts
 from newsclipper.issues import cluster_items, funding_headline_tranches, issue_key
 from newsclipper.models import Briefing, NewsItem
 from newsclipper.quality_gate import run_pre_send_quality_gate
@@ -28,6 +28,12 @@ class November10IdentityTests(unittest.TestCase):
             raw = copy.deepcopy(row)
             raw['published_at'] = datetime.fromisoformat(raw['published_at'])
             cls.observed.append(classify_item(NewsItem(**raw), cls.config))
+        cls.jsr_observed = []
+        rows = json.loads((Path(__file__).parent / 'fixtures/nov10_jsr_observations.json').read_text(encoding='utf-8'))['items']
+        for row in rows:
+            raw = copy.deepcopy(row)
+            raw['published_at'] = datetime.fromisoformat(raw['published_at'])
+            cls.jsr_observed.append(classify_item(NewsItem(**raw), cls.config))
 
     def article(self, title, snippet='', *, day='2026-11-09', suffix=''):
         return classify_item(NewsItem(title, 'https://synthetic.example/' + hashlib.sha256((title + suffix).encode()).hexdigest()[:12],
@@ -195,6 +201,84 @@ class November10IdentityTests(unittest.TestCase):
         self.assertEqual(text.count('원문 열기'), 2)
         self.assertNotIn('- 우선협상대상자 선정', text)
         self.assertIn('status:sale-notice-published', briefing.delivered_event_facts['event:ownership-transfer:jtbc'])
+
+    def test_actual_jsr_preexisting_price_enrichment_does_not_resend_or_rewrite_sent_facts(self):
+        items = copy.deepcopy(self.jsr_observed)
+        clusters = cluster_items(items)
+        self.assertEqual(len(clusters), 1)
+        self.assertEqual(len(clusters[0].items), 8)
+        sent = datetime.fromisoformat('2026-11-10T08:15:21+09:00')
+        primary = next(item for item in items if 'hankyung.com' in item.item.url)
+        event_id = history_event_id(clusters[0])
+        with tempfile.TemporaryDirectory() as name:
+            ledger, receipts = self.seed(Path(name), legacy_id='event:deal:jsr|미쓰이화학|acquisition',
+                title=primary.item.title, url=primary.item.url, sent_at=sent)
+            # The production entry observed the announced stage but its sent
+            # title exposed no amount. Preserve that distinction exactly.
+            payload = json.loads(ledger.read_text(encoding='utf-8'))
+            payload['events']['event:deal:jsr|미쓰이화학|acquisition']['observed_facts'] = ['stage:confirmed']
+            ledger.write_text(json.dumps(payload, ensure_ascii=False), encoding='utf-8')
+            before = ledger.read_bytes()
+            deltas = {}
+            display, statuses, facts = evaluate_event_history(items, ledger,
+                as_of=sent + timedelta(minutes=10), receipt_dir=receipts, fact_deltas=deltas)
+            self.assertEqual(display, [])
+            self.assertEqual(statuses[event_id], 'unchanged')
+            self.assertEqual(deltas[event_id], [])
+            self.assertIn('price:15조원', facts[event_id])  # observation, never claimed as sent
+            self.assertEqual(ledger.read_bytes(), before)
+            # Exercise only local persistence as if another unrelated card
+            # had been delivered. The suppressed JSR card has no renderer
+            # evidence, so its newly observed amount must remain unsent.
+            record_sent_events(Briefing(sent + timedelta(minutes=10), items, [],
+                delivery_clusters=clusters, display_event_ids=display, event_statuses=statuses,
+                event_facts=facts, delivered_event_facts={}), ledger, sent + timedelta(minutes=10))
+            persisted = json.loads(ledger.read_text(encoding='utf-8'))['events']
+            self.assertTrue(any('price:15조원' in entry['observed_facts'] for entry in persisted.values()))
+            self.assertFalse(any('price:15조원' in entry['facts'] for entry in persisted.values()))
+
+    def test_price_enrichment_guard_requires_verified_source_time_and_no_revision(self):
+        sent = datetime.fromisoformat('2026-11-10T08:15:21+09:00')
+        primary = next(item for item in self.jsr_observed if 'hankyung.com' in item.item.url)
+        for boundary in ['invalid-receipt', 'missing-primary', 'later-price', 'undated-price',
+                         'title-revision', 'snippet-revision', 'existing-different-price']:
+            with self.subTest(boundary=boundary), tempfile.TemporaryDirectory() as name:
+                items = copy.deepcopy(self.jsr_observed)
+                priced = next(item for item in items if 'mt.co.kr' in item.item.url)
+                if boundary == 'missing-primary':
+                    items = [item for item in items if item.item.url != primary.item.url]
+                elif boundary == 'later-price':
+                    priced.item.published_at = sent + timedelta(hours=1)
+                elif boundary == 'undated-price':
+                    priced.item.published_at = None
+                elif boundary == 'title-revision':
+                    priced.item.title += '…인수대금 상향 조정'
+                elif boundary == 'snippet-revision':
+                    priced.item.raw_snippet += ' 이번 거래 인수대금을 15조원으로 상향 조정했다.'
+                title = '미쓰이화학, JSR 12조원에 인수' if boundary == 'existing-different-price' else primary.item.title
+                ledger, receipts = self.seed(Path(name), legacy_id='event:deal:jsr|미쓰이화학|acquisition',
+                    title=title, url=primary.item.url, sent_at=sent, valid=boundary != 'invalid-receipt',
+                    facts=('stage:confirmed',))
+                before = ledger.read_bytes()
+                display, _, _ = evaluate_event_history(items, ledger,
+                    as_of=sent + timedelta(hours=2), receipt_dir=receipts)
+                self.assertIn('event:ownership-transfer:jsr', display)
+                self.assertEqual(ledger.read_bytes(), before)
+
+    def test_price_baseline_does_not_absorb_later_completion_or_other_buyer(self):
+        sent = datetime.fromisoformat('2026-11-10T08:15:21+09:00')
+        primary = next(item for item in self.jsr_observed if 'hankyung.com' in item.item.url)
+        with tempfile.TemporaryDirectory() as name:
+            ledger, receipts = self.seed(Path(name), legacy_id='event:deal:jsr|미쓰이화학|acquisition',
+                title=primary.item.title, url=primary.item.url, sent_at=sent)
+            completed = self.article('미쓰이화학, JSR 인수 완료', '미쓰이화학은 JSR 인수를 완료했다.', day='2026-11-11')
+            display, _, facts = evaluate_event_history([*copy.deepcopy(self.jsr_observed), completed], ledger,
+                as_of=sent + timedelta(days=2), receipt_dir=receipts)
+            self.assertIn('event:ownership-transfer:jsr', display)
+            self.assertIn('status:completed', facts['event:ownership-transfer:jsr'])
+            other = self.article('한빛화학, JSR 15조원에 인수', '한빛화학이 JSR을 인수한다고 발표했다.', day='2026-11-11')
+            self.assertTrue(evaluate_event_history([other], ledger,
+                as_of=sent + timedelta(days=2), receipt_dir=receipts)[0])
 
 
 if __name__ == '__main__':

@@ -1322,7 +1322,45 @@ def _receipt_identity_comparison_facts(
             facts.add("status:contract")
         for event_id in wanted[signature]:
             result.setdefault(event_id, set()).update(facts)
+            result[event_id].update(_preexisting_receipt_cohort_prices(
+                current_items[event_id], url_hash, sent_at, signature, facts,
+            ))
     return result
+
+
+def _preexisting_receipt_cohort_prices(
+    items: list[ClassifiedItem], delivered_url_hash: str, sent_at: datetime,
+    signature: tuple[str, str, str], visible_facts: set[str],
+) -> set[str]:
+    """Compare old same-deal coverage without recording an unseen sent price.
+
+    This is called only after a digest-verified receipt, ledger timestamp and
+    exact bilateral transaction match. A classifier repair can recover a price
+    article from the very same pre-delivery coverage. That enrichment alone is
+    not a newly reported development. Require the actually sent primary source
+    in this cohort and all price-bearing evidence to predate that delivery.
+    A later announcement, missing timestamp, conflicting receipt price or any
+    explicit revision remains eligible. No stages/rounds are imported here.
+    """
+    if any(fact.startswith('price:') for fact in visible_facts):
+        return set()
+    if not any(event_url_hash(item.item.url) == delivered_url_hash for item in items):
+        return set()
+    if any(_has_explicit_transaction_price_revision(item.item.title + ' ' + item.item.raw_snippet)
+           for item in items):
+        return set()
+    prices: set[str] = set()
+    for classified in items:
+        item_prices = {fact for fact in material_event_facts([classified]) if fact.startswith('price:')}
+        if not item_prices:
+            continue
+        item = classified.item
+        if (item.origin == 'dart' or not item.published_at or item.published_at.tzinfo is None
+                or item.published_at >= sent_at
+                or _receipt_transaction_signature(classified) != signature):
+            return set()
+        prices.update(item_prices)
+    return prices
 
 
 def _receipt_process_or_funding_scope(item: ClassifiedItem) -> tuple[str, str] | None:

@@ -1849,6 +1849,11 @@ def _cluster_items_with_entity_identity(
 
 
 def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
+    if all(item.event_type == EVENT_MARKET_INSIGHT for item in items):
+        # Industry commentary can mention acquisitions without identifying a
+        # company being sold. Preserve its article identity instead of later
+        # reinterpreting a generic industry label as an ownership target.
+        return min(issue_key(item) for item in items)
     reform_keys = {merger_remedy_policy_event_key(item) for item in items}
     if len(reform_keys) == 1 and '' not in reform_keys:
         return next(iter(reform_keys))
@@ -4045,6 +4050,10 @@ def _shareholder_engagement_event_key(item: ClassifiedItem) -> str:
 
 
 def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
+    if item.event_type == EVENT_MARKET_INSIGHT:
+        return "url:" + (
+            item.item.url.strip().lower() or _normalize(item.item.title)
+        )
     if item.item.metadata.get("dart_business_terms_conflict"):
         return "url:" + item.item.url
     business_transfer = _dart_business_transfer_key(item)
@@ -4110,10 +4119,6 @@ def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
     reaction_key = union_merger_event_key(item)
     if reaction_key:
         return reaction_key
-    if item.event_type == EVENT_MARKET_INSIGHT:
-        return "url:" + (
-            item.item.url.strip().lower() or _normalize(item.item.title)
-        )
     if _is_hypothetical_sports_roster_story(item.item.title):
         # A club-takeover scenario used only to speculate about player
         # signings is not evidence of the ownership transaction itself.  A
