@@ -27,6 +27,12 @@ REGISTRY_PATH = Path(__file__).resolve().parents[1] / "config" / "entity-geograp
 CACHE_TTL_DAYS = 30
 REGISTRY_TTL_DAYS = 365
 _ROLES = {"buyer", "seller", "target"}
+_GEOGRAPHY_ROLE_EQUIVALENTS = {
+    "buyer": "buyer", "seller": "seller", "target": "target",
+    # A merger has a survivor and an absorbed entity. These local country
+    # roles do not change its persisted legal transaction roles or identity.
+    "surviving_company": "buyer", "dissolving_company": "target",
+}
 _PLACES = {
     "KR": r"대한민국|한국|서울(?:특별시)?|부산(?:광역시)?|인천(?:광역시)?|대전(?:광역시)?|경기도",
     "US": r"미국", "GB": r"영국", "JP": r"일본", "CN": r"중국",
@@ -119,14 +125,24 @@ def _bindings(item: NewsItem) -> list[tuple[str, str]]:
     if not isinstance(roles, dict):
         return []
     result = []
-    for role in sorted(_ROLES):
-        values = roles.get(role, [])
+    for source_role, role in _GEOGRAPHY_ROLE_EQUIVALENTS.items():
+        values = roles.get(source_role, [])
         if isinstance(values, str):
             values = [values]
         if isinstance(values, list):
             for name in values:
                 if isinstance(name, str) and len(_name(name)) >= 2 and _mentioned(name, item.title + " " + item.raw_snippet) and not _names_a_subsidiary(name, item.title):
                     result.append((role, name))
+    # A partial role extraction must not prevent an independently explicit
+    # headline buyer from contributing its country. Require the same target;
+    # never overwrite a different explicit buyer or target with a heuristic.
+    if not any(role in {"buyer", "seller"} for role, _ in result):
+        names = item.metadata.get("companies", [])
+        inferred = _headline_sale_bindings(item, set(names) if isinstance(names, list) else set())
+        targets = {_name(name) for role, name in result if role == "target"}
+        inferred_targets = {_name(name) for role, name in inferred if role == "target"}
+        if targets and targets == inferred_targets:
+            result.extend(row for row in inferred if row[0] in {"buyer", "seller"})
     return sorted(set(result) | set(_current_snippet_buyers(item, result)))
 
 
@@ -175,7 +191,7 @@ def _headline_sale_bindings(item: NewsItem, names: set[str]) -> list[tuple[str, 
     clause = re.split(r"[…]|\.{3}|[;；]", title, maxsplit=1)[0]
     if re.search(r"과거|지난해|작년|당시|사례|세미나|설명회|강연|교육|전략\s*공유", clause):
         return []
-    action = re.search(r"매각|양도|인수|양수도|공개매수", clause)
+    action = re.search(r"매각|양도|인수|양수도|공개매수|품는다", clause)
     if action is None:
         return []
     before = clause[:action.start()]
@@ -357,7 +373,7 @@ def _location_evidence(text: str, name: str) -> list[tuple[str, str]]:
             # alone ("한국 시장 점유율 1위") and a customer's nationality do not.
             nationality = r"(?:대한민국|한국|국내)" if country == "KR" else location
             company_kind = r"(?:기업|회사|법인|출판사|은행|운용사|제조사|스타트업)"
-            modifiers = r"(?:(?:최대|최초|대표적|주요|유수|선도|신생|단행본|전문|온라인|비상장|상장|반도체|핀테크|바이오|소프트웨어|보안|양자|스토리지|AI)\s*){0,3}"
+            modifiers = r"(?:(?:최대|최초|대표적|주요|유수|선도|신생|단행본|전문|온라인|비상장|상장|반도체|핀테크|바이오|소프트웨어|보안|양자|스토리지|AI|사모\s*펀드(?:\s*\(PEF\))?|벤처\s*캐피탈(?:\s*\(VC\))?)\s*){0,3}"
             patterns.extend([
                 rf"(?<![a-zA-Z0-9가-힣]){target}(?:은|는)\s*{nationality}(?:의)?\s*{modifiers}{company_kind}(?:이|으로|로|다|인|이며|,|\s|$)",
                 rf"{nationality}(?:의)?\s*{modifiers}{company_kind}\s*['‘\"“]?{target}{boundary}",
@@ -475,7 +491,7 @@ def _same_day_country_source(item: NewsItem, row: dict, as_of: date) -> bool:
     return bool(
         _operation_party_key(source) == _operation_party_key(item)
         and all(_mentioned(name, source.title) for role, name in bindings if role in {"buyer", "seller", "target"})
-        and re.search(r"인수|매각|양수도|합병", source.title)
+        and re.search(r"인수|매각|양수도|합병|품는다", source.title)
         and not re.search(r"과거|지난해|작년|당시|사례|비교|20\d{2}년", source.title)
     )
 
@@ -764,9 +780,15 @@ def enrich_unknown_geographies(
     entries = []
     groups: dict[tuple[str, ...], deque] = {}
     for classified in classified_items:
-        if classified.geography != "unknown":
-            continue
         item = classified.item
+        if classified.geography != "unknown" and not (
+            _article_rows(item, item.raw_snippet, "article_snippet", day)
+            or _shared_article_rows(item, shared_sources, day)
+        ):
+            # Do not reopen a known country merely because a registry row is
+            # available. Reconcile it only when this collection has a literal
+            # current fact about the exact bound party.
+            continue
         stats["examined"] += 1
         headline_names = {_name(name) for name in _headline_subject_names(item)}
         subjects = [dict(record) for record in registry if isinstance(record, dict)
@@ -799,6 +821,7 @@ def enrich_unknown_geographies(
             else:
                 item.metadata["geography_evidence"] = original
         entry = dict(item=item, key=key, original=original, rows=rows, subjects=subjects,
+                     allow_fetch=classified.geography == "unknown",
                      operations=_shared_target_operation_rows(item, operation_sources, day))
         entries.append(entry)
         # Offer one publisher per actual target before another publisher for
@@ -822,7 +845,7 @@ def enrich_unknown_geographies(
         item, key, rows = entry["item"], entry["key"], entry["rows"]
         shared = _shared_article_rows(item, shared_sources, day)
         rows.extend(row for row in shared if row not in rows)
-        if rows or entry["operations"] or not allow_network or not _is_public_article_url(item.url):
+        if rows or entry["operations"] or not entry["allow_fetch"] or not allow_network or not _is_public_article_url(item.url):
             continue
         if key not in fetched and (stats["requests"] >= min(8, max_pages) or time.monotonic() >= deadline):
             stats["budget_skipped"] += 1

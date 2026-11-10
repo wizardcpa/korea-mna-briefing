@@ -5,6 +5,7 @@ from newsclipper.company_extractor import (
     OVERSEAS_SUBSIDIARY_COUNTRIES,
     evidence_transaction_target,
     headline_primary_transaction_target,
+    explicit_funding_recipient,
     is_plausible_transaction_entity,
     personal_stake_transaction_parties,
     resource_asset_transaction,
@@ -35,6 +36,7 @@ from newsclipper.issues import (
     canonical_company_name,
     explicit_transaction_company_keys,
     funding_amount_review,
+    funding_headline_rounds,
     issue_debug,
     verified_typed_event_key,
 )
@@ -65,6 +67,7 @@ from newsclipper.taxonomy import (
     effective_geography,
     effective_story_role,
     verified_transaction_geography,
+    is_merger_remedy_supervision_reform,
 )
 
 
@@ -272,6 +275,7 @@ def run_pre_send_quality_gate(
             item.item.metadata.pop("_publication_geography", None)
             item.item.metadata.pop("_publication_amount", None)
             item.item.metadata.pop("_publication_primary_url", None)
+            item.item.metadata.pop("_publication_rejected_parties", None)
         facts = set(facts_by_id.get(event_id) or material_event_facts(cluster))
         comparison_facts[event_id] = facts
         card_evidence = _cluster_evidence(cluster, facts=facts, as_of=as_of)
@@ -555,7 +559,16 @@ def _cluster_reason_codes(
         if dart_items:
             dart_cluster = IssueCluster(cluster.key, dart_items[0], dart_items)
             dart_parties, dart_invalid = _validated_parties(dart_cluster)
-        if dart_invalid:
+        safe_counterparties = _safe_dart_counterparty_role_review(cluster, dart_invalid, facts)
+        if dart_invalid and safe_counterparties:
+            evidence["party_field_review"] = {
+                "rejected_values": dart_invalid,
+                "provenance": "filing_counterparty_group",
+                "validated_filing_parties": dart_parties,
+            }
+            for item in cluster.items:
+                item.item.metadata["_publication_rejected_parties"] = dart_invalid
+        elif dart_invalid:
             # Only an invalid value originating in a filing is a DART schema
             # failure. News-side extraction fragments must retain provenance.
             reasons.add("dart_schema_party")
@@ -587,7 +600,7 @@ def _cluster_reason_codes(
     if _dart_asset_transfer_without_control_evidence(cluster):
         reasons.add("dart_asset_transfer_without_control_evidence")
 
-    geography_reason = _geography_reason(
+    geography_reason = "" if policy_topic else _geography_reason(
         cluster,
         event_id,
         section,
@@ -791,6 +804,9 @@ def _cluster_evidence(
     # otherwise a real tender offer can be suppressed merely because the
     # snippet mentions a capital-markets-law debate.
     policy_topic = _policy_topic(_cluster_title_text(cluster))
+    if any(is_merger_remedy_supervision_reform(item.item.title, item.item.raw_snippet)
+           for item in cluster.items):
+        policy_topic = "policy:competition-law:merger-remedy-supervision"
     if (
         policy_topic
         and effective_event_type(cluster.representative) == EVENT_MNA
@@ -904,7 +920,11 @@ def _validated_parties(cluster: IssueCluster) -> tuple[list[str], list[str]]:
         for value in (personal_stake_transaction_parties(item.item.title, item.item.raw_snippet) or ())
     }
 
+    legal_names = _authoritative_dart_legal_names(cluster)
+
     def invalid_in_context(value: str) -> bool:
+        if _normalize_token(value) in legal_names:
+            return False
         return _is_invalid_party(value) or (
             _normalize_party(value) not in personal_parties
             and not is_plausible_transaction_entity(
@@ -933,6 +953,82 @@ def _validated_parties(cluster: IssueCluster) -> tuple[list[str], list[str]]:
         }
     )
     return valid, invalid
+
+
+def _authoritative_dart_legal_names(cluster: IssueCluster) -> set[str]:
+    """Preserve structured filing targets whose legal name contains spaces.
+
+    This is provenance-bound, not a global alias rule: a bilingual suffix in a
+    news extraction cannot make an arbitrary phrase a corporate identity.
+    """
+    accepted: set[str] = set()
+    for item in cluster.items:
+        meta = item.item.metadata
+        if item.item.origin != "dart" or meta.get("dart_detail_status") != "ok":
+            continue
+        if not re.fullmatch(r"\d{14}", str(meta.get("receipt_no", ""))):
+            continue
+        fields = meta.get("transaction_material_fields") or {}
+        roles = meta.get("transaction_party_roles") or {}
+        target = str(fields.get("target") or "").strip()
+        targets = roles.get("target") or []
+        if isinstance(targets, str):
+            targets = [targets]
+        if not target or target not in targets or target not in (meta.get("transaction_parties") or []):
+            continue
+        bare = re.sub(r"\s*\([^()]*[A-Za-z][^()]*\)\s*$", "", target).strip()
+        if not re.fullmatch(r"[가-힣A-Za-z0-9&. -]{2,80}(?:유한회사|주식회사|Limited|Ltd\.?|Inc\.?)", bare, re.I):
+            continue
+        base = re.sub(r"(?:유한회사|주식회사|Limited|Ltd\.?|Inc\.?)$", "", bare, flags=re.I)
+        compact_base = re.sub(r"\s+", "", base)
+        if _is_invalid_party(compact_base) or is_dart_schema_label_value(bare):
+            continue
+        accepted.update({_normalize_token(target), _normalize_token(_normalize_party(target))})
+    return accepted
+
+
+def _safe_dart_counterparty_role_review(
+    cluster: IssueCluster, invalid: list[str], facts: set[str],
+) -> bool:
+    """A generic tendering seller label need not invalidate a proved target.
+
+    Invalid target/buyer fields and arbitrary schema debris remain blocking.
+    """
+    if not invalid or not _has_authoritative_dart_transaction_evidence(cluster, facts):
+        return False
+    allowed = re.compile(r"(?:공개매수\s*)?(?:응모|참여)\s*주주(?:들)?|불특정\s*다수\s*주주")
+    if not all(allowed.fullmatch(value.strip()) for value in invalid):
+        return False
+    invalid_keys = {_normalize_token(value) for value in invalid}
+    proved: set[str] = set()
+    for item in cluster.items:
+        meta = item.item.metadata
+        if item.item.origin != "dart" or meta.get("dart_detail_status") != "ok":
+            continue
+        roles = meta.get("transaction_party_roles") or {}
+        fields = meta.get("transaction_material_fields") or {}
+        targets = roles.get("target") or []
+        buyers = roles.get("buyer") or []
+        sellers = roles.get("seller") or []
+        if not all(isinstance(values, list) for values in (targets, buyers, sellers)):
+            continue
+        target = str(fields.get("target") or "")
+        if target not in targets or _normalize_token(target) in invalid_keys:
+            continue
+        if any(_is_invalid_party(value) for value in [*targets, *buyers]):
+            # Structured bilingual legal targets can pass the provenance-aware
+            # validation above even when the generic text cleaner rejects them.
+            legal = _authoritative_dart_legal_names(IssueCluster(cluster.key, item, [item]))
+            if any(_is_invalid_party(value) and _normalize_token(value) not in legal
+                   for value in [*targets, *buyers]):
+                continue
+        refs = meta.get("entity_refs") or []
+        issuer = any(isinstance(ref, dict) and ref.get("role") == "issuer"
+                     and str(ref.get("entity_id", "")).startswith("dart:") for ref in refs)
+        if not issuer or not fields.get("transaction_amount") or not fields.get("share_count"):
+            continue
+        proved.update(_normalize_token(value) for value in sellers if allowed.fullmatch(value.strip()))
+    return invalid_keys.issubset(proved)
 
 
 def _is_invalid_party(value: str) -> bool:
@@ -1074,6 +1170,8 @@ def _target_asset_values(cluster: IssueCluster) -> list[str]:
 
 
 def _policy_topic(text: str) -> str:
+    if is_merger_remedy_supervision_reform(text):
+        return "policy:competition-law:merger-remedy-supervision"
     normalized = _normalize_token(text)
     if not _POLICY_RE.search(text):
         return ""
@@ -1125,6 +1223,8 @@ def _semantic_signature(
 ) -> str:
     if policy_topic:
         return policy_topic
+    if anchored := _headline_evidence_signature(cluster):
+        return anchored
     if all(
         item.item.origin == "dart" and re.search(r"영업양[수도]", item.item.title)
         for item in cluster.items
@@ -1143,6 +1243,54 @@ def _semantic_signature(
         title_terms = _title_signature_terms(cluster.representative.item.title)
         if title_terms:
             return f"subject:{subjects[0]}|{action}|{'|'.join(title_terms)}"
+    return ""
+
+
+def _headline_evidence_signature(cluster: IssueCluster) -> str:
+    """A final same-day check independent of legacy IDs and noisy party bags.
+
+    Restrict this fallback to a named sale process or a named funding round.
+    Asset scopes, distinct rounds/tranches, and process versus completion are
+    not interchangeable merely because the same company occurs in both.
+    """
+    dates = {item.item.published_at.astimezone(KST).date().isoformat()
+             for item in cluster.items if item.item.published_at}
+    if len(dates) != 1 or any(item.item.origin == "dart" for item in cluster.items):
+        return ""
+    day = next(iter(dates))
+    if all(effective_event_type(item) == "startup_funding" for item in cluster.items):
+        recipients = {_normalize_party(explicit_funding_recipient(item.item.title, item.item.raw_snippet))
+                      for item in cluster.items}
+        if "" in recipients or len(recipients) != 1:
+            return ""
+        rounds = set().union(*(funding_headline_rounds(item) for item in cluster.items))
+        if len(rounds) != 1:
+            return ""
+        qualifiers = set()
+        for item in cluster.items:
+            title = item.item.title
+            tranche = re.search(r"([2-9])\s*차", title)
+            extension = bool(re.search(r"(?:추가|후속|연장|확장|브릿지|브리지)\s*(?:라운드|투자|유치|조달)", title))
+            planned = bool(re.search(r"(?:투자|유치).{0,16}(?:예정|추진|협의|검토)|(?:예정|추진).{0,12}투자", title))
+            qualifiers.add((tranche[1] if tranche else "base", extension, planned))
+        if len(qualifiers) != 1:
+            return ""
+        return f"headline-funding:{next(iter(recipients))}:{next(iter(rounds))}:{next(iter(qualifiers))}:{day}"
+
+    if not all(effective_event_type(item) == EVENT_MNA for item in cluster.items):
+        return ""
+    targets = set()
+    for item in cluster.items:
+        title = item.item.title
+        if (not re.search(r"새\s*주인|공개\s*매각|경영권\s*매각|매각\s*(?:공고|절차|추진|검토)", title)
+                or re.search(r"사업|영업부문|공장|점포|부동산|자산|무산|철회|취소|완료|종결", title)):
+            return ""
+        target = _normalize_party(headline_primary_transaction_target(title, item.item.raw_snippet))
+        if not target or _is_invalid_party(target):
+            return ""
+        targets.add(target)
+    if len(targets) == 1:
+        return f"headline-sale-process:{next(iter(targets))}:{day}"
     return ""
 
 
@@ -1653,14 +1801,48 @@ def _transaction_amount_role_review(
                     })
 
     values = [parse_korean_won_amount(fact.removeprefix("price:")) for fact in price_facts]
-    title = cluster.representative.item.title
-    amount_free_title = not list(iter_korean_won_amounts(title)) and not re.search(
-        r"\d[\d,.]*\s*(?:억|만|조)?\s*(?:달러|유로|위안|USD|EUR|CNY)", title, re.I
-    )
-    process_in_title = bool(
-        _TRANSACTION_ACTION_RE.search(title)
-        and re.search(r"계약|절차|종결|완료|추진|진행|협상|입찰|선정", title)
-    )
+    def usable_headline(item):
+        title = item.item.title
+        amount_free = not list(iter_korean_won_amounts(title)) and not re.search(
+            r"\d[\d,.]*\s*(?:억|만|조)?\s*(?:달러|유로|위안|USD|EUR|CNY)", title, re.I
+        )
+        process = bool(_TRANSACTION_ACTION_RE.search(title)
+                       and re.search(r"계약|절차|종결|완료|추진|진행|협상|입찰|선정", title))
+        return amount_free, process
+
+    primary = cluster.representative
+    amount_free_title, process_in_title = usable_headline(primary)
+    if not (amount_free_title and process_in_title) and len(totals) == 1:
+        # An amount-bearing chosen headline is an editorial choice, not proof
+        # that every article about this transaction has an unsafe headline.
+        # Recover only an existing, fresh, explicitly same-target process title.
+        event_id = history_event_id(cluster)
+        target = event_id.removeprefix("event:ownership-transfer:") if event_id.startswith("event:ownership-transfer:") else ""
+        target = target or evidence_transaction_target(primary.item.title, primary.item.raw_snippet)
+        target = _normalize_party(target)
+        latest = max((item.item.published_at for item in cluster.items if item.item.published_at), default=None)
+        candidates = []
+        for item in cluster.items:
+            if not target or _is_invalid_party(target) or not all(usable_headline(item)):
+                continue
+            current_target = _normalize_party(evidence_transaction_target(item.item.title, item.item.raw_snippet))
+            title_bound_target = bool(re.search(
+                re.escape(target) + r"(?:의)?(?:경영권|지분(?:추가)?|잔여지분)?(?:인수|매각|양수|양도)",
+                _normalize_token(item.item.title),
+            ))
+            if current_target != target and not title_bound_target:
+                continue
+            if latest and (not item.item.published_at or latest - item.item.published_at > timedelta(days=2)):
+                continue
+            clock = _dual_clock_evidence(item.item.url, item.item.published_at)
+            if clock and int(clock["gap_days"]) > _STALE_REPUBLICATION_LIMIT_DAYS:
+                continue
+            if re.search(r"(?:과거|지난해|작년)|\d{4}년\s*(?:당시|완료)", item.item.title):
+                continue
+            candidates.append(item)
+        if candidates:
+            primary = max(candidates, key=lambda item: (item.score, item.item.published_at.timestamp() if item.item.published_at else 0, item.item.url))
+            amount_free_title, process_in_title = usable_headline(primary)
     suppress = bool(
         amount_free_title and process_in_title
         and len(totals) == 1 and components
@@ -1675,6 +1857,7 @@ def _transaction_amount_role_review(
         "representative_amount_free": amount_free_title,
         "representative_process_evidence": process_in_title,
         "distinct_transaction_total_count": len(totals),
+        "selected_amount_free_url": primary.item.url if suppress else "",
     }
 
 

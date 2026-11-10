@@ -1,0 +1,707 @@
+{
+  "provenance": "2026-11-10 actual collection, recovered titles from saved briefing; no synthetic bodies",
+  "items": [
+    {
+      "title": "JTBC 매각 공고… 내년 1월 우선협상대상자 선정 계획",
+      "url": "https://www.hankookilbo.com/news/article/A2026110916040001618?did=NA",
+      "source": "hankookilbo.com",
+      "published_at": "2026-11-09T16:29:00+09:00",
+      "raw_snippet": "이에 따라 회생계획 인가 전 인수합병(M&A) 절차가 본격화됐다. JTBC 측은 \"관련 법규와 회생법원 절차에 따라 투명하고 공정하게 매각을 진행할 것\"이라며 \"M&A를 통해 지속 가능한 성장 기반을 마련하고, 콘텐츠와 채널...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "M&A 인수 합병",
+        "naver_link": "https://n.news.naver.com/mnews/article/469/0000964532?sid=103",
+        "query_provenance": [
+          "M&A 인수 합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC, 오늘 매각 공고...내년 1월 새 주인 윤곽",
+      "url": "https://www.ytn.co.kr/_ln/0106_202611092325061337",
+      "source": "ytn.co.kr",
+      "published_at": "2026-11-09T23:25:00+09:00",
+      "raw_snippet": "새 투자자가 투입한 자금은 JTBC의 빚을 갚고 경영을 정상화하는 데 사용될 전망입니다. 인수의향서는 다음 달 4일까지 접수하며, 이후 예비실사를 거쳐 내년 1월 중 우선협상대상자를 선정할 계획입니다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "우선협상대상자",
+        "naver_link": "https://n.news.naver.com/mnews/article/052/0002430533?sid=103",
+        "query_provenance": [
+          "우선협상대상자"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[포토] JTBC 매각 착수… 내년 1월 우선협상대상자 지정",
+      "url": "https://www.newscj.com/news/articleView.html?idxno=3447149",
+      "source": "newscj.com",
+      "published_at": "2026-11-09T14:10:00+09:00",
+      "raw_snippet": "기업회생 절차를 밟고 있는 JTBC가 공개경쟁입찰 방식의 경영권 매각에 본격 착수한 가운데 9일 서울 마포구에 위치한 JTBC 사옥의 모습.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "우선협상대상자",
+        "naver_link": "https://www.newscj.com/news/articleView.html?idxno=3447149",
+        "query_provenance": [
+          "우선협상대상자"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "\"JTBC 인수할 곳 어디?\"... 공개경쟁입찰로 매각 본격화",
+      "url": "https://www.insight.co.kr/news/581220",
+      "source": "insight.co.kr",
+      "published_at": "2026-11-09T13:54:00+09:00",
+      "raw_snippet": "접수 기간은 이날부터 오는 12월 4일 오후 3시까지다.인수의향서 접수가 마무리되면 예비실사를 거쳐 내년 1월 중 우선협상대상자를 최종 선정할 계획이다.이번 매각은 JTBC가 진행 중인 기업회생절차의 일환이다. 앞서...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "우선협상대상자",
+        "naver_link": "https://www.insight.co.kr/news/581220",
+        "query_provenance": [
+          "우선협상대상자"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC, 새 주인 찾는다…내년 1월 중 우선협상자 선정",
+      "url": "http://www.celuvmedia.com/article.php?aid=1794198411530568006",
+      "source": "celuvmedia.com",
+      "published_at": "2026-11-09T13:54:00+09:00",
+      "raw_snippet": "접수는 공고일로부터 4주간 진행되고, 이후 LOI 제출 기업들을 대상으로 예비실사를 거쳐 내년 1월 중 우선협상대상자를 최종 선정할 계획이다. 이번 매각은 JTBC가 진행하고 있는 기업회생절차의 일환이다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "우선협상대상자",
+        "naver_link": "http://www.celuvmedia.com/article.php?aid=1794198411530568006",
+        "query_provenance": [
+          "우선협상대상자"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC, 9일 매각 공고… 기업 부채 등 변수",
+      "url": "https://www.segye.com/newsView/20261109508258?OutUrl=naver",
+      "source": "segye.com",
+      "published_at": "2026-11-09T11:59:00+09:00",
+      "raw_snippet": "경쟁입찰 원칙에 따라 내년 1월 중 우선협상대상자를 선정할 계획이다. JTBC 측은 “관련 법규와 회생법원 절차에 따라 투명하고 공정하게 매각을 진행할 것”이라며 “인수·합병(M&A)을 통해 지속 가능한 성장...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "우선협상대상자",
+        "naver_link": "https://n.news.naver.com/mnews/article/022/0004173609?sid=103",
+        "query_provenance": [
+          "우선협상대상자"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC 눈독들이는 CJ·태광·호반...JTBC 공개 매각공고",
+      "url": "https://www.newsverse.kr/news/articleView.html?idxno=11876",
+      "source": "newsverse.kr",
+      "published_at": "2026-11-09T11:22:00+09:00",
+      "raw_snippet": "JTBC는 다음 달 초까지 인수의향서를 접수하고 예비실사와 본입찰을 거쳐 내년 1월 중 우선협상대상자를 선정할 계획이다. 서울 마포구 상암동 JTBC. (사진=연합뉴스) JTBC는 9일 공개경쟁입찰 방식의 매각 공고를 내고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "우선협상대상자",
+        "naver_link": "https://www.newsverse.kr/news/articleView.html?idxno=11876",
+        "query_provenance": [
+          "우선협상대상자"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC 매각 공고 게시…내년 1월 우선협상대상자 선정",
+      "url": "https://www.segye.com/newsView/20261109504830?OutUrl=naver",
+      "source": "segye.com",
+      "published_at": "2026-11-09T11:19:00+09:00",
+      "raw_snippet": "접수 기간은 공고 게시일부터 4주간이며 이후 예비실사를 거쳐 내년 1월 중 우선협상대상자를 최종 선정할 계획이다. 이번 절차는 지난 3일 서울회생법원이 JTBC의 매각 공고안과 인수의향서 제출 안내서를 허가하면서...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "우선협상대상자",
+        "naver_link": "https://n.news.naver.com/mnews/article/022/0004173603?sid=102",
+        "query_provenance": [
+          "우선협상대상자"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC 신규 자본 유치로 경영권 매각 본격화 : 내년 1월이면 새 주인 윤곽 드러난다",
+      "url": "https://www.huffingtonpost.kr/article/261896",
+      "source": "huffingtonpost.kr",
+      "published_at": "2026-11-09T11:00:00+09:00",
+      "raw_snippet": "그 뒤 경쟁입찰을 거쳐 내년 1월 안에 우선협상대상자를 선정한다. JTBC 관계자는 \"관련 법규와 회생법원 절차에 따라 투명하고 공정하게 매각을 진행할 것이다\"며 \"인수합병(M&A)을 통해 지속 가능한 성장 기반을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "우선협상대상자",
+        "naver_link": "https://www.huffingtonpost.kr/article/261896",
+        "query_provenance": [
+          "우선협상대상자"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC, 매각 공고 게시… 내년 1월 우선협상대상자 선정",
+      "url": "http://www.tvdaily.co.kr/read.php3?aid=17941879901808801002",
+      "source": "tvdaily.co.kr",
+      "published_at": "2026-11-09T10:43:00+09:00",
+      "raw_snippet": "접수 기간은 공고 게시일부터 4주간이며, 이후 예비실사를 거쳐 내년 1월 중 우선협상대상자를 선정할 예정이다. JTBC는 매각 과정에서 공정성과 투명성을 확보하겠다는 입장이다. 회사 측은 \"관련 법규와 회생법원...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "우선협상대상자",
+        "naver_link": "https://m.entertain.naver.com/article/440/0000051823",
+        "query_provenance": [
+          "우선협상대상자"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC, 공개매각 착수···내년 1월 우선협상대상자 선정 추진",
+      "url": "https://www.smartbizn.com/news/articleView.html?idxno=158806",
+      "source": "smartbizn.com",
+      "published_at": "2026-11-09T10:28:00+09:00",
+      "raw_snippet": "다음 달 4일까지 인수의향서를 받고 내년 1월 중 우선협상대상자를 선정할 계획이다. 서울회생법원에 공개된 JTBC M&A 공고에 따르면 매각주간사 EY한영회계법인은 제3자 배정 유상증자와 회사채 발행 등을 통한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "우선협상대상자",
+        "naver_link": "https://www.smartbizn.com/news/articleView.html?idxno=158806",
+        "query_provenance": [
+          "우선협상대상자"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC, 오늘 매각 공고…공개경쟁입찰로 새 주인 찾는다",
+      "url": "https://www.ebn.co.kr/news/articleView.html?idxno=1730878",
+      "source": "ebn.co.kr",
+      "published_at": "2026-11-09T10:16:00+09:00",
+      "raw_snippet": "및 회사채 발행 등 외부 자본 유치를 통한 매각을 공개경쟁입찰로 진행한다\"고 밝혔다. 인수의향서(LOI) 접수는 공고일부터 4주간 진행된다. 이후 예비실사를 거쳐 내년 1월 중 우선협상대상자를 선정할 예정이다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "우선협상대상자",
+        "naver_link": "https://www.ebn.co.kr/news/articleView.html?idxno=1730878",
+        "query_provenance": [
+          "우선협상대상자"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC 매각공고 게시… 새 주인 찾기 본격화",
+      "url": "http://www.journalist.or.kr/news/article.html?no=62039",
+      "source": "journalist.or.kr",
+      "published_at": "2026-11-09T10:07:00+09:00",
+      "raw_snippet": "JTBC는 “경쟁입찰 원칙에 따라 내년 1월 중 우선협상대상자를 선정할 예정”이라고 밝혔다. 또 “관련 법규와 회생법원 절차에 따라 투명하고 공정하게 매각을 진행할 것”이라며 “M&A를 통해 지속 가능한 성장...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "우선협상대상자",
+        "naver_link": "https://n.news.naver.com/mnews/article/127/0000040027?sid=102",
+        "query_provenance": [
+          "우선협상대상자"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC, 오늘 매각 공고…내년 1월 우선협상대상자 선정",
+      "url": "https://www.jasm.co.kr/news/view/324644/?sc=Naver",
+      "source": "jasm.co.kr",
+      "published_at": "2026-11-09T10:00:00+09:00",
+      "raw_snippet": "인수의향서(LOI) 접수는 공고일로부터 4주간 진행되며, 예비실사를 거쳐 내년 1월 중 우선협상대상자를 선정할 계획이다. JTBC 측은 \"관련 법규와 회생법원 절차에 따라 투명하고 공정하게 매각을 진행할 것\"이라며...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "우선협상대상자",
+        "naver_link": "https://www.jasm.co.kr/news/view/324644/?sc=Naver",
+        "query_provenance": [
+          "우선협상대상자"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC 오늘 매각 공고‥내년 1월 우선협상대상자 선정",
+      "url": "https://imnews.imbc.com/news/2026/econo/article/6864203_36932.html",
+      "source": "imnews.imbc.com",
+      "published_at": "2026-11-09T09:56:00+09:00",
+      "raw_snippet": "인수의향서 접수는 오늘부터 4주간 진행되고 예비실사를 거쳐 내년 1월 중 우선협상대상자를 선정한다는 계획입니다. JTBC는 \"관련 법규와 회생법원 절차에 따라 투명하고 공정하게 매각을 진행할 것\"이라며 \"인수...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "우선협상대상자",
+        "naver_link": "https://n.news.naver.com/mnews/article/214/0001534324?sid=101",
+        "query_provenance": [
+          "우선협상대상자"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC, 내년 1월 새 주인 찾는다 \"공정하게 매각 진행할 것\"",
+      "url": "https://economist.co.kr/article/view/ecn202611090003",
+      "source": "economist.co.kr",
+      "published_at": "2026-11-09T09:37:00+09:00",
+      "raw_snippet": "이후 의향서를 제출한 기업을 대상으로 예비실사를 진행한 뒤, 철저한 공개경쟁입찰 원칙 아래 내년 1월 중 우선협상대상자를 최종 선정할 계획이다. 이번 매각은 앞서 서울회생법원이 지난 3일 JTBC의 매각공고안을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "우선협상대상자",
+        "naver_link": "https://n.news.naver.com/mnews/article/243/0000105390?sid=101",
+        "query_provenance": [
+          "우선협상대상자"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC, 오늘 매각 공고…새 주인 찾는다",
+      "url": "https://www.goodnews1.com/news/articleView.html?idxno=465993",
+      "source": "goodnews1.com",
+      "published_at": "2026-11-09T09:34:00+09:00",
+      "raw_snippet": "공개경쟁입찰로 진행한다\"고 밝혔다. 인수의향서(LOI) 접수는 공고일로부터 4주간 진행되며, 예비실사를 거쳐 내년 1월 중 우선협상대상자를 선정할 계획이다. JTBC 측은 \"관련 법규와 회생법원 절차에 따라 투명하고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "예비입찰",
+        "naver_link": "https://www.goodnews1.com/news/articleView.html?idxno=465993",
+        "query_provenance": [
+          "예비입찰"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC 매각 절차 본격화…외부 자본 유치 나서, 내년 1월 우선협상자 선정 - 진일보 | 전남일보",
+      "url": "https://www.jnilbo.com/news/articleView.html?idxno=90000080746",
+      "source": "jnilbo.com",
+      "published_at": "2026-11-09T09:31:00+09:00",
+      "raw_snippet": "이번 매각은 공개경쟁입찰 방식으로 진행된다. 매각 공고와 함께 잠재적 인수자를 대상으로 인수의향서(LOI) 접수도 시작됐다. 접수 기간은 공고일로부터 4주간이며, 이후 예비실사를 거쳐 내년 1월 중 우선협상대상자를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "예비입찰",
+        "naver_link": "https://www.jnilbo.com/news/articleView.html?idxno=90000080746",
+        "query_provenance": [
+          "예비입찰"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC, 오늘 매각 공고...내년 1월 새 주인 윤곽",
+      "url": "https://www.ytn.co.kr/_ln/0106_202611090926188084",
+      "source": "ytn.co.kr",
+      "published_at": "2026-11-09T09:26:00+09:00",
+      "raw_snippet": "매각 주간사인 EY한영회계법인은 공개경쟁입찰을 통해 새 투자자를 찾고, 주식과 회사채를 새로 발행해... 인수의향서는 다음 달 4일까지 접수하며, 이후 예비실사를 거쳐 내년 1월 중 우선협상대상자를 선정할...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "예비입찰",
+        "naver_link": "https://n.news.naver.com/mnews/article/052/0002430106?sid=103",
+        "query_provenance": [
+          "예비입찰"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC, 오늘(9일) 매각 공고 게시…내년 1월 우선협상대상자 선정",
+      "url": "https://news.tf.co.kr/read/entertain/2386196.htm",
+      "source": "news.tf.co.kr",
+      "published_at": "2026-11-09T09:17:00+09:00",
+      "raw_snippet": "기간은 공고 게시일로부터 4주 간이며 접수가 마무리되면 예비실사가 진행된다. JTBC는 경쟁입찰 원칙에 따라 내년 1월 중 우선협상대상자를 선정할 예정이다. JTBC는 \"관련 법규와 회생법원 절차에 따라 투명하고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "예비입찰",
+        "naver_link": "https://m.entertain.naver.com/article/629/0000549809",
+        "query_provenance": [
+          "예비입찰"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC, 새 주인 찾는다…내년 1월 우선협상자 선정",
+      "url": "http://mbn.mk.co.kr/pages/news/newsView.php?category=mbn00007&news_seq_no=5229755",
+      "source": "mbn.mk.co.kr",
+      "published_at": "2026-11-09T09:16:00+09:00",
+      "raw_snippet": "공개경쟁입찰로 진행한다\"고 밝혔습니다. 인수의향서(LOI) 접수는 공고일로부터 4주간 진행되며, 예비실사를 거쳐 내년 1월 중 우선협상대상자를 선정할 계획입니다. JTBC 측은 \"관련 법규와 회생법원 절차에 따라...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "예비입찰",
+        "naver_link": "https://n.news.naver.com/mnews/article/057/0001977302?sid=103",
+        "query_provenance": [
+          "예비입찰"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC, 매각공고 게시…내년 1월 우선협상대상자 선정[시그널]",
+      "url": "https://www.sedaily.com/article/20111765?ref=naver",
+      "source": "sedaily.com",
+      "published_at": "2026-11-09T09:15:00+09:00",
+      "raw_snippet": "인수의향서 접수 기간은 공고 게시일로부터 4주 간이며, 접수가 마무리되면 예비실사가 진행된다. 경쟁입찰 원칙에 따라 내년 1월 중 우선협상대상자를 선정할 예정이다. JTBC 관계자는 “인수합병(M&A)을 통해 지속...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "예비입찰",
+        "naver_link": "https://n.news.naver.com/mnews/article/011/0004680060?sid=101",
+        "query_provenance": [
+          "예비입찰"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "“공개경쟁입찰” JTBC 새 주인 누가 될까?…내년 1월 우선협상대상자 ...",
+      "url": "https://www.mk.co.kr/article/12202035",
+      "source": "mk.co.kr",
+      "published_at": "2026-11-09T09:11:00+09:00",
+      "raw_snippet": "공개경쟁입찰로 진행한다”고 공지했다. 인수의향서(LOI) 접수는 공고일로부터 4주간 진행되며, 예비실사를 거쳐 2027년 1월 중 우선협상대상자를 선정할 계획이다. 앞서 지난 3일 서울회생법원은 JTBC의 매각공고안을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "예비입찰",
+        "naver_link": "https://n.news.naver.com/mnews/article/009/0005760754?sid=101",
+        "query_provenance": [
+          "예비입찰"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC, 매각 공고 내고 공개경쟁입찰 착수…4주간 인수의향서 접수",
+      "url": "https://www.mdtoday.co.kr/news/articleView.html?idxno=623815",
+      "source": "mdtoday.co.kr",
+      "published_at": "2026-11-09T09:08:00+09:00",
+      "raw_snippet": "9일 EY한영회계법인이 매각주간사로서 매각 공고를 내고, 공개경쟁입찰 방식으로 새로운 투자자를 찾기... 접수 기간은 이날부터 4주 동안 진행되며, 이후 예비실사를 거쳐 내년 1월 중 우선협상대상자가 선정될...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "예비입찰",
+        "naver_link": "https://www.mdtoday.co.kr/news/articleView.html?idxno=623815",
+        "query_provenance": [
+          "예비입찰"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC 매각 공고, 새 주인 찾기 본격화",
+      "url": "https://www.ddaily.co.kr/page/view/2026110909064637874",
+      "source": "ddaily.co.kr",
+      "published_at": "2026-11-09T09:07:00+09:00",
+      "raw_snippet": "공개경쟁입찰로 진행한다”고 밝혔다. 매각 공고 게시에 따라 잠재적 인수자를 대상으로 4주동안 인수의향서(LOI) 접수가 시작되며 예비실사를 거쳐 내년 1월 중 우선협상대상자를 선정할 예정이다. JTBC는 “관련...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "예비입찰",
+        "naver_link": "https://n.news.naver.com/mnews/article/138/0002247690?sid=105",
+        "query_provenance": [
+          "예비입찰"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[공식] JTBC, 새 주인 찾기 돌입…오늘(9일) 매각 공고 게시 \"투명하게 진행\"",
+      "url": "https://www.xportsnews.com/article/2217423",
+      "source": "xportsnews.com",
+      "published_at": "2026-11-09T08:58:00+09:00",
+      "raw_snippet": "접수는 매각 공고일로부터 4주간 진행되며, 이후 예비실사 절차에 들어간다. JTBC는 경쟁입찰 방식에 따라 내년 1월 중 우선협상대상자를 선정할 계획이다. JTBC 측은 \"관련 법규와 회생법원 절차에 따라 투명하고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "예비입찰",
+        "naver_link": "https://m.entertain.naver.com/article/311/0002078519",
+        "query_provenance": [
+          "예비입찰"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC, 새 주인 찾기 돌입...내년 1월 우선협상대상자 선정",
+      "url": "https://www.ikbc.co.kr/article/view/kbc202611090011",
+      "source": "ikbc.co.kr",
+      "published_at": "2026-11-09T08:50:00+09:00",
+      "raw_snippet": "공개경쟁입찰로 진행한다\"고 밝혔습니다. 인수의향서(LOI) 접수는 공고일로부터 4주간 진행됩니다. 예비실사를 거쳐 내년 1월 중 우선협상대상자를 선정할 계획입니다. JTBC 측은 \"관련 법규와 회생법원 절차에 따라...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "예비입찰",
+        "naver_link": "https://n.news.naver.com/mnews/article/660/0000120895?sid=102",
+        "query_provenance": [
+          "예비입찰"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC 매각 공고, 오늘부터…1월 중 우선협상대상자 선정",
+      "url": "http://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202611090026&t=NN",
+      "source": "wowtv.co.kr",
+      "published_at": "2026-11-09T08:48:00+09:00",
+      "raw_snippet": "공개경쟁입찰로 진행한다\"고 밝혔다. 인수의향서(LOI) 접수는 공고일로부터 4주간 진행된다. 이후 예비실사를 거쳐 내년 1월 중 우선협상대상자를 선정할 계획이다. JTBC 측은 \"관련 법규와 회생법원 절차에 따라...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "예비입찰",
+        "naver_link": "https://n.news.naver.com/mnews/article/215/0001272093?sid=101",
+        "query_provenance": [
+          "예비입찰"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC, 오늘(9일) 매각 공고 게시…”투명하고 공정하게 매각 진행”",
+      "url": "https://isplus.com/article/view/isp202611090029",
+      "source": "isplus.com",
+      "published_at": "2026-11-09T08:42:00+09:00",
+      "raw_snippet": "인수의향서 접수 기간은 공고 게시일로부터 4주 간이며, 접수가 마무리되면 예비실사가 진행된다. 경쟁입찰 원칙에 따라 내년 1월 중 우선협상대상자를 선정할 예정이다. JTBC는 “관련 법규와 회생법원 절차에 따라...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "예비입찰",
+        "naver_link": "https://m.entertain.naver.com/article/241/0003540682",
+        "query_provenance": [
+          "예비입찰"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC, 오늘 매각 공고…새 주인 찾기 돌입",
+      "url": "http://www.kookje.co.kr/news2011/asp/newsbody.asp?code=0200&key=20261109.99099002404",
+      "source": "kookje.co.kr",
+      "published_at": "2026-11-09T08:42:00+09:00",
+      "raw_snippet": "공개경쟁입찰로 진행한다”고 밝혔다. 인수의향서(LOI) 접수는 공고일로부터 4주간 진행되며, 예비실사를 거쳐 내년 1월 중 우선협상대상자를 선정할 계획이다. JTBC 측은 “관련 법규와 회생법원 절차에 따라...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "예비입찰",
+        "naver_link": "https://n.news.naver.com/mnews/article/658/0000160728?sid=101",
+        "query_provenance": [
+          "예비입찰"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC, 오늘 매각 공고…내년 1월 우선협상대상자 선정",
+      "url": "https://www.yna.co.kr/view/AKR20261109019500005?input=1195m",
+      "source": "yna.co.kr",
+      "published_at": "2026-11-09T08:33:00+09:00",
+      "raw_snippet": "공개경쟁입찰로 진행한다\"고 밝혔다. 인수의향서(LOI) 접수는 공고일로부터 4주간 진행되며, 예비실사를 거쳐 내년 1월 중 우선협상대상자를 선정할 계획이다. JTBC 측은 \"관련 법규와 회생법원 절차에 따라 투명하고...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "예비입찰",
+        "naver_link": "https://n.news.naver.com/mnews/article/001/0016430104?sid=103",
+        "query_provenance": [
+          "예비입찰"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC, 오늘 매각 공고...새 주인 찾기 절차 본격화",
+      "url": "https://www.slist.kr/news/articleView.html?idxno=780054",
+      "source": "slist.kr",
+      "published_at": "2026-11-09T08:26:00+09:00",
+      "raw_snippet": "인수의향서 접수 기간은 공고 게시일로부터 4주간이며 접수가 마무리되면 예비실사가 진행된다. 경쟁입찰 원칙에 따라 내년 1월 중 우선협상대상자를 선정할 예정이다. JTBC는 \"관련 법규와 회생법원 절차에 따라...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "예비입찰",
+        "naver_link": "https://www.slist.kr/news/articleView.html?idxno=780054",
+        "query_provenance": [
+          "예비입찰"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "JTBC 결국 새 주인 찾는다…오늘부터 공개 매각, 내년 1월 윤곽",
+      "url": "https://www.mk.co.kr/article/12202012",
+      "source": "mk.co.kr",
+      "published_at": "2026-11-09T08:19:00+09:00",
+      "raw_snippet": "공개경쟁입찰로 진행한다고 밝혔다. 이에 따라 이날부터 잠재적 인수자를 대상으로 인수의향서(LOI) 접수가 시작됐다. 접수 기간은 공고일로부터 4주간이며, 이후 예비실사와 인수제안서 접수 등의 절차를 거쳐 내년...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "예비입찰",
+        "naver_link": "https://m.entertain.naver.com/article/009/0005760732",
+        "query_provenance": [
+          "예비입찰"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[속보]JTBC 매각 절차 돌입..\"외부 자본 유치, 지속 가능 성장 기반\"",
+      "url": "https://www.starnewskorea.com/broadcast-show/2026/11/09/2026110908055672778",
+      "source": "starnewskorea.com",
+      "published_at": "2026-11-09T08:10:00+09:00",
+      "raw_snippet": "인수의향서 접수 기간은 공고 게시일로부터 4주 간이며, 접수가 마무리되면 예비실사가 진행된다. 경쟁입찰 원칙에 따라 내년 1월 중 우선협상대상자를 선정할 예정이다. JTBC는 \"관련 법규와 회생법원 절차에 따라...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "예비입찰",
+        "naver_link": "https://m.entertain.naver.com/article/108/0003485970",
+        "query_provenance": [
+          "예비입찰"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[포토] JTBC, 경영권 매각 본입찰 내년 1월로",
+      "url": "https://www.newscj.com/news/articleView.html?idxno=3447141",
+      "source": "newscj.com",
+      "published_at": "2026-11-09T14:10:00+09:00",
+      "raw_snippet": "기업회생 절차를 밟고 있는 JTBC가 공개경쟁입찰 방식의 경영권 매각에 본격 착수한 가운데 9일 서울 마포구에 위치한 JTBC 사옥의 모습.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "본입찰",
+        "naver_link": "https://www.newscj.com/news/articleView.html?idxno=3447141",
+        "query_provenance": [
+          "본입찰"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[포토] JTBC, 매각 착수",
+      "url": "https://www.newscj.com/news/articleView.html?idxno=3447204",
+      "source": "newscj.com",
+      "published_at": "2026-11-09T16:08:00+09:00",
+      "raw_snippet": "기업회생 절차를 밟고 있는 JTBC가 공개경쟁입찰 방식의 경영권 매각에 본격 착수한 가운데 9일 서울 마포구에 위치한 JTBC 사옥의 모습.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://www.newscj.com/news/articleView.html?idxno=3447204",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "[포토] JTBC, 오늘 매각 공고… 내년 1월 윤곽",
+      "url": "https://www.newscj.com/news/articleView.html?idxno=3447138",
+      "source": "newscj.com",
+      "published_at": "2026-11-09T14:10:00+09:00",
+      "raw_snippet": "기업회생 절차를 밟고 있는 JTBC가 공개경쟁입찰 방식의 경영권 매각에 본격 착수한 가운데 9일 서울 마포구에 위치한 JTBC 사옥의 모습.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 매각",
+        "naver_link": "https://www.newscj.com/news/articleView.html?idxno=3447138",
+        "query_provenance": [
+          "경영권 매각"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "업스테이지 \"엔비디아 투자 유치 예정\"…시리즈C 2차 진행",
+      "url": "https://www.newsis.com/view/NISX20261109_0003861016",
+      "source": "newsis.com",
+      "published_at": "2026-11-09T17:59:00+09:00",
+      "raw_snippet": "국내 인공지능(AI) 스타트업 업스테이지가 엔비디아로부터 투자를 받는다. 업스테이지는 진행 중인 시리즈C 2차 투자 라운드에서 엔비디아로부터 투자를 받을 예정이라고 9일 밝혔다. 투자가 마무리되면 아마존, AMD에...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "스타트업 투자유치",
+        "naver_link": "https://n.news.naver.com/mnews/article/003/0014311642?sid=105",
+        "query_provenance": [
+          "스타트업 투자유치"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "업스테이지, 엔비디아 투자 유치 추진 … 글로벌 빅테크 주주 확보 눈앞",
+      "url": "http://www.worktoday.co.kr/news/articleView.html?idxno=91728",
+      "source": "worktoday.co.kr",
+      "published_at": "2026-11-09T17:12:00+09:00",
+      "raw_snippet": "국내 인공지능(AI) 스타트업 업스테이지가 엔비디아의 투자를 유치할 전망이다. 아마존과 AMD에 이어 글로벌 AI 반도체 시장을 주도하는 엔비디아까지 투자자로 합류하면서 업스테이지의 해외 사업 확대와 기술 경쟁력...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "스타트업 투자유치",
+        "naver_link": "http://www.worktoday.co.kr/news/articleView.html?idxno=91728",
+        "query_provenance": [
+          "스타트업 투자유치"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    }
+  ]
+}

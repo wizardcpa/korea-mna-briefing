@@ -1246,6 +1246,36 @@ def explicit_funding_recipient(title: str, snippet: str = "") -> str:
     Investor names and technology descriptors cannot substitute for an omitted
     recipient. Snippet recovery requires a local, current fundraising clause.
     """
+    # A quoted statement belongs to its speaker, not to the investor inside
+    # the quote: A "B 투자 유치 예정". Bind both names within this clause;
+    # do not choose the only familiar investor from extracted metadata.
+    quoted_raise = re.match(
+        rf"^\s*(?:\[[^\]]+\]\s*)*(?P<recipient>{COMPANY_CORE})\s*[,，]?\s*"
+        rf"[\"‘“](?P<investor>{COMPANY_CORE}?)(?:로부터|으로부터|의)?\s+"
+        r"(?:투자\s*유치|투자를?\s*받)", title,
+    )
+    if quoted_raise:
+        recipient = clean_company_candidate(quoted_raise['recipient'])
+        investor = clean_company_candidate(quoted_raise['investor'])
+        if recipient and investor and recipient != investor:
+            return recipient
+    # Receipt headlines may not expose an explicit round. Current source
+    # prose can bind the recipient through A가 B로부터 투자를 받는다, but
+    # only when A is also in the headline and this is not a historical raise.
+    recipients: set[str] = set()
+    for sentence in re.split(r"(?<=[다요])\.|[!?…]", snippet):
+        if re.search(r"지난해|작년|과거|당시|이전|직전|앞서|20\d{2}년", sentence):
+            continue
+        for match in re.finditer(
+            rf"(?<![가-힣A-Za-z0-9])(?P<recipient>{COMPANY_CORE}?)(?:은|는|이|가)\s+"
+            rf"(?P<investor>{COMPANY_CORE}?)(?:으로부터|로부터)\s+"
+            r"(?:[^.!?…]{0,25}?\s+)?투자를?\s*받", sentence,
+        ):
+            name = clean_company_candidate(match['recipient'])
+            if name and re.search(rf"(?<![가-힣A-Za-z0-9]){re.escape(name)}(?=$|\W|[은는이가])", title):
+                recipients.add(name)
+    if len(recipients) == 1:
+        return next(iter(recipients))
     # A named recipient followed by a source-marked investor is unambiguous
     # headline evidence. Resolve it before snippets, whose sentence grammar
     # can mistake a name's final 이/가 for a particle (e.g. an AI brand).
@@ -1525,6 +1555,7 @@ def headline_personnel_change_subject(title: str) -> str:
 def _headline_process_target(clause: str) -> str:
     """Bind the target of a process clause before comparing whole headlines."""
     clause = LEADING_BRACKET_RE.sub("", clause).strip()
+    clause = re.sub(r'^[“"‘\'](?:공개경쟁입찰|공개매각)[”"’\']\s*', '', clause)
     multiword = re.search(
         rf"(?P<name>{COMPANY_CORE}\s+{MULTIWORD_ENTITY_SUFFIX})\s+(?:지분\s+)?(?:인수|매각)",
         clause, flags=re.IGNORECASE,
@@ -1533,8 +1564,18 @@ def _headline_process_target(clause: str) -> str:
         return clean_company_candidate(multiword["name"])
     milestone = r"(?:우선협상(?:대상자?|자)?|우협(?:대상자)?|예비입찰|본입찰)"
     patterns = (
+        # Relative dates and discourse words describe the process. They do
+        # not replace the named subject with a word next to '매각'.
+        rf"^(?P<target>{COMPANY_CORE})\s*[,，]?\s*"
+        r"(?:(?:결국|오늘(?:부터)?|이날|본격(?:적으로)?|내년\s*\d{1,2}월|올해\s*\d{1,2}월|\d{1,2}월|중)\s*)*"
+        r"새\s*주인\s*찾(?:는다|기|아)",
+        rf"^(?P<target>{COMPANY_CORE})\s+새\s*주인\s*누가\s*될까",
+        rf"^(?P<target>{COMPANY_CORE})\s*[,，]?\s*"
+        r"(?:신규|외부)\s*자본\s*유치(?:로|를\s*통해)\s*경영권\s*매각",
+        rf"^(?P<target>{COMPANY_CORE})\s*[,，]?\s*"
+        r"(?:오늘(?:\(\d+일\))?|이날|\d{1,2}일)\s*(?:부터\s*)?매각\s*공고",
         rf"^(?P<target>{COMPANY_CORE})\s*[,，]?\s*(?:본격\s+)?"
-        r"(?:매각\s*절차|공개경쟁입찰(?:로|을\s*통해)\s*매각)",
+        r"(?:매각\s*절차|공개\s*매각\s*공고|공개경쟁입찰(?:로|을\s*통해)\s*매각)",
         rf"^(?P<target>{COMPANY_CORE})\s*[,，]\s*"
         r"(?:[가-힣]{2,15}(?:업체|기업|회사|사))(?:에게|에)\s*(?:경영권\s*|지분\s*)?매각",
         rf"(?<![가-힣A-Za-z0-9])(?P<target>{COMPANY_CORE}?)(?:도)?\s+매물로(?=\s|…|⋯|\.|$)",
@@ -1616,6 +1657,11 @@ def headline_primary_transaction_target(title: str, snippet: str = "") -> str:
     response_target = issuer_tender_response_target(title, snippet)
     if response_target:
         return response_target
+    target_first = re.match(rf'^(?P<target>{COMPANY_CORE})\s+눈독들이는\s+', title)
+    if target_first and re.search(
+        rf'(?:…|\.{{2,}})\s*{re.escape(target_first["target"])}\s+(?:공개\s*)?매각\s*공고', title,
+    ):
+        return clean_company_candidate(target_first['target'])
     proposal = re.match(
         rf"^\s*(?:\[[^\]]+\]\s*)*(?P<target>{COMPANY_CORE})\s+인수하겠다(?:는데|던)", title,
     )
@@ -2992,6 +3038,41 @@ def _is_transaction_adviser_only(
     return not transaction_role
 
 
+def announced_corporate_acquisition_parties(title: str) -> tuple[str, str] | None:
+    """Read a current A-acquires-B headline, including a quoted/described B.
+
+    Require a complete acquisition assertion and keep facility/asset objects
+    out of this company pair. An acquisition in background or an acquisition
+    plan does not become a confirmed announcement through this helper.
+    """
+    headline = LEADING_BRACKET_RE.sub("", clean_html_text(title)).strip()
+    clauses = re.split(r"…|⋯|\.{3}", headline, maxsplit=1)
+    if len(clauses) == 2 and not re.search(r"인수|매각|합병|공개매수", clauses[0]):
+        headline = clauses[1].strip()
+    headline = re.sub(r"^(?:美|英|日|中|獨|佛|加|豪|印)\s*|^(?:미|영|일|독)\s+", "", headline)
+    amount = r"\d[\d,.]*\s*(?:조|억|만)\s*(?:원|달러|엔|유로|파운드)?\s*(?:에|규모로)?"
+    descriptor = r"(?:(?:[가-힣A-Za-z0-9·]+\s+){0,4}(?:기업|회사|업체|스타트업)\s+|(?:포토레지스트|반도체소재|화학소재)\s+)?"
+    match = re.match(
+        rf"^(?P<buyer>{COMPANY_CORE})\s*(?:[,，]\s*|\s+(?=[‘'\"“]))"
+        rf"{descriptor}[‘'\"“]?(?P<target>{COMPANY_CORE})[’'\"”]?\s*"
+        rf"(?:{amount}\s*)?인수(?P<tail>.*)$", headline, flags=re.I,
+    )
+    if not match:
+        return None
+    tail = match["tail"]
+    if not re.match(r"^(?:\s*발표(?=$|[\s.…⋯,，])|한다(?=$|[\s.…⋯,，])|$|[.…⋯,，])", tail):
+        return None
+    if re.search(r"철회|취소|무산|부인|사실\s*무근|예정|계획|가능성|검토|추진", tail[:28]):
+        return None
+    buyer, target = (clean_company_candidate(match[key]) for key in ("buyer", "target"))
+    if (not buyer or not target or buyer == target
+            or target.endswith(("사업", "사업부", "사업부문", "공장", "건물", "데이터센터", "채무", "보증금"))
+            or target in {"기업", "회사", "업체", "자회사", "계열사", "사업권", "잔액", "낙찰자"}
+            or re.search(r"(?:에게|에|을|를|의)$", target)):
+        return None
+    return buyer, target
+
+
 def _named_acquisition_pair(title: str) -> tuple[str, str] | None:
     """Return an explicit buyer/target pair from an acquisition headline.
 
@@ -3005,6 +3086,9 @@ def _named_acquisition_pair(title: str) -> tuple[str, str] | None:
     acquisition action so ordinary company lists are unaffected.
     """
 
+    announced = announced_corporate_acquisition_parties(title)
+    if announced:
+        return announced
     new_owner = re.match(
         rf"^[\"'‘’“”]*(?P<target>{COMPANY_CORE})\s+(?:새\s*주인|인수자)(?:에|은)\s+"
         rf"(?P<buyer>{COMPANY_CORE})(?=$|[\s.…⋯,:;!?‘’“”\[])",
@@ -4154,6 +4238,14 @@ def clean_company_candidate(raw: str) -> str:
     if "⋯" in value:
         value = value.rsplit("⋯", 1)[-1]
     value = value.replace("주식회사 ", "").replace("㈜", "").replace("(주)", "").strip()
+    # Process modifiers and inflected predicates are grammatical evidence,
+    # never transaction parties merely because they precede an action verb.
+    if re.fullmatch(
+        r"(?:공정|투명|신속|공평|엄격|원활)하게|(?:투자\s*)?유치(?:로|를|에)|"
+        r"공개|비공개|통한|(?:밝혔|나섰|전망입니|시작했|확정했)습니다|"
+        r"(?:접수|진행|절차)(?:에|로)|(?:발표|공고|게시)(?:하며|하고)", value,
+    ):
+        return ""
     if re.fullmatch(r"\d+\s*(?:년|개월|월|일|주|분기)\s*(?:간|째|동안)", value):
         return ""
     ticker_shares = re.fullmatch(r"([A-Za-z][A-Za-z0-9&.+-]{1,15})주식", value)

@@ -53,6 +53,7 @@ from newsclipper.taxonomy import (
     is_mandatory_tender_offer_legal_reform_event,
     is_samsung_sdi_display_stake_sale_title,
     is_transaction_enforcement_coverage,
+    is_merger_remedy_supervision_reform,
 )
 
 
@@ -1600,6 +1601,10 @@ def _cluster_items_with_entity_identity(
     # greedy pass could miss A-C when A-B and B-C expressed different stages.
     parents = list(range(len(items)))
     keys = [issue_key(item) for item in items]
+    tranches_by_funding_key: dict[str, set[str]] = {}
+    for item, key in zip(items, keys):
+        if key.startswith('funding:'):
+            tranches_by_funding_key.setdefault(key, set()).update(funding_headline_tranches(item))
     enforcement_assignments = _enforcement_anchor_assignments(items)
     keys = [enforcement_assignments.get(id(item), key) for item, key in zip(items, keys)]
     component_members = [{index} for index in range(len(items))]
@@ -1745,6 +1750,12 @@ def _cluster_items_with_entity_identity(
                 keys[left_index] == keys[right_index]
                 and not keys[left_index].startswith("company:")
             )
+            if (keys[left_index] == keys[right_index]
+                    and len(tranches_by_funding_key.get(keys[left_index], set())) > 1
+                    and bool(funding_headline_tranches(left)) != bool(funding_headline_tranches(right))):
+                # Generic round coverage cannot choose arbitrarily between
+                # two explicitly different installments in the same run.
+                continue
             if _kdb_life_transaction_role_conflict(left, right):
                 continue
             if _kai_stake_direction_conflict(left, right):
@@ -1838,6 +1849,9 @@ def _cluster_items_with_entity_identity(
 
 
 def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
+    reform_keys = {merger_remedy_policy_event_key(item) for item in items}
+    if len(reform_keys) == 1 and '' not in reform_keys:
+        return next(iter(reform_keys))
     personal_sales = {_personal_share_disposal_key(item) for item in items}
     if len(personal_sales) == 1 and "" not in personal_sales:
         return next(iter(personal_sales))
@@ -4126,6 +4140,7 @@ def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
 
     semantic_key = (
         _dart_acquisition_withdrawal_event_key(item)
+        or merger_remedy_policy_event_key(item)
         or _tax_reform_policy_event_key(item)
         or _regulatory_event_key(item)
         or _governance_event_key(item)
@@ -4408,6 +4423,17 @@ def _tax_reform_policy_event_key(item: ClassifiedItem) -> str | None:
         else "undated"
     )
     return f"policy:tax-reform:{year}:{topic}"
+
+
+def merger_remedy_policy_event_key(item: ClassifiedItem) -> str:
+    if not is_merger_remedy_supervision_reform(item.item.title, item.item.raw_snippet):
+        return ''
+    if item.item.published_at is None:
+        return ''
+    # Authority and narrowly identified rule topic remain stable across
+    # publisher paraphrases; the annual generation avoids reusing a prior
+    # year's amendment. Enactment/proposal are facts, not separate identities.
+    return f'policy:kftc:{item.item.published_at.year}:merger-remedy-supervision'
 
 
 def _dart_acquisition_withdrawal_event_key(
@@ -6994,6 +7020,19 @@ def funding_headline_rounds(item: ClassifiedItem) -> set[str]:
     return rounds
 
 
+def funding_headline_tranches(item: ClassifiedItem) -> set[str]:
+    """Explicit current financing installment, never an unrelated ordinal."""
+    title = item.item.title
+    if re.search(r'지난해|작년|과거|이전\s*라운드', title):
+        return set()
+    matches = re.finditer(
+        r'(?:시리즈\s*[a-f]|series\s*[a-f])\s*(?:라운드\s*)?(\d{1,2})\s*차|'
+        r'(\d{1,2})\s*차\s*(?:시리즈\s*[a-f]|series\s*[a-f])',
+        title, flags=re.IGNORECASE,
+    )
+    return {str(int(match[1] or match[2])) for match in matches}
+
+
 def funding_items_compatible(items: Sequence[ClassifiedItem], *, allow_undated: bool = False) -> bool:
     """Keep distinct recipients, rounds and distant raises out of one component."""
     if len({issue_key(item) for item in items}) != 1:
@@ -7005,6 +7044,8 @@ def funding_items_compatible(items: Sequence[ClassifiedItem], *, allow_undated: 
         return False
     rounds = set().union(*(funding_headline_rounds(item) for item in items))
     if len(rounds) > 1:
+        return False
+    if len(set().union(*(funding_headline_tranches(item) for item in items))) > 1:
         return False
     # An explicitly separate/extended financing must not be absorbed into an
     # earlier base round through a generic recipient-only news headline.

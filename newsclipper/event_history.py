@@ -27,6 +27,7 @@ from newsclipper.company_extractor import (
     explicit_ipo_roundup_title_issuers,
     headline_primary_transaction_clause,
     headline_primary_transaction_target,
+    explicit_funding_recipient,
     is_plausible_transaction_entity,
     joint_acquisition_evidence,
     largest_shareholder_change_parties,
@@ -62,6 +63,8 @@ from newsclipper.issues import (
     event_item_chronology_key,
     funding_amount_review,
     funding_headline_rounds,
+    funding_headline_tranches,
+    merger_remedy_policy_event_key,
     issue_key,
     regulatory_asset_cluster_key,
     union_merger_event_key,
@@ -1042,11 +1045,14 @@ def _delivered_semantic_facts_by_url(
                     funding_title = re.sub(r"^\d+\.\s+", "", title)
                     funding_lead = LEADING_COUNTERPARTY_RE.match(funding_title)
                     funding_rounds = _round_facts(funding_title)
-                    if funding_lead and len(funding_rounds) == 1 and FUNDING_ACTION_RE.search(funding_title):
-                        subject = _normalize_funding_subject(canonical_company_name(funding_lead.group("party")))
+                    funding_recipient = explicit_funding_recipient(funding_title)
+                    if (funding_lead or funding_recipient) and len(funding_rounds) == 1 and FUNDING_ACTION_RE.search(funding_title):
+                        subject = _normalize_funding_subject(canonical_company_name(funding_recipient or funding_lead.group("party")))
                         if subject and subject not in AMBIGUOUS_FUNDING_SUBJECTS:
                             facts.update(funding_rounds)
                             facts.add("funding-subject:" + subject)
+                            for tranche in re.findall(r'(?:시리즈\s*[a-f]|series\s*[a-f])\s*(?:라운드\s*)?(\d{1,2})\s*차', funding_title, flags=re.IGNORECASE):
+                                facts.add('round-tranche:' + str(int(tranche)))
                     for source in re.finditer(r'<a\s+href="([^"]+)"[^>]*>(.*?)</a>', card):
                         source_url = html.unescape(source.group(1))
                         label = html.unescape(re.sub(r"<[^>]*>", "", source.group(2)))
@@ -1213,7 +1219,16 @@ def _receipt_identity_comparison_facts(
     wanted_analyses: dict[tuple[str, str], set[str]] = {}
     wanted_corrections: dict[tuple[str, str], set[str]] = {}
     wanted_owner_results: dict[tuple[str, str], set[str]] = {}
+    wanted_scopes: dict[tuple[str, str], set[str]] = {}
     for event_id, items in current_items.items():
+        scoped = {_receipt_process_or_funding_scope(item) for item in items}
+        scoped.discard(None)
+        if len(scoped) == 1:
+            scope = next(iter(scoped))
+            if ((scope[0] == 'sale-process' and event_id == 'event:ownership-transfer:' + scope[1])
+                    or (scope[0] == 'funding' and event_id.startswith('event:funding:' + scope[1] + ':'))
+                    or (scope[0] == 'funding' and event_id == 'event:funding:' + scope[1])):
+                wanted_scopes.setdefault(scope, set()).add(event_id)
         owner_pairs = {
             tuple(canonical_company_name(value) for value in pair) if pair else None
             for item in items
@@ -1234,7 +1249,7 @@ def _receipt_identity_comparison_facts(
         signatures = {signature for item in items if (signature := _receipt_transaction_signature(item))}
         if len(signatures) == 1:
             wanted.setdefault(next(iter(signatures)), set()).add(event_id)
-    if not (wanted or wanted_analyses or wanted_corrections or wanted_owner_results) or not cards:
+    if not (wanted or wanted_analyses or wanted_corrections or wanted_owner_results or wanted_scopes) or not cards:
         return {}
     from newsclipper.classifier import classify_item
     from newsclipper.config import load_queries
@@ -1254,6 +1269,30 @@ def _receipt_identity_comparison_facts(
         # The empty snippet is deliberate: metadata and an unseen article body
         # cannot supply facts that the recipient never saw in the sent card.
         projected = classify_item(NewsItem(title, url, urlsplit(url).hostname or "", sent_at, "", "news_search"), queries)
+        scope = _receipt_process_or_funding_scope(projected)
+        for event_id in wanted_scopes.get(scope, ()):
+            current = current_items[event_id]
+            if scope[0] == 'funding':
+                # A later separate round cannot borrow a prior round's facts.
+                # The sent headline must name the same round; a generic title
+                # can bridge only when its exact source belongs to this run.
+                current_rounds = set().union(*(funding_headline_rounds(item) for item in current))
+                sent_rounds = funding_headline_rounds(projected)
+                current_tranches = set().union(*(funding_headline_tranches(item) for item in current))
+                sent_tranches = funding_headline_tranches(projected)
+                same_source = any(event_url_hash(item.item.url) == url_hash for item in current)
+                if sent_rounds and current_rounds and sent_rounds != current_rounds:
+                    continue
+                if sent_tranches and current_tranches and sent_tranches != current_tranches:
+                    continue
+                if bool(sent_tranches) != bool(current_tranches) and not same_source:
+                    continue
+                if not sent_rounds and current_rounds and not same_source:
+                    continue
+                if not any(item.item.published_at and abs(item.item.published_at - sent_at) <= FUNDING_NEWS_WINDOW for item in current):
+                    continue
+            visible = material_event_facts([projected])
+            result.setdefault(event_id, set()).update(visible or {'status:observed'})
         delivered_owner = largest_shareholder_change_parties(title)
         owner_pair = tuple(canonical_company_name(value) for value in delivered_owner) if delivered_owner else None
         for event_id in wanted_owner_results.get(owner_pair, ()):
@@ -1284,6 +1323,21 @@ def _receipt_identity_comparison_facts(
         for event_id in wanted[signature]:
             result.setdefault(event_id, set()).update(facts)
     return result
+
+
+def _receipt_process_or_funding_scope(item: ClassifiedItem) -> tuple[str, str] | None:
+    """Bind a sent headline directly, without trusting its old event ID."""
+    title = item.item.title
+    recipient = explicit_funding_recipient(title, item.item.raw_snippet)
+    if not recipient and issue_key(item).startswith('funding:'):
+        recipient = issue_key(item).removeprefix('funding:')
+    if recipient and re.search(r'투자\s*유치|투자를?\s*받', title):
+        return 'funding', canonical_company_name(recipient)
+    target = headline_primary_transaction_target(title, item.item.raw_snippet)
+    if (target and re.search(r'매각|새\s*주인', title)
+            and not re.search(r'인수\s*(?:완료|계약)|매각\s*완료|지분\s*\d', title)):
+        return 'sale-process', canonical_company_name(target)
+    return None
 
 
 def _delivered_owner_result_comparison_facts(
@@ -1385,7 +1439,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     is_legal_reform_event = (
         event_id.startswith("alias:")
         and event_id.endswith("|legal-reform")
-    )
+    ) or event_id.startswith('policy:kftc:')
     ownership_subject = (
         event_id.removeprefix("event:ownership-transfer:")
         if event_id.startswith("event:ownership-transfer:")
@@ -1537,6 +1591,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             item_status_facts.discard("status:preferred-bidder")
         has_current_renewed_contract |= "status:contract" in current_supplements
         current_state = _classified_current_state(classified, transaction_evidence_text)
+        bid_states = _bid_milestone_states(transaction_evidence_source)
         if has_partial_transaction_completion(item):
             item_status_facts.add("status:partial-completed")
         if (
@@ -1547,12 +1602,26 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
                 event_id,
                 classified,
             )
+            and "status:preferred-bidder" not in (
+                (bid_states["pending"] | bid_states["negated"]) - bid_states["asserted"]
+            )
         ):
             # The headline can say only ``새 주인`` while a scoped current
             # evidence sentence names the actual milestone.  The classifier
             # exposes that reviewed semantic result as a tag; preserve it as
             # the event state instead of falling back to generic progress.
             item_status_facts.add("status:preferred-bidder")
+        item_status_facts.difference_update(SALE_LAUNCH_PATTERNS)
+        item_status_facts.update(_sale_launch_facts(item.title, published_at=item.published_at))
+        # Headlines often omit 'planned' after a calendar month, while the
+        # source sentence explicitly says it will select a bidder later.
+        # Require an achieved predicate before overriding that local evidence.
+        for fact in bid_states['pending'] | bid_states['negated']:
+            if not re.search(
+                '(?:' + MNA_BID_STATUS_PATTERNS[fact] + r').{0,12}(?:선정|낙점|마감|완료)(?:했다|됐다|했|됐|완료|확정|된)',
+                _normalize_material_text(item.title),
+            ):
+                item_status_facts.discard(fact)
         # A reaction can quote words such as "철회", "취소" or "중단"
         # without establishing that the transaction itself ended.  Treat the
         # reaction role as a hard provenance boundary: a terminal fact must
@@ -1597,6 +1666,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             # A past raise mentioned below an unlabelled headline must not
             # become the identity or material fact of today's financing.
             facts.update("round:" + value for value in funding_headline_rounds(classified))
+            facts.update('round-tranche:' + value for value in funding_headline_tranches(classified))
         else:
             facts.update(_round_facts(transaction_evidence_source))
         headline_round_facts.update(_round_facts(item.title))
@@ -1619,12 +1689,13 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
                 # and admit snippet-only amounts only when the amount is directly
                 # labelled as this transaction's price.
                 price_headline = _owner_result_primary_price_title(item.title, item.raw_snippet)
-                facts.update(_price_facts(price_headline))
+                facts.update(_price_facts(price_headline, role_evidence=item.raw_snippet))
                 if not personal_disposal and price_headline == item.title:
                     facts.update(
                         _price_facts(
                             transaction_evidence_source,
                             explicit_only=True,
+                            role_evidence=item.raw_snippet,
                         )
                     )
                     facts.update(_linked_aggregate_acquisition_price_facts(item, transaction_evidence_source))
@@ -2825,10 +2896,12 @@ def _receipt_funding_round_matches(event_id: str, visible: set[str]) -> bool:
     if not event_id.startswith("event:funding:"):
         return False
     subject, _, discriminator = event_id.removeprefix("event:funding:").partition(":")
+    round_name, _, tranche = discriminator.partition(':tranche:')
     return (
         discriminator.startswith("round:")
         and "funding-subject:" + subject in visible
-        and {value for value in visible if value.startswith("round:")} == {discriminator}
+        and {value for value in visible if value.startswith("round:")} == {round_name}
+        and {value for value in visible if value.startswith('round-tranche:')} == ({'round-tranche:' + tranche} if tranche else set())
     )
 
 
@@ -2837,13 +2910,15 @@ def _receipt_funding_rounds_for_entry(
     entry: dict[str, Any],
     receipt_title_facts: dict[str, set[str]],
 ) -> set[str]:
-    return {
-        fact
-        for url_hash in _entry_url_hashes(entry)
-        if "funding-subject:" + subject in receipt_title_facts.get(url_hash, set())
-        for fact in receipt_title_facts[url_hash]
-        if fact.startswith("round:")
-    }
+    result: set[str] = set()
+    for url_hash in _entry_url_hashes(entry):
+        visible = receipt_title_facts.get(url_hash, set())
+        if 'funding-subject:' + subject not in visible:
+            continue
+        tranches = {value.removeprefix('round-tranche:') for value in visible if value.startswith('round-tranche:')}
+        suffix = ':tranche:' + next(iter(tranches)) if len(tranches) == 1 else ''
+        result.update(fact + suffix for fact in visible if fact.startswith('round:'))
+    return result
 
 
 def _current_event_provenance(
@@ -3696,6 +3771,8 @@ def _is_trusted_editorial_event_id(
     if semantic_id.startswith("policy:tax-reform:"):
         parts = semantic_id.split(":")
         return len(parts) == 4 and parts[2].isdigit()
+    if semantic_id.startswith('policy:kftc:'):
+        return bool(cluster.items) and all(merger_remedy_policy_event_key(item) == semantic_id for item in cluster.items)
     return False
 
 
@@ -3843,7 +3920,9 @@ def _conservative_funding_event_id(cluster: IssueCluster, semantic_id: str) -> s
         amounts.update(_funding_material_amount_discriminators(title))
 
     if len(rounds) == 1:
-        return f"event:funding:{subject}:{next(iter(rounds))}"
+        tranches = set().union(*(funding_headline_tranches(item) for item in cluster.items))
+        suffix = ':tranche:' + next(iter(tranches)) if len(tranches) == 1 else ''
+        return f"event:funding:{subject}:{next(iter(rounds))}{suffix}"
     if (has_explicit_funding_action or has_material_funding_context) and len(amounts) == 1:
         return f"event:funding:{subject}:{next(iter(amounts))}"
     if (
@@ -4099,6 +4178,12 @@ def _status_facts(text: str, *, source_text: str | None = None) -> set[str]:
         for fact, terms in groups.items()
         if any(term in text for term in terms)
     }
+    # A proposed January bidder selection is not today's chosen bidder.
+    # Preserve concise achieved-stage headlines, but honor local future and
+    # negative qualifiers instead of promoting the mere milestone keyword.
+    bid_states = _bid_milestone_states(source_text or text)
+    facts.difference_update((bid_states["pending"] | bid_states["negated"]) - bid_states["asserted"])
+    facts.update(_sale_launch_facts(source_text or text))
     if re.search(
         r"공개매각.{0,16}(?:판(?:을)?바꾼|전환|채비|준비|재입찰|재추진)",
         text,
@@ -4284,6 +4369,59 @@ def _has_actual_failed_status(text: str) -> bool:
         text,
     )
     return not requested_stop or bool(completed_stop)
+
+
+MNA_BID_STATUS_PATTERNS = {
+    "status:preferred-bidder": r"우선협상(?:대상자?|자)|우협(?:대상자)?",
+    "status:binding-bid": r"본입찰",
+    "status:preliminary-bid": r"예비입찰",
+}
+SALE_LAUNCH_PATTERNS = {
+    "status:sale-notice-published": r"매각공고(?!안)(?:를)?(?:게시|게재|공개|발표|냈|내고)|(?:오늘|이날)(?:부터)?(?:매각공고(?!안)|공개매각)",
+    "status:loi-opened": r"(?:인수의향서(?:\(loi\))?|loi)(?:를)?접수(?:를)?(?:시작|개시|착수)",
+}
+
+
+def _sale_launch_facts(text: str, *, published_at: datetime | None = None) -> set[str]:
+    # A later planned bidder selection terminates the notice's clause scope.
+    # '오늘 공고 게시하고 내년 우협 선정 예정' has an achieved notice.
+    states = _milestone_states(text, {**SALE_LAUNCH_PATTERNS, **MNA_BID_STATUS_PATTERNS})
+    facts = set(states['asserted']).intersection(SALE_LAUNCH_PATTERNS)
+    # A bare future date in a headline is meaningful only against its source
+    # publication clock. '9일 공고 게시' on the 3rd is still a schedule.
+    if published_at and facts:
+        for clause in _status_fact_clauses(text):
+            for fact, pattern in SALE_LAUNCH_PATTERNS.items():
+                for match in re.finditer(pattern, clause):
+                    prefix = clause[max(0, match.start() - 18):match.start()]
+                    date_hint = re.search(r"(?:(\d{1,2})월)?(\d{1,2})일[^\d]*$", prefix)
+                    if not date_hint:
+                        continue
+                    month = int(date_hint[1]) if date_hint[1] else published_at.month
+                    day = int(date_hint[2])
+                    if (month, day) > (published_at.month, published_at.day):
+                        facts.discard(fact)
+    return facts
+
+
+def _bid_milestone_states(text: str) -> dict[str, set[str]]:
+    result: dict[str, set[str]] = {'asserted': set(), 'pending': set(), 'negated': set()}
+    for clause in _status_fact_clauses(text):
+        states = _milestone_states(clause, {**SALE_LAUNCH_PATTERNS, **MNA_BID_STATUS_PATTERNS})
+        for fact, pattern in MNA_BID_STATUS_PATTERNS.items():
+            mentions = list(re.finditer(pattern, clause))
+            if mentions and all(re.match(
+                r'(?:은|는|선정|실시|진행)*(?:내년|내달|내주|내일|다음(?:달|주|해))',
+                clause[match.end():],
+            ) for match in mentions):
+                # Only an immediately following calendar qualifier modifies
+                # this bid. A future action later in the sentence cannot
+                # erase a completed IPO or another current milestone.
+                states['asserted'].discard(fact)
+                states['pending'].add(fact)
+        for state in result:
+            result[state].update(states[state].intersection(MNA_BID_STATUS_PATTERNS))
+    return result
 
 
 IPO_STATUS_PATTERNS = {
@@ -5088,6 +5226,7 @@ def _is_material_update_fact(fact: str) -> bool:
             "party:",
             "condition:",
             "round:",
+            "round-tranche:",
             "amount:",
             "funding-amount:",
             "funding-target:",
@@ -5288,6 +5427,7 @@ def _price_facts(
     text: str,
     *,
     explicit_only: bool = False,
+    role_evidence: str = "",
 ) -> set[str]:
     facts: set[str] = set()
     source = str(text or "")
@@ -5328,6 +5468,8 @@ def _price_facts(
         flags=re.IGNORECASE,
     ):
         if amount_is_share_cancellation(source, match.start(), match.end()):
+            continue
+        if _amount_is_bound_capital_spending(source, match.start(), match.end(), role_evidence):
             continue
         prefix = source[max(0, match.start() - 32) : match.start()]
         context = source[
@@ -5374,6 +5516,8 @@ def _price_facts(
 
     for amount in iter_korean_won_amounts(source):
         if amount_is_share_cancellation(source, amount.start, amount.end):
+            continue
+        if _amount_is_bound_capital_spending(source, amount.start, amount.end, role_evidence):
             continue
         prefix = source[max(0, amount.start - 32) : amount.start]
         context = source[
@@ -5425,6 +5569,40 @@ def _price_facts(
         facts.add(f"price:{normalized_price}")
     facts.difference_update(_trailing_truncated_orphan_price_facts(source))
     return facts
+
+
+def _amount_is_bound_capital_spending(source: str, start: int, end: int, role_evidence: str = "") -> bool:
+    """Bind a construction/capacity budget to its amount, not to every deal.
+
+    A portal lead can begin with ``이는 ... 건설을 위한 투자 계획`` referring
+    to the headline's last investment amount. It corrects that weak investment
+    label only; a separately labelled acquisition price is never erased merely
+    because the same article also discusses capex or undisclosed consideration.
+    """
+    before, after = source[max(0, start - 65):start], source[end:end + 100]
+    facility = r"(?:데이터\s*센터|공장|설비|시설|생산\s*능력|생산\s*거점)"
+    work = r"(?:건설|신설|증설|확충|구축)"
+    capex = rf"(?:{facility}\s*(?:{work})?(?:을|를)?\s*(?:위한\s*)?투자|{work}\s*(?:비용|비|투자)|capex)"
+    if re.search(rf"{capex}(?:\s*(?:계획|예산|금액|규모|액|금))?(?:은|는|이|가)?\s*(?:총\s*)?(?:약\s*)?$", before, flags=re.IGNORECASE):
+        return True
+    if re.match(rf"\s*(?:을|를|의)?\s*{capex}", after, flags=re.IGNORECASE):
+        return True
+    # Generic investment labels also occur in explicit capex phrases above.
+    # Protect a separate deal-price assertion only after resolving those roles.
+    if _amount_has_explicit_deal_price_context(source, start, end):
+        return False
+    # The anaphor must immediately follow this investment assertion, and must
+    # not cross a new amount or an unrelated actor/sentence.
+    local_tail = re.split(r"(?<=[.!?])\s+|[|]", after, maxsplit=1)[0]
+    if not re.match(r"\s*(?:을|를)?\s*투자(?:\s|[.!?…]|$|할|하|했|한다)", local_tail):
+        return False
+    if re.search(r"\d[\d,.]*\s*(?:억|조|만|원|달러)", local_tail):
+        return False
+    following = source[end + len(local_tail):].lstrip(" .!?…")
+    if not following:
+        following = str(role_evidence or "").strip()
+    explanatory = re.match(r"^(?:이는|이\s*(?:금액|투자금|투자액|자금)(?:은|는))\s*([^.!?|]{1,180})", following)
+    return bool(explanatory and re.search(capex, explanatory.group(1), flags=re.IGNORECASE))
 
 
 def _trailing_truncated_orphan_price_facts(source: str) -> set[str]:

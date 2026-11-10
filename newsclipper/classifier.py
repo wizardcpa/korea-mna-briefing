@@ -27,6 +27,7 @@ from newsclipper.company_extractor import (
     headline_primary_transaction_target, is_plausible_transaction_entity,
     headline_personnel_change_subject,
     portfolio_finance_rebuttal_evidence,
+    announced_corporate_acquisition_parties,
 )
 from newsclipper.dart_reports import (
     is_supporting_financial_report,
@@ -4328,6 +4329,8 @@ def _confirmed_headline_transaction_tags(title: str) -> list[str]:
 
     if is_tentative_transaction_milestone(title):
         return []
+    if announced_corporate_acquisition_parties(title):
+        return ["인수 발표"]
     lowered = title.lower()
     milestone_text = re.sub(
         r"(?:인수|매각|합병)\s*계약\s*(?:기간|기한)",
@@ -4416,6 +4419,8 @@ def _confirmed_headline_transaction_tags(title: str) -> list[str]:
 def _has_current_transaction_outcome_headline(title: str) -> bool:
     """Return whether a headline itself announces a current concrete event."""
 
+    if announced_corporate_acquisition_parties(title):
+        return True
     lowered = title.lower()
     lowered = re.sub(
         r"(?:인수|매각|합병)\s*계약\s*(?:기간|기한)",

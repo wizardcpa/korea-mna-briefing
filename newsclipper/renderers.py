@@ -45,6 +45,8 @@ from newsclipper.event_history import (
     _capital_market_pending_status_facts,
     _capital_market_status_facts,
     _policy_status_facts,
+    _price_facts,
+    _amount_is_bound_capital_spending,
     cluster_event_aliases,
     history_event_id,
     material_event_facts,
@@ -968,6 +970,8 @@ def _telegram_supplement_stage_facts(label: str) -> set[str]:
         "거래 종결": "status:completed", "계약 체결": "status:contract",
         "일부 거래 완료·잔여 거래 예정": "status:partial-completed",
         "우선협상대상자 선정": "status:preferred-bidder",
+        "매각공고 게시": "status:sale-notice-published",
+        "인수의향서 접수 개시": "status:loi-opened",
         "본입찰": "status:binding-bid", "예비입찰": "status:preliminary-bid",
         "실사 착수": "status:due-diligence", "거래 일정 연기": "status:process-delayed",
         "무산·철회": "status:failed", "공개매수": "status:tender-offer",
@@ -1173,6 +1177,8 @@ def _cluster_material_status_label(cluster: IssueCluster) -> str:
         "계약 체결": "status:contract",
         "공개매각 전환": "status:public-sale-preparation",
         "공개매각": "status:public-sale-preparation",
+        "매각공고 게시": "status:sale-notice-published",
+        "인수의향서 접수 개시": "status:loi-opened",
         "우선협상대상자 선정": "status:preferred-bidder",
         "본입찰": "status:binding-bid",
         "예비입찰": "status:preliminary-bid",
@@ -1193,6 +1199,8 @@ def _cluster_material_status_label(cluster: IssueCluster) -> str:
         ("status:binding-bid", "본입찰"),
         ("status:preliminary-bid", "예비입찰"),
         ("status:due-diligence", "실사 착수"),
+        ("status:loi-opened", "인수의향서 접수 개시"),
+        ("status:sale-notice-published", "매각공고 게시"),
     ):
         if fact in facts:
             return label
@@ -1479,6 +1487,7 @@ def _telegram_material_update_extra(
         desired.difference_update({
             "status:preferred-bidder", "status:binding-bid",
             "status:preliminary-bid", "status:preliminary-bid-closed", "status:due-diligence",
+            "status:sale-notice-published", "status:loi-opened",
         })
     if "status:completed" in primary_facts:
         desired.discard("status:contract")
@@ -1797,7 +1806,7 @@ def _telegram_title_facts(item: ClassifiedItem, title: str) -> set[str]:
             facts.discard("stage:confirmed")
     if facts.intersection({"status:contract", "status:completed"}):
         facts.add("stage:confirmed")
-    elif facts.intersection({"status:preferred-bidder", "status:binding-bid", "status:preliminary-bid", "status:due-diligence", "status:process-restart"}):
+    elif facts.intersection({"status:preferred-bidder", "status:binding-bid", "status:preliminary-bid", "status:due-diligence", "status:process-restart", "status:sale-notice-published", "status:loi-opened"}):
         facts.add("stage:ongoing")
     title_control_patterns = {
         "control_transfer": r"경영권|최대주주",
@@ -1814,6 +1823,11 @@ def _telegram_title_facts(item: ClassifiedItem, title: str) -> set[str]:
     ) else set()
     amount = "" if item.deal_status == "rumor" else _transaction_amount(visible_item)
     visible_amounts = _visible_amount_facts(facts, amount)
+    # A visible investment budget is not visible acquisition consideration.
+    # Use a source-bound role correction only to remove that mislabel; never
+    # import a hidden amount from the article into displayed/sent facts.
+    rejected_price_roles = _price_facts(title) - _price_facts(title, role_evidence=item.item.raw_snippet)
+    visible_amounts.difference_update(rejected_price_roles)
     if effective_event_type(item) == EVENT_STARTUP_FUNDING and item.deal_status != "rumor":
         # These facts were extracted from this displayed title alone. The
         # funding parser distinguishes a current raise from a cumulative total;
@@ -1866,6 +1880,8 @@ def _telegram_material_fact_labels(
         "status:binding-bid": "본입찰",
         "status:preliminary-bid": "예비입찰",
         "status:due-diligence": "실사 착수",
+        "status:sale-notice-published": "매각공고 게시",
+        "status:loi-opened": "인수의향서 접수 개시",
         "status:process-delayed": "거래 일정 연기",
         "status:regulatory-review": "기업결합 심사",
         "status:regulatory-subcommittee-passed": "안건소위 통과·최종 승인 대기",
@@ -2060,7 +2076,7 @@ def _telegram_visible_item_facts(item: ClassifiedItem) -> set[str]:
     if facts.intersection({"status:contract", "status:completed"}):
         # A visible signed/completed milestone entails the broader phase.
         facts.add("stage:confirmed")
-    elif facts.intersection({"status:preferred-bidder", "status:binding-bid", "status:preliminary-bid", "status:due-diligence", "status:process-restart"}):
+    elif facts.intersection({"status:preferred-bidder", "status:binding-bid", "status:preliminary-bid", "status:due-diligence", "status:process-restart", "status:sale-notice-published", "status:loi-opened"}):
         facts.add("stage:ongoing")
     return facts
 
@@ -4255,6 +4271,8 @@ def _transaction_amount(item: ClassifiedItem) -> str:
         for pattern in patterns:
             matches = re.finditer(pattern, text, flags=re.IGNORECASE)
             for match in matches:
+                if _amount_is_bound_capital_spending(text, match.start(), match.end(), item.item.raw_snippet):
+                    continue
                 if (match.groupdict().get("jo") or match.groupdict().get("eok")) and parse_korean_won_amount(match.group().removesuffix("대")) is None:
                     continue
                 before = text[max(0, match.start() - 30):match.start()]
@@ -4504,6 +4522,11 @@ def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
 def _telegram_cluster_related_companies_with_entity_identity(
     cluster: IssueCluster,
 ) -> list[str]:
+    rejected_party_keys = {
+        _company_alias_key(str(value))
+        for member in cluster.items
+        for value in member.item.metadata.get("_publication_rejected_parties", [])
+    }
     withdrawal_keys = {bidder_withdrawal_event_key(item) for item in cluster.items}
     if len(withdrawal_keys) == 1 and next(iter(withdrawal_keys)).startswith("bidder-withdrawal:"):
         # Both the withdrawing bidder and target are explicit in the headline.
@@ -4598,7 +4621,7 @@ def _telegram_cluster_related_companies_with_entity_identity(
             ):
                 continue
             alias = _company_alias_key(company)
-            if alias in people:
+            if alias in people or alias in rejected_party_keys:
                 continue
             normalized_company = re.sub(r"[^가-힣a-z0-9]", "", company.lower())
             # Headlines may shorten a participating subsidiary to its group.

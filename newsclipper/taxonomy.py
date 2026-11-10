@@ -631,7 +631,8 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
     if (
         item.origin != "dart"
         and control_effect in {CONTROL_UNKNOWN, CONTROL_BUSINESS_TRANSFER}
-        and is_explicit_internal_business_transfer(item.title, item.raw_snippet)
+        and (is_explicit_internal_business_transfer(item.title, item.raw_snippet)
+             or has_current_named_internal_merger(item))
     ):
         control_effect = CONTROL_INTERNAL_REORGANIZATION
     if item.origin != "dart" and _is_existing_direct_stake_increase(title, snippet):
@@ -2670,6 +2671,38 @@ def _is_explicit_takeover_denial_strategic_investment(text: str) -> bool:
     return has_takeover_denial and has_strategic_stake
 
 
+def has_current_named_internal_merger(item: NewsItem) -> bool:
+    """Bind an explicit subsidiary relationship to both current merger parties."""
+    roles = item.metadata.get("transaction_party_roles", {})
+    if not isinstance(roles, dict) or not re.search(r"흡수\s*합병", item.title):
+        return False
+    survivors = roles.get("surviving_company", [])
+    absorbed = roles.get("dissolving_company", [])
+    if isinstance(survivors, str):
+        survivors = [survivors]
+    if isinstance(absorbed, str):
+        absorbed = [absorbed]
+    if not isinstance(survivors, list) or not isinstance(absorbed, list):
+        return False
+    for parent in survivors:
+        for child in absorbed:
+            if not isinstance(parent, str) or not isinstance(child, str) or parent == child:
+                continue
+            pattern = (
+                rf"(?<![가-힣A-Za-z0-9]){re.escape(parent)}(?:은|는|이|가)?\s*[,，]?\s*"
+                rf"(?:자신의\s*|완전\s*|100%\s*)?(?:자회사|계열사)\s+"
+                rf"{re.escape(child)}(?:을|를)?\s*(?:와의\s*|와\s*)?흡수\s*합병"
+            )
+            for clause in re.split(r"(?<=[.!?。])\s+|[|\r\n]+", item.title + "\n" + item.raw_snippet):
+                if re.search(r"과거|지난해|작년|당시|경쟁사|타사|다른\s*(?:회사|그룹)", clause):
+                    continue
+                if re.search(r"(?:합병|자회사).{0,18}(?:아니|않|부인|사실\s*무근|철회|취소)", clause):
+                    continue
+                if re.search(pattern, clause):
+                    return True
+    return False
+
+
 def _is_internal_reorganization(text: str) -> bool:
     """Recognize mergers that reorganize entities under the same owner."""
 
@@ -4008,6 +4041,8 @@ def is_material_legal_reform_event(title: str, snippet: str = "") -> bool:
     """Return true only for a concrete Korean corporate-law milestone."""
 
     headline = _compact(title).lower()
+    if is_merger_remedy_supervision_reform(title, snippet):
+        return True
     if is_mandatory_tender_offer_legal_reform_event(headline):
         return True
     if not any(term in headline for term in ("상법", "자본시장법")):
@@ -5403,9 +5438,55 @@ def _is_full_exit_of_disclosed_minority_holding(
     return bool(percentages) and max(percentages) <= 50
 
 
+def is_noncorporate_property_or_lease_transaction(title: str, snippet: str = "") -> bool:
+    """Separate personal lease obligations and civic premises from businesses."""
+    headline = _compact(title)
+    if not re.search(r"인수|매각|양수|양도|승계", headline):
+        return False
+    # Operating businesses and equity remain eligible even when their assets
+    # include premises or the deal transfers a tenant's deposit obligation.
+    if re.search(r"(?:경영권|사업부(?:문)?|영업권|영업\s*양수도|회사|기업|법인|지분|주식).{0,24}(?:인수|매각|양수|양도)", headline):
+        return False
+    if re.search(r"(?:청사|공유재산|관공서|시청\s*건물|도청\s*건물).{0,24}(?:매각|양도)|(?:매각|양도).{0,24}(?:청사|공유재산|관공서)", headline):
+        return True
+    lease_context = bool(re.search(r"전세(?:금|보증금)?|임차\s*보증금|보증금\s*(?:반환|회수)", headline))
+    obligation_action = bool(re.search(r"(?:잔액|채무|보증금|낙찰자).{0,24}(?:인수|승계)|(?:인수|승계).{0,24}(?:잔액|채무|보증금)", headline))
+    return lease_context and obligation_action
+
+
+def is_merger_remedy_supervision_reform(title: str, snippet: str = "") -> bool:
+    """A general merger-remedy rule change is not a company's merger review."""
+    headline = _compact(title)
+    text = headline + " " + _compact(snippet)
+    if not re.search(r"공정위|공정거래위원회", text):
+        return False
+    if not re.search(r"기업\s*결합|기업\s*인수[·\s]*합병|m&a|합병\s*조건", headline):
+        return False
+    if not re.search(r"시정\s*(?:조치|명령)|이행\s*(?:감독|점검)|감독\s*위원", text):
+        return False
+    # Headlines naming a particular company's merger cannot borrow a general
+    # rule-change paragraph to become a new policy event. A generic rule lead
+    # can use its current explanatory sentence as the reform evidence.
+    generic_lead = re.match(
+        r"^(?:(?:공정위|공정거래위원회)\s*[,，:]?\s*)?['‘\"“]?"
+        r"(?:기업\s*결합|기업\s*인수[·\s]*합병|m&a|합병\s*조건)", headline,
+    )
+    if not generic_lead:
+        return False
+    if re.search(r"명문화|행정\s*예고|근거\s*마련|보수.{0,20}승인\s*추진", headline):
+        return True
+    return bool(generic_lead and (
+        re.search(r"이번\s*(?:고시\s*)?개정|고시\s*개정안|행정\s*예고|개정안(?:은|에\s*따르면)|명문화|별도\s*규정.{0,12}마련", text)
+        or re.search(r"감독\s*위원.{0,16}(?:선임|선정|보수).{0,30}공정위\s*승인", text)
+        or re.search(r"전담\s*감시\s*기구\s*도입", headline)
+    ))
+
+
 def is_non_deal_transaction_content(title: str, snippet: str = "") -> bool:
     headline = _compact(title)
     text = _compact(f"{title} {snippet}")
+    if is_noncorporate_property_or_lease_transaction(title, snippet):
+        return True
     if (is_investment_recommendation_article(title, snippet)
             or is_business_dispute_without_current_deal(title, snippet)
             or is_transaction_education_event(title)
@@ -6407,6 +6488,13 @@ def is_material_mna_market_insight(title: str, raw_snippet: str = "") -> bool:
     if is_portfolio_transaction_impact_analysis(title, raw_snippet) or is_governance_deal_history_analysis(title, raw_snippet):
         return True
     headline = _compact(title)
+    if (
+        re.search(r"[가-힣a-z]+업계\s*[,，].{0,20}(?:통합|인수전|인수합병)", headline)
+        and re.search(r"새판|재편|속도|전망|동향", headline)
+        and not _has_concrete_current_transaction_fact(headline)
+        and re.search(r"국내|한국", raw_snippet)
+    ):
+        return True
     if (
         re.search(r"(?:韓|한국|국내).{0,12}(?:기업\s*)?ceo", title, re.I)
         and re.search(r"인수|매각|카브아웃|m&a", headline)
