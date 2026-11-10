@@ -87,6 +87,19 @@ class November10IdentityTests(unittest.TestCase):
         self.assertEqual(_capital_market_status_facts('새봄, 코스닥 상장예비심사 통과 완료 내년 증시 입성'), {'status:ipo-approved'})
         self.assertNotIn('status:binding-bid', material_event_facts([self.article('JTBC, 경영권 매각 본입찰 내년 1월로')]))
 
+    def test_completed_bidder_selection_survives_other_company_future_schedule(self):
+        selected = self.article(
+            '가람일보 우선협상대상자 선정…누리TV는 매각 공고 11월로 연기',
+            '가람일보 경영권 인수를 위한 우선협상대상자가 선정된 가운데 같은 그룹 계열사인 누리TV의 매각 공고는 당초 예정된 이달에서 다음 달로 늦춰질 전망이다.',
+        )
+        facts = material_event_facts([selected])
+        self.assertIn('status:preferred-bidder', facts)
+        self.assertNotIn('status:process-delayed', facts)
+        for title in ['새봄, 우선협상대상자로 선정된 것은 아니다',
+                      '새봄, 내년 1월 우선협상대상자 선정할 계획',
+                      '새봄, 우선협상대상자 선정 예정']:
+            self.assertNotIn('status:preferred-bidder', material_event_facts([self.article(title)]), title)
+
     def test_explicit_financing_installments_do_not_merge_through_generic_article(self):
         one = self.article('새봄, 시리즈C 1차 투자 유치')
         two = self.article('새봄, 시리즈C 2차 투자 유치')

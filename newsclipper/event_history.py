@@ -4410,6 +4410,27 @@ def _bid_milestone_states(text: str) -> dict[str, set[str]]:
         states = _milestone_states(clause, {**SALE_LAUNCH_PATTERNS, **MNA_BID_STATUS_PATTERNS})
         for fact, pattern in MNA_BID_STATUS_PATTERNS.items():
             mentions = list(re.finditer(pattern, clause))
+            # A completed predicate closes this milestone before another
+            # company's plan: 'A 우협대상자가 선정된 가운데 B 공고는 예정'.
+            # Keep this rule local to bids; it must not broaden IPO timing.
+            for mention in mentions:
+                suffix = clause[mention.end():]
+                achieved = re.match(
+                    r'(?:은|는|이|가|을|를|로)*(?:최종)?'
+                    r'(?:선정(?:까지|을)?(?:마쳤|완료|확정|했다|됐다|했|됐|된)|'
+                    r'지정(?:했다|됐다|된)|낙점(?:했다|됐다|된)|'
+                    r'마감(?:했다|됐다|된)|완료(?:했다|됐다|된))', suffix,
+                )
+                if not achieved:
+                    continue
+                tail = suffix[achieved.end():]
+                if re.match(r'(?:것(?:은|이)?아니|바없|사실(?:은|이)?아니)', tail):
+                    states['asserted'].discard(fact)
+                    states['pending'].discard(fact)
+                    states['negated'].add(fact)
+                elif not re.match(r'(?:예정|계획|경우|다면)', tail):
+                    states['asserted'].add(fact)
+                    states['pending'].discard(fact)
             if mentions and all(re.match(
                 r'(?:은|는|선정|실시|진행)*(?:내년|내달|내주|내일|다음(?:달|주|해))',
                 clause[match.end():],

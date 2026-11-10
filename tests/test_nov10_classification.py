@@ -15,7 +15,7 @@ from newsclipper.pipeline import _coalesce_recent_canonical_items
 from newsclipper.preflight import run_daily_preflight
 from newsclipper.quality_gate import run_pre_send_quality_gate
 from newsclipper.renderers import display_cluster_section, public_cluster_section, filter_telegram_delivery_clusters
-from newsclipper.taxonomy import is_merger_remedy_supervision_reform
+from newsclipper.taxonomy import is_active_named_sale_process, is_merger_remedy_supervision_reform
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,6 +39,40 @@ def classify(title, snippet="", suffix="current"):
 
 
 class November10ClassificationTest(unittest.TestCase):
+    def test_current_named_owner_search_does_not_borrow_another_deal_status(self):
+        actual = json.loads((ROOT / "tests/fixtures/oct21_central_full_raw.json").read_text(encoding="utf-8"))
+        raw = next(row for row in actual["items"] if row["url"] ==
+                   "https://www.jnilbo.com/news/articleView.html?idxno=90000074820")
+        item = NewsItem(**{**deepcopy(raw), "published_at": datetime.fromisoformat(raw["published_at"])})
+        row = classify_item(item, QUERIES)
+        self.assertTrue(is_relevant(row.item, row))
+        self.assertEqual((row.event_type, row.stage), ("mna", "진행 중 딜/매각설"))
+        self.assertEqual(row.item.metadata["primary_event_title"], "중앙일보 새 주인 찾기 속도")
+        self.assertEqual(row.item.metadata["transaction_party_roles"]["target"], ["중앙일보"])
+        self.assertTrue(material_event_facts([row]).isdisjoint({
+            "status:process-delayed", "status:contract", "status:completed"}))
+        for ending in ("찾는다", "찾기 속도", "찾기 본격화", "찾기 착수", "찾기 재개"):
+            with self.subTest(ending=ending):
+                positive = classify(f"푸른테크 새 주인 {ending}")
+                self.assertTrue(is_relevant(positive.item, positive))
+                self.assertEqual(positive.stage, "진행 중 딜/매각설")
+                self.assertNotEqual(positive.deal_status, "completed")
+
+    def test_owner_search_requires_current_company_process_not_future_or_person(self):
+        for title in (
+            "푸른테크 새 주인 찾기 속도 낼까", "푸른테크 새 주인 찾기 착수 예정",
+            "푸른테크 새 주인 찾기 본격화 계획", "푸른테크 새 주인 찾기 재개 검토",
+            "푸른테크 새 주인 찾기 속도…사실무근", "푸른테크 새 주인 찾기 중단",
+            "지난해 푸른테크 새 주인 찾기 속도", "새 주인 찾기 속도",
+            "홍길동 새 주인 찾기 속도", "홍길동씨 새 주인 찾기 속도",
+            "구직자 새 주인 찾기 본격화", "유기동물 새 주인 찾기 속도",
+            "아파트 새 주인 찾기 착수", "광교청사 새 주인 찾기 본격화",
+        ):
+            with self.subTest(title=title):
+                row = classify(title)
+                self.assertFalse(is_active_named_sale_process(row.item))
+                self.assertNotEqual(row.stage, "진행 중 딜/매각설")
+
     def test_actual_foreign_acquisition_keeps_country_and_price_evidence_together(self):
         raw = json.loads((ROOT / "tests/fixtures/nov10_classification_observations.json").read_text(encoding="utf-8"))["acquisition_observations"]
         items = [NewsItem(**{**row, "published_at": datetime.fromisoformat(row["published_at"])}) for row in raw]

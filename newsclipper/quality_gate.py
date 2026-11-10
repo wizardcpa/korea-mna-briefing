@@ -37,6 +37,7 @@ from newsclipper.issues import (
     explicit_transaction_company_keys,
     funding_amount_review,
     funding_headline_rounds,
+    funding_headline_tranches,
     issue_debug,
     verified_typed_event_key,
 )
@@ -1269,10 +1270,12 @@ def _headline_evidence_signature(cluster: IssueCluster) -> str:
         qualifiers = set()
         for item in cluster.items:
             title = item.item.title
-            tranche = re.search(r"([2-9])\s*차", title)
+            tranches = funding_headline_tranches(item)
+            if len(tranches) > 1:
+                return ""
             extension = bool(re.search(r"(?:추가|후속|연장|확장|브릿지|브리지)\s*(?:라운드|투자|유치|조달)", title))
             planned = bool(re.search(r"(?:투자|유치).{0,16}(?:예정|추진|협의|검토)|(?:예정|추진).{0,12}투자", title))
-            qualifiers.add((tranche[1] if tranche else "base", extension, planned))
+            qualifiers.add((next(iter(tranches)) if tranches else "base", extension, planned))
         if len(qualifiers) != 1:
             return ""
         return f"headline-funding:{next(iter(recipients))}:{next(iter(rounds))}:{next(iter(qualifiers))}:{day}"

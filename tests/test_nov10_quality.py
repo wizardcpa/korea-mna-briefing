@@ -149,6 +149,29 @@ class November10QualityTests(unittest.TestCase):
         self.assertTrue(all(signatures))
         self.assertEqual(len(set(signatures)), 3)
 
+    def test_final_gate_preserves_single_and_double_digit_financing_installments(self):
+        from newsclipper.issues import cluster_items
+        for installments in [(1, 2), (10, 11)]:
+            with self.subTest(installments=installments):
+                items = [classify_item(NewsItem(
+                    f'새봄, 시리즈C {number}차 투자 유치',
+                    f'https://example.com/financing-{number}', 'fixture', NOW,
+                    f'새봄은 시리즈C {number}차 투자를 유치했다.'), self.config)
+                    for number in installments]
+                clusters = cluster_items(items)
+                self.assertEqual(len(clusters), 2)
+                self.assertEqual(len({_headline_evidence_signature(c) for c in clusters}), 2)
+                gate = self.gate(clusters)
+                self.assertEqual(len(gate.public_event_ids), 2, gate.review_entries)
+                self.assertEqual(gate.duplicate_groups, [])
+
+    def test_secondary_battery_term_is_not_a_financing_installment(self):
+        ordinary = article('새봄, 시리즈C 투자 유치', event_type='startup_funding')
+        battery = article('새봄, 시리즈C 투자 유치…2차전지 소재 사업 확대',
+                          event_type='startup_funding')
+        self.assertTrue(_headline_evidence_signature(ordinary))
+        self.assertEqual(_headline_evidence_signature(ordinary), _headline_evidence_signature(battery))
+
     def test_actual_general_merger_remedy_reform_is_one_public_policy_card(self):
         clusters = self.actual('policy')
         result = self.gate(clusters)

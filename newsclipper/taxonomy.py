@@ -2932,6 +2932,28 @@ def is_active_named_sale_process(item: NewsItem) -> bool:
         title,
     ) or is_transaction_action_negated_or_contrasted(title):
         return False
+    # A current, named search for a new owner is itself sale-process evidence.
+    # Do not require a search snippet about another company in a mixed headline
+    # to supply the missing transaction verb or a later milestone.
+    search_title = _compact(headline_primary_transaction_clause(item.title))
+    search_title = re.sub(r"^(?:\[[^\]]+\]\s*)+", "", search_title)
+    search_target = _compact(headline_primary_transaction_target(search_title))
+    if (
+        search_target
+        and not re.fullmatch(r"[가-힣]{2,3}", search_target)
+        and search_target not in {"회사", "기업", "사업", "새 주인"}
+        and not re.search(
+            r"(?:씨$|구직|사용자|노조|반려|유기동물|강아지|고양이|"
+            r"부동산|아파트|주택|청사|건물|상가|오피스텔)",
+            search_target,
+        )
+        and re.fullmatch(
+            rf"{re.escape(search_target)}\s*[,，]?\s*새\s*주인\s*"
+            r"찾(?:는다|기\s*(?:속도|본격화|착수|재개))[.!]?",
+            search_title,
+        )
+    ):
+        return True
     subjects = {
         match.group("subject")
         for match in re.finditer(
