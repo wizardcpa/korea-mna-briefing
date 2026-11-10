@@ -4050,10 +4050,6 @@ def _shareholder_engagement_event_key(item: ClassifiedItem) -> str:
 
 
 def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
-    if item.event_type == EVENT_MARKET_INSIGHT:
-        return "url:" + (
-            item.item.url.strip().lower() or _normalize(item.item.title)
-        )
     if item.item.metadata.get("dart_business_terms_conflict"):
         return "url:" + item.item.url
     business_transfer = _dart_business_transfer_key(item)
@@ -4119,6 +4115,10 @@ def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
     reaction_key = union_merger_event_key(item)
     if reaction_key:
         return reaction_key
+    if item.event_type == EVENT_MARKET_INSIGHT:
+        return "url:" + (
+            item.item.url.strip().lower() or _normalize(item.item.title)
+        )
     if _is_hypothetical_sports_roster_story(item.item.title):
         # A club-takeover scenario used only to speculate about player
         # signings is not evidence of the ownership transaction itself.  A
