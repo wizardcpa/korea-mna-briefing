@@ -1580,12 +1580,40 @@ def headline_has_generic_acquisition_target(title: str) -> bool:
     return bool(re.search(r"(?:[가-힣]+업체|[가-힣]+판매사|딜러|(?:英|美|日|英國|영국\s*|미국\s*)?보험사)\s+(?:공동\s*)?인수", title))
 
 
+def advised_current_sale_subject(title: str, snippet: str = "") -> str:
+    """Bind a described issuer to its own current adviser-led sale process."""
+    if "매각" not in title or re.search(r"자회사|계열사|사업부|점포|공장|부동산|자산", title):
+        return ""
+    targets = set()
+    # Canonical-URL coalescing joins independently retained query excerpts
+    # with this separator. Use only each excerpt's lead, never later history.
+    for excerpt in snippet.split(" | "):
+        lead = re.split(r"…|⋯|\.{3}|(?<=[다요])\.", excerpt, maxsplit=1)[0]
+        coordinated_sale = re.match(
+            rf"\s*(?P<target>{COMPANY_CORE}?)(?:와|과)\s+매각\s*주관사(?:인)?\s+{COMPANY_CORE}", lead,
+        )
+        if (coordinated_sale
+                and not re.search(r"지난해|작년|과거|당시|이전\s*매각", lead)
+                and re.search(r"인수\s*의향서|인수\s*후보|예비\s*입찰|본입찰", lead)
+                and re.search(r"접수|협의|추진|진행|수정", lead)):
+            target = clean_company_candidate(coordinated_sale["target"])
+            if target and re.search(
+                rf"(?<![가-힣A-Za-z0-9]){re.escape(target)}\s*(?:…|⋯|\.{{2,}})", title,
+            ):
+                # The issuer and its sale adviser jointly describe this
+                # process; an adjacent risk word is not the sale target.
+                targets.add(target)
+    return next(iter(targets)) if len(targets) == 1 else ""
+
+
 def evidence_transaction_target(title: str, snippet: str = "") -> str:
     """Resolve named targets from a direct headline or its lead deal clause.
 
     A generic target in a headline can be filled from a current lead clause;
     later portfolio/history text and multiple named targets remain ambiguous.
     """
+    if subject := advised_current_sale_subject(title, snippet):
+        return subject
     multiword = re.search(
         rf"(?P<name>{COMPANY_CORE}\s+{MULTIWORD_ENTITY_SUFFIX})\s+(?:지분\s+)?(?:인수|매각)",
         title, flags=re.IGNORECASE,
@@ -2654,6 +2682,11 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
         LEADING_BRACKET_RE.sub("", clean_html_text(item.title))
     )
     snippet = clean_html_text(primary_transaction_evidence_snippet(item.title, item.raw_snippet))
+    advised_subject = advised_current_sale_subject(item.title, item.raw_snippet) if item.origin != "dart" else ""
+    if advised_subject:
+        return {"companies": [advised_subject],
+                "provenance": {advised_subject: ["current_sale_subject_with_adviser"]},
+                "candidates_by_source": {"title": [advised_subject], "structured": [], "snippet": [advised_subject]}}
     paid_owner = paid_new_share_owner_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
     if paid_owner:
         companies = [paid_owner["target"], paid_owner["buyer"]]
@@ -3081,6 +3114,10 @@ def attach_companies(item: NewsItem) -> None:
         _remove_dart_schema_parties(item)
         _bind_dart_merger_issuer_spelling(item)
     primary_title = headline_primary_transaction_clause(item.title)
+    advised_subject = advised_current_sale_subject(item.title, item.raw_snippet) if item.origin != "dart" else ""
+    if advised_subject:
+        item.metadata["transaction_party_roles"] = {"target": [advised_subject]}
+        item.metadata["transaction_parties"] = [advised_subject]
     paid_owner = paid_new_share_owner_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
     if paid_owner:
         item.metadata["paid_new_share_owner_evidence"] = paid_owner
@@ -4564,6 +4601,8 @@ def clean_company_candidate(raw: str, *, bound_name: bool = False) -> str:
     acronym_particle = re.fullmatch(r"(?P<name>[A-Za-z][A-Za-z0-9&.+-]{1,14})(?:은|는|을|를|의|와|과)", value)
     if acronym_particle:
         value = acronym_particle["name"]
+    if re.fullmatch(r"(?:위기|위험|우려|난항|불확실성)(?:에|로|으로|를|을|의|는|은|가|이|도|까지|마저)?", value):
+        return ""
     # Process modifiers and inflected predicates are grammatical evidence,
     # never transaction parties merely because they precede an action verb.
     if re.fullmatch(

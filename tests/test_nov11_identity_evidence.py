@@ -10,7 +10,7 @@ import unittest
 from newsclipper.classifier import classify_item
 from newsclipper.company_extractor import (
     acquisition_participation_evidence, clean_company_candidate,
-    explicit_funding_recipient, funding_operator_evidence,
+    evidence_transaction_target, explicit_funding_recipient, funding_operator_evidence,
     headline_primary_transaction_clause, headline_primary_transaction_target,
 )
 from newsclipper.config import load_queries
@@ -162,8 +162,40 @@ class November11IdentityEvidenceTests(unittest.TestCase):
             self.assertTrue(evaluate_event_history([current], ledger, as_of=NOW, receipt_dir=receipts)[0])
 
     def test_generic_risk_word_is_not_company_but_brand_substring_is_preserved(self):
-        self.assertEqual(clean_company_candidate('위기'), '')
-        self.assertEqual(clean_company_candidate('위기테크'), '위기테크')
+        for word in ('위기', '위기에', '위기로', '위기는', '위기까지', '위험에', '우려로', '난항을', '불확실성이'):
+            self.assertEqual(clean_company_candidate(word), '', word)
+        for name in ('위기테크', '위기이노베이션', '위험관리연구소'):
+            self.assertEqual(clean_company_candidate(name), name)
+
+    def test_actual_homeplus_source_uses_sale_subject_not_inflected_risk_word(self):
+        raw = [copy.deepcopy(row) for row in self.fixture['items'] if '303305' in row['url']]
+        self.assertEqual(len(raw), 3, 'Keep every retained raw query observation, including truncated titles.')
+        raw_items = []
+        for row in raw:
+            row['published_at'] = datetime.fromisoformat(row['published_at'])
+            raw_items.append(NewsItem(**row))
+        for item in copy.deepcopy(raw_items):
+            classified = classify_item(item, self.config)
+            self.assertNotIn('위기에', classified.item.metadata.get('companies', []))
+        # One query excerpt is truncated before the adviser role. Use the
+        # same canonical-URL coalescing as production, retaining the two
+        # full role clauses instead of inventing evidence for that excerpt.
+        canonical, _ = _coalesce_recent_canonical_items(raw_items)
+        self.assertEqual(len(canonical), 1)
+        rows = [classify_item(item, self.config) for item in canonical]
+        restored = copy.deepcopy(rows[0])
+        restored.item.title = '현금 대신 보증금 털어 납품대금 막은 홈플러스…공급 중단 위기에 매각도 표류'
+        rows.append(classify_item(restored.item, self.config))
+        for item in rows:
+            self.assertEqual(evidence_transaction_target(item.item.title, item.item.raw_snippet), '홈플러스')
+            self.assertEqual(item.item.metadata['companies'], ['홈플러스'])
+            self.assertEqual(item.item.metadata['transaction_party_roles'], {'target': ['홈플러스']})
+            self.assertEqual(history_event_id(cluster_items([item])[0]), 'event:ownership-transfer:홈플러스')
+        self.assertEqual(len(cluster_items(rows)), 1)
+        title, snippet = rows[-1].item.title, rows[-1].item.raw_snippet
+        self.assertEqual(evidence_transaction_target(title, snippet.replace('홈플러스와', '다른회사와')), '')
+        self.assertEqual(evidence_transaction_target(title, snippet.replace('홈플러스와 매각', '지난해 홈플러스와 매각')), '')
+        self.assertEqual(evidence_transaction_target(title.replace('매각도', '자회사 매각도'), snippet), '')
 
 
 if __name__ == '__main__':
