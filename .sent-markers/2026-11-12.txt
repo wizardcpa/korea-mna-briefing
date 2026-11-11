@@ -1,0 +1,4 @@
+sent_at=2026-11-12T08:15:45+09:00
+run_id=43117724642
+event=workflow_dispatch
+receipt_path=.delivery-receipts/2026-11-12/43117724642.json

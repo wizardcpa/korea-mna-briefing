@@ -1,0 +1,156 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-11-12:43117724642",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-11-12",
+  "generated_at": "2026-11-11T23:15:12.894956+00:00",
+  "sent_at": "2026-11-11T23:15:44+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "43117724642",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "64df1071ff0ba2e7764bf9ce77906e25fd591cc9",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/43117724642"
+  },
+  "artifact": {
+    "name": "ma-briefing-43117724642",
+    "telegram_path": "2026-11-12/telegram.txt",
+    "briefing_json_path": "2026-11-12/briefing.json"
+  },
+  "source_message": {
+    "sha256": "41d36198f7926c9a76e3fd3ab1f872a502cc98befc16ff29f10a305f4684feab",
+    "utf8_bytes": 4812,
+    "visible_utf16_length": 1192
+  },
+  "briefing": {
+    "card_count": 22,
+    "card_count_basis": "rendered_headlines",
+    "event_count": 22,
+    "event_ids": [
+      "event:ownership-transfer:율곡",
+      "event:article:b1e7ca98147cae0b53ef77dd",
+      "event:deal:노앤파트너스|워트인텔리전스|acquisition",
+      "event:ownership-transfer:센트럴터미널코리아",
+      "event:article:bcb19698e1ed2b348e9471fc",
+      "event:deal:삼성화재|캐노피우스|acquisition",
+      "event:ownership-transfer:에스텍",
+      "event:ownership-transfer:잇단",
+      "event:deal:오데시아|오픈ai|acquisition",
+      "event:ownership-transfer:솔라에이엠홀딩스",
+      "event:ownership-transfer:스텔란티스캐나다공장",
+      "event:ownership-transfer:ceo",
+      "event:deal:lf|코크렙안양|acquisition",
+      "event:article:0ac3dccb341ff0e82a9f7cb0",
+      "event:article:d48a18ee3c20b63c05c71eee",
+      "event:article:032feae7726d67917129ad90",
+      "event:article:85a580010f4c6641a06b7401",
+      "event:funding:레이와트:round:series-b",
+      "event:article:88c84f0835a8ae0a86adee40",
+      "event:article:0870fa2b3ac979bf7b6e4e8a",
+      "event:governance-analysis:샘표:2026-11-12",
+      "event:governance-analysis:kb뱅크:2026-11-12"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:율곡": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:article:b1e7ca98147cae0b53ef77dd": [
+        "price:2.3조원"
+      ],
+      "event:deal:노앤파트너스|워트인텔리전스|acquisition": [
+        "status:observed",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:센트럴터미널코리아": [
+        "party:하나은행"
+      ],
+      "event:article:bcb19698e1ed2b348e9471fc": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:deal:삼성화재|캐노피우스|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:에스텍": [
+        "filing:tender-offer-report",
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:잇단": [
+        "status:take-private",
+        "status:tender-offer"
+      ],
+      "event:deal:오데시아|오픈ai|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:솔라에이엠홀딩스": [
+        "party:엔젠바이오"
+      ],
+      "event:ownership-transfer:스텔란티스캐나다공장": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:ceo": [
+        "status:failed"
+      ],
+      "event:deal:lf|코크렙안양|acquisition": [
+        "filing:share-disposal",
+        "party:lf",
+        "party:코크렙안양"
+      ],
+      "event:article:0ac3dccb341ff0e82a9f7cb0": [
+        "filing:share-acquisition",
+        "party:삼양식품"
+      ],
+      "event:article:d48a18ee3c20b63c05c71eee": [
+        "status:observed"
+      ],
+      "event:article:032feae7726d67917129ad90": [
+        "status:observed"
+      ],
+      "event:article:85a580010f4c6641a06b7401": [
+        "filing:correction-request",
+        "status:filing-correction-requested"
+      ],
+      "event:funding:레이와트:round:series-b": [
+        "amount:krw:130억",
+        "round:series-b"
+      ],
+      "event:article:88c84f0835a8ae0a86adee40": [
+        "status:observed"
+      ],
+      "event:article:0870fa2b3ac979bf7b6e4e8a": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:governance-analysis:샘표:2026-11-12": [
+        "status:observed"
+      ],
+      "event:governance-analysis:kb뱅크:2026-11-12": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 204,
+        "telegram_sent_at": "2026-11-11T23:15:44+00:00",
+        "sha256": "41d36198f7926c9a76e3fd3ab1f872a502cc98befc16ff29f10a305f4684feab",
+        "utf8_bytes": 4812,
+        "visible_utf16_length": 1192,
+        "text": "M&amp;A 브리핑 · 2026.11.12 08:12 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>VIG, 율곡 최종 인수 완료…항공 밸류체인 확장</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202611110802075680102070\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202611110753077460105721\">추가 보도</a>\n\n2. <b>DB손보, 2.3조 포테그라 인수 후 첫 성적표</b>\n<a href=\"https://www.smarttoday.co.kr/ko-kr/articles/113641\">원문 열기 ↗</a>\n\n3. <b>'우협 선정' 노앤파트너스, 다원파워트론 품는다</b>\n- 우선협상대상자 선정\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202611110808599260102491\">원문 열기 ↗</a>\n\n4. <b>하나은행, 센트럴터미널코리아 인수금융 주선</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202611110952041520102531\">원문 열기 ↗</a>\n\n5. <b>한진칼 최대주주 호반, 경영권 못 잡아도 남는 장사</b>\n<a href=\"http://www.datanews.co.kr/news/article.html?no=147469\">원문 열기 ↗</a>\n\n<b>[한국 연계 M&amp;A]</b>\n1. <b>삼성화재, 캐노피우스 인수...글로벌 이익기여도 20% 이상 확대</b>\n<a href=\"https://www.fnnews.com/news/202611110808473832\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=624404\">추가 보도</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>日 포스터전기, 에스텍 주당 2만4000원 공개매수</b>\n<a href=\"https://www.junggi.co.kr/news/articleView.html?idxno=38453\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.fntimes.com/html/view.php?ud=20261111152251116a837df6494_18\">추가 보도</a>\n- 관련 공시 2건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261111000001\">공시: 공개매수 신고</a> · <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261111000002\">공시: 공개매수 설명서</a>\n\n2. <b>중복상장 규제 통했다…잇단 공개매수 후 자진상폐</b>\n<a href=\"http://www.newstomato.com/ReadNews.aspx?no=1320011&amp;inflow=N\">원문 열기 ↗</a>\n\n3. <b>오픈AI, 여행 AI 스타트업 오데시아 인수…창업자도 합류</b>\n<a href=\"https://www.tokenpost.kr/news/breaking/436246\">원문 열기 ↗</a>\n\n4. <b>엔젠바이오, 솔라에이엠홀딩스 인수 추진…태양광 발전사업 진출</b>\n<a href=\"http://www.newstown.co.kr/news/articleView.html?idxno=721504\">원문 열기 ↗</a>\n\n5. <b>스텔란티스 캐나다 공장 매각…100% 품은 LG 넥스트스타의 진짜 속사정</b>\n<a href=\"https://www.g-enews.com/view.php?ud=2026111205261434fbbec65dfb_1\">원문 열기 ↗</a>\n\n6. <b>“지금 가격엔 안 판다”…코어위브 CEO 지분 매각 중단에 주가 25% 폭등</b>\n<a href=\"https://biz.heraldcorp.com/article/10934296?ref=naver\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>레이와트, 130억 추가 투자 유치…\"기술 고도화에 박차\"</b>\n- 시리즈 B\n<a href=\"https://www.hankyung.com/article/202611119863i\">원문 열기 ↗</a>\n\n2. <b>스팩 합병상장 올해 5건 마무리 수순…퇴출은 27건째</b>\n<a href=\"https://www.etnews.com/20261111000118\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>포도자산운용, 부자간 지분증여...최대주주 변경</b>\n<a href=\"https://www.dailybrief.co.kr/news/articleView.html?idxno=7278\">원문 열기 ↗</a>\n\n2. <b>샘표,역합병추진에도 '짠내배당'…주주환원계획 '냉무'-IR</b>\n<a href=\"https://www.newstopkorea.com/news/articleView.html?idxno=48960\">원문 열기 ↗</a>\n\n3. <b>\"지배구조 변화 없다\" 반론권 칼 빼 든 KB뱅크…인니 인수설 정면 진화 - 더투데이</b>\n<a href=\"https://www.the-today.com/news/articleView.html?idxno=93432\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>LF - 타법인주식및출자증권처분결정</b>\n- 관련 회사: 코크렙안양\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261111800716\">원문 열기 ↗</a>\n\n2. <b>삼양식품 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261111800496\">원문 열기 ↗</a>\n\n3. <b>에이플러스리얼티 - 주요사항보고서(주식교환ㆍ이전결정)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261111000386\">원문 열기 ↗</a>\n\n4. <b>에이플러스에셋 - 주요사항보고서(주식교환ㆍ이전결정)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261111000344\">원문 열기 ↗</a>\n\n5. <b>샘표식품 - 정정신고서제출요구( 2026.11.02. 제출 증권신고서(합병) )</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261111100027\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "collection_cutoff_at": "2026-11-11T23:12:27.827538+00:00",
+  "destination": "@mna_news_daily"
+}
