@@ -10,6 +10,7 @@ from newsclipper.company_extractor import (
     personal_stake_transaction_parties,
     resource_asset_transaction,
     acquisition_participation_evidence,
+    paid_new_share_owner_evidence,
 )
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
@@ -942,9 +943,10 @@ def _validated_parties(cluster: IssueCluster) -> tuple[list[str], list[str]]:
     }
 
     legal_names = _authoritative_dart_legal_names(cluster)
+    paid_names = _source_bound_paid_owner_names(cluster)
 
     def invalid_in_context(value: str) -> bool:
-        if _normalize_token(value) in legal_names:
+        if _normalize_token(value) in legal_names | paid_names:
             return False
         return _is_invalid_party(value) or (
             _normalize_party(value) not in personal_parties
@@ -965,15 +967,27 @@ def _validated_parties(cluster: IssueCluster) -> tuple[list[str], list[str]]:
             continue
         if canonical := canonical_company_name(raw):
             party_values.add(canonical)
+        elif _normalize_token(raw) in paid_names:
+            party_values.add(_normalize_token(raw))
     valid = sorted(
         {
             normalized
             for value in party_values
-            if (normalized := _normalize_party(value))
+            if (normalized := (_normalize_token(value) if _normalize_token(value) in paid_names else _normalize_party(value)))
             and not invalid_in_context(normalized)
         }
     )
     return valid, invalid
+
+
+def _source_bound_paid_owner_names(cluster: IssueCluster) -> set[str]:
+    """Only recomputed, same-source paid issuance roles permit a case-like name."""
+    names: set[str] = set()
+    for item in cluster.items:
+        proof = paid_new_share_owner_evidence(item.item.title, item.item.raw_snippet)
+        if proof:
+            names.update(_normalize_token(str(proof[key])) for key in ("buyer", "target"))
+    return names
 
 
 def _authoritative_dart_legal_names(cluster: IssueCluster) -> set[str]:
@@ -1105,6 +1119,7 @@ def _invalid_identity_subjects(
             for value in (item.item.metadata.get("transaction_party_roles") or {}).get(role, [])
         ]
     contextual_invalid: set[str] = set()
+    paid_names = _source_bound_paid_owner_names(cluster) if cluster is not None else set()
     if cluster is not None:
         _, invalid = _validated_parties(cluster)
         # Reject the invalid spelling itself. Company-name normalization can
@@ -1113,7 +1128,7 @@ def _invalid_identity_subjects(
         contextual_invalid = {_normalize_token(value) for value in invalid}
     return [
         value for value in values
-        if _is_invalid_party(value) or _normalize_token(value) in contextual_invalid
+        if (_is_invalid_party(value) and _normalize_token(value) not in paid_names) or _normalize_token(value) in contextual_invalid
     ]
 
 
@@ -2652,7 +2667,7 @@ def _verified_unit_price_and_total(left: str, right: str, clusters: list[IssueCl
                            for news in unit_items):
                     continue
                 raw = str(fields.get("transaction_amount") or "").replace(",", "")
-                if re.fullmatch(r"\d+(?:\.\d+)?", raw) and abs(Decimal(raw) / 100_000_000 - total) <= Decimal("0.5"):
+                if re.fullmatch(r"\d+(?:\.\d+)?", raw) and korean_won_amounts_compatible([Decimal(raw) / 100_000_000, total]):
                     return True
     return False
 

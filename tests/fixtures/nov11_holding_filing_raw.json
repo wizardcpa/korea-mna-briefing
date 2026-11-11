@@ -1,0 +1,136 @@
+{
+  "items": [
+    {
+      "title": "삼성화재, 2.3조원 들여 英 보험사 인수",
+      "url": "https://www.chosun.com/economy/economy_general/2026/11/11/BZYTNZMCIFFTBDO55U7I42ZHMI/?utm_source=naver&utm_medium=referral&utm_campaign=naver-news",
+      "source": "chosun.com",
+      "published_at": "2026-11-11T00:34:00+09:00",
+      "raw_snippet": "삼성 금융사의 첫 해외 인수·합병(M&A)으로, 국내 보험시장을 넘어 해외에서 새로운 성장 동력을 확보하기 위한 것이다. 10일 삼성화재는 캐노피우스의 지배 회사인 포튜나 탑코 유한회사의 주식 4억531만6526주를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "M&A 인수 합병",
+        "naver_link": "https://n.news.naver.com/mnews/article/023/0004008858?sid=101",
+        "query_provenance": [
+          "M&A 인수 합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "삼성화재, 2조2647억원 투입…영국 캐노피우스 경영권 확보 나선다",
+      "url": "http://www.newsroad.co.kr/news/articleView.html?idxno=67402",
+      "source": "newsroad.co.kr",
+      "published_at": "2026-11-10T08:20:00+09:00",
+      "raw_snippet": "이번 거래가 완료되면 삼성화재의 포튜나 탑코 지분율은 기존보다 높아진 80.6%가 된다. 주식 취득 예정일은 내년 3월 31일이다. 삼성화재는 이번 지분 확대의 목적에 대해 \"로이즈 보험사 Canopius Group 경영권 인수를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "경영권 인수 완료",
+        "naver_link": "http://www.newsroad.co.kr/news/articleView.html?idxno=67402",
+        "query_provenance": [
+          "경영권 인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "한국투자공사, 삼성화재 英 캐노피우스 인수에 3억달러 '실탄' 지원",
+      "url": "https://biz.newdaily.co.kr/site/data/html/2026/11/10/2026111000117.html",
+      "source": "biz.newdaily.co.kr",
+      "published_at": "2026-11-10T10:14:00+09:00",
+      "raw_snippet": "10일 한국투자공사는 삼성화재해상보험과 함께 영국 보험사 캐노피우스(Canopius) 지분을 공동 인수하기로 결정했다. 한국투자공사는 국내 기업의 해외 진출을 지원하는 전략적 투자의 일환으로 삼성화재가 주도하는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "국내기업 해외 인수",
+        "naver_link": "https://biz.newdaily.co.kr/site/data/html/2026/11/10/2026111000117.html",
+        "query_provenance": [
+          "국내기업 해외 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "삼성화재, 2조2647억원에 英 캐노피우스 경영권 인수…지분 80.56% 확보",
+      "url": "https://www.ddaily.co.kr/page/view/2026111016033543296",
+      "source": "ddaily.co.kr",
+      "published_at": "2026-11-10T16:04:00+09:00",
+      "raw_snippet": "포튜나 탑코가 캐노피우스를 100% 소유하고 있어 거래가 완료되면 삼성화재가 캐노피우스의 경영권을 갖게 된다. 이번 인수에는 글로벌 사모펀드 운용사 KKR과 한국투자공사(KIC)가 공동투자자로 참여한다. 거래...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://n.news.naver.com/mnews/article/138/0002247969?sid=101",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "삼성화재해상보험 - 타법인주식및출자증권취득결정",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110800003",
+      "source": "OpenDART",
+      "published_at": "2026-11-10T23:59:59+09:00",
+      "raw_snippet": "타법인주식및출자증권취득결정              ",
+      "origin": "dart",
+      "metadata": {
+        "corp_code": "00139214",
+        "receipt_no": "20261110800003",
+        "dart_report_family": "타법인주식및출자증권취득결정",
+        "dart_is_correction": false,
+        "stock_code": "000810",
+        "entity_refs": [
+          {
+            "entity_id": "dart:00139214",
+            "name": "삼성화재해상보험",
+            "kind": "company",
+            "role": "issuer",
+            "identifiers": {
+              "dart_corp_code": "00139214",
+              "stock_code": "000810"
+            }
+          }
+        ],
+        "transaction_type": "acquisition",
+        "transaction_parties": [
+          "삼성화재해상보험",
+          "포튜나 탑코 유한회사(Fortuna Topco Limited)"
+        ],
+        "transaction_value": "2,264,686,000,000",
+        "transaction_party_roles": {
+          "target": [
+            "포튜나 탑코 유한회사(Fortuna Topco Limited)"
+          ]
+        },
+        "transaction_material_fields": {
+          "share_count": "405,316,526",
+          "transaction_amount": "2,264,686,000,000",
+          "holding_ratio": "80.56",
+          "closing_date": "2027-03-31",
+          "target": "포튜나 탑코 유한회사(Fortuna Topco Limited)",
+          "parties": [
+            "삼성화재해상보험",
+            "포튜나 탑코 유한회사(Fortuna Topco Limited)"
+          ]
+        },
+        "companies": [
+          "삼성화재해상보험",
+          "포튜나 탑코 유한회사(Fortuna Topco Limited)"
+        ],
+        "dart_detail_status": "ok",
+        "dart_event_family_keys": [
+          "dart:receipt:00139214:20261110800003",
+          "dart:deal:00139214:타법인주식및출자증권취득결정:68243def363fcdf1",
+          "dart:family:00139214:타법인주식및출자증권취득결정"
+        ]
+      }
+    }
+  ],
+  "source": "Archived collection_input.json run42921088613; parent articles matched final-preview-v2 Canopius event source_links"
+}

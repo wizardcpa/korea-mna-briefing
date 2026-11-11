@@ -35,6 +35,7 @@ from newsclipper.company_extractor import (
     personal_share_disposal_parties,
     explicit_funding_recipient,
     acquisition_participation_evidence,
+    paid_new_share_owner_evidence,
 )
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.geography_evidence import korean_transaction_target_operations, validated_geography_parties, transaction_geography_headline
@@ -4737,18 +4738,7 @@ def is_funded_largest_holder_change(title: str, snippet: str = "") -> bool:
     This does not establish control or infer the recipient's listing status.
     A conventional startup round without a holder-rank change stays funding.
     """
-    headline = _compact(title)
-    if not re.search(r"최대주주.{0,12}(?:바뀐|변경|교체)", headline) or not re.search(r"투자\s*유치|신주|유상\s*증자", headline):
-        return False
-    lead = re.match(r"^(?:\[[^]]+\]\s*)*(?P<name>[가-힣a-z0-9&.·-]{2,40})[,，]", headline)
-    if not lead:
-        return False
-    for clause in re.split(r"(?<=[.!?。])\s+|[|\r\n]+", _compact(snippet)):
-        if re.search(r"지난해|작년|과거|당시|예정|계획|납입이\s*완료되면", clause):
-            continue
-        if re.search(rf"{re.escape(lead['name'])}(?:의)?\s*신주[^.!?。]{{0,100}}(?:인수|취득)", clause) and re.search(r"납입.{0,12}(?:마쳤|완료|끝냈)", clause):
-            return True
-    return False
+    return bool(paid_new_share_owner_evidence(title, snippet))
 
 
 def is_concrete_corporate_governance_event(

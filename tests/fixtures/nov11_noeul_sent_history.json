@@ -1,0 +1,40 @@
+{
+  "provenance": {
+    "receipt_path": ".delivery-receipts/2026-11-11/42921088613.json",
+    "receipt_sha256": "60ecd0b8421d733ecec23da167dc48017ea092874a4b6ac73fa82a8412f78257",
+    "ledger_sha256": "f33c0325ed34810aac2d601a41e7d880319aa1ed8f33b98a9a891dbfbaec0bb1"
+  },
+  "ledger": {
+    "version": 1,
+    "updated_at": "2026-11-11T08:18:47.953760+09:00",
+    "events": {
+      "event:article:959233aaea279d7933e31c76": {
+        "facts": [
+          "price:27.5억원"
+        ],
+        "observed_facts": [
+          "price:27.5억원"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-11-11T08:18:47.953760+09:00",
+        "last_seen": "2026-11-11T08:18:47.953760+09:00",
+        "observed_url_hashes": [
+          "f30865bb3da166eb1fa7932779efa46a880d43c8792803181a95b6429df10018"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "4001a8b9160e8a1322c6b69a914acc927430c647d3500c77239b7cd0d8e913a3"
+        ],
+        "last_sent": "2026-11-11T08:18:47.953760+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      }
+    }
+  },
+  "receipt_delivered_facts": {
+    "event:article:959233aaea279d7933e31c76": [
+      "price:27.5억원"
+    ]
+  }
+}

@@ -35,6 +35,7 @@ from newsclipper.company_extractor import (
     joint_acquisition_evidence,
     largest_shareholder_change_parties,
     ownership_statistics_evidence,
+    paid_new_share_owner_evidence,
     personal_share_disposal_parties,
     shareholder_engagement_evidence,
 )
@@ -1761,6 +1762,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
                 # alternate deal prices; retain only the headline's amounts.
         if item.origin != "dart":
             facts.update(_confirmed_news_stake_ratio_facts(classified))
+            facts.update(_paid_owner_issuance_facts(classified))
         if item.origin == "dart":
             facts.update(_dart_structured_material_facts(classified))
         if classified.control_effect in {
@@ -4760,6 +4762,38 @@ def _explicit_control_condition_facts(
     ):
         return {f"condition:{control_effect.replace('_', '-')}"}
     return set()
+
+
+def _paid_owner_issuance_facts(classified: ClassifiedItem) -> set[str]:
+    """Keep distinct, evidenced payments without making the URL an event ID."""
+    proof = paid_new_share_owner_evidence(classified.item.title, classified.item.raw_snippet)
+    parts = proof.get("payment_date_parts") if proof else None
+    if not isinstance(parts, dict) or not parts.get("day"):
+        return set()
+    published = classified.item.published_at
+    if not published:
+        return set()
+    # A bare day is anchored to the nearest preceding date, including month
+    # rollover. Reject impossible dates and old/forward payment references.
+    candidates = []
+    for offset in range(2):
+        month = published.month - offset
+        year = published.year
+        if month < 1:
+            month, year = 12, year - 1
+        try:
+            candidate = published.date().replace(
+                year=int(parts.get("year", year)),
+                month=int(parts.get("month", month)),
+                day=int(parts["day"]),
+            )
+        except (TypeError, ValueError):
+            continue
+        if 0 <= (published.date() - candidate).days <= 31:
+            candidates.append(candidate)
+    if not candidates:
+        return set()
+    return {"deal-field:capital-payment-date:" + max(candidates).isoformat()}
 
 
 def _confirmed_news_stake_ratio_facts(

@@ -19,6 +19,8 @@ from newsclipper.company_extractor import (
     headline_share_disposal_target, headline_sale_process_target, union_merger_company,
     headline_reported_transaction_target, headline_acquisition_financing_target,
     explicit_funding_recipient, evidence_transaction_target, acquisition_participation_evidence,
+    current_subsidiary_tender_evidence,
+    paid_new_share_owner_evidence,
     headline_has_generic_acquisition_target,
     headline_control_sale_parties,
     personal_stake_transaction_parties, largest_shareholder_change_parties, personal_share_disposal_parties, qualified_acquisition_parties,
@@ -971,7 +973,7 @@ def entity_identity_context(
 
     registry = ENTITY_REGISTRY.with_entity_references(
         _observed_entity_references(items)
-    ).with_observed_names(_observed_entity_names(items))
+    ).with_bilingual_legal_names(_verified_dart_bilingual_target_names(items)).with_observed_names(_observed_entity_names(items))
     token = _ACTIVE_ENTITY_REGISTRY.set(registry)
     try:
         yield registry
@@ -981,6 +983,22 @@ def entity_identity_context(
 
 def entity_name_variants(value: str) -> tuple[str, ...]:
     return _entity_registry().variants(value)
+
+
+def _verified_dart_bilingual_target_names(items: Sequence[ClassifiedItem]) -> list[str]:
+    names = []
+    for classified in items:
+        item, meta = classified.item, classified.item.metadata
+        if item.origin != 'dart' or meta.get('dart_detail_status') != 'ok':
+            continue
+        fields, roles = meta.get('transaction_material_fields'), meta.get('transaction_party_roles')
+        if not isinstance(fields, dict) or not isinstance(roles, dict):
+            continue
+        target = str(fields.get('target') or '').strip()
+        role_targets = roles.get('target', [])
+        if isinstance(role_targets, list) and target and target in role_targets:
+            names.append(target)
+    return names
 
 
 def _cached_extract_companies(item: NewsItem) -> list[str]:
@@ -2835,6 +2853,8 @@ def _unproven_equity_filing_link(left: ClassifiedItem, right: ClassifiedItem) ->
 
 
 def _ownership_event_id(item: ClassifiedItem) -> str | None:
+    if current_subsidiary_tender_evidence(item.item.title, item.item.raw_snippet):
+        return None
     if acquisition_participation_evidence(item.item.title, item.item.raw_snippet):
         return None
     if _dart_business_transfer_identity(item):
@@ -4055,6 +4075,15 @@ def _shareholder_engagement_event_key(item: ClassifiedItem) -> str:
 
 
 def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
+    tender = current_subsidiary_tender_evidence(item.item.title, item.item.raw_snippet)
+    if tender:
+        normalized = _normalize(_event_identity_text(item))
+        aliases = _known_aliases(normalized, item=item)
+        if aliases:
+            return "alias:" + "|".join(sorted(aliases)) + "|" + _alias_action(aliases, _structured_deal_action(item, normalized))
+        parties = {_canonical_company_name(tender[role]) for role in ("buyer", "target")}
+        if len(parties) == 2 and "" not in parties:
+            return "deal:" + "|".join(sorted(parties)) + "|acquisition"
     participation = acquisition_participation_evidence(item.item.title, item.item.raw_snippet)
     if participation:
         parties = {_canonical_company_name(str(participation[role])) for role in ("investor", "target")}
@@ -4211,6 +4240,11 @@ def _largest_shareholder_change_key(item: ClassifiedItem) -> str:
     if not pair:
         return ""
     buyer, target = pair
+    if paid_new_share_owner_evidence(item.item.title, item.item.raw_snippet):
+        # Source-bound issuer grammar validates names whose last syllable can
+        # otherwise look like a Korean case marker. Keep generic aliases strict.
+        buyer, target = (_canonical_structured_party_name(value) for value in pair)
+        return "deal:" + "|".join(sorted((buyer, target))) + "|strategic-stake" if buyer and target and buyer != target else ""
     # Group/bare editorial references denote the same named owner here.
     # Operating subsidiaries require article-local co-reference evidence.
     buyer = _canonical_company_name(buyer.removesuffix("그룹"))

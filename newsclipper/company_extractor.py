@@ -62,6 +62,7 @@ LEADING_ROLE_PARTICLE_PREFIX_RE = re.compile(
 )
 
 STOPWORDS = {
+    "완전",
     "위기",
     "보험업계",
     "단계적",
@@ -927,9 +928,45 @@ def target_led_tender_parties(title: str, snippet: str = "") -> tuple[str, str] 
 
 
 @lru_cache(maxsize=8192)
+def paid_new_share_owner_evidence(title: str, snippet: str = "") -> dict[str, object]:
+    """Bind a holder-changing paid issuance to its named issuer and investor.
+
+    Exact possessive source grammar protects names ending in a case-like
+    syllable; it does not relax the generic company-name cleaner.
+    """
+    headline = LEADING_BRACKET_RE.sub("", clean_html_text(title)).strip()
+    if not re.search(r"최대\s*주주.{0,18}(?:바뀐|변경|교체)", headline) or not re.search(r"투자\s*유치|유상\s*증자|신주", headline):
+        return {}
+    lead = re.match(rf"^(?P<target>{COMPANY_CORE})\s*[,，]", headline)
+    if not lead:
+        return {}
+    raw_target = lead["target"]
+    for clause in re.split(r"(?<=[.!?。])\s+|[|\r\n]+", clean_html_text(snippet)):
+        if re.search(r"지난해|작년|과거|당시|예정|계획|납입이\s*완료되면|납입.{0,12}(?:아니|않|못|부인)", clause):
+            continue
+        match = re.search(
+            rf"(?<![가-힣A-Za-z0-9])(?P<buyer>{COMPANY_CORE}?)(?:은|는|이|가)\s+"
+            rf"{re.escape(raw_target)}의\s*신주[^.!?。]{{0,100}}(?:인수|취득)(?:했|했고|했으며|하고)", clause,
+        )
+        if not match or not re.search(r"(?:대금|주금|신주|증자)?\s*납입.{0,12}(?:마쳤|완료|끝냈)", clause):
+            continue
+        buyer = clean_company_candidate(match["buyer"])
+        target = clean_company_candidate(raw_target, bound_name=True)
+        if not buyer or not target or buyer == target or buyer not in headline:
+            continue
+        payment = re.search(r"(?:(?P<year>20\d{2})년\s*)?(?:(?P<month>\d{1,2})월\s*)?"
+                            r"(?P<day>\d{1,2})일\s*(?:대금|주금)?\s*납입", clause)
+        return {"buyer": buyer, "target": target, "evidence_clause": clause.strip(),
+                "payment_date_parts": {key: int(value) for key, value in payment.groupdict().items() if value} if payment else {}}
+    return {}
+
+
 def largest_shareholder_change_parties(title: str, snippet: str = "") -> tuple[str, str] | None:
     """Identify a stated ownership change in either headline word order."""
     headline = LEADING_BRACKET_RE.sub("", clean_html_text(title)).strip()
+    paid = paid_new_share_owner_evidence(title, snippet)
+    if paid:
+        return str(paid["buyer"]), str(paid["target"])
     if re.search(r"최대주주.{0,10}(?:눈앞|유력|가능|예정|될까|돼도|되면|될\s*경우)", headline):
         return None
     role = r"(?:\s+(?:회장|부회장|사장|대표))?"
@@ -1263,6 +1300,73 @@ def editorial_transaction_subject(title: str, snippet: str = "") -> str:
     if name and re.search(rf"(?<![가-힣A-Za-z0-9]){re.escape(name)}(?=$|[^가-힣A-Za-z0-9]|은|는|이|가|의)", snippet):
         return name
     return ""
+
+
+def current_subsidiary_tender_evidence(title: str, snippet: str = "") -> dict[str, str]:
+    """Bind a parent's current residual-share offer to its named subsidiary.
+
+    A newsroom short name may be expanded only by the same article's current
+    subsidiary/ADS clause. This never establishes a global prefix-name alias.
+    """
+    if re.search(r"지난해|작년|과거|철회|실패|무산|매각|전세|공장", title):
+        return {}
+    if not (re.search(r"공개\s*매수|완전\s*자회사|자회사\s*완전\s*인수", title)
+            or (re.search(r"잔여\s*지분", title) and re.search(r"공개\s*매수", snippet))):
+        return {}
+    actor = re.search(rf"(?:^|…|⋯|\.{{2,}})\s*(?P<buyer>{COMPANY_CORE})\s*[,，](?P<body>.+)", title)
+    if not actor:
+        return {}
+    buyer = clean_company_candidate(actor["buyer"])
+    if not buyer:
+        return {}
+    body = actor["body"]
+    title_targets = {clean_company_candidate(match["target"]) for match in re.finditer(
+        rf"[‘'\"“]?(?P<target>{COMPANY_CORE})[’'\"”]?\s+"
+        r"(?:잔여\s*지분|완전\s*자회사화|공개\s*매수)", body,
+    )} - {"", buyer}
+    if len(title_targets) > 1:
+        return {}
+    short_target = next(iter(title_targets), "")
+    candidates: dict[str, str] = {}
+    for clause in re.split(r"(?<=[다요])\.|[!?…⋯|]|\.{3}", snippet):
+        if re.search(r"지난해|작년|과거|당시|앞서|지난\s*\d+월|비구속적\s*제안", clause):
+            continue
+        for pattern in (
+            rf"자회사(?:인)?\s+(?P<target>{COMPANY_CORE}?)(?:\([A-Za-z][A-Za-z0-9 .-]{{1,45}}\))?(?:의)?\s+"
+            r"(?:잔여\s*지분|완전\s*자회사화)",
+            rf"(?P<target>{COMPANY_CORE}?)(?:의)?\s+미국예탁증서\s*\(ADS\)",
+            rf"{re.escape(buyer)}(?:은|는|이|가)\s+이번\s*거래가\s*완료되면\s+"
+            rf"(?P<target>{COMPANY_CORE}?)의\s+나스닥\s*상장폐지",
+        ):
+            for match in re.finditer(pattern, clause, flags=re.I):
+                target = clean_company_candidate(match["target"])
+                if target and target != buyer:
+                    # Anonymous subsidiary headlines need an attributable
+                    # buyer in the same clause, not another company's deal.
+                    if not (short_target and (target == short_target or
+                            (len(short_target) >= 4 and target.startswith(short_target)))):
+                        if not re.search(rf"(?<![가-힣A-Za-z0-9]){re.escape(buyer)}(?:은|는|이|가|의|\s)", clause):
+                            continue
+                    candidates[target] = clause.strip()
+    if len(candidates) > 1:
+        return {}
+    named_target = next(iter(candidates), "")
+    if short_target and named_target and short_target != named_target:
+        if len(short_target) < 4 or not named_target.startswith(short_target):
+            return {}
+        # A country-qualified subsidiary is not its similarly named sister.
+        country_tokens = {"美": "미국", "미국": "미국", "英": "영국", "영국": "영국",
+                          "日": "일본", "일본": "일본", "中": "중국", "중국": "중국"}
+        countries = {country_tokens[m[1]] for m in re.finditer(r"(美|미국|英|영국|日|일본|中|중국)\s*(?:(?:나스닥|증시)\s*)?(?:상장\s*)?자회사", title + " " + snippet)}
+        if len(countries) > 1:
+            return {}
+    target = named_target or short_target
+    if not target:
+        return {}
+    if not re.search(r"잔여\s*지분|완전\s*자회사|자회사\s*완전\s*인수", title + " " + snippet):
+        return {}
+    return {"buyer": buyer, "target": target, "headline_target": short_target,
+            "evidence_clause": candidates.get(target, actor.group(0))}
 
 
 def funding_operator_evidence(title: str, snippet: str = "") -> dict[str, str]:
@@ -2149,6 +2253,9 @@ def is_plausible_transaction_entity(
     """
     if is_dart_schema_label_value(value):
         return False
+    paid_owner = paid_new_share_owner_evidence(title, snippet) if title else {}
+    if paid_owner and value.strip() in {paid_owner["buyer"], paid_owner["target"]}:
+        return True
     if re.fullmatch(r"[가-힣]{2,4}\s*외\s*\d+\s*인", value.strip()):
         return True
     # DART can identify the named transferred unit rather than an incorporated
@@ -2547,6 +2654,20 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
         LEADING_BRACKET_RE.sub("", clean_html_text(item.title))
     )
     snippet = clean_html_text(primary_transaction_evidence_snippet(item.title, item.raw_snippet))
+    paid_owner = paid_new_share_owner_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
+    if paid_owner:
+        companies = [paid_owner["target"], paid_owner["buyer"]]
+        return {"companies": companies,
+                "provenance": {name: ["paid_new_share_owner"] for name in companies},
+                "candidates_by_source": {"title": [name for name in companies if name in title],
+                    "structured": [], "snippet": [name for name in companies if name not in title]}}
+    tender = current_subsidiary_tender_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
+    if tender:
+        companies = [tender["buyer"], tender["target"]]
+        return {"companies": companies,
+                "provenance": {name: ["current_subsidiary_tender"] for name in companies},
+                "candidates_by_source": {"title": [name for name in companies if name in title],
+                    "structured": [], "snippet": [name for name in companies if name not in title]}}
     participation = acquisition_participation_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
     if participation:
         companies = [str(participation["investor"]), str(participation["target"]), str(participation["lead_buyer"])]
@@ -2960,6 +3081,18 @@ def attach_companies(item: NewsItem) -> None:
         _remove_dart_schema_parties(item)
         _bind_dart_merger_issuer_spelling(item)
     primary_title = headline_primary_transaction_clause(item.title)
+    paid_owner = paid_new_share_owner_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
+    if paid_owner:
+        item.metadata["paid_new_share_owner_evidence"] = paid_owner
+        item.metadata["transaction_party_roles"] = {"investor": [paid_owner["buyer"]], "target": [paid_owner["target"]]}
+        item.metadata["transaction_parties"] = [paid_owner["target"], paid_owner["buyer"]]
+        item.metadata["transaction_type"] = "strategic-stake"
+    tender = current_subsidiary_tender_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
+    if tender:
+        item.metadata["current_subsidiary_tender_evidence"] = tender
+        item.metadata["transaction_party_roles"] = {"buyer": [tender["buyer"]], "target": [tender["target"]]}
+        item.metadata["transaction_parties"] = [tender["buyer"], tender["target"]]
+        item.metadata["transaction_type"] = "acquisition"
     participation = acquisition_participation_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
     operator = funding_operator_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
     if participation:
@@ -4419,7 +4552,7 @@ def clean_company_candidates(values: list[str], *, limit: int = 8) -> list[str]:
     return result[:limit]
 
 
-def clean_company_candidate(raw: str) -> str:
+def clean_company_candidate(raw: str, *, bound_name: bool = False) -> str:
     value = re.sub(r"\s+", " ", str(raw or "")).strip(" .,:;()[]'\"‘’“”|·")
     if ".." in value:
         value = re.split(r"\.{2,}", value)[-1].strip()
@@ -4536,7 +4669,7 @@ def clean_company_candidate(raw: str) -> str:
         return ""
     if re.fullmatch(r"[A-Za-z]사", value) or re.fullmatch(r"제\d+자", value):
         return ""
-    if re.search(r"(?:에게|에서|으로|을|를|의)$", value):
+    if not bound_name and re.search(r"(?:에게|에서|으로|을|를|의)$", value):
         return ""
     if " " in value:
         if re.search(r"(?:^|\s)(?:따르면|그러나|하지만|다만)(?:\s|$)", value):

@@ -311,6 +311,39 @@ class EntityRegistry:
             alias_resolutions=source_alias_resolutions,
         )
 
+    def with_bilingual_legal_names(self, values: Sequence[str]) -> EntityRegistry:
+        """Use explicit bilingual names from verified legal target fields only.
+
+        Callers must supply DART's target-role field, not arbitrary article
+        parentheses. The raw legal field remains a variant, with no invented
+        official identifier. Conflicting/country-qualified forms fail closed.
+        """
+        grouped: dict[str, list[tuple[str, str, str]]] = {}
+        for raw in values:
+            if pair := bilingual_legal_name(raw):
+                grouped.setdefault(compact_entity_text(pair[0]), []).append((str(raw), *pair))
+        aliases = dict(self._source_aliases)
+        entity_ids = dict(self._source_entity_ids)
+        resolutions = dict(self._source_alias_resolutions)
+        changed = False
+        for korean, rows in grouped.items():
+            if len({compact_entity_text(row[2]) for row in rows}) != 1:
+                continue
+            forms = list(dict.fromkeys(value for row in rows for value in row))
+            existing = {identity.entity_id for name in forms if (identity := self.resolve(name))}
+            if len(existing) > 1:
+                continue
+            if existing:
+                canonical = self._source_canonical_by_id[next(iter(existing))]
+            else:
+                canonical = korean
+                entity_ids[canonical] = f"entity:name:{canonical}"
+            aliases[canonical] = _unique_aliases((*aliases.get(canonical, (canonical,)), *forms))
+            for name in forms:
+                resolutions[compact_entity_text(name)] = "verified-bilingual-legal-field"
+            changed = True
+        return EntityRegistry(aliases, entity_ids=entity_ids, alias_resolutions=resolutions) if changed else self
+
     def with_observed_names(self, values: Sequence[str]) -> EntityRegistry:
         observed_names: dict[str, list[str]] = {}
         candidates: dict[str, dict[str, list[str]]] = {}
@@ -445,6 +478,28 @@ def strip_legal_entity_suffix(normalized: str) -> str:
 
 def acronym_identity_key(value: str) -> str:
     return _latin_acronym_key(value) or _hangul_acronym_key(value)
+
+
+def bilingual_legal_name(value: str) -> tuple[str, str] | None:
+    """Parse an exact Korean (English legal name) field without dropping scope."""
+    match = re.fullmatch(
+        r"\s*(?P<korean>[가-힣][가-힣0-9&.· -]{1,59})\s*\(\s*"
+        r"(?P<latin>[A-Za-z][A-Za-z0-9 &.'-]{1,100}?\s+"
+        r"(?:Co\.?\s*,?\s*(?:Ltd\.?|Limited)|Corporation|Corp\.?|Inc\.?|Ltd\.?|Limited|LLC))\s*\)\s*",
+        str(value), flags=re.IGNORECASE,
+    )
+    if not match:
+        return None
+    korean, latin = match['korean'].strip(), match['latin'].strip()
+    for english, local in ((r"usa|u\.?s\.?a?\.?|america", "미국"), ("japan", "일본"),
+                           ("china", "중국"), ("vietnam", "베트남"), ("india", "인도"),
+                           ("indonesia", "인도네시아"), ("singapore", "싱가포르"),
+                           ("hong kong", "홍콩"), ("uk|united kingdom", "영국")):
+        if re.search(r"(?<![A-Za-z])(?:" + english + r")(?![A-Za-z])", latin, re.I) and local not in korean:
+            return None
+    if re.search(r"\b(?:holdings?|holdco|subsidiary)\b", latin, re.I) and not re.search(r"홀딩|지주|자회사", korean):
+        return None
+    return korean, latin
 
 
 def _bilingual_legal_acronym(value: str) -> tuple[str, str] | None:

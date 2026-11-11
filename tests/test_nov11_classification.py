@@ -1,19 +1,21 @@
 from copy import deepcopy
-from datetime import datetime
+from datetime import datetime, timedelta
 import json
 from pathlib import Path
 import unittest
+import tempfile
 from unittest.mock import patch
 
 from newsclipper.classifier import classify_item, is_relevant
-from newsclipper.geography_evidence import enrich_unknown_geographies, validated_geography_parties
+from newsclipper.geography_evidence import enrich_unknown_geographies, validated_geography_parties, current_cross_market_tender_connection
 from newsclipper.issues import cluster_items
-from newsclipper.models import NewsItem
+from newsclipper.models import NewsItem, Briefing
 from newsclipper.pipeline import _coalesce_recent_canonical_items
 from newsclipper.preflight import run_daily_preflight, _reconcile_internal_merger_filings, _attach_current_tender_filings
 from newsclipper.quality_gate import run_pre_send_quality_gate
-from newsclipper.event_history import history_event_id
-from newsclipper.renderers import public_cluster_section
+from newsclipper.event_history import history_event_id, material_event_facts, evaluate_event_history, record_sent_events
+from newsclipper.renderers import public_cluster_section, filter_telegram_delivery_clusters, _telegram_cluster_lines, _telegram_delivered_facts, _updated_cluster_exposes_material_delta
+from newsclipper.company_extractor import paid_new_share_owner_evidence, clean_company_candidate
 from newsclipper.taxonomy import is_acquisition_investment_participation
 
 
@@ -112,6 +114,138 @@ class November11ClassificationTest(unittest.TestCase):
         self.assertEqual(normal.event_type, "startup_funding")
         explicit = classify("새빛, 한빛서 30억원 투자 유치…경영권 이전·최대주주 바뀐다", "한빛은 새빛의 신주 100만주를 인수하고 대금 납입을 완료했다.")
         self.assertEqual(explicit.event_type, "mna")
+
+    def test_paid_issuer_roles_make_a_public_typed_event_without_global_name_exception(self):
+        row = self.actual("298216")
+        cluster = cluster_items([row])[0]
+        event_id = history_event_id(cluster)
+        self.assertEqual(event_id, "event:deal:노을|지구홀딩스|strategic-stake")
+        self.assertEqual(row.item.metadata["transaction_party_roles"], {"investor": ["지구홀딩스"], "target": ["노을"]})
+        self.assertEqual(clean_company_candidate("노을"), "")
+        self.assertEqual(filter_telegram_delivery_clusters([cluster]), [cluster])
+        gate = run_pre_send_quality_gate([cluster], selected_event_ids=[event_id], as_of=NOW)
+        self.assertEqual(gate.public_event_ids, [event_id])
+        self.assertEqual(gate.review_entries, [])
+        self.assertIn("신주 대금 납입 완료 2026-11-09", "\n".join(_telegram_cluster_lines(cluster, 1, True)))
+        self.assertEqual(_telegram_delivered_facts(cluster), {"price:27.5억원", "deal-field:capital-payment-date:2026-11-09"})
+
+    def test_paid_issuer_source_binding_rejects_future_history_and_other_company(self):
+        title = "노을, 지구홀딩스서 27억5000만원 투자 유치…최대주주 바뀐다"
+        for snippet in (
+            "지구홀딩스는 노을의 신주를 인수하고, 9일 대금 납입을 완료할 예정이다.",
+            "지난해 지구홀딩스는 노을의 신주를 인수했고, 9일 대금 납입을 마쳤다.",
+            "지구홀딩스는 새빛의 신주를 인수했고, 9일 대금 납입을 마쳤다.",
+            "다른투자사는 노을의 신주를 인수했고, 9일 대금 납입을 마쳤다.",
+            "지구홀딩스는 노을의 신주를 인수했다. 대금 납입을 아직 완료하지 못했다.",
+            "납입이 완료되면 노을의 최대주주가 바뀐다.",
+        ):
+            with self.subTest(snippet=snippet):
+                self.assertEqual(paid_new_share_owner_evidence(title, snippet), {})
+
+    def test_paid_owner_repeat_is_suppressed_but_real_new_payment_is_visible(self):
+        row = self.actual("298216")
+        cluster = cluster_items([row])[0]
+        event_id = history_event_id(cluster)
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = Path(directory) / "events.json"
+            display, statuses, facts = evaluate_event_history([row], ledger, as_of=NOW)
+            briefing = Briefing(generated_at=NOW, items=[row], top_items=[], display_event_ids=display,
+                                event_statuses=statuses, event_facts=facts,
+                                delivered_event_facts={event_id: sorted(_telegram_delivered_facts(cluster))})
+            record_sent_events(briefing, ledger, recorded_at=NOW)
+            repeated = deepcopy(row)
+            repeated.item.url = "https://another.example/repeated-paid-owner"
+            repeated.item.published_at += timedelta(days=1)
+            shown, statuses, _ = evaluate_event_history([repeated], ledger, as_of=NOW + timedelta(days=1))
+            self.assertEqual(shown, [])
+            self.assertEqual(statuses[event_id], "unchanged")
+            later = deepcopy(repeated)
+            later.item.title = later.item.title.replace("27억5000만원", "30억원")
+            later.item.raw_snippet = "지구홀딩스는 노을의 신주 120만 주를 주당 2500원에 인수했고, 11일 대금 납입을 마쳤다."
+            later = classify_item(later.item, QUERIES)
+            deltas = {}
+            shown, statuses, facts = evaluate_event_history([later], ledger, as_of=NOW + timedelta(days=1), fact_deltas=deltas)
+            self.assertEqual(shown, [event_id])
+            self.assertEqual(statuses[event_id], "updated")
+            self.assertIn("deal-field:capital-payment-date:2026-11-11", deltas[event_id])
+            next_briefing = Briefing(generated_at=NOW + timedelta(days=1), items=[later], top_items=[],
+                                    display_event_ids=shown, event_statuses=statuses, event_facts=facts,
+                                    event_fact_deltas=deltas)
+            self.assertTrue(_updated_cluster_exposes_material_delta(next_briefing, cluster_items([later])[0]))
+            same_price_payment = deepcopy(later)
+            same_price_payment.item.title = row.item.title
+            same_price_payment.item.raw_snippet = later.item.raw_snippet.replace("120만", "110만")
+            same_price_payment = classify_item(same_price_payment.item, QUERIES)
+            deltas = {}
+            shown, statuses, facts = evaluate_event_history([same_price_payment], ledger, as_of=NOW + timedelta(days=1), fact_deltas=deltas)
+            self.assertEqual(shown, [event_id])
+            next_briefing.event_fact_deltas = deltas
+            self.assertTrue(_updated_cluster_exposes_material_delta(next_briefing, cluster_items([same_price_payment])[0]))
+
+    def test_paid_owner_payment_day_resolves_rollover_without_accepting_invalid_date(self):
+        for day, expected in (("31일", "2026-10-31"), ("11월 31일", "")):
+            row = classify("노을, 지구홀딩스서 30억원 투자 유치…최대주주 바뀐다",
+                           f"지구홀딩스는 노을의 신주를 인수했고, {day} 대금 납입을 마쳤다.")
+            row.item.published_at = datetime.fromisoformat("2026-11-01T08:00:00+09:00")
+            dates = {fact for fact in material_event_facts([row]) if fact.startswith("deal-field:capital-payment-date:")}
+            self.assertEqual(dates, {"deal-field:capital-payment-date:" + expected} if expected else set())
+
+    def test_paid_date_schema_addition_alone_does_not_resend_old_observation(self):
+        row = self.actual("298216")
+        event_id = history_event_id(cluster_items([row])[0])
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = Path(directory) / "events.json"
+            prior = Briefing(generated_at=NOW, items=[row], top_items=[], display_event_ids=[event_id],
+                             event_statuses={event_id: "new"}, event_facts={event_id: ["price:27.5억원"]},
+                             delivered_event_facts={event_id: ["price:27.5억원"]})
+            record_sent_events(prior, ledger, recorded_at=NOW)
+            shown, statuses, _ = evaluate_event_history([row], ledger, as_of=NOW + timedelta(days=1))
+            self.assertEqual(shown, [])
+            self.assertEqual(statuses[event_id], "unchanged")
+
+    def test_actual_nov11_delivered_article_survives_paid_owner_identity_correction(self):
+        snapshot = json.loads((ROOT / "tests/fixtures/nov11_noeul_sent_history.json").read_text(encoding="utf-8"))
+        old_id = "event:article:959233aaea279d7933e31c76"
+        self.assertEqual(snapshot["receipt_delivered_facts"][old_id], ["price:27.5억원"])
+        row = self.actual("298216")
+        event_id = history_event_id(cluster_items([row])[0])
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = Path(directory) / "events.json"
+            ledger.write_text(json.dumps(snapshot["ledger"], ensure_ascii=False), encoding="utf-8")
+            before = ledger.read_bytes()
+            deltas = {}
+            shown, statuses, _ = evaluate_event_history([row], ledger, as_of=NOW + timedelta(days=1), fact_deltas=deltas)
+            self.assertEqual((shown, statuses[event_id], deltas[event_id]), ([], "unchanged", []))
+            self.assertEqual(ledger.read_bytes(), before)
+
+    def test_cross_market_current_tender_connection_is_not_company_nationality(self):
+        fixture = json.loads((ROOT / "tests/fixtures/nov11_ddi_all_observations.json").read_text(encoding="utf-8"))["items"]
+        raw = [NewsItem(**{**row, "published_at": datetime.fromisoformat(row["published_at"])})
+               for row in fixture if row["published_at"].startswith("2026-11-10")]
+        raw, _ = _coalesce_recent_canonical_items(raw)
+        result = run_daily_preflight([classify_item(row, QUERIES) for row in raw])
+        self.assertEqual(len(result.clusters), 1)
+        self.assertEqual(public_cluster_section(result.clusters[0]), "한국 연계 M&A")
+        proof = current_cross_market_tender_connection(raw)
+        self.assertEqual((proof["buyer"], proof["target"]), ("더블유게임즈", "더블다운인터액티브"))
+        self.assertFalse(any(p["country"] == "US" for row in raw for p in validated_geography_parties(row)))
+        for mode in ("no-filing", "wrong-buyer", "wrong-target", "old-filing", "no-listing"):
+            candidate = deepcopy(raw)
+            filing = next(row for row in candidate if row.origin == "dart")
+            if mode == "no-filing":
+                candidate.remove(filing)
+            elif mode == "wrong-buyer":
+                filing.metadata["transaction_party_roles"]["buyer"] = ["다른게임즈"]
+            elif mode == "wrong-target":
+                filing.metadata["transaction_party_roles"]["target"] = ["다른인터액티브"]
+            elif mode == "old-filing":
+                filing.published_at -= timedelta(days=3)
+            elif mode == "no-listing":
+                for row in candidate:
+                    row.title = row.title.replace("나스닥", "해외")
+                    row.raw_snippet = row.raw_snippet.replace("나스닥", "해외")
+            with self.subTest(mode=mode):
+                self.assertEqual(current_cross_market_tender_connection(candidate), {})
 
     def test_actual_joint_acquisition_headline_keeps_investor_seven_percent_role(self):
         for fragment in ("362227", "2026111013293735763"):

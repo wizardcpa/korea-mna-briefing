@@ -585,6 +585,55 @@ def _shared_target_operation_rows(item: NewsItem, sources: list[dict], as_of: da
     return result
 
 
+def current_cross_market_tender_connection(items: list[NewsItem]) -> dict[str, str]:
+    """A Korean-listed buyer and its foreign-listed tender target are linked.
+
+    Listing venue proves a transaction connection only, never incorporation.
+    Recompute the current party roles from news and require the same official
+    filing buyer/target, rather than trusting a saved geography annotation.
+    """
+    from newsclipper.company_extractor import current_subsidiary_tender_evidence
+
+    for news in items:
+        if news.origin == "dart" or not _is_public_article_url(news.url):
+            continue
+        proof = current_subsidiary_tender_evidence(news.title, news.raw_snippet)
+        if not proof:
+            continue
+        buyer, target = str(proof["buyer"]), str(proof["target"])
+        clause = str(proof.get("evidence_clause") or "")
+        listing = re.search(
+            rf"(?:미국\s*)?(?:나스닥|뉴욕증권거래소|NYSE)\s*상장\s*"
+            rf"(?:자회사(?:인)?\s*)?['‘\"“]?{re.escape(target)}",
+            clause, re.I,
+        )
+        if not listing or re.search(r"과거|지난해|상장\s*(?:예정|계획)|미확인|사실무근", clause):
+            continue
+        for filing in items:
+            meta = filing.metadata
+            if (filing.origin != "dart" or meta.get("dart_detail_status") != "ok"
+                    or not re.fullmatch(r"\d{14}", str(meta.get("receipt_no", "")))
+                    or not re.fullmatch(r"\d{6}", str(meta.get("stock_code", "")))
+                    or not news.published_at or not filing.published_at
+                    or abs((news.published_at.date() - filing.published_at.date()).days) > 1):
+                continue
+            issuer = filing.title.split(" - ", 1)[0].strip()
+            roles = meta.get("transaction_party_roles") or {}
+            buyers = roles.get("buyer") or []
+            targets = roles.get("target") or []
+            if isinstance(buyers, str):
+                buyers = [buyers]
+            if isinstance(targets, str):
+                targets = [targets]
+            target_names = {_name(re.sub(r"\([^()]*\)", "", str(value))) for value in targets}
+            if (_name(issuer) != _name(buyer) or _name(buyer) not in {_name(str(value)) for value in buyers}
+                    or _name(target) not in target_names):
+                continue
+            return {"buyer": buyer, "target": target, "relationship": "current_cross_market_tender",
+                    "news_url": news.url, "filing_url": filing.url, "evidence_text": listing.group()}
+    return {}
+
+
 def korean_transaction_target_operations(item: NewsItem) -> list[dict[str, Any]]:
     result = _literal_korean_target_operations(item)
     evidence = item.metadata.get("geography_evidence", {})

@@ -1,0 +1,307 @@
+{
+  "provenance": "All retained DoubleU/DDI observations incl. older analysis; run42921088613 collection_input, not just five held items",
+  "items": [
+    {
+      "title": "더블유게임즈, 안정적 현금 흐름에 주주환원 확대까지…\"매력적인 밸류...",
+      "url": "http://www.newsprime.co.kr/news/article.html?no=750462",
+      "source": "newsprime.co.kr",
+      "published_at": "2026-10-12T07:44:00+09:00",
+      "raw_snippet": "이 연구원은 \"DDI 지분 인수는 연내 진행될 예정이며 딜 클로징과 함께 주주환원 확대를 기대한다\"며 \"이후 추가 M&A도 진행될 것\"이라고 짚었다. 끝으로 \"팍시게임즈 외 소셜카지노, 아이게이밍의 둔화 속에 높은...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "M&A 클로징",
+        "naver_link": "http://www.newsprime.co.kr/news/article.html?no=750462",
+        "query_provenance": [
+          "M&A 클로징"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "더블유게임즈 - 주요사항보고서(타법인주식및출자증권양수결정)",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000002",
+      "source": "OpenDART",
+      "published_at": "2026-11-10T23:59:59+09:00",
+      "raw_snippet": "주요사항보고서(타법인주식및출자증권양수결정)",
+      "origin": "dart",
+      "metadata": {
+        "corp_code": "01010110",
+        "receipt_no": "20261110000002",
+        "dart_report_family": "주요사항보고서타법인주식및출자증권양수결정",
+        "dart_is_correction": false,
+        "stock_code": "192080",
+        "entity_refs": [
+          {
+            "entity_id": "dart:01010110",
+            "name": "더블유게임즈",
+            "kind": "company",
+            "role": "issuer",
+            "identifiers": {
+              "dart_corp_code": "01010110",
+              "stock_code": "192080"
+            }
+          }
+        ],
+        "transaction_type": "acquisition",
+        "transaction_parties": [
+          "더블유게임즈",
+          "더블다운인터액티브(DoubleDown Interactive Co., Ltd.)",
+          "공개매수 응모주주"
+        ],
+        "transaction_value": "356,108,188,150",
+        "transaction_party_roles": {
+          "target": [
+            "더블다운인터액티브(DoubleDown Interactive Co., Ltd.)"
+          ],
+          "buyer": [
+            "더블유게임즈"
+          ],
+          "seller": [
+            "공개매수 응모주주"
+          ]
+        },
+        "transaction_material_fields": {
+          "share_count": "816,481",
+          "transaction_amount": "356,108,188,150",
+          "holding_ratio": "100.00",
+          "closing_date": "2026년 12월 21일",
+          "target": "더블다운인터액티브(DoubleDown Interactive Co., Ltd.)",
+          "parties": [
+            "더블유게임즈",
+            "더블다운인터액티브(DoubleDown Interactive Co., Ltd.)",
+            "공개매수 응모주주"
+          ]
+        },
+        "companies": [
+          "더블유게임즈",
+          "더블다운인터액티브(DoubleDown Interactive Co., Ltd.)",
+          "공개매수 응모주주"
+        ],
+        "dart_detail_status": "ok",
+        "dart_event_family_keys": [
+          "dart:receipt:01010110:20261110000002",
+          "dart:deal:01010110:주요사항보고서타법인주식및출자증권양수결정:bbcb392a27499f43",
+          "dart:family:01010110:주요사항보고서타법인주식및출자증권양수결정"
+        ]
+      }
+    },
+    {
+      "title": "더블유게임즈, 3561억원 들여 美 자회사 완전 인수 추진",
+      "url": "https://www.newsis.com/view/NISX20261110_0003862221",
+      "source": "newsis.com",
+      "published_at": "2026-11-10T15:05:00+09:00",
+      "raw_snippet": "더블유게임즈는 이번 거래가 완료되면 더블다운인터액티브의 나스닥 상장폐지 절차도 추진할 계획이다. 다만 인수에 최대 3561억원이 투입되는 만큼 실제 차입 규모와 이자 부담, 향후 투자 여력 등에 미칠 영향은...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://n.news.naver.com/mnews/article/003/0014313512?sid=105",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "더블유게임즈, 더블다운인터액티브 잔여 지분 공개매수…최대 3561억원",
+      "url": "https://zdnet.co.kr/view/?no=20261110134748",
+      "source": "zdnet.co.kr",
+      "published_at": "2026-11-10T13:48:00+09:00",
+      "raw_snippet": "인수대금은 보유 현금과 한국투자증권에서 조달하는 최대 3000억원 규모의 단기 차입으로 마련할... 더블유게임즈는 완전자회사화가 완료되면 비지배지분에 귀속되던 이익을 지배주주순이익에 반영해 연간 약...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://n.news.naver.com/mnews/article/092/0002444644?sid=105",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "더블유게임즈, 더블다운 완전자회사화 추진…ADS당 16.25달러 공개매수",
+      "url": "https://www.thepowernews.co.kr/view.php?ud=202611101342155825de3f0aa1be_7",
+      "source": "thepowernews.co.kr",
+      "published_at": "2026-11-10T13:44:00+09:00",
+      "raw_snippet": "인수대금은 보유 현금과 한국투자증권의 단기 차입을 활용할 예정이다. 차입 한도는 최대 3000억원이며... 있다\"며 \"완전자회사화가 완료되면 그룹 내 자금 활용의 유연성이 한층 높아질 것으로 기대한다\"고 말했다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 완료",
+        "naver_link": "https://www.thepowernews.co.kr/view.php?ud=202611101342155825de3f0aa1be_7",
+        "query_provenance": [
+          "인수 완료"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "3560억 들여 美 자회사 100% 품는다…더블유게임즈, 더블다운 공개매수...",
+      "url": "https://www.widedaily.com/news/articleView.html?idxno=303295",
+      "source": "widedaily.com",
+      "published_at": "2026-11-10T15:52:00+09:00",
+      "raw_snippet": "더블유게임즈가 미국 나스닥 상장 자회사인 더블다운인터액티브(DDI)의 잔여 지분을 전량 사들여 완전자회사로 편입하는 절차에 전격 착수했다. 회사는 이번 인수를 통해 연간 600억 원 안팎의 지배주주 순이익 개선...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://www.widedaily.com/news/articleView.html?idxno=303295",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "더블유게임즈, 3561억원 들여 美 자회사 완전 인수 추진",
+      "url": "https://www.newsis.com/view/NISX20261110_0003862221",
+      "source": "newsis.com",
+      "published_at": "2026-11-10T15:05:00+09:00",
+      "raw_snippet": "잔여 지분을 모두 인수한다. 완전자회사화를 통해 연간 약 600억원의 지배주주순이익 개선 효과를... 공개매수 대상은 더블유게임즈가 보유한 지분을 제외한 미국예탁증서(ADS) 1632만9620주 전량이다. 매수 가격은 ADS당...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/003/0014313512?sid=105",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "더블유게임즈, 나스닥 상장사 '더블다운인터액티브' 잔여 지분 공개매수",
+      "url": "https://www.the-stock.kr/news/articleView.html?idxno=33759",
+      "source": "the-stock.kr",
+      "published_at": "2026-11-10T14:16:00+09:00",
+      "raw_snippet": "한편 더블유게임즈는 앞서 지난 4월 28일 더블다운인터액티브 이사회에 잔여 지분 전량 인수를 위한 비구속적 제안서(NBO)를 제출하며 완전자회사 전환 절차를 밟아왔다.",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://www.the-stock.kr/news/articleView.html?idxno=33759",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "더블유게임즈, 더블다운인터액티브 잔여 지분 공개매수…최대 3561억원",
+      "url": "https://zdnet.co.kr/view/?no=20261110134748",
+      "source": "zdnet.co.kr",
+      "published_at": "2026-11-10T13:48:00+09:00",
+      "raw_snippet": "더블유게임즈가 나스닥 상장 자회사 더블다운인터액티브의 완전자회사화를 위해 잔여 지분 전량을... 인수대금은 보유 현금과 한국투자증권에서 조달하는 최대 3000억원 규모의 단기 차입으로 마련할 계획이다....",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/092/0002444644?sid=105",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "더블유게임즈, 더블다운 완전자회사화 추진…ADS당 16.25달러 공개매수",
+      "url": "https://www.thepowernews.co.kr/view.php?ud=202611101342155825de3f0aa1be_7",
+      "source": "thepowernews.co.kr",
+      "published_at": "2026-11-10T13:44:00+09:00",
+      "raw_snippet": "보유한 지분을 제외한 더블다운인터액티브 미국예탁증서(ADS) 1632만9620주 전량이다. 매수 가격은 ADS당 16.... 인수대금은 보유 현금과 한국투자증권의 단기 차입을 활용할 예정이다. 차입 한도는 최대 3000억원이며...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://www.thepowernews.co.kr/view.php?ud=202611101342155825de3f0aa1be_7",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "더블유게임즈, 자회사 더블다운인터액티브 잔여 지분 공개매수 개시",
+      "url": "https://www.thisisgame.com/articles/432422",
+      "source": "thisisgame.com",
+      "published_at": "2026-11-10T10:17:00+09:00",
+      "raw_snippet": "더블유게임즈가 나스닥 상장 자회사 잔여 지분 전량을 사들인다. 최대 3,561억원 규모다. 더블유게임즈가... 인수대금은 더블유게임즈 보유 현금과 한국투자증권으로부터 최대 3,000억원 규모의 단기 차입을 통해...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://m.sports.naver.com/esports/article/439/0000034304",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "더블유게임즈, 자회사 잔여 지분 공개매수",
+      "url": "https://www.newspim.com/news/view/20261110000231",
+      "source": "newspim.com",
+      "published_at": "2026-11-10T09:17:00+09:00",
+      "raw_snippet": "글로벌 게임사 더블유게임즈는 나스닥 상장 자회사 더블다운인터액티브(DDI)의 잔여 지분 전량을 대상으로... [사진=더블유게임즈] 인수대금은 보유 현금과 한국투자증권으로부터의 최대 3000억원 규모 단기 차입을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://www.newspim.com/news/view/20261110000231",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "더블유게임즈, 더블다운인터액티브 잔여 지분 공개매수",
+      "url": "https://view.asiae.co.kr/article/2026111008111126689",
+      "source": "view.asiae.co.kr",
+      "published_at": "2026-11-10T08:11:00+09:00",
+      "raw_snippet": "9620주 전량이며 매수 가격은 ADS당 16.25달러다. 거래 규모는 최대 약 2억6536만 달러(약 3,561억원)다. 더블유게임즈는 현재 더블다운인터액티브 지분 67.05%를 보유하고 있다. 이번 공개매수 기간은 11월 10일부터 12월...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/277/0005840256?sid=101",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "더블유게임즈, 자회사 더블다운인터액티브 잔여 지분",
+      "url": "https://www.cstimes.com/news/articleView.html?idxno=727265",
+      "source": "cstimes.com",
+      "published_at": "2026-11-10T08:10:00+09:00",
+      "raw_snippet": "잔여 지분 전량을 대상으로 현금 공개매수를 개시한다고 10일 밝혔다. 회사는 지난 9일... 인수대금은 더블유게임즈 보유 현금과 한국투자증권으로부터 최대 3,000억원 규모의 단기 차입을 통해 마련할 방침이다. 이는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "https://www.cstimes.com/news/articleView.html?idxno=727265",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    }
+  ]
+}

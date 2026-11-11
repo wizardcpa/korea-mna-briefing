@@ -5,7 +5,7 @@ import hashlib
 import json
 from newsclipper import regex as re
 from collections import Counter, defaultdict
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -27,6 +27,7 @@ from newsclipper.company_extractor import (
     largest_shareholder_change_parties,
     shareholder_engagement_evidence,
     acquisition_participation_evidence,
+    paid_new_share_owner_evidence,
 )
 from newsclipper.event_semantics import (
     amount_is_share_cancellation,
@@ -70,6 +71,7 @@ from newsclipper.item_quality import is_photo_caption, representative_sort_key
 from newsclipper.geography_evidence import (
     all_headline_subjects_verified_foreign, validated_geography_parties, validated_geography_subjects,
     transaction_geography_headline,
+    current_cross_market_tender_connection,
 )
 from newsclipper.models import Briefing, ClassifiedItem
 from newsclipper.preflight import canonical_article_url, coalesce_history_event_clusters
@@ -542,10 +544,132 @@ class FilingPresentationBundle:
 class AcquisitionPresentationBundle:
     parent: IssueCluster
     participants: list[tuple[IssueCluster, ClassifiedItem, dict]]
+    holding_filings: list[tuple[IssueCluster, ClassifiedItem, dict]] = field(default_factory=list)
 
     @property
     def clusters(self) -> list[IssueCluster]:
-        return [self.parent, *(cluster for cluster, _item, _evidence in self.participants)]
+        return [self.parent, *(cluster for cluster, _item, _evidence in self.participants),
+                *(cluster for cluster, _item, _evidence in self.holding_filings)]
+
+
+def _holding_legal_name_pattern(value: str) -> str:
+    """Local spelling matching only; never equate a holdco and its subsidiary."""
+    names = [re.sub(r"\([^()]*\)", "", value).strip(), *re.findall(r"\(([^()]+)\)", value)]
+    names += [re.sub(r"(?:유한회사|주식회사|\bLimited|\bLtd\.?)$", "", name, flags=re.I).strip() for name in names]
+    return "(?:" + "|".join(
+        "".join(re.escape(character) + r"\s*" for character in re.sub(r"\s+", "", name))
+        for name in sorted(set(names), key=len, reverse=True) if len(re.sub(r"\s+", "", name)) >= 3
+    ) + ")"
+
+
+def _share_count_value(value: str) -> int | None:
+    value = re.sub(r"[,\s]", "", value)
+    match = re.fullmatch(r"(?:(\d+)억)?(?:(\d+)만)?(\d+)?", value)
+    if not match or not any(match.groups()):
+        return None
+    return int(match[1] or 0) * 100_000_000 + int(match[2] or 0) * 10_000 + int(match[3] or 0)
+
+
+def _holding_filing_evidence(parent: IssueCluster, filing: IssueCluster) -> dict:
+    """Prove the same acquisition via issuer, legal relationship, shares/date.
+
+    This is a display association. Distinct legal targets and event histories
+    survive; a shared issuer or a parent/subsidiary relationship alone cannot
+    absorb another holding-company transaction.
+    """
+    if (len(filing.items) != 1 or filing.items[0].item.origin != "dart"
+            or not any(item.item.origin != "dart" for item in parent.items)
+            or effective_event_type(_cluster_editorial_item(parent)) != EVENT_MNA):
+        return {}
+    document = filing.items[0]
+    metadata = document.item.metadata
+    fields = metadata.get("transaction_material_fields") or {}
+    if (metadata.get("transaction_type") != "acquisition" or metadata.get("dart_detail_status") != "ok"
+            or metadata.get("dart_is_correction") or not isinstance(fields, dict)
+            or re.search(r"정정|철회|취소", document.item.title)
+            or document.item.published_at is None):
+        return {}
+    target = str(fields.get("target") or "").strip()
+    issuer = document.item.title.split(" - ", 1)[0].strip()
+    expected_shares = _share_count_value(str(fields.get("share_count") or ""))
+    try:
+        expected_date = datetime.strptime(str(fields.get("closing_date") or ""), "%Y-%m-%d").date().isoformat()
+    except ValueError:
+        return {}
+    if not target or not issuer or not expected_shares:
+        return {}
+    holding_pattern = _holding_legal_name_pattern(target)
+    if holding_pattern == "(?:)":
+        return {}
+    articles = [item for item in parent.items if item.item.origin != "dart" and item.item.published_at is not None
+                and abs((item.item.published_at - document.item.published_at).total_seconds()) <= 3 * 86400]
+    operating_names: set[str] = set()
+    relation_sources: set[str] = set()
+    current_clauses: list[tuple[ClassifiedItem, str]] = []
+    for article in articles:
+        clauses = re.split(r"(?<=[다요])\.\s*|[!?…⋯]|\|+", article.item.raw_snippet)
+        for clause in clauses:
+            if re.search(r"지난해|작년|과거|당시|지난\s*20\d{2}년|201\d년", clause):
+                continue
+            current_clauses.append((article, clause))
+            for pattern in (
+                r"(?P<operating>[가-힣A-Za-z0-9&·]+?)(?:의\s+|\s+)(?:지배\s*회사|지주\s*회사)(?:인)?\s*" + holding_pattern,
+                holding_pattern + r"(?:가|이)\s*(?P<operating>[가-힣A-Za-z0-9&·]+?)(?:을|를)\s*100\s*%\s*소유",
+            ):
+                for match in re.finditer(pattern, clause, flags=re.I):
+                    name = clean_company_candidate(match["operating"])
+                    if name and any(name in item.item.title and re.search(r"경영권.{0,15}인수|인수.{0,15}경영권", item.item.title) for item in articles):
+                        operating_names.add(name)
+                        relation_sources.add(article.item.url)
+    if len(operating_names) != 1:
+        return {}
+    operating = next(iter(operating_names))
+    issuer_sources = {article.item.url for article, clause in current_clauses
+                      if not re.search(r"자문|대출|주관|무관|참여하지|인수하지|별개", clause)
+                      and re.search(re.escape(issuer) + r"(?:과|와|이|가|는|은|\s).{0,90}"
+                                   + re.escape(operating) + r".{0,35}(?:인수|취득)", clause)}
+    if not issuer_sources:
+        return {}
+    counts: set[int] = set()
+    share_sources: set[str] = set()
+    for article, clause in current_clauses:
+        if re.search(r"발행\s*주식|전체\s*주식|총\s*주식", clause):
+            continue
+        for match in re.finditer(holding_pattern + r"(?:의)?\s*주식\s*(?P<count>[\d,억만\s]+)주", clause):
+            count = _share_count_value(match["count"])
+            if count:
+                counts.add(count)
+                share_sources.add(article.item.url)
+    if counts != {expected_shares}:
+        return {}
+    dates: set[str] = set()
+    date_sources: set[str] = set()
+    for article in articles:
+        # An adjacent sentence can state the date, but this same report must
+        # name both the holding target and its current acquisition context.
+        snippet = " ".join(clause for candidate, clause in current_clauses if candidate is article)
+        if not re.search(holding_pattern, snippet) or operating not in article.item.title:
+            continue
+        for match in re.finditer(r"(?:주식\s*)?(?:취득|인수|거래\s*종결)\s*예정일(?:은|이)?\s*"
+                                 r"(?P<year>20\d{2}년|내년|올해)\s*(?P<month>\d{1,2})월\s*(?P<day>\d{1,2})일", snippet):
+            year_text = match["year"]
+            year = int(year_text[:-1]) if year_text.endswith("년") and year_text[:4].isdigit() else article.item.published_at.year + (year_text == "내년")
+            try:
+                dates.add(datetime(year, int(match["month"]), int(match["day"])).date().isoformat())
+                date_sources.add(article.item.url)
+            except ValueError:
+                return {}
+    if dates != {expected_date}:
+        return {}
+    return {"operating_company": operating, "holding_company": target, "issuer": issuer,
+            "share_count": expected_shares, "closing_date": expected_date,
+            "relation_sources": sorted(relation_sources), "issuer_sources": sorted(issuer_sources),
+            "share_sources": sorted(share_sources), "date_sources": sorted(date_sources)}
+
+
+def _holding_filing_label(evidence: dict) -> str:
+    holding = re.sub(r"\([^()]*\)", "", str(evidence["holding_company"])).strip()
+    return f"공시: {holding} 주식 취득 · {evidence['operating_company']} 지주회사"
 
 
 def _participation_display_label(evidence: dict) -> str:
@@ -575,6 +699,8 @@ def _participation_parent_matches(cluster: IssueCluster, evidence: dict) -> bool
 def _presentation_groups(clusters: list[IssueCluster]) -> list:
     """Join explicitly linked investor contributions at the display layer."""
     attached: dict[int, list] = defaultdict(list)
+    holding_candidates: dict[int, list] = defaultdict(list)
+    attached_filings: dict[int, list] = {}
     consumed: set[int] = set()
     for cluster in clusters:
         if effective_event_type(_cluster_editorial_item(cluster)) != EVENT_MINORITY_EQUITY:
@@ -594,9 +720,26 @@ def _presentation_groups(clusters: list[IssueCluster]) -> list:
             continue
         attached[id(parents[0])].append((cluster, item, evidence))
         consumed.add(id(cluster))
+    for filing in clusters:
+        if len(filing.items) != 1 or filing.items[0].item.origin != "dart":
+            continue
+        metadata = filing.items[0].item.metadata
+        fields = metadata.get("transaction_material_fields") or {}
+        if (metadata.get("transaction_type") != "acquisition" or not isinstance(fields, dict)
+                or not all(fields.get(key) for key in ("target", "share_count", "closing_date"))):
+            continue
+        matches = [(parent, evidence) for parent in clusters if parent is not filing
+                   if (evidence := _holding_filing_evidence(parent, filing))]
+        if len(matches) == 1:
+            parent, evidence = matches[0]
+            holding_candidates[id(parent)].append((filing, filing.items[0], evidence))
+    for parent_id, filings in holding_candidates.items():
+        if len(filings) == 1:
+            attached_filings[parent_id] = filings
+            consumed.add(id(filings[0][0]))
     remaining = [cluster for cluster in clusters if id(cluster) not in consumed]
-    return [AcquisitionPresentationBundle(group, attached[id(group)])
-            if isinstance(group, IssueCluster) and id(group) in attached else group
+    return [AcquisitionPresentationBundle(group, attached[id(group)], attached_filings.get(id(group), []))
+            if isinstance(group, IssueCluster) and (id(group) in attached or id(group) in attached_filings) else group
             for group in _filing_presentation_groups(remaining)]
 
 
@@ -630,10 +773,14 @@ def _participation_bundle_dict(bundle: AcquisitionPresentationBundle, briefing: 
     events = [_cluster_to_dict(cluster, briefing=briefing) for cluster in bundle.clusters]
     result = dict(events[0])
     result.update({"event_ids": [event["event_id"] for event in events],
-                   "presentation_kind": "acquisition_with_investor_participation", "transaction_events": events,
+                   "presentation_kind": "acquisition_with_investor_participation" if bundle.participants else "acquisition_with_related_filing",
+                   "transaction_events": events,
                    "participation": [{"event_id": history_event_id(cluster), "label": _participation_display_label(evidence),
                                       "url": item.item.url, "evidence": evidence}
-                                     for cluster, item, evidence in bundle.participants]})
+                                     for cluster, item, evidence in bundle.participants],
+                   "related_filings": [{"event_id": history_event_id(cluster), "label": _holding_filing_label(evidence),
+                                        "url": item.item.url, "evidence": evidence}
+                                       for cluster, item, evidence in bundle.holding_filings]})
     seen_articles = set(result["article_ids"])
     result["source_links"] = list(result["source_links"])
     result["article_ids"] = list(result["article_ids"])
@@ -869,6 +1016,8 @@ def render_markdown(briefing: Briefing) -> str:
             if participation is not None:
                 lines.extend(f"- 공동투자: [{_participation_display_label(evidence)}]({item.item.url})"
                              for _leg, item, evidence in participation.participants)
+                lines.extend(f"- 관련 공시: [{_holding_filing_label(evidence)}]({item.item.url})"
+                             for _leg, item, evidence in participation.holding_filings)
                 lines.append("")
     return "\n".join(lines).strip() + "\n"
 
@@ -953,6 +1102,14 @@ def render_telegram(briefing: Briefing) -> str:
                     lines.append(_tg("- 공동투자: ") + _telegram_link(item.item.url, _participation_display_label(evidence)))
                     briefing.delivered_event_facts[history_event_id(leg)] = sorted(_participation_visible_facts(item, evidence))
                     briefing.delivered_event_aliases[history_event_id(leg)] = []
+                for leg, item, evidence in participation.holding_filings:
+                    lines.append(_tg("- 관련 공시: ") + _telegram_link(item.item.url, _holding_filing_label(evidence)))
+                    # The link names the filing family; no price, closing date
+                    # or inferred completion is promoted onto the news card.
+                    briefing.delivered_event_facts[history_event_id(leg)] = sorted(
+                        fact for fact in _telegram_link_title_facts(item) if fact.startswith("filing:")
+                    )
+                    briefing.delivered_event_aliases[history_event_id(leg)] = []
                 lines.append("")
         if omitted_by_section.get(section, 0):
             limit_text = f"해외 주요 거래 {TELEGRAM_OVERSEAS_CARD_LIMIT}건" if section == TELEGRAM_MA_GLOBAL_SECTION and len(clusters) >= TELEGRAM_OVERSEAS_CARD_LIMIT else f"전체 {TELEGRAM_TOTAL_CARD_LIMIT}건"
@@ -980,6 +1137,8 @@ def render_html(briefing: Briefing) -> str:
                 editorial_item=_cluster_editorial_item(_presentation_anchor(cluster)),
             ) + ("".join(f'<p>공동투자: <a href="{html.escape(item.item.url, quote=True)}">{html.escape(_participation_display_label(evidence))}</a></p>'
                         for _leg, item, evidence in cluster.participants)
+                 + "".join(f'<p>관련 공시: <a href="{html.escape(item.item.url, quote=True)}">{html.escape(_holding_filing_label(evidence))}</a></p>'
+                           for _leg, item, evidence in cluster.holding_filings)
                  if isinstance(cluster, AcquisitionPresentationBundle) else "")
             for cluster in section_clusters
         )
@@ -1228,6 +1387,14 @@ def _telegram_supplement_entries(
     title_facts = _telegram_title_facts(item, title)
     evidence = material_event_facts([item]) if evidence_facts is None else evidence_facts
     entries: list[tuple[str, set[str]]] = []
+    # A second actual subscription payment can be material even at the same
+    # price. Expose its evidenced date so the delivery ledger never treats a
+    # hidden timestamp as an update the reader saw.
+    payment_dates = {fact for fact in evidence if fact.startswith("deal-field:capital-payment-date:")}
+    local_payment_dates = payment_dates.intersection(material_event_facts([item]))
+    if len(local_payment_dates) == 1:
+        fact = next(iter(local_payment_dates))
+        entries.append(("신주 대금 납입 완료 " + fact.rsplit(":", 1)[1], {fact}))
     label = stage_label_override or _telegram_title_tag(item)
     stage_facts = _telegram_supplement_stage_facts(label).intersection(evidence)
     if (
@@ -2157,6 +2324,10 @@ def _telegram_title_facts(item: ClassifiedItem, title: str) -> set[str]:
     ) else set()
     amount = "" if item.deal_status == "rumor" else _transaction_amount(visible_item)
     visible_amounts = _visible_amount_facts(facts, amount)
+    if paid_new_share_owner_evidence(title, item.item.raw_snippet):
+        # The amount is printed in this investment headline; the source-bound
+        # paid issuance supplies its role, never an undisplayed numeric value.
+        visible_amounts.update(_price_facts(title).intersection(facts))
     # A visible investment budget is not visible acquisition consideration.
     # Use a source-bound role correction only to remove that mislabel; never
     # import a hidden amount from the article into displayed/sent facts.
@@ -2782,6 +2953,8 @@ def _is_public_governance_cluster(cluster: IssueCluster) -> bool:
 
 
 def _has_named_current_governance_action(item: ClassifiedItem) -> bool:
+    if paid_new_share_owner_evidence(item.item.title, item.item.raw_snippet):
+        return True
     title = re.sub(r"^(?:\[[^\]]+\]\s*)+", "", item.item.title).strip()
     if not named_governance_subject(item.item.title):
         return False
@@ -3882,6 +4055,8 @@ def verified_cluster_geography(cluster: IssueCluster) -> str:
     Empty means there is no accepted evidence. Unknown means accepted evidence
     conflicts and must not fall back to majority voting or a publisher hint.
     """
+    if current_cross_market_tender_connection([member.item for member in cluster.items]):
+        return GEO_KOREA_RELATED
     geographies: set[str] = set()
     countries_by_entity: dict[str, set[str]] = defaultdict(set)
     for member in _transaction_country_items(cluster):

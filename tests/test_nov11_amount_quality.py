@@ -86,6 +86,8 @@ class November11AmountQualityTests(unittest.TestCase):
             'target':'새봄', 'transaction_amount':'356,108,188,150'}}
         cluster.items.append(filing)
         self.assertTrue(_price_facts_are_compatible('price:16.25달러','price:3561억원',clusters=[cluster]))
+        self.assertTrue(_price_facts_are_compatible('price:16.25달러','price:3560억원',clusters=[cluster]))
+        self.assertFalse(_price_facts_are_compatible('price:16.25달러','price:3560.0억원',clusters=[cluster]))
         self.assertFalse(_price_facts_are_compatible('price:16.25달러','price:16.50달러',clusters=[cluster]))
         self.assertFalse(_price_facts_are_compatible('price:16.25달러','price:4000억원',clusters=[cluster]))
         filing.item.title = '누리 - 타법인주식및출자증권취득결정'
