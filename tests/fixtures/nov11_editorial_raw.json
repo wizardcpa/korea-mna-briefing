@@ -1,0 +1,333 @@
+{
+  "source": "Archived collection_input.json run 42921088613, 2026-11-11",
+  "items": [
+    {
+      "title": "한화, 美해상서 천무 사격시험…\"오스탈USA 인수 실사 마쳐\"",
+      "url": "https://biz.sbs.co.kr/article_hub/20000345449?division=NAVER",
+      "source": "biz.sbs.co.kr",
+      "published_at": "2026-11-10T16:06:00+09:00",
+      "raw_snippet": "한화디펜스USA는 지난 8월 오스탈USA 인수를 위해 비구속적 제안을 한 데 이어 지난달 중순 잠재적 거래 조건에 관한 상업적 협상에 착수했습니다. 한편 한화디펜스USA는 지난달 선박 건조 관리업체 토트서비스로부터...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "실사 착수",
+        "naver_link": "https://n.news.naver.com/mnews/article/374/0000542790?sid=101",
+        "query_provenance": [
+          "실사 착수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "엘리움건설 - 회사합병결정",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000423",
+      "source": "OpenDART",
+      "published_at": "2026-11-10T23:59:59+09:00",
+      "raw_snippet": "회사합병결정",
+      "origin": "dart",
+      "metadata": {
+        "corp_code": "01460519",
+        "receipt_no": "20261110000423",
+        "dart_report_family": "회사합병결정",
+        "dart_is_correction": false,
+        "entity_refs": [
+          {
+            "entity_id": "dart:01460519",
+            "name": "엘리움건설",
+            "kind": "company",
+            "role": "issuer",
+            "identifiers": {
+              "dart_corp_code": "01460519"
+            }
+          }
+        ],
+        "transaction_type": "merger",
+        "transaction_parties": [
+          "엘리움건설",
+          "디아이건설"
+        ],
+        "transaction_party_roles": {
+          "merger_party": [
+            "디아이건설"
+          ]
+        },
+        "transaction_material_fields": {
+          "merger_ratio": "- 디아이건설(주) : 엘리움건설(주) = 1.0000000 : 0.0000000",
+          "ownership_relationship": "계열회사",
+          "effective_date": "2026년 12월 13일",
+          "target": "디아이건설",
+          "parties": [
+            "엘리움건설",
+            "디아이건설"
+          ]
+        },
+        "companies": [
+          "엘리움건설",
+          "디아이건설"
+        ],
+        "dart_detail_status": "ok",
+        "dart_event_family_keys": [
+          "dart:receipt:01460519:20261110000423",
+          "dart:deal:01460519:회사합병결정:6612e95f5ad0324d",
+          "dart:family:01460519:회사합병결정"
+        ]
+      }
+    },
+    {
+      "title": "엘리움주택개발 - 회사합병결정",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000426",
+      "source": "OpenDART",
+      "published_at": "2026-11-10T23:59:59+09:00",
+      "raw_snippet": "회사합병결정",
+      "origin": "dart",
+      "metadata": {
+        "corp_code": "01460634",
+        "receipt_no": "20261110000426",
+        "dart_report_family": "회사합병결정",
+        "dart_is_correction": false,
+        "entity_refs": [
+          {
+            "entity_id": "dart:01460634",
+            "name": "엘리움주택개발",
+            "kind": "company",
+            "role": "issuer",
+            "identifiers": {
+              "dart_corp_code": "01460634"
+            }
+          }
+        ],
+        "transaction_type": "merger",
+        "transaction_parties": [
+          "엘리움주택개발",
+          "디아이건설"
+        ],
+        "transaction_party_roles": {
+          "merger_party": [
+            "디아이건설"
+          ]
+        },
+        "transaction_material_fields": {
+          "merger_ratio": "- 디아이건설(주) : 엘리움주택개발(주) = 1.0000000 : 0.0000000",
+          "ownership_relationship": "계열회사",
+          "effective_date": "2026년 12월 13일",
+          "target": "디아이건설",
+          "parties": [
+            "엘리움주택개발",
+            "디아이건설"
+          ]
+        },
+        "companies": [
+          "엘리움주택개발",
+          "디아이건설"
+        ],
+        "dart_detail_status": "ok",
+        "dart_event_family_keys": [
+          "dart:receipt:01460634:20261110000426",
+          "dart:deal:01460634:회사합병결정:17b560038e9eb9b4",
+          "dart:family:01460634:회사합병결정"
+        ]
+      }
+    },
+    {
+      "title": "디아이개발 - 회사합병결정",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000427",
+      "source": "OpenDART",
+      "published_at": "2026-11-10T23:59:59+09:00",
+      "raw_snippet": "회사합병결정",
+      "origin": "dart",
+      "metadata": {
+        "corp_code": "01559433",
+        "receipt_no": "20261110000427",
+        "dart_report_family": "회사합병결정",
+        "dart_is_correction": false,
+        "entity_refs": [
+          {
+            "entity_id": "dart:01559433",
+            "name": "디아이개발",
+            "kind": "company",
+            "role": "issuer",
+            "identifiers": {
+              "dart_corp_code": "01559433"
+            }
+          }
+        ],
+        "transaction_type": "merger",
+        "transaction_parties": [
+          "디아이개발",
+          "디아이건설"
+        ],
+        "transaction_party_roles": {
+          "merger_party": [
+            "디아이건설"
+          ]
+        },
+        "transaction_material_fields": {
+          "merger_ratio": "- 디아이건설(주) : 디아이개발(주) = 1.0000000 : 0.0000000",
+          "ownership_relationship": "계열회사",
+          "effective_date": "2026년 12월 13일",
+          "target": "디아이건설",
+          "parties": [
+            "디아이개발",
+            "디아이건설"
+          ]
+        },
+        "companies": [
+          "디아이개발",
+          "디아이건설"
+        ],
+        "dart_detail_status": "ok",
+        "dart_event_family_keys": [
+          "dart:receipt:01559433:20261110000427",
+          "dart:deal:01559433:회사합병결정:ad56c325c6e5ca58",
+          "dart:family:01559433:회사합병결정"
+        ]
+      }
+    },
+    {
+      "title": "디아이건설 - 회사합병결정",
+      "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000429",
+      "source": "OpenDART",
+      "published_at": "2026-11-10T23:59:59+09:00",
+      "raw_snippet": "회사합병결정",
+      "origin": "dart",
+      "metadata": {
+        "corp_code": "01559567",
+        "receipt_no": "20261110000429",
+        "dart_report_family": "회사합병결정",
+        "dart_is_correction": false,
+        "entity_refs": [
+          {
+            "entity_id": "dart:01559567",
+            "name": "디아이건설",
+            "kind": "company",
+            "role": "issuer",
+            "identifiers": {
+              "dart_corp_code": "01559567"
+            }
+          }
+        ],
+        "transaction_type": "merger",
+        "transaction_parties": [
+          "디아이건설",
+          "디아이개발"
+        ],
+        "transaction_party_roles": {
+          "merger_party": [
+            "디아이개발"
+          ]
+        },
+        "transaction_material_fields": {
+          "merger_ratio": "- 디아이건설(주) : 디아이개발(주) = 1.0000000 : 0.0000000 - 디아이건설(주) : 엘리움건설(주) = 1.0000000 : 0.0000000 - 디아이건설(주) : 엘리움주택개발(주) = 1.0000000 : 0.0000000",
+          "ownership_relationship": "계열회사",
+          "effective_date": "2026년 12월 13일",
+          "target": "디아이개발",
+          "parties": [
+            "디아이건설",
+            "디아이개발"
+          ]
+        },
+        "companies": [
+          "디아이건설",
+          "디아이개발"
+        ],
+        "dart_detail_status": "ok",
+        "dart_event_family_keys": [
+          "dart:receipt:01559567:20261110000429",
+          "dart:deal:01559567:회사합병결정:ad56c325c6e5ca58",
+          "dart:family:01559567:회사합병결정"
+        ]
+      }
+    },
+    {
+      "title": "공정위, 네이버·두나무 기업결합 심의 개시…연내 결론 목표(종합)",
+      "url": "https://www.yna.co.kr/view/AKR20261110081851002?input=1195m",
+      "source": "yna.co.kr",
+      "published_at": "2026-11-10T14:14:00+09:00",
+      "raw_snippet": "국내 온라인 간편결제 1위 사업자인 네이버파이낸셜과 국내 1위 가상자산 거래소 업비트 운영사인 두나무는 포괄적 주식 교환으로 지난해 11월 기업 결합을 추진한다며 공정위에 신고했다. 네이버파이낸셜은 두나무 주식...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "주식교환",
+        "naver_link": "https://n.news.naver.com/mnews/article/001/0016433442?sid=101",
+        "query_provenance": [
+          "주식교환"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "공정위, 네이버·두나무 기업결합 심의 개시…연내 결론 목표",
+      "url": "https://www.yna.co.kr/view/PYH20261110132800013?input=1196m",
+      "source": "yna.co.kr",
+      "published_at": "2026-11-10T15:09:00+09:00",
+      "raw_snippet": "공정거래위원회 사무처는 네이버파이낸셜과 두나무 간 기업결합과 관련해 시장 경쟁 제한 우려 해소를 위한 시정 방안을 제출받고, 위원회에 심사보고서를 제출했다고 10일 밝혔다. 사진은 이날 페어몬트...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공정위 기업결합",
+        "naver_link": "https://n.news.naver.com/mnews/article/001/0016433677?sid=101",
+        "query_provenance": [
+          "공정위 기업결합"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "공정위, 네이버·두나무 기업결합 심의 개시…연내 결론 목표",
+      "url": "https://www.yna.co.kr/view/PYH20261110132900013?input=1196m",
+      "source": "yna.co.kr",
+      "published_at": "2026-11-10T15:09:00+09:00",
+      "raw_snippet": "공정거래위원회 사무처는 네이버파이낸셜과 두나무 간 기업결합과 관련해 시장 경쟁 제한 우려 해소를 위한 시정 방안을 제출받고, 위원회에 심사보고서를 제출했다고 10일 밝혔다. 사진은 이날 페어몬트...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "공정위 기업결합",
+        "naver_link": "https://n.news.naver.com/mnews/article/001/0016433678?sid=101",
+        "query_provenance": [
+          "공정위 기업결합"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "KIC, 삼성화재와 英보험사 공동인수…\"전략적 투자 힘껏 추진\"",
+      "url": "https://news.mtn.co.kr/article/2026111013293735763",
+      "source": "news.mtn.co.kr",
+      "published_at": "2026-11-10T13:30:00+09:00",
+      "raw_snippet": "KIC는 삼성화재가 주도하는 캐노피우스 지분 인수 거래에 공동투자자로 참여한다고 10일 밝혔다. 투자 규모는 약 3억달러다. 거래가 마무리되면 KIC는 캐노피우스 지분 약 7%를 확보할 예정이다. 글로벌 사모펀드 운용사...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사모펀드 인수",
+        "naver_link": "https://news.mtn.co.kr/article/2026111013293735763",
+        "query_provenance": [
+          "사모펀드 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "삼성화재, 英 캐노피우스 경영권 인수 계약…7년 걸친 단계적 지분 확대",
+      "url": "http://www.dailypop.kr/news/articleView.html?idxno=104394",
+      "source": "dailypop.kr",
+      "published_at": "2026-11-10T16:26:00+09:00",
+      "raw_snippet": "삼성화재는 11월 9일 글로벌 투자회사 KKR이 운용하는 펀드, 한국투자공사(KIC)와 함께 캐노피우스 잔여 지분 60%를 인수하는 계약을 체결했다. 매도자는 피덴티아 포르투나 홀딩스(Fidentia Fortuna Holdings)로, 미국...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "http://www.dailypop.kr/news/articleView.html?idxno=104394",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    }
+  ]
+}

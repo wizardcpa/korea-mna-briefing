@@ -400,6 +400,32 @@ def _reconcile_internal_stake_transfers(items: list[ClassifiedItem]) -> list[dic
     return changes
 
 
+def _quotes_previous_day_merger_filing(news: ClassifiedItem, filing: ClassifiedItem) -> bool:
+    """Accept an overnight report only when it dates this issuer's filing."""
+    if not news.item.published_at or not filing.item.published_at:
+        return False
+    source_day, filing_day = news.item.published_at.date(), filing.item.published_at.date()
+    if (source_day - filing_day).days != 1:
+        return False
+    issuer = filing.item.title.split(" - ", 1)[0].strip()
+    if not issuer or "회사합병결정" not in filing.item.title:
+        return False
+    pattern = re.compile(
+        rf"(?<![가-힣A-Za-z0-9]){re.escape(issuer)}(?:은|는|이|가)\s+"
+        r"(?:(?P<year>20\d{2})년\s*)?(?:(?P<month>\d{1,2})월\s*)?"
+        r"(?P<day>\d{1,2})일\s+[^.!?。|]{0,55}(?:DART|전자공시시스템)"
+        r"[^.!?。|]{0,30}제출한\s*주요사항보고서\s*\(회사합병결정\)", re.I,
+    )
+    for match in pattern.finditer(news.item.raw_snippet):
+        # Compare the actual adjacent calendar dates: 31일 may be the previous
+        # month; an explicitly written month/year must agree as well.
+        if (int(match["day"]) == filing_day.day
+                and (not match["month"] or int(match["month"]) == filing_day.month)
+                and (not match["year"] or int(match["year"]) == filing_day.year)):
+            return True
+    return False
+
+
 def _reconcile_internal_merger_filings(items: list[ClassifiedItem]) -> list[dict[str, Any]]:
     """Use an identified same-day filing's internal-merger fact for its news."""
     changes = []
@@ -433,7 +459,8 @@ def _reconcile_internal_merger_filings(items: list[ClassifiedItem]) -> list[dict
             pair = {canonical_company_name(match["left"]), canonical_company_name(match["right"])} - {""}
             matches = [anchor for anchor, names in anchors
                        if pair == names and len(pair) == 2
-                       and row.item.published_at.date() == anchor.item.published_at.date()]
+                       and (row.item.published_at.date() == anchor.item.published_at.date()
+                            or _quotes_previous_day_merger_filing(row, anchor))]
             if not matches:
                 continue
             anchor = max(matches, key=lambda value: value.item.published_at)

@@ -26,8 +26,11 @@ from newsclipper.company_extractor import (
     editorial_transaction_subject,
     explicit_ipo_roundup_title_issuers,
     headline_primary_transaction_clause,
+    primary_transaction_evidence_snippet,
     headline_primary_transaction_target,
     explicit_funding_recipient,
+    funding_operator_evidence,
+    issuer_led_consortium_evidence,
     is_plausible_transaction_entity,
     joint_acquisition_evidence,
     largest_shareholder_change_parties,
@@ -1108,6 +1111,12 @@ def _receipt_transaction_signature(item: ClassifiedItem) -> tuple[str, str, str]
     )
 
     title, snippet = item.item.title, item.item.raw_snippet
+    consortium = issuer_led_consortium_evidence(title, snippet)
+    if consortium:
+        buyers = sorted(canonical_company_name(str(value)) for value in consortium['buyers'])
+        target = canonical_company_name(str(consortium['target']))
+        if target and all(buyers):
+            return '|'.join(buyers), target, 'acquisition'
     unit = item.item.metadata.get("canonical_business_unit") or item.item.metadata.get("business_unit_evidence")
     if isinstance(unit, dict):
         buyer = canonical_company_name(str(unit.get("buyer") or ""))
@@ -1229,6 +1238,15 @@ def _receipt_identity_comparison_facts(
                     or (scope[0] == 'funding' and event_id.startswith('event:funding:' + scope[1] + ':'))
                     or (scope[0] == 'funding' and event_id == 'event:funding:' + scope[1])):
                 wanted_scopes.setdefault(scope, set()).add(event_id)
+                if scope[0] == 'funding':
+                    # A source can prove that yesterday's brand-led raise and
+                    # today's legal-name raise have the same recipient. Scope
+                    # this bridge to the verified receipt and same round below;
+                    # never register the brand as a global company alias.
+                    relations = [funding_operator_evidence(item.item.title, item.item.raw_snippet) for item in items]
+                    for relation in relations:
+                        if relation and canonical_company_name(relation['operator']) == scope[1]:
+                            wanted_scopes.setdefault(('funding', canonical_company_name(relation['brand'])), set()).add(event_id)
         owner_pairs = {
             tuple(canonical_company_name(value) for value in pair) if pair else None
             for item in items
@@ -1316,7 +1334,7 @@ def _receipt_identity_comparison_facts(
         if signature not in wanted:
             continue
         facts = material_event_facts([projected])
-        facts.update({"party:" + signature[0], "party:" + signature[1]})
+        facts.update({"party:" + party for party in signature[0].split('|')} | {"party:" + signature[1]})
         if ("stage:confirmed" in facts and re.search(r"(?:인수|합병|주식양수도)\s*계약", title)
                 and not re.search(r"예정|검토|추진|가능성|협상|논의", title)):
             facts.add("status:contract")
@@ -1506,7 +1524,8 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
                 # A second named transaction in a mixed headline must not
                 # donate its delay/price to the leading event. Preserve the
                 # complete original article on the source item.
-                item = replace(item, title=primary_title)
+                item = replace(item, title=primary_title,
+                               raw_snippet=primary_transaction_evidence_snippet(item.title, item.raw_snippet))
                 classified = replace(classified, item=item)
         if item.origin != "dart" and is_transaction_enforcement_coverage(item.title, item.raw_snippet):
             # A regulator's action can describe a cancelled takeover, tender
@@ -1808,7 +1827,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             # The company extractor has already grounded this generic series
             # headline in its named subject and snippet. Its descriptive lead
             # (e.g. "수상한 경영권 매각") cannot name an additional bidder.
-            counterparty = "" if anchored_subject == _normalize_material_text(ownership_subject) else _leading_counterparty(item.title, ownership_subject)
+            counterparty = "" if anchored_subject == _normalize_material_text(ownership_subject) else _leading_counterparty(item.title, ownership_subject, item.raw_snippet)
             if counterparty:
                 facts.add(f"party:{counterparty}")
 
@@ -5844,7 +5863,7 @@ def _normalize_material_text(value: str) -> str:
     return re.sub(r"[^가-힣a-z0-9]", "", value.lower())
 
 
-def _leading_counterparty(title: str, ownership_subject: str) -> str:
+def _leading_counterparty(title: str, ownership_subject: str, snippet: str = "") -> str:
     if is_transaction_comment_or_demand(title):
         return ""
     normalized_title = _normalize_material_text(title)
@@ -5886,6 +5905,11 @@ def _leading_counterparty(title: str, ownership_subject: str) -> str:
     if not candidate or not is_plausible_transaction_entity(candidate, title=title):
         return ""
     party = _normalize_material_text(candidate)
+    bare_target = headline_primary_transaction_target(title)
+    evidenced_target = headline_primary_transaction_target(title, snippet)
+    if (bare_target and canonical_company_name(candidate) == canonical_company_name(bare_target)
+            and canonical_company_name(evidenced_target) == canonical_company_name(ownership_subject)):
+        return ""
     # A descriptive headline lead naming the target is not a new bidder:
     # '50년 주방가구 에넥스', '태광 빠진 넥스플렉스', etc.
     if party.endswith(_normalize_material_text(ownership_subject)):

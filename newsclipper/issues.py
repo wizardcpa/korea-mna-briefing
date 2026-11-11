@@ -18,7 +18,7 @@ from newsclipper.company_extractor import (
     clean_company_candidate, extract_companies, headline_equity_parties,
     headline_share_disposal_target, headline_sale_process_target, union_merger_company,
     headline_reported_transaction_target, headline_acquisition_financing_target,
-    explicit_funding_recipient, evidence_transaction_target,
+    explicit_funding_recipient, evidence_transaction_target, acquisition_participation_evidence,
     headline_has_generic_acquisition_target,
     headline_control_sale_parties,
     personal_stake_transaction_parties, largest_shareholder_change_parties, personal_share_disposal_parties, qualified_acquisition_parties,
@@ -794,6 +794,9 @@ CANONICAL_ENTITY_ALIASES = {
         "한투금융",
         "한투지주",
     ),
+    # The Nov 10 Biztribune source explicitly spells 한국투자공사(KIC).
+    # This legal-entity acronym is unrelated to 한국투자금융지주/한국투자증권.
+    "한국투자공사": ("한국투자공사", "KIC"),
     "그래파이": ("그래파이",),
     "anthropic": ("anthropic", "앤트로픽"),
     "decartai": (
@@ -2832,6 +2835,8 @@ def _unproven_equity_filing_link(left: ClassifiedItem, right: ClassifiedItem) ->
 
 
 def _ownership_event_id(item: ClassifiedItem) -> str | None:
+    if acquisition_participation_evidence(item.item.title, item.item.raw_snippet):
+        return None
     if _dart_business_transfer_identity(item):
         return None
     if _ownership_statistics_key(item) or _portfolio_response_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item):
@@ -4050,6 +4055,11 @@ def _shareholder_engagement_event_key(item: ClassifiedItem) -> str:
 
 
 def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
+    participation = acquisition_participation_evidence(item.item.title, item.item.raw_snippet)
+    if participation:
+        parties = {_canonical_company_name(str(participation[role])) for role in ("investor", "target")}
+        if len(parties) == 2 and "" not in parties:
+            return "deal:" + "|".join(sorted(parties)) + "|strategic-stake"
     if item.item.metadata.get("dart_business_terms_conflict"):
         return "url:" + item.item.url
     business_transfer = _dart_business_transfer_key(item)
@@ -7030,9 +7040,10 @@ def funding_headline_tranches(item: ClassifiedItem) -> set[str]:
     title = item.item.title
     if re.search(r'지난해|작년|과거|이전\s*라운드', title):
         return set()
+    round_label = r'(?:(?:프리|pre)[\s-]*(?:(?:시리즈|series)\s*)?[a-f]|시리즈\s*[a-f]|series\s*[a-f])'
     matches = re.finditer(
-        r'(?:시리즈\s*[a-f]|series\s*[a-f])\s*(?:라운드\s*)?(\d{1,2})\s*차|'
-        r'(\d{1,2})\s*차\s*(?:시리즈\s*[a-f]|series\s*[a-f])',
+        round_label + r'\s*(?:라운드\s*)?(\d{1,2})\s*차|'
+        r'(\d{1,2})\s*차\s*' + round_label,
         title, flags=re.IGNORECASE,
     )
     return {str(int(match[1] or match[2])) for match in matches}

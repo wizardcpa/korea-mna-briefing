@@ -539,17 +539,18 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
             assert digest(simulation) == simulated_hash, "Repeat generation changed simulated history"
     data = json.loads(paths["json"].read_text(encoding="utf-8"))
     cards = data["delivery_cards"]
+    delivered_events = [event for card in cards for event in card.get("transaction_events", [card])]
     checks = {
         "protected_files_unchanged": all(digest(Path(p)) == sha for p, sha in before.items()),
         "all_operational_state_unchanged": state_snapshot() == state_before,
         "source_unchanged_during_replay": code_snapshot() == code_before,
-        "unique_event_ids": len(cards) == len({c["event_id"] for c in cards}),
+        "unique_event_ids": len(delivered_events) == len({c["event_id"] for c in delivered_events}),
     }
     initial_events = json.loads(ledger_path.read_text(encoding="utf-8"))["events"]
     simulated_events = json.loads(simulation.read_text(encoding="utf-8"))["events"]
     unexpected = []
     newly_recorded_by_event = {}
-    for card in cards:
+    for card in delivered_events:
         event_id = card["event_id"]
         recorded_id, recorded = recorded_entry(simulated_events, event_id)
         recorded_urls = set(recorded.get("observed_url_hashes", []))

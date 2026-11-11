@@ -1,0 +1,623 @@
+{
+  "provenance": {
+    "collection": "run-42921088613/archive/2026-11-11/collection_input.json",
+    "ledger_commit": "98b5a7a",
+    "receipts": "actual successful Nov9 and Nov10 deliveries; preview not used"
+  },
+  "items": [
+    {
+      "title": "중앙, 다우·CJ 컨소와 신주인수계약 체결… JTBC도 매각공고 게시",
+      "url": "http://www.journalist.or.kr/news/article.html?no=62048",
+      "source": "journalist.or.kr",
+      "published_at": "2026-11-10T18:45:00+09:00",
+      "raw_snippet": "중앙일보 인수합병(M&A) 우선협상대상자인 다우·CJ 컨소시엄이 5200억원 규모 조건부 신주인수계약(SSA)을 5일 체결했다. JTBC는 9일 매각 공고를 게시하며 본격 매각 절차에 돌입했다. 컨소시엄 참여사인 다우기술...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "M&A 인수 합병",
+        "naver_link": "https://n.news.naver.com/mnews/article/127/0000040037?sid=102",
+        "query_provenance": [
+          "M&A 인수 합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "중앙, 다우·CJ 컨소와 신주인수계약 체결… JTBC도 매각공고 게시",
+      "url": "http://www.journalist.or.kr/news/article.html?no=62048",
+      "source": "journalist.or.kr",
+      "published_at": "2026-11-10T18:45:00+09:00",
+      "raw_snippet": "중앙일보 인수합병(M&A) 우선협상대상자인 다우·CJ 컨소시엄이 5200억원 규모 조건부 신주인수계약(SSA)을... 법원의 관리감독을 받는 기업회생 특성상 상대적으로 더디지만 JTBC도 본격 매각 절차에 속도를 내는...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "기업 합병",
+        "naver_link": "https://n.news.naver.com/mnews/article/127/0000040037?sid=102",
+        "query_provenance": [
+          "기업 합병"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "중앙, 다우·CJ 컨소와 신주인수계약 체결… JTBC도 매각공고 게시",
+      "url": "http://www.journalist.or.kr/news/article.html?no=62048",
+      "source": "journalist.or.kr",
+      "published_at": "2026-11-10T18:45:00+09:00",
+      "raw_snippet": "기존 중앙일보 대주주 지분율은 4%대로 줄었다. ‘제3자 배정 유상증자’의 M&A 방식에 따라 신주 인수에 5200억원이 투입됐고, 중앙일보 재무 건전성 회복과 채무 리스크 해소에 활용될 예정이다. 이번 계약엔 근로자...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 인수",
+        "naver_link": "https://n.news.naver.com/mnews/article/127/0000040037?sid=102",
+        "query_provenance": [
+          "지분 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "중앙, 다우·CJ 컨소와 신주인수계약 체결… JTBC도 매각공고 게시",
+      "url": "http://www.journalist.or.kr/news/article.html?no=62048",
+      "source": "journalist.or.kr",
+      "published_at": "2026-11-10T18:45:00+09:00",
+      "raw_snippet": "중앙일보 인수합병(M&A) 우선협상대상자인 다우·CJ 컨소시엄이 5200억원 규모 조건부 신주인수계약(SSA)을 5일 체결했다. JTBC는 9일 매각 공고를 게시하며 본격 매각 절차에 돌입했다. 컨소시엄 참여사인 다우기술...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "우선협상대상자",
+        "naver_link": "https://n.news.naver.com/mnews/article/127/0000040037?sid=102",
+        "query_provenance": [
+          "우선협상대상자"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "중앙, 다우·CJ 컨소와 신주인수계약 체결… JTBC도 매각공고 게시",
+      "url": "http://www.journalist.or.kr/news/article.html?no=62048",
+      "source": "journalist.or.kr",
+      "published_at": "2026-11-10T18:45:00+09:00",
+      "raw_snippet": "예비 실사는 12월7일~2027년 1월8일 진행되며, M&A 입찰일자는 2027년 1월15일까지다. 법원의 관리감독을 받는 기업회생 특성상 상대적으로 더디지만 JTBC도 본격 매각 절차에 속도를 내는 모습이다. JTBC는 “경쟁입찰...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "예비입찰",
+        "naver_link": "https://n.news.naver.com/mnews/article/127/0000040037?sid=102",
+        "query_provenance": [
+          "예비입찰"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "중앙, 다우·CJ 컨소와 신주인수계약 체결… JTBC도 매각공고 게시",
+      "url": "http://www.journalist.or.kr/news/article.html?no=62048",
+      "source": "journalist.or.kr",
+      "published_at": "2026-11-10T18:45:00+09:00",
+      "raw_snippet": "예비 실사는 12월7일~2027년 1월8일 진행되며, M&A 입찰일자는 2027년 1월15일까지다. 법원의 관리감독을 받는 기업회생 특성상 상대적으로 더디지만 JTBC도 본격 매각 절차에 속도를 내는 모습이다. JTBC는 “경쟁입찰...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 예비입찰",
+        "naver_link": "https://n.news.naver.com/mnews/article/127/0000040037?sid=102",
+        "query_provenance": [
+          "매각 예비입찰"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "중앙, 다우·CJ 컨소와 신주인수계약 체결… JTBC도 매각공고 게시",
+      "url": "http://www.journalist.or.kr/news/article.html?no=62048",
+      "source": "journalist.or.kr",
+      "published_at": "2026-11-10T18:45:00+09:00",
+      "raw_snippet": "중앙일보 인수합병(M&A) 우선협상대상자인 다우·CJ 컨소시엄이 5200억원 규모 조건부 신주인수계약(SSA)을 5일 체결했다. JTBC는 9일 매각 공고를 게시하며 본격 매각 절차에 돌입했다. 컨소시엄 참여사인 다우기술...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/127/0000040037?sid=102",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "한국투자공사, 英 캐노피우스 인수에 3억달러 투자",
+      "url": "http://www.biztribune.co.kr/news/articleView.html?idxno=362227",
+      "source": "biztribune.co.kr",
+      "published_at": "2026-11-10T14:30:00+09:00",
+      "raw_snippet": "삼성화재의 영국 보험사 인수에 공동 투자자로 참여하는 한편, 미국 실리콘밸리에서는 한국 스타트업의... 올해 상반기에도 바이오 분야에 1억5000만달러 규모 투자를 결정했고, 국내 사모펀드 운용사 2곳과 체결한...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사모펀드 인수",
+        "naver_link": "http://www.biztribune.co.kr/news/articleView.html?idxno=362227",
+        "query_provenance": [
+          "사모펀드 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "KIC, 삼성화재와 英보험사 공동인수…\"전략적 투자 힘껏 추진\"",
+      "url": "https://news.mtn.co.kr/article/2026111013293735763",
+      "source": "news.mtn.co.kr",
+      "published_at": "2026-11-10T13:30:00+09:00",
+      "raw_snippet": "KIC는 삼성화재가 주도하는 캐노피우스 지분 인수 거래에 공동투자자로 참여한다고 10일 밝혔다. 투자 규모는 약 3억달러다. 거래가 마무리되면 KIC는 캐노피우스 지분 약 7%를 확보할 예정이다. 글로벌 사모펀드 운용사...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "사모펀드 인수",
+        "naver_link": "https://news.mtn.co.kr/article/2026111013293735763",
+        "query_provenance": [
+          "사모펀드 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "한국투자공사, 英 캐노피우스 인수에 3억달러 투자",
+      "url": "http://www.biztribune.co.kr/news/articleView.html?idxno=362227",
+      "source": "biztribune.co.kr",
+      "published_at": "2026-11-10T14:30:00+09:00",
+      "raw_snippet": "삼성화재의 영국 보험사 인수에 공동 투자자로 참여하는 한편, 미국 실리콘밸리에서는 한국 스타트업의 현지 투자 유치를 위한 협력 기반을 넓혔다. KIC는 삼성화재가 추진하는 영국 보험사 캐노피우스(Canopius) 지분...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "투자유치 인수",
+        "naver_link": "http://www.biztribune.co.kr/news/articleView.html?idxno=362227",
+        "query_provenance": [
+          "투자유치 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "한국투자공사, 英 캐노피우스 인수에 3억달러 투자",
+      "url": "http://www.biztribune.co.kr/news/articleView.html?idxno=362227",
+      "source": "biztribune.co.kr",
+      "published_at": "2026-11-10T14:30:00+09:00",
+      "raw_snippet": "삼성화재의 영국 보험사 인수에 공동 투자자로 참여하는 한편, 미국 실리콘밸리에서는 한국 스타트업의 현지 투자 유치를 위한 협력 기반을 넓혔다. KIC는 삼성화재가 추진하는 영국 보험사 캐노피우스(Canopius) 지분...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "스타트업 인수",
+        "naver_link": "http://www.biztribune.co.kr/news/articleView.html?idxno=362227",
+        "query_provenance": [
+          "스타트업 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "한국투자공사, 英 캐노피우스 인수에 3억달러 투자",
+      "url": "http://www.biztribune.co.kr/news/articleView.html?idxno=362227",
+      "source": "biztribune.co.kr",
+      "published_at": "2026-11-10T14:30:00+09:00",
+      "raw_snippet": "삼성화재의 영국 보험사 인수에 공동 투자자로 참여하는 한편, 미국 실리콘밸리에서는 한국 스타트업의... 국내 사모펀드 운용사 2곳과 체결한 4억달러 규모 투자 약정도 일부 집행했다. 해외 투자 네트워크 확대도...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "해외 사모펀드 인수",
+        "naver_link": "http://www.biztribune.co.kr/news/articleView.html?idxno=362227",
+        "query_provenance": [
+          "해외 사모펀드 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "KIC, 삼성화재와 英보험사 공동인수…\"전략적 투자 힘껏 추진\"",
+      "url": "https://news.mtn.co.kr/article/2026111013293735763",
+      "source": "news.mtn.co.kr",
+      "published_at": "2026-11-10T13:30:00+09:00",
+      "raw_snippet": "KIC는 최근 국내 기업의 해외 진출을 뒷받침하는 전략적 투자를 확대하고 있다. 올해 상반기 바이오 분야에 1억5000만달러를 투자하기로 결정했고 국내 사모펀드(PEF) 운용사 2곳과 체결한 총 4억달러 규모의 투자 약정도...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "해외 사모펀드 인수",
+        "naver_link": "https://news.mtn.co.kr/article/2026111013293735763",
+        "query_provenance": [
+          "해외 사모펀드 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "한국투자공사, 英 캐노피우스 인수에 3억달러 투자",
+      "url": "http://www.biztribune.co.kr/news/articleView.html?idxno=362227",
+      "source": "biztribune.co.kr",
+      "published_at": "2026-11-10T14:30:00+09:00",
+      "raw_snippet": "전량 인수 거래에 참여해 약 3억달러를 투자한다고 10일 밝혔다. 거래가 마무리되면 KIC의 캐노피우스 지분율은 약 7%가 될 전망이다. 글로벌 대체투자 운용사 콜버그크래비스로버츠(KKR)도 5억달러를 투자해 약 12...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "글로벌 운용사 인수",
+        "naver_link": "http://www.biztribune.co.kr/news/articleView.html?idxno=362227",
+        "query_provenance": [
+          "글로벌 운용사 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "KIC, 삼성화재와 英보험사 공동인수…\"전략적 투자 힘껏 추진\"",
+      "url": "https://news.mtn.co.kr/article/2026111013293735763",
+      "source": "news.mtn.co.kr",
+      "published_at": "2026-11-10T13:30:00+09:00",
+      "raw_snippet": "지분 인수 거래에 공동투자자로 참여한다고 10일 밝혔다. 투자 규모는 약 3억달러다. 거래가 마무리되면 KIC는 캐노피우스 지분 약 7%를 확보할 예정이다. 글로벌 사모펀드 운용사 콜버그크래비스로버츠(KKR)도...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "글로벌 운용사 인수",
+        "naver_link": "https://news.mtn.co.kr/article/2026111013293735763",
+        "query_provenance": [
+          "글로벌 운용사 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "한국투자공사, 英 캐노피우스 인수에 3억달러 투자",
+      "url": "http://www.biztribune.co.kr/news/articleView.html?idxno=362227",
+      "source": "biztribune.co.kr",
+      "published_at": "2026-11-10T14:30:00+09:00",
+      "raw_snippet": "박일영 한국투자공사 사장 ㅣ 한국투자공사 한국투자공사(KIC)가 국내 기업의 해외 진출을 지원하는 전략적 투자와 글로벌 투자 네트워크 확대에 속도를 내고 있다. 삼성화재의 영국 보험사 인수에 공동 투자자로...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "국내기업 해외 인수",
+        "naver_link": "http://www.biztribune.co.kr/news/articleView.html?idxno=362227",
+        "query_provenance": [
+          "국내기업 해외 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "KIC, 삼성화재와 英보험사 공동인수…\"전략적 투자 힘껏 추진\"",
+      "url": "https://news.mtn.co.kr/article/2026111013293735763",
+      "source": "news.mtn.co.kr",
+      "published_at": "2026-11-10T13:30:00+09:00",
+      "raw_snippet": "60%를 인수한다. 이를 통해 영국 로이즈 시장을 비롯해 미국과 아시아·태평양 지역으로 보험사업을 확대할 기반을 마련하게 됐다는 평가를 받는다.KIC는 최근 국내 기업의 해외 진출을 뒷받침하는 전략적 투자를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "국내기업 해외 인수",
+        "naver_link": "https://news.mtn.co.kr/article/2026111013293735763",
+        "query_provenance": [
+          "국내기업 해외 인수"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "단일 제품으로 20개국 간 모토몬트, 프리A 12억 투자 유치",
+      "url": "https://platum.kr/archives/298135",
+      "source": "platum.kr",
+      "published_at": "2026-11-10T09:58:00+09:00",
+      "raw_snippet": "코스메틱 브랜드 모토몬트(motomont) 운영사 하이템포왈츠가 프리A 라운드에서 12억원 투자를 유치했다고... MISS A 입점이 예정돼 있다고 회사 측은 밝혔다. 황 대표는 \"2027년부터 본격적인 글로벌 진출에 속도를 낼 수 있을...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "프리A 투자유치",
+        "naver_link": "https://platum.kr/archives/298135",
+        "query_provenance": [
+          "프리A 투자유치"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "한국투자공사, 英 캐노피우스 인수에 3억달러 투자",
+      "url": "http://www.biztribune.co.kr/news/articleView.html?idxno=362227",
+      "source": "biztribune.co.kr",
+      "published_at": "2026-11-10T14:30:00+09:00",
+      "raw_snippet": "지원하는 전략적 투자와 글로벌 투자 네트워크 확대에 속도를 내고 있다. 삼성화재의 영국 보험사 인수에... 투자 유치를 위한 협력 기반을 넓혔다. KIC는 삼성화재가 추진하는 영국 보험사 캐노피우스(Canopius) 지분...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "http://www.biztribune.co.kr/news/articleView.html?idxno=362227",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "KIC, 삼성화재와 英보험사 공동인수…\"전략적 투자 힘껏 추진\"",
+      "url": "https://news.mtn.co.kr/article/2026111013293735763",
+      "source": "news.mtn.co.kr",
+      "published_at": "2026-11-10T13:30:00+09:00",
+      "raw_snippet": "지분 60%를 인수한다. 이를 통해 영국 로이즈 시장을 비롯해 미국과 아시아·태평양 지역으로 보험사업을 확대할 기반을 마련하게 됐다는 평가를 받는다.KIC는 최근 국내 기업의 해외 진출을 뒷받침하는 전략적 투자를...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "전략적 투자 지분",
+        "naver_link": "https://news.mtn.co.kr/article/2026111013293735763",
+        "query_provenance": [
+          "전략적 투자 지분"
+        ],
+        "collection_passes": [
+          "initial"
+        ]
+      }
+    },
+    {
+      "title": "중앙, 다우·CJ 컨소와 신주인수계약 체결… JTBC도 매각공고 게시",
+      "url": "http://www.journalist.or.kr/news/article.html?no=62048",
+      "source": "journalist.or.kr",
+      "published_at": "2026-11-10T18:45:00+09:00",
+      "raw_snippet": "중앙일보 인수합병(M&A) 우선협상대상자인 다우·CJ 컨소시엄이 5200억원 규모 조건부 신주인수계약(SSA)을 5일 체결했다. JTBC는 9일 매각 공고를 게시하며 본격 매각 절차에 돌입했다. 컨소시엄 참여사인 다우기술...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "인수 계약 체결",
+        "naver_link": "https://n.news.naver.com/mnews/article/127/0000040037?sid=102",
+        "query_provenance": [
+          "인수 계약 체결"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "중앙, 다우·CJ 컨소와 신주인수계약 체결… JTBC도 매각공고 게시",
+      "url": "http://www.journalist.or.kr/news/article.html?no=62048",
+      "source": "journalist.or.kr",
+      "published_at": "2026-11-10T18:45:00+09:00",
+      "raw_snippet": "법원의 관리감독을 받는 기업회생 특성상 상대적으로 더디지만 JTBC도 본격 매각 절차에 속도를 내는 모습이다. JTBC는 “경쟁입찰 원칙에 따라 내년 1월 중 우선협상대상자를 선정할 예정”이라며 “관련 법규와...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "매각 우선협상대상자",
+        "naver_link": "https://n.news.naver.com/mnews/article/127/0000040037?sid=102",
+        "query_provenance": [
+          "매각 우선협상대상자"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "중앙, 다우·CJ 컨소와 신주인수계약 체결… JTBC도 매각공고 게시",
+      "url": "http://www.journalist.or.kr/news/article.html?no=62048",
+      "source": "journalist.or.kr",
+      "published_at": "2026-11-10T18:45:00+09:00",
+      "raw_snippet": "JTBC는 “경쟁입찰 원칙에 따라 내년 1월 중 우선협상대상자를 선정할 예정”이라며 “관련 법규와 회생법원 절차에 따라 투명하고 공정하게 매각을 진행할 것”이라 밝혔다. M&A를 통한 성장 기반 마련과 콘텐트...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "우선협상대상자 선정",
+        "naver_link": "https://n.news.naver.com/mnews/article/127/0000040037?sid=102",
+        "query_provenance": [
+          "우선협상대상자 선정"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    },
+    {
+      "title": "한국투자공사, 英 캐노피우스 인수에 3억달러 투자",
+      "url": "http://www.biztribune.co.kr/news/articleView.html?idxno=362227",
+      "source": "biztribune.co.kr",
+      "published_at": "2026-11-10T14:30:00+09:00",
+      "raw_snippet": "KIC는 삼성화재가 추진하는 영국 보험사 캐노피우스(Canopius) 지분 전량 인수 거래에 참여해 약 3억달러를 투자한다고 10일 밝혔다. 거래가 마무리되면 KIC의 캐노피우스 지분율은 약 7%가 될 전망이다. 글로벌 대체투자...",
+      "origin": "naver_news",
+      "metadata": {
+        "query": "지분 전량 인수",
+        "naver_link": "http://www.biztribune.co.kr/news/articleView.html?idxno=362227",
+        "query_provenance": [
+          "지분 전량 인수"
+        ],
+        "collection_passes": [
+          "catchup"
+        ]
+      }
+    }
+  ],
+  "prior_events": {
+    "event:ownership-transfer:중앙일보": {
+      "facts": [
+        "party:cj올리브",
+        "status:observed",
+        "status:preferred-bidder"
+      ],
+      "observed_url_hashes": [
+        "1edc0de129954199fc017d55b58e23d3d4ffc79a7e6cb9a2a71e78686bfa9693",
+        "33026e217ec65f0765f4ef23233d3cdf12bae3ae5cc2bda7e2154ba1dd367b1b",
+        "4184318a26c7ea5b567e2d3ae32a04a8d9a2504941f1b837d1293398b468ffba",
+        "6712d948d9bb330ce0d6bea333704bc1b54418a9ccccd534e43ae5dde1311a8e",
+        "aab66731cf7bc9d58e745cf2b535074549c5ffb7fa45e06efd803586db65d549",
+        "e4e29c512ab8a0ec8f2c581fb03bd4f501392e477eaf2559e5c31eefe0079e1b"
+      ],
+      "observed_family_keys": [],
+      "observed_facts": [
+        "control:control_transfer",
+        "party:다우키움",
+        "party:다우키움그룹",
+        "party:신세계",
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "observed_event_aliases": [],
+      "facts_schema_version": 4,
+      "first_seen": "2026-10-23T08:21:15.184157+09:00",
+      "last_seen": "2026-10-26T08:25:54.894456+09:00",
+      "last_sent": "2026-10-23T08:21:15.184157+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "ignored_by_policy",
+      "observed_fingerprints": [
+        "13440e5e613ae89fb640dec9cdcb9504372f833f3ae18e6387b3f12827230216",
+        "178292ab878a72531242ceabf22066a7c5b4d47badca0859d49d4f8e61fef432",
+        "3e2847d5dbacb09bd2e659b8bc402e3a79c25573baae54771fab1d4f6f88925c",
+        "7d2d23f6deb4f60073f5bd6f898f482b73a2f148dfab6cd6396741f5f773bd7f",
+        "912e913287d56a38b669dc3e1d72e661a36a9d02d73ecf8e34c594db5fbd8165",
+        "c37fc0cb528007d9473dddd78d65a84783b1d5f4ecc6d82d0cf6ab405857638e",
+        "e18a0596b9f05b4693dd5c440c58707a585045c5d755c9c27562b8c08f2ffa90",
+        "ed2e68970bc69fbfcc8a1c8d2bc15429cfdb4ecec06281ad8f966a8a93b3801b",
+        "f530c6fa1efc4377884390bab03feea6882bb7591955f8df45f20a76f0d79be5"
+      ]
+    },
+    "event:deal:다우|중앙일보|acquisition": {
+      "facts": [
+        "price:5200억원",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "observed_facts": [
+        "control:control_transfer",
+        "price:5200억원",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-09T08:15:23.669596+09:00",
+      "last_seen": "2026-11-09T08:15:23.669596+09:00",
+      "observed_url_hashes": [
+        "5531de4d17bf7aca108aa52969b2b91f3ade0c9ab2895f051f8a351a09c2ae4f"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "a14f557f68fe67d9882ff98d567120e6a41aab40aab7ecf6f65ea3125c86158c"
+      ],
+      "last_sent": "2026-11-09T08:15:23.669596+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:funding:하이템포왈츠:round:pre-a": {
+      "facts": [
+        "amount:krw:12억",
+        "round:pre-a"
+      ],
+      "observed_facts": [
+        "amount:krw:12억",
+        "round:pre-a"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "55d45e3c5ee7b4698756d5e79a5d3d13c5604d364c1f3a0f1f69a7648db3f9ac",
+        "7a16301f09d87b7d181607c1111a5d5cf3b1a55a5f2b29e9bbbca2d16d976984"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "399f7bcb31fa0e1c90e42a8d4952d1049aca713ef4d29992b362018340fa13e0",
+        "9dbd78cd7513b2152ed4a1762a83060b054d6035f6f0defb50ca14b94d585ce3",
+        "de396e6b8c9ebead600f6555df3e8f46d96db698ef164ac8c3ed884561677c6e"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:공개": {
+      "facts": [
+        "party:태광",
+        "status:observed"
+      ],
+      "observed_facts": [
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "38e75988c5a3071b54bd09c95e38d99c3bd1968174e9fc53acbdf0d7266d5a22",
+        "c10de836b5f067f61c776850751d2f33a7302591b6b3b20dbff3511fdc9ed195"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "4bf2de777235e24ac701fe67aa5e3d4ef91f7d8eedad0e2960877e83a41e4b1d",
+        "97881faf5f908ee592009ada3c72b9edfeecc98c52b8366192157ee6524530a5"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:유치로": {
+      "facts": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "observed_facts": [
+        "control:control_transfer",
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-10T08:15:21.677194+09:00",
+      "last_seen": "2026-11-10T08:15:21.677194+09:00",
+      "observed_url_hashes": [
+        "7d482b74649c626bd3b2e1f0682fd3074f1f54c0fb8b61553f2c58c7dc47eff6"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "07d6b0d2594eadefe3bac8ee01d159cc3d5f7dfb764e96a915a7d345add55f6b",
+        "b4989c98820c5acbe2fbfe1cb08e3bf59ead0b87b1f890e29daa069a3ce19684"
+      ],
+      "last_sent": "2026-11-10T08:15:21.677194+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    }
+  },
+  "receipts": [
+    {
+      "path": "2026-11-09/42533857778.json",
+      "payload": {
+        "status": "delivered",
+        "channel": "telegram",
+        "sent_at": "2026-11-08T23:15:23+00:00",
+        "delivery": {
+          "messages": [
+            {
+              "text": "M&amp;A 브리핑 · 2026.11.09 08:11 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>동아ST, 디앤티홀딩컴퍼니 지분 전량 매각…399억원 회수</b>\n<a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=623518\">원문 열기 ↗</a>\n\n2. <b>“SK바이오팜의 승부수…바이오헤븐서 ‘오파칼림’ 인수, 12월 1조 빅딜 마무리” - 뉴스퀘스트</b>\n<a href=\"https://www.newsquest.co.kr/news/articleView.html?idxno=304461\">원문 열기 ↗</a>\n\n3. <b>‘포도봉봉’ 해태htb 본입찰 2파전… 메가커피·고도파트너스 격돌</b>\n<a href=\"https://biz.chosun.com/stock/stock_general/2026/11/06/DLWYQHOYLZDELI6EOVGHN6YTEI/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.sedaily.com/article/20111191?ref=naver\">추가 보도</a>\n\n4. <b>더시에나, 1조8000억 골프존카운티 인수 추진…자금조달·주주 갈등 변수</b>\n<a href=\"https://www.thepublic.kr/news/articleView.html?idxno=325462\">원문 열기 ↗</a>\n\n5. <b>골드만삭스, 티맵모빌리티 인수 추진…KB국민은행 '6.39% 향배' 촉각</b>\n<a href=\"https://www.financialpost.co.kr/news/articleView.html?idxno=285242\">원문 열기 ↗</a>\n\n6. <b>홈플러스, 급여·납품대금 줄줄이 밀려…매각 협상도 난항</b>\n<a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=623724\">원문 열기 ↗</a>\n\n7. <b>월급 밀리고 매대는 '텅텅'…홈플러스, 자금 악순환에 매각도 난항</b>\n<a href=\"http://mbn.mk.co.kr/pages/news/newsView.php?category=mbn00003&amp;news_seq_no=5229634\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"http://www.yonhapnewstv.co.kr/news/AKR20261108103751N2s\">추가 보도</a>\n\n8. <b>\"월급도 납품 대금도 못 준다\"…홈플러스, 자금난에 매각까지 안갯속</b>\n<a href=\"https://www.hidomin.com/news/articleView.html?idxno=728317\">원문 열기 ↗</a>\n\n9. <b>최태원, 9440억 지분 매각 속 AI 투자 강조…“전 세계가 이 게임에 들어와 있다”</b>\n<a href=\"http://www.biztribune.co.kr/news/articleView.html?idxno=362035\">원문 열기 ↗</a>\n\n10. <b>[글로벌 바이오워치]론자, 머크 CDMO 사업 인수…생산거점 5곳</b>\n<a href=\"https://news.bizwatch.co.kr/article/healthcare/2026/11/06/0010\">원문 열기 ↗</a>\n\n11. <b>[분석] 롯데렌탈, 중고차 매각 부진에도 이익 성장…렌탈 본업이 버팀목</b>\n<a href=\"http://www.biztribune.co.kr/news/articleView.html?idxno=362037\">원문 열기 ↗</a>\n\n12. <b>[투데이온] 털어낸 KB·품에 안은 JB…부코핀파이낸스 289억 매각 '윈윈 클로징' - 더투데이</b>\n<a href=\"https://www.the-today.com/news/articleView.html?idxno=93186\">원문 열기 ↗</a>\n\n13. <b>[지분View] 삼성바이오, 펩타이드 인수 눈앞…지분 97.98% 확보</b>\n<a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=880475\">원문 열기 ↗</a>\n\n14. <b>골프존 매각, 계약 하루 전 협상 중단 논란…MBK, 일정 조율 여부엔 답변 없어</b>\n<a href=\"https://www.ppss.kr/news/articleView.html?idxno=319415\">원문 열기 ↗</a>\n\n<b>[한국 연계 M&amp;A]</b>\n1. <b>해외 PEF, 전량 공개매수 대세…국내 중소형사는 경영권만 인수[시그널]</b>\n<a href=\"https://www.sedaily.com/article/20111205?ref=naver\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>폭스, 29조5000억에 로쿠 인수…\"방송사가 스트리밍 품었다\"</b>\n- 거래 종결\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=02161526645643752&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a>\n\n2. <b>중앙일보, 다우·CJ컨소시엄 품에…5천200억 인수 계약 체결</b>\n<a href=\"http://journal.kobeta.com/?post_type=post&amp;p=64384\">원문 열기 ↗</a>\n\n3. <b>뉴욕타임스, 영화 커뮤니티 플랫폼 '레터박스' 인수 추진</b>\n<a href=\"https://news.einfomax.co.kr/news/articleView.html?idxno=4443531\">원문 열기 ↗</a>\n\n4. <b>우투증권, '소부장' 윌비에스엔티 인수금융 단독 주선 확정</b>\n<a href=\"https://www.kbanker.co.kr/news/articleView.html?idxno=226380\">원문 열기 ↗</a>\n\n5. <b>'윌비에스엔티 인수' 비에이PE·TKG, 우리투자증권과 인수금융 협의</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202611061345291320103876\">원문 열기 ↗</a>\n\n6. <b>진시스템, '매출 50억' 문턱…화장품·건기식 기업 인수 추진</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=677956\">원문 열기 ↗</a>\n\n<b>[해외 주요 M&amp;A]</b>\n1. <b>중국 정부, 소프트뱅크의 ABB 로봇 사업 인수 불허…54억 달러 거래 무산 위기 - 로봇신문</b>\n<a href=\"https://www.irobotnews.com/news/articleView.html?idxno=49427\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.aitimes.com/news/articleView.html?idxno=217137\">추가 보도</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>페퍼게임즈, 시리즈A 투자 유치</b>\n<a href=\"https://www.tgdaily.co.kr/news/articleView.html?idxno=407849\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>재상고 선택한 최태원 회장, 9440억원 규모 SK 지분 매각…노소영 재산분할금 마련 차원</b>\n<a href=\"http://www.srtimes.kr/news/articleView.html?idxno=216898\">원문 열기 ↗</a>\n\n2. <b>솔리다임 불똥 튄 보스턴다이내믹스…정의선 회장 ‘지배구조 개편 재원’ 꼬이나</b>\n<a href=\"https://ilyo.co.kr/?ac=article_view&amp;entry_id=513480\">원문 열기 ↗</a>\n\n3. <b>위기 때마다 ‘구원투수’ 이석구…신세계 계열분리 앞두고 백화점부문까지 맡았다</b>\n<a href=\"https://www.asiatoday.co.kr/kn/view.php?key=20261106010002608\">원문 열기 ↗</a>\n\n4. <b>정유경, 신세계 '사장급 컨트롤타워' 가동…이석구에 계열분리 중책</b>\n<a href=\"https://www.apnews.kr/news/articleView.html?idxno=3052910\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://news.bizwatch.co.kr/article/consumer/2026/11/06/0025\">추가 보도</a>\n\n<b>[주요 공시]</b>\n1. <b>피노 - 타법인주식및출자증권취득결정</b>\n- 관련 회사: FINO NEW ENERGY\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106900877\">원문 열기 ↗</a>\n\n2. <b>루멘스바이오스 - [기재정정]타법인주식및출자증권취득결정</b>\n- 관련 회사: 폴라리스우노\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106900969\">원문 열기 ↗</a>\n\n3. <b>효성화학 - 타법인주식및출자증권취득결정</b>\n- 관련 회사: 오로라동반성장프로젝트펀드제3호사모투자합자회사\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106800831\">원문 열기 ↗</a>\n\n4. <b>SNT모티브 - 합병등종료보고서(합병)</b>\n- 거래 종결 | 관련 회사: SNT로보틱스\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106000474\">원문 열기 ↗</a>\n\n5. <b>아이패밀리에스씨 - 공개매수에관한의견표명서</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106000043\">원문 열기 ↗</a>\n\n6. <b>SK이노베이션 - 정정신고서제출요구( 2026.10.28. 제출 증권신고서(합병) )</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106100004\">원문 열기 ↗</a>\n",
+              "sha256": "1528e4db4103c5d9db931050e0d1477c4449498547153dc0c055da1c19cdbc50"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "2026-11-10/42718239894.json",
+      "payload": {
+        "status": "delivered",
+        "channel": "telegram",
+        "sent_at": "2026-11-09T23:15:21+00:00",
+        "delivery": {
+          "messages": [
+            {
+              "text": "M&amp;A 브리핑 · 2026.11.10 08:11 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>동일스틸럭스, 대선조선 지분 67억7141만원에 매각 완료</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=402580\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109900702\">공시: 타법인 주식 처분</a>\n\n2. <b>한화세미텍, 신임 대표에 37세 김진우 총괄…매각설엔 \"사실무근\"</b>\n<a href=\"https://news.mtn.co.kr/article/2026110917352636132\">원문 열기 ↗</a>\n\n3. <b>JTBC, 내년 1월 새 주인 찾는다 \"공정하게 매각 진행할 것\"</b>\n<a href=\"https://economist.co.kr/article/view/ecn202611090003\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://isplus.com/article/view/isp202611090029\">추가 보도</a>\n\n4. <b>JTBC 결국 새 주인 찾는다…오늘부터 공개 매각, 내년 1월 윤곽</b>\n- 관련 회사: 태광\n<a href=\"https://www.mk.co.kr/article/12202012\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.newsverse.kr/news/articleView.html?idxno=11876\">추가 보도</a>\n\n5. <b>JTBC 신규 자본 유치로 경영권 매각 본격화 : 내년 1월이면 새 주인 윤곽 드러난다</b>\n<a href=\"https://www.huffingtonpost.kr/article/261896\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>씨플랫폼, 투케이엠시스템즈 흡수합병 결정</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=402605\">원문 열기 ↗</a>\n\n2. <b>구글, 사업 차질 빚은 크루소 AI 데이터센터 인수…170억달러 투자</b>\n<a href=\"https://www.aitimes.com/news/articleView.html?idxno=217148\">원문 열기 ↗</a>\n\n3. <b>미쓰이화학, JSR 인수…반도체소재 공룡 탄생</b>\n<a href=\"https://www.hankyung.com/article/2026110957861\">원문 열기 ↗</a>\n\n4. <b>'26억 전세금 못 받은' 서현진, 대부분 돌려받나…잔액도 낙찰자 인수</b>\n<a href=\"https://www.mt.co.kr/estate/2026/11/09/2026110917255884566\">원문 열기 ↗</a>\n\n5. <b>고도파트너스, 'K-베이비' 유아용품기업 엘리시아 인수 추진</b>\n<a href=\"https://www.hankyung.com/article/202611094634r\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.sedaily.com/article/20112201?ref=naver\">추가 보도</a>\n\n6. <b>세큐리타이즈($SECZ) 시간외 10% 올라…리버원 인수 추진</b>\n<a href=\"https://www.tokenpost.kr/news/breaking/435457\">원문 열기 ↗</a>\n\n7. <b>포화된 하늘길에 새판짜기…항공업계, 통합·인수전 속도 [하늘길 새판짜기]</b>\n<a href=\"https://www.etoday.co.kr/news/view/2645759\">원문 열기 ↗</a>\n\n8. <b>'광교청사 매각 검토' 추미애…\"재선 걸고 완공까지 책임질까\"</b>\n<a href=\"https://news.tf.co.kr/read/national/2386350.htm\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.kgnews.co.kr/news/article.html?no=918797\">추가 보도</a>\n\n9. <b>파이낸셜뉴스 경영권 매각 검토하나?… 잠재 원매자 물밑 접촉</b>\n<a href=\"https://biz.chosun.com/stock/market_trend/2026/11/10/F25ZP6QSHBCQZF5R4JV5XYPFRQ/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n\n10. <b>웰컴금융, 신기사 인바이츠벤처스 인수 '불발' [fn마켓워치]</b>\n<a href=\"https://www.fnnews.com/news/202611090909063256\">원문 열기 ↗</a>\n\n<b>[지분투자]</b>\n1. <b>젠슨 황 스캔들 하루 전 네이버 1.3조 지분 투자 마무리…'AI 팩토리' 동맹 괜찮나</b>\n<a href=\"https://www.newsis.com/view/NISX20261109_0003860688\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>하이템포왈츠, 12억원 투자 유치…모토몬트 해외 유통망 확대</b>\n- 프리 A\n<a href=\"https://www.m-i.kr/news/articleView.html?idxno=2016332\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.econovill.com/news/articleView.html?idxno=756529\">추가 보도</a>\n\n2. <b>리젠이노팜, 시리즈A 유치…에임드바이오 2대주주 등극</b>\n<a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202611090938371440103082\">원문 열기 ↗</a>\n\n3. <b>성분·함량 개인화한 스킨케어…위튼컴퍼니 시드투자 유치</b>\n<a href=\"https://www.mt.co.kr/future/2026/11/09/2026110910561862343\">원문 열기 ↗</a>\n\n4. <b>제엠제코 150억 투자유치, IMM인베·삼성증권 등 참여</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202611090806042980103752\">원문 열기 ↗</a>\n\n5. <b>애드오아시스, 교보증권 투자 유치… 광고 사업 협력 강화</b>\n- 프리 A | 관련 회사: 선보엔젤파트너스, JSG인베스트먼트\n<a href=\"https://www.sedaily.com/article/20111774?ref=naver\">원문 열기 ↗</a>\n\n6. <b>신규 상장 예비심사 신청 화제: 그레이스·패스트파이브·카카오페이증권 주목</b>\n<a href=\"https://www.gokorea.kr/news/articleView.html?idxno=884828\">원문 열기 ↗</a>\n\n7. <b>업스테이지 \"엔비디아 투자 유치 예정\"…시리즈C 2차 진행</b>\n<a href=\"https://www.newsis.com/view/NISX20261109_0003861016\">원문 열기 ↗</a>\n\n8. <b>업스테이지, 엔비디아 투자 유치 추진 … 글로벌 빅테크 주주 확보 눈앞</b>\n<a href=\"http://www.worktoday.co.kr/news/articleView.html?idxno=91728\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>레시피그룹 - 회사합병결정</b>\n- 관련 회사: 머슬암드\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109000190\">원문 열기 ↗</a>\n\n2. <b>스피어 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109900498\">원문 열기 ↗</a>\n",
+              "sha256": "347082a283a24075d2aedb21e64700888bc40cf6e324f80a285e3eeae1944e42"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

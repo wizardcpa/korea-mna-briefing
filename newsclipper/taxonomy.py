@@ -33,6 +33,8 @@ from newsclipper.company_extractor import (
     shareholder_engagement_evidence,
     largest_shareholder_change_parties,
     personal_share_disposal_parties,
+    explicit_funding_recipient,
+    acquisition_participation_evidence,
 )
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.geography_evidence import korean_transaction_target_operations, validated_geography_parties, transaction_geography_headline
@@ -613,6 +615,7 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
         CONTROL_NON_CONTROL
         if (
             is_non_control_capital_restructuring(item.title, item.raw_snippet)
+            or bool(acquisition_participation_evidence(item.title, item.raw_snippet))
             or _is_full_exit_of_disclosed_minority_holding(
                 item.title,
                 item.raw_snippet,
@@ -794,6 +797,10 @@ def infer_event_type(
 ) -> str:
     text = _compact(f"{item.title} {item.raw_snippet}")
     if item.origin != "dart":
+        if is_incidental_governance_content(item.title, item.raw_snippet):
+            return EVENT_NON_DEAL
+        if is_funded_largest_holder_change(item.title, item.raw_snippet):
+            return EVENT_MNA if control_effect in {CONTROL_TRANSFER, CONTROL_JOINT} else EVENT_GOVERNANCE
         if is_retrospective_business_profile(item.title) or is_public_investment_promotion(item.title, item.raw_snippet):
             return EVENT_NON_DEAL
         if is_governance_deal_history_analysis(item.title, item.raw_snippet):
@@ -977,6 +984,8 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
     text = _compact(f"{item.title} {item.raw_snippet}")
     if item.origin == "dart":
         return ROLE_FILING
+    if is_incidental_governance_content(item.title, item.raw_snippet):
+        return ROLE_SERVICE
     if is_governance_deal_history_analysis(item.title, item.raw_snippet) or is_portfolio_transaction_impact_analysis(item.title, item.raw_snippet):
         return ROLE_ANALYSIS
     if is_retrospective_business_profile(item.title):
@@ -1924,14 +1933,27 @@ def _is_funding_provider_aggregate_result(title: str, snippet: str) -> bool:
     return bool(provider and aggregate)
 
 
+def _headline_named_current_raise(title: str) -> bool:
+    """A complete recipient-led raise can precede its service/use-of-funds."""
+    primary = re.split(r"…|⋯|\.{3}", title, maxsplit=1)[0].strip()
+    recipient = explicit_funding_recipient(primary)
+    return bool(
+        recipient and recipient.casefold() not in {"ai", "vc", "기업", "스타트업", "벤처캐피탈"}
+        and re.search(r"(?:시드|시리즈\s*[a-f]|프리\s*[a-f]|브릿지|브리지|(?:으로부터|로부터)).{0,45}"
+                      r"투자(?:를)?\s*유치(?:\s*(?:완료|성공))?\s*$", primary, re.I)
+    )
+
+
 def is_funding_support_content(title: str, snippet: str = "") -> bool:
     """Distinguish fundraising as a service/purpose from an actual raise."""
 
     if _is_funding_provider_aggregate_result(title, snippet):
         return True
+    if _headline_named_current_raise(title):
+        return False
     dense = re.sub(r"\s+", "", title.lower())
     support = bool(re.search(
-        r"투자유치.{0,24}(?:코칭|교육|멘토링|컨설팅|경쟁력|역량|지원|캠프|프로그램|설명회|상담)|"
+        r"투자유치.{0,24}(?:코칭|교육|멘토링|컨설팅|경쟁력|역량|지원|캠프|프로그램|설명회|상담|자문|협력)|"
         r"(?:코칭|교육|멘토링|캠프|프로그램).{0,24}투자유치",
         dense,
     ))
@@ -1939,17 +1961,39 @@ def is_funding_support_content(title: str, snippet: str = "") -> bool:
         re.search(r"투자유치|스케일업|스타트업", dense)
         and re.search(r"투자쇼|투자박람회|투자설명회|데모데이|(?:ir|아이알)데이", dense)
     )
+    # A funding phrase can describe the purpose of a service. Read the current
+    # source action as well as the headline; sector names and support agencies
+    # are not companies receiving capital merely because they precede it.
+    support = support or bool(
+        re.search(r"투자\s*유치", title)
+        and re.search(r"(?:투자\s*유치|사업\s*확장)[^.!?。|]{0,55}(?:위한|과정|지원)[^.!?。|]{0,35}(?:자문|상담|교육|코칭|협력)|"
+                      r"(?:자문|상담|교육|코칭)(?:을|를)?\s*(?:제공|진행)", snippet)
+    )
     if not support:
         return False
     # A training company can itself receive investment. Require the main
     # headline's actual receipt, not a participant's past funding in a snippet.
     actual = bool(re.search(
         r"(?:\d[\d,.]*(?:조|억|만)원?|(?:로부터|에서)).{0,20}투자(?:를)?유치"
-        r"(?!['’\"”]*(?:를위한|목표|코칭|교육|멘토링|지원|역량|경쟁력|캠프|프로그램))|"
+        r"(?!['’\"”]*(?:를위한|목표|코칭|교육|멘토링|지원|역량|경쟁력|캠프|프로그램|자문|협력))|"
         r"투자(?:를)?유치(?:했다|했|완료|성공)|투자(?:를)?받았다",
         dense,
     ))
-    return not actual
+    if actual:
+        return False
+    # Amounts need not be disclosed. Protect a named recipient's current round
+    # or receipt, but not a consultant's advice about somebody else's funding.
+    recipient = explicit_funding_recipient(title, snippet)
+    if recipient and recipient.casefold() not in {"ai", "vc", "스타트업", "기업", "벤처캐피탈"}:
+        for clause in re.split(r"(?<=[.!?。])\s+|[|\r\n]+", snippet):
+            if re.search(r"지난해|작년|과거|당시|누적|목표|예정|계획", clause):
+                continue
+            if re.search(rf"(?<![가-힣A-Za-z0-9]){re.escape(recipient)}(?:은|는|이|가)\s+[^.!?。]{{0,110}}"
+                         r"(?:투자(?:를)?\s*유치했|투자\s*유치를\s*완료|투자를?\s*받았)", clause):
+                return False
+        if re.search(r"시리즈\s*[a-f]|프리\s*[a-f]|시드|브릿지|브리지", dense) and not re.search(r"(?:유치|투자).{0,10}(?:자문|협력|지원|교육)", dense):
+            return False
+    return True
 
 
 def is_current_transaction_restart(title: str, *, future_completion: bool = False) -> bool:
@@ -2758,6 +2802,13 @@ def _is_internal_reorganization(text: str) -> bool:
                 # object, not as a separate parent owning the subsidiary.
                 continue
             name = owner.group("party").removesuffix("의")
+            if not owner.group("party").endswith("의") and re.fullmatch(
+                r"(?:(?:특수|산업용|의료용|전자|고순도)\s*가스|정밀\s*화학|"
+                r"반도체|자동차\s*부품|정보\s*기술|소프트웨어|재생\s*에너지)", name,
+            ):
+                # An industry modifier is not an independently named owner.
+                # Keep explicit 'B의 자회사' and unknown names conservative.
+                continue
             if re.fullmatch(
                 r"(?:발행|교부|출자|투자)(?:해|하여|하고|하며)|통해|위해", name
             ):
@@ -4658,6 +4709,48 @@ def is_unconfirmed_corporate_governance_action(title: str) -> bool:
     )
 
 
+def is_incidental_governance_content(title: str, snippet: str = "") -> bool:
+    """Separate association appointments and product news from owner events."""
+    headline = _compact(title)
+    if re.search(r"(?:연합회|협회|협의회|상공회의소)(?:장|의)?[^.!?…⋯]{0,35}(?:회장|차기|선임|선출|인선)", headline):
+        # A corporate acquisition can still be the headline's separate action.
+        return not bool(re.search(r"(?:경영권|지분|사업부).{0,20}(?:인수|매각|양도)|합병\s*(?:계약|결정|완료)", headline))
+    background = re.search(r"최대주주\s*(?:변경|교체).{0,10}(?:앞두|예정|이후|후)", headline)
+    product = re.search(r"(?:백신|신약|제품|서비스|기술).{0,22}(?:공개|출시|발표|개발)|(?:공개|출시).{0,20}(?:제품|서비스)", headline)
+    if not (background and product):
+        return False
+    # Retain a genuinely new closing/owner result in the same source. Require
+    # the headline company in that clause so another firm's history cannot help.
+    lead = re.match(r"^(?:\[[^]]+\]\s*)*(?P<name>[가-힣a-z0-9&.·-]{2,40})[,，]", headline)
+    if lead:
+        for clause in re.split(r"(?<=[.!?。])\s+|[|\r\n]+", _compact(snippet)):
+            if re.search(r"지난해|작년|과거|당시|예정|계획|납입이\s*완료되면", clause):
+                continue
+            if lead["name"] in clause and re.search(r"(?:대금|주금|신주|증자).{0,30}납입.{0,12}(?:완료|마쳤)|최대주주.{0,30}(?:변경됐|변경되었|바뀌었)", clause):
+                return False
+    return True
+
+
+def is_funded_largest_holder_change(title: str, snippet: str = "") -> bool:
+    """A paid new-share transaction with a holder change is an ownership event.
+
+    This does not establish control or infer the recipient's listing status.
+    A conventional startup round without a holder-rank change stays funding.
+    """
+    headline = _compact(title)
+    if not re.search(r"최대주주.{0,12}(?:바뀐|변경|교체)", headline) or not re.search(r"투자\s*유치|신주|유상\s*증자", headline):
+        return False
+    lead = re.match(r"^(?:\[[^]]+\]\s*)*(?P<name>[가-힣a-z0-9&.·-]{2,40})[,，]", headline)
+    if not lead:
+        return False
+    for clause in re.split(r"(?<=[.!?。])\s+|[|\r\n]+", _compact(snippet)):
+        if re.search(r"지난해|작년|과거|당시|예정|계획|납입이\s*완료되면", clause):
+            continue
+        if re.search(rf"{re.escape(lead['name'])}(?:의)?\s*신주[^.!?。]{{0,100}}(?:인수|취득)", clause) and re.search(r"납입.{0,12}(?:마쳤|완료|끝냈)", clause):
+            return True
+    return False
+
+
 def is_concrete_corporate_governance_event(
     title: str,
     snippet: str = "",
@@ -4665,6 +4758,8 @@ def is_concrete_corporate_governance_event(
     """Recognize an executed company-level governance or succession action."""
 
     headline = _compact(title).lower()
+    if is_incidental_governance_content(title, snippet):
+        return False
     if _is_broker_research_without_current_deal(headline, snippet) or is_general_succession_guidance(title, snippet):
         return False
     if any(
@@ -4709,6 +4804,8 @@ def is_concrete_corporate_governance_event(
 def is_specific_startup_funding_event(title: str, snippet: str = "") -> bool:
     headline = _compact(title)
     text = _compact(f"{title} {snippet}")
+    if is_funded_largest_holder_change(title, snippet):
+        return False
     if is_funding_program_cumulative_result(title, snippet) or is_investment_fund_raising(title, snippet):
         return False
     if (is_project_finance_fundraising(title, snippet)
@@ -5021,6 +5118,8 @@ def is_concrete_equity_transaction(title: str, snippet: str = "") -> bool:
 def is_acquisition_investment_participation(title: str, snippet: str = "") -> bool:
     """A financial contribution to another bidder's purchase proves no control."""
     headline = _compact(title)
+    if acquisition_participation_evidence(title, snippet):
+        return True
     if re.search(
         r"공동\s*(?:인수|경영|지배)|경영권\s*인수|단독\s*인수|"
         r"인수\s*금융|대출|브릿지론|브리지론|대주단",
@@ -5469,7 +5568,13 @@ def is_noncorporate_property_or_lease_transaction(title: str, snippet: str = "")
     # include premises or the deal transfers a tenant's deposit obligation.
     if re.search(r"(?:경영권|사업부(?:문)?|영업권|영업\s*양수도|회사|기업|법인|지분|주식).{0,24}(?:인수|매각|양수|양도)", headline):
         return False
-    if re.search(r"(?:청사|공유재산|관공서|시청\s*건물|도청\s*건물).{0,24}(?:매각|양도)|(?:매각|양도).{0,24}(?:청사|공유재산|관공서)", headline):
+    civic = r"(?:[가-힣]{1,12}(?:도청|시청|군청|구청)|청사|공유재산|관공서)"
+    if re.search(rf"{civic}.{{0,24}}(?:매각|양도)|(?:매각|양도).{{0,24}}{civic}", headline):
+        return True
+    # The title may name the local authority instead of spelling out its
+    # premises. Use source evidence only when the same civic subject is named.
+    authority = re.search(r"[가-힣]{1,12}(?:도청|시청|군청|구청)", headline)
+    if authority and authority.group() in snippet and re.search(rf"{civic}.{{0,24}}(?:매각|양도)|(?:매각|양도).{{0,24}}{civic}", snippet):
         return True
     lease_context = bool(re.search(r"전세(?:금|보증금)?|임차\s*보증금|보증금\s*(?:반환|회수)", headline))
     obligation_action = bool(re.search(r"(?:잔액|채무|보증금|낙찰자).{0,24}(?:인수|승계)|(?:인수|승계).{0,24}(?:잔액|채무|보증금)", headline))
@@ -5507,7 +5612,7 @@ def is_merger_remedy_supervision_reform(title: str, snippet: str = "") -> bool:
 def is_non_deal_transaction_content(title: str, snippet: str = "") -> bool:
     headline = _compact(title)
     text = _compact(f"{title} {snippet}")
-    if is_noncorporate_property_or_lease_transaction(title, snippet):
+    if is_noncorporate_property_or_lease_transaction(title, snippet) or is_incidental_governance_content(title, snippet):
         return True
     if (is_investment_recommendation_article(title, snippet)
             or is_business_dispute_without_current_deal(title, snippet)
@@ -7313,6 +7418,8 @@ def _is_broker_research_without_current_deal(
 
 
 def _is_funding_support_program(title: str) -> bool:
+    if _headline_named_current_raise(title):
+        return False
     if is_funding_support_content(title):
         return True
     compact = _compact(title)

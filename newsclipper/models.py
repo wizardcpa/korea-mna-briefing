@@ -47,7 +47,7 @@ class Briefing:
     # and downstream-schema compatibility.
     collection_cutoff_at: datetime | None = None
     source_statuses: dict[str, Any] = field(default_factory=dict)
-    # Final one-event-per-card clusters are computed once during preflight and
+    # Final legal-event clusters are computed once during preflight and
     # reused by every renderer.  ``None`` keeps hand-built/test briefings
     # backward compatible and lets renderers derive clusters on demand.
     delivery_clusters: list[Any] | None = None

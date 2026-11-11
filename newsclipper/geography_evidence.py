@@ -163,9 +163,23 @@ def _current_snippet_buyers(item: NewsItem, bindings: list[tuple[str, str]]) -> 
     names = {row.get("name", "") for row in _load_registry() if isinstance(row, dict)}
     names = {name for name in names if name and name not in targets and _name(name) in dense}
     buyers = set()
-    for clause in re.split(r"(?<=[.!?。])\s+|\n", text):
+    for clause in re.split(r"(?<=[.!?。])\s+|[|\r\n]+", text):
         if re.search(r"지난해|작년|과거|당시|이전\s*거래", clause):
             continue
+        # A current procedural update can name its counterparty by role even
+        # when the title names only the target: '이에 따라 ... 인수자인 ID B'.
+        # Require that linkage plus an ongoing deal action; a country mentioned
+        # in an old negotiation, customer paragraph or comparison is not enough.
+        if (re.match(r"\s*(?:이에\s*따라|이번\s*거래에서)", clause)
+                and re.search(r"(?:거래\s*종결|인수|매각).{0,35}(?:목표|절차|진행|추진|완료)|후속\s*절차", clause)
+                and len(targets) == 1):
+            country = "|".join(_PLACES.values())
+            named = re.search(
+                rf"(?:인수자|매수자)(?:인|로\s*참여한)\s+(?:{country})\s+"
+                r"(?P<name>[가-힣A-Za-z0-9&.·-]{2,40}?)(?:은|는|이|가)\s", clause,
+            )
+            if named and not re.search(r"사실\s*무근|부인|확인되지|미확인", clause):
+                buyers.add(("buyer", named["name"]))
         for buyer in names:
             for target in targets:
                 if re.search(
@@ -363,6 +377,7 @@ def _location_evidence(text: str, name: str) -> list[tuple[str, str]]:
                 # Anchor it at the sentence start so a past/comparison clause
                 # cannot lend its country to the current headline transaction.
                 rf"^[\s'‘\"“]*{location}\s+{target}{foreign_suffix}(?:은|는|이|가)\s",
+                rf"(?:인수자|매수자|매도자)(?:인|로\s*참여한)\s+{location}\s+{target}{foreign_suffix}(?:은|는|이|가)\s",
                 # Headquarters descriptions can include a city and a narrow
                 # industry descriptor before the exact named company.
                 rf"{location}(?:\s+[가-힣A-Za-z]+){{0,2}}에\s*본사를\s*둔\s+"
@@ -377,6 +392,7 @@ def _location_evidence(text: str, name: str) -> list[tuple[str, str]]:
             patterns.extend([
                 rf"(?<![a-zA-Z0-9가-힣]){target}(?:은|는)\s*{nationality}(?:의)?\s*{modifiers}{company_kind}(?:이|으로|로|다|인|이며|,|\s|$)",
                 rf"{nationality}(?:의)?\s*{modifiers}{company_kind}\s*['‘\"“]?{target}{boundary}",
+                rf"{nationality}\s+[가-힣A-Za-z·-]{{1,16}}\s*업체\s+['‘\"“]?{target}{boundary}",
             ])
             if any(_asserted_location(sentence, match) for pattern in patterns for match in re.finditer(pattern, sentence, re.I)):
                 findings.append((country, sentence.strip()[:1000]))
@@ -410,6 +426,20 @@ def _literal_korean_target_operations(item: NewsItem) -> list[dict[str, str]]:
         ):
             continue
         action = r"(?:매각|인수|양수도)"
+        # A Korea-listed target establishes a Korean transaction connection,
+        # not Korean incorporation (foreign companies can list here too).
+        listing = re.search(
+            rf"(?:코스닥|코스피|유가증권시장)\s*(?:상장사|상장기업|상장법인)\s+"
+            rf"['‘\"“]?{re.escape(name)}['’\"”]?\s+(?:잔여\s*지분\s*)?(?:공개\s*매수|인수|매각)",
+            item.title,
+        )
+        if listing:
+            result.append({
+                "name": name, "role": "target", "operation_country": "KR",
+                "relationship": "current_transaction_target_operation",
+                "source_url": item.url, "evidence_text": listing.group(),
+                "verification_method": "literal_current_target_scope",
+            })
         scope = re.compile(
             rf"(?<![가-힣a-z0-9])(?:대한민국|한국|국내)\s+{re.escape(name)}(?:의)?\s+"
             rf"(?:(?:경영권|지분|사업부?|영업)\s*)?{action}"
@@ -426,6 +456,24 @@ def _literal_korean_target_operations(item: NewsItem) -> list[dict[str, str]]:
             r"(?:(?:소형|지역|지방)\s+)?(?:저축은행|은행)(?:이다|이며)(?=$|[\s.,，])",
             re.I,
         )
+        # A source can state the target's Korean operating mandate before
+        # naming it in the immediately following consequence. This establishes
+        # a Korean operation, not incorporation or the buyer's nationality.
+        maritime_scope = re.compile(
+            r"국내\s+(?:(?:lng|가스|원유|에너지)\s+)?수입\s*물량을\s*운송하는\s*"
+            r"(?:주요\s*)?국적\s*선사다\.\s*이\s*때문에\s*(?:일각에서는\s*)?"
+            rf"{re.escape(name)}(?:이|가)\s+해외\s*기업에\s*넘어갈",
+            re.I,
+        )
+        for observation in re.split(r"[|\r\n]+", html.unescape(item.raw_snippet)):
+            match = maritime_scope.search(observation)
+            if match and not re.search(r"과거|당시|지난해|작년|사실\s*무근|미확인", observation):
+                result.append({
+                    "name": name, "role": "target", "operation_country": "KR",
+                    "relationship": "current_transaction_target_operation",
+                    "source_url": item.url, "evidence_text": match.group(),
+                    "verification_method": "literal_target_operating_area",
+                })
         for sentence in re.split(r"(?<=[.!?。])\s+|[|\r\n]+", html.unescape(item.title + "\n" + item.raw_snippet)):
             if re.search(
                 r"과거|당시|지난(?:해|달|주)|작년|전년|종전|예전에|"

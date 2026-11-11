@@ -62,6 +62,18 @@ LEADING_ROLE_PARTICLE_PREFIX_RE = re.compile(
 )
 
 STOPWORDS = {
+    "위기",
+    "보험업계",
+    "단계적",
+    "단계적인",
+    "대상인",
+    "들이",
+    "방식입니다",
+    "운영과",
+    "유치해",
+    "인수해",
+    "투자합니다",
+    "확고한",
     "헐값",
     "저가",
     "불법",
@@ -1166,6 +1178,7 @@ def personal_stake_transaction_parties(title: str, snippet: str = "") -> tuple[s
 def qualified_acquisition_parties(title: str) -> tuple[str, str] | None:
     """Bind named parties across an explicit target-company descriptor."""
     cleaned_title = LEADING_BRACKET_RE.sub("", clean_html_text(title))
+    cleaned_title = re.sub(r"^\s*(?:美|英|日|中|獨|佛|加|豪|印)\s*", "", cleaned_title)
     match = re.match(
         rf"^(?P<buyer>{COMPANY_CORE})\s*[,，]\s*"
         r"(?:[가-힣A-Za-z]+\s+){1,3}(?:설립|창업한|세운)\s+"
@@ -1185,6 +1198,14 @@ def qualified_acquisition_parties(title: str) -> tuple[str, str] | None:
             r"\d[\d,.]*\s*(?:조|억|만)(?:\s*\d[\d,.]*\s*(?:억|만))?\s*"
             r"(?:원|달러|유로|파운드)에\s+"
             rf"[‘'\"“]?(?P<target>{COMPANY_CORE})[’'\"”]?\s+인수(?=$|\s|[.…⋯,，])",
+            cleaned_title, flags=re.IGNORECASE,
+        )
+    if not match:
+        match = re.match(
+            rf"^(?P<buyer>{COMPANY_CORE})\s*[,，]\s*"
+            r"(?:코스닥|코스피|유가증권시장)\s*(?:상장사|상장기업|상장법인)\s+"
+            rf"[‘'\"“]?(?P<target>{COMPANY_CORE})[’'\"”]?\s+"
+            r"(?:잔여\s*지분\s*)?공개\s*매수(?=$|\s|[.…⋯,，])",
             cleaned_title, flags=re.IGNORECASE,
         )
     if not match:
@@ -1240,12 +1261,103 @@ def editorial_transaction_subject(title: str, snippet: str = "") -> str:
     return ""
 
 
+def funding_operator_evidence(title: str, snippet: str = "") -> dict[str, str]:
+    """Bind a brand-led raise to its explicitly named current legal operator.
+
+    This is a relation for this financing observation, never a global company
+    alias. A brand sale, former operator or separate spin-out remains distinct.
+    """
+    if not re.search(r"투자\s*유치|투자를?\s*유치", title):
+        return {}
+    found: dict[tuple[str, str], str] = {}
+    for clause in re.split(r"(?<=[다요])\.|[!?…⋯|]|\.{3}", snippet):
+        if re.search(r"지난해|작년|과거|당시|이전|직전|앞서|20\d{2}년|옛\s*운영사|전\s*운영사", clause):
+            continue
+        match = re.search(
+            rf"(?:브랜드|서비스|플랫폼)\s+[\"'‘“]*(?P<brand>{COMPANY_CORE})[\"'’”]*"
+            r"(?:\([A-Za-z][A-Za-z .-]{1,45}\))?\s*"
+            r"(?:(?:을|를)\s*운영하는|운영사(?:인)?)\s+"
+            rf"(?P<operator>{COMPANY_CORE}?)(?:은|는|이|가)\s+"
+            r"[^.!?…⋯|]{0,95}?투자를?\s*유치", clause,
+        )
+        if not match:
+            continue
+        brand, operator = (clean_company_candidate(match[key]) for key in ("brand", "operator"))
+        if not brand or not operator or brand == operator:
+            continue
+        if not any(re.search(rf"(?<![가-힣A-Za-z0-9]){re.escape(name)}(?=$|\W|[은는이가])", title)
+                   for name in (brand, operator)):
+            continue
+        if re.search(r"분사|독립\s*법인|운영사\s*변경", clause):
+            continue
+        found[(brand, operator)] = clause.strip()
+    if len(found) != 1:
+        return {}
+    (brand, operator), clause = next(iter(found.items()))
+    return {"brand": brand, "operator": operator, "evidence_clause": clause}
+
+
+def acquisition_participation_evidence(title: str, snippet: str = "") -> dict[str, object]:
+    """Identify a named investor's minority contribution to another buyer's deal.
+
+    'Joint acquisition' alone proves neither control nor a contribution. Require
+    the headline actor's own stake and a current contributor/lead-buyer clause.
+    """
+    headline_actor = re.match(rf"^\s*(?:\[[^\]]+\]\s*)*(?P<actor>{COMPANY_CORE})\s*[,，]", title)
+    if not headline_actor or not re.search(r"인수", title):
+        return {}
+    investor = clean_company_candidate(headline_actor["actor"])
+    aliases = {investor}
+    for match in re.finditer(rf"(?P<full>{COMPANY_CORE})\((?P<short>[A-Za-z][A-Za-z0-9&.-]{{1,15}})\)", snippet):
+        if investor.casefold() in {match["full"].casefold(), match["short"].casefold()}:
+            aliases.update((match["full"], match["short"]))
+    if not investor:
+        return {}
+    actor_pattern = "(?:" + "|".join(re.escape(value) for value in sorted(aliases)) + ")"
+    target_pattern = rf"(?P<target>{COMPANY_CORE})(?:\([A-Za-z][A-Za-z .-]{{1,45}}\))?"
+    matches = []
+    for clause in re.split(r"(?<=[다요])\.|[!?…⋯|]|\.{3}", snippet):
+        if re.search(r"지난해|작년|과거|당시|직전|앞서|20\d{2}년", clause):
+            continue
+        stake = re.search(
+            actor_pattern + r"(?:은|는|의)\s+" + target_pattern
+            + r"\s+지분(?:율)?(?:은|는|이|가)?\s*(?:약\s*)?(?P<stake>\d+(?:\.\d+)?)\s*%", clause, flags=re.I,
+        )
+        if stake:
+            target = clean_company_candidate(stake["target"])
+            if target:
+                matches.append((target, float(stake["stake"]), clause.strip()))
+    if len({(target, stake) for target, stake, _ in matches}) != 1:
+        return {}
+    target, stake, stake_clause = matches[0]
+    if not 0 < stake < 50:
+        return {}
+    lead = re.search(
+        rf"(?P<buyer>{COMPANY_CORE}?)(?:이|가)\s*(?:주도|추진)하는\s+"
+        rf"(?:[^.!?…⋯|]{{0,35}}?\s+)?{re.escape(target)}(?:\([^()]{{1,45}}\))?\s+"
+        r"지분\s*(?:전량\s*)?인수\s*거래에\s*(?:공동\s*투자자로\s*)?참여", snippet,
+    )
+    if not lead:
+        return {}
+    buyer = clean_company_candidate(lead["buyer"])
+    if not buyer or buyer.casefold() in {value.casefold() for value in aliases}:
+        return {}
+    if re.search(actor_pattern + r"(?:은|는|이|가)\s+[^.!?…⋯|]{0,50}(?:공동\s*지배|경영권\s*확보)", snippet, flags=re.I):
+        return {}
+    return {"investor": investor, "target": target, "lead_buyer": buyer,
+            "stake_percent": stake, "non_control_evidence": True,
+            "evidence_clause": lead.group(0), "stake_clause": stake_clause}
+
+
 def explicit_funding_recipient(title: str, snippet: str = "") -> str:
     """Bind a raise to its recipient, including previously unknown companies.
 
     Investor names and technology descriptors cannot substitute for an omitted
     recipient. Snippet recovery requires a local, current fundraising clause.
     """
+    operator = funding_operator_evidence(title, snippet)
+    if operator:
+        return operator["operator"]
     # A quoted statement belongs to its speaker, not to the investor inside
     # the quote: A "B 투자 유치 예정". Bind both names within this clause;
     # do not choose the only familiar investor from extracted metadata.
@@ -1357,7 +1469,7 @@ def explicit_funding_recipient(title: str, snippet: str = "") -> str:
 
 
 def headline_has_generic_acquisition_target(title: str) -> bool:
-    return bool(re.search(r"(?:[가-힣]+업체|[가-힣]+판매사|딜러)\s+인수", title))
+    return bool(re.search(r"(?:[가-힣]+업체|[가-힣]+판매사|딜러|(?:英|美|日|英國|영국\s*|미국\s*)?보험사)\s+(?:공동\s*)?인수", title))
 
 
 def evidence_transaction_target(title: str, snippet: str = "") -> str:
@@ -1562,6 +1674,12 @@ def _headline_process_target(clause: str) -> str:
     )
     if multiword:
         return clean_company_candidate(multiword["name"])
+    issuer_contract = re.match(
+        rf"^(?P<target>{COMPANY_CORE})\s*[,，]\s*[^.!?…⋯]{{2,65}}"
+        r"(?:와|과)\s+(?:조건부\s*)?신주\s*인수\s*계약\s*체결", clause,
+    )
+    if issuer_contract:
+        return clean_company_candidate(issuer_contract["target"])
     milestone = r"(?:우선협상(?:대상자?|자)?|우협(?:대상자)?|예비입찰|본입찰)"
     patterns = (
         # Relative dates and discourse words describe the process. They do
@@ -1635,6 +1753,40 @@ def headline_primary_transaction_clause(title: str) -> str:
     if left and right and left != right:
         return first.strip()
     return title
+
+
+def primary_transaction_evidence_snippet(title: str, snippet: str) -> str:
+    """Keep named secondary headline events out of the first deal's facts."""
+    primary = headline_primary_transaction_clause(title)
+    if primary == title:
+        return snippet
+    secondary_clause = title[len(primary):].lstrip(" …⋯.")
+    secondary = _headline_process_target(secondary_clause)
+    if not secondary:
+        return snippet
+    # Strip an additive particle only when the body confirms the bare name.
+    if secondary.endswith("도") and re.search(re.escape(secondary[:-1]) + r"(?:은|는|이|가)\s", snippet):
+        secondary = secondary[:-1]
+    clauses = re.split(r"(?<=[다요])\.|[!?…⋯|]|\.{3}", snippet)
+    return ". ".join(clause.strip() for clause in clauses if clause.strip() and not re.search(
+        rf"(?<![가-힣A-Za-z0-9]){re.escape(secondary)}(?=$|\W|[은는이가도의를])", clause,
+    ))
+
+
+def issuer_led_consortium_evidence(title: str, snippet: str = "") -> dict[str, object]:
+    """Require the entire named buyer roster in an issuer-led contract."""
+    match = re.match(
+        rf"^\s*(?P<target>{COMPANY_CORE})\s*[,，]\s*"
+        rf"(?P<buyers>{COMPANY_CORE}(?:\s*[·ㆍ]\s*{COMPANY_CORE})+)\s*"
+        r"컨소(?:시엄)?(?:와|과|\s+품에)(?=\s|…|⋯|\.{2,}|$)", title,
+    )
+    if not match or not re.search(r"(?:신주\s*)?인수\s*계약\s*체결", title):
+        return {}
+    target = headline_primary_transaction_target(title, snippet) or clean_company_candidate(match["target"])
+    buyers = [clean_company_candidate(value) for value in re.split(r"\s*[·ㆍ]\s*", match["buyers"])]
+    if not target or len(set(buyers)) < 2 or not all(buyers) or target in buyers:
+        return {}
+    return {"target": target, "buyers": sorted(set(buyers)), "evidence_clause": match.group(0)}
 
 
 @lru_cache(maxsize=8192)
@@ -1713,6 +1865,15 @@ def headline_primary_transaction_target(title: str, snippet: str = "") -> str:
             ):
                 target = candidate
     if target:
+        # A newsroom abbreviation is recoverable only from the same current
+        # target clause. Do not register short words such as '중앙' globally.
+        if len(target) >= 2 and re.match(rf"^{re.escape(target)}\s*[,，]", first):
+            expanded = re.search(
+                rf"(?<![가-힣A-Za-z0-9])(?P<full>{re.escape(target)}[가-힣A-Za-z0-9]{{2,20}})\s+"
+                r"(?:인수합병|경영권\s*(?:인수|매각)|인수|매각)", snippet,
+            )
+            if expanded and (name := clean_company_candidate(expanded["full"])):
+                return name
         for particle in ("까지", "마저", "도"):
             base = target.removesuffix(particle)
             if base != target and len(base) >= 2 and re.search(
@@ -2381,7 +2542,21 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
     title = headline_primary_transaction_clause(
         LEADING_BRACKET_RE.sub("", clean_html_text(item.title))
     )
-    snippet = clean_html_text(item.raw_snippet)
+    snippet = clean_html_text(primary_transaction_evidence_snippet(item.title, item.raw_snippet))
+    participation = acquisition_participation_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
+    if participation:
+        companies = [str(participation["investor"]), str(participation["target"]), str(participation["lead_buyer"])]
+        return {"companies": companies,
+                "provenance": {name: ["explicit_acquisition_participation"] for name in companies},
+                "candidates_by_source": {"title": [name for name in companies if name in title],
+                    "structured": [], "snippet": [name for name in companies if name not in title]}}
+    operator = funding_operator_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
+    if operator:
+        companies = list(dict.fromkeys([operator["operator"], *explicit_funding_investors(title, snippet)]))
+        return {"companies": companies,
+                "provenance": {name: ["explicit_funding_operator"] for name in companies},
+                "candidates_by_source": {"title": [name for name in companies if name in title],
+                    "structured": [], "snippet": [name for name in companies if name not in title]}}
     described_recipient = re.match(
         rf"^\s*[\"'‘“][^\"'’”]{{1,80}}[\"'’”]\s+(?P<name>{COMPANY_CORE})\s*[,，]", title,
     )
@@ -2781,6 +2956,16 @@ def attach_companies(item: NewsItem) -> None:
         _remove_dart_schema_parties(item)
         _bind_dart_merger_issuer_spelling(item)
     primary_title = headline_primary_transaction_clause(item.title)
+    participation = acquisition_participation_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
+    operator = funding_operator_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
+    if participation:
+        item.metadata["acquisition_participation_evidence"] = participation
+        item.metadata["transaction_party_roles"] = {"investor": [participation["investor"]], "target": [participation["target"]]}
+        item.metadata["transaction_parties"] = [participation["investor"], participation["target"]]
+    if operator:
+        item.metadata["funding_operator_evidence"] = operator
+    if primary_title != item.title:
+        item.metadata["event_evidence_snippet"] = primary_transaction_evidence_snippet(item.title, item.raw_snippet)
     statistics = ownership_statistics_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
     portfolio_response = portfolio_finance_rebuttal_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
     joint = joint_acquisition_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
@@ -3199,6 +3384,7 @@ def _named_business_transaction_pair(title: str) -> tuple[str, str, str] | None:
 
     merger = re.match(
         rf"[\"'‘’“”]*(?P<target>{COMPANY_CORE})\s*[\"'’”]?\s*"
+        r"(?:무증자\s+)?"
         r"(?P<action>흡수합병|합병)",
         remainder,
         flags=re.IGNORECASE,
@@ -4238,6 +4424,9 @@ def clean_company_candidate(raw: str) -> str:
     if "⋯" in value:
         value = value.rsplit("⋯", 1)[-1]
     value = value.replace("주식회사 ", "").replace("㈜", "").replace("(주)", "").strip()
+    acronym_particle = re.fullmatch(r"(?P<name>[A-Za-z][A-Za-z0-9&.+-]{1,14})(?:은|는|을|를|의|와|과)", value)
+    if acronym_particle:
+        value = acronym_particle["name"]
     # Process modifiers and inflected predicates are grammatical evidence,
     # never transaction parties merely because they precede an action verb.
     if re.fullmatch(

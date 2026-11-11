@@ -9,6 +9,7 @@ from newsclipper.company_extractor import (
     is_plausible_transaction_entity,
     personal_stake_transaction_parties,
     resource_asset_transaction,
+    acquisition_participation_evidence,
 )
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
@@ -17,11 +18,13 @@ from typing import Any, Iterable
 from urllib.parse import parse_qs, urlsplit
 
 from newsclipper.amounts import (
+    iter_foreign_currency_amounts,
     iter_korean_won_amounts,
     korean_won_amounts_compatible,
     parse_funding_amount_fact,
     parse_korean_won_amount,
 )
+from newsclipper.transaction_claims import amount_role_claims
 from newsclipper.geography_evidence import validated_geography_parties
 from newsclipper.dart_details import is_dart_schema_label_value
 from newsclipper.event_history import (
@@ -589,6 +592,16 @@ def _cluster_reason_codes(
             evidence["party_field_review"] = {"rejected_values": invalid_parties,
                                                "provenance": "news_extraction",
                                                "validated_headline_parties": evidence["headline_bound_withdrawal_parties"]}
+        elif _corroborated_named_transaction(cluster):
+            # A generic word extracted from background prose is a field error,
+            # not a veto over independently corroborated buyer/target evidence.
+            # Filing schema/target failures above remain hard failures.
+            evidence["party_field_review"] = {
+                "rejected_values": invalid_parties,
+                "provenance": "corroborated_news_transaction",
+            }
+            for item in cluster.items:
+                item.item.metadata["_publication_rejected_parties"] = invalid_parties
         elif not evidence.get("validated_parties") or any(
             _normalize_token(value) in {_normalize_token(term) for term in _GENERIC_PARTIES}
             for value in invalid_parties
@@ -1739,6 +1752,27 @@ def _explicit_buyer_target_action(cluster: IssueCluster) -> bool:
     return False
 
 
+def _corroborated_named_transaction(cluster: IssueCluster) -> bool:
+    targets: dict[str, set[str]] = {}
+    event_id = history_event_id(cluster)
+    identity_target = event_id.removeprefix("event:ownership-transfer:") if event_id.startswith("event:ownership-transfer:") else ""
+    for item in cluster.items:
+        if item.item.origin == "dart" or not _TRANSACTION_ACTION_RE.search(item.item.title):
+            continue
+        target = _normalize_party(evidence_transaction_target(item.item.title, item.item.raw_snippet))
+        keys = {key for key in explicit_transaction_company_keys(item)
+                if not _is_invalid_party(key)
+                and is_plausible_transaction_entity(key, title=item.item.title, snippet=item.item.raw_snippet)}
+        if not target and identity_target in keys and re.search(
+            re.escape(identity_target) + r".{0,30}(?:인수|매각|취득|양수)", _normalize_token(item.item.title),
+        ):
+            target = identity_target
+        if not target or _is_invalid_party(target) or target not in keys or len(keys) < 2:
+            continue
+        targets.setdefault(target, set()).add(urlsplit(item.item.url).netloc.removeprefix("www."))
+    return any(len(domains) >= 2 for domains in targets.values())
+
+
 def _has_conflicting_price_facts(
     price_facts: list[str],
     *,
@@ -1775,6 +1809,9 @@ def _transaction_amount_role_review(
     composite_review = _composite_equity_amount_role_review(cluster, price_facts)
     if composite_review is not None:
         return composite_review
+    syndicated_review = _syndicated_acquisition_amount_review(cluster, price_facts)
+    if syndicated_review is not None:
+        return syndicated_review
 
     claims: list[dict[str, Any]] = []
     totals: set[object] = set()
@@ -1868,6 +1905,105 @@ def _transaction_amount_role_review(
         "distinct_transaction_total_count": len(totals),
         "selected_amount_free_url": primary.item.url if suppress else "",
     }
+
+
+def _syndicated_acquisition_amount_review(cluster: IssueCluster, price_facts: list[str]) -> dict[str, Any] | None:
+    """Omit amounts when a proved syndicate deal mixes totals and contributions.
+
+    No FX conversion or numeric price selection occurs. Conflicting totals and
+    unexplained values remain held; a fresh, already-published process headline
+    is required. Coarse contribution headlines are not asserted as exact prices.
+    """
+    if not _corroborated_named_transaction(cluster):
+        return None
+    event_id = history_event_id(cluster)
+    target = event_id.removeprefix("event:ownership-transfer:") if event_id.startswith("event:ownership-transfer:") else ""
+    if not target:
+        return None
+    source_items, actors = [], set()
+    for item in cluster.items:
+        participation = acquisition_participation_evidence(item.item.title, item.item.raw_snippet)
+        if participation and _normalize_party(str(participation["target"])) == target:
+            source_items.append(item)
+            actors.update(_normalize_token(str(participation[k])) for k in ("investor", "lead_buyer"))
+        elif target in explicit_transaction_company_keys(item) and re.search(
+            re.escape(target) + r".{0,30}(?:인수|매각|취득|양수)", _normalize_token(item.item.title),
+        ):
+            source_items.append(item)
+            lead = re.match(r"^\s*(?:\[[^]]+\]\s*)*([가-힣A-Za-z0-9&]+)\s*[,，]", item.item.title)
+            if lead and not _is_invalid_party(lead[1]):
+                actors.add(_normalize_token(lead[1]))
+    claims = [claim for item in source_items for text in (item.item.title, item.item.raw_snippet)
+              for claim in amount_role_claims(text, source_url=item.item.url)
+              if claim["role"] != "contribution" or any(actor in _normalize_token(claim["evidence"]) for actor in actors)]
+    if not any(re.search(r"공동\s*투자|공동으로|공동\s*인수", item.item.raw_snippet)
+               for item in cluster.items):
+        return None
+    parsed = {}
+    for fact in price_facts:
+        raw = fact.removeprefix("price:")
+        won = parse_korean_won_amount(raw)
+        foreign = list(iter_foreign_currency_amounts(raw))
+        if won is not None:
+            parsed[fact] = ("krw", won * 100_000_000)
+        elif len(foreign) == 1:
+            parsed[fact] = (foreign[0].currency, foreign[0].value)
+        else:
+            return None
+    explanations = {}
+    for fact, (currency, value) in parsed.items():
+        rows = [c for c in claims if c["currency"] == currency and Decimal(c["value"]) == value
+                and c["role"] in {"transaction_total", "contribution"}]
+        if not rows:
+            return None
+        explanations[fact] = rows
+    totals = {fact for fact, rows in explanations.items() if any(c["role"] == "transaction_total" for c in rows)}
+    components = set(explanations) - totals
+    if not totals or not components or _has_conflicting_price_facts(sorted(totals), clusters=[cluster]):
+        return None
+    # Different precise claims about the buyer's contribution are not rounded
+    # headlines. Accept only one KRW family, respecting each written precision.
+    won_components = [(fact, parsed[fact][1] / 100_000_000) for fact in components if parsed[fact][0] == "krw"]
+    if len(won_components) > 1:
+        def precision(fact):
+            match = re.fullmatch(r"price:(\d+)(?:\.(\d+))?조원", fact)
+            return Decimal(10000) / (10 ** len(match.group(2) or "")) if match else Decimal(1)
+        exact_fact, exact = min(won_components, key=lambda row: precision(row[0]))
+        for fact, value in won_components:
+            unit = precision(fact)
+            if not (value - unit / 2 <= exact < value + unit):
+                return None
+    event_id = history_event_id(cluster)
+    target = _normalize_party(evidence_transaction_target(cluster.representative.item.title,
+                                                         cluster.representative.item.raw_snippet))
+    if not target and event_id.startswith("event:ownership-transfer:"):
+        target = event_id.removeprefix("event:ownership-transfer:")
+    latest = max((item.item.published_at for item in cluster.items if item.item.published_at), default=None)
+    candidates = []
+    for item in cluster.items:
+        title = item.item.title
+        if (item.item.origin == "dart" or not target
+                or not (target in explicit_transaction_company_keys(item) and re.search(
+                    re.escape(target) + r".{0,30}(?:인수|매각|취득|양수)", _normalize_token(title)))
+                or list(iter_korean_won_amounts(title)) or list(iter_foreign_currency_amounts(title))
+                or not re.search(r"계약|절차|종결|완료|추진|협상", title)
+                or is_truncated_title(title)):
+            continue
+        if latest and (not item.item.published_at or latest - item.item.published_at > timedelta(days=2)):
+            continue
+        clock = _dual_clock_evidence(item.item.url, item.item.published_at)
+        if clock and int(clock["gap_days"]) > _STALE_REPUBLICATION_LIMIT_DAYS:
+            continue
+        candidates.append(item)
+    if not candidates:
+        return None
+    primary = max(candidates, key=_representative_key)
+    return {"suppress_amount": True, "safe_to_publish_without_amount": True,
+            "review_kind": "syndicated_transaction_total_and_contributions",
+            "price_facts": price_facts, "claims": [c for rows in explanations.values() for c in rows],
+            "selected_amount_free_url": primary.item.url,
+            "representative_amount_free": True, "representative_process_evidence": True,
+            "distinct_transaction_total_count": len(totals)}
 
 
 
@@ -2435,6 +2571,8 @@ def _price_facts_are_compatible(
     *,
     clusters: list[IssueCluster],
 ) -> bool:
+    if _verified_unit_price_and_total(left, right, clusters):
+        return True
     if price_facts_are_currency_equivalent(left, right):
         return True
     left_won = parse_korean_won_amount(left.removeprefix("price:"))
@@ -2454,6 +2592,42 @@ def _price_facts_are_compatible(
         and max(left_won, right_won) / min(left_won, right_won) <= 1.15
         and _has_explicit_foreign_currency_price_context(clusters)
     )
+
+
+def _verified_unit_price_and_total(left: str, right: str, clusters: list[IssueCluster]) -> bool:
+    """A documented per-ADS tender price and filing total have different units.
+
+    They are compatible assertions, never equivalent prices. Two per-unit
+    claims or competing totals still use the ordinary conflict checks.
+    """
+    for unit_fact, total_fact in ((left, right), (right, left)):
+        units = list(iter_foreign_currency_amounts(unit_fact.removeprefix("price:")))
+        total = parse_korean_won_amount(total_fact.removeprefix("price:"))
+        if len(units) != 1 or total is None:
+            continue
+        unit = units[0]
+        for cluster in clusters:
+            unit_evidence = any(
+                c["role"] == "price_per_share" and c["currency"] == unit.currency
+                and Decimal(c["value"]) == unit.value
+                for item in cluster.items if item.item.origin != "dart"
+                for text in (item.item.title, item.item.raw_snippet)
+                for c in amount_role_claims(text)
+            )
+            if not unit_evidence:
+                continue
+            for item in cluster.items:
+                meta = item.item.metadata
+                fields = meta.get("transaction_material_fields") or {}
+                if (item.item.origin != "dart" or meta.get("dart_detail_status") != "ok"
+                        or not isinstance(fields, dict) or not fields.get("target")
+                        or _is_invalid_party(str(fields["target"]))
+                        and _normalize_token(str(fields["target"])) not in _authoritative_dart_legal_names(cluster)):
+                    continue
+                raw = str(fields.get("transaction_amount") or "").replace(",", "")
+                if re.fullmatch(r"\d+(?:\.\d+)?", raw) and abs(Decimal(raw) / 100_000_000 - total) <= Decimal("0.5"):
+                    return True
+    return False
 
 
 def _has_explicit_foreign_currency_price_context(

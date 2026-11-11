@@ -77,6 +77,8 @@ from newsclipper.taxonomy import (
     is_self_tender_shareholder_disposal,
     transaction_claim_context,
     is_funding_support_content,
+    is_incidental_governance_content,
+    is_funded_largest_holder_change,
     is_transaction_comment_or_demand,
     is_future_transaction_completion,
     has_current_contract_assertion,
@@ -1067,6 +1069,7 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     if item.origin != "dart" and (
         is_retrospective_business_profile(title)
         or is_public_investment_promotion(title, item.raw_snippet)
+        or is_incidental_governance_content(title, item.raw_snippet)
     ):
         return False
     if classified.event_type == EVENT_GOVERNANCE and (is_personal_liquidity_share_sale(title, item.raw_snippet) or is_self_tender_shareholder_disposal(title, item.raw_snippet)):
@@ -1408,6 +1411,8 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
         or is_transaction_action_negated_or_contrasted(title)
     ):
         return DEFAULT_STAGE, []
+    if is_funded_largest_holder_change(title, snippet):
+        return GOVERNANCE_STAGE, ["신주 납입·최대주주 변경"]
     if is_specific_startup_funding_event(title, snippet):
         return STARTUP_VC_STAGE, ["투자 유치"]
     if is_acquisition_investment_participation(title, snippet):

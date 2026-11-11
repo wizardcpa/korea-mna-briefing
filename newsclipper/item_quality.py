@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from newsclipper import regex as re
 from datetime import datetime, timezone
+from urllib.parse import urlsplit
 
 from newsclipper.models import ClassifiedItem
 
@@ -223,10 +224,35 @@ def representative_sort_key(item: ClassifiedItem) -> tuple[bool, int, int, datet
     return item.item.origin != "dart", representative_quality(item), item.score, published
 
 
+def is_photo_caption(item: ClassifiedItem) -> bool:
+    """Use explicit media provenance, never a generic mention of a photograph.
+
+    Yonhap's PYH namespace is a photo wire even when its caption repeats the
+    news headline. A normal article containing an image credit is still news.
+    This affects presentation preference only; a sole informative caption is
+    retained as evidence rather than discarded from the event.
+    """
+    if item.item.origin == "dart":
+        return False
+    parsed = urlsplit(item.item.url)
+    host = (parsed.hostname or "").lower()
+    if (host == "yna.co.kr" or host.endswith(".yna.co.kr")) and re.search(
+        r"/view/PYH\d+", parsed.path, re.IGNORECASE,
+    ):
+        return True
+    if str(item.item.metadata.get("content_type") or "").lower() in {
+        "photo", "photo_caption", "photo-caption", "photograph",
+    }:
+        return True
+    return bool(re.match(r"\s*[\[(](?:포토|사진|포토뉴스|사진뉴스)[\])]", item.item.title))
+
+
 def representative_quality(item: ClassifiedItem) -> int:
     title = item.item.title.lower()
     text = f"{item.item.title} {item.item.raw_snippet}".lower()
     score = 0
+    if is_photo_caption(item):
+        score -= 160
 
     if any(term.lower() in title for term in DEAL_EVENT_TERMS):
         score += 40
