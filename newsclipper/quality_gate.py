@@ -41,6 +41,7 @@ from newsclipper.issues import (
     funding_amount_review,
     funding_headline_rounds,
     funding_headline_tranches,
+    entity_name_variants,
     issue_debug,
     verified_typed_event_key,
 )
@@ -1933,9 +1934,21 @@ def _syndicated_acquisition_amount_review(cluster: IssueCluster, price_facts: li
             lead = re.match(r"^\s*(?:\[[^]]+\]\s*)*([가-힣A-Za-z0-9&]+)\s*[,，]", item.item.title)
             if lead and not _is_invalid_party(lead[1]):
                 actors.add(_normalize_token(lead[1]))
+    actors = {variant for actor in actors for variant in entity_name_variants(actor)} | actors
+    def current_contribution(claim):
+        clause = claim["clause"]
+        dense = _normalize_token(clause)
+        # The investor must be the subject, not a rival mentioned as an object.
+        # The same clause must link its capital to the current corporate target.
+        if not any(re.match(re.escape(actor) + r"(?:은|는|이|가|의|[,，]|\s)", clause, re.I)
+                   for actor in actors):
+            return False
+        return bool(target in dense and re.search(r"인수|취득|지분", clause)
+                    and not re.search(r"(?:서버|설비|시설|공장|데이터센터).{0,20}(?:투자|투입|건설|증설)|"
+                                      r"(?:투자|투입).{0,20}(?:서버|설비|시설|공장|데이터센터)|경쟁자|제치기", clause))
     claims = [claim for item in source_items for text in (item.item.title, item.item.raw_snippet)
               for claim in amount_role_claims(text, source_url=item.item.url)
-              if claim["role"] != "contribution" or any(actor in _normalize_token(claim["evidence"]) for actor in actors)]
+              if claim["role"] != "contribution" or current_contribution(claim)]
     if not any(re.search(r"공동\s*투자|공동으로|공동\s*인수", item.item.raw_snippet)
                for item in cluster.items):
         return None
@@ -2607,22 +2620,36 @@ def _verified_unit_price_and_total(left: str, right: str, clusters: list[IssueCl
             continue
         unit = units[0]
         for cluster in clusters:
-            unit_evidence = any(
+            unit_items = [item for item in cluster.items if item.item.origin != "dart" and any(
                 c["role"] == "price_per_share" and c["currency"] == unit.currency
                 and Decimal(c["value"]) == unit.value
-                for item in cluster.items if item.item.origin != "dart"
-                for text in (item.item.title, item.item.raw_snippet)
-                for c in amount_role_claims(text)
-            )
-            if not unit_evidence:
+                for text in (item.item.title, item.item.raw_snippet) for c in amount_role_claims(text))]
+            if not unit_items:
                 continue
             for item in cluster.items:
                 meta = item.item.metadata
                 fields = meta.get("transaction_material_fields") or {}
                 if (item.item.origin != "dart" or meta.get("dart_detail_status") != "ok"
                         or not isinstance(fields, dict) or not fields.get("target")
-                        or _is_invalid_party(str(fields["target"]))
-                        and _normalize_token(str(fields["target"])) not in _authoritative_dart_legal_names(cluster)):
+                        or (_is_invalid_party(str(fields["target"]))
+                            and _normalize_token(str(fields["target"])) not in _authoritative_dart_legal_names(cluster))):
+                    continue
+                issuer = canonical_company_name(item.item.title.split(" - ", 1)[0])
+                target = canonical_company_name(re.sub(r"\([^()]*\)", "", str(fields["target"])))
+                def named_ads_target(news):
+                    for clause in re.split(r"[|\n]|(?<!\d)[.!?](?!\d)", news.item.raw_snippet):
+                        if re.search(r"지난해|작년|과거|당시|별개|별도\s*거래", clause):
+                            continue
+                        if re.search(re.escape(target) + r"(?:\([^()]*\))?(?:의)?\s*(?:미국예탁증서\s*\(ADS\)|ADS)"
+                                     r".{0,55}(?:전량|매수|취득|인수)", clause, re.I):
+                            return True
+                    return False
+                if not any(issuer and target and issuer != target
+                           and (target in explicit_transaction_company_keys(news) or re.search(
+                               r"[,，]\s*['‘\"“]?" + re.escape(target) + r"['’\"”]?\s+(?:ADS당|주당|1\s*주당)", news.item.title, re.I)
+                                or named_ads_target(news))
+                           and re.match(r"^\s*(?:\[[^]]*\]\s*)*" + re.escape(issuer) + r"\s*(?:은|는|이|가|[,，])", news.item.title, re.I)
+                           for news in unit_items):
                     continue
                 raw = str(fields.get("transaction_amount") or "").replace(",", "")
                 if re.fullmatch(r"\d+(?:\.\d+)?", raw) and abs(Decimal(raw) / 100_000_000 - total) <= Decimal("0.5"):

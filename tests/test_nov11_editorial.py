@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 import copy
+import hashlib
+import html
 import json
+import re
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -9,11 +12,13 @@ from pathlib import Path
 
 from newsclipper.classifier import classify_item
 from newsclipper.config import load_queries
+from newsclipper.delivery_receipt import rendered_telegram_card_count, write_telegram_delivery_receipt
 from newsclipper.event_history import evaluate_event_history, history_event_id, material_event_facts, record_sent_events, load_event_ledger
 from newsclipper.issues import IssueCluster
 from newsclipper.item_quality import is_photo_caption
 from newsclipper.models import Briefing, NewsItem
 from newsclipper.preflight import coalesce_history_event_clusters
+from newsclipper.senders.telegram import prepare_telegram_messages
 from newsclipper.renderers import (
     FilingPresentationBundle, AcquisitionPresentationBundle, _presentation_groups,
     _filing_presentation_groups, _cluster_primary_item,
@@ -197,6 +202,39 @@ class November11EditorialTest(unittest.TestCase):
         parent = next(cluster for cluster in clusters if cluster.representative.event_type == "mna")
         parent.representative.item.title = "미래보험, 캐노피우스 경영권 인수 계약"
         self.assertEqual(len(_presentation_groups(clusters)), 2)
+
+    def test_bundle_json_links_and_receipt_counts_match_actual_rendered_payload(self):
+        briefing = briefing_for(self.mergers() + self.participation())
+        text = render_telegram(briefing)
+        payload = json.loads(render_json(briefing))
+        self.assertEqual(payload['delivery_card_count'], 2)
+        self.assertEqual(rendered_telegram_card_count(text), 2)
+        self.assertEqual(payload['delivery_event_count'], 5)
+        for card in payload['delivery_cards']:
+            self.assertIn(html.escape(card['title'], quote=False), text)
+            for detail in card['display_metadata']:
+                self.assertIn(html.escape(detail, quote=False), text)
+            for contribution in card.get('participation', []):
+                self.assertIn(html.escape(contribution['label'], quote=False), text)
+        shown_urls = {html.unescape(url) for url in re.findall(r'<a href="([^"]+)">', text)}
+        audited_urls = {link['url'] for card in payload['delivery_cards'] for link in card['source_links']}
+        self.assertTrue(shown_urls.issubset(audited_urls))
+        messages = prepare_telegram_messages(text)
+        with tempfile.TemporaryDirectory() as directory:
+            receipt = write_telegram_delivery_receipt(
+                Path(directory) / 'receipt.json', source_text=text, sent_messages=messages,
+                responses=[{'ok': True} for _message in messages], briefing_date='2026-11-11',
+                generated_at=AS_OF, event_ids=briefing.display_event_ids,
+                delivered_event_facts=briefing.delivered_event_facts,
+            )
+        self.assertEqual(receipt['briefing']['card_count'], 2)
+        self.assertEqual(receipt['briefing']['event_count'], 5)
+        self.assertEqual(receipt['briefing']['event_ids'], briefing.display_event_ids)
+        self.assertEqual(receipt['briefing']['delivered_event_facts'], briefing.delivered_event_facts)
+        self.assertEqual(receipt['source_message']['sha256'], hashlib.sha256(text.encode()).hexdigest())
+        self.assertEqual([row['text'] for row in receipt['delivery']['messages']], messages)
+        self.assertEqual([row['sha256'] for row in receipt['delivery']['messages']],
+                         [hashlib.sha256(message.encode()).hexdigest() for message in messages])
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
-from newsclipper.delivery_receipt import write_telegram_delivery_receipt
+from newsclipper.delivery_receipt import rendered_telegram_card_count, write_telegram_delivery_receipt
 from newsclipper.senders.telegram import (
     prepare_telegram_messages,
     visible_utf16_length,
@@ -15,6 +15,53 @@ from newsclipper.senders.telegram import (
 
 
 class DeliveryReceiptTest(unittest.TestCase):
+    def test_rendered_card_count_ignores_support_links_and_handles_empty_or_legacy(self):
+        text = ('M&amp;A 브리핑\n\n<b>[주요 공시]</b>\n'
+                '1. <b>모회사, 계열 3사 합병 결정</b>\n'
+                '<a href="https://example.test/parent">원문 열기 ↗</a>\n'
+                '- 관련 공시 3건 | <a href="https://example.test/a">공시 A</a> · '
+                '<a href="https://example.test/b">공시 B</a>\n\n'
+                '<b>[한국 연계 M&amp;A]</b>\n1. <b>인수 계약</b>\n'
+                '- 공동투자: <a href="https://example.test/c">소수지분 투자 참여</a>')
+        self.assertEqual(rendered_telegram_card_count(text), 2)
+        self.assertEqual(rendered_telegram_card_count('1. <a href="https://example.test">이전 형식 제목</a>'), 1)
+        self.assertEqual(rendered_telegram_card_count('<b>오늘 신규·중요 업데이트 없음</b>'), 0)
+        self.assertIsNone(rendered_telegram_card_count('legacy briefing without numbered HTML cards'))
+
+    def test_bundle_counts_visual_card_once_and_preserves_all_event_facts(self):
+        source = 'M&amp;A 브리핑\n\n<b>[주요 공시]</b>\n1. <b>계열 3사 합병 결정</b>'
+        event_ids = ['event:leg-a', 'event:leg-b', 'event:leg-c']
+        facts = {event_id: ['filing:merger-decision'] for event_id in event_ids}
+        with tempfile.TemporaryDirectory() as directory:
+            receipt = write_telegram_delivery_receipt(
+                Path(directory) / 'receipt.json', source_text=source,
+                sent_messages=prepare_telegram_messages(source), responses=[{'ok': True}],
+                briefing_date='2026-11-11', generated_at=datetime(2026, 11, 11, tzinfo=timezone.utc),
+                event_ids=event_ids, delivered_event_facts=facts,
+            )
+        self.assertEqual(receipt['briefing']['card_count'], 1)
+        self.assertEqual(receipt['briefing']['event_count'], 3)
+        self.assertEqual(receipt['briefing']['card_count_basis'], 'rendered_headlines')
+        self.assertEqual(receipt['briefing']['event_ids'], event_ids)
+        self.assertEqual(receipt['briefing']['delivered_event_facts'], facts)
+        self.assertEqual(receipt['source_message']['sha256'], hashlib.sha256(source.encode()).hexdigest())
+        self.assertEqual(receipt['delivery']['messages'][0]['sha256'], hashlib.sha256(source.encode()).hexdigest())
+
+    def test_legacy_count_fallback_and_explicit_empty_count_remain_distinct(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for source, ids, count, basis in (
+                ('legacy text', ['event:a', 'event:b'], 2, 'legacy_event_ids'),
+                ('<b>오늘 신규·중요 업데이트 없음</b>', [], 0, 'rendered_headlines'),
+            ):
+                receipt = write_telegram_delivery_receipt(
+                    Path(directory) / 'receipt.json', source_text=source, sent_messages=[source],
+                    responses=[{'ok': True}], briefing_date='2026-11-11',
+                    generated_at=datetime(2026, 11, 11, tzinfo=timezone.utc), event_ids=ids,
+                )
+                self.assertEqual(receipt['briefing']['card_count'], count)
+                self.assertEqual(receipt['briefing']['card_count_basis'], basis)
+                self.assertEqual(receipt['briefing']['event_count'], len(ids))
+
     def test_receipt_contains_exact_payloads_without_chat_secrets(self) -> None:
         source_text = "M&amp;A 브리핑\n\n<b>[국내 M&A]</b>\n1. 테스트"
         messages = prepare_telegram_messages(source_text)

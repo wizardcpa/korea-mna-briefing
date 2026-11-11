@@ -64,7 +64,10 @@ class November11AmountQualityTests(unittest.TestCase):
 
     def test_old_or_other_company_contribution_cannot_explain_current_price(self):
         for unrelated in ('지난해 별개 회사 새봄에 대한 출자액은 7억달러다.',
-                          '새봄은 7억달러를 출자했다.'):
+                          '새봄은 7억달러를 출자했다.',
+                          '삼성화재는 푸른보험에 7억달러를 투자한다.',
+                          '캐노피우스 입찰 경쟁자인 새봄은 삼성화재를 제치기 위해 7억달러를 투자한다.',
+                          '삼성화재는 캐노피우스 인수와 함께 서버설비에 7억달러를 투자한다.'):
             cluster = self.main_cluster()
             cluster.representative.item.raw_snippet += ' | ' + unrelated
             facts = sorted(f for f in material_event_facts(cluster) if f.startswith('price:'))
@@ -85,6 +88,12 @@ class November11AmountQualityTests(unittest.TestCase):
         self.assertTrue(_price_facts_are_compatible('price:16.25달러','price:3561억원',clusters=[cluster]))
         self.assertFalse(_price_facts_are_compatible('price:16.25달러','price:16.50달러',clusters=[cluster]))
         self.assertFalse(_price_facts_are_compatible('price:16.25달러','price:4000억원',clusters=[cluster]))
+        filing.item.title = '누리 - 타법인주식및출자증권취득결정'
+        self.assertFalse(_price_facts_are_compatible('price:16.25달러','price:3561억원',clusters=[cluster]))
+        filing.item.title = '한빛 - 타법인주식및출자증권취득결정'
+        filing.item.metadata['transaction_material_fields']['target'] = '푸른보험'
+        self.assertFalse(_price_facts_are_compatible('price:16.25달러','price:3561억원',clusters=[cluster]))
+        filing.item.metadata['transaction_material_fields']['target'] = '새봄'
         news.item.title = '한빛, 새봄 16.25달러에 인수'
         self.assertFalse(_price_facts_are_compatible('price:16.25달러','price:3561억원',clusters=[cluster]))
 
@@ -93,6 +102,17 @@ class November11AmountQualityTests(unittest.TestCase):
             self.assertTrue(is_dart_schema_label_value(label))
         for name in ('대상', '대상홀딩스', '에스텍'):
             self.assertFalse(is_dart_schema_label_value(name))
+
+    def test_actual_ads_price_and_filing_total_are_both_valid(self):
+        rows = json.loads((Path(__file__).parent / 'fixtures/nov11_amount_observations.json').read_text(encoding='utf-8'))['unit_price_items']
+        raw = [NewsItem(**{**row, 'published_at':datetime.fromisoformat(row['published_at'])}) for row in rows]
+        canonical, _ = _coalesce_recent_canonical_items(raw)
+        clusters = run_daily_preflight([classify_item(item,load_queries()) for item in canonical]).clusters
+        self.assertEqual(len(clusters),1)
+        gate = run_pre_send_quality_gate(clusters,selected_event_ids=[history_event_id(c) for c in clusters],
+                                        as_of=datetime.fromisoformat('2026-11-11T08:12:19+09:00'))
+        self.assertEqual([r.reason_codes for r in gate.review_entries],[])
+        self.assertEqual(len(gate.public_event_ids),1)
 
 
 if __name__ == '__main__':

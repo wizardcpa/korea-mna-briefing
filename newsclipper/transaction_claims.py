@@ -46,5 +46,5 @@ def amount_role_claims(text: str, *, source_url: str = "") -> list[dict[str, str
                 role = "transaction_total"
             claims.append({"currency": currency, "value": str(value), "raw": raw.strip(),
                            "role": role, "source_url": source_url,
-                           "evidence": clause[left:right].strip()})
+                           "evidence": clause[left:right].strip(), "clause": clause.strip()})
     return claims

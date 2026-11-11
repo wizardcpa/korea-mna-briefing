@@ -15,6 +15,25 @@ RECEIPT_SCHEMA = "korea-mna-briefing.telegram-delivery-receipt.v1"
 LATEST_SCHEMA = "korea-mna-briefing.telegram-delivery-latest.v1"
 
 
+def rendered_telegram_card_count(source_text: str) -> int | None:
+    """Count visible cards, not the legal events bundled inside each card.
+
+    Current cards use numbered bold headlines; earlier HTML cards linked the
+    numbered headline itself. Supporting links, section headings and repeated
+    section numbering never count as extra cards. Unknown legacy prose returns
+    None so callers can retain the historical event-count fallback explicitly.
+    """
+    count = len(re.findall(
+        r"(?m)^\s*\d+\.\s+(?:<b>[^\r\n]+</b>|<a\s+[^>]+>[^\r\n]+</a>)\s*$",
+        source_text,
+    ))
+    if count:
+        return count
+    if re.search(r"(?m)^\s*(?:<b>)?오늘 신규·중요 업데이트 없음(?:</b>)?\s*$", source_text):
+        return 0
+    return None
+
+
 def write_telegram_delivery_receipt(
     receipt_path: str | Path,
     *,
@@ -57,6 +76,7 @@ def write_telegram_delivery_receipt(
     for event_id in normalized_facts:
         if event_id not in normalized_event_ids:
             normalized_event_ids.append(event_id)
+    visual_card_count = rendered_telegram_card_count(source_text)
 
     message_rows = [
         _message_receipt_row(index, message, response_rows[index - 1])
@@ -109,7 +129,9 @@ def write_telegram_delivery_receipt(
             "visible_utf16_length": visible_utf16_length(source_text),
         },
         "briefing": {
-            "card_count": len(normalized_event_ids),
+            "card_count": visual_card_count if visual_card_count is not None else len(normalized_event_ids),
+            "card_count_basis": "rendered_headlines" if visual_card_count is not None else "legacy_event_ids",
+            "event_count": len(normalized_event_ids),
             "event_ids": normalized_event_ids,
             "delivered_event_facts": normalized_facts,
         },

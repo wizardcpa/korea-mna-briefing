@@ -1178,7 +1178,6 @@ def personal_stake_transaction_parties(title: str, snippet: str = "") -> tuple[s
 def qualified_acquisition_parties(title: str) -> tuple[str, str] | None:
     """Bind named parties across an explicit target-company descriptor."""
     cleaned_title = LEADING_BRACKET_RE.sub("", clean_html_text(title))
-    cleaned_title = re.sub(r"^\s*(?:美|英|日|中|獨|佛|加|豪|印)\s*", "", cleaned_title)
     match = re.match(
         rf"^(?P<buyer>{COMPANY_CORE})\s*[,，]\s*"
         r"(?:[가-힣A-Za-z]+\s+){1,3}(?:설립|창업한|세운)\s+"
@@ -1201,12 +1200,17 @@ def qualified_acquisition_parties(title: str) -> tuple[str, str] | None:
             cleaned_title, flags=re.IGNORECASE,
         )
     if not match:
+        # Country-prefixed listed-company tender headlines need this new
+        # grammar. Keep the earlier acquisition grammars unchanged: widening
+        # those paths bypasses an established deal alias for one spelling and
+        # splits it from the remaining reports of that same transaction.
+        listed_tender_title = re.sub(r"^\s*(?:美|英|日|中|獨|佛|加|豪|印)\s*", "", cleaned_title)
         match = re.match(
             rf"^(?P<buyer>{COMPANY_CORE})\s*[,，]\s*"
             r"(?:코스닥|코스피|유가증권시장)\s*(?:상장사|상장기업|상장법인)\s+"
             rf"[‘'\"“]?(?P<target>{COMPANY_CORE})[’'\"”]?\s+"
             r"(?:잔여\s*지분\s*)?공개\s*매수(?=$|\s|[.…⋯,，])",
-            cleaned_title, flags=re.IGNORECASE,
+            listed_tender_title, flags=re.IGNORECASE,
         )
     if not match:
         return None

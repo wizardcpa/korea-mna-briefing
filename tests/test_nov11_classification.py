@@ -10,7 +10,9 @@ from newsclipper.geography_evidence import enrich_unknown_geographies, validated
 from newsclipper.issues import cluster_items
 from newsclipper.models import NewsItem
 from newsclipper.pipeline import _coalesce_recent_canonical_items
-from newsclipper.preflight import run_daily_preflight, _reconcile_internal_merger_filings
+from newsclipper.preflight import run_daily_preflight, _reconcile_internal_merger_filings, _attach_current_tender_filings
+from newsclipper.quality_gate import run_pre_send_quality_gate
+from newsclipper.event_history import history_event_id
 from newsclipper.renderers import public_cluster_section
 from newsclipper.taxonomy import is_acquisition_investment_participation
 
@@ -183,6 +185,42 @@ class November11ClassificationTest(unittest.TestCase):
         self.assertFalse(any(p["name"] == "에스텍" and p["country"] == "KR" for p in parties))
         other = classify("한빛, 나스닥 상장사 새빛 공개매수 추진")
         self.assertNotEqual(other.geography, "korea_related")
+
+    def test_actual_tender_news_and_offer_forms_deliver_one_safe_card(self):
+        news = self.actual("678272")
+        enrich_unknown_geographies([news], as_of=NOW, allow_network=False)
+        news = classify_item(news.item, QUERIES)
+        rows = [news, self.actual("20261111000001"), self.actual("20261111000002")]
+        result = run_daily_preflight(rows)
+        self.assertEqual(len(result.clusters), 1)
+        cluster = result.clusters[0]
+        self.assertEqual(len(cluster.items), 3)
+        self.assertEqual(public_cluster_section(cluster), "한국 연계 M&A")
+        gate = run_pre_send_quality_gate(result.clusters, selected_event_ids=[history_event_id(cluster)], as_of=NOW)
+        self.assertEqual(gate.public_event_ids, [history_event_id(cluster)])
+        self.assertEqual(gate.review_entries, [])
+        self.assertFalse(any("buyer" in r.item.metadata["transaction_party_roles"] for r in rows[1:]))
+
+    def test_tender_filing_bridge_requires_one_current_counterparty_and_offer_form(self):
+        base_news, base_filing = self.actual("678272"), self.actual("20261111000001")
+        for mode in ("old-news", "different-buyer", "different-target", "different-form", "competing-bidder"):
+            news, filing = deepcopy(base_news), deepcopy(base_filing)
+            if mode == "old-news":
+                news.item.published_at = datetime.fromisoformat("2026-11-09T23:04:00+09:00")
+            elif mode == "different-buyer":
+                filing.item.metadata["transaction_party_roles"]["buyer"] = ["다른전기"]
+            elif mode == "different-target":
+                filing.item.metadata["transaction_party_roles"]["target"] = ["다른회사"]
+            elif mode == "different-form":
+                filing.item.title = "에스텍 - 타법인주식및출자증권취득결정"
+            clusters = [cluster_items([news])[0], cluster_items([filing])[0]]
+            if mode == "competing-bidder":
+                other = classify("日 다른전기, 코스닥 상장사 에스텍 공개매수 추진", suffix="competing-bidder")
+                clusters.append(cluster_items([other])[0])
+            attached, changes = _attach_current_tender_filings(clusters)
+            with self.subTest(mode=mode):
+                self.assertEqual(changes, [])
+                self.assertEqual(len(attached), len(clusters))
 
 
 if __name__ == "__main__":

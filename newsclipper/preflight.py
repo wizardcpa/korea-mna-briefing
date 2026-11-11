@@ -136,6 +136,7 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
     clusters = cluster_items(canonical_items)
     history_groups = _duplicate_history_event_groups(clusters)
     delivery_clusters = coalesce_history_event_clusters(clusters)
+    delivery_clusters, tender_filing_reconciliations = _attach_current_tender_filings(delivery_clusters)
     fallback_candidates = _fallback_duplicate_candidates(delivery_clusters)
     coalesced_groups: list[dict[str, Any]] = []
     guard_passes = 1
@@ -186,6 +187,7 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
         "internal_transfer_reconciliations": internal_transfer_reconciliations,
         "internal_merger_reconciliations": internal_merger_reconciliations,
         "completed_combination_reconciliations": completed_combination_reconciliations,
+        "tender_filing_reconciliations": tender_filing_reconciliations,
         "canonical_url_duplicates_collapsed": sum(
             int(group["duplicate_count"]) for group in url_groups
         ),
@@ -398,6 +400,77 @@ def _reconcile_internal_stake_transfers(items: list[ClassifiedItem]) -> list[dic
             item.item.metadata['reconciled_internal_transfer'] = evidence
             changes.append({'title':title, **evidence})
     return changes
+
+
+def _attach_current_tender_filings(clusters: list[IssueCluster]) -> tuple[list[IssueCluster], list[dict[str, Any]]]:
+    """Attach an issuer's offer forms to its sole named current tender offer.
+
+    A target name alone is insufficient: require a direct buyer/target tender
+    headline, an actual target-issuer offer form, a single matching bidder and
+    an adjacent publication date. Competing bidders or a different filing
+    counterparty remain separate. This is presentation support, not invented
+    buyer metadata in the filing.
+    """
+    result, changes = list(clusters), []
+    with entity_identity_context([item for cluster in clusters for item in cluster.items]):
+        for filing_cluster in list(result):
+            if not filing_cluster.items or any(item.item.origin != "dart" for item in filing_cluster.items):
+                continue
+            if any(not re.search(r"공개매수(?:신고서|설명서)", item.item.title) for item in filing_cluster.items):
+                continue
+            issuers = {canonical_company_name(item.item.title.split(" - ", 1)[0]) for item in filing_cluster.items}
+            if len(issuers) != 1 or not next(iter(issuers)):
+                continue
+            issuer = next(iter(issuers))
+            candidates = []
+            for news_cluster in result:
+                if news_cluster is filing_cluster:
+                    continue
+                proofs = []
+                for news in news_cluster.items:
+                    if news.item.origin == "dart" or not news.item.published_at:
+                        continue
+                    if not re.search(r"공개\s*매수", news.item.title) or re.search(r"과거|지난해|작년|종료|철회|실패|무산", news.item.title):
+                        continue
+                    roles = news.item.metadata.get("transaction_party_roles", {})
+                    buyers, targets = roles.get("buyer", []), roles.get("target", [])
+                    if not isinstance(buyers, list) or not isinstance(targets, list) or len(buyers) != 1 or len(targets) != 1:
+                        continue
+                    if canonical_company_name(targets[0]) != issuer or buyers[0] not in news.item.title or targets[0] not in news.item.title:
+                        continue
+                    buyer = canonical_company_name(buyers[0])
+                    if not buyer or buyer == issuer:
+                        continue
+                    compatible = True
+                    for filing in filing_cluster.items:
+                        if not filing.item.published_at or not 0 <= (filing.item.published_at.date() - news.item.published_at.date()).days <= 1:
+                            compatible = False
+                            break
+                        filing_roles = filing.item.metadata.get("transaction_party_roles", {})
+                        named_buyers = filing_roles.get("buyer", [])
+                        named_targets = filing_roles.get("target", [])
+                        if ((named_buyers and {canonical_company_name(n) for n in named_buyers} != {buyer})
+                                or {canonical_company_name(n) for n in named_targets} != {issuer}):
+                            compatible = False
+                            break
+                    if compatible:
+                        proofs.append((news, buyer))
+                if proofs:
+                    candidates.append((news_cluster, proofs))
+            if len(candidates) != 1 or len({buyer for _, buyer in candidates[0][1]}) != 1:
+                continue
+            news_cluster, proofs = candidates[0]
+            proof, buyer = proofs[0]
+            record = {"target": issuer, "buyer": buyer, "news_url": proof.item.url,
+                      "filing_urls": [row.item.url for row in filing_cluster.items]}
+            for filing in filing_cluster.items:
+                filing.item.metadata["supporting_delivery_evidence"] = record
+            combined = IssueCluster(key=news_cluster.key, representative=news_cluster.representative,
+                                    items=[*news_cluster.items, *filing_cluster.items])
+            result[result.index(news_cluster)] = combined
+            result.remove(filing_cluster)
+            changes.append(record)
+    return result, changes
 
 
 def _quotes_previous_day_merger_filing(news: ClassifiedItem, filing: ClassifiedItem) -> bool:
