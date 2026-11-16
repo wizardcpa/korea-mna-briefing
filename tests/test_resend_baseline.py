@@ -87,6 +87,17 @@ class ResendBaselineTest(unittest.TestCase):
         self.assertEqual(self.baseline.read_bytes(), self.ledger_bytes)
         self.assertEqual(self.current.read_bytes(), self.ledger_bytes)
 
+    def test_send_timeout_does_not_record_receipt_or_ledger(self):
+        self.sender.side_effect = TimeoutError("Delivery outcome unknown")
+        with self.assertRaises(TimeoutError):
+            self.invoke(
+                "--send-telegram", "--delivery-receipt", str(self.root / "receipt.json"),
+            )
+        self.sender.assert_called_once()
+        self.record.assert_not_called()
+        self.receipt.assert_not_called()
+        self.assertEqual(self.current.read_bytes(), self.ledger_bytes)
+
     def test_missing_baseline_fails_before_generation_or_send(self):
         with self.assertRaisesRegex(ValueError, "existing ledger"):
             self.invoke("--comparison-event-ledger", str(self.root / "missing.json"), "--send-telegram")

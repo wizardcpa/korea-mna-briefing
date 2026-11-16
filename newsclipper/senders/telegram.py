@@ -3,8 +3,11 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
+from http.client import HTTPException
 from html.parser import HTMLParser
 
 
@@ -29,13 +32,97 @@ class _VisibleTextParser(HTMLParser):
         self.parts.append(data)
 
 
-def send_telegram_message(text: str, token: str | None = None, chat_id: str | None = None) -> list[dict]:
+def _telegram_credentials(token: str | None, chat_id: str | None) -> tuple[str, str]:
     bot_token = token or os.environ.get("TELEGRAM_BOT_TOKEN")
     target_chat_id = chat_id or os.environ.get("TELEGRAM_CHAT_ID")
     if not bot_token or not target_chat_id:
         raise RuntimeError("TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID are required.")
     if not TOKEN_RE.match(bot_token):
         raise RuntimeError("TELEGRAM_BOT_TOKEN must be the full token in 'bot_id:secret' format, not just the bot id.")
+    return bot_token, target_chat_id
+
+
+def check_telegram_chat_access(token: str | None = None, chat_id: str | None = None) -> bool:
+    """Retry read-only getChat; defer transient failures to the actual sender.
+
+    False means connectivity is unverified, never that delivery succeeded.
+    Do not reuse this retry policy for sendMessage: a lost response there
+    can mean the message was accepted, so replaying it could duplicate a send.
+    """
+    bot_token, target_chat_id = _telegram_credentials(token, chat_id)
+    url = "https://api.telegram.org/bot{token}/getChat?{params}".format(
+        token=bot_token, params=urllib.parse.urlencode({"chat_id": target_chat_id}),
+    )
+    for attempt in range(1, 4):
+        retry_after = 0
+        try:
+            with urllib.request.urlopen(url, timeout=15) as response:
+                payload = json.loads(response.read(65536).decode("utf-8"))
+        except urllib.error.HTTPError as error:
+            if not _transient_chat_status(error.code):
+                error.close()
+                raise RuntimeError(
+                    f"Telegram channel access check failed: HTTP {error.code}. "
+                    "Check the bot token and channel access."
+                ) from None
+            reason = f"HTTP {error.code}"
+            try:
+                retry_after = _chat_retry_after(json.loads(error.read(65536).decode("utf-8")))
+            except (OSError, HTTPException, ValueError, UnicodeError):
+                pass
+            finally:
+                error.close()
+        except (urllib.error.URLError, TimeoutError, ConnectionError, HTTPException,
+                json.JSONDecodeError, UnicodeDecodeError) as error:
+            # Exception messages/response bodies may contain the token URL.
+            reason = type(error).__name__
+        else:
+            if isinstance(payload, dict) and payload.get("ok") is False:
+                code = payload.get("error_code")
+                if not _transient_chat_status(code):
+                    safe_code = str(code) if type(code) is int else "unknown"
+                    raise RuntimeError(
+                        f"Telegram channel access check failed: API error {safe_code}. "
+                        "Check the bot token and channel access."
+                    )
+                reason = f"API error {code}"
+                retry_after = _chat_retry_after(payload)
+            elif (isinstance(payload, dict) and payload.get("ok") is True
+                  and isinstance(payload.get("result"), dict)
+                  and type(payload["result"].get("id")) is int):
+                print("Telegram channel access check passed.")
+                return True
+            else:
+                reason = "invalid response"
+
+        if attempt == 3 or retry_after > 10:
+            print(
+                f"::warning::Telegram getChat check deferred after {attempt} attempt(s) "
+                f"({reason}); connectivity is unverified. Continuing to briefing generation; "
+                "only a successful send can record delivery."
+            )
+            return False
+        delay = max(2 ** attempt, retry_after)
+        print(
+            f"::warning::Telegram getChat attempt {attempt}/3 unavailable ({reason}); "
+            f"retrying read-only check in {delay}s."
+        )
+        time.sleep(delay)
+    return False
+
+
+def _transient_chat_status(code: object) -> bool:
+    return type(code) is int and (code in {408, 425, 429} or 500 <= code < 600)
+
+
+def _chat_retry_after(payload: object) -> int:
+    parameters = payload.get("parameters") if isinstance(payload, dict) else None
+    value = parameters.get("retry_after") if isinstance(parameters, dict) else None
+    return value if type(value) is int and value > 0 else 0
+
+
+def send_telegram_message(text: str, token: str | None = None, chat_id: str | None = None) -> list[dict]:
+    bot_token, target_chat_id = _telegram_credentials(token, chat_id)
 
     responses = []
     for message in prepare_telegram_messages(text):

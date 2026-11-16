@@ -153,6 +153,7 @@ jobs:
           import urllib.parse
           import urllib.request
           from datetime import datetime, timedelta, timezone
+          from newsclipper.senders.telegram import check_telegram_chat_access
 
           def read_error(error):
               try:
@@ -219,18 +220,7 @@ jobs:
                   "the briefing collector will retry it."
               )
 
-          telegram_url = "https://api.telegram.org/bot{token}/getChat?{params}".format(
-              token=os.environ["TELEGRAM_BOT_TOKEN"],
-              params=urllib.parse.urlencode({"chat_id": os.environ["TELEGRAM_CHAT_ID"]}),
-          )
-          try:
-              with urllib.request.urlopen(telegram_url, timeout=15) as response:
-                  payload = json.loads(response.read().decode("utf-8"))
-              if not payload.get("ok"):
-                  raise SystemExit(f"Telegram channel access check failed: {payload}")
-              print("Telegram channel access check passed.")
-          except urllib.error.HTTPError as error:
-              raise SystemExit(f"Telegram channel access check failed: HTTP {error.code} {read_error(error)}")
+          check_telegram_chat_access()
           PY
 
       - name: Prepare comparison history for corrected resend
