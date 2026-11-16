@@ -1,0 +1,235 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-11-17:43976896586",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-11-17",
+  "generated_at": "2026-11-16T23:18:11.782579+00:00",
+  "sent_at": "2026-11-16T23:19:58+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "43976896586",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "b6d489a51b4a53b7903d858f889e5f4b8866a864",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/43976896586"
+  },
+  "artifact": {
+    "name": "ma-briefing-43976896586",
+    "telegram_path": "2026-11-17/telegram.txt",
+    "briefing_json_path": "2026-11-17/briefing.json"
+  },
+  "source_message": {
+    "sha256": "414ce61c73f6b2c13affa76726e2141f059301105115bdaa9bc87607ede9c96b",
+    "utf8_bytes": 10515,
+    "visible_utf16_length": 2629
+  },
+  "briefing": {
+    "card_count": 40,
+    "card_count_basis": "rendered_headlines",
+    "event_count": 40,
+    "event_ids": [
+      "event:deal:eof|파토스커뮤니케이션스|acquisition",
+      "event:deal:명인학원|이엠앤아이|acquisition",
+      "event:ownership-transfer:오스코텍",
+      "event:deal:강지완|진시스템|acquisition",
+      "event:ownership-transfer:악사손보",
+      "event:ownership-transfer:vig에",
+      "event:deal:상상인|상상인저축은행|acquisition",
+      "event:article:b7c6b2a71e8598521b814ba4",
+      "event:ownership-transfer:아이패밀리에스씨",
+      "event:ownership-transfer:넥스플렉스",
+      "event:deal:미투온|카카오게임즈|acquisition",
+      "event:ownership-transfer:카리플렉스",
+      "event:ownership-transfer:lg엔솔",
+      "event:deal:amd|월드랩스|acquisition",
+      "event:ownership-transfer:웃는",
+      "event:ownership-transfer:벌어진",
+      "event:article:6723423205ff955f54fb53eb",
+      "event:ownership-transfer:포스코홀딩스",
+      "event:ownership-transfer:콘테고메디컬",
+      "event:ownership-transfer:콘테고",
+      "event:deal:사모대출|삼성화재|acquisition",
+      "event:ownership-transfer:에코글로우",
+      "event:deal:ai|넥써쓰|acquisition",
+      "event:ownership-transfer:모딘",
+      "event:ownership-transfer:냉각전문기업",
+      "event:ownership-transfer:발굴사",
+      "event:ownership-transfer:대웅",
+      "event:deal:트윈투자파트너스|트윔|acquisition",
+      "event:deal:에어부산|에어서울|merger",
+      "event:ownership-transfer:절반",
+      "event:capital-market:클러쉬:ipo",
+      "event:funding:라이플렉스사이언스:round:series-a",
+      "event:capital-market:구다이글로벌:ipo",
+      "event:funding:픽켓팅:round:seed",
+      "event:deal:hmm|우오현|strategic-stake",
+      "event:article:852af0259becb9c3c7e7df70",
+      "event:article:3653e703629c3fb1110ff9a9",
+      "event:article:e0bbf32635061e6bb99f3190",
+      "event:article:bc28f94813f7e0577ea8cd31",
+      "event:governance-analysis:은행:2026-11-13"
+    ],
+    "delivered_event_facts": {
+      "event:deal:eof|파토스커뮤니케이션스|acquisition": [
+        "status:observed"
+      ],
+      "event:deal:명인학원|이엠앤아이|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:오스코텍": [
+        "status:observed"
+      ],
+      "event:deal:강지완|진시스템|acquisition": [
+        "control:business_transfer",
+        "status:observed"
+      ],
+      "event:ownership-transfer:악사손보": [
+        "party:교보생명",
+        "price:100억원"
+      ],
+      "event:ownership-transfer:vig에": [
+        "price:705억원"
+      ],
+      "event:deal:상상인|상상인저축은행|acquisition": [
+        "filing:share-disposal",
+        "stage:confirmed",
+        "status:completed",
+        "status:observed",
+        "status:process-delayed"
+      ],
+      "event:article:b7c6b2a71e8598521b814ba4": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:아이패밀리에스씨": [
+        "status:failed",
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:넥스플렉스": [
+        "price:9000억원",
+        "status:failed"
+      ],
+      "event:deal:미투온|카카오게임즈|acquisition": [
+        "control:control_transfer",
+        "filing:share-acquisition",
+        "filing:share-transfer-contract",
+        "stage:confirmed",
+        "status:contract",
+        "status:observed",
+        "status:regulatory-review"
+      ],
+      "event:ownership-transfer:카리플렉스": [
+        "party:dl케미칼",
+        "status:observed",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:lg엔솔": [],
+      "event:deal:amd|월드랩스|acquisition": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:ownership-transfer:웃는": [
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:벌어진": [
+        "status:tender-offer"
+      ],
+      "event:article:6723423205ff955f54fb53eb": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:포스코홀딩스": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:콘테고메디컬": [
+        "party:메드트로닉",
+        "price:8000만달러"
+      ],
+      "event:ownership-transfer:콘테고": [
+        "price:8000만달러"
+      ],
+      "event:deal:사모대출|삼성화재|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:에코글로우": [
+        "control:control_transfer"
+      ],
+      "event:deal:ai|넥써쓰|acquisition": [
+        "party:넥써쓰"
+      ],
+      "event:ownership-transfer:모딘": [
+        "party:삼성전자"
+      ],
+      "event:ownership-transfer:냉각전문기업": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:발굴사": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:대웅": [
+        "status:observed"
+      ],
+      "event:deal:트윈투자파트너스|트윔|acquisition": [
+        "filing:share-acquisition",
+        "party:트윈투자파트너스",
+        "party:트윔"
+      ],
+      "event:deal:에어부산|에어서울|merger": [
+        "filing:merger-decision",
+        "party:에어부산",
+        "party:에어서울",
+        "party:진에어"
+      ],
+      "event:ownership-transfer:절반": [
+        "status:tender-offer"
+      ],
+      "event:capital-market:클러쉬:ipo": [
+        "status:ipo-applied"
+      ],
+      "event:funding:라이플렉스사이언스:round:series-a": [
+        "amount:krw:70억",
+        "party:뮤렉스파트너스",
+        "round:series-a"
+      ],
+      "event:capital-market:구다이글로벌:ipo": [
+        "status:ipo-applied"
+      ],
+      "event:funding:픽켓팅:round:seed": [
+        "round:seed"
+      ],
+      "event:deal:hmm|우오현|strategic-stake": [],
+      "event:article:852af0259becb9c3c7e7df70": [
+        "status:observed"
+      ],
+      "event:article:3653e703629c3fb1110ff9a9": [],
+      "event:article:e0bbf32635061e6bb99f3190": [],
+      "event:article:bc28f94813f7e0577ea8cd31": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:governance-analysis:은행:2026-11-13": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 207,
+        "telegram_sent_at": "2026-11-16T23:19:58+00:00",
+        "sha256": "414ce61c73f6b2c13affa76726e2141f059301105115bdaa9bc87607ede9c96b",
+        "utf8_bytes": 10515,
+        "visible_utf16_length": 2629,
+        "text": "M&amp;A 브리핑 · 2026.11.17 08:13 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>파토스커뮤니케이션스, EOF 지분 100% 인수 계약</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=406208\">원문 열기 ↗</a>\n\n2. <b>이엠앤아이 인수자 명인학원 측, 진통 끝에 자금 모집 막바지... 연내 딜 종결 ‘청신호’</b>\n<a href=\"https://biz.chosun.com/stock/market_trend/2026/11/13/FWMNGVBOLJA5LLAMOCXTHWLRIY/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n\n3. <b>오스코텍, 최대주주 김성연에 역제안…“지분 매각 원칙 합의로 만들자\"</b>\n<a href=\"https://biz.chosun.com/science-chosun/bio/2026/11/16/6ECZGUI5Z5ET5DORZDJRHKEMUE/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n- 유사 보도 3건 | <a href=\"https://www.edaily.co.kr/News/Read?newsId=01430086645646048&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">추가 보도</a>\n\n4. <b>진시스템, 영업양수도 관련 주권매매거래 정지</b>\n<a href=\"https://www.topstarnews.net/news/articleView.html?idxno=16278182\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.topstarnews.net/news/articleView.html?idxno=16277956\">추가 보도</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116002208\">공시: (영업양수결정)</a>\n\n5. <b>교보생명, 100억 신주로 악사손보 지분 51% 인수 추진(1부)</b>\n<a href=\"https://www.the-today.com/news/articleView.html?idxno=93643\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.g-enews.com/view.php?ud=202611130902345629e30fcb1ba8_1\">추가 보도</a>\n\n6. <b>대상, 홍보에너지 VIG에 705억 매각…'미원' 창업일가 지분도 정리</b>\n<a href=\"https://www.newstopkorea.com/news/articleView.html?idxno=49028\">원문 열기 ↗</a>\n\n7. <b>상상인저축은행 매각 7차 연기…KBI그룹 협상 지속</b>\n- 거래 종결\n<a href=\"https://www.kfenews.co.kr/news/articleView.html?idxno=668192\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.m-i.kr/news/articleView.html?idxno=2018436\">추가 보도</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113901138\">공시: 타법인 주식 처분</a>\n\n8. <b>삼성생명, 해외 대체자산 운용사 M&amp;A 추진...\"10년내 비중 20%이상 확대\"</b>\n<a href=\"https://www.topdaily.kr/articles/112922\">원문 열기 ↗</a>\n\n9. <b>마루베니ㆍ아이패밀리에스씨 동맹 ‘1.51%p 차’ 무산…공개매수 실패 배경ㆍ향후 시나리오는</b>\n<a href=\"https://www.etoday.co.kr/news/view/2648613\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113001117\">공시: 공개매수결과보고서</a>\n\n10. <b>MBK, 한차례 무산됐던 '넥스플렉스 매각' 부산EP와 계약</b>\n<a href=\"https://www.yna.co.kr/view/AKR20261113133300008?input=1195m\">원문 열기 ↗</a>\n- 중요 후속: <a href=\"https://www.newstopkorea.com/news/articleView.html?idxno=49043\">MBK, 넥스플렉스 9000억 매각…17% 재투자</a>\n- 유사 보도 4건 | <a href=\"https://biz.chosun.com/stock/stock_general/2026/11/13/VE3SA3H5XFF6FEC5HKKZPBJDS4/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">추가 보도</a>\n\n11. <b>카카오게임즈, 미투온 인수 늦어지나…공정위 심사 지연</b>\n- 계약 체결\n<a href=\"https://www.g-enews.com/view.php?ud=20261116145049913138169980b3_1\">원문 열기 ↗</a>\n- 관련 공시 2건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116901749\">공시: 최대주주 변경 계약</a> · <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116901425\">공시: 타법인 주식 취득</a>\n\n<b>[한국 연계 M&amp;A]</b>\n1. <b>[카리플렉스 M&amp;A] 이상호 믿고 입찰 건너뛴 DL…KKR 한앤 제친 글랜우드</b>\n- 우선협상대상자 선정 | 관련 회사: DL케미칼\n<a href=\"https://dealsite.co.kr/articles/172799\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.smarttoday.co.kr/ko-kr/articles/113717\">추가 보도</a>\n\n2. <b>LG화학, LG엔솔 지분 매각 후 3000억 자사주 매입에…팰리서 “턱없이 부족”</b>\n<a href=\"https://magazine.hankyung.com/business/article/202611168509b\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>AMD, 월드랩스 인수 발표…거래 종결일은 11월 13일</b>\n<a href=\"https://www.tokenpost.kr/news/breaking/439183\">원문 열기 ↗</a>\n\n2. <b>대주주만 웃는 공개매수 바뀔까…100% 의무화 기로</b>\n<a href=\"https://www.sidae.com/article/2026111315325756480\">원문 열기 ↗</a>\n\n3. <b>100%냐 50%+1주냐…이 대통령 앞에서 벌어진 공개매수 설전(종합)</b>\n<a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=883163\">원문 열기 ↗</a>\n\n4. <b>캐나디안 내추럴 리소시스, 어드밴티지 인수 합의</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=406279\">원문 열기 ↗</a>\n\n5. <b>순차입금 4조원 감소의 '민낯'…포스코홀딩스, 자회사 지분 매각분 빼면 1.4조원 '순증'</b>\n<a href=\"https://www.youthdaily.co.kr/news/article.html?no=229881\">원문 열기 ↗</a>\n\n6. <b>메드트로닉, 콘테고메디컬 3억8000만달러에 인수 추진</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=406244\">원문 열기 ↗</a>\n\n7. <b>3억8000만달러 메드트로닉($MDT), 콘테고 인수 추진</b>\n<a href=\"https://www.tokenpost.kr/news/market/439124\">원문 열기 ↗</a>\n\n8. <b>삼성화재, 2.3조 英보험사 인수에 K-ICS 최대 25%p 하락…'사모대출·풋옵션' 변수</b>\n<a href=\"https://www.greened.kr/news/articleView.html?idxno=354573\">원문 열기 ↗</a>\n\n9. <b>경영권 매각 에코글로우, 최대주주 측에 판 웰가드 대금 42억 못 받아①</b>\n<a href=\"https://www.greened.kr/news/articleView.html?idxno=354619\">원문 열기 ↗</a>\n\n10. <b>넥써쓰, 사명 '원'으로 변경…블록체인·AI 기업 추가 인수 추진</b>\n<a href=\"https://www.m-i.kr/news/articleView.html?idxno=2018997\">원문 열기 ↗</a>\n- 유사 보도 3건 | <a href=\"https://view.asiae.co.kr/article/2026111614121493809\">추가 보도</a>\n\n11. <b>삼성전자, 美 데이터센터 냉각업체 모딘 인수 협상</b>\n<a href=\"https://www.etoday.co.kr/news/view/2648024\">원문 열기 ↗</a>\n- 유사 보도 8건 | <a href=\"https://www.yna.co.kr/view/AKR20261113121300009?input=1195m\">추가 보도</a>\n\n12. <b>블룸버그 “삼성전자 美 데이터센터 냉각전문기업 인수 추진”</b>\n<a href=\"https://www.mk.co.kr/article/12208073\">원문 열기 ↗</a>\n\n13. <b>초기 발굴사 매각 저울질, 임상 자산은 본사 편입…일동제약 R&amp;D '재편'</b>\n<a href=\"https://www.newsway.co.kr/news/view?ud=2026111311010479236\">원문 열기 ↗</a>\n\n14. <b>대웅·일동 신약 계열사 '매각설'...지분 매각 '득실' 어떻게</b>\n<a href=\"https://www.financialpost.co.kr/news/articleView.html?idxno=301246\">원문 열기 ↗</a>\n\n<b>[지분투자]</b>\n1. <b>“최대주주 지분 인수 이후, 잔여지분 절반 공개매수도 고려할만” [시그널]</b>\n<a href=\"https://www.sedaily.com/article/20114383?ref=naver\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>인텔릭스·클러쉬, 코스닥 상장 예비심사 신청</b>\n<a href=\"https://www.yna.co.kr/view/AKR20261116161900008?input=1195m\">원문 열기 ↗</a>\n\n2. <b>라이플렉스사이언스, 70억원 투자 유치…골관절염 RNA 치료제 임상 준비 속도</b>\n- 시리즈 A | 관련 회사: 뮤렉스파트너스\n<a href=\"https://www.venturesquare.net/1128470/\">원문 열기 ↗</a>\n- 유사 보도 4건 | <a href=\"https://www.mt.co.kr/future/2026/11/13/2026111313302941256\">추가 보도</a>\n\n3. <b>'조선미녀' 구다이글로벌, 코스피 상장예비심사 신청…IPO 절차 본격화</b>\n<a href=\"https://news.mtn.co.kr/article/2026111319225274517\">원문 열기 ↗</a>\n- 유사 보도 11건 | <a href=\"https://news.tf.co.kr/read/economy/2388770.htm\">추가 보도</a>\n\n4. <b>AI 광고 실행 에이전트 ‘픽켓팅‘, 오픈놀서 시드 투자 유치…해외 시장 확장 본격화 - IT비즈뉴스</b>\n<a href=\"https://www.itbiznews.com/news/articleView.html?idxno=231534\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>우오현 SM그룹 회장, HMM 지분 1006억 원 계열사에 매각…사익편취 규제 적용 여부는</b>\n<a href=\"http://www.lkp.news/news/articleView.html?idxno=86118\">원문 열기 ↗</a>\n\n2. <b>홍라희 여사 주식 증여 완료…이재용 삼성전자 회장 지분 1.75%로</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=678603\">원문 열기 ↗</a>\n\n3. <b>넥슨 NXC, 오너 일가 지분 2900억원 매입… 내달 전량 소각</b>\n<a href=\"https://www.ceoscoredaily.com/page/view/2026111617291516082\">원문 열기 ↗</a>\n\n4. <b>넥슨 NXC, 오너 일가·계열사 지분 2900억원 매입… 12월 소각</b>\n<a href=\"https://it.chosun.com/news/articleView.html?idxno=3000000001162\">원문 열기 ↗</a>\n- 유사 보도 3건 | <a href=\"http://www.popcornnews.net/news/articleView.html?idxno=140281\">추가 보도</a>\n\n5. <b>삼부토건, 경영권 변경 4개월 만에 'SI 중심' 지배구조 재편 추진</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=678722\">원문 열기 ↗</a>\n\n6. <b>은행, 기업승계 지원·정리 역할 다하려면···\"15% 규제 손봐야\"</b>\n<a href=\"https://www.newsfreezone.co.kr/news/articleView.html?idxno=719290\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>트윔 - 타법인주식및출자증권취득결정</b>\n- 관련 회사: 트윈투자파트너스\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116901147\">원문 열기 ↗</a>\n\n2. <b>진에어 - [기재정정]주요사항보고서(회사합병결정)</b>\n- 관련 회사: 에어서울, 에어부산\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000892\">원문 열기 ↗</a>\n- 관련 공시 4건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001097\">공시: 합병 결정</a> · <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113000316\">공시: 합병 결정</a> · <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113000342\">공시: 합병 결정</a>\n"
+      }
+    ]
+  },
+  "collection_cutoff_at": "2026-11-16T23:13:56.340113+00:00",
+  "destination": "@mna_news_daily"
+}
