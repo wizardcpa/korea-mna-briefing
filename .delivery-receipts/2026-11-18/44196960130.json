@@ -1,0 +1,162 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-11-18:44196960130",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-11-18",
+  "generated_at": "2026-11-17T23:14:07.748211+00:00",
+  "sent_at": "2026-11-17T23:14:55+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "44196960130",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "3c492424cbdb75b4ad81d727f935c6758f0c7fb0",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/44196960130"
+  },
+  "artifact": {
+    "name": "ma-briefing-44196960130",
+    "telegram_path": "2026-11-18/telegram.txt",
+    "briefing_json_path": "2026-11-18/briefing.json"
+  },
+  "source_message": {
+    "sha256": "3dd6325b9c535a0f29f8a7f4bf49d5d00ee68a479d2da2ed145af9230b5b3dbb",
+    "utf8_bytes": 5312,
+    "visible_utf16_length": 1377
+  },
+  "briefing": {
+    "card_count": 25,
+    "card_count_basis": "rendered_headlines",
+    "event_count": 25,
+    "event_ids": [
+      "event:capital-market:ibks제25호스팩|셀트릭스:spac-merger",
+      "event:article:68bfe4c864bd4664d8e32630",
+      "event:ownership-transfer:삼성re",
+      "event:ownership-transfer:티맵모빌리티",
+      "event:deal:카디프생명|한국금융|acquisition",
+      "event:ownership-transfer:호실적에도",
+      "event:ownership-transfer:hmm",
+      "event:ownership-transfer:kb뱅크",
+      "event:ownership-transfer:인니",
+      "event:ownership-transfer:이지스자산운용",
+      "event:deal:리버원|시큐리타이즈|acquisition",
+      "event:deal:세키미키그룹|온워드홀딩스|acquisition",
+      "event:deal:오우라|헬스|acquisition",
+      "event:deal:디유파트너스|모델로|acquisition",
+      "event:ownership-transfer:j2b",
+      "event:ownership-transfer:닥터멜락신",
+      "event:ownership-transfer:아이엔테라퓨틱스",
+      "event:funding:kt클라우드",
+      "event:deal:cvc|irca|acquisition",
+      "event:ownership-transfer:굿파이어",
+      "event:article:08d92068dedb2c17521c47a8",
+      "event:funding:메디인테크:round:series-c",
+      "event:governance-analysis:현대차보스턴다이나믹스:2026-11-17",
+      "event:governance-analysis:과반:2026-11-17",
+      "event:governance-analysis:sk:2026-11-17"
+    ],
+    "delivered_event_facts": {
+      "event:capital-market:ibks제25호스팩|셀트릭스:spac-merger": [
+        "status:regulatory-approved"
+      ],
+      "event:article:68bfe4c864bd4664d8e32630": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:삼성re": [
+        "price:2억달러"
+      ],
+      "event:ownership-transfer:티맵모빌리티": [
+        "party:efpe"
+      ],
+      "event:deal:카디프생명|한국금융|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:호실적에도": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:hmm": [
+        "party:동원산업"
+      ],
+      "event:ownership-transfer:kb뱅크": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:인니": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:이지스자산운용": [
+        "status:failed"
+      ],
+      "event:deal:리버원|시큐리타이즈|acquisition": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:deal:세키미키그룹|온워드홀딩스|acquisition": [
+        "status:observed"
+      ],
+      "event:deal:오우라|헬스|acquisition": [
+        "price:8700억원"
+      ],
+      "event:deal:디유파트너스|모델로|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:j2b": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:ownership-transfer:닥터멜락신": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:아이엔테라퓨틱스": [
+        "status:observed"
+      ],
+      "event:funding:kt클라우드": [
+        "status:observed"
+      ],
+      "event:deal:cvc|irca|acquisition": [],
+      "event:ownership-transfer:굿파이어": [
+        "party:오픈ai",
+        "status:failed"
+      ],
+      "event:article:08d92068dedb2c17521c47a8": [
+        "filing:deal-completion",
+        "party:바이오인프라",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:funding:메디인테크:round:series-c": [
+        "round:series-c",
+        "status:observed"
+      ],
+      "event:governance-analysis:현대차보스턴다이나믹스:2026-11-17": [
+        "status:observed"
+      ],
+      "event:governance-analysis:과반:2026-11-17": [
+        "status:observed"
+      ],
+      "event:governance-analysis:sk:2026-11-17": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 208,
+        "telegram_sent_at": "2026-11-17T23:14:55+00:00",
+        "sha256": "3dd6325b9c535a0f29f8a7f4bf49d5d00ee68a479d2da2ed145af9230b5b3dbb",
+        "utf8_bytes": 5312,
+        "visible_utf16_length": 1377,
+        "text": "M&amp;A 브리핑 · 2026.11.18 08:11 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>셀트릭스, IBKS제25호스팩과 합병 승인</b>\n<a href=\"https://www.newspim.com/news/view/20261117000823\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.biotimes.co.kr/news/articleView.html?idxno=36245\">추가 보도</a>\n\n2. <b>포스코, 탄자니아 흑연 광산 지분 대폭 확대…의결권 한도 19.99%→49.99%</b>\n<a href=\"https://www.theguru.co.kr/news/article.html?no=109812\">원문 열기 ↗</a>\n\n3. <b>삼성Re, 데이터센터 보험 판 키운다…2억달러 공동인수 추진</b>\n<a href=\"https://www.kbanker.co.kr/news/articleView.html?idxno=226467\">원문 열기 ↗</a>\n\n4. <b>E&amp;F PE, 티맵모빌리티 화물중개사업 인수 추진</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202611170817519460109055\">원문 열기 ↗</a>\n\n5. <b>한국금융, 카디프생명 인수 본격화…KDB 무산 가능성</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202611171948181200107528\">원문 열기 ↗</a>\n\n6. <b>[한화세미텍의 민낯] 호실적에도 매각설…TC 본더 성장세 '물음표'</b>\n<a href=\"https://dealsite.co.kr/articles/172804\">원문 열기 ↗</a>\n\n7. <b>동원산업, HMM 인수설 관련 \"복수 M&amp;A 검토 중…스타키스트 매각은 미정\" | 황선용 기자 | 톱스타뉴스</b>\n<a href=\"https://www.topstarnews.net/news/articleView.html?idxno=16279116\">원문 열기 ↗</a>\n\n8. <b>국민은행, 인니 사업 재편 중 'KB뱅크 매각설?'…\"계획 없어\"선 그어</b>\n<a href=\"https://www.sisaon.co.kr/news/articleView.html?idxno=206147\">원문 열기 ↗</a>\n\n9. <b>KB국민銀 인니 매각설에 현지 당국 \"아직 공식 보고 없어\"</b>\n<a href=\"https://www.theguru.co.kr/news/article.html?no=109801\">원문 열기 ↗</a>\n\n10. <b>이지스운용 매각 무산 뒤에도 분쟁…흥국생명 항고</b>\n<a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=625745\">원문 열기 ↗</a>\n- 유사 보도 3건 | <a href=\"http://www.press9.kr/news/articleView.html?idxno=86536\">추가 보도</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>시큐리타이즈, 리버원 인수 완료했다는 보도 나왔다</b>\n<a href=\"https://www.tokenpost.kr/news/breaking/439859\">원문 열기 ↗</a>\n\n2. <b>온워드홀딩스, 세키미키그룹 지분 100% 인수 계약</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=406637\">원문 열기 ↗</a>\n\n3. <b>[AI 헬스·취미] 오우라, 8,700억 원에 카운슬 헬스 인수…스마트반지가 의사 연결:코인리더스</b>\n<a href=\"http://coinreaders.com/271010\">원문 열기 ↗</a>\n\n4. <b>디유파트너스, 국내 첫 '인수창업' 모델로 인수 성공 사례 2건 배출</b>\n<a href=\"https://www.mt.co.kr/industry/2026/11/17/2026111714420873623\">원문 열기 ↗</a>\n\n5. <b>하이브랩, 日 'J2B' 경영권 인수…AI 기술·네트워크 결합</b>\n<a href=\"https://www.cstimes.com/news/articleView.html?idxno=728269\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.thedailypost.kr/news/articleView.html?idxno=116982\">추가 보도</a>\n\n6. <b>'K-뷰티 대장주' 에이피알, 더마 브랜드 '닥터멜락신' 인수 검토</b>\n<a href=\"https://news.tf.co.kr/read/economy/2389671.htm\">원문 열기 ↗</a>\n\n7. <b>아이엔테라퓨틱스 매각설…대웅제약 \"다각도 검토\"</b>\n<a href=\"https://www.dailymedi.com/news/news_view.php?wr_id=942605\">원문 열기 ↗</a>\n\n8. <b>KT클라우드, 투자유치·합병설 동시 부상…\"다양한 방안 검토\"</b>\n<a href=\"https://www.newspim.com/news/view/20261117000847\">원문 열기 ↗</a>\n\n9. <b>CVC, 30억유로 육박 IRCA 인수 계약 철회 추진…실사 분석 뒤 결정</b>\n<a href=\"https://www.tokenpost.kr/news/general/439494\">원문 열기 ↗</a>\n\n10. <b>오픈AI, 'AI 내부 분석' 굿파이어 인수 검토…무산 후 안전성 평가 협력</b>\n<a href=\"https://www.aitimes.com/news/articleView.html?idxno=217488\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>메디인테크 투자 유치…투자 규모 확인 필요</b>\n- 시리즈 C\n<a href=\"https://platum.kr/archives/298795\">원문 열기 ↗</a>\n- 유사 보도 8건 | <a href=\"https://byline.network/?p=9004111222628143\">추가 보도</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>현대차그룹, 보스턴다이나믹스 지분 전량 확보…5년 만에 지배구조 정리</b>\n<a href=\"https://sports.donga.com/economy/article/all/20261117/135038704/1\">원문 열기 ↗</a>\n\n2. <b>코스피 상장사 40%가 최대주주 과반 지분…‘지배구조 개편 2라운드’ 되나</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=04300086645646704&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a>\n\n3. <b>[종목이 보영] SK, 남은 숙제는 에코플랜트 자금과 주주환원</b>\n<a href=\"https://www.straightnews.co.kr/news/articleView.html?idxno=315561\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>바이오인프라 - 합병등종료보고서(합병)</b>\n- 거래 종결\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261117000172\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "collection_cutoff_at": "2026-11-17T23:11:49.184101+00:00",
+  "destination": "@mna_news_daily"
+}
