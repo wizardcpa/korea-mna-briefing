@@ -6026,7 +6026,7 @@ def _cluster_to_dict_with_entity_identity(
     presentation = _telegram_cluster_presentation_kwargs(cluster)
     presentation["title"] = presentation.pop("title_override")
     supplements = _telegram_supplement_entries(primary, **presentation)
-    display_title = _funding_display_title(cluster) or _telegram_display_title(primary.item.title, source_url=primary.item.url)
+    display_title = presentation["title"] or _telegram_display_title(primary.item.title, source_url=primary.item.url)
     return {
         "event_id": event_id,
         "representative_article_id": _article_id(primary),
@@ -6037,7 +6037,8 @@ def _cluster_to_dict_with_entity_identity(
         "title_presentation": {
             "source_title": primary.item.title,
             "display_title": display_title,
-            "changes": (["funding_amount_uncertainty"] if _funding_display_title(cluster) else
+            "changes": (["voting_cap_terms"] if presentation["title"] and primary.item.metadata.get("voting_cap_subscription_evidence") else
+                        ["funding_amount_uncertainty"] if presentation["title"] else
                         ["complete_source_clause"] if complete_headline_prefix(primary.item.title, source_url=primary.item.url) else
                         ["primary_event_clause"] if headline_primary_transaction_clause(primary.item.title) != primary.item.title else
                         ["display_cleanup"] if display_title != primary.item.title else []),

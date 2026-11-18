@@ -76,6 +76,9 @@ class VotingCapSubscriptionTests(unittest.TestCase):
             _, outputs = run_pipeline("sample", root / "preview", event_ledger_path=root / "events.json")
             payload = json.loads(outputs["json"].read_text(encoding="utf-8"))
             card, = payload["delivery_cards"]
+            self.assertIn("포스코인터내셔널·블랙록마이닝", card["title"])
+            self.assertEqual(card["title_presentation"]["source_title"], self.inputs[0].title)
+            self.assertIn(card["title"], outputs["telegram"].read_text(encoding="utf-8"))
             self.assertEqual(card["event_id"], "event:deal:블랙록마이닝|포스코인터내셔널|strategic-stake")
             self.assertIn("[지분투자]", outputs["telegram"].read_text(encoding="utf-8"))
             event, = payload["events"]
