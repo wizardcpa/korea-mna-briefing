@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import unittest
 
-from newsclipper.classifier import classify_item
+from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.event_history import history_event_id, material_event_facts
 from newsclipper.geography_evidence import enrich_unknown_geographies, validated_geography_parties
 from newsclipper.models import NewsItem
@@ -121,6 +121,22 @@ class November18GeographyTest(unittest.TestCase):
         self.assertEqual(history_event_id(cluster), "event:governance:다우기술:shareholder-demand:avi")
         self.assertEqual(material_event_facts(cluster), {"status:shareholder-reaction"})
         self.assertEqual(public_cluster_section(cluster), "지배구조·상속·승계")
+
+    def test_archived_complete_avi_title_reaches_enrichment_and_publication(self):
+        item = deepcopy(next(item for item in self.observations if "AVI" in item.title))
+        # Publisher og:title captured in the actual 11/18 title-recovery audit.
+        item.title = '英 운용사 AVI, 다우기술의 중앙일보 인수 공개 반대…"주주가치 중대 훼손"'
+        item.url = "https://magazine.hankyung.com/business/article/202611171853b"
+        preliminary = classify_item(item, QUERIES)
+        self.assertTrue(is_relevant(item, preliminary))
+        self.assertEqual((preliminary.stage, preliminary.geography), ("지배구조/승계", "unknown"))
+        enrich_unknown_geographies([preliminary], evidence_items=[preliminary], as_of=NOW, allow_network=False)
+        final = classify_item(item, QUERIES)
+        self.assertTrue(is_relevant(item, final))
+        self.assertEqual((final.event_type, final.geography), ("governance", "domestic"))
+        clusters = run_daily_preflight([final]).clusters
+        self.assertEqual(len(clusters), 1)
+        self.assert_public(clusters[0], "지배구조·상속·승계")
 
     def test_share_issuer_and_investor_locate_subscription_not_mine_site(self):
         rows, _ = self.prepare("탄자니아")

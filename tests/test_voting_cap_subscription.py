@@ -1,8 +1,11 @@
 import json
+import tempfile
 import unittest
+from copy import deepcopy
 from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
+from unittest.mock import patch
 
 from newsclipper.classifier import classify_item
 from newsclipper.company_extractor import voting_cap_subscription_evidence
@@ -10,6 +13,7 @@ from newsclipper.config import load_queries
 from newsclipper.event_history import _confirmed_news_stake_ratio_facts, material_event_facts
 from newsclipper.issues import cluster_items
 from newsclipper.models import NewsItem
+from newsclipper.pipeline import run_pipeline
 from newsclipper.renderers import _telegram_cluster_lines, _telegram_delivered_facts, _telegram_public_section
 
 
@@ -57,3 +61,23 @@ class VotingCapSubscriptionTests(unittest.TestCase):
         row = classify_item(raw, self.config)
         material = replace(row, item=replace(raw, title=raw.title + "…지분 12%를 취득"), deal_status="completed")
         self.assertEqual(_confirmed_news_stake_ratio_facts(material), {"stake-ratio:12"})
+
+    def test_saved_inputs_survive_relevance_geography_and_final_delivery_selection(self):
+        class SnapshotClock(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return datetime.fromisoformat("2026-11-18T08:11:49+09:00").astimezone(tz)
+
+        with (tempfile.TemporaryDirectory() as directory,
+              patch("newsclipper.pipeline.sample_items", return_value=deepcopy(self.inputs)),
+              patch("newsclipper.pipeline.datetime", SnapshotClock),
+              patch("urllib.request.OpenerDirector.open", side_effect=AssertionError("offline replay"))):
+            root = Path(directory)
+            _, outputs = run_pipeline("sample", root / "preview", event_ledger_path=root / "events.json")
+            payload = json.loads(outputs["json"].read_text(encoding="utf-8"))
+            card, = payload["delivery_cards"]
+            self.assertEqual(card["event_id"], "event:deal:블랙록마이닝|포스코인터내셔널|strategic-stake")
+            self.assertIn("[지분투자]", outputs["telegram"].read_text(encoding="utf-8"))
+            event, = payload["events"]
+            self.assertEqual(event["geography"], "outbound")
+            self.assertEqual(event["material_facts"], ["condition:voting-cap:49.99"])

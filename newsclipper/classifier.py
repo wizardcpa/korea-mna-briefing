@@ -29,6 +29,7 @@ from newsclipper.company_extractor import (
     headline_primary_transaction_target, is_plausible_transaction_entity,
     headline_personnel_change_subject,
     portfolio_finance_rebuttal_evidence,
+    shareholder_engagement_evidence,
     announced_corporate_acquisition_parties,
 )
 from newsclipper.dart_reports import (
@@ -964,6 +965,10 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
     )
     if subcommittee_passed:
         stage, stage_tags = REGULATORY_STAGE, ["안건소위 통과"]
+    if item.origin != "dart" and item.metadata.get("voting_cap_subscription_evidence"):
+        # An amendment to an existing subscription can be described entirely
+        # as a change in voting rights, without a new acquisition verb.
+        stage, stage_tags = STRATEGIC_INVESTMENT_STAGE, ["의결권 한도 변경"]
     taxonomy = infer_editorial_taxonomy(item, stage)
     if taxonomy.event_type == EVENT_MARKET_INSIGHT and portfolio_finance_rebuttal_evidence(item.title, item.raw_snippet):
         # A current explanation of an old buyout's financing is commentary.
@@ -983,6 +988,10 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         stage = GOVERNANCE_STAGE
         stage_tags = ["규제 집행" if is_transaction_enforcement_event(item.title, item.raw_snippet) else "지배구조 분석"]
         taxonomy = infer_editorial_taxonomy(item, stage)
+    if taxonomy.event_type == EVENT_GOVERNANCE and shareholder_engagement_evidence(
+        item.title, item.raw_snippet,
+    ).get("source") == "explicit_public_transaction_opposition":
+        stage, stage_tags = GOVERNANCE_STAGE, ["주주 공개 반대"]
     if is_non_control_capital_restructuring(item.title, item.raw_snippet) and not is_personal_liquidity_share_sale(item.title, item.raw_snippet):
         # This is a governance/capital-restructuring update, not a control
         # sale. The transaction-local snippet can be narrower than the raw
@@ -1086,6 +1095,13 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if classified.item.origin == "system_error":
         return False
+    if classified.event_type == EVENT_GOVERNANCE and shareholder_engagement_evidence(
+        title, item.raw_snippet,
+    ).get("source") == "explicit_public_transaction_opposition":
+        # This is a named fund's current objection to its investee's deal.
+        # The source-bound governance event must reach country enrichment
+        # before geography can be judged from the investee.
+        return True
     if item.origin != "dart" and (
         tender_offer_claim_context(title, item.raw_snippet)
         or is_corporate_hierarchy_reorganization(title)
