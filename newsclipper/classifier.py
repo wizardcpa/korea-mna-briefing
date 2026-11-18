@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from newsclipper.event_semantics import (
+    spac_merger_vote_passed,
+    completed_spac_milestones,
     has_ambiguous_rejected_bid_and_tender,
     has_confirmed_regulatory_approval,
     has_regulatory_subcommittee_passage,
@@ -1304,6 +1306,8 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
             or _has_event_level_transaction_signal(title, text)
         )
     if classified.event_type == EVENT_IPO:
+        if spac_merger_vote_passed(title, item.raw_snippet) or completed_spac_milestones(title, item.raw_snippet):
+            return _has_korean_transaction_context(item, text)
         return (
             is_specific_ipo_event(title, item.raw_snippet)
             and _has_concrete_ipo_milestone_headline(title)

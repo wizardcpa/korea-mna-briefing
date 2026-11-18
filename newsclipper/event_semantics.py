@@ -577,6 +577,79 @@ def has_regulatory_subcommittee_passage(
     return False
 
 
+NAMED_SPAC_MERGER_HEADLINE = re.compile(
+    r"^(?:\[[^\]]+\]\s*)*(?P<issuer>[\w&.-]{2,40})\s*[,，]\s*"
+    r"(?P<spac>[\w&.-]{2,35}?(?:(?:스팩|SPAC)\d+호|(?:스팩|SPAC)))"
+    r"(?:과|와)\s*합병\s*", re.I,
+)
+
+
+def completed_spac_milestones(title: str, snippet: str = "") -> frozenset[str] | None:
+    """Identify an issuer's completed merger or listing with the named SPAC.
+
+    Only the issuer-led headline can bind the parties. A bare exchange listing
+    in its second clause needs a current statement of listing in the source.
+    """
+    if "합병" not in title or re.search(r"지난해|작년|과거|당시|회고|되짚|되돌아|사실무근|오보|사실과\s*달라", title):
+        return None
+    head = NAMED_SPAC_MERGER_HEADLINE.match(title)
+    if not head:
+        return None
+    issuer, spac = head["issuer"], head["spac"]
+    if issuer in {"회사", "당사", "기업", "스타트업", "지난해", "당시", "업체"} or re.search(r"스팩|spac", issuer, re.I):
+        return None
+    pair = re.escape(issuer.lower()) + r"(?:은|는|이|가)(?:지난해|작년|과거|당시)"
+    if re.search(pair + r".{0,15}" + re.escape(spac.lower()) + r"(?:과|와)합병", compact_event_text(snippet)):
+        return None
+    clauses = re.split(r"[…⋯]+|\.{2,}|[,，]", compact_event_text(title[head.end():]), maxsplit=1)
+    settled = re.fullmatch(r"(?:을)?(?:완료|마무리)(?:했다|됐다|해|하고)?", clauses[0])
+    if settled:
+        tail = clauses[1] if len(clauses) == 2 else ""
+    elif joined := re.match(r"^(?:을통해|을거쳐|후)(.*)$", clauses[0]):
+        tail = joined[1] or (clauses[1] if len(clauses) == 2 else "")
+    else:
+        return None
+    facts = {"status:completed"} if settled else set()
+    exchange = r"(?:코스닥|코스피|유가증권)(?:시장)?(?:에)?(?:신규|합병)?상장"
+    if re.fullmatch(exchange + r"(?:완료|성공|했다|됐다|첫날)", tail):
+        facts.add("status:ipo-listed")
+    elif re.fullmatch(exchange, tail):
+        for sentence in re.split(r"…|\.{2,}|(?<=[다요])\.|[!?|]", snippet):
+            current = compact_event_text(sentence)
+            listed_subject = re.escape(issuer.lower()) + r"(?:은|는|이|가)(?:오늘|이날|\d{1,2}일)?"
+            merger_clause = r"(?:" + re.escape(spac.lower()) + r"(?:과|와)(?:의)?합병(?:을)?(?:완료하고|거쳐|통해))?"
+            if (re.search(listed_subject + merger_clause + exchange + r"(?:했다|됐다|을완료했다|에성공했다)", current)
+                    and not re.search(r"지난해|작년|과거|당시|예정|철회|무산|부인", current)):
+                facts.add("status:ipo-listed")
+                break
+    return frozenset(facts) if facts else None
+
+
+def spac_merger_vote_passed(title: str, snippet: str = "") -> bool:
+    """A current vote by shareholders is a milestone in a SPAC listing."""
+    headline = compact_event_text(title)
+    if not re.search(r"(?:스팩|spac)", headline) or "합병" not in headline:
+        return False
+    vote = r"(?:주주총회|주총)"
+    result = r"(?:가결|승인|통과)"
+    if not re.search(r"합병(?:안|안건)?(?:을|이)?(?:양사)?(?:" + vote + r"(?:에서)?)?" + result
+                     + r"|" + vote + r"(?:에서)?.{0,12}합병안(?:을|이)?" + result, headline):
+        return False
+    if re.search(r"(?:승인|가결|통과)(?:을|이)?(?:예정|목표|전망|가능|여부|앞두|기대|요청|신청|실패|불발|무산|못|안돼|될까|되나|하나|\?)", headline):
+        return False
+    if re.search(r"공정위|금융위|거래소|당국|법원|이사회", headline):
+        return False
+    for clause in [headline, *(compact_event_text(part) for part in re.split(r"[.!?…|]", snippet))]:
+        if re.search(r"지난(?:해|달|주|\d+월)|과거|당시|부결|미승인", clause):
+            continue
+        if clause != headline and "합병" not in clause and not re.search(r"이번(?:주주총회|주총)승인에따라", clause):
+            continue
+        if re.search(vote + r"(?:에서|서)?(?:양사간)?(?:합병안(?:건)?(?:이|을)?)?(?:모두)?(?:원안대로)?"
+                     + result + r"(?!예정|목표|여부|될|을앞두|을요청|이필요|을추진|가능)", clause):
+            return True
+    return False
+
+
 def has_confirmed_regulatory_approval(value: str) -> bool:
     """Distinguish an approval outcome from an application or wait state."""
 
@@ -611,6 +684,10 @@ def has_confirmed_regulatory_approval(value: str) -> bool:
         "전",
     )
     for term in approval_terms:
+        if term == "합병승인" and re.search(r"스팩|spac", compact) and not re.search(
+            r"공정위|금융위|거래소|당국|기업결합", compact
+        ):
+            continue
         start = 0
         while True:
             index = compact.find(term, start)

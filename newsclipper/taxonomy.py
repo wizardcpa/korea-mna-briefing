@@ -8,6 +8,8 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from newsclipper.event_semantics import (
+    spac_merger_vote_passed,
+    completed_spac_milestones,
     has_ambiguous_rejected_bid_and_tender,
     is_funding_program_cumulative_result,
     is_investment_fund_raising,
@@ -35,10 +37,11 @@ from newsclipper.company_extractor import (
     personal_share_disposal_parties,
     explicit_funding_recipient,
     acquisition_participation_evidence,
+    voting_cap_subscription_evidence,
     paid_new_share_owner_evidence,
 )
 from newsclipper.models import ClassifiedItem, NewsItem
-from newsclipper.geography_evidence import korean_transaction_target_operations, validated_geography_parties, transaction_geography_headline
+from newsclipper.geography_evidence import korean_transaction_target_operations, validated_geography_parties, validated_geography_subjects, transaction_geography_headline
 from newsclipper.transaction_evidence import (
     confirmed_contract_clauses,
     failure_is_transaction_outcome,
@@ -704,6 +707,9 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
     if event_type == EVENT_NON_DEAL:
         deal_status = STATUS_UNKNOWN
         control_effect = CONTROL_UNKNOWN
+    elif item.origin != "dart" and voting_cap_subscription_evidence(item.title, item.raw_snippet):
+        deal_status = STATUS_ANNOUNCED
+        control_effect = CONTROL_UNKNOWN
     elif item.origin != "dart" and is_self_tender_offer(item.title, item.raw_snippet):
         deal_status = _owner_tender_status(item.title)
         control_effect = CONTROL_NON_CONTROL
@@ -800,6 +806,10 @@ def infer_event_type(
     if item.origin != "dart":
         if is_incidental_governance_content(item.title, item.raw_snippet):
             return EVENT_NON_DEAL
+        if is_underwriting_or_acquisition_support(item.title, item.raw_snippet):
+            return EVENT_NON_DEAL
+        if spac_merger_vote_passed(item.title, item.raw_snippet) or completed_spac_milestones(item.title, item.raw_snippet):
+            return EVENT_IPO
         if is_funded_largest_holder_change(item.title, item.raw_snippet):
             return EVENT_MNA if control_effect in {CONTROL_TRANSFER, CONTROL_JOINT} else EVENT_GOVERNANCE
         if is_retrospective_business_profile(item.title) or is_public_investment_promotion(item.title, item.raw_snippet):
@@ -839,7 +849,8 @@ def infer_event_type(
             return EVENT_NON_DEAL
         if headline_personnel_change_subject(item.title):
             return EVENT_GOVERNANCE
-        if is_existing_subsidiary_stake_increase(item.title, item.raw_snippet):
+        if (is_existing_subsidiary_stake_increase(item.title, item.raw_snippet)
+                or voting_cap_subscription_evidence(item.title, item.raw_snippet)):
             return EVENT_MINORITY_EQUITY
         if _is_stock_price_reaction(item.title) and (
             is_owner_stake_tender_offer(item.title, item.raw_snippet)
@@ -3348,6 +3359,13 @@ def is_active_samsung_sdi_display_stake_sale(
 
 
 def infer_geography(item: NewsItem) -> str:
+    engagement = shareholder_engagement_evidence(item.title, item.raw_snippet)
+    if engagement.get("source") == "explicit_public_transaction_opposition":
+        countries = {row["country"] for row in validated_geography_subjects(item)
+                     if row["name"] == engagement["company"]}
+        if len(countries) == 1:
+            return GEO_DOMESTIC if countries == {"KR"} else GEO_FOREIGN
+        return GEO_UNKNOWN
     verified = verified_transaction_geography(item)
     if verified:
         return verified
@@ -4067,6 +4085,8 @@ def is_specific_ipo_event(title: str, snippet: str = "") -> bool:
     compact = _compact(title)
     if _is_ipo_roundup(compact):
         return False
+    if spac_merger_vote_passed(title, snippet) or completed_spac_milestones(title, snippet):
+        return True
     if any(
         term in compact
         for term in (
@@ -4930,6 +4950,8 @@ def is_specific_startup_funding_event(title: str, snippet: str = "") -> bool:
 
 
 def is_specific_minority_equity_event(title: str, snippet: str = "") -> bool:
+    if voting_cap_subscription_evidence(title, snippet):
+        return True
     if is_acquisition_investment_participation(title, snippet):
         return True
     if is_existing_subsidiary_stake_increase(title, snippet):
@@ -5597,6 +5619,19 @@ def is_merger_remedy_supervision_reform(title: str, snippet: str = "") -> bool:
         or re.search(r"감독\s*위원.{0,16}(?:선임|선정|보수).{0,30}공정위\s*승인", text)
         or re.search(r"전담\s*감시\s*기구\s*도입", headline)
     ))
+
+
+def is_underwriting_or_acquisition_support(title: str, snippet: str = "") -> bool:
+    """Check what is underwritten, or whose program is reporting results."""
+    if re.search(r"인수\s*창업", title) and re.search(r"(?:성공\s*)?사례\s*\d+\s*건\s*배출", title):
+        return True
+    if "보험" not in title or "인수" not in title:
+        return False
+    if re.search(r"경영권|지분|사업부|영업양수|보험사(?:를|의)?\s*(?:공동\s*)?인수|(?:생명|손보|화재)\s*(?:공동\s*)?인수", title):
+        return False
+    return bool(re.search(r"(?:보험(?:계약|위험|리스크)|위험).{0,20}(?:공동\s*)?인수", title)
+                or (re.search(r"공동\s*인수", title)
+                    and re.search(r"보험\s*(?:종목|위험|위험요율|인수능력)|위험.{0,18}평가하고\s*인수", snippet)))
 
 
 def is_non_deal_transaction_content(title: str, snippet: str = "") -> bool:

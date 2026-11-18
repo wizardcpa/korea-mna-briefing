@@ -19,6 +19,7 @@ from newsclipper.amounts import (
     parse_korean_won_amount,
 )
 from newsclipper.company_extractor import (
+    VOTING_CAP_CHANGE,
     clean_company_candidate, extract_companies, explicit_funding_investors,
     headline_primary_transaction_clause,
     headline_primary_transaction_target,
@@ -30,6 +31,8 @@ from newsclipper.company_extractor import (
     paid_new_share_owner_evidence,
 )
 from newsclipper.event_semantics import (
+    spac_merger_vote_passed,
+    completed_spac_milestones,
     amount_is_share_cancellation,
     has_confirmed_regulatory_approval,
     has_non_transaction_amount_context,
@@ -41,6 +44,7 @@ from newsclipper.event_semantics import (
     is_tax_reform_policy_title,
 )
 from newsclipper.event_history import (
+    _canonical_decimal_text,
     _current_named_executive_departure,
     _confirmed_news_stake_ratio_facts,
     _has_explicit_transaction_price_revision,
@@ -1426,10 +1430,15 @@ def _telegram_supplement_entries(
             entries.append((amount, amount_facts.union(_telegram_visible_structured_facts(item, amount))))
 
     title_key = re.sub(r"[^가-힣a-z0-9]", "", title.lower())
+    asset = item.item.metadata.get("scoped_asset_evidence") or {}
+    seller = asset.get("seller", "") if asset.get("source") == "subsidiary_owned_business_sale" else ""
+    if seller and seller not in title:
+        entries.append((f"매도자 {asset['parent']} 자회사 {seller}", set()))
     related = [
         company for company in (related_companies or [])
         if (key := re.sub(r"[^가-힣a-z0-9]", "", company.lower()))
         and key not in title_key
+        and company != seller
         and key not in {"부동산", "분리", "분할", "사업부", "마트사업부", "대형마트", "본체", "경영권", "지분", "자회사", "계열사"}
     ]
     if related:
@@ -1467,6 +1476,7 @@ def _telegram_title_already_describes_stage(title: str, label: str) -> bool:
 def _telegram_supplement_stage_facts(label: str) -> set[str]:
     labels = {
         "거래 종결": "status:completed", "계약 체결": "status:contract",
+        "주주총회 합병안 가결": "status:merger-shareholder-approved",
         "일부 거래 완료·잔여 거래 예정": "status:partial-completed",
         "우선협상대상자 선정": "status:preferred-bidder",
         "매각공고 게시": "status:sale-notice-published",
@@ -1551,7 +1561,7 @@ def _telegram_cluster_presentation_kwargs(cluster: IssueCluster) -> dict:
         "related_companies": _telegram_cluster_related_companies(cluster),
         "stage_label_override": stage_label_override,
         "amount_override": _cluster_transaction_amount(cluster, primary),
-        "title_override": _funding_display_title(cluster) or None,
+        "title_override": _cluster_title_override(cluster, primary) or None,
         "evidence_facts": material_event_facts(cluster),
     }
 
@@ -1611,6 +1621,8 @@ def _telegram_cluster_lines(
         update_prefix = "- 중요 공시: " if is_material_filing else "- 중요 후속: "
         if not is_material_filing and tender_offer_claim_context(material_extra.item.title):
             update_prefix = "- 해명·주의: "
+        elif material_extra.item.metadata.get("subsidiary_sale_rumor_evidence", {}).get("regulator_no_filing"):
+            update_prefix = "- 현지 당국 입장: "
         update_line = (
             _tg(update_prefix)
             + _telegram_link(material_extra.item.url, update_title)
@@ -2277,6 +2289,13 @@ def _telegram_title_facts(item: ClassifiedItem, title: str) -> set[str]:
         tags=[],
     )
     facts = material_event_facts([visible_item])
+    if item.item.metadata.get("voting_cap_subscription_evidence") and (cap := VOTING_CAP_CHANGE.search(title)):
+        return {"condition:voting-cap:" + _canonical_decimal_text(cap["new"])}
+    # This response can name the bank only in the source's lead. The
+    # regulator's distinct statement must still be visible in the shown title.
+    if (item.item.metadata.get('subsidiary_sale_rumor_evidence', {}).get('regulator_no_filing')
+            and re.search(r'(?:당국|감독청).{0,20}공식\s*보고\s*없', title)):
+        facts = {'status:regulator-no-filing'}
     if largest_shareholder_change_parties(title):
         # The title itself proves the ownership result and prints its stake.
         # Recover only that explicit ratio; do not restore hidden classifier
@@ -3436,10 +3455,18 @@ def _cluster_primary_item(cluster: IssueCluster) -> ClassifiedItem:
     return max(alternatives, key=_cluster_item_sort_key) if alternatives else primary
 
 
+def _cluster_title_override(cluster: IssueCluster, primary: ClassifiedItem) -> str:
+    terms = primary.item.metadata.get("voting_cap_subscription_evidence")
+    if terms and (cap := VOTING_CAP_CHANGE.search(primary.item.title)):
+        return (f"{terms['buyer']}·{terms['target']}, 주식 인수 계약의 "
+                f"의결권 한도 {cap['old']}%→{cap['new']}%")
+    return _funding_display_title(cluster)
+
+
 def delivery_cluster_title(cluster: IssueCluster) -> str:
     """Return the exact title the selected card can safely display."""
     primary = _cluster_primary_item(cluster)
-    return _funding_display_title(cluster) or _telegram_display_title(primary.item.title, source_url=primary.item.url)
+    return _cluster_title_override(cluster, primary) or _telegram_display_title(primary.item.title, source_url=primary.item.url)
 
 
 def _cluster_editorial_item(cluster: IssueCluster) -> ClassifiedItem:
@@ -4622,6 +4649,11 @@ def _strategic_investment_label(item: ClassifiedItem) -> str:
 
 
 def _startup_investment_label(item: ClassifiedItem) -> str:
+    completion = completed_spac_milestones(item.item.title, item.item.raw_snippet)
+    if completion:
+        return "상장 완료" if "status:ipo-listed" in completion else "거래 종결"
+    if spac_merger_vote_passed(item.item.title, item.item.raw_snippet):
+        return "주주총회 합병안 가결"
     title = item.item.title.lower()
     text = f"{item.item.title} {item.item.raw_snippet}".lower()
     event_type = effective_event_type(item)
@@ -4769,6 +4801,8 @@ def _is_funding_process_title(title: str) -> bool:
 
 
 def _transaction_amount(item: ClassifiedItem) -> str:
+    if item.item.metadata.get("voting_cap_subscription_evidence"):
+        return ""
     if item.deal_status == "rumor" or item.item.metadata.get("_publication_amount") == "omit":
         # The original headline retains the reported figure and uncertainty.
         return ""

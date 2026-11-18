@@ -11,7 +11,7 @@ from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from decimal import Decimal
 
-from newsclipper.amounts import iter_korean_won_amounts, iter_foreign_currency_amounts, korean_won_amounts_compatible
+from newsclipper.amounts import grant_funding_amount_role, iter_korean_won_amounts, iter_foreign_currency_amounts, korean_won_amounts_compatible
 from newsclipper.transaction_evidence import failure_is_transaction_outcome
 from newsclipper.company_extractor import (
     COMPANY_CORE,
@@ -29,7 +29,7 @@ from newsclipper.company_extractor import (
     headline_personnel_change_subject, headline_primary_transaction_clause,
     headline_sale_process_subject, is_plausible_transaction_entity,
     headline_primary_transaction_target, governance_succession_evidence,
-    shareholder_engagement_evidence, ownership_statistics_evidence, portfolio_finance_rebuttal_evidence,
+    subsidiary_sale_rumor_evidence, shareholder_engagement_evidence, ownership_statistics_evidence, portfolio_finance_rebuttal_evidence,
     joint_acquisition_evidence, scoped_asset_transaction_evidence,
 )
 from newsclipper.entity_identity import (
@@ -1196,6 +1196,9 @@ def verified_typed_event_key(cluster_or_items: IssueCluster | Sequence[Classifie
     if not items:
         return ""
     for item in items:
+        item.item.metadata.pop('subsidiary_sale_rumor_evidence', None)
+        if rumor := subsidiary_sale_rumor_evidence(item.item.title, item.item.raw_snippet):
+            item.item.metadata['subsidiary_sale_rumor_evidence'] = rumor
         item.item.metadata.pop("joint_acquisition_evidence", None)
         evidence = joint_acquisition_evidence(item.item.title, item.item.raw_snippet)
         if evidence:
@@ -1210,7 +1213,7 @@ def verified_typed_event_key(cluster_or_items: IssueCluster | Sequence[Classifie
             _reconcile_ownership_statistics(items)
             _reconcile_portfolio_responses(items)
             _reconcile_scoped_assets(items)
-            keys = {_dart_business_transfer_key(item) or _ownership_statistics_key(item) or _portfolio_response_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item) for item in items}
+            keys = {_dart_business_transfer_key(item) or _ownership_statistics_key(item) or _portfolio_response_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item) or _subsidiary_rumor_key(item) for item in items}
             return next(iter(keys)) if len(keys) == 1 and "" not in keys else ""
 
 
@@ -1357,6 +1360,13 @@ def _reconcile_portfolio_responses(items: Sequence[ClassifiedItem]) -> None:
             }
 
 
+def _subsidiary_rumor_key(item: ClassifiedItem) -> str:
+    rumor = item.item.metadata.get('subsidiary_sale_rumor_evidence')
+    if not rumor:
+        return ''
+    return f"report:subsidiary-sale-rumor:{rumor['jurisdiction']}:{_canonical_company_name(rumor['target'])}"
+
+
 def _scoped_asset_key(item: ClassifiedItem) -> str:
     evidence = item.item.metadata.get("canonical_scoped_asset") or item.item.metadata.get("scoped_asset_evidence")
     if not isinstance(evidence, dict) or not evidence.get("asset"):
@@ -1376,7 +1386,7 @@ def _reconcile_scoped_assets(items: Sequence[ClassifiedItem]) -> None:
         evidence = item.item.metadata.get("scoped_asset_evidence")
         if not isinstance(evidence, dict):
             continue
-        if evidence.get("kind") == "property":
+        if evidence.get("kind") == "property" or evidence.get("source") == "subsidiary_owned_business_sale":
             item.item.metadata["canonical_scoped_asset"] = dict(evidence)
         elif evidence.get("kind") in {"business_unit", "business_unit_hint"}:
             groups.setdefault((_canonical_company_name(evidence["seller"]), evidence["product"]), []).append((item, evidence))
@@ -1910,7 +1920,7 @@ def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
                     break
             if compatible:
                 return next(iter(named_owner_results))
-    for resolver in (_ownership_statistics_key, _portfolio_response_key, _joint_acquisition_key, _scoped_asset_key):
+    for resolver in (_ownership_statistics_key, _portfolio_response_key, _joint_acquisition_key, _scoped_asset_key, _subsidiary_rumor_key):
         keys = {resolver(item) for item in items}
         if len(keys) == 1 and "" not in keys:
             return next(iter(keys))
@@ -2408,7 +2418,7 @@ def _is_graphy_ray_issuer_only_dart_filing(item: ClassifiedItem) -> bool:
 
 
 def _component_conflict_event_ids(item: ClassifiedItem) -> set[str]:
-    typed_key = _ownership_statistics_key(item) or _portfolio_response_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item)
+    typed_key = _ownership_statistics_key(item) or _portfolio_response_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item) or _subsidiary_rumor_key(item)
     if typed_key:
         return {typed_key}
     result: set[str] = set()
@@ -2661,6 +2671,14 @@ def _unresolved_business_unit_owner_conflict(left: ClassifiedItem, right: Classi
 
 def transaction_scope_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     """Hard scope boundaries shared by semantic and fallback clustering."""
+    rumor_left, rumor_right = _subsidiary_rumor_key(left), _subsidiary_rumor_key(right)
+    if rumor_left or rumor_right:
+        return rumor_left != rumor_right
+    # The subsidiary-owned unit and a sale of its parent's shares have
+    # distinct subjects even when they share the seller group and a buyer.
+    if any(row.item.metadata.get('scoped_asset_evidence', {}).get('source') == 'subsidiary_owned_business_sale'
+           for row in (left, right)):
+        return _scoped_asset_key(left) != _scoped_asset_key(right)
     personal_sale_left = _personal_share_disposal_key(left)
     personal_sale_right = _personal_share_disposal_key(right)
     if personal_sale_left or personal_sale_right:
@@ -2859,7 +2877,7 @@ def _ownership_event_id(item: ClassifiedItem) -> str | None:
         return None
     if _dart_business_transfer_identity(item):
         return None
-    if _ownership_statistics_key(item) or _portfolio_response_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item):
+    if _ownership_statistics_key(item) or _portfolio_response_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item) or _subsidiary_rumor_key(item):
         return None
     if _shareholder_engagement_event_key(item):
         return None
@@ -4094,7 +4112,7 @@ def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
     business_transfer = _dart_business_transfer_key(item)
     if business_transfer:
         return business_transfer
-    typed_key = _ownership_statistics_key(item) or _portfolio_response_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item)
+    typed_key = _ownership_statistics_key(item) or _portfolio_response_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item) or _subsidiary_rumor_key(item)
     if typed_key:
         return typed_key
     engagement_key = _shareholder_engagement_event_key(item)
@@ -7171,7 +7189,7 @@ def funding_amount_review(cluster_or_items: IssueCluster | Sequence[ClassifiedIt
     subjects = {issue_key(item).removeprefix("funding:") for item in funding}
     rounds = set().union(*(funding_headline_rounds(item) for item in funding))
     claims: list[dict[str, str]] = []
-    seen: set[tuple[str, str, str, str, str]] = set()
+    seen: set[tuple[str, str, str, str, str, str]] = set()
     for classified in items:
         item = classified.item
         for source, text in (
@@ -7194,7 +7212,15 @@ def funding_amount_review(cluster_or_items: IssueCluster | Sequence[ClassifiedIt
                     after = sentence[end:end + 24]
                     if re.search(r"기업\s*가치|밸류에이션|몸값|매출|영업이익", before[-15:] + after[:10]):
                         continue
-                    if re.search(r"투자\s*참여금|출자액|개별\s*투자금|투자분", before + after) or (
+                    scoped_role = grant_funding_amount_role(sentence, start, end)
+                    year = re.search(r"(?<!\d)(20\d\d)년(?:에|에는)?\s*$", before)
+                    dated_round = re.match(r"\s*(?:규모의?\s*)?시리즈\s*([A-F])(?![a-z])", after, re.I) if year else None
+                    if (dated_round and item.published_at and int(year[1]) < item.published_at.year
+                            and len(rounds) == 1 and "series-" + dated_round[1].lower() not in rounds):
+                        role = "earlier_round"
+                    elif scoped_role:
+                        role = scoped_role
+                    elif re.search(r"투자\s*참여금|출자액|개별\s*투자금|투자분", before + after) or (
                         source == "title" and classified.event_type == "minority_equity"
                         and headline_equity_parties(item.title)
                         and _explicit_funding_recipient(classified) in subjects
@@ -7206,13 +7232,31 @@ def funding_amount_review(cluster_or_items: IssueCluster | Sequence[ClassifiedIt
                         role = "round_total"
                     else:
                         role = "unresolved"
-                    key = (item.url, source, role, currency, value)
+                    claim = {"url": item.url, "source": source, "role": role, "currency": currency, "value": value, "raw": raw, "evidence": sentence.strip()}
+                    if role in {"round_total", "unresolved"} and re.match(
+                        r"\s*(?:규모의?\s*)?(?:시리즈\s*[A-F]\s*)?투자금\s*납입을?\s*완료(?:했|하였|됐|되었)", sentence[end:], re.I,
+                    ):
+                        claim.update(role="round_total", payment="completed")
+                    key = (item.url, source, claim["role"], currency, value, claim.get("payment", ""))
                     if key in seen:
                         continue
                     seen.add(key)
-                    claims.append({"url": item.url, "source": source, "role": role, "currency": currency, "value": value, "raw": raw, "evidence": sentence.strip()})
+                    claims.append(claim)
+    # A completed payment corroborates a headline total for this round, even
+    # when another outlet describes the same sum as a target. Never promote
+    # a target alone to proceeds or erase a differently sized target.
+    paid_totals = {(c["currency"], c["value"]) for c in claims if c.get("payment") == "completed"}
+    confirmed_totals = {(c["currency"], c["value"]) for c in claims if c["role"] == "round_total"}
+    current_claims = [
+        c for c in claims if c["role"] not in {"earlier_round", "government_grant", "funding_and_grant_total"}
+    ]
+    if len(subjects) == 1 and len(rounds) == 1 and len(confirmed_totals) == 1 and paid_totals == confirmed_totals:
+        for claim in current_claims:
+            if claim["role"] == "round_target" and (claim["currency"], claim["value"]) in paid_totals:
+                claim["role"] = "reported_target_at_paid_total"
+        current_claims = [c for c in current_claims if c["role"] != "reported_target_at_paid_total"]
     values_by_role: dict[tuple[str, str], set[str]] = {}
-    for claim in claims:
+    for claim in current_claims:
         values_by_role.setdefault((claim["role"], claim["currency"]), set()).add(claim["value"])
     explicit_revision = any(
         re.search(r"(?:투자유치액|투자금액|조달액).{0,20}(?:변경|상향|하향|증액|감액|조정|정정)",
@@ -7233,9 +7277,8 @@ def funding_amount_review(cluster_or_items: IssueCluster | Sequence[ClassifiedIt
     # An unclassified paraphrase of the corroborated total does not contradict
     # that total. Differing unresolved values and explicitly different roles
     # (individual contribution/target) still require amount review.
-    confirmed_totals = {(claim["currency"], claim["value"]) for claim in claims if claim["role"] == "round_total"}
     roles = {
-        claim["role"] for claim in claims
+        claim["role"] for claim in current_claims
         if not (claim["role"] == "unresolved" and (claim["currency"], claim["value"]) in confirmed_totals)
     }
     multiple_roles = len(roles) > 1

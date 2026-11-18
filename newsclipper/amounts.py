@@ -43,6 +43,31 @@ class ForeignCurrencyAmount:
     value: Decimal
 
 
+def grant_funding_amount_role(text: str, start: int, end: int) -> str:
+    """Distinguish a grant and a combined raise-plus-grant announcement from equity proceeds."""
+    before = text[max(0, start - 115):start]
+    after = text[end:end + 38]
+    program = r"(?:스케일업\s*)?(?:팁스|TIPS)|정부\s*(?:지원금|보조금)|연구개발\s*지원금"
+    if re.search(r"(?:정부\s*지원금|보조금)\s*(?:최대\s*)?$", before) or (
+        re.search(program, before, re.I) and (
+            re.match(r"\s*(?:의\s*)?(?:연구개발\s*자금|R\s*&\s*D\s*자금|보조금|지원금)", after, re.I)
+            or (re.search(r"(?:연구개발|R\s*&\s*D)\s*(?:최대\s*)?$", before, re.I)
+                and re.match(r"\s*지원", after))
+        )
+    ):
+        return "government_grant"
+    # Require a joined funding/program phrase and a connective that binds
+    # both to this amount. A mention of TIPS elsewhere is insufficient.
+    if re.search(
+        rf"(?:투자\s*유치|시리즈\s*[A-F])\s*(?:와|과|및|·|\+)\s*"
+        rf"(?:중소벤처기업부\s*)?['‘]?(?:{program})['’]?\s*"
+        r"(?:선정(?:을|으로)?\s*)?(?:을\s*포함해|포함해|포함한|통해|으로|로)?\s*(?:총|합계)?\s*$",
+        before, re.I,
+    ):
+        return "funding_and_grant_total"
+    return ""
+
+
 def is_cumulative_funding_amount(text: str, start: int, end: int) -> bool:
     """Bind a cumulative-funding label to this amount, never the whole story.
 

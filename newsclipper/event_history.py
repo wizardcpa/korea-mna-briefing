@@ -12,6 +12,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 from newsclipper.amounts import (
     canonical_korean_won_amount,
+    grant_funding_amount_role,
     is_bid_offer_amount,
     is_cumulative_funding_amount,
     iter_korean_won_amounts,
@@ -38,6 +39,9 @@ from newsclipper.company_extractor import (
     paid_new_share_owner_evidence,
     personal_share_disposal_parties,
     shareholder_engagement_evidence,
+    subsidiary_sale_rumor_evidence,
+    VOTING_CAP_CHANGE,
+    voting_cap_subscription_evidence,
 )
 from newsclipper.entity_identity import legacy_acronym_event_ids
 from newsclipper.transaction_evidence import (
@@ -47,6 +51,9 @@ from newsclipper.transaction_evidence import (
     headline_is_operational_investment,
 )
 from newsclipper.event_semantics import (
+    spac_merger_vote_passed,
+    completed_spac_milestones,
+    NAMED_SPAC_MERGER_HEADLINE,
     amount_is_share_cancellation,
     has_confirmed_regulatory_approval,
     has_regulatory_subcommittee_passage,
@@ -1193,6 +1200,9 @@ def _receipt_corrected_event_signature(item: ClassifiedItem) -> tuple[str, str] 
     from newsclipper.event_semantics import self_tender_issuer
     from newsclipper.company_extractor import governance_succession_evidence
 
+    rumor = subsidiary_sale_rumor_evidence(item.item.title, item.item.raw_snippet)
+    if rumor:
+        return 'local-bank-sale-rumor', rumor['jurisdiction'] + '|' + canonical_company_name(rumor['target'])
     personnel = _current_named_executive_departure(item)
     if personnel:
         return "personnel", personnel[0]
@@ -1288,6 +1298,18 @@ def _receipt_identity_comparison_facts(
         # The empty snippet is deliberate: metadata and an unseen article body
         # cannot supply facts that the recipient never saw in the sent card.
         projected = classify_item(NewsItem(title, url, urlsplit(url).hostname or "", sent_at, "", "news_search"), queries)
+        if re.search(r'(?:당국|감독청).{0,20}공식\s*보고\s*없', title):
+            # Older sends did not record the regulator's statement as a fact.
+            # Bind its exact visible title and URL to current source-backed
+            # bank evidence, never to an unqualified geographic legacy ID.
+            for signature, event_ids in wanted_corrections.items():
+                if signature[0] != 'local-bank-sale-rumor':
+                    continue
+                for event_id in event_ids:
+                    if any(event_url_hash(row.item.url) == url_hash and row.item.title == title and
+                           row.item.metadata.get('subsidiary_sale_rumor_evidence', {}).get('regulator_no_filing')
+                           for row in current_items[event_id]):
+                        result.setdefault(event_id, set()).add('status:regulator-no-filing')
         scope = _receipt_process_or_funding_scope(projected)
         for event_id in wanted_scopes.get(scope, ()):
             current = current_items[event_id]
@@ -1464,6 +1486,20 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     items = [item for item in items if item.item.origin == "dart" or not headline_is_operational_investment(item.item.title, item.item.raw_snippet)]
     if not items:
         return {"status:observed"}
+    if all(item.item.origin != "dart" and "의결" in item.item.title for item in items):
+        terms = [voting_cap_subscription_evidence(item.item.title, item.item.raw_snippet) for item in items]
+        if all(terms):
+            # Only the contract ceiling changed. Neither historical subscription
+            # money nor a completed equity acquisition is a new deal fact.
+            return {"condition:voting-cap:" + _canonical_decimal_text(term["new_cap"]) for term in terms}
+    if all(item.item.origin != 'dart' and re.search(r'인수설|매각설', item.item.title) for item in items):
+        responses = [subsidiary_sale_rumor_evidence(item.item.title, item.item.raw_snippet) for item in items]
+        if all(responses):
+            # Ownership and price in the source background often refer to a
+            # completed sale of a different local affiliate. Only the expressly
+            # attributed response is new on this rumour's timeline.
+            return {'status:regulator-no-filing' if row['regulator_no_filing'] else 'status:denied'
+                    for row in responses}
     if items and all(
         item.event_type == EVENT_MARKET_INSIGHT for item in items
     ):
@@ -1504,6 +1540,15 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     )
     for index, classified in enumerate(items):
         item = classified.item
+        if item.origin != "dart" and (completion := completed_spac_milestones(item.title, item.raw_snippet)):
+            facts.update(completion)
+            if "status:completed" in completion:
+                state_observations.append((event_item_chronology_key(classified, index), "completed", False))
+            continue
+        if item.origin != "dart" and spac_merger_vote_passed(item.title, item.raw_snippet):
+            facts.add("status:merger-shareholder-approved")
+            state_observations.append((event_item_chronology_key(classified, index), "shareholder-vote", False))
+            continue
         if item.origin != "dart" and ownership_statistics_evidence(item.title, item.raw_snippet):
             # Aggregated ownership research is not a purchase by the ranked
             # person. Its methodology may count future tenders and historic
@@ -1812,7 +1857,10 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
                     or not _round_facts(str(claim.get("evidence") or ""))
                     or _round_facts(item.title) == _round_facts(str(claim.get("evidence") or ""))
                 )
-                for value in _funding_material_amount_discriminators(str(claim.get("evidence") or ""))
+                for value in (
+                    _funding_material_amount_discriminators(str(claim.get("evidence") or ""))
+                    & _funding_amount_discriminators(str(claim.get("raw") or ""))
+                )
             }
             if any(claim.get("role") == "round_target" and claim.get("url") == item.url for claim in amount_review.get("claims", [])):
                 facts.update(value.replace("amount:", "funding-target:", 1) for value in funding_amounts)
@@ -3899,6 +3947,14 @@ def _is_trusted_capital_market_event_id(cluster: IssueCluster, semantic_id: str)
     subject = semantic_id.removeprefix("capital-market:").removesuffix(suffix)
     if not subject or subject in AMBIGUOUS_FUNDING_SUBJECTS:
         return False
+    if suffix == ":spac-merger" and "|" in subject:
+        for row in cluster.items:
+            parties = NAMED_SPAC_MERGER_HEADLINE.match(row.item.title)
+            if (parties and tuple(subject.split("|")) == (
+                    canonical_company_name(parties["spac"]), canonical_company_name(parties["issuer"]))
+                    and (spac_merger_vote_passed(row.item.title, row.item.raw_snippet)
+                         or completed_spac_milestones(row.item.title, row.item.raw_snippet))):
+                return True
     normalized = _normalize_material_text(
         " ".join(
             f"{item.item.title} {item.item.raw_snippet}"
@@ -4064,7 +4120,7 @@ def _funding_material_amount_discriminators(value: str) -> set[str]:
 
     result: set[str] = set()
     for amount_span, fact in candidates:
-        if is_cumulative_funding_amount(text, *amount_span):
+        if is_cumulative_funding_amount(text, *amount_span) or grant_funding_amount_role(text, *amount_span):
             continue
         positive_distance = min(
             _span_distance(amount_span, context_span)
@@ -4811,6 +4867,7 @@ def _confirmed_news_stake_ratio_facts(
         return set()
 
     title = html.unescape(classified.item.title).lower()
+    title = VOTING_CAP_CHANGE.sub(" ", title)
     stake_terms = re.compile(r"(?:지분(?:율)?|보유\s*지분|주식|의결권)")
     conclusive_actions = re.compile(
         r"(?:취득|인수|매입|확보|보유|늘렸|늘려|확대|매각|처분|양도|"

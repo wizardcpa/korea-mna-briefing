@@ -20,6 +20,9 @@ from pathlib import Path
 from typing import Any
 
 from newsclipper.dedupe import canonical_article_url_key
+from newsclipper.company_extractor import (
+    shareholder_engagement_evidence, subsidiary_sale_rumor_evidence, voting_cap_subscription_evidence,
+)
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.sources.title_recovery import _is_public_article_url, _SameArticleRedirect
 
@@ -99,6 +102,11 @@ def _names_a_subsidiary(name: str, title: str) -> bool:
 
 
 def _bindings(item: NewsItem) -> list[tuple[str, str]]:
+    if shareholder_engagement_evidence(item.title, item.raw_snippet).get("source") == "explicit_public_transaction_opposition":
+        return []
+    if rumor := subsidiary_sale_rumor_evidence(item.title, item.raw_snippet):
+        if rumor["owner"] and rumor["target"]:
+            return [("seller", rumor["owner"]), ("target", rumor["target"])]
     roles = item.metadata.get("transaction_party_roles", {})
     if not roles:
         # Some target-led cards intentionally have no buyer. Read explicit
@@ -111,6 +119,13 @@ def _bindings(item: NewsItem) -> list[tuple[str, str]]:
         # company each time the same source is validated or shared.
         headline = _name(item.title)
         names = {name for name in names if _name(name) in headline}
+        # A generic last word extracted from a spaced corporate name cannot
+        # replace that exact corporation unless it was also named separately.
+        headline_body = re.sub(r"^(?:\s*\[[^\]]+\]\s*)+", "", item.title)
+        names = {name for name in names if not any(
+            other.endswith(" " + name) and not _mentioned(name, headline_body.replace(other, " "))
+            for other in names
+        )}
         targets = []
         for name in names:
             if not name or not _mentioned(name, item.title) or _names_a_subsidiary(name, item.title):
@@ -163,6 +178,16 @@ def _current_snippet_buyers(item: NewsItem, bindings: list[tuple[str, str]]) -> 
     names = {row.get("name", "") for row in _load_registry() if isinstance(row, dict)}
     names = {name for name in names if name and name not in targets and _name(name) in dense}
     buyers = set()
+    # A locally defined fund-manager abbreviation in the headline can refer
+    # to different legal entities elsewhere. Bind its expanded name only
+    # where this excerpt attributes the acquisition to that manager.
+    for legal in names:
+        alias = re.search(re.escape(legal) + r"\s*\(이하\s+([가-힣A-Za-z0-9&.-]{2,30})\)(?:이|가|은|는)\s", text)
+        if alias and len(targets) == 1 and re.search(
+            rf"(?:^|[\s’']){re.escape(alias[1])}\s*[,，]\s*[^,，…|]{{0,60}}"
+            rf"{re.escape(next(iter(targets)))}\s+(?:경영권\s*)?인수", item.title,
+        ):
+            buyers.add(("buyer", legal))
     for clause in re.split(r"(?<=[.!?。])\s+|[|\r\n]+", text):
         if re.search(r"지난해|작년|과거|당시|이전\s*거래", clause):
             continue
@@ -237,7 +262,7 @@ def _headline_sale_bindings(item: NewsItem, names: set[str]) -> list[tuple[str, 
     position, target = max(matches)
     tail = before[position + len(target):]
     tail = re.sub(r"^[’'\"”]?(?:까지|마저|조차|도|만)?\s*", "", tail)
-    if re.fullmatch(r"(?:[,，]\s*)?(?:(?:경영권|지분|전량|일부|주식|공개경쟁입찰|경쟁입찰|방식|회생|회사|기업)\s*)*", tail) is None:
+    if re.fullmatch(r"(?:[,，]\s*)?(?:(?:경영권|지분(?:\s*\d{1,3}(?:\.\d+)?\s*%)?|전량|일부|주식|공개경쟁입찰|경쟁입찰|방식|회생|회사|기업)\s*)*", tail) is None:
         return []
     result = [("target", target)]
     lead = re.match(r"^[\s'‘\"“]*(?P<name>[^,，]+?)['’\"”]?\s*[,，]", clause)
@@ -876,10 +901,21 @@ def enrich_unknown_geographies(
                 shared_sources.extend(row for row in source_rows if isinstance(row, dict))
     entries = []
     groups: dict[tuple[str, ...], deque] = {}
+    registry_names = {_name(row["name"]) for row in registry if isinstance(row, dict) and _valid_registry_row(row, day)}
     for classified in classified_items:
         item = classified.item
+        # Initial outbound/inbound hints can be hidden at publication without
+        # exact-party corroboration. Consult the existing dated registry when
+        # both sides are identified or the source names the subsidiary owner.
+        bindings = _bindings(item)
+        registered_roles = {role for role, name in bindings if _name(name) in registry_names}
+        complete_direction = {"buyer", "target"} <= registered_roles and (
+            classified.geography in {"outbound", "inbound", "cross_border"}
+            or voting_cap_subscription_evidence(item.title, item.raw_snippet)
+        )
+        local_sale = ("seller" in registered_roles and bool(subsidiary_sale_rumor_evidence(item.title, item.raw_snippet)))
         if classified.geography != "unknown" and not (
-            _article_rows(item, item.raw_snippet, "article_snippet", day)
+            complete_direction or local_sale or _article_rows(item, item.raw_snippet, "article_snippet", day)
             or _shared_article_rows(item, shared_sources, day)
         ):
             # Do not reopen a known country merely because a registry row is
@@ -890,7 +926,6 @@ def enrich_unknown_geographies(
         headline_names = {_name(name) for name in _headline_subject_names(item)}
         subjects = [dict(record) for record in registry if isinstance(record, dict)
                     and _name(record.get("name", "")) in headline_names and _valid_registry_row(record, day)]
-        bindings = _bindings(item)
         if not bindings:
             stats["unbound_items"] += 1
             if subjects:

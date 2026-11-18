@@ -1,0 +1,141 @@
+{
+  "source": "daily run 44196960130, collection_input.json, distinct member URL/title/excerpt",
+  "items": [
+    {
+      "url": "https://www.mt.co.kr/future/2026/11/18/2026111713420549172",
+      "title": "\"영상의학과의 필수 인프라 되겠다\"…숨빗AI, 120억 투자유치",
+      "raw_snippet": "시리즈A 투자를 유치했다고 17일 밝혔다. 또 중소벤처기업부의 스케일업 팁스(TIPS)에도 선정됐다.... 없어서는 안 될 필수 인프라가 되겠다\"고 말했다. [머니투데이 스타트업 미디어 플랫폼 '유니콘팩토리']",
+      "published_at": "2026-11-17T17:00:00+09:00",
+      "origin": "naver_news",
+      "source": "mt.co.kr"
+    },
+    {
+      "url": "https://www.news1.kr/bio/healthcare/6356886",
+      "title": "메디인테크, 338억 투자 유치…AI 내시경 넘어 수술로봇 도전",
+      "raw_snippet": "인공지능(AI) 로봇내시경 기업 메디인테크가 338억 원 규모의 시리즈C 투자를 유치하며 수술로봇 시장 진출에 속도를 낸다. 기존 진단용 내시경의 상용화 성과를 바탕으로 치료·수술 영역까지 사업을 넓혀 의료로봇...",
+      "published_at": "2026-11-18T06:00:00+09:00",
+      "origin": "naver_news",
+      "source": "news1.kr"
+    },
+    {
+      "url": "https://zdnet.co.kr/view/?no=20261117231316",
+      "title": "숨빗AI, 시리즈A·스케일업 팁스로 150억원 확보…\"CT·MRI 판독 AI 확장...",
+      "raw_snippet": "숨빗에이아이(이하 숨빗AI)가 시리즈A 투자 유치와 중소벤처기업부 '스케일업 팁스' 선정을 통해 총 150억원 규모의 자금을 확보하며 3차원 다중 시퀀스 영상 판독 시장 확장에 나선다. 17일 회사에 따르면, 숨빗AI는...",
+      "published_at": "2026-11-17T23:14:00+09:00",
+      "origin": "naver_news",
+      "source": "zdnet.co.kr"
+    },
+    {
+      "url": "https://platum.kr/archives/298795",
+      "title": "메디인테크, 338억 원 시리즈C 유치… AI 로봇내시경 넘어 수술로봇 개발",
+      "raw_snippet": "메디인테크는 2022년 80억 원 규모의 시리즈A, 2024년 200억 원 규모의 시리즈B를 유치했다. 이번 투자를 포함한 누적 투자 유치액은 약 622억 원이다. 2020년 설립된 메디인테크는 위·대장 내시경에 로봇 제어와 AI를 붙였다....",
+      "published_at": "2026-11-17T17:48:00+09:00",
+      "origin": "naver_news",
+      "source": "platum.kr"
+    },
+    {
+      "url": "https://www.mt.co.kr/future/2026/11/18/2026111713420549172",
+      "title": "\"영상의학과의 필수 인프라 되겠다\"…숨빗AI, 120억 투자유치",
+      "raw_snippet": "생성형 AI(인공지능) 기반 의료영상 판독 솔루션 기업 숨빗에이아이가 120억원 규모의 시리즈A 투자를 유치했다고 17일 밝혔다. 또 중소벤처기업부의 스케일업 팁스(TIPS)에도 선정됐다. 숨빗에이아이는...",
+      "published_at": "2026-11-17T17:00:00+09:00",
+      "origin": "naver_news",
+      "source": "mt.co.kr"
+    },
+    {
+      "url": "https://byline.network/?p=9004111222628143",
+      "title": "메디인테크, 338억원 규모 시리즈C 투자 유치",
+      "raw_snippet": "이치원 메디인테크 대표는 “이번 시리즈C 투자유치는 그동안 축적해 온 로봇내시경 기술과 상용화 성과를 바탕으로 다음 성장 단계를 준비하는 중요한 계기가 될 것”이라며 “AI 로봇내시경의 국내외 공급을...",
+      "published_at": "2026-11-17T15:38:00+09:00",
+      "origin": "naver_news",
+      "source": "byline.network"
+    },
+    {
+      "url": "https://www.etnews.com/20261117000334",
+      "title": "메디인테크, 338억원 투자유치 추진…로봇내시경 넘어 수술로봇 사업 확...",
+      "raw_snippet": "메디인테크가 338억원 규모의 시리즈C 투자유치를 추진하며 수술로봇 사업 확대에 속도를 낸다. 로봇내시경의 국내외 공급을 시작한 데 이어 신규 투자금을 활용해 제품군을 늘리고 치료·수술 분야로 사업 영역을 넓힐...",
+      "published_at": "2026-11-17T15:26:00+09:00",
+      "origin": "naver_news",
+      "source": "etnews.com"
+    },
+    {
+      "url": "https://www.newsis.com/view/NISX20261117_0003871692",
+      "title": "\"CT·MRI로 확대\"…숨빗AI, 시리즈A 120억원 유치",
+      "raw_snippet": "생성형 인공지능(AI) 기반 의료영상 판독 솔루션 기업 숨빗에이아이(이하 숨빗AI)가 약 120억원 규모의 시리즈A 투자를 유치했다. 정부 연구개발 지원사업에도 선정되면서 흉부 엑스레이에 이어 컴퓨터단층촬영(CT)...",
+      "published_at": "2026-11-17T15:17:00+09:00",
+      "origin": "naver_news",
+      "source": "newsis.com"
+    },
+    {
+      "url": "https://new.dailypharm.com/user/news/344688?REFERER=NP",
+      "title": "메디인테크, 시리즈C 338억 확보…수술로봇 개발 추진",
+      "raw_snippet": "이치원 메디인테크 대표는 \"이번 시리즈C 투자유치는 그동안 축적해 온 로봇내시경 기술과 상용화 성과를 바탕으로 다음 성장 단계를 준비하는 중요한 계기가 될 것\"이라며 \"AI 로봇내시경의 국내외 공급을 확대하고...",
+      "published_at": "2026-11-17T14:58:00+09:00",
+      "origin": "naver_news",
+      "source": "new.dailypharm.com"
+    },
+    {
+      "url": "https://www.etnews.com/20261117000304",
+      "title": "국내 첫 생성형 AI 의료기기 허가 기업 '숨빗AI', 시리즈A 120억원 유치",
+      "raw_snippet": "생성형 인공지능(AI) 기반 의료영상 판독 솔루션을 개발하는 숨빗AI가 시리즈A 투자 유치와 중소벤처기업부 스케일업 팁스 선정으로 총 150억원 규모의 자금을 확보했다고 17일 밝혔다. 숨빗AI는 SV인베스트먼트가...",
+      "published_at": "2026-11-17T14:36:00+09:00",
+      "origin": "naver_news",
+      "source": "etnews.com"
+    },
+    {
+      "url": "https://www.mk.co.kr/article/12211124",
+      "title": "AI 의료영상 판독…숨빗AI, 시리즈A 120억 원 유치",
+      "raw_snippet": "스케일업 팁스 선정…R&D 최대 30억 지원 생성형 AI 기반 의료영상 판독 솔루션을 개발하는 숨빗에이아이(Soombit.ai Inc·숨빗AI)가 시리즈A 투자 유치와 중소벤처기업부 스케일업 팁스 선정을 포함해 총 150억 원 규모의...",
+      "published_at": "2026-11-17T14:03:00+09:00",
+      "origin": "naver_news",
+      "source": "mk.co.kr"
+    },
+    {
+      "url": "https://www.mt.co.kr/future/2026/11/17/2026111709431653407",
+      "title": "메디인테크, 338억 규모 시리즈C 투자 유치 순항…수술로봇 시장 공략",
+      "raw_snippet": "이치원 메디인테크 대표는 \"이번 시리즈C 투자유치는 그동안 축적해 온 로봇내시경 기술과 상용화 성과를 바탕으로 다음 성장 단계를 준비하는 중요한 계기가 될 것\"이라며 \"AI 로봇내시경의 국내외 공급을 확대하고...",
+      "published_at": "2026-11-17T13:00:00+09:00",
+      "origin": "naver_news",
+      "source": "mt.co.kr"
+    },
+    {
+      "url": "https://www.rapportian.com/news/articleView.html?idxno=242526",
+      "title": "메디인테크, 338억 시리즈C 투자 유치…\"수술 로봇 개발 추진\"",
+      "raw_snippet": "이치원 대표는 \"시리즈C 투자 유치는 그동안 축적해 온 로봇 내시경 기술과 상용화 성과를 바탕으로 다음 성장 단계를 준비하는 중요한 계기가 될 것\"이라며 \"AI 로봇 내시경의 국내외 공급을 확대하고 자율 조향과 정밀...",
+      "published_at": "2026-11-17T11:26:00+09:00",
+      "origin": "naver_news",
+      "source": "rapportian.com"
+    },
+    {
+      "url": "https://www.news2day.co.kr/article/20261117500085",
+      "title": "메디인테크, 338억 규모 시리즈C 투자 유치... AI 로봇 수술 고도화 속도",
+      "raw_snippet": "17일 벤처투자업계에 따르면 메디인테크는 338억원 규모의 시리즈C 투자를 유치했다. 이번 투자 라운드는 기존 투자사인 에이티넘인베스트먼트와 신규 투자사인 케이비인베스트먼트가 리드했으며...",
+      "published_at": "2026-11-17T10:04:00+09:00",
+      "origin": "naver_news",
+      "source": "news2day.co.kr"
+    },
+    {
+      "url": "https://www.rapportian.com/news/articleView.html?idxno=242516",
+      "title": "숨빗AI, 시리즈A 120억 투자 유치…\"생성형 AI 제품군 확대\"",
+      "raw_snippet": "숨빗AI(대표 배웅)는 최근 SV인베스트먼트가 주도한 약 120억 원 규모의 시리즈A 투자 유치를 마무리했으며, 중소벤처기업부의 '스케일업 팁스' 특화형 과제에도 선정돼 3년간 최대 30억 원의 연구개발 자금을 연계...",
+      "published_at": "2026-11-17T09:58:00+09:00",
+      "origin": "naver_news",
+      "source": "rapportian.com"
+    },
+    {
+      "url": "https://magazine.hankyung.com/job-joy/article/202611171087d",
+      "title": "엑스레이 판독도 AI가 한다…숨빗AI, 120억원 투자 유치",
+      "raw_snippet": "생성형 인공지능(AI) 의료기기 개발사 숨빗AI가 120억원 규모의 시리즈A 투자를 유치했다. 정부 연구개발(R&D) 지원금 30억원까지 확보하면서 총 150억원 규모의 자금을 마련했다. 숨빗AI는 17일 SV인베스트먼트가...",
+      "published_at": "2026-11-17T09:40:00+09:00",
+      "origin": "naver_news",
+      "source": "magazine.hankyung.com"
+    },
+    {
+      "url": "https://www.edaily.co.kr/News/Read?newsId=02407526645646704&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "title": "메디인테크, 338억 규모 시리즈C 투자 유치…“수술로봇 시장 공략”",
+      "raw_snippet": "글로벌 의료로봇 스타트업 메디인테크가 338억원 규모의 시리즈C 투자를 유치하며 차세대 수술로봇 시장 공략에 속도를 낸다. 메디인테크는 지난 2일과 13일에 걸쳐 총 338억원 규모의 시리즈C 투자금 납입을 완료했다고...",
+      "published_at": "2026-11-17T08:36:00+09:00",
+      "origin": "naver_news",
+      "source": "edaily.co.kr"
+    }
+  ]
+}

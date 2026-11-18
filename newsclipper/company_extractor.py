@@ -843,6 +843,98 @@ def issuer_tender_response_target(title: str, snippet: str = "") -> str:
     return issuer
 
 
+VOTING_CAP_CHANGE = re.compile(
+    r"(?:의결권|의결\s*지분)\s*(?:행사\s*)?(?:한도|상한)\s*"
+    r"(?P<old>\d{1,3}(?:\.\d+)?)\s*%\s*(?:→|⇒|에서)\s*"
+    r"(?P<new>\d{1,3}(?:\.\d+)?)\s*%"
+)
+
+
+def voting_cap_subscription_evidence(title: str, snippet: str = "") -> dict[str, str]:
+    """Resolve the investor and share issuer for an existing subscription amendment."""
+    if "의결" not in title or not (cap := VOTING_CAP_CHANGE.search(title)):
+        return {}
+    if (max(float(cap["old"]), float(cap["new"])) > 100
+            or re.search(r"추진|검토|목표|제안|예정|가능성|경영권|공동\s*지배|최대주주|[?？]", title)
+            or re.search(r"(?:지분|주식)\s*\d+(?:\.\d+)?\s*%\s*(?:를|을)?\s*(?:취득|확보|보유)", title)
+            or re.search(r"(?:경영권|지배권)\s*(?:을|를)?\s*(?:취득|이전|인수|확보)|공동\s*지배\s*계약", snippet)):
+        return {}
+    # The actor named in the headline must also be the subscription counterparty.
+    # The mining project or asset mentioned in the headline does not name its issuer.
+    lead = re.match(rf"^\s*(?:\[[^\]]+\]\s*)*(?P<actor>{COMPANY_CORE})\s*[,，]", title)
+    parties = re.search(
+        rf"['‘“\"](?P<issuer>{COMPANY_CORE})(?:\s*\([^)]+\))?['’”\"](?:은|는|이|가)\s+"
+        rf"(?P<investor>{COMPANY_CORE}?)(?:과|와)\s+(?:[\d,.]+\s*(?:조|억|만)?\s*(?:원|달러)\s*(?:규모의?\s*)?)?"
+        r"(?:주식|신주)\s*인수\s*계약", snippet,
+    )
+    if not lead or not parties:
+        return {}
+    buyer = clean_company_candidate(parties['investor'])
+    target = clean_company_candidate(parties['issuer'])
+    actor = lead['actor'].removesuffix('그룹')
+    if not actor or not target or buyer == target or not buyer.startswith(actor):
+        return {}
+    if not re.search(r"투자\s*(?:규모|금액).{0,45}기존\s*계약과\s*동일|투자\s*약정\s*유지", snippet):
+        return {}
+    return {"buyer": buyer, "target": target, "new_cap": cap["new"]}
+
+
+def subsidiary_sale_rumor_evidence(title: str, snippet: str = "") -> dict:
+    """Bind a bank sale denial to its named local bank and jurisdiction."""
+    if not re.search(r"(?:인수|매각)설", title) or not re.search(r"인도네시아|인니", title):
+        return {}
+    regulator = bool(re.search(r'(?:당국|감독청).{0,20}공식\s*보고\s*없', title))
+    if not regulator and not re.search(r"계획\s*없|부인|선\s*그어|정면\s*진화|지배구조\s*변화\s*없", title):
+        return {}
+    # A plan to sell the subsidiary's assets or another affiliate is a
+    # distinct transaction, even when the local bank appears as the seller.
+    if re.search(r"(?:대출|채권|부동산|자산|자회사|지점)\s*(?:의\s*)?(?:인수|매각)설", title):
+        return {}
+    bank = r"[A-Za-z가-힣0-9]{1,16}뱅크"
+    named = re.search(rf"(?P<bank>{bank})(?:의)?\s*(?:지분\s*)?(?:매각|인수)설", title)
+    if not named:
+        named = re.search(rf"(?P<bank>{bank})[.…⋯]+\s*(?:인니|인도네시아)\s*(?:인수|매각)설", title)
+    relation = re.search(rf"(?P<owner>[A-Za-z가-힣]+은행)(?:의)?\s*현지법인\s+(?P<bank>{bank})", snippet)
+    if not named and relation:
+        # A parent-led headline must identify the same parent; a passing
+        # subsidiary mention cannot disambiguate some other issuer's rumour.
+        parent = relation['owner']
+        if re.match(re.escape(parent) + r"(?=\s|[,，])", title.replace('銀', '은행')):
+            named = relation
+    if not named or (relation and named['bank'] != relation['bank']):
+        return {}
+    target = named['bank']
+    owner = relation['owner'] if relation else ''
+    if not owner and re.match(r"^(?:KB)?국민은행[,，]", title) and re.search(r"KB국민은행", snippet):
+        owner = 'KB국민은행'
+    return {'owner': owner, 'target': target, 'jurisdiction': '인도네시아',
+            'regulator_no_filing': regulator}
+
+
+def _subsidiary_business_sale(lead: str, snippet: str) -> dict[str, str]:
+    # A parent-led description may name a subsidiary as the actual owner.
+    # Bind the same buyer, parent and unit in the affirmative current clause.
+    if '자회사' not in snippet or '사업' not in lead:
+        return {}
+    match = re.match(rf"^(?P<buyer>{COMPANY_CORE}(?:\s+PE)?)\s*[,，]\s*(?P<parent>{COMPANY_CORE}?)(?:의)?\s+"
+                     r"(?P<asset>[가-힣]{2,15}사업(?:부문|부)?)\s*(?:인수|양수)(?:\s*(?:추진|계약|완료|검토))?\s*$", lead)
+    if not match:
+        return {}
+    buyer, parent, asset = (match[k] for k in ('buyer', 'parent', 'asset'))
+    sellers = set()
+    for clause in re.split(r'\s+\|\s+|[.!?…⋯]', snippet):
+        evidence = re.search(rf"(?:^|[ (]){re.escape(buyer)}\)?(?:가|이|는|은)\s+{re.escape(parent)}(?:의)?\s+"
+                             rf"자회사\s+(?P<seller>{COMPANY_CORE}?)의\s+{re.escape(asset)}\s*"
+                             r"(?:인수|양수)(?:를)?\s*(?:추진|검토|완료|계약|했다|한다)", clause)
+        if evidence and not re.search(r'당시|과거|지난해|작년|부인|아니|않|무관', clause):
+            sellers.add(clean_company_candidate(evidence['seller']))
+    if len(sellers) != 1 or '' in sellers:
+        return {}
+    seller = sellers.pop()
+    return {'kind': 'business_unit', 'seller': seller, 'buyer': buyer, 'parent': parent,
+            'asset': asset, 'source': 'subsidiary_owned_business_sale'}
+
+
 def scoped_asset_transaction_evidence(title: str, snippet: str = "") -> dict[str, str]:
     """Keep a headline's named property or owner/product unit as an asset.
 
@@ -851,6 +943,8 @@ def scoped_asset_transaction_evidence(title: str, snippet: str = "") -> dict[str
     same-owner, unique-unit reconciliation, never standalone company targets.
     """
     lead = re.sub(r"^\s*(?:\[[^\]]+\]\s*)*", "", title)
+    if subsidiary_asset := _subsidiary_business_sale(lead, snippet):
+        return subsidiary_asset
     joint = re.match(rf"^(?P<a>{COMPANY_CORE})[·ㆍ](?P<b>{COMPANY_CORE})\s*[,，]\s*(?P<body>.+)", lead)
     if joint and re.search(r"합작|공동\s*출자", joint["body"]):
         transfer = re.search(
@@ -2076,6 +2170,19 @@ def _shareholder_engagement_evidence(title: str, snippet: str) -> dict:
         headline,
     ):
         return {}
+    # The objector, investee and acquisition target are three distinct
+    # participants. A fund's nationality does not locate the underlying deal.
+    opposition = re.match(
+        rf"^(?:(?:[美英日佛獨]|미국|영국|일본|프랑스|독일)\s+)?(?:운용사|자산운용사|행동주의\s*펀드)\s+"
+        rf"(?P<actor>{COMPANY_CORE})\s*[,，]\s*(?P<company>{COMPANY_CORE}?)의\s+"
+        rf"{COMPANY_CORE}\s+인수(?:에|를)?\s+공개\s*반대(?=$|\s*[….\"“'‘])", headline,
+    )
+    if opposition and re.search(r"주주\s*가치|주주\s*이익|주주로서", f"{headline} {snippet}"):
+        actor = clean_company_candidate(opposition["actor"])
+        company = clean_company_candidate(opposition["company"])
+        if actor and company and actor != company:
+            return {"company": company, "actor": actor, "actors": (actor,), "ambiguous": False,
+                    "action": "shareholder-demand", "source": "explicit_public_transaction_opposition"}
     if not re.search(
         r"행동주의|공개서한|(?:주주|투자사)(?:들)?(?:의)?\s*(?:반발|반대)|주주들?[^.!?]{0,50}제동|"
         r"공세|저격|촉구|중단하라|택일|(?:오너|지배주주).{0,30}(?:무보수|책임)|"
@@ -2682,6 +2789,18 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
         LEADING_BRACKET_RE.sub("", clean_html_text(item.title))
     )
     snippet = clean_html_text(primary_transaction_evidence_snippet(item.title, item.raw_snippet))
+    subscription = item.metadata.get("voting_cap_subscription_evidence")
+    if subscription:
+        companies = [subscription["buyer"], subscription["target"]]
+        return {"companies": companies, "provenance": {v: ["share_subscription_agreement"] for v in companies},
+                "candidates_by_source": {"title": [v for v in companies if v in title], "structured": [],
+                                         "snippet": companies}}
+    rumor = item.metadata.get('subsidiary_sale_rumor_evidence')
+    if rumor:
+        companies = [v for v in (rumor['target'], rumor['owner']) if v]
+        return {'companies': companies, 'provenance': {v: ['local_bank_sale_response'] for v in companies},
+                'candidates_by_source': {'title': [v for v in companies if v in item.title], 'structured': [],
+                                         'snippet': [v for v in companies if v in item.raw_snippet]}}
     advised_subject = advised_current_sale_subject(item.title, item.raw_snippet) if item.origin != "dart" else ""
     if advised_subject:
         return {"companies": [advised_subject],
@@ -3113,6 +3232,16 @@ def attach_companies(item: NewsItem) -> None:
     if item.origin == "dart":
         _remove_dart_schema_parties(item)
         _bind_dart_merger_issuer_spelling(item)
+    elif subscription := voting_cap_subscription_evidence(item.title, item.raw_snippet):
+        item.metadata["voting_cap_subscription_evidence"] = subscription
+        item.metadata["transaction_party_roles"] = {"buyer": [subscription["buyer"]], "target": [subscription["target"]]}
+        item.metadata["transaction_parties"] = [subscription["buyer"], subscription["target"]]
+        item.metadata["transaction_type"] = "strategic-stake"
+    rumor = subsidiary_sale_rumor_evidence(item.title, item.raw_snippet) if item.origin != 'dart' else {}
+    if rumor:
+        item.metadata['subsidiary_sale_rumor_evidence'] = rumor
+        item.metadata['transaction_party_roles'] = {'target': [rumor['target']]}
+        item.metadata['transaction_parties'] = [rumor['target']]
     primary_title = headline_primary_transaction_clause(item.title)
     advised_subject = advised_current_sale_subject(item.title, item.raw_snippet) if item.origin != "dart" else ""
     if advised_subject:

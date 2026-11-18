@@ -218,7 +218,7 @@ def run_pipeline(
             if is_relevant(candidate, preliminary):
                 title_priority_urls.add(candidate.url)
     source_statuses["title_recovery"] = recover_article_titles(
-        recent_items, allow_network=mode == "live", priority_urls=title_priority_urls,
+        recent_items, evidence_items=raw_items, allow_network=mode == "live", priority_urls=title_priority_urls,
     )
     record_phase("title_recovery")
     # Search providers can return the same canonical article once per query,

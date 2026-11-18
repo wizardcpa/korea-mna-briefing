@@ -28,6 +28,7 @@ _TRANSACTION_HEADLINE = re.compile(
 def recover_article_titles(
     items: list[NewsItem],
     *,
+    evidence_items: list[NewsItem] | None = None,
     allow_network: bool = True,
     max_fetches: int = 40,
     timeout_seconds: float = 4.0,
@@ -60,6 +61,15 @@ def recover_article_titles(
         if key:
             groups.setdefault(key, []).append(item)
 
+    # TheBell syndicates a later portal URL for the same earlier publisher
+    # article. The original observation may supply a title, never freshness.
+    publisher_titles: dict[str, list[NewsItem]] = {}
+    for source in evidence_items or []:
+        if source.origin == "direct_source" and not _looks_truncated(source.title):
+            key = _thebell_observation_key(source.url)
+            if key:
+                publisher_titles.setdefault(key, []).append(source)
+
     pending: list[tuple[str, list[NewsItem]]] = []
     for key, members in groups.items():
         truncated = [item for item in members if _looks_truncated(item.title)]
@@ -76,8 +86,20 @@ def recover_article_titles(
                 _apply_recovery(item, evidence.title, "same_url_observation", "title", evidence.url)
                 stats["observation_recovered_items"] += 1
                 stats["recovered_items"] += 1
-            else:
-                unresolved.append(item)
+                continue
+            publisher = publisher_titles.get(_thebell_observation_key(item.url), [])
+            prefix = re.sub(r"^\s*\[더벨\](?:\[Deal Done\])?\s*", "", item.title, flags=re.I)
+            alternatives = {source.title: source for source in publisher
+                            if item.published_at is not None and source.published_at is not None
+                            and item.published_at.tzinfo is not None and source.published_at.tzinfo is not None
+                            and source.published_at <= item.published_at and _is_completion(prefix, source.title)}
+            if len(alternatives) == 1:
+                source = next(iter(alternatives.values()))
+                _apply_recovery(item, source.title, "publisher_article_key", "title", source.url)
+                stats["observation_recovered_items"] += 1
+                stats["recovered_items"] += 1
+                continue
+            unresolved.append(item)
         if unresolved:
             pending.append((key, unresolved))
 
@@ -164,6 +186,18 @@ def recover_article_titles(
 
 def _looks_truncated(value: str) -> bool:
     return bool(_TRUNCATED_END.search(value.strip()))
+
+
+def _thebell_observation_key(url: str) -> str:
+    try:
+        parts = urllib.parse.urlsplit(url)
+        if (parts.hostname not in {"thebell.co.kr", "www.thebell.co.kr"}
+                or parts.path.lower() not in {"/front/newsview.asp", "/free/content/articleview.asp"}):
+            return ""
+        keys = urllib.parse.parse_qs(parts.query).get("key", [])
+        return keys[0] if len(keys) == 1 and re.fullmatch(r"\d{20,32}", keys[0]) else ""
+    except ValueError:
+        return ""
 
 
 def is_truncated_title(value: str) -> bool:

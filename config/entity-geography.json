@@ -2,6 +2,138 @@
   "schema_version": 1,
   "entities": [
     {
+      "name": "아이엔테라퓨틱스",
+      "canonical_name": "아이엔테라퓨틱스",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://kind.krx.co.kr/external/2026/05/15/001751/20260515003880/11013.htm",
+      "official_domains": ["kind.krx.co.kr"],
+      "checked_at": "2026-11-18",
+      "verification_method": "official_search_index",
+      "evidence_text": "대웅제약 분기보고서의 종속기업 표에 아이엔테라퓨틱스의 소재국이 대한민국으로 기재돼 있다."
+    },
+    {
+      "name": "오우라",
+      "canonical_name": "Oura",
+      "country": "US",
+      "relationship": "brand_operator",
+      "source_url": "https://www.counselhealth.com/newsroom/oura-to-acquire-counsel-health-advancing-vision-for-more-connected-personalized-healthcare",
+      "official_domains": ["counselhealth.com"],
+      "checked_at": "2026-11-18",
+      "verification_method": "official_search_index",
+      "evidence_text": "The joint acquisition announcement identifies Oura as headquartered in San Francisco. Oulu, Finland is its European headquarters."
+    },
+    {
+      "name": "카운슬 헬스",
+      "canonical_name": "Counsel Health",
+      "country": "US",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.linkedin.com/company/counselhealth",
+      "official_domains": ["linkedin.com"],
+      "checked_at": "2026-11-18",
+      "verification_method": "official_search_index",
+      "evidence_text": "The Counsel Health company profile lists its headquarters and primary office as Boston, Massachusetts, US and identifies counselhealth.com as its website."
+    },
+    {
+      "name": "하이브랩",
+      "canonical_name": "하이브랩",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://hivelab.co.kr/recruit/map.html",
+      "official_domains": ["hivelab.co.kr"],
+      "checked_at": "2026-11-18",
+      "verification_method": "official_search_index",
+      "evidence_text": "하이브랩 본사 안내는 경기도 성남시 분당구 대왕판교로의 본점과 일본 법인을 구분한다."
+    },
+    {
+      "name": "J2B",
+      "canonical_name": "J2B株式会社",
+      "country": "JP",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.j2b-inc.com/company",
+      "official_domains": ["j2b-inc.com"],
+      "checked_at": "2026-11-18",
+      "verification_method": "official_search_index",
+      "evidence_text": "J2B Inc. lists its headquarters in Minato-ku, Tokyo, separately from its Korean branches."
+    },
+    {
+      "name": "인빅터스프라이빗에쿼티아시아",
+      "canonical_name": "인빅터스프라이빗에쿼티아시아",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.invictusasia.com/",
+      "official_domains": ["invictusasia.com"],
+      "checked_at": "2026-11-18",
+      "verification_method": "official_search_index",
+      "evidence_text": "인빅터스프라이빗에쿼티아시아 identifies its Korean corporation in Jung-gu, Seoul."
+    },
+    {
+      "name": "온워드홀딩스",
+      "canonical_name": "株式会社オンワードホールディングス",
+      "country": "JP",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.onward-hd.co.jp/en/company/overview.html",
+      "official_domains": ["onward-hd.co.jp"],
+      "checked_at": "2026-11-18",
+      "verification_method": "official_search_index",
+      "evidence_text": "ONWARD HOLDINGS CO., LTD. lists its head office in Chuo-ku, Tokyo, Japan."
+    },
+    {
+      "name": "세키미키그룹",
+      "canonical_name": "セキミキ・グループ株式会社",
+      "country": "JP",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://pdf.irpocket.com/C8016/xoA3/Laiu/iPOk/zMCk.pdf",
+      "official_domains": ["pdf.irpocket.com"],
+      "checked_at": "2026-11-18",
+      "verification_method": "official_search_index",
+      "evidence_text": "The issuer disclosure identifies the target Sekimiki Group company and its registered location in Chuo-ku, Fukuoka, Japan."
+    },
+    {
+      "name": "KB국민은행",
+      "canonical_name": "KB국민은행",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://omoney.kbstar.com/quics?page=C016532",
+      "official_domains": ["kbstar.com"],
+      "checked_at": "2026-11-18",
+      "verification_method": "official_search_index",
+      "evidence_text": "KB국민은행 본점 안내 identifies its main office in Yeongdeungpo-gu, Seoul."
+    },
+    {
+      "name": "다우기술",
+      "canonical_name": "다우기술",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://m.daou.co.kr/ko/company/map",
+      "official_domains": ["daou.co.kr"],
+      "checked_at": "2026-11-18",
+      "verification_method": "official_search_index",
+      "evidence_text": "다우기술은 판교 본사와 마포·서초 사무실을 별도로 안내한다."
+    },
+    {
+      "name": "블랙록마이닝",
+      "canonical_name": "Black Rock Mining Limited",
+      "country": "AU",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://blackrockmining.com.au/corporate-directory/",
+      "official_domains": ["blackrockmining.com.au"],
+      "checked_at": "2026-11-18",
+      "verification_method": "official_search_index",
+      "evidence_text": "The corporate directory identifies Black Rock Mining Limited as domiciled in Australia."
+    },
+    {
+      "name": "포스코인터내셔널",
+      "canonical_name": "포스코인터내셔널",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://kind.krx.co.kr/external/2025/03/14/002251/20250314005625/11011.htm",
+      "official_domains": ["kind.krx.co.kr"],
+      "checked_at": "2026-11-18",
+      "verification_method": "official_search_index",
+      "evidence_text": "포스코인터내셔널 사업보고서에 기재된 본점 소재지는 서울특별시 강남구이다."
+    },
+    {
       "name": "케이앤인터내셔널",
       "canonical_name": "케이앤인터내셔널",
       "country": "KR",
