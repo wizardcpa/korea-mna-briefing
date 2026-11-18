@@ -87,6 +87,23 @@ class ArchivedGeographyReplayTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     archived_geography_evidence(audit, collection, briefing)
 
+    def test_archived_legal_address_can_check_a_preliminary_country_hint_offline(self):
+        audit, collection, briefing = self.saved()
+        current = self.classified()
+        current.geography = "outbound"
+        current.item.raw_snippet += " 누리정밀(Nuri Precision Ltd.)"
+        party = audit["items"][0]["geography_evidence"]["parties"][0]
+        lei = "5493001KJTIIGC8Y1R12"
+        party.update(verification_method="official_registry_api", registry="gleif", registry_id=lei,
+                     canonical_name="Nuri Precision Ltd.", country="LU", registered_address="Example Street",
+                     registry_status="ISSUED", entity_status="ACTIVE", address_country="LU",
+                     source_url=f"https://api.gleif.org/api/v1/lei-records/{lei}",
+                     evidence_text=f"Nuri Precision Ltd. | {lei} | Example Street | LU")
+        with patch("urllib.request.OpenerDirector.open", side_effect=AssertionError("unexpected network")):
+            _, _, stats = self.restore(audit, collection, briefing, item=current)
+        self.assertEqual(stats["archived_applied_items"], 1)
+        self.assertEqual(validated_geography_parties(current.item)[0]["country"], "LU")
+
     def test_date_ttl_source_role_and_article_mismatches_are_rejected(self):
         mutations = (
             ('record', 'checked_at', '2026-10-14'),

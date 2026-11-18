@@ -8,6 +8,7 @@ from __future__ import annotations
 import codecs
 import html
 import json
+import tempfile
 from newsclipper import regex as re
 import time
 import urllib.parse
@@ -20,10 +21,12 @@ from pathlib import Path
 from typing import Any
 
 from newsclipper.dedupe import canonical_article_url_key
+from newsclipper.country_codes import ISO_ALPHA2
 from newsclipper.company_extractor import (
     shareholder_engagement_evidence, subsidiary_sale_rumor_evidence, voting_cap_subscription_evidence,
 )
 from newsclipper.models import ClassifiedItem, NewsItem
+from newsclipper.official_geography import API_METHOD, OfficialCountryLookup, official_lookup_candidate, verified_official_party
 from newsclipper.sources.title_recovery import _is_public_article_url, _SameArticleRedirect
 
 REGISTRY_PATH = Path(__file__).resolve().parents[1] / "config" / "entity-geography.json"
@@ -41,7 +44,8 @@ _PLACES = {
     "US": r"미국", "GB": r"영국", "JP": r"일본", "CN": r"중국",
     "SG": r"싱가포르", "DE": r"독일", "FR": r"프랑스", "CA": r"캐나다",
     "AU": r"호주", "IN": r"인도", "ID": r"인도네시아", "VN": r"베트남",
-    "IL": r"이스라엘", "BM": r"버뮤다",
+    "IL": r"이스라엘", "BM": r"버뮤다", "IT": r"이탈리아",
+    "LU": r"룩셈부르크", "FI": r"핀란드",
 }
 _KOREAN_OPERATING_REGIONS = (
     r"서울(?:특별시)?|부산(?:광역시)?|대구(?:광역시)?|인천(?:광역시)?|"
@@ -101,7 +105,49 @@ def _names_a_subsidiary(name: str, title: str) -> bool:
     ))
 
 
+_ASSET_COUNTRIES = "|".join(_PLACES.values())
+_LOCATED_ASSET_HEADLINE = re.compile(
+    r"^(?:\[[^\]]+\]\s*)*(?P<party>[\w.&-]+(?:\s+PE)?)\s*[,，]\s*"
+    rf"(?P<asset>(?P<place>{_ASSET_COUNTRIES})\s+(?:소재\s+)?"
+    r"(?:(?:배터리|자동차|반도체|전기차|화학|생산|조립|[A-Z]{2,8})\s*)?"
+    r"(?:공장|생산시설|사업부(?:문)?|물류센터|데이터센터))(?:을|를)?\s*"
+    r"(?P<action>매각|양도|인수|양수)(?=$|[\s…⋯.,]|계약|완료|추진|검토|결정)"
+)
+
+
+@lru_cache(maxsize=4096)
+def _located_asset(title: str) -> tuple[str, str, str, str] | None:
+    match = _LOCATED_ASSET_HEADLINE.match(title.strip())
+    if not match:
+        return None
+    country = next(code for code, places in _PLACES.items() if re.fullmatch(places, match["place"]))
+    role = "seller" if match["action"] in {"매각", "양도"} else "buyer"
+    return match["asset"], country, role, match["party"]
+
+
+def transaction_asset_location(item: NewsItem) -> dict:
+    """Record the location of the asset separately from any company's domicile."""
+    observation = _located_asset(item.title)
+    if not observation or item.origin == "dart" or not _is_public_article_url(item.url):
+        return {}
+    asset, country, role, party = observation
+    return dict(asset=asset, country=country, party_role=role, party=party, source_url=item.url)
+
+
 def _bindings(item: NewsItem) -> list[tuple[str, str]]:
+    if asset := transaction_asset_location(item):
+        # The buyer or seller is a legal entity; the identified facility is not.
+        roles = item.metadata.get("transaction_party_roles", {})
+        opposite = "seller" if asset["party_role"] == "buyer" else "buyer"
+        names = roles.get(opposite, []) if isinstance(roles, dict) else []
+        if isinstance(names, str):
+            names = [names]
+        elif not isinstance(names, list):
+            names = []
+        return [(asset["party_role"], asset["party"]), *(
+            (opposite, name) for name in names if isinstance(name, str)
+            and name not in {asset["asset"], asset["party"]} and _mentioned(name, item.title + " " + item.raw_snippet)
+        )]
     if shareholder_engagement_evidence(item.title, item.raw_snippet).get("source") == "explicit_public_transaction_opposition":
         return []
     if rumor := subsidiary_sale_rumor_evidence(item.title, item.raw_snippet):
@@ -109,6 +155,15 @@ def _bindings(item: NewsItem) -> list[tuple[str, str]]:
             return [("seller", rumor["owner"]), ("target", rumor["target"])]
     roles = item.metadata.get("transaction_party_roles", {})
     if not roles:
+        brand = re.match(
+            r"""^(?:\[[^\]]+\]\s*)*(?:['‘"“][^'’"”]{1,24}['’"”]\s*)?(?P<buyer>[가-힣A-Za-z0-9&]{2,30}),\s*"""
+            r"""(?:(?:더마|화장품|의류|뷰티|패션|식품)\s+)?브랜드\s*['‘"“](?P<target>[^'’"”]{2,30})['’"”]\s*인수(?:\s|$|[….])""",
+            item.title,
+        )
+        if brand:
+            # Geography of a brand uses its verified operator; the acquired
+            # asset and its persisted identity remain the brand itself.
+            return [("buyer", brand["buyer"]), ("target", brand["target"])]
         # Some target-led cards intentionally have no buyer. Read explicit
         # headline grammar without changing persisted identity metadata.
         names = item.metadata.get("companies", [])
@@ -159,6 +214,31 @@ def _bindings(item: NewsItem) -> list[tuple[str, str]]:
         if targets and targets == inferred_targets:
             result.extend(row for row in inferred if row[0] in {"buyer", "seller"})
     return sorted(set(result) | set(_current_snippet_buyers(item, result)))
+
+
+def domestic_open_sale_target(items: list[NewsItem]) -> bool:
+    """Explain a verified Korean target when the reports leave the buyer open."""
+    if not any("매각" in item.title for item in items):
+        return False
+    target_names = set()
+    for item in items:
+        if item.origin == "dart" or transaction_asset_location(item):
+            return False
+        text = item.title + " " + item.raw_snippet
+        if re.search(r"우선협상|우협|인수\s*후보|유력\s*원매자|인수\s*계약|매각\s*(?:완료|종결)|해외\s*(?:공장|사업장|법인)", text):
+            return False
+        roles = _bindings(item)
+        if any(role == "buyer" for role, _ in roles):
+            return False
+        targets = [party for party in validated_geography_parties(item) if party["role"] == "target"]
+        if not targets or any(p["country"] != "KR" or p["relationship"] != "exact_legal_entity" for p in targets):
+            return False
+        for party in targets:
+            name = party["name"]
+            if not re.search(re.escape(name) + r"(?:의)?\s*(?:경영권\s*|지분\s*)?매각(?:설|\s*(?:추진|검토|가능성))", text):
+                return False
+            target_names.add(party["canonical_name"])
+    return len(target_names) == 1
 
 
 def _current_snippet_buyers(item: NewsItem, bindings: list[tuple[str, str]]) -> list[tuple[str, str]]:
@@ -308,7 +388,8 @@ def validated_geography_subjects(item: NewsItem) -> list[dict[str, Any]]:
     for row in evidence.get("subjects", []) if isinstance(evidence.get("subjects"), list) else []:
         if not isinstance(row, dict) or _name(row.get("name", "")) not in names:
             continue
-        if any(row == record and _valid_registry_row(record, day) for record in registry if isinstance(record, dict)):
+        if any(row == record and not record.get("transaction_scope") and _valid_registry_row(record, day)
+               for record in registry if isinstance(record, dict)):
             result.append(dict(row))
     return result
 
@@ -348,15 +429,54 @@ def _valid_registry_row(row: dict, as_of: date) -> bool:
     if not checked or not 0 <= (as_of - checked).days <= REGISTRY_TTL_DAYS:
         return False
     source = row.get("source_url", "")
-    if not _is_public_article_url(source) or row.get("country") not in _PLACES:
+    if not _is_public_article_url(source) or row.get("country") not in ISO_ALPHA2:
         return False
     host = (urllib.parse.urlsplit(source).hostname or "").lower()
     domains = row.get("official_domains", [])
     if not isinstance(domains, list) or not any(host == d or host.endswith("." + d) for d in domains if isinstance(d, str) and d):
         return False
+    if row.get("relationship") == "notified_transaction_party":
+        scope = row.get("transaction_scope")
+        if (not isinstance(scope, dict) or not _day(scope.get("announced_on"))
+                or not all(isinstance(scope.get(k), str) and scope[k] for k in ("buyer", "target", "seller"))
+                or row.get("name") not in {scope["buyer"], scope["target"]}):
+            return False
     return bool(row.get("name") and row.get("canonical_name") and row.get("evidence_text")
-                and row.get("relationship") in {"exact_legal_entity", "brand_operator"}
+                and row.get("relationship") in {"exact_legal_entity", "brand_operator", "notified_transaction_party"}
                 and row.get("verification_method") in {"official_search_index", "official_page"})
+
+
+def _registry_party_matches(record: dict, item: NewsItem, role: str, bindings: list[tuple[str, str]]) -> bool:
+    """A regulator's named acquisition vehicle belongs only to its notified deal."""
+    if record.get("relationship") != "notified_transaction_party":
+        return not record.get("transaction_scope")
+    scope = record.get("transaction_scope")
+    if not isinstance(scope, dict) or role not in {"buyer", "target"} or scope.get(role) != record.get("name"):
+        return False
+    day = _day(item.published_at)
+    announced = _day(scope.get("announced_on"))
+    if not day or not announced or day < announced:
+        return False
+    for party_role in ("buyer", "target"):
+        names = {_name(name) for bound_role, name in bindings if bound_role == party_role}
+        if not scope.get(party_role) or names != {_name(scope[party_role])}:
+            return False
+    # The same sponsor may also finance a previous acquisition of the target
+    # or sell it to a later bidder. Require the notified seller in that role.
+    seller = scope.get("seller")
+    if not seller:
+        return False
+    sellers = {_name(name) for party_role, name in bindings if party_role == "seller"}
+    if sellers:
+        return sellers == {_name(seller)}
+    target = re.escape(scope["target"])
+    seller_statement = (rf"(?<![가-힣A-Za-z0-9]){re.escape(seller)}(?:로부터\s+{target}(?:을|를|\s+지분을)?\s*인수|"
+                        rf"(?:은|는)\s+{target}(?:을|를)\s+(?:팔려던|매각하는|매도하는)\s*매도자)")
+    for clause in re.split(r"[.!?…|]", item.title + ". " + item.raw_snippet):
+        if (re.search(seller_statement, clause, re.I)
+                and not re.search(r"과거|당시|작년|지난해|예전|이전\s*거래|아니|아닌|부인|사실무근|하지\s*않", clause)):
+            return True
+    return False
 
 
 def _asserted_location(sentence: str, match: re.Match) -> bool:
@@ -677,7 +797,8 @@ def validated_geography_parties(item: NewsItem) -> list[dict[str, Any]]:
     as_of = _day(evidence.get("as_of"))
     if as_of is None:
         return []
-    bindings = {(role, _name(name)) for role, name in _bindings(item)}
+    bound_parties = _bindings(item)
+    bindings = {(role, _name(name)) for role, name in bound_parties}
     registry = _load_registry()
     result = []
     for row in evidence.get("parties", []) if isinstance(evidence.get("parties"), list) else []:
@@ -693,7 +814,13 @@ def validated_geography_parties(item: NewsItem) -> list[dict[str, Any]]:
             keys = ("canonical_name", "country", "relationship", "source_url", "checked_at", "verification_method", "evidence_text")
             if not any(_name(record.get("name", "")) == _name(row["name"])
                        and all(record.get(key) == row.get(key) for key in keys)
-                       and _valid_registry_row(record, as_of) for record in registry if isinstance(record, dict)):
+                       and _valid_registry_row(record, as_of)
+                       and record.get("transaction_scope") == row.get("transaction_scope")
+                       and _registry_party_matches(record, item, row["role"], bound_parties)
+                       for record in registry if isinstance(record, dict)):
+                continue
+        elif method == API_METHOD:
+            if not verified_official_party(item, row["name"], row, as_of):
                 continue
         elif method in {"article_snippet", "article_body", "shared_article_snippet", "shared_article_body"}:
             quote = row.get("evidence_text", "")
@@ -853,12 +980,15 @@ def enrich_unknown_geographies(
                                 shared_evidence_items=0, requested_urls=[])
     registry = _load_registry(registry_path)
     cache: dict[str, Any] = {}
+    entity_cache: dict[str, dict] = {}
     if cache_path is not None:
         try:
             stored = json.loads(Path(cache_path).read_text(encoding="utf-8"))
             cache = stored.get("articles", {}) if stored.get("schema_version") == 1 else {}
             if not isinstance(cache, dict):
                 cache = {}
+            if stored.get("schema_version") == 1 and isinstance(stored.get("entities"), dict):
+                entity_cache = stored["entities"]
         except (OSError, ValueError, TypeError, AttributeError):
             pass
     fetched: dict[str, str] = {}
@@ -914,18 +1044,20 @@ def enrich_unknown_geographies(
             or voting_cap_subscription_evidence(item.title, item.raw_snippet)
         )
         local_sale = ("seller" in registered_roles and bool(subsidiary_sale_rumor_evidence(item.title, item.raw_snippet)))
-        if classified.geography != "unknown" and not (
-            complete_direction or local_sale or _article_rows(item, item.raw_snippet, "article_snippet", day)
+        need_official_proof = classified.geography != "unknown" and not (
+            complete_direction or local_sale or transaction_asset_location(item) or _article_rows(item, item.raw_snippet, "article_snippet", day)
             or _shared_article_rows(item, shared_sources, day)
+        )
+        if need_official_proof and not (
+            (allow_network or entity_cache) and classified.geography in {"korea_related", "outbound", "inbound", "cross_border"}
+            and any(official_lookup_candidate(item, name) for _, name in bindings)
         ):
-            # Do not reopen a known country merely because a registry row is
-            # available. Reconcile it only when this collection has a literal
-            # current fact about the exact bound party.
             continue
         stats["examined"] += 1
         headline_names = {_name(name) for name in _headline_subject_names(item)}
         subjects = [dict(record) for record in registry if isinstance(record, dict)
-                    and _name(record.get("name", "")) in headline_names and _valid_registry_row(record, day)]
+                    and not record.get("transaction_scope") and _name(record.get("name", "")) in headline_names
+                    and _valid_registry_row(record, day)]
         if not bindings:
             stats["unbound_items"] += 1
             if subjects:
@@ -939,7 +1071,8 @@ def enrich_unknown_geographies(
         rows = []
         for role, name in bindings:
             rows.extend(dict(record, role=role, name=name) for record in registry
-                        if isinstance(record, dict) and _name(record.get("name", "")) == _name(name) and _valid_registry_row(record, day))
+                        if isinstance(record, dict) and _name(record.get("name", "")) == _name(name) and _valid_registry_row(record, day)
+                        and _registry_party_matches(record, item, role, bindings))
         rows.extend(_article_rows(item, item.raw_snippet, "article_snippet", day))
         key = canonical_article_url_key(item.url)
         original = item.metadata.get("geography_evidence")
@@ -952,7 +1085,8 @@ def enrich_unknown_geographies(
                 item.metadata.pop("geography_evidence", None)
             else:
                 item.metadata["geography_evidence"] = original
-        entry = dict(item=item, key=key, original=original, rows=rows, subjects=subjects,
+        entry = dict(item=item, key=key, original=original, rows=rows, subjects=subjects, bindings=bindings,
+                     need_official_proof=need_official_proof,
                      allow_fetch=classified.geography == "unknown",
                      operations=_shared_target_operation_rows(item, operation_sources, day))
         entries.append(entry)
@@ -968,6 +1102,18 @@ def enrich_unknown_geographies(
     # deadline so slow validation cannot silently prevent every article read.
     stats["preparation_seconds"] = round(time.monotonic() - started, 3)
     deadline = time.monotonic() + max(0, min(20.0, budget_seconds))
+    lookup = OfficialCountryLookup(entity_cache, day, allow_network,
+                                   min(deadline, time.monotonic() + 8.0),
+                                   max(.001, min(4.0, timeout_seconds)))
+    for entry in entries if lookup.live or entity_cache else []:
+        item, rows = entry["item"], entry["rows"]
+        known = {(row["role"], _name(row["name"])) for row in rows + _shared_article_rows(item, shared_sources, day)}
+        for role, name in entry["bindings"]:
+            if (role, _name(name)) not in known:
+                record = lookup.resolve(item, name)
+                if record:
+                    rows.append(dict(record, role=role, name=name))
+    stats["official_registry"] = lookup.stats
     pending = deque(groups.values())
     while pending:
         group = pending.popleft()
@@ -1000,6 +1146,8 @@ def enrich_unknown_geographies(
 
     for entry in entries:
         item, key, rows, original = entry["item"], entry["key"], entry["rows"], entry["original"]
+        if entry["need_official_proof"] and not any(row.get("verification_method") == API_METHOD for row in rows):
+            continue
         # Include later discoveries and contradictions rather than silently
         # keeping whichever publisher happened to be processed first.
         rows.extend(row for row in _shared_article_rows(item, shared_sources, day) if row not in rows)
@@ -1022,12 +1170,22 @@ def enrich_unknown_geographies(
             item.metadata.pop("geography_evidence", None)
         else:
             item.metadata["geography_evidence"] = original
-    if cache_path is not None and changed_cache:
+    if cache_path is not None and (changed_cache or lookup.changed):
         path = Path(cache_path)
+        temporary = None
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(dict(schema_version=1, articles=cache), ensure_ascii=False, indent=2), encoding="utf-8")
+            with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as handle:
+                temporary = Path(handle.name)
+                json.dump(dict(schema_version=1, articles=cache, entities=entity_cache), handle, ensure_ascii=False, indent=2)
+            temporary.replace(path)
         except OSError:
             stats["cache_write_failed"] = True
+        finally:
+            if temporary is not None and temporary.exists():
+                try:
+                    temporary.unlink()
+                except OSError:
+                    stats["cache_write_failed"] = True
     stats["elapsed_seconds"] = round(time.monotonic() - started, 3)
     return stats

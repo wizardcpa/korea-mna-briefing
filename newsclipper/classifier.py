@@ -23,6 +23,7 @@ from newsclipper import regex as re
 from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 from newsclipper.geography_evidence import all_headline_subjects_verified_foreign
+from newsclipper.corporate_funding_review import clear_equity_review, equity_review_matches_article, financing_review_issuer
 
 from newsclipper.company_extractor import (
     attach_companies, extract_companies, headline_primary_transaction_clause,
@@ -871,6 +872,8 @@ STARTUP_REAL_FUNDING_TERMS = [
 
 
 def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
+    if "corporate_equity_review" in item.metadata and not equity_review_matches_article(item):
+        clear_equity_review(item)
     attach_companies(item)
     text = f"{item.title} {item.raw_snippet}"
     current_event_evidence_text(item)
@@ -969,6 +972,8 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         # An amendment to an existing subscription can be described entirely
         # as a change in voting rights, without a new acquisition verb.
         stage, stage_tags = STRATEGIC_INVESTMENT_STAGE, ["의결권 한도 변경"]
+    if item.metadata.get("corporate_equity_review"):
+        stage, stage_tags = STRATEGIC_INVESTMENT_STAGE, ["투자유치 검토"]
     taxonomy = infer_editorial_taxonomy(item, stage)
     if taxonomy.event_type == EVENT_MARKET_INSIGHT and portfolio_finance_rebuttal_evidence(item.title, item.raw_snippet):
         # A current explanation of an old buyout's financing is commentary.
@@ -1077,6 +1082,9 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
 def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     text = f"{item.title} {item.raw_snippet}"
     title = item.title
+    if item.origin != "dart" and "합병설" in title and financing_review_issuer(item):
+        # The old merger disclosure cannot qualify as a new transaction.
+        return bool(item.metadata.get("corporate_equity_review"))
     if item.origin != "dart" and (
         is_retrospective_business_profile(title)
         or is_public_investment_promotion(title, item.raw_snippet)

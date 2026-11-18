@@ -1409,7 +1409,7 @@ def _item_taxonomy_conflict_reason(item: ClassifiedItem) -> str:
         CONTROL_JOINT,
     }:
         return "minority-equity item carries a control-change signal"
-    if event_type == EVENT_MINORITY_EQUITY and not is_specific_minority_equity_event(
+    if event_type == EVENT_MINORITY_EQUITY and not item.item.metadata.get("corporate_equity_review") and not is_specific_minority_equity_event(
         item.item.title,
         item.item.raw_snippet,
     ):

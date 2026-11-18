@@ -217,7 +217,11 @@ def restore_archived_geographies(items, evidence, *, as_of, evidence_path, evide
         item = classified.item
         key = (canonical_article_url_key(item.url), _title_text(item.title))
         saved = evidence.get(key)
-        if not saved or classified.geography != "unknown":
+        if not saved:
+            continue
+        if classified.geography != "unknown" and not any(
+            row.get("verification_method") == "official_registry_api" for row in saved["parties"]
+        ):
             continue
         # Only current classification binds roles. The archived audit's
         # company lists, taxonomy and section are deliberately never copied.

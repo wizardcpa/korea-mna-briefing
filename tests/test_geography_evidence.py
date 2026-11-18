@@ -9,9 +9,10 @@ from pathlib import Path
 from unittest.mock import patch
 
 from newsclipper.geography_evidence import (
-    _article_text, enrich_unknown_geographies, validated_geography_parties,
+    _article_text, _valid_registry_row, enrich_unknown_geographies, transaction_asset_location, validated_geography_parties,
 )
 from newsclipper.models import ClassifiedItem, NewsItem
+from newsclipper.taxonomy import verified_transaction_geography
 
 AS_OF = datetime(2026, 10, 13, 8, 10, tzinfo=timezone.utc)
 
@@ -25,6 +26,36 @@ def candidate(name="새회사", *, snippet="", geography="unknown", role="target
 
 
 class GeographyEvidenceTest(unittest.TestCase):
+    def test_facility_location_and_buyer_domicile_remain_separate(self):
+        row = candidate("핀란드 배터리 공장")
+        row.item.title = "가제트코리아, 핀란드 배터리 공장 인수 계약"
+        enrich_unknown_geographies([row], as_of=AS_OF)
+        self.assertEqual(transaction_asset_location(row.item)["country"], "FI")
+        self.assertEqual([(p["role"], p["country"]) for p in validated_geography_parties(row.item)],
+                         [("buyer", "KR")])
+        self.assertEqual(verified_transaction_geography(row.item), "outbound")
+        row.item.title = "가제트코리아, 핀란드 배터리 공장 건설사 인수"
+        self.assertFalse(transaction_asset_location(row.item))
+
+    def test_foreign_facility_for_sale_does_not_identify_a_future_buyer(self):
+        row = candidate("이탈리아 생산시설")
+        row.item.title = "가제트코리아, 이탈리아 생산시설 매각 검토"
+        enrich_unknown_geographies([row], as_of=AS_OF)
+        self.assertEqual(verified_transaction_geography(row.item), "korea_related")
+        self.assertEqual(transaction_asset_location(row.item)["country"], "IT")
+        row.item.title = "다른회사, 이탈리아 생산시설 매각 검토"
+        self.assertEqual(verified_transaction_geography(row.item), "unknown")
+
+    def test_registered_country_codes_are_independent_of_news_location_vocabulary(self):
+        row = dict(name="새회사", canonical_name="새회사", relationship="exact_legal_entity",
+                   source_url="https://company.example.com/investors", official_domains=["company.example.com"],
+                   checked_at=AS_OF.date().isoformat(), verification_method="official_page",
+                   evidence_text="Registered office on the company's legal information page.")
+        for country in ("LU", "IT", "FI", "UY", "TW"):
+            self.assertTrue(_valid_registry_row(dict(row, country=country), AS_OF.date()), country)
+        for country in ("ZZ", "EU", "UK", "USA", "", None):
+            self.assertFalse(_valid_registry_row(dict(row, country=country), AS_OF.date()), country)
+
     def test_registered_brand_operator_does_not_change_entity_or_roles(self):
         items = [candidate("완미족발"), candidate("유심사")]
         before = [copy.deepcopy(row.item.metadata) for row in items]

@@ -74,8 +74,8 @@ from newsclipper.issues import (
 from newsclipper.item_quality import is_photo_caption, representative_sort_key
 from newsclipper.geography_evidence import (
     all_headline_subjects_verified_foreign, validated_geography_parties, validated_geography_subjects,
-    transaction_geography_headline,
-    current_cross_market_tender_connection,
+    transaction_asset_location, transaction_geography_headline,
+    current_cross_market_tender_connection, domestic_open_sale_target,
 )
 from newsclipper.models import Briefing, ClassifiedItem
 from newsclipper.preflight import canonical_article_url, coalesce_history_event_clusters
@@ -1346,6 +1346,7 @@ def _telegram_item_lines(
     deal_status_override: str | None = None,
     title_override: str | None = None,
     evidence_facts: set[str] | None = None,
+    open_domestic_sale: bool = False,
 ) -> list[str]:
     clean_title = title_override or _telegram_display_title(item.item.title, source_url=item.item.url)
     safe_url = _safe_telegram_url(item.item.url)
@@ -1358,6 +1359,7 @@ def _telegram_item_lines(
         amount_override=amount_override,
         related_companies=related_companies,
         evidence_facts=evidence_facts,
+        open_domestic_sale=open_domestic_sale,
     )
     # An added parser fact is not proof that a transaction changed. The
     # current ledger stores hashes and additions, not verified before/after
@@ -1379,6 +1381,7 @@ def _telegram_supplement_entries(
     amount_override: str | None = None,
     related_companies: list[str] | None = None,
     evidence_facts: set[str] | None = None,
+    open_domestic_sale: bool = False,
 ) -> list[tuple[str, set[str]]]:
     """One optional line of evidenced facts missing from the headline.
 
@@ -1391,6 +1394,10 @@ def _telegram_supplement_entries(
     title_facts = _telegram_title_facts(item, title)
     evidence = material_event_facts([item]) if evidence_facts is None else evidence_facts
     entries: list[tuple[str, set[str]]] = []
+    if open_domestic_sale:
+        entries.append(("국내 매물 검토 · 기사상 인수자 미확인", set()))
+    if item.item.metadata.get("corporate_equity_review"):
+        return [("투자자 미확인 · 모회사 재합병설은 지난달 미확정 공시", set())]
     # A second actual subscription payment can be material even at the same
     # price. Expose its evidenced date so the delivery ledger never treats a
     # hidden timestamp as an update the reader saw.
@@ -1559,6 +1566,10 @@ def _telegram_cluster_presentation_kwargs(cluster: IssueCluster) -> dict:
         stage_label_override, deal_status_override = supporting_filing_profile
     return {
         "related_companies": _telegram_cluster_related_companies(cluster),
+        "open_domestic_sale": (
+            effective_event_type(editorial) == EVENT_MNA and editorial.geography == "korea_related"
+            and domestic_open_sale_target([member.item for member in cluster.items])
+        ),
         "stage_label_override": stage_label_override,
         "amount_override": _cluster_transaction_amount(cluster, primary),
         "title_override": _cluster_title_override(cluster, primary) or None,
@@ -3456,6 +3467,8 @@ def _cluster_primary_item(cluster: IssueCluster) -> ClassifiedItem:
 
 
 def _cluster_title_override(cluster: IssueCluster, primary: ClassifiedItem) -> str:
+    if review := primary.item.metadata.get("corporate_equity_review"):
+        return f"{review['issuer']}, 투자유치 검토…신주 발행·구주 매각 방안 거론"
     terms = primary.item.metadata.get("voting_cap_subscription_evidence")
     if terms and (cap := VOTING_CAP_CHANGE.search(primary.item.title)):
         return (f"{terms['buyer']}·{terms['target']}, 주식 인수 계약의 "
@@ -5957,6 +5970,7 @@ def _item_to_dict(item: ClassifiedItem) -> dict[str, object]:
             "role", "name", "canonical_name", "country", "source_url", "checked_at",
             "relationship", "verification_method", "evidence_text",
             "relationship_source_url", "relationship_verification_method",
+            "registry", "registry_id", "registered_address", "address_country", "registry_status", "entity_status",
         )
         geography_evidence = {"geography_evidence": {
             "schema_version": 1,
@@ -5984,6 +5998,8 @@ def _item_to_dict(item: ClassifiedItem) -> dict[str, object]:
         "investor_type": item.investor_type,
         "geography": effective_geography(item),
         **geography_evidence,
+        **({"corporate_equity_review": dict(review)} if (review := item.item.metadata.get("corporate_equity_review")) else {}),
+        **({"asset_location": asset} if (asset := transaction_asset_location(item.item)) else {}),
         "story_role": effective_story_role(item),
         "sector": item.sector,
         "confidence": item.confidence,
@@ -6037,7 +6053,8 @@ def _cluster_to_dict_with_entity_identity(
         "title_presentation": {
             "source_title": primary.item.title,
             "display_title": display_title,
-            "changes": (["voting_cap_terms"] if presentation["title"] and primary.item.metadata.get("voting_cap_subscription_evidence") else
+            "changes": (["financing_options"] if presentation["title"] and primary.item.metadata.get("corporate_equity_review") else
+                        ["voting_cap_terms"] if presentation["title"] and primary.item.metadata.get("voting_cap_subscription_evidence") else
                         ["funding_amount_uncertainty"] if presentation["title"] else
                         ["complete_source_clause"] if complete_headline_prefix(primary.item.title, source_url=primary.item.url) else
                         ["primary_event_clause"] if headline_primary_transaction_clause(primary.item.title) != primary.item.title else

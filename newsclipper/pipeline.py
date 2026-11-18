@@ -24,7 +24,8 @@ from newsclipper.event_model_v2 import (
 )
 from newsclipper.event_history import evaluate_event_history, history_event_id, load_event_ledger
 from newsclipper.history_context import restore_verified_contexts
-from newsclipper.geography_evidence import enrich_unknown_geographies
+from newsclipper.corporate_funding_review import bind_corporate_equity_reviews
+from newsclipper.geography_evidence import enrich_unknown_geographies, transaction_asset_location
 from newsclipper.event_semantics import (
     has_non_transaction_amount_context,
     is_fund_closing_context,
@@ -228,6 +229,7 @@ def run_pipeline(
     classification_items, canonical_merge_diagnostics = (
         _coalesce_recent_canonical_items(recent_items)
     )
+    bind_corporate_equity_reviews(classification_items)
     classified = [classify_item(item, queries) for item in classification_items]
     relevant_candidates = [
         item for item in classified if is_relevant(item.item, item)
@@ -1988,6 +1990,8 @@ def _build_collection_audit(
             {
                 "title": raw_item.title,
                 "url": raw_item.url,
+                **({"asset_location": asset} if classified_item is not None and
+                   (asset := transaction_asset_location(classified_item.item)) else {}),
                 **({"title_recovery": deepcopy(raw_item.metadata["title_recovery"])}
                    if isinstance(raw_item.metadata.get("title_recovery"), dict) else {}),
                 **({"geography_evidence": deepcopy(classified_item.item.metadata["geography_evidence"])}

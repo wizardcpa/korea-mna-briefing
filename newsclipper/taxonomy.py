@@ -41,7 +41,7 @@ from newsclipper.company_extractor import (
     paid_new_share_owner_evidence,
 )
 from newsclipper.models import ClassifiedItem, NewsItem
-from newsclipper.geography_evidence import korean_transaction_target_operations, validated_geography_parties, validated_geography_subjects, transaction_geography_headline
+from newsclipper.geography_evidence import korean_transaction_target_operations, validated_geography_parties, validated_geography_subjects, transaction_asset_location, transaction_geography_headline
 from newsclipper.transaction_evidence import (
     confirmed_contract_clauses,
     failure_is_transaction_outcome,
@@ -609,6 +609,9 @@ FOREIGN_CONTEXT_TERMS = (
 
 
 def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
+    if item.metadata.get("corporate_equity_review"):
+        return EditorialTaxonomy(EVENT_MINORITY_EQUITY, STATUS_REVIEW, CONTROL_UNKNOWN,
+                                 INVESTOR_UNKNOWN, infer_geography(item), ROLE_STATUS_UPDATE)
     title = _compact(current_buyout_after_ipo_withdrawal(item.title) or headline_primary_transaction_clause(item.title))
     snippet = _compact(_transaction_local_snippet(item))
     story_role = infer_story_role(item, stage)
@@ -806,7 +809,8 @@ def infer_event_type(
     if item.origin != "dart":
         if is_incidental_governance_content(item.title, item.raw_snippet):
             return EVENT_NON_DEAL
-        if is_underwriting_or_acquisition_support(item.title, item.raw_snippet):
+        if (is_underwriting_or_acquisition_support(item.title, item.raw_snippet)
+                or is_partnership_after_past_bid(item.title, item.raw_snippet)):
             return EVENT_NON_DEAL
         if spac_merger_vote_passed(item.title, item.raw_snippet) or completed_spac_milestones(item.title, item.raw_snippet):
             return EVENT_IPO
@@ -2044,7 +2048,8 @@ def contract_failure_state(text: str) -> str:
     dense = re.sub(r"\s+", "", str(text or "").lower())
     states: set[str] = set()
     for match in re.finditer(
-        r"몰취|계약(?:해제|파기)|계약금[^.!。！,，;；…]{0,16}?반환불가",
+        r"몰취|계약(?:해제|파기)|계약금[^.!。！,，;；…]{0,16}?반환불가|"
+        r"(?:인수|매각|합병)계약(?:을|의)?철회(?=추진|검토)",
         dense,
     ):
         context = transaction_claim_context(dense, match.start(), match.end())
@@ -2058,7 +2063,7 @@ def contract_failure_state(text: str) -> str:
         ))
         tentative = bool(re.match(
             r"(?:(?:결정|확정)(?:될|할)?)?"
-            r"(?:우려|가능성|위기|위험|여부|검토|논의|전망|관측|예정|설|"
+            r"(?:우려|가능성|위기|위험|여부|추진|검토|논의|전망|관측|예정|설|"
             r"되나|될까|하나|할까|할지|되면|하면|시(?:에는|에|,|$)|"
             r"(?:될|할)(?:가능성|우려|위기|위험|수|전망|관측)|"
             r"(?:하지|되지)않|(?:보도|설)(?:를|은|는)?부인)",
@@ -3464,9 +3469,10 @@ def verified_transaction_geography(item: NewsItem) -> str:
     insufficient or contradictory evidence and must not fall back to a guess.
     """
 
-    korean_operation = bool(korean_transaction_target_operations(item))
     parties = validated_geography_parties(item)
-    if not parties:
+    asset = transaction_asset_location(item)
+    korean_operation = bool(korean_transaction_target_operations(item))
+    if not parties and not asset:
         # The target's Korean operation is proved, but the brand/operator's
         # incorporation and an unnamed buyer's country are not inferred.
         if korean_operation:
@@ -3480,6 +3486,8 @@ def verified_transaction_geography(item: NewsItem) -> str:
         country = party["country"]
         entity_countries.setdefault(party["canonical_name"].casefold(), set()).add(country)
         role_countries.setdefault(party["role"], set()).add(country)
+    if asset:
+        role_countries["target"] = {asset["country"]}
     if any(len(countries) > 1 for countries in entity_countries.values()):
         return GEO_UNKNOWN
     for role, countries in role_countries.items():
@@ -3495,6 +3503,9 @@ def verified_transaction_geography(item: NewsItem) -> str:
     roles = item.metadata.get("transaction_party_roles")
     if isinstance(roles, dict):
         for role in ("buyer", "target"):
+            if asset and role == "target":
+                # The target is a facility, not the company that owns it.
+                continue
             raw_names = roles.get(role, [])
             if isinstance(raw_names, str):
                 raw_names = [raw_names]
@@ -5634,10 +5645,27 @@ def is_underwriting_or_acquisition_support(title: str, snippet: str = "") -> boo
                     and re.search(r"보험\s*(?:종목|위험|위험요율|인수능력)|위험.{0,18}평가하고\s*인수", snippet)))
 
 
+def is_partnership_after_past_bid(title: str, snippet: str = "") -> bool:
+    """A new operating partnership may recount an earlier unsuccessful bid."""
+    clauses = re.split(r"[…⋯]+|\.{2,}", _compact(title), maxsplit=1)
+    if len(clauses) != 2 or not re.search(r"인수\s*(?:검토|타진|논의)\s*$", clauses[0]):
+        return False
+    if not re.search(r"^(?:협상\s*)?(?:무산|결렬|불발)\s*(?:이후|후|뒤)\s*.{0,35}(?:협력|제휴)", clauses[1]):
+        return False
+    if re.search(r"지분|합병|인수|매각|경영권|투자\s*유치", clauses[1]):
+        return False
+    return not re.search(
+        r"(?:오늘|이날|이번에)[^.!?…|]{0,45}(?:인수|협상|본계약)[^.!?…|]{0,16}"
+        r"(?:재개|재추진|체결|종결|철회|해지|결렬|무산)(?:했|됐|되었|했다)",
+        snippet,
+    )
+
+
 def is_non_deal_transaction_content(title: str, snippet: str = "") -> bool:
     headline = _compact(title)
     text = _compact(f"{title} {snippet}")
-    if is_noncorporate_property_or_lease_transaction(title, snippet) or is_incidental_governance_content(title, snippet):
+    if (is_noncorporate_property_or_lease_transaction(title, snippet) or is_incidental_governance_content(title, snippet)
+            or is_partnership_after_past_bid(title, snippet)):
         return True
     if (is_investment_recommendation_article(title, snippet)
             or is_business_dispute_without_current_deal(title, snippet)

@@ -1486,6 +1486,8 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     items = [item for item in items if item.item.origin == "dart" or not headline_is_operational_investment(item.item.title, item.item.raw_snippet)]
     if not items:
         return {"status:observed"}
+    if all(item.item.metadata.get("corporate_equity_review") for item in items):
+        return {"stage:ongoing"}
     if all(item.item.origin != "dart" and "의결" in item.item.title for item in items):
         terms = [voting_cap_subscription_evidence(item.item.title, item.item.raw_snippet) for item in items]
         if all(terms):
@@ -4021,6 +4023,10 @@ def _conservative_funding_event_id(cluster: IssueCluster, semantic_id: str) -> s
     has_material_funding_context = False
     for classified in cluster.items:
         if classified.event_type == "minority_equity":
+            if classified.item.metadata.get("corporate_equity_review"):
+                # Same issuer-level financing review as the original report.
+                # The structure source identifies no amount, round or investor.
+                has_explicit_funding_action = True
             # Investor contribution is not the investee's total round size.
             continue
         title = classified.item.title

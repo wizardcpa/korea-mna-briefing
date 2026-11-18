@@ -1880,6 +1880,10 @@ def _cluster_items_with_entity_identity(
 
 
 def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
+    if items and all(item.item.metadata.get("corporate_equity_review") for item in items):
+        issuers = {_canonical_company_name(item.item.metadata["corporate_equity_review"]["issuer"]) for item in items}
+        if len(issuers) == 1:
+            return f"funding:{next(iter(issuers))}"
     if all(item.event_type == EVENT_MARKET_INSIGHT for item in items):
         # Industry commentary can mention acquisitions without identifying a
         # company being sold. Preserve its article identity instead of later

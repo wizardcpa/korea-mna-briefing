@@ -2,6 +2,25 @@
   "schema_version": 1,
   "entities": [
     {
+      "name": "에이피알", "canonical_name": "에이피알", "country": "KR",
+      "relationship": "exact_legal_entity", "source_url": "https://www.apr-in.com/",
+      "official_domains": ["apr-in.com"], "checked_at": "2026-11-18", "verification_method": "official_page",
+      "evidence_text": "주식회사 에이피알 공식 홈페이지에 사업자등록번호 220-88-89441과 서울 송파구 본사 주소가 명시돼 있다."
+    },
+    {
+      "name": "닥터멜락신", "canonical_name": "닥터멜락신", "country": "KR",
+      "relationship": "brand_operator", "source_url": "https://melaxin.com/",
+      "official_domains": ["melaxin.com"], "checked_at": "2026-11-18", "verification_method": "official_page",
+      "evidence_text": "닥터멜락신 공식몰의 운영자는 서울 성동구 소재 주식회사 브랜드501(사업자등록번호 411-86-00693)이다."
+    },
+    {
+      "name": "KT클라우드", "canonical_name": "케이티클라우드", "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.ktcloud.com/static/pdf/common/ktcloud_Corp_Brochure_Kor_202403.pdf",
+      "official_domains": ["ktcloud.com"], "checked_at": "2026-11-18", "verification_method": "official_page",
+      "evidence_text": "케이티클라우드 공식 회사소개서 3쪽 회사 개요에 서울 강남구 본사 소재지가 기재돼 있다."
+    },
+    {
       "name": "아이엔테라퓨틱스",
       "canonical_name": "아이엔테라퓨틱스",
       "country": "KR",
@@ -476,6 +495,54 @@
       "checked_at": "2026-10-28",
       "verification_method": "official_page",
       "evidence_text": "공식 사이트 법인 정보: 에이치엘엘중앙(주), 서울시 강남구 도산대로 156, 사업자등록번호 887-86-02919. 미국 Hearst는 주주 배경이며 이 회사와 동일한 법인으로 취급하지 않는다."
+    },
+    {
+      "name": "시큐리타이즈",
+      "canonical_name": "Securitize Corp.",
+      "country": "US",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2094496/000162828026072463/secz-20261109.htm",
+      "official_domains": ["sec.gov"],
+      "checked_at": "2026-11-18",
+      "verification_method": "official_page",
+      "evidence_text": "Securitize Corp. (SEC CIK 0002094496) reports Delaware as its jurisdiction of incorporation."
+    },
+    {
+      "name": "리버원",
+      "canonical_name": "River Credit Labs Inc.",
+      "country": "US",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://investors.securitize.io/news/news-details/2026/Securitize-to-Acquire-River-One-Connecting-Stablecoin-Capital-to-the-6-Trillion-Asset-Backed-Finance-Market/default.aspx",
+      "official_domains": ["investors.securitize.io"],
+      "checked_at": "2026-11-18",
+      "verification_method": "official_page",
+      "evidence_text": "Securitize's Nov 9 announcement identifies River One as River Credit Labs Inc., based in New York; it does not give its state of incorporation."
+    },
+    {
+      "name": "CVC",
+      "canonical_name": "Ibert Investments SARL",
+      "country": "LU",
+      "relationship": "notified_transaction_party",
+      "transaction_scope": {"buyer": "CVC", "target": "IRCA", "seller": "어드벤트", "announced_on": "2026-06-29"},
+      "source_url": "https://conseil-concurrence.ma/en/press-release-from-the-competition-council-regarding-the-economic-concentration-project-concerning-the-acquisition-by-the-company-ibert-investments-sarl-of-the-exclusive-control-of-t/",
+      "relationship_source_url": "https://www.cvc.com/media/news/2026/cvc-capital-partners-agrees-to-acquire-irca-from-advent",
+      "official_domains": ["conseil-concurrence.ma"],
+      "checked_at": "2026-11-18",
+      "verification_method": "official_page",
+      "evidence_text": "For Fund IX's acquisition of IRCA from Advent, the notified direct acquirer is Luxembourg-registered Ibert Investments SARL (B308900)."
+    },
+    {
+      "name": "IRCA",
+      "canonical_name": "IRCA Group Luxembourg Midco 4 SARL",
+      "country": "LU",
+      "relationship": "notified_transaction_party",
+      "transaction_scope": {"buyer": "CVC", "target": "IRCA", "seller": "어드벤트", "announced_on": "2026-06-29"},
+      "source_url": "https://conseil-concurrence.ma/en/press-release-from-the-competition-council-regarding-the-economic-concentration-project-concerning-the-acquisition-by-the-company-ibert-investments-sarl-of-the-exclusive-control-of-t/",
+      "relationship_source_url": "https://www.cvc.com/media/news/2026/cvc-capital-partners-agrees-to-acquire-irca-from-advent",
+      "official_domains": ["conseil-concurrence.ma"],
+      "checked_at": "2026-11-18",
+      "verification_method": "official_page",
+      "evidence_text": "The notified target of Ibert's purchase is IRCA Group Luxembourg Midco 4 SARL (B266716), registered in Luxembourg. IRCA's operating headquarters are in Italy."
     }
   ]
 }

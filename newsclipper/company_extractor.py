@@ -3232,6 +3232,9 @@ def attach_companies(item: NewsItem) -> None:
     if item.origin == "dart":
         _remove_dart_schema_parties(item)
         _bind_dart_merger_issuer_spelling(item)
+    elif review := item.metadata.get("corporate_equity_review"):
+        item.metadata["transaction_party_roles"] = {"target": [review["issuer"]]}
+        item.metadata["transaction_parties"] = [review["issuer"]]
     elif subscription := voting_cap_subscription_evidence(item.title, item.raw_snippet):
         item.metadata["voting_cap_subscription_evidence"] = subscription
         item.metadata["transaction_party_roles"] = {"buyer": [subscription["buyer"]], "target": [subscription["target"]]}
