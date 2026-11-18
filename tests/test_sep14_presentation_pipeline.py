@@ -39,8 +39,9 @@ class PresentationPipelineTest(unittest.TestCase):
         item = NewsItem(original, "https://example.com/article/1", "example.com",
                         datetime.now(timezone.utc), origin="naver_news")
 
-        def recover(items, *, allow_network, priority_urls):
+        def recover(items, *, evidence_items, allow_network, priority_urls):
             self.assertTrue(allow_network)
+            self.assertEqual([source.title for source in evidence_items], [original])
             self.assertIn(items[0].url, priority_urls)
             self.assertEqual(items[0].title, original)
             items[0].title = complete
