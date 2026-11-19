@@ -28,7 +28,7 @@ from newsclipper.company_extractor import (
     resource_asset_transaction,
     headline_personnel_change_subject, headline_primary_transaction_clause,
     headline_sale_process_subject, is_plausible_transaction_entity,
-    headline_primary_transaction_target, governance_succession_evidence,
+    headline_primary_transaction_target, failed_sale_headline_target, governance_succession_evidence,
     subsidiary_sale_rumor_evidence, shareholder_engagement_evidence, ownership_statistics_evidence, portfolio_finance_rebuttal_evidence,
     joint_acquisition_evidence, scoped_asset_transaction_evidence,
 )
@@ -1055,6 +1055,8 @@ ALIAS_ACTION_OVERRIDES = {
     "sk이노베이션skiet합병": "merger",
     "lg생활건강에이본매각": "acquisition",
     "kdb생명": "acquisition",
+    "신한은행카디프생명보유분한투": "stake-sale",
+    "카카오뱅크몽골m뱅크": "strategic-stake",
     "홈플러스매각": "acquisition",
     "네이버진도그린태양광": "strategic-stake",
     "현대홈쇼핑분할합병": "governance-analysis",
@@ -2875,6 +2877,10 @@ def _unproven_equity_filing_link(left: ClassifiedItem, right: ClassifiedItem) ->
 
 
 def _ownership_event_id(item: ClassifiedItem) -> str | None:
+    # Never let a loose ownership-target regex overrule this headline's
+    # explicit seller/tranche or buyer/target identity during coalescing.
+    if _headline_stake_alias(item.item.title):
+        return None
     if current_subsidiary_tender_evidence(item.item.title, item.item.raw_snippet):
         return None
     if acquisition_participation_evidence(item.item.title, item.item.raw_snippet):
@@ -5767,6 +5773,9 @@ def _is_kdb_life_sale_issue(
     if "kdb생명" not in normalized_title:
         return False
 
+    if _normalize(failed_sale_headline_target(title)) == "kdb생명":
+        return True
+
     if item is not None:
         party_roles = item.item.metadata.get("transaction_party_roles")
         if isinstance(party_roles, dict):
@@ -6122,6 +6131,24 @@ def _headline_linked_snippet_parties(item: ClassifiedItem) -> tuple[str, str] | 
     return buyer, target
 
 
+@lru_cache(maxsize=8192)
+def _headline_stake_alias(title: str) -> str:
+    # Bind the seller's particular stake, not every acquisition of the
+    # insurer or every investment by the same buyer.
+    if ("카디프생명" in title and "신한은행" in title
+        and re.search(r"한투|한국투자금융지주", title)
+        and re.search(r"신한은행(?:도|의)?\s*(?:보유\s*)?지분(?:도|을)?\s*(?:매각|인수)|"
+                      r"신한은행[,，]\s*(?:한투(?:지주|금융)?(?:에|와)\s+)?(?:BNP파리바)?카디프생명\s*지분.{0,22}(?:정리|매각)", title)
+        and "KDB생명" not in title.upper()):
+        return "신한은행카디프생명보유분한투"
+    if (re.search(r"카카오뱅크|카뱅", title) and "몽골" in title
+        and re.search(r"(?<![a-z])m\s*(?:bank\b|뱅크)", title, re.I)
+        and re.search(r"지분.{0,12}(?:투자|확보|취득|인수)", title)
+        and not re.search(r"매각|처분|철회|추가\s*투자", title)):
+        return "카카오뱅크몽골m뱅크"
+    return ""
+
+
 def _known_aliases(
     normalized: str,
     *,
@@ -6129,6 +6156,8 @@ def _known_aliases(
     _validated_identity_only: bool = False,
 ) -> set[str]:
     aliases: set[str] = set()
+    if item is not None and (stake_alias := _headline_stake_alias(item.item.title)):
+        return {stake_alias}
     samsung_display_title = item.item.title if item is not None else normalized
     if is_samsung_sdi_display_stake_sale_title(samsung_display_title):
         aliases.add("삼성sdi삼성디스플레이지분매각")

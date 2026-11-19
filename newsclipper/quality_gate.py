@@ -1012,6 +1012,13 @@ def _authoritative_dart_legal_names(cluster: IssueCluster) -> set[str]:
         if not target or target not in targets or target not in (meta.get("transaction_parties") or []):
             continue
         bare = re.sub(r"\s*\([^()]*[A-Za-z][^()]*\)\s*$", "", target).strip()
+        # These are presentations of the *filing field*, not transferable
+        # aliases. Keep jurisdiction qualifiers in the accepted identity.
+        bare = re.sub(r"\s*\(주\)$", "주식회사", bare)
+        domestic = re.fullmatch(r"([가-힣A-Za-z0-9&. -]{2,60})\((?:한국|대한민국)\)", target)
+        if domestic and not _is_invalid_party(domestic[1]) and not is_dart_schema_label_value(domestic[1]):
+            accepted.add(_normalize_token(target))
+            continue
         if not re.fullmatch(r"[가-힣A-Za-z0-9&. -]{2,80}(?:유한회사|주식회사|Limited|Ltd\.?|Inc\.?)", bare, re.I):
             continue
         base = re.sub(r"(?:유한회사|주식회사|Limited|Ltd\.?|Inc\.?)$", "", bare, flags=re.I)

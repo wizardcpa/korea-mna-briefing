@@ -91,7 +91,7 @@ def _mentioned(name: str, text: str) -> bool:
     escaped = re.escape(_name(name))
     compact = _name(text)
     return bool(re.search(r"(?<![a-z0-9가-힣])" + escaped + r"(?=$|[^a-z0-9가-힣]|[은는이가을를의와과](?:[^a-z0-9가-힣]|$))", compact)) or bool(
-        re.search(r"(?<![a-z0-9가-힣])" + re.escape(name) + r"(?=$|[^a-z0-9가-힣]|[은는이가을를의와과](?:\s|$))", text, re.I)
+        re.search(r"(?<![a-z0-9가-힣])" + re.escape(name) + r"(?=$|[^a-z0-9가-힣]|(?:[은는이가을를의와과]|에게?)(?:\s|$))", text, re.I)
     )
 
 
@@ -1040,7 +1040,7 @@ def enrich_unknown_geographies(
         bindings = _bindings(item)
         registered_roles = {role for role, name in bindings if _name(name) in registry_names}
         complete_direction = {"buyer", "target"} <= registered_roles and (
-            classified.geography in {"outbound", "inbound", "cross_border"}
+            classified.geography in {"domestic", "outbound", "inbound", "cross_border"}
             or voting_cap_subscription_evidence(item.title, item.raw_snippet)
         )
         local_sale = ("seller" in registered_roles and bool(subsidiary_sale_rumor_evidence(item.title, item.raw_snippet)))

@@ -2,6 +2,30 @@
   "schema_version": 1,
   "entities": [
     {
+      "name": "KDB생명", "canonical_name": "KDB생명보험", "country": "KR",
+      "relationship": "exact_legal_entity", "source_url": "https://kdblife.co.kr/",
+      "official_domains": ["kdblife.co.kr"], "checked_at": "2026-11-19", "verification_method": "official_page",
+      "evidence_text": "KDB생명보험의 주주 공고에는 서울 용산구 주소와 법인명이 함께 표시된다."
+    },
+    {
+      "name": "카디프생명", "canonical_name": "BNP파리바카디프생명", "country": "KR",
+      "relationship": "exact_legal_entity", "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+      "official_domains": ["cardif.co.kr"], "checked_at": "2026-11-19", "verification_method": "official_page",
+      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다."
+    },
+    {
+      "name": "한국금융지주", "canonical_name": "한국투자금융지주", "country": "KR",
+      "relationship": "exact_legal_entity", "source_url": "https://kind.krx.co.kr/external/2025/08/14/001793/20250814005390/11012.htm",
+      "official_domains": ["kind.krx.co.kr"], "checked_at": "2026-11-19", "verification_method": "official_page",
+      "evidence_text": "상장사 보고서의 법적 명칭은 한국투자금융지주 주식회사이며 본사는 서울 영등포구다."
+    },
+    {
+      "name": "한국투자금융지주", "canonical_name": "한국투자금융지주", "country": "KR",
+      "relationship": "exact_legal_entity", "source_url": "https://www.koreaholdings.com/en/contact/contact",
+      "official_domains": ["koreaholdings.com"], "checked_at": "2026-11-19", "verification_method": "official_page",
+      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다."
+    },
+    {
       "name": "에이피알", "canonical_name": "에이피알", "country": "KR",
       "relationship": "exact_legal_entity", "source_url": "https://www.apr-in.com/",
       "official_domains": ["apr-in.com"], "checked_at": "2026-11-18", "verification_method": "official_page",

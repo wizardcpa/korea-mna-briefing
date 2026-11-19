@@ -1965,6 +1965,13 @@ def is_funding_support_content(title: str, snippet: str = "") -> bool:
 
     if _is_funding_provider_aggregate_result(title, snippet):
         return True
+    # An investor showcase is not money received. Require both the stated
+    # purpose and an exploratory action, not just a count of participants.
+    if (re.search(r"\d+\s*개사", title)
+        and re.search(r"투자\s*유치.{0,16}(?:위한|위해)", title)
+        and re.search(r"(?:가능성.{0,5}타진|투자.{0,10}상담|사업.{0,12}발표)", snippet)
+        and not re.search(r"유치(?:에\s*성공|했다|\s*완료)|투자받", title)):
+        return True
     if _headline_named_current_raise(title):
         return False
     dense = re.sub(r"\s+", "", title.lower())
@@ -6668,6 +6675,14 @@ def is_material_mna_market_insight(title: str, raw_snippet: str = "") -> bool:
     if is_portfolio_transaction_impact_analysis(title, raw_snippet) or is_governance_deal_history_analysis(title, raw_snippet):
         return True
     headline = _compact(title)
+    if (re.search(r"업계.{0,35}(?:m&a|인수합병).{0,12}(?:재편|통합|구조조정)\s*(?:압력|전망)", headline)
+        and re.search(r"분석|전망|보고서", raw_snippet)
+        and not _has_concrete_current_transaction_fact(headline)):
+        return True
+    if (re.search(r"(?:보험사|금융사|계열사|기업)\s*매각\s*협상", headline)
+        and re.search(r"[가-힣a-z]{2,}\s*['‘\"](?:결렬|무산)['’\"]\s*[·ㆍ,]\s*"
+                      r"[가-힣a-z]{2,}\s*['‘\"](?:협의|협상)\s*중['’\"]", headline)):
+        return True
     if (
         re.search(r"[가-힣a-z]+업계\s*[,，].{0,20}(?:통합|인수전|인수합병)", headline)
         and re.search(r"새판|재편|속도|전망|동향", headline)
