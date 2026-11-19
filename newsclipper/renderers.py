@@ -3,6 +3,7 @@ from __future__ import annotations
 import html
 import hashlib
 import json
+from time import perf_counter
 from newsclipper import regex as re
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field, replace
@@ -976,10 +977,14 @@ def write_outputs(briefing: Briefing, out_dir: Path) -> dict[str, Path]:
         "telegram": out_dir / "telegram.txt",
         "json": out_dir / "briefing.json",
     }
-    outputs["markdown"].write_text(render_markdown(briefing), encoding="utf-8")
-    outputs["html"].write_text(render_html(briefing), encoding="utf-8")
-    outputs["json"].write_text(render_json(briefing), encoding="utf-8")
-    outputs["telegram"].write_text(render_telegram(briefing), encoding="utf-8")
+    timings = {}
+    for name, render in (("markdown", render_markdown), ("html", render_html),
+                         ("json", render_json), ("telegram", render_telegram)):
+        started = perf_counter()
+        outputs[name].write_text(render(briefing), encoding="utf-8")
+        timings[name] = round(perf_counter() - started, 3)
+    # The collection audit is written after all formats, including Telegram.
+    briefing.source_statuses["render_seconds_by_format"] = timings
     return outputs
 
 

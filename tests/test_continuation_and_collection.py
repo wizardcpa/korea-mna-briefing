@@ -41,6 +41,8 @@ class ContinuationTests(unittest.TestCase):
             ("샘표식품·샘표 합병 앞두고 주주간담회", True),
             ("샘표·미확인법인 합병 앞두고 주주간담회", False),
             ("샘표·샘표식품 해외 자회사 합병 앞두고 주주간담회", False),
+            ("샘표·샘표식품 합병 법인 지분 인수…해외 투자자 참여", False),
+            ("샘표·샘표식품 합병 자문 계약 따낸 외국계 증권사", False),
         ]:
             row = classify_item(NewsItem(title, "https://example.com/1", "example", now), load_queries())
             enrich_unknown_geographies([row], as_of=now, allow_network=False)
@@ -94,6 +96,22 @@ class CollectionDepthTests(unittest.TestCase):
             rows, status = self.fetch(client)
         self.assertEqual((status["status"], status["retry_count"], client.fetch.call_count), ("failed", 1, 2))
         self.assertEqual([row.origin for row in rows], ["system_error"])
+
+    def test_shadow_subtracts_articles_found_by_catchup_before_reporting_gaps(self):
+        naver = Mock(configured=True)
+        now = datetime.now(timezone.utc)
+        naver.fetch.side_effect = [[self.news(i, now) for i in range(100)],
+                                   [self.news(101, now), self.news(102, now)], [self.news(102, now)]]
+        statuses = {}
+        with patch.dict("os.environ", {"NAVER_PAGINATION_MODE": "shadow", "NAVER_CATCHUP_NOT_BEFORE_KST": ""}), \
+             patch("newsclipper.pipeline.NaverNewsClient", return_value=naver), \
+             patch("newsclipper.pipeline.DartClient", return_value=Mock(configured=False)):
+            rows = collect_live_items({"naver_queries": ["인수"], "naver_catchup_queries": ["인수 계약"]},
+                                      source_statuses=statuses)
+        audit = statuses["naver"]["passes"]["initial"]["pagination"]
+        self.assertEqual((audit["extra_unique"], audit["missing_from_all_sources"]), (2, 1))
+        self.assertEqual([r["url"] for r in audit["missing_examples"]], [self.news(101).url])
+        self.assertNotIn(self.news(101).url, [r.url for r in rows])
 
     def test_dart_uses_kst_calendar_day_of_actual_lookback(self):
         now = datetime(2026, 11, 23, 8, 10, tzinfo=KST)

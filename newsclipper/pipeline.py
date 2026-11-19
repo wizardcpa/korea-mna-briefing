@@ -951,6 +951,7 @@ def collect_live_items(
     lower_bound = _collection_lookback_cutoff(started, since_hours)
     naver = NaverNewsClient()
     naver_passes: dict[str, dict] = {}
+    shadow_rows: list[NewsItem] = []
     if naver.configured:
         initial_items, initial_status = _fetch_naver_pass(
             naver,
@@ -959,6 +960,7 @@ def collect_live_items(
             pass_name="initial",
             lower_bound=lower_bound,
             pagination_mode=os.environ.get("NAVER_PAGINATION_MODE", "shadow"),
+            shadow_rows=shadow_rows,
         )
         items.extend(initial_items)
         naver_passes["initial"] = initial_status
@@ -1133,6 +1135,13 @@ def collect_live_items(
                 items,
                 sources.get("specialized_watchlist_domains", []),
             )
+        )
+    if naver_passes.get("initial", {}).get("pagination", {}).get("mode") == "shadow":
+        baseline_urls = {canonical_article_url_key(row.url) for row in items if row.origin != "system_error"}
+        unseen = [row for row in shadow_rows if canonical_article_url_key(row.url) not in baseline_urls]
+        naver_passes["initial"]["pagination"].update(
+            missing_from_all_sources=len(unseen),
+            missing_examples=[{"title": row.title, "url": row.url} for row in unseen[:20]],
         )
     return items
 
@@ -1368,6 +1377,7 @@ def _fetch_naver_pass(
     pass_name: str,
     lower_bound: datetime | None = None,
     pagination_mode: str = "off",
+    shadow_rows: list[NewsItem] | None = None,
 ) -> tuple[list[NewsItem], dict[str, object]]:
     started_at = datetime.now(timezone.utc)
     items: list[NewsItem] = []
@@ -1447,6 +1457,8 @@ def _fetch_naver_pass(
                     _append_metadata_value(row, "query_provenance", query)
                     _append_metadata_value(row, "collection_passes", pass_name)
                     items.append(row)
+                elif shadow_rows is not None:
+                    shadow_rows.append(row)
     completed_at = datetime.now(timezone.utc)
     return items, {
         "status": _naver_status(len(failures), len(queries), partial=pagination_mode == "live" and bool(pagination["failures"])),

@@ -159,7 +159,8 @@ def _bindings(item: NewsItem) -> list[tuple[str, str]]:
         # company survives. Never invent buyer/target roles from word order.
         pair = re.match(
             r"^(?:\[[^\]]+\]\s*)*([가-힣A-Za-z0-9&.]{2,30})\s*[·ㆍ]\s*"
-            r"([가-힣A-Za-z0-9&.]{2,30})\s*[,，]?\s+(?:흡수\s*)?합병(?=\s|[,…⋯]|$)",
+            r"([가-힣A-Za-z0-9&.]{2,30})\s*[,，]?\s+(?:흡수\s*)?합병"
+            r"(?=$|[,，…⋯]|(?:을|를)?\s*(?:앞두|추진|결정|계획|승인|철회|무산|완료|주주간담회))",
             item.title,
         )
         if pair and _name(pair[1]) != _name(pair[2]):
