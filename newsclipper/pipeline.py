@@ -4,6 +4,7 @@ import json
 import os
 import re
 import time
+from urllib.error import HTTPError, URLError
 from copy import deepcopy
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -946,14 +947,20 @@ def collect_live_items(
 ) -> list[NewsItem]:
     items: list[NewsItem] = []
     sources = sources or {}
+    started = datetime.now(timezone.utc)
+    lower_bound = _collection_lookback_cutoff(started, since_hours)
     naver = NaverNewsClient()
     naver_passes: dict[str, dict] = {}
+    shadow_rows: list[NewsItem] = []
     if naver.configured:
         initial_items, initial_status = _fetch_naver_pass(
             naver,
             queries.get("naver_queries", []),
             max_per_query=max_per_query,
             pass_name="initial",
+            lower_bound=lower_bound,
+            pagination_mode=os.environ.get("NAVER_PAGINATION_MODE", "shadow"),
+            shadow_rows=shadow_rows,
         )
         items.extend(initial_items)
         naver_passes["initial"] = initial_status
@@ -977,7 +984,7 @@ def collect_live_items(
     dart = DartClient()
     if dart.configured:
         today = datetime.now(KST).date()
-        start = today - timedelta(days=max(1, since_hours // 24))
+        start = lower_bound.astimezone(KST).date()
         try:
             dart_items = dart.fetch(
                 start,
@@ -1079,7 +1086,10 @@ def collect_live_items(
                 for status in naver_passes.values()
             )
             source_statuses["naver"] = {
-                "status": "partial_failure" if failed_query_count else "ok",
+                "status": _naver_status(
+                    failed_query_count, sum(int(s["query_count"]) for s in naver_passes.values()),
+                    partial=any(s["status"] == "partial_failure" for s in naver_passes.values()),
+                ),
                 "count": sum(
                     int(status.get("item_count", 0))
                     for status in naver_passes.values()
@@ -1125,6 +1135,13 @@ def collect_live_items(
                 items,
                 sources.get("specialized_watchlist_domains", []),
             )
+        )
+    if naver_passes.get("initial", {}).get("pagination", {}).get("mode") == "shadow":
+        baseline_urls = {canonical_article_url_key(row.url) for row in items if row.origin != "system_error"}
+        unseen = [row for row in shadow_rows if canonical_article_url_key(row.url) not in baseline_urls]
+        naver_passes["initial"]["pagination"].update(
+            missing_from_all_sources=len(unseen),
+            missing_examples=[{"title": row.title, "url": row.url} for row in unseen[:20]],
         )
     return items
 
@@ -1340,12 +1357,27 @@ def _wait_for_naver_catchup_window(
     return result
 
 
+def _naver_status(failed: int, attempted: int, *, partial: bool = False) -> str:
+    if failed and failed == attempted:
+        return "failed"
+    return "partial_failure" if failed or partial else "ok"
+
+
+def _naver_retryable(error: Exception) -> bool:
+    if isinstance(error, HTTPError):
+        return error.code in {429, 502, 503, 504}
+    return isinstance(error, TimeoutError) or (isinstance(error, URLError) and isinstance(error.reason, TimeoutError))
+
+
 def _fetch_naver_pass(
     client: NaverNewsClient,
     query_values: list[str] | tuple[str, ...],
     *,
     max_per_query: int,
     pass_name: str,
+    lower_bound: datetime | None = None,
+    pagination_mode: str = "off",
+    shadow_rows: list[NewsItem] | None = None,
 ) -> tuple[list[NewsItem], dict[str, object]]:
     started_at = datetime.now(timezone.utc)
     items: list[NewsItem] = []
@@ -1353,14 +1385,19 @@ def _fetch_naver_pass(
     query_item_counts: dict[str, int] = {}
     effective_result_limit = min(max(0, max_per_query), 100)
     queries_reaching_limit: list[str] = []
+    pageable: list[str] = []
+    retries = 0
     queries = [str(query).strip() for query in query_values if str(query).strip()]
     for query in queries:
         try:
-            fetched = client.fetch(
-                query=query,
-                display=max_per_query,
-                sort="date",
-            )
+            try:
+                fetched = client.fetch(query=query, display=max_per_query, sort="date")
+            except (HTTPError, URLError, TimeoutError) as exc:
+                if retries >= 2 or not _naver_retryable(exc):
+                    raise
+                retries += 1
+                time.sleep(1)
+                fetched = client.fetch(query=query, display=max_per_query, sort="date")
             for item in fetched:
                 item.metadata["query"] = query
                 _append_metadata_value(item, "query_provenance", query)
@@ -1372,6 +1409,9 @@ def _fetch_naver_pass(
                 # of missing articles.  Persist it so sparse-output diagnosis
                 # can distinguish a quiet query from a saturated one.
                 queries_reaching_limit.append(query)
+                if effective_result_limit == 100 and lower_bound and all(row.published_at and row.published_at.tzinfo
+                                       and row.published_at >= lower_bound for row in fetched):
+                    pageable.append(query)
         except Exception as exc:
             safe_error = _safe_error_message(exc)
             failures.append({"query": query, "error": safe_error})
@@ -1390,9 +1430,40 @@ def _fetch_naver_pass(
                     },
                 )
             )
+    pagination = {"mode": pagination_mode, "eligible_queries": len(pageable), "requests": 0,
+                  "extra_unique": 0, "examples": [], "failures": []}
+    if lower_bound and pagination_mode in {"shadow", "live"} and pageable:
+        seen = {canonical_article_url_key(row.url) for row in items if row.origin != "system_error"}
+        # Rotate a bounded sample so a single broad query cannot monopolize
+        # collection every day. Catch-up still polls its own fresh first page.
+        offset = started_at.astimezone(KST).date().toordinal() % len(pageable)
+        for query in (pageable[offset:] + pageable[:offset])[:2]:
+            pagination["requests"] += 1
+            try:
+                extra = client.fetch(query=query, display=effective_result_limit, start=1 + effective_result_limit, sort="date")
+            except Exception as exc:
+                pagination["failures"].append({"query": query, "error": _safe_error_message(exc)})
+                continue
+            for row in extra:
+                key = canonical_article_url_key(row.url)
+                if not key or key in seen or not row.published_at or not row.published_at.tzinfo or row.published_at < lower_bound:
+                    continue
+                seen.add(key)
+                pagination["extra_unique"] += 1
+                if len(pagination["examples"]) < 20:
+                    pagination["examples"].append({"query": query, "title": row.title, "url": row.url})
+                if pagination_mode == "live":
+                    row.metadata["query"] = query
+                    _append_metadata_value(row, "query_provenance", query)
+                    _append_metadata_value(row, "collection_passes", pass_name)
+                    items.append(row)
+                elif shadow_rows is not None:
+                    shadow_rows.append(row)
     completed_at = datetime.now(timezone.utc)
     return items, {
-        "status": "partial_failure" if failures else "ok",
+        "status": _naver_status(len(failures), len(queries), partial=pagination_mode == "live" and bool(pagination["failures"])),
+        "retry_count": retries,
+        "pagination": pagination,
         "started_at": started_at.isoformat(),
         "completed_at": completed_at.isoformat(),
         "query_count": len(queries),

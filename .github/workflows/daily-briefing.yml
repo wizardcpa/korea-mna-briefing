@@ -52,6 +52,7 @@ jobs:
       # The external scheduler starts at 08:10 KST. Collect immediately and
       # use the actual final collection pass as the public coverage time.
       NAVER_CATCHUP_NOT_BEFORE_KST: ""
+      NAVER_PAGINATION_MODE: ${{ vars.NAVER_PAGINATION_MODE || 'shadow' }}
 
     steps:
       - name: Check out repository

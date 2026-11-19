@@ -2,6 +2,18 @@
   "schema_version": 1,
   "entities": [
     {
+      "name": "샘표", "canonical_name": "샘표", "country": "KR", "relationship": "exact_legal_entity",
+      "source_url": "https://kind.krx.co.kr/external/2026/03/06/000319/20260306000757/00591.htm",
+      "official_domains": ["kind.krx.co.kr"], "checked_at": "2026-11-19", "verification_method": "official_page",
+      "evidence_text": "샘표 주식회사의 주주총회소집공고는 본점 소재지를 서울시 중구 충무로 2로 명시한다."
+    },
+    {
+      "name": "샘표식품", "canonical_name": "샘표식품", "country": "KR", "relationship": "exact_legal_entity",
+      "source_url": "https://kind.krx.co.kr/external/2026/05/15/001181/20260515002563/11013.htm",
+      "official_domains": ["kind.krx.co.kr"], "checked_at": "2026-11-19", "verification_method": "official_page",
+      "evidence_text": "샘표식품 주식회사의 분기보고서에는 한국 본사의 서울시 중구 주소가 기재되어 있다."
+    },
+    {
       "name": "KDB생명", "canonical_name": "KDB생명보험", "country": "KR",
       "relationship": "exact_legal_entity", "source_url": "https://kdblife.co.kr/",
       "official_domains": ["kdblife.co.kr"], "checked_at": "2026-11-19", "verification_method": "official_page",

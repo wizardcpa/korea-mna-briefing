@@ -3,6 +3,7 @@ from __future__ import annotations
 import html
 import hashlib
 import json
+from time import perf_counter
 from newsclipper import regex as re
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field, replace
@@ -190,6 +191,10 @@ KST = timezone(timedelta(hours=9))
 # Korea-linked M&A receives the first slots of the shared editorial budget.
 # Purely foreign deals additionally have a small, independently applied cap.
 TELEGRAM_TOTAL_CARD_LIMIT = 40
+TELEGRAM_CONTINUATION_SECTIONS = {
+    TELEGRAM_MA_DOMESTIC_SECTION, TELEGRAM_MA_CROSS_BORDER_SECTION,
+    MARKET_INSIGHT_SECTION, TELEGRAM_GOVERNANCE_SECTION, LEGAL_POLICY_SECTION,
+}
 TELEGRAM_OVERSEAS_CARD_LIMIT = 3
 TELEGRAM_SELECTION_PRIORITY = [
     TELEGRAM_MA_DOMESTIC_SECTION,
@@ -972,10 +977,14 @@ def write_outputs(briefing: Briefing, out_dir: Path) -> dict[str, Path]:
         "telegram": out_dir / "telegram.txt",
         "json": out_dir / "briefing.json",
     }
-    outputs["markdown"].write_text(render_markdown(briefing), encoding="utf-8")
-    outputs["html"].write_text(render_html(briefing), encoding="utf-8")
-    outputs["json"].write_text(render_json(briefing), encoding="utf-8")
-    outputs["telegram"].write_text(render_telegram(briefing), encoding="utf-8")
+    timings = {}
+    for name, render in (("markdown", render_markdown), ("html", render_html),
+                         ("json", render_json), ("telegram", render_telegram)):
+        started = perf_counter()
+        outputs[name].write_text(render(briefing), encoding="utf-8")
+        timings[name] = round(perf_counter() - started, 3)
+    # The collection audit is written after all formats, including Telegram.
+    briefing.source_statuses["render_seconds_by_format"] = timings
     return outputs
 
 
@@ -1116,7 +1125,7 @@ def render_telegram(briefing: Briefing) -> str:
                     briefing.delivered_event_aliases[history_event_id(leg)] = []
                 lines.append("")
         if omitted_by_section.get(section, 0):
-            limit_text = f"해외 주요 거래 {TELEGRAM_OVERSEAS_CARD_LIMIT}건" if section == TELEGRAM_MA_GLOBAL_SECTION and len(clusters) >= TELEGRAM_OVERSEAS_CARD_LIMIT else f"전체 {TELEGRAM_TOTAL_CARD_LIMIT}건"
+            limit_text = f"해외 주요 거래 {TELEGRAM_OVERSEAS_CARD_LIMIT}건" if section == TELEGRAM_MA_GLOBAL_SECTION and len(clusters) >= TELEGRAM_OVERSEAS_CARD_LIMIT else f"기본 편집 분량 {TELEGRAM_TOTAL_CARD_LIMIT}건"
             lines.append(_tg(f"추가 {omitted_by_section[section]}건은 {limit_text} 제한으로 전체 후보 목록에 보관했습니다."))
         lines.append("")
     return _compact_telegram_spacing("\n".join(lines))
@@ -3198,6 +3207,11 @@ def _select_telegram_clusters(
             else:
                 in_scope.append(cluster)
         visible = in_scope[:remaining]
+        overflow = in_scope[remaining:]
+        if section == DART_SECTION:
+            visible.extend(c for c in overflow if _dart_cluster_materiality_priority(c) > 0)
+        elif section in TELEGRAM_CONTINUATION_SECTIONS:
+            visible.extend(c for c in overflow if section not in TELEGRAM_MA_SECTIONS or not _is_telegram_roundup_cluster(c))
         selected.extend(visible)
         hidden_by_total = len(section_clusters) - len(visible)
         if hidden_by_total > 0:
@@ -3335,6 +3349,7 @@ def select_telegram_delivery_event_ids(
         selected_ids = {history_event_id(cluster) for cluster in selected}
         selection_diagnostics.update({
             "total_limit": TELEGRAM_TOTAL_CARD_LIMIT,
+            "continuation_sections": sorted(TELEGRAM_CONTINUATION_SECTIONS | {DART_SECTION}),
             "overseas_limit": TELEGRAM_OVERSEAS_CARD_LIMIT,
             "eligible_by_section": dict(Counter(_telegram_public_section(cluster) for cluster in visible)),
             "selected_by_section": dict(Counter(_telegram_public_section(cluster) for cluster in selected)),

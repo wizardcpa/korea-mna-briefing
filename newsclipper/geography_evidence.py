@@ -155,6 +155,16 @@ def _bindings(item: NewsItem) -> list[tuple[str, str]]:
             return [("seller", rumor["owner"]), ("target", rumor["target"])]
     roles = item.metadata.get("transaction_party_roles", {})
     if not roles:
+        # A joint merger headline identifies both participants, not which
+        # company survives. Never invent buyer/target roles from word order.
+        pair = re.match(
+            r"^(?:\[[^\]]+\]\s*)*([가-힣A-Za-z0-9&.]{2,30})\s*[·ㆍ]\s*"
+            r"([가-힣A-Za-z0-9&.]{2,30})\s*[,，]?\s+(?:흡수\s*)?합병"
+            r"(?=$|[,，…⋯]|(?:을|를)?\s*(?:앞두|추진|결정|계획|승인|철회|무산|완료|주주간담회))",
+            item.title,
+        )
+        if pair and _name(pair[1]) != _name(pair[2]):
+            return [("merger_party", name) for name in pair.groups()]
         brand = re.match(
             r"""^(?:\[[^\]]+\]\s*)*(?:['‘"“][^'’"”]{1,24}['’"”]\s*)?(?P<buyer>[가-힣A-Za-z0-9&]{2,30}),\s*"""
             r"""(?:(?:더마|화장품|의류|뷰티|패션|식품)\s+)?브랜드\s*['‘"“](?P<target>[^'’"”]{2,30})['’"”]\s*인수(?:\s|$|[….])""",
@@ -1045,7 +1055,7 @@ def enrich_unknown_geographies(
         )
         local_sale = ("seller" in registered_roles and bool(subsidiary_sale_rumor_evidence(item.title, item.raw_snippet)))
         need_official_proof = classified.geography != "unknown" and not (
-            complete_direction or local_sale or transaction_asset_location(item) or _article_rows(item, item.raw_snippet, "article_snippet", day)
+            complete_direction or "merger_party" in registered_roles or local_sale or transaction_asset_location(item) or _article_rows(item, item.raw_snippet, "article_snippet", day)
             or _shared_article_rows(item, shared_sources, day)
         )
         if need_official_proof and not (
