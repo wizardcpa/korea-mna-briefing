@@ -3527,6 +3527,14 @@ def verified_transaction_geography(item: NewsItem) -> str:
                 # A known Korean co-buyer does not establish the nationality
                 # of the rest of its consortium.
                 return GEO_KOREA_RELATED if korean else GEO_UNKNOWN
+    if "merger_party" in role_countries:
+        participants = [p for p in parties if p["role"] == "merger_party" and p["relationship"] == "exact_legal_entity"]
+        if (len({p["canonical_name"].casefold() for p in participants}) == 2
+                and role_countries["merger_party"] == {"KR"}
+                and not any(str(item.metadata.get(f"{role}_country") or "").upper()
+                            not in {"", "KR", "KOR", "KOREA", "SOUTH KOREA"} for role in ("buyer", "seller", "target"))):
+            return GEO_DOMESTIC
+        return GEO_KOREA_RELATED if korean else GEO_UNKNOWN
     if buyers and targets:
         if buyers == targets == {"KR"}:
             return GEO_KOREA_RELATED if sellers - {"KR"} else GEO_DOMESTIC
@@ -4486,6 +4494,8 @@ def is_ownership_transaction_scrutiny(title: str, snippet: str = "") -> bool:
         r"최대주주\s*(?:변경|교체)|(?:구주|지분)\s*(?:매각|인수|거래)",
         headline,
     )
+    if not ownership and re.search(r"지분\s*[,，]\s*[가-힣a-z0-9&.]+\s*매각\s*(?:과정.{0,6})?부당\s*개입", headline, re.I):
+        ownership = True
     if not ownership:
         return False
     scrutiny = re.search(

@@ -190,6 +190,10 @@ KST = timezone(timedelta(hours=9))
 # Korea-linked M&A receives the first slots of the shared editorial budget.
 # Purely foreign deals additionally have a small, independently applied cap.
 TELEGRAM_TOTAL_CARD_LIMIT = 40
+TELEGRAM_CONTINUATION_SECTIONS = {
+    TELEGRAM_MA_DOMESTIC_SECTION, TELEGRAM_MA_CROSS_BORDER_SECTION,
+    MARKET_INSIGHT_SECTION, TELEGRAM_GOVERNANCE_SECTION, LEGAL_POLICY_SECTION, DART_SECTION,
+}
 TELEGRAM_OVERSEAS_CARD_LIMIT = 3
 TELEGRAM_SELECTION_PRIORITY = [
     TELEGRAM_MA_DOMESTIC_SECTION,
@@ -1116,7 +1120,7 @@ def render_telegram(briefing: Briefing) -> str:
                     briefing.delivered_event_aliases[history_event_id(leg)] = []
                 lines.append("")
         if omitted_by_section.get(section, 0):
-            limit_text = f"해외 주요 거래 {TELEGRAM_OVERSEAS_CARD_LIMIT}건" if section == TELEGRAM_MA_GLOBAL_SECTION and len(clusters) >= TELEGRAM_OVERSEAS_CARD_LIMIT else f"전체 {TELEGRAM_TOTAL_CARD_LIMIT}건"
+            limit_text = f"해외 주요 거래 {TELEGRAM_OVERSEAS_CARD_LIMIT}건" if section == TELEGRAM_MA_GLOBAL_SECTION and len(clusters) >= TELEGRAM_OVERSEAS_CARD_LIMIT else f"기본 편집 분량 {TELEGRAM_TOTAL_CARD_LIMIT}건"
             lines.append(_tg(f"추가 {omitted_by_section[section]}건은 {limit_text} 제한으로 전체 후보 목록에 보관했습니다."))
         lines.append("")
     return _compact_telegram_spacing("\n".join(lines))
@@ -3197,7 +3201,7 @@ def _select_telegram_clusters(
                 omitted_by_foreign_cap.add(id(cluster))
             else:
                 in_scope.append(cluster)
-        visible = in_scope[:remaining]
+        visible = in_scope if section in TELEGRAM_CONTINUATION_SECTIONS else in_scope[:remaining]
         selected.extend(visible)
         hidden_by_total = len(section_clusters) - len(visible)
         if hidden_by_total > 0:
@@ -3335,6 +3339,7 @@ def select_telegram_delivery_event_ids(
         selected_ids = {history_event_id(cluster) for cluster in selected}
         selection_diagnostics.update({
             "total_limit": TELEGRAM_TOTAL_CARD_LIMIT,
+            "uncapped_sections": sorted(TELEGRAM_CONTINUATION_SECTIONS),
             "overseas_limit": TELEGRAM_OVERSEAS_CARD_LIMIT,
             "eligible_by_section": dict(Counter(_telegram_public_section(cluster) for cluster in visible)),
             "selected_by_section": dict(Counter(_telegram_public_section(cluster) for cluster in selected)),
