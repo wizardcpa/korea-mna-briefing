@@ -1979,6 +1979,9 @@ def headline_primary_transaction_clause(title: str) -> str:
     if len(clauses) != 2:
         return title
     first, second = clauses
+    if (re.search(r"(?:매각|인수|협상).{0,18}(?:무산|불발|결렬)", first)
+        and re.search(r"(?:인수로|인수에)\s*(?:선회|눈\s*돌)", second)):
+        return first.strip()
     left, right = _headline_process_target(first), _headline_process_target(second)
     if left and right and left != right:
         return first.strip()
@@ -1993,7 +1996,9 @@ def primary_transaction_evidence_snippet(title: str, snippet: str) -> str:
     secondary_clause = title[len(primary):].lstrip(" …⋯.")
     secondary = _headline_process_target(secondary_clause)
     if not secondary:
-        return snippet
+        # Without a name to separate the second bid from the first,
+        # the snippet cannot supply transaction facts for the leading bid.
+        return "" if re.search(r"(?:인수로|인수에)\s*(?:선회|눈\s*돌)", secondary_clause) else snippet
     # Strip an additive particle only when the body confirms the bare name.
     if secondary.endswith("도") and re.search(re.escape(secondary[:-1]) + r"(?:은|는|이|가)\s", snippet):
         secondary = secondary[:-1]
@@ -2020,6 +2025,21 @@ def issuer_led_consortium_evidence(title: str, snippet: str = "") -> dict[str, o
 
 
 @lru_cache(maxsize=8192)
+@lru_cache(maxsize=8192)
+def failed_sale_headline_target(title: str) -> str:
+    """Named repeat-sale subjects, not the bidder or a neighbouring verb."""
+    for pattern in (
+        rf"^(?P<name>{COMPANY_CORE})[,\s]+(?:일곱|\d+)\s*번째\s*매각.{{0,12}}(?:무산|불발|결렬)",
+        rf"매각\s*\d+수생[’'\s]+(?P<name>{COMPANY_CORE})[,\s]+(?:다시\s*)?매물로",
+        rf"매각\s*불발.{{0,45}}\[표류하는\s+(?P<name>{COMPANY_CORE})(?=\]|\.|…|$)",
+        rf"새\s*주인\s*못\s*찾은\s+(?P<name>{COMPANY_CORE})\s*(?:…|⋯|\.{{2,}}).{{0,20}}인수\s*불발",
+        rf"^매각\s*(?:무산|불발)된\s+(?P<name>{COMPANY_CORE})\s*(?:…|⋯|\.{{2,}})",
+    ):
+        if match := re.search(pattern, title, re.I):
+            return clean_company_candidate(match["name"])
+    return ""
+
+
 def headline_primary_transaction_target(title: str, snippet: str = "") -> str:
     """Resolve a process target, including a company framed through its owners.
 
@@ -2027,6 +2047,8 @@ def headline_primary_transaction_target(title: str, snippet: str = "") -> str:
     complete that headline only when its explicit sale target is also named
     in the headline; another portfolio company cannot supply the target.
     """
+    if target := failed_sale_headline_target(title):
+        return target
     portfolio_pair = portfolio_prefixed_acquisition_parties(title)
     if portfolio_pair:
         return portfolio_pair[1]
@@ -3228,10 +3250,33 @@ def _bind_dart_merger_issuer_spelling(item: NewsItem) -> None:
             })
 
 
+@lru_cache(maxsize=8192)
+def proposed_stake_sale(title: str, snippet: str) -> tuple[str, str, str, str] | None:
+    """One current, source-bound seller/issuer/stake/buyer assertion."""
+    if "%" not in snippet or not re.search(r"매각|지분.{0,8}인수", title):
+        return None
+    claims = set()
+    for match in re.finditer(
+        r"(?<![가-힣A-Za-z0-9])(?P<seller>[가-힣A-Za-z0-9]{2,25}?)(?:은|는|이|가)\s+"
+        r"(?P<target>[가-힣A-Za-z0-9]{2,25}?)(?:의)?\s+(?:보유\s*)?지분\s*"
+        r"(?P<pct>\d+(?:\.\d+)?)%를\s+(?P<buyer>[가-힣A-Za-z0-9]{2,25})에(?:게)?\s*"
+        r"매각하는\s*방안을\s*(?:논의|검토)하고\s*있(?:다|다고)", snippet,
+    ):
+        seller, target, buyer, pct = match["seller"], match["target"], match["buyer"], match["pct"]
+        if (len({seller, target, buyer}) == 3 and seller in title and target in title
+            and all(clean_company_candidate(v) for v in (seller, target, buyer)) and 0 < float(pct) <= 100):
+            claims.add((seller, target, pct, buyer))
+    return next(iter(claims)) if len(claims) == 1 else None
+
+
 def attach_companies(item: NewsItem) -> None:
     if item.origin == "dart":
         _remove_dart_schema_parties(item)
         _bind_dart_merger_issuer_spelling(item)
+    elif sale := proposed_stake_sale(item.title, item.raw_snippet):
+        seller, target, _, buyer = sale
+        item.metadata["transaction_party_roles"] = {"seller": [seller], "target": [target], "buyer": [buyer]}
+        item.metadata["transaction_parties"] = [seller, target, buyer]
     elif review := item.metadata.get("corporate_equity_review"):
         item.metadata["transaction_party_roles"] = {"target": [review["issuer"]]}
         item.metadata["transaction_parties"] = [review["issuer"]]
@@ -4730,6 +4775,8 @@ def clean_company_candidate(raw: str, *, bound_name: bool = False) -> str:
     if "⋯" in value:
         value = value.rsplit("⋯", 1)[-1]
     value = value.replace("주식회사 ", "").replace("㈜", "").replace("(주)", "").strip()
+    if not bound_name and re.fullmatch(r"다시|(?:쏟|붓|넣)고도|(?:지분|물량|가격)(?:도|까지|마저)|\d+개사", value):
+        return ""
     acronym_particle = re.fullmatch(r"(?P<name>[A-Za-z][A-Za-z0-9&.+-]{1,14})(?:은|는|을|를|의|와|과)", value)
     if acronym_particle:
         value = acronym_particle["name"]
@@ -4773,7 +4820,7 @@ def clean_company_candidate(raw: str, *, bound_name: bool = False) -> str:
     # `폴리펩타이드그룹과`처럼 회사명 뒤 조사가 붙어 수집된 경우에는
     # 법인명 형태가 분명할 때만 조사를 제거한다. `카카오페이`, `메가`처럼
     # 실제 상호의 마지막 글자를 훼손하지 않도록 일반 명사에는 적용하지 않는다.
-    for particle in ("으로부터", "에게", "에서", "으로", "와", "과", "은", "는", "이", "가", "을", "를", "의", "에", "로"):
+    for particle in ("으로부터", "에게", "에서", "으로", "와", "과", "은", "는", "이", "가", "을", "를", "의", "에", "로", "도"):
         if value.endswith(particle) and len(value) > len(particle) + 1:
             base = value[: -len(particle)].strip()
             if STRONG_COMPANY_ENDING_RE.search(base):

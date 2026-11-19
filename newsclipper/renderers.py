@@ -20,7 +20,7 @@ from newsclipper.amounts import (
 )
 from newsclipper.company_extractor import (
     VOTING_CAP_CHANGE,
-    clean_company_candidate, extract_companies, explicit_funding_investors,
+    clean_company_candidate, extract_companies, explicit_funding_investors, proposed_stake_sale,
     headline_primary_transaction_clause,
     headline_primary_transaction_target,
     governance_succession_evidence, is_plausible_transaction_entity,
@@ -1577,6 +1577,23 @@ def _telegram_cluster_presentation_kwargs(cluster: IssueCluster) -> dict:
     }
 
 
+def _reported_sale_stake_line(cluster: IssueCluster) -> str:
+    """Show the seller's proposed tranche, never the buyer's resulting holding."""
+    evidence: dict[tuple[str, str, str], str] = {}
+    for row in cluster.items:
+        item = row.item
+        if (item.origin == "dart" or not item.url or not re.search(r"매각|지분.{0,8}인수", item.title)
+            or item.metadata.get("_publication_amount") == "omit"):
+            continue
+        if sale := proposed_stake_sale(item.title, item.raw_snippet):
+            key = sale[:3]
+            evidence[key] = min(item.url, evidence.get(key, item.url))
+    if len(evidence) != 1:
+        return ""
+    (seller, target, pct), url = next(iter(evidence.items()))
+    return _tg(f"- 매각 논의 지분: {seller} 보유 {target} {pct}% | ") + _telegram_link(url, "근거 보도")
+
+
 def _telegram_cluster_lines(
     cluster: IssueCluster,
     idx: int,
@@ -1591,6 +1608,8 @@ def _telegram_cluster_lines(
         history_status=history_status, material_fact_delta=material_fact_delta,
         **_telegram_cluster_presentation_kwargs(cluster),
     )
+    if not suppress_amount and (stake_line := _reported_sale_stake_line(cluster)):
+        lines.insert(-1, stake_line)
     if len(cluster.items) <= 1:
         return lines
 

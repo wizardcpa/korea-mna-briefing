@@ -35,6 +35,7 @@ from newsclipper.taxonomy import (
     CONTROL_UNKNOWN,
     CONTROL_INTERNAL_REORGANIZATION,
     EVENT_IPO,
+    EVENT_MARKET_INSIGHT,
     EVENT_GOVERNANCE,
     EVENT_MINORITY_EQUITY,
     EVENT_MNA,
@@ -907,6 +908,11 @@ def _fallback_candidate_reason(
     left_debug: dict[str, object],
     right_debug: dict[str, object],
 ) -> str:
+    # The second merge pass must preserve the same editorial boundary as
+    # cluster_items: a market roundup is not evidence for an individual sale.
+    if ((left.representative.event_type == EVENT_MARKET_INSIGHT)
+            != (right.representative.event_type == EVENT_MARKET_INSIGHT)):
+        return ""
     # Resolve cheap entity/action/title support before the stricter scope
     # parser. Most all-pairs comparisons cannot possibly merge.
     reason = _unscoped_fallback_candidate_reason(

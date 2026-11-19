@@ -1,0 +1,47 @@
+{
+  "groups": [
+    {
+      "name": "seller_specific_cardif_stake",
+      "title_must_contain": ["신한은행", "카디프생명"],
+      "match_source_urls": ["2026111820275352950", "No=4318877", "TXQGZMJPXRETTGVCQ24QNPEZXA", "idxno=313928"],
+      "same_event_source_urls": ["2026111820275352950", "No=4318877", "TXQGZMJPXRETTGVCQ24QNPEZXA", "idxno=313928"],
+      "card_count": 1
+    },
+    {
+      "name": "failed_kdb_sale",
+      "title_must_contain": ["KDB생명"],
+      "match_source_urls": ["view/2649874", "article/12095883", "idxno=731611", "idxno=130946"],
+      "same_event_source_urls": ["view/2649874", "article/12095883", "idxno=731611", "idxno=130946"],
+      "separate_event_source_urls": ["idxno=130946", "2026111820275352950"],
+      "card_count": 1,
+      "forbidden_facts": ["price:850억원", "price:1조원", "price:2조원", "price:5000억원"]
+    },
+    {
+      "name": "same_day_directed_equity_filing",
+      "match_source_urls": ["idxno=300292", "rcpNo=20261118900224"],
+      "same_event_source_urls": ["idxno=300292", "rcpNo=20261118900224"],
+      "card_count": 1
+    },
+    {
+      "name": "sector_analysis",
+      "match_source_urls": ["202611181531160874"],
+      "card_count": 1,
+      "public_section": "시장 동향·업계 해설"
+    },
+    {
+      "name": "two_sellers_two_different_outcomes",
+      "match_source_urls": ["newsprime.co.kr/news/article.html?no=755525"],
+      "card_count": 1,
+      "public_section": "시장 동향·업계 해설"
+    },
+    {
+      "name": "showcase_not_funding",
+      "match_source_urls": ["idxno=71990"],
+      "card_count": 0
+    },
+    {
+      "name": "named_mongolian_bank_stake",
+      "same_event_source_urls": ["idxno=884419", "article/20115949"]
+    }
+  ]
+}

@@ -5690,6 +5690,16 @@ def _price_facts(
         facts.add(f"price:{number}{unit}{currency}")
 
     for amount in iter_korean_won_amounts(source):
+        after = source[amount.end:amount.end + 36]
+        if re.match(r"[’'”\s]*(?:의\s*)?(?:증자|자본\s*확(?:충|…|\.{2})|쏟아?붓|쏟고|넣어|초과\s*시\s*무산)", after):
+            continue
+        before = source[max(0, amount.start - 25):amount.start]
+        if re.search(r"(?:계약서비스마진(?:\s*\(CSM\))?|\bCSM)\s*(?:은|이|도)?\s*$", before, re.I):
+            continue
+        if (not _amount_has_explicit_deal_price_context(source, amount.start, amount.end)
+            and (re.search(r"발목\s*잡은\s*['‘“\"]?\s*$", before)
+                 or re.match(r"[’'”\s]*(?:에\s*갈린|더\s*달라)", after))):
+            continue
         if amount_is_share_cancellation(source, amount.start, amount.end):
             continue
         if _amount_is_bound_capital_spending(source, amount.start, amount.end, role_evidence):

@@ -2511,7 +2511,10 @@ def _merge_same_company_equity_dart_clusters(
             for cluster in merged
             if cluster is not dart_cluster
             and any(item.item.origin != "dart" for item in cluster.items)
-            and action in _news_equity_actions(cluster)
+            and (action in _news_equity_actions(cluster)
+                 or (action == "purchase" and _filing_confirms_stake_investment(dart_cluster, cluster)
+                     and not any(other is not dart_cluster and _dart_equity_action(other) == "purchase"
+                                 and _filing_confirms_stake_investment(other, cluster) for other in dart_clusters)))
             and issuer_keys.intersection(_cluster_company_keys(cluster))
             and _clusters_share_delivery_day(dart_cluster, cluster)
             and _equity_bridge_evidence_matches(
@@ -2817,6 +2820,38 @@ def _dart_equity_action(cluster: IssueCluster) -> str:
     ):
         return "purchase"
     return ""
+
+
+def _filing_confirms_stake_investment(filing: IssueCluster, news: IssueCluster) -> bool:
+    # "지분 투자" alone also describes plans. Only attach a filing to
+    # completed investment coverage with the same directional pair and day.
+    dates = {row.item.published_at.astimezone(KST).date() for row in filing.items if row.item.published_at}
+    issuers, targets = _dart_cluster_issuer_keys(filing), _dart_explicit_target_keys(filing)
+    if len(issuers) != 1 or len(targets) != 1 or issuers == targets:
+        return False
+    filing_amounts = _dart_structured_transaction_amounts(filing)
+    for row in news.items:
+        title = row.item.title
+        if (row.item.origin == "dart" or not row.item.published_at or row.item.published_at.astimezone(KST).date() not in dates
+            or not re.search(r"지분\s*투자", title) or re.search(r"추진|검토|예정|계획", title)
+            or not re.search(r"주주\s*(?:등극|올라)|(?:지분|주식).{0,12}(?:확보|취득|인수\s*완료)", title)):
+            continue
+        roles = row.item.metadata.get("transaction_party_roles") or {}
+        if not isinstance(roles, dict):
+            continue
+        amount = _transaction_materiality_won(title)
+        if amount and filing_amounts and not any(abs(value - amount) <= value * 0.01 for value in filing_amounts):
+            continue
+
+        def names(role: str) -> set[str]:
+            values = roles.get(role) or []
+            if not isinstance(values, (tuple, list)):
+                return set()
+            return {canonical_company_name(v) for v in values if isinstance(v, str) and v in title}
+
+        if names("buyer") == issuers and names("target") == targets:
+            return True
+    return False
 
 
 def _news_equity_actions(cluster: IssueCluster) -> set[str]:
