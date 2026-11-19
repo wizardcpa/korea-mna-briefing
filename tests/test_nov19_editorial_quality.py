@@ -69,6 +69,10 @@ class EditorialQualityTests(unittest.TestCase):
         self.assertEqual(public_cluster_section(cluster), "시장 동향·업계 해설")
         mixed = self.article("한투와 보험사 매각 협상…산은 '결렬'·신한은행 '협의 중'")
         self.assertEqual(mixed.event_type, "market_insight")
+        stake = self.article("신한은행, 카디프생명 지분 14.99% 매각 추진…한투와 협의")
+        clusters = run_daily_preflight([mixed, stake]).clusters
+        self.assertEqual(len(clusters), 2)
+        self.assertTrue(any(public_cluster_section(g) == "시장 동향·업계 해설" for g in clusters))
         fair = self.article("농식품 스타트업 13개사, 투자유치·판로 확대 위한 성장 경쟁",
                             "투자유치와 시장 진출 가능성을 타진했다.")
         self.assertFalse(is_relevant(fair.item, fair))
