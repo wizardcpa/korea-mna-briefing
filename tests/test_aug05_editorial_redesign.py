@@ -180,21 +180,21 @@ class August05EditorialRedesignTest(unittest.TestCase):
             if history_event_id(cluster) in selected_ids
         ]
 
-        self.assertEqual(len(selected_ids), 40)
+        self.assertEqual(selected_ids, set(candidate_ids))
         self.assertEqual(selected_sections.count("국내 M&A"), 16)
         self.assertEqual(selected_sections.count("한국 연계 M&A"), 2)
         self.assertEqual(selected_sections.count("해외 주요 M&A"), 2)
         self.assertEqual(selected_sections.count("스타트업·IPO"), 12)
-        self.assertEqual(selected_sections.count("지배구조·상속·승계"), 1)
+        self.assertEqual(selected_sections.count("지배구조·상속·승계"), 13)
         self.assertEqual(selected_sections.count("주요 공시"), 5)
 
     def test_overflow_is_observed_not_sent_and_does_not_repeat(self) -> None:
         items = [
             _manual(
-                f"기업{index}, 최대주주 지분 변경 결정",
+                f"기업{index}, 투자 유치",
                 index=index,
-                event_type=EVENT_GOVERNANCE,
-                story_role=ROLE_STATUS_UPDATE,
+                event_type=EVENT_STARTUP_FUNDING,
+                story_role=ROLE_TRANSACTION,
             )
             for index in range(1, 46)
         ]

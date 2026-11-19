@@ -193,7 +193,7 @@ KST = timezone(timedelta(hours=9))
 TELEGRAM_TOTAL_CARD_LIMIT = 40
 TELEGRAM_CONTINUATION_SECTIONS = {
     TELEGRAM_MA_DOMESTIC_SECTION, TELEGRAM_MA_CROSS_BORDER_SECTION,
-    MARKET_INSIGHT_SECTION, TELEGRAM_GOVERNANCE_SECTION, LEGAL_POLICY_SECTION, DART_SECTION,
+    MARKET_INSIGHT_SECTION, TELEGRAM_GOVERNANCE_SECTION, LEGAL_POLICY_SECTION,
 }
 TELEGRAM_OVERSEAS_CARD_LIMIT = 3
 TELEGRAM_SELECTION_PRIORITY = [
@@ -3206,7 +3206,12 @@ def _select_telegram_clusters(
                 omitted_by_foreign_cap.add(id(cluster))
             else:
                 in_scope.append(cluster)
-        visible = in_scope if section in TELEGRAM_CONTINUATION_SECTIONS else in_scope[:remaining]
+        visible = in_scope[:remaining]
+        overflow = in_scope[remaining:]
+        if section == DART_SECTION:
+            visible.extend(c for c in overflow if _dart_cluster_materiality_priority(c) > 0)
+        elif section in TELEGRAM_CONTINUATION_SECTIONS:
+            visible.extend(c for c in overflow if section not in TELEGRAM_MA_SECTIONS or not _is_telegram_roundup_cluster(c))
         selected.extend(visible)
         hidden_by_total = len(section_clusters) - len(visible)
         if hidden_by_total > 0:
@@ -3344,7 +3349,7 @@ def select_telegram_delivery_event_ids(
         selected_ids = {history_event_id(cluster) for cluster in selected}
         selection_diagnostics.update({
             "total_limit": TELEGRAM_TOTAL_CARD_LIMIT,
-            "uncapped_sections": sorted(TELEGRAM_CONTINUATION_SECTIONS),
+            "continuation_sections": sorted(TELEGRAM_CONTINUATION_SECTIONS | {DART_SECTION}),
             "overseas_limit": TELEGRAM_OVERSEAS_CARD_LIMIT,
             "eligible_by_section": dict(Counter(_telegram_public_section(cluster) for cluster in visible)),
             "selected_by_section": dict(Counter(_telegram_public_section(cluster) for cluster in selected)),

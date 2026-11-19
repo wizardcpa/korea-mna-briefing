@@ -9,7 +9,6 @@ from newsclipper.models import Briefing
 from newsclipper.pipeline import _select_top_items
 from newsclipper.renderers import (
     CORE_SECTION_TITLE,
-    TELEGRAM_MA_DOMESTIC_SECTION,
     _telegram_visible_item_facts,
     _transaction_amount,
     render_json,
@@ -29,13 +28,13 @@ class September14EditorialSelectionTest(unittest.TestCase):
         clusters = _clusters(items)
         diagnostics = {}
         selected = select_telegram_delivery_event_ids(clusters, selection_diagnostics=diagnostics)
-        self.assertEqual(len(selected), 40)
-        self.assertEqual(diagnostics["omitted_by_section"], {TELEGRAM_MA_DOMESTIC_SECTION: 3})
+        self.assertEqual(set(selected), {history_event_id(cluster) for cluster in clusters})
+        self.assertEqual(diagnostics["omitted_by_section"], {})
         briefing = Briefing(datetime.now(timezone.utc), items, [], delivery_clusters=clusters,
                             display_event_ids=selected, source_statuses={"selection": diagnostics})
         rendered = render_telegram(briefing)
-        self.assertIn("추가 3건", rendered)
-        self.assertEqual(json.loads(render_json(briefing))["delivery_card_count"], 40)
+        self.assertNotIn("추가 3건", rendered)
+        self.assertEqual(json.loads(render_json(briefing))["delivery_card_count"], 43)
 
     def test_highlights_cover_qualified_sections_and_do_not_double_count_cards(self):
         items = [_manual(f"기업{index}, 대상기업 인수 계약 체결", index=index, event_type=EVENT_MNA)

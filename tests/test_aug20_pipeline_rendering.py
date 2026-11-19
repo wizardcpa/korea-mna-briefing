@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from unittest.mock import patch
 from datetime import datetime, timedelta, timezone
 
 from newsclipper.dart_details import extract_dart_transaction_detail
@@ -132,6 +133,9 @@ class Aug20PipelineRenderingTest(unittest.TestCase):
 
         self.assertEqual(len(selected), 40)
         self.assertIn(history_event_id(clusters[-1]), selected)
+        with patch("newsclipper.renderers.TELEGRAM_TOTAL_CARD_LIMIT", 0):
+            continuation = select_telegram_delivery_event_ids(clusters, display_event_ids=event_ids)
+        self.assertEqual(continuation, [history_event_id(clusters[-1])])
 
     def test_repeated_corrections_do_not_multiply_dart_materiality(self) -> None:
         as_of = datetime(2026, 8, 20, 8, 10, tzinfo=timezone.utc)
