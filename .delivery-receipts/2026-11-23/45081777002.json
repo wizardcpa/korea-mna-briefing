@@ -1,0 +1,233 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-11-23:45081777002",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-11-23",
+  "generated_at": "2026-11-22T23:15:25.504172+00:00",
+  "sent_at": "2026-11-22T23:16:28+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "45081777002",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "cac8529d56c31146c82ae96e25443d93a693c34d",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/45081777002"
+  },
+  "artifact": {
+    "name": "ma-briefing-45081777002",
+    "telegram_path": "2026-11-23/telegram.txt",
+    "briefing_json_path": "2026-11-23/briefing.json"
+  },
+  "source_message": {
+    "sha256": "e0821783aa6d84926ae69ce05a4217136a4f8bb0a6ed9156f19f8653477053d5",
+    "utf8_bytes": 9228,
+    "visible_utf16_length": 2376
+  },
+  "briefing": {
+    "card_count": 40,
+    "card_count_basis": "rendered_headlines",
+    "event_count": 40,
+    "event_ids": [
+      "event:ownership-transfer:볼트업",
+      "event:deal:lg유플러스|카카오|acquisition",
+      "event:ownership-transfer:덕원산업",
+      "event:ownership-transfer:무벡스",
+      "event:ownership-transfer:전분당",
+      "event:ownership-transfer:한국투자금융그룹",
+      "event:ownership-transfer:카디프생명",
+      "event:ownership-transfer:닥터멜락신",
+      "event:ownership-transfer:jb금융",
+      "event:ownership-transfer:번째",
+      "event:article:be806052036234bfdb4a2149",
+      "event:deal:hlb|무산된|failed-deal",
+      "event:deal:셰일가스|포스코인터내셔널|acquisition",
+      "event:article:54f626a17cbca6dd594855b1",
+      "event:deal:agilox|로크웰오토메이션|acquisition",
+      "event:ownership-transfer:원대",
+      "event:ownership-transfer:mbk가",
+      "event:deal:미스터엘렉트로|오토보|acquisition",
+      "event:deal:키홀더|하이브|acquisition",
+      "event:ownership-transfer:지스케일러",
+      "event:ownership-transfer:애질록스",
+      "event:ownership-transfer:더플레이어스cc",
+      "event:ownership-transfer:하이닉스",
+      "event:funding:투자유치냐",
+      "event:ownership-transfer:decartai",
+      "event:deal:hem파마|나이스헬스디바이스코퍼레이션|acquisition",
+      "event:deal:메쎄이상|한산마케팅연구원|acquisition",
+      "event:deal:다원시스|워트인텔리전스|acquisition",
+      "event:deal:현대무벡스hyundaimovexco|현대엘리베이터|acquisition",
+      "event:deal:lgu|카카오|strategic-stake",
+      "event:deal:sk하이닉스|간접|strategic-stake",
+      "event:article:f5e9579ceb5dfb25f0eba41b",
+      "event:ownership-transfer:현대엘리베이터",
+      "event:funding:실리콘그리드:round:series-a",
+      "event:funding:경과원:round:series-a",
+      "event:capital-market:피지티:ipo",
+      "event:funding:한정선",
+      "event:article:9e261c8a9c10c0ec39e4fc15",
+      "event:article:8e71c954a26c2d3e228c7e7a",
+      "event:governance-analysis:오성첨단소재:2026-11-20"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:볼트업": [
+        "party:lgu",
+        "party:카카오모빌리티",
+        "price:510억원"
+      ],
+      "event:deal:lg유플러스|카카오|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:덕원산업": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:ownership-transfer:무벡스": [
+        "party:현대엘리베이터",
+        "price:1026억원"
+      ],
+      "event:ownership-transfer:전분당": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:한국투자금융그룹": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:카디프생명": [
+        "party:카디프생명",
+        "party:한국금융지주",
+        "status:observed"
+      ],
+      "event:ownership-transfer:닥터멜락신": [
+        "party:에이피알"
+      ],
+      "event:ownership-transfer:jb금융": [
+        "price:769억원",
+        "status:failed"
+      ],
+      "event:ownership-transfer:번째": [
+        "party:롯데",
+        "status:failed"
+      ],
+      "event:article:be806052036234bfdb4a2149": [
+        "status:observed"
+      ],
+      "event:deal:hlb|무산된|failed-deal": [
+        "status:observed"
+      ],
+      "event:deal:셰일가스|포스코인터내셔널|acquisition": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:article:54f626a17cbca6dd594855b1": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:deal:agilox|로크웰오토메이션|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:원대": [
+        "party:와콤",
+        "price:1조원"
+      ],
+      "event:ownership-transfer:mbk가": [
+        "price:1조원"
+      ],
+      "event:deal:미스터엘렉트로|오토보|acquisition": [
+        "status:observed"
+      ],
+      "event:deal:키홀더|하이브|acquisition": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:ownership-transfer:지스케일러": [
+        "party:크라우드스트라이크"
+      ],
+      "event:ownership-transfer:애질록스": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:더플레이어스cc": [
+        "party:협진커넥터",
+        "price:2000억원"
+      ],
+      "event:ownership-transfer:하이닉스": [],
+      "event:funding:투자유치냐": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:decartai": [
+        "price:10조원"
+      ],
+      "event:deal:hem파마|나이스헬스디바이스코퍼레이션|acquisition": [
+        "filing:share-acquisition",
+        "party:hem파마",
+        "party:나이스헬스디바이스코퍼레이션"
+      ],
+      "event:deal:메쎄이상|한산마케팅연구원|acquisition": [
+        "filing:share-acquisition",
+        "party:메쎄이상",
+        "party:한산마케팅연구원"
+      ],
+      "event:deal:다원시스|워트인텔리전스|acquisition": [
+        "filing:share-disposal",
+        "party:다원시스"
+      ],
+      "event:deal:현대무벡스hyundaimovexco|현대엘리베이터|acquisition": [
+        "filing:share-disposal",
+        "party:현대엘리베이터"
+      ],
+      "event:deal:lgu|카카오|strategic-stake": [],
+      "event:deal:sk하이닉스|간접|strategic-stake": [
+        "status:observed"
+      ],
+      "event:article:f5e9579ceb5dfb25f0eba41b": [],
+      "event:ownership-transfer:현대엘리베이터": [
+        "status:observed"
+      ],
+      "event:funding:실리콘그리드:round:series-a": [
+        "amount:krw:120억",
+        "round:series-a"
+      ],
+      "event:funding:경과원:round:series-a": [
+        "amount:krw:120억",
+        "round:series-a"
+      ],
+      "event:capital-market:피지티:ipo": [
+        "status:ipo-approved"
+      ],
+      "event:funding:한정선": [
+        "status:observed"
+      ],
+      "event:article:9e261c8a9c10c0ec39e4fc15": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:article:8e71c954a26c2d3e228c7e7a": [
+        "status:observed"
+      ],
+      "event:governance-analysis:오성첨단소재:2026-11-20": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 211,
+        "telegram_sent_at": "2026-11-22T23:16:28+00:00",
+        "sha256": "e0821783aa6d84926ae69ce05a4217136a4f8bb0a6ed9156f19f8653477053d5",
+        "utf8_bytes": 9228,
+        "visible_utf16_length": 2376,
+        "text": "M&amp;A 브리핑 · 2026.11.23 08:11 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>LG유플러스, 510억 원에 볼트업 지분 전량 인수하며 전기차 충전 시장 장악 나선다</b>\n- 관련 회사: 카카오모빌리티, LGU+\n<a href=\"https://www.gokorea.kr/news/articleView.html?idxno=886707\">원문 열기 ↗</a>\n- 유사 보도 7건 | <a href=\"https://www.g-enews.com/view.php?ud=202611201833382640112616b072_1\">추가 보도</a>\n\n2. <b>LG유플러스, 볼트업 단독 소유… 카카오 지분 전량 인수</b>\n<a href=\"http://www.newskr.kr/news/articleView.html?idxno=108194\">원문 열기 ↗</a>\n\n3. <b>'현대차 벤더' 덕원산업, 경영권 매각 추진</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202611201051311120103094\">원문 열기 ↗</a>\n\n4. <b>현대엘리, 무벡스 지분 매각해 주주환원…1026억원 규모</b>\n- 관련 회사: 현대엘리베이터\n<a href=\"https://www.m-i.kr/news/articleView.html?idxno=2021696\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"http://www.4th.kr/news/articleView.html?idxno=2122398\">추가 보도</a>\n\n5. <b>‘케이카’ 품은 캑터스PE, CJ제일제당 전분당 인수 추진 [시그널]</b>\n<a href=\"https://www.sedaily.com/article/20117345?ref=naver\">원문 열기 ↗</a>\n\n6. <b>[분석] 한국투자금융그룹, 카디프생명 '작지만 필요' 인수전 촉각</b>\n<a href=\"https://www.financialpost.co.kr/news/articleView.html?idxno=302381\">원문 열기 ↗</a>\n\n7. <b>보험사 M&amp;A, 인수가보다 자본 확충이 관건… 금융그룹 부담 커진다</b>\n- 관련 회사: 한국금융지주, 카디프생명\n<a href=\"http://www.the-biz.co.kr/news/articleView.html?idxno=731751\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.m-i.kr/news/articleView.html?idxno=2021662\">추가 보도</a>\n\n8. <b>에이피알, '닥터멜락신' 인수 검토…메디큐브와 차별화는 과제</b>\n<a href=\"https://www.kpinews.kr/newsView/1065579976555918\">원문 열기 ↗</a>\n\n9. <b>얼라인, 합병 검토 요구 철회 두 달 만에 JB금융 지분 769억원 매각</b>\n<a href=\"https://www.sentv.co.kr/article/view/sentv202611200100\">원문 열기 ↗</a>\n\n10. <b>일곱 번째 매각 시도도 무산… KDB생명, 경영정상화 주력</b>\n- 관련 회사: 롯데\n<a href=\"https://www.newsway.co.kr/news/view?ud=2026112012464738884\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.mediapen.com/news/view/1139026\">추가 보도</a>\n\n11. <b>네파·두나무, 공정위 이후엔…지분규제·대주주변경 '당국관문'</b>\n<a href=\"https://www.yna.co.kr/view/AKR20261121045900002?input=1195m\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>HLB, 지난해 무산된 합병 다시 추진…\"경영 효율화 필요성 여전\"</b>\n<a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=626688\">원문 열기 ↗</a>\n\n2. <b>포스코인터, 美 셰일가스 인수 완료…북미 가스 생산기반 확보</b>\n<a href=\"http://sateconomy.co.kr/news/view/1065607098461253\">원문 열기 ↗</a>\n\n3. <b>IMM, 현대LNG 매각 완료…산업부 이중심사 1년 만에 뚫었다</b>\n<a href=\"https://www.hankyung.com/article/202611211022r\">원문 열기 ↗</a>\n\n4. <b>로크웰오토메이션, AGILOX 인수 계약…AMR 사업 확대</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=409589\">원문 열기 ↗</a>\n\n5. <b>갤럭시 S펜 기술 가진 日기업이 어디길래…MBK, 1조 원대 인수 추진</b>\n- 관련 회사: 와콤\n<a href=\"https://www.sedaily.com/article/20117248?ref=naver\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.g-enews.com/view.php?ud=202611211706473782bb91c46fcd_1\">추가 보도</a>\n\n6. <b>‘삼성 갤럭시 S펜 기술 공급사’ 일본 와콤, MBK가 1조원대 인수 추진</b>\n<a href=\"https://www.khan.co.kr/article/202611211636001\">원문 열기 ↗</a>\n\n7. <b>오토보, 미스터엘렉트로 인수 계약…최대 3000만 크로네</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=409637\">원문 열기 ↗</a>\n\n8. <b>하이브, 日 아이돌 '노기자카46' 운영사 키홀더 경영권 인수</b>\n<a href=\"https://www.autodaily.co.kr/news/articleView.html?idxno=602305\">원문 열기 ↗</a>\n\n9. <b>크라우드스트라이크, ‘지스케일러’ 인수 추진 ··· 팔로알토 바짝 쫓는다 - 데이터넷</b>\n<a href=\"https://www.datanet.co.kr/news/articleView.html?idxno=300417\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.digitaltoday.co.kr/news/articleView.html?idxno=717226\">추가 보도</a>\n\n10. <b>로크웰 오토메이션, 애질록스 인수 추진…피지컬 AI 강화</b>\n<a href=\"https://zdnet.co.kr/view/?no=20261121091049\">원문 열기 ↗</a>\n\n11. <b>협진커넥터, 더플레이어스CC 2000억에 인수 추진</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202611200914330980108978\">원문 열기 ↗</a>\n\n12. <b>“손정의, 하이닉스 1조달러에 인수 검토”… SK측 “아는바 없다”</b>\n<a href=\"https://www.donga.com/news/Economy/article/all/20261122/135068848/2\">원문 열기 ↗</a>\n\n13. <b>투자유치냐 매각이냐…‘찹쌀떡’ 한정선, 런베뮤와 닮은꼴</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=01767926645648016&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a>\n\n<b>[해외 주요 M&amp;A]</b>\n1. <b>아마존, 이스라엘계 AI 스타트업 '데카르트' 10조 원 인수 막바지</b>\n<a href=\"https://news.sbs.co.kr/news/endPage.do?news_id=N1008858180&amp;plink=ORI&amp;cooper=NAVER\">원문 열기 ↗</a>\n- 유사 보도 4건 | <a href=\"https://www.dt.co.kr/article/12096603?ref=naver\">추가 보도</a>\n\n<b>[지분투자]</b>\n1. <b>LGU+, 볼트업 100% 품는다…510억에 카카오 지분 인수</b>\n<a href=\"https://biz.sbs.co.kr/article_hub/20000347878?division=NAVER\">원문 열기 ↗</a>\n\n2. <b>SK하이닉스, 8년 만에 日 키옥시아 간접 지분 14.1% 확보(종합)</b>\n<a href=\"https://www.g-enews.com/view.php?ud=202611201709031983084322ec9_1\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://news.einfomax.co.kr/news/articleView.html?idxno=4445796\">추가 보도</a>\n\n3. <b>현대엘리, 무벡스 지분 5.8% 팔아 1025억 확보…오버행 우려에 개미는 울상</b>\n<a href=\"https://www.sedaily.com/article/20117474?ref=naver\">원문 열기 ↗</a>\n\n4. <b>현대엘리베이터, 현대무벡스 주식 일부 매각 체결···'주주환원' 속도</b>\n<a href=\"http://www.enewstoday.co.kr/news/articleView.html?idxno=2495500\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>경기도 R&amp;D 지원기업 피트인, 120억원 투자유치…기술개발 성과 사업화</b>\n- 시리즈 A\n<a href=\"https://www.webeconomy.co.kr/news/articleView.html?idxno=2385958\">원문 열기 ↗</a>\n- 유사 보도 3건 | <a href=\"https://www.newspim.com/news/view/20261122000047\">추가 보도</a>\n\n2. <b>경과원, R&amp;D 지원기업 120억원 투자유치 성과…누적 경제효과 1조원 돌파</b>\n- 시리즈 A\n<a href=\"http://www.fieldnews.kr/news/articleView.html?idxno=33285\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"http://www.bizwnews.com/news/articleView.html?idxno=152720\">추가 보도</a>\n\n3. <b>정밀화학 제조업체 피지티, 코스닥 상장예비심사 승인</b>\n<a href=\"https://www.newsis.com/view/NISX20261120_0003876503\">원문 열기 ↗</a>\n\n4. <b>“찹쌀떡 팔아 3000억 몸값?”... 성수동서 시작한 ‘한정선’, 투자유치 나섰다</b>\n<a href=\"https://www.insight.co.kr/news/583030\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>드림인사이트 41.73% 지분 양도 계약…최대주주 변경 예정</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=409544\">원문 열기 ↗</a>\n\n2. <b>이재근 KB금융 회장 선임안 주총 통과…‘세대교체’ 리더십 출범</b>\n<a href=\"https://www.globalepic.co.kr/view.php?ud=2026112012232486777cc35ccc5c_29\">원문 열기 ↗</a>\n\n3. <b>오성첨단소재, 324억 지분거래·CB 시세조종 의혹…조경숙 회장 관련 상장사 거래 도마 - 업코리아</b>\n<a href=\"https://www.upkoreanews.kr/news/articleView.html?idxno=101284\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>HEM파마 - 타법인주식및출자증권취득결정</b>\n- 관련 회사: 나이스헬스디바이스코퍼레이션\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261120900615\">원문 열기 ↗</a>\n\n2. <b>메쎄이상 - 타법인주식및출자증권취득결정(자율공시)</b>\n- 관련 회사: 한산마케팅연구원\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261120900609\">원문 열기 ↗</a>\n\n3. <b>다원시스 - 타법인주식및출자증권처분결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261120900784\">원문 열기 ↗</a>\n\n4. <b>현대엘리베이터 - [기재정정]타법인주식및출자증권처분결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261120800877\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "collection_cutoff_at": "2026-11-22T23:11:58.292688+00:00",
+  "destination": "@mna_news_daily"
+}

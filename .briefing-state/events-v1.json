@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-11-20T08:15:37.317491+09:00",
+  "updated_at": "2026-11-23T08:16:28.497955+09:00",
   "events": {
     "event:deal:대원저축은행|핀다|acquisition": {
       "facts": [
@@ -512,6 +512,7 @@
         "708530c1e620498ed0a0380e17dc8b6b2ccb572f8ffd022089625395371925c8",
         "73667f10858e017e1038f0618e8f8893508dde65bf3286a2d70baa413e8d27ec",
         "83bb4a6f216f94ae073f4603431a7917127c09aa77f329eae6cd241739068024",
+        "8546a332faf39d663b1d25b17ddc9ae9df10f4e863a612b1cd6ba3ff5553fa4f",
         "aa3f4940c4e8778da0c245230edb3f60d6ca53fe248bb199a0c97da7f9dc0671",
         "b0c0b06c343a04cf9786efc3b5248a1d51e3b1bab4e9fcc43e374bcb26aed211",
         "b15f924fe21cfde849cb38799ccf85b2d997a1dac0c45d38cf720dc2ef45b669",
@@ -524,14 +525,12 @@
       ],
       "observed_family_keys": [],
       "observed_facts": [
-        "control:control_transfer",
-        "price:6933억원",
         "status:failed"
       ],
       "observed_event_aliases": [],
       "facts_schema_version": 4,
       "first_seen": "2026-09-01T08:12:05.515262+09:00",
-      "last_seen": "2026-11-20T08:15:37.317491+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
       "last_sent": "2026-11-20T08:15:37.317491+09:00",
       "last_sent_status": "updated",
       "delivery_disposition": "delivered",
@@ -540,6 +539,7 @@
         "0be8ae8da9f72458814c8feb2ffdeb1fbd5c55f3567e813945f520c14dd840c3",
         "1dff38bae5bdc2dbb34987fe74c66265691a50caadecc043ccb05c1556e7a66f",
         "20dfd51c968c7523eeb09bb8dc485e5a8d601082d59cc6a9bfe330559745819b",
+        "223061f808050cc5a128b954974004cec36210e0c1bef5908b1e35543a5237d5",
         "36ebcbbefcff35a5aa566392c2ccec8d0ef37c460dca7b3998559371647174ef",
         "3fa4b82a49f9eba709fdb5ea91dd2eac1409b9121205666d61dc8feb85a3137a",
         "4820c56a5a58855c7caaa7fdc34178b29e2b0148f108d2c0efdadd680c7eb171",
@@ -821,314 +821,6 @@
         "62338d4ef8ee518d915c1253096569ea0d010a2d8b8fcf911a3f7fe1e4b3c99e"
       ]
     },
-    "event:ownership-transfer:소액주주": {
-      "facts": [
-        "party:sk",
-        "party:sk시그넷",
-        "stage:confirmed",
-        "status:tender-offer"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "d71f17715ea00a43099d7a95b2ecdce0f1e69be682a4cd59d3e867b4ab3e53c3",
-        "fe316589e0bacaaadca04a1c7b18629246932bde2b4183e01e723999cf15cd3e"
-      ],
-      "observed_fingerprints": [
-        "545082fe4bc9225d70914d737f61c7724b9f57518dc27177e23313cb55f65837",
-        "55ff207b01db8d66f5727f22d4f40a6ee2d830f030d5f7a5879f80a30fb1aa9c"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:deal:sk시그넷|공개매수개시일|take-private": {
-      "facts": [
-        "filing:tender-offer-report",
-        "stage:confirmed",
-        "status:tender-offer"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "3360d954edf0af3e353926eb54237ed511daf2ee5f622a72b2329d31d4a94fe6",
-        "adea15414f18698e359562ab05fe0a29c9dee46082959b4aa8c39f8142f17d82",
-        "f548d7d664f1fb8b46aec2ee5bef08434d9b85237df886b3b1cf0965e116ffe9"
-      ],
-      "observed_fingerprints": [
-        "6ec0a2cbb1b76f10336cbcd0b207b4d4779c0d81bca7f53494e140ab9e75d00b",
-        "85355902bbc9367f53636b6ceef14af23485d3ee976300ac172b49dd6df42e3d",
-        "e915202c8099695bf332ef0cb873c6b11656fd767b3212316e24192bacf7bc30"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:deal:브룩필드|아이파|acquisition": {
-      "facts": [
-        "stage:confirmed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "6c6bb6dede98a44aa527f892c0ce9d57e0854441d837811b0be8be9301ee76b7"
-      ],
-      "observed_fingerprints": [
-        "1575f1ba45c572eb167ddb66a0058f1f30ce2888e359d7c188518f31cfa84225"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:ee38ac8e5574fc6d2a55e112": {
-      "facts": [
-        "status:observed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "84a5ad2889f65aef2e5c7cd18823e9b43667bd51cc948c786e778ed30cfe319b"
-      ],
-      "observed_fingerprints": [
-        "e73a8e6be0fe477eaf18280d568ef4a1e9551f9878557671c77d43493e94d540"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:a75702bab30a3524997f3a60": {
-      "facts": [
-        "status:observed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "11533df49ea8256cb87b9c237a3af7b2677f81634b8fe4aa459444a346df3e9e"
-      ],
-      "observed_fingerprints": [
-        "010752d1c9ca18a6f9a9c019f22134a721b2bd130c70bdb5c7efe5919dc351c5"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:892f7bf69dc86f6ebf21ad56": {
-      "facts": [
-        "status:observed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "277420a322ebd2cb62b2099fac9ea8b1120fa42a2cc1ea064bb4ab5c7d459955"
-      ],
-      "observed_fingerprints": [
-        "d4f307efecf21ab330e79c4d4f6e0097f0510a274ed0aec777f4e374ef319b82"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:8c9c58c429f027c608ff3257": {
-      "facts": [
-        "status:observed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "11dbbfabb912b61919867b64a2e9b6544a045193754c5c57341f0bc3585efa2d"
-      ],
-      "observed_fingerprints": [
-        "d6dd54fc38108cfb05f15d546200777a9bd771821c2ffcafcdc80a7040ec2f9f"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:fab4b9e5d7e12ac150a959f9": {
-      "facts": [
-        "status:observed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "6a46643f9f0ab8f5efd57313e570d903fc93f0e723e4dc2a97dcf8d47aa60a6a"
-      ],
-      "observed_fingerprints": [
-        "b0898c82c93f8e064933a9362f9d1fff0d1f759b8661558d691294b492f2e73e"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:02c6bf71067482a66bff1c39": {
-      "facts": [
-        "status:observed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "3449f80d34d07d4384a1bb8d22f2356abfdfb356fbadafde9c71053e97540b4b",
-        "7a5a90da73d817987e072b0d8693880bbec87cc40b1345e9316b45ca87d73f24",
-        "aa71acb4cb73fae7ce6b88ed2bbe226a58e8842b83a5e43df1b6c0015e8ddca4",
-        "c2720f39b2932c438e2dd49dd82ce08a0c1ea3d1414f70578ac521734ef160a0"
-      ],
-      "observed_fingerprints": [
-        "362fe09e0592fc92e8949739792e2b3eb2f295a423dacd2181e2dd12f57f1eb4",
-        "59c17508a33bf3f527d9e907cbac714cbd0c0d6b82aaa68184e4d0544cf5e7ad",
-        "a16778dd58429a2f38fdedd18e96d36f41a9541dd52318fc04654c0975b7e5a7",
-        "fad20249d9827dd3527ded52295f2d0c887893f08e21d473efdd5805cedf0257"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:fdf75334527e04cde0175de5": {
-      "facts": [
-        "status:observed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "8d258862c90d6de6b4a8d566a6a539289b2ba29db5ba552629f35022c51aee0b"
-      ],
-      "observed_fingerprints": [
-        "dfdf5c6059a3047648e0a54c4ee097725aedbfbd6f8afada8903bf3e0c4b1f69"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:capital-market:디티에스:ipo": {
-      "facts": [
-        "status:ipo-approved",
-        "status:observed"
-      ],
-      "observed_url_hashes": [
-        "33a4d6d2b08fda2e9ef6c68fa304ba34eafc150191ea7c1f4ea4978e79858f6b"
-      ],
-      "first_seen": "2026-07-22T08:02:55.484568+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent": "2026-07-22T08:02:55.484568+09:00",
-      "last_sent_status": "new",
-      "observed_fingerprints": [
-        "8dae4055c9e520e1e4eb67ebf82f360ce8612e0acf1c281c9b46d7388d34a2f3"
-      ]
-    },
-    "event:article:fe4795ceaa78073776362f04": {
-      "facts": [
-        "status:failed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "b29dbae32a49fc88abfc6c142f0674c74b3fe5fb224a82a179b5fc8fc14a6270"
-      ],
-      "observed_fingerprints": [
-        "a5757646b0d22970c0b677ac69723761e636d90d6356e060fd81b1d66929448c"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:funding:에이프릴바이오": {
-      "facts": [
-        "status:observed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "57638a253b6ab16a8535b52e937ad4ae0998932d14da7c93e0b2dc994ed7078e"
-      ],
-      "observed_fingerprints": [
-        "0a44892998dc04fd96d08687a391f67f47f2cc1415baae18df5fa21108acf8af"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:626ed062688928f2fc15c5cf": {
-      "facts": [
-        "status:observed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "19a38c150ab79d37d99d8f2941082b608b2d5d7b0816987c0adf030f98c696dd"
-      ],
-      "observed_fingerprints": [
-        "dd8549e5280e1efff1a2774ed4151b50e0c05c08d4407daf84cce0d1f56f24c3"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:63e45b168b5230d6629306b8": {
-      "facts": [
-        "stage:confirmed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "6e43814455597fb01387472ba67e90aabd625bf14ca451e4d5b126abb0b9d2d4",
-        "a1cd2e58772e1a72397e5036709274da1bf364a5512305ebcff9c19b98e7078b"
-      ],
-      "observed_fingerprints": [
-        "75eb8afb15cfa702facd5a92999e9f2dbb5a18af593421d1ea5411ab98043a71",
-        "d613ad87e9c567beca1c544b81e26081d1eda17d7432767d9bc1b55dd56820b8"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:c18f4516ec70ffede78d0360": {
-      "facts": [
-        "stage:confirmed",
-        "status:shareholder-reaction"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "0a831efb049cbfb11b03483a923811391c0c91613ea9b498aa293a2a9b80cf72",
-        "65e96e117398abfc5585b65aa88951d40ac18dd6e483c26ed0889023454449fe"
-      ],
-      "observed_fingerprints": [
-        "0ffc3321f5fa925ec136b9cecb07bf434b32162f473c9206e971d33aa55a9441",
-        "c17934468a07c0329b352f6201f2bb9e868c42de6e8967c37d0ed65b2c63d947"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:2473748211e9434542785822": {
-      "facts": [
-        "status:observed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "709c9e92f7b0a91ff3a248a5f3c5dc71abec9c38becdec63156ecee094b04326"
-      ],
-      "observed_fingerprints": [
-        "1652c6acbe61541d3ac7a06bd3092c72d8a553a8118be6ec7bc9953ab4edbcaa"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:4ee81a068a418b71914bcaa2": {
-      "facts": [
-        "status:observed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "66976832701eba257a2e42af578f8d94ca327e8d2196e72f3a35f604f86d4beb"
-      ],
-      "observed_fingerprints": [
-        "dce8a45850d2be67d299e364dffabbae8c0ed0acb846ee98dd5752ffd18f69e0"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:d2a9b572b75e2335c0880fcf": {
-      "facts": [
-        "status:observed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "edad6855ad42ebe5922c417298c95b0cbe20606260f31c7be5af0499251aa254"
-      ],
-      "observed_fingerprints": [
-        "7602c88e9ec83503f45ee56d6fe3eca1e0a50f2efd2e1c38ced8b674d6e5a472"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
     "event:alias:골프존홀딩스공개매수|take-private": {
       "facts": [
         "stage:confirmed",
@@ -1161,101 +853,6 @@
         "e495e3c46e441deb751886af4b5ea3ffcfe0604b4949f7f9f57917d1e4d8c25c"
       ]
     },
-    "event:article:d768e74bcdec3ff6d135c3c2": {
-      "facts": [
-        "stage:confirmed",
-        "status:completed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "35003c42478d1b82cabc1270915bbe32577b8e87a5fefe23eb6135c63f626e43"
-      ],
-      "observed_fingerprints": [
-        "15ee5ad005b3155cdf044a5674b054484620e6db01bf826f37c9b7179d70de5a"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:bf78087f7bc50dc5f5361c35": {
-      "facts": [
-        "status:observed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "704f1d725beef2b4537e2407a62fb1d735eded4ec2bba5ee18de1ab77885d3d0"
-      ],
-      "observed_fingerprints": [
-        "683d9f056763258642ac1f827472e62c2cbc7bf5af25aca8f1c6764f6cd397c7"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:funding:로컬누리마켓:round:seed": {
-      "facts": [
-        "amount:krw:3억",
-        "round:seed",
-        "round:series-a"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "eed0557f4527172fc740d381ee68c9be12127bc6e61ef8239b3bcf8336e7ccf7"
-      ],
-      "observed_fingerprints": [
-        "61853da674fc744b3c4ae4c79cf9d6eb89d14a49f25289c28d2a71e8d0c04f1c"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:15d26f403ab685db6421226c": {
-      "facts": [
-        "stage:confirmed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "5d95046a9ac93e802e9c721bfe7f9d8bf58d65599e0dc35cbd28f625914a6d9f"
-      ],
-      "observed_fingerprints": [
-        "039a9e05afebfa57c779843d80523ae229af5670bceaee1bc673bb737d72d73b"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:deal:kcc글라스|건자재사업부|acquisition": {
-      "facts": [
-        "stage:ongoing",
-        "status:preliminary-bid"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "044e8f173d66b60e0b4c9ce3a6abd68e48a7ffba9905969c1e1a64ae76307890"
-      ],
-      "observed_fingerprints": [
-        "4e30a566f32c51594422197ac2b9e23eeea26f230d34d21605606c23616a4073"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:a687e80a30dc15a146715a82": {
-      "facts": [
-        "status:failed",
-        "status:tender-offer"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "779a7b9958bc4d2ca07d9ed1409e8002f6369b8f8927fa3c612bdfeb5fd2f1d6"
-      ],
-      "observed_fingerprints": [
-        "c5d170ad58932918f4fb1da0080472c3e714546cc5668a4bbbea14fffc483bef"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
     "event:deal:디앤티|이음pe|acquisition": {
       "facts": [
         "control:control_transfer",
@@ -1280,204 +877,6 @@
         "99d31ae4fc180e0ecb7622f87ca058795956390bd70737c66fa532173c40a98a",
         "f7af4df060faf26f3c048147b3ee9e87f1ce51193a9c096992cd82a479d599c6"
       ]
-    },
-    "event:article:24c9306c85a96ad4f848c323": {
-      "facts": [
-        "stage:ongoing",
-        "status:preliminary-bid"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "788eeb97e0065c597f3abc5b8f10f966364fd130d17713bd793cab50b62fe2ea"
-      ],
-      "observed_fingerprints": [
-        "65520e3867032314b4fa9e6ada16e89bd983f5ea9a4a7829b4c149cf5735f780"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:9ed27a985741db094a0f1260": {
-      "facts": [
-        "status:observed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "9d5357ec2e5bbd3f92be0785cce83a6703210609e637dae8e3dc390e606257d5"
-      ],
-      "observed_fingerprints": [
-        "a8412da2e88df3d30f819152fc7ef4a00017a8b02e1696bf3b369877bf11cc57"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:8f7974d2120f103f529e1312": {
-      "facts": [
-        "status:observed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "72f4541657f3eec5983512f5e55c96afc67cf8e46898cfe45c1d93f1dccee25c"
-      ],
-      "observed_fingerprints": [
-        "9c93a69f44933464e32b6f58e8f7e9fd476bba3c84ace2beb7d8b27a9a7cfc59"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:06707f2971e9a8b4396dbbff": {
-      "facts": [
-        "status:observed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "30ca69d4b1ebf519505c0bc67eaabdc86a8a5cb3bd146c75c3ee3c8e3505e59d"
-      ],
-      "observed_fingerprints": [
-        "46d163d0cf8fbdff0ac0bb3a4b1763517d9cc0d7f5e60d60cb72f4d7d35b2968"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:da90a5d4e99e479cbd6f1fef": {
-      "facts": [
-        "stage:ongoing"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "04a0b6deb874bb1717bc66b0c0320f910a7e475fca5d8ad71fe2f728cee2e751",
-        "d8131407674e5bd32fd01a253dfc748068aa8e21f4f701f607256e11e2b46d14"
-      ],
-      "observed_fingerprints": [
-        "54ec715cd54d2b0fb9a4eb54e5933cb4282c9c942cc8c983a9e093bdb0802c30",
-        "e75080898a5fde0d7f20e0cc1d5337ca2c083ffd6676c9452790ebd3305cf153"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:c0da51d5526e33a89b51e5f8": {
-      "facts": [
-        "stage:ongoing"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "13e5f57168b1b327260a9cd8bc580f17c933fb8ad15ad53636b2deb0ce185f40"
-      ],
-      "observed_fingerprints": [
-        "19a9126d66d061592306613547740419e307428437e244d93676b9ef877bf285"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:deal:라포랩스|팔도감|failed-deal": {
-      "facts": [
-        "status:failed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "bb5c6713e0d1c185d59de813e76421d49a11947faab26c652800ac2c6f3d2b9c"
-      ],
-      "observed_fingerprints": [
-        "b665b1bc090645292ffd7d28ccf31d6439585fd1ab9e6698d49a0dc1b198040c"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:deal:딥서치|매칭부터|merger": {
-      "facts": [
-        "stage:ongoing"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "b95bac92e6a18de0a125599e58bb222d3d232b12669adcd453fbb610625d2860"
-      ],
-      "observed_fingerprints": [
-        "70a4e9d0a305b98d1655322ee89e34584bbe774ef7de414e968dd3986a5d24a8"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:deal:김성연|오스코텍|strategic-stake": {
-      "facts": [
-        "status:observed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "bd9bb0d06f6e9f8c082b09a8041ebe76b05d439a1eb7df5854c10aa10ed2ef48"
-      ],
-      "observed_fingerprints": [
-        "3fda9adfd96dd3c697489efb5dff6c8376961d06d320b81e8816f00e79cb0097"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:a868b7071c38c99894e61901": {
-      "facts": [
-        "status:shareholder-reaction"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "6ad1b75b1cacddfeae4b4a44a5955a7c1d6e906546d811e19f516d5c775d1e2b"
-      ],
-      "observed_fingerprints": [
-        "409f33a0b228482886e3a596c864f83297c9e340c56f1b05d3bdfafcd5bb932b"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:8552c1955ef4f9140e866acf": {
-      "facts": [
-        "status:observed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "55a63436ef13dc7a06c977d7d45894f2ecf5a93bf28be568b504c0e3d5d65c61"
-      ],
-      "observed_fingerprints": [
-        "9e04e1b4bb690c700f24b7e40091f09cdb912884caf2baf82bbff75c2f982c06"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:6f2b4f22599d53be83e3a386": {
-      "facts": [
-        "status:observed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "6d068308c0b1a8568eb1bba6a67bba053d03ca8345d9c0e60272c53fb0ce70cd"
-      ],
-      "observed_fingerprints": [
-        "d1d7ceaa63dcace8345aa72383a042051a72bb18cd4818acaa3c7aece62e1e43"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:73e03ad93e68d58915480544": {
-      "facts": [
-        "status:observed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "c085006b42e0b6ac023c54078c6a2fa76a46e6900a03a90419a656048818f6c3"
-      ],
-      "observed_fingerprints": [
-        "be84b9f304a85ad951619149502aa23294577423611ab6bc69da1302ec8365b7"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
     },
     "event:deal:다보링크|엠피에스인베스트|acquisition": {
       "facts": [
@@ -1667,181 +1066,6 @@
         "ec84b997014b03b83411c7ce449823b359907df10aa37794ed115b1b03d2f5c5",
         "fe83b430652c75a3b21788f86519246bb6906c8da7410cf3ca131cda8e5ecf0b"
       ]
-    },
-    "event:article:3203bd04710f54fc3c87b763": {
-      "facts": [
-        "filing:merger-decision",
-        "stage:confirmed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "986bfd176c9aa6e0a278a590d8abe03d9cf01ef47586709dfd3301bc80708f5c"
-      ],
-      "observed_fingerprints": [
-        "b57c05fc8a87ea152f3d3490f8ff9a1a876623f17287f7c2eff6812bb4d20e55"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:bc2b95ddfc74e6895ba6b68e": {
-      "facts": [
-        "stage:confirmed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "fce7e32848d6e6783f3450165bea286d11b7bc747d604645aa1528a2fe6fd703"
-      ],
-      "observed_fingerprints": [
-        "55eae833e10d05b2769b426f6d6ff1adc5f115b87f21de67b02c9792133e6117"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:356ed3c5441f70aaf31ae577": {
-      "facts": [
-        "filing:deal-completion",
-        "stage:confirmed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "42d207f6f0df7164bf15016567b7b5cb350687cc34773a532f915d09719333a9"
-      ],
-      "observed_fingerprints": [
-        "7ed870c09398e8503723b5a5e3e189166b3a535569efb5290cb1b5406461a704"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:c029ffe3b5155d96a8091f42": {
-      "facts": [
-        "stage:confirmed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "172139915ee075d97e81c80c1601da40f3d472ecce09d2e4147c56ac64648595"
-      ],
-      "observed_fingerprints": [
-        "bca5885f2ab581d11aa246fa4c51cd1bf703a9bfe80124f0d81e424a8204c621"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:08b636594af581374108ff0e": {
-      "facts": [
-        "filing:merger-decision",
-        "stage:confirmed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "e62d6340847e68dba14393110cdf500a30f334b8b78e0349e1e3c08f246a4fcc"
-      ],
-      "observed_fingerprints": [
-        "889a390ce5e1240773a3e5ff161e282d815c2abbdf404c329c9d6a7d3d86c46b"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:deal:내역|동아쏘시오홀딩스|merger": {
-      "facts": [
-        "filing:merger-decision",
-        "stage:confirmed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "35c70732545d90075b6374b637a6c5d65d919a7a788a1df9587e20295245b292"
-      ],
-      "observed_fingerprints": [
-        "a3d0651079bec75ce1a074f2e173d11e75b3dca9b846fa4ccbf4f3b0015de0ff"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:deal:씨엔에이|육일씨엔에쓰|acquisition": {
-      "facts": [
-        "filing:deal-completion",
-        "stage:confirmed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "85088b6cca14ea08dff1bc7aae11373f8ea2f6f42089f7197702ecb8ad587741"
-      ],
-      "observed_fingerprints": [
-        "e1e75972158bb51d550d641c00eb4b781df26784c6699ea3c972736ac1003881"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:article:f1bebcc30c0e7f78e7d6a576": {
-      "facts": [
-        "stage:confirmed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "6cc1f0f49326ae61958e002e8a2e56056a56e06c74c56f6e73317e53cfe71467"
-      ],
-      "observed_fingerprints": [
-        "5b62567f07fec6b8e2f528bd58f9145005e1aba8c5c135fb6d0f373677ad4978"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:deal:skhynixnandproductsolutions|sk텔레콤|acquisition": {
-      "facts": [
-        "filing:share-acquisition",
-        "stage:confirmed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "a6ec0edaca1a508d3030a97c77e116b7d33c9e059845877451fbe4d8e8436db1",
-        "c2e0c254b470fcc31a54736ca59d04a81cbd1ff8a914dfc80b900376a0499e84"
-      ],
-      "observed_fingerprints": [
-        "2b5639c7798d8b002e65ccb3192505e83df346d18b3a3688dda2fe835f25e80e",
-        "79fa8869001e90f6b0e47b1553e19a3f9e5b48de5e847961cf591dcc39fbe96a"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:deal:신스틸|이상준|acquisition": {
-      "facts": [
-        "filing:share-acquisition",
-        "stage:confirmed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "7093c06cb45bc436bb895ea9751d43d01dc6468358c7021b9848fc05c246b05d"
-      ],
-      "observed_fingerprints": [
-        "5b7f8e6c043a36c7710f090356bcde766b26a111131ba08e632e19a5d32b11e0"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
-    },
-    "event:deal:에이프릴바이오|티케이지휴켐스|acquisition": {
-      "facts": [
-        "filing:share-acquisition",
-        "stage:confirmed"
-      ],
-      "first_seen": "2026-07-24T08:03:26.403194+09:00",
-      "last_seen": "2026-07-24T08:03:26.403194+09:00",
-      "observed_url_hashes": [
-        "b242a8d609f588b02697c23b23bd19d71e05faf590ef1c4ca4de7e96013d75f0"
-      ],
-      "observed_fingerprints": [
-        "48537d1db73115604ca8ad08431851e2e782437e92c3aa6eb6cef9380d38594d"
-      ],
-      "last_sent": "2026-07-24T08:03:26.403194+09:00",
-      "last_sent_status": "new"
     },
     "event:article:7cd2d3d2137a1fbacaa3a06e": {
       "facts": [
@@ -3228,18 +2452,51 @@
     "event:deal:현대무벡스hyundaimovexco|현대엘리베이터|acquisition": {
       "facts": [
         "filing:share-disposal",
+        "party:현대엘리베이터",
+        "price:1160억원",
+        "stage:confirmed",
+        "status:observed",
+        "status:shareholder-reaction"
+      ],
+      "observed_url_hashes": [
+        "0d0d925836c755aac8b882dfe459fec25c347e963bb06990c2ccef0811372552",
+        "451dae5cba1832ac7fda6f8415b0d2b0e96cf11a63b891522c75eb4d4fb32ecc",
+        "b23366d6ed638a3191af3711510cd74edf1980dc63168d5a2b7f88669ba4fae4",
+        "c1b3cf422ecfb0e407df7373f6e7b758b1474ed9ad2bda46c0ee5daab91fdc9c",
+        "c250707d8fe384d516c85884afb5308f59d770f89ff7e54e5bd0134684c41303"
+      ],
+      "observed_family_keys": [
+        "dart:deal:00164724:타법인주식및출자증권처분결정:980b6453e4164b56",
+        "dart:family:00164724:타법인주식및출자증권처분결정",
+        "dart:receipt:00164724:20261016800672"
+      ],
+      "observed_facts": [
+        "deal-field:closing-date:5d949350d8beeebceee1",
+        "deal-field:holding-ratio:cd6528ce79bb23209d40",
+        "deal-field:share-count:94686a1988e92837147b",
+        "deal-field:target:1abe961f5fd7dfb3952b",
+        "deal-field:transaction-amount:1338107b133072530ae0",
+        "deal-field:transaction-value:1338107b133072530ae0",
+        "filing:share-disposal",
+        "party:현대무벡스hyundaimovexcoltd",
+        "party:현대엘리베이터",
         "stage:confirmed"
       ],
+      "observed_event_aliases": [],
+      "facts_schema_version": 4,
       "first_seen": "2026-07-27T08:05:14.956321+09:00",
-      "last_seen": "2026-07-27T08:05:14.956321+09:00",
-      "observed_url_hashes": [
-        "c1b3cf422ecfb0e407df7373f6e7b758b1474ed9ad2bda46c0ee5daab91fdc9c"
-      ],
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "updated",
+      "delivery_disposition": "delivered",
       "observed_fingerprints": [
-        "e9331aea874816824f3649544101a93f968294efaa0a51068bd488697a6ec64b"
-      ],
-      "last_sent": "2026-07-27T08:05:14.956321+09:00",
-      "last_sent_status": "new"
+        "44c989464a76fc46bead59499e79bf94789618bc0794e34eac66482650a96857",
+        "54d690b12e997d56905d405d90ddfc74c51a6779584d7bed6f63bcdf6c9dc8e3",
+        "71e48ced95ab4b923977d466d7229c4814c35e5e65affdd25a9f5580c3fef53f",
+        "830f0ee75759df101b353bbc545fcacad6831e0623311fcea614cd7d69a9fd9f",
+        "e9331aea874816824f3649544101a93f968294efaa0a51068bd488697a6ec64b",
+        "ec884f92bb6d9613137a1899c6f3195d2926c0573013158db81152fed611f191"
+      ]
     },
     "event:article:2da4e2021765d869c08952e8": {
       "facts": [
@@ -4437,6 +3694,7 @@
         "176f93967286cf4ff10350d2b24edfc050171fefd2df2ad87fd37547d7860712",
         "17d5c13b4c7c87c9727dfe50eb41004f66a8233279bef0ba3c27925ccc6d5d04",
         "18a80d528285451088769f72f02465f0038b9c44f53d7efa45e1318dfea99362",
+        "18bb38b45267cf8397f861a95edb82e6d64137347994a2321af74db7c99984d8",
         "18f91c4185677e0d941bd84d660529e12bfcd3d46e94ab996afa78a96e0cfc43",
         "1907388e9e86121aa68073ddf076767e11e9b4f19ef16326051227a2dff008a8",
         "1a2c8b67914a3f07808be466460886cb7b4e4b311d5dd0c9f27cda18932b160f",
@@ -4650,6 +3908,7 @@
         "b8d6ea4ef39ae1076a88631b0c339da6c862577a327e3f6e72b8d83d343b4103",
         "b9063c544a62e83562f8fa7789dce3d9835507b8314c5e6d64e0e19e2e28e231",
         "ba38ff3e9a886283d73bf891267618c75790ea5c507af2f6406b9809c21fc9fb",
+        "baa9d76e57a0fd6d81a9b1e403de06574d2ab61f1e26166c7a45ee1f7becc240",
         "bb513cd0bcc61f02ce230b30cec2a88977d415e2b1016a1b60c976e323be8c83",
         "bbc4f05d2cea72be61a5afb5a63dfcb507c573b73b27aab0ed732e6563c5cd89",
         "bc456520ae61907cbd53c716a603ed32278f448ca3024647a2cf96a9f63cce60",
@@ -4737,18 +3996,12 @@
       ],
       "observed_family_keys": [],
       "observed_facts": [
-        "control:control_transfer",
-        "price:1조원",
-        "price:2조원",
-        "price:5000억원",
-        "price:850억원",
-        "status:failed",
-        "status:process-restart"
+        "status:failed"
       ],
       "observed_event_aliases": [],
       "facts_schema_version": 4,
       "first_seen": "2026-07-29T08:03:37.358944+09:00",
-      "last_seen": "2026-11-19T08:22:37.293212+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
       "last_sent": "2026-11-19T08:22:37.293212+09:00",
       "last_sent_status": "updated",
       "delivery_disposition": "delivered",
@@ -4802,6 +4055,7 @@
         "1ac21950a9f0f2bd56b84261f2905d2df11631bd687e15d2304b06a1014baf89",
         "1c6bfb6735573f588057b98067986491c13c64c585be386184cd9a8fb6eb528f",
         "1d6efb03c0c17d408757f452d5374057de6c3e07a371469a874ce03ae9a3b512",
+        "1dff9a88591d75387829c39bf0f1461f4f6d56eaca63319f36a9d7c11fe2554b",
         "1e3b89c380a2542a903733e48b0196d247045c5ee60792939b4936d77f4de440",
         "1ef7282d14dea68ed87637ca2a78c2e00f2f374d9549249bd69a324c3172a75c",
         "1fc8525b2f7fff28772f3c821c72516db84db9db7f814906fcd022dd3ad4a4e9",
@@ -4963,6 +4217,7 @@
         "99871efdaf1aa0b6b033e9de89e3498ba379b76fbbc9eebb242241eaffd84352",
         "99da8062354857da243f1a23e1ba4b7a87f4c42742889726c9803f8beed44d2e",
         "9a1f8d41aa9b2520ff798a90f537d4a7a1f2e59a25303d7b33312112d0c24ec1",
+        "9c8dcd09b5cb1c4c11e814520a3a6181b057573634bb593a06a6efc7ff358c10",
         "9ca44851e35c71fc80db7f4b518620e88a2c9db25a7792cc7912333d09bb3b30",
         "9dd3725735413f3556d34958a3ac8d748013cbc78899eb63726189bbc27493d6",
         "9e471d471b315374daa5534c548e34781d64c20cec2b401bc3f67d82ff222a3a",
@@ -6716,9 +5971,11 @@
         "0abd5f80647b6507c888fb84df74e9f2c1683770c68dfdb8b748ed2c07bcf5a8",
         "182a94cf0937fd41f6322dd3d7ae3e068a9e2afabc519c6ab82b807401184191",
         "4afc59871dfcf1bc3b9334d131dbcd4339b0106b3100ca4b7e8e4955039bd4b1",
+        "50e30f13601cc10f2fe6ada0fa75098f200048eaa45d36c216ea95ac40a4e805",
         "597d429f31c2d5fa8bb4d87961355f38e9363f1aab6de9e9e5c90eb334f1de40",
         "61c76f13f2702e2eba816047c20a61f062b6a214935673613756c3f88c795d57",
         "6a5712556473073f6fd8a0b99911559e447bb1664512af372dbb0e429ff16cc1",
+        "7334ccb76b6511e2291614723a0b8ce7939ff8a702b0706a4b74dcc420f7c792",
         "b350519be50f4cda27540d68e263e33b30dcbd2a9cf0874282eec41176733c0c",
         "ceade6dce239547398c3d3df4f686de814cbe46b2593836a4a43f6fe866f775b",
         "dc08597c02d64b0c77d346aa7cbac476404b76930022ed1f2c8fe971460127cf",
@@ -6727,20 +5984,21 @@
       ],
       "observed_family_keys": [],
       "observed_facts": [
-        "party:lg생건",
-        "party:메가mgc커피",
-        "party:메가커피",
+        "control:control_transfer",
+        "party:보라티알",
+        "price:3000억원",
         "stage:ongoing",
         "status:preferred-bidder"
       ],
       "observed_event_aliases": [],
       "facts_schema_version": 4,
       "first_seen": "2026-07-30T08:04:09.628809+09:00",
-      "last_seen": "2026-11-20T08:15:37.317491+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
       "last_sent": "2026-11-20T08:15:37.317491+09:00",
       "last_sent_status": "updated",
-      "delivery_disposition": "delivered",
+      "delivery_disposition": "ignored_by_policy",
       "observed_fingerprints": [
+        "0738b437a6bdf85b83538210cd2f54762561c2b8229e92852245a93f7ee88b1b",
         "078dd6754e5c708a70e70ff2bda6efef3adc41c36588b5f563c4e2af0ceeb526",
         "08dbcbc820e8f3017e2788c240592a16a0ef1fd2eed40a23697a421284a668d7",
         "19e4b9e11fa1562c74e1d12d05df4bf39c6c04e1397df7372080e3bed2270fe1",
@@ -6751,8 +6009,10 @@
         "5a1f2b27df0e3bb9bfc9a7e6a20727e465b668151b110f99cf6764a44f3ebfe6",
         "6355b6c96fd25902ab78c04bb603ccfa1408052c72c81df82d19ca4c20912e2f",
         "776eee1f55bb3e95cf1e510f8e0ce8a0741a8fe89f89680e843a26ec01bfd1d1",
+        "ad48604c8cd6de3cdc3bf9e2ea0e0d91c7f8c05d5844ce47d13be4c9ade97ba2",
         "b3988e47ea0c6f4c90ece577434b698b4ca73a4002e5311c019af35a826d0acb",
-        "bb29d52c8fa2f3779fbc29cf495d6256c2b2efd1ee34e290a8624943aa2dfffd"
+        "bb29d52c8fa2f3779fbc29cf495d6256c2b2efd1ee34e290a8624943aa2dfffd",
+        "e9ad09bf5c3aa4d8ea3807b34453aea93217374ed404c073337192a567e8df77"
       ]
     },
     "event:article:13b75e3482e8fadae862ea02": {
@@ -7337,6 +6597,7 @@
         "a7ee2426ec90fc2768868221dd4345d772229120fb0aa44a495f7cf496fb0645",
         "ad8841e9a1410e87bdf113907ca0fbb3e43796ca93b7db953d2b2c52bfbee65d",
         "b1f06cc14b3da536dd3a6a88918b2fffb8b5a483488a72c706cdc7ca8b3be5c5",
+        "d918f1b044090ffda1ff8619e1c37cfe35e7919ae237931c6550bf30db4da111",
         "e5560a8b1acd849198092f648ef1316bad569d7371515a9fea1345992f493518",
         "e6c8ff54bb4d0c369a6d435520f8ac329696a08811a30755bfd89f756d0255a3",
         "e7d5d46a00d2152c775b2c9a114135c78d5051e6b8c5a24c9248164f7f59688a"
@@ -7345,14 +6606,12 @@
         "dart:family:00117212:주요사항보고서타법인주식및출자증권양수결정"
       ],
       "observed_facts": [
-        "price:2.3조원",
-        "stage:confirmed",
-        "status:regulatory-review"
+        "stage:ongoing"
       ],
       "observed_event_aliases": [],
       "facts_schema_version": 4,
       "first_seen": "2026-07-29T08:03:37.358944+09:00",
-      "last_seen": "2026-09-21T08:12:48.668036+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
       "last_sent": "2026-09-18T08:15:28.282146+09:00",
       "last_sent_status": "updated",
       "delivery_disposition": "delivered",
@@ -7366,6 +6625,7 @@
         "3563a0e34dc440f8a1441da3b0fdab0565049ecb67432dcdd63a70fc1ad0cdf2",
         "522e7fc26a49c646b7d89eca7e7845dc8de6bccf7125f17a041d86c6a69cbbe9",
         "5efaa7875b1727d8c696ae79c94fe1eab754fef02108ba82cf940f71d447c061",
+        "6632228368909224d2e504897daf68f10e26ef451c18a1f9b58bf6246367e06c",
         "7baa3791f32f8a2d6034299d3db7a9761cfe77ffcf1bd8d8df7a9153755c0a0a",
         "7fad3a2aa97d74a7e8307052ed2e27c9d81656ea9659ade4a0c428606a699680",
         "9030ac0e1a8ee68c651907960a3b1ce1728034eca909588d77ef3f28bbee8d42",
@@ -21415,32 +20675,40 @@
         "party:양도회사주1",
         "stage:confirmed"
       ],
-      "observed_facts": [
-        "deal-field:contract-date:ef2d34f68c9a8475ee1e",
-        "deal-field:holding-ratio:a8e94c251fd3c81cddd9",
-        "deal-field:share-count:cb154a41d55bab9a0983",
-        "filing:share-acquisition",
-        "party:애드바이오텍",
-        "party:양도회사주1",
-        "stage:confirmed"
-      ],
-      "facts_schema_version": 4,
-      "first_seen": "2026-08-25T08:10:53.030612+09:00",
-      "last_seen": "2026-08-25T08:10:53.030612+09:00",
       "observed_url_hashes": [
+        "744af322f5879c48ca85e83534581a585ce707ed09a697b3230557ac925a1218",
         "e7aef14e18b9a2aa5100d60fb09662846cba70db1c246d0c7ecf9e60101b4fd6"
       ],
       "observed_family_keys": [
+        "dart:deal:01022902:주요사항보고서타법인주식및출자증권양수결정:38916d8dc8b4a58e",
         "dart:deal:01022902:주요사항보고서타법인주식및출자증권양수결정:dbc1a74660c15dcb",
-        "dart:family:01022902:주요사항보고서타법인주식및출자증권양수결정"
+        "dart:family:01022902:주요사항보고서타법인주식및출자증권양수결정",
+        "dart:receipt:01022902:20261120000623"
+      ],
+      "observed_facts": [
+        "deal-field:closing-date:860cc931f2746b53b7ef",
+        "deal-field:holding-ratio:c03d47bd529c0f099094",
+        "deal-field:share-count:909533430d6a367071bd",
+        "deal-field:target:f1d188e4d54145392186",
+        "deal-field:transaction-amount:d73d275b7eba5c5868d1",
+        "deal-field:transaction-value:d73d275b7eba5c5868d1",
+        "filing:share-acquisition",
+        "party:김기철외3인",
+        "party:드림인사이트dreaminsightcoltd",
+        "party:애드바이오텍",
+        "stage:confirmed"
       ],
       "observed_event_aliases": [],
-      "observed_fingerprints": [
-        "70ddcffee0a5de0423b5c10bd2ade05807341cab0f183d821e1979ed1f5ac821"
-      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-08-25T08:10:53.030612+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
       "last_sent": "2026-08-25T08:10:53.030612+09:00",
       "last_sent_status": "new",
-      "delivery_disposition": "delivered"
+      "delivery_disposition": "ignored_by_policy",
+      "observed_fingerprints": [
+        "70ddcffee0a5de0423b5c10bd2ade05807341cab0f183d821e1979ed1f5ac821",
+        "acdff5ce7956c38c84a4e3fc8e9d0ee02e0af4d16d9c62481d52792981a1ab27"
+      ]
     },
     "event:article:17c5954713c1fa22ee424770": {
       "facts": [],
@@ -25197,6 +24465,7 @@
         "b34ce1006f9ef8d7d580c66da8535ca7cd6297dc2f9dabaa6857eecdb41f70db",
         "b7477589ebce6ea7e0747941b3e3d977a27c6111bb95ef11c9a02d5e58cfaf4d",
         "b7d764912634f2d07a813009523f818485237cb2873c256bf28a5618982affd7",
+        "b868612d11dcdad0d197314f8ae040871f55271c157dce505333056f370c070e",
         "baf70edf4c0a2ac5cb6999b7a08aaed59fac7c9ebc7b7db4ec7f862859e3c11d",
         "bb0cce0c40c8568dd08736e3a53b68e325857575ce59743a16c6b523690757c2",
         "bb50521632c9e90b8fdf8fa07bdfe1fdafb99c90daec9504562a119902330373",
@@ -25217,6 +24486,7 @@
         "e3487200288a43acf1b108df80ec04b324d321a8f113585a615c4c7aa68509a3",
         "e8567897fd9c962f946b6e99f05aea6bf241f46db4b5924838e77a71bd905d98",
         "e85bd0ed8e6cce0ae6eed78efaf0949a3578d6aa90d38bf503bcbcb5e6b19b91",
+        "e90e7e0d4528fd3c230ebdce847e0f5db10860ed15e23ca5287553236816d680",
         "f4f57a0e8a2e39b38ca77e2e3dae989253a65a4661247d5f0a0e13328bed6cd8",
         "fae3005e9437e0928ac524daccd4a9dc8b8c62fbb10dc3f881cfe4463d89c40f",
         "fb15c8f311651692fb083a4037634800eddc6a0ea78157d15f1ad853d39c5cf5",
@@ -25230,7 +24500,7 @@
       "observed_event_aliases": [],
       "facts_schema_version": 4,
       "first_seen": "2026-09-02T08:13:52.181910+09:00",
-      "last_seen": "2026-11-20T08:15:37.317491+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
       "last_sent": "2026-09-24T08:14:43.343151+09:00",
       "last_sent_status": "updated",
       "delivery_disposition": "delivered",
@@ -25253,6 +24523,7 @@
         "2e253e1e76c380e5770ba7fc5e0b5b47687ba52081d4cbd993bbbba628df13db",
         "302bc0a685dcd9366c7104f2a3618269042b7cc06d014724d2eabaec58c938d7",
         "345f1432f6c12e02f6a995ffc44b7676e5b5fab002bc9d8aaef804ede539145f",
+        "3aa3a1ad5e4285dbdfb72601f021fde7372a5586a04ab94938e07f065049e485",
         "3aa5b5965120856071be3cc8c24c8d289579cdea2cc485909a9387b94806739e",
         "3fd885dea7cd8368fd094a3e79418757fbbfbebf32e01a29e00b5e3bb500ba2f",
         "3ff983c5e2cece625a647b9426aa8f570bd8fdabc32defc537fed35a3b06bd53",
@@ -25261,6 +24532,7 @@
         "4a733c7242cad498822c6e854467b5fd04e272ca8ac2a2cfad57f17dce2a5a5c",
         "4a78f93f610c52fb6c15b3e66efb6bc3e80a18415dc4ea8b92f897c9a678784e",
         "4bd8d45c3390cbe14e809898e832c00c4ef935cfa3845bc58841189100f4e938",
+        "4dbd41a0fca47a13d68b9ee0cf92f899990e41a9adba50634f1dff1f4797cd05",
         "4dff4685109ed61da11063d2f2cb462c903bedd79eee49caeb772d7ebdb1261e",
         "561cc3b9eac1426fefe66ab2ac2430eb53e9fd5c7bdb2a2349f6c9dbc2dbb444",
         "5bef146925324096c44e58209466bbae4adbd3d8f4daea4cdfed0963851026d8",
@@ -25297,6 +24569,7 @@
         "a50a5b93ee484dfc34d6aaa8ac714a837df3a4a98bda7a3973e3c6ebd75a5a1a",
         "a56fa8983e2c0f313283bd6c031c73ba43cf021d9f9d3e2bb2c0040cbe9bd395",
         "a89be4e96eda72cf6368f5189c6a04bcb92755b9a1f26c609afb81bde8f39133",
+        "aa68a80ea8e79d961fa700a60b3a9027f67ae724d271d1380a0da0db44d8cf3b",
         "ac18bba31dcc3bad0c1c663cbc17437b44bdbd6d50b715c90c1d967ff18a6c23",
         "b2635d1f806e14b2019b053c03e4817f19bee5211a37882253298ab6f00883d7",
         "b2a49f4c7ca2edd749b35a4839d7ce96e4e4295f92fe69f686155dd94204ba5d",
@@ -50357,28 +49630,33 @@
     },
     "event:ownership-transfer:jb금융": {
       "facts": [
+        "price:769억원",
         "stage:confirmed",
         "status:contract",
+        "status:failed",
         "status:observed"
       ],
-      "observed_facts": [
-        "control:control_transfer",
-        "stage:confirmed",
-        "status:contract"
-      ],
-      "facts_schema_version": 4,
-      "first_seen": "2026-10-23T08:21:15.184157+09:00",
-      "last_seen": "2026-10-23T08:21:15.184157+09:00",
       "observed_url_hashes": [
         "156ddf04c368c324a8f631aaabf8ba69685e9a93cef6afacfe19785f83e038d9",
         "674aa0735d8db812f23e92b467ed6b760dde62c28a2aeb6dbe68c40c8fec6477",
         "79e6631ca2efc5199d435c277a257d2082693733ba9ecb0c8778c9e8a560ca2b",
         "7a5deade2c23e39cbd4310fccfa0c5376e4ded60ec5cdf78935bff42fbd881ec",
+        "812f3d7f6c4e9e7132651d42b4cd5b46ea4c70cfd5e233fa0e57fa537b613e01",
         "d416e4059d1108a08ce7b969f3e72b58a0ff2f8175c1ecfe91e250727f6f97bb",
         "f634f6437af31f41bef20a61f0c611fb16aec1557b3aa527d51ff61d4b413fc3"
       ],
       "observed_family_keys": [],
+      "observed_facts": [
+        "price:769억원",
+        "status:failed"
+      ],
       "observed_event_aliases": [],
+      "facts_schema_version": 4,
+      "first_seen": "2026-10-23T08:21:15.184157+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "updated",
+      "delivery_disposition": "delivered",
       "observed_fingerprints": [
         "164b118fc0869e4c2446e16a07cd015235bf82402d8abcd4bd23b214901ec2c1",
         "2216bf73516a16f69bb81e3792679dccf64a4f63eb60fe261eeb1e7aadd3ba62",
@@ -50386,11 +49664,9 @@
         "4f1768ab49e60b46f90faec5076b4499622e1f1792511df2526fe05893cf1cd5",
         "50fbb7155c8ff0fb96364e653c4ac98146e4474bae62808a962e9b27384b9b35",
         "8d5bd4b89f2f595ce5c52cb080c63d1b430d7d46230a2b5d8d3a596dc4c58ffa",
-        "d38ad13c35b7906ee88f1011d5e4fa037a4bd2b6bf4e5b2f832cc77b8970e3f9"
-      ],
-      "last_sent": "2026-10-23T08:21:15.184157+09:00",
-      "last_sent_status": "new",
-      "delivery_disposition": "delivered"
+        "d38ad13c35b7906ee88f1011d5e4fa037a4bd2b6bf4e5b2f832cc77b8970e3f9",
+        "f74977d7b56e6316e0108e9aac985c076e0f86aa3e7322d08e9e02793609c708"
+      ]
     },
     "event:ownership-transfer:김동선": {
       "facts": [
@@ -62674,25 +61950,89 @@
     },
     "event:ownership-transfer:닥터멜락신": {
       "facts": [
+        "party:에이피알",
         "status:observed"
       ],
-      "observed_facts": [
-        "stage:ongoing"
-      ],
-      "facts_schema_version": 4,
-      "first_seen": "2026-11-18T08:14:55.404058+09:00",
-      "last_seen": "2026-11-18T08:14:55.404058+09:00",
       "observed_url_hashes": [
-        "247ebee0e1e5121ee3200175eed02bb01bd3cfa3c1b0fd41a797077749e53f00"
+        "247ebee0e1e5121ee3200175eed02bb01bd3cfa3c1b0fd41a797077749e53f00",
+        "384b3436a814931c7d6eda0d2761df4f10719dd6801cd4b907401bb14f1093b9"
       ],
       "observed_family_keys": [],
-      "observed_event_aliases": [],
-      "observed_fingerprints": [
-        "f170fad8094f2b786db4b87893b29e67775f3287f37b6a9a88ecec30cde3d0db"
+      "observed_facts": [
+        "party:에이피알",
+        "stage:ongoing"
       ],
-      "last_sent": "2026-11-18T08:14:55.404058+09:00",
-      "last_sent_status": "new",
-      "delivery_disposition": "delivered"
+      "observed_event_aliases": [],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-18T08:14:55.404058+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "updated",
+      "delivery_disposition": "delivered",
+      "observed_fingerprints": [
+        "f170fad8094f2b786db4b87893b29e67775f3287f37b6a9a88ecec30cde3d0db",
+        "f23eb7f89ed1462dd079b395766e6d63ba83578cd3aa4ba811694d456f400f85"
+      ],
+      "verified_contexts": [
+        {
+          "event_id": "event:ownership-transfer:닥터멜락신",
+          "observed_at": "2026-11-20T17:06:00+09:00",
+          "source": {
+            "title": "에이피알, '닥터멜락신' 인수 검토…메디큐브와 차별화는 과제",
+            "url": "https://www.kpinews.kr/newsView/1065579976555918",
+            "raw_snippet": "비슷해 제품별 차별화 전략이 중요하다\"고 분석했다. 에이피알 관계자는 \"사업 경쟁력 강화를 위해 다양한 전략적 방안을 검토하고 있다\"며 \"개별 투자나 인수합병 여부에 대해서는 확인이 어렵다\"고 말했다. KPI뉴스 | 인수 성사 시 해외 사업 확대 가능성…제품 컨셉과 판매 채널 차별화는 과제 국내 화장품 기업 브랜드501이 운영하는 더마 스킨케어 브랜드 '닥터멜락신' 역시 해외 시장에서 경쟁력을 확보한 브랜드다. 지난해...",
+            "metadata": {
+              "companies": [
+                "에이피알",
+                "닥터멜락신",
+                "투자나"
+              ],
+              "transaction_party_roles": {
+                "buyer": [
+                  "에이피알"
+                ],
+                "target": [
+                  "닥터멜락신"
+                ]
+              },
+              "geography_evidence": {
+                "schema_version": 1,
+                "as_of": "2026-11-23",
+                "parties": [
+                  {
+                    "name": "에이피알",
+                    "canonical_name": "에이피알",
+                    "country": "KR",
+                    "relationship": "exact_legal_entity",
+                    "source_url": "https://www.apr-in.com/",
+                    "official_domains": [
+                      "apr-in.com"
+                    ],
+                    "checked_at": "2026-11-18",
+                    "verification_method": "official_page",
+                    "evidence_text": "주식회사 에이피알 공식 홈페이지에 사업자등록번호 220-88-89441과 서울 송파구 본사 주소가 명시돼 있다.",
+                    "role": "buyer"
+                  },
+                  {
+                    "name": "닥터멜락신",
+                    "canonical_name": "닥터멜락신",
+                    "country": "KR",
+                    "relationship": "brand_operator",
+                    "source_url": "https://melaxin.com/",
+                    "official_domains": [
+                      "melaxin.com"
+                    ],
+                    "checked_at": "2026-11-18",
+                    "verification_method": "official_page",
+                    "evidence_text": "닥터멜락신 공식몰의 운영자는 서울 성동구 소재 주식회사 브랜드501(사업자등록번호 411-86-00693)이다.",
+                    "role": "target"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
     },
     "event:funding:kt클라우드": {
       "facts": [
@@ -64175,61 +63515,131 @@
         "party:제일건설",
         "status:preferred-bidder"
       ],
+      "observed_url_hashes": [
+        "04a3f793c611a91781d34c5dc70987900140b4dfd06292806815b8d02dbe2f2e",
+        "5155a06b93b9fa52500f9b65c96ebeb1956c3f6ea518e89309c8a89b3e69c930"
+      ],
+      "observed_family_keys": [],
       "observed_facts": [
         "party:제일건설",
         "stage:ongoing",
         "status:preferred-bidder"
       ],
+      "observed_event_aliases": [],
       "facts_schema_version": 4,
       "first_seen": "2026-11-20T08:15:37.317491+09:00",
-      "last_seen": "2026-11-20T08:15:37.317491+09:00",
-      "observed_url_hashes": [
-        "04a3f793c611a91781d34c5dc70987900140b4dfd06292806815b8d02dbe2f2e"
-      ],
-      "observed_family_keys": [],
-      "observed_event_aliases": [],
-      "observed_fingerprints": [
-        "b27c84ece3663d4f2e32153898349a5954738ae6604445062a7620c7f79a58b3",
-        "b9c26ff385bf160930d71938fd86bfdf62b1bb9223163228228cee1260bec324"
-      ],
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
       "last_sent": "2026-11-20T08:15:37.317491+09:00",
       "last_sent_status": "new",
-      "delivery_disposition": "delivered"
+      "delivery_disposition": "delivered",
+      "observed_fingerprints": [
+        "15d0db88fb5607381e7493b624307bf6695dfeb843ea517e9dcb76e3569ce237",
+        "b27c84ece3663d4f2e32153898349a5954738ae6604445062a7620c7f79a58b3",
+        "b9c26ff385bf160930d71938fd86bfdf62b1bb9223163228228cee1260bec324"
+      ]
     },
     "event:ownership-transfer:카디프생명": {
       "facts": [
-        "party:한투"
-      ],
-      "observed_facts": [
-        "control:non_control",
+        "party:카디프생명",
+        "party:한국금융지주",
         "party:한투",
-        "stage:ongoing",
-        "status:process-restart"
+        "status:observed"
       ],
-      "facts_schema_version": 4,
-      "first_seen": "2026-11-20T08:15:37.317491+09:00",
-      "last_seen": "2026-11-20T08:15:37.317491+09:00",
       "observed_url_hashes": [
         "52eb5b016b1eb61fb062966db49da038cca7a5963ce95b6f7f3b0b7544ff8d55",
+        "61800c1b9246088022099683076764a647226642e01d052d2a28a0f0d1ee66ec",
+        "7bf85f2a6a2243a2de08314131633a25c871a3bce9ba2d614d09b6ddeb19585d",
         "926b6fb4c377220e7d8c488d745992a7464c56dde1c20586f8d71593141aa5fc",
         "9398ccae5278feb67c2551a65f8c7e8cd70ea1c5dd9c0d7ecaad24370c8b4b4d",
         "a08ebaf5bae57d99aa402a452afc15072bf8e1a47a086fb705cd088a618b48d9",
         "c4591081febe0819010791e67c4629d3a1dec7481e0f51805ae1a5586789be0d",
-        "cf980ad8e0ddf87951b862bc15910d8dfda13b2f8eeb8d500af16185f0a63848"
+        "cf980ad8e0ddf87951b862bc15910d8dfda13b2f8eeb8d500af16185f0a63848",
+        "f59dc13487eda4eae82591e1e8bf80bb77cd787dcd340561d42fd8b06f172bd8"
       ],
       "observed_family_keys": [],
+      "observed_facts": [
+        "party:보험사ma",
+        "party:한국금융지주",
+        "stage:ongoing"
+      ],
       "observed_event_aliases": [],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-20T08:15:37.317491+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "updated",
+      "delivery_disposition": "delivered",
       "observed_fingerprints": [
         "2ea949ab2d41fb7a562123436dfb8d888f06c014133d4fb06f188a0e4260c28d",
         "5bc80710150d95061de6076306574d33345ed364f24b19a3805702021bf31dba",
         "6479d6645d5137c55b7f5ad83d1e0ccab68f6933bf83910247f4df261fed54b1",
+        "7d722b6aca0f81f1e07d623fee04e643b1d0e445bb4732e5aca0790852e5df41",
         "89aa3230237e5869b961e1053b5c40f82dcf3245612fdccafa0bd780635dc3e8",
+        "921a92a9bb187404ca024cd28e018e236dc9e87b1f0e9f212236dd1abb9800c5",
         "c0145c29dbcbdb772958bbe4cee47c7529586b5f638b28cf6e5ffccde76bfe57",
-        "cad60f8b2ba6ab887f5304cac468b9f64660f9d8877ff050710a079a06b41b21"
+        "cad60f8b2ba6ab887f5304cac468b9f64660f9d8877ff050710a079a06b41b21",
+        "ef5f0f53426c7ec575b686678844bfe4064b3b6e830b568b51a2503527104c8b"
       ],
-      "last_sent": "2026-11-20T08:15:37.317491+09:00",
-      "last_sent_status": "new",
-      "delivery_disposition": "delivered"
+      "verified_contexts": [
+        {
+          "event_id": "event:ownership-transfer:카디프생명",
+          "observed_at": "2026-11-20T11:25:00+09:00",
+          "source": {
+            "title": "한국금융지주, 카디프생명 인수 눈앞…보험업 진출 위해 추가 M&A 나서나",
+            "url": "https://biz.heraldcorp.com/article/10943903?ref=naver",
+            "raw_snippet": "보유한 지분 전량을 일괄 인수하기로 하고 막바지 협상을 진행 중이다. 양측은 주식매매계약(SPA) 체결을... 한국금융지주가 이처럼 ‘단계적 확장’으로 선회한 배경에는 18일 최종 결렬된 산은과의 KDB생명 매각... | 일괄 인수하기로 하고 막바지 협상을 진행 중이다. 양측은 주식매매계약(SPA) 체결을 눈앞에 둘 정도로 논의를 상당 부분 진전시킨 것으로 알려졌다. 시장에서 거론되는 거래 규모는 800억원 안팎이다. 인수가...",
+            "metadata": {
+              "companies": [
+                "한국금융지주",
+                "카디프생명",
+                "KDB생명"
+              ],
+              "transaction_party_roles": {
+                "buyer": [
+                  "한국금융지주"
+                ],
+                "target": [
+                  "카디프생명"
+                ]
+              },
+              "geography_evidence": {
+                "schema_version": 1,
+                "as_of": "2026-11-23",
+                "parties": [
+                  {
+                    "name": "한국금융지주",
+                    "canonical_name": "한국투자금융지주",
+                    "country": "KR",
+                    "relationship": "exact_legal_entity",
+                    "source_url": "https://kind.krx.co.kr/external/2025/08/14/001793/20250814005390/11012.htm",
+                    "official_domains": [
+                      "kind.krx.co.kr"
+                    ],
+                    "checked_at": "2026-11-19",
+                    "verification_method": "official_page",
+                    "evidence_text": "상장사 보고서의 법적 명칭은 한국투자금융지주 주식회사이며 본사는 서울 영등포구다.",
+                    "role": "buyer"
+                  },
+                  {
+                    "name": "카디프생명",
+                    "canonical_name": "BNP파리바카디프생명",
+                    "country": "KR",
+                    "relationship": "exact_legal_entity",
+                    "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                    "official_domains": [
+                      "cardif.co.kr"
+                    ],
+                    "checked_at": "2026-11-19",
+                    "verification_method": "official_page",
+                    "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                    "role": "target"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
     },
     "event:ownership-transfer:밀리고": {
       "facts": [
@@ -64575,6 +63985,970 @@
         "5c4cbfb7dfb496b48dda81093590c5db4eb4a9ff1c9dda57f5dc07e5630c7571"
       ],
       "last_sent": "2026-11-20T08:15:37.317491+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:번째": {
+      "facts": [
+        "party:롯데",
+        "status:failed"
+      ],
+      "observed_facts": [
+        "status:failed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "87766add901bdeb68be5cb9d98e6bf8b4e47338dc02c5b7f6f384e16beb6a1d5",
+        "cbf32e77e104b8223d561b9b36dcae25423ef5a7a3b45f1529a9c2553ca20471"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "5a47896ee4282c01a523116d97d06ab2fc1131a239a8e0c73ad872abf070cc43",
+        "89cd5f0518d41c97086676eec8a132dcd2a9db5a4b7a5e5d3feb8df620a7e1da"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:deal:hlb|무산된|failed-deal": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "status:observed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "37e0494ae359e7ae259794bfd481c1506c58cf67af42e83a82a429500c6fc37f"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "500235d83a786f94c78b0544c0dda1ee525b1fa24e91857d903b1d634133deb0"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:deal:셰일가스|포스코인터내셔널|acquisition": {
+      "facts": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "observed_facts": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "bd8fb0eaf8cf13520122282cdee86aada934aacabd1716ea06e2bbf3a5daa5c6"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "d158f2d60b6381aebf64ee74437df0ff251b2fe1af7ae43425e47b3095ffbf3a"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:article:54f626a17cbca6dd594855b1": {
+      "facts": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "observed_facts": [
+        "control:control_transfer",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "a1423cc1354beb2dde5645c9c3a8dcc36bdd016308aa41afc8c9e627a091f781"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "ad0430232e23121c894cdf2c89443c2eb51d5b6ca7af2a4e2794787733262e6d"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:deal:agilox|로크웰오토메이션|acquisition": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "27dcc6a1b63e5d4edc5433747bc5361db7a51b54360c3c1b75c41f63e857fbb2"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "9311bf716ae175775dc55059c83e6410922ac9be3df10b4914b1508c8bed9849"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:deal:미스터엘렉트로|오토보|acquisition": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "e021c3a803ae4b103fb53e08a5800b6199e601153915c36bbc9fae8fbd946196"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "eb3c49baa501e6321f05bfadc4e0644e324c81505079e48e4843e797ea98ff32"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:볼트업": {
+      "facts": [
+        "party:lgu",
+        "party:카카오모빌리티",
+        "price:510억원"
+      ],
+      "observed_facts": [
+        "control:control_transfer",
+        "party:lg유플러스",
+        "price:510억원",
+        "stage:confirmed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "16d62ce0c224bb721cb31f78ce292d91d019918c0304a0c83023b22a4e64ada5",
+        "449002b619191814723be198935b3042e1cd3ea6f47228d7360de67b3277573b",
+        "68ad00af36d3fbcf2d4f8e32e2326d644412bc4f2f15b78f9b503ef2f57c89d6",
+        "6e94720c3205b845cce7c95e0fc7f547182676e81cca81fb498a602075080725",
+        "786d89250b3887dd74aee32f8fb32c407bc6d1b0f42d7d501fa215bbc3f23fa1",
+        "8f1ade99e4748042a96e6183ca174d748cf617158b2587d4614eb15e2351fd96",
+        "9f1efaf69b1978eab1141ee4599534a0953680483b03692b086bc658df9e57b6",
+        "fcc5cfb15223c539be497d6e6f92bb9ff5fcb095424307d824399df3fb25ac92"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "4c33f4d15d2f96f2b046672f7b4cab44a3099b125881db62f3ab8f481534aae0",
+        "5f4cacdd06a818ed809e1f09ed918a58f55df27472de378fc43f44d1b79b13e8",
+        "62a0b76d4f031cde6ab7211f49d29e6fbe5896f6295297f0ad2abdc6229ca997",
+        "739de9eccfb983dee43b841bea9312e590b8d8e65d6f67f07cb0f029ad05cdd6",
+        "7c56986bc08469b88443143bb9622dcc3f623c68e83550ba5ba76c91a75c4ca2",
+        "a42d2c551c7c21a5449b1941e367f21e0130257777c45483303d4b3e0f4a03fb",
+        "afa45f3d724b473398eb270fdff83638e4d928e08b61d655d34906f81fdb654a",
+        "daf59d76177396d241f2e344b4a3710e05d66792c602df61ed0f20fb984f8ad7",
+        "f89fb802221a4da276f6697c908c1a78e4558b95ee81601166f9f0c8e1a97d48"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:funding:실리콘그리드:round:series-a": {
+      "facts": [
+        "amount:krw:120억",
+        "round:series-a"
+      ],
+      "observed_facts": [
+        "amount:krw:120억",
+        "round:series-a"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "b97df4d147017ee23e6874e097ff5667f9e5f256a5ece34573ae366ef472ed34",
+        "e4b147f8430e08ac299f2121fae5a6fd5dc8575faa30c4991b68a894d3e4fe51",
+        "e9e93e315b51f073492bdf7070b42bf2c3240a2120033cdb06af3f3445b8f5b1",
+        "ecc867eeabbfb79f9ae755fb6418a44c0aeeb2dabd978f8a41a6481fd19e81b8"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "457cfd54aaa838965907f04c7b13d6f448d58ed9dcb50f770d855d8fd5e515f1",
+        "5618f9e6f28f464a43148991836874f3f86779ce111cfcf1a3e2b3816cf534a4",
+        "f5b6b2e2ebcb34ec637a26050ea8b3538ebd21f8669bdc62c79593df633e132d",
+        "ff323eeeef89dd721702c414a350929f46fee85453331c7ed113948d69e65e81"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:funding:경과원:round:series-a": {
+      "facts": [
+        "amount:krw:120억",
+        "round:series-a"
+      ],
+      "observed_facts": [
+        "amount:krw:120억",
+        "round:series-a"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "c8847e59c642e25e59d48009ef6e92639023084e088773df420df47229355078",
+        "d491b4e89ce82436290860a755e4ad515a4c022142f20788d8bc278bb404cd1f"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "0a91a8f7827e65f66208fee130d50eb761047c5c1ccc29c5c9633d8378f33fdd",
+        "bdad1a4a52f3fefc29f04a2e5077b6a760281618a8eace8640dc544c5958d53a"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:capital-market:피지티:ipo": {
+      "facts": [
+        "status:ipo-approved"
+      ],
+      "observed_facts": [
+        "status:ipo-approved"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "2c4efd4e22bd532d666e04bd18b1f0c4a1dfd041a813647a5c562921f43028c0"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [
+        "event:capital-market:피지티:ipo"
+      ],
+      "observed_fingerprints": [
+        "7ee6dede903795ea26759b4354b3b83fecbe884bd348c55cee0957f0959199f1"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:deal:lg유플러스|카카오|acquisition": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "control:control_transfer",
+        "stage:confirmed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "185d7902cca5162d3be5cad9bcbb52c326162b21c09ac1f689b159243c40d309"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "387debeb09f1d57c70964906b2fe81c1889ed3f858c2abe0f7a5f15f45f2e2de"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:decartai": {
+      "facts": [
+        "price:10조원"
+      ],
+      "observed_facts": [
+        "party:아마존",
+        "price:10조원",
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "33807f18c3feef0a625b9de910f782f994b6b85adca30f170c0732523c6d5b8c",
+        "3cf5466595892bb89b172eb5f5d89794212993d6c2e7b9e9c60c19e104b88fa9",
+        "789077d3ff8ab9211e8a126af4d168b6aba7ed878f1c9b4d62f4826fbd4b404f",
+        "8ed446414b741e1dc841cb77bc806ca226eca7efe0603d021aa6d5695dad2f18",
+        "c7c749a1fce26853e0b50cdaed82cd0ef5a60540b69f9aa461caabb827a67435"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "2eb9f44d67e0a056897abb9397536903e7dd75e64682bdf359a6c350e75ba65c",
+        "9c36b223ca9761cb2beabe80640670c9604f498a6d2be9f4fe828069096183a8",
+        "c7e1c7d1ce4a18cab7704affe87e3eacfbc376c7552900b723787cc6bfd97169",
+        "cce20a5b8f4571cbf5667739f3dba61bead52e5c2c7cc3521e9922bba18384ad",
+        "de8a290a5f97ab1be7e9a8438c98f8d8cf0c304fd0740e643ba227efd67ef8a3"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:deal:lgu|카카오|strategic-stake": {
+      "facts": [],
+      "observed_facts": [
+        "price:510억원",
+        "stage:confirmed",
+        "stake-ratio:100"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "cd05433641afc09154f49723b80ff696664da85a216a87a0a53f31459fdb0942"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "74f1e5f718eb631ab51480463c1478c30490e8f2b575cbfe3924230e13390af1"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:deal:sk하이닉스|간접|strategic-stake": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "control:non_control",
+        "stake-ratio:14.1"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "add03f5427ce792cc766ec1b06ffcd7615cdcf8a0020a5b91100f8cf88404857",
+        "e0a81842b610a4f48ca4389a3d943005df50265bdbf833cf734d2efdb98c8039"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "3aad52407b695326512e6e67b408815dc58904d8825630032d576c904ae3fd7d",
+        "9484d142d301a718bfcc7a68fb845576244ab311d34177730a0b07d27cf037bb"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:article:f5e9579ceb5dfb25f0eba41b": {
+      "facts": [],
+      "observed_facts": [
+        "control:non_control",
+        "price:1025억원",
+        "stake-ratio:5.8",
+        "status:failed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "601d18bc9f0525350b29d3875642fde1d71299b3d984c05c0c54fd92fbe81112"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "47a66d16ff90a3ad5bd0a3d5d07aa02639d4fafe8a1d09b8a5aef6428d2595fe",
+        "7a2afe0582e22e8d340a819850377687db719056814c429a0b98a21ac5111aae"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:원대": {
+      "facts": [
+        "party:와콤",
+        "price:1조원"
+      ],
+      "observed_facts": [
+        "control:non_control",
+        "party:mbk파트너스",
+        "price:1조원",
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "027bcab20ca8cb1f4f06821f9d6e865c5d3d41b6b7442baf610d80da164b4cfa",
+        "edc82f47d3504fc096b0f0fae68bcdddaf16db2d42c1122c31857602990f3cb6"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "7f66170a607482a22adffb877c0cb3c50d1ac009242a1a3180bb4017c820e3cf",
+        "dd2dc871fea920e25d500ecdc4f49bc798facec72b679f6f03659a1b881f0612"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:mbk가": {
+      "facts": [
+        "price:1조원"
+      ],
+      "observed_facts": [
+        "control:non_control",
+        "price:1조원",
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "64ac4e7ba5e9d7f97a6ae4757b018a3563712acbe1e47843686919a5aba085d2"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "d67773115149c64aaf62d1a1b127cd9b6c901aa2c8971cc59e91547b6b735d39"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:덕원산업": {
+      "facts": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "observed_facts": [
+        "control:control_transfer",
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "2e9e71f95e6324a2c5b11340fb0990a306b8d5c0d6db28ecd46c0e1cf05a5be6"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "a35089f7cd44d00cf72f0ea4b3dcc293f9417d3e518334db24c1df183e6762c8"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:하이닉스": {
+      "facts": [],
+      "observed_facts": [
+        "price:1조달러",
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "33b7c4c07edc638acc93f3c644309842eb38f617dd2a4c6a63dae0206913d552"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "503b7ce297fdc0ef9888c9d1126565ecc900126477ed74d8c4a33317f0de1810"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:전분당": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "control:business_transfer",
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "461a908e0ae839da8dad80b9b4b9e1c0701383bc572841f29ea54ef115fbcdf2"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "9af75d1ec4398650aea09e6b7c7ae72bb1f84345402279a776101c36a79dd8ef",
+        "d81741b11c99a2fc59dc0a02b8651302302cf4e28dae6ac4725a2111f3679f02"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:지스케일러": {
+      "facts": [
+        "party:크라우드스트라이크"
+      ],
+      "observed_facts": [
+        "party:크라우드스트라이크",
+        "price:45억달러",
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "8dd9c07c336aa657ef51e692565ab8bb39483b2da856ad8efe0c0b87028cb84a",
+        "deec956e482a6fe93efe2b46749b491c63f03c9b6564e78c222850e16887c8ec",
+        "e2213b26eaeb9cd7170e5f86afda57fc137558f34afb8d1d8323721d4d1978e9"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "24c770dc325d85b5356618be48fa87a2003f41534ca38a62b290f24890755bd9",
+        "2a5c802b6479c023d8d49080d56154abd1596d3b52c88bbfa46f9ea944b6cf51",
+        "86cb3460417b5e306f9b9da8af64267c6d2e1b06a559e055c6b7fe140f98e4eb",
+        "a3d96be3524fe1294e09cdde66953846ffe3c06a6286a4cd709f15ceb476db6b",
+        "c8b7e867f0538e6c84f791770f6c3ac4163e8794add552457ac85744c00fce9e"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:애질록스": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "425d6d51f5502d1357e1089d5d71ae9ee39b9b16ebcc2d84c2087fdfb00056e0"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "ab38304f4627ac7d8a3b572c9575d385a914a1d7434a19612bd948b04de335b8"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:더플레이어스cc": {
+      "facts": [
+        "party:협진커넥터",
+        "price:2000억원"
+      ],
+      "observed_facts": [
+        "party:협진커넥터",
+        "price:2000억원",
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "e8c11c6f4e3a82603ee4f37cabc59559bc51692e82a82cfd0df0659ffed29219"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "01f94e3ddf645fa97eca7808d5e0889cbb1e7ce87d15daf8ba44629526474124"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:funding:투자유치냐": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "d796d74d5c321b99f9c904d2982cf7af899722f9ab01764d5379a6dac1bef6a2"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "87144599549671fc1005cb805ef0765d53276899da6e02fcd7ff8ffb8b5125c0"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:funding:한정선": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "control:control_transfer"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "257478894ac9bc5f42e51a89075c52576ab2168b0a66d8facae3efb76f5bffcd"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "63ecbb0b2ca177adf41d19c1e7b56ba7fdf739ac6e5353b294f73f2ecfde17d8",
+        "9207e31204c28243e8e6c8e16d0e7f74df180d9f8cfa6f7952b17140e21b25d6"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:무벡스": {
+      "facts": [
+        "party:현대엘리베이터",
+        "price:1026억원"
+      ],
+      "observed_facts": [
+        "price:1026억원",
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "10c2fb63d464a344e66a437d8a0b50e24f5971fa0217d93aee74edc164d85019",
+        "46f701fe580684b797301db8cd76499ca2d7a14b89aba5d4216eceed54a19c12",
+        "a4470f89b52a45913e0c17b758dd1277837ac907affed3d36d9afee8b56badc4"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "3094b906587cbd5ac858d40f4b4c5f95bae9c637c537098c3aeb63281b21848e",
+        "3905130ae682de3afb33eb8f3b27cacc4e5aafe5de71b6d821bb5a87ab0fb022",
+        "5b57744158b89943afb257cd317cf653eaa65268c305322f2abd34ee8ce2f9ba"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:한국투자금융그룹": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "f6151a3e678186a3d79cf287ae74d4a5aafef60b3f14c1de59b653b10be980b7"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "cc20eee014f4ddd6a01b62d2ba5edfdb510c8a95ebcc31a199f193c1b95a135b"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:deal:키홀더|하이브|acquisition": {
+      "facts": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "observed_facts": [
+        "condition:control-transfer",
+        "control:control_transfer",
+        "price:1200엔",
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "verified_contexts": [
+        {
+          "event_id": "event:deal:키홀더|하이브|acquisition",
+          "observed_at": "2026-11-22T17:06:00+09:00",
+          "source": {
+            "title": "하이브, 日 아이돌 '노기자카46' 운영사 키홀더 경영권 인수",
+            "url": "https://www.autodaily.co.kr/news/articleView.html?idxno=602305",
+            "raw_snippet": "하이브 재팬은 키홀더 주식을 주당 1200엔에 매입해 최대 51.42%의 지분을 확보, 연결 자회사로 편입할 계획이다. 공개매수 기간은 11월 19일부터 2027년 1월 6일까지로, 인수가 완료되더라도 키홀더의 증시 상장은 유지할... | 상장사의 경영권 확보에 나섰다. 22일 일본 기업 공시 등에 따르면 하이브의 일본 법인 '하이브 재팬'은... 공개매수 기간은 11월 19일부터 2027년 1월 6일까지로, 인수가 완료되더라도 키홀더의 증시 상장은 유지할... | 공개매수 기간은 11월 19일부터 2027년 1월 6일까지로, 인수가 완료되더라도 키홀더의 증시 상장은 유지할 방침이다. 키홀더는 일본 아이돌 그룹 SKE48의 운영사를 자회사로 두고 있으며, 노기자카46 운영법인에도...",
+            "metadata": {
+              "companies": [
+                "하이브",
+                "키홀더"
+              ],
+              "geography_evidence": {
+                "schema_version": 1,
+                "as_of": "2026-11-23",
+                "parties": [
+                  {
+                    "role": "buyer",
+                    "name": "하이브",
+                    "canonical_name": "하이브",
+                    "country": "JP",
+                    "source_url": "https://www.autodaily.co.kr/news/articleView.html?idxno=602305",
+                    "checked_at": "2026-11-23",
+                    "relationship": "exact_legal_entity",
+                    "verification_method": "article_snippet",
+                    "evidence_text": "22일 일본 기업 공시 등에 따르면 하이브의 일본 법인 '하이브 재팬'은..."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "2f34a395344ec2de4f477eb338a0941526468e20ed10c4b27b663489a9535276"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "0b0a053ff825a0094a472c411aa6fbe029a6d1da01e1b31ee0de3ad8bb8e75e1"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:article:be806052036234bfdb4a2149": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "control:control_transfer"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "f4239617955633a080422b32ed0b304f4ab71eb14a17f61da272932c48fa92bf"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "730f07135a272ed9244d205ca83fbb1af3963923df89b4a4fc4a89c9f78bded0"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:article:9e261c8a9c10c0ec39e4fc15": {
+      "facts": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "observed_facts": [
+        "condition:control-transfer",
+        "control:control_transfer"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "b9dfc0ab48a60e9c543de632b1dbecdcbd601214eb3d12fbf2f0a7838b125626"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "3ed8244665b5d29281cc00957945c16fd6d6495b1c661c780560c6da79a3e4fb"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:현대엘리베이터": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "stage:ongoing"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "2775517317eca0e92c8082b7d2f15d7967b5bf5dc941e237d49b51747438fed1"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "11073034f1a486fb76863f73c2cf927fccb80333c68e1f471f32d60bd2a6d01c"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:article:8e71c954a26c2d3e228c7e7a": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "status:observed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "488476730a025735a38b0b36f6011fbcfc8be4291cd37d984b32eeaf8353bdc8"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "30ef351486b9ca49dfeccea8e88d45e56b4243a1e015e7aecd8e2e0fb73c8069"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:governance-analysis:오성첨단소재:2026-11-20": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "status:observed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "c4c6328c70c70db8384d8167149fbe07b06f55c33bd085fac56c8815837fa04c"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "9ae269c653beef6380ac4b292edbf18af6799b66d2b1c79de8164053020f5c88",
+        "c129607edbd629502a43db07f589f734e8df91734baa693102f6b0d51ed7fc6e"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:deal:hem파마|나이스헬스디바이스코퍼레이션|acquisition": {
+      "facts": [
+        "filing:share-acquisition",
+        "party:hem파마",
+        "party:나이스헬스디바이스코퍼레이션"
+      ],
+      "observed_facts": [
+        "deal-field:closing-date:cc7d4957f8c2411e74e1",
+        "deal-field:holding-ratio:d77ccb69e3f915ed75b4",
+        "deal-field:share-count:b45f0f948f03d2071789",
+        "deal-field:target:a638e11e2716c766da6b",
+        "deal-field:transaction-amount:f65c654589c5e1c7a65d",
+        "deal-field:transaction-value:f65c654589c5e1c7a65d",
+        "filing:share-acquisition",
+        "party:hem파마",
+        "party:나이스헬스디바이스코퍼레이션",
+        "stage:confirmed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "c8652b1dffe900613a6e9adb35c76bd71472ee3c9cbcfed0ab24dfeaaf531318"
+      ],
+      "observed_family_keys": [
+        "dart:deal:01480708:타법인주식및출자증권취득결정:6d2cd67e048f23b5",
+        "dart:family:01480708:타법인주식및출자증권취득결정",
+        "dart:receipt:01480708:20261120900615"
+      ],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "06dce60b0dc4bdafe4c2e2e3c9f9c3b3977b2bdc2168c6cd4f157888ec626a02"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:deal:다원시스|워트인텔리전스|acquisition": {
+      "facts": [
+        "filing:share-disposal",
+        "party:다원시스"
+      ],
+      "observed_facts": [
+        "deal-field:closing-date:cc7d4957f8c2411e74e1",
+        "deal-field:share-count:e4b4a8ead37255dee53d",
+        "deal-field:target:c30f39765a700b6cba16",
+        "deal-field:transaction-amount:c132c8a6d755dfe4eb6a",
+        "deal-field:transaction-value:c132c8a6d755dfe4eb6a",
+        "filing:share-disposal",
+        "party:다원시스",
+        "party:다원파워트론대한민국",
+        "stage:confirmed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "cd195bf621fa7d13563233eea91f9ea1f595a82df543743e9a7312ef23faeab7"
+      ],
+      "observed_family_keys": [
+        "dart:deal:00523307:타법인주식및출자증권처분결정:633cb361f35eeda3",
+        "dart:family:00523307:타법인주식및출자증권처분결정",
+        "dart:receipt:00523307:20261120900784"
+      ],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "82a3ed159cf7dee401505d43e34d7f174aa34d9e0b2389dfb03d780071129880"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:deal:메쎄이상|한산마케팅연구원|acquisition": {
+      "facts": [
+        "filing:share-acquisition",
+        "party:메쎄이상",
+        "party:한산마케팅연구원"
+      ],
+      "observed_facts": [
+        "deal-field:closing-date:a1bacc8df26596941dcb",
+        "deal-field:holding-ratio:d77ccb69e3f915ed75b4",
+        "deal-field:share-count:3cbacc98ea71aedff7ec",
+        "deal-field:target:6f165f9e5eb84342d4ad",
+        "deal-field:transaction-amount:3a54667315a2b00b7260",
+        "deal-field:transaction-value:3a54667315a2b00b7260",
+        "filing:share-acquisition",
+        "party:메쎄이상",
+        "party:한산마케팅연구원",
+        "stage:confirmed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-11-23T08:16:28.497955+09:00",
+      "last_seen": "2026-11-23T08:16:28.497955+09:00",
+      "observed_url_hashes": [
+        "20a71f482bb1265547a4d2776bc5e939b1451e558dc9cb980181ece0dd1a794f"
+      ],
+      "observed_family_keys": [
+        "dart:deal:01596656:타법인주식및출자증권취득결정자율공시:2ea0fe90f4072cd9",
+        "dart:family:01596656:타법인주식및출자증권취득결정자율공시",
+        "dart:receipt:01596656:20261120900609"
+      ],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "ef5f0a4031a93ff5c9476d8c8133c6c31b4f600d4428f5ff328b621be1a7b9d1"
+      ],
+      "last_sent": "2026-11-23T08:16:28.497955+09:00",
       "last_sent_status": "new",
       "delivery_disposition": "delivered"
     }
