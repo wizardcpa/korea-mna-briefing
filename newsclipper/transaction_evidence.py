@@ -100,9 +100,30 @@ def confirmed_contract_clauses(title: str, snippet: str = "") -> list[str]:
                              if c.action == "contract" and c.current))
 
 
+def current_action_after_background(title: str) -> str:
+    """Strip only a dated failed proposal that modifies a separate current act."""
+    merger = re.sub(r"(?:지난해|작년|과거)\s*(?:무산|불발)된\s*(합병)\s*(다시\s*추진|재추진)", r"\1 \2", title)
+    if merger != title:
+        return merger
+    stake = re.sub(r"합병\s*검토\s*요구\s*철회\s*(?:[한두세네]|\d+)\s*(?:달|개월)\s*만에\s*(?=.{1,45}지분.{0,25}매각)", "", title)
+    return stake if stake != title else ""
+
+
+def current_disposal_parties(title: str) -> tuple[str, str] | None:
+    if "철회" not in title:
+        return None
+    current = current_action_after_background(title)
+    match = re.fullmatch(r"([가-힣A-Za-z0-9&.]{2,30})\s*[,，]\s*([가-힣A-Za-z0-9&.]{2,30})\s+"
+                         r"지분\s+[\d,.]+\s*억\s*원(?:에|어치)?\s*(?:매각|처분)", current)
+    if match and match[1] != match[2]:
+        return match[1], match[2]
+    return None
+
+
 def failure_is_transaction_outcome(title: str, snippet: str = "") -> bool:
     from newsclipper.event_semantics import has_rejected_transaction_application, has_invalidated_transaction_ruling
 
+    title = current_action_after_background(title) or title
     if has_rejected_transaction_application(title) or has_invalidated_transaction_ruling(title):
         return True
     if is_bidder_withdrawal(title):

@@ -1,0 +1,34 @@
+{
+  "groups": [
+    {
+      "name": "kt_hcn_news_and_dart",
+      "match_source_urls": ["idxno=3450511", "rcpNo=20261119000322"],
+      "same_event_source_urls": ["idxno=3450511", "rcpNo=20261119000322"],
+      "separate_event_source_urls": ["rcpNo=20261119000322", "rcpNo=20261119000398"],
+      "card_count": 1
+    },
+    {
+      "name": "hlb_merger_news_and_dart",
+      "match_source_urls": ["idxno=80944", "rcpNo=20261119000398"],
+      "same_event_source_urls": ["idxno=80944", "rcpNo=20261119000398"],
+      "card_count": 1
+    },
+    {
+      "name": "applied_compute_usd_and_krw_coverage",
+      "match_source_urls": ["/breaking/440955", "/breaking/440447"],
+      "same_event_source_urls": ["/breaking/440955", "/breaking/440447"],
+      "card_count": 1
+    },
+    {
+      "name": "separate_golf_course_transaction",
+      "match_source_urls": ["4OOSGQQUDFDYHPIMGT5EHYRXMY"],
+      "card_count": 1
+    },
+    {
+      "name": "two_independent_series_a_rounds",
+      "match_source_urls": ["ecn202611190051", "/1717322/"],
+      "separate_event_source_urls": ["ecn202611190051", "/1717322/"],
+      "card_count": 2
+    }
+  ]
+}

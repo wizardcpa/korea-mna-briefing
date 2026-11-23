@@ -43,6 +43,8 @@ from newsclipper.company_extractor import (
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.geography_evidence import korean_transaction_target_operations, validated_geography_parties, validated_geography_subjects, transaction_asset_location, transaction_geography_headline
 from newsclipper.transaction_evidence import (
+    current_action_after_background,
+    current_disposal_parties,
     confirmed_contract_clauses,
     failure_is_transaction_outcome,
     has_only_conditional_failure,
@@ -609,6 +611,9 @@ FOREIGN_CONTEXT_TERMS = (
 
 
 def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
+    if item.origin != "dart" and current_disposal_parties(item.title):
+        return EditorialTaxonomy(EVENT_MINORITY_EQUITY, STATUS_ANNOUNCED, CONTROL_UNKNOWN,
+                                 INVESTOR_UNKNOWN, infer_geography(item), ROLE_TRANSACTION)
     if item.metadata.get("corporate_equity_review"):
         return EditorialTaxonomy(EVENT_MINORITY_EQUITY, STATUS_REVIEW, CONTROL_UNKNOWN,
                                  INVESTOR_UNKNOWN, infer_geography(item), ROLE_STATUS_UPDATE)
@@ -2141,6 +2146,7 @@ def has_terminated_spa_after_application_withdrawal(item: NewsItem) -> bool:
 
 
 def infer_deal_status(title: str, stage: str) -> str:
+    title = current_action_after_background(title) or title
     buyout = current_buyout_after_ipo_withdrawal(title)
     if buyout:
         return infer_deal_status(buyout, "진행 중 딜/매각설")
@@ -4978,6 +4984,8 @@ def is_specific_startup_funding_event(title: str, snippet: str = "") -> bool:
 
 
 def is_specific_minority_equity_event(title: str, snippet: str = "") -> bool:
+    if current_disposal_parties(title):
+        return True
     if voting_cap_subscription_evidence(title, snippet):
         return True
     if is_acquisition_investment_participation(title, snippet):

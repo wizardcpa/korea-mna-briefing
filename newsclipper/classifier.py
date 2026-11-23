@@ -39,6 +39,8 @@ from newsclipper.dart_reports import (
 )
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.transaction_evidence import (
+    current_action_after_background,
+    current_disposal_parties,
     confirmed_contract_clauses,
     failure_is_transaction_outcome,
     has_only_background_failure,
@@ -974,6 +976,9 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         stage, stage_tags = STRATEGIC_INVESTMENT_STAGE, ["의결권 한도 변경"]
     if item.metadata.get("corporate_equity_review"):
         stage, stage_tags = STRATEGIC_INVESTMENT_STAGE, ["투자유치 검토"]
+    if item.origin != "dart" and (disposal := current_disposal_parties(item.title)):
+        stage, stage_tags = STRATEGIC_INVESTMENT_STAGE, ["지분 매각"]
+        item.metadata["transaction_party_roles"] = {"seller": [disposal[0]], "target": [disposal[1]]}
     taxonomy = infer_editorial_taxonomy(item, stage)
     if taxonomy.event_type == EVENT_MARKET_INSIGHT and portfolio_finance_rebuttal_evidence(item.title, item.raw_snippet):
         # A current explanation of an old buyout's financing is commentary.
@@ -1082,6 +1087,13 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
 def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     text = f"{item.title} {item.raw_snippet}"
     title = item.title
+    if classified.event_type == EVENT_MINORITY_EQUITY and current_disposal_parties(title):
+        return True
+    # An agency's aggregate performance metric is not a funding round for
+    # that agency. Named beneficiaries remain eligible on their own evidence.
+    if (re.search(r"지원기업\s*\d[\d,]*\s*억\s*원\s*투자\s*유치\s*성과", title)
+            and re.search(r"누적\s*경제\s*효과", title)):
+        return False
     if item.origin != "dart" and "합병설" in title and financing_review_issuer(item):
         # The old merger disclosure cannot qualify as a new transaction.
         return bool(item.metadata.get("corporate_equity_review"))
@@ -1389,6 +1401,8 @@ def make_summary(
 
 
 def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str]], origin: str, has_exclude_signal: bool = False) -> tuple[str, list[str]]:
+    if origin != "dart" and (current := current_action_after_background(title)):
+        return _classify_stage(current, "", stage_keywords, origin, has_exclude_signal)
     text = f"{title} {snippet}"
     if origin == "dart":
         if is_transaction_cancellation_report(title) or (

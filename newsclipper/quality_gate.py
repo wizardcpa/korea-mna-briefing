@@ -19,6 +19,7 @@ from typing import Any, Iterable
 from urllib.parse import parse_qs, urlsplit
 
 from newsclipper.amounts import (
+    canonical_korean_won_amount,
     iter_foreign_currency_amounts,
     iter_korean_won_amounts,
     korean_won_amounts_compatible,
@@ -594,6 +595,12 @@ def _cluster_reason_codes(
             evidence["party_field_review"] = {"rejected_values": invalid_parties,
                                                "provenance": "news_extraction",
                                                "validated_headline_parties": evidence["headline_bound_withdrawal_parties"]}
+        elif (cluster.key.startswith("event:leg:acquisition|")
+              and len({r.item.source for r in cluster.items}) >= 2
+              and all(r.item.metadata.get("_transaction_leg") == cluster.key for r in cluster.items)):
+            evidence["party_field_review"] = {"rejected_values": invalid_parties, "provenance": "bound_acquisition_roles"}
+            for r in cluster.items:
+                r.item.metadata["_publication_rejected_parties"] = invalid_parties
         elif _corroborated_named_transaction(cluster):
             # A generic word extracted from background prose is a field error,
             # not a veto over independently corroborated buyer/target evidence.
@@ -1014,7 +1021,7 @@ def _authoritative_dart_legal_names(cluster: IssueCluster) -> set[str]:
         bare = re.sub(r"\s*\([^()]*[A-Za-z][^()]*\)\s*$", "", target).strip()
         # These are presentations of the *filing field*, not transferable
         # aliases. Keep jurisdiction qualifiers in the accepted identity.
-        bare = re.sub(r"\s*\(주\)$", "주식회사", bare)
+        bare = re.sub(r"\s*(?:\(주\)|㈜)$", "주식회사", bare)
         domestic = re.fullmatch(r"([가-힣A-Za-z0-9&. -]{2,60})\((?:한국|대한민국)\)", target)
         if domestic and not _is_invalid_party(domestic[1]) and not is_dart_schema_label_value(domestic[1]):
             accepted.add(_normalize_token(target))
@@ -1266,6 +1273,8 @@ def _semantic_signature(
 ) -> str:
     if policy_topic:
         return policy_topic
+    if cluster.key.startswith("event:leg:") and all(r.item.metadata.get("_transaction_leg") == cluster.key for r in cluster.items):
+        return cluster.key
     if anchored := _headline_evidence_signature(cluster):
         return anchored
     if all(
@@ -1823,6 +1832,32 @@ def _transaction_amount_role_review(
     headline keep the existing card quarantine.
     """
 
+    if (cluster.key.startswith("event:leg:disposal|")
+            and all(r.item.metadata.get("_transaction_leg") == cluster.key for r in cluster.items)):
+        filing = next((r for r in cluster.items if r.item.origin == "dart"), None)
+        if filing:
+            cash = cluster.key.rsplit(":", 1)[-1]
+            if cash.isdigit():
+                exact = Decimal(cash) / 100000000
+                candidates = sorted(
+                    (abs(v.eok - exact), r.item.url)
+                    for r in cluster.items if r.item.origin != "dart" and not is_truncated_title(r.item.title)
+                    for v in iter_korean_won_amounts(r.item.title)
+                    if abs(v.eok - exact) < min(1, exact / 500)
+                )
+                if candidates:
+                    return {"resolved_rounding": True, "suppress_amount": False, "selected_precise_url": candidates[0][1],
+                            "normalized_price_facts": [f"price:{canonical_korean_won_amount(exact)}"],
+                            "filing_source": filing.item.url, "filing_amount_krw": cash}
+    if (cluster.key.startswith("event:leg:acquisition|")
+            and all(r.item.metadata.get("_transaction_leg") == cluster.key for r in cluster.items)):
+        # Source-backed identity is not agreement on price. Only publish via
+        # an actual amount-free headline about the same acquisition.
+        safe = sorted(r.item.url for r in cluster.items if "인수" in r.item.title
+                      and not is_truncated_title(r.item.title) and not re.search(r"\d", r.item.title))
+        if safe:
+            return {"suppress_amount": True, "selected_amount_free_url": safe[0],
+                    "reason": "bound_deal_disputed_price", "price_facts": price_facts}
     owner_review = _owner_tender_amount_claim_review(cluster, price_facts)
     if owner_review is not None:
         return owner_review

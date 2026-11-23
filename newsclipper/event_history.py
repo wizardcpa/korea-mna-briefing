@@ -45,6 +45,7 @@ from newsclipper.company_extractor import (
 )
 from newsclipper.entity_identity import legacy_acronym_event_ids
 from newsclipper.transaction_evidence import (
+    current_disposal_parties,
     confirmed_contract_clauses,
     failure_is_transaction_outcome,
     has_only_conditional_failure,
@@ -1542,6 +1543,10 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     )
     for index, classified in enumerate(items):
         item = classified.item
+        if item.origin != "dart" and current_disposal_parties(item.title):
+            # The withdrawn merger demand is not the outcome of the disposal.
+            facts.update("price:" + canonical_korean_won_amount(a.eok) for a in iter_korean_won_amounts(item.title))
+            continue
         if item.origin != "dart" and (completion := completed_spac_milestones(item.title, item.raw_snippet)):
             facts.update(completion)
             if "status:completed" in completion:
@@ -2572,6 +2577,9 @@ def _explicit_ipo_roundup_issuers(
 
 
 def _history_event_id_with_entity_identity(cluster: IssueCluster) -> str:
+    if (cluster.key.startswith("event:leg:") and cluster.items
+            and all(item.item.metadata.get("_transaction_leg") == cluster.key for item in cluster.items)):
+        return cluster.key
     semantic_id = cluster_event_id(cluster)
     if semantic_id.startswith("event:ownership-transfer:"):
         return semantic_id

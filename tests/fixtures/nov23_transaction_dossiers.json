@@ -1,0 +1,28 @@
+{
+  "groups": [
+    {
+      "name": "voltup_remaining_stake",
+      "match_source_urls": ["idxno=886707", "idxno=108194", "20000347878"],
+      "same_event_source_urls": ["idxno=886707", "idxno=108194", "20000347878"],
+      "card_count": 1
+    },
+    {
+      "name": "movex_disposal",
+      "match_source_urls": ["idxno=2021696", "20117474", "idxno=2495500", "rcpNo=20261120800877"],
+      "same_event_source_urls": ["idxno=2021696", "20117474", "idxno=2495500", "rcpNo=20261120800877"],
+      "card_count": 1
+    },
+    {
+      "name": "wacom_and_agilox_are_two_independent_acquisitions",
+      "match_source_urls": ["20117248", "202611211636001", "no=409589", "20261121091049"],
+      "separate_event_source_urls": ["202611211636001", "no=409589"],
+      "card_count": 2
+    },
+    {"name": "wacom_buyer_and_supplier_headlines", "same_event_source_urls": ["20117248", "202611211636001", "20117347", "2026112280045"]},
+    {"name": "agilox_korean_and_english", "same_event_source_urls": ["no=409589", "20261121091049"]},
+    {"name": "fitin_not_two_rounds", "match_source_urls": ["idxno=2385958", "idxno=33285"], "card_count": 1},
+    {"name": "preserve_independent_domestic_deals", "match_source_urls": ["202611201051311120103094", "20117345"], "separate_event_source_urls": ["202611201051311120103094", "20117345"], "card_count": 2},
+    {"name": "kioxia_stake_not_the_hynix_rumor", "match_source_urls": ["202611201709031983084322ec9_1", "135068848/2"], "separate_event_source_urls": ["202611201709031983084322ec9_1", "135068848/2"], "card_count": 2},
+    {"name": "align_current_disposal", "match_source_urls": ["sentv202611200100"], "forbidden_statuses": ["failed"], "forbidden_facts": ["status:failed"], "required_facts": ["price:769억원"], "card_count": 1}
+  ]
+}

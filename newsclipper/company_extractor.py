@@ -2029,6 +2029,8 @@ def issuer_led_consortium_evidence(title: str, snippet: str = "") -> dict[str, o
 def failed_sale_headline_target(title: str) -> str:
     """Named repeat-sale subjects, not the bidder or a neighbouring verb."""
     for pattern in (
+        rf"^(?:일곱|\d+)\s*번째\s*매각\s*(?:시도)?도?\s*(?:무산|불발)\s*[…⋯.]+\s*(?P<name>{COMPANY_CORE})\s*[,，]",
+        rf"^(?:일곱|\d+)\s*번째\s*매각도?\s*(?:무산|불발)된\s+(?P<name>{COMPANY_CORE})\s*[…⋯.]",
         rf"^(?P<name>{COMPANY_CORE})[,\s]+(?:일곱|\d+)\s*번째\s*매각.{{0,12}}(?:무산|불발|결렬)",
         rf"매각\s*\d+수생[’'\s]+(?P<name>{COMPANY_CORE})[,\s]+(?:다시\s*)?매물로",
         rf"매각\s*불발.{{0,45}}\[표류하는\s+(?P<name>{COMPANY_CORE})(?=\]|\.|…|$)",
@@ -4775,9 +4777,11 @@ def clean_company_candidate(raw: str, *, bound_name: bool = False) -> str:
     if "⋯" in value:
         value = value.rsplit("⋯", 1)[-1]
     value = value.replace("주식회사 ", "").replace("㈜", "").replace("(주)", "").strip()
-    if not bound_name and re.fullmatch(r"다시|(?:쏟|붓|넣)고도|(?:지분|물량|가격)(?:도|까지|마저)|\d+개사", value):
+    if value == "어치" or re.fullmatch(r"[\d,.]+(?:조|억|만)(?:원)?어치", value):
         return ""
-    acronym_particle = re.fullmatch(r"(?P<name>[A-Za-z][A-Za-z0-9&.+-]{1,14})(?:은|는|을|를|의|와|과)", value)
+    if not bound_name and re.fullmatch(r"다시|번째|원대|무산된|불발된|투자유치냐|(?:쏟|붓|넣)고도|(?:지분|물량|가격)(?:도|까지|마저)|\d+개사", value):
+        return ""
+    acronym_particle = re.fullmatch(r"(?P<name>[A-Za-z][A-Za-z0-9&.+-]{1,14})(?:은|는|을|를|의|와|과|가)", value)
     if acronym_particle:
         value = acronym_particle["name"]
     if re.fullmatch(r"(?:위기|위험|우려|난항|불확실성)(?:에|로|으로|를|을|의|는|은|가|이|도|까지|마저)?", value):
