@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "entities": [
+    {
+      "name": "볼트업",
+      "canonical_name": "엘지유플러스볼트업",
+      "aliases": [
+        "LG유플러스볼트업"
+      ],
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://voltup.kr/",
+      "official_domains": [
+        "voltup.kr"
+      ],
+      "checked_at": "2026-11-23",
+      "verification_method": "official_page",
+      "evidence_text": "공식 서비스의 운영 법인은 주식회사 엘지유플러스볼트업이며 서울 강남구 주소가 명시되어 있다."
+    },
+    {
+      "name": "AGILOX",
+      "canonical_name": "AGILOX Services GmbH",
+      "aliases": [
+        "애질록스"
+      ],
+      "country": "AT",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.agilox.net/en/privacy-policy-imprint/",
+      "official_domains": [
+        "www.agilox.net"
+      ],
+      "checked_at": "2026-11-23",
+      "verification_method": "official_page",
+      "evidence_text": "공식 법인 고지에 오스트리아 Neukirchen bei Lambach 등록 주소가 기재되어 있다."
+    },
+    {
+      "name": "키홀더",
+      "canonical_name": "KeyHolder, Inc.",
+      "aliases": [],
+      "country": "JP",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.keyholder.co.jp/company/profile/",
+      "official_domains": [
+        "www.keyholder.co.jp"
+      ],
+      "checked_at": "2026-11-23",
+      "verification_method": "official_page",
+      "evidence_text": "일본 법인의 공식 회사 개요 및 본사 소재지 자료."
+    },
+    {
+      "name": "지스케일러",
+      "canonical_name": "Zscaler, Inc.",
+      "aliases": [
+        "Zscaler"
+      ],
+      "country": "US",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.zscaler.com/learn/company-faq",
+      "official_domains": [
+        "www.zscaler.com"
+      ],
+      "checked_at": "2026-11-23",
+      "verification_method": "official_page",
+      "evidence_text": "공식 회사 안내는 본사를 미국 캘리포니아주로 명시한다."
+    },
+    {
+      "name": "SK하이닉스",
+      "canonical_name": "SK하이닉스",
+      "aliases": [
+        "하이닉스"
+      ],
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.skhynix.com/company/UI-FR-CP05/",
+      "official_domains": [
+        "www.skhynix.com"
+      ],
+      "checked_at": "2026-11-23",
+      "verification_method": "official_page",
+      "evidence_text": "공식 법인 주소는 대한민국 경기도 이천시다."
+    },
+    {
+      "name": "미스터엘렉트로",
+      "canonical_name": "Mr. Elektro AS",
+      "aliases": [
+        "Mr. Elektro"
+      ],
+      "country": "NO",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://otovo.com/newsroom/otovo-to-acquire-pv-hawaii-and-mr-elektro",
+      "official_domains": [
+        "otovo.com"
+      ],
+      "checked_at": "2026-11-23",
+      "verification_method": "official_page",
+      "evidence_text": "인수자의 공시에서 대상 법인의 본사를 노르웨이 Kløfta로 명시한다."
+    },
+    {
+      "name": "현대LNG해운",
+      "canonical_name": "현대엘엔지해운",
+      "aliases": [
+        "현대LNG"
+      ],
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.hls.co.kr/en/who/company.do?m=company",
+      "official_domains": [
+        "www.hls.co.kr"
+      ],
+      "checked_at": "2026-11-23",
+      "verification_method": "official_page",
+      "evidence_text": "국내 해운 법인의 공식 회사 개요에 서울 중구 주소가 기재되어 있다."
+    }
+  ]
+}

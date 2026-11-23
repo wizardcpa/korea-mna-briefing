@@ -48,7 +48,13 @@ class GeographyPipelineTest(unittest.TestCase):
             })
             self.assertTrue(all(c["public_geography"] == "korea_related" for c in cards), cards)
             text = outputs["telegram"].read_text(encoding="utf-8")
-            self.assertIn("[한국 연계 M&amp;A]", text)
+            # Both verified targets are Korean even though a counterparty is
+            # unresolved. Keep the older direction for selection, not display.
+            self.assertEqual({(c["public_section"], c["target_market"]["country"]) for c in cards},
+                             {("국내 M&A", "KR")})
+            self.assertIn("[국내 M&amp;A]", text)
+            self.assertEqual(text.count("대상 지역: 한국"), 2)
+            self.assertNotIn("[한국 연계 M&amp;A]", text)
             self.assertNotIn("지역 미확정", text)
             original = json.loads(outputs["collection_input"].read_text(encoding="utf-8"))["items"]
             self.assertEqual(original, rows)

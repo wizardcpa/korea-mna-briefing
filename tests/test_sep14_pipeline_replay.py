@@ -69,7 +69,12 @@ class September14PipelineReplayTest(unittest.TestCase):
             self.assertEqual(len(cards), len({c["event_id"] for c in cards}))
             self.assertEqual(len(cards), data["delivery_card_count"])
             self.assertNotIn("오늘의 하이라이트", text)
-            self.assertIn("국내 M&amp;A", text)
+            # Title-only input: neither the acquirer's name nor a Korean
+            # news source verifies the target's country at this cutoff.
+            lead = next(c for c in cards if "리드엔지니어링" in c["title"])
+            self.assertEqual((lead["public_section"], lead["target_market"]["reason"]),
+                             ("M&A · 지역 확인 중", "target_not_located"))
+            self.assertIn("[M&amp;A · 지역 확인 중]", text)
             for old_section in ("국내 M&amp;A 핵심", "한국 연계 크로스보더", "해외 주요 딜"):
                 self.assertNotIn(old_section, text)
             self.assertIsNone(re.search(
