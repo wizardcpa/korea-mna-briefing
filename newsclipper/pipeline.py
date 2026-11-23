@@ -57,6 +57,7 @@ from newsclipper.renderers import (
     write_outputs,
 )
 from newsclipper.sample_data import sample_items
+from newsclipper.target_market import prepare_target_markets
 from newsclipper.sources.dart import DartClient
 from newsclipper.sources.direct import DirectSourceClient
 from newsclipper.sources.naver import NaverNewsClient
@@ -361,6 +362,9 @@ def run_pipeline(
         event_facts=event_facts,
         as_of=collection_cutoff_at,
     )
+    # Presentation only: target geography must not change collection, country
+    # review, history, or which Korea-linked deals survive the foreign cap.
+    prepare_target_markets(delivery_clusters, collection_cutoff_at.astimezone(KST).date())
     quality_public_ids = set(quality_gate_result.public_event_ids)
     quality_public_clusters = [
         cluster
