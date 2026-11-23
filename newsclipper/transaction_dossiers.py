@@ -220,9 +220,12 @@ def partition_transactions(items: list[ClassifiedItem]):
     """Return evidenced dossiers and unassigned observations; ambiguity never bridges two legs."""
     direct = {}
     dates = defaultdict(set)
+    # The existing intra-group reconciler has already bound owner, holding
+    # and buyer to a primary source. Never reparse a weaker subset of it.
+    protected = {id(row) for row in items if row.item.metadata.get("reconciled_internal_transfer")}
     for row in items:
         row.item.metadata.pop("_transaction_leg", None)
-        if (not _day(row) or _UNSAFE.search(row.item.title)
+        if (id(row) in protected or not _day(row) or _UNSAFE.search(row.item.title)
                 or _SEPARATE.search(row.item.title)):
             continue
         leg = _filing(row) if row.item.origin == "dart" else (_funding(row) or _buyout(row) or _takeover(row))
@@ -232,6 +235,9 @@ def partition_transactions(items: list[ClassifiedItem]):
     groups = defaultdict(list)
     rest = []
     for row in items:
+        if id(row) in protected:
+            rest.append(row)
+            continue
         leg = direct.get(id(row))
         if leg is None:
             matches = [k for k, ds in dates.items() if _supports(row, k, ds)]
