@@ -8,7 +8,7 @@ from datetime import timedelta, timezone
 from decimal import Decimal
 from functools import lru_cache
 
-from newsclipper.amounts import iter_korean_won_amounts
+from newsclipper.amounts import canonical_korean_won_amount, iter_korean_won_amounts
 from newsclipper.models import ClassifiedItem
 
 
@@ -30,6 +30,8 @@ SPELLINGS = {
     "hlb생명과학": ("HLB생과", "HLB생명과학", "에이치엘비생명과학"),
     "kt스카이라이프": ("KT스카이라이프", "케이티스카이라이프", "스카이라이프"),
     "kt에이치씨엔": ("KT HCN", "HCN", "케이티에이치씨엔"),
+    "sk하이닉스": ("SK하이닉스", "SK하닉"),
+    "키옥시아": ("키옥시아", "키오시아", "Kioxia"),
 }
 _ALIASES = {s.casefold(): key for key, values in SPELLINGS.items() for s in values}
 _TOKEN = r"[가-힣A-Za-z0-9&+]{2,32}"
@@ -69,6 +71,18 @@ def _day(row):
 
 def _amounts(text):
     return {v.eok for v in iter_korean_won_amounts(text)}
+
+
+def displayed_disposal_prices(cluster, title):
+    """Report only the visible rounded price of a filing-backed disposal."""
+    if not cluster.key.startswith("event:leg:disposal|") or not re.search(r"매각|처분", title):
+        return set()
+    for row in cluster.items:
+        if row.item.origin == "dart" and (leg := _filing(row)) and leg.key == cluster.key:
+            exact = Decimal(leg.scope.rsplit(":", 1)[1]) / 100000000
+            return {"price:" + canonical_korean_won_amount(v) for v in _amounts(title)
+                    if abs(v - exact) < min(1, exact / 500)}
+    return set()
 
 
 def _funding(row):
@@ -126,6 +140,9 @@ def _filing(row):
 
 def _buyout(row):
     title, lead = normalized(row.item.title), normalized(row.item.raw_snippet)
+    if (re.search(r"전환사채|간접\s*(?:지분|보유)|주식\s*전환|\bCB\b", title + " " + lead, re.I)
+            or not re.search(r"인수|사들|매입|완전자회사|단독\s*(?:경영|소유)", title)):
+        return None
     if not re.search(r"전량|단독\s*(?:소유|경영)|완전자회사|100\s*%", title + " " + lead):
         return None
     # Bind the owner of the shares, not the buyer's joint venture partner as target.
@@ -136,6 +153,16 @@ def _buyout(row):
         target = target.removesuffix("의")
         if len({seller, target, buyer[1]}) == 3 and target not in _NOT_NAME and target in title:
             return Leg("remaining-stake", buyer[1], target, seller)
+    return None
+
+
+def _conversion(row):
+    title = normalized(row.item.title)
+    action = re.match(rf"^({_TOKEN})\s*[,，]\s*(?:(?:일본|미국|日|美)\s*)?({_TOKEN})\s+"
+                      r"(?:(?:투자|보유)\s*)?(?:전환사채|cb).{0,25}?(?:주식|보통주)\s*(?:으로\s*)?전환", title)
+    ratio = re.search(r"(?:간접\s*)?지분(?:율)?\s*([\d.]+)\s*%\s*(?:를?\s*)?(?:보유|확보)", title)
+    if action and ratio and re.fullmatch(r"\d+(?:\.\d+)?", ratio[1]) and Decimal(0) < Decimal(ratio[1]) < 50:
+        return Leg("conversion", action[1], action[2], ratio[1] + "%")
     return None
 
 
@@ -180,6 +207,16 @@ def _supports(row, anchor, dates):
     title, lead = normalized(item.title), normalized(item.raw_snippet)
     if item.origin == "dart" or _UNSAFE.search(title) or _SEPARATE.search(title):
         return False
+    if anchor.kind == "conversion":
+        if not title.startswith(anchor.actor + ",") or anchor.target not in title.partition(",")[2]:
+            return False
+        if re.search(r"장내|공개매수|시간외|블록딜|유상증자|신주\s*인수|지분\s*매각", title):
+            return False
+        ratio = r"(?<![\d.])" + re.escape(anchor.scope)
+        return bool(re.search(r"(?:지분(?:율)?\s*(?:약\s*)?|(?:주식|보통주)\s*전환.{0,5})"
+                              + ratio + r"\s*(?:간접\s*)?(?:확보|보유)", title)
+                    or (re.search(r"(?:전환사채|\bcb\b).{0,30}(?:주식|보통주)\s*(?:으로\s*)?전환", title)
+                        and re.search(r"(?:간접\s*지분|지분율?|지분)\s*" + ratio, title + " " + lead)))
     if anchor.kind == "merger":
         if day < min(dates) or re.search(r"반대|철회|가정|미확정|합병설", title):
             return False
@@ -206,6 +243,8 @@ def _supports(row, anchor, dates):
                 return False
         return bool(counts) or any(abs(v - exact) < tolerance for v in _amounts(lead)) or shares + "주" in re.sub(r"[,\s]", "", lead)
     if anchor.kind == "remaining-stake":
+        if re.search(r"전환사채|간접\s*지분|주식\s*전환", title + " " + lead):
+            return False
         if anchor.target not in title:
             return False
         if anchor.scope not in title + " " + lead and not re.search(r"단독\s*경영", title):
@@ -213,6 +252,12 @@ def _supports(row, anchor, dates):
         return (bool(re.match(re.escape(anchor.actor) + r"(?:\s*[,，]|\s+\d)", title))
                 and bool(re.search(r"전량|단독\s*(?:소유|경영)|완전자회사|100\s*%", title + " " + lead))
                 or title.startswith(anchor.scope + ",") and "매각" in title and anchor.actor in lead)
+    if anchor.kind == "acquisition":
+        # A disclosed buyer may be absent from a headline about a supplier.
+        # An explicitly reinvesting customer is not a competing buyer.
+        return bool(re.search(re.escape(anchor.target) + r"(?:을|를)?\s+[\d조억천백만,. 원대에달러]*인수", title)
+                    and re.search(r"(?:거래소|감독원)\s*공시에\s*따르면\s+" + re.escape(anchor.actor) + r"(?:는|은|가|이)\s", lead)
+                    and re.search(r"인수회사에\s*재출자", lead))
     return False
 
 
@@ -228,7 +273,7 @@ def partition_transactions(items: list[ClassifiedItem]):
         if (id(row) in protected or not _day(row) or _UNSAFE.search(row.item.title)
                 or _SEPARATE.search(row.item.title)):
             continue
-        leg = _filing(row) if row.item.origin == "dart" else (_funding(row) or _buyout(row) or _takeover(row))
+        leg = _filing(row) if row.item.origin == "dart" else (_funding(row) or _conversion(row) or _buyout(row) or _takeover(row))
         if leg:
             direct[id(row)] = leg
             dates[leg].add(_day(row))
@@ -260,6 +305,9 @@ def partition_transactions(items: list[ClassifiedItem]):
                 continue
             if leg.kind == "remaining-stake":
                 row.event_type, row.control_effect = "mna", "control_transfer"
+            elif leg.kind == "conversion":
+                row.event_type, row.control_effect = "minority_equity", "unknown"
+                row.item.metadata["transaction_party_roles"] = {"investor": [leg.actor], "target": [leg.target]}
             elif leg.kind == "merger" and any(r.item.origin == "dart" and
                     r.item.metadata.get("internal_reorganization") is True for r in members):
                 row.event_type, row.control_effect = "mna", "internal_reorganization"

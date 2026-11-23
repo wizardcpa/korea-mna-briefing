@@ -5,6 +5,7 @@ import hashlib
 import json
 from time import perf_counter
 from newsclipper import regex as re
+from newsclipper.transaction_dossiers import displayed_disposal_prices
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
@@ -2187,11 +2188,9 @@ def _telegram_primary_card_facts(
 ) -> set[str]:
     """Use the actual displayed title and cluster-promoted metadata together."""
     presentation = _telegram_cluster_presentation_kwargs(cluster)
-    facts = _telegram_title_facts(
-        primary,
-        presentation["title_override"]
-        or _telegram_display_title(primary.item.title, source_url=primary.item.url),
-    )
+    title = presentation["title_override"] or _telegram_display_title(primary.item.title, source_url=primary.item.url)
+    facts = _telegram_title_facts(primary, title)
+    facts.update(displayed_disposal_prices(cluster, title))
     summary_facts = _telegram_cluster_visible_summary_facts(cluster, primary)
     if not include_related_party_facts:
         # A related-company name alone does not explain a newly joined

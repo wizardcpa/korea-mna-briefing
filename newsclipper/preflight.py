@@ -1430,7 +1430,7 @@ def _item_taxonomy_conflict_reason(item: ClassifiedItem) -> str:
         item.item.title,
         item.item.raw_snippet,
     ):
-        if not str(item.item.metadata.get("_transaction_leg", "")).startswith("event:leg:disposal|"):
+        if not str(item.item.metadata.get("_transaction_leg", "")).startswith(("event:leg:disposal|", "event:leg:conversion|")):
             return "minority-equity item lacks a concrete equity transaction"
     if event_type == EVENT_STARTUP_FUNDING and not is_specific_startup_funding_event(
         item.item.title,

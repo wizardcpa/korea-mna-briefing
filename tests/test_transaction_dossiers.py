@@ -1,10 +1,11 @@
 from datetime import datetime, timedelta
 import unittest
 
-from newsclipper.classifier import classify_item
+from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries
 from newsclipper.models import NewsItem
-from newsclipper.transaction_dossiers import partition_transactions
+from newsclipper.preflight import run_daily_preflight
+from newsclipper.transaction_dossiers import displayed_disposal_prices, partition_transactions
 
 
 class TransactionDossierTests(unittest.TestCase):
@@ -79,6 +80,32 @@ class TransactionDossierTests(unittest.TestCase):
                       'HLB, 지난해 무산된 합병 다시 추진'):
             self.assertNotEqual(self.row("x",title).deal_status,"failed")
         self.assertEqual(self.row("k","KDB생명 일곱 번째 매각도 무산").deal_status,"failed")
+        disposal = self.row("d","얼라인, 합병 검토 요구 철회 두 달 만에 JB금융 지분 769억원 매각")
+        self.assertTrue(is_relevant(disposal.item, disposal))
+        self.assertEqual(disposal.event_type, "minority_equity")
+        self.assertEqual(disposal.item.metadata["transaction_party_roles"], {"seller":["얼라인"], "target":["JB금융"]})
+
+    def test_convertible_shares_are_not_a_buyout_or_an_open_market_purchase(self):
+        a = self.row("a","발행회사, 대상회사 CB 주식전환 확정…지분 14.1% 보유")
+        b = self.row("b","발행회사, 대상회사 간접 지분 14.1% 확보",
+                     "다른회사가 보유한 대상회사 지분 전량을 매각했다.")
+        c = self.row("c","발행회사, 대상회사 장내 매수로 지분 14.1% 확보")
+        d = self.row("d","발행회사, 대상회사 간접 지분 24.1% 확보")
+        rest, groups = partition_transactions([a,b,c,d])
+        self.assertEqual({r.item.source for r in rest},{"c","d"})
+        leg, members = groups[0]
+        self.assertEqual((leg.kind,leg.scope,len(members)),("conversion","14.1%",2))
+        self.assertTrue(all(r.control_effect == "unknown" for r in members))
+
+    def test_only_visible_rounded_filing_amount_counts_as_a_delivery_fact(self):
+        filing = self.row("f","발행회사 - 타법인주식및출자증권처분결정",origin="dart", metadata={
+            "dart_detail_status":"ok","receipt_no":"20261120000001","transaction_party_roles":{"target":["대상기업"]},
+            "transaction_material_fields":{"target":"대상기업","transaction_amount":"102570000000","share_count":"6500000"}})
+        article = self.row("a","발행회사, 대상기업 지분 1026억 매각…배당 확대")
+        group = next(g for g in run_daily_preflight([filing, article]).clusters if g.key.startswith("event:leg:disposal|"))
+        self.assertEqual(displayed_disposal_prices(group,article.item.title),{"price:1026억원"})
+        for title in ("발행회사, 대상기업 지분 매각", "발행회사, 대상기업 1300억 매각", "1026억원 배당 계획"):
+            self.assertFalse(displayed_disposal_prices(group, title))
 
     def test_unlisted_company_pair_and_target_only_in_named_contract_lead(self):
         a = self.row("a", "나무회사, 구름회사 인수 계약", "나무회사가 구름회사를 인수한다.")
