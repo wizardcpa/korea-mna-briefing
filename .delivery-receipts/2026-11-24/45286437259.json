@@ -1,0 +1,209 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-11-24:45286437259",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-11-24",
+  "generated_at": "2026-11-23T23:15:01.289763+00:00",
+  "sent_at": "2026-11-23T23:16:20+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "45286437259",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "f059f342a3c06b2c8f4c7f988f947234af0accf1",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/45286437259"
+  },
+  "artifact": {
+    "name": "ma-briefing-45286437259",
+    "telegram_path": "2026-11-24/telegram.txt",
+    "briefing_json_path": "2026-11-24/briefing.json"
+  },
+  "source_message": {
+    "sha256": "f8289f63f6216d3b3371ae86d0fd2b47c509c86d287abe78a7595677767cba13",
+    "utf8_bytes": 8305,
+    "visible_utf16_length": 2113
+  },
+  "briefing": {
+    "card_count": 35,
+    "card_count_basis": "rendered_headlines",
+    "event_count": 35,
+    "event_ids": [
+      "event:ownership-transfer:현대무벡스",
+      "event:capital-market:ibks제24호스팩|럭스코:spac-merger",
+      "event:ownership-transfer:얼라인마저",
+      "event:alias:대구백화점매각|acquisition",
+      "event:article:36b0e6bde61d2b098319bd54",
+      "event:deal:삼성화재|캐노피우스|acquisition",
+      "event:deal:abc그룹|태즈미어|acquisition",
+      "event:deal:다이렉트미드스트림|비바코|acquisition",
+      "event:ownership-transfer:공개매수가",
+      "event:article:8de012fc7b662687393624b8",
+      "event:deal:4시|에어부산|merger",
+      "event:deal:ey한영|투이컨설팅|acquisition",
+      "event:ownership-transfer:금호미술관",
+      "event:ownership-transfer:엠앤씨솔루션투자이후사업부",
+      "event:article:8b11d36e4a2e4831c82e9201",
+      "event:ownership-transfer:병원",
+      "event:ownership-transfer:테라도",
+      "event:deal:sk그룹|sk하이닉스|acquisition",
+      "event:ownership-transfer:지스케일러",
+      "event:deal:레인보우8|아티스트컴퍼니|acquisition",
+      "event:deal:라온시큐리티|인스피언|acquisition",
+      "event:deal:솔라에이엠홀딩스|엔젠바이오|acquisition",
+      "event:deal:그린볼트피클1호|에이프로|merger",
+      "event:deal:삼천리이에스|삼천리이엔지|merger",
+      "event:article:f3310686c89932c483b45820",
+      "event:article:e39fdbb36ba4b8a57c1b1e7c",
+      "event:article:c5780aa788af0765f869f290",
+      "event:funding:쓰리브룩스테라퓨틱스:round:pre-a",
+      "event:article:77fef0aaffbd29fc9fd4c641",
+      "event:funding:큐어버스:round:pre-ipo",
+      "event:article:b1d324f2d2700578ec550b0a",
+      "event:capital-market:인스페이스:ipo",
+      "event:funding:언락드브랜드:round:series-b",
+      "event:article:e79bbda5f6040797e958319a",
+      "event:deal:kisco홀딩스|한국철강|acquisition"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:현대무벡스": [
+        "price:1026억원"
+      ],
+      "event:capital-market:ibks제24호스팩|럭스코:spac-merger": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:얼라인마저": [
+        "status:observed"
+      ],
+      "event:alias:대구백화점매각|acquisition": [
+        "control:control_transfer",
+        "status:failed"
+      ],
+      "event:article:36b0e6bde61d2b098319bd54": [
+        "status:observed"
+      ],
+      "event:deal:삼성화재|캐노피우스|acquisition": [
+        "price:2.3조원"
+      ],
+      "event:deal:abc그룹|태즈미어|acquisition": [],
+      "event:deal:다이렉트미드스트림|비바코|acquisition": [
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:ownership-transfer:공개매수가": [
+        "status:tender-offer"
+      ],
+      "event:article:8de012fc7b662687393624b8": [
+        "status:process-delayed"
+      ],
+      "event:deal:4시|에어부산|merger": [
+        "status:observed"
+      ],
+      "event:deal:ey한영|투이컨설팅|acquisition": [
+        "party:금융",
+        "stage:confirmed",
+        "status:contract",
+        "status:observed"
+      ],
+      "event:ownership-transfer:금호미술관": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:엠앤씨솔루션투자이후사업부": [
+        "status:observed"
+      ],
+      "event:article:8b11d36e4a2e4831c82e9201": [
+        "price:100억원"
+      ],
+      "event:ownership-transfer:병원": [
+        "price:6300만달러"
+      ],
+      "event:ownership-transfer:테라도": [
+        "party:팔로알토네트웍스"
+      ],
+      "event:deal:sk그룹|sk하이닉스|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:지스케일러": [
+        "price:439억달러"
+      ],
+      "event:deal:레인보우8|아티스트컴퍼니|acquisition": [
+        "control:business_transfer",
+        "party:레인보우8",
+        "party:아티스트컴퍼니",
+        "status:observed"
+      ],
+      "event:deal:라온시큐리티|인스피언|acquisition": [
+        "filing:share-acquisition",
+        "party:라온시큐리티",
+        "party:인스피언"
+      ],
+      "event:deal:솔라에이엠홀딩스|엔젠바이오|acquisition": [
+        "filing:share-acquisition",
+        "party:솔라에이엠홀딩스",
+        "party:엔젠바이오"
+      ],
+      "event:deal:그린볼트피클1호|에이프로|merger": [
+        "filing:merger-decision",
+        "party:그린볼트피클1호",
+        "party:에이프로"
+      ],
+      "event:deal:삼천리이에스|삼천리이엔지|merger": [
+        "filing:merger-decision",
+        "party:삼천리이에스",
+        "party:삼천리이엔지"
+      ],
+      "event:article:f3310686c89932c483b45820": [
+        "status:regulatory-approved"
+      ],
+      "event:article:e39fdbb36ba4b8a57c1b1e7c": [],
+      "event:article:c5780aa788af0765f869f290": [
+        "status:observed"
+      ],
+      "event:funding:쓰리브룩스테라퓨틱스:round:pre-a": [
+        "amount:krw:75억",
+        "round:pre-a"
+      ],
+      "event:article:77fef0aaffbd29fc9fd4c641": [],
+      "event:funding:큐어버스:round:pre-ipo": [
+        "status:observed"
+      ],
+      "event:article:b1d324f2d2700578ec550b0a": [
+        "price:230억원"
+      ],
+      "event:capital-market:인스페이스:ipo": [
+        "status:ipo-applied"
+      ],
+      "event:funding:언락드브랜드:round:series-b": [
+        "amount:krw:320억",
+        "round:series-b"
+      ],
+      "event:article:e79bbda5f6040797e958319a": [
+        "status:observed"
+      ],
+      "event:deal:kisco홀딩스|한국철강|acquisition": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 212,
+        "telegram_sent_at": "2026-11-23T23:16:20+00:00",
+        "sha256": "f8289f63f6216d3b3371ae86d0fd2b47c509c86d287abe78a7595677767cba13",
+        "utf8_bytes": 8305,
+        "visible_utf16_length": 2113,
+        "text": "M&amp;A 브리핑 · 2026.11.24 08:11 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>손정의, 한때 SK하이닉스 인수 타진…SK그룹 경영권 방어 시험대</b>\n<a href=\"https://www.esgeconomy.com/news/articleView.html?idxno=17510\">원문 열기 ↗</a>\n- 대상 지역: 한국\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>현대엘리베이터, 현대무벡스 지분 1026억원에 매각 계약</b>\n<a href=\"https://www.bizwork.co.kr/news/articleView.html?idxno=421044\">원문 열기 ↗</a>\n- 유사 보도 6건 | <a href=\"https://www.smartbizn.com/news/articleView.html?idxno=160273\">추가 보도</a>\n\n2. <b>럭스코, IBKS제24호스팩과 합병 승인</b>\n<a href=\"https://www.newspim.com/news/view/20261123000078\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.edaily.co.kr/News/Read?newsId=01466166645648672&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">추가 보도</a>\n\n3. <b>삼성화재, 캐노피우스 인수에 내부서 2.3조 조달할듯…주주환원 파장은</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=679391\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.koreaittimes.com/news/articleView.html?idxno=159365\">추가 보도</a>\n\n4. <b>얼라인마저 지분 매각···JB금융, 커지는 밸류업 '딜레마'</b>\n<a href=\"https://www.sisajournal-e.com/news/articleView.html?idxno=425251\">원문 열기 ↗</a>\n\n5. <b>대백, 경영권 매각 무산 후 연이은 법적 분쟁으로 곤혹</b>\n<a href=\"https://www.news1.kr/local/daegu-gyeongbuk/6363444\">원문 열기 ↗</a>\n\n6. <b>네파·두나무, 공정위 이후엔…지분규제·대주주변경 '당국관문'</b>\n<a href=\"https://www.cstimes.com/news/articleView.html?idxno=728923\">원문 열기 ↗</a>\n\n7. <b>태즈미어, ABC그룹 인수 계약…선급 대가 1억3500만 호주달러</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=410067\">원문 열기 ↗</a>\n\n8. <b>비바코, 다이렉트미드스트림 인수 본계약 체결</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=410163\">원문 열기 ↗</a>\n\n9. <b>한국철강 상폐 수순…공개매수가·매수청구가 3300원 차이, 소액주주 셈법 복잡</b>\n<a href=\"https://www.greened.kr/news/articleView.html?idxno=355360\">원문 열기 ↗</a>\n\n10. <b>화룬제약 자회사, 리얼화학 인수 선결조건 기한 연장 의결</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=410164\">원문 열기 ↗</a>\n\n11. <b>에어부산, 24일 오후 4시 합병 주주간담회</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=410091\">원문 열기 ↗</a>\n\n12. <b>EY한영, 투이컨설팅 인수…\"IT·보안 등 기술 컨설팅 역량 강화\"</b>\n- 계약 체결 | 관련 회사: 금융\n<a href=\"https://www.newsis.com/view/NISX20261123_0003879517\">원문 열기 ↗</a>\n- 유사 보도 2건 | <a href=\"https://www.etoday.co.kr/news/view/2651509\">추가 보도</a>\n\n13. <b>금호문화재단, 금호미술관 매각 추진… 13곳 LOI 제출</b>\n<a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=627003\">원문 열기 ↗</a>\n\n14. <b>엠앤씨솔루션 매각 장기화… 1조원 몸값 6000억원대로 낮아지나</b>\n<a href=\"https://www.job-post.co.kr/news/articleView.html?idxno=240303\">원문 열기 ↗</a>\n\n15. <b>바로팜, 100억원에 정우신약 인수 추진</b>\n<a href=\"https://www.kpanews.co.kr/news/articleView.html?idxno=549660\">원문 열기 ↗</a>\n- 유사 보도 3건 | <a href=\"https://www.apsk.co.kr/news/articleView.html?idxno=541129\">추가 보도</a>\n\n16. <b>메디컬퍼실리티스, 아칸소 병원 지분 6300만달러에 매각</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=410213\">원문 열기 ↗</a>\n\n17. <b>팔로알토 네트웍스, AI 모의해킹 툴 스타트업 테라도 인수 추진</b>\n<a href=\"https://www.digitaltoday.co.kr/news/articleView.html?idxno=717512\">원문 열기 ↗</a>\n\n<b>[해외 주요 M&amp;A]</b>\n1. <b>크라우드스트라이크, 지스케일러 439억달러 주식 인수 합의</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=410056\">원문 열기 ↗</a>\n- 대상 지역: 미국\n- 유사 보도 4건 | <a href=\"https://www.mediapen.com/news/view/1139449\">추가 보도</a>\n\n<b>[시장 동향·업계 해설]</b>\n1. <b>2027년 독일 M&amp;A 시장 회복 전망, 한국 기업의 투자진출 기회 확대 기대</b>\n<a href=\"http://dream.kotra.or.kr/kotranews/cms/news/actionKotraBoardDetail.do?SITE_NO=3&amp;MENU_ID=100&amp;CONTENTS_NO=1&amp;bbsGbn=322&amp;bbsSn=322&amp;pNttSn=245273\">원문 열기 ↗</a>\n\n<b>[지분투자]</b>\n1. <b>\"같은 4000만달러 투자로 최대 지분율 37.6% 확보\"…포스코, 탄자니아 흑연 지배력 대폭 확대 - 더투데이</b>\n<a href=\"https://www.the-today.com/news/articleView.html?idxno=94013\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>쓰리브룩스테라퓨틱스, 프리-A 75억원 규모 투자 유치 완료</b>\n<a href=\"https://www.hankyung.com/article/202611234118i\">원문 열기 ↗</a>\n\n2. <b>경기도 R&amp;D 지원 성과 1조원 돌파… 기술개발에서 투자유치까지 연결</b>\n<a href=\"https://www.asiatime.co.kr/article/20261123500234\">원문 열기 ↗</a>\n\n3. <b>큐어버스 투자 유치…투자 규모 확인 필요</b>\n<a href=\"https://www.yakup.com/news/index.html?mode=view&amp;cat=12&amp;nid=335547\">원문 열기 ↗</a>\n- 유사 보도 4건 | <a href=\"https://www.etnews.com/20261123000109\">추가 보도</a>\n\n4. <b>연구소기업 큐어버스 '230억 투자유치'…코스닥 상장 추진</b>\n<a href=\"https://www.newsis.com/view/NISX20261123_0003879475\">원문 열기 ↗</a>\n\n5. <b>'데이터 인텔리전스 전문' 인스페이스, 코스닥 상장예비심사 청구</b>\n<a href=\"https://www.newsis.com/view/NISX20261123_0003878494\">원문 열기 ↗</a>\n- 유사 보도 1건 | <a href=\"https://www.widedaily.com/news/articleView.html?idxno=304354\">추가 보도</a>\n\n6. <b>K뷰티 유통업체 언락드브랜드, 320억 규모 시리즈B 투자 유치</b>\n<a href=\"https://www.hankyung.com/article/202611222686i\">원문 열기 ↗</a>\n\n7. <b>유럽으로 눈 돌린 K-스타트업…독일 베를린서 투자유치 나선다</b>\n<a href=\"https://biz.heraldcorp.com/article/10946550?ref=naver\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>KISCO홀딩스, 한국철강 공개매수 오늘 마감…경영 효율화·주주환원 속도</b>\n<a href=\"https://www.greened.kr/news/articleView.html?idxno=355356\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>아티스트컴퍼니 - [기재정정]주요사항보고서(영업양도결정)</b>\n- 관련 회사: 레인보우8\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000407\">원문 열기 ↗</a>\n\n2. <b>인스피언 - 타법인주식및출자증권취득결정(자율공시)</b>\n- 관련 회사: 라온시큐리티\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123900752\">원문 열기 ↗</a>\n\n3. <b>엔젠바이오 - [기재정정]타법인주식및출자증권취득결정(자율공시)</b>\n- 관련 회사: 솔라에이엠홀딩스\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123900635\">원문 열기 ↗</a>\n\n4. <b>에이프로 - 주요사항보고서(회사합병결정)</b>\n- 관련 회사: 그린볼트피클1호\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000392\">원문 열기 ↗</a>\n\n5. <b>삼천리이에스 - 회사분할합병결정</b>\n- 관련 회사: 삼천리이엔지\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000268\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000275\">공시: 회사분할합병결정</a>\n\n6. <b>주성코퍼레이션 - 기타경영사항(자율공시) (소규모합병 승인 이사회 결의(주주총회 갈음) 결과 보고)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123800146\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123800147\">공시: 기타경영사항(자율공시) (소규모합병 승인 이사회 결의(주주총회 갈음) 결과보고)</a>\n"
+      }
+    ]
+  },
+  "collection_cutoff_at": "2026-11-23T23:11:53.755557+00:00",
+  "destination": "@mna_news_daily"
+}
