@@ -12,7 +12,7 @@ from functools import lru_cache
 from decimal import Decimal
 
 from newsclipper.amounts import grant_funding_amount_role, iter_korean_won_amounts, iter_foreign_currency_amounts, korean_won_amounts_compatible
-from newsclipper.transaction_evidence import failure_is_transaction_outcome
+from newsclipper.transaction_evidence import current_action_after_background, failure_is_transaction_outcome
 from newsclipper.company_extractor import (
     COMPANY_CORE,
     clean_company_candidate, extract_companies, headline_equity_parties,
@@ -6156,6 +6156,8 @@ def _known_aliases(
     _validated_identity_only: bool = False,
 ) -> set[str]:
     aliases: set[str] = set()
+    if item is not None and _normalize(failed_sale_headline_target(item.item.title)) == "kdb생명":
+        return {"kdb생명"}
     if item is not None and (stake_alias := _headline_stake_alias(item.item.title)):
         return {stake_alias}
     samsung_display_title = item.item.title if item is not None else normalized
@@ -7637,6 +7639,7 @@ def _alias_action(aliases: set[str], action: str) -> str:
 
 
 def _deal_action(normalized: str) -> str:
+    normalized = current_action_after_background(normalized) or normalized
     if _is_nhn_investment_merger_issue(normalized):
         return "merger"
     if _is_naver_dunamu_issue(normalized):

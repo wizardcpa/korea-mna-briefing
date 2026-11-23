@@ -2572,6 +2572,9 @@ def _explicit_ipo_roundup_issuers(
 
 
 def _history_event_id_with_entity_identity(cluster: IssueCluster) -> str:
+    if (cluster.key.startswith("event:leg:") and cluster.items
+            and all(item.item.metadata.get("_transaction_leg") == cluster.key for item in cluster.items)):
+        return cluster.key
     semantic_id = cluster_event_id(cluster)
     if semantic_id.startswith("event:ownership-transfer:"):
         return semantic_id

@@ -27,6 +27,7 @@ from newsclipper.issues import (
     transaction_scope_conflict,
 )
 from newsclipper.models import ClassifiedItem
+from newsclipper.transaction_dossiers import partition_transactions
 from newsclipper.taxonomy import (
     CONTROL_BUSINESS_TRANSFER,
     CONTROL_JOINT,
@@ -134,7 +135,11 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
     internal_transfer_reconciliations = _reconcile_internal_stake_transfers(canonical_items)
     internal_merger_reconciliations = _reconcile_internal_merger_filings(canonical_items)
     completed_combination_reconciliations = _reconcile_completed_combinations(canonical_items)
-    clusters = cluster_items(canonical_items)
+    remainder, dossiers = partition_transactions(canonical_items)
+    clusters = cluster_items(remainder)
+    for leg, members in dossiers:
+        ordered = sort_event_items_for_representative(members)
+        clusters.append(IssueCluster(leg.key, ordered[0], ordered))
     history_groups = _duplicate_history_event_groups(clusters)
     delivery_clusters = coalesce_history_event_clusters(clusters)
     delivery_clusters, tender_filing_reconciliations = _attach_current_tender_filings(delivery_clusters)
@@ -182,6 +187,10 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
             else "ok"
         ),
         "input_items": len(items),
+        "transaction_dossiers": [
+            {"key": leg.key, "actor": leg.actor, "target": leg.target, "scope": leg.scope,
+             "sources": sorted(r.item.url for r in members)} for leg, members in dossiers
+        ],
         "output_items": len(canonical_items),
         "owner_tender_taxonomy_reconciliations": owner_tender_reconciliations,
         "personal_share_disposal_reconciliations": personal_disposal_reconciliations,
@@ -722,11 +731,13 @@ def _fallback_duplicate_candidates(
     candidates: list[dict[str, Any]] = []
     for left_index, left in enumerate(clusters):
         left_id = history_event_id(left)
+        if left_id.startswith("event:leg:"):
+            continue
         left_debug = issue_debug(left.representative)
         for right_index in range(left_index + 1, len(clusters)):
             right = clusters[right_index]
             right_id = history_event_id(right)
-            if left_id == right_id:
+            if left_id == right_id or right_id.startswith("event:leg:"):
                 continue
             right_debug = issue_debug(right.representative)
             reason = _fallback_candidate_reason(
@@ -1419,7 +1430,8 @@ def _item_taxonomy_conflict_reason(item: ClassifiedItem) -> str:
         item.item.title,
         item.item.raw_snippet,
     ):
-        return "minority-equity item lacks a concrete equity transaction"
+        if not str(item.item.metadata.get("_transaction_leg", "")).startswith("event:leg:disposal|"):
+            return "minority-equity item lacks a concrete equity transaction"
     if event_type == EVENT_STARTUP_FUNDING and not is_specific_startup_funding_event(
         item.item.title,
         item.item.raw_snippet,
