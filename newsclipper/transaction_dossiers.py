@@ -10,6 +10,7 @@ from functools import lru_cache
 
 from newsclipper.amounts import canonical_korean_won_amount, iter_korean_won_amounts
 from newsclipper.models import ClassifiedItem
+from newsclipper.transaction_evidence import current_disposal_parties
 
 
 KST = timezone(timedelta(hours=9))
@@ -75,6 +76,8 @@ def _amounts(text):
 
 def displayed_disposal_prices(cluster, title):
     """Report only the visible rounded price of a filing-backed disposal."""
+    if cluster.key.startswith("event:leg:reported-stake-sale|") and (leg := _reported_disposal(title)) and leg.key == cluster.key:
+        return {"price:" + leg.scope}
     if not cluster.key.startswith("event:leg:disposal|") or not re.search(r"매각|처분", title):
         return set()
     for row in cluster.items:
@@ -83,6 +86,15 @@ def displayed_disposal_prices(cluster, title):
             return {"price:" + canonical_korean_won_amount(v) for v in _amounts(title)
                     if abs(v - exact) < min(1, exact / 500)}
     return set()
+
+
+def _reported_disposal(title):
+    parties = current_disposal_parties(title)
+    if parties:
+        amounts = _amounts(title)
+        if len(amounts) == 1:
+            return Leg("reported-stake-sale", name(parties[0]), name(parties[1]), canonical_korean_won_amount(amounts.pop()))
+    return None
 
 
 def _funding(row):
@@ -270,10 +282,13 @@ def partition_transactions(items: list[ClassifiedItem]):
     protected = {id(row) for row in items if row.item.metadata.get("reconciled_internal_transfer")}
     for row in items:
         row.item.metadata.pop("_transaction_leg", None)
-        if (id(row) in protected or not _day(row) or _UNSAFE.search(row.item.title)
-                or _SEPARATE.search(row.item.title)):
+        if id(row) in protected or not _day(row):
             continue
-        leg = _filing(row) if row.item.origin == "dart" else (_funding(row) or _conversion(row) or _buyout(row) or _takeover(row))
+        leg = _reported_disposal(row.item.title) if row.item.origin != "dart" else None
+        if not leg:
+            if _UNSAFE.search(row.item.title) or _SEPARATE.search(row.item.title):
+                continue
+            leg = _filing(row) if row.item.origin == "dart" else (_funding(row) or _conversion(row) or _buyout(row) or _takeover(row))
         if leg:
             direct[id(row)] = leg
             dates[leg].add(_day(row))
@@ -294,7 +309,8 @@ def partition_transactions(items: list[ClassifiedItem]):
     result = []
     for leg, members in sorted(groups.items()):
         days = [_day(r) for r in members]
-        if len(members) < 2 or (max(days) - min(days)).days > 3 or all(r.item.origin == "dart" for r in members):
+        if ((len(members) < 2 and leg.kind != "reported-stake-sale") or (max(days) - min(days)).days > 3
+                or all(r.item.origin == "dart" for r in members)):
             rest.extend(members)
             continue
         retained_control = leg.kind == "disposal" and any(re.search(

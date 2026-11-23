@@ -3,6 +3,7 @@ import unittest
 
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries
+from newsclipper.event_history import history_event_id, material_event_facts
 from newsclipper.models import NewsItem
 from newsclipper.preflight import run_daily_preflight
 from newsclipper.transaction_dossiers import displayed_disposal_prices, partition_transactions
@@ -84,6 +85,10 @@ class TransactionDossierTests(unittest.TestCase):
         self.assertTrue(is_relevant(disposal.item, disposal))
         self.assertEqual(disposal.event_type, "minority_equity")
         self.assertEqual(disposal.item.metadata["transaction_party_roles"], {"seller":["얼라인"], "target":["JB금융"]})
+        group, = run_daily_preflight([disposal]).clusters
+        self.assertEqual(history_event_id(group), "event:leg:reported-stake-sale|얼라인|jb금융|769억원")
+        self.assertEqual(material_event_facts(group), {"price:769억원"})
+        self.assertEqual(displayed_disposal_prices(group, disposal.item.title), {"price:769억원"})
 
     def test_convertible_shares_are_not_a_buyout_or_an_open_market_purchase(self):
         a = self.row("a","발행회사, 대상회사 CB 주식전환 확정…지분 14.1% 보유")

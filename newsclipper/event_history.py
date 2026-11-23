@@ -45,6 +45,7 @@ from newsclipper.company_extractor import (
 )
 from newsclipper.entity_identity import legacy_acronym_event_ids
 from newsclipper.transaction_evidence import (
+    current_disposal_parties,
     confirmed_contract_clauses,
     failure_is_transaction_outcome,
     has_only_conditional_failure,
@@ -1542,6 +1543,10 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     )
     for index, classified in enumerate(items):
         item = classified.item
+        if item.origin != "dart" and current_disposal_parties(item.title):
+            # The withdrawn merger demand is not the outcome of the disposal.
+            facts.update("price:" + canonical_korean_won_amount(a.eok) for a in iter_korean_won_amounts(item.title))
+            continue
         if item.origin != "dart" and (completion := completed_spac_milestones(item.title, item.raw_snippet)):
             facts.update(completion)
             if "status:completed" in completion:
