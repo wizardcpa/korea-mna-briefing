@@ -123,6 +123,13 @@ class TransactionDossierTests(unittest.TestCase):
         self.assertEqual({(l.actor,l.target):len(rows) for l,rows in groups},
                          {("나무회사","구름회사"):2,("팔로알토네트웍스","어플라이드컴퓨트"):2})
 
+    def test_tendering_shareholder_is_not_the_target_of_a_second_buyout(self):
+        a = self.row("a","MBK, 와콤 인수 추진", "싱가포르 자회사가 보유한 와콤 지분 전량을 공개매수에 응모한다.")
+        b = self.row("b","MBK파트너스, 와콤 인수 추진", "삼성전자가 보유한 와콤 지분 6.32% 전량을 공개매수에 응모한다.")
+        rest, groups = partition_transactions([a,b])
+        self.assertFalse(rest)
+        self.assertEqual([(l.kind,l.target,len(rows)) for l,rows in groups],[("acquisition","와콤",2)])
+
     def test_matching_reciprocal_filings_different_exchange_ratios_do_not_bridge(self):
         def doc(tag, issuer, target, ratio):
             return self.row(tag, issuer+" - 회사합병결정", origin="dart", metadata={

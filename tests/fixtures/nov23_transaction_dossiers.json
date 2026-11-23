@@ -18,7 +18,7 @@
       "separate_event_source_urls": ["202611211636001", "no=409589"],
       "card_count": 2
     },
-    {"name": "wacom_buyer_and_supplier_headlines", "same_event_source_urls": ["20117248", "202611211636001", "20117347"]},
+    {"name": "wacom_buyer_and_supplier_headlines", "same_event_source_urls": ["20117248", "202611211636001", "20117347", "2026112280045"]},
     {"name": "agilox_korean_and_english", "same_event_source_urls": ["no=409589", "20261121091049"]},
     {"name": "fitin_not_two_rounds", "match_source_urls": ["idxno=2385958", "idxno=33285"], "card_count": 1},
     {"name": "preserve_independent_domestic_deals", "match_source_urls": ["202611201051311120103094", "20117345"], "separate_event_source_urls": ["202611201051311120103094", "20117345"], "card_count": 2},

@@ -38,7 +38,7 @@ _ALIASES = {s.casefold(): key for key, values in SPELLINGS.items() for s in valu
 _TOKEN = r"[가-힣A-Za-z0-9&+]{2,32}"
 _ALT = "|".join(re.escape(s) for s in sorted(_ALIASES, key=len, reverse=True))
 _WORDS = re.compile(rf"(?<![a-zA-Z0-9가-힣])({_ALT})(?=$|[^a-zA-Z0-9가-힣]|(?:이|가|은|는|을|를|의|와|과|도|에|로)(?=\s|$))", re.I)
-_NOT_NAME = {"기업", "업체", "회사", "스타트업", "지원기업", "지원업체", "전문기업", "중소기업", "원대", "번째"}
+_NOT_NAME = {"기업", "업체", "회사", "자회사", "계열사", "모회사", "스타트업", "지원기업", "지원업체", "전문기업", "중소기업", "원대", "번째"}
 _UNSAFE = re.compile(r"사실무근|계획\s*없|인수.{0,6}부인|철회|무산|불발|재매각|재입찰|경쟁입찰|반대매매")
 _SEPARATE = re.compile(r"(?:재|별도|추가|[12]차|브리지|브릿지)\s*(?:매각|인수|취득|투자|조달)|공동\s*인수|인수\s*컨소시엄")
 
@@ -163,7 +163,10 @@ def _buyout(row):
     if src and buyer:
         seller, target = src.groups()
         target = target.removesuffix("의")
-        if len({seller, target, buyer[1]}) == 3 and target not in _NOT_NAME and target in title:
+        owner_clause = re.split(r"\.(?!\d)|[!?…|]", lead[src.end():], maxsplit=1)[0]
+        if re.search(r"공개매수에?\s*응모|인수회사에\s*재출자", owner_clause):
+            return None
+        if len({seller, target, buyer[1]}) == 3 and not _NOT_NAME.intersection((seller, target, buyer[1])) and target in title:
             return Leg("remaining-stake", buyer[1], target, seller)
     return None
 
