@@ -5161,6 +5161,20 @@ def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
         return _telegram_cluster_related_companies_with_entity_identity(cluster)
 
 
+_NON_PARTY_TERMS = frozenset({"간접", "직접", "cb", "eb", "bw", "전환사채", "교환사채", "보통주"})
+
+
+def _bound_conversion_parties(cluster: IssueCluster) -> list[str] | None:
+    if not cluster.key.startswith("event:leg:conversion|") or not all(
+        r.item.metadata.get("_transaction_leg") == cluster.key for r in cluster.items
+    ):
+        return None
+    # The dossier already binds the investor and issuer. A nearby instrument,
+    # unrelated investment or holding vehicle is not another counterparty.
+    return list(dict.fromkeys(name for r in cluster.items for role in ("investor", "target")
+                              for name in (r.item.metadata.get("transaction_party_roles") or {}).get(role, [])))
+
+
 def _telegram_cluster_related_companies_with_entity_identity(
     cluster: IssueCluster,
 ) -> list[str]:
@@ -5195,14 +5209,7 @@ def _telegram_cluster_related_companies_with_entity_identity(
         for token in TITLE_TOKEN_RE.findall(primary.item.title)
         if (alias := _company_alias_key(token))
     }
-    if cluster.key.startswith("event:leg:conversion|") and all(
-        r.item.metadata.get("_transaction_leg") == cluster.key for r in cluster.items
-    ):
-        # A conversion dossier already binds the issuer and investor. Background
-        # on other holdings and the instrument itself cannot supply more parties.
-        parties = dict.fromkeys(name for r in cluster.items
-                                for role in ("investor", "target")
-                                for name in (r.item.metadata.get("transaction_party_roles") or {}).get(role, []))
+    if (parties := _bound_conversion_parties(cluster)) is not None:
         return [name for name in parties if _company_alias_key(name) not in title_aliases | rejected_party_keys
                 and re.sub(r"[^가-힣a-z0-9]", "", name.lower()) not in normalized_primary_title]
     unit_parties = _cluster_bound_business_unit_parties(cluster)
@@ -5266,7 +5273,7 @@ def _telegram_cluster_related_companies_with_entity_identity(
         candidates.extend(str(candidate) for candidate in structured_parties)
         for candidate in candidates:
             company = clean_company_candidate(candidate)
-            if company.casefold() in {"간접", "직접", "cb", "eb", "bw", "전환사채", "교환사채", "보통주"}:
+            if company.casefold() in _NON_PARTY_TERMS:
                 continue
             if (
                 not company or not _looks_like_company_name(company)
@@ -6130,7 +6137,7 @@ def _cluster_to_dict_with_entity_identity(
         },
         "funding_amount_review": funding_amount_review(cluster),
         "summary": primary.summary,
-        "display_metadata": [label for label, _facts in supplements] + ([_public_market_label(cluster)] if _public_market_label(cluster) else []),
+        "display_metadata": [label for label, _facts in supplements] + ([market_label] if (market_label := _public_market_label(cluster)) else []),
         "display_section": _cluster_display_section(cluster),
         "public_section": _telegram_public_section(cluster),
         "target_market": primary.item.metadata.get("_publication_target_market"),
@@ -6198,6 +6205,8 @@ def _cluster_bound_business_unit_parties(cluster: IssueCluster) -> list[str]:
 def _cluster_transaction_parties_with_entity_identity(
     cluster: IssueCluster,
 ) -> list[str]:
+    if (bound := _bound_conversion_parties(cluster)) is not None:
+        return bound
     withdrawal_keys = {bidder_withdrawal_event_key(item) for item in cluster.items}
     if len(withdrawal_keys) == 1:
         match = re.fullmatch(r"bidder-withdrawal:([^|:]+)\|([^|:]+):acquisition", next(iter(withdrawal_keys)))
@@ -6236,6 +6245,7 @@ def _cluster_transaction_parties_with_entity_identity(
             normalized = re.sub(r"[^가-힣a-z0-9]", "", value.lower())
             if (
                 not value
+                or value.casefold() in _NON_PARTY_TERMS
                 or not alias
                 or alias in seen
                 or not _looks_like_company_name(value)

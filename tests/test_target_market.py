@@ -5,7 +5,7 @@ from newsclipper.issues import IssueCluster
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.renderers import (
     TELEGRAM_MA_DOMESTIC_SECTION, TELEGRAM_MA_GLOBAL_SECTION, TELEGRAM_MA_SECTION,
-    _telegram_cluster_related_companies, public_cluster_section,
+    _cluster_transaction_parties, _telegram_cluster_related_companies, public_cluster_section,
 )
 from newsclipper.target_market import prepare_target_markets, target_market_label
 
@@ -66,6 +66,7 @@ class TargetMarketTest(unittest.TestCase):
         result = assess(group)
         self.assertEqual(target_market_label(result), "대상 지역: 일본 · 한국 연계")
         self.assertEqual(_telegram_cluster_related_companies(group), [])
+        self.assertEqual(_cluster_transaction_parties(group), ["SK하이닉스", "키옥시아"])
         self.assertNotEqual(public_cluster_section(group), TELEGRAM_MA_GLOBAL_SECTION)
         # A real investor absent from the headline must survive even if its
         # name starts with the two letters used for a convertible bond.
