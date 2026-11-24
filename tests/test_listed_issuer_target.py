@@ -69,8 +69,9 @@ class ListedIssuerTargetTest(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    def review(self, title, fake=None, **kwargs):
+    def review(self, title, fake=None, snippet="", **kwargs):
         main = article(title, cutoff=self.cutoff)
+        main.item.raw_snippet = snippet
         cluster = IssueCluster("unchanged-id", main, [main])
         prepare_target_markets([cluster], self.cutoff.date())
         with patch("newsclipper.official_geography._read", side_effect=fake or FakeDart()):
@@ -133,6 +134,29 @@ class ListedIssuerTargetTest(unittest.TestCase):
         path.write_text(json.dumps({"schema_version": 1, "fetched_on": day.isoformat(),
                                     "names": {"한빛정밀": [["1", "100001"]]}}), encoding="utf-8")
         self.assertIsNone(official.load_listed_directory(path, day))
+
+    def test_listed_buyer_or_seller_links_a_deal_whose_target_is_abroad(self):
+        # A target placed in the US says nothing about the buyer: a listed
+        # Korean buyer or seller keeps the card out of the foreign-only cap.
+        for title, snippet in (
+            ("한빛정밀, 다이렉트미드스트림 인수", "한빛정밀은 다이렉트미드스트림 지분 100%를 4000만달러에 인수한다."),
+            ("한빛정밀, 미국 다이렉트미드스트림 인수", "한빛정밀은 미국 다이렉트미드스트림 지분 100%를 4000만달러에 인수한다."),
+            ("한빛정밀, 미국 다이렉트미드스트림 지분 매각", "한빛정밀은 미국 다이렉트미드스트림 지분 전량을 매각한다."),
+        ):
+            with self.subTest(title=title):
+                record, stats = self.review(title, snippet=snippet, allow_network=True)
+                self.assertTrue(record["korea_link"])
+                self.assertFalse(record["foreign_only"])
+                self.assertEqual(stats["listed_participants"], 1)
+                # The stored receipt reproduces the link offline.
+                with patch("urllib.request.OpenerDirector.open", side_effect=AssertionError("unexpected request")):
+                    offline, _ = self.review(title, snippet=snippet, archived_evidence=stats["retrieved_evidence"])
+                self.assertTrue(offline["korea_link"])
+        # A listed company described as a customer is not a participant.
+        record, stats = self.review("비바코, 미국 다이렉트미드스트림 인수", allow_network=True,
+                                    snippet="비바코는 다이렉트미드스트림을 인수한다. 한빛정밀은 다이렉트미드스트림의 고객사다.")
+        self.assertFalse(record["korea_link"])
+        self.assertNotIn("listed_participants", stats)
 
     def test_listed_row_binds_only_the_same_legal_name(self):
         record, stats = self.review("가온펀드, 한빛정밀 인수", allow_network=True)

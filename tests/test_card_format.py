@@ -107,6 +107,26 @@ class CardFormatTest(unittest.TestCase):
                          company_candidates_by_source={"title": ["SK하이닉스", "키옥시아"]})
         self.assertEqual(_card_amount_tag(IssueCluster("c", caption, [caption]), caption,
                                           ["1. <b>SK하이닉스, 일본 키옥시아 전환사채 주식 전환…14.1% 보유</b>"]), "")
+        # 11/23: the sentence names both parties, but the amount is Palo
+        # Alto's price for another company, reported in the preceding clause.
+        parties = {"title": ["크라우드스트라이크", "지스케일러"]}
+        headline = "크라우드스트라이크, 지스케일러 인수 추진"
+        for snippet in (
+            "팔로알토 네트웍스가 18일(현지시간) 오픈웨이트 AI 모델 학습 및 추론 스타트업 어플라이트 컴퓨트를 "
+            "45억달러에 인수하기로 한데 이어 이번에는 크라우드스트라이크가 지스케일러 인수를 위한 협상을 벌이고 있다.",
+            "팔로알토 네트웍스의 인수 금액은 45억달러로, 크라우드스트라이크가 지스케일러 인수를 추진한다.",
+        ):
+            with self.subTest(snippet=snippet):
+                item = manual(headline, snippet, company_candidates_by_source=parties)
+                self.assertEqual(_card_amount_tag(IssueCluster("o", item, [item]), item, [f"1. <b>{headline}</b>"]), "")
+        # The card's own clause keeps its own price.
+        own = manual(headline, "팔로알토가 어플라이트를 45억달러에 인수한 데 이어 크라우드스트라이크는 "
+                               "지스케일러를 300억달러에 인수한다.", company_candidates_by_source=parties)
+        self.assertEqual(_card_amount_tag(IssueCluster("o", own, [own]), own, [f"1. <b>{headline}</b>"]), "300억 달러")
+        # Another headline in the card must name one of its parties.
+        lead = manual(headline, "", company_candidates_by_source=parties)
+        unrelated = manual("팔로알토, 어플라이트 45억달러에 인수", url="https://pub.example/9")
+        self.assertEqual(_card_amount_tag(IssueCluster("o", lead, [lead, unrelated]), lead, [f"1. <b>{headline}</b>"]), "")
         withheld = manual("한빛·누리, 주식 인수 계약의 의결권 한도 19.99%→49.99%",
                           "누리는 4000만달러에 지분을 인수한다.",
                           voting_cap_subscription_evidence={"buyer": "누리", "target": "한빛"})

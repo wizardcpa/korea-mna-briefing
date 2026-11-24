@@ -353,8 +353,40 @@ def foreign_transaction_signal(cluster) -> bool:
     return any(_FOREIGN_CURRENCY.search(text) or _FOREIGN_PLACE.search(text) for text in _cluster_texts(cluster))
 
 
+# Exchange and regulator names place a story in the Korean market wherever they appear.
+_KOREAN_MARKET = re.compile(r"韓|코스피|코스닥|유가증권시장|금융위|금감원|금융감독원|공정위|공정거래위원회|국민연금|산업은행")
+_DEAL_CLAUSE = re.compile(r"인수|매각|매입|취득|양수|양도|합병|공개\s*매수|사들|팔[았아]|투자")
+# A Korean company described as a customer, supplier or rival is not a party.
+_RELATION = re.compile(r"고객사|고객으로|협력사|납품처|납품|공급처|공급사|거래처|파트너사|경쟁사")
+_PRICE_WORD = r"(?:인수|매각|거래|취득|양수|양도)\s*(?:가격?|금액|대금|규모|가액)(?:은|는|이|가|로|으로)?\s*(?:약|최대|총)?\s*"
+_DEAL_KRW = re.compile(
+    rf"{_PRICE_WORD}(?:{_KRW.pattern})|(?:{_KRW.pattern})\s*(?:규모(?:로|의)?|에|으로|어치)?\s*[^.,…]{{0,14}}?"
+    r"(?:인수|매각|매입|취득|양수|양도|공개\s*매수|투자|사들|팔)"
+)
+
+
+def _korean_transaction_signal(title: str, snippet: str) -> bool:
+    """Korean context of the deal itself, not of a company merely mentioned.
+
+    A headline counts in full. In a lead, a Korean company, place or won
+    amount counts only inside a clause that reports the deal and does not
+    describe a customer or supplier relationship: "삼성전자는 고객사" or
+    "국내 시장 진출도 검토" says nothing about who is buying.
+    """
+    if (_KRW.search(_KRW_CONVERSION.sub(" ", title)) or _KOREAN_CONTEXT.search(title)
+            or _korean_party_pattern().search(title) or _KOREAN_MARKET.search(snippet)):
+        return True
+    for clause in re.split(r"(?<=[다요])\.|[…⋯|]|\.{3}", snippet):
+        if not _DEAL_CLAUSE.search(clause) or _RELATION.search(clause):
+            continue
+        if (_DEAL_KRW.search(_KRW_CONVERSION.sub(" ", clause)) or _KOREAN_CONTEXT.search(clause)
+                or _korean_party_pattern().search(clause)):
+            return True
+    return False
+
+
 def foreign_only_transaction_text(cluster) -> bool:
-    """Foreign amounts or places, with no won amount and no Korean market context.
+    """Foreign amounts or places, with no won amount and no Korean context in the deal.
 
     A won conversion printed in parentheses after a foreign amount is part of
     that foreign amount, not a separate Korean figure.
@@ -362,8 +394,30 @@ def foreign_only_transaction_text(cluster) -> bool:
     texts = _cluster_texts(cluster)
     if not texts or not foreign_transaction_signal(cluster):
         return False
-    return not any(_KRW.search(_KRW_CONVERSION.sub(" ", text)) or _KOREAN_CONTEXT.search(text)
-                   or _korean_party_pattern().search(text) for text in texts)
+    return not any(_korean_transaction_signal(member.item.title, member.item.raw_snippet)
+                   for member in cluster.items if member.item.origin != "dart")
+
+
+def _listed_participant(pairs, lookup, archived, day, stats) -> bool:
+    """Whether a buyer or seller named by a card's own deal clause is a KRX-listed Korean company.
+
+    Only the actor of the article's own trade clause is looked up; a company
+    mentioned elsewhere (a customer, a competitor) is never a participant.
+    """
+    for trade, item in pairs:
+        if trade[0] not in {"buyer", "seller"} or not trade[1]:
+            continue
+        receipts = [row for row in archived[item.url] if row.get("participant") == trade[1]]
+        official = lookup.resolve_listed(item, trade[1])
+        if official:
+            receipts.append(dict(_claim(trade, item), participant=trade[1], record=official))
+        for receipt in receipts:
+            if _participant_receipt(receipt, trade, item, day):
+                if receipt not in stats["retrieved_evidence"]:
+                    stats["retrieved_evidence"].append(receipt)
+                stats["listed_participants"] = stats.get("listed_participants", 0) + 1
+                return True
+    return False
 
 
 def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datetime, allow_network=False,
@@ -434,21 +488,7 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
                 # Korean participant even while the target is unresolved or
                 # abroad, so the card cannot be treated as a foreign-only deal.
                 if not linked and not any(row["country"] == "KR" for row in observations):
-                    for trade, item in checked.values():
-                        if not trade[1]:
-                            continue
-                        receipts = [row for row in archived[item.url] if row.get("participant") == trade[1]]
-                        official = lookup.resolve_listed(item, trade[1])
-                        if official:
-                            receipts.append(dict(_claim(trade, item), participant=trade[1], record=official))
-                        for receipt in receipts:
-                            if _participant_receipt(receipt, trade, item, day):
-                                linked = True
-                                if receipt not in stats["retrieved_evidence"]:
-                                    stats["retrieved_evidence"].append(receipt)
-                        if linked:
-                            stats["listed_participants"] = stats.get("listed_participants", 0) + 1
-                            break
+                    linked = _listed_participant(checked.values(), lookup, archived, day, stats)
                 if not observations and lookup.live:
                     for key, (trade, item) in checked.items():
                         if item.origin == "dart":
@@ -484,6 +524,15 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
                                                      source_url=r["source_url"]) for group in records for r in group)
                 if not observations:
                     stats["unbound"] += 1
+        elif record["market"] == "overseas" and not (linked or record["korea_link"]):
+            # A target located abroad says nothing about the buyer. A KRX-listed
+            # buyer or seller of the same clause makes the card Korea-linked
+            # (e.g. "한빛정밀, 미국 다이렉트미드스트림 인수"), so it is not held
+            # to the threshold for purely foreign deals.
+            pairs = [(trade, member.item) for member in cluster.items
+                     if _dated_source(member.item, as_of) and (trade := _article_trade(member.item))]
+            if _listed_participant(pairs, lookup, archived, day, stats):
+                linked, overseas_parties = True, False
         unique = []
         for row in observations:
             if row not in unique:
