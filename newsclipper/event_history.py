@@ -970,7 +970,7 @@ def _delivered_ipo_roundup_facts(receipt_dir: Path, as_of: datetime) -> dict[str
                 if hashlib.sha256(text.encode("utf-8")).hexdigest() != message.get("sha256"):
                     continue
                 for line in text.splitlines():
-                    visible = html.unescape(re.sub(r"<[^>]*>", "", line)).strip()
+                    visible = _receipt_card_title(line)
                     numbered = re.match(r"^\d+\.\s+(.+)$", visible)
                     if not numbered:
                         continue
@@ -1040,7 +1040,7 @@ def _delivered_semantic_facts_by_url(
                     lines = card.splitlines()
                     if not lines:
                         continue
-                    title = html.unescape(re.sub(r"<[^>]*>", "", lines[0])).strip()
+                    title = _receipt_card_title(lines[0])
                     if not re.match(r"^\d+\.\s", title):
                         continue
                     primary_link = re.search(r'<a\s+href="([^"]+)"[^>]*>(.*?)</a>', lines[0])
@@ -1084,6 +1084,19 @@ def _delivered_semantic_facts_by_url(
         except (OSError, ValueError, TypeError, AttributeError, EventLedgerError):
             continue
     return result
+
+
+def _receipt_card_title(line: str) -> str:
+    """Visible card headline from a sent line.
+
+    Cards may append a display-only note after the bold headline (an amount
+    tag such as " · 약 850억 원 거론"). Only the numbered bold headline is the
+    title; older cards that linked the headline keep the whole line.
+    """
+    number = re.match(r"^\s*(\d+\.\s+)<b>(.*?)</b>", line)
+    if number:
+        return html.unescape(number.group(1) + re.sub(r"<[^>]*>", "", number.group(2))).strip()
+    return html.unescape(re.sub(r"<[^>]*>", "", line)).strip()
 
 
 def _receipt_conditional_failure_exclusions(

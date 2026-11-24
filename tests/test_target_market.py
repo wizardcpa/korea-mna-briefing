@@ -4,7 +4,7 @@ import unittest
 from newsclipper.issues import IssueCluster
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.renderers import (
-    TELEGRAM_MA_DOMESTIC_SECTION, TELEGRAM_MA_GLOBAL_SECTION, TELEGRAM_MA_SECTION,
+    TELEGRAM_MA_CROSS_BORDER_SECTION, TELEGRAM_MA_DOMESTIC_SECTION, TELEGRAM_MA_GLOBAL_SECTION, TELEGRAM_MA_SECTION,
     _cluster_transaction_parties, _telegram_cluster_related_companies, public_cluster_section,
 )
 from newsclipper.target_market import prepare_target_markets, target_market_label
@@ -27,8 +27,12 @@ def assess(group, when=AS_OF):
 
 
 class TargetMarketTest(unittest.TestCase):
-    def test_buyer_country_never_decides_section(self):
-        for buyer, target, section in [("KR", "JP", TELEGRAM_MA_GLOBAL_SECTION),
+    def test_target_decides_market_and_korean_participant_marks_overseas_deal(self):
+        # The acquired business decides domestic vs overseas. A Korean buyer of
+        # an overseas target is shown in the Korea-linked section right after
+        # domestic deals; it never makes a foreign target "domestic".
+        for buyer, target, section in [("KR", "JP", TELEGRAM_MA_CROSS_BORDER_SECTION),
+                                       ("US", "JP", TELEGRAM_MA_GLOBAL_SECTION),
                                        ("US", "KR", TELEGRAM_MA_DOMESTIC_SECTION),
                                        ("KR", "", TELEGRAM_MA_SECTION)]:
             with self.subTest(buyer=buyer, target=target):
@@ -41,7 +45,7 @@ class TargetMarketTest(unittest.TestCase):
         result = assess(group)
         self.assertEqual(result["country"], "US")
         self.assertEqual(result["evidence"][0]["basis"], "located_asset")
-        self.assertEqual(public_cluster_section(group), TELEGRAM_MA_GLOBAL_SECTION)
+        self.assertEqual(public_cluster_section(group), TELEGRAM_MA_CROSS_BORDER_SECTION)
 
     def test_named_target_not_parent_customer_or_second_clause(self):
         for title in ("지스케일러, 새회사 인수", "투자회사, 지스케일러 일본 자회사 매입",
@@ -77,7 +81,11 @@ class TargetMarketTest(unittest.TestCase):
         group = cluster("국내투자자, 해외 스타트업 블루솔 인수")
         result = assess(group)
         self.assertEqual(target_market_label(result), "대상 지역: 해외 (국가 확인 중)")
-        self.assertEqual(public_cluster_section(group), TELEGRAM_MA_GLOBAL_SECTION)
+        # "국내투자자" is a Korean participant in an overseas-target deal.
+        self.assertEqual(public_cluster_section(group), TELEGRAM_MA_CROSS_BORDER_SECTION)
+        foreign = cluster("투자회사, 해외 스타트업 블루솔 인수")
+        assess(foreign)
+        self.assertEqual(public_cluster_section(foreign), TELEGRAM_MA_GLOBAL_SECTION)
         group.representative.item.metadata["target_country"] = "KR"
         self.assertEqual(assess(group)["market"], "unknown")
         group = cluster("인수자, 카디프생명 '작지만 필요' 인수전 촉각")

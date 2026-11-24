@@ -86,7 +86,9 @@ class InquiryHistoryTest(unittest.TestCase):
         self.assertIn("inquiry-analysis", ids[0])
         rendered = "\n".join(_telegram_cluster_lines(cluster_items([commentary])[0], 1, True))
         self.assertIn(DONGA, rendered)
-        self.assertIn("인수 타진 보도", rendered)
+        # The earlier report is named by its briefing date and headline.
+        self.assertIn("11/23 브리핑: ", rendered)
+        self.assertIn("하이닉스 1조달러에 인수 검토", rendered)
         self.assertNotIn("거래 확정", rendered)
 
     def test_legacy_misclassified_analysis_receipt_suppresses_same_angle_at_new_url(self):
