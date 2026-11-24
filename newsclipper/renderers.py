@@ -14,6 +14,7 @@ from newsclipper.target_market import (
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -184,8 +185,8 @@ SECTION_ORDER = [
 TELEGRAM_SECTION_ORDER = [
     TELEGRAM_MA_DOMESTIC_SECTION,
     TELEGRAM_MA_CROSS_BORDER_SECTION,
-    TELEGRAM_MA_SECTION,
     TELEGRAM_MA_GLOBAL_SECTION,
+    TELEGRAM_MA_SECTION,
     REORGANIZATION_SECTION,
     MARKET_INSIGHT_SECTION,
     MINORITY_EQUITY_SECTION,
@@ -1635,10 +1636,14 @@ def _telegram_cluster_lines(
     )
     if not suppress_amount and (stake_line := _reported_sale_stake_line(cluster)):
         lines.insert(-1, stake_line)
-    if label := _public_market_label(cluster):
+    if label := _compact_market_label(cluster):
         lines.insert(-1, "- " + _tg(label))
     if prior := primary.item.metadata.get("_prior_inquiry_report"):
         lines.insert(-1, "- 이전 보도 | " + _telegram_link(prior["url"], "인수 타진 보도"))
+    if (amount_tag := _card_amount_tag(cluster, primary, lines)) and lines and lines[0].endswith("</b>"):
+        # Display only: the tag never becomes a delivered price fact, so a
+        # later outlet's slightly different figure cannot cause a resend.
+        lines[0] += " · " + _tg(amount_tag)
     if len(cluster.items) <= 1:
         return lines
 
@@ -1666,7 +1671,7 @@ def _telegram_cluster_lines(
         for item in filing_extras
         if material_extra is None or not _same_cluster_item(item, material_extra)
     ]
-    news_limit, filing_limit = _telegram_related_link_limits(
+    _news_limit, filing_limit = _telegram_related_link_limits(
         linkable_news_extras,
         linkable_filing_extras,
     )
@@ -1699,17 +1704,19 @@ def _telegram_cluster_lines(
             update_line += " | " + _tg(" · ".join(fact_labels))
         lines.append(update_line)
     if linkable_news_extras:
+        # Coverage sits on the source line: the count shows how widely the
+        # deal was reported and one alternative source stays one tap away.
         selected_news_extras = _select_related_news_links(
-            primary, linkable_news_extras, news_limit,
+            primary, linkable_news_extras, _news_limit,
         )
-        news_links = [
-            _telegram_link(extra.item.url, "추가 보도")
-            for extra in selected_news_extras
-        ]
-        coverage_line = _tg(f"- 유사 보도 {len(linkable_news_extras)}건")
-        if news_links:
-            coverage_line += " | " + " · ".join(news_links)
-        lines.append(coverage_line)
+        coverage = _tg(f"유사 보도 {len(linkable_news_extras)}건")
+        if selected_news_extras:
+            coverage += " | " + " · ".join(_telegram_link(extra.item.url, "추가 보도") for extra in selected_news_extras)
+        source_line = next((index for index, line in enumerate(lines) if "원문 열기 ↗</a>" in line), None)
+        if source_line is not None:
+            lines[source_line] += " · " + coverage
+        else:
+            lines.append("- " + coverage)
     if linkable_filing_extras:
         filing_links = [
             _telegram_link(extra.item.url, f"공시: {_telegram_filing_label(extra)}")
@@ -3765,6 +3772,11 @@ def _telegram_public_section(cluster: IssueCluster) -> str:
     if section not in TELEGRAM_MA_SECTIONS or market is None:
         return section
     located = {"domestic": TELEGRAM_MA_DOMESTIC_SECTION, "overseas": TELEGRAM_MA_GLOBAL_SECTION}.get(market["market"])
+    if located == TELEGRAM_MA_GLOBAL_SECTION and (
+            market.get("korea_link") is True or _structured_korean_transaction_party_present(cluster)):
+        # A Korean company's acquisition or sale abroad is shown right after
+        # domestic deals; the acquired business's country stays on the card.
+        return TELEGRAM_MA_CROSS_BORDER_SECTION
     if located:
         return located
     # An unlocated target only overrides the quality-reviewed domestic
@@ -3783,6 +3795,152 @@ def _public_market_label(cluster: IssueCluster) -> str:
     if not record or effective_event_type(_cluster_editorial_item(cluster)) not in {EVENT_MNA, EVENT_MINORITY_EQUITY}:
         return ""
     return target_market_label(record)
+
+
+def _compact_market_label(cluster: IssueCluster) -> str:
+    """Target-country label without repeating what the section already says."""
+    label = _public_market_label(cluster)
+    if not label:
+        return ""
+    section = _telegram_public_section(cluster)
+    if section == TELEGRAM_MA_DOMESTIC_SECTION and label == "대상 지역: 한국":
+        return ""
+    if section == TELEGRAM_MA_CROSS_BORDER_SECTION:
+        return label.removesuffix(" · 한국 연계")
+    return label
+
+
+_CARD_AMOUNT_SECTIONS = {
+    TELEGRAM_MA_DOMESTIC_SECTION, TELEGRAM_MA_CROSS_BORDER_SECTION, TELEGRAM_MA_GLOBAL_SECTION,
+    TELEGRAM_MA_SECTION, MINORITY_EQUITY_SECTION, REORGANIZATION_SECTION,
+}
+_CARD_AMOUNT = re.compile(
+    r"(?P<qualifier>(?:약|최대|총)\s*)?"
+    r"(?P<value>\d[\d,]*(?:\.\d+)?\s*조(?:\s*\d[\d,]*\s*억)?|\d[\d,]*(?:\.\d+)?\s*억(?:\s*\d[\d,]*\s*만)?|"
+    r"\d[\d,]*\s*만(?=\s*(?:달러|弗|유로|엔|파운드|위안)))"
+    r"\s*(?P<unit>원|달러|弗|유로|엔|파운드|위안)?"
+)
+_CARD_PRICE_CUE = (
+    r"(?:인수가(?:격)?|인수\s*(?:금액|대금)|매각가(?:격)?|매각\s*(?:금액|대금)|"
+    r"거래\s*(?:금액|규모|가격|대금|가치)|취득\s*(?:금액|가액)|취득가|양수\s*(?:금액|가액)|양도\s*(?:금액|가액)|"
+    r"공개매수\s*(?:금액|규모|대금))"
+)
+_CARD_DEAL_VERB = r"(?:인수|매각|매입|취득|양수|양도|공개매수|사들|팔)"
+_CARD_NOT_PRICE = re.compile(
+    r"기업\s*가치|밸류|시가\s*총액|시총|매출|영업\s*이익|순이익|차익|설비\s*투자|연구\s*개발|투자금|"
+    r"기술\s*(?:이전|수출)|자산\s*규모|부채|적자|흑자|몸값"
+)
+_CARD_HEDGE = re.compile(r"거론|알려졌|알려진|추정|전망|예상|관측|수준|안팎|가량|내외|추산")
+# Background to the current story: an earlier deal, a prior price.
+_CARD_PAST = re.compile(r"지난해|작년|당시|과거|20\d\d년|지난달|지난\s*\d+\s*월|앞서|이미|바\s*있")
+# A seller's ask or a bidder's offer is not the agreed price.
+_CARD_ASK = re.compile(r"^\s*(?:원|달러|유로|엔|파운드|위안)?\s*(?:이상|이하|미만|넘는|넘게|안팎의\s*희망|대의\s*희망)|요구|희망|제시|원하|눈높이")
+_CARD_UNDISCLOSED = re.compile(
+    r"(?:인수|거래|매각)\s*(?:금액|가격|대금|조건)[은는이가]?\s*(?:공개되지\s*않|비공개|밝히지\s*않|알려지지\s*않)"
+)
+
+
+def _card_amount_candidates(text: str, *, headline: bool) -> list[tuple[float, str, str, bool, str, str, bool, str]]:
+    """Amounts bound to a deal price in one headline or one lead sentence.
+
+    Each row is (value in 억, unit, qualifier, hedged, source, display,
+    cued, sentence). ``cued`` means a price word names the amount directly.
+    """
+    found = []
+    for sentence in [text] if headline else re.split(r"(?<=[다요])\.\s*|[…⋯|]", text):
+        if not headline and _CARD_PAST.search(sentence):
+            continue
+        for match in _CARD_AMOUNT.finditer(sentence):
+            unit = match["unit"] or "원"
+            unit = {"弗": "달러"}.get(unit, unit)
+            before, after = sentence[max(0, match.start() - 16):match.start()], sentence[match.end():match.end() + 14]
+            if _CARD_NOT_PRICE.search(before[-12:] + " " + after[:8]) or _CARD_PAST.search(sentence[:match.start()][-30:]):
+                continue
+            if _CARD_ASK.search(after[:12]):
+                continue
+            cue = re.search(_CARD_PRICE_CUE + r"(?:은|는|이|가|로|으로)?\s*$", before)
+            bound = re.match(r"\s*(?:규모(?:로|의)?|에|으로|어치)?\s*[^.,…]{0,14}?" + _CARD_DEAL_VERB,
+                             sentence[match.end():])
+            if not cue and not bound:
+                continue
+            value = match["value"].replace(",", "").replace(" ", "")
+            won = next(iter(iter_korean_won_amounts(value + "원", include_small_amounts=True)), None)
+            if won is None:
+                continue
+            qualifier = (match["qualifier"] or "").strip()
+            if not qualifier and (lead_in := re.search(r"(최대|약|총)\s*" + _CARD_PRICE_CUE + r"\S{0,2}\s*$", before)):
+                qualifier = lead_in.group(1)
+            hedged = bool(_CARD_HEDGE.search(sentence[match.start():match.end() + 40] if not headline else ""))
+            display = format_korean_won_amount(won.eok) if unit == "원" else re.sub(r"\s+", "", match["value"]) + " " + unit
+            found.append((float(won.eok), unit, qualifier, hedged, "headline" if headline else "lead", display,
+                          bool(cue), sentence))
+    return found
+
+
+def _card_amount_tag(cluster: IssueCluster, primary: ClassifiedItem, lines: list[str]) -> str:
+    """A deal amount for a card whose headline names only the parties.
+
+    Source: another headline in the same card, or a lead sentence that ties
+    the amount to the deal price. Figures that disagree by more than 10%%,
+    valuations, revenues and past-year amounts are never shown. A reported
+    estimate keeps its hedge ("거론"); an explicit non-disclosure is stated.
+    """
+    if _telegram_public_section(cluster) not in _CARD_AMOUNT_SECTIONS:
+        return ""
+    if effective_story_role(_cluster_editorial_item(cluster)) == "analysis":
+        return ""
+    if funding_amount_review(cluster).get("suppress_amount"):
+        return ""
+    # Cards that deliberately withhold a figure stay that way: a voting-cap
+    # change, an exploratory approach's budget, or an amount held for review.
+    if any(member.item.metadata.get("voting_cap_subscription_evidence")
+           or member.item.metadata.get("_publication_amount") == "omit"
+           or (member.item.origin != "dart" and acquisition_inquiry_evidence(member.item.title, member.item.raw_snippet))
+           for member in cluster.items):
+        return ""
+    title = re.sub(r"<[^>]*>", "", lines[0]) if lines else primary.item.title
+    supplement = lines[1] if len(lines) > 1 and lines[1].startswith("- ") else ""
+    if _CARD_AMOUNT.search(title) or re.search(r"\d\s*(?:만|천)?\s*(?:원|달러|유로|엔|파운드)", title) or _CARD_AMOUNT.search(supplement):
+        return ""
+    # A lead sentence without a price word must name a company that the
+    # card's own headline names; otherwise it may describe another deal.
+    title_key = re.sub(r"[^가-힣a-z0-9]", "", title.lower())
+    names = {re.sub(r"[^가-힣a-z0-9]", "", str(name).lower())
+             for member in cluster.items
+             for name in [*member.item.metadata.get("company_candidates_by_source", {}).get("title", []),
+                          *[value for values in (member.item.metadata.get("transaction_party_roles") or {}).values()
+                            if isinstance(values, list) for value in values]]
+             if isinstance(name, str)}
+    title_names = {name for name in names if len(name) >= 2 and name in title_key}
+    candidates = []
+    undisclosed = False
+    for member in cluster.items:
+        if member.item.origin == "dart":
+            continue
+        if not _same_cluster_item(member, primary) and not is_truncated_title(member.item.title):
+            candidates.extend(_card_amount_candidates(member.item.title, headline=True))
+        for row in _card_amount_candidates(member.item.raw_snippet, headline=False):
+            sentence_key = re.sub(r"[^가-힣a-z0-9]", "", row[7].lower())
+            # Without a price word, the sentence must name both of the
+            # headline's parties (or its only one); a photo caption about
+            # another deal involving one of them does not qualify.
+            named = sum(name in sentence_key for name in title_names)
+            if row[6] or (title_names and named >= min(2, len(title_names))):
+                candidates.append(row)
+        undisclosed |= bool(_CARD_UNDISCLOSED.search(member.item.raw_snippet))
+    if not candidates:
+        return "금액 비공개" if undisclosed else ""
+    units = {unit for _value, unit, *_ in candidates}
+    values = [value for value, *_ in candidates]
+    if len(units) != 1 or max(values) > min(values) * 1.1:
+        return ""
+    # Prefer the most precise figure; keep "최대" when any source caps it.
+    chosen = max(candidates, key=lambda row: (len(f"{row[0]:g}".replace(".", "").strip("0")), row[4] == "headline"))
+    text = chosen[5]
+    qualifiers = {row[2] for row in candidates}
+    hedged = all(row[3] for row in candidates if row[4] == "lead") and not any(row[4] == "headline" for row in candidates)
+    prefix = "최대 " if "최대" in qualifiers else "약 " if ("약" in qualifiers or hedged or len(set(values)) > 1) else ""
+    return prefix + text + (" 거론" if hedged else "")
 
 
 def public_cluster_geography(cluster: IssueCluster) -> str:

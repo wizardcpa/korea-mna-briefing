@@ -24,7 +24,7 @@ def rendered_telegram_card_count(source_text: str) -> int | None:
     None so callers can retain the historical event-count fallback explicitly.
     """
     count = len(re.findall(
-        r"(?m)^\s*\d+\.\s+(?:<b>[^\r\n]+</b>|<a\s+[^>]+>[^\r\n]+</a>)\s*$",
+        r"(?m)^\s*\d+\.\s+(?:<b>[^\r\n]+</b>(?:\s*·[^\r\n<]*)?|<a\s+[^>]+>[^\r\n]+</a>)\s*$",
         source_text,
     ))
     if count:

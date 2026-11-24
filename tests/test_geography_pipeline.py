@@ -53,7 +53,9 @@ class GeographyPipelineTest(unittest.TestCase):
             self.assertEqual({(c["public_section"], c["target_market"]["country"]) for c in cards},
                              {("국내 M&A", "KR")})
             self.assertIn("[국내 M&amp;A]", text)
-            self.assertEqual(text.count("대상 지역: 한국"), 2)
+            # The domestic section already states the target market; the
+            # card keeps the evidence in JSON without repeating it in text.
+            self.assertEqual(text.count("대상 지역: 한국"), 0)
             self.assertNotIn("[한국 연계 M&amp;A]", text)
             self.assertNotIn("지역 미확정", text)
             original = json.loads(outputs["collection_input"].read_text(encoding="utf-8"))["items"]
