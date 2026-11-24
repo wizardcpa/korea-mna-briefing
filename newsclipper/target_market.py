@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from functools import lru_cache
 from datetime import date, datetime, timedelta
 from pathlib import Path
 import re
@@ -304,15 +305,19 @@ def _participant_receipt(receipt, trade, item, day):
 # Text signals about where a transaction happens. They never establish a
 # country for display; they only gate presentation fallbacks and the stricter
 # overseas-deal policy for cards whose acquired business is still unlocated.
-_FOREIGN_CURRENCY = re.compile(
-    r"\d[\d,.]*\s*(?:조|억|천만|백만|천|만)?\s*(?:(?:미국|호주|캐나다|싱가포르|홍콩|대만|뉴질랜드)\s*)?"
-    r"(?:달러|弗|유로|엔(?!터)|파운드|위안|루피|스위스\s*프랑|크로나|크로네|링깃|바트|페소|헤알|리라)"
-)
+_FOREIGN_UNIT = (r"(?:(?:미국|호주|캐나다|싱가포르|홍콩|대만|뉴질랜드)\s*)?"
+                 r"(?:달러|弗|유로|엔(?!터)|파운드|위안|루피|스위스\s*프랑|크로나|크로네|링깃|바트|페소|헤알|리라)")
+_FOREIGN_CURRENCY = re.compile(r"\d[\d,.]*\s*(?:조|억|천만|백만|천|만)?\s*" + _FOREIGN_UNIT)
 _KRW_CONVERSION = re.compile(
     r"[(（]\s*(?:한화|원화)?\s*(?:약\s*)?\d[\d,.]*\s*(?:조|억|천만|만|천)?\s*"
     r"(?:\d[\d,.]*\s*(?:억|만|천)\s*)?원\s*(?:대|가량|규모|안팎)?\s*[)）]"
 )
-_KRW = re.compile(r"\d[\d,.]*\s*(?:조|억|천만|만|천)?\s*(?:\d[\d,.]*\s*(?:억|만|천)\s*)?원")
+# Korean headlines often drop 원 ("7400억에 인수"). A 조/억 figure is a won
+# amount unless a foreign currency unit follows it.
+_KRW = re.compile(
+    r"\d[\d,.]*\s*(?:조|억|천만|만|천)?\s*(?:\d[\d,.]*\s*(?:억|만|천)\s*)?원|"
+    r"\d[\d,.]*\s*(?:조|억)(?![\d,.\s조억천백만]*" + _FOREIGN_UNIT + r")"
+)
 _FOREIGN_PLACE = re.compile(
     "|".join(pattern for code, pattern in _PLACES.items() if code not in {"KR", "IN"})
     + r"|인도네시아|(?<![가-힣])(?:美|英|獨|佛|豪)(?![가-힣])|현지\s*시간"
@@ -321,6 +326,22 @@ _KOREAN_CONTEXT = re.compile(
     _PLACES["KR"] + r"|국내|韓|코스피|코스닥|유가증권시장|금융위|금감원|금융감독원|공정위|공정거래위원회|"
     r"국민연금|산업은행|K-|케이-"
 )
+
+
+@lru_cache(maxsize=1)
+def _korean_party_pattern():
+    # The curated Korean party vocabulary plus verified Korean registry names.
+    # Latin terms need word boundaries so "sk" never matches "risk".
+    from newsclipper.taxonomy import KOREAN_PARTY_TERMS
+
+    names = {str(term).strip().casefold() for term in KOREAN_PARTY_TERMS if str(term).strip()}
+    for path in (None, PROFILES):
+        for row in _load_registry(path) if path else _load_registry():
+            if row.get("country") == "KR":
+                names.update(str(name).casefold() for name in _profile_names(row) if len(str(name)) >= 2)
+    parts = [rf"(?<![a-z0-9]){re.escape(name)}(?![a-z0-9])" if re.fullmatch(r"[a-z0-9&. ]+", name) else re.escape(name)
+             for name in sorted(names, key=len, reverse=True)]
+    return re.compile("|".join(parts), re.IGNORECASE)
 
 
 def _cluster_texts(cluster):
@@ -341,7 +362,8 @@ def foreign_only_transaction_text(cluster) -> bool:
     texts = _cluster_texts(cluster)
     if not texts or not foreign_transaction_signal(cluster):
         return False
-    return not any(_KRW.search(_KRW_CONVERSION.sub(" ", text)) or _KOREAN_CONTEXT.search(text) for text in texts)
+    return not any(_KRW.search(_KRW_CONVERSION.sub(" ", text)) or _KOREAN_CONTEXT.search(text)
+                   or _korean_party_pattern().search(text) for text in texts)
 
 
 def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datetime, allow_network=False,
