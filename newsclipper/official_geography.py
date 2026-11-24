@@ -6,6 +6,7 @@ import http.client
 import json
 import os
 import re
+import tempfile
 import time
 import unicodedata
 import urllib.parse
@@ -13,6 +14,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 
 from newsclipper.country_codes import ISO_ALPHA2
 from newsclipper.models import NewsItem
@@ -32,6 +34,13 @@ KR_ADDRESS = re.compile(
     r"(?:충청|전라|경상)[남북]도|(?:충|전|경)[남북])\s"
 )
 KST = timezone(timedelta(hours=9))
+# A listed issuer's exact legal name, unique among KRX-listed companies in the
+# DART company directory, binds a headline party to that issuer. The registry
+# overview must still report a Korean head-office address.
+LISTED_BASIS = "dart_listed_exact_name"
+LISTED_DIRECTORY_TTL_DAYS = 7
+LISTED_DIRECTORY_MIN_ENTRIES = 500
+STOCK_CODE = re.compile(r"[0-9A-Z]{6}")
 
 
 def _normalized(name: str) -> str:
@@ -86,6 +95,8 @@ def valid_official_row(row: dict, day: date) -> bool:
             or row.get("evidence_text") != f"{legal} | {identifier} | {address} | {country}"):
         return False
     if registered == "dart":
+        if row.get("match_basis") == LISTED_BASIS and not STOCK_CODE.fullmatch(str(row.get("stock_code") or "")):
+            return False
         return bool(re.fullmatch(r"\d{8}", identifier) and country == "KR" and KR_ADDRESS.match(address))
     return bool(registered == "gleif" and re.fullmatch(r"[A-Z0-9]{18}\d{2}", identifier)
                 and row.get("registry_status") == "ISSUED" and row.get("entity_status") == "ACTIVE"
@@ -118,6 +129,10 @@ def _matches(item: NewsItem, name: str, row: dict) -> bool:
     if identifier and (row["registry"], row["registry_id"]) != (registry, identifier):
         return False
     if row["registry"] == "dart":
+        if not identifier and not (query and re.search(KR_FORM, query)) and row.get("match_basis") == LISTED_BASIS:
+            # Produced only for a name unique among listed issuers; the bound
+            # party must still be that exact legal name.
+            return _dart_name(name) == _dart_name(row["canonical_name"])
         return bool((identifier or (query and re.search(KR_FORM, query))) and _dart_name(query or name) == _dart_name(row["canonical_name"]))
     return _normalized(query) == _normalized(row["canonical_name"]) if query else bool(identifier)
 
@@ -195,6 +210,71 @@ def _dart_directory(payload: bytes) -> dict[str, set[str]]:
     return result
 
 
+def _dart_listed_directory(payload: bytes) -> dict[str, list[list[str]]]:
+    """KRX-listed issuers in the DART company directory, keyed by normalized legal name."""
+    with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+        member = archive.getinfo("CORPCODE.xml")
+        if member.file_size > 80_000_000:
+            raise ValueError("Oversized DART directory")
+        result: dict[str, list[list[str]]] = {}
+        with archive.open(member) as source:
+            for _, row in ET.iterparse(source, events=("end",)):
+                if row.tag == "list":
+                    code = (row.findtext("corp_code") or "").strip()
+                    stock = (row.findtext("stock_code") or "").strip()
+                    name = _dart_name(row.findtext("corp_name") or "")
+                    if name and re.fullmatch(r"\d{8}", code) and STOCK_CODE.fullmatch(stock):
+                        if [code, stock] not in result.setdefault(name, []):
+                            result[name].append([code, stock])
+                    row.clear()
+    return result
+
+
+def _valid_listed_directory(names) -> bool:
+    return isinstance(names, dict) and all(
+        isinstance(name, str) and isinstance(rows, list) and rows and all(
+            isinstance(row, list) and len(row) == 2 and re.fullmatch(r"\d{8}", str(row[0]))
+            and STOCK_CODE.fullmatch(str(row[1])) for row in rows)
+        for name, rows in names.items()
+    )
+
+
+def load_listed_directory(path: str | Path | None, day: date) -> dict | None:
+    """Return a fresh cached directory, or None when it is absent, stale or malformed."""
+    if path is None:
+        return None
+    try:
+        stored = json.loads(Path(path).read_text(encoding="utf-8"))
+        fetched = date.fromisoformat(stored["fetched_on"])
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        return None
+    names = stored.get("names") if isinstance(stored, dict) else None
+    if (stored.get("schema_version") != 1 or not 0 <= (day - fetched).days <= LISTED_DIRECTORY_TTL_DAYS
+            or not _valid_listed_directory(names)):
+        return None
+    return names
+
+
+def save_listed_directory(path: str | Path, names: dict, day: date) -> bool:
+    target = Path(path)
+    temporary = None
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=target.parent, delete=False) as handle:
+            temporary = Path(handle.name)
+            json.dump(dict(schema_version=1, fetched_on=day.isoformat(), names=names), handle, ensure_ascii=False)
+        temporary.replace(target)
+        return True
+    except OSError:
+        return False
+    finally:
+        if temporary is not None:
+            try:
+                temporary.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+
 def _dart_country(query: str, code: str, overview: dict, day: date) -> dict | None:
     if overview.get("status") != "000" or overview.get("corp_code") != code:
         return None
@@ -208,18 +288,23 @@ def _dart_country(query: str, code: str, overview: dict, day: date) -> dict | No
 class OfficialCountryLookup:
     """One bounded lookup pass. Cache entries can be reused across unrelated article URLs."""
 
-    def __init__(self, cache: dict, day: date, allow_network: bool, deadline: float, timeout: float):
+    def __init__(self, cache: dict, day: date, allow_network: bool, deadline: float, timeout: float, *,
+                 max_requests: int = 6, listed_directory_path: str | Path | None = None):
         self.cache, self.day, self.deadline = cache, day, deadline
         self.live = allow_network and day == datetime.now(KST).date()
         self.timeout = timeout
+        self.max_requests = max_requests
         self.dart_key = os.environ.get("DART_API_KEY")
         self.directory = None
+        self.listed = None
+        self.listed_directory_path = listed_directory_path
+        self.directory_payload = None
         self.attempted = set()
         self.changed = False
         self.stats = dict(requests=0, errors=0, cache_hits=0, unresolved=0, budget_skipped=0)
 
     def _fetch(self, url: str, limit: int = 262144) -> bytes:
-        if self.stats["requests"] >= 6 or time.monotonic() >= self.deadline:
+        if self.stats["requests"] >= self.max_requests or time.monotonic() >= self.deadline:
             self.stats["budget_skipped"] += 1
             raise TimeoutError
         self.stats["requests"] += 1
@@ -239,7 +324,7 @@ class OfficialCountryLookup:
         if not self.live or key in self.attempted:
             return None
         self.attempted.add(key)
-        if self.stats["requests"] >= 6 or time.monotonic() >= self.deadline:
+        if self.stats["requests"] >= self.max_requests or time.monotonic() >= self.deadline:
             self.stats["budget_skipped"] += 1
             return None
         try:
@@ -248,8 +333,7 @@ class OfficialCountryLookup:
                 if not code:
                     if self.directory is None:
                         self.directory = {}
-                        archive = self._fetch(DART + "corpCode.xml?" + urllib.parse.urlencode({"crtfc_key": self.dart_key}), 15_000_000)
-                        self.directory = _dart_directory(archive)
+                        self.directory = _dart_directory(self._directory_archive())
                     codes = self.directory.get(_dart_name(query), set())
                     if len(codes) != 1:
                         self.stats["unresolved"] += 1
@@ -276,4 +360,71 @@ class OfficialCountryLookup:
             self.changed = True
         else:
             self.stats["unresolved"] += 1
+        return result
+
+    def _directory_archive(self) -> bytes:
+        if self.directory_payload is None:
+            self.directory_payload = b""
+            self.directory_payload = self._fetch(
+                DART + "corpCode.xml?" + urllib.parse.urlencode({"crtfc_key": self.dart_key}), 15_000_000)
+        if not self.directory_payload:
+            raise ValueError("DART directory unavailable")
+        return self.directory_payload
+
+    def _listed_directory(self) -> dict:
+        if self.listed is None:
+            self.listed = {}
+            stored = load_listed_directory(self.listed_directory_path, self.day)
+            if stored is not None:
+                self.listed = stored
+                self.stats["listed_directory"] = "cache"
+            else:
+                self.listed = _dart_listed_directory(self._directory_archive())
+                self.stats["listed_directory"] = "fetched"
+                # A truncated or error directory must not suppress the next
+                # day's refresh, but can still be used for this run.
+                if self.listed_directory_path and len(self.listed) >= LISTED_DIRECTORY_MIN_ENTRIES:
+                    if not save_listed_directory(self.listed_directory_path, self.listed, self.day):
+                        self.stats["listed_directory_write_failed"] = True
+        return self.listed
+
+    def resolve_listed(self, item: NewsItem, name: str) -> dict | None:
+        """Bind an exact KRX-listed legal name, then confirm a Korean head office in DART."""
+        normalized = _dart_name(name)
+        if len(normalized) < 2 or re.fullmatch(r"[\d\W_]+", normalized):
+            return None
+        key = "listed-name:" + normalized
+        cached = self.cache.get(key)
+        if isinstance(cached, dict) and verified_official_party(item, name, cached, self.day):
+            self.stats["cache_hits"] += 1
+            return cached
+        if not self.live or not self.dart_key or key in self.attempted:
+            return None
+        self.attempted.add(key)
+        if self.stats["requests"] >= self.max_requests or time.monotonic() >= self.deadline:
+            self.stats["budget_skipped"] += 1
+            return None
+        try:
+            matches = self._listed_directory().get(normalized, [])
+            if len(matches) != 1:
+                self.stats["unresolved"] += 1
+                return None
+            code, stock = matches[0]
+            overview = json.loads(self._fetch(
+                DART + "company.json?" + urllib.parse.urlencode({"corp_code": code, "crtfc_key": self.dart_key})))
+            result = _dart_country(name, code, overview, self.day)
+            if result and str(overview.get("stock_code") or "").strip() == stock:
+                result.update(stock_code=stock, match_basis=LISTED_BASIS)
+            else:
+                result = None
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError,
+                http.client.HTTPException, ET.ParseError, zipfile.BadZipFile):
+            # API messages/exception URLs may contain a DART credential.
+            self.stats["errors"] += 1
+            return None
+        if not result or not verified_official_party(item, name, result, self.day):
+            self.stats["unresolved"] += 1
+            return None
+        self.cache[key] = result
+        self.changed = True
         return result

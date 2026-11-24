@@ -291,9 +291,68 @@ def _check_receipt(receipt, trade, item, day):
             for code, text in _target_locations(quote, target)]
 
 
+def _participant_receipt(receipt, trade, item, day):
+    """A listed buyer/seller record bound to this exact article and clause."""
+    if receipt.get("participant") != trade[1] or any(
+            receipt.get(field) != value for field, value in _claim(trade, item).items()):
+        return False
+    official = receipt.get("record")
+    return (isinstance(official, dict) and official.get("country") == "KR"
+            and verified_official_party(item, trade[1], official, day))
+
+
+# Text signals about where a transaction happens. They never establish a
+# country for display; they only gate presentation fallbacks and the stricter
+# overseas-deal policy for cards whose acquired business is still unlocated.
+_FOREIGN_CURRENCY = re.compile(
+    r"\d[\d,.]*\s*(?:조|억|천만|백만|천|만)?\s*(?:(?:미국|호주|캐나다|싱가포르|홍콩|대만|뉴질랜드)\s*)?"
+    r"(?:달러|弗|유로|엔(?!터)|파운드|위안|루피|스위스\s*프랑|크로나|크로네|링깃|바트|페소|헤알|리라)"
+)
+_KRW_CONVERSION = re.compile(
+    r"[(（]\s*(?:한화|원화)?\s*(?:약\s*)?\d[\d,.]*\s*(?:조|억|천만|만|천)?\s*"
+    r"(?:\d[\d,.]*\s*(?:억|만|천)\s*)?원\s*(?:대|가량|규모|안팎)?\s*[)）]"
+)
+_KRW = re.compile(r"\d[\d,.]*\s*(?:조|억|천만|만|천)?\s*(?:\d[\d,.]*\s*(?:억|만|천)\s*)?원")
+_FOREIGN_PLACE = re.compile(
+    "|".join(pattern for code, pattern in _PLACES.items() if code not in {"KR", "IN"})
+    + r"|인도네시아|(?<![가-힣])(?:美|英|獨|佛|豪)(?![가-힣])|현지\s*시간"
+)
+_KOREAN_CONTEXT = re.compile(
+    _PLACES["KR"] + r"|국내|韓|코스피|코스닥|유가증권시장|금융위|금감원|금융감독원|공정위|공정거래위원회|"
+    r"국민연금|산업은행|K-|케이-"
+)
+
+
+def _cluster_texts(cluster):
+    return [f"{member.item.title} {member.item.raw_snippet}" for member in cluster.items if member.item.origin != "dart"]
+
+
+def foreign_transaction_signal(cluster) -> bool:
+    """A foreign currency amount or foreign place is mentioned by a card's articles."""
+    return any(_FOREIGN_CURRENCY.search(text) or _FOREIGN_PLACE.search(text) for text in _cluster_texts(cluster))
+
+
+def foreign_only_transaction_text(cluster) -> bool:
+    """Foreign amounts or places, with no won amount and no Korean market context.
+
+    A won conversion printed in parentheses after a foreign amount is part of
+    that foreign amount, not a separate Korean figure.
+    """
+    texts = _cluster_texts(cluster)
+    if not texts or not foreign_transaction_signal(cluster):
+        return False
+    return not any(_KRW.search(_KRW_CONVERSION.sub(" ", text)) or _KOREAN_CONTEXT.search(text) for text in texts)
+
+
 def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datetime, allow_network=False,
-                                       cache_path=None, archived_evidence=None):
-    """Check target evidence after quality review, without changing identity or ledger facts."""
+                                       cache_path=None, archived_evidence=None, listed_directory_path=None):
+    """Check target evidence after quality review, without changing identity or ledger facts.
+
+    A target named by the current transaction clause can be bound to a
+    KRX-listed issuer by its exact, unique legal name in the DART directory.
+    Each result records whether a source-bound target existed, so a later
+    presentation fallback never relocates an unresolved named target.
+    """
     if as_of.tzinfo is None:
         raise ValueError("Publication country review requires a timezone-aware collection cutoff")
     day = as_of.astimezone(KST).date()
@@ -310,8 +369,9 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
         if isinstance(row, dict) and isinstance(row.get("article_url"), str):
             archived[row["article_url"]].append(row)
     articles, entities = load_country_cache(cache_path)
-    deadline = time.monotonic() + 8
-    lookup = OfficialCountryLookup(entities, day, allow_network, deadline, 2.0)
+    deadline = time.monotonic() + 15
+    lookup = OfficialCountryLookup(entities, day, allow_network, deadline, 2.0, max_requests=14,
+                                   listed_directory_path=listed_directory_path)
     pages = {}
     for cluster in clusters:
         record = cluster.representative.item.metadata.get("_publication_target_market")
@@ -319,6 +379,7 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
             record = assess_target_market(cluster, profiles)
         observations = list(record["evidence"])
         linked, overseas_parties = _participant_countries(cluster, profiles)
+        target_bound = None
         if record["reason"] == "target_not_located":
             stats["examined"] += 1
             bound = {}
@@ -328,6 +389,7 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
                     bound.setdefault(key, dict(sources.get(key, {})))[canonical_article_url_key(member.item.url)] = (trade, member.item)
             # Several purported targets in one card cannot establish a country for the whole card.
             targets = {key[2] for key in bound}
+            target_bound = bool(targets)
             if len(targets) == 1:
                 checked = {}
                 for matching in bound.values():
@@ -338,7 +400,7 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
                 # belong to the exact present article, actor, action and target.
                 for trade, item in checked.values():
                     receipts = list(archived[item.url])
-                    official = lookup.resolve(item, trade[2])
+                    official = lookup.resolve(item, trade[2]) or lookup.resolve_listed(item, trade[2])
                     if official:
                         receipts.append(dict(_claim(trade, item), record=official))
                     for receipt in receipts:
@@ -346,6 +408,25 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
                         observations.extend(evidence)
                         if evidence and receipt not in stats["retrieved_evidence"]:
                             stats["retrieved_evidence"].append(receipt)
+                # A KRX-listed buyer or seller named by the same clause is a
+                # Korean participant even while the target is unresolved or
+                # abroad, so the card cannot be treated as a foreign-only deal.
+                if not linked and not any(row["country"] == "KR" for row in observations):
+                    for trade, item in checked.values():
+                        if not trade[1]:
+                            continue
+                        receipts = [row for row in archived[item.url] if row.get("participant") == trade[1]]
+                        official = lookup.resolve_listed(item, trade[1])
+                        if official:
+                            receipts.append(dict(_claim(trade, item), participant=trade[1], record=official))
+                        for receipt in receipts:
+                            if _participant_receipt(receipt, trade, item, day):
+                                linked = True
+                                if receipt not in stats["retrieved_evidence"]:
+                                    stats["retrieved_evidence"].append(receipt)
+                        if linked:
+                            stats["listed_participants"] = stats.get("listed_participants", 0) + 1
+                            break
                 if not observations and lookup.live:
                     for key, (trade, item) in checked.items():
                         if item.origin == "dart":
@@ -386,6 +467,8 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
             if row not in unique:
                 unique.append(row)
         result = _market_result(unique, linked or record["korea_link"], overseas_parties)
+        if target_bound is not None:
+            result["target_bound"] = target_bound
         if record["reason"] == "target_not_located":
             stats["resolved"] += result["market"] != "unknown"
             stats["conflicts"] += result["reason"] == "conflicting_target_countries"

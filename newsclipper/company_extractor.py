@@ -211,6 +211,12 @@ STOPWORDS = {
     "키우",
     "공개매수자",
     "공개매수",
+    # Offer and appraisal-right prices are terms, not companies.
+    "공개매수가",
+    "공개매수가격",
+    "매수청구가",
+    "매수청구가격",
+    "주식매수청구가",
     "기간",
     "잔여",
     "전량",
@@ -1462,6 +1468,48 @@ def current_subsidiary_tender_evidence(title: str, snippet: str = "") -> dict[st
         return {}
     return {"buyer": buyer, "target": target, "headline_target": short_target,
             "evidence_clause": candidates.get(target, actor.group(0))}
+
+
+def target_led_tender_evidence(title: str, snippet: str = "") -> dict[str, str]:
+    """Bind a target-led delisting/tender headline to the parent named in its lead.
+
+    ``한국철강 상폐 수순…공개매수가·매수청구가…`` reports the same current
+    offer as ``KISCO홀딩스, 한국철강 공개매수``. Only one parent, named as the
+    subject of a current lead clause that makes the headline company its
+    wholly owned subsidiary, tenders for it or delists it, can be bound.
+    """
+    if re.search(r"지난해|작년|과거|철회|실패|무산|매각|공장|[?？]", title):
+        return {}
+    head = re.split(r"[…⋯]|\.{2,}", title, maxsplit=1)[0]
+    lead = re.match(rf"^\s*[‘'\"“]?(?P<target>{COMPANY_CORE})[’'\"”]?\s+(?:(?:자진\s*)?상폐|(?:자진\s*)?상장\s*폐지|공개\s*매수)", head)
+    if not lead or not re.search(r"공개\s*매수|매수\s*청구|주식\s*교환|상폐|상장\s*폐지", title):
+        return {}
+    target = clean_company_candidate(lead["target"])
+    if not target:
+        return {}
+    buyers: dict[str, str] = {}
+    for clause in re.split(r"(?<=[다요])\.|[!?…⋯|]|\.{3}", snippet):
+        if re.search(r"지난해|작년|과거|당시|앞서|철회|무산|가정|만약", clause):
+            continue
+        # The parent must itself perform the step: make the company its
+        # wholly owned subsidiary, run the offer, or pursue the delisting.
+        # Shareholders reacting to the delisting are not its acquirer.
+        match = re.search(
+            rf"(?<![가-힣A-Za-z0-9])(?P<buyer>{COMPANY_CORE}?)(?:은|는|이|가)\s+[^.!?]{{0,60}}?"
+            rf"{re.escape(target)}(?:을|를|의)?\s*[^.!?]{{0,30}}?"
+            r"(?:완전\s*자회사로?\s*편입(?:하|할|한|했)|공개\s*매수(?:를|에)?\s*(?:진행|실시|마감|개시|추진|나서|나선|나설|나섰|진행\s*중)|"
+            r"상장\s*폐지를?\s*(?:추진|신청|결정)|상폐를?\s*(?:추진|결정))",
+            clause,
+        )
+        if match:
+            buyer = clean_company_candidate(match["buyer"])
+            if (buyer and buyer != target and not buyer.endswith("들")
+                    and buyer not in {"주주", "소액주주", "투자자", "시장", "업계", "회사", "당국", "거래소", "증권가"}):
+                buyers[buyer] = clause.strip()
+    if len(buyers) != 1:
+        return {}
+    buyer, clause = next(iter(buyers.items()))
+    return {"buyer": buyer, "target": target, "headline_target": target, "evidence_clause": clause}
 
 
 def funding_operator_evidence(title: str, snippet: str = "") -> dict[str, str]:
@@ -2838,7 +2886,8 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
                 "provenance": {name: ["paid_new_share_owner"] for name in companies},
                 "candidates_by_source": {"title": [name for name in companies if name in title],
                     "structured": [], "snippet": [name for name in companies if name not in title]}}
-    tender = current_subsidiary_tender_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
+    tender = (current_subsidiary_tender_evidence(item.title, item.raw_snippet)
+              or target_led_tender_evidence(item.title, item.raw_snippet)) if item.origin != "dart" else {}
     if tender:
         companies = [tender["buyer"], tender["target"]]
         return {"companies": companies,
@@ -3316,7 +3365,8 @@ def attach_companies(item: NewsItem) -> None:
         item.metadata["transaction_party_roles"] = {"investor": [paid_owner["buyer"]], "target": [paid_owner["target"]]}
         item.metadata["transaction_parties"] = [paid_owner["target"], paid_owner["buyer"]]
         item.metadata["transaction_type"] = "strategic-stake"
-    tender = current_subsidiary_tender_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
+    tender = (current_subsidiary_tender_evidence(item.title, item.raw_snippet)
+              or target_led_tender_evidence(item.title, item.raw_snippet)) if item.origin != "dart" else {}
     if tender:
         item.metadata["current_subsidiary_tender_evidence"] = tender
         item.metadata["transaction_party_roles"] = {"buyer": [tender["buyer"]], "target": [tender["target"]]}
@@ -4357,6 +4407,18 @@ def _from_title(title: str) -> list[str]:
     )
     if legal_marker_funding:
         return [legal_marker_funding.group("subject")]
+
+    # A quoted amount-and-raise phrase directly after the investee keeps its
+    # name as the recipient: ``연구소기업 큐어버스 '230억 투자유치'…``.
+    quoted_raise = re.search(
+        rf"(?<![가-힣A-Za-z0-9])(?P<subject>{COMPANY_CORE})\s+[\"'‘“]\s*\d[\d,.]*\s*(?:조|억|만)?\s*원?\s*"
+        r"(?:규모(?:의)?\s*)?(?:(?:프리\s*-?\s*ipo|pre-?\s*ipo|시리즈\s*[a-f]|프리\s*-?\s*[a-f]|시드)\s*)?"
+        r"투자\s*유치\s*[\"'’”]",
+        title,
+        flags=re.IGNORECASE,
+    )
+    if quoted_raise:
+        return [quoted_raise.group("subject")]
 
     # Product-led funding coverage can place a database or technology list
     # before an ellipsis and the actual investee immediately after it:

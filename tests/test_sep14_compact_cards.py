@@ -12,7 +12,7 @@ from newsclipper.renderers import (
     render_html, render_json, render_markdown, render_telegram,
 )
 from newsclipper.taxonomy import EVENT_MNA, EVENT_STARTUP_FUNDING
-from tests.test_aug05_editorial_redesign import _classified, _clusters, _manual
+from tests.test_aug05_editorial_redesign import _add_independent_coverage, _classified, _clusters, _manual
 
 
 class September14CompactCardsTest(unittest.TestCase):
@@ -25,11 +25,13 @@ class September14CompactCardsTest(unittest.TestCase):
         item.control_effect = "control_transfer"
         return item
 
-    def briefing(self, item):
+    def briefing(self, item, *, corroborated=False):
         clusters = _clusters([item])
+        if corroborated:
+            _add_independent_coverage(clusters[0])
         event_id = history_event_id(clusters[0])
         return Briefing(
-            datetime.now(timezone.utc), [item], [item], delivery_clusters=clusters,
+            datetime.now(timezone.utc), list(clusters[0].items), [item], delivery_clusters=clusters,
             display_event_ids=[event_id], event_statuses={event_id: "new"},
             event_fact_deltas={event_id: ["party:새로추출된회사", "deal-field:target:opaque"]},
         )
@@ -149,7 +151,8 @@ class September14CompactCardsTest(unittest.TestCase):
             index=82,
             snippet="로켓랩은 이리듐 인수 계약을 체결했다.",
         )
-        briefing = self.briefing(item)
+        # A pure overseas deal needs a second publisher to be published.
+        briefing = self.briefing(item, corroborated=True)
         self.assertIn("status:contract", material_event_facts([item]))
         text = render_telegram(briefing)
         self.assertIn("인수 합의", text)

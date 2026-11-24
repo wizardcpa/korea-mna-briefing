@@ -129,6 +129,18 @@ jobs:
           restore-keys: |
             geography-v1-${{ runner.os }}-${{ hashFiles('newsclipper/geography_evidence.py', 'newsclipper/official_geography.py', 'newsclipper/country_codes.py', 'newsclipper/target_market.py', 'newsclipper/dart_details.py', 'config/entity-geography.json', 'config/target-market-profiles.json') }}-
 
+      - name: Restore listed-issuer directory
+        if: steps.sent_guard.outputs.should_send == 'true'
+        continue-on-error: true
+        uses: actions/cache@v4
+        with:
+          # Independent of code hashes: the file carries its own fetch date and
+          # the pipeline refreshes it from DART when it is older than 7 days.
+          path: .cache/dart-listed-v1.json
+          key: dart-listed-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            dart-listed-v1-${{ runner.os }}-
+
       - name: Check required secrets
         if: steps.sent_guard.outputs.should_send == 'true'
         run: |

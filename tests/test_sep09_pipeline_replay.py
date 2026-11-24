@@ -70,7 +70,7 @@ class September09PipelineReplayTest(unittest.TestCase):
             self.assertEqual(sum("미스트랄" in card["title"] for card in selected), 1)
             mistral = next(card for card in selected if "미스트랄" in card["title"])
             self.assertEqual(mistral["article_count"], 4)
-            self.assertIn("투자 규모 확인 필요", mistral["title"])
+            self.assertIn("보도별 금액 엇갈려", mistral["title"])
             self.assertIn("\n- 시리즈 D", rendered)
             self.assertNotIn("4.7조", rendered)
             self.assertNotIn("4.3조", rendered)

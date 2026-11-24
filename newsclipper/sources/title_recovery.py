@@ -287,9 +287,40 @@ def _is_completion(original: str, candidate: str) -> bool:
     return len(prefix) >= 12 and complete.startswith(prefix) and len(complete) > len(prefix)
 
 
+# Publisher page metadata often appends the site name ("… - 더투데이") or a
+# CMS breadcrumb ("… < 금융 < 기사본문 - 블로터") to the headline.
+_CMS_SUFFIX = re.compile(r"\s+<\s+[^<>]{1,40}(?:\s+<\s+[^<>]{1,40})*\s+<\s+기사본문\s*-\s*[^<>]{1,40}$")
+_SITE_SUFFIX = re.compile(r"\s+[-|–—]\s+([^\s\-|–—][^\-|–—]{0,23})$")
+
+
+def strip_publisher_suffix(title: str, original: str) -> str:
+    """Remove a site label that page metadata appended after the headline.
+
+    Only text after the truncated original headline can be removed, so a
+    separator that belongs to the headline itself is never touched. A label
+    is short, has at most three words, and carries no headline punctuation.
+    """
+    title = _title_text(title)
+    prefix = _comparison_text(_TRUNCATED_END.sub("", original.strip()))
+    for pattern in (_CMS_SUFFIX, _SITE_SUFFIX):
+        match = pattern.search(title)
+        if not match:
+            continue
+        if pattern is _SITE_SUFFIX:
+            label = match.group(1).strip()
+            words = label.split()
+            if len(words) > 3 or re.search(r"[…?!'\"‘’“”,·]", label) or (re.search(r"\d", label) and len(words) > 1):
+                continue
+        head = title[:match.start()].rstrip()
+        remaining = _comparison_text(head)
+        if len(prefix) >= 12 and remaining.startswith(prefix) and len(remaining) > len(prefix):
+            title = head
+    return title
+
+
 def _apply_recovery(item: NewsItem, title: str, method: str, field: str, url: str) -> None:
     original = item.title
-    item.title = _title_text(title)
+    item.title = strip_publisher_suffix(title, original) if method == "publisher_page" else _title_text(title)
     item.metadata["title_recovery"] = {
         "status": "recovered", "original_title": original,
         "recovered_title": item.title, "method": method,

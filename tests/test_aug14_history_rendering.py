@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import json
 import tempfile
 import unittest
@@ -208,7 +209,7 @@ class August14HistoryRenderingTest(unittest.TestCase):
 
     def test_unresolved_transaction_is_retained_beside_korea_linked_deal(self) -> None:
         false_crossborder = _item(
-            "글로벌 투자자, 영국 구단 인수",
+            "글로벌 투자자, 명문 구단 인수",
             index=40,
             geography="cross_border",
             metadata={
@@ -240,10 +241,15 @@ class August14HistoryRenderingTest(unittest.TestCase):
         rendered = render_telegram(_briefing(clusters))
 
         self.assertEqual(retained, clusters)
+        # A named foreign place with no Korean party or context applies the
+        # overseas threshold even while the deal's country is unresolved.
+        overseas = copy.deepcopy(false_crossborder)
+        overseas.item.title = overseas.item.raw_snippet = "글로벌 투자자, 영국 구단 인수"
+        self.assertEqual(filter_telegram_delivery_clusters([IssueCluster("foreign", overseas, [overseas])]), [])
         self.assertIn("[한국 연계 M&amp;A]", rendered)
         self.assertNotIn("[한국 연계 크로스보더]", rendered)
         self.assertIn("오스탈USA", rendered)
-        self.assertIn("영국 구단", rendered)
+        self.assertIn("명문 구단", rendered)
 
     def test_procedural_and_counterparty_free_filings_are_suppressed(self) -> None:
         effectiveness = _item(

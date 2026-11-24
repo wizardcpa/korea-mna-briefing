@@ -146,7 +146,9 @@ class July30PublicSectionsTest(unittest.TestCase):
             with self.subTest(price=price, publishers=publishers):
                 item = _classified(f"헤론테크, 다이아소프트 {price}에 인수", index=20)
                 cluster, = cluster_items(_corroborated(item) if publishers == 2 else [item])
-                self.assertEqual(len(filter_telegram_delivery_clusters([cluster])), 1)
+                # A dollar-only card with no won amount, Korean party or Korean
+                # context already faces the overseas threshold while unlocated.
+                self.assertEqual(bool(filter_telegram_delivery_clusters([cluster])), expected)
                 market = {"market": "overseas", "foreign_only": True, "korea_link": False}
                 cluster.representative.item.metadata["_publication_target_market"] = market
                 self.assertEqual(bool(filter_telegram_delivery_clusters([cluster])), expected)

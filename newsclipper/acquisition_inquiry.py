@@ -102,8 +102,12 @@ def acquisition_inquiry_evidence(title: str, snippet: str = "") -> dict[str, str
     inactive = _INACTIVE.search(head) or any(
         (target in clause or actor in clause) and _INACTIVE.search(clause) for clause in clauses
     )
+    # A present-tense "인수 타진" is the ordinary opening step of a live deal
+    # and must keep that deal's identity. Only an approach that the report
+    # places in the past, says was dropped, or that the target disclaims is
+    # treated as a disclosure about an earlier inquiry.
     if not bid_question and not quoted_intent and not (inquiry and (
-        inactive or re.search(r"한때|당시|과거|지난해|타진했|검토했|인수['’]?\s*타진|"
+        inactive or re.search(r"한때|당시|과거|지난해|타진했|검토했|"
                               r"자금\s*조달.{0,8}타진|검토\s*중단|"
                               r"(?:검토|인수설)[^.!?]{0,24}아는\s*바\s*없", head)
         or re.search(r"금융기관.{0,32}자금\s*조달.{0,14}(?:타진|문의)|검토한\s*것으로\s*알려", snippet)
