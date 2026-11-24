@@ -2,6 +2,7 @@
 from functools import lru_cache
 import re
 
+from newsclipper.transaction_evidence import is_bidder_withdrawal
 
 _NAME = r"[A-Za-z가-힣][A-Za-z가-힣0-9&.-]{1,35}"
 _PRICE = r"(?:[\d,.]+\s*(?:조|억|만)\s*(?:달러|弗|원|엔|유로)(?:에|의|짜리)?\s*)?"
@@ -77,6 +78,15 @@ def acquisition_inquiry_evidence(title: str, snippet: str = "") -> dict[str, str
     if not match and bid_question:
         match = _REVERSE_BID.match(head)
     if not match:
+        return {}
+    # A bidder announcing the end of its review is a current exit. Preserve
+    # that event unless the source specifically places the inquiry in the
+    # past or says it never reached an offer or negotiations.
+    if is_bidder_withdrawal(head) and not (
+        re.search(r"(?:한때|과거|지난해|당시).{0,35}인수", head)
+        or re.search(r"(?:실제|정식|공식)\s*(?:협상|제안)(?:으로|까지|에)\s*"
+                     r"(?:이어지지|이르지|들어가지)\s*(?:못|않)", snippet)
+    ):
         return {}
     actor, target = match["actor"], match["target"]
     if actor.endswith(("는", "은")) and " 왜 " in head:
