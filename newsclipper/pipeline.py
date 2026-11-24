@@ -375,9 +375,16 @@ def run_pipeline(
     # Use the result before the final foreign-deal policy and ranking pass.
     market_candidates = [cluster for cluster in quality_public_clusters
                          if public_cluster_section(cluster) in TELEGRAM_MA_SECTIONS]
+    # The listed-issuer directory changes slowly and is cached beside the
+    # country evidence under its own weekly freshness rule.
+    listed_directory_path = (
+        Path(geography_cache_path).with_name("dart-listed-v1.json")
+        if mode == "live" and geography_cache_path else None
+    )
     source_statuses["target_market_recheck"] = recheck_publication_target_markets(
         market_candidates, classified, as_of=collection_cutoff_at,
         allow_network=mode == "live", cache_path=geography_cache_path if mode == "live" else None,
+        listed_directory_path=listed_directory_path,
     )
     provisional_top_items = _select_top_items(
         relevant,

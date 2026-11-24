@@ -88,7 +88,7 @@ from newsclipper.issues import (
 from newsclipper.models import Briefing, ClassifiedItem, NewsItem
 from newsclipper.history_context import collect_verified_contexts, merge_verified_contexts
 from newsclipper.sources.dart import dart_event_family_keys
-from newsclipper.sources.title_recovery import _is_completion, _looks_truncated, _title_text
+from newsclipper.sources.title_recovery import _is_completion, _looks_truncated, _title_text, strip_publisher_suffix
 from newsclipper.taxonomy import (
     EVENT_MARKET_INSIGHT,
     contract_failure_state,
@@ -143,6 +143,8 @@ FUNDING_MATERIAL_CONTEXT_RE = re.compile(
 FUNDING_BACKGROUND_AMOUNT_RE = re.compile(
     r"(?:기업\s*가치|밸류에이션|매출(?:액)?|영업\s*이익|순이익|거래액|"
     r"몸값|시가\s*총액|자산|부채|적자|흑자|주당|주가|공모가|"
+    # Licensing deal values are not proceeds of the raise.
+    r"기술\s*(?:이전|수출)|라이선스|라이센스|계약금|마일스톤|선급금|"
     r"앞서|과거|지난해|기존|종전|이전\s*라운드|누적)",
     flags=re.IGNORECASE,
 )
@@ -3329,7 +3331,7 @@ def _observation_fingerprints(item: ClassifiedItem) -> set[str]:
     if (
         not article_key
         or canonical_article_url_key(evidence_url) != article_key
-        or _title_text(restored) != _title_text(item.item.title)
+        or _title_text(item.item.title) not in {_title_text(restored), strip_publisher_suffix(restored, original)}
         or not _looks_truncated(original)
         or not _is_completion(original, restored)
     ):

@@ -6,7 +6,11 @@ import json
 from time import perf_counter
 from newsclipper import regex as re
 from newsclipper.transaction_dossiers import displayed_disposal_prices
-from newsclipper.target_market import target_market_label
+from newsclipper.target_market import (
+    foreign_only_transaction_text,
+    foreign_transaction_signal,
+    target_market_label,
+)
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
@@ -1799,6 +1803,25 @@ def _funding_display_title(cluster: IssueCluster) -> str:
         return ""
     recipient = re.sub(r"ai$", "AI", str(review["recipient"]))
     primary = _cluster_primary_item(cluster)
+    # A real headline from this card that names the recipient and the raise
+    # but states no amount needs no neutral rewrite. It must not name a
+    # different round from the one under review.
+    recipient_key = re.sub(r"[^가-힣a-z0-9]", "", str(review["recipient"]).lower())
+    amountless = [
+        member for member in cluster.items
+        if member.item.origin != "dart" and not is_truncated_title(member.item.title)
+        and recipient_key and recipient_key in re.sub(r"[^가-힣a-z0-9]", "", member.item.title.lower())
+        and re.search(r"투자\s*유치|투자를\s*유치|프리\s*-?\s*ipo|pre-?\s*ipo|시리즈\s*[a-f](?![a-z])",
+                      member.item.title, re.IGNORECASE)
+        and not re.search(r"\d[\d,.]*\s*(?:조|억|만|천)|\d[\d,.]*\s*(?:원|달러|유로|엔|파운드|위안)|\$\s*\d",
+                          member.item.title)
+        and funding_headline_rounds(member) <= ({review["round"]} if review.get("round") else set())
+    ]
+    if amountless:
+        chosen = max(amountless, key=_cluster_item_sort_key).item.title
+        return re.sub(r"^\s*(?:\[[^\]]+\]\s*)+", "", chosen).strip()
+    # Otherwise say what the reader needs to know: outlets disagree on the
+    # amount, so none is shown.
     planned_claim = any(claim.get("role") == "round_target" and claim.get("url") == primary.item.url
                         for claim in review.get("claims", []))
     if planned_claim or (primary.deal_status in {"process", "review"} and re.search(
@@ -1806,8 +1829,8 @@ def _funding_display_title(cluster: IssueCluster) -> str:
     )):
         label = _cluster_funding_label(cluster, primary).removesuffix(" 추진")
         round_label = f"{label} " if label and label != "투자유치" else ""
-        return f"{recipient} {round_label}투자유치 추진…투자 규모 확인 필요"
-    return f"{recipient} 투자 유치…투자 규모 확인 필요"
+        return f"{recipient} {round_label}투자유치 추진…보도별 금액 엇갈려"
+    return f"{recipient} 투자 유치…보도별 금액 엇갈려"
 
 
 def _cluster_funding_label(
@@ -3741,8 +3764,18 @@ def _telegram_public_section(cluster: IssueCluster) -> str:
     market = cluster.representative.item.metadata.get("_publication_target_market")
     if section not in TELEGRAM_MA_SECTIONS or market is None:
         return section
-    return {"domestic": TELEGRAM_MA_DOMESTIC_SECTION, "overseas": TELEGRAM_MA_GLOBAL_SECTION}.get(
-        market["market"], TELEGRAM_MA_SECTION)
+    located = {"domestic": TELEGRAM_MA_DOMESTIC_SECTION, "overseas": TELEGRAM_MA_GLOBAL_SECTION}.get(market["market"])
+    if located:
+        return located
+    # An unlocated target only overrides the quality-reviewed domestic
+    # placement when the deal clause names a separate acquired business,
+    # which could be abroad, or the articles carry a foreign amount/place.
+    # A Korean buyer's acquisition of a named, unresolved target therefore
+    # still waits in the unresolved section.
+    if (section == TELEGRAM_MA_DOMESTIC_SECTION and market.get("reason") == "target_not_located"
+            and market.get("target_bound") is False and not foreign_transaction_signal(cluster)):
+        return TELEGRAM_MA_DOMESTIC_SECTION
+    return TELEGRAM_MA_SECTION
 
 
 def _public_market_label(cluster: IssueCluster) -> str:
@@ -3828,6 +3861,13 @@ def _unresolved_geography_requires_overseas_policy(cluster: IssueCluster) -> boo
         rows = validated_geography_parties(member.item)
         if any(row["country"] == "KR" for row in rows):
             return False
+    market = cluster.representative.item.metadata.get("_publication_target_market")
+    if isinstance(market, dict) and market.get("korea_link") is True:
+        return False
+    # Foreign amounts or places with no won figure and no Korean market
+    # context: an unlocated card cannot bypass the overseas-deal threshold.
+    if foreign_only_transaction_text(cluster):
+        return True
     return any(
         all_headline_subjects_verified_foreign(member.item)
         or any(row["role"] == "target" and row["country"] != "KR"

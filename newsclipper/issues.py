@@ -21,6 +21,7 @@ from newsclipper.company_extractor import (
     headline_reported_transaction_target, headline_acquisition_financing_target,
     explicit_funding_recipient, evidence_transaction_target, acquisition_participation_evidence,
     current_subsidiary_tender_evidence,
+    target_led_tender_evidence,
     paid_new_share_owner_evidence,
     headline_has_generic_acquisition_target,
     headline_control_sale_parties,
@@ -175,6 +176,12 @@ GENERIC_TOKENS = {
     "키우",
     "공개매수자",
     "공개매수",
+    # Offer and appraisal-right prices are terms, not companies.
+    "공개매수가",
+    "공개매수가격",
+    "매수청구가",
+    "매수청구가격",
+    "주식매수청구가",
     "기간",
     "잔여",
     "보통주",
@@ -305,6 +312,12 @@ GENERIC_COMPANY_TOKENS = {
     "키우",
     "공개매수자",
     "공개매수",
+    # Offer and appraisal-right prices are terms, not companies.
+    "공개매수가",
+    "공개매수가격",
+    "매수청구가",
+    "매수청구가격",
+    "주식매수청구가",
     "기간",
     "잔여",
     "보통주",
@@ -2915,6 +2928,10 @@ def _ownership_event_id(item: ClassifiedItem) -> str | None:
         return None
     if current_subsidiary_tender_evidence(item.item.title, item.item.raw_snippet):
         return None
+    if item.item.origin != "dart" and target_led_tender_evidence(item.item.title, item.item.raw_snippet):
+        # A target-led delisting report whose lead names the tendering parent
+        # shares the parent's bilateral tender identity.
+        return None
     if acquisition_participation_evidence(item.item.title, item.item.raw_snippet):
         return None
     if _dart_business_transfer_identity(item):
@@ -3198,7 +3215,7 @@ def _precontract_sale_target(item: ClassifiedItem) -> str:
     marker_matches = list(
         re.finditer(
             r"우선협상대상자|우선협상|우협|숏리스트|본입찰|예비입찰|"
-            r"인수예정자|인수전|인수추진|인수검토|인수재(?:신청|도전|추진|시동)|m&a매물|mna매물|"
+            r"인수예정자|인수전|인수추진|인수검토|인수타진|인수모색|인수저울질|인수재(?:신청|도전|추진|시동)|m&a매물|mna매물|"
             r"매물로|매각|실사",
             normalized_title,
         )
@@ -3255,6 +3272,11 @@ def _is_precontract_sale_process(
             "인수예정자",
             "인수추진",
             "인수검토",
+            # Sounding out, exploring and weighing a purchase are the same
+            # pre-contract step as "추진/검토" and must share its identity.
+            "인수타진",
+            "인수모색",
+            "인수저울질",
             "인수재신청",
             "인수재도전",
             "인수재추진",
@@ -4137,7 +4159,9 @@ def _shareholder_engagement_event_key(item: ClassifiedItem) -> str:
 def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
     if inquiry_key := _acquisition_inquiry_key(item):
         return inquiry_key
-    tender = current_subsidiary_tender_evidence(item.item.title, item.item.raw_snippet)
+    tender = (current_subsidiary_tender_evidence(item.item.title, item.item.raw_snippet)
+              or (target_led_tender_evidence(item.item.title, item.item.raw_snippet)
+                  if item.item.origin != "dart" else {}))
     if tender:
         normalized = _normalize(_event_identity_text(item))
         aliases = _known_aliases(normalized, item=item)
@@ -7279,7 +7303,8 @@ def funding_amount_review(cluster_or_items: IssueCluster | Sequence[ClassifiedIt
                 for start, end, raw, currency, value in amounts:
                     before = sentence[max(0, start - 32):start]
                     after = sentence[end:end + 24]
-                    if re.search(r"기업\s*가치|밸류에이션|몸값|매출|영업이익", before[-15:] + after[:10]):
+                    if re.search(r"기업\s*가치|밸류에이션|몸값|매출|영업이익|기술\s*(?:이전|수출)|라이[선센]스|계약금|마일스톤|선급금",
+                                 before[-15:] + after[:10]):
                         continue
                     scoped_role = grant_funding_amount_role(sentence, start, end)
                     year = re.search(r"(?<!\d)(20\d\d)년(?:에|에는)?\s*$", before)
@@ -7371,9 +7396,14 @@ def _funding_amount_is_target(before: str, after: str) -> bool:
     Bind the qualifier to this amount's following clause. A prior completed
     round or a later business expansion must not change the amount's role.
     """
-    clause = re.split(r"[,;…]|\.{2,}|[.!?]\s|\d[\d,.]*\s*(?:조|억|만)\s*원?", after, maxsplit=1)[0]
+    # Middle-dot runs ("···") separate headline clauses like an ellipsis.
+    clause = re.split(r"[,;…]|\.{2,}|[·ㆍ]{2,}|[.!?]\s|\d[\d,.]*\s*(?:조|억|만)\s*원?", after, maxsplit=1)[0]
     funding = r"(?:시리즈\s*[a-f]|프리\s*(?:ipo|[a-f])|시드|투자\s*유치|조달|펀딩)"
     planned = r"(?:추진|목표|계획|예정|나섰|나선|나서|착수|준비|모색|속도\s*(?:낸|내))"
+    # A listing plan after the raise ("…코스닥 상장 추진") qualifies the IPO,
+    # not the amount already raised.
+    clause = re.split(r"(?:코스닥|코스피|유가증권시장|증시|기업공개|ipo)?\s*상장\s*" + planned, clause,
+                      maxsplit=1, flags=re.IGNORECASE)[0]
     if re.search(r"(?:유치|조달)(?:했다|했으며|했고|해\s|에\s*성공)|(?:유치|조달)\s*(?:완료|성공|마무리|후|뒤)", clause):
         return False
     if re.search(funding + r".{0,18}" + planned + r"(?:액|금액|규모|는|은|을|를|로|최대|최소|\s|[:：])*$", before, re.IGNORECASE):

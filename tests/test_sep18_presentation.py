@@ -34,7 +34,7 @@ class September18PresentationTest(unittest.TestCase):
         briefing = Briefing(NOW, [item], [], delivery_clusters=[cluster])
         text = render_telegram(briefing)
         self.assertIn("사이오닉에이아이, 최대 1000억 시리즈B 추진", text)
-        self.assertNotIn("투자 규모 확인 필요", text)
+        self.assertNotIn("보도별 금액 엇갈려", text)
         card = json.loads(render_json(briefing))['delivery_cards'][0]
         self.assertEqual(card['title_presentation']['source_title'], item.item.title)
         self.assertEqual(card['title_presentation']['changes'], ['display_cleanup'])
@@ -47,7 +47,7 @@ class September18PresentationTest(unittest.TestCase):
         briefing = Briefing(NOW, rows, [], delivery_clusters=[cluster])
         text = render_telegram(briefing)
         self.assertIn("추진", text)
-        self.assertIn("투자 규모 확인 필요", text)
+        self.assertIn("보도별 금액 엇갈려", text)
         self.assertNotIn("900억", text)
         self.assertNotIn("1000억", text)
         shown = (briefing.delivered_event_facts or {}).get(history_event_id(cluster), [])

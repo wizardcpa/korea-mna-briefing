@@ -25,7 +25,9 @@ from newsclipper.geography_evidence import (
     korean_transaction_target_operations, validated_geography_parties, validated_geography_subjects,
 )
 from newsclipper.pipeline import run_pipeline
-from newsclipper.sources.title_recovery import _is_completion, _is_public_article_url, _looks_truncated, _title_text
+from newsclipper.sources.title_recovery import (
+    _is_completion, _is_public_article_url, _looks_truncated, _title_text, strip_publisher_suffix,
+)
 import newsclipper.pipeline as pipeline_module
 
 
@@ -142,6 +144,9 @@ def restore_archived_titles(items, evidence, *, evidence_path, evidence_sha256):
         if not recovery or not _looks_truncated(item.title):
             continue
         item.title = _title_text(recovery["recovered_title"])
+        if recovery.get("method") == "publisher_page":
+            # Older archives kept the publisher's site label in the title.
+            item.title = strip_publisher_suffix(item.title, recovery["original_title"])
         item.metadata["title_recovery"] = deepcopy(recovery)
         item.metadata["replay_title_evidence"] = {
             "kind": "archived_title_recovery", "path": str(evidence_path), "sha256": evidence_sha256,
