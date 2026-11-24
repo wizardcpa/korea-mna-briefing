@@ -837,6 +837,8 @@ def infer_event_type(
             return EVENT_MARKET_INSIGHT
         if is_portfolio_transaction_impact_analysis(item.title, item.raw_snippet):
             return EVENT_MARKET_INSIGHT
+        if is_acquisition_outcome_review(item.title, item.raw_snippet):
+            return EVENT_MARKET_INSIGHT
         if is_personal_liquidity_share_sale(item.title, item.raw_snippet) or is_self_tender_shareholder_disposal(item.title, item.raw_snippet):
             return EVENT_GOVERNANCE
         if largest_shareholder_change_parties(item.title, item.raw_snippet) and control_effect not in {CONTROL_TRANSFER, CONTROL_JOINT}:
@@ -1017,7 +1019,9 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
         return ROLE_FILING
     if is_incidental_governance_content(item.title, item.raw_snippet):
         return ROLE_SERVICE
-    if is_governance_deal_history_analysis(item.title, item.raw_snippet) or is_portfolio_transaction_impact_analysis(item.title, item.raw_snippet):
+    if (is_governance_deal_history_analysis(item.title, item.raw_snippet)
+            or is_portfolio_transaction_impact_analysis(item.title, item.raw_snippet)
+            or is_acquisition_outcome_review(item.title, item.raw_snippet)):
         return ROLE_ANALYSIS
     if is_retrospective_business_profile(item.title):
         return ROLE_ANALYSIS
@@ -1766,6 +1770,24 @@ def is_governance_deal_history_analysis(title: str, snippet: str) -> bool:
     if not re.search(r"과거\s*인수\s*합병|과거\s*인수합병|거슬러\s*올라|과거.{0,15}행보", snippet, re.I):
         return False
     return not bool(re.search(r"(?:오늘|이날|이번에).{0,30}(?:인수|매각|합병).{0,12}(?:계약|완료|철회|무산)", snippet))
+
+
+def is_acquisition_outcome_review(title: str, snippet: str = "") -> bool:
+    """An assessment of how a completed deal fared years later is commentary.
+
+    ``1587억 쏟아부은 베트남 손보사 인수 2년…DB손보 '외형' 얻고 '내실' 놓쳤다``
+    reviews a past acquisition. A current step in the same headline, such as
+    ``인수 2년 만에 재매각 추진``, remains a transaction.
+    """
+    elapsed = re.search(r"(?:인수|합병|M&A)\s*(?:후\s*|이후\s*)?\d+\s*(?:년|개월)(?:\s*(?:만에?|째|차))?", title, re.I)
+    if not elapsed:
+        return False
+    if not re.search(r"명암|성과|성적|득실|평가|과제|해부|외형|내실|놓쳤|얻고|부진|적자|흑자|시너지|효과|실패|성공|"
+                     r"결실|그늘|후유증|청구서|되짚|돌아본|중간\s*점검", title):
+        return False
+    rest = title[:elapsed.start()] + " " + title[elapsed.end():]
+    return not re.search(r"(?:인수|매각|합병|공개매수|지분).{0,12}(?:추진|계약|완료|종결|무산|검토|착수|결정|나서|나선)|"
+                         r"재매각|재인수|매물|매각설|품었다|사들였다|청산|철수", rest)
 
 
 def is_portfolio_transaction_impact_analysis(title: str, snippet: str) -> bool:
@@ -6702,7 +6724,8 @@ def is_material_mna_market_insight(title: str, raw_snippet: str = "") -> bool:
 
     if acquisition_inquiry_evidence(title, raw_snippet).get("role") == "analysis":
         return True
-    if is_portfolio_transaction_impact_analysis(title, raw_snippet) or is_governance_deal_history_analysis(title, raw_snippet):
+    if (is_portfolio_transaction_impact_analysis(title, raw_snippet) or is_governance_deal_history_analysis(title, raw_snippet)
+            or is_acquisition_outcome_review(title, raw_snippet)):
         return True
     headline = _compact(title)
     if (re.search(r"업계.{0,35}(?:m&a|인수합병).{0,12}(?:재편|통합|구조조정)\s*(?:압력|전망)", headline)

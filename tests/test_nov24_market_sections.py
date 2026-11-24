@@ -24,6 +24,12 @@ DELISTING = ("한국철강 상폐 수순…공개매수가·매수청구가 3300
 
 
 class November24MarketSectionsTest(unittest.TestCase):
+    def test_acquisition_outcome_reviews_are_commentary(self):
+        review, = self.rows(("1587억 쏟아부은 베트남 손보사 인수 2년…DB손보 '외형' 얻고 '내실' 놓쳤다 [베트남 진출기업 해부]", ""))
+        self.assertEqual((review.event_type, review.story_role), ("market_insight", "analysis"))
+        resale, = self.rows(("한빛, 누리 인수 2년 만에 재매각 추진…실적 부진", ""))
+        self.assertEqual((resale.event_type, resale.story_role), ("mna", "transaction"))
+
     @classmethod
     def setUpClass(cls):
         cls.queries = load_queries()
@@ -92,6 +98,27 @@ class November24MarketSectionsTest(unittest.TestCase):
         converted, = self.reviewed(("비바코, 다이렉트미드스트림 인수 본계약 체결",
                                     "기본 거래가치는 4000만달러(약 550억원)다."))
         self.assertTrue(foreign_only_transaction_text(converted))
+
+    def test_korean_participants_and_unitless_won_amounts_are_not_foreign_only(self):
+        # Replays of 11/20 and 11/23: a Korean group's US subsidiary and a Korean
+        # buyer's US asset purchase must keep their unresolved-card treatment.
+        for reports in (
+            [('동원그룹 "복수 M&A 검토 중…스타키스트 매각은 미확정"',
+              "동원그룹이 복수의 인수·합병(M&A)을 검토하고 있지만, HMM 인수 자금 확보와 관련해 거론된 "
+              "미국 참치 가공업체 스타키스트 매각에 대해서는 구체적으로 결정된 사항이 없다고 공시했다.")],
+            [("포스코인터, 美셰일가스 자산 7400억에 인수 완료…LNG 사업 확대",
+              "20일(현지시간) 미국 석유·가스 개발기업 코드에너지는 자회사가 보유한 셰일가스 비운영 지분 전량을 매각했다."),
+             ("포스코인터, 美 셰일가스 인수 완료…북미 가스 생산기반 확보",
+              "코드에너지는 마셀러스 분지의 비운영 셰일가스 자산을 포스코인터내셔널에 매각하는 거래를 완료했다.")],
+        ):
+            with self.subTest(title=reports[0][0]):
+                cluster, = self.reviewed(*reports)
+                self.assertFalse(foreign_only_transaction_text(cluster))
+                self.assertEqual(len(filter_telegram_delivery_clusters([cluster])), 1)
+        # A won amount written without 원 is still a won amount.
+        single, = self.reviewed(("포스코인터, 美셰일가스 자산 7400억에 인수 완료…LNG 사업 확대",
+                                 "20일(현지시간) 미국 석유·가스 개발기업 코드에너지는 셰일가스 지분 전량을 매각했다."))
+        self.assertFalse(foreign_only_transaction_text(single))
 
 
 if __name__ == "__main__":
