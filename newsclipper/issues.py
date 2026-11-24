@@ -11,6 +11,7 @@ from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from decimal import Decimal
 
+from newsclipper.acquisition_inquiry import acquisition_inquiry_evidence
 from newsclipper.amounts import grant_funding_amount_role, iter_korean_won_amounts, iter_foreign_currency_amounts, korean_won_amounts_compatible
 from newsclipper.transaction_evidence import current_action_after_background, failure_is_transaction_outcome
 from newsclipper.company_extractor import (
@@ -1215,13 +1216,41 @@ def verified_typed_event_key(cluster_or_items: IssueCluster | Sequence[Classifie
             _reconcile_ownership_statistics(items)
             _reconcile_portfolio_responses(items)
             _reconcile_scoped_assets(items)
-            keys = {_dart_business_transfer_key(item) or _ownership_statistics_key(item) or _portfolio_response_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item) or _subsidiary_rumor_key(item) for item in items}
+            keys = {_acquisition_inquiry_key(item) or _dart_business_transfer_key(item) or _ownership_statistics_key(item) or _portfolio_response_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item) or _subsidiary_rumor_key(item) for item in items}
             return next(iter(keys)) if len(keys) == 1 and "" not in keys else ""
 
 
 def _business_unit_label(value: str) -> str:
     label = _normalize(value).replace("사업부문", "사업부").replace("영업부문", "사업부")
     return "특수사업부" if label == "특수사업" else label
+
+
+def _acquisition_inquiry_key(item: ClassifiedItem) -> str:
+    if item.item.origin == "dart":
+        return ""
+    inquiry = acquisition_inquiry_evidence(item.item.title, item.item.raw_snippet)
+    if not inquiry:
+        return ""
+    actor, target = compact_entity_text(inquiry["actor"]), compact_entity_text(inquiry["target"])
+    if not actor or not target or actor == target:
+        return ""
+    if inquiry["role"] == "analysis":
+        return f"report:inquiry-analysis:{actor}|{target}|{inquiry['angle']}"
+    if inquiry["role"] != "disclosure":
+        return ""
+    # The named principal may be a person who explored financing. Do not
+    # substitute a parent group or a law firm incidentally in the snippet.
+    return f"deal:{actor}|{target}|acquisition-inquiry"
+
+
+def source_bound_inquiry_parties(cluster: IssueCluster) -> tuple[str, str] | None:
+    """Return the named principal and target only if every source agrees."""
+    keys = {_acquisition_inquiry_key(member) for member in cluster.items}
+    if len(keys) != 1 or "" in keys:
+        return None
+    primary = cluster.representative.item
+    evidence = acquisition_inquiry_evidence(primary.title, primary.raw_snippet)
+    return evidence["actor"], evidence["target"]
 
 
 def _joint_acquisition_key(item: ClassifiedItem) -> str:
@@ -1882,6 +1911,9 @@ def _cluster_items_with_entity_identity(
 
 
 def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
+    inquiry_keys = {_acquisition_inquiry_key(item) for item in items}
+    if len(inquiry_keys) == 1 and "" not in inquiry_keys:
+        return next(iter(inquiry_keys))
     if items and all(item.item.metadata.get("corporate_equity_review") for item in items):
         issuers = {_canonical_company_name(item.item.metadata["corporate_equity_review"]["issuer"]) for item in items}
         if len(issuers) == 1:
@@ -4103,6 +4135,8 @@ def _shareholder_engagement_event_key(item: ClassifiedItem) -> str:
 
 
 def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
+    if inquiry_key := _acquisition_inquiry_key(item):
+        return inquiry_key
     tender = current_subsidiary_tender_evidence(item.item.title, item.item.raw_snippet)
     if tender:
         normalized = _normalize(_event_identity_text(item))

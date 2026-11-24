@@ -2,6 +2,110 @@
   "schema_version": 1,
   "entities": [
     {
+      "name": "현대무벡스",
+      "canonical_name": "현대무벡스 주식회사",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://kind.krx.co.kr/external/2025/11/14/002233/20251114005058/11013.htm",
+      "official_domains": [
+        "kind.krx.co.kr"
+      ],
+      "checked_at": "2026-11-24",
+      "verification_method": "official_page",
+      "evidence_text": "현대무벡스 분기보고서가 지배기업의 본점을 서울 종로구로 명시한다."
+    },
+    {
+      "name": "투이컨설팅",
+      "canonical_name": "투이컨설팅",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.ey.com/ko_kr/newsroom/2026/11/ey-korea-news-release-2026-11-23",
+      "official_domains": [
+        "www.ey.com"
+      ],
+      "checked_at": "2026-11-24",
+      "verification_method": "official_page",
+      "evidence_text": "인수사 EY한영의 11월 23일 발표는 계약 대상 투이컨설팅을 국내 기업으로 밝힌다."
+    },
+    {
+      "name": "정우신약",
+      "canonical_name": "정우신약 주식회사",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://nedrug.mfds.go.kr/pbp/CCBAO01/getItem?dispsApplySeq=2026002834",
+      "official_domains": [
+        "nedrug.mfds.go.kr"
+      ],
+      "checked_at": "2026-11-24",
+      "verification_method": "official_page",
+      "evidence_text": "식약처 업체 기록에 정우신약(주)의 소재지는 충청남도 아산시로 기재돼 있다."
+    },
+    {
+      "name": "노바센",
+      "canonical_name": "Novasen Co., Ltd.",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.atlascopcogroup.com/en/media/press-releases/2026/2026-novasen-signing",
+      "official_domains": [
+        "www.atlascopcogroup.com"
+      ],
+      "checked_at": "2026-11-24",
+      "verification_method": "official_page",
+      "evidence_text": "인수사 11월 23일 발표에 대상 법인 Novasen Co., Ltd.의 한국 부산 소재와 중국 사업장이 구분되어 있다."
+    },
+    {
+      "name": "럭스코",
+      "canonical_name": "주식회사 럭스코",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://kind.krx.co.kr/external/2026/06/19/000999/20260619001979/11344.htm",
+      "official_domains": [
+        "kind.krx.co.kr"
+      ],
+      "checked_at": "2026-11-24",
+      "verification_method": "official_page",
+      "evidence_text": "합병 신고서에 럭스코 본점은 울산광역시 북구로 기재돼 있다."
+    },
+    {
+      "name": "IBKS제24호스팩",
+      "canonical_name": "아이비케이에스제24호기업인수목적 주식회사",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://kind.krx.co.kr/external/2026/05/14/000255/20260514000486/11013.htm",
+      "official_domains": [
+        "kind.krx.co.kr"
+      ],
+      "checked_at": "2026-11-24",
+      "verification_method": "official_page",
+      "evidence_text": "스팩 분기보고서에 본점은 서울특별시 영등포구로 기재돼 있다."
+    },
+    {
+      "name": "캐노피우스",
+      "canonical_name": "Canopius Group Limited",
+      "country": "JE",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.canopius.com/privacy/privacy-notice/",
+      "official_domains": [
+        "www.canopius.com"
+      ],
+      "checked_at": "2026-11-24",
+      "verification_method": "official_page",
+      "evidence_text": "Canopius Group Limited identifies Jersey as its domicile and lists its operating countries separately."
+    },
+    {
+      "name": "삼성화재",
+      "canonical_name": "삼성화재해상보험 주식회사",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://m.samsungfire.com/v2/html/company/01/M_010_010_001.html",
+      "official_domains": [
+        "m.samsungfire.com"
+      ],
+      "checked_at": "2026-11-24",
+      "verification_method": "official_page",
+      "evidence_text": "삼성화재해상보험 기업개요는 본사 주소를 서울특별시 서초구로 명시한다."
+    },
+    {
       "name": "볼트업",
       "canonical_name": "엘지유플러스볼트업",
       "aliases": [

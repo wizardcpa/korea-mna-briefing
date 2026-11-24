@@ -1,22 +1,30 @@
 """Publish the location of the acquired business, separately from deal direction."""
 from __future__ import annotations
 
-from datetime import date
+from collections import defaultdict
+from datetime import date, datetime, timedelta
 from pathlib import Path
 import re
+import time
+from urllib.parse import urlsplit
 
 from newsclipper.country_codes import ISO_ALPHA2
 from newsclipper.geography_evidence import (
-    _load_registry, _valid_registry_row, transaction_asset_location,
+    _article_text, _fetch_article, _load_registry, _valid_registry_row, _location_evidence, _PLACES,
+    load_country_cache, save_country_cache, transaction_asset_location,
     validated_geography_parties, transaction_geography_headline,
 )
+from newsclipper.official_geography import KST, OfficialCountryLookup, verified_official_party
+from newsclipper.dedupe import canonical_article_url_key
+from newsclipper.sources.title_recovery import _is_public_article_url
 
 PROFILES = Path(__file__).resolve().parents[1] / "config" / "target-market-profiles.json"
 PLACE = {"한국": "KR", "국내": "KR", "미국": "US", "美": "US", "일본": "JP", "日": "JP",
          "중국": "CN", "영국": "GB", "독일": "DE", "프랑스": "FR", "베트남": "VN", "호주": "AU",
          "이스라엘": "IL", "해외": "foreign_unspecified"}
 LABEL = {"KR": "한국", "US": "미국", "JP": "일본", "CN": "중국", "GB": "영국", "DE": "독일",
-         "FR": "프랑스", "VN": "베트남", "AU": "호주", "AT": "오스트리아", "NO": "노르웨이", "IL": "이스라엘"}
+         "FR": "프랑스", "VN": "베트남", "AU": "호주", "AT": "오스트리아", "NO": "노르웨이", "IL": "이스라엘",
+         "JE": "저지"}
 Q = r"""['"‘’“”]?"""
 PART = r"(?:경영권\s*|지분(?:\s*[\d.]+%)?\s*)?"
 PRICE = r"(?:[\d.,]+\s*(?:조|억|만|천|원|달러|엔|유로|파운드|대|에|\s|\d|,|\.)*\s*)?"
@@ -39,6 +47,123 @@ def _object(name, title):
 
 def _profile_names(record):
     return [record["name"], *record.get("aliases", [])]
+
+
+def _profiles(day):
+    return [r for r in [*_load_registry(), *_load_registry(PROFILES)]
+            if r.get("relationship") in {"exact_legal_entity", "brand_operator"}
+            and not r.get("transaction_scope") and _valid_registry_row(r, day)]
+
+
+_PARTY = r"[A-Za-z가-힣0-9][A-Za-z가-힣0-9&.-]{1,45}"
+_ACTOR = re.compile(rf"^(?:\[[^\]]+\]\s*)*{Q}(?P<actor>{_PARTY}){Q}\s*[,，]\s*")
+_ACQUIRED = re.compile(rf"(?<![A-Za-z가-힣0-9]){Q}(?P<target>{_PARTY}?){Q}(?:을|를)?\s+(?:경영권\s*|지분(?:\s*[\d.]+%)?\s*)?"
+                       rf"{PRICE}(?P<action>공개매수|인수|매입|매각|양도)(?=$|[\s,…⋯]|에|를|합의|계약|검토|추진)")
+_UNBOUND = {"자회사", "현지법인", "사업부", "계열사", "저축은행", "업체", "스타트업", "경영권", "공장",
+            "지분", "기업", "회사", "사업", "대상회사", "공개매수", "주식", "기업가치", "최대주주"}
+_INCIDENTAL = re.compile(r"당시|지난해|재작년|과거|한때|인수\s*(?:때|이후|효과|자문|금융|지원)|매각\s*자문")
+_JOINT = re.compile(rf"^(?:\[[^\]]+\]\s*)*({_PARTY})\s*[,·ㆍ]\s*({_PARTY}?)(?:과|와)?\s+(?:흡수)?합병(?:\s|$)")
+_OPEN_SALE = re.compile(rf"^(?:\[[^\]]+\]\s*)*{Q}({_PARTY}?){Q}(?:의)?\s+(?:경영권\s*|지분\s*)?매각\s*(?:추진|절차|검토|장기화|착수)")
+
+
+def _article_trade(item):
+    """A direct actor/object pair, not a list of companies mentioned in a story."""
+    if item.origin == "dart":
+        if (urlsplit(item.url).hostname != "dart.fss.or.kr" or item.metadata.get("dart_detail_status") != "ok"
+                or not re.search("타법인주식|출자증권", item.title)):
+            return None
+        roles = item.metadata.get("transaction_party_roles") or {}
+        targets = roles.get("target") if isinstance(roles, dict) else None
+        kind = {"acquisition": "buyer", "sale": "seller"}.get(item.metadata.get("transaction_type"))
+        if kind and isinstance(targets, list) and len(targets) == 1 and isinstance(targets[0], str):
+            return kind, item.title.partition(" - ")[0], targets[0]
+        return None
+    head = re.split(r"[…⋯]|\.{3}|\s\|\s", transaction_geography_headline(item.title), maxsplit=1)[0]
+    actor = _ACTOR.match(head)
+    if _INCIDENTAL.search(head):
+        return None
+    if not actor:
+        sale = _OPEN_SALE.match(head)
+        if sale and sale[1] not in _UNBOUND:
+            return "open_sale", "", sale[1]
+        return None
+    # Anchor the actor and require the acquired object in the same clause.
+    # A branch/facility sale has its own target. A place next to the parent
+    # never establishes the location of its subsidiary or real estate.
+    tail = head[actor.end():]
+    if re.search(r"[,，;]|자회사|계열사|법인\s+지분|(?:공장|사업부|부동산|생산자산|영업권)\s*(?:을|를)?\s*(?:매각|인수)", tail):
+        return None
+    match = _ACQUIRED.search(tail)
+    if not match:
+        return None
+    target = match["target"].rstrip("'’")
+    if (target in _UNBOUND or target == actor["actor"] or not re.search(r"[가-힣A-Za-z]", target)
+            or re.search(r"\d(?:억|조|원|만)|\d%", target)):
+        return None
+    # More than one named object is not one legal target.
+    before_target = tail[:match.start()]
+    if re.search(r"[·ㆍ&]$|(?:와|과)\s*$", before_target):
+        return None
+    role = "seller" if match["action"] in {"매각", "양도"} else "buyer"
+    return role, actor["actor"], target
+
+
+def _trade_key(trade):
+    return tuple(v.casefold().strip() for v in trade)
+
+
+def _participant_countries(cluster, profiles):
+    countries = defaultdict(set)
+    names = {"buyer": set(), "seller": set()}
+    multi = False
+    targets = set()
+    for member in cluster.items:
+        item = member.item
+        trade = _article_trade(item)
+        if trade and trade[0] in names:
+            names[trade[0]].add(trade[1].casefold())
+            targets.add(trade[2].casefold())
+        meta = item.metadata
+        roles = meta.get("transaction_party_roles") or {}
+        for role in names:
+            values = roles.get(role, []) if isinstance(roles, dict) else None
+            if isinstance(values, str):
+                values = [values]
+            if not isinstance(values, (list, tuple)) or any(not isinstance(v, str) for v in values):
+                multi = True
+                continue
+            role_names = {v.strip().casefold() for v in values if v.strip()}
+            names[role].update(role_names)
+            country = meta.get(role + "_country")
+            if (trade and trade[0] == role and isinstance(country, str) and country in ISO_ALPHA2
+                    and (not role_names or role_names == {trade[1].casefold()})):
+                countries[(role, trade[1].casefold())].add(country)
+        for row in validated_geography_parties(item):
+            if row["role"] in names:
+                name = row["name"].casefold()
+                names[row["role"]].add(name)
+                countries[(row["role"], name)].add(row["country"])
+        multi |= bool(re.search(r"컨소시엄|공동\s*인수|[·ㆍ&][^,]{1,40}[,，]", item.title))
+    parties = {(role, name) for role in names for name in names[role]}
+    for party in parties:
+        for record in profiles:
+            if party[1] in {v.casefold() for v in _profile_names(record)}:
+                countries[party].add(record["country"])
+    linked = any(values == {"KR"} for values in countries.values())
+    foreign = (bool(names["buyer"]) and len(targets) == 1 and not multi and not linked
+               and all(len(countries[party]) == 1 and "KR" not in countries[party] for party in parties))
+    return linked, foreign
+
+
+def _market_result(observations, korean_participant, overseas_parties=False):
+    codes = {row["country"] for row in observations}
+    countries = codes - {"foreign_unspecified"}
+    conflicting = len(countries) > 1 or ("KR" in codes and len(codes) > 1)
+    market = ("unknown" if conflicting or not codes else "domestic" if codes == {"KR"} else "overseas")
+    country = next(iter(countries)) if len(countries) == 1 and not conflicting else ""
+    return {"country": country, "market": market, "korea_link": korean_participant, "evidence": observations,
+            "foreign_only": bool(market == "overseas" and country and overseas_parties and not korean_participant),
+            "reason": "conflicting_target_countries" if conflicting else "target_located" if codes else "target_not_located"}
 
 
 def assess_target_market(cluster, profiles):
@@ -98,23 +223,178 @@ def assess_target_market(cluster, profiles):
         for record in profiles:
             if any(_object(name, head) for name in _profile_names(record) if name.casefold() in head.casefold()):
                 add(record["country"], record["canonical_name"], "target_profile", record["source_url"])
-    codes = {row["country"] for row in observations}
-    countries = codes - {"foreign_unspecified"}
-    market = ("domestic" if codes == {"KR"} else "overseas" if codes and "KR" not in codes else "unknown")
-    country = next(iter(countries)) if market != "unknown" and len(countries) == 1 else ""
-    return {"country": country, "market": market, "korea_link": korean_participant, "evidence": observations,
-            "reason": "conflicting_target_countries" if len(countries) > 1 or ("KR" in codes and market == "unknown")
-            else "target_located" if codes else "target_not_located"}
+    return _market_result(observations, korean_participant)
 
 
 def prepare_target_markets(clusters, as_of: date):
-    profiles = [row for row in [*_load_registry(), *_load_registry(PROFILES)]
-                if row.get("relationship") in {"exact_legal_entity", "brand_operator"}
-                and not row.get("transaction_scope") and _valid_registry_row(row, as_of)]
+    profiles = _profiles(as_of)
     for cluster in clusters:
         result = assess_target_market(cluster, profiles)
         for member in cluster.items:
             member.item.metadata["_publication_target_market"] = result
+
+
+def _dated_source(item, cutoff):
+    return (_is_public_article_url(item.url) and item.published_at and item.published_at.tzinfo
+            and cutoff - timedelta(hours=72) <= item.published_at <= cutoff)
+
+
+_PLACE_MENTION = re.compile("|".join(_PLACES.values()) + "|국내")
+
+
+def _target_locations(text, target):
+    for segment in re.split(r"(?<=[.!?。])\s+|[|\r\n]+", text):
+        if len(segment) <= 4000 and target.casefold() in segment.casefold() and _PLACE_MENTION.search(segment):
+            yield from _location_evidence(segment, target)
+
+
+def _review_evidence(trade, item, profiles):
+    target = trade[2]
+    found = []
+    if item.origin == "dart":
+        row = item.metadata.get("dart_target_nationality")
+        if (isinstance(row, dict) and row.get("target") == target and isinstance(row.get("country"), str)
+                and row["country"] in ISO_ALPHA2):
+            found.append(dict(country=row["country"], target=target, basis="filing_target_nationality", source_url=item.url))
+    else:
+        host = urlsplit(item.url).hostname
+        parties = {name.casefold() for name in trade[1:] if name}
+        official_source = any(host in row["official_domains"] and parties.intersection(
+            name.casefold() for name in _profile_names(row)) for row in profiles)
+        basis = "same_deal_official_source" if official_source else "same_deal_report"
+        for country, quote in _target_locations(item.raw_snippet, target):
+            found.append(dict(country=country, target=target, basis=basis, source_url=item.url,
+                              evidence_text=quote))
+    for row in validated_geography_parties(item):
+        if row["role"] == "target" and row["name"].casefold() == target.casefold():
+            found.append(dict(country=row["country"], target=target, basis="same_deal_verified_target",
+                              source_url=row["source_url"], article_url=item.url))
+    return found
+
+
+def _claim(trade, item):
+    return dict(article_url=item.url, trade=list(trade), published_at=item.published_at.isoformat(), source_title=item.title)
+
+
+def _check_receipt(receipt, trade, item, day):
+    if any(receipt.get(field) != value for field, value in _claim(trade, item).items()):
+        return []
+    target = trade[2]
+    official = receipt.get("record")
+    if isinstance(official, dict) and verified_official_party(item, target, official, day):
+        return [dict(country=official["country"], target=target, basis="official_registry_api",
+                     source_url=official["source_url"], article_url=item.url)]
+    quote = receipt.get("body_quote")
+    if not isinstance(quote, str) or len(quote) > 1000:
+        return []
+    return [dict(country=code, target=target, basis="same_deal_body", source_url=item.url, evidence_text=text)
+            for code, text in _target_locations(quote, target)]
+
+
+def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datetime, allow_network=False,
+                                       cache_path=None, archived_evidence=None):
+    """Check target evidence after quality review, without changing identity or ledger facts."""
+    if as_of.tzinfo is None:
+        raise ValueError("Publication country review requires a timezone-aware collection cutoff")
+    day = as_of.astimezone(KST).date()
+    profiles = _profiles(day)
+    stats = dict(examined=0, resolved=0, conflicts=0, unbound=0, page_requests=0,
+                 page_errors=0, retrieved_evidence=[])
+    sources = defaultdict(dict)
+    for member in evidence_items:
+        item = member.item
+        if _dated_source(item, as_of) and (trade := _article_trade(item)) and trade[1]:
+            sources[_trade_key(trade)][canonical_article_url_key(item.url)] = (trade, item)
+    archived = defaultdict(list)
+    for row in archived_evidence or []:
+        if isinstance(row, dict) and isinstance(row.get("article_url"), str):
+            archived[row["article_url"]].append(row)
+    articles, entities = load_country_cache(cache_path)
+    deadline = time.monotonic() + 8
+    lookup = OfficialCountryLookup(entities, day, allow_network, deadline, 2.0)
+    pages = {}
+    for cluster in clusters:
+        record = cluster.representative.item.metadata.get("_publication_target_market")
+        if not isinstance(record, dict):
+            record = assess_target_market(cluster, profiles)
+        observations = list(record["evidence"])
+        linked, overseas_parties = _participant_countries(cluster, profiles)
+        if record["reason"] == "target_not_located":
+            stats["examined"] += 1
+            bound = {}
+            for member in cluster.items:
+                if _dated_source(member.item, as_of) and (trade := _article_trade(member.item)):
+                    key = _trade_key(trade)
+                    bound.setdefault(key, dict(sources.get(key, {})))[canonical_article_url_key(member.item.url)] = (trade, member.item)
+            # Several purported targets in one card cannot establish a country for the whole card.
+            targets = {key[2] for key in bound}
+            if len(targets) == 1:
+                checked = {}
+                for matching in bound.values():
+                    checked.update(matching)
+                for trade, item in checked.values():
+                    observations.extend(_review_evidence(trade, item, profiles))
+                # Registry records and archived publisher quotations must still
+                # belong to the exact present article, actor, action and target.
+                for trade, item in checked.values():
+                    receipts = list(archived[item.url])
+                    official = lookup.resolve(item, trade[2])
+                    if official:
+                        receipts.append(dict(_claim(trade, item), record=official))
+                    for receipt in receipts:
+                        evidence = _check_receipt(receipt, trade, item, day)
+                        observations.extend(evidence)
+                        if evidence and receipt not in stats["retrieved_evidence"]:
+                            stats["retrieved_evidence"].append(receipt)
+                if not observations and lookup.live:
+                    for key, (trade, item) in checked.items():
+                        if item.origin == "dart":
+                            continue
+                        if key not in pages:
+                            remaining = deadline - time.monotonic()
+                            if stats["page_requests"] >= 3 or remaining <= 0:
+                                break
+                            stats["page_requests"] += 1
+                            try:
+                                markup, url = _fetch_article(item.url, timeout=min(2.0, remaining), deadline=deadline)
+                                pages[key] = _article_text(markup, url)
+                            except Exception:
+                                stats["page_errors"] += 1
+                                pages[key] = ""
+                        for _, quote in _target_locations(pages[key], trade[2]):
+                            receipt = dict(_claim(trade, item), body_quote=quote)
+                            evidence = _check_receipt(receipt, trade, item, day)
+                            if evidence and receipt not in stats["retrieved_evidence"]:
+                                stats["retrieved_evidence"].append(receipt)
+                            observations.extend(evidence)
+            elif not bound:
+                # Joint mergers can lack a purchased-company role. Only
+                # establish one market if both named participants are proved.
+                for member in cluster.items:
+                    if not _dated_source(member.item, as_of):
+                        continue
+                    if match := _JOINT.match(member.item.title):
+                        records = [[r for r in profiles if name.casefold() in {v.casefold() for v in _profile_names(r)}]
+                                   for name in match.groups()]
+                        if all(records):
+                            observations.extend(dict(country=r["country"], target=r["canonical_name"], basis="merger_parties",
+                                                     source_url=r["source_url"]) for group in records for r in group)
+                if not observations:
+                    stats["unbound"] += 1
+        unique = []
+        for row in observations:
+            if row not in unique:
+                unique.append(row)
+        result = _market_result(unique, linked or record["korea_link"], overseas_parties)
+        if record["reason"] == "target_not_located":
+            stats["resolved"] += result["market"] != "unknown"
+            stats["conflicts"] += result["reason"] == "conflicting_target_countries"
+        for member in cluster.items:
+            member.item.metadata["_publication_target_market"] = result
+    if cache_path and lookup.changed:
+        save_country_cache(cache_path, articles, entities, stats)
+    stats["official_registry"] = lookup.stats
+    return stats
 
 
 def target_market_label(record):

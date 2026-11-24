@@ -13,6 +13,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from newsclipper.acquisition_inquiry import acquisition_inquiry_evidence
 from newsclipper.amounts import (
     KOREAN_WON_AMOUNT_PATTERN,
     format_korean_won_amount,
@@ -72,6 +73,7 @@ from newsclipper.issues import (
     funding_amount_review,
     funding_headline_rounds,
     issue_debug,
+    source_bound_inquiry_parties,
     sort_event_items_for_representative,
 )
 from newsclipper.item_quality import is_photo_caption, representative_sort_key
@@ -1405,6 +1407,13 @@ def _telegram_supplement_entries(
     title_facts = _telegram_title_facts(item, title)
     evidence = material_event_facts([item]) if evidence_facts is None else evidence_facts
     entries: list[tuple[str, set[str]]] = []
+    if item.item.origin != "dart" and evidence == {"status:acquisition-inquiry"}:
+        inquiry = acquisition_inquiry_evidence(item.item.title, item.item.raw_snippet)
+        if inquiry.get("role") == "disclosure":
+            label = "인수 가능성 타진"
+            if inquiry.get("inactive") == "true" and not acquisition_inquiry_evidence(title).get("inactive"):
+                label += " · 현재 검토 중단"
+            return [(label, evidence)] if label not in title else []
     if open_domestic_sale:
         entries.append(("국내 매물 검토 · 기사상 인수자 미확인", set()))
     if item.item.metadata.get("corporate_equity_review"):
@@ -1456,6 +1465,7 @@ def _telegram_supplement_entries(
         company for company in (related_companies or [])
         if (key := re.sub(r"[^가-힣a-z0-9]", "", company.lower()))
         and key not in title_key
+        and key not in _NON_PARTY_TERMS
         and company != seller
         and key not in {"부동산", "분리", "분할", "사업부", "마트사업부", "대형마트", "본체", "경영권", "지분", "자회사", "계열사"}
     ]
@@ -1623,6 +1633,8 @@ def _telegram_cluster_lines(
         lines.insert(-1, stake_line)
     if label := _public_market_label(cluster):
         lines.insert(-1, "- " + _tg(label))
+    if prior := primary.item.metadata.get("_prior_inquiry_report"):
+        lines.insert(-1, "- 이전 보도 | " + _telegram_link(prior["url"], "인수 타진 보도"))
     if len(cluster.items) <= 1:
         return lines
 
@@ -2320,6 +2332,8 @@ def _telegram_link_title_facts(item: ClassifiedItem) -> set[str]:
 def _telegram_title_facts(item: ClassifiedItem, title: str) -> set[str]:
     """Extract headline evidence without inheriting hidden parser metadata."""
 
+    if item.item.origin != "dart" and (inquiry := acquisition_inquiry_evidence(title)):
+        return {"status:acquisition-inquiry"} if inquiry["role"] == "disclosure" else {"status:observed"}
     visible_news = replace(item.item, title=title, raw_snippet="", metadata={})
     visible_item = replace(
         item,
@@ -2862,8 +2876,8 @@ def filter_telegram_delivery_clusters(
     either an official first-party source or coverage by multiple publishers.
     Unresolved geography is retained for the quality gate to validate the
     transaction itself; an uncertain country alone does not remove a card
-    from the separately labelled unresolved section. ``retain_unresolved_for_review`` remains
-    an accepted compatibility argument. The input list is the audit source.
+    from the separately labelled unresolved section. The final pass also checks
+    foreign-only evidence collected immediately before publication.
     """
 
     retained_ids: set[int] = set()
@@ -2895,14 +2909,10 @@ def filter_telegram_delivery_clusters(
             continue
 
         geography = _telegram_best_fit_geography(cluster)
-        if geography == GEO_UNKNOWN and event_type == EVENT_MNA:
-            # Missing roles cannot let verified foreign companies bypass the
-            # overseas materiality policy. A named Korean/unsupported-local
-            # candidate still remains visible pending its country evidence.
-            if not _unresolved_geography_requires_overseas_policy(cluster):
-                retained_ids.add(id(cluster))
-                continue
-        elif geography != GEO_FOREIGN:
+        overseas = geography == GEO_FOREIGN
+        if event_type == EVENT_MNA and not retain_unresolved_for_review:
+            overseas = _overseas_selection_scope(cluster)
+        if not overseas:
             retained_ids.add(id(cluster))
             continue
         if event_type == EVENT_MINORITY_EQUITY:
@@ -3829,6 +3839,12 @@ def _unresolved_geography_requires_overseas_policy(cluster: IssueCluster) -> boo
 def _overseas_selection_scope(cluster: IssueCluster) -> bool:
     if effective_event_type(_cluster_editorial_item(cluster)) != EVENT_MNA:
         return False
+    market = cluster.representative.item.metadata.get("_publication_target_market")
+    if isinstance(market, dict):
+        if market.get("market") == "domestic" or market.get("korea_link") is True:
+            return False
+        if market.get("market") == "overseas" and market.get("foreign_only") is True:
+            return True
     geography = _telegram_best_fit_geography(cluster)
     return geography == GEO_FOREIGN or (
         geography == GEO_UNKNOWN and _unresolved_geography_requires_overseas_policy(cluster)
@@ -4870,6 +4886,8 @@ def _is_funding_process_title(title: str) -> bool:
 
 
 def _transaction_amount(item: ClassifiedItem) -> str:
+    if item.item.origin != "dart" and acquisition_inquiry_evidence(item.item.title, item.item.raw_snippet):
+        return ""
     if item.item.metadata.get("voting_cap_subscription_evidence"):
         return ""
     if item.deal_status == "rumor" or item.item.metadata.get("_publication_amount") == "omit":
@@ -5161,7 +5179,7 @@ def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
         return _telegram_cluster_related_companies_with_entity_identity(cluster)
 
 
-_NON_PARTY_TERMS = frozenset({"간접", "직접", "cb", "eb", "bw", "전환사채", "교환사채", "보통주"})
+_NON_PARTY_TERMS = frozenset({"간접", "직접", "cb", "eb", "bw", "전환사채", "교환사채", "보통주", "금융", "it"})
 
 
 def _bound_conversion_parties(cluster: IssueCluster) -> list[str] | None:
@@ -5178,6 +5196,8 @@ def _bound_conversion_parties(cluster: IssueCluster) -> list[str] | None:
 def _telegram_cluster_related_companies_with_entity_identity(
     cluster: IssueCluster,
 ) -> list[str]:
+    if source_bound_inquiry_parties(cluster):
+        return []
     rejected_party_keys = {
         _company_alias_key(str(value))
         for member in cluster.items
@@ -6140,6 +6160,8 @@ def _cluster_to_dict_with_entity_identity(
         "display_metadata": [label for label, _facts in supplements] + ([market_label] if (market_label := _public_market_label(cluster)) else []),
         "display_section": _cluster_display_section(cluster),
         "public_section": _telegram_public_section(cluster),
+        **({"prior_inquiry_report": primary.item.metadata["_prior_inquiry_report"]}
+           if primary.item.metadata.get("_prior_inquiry_report") else {}),
         "target_market": primary.item.metadata.get("_publication_target_market"),
         "stage": editorial.stage,
         "event_type": effective_event_type(editorial),
@@ -6205,6 +6227,8 @@ def _cluster_bound_business_unit_parties(cluster: IssueCluster) -> list[str]:
 def _cluster_transaction_parties_with_entity_identity(
     cluster: IssueCluster,
 ) -> list[str]:
+    if inquiry_parties := source_bound_inquiry_parties(cluster):
+        return list(inquiry_parties)
     if (bound := _bound_conversion_parties(cluster)) is not None:
         return bound
     withdrawal_keys = {bidder_withdrawal_event_key(item) for item in cluster.items}

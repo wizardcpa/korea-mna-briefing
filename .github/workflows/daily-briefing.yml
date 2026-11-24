@@ -125,9 +125,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cache/geography-v1.json
-          key: geography-v1-${{ runner.os }}-${{ hashFiles('newsclipper/geography_evidence.py', 'newsclipper/official_geography.py', 'newsclipper/country_codes.py', 'config/entity-geography.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: geography-v1-${{ runner.os }}-${{ hashFiles('newsclipper/geography_evidence.py', 'newsclipper/official_geography.py', 'newsclipper/country_codes.py', 'newsclipper/target_market.py', 'newsclipper/dart_details.py', 'config/entity-geography.json', 'config/target-market-profiles.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            geography-v1-${{ runner.os }}-${{ hashFiles('newsclipper/geography_evidence.py', 'newsclipper/official_geography.py', 'newsclipper/country_codes.py', 'config/entity-geography.json') }}-
+            geography-v1-${{ runner.os }}-${{ hashFiles('newsclipper/geography_evidence.py', 'newsclipper/official_geography.py', 'newsclipper/country_codes.py', 'newsclipper/target_market.py', 'newsclipper/dart_details.py', 'config/entity-geography.json', 'config/target-market-profiles.json') }}-
 
       - name: Check required secrets
         if: steps.sent_guard.outputs.should_send == 'true'

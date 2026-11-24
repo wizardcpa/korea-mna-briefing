@@ -972,6 +972,37 @@ def _fetch_article(url: str, *, timeout: float, deadline: float) -> tuple[str, s
     raise ValueError("Unknown geography source encoding")
 
 
+def load_country_cache(cache_path):
+    if cache_path is not None:
+        try:
+            stored = json.loads(Path(cache_path).read_text(encoding="utf-8"))
+            if isinstance(stored, dict) and stored.get("schema_version") == 1:
+                articles, entities = stored.get("articles"), stored.get("entities")
+                return articles if isinstance(articles, dict) else {}, entities if isinstance(entities, dict) else {}
+        except (OSError, ValueError, TypeError):
+            pass
+    return {}, {}
+
+
+def save_country_cache(cache_path, articles, entities, stats):
+    path = Path(cache_path)
+    temporary = None
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as handle:
+            temporary = Path(handle.name)
+            json.dump(dict(schema_version=1, articles=articles, entities=entities), handle, ensure_ascii=False, indent=2)
+        temporary.replace(path)
+    except OSError:
+        stats["cache_write_failed"] = True
+    finally:
+        if temporary is not None:
+            try:
+                temporary.unlink(missing_ok=True)
+            except OSError:
+                stats["cache_write_failed"] = True
+
+
 def enrich_unknown_geographies(
     classified_items: list[ClassifiedItem], *, as_of: datetime | date,
     evidence_items: list[ClassifiedItem] | None = None,
@@ -989,18 +1020,7 @@ def enrich_unknown_geographies(
                                 unbound_items=0, entity_groups=0,
                                 shared_evidence_items=0, requested_urls=[])
     registry = _load_registry(registry_path)
-    cache: dict[str, Any] = {}
-    entity_cache: dict[str, dict] = {}
-    if cache_path is not None:
-        try:
-            stored = json.loads(Path(cache_path).read_text(encoding="utf-8"))
-            cache = stored.get("articles", {}) if stored.get("schema_version") == 1 else {}
-            if not isinstance(cache, dict):
-                cache = {}
-            if stored.get("schema_version") == 1 and isinstance(stored.get("entities"), dict):
-                entity_cache = stored["entities"]
-        except (OSError, ValueError, TypeError, AttributeError):
-            pass
+    cache, entity_cache = load_country_cache(cache_path)
     fetched: dict[str, str] = {}
     changed_cache = False
     # Read every existing quotation before spending network requests. Evidence
@@ -1181,21 +1201,6 @@ def enrich_unknown_geographies(
         else:
             item.metadata["geography_evidence"] = original
     if cache_path is not None and (changed_cache or lookup.changed):
-        path = Path(cache_path)
-        temporary = None
-        try:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as handle:
-                temporary = Path(handle.name)
-                json.dump(dict(schema_version=1, articles=cache, entities=entity_cache), handle, ensure_ascii=False, indent=2)
-            temporary.replace(path)
-        except OSError:
-            stats["cache_write_failed"] = True
-        finally:
-            if temporary is not None and temporary.exists():
-                try:
-                    temporary.unlink()
-                except OSError:
-                    stats["cache_write_failed"] = True
+        save_country_cache(cache_path, cache, entity_cache, stats)
     stats["elapsed_seconds"] = round(time.monotonic() - started, 3)
     return stats

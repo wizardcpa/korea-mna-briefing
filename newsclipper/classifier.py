@@ -20,6 +20,7 @@ from newsclipper.event_semantics import (
 )
 
 from newsclipper import regex as re
+from newsclipper.acquisition_inquiry import acquisition_inquiry_evidence
 from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 from newsclipper.geography_evidence import all_headline_subjects_verified_foreign
@@ -976,6 +977,11 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         stage, stage_tags = STRATEGIC_INVESTMENT_STAGE, ["의결권 한도 변경"]
     if item.metadata.get("corporate_equity_review"):
         stage, stage_tags = STRATEGIC_INVESTMENT_STAGE, ["투자유치 검토"]
+    if item.origin != "dart" and (inquiry := acquisition_inquiry_evidence(item.title, item.raw_snippet)):
+        if inquiry["role"] == "disclosure":
+            stage, stage_tags = "진행 중 딜/매각설", ["인수 가능성 타진"]
+        else:
+            stage, stage_tags = "시장 해설", [inquiry["subject"] + " 분석"] if inquiry["role"] == "analysis" else []
     if item.origin != "dart" and (disposal := current_disposal_parties(item.title)):
         stage, stage_tags = STRATEGIC_INVESTMENT_STAGE, ["지분 매각"]
         item.metadata["transaction_party_roles"] = {"seller": [disposal[0]], "target": [disposal[1]]}
@@ -1087,6 +1093,9 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
 def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     text = f"{item.title} {item.raw_snippet}"
     title = item.title
+    if (item.origin != "dart" and classified.event_type == EVENT_MNA
+            and acquisition_inquiry_evidence(title, item.raw_snippet).get("role") == "disclosure"):
+        return True
     if classified.event_type == EVENT_MINORITY_EQUITY and current_disposal_parties(title):
         return True
     # An agency's aggregate performance metric is not a funding round for
@@ -1375,6 +1384,12 @@ def make_summary(
 ) -> str:
     base = item.title.strip()
     base = re.sub(r"^\[[^\]]+\]\s*", "", base)
+    inquiry = acquisition_inquiry_evidence(item.title, item.raw_snippet) if item.origin != "dart" else {}
+    if inquiry.get("role") == "disclosure":
+        state = "인수 가능성을 타진한 뒤 검토를 중단했다는 보도" if inquiry.get("inactive") else "인수 가능성을 타진했다는 보도"
+        return f"{state}입니다. {base}"
+    if inquiry.get("role") == "analysis":
+        return f"앞서 보도된 인수 타진에 관한 해설입니다. 분석 주제는 {inquiry['subject']}입니다. {base}"
     if event_type == EVENT_STARTUP_FUNDING:
         return f"스타트업 자금조달 관점에서 확인할 항목입니다: {base}"
     if event_type == EVENT_IPO:

@@ -8,6 +8,7 @@ import urllib.request
 import zipfile
 from decimal import Decimal
 from typing import Any
+from newsclipper.country_codes import ISO_ALPHA2
 
 
 DART_DOCUMENT_ENDPOINT = "https://opendart.fss.or.kr/api/document.xml"
@@ -301,6 +302,9 @@ def extract_dart_transaction_detail(
     compact_roles = {role: values for role, values in role_values.items() if values}
     if compact_roles:
         result["transaction_party_roles"] = compact_roles
+    if transaction_type in {"acquisition", "sale"}:
+        if country := _target_nationality(rows, role_values["target"]):
+            result["dart_target_nationality"] = country
     if transaction_type == "merger" and _has_internal_merger_evidence(
         document,
         issuer=issuer,
@@ -319,6 +323,33 @@ def extract_dart_transaction_detail(
     if material_fields:
         result["transaction_material_fields"] = material_fields
     return result
+
+
+def _target_nationality(rows, targets):
+    """Read the nationality paired with the named issuer in its own table row."""
+    if len(targets) != 1:
+        return None
+    target = targets[0]
+    countries = set()
+    for cells in rows:
+        labels = [_normalize_label(c) for c in cells]
+        if not labels or re.sub(r"^\d+", "", labels[0]) not in ROLE_TERMS["target"]:
+            continue
+        if not any(c in COMPANY_LABEL_TERMS and _company_key(cells[i + 1]) == _company_key(target)
+                   for i, c in enumerate(labels[:-1])):
+            continue
+        for i, label in enumerate(labels[:-1]):
+            if label != "국적":
+                continue
+            raw = cells[i + 1].strip()
+            code = {"대한민국": "KR", "한국": "KR", "미국": "US", "일본": "JP", "중국": "CN",
+                    "영국": "GB", "독일": "DE", "프랑스": "FR", "캐나다": "CA", "호주": "AU",
+                    "싱가포르": "SG", "베트남": "VN"}.get(raw, raw.upper())
+            if code in ISO_ALPHA2:
+                countries.add(code)
+    if len(countries) == 1:
+        return {"target": target, "country": countries.pop()}
+    return None
 
 
 def should_enrich_dart_report(report_name: str) -> bool:

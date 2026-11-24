@@ -49,6 +49,7 @@ from newsclipper.quality_gate import (
 )
 from newsclipper.renderers import (
     MA_DOMESTIC_SECTION,
+    TELEGRAM_MA_SECTIONS,
     display_cluster_section,
     filter_telegram_delivery_clusters,
     public_cluster_section,
@@ -57,7 +58,7 @@ from newsclipper.renderers import (
     write_outputs,
 )
 from newsclipper.sample_data import sample_items
-from newsclipper.target_market import prepare_target_markets
+from newsclipper.target_market import prepare_target_markets, recheck_publication_target_markets
 from newsclipper.sources.dart import DartClient
 from newsclipper.sources.direct import DirectSourceClient
 from newsclipper.sources.naver import NaverNewsClient
@@ -362,8 +363,6 @@ def run_pipeline(
         event_facts=event_facts,
         as_of=collection_cutoff_at,
     )
-    # Presentation only: target geography must not change collection, country
-    # review, history, or which Korea-linked deals survive the foreign cap.
     prepare_target_markets(delivery_clusters, collection_cutoff_at.astimezone(KST).date())
     quality_public_ids = set(quality_gate_result.public_event_ids)
     quality_public_clusters = [
@@ -371,6 +370,15 @@ def run_pipeline(
         for cluster in telegram_delivery_clusters
         if history_event_id(cluster) in quality_public_ids
     ]
+    # Revisit a candidate's acquired business after the quality and history
+    # checks, while other same-deal articles and filings are still available.
+    # Use the result before the final foreign-deal policy and ranking pass.
+    market_candidates = [cluster for cluster in quality_public_clusters
+                         if public_cluster_section(cluster) in TELEGRAM_MA_SECTIONS]
+    source_statuses["target_market_recheck"] = recheck_publication_target_markets(
+        market_candidates, classified, as_of=collection_cutoff_at,
+        allow_network=mode == "live", cache_path=geography_cache_path if mode == "live" else None,
+    )
     provisional_top_items = _select_top_items(
         relevant,
         top_count,

@@ -45,6 +45,7 @@ from newsclipper.issues import (
     funding_headline_tranches,
     entity_name_variants,
     issue_debug,
+    source_bound_inquiry_parties,
     verified_typed_event_key,
 )
 from newsclipper.renderers import (
@@ -918,6 +919,25 @@ def _headline_bound_withdrawal_parties(cluster: IssueCluster) -> list[str]:
 
 
 def _validated_parties(cluster: IssueCluster) -> tuple[list[str], list[str]]:
+    if pair := source_bound_inquiry_parties(cluster):
+        actor, target = pair
+        # A named individual can end in a Korean particle-like syllable.
+        # A named office or the same principal in a verified earlier report
+        # corroborates the current attribution; a generic role never qualifies.
+        earlier_report = any(
+            isinstance(prior := row.item.metadata.get("_prior_inquiry_report"), dict)
+            and prior.get("principal") == _normalize_token(actor) and prior.get("target") == _normalize_token(target)
+            and prior.get("url") != row.item.url
+            for row in cluster.items
+        )
+        identified_person = actor not in _GENERIC_PARTIES and re.fullmatch(r"[가-힣]{2,4}", actor) and (earlier_report or any(
+            re.search(rf"(?<![가-힣]){re.escape(actor)}(?:\s+[가-힣A-Za-z0-9&]{{1,20}}){{0,2}}\s*(?:회장|대표|창업자)",
+                      f"{row.item.title} {row.item.raw_snippet}")
+            for row in cluster.items
+        ))
+        invalid = [value for value in pair if _is_invalid_party(value)
+                   and not (value == actor and identified_person)]
+        return sorted(_normalize_token(value) for value in pair if value not in invalid), invalid
     raw_values: list[str] = []
     party_values: set[str] = set()
     for item in cluster.items:
@@ -1117,6 +1137,10 @@ def _invalid_identity_subjects(
         values = event_id.removeprefix("event:deal:").split("|")[:-1]
     else:
         return []
+    if cluster is not None and event_id.endswith("|acquisition-inquiry"):
+        pair = source_bound_inquiry_parties(cluster)
+        if pair and [_normalize_token(value) for value in pair] == values:
+            return _validated_parties(cluster)[1]
     if (
         cluster is not None
         and event_id.endswith("|business-transfer")
@@ -1273,6 +1297,8 @@ def _semantic_signature(
 ) -> str:
     if policy_topic:
         return policy_topic
+    if source_bound_inquiry_parties(cluster):
+        return history_event_id(cluster).removeprefix("event:")
     if cluster.key.startswith("event:leg:") and all(r.item.metadata.get("_transaction_leg") == cluster.key for r in cluster.items):
         return cluster.key
     if anchored := _headline_evidence_signature(cluster):

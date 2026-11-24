@@ -141,6 +141,18 @@ class July30PublicSectionsTest(unittest.TestCase):
         self.assertIn("사이에라", text)
         self.assertNotIn("해시키", text)
 
+    def test_market_recheck_applies_foreign_materiality_and_corroboration(self) -> None:
+        for price, publishers, expected in (("9억달러", 2, False), ("10억달러", 1, False), ("10억달러", 2, True)):
+            with self.subTest(price=price, publishers=publishers):
+                item = _classified(f"헤론테크, 다이아소프트 {price}에 인수", index=20)
+                cluster, = cluster_items(_corroborated(item) if publishers == 2 else [item])
+                self.assertEqual(len(filter_telegram_delivery_clusters([cluster])), 1)
+                market = {"market": "overseas", "foreign_only": True, "korea_link": False}
+                cluster.representative.item.metadata["_publication_target_market"] = market
+                self.assertEqual(bool(filter_telegram_delivery_clusters([cluster])), expected)
+                market.update(foreign_only=False, korea_link=True)
+                self.assertEqual(len(filter_telegram_delivery_clusters([cluster])), 1)
+
     def test_foreign_threshold_uses_current_headline_only(self) -> None:
         at_threshold = _classified(
             "사이에라, 10억달러에 오아시스 시큐리티 인수",

@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
+from newsclipper.acquisition_inquiry import acquisition_inquiry_evidence
 from newsclipper.amounts import (
     canonical_korean_won_amount,
     grant_funding_amount_role,
@@ -43,7 +44,7 @@ from newsclipper.company_extractor import (
     VOTING_CAP_CHANGE,
     voting_cap_subscription_evidence,
 )
-from newsclipper.entity_identity import legacy_acronym_event_ids
+from newsclipper.entity_identity import compact_entity_text, legacy_acronym_event_ids
 from newsclipper.transaction_evidence import (
     current_disposal_parties,
     confirmed_contract_clauses,
@@ -1120,6 +1121,10 @@ def _receipt_transaction_signature(item: ClassifiedItem) -> tuple[str, str, str]
     )
 
     title, snippet = item.item.title, item.item.raw_snippet
+    if item.item.origin != "dart" and (inquiry := acquisition_inquiry_evidence(title, snippet)):
+        if inquiry["role"] == "disclosure":
+            return compact_entity_text(inquiry["actor"]), compact_entity_text(inquiry["target"]), "acquisition"
+        return None
     consortium = issuer_led_consortium_evidence(title, snippet)
     if consortium:
         buyers = sorted(canonical_company_name(str(value)) for value in consortium['buyers'])
@@ -1201,6 +1206,10 @@ def _receipt_corrected_event_signature(item: ClassifiedItem) -> tuple[str, str] 
     from newsclipper.event_semantics import self_tender_issuer
     from newsclipper.company_extractor import governance_succession_evidence
 
+    if item.item.origin != "dart" and (inquiry := acquisition_inquiry_evidence(item.item.title, item.item.raw_snippet)):
+        if inquiry["role"] == "analysis":
+            return "inquiry-analysis", "|".join((compact_entity_text(inquiry["actor"]),
+                                                  compact_entity_text(inquiry["target"]), inquiry["angle"]))
     rumor = subsidiary_sale_rumor_evidence(item.item.title, item.item.raw_snippet)
     if rumor:
         return 'local-bank-sale-rumor', rumor['jurisdiction'] + '|' + canonical_company_name(rumor['target'])
@@ -1221,6 +1230,27 @@ def _receipt_corrected_event_signature(item: ClassifiedItem) -> tuple[str, str] 
     return None
 
 
+def _sent_inquiry_pair(title: str, sent_entries: dict[str, Any]) -> tuple[str, str] | None:
+    inquiry = acquisition_inquiry_evidence(title)
+    if inquiry:
+        if inquiry["role"] == "disclosure":
+            return compact_entity_text(inquiry["actor"]), compact_entity_text(inquiry["target"])
+        return None
+    # A company-prefixed person's name may need the original snippet to
+    # resolve. A corrected sent ID can supply its roles if the prior card
+    # actually displayed the inquiry and still names both parties.
+    if not re.search(r"인수.{0,12}(?:타진|검토)", title):
+        return None
+    visible = compact_entity_text(title)
+    pairs = set()
+    for event_id, entry in sent_entries.items():
+        match = re.fullmatch(r"event:deal:([^|:]+)\|([^|:]+)\|acquisition-inquiry", event_id)
+        if (match and "status:acquisition-inquiry" in entry.get("facts", [])
+                and all(name in visible for name in match.groups())):
+            pairs.add(match.groups())
+    return next(iter(pairs)) if len(pairs) == 1 else None
+
+
 def _receipt_identity_comparison_facts(
     cards: list[tuple[str, str, datetime]],
     current_items: dict[str, list[ClassifiedItem]], events: dict[str, Any],
@@ -1239,9 +1269,26 @@ def _receipt_identity_comparison_facts(
     wanted: dict[tuple[str, str, str], set[str]] = {}
     wanted_analyses: dict[tuple[str, str], set[str]] = {}
     wanted_corrections: dict[tuple[str, str], set[str]] = {}
+    inquiry_commentaries: dict[tuple[str, str], list[ClassifiedItem]] = {}
+    inquiry_steps: dict[tuple[str, str], set[str]] = {}
     wanted_owner_results: dict[tuple[str, str], set[str]] = {}
     wanted_scopes: dict[tuple[str, str], set[str]] = {}
     for event_id, items in current_items.items():
+        # A source-named person need not resolve as a company. Bridge an
+        # otherwise unscoped signing/closing only to a verified sent inquiry
+        # with the exact same inquirer and target in the same order.
+        if event_id.startswith("event:article:") and len(items) == 1:
+            step = re.fullmatch(r"([가-힣A-Za-z0-9&.]+)\s*[,，]\s*([가-힣A-Za-z0-9&.]+)\s+"
+                                r"인수\s*(?:(?:본)?계약\s*체결|완료|종결)[.!]?", items[0].item.title.strip())
+            if step:
+                pair = (compact_entity_text(step[1]), compact_entity_text(step[2]))
+                inquiry_steps.setdefault(pair, set()).add(event_id)
+        for item in items:
+            item.item.metadata.pop("_prior_inquiry_report", None)
+            inquiry = acquisition_inquiry_evidence(item.item.title, item.item.raw_snippet)
+            if item.item.origin != "dart" and inquiry.get("role") == "analysis":
+                pair = (compact_entity_text(inquiry["actor"]), compact_entity_text(inquiry["target"]))
+                inquiry_commentaries.setdefault(pair, []).append(item)
         scoped = {_receipt_process_or_funding_scope(item) for item in items}
         scoped.discard(None)
         if len(scoped) == 1:
@@ -1279,7 +1326,7 @@ def _receipt_identity_comparison_facts(
         signatures = {signature for item in items if (signature := _receipt_transaction_signature(item))}
         if len(signatures) == 1:
             wanted.setdefault(next(iter(signatures)), set()).add(event_id)
-    if not (wanted or wanted_analyses or wanted_corrections or wanted_owner_results or wanted_scopes) or not cards:
+    if not (wanted or wanted_analyses or wanted_corrections or wanted_owner_results or wanted_scopes or inquiry_steps) or not cards:
         return {}
     from newsclipper.classifier import classify_item
     from newsclipper.config import load_queries
@@ -1292,13 +1339,26 @@ def _receipt_identity_comparison_facts(
         if (url_hash, title) in seen:
             continue
         seen.add((url_hash, title))
-        entries = [events[key] for key in ids_by_url_hash.get(url_hash, ()) if isinstance(events.get(key), dict)]
-        if not any(entry.get("last_sent") and abs(_parse_ledger_timestamp(entry["last_sent"]) - sent_at) <= timedelta(minutes=2)
-                   for entry in entries):
+        sent_entries = {
+            key: entry for key in ids_by_url_hash.get(url_hash, ())
+            if isinstance((entry := events.get(key)), dict) and entry.get("last_sent")
+            and abs(_parse_ledger_timestamp(entry["last_sent"]) - sent_at) <= timedelta(minutes=2)
+        }
+        if not sent_entries:
             continue
         # The empty snippet is deliberate: metadata and an unseen article body
         # cannot supply facts that the recipient never saw in the sent card.
         projected = classify_item(NewsItem(title, url, urlsplit(url).hostname or "", sent_at, "", "news_search"), queries)
+        if (inquiry_commentaries or inquiry_steps) and (pair := _sent_inquiry_pair(title, sent_entries)):
+            for event_id in inquiry_steps.get(pair, ()):
+                result.setdefault(event_id, set()).add("status:acquisition-inquiry")
+            for commentary in inquiry_commentaries.get(pair, ()):
+                prior = commentary.item.metadata.get("_prior_inquiry_report")
+                if url != commentary.item.url and (not prior or prior["sent_at"] < sent_at.isoformat()):
+                    commentary.item.metadata["_prior_inquiry_report"] = {
+                        "title": title, "url": url, "sent_at": sent_at.isoformat(),
+                        "principal": pair[0], "target": pair[1],
+                    }
         if re.search(r'(?:당국|감독청).{0,20}공식\s*보고\s*없', title):
             # Older sends did not record the regulator's statement as a fact.
             # Bind its exact visible title and URL to current source-backed
@@ -1487,6 +1547,20 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     items = [item for item in items if item.item.origin == "dart" or not headline_is_operational_investment(item.item.title, item.item.raw_snippet)]
     if not items:
         return {"status:observed"}
+    independent = []
+    inquiry_facts: set[str] = set()
+    for row in items:
+        inquiry = acquisition_inquiry_evidence(row.item.title, row.item.raw_snippet) if row.item.origin != "dart" else {}
+        if not inquiry:
+            independent.append(row)
+        elif inquiry["role"] == "disclosure":
+            inquiry_facts.add("status:acquisition-inquiry")
+    if len(independent) < len(items):
+        # Neither an exploratory budget nor a retrospective description is a
+        # price or an agreement. Independently sourced later steps still count.
+        if independent:
+            inquiry_facts.update(material_event_facts(independent))
+        return inquiry_facts or {"status:observed"}
     if all(item.item.metadata.get("corporate_equity_review") for item in items):
         return {"stage:ongoing"}
     if all(item.item.origin != "dart" and "의결" in item.item.title for item in items):
@@ -5038,6 +5112,8 @@ def _material_additions(
     current: set[str], previous: set[str], *, explicit_price_change: bool = False,
 ) -> set[str]:
     additions = current - previous
+    if previous.intersection({"status:contract", "status:completed", "status:binding-bid", "status:preferred-bidder"}):
+        additions.discard("status:acquisition-inquiry")
     if not additions:
         return set()
 

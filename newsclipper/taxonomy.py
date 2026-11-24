@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from newsclipper import regex as re
+from newsclipper.acquisition_inquiry import acquisition_inquiry_evidence
 from dataclasses import dataclass
 from datetime import date, timedelta, timezone
 from functools import lru_cache
@@ -611,6 +612,15 @@ FOREIGN_CONTEXT_TERMS = (
 
 
 def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
+    if item.origin != "dart" and (inquiry := acquisition_inquiry_evidence(item.title, item.raw_snippet)):
+        if inquiry["role"] == "recap":
+            return EditorialTaxonomy(EVENT_NON_DEAL, STATUS_UNKNOWN, CONTROL_UNKNOWN,
+                                     INVESTOR_UNKNOWN, infer_geography(item), ROLE_ANALYSIS)
+        if inquiry["role"] == "analysis":
+            return EditorialTaxonomy(EVENT_MARKET_INSIGHT, STATUS_UNKNOWN, CONTROL_UNKNOWN,
+                                     INVESTOR_UNKNOWN, infer_geography(item), ROLE_ANALYSIS)
+        return EditorialTaxonomy(EVENT_MNA, STATUS_REVIEW, CONTROL_UNKNOWN,
+                                 INVESTOR_UNKNOWN, infer_geography(item), ROLE_TRANSACTION)
     if item.origin != "dart" and current_disposal_parties(item.title):
         return EditorialTaxonomy(EVENT_MINORITY_EQUITY, STATUS_ANNOUNCED, CONTROL_UNKNOWN,
                                  INVESTOR_UNKNOWN, infer_geography(item), ROLE_TRANSACTION)
@@ -6690,6 +6700,8 @@ def is_material_mna_market_insight(title: str, raw_snippet: str = "") -> bool:
     into this category.
     """
 
+    if acquisition_inquiry_evidence(title, raw_snippet).get("role") == "analysis":
+        return True
     if is_portfolio_transaction_impact_analysis(title, raw_snippet) or is_governance_deal_history_analysis(title, raw_snippet):
         return True
     headline = _compact(title)

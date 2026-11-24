@@ -422,6 +422,7 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
     sent = json.loads(sent_path.read_text(encoding="utf-8"))
     title_evidence, title_evidence_review = {}, {"status": "not_available"}
     geography_evidence, geography_evidence_review = {}, {"status": "not_available"}
+    target_evidence = []
     if title_evidence_path is not None:
         audit = json.loads(title_evidence_path.read_text(encoding="utf-8"))
         title_evidence, title_evidence_review = archived_title_recoveries(
@@ -430,6 +431,10 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
         title_evidence_review.update(status="validated_archive", path=str(title_evidence_path), sha256=digest(title_evidence_path))
         geography_evidence, geography_evidence_review = archived_geography_evidence(audit, payload, sent)
         geography_evidence_review.update(status="validated_archive", path=str(title_evidence_path), sha256=digest(title_evidence_path))
+        statuses = audit.get("source_statuses")
+        review = statuses.get("target_market_recheck") if isinstance(statuses, dict) else None
+        if isinstance(review, dict) and isinstance(review.get("retrieved_evidence"), list):
+            target_evidence = review["retrieved_evidence"]
     start = datetime.fromisoformat(payload["collection_started_at"])
     cutoff = datetime.fromisoformat(sent["collection_cutoff_at"])
     generated = datetime.fromisoformat(sent["generated_at"])
@@ -501,6 +506,11 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
             geography_runs.append({**archived, "requests": stats.get("requests", 0)})
             return stats
         stack.enter_context(patch("newsclipper.pipeline.enrich_unknown_geographies", side_effect=offline_geography))
+        original_target_recheck = pipeline_module.recheck_publication_target_markets
+        def offline_target_recheck(*args, **kwargs):
+            return original_target_recheck(*args, **dict(kwargs, allow_network=False, cache_path=None,
+                                                         archived_evidence=target_evidence))
+        stack.enter_context(patch("newsclipper.pipeline.recheck_publication_target_markets", side_effect=offline_target_recheck))
         for target in (
             "urllib.request.urlopen", "urllib.request.OpenerDirector.open",
             "socket.socket.connect", "socket.socket.connect_ex",

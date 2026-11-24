@@ -4,6 +4,7 @@ from newsclipper import regex as re
 from functools import lru_cache
 
 from newsclipper.amounts import iter_korean_won_amounts
+from newsclipper.acquisition_inquiry import acquisition_inquiry_evidence
 from newsclipper.models import NewsItem
 from newsclipper.dart_details import is_dart_schema_label_value
 from newsclipper.entity_identity import acronym_to_hangul, compact_entity_text
@@ -3272,9 +3273,21 @@ def proposed_stake_sale(title: str, snippet: str) -> tuple[str, str, str, str] |
 
 
 def attach_companies(item: NewsItem) -> None:
+    previous = item.metadata.pop("acquisition_inquiry_parties", None)
+    if isinstance(previous, list) and len(previous) == 2:
+        actor, target = previous
+        if item.metadata.get("transaction_party_roles") == {"buyer": [actor], "target": [target]}:
+            item.metadata.pop("transaction_party_roles")
+        if item.metadata.get("transaction_parties") == previous:
+            item.metadata.pop("transaction_parties")
     if item.origin == "dart":
         _remove_dart_schema_parties(item)
         _bind_dart_merger_issuer_spelling(item)
+    elif inquiry := acquisition_inquiry_evidence(item.title, item.raw_snippet):
+        item.metadata["transaction_party_roles"] = {"buyer": [inquiry["actor"]], "target": [inquiry["target"]]}
+        parties = [inquiry["actor"], inquiry["target"]]
+        item.metadata["transaction_parties"] = parties
+        item.metadata["acquisition_inquiry_parties"] = list(parties)
     elif sale := proposed_stake_sale(item.title, item.raw_snippet):
         seller, target, _, buyer = sale
         item.metadata["transaction_party_roles"] = {"seller": [seller], "target": [target], "buyer": [buyer]}
@@ -3590,6 +3603,15 @@ def announced_corporate_acquisition_parties(title: str) -> tuple[str, str] | Non
     headline = re.sub(r"^(?:美|英|日|中|獨|佛|加|豪|印)\s*|^(?:미|영|일|독)\s+", "", headline)
     amount = r"\d[\d,.]*\s*(?:조|억|만)\s*(?:원|달러|엔|유로|파운드)?\s*(?:에|규모로)?"
     descriptor = r"(?:(?:[가-힣A-Za-z0-9·]+\s+){0,4}(?:기업|회사|업체|스타트업)\s+|(?:포토레지스트|반도체소재|화학소재)\s+)?"
+    # A location immediately before the acquiree qualifies the name. It
+    # cannot stand in for a company or establish its legal domicile.
+    agreement = re.search(r"인수(?:에)?\s*합의(?:했다|해)?\s*$",
+                          re.split(r"[…⋯]|\.{3}", headline, maxsplit=1)[0])
+    if agreement:
+        if re.search(r"철회|결렬|취소|무산|부인|사실\s*무근|오보|반박|해지|번복|한때|과거|지난해|[?？]", headline):
+            return None
+        descriptor = (r"(?:(?:서울|부산|대구|인천|광주|대전|울산|세종|국내|한국|미국|일본|영국|독일)"
+                      r"\s+(?:소재\s+)?)?" + descriptor)
     match = re.match(
         rf"^(?P<buyer>{COMPANY_CORE})\s*(?:[,，]\s*|\s+(?=[‘'\"“]))"
         rf"{descriptor}[‘'\"“]?(?P<target>{COMPANY_CORE})[’'\"”]?\s*"
@@ -3598,15 +3620,19 @@ def announced_corporate_acquisition_parties(title: str) -> tuple[str, str] | Non
     if not match:
         return None
     tail = match["tail"]
-    if not re.match(r"^(?:\s*발표(?=$|[\s.…⋯,，])|한다(?=$|[\s.…⋯,，])|$|[.…⋯,，])", tail):
+    reported_agreement = bool(agreement and re.match(r"^(?:에)?\s*합의", tail))
+    if not reported_agreement and not re.match(r"^(?:\s*발표(?=$|[\s.…⋯,，])|한다(?=$|[\s.…⋯,，])|$|[.…⋯,，])", tail):
         return None
-    if re.search(r"철회|취소|무산|부인|사실\s*무근|예정|계획|가능성|검토|추진", tail[:28]):
+    if not reported_agreement and re.search(r"철회|취소|무산|부인|사실\s*무근|예정|계획|가능성|검토|추진", tail[:28]):
         return None
     buyer, target = (clean_company_candidate(match[key]) for key in ("buyer", "target"))
     if (not buyer or not target or buyer == target
             or target.endswith(("사업", "사업부", "사업부문", "공장", "건물", "데이터센터", "채무", "보증금"))
             or target in {"기업", "회사", "업체", "자회사", "계열사", "사업권", "잔액", "낙찰자"}
             or re.search(r"(?:에게|에|을|를|의)$", target)):
+        return None
+    if reported_agreement and (not all(is_plausible_transaction_entity(n) for n in (buyer, target))
+                               or target in {"채권", "회사채", "사채", "전환사채", "전세금", "대출", "보험", "재고", "주택", "부동산", "물량", "미분양"}):
         return None
     return buyer, target
 

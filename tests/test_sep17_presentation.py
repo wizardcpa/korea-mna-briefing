@@ -38,6 +38,14 @@ class September17PresentationTest(unittest.TestCase):
         self.assertNotIn('부동산', text)
         self.assertNotIn('분리', text)
 
+    def test_industry_labels_are_not_related_parties_but_qualified_names_remain(self):
+        item = _manual('EY한영, 투이컨설팅 인수', index=1, event_type='mna')
+        text = '\n'.join(_telegram_item_lines(item, idx=1, include_stage=False,
+                      related_companies=['금융', 'IT', 'JB금융']))
+        self.assertIn('관련 회사: JB금융', text)
+        self.assertNotIn('관련 회사: 금융', text)
+        self.assertNotIn('IT', text)
+
     def test_similar_coverage_keeps_count_with_one_additional_link(self):
         items = [_manual('가비아 공개매수 추진', index=i, event_type='mna') for i in range(1, 6)]
         cluster = IssueCluster(key='gabia', representative=items[0], items=items)
