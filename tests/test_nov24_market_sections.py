@@ -112,6 +112,25 @@ class November24MarketSectionsTest(unittest.TestCase):
         converted, = self.reviewed(("비바코, 다이렉트미드스트림 인수 본계약 체결",
                                     "기본 거래가치는 4000만달러(약 550억원)다."))
         self.assertTrue(foreign_only_transaction_text(converted))
+        # A Korean customer, a Korean market plan or a Korean revenue figure
+        # says nothing about who buys; it no longer lifts the overseas cap.
+        for snippet in (
+            "비바코는 다이렉트미드스트림 지분 100%를 4000만달러에 인수한다. 삼성전자는 다이렉트미드스트림의 고객사다.",
+            "비바코는 다이렉트미드스트림 지분 100%를 4000만달러에 인수한다. 국내 시장 진출도 검토한다.",
+            "비바코는 다이렉트미드스트림 지분 100%를 4000만달러에 인수한다. 회사의 한국 매출은 300억원이다.",
+        ):
+            with self.subTest(snippet=snippet):
+                cluster, = self.reviewed(("비바코, 다이렉트미드스트림 인수 본계약 체결", snippet))
+                self.assertTrue(foreign_only_transaction_text(cluster))
+                self.assertEqual(filter_telegram_delivery_clusters([cluster]), [])
+        # A Korean party or place in the deal clause itself still counts.
+        for snippet in (
+            "국내 중견기업 비바코는 다이렉트미드스트림 지분 100%를 4000만달러에 인수한다.",
+            "다이렉트미드스트림은 삼성전자에 지분 100%를 4000만달러에 매각한다.",
+        ):
+            with self.subTest(snippet=snippet):
+                cluster, = self.reviewed(("비바코, 다이렉트미드스트림 인수 본계약 체결", snippet))
+                self.assertFalse(foreign_only_transaction_text(cluster))
 
     def test_korean_participants_and_unitless_won_amounts_are_not_foreign_only(self):
         # Replays of 11/20 and 11/23: a Korean group's US subsidiary and a Korean
