@@ -1603,8 +1603,12 @@ def _telegram_cluster_presentation_kwargs(cluster: IssueCluster) -> dict:
     }
 
 
-def _reported_sale_stake_line(cluster: IssueCluster) -> str:
-    """Show the seller's proposed tranche, never the buyer's resulting holding."""
+def _reported_sale_stake_line(cluster: IssueCluster, title: str = "") -> str:
+    """Show the seller's proposed tranche, never the buyer's resulting holding.
+
+    The line is omitted when the visible headline already states the same
+    percentage; the tranche's source article is one of the card's links.
+    """
     evidence: dict[tuple[str, str, str], str] = {}
     for row in cluster.items:
         item = row.item
@@ -1616,8 +1620,10 @@ def _reported_sale_stake_line(cluster: IssueCluster) -> str:
             evidence[key] = min(item.url, evidence.get(key, item.url))
     if len(evidence) != 1:
         return ""
-    (seller, target, pct), url = next(iter(evidence.items()))
-    return _tg(f"- 매각 논의 지분: {seller} 보유 {target} {pct}% | ") + _telegram_link(url, "근거 보도")
+    (seller, target, pct), _url = next(iter(evidence.items()))
+    if re.search(rf"(?<![\d.]){re.escape(str(pct))}\s*%", re.sub(r"<[^>]*>", "", title)):
+        return ""
+    return _tg(f"- 매각 논의 지분: {seller} 보유 {target} {pct}%")
 
 
 def _telegram_cluster_lines(
@@ -1634,12 +1640,12 @@ def _telegram_cluster_lines(
         history_status=history_status, material_fact_delta=material_fact_delta,
         **_telegram_cluster_presentation_kwargs(cluster),
     )
-    if not suppress_amount and (stake_line := _reported_sale_stake_line(cluster)):
+    if not suppress_amount and (stake_line := _reported_sale_stake_line(cluster, lines[0] if lines else "")):
         lines.insert(-1, stake_line)
     if label := _compact_market_label(cluster):
         lines.insert(-1, "- " + _tg(label))
     if prior := primary.item.metadata.get("_prior_inquiry_report"):
-        lines.insert(-1, "- 이전 보도 | " + _telegram_link(prior["url"], "인수 타진 보도"))
+        lines.insert(-1, _prior_report_line(prior))
     if (amount_tag := _card_amount_tag(cluster, primary, lines)) and lines and lines[0].endswith("</b>"):
         # Display only: the tag never becomes a delivered price fact, so a
         # later outlet's slightly different figure cannot cause a resend.
@@ -3797,6 +3803,17 @@ def _public_market_label(cluster: IssueCluster) -> str:
     return target_market_label(record)
 
 
+def _prior_report_line(prior: dict) -> str:
+    """Name the briefing date and headline of the report this card follows."""
+    headline = _telegram_display_title(str(prior.get("title") or ""), source_url=str(prior.get("url") or ""))
+    try:
+        sent = datetime.fromisoformat(str(prior["sent_at"])).astimezone(KST)
+        label = f"- {sent.month}/{sent.day} 브리핑: "
+    except (KeyError, TypeError, ValueError):
+        label = "- 앞선 보도: "
+    return _tg(label) + _telegram_link(str(prior.get("url") or ""), f"{headline} ↗" if headline else "원문 ↗")
+
+
 def _compact_market_label(cluster: IssueCluster) -> str:
     """Target-country label without repeating what the section already says."""
     label = _public_market_label(cluster)
@@ -5760,6 +5777,12 @@ def _is_dart_correction_title(title: str) -> bool:
     )
 
 
+_LEADING_CORNER_TAGS = (
+    r"^(?:\[(?:분석|이슈|해설|기획|초점\+?|인터뷰|종합|기업\s*리포트|HIT알공|장외시황|K유니콘\s*리포트|마켓인|"
+    r"글로벌\s*바이오워치|시그널|더시그널|fn마켓워치|M&A복덕방|이슈\s*분석|딜\s*분석)\]\s*)+"
+)
+
+
 def _telegram_display_title(value: str, *, source_url: str = "") -> str:
     title = re.sub(r"[\ufeff\u200b\u2060]", "", str(value or ""))
     title = re.sub(r"\s+", " ", title).strip()
@@ -5782,6 +5805,14 @@ def _telegram_display_title(value: str, *, source_url: str = "") -> str:
     # Correct an observed publisher typo only in the presentation layer; the
     # source title remains intact in JSON and the linked article.
     title = re.sub(r"(?<=인수)\s+안냐(?=[,，\s])", " 아냐", title)
+    if (urlsplit(source_url).hostname or "") != "dart.fss.or.kr":
+        # A bracket after the headline is the outlet's corner or update
+        # marker ("[시그널]", "[fn마켓워치]", "(종합2보)"), not part of the
+        # story. Leading brackets are removed only for known corner names so
+        # topical labels such as "[2026 국감]" or "[이나인페이 IPO]" remain.
+        stripped = re.sub(r"(?:\s*(?:\[[^\[\]]{1,20}\]|[(（](?:종합\d*보?|\d보)[)）]))+\s*$", "", title)
+        stripped = re.sub(_LEADING_CORNER_TAGS, "", stripped, flags=re.IGNORECASE)
+        title = stripped.strip() or title
     # Publisher/editorial badges duplicate our own status label.  Preserve
     # topical brackets such as "[우버 배민 인수]" and roundup labels.
     return re.sub(r"^(?:(?:\[(?:단독|속보|invest|더벨|IB탈탈털기)\]|\(단독\))\s*)+", "", title, flags=re.IGNORECASE)

@@ -11,7 +11,8 @@ from newsclipper.models import Briefing, ClassifiedItem, NewsItem
 from newsclipper.preflight import run_daily_preflight
 from newsclipper.renderers import (
     TELEGRAM_MA_CROSS_BORDER_SECTION, TELEGRAM_MA_GLOBAL_SECTION, TELEGRAM_MA_SECTION, TELEGRAM_SECTION_ORDER,
-    _card_amount_tag, _telegram_cluster_lines, public_cluster_section, render_telegram,
+    _card_amount_tag, _prior_report_line, _reported_sale_stake_line, _telegram_cluster_lines,
+    _telegram_display_title, public_cluster_section, render_telegram,
 )
 from newsclipper.target_market import prepare_target_markets
 
@@ -127,6 +128,41 @@ class CardFormatTest(unittest.TestCase):
         self.assertEqual(_receipt_card_title(line), "1. 신한은행, 카디프생명 지분 14.99% 매각 추진…한투와 협의")
         self.assertEqual(rendered_telegram_card_count(text), 1)
 
+
+class CardLabelTest(unittest.TestCase):
+    def test_newsroom_corner_names_are_removed_but_topical_brackets_stay(self):
+        for raw, shown in (
+            ("‘케이카’ 품은 캑터스PE, CJ제일제당 전분당 인수 추진 [시그널]", "‘케이카’ 품은 캑터스PE, CJ제일제당 전분당 인수 추진"),
+            ("CJ씨푸드 김동환, 9억 부족인데…주주 손놓나[더시그널]", "CJ씨푸드 김동환, 9억 부족인데…주주 손놓나"),
+            ("SK하이닉스, 일본 키옥시아 전환사채 주식 전환…14.1% 보유(종합)", "SK하이닉스, 일본 키옥시아 전환사채 주식 전환…14.1% 보유"),
+            ("최태원, SK지분 9천440억원 매각키로(종합2보)", "최태원, SK지분 9천440억원 매각키로"),
+            ("[분석] 한국투자금융그룹, 카디프생명 인수전 촉각", "한국투자금융그룹, 카디프생명 인수전 촉각"),
+            ("[HIT알공] HLB, HLB생과 흡수합병", "HLB, HLB생과 흡수합병"),
+            ("[2026 국감] 방사청장, 한화-KAI 인수 가능성 검토", "[2026 국감] 방사청장, 한화-KAI 인수 가능성 검토"),
+            ("[이나인페이 IPO] 이나인페이, 증권신고서 제출", "[이나인페이 IPO] 이나인페이, 증권신고서 제출"),
+        ):
+            with self.subTest(raw=raw):
+                self.assertEqual(_telegram_display_title(raw, source_url="https://news.example/1"), shown)
+        filing = "에코프로 - [기재정정]타법인주식및출자증권취득결정(자율공시)"
+        self.assertEqual(_telegram_display_title(filing, source_url="https://dart.fss.or.kr/x"), filing)
+
+    def test_earlier_report_line_names_date_and_headline(self):
+        line = _prior_report_line({"title": "“손정의, 하이닉스 1조달러에 인수 검토”… SK측 “아는바 없다”",
+                                   "url": "https://www.donga.com/news/1", "sent_at": "2026-11-23T08:16:28+09:00"})
+        self.assertTrue(line.startswith("- 11/23 브리핑: <a href="), line)
+        self.assertIn("손정의, 하이닉스 1조달러에 인수 검토", line)
+        self.assertNotIn("인수 타진 보도", line)
+
+    def test_stake_line_does_not_repeat_the_headline_or_link_opaquely(self):
+        # 11/19: the tranche comes from the article that names it.
+        lead = ("18일 금융권에 따르면 신한은행은 카디프생명 지분 14.99%를 한국투자금융지주에 "
+                "매각하는 방안을 논의하고 있다.")
+        source = manual("신한은행, 카디프생명 지분 17년 만에 정리…한투에 매각 추진", lead)
+        group = IssueCluster("s", source, [source])
+        line = _reported_sale_stake_line(group, "1. <b>신한은행, 카디프생명 지분 17년 만에 정리…한투에 매각 추진</b>")
+        self.assertEqual(line, "- 매각 논의 지분: 신한은행 보유 카디프생명 14.99%")
+        repeated = "1. <b>신한은행, 카디프생명 지분 14.99% 매각 추진…한투와 협의</b>"
+        self.assertEqual(_reported_sale_stake_line(group, repeated), "")
 
 if __name__ == "__main__":
     unittest.main()
