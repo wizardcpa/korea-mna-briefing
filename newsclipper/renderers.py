@@ -3855,18 +3855,29 @@ _CARD_ASK = re.compile(r"^\s*(?:원|달러|유로|엔|파운드|위안)?\s*(?:�
 _CARD_UNDISCLOSED = re.compile(
     r"(?:인수|거래|매각)\s*(?:금액|가격|대금|조건)[은는이가]?\s*(?:공개되지\s*않|비공개|밝히지\s*않|알려지지\s*않)"
 )
+# Joins a separate deal to the current one in one sentence: "A가 B를 45억달러에
+# 인수한 데 이어 C가 D 인수를 추진" (11/23). Each side keeps its own amount.
+_CARD_OTHER_DEAL = re.compile(
+    r"(?:[한된던은는]\s*)데\s*이어(?:서)?|에\s*이어(?:서)?|뒤를\s*이어|반면(?:에)?|[와과]\s*달리|에\s*비해|처럼"
+)
+# Generic owners of a price word ("이번 인수 금액", "회사의 인수가") name no other deal.
+_CARD_GENERIC_OWNER = {"이번", "해당", "회사", "양사", "당사", "거래", "전체", "최종", "실제"}
 
 
-def _card_amount_candidates(text: str, *, headline: bool) -> list[tuple[float, str, str, bool, str, str, bool, str]]:
+def _card_amount_candidates(text: str, *, headline: bool) -> list[tuple]:
     """Amounts bound to a deal price in one headline or one lead sentence.
 
     Each row is (value in 억, unit, qualifier, hedged, source, display,
-    cued, sentence). ``cued`` means a price word names the amount directly.
+    cued, sentence, clause, joined, owner). ``cued`` means a price word names
+    the amount directly. ``clause`` is the part of the sentence holding the
+    amount when ``joined`` says the sentence also reports another deal;
+    ``owner`` is a company named as the price word's owner ("X의 인수 금액").
     """
     found = []
     for sentence in [text] if headline else re.split(r"(?<=[다요])\.\s*|[…⋯|]", text):
         if not headline and _CARD_PAST.search(sentence):
             continue
+        bounds = [0, *(m.end() for m in _CARD_OTHER_DEAL.finditer(sentence))] if not headline else [0]
         for match in _CARD_AMOUNT.finditer(sentence):
             unit = match["unit"] or "원"
             unit = {"弗": "달러"}.get(unit, unit)
@@ -3889,8 +3900,16 @@ def _card_amount_candidates(text: str, *, headline: bool) -> list[tuple[float, s
                 qualifier = lead_in.group(1)
             hedged = bool(_CARD_HEDGE.search(sentence[match.start():match.end() + 40] if not headline else ""))
             display = format_korean_won_amount(won.eok) if unit == "원" else re.sub(r"\s+", "", match["value"]) + " " + unit
+            start = max(bound for bound in bounds if bound <= match.start())
+            following = [bound for bound in bounds if bound > match.start()]
+            clause = sentence[start:following[0] if following else len(sentence)]
+            owner = ""
+            if cue:
+                prefix = sentence[:match.start() - len(before) + cue.start()]
+                owned = re.search(r"([가-힣A-Za-z0-9&·]+)\s*의\s*(?:최대|약|총)?\s*$", prefix)
+                owner = owned.group(1) if owned and owned.group(1) not in _CARD_GENERIC_OWNER else ""
             found.append((float(won.eok), unit, qualifier, hedged, "headline" if headline else "lead", display,
-                          bool(cue), sentence))
+                          bool(cue), sentence, clause, len(bounds) > 1, owner))
     return found
 
 
@@ -3929,20 +3948,35 @@ def _card_amount_tag(cluster: IssueCluster, primary: ClassifiedItem, lines: list
                             if isinstance(values, list) for value in values]]
              if isinstance(name, str)}
     title_names = {name for name in names if len(name) >= 2 and name in title_key}
+    def key(text):
+        return re.sub(r"[^가-힣a-z0-9]", "", text.lower())
+
+    need = min(2, len(title_names))
     candidates = []
     undisclosed = False
     for member in cluster.items:
         if member.item.origin == "dart":
             continue
         if not _same_cluster_item(member, primary) and not is_truncated_title(member.item.title):
-            candidates.extend(_card_amount_candidates(member.item.title, headline=True))
+            # Another headline in the card must name one of this card's parties.
+            if not title_names or any(name in key(member.item.title) for name in title_names):
+                candidates.extend(_card_amount_candidates(member.item.title, headline=True))
         for row in _card_amount_candidates(member.item.raw_snippet, headline=False):
-            sentence_key = re.sub(r"[^가-힣a-z0-9]", "", row[7].lower())
+            # A price word owned by another company ("팔로알토의 인수 금액") is
+            # that company's price, not this card's.
+            owner = key(row[10])
+            if owner and title_names and not any(owner in name or name in owner for name in title_names):
+                continue
+            # A sentence that reports two deals binds the amount only to the
+            # clause naming this card's own parties (11/23: Palo Alto's price
+            # beside CrowdStrike's approach to Zscaler).
+            if row[9] and title_names and sum(name in key(row[8]) for name in title_names) < need:
+                continue
             # Without a price word, the sentence must name both of the
             # headline's parties (or its only one); a photo caption about
             # another deal involving one of them does not qualify.
-            named = sum(name in sentence_key for name in title_names)
-            if row[6] or (title_names and named >= min(2, len(title_names))):
+            named = sum(name in key(row[7]) for name in title_names)
+            if row[6] or (title_names and named >= need):
                 candidates.append(row)
         undisclosed |= bool(_CARD_UNDISCLOSED.search(member.item.raw_snippet))
     if not candidates:

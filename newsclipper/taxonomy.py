@@ -1786,8 +1786,18 @@ def is_acquisition_outcome_review(title: str, snippet: str = "") -> bool:
                      r"결실|그늘|후유증|청구서|되짚|돌아본|중간\s*점검", title):
         return False
     rest = title[:elapsed.start()] + " " + title[elapsed.end():]
-    return not re.search(r"(?:인수|매각|합병|공개매수|지분).{0,12}(?:추진|계약|완료|종결|무산|검토|착수|결정|나서|나선)|"
-                         r"재매각|재인수|매물|매각설|품었다|사들였다|청산|철수", rest)
+    if re.search(r"(?:인수|매각|합병|공개매수|지분).{0,12}(?:추진|계약|완료|종결|무산|검토|착수|결정|나서|나선)|"
+                 r"재매각|재인수|매물|매각설|품었다|사들였다|청산|철수", rest):
+        return False
+    # "인수 2년 만에 성공" can mean the deal took two years and closed today:
+    # a lead that dates a completion or signing to now is a transaction.
+    for clause in re.split(r"(?<=[다요])\.|[…⋯|]", snippet):
+        if re.search(r"지난해|작년|당시|과거|20\d\d년|년\s*전", clause):
+            continue
+        if re.search(r"(?:오늘|이날|\d{1,2}일)[^.]{0,40}?(?:인수|합병|M&A)[^.]{0,8}?"
+                     r"(?:완료|마무리|종결|마쳤|계약을?\s*체결|체결)", clause, re.I):
+            return False
+    return True
 
 
 def is_portfolio_transaction_impact_analysis(title: str, snippet: str) -> bool:

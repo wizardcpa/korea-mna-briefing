@@ -1470,6 +1470,10 @@ def current_subsidiary_tender_evidence(title: str, snippet: str = "") -> dict[st
             "evidence_clause": candidates.get(target, actor.group(0))}
 
 
+# Analysts, rating agencies and officials describe a tender; they never run it.
+_TENDER_REPORTER_SUFFIX = r"(?:증권|투자증권|리서치|연구원|연구소|신용평가|평가|애널리스트|관계자|전문가)$"
+
+
 def target_led_tender_evidence(title: str, snippet: str = "") -> dict[str, str]:
     """Bind a target-led delisting/tender headline to the parent named in its lead.
 
@@ -1494,16 +1498,22 @@ def target_led_tender_evidence(title: str, snippet: str = "") -> dict[str, str]:
         # The parent must itself perform the step: make the company its
         # wholly owned subsidiary, run the offer, or pursue the delisting.
         # Shareholders reacting to the delisting are not its acquirer.
-        match = re.search(
+        pattern = re.compile(
             rf"(?<![가-힣A-Za-z0-9])(?P<buyer>{COMPANY_CORE}?)(?:은|는|이|가)\s+[^.!?]{{0,60}}?"
             rf"{re.escape(target)}(?:을|를|의)?\s*[^.!?]{{0,30}}?"
             r"(?:완전\s*자회사로?\s*편입(?:하|할|한|했)|공개\s*매수(?:를|에)?\s*(?:진행|실시|마감|개시|추진|나서|나선|나설|나섰|진행\s*중)|"
-            r"상장\s*폐지를?\s*(?:추진|신청|결정)|상폐를?\s*(?:추진|결정))",
-            clause,
+            r"상장\s*폐지를?\s*(?:추진|신청|결정)|상폐를?\s*(?:추진|결정))"
         )
+        # The subject nearest the target performs the step. In "누리증권은
+        # KISCO홀딩스가 한국철강을 완전자회사로 편입한다고 밝혔다" the
+        # brokerage only reports it.
+        match, position = None, 0
+        while (found := pattern.search(clause, position)):
+            match, position = found, found.start() + 1
         if match:
             buyer = clean_company_candidate(match["buyer"])
             if (buyer and buyer != target and not buyer.endswith("들")
+                    and not re.search(_TENDER_REPORTER_SUFFIX, buyer)
                     and buyer not in {"주주", "소액주주", "투자자", "시장", "업계", "회사", "당국", "거래소", "증권가"}):
                 buyers[buyer] = clause.strip()
     if len(buyers) != 1:

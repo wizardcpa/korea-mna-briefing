@@ -29,6 +29,11 @@ class November24MarketSectionsTest(unittest.TestCase):
         self.assertEqual((review.event_type, review.story_role), ("market_insight", "analysis"))
         resale, = self.rows(("한빛, 누리 인수 2년 만에 재매각 추진…실적 부진", ""))
         self.assertEqual((resale.event_type, resale.story_role), ("mna", "transaction"))
+        # "인수 2년 만에 성공" can report a deal that took two years and closed today.
+        closed, = self.rows(("누리, 한빛 인수 2년 만에 성공", "누리는 2년간 협상을 마치고 오늘 한빛 인수를 완료했다고 밝혔다."))
+        self.assertEqual((closed.event_type, closed.story_role), ("mna", "transaction"))
+        dated, = self.rows(("누리, 한빛 인수 2년 만에 성공", "누리는 2024년 한빛 인수를 완료했다. 올해 흑자로 돌아섰다."))
+        self.assertEqual(dated.story_role, "analysis")
 
     @classmethod
     def setUpClass(cls):
@@ -61,6 +66,15 @@ class November24MarketSectionsTest(unittest.TestCase):
         self.assertNotIn("공개매수가", issue_key(lone))
         cluster, = run_daily_preflight(self.rows(TENDER, DELISTING)).clusters
         self.assertEqual(history_event_id(cluster), "event:deal:kisco홀딩스|한국철강|acquisition")
+        # A brokerage quoting the plan reports it; the subject nearest the
+        # target performs it. A reporter alone never becomes the acquirer.
+        quoted = (DELISTING[0], "누리증권은 KISCO홀딩스가 한국철강을 완전자회사로 편입한다고 밝혔다.")
+        self.assertEqual(target_led_tender_evidence(*quoted)["buyer"], "KISCO홀딩스")
+        cluster, = run_daily_preflight(self.rows(TENDER, quoted)).clusters
+        self.assertEqual(history_event_id(cluster), "event:deal:kisco홀딩스|한국철강|acquisition")
+        self.assertEqual(target_led_tender_evidence(DELISTING[0], "누리증권은 한국철강이 상장폐지를 추진한다고 밝혔다."), {})
+        reported = run_daily_preflight(self.rows(TENDER, (DELISTING[0], "누리증권은 한국철강이 상장폐지를 추진한다고 밝혔다."))).clusters
+        self.assertNotIn("누리증권", " ".join(history_event_id(group) for group in reported))
 
     def test_unlocated_target_keeps_quality_reviewed_domestic_placement(self):
         cluster, = self.reviewed(("대백, 경영권 매각 무산 후 연이은 법적 분쟁으로 곤혹",
