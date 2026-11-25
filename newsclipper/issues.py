@@ -182,6 +182,11 @@ GENERIC_TOKENS = {
     "매수청구가",
     "매수청구가격",
     "주식매수청구가",
+    # Creditors approve a sale; they are neither its buyer nor its target.
+    "채권단",
+    "채권자",
+    "채권은행",
+    "주채권은행",
     "기간",
     "잔여",
     "보통주",
@@ -318,6 +323,11 @@ GENERIC_COMPANY_TOKENS = {
     "매수청구가",
     "매수청구가격",
     "주식매수청구가",
+    # Creditors approve a sale; they are neither its buyer nor its target.
+    "채권단",
+    "채권자",
+    "채권은행",
+    "주채권은행",
     "기간",
     "잔여",
     "보통주",

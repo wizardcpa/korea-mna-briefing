@@ -616,7 +616,7 @@ def evaluate_event_history(
         current_time,
     )
     corrected_receipt_facts = _receipt_identity_comparison_facts(
-        delivered_cards, current_items, previous_events, previous_ids_by_url_hash,
+        delivered_cards, current_items, previous_events, previous_ids_by_url_hash, as_of=current_time,
     )
     receipt_invalidated_facts = _receipt_conditional_failure_exclusions(
         delivered_cards, previous_events, previous_ids_by_url_hash,
@@ -1270,6 +1270,7 @@ def _receipt_identity_comparison_facts(
     cards: list[tuple[str, str, datetime]],
     current_items: dict[str, list[ClassifiedItem]], events: dict[str, Any],
     ids_by_url_hash: dict[str, set[str]],
+    *, as_of: datetime | None = None,
 ) -> dict[str, set[str]]:
     """Rebuild a comparison baseline from actual delivered headline evidence.
 
@@ -1288,6 +1289,8 @@ def _receipt_identity_comparison_facts(
     inquiry_steps: dict[tuple[str, str], set[str]] = {}
     wanted_owner_results: dict[tuple[str, str], set[str]] = {}
     wanted_scopes: dict[tuple[str, str], set[str]] = {}
+    wanted_bridges: dict[str, tuple[list[set[str]], str, set[str]]] = {}
+    bridged_cards: dict[str, tuple[datetime, str, str]] = {}
     for event_id, items in current_items.items():
         # A source-named person need not resolve as a company. Bridge an
         # otherwise unscoped signing/closing only to a verified sent inquiry
@@ -1336,13 +1339,17 @@ def _receipt_identity_comparison_facts(
             if analysis_signatures and all(analysis_signatures) and len(set(analysis_signatures)) == 1:
                 wanted_analyses.setdefault(analysis_signatures[0], set()).add(event_id)
             continue
+        if (bridge := _headline_bridge_candidate(event_id, items, events, ids_by_url_hash)):
+            wanted_bridges[event_id] = bridge
         if not event_id.startswith(("event:deal:", "event:ownership-transfer:")):
             continue
         signatures = {signature for item in items if (signature := _receipt_transaction_signature(item))}
         if len(signatures) == 1:
             wanted.setdefault(next(iter(signatures)), set()).add(event_id)
-    if not (wanted or wanted_analyses or wanted_corrections or wanted_owner_results or wanted_scopes or inquiry_steps) or not cards:
+    if not (wanted or wanted_analyses or wanted_corrections or wanted_owner_results or wanted_scopes
+            or inquiry_steps or wanted_bridges) or not cards:
         return {}
+    current_time = as_of or (max(sent_at for _title, _url, sent_at in cards) if cards else None)
     from newsclipper.classifier import classify_item
     from newsclipper.config import load_queries
 
@@ -1429,6 +1436,22 @@ def _receipt_identity_comparison_facts(
             visible_facts = material_event_facts([projected])
             for event_id in wanted_corrections[correction_signature]:
                 result.setdefault(event_id, set()).update(visible_facts or {"status:observed"})
+        for event_id, (groups, family, party_facts) in wanted_bridges.items():
+            if (current_time is not None and current_time - sent_at > HEADLINE_BRIDGE_WINDOW
+                    or not _headline_bridge_matches(groups, family, title, projected)):
+                continue
+            visible = compact_entity_text(title)
+            delivered_names = _headline_bridge_names([projected])
+            result.setdefault(event_id, set()).update(material_event_facts([projected]) or {"status:observed"})
+            # The delivered headline named these parties; repeating them is
+            # not a new counterparty.
+            result[event_id].update(
+                fact for fact in party_facts
+                if (name := compact_entity_text(fact.removeprefix("party:"))) in visible
+                or any(len(other) >= 2 and (other in name or name in other) for other in delivered_names)
+            )
+            if event_id not in bridged_cards or bridged_cards[event_id][0] < sent_at:
+                bridged_cards[event_id] = (sent_at, title, url)
         signature = _receipt_transaction_signature(projected)
         if signature not in wanted:
             continue
@@ -1442,7 +1465,101 @@ def _receipt_identity_comparison_facts(
             result[event_id].update(_preexisting_receipt_cohort_prices(
                 current_items[event_id], url_hash, sent_at, signature, facts,
             ))
+    for event_id, (sent_at, title, url) in bridged_cards.items():
+        # An update to a deal delivered under another ID names that card.
+        for item in current_items[event_id]:
+            if not item.item.metadata.get("_prior_inquiry_report"):
+                item.item.metadata["_prior_inquiry_report"] = {
+                    "title": title, "url": url, "sent_at": sent_at.isoformat(), "basis": "headline-bridge",
+                }
     return result
+
+
+# A delivered card names the same deal when its headline names at least two
+# of today's distinct parties and the same kind of transaction, within three
+# weeks. Wording changes ("셰일가스" → "셰일가스전", "MBK가" → "MBK파트너스",
+# an amount moved between the parties) no longer make the deal look new.
+HEADLINE_BRIDGE_WINDOW = timedelta(days=21)
+_HEADLINE_BRIDGE_GENERIC = {
+    "채권단", "정부", "업계", "주주", "소액주주", "당국", "금융당국", "회사", "그룹", "투자자", "시장",
+    "증권가", "외신", "국내", "해외", "미국", "일본", "중국",
+}
+
+
+def _headline_deal_family(title: str) -> str:
+    if re.search(r"공개\s*매수", title):
+        return "transfer"
+    if re.search(r"인수|매각|매물|양수|양도|사들|팔았|팔기|경영권", title):
+        return "transfer"
+    if re.search(r"합병", title):
+        return "merger"
+    return ""
+
+
+def _headline_bridge_names(items: list[ClassifiedItem]) -> set[str]:
+    names: set[str] = set()
+    for item in items:
+        if item.item.origin == "dart":
+            continue
+        metadata = item.item.metadata
+        candidates = metadata.get("company_candidates_by_source")
+        values = list(candidates.get("title", []) or []) if isinstance(candidates, dict) else []
+        roles = metadata.get("transaction_party_roles")
+        if isinstance(roles, dict):
+            for role in ("buyer", "seller", "target"):
+                if isinstance(roles.get(role), list):
+                    values.extend(roles[role])
+        for value in values:
+            if not isinstance(value, str):
+                continue
+            for form in (value, canonical_company_name(value)):
+                compact = compact_entity_text(form)
+                if len(compact) >= 2 and compact not in _HEADLINE_BRIDGE_GENERIC:
+                    names.add(compact)
+    return names
+
+
+def _headline_bridge_candidate(
+    event_id: str, items: list[ClassifiedItem], events: dict[str, Any], ids_by_url_hash: dict[str, set[str]],
+) -> tuple[list[set[str]], str, set[str]] | None:
+    """Today's distinct headline parties and deal kind, for an otherwise unmatched transaction."""
+    if event_id.startswith(("event:funding:", "event:capital-market:", "event:enforcement:",
+                            "event:governance-analysis:", "event:report:")):
+        return None
+    news = [item for item in items if item.item.origin != "dart"]
+    if not news or not any(item.story_role in {"transaction", "status_update"} for item in news):
+        return None
+    if isinstance(events.get(event_id), dict) or any(
+            event_url_hash(item.item.url) in ids_by_url_hash for item in items):
+        return None
+    families = {family for item in news if (family := _headline_deal_family(item.item.title))}
+    if len(families) != 1:
+        return None
+    groups: list[set[str]] = []
+    for name in sorted(_headline_bridge_names(news), key=len):
+        for group in groups:
+            if any(name in other or other in name for other in group):
+                group.add(name)
+                break
+        else:
+            groups.append({name})
+    if len(groups) < 2:
+        return None
+    party_facts = {fact for fact in material_event_facts(items) if fact.startswith("party:")}
+    return groups, next(iter(families)), party_facts
+
+
+def _headline_bridge_matches(groups: list[set[str]], family: str, title: str, projected: ClassifiedItem) -> bool:
+    if _headline_deal_family(title) != family:
+        return False
+    visible = compact_entity_text(title)
+    delivered = _headline_bridge_names([projected])
+    named = sum(
+        any(name in visible or any(len(other) >= 2 and (other in name or name in other) for other in delivered)
+            for name in group)
+        for group in groups
+    )
+    return named >= 2
 
 
 def _preexisting_receipt_cohort_prices(
@@ -5697,6 +5814,17 @@ def _linked_aggregate_acquisition_price_facts(item: NewsItem, scoped: str) -> se
     return facts
 
 
+_MAN_PER_UNIT = {"조": 100_000_000, "억": 10_000, "천만": 1_000, "만": 1}
+
+
+def _amount_is_recurring_return(source: str, start: int, end: int) -> bool:
+    """An annual return or saving ("연 1000억원 수익원") is not a deal price."""
+    before = source[max(0, start - 6):start]
+    after = source[end:end + 8]
+    return bool(re.search(r"(?:^|[\s…·,(])연(?:간|평균)?\s*(?:약\s*)?$", before)
+                or re.match(r"\s*(?:의\s*)?(?:규모의\s*)?(?:수익|매출|이익|영업이익|순이익|비용|절감|시너지|배당|이자)", after))
+
+
 def _price_facts(
     text: str,
     *,
@@ -5736,12 +5864,15 @@ def _price_facts(
     for match in re.finditer(
         r"(?<![\d.])(?P<number>\d[\d,]*(?:\.\d+)?)\s*"
         r"(?P<unit>조|억|만)?\s*"
+        r"(?:(?P<sub>\d[\d,]*)\s*(?P<subunit>억|천만|만)\s*)?"
         r"(?P<currency>미달러|달러|usd|유로|eur|엔화|엔|jpy|위안|cny|파운드|gbp)"
         r"(?![a-z])",
         source,
         flags=re.IGNORECASE,
     ):
         if amount_is_share_cancellation(source, match.start(), match.end()):
+            continue
+        if _amount_is_recurring_return(source, match.start(), match.end()):
             continue
         if _amount_is_bound_capital_spending(source, match.start(), match.end(), role_evidence):
             continue
@@ -5785,10 +5916,17 @@ def _price_facts(
             continue
         number = match.group("number").replace(",", "")
         unit = match.group("unit") or ""
+        if match.group("sub") and unit in _MAN_PER_UNIT and _MAN_PER_UNIT[unit] > _MAN_PER_UNIT[match.group("subunit")]:
+            # "5억5000만달러" is 5.5억 달러, not 5000만 달러.
+            total = (float(number) * _MAN_PER_UNIT[unit]
+                     + float(match.group("sub").replace(",", "")) * _MAN_PER_UNIT[match.group("subunit")])
+            number = f"{total / _MAN_PER_UNIT[unit]:g}"
         currency = currency_labels[match.group("currency").lower()]
         facts.add(f"price:{number}{unit}{currency}")
 
     for amount in iter_korean_won_amounts(source):
+        if _amount_is_recurring_return(source, amount.start, amount.end):
+            continue
         after = source[amount.end:amount.end + 36]
         if re.match(r"[’'”\s]*(?:의\s*)?(?:증자|자본\s*확(?:충|…|\.{2})|쏟아?붓|쏟고|넣어|초과\s*시\s*무산)", after):
             continue
