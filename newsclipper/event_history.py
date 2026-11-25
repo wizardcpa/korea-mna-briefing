@@ -1554,8 +1554,11 @@ def _headline_bridge_candidate(
 
 def _headline_units(title: str) -> set[str]:
     """Named business units ("방산사업", "철도부문") of a headline."""
+    # Only a unit that is itself bought, sold or split counts; "유지관리 부문
+    # 실적 견인" describes the seller's results, not the asset being sold.
     return {match.group(1) for match in re.finditer(
-        r"([가-힣A-Za-z0-9]{1,8}?)\s*(?:사업부문|사업부|사업|부문)(?:을|를|의)?(?=\s|$|[…⋯,.·])", title)
+        r"([가-힣A-Za-z0-9]{1,8}?)\s*(?:사업부문|사업부|사업|부문)(?:을|를|의)?\s*[^…⋯,·]{0,12}?"
+        r"(?:인수|매각|양수|양도|매입|물적\s*분할|분할)", title)
         if match.group(1) not in {"신", "전", "주력", "핵심", "비주력", "해외", "국내", "일부", "전체"}}
 
 
