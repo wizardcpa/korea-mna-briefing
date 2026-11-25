@@ -2730,8 +2730,33 @@ def _unresolved_business_unit_owner_conflict(left: ClassifiedItem, right: Classi
     return False
 
 
+def _purchase_filing_of_company_for_sale(filing: ClassifiedItem, news: ClassifiedItem) -> bool:
+    """A filing in which the company being sold buys another company is another deal.
+
+    11/25: coverage of 이병철's sale of 다올투자증권 mentioned, as background, that
+    다올투자증권 would buy more 다올저축은행 shares; the purchase filing became
+    the identity of the sale card. The filing joins only news whose headline
+    names its own target.
+    """
+    if filing.item.origin != "dart" or news.item.origin == "dart":
+        return False
+    roles = filing.item.metadata.get("transaction_party_roles") or {}
+    targets = roles.get("target") if isinstance(roles, dict) else None
+    issuer = filing.item.title.partition(" - ")[0].strip()
+    if not issuer or not isinstance(targets, list) or not targets:
+        return False
+    if not re.search(r"취득|양수", filing.item.title):
+        return False
+    title = compact_entity_text(news.item.title)
+    if compact_entity_text(issuer) not in title or not re.search(r"매각|매물|판다|팔아|새\s*주인|인수전|인수\s*후보", news.item.title):
+        return False
+    return not any(compact_entity_text(str(target)) in title for target in targets if str(target).strip())
+
+
 def transaction_scope_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     """Hard scope boundaries shared by semantic and fallback clustering."""
+    if _purchase_filing_of_company_for_sale(left, right) or _purchase_filing_of_company_for_sale(right, left):
+        return True
     rumor_left, rumor_right = _subsidiary_rumor_key(left), _subsidiary_rumor_key(right)
     if rumor_left or rumor_right:
         return rumor_left != rumor_right
