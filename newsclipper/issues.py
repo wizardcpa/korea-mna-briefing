@@ -3688,8 +3688,12 @@ def _transaction_asset_subject(item: ClassifiedItem) -> str:
         r"(?:매각|양도|인수|양수|이관)",
         flags=re.IGNORECASE,
     )
-    for match in asset_pattern.finditer(evidence):
-        asset = _normalize(match.group("asset"))
+    # Match the headline and the snippet separately: a phrase must not run
+    # from the end of one into the start of the other.
+    matches = [match for value in (item.item.title, item.item.raw_snippet) if str(value or "").strip()
+               for match in asset_pattern.finditer(str(value))]
+    for match in matches:
+        asset = _normalize(_trim_asset_lead_prose(match.group("asset")))
         if _asset_contains_prose(asset):
             continue
         if asset in {
@@ -3822,6 +3826,23 @@ def _business_unit_asset_name(value: str, owners: set[str]) -> str:
     return normalized
 
 
+_ASSET_LEAD_PROSE_TOKEN_RE = re.compile(
+    r"(?:위해|하고|하며|하기|하면서|난항|에서|에게|에|을|를|은|는|의|으로|와|과)$"
+)
+
+
+def _trim_asset_lead_prose(value: str) -> str:
+    """Drop the words before an asset noun up to the last one that is prose.
+
+    11/09: "회생·공익채권을 변제하기 위해 대형마트 사업부 매각" named
+    "변제하기위해대형마트사업부"; the asset is "대형마트 사업부".
+    """
+    tokens = value.split()
+    last_prose = max((index for index, token in enumerate(tokens[:-1])
+                      if _ASSET_LEAD_PROSE_TOKEN_RE.search(token)), default=-1)
+    return " ".join(tokens[last_prose + 1:])
+
+
 def _asset_contains_prose(value: str) -> bool:
     """Reject sentence fragments accidentally captured before an asset noun."""
 
@@ -3894,6 +3915,9 @@ def _clean_transaction_asset_owner(value: str) -> str:
     if value.endswith("의"):
         value = value[:-1]
     if re.search(r"(?:와|과|는|은|이|가|을|를|에게|에서|측)$", value):
+        return ""
+    if _ASSET_LEAD_PROSE_TOKEN_RE.search(value) or re.search(r"하기$", value):
+        # "회생채권을 변제하기 위해 대형마트 사업부" has no owner in it.
         return ""
     owner = _canonical_company_name(value)
     if (

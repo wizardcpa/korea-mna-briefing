@@ -9,8 +9,9 @@ import unittest
 
 from newsclipper.classifier import classify_item
 from newsclipper.config import load_queries
-from newsclipper.event_history import _has_transaction_process_delay, material_event_facts
+from newsclipper.event_history import _has_transaction_process_delay, history_event_id, material_event_facts
 from newsclipper.models import NewsItem
+from newsclipper.preflight import run_daily_preflight
 
 CUTOFF = datetime.fromisoformat("2026-11-09T08:11:00+09:00")
 DELAYED = "status:process-delayed"
@@ -21,10 +22,12 @@ class ScheduleChangeTest(unittest.TestCase):
     def setUpClass(cls):
         cls.queries = load_queries()
 
+    def row(self, title, snippet, index=0):
+        return classify_item(NewsItem(title, f"https://pub{index}.example/{index}", f"pub{index}.example",
+                                      CUTOFF - timedelta(hours=index + 1), snippet, "naver_news", {}), self.queries)
+
     def facts(self, title, snippet, index=0):
-        row = classify_item(NewsItem(title, f"https://pub{index}.example/{index}", f"pub{index}.example",
-                                     CUTOFF - timedelta(hours=index + 1), snippet, "naver_news", {}), self.queries)
-        return material_event_facts([row])
+        return material_event_facts([self.row(title, snippet, index)])
 
     def test_dropped_deadline_beneath_a_difficulty_headline_is_a_delay(self):
         self.assertIn(DELAYED, self.facts(
@@ -61,6 +64,23 @@ class ScheduleChangeTest(unittest.TestCase):
         self.assertNotIn(DELAYED, self.facts(
             "홈플러스, 매각 협상 난항",
             "한편 다른 유통사는 인수의향서 접수 기한을 정하지 않고 협의를 이어가기로 했다."))
+
+    def test_reports_of_the_same_schedule_change_are_one_card(self):
+        rows = [
+            self.row("홈플러스, 급여·납품대금 줄줄이 밀려…매각 협상도 난항",
+                     "당초 홈플러스와 매각 주관사인 삼일회계법인은 지난달까지 인수의향서를 접수할 예정이었으나, 최근 "
+                     "접수 기한을 정하지 않고 잠재적 인수 후보와 협의를 이어가는 방식으로 변경했다.", 0),
+            # "변제하기 위해" is prose, not the owner of the hypermarket unit.
+            self.row("월급 밀리고 매대는 '텅텅'…홈플러스, 자금 악순환에 매각도 난항",
+                     "홈플러스는 자금난을 풀고 회생·공익채권을 변제하기 위해 대형마트 사업부 매각을 추진하고 있지만, "
+                     "인수·합병(M&A) 협상에도 뚜렷한 진전이 없는 상태입니다.", 1),
+            # No shared headline word, but the same status change.
+            self.row("[단독] 홈플러스 M&A 장기화…인수 제안 상시 접수 추진",
+                     "홈플러스가 인수 제안을 상시 접수하는 방식으로 매각을 이어간다.", 2),
+        ]
+        clusters = run_daily_preflight(rows).clusters
+        self.assertEqual([history_event_id(cluster) for cluster in clusters], ["event:ownership-transfer:홈플러스"])
+        self.assertIn(DELAYED, material_event_facts(clusters[0]))
 
     def test_procedure_milestone_delay_needs_no_sale_word(self):
         self.assertTrue(_has_transaction_process_delay("홈플러스 본입찰 일정 내년으로 연기"))

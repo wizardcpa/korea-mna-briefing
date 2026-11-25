@@ -1232,6 +1232,23 @@ def _buyer_named_as_target(cluster: IssueCluster) -> bool:
 _TOKEN_PARTICLE_TAIL_RE = re.compile(r"(?:에서도|에서|서도|에도|으로|에게|까지|부터|에|서|도|은|는|이|가|을|를|의|로|와|과|만)")
 
 
+_STATUS_CHANGE_FACTS = {"status:process-delayed", "status:process-restart", "status:failed",
+                        "status:preferred-bidder", "status:binding-bid", "status:preliminary-bid",
+                        "status:due-diligence", "status:contract", "status:completed"}
+
+
+def _shared_status_change(left: IssueCluster, right: IssueCluster) -> bool:
+    """Both cards report the same change of deal status today.
+
+    11/09: "[단독] 홈플러스 M&A 장기화…인수 제안 상시 접수 추진" shares no
+    headline word with "홈플러스, 급여·납품대금 줄줄이 밀려…매각 협상도 난항",
+    but both report the dropped deadline for letters of intent.
+    """
+    from newsclipper.event_history import material_event_facts
+
+    return bool(material_event_facts(left) & material_event_facts(right) & _STATUS_CHANGE_FACTS)
+
+
 def _title_tokens_overlap(left: set[str], right: set[str]) -> bool:
     """Shared headline words, allowing a particle on one side ("몽골" and "몽골서도")."""
     for a in left:
@@ -1299,7 +1316,8 @@ def _fold_same_deal_followups(clusters: list[IssueCluster]) -> tuple[list[IssueC
             mine = _distinctive_title_tokens(rep.item.title, exclude)
             theirs = set().union(*(_distinctive_title_tokens(item.item.title, exclude)
                                    for item in anchor.items if item.item.origin != "dart"))
-            if (_title_tokens_overlap(mine, theirs) and not _cluster_scope_conflict(cluster, anchor)
+            if ((_title_tokens_overlap(mine, theirs) or _shared_status_change(cluster, anchor))
+                    and not _cluster_scope_conflict(cluster, anchor)
                     and not _merge_would_be_withheld([anchor, cluster])):
                 matches.append(anchor)
         if len(matches) != 1:
