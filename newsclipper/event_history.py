@@ -1928,6 +1928,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         current_supplements = _current_process_supplement_facts(
             classified, transaction_evidence_source
         )
+        current_supplements |= _current_schedule_change_facts(classified)
         if is_future_transaction_completion(item) and has_current_contract_assertion(item):
             current_supplements.add("status:contract")
         item_status_facts.update(current_supplements)
@@ -2256,6 +2257,49 @@ def _regulatory_enforcement_facts(title: str, snippet: str) -> set[str]:
     if re.search(r"수사의뢰|송치", dense):
         facts.add("status:regulatory-investigation-referral")
     return facts
+
+
+def _current_schedule_change_facts(classified: ClassifiedItem) -> set[str]:
+    """A decided change to the sale schedule stated beneath a process headline.
+
+    11/09: "홈플러스, 급여·납품대금 줄줄이 밀려…매각 협상도 난항" reads only
+    as difficulty, but its snippet says the October deadline for letters of
+    intent was dropped ("당초 … 접수할 예정이었으나, 최근 접수 기한을 정하지
+    않고 … 방식으로 변경했다"). That changes the deal's status. Difficulty
+    alone ("난항", "안갯속", "불투명") does not, and a past year, a
+    possibility or a plan does not either.
+    """
+
+    if classified.item.origin == "dart" or classified.deal_status not in {"process", "review", "rumor"}:
+        return set()
+    candidates = classified.item.metadata.get("company_candidates_by_source")
+    title_companies = {
+        _normalize_material_text(str(value))
+        for value in (candidates.get("title", []) if isinstance(candidates, dict) else [])
+    } - {""}
+    if not title_companies:
+        return set()
+    # The raw snippet, because the transaction evidence filter can drop the
+    # clause; a clause counts only when it names the headline's company.
+    for clause in re.split(r"(?<=[.!?])\s+|[。|]", classified.item.raw_snippet or ""):
+        dense = _normalize_material_text(clause)
+        if not dense or not any(company in dense for company in title_companies):
+            continue
+        if re.search(r"지난해|작년|\d{4}년|당시|과거|바있", dense):
+            continue
+        # "예정이었으나 … 변경했다" contrasts the old plan with the change.
+        uncontrasted = re.sub(r"(?:예정|계획)이었(?:으나|지만)|(?:으려|려)했(?:으나|지만)", "", dense)
+        if re.search(r"예정|계획|가능성|검토|전망|우려|할수|될수|여부|부인|사실무근", uncontrasted):
+            continue
+        withdrawn = _has_sale_deadline_withdrawal(dense) and re.search(
+            r"변경했|바꿨|전환했|이어가기로|하기로했|방식으로|않기로", dense
+        )
+        delayed = _has_transaction_process_delay(dense) and re.search(
+            r"(?:연기|지연|순연)(?:됐|되었|했|하기로)|미뤄(?:졌|지게)|미루기로", dense
+        )
+        if withdrawn or delayed:
+            return {"status:process-delayed"}
+    return set()
 
 
 def _current_process_supplement_facts(
@@ -4639,15 +4683,35 @@ def _has_only_pending_or_negated_completion(text: str) -> bool:
     return True
 
 
+_SALE_DEADLINE_WITHDRAWAL_RE = re.compile(
+    # 11/09: "접수 기한을 정하지 않고 … 협의를 이어가는 방식으로 변경",
+    # "상시 접수 전환": the scheduled deadline is gone, so the sale is late.
+    r"(?:기한|마감|시한)(?:을|를|은|는)?(?:별도로)?(?:정하지않|정해두지않|두지않|없애|철회|폐지)"
+    r"|별도의?(?:기한|마감|시한)(?:을|를)?(?:정하지않|정해두지않|두지않)"
+    r"|(?:상시|수시)(?:접수|입찰)(?:로|방식으로|체제로)?(?:전환|변경|바꾸|바꿨)"
+    r"|무기한(?:연기|연장|보류)"
+    r"|(?:매각|입찰|거래)일정(?:을|이)?(?:전면)?백지화"
+)
+
+
+def _has_sale_deadline_withdrawal(dense: str) -> bool:
+    return bool(_SALE_DEADLINE_WITHDRAWAL_RE.search(dense))
+
+
 def _has_transaction_process_delay(text: str) -> bool:
     """Return true for an explicitly delayed transaction milestone or schedule."""
 
     dense = re.sub(r"\s+", "", str(text or "").lower())
     if not re.search(
-        r"(?:매각|인수|합병|경영권|지분|주식양수도|영업양수|영업양도|공개매수)",
+        r"(?:매각|인수|합병|경영권|지분|주식양수도|영업양수|영업양도|공개매수|"
+        # Sale-procedure milestones name the deal on their own
+        # ("홈플러스 본입찰 일정 내년으로 연기").
+        r"예비입찰|본입찰|인수의향서|loi|우선협상|딜클로징|거래종결)",
         dense,
     ):
         return False
+    if _has_sale_deadline_withdrawal(dense):
+        return True
     if re.search(
         r"(?:인수금융|대출|차입).{0,18}(?:계약기간|계약기한|만기).{0,12}"
         r"(?:연장|연기|지연)",

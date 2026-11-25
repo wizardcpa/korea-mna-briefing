@@ -1,0 +1,72 @@
+"""A decided change to a sale schedule is a status change; difficulty alone is not.
+
+Headlines and snippets are from the 11/09 archive: the 홈플러스 sale dropped
+its October deadline for letters of intent, which several reports state only
+beneath a "매각 난항" headline.
+"""
+from datetime import datetime, timedelta
+import unittest
+
+from newsclipper.classifier import classify_item
+from newsclipper.config import load_queries
+from newsclipper.event_history import _has_transaction_process_delay, material_event_facts
+from newsclipper.models import NewsItem
+
+CUTOFF = datetime.fromisoformat("2026-11-09T08:11:00+09:00")
+DELAYED = "status:process-delayed"
+
+
+class ScheduleChangeTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.queries = load_queries()
+
+    def facts(self, title, snippet, index=0):
+        row = classify_item(NewsItem(title, f"https://pub{index}.example/{index}", f"pub{index}.example",
+                                     CUTOFF - timedelta(hours=index + 1), snippet, "naver_news", {}), self.queries)
+        return material_event_facts([row])
+
+    def test_dropped_deadline_beneath_a_difficulty_headline_is_a_delay(self):
+        self.assertIn(DELAYED, self.facts(
+            "홈플러스, 급여·납품대금 줄줄이 밀려…매각 협상도 난항",
+            "당초 홈플러스와 매각 주관사인 삼일회계법인은 지난달까지 인수의향서를 접수할 예정이었으나, 최근 접수 "
+            "기한을 정하지 않고 잠재적 인수 후보와 협의를 이어가는 방식으로 변경했다. 최근 인수에 관심을 보인 업체가..."))
+        self.assertIn(DELAYED, self.facts(
+            "월급도 밀리고 매대도 '텅텅'…홈플러스, 악순환에 매각 난항",
+            "당초 홈플러스와 매각 주관사 삼일회계법인은 지난달까지를 마감 시한으로 두고 인수 의향서를 받으려 했지만, "
+            "앞으로 별도의 기한을 정해두지 않고 잠재적 인수 후보와의 접촉을 이어가기로 했습니다."))
+
+    def test_rolling_acceptance_headline_is_a_delay(self):
+        self.assertIn(DELAYED, self.facts(
+            "홈플러스, 매각 일정 안갯속…상시 접수 전환 추진",
+            "홈플러스는 인수의향서를 상시 접수하는 방식으로 매각을 이어간다."))
+
+    def test_difficulty_without_a_decided_change_is_not_a_delay(self):
+        self.assertNotIn(DELAYED, self.facts(
+            "월급 밀리고 매대까지 텅텅…홈플러스, 자금난에 회생 '안갯속'",
+            "홈플러스는 인수합병(M&A)을 통해 운영 자금을 확보하고 회생채권과 공익채권을 변제한다는 방침이다. "
+            "다만 매각 일정은 불투명하다."))
+        self.assertNotIn(DELAYED, self.facts(
+            "\"월급도 납품 대금도 못 준다\"…홈플러스, 자금난에 매각까지 안갯속",
+            "대형마트 부문 인수·합병(M&A)마저 뚜렷한 진전을 보이지 않으면서 점포 운영과 고용 유지에도 타격이 갈 수 "
+            "있다는 우려가 나온다."))
+        # A plan or a past year is not today's change.
+        self.assertNotIn(DELAYED, self.facts(
+            "홈플러스, 매각 협상 난항",
+            "홈플러스는 인수의향서 접수 기한을 정하지 않는 방식도 검토하고 있다."))
+        self.assertNotIn(DELAYED, self.facts(
+            "홈플러스, 매각 협상 난항",
+            "홈플러스는 2025년 본입찰 일정을 연기했다가 매각이 무산된 바 있다."))
+        # Another company's schedule in the snippet does not move this deal.
+        self.assertNotIn(DELAYED, self.facts(
+            "홈플러스, 매각 협상 난항",
+            "한편 다른 유통사는 인수의향서 접수 기한을 정하지 않고 협의를 이어가기로 했다."))
+
+    def test_procedure_milestone_delay_needs_no_sale_word(self):
+        self.assertTrue(_has_transaction_process_delay("홈플러스 본입찰 일정 내년으로 연기"))
+        self.assertFalse(_has_transaction_process_delay("VC 펀드 출자사업 상시 접수 전환"))
+        self.assertFalse(_has_transaction_process_delay("인수금융 대출 만기 연장"))
+
+
+if __name__ == "__main__":
+    unittest.main()
