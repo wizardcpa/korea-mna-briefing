@@ -904,7 +904,32 @@ def _fallback_duplicate_candidates(
     return candidates
 
 
-_SAME_DEAL_BRIDGE_REASONS = ("shared-issue-key-parties:", "seller-buyer-bridge:")
+_SAME_DEAL_BRIDGE_REASONS = ("shared-issue-key-parties:", "seller-buyer-bridge:", "owner-unit-variant:")
+
+
+def _owner_unit_variant(left: IssueCluster, right: IssueCluster) -> str:
+    """One sale keyed by the company and by a unit named only in a snippet.
+
+    11/09: "홈플러스, 급여·납품대금 줄줄이 밀려…매각 협상도 난항" became
+    ownership-transfer:홈플러스대형마트사업부 from its snippet ("대형마트 사업부
+    매각도 지연"), beside ownership-transfer:홈플러스 for the same headline
+    elsewhere. When no headline of the unit card names the unit, it reports
+    the company's sale; a headline that names the unit ("…대형마트 사업부
+    매각") may be a separate sale and stays apart.
+    """
+    prefix = "event:ownership-transfer:"
+    left_id, right_id = history_event_id(left), history_event_id(right)
+    if not (left_id.startswith(prefix) and right_id.startswith(prefix)):
+        return ""
+    owner_id, unit_id, unit_cluster = sorted(
+        ((left_id, right_id, right), (right_id, left_id, left)), key=lambda row: len(row[0]))[0]
+    owner, unit_subject = owner_id.removeprefix(prefix), unit_id.removeprefix(prefix)
+    unit = unit_subject.removeprefix(owner)
+    if len(owner) < 2 or unit == unit_subject or not re.fullmatch(r"[가-힣A-Za-z0-9]{1,12}(?:사업부문|사업부|공장)", unit):
+        return ""
+    if any(unit in compact_entity_text(item.item.title) for item in unit_cluster.items):
+        return ""
+    return owner + "|" + unit
 
 
 def _coalesce_fallback_duplicate_clusters(
@@ -1121,6 +1146,9 @@ def _unscoped_fallback_candidate_reason(
     bridge = _seller_buyer_bridge(left, right) if same_kind else ""
     if bridge and not _merge_would_be_withheld([left, right]):
         return "seller-buyer-bridge:" + bridge
+    owner_unit = _owner_unit_variant(left, right) if same_kind else ""
+    if owner_unit and not _merge_would_be_withheld([left, right]):
+        return "owner-unit-variant:" + owner_unit
     if (
         len(shared_entities) >= 2
         and left_headline_action

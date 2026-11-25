@@ -82,6 +82,27 @@ class ScheduleChangeTest(unittest.TestCase):
         self.assertEqual([history_event_id(cluster) for cluster in clusters], ["event:ownership-transfer:홈플러스"])
         self.assertIn(DELAYED, material_event_facts(clusters[0]))
 
+    def test_company_sale_and_snippet_only_unit_are_one_card(self):
+        # The second copy names "대형마트 사업부" only in its snippet; it is
+        # the same 홈플러스 sale, not a separate unit sale.
+        rows = [
+            self.row("홈플러스, 급여·납품대금 줄줄이 밀려…매각 협상도 난항",
+                     "당초 홈플러스와 매각 주관사인 삼일회계법인은 지난달까지 인수의향서를 접수할 예정이었으나, 최근 "
+                     "접수 기한을 정하지 않고 잠재적 인수 후보와 협의를 이어가는 방식으로 변경했다.", 0),
+            self.row("홈플러스, 급여·납품대금 줄줄이 밀려…매각 협상도 난항",
+                     "대형마트 사업부 매각도 지연되면서 자금 확보에 어려움을 겪는 모습이다. 8일 업계에 따르면 홈플러스는 "
+                     "지난 8월분 직원 급여의 50%를 아직 지급하지 못한 것으로 파악됐다.", 1),
+        ]
+        clusters = run_daily_preflight(rows).clusters
+        self.assertEqual([history_event_id(cluster) for cluster in clusters], ["event:ownership-transfer:홈플러스"])
+
+    def test_verbs_in_a_list_of_troubles_are_not_the_company_sold(self):
+        rows = [self.row("홈플러스, 재개장 100일…매출 줄고 월급 밀리고 매각도 지연",
+                         "홈플러스와 매각 주관사인 삼일회계법인은 당초 지난 10월까지 인수의향서를 접수할 계획이었으나 현재는 "
+                         "별도의 마감 기한을 두지 않고 잠재적 인수자들과 협의를 이어가는 방식으로 방향을 전환했다.")]
+        clusters = run_daily_preflight(rows).clusters
+        self.assertEqual([history_event_id(cluster) for cluster in clusters], ["event:ownership-transfer:홈플러스"])
+
     def test_procedure_milestone_delay_needs_no_sale_word(self):
         self.assertTrue(_has_transaction_process_delay("홈플러스 본입찰 일정 내년으로 연기"))
         self.assertFalse(_has_transaction_process_delay("VC 펀드 출자사업 상시 접수 전환"))
