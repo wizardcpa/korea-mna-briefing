@@ -276,6 +276,34 @@ def _supports(row, anchor, dates):
     return False
 
 
+def _group_stem(actor: str) -> str:
+    return re.sub(r"(?:그룹|홀딩스|지주)$", "", actor) or actor
+
+
+def _group_variant_legs(legs: set) -> dict:
+    """Map acquirer-name variants of one remaining-stake purchase to its most specific name.
+
+    Only the remaining-stake leg is merged, and only when kind, target and
+    seller agree and one acquirer name is the other's group prefix. Different
+    targets, sellers or unrelated buyers never merge.
+    """
+    mapping = {}
+    by_scope = defaultdict(list)
+    for leg in legs:
+        if leg.kind == "remaining-stake":
+            by_scope[(leg.kind, leg.target, leg.scope)].append(leg)
+    for variants in by_scope.values():
+        if len(variants) < 2:
+            continue
+        stems = {leg: _group_stem(leg.actor) for leg in variants}
+        shortest = min(stems.values(), key=len)
+        if len(shortest) < 2 or not all(stem.startswith(shortest) for stem in stems.values()):
+            continue
+        chosen = max(variants, key=lambda leg: (len(leg.actor), leg.actor))
+        mapping.update({leg: chosen for leg in variants})
+    return mapping
+
+
 def partition_transactions(items: list[ClassifiedItem]):
     """Return evidenced dossiers and unassigned observations; ambiguity never bridges two legs."""
     direct = {}
@@ -294,7 +322,13 @@ def partition_transactions(items: list[ClassifiedItem]):
             leg = _filing(row) if row.item.origin == "dart" else (_funding(row) or _conversion(row) or _buyout(row) or _takeover(row))
         if leg:
             direct[id(row)] = leg
-            dates[leg].add(_day(row))
+    # One acquirer reported as "포스코", "포스코그룹", "포스코인터" and
+    # "포스코인터내셔널" buying the same target from the same seller is one leg.
+    canonical = _group_variant_legs(set(direct.values()))
+    by_id = {id(row): row for row in items}
+    for key, leg in list(direct.items()):
+        direct[key] = canonical.get(leg, leg)
+        dates[direct[key]].add(_day(by_id[key]))
     groups = defaultdict(list)
     rest = []
     for row in items:

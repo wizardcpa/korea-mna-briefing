@@ -1514,8 +1514,10 @@ def _headline_bridge_names(items: list[ClassifiedItem]) -> set[str]:
                 continue
             for form in (value, canonical_company_name(value)):
                 compact = compact_entity_text(form)
-                if len(compact) >= 2 and compact not in _HEADLINE_BRIDGE_GENERIC:
-                    names.add(compact)
+                # "포스코그룹" reports the same buyer that another day called "포스코인터".
+                for name in {compact, re.sub(r"그룹$", "", compact)}:
+                    if len(name) >= 2 and name not in _HEADLINE_BRIDGE_GENERIC:
+                        names.add(name)
     return names
 
 
