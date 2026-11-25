@@ -158,6 +158,35 @@ class ListedIssuerTargetTest(unittest.TestCase):
         self.assertFalse(record["korea_link"])
         self.assertNotIn("listed_participants", stats)
 
+    def test_headline_without_a_target_clause_is_placed_by_its_listed_company(self):
+        # 11/25 "케이디켐 합병 임시주총 주주 기준일 27일": the only company named is a
+        # listed Korean issuer, so the card is not left in the unresolved section.
+        main = article("한빛정밀 합병 임시주총 주주 기준일 27일", cutoff=self.cutoff)
+        main.item.metadata["company_candidates_by_source"] = {"title": ["한빛정밀"]}
+        cluster = IssueCluster("unchanged-id", main, [main])
+        prepare_target_markets([cluster], self.cutoff.date())
+        with patch("newsclipper.official_geography._read", side_effect=FakeDart()):
+            stats = recheck_publication_target_markets([cluster], [main], as_of=self.cutoff, allow_network=True)
+        record = main.item.metadata["_publication_target_market"]
+        self.assertEqual((record["market"], record["target_bound"]), ("domestic", False))
+        self.assertEqual(record["evidence"][0]["basis"], "listed_headline_party")
+        with patch("urllib.request.OpenerDirector.open", side_effect=AssertionError("unexpected request")):
+            offline = article("한빛정밀 합병 임시주총 주주 기준일 27일", cutoff=self.cutoff)
+            offline.item.metadata["company_candidates_by_source"] = {"title": ["한빛정밀"]}
+            again = IssueCluster("unchanged-id", offline, [offline])
+            prepare_target_markets([again], self.cutoff.date())
+            recheck_publication_target_markets([again], [offline], as_of=self.cutoff,
+                                               archived_evidence=stats["retrieved_evidence"])
+        self.assertEqual(offline.item.metadata["_publication_target_market"]["market"], "domestic")
+        # An unnamed overseas target is not placed by the acquirer.
+        overseas = article("한빛정밀, 해외 M&A 검토", cutoff=self.cutoff)
+        overseas.item.metadata["company_candidates_by_source"] = {"title": ["한빛정밀"]}
+        group = IssueCluster("unchanged-id", overseas, [overseas])
+        prepare_target_markets([group], self.cutoff.date())
+        with patch("newsclipper.official_geography._read", side_effect=FakeDart()):
+            recheck_publication_target_markets([group], [overseas], as_of=self.cutoff, allow_network=True)
+        self.assertEqual(overseas.item.metadata["_publication_target_market"]["market"], "unknown")
+
     def test_listed_row_binds_only_the_same_legal_name(self):
         record, stats = self.review("가온펀드, 한빛정밀 인수", allow_network=True)
         row = stats["retrieved_evidence"][0]["record"]

@@ -3026,11 +3026,37 @@ def _clusters_have_compatible_counterparties(
     )
 
 
+def _news_headline_sale_subject_keys(news_cluster: IssueCluster) -> tuple[set[str], set[str]]:
+    """Companies named by news headlines, and those whose own control is for sale."""
+    named: set[str] = set()
+    for_sale: set[str] = set()
+    for item in news_cluster.items:
+        if item.item.origin == "dart":
+            continue
+        candidates = item.item.metadata.get("company_candidates_by_source")
+        title_names = {
+            canonical_company_name(str(value))
+            for value in (candidates.get("title", []) if isinstance(candidates, dict) else [])
+        } - {""}
+        named.update(title_names)
+        if re.search(r"매각|매물|판다|팔아|팔기|새\s*주인|인수전|인수\s*후보", item.item.title):
+            for_sale.update(title_names)
+    return named, for_sale
+
+
 def _equity_bridge_evidence_matches(
     dart_cluster: IssueCluster,
     news_cluster: IssueCluster,
     issuer_keys: set[str],
 ) -> bool:
+    explicit_targets = _dart_explicit_target_keys(dart_cluster)
+    headline_named, headline_for_sale = _news_headline_sale_subject_keys(news_cluster)
+    if (explicit_targets and issuer_keys.intersection(headline_for_sale)
+            and not explicit_targets.intersection(headline_named)):
+        # 11/25: coverage of 다올투자증권's own sale mentioned, as background,
+        # its purchase of more 다올저축은행 shares. The company being sold buying
+        # another company is a different transaction, not this card's filing.
+        return False
     if issuer_keys.intersection(
         _news_explicit_equity_buyer_keys(news_cluster)
     ):

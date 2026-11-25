@@ -7,6 +7,7 @@ from time import perf_counter
 from newsclipper import regex as re
 from newsclipper.transaction_dossiers import displayed_disposal_prices
 from newsclipper.target_market import (
+    foreign_target_signal,
     foreign_only_transaction_text,
     foreign_transaction_signal,
     target_market_label,
@@ -1640,12 +1641,18 @@ def _telegram_cluster_lines(
         history_status=history_status, material_fact_delta=material_fact_delta,
         **_telegram_cluster_presentation_kwargs(cluster),
     )
+    # Facts about the deal sit above the source link with the other card
+    # facts; links to other reports follow the source link.
+    source = next((index for index, line in enumerate(lines) if "원문 열기 ↗</a>" in line), None)
+    facts_at = source if source is not None else max(len(lines) - 1, 0)
     if not suppress_amount and (stake_line := _reported_sale_stake_line(cluster, lines[0] if lines else "")):
-        lines.insert(-1, stake_line)
+        lines.insert(facts_at, stake_line)
+        facts_at += 1
     if label := _compact_market_label(cluster):
-        lines.insert(-1, "- " + _tg(label))
+        lines.insert(facts_at, "- " + _tg(label))
+        facts_at += 1
     if prior := primary.item.metadata.get("_prior_inquiry_report"):
-        lines.insert(-1, _prior_report_line(prior))
+        lines.insert(facts_at + 1 if source is not None else facts_at, _prior_report_line(prior))
     if (amount_tag := _card_amount_tag(cluster, primary, lines)) and lines and lines[0].endswith("</b>"):
         # Display only: the tag never becomes a delivered price fact, so a
         # later outlet's slightly different figure cannot cause a resend.
@@ -3790,8 +3797,10 @@ def _telegram_public_section(cluster: IssueCluster) -> str:
     # which could be abroad, or the articles carry a foreign amount/place.
     # A Korean buyer's acquisition of a named, unresolved target therefore
     # still waits in the unresolved section.
+    # A foreign buyer ("프랑스 부품사 OP모빌리티") does not move the business
+    # being sold abroad, so only places that could locate the target count.
     if (section == TELEGRAM_MA_DOMESTIC_SECTION and market.get("reason") == "target_not_located"
-            and market.get("target_bound") is False and not foreign_transaction_signal(cluster)):
+            and market.get("target_bound") is False and not foreign_target_signal(cluster)):
         return TELEGRAM_MA_DOMESTIC_SECTION
     return TELEGRAM_MA_SECTION
 

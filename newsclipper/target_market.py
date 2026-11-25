@@ -353,6 +353,23 @@ def foreign_transaction_signal(cluster) -> bool:
     return any(_FOREIGN_CURRENCY.search(text) or _FOREIGN_PLACE.search(text) for text in _cluster_texts(cluster))
 
 
+# "프랑스 부품사 OP모빌리티", "미국 사모펀드": the place describes a buyer or
+# bidder, which says nothing about where the company being sold is located.
+_FOREIGN_COUNTERPARTY = re.compile(
+    r"(?:" + _FOREIGN_PLACE.pattern + r")\s*(?:계\s*)?(?:대형\s*|글로벌\s*)?"
+    r"(?:부품사|기업|회사|업체|제조사|그룹|펀드|사모펀드|PEF|투자사|투자자|자본|컨소시엄|운용사|원매자|인수자|매수자)"
+)
+
+
+def foreign_target_signal(cluster) -> bool:
+    """A foreign amount or place that could locate the acquired business itself."""
+    for text in _cluster_texts(cluster):
+        text = _FOREIGN_COUNTERPARTY.sub(" ", text)
+        if _FOREIGN_CURRENCY.search(text) or _FOREIGN_PLACE.search(text):
+            return True
+    return False
+
+
 # Exchange and regulator names place a story in the Korean market wherever they appear.
 _KOREAN_MARKET = re.compile(r"韓|코스피|코스닥|유가증권시장|금융위|금감원|금융감독원|공정위|공정거래위원회|국민연금|산업은행")
 _DEAL_CLAUSE = re.compile(r"인수|매각|매입|취득|양수|양도|합병|공개\s*매수|사들|팔[았아]|투자")
@@ -396,6 +413,35 @@ def foreign_only_transaction_text(cluster) -> bool:
         return False
     return not any(_korean_transaction_signal(member.item.title, member.item.raw_snippet)
                    for member in cluster.items if member.item.origin != "dart")
+
+
+def _listed_headline_parties(cluster, as_of, lookup, archived, day, stats) -> list[dict]:
+    """Countries of KRX-listed companies named by headlines that name no separate target.
+
+    "케이디켐 합병 임시주총 주주 기준일 27일" has no acquired-company clause; the
+    only company it names is a listed Korean issuer, so the deal is Korean.
+    A headline about an unnamed overseas target ("해외 M&A") is not bound.
+    """
+    found = []
+    for member in cluster.items:
+        item = member.item
+        if item.origin == "dart" or not _dated_source(item, as_of) or re.search(r"해외|글로벌|외국|현지", item.title):
+            continue
+        candidates = item.metadata.get("company_candidates_by_source")
+        names = candidates.get("title", []) if isinstance(candidates, dict) else []
+        for name in dict.fromkeys(name for name in names if isinstance(name, str) and len(name) >= 2):
+            trade = ("headline_party", "", name)
+            receipts = list(archived[item.url])
+            official = lookup.resolve_listed(item, name)
+            if official:
+                receipts.append(dict(_claim(trade, item), record=official))
+            for receipt in receipts:
+                evidence = _check_receipt(receipt, trade, item, day)
+                if evidence:
+                    found.extend(dict(row, basis="listed_headline_party") for row in evidence)
+                    if receipt not in stats["retrieved_evidence"]:
+                        stats["retrieved_evidence"].append(receipt)
+    return found
 
 
 def _listed_participant(pairs, lookup, archived, day, stats) -> bool:
@@ -522,6 +568,8 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
                         if all(records):
                             observations.extend(dict(country=r["country"], target=r["canonical_name"], basis="merger_parties",
                                                      source_url=r["source_url"]) for group in records for r in group)
+                if not observations and not foreign_target_signal(cluster):
+                    observations.extend(_listed_headline_parties(cluster, as_of, lookup, archived, day, stats))
                 if not observations:
                     stats["unbound"] += 1
         elif record["market"] == "overseas" and not (linked or record["korea_link"]):
