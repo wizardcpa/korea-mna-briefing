@@ -142,16 +142,15 @@ class SplitCardStage2Test(unittest.TestCase):
              "이완삼 삼성생명 CFO는 12일 열린 3분기 실적 발표 컨퍼런스콜에서 “현재 미국 등 선진시장을 중심으로 "
              "대체 자산운용사 지분을 추가로 인수하는 방안을 검토하고 있다”며"),
         ]
-        cluster = self.assertOneCard(rows[:1] + rows[2:])
-        # The report whose own parties resolve to 삼성생명 leads the card; the
-        # others read 영국 운용사 or 헤이핀 as parties and would be withheld.
+        cluster = self.assertOneCard(rows[2:])
+        # The report whose own parties resolve to 삼성생명 leads the card.
         self.assertEqual(cluster.representative.item.title, rows[3][0])
-        # The conference-call report the classifier reads as cross-border
-        # stays apart: joined, the card would be cross-border with no foreign
-        # party and be withheld.
-        self.assertEqual(len(self.clusters(rows)), 2)
+        # Each other reading stays apart because the joined card would be
+        # withheld: "…인수 검토" claims a deal with no named target, and the
+        # conference-call report reads as cross-border with no foreign party.
+        self.assertEqual(len(self.clusters(rows)), 3)
         # A different kind of deal by the same company stays separate.
-        clusters = self.clusters(rows[:1] + rows[2:] + [(
+        clusters = self.clusters(rows[2:] + [(
             "삼성생명, 대형 GA 지분 투자 '만지작'... 생보업계 '제판분리' 판도 요동",
             "GA 소속 비전속 설계사 인프라가 확대되면서, 영업 채널 다변화를 위한 다각도의 포석을 검토하기 시작했다. "
             "업계에서는 삼성생명이 주로 포괄양수도...")])

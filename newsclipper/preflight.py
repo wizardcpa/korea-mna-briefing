@@ -1368,6 +1368,12 @@ def _unanchored_report_tokens(title: str, actor: str) -> set[str]:
             and not (actor and (token.startswith(actor) or actor.startswith(token)))}
 
 
+def _claims_transaction(clusters: list[IssueCluster]) -> bool:
+    from newsclipper.quality_gate import _claimed_transaction
+
+    return any(_claimed_transaction(cluster) for cluster in clusters)
+
+
 def _merge_unanchored_same_actor_reports(
     clusters: list[IssueCluster],
 ) -> tuple[list[IssueCluster], list[dict[str, Any]]]:
@@ -1416,6 +1422,12 @@ def _merge_unanchored_same_actor_reports(
             if any(_cluster_scope_conflict(a, b) for a in left_group for b in right_group):
                 continue
             if _merge_would_be_withheld(left_group + right_group):
+                continue
+            if _claims_transaction(left_group) != _claims_transaction(right_group):
+                # The card keeps an article ID, and the gate holds an article
+                # card once any headline claims a deal ("…인수 검토") with no
+                # named target. 11/13: "삼성생명, 해외 운용사·보험사 M&A 검토"
+                # went out alone and must not be held by joining that reading.
                 continue
             parent[right_root] = left_root
     groups: dict[int, list[IssueCluster]] = {}
