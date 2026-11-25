@@ -42,6 +42,22 @@ class November25BriefingFixesTest(unittest.TestCase):
         abroad = self.reviewed("현대모비스, 램프사업 매각 추진", "현대모비스는 미국 램프 법인을 매각한다.")
         self.assertNotEqual(public_cluster_section(abroad), "국내 M&A")
 
+    def test_one_purchase_reported_under_group_name_variants_is_one_card(self):
+        lead = "코드에너지가 보유한 마셀러스 셰일가스전 지분 전량을 인수했다."
+        rows = [
+            self.item("포스코그룹, 美 셰일가스전 7400억원에 인수 완료…에너지 사업 확대", lead, index=3),
+            self.item("포스코그룹, 美 셰일가스전 인수 완료…북미 생산거점 확보", lead, index=4),
+            self.item("포스코인터, 美 셰일가스전 인수 완료⋯LNG 생산거점 확대", lead, index=5),
+            self.item("포스코인터, 美 셰일가스전 인수 마무리…세 번째 생산거점", lead, index=6),
+            self.item("포스코인터내셔널, 5억5000만달러 투자해 미국 셰일가스전 인수 완료", "", index=7),
+        ]
+        clusters = run_daily_preflight(rows).clusters
+        self.assertEqual(len(clusters), 1, [cluster.key for cluster in clusters])
+        self.assertTrue(clusters[0].key.startswith("event:leg:remaining-stake|"))
+        # Another target of the same group stays a separate card.
+        other = self.item("포스코인터내셔널, 호주 가스전 인수 완료", "", index=8)
+        self.assertEqual(len(run_daily_preflight(rows + [other]).clusters), 2)
+
     def test_sold_company_buying_another_company_is_not_its_sale_filing(self):
         news = self.item("이병철 회장, 다올투자증권 경영권 지분 매각 추진",
                          "이병철 다올금융그룹 회장이 다올투자증권 경영권 지분 매각을 추진한다. "

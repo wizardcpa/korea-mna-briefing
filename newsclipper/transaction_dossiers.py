@@ -276,7 +276,7 @@ def _supports(row, anchor, dates):
     return False
 
 
-def _group_stem(actor: str) -> str:
+def group_stem(actor: str) -> str:
     return re.sub(r"(?:그룹|홀딩스|지주)$", "", actor) or actor
 
 
@@ -295,7 +295,7 @@ def _group_variant_legs(legs: set) -> dict:
     for variants in by_scope.values():
         if len(variants) < 2:
             continue
-        stems = {leg: _group_stem(leg.actor) for leg in variants}
+        stems = {leg: group_stem(leg.actor) for leg in variants}
         shortest = min(stems.values(), key=len)
         if len(shortest) < 2 or not all(stem.startswith(shortest) for stem in stems.values()):
             continue

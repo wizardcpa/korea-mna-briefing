@@ -27,7 +27,7 @@ from newsclipper.issues import (
     transaction_scope_conflict,
 )
 from newsclipper.models import ClassifiedItem
-from newsclipper.transaction_dossiers import partition_transactions
+from newsclipper.transaction_dossiers import group_stem, partition_transactions
 from newsclipper.taxonomy import (
     CONTROL_BUSINESS_TRANSFER,
     CONTROL_JOINT,
@@ -118,6 +118,40 @@ def _reconcile_personal_share_disposals(items: list[ClassifiedItem]) -> list[dic
     return changes
 
 
+def _absorb_same_acquisition_cards(leg, leg_cluster: IssueCluster, clusters: list[IssueCluster]) -> None:
+    """Fold a plain acquisition card into the remaining-stake leg of the same purchase.
+
+    11/25: "포스코인터내셔널, 美 셰일가스전 인수 완료" (``event:deal:셰일가스전|포스코그룹``)
+    and the remaining-stake leg bought from 코드에너지 were one purchase shown
+    twice. The card must name the leg's exact target and an acquirer of the
+    same group; a different target or an unrelated buyer stays separate.
+    """
+    from newsclipper.entity_identity import compact_entity_text
+    from newsclipper.event_history import history_event_id
+
+    if leg.kind != "remaining-stake":
+        return
+    target = compact_entity_text(leg.target)
+    stem = compact_entity_text(group_stem(leg.actor))
+    if len(target) < 2 or len(stem) < 2:
+        return
+    for cluster in list(clusters):
+        match = re.fullmatch(r"event:deal:([^|]+)\|([^|]+)\|acquisition", history_event_id(cluster))
+        if not match:
+            continue
+        names = [compact_entity_text(value) for value in match.groups()]
+        buyers = [name for name in names if name != target]
+        if target not in names or len(buyers) != 1:
+            continue
+        buyer = compact_entity_text(group_stem(buyers[0]))
+        if len(buyer) < 2 or not (stem.startswith(buyer) or buyer.startswith(stem)):
+            continue
+        for item in cluster.items:
+            item.item.metadata["_transaction_leg"] = leg.key
+        leg_cluster.items.extend(item for item in cluster.items if item not in leg_cluster.items)
+        clusters.remove(cluster)
+
+
 def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
     """Apply conservative, same-delivery safety checks.
 
@@ -139,7 +173,9 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
     clusters = cluster_items(remainder)
     for leg, members in dossiers:
         ordered = sort_event_items_for_representative(members)
-        clusters.append(IssueCluster(leg.key, ordered[0], ordered))
+        leg_cluster = IssueCluster(leg.key, ordered[0], ordered)
+        _absorb_same_acquisition_cards(leg, leg_cluster, clusters)
+        clusters.append(leg_cluster)
     history_groups = _duplicate_history_event_groups(clusters)
     delivery_clusters = coalesce_history_event_clusters(clusters)
     delivery_clusters, tender_filing_reconciliations = _attach_current_tender_filings(delivery_clusters)
