@@ -5821,10 +5821,11 @@ _MAN_PER_UNIT = {"조": 100_000_000, "억": 10_000, "천만": 1_000, "만": 1}
 
 def _amount_is_recurring_return(source: str, start: int, end: int) -> bool:
     """An annual return or saving ("연 1000억원 수익원") is not a deal price."""
-    before = source[max(0, start - 6):start]
+    before = source[max(0, start - 12):start]
     after = source[end:end + 8]
-    return bool(re.search(r"(?:^|[\s…·,(])연(?:간|평균)?\s*(?:약\s*)?$", before)
-                or re.match(r"\s*(?:의\s*)?(?:규모의\s*)?(?:수익|매출|이익|영업이익|순이익|비용|절감|시너지|배당|이자)", after))
+    return bool(re.search(r"(?:^|[^가-힣])연(?:간|평균)?\s*(?:약\s*)?$", before)
+                or re.search(r"(?:영업\s*익|영업\s*이익|순\s*익|순이익|매출(?:액)?|이익|수익|배당)\s*(?:은|는|이|가|약|도)?\s*$", before)
+                or re.match(r"\s*(?:의\s*)?(?:규모의\s*)?(?:수익|매출|이익|영업\s*익|영업이익|순\s*익|순이익|비용|절감|시너지|배당|이자)", after))
 
 
 def _price_facts(
