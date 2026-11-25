@@ -1,0 +1,193 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-11-26:45719238680",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-11-26",
+  "generated_at": "2026-11-25T23:18:02.018076+00:00",
+  "sent_at": "2026-11-25T23:19:08+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "45719238680",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "e14fed3f9c77f91280efbf8eb040dfb9a1c36c71",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/45719238680"
+  },
+  "artifact": {
+    "name": "ma-briefing-45719238680",
+    "telegram_path": "2026-11-26/telegram.txt",
+    "briefing_json_path": "2026-11-26/briefing.json"
+  },
+  "source_message": {
+    "sha256": "19aae86be55411a3145bc3e761a5e78ccdffc55575fae16b5222ff59002cbc8a",
+    "utf8_bytes": 7143,
+    "visible_utf16_length": 1798
+  },
+  "briefing": {
+    "card_count": 29,
+    "card_count_basis": "rendered_headlines",
+    "event_count": 29,
+    "event_ids": [
+      "event:ownership-transfer:합숙소",
+      "event:deal:kisco홀딩스|한국철강|acquisition",
+      "event:deal:공급사|현대그린푸드|acquisition",
+      "event:article:495b2d492d248becf37eba6b",
+      "event:ownership-transfer:모바일어플라이언스",
+      "event:deal:케이조선|태광산업|acquisition",
+      "event:article:429d60eed56059221ed609c6",
+      "event:ownership-transfer:op모빌리티",
+      "event:ownership-transfer:외국",
+      "event:ownership-transfer:웅진프리드라이프",
+      "event:ownership-transfer:한화오션",
+      "event:deal:오스트럴리소시스|해머메탈스|acquisition",
+      "event:deal:도약|한덕철광|merger",
+      "event:ownership-transfer:유정시스템",
+      "event:ownership-transfer:다올증권",
+      "event:ownership-transfer:다올금융",
+      "event:deal:인피니트헬스케어|키네마스터|acquisition",
+      "event:deal:krcamerica|한국내화|acquisition",
+      "event:deal:lg에너지솔루션|lg화학|acquisition",
+      "event:deal:대한광통신|매출거래|merger",
+      "event:article:a883c3f75824aea59ac2fb74",
+      "event:article:d7b492b7e4befc95ac567604",
+      "event:article:68d55f4d678519a8ed59f6d3",
+      "event:article:d9b0832750a6b9b8e1ed5555",
+      "event:deal:sk하이닉스|내달|strategic-stake",
+      "event:article:cf490dca30fc0f8e8393363a",
+      "event:article:6aa2337985dedaab29d4f704",
+      "event:article:f66452968f7d9e67e662cf6d",
+      "event:article:549f29940c676153e40b0998"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:합숙소": [
+        "status:observed"
+      ],
+      "event:deal:kisco홀딩스|한국철강|acquisition": [
+        "party:kisco홀딩스",
+        "price:853억원",
+        "status:tender-offer"
+      ],
+      "event:deal:공급사|현대그린푸드|acquisition": [
+        "price:1500억원"
+      ],
+      "event:article:495b2d492d248becf37eba6b": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:모바일어플라이언스": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:deal:케이조선|태광산업|acquisition": [
+        "price:1조원"
+      ],
+      "event:article:429d60eed56059221ed609c6": [
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:ownership-transfer:op모빌리티": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:외국": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:웅진프리드라이프": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:한화오션": [
+        "status:failed"
+      ],
+      "event:deal:오스트럴리소시스|해머메탈스|acquisition": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:deal:도약|한덕철광|merger": [
+        "stage:confirmed",
+        "status:completed",
+        "status:observed"
+      ],
+      "event:ownership-transfer:유정시스템": [
+        "party:lbpe"
+      ],
+      "event:ownership-transfer:다올증권": [
+        "control:control_transfer",
+        "party:db",
+        "status:observed"
+      ],
+      "event:ownership-transfer:다올금융": [
+        "status:observed"
+      ],
+      "event:deal:인피니트헬스케어|키네마스터|acquisition": [
+        "filing:share-acquisition",
+        "party:솔본인베스트먼트",
+        "party:인피니트헬스케어",
+        "party:키네마스터"
+      ],
+      "event:deal:krcamerica|한국내화|acquisition": [
+        "filing:share-acquisition",
+        "party:krcamerica",
+        "party:한국내화"
+      ],
+      "event:deal:lg에너지솔루션|lg화학|acquisition": [
+        "filing:share-disposal",
+        "party:lg에너지솔루션",
+        "party:lg화학"
+      ],
+      "event:deal:대한광통신|매출거래|merger": [
+        "filing:merger-decision",
+        "party:대한광통신",
+        "party:티에프오네트웍스"
+      ],
+      "event:article:a883c3f75824aea59ac2fb74": [
+        "status:regulatory-approved"
+      ],
+      "event:article:d7b492b7e4befc95ac567604": [
+        "status:regulatory-approved"
+      ],
+      "event:article:68d55f4d678519a8ed59f6d3": [
+        "status:observed"
+      ],
+      "event:article:d9b0832750a6b9b8e1ed5555": [
+        "status:observed"
+      ],
+      "event:deal:sk하이닉스|내달|strategic-stake": [
+        "status:observed"
+      ],
+      "event:article:cf490dca30fc0f8e8393363a": [
+        "status:observed"
+      ],
+      "event:article:6aa2337985dedaab29d4f704": [
+        "status:regulatory-enforcement"
+      ],
+      "event:article:f66452968f7d9e67e662cf6d": [
+        "status:regulatory-criminal-referral",
+        "status:regulatory-enforcement",
+        "status:regulatory-fine"
+      ],
+      "event:article:549f29940c676153e40b0998": [
+        "status:regulatory-enforcement"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 214,
+        "telegram_sent_at": "2026-11-25T23:19:08+00:00",
+        "sha256": "19aae86be55411a3145bc3e761a5e78ccdffc55575fae16b5222ff59002cbc8a",
+        "utf8_bytes": 7143,
+        "visible_utf16_length": 1798,
+        "text": "M&amp;A 브리핑 · 2026.11.26 08:12 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>신한은행 성수동 합숙소 매각 '난항'...1100억대 딜 무산 기로</b>\n<a href=\"https://www.joongangenews.com/news/articleView.html?idxno=566562\">원문 열기 ↗</a>\n\n2. <b>KISCO홀딩스, 한국철강 공개매수에 853억 투입…지분 80% 육박</b>\n<a href=\"http://www.ferrotimes.com/news/articleView.html?idxno=51689\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.bloter.net/news/articleView.html?idxno=679689\">추가 보도</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000346\">공시: 공개매수결과보고서</a>\n\n3. <b>다올투증 매물에 원매자 '두 갈래 셈법'…DB손보 지분 우위 속 금융지주 '30% 룰' 변수</b>\n<a href=\"https://www.youthdaily.co.kr/news/article.html?no=230314\">원문 열기 ↗</a>\n\n4. <b>모바일어플라이언스 상폐 위기…경영권 사고팔았던 이재신·대광 '맞손' - 딜사이트</b>\n<a href=\"https://dealsite.co.kr/articles/173350\">원문 열기 ↗</a>\n\n5. <b>흑자·재무 개선 케이조선…태광·한국카본, 1조원 인수 도전</b>\n<a href=\"https://www.newsway.co.kr/news/view?ud=2026112515222230390\">원문 열기 ↗</a>\n\n6. <b>SK스퀘어 '국민내비' 티맵 외국 매각 … 안이한 보안의식 '도마'</b>\n<a href=\"https://www.safetimes.co.kr/news/articleView.html?idxno=247883\">원문 열기 ↗</a>\n\n7. <b>웅진그룹, '웅진프리드라이프' 지분 20% 매각설</b>\n<a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=627614\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>현대그린푸드, 아산병원 의료용품 공급사 1500억원에 인수</b>\n<a href=\"https://dealsite.co.kr/articles/173525\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.edaily.co.kr/News/Read?newsId=03965526645649328&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">추가 보도</a>\n\n2. <b>'SPA 체결' 프리미어파트너스, 한국펀드파트너스 품는다</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202611251118386000103094\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://biz.chosun.com/stock/stock_general/2026/11/25/ITMFQCMSPZEM3ETZG2H6A2BQUY/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">추가 보도</a>\n\n3. <b>“OP모빌리티 매각·로봇 액추에이터…현대모비스, A/S 다음 먹거리 통할까”</b>\n<a href=\"https://www.newsquest.co.kr/news/articleView.html?idxno=305863\">원문 열기 ↗</a>\n\n4. <b>한화오션, 태국 해군 호위함 사업 조달 취소…우선협상대상자 지위 상실</b>\n<a href=\"https://daily.hankooki.com/news/articleView.html?idxno=1429118\">원문 열기 ↗</a> · 유사 보도 6건 | <a href=\"https://www.yna.co.kr/view/AKR20261125179800003?input=1195m\">추가 보도</a>\n\n5. <b>[종목 브리핑] 오스트럴리소시스, 해머메탈스 인수 완료…칼만 광상 편입</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=411380\">원문 열기 ↗</a>\n\n6. <b>SM그룹 에스엠국일, 한덕철광 합병 완료…제지 넘어 종합 제조기업 도약</b>\n- 거래 종결\n<a href=\"http://sateconomy.co.kr/news/view/1065596269395130\">원문 열기 ↗</a>\n\n7. <b>LB PE, '삼전닉스 협력사' 유정시스템 인수 추진</b> · 약 1,000억 원 거론\n<a href=\"https://www.investchosun.com/site/data/html_dir/2026/11/25/2026112580093.html\">원문 열기 ↗</a>\n\n8. <b>다올증권, 경영권 매각 추진…회사측은 \"구체적 결정사항 없어\"</b>\n- 관련 회사: DB\n<a href=\"https://www.yna.co.kr/view/AKR20261125151500008?input=1195m\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=886885\">추가 보도</a>\n\n9. <b>이병철 다올금융 회장, 다올투자證 경영권 매각설 부상</b>\n<a href=\"https://www.sentv.co.kr/article/view/sentv202611250020\">원문 열기 ↗</a>\n\n<b>[지분투자]</b>\n1. <b>삼성D, 'ams 오스람' 지분 9.1% 인수…최대 주주 등극</b>\n<a href=\"http://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202611250132&amp;t=NN\">원문 열기 ↗</a>\n\n2. <b>SK팜테코 소수지분 매물로…복수 FI 원매자 ‘눈독’</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202611251326261520108440\">원문 열기 ↗</a>\n\n3. <b>SK하이닉스, 日 키옥시아 최대주주로⋯내달 지분 14.1% 간접 확보</b>\n<a href=\"https://www.autodaily.co.kr/news/articleView.html?idxno=602419\">원문 열기 ↗</a>\n\n<b>[법·제도]</b>\n1. <b>증선위, 주식 선매수 후 호재성 기사 보도한 기자 고발…과징금 50억원 부과</b>\n<a href=\"https://www.newspim.com/news/view/20261125001297\">원문 열기 ↗</a> · 유사 보도 6건 | <a href=\"https://www.newsis.com/view/NISX20261125_0003883433\">추가 보도</a>\n\n2. <b>증선위, 미공개중요정보 이용 코스닥 상장사 임직원 등 중수청 통보</b>\n<a href=\"https://www.g-enews.com/view.php?ud=202611251902041746056c162803_1\">원문 열기 ↗</a>\n\n3. <b>증선위, '선행 매매' 언론사 기자 중수청 고발…50억 과징금 부과</b>\n<a href=\"https://news.mtn.co.kr/article/2026112518401473758\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.ajunews.com/view/20261125175944327\">추가 보도</a>\n\n4. <b>선행매매 후 기사 보도…금융위, 언론사 기자 등에 50억 과징금</b>\n<a href=\"https://view.asiae.co.kr/article/2026112519541626451\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>키네마스터 - 주요사항보고서(타법인주식및출자증권양수결정)</b>\n- 관련 회사: 솔본인베스트먼트, 인피니트헬스케어\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000620\">원문 열기 ↗</a>\n\n2. <b>한국내화 - 타법인주식및출자증권취득결정(자율공시)</b>\n- 관련 회사: KRC AMERICA\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125800453\">원문 열기 ↗</a>\n\n3. <b>LG화학 - [기재정정]타법인주식및출자증권처분결정</b>\n- 관련 회사: LG에너지솔루션\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125800544\">원문 열기 ↗</a>\n\n4. <b>대한광통신 - 주요사항보고서(회사합병결정)</b>\n- 관련 회사: 티에프오네트웍스\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000672\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000735\">공시: 합병 결정</a>\n\n5. <b>아이윈 - 기타경영사항(자율공시) (소규모합병 승인 이사회 결의(주주총회 갈음) 결과보고)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125900707\">원문 열기 ↗</a>\n\n6. <b>에이루트 - 기타경영사항(자율공시) (소규모합병 승인 이사회 결의(주주총회 갈음) 결과 보고)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125900511\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "collection_cutoff_at": "2026-11-25T23:12:46.448474+00:00",
+  "destination": "@mna_news_daily"
+}
