@@ -2,10 +2,12 @@ from __future__ import annotations
 
 from newsclipper import regex as re
 from collections import Counter
+from datetime import timedelta
 from dataclasses import dataclass
 from typing import Any
 
 from newsclipper.dedupe import canonical_article_url_key
+from newsclipper.entity_identity import compact_entity_text
 from newsclipper.company_extractor import COMPANY_CORE, personal_stake_transaction_parties, personal_share_disposal_parties, headline_equity_parties
 from newsclipper.event_semantics import is_owner_stake_tender_offer
 from newsclipper.event_history import history_event_id
@@ -118,6 +120,52 @@ def _reconcile_personal_share_disposals(items: list[ClassifiedItem]) -> list[dic
     return changes
 
 
+def _reconcile_personal_control_sales(items: list[ClassifiedItem]) -> list[dict[str, Any]]:
+    """A largest holder's sale of a control stake is the issuer's M&A sale.
+
+    11/25: "이병철 회장, 다올투자증권 지분 매각 추진" (a personal disposal, governance)
+    and "이병철 회장, 다올투자증권 경영권 지분 매각 추진" (M&A) were two cards of
+    one sale. Only a personal disposal whose own text says the stake carries
+    control, on a day when another current headline reports that issuer's
+    control sale, becomes the M&A transaction.
+    """
+    from newsclipper.company_extractor import clean_company_candidate
+    from newsclipper.entity_identity import compact_entity_text
+
+    control_issuers: dict[tuple[str, Any], list[str]] = {}
+    for row in items:
+        if row.item.origin == "dart" or effective_event_type(row) != EVENT_MNA or not row.item.published_at:
+            continue
+        for match in re.finditer(rf"(?P<issuer>{COMPANY_CORE})\s*경영권\s*(?:지분\s*)?(?:매각|매물|판다)", row.item.title):
+            issuer = compact_entity_text(clean_company_candidate(match.group("issuer")))
+            if len(issuer) >= 2:
+                control_issuers.setdefault((issuer, row.item.published_at.date()), []).append(
+                    compact_entity_text(row.item.title))
+    changes = []
+    for row in items:
+        if row.item.origin == "dart" or row.event_type != EVENT_GOVERNANCE or not row.item.published_at:
+            continue
+        pair = personal_share_disposal_parties(row.item.title, row.item.raw_snippet, require_person_evidence=False)
+        day = row.item.published_at.date()
+        # One collection window spans about a day, so coverage may straddle midnight.
+        anchors = [title for offset in (-1, 0, 1)
+                   for title in control_issuers.get((compact_entity_text(pair[1]), day + timedelta(days=offset)), [])] if pair else []
+        if not anchors:
+            continue
+        # The stake carries control by its own text, or the control-sale
+        # headline names this same holder.
+        if not (re.search(r"경영권", f"{row.item.title} {row.item.raw_snippet}")
+                or any(compact_entity_text(pair[0]) in title for title in anchors)):
+            continue
+        row.event_type = EVENT_MNA
+        row.story_role = "transaction"
+        row.control_effect = CONTROL_TRANSFER
+        evidence = {"holder": pair[0], "issuer": pair[1]}
+        row.item.metadata["personal_control_sale_evidence"] = evidence
+        changes.append({"url": row.item.url, **evidence})
+    return changes
+
+
 def _absorb_same_acquisition_cards(leg, leg_cluster: IssueCluster, clusters: list[IssueCluster]) -> None:
     """Fold a plain acquisition card into the remaining-stake leg of the same purchase.
 
@@ -165,6 +213,7 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
 
     canonical_items, url_groups = _dedupe_canonical_urls(items)
     personal_disposal_reconciliations = _reconcile_personal_share_disposals(canonical_items)
+    personal_control_sale_reconciliations = _reconcile_personal_control_sales(canonical_items)
     owner_tender_reconciliations = _reconcile_owner_tender_taxonomy(canonical_items)
     internal_transfer_reconciliations = _reconcile_internal_stake_transfers(canonical_items)
     internal_merger_reconciliations = _reconcile_internal_merger_filings(canonical_items)
@@ -193,6 +242,10 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
         if guard_passes > len(clusters) + 1:
             raise RuntimeError("Daily delivery duplicate guard did not converge.")
         remaining_candidates = _fallback_duplicate_candidates(delivery_clusters)
+
+    delivery_clusters, followup_folds = _fold_same_deal_followups(delivery_clusters)
+    delivery_clusters, unanchored_merges = _merge_unanchored_same_actor_reports(delivery_clusters)
+    followup_folds.extend(unanchored_merges)
 
     stage_conflicts = _title_stage_conflicts(canonical_items)
     taxonomy_conflicts = _taxonomy_conflicts(canonical_items, delivery_clusters)
@@ -230,6 +283,8 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
         "output_items": len(canonical_items),
         "owner_tender_taxonomy_reconciliations": owner_tender_reconciliations,
         "personal_share_disposal_reconciliations": personal_disposal_reconciliations,
+        "personal_control_sale_reconciliations": personal_control_sale_reconciliations,
+        "same_deal_followups_folded": followup_folds,
         "internal_transfer_reconciliations": internal_transfer_reconciliations,
         "internal_merger_reconciliations": internal_merger_reconciliations,
         "completed_combination_reconciliations": completed_combination_reconciliations,
@@ -849,6 +904,9 @@ def _fallback_duplicate_candidates(
     return candidates
 
 
+_SAME_DEAL_BRIDGE_REASONS = ("shared-issue-key-parties:", "seller-buyer-bridge:")
+
+
 def _coalesce_fallback_duplicate_clusters(
     clusters: list[IssueCluster],
     candidates: list[dict[str, Any]],
@@ -872,23 +930,30 @@ def _coalesce_fallback_duplicate_clusters(
             index = parents[index]
         return index
 
-    def union(left: int, right: int) -> None:
+    def union(left: int, right: int, *, guard_withholding: bool = False) -> None:
         left_root = find(left)
         right_root = find(right)
         if left_root != right_root:
             if any(_cluster_scope_conflict(clusters[a], clusters[b])
                    for a in members[left_root] for b in members[right_root]):
                 return
+            if guard_withholding and _merge_would_be_withheld(
+                    [clusters[index] for index in sorted(members[left_root] | members[right_root])]):
+                return
             retained, consumed = min(left_root, right_root), max(left_root, right_root)
             parents[consumed] = retained
             members[retained].update(members[consumed])
 
     involved: set[int] = set()
-    for candidate in candidates:
+    # Same-deal reasons that join differently keyed cards go last and are
+    # checked against the whole component they would create.
+    late = [candidate for candidate in candidates
+            if str(candidate["reason"]).startswith(_SAME_DEAL_BRIDGE_REASONS)]
+    for candidate in [candidate for candidate in candidates if candidate not in late] + late:
         left_index = int(candidate["_left_index"])
         right_index = int(candidate["_right_index"])
         involved.update((left_index, right_index))
-        union(left_index, right_index)
+        union(left_index, right_index, guard_withholding=candidate in late)
 
     components: dict[int, list[int]] = {}
     for index in range(len(clusters)):
@@ -900,10 +965,16 @@ def _coalesce_fallback_duplicate_clusters(
         if len(indexes) == 1:
             result.append(clusters[indexes[0]])
             continue
+        pairs = {pair for index in indexes for item in clusters[index].items
+                 if (pair := _issue_key_party_pair(item))}
         winner_index = max(
             indexes,
             key=lambda index: (
                 not history_event_id(clusters[index]).startswith("event:article:"),
+                # Prefer the card whose headline names both parties of the deal
+                # ("…계열사 아이리드비엠에스 경영권 매각") over a seller-only one.
+                any(all(name in compact_entity_text(clusters[index].representative.item.title) for name in pair)
+                    for pair in pairs),
                 len(clusters[index].items),
                 event_representative_sort_key(clusters[index].representative),
                 -index,
@@ -918,9 +989,15 @@ def _coalesce_fallback_duplicate_clusters(
             list({id(member): member for member in members}.values())
         )
         representative = unique_members[0]
+        winner_id = history_event_id(clusters[winner_index])
+        if not winner_id.startswith(("event:article:", "event:leg:")):
+            # Mixed member keys cannot rebuild one trusted ID; keep the
+            # winner's so the next day still finds this deal's history.
+            for member in unique_members:
+                member.item.metadata["_coalesced_event_id"] = winner_id
         result.append(
             IssueCluster(
-                key=history_event_id(clusters[winner_index]),
+                key=winner_id,
                 representative=representative,
                 items=unique_members,
             )
@@ -1033,6 +1110,17 @@ def _unscoped_fallback_candidate_reason(
 
     if len(shared_entities) >= 2 and compatible_action:
         return "shared-entity-and-action:" + "|".join(shared_entities[:3])
+    same_kind = (effective_event_type(left.representative) == effective_event_type(right.representative)
+                 and effective_story_role(left.representative) in {"transaction", "status_update"}
+                 and effective_story_role(right.representative) in {"transaction", "status_update"})
+    key_pair = _issue_key_party_pair(left.representative) if same_kind else None
+    if key_pair and key_pair == _issue_key_party_pair(right.representative) and not _merge_would_be_withheld([left, right]):
+        # 11/13: "일동제약, 계열사 매각설에…" omits the subsidiary its own
+        # issue key already names; both cards are 아이리드비엠에스's sale.
+        return "shared-issue-key-parties:" + "|".join(key_pair)
+    bridge = _seller_buyer_bridge(left, right) if same_kind else ""
+    if bridge and not _merge_would_be_withheld([left, right]):
+        return "seller-buyer-bridge:" + bridge
     if (
         len(shared_entities) >= 2
         and left_headline_action
@@ -1054,6 +1142,391 @@ def _unscoped_fallback_candidate_reason(
     # near-identical titles and must remain separate cards.
     if _matching_related_dart_filing_signature(left, right):
         return "related-dart-filing-signature"
+    return ""
+
+
+def _issue_key_party_pair(item: ClassifiedItem) -> tuple[str, str] | None:
+    """The two companies of a sale or acquisition issue key, if exactly two."""
+    if item.item.origin == "dart":
+        return None
+    match = re.fullmatch(r"(?:deal|company):([^|:]+)\|([^|:]+)\|(acquisition|sale-process|control-transfer)", issue_key(item))
+    if not match or match.group(1) == match.group(2):
+        return None
+    # Both names must be recognized companies of this article, not words
+    # such as "시설" that a loose parse left in the key.
+    known = {compact_entity_text(str(value)) for value in issue_debug(item).get("canonical_entities", [])}
+    known |= {compact_entity_text(str(value)) for value in item.item.metadata.get("companies", []) or []}
+    if not all(compact_entity_text(name) in known for name in (match.group(1), match.group(2))):
+        return None
+    return tuple(sorted((match.group(1), match.group(2))))
+
+
+_FOLLOWUP_GENERIC_TOKENS = {
+    "인수", "매각", "추진", "협상", "지분", "투자", "검토", "완료", "계약", "체결", "본계약", "단독", "속보", "종합",
+    "해외", "국내", "진출", "확대", "전략", "기업", "업체", "사업", "시장", "글로벌", "미국", "일본", "중국", "유럽",
+    "美", "日", "中", "본격화", "가능성", "전망", "기대", "확보", "통해", "위한", "나선다", "나서", "인수합병", "m&a",
+}
+
+
+def _anchored_deal_cluster(cluster: IssueCluster) -> bool:
+    event_id = history_event_id(cluster)
+    return (event_id.startswith(("event:ownership-transfer:", "event:deal:", "event:alias:", "event:leg:"))
+            and effective_story_role(cluster.representative) in {"transaction", "status_update"}
+            and effective_event_type(cluster.representative) in {EVENT_MNA, EVENT_MINORITY_EQUITY})
+
+
+def _cluster_party_names(cluster: IssueCluster) -> set[str]:
+    names: set[str] = set()
+    for item in cluster.items:
+        roles = item.item.metadata.get("transaction_party_roles")
+        if isinstance(roles, dict):
+            for values in roles.values():
+                if isinstance(values, list):
+                    names.update(compact_entity_text(str(value)) for value in values)
+        if pair := _issue_key_party_pair(item):
+            names.update(pair)
+    return {name for name in names if len(name) >= 2}
+
+
+_WIRE_SERVICE_RE = re.compile(r"블룸버그|로이터|월스트리트저널|WSJ|CNBC|AFP|연합뉴스|외신|닛케이|파이낸셜타임스|FT", re.IGNORECASE)
+
+
+def _headline_actor_or_first_company(item: ClassifiedItem) -> str:
+    actor = _headline_actor_key(item.item.title)
+    if actor:
+        return actor
+    # A speaker lead ("삼성생명 \"해외 M&A 검토…\"") heads the headline too.
+    # A wire service quoting someone ("블룸버그 “삼성전자…”") is not the actor.
+    speaker = re.match(r"^\s*(?:\[[^\]]*\]\s*)?([가-힣A-Za-z0-9&·]{2,})\s*[\"“‘']", item.item.title)
+    if speaker and not _WIRE_SERVICE_RE.fullmatch(speaker.group(1)):
+        return compact_entity_text(speaker.group(1))
+    candidates = item.item.metadata.get("company_candidates_by_source")
+    titles = candidates.get("title", []) if isinstance(candidates, dict) else []
+    return compact_entity_text(str(titles[0])) if titles else ""
+
+
+def _distinctive_title_tokens(title: str, exclude: set[str]) -> set[str]:
+    tokens = {compact_entity_text(token) for token in TITLE_TOKEN_RE.findall(title)}
+    return {token for token in tokens if len(token) >= 2 and token not in _FOLLOWUP_GENERIC_TOKENS
+            and not any(_same_company(token, name) or token in name or name in token for name in exclude)}
+
+
+def _buyer_named_as_target(cluster: IssueCluster) -> bool:
+    """An ID that names the headline buyer as the company changing hands.
+
+    "블룸버그 “삼성전자 美 데이터센터 냉각전문기업 인수 추진”" names no target,
+    so its ID fell back to ownership-transfer:삼성전자. That is no deal identity.
+    """
+    event_id = history_event_id(cluster)
+    if len(cluster.items) != 1 or not event_id.startswith("event:ownership-transfer:"):
+        return False
+    title = cluster.representative.item.title
+    if re.search(r"매각|매물|팔아|판다|새\s*주인", title):
+        return False
+    subject = event_id.removeprefix("event:ownership-transfer:")
+    compact_title = compact_entity_text(title)
+    position = compact_title.find(subject)
+    return bool(subject) and position >= 0 and "인수" in compact_title[position + len(subject):]
+
+
+_TOKEN_PARTICLE_TAIL_RE = re.compile(r"(?:에서도|에서|서도|에도|으로|에게|까지|부터|에|서|도|은|는|이|가|을|를|의|로|와|과|만)")
+
+
+def _title_tokens_overlap(left: set[str], right: set[str]) -> bool:
+    """Shared headline words, allowing a particle on one side ("몽골" and "몽골서도")."""
+    for a in left:
+        for b in right:
+            if a == b:
+                return True
+            short, long = sorted((a, b), key=len)
+            if len(short) >= 2 and long.startswith(short) and _TOKEN_PARTICLE_TAIL_RE.fullmatch(long[len(short):]):
+                return True
+    return False
+
+
+def _fold_same_deal_followups(clusters: list[IssueCluster]) -> tuple[list[IssueCluster], list[dict[str, Any]]]:
+    """Fold a same-day commentary or unanchored report into the one deal card it covers.
+
+    Commentary (a governance analysis) joins when its headline names two of
+    the deal card's parties. A report with no deal identity of its own joins
+    when its headline actor and kind of deal match the deal card and they
+    share a distinctive headline word ("몽골", "데이터센터"). Exactly one deal
+    card must match; market roundups are never folded.
+    """
+    buyer_named = {id(cluster) for cluster in clusters if _buyer_named_as_target(cluster)}
+    anchors = [cluster for cluster in clusters if _anchored_deal_cluster(cluster) and id(cluster) not in buyer_named]
+    folds: list[dict[str, Any]] = []
+    absorbed: set[int] = set()
+    for cluster in clusters:
+        if cluster in anchors or any(item.item.origin == "dart" for item in cluster.items):
+            continue
+        rep = cluster.representative
+        event_id = history_event_id(cluster)
+        commentary = effective_event_type(rep) == EVENT_GOVERNANCE and effective_story_role(rep) == "analysis"
+        unanchored = ((event_id.startswith("event:article:") or id(cluster) in buyer_named)
+                      and effective_story_role(rep) in {"transaction", "status_update"})
+        if not (commentary or unanchored):
+            continue
+        matches = []
+        for anchor in anchors:
+            parties = _cluster_party_names(anchor)
+            titles = [compact_entity_text(item.item.title) for item in cluster.items]
+            if commentary:
+                named = {party for party in parties
+                         if any(party in title or any(_same_company(party, token) for token in
+                                                       _distinctive_title_tokens(item.item.title, set()))
+                                for title, item in zip(titles, cluster.items))}
+                if len(named) >= 2 and not _merge_would_be_withheld([anchor, cluster]):
+                    matches.append(anchor)
+                continue
+            if effective_event_type(rep) != effective_event_type(anchor.representative):
+                continue
+            actor = _headline_actor_or_first_company(rep)
+            anchor_actors = {_headline_actor_or_first_company(item) for item in anchor.items if item.item.origin != "dart"}
+            same_actor = bool(actor) and any(_same_company(actor, other) for other in anchor_actors if other)
+            if not same_actor and not _headline_actor_key(rep.item.title):
+                # A headline with no "X," lead ("[더밸류 브리핑] 오늘의 카카오뱅크
+                # 소식...몽골 지분 투자") still covers the anchor when it names
+                # the anchor's actor.
+                rep_title = compact_entity_text(rep.item.title)
+                same_actor = any(other in rep_title for other in anchor_actors if len(other) >= 3)
+                actor = next((other for other in anchor_actors if len(other) >= 3 and other in rep_title), actor)
+            if not same_actor:
+                continue
+            if _headline_transaction_action(rep.item.title) != _headline_transaction_action(anchor.representative.item.title):
+                continue
+            exclude = parties | {actor}
+            mine = _distinctive_title_tokens(rep.item.title, exclude)
+            theirs = set().union(*(_distinctive_title_tokens(item.item.title, exclude)
+                                   for item in anchor.items if item.item.origin != "dart"))
+            if (_title_tokens_overlap(mine, theirs) and not _cluster_scope_conflict(cluster, anchor)
+                    and not _merge_would_be_withheld([anchor, cluster])):
+                matches.append(anchor)
+        if len(matches) != 1:
+            continue
+        anchor = matches[0]
+        combined = IssueCluster(anchor.key, anchor.representative, anchor.items + cluster.items)
+        if len(_cluster_primary_event_types(combined)) > 1:
+            # One card must never mix primary taxonomies; it would be withheld.
+            continue
+        anchor_id = history_event_id(anchor)
+        for item in anchor.items + cluster.items:
+            item.item.metadata["_coalesced_event_id"] = anchor_id
+        anchor.items.extend(item for item in cluster.items if item not in anchor.items)
+        anchor.key = anchor_id
+        absorbed.add(id(cluster))
+        folds.append({"kept_event_id": anchor_id, "folded_title": rep.item.title,
+                      "kind": "commentary" if commentary else "unanchored_report"})
+    return [cluster for cluster in clusters if id(cluster) not in absorbed], folds
+
+
+# Geography words are generic across deals, but between two target-less
+# reports of one actor on one day they mark the same story ("삼성생명, 해외
+# 운용사·보험사 M&A 검토" and "삼성생명 \"해외 M&A 검토…\"").
+_GEOGRAPHY_CLASS = {"domestic": "domestic", "inbound": "korea_linked", "outbound": "korea_linked",
+                    "cross_border": "korea_linked", "foreign": "foreign"}
+
+
+def _cluster_geographies(clusters: list[IssueCluster]) -> set[str]:
+    """Classifier geography classes; inbound, outbound and cross-border agree."""
+    return {_GEOGRAPHY_CLASS[item.geography] for cluster in clusters for item in cluster.items
+            if item.item.origin != "dart" and item.geography in _GEOGRAPHY_CLASS}
+
+
+def _merge_would_be_withheld(parts: list[IssueCluster]) -> str:
+    """Why the joined card would be withheld when no part is, if it would.
+
+    11/06: the 동아에스티 stake sale (399억원) joined to 이음PE's 디앤티 purchase
+    (5000억원) reads as two prices for one deal and the whole card is held.
+    11/13: joining a domestic and a cross-border reading of 삼성생명's plans
+    leaves a cross-border card with no foreign party. Keeping the cards apart
+    delivers both; a merge that hides the deal is worse than a split.
+    """
+    from newsclipper.event_history import material_event_facts
+    from newsclipper.quality_gate import _has_conflicting_price_facts, _has_explicit_price_change
+
+    if len(_cluster_geographies(parts)) > 1 and all(len(_cluster_geographies([part])) <= 1 for part in parts):
+        return "mixed_geography"
+
+    def price_conflict(clusters: list[IssueCluster]) -> bool:
+        combined = IssueCluster(clusters[0].key, clusters[0].representative,
+                                [item for cluster in clusters for item in cluster.items])
+        prices = sorted(fact for fact in material_event_facts(combined) if fact.startswith("price:"))
+        return _has_conflicting_price_facts(prices, clusters=[combined]) and not _has_explicit_price_change([combined])
+
+    if price_conflict(parts) and not any(price_conflict([part]) for part in parts):
+        return "conflicting_prices"
+    return ""
+
+
+_UNANCHORED_PAIR_GENERIC_TOKENS = _FOLLOWUP_GENERIC_TOKENS - {"해외"}
+
+
+def _unanchored_report_tokens(title: str, actor: str) -> set[str]:
+    tokens = {compact_entity_text(token) for token in TITLE_TOKEN_RE.findall(title)}
+    return {token for token in tokens if len(token) >= 2 and token not in _UNANCHORED_PAIR_GENERIC_TOKENS
+            and not (actor and (token.startswith(actor) or actor.startswith(token)))}
+
+
+def _claims_transaction(clusters: list[IssueCluster]) -> bool:
+    from newsclipper.quality_gate import _claimed_transaction
+
+    return any(_claimed_transaction(cluster) for cluster in clusters)
+
+
+def _merge_unanchored_same_actor_reports(
+    clusters: list[IssueCluster],
+) -> tuple[list[IssueCluster], list[dict[str, Any]]]:
+    """Join same-day reports with no deal identity when one actor heads both.
+
+    Two headlines of one actor and one kind of deal that name no target are
+    one story told twice far more often than two unnamed deals; they still
+    need a shared distinctive word and no scope conflict.
+    """
+    eligible = []
+    for cluster in clusters:
+        rep = cluster.representative
+        if (not history_event_id(cluster).startswith("event:article:")
+                or effective_story_role(rep) not in {"transaction", "status_update"}
+                or any(item.item.origin == "dart" for item in cluster.items)):
+            continue
+        actor = _headline_actor_or_first_company(rep)
+        if len(actor) < 3:
+            continue
+        tokens = set().union(*(_unanchored_report_tokens(item.item.title, actor) for item in cluster.items))
+        eligible.append((cluster, actor, tokens))
+    parent = {id(cluster): id(cluster) for cluster, _, _ in eligible}
+
+    def find(key: int) -> int:
+        while parent[key] != key:
+            parent[key] = parent[parent[key]]
+            key = parent[key]
+        return key
+
+    for index, (left, left_actor, left_tokens) in enumerate(eligible):
+        for right, right_actor, right_tokens in eligible[index + 1:]:
+            if not _same_company(left_actor, right_actor):
+                continue
+            if effective_event_type(left.representative) != effective_event_type(right.representative):
+                continue
+            actions = {_headline_transaction_action(left.representative.item.title),
+                       _headline_transaction_action(right.representative.item.title)} - {""}
+            if len(actions) > 1 or not _title_tokens_overlap(left_tokens, right_tokens):
+                continue
+            left_root, right_root = find(id(left)), find(id(right))
+            if left_root == right_root:
+                continue
+            left_group = [cluster for cluster, _, _ in eligible if find(id(cluster)) == left_root]
+            right_group = [cluster for cluster, _, _ in eligible if find(id(cluster)) == right_root]
+            # A chain must not join two reports that conflict with each other.
+            if any(_cluster_scope_conflict(a, b) for a in left_group for b in right_group):
+                continue
+            if _merge_would_be_withheld(left_group + right_group):
+                continue
+            if _claims_transaction(left_group) != _claims_transaction(right_group):
+                # The card keeps an article ID, and the gate holds an article
+                # card once any headline claims a deal ("…인수 검토") with no
+                # named target. 11/13: "삼성생명, 해외 운용사·보험사 M&A 검토"
+                # went out alone and must not be held by joining that reading.
+                continue
+            parent[right_root] = left_root
+    groups: dict[int, list[IssueCluster]] = {}
+    for cluster, _, _ in eligible:
+        groups.setdefault(find(id(cluster)), []).append(cluster)
+    merges: list[dict[str, Any]] = []
+    absorbed: set[int] = set()
+    for members in groups.values():
+        if len(members) < 2:
+            continue
+        actor = next(actor for cluster, actor, _ in eligible if cluster is members[0])
+
+        def names_actor(cluster: IssueCluster) -> bool:
+            # The report whose own parties resolve to the actor keeps a deal
+            # identity the gate can check (11/13: "삼성생명, 해외 운용사·보험사
+            # M&A 검토" rather than a reading whose parties are 영국 운용사).
+            resolved = {compact_entity_text(str(value))
+                        for value in issue_debug(cluster.representative).get("canonical_entities", [])}
+            return any(_same_company(actor, name) for name in resolved)
+
+        winner = max(members, key=lambda cluster: (names_actor(cluster), len(cluster.items), -clusters.index(cluster)))
+        items = [item for member in members for item in member.items]
+        combined = IssueCluster(winner.key, winner.representative, items)
+        if len(_cluster_primary_event_types(combined)) > 1:
+            continue
+        winner_id = history_event_id(winner)
+        for item in items:
+            item.item.metadata["_coalesced_event_id"] = winner_id
+        winner.items[:] = items
+        winner.key = winner_id
+        for member in members:
+            if member is not winner:
+                absorbed.add(id(member))
+                merges.append({"kept_event_id": winner_id, "folded_title": member.representative.item.title,
+                               "kind": "unanchored_same_actor"})
+    return [cluster for cluster in clusters if id(cluster) not in absorbed], merges
+
+
+def _same_company(left: str, right: str) -> bool:
+    """Equal names, or a company and its own holding-company name."""
+    if left == right:
+        return True
+    short, long = sorted((left, right), key=len)
+    return len(short) >= 2 and long.startswith(short) and bool(re.fullmatch(r"(?:홀딩스|홀딩컴퍼니|홀딩|지주)", long[len(short):]))
+
+
+def _headline_actor_key(title: str) -> str:
+    match = re.match(r"^\s*(?:\[[^\]]*\]\s*)?([가-힣A-Za-z0-9&·]+)\s*[,，]", title)
+    return compact_entity_text(match.group(1)) if match else ""
+
+
+def _seller_buyer_bridge(left: IssueCluster, right: IssueCluster) -> str:
+    """Join a buyer-led and a seller-led card of one target when a headline names the other side.
+
+    11/06: "이음PE, 디앤티 인수 본계약…하일랜드·동아에스티 동반 엑시트" and
+    "동아에스티, 디앤티 지분 전량 매각" are one sale. The shared company must be
+    the object in both headlines (never a headline actor), and one card's
+    headline must name the other card's counterparty.
+    """
+    def pairs(cluster):
+        # Only names the entity registry resolved: an extractor fragment
+        # ("서둘러", "나섰다") must never stand in for a counterparty.
+        result = set()
+        for item in cluster.items:
+            pair = _issue_key_party_pair(item)
+            resolved = {compact_entity_text(str(value)) for value in issue_debug(item).get("canonical_entities", [])}
+            if pair and all(name in resolved for name in pair):
+                result.add(pair)
+        return result
+
+    def titles(cluster):
+        return [compact_entity_text(item.item.title) for item in cluster.items if item.item.origin != "dart"]
+
+    def actors(cluster):
+        return {actor for item in cluster.items if item.item.origin != "dart"
+                and (actor := _headline_actor_key(item.item.title))}
+
+    left_titles, right_titles = titles(left), titles(right)
+    blocked = actors(left) | actors(right)
+    for left_pair in pairs(left):
+        for right_pair in pairs(right):
+            for common_left in left_pair:
+                for common_right in right_pair:
+                    if not _same_company(common_left, common_right):
+                        continue
+                    if any(_same_company(common_left, actor) or _same_company(common_right, actor) for actor in blocked):
+                        continue
+                    other_left = next(name for name in left_pair if name != common_left)
+                    other_right = next(name for name in right_pair if name != common_right)
+                    if _same_company(other_left, other_right):
+                        continue
+                    if (any(other_right in title for title in left_titles)
+                            or any(other_left in title for title in right_titles)):
+                        return "|".join(sorted((common_left, other_left, other_right)))
+    # The same seller and the same company under its holding-company name.
+    for left_pair in pairs(left):
+        for right_pair in pairs(right):
+            if left_pair != right_pair and all(any(_same_company(a, b) for b in right_pair) for a in left_pair):
+                return "|".join(left_pair)
     return ""
 
 
