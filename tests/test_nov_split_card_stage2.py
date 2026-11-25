@@ -142,7 +142,10 @@ class SplitCardStage2Test(unittest.TestCase):
              "이완삼 삼성생명 CFO는 12일 열린 3분기 실적 발표 컨퍼런스콜에서 “현재 미국 등 선진시장을 중심으로 "
              "대체 자산운용사 지분을 추가로 인수하는 방안을 검토하고 있다”며"),
         ]
-        self.assertOneCard(rows[:1] + rows[2:])
+        cluster = self.assertOneCard(rows[:1] + rows[2:])
+        # The report whose own parties resolve to 삼성생명 leads the card; the
+        # others read 영국 운용사 or 헤이핀 as parties and would be withheld.
+        self.assertEqual(cluster.representative.item.title, rows[3][0])
         # The conference-call report the classifier reads as cross-border
         # stays apart: joined, the card would be cross-border with no foreign
         # party and be withheld.

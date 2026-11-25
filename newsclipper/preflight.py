@@ -1426,7 +1426,17 @@ def _merge_unanchored_same_actor_reports(
     for members in groups.values():
         if len(members) < 2:
             continue
-        winner = max(members, key=lambda cluster: (len(cluster.items), -clusters.index(cluster)))
+        actor = next(actor for cluster, actor, _ in eligible if cluster is members[0])
+
+        def names_actor(cluster: IssueCluster) -> bool:
+            # The report whose own parties resolve to the actor keeps a deal
+            # identity the gate can check (11/13: "삼성생명, 해외 운용사·보험사
+            # M&A 검토" rather than a reading whose parties are 영국 운용사).
+            resolved = {compact_entity_text(str(value))
+                        for value in issue_debug(cluster.representative).get("canonical_entities", [])}
+            return any(_same_company(actor, name) for name in resolved)
+
+        winner = max(members, key=lambda cluster: (names_actor(cluster), len(cluster.items), -clusters.index(cluster)))
         items = [item for member in members for item in member.items]
         combined = IssueCluster(winner.key, winner.representative, items)
         if len(_cluster_primary_event_types(combined)) > 1:
@@ -1466,7 +1476,15 @@ def _seller_buyer_bridge(left: IssueCluster, right: IssueCluster) -> str:
     headline must name the other card's counterparty.
     """
     def pairs(cluster):
-        return {pair for item in cluster.items if (pair := _issue_key_party_pair(item))}
+        # Only names the entity registry resolved: an extractor fragment
+        # ("서둘러", "나섰다") must never stand in for a counterparty.
+        result = set()
+        for item in cluster.items:
+            pair = _issue_key_party_pair(item)
+            resolved = {compact_entity_text(str(value)) for value in issue_debug(item).get("canonical_entities", [])}
+            if pair and all(name in resolved for name in pair):
+                result.add(pair)
+        return result
 
     def titles(cluster):
         return [compact_entity_text(item.item.title) for item in cluster.items if item.item.origin != "dart"]
