@@ -68,6 +68,25 @@ class SplitCardStage2Test(unittest.TestCase):
              "디앤티홀딩컴퍼니 지분을 전량 매각한다."),
         ])
 
+    def test_seller_stake_price_never_joins_the_whole_deal_price(self):
+        # 동아에스티's 399억원 is its own stake, 5000억원 the whole company.
+        # Joined, the card reads as two prices for one deal and is withheld,
+        # so the two cards stay apart.
+        clusters = self.clusters([
+            ("이음PE, 의료용 디스플레이社 디앤티 5000억에 인수…SPA 체결",
+             "지난 7월 이음PE가 우선협상대상자로 선정된 지 넉 달만이다. 거래금액은 약 5000억원 수준으로 거론된다."),
+            ("이음PE, 디앤티 인수 본계약…하일랜드·동아에스티 동반 엑시트",
+             "사모펀드(PEF) 운용사 이음프라이빗에쿼티(이음PE)가 의료용 디스플레이 제조사 디앤티 인수를 위한 "
+             "주식매매계약(SPA)을 체결했다."),
+            ("동아에스티, 디앤티 지분 전량 매각…2년 만에 투자금 4배 회수",
+             "투자차익 299억 기대…투자수익 실현·재무 유동성 확보 목적 동아에스티가 투자 2년여 만에 "
+             "디앤티홀딩컴퍼니 지분을 전량 매각한다."),
+            ("동아에스티, 디앤티 투자 지분 399억 매각…원금 4배 회수",
+             "지난 7월 이음프라이빗에쿼티가 디앤티 인수 우선협상대상자로 선정됐다. 동아에스티는 이번 지분 처분의 "
+             "목적으로 투자수익 실현을 들었다."),
+        ])
+        self.assertEqual(len(clusters), 2, [[item.item.title for item in cluster.items] for cluster in clusters])
+
     def test_same_deal_commentary_and_digest_fold_into_the_deal_card(self):
         stake = "카카오뱅크는 몽골 디지털은행 'M bank'의 지분 15%를 확보해 2대 주주에 오른다고 18일 밝혔다."
         deal = [
@@ -123,9 +142,13 @@ class SplitCardStage2Test(unittest.TestCase):
              "이완삼 삼성생명 CFO는 12일 열린 3분기 실적 발표 컨퍼런스콜에서 “현재 미국 등 선진시장을 중심으로 "
              "대체 자산운용사 지분을 추가로 인수하는 방안을 검토하고 있다”며"),
         ]
-        self.assertOneCard(rows)
+        self.assertOneCard(rows[:1] + rows[2:])
+        # The conference-call report the classifier reads as cross-border
+        # stays apart: joined, the card would be cross-border with no foreign
+        # party and be withheld.
+        self.assertEqual(len(self.clusters(rows)), 2)
         # A different kind of deal by the same company stays separate.
-        clusters = self.clusters(rows + [(
+        clusters = self.clusters(rows[:1] + rows[2:] + [(
             "삼성생명, 대형 GA 지분 투자 '만지작'... 생보업계 '제판분리' 판도 요동",
             "GA 소속 비전속 설계사 인프라가 확대되면서, 영업 채널 다변화를 위한 다각도의 포석을 검토하기 시작했다. "
             "업계에서는 삼성생명이 주로 포괄양수도...")])

@@ -904,6 +904,9 @@ def _fallback_duplicate_candidates(
     return candidates
 
 
+_SAME_DEAL_BRIDGE_REASONS = ("shared-issue-key-parties:", "seller-buyer-bridge:")
+
+
 def _coalesce_fallback_duplicate_clusters(
     clusters: list[IssueCluster],
     candidates: list[dict[str, Any]],
@@ -927,23 +930,30 @@ def _coalesce_fallback_duplicate_clusters(
             index = parents[index]
         return index
 
-    def union(left: int, right: int) -> None:
+    def union(left: int, right: int, *, guard_withholding: bool = False) -> None:
         left_root = find(left)
         right_root = find(right)
         if left_root != right_root:
             if any(_cluster_scope_conflict(clusters[a], clusters[b])
                    for a in members[left_root] for b in members[right_root]):
                 return
+            if guard_withholding and _merge_would_be_withheld(
+                    [clusters[index] for index in sorted(members[left_root] | members[right_root])]):
+                return
             retained, consumed = min(left_root, right_root), max(left_root, right_root)
             parents[consumed] = retained
             members[retained].update(members[consumed])
 
     involved: set[int] = set()
-    for candidate in candidates:
+    # Same-deal reasons that join differently keyed cards go last and are
+    # checked against the whole component they would create.
+    late = [candidate for candidate in candidates
+            if str(candidate["reason"]).startswith(_SAME_DEAL_BRIDGE_REASONS)]
+    for candidate in [candidate for candidate in candidates if candidate not in late] + late:
         left_index = int(candidate["_left_index"])
         right_index = int(candidate["_right_index"])
         involved.update((left_index, right_index))
-        union(left_index, right_index)
+        union(left_index, right_index, guard_withholding=candidate in late)
 
     components: dict[int, list[int]] = {}
     for index in range(len(clusters)):
@@ -1104,12 +1114,12 @@ def _unscoped_fallback_candidate_reason(
                  and effective_story_role(left.representative) in {"transaction", "status_update"}
                  and effective_story_role(right.representative) in {"transaction", "status_update"})
     key_pair = _issue_key_party_pair(left.representative) if same_kind else None
-    if key_pair and key_pair == _issue_key_party_pair(right.representative):
+    if key_pair and key_pair == _issue_key_party_pair(right.representative) and not _merge_would_be_withheld([left, right]):
         # 11/13: "일동제약, 계열사 매각설에…" omits the subsidiary its own
         # issue key already names; both cards are 아이리드비엠에스's sale.
         return "shared-issue-key-parties:" + "|".join(key_pair)
     bridge = _seller_buyer_bridge(left, right) if same_kind else ""
-    if bridge:
+    if bridge and not _merge_would_be_withheld([left, right]):
         return "seller-buyer-bridge:" + bridge
     if (
         len(shared_entities) >= 2
@@ -1266,7 +1276,7 @@ def _fold_same_deal_followups(clusters: list[IssueCluster]) -> tuple[list[IssueC
                          if any(party in title or any(_same_company(party, token) for token in
                                                        _distinctive_title_tokens(item.item.title, set()))
                                 for title, item in zip(titles, cluster.items))}
-                if len(named) >= 2:
+                if len(named) >= 2 and not _merge_would_be_withheld([anchor, cluster]):
                     matches.append(anchor)
                 continue
             if effective_event_type(rep) != effective_event_type(anchor.representative):
@@ -1289,7 +1299,8 @@ def _fold_same_deal_followups(clusters: list[IssueCluster]) -> tuple[list[IssueC
             mine = _distinctive_title_tokens(rep.item.title, exclude)
             theirs = set().union(*(_distinctive_title_tokens(item.item.title, exclude)
                                    for item in anchor.items if item.item.origin != "dart"))
-            if _title_tokens_overlap(mine, theirs) and not _cluster_scope_conflict(cluster, anchor):
+            if (_title_tokens_overlap(mine, theirs) and not _cluster_scope_conflict(cluster, anchor)
+                    and not _merge_would_be_withheld([anchor, cluster])):
                 matches.append(anchor)
         if len(matches) != 1:
             continue
@@ -1312,6 +1323,42 @@ def _fold_same_deal_followups(clusters: list[IssueCluster]) -> tuple[list[IssueC
 # Geography words are generic across deals, but between two target-less
 # reports of one actor on one day they mark the same story ("삼성생명, 해외
 # 운용사·보험사 M&A 검토" and "삼성생명 \"해외 M&A 검토…\"").
+_GEOGRAPHY_CLASS = {"domestic": "domestic", "inbound": "korea_linked", "outbound": "korea_linked",
+                    "cross_border": "korea_linked", "foreign": "foreign"}
+
+
+def _cluster_geographies(clusters: list[IssueCluster]) -> set[str]:
+    """Classifier geography classes; inbound, outbound and cross-border agree."""
+    return {_GEOGRAPHY_CLASS[item.geography] for cluster in clusters for item in cluster.items
+            if item.item.origin != "dart" and item.geography in _GEOGRAPHY_CLASS}
+
+
+def _merge_would_be_withheld(parts: list[IssueCluster]) -> str:
+    """Why the joined card would be withheld when no part is, if it would.
+
+    11/06: the 동아에스티 stake sale (399억원) joined to 이음PE's 디앤티 purchase
+    (5000억원) reads as two prices for one deal and the whole card is held.
+    11/13: joining a domestic and a cross-border reading of 삼성생명's plans
+    leaves a cross-border card with no foreign party. Keeping the cards apart
+    delivers both; a merge that hides the deal is worse than a split.
+    """
+    from newsclipper.event_history import material_event_facts
+    from newsclipper.quality_gate import _has_conflicting_price_facts, _has_explicit_price_change
+
+    if len(_cluster_geographies(parts)) > 1 and all(len(_cluster_geographies([part])) <= 1 for part in parts):
+        return "mixed_geography"
+
+    def price_conflict(clusters: list[IssueCluster]) -> bool:
+        combined = IssueCluster(clusters[0].key, clusters[0].representative,
+                                [item for cluster in clusters for item in cluster.items])
+        prices = sorted(fact for fact in material_event_facts(combined) if fact.startswith("price:"))
+        return _has_conflicting_price_facts(prices, clusters=[combined]) and not _has_explicit_price_change([combined])
+
+    if price_conflict(parts) and not any(price_conflict([part]) for part in parts):
+        return "conflicting_prices"
+    return ""
+
+
 _UNANCHORED_PAIR_GENERIC_TOKENS = _FOLLOWUP_GENERIC_TOKENS - {"해외"}
 
 
@@ -1367,6 +1414,8 @@ def _merge_unanchored_same_actor_reports(
             right_group = [cluster for cluster, _, _ in eligible if find(id(cluster)) == right_root]
             # A chain must not join two reports that conflict with each other.
             if any(_cluster_scope_conflict(a, b) for a in left_group for b in right_group):
+                continue
+            if _merge_would_be_withheld(left_group + right_group):
                 continue
             parent[right_root] = left_root
     groups: dict[int, list[IssueCluster]] = {}
