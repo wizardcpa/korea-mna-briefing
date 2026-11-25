@@ -89,6 +89,7 @@ class ResendBridgeTest(unittest.TestCase):
             (("MBK파트너스, 日 산큐 인수 추진",), None),        # same buyer, another target
             (("KKR, 日 와콤 인수 추진",), None),               # rival bidder for the same target
             (("바로팜, 정우신약 흡수합병 결정",), None),          # a merger is another event
+            (("정우신약, 바로팜 인수 추진",), None),              # buyer and target reversed
             (("바로팜, 정우신약 100억원에 인수 추진",), datetime.fromisoformat("2026-12-20T08:11:00+09:00")),
         ):
             with self.subTest(titles=titles):

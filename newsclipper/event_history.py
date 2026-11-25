@@ -1289,7 +1289,7 @@ def _receipt_identity_comparison_facts(
     inquiry_steps: dict[tuple[str, str], set[str]] = {}
     wanted_owner_results: dict[tuple[str, str], set[str]] = {}
     wanted_scopes: dict[tuple[str, str], set[str]] = {}
-    wanted_bridges: dict[str, tuple[list[set[str]], str, set[str]]] = {}
+    wanted_bridges: dict[str, tuple[list[set[str]], str, set[str], list[str]]] = {}
     bridged_cards: dict[str, tuple[datetime, str, str]] = {}
     for event_id, items in current_items.items():
         # A source-named person need not resolve as a company. Bridge an
@@ -1436,9 +1436,9 @@ def _receipt_identity_comparison_facts(
             visible_facts = material_event_facts([projected])
             for event_id in wanted_corrections[correction_signature]:
                 result.setdefault(event_id, set()).update(visible_facts or {"status:observed"})
-        for event_id, (groups, family, party_facts) in wanted_bridges.items():
+        for event_id, (groups, family, party_facts, titles) in wanted_bridges.items():
             if (current_time is not None and current_time - sent_at > HEADLINE_BRIDGE_WINDOW
-                    or not _headline_bridge_matches(groups, family, title, projected)):
+                    or not _headline_bridge_matches(groups, family, titles, title, projected)):
                 continue
             visible = compact_entity_text(title)
             delivered_names = _headline_bridge_names([projected])
@@ -1523,7 +1523,7 @@ def _headline_bridge_names(items: list[ClassifiedItem]) -> set[str]:
 
 def _headline_bridge_candidate(
     event_id: str, items: list[ClassifiedItem], events: dict[str, Any], ids_by_url_hash: dict[str, set[str]],
-) -> tuple[list[set[str]], str, set[str]] | None:
+) -> tuple[list[set[str]], str, set[str], list[str]] | None:
     """Today's distinct headline parties and deal kind, for an otherwise unmatched transaction."""
     if event_id.startswith(("event:funding:", "event:capital-market:", "event:enforcement:",
                             "event:governance-analysis:", "event:report:")):
@@ -1548,12 +1548,52 @@ def _headline_bridge_candidate(
     if len(groups) < 2:
         return None
     party_facts = {fact for fact in material_event_facts(items) if fact.startswith("party:")}
-    return groups, next(iter(families)), party_facts
+    titles = [item.item.title for item in news if item.story_role in {"transaction", "status_update"}]
+    return groups, next(iter(families)), party_facts, titles
 
 
-def _headline_bridge_matches(groups: list[set[str]], family: str, title: str, projected: ClassifiedItem) -> bool:
+def _headline_units(title: str) -> set[str]:
+    """Named business units ("방산사업", "철도부문") of a headline."""
+    return {match.group(1) for match in re.finditer(
+        r"([가-힣A-Za-z0-9]{1,8}?)\s*(?:사업부문|사업부|사업|부문)(?:을|를|의)?(?=\s|$|[…⋯,.·])", title)
+        if match.group(1) not in {"신", "전", "주력", "핵심", "비주력", "해외", "국내", "일부", "전체"}}
+
+
+def _headline_actor(title: str) -> tuple[str, str] | None:
+    """The headline's acquirer of an acquisition, or seller of a sale."""
+    head = re.split(r"[…⋯|]|\.{2,}", re.sub(r"^\s*\[[^\]]*\]\s*", "", title), maxsplit=1)[0]
+    lead = re.match(r"^\s*['‘\"“]?([가-힣A-Za-z0-9&·]+)['’\"”]?\s*[,，]", head)
+    if re.search(r"인수|사들|매입", head):
+        subject = re.search(r"(?:^|[\s,，])([가-힣A-Za-z0-9&]+)(?:가|이)\s+[^,，]{0,20}?(?:인수|사들|매입)", head)
+        name = subject.group(1) if subject else lead.group(1) if lead else ""
+        return ("buyer", compact_entity_text(name)) if name else None
+    if re.search(r"매각|매물|팔", head) and lead:
+        return "seller", compact_entity_text(lead.group(1))
+    return None
+
+
+def _same_actor(left: str, right: str) -> bool:
+    left, right = re.sub(r"그룹$", "", left), re.sub(r"그룹$", "", right)
+    return bool(left and right and (left in right or right in left))
+
+
+def _headline_bridge_matches(groups: list[set[str]], family: str, titles: list[str], title: str,
+                             projected: ClassifiedItem) -> bool:
     if _headline_deal_family(title) != family:
         return False
+    # A delivered headline about a past sale is background, not this deal.
+    if re.search(r"했던|했었|한\s*바\s*있|지난해|작년|과거", title):
+        return False
+    # Another business unit of the same two companies is another deal.
+    current_units = set().union(*(_headline_units(value) for value in titles)) if titles else set()
+    if current_units and not any(compact_entity_text(unit) in compact_entity_text(title) for unit in current_units):
+        return False
+    # The same pair with buyer and target reversed is another deal.
+    delivered_actor = _headline_actor(title)
+    if delivered_actor:
+        same_role = [actor for value in titles if (actor := _headline_actor(value)) and actor[0] == delivered_actor[0]]
+        if same_role and not any(_same_actor(actor[1], delivered_actor[1]) for actor in same_role):
+            return False
     visible = compact_entity_text(title)
     delivered = _headline_bridge_names([projected])
     named = sum(
