@@ -1,0 +1,488 @@
+{
+ "schema_version": 1,
+ "description": "2026년 11월 발송일 15일(11/03~25)의 실제 원장·영수증으로 현재 main(2553eac)을 재생해 같은 날 같은 거래로 의심되는 카드 쌍을 뽑고 판정한 정답 세트. merge: 한 카드여야 함, merge_likely: 요약문상 같은 거래로 보이나 확정 불가, commentary: 거래 해설을 거래 카드에 접을지 정책 미결정, separate: 별개 카드여야 함.",
+ "source_runs": {
+  "2026-11-03": 41541966401,
+  "2026-11-04": 41735635665,
+  "2026-11-06": 42126186001,
+  "2026-11-09": 42533857778,
+  "2026-11-10": 42718239894,
+  "2026-11-11": 42921088613,
+  "2026-11-12": 43117724642,
+  "2026-11-13": 43326532368,
+  "2026-11-17": 43976896586,
+  "2026-11-18": 44196960130,
+  "2026-11-19": 44418371243,
+  "2026-11-20": 44635311354,
+  "2026-11-23": 45081777002,
+  "2026-11-24": 45286437259,
+  "2026-11-25": 45507625050
+ },
+ "cards_replayed": 405,
+ "pairs": [
+  {
+   "date": "2026-11-03",
+   "label": "separate",
+   "cause": null,
+   "reason": "행동주의 펀드 일반론 해설이 가비아를 예로 든 것. 맥쿼리 재공개매수와 별개",
+   "left": {
+    "title": "가비아서 판 뒤집은 행동주의…'공동전선' 넓어진다",
+    "event_id": "event:article:22b03f453a9fb3875819b058",
+    "section": "M&A · 지역 확인 중"
+   },
+   "right": {
+    "title": "맥쿼리, 가비아 공개매수 재추진…KINX까지 인수 대상 확대",
+    "event_id": "event:ownership-transfer:가비아",
+    "section": "M&A · 지역 확인 중"
+   }
+  },
+  {
+   "date": "2026-11-03",
+   "label": "merge",
+   "cause": "A_article_hash",
+   "reason": "같은 주식양수도 계약의 정정공시와 그 보도(양도 물량 조정)",
+   "left": {
+    "title": "그린플러스 - [기재정정]최대주주변경을수반하는주식양수도계약체결",
+    "event_id": "event:deal:그린플러스|아리바이오홀딩스|acquisition",
+    "section": "주요 공시"
+   },
+   "right": {
+    "title": "그린플러스 최대주주 변경 계약, 양도 물량 170만주로 조정",
+    "event_id": "event:article:bc904ba39aa334d04d6f4ce8",
+    "section": "지배구조·상속·승계"
+   }
+  },
+  {
+   "date": "2026-11-06",
+   "label": "merge_likely",
+   "cause": "B_id_scheme",
+   "reason": "이음PE의 디앤티 인수와 동아에스티의 디앤티홀딩컴퍼니 지분 매각은 같은 거래의 매수·매도 측 보도로 보임(요약문만으로 확정 불가)",
+   "left": {
+    "title": "이음PE, 의료용 디스플레이 업체 디앤티 인수 본계약 체결",
+    "event_id": "event:deal:디앤티|이음pe|acquisition",
+    "section": "M&A · 지역 확인 중"
+   },
+   "right": {
+    "title": "동아에스티, 디앤티홀딩컴퍼니 지분 399억원에 전량 매각",
+    "event_id": "event:leg:disposal|동아에스티|디앤티홀딩컴퍼니|2026-11-05:100000000:39872053969",
+    "section": "M&A · 지역 확인 중"
+   }
+  },
+  {
+   "date": "2026-11-06",
+   "label": "merge_likely",
+   "cause": "B_id_scheme",
+   "reason": "2번과 같은 거래",
+   "left": {
+    "title": "이음PE, 의료용 디스플레이 업체 디앤티 인수 본계약 체결",
+    "event_id": "event:deal:디앤티|이음pe|acquisition",
+    "section": "M&A · 지역 확인 중"
+   },
+   "right": {
+    "title": "동아에스티, 디앤티 지분 전량 매각…2년 만에 투자금 4배 회수",
+    "event_id": "event:ownership-transfer:디앤티",
+    "section": "M&A · 지역 확인 중"
+   }
+  },
+  {
+   "date": "2026-11-06",
+   "label": "merge",
+   "cause": "B_id_scheme",
+   "reason": "같은 매도인·같은 대상의 지분 전량 매각 보도 두 장",
+   "left": {
+    "title": "동아에스티, 디앤티홀딩컴퍼니 지분 399억원에 전량 매각",
+    "event_id": "event:leg:disposal|동아에스티|디앤티홀딩컴퍼니|2026-11-05:100000000:39872053969",
+    "section": "M&A · 지역 확인 중"
+   },
+   "right": {
+    "title": "동아에스티, 디앤티 지분 전량 매각…2년 만에 투자금 4배 회수",
+    "event_id": "event:ownership-transfer:디앤티",
+    "section": "M&A · 지역 확인 중"
+   }
+  },
+  {
+   "date": "2026-11-06",
+   "label": "commentary",
+   "cause": "C_commentary",
+   "reason": "골프존카운티 매각 분쟁을 다룬 지배구조 해설. 거래 카드에 접을지는 미결정 정책",
+   "left": {
+    "title": "'경쟁 탈락' vs '하루 전 파기'…골프존카운티 매각 '점입가경'",
+    "event_id": "event:ownership-transfer:골프존카운티",
+    "section": "M&A · 지역 확인 중"
+   },
+   "right": {
+    "title": "MBK·골프존, 지분 매각 놓고 갈등…영풍과 맺은 고려아연 계약도 재조명",
+    "event_id": "event:governance-analysis:mbk파트너스:2026-11-05",
+    "section": "지배구조·상속·승계"
+   }
+  },
+  {
+   "date": "2026-11-09",
+   "label": "merge_likely",
+   "cause": "D_subject_extraction",
+   "reason": "MBK의 골프존카운티 매각(더시에나 SPA)과 같은 매각 과정의 협상 중단 논란",
+   "left": {
+    "title": "더시에나, 골프존카운티 인수",
+    "event_id": "event:ownership-transfer:골프존카운티",
+    "section": "M&A · 지역 확인 중"
+   },
+   "right": {
+    "title": "골프존 매각, 계약 하루 전 협상 중단 논란…MBK, 일정 조율 여부엔 답변 없어",
+    "event_id": "event:ownership-transfer:골프존",
+    "section": "국내 M&A"
+   }
+  },
+  {
+   "date": "2026-11-09",
+   "label": "merge",
+   "cause": "D_subject_extraction",
+   "reason": "홈플러스 자금난·매각 난항 같은 보도",
+   "left": {
+    "title": "홈플러스, 급여·납품대금 줄줄이 밀려…매각 협상도 난항",
+    "event_id": "event:ownership-transfer:홈플러스협상도난항대형마트사업부",
+    "section": "국내 M&A"
+   },
+   "right": {
+    "title": "월급 밀리고 매대는 '텅텅'…홈플러스, 자금 악순환에 매각도 난항",
+    "event_id": "event:deal:악순환|홈플러스|acquisition",
+    "section": "국내 M&A"
+   }
+  },
+  {
+   "date": "2026-11-09",
+   "label": "merge",
+   "cause": "D_subject_extraction",
+   "reason": "홈플러스 자금난·매각 난항 같은 보도",
+   "left": {
+    "title": "홈플러스, 급여·납품대금 줄줄이 밀려…매각 협상도 난항",
+    "event_id": "event:ownership-transfer:홈플러스협상도난항대형마트사업부",
+    "section": "국내 M&A"
+   },
+   "right": {
+    "title": "\"월급도 납품 대금도 못 준다\"…홈플러스, 자금난에 매각까지 안갯속",
+    "event_id": "event:ownership-transfer:자금난",
+    "section": "국내 M&A"
+   }
+  },
+  {
+   "date": "2026-11-09",
+   "label": "merge",
+   "cause": "D_subject_extraction",
+   "reason": "홈플러스 자금난·매각 난항 같은 보도",
+   "left": {
+    "title": "월급 밀리고 매대는 '텅텅'…홈플러스, 자금 악순환에 매각도 난항",
+    "event_id": "event:deal:악순환|홈플러스|acquisition",
+    "section": "국내 M&A"
+   },
+   "right": {
+    "title": "\"월급도 납품 대금도 못 준다\"…홈플러스, 자금난에 매각까지 안갯속",
+    "event_id": "event:ownership-transfer:자금난",
+    "section": "국내 M&A"
+   }
+  },
+  {
+   "date": "2026-11-09",
+   "label": "merge",
+   "cause": "D_subject_extraction",
+   "reason": "같은 윌비에스엔티 인수금융(주선사 우리투자증권이 대상으로 잡힘)",
+   "left": {
+    "title": "우투증권, '소부장' 윌비에스엔티 인수금융 단독 주선 확정",
+    "event_id": "event:ownership-transfer:윌비에스엔티",
+    "section": "M&A · 지역 확인 중"
+   },
+   "right": {
+    "title": "'윌비에스엔티 인수' 비에이PE·TKG, 우리투자증권과 인수금융 협의",
+    "event_id": "event:ownership-transfer:우리투자증권",
+    "section": "M&A · 지역 확인 중"
+   }
+  },
+  {
+   "date": "2026-11-12",
+   "label": "separate",
+   "cause": null,
+   "reason": "샘표식품 정정신고서 제출요구 공시와 배당 IR 해설은 별개",
+   "left": {
+    "title": "샘표식품 - 정정신고서제출요구( 2026.11.02. 제출 증권신고서(합병) )",
+    "event_id": "event:article:85a580010f4c6641a06b7401",
+    "section": "주요 공시"
+   },
+   "right": {
+    "title": "샘표,역합병추진에도 '짠내배당'…주주환원계획 '냉무'-IR",
+    "event_id": "event:governance-analysis:샘표:2026-11-12",
+    "section": "지배구조·상속·승계"
+   }
+  },
+  {
+   "date": "2026-11-13",
+   "label": "merge",
+   "cause": "D_subject_extraction",
+   "reason": "MBK·영풍 고려아연 콜옵션 같은 각도의 해설 두 장(`콜옵션엔`이 대상으로 잡힘)",
+   "left": {
+    "title": "콜옵션 값 오르고 영풍 지분 줄고…MBK·영풍 손익 셈법 복잡",
+    "event_id": "event:deal:mbk파트너스|영풍|acquisition",
+    "section": "국내 M&A"
+   },
+   "right": {
+    "title": "고려아연 경영권 장악 실패한 MBK…콜옵션 늦출수록 매입가 부담 가중",
+    "event_id": "event:ownership-transfer:콜옵션엔",
+    "section": "국내 M&A"
+   }
+  },
+  {
+   "date": "2026-11-13",
+   "label": "merge",
+   "cause": "A_article_hash",
+   "reason": "삼성생명 CFO의 해외 운용사 인수 검토 발언 같은 보도(M&A·지분투자로 섹션 분리)",
+   "left": {
+    "title": "삼성생명, 해외 운용사·보험사 M&A 검토…“미래 성장동력 확보”",
+    "event_id": "event:article:76ada8d6f61772e41531b765",
+    "section": "M&A · 지역 확인 중"
+   },
+   "right": {
+    "title": "삼성생명 \"미국 등 대체 자산운용사 지분 인수 검토\"",
+    "event_id": "event:ownership-transfer:자산운용사",
+    "section": "지분투자"
+   }
+  },
+  {
+   "date": "2026-11-13",
+   "label": "merge",
+   "cause": "B_id_scheme",
+   "reason": "일동제약 계열사 아이리드비엠에스 매각 검토와 회사 해명 같은 보도(매도인·대상이 각자 ID)",
+   "left": {
+    "title": "일동제약, 계열사 매각설에 “결정된 바 없어…여러 가능성 검토”",
+    "event_id": "event:ownership-transfer:일동제약",
+    "section": "M&A · 지역 확인 중"
+   },
+   "right": {
+    "title": "일동제약, 신약개발 계열사 아이리드비엠에스 경영권 매각 '검토 중'",
+    "event_id": "event:ownership-transfer:아이리드비엠에스",
+    "section": "M&A · 지역 확인 중"
+   }
+  },
+  {
+   "date": "2026-11-17",
+   "label": "merge",
+   "cause": "D_subject_extraction",
+   "reason": "삼성전자의 모딘 데이터센터 냉각사업 인수 협상 같은 보도(`냉각전문기업`이 대상으로 잡힘)",
+   "left": {
+    "title": "삼성전자, 美 데이터센터 냉각업체 모딘 인수 협상",
+    "event_id": "event:ownership-transfer:모딘",
+    "section": "M&A · 지역 확인 중"
+   },
+   "right": {
+    "title": "블룸버그 “삼성전자 美 데이터센터 냉각전문기업 인수 추진”",
+    "event_id": "event:ownership-transfer:냉각전문기업",
+    "section": "M&A · 지역 확인 중"
+   }
+  },
+  {
+   "date": "2026-11-17",
+   "label": "separate",
+   "cause": null,
+   "reason": "삼성전자 인수 협상과 오너 일가 주식 증여는 별개",
+   "left": {
+    "title": "삼성전자, 美 데이터센터 냉각업체 모딘 인수 협상",
+    "event_id": "event:ownership-transfer:모딘",
+    "section": "M&A · 지역 확인 중"
+   },
+   "right": {
+    "title": "홍라희 여사 주식 증여 완료…이재용 삼성전자 회장 지분 1.75%로",
+    "event_id": "event:article:852af0259becb9c3c7e7df70",
+    "section": "지배구조·상속·승계"
+   }
+  },
+  {
+   "date": "2026-11-17",
+   "label": "separate",
+   "cause": null,
+   "reason": "삼성전자 인수 협상과 오너 일가 주식 증여는 별개",
+   "left": {
+    "title": "블룸버그 “삼성전자 美 데이터센터 냉각전문기업 인수 추진”",
+    "event_id": "event:ownership-transfer:냉각전문기업",
+    "section": "M&A · 지역 확인 중"
+   },
+   "right": {
+    "title": "홍라희 여사 주식 증여 완료…이재용 삼성전자 회장 지분 1.75%로",
+    "event_id": "event:article:852af0259becb9c3c7e7df70",
+    "section": "지배구조·상속·승계"
+   }
+  },
+  {
+   "date": "2026-11-19",
+   "label": "separate",
+   "cause": null,
+   "reason": "카디프생명 지분 매각과 KDB생명 매각 불발은 대상이 다름",
+   "left": {
+    "title": "신한은행, 카디프생명 지분 14.99% 매각 추진…한투와 협의",
+    "event_id": "event:alias:신한은행카디프생명보유분한투|stake-sale",
+    "section": "국내 M&A"
+   },
+   "right": {
+    "title": "KDB생명, 일곱 번째 매각도 불발…1조원 증자에 발목",
+    "event_id": "event:alias:kdb생명|acquisition",
+    "section": "국내 M&A"
+   }
+  },
+  {
+   "date": "2026-11-19",
+   "label": "merge",
+   "cause": "B_id_scheme",
+   "reason": "한투의 카디프생명 인수와 신한은행 보유분 매각은 같은 거래(매도인 지분 ID와 대상 ID 분리)",
+   "left": {
+    "title": "신한은행, 카디프생명 지분 14.99% 매각 추진…한투와 협의",
+    "event_id": "event:alias:신한은행카디프생명보유분한투|stake-sale",
+    "section": "국내 M&A"
+   },
+   "right": {
+    "title": "한투, KDB생명 접고 카디프생명 인수 추진",
+    "event_id": "event:ownership-transfer:카디프생명",
+    "section": "국내 M&A"
+   }
+  },
+  {
+   "date": "2026-11-19",
+   "label": "separate",
+   "cause": null,
+   "reason": "두 보험사 협상을 함께 다룬 시장 해설은 개별 거래와 분리(11/19 설계)",
+   "left": {
+    "title": "신한은행, 카디프생명 지분 14.99% 매각 추진…한투와 협의",
+    "event_id": "event:alias:신한은행카디프생명보유분한투|stake-sale",
+    "section": "국내 M&A"
+   },
+   "right": {
+    "title": "한투와 보험사 매각 협상…산은 '결렬'·신한은행 '협의 중'",
+    "event_id": "event:article:c4c4a04177931456683039d2",
+    "section": "시장 동향·업계 해설"
+   }
+  },
+  {
+   "date": "2026-11-19",
+   "label": "separate",
+   "cause": null,
+   "reason": "KDB생명 매각 불발과 한투의 카디프생명 선회는 다른 거래",
+   "left": {
+    "title": "KDB생명, 일곱 번째 매각도 불발…1조원 증자에 발목",
+    "event_id": "event:alias:kdb생명|acquisition",
+    "section": "국내 M&A"
+   },
+   "right": {
+    "title": "한투, KDB생명 접고 카디프생명 인수 추진",
+    "event_id": "event:ownership-transfer:카디프생명",
+    "section": "국내 M&A"
+   }
+  },
+  {
+   "date": "2026-11-19",
+   "label": "separate",
+   "cause": null,
+   "reason": "KDB생명 매각 불발과 한국금융지주 주식 취득 공시는 별개",
+   "left": {
+    "title": "KDB생명, 일곱 번째 매각도 불발…1조원 증자에 발목",
+    "event_id": "event:alias:kdb생명|acquisition",
+    "section": "국내 M&A"
+   },
+   "right": {
+    "title": "한국금융지주 - 타법인주식및출자증권취득결정",
+    "event_id": "event:deal:한국투자금융지주|한국투자증권주koreainvestment&securitiesco|acquisition",
+    "section": "주요 공시"
+   }
+  },
+  {
+   "date": "2026-11-19",
+   "label": "separate",
+   "cause": null,
+   "reason": "두 보험사 협상을 함께 다룬 시장 해설은 개별 거래와 분리(11/19 설계)",
+   "left": {
+    "title": "KDB생명, 일곱 번째 매각도 불발…1조원 증자에 발목",
+    "event_id": "event:alias:kdb생명|acquisition",
+    "section": "국내 M&A"
+   },
+   "right": {
+    "title": "한투와 보험사 매각 협상…산은 '결렬'·신한은행 '협의 중'",
+    "event_id": "event:article:c4c4a04177931456683039d2",
+    "section": "시장 동향·업계 해설"
+   }
+  },
+  {
+   "date": "2026-11-19",
+   "label": "separate",
+   "cause": null,
+   "reason": "두 보험사 협상을 함께 다룬 시장 해설은 개별 거래와 분리(11/19 설계)",
+   "left": {
+    "title": "한투, KDB생명 접고 카디프생명 인수 추진",
+    "event_id": "event:ownership-transfer:카디프생명",
+    "section": "국내 M&A"
+   },
+   "right": {
+    "title": "한투와 보험사 매각 협상…산은 '결렬'·신한은행 '협의 중'",
+    "event_id": "event:article:c4c4a04177931456683039d2",
+    "section": "시장 동향·업계 해설"
+   }
+  },
+  {
+   "date": "2026-11-19",
+   "label": "commentary",
+   "cause": "C_commentary",
+   "reason": "카카오뱅크 해외 전략 해설이 몽골 M bank 투자를 다룸. 거래 카드에 접을지는 미결정 정책",
+   "left": {
+    "title": "카카오뱅크, '지분 투자'로 해외 진출…몽골서도 '리스크 분산'",
+    "event_id": "event:article:11e512200a31ad6f8194d3a4",
+    "section": "지분투자"
+   },
+   "right": {
+    "title": "카카오뱅크, 몽골 M bank 지분 투자…중앙아시아 진출 본격화",
+    "event_id": "event:alias:카카오뱅크몽골m뱅크|strategic-stake",
+    "section": "지분투자"
+   }
+  },
+  {
+   "date": "2026-11-19",
+   "label": "merge",
+   "cause": "A_article_hash",
+   "reason": "카카오뱅크 해외 진출 전략 해설 두 장(같은 각도, 모두 기사 해시 ID)",
+   "left": {
+    "title": "카카오뱅크, '지분 투자'로 해외 진출…몽골서도 '리스크 분산'",
+    "event_id": "event:article:11e512200a31ad6f8194d3a4",
+    "section": "지분투자"
+   },
+   "right": {
+    "title": "카카오뱅크, 지분 투자와 기술 협력으로 해외 영토 넓힌다",
+    "event_id": "event:article:10506d8296decdce10937258",
+    "section": "지분투자"
+   }
+  },
+  {
+   "date": "2026-11-19",
+   "label": "commentary",
+   "cause": "C_commentary",
+   "reason": "25번과 같음",
+   "left": {
+    "title": "카카오뱅크, 몽골 M bank 지분 투자…중앙아시아 진출 본격화",
+    "event_id": "event:alias:카카오뱅크몽골m뱅크|strategic-stake",
+    "section": "지분투자"
+   },
+   "right": {
+    "title": "카카오뱅크, 지분 투자와 기술 협력으로 해외 영토 넓힌다",
+    "event_id": "event:article:10506d8296decdce10937258",
+    "section": "지분투자"
+   }
+  },
+  {
+   "date": "2026-11-25",
+   "label": "merge",
+   "cause": "B_id_scheme",
+   "reason": "이병철 회장의 다올투자증권 지분 매각 같은 보도(M&A·지배구조로 분리)",
+   "left": {
+    "title": "이병철 회장, 다올투자증권 경영권 지분 매각 추진",
+    "event_id": "event:ownership-transfer:다올투자증권",
+    "section": "M&A · 지역 확인 중"
+   },
+   "right": {
+    "title": "이병철 회장, 다올투자증권 지분 매각 추진",
+    "event_id": "event:deal:다올투자증권|이병철|strategic-stake",
+    "section": "지배구조·상속·승계"
+   }
+  }
+ ]
+}
