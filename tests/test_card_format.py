@@ -51,9 +51,24 @@ class CardFormatTest(unittest.TestCase):
         group = IssueCluster("fixture", item, [item])
         prepare_target_markets([group], NOW.date())
         self.assertEqual(public_cluster_section(group), TELEGRAM_MA_CROSS_BORDER_SECTION)
-        text = "\n".join(_telegram_cluster_lines(group, 1, True))
+        lines = _telegram_cluster_lines(group, 1, True)
+        text = "\n".join(lines)
         self.assertIn("대상 지역: 미국", text)
         self.assertNotIn("· 한국 연계", text)
+        # 11/25: card facts stay above the source link; the earlier-report
+        # link follows it with the other links.
+        prior = manual("국내회사, 美 셰일가스 생산자산 인수", buyer_country="KR",
+                       _prior_inquiry_report={"url": "https://pub.example/0", "title": "앞선 제목",
+                                              "briefing_date": "2026-11-23"})
+        for cluster in (IssueCluster("p", prior, [prior]),
+                        IssueCluster("p", prior, [prior, manual("국내회사, 美 셰일가스 생산자산 인수 완료",
+                                                                  url="https://pub.example/2", buyer_country="KR")])):
+            prepare_target_markets([cluster], NOW.date())
+            lines = _telegram_cluster_lines(cluster, 1, True)
+            source = next(index for index, line in enumerate(lines) if "원문 열기 ↗" in line)
+            market = next(index for index, line in enumerate(lines) if "대상 지역: 미국" in line)
+            self.assertLess(market, source, lines)
+            self.assertIn("https://pub.example/0", lines[source + 1])
 
     def test_domestic_card_omits_repeated_market_and_keeps_coverage_on_source_line(self):
         group = self.card(("현대엘리베이터, 현대무벡스 지분 1026억원에 매각 계약", ""),
