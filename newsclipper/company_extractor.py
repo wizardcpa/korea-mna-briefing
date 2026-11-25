@@ -2807,6 +2807,11 @@ def headline_acquisition_financing_target(title: str) -> str:
         rf"(?<![가-힣A-Za-z0-9])(?P<target>{COMPANY_CORE})\s+"
         r"인수\s*(?:자금|금융|재원|대금)", title,
     )
+    if match and re.search(r"(?:과|와)$", match.group("target")):
+        # "우리투자증권과 인수금융 협의": the lender, not the acquired company.
+        # The target is then the quoted acquisition ("'윌비에스엔티 인수'").
+        quoted = re.search(rf"['‘\"“](?P<target>{COMPANY_CORE})\s+인수['’\"”]", title)
+        return clean_company_candidate(quoted.group("target")) if quoted else ""
     return clean_company_candidate(match.group("target")) if match else ""
 
 
@@ -4979,6 +4984,17 @@ def clean_company_candidate(raw: str, *, bound_name: bool = False) -> str:
     if re.fullmatch(r"(?:[가-힣]*업체|[가-힣]*판매사|딜러|본사|자가점포|대형마트|점포|오르자|확보해|털고|나섰고|나서고|나선|찾는|찾는다|수상한|논란의|의문의|불투명한|(?:검증|확보|선택|확정|결정|예정)(?:된|한))", value):
         return ""
     if re.fullmatch(r"\d+(?:개점|개매장|개점포|개|곳)(?:의|도|만|은|는|이|가|을|를)?", value):
+        return ""
+    # November split cards: a company's situation, an option term or a category
+    # description beside a deal verb is not a party ("자금난에 매각",
+    # "냉각전문기업 인수", "콜옵션엔 주식 매각 조건", "지난달까지").
+    if re.fullmatch(
+        r"(?:자금\s*난|자금\s*조달|악순환|유동성\s*위기|경영\s*난|콜\s*옵션|풋\s*옵션)(?:엔|에|은|는|이|가|을|를|도|까지)?|"
+        r"[가-힣]*전문\s*(?:기업|업체|회사)|(?:대체\s*)?자산\s*운용(?:사(?:들)?)?|(?:지난|이번)\s*(?:달|주)\s*(?:까지|부터)?|"
+        # A wire service quoted as the source ("블룸버그 “삼성전자…인수 추진”").
+        r"블룸버그|로이터|월스트리트저널|WSJ|CNBC|AFP|연합뉴스|외신",
+        value,
+    ):
         return ""
     if BUSINESS_UNIT_LABEL_RE.fullmatch(re.sub(r"\s+", "", value)):
         return ""
