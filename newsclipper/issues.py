@@ -697,6 +697,9 @@ CANONICAL_ENTITY_ALIASES = {
     # Bloter/675412 uses Hanwha Machinery. Bare '머시너리' stays contextual.
     "한화m&s": ("한화M&S", "한화머시너리앤서비스홀딩스", "한화머시너리"),
     "상상인저축은행": ("상상인저축은행", "상상인저축", "상상인저축銀"),
+    # config/entity-geography.json records 카디프생명 under the legal name
+    # BNP파리바카디프생명; 11/19 reports used both for the same insurer.
+    "카디프생명": ("카디프생명", "BNP파리바카디프생명", "BNP파리바카디프생명보험", "카디프생명보험"),
     # The issuer's Oct 12 EFFORCE merger announcement and Tokenpost's
     # two language variants identify these parties, not similarly named firms.
     "troops": ("TROOPS", "트룹스"),
@@ -2656,7 +2659,28 @@ def explicit_current_transaction_targets(item: ClassifiedItem) -> set[str]:
         if (target := _canonical_structured_party_name(value))
         and is_plausible_transaction_entity(value, title=item.item.title, snippet=item.item.raw_snippet)
         and (item.item.origin == "dart" or _entity_occurs_in_title(target, title))
+        and (item.item.origin == "dart" or not _headline_names_non_target_role(str(value), item.item.title))
     }
+
+
+def _headline_names_non_target_role(value: str, title: str) -> bool:
+    """A recipient ("한투에 매각") or a seller ("신한은행도 지분 매각") is not the target.
+
+    11/19: these mis-assigned roles made a seller's tranche sale and the
+    buyer's acquisition of the same insurer look like two different targets.
+    """
+    value = value.strip()
+    if re.search(r"(?:에게|에서|으로|에|로)$", value):
+        return True
+    # "신한은행, BNP파리바카디프생명 지분 매각 논의…한투금융 인수 추진과 연계":
+    # the head clause states the transaction; a company named only in the
+    # trailing context is the buyer's acquisition push, not another target.
+    parts = re.split(r"[…⋯]|\.{2,}", title, maxsplit=1)
+    if (len(parts) == 2 and compact_entity_text(value) not in compact_entity_text(parts[0])
+            and re.search(r"지분|인수|매각", parts[0])):
+        return True
+    return bool(value and re.search(
+        re.escape(value) + r"(?:도|은|는|이|가)?\s+(?:보유\s*)?(?:지분|주식)\s*(?:[^\s…⋯,]+\s*)?(?:매각|처분|정리)", title))
 
 
 def _headline_acquisition_commentary_subject(item: ClassifiedItem) -> str:
@@ -2776,10 +2800,26 @@ def transaction_scope_conflict(left: ClassifiedItem, right: ClassifiedItem) -> b
         # A short headline can omit an executive title but still explicitly
         # name exactly the corroborated holder and issuer. Sharing just the
         # issuer or an unrelated role remains insufficient.
-        for known, candidate in ((personal_sale_left, right), (personal_sale_right, left)):
+        for known, owner, candidate in ((personal_sale_left, left, right), (personal_sale_right, right, left)):
             if not known:
                 continue
             pair = personal_share_disposal_parties(candidate.item.title, candidate.item.raw_snippet, require_person_evidence=False)
+            if pair and known == "deal:" + "|".join(sorted(_canonical_company_name(value) for value in pair)) + "|strategic-stake":
+                return False
+            # "이병철 회장, 다올투자증권 경영권 지분 매각 추진" is the same holder
+            # selling the same issuer's shares; "경영권" only says the stake
+            # carries control. Only a disposal already reconciled as that
+            # control sale may join, so one card never mixes taxonomies.
+            evidence = owner.item.metadata.get("personal_control_sale_evidence")
+            if not evidence:
+                continue
+            # Reconciled as the issuer's control sale, it is one event with
+            # any current report of that issuer's sale ("다올투자증권 M&A 매물로").
+            if (compact_entity_text(str(evidence.get("issuer", ""))) in compact_entity_text(candidate.item.title)
+                    and re.search(r"매각|매물|판다|팔아|새\s*주인|인수\s*후보|인수전", candidate.item.title)):
+                return False
+            unqualified = re.sub(r"경영권\s*(?=지분)", "", candidate.item.title)
+            pair = personal_share_disposal_parties(unqualified, candidate.item.raw_snippet, require_person_evidence=False)
             if pair and known == "deal:" + "|".join(sorted(_canonical_company_name(value) for value in pair)) + "|strategic-stake":
                 return False
         return True
