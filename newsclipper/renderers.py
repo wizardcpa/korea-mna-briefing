@@ -7,6 +7,7 @@ from time import perf_counter
 from newsclipper import regex as re
 from newsclipper.transaction_dossiers import displayed_disposal_prices
 from newsclipper.target_market import (
+    foreign_target_signal,
     foreign_only_transaction_text,
     foreign_transaction_signal,
     target_market_label,
@@ -3796,8 +3797,10 @@ def _telegram_public_section(cluster: IssueCluster) -> str:
     # which could be abroad, or the articles carry a foreign amount/place.
     # A Korean buyer's acquisition of a named, unresolved target therefore
     # still waits in the unresolved section.
+    # A foreign buyer ("프랑스 부품사 OP모빌리티") does not move the business
+    # being sold abroad, so only places that could locate the target count.
     if (section == TELEGRAM_MA_DOMESTIC_SECTION and market.get("reason") == "target_not_located"
-            and market.get("target_bound") is False and not foreign_transaction_signal(cluster)):
+            and market.get("target_bound") is False and not foreign_target_signal(cluster)):
         return TELEGRAM_MA_DOMESTIC_SECTION
     return TELEGRAM_MA_SECTION
 

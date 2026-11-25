@@ -1090,6 +1090,24 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
     )
 
 
+def _is_sports_governing_body_story(title: str) -> bool:
+    """FIFA or Olympic rights and governance are not corporate M&A (11/25 FIFA World Cup stake)."""
+    return bool(re.search(r"FIFA|피파|IOC|UEFA|국제축구연맹|국제올림픽위원회|월드컵|올림픽", title))
+
+
+def _is_celebrity_question_headline(title: str, snippet: str) -> bool:
+    """"정우성·이정재, 정말 갈라섰나? 지분 매각에도…" is entertainment coverage."""
+    return bool(re.search(r"(?:정말|진짜|과연)[^?？…]{0,20}[?？]", title)
+                and re.search(r"배우|가수|연예인|아이돌|소속사|이혼|열애|결별|동업", f"{title} {snippet}"))
+
+
+def _is_record_date_notice(title: str) -> bool:
+    """A record date for an already announced merger or split is procedure, not a new deal."""
+    return bool(re.search(r"(?:주주\s*)?기준일|주주명부\s*폐쇄|명의개서\s*정지", title)
+                and re.search(r"합병|분할|주식\s*교환", title)
+                and not re.search(r"계약|체결|결정|승인|완료|무산|철회|인수|매각|표\s*대결|위임장|분쟁", title))
+
+
 def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     text = f"{item.title} {item.raw_snippet}"
     title = item.title
@@ -1102,6 +1120,12 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     # that agency. Named beneficiaries remain eligible on their own evidence.
     if (re.search(r"지원기업\s*\d[\d,]*\s*억\s*원\s*투자\s*유치\s*성과", title)
             and re.search(r"누적\s*경제\s*효과", title)):
+        return False
+    if item.origin != "dart" and (
+        _is_sports_governing_body_story(title)
+        or _is_celebrity_question_headline(title, item.raw_snippet)
+        or _is_record_date_notice(title)
+    ):
         return False
     if item.origin != "dart" and "합병설" in title and financing_review_issuer(item):
         # The old merger disclosure cannot qualify as a new transaction.
