@@ -3815,12 +3815,13 @@ def _telegram_public_section(cluster: IssueCluster) -> str:
     if (section == TELEGRAM_MA_DOMESTIC_SECTION and market.get("reason") == "target_not_located"
             and market.get("target_bound") is False and not foreign_target_signal(cluster)):
         return TELEGRAM_MA_DOMESTIC_SECTION
-    # A named but unregistered target is domestic on Korean deal evidence
-    # with no foreign evidence at all; an unresolved reading also needs a
-    # won amount tied to the deal.
+    # A named but unregistered target is domestic on a won price tied to the
+    # deal with no foreign evidence at all. A Korean buyer alone is not
+    # enough: "한화, 오스탈 인수 추진" names an Australian target without
+    # saying so.
     if (section in {TELEGRAM_MA_DOMESTIC_SECTION, TELEGRAM_MA_SECTION}
             and market.get("reason") == "target_not_located") and korean_unlocated_target_signal(
-            cluster, require_won_amount=section != TELEGRAM_MA_DOMESTIC_SECTION):
+            cluster, require_won_amount=True):
         return TELEGRAM_MA_DOMESTIC_SECTION
     return TELEGRAM_MA_SECTION
 

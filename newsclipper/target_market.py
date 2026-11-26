@@ -396,6 +396,11 @@ def korean_unlocated_target_signal(cluster, *, require_won_amount: bool) -> bool
     if foreign_target_signal(cluster):
         return False
     texts = [(member.item.title, member.item.raw_snippet) for member in cluster.items if member.item.origin != "dart"]
+    # The absence of a foreign place means something only once article text
+    # was read; a headline alone ("아이엘, 리드엔지니어링 128억원에 인수")
+    # still waits for country evidence.
+    if not any(len((snippet or "").strip()) >= 40 for _title, snippet in texts):
+        return False
     # A won price stated as the deal's size ("전체 거래 규모는 1000억원") is
     # Korean evidence of the deal by itself.
     won_price = any(_DEAL_KRW.search(_KRW_CONVERSION.sub(" ", f"{title} {snippet}")) for title, snippet in texts)

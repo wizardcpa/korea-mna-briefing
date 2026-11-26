@@ -2303,11 +2303,18 @@ def _current_contract_signing_facts(classified: ClassifiedItem) -> set[str]:
     } - {""}
     if not title_companies:
         return set()
+    published = classified.item.published_at
+    current_days = {str(day.day) for day in (published, published - timedelta(days=1))} if published else set()
     for clause in confirmed_contract_clauses(classified.item.title, classified.item.raw_snippet or ""):
         dense = _normalize_material_text(clause)
         if not any(company in dense for company in title_companies):
             continue
-        if re.search(r"지난해|작년|\d{4}년|당시|과거|바있|앞서|이전에", dense):
+        if re.search(r"지난해|작년|\d{4}년|당시|과거|바있|앞서|이전에|지난달|지난\d", dense):
+            continue
+        # A snippet often recaps an older signing; only a clause dated the
+        # article's own day (or the day before) is today's contract.
+        dated = {match.group(1) for match in re.finditer(r"(?<!\d)(\d{1,2})일", clause)}
+        if not (dated & current_days or re.search(r"이날|오늘", clause)):
             continue
         return {"status:contract"}
     return set()
