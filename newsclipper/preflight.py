@@ -1211,6 +1211,13 @@ def _anchor_sale_subject(anchor: IssueCluster) -> set[str]:
     subject = event_id.removeprefix("event:ownership-transfer:")
     if len(subject) < 3:
         return set()
+    # The card's own headline must present the company as the one being sold
+    # ("다올투자증권, 경영권 매각설에…"); an ID that merely names a party
+    # ("영풍·MBK, 공개매수가 인상에도 콜옵션…") is no sale of that party.
+    if not any(re.search(re.escape(subject) + r".{0,12}(?:매각|매물|경영권|새주인|인수전)",
+                         compact_entity_text(item.item.title))
+               for item in anchor.items if item.item.origin != "dart"):
+        return set()
     aliases = {subject}
     for key, values in CANONICAL_ENTITY_ALIASES.items():
         forms = {compact_entity_text(key)} | {compact_entity_text(value) for value in values}

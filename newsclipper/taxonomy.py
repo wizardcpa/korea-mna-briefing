@@ -1022,10 +1022,16 @@ def infer_event_type(
 # '두 갈래 셈법'" as deal news. An evaluative frame without a current
 # milestone is commentary on a deal, not a development of it.
 _EVALUATIVE_FRAME_RE = re.compile(
-    r"['‘\"“]?도마['’\"”]?(?:\s*위)?|통할까|먹힐까|될까|가능할까|셈법|득실|명암|속내|배경은|딜레마|관전\s*포인트"
+    r"['‘\"“]?도마['’\"”]?(?:\s*위)?|통할까|먹힐까|가능할까|셈법|득실|명암|딜레마|관전\s*포인트"
 )
 _CURRENT_MILESTONE_RE = re.compile(
     r"체결|완료|종결|확정|선정|승인|공시|본입찰|예비입찰|인수한다|매각한다|합병한다|품는다|품었다|발표|착수|돌입"
+    # A stake action is a current transaction even beside an evaluative word
+    # ("시지메드텍 지분 확대에 담긴 셈법").
+    r"|지분\s*(?:확대|확보|취득|인수|매입|추가)|증자|인수했|매각했"
+    # A sale-procedure step is news of the process ("공개경쟁입찰 JTBC 새 주인
+    # 누가 될까?…내년 1월 우선협상대상자").
+    r"|입찰|우선협상|우협|매각\s*공고|인수의향서"
 )
 
 
@@ -1045,8 +1051,6 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
             or is_acquisition_outcome_review(item.title, item.raw_snippet)):
         return ROLE_ANALYSIS
     if is_retrospective_business_profile(item.title):
-        return ROLE_ANALYSIS
-    if is_evaluative_deal_commentary(item.title):
         return ROLE_ANALYSIS
     if is_public_investment_promotion(item.title, item.raw_snippet):
         return ROLE_SERVICE
@@ -1103,6 +1107,10 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
         return ROLE_REGULATORY
     if _is_policy_event(title):
         return ROLE_POLICY
+    # After the evidence-based roles above (shareholder engagement, tender
+    # context, enforcement): an evaluative frame alone is commentary.
+    if is_evaluative_deal_commentary(item.title):
+        return ROLE_ANALYSIS
     if is_material_governance_analysis(
         item.title,
         item.raw_snippet,
