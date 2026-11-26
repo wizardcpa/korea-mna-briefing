@@ -313,9 +313,14 @@ def strip_publisher_suffix(title: str, original: str) -> str:
                 continue
         head = title[:match.start()].rstrip()
         remaining = _comparison_text(head)
-        # The label may start right where the truncated original ended
-        # ("…'맞손..." -> "…'맞손' - 딜사이트"); it is still outside the headline.
-        if len(prefix) >= 12 and remaining.startswith(prefix) and len(remaining) >= len(prefix):
+        # When only punctuation follows the truncated original ("…'맞손..." ->
+        # "…'맞손' - 딜사이트"), the closing quote shows the headline had already
+        # ended before the label. Text that stops exactly at the truncation
+        # point may still continue the headline, so it is kept.
+        raw_prefix = _TRUNCATED_END.sub("", original.strip()).strip()
+        closes_headline = (len(remaining) == len(prefix) and head.startswith(raw_prefix)
+                           and re.fullmatch(r"[\'\"’”』」)\]]+", head[len(raw_prefix):].strip() or "-"))
+        if len(prefix) >= 12 and remaining.startswith(prefix) and (len(remaining) > len(prefix) or closes_headline):
             title = head
     return title
 
