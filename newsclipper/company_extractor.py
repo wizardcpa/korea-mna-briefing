@@ -4998,6 +4998,17 @@ def clean_company_candidate(raw: str, *, bound_name: bool = False) -> str:
         return ""
     if BUSINESS_UNIT_LABEL_RE.fullmatch(re.sub(r"\s+", "", value)):
         return ""
+    # 11/26: a time, a scope, a category of firm or a predicate noun beside a
+    # deal word is not a party ("내달 지분 확보", "티맵 외국 매각", "의료용품
+    # 공급사 인수", "종합 제조기업 도약").
+    if re.fullmatch(
+        r"(?:내달|이달|다음\s*달|연내|연말|연초|올해|내년|금년|하반기|상반기)"
+        r"|(?:외국|해외|국내|현지)"
+        r"|(?:공급사|납품사|협력사|간납사|고객사|원매자|인수자|매도자|매수자)"
+        r"|(?:도약|성장|확대|진출|강화|재편|전환|안착|순항|본격화)",
+        value,
+    ):
+        return ""
     # A verb joined by -고 in a list of troubles ("매출 줄고 월급 밀리고
     # 매각도 지연") is not the company being sold. Only verb stems qualify,
     # so names that end in 고 (레고) are kept.

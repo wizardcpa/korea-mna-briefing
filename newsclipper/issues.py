@@ -700,6 +700,9 @@ CANONICAL_ENTITY_ALIASES = {
     # config/entity-geography.json records 카디프생명 under the legal name
     # BNP파리바카디프생명; 11/19 reports used both for the same insurer.
     "카디프생명": ("카디프생명", "BNP파리바카디프생명", "BNP파리바카디프생명보험", "카디프생명보험"),
+    # 11/25-26 coverage of one sale used every short form of the listed
+    # issuer 다올투자증권; each became its own deal and was resent.
+    "다올투자증권": ("다올투자증권", "다올투자證", "다올투증", "다올증권", "다올證"),
     # The issuer's Oct 12 EFFORCE merger announcement and Tokenpost's
     # two language variants identify these parties, not similarly named firms.
     "troops": ("TROOPS", "트룹스"),
@@ -2013,6 +2016,12 @@ def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
     if kai_stake_key:
         return kai_stake_key
     alias_keys = [value for value in issue_keys if value.startswith("alias:")]
+    alias_support = sum(1 for item in items if issue_key(item) in alias_keys)
+    if len(alias_keys) == 1 and alias_support * 2 < len(items):
+        # 11/26: one "다올투증 매물에…DB손보 지분 우위" analysis carried the
+        # DB손해보험 alias into a 44-article 다올투자증권 sale. A curated alias
+        # of a minority of the coverage does not name the whole event.
+        alias_keys = []
     if len(alias_keys) == 1:
         # Curated aliases intentionally describe a known transaction and must
         # outrank a weak title regex such as "인수와 공개매수".
@@ -3057,24 +3066,30 @@ def _ownership_event_id(item: ClassifiedItem) -> str | None:
         # The described split/merger is context for one governance analysis,
         # not a fresh ownership transfer of whichever affiliate was quoted.
         return None
-    primary_target = headline_primary_transaction_target(item.item.title, item.item.raw_snippet)
+    # A target that canonicalizes to nothing ("M&A 시장 매물로" -> "시장") is
+    # no identity; fall through instead of keying "ownership-transfer:".
+    primary_target = _canonical_company_name(
+        headline_primary_transaction_target(item.item.title, item.item.raw_snippet) or "")
     if primary_target:
-        return "event:ownership-transfer:" + _canonical_company_name(primary_target)
-    recovered_target = evidence_transaction_target(item.item.title, item.item.raw_snippet)
+        return "event:ownership-transfer:" + primary_target
+    recovered_target = _canonical_company_name(
+        evidence_transaction_target(item.item.title, item.item.raw_snippet) or "")
     if recovered_target:
-        return "event:ownership-transfer:" + _canonical_company_name(recovered_target)
+        return "event:ownership-transfer:" + recovered_target
     if headline_has_generic_acquisition_target(item.item.title):
         # An unnamed target cannot become the headline buyer's ownership sale.
         return None
-    contextual_target = headline_reported_transaction_target(item.item.title) or headline_acquisition_financing_target(item.item.title)
+    contextual_target = _canonical_company_name(
+        headline_reported_transaction_target(item.item.title) or headline_acquisition_financing_target(item.item.title) or "")
     if contextual_target:
-        return "event:ownership-transfer:" + _canonical_company_name(contextual_target)
+        return "event:ownership-transfer:" + contextual_target
     property_subject = _headline_property_sale_subject(item)
     if property_subject:
         return "event:ownership-transfer:" + property_subject
-    explicit_target = headline_share_disposal_target(item.item.title) or headline_sale_process_target(item.item.title)
+    explicit_target = _canonical_company_name(
+        headline_share_disposal_target(item.item.title) or headline_sale_process_target(item.item.title) or "")
     if explicit_target:
-        return "event:ownership-transfer:" + _canonical_company_name(explicit_target)
+        return "event:ownership-transfer:" + explicit_target
     asset_subject = _transaction_asset_subject(item)
     if asset_subject:
         return "event:ownership-transfer:" + asset_subject

@@ -1604,7 +1604,27 @@ def _headline_bridge_matches(groups: list[set[str]], family: str, titles: list[s
             for name in group)
         for group in groups
     )
-    return named >= 2
+    if named >= 2:
+        return True
+    return named == 1 and _delivered_completion_filing_covers(title, groups, titles)
+
+
+# 11/25 sent "에스엠국일 - 합병등종료보고서(합병)"; on 11/26 "SM그룹 에스엠국일,
+# 한덕철광 합병 완료…" reported the same completion as a new deal. A filing
+# title names only its issuer, so it can never name two of today's parties.
+_COMPLETION_FILING_RE = re.compile(r"^\s*([^\s-][^-]*?)\s*-\s*(?:\[[^\]]*\])?\s*[^-]*(?:합병등종료보고서|종료보고서|거래종결)")
+_COMPLETION_HEADLINE_RE = re.compile(r"(?:합병|인수|양수|양도|매각|거래)\s*(?:을|를|이|가)?\s*(?:완료|종결|마무리|마쳤|끝냈)")
+
+
+def _delivered_completion_filing_covers(title: str, groups: list[set[str]], titles: list[str]) -> bool:
+    """A delivered completion filing covers today's report of that issuer's completion."""
+    match = _COMPLETION_FILING_RE.match(title)
+    if not match:
+        return False
+    issuer = compact_entity_text(canonical_company_name(match.group(1)) or match.group(1))
+    if len(issuer) < 2 or not any(any(name == issuer or _same_actor(name, issuer) for name in group) for group in groups):
+        return False
+    return bool(titles) and all(_COMPLETION_HEADLINE_RE.search(value) for value in titles)
 
 
 def _preexisting_receipt_cohort_prices(

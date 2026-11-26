@@ -7,7 +7,9 @@ from pathlib import Path
 
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries
-from newsclipper.event_history import history_event_id
+from newsclipper.company_extractor import clean_company_candidate
+from newsclipper.dart_details import is_dart_schema_label_value
+from newsclipper.event_history import _delivered_completion_filing_covers, history_event_id
 from newsclipper.models import NewsItem
 from newsclipper.pipeline import _coalesce_recent_canonical_items
 from newsclipper.preflight import run_daily_preflight
@@ -54,6 +56,35 @@ class November26BriefingFixesTest(unittest.TestCase):
                                                  for item in c.items))
         result = self.gate(clusters)
         self.assertFalse(any("dart_schema_party" in codes for codes in self.held(result, history_event_id(merger))))
+
+
+    def test_short_forms_of_one_securities_firm_are_one_deal(self):
+        ids = {history_event_id(cluster) for cluster in self.clusters("daol")
+               if any(item.story_role in {"transaction", "status_update"} for item in cluster.items)
+               and history_event_id(cluster).startswith("event:ownership-transfer:")}
+        # 다올증권, 다올투자證 and 다올투자증권 all name the listed issuer.
+        self.assertEqual(ids, {"event:ownership-transfer:다올투자증권"})
+
+    def test_times_scopes_categories_and_predicates_are_not_parties(self):
+        for word in ("내달", "외국", "공급사", "간납사", "도약"):
+            self.assertEqual(clean_company_candidate(word), "", word)
+        self.assertEqual(clean_company_candidate("한덕철광"), "한덕철광")
+        # Relationship-table rows of a merger filing are not its sellers.
+        self.assertTrue(is_dart_schema_label_value("매출거래"))
+        self.assertTrue(is_dart_schema_label_value("채권"))
+        ids = {history_event_id(cluster) for cluster in self.clusters("smgukil")}
+        self.assertFalse(any("도약" in value for value in ids), ids)
+
+    def test_a_sent_completion_filing_covers_the_next_reports_of_that_completion(self):
+        filing = "에스엠국일 - 합병등종료보고서(합병)"
+        groups = [{"에스엠국일"}, {"한덕철광"}]
+        self.assertTrue(_delivered_completion_filing_covers(
+            filing, groups, ["SM그룹 에스엠국일, 한덕철광 합병 완료…제지 넘어 종합 제조기업 도약"]))
+        # A report that is not about the completion is not covered.
+        self.assertFalse(_delivered_completion_filing_covers(filing, groups, ["에스엠국일, 한덕철광 합병 추진"]))
+        # A decision filing is not a completion.
+        self.assertFalse(_delivered_completion_filing_covers(
+            "에스엠국일 - 주요사항보고서(회사합병결정)", groups, ["에스엠국일, 한덕철광 합병 완료"]))
 
 
 if __name__ == "__main__":
