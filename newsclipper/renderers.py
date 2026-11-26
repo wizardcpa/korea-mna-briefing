@@ -1517,7 +1517,7 @@ def _telegram_supplement_stage_facts(label: str) -> set[str]:
         "인수의향서 접수 개시": "status:loi-opened",
         "본입찰": "status:binding-bid", "예비입찰": "status:preliminary-bid",
         "실사 착수": "status:due-diligence", "실사 완료": "status:due-diligence-completed",
-        "거래 일정 연기": "status:process-delayed",
+        "거래 일정 연기": "status:process-delayed", "거래 조건 변경": "status:terms-revised",
         "무산·철회": "status:failed", "공개매수": "status:tender-offer",
         "기업결합 심사": "status:regulatory-review", "기업결합 승인": "status:regulatory-approved",
         "안건소위 통과·최종 승인 대기": "status:regulatory-subcommittee-passed",
@@ -1775,6 +1775,7 @@ def _cluster_material_status_label(cluster: IssueCluster) -> str:
         "실사 착수": "status:due-diligence",
         "실사 완료": "status:due-diligence-completed",
         "거래 일정 연기": "status:process-delayed",
+        "거래 조건 변경": "status:terms-revised",
         "무산·철회": "status:failed",
     }
     if fact_labels.get(primary_label) in facts:
@@ -1784,6 +1785,7 @@ def _cluster_material_status_label(cluster: IssueCluster) -> str:
         ("status:completed", "거래 종결"),
         ("status:failed", "무산·철회"),
         ("status:process-delayed", "거래 일정 연기"),
+        ("status:terms-revised", "거래 조건 변경"),
         ("status:contract", "계약 체결"),
         ("status:public-sale-preparation", "공개매각 전환"),
         ("status:preferred-bidder", "우선협상대상자 선정"),
@@ -2506,6 +2508,7 @@ def _telegram_material_fact_labels(
         "status:sale-notice-published": "매각공고 게시",
         "status:loi-opened": "인수의향서 접수 개시",
         "status:process-delayed": "거래 일정 연기",
+        "status:terms-revised": "거래 조건 변경",
         "status:regulatory-review": "기업결합 심사",
         "status:regulatory-subcommittee-passed": "안건소위 통과·최종 승인 대기",
         "status:regulatory-approved": "기업결합 승인",

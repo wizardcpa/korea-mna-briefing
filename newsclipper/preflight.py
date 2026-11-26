@@ -1196,6 +1196,27 @@ _FOLLOWUP_GENERIC_TOKENS = {
 }
 
 
+_SALE_WORD_RE = re.compile(r"매물|매각|인수|원매자|경영권|새\s*주인")
+
+
+def _anchor_sale_subject(anchor: IssueCluster) -> set[str]:
+    """The company changing hands in an ownership-transfer card, with its aliases."""
+    from newsclipper.issues import CANONICAL_ENTITY_ALIASES
+
+    event_id = history_event_id(anchor)
+    if not event_id.startswith("event:ownership-transfer:"):
+        return set()
+    subject = event_id.removeprefix("event:ownership-transfer:")
+    if len(subject) < 3:
+        return set()
+    aliases = {subject}
+    for key, values in CANONICAL_ENTITY_ALIASES.items():
+        forms = {compact_entity_text(key)} | {compact_entity_text(value) for value in values}
+        if subject in forms:
+            aliases |= forms
+    return {alias for alias in aliases if len(alias) >= 3}
+
+
 def _anchored_deal_cluster(cluster: IssueCluster) -> bool:
     event_id = history_event_id(cluster)
     return (event_id.startswith(("event:ownership-transfer:", "event:deal:", "event:alias:", "event:leg:"))
@@ -1307,7 +1328,9 @@ def _fold_same_deal_followups(clusters: list[IssueCluster]) -> tuple[list[IssueC
             continue
         rep = cluster.representative
         event_id = history_event_id(cluster)
-        commentary = effective_event_type(rep) == EVENT_GOVERNANCE and effective_story_role(rep) == "analysis"
+        commentary = (effective_story_role(rep) == "analysis"
+                      and effective_event_type(rep) in {EVENT_GOVERNANCE, EVENT_MNA, EVENT_MINORITY_EQUITY,
+                                                        EVENT_MARKET_INSIGHT})
         unanchored = ((event_id.startswith("event:article:") or id(cluster) in buyer_named)
                       and effective_story_role(rep) in {"transaction", "status_update"})
         if not (commentary or unanchored):
@@ -1321,7 +1344,13 @@ def _fold_same_deal_followups(clusters: list[IssueCluster]) -> tuple[list[IssueC
                          if any(party in title or any(_same_company(party, token) for token in
                                                        _distinctive_title_tokens(item.item.title, set()))
                                 for title, item in zip(titles, cluster.items))}
-                if len(named) >= 2 and not _merge_would_be_withheld([anchor, cluster]):
+                # 11/26: "다올투증 매물에 원매자 '두 갈래 셈법'" analyses the
+                # 다올투자증권 sale by a short form of its target only.
+                subject = _anchor_sale_subject(anchor)
+                names_subject = bool(subject) and any(
+                    any(alias in title for alias in subject) and _SALE_WORD_RE.search(item.item.title)
+                    for title, item in zip(titles, cluster.items))
+                if (len(named) >= 2 or names_subject) and not _merge_would_be_withheld([anchor, cluster]):
                     matches.append(anchor)
                 continue
             if effective_event_type(rep) != effective_event_type(anchor.representative):

@@ -9,11 +9,15 @@ from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries
 from newsclipper.company_extractor import clean_company_candidate
 from newsclipper.dart_details import is_dart_schema_label_value
-from newsclipper.event_history import _delivered_completion_filing_covers, history_event_id
+from newsclipper.event_history import (
+    _delivered_completion_filing_covers, _headline_bridge_candidate, _headline_bridge_matches, history_event_id,
+    material_event_facts,
+)
 from newsclipper.models import NewsItem
 from newsclipper.pipeline import _coalesce_recent_canonical_items
 from newsclipper.preflight import run_daily_preflight
-from newsclipper.quality_gate import run_pre_send_quality_gate, strip_legal_form
+from newsclipper.quality_gate import _CORPORATE_TRANSACTION_RE, _SINGLE_PROPERTY_RE, run_pre_send_quality_gate, strip_legal_form
+from newsclipper.taxonomy import is_evaluative_deal_commentary
 
 NOW = datetime.fromisoformat("2026-11-26T08:12:00+09:00")
 ROWS = json.loads((Path(__file__).parent / "fixtures/nov26_briefing_items.json").read_text(encoding="utf-8"))["groups"]
@@ -85,6 +89,51 @@ class November26BriefingFixesTest(unittest.TestCase):
         # A decision filing is not a completion.
         self.assertFalse(_delivered_completion_filing_covers(
             "에스엠국일 - 주요사항보고서(회사합병결정)", groups, ["에스엠국일, 한덕철광 합병 완료"]))
+
+
+    def test_a_lost_ship_order_is_not_a_deal(self):
+        rows = [NewsItem(**{**copy.deepcopy(row), "published_at": datetime.fromisoformat(row["published_at"])})
+                for row in ROWS["hanwha_thai"]]
+        relevant = [row for row in (classify_item(item, self.config) for item in rows) if is_relevant(row.item, row)]
+        self.assertEqual(relevant, [])
+
+    def test_a_staff_dormitory_sale_is_a_property_sale(self):
+        title = "신한은행 성수동 합숙소 매각 '난항'...1100억대 딜 무산 기로"
+        self.assertTrue(_SINGLE_PROPERTY_RE.search(title))
+        self.assertFalse(_CORPORATE_TRANSACTION_RE.search(title))
+        result = self.gate(self.clusters("dormitory"))
+        self.assertEqual(result.public_event_ids, [])
+
+    def test_evaluative_frames_without_a_milestone_are_commentary(self):
+        for title in ("SK스퀘어 '국민내비' 티맵 외국 매각 … 안이한 보안의식 '도마'",
+                      "“OP모빌리티 매각·로봇 액추에이터…현대모비스, A/S 다음 먹거리 통할까”",
+                      "다올투증 매물에 원매자 '두 갈래 셈법'…DB손보 지분 우위 속 금융지주 '30% 룰' 변수"):
+            self.assertTrue(is_evaluative_deal_commentary(title), title)
+        for title in ("다올증권, 경영권 매각 추진…회사측은 \"구체적 결정사항 없어\"",
+                      "KISCO홀딩스, 한국철강 공개매수에 853억 투입…지분 80% 육박",
+                      "한화, 아워홈 인수 확정…'셈법' 끝났다"):
+            self.assertFalse(is_evaluative_deal_commentary(title), title)
+        # The same-day analysis of the 다올투자증권 sale joins its deal card.
+        clusters = self.clusters("daol")
+        card = next(c for c in clusters if history_event_id(c) == "event:ownership-transfer:다올투자증권")
+        analyses = [c for c in clusters if any("셈법" in item.item.title for item in c.items)]
+        self.assertTrue(analyses and all(c is card for c in analyses), [history_event_id(c) for c in analyses])
+
+
+    def test_a_changed_deal_term_in_the_headline_is_a_visible_update(self):
+        clusters = self.clusters("skiet")
+        merger = next(c for c in clusters if any("30% 인상" in item.item.title for item in c.items))
+        self.assertIn("status:terms-revised", material_event_facts(merger))
+
+    def test_the_completion_bridge_reads_a_group_prefixed_lead(self):
+        cluster = self.clusters("smgukil")[0]
+        candidate = _headline_bridge_candidate(history_event_id(cluster), cluster.items, {}, {})
+        self.assertIsNotNone(candidate)
+        filing = "에스엠국일 - 합병등종료보고서(합병)"
+        projected = classify_item(NewsItem(filing, "https://dart.fss.or.kr/x", "dart.fss.or.kr",
+                                           datetime.fromisoformat("2026-11-25T08:11:00+09:00"), "", "news_search"),
+                                  self.config)
+        self.assertTrue(_headline_bridge_matches(candidate[0], candidate[1], candidate[3], filing, projected))
 
 
 if __name__ == "__main__":

@@ -1509,6 +1509,12 @@ def _headline_bridge_names(items: list[ClassifiedItem]) -> set[str]:
             for role in ("buyer", "seller", "target"):
                 if isinstance(roles.get(role), list):
                     values.extend(roles[role])
+        # The lead before the comma names an actor the extractor can miss
+        # behind a group prefix ("SM그룹 에스엠국일, 한덕철광 합병 완료").
+        lead = re.match(r"^\s*(?:\[[^\]]*\]\s*)?(?:[가-힣A-Za-z0-9&·]+\s+)?([가-힣A-Za-z0-9&·]{2,})\s*[,，]",
+                        item.item.title)
+        if lead and clean_company_candidate(lead.group(1)):
+            values.append(lead.group(1))
         for value in values:
             if not isinstance(value, str):
                 continue
@@ -4647,6 +4653,8 @@ def _status_facts(text: str, *, source_text: str | None = None) -> set[str]:
         facts.add("status:regulatory-application-withdrawn")
     if _has_transaction_process_delay(text):
         facts.add("status:process-delayed")
+    if _TERMS_REVISION_RE.search(re.sub(r"\s+", "", str(text or "").lower())):
+        facts.add("status:terms-revised")
     if any(
         term in text
         for term in (
@@ -4701,6 +4709,15 @@ def _has_only_pending_or_negated_completion(text: str) -> bool:
             continue
         return False
     return True
+
+
+# 11/26: "삐걱대는 SK이노·SKIET 흡수합병…매수가 30% 인상 '승부수'" changed the
+# deal's terms; the amended filing carried it only in hashed condition fields,
+# so the update had no visible fact and was dropped.
+_TERMS_REVISION_RE = re.compile(
+    r"(?:주식매수청구가격|매수청구가격|매수청구가|매수가|공개매수가격|공개매수가|인수가격|인수가|매각가|합병비율|교환비율|합병가액)"
+    r"(?:를|을|도)?\d*(?:\.\d+)?(?:%|퍼센트)?(?:인상|상향|하향|인하|재조정|조정|변경|올려|올린|높여|낮춰)"
+)
 
 
 _SALE_DEADLINE_WITHDRAWAL_RE = re.compile(

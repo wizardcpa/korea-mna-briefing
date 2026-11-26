@@ -159,11 +159,13 @@ _FINANCING_ONLY_RE = re.compile(
     r"(?:연장|만기|차환|리파이낸싱|대출|조달|상환).{0,24}인수금융",
     flags=re.IGNORECASE,
 )
+# 11/26: "신한은행 성수동 합숙소 매각 '난항'" led 국내 M&A; a staff dormitory,
+# training centre or site is a property, not a company.
+_PROPERTY_NOUNS = (r"(?:백화점|은행\s*(?:지점|점포|영업점)|지점|점포|영업점|사옥|빌딩|오피스|호텔|토지|부동산"
+                   r"|합숙소|기숙사|연수원|사택|부지|물류센터)")
 _SINGLE_PROPERTY_RE = re.compile(
-    r"(?:백화점|은행\s*(?:지점|점포|영업점)|지점|점포|영업점|사옥|빌딩|오피스|호텔|토지|부동산)"
-    r".{0,28}(?:매각|매입|우선협상대상자|우협)|"
-    r"(?:매각|매입|우선협상대상자|우협).{0,28}"
-    r"(?:백화점|은행\s*(?:지점|점포|영업점)|지점|점포|영업점|사옥|빌딩|오피스|호텔|토지|부동산)",
+    _PROPERTY_NOUNS + r".{0,28}(?:매각|매입|우선협상대상자|우협)|"
+    r"(?:매각|매입|우선협상대상자|우협).{0,28}" + _PROPERTY_NOUNS,
     flags=re.IGNORECASE,
 )
 _CORPORATE_TRANSACTION_RE = re.compile(

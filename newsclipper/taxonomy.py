@@ -911,6 +911,11 @@ def infer_event_type(
         # discussion of another shareholder's convertible bonds proves no
         # current change in control.
         return EVENT_MINORITY_EQUITY
+    if (story_role == ROLE_ANALYSIS and is_evaluative_deal_commentary(item.title)
+            and re.search(r"매물|매각|인수|원매자|경영권|새\s*주인", item.title)):
+        # Commentary on a named sale is kept so it can join that deal's card,
+        # or stand as market commentary when no deal card exists today.
+        return EVENT_MARKET_INSIGHT
     if story_role in {ROLE_ANALYSIS, ROLE_ROUNDUP, ROLE_POLICY, ROLE_SERVICE}:
         return EVENT_NON_DEAL
     if item.origin != "dart" and is_non_deal_transaction_content(
@@ -1012,6 +1017,22 @@ def infer_event_type(
     return EVENT_REVIEW
 
 
+# 11/26 국내 M&A carried "SK스퀘어 '국민내비' 티맵 외국 매각 … 안이한 보안의식
+# '도마'", "…현대모비스, A/S 다음 먹거리 통할까" and "다올투증 매물에 원매자
+# '두 갈래 셈법'" as deal news. An evaluative frame without a current
+# milestone is commentary on a deal, not a development of it.
+_EVALUATIVE_FRAME_RE = re.compile(
+    r"['‘\"“]?도마['’\"”]?(?:\s*위)?|통할까|먹힐까|될까|가능할까|셈법|득실|명암|속내|배경은|딜레마|관전\s*포인트"
+)
+_CURRENT_MILESTONE_RE = re.compile(
+    r"체결|완료|종결|확정|선정|승인|공시|본입찰|예비입찰|인수한다|매각한다|합병한다|품는다|품었다|발표|착수|돌입"
+)
+
+
+def is_evaluative_deal_commentary(title: str) -> bool:
+    return bool(_EVALUATIVE_FRAME_RE.search(title)) and not _CURRENT_MILESTONE_RE.search(title)
+
+
 def infer_story_role(item: NewsItem, stage: str) -> str:
     title = _compact(item.title)
     text = _compact(f"{item.title} {item.raw_snippet}")
@@ -1024,6 +1045,8 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
             or is_acquisition_outcome_review(item.title, item.raw_snippet)):
         return ROLE_ANALYSIS
     if is_retrospective_business_profile(item.title):
+        return ROLE_ANALYSIS
+    if is_evaluative_deal_commentary(item.title):
         return ROLE_ANALYSIS
     if is_public_investment_promotion(item.title, item.raw_snippet):
         return ROLE_SERVICE
