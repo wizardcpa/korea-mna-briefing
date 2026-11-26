@@ -4998,6 +4998,11 @@ def clean_company_candidate(raw: str, *, bound_name: bool = False) -> str:
         return ""
     if BUSINESS_UNIT_LABEL_RE.fullmatch(re.sub(r"\s+", "", value)):
         return ""
+    # A verb joined by -고 in a list of troubles ("매출 줄고 월급 밀리고
+    # 매각도 지연") is not the company being sold. Only verb stems qualify,
+    # so names that end in 고 (레고) are kept.
+    if re.fullmatch(r"[가-힣]{0,3}(?:리|지|키|오르|내리|줄|늘|빠|막히|끊기|쌓이|떨어지|흔들리|미뤄지)고", value):
+        return ""
     if re.fullmatch(r"\d+번째", value):
         return ""
     if re.fullmatch(r"(?:국부\s*펀드|컨소시엄)(?:에)?", value):
