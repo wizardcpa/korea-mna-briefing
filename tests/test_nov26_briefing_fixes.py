@@ -193,5 +193,10 @@ class November26BriefingFixesTest(unittest.TestCase):
         self.assertEqual(strip_publisher_suffix("A사, B사 인수 - 2보", "A사, B사 인수 - 2보"), "A사, B사 인수 - 2보")
 
 
+    def test_standalone_evaluative_commentary_is_not_delivered(self):
+        # No same-day 티맵 deal card exists, so the critique stands alone.
+        self.assertFalse(any("도마" in item.item.title for c in self.clusters("tmap") for item in c.items))
+
+
 if __name__ == "__main__":
     unittest.main()

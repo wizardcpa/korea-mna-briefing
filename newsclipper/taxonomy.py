@@ -1028,7 +1028,7 @@ _CURRENT_MILESTONE_RE = re.compile(
     r"체결|완료|종결|확정|선정|승인|공시|본입찰|예비입찰|인수한다|매각한다|합병한다|품는다|품었다|발표|착수|돌입"
     # A stake action is a current transaction even beside an evaluative word
     # ("시지메드텍 지분 확대에 담긴 셈법").
-    r"|지분\s*(?:확대|확보|취득|인수|매입|추가)|증자|인수했|매각했"
+    r"|지분\s*(?:확대|확보|취득|인수|매입|추가|매각|처분)|증자|인수했|매각했|처분했"
     # A sale-procedure step is news of the process ("공개경쟁입찰 JTBC 새 주인
     # 누가 될까?…내년 1월 우선협상대상자").
     r"|입찰|우선협상|우협|매각\s*공고|인수의향서"
