@@ -2020,8 +2020,14 @@ def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
     if len(alias_keys) == 1 and alias_support * 2 < len(items):
         # 11/26: one "다올투증 매물에…DB손보 지분 우위" analysis carried the
         # DB손해보험 alias into a 44-article 다올투자증권 sale. A curated alias
-        # of a minority of the coverage does not name the whole event.
-        alias_keys = []
+        # of a minority of the coverage does not name the whole event when
+        # the rest agree on another company being sold.
+        subjects = {event_id.removeprefix("event:ownership-transfer:")
+                    for item in items if (event_id := _ownership_event_id(item))
+                    and event_id.startswith("event:ownership-transfer:")}
+        alias_names = _normalize(alias_keys[0].removeprefix("alias:").rsplit("|", 1)[0])
+        if len(subjects) == 1 and next(iter(subjects)) not in alias_names:
+            alias_keys = []
     if len(alias_keys) == 1:
         # Curated aliases intentionally describe a known transaction and must
         # outrank a weak title regex such as "인수와 공개매수".

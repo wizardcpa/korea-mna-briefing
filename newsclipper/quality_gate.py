@@ -1102,7 +1102,11 @@ def _dart_role_legal_names(cluster: IssueCluster) -> set[str]:
             continue
         parties = {str(value) for value in (meta.get("transaction_parties") or [])}
         roles = meta.get("transaction_party_roles") or {}
-        for values in (roles.values() if isinstance(roles, dict) else []):
+        for role, values in (roles.items() if isinstance(roles, dict) else []):
+            if role == "target":
+                # A target needs the filing's own target field to confirm it;
+                # _authoritative_dart_legal_names checks that provenance.
+                continue
             for value in ([values] if isinstance(values, str) else values or []):
                 value = str(value)
                 if value not in parties or is_dart_schema_label_value(value):
