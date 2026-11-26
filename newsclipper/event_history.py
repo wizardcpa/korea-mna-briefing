@@ -1955,6 +1955,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             classified, transaction_evidence_source
         )
         current_supplements |= _current_schedule_change_facts(classified)
+        current_supplements |= _current_contract_signing_facts(classified)
         if is_future_transaction_completion(item) and has_current_contract_assertion(item):
             current_supplements.add("status:contract")
         item_status_facts.update(current_supplements)
@@ -2283,6 +2284,33 @@ def _regulatory_enforcement_facts(title: str, snippet: str) -> set[str]:
     if re.search(r"수사의뢰|송치", dense):
         facts.add("status:regulatory-investigation-referral")
     return facts
+
+
+def _current_contract_signing_facts(classified: ClassifiedItem) -> set[str]:
+    """A signed agreement stated beneath a process headline.
+
+    11/26: "LB PE, '삼전닉스 협력사' 유정시스템 인수 추진" reads as a plan, but its
+    lead says "LB PE는 최근 유정시스템 인수를 위한 주식매매계약(SPA)을
+    체결했다". A confirmed signing clause naming the headline's company, and
+    not a past year or an earlier deal, is today's contract.
+    """
+    if classified.item.origin == "dart" or classified.deal_status not in {"process", "review", "rumor"}:
+        return set()
+    candidates = classified.item.metadata.get("company_candidates_by_source")
+    title_companies = {
+        _normalize_material_text(str(value))
+        for value in (candidates.get("title", []) if isinstance(candidates, dict) else [])
+    } - {""}
+    if not title_companies:
+        return set()
+    for clause in confirmed_contract_clauses(classified.item.title, classified.item.raw_snippet or ""):
+        dense = _normalize_material_text(clause)
+        if not any(company in dense for company in title_companies):
+            continue
+        if re.search(r"지난해|작년|\d{4}년|당시|과거|바있|앞서|이전에", dense):
+            continue
+        return {"status:contract"}
+    return set()
 
 
 def _current_schedule_change_facts(classified: ClassifiedItem) -> set[str]:
@@ -4786,7 +4814,8 @@ def _deal_disclaimer_status_fact(text: str) -> str:
             "정해진바없다",
             "정해진것없다",
         )
-    ):
+    ) or re.search(r"(?:결정|확정|정해)(?:된|진)?(?:사항|것|바)(?:은|이|는)?없", dense):
+        # 11/26: "다올투자증권, 경영권 매각설에 '구체적으로 결정된 사항 없어'".
         return "status:unconfirmed"
     if any(
         term in dense

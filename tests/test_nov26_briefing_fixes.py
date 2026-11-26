@@ -17,6 +17,9 @@ from newsclipper.models import NewsItem
 from newsclipper.pipeline import _coalesce_recent_canonical_items
 from newsclipper.preflight import run_daily_preflight
 from newsclipper.quality_gate import _CORPORATE_TRANSACTION_RE, _SINGLE_PROPERTY_RE, run_pre_send_quality_gate, strip_legal_form
+from newsclipper.renderers import _is_low_value_dart_cluster, public_cluster_section
+from newsclipper.event_history import _deal_disclaimer_status_fact
+from newsclipper.target_market import foreign_target_signal, prepare_target_markets, recheck_publication_target_markets
 from newsclipper.taxonomy import is_evaluative_deal_commentary
 
 NOW = datetime.fromisoformat("2026-11-26T08:12:00+09:00")
@@ -134,6 +137,50 @@ class November26BriefingFixesTest(unittest.TestCase):
                                            datetime.fromisoformat("2026-11-25T08:11:00+09:00"), "", "news_search"),
                                   self.config)
         self.assertTrue(_headline_bridge_matches(candidate[0], candidate[1], candidate[3], filing, projected))
+
+
+    def placed(self, group):
+        clusters = self.clusters(group)
+        prepare_target_markets(clusters, NOW.date())
+        recheck_publication_target_markets(clusters, [item for c in clusters for item in c.items], as_of=NOW)
+        return clusters
+
+    def test_named_unregistered_korean_targets_are_domestic(self):
+        # A won price tied to the deal, Korean parties and no foreign place.
+        for group, name in (("greenfood", "메디굿파트너스"), ("lbpe", "유정시스템")):
+            cluster = next(c for c in self.placed(group) if any(name in item.item.title for item in c.items))
+            self.assertEqual(public_cluster_section(cluster), "국내 M&A", group)
+
+    def test_english_country_exchange_and_legal_form_locate_a_target_abroad(self):
+        cluster = self.clusters("austral")[0]
+        self.assertTrue(foreign_target_signal(cluster))
+        self.assertNotEqual(public_cluster_section(self.placed("austral")[0]), "국내 M&A")
+
+
+    def test_a_signed_agreement_in_the_lead_beneath_a_plan_headline_is_a_contract(self):
+        cluster = self.clusters("lbpe")[0]
+        self.assertIn("status:contract", material_event_facts(cluster))
+
+    def test_a_company_saying_nothing_is_decided_is_a_status(self):
+        self.assertEqual(_deal_disclaimer_status_fact("다올투자증권, 경영권 매각설에 “구체적으로 결정된 사항 없어”"),
+                         "status:unconfirmed")
+        self.assertEqual(_deal_disclaimer_status_fact("A사, B사 인수 결정"), "")
+
+    def test_procedural_small_merger_result_reports_are_not_cards(self):
+        clusters = self.clusters("procedural")
+        procedural = [c for c in clusters if "소규모합병" in c.representative.item.title]
+        self.assertTrue(procedural)
+        self.assertTrue(all(_is_low_value_dart_cluster(c) for c in procedural))
+        # A correction of a share disposal is still a filing card.
+        correction = [c for c in clusters if "기재정정" in c.representative.item.title]
+        self.assertTrue(correction and not any(_is_low_value_dart_cluster(c) for c in correction))
+
+    def test_reports_of_one_sanction_are_one_card(self):
+        clusters = self.clusters("sanction")
+        journalist = [c for c in clusters if any("기자" in item.item.title and "50억" in item.item.title for item in c.items)]
+        self.assertEqual(len(journalist), 1, [history_event_id(c) for c in journalist])
+        insiders = [c for c in clusters if any("임직원" in item.item.title for item in c.items)]
+        self.assertTrue(insiders and insiders[0] is not journalist[0])
 
 
 if __name__ == "__main__":

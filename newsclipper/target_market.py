@@ -321,6 +321,18 @@ _KRW = re.compile(
 _FOREIGN_PLACE = re.compile(
     "|".join(pattern for code, pattern in _PLACES.items() if code not in {"KR", "IN"})
     + r"|인도네시아|(?<![가-힣])(?:美|英|獨|佛|豪)(?![가-힣])|현지\s*시간"
+    # 11/26: "Austral Resources Australia Ltd(ASX: AR1)…퀸즐랜드주" named no
+    # foreign place in Korean; English country names, foreign exchanges and
+    # states locate a company abroad as well.
+    + r"|\b(?:Australia|Canada|Japan|Germany|France|Brazil|Mexico|Singapore|Vietnam|Indonesia|Malaysia"
+    r"|Thailand|Netherlands|Sweden|Switzerland|Italy|Spain|Israel|Britain|England)\b"
+    r"|\b(?:ASX|TSXV?|NYSE|NASDAQ|LSE|HKEX|SGX)\b|퀸즐랜드|뉴사우스웨일스|웨스턴오스트레일리아|온타리오|브리티시컬럼비아"
+    r"|캘리포니아|텍사스|델라웨어|뉴저지|매사추세츠"
+)
+# A foreign legal form in an English name ("(Hammer Metals Ltd)") names a
+# company registered abroad.
+_FOREIGN_ENTITY_SUFFIX = re.compile(
+    r"[(（](?=[^)）]*[A-Za-z])[^)）가-힣]*\b(?:Ltd|Limited|Inc|Corp|Corporation|GmbH|LLC|PLC|Pty|S\.A|N\.V|AG|SE)\b\.?[)）]"
 )
 _KOREAN_CONTEXT = re.compile(
     _PLACES["KR"] + r"|국내|韓|코스피|코스닥|유가증권시장|금융위|금감원|금융감독원|공정위|공정거래위원회|"
@@ -365,9 +377,31 @@ def foreign_target_signal(cluster) -> bool:
     """A foreign amount or place that could locate the acquired business itself."""
     for text in _cluster_texts(cluster):
         text = _FOREIGN_COUNTERPARTY.sub(" ", text)
-        if _FOREIGN_CURRENCY.search(text) or _FOREIGN_PLACE.search(text):
+        if _FOREIGN_CURRENCY.search(text) or _FOREIGN_PLACE.search(text) or _FOREIGN_ENTITY_SUFFIX.search(text):
             return True
     return False
+
+
+def korean_unlocated_target_signal(cluster, *, require_won_amount: bool) -> bool:
+    """Korean evidence of the deal itself for a named target no registry located.
+
+    11/26 left 현대그린푸드's 메디굿파트너스 (1500억원), LB PE's 유정시스템 (1000억원)
+    and 프리미어파트너스's 한국펀드파트너스 in the unresolved section only
+    because their unlisted targets were named. A Korean deal clause (a won
+    amount, a Korean place, market or party) with no foreign amount, place or
+    legal form anywhere in the coverage places them at home. Without a
+    quality-reviewed domestic reading, a won amount tied to the deal is
+    required as well.
+    """
+    if foreign_target_signal(cluster):
+        return False
+    texts = [(member.item.title, member.item.raw_snippet) for member in cluster.items if member.item.origin != "dart"]
+    # A won price stated as the deal's size ("전체 거래 규모는 1000억원") is
+    # Korean evidence of the deal by itself.
+    won_price = any(_DEAL_KRW.search(_KRW_CONVERSION.sub(" ", f"{title} {snippet}")) for title, snippet in texts)
+    if require_won_amount:
+        return won_price
+    return won_price or any(_korean_transaction_signal(title, snippet) for title, snippet in texts)
 
 
 # Exchange and regulator names place a story in the Korean market wherever they appear.

@@ -246,6 +246,8 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
     delivery_clusters, followup_folds = _fold_same_deal_followups(delivery_clusters)
     delivery_clusters, unanchored_merges = _merge_unanchored_same_actor_reports(delivery_clusters)
     followup_folds.extend(unanchored_merges)
+    delivery_clusters, sanction_merges = _merge_same_sanction_reports(delivery_clusters)
+    followup_folds.extend(sanction_merges)
 
     stage_conflicts = _title_stage_conflicts(canonical_items)
     taxonomy_conflicts = _taxonomy_conflicts(canonical_items, delivery_clusters)
@@ -1441,6 +1443,74 @@ def _unanchored_report_tokens(title: str, actor: str) -> set[str]:
     tokens = {compact_entity_text(token) for token in TITLE_TOKEN_RE.findall(title)}
     return {token for token in tokens if len(token) >= 2 and token not in _UNANCHORED_PAIR_GENERIC_TOKENS
             and not (actor and (token.startswith(actor) or actor.startswith(token)))}
+
+
+_SANCTION_AMOUNT_RE = re.compile(
+    r"(\d[\d,.]*)\s*(억|조)\s*원?\s*(?:의\s*)?과징금|과징금\s*(?:을|를)?\s*(\d[\d,.]*)\s*(억|조)"
+)
+_SANCTION_GENERIC_TOKENS = {
+    "증선위", "증권선물위원회", "금융위", "금융위원회", "금감원", "금융감독원", "공정위", "중수청", "검찰", "고발",
+    "통보", "과징금", "부과", "부과한다", "제재", "의결", "조치", "등", "등에", "후", "주식", "기사", "보도",
+}
+
+
+def _sanction_amounts(title: str) -> set[str]:
+    return {f"{(m.group(1) or m.group(3)).replace(',', '')}{m.group(2) or m.group(4)}"
+            for m in _SANCTION_AMOUNT_RE.finditer(title)}
+
+
+def _merge_same_sanction_reports(
+    clusters: list[IssueCluster],
+) -> tuple[list[IssueCluster], list[dict[str, Any]]]:
+    """Join same-day reports of one regulatory sanction.
+
+    11/26 법·제도 carried "증선위, 주식 선매수 후 호재성 기사 보도한 기자
+    고발…과징금 50억원 부과", "증선위, '선행 매매' 언론사 기자 중수청 고발…50억
+    과징금 부과" and "선행매매 후 기사 보도…금융위, 언론사 기자 등에 50억
+    과징금" as three cards. The same fine and a shared distinctive word bind
+    them; another case of the same regulator that day ("미공개중요정보 이용
+    코스닥 상장사 임직원 등 중수청 통보") names no such fine and stays apart.
+    """
+    eligible = []
+    for cluster in clusters:
+        rep = cluster.representative
+        if (effective_story_role(rep) != "regulatory" or effective_event_type(rep) != EVENT_GOVERNANCE
+                or not history_event_id(cluster).startswith("event:article:")):
+            continue
+        amounts = set().union(*(_sanction_amounts(item.item.title) for item in cluster.items))
+        if not amounts:
+            continue
+        tokens = {compact_entity_text(token) for item in cluster.items for token in TITLE_TOKEN_RE.findall(item.item.title)}
+        tokens = {token for token in tokens if len(token) >= 2 and token not in _SANCTION_GENERIC_TOKENS
+                  and not re.fullmatch(r"\d[\d,.]*(?:억|조|원|억원)?", token)}
+        eligible.append((cluster, amounts, tokens))
+    groups: list[list[int]] = []
+    for index, (_cluster, amounts, tokens) in enumerate(eligible):
+        for group in groups:
+            if any(amounts & eligible[other][1] and _title_tokens_overlap(tokens, eligible[other][2]) for other in group):
+                group.append(index)
+                break
+        else:
+            groups.append([index])
+    merges: list[dict[str, Any]] = []
+    absorbed: set[int] = set()
+    for group in groups:
+        if len(group) < 2:
+            continue
+        members = [eligible[index][0] for index in group]
+        winner = max(members, key=lambda cluster: (len(cluster.items), -clusters.index(cluster)))
+        winner_id = history_event_id(winner)
+        items = [item for member in members for item in member.items]
+        for item in items:
+            item.item.metadata["_coalesced_event_id"] = winner_id
+        winner.items[:] = items
+        winner.key = winner_id
+        for member in members:
+            if member is not winner:
+                absorbed.add(id(member))
+                merges.append({"kept_event_id": winner_id, "folded_title": member.representative.item.title,
+                               "kind": "same_sanction"})
+    return [cluster for cluster in clusters if id(cluster) not in absorbed], merges
 
 
 def _claims_transaction(clusters: list[IssueCluster]) -> bool:
