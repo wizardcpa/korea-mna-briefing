@@ -1,0 +1,238 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-11-27:45909312388",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-11-27",
+  "generated_at": "2026-11-26T23:17:23.638871+00:00",
+  "sent_at": "2026-11-26T23:19:13+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "45909312388",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "3ba319979c3a14bb0731d2a89edc5870c03453a8",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/45909312388"
+  },
+  "artifact": {
+    "name": "ma-briefing-45909312388",
+    "telegram_path": "2026-11-27/telegram.txt",
+    "briefing_json_path": "2026-11-27/briefing.json"
+  },
+  "source_message": {
+    "sha256": "4f1716ac46a933d31b917c44e74bc9cf48f564025aee16ae73b3daccbf4c78e1",
+    "utf8_bytes": 9760,
+    "visible_utf16_length": 2502
+  },
+  "briefing": {
+    "card_count": 37,
+    "card_count_basis": "rendered_headlines",
+    "event_count": 37,
+    "event_ids": [
+      "event:article:c8a82809860bab10fdcf4b6f",
+      "event:article:aa169d4692c5b32b747eeaa3",
+      "event:deal:골프존카운티|토스카나팜|acquisition",
+      "event:deal:지분구조|케이아이엔엑스|acquisition",
+      "event:deal:브랜드501|에이피알|acquisition",
+      "event:deal:rwe|현대건설|acquisition",
+      "event:deal:eb|대신pe|acquisition",
+      "event:article:51bd7379cddf8f74b49e4e0b",
+      "event:deal:로즈데일빌딩|스틱얼터너티브|acquisition",
+      "event:deal:nh투자증권|pf|acquisition",
+      "event:article:0c75e80b7a27e67c33698956",
+      "event:ownership-transfer:hll중앙",
+      "event:ownership-transfer:갤러리아타임월드",
+      "event:regulatory:개인정보위|대한항공:combination",
+      "event:article:9c8c6565bf0b4d085621c58e",
+      "event:article:4a04477031e2664bf27849c9",
+      "event:article:32d16b38c5af104e58deea1c",
+      "event:deal:삼성화재|캐노피우스|acquisition",
+      "event:ownership-transfer:마제스티골프",
+      "event:deal:교리쓰전기|전자기연공업|merger",
+      "event:deal:유진|유진그룹|acquisition",
+      "event:deal:니지오|도쿄가스|merger",
+      "event:ownership-transfer:경기도",
+      "event:ownership-transfer:더플레이어스도",
+      "event:ownership-transfer:정우성",
+      "event:deal:커넥터스|하고하우스|merger",
+      "event:deal:코오롱오토옥션|핸들|merger",
+      "event:deal:에프지투자2호대한민국|핑거|acquisition",
+      "event:ownership-transfer:롯데렌탈",
+      "event:article:5eccd4eebedbcc9e473ececc",
+      "event:ownership-transfer:sk팜테코",
+      "event:article:6749f812e43d5a1172cee511",
+      "event:capital-market:한화플러스제5호스팩|솔리스:spac-merger",
+      "event:article:4caf688ebd1e9ebb13360136",
+      "event:article:64afbcf0c23aa7ccd88af4d3",
+      "event:funding:엔크레더블:round:seed",
+      "event:capital-market:링크플로우:ipo"
+    ],
+    "delivered_event_facts": {
+      "event:article:c8a82809860bab10fdcf4b6f": [
+        "price:3900억원"
+      ],
+      "event:article:aa169d4692c5b32b747eeaa3": [
+        "filing:share-acquisition",
+        "status:observed"
+      ],
+      "event:deal:골프존카운티|토스카나팜|acquisition": [
+        "filing:share-disposal",
+        "party:토스카나팜",
+        "stage:confirmed",
+        "status:contract",
+        "status:observed"
+      ],
+      "event:deal:지분구조|케이아이엔엑스|acquisition": [
+        "party:지분구조",
+        "status:tender-offer"
+      ],
+      "event:deal:브랜드501|에이피알|acquisition": [
+        "filing:share-acquisition",
+        "price:3900억원",
+        "stage:confirmed",
+        "status:contract",
+        "status:observed"
+      ],
+      "event:deal:rwe|현대건설|acquisition": [
+        "price:134억원"
+      ],
+      "event:deal:eb|대신pe|acquisition": [
+        "price:500억원"
+      ],
+      "event:article:51bd7379cddf8f74b49e4e0b": [
+        "price:750억원"
+      ],
+      "event:deal:로즈데일빌딩|스틱얼터너티브|acquisition": [
+        "price:2700억원",
+        "status:preferred-bidder"
+      ],
+      "event:deal:nh투자증권|pf|acquisition": [
+        "price:2.1조원"
+      ],
+      "event:article:0c75e80b7a27e67c33698956": [
+        "control:control_transfer",
+        "price:3900억원"
+      ],
+      "event:ownership-transfer:hll중앙": [
+        "party:신세계",
+        "price:730억원",
+        "status:failed"
+      ],
+      "event:ownership-transfer:갤러리아타임월드": [
+        "party:한화",
+        "party:한화갤러리아",
+        "status:failed"
+      ],
+      "event:regulatory:개인정보위|대한항공:combination": [
+        "status:observed"
+      ],
+      "event:article:9c8c6565bf0b4d085621c58e": [
+        "status:observed"
+      ],
+      "event:article:4a04477031e2664bf27849c9": [
+        "status:observed"
+      ],
+      "event:article:32d16b38c5af104e58deea1c": [
+        "status:observed"
+      ],
+      "event:deal:삼성화재|캐노피우스|acquisition": [
+        "party:캐노피우스",
+        "price:2.2647조원"
+      ],
+      "event:ownership-transfer:마제스티골프": [
+        "status:observed"
+      ],
+      "event:deal:교리쓰전기|전자기연공업|merger": [
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:유진|유진그룹|acquisition": [
+        "party:정정보도",
+        "stage:confirmed",
+        "status:contract",
+        "status:observed"
+      ],
+      "event:deal:니지오|도쿄가스|merger": [
+        "stage:confirmed",
+        "status:contract",
+        "status:observed"
+      ],
+      "event:ownership-transfer:경기도": [
+        "price:704억원"
+      ],
+      "event:ownership-transfer:더플레이어스도": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:정우성": [
+        "control:business_transfer",
+        "party:이정재",
+        "status:process-delayed"
+      ],
+      "event:deal:커넥터스|하고하우스|merger": [
+        "filing:merger-decision",
+        "party:커넥터스",
+        "party:파인드폼",
+        "party:하고하우스"
+      ],
+      "event:deal:코오롱오토옥션|핸들|merger": [
+        "filing:merger-decision",
+        "party:코오롱오토옥션",
+        "party:핸들"
+      ],
+      "event:deal:에프지투자2호대한민국|핑거|acquisition": [
+        "filing:share-acquisition",
+        "party:핑거"
+      ],
+      "event:ownership-transfer:롯데렌탈": [
+        "party:롯데렌탈",
+        "status:tender-offer"
+      ],
+      "event:article:5eccd4eebedbcc9e473ececc": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:sk팜테코": [],
+      "event:article:6749f812e43d5a1172cee511": [
+        "status:observed"
+      ],
+      "event:capital-market:한화플러스제5호스팩|솔리스:spac-merger": [
+        "status:merger-shareholder-approved",
+        "status:observed"
+      ],
+      "event:article:4caf688ebd1e9ebb13360136": [
+        "status:observed"
+      ],
+      "event:article:64afbcf0c23aa7ccd88af4d3": [
+        "status:merger-shareholder-approved"
+      ],
+      "event:funding:엔크레더블:round:seed": [
+        "party:더벤처스",
+        "party:카카오벤처스",
+        "round:seed"
+      ],
+      "event:capital-market:링크플로우:ipo": [
+        "status:ipo-applied"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 215,
+        "telegram_sent_at": "2026-11-26T23:19:13+00:00",
+        "sha256": "4f1716ac46a933d31b917c44e74bc9cf48f564025aee16ae73b3daccbf4c78e1",
+        "utf8_bytes": 9760,
+        "visible_utf16_length": 2502,
+        "text": "M&amp;A 브리핑 · 2026.11.27 08:12 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>에이피알, 약 3900억원에 닥터멜락신 인수 계약…글로벌 뷰티 사업 확대</b>\n<a href=\"https://www.seoultimes.news/news/article.html?no=2000102765\">원문 열기 ↗</a> · 유사 보도 11건 | <a href=\"https://www.newsis.com/view/NISX20261126_0003885111\">추가 보도</a>\n- 11/23 브리핑: <a href=\"https://www.kpinews.kr/newsView/1065579976555918\">에이피알, '닥터멜락신' 인수 검토…메디큐브와 차별화는 과제 ↗</a>\n\n2. <b>현대그린푸드, 메디굿파트너스 지분 51% 인수 계약...의료 물류 진출</b> · 1,500억 원\n<a href=\"https://www.asiaa.co.kr/news/articleView.html?idxno=273194\">원문 열기 ↗</a> · 유사 보도 23건 | <a href=\"https://www.1conomynews.co.kr/news/articleView.html?idxno=51618\">추가 보도</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000883\">공시: 타법인 주식 취득</a>\n\n3. <b>더시에나, 골프존홀딩스와 합의…골프존카운티 지분 100% 인수</b>\n- 계약 체결 | 관련 회사: 토스카나팜\n<a href=\"https://www.hankyung.com/article/202611263378i\">원문 열기 ↗</a> · 유사 보도 2건 | <a href=\"https://www.newsis.com/view/NISX20261126_0003885308\">추가 보도</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000961\">공시: 타법인 주식 처분</a>\n\n4. <b>케이아이엔엑스 공개매수 주체, 정부승인 서류 제출</b>\n- 관련 회사: 지분구조\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=411737\">원문 열기 ↗</a>\n\n5. <b>에이피알, 스킨케어 브랜드 '닥터멜락신' 3900억에 인수</b>\n- 계약 체결\n<a href=\"https://www.fnnews.com/news/202611261705093650\">원문 열기 ↗</a> · 유사 보도 2건 | <a href=\"https://dealsite.co.kr/articles/173628\">추가 보도</a>\n- 11/23 브리핑: <a href=\"https://www.kpinews.kr/newsView/1065579976555918\">에이피알, '닥터멜락신' 인수 검토…메디큐브와 차별화는 과제 ↗</a>\n- 관련 공시 2건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000734\">공시: 타법인 주식 취득</a> · <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126800541\">공시: 타법인 주식 취득</a>\n\n6. <b>대신PE, 진우엔지니어링 500억 EB 인수…국민성장펀드 첫 투자</b>\n<a href=\"https://www.mk.co.kr/article/12219007\">원문 열기 ↗</a>\n\n7. <b>RCPS 상환권 없애고 750억 유치…SK스토아 인수 속도</b>\n<a href=\"https://www.sedaily.com/article/20119548?ref=naver\">원문 열기 ↗</a>\n\n8. <b>스틱얼터너티브, 2700억원에 수서역 '로즈데일빌딩' 인수</b>\n- 우선협상대상자 선정\n<a href=\"https://www.etoday.co.kr/news/view/2653522\">원문 열기 ↗</a> · 유사 보도 2건 | <a href=\"https://www.edaily.co.kr/News/Read?newsId=03545686645649656&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">추가 보도</a>\n\n9. <b>NH투자증권·삼성증권·한국투자증권, 힐튼 개발 PF 2.1조 인수…셀다운 관건</b>\n<a href=\"https://sateconomy.co.kr/news/view/1065589830800062\">원문 열기 ↗</a>\n\n10. <b>에이피알, 더마 브랜드 '닥터멜락신' 품는다…3900억 투자해 경영권 확보</b>\n<a href=\"https://www.newspost.kr/news/articleView.html?idxno=227836\">원문 열기 ↗</a>\n\n11. <b>신세계, HLL중앙 인수전 발 뺐다…중앙일보 730억 투자에 무게</b>\n- 무산·철회\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=679800\">원문 열기 ↗</a>\n\n12. <b>개인정보위, 대한항공·지마켓 등 기업결합 개인정보 이전 실태 점검</b>\n<a href=\"http://www.breaknews.com/1254296\">원문 열기 ↗</a>\n\n13. <b>개인정보위 “기업결합때 정보 유출 우려”… 대한항공·지마켓에 보호 조치 권고</b>\n<a href=\"https://www.munhwa.com/article/11634358?ref=naver\">원문 열기 ↗</a>\n\n14. <b>[시큐리티 포커스] 개인정보위 '대한항공 기업결합 실태점검'-'서비스 이행점검'-'적극행정 대상 수상'·케이사인 빛가람 컨퍼런스 참가·'한컴 엑사임스' 출시</b>\n<a href=\"https://www.newsworks.co.kr/news/articleView.html?idxno=904602\">원문 열기 ↗</a>\n\n15. <b>홈플러스 노조 \"인수의향서 접수 확인 안 돼\"…사측 답변 요구</b>\n<a href=\"https://www.newsis.com/view/NISX20261126_0003883843\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.m-i.kr/news/articleView.html?idxno=2023700\">추가 보도</a>\n\n16. <b>유진그룹, \"'유진의 YTN 인수 내가 도왔다' 보도는 명백한 허위\"</b>\n- 계약 체결 | 관련 회사: 정정보도\n<a href=\"http://www.consumernews.co.kr/news/articleView.html?idxno=769179\">원문 열기 ↗</a> · 유사 보도 3건 | <a href=\"https://magazine.hankyung.com/business/article/202611263368b\">추가 보도</a>\n\n17. <b>경기도, K-컬처밸리 아레나 704억원에 매각 추진…라이브네이션 컨소시엄 우선협상자</b>\n<a href=\"http://www.inews24.com/view/2030771\">원문 열기 ↗</a>\n\n18. <b>더플레이어스도 매각…팩텀PE 춘천 골프장 회수 막바지</b>\n<a href=\"https://dealsite.co.kr/articles/173521\">원문 열기 ↗</a>\n\n19. <b>정우성 지분 매각→광고 사업부 대금 지급 지연…아티스트컴퍼니, 잇단 잡음</b>\n- 관련 회사: 이정재\n<a href=\"http://www.celuvmedia.com/article.php?aid=1795695559531630006\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"http://www.celuvmedia.com/article.php?aid=1795652080531550011\">추가 보도</a>\n\n<b>[한국 연계 M&amp;A]</b>\n1. <b>삼성화재, 2조2647억 해외 인수 앞두고 손익·감사 전문가 중용</b>\n- 관련 회사: 캐노피우스\n- 대상 지역: 저지\n<a href=\"http://sateconomy.co.kr/news/view/1065566139059958\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"http://www.dailypop.kr/news/articleView.html?idxno=105108\">추가 보도</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>현대건설, 통영 해상풍력 RWE 지분 134억 인수…새 투자자 물색</b>\n<a href=\"https://www.newspim.com/news/view/20261126001271\">원문 열기 ↗</a>\n\n2. <b>VIG파트너스, '흑자전환 눈앞' 마제스티골프 매각 착수</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202611261403362280105391\">원문 열기 ↗</a>\n\n3. <b>갤러리아타임월드 매각 최종 무산... 롯데쇼핑과 협상 결렬</b>\n- 관련 회사: 한화갤러리아, 한화\n<a href=\"http://www.chungnamilbo.co.kr/news/articleView.html?idxno=923375\">원문 열기 ↗</a> · 유사 보도 5건 | <a href=\"https://news.kbs.co.kr/news/pc/view/view.do?ncd=8723891&amp;ref=A\">추가 보도</a>\n\n4. <b>교리쓰전기, 전자기연공업 흡수합병 계약 체결</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=411868\">원문 열기 ↗</a>\n\n5. <b>도쿄가스, 니지오 흡수합병…2027년 4월 1일 효력</b>\n- 계약 체결\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=411787\">원문 열기 ↗</a>\n\n<b>[지분투자]</b>\n1. <b>삼성디스플레이, ams OSRAM 지분 9.1% 인수…차세대 마이크로LED 협력</b>\n<a href=\"https://kbench.com/?q=node/283675\">원문 열기 ↗</a>\n\n2. <b>'4조대어' SK팜테코, 소수지분 매각 본격화</b>\n<a href=\"https://www.mk.co.kr/article/12219648\">원문 열기 ↗</a>\n\n3. <b>SK '리밸런싱 마지막 퍼즐' 팜테코 소수지분 매각</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202611270642253300106888\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>솔리스-한화플러스제5호스팩, 합병 승인…내년 1월 상장</b>\n- 주주총회 합병안 가결\n<a href=\"https://www.newsis.com/view/NISX20261126_0003884638\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.newspost.kr/news/articleView.html?idxno=227820\">추가 보도</a>\n\n2. <b>IPO 한파에 ANH스트럭쳐도 코스닥 상장 철회…이달만 6곳째</b>\n<a href=\"https://www.yna.co.kr/view/AKR20261126179500008?input=1195m\">원문 열기 ↗</a>\n\n3. <b>솔리스, 스팩합병 주총 통과…내년 1월 코스닥 입성</b>\n<a href=\"https://www.newstopkorea.com/ko-kr/articles/49344\">원문 열기 ↗</a>\n\n4. <b>'식품공장 AX' 엔크레더블, 시드 투자 유치</b>\n- 관련 회사: 카카오벤처스, 더벤처스\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=04496886645649656&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a> · 유사 보도 2건 | <a href=\"https://platum.kr/archives/299578\">추가 보도</a>\n\n5. <b>링크플로우, 코스닥 상장예비심사 청구</b>\n<a href=\"https://www.etoday.co.kr/news/view/2653511\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>하고하우스 - 회사합병결정</b>\n- 관련 회사: 커넥터스, 파인드폼\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000831\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000851\">공시: 합병 결정</a>\n\n2. <b>코오롱오토옥션 - 회사합병결정</b>\n- 관련 회사: 핸들\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000884\">원문 열기 ↗</a>\n\n3. <b>핑거 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126900325\">원문 열기 ↗</a>\n\n4. <b>롯데렌탈 - 공개매수에관한의견표명서</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000897\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "collection_cutoff_at": "2026-11-26T23:12:02.843614+00:00",
+  "destination": "@mna_news_daily"
+}
