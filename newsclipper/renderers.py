@@ -8,6 +8,7 @@ from newsclipper import regex as re
 from newsclipper.transaction_dossiers import displayed_disposal_prices
 from newsclipper.target_market import (
     foreign_target_signal,
+    korean_unlocated_target_signal,
     foreign_only_transaction_text,
     foreign_transaction_signal,
     target_market_label,
@@ -1517,7 +1518,7 @@ def _telegram_supplement_stage_facts(label: str) -> set[str]:
         "인수의향서 접수 개시": "status:loi-opened",
         "본입찰": "status:binding-bid", "예비입찰": "status:preliminary-bid",
         "실사 착수": "status:due-diligence", "실사 완료": "status:due-diligence-completed",
-        "거래 일정 연기": "status:process-delayed",
+        "거래 일정 연기": "status:process-delayed", "거래 조건 변경": "status:terms-revised",
         "무산·철회": "status:failed", "공개매수": "status:tender-offer",
         "기업결합 심사": "status:regulatory-review", "기업결합 승인": "status:regulatory-approved",
         "안건소위 통과·최종 승인 대기": "status:regulatory-subcommittee-passed",
@@ -1775,6 +1776,7 @@ def _cluster_material_status_label(cluster: IssueCluster) -> str:
         "실사 착수": "status:due-diligence",
         "실사 완료": "status:due-diligence-completed",
         "거래 일정 연기": "status:process-delayed",
+        "거래 조건 변경": "status:terms-revised",
         "무산·철회": "status:failed",
     }
     if fact_labels.get(primary_label) in facts:
@@ -1784,6 +1786,7 @@ def _cluster_material_status_label(cluster: IssueCluster) -> str:
         ("status:completed", "거래 종결"),
         ("status:failed", "무산·철회"),
         ("status:process-delayed", "거래 일정 연기"),
+        ("status:terms-revised", "거래 조건 변경"),
         ("status:contract", "계약 체결"),
         ("status:public-sale-preparation", "공개매각 전환"),
         ("status:preferred-bidder", "우선협상대상자 선정"),
@@ -2506,6 +2509,7 @@ def _telegram_material_fact_labels(
         "status:sale-notice-published": "매각공고 게시",
         "status:loi-opened": "인수의향서 접수 개시",
         "status:process-delayed": "거래 일정 연기",
+        "status:terms-revised": "거래 조건 변경",
         "status:regulatory-review": "기업결합 심사",
         "status:regulatory-subcommittee-passed": "안건소위 통과·최종 승인 대기",
         "status:regulatory-approved": "기업결합 승인",
@@ -3130,6 +3134,15 @@ def _is_low_value_dart_cluster(cluster: IssueCluster) -> bool:
     )
     if all(
         any(term in re.sub(r"\s+", "", item.item.title) for term in procedural_terms)
+        for item in cluster.items
+    ):
+        return True
+    # 11/26: "아이윈/에이루트 - 기타경영사항(자율공시) (소규모합병 승인 이사회
+    # 결의(주주총회 갈음) 결과보고)" report a procedural step of a merger
+    # already decided and disclosed; they took half of the 주요 공시 slots.
+    if all(
+        re.search(r"(?:소규모|간이)\s*합병.{0,30}결과\s*보고", item.item.title)
+        and "기타경영사항" in item.item.title
         for item in cluster.items
     ):
         return True
@@ -3802,6 +3815,14 @@ def _telegram_public_section(cluster: IssueCluster) -> str:
     if (section == TELEGRAM_MA_DOMESTIC_SECTION and market.get("reason") == "target_not_located"
             and market.get("target_bound") is False and not foreign_target_signal(cluster)):
         return TELEGRAM_MA_DOMESTIC_SECTION
+    # A named but unregistered target is domestic on a won price tied to the
+    # deal with no foreign evidence at all. A Korean buyer alone is not
+    # enough: "한화, 오스탈 인수 추진" names an Australian target without
+    # saying so.
+    if (section in {TELEGRAM_MA_DOMESTIC_SECTION, TELEGRAM_MA_SECTION}
+            and market.get("reason") == "target_not_located") and korean_unlocated_target_signal(
+            cluster, require_won_amount=True):
+        return TELEGRAM_MA_DOMESTIC_SECTION
     return TELEGRAM_MA_SECTION
 
 
@@ -4000,7 +4021,14 @@ def _card_amount_tag(cluster: IssueCluster, primary: ClassifiedItem, lines: list
     qualifiers = {row[2] for row in candidates}
     hedged = all(row[3] for row in candidates if row[4] == "lead") and not any(row[4] == "headline" for row in candidates)
     prefix = "최대 " if "최대" in qualifiers else "약 " if ("약" in qualifiers or hedged or len(set(values)) > 1) else ""
-    return prefix + text + (" 거론" if hedged else "")
+    # 11/26 LB PE: "유정시스템에 납품하는 업체 한 곳도 함께 인수하기로 했다. 전체
+    # 거래 규모는 1000억원 안팎" -- the figure covers more than the named target.
+    joint = any(_CARD_JOINT_TARGETS.search(member.item.raw_snippet) for member in cluster.items
+                if member.item.origin != "dart")
+    return prefix + text + (" 거론" if hedged else "") + ("(복수 대상 합산)" if joint else "")
+
+
+_CARD_JOINT_TARGETS = re.compile(r"(?:함께|동반|같이|묶어|패키지로)\s*(?:인수|매입|사들이|사들인)")
 
 
 def public_cluster_geography(cluster: IssueCluster) -> str:

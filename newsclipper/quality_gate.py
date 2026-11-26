@@ -159,11 +159,13 @@ _FINANCING_ONLY_RE = re.compile(
     r"(?:연장|만기|차환|리파이낸싱|대출|조달|상환).{0,24}인수금융",
     flags=re.IGNORECASE,
 )
+# 11/26: "신한은행 성수동 합숙소 매각 '난항'" led 국내 M&A; a staff dormitory,
+# training centre or site is a property, not a company.
+_PROPERTY_NOUNS = (r"(?:백화점|은행\s*(?:지점|점포|영업점)|지점|점포|영업점|사옥|빌딩|오피스|호텔|토지|부동산"
+                   r"|합숙소|기숙사|연수원|사택|부지|물류센터)")
 _SINGLE_PROPERTY_RE = re.compile(
-    r"(?:백화점|은행\s*(?:지점|점포|영업점)|지점|점포|영업점|사옥|빌딩|오피스|호텔|토지|부동산)"
-    r".{0,28}(?:매각|매입|우선협상대상자|우협)|"
-    r"(?:매각|매입|우선협상대상자|우협).{0,28}"
-    r"(?:백화점|은행\s*(?:지점|점포|영업점)|지점|점포|영업점|사옥|빌딩|오피스|호텔|토지|부동산)",
+    _PROPERTY_NOUNS + r".{0,28}(?:매각|매입|우선협상대상자|우협)|"
+    r"(?:매각|매입|우선협상대상자|우협).{0,28}" + _PROPERTY_NOUNS,
     flags=re.IGNORECASE,
 )
 _CORPORATE_TRANSACTION_RE = re.compile(
@@ -1053,6 +1055,68 @@ def _authoritative_dart_legal_names(cluster: IssueCluster) -> set[str]:
         if _is_invalid_party(compact_base) or is_dart_schema_label_value(bare):
             continue
         accepted.update({_normalize_token(target), _normalize_token(_normalize_party(target))})
+    accepted |= _dart_role_legal_names(cluster)
+    return accepted
+
+
+_LEGAL_FORM_PREFIX_RE = re.compile(
+    r"^\s*(?:\(주\)|㈜|주식회사|\(유\)|유한회사|재단법인|사단법인|학교법인|의료법인|사회복지법인|공익재단법인)\s*"
+)
+_LEGAL_FORM_SUFFIX_RE = re.compile(r"\s*(?:\(주\)|㈜|주식회사|\(유\)|유한회사)\s*$")
+_ENGLISH_ALIAS_RE = re.compile(r"\s*\([^()가-힣]*[A-Za-z][^()가-힣]*\)\s*$")
+
+
+def strip_legal_form(value: str) -> str:
+    """The name inside a filing's legal presentation.
+
+    "재단법인 아산사회복지재단" -> "아산사회복지재단",
+    "SK이노베이션(주) (SK Innovation Co., Ltd.)" -> "SK이노베이션".
+    """
+    name = str(value or "").strip()
+    for _ in range(3):
+        previous = name
+        name = _ENGLISH_ALIAS_RE.sub("", name).strip()
+        name = _LEGAL_FORM_PREFIX_RE.sub("", name).strip()
+        name = _LEGAL_FORM_SUFFIX_RE.sub("", name).strip()
+        if name == previous:
+            break
+    return name
+
+
+def _dart_role_legal_names(cluster: IssueCluster) -> set[str]:
+    """Accept every party role a parsed filing states, in its legal presentation.
+
+    11/26: the 현대그린푸드 share-acquisition filing names its seller
+    "재단법인 아산사회복지재단", and the SK이노베이션–SKIET merger filing writes
+    "SK이노베이션(주) (SK Innovation Co., Ltd.)". The legal form and the
+    English alias made the filing's own parties look invalid, and both deals
+    were withheld. A role value counts only from a parsed filing with a
+    receipt number, and only when the bare name is itself a plausible entity.
+    """
+    accepted: set[str] = set()
+    for item in cluster.items:
+        meta = item.item.metadata
+        if item.item.origin != "dart" or meta.get("dart_detail_status") != "ok":
+            continue
+        if not re.fullmatch(r"\d{14}", str(meta.get("receipt_no", ""))):
+            continue
+        parties = {str(value) for value in (meta.get("transaction_parties") or [])}
+        roles = meta.get("transaction_party_roles") or {}
+        for role, values in (roles.items() if isinstance(roles, dict) else []):
+            if role == "target":
+                # A target needs the filing's own target field to confirm it;
+                # _authoritative_dart_legal_names checks that provenance.
+                continue
+            for value in ([values] if isinstance(values, str) else values or []):
+                value = str(value)
+                if value not in parties or is_dart_schema_label_value(value):
+                    continue
+                bare = strip_legal_form(value)
+                if (bare == value or len(bare) < 2 or _is_invalid_party(bare)
+                        or not is_plausible_transaction_entity(bare) or is_dart_schema_label_value(bare)):
+                    continue
+                accepted.update({_normalize_token(value), _normalize_token(_normalize_party(value)),
+                                 _normalize_token(bare)})
     return accepted
 
 

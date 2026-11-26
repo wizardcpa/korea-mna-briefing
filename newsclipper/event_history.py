@@ -1509,6 +1509,12 @@ def _headline_bridge_names(items: list[ClassifiedItem]) -> set[str]:
             for role in ("buyer", "seller", "target"):
                 if isinstance(roles.get(role), list):
                     values.extend(roles[role])
+        # The lead before the comma names an actor the extractor can miss
+        # behind a group prefix ("SM그룹 에스엠국일, 한덕철광 합병 완료").
+        lead = re.match(r"^\s*(?:\[[^\]]*\]\s*)?(?:[가-힣A-Za-z0-9&·]+\s+)?([가-힣A-Za-z0-9&·]{2,})\s*[,，]",
+                        item.item.title)
+        if lead and clean_company_candidate(lead.group(1)):
+            values.append(lead.group(1))
         for value in values:
             if not isinstance(value, str):
                 continue
@@ -1604,7 +1610,27 @@ def _headline_bridge_matches(groups: list[set[str]], family: str, titles: list[s
             for name in group)
         for group in groups
     )
-    return named >= 2
+    if named >= 2:
+        return True
+    return named == 1 and _delivered_completion_filing_covers(title, groups, titles)
+
+
+# 11/25 sent "에스엠국일 - 합병등종료보고서(합병)"; on 11/26 "SM그룹 에스엠국일,
+# 한덕철광 합병 완료…" reported the same completion as a new deal. A filing
+# title names only its issuer, so it can never name two of today's parties.
+_COMPLETION_FILING_RE = re.compile(r"^\s*([^\s-][^-]*?)\s*-\s*(?:\[[^\]]*\])?\s*[^-]*(?:합병등종료보고서|종료보고서|거래종결)")
+_COMPLETION_HEADLINE_RE = re.compile(r"(?:합병|인수|양수|양도|매각|거래)\s*(?:을|를|이|가)?\s*(?:완료|종결|마무리|마쳤|끝냈)")
+
+
+def _delivered_completion_filing_covers(title: str, groups: list[set[str]], titles: list[str]) -> bool:
+    """A delivered completion filing covers today's report of that issuer's completion."""
+    match = _COMPLETION_FILING_RE.match(title)
+    if not match:
+        return False
+    issuer = compact_entity_text(canonical_company_name(match.group(1)) or match.group(1))
+    if len(issuer) < 2 or not any(any(name == issuer or _same_actor(name, issuer) for name in group) for group in groups):
+        return False
+    return bool(titles) and all(_COMPLETION_HEADLINE_RE.search(value) for value in titles)
 
 
 def _preexisting_receipt_cohort_prices(
@@ -1929,6 +1955,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             classified, transaction_evidence_source
         )
         current_supplements |= _current_schedule_change_facts(classified)
+        current_supplements |= _current_contract_signing_facts(classified)
         if is_future_transaction_completion(item) and has_current_contract_assertion(item):
             current_supplements.add("status:contract")
         item_status_facts.update(current_supplements)
@@ -2257,6 +2284,40 @@ def _regulatory_enforcement_facts(title: str, snippet: str) -> set[str]:
     if re.search(r"수사의뢰|송치", dense):
         facts.add("status:regulatory-investigation-referral")
     return facts
+
+
+def _current_contract_signing_facts(classified: ClassifiedItem) -> set[str]:
+    """A signed agreement stated beneath a process headline.
+
+    11/26: "LB PE, '삼전닉스 협력사' 유정시스템 인수 추진" reads as a plan, but its
+    lead says "LB PE는 최근 유정시스템 인수를 위한 주식매매계약(SPA)을
+    체결했다". A confirmed signing clause naming the headline's company, and
+    not a past year or an earlier deal, is today's contract.
+    """
+    if classified.item.origin == "dart" or classified.deal_status not in {"process", "review", "rumor"}:
+        return set()
+    candidates = classified.item.metadata.get("company_candidates_by_source")
+    title_companies = {
+        _normalize_material_text(str(value))
+        for value in (candidates.get("title", []) if isinstance(candidates, dict) else [])
+    } - {""}
+    if not title_companies:
+        return set()
+    published = classified.item.published_at
+    current_days = {str(day.day) for day in (published, published - timedelta(days=1))} if published else set()
+    for clause in confirmed_contract_clauses(classified.item.title, classified.item.raw_snippet or ""):
+        dense = _normalize_material_text(clause)
+        if not any(company in dense for company in title_companies):
+            continue
+        if re.search(r"지난해|작년|\d{4}년|당시|과거|바있|앞서|이전에|지난달|지난\d", dense):
+            continue
+        # A snippet often recaps an older signing; only a clause dated the
+        # article's own day (or the day before) is today's contract.
+        dated = {match.group(1) for match in re.finditer(r"(?<!\d)(\d{1,2})일", clause)}
+        if not (dated & current_days or re.search(r"이날|오늘", clause)):
+            continue
+        return {"status:contract"}
+    return set()
 
 
 def _current_schedule_change_facts(classified: ClassifiedItem) -> set[str]:
@@ -4627,6 +4688,8 @@ def _status_facts(text: str, *, source_text: str | None = None) -> set[str]:
         facts.add("status:regulatory-application-withdrawn")
     if _has_transaction_process_delay(text):
         facts.add("status:process-delayed")
+    if _TERMS_REVISION_RE.search(re.sub(r"\s+", "", str(text or "").lower())):
+        facts.add("status:terms-revised")
     if any(
         term in text
         for term in (
@@ -4681,6 +4744,15 @@ def _has_only_pending_or_negated_completion(text: str) -> bool:
             continue
         return False
     return True
+
+
+# 11/26: "삐걱대는 SK이노·SKIET 흡수합병…매수가 30% 인상 '승부수'" changed the
+# deal's terms; the amended filing carried it only in hashed condition fields,
+# so the update had no visible fact and was dropped.
+_TERMS_REVISION_RE = re.compile(
+    r"(?:주식매수청구가격|매수청구가격|매수청구가|매수가|공개매수가격|공개매수가|인수가격|인수가|매각가|합병비율|교환비율|합병가액)"
+    r"(?:를|을|도)?\d*(?:\.\d+)?(?:%|퍼센트)?(?:인상|상향|하향|인하|재조정|조정|변경|올려|올린|높여|낮춰)"
+)
 
 
 _SALE_DEADLINE_WITHDRAWAL_RE = re.compile(
@@ -4749,7 +4821,8 @@ def _deal_disclaimer_status_fact(text: str) -> str:
             "정해진바없다",
             "정해진것없다",
         )
-    ):
+    ) or re.search(r"(?:결정|확정|정해)(?:된|진)?(?:사항|것|바)(?:은|이|는)?없", dense):
+        # 11/26: "다올투자증권, 경영권 매각설에 '구체적으로 결정된 사항 없어'".
         return "status:unconfirmed"
     if any(
         term in dense

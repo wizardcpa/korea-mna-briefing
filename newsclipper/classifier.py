@@ -4045,6 +4045,11 @@ def _is_non_deal_event_noise(text: str) -> bool:
         return True
     if any(term in lowered for term in ["kddx", "차기 구축함", "구축함"]):
         return not any(term in lowered for term in ["지분", "매각", "인수계약", "주식양수도", "경영권"])
+    # 11/26: "한화오션, 태국 해군 호위함 사업 조달 취소…우선협상대상자 지위
+    # 상실" is a lost ship order, not a deal; procurement bidders are not buyers.
+    if re.search(r"호위함|잠수함|함정\s*사업|전투함|전투기|훈련기|조달\s*(?:사업|취소|절차|공고)|입찰제안요청|발주(?:처|한)", lowered) \
+            and re.search(r"우선협상|우협|입찰|수주|조달", lowered):
+        return not re.search(r"지분|경영권|주식양수도|영업양수|영업양도|합병|인수\s*(?:계약|완료|추진|합의)|매각", lowered)
     if any(term in lowered for term in ["수주", "사업자 선정", "사업자선정"]):
         return not any(term in lowered for term in ["지분", "매각", "합병", "경영권", "영업양수", "영업양도"])
     if any(term in lowered for term in ["프로젝트", "사업 본궤도", "사업 본격화", "사업 확대"]) and any(
