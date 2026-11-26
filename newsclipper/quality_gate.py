@@ -1053,6 +1053,64 @@ def _authoritative_dart_legal_names(cluster: IssueCluster) -> set[str]:
         if _is_invalid_party(compact_base) or is_dart_schema_label_value(bare):
             continue
         accepted.update({_normalize_token(target), _normalize_token(_normalize_party(target))})
+    accepted |= _dart_role_legal_names(cluster)
+    return accepted
+
+
+_LEGAL_FORM_PREFIX_RE = re.compile(
+    r"^\s*(?:\(주\)|㈜|주식회사|\(유\)|유한회사|재단법인|사단법인|학교법인|의료법인|사회복지법인|공익재단법인)\s*"
+)
+_LEGAL_FORM_SUFFIX_RE = re.compile(r"\s*(?:\(주\)|㈜|주식회사|\(유\)|유한회사)\s*$")
+_ENGLISH_ALIAS_RE = re.compile(r"\s*\([^()가-힣]*[A-Za-z][^()가-힣]*\)\s*$")
+
+
+def strip_legal_form(value: str) -> str:
+    """The name inside a filing's legal presentation.
+
+    "재단법인 아산사회복지재단" -> "아산사회복지재단",
+    "SK이노베이션(주) (SK Innovation Co., Ltd.)" -> "SK이노베이션".
+    """
+    name = str(value or "").strip()
+    for _ in range(3):
+        previous = name
+        name = _ENGLISH_ALIAS_RE.sub("", name).strip()
+        name = _LEGAL_FORM_PREFIX_RE.sub("", name).strip()
+        name = _LEGAL_FORM_SUFFIX_RE.sub("", name).strip()
+        if name == previous:
+            break
+    return name
+
+
+def _dart_role_legal_names(cluster: IssueCluster) -> set[str]:
+    """Accept every party role a parsed filing states, in its legal presentation.
+
+    11/26: the 현대그린푸드 share-acquisition filing names its seller
+    "재단법인 아산사회복지재단", and the SK이노베이션–SKIET merger filing writes
+    "SK이노베이션(주) (SK Innovation Co., Ltd.)". The legal form and the
+    English alias made the filing's own parties look invalid, and both deals
+    were withheld. A role value counts only from a parsed filing with a
+    receipt number, and only when the bare name is itself a plausible entity.
+    """
+    accepted: set[str] = set()
+    for item in cluster.items:
+        meta = item.item.metadata
+        if item.item.origin != "dart" or meta.get("dart_detail_status") != "ok":
+            continue
+        if not re.fullmatch(r"\d{14}", str(meta.get("receipt_no", ""))):
+            continue
+        parties = {str(value) for value in (meta.get("transaction_parties") or [])}
+        roles = meta.get("transaction_party_roles") or {}
+        for values in (roles.values() if isinstance(roles, dict) else []):
+            for value in ([values] if isinstance(values, str) else values or []):
+                value = str(value)
+                if value not in parties or is_dart_schema_label_value(value):
+                    continue
+                bare = strip_legal_form(value)
+                if (bare == value or len(bare) < 2 or _is_invalid_party(bare)
+                        or not is_plausible_transaction_entity(bare) or is_dart_schema_label_value(bare)):
+                    continue
+                accepted.update({_normalize_token(value), _normalize_token(_normalize_party(value)),
+                                 _normalize_token(bare)})
     return accepted
 
 

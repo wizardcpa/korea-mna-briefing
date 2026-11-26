@@ -1,0 +1,3380 @@
+{
+ "source": "2026-11-26 production run 45719238680 collection_input.json",
+ "groups": {
+  "daol": [
+   {
+    "title": "다올투자증권, 경영권 매각설에 “구체적으로 결정된 사항 없어”",
+    "url": "https://www.sentv.co.kr/article/view/sentv202611250252",
+    "source": "sentv.co.kr",
+    "published_at": "2026-11-25T19:54:00+09:00",
+    "raw_snippet": "앞서 인수합병(M&A) 시장에서는 이 회장 측이 복수의 잠재 인수 후보를 대상으로 경영권 지분 매각 의사를 타진하고 있다는 소식이 전해졌다. 이 회장과 특수관계인이 보유한 다올투자증권 지분은 28.99%다. 전날 종가...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "M&A 인수 합병",
+     "naver_link": "https://www.sentv.co.kr/article/view/sentv202611250252",
+     "query_provenance": [
+      "M&A 인수 합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권, 경영권 매각설에 \"구체적으로 결정된 사항 없어\"",
+    "url": "http://www.ftoday.co.kr/news/articleView.html?idxno=370580",
+    "source": "ftoday.co.kr",
+    "published_at": "2026-11-25T18:36:00+09:00",
+    "raw_snippet": "앞서 최대주주인 이병철 다올금융그룹 회장이 보유한 다올투자증권 경영권 지분이 인수합병(M&A) 시장에 매물로 나왔다는 소식이 전해졌다. 알려진 매각 대상은 이 회장과 특수관계인이 보유한 다올투자증권 지분 28.99...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "M&A 인수 합병",
+     "naver_link": "http://www.ftoday.co.kr/news/articleView.html?idxno=370580",
+     "query_provenance": [
+      "M&A 인수 합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "[다올투자증권 M&A] 다올證 2대 주주 DB손보, 경영권까지 확보할 이유 있...",
+    "url": "https://www.topdaily.kr/articles/113113",
+    "source": "topdaily.kr",
+    "published_at": "2026-11-25T18:20:00+09:00",
+    "raw_snippet": "지난 9월 한 차례 증권사 인수설에 휩싸인 DB증권은 중장기 경쟁력 강화 방안을 검토하고 있지만 인수합병(M&A)에 관해 결정된 사항은 없다고 공시한 바 있다. 일각에서 DB손보의 DB증권 지분 확대를 다른 증권사 인수...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "M&A 인수 합병",
+     "naver_link": "https://www.topdaily.kr/articles/113113",
+     "query_provenance": [
+      "M&A 인수 합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "경영권 매각설에 26% 급등 다올증권 \"결정된 사항 없어\"",
+    "url": "https://www.dailian.co.kr/news/view/1719759/?sc=Naver",
+    "source": "dailian.co.kr",
+    "published_at": "2026-11-25T18:00:00+09:00",
+    "raw_snippet": "앞서 인수합병(M&A) 시장에선 이 회장과 특수관계인이 보유한 다올투자증권 지분 28.99%에 대한 매각이 추진되고 있다는 소식이 전해졌다. 실제 매각이 이뤄질 경우, 거래 가격에는 경영권 프리미엄이 반영될 수 있다는...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "M&A 인수 합병",
+     "naver_link": "https://n.news.naver.com/mnews/article/119/0003159521?sid=101",
+     "query_provenance": [
+      "M&A 인수 합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권 매각 추진…이병철 회장 측 지분 28.99% 매물화 수순",
+    "url": "https://www.globalepic.co.kr/view.php?ud=2026112517482312237cc35ccc5c_29",
+    "source": "globalepic.co.kr",
+    "published_at": "2026-11-25T17:54:00+09:00",
+    "raw_snippet": "중소형 증권가 인수·합병(M&A) 시장에 다올투자증권이 유력 매물로 떠올랐다. 최대주주인 이병철 다올금융그룹 회장 측이 보유 지분 매각을 타진하며 복수의 잠재 원매자와 접촉에 나선 가운데, 자본건전성 관리...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "M&A 인수 합병",
+     "naver_link": "https://www.globalepic.co.kr/view.php?ud=2026112517482312237cc35ccc5c_29",
+     "query_provenance": [
+      "M&A 인수 합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권, 경영권 매각 착수…DB손보·유진· LF 물망",
+    "url": "https://www.dt.co.kr/article/12097259?ref=naver",
+    "source": "dt.co.kr",
+    "published_at": "2026-11-25T17:54:00+09:00",
+    "raw_snippet": "한양증권과 상상인증권에 이어 다올투자증권까지 매물 목록에 오르면서 중소형 증권사 인수·합병(M&A) 시장이 다시 달아오르는 양상이다. 25일 투자은행(IB) 업계에 따르면 다올투자증권의 최대주주인 이병철...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "M&A 인수 합병",
+     "naver_link": "https://n.news.naver.com/mnews/article/029/0003061174?sid=101",
+     "query_provenance": [
+      "M&A 인수 합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "[심층분석] 90억 들여 지분 늘리더니…반년 만에 불거진 다올투자증권 ...",
+    "url": "https://www.tfmedia.co.kr/news/article.html?no=209214",
+    "source": "tfmedia.co.kr",
+    "published_at": "2026-11-25T17:48:00+09:00",
+    "raw_snippet": "최근 중소형 증권사 인수합병(M&A) 시장에서 은행과 보험사, 비금융기업 등으로 인수 주체가 다변화하고 있는 것도 이 같은 맥락이다. ◇ 자기자본 8202억원, 시총 2400억원대…저평가 매물인가 다올투자증권의...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "M&A 인수 합병",
+     "naver_link": "https://www.tfmedia.co.kr/news/article.html?no=209214",
+     "query_provenance": [
+      "M&A 인수 합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권 경영권 매각설…\"구체적 결정 사항 없어\"",
+    "url": "https://www.fntimes.com/html/view.php?ud=202611251730001228179ad43907_18",
+    "source": "fntimes.com",
+    "published_at": "2026-11-25T17:40:00+09:00",
+    "raw_snippet": "M&A 시장 러브콜 받는 증권사 금융업에서 금융투자 부문에 대한 전략적 가치가 높아지고, M&A(인수합병) 시장에서 중소형 증권사 등 매물에 대한 원매자 수요가 높은 것으로 전해지고 있다. 신규 증권사 진입이 쉽지 않은...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "M&A 인수 합병",
+     "naver_link": "https://www.fntimes.com/html/view.php?ud=202611251730001228179ad43907_18",
+     "query_provenance": [
+      "M&A 인수 합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권, 경영권 매각설에 \"구체적으로 결정된 사항 없어\"",
+    "url": "https://www.edaily.co.kr/News/Read?newsId=03857286645649328&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+    "source": "edaily.co.kr",
+    "published_at": "2026-11-25T17:36:00+09:00",
+    "raw_snippet": "앞서 최대주주인 이병철 다올금융그룹 회장이 보유한 다올투자증권 경영권 지분이 인수합병(M&A) 시장에 매물로 나왔다는 소식이 전해졌다. 이 회장은 올해 3분기 기준 다올투자증권 지분 28.75%를 보유한 최대주주로서...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "M&A 인수 합병",
+     "naver_link": "https://n.news.naver.com/mnews/article/018/0006415521?sid=101",
+     "query_provenance": [
+      "M&A 인수 합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권, 경영권 매각설에 “구체적으로 결정된 사항 없어”",
+    "url": "https://biz.chosun.com/stock/stock_general/2026/11/25/6S4TIOKRXBHHLKXNVSNCIM26LY/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+    "source": "biz.chosun.com",
+    "published_at": "2026-11-25T17:35:00+09:00",
+    "raw_snippet": "앞서 인수합병(M&A) 시장에서 이 회장과 특수관계인이 보유한 다올투자증권 지분 28.99%의 매각이 추진되고 있다는 소식이 전해졌다. 전날 종가 기준 다올투자증권의 시가총액은 2196억원으로, 매각이 성사될 경우 거래...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "M&A 인수 합병",
+     "naver_link": "https://n.news.naver.com/mnews/article/366/0001207321?sid=101",
+     "query_provenance": [
+      "M&A 인수 합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권, M&A 매물로…이병철 회장 경영권 매각 타진",
+    "url": "https://www.etoday.co.kr/news/view/2652981",
+    "source": "etoday.co.kr",
+    "published_at": "2026-11-25T17:32:00+09:00",
+    "raw_snippet": "인수합병(M&A) 시장에서는 DB손해보험과 유진그룹, LF그룹 등이 잠재 원매자로 거론된다. 한양증권에 이어 상상인증권과 다올투자증권까지 매각이 추진되면서 중소형 증권사를 중심으로 금융투자업계의 지각변동이...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "M&A 인수 합병",
+     "naver_link": "https://www.etoday.co.kr/news/view/2652981",
+     "query_provenance": [
+      "M&A 인수 합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권 지분 매각 타진…저축은행 풋옵션 5년 시점과 겹쳤다",
+    "url": "https://www.kukinews.com/article/view/kuk202611250219",
+    "source": "kukinews.com",
+    "published_at": "2026-11-26T06:02:00+09:00",
+    "raw_snippet": "증권업에 새로 진출하려는 금융그룹부터 기존 증권 사업을 키우려는 기업까지 잠재 원매자 범위가 넓어지는 셈이다. 인수 후보는 저축은행의 사업 가치와 함께 주주간 약정에 따른 현금 소요도 따져야 한다....",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "기업 인수",
+     "naver_link": "https://www.kukinews.com/article/view/kuk202611250219",
+     "query_provenance": [
+      "기업 인수"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투증 매물에 원매자 '두 갈래 셈법'…DB손보 지분 우위 속 금융지주...",
+    "url": "https://www.youthdaily.co.kr/news/article.html?no=230314",
+    "source": "youthdaily.co.kr",
+    "published_at": "2026-11-26T08:02:00+09:00",
+    "raw_snippet": "다만 2대 주주인 DB손해보험의 지분과 금융지주회사법상 지분 요건, 국회에 계류 중인 의무공개매수제 등이 원매자별 손익계산을 가를 변수로 꼽힌다. 26일 금융투자업계에 따르면 매각 대상은 이 회장 개인 지분 28.75...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "회사 매각",
+     "naver_link": "https://www.youthdaily.co.kr/news/article.html?no=230314",
+     "query_provenance": [
+      "회사 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "[Invest]다올투자증권 매각, FI·형사 악재 속 이병철 회장 제값 받을까",
+    "url": "https://www.investchosun.com/site/data/html_dir/2026/11/26/2026112680002.html",
+    "source": "investchosun.com",
+    "published_at": "2026-11-26T07:02:00+09:00",
+    "raw_snippet": "다올저축은행은 회사의 부담을 가중시키고 있다. 다올투자증권 태국법인 매각은 수년째 공회전 중이다. 주가는 2021년 이래 내리막을 탔고, 자본확충도 쉽지 않다.다올투자증권은 2023년 행동주의의 공격을 받기도 했다....",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "회사 매각",
+     "naver_link": "https://www.investchosun.com/site/data/html_dir/2026/11/26/2026112680002.html",
+     "query_provenance": [
+      "회사 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권 주가 25.94%↑…뷰노도 22% 급등",
+    "url": "http://www.kjdaily.com/article.php?aid=1795620124693595276",
+    "source": "kjdaily.com",
+    "published_at": "2026-11-26T00:24:00+09:00",
+    "raw_snippet": "이미지=아이클릭아트-25일 주가 상승률 상위 50종목…다올투자증권 10위·뷰노 12위 -다올투자증권 경영권 매각설에 급등…회사는 미확정 공시 -안랩·파수AI 29%대 상승…정보보안 관련주 동반 강세 -뷰티스킨...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "회사 매각",
+     "naver_link": "http://www.kjdaily.com/article.php?aid=1795620124693595276",
+     "query_provenance": [
+      "회사 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권, 경영권 매각설에 \"결정된 사항 없어\"",
+    "url": "http://www.koreastocknews.com/news/articleView.html?idxno=122503",
+    "source": "koreastocknews.com",
+    "published_at": "2026-11-25T17:52:00+09:00",
+    "raw_snippet": "다올투자증권(030210, 대표 이병철·황준호)의 경영권 매각설이 불거진 가운데, 회사 측은 매각과 관련해 현재까지 결정된 사항은 없다는 입장을 밝혔다. 25일 금융감독원 전자공시시스템에 따르면 다올투자증권은...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "회사 매각",
+     "naver_link": "http://www.koreastocknews.com/news/articleView.html?idxno=122503",
+     "query_provenance": [
+      "회사 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권 \"경영권 매각설 구체적 결정 사항 없다\"…12월 24일 재공시...",
+    "url": "https://www.pointdaily.co.kr/news/articleView.html?idxno=327421",
+    "source": "pointdaily.co.kr",
+    "published_at": "2026-11-25T17:48:00+09:00",
+    "raw_snippet": "사진=다올투자증권 다올투자증권이 최대주주인 이병철 다올금융그룹 회장의 경영권 지분 매각설과 관련해 현재까지 구체적으로 결정된 사항이 없다고 공식 공시했다. 회사는 1개월 이내인 오는 12월 24일 재공시를...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "회사 매각",
+     "naver_link": "https://www.pointdaily.co.kr/news/articleView.html?idxno=327421",
+     "query_provenance": [
+      "회사 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권, 경영권 매각설에 \"구체적으로 결정된 사항 없다\"",
+    "url": "https://news.tf.co.kr/read/economy/2393405.htm",
+    "source": "news.tf.co.kr",
+    "published_at": "2026-11-25T17:40:00+09:00",
+    "raw_snippet": "경영권 매각설에 대해 아직 결정된 것은 없다고 선을 그었다. 앞서 이 회장 측이 복수의 잠재 인수 후보와... 이에 한국거래소는 25일 오전 9시 20분 회사에 보도의 사실 여부와 구체적인 내용을 당일 오후 6시까지...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "회사 매각",
+     "naver_link": "https://n.news.naver.com/mnews/article/629/0000555586?sid=101",
+     "query_provenance": [
+      "회사 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권, 경영권 매각설에 \"결정된 사항 없다\"",
+    "url": "https://www.koreareport.co.kr/news/articleView.html?idxno=55161",
+    "source": "koreareport.co.kr",
+    "published_at": "2026-11-25T23:32:00+09:00",
+    "raw_snippet": "◆ 매각 대상으로 거론된 지분 시가 약 707억원 이날 투자은행(IB) 업계에 따르면 이병철 회장 측은 최근 복수의 잠재 인수 후보와 접촉해 보유 지분의 매각 의사를 전달한 것으로 전해졌다. 삼일PwC가 매각 관련...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "지분 인수",
+     "naver_link": "https://www.koreareport.co.kr/news/articleView.html?idxno=55161",
+     "query_provenance": [
+      "지분 인수"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "경영권 매각설에 주가 들썩인 다올투자증권…\"결정된 사항 없다\"",
+    "url": "https://www.thepublic.kr/news/articleView.html?idxno=328485",
+    "source": "thepublic.kr",
+    "published_at": "2026-11-25T18:44:00+09:00",
+    "raw_snippet": "다올투자증권이 최근 시장에서 불거진 이병철 다올금융그룹 회장의 경영권 매각설과 관련해 구체적으로 결정된 사항은 없다는 입장을 밝혔다. 다올투자증권은 25일 한국거래소의 경영권 매각설 관련 조회공시 요구에...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "경영권 매각",
+     "naver_link": "https://www.thepublic.kr/news/articleView.html?idxno=328485",
+     "query_provenance": [
+      "경영권 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "[이슈플러스] 다올투자證 경영권 매각설…몸값·인수 후보 주목",
+    "url": "https://www.sentv.co.kr/article/view/sentv202611250130",
+    "source": "sentv.co.kr",
+    "published_at": "2026-11-25T17:46:00+09:00",
+    "raw_snippet": "다올투자증권을 둘러싼 경영권 매각설이 나오고 있습니다. 최대주주인 이병철 다올금융그룹 회장이 잠재 인수 후보들과 접촉한 것으로 알려졌는데요. 관련해서 금융증권부 이연아 기자와 알아봅니다. 안녕하세요....",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "경영권 매각",
+     "naver_link": "https://www.sentv.co.kr/article/view/sentv202611250130",
+     "query_provenance": [
+      "경영권 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "이병철 9년 공들인 다올투자증권 경영권 매각하나, 중소형 증권사 매물...",
+    "url": "https://www.businesspost.co.kr/BP?command=article_view&num=452932",
+    "source": "businesspost.co.kr",
+    "published_at": "2026-11-25T17:38:00+09:00",
+    "raw_snippet": "별도의 계열사 분리매각이 없다면 다올투자증권 경영권 매각은 이들 계열사의 경영권 이전으로 이어진다. 경영권 매각이 성사되면 이 회장은 10년 가까이 공들여 구축해 온 종합금융그룹의 경영권을 내려놓게 된다. 이...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "경영권 매각",
+     "naver_link": "https://www.businesspost.co.kr/BP?command=article_view&num=452932",
+     "query_provenance": [
+      "경영권 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권 경영권 매각설…주가 26% 급등",
+    "url": "https://www.seoul.co.kr/news/economy/2026/11/25/20261125500272?wlog_tag3=naver",
+    "source": "seoul.co.kr",
+    "published_at": "2026-11-25T17:18:00+09:00",
+    "raw_snippet": "다올투자증권 최대주주인 이병철 다올금융그룹 회장이 경영권 매각을 추진하는 것으로 알려졌다. 25일 투자은행(IB) 업계에 따르면 이 회장 측은 최근 복수의 잠재 인수 후보와 접촉해 지분 매각 의사를 전달한...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "경영권 매각",
+     "naver_link": "https://n.news.naver.com/mnews/article/081/0003703149?sid=101",
+     "query_provenance": [
+      "경영권 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올증권, 경영권 매각 추진…회사측은 \"구체적 결정사항 없어\"",
+    "url": "https://www.yna.co.kr/view/AKR20261125151500008?input=1195m",
+    "source": "yna.co.kr",
+    "published_at": "2026-11-25T17:08:00+09:00",
+    "raw_snippet": "이병철 회장 측 지분 28.99% 매각 타진…잠재 인수 후보 접촉 정회인 곽윤아 기자 = 인수·합병(M&A) 시장에서 꾸준히 잠재 매물로 거론돼 온 다올투자증권이 경영권 매각 작업에 나섰다. KCGI의 한양증권 인수에 이어...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "경영권 매각",
+     "naver_link": "https://n.news.naver.com/mnews/article/001/0016463462?sid=101",
+     "query_provenance": [
+      "경영권 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권, 경영권 매각설에 선 그어…\"결정된 사항 없어\"",
+    "url": "https://www.shinailbo.co.kr/news/articleView.html?idxno=5087918",
+    "source": "shinailbo.co.kr",
+    "published_at": "2026-11-25T17:06:00+09:00",
+    "raw_snippet": "다올투자증권은 최대주주 이병철 다올금융그룹 회장 경영권 매각설에 대해 구체적으로 결정된 사항이 없다는 입장을 밝혔다. 이 회장 측이 보유 지분 매각을 위해 잠재 인수 후보들과 접촉했다는 보도가 나오면서...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "경영권 매각",
+     "naver_link": "https://www.shinailbo.co.kr/news/articleView.html?idxno=5087918",
+     "query_provenance": [
+      "경영권 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권, 경영권 매각설에 \"구체적으로 결정된 사항 없어\"",
+    "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4446516",
+    "source": "news.einfomax.co.kr",
+    "published_at": "2026-11-25T16:58:00+09:00",
+    "raw_snippet": "다올투자증권이 경영권 매각설과 관련해 구체적으로 결정된 사안은 없다고 밝혔다. 25일 다올증권은 한국거래소의 경영권 매각설과 관련한 조회공시 요구에 대해 \"현재까지 구체적으로 결정된 사항은 없다\"고...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "경영권 매각",
+     "naver_link": "https://news.einfomax.co.kr/news/articleView.html?idxno=4446516",
+     "query_provenance": [
+      "경영권 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권 \"경영권 매각, 구체적으로 결정된 사항 없어\"",
+    "url": "https://biz.newdaily.co.kr/site/data/html/2026/11/25/2026112550299.html",
+    "source": "biz.newdaily.co.kr",
+    "published_at": "2026-11-25T16:58:00+09:00",
+    "raw_snippet": "뉴데일리 박정은 = 다올투자증권이 최대주주인 이병철 회장의 경영권 매각 타진과 관련해 \"현재까지 구체적으로 결정된 사항은 없다\"고 밝혔다. 한국거래소가 보도와 관련해 조회공시를 요구하자 미확정 답변을 내놓은...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "경영권 매각",
+     "naver_link": "https://biz.newdaily.co.kr/site/data/html/2026/11/25/2026112550299.html",
+     "query_provenance": [
+      "경영권 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권, 경영권 매각설에 \"구체적으로 결정된 사항 없어\"",
+    "url": "https://www.newsis.com/view/NISX20261125_0003883261",
+    "source": "newsis.com",
+    "published_at": "2026-11-25T16:53:00+09:00",
+    "raw_snippet": "다올투자증권이 최대주주인 이병철 다올금융그룹 회장의 경영권 매각설과 관련해 아직 구체적으로 결정된 사항이 없다고 입장을 밝혔다. 25일 다올투자증권은 한국거래소의 조회공시 요구에 대해 \"최대주주인 이병철...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "경영권 매각",
+     "naver_link": "https://n.news.naver.com/mnews/article/003/0014345166?sid=101",
+     "query_provenance": [
+      "경영권 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권, 경영권 매각설 조회공시 답변 현재까지 미확정",
+    "url": "https://www.topstarnews.net/news/articleView.html?idxno=16286046",
+    "source": "topstarnews.net",
+    "published_at": "2026-11-25T16:50:00+09:00",
+    "raw_snippet": "한국거래소 조회공시 요구에 \"경영권 매각 타진 보도와 관련해 구체적으로 결정된 사항 없다\" 밝혀. 다올투자증권(030210)이 최대주주의 경영권 매각설과 관련해 현재까지 확정된 내용이 없다고 밝혔다. 2026년 11월 25일...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "경영권 매각",
+     "naver_link": "https://www.topstarnews.net/news/articleView.html?idxno=16286046",
+     "query_provenance": [
+      "경영권 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권 경영권 매각설…이병철 회장, DB금융·유진·LF 등 원매자...",
+    "url": "https://www.newsquest.co.kr/news/articleView.html?idxno=305853",
+    "source": "newsquest.co.kr",
+    "published_at": "2026-11-25T16:40:00+09:00",
+    "raw_snippet": "다올투자증권 최대주주인 이병철 다올금융그룹 회장이 경영권 매각을 추진하는 것으로 알려졌다. 25일 금융투자업계에 따르면 이 회장은 최근 잠재 원매자들과 접촉해 인수 의사를 타진한 것으로 전해졌다. 이...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "경영권 매각",
+     "naver_link": "https://www.newsquest.co.kr/news/articleView.html?idxno=305853",
+     "query_provenance": [
+      "경영권 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "이병철 다올금융그룹 회장, 다올투자증권 매각 타진",
+    "url": "https://www.dailybrief.co.kr/news/articleView.html?idxno=7419",
+    "source": "dailybrief.co.kr",
+    "published_at": "2026-11-25T16:33:00+09:00",
+    "raw_snippet": "이병철 다올금융그룹 회장이 다올투자증권 경영권 매각을 타진하고 있다. DB그룹, LF그룹, 우리투자증권, 유진투자증권 등이 관심을 보이고 있다고 전해진다. 25일 투자은행(IB) 업계에 따르면 다올투자증권 최대주주인...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "경영권 매각",
+     "naver_link": "https://www.dailybrief.co.kr/news/articleView.html?idxno=7419",
+     "query_provenance": [
+      "경영권 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권 매각설에 25% 급등…원매자별 시너지 촉각",
+    "url": "https://www.pointdaily.co.kr/news/articleView.html?idxno=327392",
+    "source": "pointdaily.co.kr",
+    "published_at": "2026-11-25T16:30:00+09:00",
+    "raw_snippet": "주가 급등세가 이어지자 거래소 유가증권시장본부는 이날 오후 6시까지 경영권 매각 추진설에 대한 진위와 구체적 내용을 공시하라고 요구했다. 다올투자증권이 최대주주인 이병철 다올금융그룹 회장의 경영권 지분...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "경영권 매각",
+     "naver_link": "https://www.pointdaily.co.kr/news/articleView.html?idxno=327392",
+     "query_provenance": [
+      "경영권 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권 매물로…중소형 증권사 M&A 시장 재점화",
+    "url": "http://www.newstomato.com/ReadNews.aspx?no=1321794&inflow=N",
+    "source": "newstomato.com",
+    "published_at": "2026-11-25T16:16:00+09:00",
+    "raw_snippet": "25일 금융투자업계에 따르면 이병철 다올금융그룹 회장 측은 최근 복수의 잠재 인수 후보와 접촉하며 다올투자증권 경영권 매각을 타진하고 있습니다. 올해 9월 말 기준 이 회장과 특수관계인이 보유한 지분은 28.99...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "경영권 매각",
+     "naver_link": "http://www.newstomato.com/ReadNews.aspx?no=1321794&inflow=N",
+     "query_provenance": [
+      "경영권 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "[특징주] 다올투자증권, 경영권 매각설에 25.94% 급등…증시 급락 속 '나...",
+    "url": "https://www.moneystorm.kr/news/articleView.html?idxno=8840",
+    "source": "moneystorm.kr",
+    "published_at": "2026-11-25T15:57:00+09:00",
+    "raw_snippet": "국내 증시가 급락하면서 증권주 전반이 약세를 보인 가운데 다올투자증권이 경영권 매각설에 힘입어 25% 넘게 급등했다. 최대주주인 이병철 다올금융그룹 회장 측이 보유 지분 매각을 추진한다는 소식에 인수합병(M&A)...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "경영권 매각",
+     "naver_link": "https://www.moneystorm.kr/news/articleView.html?idxno=8840",
+     "query_provenance": [
+      "경영권 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권, 경영권 매각설에 장중 28% 급등...",
+    "url": "https://www.greened.kr/news/articleView.html?idxno=355522",
+    "source": "greened.kr",
+    "published_at": "2026-11-25T15:46:00+09:00",
+    "raw_snippet": "한국거래소 유가증권시장본부는 이날 다올투자증권에 경영권 매각설에 대한 사실 여부 및 구체적인 내용에 관한 조회공시를 요구했다. 답변 시한은 이날 오후 6시까지다. 투자은행(IB) 업계에서는 이 회장 측이...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "경영권 매각",
+     "naver_link": "https://www.greened.kr/news/articleView.html?idxno=355522",
+     "query_provenance": [
+      "경영권 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권 경영권 매물로…원매자 셈법 ‘동상이몽’",
+    "url": "https://biz.heraldcorp.com/article/10949173?ref=naver",
+    "source": "biz.heraldcorp.com",
+    "published_at": "2026-11-25T15:34:00+09:00",
+    "raw_snippet": "이병철 다올금융그룹 회장이 다올투자증권 경영권 매각을 타진하고 있다. 다올투자증권 아래 여러 금융 계열사를 품을 수 있는 매력이 부각되지만 증권사 보유 여부에 따른 원매자별 셈법에 차이가 있어 딜 향방에...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "경영권 매각",
+     "naver_link": "https://n.news.naver.com/mnews/article/016/0002728413?sid=101",
+     "query_provenance": [
+      "경영권 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권 경영권 매각설…DB·유진·LF 인수 후보 거론",
+    "url": "https://www.mdtoday.co.kr/news/articleView.html?idxno=627582",
+    "source": "mdtoday.co.kr",
+    "published_at": "2026-11-25T13:42:00+09:00",
+    "raw_snippet": "업계에서는 경영권 프리미엄을 포함한 매각 가격이 약 1500억~2000억원에 이를 수 있다는 전망이 나온다. 이 회장은 2018년 권성문 전 KTB투자증권 회장의 지분을 전량 인수하며 최대주주에 올랐다. 현재 이 회장의...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "지분 전량 매각",
+     "naver_link": "https://www.mdtoday.co.kr/news/articleView.html?idxno=627582",
+     "query_provenance": [
+      "지분 전량 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "이병철 다올투자증권 회장,지분 파나… DB손보·JB금융 후보 거론",
+    "url": "https://www.insightkorea.co.kr/news/articleView.html?idxno=259725",
+    "source": "insightkorea.co.kr",
+    "published_at": "2026-11-25T11:20:00+09:00",
+    "raw_snippet": "이 회장 측의 매각 대상 지분 28.99%를 전량 인수하면 보유 지분율은 38.72%로 높아진다. 기존 지분을 활용해 경영권을 확보하고 증권업을 포함한 금융사업 기반을 넓힐 수 있다는 점이 인수 요인으로 꼽힌다. JB금융지주는...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "지분 전량 매각",
+     "naver_link": "https://www.insightkorea.co.kr/news/articleView.html?idxno=259725",
+     "query_provenance": [
+      "지분 전량 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권, 최대주주 경영권 매각 추진 소식에 20%대 급등",
+    "url": "http://www.newsfc.co.kr/news/articleView.html?idxno=82718",
+    "source": "newsfc.co.kr",
+    "published_at": "2026-11-25T10:00:00+09:00",
+    "raw_snippet": "다올투자증권 제공 최대주주인 이병철 다올금융그룹 회장이 다올투자증권의 경영권 매각을 추진하고... 이병철 회장은 2018년 권성문 전 KTB투자증권 회장이 보유한 지분 전량을 사들여 최대주주에 오르며 경영권을...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "지분 전량 매각",
+     "naver_link": "http://www.newsfc.co.kr/news/articleView.html?idxno=82718",
+     "query_provenance": [
+      "지분 전량 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권 경영권 매각설⋯DB금융·유진·LF 참전 가능성",
+    "url": "http://www.inews24.com/view/2030059",
+    "source": "inews24.com",
+    "published_at": "2026-11-25T09:13:00+09:00",
+    "raw_snippet": "국내 중소형 증권사인 다올투자증권 최대주주 이병철 다올금융그룹 회장이 경영권 매각을 추진하고 있는... 이 회장은 앞서 2018년 권성문 전 KTB투자증권 회장 지분을 전량 인수해 최대주주에 올랐다. 현재 28.99...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "지분 전량 매각",
+     "naver_link": "https://n.news.naver.com/mnews/article/031/0001078167?sid=101",
+     "query_provenance": [
+      "지분 전량 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권, 경영권 매각 추진...이병철 회장 인수 9년 만",
+    "url": "https://www.youthdaily.co.kr/news/article.html?no=230271",
+    "source": "youthdaily.co.kr",
+    "published_at": "2026-11-25T09:06:00+09:00",
+    "raw_snippet": "이병철 회장, 보유 지분 28.99% 매각 타진 저축은행·자산운용·사모투자 자회사 보유 인수 후보로 DB손보... 이병철 회장은 2018년 권성문 전 KTB투자증권 회장이 보유한 지분 전량을 사들여 최대주주에 오르며 경영권을...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "지분 전량 매각",
+     "naver_link": "https://www.youthdaily.co.kr/news/article.html?no=230271",
+     "query_provenance": [
+      "지분 전량 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "[단독] 다올證 인수전, DB·유진·LF 참전하나",
+    "url": "https://www.hankyung.com/article/2026112476371",
+    "source": "hankyung.com",
+    "published_at": "2026-11-24T17:51:00+09:00",
+    "raw_snippet": "이병철 다올금융그룹 회장은 2018년 1월 권성문 전 KTB투자증권 회장으로부터 지분을 전량 매수하며 최대주주에 올랐다. 이 회장이 9년 만에 지분 매각을 추진하는 배경에는 다올투자증권을 둘러싼 경영권 분쟁과...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "지분 전량 매각",
+     "naver_link": "https://n.news.naver.com/mnews/article/015/0005357734?sid=101",
+     "query_provenance": [
+      "지분 전량 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "[단독] 'IB 특화' 다올투자증권 경영권 판다",
+    "url": "https://www.hankyung.com/article/2026112477551",
+    "source": "hankyung.com",
+    "published_at": "2026-11-24T17:49:00+09:00",
+    "raw_snippet": "이병철 다올금융그룹 회장은 2018년 1월 권성문 전 KTB투자증권 회장으로부터 지분을 전량 매수하며 최대주주에 올랐다. 이 회장이 9년 만에 지분 매각을 추진하는 배경에는 다올투자증권을 둘러싼 경영권 분쟁과...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "지분 전량 매각",
+     "naver_link": "https://n.news.naver.com/mnews/article/015/0005357732?sid=101",
+     "query_provenance": [
+      "지분 전량 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "\"이병철 회장 2000억대 지분 매각설\"…다올투자증권 M&A 시험대",
+    "url": "http://www.ftoday.co.kr/news/articleView.html?idxno=370536",
+    "source": "ftoday.co.kr",
+    "published_at": "2026-11-25T15:18:00+09:00",
+    "raw_snippet": "다올투자증권은 다올저축은행과 다올자산운용, 다올프라이빗에쿼티(PE)를 자회사로 두고 있어, 만약 다올투자증권 경영권을 인수하면 자산운용과 사모펀드, 저축은행 사업까지 함께 거느리는 구조다. 잠재 인수...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "사모펀드 인수",
+     "naver_link": "http://www.ftoday.co.kr/news/articleView.html?idxno=370536",
+     "query_provenance": [
+      "사모펀드 인수"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "[특징주] 다올투자증권, 경영권 매각설에 24%대 급등",
+    "url": "http://www.4th.kr/news/articleView.html?idxno=2122654",
+    "source": "4th.kr",
+    "published_at": "2026-11-25T11:46:00+09:00",
+    "raw_snippet": "다올투자증권은 다올자산운용(98.62%), 다올저축은행(63.35%), 다올프라이빗에쿼티(73.31%)를 자회사로 두고 있어 인수자는 증권사와 함께 자산운용사·저축은행·사모펀드 운용사의 경영권도 확보할 수 있다. 잠재 인수...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "사모펀드 인수",
+     "naver_link": "http://www.4th.kr/news/articleView.html?idxno=2122654",
+     "query_provenance": [
+      "사모펀드 인수"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권, 경영권 매각설에 장중 28% 급등…거래소 조회공시",
+    "url": "https://www.ebn.co.kr/news/articleView.html?idxno=1732937",
+    "source": "ebn.co.kr",
+    "published_at": "2026-11-25T11:16:00+09:00",
+    "raw_snippet": "경영권 매각이 현실화하면 증권업뿐 아니라 자산운용·저축은행·사모펀드(PEF) 운용 등 계열 금융회사에 대한 지배권도 함께 이전되는 구조다. 경영권 프리미엄과 인수 후보의 대주주 적격성 등이 거래 성사의 주요...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "사모펀드 인수",
+     "naver_link": "https://www.ebn.co.kr/news/articleView.html?idxno=1732937",
+     "query_provenance": [
+      "사모펀드 인수"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권, M&A 매물로 나오자 25% 껑충…장중 4000원 돌파",
+    "url": "https://news.tf.co.kr/read/economy/2393070.htm",
+    "source": "news.tf.co.kr",
+    "published_at": "2026-11-25T10:29:00+09:00",
+    "raw_snippet": "다올투자증권 경영권을 인수하면 자산운용과 사모펀드, 저축은행 사업까지 함께 거느리는 구조다. 올해 9월 말 다올투자증권의 연결 기준 자기자본은 8202억원이다. 1~9월 누적 영업이익은 316억원, 순이익은...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "사모펀드 인수",
+     "naver_link": "https://n.news.naver.com/mnews/article/629/0000555309?sid=101",
+     "query_provenance": [
+      "사모펀드 인수"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권 경영권 매각 추진…DB손보·유진·LF그룹 인수 후보 거론",
+    "url": "http://www.beyondpost.co.kr/view.php?ud=202611251007536952be44c0aacd_30",
+    "source": "beyondpost.co.kr",
+    "published_at": "2026-11-25T10:16:00+09:00",
+    "raw_snippet": "이 밖에도 JB금융지주와 같이 증권 계열사를 보유하지 않은 금융그룹과 사모펀드(PEF) 운용사 등이 잠재 인수 후보군으로 분류된다. 다올투자증권 관계자는 지분 매각설과 관련해 본지와의 통화에서 \"관련 사항에...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "PEF 매각",
+     "naver_link": "http://www.beyondpost.co.kr/view.php?ud=202611251007536952be44c0aacd_30",
+     "query_provenance": [
+      "PEF 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "[특징주] 다올투자증권, 최대주주 경영권 매각 추진 소식에 16%대 급등",
+    "url": "https://www.widedaily.com/news/articleView.html?idxno=304611",
+    "source": "widedaily.com",
+    "published_at": "2026-11-25T09:14:00+09:00",
+    "raw_snippet": "최대주주인 이병철 다올금융그룹 회장이 다올투자증권의 경영권 매각을 추진하고 있다는 소식이... 사모펀드(PEF) 운용사 등이 잠재 후보로 언급된다. 다올투자증권은 1981년 설립돼 2009년 금융투자업 인가를 받은...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "PEF 매각",
+     "naver_link": "https://www.widedaily.com/news/articleView.html?idxno=304611",
+     "query_provenance": [
+      "PEF 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "[마켓H] 다올증권 경영권 매각 추진…DB·유진·LF 등 인수 후보 거론",
+    "url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=886885",
+    "source": "hansbiz.co.kr",
+    "published_at": "2026-11-25T08:14:00+09:00",
+    "raw_snippet": "매각 대상은 이 회장과 특수관계인이 보유한 지분 28.99%다. 매각 자문은 삼일PwC가 담당하는 것으로... 이 밖에 증권 계열사가 없는 JB금융지주와 PEF 운용사 등도 인수 가능성이 있는 주체로 꼽힌다. 관건은 가격이다....",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "PEF 매각",
+     "naver_link": "http://www.hansbiz.co.kr/news/articleView.html?idxno=886885",
+     "query_provenance": [
+      "PEF 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자證 경영권 매각설 수면 위로",
+    "url": "https://www.fnnews.com/news/202611242109161913",
+    "source": "fnnews.com",
+    "published_at": "2026-11-24T21:10:00+09:00",
+    "raw_snippet": "유진그룹은 2021년 유진저축은행을 다올투자증권에 매각한 인연이 있다. LF그룹은 2024년 한양증권 인수전에 참여한 전력이 있다. 다만 이들의 실제 인수 의사는 확인되지 않았다. 최근 증권사 M&A 시장은 사모펀드(PEF)뿐...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "PEF 매각",
+     "naver_link": "https://n.news.naver.com/mnews/article/014/0005609226?sid=101",
+     "query_provenance": [
+      "PEF 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "'중소형 증권사 M&A' 대전 재점화…다올투자證 경영권 매각 수면 위로 [...",
+    "url": "https://www.fnnews.com/news/202611241810024588",
+    "source": "fnnews.com",
+    "published_at": "2026-11-24T18:16:00+09:00",
+    "raw_snippet": "경영권 매각 가능성까지 수면 위로 떠오르면서다. 금융그룹의 비은행 포트폴리오 확장 수요와 맞물려... 사모펀드(PEF)뿐 아니라 기존 금융회사까지 증권사 인수에 뛰어들면서 원매자 저변이 넓어지는 양상이다....",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "PEF 매각",
+     "naver_link": "https://n.news.naver.com/mnews/article/014/0005609157?sid=101",
+     "query_provenance": [
+      "PEF 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "이병철 회장, 다올투자증권 경영권 지분 매각 추진",
+    "url": "https://dealsite.co.kr/articles/173430",
+    "source": "dealsite.co.kr",
+    "published_at": "2026-11-24T17:42:00+09:00",
+    "raw_snippet": "유진그룹은 과거 유진저축은행을 다올투자증권에 매각하며 거래 관계를 맺었다. LF그룹은 2024년 한양증권 인수전에 참여하는 등 증권업 진출을 추진해 왔다. 이 밖에 증권 계열사가 없는 금융지주사와 사모펀드(PEF)...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "PEF 매각",
+     "naver_link": "https://dealsite.co.kr/articles/173430",
+     "query_provenance": [
+      "PEF 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "[단독] 다올투자증권 M&A 매물로…이병철 회장 지분 매각 추진",
+    "url": "https://www.hankyung.com/article/202611247088r",
+    "source": "hankyung.com",
+    "published_at": "2026-11-24T16:52:00+09:00",
+    "raw_snippet": "다올저축은행)을 매각하며 거래 관계를 쌓은 바 있다. LF그룹은 2024년 한양증권 인수전에 참여하며 증권업 진출을 노리고 있다. 이 밖에 JB금융지주처럼 증권 계열사가 없는 금융그룹이나 사모펀드(PEF) 운용사 등도...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "PEF 매각",
+     "naver_link": "https://n.news.naver.com/mnews/article/015/0005357652?sid=101",
+     "query_provenance": [
+      "PEF 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권 인수전, DB·유진·LF 참전하나",
+    "url": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611251101573080109091",
+    "source": "thebell.co.kr",
+    "published_at": "2026-11-25T11:07:47+09:00",
+    "raw_snippet": "다올證 인수전, DB·유진·LF 참전하나 [한국경제] 다올투자증권 인수 후보로는 DB손해보험, 유진그룹, LF그룹 등이 거론. DB손보는 지난해 다올투자증권 지분 9.73%를 취득하며 2대 주...",
+    "origin": "direct_source",
+    "metadata": {
+     "direct_source": "thebell_mna",
+     "original_published_at": "2026-11-25T11:07:47+09:00",
+     "publication_clock_source": "thebell_mna_listing",
+     "direct_source_page": 1,
+     "direct_source_page_url": "https://www.thebell.co.kr/front/newslist.asp?page=1&Code=0103&sdate=2026-11-26&np=",
+     "collection_passes": [
+      "direct_initial"
+     ]
+    }
+   },
+   {
+    "title": "이병철 회장, 다올투자증권 매각 타진…인수후보군 '눈길'",
+    "url": "https://news.dealsitetv.com/articles/179121",
+    "source": "news.dealsitetv.com",
+    "published_at": "2026-11-25T09:18:00+09:00",
+    "raw_snippet": "25일 금융투자업계에 따르면 이 회장 측은 최근 잠재 원매자들과 접촉해 다올투자증권 인수 의사를 타진한... 오는 27일 거래가 완료되면 다올저축은행 지분율은 65.24%가 된다. 다올투자증권 관계자는 경영권 매각설에...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "경영권 인수 완료",
+     "naver_link": "https://news.dealsitetv.com/articles/179121",
+     "query_provenance": [
+      "경영권 인수 완료"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권 지분 매각 추진…원매자 접촉",
+    "url": "https://biz.sbs.co.kr/article_hub/20000348699?division=NAVER",
+    "source": "biz.sbs.co.kr",
+    "published_at": "2026-11-25T09:04:00+09:00",
+    "raw_snippet": "다올투자증권의 현재 시가총액과 경영권 프리미엄을 고려해 협상을 진행하는 것으로 보입니다.... 이달 27일 절차가 완료되면 다올저축은행 보유 지분율은 65.24%로 더 높아집니다. 인수자가 다올투자증권을 품을 경우...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "경영권 인수 완료",
+     "naver_link": "https://n.news.naver.com/mnews/article/374/0000545727?sid=101",
+     "query_provenance": [
+      "경영권 인수 완료"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권 매물 등장…우리금융지주, 증권업 확장 기회 잡나",
+    "url": "http://www.press9.kr/news/articleView.html?idxno=86947",
+    "source": "press9.kr",
+    "published_at": "2026-11-25T07:00:00+09:00",
+    "raw_snippet": "여기에 100%의 경영권 프리미엄을 적용하면 인수대금은 약 1248억원이다. 나머지 지분 71.01%를... 지난 5월 1조원 규모의 유상증자를 완료하면서 자본 기반을 크게 확대했지만, 자기자본 3조원 이상인 종합금융투자사업자...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "경영권 인수 완료",
+     "naver_link": "http://www.press9.kr/news/articleView.html?idxno=86947",
+     "query_provenance": [
+      "경영권 인수 완료"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권 경영권 매각 '시동'...이병철 회장 지분 매물로",
+    "url": "https://www.mt.co.kr/stock/2026/11/24/2026112418331638474",
+    "source": "mt.co.kr",
+    "published_at": "2026-11-24T19:01:00+09:00",
+    "raw_snippet": "이병철 다올금융그룹 회장이 보유한 다올투자증권 경영권 지분이 인수합병(M&A) 시장에 매물로 나온... 이달 27일 절차가 완료되면 다올저축은행 보유 지분율은 65.24%로 오른다. 이 회장이 지분 매각을 추진하는 것은...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "경영권 인수 완료",
+     "naver_link": "https://n.news.naver.com/mnews/article/008/0005445872?sid=101",
+     "query_provenance": [
+      "경영권 인수 완료"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "이병철 다올금융그룹 회장, 다올투자증권 지분 매각 추진",
+    "url": "https://www.ebn.co.kr/news/articleView.html?idxno=1732870",
+    "source": "ebn.co.kr",
+    "published_at": "2026-11-24T18:36:00+09:00",
+    "raw_snippet": "이병철 다올금융그룹 회장이 다올투자증권 경영권 지분 매각을 추진하고 있는 것으로 알려졌다. 24일... 오는 27일 주식 취득 절차가 완료되면 다올저축은행 지분율은 65.24%로 높아진다. IB업계에서는 잠재 인수...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "경영권 인수 완료",
+     "naver_link": "https://www.ebn.co.kr/news/articleView.html?idxno=1732870",
+     "query_provenance": [
+      "경영권 인수 완료"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "이병철 회장, 다올투자증권 지분 매각 추진",
+    "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4446312",
+    "source": "news.einfomax.co.kr",
+    "published_at": "2026-11-24T18:18:00+09:00",
+    "raw_snippet": "다올투자증권의 현재 시가총액과 경영권 프리미엄을 고려해 협상을 진행하는 것으로 보인다.... 이달 27일 절차가 완료되면 다올저축은행 보유 지분율은 65.24%로 더 높아진다. 인수자가 다올투자증권을 품을 경우...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "경영권 인수 완료",
+     "naver_link": "https://news.einfomax.co.kr/news/articleView.html?idxno=4446312",
+     "query_provenance": [
+      "경영권 인수 완료"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "이병철 다올금융 회장, 증권 경영권 지분 판다[시그널]",
+    "url": "https://www.sedaily.com/article/20118400?ref=naver",
+    "source": "sedaily.com",
+    "published_at": "2026-11-24T17:30:00+09:00",
+    "raw_snippet": "이병철 다올금융그룹 회장이 보유한 다올투자증권 경영권 지분이 인수합병(M&A) 시장에 매물로 나왔다.... 이달 27일 절차가 완료되면 다올저축은행 보유 지분율은 65.24%로 더 높아진다. 증권사 한 곳을 인수하면 다른...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "경영권 인수 완료",
+     "naver_link": "https://n.news.naver.com/mnews/article/011/0004685676?sid=101",
+     "query_provenance": [
+      "경영권 인수 완료"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "다올證 매각 막후에 '화우'…경영권 분쟁 3년 만에 재등장 [fn마켓워치]",
+    "url": "https://www.fnnews.com/news/202611251333460342",
+    "source": "fnnews.com",
+    "published_at": "2026-11-25T14:08:00+09:00",
+    "raw_snippet": "다올투자증권 지분 28.99%를 매각하기 위해 화우의 조력을 받고 있는 것으로 알려졌다. 정식 재무자문... 1999년 민영화됐으며 이 회장은 2018년 최대주주에 올랐다. 2023년 김기수 전 프레스토투자자문 대표와 경영권...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "최대주주 지분 매각",
+     "naver_link": "https://n.news.naver.com/mnews/article/014/0005609576?sid=101",
+     "query_provenance": [
+      "최대주주 지분 매각"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권, M&A 시장 매물로…9년 만에 경영권 매각 추진",
+    "url": "https://www.industrynews.co.kr/news/articleView.html?idxno=90190",
+    "source": "industrynews.co.kr",
+    "published_at": "2026-11-25T11:36:00+09:00",
+    "raw_snippet": "최대주주 지분 매각 소식이 주가 상승을 이끈 것으로 풀이된다. 이 회장 측은 최근 복수의 잠재 인수 후보와 접촉해 보유 지분에 대한 매각 의사를 전달한 것으로 알려졌다. 매각 대상은 특수관계인 보유분을 포함한...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "최대주주 지분 매각",
+     "naver_link": "https://www.industrynews.co.kr/news/articleView.html?idxno=90190",
+     "query_provenance": [
+      "최대주주 지분 매각"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "한국거래소, 다올투자증권 경영권 매각설 조회공시 요구",
+    "url": "https://news.mtn.co.kr/article/2026112511344412138",
+    "source": "news.mtn.co.kr",
+    "published_at": "2026-11-25T11:36:00+09:00",
+    "raw_snippet": "답변 시한은 이날 오후 6시다.앞서 최대주주인 이병철 다올금융그룹 회장 측이 잠재 인수 후보들과 접촉해 경영권 지분 매각 의사를 타진했다는 보도가 나왔다. 이 회장과 특수관계인이 보유한 다올투자증권 지분은...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "최대주주 지분 매각",
+     "naver_link": "https://news.mtn.co.kr/article/2026112511344412138",
+     "query_provenance": [
+      "최대주주 지분 매각"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권 매물로…이병철 회장 지분 29% 매각 타진",
+    "url": "https://www.bloter.net/news/articleView.html?idxno=679631",
+    "source": "bloter.net",
+    "published_at": "2026-11-25T11:26:00+09:00",
+    "raw_snippet": "최대주주에 오른 지 8년여 만이다. 다만 매각은 아직 초기 단계로 구체적인 거래 구조와 가격은 정해지지 않았다. 25일 투자은행(IB) 업계에 따르면 이 회장 측은 최근 복수의 잠재 원매자에게 다올투자증권 지분...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "최대주주 지분 매각",
+     "naver_link": "https://n.news.naver.com/mnews/article/293/0000093794?sid=101",
+     "query_provenance": [
+      "최대주주 지분 매각"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "“경영권 매각설에 24% 급등”…다올투자증권, 증권주 약세 속 나홀로 ...",
+    "url": "https://www.ddaily.co.kr/page/view/2026112511120186715",
+    "source": "ddaily.co.kr",
+    "published_at": "2026-11-25T11:15:00+09:00",
+    "raw_snippet": "최대주주인 이병철 다올금융그룹 회장이 경영권 매각을 추진하고 있다는 소식이 전해지면서 인수합병(M&A)... 투자은행(IB) 업계에 따르면 이 회장 측은 최근 복수의 잠재 인수 후보와 접촉해 다올투자증권 지분 인수...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "최대주주 지분 매각",
+     "naver_link": "https://n.news.naver.com/mnews/article/138/0002249846?sid=101",
+     "query_provenance": [
+      "최대주주 지분 매각"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권, 경영권 매각설 조회 공시 요구받아",
+    "url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=887053",
+    "source": "hansbiz.co.kr",
+    "published_at": "2026-11-25T11:04:00+09:00",
+    "raw_snippet": "증권가 한 관계자는 \"다올투자증권이 직면한 실적 부진과 최대주주 지분 매각설은 향후 주가와 기업 가치를 가를 중대 갈림길이다\"며 \"이번 조회공시에 대한 회사의 답변 내용에 따라 향후 M&A 본계약 체결 가능성 및 이에...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "최대주주 지분 매각",
+     "naver_link": "http://www.hansbiz.co.kr/news/articleView.html?idxno=887053",
+     "query_provenance": [
+      "최대주주 지분 매각"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "[특징주] 다올투자증권, 지분 매각설에 급등…조회공시 요구",
+    "url": "https://www.joongangenews.com/news/articleView.html?idxno=566459",
+    "source": "joongangenews.com",
+    "published_at": "2026-11-25T10:50:00+09:00",
+    "raw_snippet": "최대주주 지분이 한꺼번에 시장에 나올 수 있다는 소식에 매수세가 몰리며 주가가 장 초반부터 크게 뛰었다. 이 회장은 매각설이 나오기 7개월 전 오히려 지분을 늘렸다. 대량보유 보고에 따르면 이 회장은 지난...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "최대주주 지분 매각",
+     "naver_link": "https://www.joongangenews.com/news/articleView.html?idxno=566459",
+     "query_provenance": [
+      "최대주주 지분 매각"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "'책임경영' 내건 이병철, 다올證 지분 매입 반년 만에 매각설",
+    "url": "http://www.popcornnews.net/news/articleView.html?idxno=141438",
+    "source": "popcornnews.net",
+    "published_at": "2026-11-25T10:42:00+09:00",
+    "raw_snippet": "이병철 다올금융그룹 회장이 90억 원을 들여 다올투자증권 지분을 늘린 지 반년 만에 경영권 매각설에... 대금 지급과 주식 양도가 끝난 2018년 3월 2일, 이 부회장은 지분 19.96%를 보유한 최대주주가 됐다. 권 회장은...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "최대주주 지분 매각",
+     "naver_link": "http://www.popcornnews.net/news/articleView.html?idxno=141438",
+     "query_provenance": [
+      "최대주주 지분 매각"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권 주가 장중 27%대 급등, 이병철 경영권 매각 추진 소식에",
+    "url": "https://www.businesspost.co.kr/BP?command=article_view&num=452867",
+    "source": "businesspost.co.kr",
+    "published_at": "2026-11-25T10:36:00+09:00",
+    "raw_snippet": "<다올투자증권> 최대주주인 이병철 다올금융그룹 회장이 경영권 매각을 추진한다는 소식에 투자심리가... 경영권 지분 매각을 타진하고 있는 것으로 알려졌다. 매각 대상은 이 회장과 특수관계인이 보유한...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "최대주주 지분 매각",
+     "naver_link": "https://www.businesspost.co.kr/BP?command=article_view&num=452867",
+     "query_provenance": [
+      "최대주주 지분 매각"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "[특징주] 다올투자증권 '최대주주 경영권 매각 추진' 보도에 22%↑",
+    "url": "https://www.newsworks.co.kr/news/articleView.html?idxno=904316",
+    "source": "newsworks.co.kr",
+    "published_at": "2026-11-25T10:34:00+09:00",
+    "raw_snippet": "다올투자증권이 최대주주가 경영권 매각을 추진한다는 보도에 장중 급등하고 있다. 25일 한국거래소에... 이 회장은 특수관계인을 포함한 다올투자증권 지분 28.99%를 보유하고 있다. 지분 매각을 추진하는 건 지난...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "최대주주 지분 매각",
+     "naver_link": "https://www.newsworks.co.kr/news/articleView.html?idxno=904316",
+     "query_provenance": [
+      "최대주주 지분 매각"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권, 경영권 매각설에 장 초반 24%↑",
+    "url": "https://news.mtn.co.kr/article/2026112510180753707",
+    "source": "news.mtn.co.kr",
+    "published_at": "2026-11-25T10:20:00+09:00",
+    "raw_snippet": "다올투자증권이 최대주주의 경영권 지분 매각 추진설에 장 초반 20% 넘게 올랐다.25일 한국거래소에 따르면 오전 10시 16분 현재 기준 다올투자증권은 전 거래일보다 24.69% 오른 3965원에 거래되고 있다.최대주주인...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "최대주주 지분 매각",
+     "naver_link": "https://news.mtn.co.kr/article/2026112510180753707",
+     "query_provenance": [
+      "최대주주 지분 매각"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권, 경영권 매각설에 장 초반 23%대 급등…핵심 계열사 지배...",
+    "url": "https://www.widedaily.com/news/articleView.html?idxno=304629",
+    "source": "widedaily.com",
+    "published_at": "2026-11-25T10:06:00+09:00",
+    "raw_snippet": "다올투자증권이 최대주주 측의 경영권 지분 매각 추진 소식이 전해지면서 25일 주식시장 개장 초반부터 20%를 훌쩍 넘는 급등세를 나타내고 있다. 한국거래소 시세에 따르면 이날 오전 9시 17분 현재 다올투자증권...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "최대주주 지분 매각",
+     "naver_link": "https://www.widedaily.com/news/articleView.html?idxno=304629",
+     "query_provenance": [
+      "최대주주 지분 매각"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권, 경영권 매각설에 20%대 급등…거래소 조회공시 요구 [이...",
+    "url": "https://www.sedaily.com/article/20118633?ref=naver",
+    "source": "sedaily.com",
+    "published_at": "2026-11-25T09:51:00+09:00",
+    "raw_snippet": "최대주주가 보유 지분 매각을 추진한다는 보도가 나오면서 경영권이 바뀔 수 있다는 기대감이 주가에 반영된 것으로 풀이된다. 같은 시각 미래에셋증권(006800)은 4%대, 신영증권(001720)은 3%대 하락하는 등...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "최대주주 지분 매각",
+     "naver_link": "https://n.news.naver.com/mnews/article/011/0004685902?sid=101",
+     "query_provenance": [
+      "최대주주 지분 매각"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "[특징주] 다올투자증권, 경영권 매각설에 '급등'",
+    "url": "https://www.cstimes.com/news/articleView.html?idxno=729315",
+    "source": "cstimes.com",
+    "published_at": "2026-11-25T09:50:00+09:00",
+    "raw_snippet": "투자은행(IB) 업계에 따르면 이병철 다올금융그룹 회장이 다올투자증권 지분 매각을 추진 중인 것으로 알려졌다. 금융감독원 전자공시시스템 분기보고서를 보면 3분기 말 기준 최대주주인 이 회장의 다올투자증권...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "최대주주 지분 매각",
+     "naver_link": "https://www.cstimes.com/news/articleView.html?idxno=729315",
+     "query_provenance": [
+      "최대주주 지분 매각"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "\"새 주인 찾는다\"…다올투자증권, 매각설에 21% 급등 [특징주]",
+    "url": "https://www.dailian.co.kr/news/view/1719349/?sc=Naver",
+    "source": "dailian.co.kr",
+    "published_at": "2026-11-25T09:44:00+09:00",
+    "raw_snippet": "다올투자증권이 최대주주인 이병철 다올금융그룹 회장의 경영권 매각 추진 소식에 장 초반 21% 넘게... 잠재 인수 후보로는 다올투자증권 지분 9.73%를 보유한 2대 주주 DB손해보험을 비롯해 유진그룹과 LF그룹 등이...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "최대주주 지분 매각",
+     "naver_link": "https://n.news.naver.com/mnews/article/119/0003159131?sid=101",
+     "query_provenance": [
+      "최대주주 지분 매각"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "[특징주] 다올투자증권, 경영권 매각설에 18% 강세",
+    "url": "https://www.kfenews.co.kr/news/articleView.html?idxno=668725",
+    "source": "kfenews.co.kr",
+    "published_at": "2026-11-25T09:38:00+09:00",
+    "raw_snippet": "투자은행(IB) 업계에 따르면 이병철 다올금융그룹 회장은 다올투자증권 지분 매각을 추진하는 것으로 알려졌다. 금융감독원 전자공시시스템 분기보고서에 따르면 3분기 말 기준 최대주주인 이 회장의 다올투자증권...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "최대주주 지분 매각",
+     "naver_link": "https://www.kfenews.co.kr/news/articleView.html?idxno=668725",
+     "query_provenance": [
+      "최대주주 지분 매각"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "거래소, 다올투자증권 경영권 매각설 조회공시 요구…장중 28% 급등",
+    "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4446394",
+    "source": "news.einfomax.co.kr",
+    "published_at": "2026-11-25T09:34:00+09:00",
+    "raw_snippet": "이 회장은 특수관계인을 포함해 다올투자증권 지분 28.99%를 보유한 최대주주다. 이 회장 측은 최근 잠재 인수 후보들과 접촉해 지분 매각 의사를 타진한 것으로 알려졌다. 경영권 매각 기대감에 다올투자증권...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "최대주주 지분 매각",
+     "naver_link": "https://news.einfomax.co.kr/news/articleView.html?idxno=4446394",
+     "query_provenance": [
+      "최대주주 지분 매각"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "[특징주] 다올투자증권, 경영권 매각 추진 소식에 14%대 급등",
+    "url": "https://www.viva100.com/article/20261125500259",
+    "source": "viva100.com",
+    "published_at": "2026-11-25T09:28:00+09:00",
+    "raw_snippet": "다올투자증권이 최대주주의 경영권 지분 매각 추진 소식에 장 초반 급등하고 있다. 25일 한국거래소에 따르면 이날 오전 9시 25분 기준 다올투자증권은 전 거래일 대비 470원(14.78%) 오른 3650원에 거래되고 있다. 이병철...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "최대주주 지분 매각",
+     "naver_link": "https://www.viva100.com/article/20261125500259",
+     "query_provenance": [
+      "최대주주 지분 매각"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "다올투자증권, 경영권 매각설에 23% 급등",
+    "url": "https://www.newsis.com/view/NISX20261125_0003882171",
+    "source": "newsis.com",
+    "published_at": "2026-11-25T09:28:00+09:00",
+    "raw_snippet": "최대주주인 이병철 다올금융그룹 회장이 보유한 다올투자증권 경영권 지분이 인수합병(M&A) 시장에 매물로 나왔다는 소식이 전해지면서 투자자들이 주목하고 있는 것으로 보인다. 매각 대상은 이 회장과...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "최대주주 지분 매각",
+     "naver_link": "https://n.news.naver.com/mnews/article/003/0014343507?sid=101",
+     "query_provenance": [
+      "최대주주 지분 매각"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "이병철 다올금융 회장, 다올투자證 경영권 매각설 부상",
+    "url": "https://www.sentv.co.kr/article/view/sentv202611250020",
+    "source": "sentv.co.kr",
+    "published_at": "2026-11-25T08:52:00+09:00",
+    "raw_snippet": "이 회장은 2018년 권성문 전 KTB투자증권 회장으로부터 지분을 넘겨받아 최대주주에 오른 바 있다. 다올투자증권 측은 매각 추진 여부와 관련해 공식적으로 확인된 내용이 없다는 입장이다.",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "최대주주 지분 매각",
+     "naver_link": "https://www.sentv.co.kr/article/view/sentv202611250020",
+     "query_provenance": [
+      "최대주주 지분 매각"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   }
+  ],
+  "commentary": [
+   {
+    "title": "모바일어플라이언스 상폐 위기…경영권 사고팔았던 이재신·대광 '맞손...",
+    "url": "https://dealsite.co.kr/articles/173350",
+    "source": "dealsite.co.kr",
+    "published_at": "2026-11-26T08:02:00+09:00",
+    "raw_snippet": "코스닥 상장사 ‘모바일어플라이언스’의 창업주 이재신 전 대표와 경영권 인수에 나섰던 대광이 이사회... 한국거래소 기업심사위원회가 지난달 26일 상장폐지를 의결하자 모바일어플라이언스는 이달 16일 이의신청서를...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "기업 인수",
+     "naver_link": "https://dealsite.co.kr/articles/173350",
+     "query_provenance": [
+      "기업 인수"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "\"OP모빌리티 매각·로봇 액추에이터…현대모비스, A/S 다음 먹거리 통할...",
+    "url": "https://www.newsquest.co.kr/news/articleView.html?idxno=305863",
+    "source": "newsquest.co.kr",
+    "published_at": "2026-11-25T17:56:00+09:00",
+    "raw_snippet": "현대모비스는 2026년 9월 프랑스 OP모빌리티와 램프사업 매각 본계약을 맺고 11월24일 임시주주총회에서 물적분할안을 가결했으나 기업결합 심사 등을 거쳐 2027년 하반기 거래를 마무리할 계획이며, 'Atlas'용...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "기업결합 심사",
+     "naver_link": "https://www.newsquest.co.kr/news/articleView.html?idxno=305863",
+     "query_provenance": [
+      "기업결합 심사"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   }
+  ],
+  "lbpe": [
+   {
+    "title": "[Invest]LB PE, '삼전닉스 협력사' 유정시스템 인수 추진",
+    "url": "https://www.investchosun.com/site/data/html_dir/2026/11/25/2026112580093.html",
+    "source": "investchosun.com",
+    "published_at": "2026-11-26T07:02:00+09:00",
+    "raw_snippet": "사모펀드(PEF) 운용사 LB프라이빗에쿼티(LB PE)가 반도체 검사장비 업체 유정시스템을 인수한다. 25일... 2024년 산업통상자원부의 소재·부품·장비 으뜸기업에 선정되기도 했다.유정시스템의 실적은 지난해 큰...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "기업 인수",
+     "naver_link": "https://www.investchosun.com/site/data/html_dir/2026/11/25/2026112580093.html",
+     "query_provenance": [
+      "기업 인수"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   }
+  ],
+  "skiet": [
+   {
+    "title": "SK이노, SKIET 주식매수청구가 30% 인상⋯합병 무산 우려",
+    "url": "https://www.autodaily.co.kr/news/articleView.html?idxno=602452",
+    "source": "autodaily.co.kr",
+    "published_at": "2026-11-26T07:58:00+09:00",
+    "raw_snippet": "SK이노베이션 주주들은 적자 자회사 흡수에 따른 재무 부담과 신주 발행에 따른 지분 가치 희석을 우려했고, SKIET 주주들은 낮은 기업가치 평가에 따른 투자 손실 가능성을 제기했다. 합병은 SK이노베이션이 신주를...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "기업 합병",
+     "naver_link": "https://www.autodaily.co.kr/news/articleView.html?idxno=602452",
+     "query_provenance": [
+      "기업 합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "매수가 30% 올린 SK이노·SKIET 합병…1.5조 적자 뚫고 '3500억 한도' 넘...",
+    "url": "https://www.financialpost.co.kr/news/articleView.html?idxno=303222",
+    "source": "financialpost.co.kr",
+    "published_at": "2026-11-25T22:54:00+09:00",
+    "raw_snippet": "종속기업의 외화장기차입금 관련 순차입금 대비 EBITDA 비율 등 재무약정을 준수하지 못해, 3억 달러 규모의 차입금이 '유동성장기부채'로 재분류되며 단기 상환 압박이 가중됐다. 이제 시장의 시선은 합병계약서...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "기업 합병",
+     "naver_link": "https://www.financialpost.co.kr/news/articleView.html?idxno=303222",
+     "query_provenance": [
+      "기업 합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "SK이노–SKIET, 합병비율 유지하고 반대주주 매수가 높였다",
+    "url": "https://www.ekn.kr/web/view.php?key=20261125026434319",
+    "source": "ekn.kr",
+    "published_at": "2026-11-25T09:04:00+09:00",
+    "raw_snippet": "합병 후에도 주식을 보유할 주주의 교환조건은 바꾸지 않되, 합병에 참여하지 않으려는 주주에 대한 보호를 강화한 조치다. 향후 주식매수청구권 행사 규모에 따라 합병 과정의 현금 부담도 달라질 전망이다. 25일...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "주식교환",
+     "naver_link": "https://www.ekn.kr/web/view.php?key=20261125026434319",
+     "query_provenance": [
+      "주식교환"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "SK이노, SKIET 주식매수 청구 가격 30% 인상…“합병 차질 없이 추진”",
+    "url": "https://www.sedaily.com/article/20119052?ref=naver",
+    "source": "sedaily.com",
+    "published_at": "2026-11-26T06:01:00+09:00",
+    "raw_snippet": "이에 모회사인 SK이노베이션은 분할 7년 만인 올 8월 SKIET를 다시 흡수합병하기로 했다. 회사의 자체 자금 조달 여력이 제한적인 상황에서 합병을 통해 금융 비용과 중복 운영 비용을 줄여 사업 경쟁력을 높인다는...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "분할합병",
+     "naver_link": "https://n.news.naver.com/mnews/article/011/0004686259?sid=101",
+     "query_provenance": [
+      "분할합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "주주 반발에 매수가 30% 높였다...SK이노베이션·SKIET 합병 재추진",
+    "url": "https://www.ppss.kr/news/articleView.html?idxno=322984",
+    "source": "ppss.kr",
+    "published_at": "2026-11-25T21:00:00+09:00",
+    "raw_snippet": "이에 SK이노베이션은 지난 8월 물적분할 7년 만에 SKIET를 다시 흡수합병하기로 결정했다. 합병을 통해 금융 비용과 중복 운영 비용을 줄이고 분리막 사업의 경쟁력을 높이겠다는 취지다. 합병 발표 이후 SK이노베이션...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "분할합병",
+     "naver_link": "https://www.ppss.kr/news/articleView.html?idxno=322984",
+     "query_provenance": [
+      "분할합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "SKIET, 합병 반대 주식매수가 30% 상향…1만4620원→1만9010원",
+    "url": "https://www.dailian.co.kr/news/view/1719799/?sc=Naver",
+    "source": "dailian.co.kr",
+    "published_at": "2026-11-25T20:55:00+09:00",
+    "raw_snippet": "SK이노베이션은 합병비율의 적정성을 다시 확인하기 위해 외부 평가를 추가로 진행한 결과 기존 비율이 적정하다는 의견을 받았다고 밝혔다. SKIET는 SK이노베이션의 소재사업부가 2019년 물적분할해 출범한 배터리...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "분할합병",
+     "naver_link": "https://n.news.naver.com/mnews/article/119/0003159554?sid=101",
+     "query_provenance": [
+      "분할합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "SK이노, SKIET 주식매수청구가격 30% 인상해 합병 추진",
+    "url": "https://www.newstopkorea.com/ko-kr/articles/49310",
+    "source": "newstopkorea.com",
+    "published_at": "2026-11-25T19:28:00+09:00",
+    "raw_snippet": "SK이노베이션은 지난 8월 분리막 생산 자회사인 SKIET의 흡수합병을 결정했다. 2019년 소재사업부를 물적분할한 지 7년 만이다. SKIET는 전기차 시장 성장세 둔화와 중국 업체의 저가 공세로 지난해 2460억원, 올해 상반기...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "분할합병",
+     "naver_link": "https://www.newstopkorea.com/ko-kr/articles/49310",
+     "query_provenance": [
+      "분할합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "SK이노베이션, SKIET 합병 위해 주식매수청구가 30% 인상…3500억원이 변...",
+    "url": "https://www.wolyo.co.kr/news/articleView.html?idxno=321053",
+    "source": "wolyo.co.kr",
+    "published_at": "2026-11-25T19:22:00+09:00",
+    "raw_snippet": "규모가 합병 성사 여부를 결정할 핵심 변수로 남은 셈이다. SK이노베이션이 SKIET를 다시 흡수하려는 배경에는 분리막 사업의 실적 악화가 있다. SKIET는 2019년 SK이노베이션 소재사업부가 물적분할해 설립됐으며 2021년...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "분할합병",
+     "naver_link": "https://www.wolyo.co.kr/news/articleView.html?idxno=321053",
+     "query_provenance": [
+      "분할합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "SKIET 주식매수청구가 1만9010원으로 상향…내년 2월 SK이노와 합병",
+    "url": "https://www.fnnews.com/news/202611251846415098",
+    "source": "fnnews.com",
+    "published_at": "2026-11-25T18:55:00+09:00",
+    "raw_snippet": "전기차 시장 성장 둔화와 중국 업체와의 경쟁 심화로 SKIET의 실적 부진이 이어지자 합병을 통해 금융비용과 중복 운영비용을 줄이겠다는 취지다. SKIET는 지난 2019년 SK이노베이션 소재사업부의 물적분할로...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "분할합병",
+     "naver_link": "https://n.news.naver.com/mnews/article/014/0005609876?sid=101",
+     "query_provenance": [
+      "분할합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "SK이노베이션, SKIET 합병 난항…매수청구가 30% 인상",
+    "url": "http://www.4th.kr/news/articleView.html?idxno=2122696",
+    "source": "4th.kr",
+    "published_at": "2026-11-25T17:56:00+09:00",
+    "raw_snippet": "역시 합병 지연 및 무산에 따른 재무적 부담을 고려하면 가격 할증에 따른 추가 비용을 감수하는 것이 주주 이익에 부합한다고 판단했다. SKIET는 2019년 SK이노베이션 소재사업부의 물적분할로 출범한 이차전지...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "분할합병",
+     "naver_link": "http://www.4th.kr/news/articleView.html?idxno=2122696",
+     "query_provenance": [
+      "분할합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "SK이노, SKIET 주식매수청구 가격 30% 높인다…증권신고서 정정",
+    "url": "https://biz.sbs.co.kr/article_hub/20000348881?division=NAVER",
+    "source": "biz.sbs.co.kr",
+    "published_at": "2026-11-25T17:50:00+09:00",
+    "raw_snippet": "SK이노베이션이 분할 7년 만인 지난 8월 다시 흡수합병하기로 결정했습니다. SKIET의 자체 자금 조달 여력이 제한적인 상황에서 합병으로 금융 비용과 중복 운영 비용을 줄이고 분리막 사업의 경쟁력을 높이겠다는...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "분할합병",
+     "naver_link": "https://n.news.naver.com/mnews/article/374/0000545895?sid=101",
+     "query_provenance": [
+      "분할합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "SKIET, 주식매수청구가 1만9010원 상향…주주 반발 대응",
+    "url": "https://www.g-enews.com/view.php?ud=202611251718141115153ddfb15a_1",
+    "source": "g-enews.com",
+    "published_at": "2026-11-25T17:22:00+09:00",
+    "raw_snippet": "물적분할한 뒤 2021년 상장했다. 그러나 전기차 시장 성장 둔화와 중국 업체와의 경쟁 심화로 지난해 2460억 원, 올해 상반기 1367억 원의 영업손실을 기록했다. 이에 SK이노베이션은 지난 8월 흡수합병을 결정했다....",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "분할합병",
+     "naver_link": "https://www.g-enews.com/view.php?ud=202611251718141115153ddfb15a_1",
+     "query_provenance": [
+      "분할합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "SKIET, 주식매수청구가 30% 인상…SK이노 합병 주주 달래기",
+    "url": "https://magazine.hankyung.com/business/article/202611250171b",
+    "source": "magazine.hankyung.com",
+    "published_at": "2026-11-25T17:18:00+09:00",
+    "raw_snippet": "SK이노베이션 특별위원회도 가격 인상에 따른 추가 비용보다 합병 지연이나 무산으로 발생할 재무적 부담이 크다고 판단했다. SKIET는 2019년 SK이노베이션 소재사업부가 물적분할해 설립한 회사다. 2021년...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "분할합병",
+     "naver_link": "https://n.news.naver.com/mnews/article/050/0000113750?sid=101",
+     "query_provenance": [
+      "분할합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "SK이노베이션, SKIET 주식매수청구 가격 30% 높여 합병 추진",
+    "url": "https://www.yna.co.kr/view/AKR20261125152100003?input=1195m",
+    "source": "yna.co.kr",
+    "published_at": "2026-11-25T16:58:00+09:00",
+    "raw_snippet": "SK이노베이션이 분할 7년 만인 지난 8월 다시 흡수합병하기로 결정했다. SKIET의 자체 자금 조달 여력이 제한적인 상황에서 합병으로 금융 비용과 중복 운영 비용을 줄이고 분리막 사업의 경쟁력을 높이겠다는...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "분할합병",
+     "naver_link": "https://n.news.naver.com/mnews/article/001/0016463421?sid=101",
+     "query_provenance": [
+      "분할합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "삐걱대는 SK이노·SKIET 흡수합병…매수가 30% 인상 '승부수'로 정면돌파",
+    "url": "http://www.nongaek.com/news/articleView.html?idxno=97624",
+    "source": "nongaek.com",
+    "published_at": "2026-11-25T15:50:00+09:00",
+    "raw_snippet": "특히 SKIET 소액주주들은 '물적분할 상장 후 저가 재합병' 논란을 제기하며 강하게 반발하고 있다. 지난 2021년 공모가 10만5천원에 상장했던 자회사를 전기차 캐즘(일시적 수요 정체) 등으로 주가가 급락한 시점...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "분할합병",
+     "naver_link": "http://www.nongaek.com/news/articleView.html?idxno=97624",
+     "query_provenance": [
+      "분할합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "[공시분석]거듭된 정정요구에 SK이노-SKIET 합병, 속도조절 들어간듯",
+    "url": "https://www.moneystorm.kr/news/articleView.html?idxno=8798",
+    "source": "moneystorm.kr",
+    "published_at": "2026-11-24T14:48:00+09:00",
+    "raw_snippet": "특히 2021년 상장 공모가 10만5000원에 물적분할 상장한 자회사를 주가가 급락한 시점(합병가액 1만4783원)에 다시 흡수하는 것은 소액주주 가치를 훼손하는 '고가 매각 후 헐값 되사기'라는 비판을 쏟고 있다....",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "분할합병",
+     "naver_link": "https://www.moneystorm.kr/news/articleView.html?idxno=8798",
+     "query_provenance": [
+      "분할합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "SK이노베이션·SKIET, 주식매수 예정가 30% 인상…3500억원 조건 유지",
+    "url": "http://sateconomy.co.kr/news/view/1065550829551710",
+    "source": "sateconomy.co.kr",
+    "published_at": "2026-11-26T03:24:00+09:00",
+    "raw_snippet": "주식매수청구 예정가격을 기존 1만4620원에서 1만9010원으로 인상하기로 결정했다. 주당 인상액은 4390원이다. SK이노베이션과 SKIET는 25일 관련 정정공시를 제출하고 특별위원회와 이사회의 검토 내용을 공개했다....",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "공개매수",
+     "naver_link": "http://sateconomy.co.kr/news/view/1065550829551710",
+     "query_provenance": [
+      "공개매수"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "SK아이이테크놀로지 - [기재정정]주요사항보고서(회사합병결정)",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000740",
+    "source": "OpenDART",
+    "published_at": "2026-11-25T23:59:59+09:00",
+    "raw_snippet": "[기재정정]주요사항보고서(회사합병결정)",
+    "origin": "dart",
+    "metadata": {
+     "corp_code": "01386916",
+     "receipt_no": "20261125000740",
+     "dart_report_family": "주요사항보고서회사합병결정",
+     "dart_is_correction": true,
+     "dart_correction_kind": "기재정정",
+     "stock_code": "361610",
+     "entity_refs": [
+      {
+       "entity_id": "dart:01386916",
+       "name": "SK아이이테크놀로지",
+       "kind": "company",
+       "role": "issuer",
+       "identifiers": {
+        "dart_corp_code": "01386916",
+        "stock_code": "361610"
+       }
+      }
+     ],
+     "transaction_type": "merger",
+     "transaction_parties": [
+      "SK아이이테크놀로지",
+      "SK이노베이션(주) (SK Innovation Co., Ltd.)"
+     ],
+     "transaction_party_roles": {
+      "merger_party": [
+       "SK이노베이션(주) (SK Innovation Co., Ltd.)"
+      ]
+     },
+     "transaction_material_fields": {
+      "merger_ratio": "SK이노베이션(주) : SK아이이테크놀로지(주) = 1 : 0.1174540합병 비율 기준주가는 합병 이사회 결의일 전일(2026년 08월 24일)을 기산일로 최근 1개월 가중산술평균종가, 최근 1주일 가중산술평균종가, 최근일의 종가를 산술평균하여 산정하였습니다",
+      "ownership_relationship": "최대주주",
+      "effective_date": "2027년 02월 01일",
+      "conditions": "본건 합병의 합병가액 및 합병비율이 자본시장법령 등 관련 법령에 명시된 객관적 산식에 따라 일의적으로 산정되어 임의적 판단의 개입 여지가 없으며, 외부 전문가인 법무법인 율촌 및 삼정회계법인의 가치평가 및 적정성 검토를 거쳐 공정성과 객관성을 확보함. 아울러 기준시가 합병비율이 삼정회계법인의 현금흐름할인모형 수익가치 적정 범위 내에 부합함을 확인하여 경제적 합리성을 검증함",
+      "target": "SK이노베이션(주) (SK Innovation Co., Ltd.)",
+      "parties": [
+       "SK아이이테크놀로지",
+       "SK이노베이션(주) (SK Innovation Co., Ltd.)"
+      ]
+     },
+     "companies": [
+      "SK아이이테크놀로지",
+      "SK이노베이션(주) (SK Innovation Co., Ltd.)"
+     ],
+     "dart_detail_status": "ok",
+     "dart_event_family_keys": [
+      "dart:deal:01386916:주요사항보고서회사합병결정:9a2c14a5ceab1708",
+      "dart:family:01386916:주요사항보고서회사합병결정"
+     ]
+    }
+   },
+   {
+    "title": "SK이노베이션 - [첨부정정]증권신고서(합병)",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000711",
+    "source": "OpenDART",
+    "published_at": "2026-11-25T23:59:59+09:00",
+    "raw_snippet": "[첨부정정]증권신고서(합병)",
+    "origin": "dart",
+    "metadata": {
+     "corp_code": "00631518",
+     "receipt_no": "20261125000711",
+     "dart_report_family": "증권신고서합병",
+     "dart_is_correction": true,
+     "dart_correction_kind": "첨부정정",
+     "stock_code": "096770",
+     "entity_refs": [
+      {
+       "entity_id": "dart:00631518",
+       "name": "SK이노베이션",
+       "kind": "company",
+       "role": "issuer",
+       "identifiers": {
+        "dart_corp_code": "00631518",
+        "stock_code": "096770"
+       }
+      }
+     ],
+     "dart_event_family_keys": [
+      "dart:family:00631518:증권신고서합병"
+     ]
+    }
+   },
+   {
+    "title": "SK이노베이션 - [첨부정정]증권신고서(합병)",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000702",
+    "source": "OpenDART",
+    "published_at": "2026-11-25T23:59:59+09:00",
+    "raw_snippet": "[첨부정정]증권신고서(합병)",
+    "origin": "dart",
+    "metadata": {
+     "corp_code": "00631518",
+     "receipt_no": "20261125000702",
+     "dart_report_family": "증권신고서합병",
+     "dart_is_correction": true,
+     "dart_correction_kind": "첨부정정",
+     "stock_code": "096770",
+     "entity_refs": [
+      {
+       "entity_id": "dart:00631518",
+       "name": "SK이노베이션",
+       "kind": "company",
+       "role": "issuer",
+       "identifiers": {
+        "dart_corp_code": "00631518",
+        "stock_code": "096770"
+       }
+      }
+     ],
+     "dart_event_family_keys": [
+      "dart:family:00631518:증권신고서합병"
+     ]
+    }
+   },
+   {
+    "title": "SK이노베이션 - [기재정정]증권신고서(합병)",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000677",
+    "source": "OpenDART",
+    "published_at": "2026-11-25T23:59:59+09:00",
+    "raw_snippet": "[기재정정]증권신고서(합병)",
+    "origin": "dart",
+    "metadata": {
+     "corp_code": "00631518",
+     "receipt_no": "20261125000677",
+     "dart_report_family": "증권신고서합병",
+     "dart_is_correction": true,
+     "dart_correction_kind": "기재정정",
+     "stock_code": "096770",
+     "entity_refs": [
+      {
+       "entity_id": "dart:00631518",
+       "name": "SK이노베이션",
+       "kind": "company",
+       "role": "issuer",
+       "identifiers": {
+        "dart_corp_code": "00631518",
+        "stock_code": "096770"
+       }
+      }
+     ],
+     "dart_event_family_keys": [
+      "dart:family:00631518:증권신고서합병"
+     ]
+    }
+   },
+   {
+    "title": "SK이노베이션 - [기재정정]주요사항보고서(회사합병결정)",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000599",
+    "source": "OpenDART",
+    "published_at": "2026-11-25T23:59:59+09:00",
+    "raw_snippet": "[기재정정]주요사항보고서(회사합병결정)",
+    "origin": "dart",
+    "metadata": {
+     "corp_code": "00631518",
+     "receipt_no": "20261125000599",
+     "dart_report_family": "주요사항보고서회사합병결정",
+     "dart_is_correction": true,
+     "dart_correction_kind": "기재정정",
+     "stock_code": "096770",
+     "entity_refs": [
+      {
+       "entity_id": "dart:00631518",
+       "name": "SK이노베이션",
+       "kind": "company",
+       "role": "issuer",
+       "identifiers": {
+        "dart_corp_code": "00631518",
+        "stock_code": "096770"
+       }
+      }
+     ],
+     "transaction_type": "merger",
+     "transaction_parties": [
+      "SK이노베이션",
+      "SK아이이테크놀로지(주)(SK ie technology Co., Ltd.)"
+     ],
+     "transaction_party_roles": {
+      "merger_party": [
+       "SK아이이테크놀로지(주)(SK ie technology Co., Ltd.)"
+      ]
+     },
+     "transaction_material_fields": {
+      "merger_ratio": "SK이노베이션(주) : SK아이이테크놀로지(주) = 1 : 0.1174540합병 비율 기준주가는 합병 이사회 결의일 전일(2026년 08월 24일)을 기산일로 최근 1개월 가중산술평균종가, 최근 1주일 가중산술평균종가, 최근일의 종가를 산술평균하여 산정하였습니다",
+      "ownership_relationship": "자회사",
+      "effective_date": "2027년 02월 01일",
+      "target": "SK아이이테크놀로지(주)(SK ie technology Co., Ltd.)",
+      "parties": [
+       "SK이노베이션",
+       "SK아이이테크놀로지(주)(SK ie technology Co., Ltd.)"
+      ]
+     },
+     "companies": [
+      "SK이노베이션",
+      "SK아이이테크놀로지(주)(SK ie technology Co., Ltd.)"
+     ],
+     "dart_detail_status": "ok",
+     "dart_event_family_keys": [
+      "dart:deal:00631518:주요사항보고서회사합병결정:1d5e32302811efdf",
+      "dart:family:00631518:주요사항보고서회사합병결정"
+     ]
+    }
+   },
+   {
+    "title": "SKIET, 주식 매수가 높여 합병 돌파구…소액주주 설득은 숙제",
+    "url": "https://zdnet.co.kr/view/?no=20261125171558",
+    "source": "zdnet.co.kr",
+    "published_at": "2026-11-25T18:41:00+09:00",
+    "raw_snippet": "회사는 매수가격에 대한 주주 우려가 충분히 해소되지 않으면 합병이 지연되거나 무산되고, 법원을 통한 매수가격 결정 절차와 관련 비용이 발생할 가능성을 고려했다고 밝혔다. 추가 현금 지출이 발생하더라도...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "합병 결정",
+     "naver_link": "https://n.news.naver.com/mnews/article/092/0002446959?sid=105",
+     "query_provenance": [
+      "합병 결정"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "SK이노베이션 SKIET 흡수합병 위해 주식매수청구 가격 30% 높여 : 기존 주...",
+    "url": "https://www.huffingtonpost.kr/article/262408",
+    "source": "huffingtonpost.kr",
+    "published_at": "2026-11-25T18:06:00+09:00",
+    "raw_snippet": "주식매수청구권은 합병 등 회사의 주요 경영 결정에 반대하는 주주가 자신이 보유한 주식을 회사에 사달라고 요구할 수 있는 권리다. SK이노베이션은 가격 조정에 따른 추가 비용을 감수하더라도 합병을...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "합병 결정",
+     "naver_link": "https://www.huffingtonpost.kr/article/262408",
+     "query_provenance": [
+      "합병 결정"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "SKIET, 주식매수청구 예정가격 30% 인상…SK이노 합병 내년 2월 추진",
+    "url": "https://www.ziksir.com/news/articleView.html?idxno=154716",
+    "source": "ziksir.com",
+    "published_at": "2026-11-25T17:46:00+09:00",
+    "raw_snippet": "SK이노베이션은 지난 8월 SKIET 흡수합병을 결정했다. 전기차 시장 성장 둔화와 중국 업체와의 경쟁으로 SKIET의 적자가 이어지자 금융비용과 중복 운영비를 줄이고 분리막 사업의 경쟁력을 높이기 위해서다. SKIET는...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "합병 결정",
+     "naver_link": "https://www.ziksir.com/news/articleView.html?idxno=154716",
+     "query_provenance": [
+      "합병 결정"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "'SK이노 합병' SKIET, 매수청구가 30% 올려…1만9010원",
+    "url": "http://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202611250179&t=NN",
+    "source": "wowtv.co.kr",
+    "published_at": "2026-11-25T17:41:00+09:00",
+    "raw_snippet": "주식매수청구권은 합병 등 회사의 주요 경영 결정에 반대하는 주주가 자신이 보유한 주식을 회사에 사달라고 요구할 수 있는 권리를 말한다. SKIET 특별위원회는 회사의 재무 부담과 주주 간 형평성 등을 검토한...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "합병 결정",
+     "naver_link": "https://n.news.naver.com/mnews/article/215/0001273965?sid=101",
+     "query_provenance": [
+      "합병 결정"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "SKIET 주식매수청구권 가격 30% 인상…SK이노와 합병 내년 2월로",
+    "url": "https://www.etoday.co.kr/news/view/2652991",
+    "source": "etoday.co.kr",
+    "published_at": "2026-11-25T18:00:00+09:00",
+    "raw_snippet": "SK이노베이션 특별위원회도 주식매수청구권 가격 할증에 따른 추가 부담과 합병의 경영상 필요성, 예상 편익 등을 종합적으로 검토했다. 할증을 반영하더라도 합병을 진행하는 것이 SK이노베이션 주주의 이익...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "합병 검토",
+     "naver_link": "https://www.etoday.co.kr/news/view/2652991",
+     "query_provenance": [
+      "합병 검토"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "SK이노베이션, SKIET 매수가 30% 할증 수용…주당 1만 9010원",
+    "url": "https://www.news1.kr/industry/general-industry/6366055",
+    "source": "news1.kr",
+    "published_at": "2026-11-25T17:33:00+09:00",
+    "raw_snippet": "독립이사 6인·외부평가기관 검토…기존 합병비율 유지 앞서 SK이노베이션은 지난 5월 독립이사 6인으로 구성된 특별위원회를 설치했다. 약 3개월간 총 6차례에 걸쳐 합병의 경영상 필요성과 거래조건의 공정성...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "합병 검토",
+     "naver_link": "https://n.news.naver.com/mnews/article/421/0009310167?sid=101",
+     "query_provenance": [
+      "합병 검토"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "SK이노, SKIET 합병 위해 주식매수청구가 30% 상향",
+    "url": "https://www.ajunews.com/view/20261125172616204",
+    "source": "ajunews.com",
+    "published_at": "2026-11-25T17:30:00+09:00",
+    "raw_snippet": "SK이노베이션 관계자는 \"이번 가격 조정은 주주 의견과 특별위원회 및 외부 전문가의 검토 결과를 바탕으로 양사 주주의 이익을 종합적으로 고려한 결과\"라며 \"예정된 합병 일정을 차질 없이 추진해 나갈 계획...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "합병 검토",
+     "naver_link": "https://www.ajunews.com/view/20261125172616204",
+     "query_provenance": [
+      "합병 검토"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   }
+  ],
+  "greenfood": [
+   {
+    "title": "현대그린푸드, 의료용품 유통사 '메디굿파트너스' 왜 인수했나",
+    "url": "https://www.asiatoday.co.kr/kn/view.php?key=20261125010010071",
+    "source": "asiatoday.co.kr",
+    "published_at": "2026-11-25T18:18:00+09:00",
+    "raw_snippet": "아산사회복지재단의 의료용품 구매대행 자회사인 메디굿파트너스를 품으면서다. 지난해 설립된 신생... 2500억원에 매각됐다. 지난 7월에는 서울성모병원 등 가톨릭중앙의료원 산하 병원에 의료용품을 공급해 온...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "회사 매각",
+     "naver_link": "https://www.asiatoday.co.kr/kn/view.php?key=20261125010010071",
+     "query_provenance": [
+      "회사 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "현대그린푸드, '병원 간납사' 메디굿파트너스 인수 본계약",
+    "url": "https://www.hankyung.com/article/202611250185r",
+    "source": "hankyung.com",
+    "published_at": "2026-11-25T17:51:00+09:00",
+    "raw_snippet": "소모성자재(MRO) 전문업체 서브원에 1000억원대에 매각됐다. 연세대 세브란스병원의 간납사인 에비슨케어는 대웅제약 오너 윤재승 최고비전책임자(CVO)의 개인 회사인 이지메디컴에 지난 5월 2500억원에 매각됐다.",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "회사 매각",
+     "naver_link": "https://n.news.naver.com/mnews/article/015/0005358182?sid=101",
+     "query_provenance": [
+      "회사 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "[더벨][현대그린푸드 성장전략 점검] 캐터링 불모지에서 외식·케어푸드...",
+    "url": "https://www.thebell.co.kr/free/content/ArticleView.asp?key=202611200649258380105475",
+    "source": "thebell.co.kr",
+    "published_at": "2026-11-24T08:02:00+09:00",
+    "raw_snippet": "현대그린푸드가 인적분할 이후 3년 동안 수익성을 꾸준히 높이고 있다. 지난해 처음으로 연간 영업이익... 현대H&S가 그해 7월 현대푸드시스템을 흡수합병하며 현대그린푸드로 출범했고, 이듬해 7월에는 현대F&G도...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "분할합병",
+     "naver_link": "https://www.thebell.co.kr/free/content/ArticleView.asp?key=202611200649258380105475",
+     "query_provenance": [
+      "분할합병"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "현대그린푸드 - 주요사항보고서(타법인주식및출자증권양수결정)",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000694",
+    "source": "OpenDART",
+    "published_at": "2026-11-25T23:59:59+09:00",
+    "raw_snippet": "주요사항보고서(타법인주식및출자증권양수결정)",
+    "origin": "dart",
+    "metadata": {
+     "corp_code": "01721809",
+     "receipt_no": "20261125000694",
+     "dart_report_family": "주요사항보고서타법인주식및출자증권양수결정",
+     "dart_is_correction": false,
+     "stock_code": "453340",
+     "entity_refs": [
+      {
+       "entity_id": "dart:01721809",
+       "name": "현대그린푸드",
+       "kind": "company",
+       "role": "issuer",
+       "identifiers": {
+        "dart_corp_code": "01721809",
+        "stock_code": "453340"
+       }
+      }
+     ],
+     "transaction_type": "acquisition",
+     "transaction_parties": [
+      "현대그린푸드",
+      "메디굿파트너스",
+      "재단법인 아산사회복지재단"
+     ],
+     "transaction_value": "150,004,260,000",
+     "transaction_party_roles": {
+      "target": [
+       "메디굿파트너스"
+      ],
+      "buyer": [
+       "현대그린푸드"
+      ],
+      "seller": [
+       "재단법인 아산사회복지재단"
+      ]
+     },
+     "transaction_material_fields": {
+      "share_count": "535,500",
+      "transaction_amount": "150,004,260,000",
+      "holding_ratio": "51.00",
+      "closing_date": "2027년 03월 31일",
+      "target": "메디굿파트너스",
+      "parties": [
+       "현대그린푸드",
+       "메디굿파트너스",
+       "재단법인 아산사회복지재단"
+      ]
+     },
+     "companies": [
+      "현대그린푸드",
+      "메디굿파트너스",
+      "재단법인 아산사회복지재단"
+     ],
+     "dart_detail_status": "ok",
+     "dart_event_family_keys": [
+      "dart:receipt:01721809:20261125000694",
+      "dart:deal:01721809:주요사항보고서타법인주식및출자증권양수결정:87bacf956cc23a2f",
+      "dart:family:01721809:주요사항보고서타법인주식및출자증권양수결정"
+     ]
+    }
+   },
+   {
+    "title": "현대지에프홀딩스, 메디굿파트너스 인수대금 1500억원",
+    "url": "https://www.vegannews.co.kr/news/article.html?no=411135",
+    "source": "vegannews.co.kr",
+    "published_at": "2026-11-25T19:08:00+09:00",
+    "raw_snippet": "따라서 이번 공시는 인수 결정이며, 지분 취득이 완료된 것은 아니다. 인수대금은 현금으로 지급한다. 계약 체결일에 대금의 10%를 계약금으로 내고 나머지 90%는 거래 종결일에 지급하는 조건이며, 자금은...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "인수 완료",
+     "naver_link": "https://www.vegannews.co.kr/news/article.html?no=411135",
+     "query_provenance": [
+      "인수 완료"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "현대그린푸드, 아산병원 의료용품 공급사 1500억원에 인수",
+    "url": "https://dealsite.co.kr/articles/173525",
+    "source": "dealsite.co.kr",
+    "published_at": "2026-11-25T18:18:00+09:00",
+    "raw_snippet": "현대그린푸드는 거래 종결 직후 상환전환우선주 전량을 보통주로 전환할 예정이다. 인수대금은... 외부평가기관인 삼도회계법인은 인수 대상 지분의 가치를 1357억~1689억원으로 산정했다. 현대그린푸드 관계자는...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "지분 전량 인수",
+     "naver_link": "https://dealsite.co.kr/articles/173525",
+     "query_provenance": [
+      "지분 전량 인수"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "현대그린푸드, 1500억원에 의료용품 유통사 인수",
+    "url": "https://www.edaily.co.kr/News/Read?newsId=03965526645649328&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+    "source": "edaily.co.kr",
+    "published_at": "2026-11-25T18:12:00+09:00",
+    "raw_snippet": "현대그린푸드는 거래 종결 즉시 상환전환우선주 전량을 보통주로 전환할 예정이다. 인수대금은 자체... 현대그린푸드는 이번 지분 인수 목적에 대해 ‘사업 포트폴리오 다각화 및 미래 성장동력 확보’라고...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "지분 전량 인수",
+     "naver_link": "https://n.news.naver.com/mnews/article/018/0006415544?sid=101",
+     "query_provenance": [
+      "지분 전량 인수"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "현대그린푸드, 메디굿파트너스 지분 51% 인수 추진…1500억 규모",
+    "url": "https://www.bloter.net/news/articleView.html?idxno=679715",
+    "source": "bloter.net",
+    "published_at": "2026-11-25T18:08:00+09:00",
+    "raw_snippet": "현대그린푸드가 아산사회복지재단으로부터 의료기기·진료재료 유통사 메디굿파트너스 지분 51% 인수... 현대그린푸드는 거래가 종결되면 상환전환우선주 전량을 보통주로 전환할 예정이다. 양수 예정일은...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "지분 전량 인수",
+     "naver_link": "https://n.news.naver.com/mnews/article/293/0000093830?sid=101",
+     "query_provenance": [
+      "지분 전량 인수"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   },
+   {
+    "title": "현대그린푸드, 의료용품 유통업 진출...메디굿파트너스 1500억에 인수",
+    "url": "http://www.popcornnews.net/news/articleView.html?idxno=141551",
+    "source": "popcornnews.net",
+    "published_at": "2026-11-25T17:24:00+09:00",
+    "raw_snippet": "현대그린푸드가 의료용품 도소매업체 메디굿파트너스 지분 51%를 약 1500억 원에 인수한다. 기존 식품·급식... 회사는 거래 종결 즉시 인수한 RCPS 전량을 보통주로 전환할 계획이다. 양수 예정일은 2027년 3월 31일이다....",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "지분 전량 인수",
+     "naver_link": "http://www.popcornnews.net/news/articleView.html?idxno=141551",
+     "query_provenance": [
+      "지분 전량 인수"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   }
+  ],
+  "kfp": [
+   {
+    "title": "프리미어, 몸값 6600억 한국펀드파트너스 인수… PTA는 1000억 재출자",
+    "url": "https://biz.chosun.com/stock/stock_general/2026/11/25/ITMFQCMSPZEM3ETZG2H6A2BQUY/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+    "source": "biz.chosun.com",
+    "published_at": "2026-11-25T17:51:00+09:00",
+    "raw_snippet": "사모펀드(PEF) 운용사 프리미어파트너스가 펀드 사무관리회사 한국펀드파트너스 인수 본계약을... 매각 주관은 UBS가 맡았다. 거래 대상은 PTA PE 보유 지분 65.1%와 2대 주주 미래에셋컨설팅 지분 일부다....",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "회사 매각",
+     "naver_link": "https://n.news.naver.com/mnews/article/366/0001207326?sid=101",
+     "query_provenance": [
+      "회사 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "프리미어, 6800억 몸값 한국펀드파트너스 품는다…PTA '1000억 재베팅' [...",
+    "url": "https://www.fnnews.com/news/202611251648002248",
+    "source": "fnnews.com",
+    "published_at": "2026-11-25T16:57:00+09:00",
+    "raw_snippet": "매각 주관사는 UBS다. 25일 투자은행(IB) 업계에 따르면 프리미어파트너스와 PTA PE는 이날 한국펀드파트너스 거래를 위한 주식매매계약(SPA)을 체결했다. 지분 가치는 100% 기준 6800억원대로 책정됐다. 거래대금은...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "매각 주관사",
+     "naver_link": "https://n.news.naver.com/mnews/article/014/0005609732?sid=101",
+     "query_provenance": [
+      "매각 주관사"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "[단독] 프리미어, 한국펀드파트너스 인수 본계약…PTA 지분 20% 재출자",
+    "url": "https://www.hankyung.com/article/202611258529r",
+    "source": "hankyung.com",
+    "published_at": "2026-11-25T13:38:00+09:00",
+    "raw_snippet": "매각 주관사는 UBS다. 지분 가치는 100% 기준 6000억원대로 책정됐다. 거래대금은 6000억원대 중반이지만 지난달 중간배당 감안 시 6800억원 수준으로 알려졌다. 거래 대상은 PTA PE가 보유한 지분 65.1%를 포함한 경영권...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "매각 주관사",
+     "naver_link": "https://n.news.naver.com/mnews/article/015/0005357975?sid=101",
+     "query_provenance": [
+      "매각 주관사"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "'SPA 체결' 프리미어파트너스, 한국펀드파트너스 품는다",
+    "url": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611251118386000103094",
+    "source": "thebell.co.kr",
+    "published_at": "2026-11-25T13:06:50+09:00",
+    "raw_snippet": "사모펀드(PEF) 운용사 프리미어파트너스가 한국펀드파트너스 인수 본계약을 체결했다. 지난 7월 인수 우선협상대상자로 선정된 지 약 4개월 만이다. 25일 투자은행(IB) 업계에 따르면 프리미어...",
+    "origin": "direct_source",
+    "metadata": {
+     "direct_source": "thebell_mna",
+     "original_published_at": "2026-11-25T13:06:50+09:00",
+     "publication_clock_source": "thebell_mna_listing",
+     "direct_source_page": 1,
+     "direct_source_page_url": "https://www.thebell.co.kr/front/newslist.asp?page=1&Code=0103&sdate=2026-11-26&np=",
+     "collection_passes": [
+      "direct_initial"
+     ]
+    }
+   }
+  ],
+  "austral": [
+   {
+    "title": "[종목 브리핑] 오스트럴리소시스, 해머메탈스 인수 완료…칼만 광상 편...",
+    "url": "https://www.vegannews.co.kr/news/article.html?no=411380",
+    "source": "vegannews.co.kr",
+    "published_at": "2026-11-26T03:22:00+09:00",
+    "raw_snippet": "해머메탈스 주주에 주당 1.2903주 교부…신주 26일 거래 예정 Austral Resources Australia Ltd(ASX: AR1)는 해머메탈스(Hammer Metals Ltd) 지분 100% 인수를 25일 완료하고 퀸즐랜드주 칼만(Kalman) 구리 광상을...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "지분 인수",
+     "naver_link": "https://www.vegannews.co.kr/news/article.html?no=411380",
+     "query_provenance": [
+      "지분 인수"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   }
+  ],
+  "sanction": [
+   {
+    "title": "호재 기사로 주가 띄우기 의혹…증선위, 기자 고발·50억원 과징금",
+    "url": "http://www.joseilbo.com/news/news_read.php?uid=580448&class=53&grp=",
+    "source": "joseilbo.com",
+    "published_at": "2026-11-25T22:11:00+09:00",
+    "raw_snippet": "코스닥 상장사 B사의 임직원 3명은 최대주주의 주식 양수도 계약과 관련한 미공개정보를 직무상 취득한 뒤 주식 거래에 이용하거나 지인에게 전달해 약 1억8000만원의 부당이득을 취득한 혐의를 받는다. 이 가운데 한...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "주식양수도",
+     "naver_link": "https://n.news.naver.com/mnews/article/123/0002394834?sid=101",
+     "query_provenance": [
+      "주식양수도"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "증선위, 선매수 주식 호재 기사 관여 기자 고발…과징금 50억원",
+    "url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=887368",
+    "source": "hansbiz.co.kr",
+    "published_at": "2026-11-25T20:18:00+09:00",
+    "raw_snippet": "두 번째 사건에서는 코스닥 상장사 B사의 최대주주 변경을 수반하는 주식 양수도 계약 관련 미공개정보가 내부자와 인수회사 관계자 등을 통해 유출되고 거래에 이용된 것으로 드러났다. B사 임직원 E·F·G는 직무상...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "주식양수도",
+     "naver_link": "http://www.hansbiz.co.kr/news/articleView.html?idxno=887368",
+     "query_provenance": [
+      "주식양수도"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "선행매매 후 기사 보도…금융위, 언론사 기자 등에 50억 과징금",
+    "url": "https://view.asiae.co.kr/article/2026112519541626451",
+    "source": "view.asiae.co.kr",
+    "published_at": "2026-11-25T19:54:00+09:00",
+    "raw_snippet": "같은 날 증선위는 최대주주 변경을 수반하는 주식 양수도 계약 관련 미공개중요정보를 주식 거래에 이용하거나 타인에게 전달한 코스닥 상장사와 인수회사 임직원 등에 대해서도 중수청 통보를 의결했다. 해당 상장사와...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "주식양수도",
+     "naver_link": "https://n.news.naver.com/mnews/article/277/0005847865?sid=101",
+     "query_provenance": [
+      "주식양수도"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "증선위, 주식 선매수 후 호재성 기사 보도한 기자 고발…과징금 50억원...",
+    "url": "https://www.newspim.com/news/view/20261125001297",
+    "source": "newspim.com",
+    "published_at": "2026-11-25T19:47:00+09:00",
+    "raw_snippet": "증선위는 이날 최대주주 변경을 수반하는 주식양수도계약 관련 미공개중요정보를 주식매매에 이용한 코스닥 상장사와 인수회사 임직원 등에 대해서도 중수청 통보를 의결했다. 해당 상장사 임직원들은 직무상 취득한...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "주식양수도",
+     "naver_link": "https://www.newspim.com/news/view/20261125001297",
+     "query_provenance": [
+      "주식양수도"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "증선위, 미공개중요정보 이용 코스닥 상장사 임직원 등 중수청 통보",
+    "url": "https://www.g-enews.com/view.php?ud=202611251902041746056c162803_1",
+    "source": "g-enews.com",
+    "published_at": "2026-11-25T19:04:00+09:00",
+    "raw_snippet": "코스닥 상장사 A사 임직원 3명은 직무상 알게 된 최대주주의 주식양수도계약 관련 미공개중요정보를 주식 매매에 이용하거나 지인에게 전달해 약 1억8000만원 상당의 부당이득을 얻은 혐의를 받는다. 이 가운데 1명은...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "주식양수도",
+     "naver_link": "https://www.g-enews.com/view.php?ud=202611251902041746056c162803_1",
+     "query_provenance": [
+      "주식양수도"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "주식 미리 사고 호재성 기사 관여…증선위, 기자 고발·관련자 과징금 ...",
+    "url": "https://www.newsian.co.kr/news/articleView.html?idxno=102022",
+    "source": "newsian.co.kr",
+    "published_at": "2026-11-25T18:58:00+09:00",
+    "raw_snippet": "코스닥 상장사 B사의 임직원 3명은 업무 중 알게 된 최대주주의 주식 양수도 계약 정보를 주식 매매에 이용하거나 지인에게 전달해 약 1억8000만원의 부당이득을 얻은 혐의를 받는다. 이 가운데 1명은 임원으로 선임된 뒤...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "주식양수도",
+     "naver_link": "https://www.newsian.co.kr/news/articleView.html?idxno=102022",
+     "query_provenance": [
+      "주식양수도"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "선행매매 후 호재성 기사 쓴 기자들 철퇴... 과징금 50억, 1명은 고발",
+    "url": "https://www.hankookilbo.com/news/article/A2026112518030004332?did=NA",
+    "source": "hankookilbo.com",
+    "published_at": "2026-11-25T18:47:00+09:00",
+    "raw_snippet": "이와 함께 증선위는 최대주주 변경을 수반하는 주식 양수도 계약 관련 미공개정보를 매매에 이용한 코스닥 상장사 임직원 등도 자본시장법상 미공개 중요정보 이용 혐의로 중수청 통보 조치를 의결했다. 이 회사 임직원...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "주식양수도",
+     "naver_link": "https://n.news.naver.com/mnews/article/469/0000967790?sid=101",
+     "query_provenance": [
+      "주식양수도"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "증선위, '선행 매매' 언론사 기자 중수청 고발…50억 과징금 부과",
+    "url": "https://news.mtn.co.kr/article/2026112518401473758",
+    "source": "news.mtn.co.kr",
+    "published_at": "2026-11-25T18:42:00+09:00",
+    "raw_snippet": "이를 전달받은 지인·가족은 동 정보를 주식매매에 이용하여 자본시장법상 금지된 시장질서교란행위를 범한 것으로 확인됐다.상장회사 B사의 임직원 E,F,G는 직무와 관련하여 취득한 B사 최대주주의 주식양수도계약 관련...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "주식양수도",
+     "naver_link": "https://news.mtn.co.kr/article/2026112518401473758",
+     "query_provenance": [
+      "주식양수도"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "주식 먼저 사고 '호재성 기사'…증선위, 언론사 기자 고발",
+    "url": "https://www.news1.kr/finance/general-stock/6366169",
+    "source": "news1.kr",
+    "published_at": "2026-11-25T18:32:00+09:00",
+    "raw_snippet": "증선위는 이와 별개로 최대 주주 변경을 수반하는 주식 양수도 계약 관련 미공개 중요정보를 주식매매에 이용하거나 타인에게 전달한 코스닥 상장사와 인수회사 임직원 등을 중수청에 통보하기로 했다. 해당 상장사...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "주식양수도",
+     "naver_link": "https://n.news.naver.com/mnews/article/421/0009310299?sid=101",
+     "query_provenance": [
+      "주식양수도"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "'호재성 기사' 이용 주식 선행매매…언론사 기자 등에 과징금 50억",
+    "url": "https://www.edaily.co.kr/News/Read?newsId=04001606645649328&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+    "source": "edaily.co.kr",
+    "published_at": "2026-11-25T18:32:00+09:00",
+    "raw_snippet": "해당 상장사 B사의 임직원 E·F·G는 직무상 알게 된 B사 최대주주의 주식양수도계약 관련 미공개 중요정보를 이용해 주식을 매매하거나 지인에게 전달해 약 1억 8000만원 상당의 부당이득을 챙긴 것으로 드러났다. 특히 E는...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "주식양수도",
+     "naver_link": "https://n.news.naver.com/mnews/article/018/0006415553?sid=101",
+     "query_provenance": [
+      "주식양수도"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "‘호재성 기사’ 이용 주식 선행매매…언론사 기자 등 과징금 50억 부과",
+    "url": "https://www.sedaily.com/article/20119016?ref=naver",
+    "source": "sedaily.com",
+    "published_at": "2026-11-25T18:31:00+09:00",
+    "raw_snippet": "아울러 증선위는 이날 최대주주 변경을 수반하는 주식 양수도 계약 관련 미공개중요정보를 주식 거래에 이용하거나 타인에게 전달한 코스닥 상장사와 인수회사 임직원 등에 대해서도 중수청 통보를 의결했다. 해당...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "주식양수도",
+     "naver_link": "https://n.news.naver.com/mnews/article/011/0004686185?sid=101",
+     "query_provenance": [
+      "주식양수도"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "주식 미리 사놓고 호재성 기사 보도…증선위, 언론사 기자 고발",
+    "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4446532",
+    "source": "news.einfomax.co.kr",
+    "published_at": "2026-11-25T18:24:00+09:00",
+    "raw_snippet": "상장사 B사의 임직원 3명은 최대주주의 주식 양수도 계약에 관한 미공개정보를 직접 매매에 활용하거나 지인에게 전달해 약 1억8천만원의 부당이득을 취득한 혐의를 받는다. B사 주식을 인수하는 C사 직원도 관련 정보를...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "주식양수도",
+     "naver_link": "https://news.einfomax.co.kr/news/articleView.html?idxno=4446532",
+     "query_provenance": [
+      "주식양수도"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "주식 미리 사고 호재성 기사 보도…증선위, 언론사 기자 고발·과징금 5...",
+    "url": "https://www.newsis.com/view/NISX20261125_0003883433",
+    "source": "newsis.com",
+    "published_at": "2026-11-25T18:13:00+09:00",
+    "raw_snippet": "코스닥 상장사 B사의 임직원 3명은 직무상 알게 된 최대주주의 주식 양수도 계약 관련 미공개중요정보를 주식매매에 이용하거나 지인에게 전달해 약 1억8000만원의 부당이득을 취득한 혐의를 받는다. 이 가운데 1명은 B사...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "주식양수도",
+     "naver_link": "https://n.news.naver.com/mnews/article/003/0014345398?sid=101",
+     "query_provenance": [
+      "주식양수도"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "증선위, 부정거래 혐의 기자 고발…과징금 50억원",
+    "url": "https://www.sidae.com/article/2026112517581594067",
+    "source": "sidae.com",
+    "published_at": "2026-11-25T18:07:00+09:00",
+    "raw_snippet": "상장사 B사의 임직원 3명은 직무상 취득한 최대주주의 주식 양수도 계약 관련 미공개중요정보를 주식 매매에 이용하거나 지인에게 전달해 약 1억8000만원의 부당이득을 취득한 혐의를 받는다. 이 중 한 명은 임원으로...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "주식양수도",
+     "naver_link": "https://n.news.naver.com/mnews/article/417/0001165654?sid=101",
+     "query_provenance": [
+      "주식양수도"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "주식 미리 사고 호재성 기사 출고…증선위, 언론사 기자 고발",
+    "url": "http://www.newstomato.com/ReadNews.aspx?no=1321892&inflow=N",
+    "source": "newstomato.com",
+    "published_at": "2026-11-25T18:06:00+09:00",
+    "raw_snippet": "증선위는 이와 별개로 최대주주 변경을 수반하는 주식 양수도 계약 관련 미공개중요정보를 매매에 이용하거나 타인에게 전달한 코스닥 상장사와 인수회사 임직원 등을 중수청에 통보하기로 했습니다. 해당 상장사...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "주식양수도",
+     "naver_link": "http://www.newstomato.com/ReadNews.aspx?no=1321892&inflow=N",
+     "query_provenance": [
+      "주식양수도"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "주식 사놓고 호재 기사 냈다…금융당국에 덜미 잡힌 '기자 선행매매'",
+    "url": "http://www.newsprime.co.kr/news/article.html?no=756542",
+    "source": "newsprime.co.kr",
+    "published_at": "2026-11-25T18:04:00+09:00",
+    "raw_snippet": "코스닥 상장사 B사의 임직원 3명은 직무상 취득한 최대주주의 주식 양수도 계약 관련 미공개중요정보를 주식매매에 이용하거나 지인에게 전달해 약 1억8000만원의 부당이득을 취득한 혐의를 받는다. 이 가운데 1명은 B사의...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "주식양수도",
+     "naver_link": "http://www.newsprime.co.kr/news/article.html?no=756542",
+     "query_provenance": [
+      "주식양수도"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "주식 사들인 뒤 호재성 기사 출고…증선위, 언론사 기자 고발·과징금 5...",
+    "url": "https://www.ajunews.com/view/20261125175944327",
+    "source": "ajunews.com",
+    "published_at": "2026-11-25T18:02:00+09:00",
+    "raw_snippet": "해당 상장사 임직원들은 최대주주의 주식양수도 계약 관련 미공개정보를 직접 매매에 이용하거나 지인에게 전달해 약 1억8000만원의 부당이득을 취득한 혐의를 받는다. 인수회사와 계열사 직원, 가족 등도 해당 정보를...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "주식양수도",
+     "naver_link": "https://www.ajunews.com/view/20261125175944327",
+     "query_provenance": [
+      "주식양수도"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   }
+  ],
+  "hanwha_thai": [
+   {
+    "title": "태국 차세대 호위함 사업 재개, 한화오션의 재도전은 가능할까",
+    "url": "https://www.gokorea.kr/news/articleView.html?idxno=887335",
+    "source": "gokorea.kr",
+    "published_at": "2026-11-26T07:20:00+09:00",
+    "raw_snippet": "한화오션은 최근 태국의 차세대 호위함 도입 사업에서 우선협상대상자 지위를 잃었다고 발표했다. 태국 해군이 이 사업의 조달 공고를 취소하면서 상황이 바뀐 것이다. 한화오션은 지난달 스페인, 싱가포르, 튀르키예 등...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "우선협상대상자",
+     "naver_link": "https://www.gokorea.kr/news/articleView.html?idxno=887335",
+     "query_provenance": [
+      "우선협상대상자"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "최대 4조 기대했는데…한화오션, 태국 호위함 사업 '원점'",
+    "url": "https://biz.sbs.co.kr/article_hub/20000348926?division=NAVER",
+    "source": "biz.sbs.co.kr",
+    "published_at": "2026-11-26T06:00:00+09:00",
+    "raw_snippet": "한화오션이 태국 차세대 호위함 도입 사업의 우선협상대상자 지위를 잃었습니다. 한화오션은 어제(25일) \"태국 해군이 발주한 태국 호위함 사업과 관련해 우선협상대상자로 선정됐으나 태국 해군의 사업 조달 취소 공고에...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "우선협상대상자",
+     "naver_link": "https://n.news.naver.com/mnews/article/374/0000545941?sid=101",
+     "query_provenance": [
+      "우선협상대상자"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "태국 해군 실수에 한화오션 날벼락…6800억 호위함 수주 물거품",
+    "url": "https://magazine.hankyung.com/business/article/202611250685b",
+    "source": "magazine.hankyung.com",
+    "published_at": "2026-11-25T23:37:00+09:00",
+    "raw_snippet": "한화오션이 태국 왕립해군의 차세대 호위함 도입 사업 우선협상대상자 지위를 상실했다. 태국 해군이 입찰제안요청서(TOR)를 작성하면서 자국 공공조달 규정을 제대로 반영하지 못해 기존 조달 절차를 취소했기 때문이다....",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "우선협상대상자",
+     "naver_link": "https://n.news.naver.com/mnews/article/050/0000113757?sid=101",
+     "query_provenance": [
+      "우선협상대상자"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "한화오션, 태국 차세대 호위함 사업 우협 지위 상실…태국 해군 조달 취...",
+    "url": "http://www.srtimes.kr/news/articleView.html?idxno=218652",
+    "source": "srtimes.kr",
+    "published_at": "2026-11-25T23:10:00+09:00",
+    "raw_snippet": "한화오션이 지난 9월 따냈던 태국 왕립 해군의 차세대 호위함 도입 사업 우선협상대상자 지위를 태국 측의 입찰 취소 결정에 따라 상실했다. 아울러 우선협상대상자로 선정됐던 국내 해상풍력 발전 사업에서도 최종...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "우선협상대상자",
+     "naver_link": "http://www.srtimes.kr/news/articleView.html?idxno=218652",
+     "query_provenance": [
+      "우선협상대상자"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "한화오션, 6천800억 태국 해군 호위함 구축 우선협상대상자 지위 상실",
+    "url": "https://www.livebiz.today/news/articleView.html?idxno=206904",
+    "source": "livebiz.today",
+    "published_at": "2026-11-25T21:54:00+09:00",
+    "raw_snippet": "한화오션이 태국의 차세대 호위함 도입 사업에 대한 우선협상대상자 지위를 잃었다. 태국 재무부 산하 이의신청·민원심사위원회가 태국 왕립해군의 조달 절차 과정에서 제반 규정을 제대로 이행하지 않아 조달 사업을...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "우선협상대상자",
+     "naver_link": "https://www.livebiz.today/news/articleView.html?idxno=206904",
+     "query_provenance": [
+      "우선협상대상자"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "한화오션, 태국 해군 호위함 사업 우선협상대상자 지위 상실",
+    "url": "https://www.m-i.kr/news/articleView.html?idxno=2023489",
+    "source": "m-i.kr",
+    "published_at": "2026-11-25T21:48:00+09:00",
+    "raw_snippet": "매일일보 = 정경화 기자 | 한화오션이 태국 해군의 사업 조달 취소 공고에 따라 호위함 사업 우선협상대상자 지위를 상실했다. 한화오션은 '투자판단 관련 주요경영사항' 공시를 통해 이날 태국 해군의 사업 조달 취소...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "우선협상대상자",
+     "naver_link": "https://www.m-i.kr/news/articleView.html?idxno=2023489",
+     "query_provenance": [
+      "우선협상대상자"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "한화오션, 태국 해군 호위함 사업 조달 취소…우선협상대상자 지위 상실",
+    "url": "https://daily.hankooki.com/news/articleView.html?idxno=1429118",
+    "source": "daily.hankooki.com",
+    "published_at": "2026-11-25T21:44:00+09:00",
+    "raw_snippet": "25일 한화오션은 공시를 통해 태국 해군의 사업 조달 취소 공고에 따라 우선협상대상자 지위를 상실했다고 밝혔다. 태국 왕립해군은 지난 9월 공고를 통해 태국 해군 호위함 1척 건조 및 통합 군수 지원 사업에...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "우선협상대상자",
+     "naver_link": "https://daily.hankooki.com/news/articleView.html?idxno=1429118",
+     "query_provenance": [
+      "우선협상대상자"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "한화오션, 태국 호위함 우선협상자 지위 상실",
+    "url": "https://www.etoday.co.kr/news/view/2653034",
+    "source": "etoday.co.kr",
+    "published_at": "2026-11-25T21:32:00+09:00",
+    "raw_snippet": "이투데이=박민석 기자 | 태국 해군, 실적 요건 논란에 조달 절차 취소…재입찰은 가능해 한화오션이 6800억원 규모의 태국 차세대 호위함 도입 사업에서 우선협상대상자 지위를 잃었다. 한화오션은 태국 왕립해군이...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "우선협상대상자",
+     "naver_link": "https://www.etoday.co.kr/news/view/2653034",
+     "query_provenance": [
+      "우선협상대상자"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "한화오션, 태국 호위함 우선협상대상자 지위 상실…재입찰 가능",
+    "url": "https://www.ajunews.com/view/20261125211938686",
+    "source": "ajunews.com",
+    "published_at": "2026-11-25T21:26:00+09:00",
+    "raw_snippet": "AJP Joonha Yoo 한화오션은 태국 해군의 사업 조달 취소 공고에 따라 우선협상대상자 지위를 상실했다고 25일 공시했다고 연합뉴스가 전했다. 앞서 한화오션은 지난 9월 스페인, 싱가포르, 튀르키예 등...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "우선협상대상자",
+     "naver_link": "https://www.ajunews.com/view/20261125211938686",
+     "query_provenance": [
+      "우선협상대상자"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "한화오션 \"태국 해군 호위함 우선협상대상자 지위 상실\"",
+    "url": "https://www.yna.co.kr/view/AKR20261125179800003?input=1195m",
+    "source": "yna.co.kr",
+    "published_at": "2026-11-25T21:15:00+09:00",
+    "raw_snippet": "\"태국 해군, 사업조달 취소 공고\"…재입찰은 가능 한화오션이 태국의 차세대 호위함 도입 사업에 대한 우선협상대상자 지위를 상실했다. 한화오션은 25일 \"태국 해군이 발주한 태국 호위함 사업과 관련해...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "우선협상대상자",
+     "naver_link": "https://n.news.naver.com/mnews/article/001/0016463884?sid=100",
+     "query_provenance": [
+      "우선협상대상자"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "한화오션, 6800억 태국 호위함 수주 무산…우선협상대상자 지위 상실",
+    "url": "https://www.hankyung.com/article/202611250461i",
+    "source": "hankyung.com",
+    "published_at": "2026-11-25T20:35:00+09:00",
+    "raw_snippet": "한화오션이 태국 차세대 호위함 사업의 우선협상대상자 지위를 상실했다. 태국 해군이 입찰 과정의 절차상 하자를 이유로 조달 절차를 공식 취소하면서다. 본계약을 앞두고 있던 6800억원대 수주가 무산되면서 사업은...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "우선협상대상자",
+     "naver_link": "https://n.news.naver.com/mnews/article/015/0005358266?sid=101",
+     "query_provenance": [
+      "우선협상대상자"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "한화오션, 태국 6833억대 호위함 사업 우선협상대상자 지위 상실",
+    "url": "https://sateconomy.co.kr/news/view/1065609792738757",
+    "source": "sateconomy.co.kr",
+    "published_at": "2026-11-25T20:00:00+09:00",
+    "raw_snippet": "[한화오션] 한화오션이 지난 9월 8일 선정된 태국 해군의 차세대 호위함 사업의 우선협상대상자 지위를 두달만에 상실했다. 한화오션은 25일 태국 해군의 사업 조달 취소 공고에 따라 우선협상대상자 지위를 상실했다고...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "우선협상대상자",
+     "naver_link": "https://sateconomy.co.kr/news/view/1065609792738757",
+     "query_provenance": [
+      "우선협상대상자"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "한화오션, 6800억원 태국 호위함 사업 우협 지위 상실… “현지 조달 취...",
+    "url": "https://www.viva100.com/article/20261125501392",
+    "source": "viva100.com",
+    "published_at": "2026-11-25T19:02:00+09:00",
+    "raw_snippet": "한화오션이 약 6800억원 규모의 태국 해군 호위함 사업에서 우선협상대상자 지위를 상실했다. 태국 해군이 사업 조달을 취소하면서 지난 9월 우선협상대상자로 선정된 지 두 달여 만에 본계약 체결이 무산됐다....",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "우선협상대상자",
+     "naver_link": "https://www.viva100.com/article/20261125501392",
+     "query_provenance": [
+      "우선협상대상자"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "한화오션, 6833억 태국 호위함 수주 원점…우협 지위 상실",
+    "url": "http://www.4th.kr/news/articleView.html?idxno=2122703",
+    "source": "4th.kr",
+    "published_at": "2026-11-25T18:38:00+09:00",
+    "raw_snippet": "우선협상대상자로 선정된 지 두 달여 만에 태국 해군이 조달 절차를 취소하면서 최대 4조원 규모로 추산되는 후속 함정 사업 수주에도 불확실성이 커졌다. 한화오션은 태국 해군의 호위함 사업 조달 취소 공고에 따라...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "우선협상대상자",
+     "naver_link": "http://www.4th.kr/news/articleView.html?idxno=2122703",
+     "query_provenance": [
+      "우선협상대상자"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "한화오션, 태국 해군 호위함 사업 수주 결국 백지화",
+    "url": "https://news.tf.co.kr/read/economy/2393444.htm",
+    "source": "news.tf.co.kr",
+    "published_at": "2026-11-25T18:22:00+09:00",
+    "raw_snippet": "태국 해군, 사업 조달 취소 공고 한화오션이 태국 해군 호위함 우선협상대상자 지위를 상실했다. 한화오션은 태국 해군의 사업 조달 취소 공고에 따라 우선협상대상자 지위를 상실했다고 25일 공시했다. 앞서...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "우선협상대상자",
+     "naver_link": "https://n.news.naver.com/mnews/article/629/0000555594?sid=101",
+     "query_provenance": [
+      "우선협상대상자"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "한화오션, 태국 해군 호위함 사업 우선협상자 지위 상실 [주목 e공시]",
+    "url": "https://www.hankyung.com/article/2026112504376",
+    "source": "hankyung.com",
+    "published_at": "2026-11-25T18:14:00+09:00",
+    "raw_snippet": "한화오션이 6800억원 규모 태국 해군 차세대 호위함 사업 우선협상대상자 지위를 상실했다고 25일 공시했다. 앞서 한화오션은 지난 9월8일 태국 해군이 발주한 호위함 사업의 우선협상대상자로 선정됐다고 밝힌 바...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "우선협상대상자",
+     "naver_link": "https://n.news.naver.com/mnews/article/015/0005358221?sid=101",
+     "query_provenance": [
+      "우선협상대상자"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "한화오션, 태국 해군 호위함 사업 우선협상대상자 지위 상실…조달 취소...",
+    "url": "https://www.cbci.co.kr/news/articleView.html?idxno=630694",
+    "source": "cbci.co.kr",
+    "published_at": "2026-11-25T17:58:00+09:00",
+    "raw_snippet": "한화오션 CI 한화오션이 태국 해군 호위함 사업의 조달 취소로 우선협상대상자 지위를 상실했다고 25일 공시했다. 한화오션은 지난 9월 8일 태국 해군이 발주한 태국 호위함 사업의 우선협상대상자로 선정된 바 있다....",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "우선협상대상자",
+     "naver_link": "https://www.cbci.co.kr/news/articleView.html?idxno=630694",
+     "query_provenance": [
+      "우선협상대상자"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "한화오션, 태국 해군 호위함 우협 지위 상실",
+    "url": "https://www.smarttoday.co.kr/ko-kr/articles/114073",
+    "source": "smarttoday.co.kr",
+    "published_at": "2026-11-25T17:46:00+09:00",
+    "raw_snippet": "한화오션은 태국 해군이 사업 조달 취소를 공고하면서 우선협상대상자 지위를 상실했다고 25일 공시했다. 이날 공고가 이뤄졌다. 한화오션은 지난 9월8일 태국 해군이 발주한 태국 호위함 사업 우선협상대상자로 선정된...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "우선협상대상자",
+     "naver_link": "https://www.smarttoday.co.kr/ko-kr/articles/114073",
+     "query_provenance": [
+      "우선협상대상자"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "폴란드·캐나다 이어 태국까지…한화오션, 글로벌 함정 수출 전략 '시험...",
+    "url": "https://www.ddaily.co.kr/page/view/2026112015331483396",
+    "source": "ddaily.co.kr",
+    "published_at": "2026-11-20T15:38:00+09:00",
+    "raw_snippet": "다만 한화오션은 태국 호위함 재입찰과 미국 함정 시장 진출 등 사업 기회가 남아 있다는 입장이다.... 다만 캐나다는 한화오션을 예비 공급업체로 지정해 협상 가능성을 남겨뒀다. 폴란드와 캐나다 수주전에서 변수는...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "예비입찰",
+     "naver_link": "https://n.news.naver.com/mnews/article/138/0002249377?sid=101",
+     "query_provenance": [
+      "예비입찰"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   }
+  ],
+  "tmap": [
+   {
+    "title": "[이슈체크] 대리기사엔 보험, 유통사엔 신제품…'티맵·카카오모빌리티...",
+    "url": "https://www.thepublic.kr/news/articleView.html?idxno=327833",
+    "source": "thepublic.kr",
+    "published_at": "2026-11-25T09:46:00+09:00",
+    "raw_snippet": "중개프로그램 '콜마너'를 운영하는 씨엠엔피는 과거 카카오모빌리티의 100% 자회사였으나 지난해 12월 말 지분 전량이 매각되면서 현재는 협력사 관계를 유지하고 있다. 씨엠엔피는 보험상품과 부가기능 결합판매...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "지분 전량 매각",
+     "naver_link": "https://www.thepublic.kr/news/articleView.html?idxno=327833",
+     "query_provenance": [
+      "지분 전량 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "티맵모빌리티, 장부가 475억 공항리무진 매각…AI·데이터로 체질 개선",
+    "url": "https://www.bloter.net/news/articleView.html?idxno=679291",
+    "source": "bloter.net",
+    "published_at": "2026-11-23T14:00:00+09:00",
+    "raw_snippet": "유상감자와 중간배당을 포함한 매각금액은 620억원이다. 티맵모빌리티는 2022년 5월 미래에셋그룹 계열의 사모펀드(PEF)인 '미래에셋파트너스9호'가 설립한 투자목적회사(SPC)와 조준서 전 서울공항리무진 대표로부터...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "PEF 매각",
+     "naver_link": "https://n.news.naver.com/mnews/article/293/0000093672?sid=105",
+     "query_provenance": [
+      "PEF 매각"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "SK가 만든 1등앱 ‘티맵’…손절 나선 배경은?",
+    "url": "https://www.mk.co.kr/article/12191280",
+    "source": "mk.co.kr",
+    "published_at": "2026-10-30T10:27:00+09:00",
+    "raw_snippet": "2024년 말 우티 지분 49% 전량을 우버에 넘긴 데 이어 2025년 서울공항리무진과 굿서비스를 사모펀드에... SK가 2대 주주로 남는 점도 골드만삭스에겐 단독 인수 부담을 더는 요인이다. 외국계가 한국 시장에서 겪는...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "외국계 사모펀드 인수",
+     "naver_link": "https://n.news.naver.com/mnews/article/009/0005756428?sid=101",
+     "query_provenance": [
+      "외국계 사모펀드 인수"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   },
+   {
+    "title": "SK스퀘어 '국민내비' 티맵 외국 매각 … 안이한 보안의식 '도마'",
+    "url": "https://www.safetimes.co.kr/news/articleView.html?idxno=247883",
+    "source": "safetimes.co.kr",
+    "published_at": "2026-11-25T09:52:00+09:00",
+    "raw_snippet": "경영권 인수 협상을 진행하고 있다. 골드만삭스는 SK스퀘어와 주요 투자자들이 보유한 지분을 포함해 60~70%를... 해외에서 국내 서버에 접속해 개인정보를 조회하는 행위도 국외 이전에 해당하기 때문에 법적 제한을...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "국내기업 해외 인수",
+     "naver_link": "https://www.safetimes.co.kr/news/articleView.html?idxno=247883",
+     "query_provenance": [
+      "국내기업 해외 인수"
+     ],
+     "collection_passes": [
+      "initial"
+     ]
+    }
+   }
+  ],
+  "procedural": [
+   {
+    "title": "아이윈 - 기타경영사항(자율공시)              (소규모합병 승인 이사회 결의(주주총회 갈음) 결과보고)",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125900707",
+    "source": "OpenDART",
+    "published_at": "2026-11-25T23:59:59+09:00",
+    "raw_snippet": "기타경영사항(자율공시)              (소규모합병 승인 이사회 결의(주주총회 갈음) 결과보고)",
+    "origin": "dart",
+    "metadata": {
+     "corp_code": "00365624",
+     "receipt_no": "20261125900707",
+     "dart_report_family": "기타경영사항자율공시소규모합병승인이사회결의주주총회갈음결과보고",
+     "dart_is_correction": false,
+     "stock_code": "090150",
+     "entity_refs": [
+      {
+       "entity_id": "dart:00365624",
+       "name": "아이윈",
+       "kind": "company",
+       "role": "issuer",
+       "identifiers": {
+        "dart_corp_code": "00365624",
+        "stock_code": "090150"
+       }
+      }
+     ],
+     "dart_event_family_keys": [
+      "dart:receipt:00365624:20261125900707",
+      "dart:family:00365624:기타경영사항자율공시소규모합병승인이사회결의주주총회갈음결과보고"
+     ]
+    }
+   },
+   {
+    "title": "LG화학 - [기재정정]타법인주식및출자증권처분결정",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125800544",
+    "source": "OpenDART",
+    "published_at": "2026-11-25T23:59:59+09:00",
+    "raw_snippet": "[기재정정]타법인주식및출자증권처분결정              ",
+    "origin": "dart",
+    "metadata": {
+     "corp_code": "00356361",
+     "receipt_no": "20261125800544",
+     "dart_report_family": "타법인주식및출자증권처분결정",
+     "dart_is_correction": true,
+     "dart_correction_kind": "기재정정",
+     "stock_code": "051910",
+     "entity_refs": [
+      {
+       "entity_id": "dart:00356361",
+       "name": "LG화학",
+       "kind": "company",
+       "role": "issuer",
+       "identifiers": {
+        "dart_corp_code": "00356361",
+        "stock_code": "051910"
+       }
+      }
+     ],
+     "transaction_type": "sale",
+     "transaction_parties": [
+      "LG화학",
+      "LG에너지솔루션"
+     ],
+     "transaction_value": "2,499,999,498,000",
+     "transaction_party_roles": {
+      "target": [
+       "LG에너지솔루션"
+      ]
+     },
+     "transaction_material_fields": {
+      "share_count": "7,949,124",
+      "transaction_amount": "2,499,999,498,000",
+      "holding_ratio": "75.98",
+      "closing_date": "2026-11-27",
+      "target": "LG에너지솔루션",
+      "parties": [
+       "LG화학",
+       "LG에너지솔루션"
+      ]
+     },
+     "companies": [
+      "LG화학",
+      "LG에너지솔루션"
+     ],
+     "dart_detail_status": "ok",
+     "dart_event_family_keys": [
+      "dart:deal:00356361:타법인주식및출자증권처분결정:8331c258d215529a",
+      "dart:family:00356361:타법인주식및출자증권처분결정"
+     ]
+    }
+   },
+   {
+    "title": "에이루트 - 기타경영사항(자율공시)              (소규모합병 승인 이사회 결의(주주총회 갈음) 결과 보고)",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125900511",
+    "source": "OpenDART",
+    "published_at": "2026-11-25T23:59:59+09:00",
+    "raw_snippet": "기타경영사항(자율공시)              (소규모합병 승인 이사회 결의(주주총회 갈음) 결과 보고)",
+    "origin": "dart",
+    "metadata": {
+     "corp_code": "00608839",
+     "receipt_no": "20261125900511",
+     "dart_report_family": "기타경영사항자율공시소규모합병승인이사회결의주주총회갈음결과보고",
+     "dart_is_correction": false,
+     "stock_code": "096690",
+     "entity_refs": [
+      {
+       "entity_id": "dart:00608839",
+       "name": "에이루트",
+       "kind": "company",
+       "role": "issuer",
+       "identifiers": {
+        "dart_corp_code": "00608839",
+        "stock_code": "096690"
+       }
+      }
+     ],
+     "dart_event_family_keys": [
+      "dart:receipt:00608839:20261125900511",
+      "dart:family:00608839:기타경영사항자율공시소규모합병승인이사회결의주주총회갈음결과보고"
+     ]
+    }
+   }
+  ],
+  "smgukil": [
+   {
+    "title": "SM그룹 에스엠국일, 한덕철광 합병 완료…제지 넘어 종합 제조기업 도약",
+    "url": "http://sateconomy.co.kr/news/view/1065596269395130",
+    "source": "sateconomy.co.kr",
+    "published_at": "2026-11-25T16:00:00+09:00",
+    "raw_snippet": "철광석 생산·SOC 건설 역량 확보…사업 포트폴리오 다변화 합산 자산 2040억원 규모…대진기계 인수... 회사는 지난달 2차전지·반도체 생산장비 전문업체 대진기계 인수 우선협상대상자로 선정됐으며 이달 인수...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "인수 완료",
+     "naver_link": "http://sateconomy.co.kr/news/view/1065596269395130",
+     "query_provenance": [
+      "인수 완료"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   }
+  ],
+  "dormitory": [
+   {
+    "title": "신한은행 성수동 합숙소 매각 '난항'...1100억대 딜 무산 기로",
+    "url": "https://www.joongangenews.com/news/articleView.html?idxno=566562",
+    "source": "joongangenews.com",
+    "published_at": "2026-11-25T16:52:00+09:00",
+    "raw_snippet": "계약 무산 가능성까지 거론되고 있다. 25일 금융권에 따르면 신한은행이 올해 상반기부터 매각을 추진 중인 서울 성동구 소재 직원 합숙소 부지 및 건물(토지면적 2277.1㎡·연면적 9391.04㎡, 지하 2층~지상 6층 규모) 거래가...",
+    "origin": "naver_news",
+    "metadata": {
+     "query": "매각 무산",
+     "naver_link": "https://www.joongangenews.com/news/articleView.html?idxno=566562",
+     "query_provenance": [
+      "매각 무산"
+     ],
+     "collection_passes": [
+      "catchup"
+     ]
+    }
+   }
+  ]
+ }
+}
