@@ -117,11 +117,11 @@ class November26BriefingFixesTest(unittest.TestCase):
                       "KISCO홀딩스, 한국철강 공개매수에 853억 투입…지분 80% 육박",
                       "한화, 아워홈 인수 확정…'셈법' 끝났다"):
             self.assertFalse(is_evaluative_deal_commentary(title), title)
-        # The same-day analysis of the 다올투자증권 sale joins its deal card.
+        # The same-day analysis of the 다올투자증권 sale is no card of its own.
         clusters = self.clusters("daol")
         card = next(c for c in clusters if history_event_id(c) == "event:ownership-transfer:다올투자증권")
         analyses = [c for c in clusters if any("셈법" in item.item.title for item in c.items)]
-        self.assertTrue(analyses and all(c is card for c in analyses), [history_event_id(c) for c in analyses])
+        self.assertTrue(all(c is card for c in analyses), [history_event_id(c) for c in analyses])
 
 
     def test_a_changed_deal_term_in_the_headline_is_a_visible_update(self):

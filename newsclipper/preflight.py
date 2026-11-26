@@ -244,7 +244,6 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
         remaining_candidates = _fallback_duplicate_candidates(delivery_clusters)
 
     delivery_clusters, followup_folds = _fold_same_deal_followups(delivery_clusters)
-    delivery_clusters, unanchored_commentary = _drop_unanchored_evaluative_commentary(delivery_clusters)
     delivery_clusters, unanchored_merges = _merge_unanchored_same_actor_reports(delivery_clusters)
     followup_folds.extend(unanchored_merges)
     delivery_clusters, sanction_merges = _merge_same_sanction_reports(delivery_clusters)
@@ -288,7 +287,6 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
         "personal_share_disposal_reconciliations": personal_disposal_reconciliations,
         "personal_control_sale_reconciliations": personal_control_sale_reconciliations,
         "same_deal_followups_folded": followup_folds,
-        "unanchored_evaluative_commentary_dropped": unanchored_commentary,
         "internal_transfer_reconciliations": internal_transfer_reconciliations,
         "internal_merger_reconciliations": internal_merger_reconciliations,
         "completed_combination_reconciliations": completed_combination_reconciliations,
@@ -1198,31 +1196,6 @@ _FOLLOWUP_GENERIC_TOKENS = {
     "해외", "국내", "진출", "확대", "전략", "기업", "업체", "사업", "시장", "글로벌", "미국", "일본", "중국", "유럽",
     "美", "日", "中", "본격화", "가능성", "전망", "기대", "확보", "통해", "위한", "나선다", "나서", "인수합병", "m&a",
 }
-
-
-def _drop_unanchored_evaluative_commentary(
-    clusters: list[IssueCluster],
-) -> tuple[list[IssueCluster], list[str]]:
-    """Evaluative commentary on a sale is shown only inside that sale's card.
-
-    "다올투증 매물에 원매자 '두 갈래 셈법'" folds into the 다올투자증권 card. A
-    "…셈법", "…명암", "…통할까" piece with no same-day deal card would be a
-    standalone opinion; it is not delivered unless it is also a material
-    market insight by the existing rule.
-    """
-    from newsclipper.taxonomy import is_evaluative_deal_commentary, is_material_mna_market_insight
-
-    kept: list[IssueCluster] = []
-    dropped: list[str] = []
-    for cluster in clusters:
-        if all(effective_event_type(item) == EVENT_MARKET_INSIGHT and effective_story_role(item) == "analysis"
-               and is_evaluative_deal_commentary(item.item.title)
-               and not is_material_mna_market_insight(item.item.title, item.item.raw_snippet)
-               for item in cluster.items):
-            dropped.append(cluster.representative.item.title)
-            continue
-        kept.append(cluster)
-    return kept, dropped
 
 
 _SALE_WORD_RE = re.compile(r"매물|매각|인수|원매자|경영권|새\s*주인")

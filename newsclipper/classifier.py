@@ -70,7 +70,6 @@ from newsclipper.taxonomy import (
     GEO_CROSS_BORDER,
     GEO_KOREA_RELATED,
     ROLE_ANALYSIS,
-    is_evaluative_deal_commentary,
     ROLE_POLICY,
     ROLE_ROUNDUP,
     ROLE_SERVICE,
@@ -1202,11 +1201,7 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     if classified.event_type == EVENT_MARKET_INSIGHT:
         return (
             classified.story_role == ROLE_ANALYSIS
-            and (is_material_mna_market_insight(title, item.raw_snippet)
-                 # Commentary on a named sale ("다올투증 매물에 원매자 '두 갈래
-                 # 셈법'") joins that deal's card when one exists.
-                 or (is_evaluative_deal_commentary(title)
-                     and bool(re.search(r"매물|매각|인수|원매자|경영권|새\s*주인", title))))
+            and is_material_mna_market_insight(title, item.raw_snippet)
             and (
                 _has_korean_transaction_context(item, text)
                 or is_domestic_portfolio_rebalancing_insight(title, item.raw_snippet)
