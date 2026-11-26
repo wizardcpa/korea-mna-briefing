@@ -18,6 +18,7 @@ from newsclipper.pipeline import _coalesce_recent_canonical_items
 from newsclipper.preflight import run_daily_preflight
 from newsclipper.quality_gate import _CORPORATE_TRANSACTION_RE, _SINGLE_PROPERTY_RE, run_pre_send_quality_gate, strip_legal_form
 from newsclipper.renderers import _is_low_value_dart_cluster, public_cluster_section
+from newsclipper.sources.title_recovery import strip_publisher_suffix
 from newsclipper.event_history import _deal_disclaimer_status_fact
 from newsclipper.target_market import foreign_target_signal, prepare_target_markets, recheck_publication_target_markets
 from newsclipper.taxonomy import is_evaluative_deal_commentary
@@ -181,6 +182,15 @@ class November26BriefingFixesTest(unittest.TestCase):
         self.assertEqual(len(journalist), 1, [history_event_id(c) for c in journalist])
         insiders = [c for c in clusters if any("임직원" in item.item.title for item in c.items)]
         self.assertTrue(insiders and insiders[0] is not journalist[0])
+
+
+    def test_a_site_label_right_after_the_truncated_headline_is_removed(self):
+        self.assertEqual(
+            strip_publisher_suffix("모바일어플라이언스 상폐 위기…경영권 사고팔았던 이재신·대광 '맞손' - 딜사이트",
+                                   "모바일어플라이언스 상폐 위기…경영권 사고팔았던 이재신·대광 '맞손..."),
+            "모바일어플라이언스 상폐 위기…경영권 사고팔았던 이재신·대광 '맞손'")
+        # A dash that belongs to an untruncated headline stays.
+        self.assertEqual(strip_publisher_suffix("A사, B사 인수 - 2보", "A사, B사 인수 - 2보"), "A사, B사 인수 - 2보")
 
 
 if __name__ == "__main__":

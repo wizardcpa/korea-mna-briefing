@@ -313,7 +313,9 @@ def strip_publisher_suffix(title: str, original: str) -> str:
                 continue
         head = title[:match.start()].rstrip()
         remaining = _comparison_text(head)
-        if len(prefix) >= 12 and remaining.startswith(prefix) and len(remaining) > len(prefix):
+        # The label may start right where the truncated original ended
+        # ("…'맞손..." -> "…'맞손' - 딜사이트"); it is still outside the headline.
+        if len(prefix) >= 12 and remaining.startswith(prefix) and len(remaining) >= len(prefix):
             title = head
     return title
 
