@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from newsclipper.editorial_updates import quoted_sale_subject, supervision_topic
+
 from newsclipper import regex as re
 from newsclipper.company_extractor import (
     OVERSEAS_SUBSIDIARY_COUNTRIES,
@@ -750,6 +752,9 @@ def _has_resolved_transaction_subject(
         if not _is_invalid_party(str(value))
     }
     for item in cluster.items:
+        target = quoted_sale_subject(item.item.title, item.item.raw_snippet)
+        if target and is_plausible_transaction_entity(target) and target in (item.item.metadata.get("transaction_party_roles", {}).get("target") or []):
+            return True
         bilateral = re.search(
             r"(?P<left>[가-힣A-Za-z0-9]+)\s*[-·]\s*(?P<right>[가-힣A-Za-z0-9]+)\s+M&A",
             item.item.title, flags=re.IGNORECASE,
@@ -836,6 +841,8 @@ def _cluster_evidence(
     # otherwise a real tender offer can be suppressed merely because the
     # snippet mentions a capital-markets-law debate.
     policy_topic = _policy_topic(_cluster_title_text(cluster))
+    if matched_topic := supervision_topic(cluster.representative.item.title, cluster.representative.item.raw_snippet):
+        policy_topic = "policy:" + matched_topic
     if any(is_merger_remedy_supervision_reform(item.item.title, item.item.raw_snippet)
            for item in cluster.items):
         policy_topic = "policy:competition-law:merger-remedy-supervision"
@@ -973,6 +980,16 @@ def _validated_parties(cluster: IssueCluster) -> tuple[list[str], list[str]]:
 
     legal_names = _authoritative_dart_legal_names(cluster)
     paid_names = _source_bound_paid_owner_names(cluster)
+    # A project descriptor can contain spaces while its legal issuer has a
+    # different name. Accept the descriptor only when this filing's verified
+    # buyer, seller and project still match the current article.
+    for item in cluster.items:
+        if "geography_evidence" in item.item.metadata:
+            legal_names.update(
+                _normalize_token(row["name"]) for row in validated_geography_parties(item.item)
+                if row["role"] == "target" and row.get("relationship") == "notified_transaction_party"
+                and (row.get("transaction_scope") or {}).get("project_stake") is True
+            )
 
     def invalid_in_context(value: str) -> bool:
         if _normalize_token(value) in legal_names | paid_names:
@@ -1111,6 +1128,12 @@ def _dart_role_legal_names(cluster: IssueCluster) -> set[str]:
                 value = str(value)
                 if value not in parties or is_dart_schema_label_value(value):
                     continue
+                group = re.fullmatch(r"(.+?)\s+외\s+\d+인", value)
+                if group and role in {"buyer", "seller"}:
+                    name = re.sub(r"\s+", "", group[1])
+                    if is_plausible_transaction_entity(name) and not _is_invalid_party(name):
+                        accepted.update({_normalize_token(value), _normalize_token(_normalize_party(value))})
+                        continue
                 bare = strip_legal_form(value)
                 if (bare == value or len(bare) < 2 or _is_invalid_party(bare)
                         or not is_plausible_transaction_entity(bare) or is_dart_schema_label_value(bare)):

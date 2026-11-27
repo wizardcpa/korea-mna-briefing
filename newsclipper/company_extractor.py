@@ -9,6 +9,7 @@ from newsclipper.models import NewsItem
 from newsclipper.dart_details import is_dart_schema_label_value
 from newsclipper.entity_identity import acronym_to_hangul, compact_entity_text
 from newsclipper.text import clean_html_text
+from newsclipper.transaction_evidence import is_bidder_withdrawal
 
 
 LEADING_BRACKET_RE = re.compile(r"^\[[^\]]+\]\s*")
@@ -63,6 +64,7 @@ LEADING_ROLE_PARTICLE_PREFIX_RE = re.compile(
 )
 
 STOPWORDS = {
+    "지분구조", "정정보도",
     "완전",
     "위기",
     "보험업계",
@@ -975,6 +977,12 @@ def scoped_asset_transaction_evidence(title: str, snippet: str = "") -> dict[str
         r"(?P<asset>[가-힣A-Za-z0-9&.]{2,25}\s*(?:물류센터|데이터센터))\s*"
         rf"{price}(?:전격\s*)?인수", lead,
     )
+    if not property_match:
+        property_match = re.match(
+            rf"^(?P<buyer>{COMPANY_CORE})\s*[,，]\s*{price}\s*"
+            rf"(?:[가-힣0-9]+(?:역|동|구)\s+)?[‘'“\"]?"
+            rf"(?P<asset>[가-힣A-Za-z0-9&.]{{2,25}}빌딩)[’'”\"]?(?:을|를)?\s*{price}\s*인수", lead,
+        )
     if property_match:
         buyer = clean_company_candidate(property_match["buyer"])
         asset = re.sub(r"\s+", "", property_match["asset"])
@@ -1500,6 +1508,13 @@ def target_led_tender_evidence(title: str, snippet: str = "") -> dict[str, str]:
     for clause in re.split(r"(?<=[다요])\.|[!?…⋯|]|\.{3}", snippet):
         if re.search(r"지난해|작년|과거|당시|앞서|철회|무산|가정|만약", clause):
             continue
+        if re.search(r"공개\s*매수\s*주체.{0,24}서류\s*제출", title):
+            filing = re.search(
+                rf"{re.escape(target)}(?:\(\d+\))?(?:은|는|이|가)\s+공개매수를\s*추진하는\s+"
+                rf"(?P<buyer>{COMPANY_CORE}?)(?:\s+유한회사)?가\s+[^.!?|]{{0,65}}?서류를\s*[^.!?|]{{0,25}}?제출했다", clause,
+            )
+            if filing and (buyer := clean_company_candidate(filing["buyer"])):
+                buyers[buyer] = clause.strip()
         # The parent must itself perform the step: make the company its
         # wholly owned subsidiary, run the offer, or pursue the delisting.
         # Shareholders reacting to the delisting are not its acquirer.
@@ -2043,6 +2058,12 @@ def headline_primary_transaction_clause(title: str) -> str:
     if len(clauses) != 2:
         return title
     first, second = clauses
+    # A bidder leaving one deal may deploy capital to another company.
+    other_investment = re.match(
+        rf"(?P<other>{COMPANY_CORE})\s+[0-9][\d,.]*\s*(?:조|억)\s*원?\s*(?:투자|출자)", second,
+    )
+    if other_investment and other_investment["other"] not in first and is_bidder_withdrawal(first):
+        return first.strip()
     if (re.search(r"(?:매각|인수|협상).{0,18}(?:무산|불발|결렬)", first)
         and re.search(r"(?:인수로|인수에)\s*(?:선회|눈\s*돌)", second)):
         return first.strip()
@@ -2062,7 +2083,9 @@ def primary_transaction_evidence_snippet(title: str, snippet: str) -> str:
     if not secondary:
         # Without a name to separate the second bid from the first,
         # the snippet cannot supply transaction facts for the leading bid.
-        return "" if re.search(r"(?:인수로|인수에)\s*(?:선회|눈\s*돌)", secondary_clause) else snippet
+        if re.search(r"(?:인수로|인수에)\s*(?:선회|눈\s*돌)|(?:조|억)\s*원?\s*(?:투자|출자)", secondary_clause):
+            return ""
+        return snippet
     # Strip an additive particle only when the body confirms the bare name.
     if secondary.endswith("도") and re.search(re.escape(secondary[:-1]) + r"(?:은|는|이|가)\s", snippet):
         secondary = secondary[:-1]
@@ -3341,6 +3364,44 @@ def proposed_stake_sale(title: str, snippet: str) -> tuple[str, str, str, str] |
     return next(iter(claims)) if len(claims) == 1 else None
 
 
+@lru_cache(maxsize=4096)
+def project_stake_parties(title: str, snippet: str) -> tuple[str, str, str] | None:
+    """Bind a project stake purchase to its project, rather than its exiting owner."""
+    if "지분" not in title or "인수" not in title:
+        return None
+    match = re.match(
+        r"^(?P<buyer>[가-힣A-Za-z0-9&]{2,30})[,，]?\s+"
+        r"(?P<project>[가-힣]{2,8}\s+(?:해상풍력|육상풍력|태양광))\s+"
+        r"(?:(?P<owner>[가-힣A-Za-z0-9&]{2,30})\s+)?지분(?:을|의)?\s*"
+        r"(?:[\d,.]+\s*억(?:원)?(?:에)?\s*)?인수", title,
+    )
+    if not match:
+        return None
+    buyer, project, seller = match["buyer"], match["project"], match["owner"]
+    purchase_verb = r"(?:인수|취득)(?:한다|했다|하기로\s*(?:했다|결정했다))(?=[.!?…\s]|$)"
+    if seller:
+        purchase = re.search(
+            re.escape(buyer) + r"(?:은|는|이|가)\s+[^.!?…]{0,18}" + re.escape(project)
+            + r"\s*(?:발전)?사업에\s*참여한\s+[^.!?…]{0,20}(?:파트너|합작사|주주)의\s*"
+            + r"(?:보유\s*)?지분을\s*(?:전량\s*)?" + purchase_verb,
+            snippet,
+        )
+        if not purchase:
+            return None
+    else:
+        owners = re.findall(
+            r"(?<![가-힣A-Za-z0-9])([가-힣A-Za-z0-9&]{2,30}?)(?:이|가)\s+보유한\s*지분은\s*"
+            r"[\d.]+%[^.!?…]{0,45}" + re.escape(buyer) + r"(?:은|는|이|가)\s*이를\s*(?:전량\s*)?" + purchase_verb,
+            snippet,
+        )
+        if len(set(owners)) != 1:
+            return None
+        seller = owners[0]
+    if seller == buyer or not clean_company_candidate(buyer) or not clean_company_candidate(seller):
+        return None
+    return buyer, project, seller
+
+
 def attach_companies(item: NewsItem) -> None:
     previous = item.metadata.pop("acquisition_inquiry_parties", None)
     if isinstance(previous, list) and len(previous) == 2:
@@ -3352,6 +3413,10 @@ def attach_companies(item: NewsItem) -> None:
     if item.origin == "dart":
         _remove_dart_schema_parties(item)
         _bind_dart_merger_issuer_spelling(item)
+    elif project_stake := project_stake_parties(item.title, item.raw_snippet):
+        buyer, project, seller = project_stake
+        item.metadata["transaction_party_roles"] = {"buyer": [buyer], "target": [project], "seller": [seller]}
+        item.metadata["transaction_parties"] = [buyer, project, seller]
     elif inquiry := acquisition_inquiry_evidence(item.title, item.raw_snippet):
         item.metadata["transaction_party_roles"] = {"buyer": [inquiry["actor"]], "target": [inquiry["target"]]}
         parties = [inquiry["actor"], inquiry["target"]]

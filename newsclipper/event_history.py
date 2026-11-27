@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+from newsclipper.editorial_updates import denied_sale_title, disclosed_family_gift, loi_receipt, quoted_sale_subject
+
 import hashlib
 import html
 import json
+from decimal import Decimal, ROUND_HALF_UP
 from newsclipper import regex as re
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
@@ -14,6 +17,7 @@ from newsclipper.acquisition_inquiry import acquisition_inquiry_evidence
 from newsclipper.amounts import (
     canonical_korean_won_amount,
     grant_funding_amount_role,
+    financing_or_valuation_role,
     is_bid_offer_amount,
     is_cumulative_funding_amount,
     iter_korean_won_amounts,
@@ -53,6 +57,7 @@ from newsclipper.transaction_evidence import (
     headline_is_operational_investment,
 )
 from newsclipper.event_semantics import (
+    minority_sale_proposal_adviser, minority_sale_subject,
     spac_merger_vote_passed,
     completed_spac_milestones,
     NAMED_SPAC_MERGER_HEADLINE,
@@ -64,6 +69,7 @@ from newsclipper.event_semantics import (
     is_fund_closing_context,
 )
 from newsclipper.issues import (
+    headline_percentage_purchase,
     ALIAS_ACTION_OVERRIDES,
     FUNDING_NEWS_WINDOW,
     IssueCluster,
@@ -109,6 +115,7 @@ from newsclipper.taxonomy import (
     tender_offer_claim_context,
     is_completed_acquisition_diligence,
     is_current_property_acquisition_announcement,
+    has_reported_property_closing,
     has_current_owner_result_control_denial,
     current_buyout_after_ipo_withdrawal,
 )
@@ -1136,6 +1143,12 @@ def _receipt_transaction_signature(item: ClassifiedItem) -> tuple[str, str, str]
     )
 
     title, snippet = item.item.title, item.item.raw_snippet
+    # Some issuer names have two words in both languages (ams OSRAM /
+    # ams 오스람). Only accept the text between the named buyer and an
+    # explicit percentage acquisition; retain the ratio to distinguish legs.
+    if stake := headline_percentage_purchase(title):
+        buyer, target, percentage = stake
+        return buyer, target, "stake:" + percentage
     if item.item.origin != "dart" and (inquiry := acquisition_inquiry_evidence(title, snippet)):
         if inquiry["role"] == "disclosure":
             return compact_entity_text(inquiry["actor"]), compact_entity_text(inquiry["target"]), "acquisition"
@@ -1283,6 +1296,11 @@ def _receipt_identity_comparison_facts(
     is bounded to 1,000 recent cards and each source/title is parsed only once.
     """
     wanted: dict[tuple[str, str, str], set[str]] = {}
+    named_deal_parties = {
+        event_id: match[1].split("|") for event_id in current_items
+        if (match := re.fullmatch(r"event:deal:([^:|]+\|[^:|]+)\|acquisition", event_id))
+        and event_id in events
+    }
     wanted_analyses: dict[tuple[str, str], set[str]] = {}
     wanted_corrections: dict[tuple[str, str], set[str]] = {}
     inquiry_commentaries: dict[tuple[str, str], list[ClassifiedItem]] = {}
@@ -1311,7 +1329,7 @@ def _receipt_identity_comparison_facts(
         scoped.discard(None)
         if len(scoped) == 1:
             scope = next(iter(scoped))
-            if ((scope[0] == 'sale-process' and event_id == 'event:ownership-transfer:' + scope[1])
+            if ((scope[0] in {'sale-process', 'minority-sale'} and event_id == 'event:ownership-transfer:' + scope[1])
                     or (scope[0] == 'funding' and event_id.startswith('event:funding:' + scope[1] + ':'))
                     or (scope[0] == 'funding' and event_id == 'event:funding:' + scope[1])):
                 wanted_scopes.setdefault(scope, set()).add(event_id)
@@ -1347,7 +1365,7 @@ def _receipt_identity_comparison_facts(
         if len(signatures) == 1:
             wanted.setdefault(next(iter(signatures)), set()).add(event_id)
     if not (wanted or wanted_analyses or wanted_corrections or wanted_owner_results or wanted_scopes
-            or inquiry_steps or wanted_bridges) or not cards:
+            or inquiry_steps or wanted_bridges or named_deal_parties) or not cards:
         return {}
     current_time = as_of or (max(sent_at for _title, _url, sent_at in cards) if cards else None)
     from newsclipper.classifier import classify_item
@@ -1368,6 +1386,13 @@ def _receipt_identity_comparison_facts(
         }
         if not sent_entries:
             continue
+        # The prior card itself may have named a legal party before the
+        # parser recorded it as a separate fact. Only recover visible names
+        # from the same trusted bilateral deal's own recorded delivery.
+        for event_id in sent_entries.keys() & named_deal_parties.keys():
+            for party in named_deal_parties[event_id]:
+                if re.search(rf"(?<![가-힣a-z0-9]){re.escape(party)}(?=$|\W|[은는이가의에와과를을])", title, flags=re.I):
+                    result.setdefault(event_id, set()).add("party:" + party)
         # The empty snippet is deliberate: metadata and an unseen article body
         # cannot supply facts that the recipient never saw in the sent card.
         projected = classify_item(NewsItem(title, url, urlsplit(url).hostname or "", sent_at, "", "news_search"), queries)
@@ -1671,6 +1696,8 @@ def _preexisting_receipt_cohort_prices(
 def _receipt_process_or_funding_scope(item: ClassifiedItem) -> tuple[str, str] | None:
     """Bind a sent headline directly, without trusting its old event ID."""
     title = item.item.title
+    if subject := minority_sale_subject(title):
+        return "minority-sale", canonical_company_name(subject)
     recipient = explicit_funding_recipient(title, item.item.raw_snippet)
     if not recipient and issue_key(item).startswith('funding:'):
         recipient = issue_key(item).removeprefix('funding:')
@@ -1764,6 +1791,14 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         if independent:
             inquiry_facts.update(material_event_facts(independent))
         return inquiry_facts or {"status:observed"}
+    schedules = [row for row in items if row.item.origin == "dart" and row.item.metadata.get("_corrected_payment_schedule")]
+    if schedules:
+        # The filing name repeats the original contract. Only the corroborated
+        # amendment is new; other independently reported actions keep their facts.
+        other = [row for row in items if row not in schedules]
+        facts = material_event_facts(other) if other else set()
+        return facts.union("condition:payment-schedule:" + row.item.metadata["_corrected_payment_schedule"]["label"]
+                           for row in schedules)
     if all(item.item.metadata.get("corporate_equity_review") for item in items):
         return {"stage:ongoing"}
     if all(item.item.origin != "dart" and "의결" in item.item.title for item in items):
@@ -1820,6 +1855,14 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     )
     for index, classified in enumerate(items):
         item = classified.item
+        if loi_receipt(item.title)[1] == "confirmed":
+            facts.add("status:loi-receipt-confirmed")
+            continue
+        if quoted_sale_subject(item.title, item.raw_snippet):
+            facts.add("status:sale-review")
+            if denied_sale_title(item.title, item.raw_snippet):
+                facts.add("status:company-denied-sale")
+            continue
         if item.origin != "dart" and current_disposal_parties(item.title):
             # The withdrawn merger demand is not the outcome of the disposal.
             facts.update("price:" + canonical_korean_won_amount(a.eok) for a in iter_korean_won_amounts(item.title))
@@ -1956,6 +1999,8 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         )
         current_supplements |= _current_schedule_change_facts(classified)
         current_supplements |= _current_contract_signing_facts(classified)
+        if minority_sale_proposal_adviser(item.title, item.raw_snippet):
+            current_supplements.add("status:stake-proposals-received")
         if is_future_transaction_completion(item) and has_current_contract_assertion(item):
             current_supplements.add("status:contract")
         item_status_facts.update(current_supplements)
@@ -1978,6 +2023,8 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             # named-property acquisition announcement. This does not assert
             # signing or closing; those still require their own evidence.
             item_status_facts.discard("status:preferred-bidder")
+            if classified.deal_status == "completed" and has_reported_property_closing(item):
+                item_status_facts.add("status:completed")
         has_current_renewed_contract |= "status:contract" in current_supplements
         current_state = _classified_current_state(classified, transaction_evidence_text)
         bid_states = _bid_milestone_states(transaction_evidence_source)
@@ -2077,7 +2124,9 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
                 # amount.  Treat the current headline as the default price source
                 # and admit snippet-only amounts only when the amount is directly
                 # labelled as this transaction's price.
-                price_headline = _owner_result_primary_price_title(item.title, item.raw_snippet)
+                price_headline = headline_primary_transaction_clause(
+                    _owner_result_primary_price_title(item.title, item.raw_snippet)
+                )
                 facts.update(_price_facts(price_headline, role_evidence=item.raw_snippet))
                 if not personal_disposal and price_headline == item.title:
                     facts.update(
@@ -4223,6 +4272,10 @@ def _is_trusted_editorial_event_id(
             and len([value for value in parties.split("|") if value]) == 2
             and all(item.stage == "공정위/규제" for item in cluster.items)
         )
+    if semantic_id.startswith("governance:") and ":family-stake:" in semantic_id:
+        return all((gift := disclosed_family_gift(row.item.title, row.item.raw_snippet))
+                   and semantic_id == f"governance:{canonical_company_name(gift[0])}:family-stake:{gift[1]}"
+                   for row in cluster.items)
     if semantic_id.startswith("governance:"):
         parts = semantic_id.split(":")
         if len(parts) == 4 and parts[2] == "executive-departure":
@@ -4248,7 +4301,7 @@ def _is_trusted_editorial_event_id(
     if semantic_id.startswith("policy:tax-reform:"):
         parts = semantic_id.split(":")
         return len(parts) == 4 and parts[2].isdigit()
-    if semantic_id.startswith('policy:kftc:'):
+    if semantic_id.startswith(('policy:kftc:', 'policy:supervision:')):
         return bool(cluster.items) and all(merger_remedy_policy_event_key(item) == semantic_id for item in cluster.items)
     return False
 
@@ -5475,6 +5528,7 @@ def _material_additions(
                 fact.startswith("price:")
                 and any(
                     price_facts_are_currency_equivalent(fact, prior)
+                    or _same_rounded_trillion_won_price(fact, prior)
                     for prior in previous_prices
                 )
             )
@@ -5576,6 +5630,16 @@ def _material_additions(
             continue
         material.add(fact)
     return material
+
+
+def _same_rounded_trillion_won_price(left: str, right: str) -> bool:
+    """Compare headline precision for a known deal, outside price revisions."""
+    for coarse, fine in ((left, right), (right, left)):
+        rounded = re.fullmatch(r"price:(\d+\.\d)조원", coarse)
+        exact = re.fullmatch(r"price:(\d+\.\d{3,})조원", fine)
+        if rounded and exact:
+            return Decimal(exact[1]).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP) == Decimal(rounded[1])
+    return False
 
 
 def _foreign_price_currency(fact: str) -> str:
@@ -6114,6 +6178,8 @@ def _price_facts(
 
     for amount in iter_korean_won_amounts(source):
         if _amount_is_recurring_return(source, amount.start, amount.end):
+            continue
+        if financing_or_valuation_role(source, amount.start, amount.end):
             continue
         after = source[amount.end:amount.end + 36]
         if re.match(r"[’'”\s]*(?:의\s*)?(?:증자|자본\s*확(?:충|…|\.{2})|쏟아?붓|쏟고|넣어|초과\s*시\s*무산)", after):

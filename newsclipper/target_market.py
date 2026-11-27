@@ -10,6 +10,7 @@ import time
 from urllib.parse import urlsplit
 
 from newsclipper.country_codes import ISO_ALPHA2
+from newsclipper.company_extractor import project_stake_parties
 from newsclipper.geography_evidence import (
     _article_text, _fetch_article, _load_registry, _valid_registry_row, _location_evidence, _PLACES,
     load_country_cache, save_country_cache, transaction_asset_location,
@@ -38,6 +39,10 @@ NAMED_TARGET = re.compile(rf"[,，]\s*(?P<place>{PLACES})\s+(?:(?:현지\s+)?(?:
 GOLF_LOCATION = re.compile(r"(?:강원도|강원특별자치도|경기도|충청북도|충청남도|전라남도|경상북도|제주도)"
                            r"\s+[가-힣]{2,8}\s+소재\s+골프장\s+([가-힣A-Za-z0-9]+(?:CC|컨트리클럽))"
                            r"(?:을|를)?\s+인수", re.I)
+_STORE_SALE = re.compile(
+    r"^(?:[^,，…]{2,30}[,，]\s*)?(?P<place>서울|인천|대전|대구|광주|부산|울산|세종)\s+"
+    r"(?P<store>[가-힣A-Za-z0-9]{2,25}?)점?(?:을|를)?\s+(?:매각|양도)(?:\s|$|…)"
+)
 
 
 def _object(name, title):
@@ -79,6 +84,9 @@ def _article_trade(item):
         if kind and isinstance(targets, list) and len(targets) == 1 and isinstance(targets[0], str):
             return kind, item.title.partition(" - ")[0], targets[0]
         return None
+    if project_stake := project_stake_parties(item.title, item.raw_snippet):
+        buyer, target, _seller = project_stake
+        return "buyer", buyer, target
     head = re.split(r"[…⋯]|\.{3}|\s\|\s", transaction_geography_headline(item.title), maxsplit=1)[0]
     actor = _ACTOR.match(head)
     if _INCIDENTAL.search(head):
@@ -140,6 +148,8 @@ def _participant_countries(cluster, profiles):
                     and (not role_names or role_names == {trade[1].casefold()})):
                 countries[(role, trade[1].casefold())].add(country)
         for row in validated_geography_parties(item):
+            if row["role"] == "target":
+                targets.add(row["name"].casefold())
             if row["role"] in names:
                 name = row["name"].casefold()
                 names[row["role"]].add(name)
@@ -186,7 +196,14 @@ def assess_target_market(cluster, profiles):
         asset = transaction_asset_location(item)
         asset_match = ASSET.search(head)
         named_golf = GOLF_LOCATION.search(item.raw_snippet)
-        if asset:
+        store = _STORE_SALE.match(head)
+        located_store = store and re.search(
+            rf"(?<![가-힣A-Za-z0-9]){re.escape(store['store'])}점(?:[은는이가을를의]|\s|$)",
+            item.raw_snippet,
+        )
+        if located_store:
+            add("KR", store["place"] + " " + store["store"] + "점", "located_asset", item.url)
+        elif asset:
             add(asset["country"], asset["asset"], "located_asset", item.url)
         elif asset_match:
             add(PLACE[asset_match["place"]], asset_match["asset"], "located_asset", item.url)
@@ -196,7 +213,7 @@ def assess_target_market(cluster, profiles):
         korean_participant |= any(p["role"] in {"seller", "buyer"} and p["country"] == "KR" for p in parties)
         korean_participant |= any(str(meta.get(field) or "").strip().upper() == "KR"
                                   for field in ("buyer_country", "seller_country"))
-        if asset or asset_match or (named_golf and _object(named_golf[1], head)):
+        if located_store or asset or asset_match or (named_golf and _object(named_golf[1], head)):
             continue
         for party in parties:
             if party["role"] == "target":
@@ -207,6 +224,9 @@ def assess_target_market(cluster, profiles):
         target_country = str(meta.get("target_country") or "").strip().upper()
         if target_country in ISO_ALPHA2:
             add(target_country, "", "structured_target_country", item.url)
+        if project_stake_parties(item.title, item.raw_snippet):
+            # In "project X, sponsor Y's stake", Y's domicile cannot locate X.
+            continue
         if match := NAMED_TARGET.search(head):
             if not re.search(r"(?:에서|으로|이|가|은|는|측)$", match["target"]) and match["target"] not in {
                 "기업", "회사", "정부", "사업", "진출", "매출", "시장", "수출", "업계", "업체", "투자자", "컨소시엄",

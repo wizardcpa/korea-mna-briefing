@@ -1,0 +1,19 @@
+{
+  "groups": [
+    {"name": "homeplus_receipt_confirmed","title_contains_any": ["홈플러스"],"card_count": 1,"title_must_contain": ["의향서"],"title_must_not_contain": ["확인 안","확인 못"],"required_facts": ["status:loi-receipt-confirmed"],"forbidden_related_companies": ["목적"]},
+    {"name": "brand501_contract","title_contains_any": ["닥터멜락신","브랜드501"],"card_count": 1,"public_section": "국내 M&A","metadata_must_contain": ["브랜드501","87.3%","구주","신주"]},
+    {"name": "solis_vote","title_contains_any": ["솔리스"],"card_count": 1},
+    {"name": "pharmteco_stake","title_contains_any": ["팜테코"],"card_count": 1,"metadata_must_contain": ["UBS","제안 접수"],"forbidden_facts": ["price:4조원"],"forbidden_related_companies": ["맥쿼리자산운용"]},
+    {"name": "confirmed_dart_schedule","title_contains_any": ["드림인사이트"],"card_count": 1},
+    {"name": "parallel_absorptions","separate_event_source_urls": ["20261126000831","20261126000851"]},
+    {"name": "repeat_display_investment","title_contains_any": ["ams OSRAM","ams 오스람"],"card_count": 0},
+    {"name": "regulator_notice","title_contains_any": ["개인정보위"],"card_count": 1,"public_section": "법·제도"},
+    {"name": "galleria_sale_decision","title_contains_any": ["타임월드"],"card_count": 1,"public_section": "국내 M&A"},
+    {"name": "tongyeong_target","title_contains_any": ["통영"],"card_count": 1,"title_must_contain": ["풍력"],"public_section": "국내 M&A"},
+    {"name": "overseas_internal_mergers","title_contains_any": ["교리쓰전기","니지오"],"card_count": 0},
+    {"name": "finance_and_old_deal_context","title_contains_any": ["힐튼 개발 PF","진우엔지니어링 500억 EB","YTN 인수 내가 도왔다","손익·감사 전문가 중용"],"card_count": 0},
+    {"name": "hll_bidder_exit","title_contains_any": ["HLL중앙"],"card_count": 1,"forbidden_facts": ["price:730억원"]},
+    {"name": "tender_filer","title_contains_any": ["케이아이엔엑스"],"card_count": 1,"required_related_companies": ["한국인터넷인프라홀딩스"],"forbidden_related_companies": ["지분구조"],"forbidden_statuses": ["regulatory_approved"]},
+    {"name": "reported_sale_and_company_denial","title_contains_any": ["라이쏠"],"card_count": 1}
+  ]
+}

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from newsclipper.editorial_updates import disclosed_family_gift, loi_receipt, quoted_sale_subject, supervision_topic
+
 from newsclipper.event_semantics import (
     spac_merger_vote_passed,
     completed_spac_milestones,
@@ -985,6 +987,9 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
     if item.origin != "dart" and (disposal := current_disposal_parties(item.title)):
         stage, stage_tags = STRATEGIC_INVESTMENT_STAGE, ["지분 매각"]
         item.metadata["transaction_party_roles"] = {"seller": [disposal[0]], "target": [disposal[1]]}
+    if item.origin != "dart" and (target := quoted_sale_subject(item.title, item.raw_snippet)):
+        item.metadata["transaction_party_roles"] = {"target": [target]}
+        stage, stage_tags = "진행 중 딜/매각설", ["매각 검토"]
     taxonomy = infer_editorial_taxonomy(item, stage)
     if taxonomy.event_type == EVENT_MARKET_INSIGHT and portfolio_finance_rebuttal_evidence(item.title, item.raw_snippet):
         # A current explanation of an old buyout's financing is commentary.
@@ -1111,6 +1116,12 @@ def _is_record_date_notice(title: str) -> bool:
 def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     text = f"{item.title} {item.raw_snippet}"
     title = item.title
+    if item.metadata.get("_loi_question_superseded"):
+        return False
+    if item.origin != "dart" and supervision_topic(title, item.raw_snippet):
+        return not ("컨퍼런스" in title and "수상" in title)
+    if item.origin != "dart" and (disclosed_family_gift(title, item.raw_snippet) or loi_receipt(title)[1] == "confirmed"):
+        return True
     if (item.origin != "dart" and classified.event_type == EVENT_MNA
             and acquisition_inquiry_evidence(title, item.raw_snippet).get("role") == "disclosure"):
         return True
@@ -3423,19 +3434,19 @@ def _is_non_equity_debt_transaction(title: str) -> bool:
         "채권",
     ]
     if not any(term in debt_text for term in debt_instrument_terms):
-        cb_match = re.search(r"(?<![a-z0-9])cb(?![a-z0-9])", debt_text)
-        if not cb_match:
+        instrument_match = re.search(r"(?<![a-z0-9])(?:cb|eb)(?![a-z0-9])", debt_text)
+        if not instrument_match:
             return False
     else:
-        cb_match = None
+        instrument_match = None
 
     debt_positions = [
         position
         for term in debt_instrument_terms
         if (position := debt_text.find(term)) >= 0
     ]
-    if cb_match:
-        debt_positions.append(cb_match.start())
+    if instrument_match:
+        debt_positions.append(instrument_match.start())
     first_debt_position = min(debt_positions)
     company_acquisition_positions = [
         debt_text.find(term)
