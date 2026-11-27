@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from newsclipper.editorial_updates import denied_sale_title, disclosed_family_gift, loi_receipt
+from newsclipper.editorial_updates import company_denied_sale, disclosed_family_gift, loi_receipt, loi_submission_headline
 
 import html
 import hashlib
@@ -33,7 +33,7 @@ from newsclipper.amounts import (
     parse_korean_won_amount,
 )
 from newsclipper.company_extractor import (
-    VOTING_CAP_CHANGE,
+    VOTING_CAP_CHANGE, named_people,
     clean_company_candidate, extract_companies, explicit_funding_investors, proposed_stake_sale,
     headline_primary_transaction_clause,
     headline_primary_transaction_target,
@@ -1452,6 +1452,16 @@ def _telegram_supplement_entries(
     title_facts = _telegram_title_facts(item, title)
     evidence = material_event_facts([item]) if evidence_facts is None else evidence_facts
     entries: list[tuple[str, set[str]]] = []
+    # 11/27: a news card keeps the publisher's headline. A company denial or
+    # a gift stated only in the article body is shown here, not written into
+    # a headline nobody published.
+    if "status:company-denied-sale" in evidence and not re.search(r"부인|사실무근|아니", title):
+        entries.append(("회사 측 매각 진행 부인", {"status:company-denied-sale"}))
+    if (item.item.origin != "dart" and disclosed_family_gift(item.item.title, item.item.raw_snippet)
+            and "증여" not in title):
+        entries.append(("오너 일가 지분 증여", set()))
+    if "status:loi-receipt-confirmed" in evidence and not re.search(r"확인", title):
+        entries.append(("매각 측 인수의향서 접수 확인", {"status:loi-receipt-confirmed"}))
     if share_purchase_terms:
         label, ratio_fact = share_purchase_terms
         entries.append((label, {ratio_fact}.intersection(evidence)))
@@ -2504,8 +2514,11 @@ def _telegram_title_facts(item: ClassifiedItem, title: str) -> set[str]:
             return {"condition:payment-schedule:" + schedule["label"]}
     if loi_receipt(title)[1] == "confirmed":
         return {"status:loi-receipt-confirmed"}
-    if title and title == denied_sale_title(item.item.title, item.item.raw_snippet):
-        return {"status:sale-review", "status:company-denied-sale"}
+    if ((target := company_denied_sale(item.item.title, item.item.raw_snippet)) and target in title
+            and re.search(r"매각\s*(?:검토|추진)", title)):
+        # The publisher's headline states the review; a denial is visible
+        # only when the headline itself carries it.
+        return {"status:sale-review"} | ({"status:company-denied-sale"} if re.search(r"부인|아니", title) else set())
     visible_news = replace(item.item, title=title, raw_snippet="", metadata={})
     visible_item = replace(
         item,
@@ -2879,6 +2892,8 @@ def _telegram_filing_label(item: ClassifiedItem) -> str:
         (r"타법인주식및출자증권(?:양수|취득)결정", "타법인 주식 취득"),
         (r"타법인주식및출자증권(?:양도|처분)결정", "타법인 주식 처분"),
         (r"합병등종료보고서", "합병 종료보고"),
+        (r"영업양도결정", "영업 양도"),
+        (r"영업양수결정", "영업 양수"),
         (r"증권발행실적보고서", "증권발행 실적"),
     ]
     compact_source = re.sub(r"[\s()ㆍ·_-]+", "", title)
@@ -2894,6 +2909,7 @@ def _telegram_filing_label(item: ClassifiedItem) -> str:
                 return label + " · 완료"
             return label
     title = re.sub(r"^주요사항보고서\s*", "", title)
+    title = re.sub(r"^[(（](.+)[)）]$", r"\1", title)
     if item.item.metadata.get("_publication_amount") == "omit" and (
         list(iter_korean_won_amounts(title))
         or re.search(r"\$\s*\d|\d[\d,.]*\s*(?:억|만)?\s*(?:달러|usd|eur|유로)", title, re.IGNORECASE)
@@ -3650,7 +3666,15 @@ def _cluster_primary_item(cluster: IssueCluster) -> ClassifiedItem:
             and re.search(r"(?:본계약|인수\s*계약)\s*체결|거래\s*종결|매각\s*철회|인수의향서\s*철회", row.item.title)
             for row in cluster.items
         )
-        if not newer_outcome:
+        # A headline of the same coverage that reports the submission itself
+        # leads; a reader who never got the first report should not read
+        # "재확인" first (11/27 홈플러스). The confirmation is then shown as a
+        # supplement line.
+        submissions = [row for row in cluster.items if loi_submission_headline(row.item.title)
+                       and not is_truncated_title(row.item.title)]
+        if submissions and not newer_outcome:
+            primary = max(submissions, key=_cluster_item_sort_key)
+        elif not newer_outcome:
             primary = latest
     if is_photo_caption(primary):
         body_articles = [item for item in cluster.items
@@ -3716,12 +3740,6 @@ def _cluster_primary_item(cluster: IssueCluster) -> ClassifiedItem:
 def _cluster_title_override(cluster: IssueCluster, primary: ClassifiedItem) -> str:
     if schedule := primary.item.metadata.get("_corrected_payment_schedule"):
         return f"{schedule['issuer']}, 경영권 지분 양도 잔금 일정 정정…{schedule['label']}"
-    if gift := disclosed_family_gift(primary.item.title, primary.item.raw_snippet):
-        tail = re.search(r"(?:장녀|차녀|장남|차남)\s+" + re.escape(gift[1]) + r"[,，]?\s+.{0,18}지분\s*(?:추월|확대|증가)", primary.item.title)
-        if tail:
-            return f"{gift[0]} 오너 일가 지분 증여…{tail[0]}"
-    if title := denied_sale_title(primary.item.title, primary.item.raw_snippet):
-        return title
     if review := primary.item.metadata.get("corporate_equity_review"):
         return f"{review['issuer']}, 투자유치 검토…신주 발행·구주 매각 방안 거론"
     terms = primary.item.metadata.get("voting_cap_subscription_evidence")
@@ -5621,7 +5639,8 @@ def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
         return _telegram_cluster_related_companies_with_entity_identity(cluster)
 
 
-_NON_PARTY_TERMS = frozenset({"간접", "직접", "cb", "eb", "bw", "전환사채", "교환사채", "보통주", "금융", "it", "목적"})
+_NON_PARTY_TERMS = frozenset({"간접", "직접", "cb", "eb", "bw", "전환사채", "교환사채", "보통주", "금융", "it", "목적",
+                              "노조", "노동조합", "사측", "회사측"})
 
 
 def _bound_conversion_parties(cluster: IssueCluster) -> list[str] | None:
@@ -5705,6 +5724,7 @@ def _telegram_cluster_related_companies_with_entity_identity(
         personal = personal_stake_transaction_parties(member.item.title, member.item.raw_snippet)
         if personal:
             people.add(_company_alias_key(personal[0]))
+        people.update(_company_alias_key(name) for name in named_people(member.item.title + " " + member.item.raw_snippet))
         references = member.item.metadata.get("entity_refs") or []
         if isinstance(references, list):
             people.update(_company_alias_key(str(reference.get("name") or ""))

@@ -31,12 +31,16 @@ def quoted_sale_subject(title: str, snippet: str) -> str:
     return match[1]
 
 
-def denied_sale_title(title: str, snippet: str) -> str:
+def company_denied_sale(title: str, snippet: str) -> str:
+    """The reported sale subject whose own side says no sale is under way.
+
+    The card keeps the publisher's headline; the denial is shown beside it.
+    """
     target = quoted_sale_subject(title, snippet)
     if target and re.search(
         rf"{re.escape(target)}\s*측은[^.!?|]{{0,50}}매각을?\s*진행하는\s*것은\s*아니", snippet
     ):
-        return f"{target} 경영권 매각 검토 보도…회사 측은 매각 진행 부인"
+        return target
     return ""
 
 
@@ -66,6 +70,18 @@ def loi_receipt(title: str) -> tuple[str, str]:
     ):
         return match[1], "confirmed"
     return "", ""
+
+
+_LOI_SUBMISSION_RE = re.compile(
+    r"인수의향서\s*(?:를\s*)?(?:제출|접수)|인수\s*의향\s*(?:서\s*)?접수|인수\s*희망자|"
+    r"인수(?:에|전에)?\s*[^…⋯]{0,15}컨소시엄\s*(?:이\s*)?나섰"
+)
+
+
+def loi_submission_headline(title: str) -> bool:
+    """A headline that reports the letter of intent itself, not a dispute over it."""
+    return bool(_LOI_SUBMISSION_RE.search(title)) and not re.search(
+        r"재확인|확인\s*(?:안|못)|미확인|진위|요구|요청|[?？]", title)
 
 
 def bind_corrected_payment_schedules(items: list[NewsItem]) -> None:

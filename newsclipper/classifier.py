@@ -1106,6 +1106,12 @@ def _is_celebrity_question_headline(title: str, snippet: str) -> bool:
                 and re.search(r"배우|가수|연예인|아이돌|소속사|이혼|열애|결별|동업", f"{title} {snippet}"))
 
 
+def _is_celebrity_event_headline(title: str, snippet: str) -> bool:
+    """"…이정재, 잡음 속 청룡영화상 등장 [셀럽…" is entertainment coverage of a holder."""
+    return bool(re.search(r"영화상|영화제|시상식|레드\s*카펫|화보|\[셀럽|셀럽\s*(?:톡|이슈|픽)", title)
+                and re.search(r"배우|가수|연예인|아이돌|소속사|청룡|영화", f"{title} {snippet}"))
+
+
 def _is_record_date_notice(title: str) -> bool:
     """A record date for an already announced merger or split is procedure, not a new deal."""
     return bool(re.search(r"(?:주주\s*)?기준일|주주명부\s*폐쇄|명의개서\s*정지", title)
@@ -1135,6 +1141,7 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     if item.origin != "dart" and (
         _is_sports_governing_body_story(title)
         or _is_celebrity_question_headline(title, item.raw_snippet)
+        or _is_celebrity_event_headline(title, item.raw_snippet)
         or _is_record_date_notice(title)
     ):
         return False
