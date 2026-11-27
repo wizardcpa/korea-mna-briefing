@@ -3457,6 +3457,13 @@ def _is_low_value_dart_correction(
     non_party_deltas = {
         value for value in visible_deltas if not value.startswith("party:")
     }
+    schedule_deltas = {fact for fact in non_party_deltas if fact.startswith("condition:payment-schedule:")}
+    if schedule_deltas:
+        primary = _cluster_primary_item(cluster)
+        if schedule_deltas.intersection(_telegram_title_facts(primary, delivery_cluster_title(cluster))):
+            # Filing and news agree on the revised installments and the card
+            # states them. The original contract is not today's milestone.
+            return False
     displayable_delta = bool(
         non_party_deltas.intersection(material_statuses)
         or any(

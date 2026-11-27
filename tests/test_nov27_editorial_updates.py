@@ -7,7 +7,7 @@ from newsclipper.editorial_updates import bind_corrected_payment_schedules, bind
 from newsclipper.event_history import history_event_id, material_event_facts
 from newsclipper.issues import IssueCluster
 from newsclipper.models import NewsItem
-from newsclipper.renderers import _telegram_delivered_facts, _telegram_supplement_entries, delivery_cluster_title, public_cluster_section
+from newsclipper.renderers import _telegram_delivered_facts, _telegram_supplement_entries, delivery_cluster_title, public_cluster_section, select_telegram_delivery_event_ids
 
 
 class EditorialUpdatesTest(unittest.TestCase):
@@ -69,6 +69,16 @@ class EditorialUpdatesTest(unittest.TestCase):
         self.assertEqual(material_event_facts(cluster), expected)
         self.assertEqual(_telegram_delivered_facts(cluster), expected)
         self.assertNotIn("계약 체결", dict(_telegram_supplement_entries(cluster.representative, title=title)))
+        event_id = history_event_id(cluster)
+        def select_with_delta(delta):
+            return select_telegram_delivery_event_ids(
+                [cluster], display_event_ids=[event_id], event_statuses={event_id: "updated"},
+                event_fact_deltas={event_id: list(delta)},
+            )
+
+        self.assertEqual(select_with_delta(expected), [event_id])
+        self.assertEqual(select_with_delta([]), [])
+        self.assertEqual(select_with_delta({"condition:payment-schedule:다른 일정"}), [])
         row.metadata["transaction_value"] = "19,000,000,000"
         bind_corrected_payment_schedules([row, evidence])
         self.assertNotIn("_corrected_payment_schedule", row.metadata)
