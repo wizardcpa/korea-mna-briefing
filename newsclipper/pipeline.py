@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from newsclipper.editorial_updates import bind_corrected_payment_schedules, bind_superseded_loi_questions
+
 import json
 import os
 import re
@@ -232,6 +234,8 @@ def run_pipeline(
     classification_items, canonical_merge_diagnostics = (
         _coalesce_recent_canonical_items(recent_items)
     )
+    bind_corrected_payment_schedules(classification_items)
+    bind_superseded_loi_questions(classification_items)
     bind_corporate_equity_reviews(classification_items)
     classified = [classify_item(item, queries) for item in classification_items]
     relevant_candidates = [

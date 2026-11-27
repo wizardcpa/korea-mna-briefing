@@ -43,6 +43,22 @@ class ForeignCurrencyAmount:
     value: Decimal
 
 
+def financing_or_valuation_role(text: str, start: int, end: int) -> str:
+    """Identify a valuation nickname or funds raised for an acquisition."""
+    before, after = text[max(0, start - 55):start], text[end:end + 36]
+    if re.match(r"\s*(?:원)?(?:대\s*)?대어", after):
+        return "enterprise_value"
+    if re.search(r"(?:\bPF\b|프로젝트\s*파이낸싱)(?:\s*대출)?\s*$", before, re.I):
+        return "financing"
+    if re.match(r"\s*(?:(?:규모(?:의)?|어치)\s*)?(?:EB\b|교환사채)\s*(?:를\s*)?인수", after, re.I):
+        return "financing"
+    if re.search(r"\bRCPS\b|상환전환우선주", before, re.I) and re.match(
+        r"\s*(?:을|를)?\s*(?:유치|조달|투자\s*확약)", after,
+    ):
+        return "financing"
+    return ""
+
+
 def grant_funding_amount_role(text: str, start: int, end: int) -> str:
     """Distinguish a grant and a combined raise-plus-grant announcement from equity proceeds."""
     before = text[max(0, start - 115):start]

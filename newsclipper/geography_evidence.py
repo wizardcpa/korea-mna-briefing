@@ -23,7 +23,7 @@ from typing import Any
 from newsclipper.dedupe import canonical_article_url_key
 from newsclipper.country_codes import ISO_ALPHA2
 from newsclipper.company_extractor import (
-    shareholder_engagement_evidence, subsidiary_sale_rumor_evidence, voting_cap_subscription_evidence,
+    project_stake_parties, shareholder_engagement_evidence, subsidiary_sale_rumor_evidence, voting_cap_subscription_evidence,
 )
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.official_geography import API_METHOD, OfficialCountryLookup, official_lookup_candidate, verified_official_party
@@ -466,6 +466,10 @@ def _registry_party_matches(record: dict, item: NewsItem, role: str, bindings: l
     day = _day(item.published_at)
     announced = _day(scope.get("announced_on"))
     if not day or not announced or day < announced:
+        return False
+    if scope.get("project_stake") and project_stake_parties(item.title, item.raw_snippet) != (
+        scope["buyer"], scope["target"], scope["seller"]
+    ):
         return False
     for party_role in ("buyer", "target"):
         names = {_name(name) for bound_role, name in bindings if bound_role == party_role}

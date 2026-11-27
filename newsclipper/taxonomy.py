@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from newsclipper.editorial_updates import disclosed_family_gift, supervision_topic
+
 from newsclipper import regex as re
 from newsclipper.acquisition_inquiry import acquisition_inquiry_evidence
 from dataclasses import dataclass
@@ -612,6 +614,12 @@ FOREIGN_CONTEXT_TERMS = (
 
 
 def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
+    if item.origin != "dart" and supervision_topic(item.title, item.raw_snippet):
+        return EditorialTaxonomy(EVENT_GOVERNANCE, STATUS_REGULATORY, CONTROL_UNKNOWN,
+                                 INVESTOR_UNKNOWN, GEO_DOMESTIC, ROLE_REGULATORY)
+    if item.origin != "dart" and disclosed_family_gift(item.title, item.raw_snippet):
+        return EditorialTaxonomy(EVENT_GOVERNANCE, STATUS_ANNOUNCED, CONTROL_UNKNOWN,
+                                 INVESTOR_UNKNOWN, infer_geography(item), ROLE_STATUS_UPDATE)
     if item.origin != "dart" and (inquiry := acquisition_inquiry_evidence(item.title, item.raw_snippet)):
         if inquiry["role"] == "recap":
             return EditorialTaxonomy(EVENT_NON_DEAL, STATUS_UNKNOWN, CONTROL_UNKNOWN,
@@ -757,6 +765,8 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
         # An announcement alone also does not prove that closing has happened.
         headline_status = infer_deal_status(item.title, "")
         deal_status = headline_status if headline_status in {STATUS_SIGNED, STATUS_COMPLETED, STATUS_FAILED} else STATUS_ANNOUNCED
+        if deal_status == STATUS_ANNOUNCED and has_reported_property_closing(item):
+            deal_status = STATUS_COMPLETED
     elif item.origin != "dart" and is_personal_liquidity_share_sale(item.title, item.raw_snippet):
         # Personal disposal is separate from another group's buyout, IPO or
         # personnel news in the snippet. Retained control/PRS does not erase
@@ -1835,6 +1845,14 @@ def is_acquisition_outcome_review(title: str, snippet: str = "") -> bool:
 
 def is_portfolio_transaction_impact_analysis(title: str, snippet: str) -> bool:
     """Separate financial-effect commentary from a new named transaction."""
+    # A change to the buyer's funding terms is useful context for the named
+    # acquisition. A separately reported signing or closing remains deal news.
+    parts = re.split(r"[…⋯]|\.{2,}", title, maxsplit=1)
+    if (len(parts) == 2 and re.search(r"RCPS|상환전환우선주", parts[0], re.I)
+            and re.search(r"상환권.{0,10}(?:변경|없애|삭제|제거|포기)", parts[0])
+            and re.search(r"\d[\d,.]*\s*(?:억|조)\s*원?\s*(?:유치|조달)", parts[0])
+            and re.fullmatch(r"\s*[\w&.-]+\s+인수\s*(?:속도|탄력)(?:\s*\[[^]]+\])?\s*", parts[1])):
+        return True
     if not re.search(r"재무\s*구조|원가\s*경쟁력|실적\s*회복|수익성", title):
         return False
     if not re.search(r"비주력\s*매각|사업\s*재편|자산\s*매각", title):
@@ -4242,7 +4260,7 @@ def is_material_legal_reform_event(title: str, snippet: str = "") -> bool:
     """Return true only for a concrete Korean corporate-law milestone."""
 
     headline = _compact(title).lower()
-    if is_merger_remedy_supervision_reform(title, snippet):
+    if supervision_topic(title, snippet) or is_merger_remedy_supervision_reform(title, snippet):
         return True
     if is_mandatory_tender_offer_legal_reform_event(headline):
         return True
@@ -4409,6 +4427,31 @@ def is_current_property_acquisition_announcement(title: str) -> bool:
         r"가능성|유력|후보|나선|나서|채비|타진|[?？]|"
         r"지난해|작년|과거|인수\s*(?:후|이후|당시)", headline,
     )
+
+
+def has_reported_property_closing(item: NewsItem) -> bool:
+    deal = scoped_asset_transaction_evidence(item.title)
+    asset, buyer = deal.get("asset"), deal.get("buyer")
+    if not asset or not buyer or not item.published_at:
+        return False
+    published = item.published_at
+    date_mention = re.compile(r"(?:(\d{4})년\s*)?(?:(\d{1,2})월\s*)?(?<!\d)(\d{1,2})일")
+    closing = re.compile(
+        rf"(?<![가-힣A-Za-z0-9]){re.escape(buyer)}(?:자산운용)?(?:은|는|이|가)\s+"
+        rf"[^.!?…|]{{0,120}}?{re.escape(asset)}(?:의)?\s*인수(?:를)?\s*(?:완료|마무리)했다"
+        r"(?=$|[.\s]|고\s*(?:이날\s*|오늘\s*|\d{1,2}일\s*)?(?:밝혔|공시했|발표했))"
+    )
+    for clause in re.split(r"(?<=[다요])\.|[!?…⋯|]", item.raw_snippet):
+        if not closing.search(clause) or re.search(r"지난해|작년|지난달|지난\s+\d+월|당시|과거|사실무근|부인|오보|허위", clause):
+            continue
+        dates = list(date_mention.finditer(clause))
+        if dates:
+            if all((int(m[1] or published.year), int(m[2] or published.month), int(m[3]))
+                   == (published.year, published.month, published.day) for m in dates):
+                return True
+        elif re.search(r"이날|오늘", clause):
+            return True
+    return False
 
 
 def tender_offer_claim_context(title: str, snippet: str = "") -> str:
@@ -4842,6 +4885,8 @@ def is_unconfirmed_corporate_governance_action(title: str) -> bool:
 def is_incidental_governance_content(title: str, snippet: str = "") -> bool:
     """Separate association appointments and product news from owner events."""
     headline = _compact(title)
+    if re.search(r"(?:인수|합병|매각)\s*(?:를|을)?\s*앞두고.{0,35}(?:전문가|임원|부사장).{0,12}(?:중용|발탁|인사)", headline):
+        return True
     if re.search(r"(?:연합회|협회|협의회|상공회의소)(?:장|의)?[^.!?…⋯]{0,35}(?:회장|차기|선임|선출|인선)", headline):
         # A corporate acquisition can still be the headline's separate action.
         return not bool(re.search(r"(?:경영권|지분|사업부).{0,20}(?:인수|매각|양도)|합병\s*(?:계약|결정|완료)", headline))
@@ -5734,6 +5779,9 @@ def is_merger_remedy_supervision_reform(title: str, snippet: str = "") -> bool:
 
 def is_underwriting_or_acquisition_support(title: str, snippet: str = "") -> bool:
     """Check what is underwritten, or whose program is reporting results."""
+    if re.search(r"(?:\bPF\b|프로젝트\s*파이낸싱)\s*(?:대출채권|대출)?\s*"
+                 r"(?:\d[\d,.조억만\s]*원?\s*)?(?:공동\s*)?인수", title, re.I):
+        return not re.search(r"(?:지분|경영권|사업부|운영권)\s*(?:을|를)?\s*(?:인수|취득|양수)", title)
     if re.search(r"인수\s*창업", title) and re.search(r"(?:성공\s*)?사례\s*\d+\s*건\s*배출", title):
         return True
     if "보험" not in title or "인수" not in title:

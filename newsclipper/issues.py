@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from newsclipper.editorial_updates import disclosed_family_gift, quoted_sale_subject, supervision_topic
+
 from newsclipper import regex as re
 from copy import deepcopy
 from collections import OrderedDict
@@ -686,6 +688,8 @@ STRUCTURED_PARTY_STOPWORDS = {
     "측에",
 }
 CANONICAL_ENTITY_ALIASES = {
+    "삼성디스플레이": ("삼성디스플레이", "삼성D"),
+    "amsosram": ("ams OSRAM", "ams 오스람"),
     # Exact issuer/trading names, not a prefix alias for JYP subsidiaries.
     # Official issuer notice links [JYP Ent] to the Korean legal name:
     # https://www.jype.com/ko/board/ir-news/arhpj33m (2025-03-08).
@@ -1594,6 +1598,8 @@ def _succession_evidence(item: ClassifiedItem) -> dict:
 
 
 def _succession_event_key(item: ClassifiedItem) -> str:
+    if gift := disclosed_family_gift(item.item.title, item.item.raw_snippet):
+        return f"governance:{_canonical_company_name(gift[0])}:family-stake:{gift[1]}"
     evidence = _succession_evidence(item)
     company = _canonical_company_name(str(evidence.get("company") or ""))
     recipient = str(evidence.get("recipient") or "")
@@ -1940,6 +1946,9 @@ def _cluster_items_with_entity_identity(
 
 
 def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
+    sale_subjects = {quoted_sale_subject(row.item.title, row.item.raw_snippet) for row in items}
+    if len(sale_subjects) == 1 and "" not in sale_subjects:
+        return "event:ownership-transfer:" + _canonical_company_name(next(iter(sale_subjects)))
     inquiry_keys = {_acquisition_inquiry_key(item) for item in items}
     if len(inquiry_keys) == 1 and "" not in inquiry_keys:
         return next(iter(inquiry_keys))
@@ -2794,6 +2803,14 @@ def _purchase_filing_of_company_for_sale(filing: ClassifiedItem, news: Classifie
 
 def transaction_scope_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     """Hard scope boundaries shared by semantic and fallback clustering."""
+    if (left.item.origin == right.item.origin == "dart"
+            and left.item.metadata.get("transaction_type") == right.item.metadata.get("transaction_type") == "merger"
+            and left.item.metadata.get("corp_code") == right.item.metadata.get("corp_code")):
+        # One issuer can resolve multiple absorptions on the same board date.
+        left_parties = left.item.metadata.get("transaction_party_roles", {}).get("merger_party", [])
+        right_parties = right.item.metadata.get("transaction_party_roles", {}).get("merger_party", [])
+        if left_parties and right_parties and not set(map(_normalize, left_parties)).intersection(map(_normalize, right_parties)):
+            return True
     if _purchase_filing_of_company_for_sale(left, right) or _purchase_filing_of_company_for_sale(right, left):
         return True
     rumor_left, rumor_right = _subsidiary_rumor_key(left), _subsidiary_rumor_key(right)
@@ -4681,6 +4698,9 @@ def _tax_reform_policy_event_key(item: ClassifiedItem) -> str | None:
 
 
 def merger_remedy_policy_event_key(item: ClassifiedItem) -> str:
+    topic = supervision_topic(item.item.title, item.item.raw_snippet)
+    if topic and item.item.published_at:
+        return f"policy:supervision:{topic}:{item.item.published_at:%Y-%m-%d}"
     if not is_merger_remedy_supervision_reform(item.item.title, item.item.raw_snippet):
         return ''
     if item.item.published_at is None:
@@ -7795,6 +7815,18 @@ def canonical_company_name(value: str) -> str:
     return _canonical_company_name(value)
 
 
+def headline_percentage_purchase(title: str) -> tuple[str, str, str] | None:
+    """A headline that directly connects a buyer, an issuer and a stake."""
+    match = re.match(rf"^\s*(?P<buyer>{COMPANY_CORE})\s*[,，]\s*['‘“\"]?"
+                     rf"(?P<target>{COMPANY_CORE}(?: +{COMPANY_CORE})?)['’”\"]?\s+"
+                     r"지분\s*(?P<pct>\d+(?:\.\d+)?)\s*%\s*(?:인수|취득|매입|확보)(?=$|[\s…⋯·.])", title)
+    if match:
+        buyer, target = (canonical_company_name(match[role]) for role in ("buyer", "target"))
+        if buyer and target and buyer != target:
+            return buyer, target, match["pct"]
+    return None
+
+
 def _canonical_action(action: str) -> str:
     if action in {"acquisition", "control-transfer", "sale-process"}:
         return "acquisition"
@@ -8040,9 +8072,10 @@ def bidder_withdrawal_event_key(item: ClassifiedItem) -> str:
     Only the headline's present action binds the parties. A background
     consortium or a second company's acquisition cannot supply the actor.
     """
-    title = re.sub(r"^\s*(?:\[[^\]]+\]\s*)*", "", item.item.title)
+    # Company mention offsets are measured in the original headline.
+    title = item.item.title
     withdrawal = re.compile(
-        r"철회|중단|접었|손\s*뗐|발\s*뺀|없던\s*일로|"
+        r"철회|중단|접었|손\s*뗐|발(?:을)?\s*(?:뺀|뺐)|없던\s*일로|"
         r"(?:안\s*(?:한|하)|(?:하지\s*)?않기로)"
     )
     if ("인수" not in title or not withdrawal.search(title)
