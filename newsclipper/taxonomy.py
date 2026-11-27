@@ -1845,14 +1845,6 @@ def is_acquisition_outcome_review(title: str, snippet: str = "") -> bool:
 
 def is_portfolio_transaction_impact_analysis(title: str, snippet: str) -> bool:
     """Separate financial-effect commentary from a new named transaction."""
-    # A change to the buyer's funding terms is useful context for the named
-    # acquisition. A separately reported signing or closing remains deal news.
-    parts = re.split(r"[…⋯]|\.{2,}", title, maxsplit=1)
-    if (len(parts) == 2 and re.search(r"RCPS|상환전환우선주", parts[0], re.I)
-            and re.search(r"상환권.{0,10}(?:변경|없애|삭제|제거|포기)", parts[0])
-            and re.search(r"\d[\d,.]*\s*(?:억|조)\s*원?\s*(?:유치|조달)", parts[0])
-            and re.fullmatch(r"\s*[\w&.-]+\s+인수\s*(?:속도|탄력)(?:\s*\[[^]]+\])?\s*", parts[1])):
-        return True
     if not re.search(r"재무\s*구조|원가\s*경쟁력|실적\s*회복|수익성", title):
         return False
     if not re.search(r"비주력\s*매각|사업\s*재편|자산\s*매각", title):

@@ -17,6 +17,7 @@ from newsclipper.acquisition_inquiry import acquisition_inquiry_evidence
 from newsclipper.amounts import grant_funding_amount_role, iter_korean_won_amounts, iter_foreign_currency_amounts, korean_won_amounts_compatible
 from newsclipper.transaction_evidence import current_action_after_background, failure_is_transaction_outcome
 from newsclipper.company_extractor import (
+    additive_particle_subject, named_people,
     COMPANY_CORE,
     clean_company_candidate, extract_companies, headline_equity_parties,
     headline_share_disposal_target, headline_sale_process_target, union_merger_company,
@@ -3028,7 +3029,39 @@ def _unproven_equity_filing_link(left: ClassifiedItem, right: ClassifiedItem) ->
     return len(shared) < 2 or not left_targets.intersection(right_targets)
 
 
+_PUBLIC_SELLER_RE = re.compile(
+    r"(?:정부|서울시|서울특별시|부산시|부산광역시|대구시|대구광역시|인천시|인천광역시|광주시|광주광역시|"
+    r"대전시|대전광역시|울산시|울산광역시|세종시|세종특별자치시|경기도|강원도|강원특별자치도|충청북도|충북도|"
+    r"충청남도|충남도|전라북도|전북도|전북특별자치도|전라남도|전남도|경상북도|경북도|경상남도|경남도|"
+    r"제주도|제주특별자치도)"
+)
+
+
 def _ownership_event_id(item: ClassifiedItem) -> str | None:
+    event_id = _headline_ownership_event_id(item)
+    if event_id and item.item.origin != "dart":
+        subject = event_id.removeprefix("event:ownership-transfer:")
+        if subject in {_canonical_company_name(name)
+                       for name in named_people(item.item.title + " " + item.item.raw_snippet)}:
+            # A person who sells shares is not the company being sold.
+            return None
+        if _PUBLIC_SELLER_RE.fullmatch(subject):
+            # 11/27 "경기도, K-컬처밸리 아레나 704억원에 매각 추진": a province
+            # or the government sells an asset; it is not itself for sale.
+            asset = re.match(
+                rf"^\s*(?:\[[^\]]*\]\s*)*{_PUBLIC_SELLER_RE.pattern}\s*[,，]\s*['‘\"“]?(?P<asset>[^…⋯,，'’\"”]{{2,30}}?)['’\"”]?\s*"
+                r"(?:[\d,.]+\s*(?:조|억)\s*원?(?:에|대)?\s*)?(?:매각|양도|민간\s*매각)", item.item.title)
+            # A named asset is no company name; keep its compact spelling.
+            name = re.sub(r"[^가-힣a-z0-9]", "", asset.group("asset").lower()) if asset else ""
+            return "event:ownership-transfer:" + name if name and not _PUBLIC_SELLER_RE.fullmatch(name) else None
+        named = next((name for name in re.findall(r"[가-힣A-Za-z0-9&]+도(?=\s)", item.item.title)
+                      if _canonical_company_name(name) == subject), "")
+        if named and (corrected := additive_particle_subject(named, item.item.title, item.item.raw_snippet)) != named:
+            return "event:ownership-transfer:" + _canonical_company_name(corrected)
+    return event_id
+
+
+def _headline_ownership_event_id(item: ClassifiedItem) -> str | None:
     # Never let a loose ownership-target regex overrule this headline's
     # explicit seller/tranche or buyer/target identity during coalescing.
     if _headline_stake_alias(item.item.title):
@@ -6933,6 +6966,18 @@ def _canonical_deal_key(item: ClassifiedItem, normalized: str, action: str) -> s
             value for raw in _structured_role_party_values(roles, ("buyer", "acquirer"))
             if (value := _canonical_structured_party_name(raw))
         }
+        group_buyer = any(re.search(r"\s외\s*\d+\s*인$", str(raw).strip())
+                          for raw in _structured_role_party_values(roles, ("buyer", "acquirer")))
+        if item.item.origin == "dart" and group_buyer and len(targets) == 1:
+            # "멀리건투자조합 외 6인" became "외 1인" in a correction. A buyer
+            # group's head count is no identity; the filing seller is.
+            sellers = {
+                value for raw in _structured_role_party_values(roles, ("seller",))
+                if (value := _canonical_structured_party_name(raw))
+            }
+            issuer = _canonical_company_name(item.item.title.partition(" - ")[0])
+            if sellers == {issuer} and targets.isdisjoint(sellers):
+                return "deal:" + "|".join(sorted(targets | sellers)) + "|acquisition"
         if len(targets) == 1 and len(buyers) == 1 and targets.isdisjoint(buyers):
             return "deal:" + "|".join(sorted(targets | buyers)) + "|acquisition"
 
@@ -7734,6 +7779,14 @@ def _funding_investor_context(company: str, title: str) -> bool:
 
 
 def _canonical_entities(item: ClassifiedItem, normalized: str) -> list[str]:
+    found = _canonical_text_entities(item, normalized)
+    if item.item.origin == "dart":
+        return found
+    people = {_canonical_company_name(name) for name in named_people(item.item.title + " " + item.item.raw_snippet)}
+    return [name for name in found if name not in people]
+
+
+def _canonical_text_entities(item: ClassifiedItem, normalized: str) -> list[str]:
     succession = _succession_evidence(item)
     if succession.get("company"):
         # The donor/recipient are typed people, not additional companies.

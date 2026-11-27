@@ -51,8 +51,12 @@ class EditorialUpdatesTest(unittest.TestCase):
         row = self.article("[단독] 완성차 부품사 ‘라이쏠’ 매각 검토",
                            "라이쏠 최대주주 측이 매각 주관사로 삼정KPMG를 선정했다. 추산 500억원. 라이쏠 측은 매각을 진행하는 것은 아니라고 밝혔다.")
         cluster = self.cluster(row)
-        self.assertIn("매각 진행 부인", delivery_cluster_title(cluster))
-        self.assertFalse(any(v.startswith("price:") for v in material_event_facts(cluster)))
+        # The publisher's headline stays; the denial is a visible supplement.
+        self.assertEqual(delivery_cluster_title(cluster), "완성차 부품사 ‘라이쏠’ 매각 검토")
+        facts = material_event_facts(cluster)
+        entries = dict(_telegram_supplement_entries(cluster.representative, evidence_facts=facts))
+        self.assertEqual(entries.get("회사 측 매각 진행 부인"), {"status:company-denied-sale"})
+        self.assertFalse(any(v.startswith("price:") for v in facts))
 
     def test_corrected_payment_schedule_requires_matching_consideration(self):
         row = self.article("드림인사이트 - [기재정정]최대주주변경을수반하는주식양수도계약체결")
@@ -89,4 +93,5 @@ class EditorialUpdatesTest(unittest.TestCase):
         cluster = self.cluster(row)
         self.assertEqual(public_cluster_section(cluster), "지배구조·상속·승계")
         self.assertIn("governance:", history_event_id(cluster))
-        self.assertIn("증여", delivery_cluster_title(cluster))
+        self.assertEqual(delivery_cluster_title(cluster), row.title)
+        self.assertIn("오너 일가 지분 증여", dict(_telegram_supplement_entries(cluster.representative)))

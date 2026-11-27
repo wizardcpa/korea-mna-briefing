@@ -64,7 +64,7 @@ LEADING_ROLE_PARTICLE_PREFIX_RE = re.compile(
 )
 
 STOPWORDS = {
-    "지분구조", "정정보도",
+    "지분구조", "정정보도", "노조", "노동조합", "사측",
     "완전",
     "위기",
     "보험업계",
@@ -2830,6 +2830,13 @@ def headline_acquisition_financing_target(title: str) -> str:
         rf"(?<![가-힣A-Za-z0-9])(?P<target>{COMPANY_CORE})\s+"
         r"인수\s*(?:자금|금융|재원|대금)", title,
     )
+    if not match:
+        # "RCPS 상환권 없애고 750억 유치…SK스토아 인수 속도": funds raised
+        # for a named pending acquisition.
+        match = re.search(
+            rf"(?:유치|조달|확보|마련)[^…⋯]{{0,6}}(?:…|⋯|\.{{2,}}|,|·)\s*(?P<target>{COMPANY_CORE})\s+"
+            r"인수\s*(?:속도|탄력|가속|청신호|박차)", title,
+        )
     if match and re.search(r"(?:과|와)$", match.group("target")):
         # "우리투자증권과 인수금융 협의": the lender, not the acquired company.
         # The target is then the quoted acquisition ("'윌비에스엔티 인수'").
@@ -3402,6 +3409,49 @@ def project_stake_parties(title: str, snippet: str) -> tuple[str, str, str] | No
     return buyer, project, seller
 
 
+_NAMED_PERSON_RE = re.compile(
+    r"(?:배우|가수|탤런트|방송인|아나운서|공동\s*창업자(?:인|이자)?|창업자(?:인|이자)?)\s+([가-힣]{2,4}?)"
+    r"(?=씨|[의이가은는과와를을도]\s|[의이가은는과와를을도]$|\s|$|[,.…])"
+    r"|(?<![가-힣])([가-힣]{2,4}?)\s*(?:배우|씨)(?=[의이가은는과와를을도]|\s|[,.…'’\"”]|$)"
+)
+
+
+def named_people(text: str) -> set[str]:
+    """Names the text itself calls an actor, entertainer or co-founder.
+
+    11/27: "공동 창업자인 정우성의 사내이사 사임", "이정재 배우 개인의 이익" —
+    a person can sell shares but is never the company sold, and never a
+    related company on the card.
+    """
+    names = set()
+    for match in _NAMED_PERSON_RE.finditer(text or ""):
+        name = match.group(1) or match.group(2)
+        if name and name not in {"전속", "소속", "주연", "조연", "신인", "여성", "남성", "해외", "국내"}:
+            names.add(name)
+    return names
+
+
+def additive_particle_subject(name: str, title: str, snippet: str) -> str:
+    """Read the additive particle off a headline subject the body names without it.
+
+    11/27: "더플레이어스도 매각…팩텀PE 춘천 골프장 회수 막바지" means
+    "더플레이어스(CC), too, is being sold"; the article body names only
+    더플레이어스CC. The full form with 도 must be absent from the body, and
+    the body must name one form of the bare name.
+    """
+    if not name.endswith("도") or len(name) < 4:
+        return name
+    bare = name[:-1]
+    boundary = r"(?=$|[^가-힣A-Za-z0-9]|[은는이가을를의와과에])"
+    if re.search(rf"(?<![가-힣A-Za-z0-9]){re.escape(name)}{boundary}", snippet):
+        return name
+    if not re.search(rf"(?<![가-힣A-Za-z0-9]){re.escape(name)}\s+(?:매각|인수|매물|합병|팔)", title):
+        return name
+    forms = {match[1] for match in re.finditer(
+        rf"(?<![가-힣A-Za-z0-9]){re.escape(bare)}((?:[A-Z]{{1,4}}|컨트리클럽|골프클럽|골프장)?){boundary}", snippet)}
+    return bare + next(iter(forms)) if len(forms) == 1 else name
+
+
 def attach_companies(item: NewsItem) -> None:
     previous = item.metadata.pop("acquisition_inquiry_parties", None)
     if isinstance(previous, list) and len(previous) == 2:
@@ -3508,7 +3558,11 @@ def attach_companies(item: NewsItem) -> None:
         item.metadata["transaction_party_roles"] = {}
         item.metadata.pop("transaction_parties", None)
     evidence = _extract_company_evidence(item)
-    companies = evidence["companies"]
+    people = named_people(item.title + " " + item.raw_snippet) if item.origin != "dart" else set()
+    companies = list(dict.fromkeys(
+        additive_particle_subject(company, item.title, item.raw_snippet) if item.origin != "dart" else company
+        for company in evidence["companies"] if company not in people
+    ))
     if companies:
         item.metadata["companies"] = companies
         item.metadata["company_provenance"] = evidence["provenance"]
@@ -3590,6 +3644,11 @@ def attach_companies(item: NewsItem) -> None:
                 clean_html_text(item.raw_snippet),
                 companies,
             )
+        if people and isinstance(roles, dict) and roles.get("target"):
+            # A named actor or co-founder selling shares is a seller, not
+            # the company sold (11/27 "정우성 지분 매각→…").
+            targets = [value for value in roles["target"] if value not in people]
+            roles = {**roles, "target": targets} if targets else {k: v for k, v in roles.items() if k != "target"}
         if roles:
             item.metadata["transaction_party_roles"] = roles
     resource = resource_asset_transaction(item.title, item.raw_snippet)

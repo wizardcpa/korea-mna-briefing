@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from newsclipper.editorial_updates import denied_sale_title, disclosed_family_gift, loi_receipt, quoted_sale_subject
+from newsclipper.editorial_updates import company_denied_sale, disclosed_family_gift, loi_receipt, quoted_sale_subject
 
 import hashlib
 import html
@@ -28,7 +28,7 @@ from newsclipper.amounts import (
 from newsclipper.dart_details import is_dart_schema_label_value
 from newsclipper.dedupe import canonical_article_url_key
 from newsclipper.company_extractor import (
-    clean_company_candidate,
+    clean_company_candidate, named_people,
     editorial_transaction_subject,
     explicit_ipo_roundup_title_issuers,
     headline_primary_transaction_clause,
@@ -1540,8 +1540,9 @@ def _headline_bridge_names(items: list[ClassifiedItem]) -> set[str]:
                         item.item.title)
         if lead and clean_company_candidate(lead.group(1)):
             values.append(lead.group(1))
+        people = named_people(item.item.title + " " + item.item.raw_snippet)
         for value in values:
-            if not isinstance(value, str):
+            if not isinstance(value, str) or value in people:
                 continue
             for form in (value, canonical_company_name(value)):
                 compact = compact_entity_text(form)
@@ -1560,10 +1561,15 @@ def _headline_bridge_candidate(
                             "event:governance-analysis:", "event:report:")):
         return None
     news = [item for item in items if item.item.origin != "dart"]
-    if not news or not any(item.story_role in {"transaction", "status_update"} for item in news):
-        return None
     if isinstance(events.get(event_id), dict) or any(
             event_url_hash(item.item.url) in ids_by_url_hash for item in items):
+        return None
+    if not news and (corrected := _corrected_transfer_filing_issuer(items)):
+        # A correction refers to an earlier filing whose news card may have
+        # been delivered under an article ID (11/23 드림인사이트).
+        party_facts = {fact for fact in material_event_facts(items) if fact.startswith("party:")}
+        return [{corrected}], "transfer", party_facts, [item.item.title for item in items]
+    if not news or not any(item.story_role in {"transaction", "status_update"} for item in news):
         return None
     families = {family for item in news if (family := _headline_deal_family(item.item.title))}
     if len(families) != 1:
@@ -1576,7 +1582,10 @@ def _headline_bridge_candidate(
                 break
         else:
             groups.append({name})
-    if len(groups) < 2:
+    # One named party can still match a delivered filing that names only its
+    # issuer (completion, correction or business-transfer filings); every
+    # other delivered card must name two of today's parties.
+    if not groups:
         return None
     party_facts = {fact for fact in material_event_facts(items) if fact.startswith("party:")}
     titles = [item.item.title for item in news if item.story_role in {"transaction", "status_update"}]
@@ -1637,7 +1646,62 @@ def _headline_bridge_matches(groups: list[set[str]], family: str, titles: list[s
     )
     if named >= 2:
         return True
-    return named == 1 and _delivered_completion_filing_covers(title, groups, titles)
+    return named == 1 and (_delivered_completion_filing_covers(title, groups, titles)
+                           or _delivered_report_of_corrected_filing(title, groups, titles)
+                           or _delivered_unit_transfer_filing_covers(title, groups, titles))
+
+
+_UNIT_TRANSFER_FILING_RE = re.compile(
+    r"^\s*([^\s-][^-]*?)\s*-\s*(?:\[[^\]]*\]\s*)?(?:주요사항보고서\s*[(（])?영업양(?:도|수)결정")
+_UNIT_SALE_HEADLINE_RE = re.compile(r"(?:사업부|사업\s*부문|영업)\s*(?:매각|양도|양수|대금)")
+
+
+def _delivered_unit_transfer_filing_covers(title: str, groups: list[set[str]], titles: list[str]) -> bool:
+    """A delivered business-transfer filing covers today's report of that issuer's unit sale.
+
+    11/24 sent "아티스트컴퍼니 - [기재정정]주요사항보고서(영업양도결정)";
+    11/27 reported the delayed payment for that unit. The filing title names
+    only its issuer, so like a completion filing it can name one party.
+    """
+    match = _UNIT_TRANSFER_FILING_RE.match(title)
+    if not match:
+        return False
+    issuer = compact_entity_text(canonical_company_name(match.group(1)) or match.group(1))
+    if len(issuer) < 2 or not any(any(name == issuer or _same_actor(name, issuer) for name in group) for group in groups):
+        return False
+    return bool(titles) and all(_UNIT_SALE_HEADLINE_RE.search(value) for value in titles)
+
+
+_CORRECTED_TRANSFER_FILING_RE = re.compile(
+    r"^\s*([^\s-][^-]*?)\s*-\s*\[(?:기재|첨부)?정정\]\s*(?:주요사항보고서\s*[(（])?"
+    r"(?:최대주주변경을수반하는주식양수도계약체결|타법인주식및출자증권(?:양수|양도|취득|처분)결정)"
+)
+
+
+def _corrected_transfer_filing_issuer(items: list[ClassifiedItem]) -> str:
+    """The issuer of a share-transfer correction filing, when that is all the card holds."""
+    issuers = set()
+    for item in items:
+        match = _CORRECTED_TRANSFER_FILING_RE.match(item.item.title)
+        if item.item.origin != "dart" or not match:
+            return ""
+        issuers.add(compact_entity_text(canonical_company_name(match.group(1)) or match.group(1)))
+    return next(iter(issuers)) if len(issuers) == 1 and len(next(iter(issuers))) >= 2 else ""
+
+
+def _delivered_report_of_corrected_filing(title: str, groups: list[set[str]], titles: list[str]) -> bool:
+    """A delivered report led by the issuer of today's share-transfer correction.
+
+    The headline must lead with that issuer and report its share transfer
+    contract; a later analysis or another deal of the issuer is not enough.
+    """
+    if not titles or not all(_CORRECTED_TRANSFER_FILING_RE.match(value) for value in titles):
+        return False
+    issuer = next(iter(groups[0])) if len(groups) == 1 and len(groups[0]) == 1 else ""
+    lead = re.match(r"^\s*(?:\[[^\]]*\]\s*)*['‘\"“]?([가-힣A-Za-z0-9&·]+)", title)
+    if not issuer or not lead or compact_entity_text(lead.group(1)) != issuer:
+        return False
+    return bool(re.search(r"(?:지분|주식|경영권)[^…⋯]{0,14}(?:양도|양수|매각|처분|취득)\s*(?:계약|결정)|최대\s*주주\s*변경", title))
 
 
 # 11/25 sent "에스엠국일 - 합병등종료보고서(합병)"; on 11/26 "SM그룹 에스엠국일,
@@ -1860,7 +1924,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             continue
         if quoted_sale_subject(item.title, item.raw_snippet):
             facts.add("status:sale-review")
-            if denied_sale_title(item.title, item.raw_snippet):
+            if company_denied_sale(item.title, item.raw_snippet):
                 facts.add("status:company-denied-sale")
             continue
         if item.origin != "dart" and current_disposal_parties(item.title):

@@ -13,6 +13,7 @@ from newsclipper.country_codes import ISO_ALPHA2
 from newsclipper.company_extractor import project_stake_parties
 from newsclipper.geography_evidence import (
     _article_text, _fetch_article, _load_registry, _valid_registry_row, _location_evidence, _PLACES,
+    _KOREAN_OPERATING_REGIONS,
     load_country_cache, save_country_cache, transaction_asset_location,
     validated_geography_parties, transaction_geography_headline,
 )
@@ -43,6 +44,34 @@ _STORE_SALE = re.compile(
     r"^(?:[^,，…]{2,30}[,，]\s*)?(?P<place>서울|인천|대전|대구|광주|부산|울산|세종)\s+"
     r"(?P<store>[가-힣A-Za-z0-9]{2,25}?)점?(?:을|를)?\s+(?:매각|양도)(?:\s|$|…)"
 )
+
+
+# 11/27: "경남 통영 해상풍력 발전사업" places the project in Korea, whoever
+# its exiting partner is; "도쿄가스(9531)는 … 니지오 합동회사를" is a
+# Tokyo-listed issuer (Korean codes have six digits) and a Japanese legal form.
+_LISTING_CODE = re.compile(r"(?P<name>[가-힣A-Za-z0-9&]{2,20})\s*[(（](?!19\d\d|20\d\d)(?P<code>\d{4})[)）](?=[은는이가의]|\s)")
+_JAPAN_MARKER = re.compile(r"합동회사|도쿄증권거래소|도쿄증시|東証|(?:프라임|스탠다드|그로스)\s*시장|간이합병[·ㆍ\s]*약식합병")
+
+
+def _located_project(title, snippet):
+    """A project stake whose project the article places in a Korean region."""
+    parties = project_stake_parties(title, snippet)
+    if not parties:
+        return ""
+    project = parties[1]
+    place = project.split()[0]
+    if re.search(rf"(?<![가-힣])(?:{_KOREAN_OPERATING_REGIONS})\s+{re.escape(place)}\s*(?:{re.escape(project.split()[-1])})?",
+                 f"{title} {snippet}"):
+        return project
+    return ""
+
+
+def _japan_listed_subject(title, snippet):
+    """The headline lead, when the article gives it a four-digit code and a Japanese marker."""
+    lead = re.match(r"^\s*(?:\[[^\]]*\]\s*)*([가-힣A-Za-z0-9&]{2,20})\s*[,，]", title)
+    if not lead or not _JAPAN_MARKER.search(f"{title} {snippet}"):
+        return ""
+    return lead[1] if any(match["name"] == lead[1] for match in _LISTING_CODE.finditer(snippet)) else ""
 
 
 def _object(name, title):
@@ -201,7 +230,13 @@ def assess_target_market(cluster, profiles):
             rf"(?<![가-힣A-Za-z0-9]){re.escape(store['store'])}점(?:[은는이가을를의]|\s|$)",
             item.raw_snippet,
         )
-        if located_store:
+        located_project = _located_project(item.title, item.raw_snippet) if item.origin != "dart" else ""
+        japan_listed = _japan_listed_subject(item.title, item.raw_snippet) if item.origin != "dart" else ""
+        if japan_listed:
+            add("JP", japan_listed, "listing_code", item.url)
+        if located_project:
+            add("KR", located_project, "located_asset", item.url)
+        elif located_store:
             add("KR", store["place"] + " " + store["store"] + "점", "located_asset", item.url)
         elif asset:
             add(asset["country"], asset["asset"], "located_asset", item.url)
@@ -213,6 +248,7 @@ def assess_target_market(cluster, profiles):
         korean_participant |= any(p["role"] in {"seller", "buyer"} and p["country"] == "KR" for p in parties)
         korean_participant |= any(str(meta.get(field) or "").strip().upper() == "KR"
                                   for field in ("buyer_country", "seller_country"))
+        # A located project still records its verified issuer below.
         if located_store or asset or asset_match or (named_golf and _object(named_golf[1], head)):
             continue
         for party in parties:
@@ -397,7 +433,8 @@ def foreign_target_signal(cluster) -> bool:
     """A foreign amount or place that could locate the acquired business itself."""
     for text in _cluster_texts(cluster):
         text = _FOREIGN_COUNTERPARTY.sub(" ", text)
-        if _FOREIGN_CURRENCY.search(text) or _FOREIGN_PLACE.search(text) or _FOREIGN_ENTITY_SUFFIX.search(text):
+        if (_FOREIGN_CURRENCY.search(text) or _FOREIGN_PLACE.search(text) or _FOREIGN_ENTITY_SUFFIX.search(text)
+                or _LISTING_CODE.search(text)):
             return True
     return False
 

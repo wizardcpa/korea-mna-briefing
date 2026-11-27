@@ -714,6 +714,10 @@ def _cluster_reason_codes(
         )
         and not _has_authoritative_dart_transaction_evidence(cluster, facts)
         and not _has_resolved_transaction_subject(cluster, event_id, evidence)
+        # History matched a delivered card of this deal by its headline; that
+        # card's identity stands in for the article's missing one.
+        and not any(isinstance(prior := row.item.metadata.get("_prior_inquiry_report"), dict)
+                    and prior.get("basis") == "headline-bridge" for row in cluster.items)
     ):
         reasons.add("article_fallback_transaction_identity")
 

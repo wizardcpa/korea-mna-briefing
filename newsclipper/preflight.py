@@ -1476,6 +1476,28 @@ def _fold_named_transaction_variants(clusters: list[IssueCluster]) -> tuple[list
     return [cluster for cluster in clusters if id(cluster) not in folded], changes
 
 
+def _unit_sale_report_of_filing(cluster: IssueCluster, anchor: IssueCluster) -> bool:
+    """Today's report of a business-unit sale by the issuer of today's transfer filing.
+
+    11/27: "정우성 지분 매각→광고 사업부 대금 지급 지연…아티스트컴퍼니" and
+    "아티스트컴퍼니 - [기재정정]주요사항보고서(영업양도결정)" are one sale.
+    The filing title names only its issuer, so no actor match is possible.
+    """
+    from newsclipper.event_history import _UNIT_SALE_HEADLINE_RE, _UNIT_TRANSFER_FILING_RE
+
+    filings = [item for item in anchor.items if item.item.origin == "dart"]
+    if not filings or any(item.item.origin != "dart" for item in anchor.items):
+        return False
+    issuers = {compact_entity_text(canonical_company_name(match.group(1)) or match.group(1))
+               for item in filings if (match := _UNIT_TRANSFER_FILING_RE.match(item.item.title))}
+    if len(issuers) != 1 or len(filings) != len([i for i in filings if _UNIT_TRANSFER_FILING_RE.match(i.item.title)]):
+        return False
+    issuer = next(iter(issuers))
+    return len(issuer) >= 2 and all(
+        issuer in compact_entity_text(item.item.title) and _UNIT_SALE_HEADLINE_RE.search(item.item.title)
+        for item in cluster.items)
+
+
 def _fold_same_deal_followups(clusters: list[IssueCluster]) -> tuple[list[IssueCluster], list[dict[str, Any]]]:
     """Fold a same-day commentary or unanchored report into the one deal card it covers.
 
@@ -1502,7 +1524,14 @@ def _fold_same_deal_followups(clusters: list[IssueCluster]) -> tuple[list[IssueC
         if not (commentary or unanchored):
             continue
         matches = []
-        for anchor in anchors:
+        if unanchored:
+            # A filing alone is not an anchor for actor matching, but its
+            # issuer's same-day unit-sale report belongs to it.
+            matches = [filing for filing in clusters if filing is not cluster
+                       and effective_event_type(rep) == effective_event_type(filing.representative)
+                       and _unit_sale_report_of_filing(cluster, filing)
+                       and not _merge_would_be_withheld([filing, cluster])]
+        for anchor in ([] if matches else anchors):
             parties = _cluster_party_names(anchor)
             titles = [compact_entity_text(item.item.title) for item in cluster.items]
             if commentary:

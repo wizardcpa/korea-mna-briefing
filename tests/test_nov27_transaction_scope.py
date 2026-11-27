@@ -3,7 +3,8 @@ import unittest
 
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries
-from newsclipper.event_history import material_event_facts
+from newsclipper.event_history import history_event_id, material_event_facts
+from newsclipper.preflight import run_daily_preflight
 from newsclipper.issues import bidder_withdrawal_event_key
 from newsclipper.models import NewsItem
 from newsclipper.renderers import _transaction_status_label
@@ -35,7 +36,10 @@ class TransactionScopeTests(unittest.TestCase):
         news = self.article("누리금융, 가온물류 지분 51%를 750억원에 인수")
         self.assertIn("price:750억원", material_event_facts([news]))
         financing = self.article("RCPS 상환권 없애고 750억 유치…SK스토아 인수 속도")
-        self.assertEqual(financing.event_type, "market_insight")
+        # Funds raised for a named pending acquisition belong to that sale,
+        # not to a standalone commentary card.
+        self.assertEqual(history_event_id(run_daily_preflight([financing]).clusters[0]),
+                         "event:ownership-transfer:sk스토아")
 
     def test_debt_underwriting_personnel_and_intervention_claims(self):
         for title in [
