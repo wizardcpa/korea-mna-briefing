@@ -140,7 +140,7 @@ def is_bidder_withdrawal(title: str, snippet: str = "") -> bool:
     match = re.search(
         r"인수(?:전)?(?:\s*(?:참여|추진|검토(?:했다가)?|계획|의향))?(?:에서|서|을|를)?\s*"
         r"(?:안\s*(?:한다|하기로|하겠다)|않기로|하지\s*않기로|"
-        r"(?:(?:최종|공식)\s*)?(?:철회|중단)|(?:최종\s*)?접었|손\s*뗐|발\s*뺀|없던\s*일로)", main,
+        r"(?:(?:최종|공식)\s*)?(?:철회|중단)|(?:최종\s*)?접었|손\s*뗐|발(?:을)?\s*(?:뺀|뺐)|없던\s*일로)", main,
     )
     return bool(match and _modality(main, match.start(), match.end()) == "asserted")
 

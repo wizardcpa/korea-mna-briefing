@@ -2,6 +2,44 @@
   "schema_version": 1,
   "entities": [
     {
+      "name": "현대건설", "canonical_name": "현대건설", "country": "KR", "relationship": "exact_legal_entity",
+      "source_url": "https://en.hdec.kr/kr/company/contact.aspx", "official_domains": ["hdec.kr"],
+      "checked_at": "2026-11-27", "verification_method": "official_page",
+      "evidence_text": "현대건설 본사 위치 안내에 서울 종로구 율곡로 75가 명시되어 있다."
+    },
+    {
+      "name": "통영 해상풍력", "canonical_name": "통영미래해상풍력", "country": "KR",
+      "relationship": "notified_transaction_party",
+      "transaction_scope": {"buyer": "현대건설", "target": "통영 해상풍력", "seller": "RWE", "announced_on": "2026-11-26", "project_stake": true},
+      "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000699",
+      "official_domains": ["dart.fss.or.kr"], "checked_at": "2026-11-26", "verification_method": "official_page",
+      "evidence_text": "11월 26일 지분 취득 결정에서 발행회사는 국내 통영미래해상풍력이고, 현대건설이 RWE OffshoreWind 보유 지분을 추가 취득한다."
+    },
+    {
+      "name": "교리쓰전기", "canonical_name": "協立電機株式会社", "country": "JP", "relationship": "exact_legal_entity",
+      "source_url": "https://www.kdwan.co.jp/news/info/281/", "official_domains": ["kdwan.co.jp"],
+      "checked_at": "2026-11-26", "verification_method": "official_page",
+      "evidence_text": "교리쓰전기 합병 공고는 일본에 본사를 둔 존속회사 協立電機株式会社를 명시한다."
+    },
+    {
+      "name": "전자기연공업", "canonical_name": "電子技研工業株式会社", "country": "JP", "relationship": "exact_legal_entity",
+      "source_url": "https://www.kdwan.co.jp/news/info/281/", "official_domains": ["kdwan.co.jp"],
+      "checked_at": "2026-11-26", "verification_method": "official_page",
+      "evidence_text": "교리쓰전기가 공시한 일본 내 흡수합병의 소멸회사는 電子技研工業株式会社다."
+    },
+    {
+      "name": "도쿄가스", "canonical_name": "東京瓦斯株式会社", "country": "JP", "relationship": "exact_legal_entity",
+      "source_url": "https://www.tokyo-gas.co.jp/en/IR/support/pdf/20261126-01e.pdf", "official_domains": ["tokyo-gas.co.jp"],
+      "checked_at": "2026-11-26", "verification_method": "official_page",
+      "evidence_text": "도쿄가스의 11월 26일 합병 공시는 일본 법인 東京瓦斯株式会社를 존속회사로 명시한다."
+    },
+    {
+      "name": "니지오", "canonical_name": "ニジオ合同会社", "country": "JP", "relationship": "exact_legal_entity",
+      "source_url": "https://www.tokyo-gas.co.jp/en/IR/support/pdf/20261126-01e.pdf", "official_domains": ["tokyo-gas.co.jp"],
+      "checked_at": "2026-11-26", "verification_method": "official_page",
+      "evidence_text": "도쿄가스 합병 공시에서 일본 법인 ニジオ合同会社가 피합병회사로 확인된다."
+    },
+    {
       "name": "샘표", "canonical_name": "샘표", "country": "KR", "relationship": "exact_legal_entity",
       "source_url": "https://kind.krx.co.kr/external/2026/03/06/000319/20260306000757/00591.htm",
       "official_domains": ["kind.krx.co.kr"], "checked_at": "2026-11-19", "verification_method": "official_page",

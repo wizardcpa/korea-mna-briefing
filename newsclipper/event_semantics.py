@@ -10,6 +10,28 @@ def compact_event_text(value: str) -> str:
     return re.sub(r"\s+", "", str(value or "")).lower()
 
 
+def minority_sale_subject(title: str) -> str:
+    match = re.match(r"^(?:\[[^\]]+\]\s*)?(?:['‘“][^'’”]+['’”]\s*)?"
+                     r"([가-힣A-Za-z0-9&]{2,40})\s*[,，]?\s*소수\s*지분(?:이|을)?\s*(?:매각|매물)", title)
+    return match[1] if match else ""
+
+
+def minority_sale_proposal_adviser(title: str, snippet: str) -> str:
+    """Bind a named adviser and current inbound proposals to the target."""
+    issuer = minority_sale_subject(title)
+    if not issuer:
+        return ""
+    for clause in re.split(r"[.!?…|]", snippet):
+        if re.search(r"지난해|당시|과거|예정|가능성|계획|부인|않았|않고", clause):
+            continue
+        match = re.search(r"([가-힣A-Za-z0-9&]{2,40})(?:를|을)\s*매각\s*주관사로\s*(?:두고|선정해)"
+                          rf"[^.!?…|]{{0,80}}{re.escape(issuer)}\s*지분\s*거래\s*(?:제안|방안)(?:을|를)?\s*"
+                          r"(?:받아\s*보고\s*있|접수하고\s*있|접수했)", clause)
+        if match:
+            return match[1]
+    return ""
+
+
 def has_rejected_transaction_application(title: str) -> bool:
     """A rejected acquisition application differs from a rejected challenge.
 
@@ -106,6 +128,9 @@ def is_business_dispute_without_current_deal(title: str, snippet: str = "") -> b
     dispute = bool(
         re.search(r"기술.{0,6}(?:탈취|유출).{0,12}(?:의혹|분쟁|논란)|(?:탈취|유출)의혹", dense)
         or (re.search(r"레이블|소속사", dense) and re.search(r"갈등|분쟁|족쇄", dense))
+        or (re.search(r"(?:인수|매각).{0,24}(?:도왔|개입|조력|관여)", dense)
+            and re.search(r"의혹|주장|반박|허위|사실무근|정정보도", dense)
+            and not re.search(r"(?:경찰|검찰|법원|국회)(?:에)?출석|압수수색|수사착수|기소|선고", dense))
     )
     if not dispute:
         return False

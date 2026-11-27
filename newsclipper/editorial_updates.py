@@ -1,0 +1,144 @@
+"""Source-local observations used when deciding what a briefing can claim."""
+from __future__ import annotations
+
+import re
+from datetime import timedelta
+
+from .models import NewsItem
+
+
+def supervision_topic(title: str, snippet: str = "") -> str:
+    """A dated supervisory announcement is independent of the deals it cites."""
+    if re.search(r"금감원|금융감독원", title) and re.search(
+        r"공개매수(?:\s*(?:신고서|공시))?\s*심사.{0,12}(?:내실화|강화|개선)", title
+    ):
+        return "fss:tender-disclosure-review"
+    if not re.search(r"개인정보위|개인정보보호위원회", title):
+        return ""
+    if not re.search(r"점검|보호.{0,12}권고|보호\s*조치|기업결합.{0,12}정보\s*유출\s*우려", title):
+        return ""
+    if re.search(r"기업\s*결합|인수[·\s]*합병|합병\s*(?:때|시|과정)", title + " " + snippet):
+        return "pipc:merger-data-protection"
+    return ""
+
+
+def quoted_sale_subject(title: str, snippet: str) -> str:
+    match = re.search(r"[‘'“\"]([가-힣A-Za-z0-9&]{2,25})[’'”\"](?:의)?\s*(?:경영권\s*)?매각\s*(?:검토|추진)", title)
+    if not match or match[1] not in snippet:
+        return ""
+    if not re.search(r"(?:매각\s*주관사.{0,25}선정|매각\s*대상.{0,55}지분\s*100\s*%)", snippet):
+        return ""
+    return match[1]
+
+
+def denied_sale_title(title: str, snippet: str) -> str:
+    target = quoted_sale_subject(title, snippet)
+    if target and re.search(
+        rf"{re.escape(target)}\s*측은[^.!?|]{{0,50}}매각을?\s*진행하는\s*것은\s*아니", snippet
+    ):
+        return f"{target} 경영권 매각 검토 보도…회사 측은 매각 진행 부인"
+    return ""
+
+
+def disclosed_family_gift(title: str, snippet: str) -> tuple[str, str] | None:
+    company = re.match(r"^(?:\[[^\]]+\]\s*)*([가-힣A-Za-z0-9&]+)\s+(?:후계|오너|승계)", title)
+    actor = re.search(r"(?:장녀|차녀|장남|차남)\s+([가-힣]{2,4})(?=[\s,，]).{0,20}지분\s*(?:추월|확대|증가)", title)
+    if company and actor and re.search(r"이번\s*(?:주식\s*|지분\s*)?증여(?!세)", snippet):
+        return company[1], actor[1]
+    return None
+
+
+def loi_receipt(title: str) -> tuple[str, str]:
+    """Bind an explicit receipt claim to the named auction subject in its headline."""
+    if "인수의향서" not in title:
+        return "", ""
+    match = re.match(r"^(?:\[[^\]]+\]\s*)*([가-힣A-Za-z0-9&]{2,24})(?=\s|[,，])", title)
+    if not match or match[1] in {"노조", "사측", "인수의향서", "매각주관사", "정부", "단독"}:
+        return "", ""
+    if re.search(r"인수의향서\s*접수.{0,7}(?:확인\s*안|미확인|확인\s*못)", title):
+        return match[1], "question"
+    confirmed = re.search(
+        r"인수의향서\s*접수\s*(?:재확인|확인)(?:했다|됐다|했습니다|됐습니다)?"
+        r'(?=\s*(?:$|["”’…⋯,，.]|·{2,}))', title,
+    )
+    if confirmed and not re.search(
+        r"요청|요구|질의|사실무근|사실이\s*아니|부인|확인되지|확인\s*(?:안|못)|[?？]", title[confirmed.end():]
+    ):
+        return match[1], "confirmed"
+    return "", ""
+
+
+def bind_corrected_payment_schedules(items: list[NewsItem]) -> None:
+    """Recover a changed payment schedule from same-day reporting of this filing.
+
+    Issuer, disclosure type, total consideration, and the two dated installments
+    must agree. Keep the reporting source for inspection and reject ambiguity.
+    """
+    filings = {}
+    for item in items:
+        item.metadata.pop("_corrected_payment_schedule", None)
+        if (item.origin == "dart" and item.published_at and item.metadata.get("dart_is_correction")
+                and item.metadata.get("dart_detail_status") == "ok"
+                and item.metadata.get("dart_report_family") == "최대주주변경을수반하는주식양수도계약체결"):
+            issuer = item.title.partition(" - ")[0].strip()
+            filings.setdefault(issuer, []).append(item)
+    if not filings:
+        return
+    candidates = {}
+    for item in items:
+        if item.origin == "dart" or not item.published_at or not re.search(r"지분.{0,18}양도\s*일정.{0,14}분할", item.title):
+            continue
+        issuer = item.title.split()[0]
+        matching_filings = filings.get(issuer, [])
+        if len(matching_filings) != 1:
+            continue
+        for filing in matching_filings:
+            if item.published_at.date() != filing.published_at.date():
+                continue
+            total = re.search(r"총\s*양수도\s*대금은?\s*([\d,]+)\s*억\s*원", item.raw_snippet)
+            value = str(filing.metadata.get("transaction_value") or "").replace(",", "")
+            if not total or not value.isdigit() or int(total[1].replace(",", "")) * 100000000 != int(value):
+                continue
+            parts = re.search(
+                r"1차\s*잔금\s*([\d,]+)\s*억\s*원은?\s*(?:(\d{1,2})월\s*)?(\d{1,2})일[,，]\s*"
+                r"2차\s*잔금\s*([\d,]+)\s*억\s*원은?\s*(\d{1,2})월\s*(\d{1,2})일", item.raw_snippet,
+            )
+            if not parts:
+                continue
+            a, month1, day1, b, month2, day2 = parts.groups()
+            month1 = month1 or str(item.published_at.month)
+            if int(a.replace(",", "")) + int(b.replace(",", "")) > int(total[1].replace(",", "")):
+                continue
+            try:
+                first_day = filing.published_at.replace(month=int(month1), day=int(day1))
+                second_day = first_day.replace(month=int(month2), day=int(day2))
+            except ValueError:
+                continue
+            if first_day > second_day:
+                continue
+            label = f"{month1}월 {day1}일 {a}억원·{month2}월 {day2}일 {b}억원"
+            candidates.setdefault(id(filing), {})[label] = {"issuer": issuer, "label": label, "url": item.url}
+    for group in filings.values():
+        for filing in group:
+            matches = candidates.get(id(filing), {})
+            if len(matches) == 1:
+                filing.metadata["_corrected_payment_schedule"] = next(iter(matches.values()))
+
+
+def bind_superseded_loi_questions(items: list[NewsItem]) -> None:
+    """Suppress an earlier uncertainty only when this collection contains its answer."""
+    confirmations = {}
+    questions = []
+    for item in items:
+        item.metadata.pop("_loi_question_superseded", None)
+        target, state = loi_receipt(item.title)
+        if not target or not item.published_at:
+            continue
+        if state == "question":
+            questions.append((target, item))
+        elif re.search(r"매각\s*주관사|사측.{0,12}공식|공식.{0,10}재확인", item.raw_snippet):
+            confirmations.setdefault(target, []).append(item.published_at)
+    for target, item in questions:
+        if any(timedelta(0) < moment - item.published_at <= timedelta(hours=36)
+               for moment in confirmations.get(target, [])):
+            item.metadata["_loi_question_superseded"] = True

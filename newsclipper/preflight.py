@@ -9,12 +9,14 @@ from typing import Any
 from newsclipper.dedupe import canonical_article_url_key
 from newsclipper.entity_identity import compact_entity_text
 from newsclipper.company_extractor import COMPANY_CORE, personal_stake_transaction_parties, personal_share_disposal_parties, headline_equity_parties
-from newsclipper.event_semantics import is_owner_stake_tender_offer
+from newsclipper.event_semantics import is_owner_stake_tender_offer, spac_merger_vote_passed
 from newsclipper.event_history import history_event_id
 from newsclipper.issues import (
     IssueCluster,
     cluster_event_id,
     cluster_items,
+    headline_percentage_purchase,
+    SPAC_COMPANY_IN_TITLE_RE,
     canonical_company_name,
     entity_identity_diagnostics,
     event_representative_sort_key,
@@ -212,6 +214,7 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
     """
 
     canonical_items, url_groups = _dedupe_canonical_urls(items)
+    minority_stake_ids = _reconcile_small_stake_titles(canonical_items)
     personal_disposal_reconciliations = _reconcile_personal_share_disposals(canonical_items)
     personal_control_sale_reconciliations = _reconcile_personal_control_sales(canonical_items)
     owner_tender_reconciliations = _reconcile_owner_tender_taxonomy(canonical_items)
@@ -220,6 +223,12 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
     completed_combination_reconciliations = _reconcile_completed_combinations(canonical_items)
     remainder, dossiers = partition_transactions(canonical_items)
     clusters = cluster_items(remainder)
+    for cluster in clusters:
+        stake_ids = {minority_stake_ids.get(id(row)) for row in cluster.items}
+        if len(stake_ids) == 1 and None not in stake_ids:
+            cluster.key, = stake_ids
+            for row in cluster.items:
+                row.item.metadata["_coalesced_event_id"] = cluster.key
     for leg, members in dossiers:
         ordered = sort_event_items_for_representative(members)
         leg_cluster = IssueCluster(leg.key, ordered[0], ordered)
@@ -243,7 +252,9 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
             raise RuntimeError("Daily delivery duplicate guard did not converge.")
         remaining_candidates = _fallback_duplicate_candidates(delivery_clusters)
 
+    delivery_clusters, named_folds = _fold_named_transaction_variants(delivery_clusters)
     delivery_clusters, followup_folds = _fold_same_deal_followups(delivery_clusters)
+    followup_folds.extend(named_folds)
     delivery_clusters, unanchored_merges = _merge_unanchored_same_actor_reports(delivery_clusters)
     followup_folds.extend(unanchored_merges)
     delivery_clusters, sanction_merges = _merge_same_sanction_reports(delivery_clusters)
@@ -1319,6 +1330,152 @@ def _title_tokens_overlap(left: set[str], right: set[str]) -> bool:
     return False
 
 
+def _reconcile_small_stake_titles(items: list[ClassifiedItem]) -> dict[int, str]:
+    # Becoming the largest shareholder does not by itself establish control.
+    # Reconcile only matching named purchases in the same collection, and
+    # never override an explicit acquisition of control or management rights.
+    named_stakes: dict[tuple[str, str, str], list[ClassifiedItem]] = {}
+    for item in items:
+        item.item.metadata.pop("_corroborated_stake_purchase", None)
+        if item.item.origin != "dart" and (parties := headline_percentage_purchase(item.item.title)):
+            if 0 < float(parties[2]) < 50:
+                named_stakes.setdefault(parties, []).append(item)
+    reconciled = {}
+    for (buyer, target, pct), reports in named_stakes.items():
+        if sum(pair[:2] == (buyer, target) for pair in named_stakes) != 1:
+            continue
+        if not any(row.event_type == EVENT_MINORITY_EQUITY and row.control_effect == CONTROL_NON_CONTROL for row in reports):
+            continue
+        control = r"경영권|지배권|공동\s*지배|이사회\s*과반"
+        if any(re.search(control, row.item.title + " " + row.item.raw_snippet) for row in reports):
+            continue
+        if not any("최대" in row.item.title for row in reports):
+            continue
+        names = {compact_entity_text(alias) for alias in entity_name_variants(target)} | {target}
+        anchors = [(row.item.url, row.item.published_at) for row in reports if row.item.url and row.item.published_at]
+        for row in items:
+            if row.item.origin == "dart" or re.search(control, row.item.title + " " + row.item.raw_snippet):
+                continue
+            if row not in reports:
+                holder = re.match(rf"^\s*({COMPANY_CORE})\s*[,，]\s*['‘“\"]?({COMPANY_CORE}(?: +{COMPANY_CORE})?)"
+                                  r"['’”\"]?\s+최대\s*주주(?:로|\s*등극|\s*된다)", row.item.title)
+                if not holder or canonical_company_name(holder[1]) != buyer:
+                    continue
+                shown = compact_entity_text(holder[2])
+                percentages = re.findall(r"지분\s*(\d+(?:\.\d+)?)\s*%", row.item.title + " " + row.item.raw_snippet)
+                if any(value != pct for value in percentages):
+                    continue
+                if (canonical_company_name(holder[2]) != target
+                    and not (pct in percentages and any(name.endswith(shown) and name in compact_entity_text(row.item.raw_snippet)
+                                                        for name in names))):
+                    continue
+            sources = sorted({url for url, published in anchors if row.item.published_at
+                              and abs(published - row.item.published_at) <= timedelta(hours=36)})
+            if not sources:
+                continue
+            if row.event_type in {EVENT_GOVERNANCE, EVENT_MNA} and re.search(r"최대\s*주주", row.item.title):
+                row.event_type = EVENT_MINORITY_EQUITY
+                row.control_effect = CONTROL_NON_CONTROL
+                row.story_role = "transaction"
+            if row.event_type == EVENT_MINORITY_EQUITY:
+                row.item.metadata["_corroborated_stake_purchase"] = {
+                    "buyer": buyer, "issuer": target, "stake_pct": pct, "sources": sources,
+                }
+                reconciled[id(row)] = "event:deal:" + "|".join(sorted((buyer, target))) + "|strategic-stake"
+    return reconciled
+
+
+def _named_transaction_anchors(cluster: IssueCluster) -> set[tuple[str, str, str, str]]:
+    event_id = history_event_id(cluster)
+    if match := re.fullmatch(r"event:capital-market:([^|:]+)\|([^|:]+):spac-merger", event_id):
+        if any(spac_merger_vote_passed(row.item.title, row.item.raw_snippet) for row in cluster.items):
+            return {("spac_vote", match[2], match[1], "")}
+    if match := re.fullmatch(r"event:ownership-transfer:([a-z]{2,})([가-힣]{2,})", event_id):
+        if effective_event_type(cluster.representative) == EVENT_MINORITY_EQUITY:
+            return {("minority_sale", match[1], match[2], "")}
+    match = re.fullmatch(r"event:deal:([^|:]+)\|([^|:]+)\|acquisition", event_id)
+    if not match or match[1] == match[2]:
+        return set()
+    parties = {match[1], match[2]}
+    anchors = set()
+    for row in cluster.items:
+        for relation in re.finditer(
+            rf"(?P<brand>{COMPANY_CORE})['’”\"]*\s+운영사(?:인)?\s+['‘“\"]*(?P<operator>{COMPANY_CORE})",
+            row.item.title + " " + row.item.raw_snippet,
+        ):
+            operator = canonical_company_name(relation["operator"].removesuffix("의"))
+            brand = compact_entity_text(relation["brand"])
+            if operator in parties and brand in compact_entity_text(row.item.title):
+                buyer, = parties - {operator}
+                if buyer in compact_entity_text(row.item.title):
+                    anchors.add(("brand_acquisition", buyer, brand, operator))
+    return anchors
+
+
+def _fold_named_transaction_variants(clusters: list[IssueCluster]) -> tuple[list[IssueCluster], list[dict[str, Any]]]:
+    """Attach an abbreviated report only to a unique, source-named deal."""
+    anchors = [(cluster, *evidence) for cluster in clusters for evidence in _named_transaction_anchors(cluster)]
+    anchor_ids = {id(anchor) for anchor, *_ in anchors}
+    folded = set()
+    changes = []
+    for cluster in clusters:
+        row = cluster.representative
+        title = row.item.title
+        event_type = effective_event_type(row)
+        if id(cluster) in anchor_ids or any(item.item.origin == "dart" for item in cluster.items):
+            continue
+        matches = {}
+        for anchor, kind, first, second, operator in anchors:
+            anchor_date = anchor.representative.item.published_at
+            if not row.item.published_at or not anchor_date or abs(row.item.published_at - anchor_date) > timedelta(hours=36):
+                continue
+            if event_type != effective_event_type(anchor.representative):
+                continue
+            if kind == "spac_vote":
+                named_partners = {
+                    canonical_company_name(name["subject"])
+                    for item in cluster.items for text in (item.item.title, item.item.raw_snippet)
+                    for name in SPAC_COMPANY_IN_TITLE_RE.finditer(text)
+                }
+                match = (canonical_company_name(title.split(",", 1)[0]) == first
+                         and spac_merger_vote_passed(title, row.item.raw_snippet)
+                         and named_partners.issubset({second}))
+            elif kind == "minority_sale":
+                # SK '리밸런싱 마지막 퍼즐' 팜테코 소수지분 매각 and SK팜테코.
+                match = re.search(rf"(?<![a-z가-힣]){re.escape(first)}\s+['‘“][^'’”]+['’”]\s*"
+                                  rf"{re.escape(second)}\s+소수\s*지분\s*매각", title, flags=re.I)
+            else:
+                dense = compact_entity_text(title)
+                match = (first in dense and second in dense and re.search(r"인수|품는다|품었다|경영권\s*확보", title)
+                         and not re.search(r"상표권|라이선스|영업권|인수설|인수가격|성공\s*스토리", title))
+            if not match:
+                continue
+            if kind == "brand_acquisition":
+                # DART names the legal target, while a news headline may
+                # name its brand. Only relax that distinction for this deal.
+                if any(not explicit_current_transaction_targets(item).issubset({operator, second})
+                       or first not in compact_entity_text(item.item.title)
+                       or second not in compact_entity_text(item.item.title)
+                       for item in cluster.items):
+                    continue
+                if not any(operator in compact_entity_text(item.item.raw_snippet) for item in cluster.items):
+                    continue
+                matches[id(anchor)] = (anchor, kind)
+            elif not _cluster_scope_conflict(anchor, cluster):
+                matches[id(anchor)] = (anchor, kind)
+        if len(matches) != 1:
+            continue
+        anchor, kind = next(iter(matches.values()))
+        anchor_id = history_event_id(anchor)
+        for item in anchor.items + cluster.items:
+            item.item.metadata["_coalesced_event_id"] = anchor_id
+        anchor.key = anchor_id
+        anchor.items.extend(item for item in cluster.items if item not in anchor.items)
+        folded.add(id(cluster))
+        changes.append({"kept_event_id": anchor_id, "folded_title": title, "kind": kind})
+    return [cluster for cluster in clusters if id(cluster) not in folded], changes
+
+
 def _fold_same_deal_followups(clusters: list[IssueCluster]) -> tuple[list[IssueCluster], list[dict[str, Any]]]:
     """Fold a same-day commentary or unanchored report into the one deal card it covers.
 
@@ -2087,10 +2244,11 @@ def _item_taxonomy_conflict_reason(item: ClassifiedItem) -> str:
         CONTROL_JOINT,
     }:
         return "minority-equity item carries a control-change signal"
-    if event_type == EVENT_MINORITY_EQUITY and not item.item.metadata.get("corporate_equity_review") and not is_specific_minority_equity_event(
+    if (event_type == EVENT_MINORITY_EQUITY and not item.item.metadata.get("_corroborated_stake_purchase")
+        and not item.item.metadata.get("corporate_equity_review") and not is_specific_minority_equity_event(
         item.item.title,
         item.item.raw_snippet,
-    ):
+    )):
         if not str(item.item.metadata.get("_transaction_leg", "")).startswith(("event:leg:disposal|", "event:leg:conversion|")):
             return "minority-equity item lacks a concrete equity transaction"
     if event_type == EVENT_STARTUP_FUNDING and not is_specific_startup_funding_event(

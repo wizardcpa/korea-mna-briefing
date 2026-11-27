@@ -7,7 +7,7 @@ evidence for every amount they want to explain.
 from __future__ import annotations
 
 from newsclipper import regex as re
-from newsclipper.amounts import iter_foreign_currency_amounts, iter_korean_won_amounts
+from newsclipper.amounts import financing_or_valuation_role, iter_foreign_currency_amounts, iter_korean_won_amounts
 
 
 def amount_role_claims(text: str, *, source_url: str = "") -> list[dict[str, str]]:
@@ -26,7 +26,9 @@ def amount_role_claims(text: str, *, source_url: str = "") -> list[dict[str, str
             right = min(end + 45, amounts[index + 1][0] if index + 1 < len(amounts) else len(clause))
             before, after = clause[left:start], clause[end:right]
             role = "unresolved"
-            if re.search(r"(?:주당|(?:1\s*)?ADS\s*당|1\s*주당)\s*$", before, re.I):
+            if typed_role := financing_or_valuation_role(clause, start, end):
+                role = typed_role
+            elif re.search(r"(?:주당|(?:1\s*)?ADS\s*당|1\s*주당)\s*$", before, re.I):
                 role = "price_per_share"
             elif re.search(r"(?:매출|순이익|보험료|자기자본|영업이익|소각액|배당금).{0,15}$", before):
                 role = "operating_metric"
