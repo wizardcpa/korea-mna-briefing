@@ -980,6 +980,16 @@ def _validated_parties(cluster: IssueCluster) -> tuple[list[str], list[str]]:
 
     legal_names = _authoritative_dart_legal_names(cluster)
     paid_names = _source_bound_paid_owner_names(cluster)
+    # A project descriptor can contain spaces while its legal issuer has a
+    # different name. Accept the descriptor only when this filing's verified
+    # buyer, seller and project still match the current article.
+    for item in cluster.items:
+        if "geography_evidence" in item.item.metadata:
+            legal_names.update(
+                _normalize_token(row["name"]) for row in validated_geography_parties(item.item)
+                if row["role"] == "target" and row.get("relationship") == "notified_transaction_party"
+                and (row.get("transaction_scope") or {}).get("project_stake") is True
+            )
 
     def invalid_in_context(value: str) -> bool:
         if _normalize_token(value) in legal_names | paid_names:

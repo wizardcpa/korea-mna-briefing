@@ -5,9 +5,11 @@ from datetime import datetime
 from newsclipper.classifier import classify_item
 from newsclipper.company_extractor import project_stake_parties
 from newsclipper.config import load_queries
+from newsclipper.event_history import history_event_id
 from newsclipper.geography_evidence import enrich_unknown_geographies, validated_geography_parties
 from newsclipper.models import NewsItem
 from newsclipper.preflight import run_daily_preflight
+from newsclipper.quality_gate import run_pre_send_quality_gate
 from newsclipper.renderers import filter_telegram_delivery_clusters, public_cluster_section
 from newsclipper.target_market import prepare_target_markets, recheck_publication_target_markets
 
@@ -34,6 +36,9 @@ class November27TargetEvidenceTest(unittest.TestCase):
         snippet = "현대건설이 경남 통영 해상풍력 발전사업에 참여한 독일계 합작 파트너의 보유 지분을 전량 인수한다."
         cluster, market = self.cluster(title, snippet)
         self.assertEqual(public_cluster_section(cluster), "국내 M&A")
+        event_id = history_event_id(cluster)
+        gate = run_pre_send_quality_gate([cluster], selected_event_ids=[event_id], as_of=NOW)
+        self.assertEqual(gate.public_event_ids, [event_id])
         self.assertNotIn("rwe", cluster.key.lower())
         self.assertEqual(cluster.representative.item.metadata["transaction_party_roles"],
                          {"buyer": ["현대건설"], "target": ["통영 해상풍력"], "seller": ["RWE"]})
@@ -42,8 +47,10 @@ class November27TargetEvidenceTest(unittest.TestCase):
         self.assertIsNone(project_stake_parties(title, "현대건설이 RWE 본사의 지분을 인수한다."))
         copied = replace(cluster.representative.item, raw_snippet="현대건설이 RWE 본사의 지분을 인수한다.")
         self.assertFalse(any(row["role"] == "target" for row in validated_geography_parties(copied)))
-        _, other = self.cluster(title.replace("RWE", "다른회사"), snippet)
+        unrelated, other = self.cluster(title.replace("RWE", "다른회사"), snippet)
         self.assertFalse(any(row.get("target") == "통영미래해상풍력" for row in other["evidence"]))
+        gate = run_pre_send_quality_gate([unrelated], selected_event_ids=[history_event_id(unrelated)], as_of=NOW)
+        self.assertFalse(gate.public_event_ids)
 
     def test_property_location_requires_a_named_store_in_the_report(self):
         title = "한화갤러리아, 대전 타임월드 매각 무산…롯데와 협상 결렬"

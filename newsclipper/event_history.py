@@ -1791,6 +1791,14 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         if independent:
             inquiry_facts.update(material_event_facts(independent))
         return inquiry_facts or {"status:observed"}
+    schedules = [row for row in items if row.item.origin == "dart" and row.item.metadata.get("_corrected_payment_schedule")]
+    if schedules:
+        # The filing name repeats the original contract. Only the corroborated
+        # amendment is new; other independently reported actions keep their facts.
+        other = [row for row in items if row not in schedules]
+        facts = material_event_facts(other) if other else set()
+        return facts.union("condition:payment-schedule:" + row.item.metadata["_corrected_payment_schedule"]["label"]
+                           for row in schedules)
     if all(item.item.metadata.get("corporate_equity_review") for item in items):
         return {"stage:ongoing"}
     if all(item.item.origin != "dart" and "의결" in item.item.title for item in items):
@@ -5165,8 +5173,6 @@ def _dart_structured_material_facts(classified: ClassifiedItem) -> set[str]:
 
     metadata = classified.item.metadata
     facts: set[str] = set()
-    if schedule := metadata.get("_corrected_payment_schedule"):
-        facts.add("condition:payment-schedule:" + schedule["label"])
     transaction_value = metadata.get("transaction_value")
     if transaction_value not in (None, ""):
         facts.add(

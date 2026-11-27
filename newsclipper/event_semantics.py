@@ -129,7 +129,8 @@ def is_business_dispute_without_current_deal(title: str, snippet: str = "") -> b
         re.search(r"기술.{0,6}(?:탈취|유출).{0,12}(?:의혹|분쟁|논란)|(?:탈취|유출)의혹", dense)
         or (re.search(r"레이블|소속사", dense) and re.search(r"갈등|분쟁|족쇄", dense))
         or (re.search(r"(?:인수|매각).{0,24}(?:도왔|개입|조력|관여)", dense)
-            and re.search(r"의혹|주장|반박|허위|사실무근|정정보도", dense))
+            and re.search(r"의혹|주장|반박|허위|사실무근|정정보도", dense)
+            and not re.search(r"(?:경찰|검찰|법원|국회)(?:에)?출석|압수수색|수사착수|기소|선고", dense))
     )
     if not dispute:
         return False

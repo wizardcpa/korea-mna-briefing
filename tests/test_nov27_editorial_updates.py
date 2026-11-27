@@ -7,7 +7,7 @@ from newsclipper.editorial_updates import bind_corrected_payment_schedules, bind
 from newsclipper.event_history import history_event_id, material_event_facts
 from newsclipper.issues import IssueCluster
 from newsclipper.models import NewsItem
-from newsclipper.renderers import delivery_cluster_title, public_cluster_section
+from newsclipper.renderers import _telegram_delivered_facts, _telegram_supplement_entries, delivery_cluster_title, public_cluster_section
 
 
 class EditorialUpdatesTest(unittest.TestCase):
@@ -33,6 +33,8 @@ class EditorialUpdatesTest(unittest.TestCase):
         cluster = self.cluster(question, confirmed)
         self.assertEqual(delivery_cluster_title(cluster), confirmed.title)
         self.assertIn("status:loi-receipt-confirmed", material_event_facts(cluster))
+        entries = _telegram_supplement_entries(cluster.items[-1], related_companies=["목적", "정상기업"])
+        self.assertIn("관련 회사: 정상기업", dict(entries))
 
     def test_receipt_inquiry_is_not_positive_confirmation(self):
         for ending in ("확인되지 않아", "확인할 수 없다", "확인 나서…주관사에 질의", '확인" 요청', "확인?"):
@@ -60,7 +62,13 @@ class EditorialUpdatesTest(unittest.TestCase):
         evidence = self.article("드림인사이트 지분 41.73% 양도 일정 두 차례로 분할",
                                 "총 양수도 대금은 180억원이다. 1차 잔금 95억원은 26일, 2차 잔금 80억원은 12월 1일 지급할 예정이다.", 8)
         bind_corrected_payment_schedules([row, evidence])
-        self.assertIn("12월 1일 80억원", delivery_cluster_title(self.cluster(row)))
+        cluster = self.cluster(row)
+        title = delivery_cluster_title(cluster)
+        self.assertIn("12월 1일 80억원", title)
+        expected = {"condition:payment-schedule:" + row.metadata["_corrected_payment_schedule"]["label"]}
+        self.assertEqual(material_event_facts(cluster), expected)
+        self.assertEqual(_telegram_delivered_facts(cluster), expected)
+        self.assertNotIn("계약 체결", dict(_telegram_supplement_entries(cluster.representative, title=title)))
         row.metadata["transaction_value"] = "19,000,000,000"
         bind_corrected_payment_schedules([row, evidence])
         self.assertNotIn("_corrected_payment_schedule", row.metadata)

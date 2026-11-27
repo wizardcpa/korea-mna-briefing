@@ -7,7 +7,8 @@ from newsclipper.event_history import _material_additions, _receipt_transaction_
 from newsclipper.event_semantics import minority_sale_proposal_adviser
 from newsclipper.models import Briefing, NewsItem
 from newsclipper.preflight import run_daily_preflight
-from newsclipper.renderers import render_telegram
+from newsclipper.issues import IssueCluster
+from newsclipper.renderers import _paired_share_purchase_terms, render_telegram
 
 
 DAY = datetime(2026, 11, 26, 16, tzinfo=timezone(timedelta(hours=9)))
@@ -66,6 +67,41 @@ class November27IdentityTest(unittest.TestCase):
         self.assertEqual(minority_sale_proposal_adviser(title, detail), "UBS")
         self.assertFalse(minority_sale_proposal_adviser(title, detail.replace("SK팜테코", "다른회사")))
         self.assertFalse(minority_sale_proposal_adviser(title, "지난해 " + detail))
+        primary = article(title, detail)
+        supporting = article("SK 팜테코 소수지분 매각…맥쿼리 등 관심", "맥쿼리자산운용이 원매자로 거론된다.", code="interest")
+        cluster = IssueCluster("event:ownership-transfer:sk팜테코", primary, [primary, supporting])
+        brief = Briefing(DAY, cluster.items, [], delivery_clusters=[cluster])
+        public = render_telegram(brief)
+        self.assertIn("매각 주관사 UBS", public)
+        self.assertNotIn("관련 회사: 맥쿼리", public)
+
+    def test_share_legs_require_same_issuer_target_date_ratio_and_source_amounts(self):
+        news = article("에이피알, 닥터멜락신 인수 계약…약 3900억원",
+            "에이피알은 닥터멜락신 운영사 브랜드501의 지분 87.3%를 취득하기로 했다. "
+            "구주 74.35%를 약 3200억원에 사들이고 신주 12.95%를 700억원에 취득한다.")
+        filings = []
+        for form, amount in [("주요사항보고서(타법인주식및출자증권양수결정)", "320,024,092,268"),
+                             ("타법인주식및출자증권취득결정", "70,000,000,000")]:
+            roles = {"target": ["브랜드501 (BRAND501 Corp.)"]}
+            if "양수" in form:
+                roles["seller"] = ["기존 주주"]
+            metadata = {"dart_detail_status": "ok", "transaction_type": "acquisition", "transaction_party_roles": roles,
+                        "transaction_material_fields": {"target": roles["target"][0], "transaction_amount": amount,
+                                                       "closing_date": "2026-12-31", "holding_ratio": "87.30"}}
+            filings.append(article("에이피알 - " + form, form, origin="dart", code=form, metadata=metadata))
+        cluster = IssueCluster("event:deal:브랜드501|에이피알|acquisition", news, [news, *filings])
+        self.assertEqual(_paired_share_purchase_terms(cluster),
+                         ("브랜드501 지분 87.3% 취득 예정 · 구주 약 3,200억 원 / 신주 700억 원", "stake-ratio:87.3"))
+        for key, replacement in [("target", "다른회사"), ("holding_ratio", "88"), ("closing_date", "2027-01-01"),
+                                 ("transaction_amount", "72,000,000,000")]:
+            fields = filings[1].item.metadata["transaction_material_fields"]
+            previous = fields[key]
+            fields[key] = replacement
+            with self.subTest(key=key):
+                self.assertIsNone(_paired_share_purchase_terms(cluster))
+            fields[key] = previous
+        news.item.raw_snippet = "에이피알은 브랜드501을 인수한다. 총 대금은 약 3900억원이다."
+        self.assertIsNone(_paired_share_purchase_terms(cluster))
 
     def test_refined_headline_price_preserves_a_reported_revision(self):
         prior = {"price:2.3조원"}
