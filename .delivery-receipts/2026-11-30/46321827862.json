@@ -1,0 +1,200 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-11-30:46321827862",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-11-30",
+  "generated_at": "2026-11-29T23:17:31.984009+00:00",
+  "sent_at": "2026-11-29T23:18:43+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "46321827862",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "42f927b0199b8cd6b84ac886bacb2b1d9a0220c5",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/46321827862"
+  },
+  "artifact": {
+    "name": "ma-briefing-46321827862",
+    "telegram_path": "2026-11-30/telegram.txt",
+    "briefing_json_path": "2026-11-30/briefing.json"
+  },
+  "source_message": {
+    "sha256": "6486231b20a6f684846f1aea1a41b1f032b49f3bfb3f57c369ef2c0317f821b5",
+    "utf8_bytes": 7587,
+    "visible_utf16_length": 1860
+  },
+  "briefing": {
+    "card_count": 31,
+    "card_count_basis": "rendered_headlines",
+    "event_count": 31,
+    "event_ids": [
+      "event:deal:삼영검사엔지니어링|프리미어|acquisition",
+      "event:article:c42d709beb66b1cac0cb2a1c",
+      "event:ownership-transfer:와콤",
+      "event:ownership-transfer:닥터멜락신",
+      "event:alias:롯데손보매각|acquisition",
+      "event:ownership-transfer:현대위아",
+      "event:ownership-transfer:사옥",
+      "event:article:98a5d9b18a31aa08ea310f91",
+      "event:article:4d1aa1c4164e7044189c5e7a",
+      "event:deal:ccba|코카콜라hbc|acquisition",
+      "event:leg:remaining-stake|맥쿼리|화성코스메틱|어펄마캐피탈",
+      "event:deal:광업권|벤턴리소시스|acquisition",
+      "event:ownership-transfer:isa에선",
+      "event:ownership-transfer:ct헬스케어트러스트",
+      "event:ownership-transfer:부실",
+      "event:ownership-transfer:브랜드",
+      "event:article:defbb630ecdc0c5ca926fcf9",
+      "event:ownership-transfer:에이텍솔루션",
+      "event:ownership-transfer:팔리는저축은행",
+      "event:deal:샘씨엔에스|와이씨|acquisition",
+      "event:ownership-transfer:에스텍",
+      "event:article:c853fe7e65771887c6f473a4",
+      "event:funding:뮤즈엠:round:series-b",
+      "event:article:26aba5dc15ab023f9407b42e",
+      "event:funding:홈앤코:round:pre-a",
+      "event:article:515540d2f7df3a48d3c76c72",
+      "event:governance:육일씨엔에쓰:succession:상속으로",
+      "event:article:f862eb9aaf0ce59659ff878f",
+      "event:ownership-transfer:엔켐",
+      "event:governance-analysis:에이티넘:2026-11-30",
+      "event:governance-analysis:부국사료:2026-11-27"
+    ],
+    "delivered_event_facts": {
+      "event:deal:삼영검사엔지니어링|프리미어|acquisition": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:article:c42d709beb66b1cac0cb2a1c": [
+        "filing:share-acquisition",
+        "price:1500억원",
+        "status:observed"
+      ],
+      "event:ownership-transfer:와콤": [
+        "party:mbk",
+        "price:1조원",
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:닥터멜락신": [
+        "party:브랜드501",
+        "party:클로저나인티",
+        "price:3900억원"
+      ],
+      "event:alias:롯데손보매각|acquisition": [
+        "stage:confirmed",
+        "status:contract",
+        "status:observed"
+      ],
+      "event:ownership-transfer:현대위아": [
+        "price:3584억원"
+      ],
+      "event:ownership-transfer:사옥": [
+        "party:김동선"
+      ],
+      "event:article:98a5d9b18a31aa08ea310f91": [
+        "status:observed"
+      ],
+      "event:article:4d1aa1c4164e7044189c5e7a": [
+        "status:observed"
+      ],
+      "event:deal:ccba|코카콜라hbc|acquisition": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:leg:remaining-stake|맥쿼리|화성코스메틱|어펄마캐피탈": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:deal:광업권|벤턴리소시스|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:isa에선": [
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:ct헬스케어트러스트": [
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:부실": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:ownership-transfer:브랜드": [
+        "status:observed"
+      ],
+      "event:article:defbb630ecdc0c5ca926fcf9": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:에이텍솔루션": [
+        "control:control_transfer",
+        "party:티이엠씨"
+      ],
+      "event:ownership-transfer:팔리는저축은행": [
+        "status:failed"
+      ],
+      "event:deal:샘씨엔에스|와이씨|acquisition": [
+        "filing:share-acquisition",
+        "party:샘씨엔에스",
+        "party:와이씨"
+      ],
+      "event:ownership-transfer:에스텍": [
+        "party:에스텍",
+        "status:tender-offer"
+      ],
+      "event:article:c853fe7e65771887c6f473a4": [
+        "status:observed"
+      ],
+      "event:funding:뮤즈엠:round:series-b": [
+        "amount:krw:433억",
+        "round:series-b"
+      ],
+      "event:article:26aba5dc15ab023f9407b42e": [
+        "status:observed"
+      ],
+      "event:funding:홈앤코:round:pre-a": [
+        "round:pre-a"
+      ],
+      "event:article:515540d2f7df3a48d3c76c72": [
+        "status:observed"
+      ],
+      "event:governance:육일씨엔에쓰:succession:상속으로": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:article:f862eb9aaf0ce59659ff878f": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:엔켐": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:governance-analysis:에이티넘:2026-11-30": [
+        "status:observed"
+      ],
+      "event:governance-analysis:부국사료:2026-11-27": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 216,
+        "telegram_sent_at": "2026-11-29T23:18:43+00:00",
+        "sha256": "6486231b20a6f684846f1aea1a41b1f032b49f3bfb3f57c369ef2c0317f821b5",
+        "utf8_bytes": 7587,
+        "visible_utf16_length": 1860,
+        "text": "M&amp;A 브리핑 · 2026.11.30 08:12 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>'1100억 베팅' 프리미어, 삼영검사엔지니어링 인수 완료</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202611261558256240101550\">원문 열기 ↗</a>\n\n2. <b>현대그린푸드, '메디굿파트너스' 인수로 헬스케어 사업 본격 진출…1,500억원 계약 체결</b>\n<a href=\"http://www.bizwnews.com/news/articleView.html?idxno=153412\">원문 열기 ↗</a> · 유사 보도 3건 | <a href=\"http://www.newsprime.co.kr/news/article.html?no=756777\">추가 보도</a>\n- 11/27 브리핑: <a href=\"https://www.asiaa.co.kr/news/articleView.html?idxno=273194\">현대그린푸드, 메디굿파트너스 지분 51% 인수 계약...의료 물류 진출 ↗</a>\n- 중요 후속: <a href=\"http://www.biztribune.co.kr/news/articleView.html?idxno=363403\">현대그린푸드, 1500억원에 메디굿파트너스 지분 51% 인수</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261127001565\">공시: 타법인 주식 취득</a>\n\n3. <b>MBK, 넉 달 전부터 삼성과 협의…1조원대 와콤 공개매수 막전막후</b>\n<a href=\"https://www.mt.co.kr/stock/2026/11/27/2026112714130336337\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://news.tf.co.kr/read/economy/2394453.htm\">추가 보도</a>\n\n4. <b>에이피알, ‘닥터멜락신’ 운영사 3900억원에 인수</b>\n- 관련 회사: 브랜드501, 클로저나인티\n<a href=\"https://www.joongang.co.kr/article/25482572\">원문 열기 ↗</a> · 유사 보도 5건 | <a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=628097\">추가 보도</a>\n\n5. <b>보험사 M&amp;A 엇갈린 성적… 기업가치 입증이 관건</b>\n- 계약 체결\n<a href=\"https://www.insnews.co.kr/news/articleView.html?idxno=94057\">원문 열기 ↗</a>\n\n6. <b>현대위아, 3584억 원 규모 방산사업 매각…모빌리티·로보틱스 강화</b>\n<a href=\"http://www.iminju.net/news/articleView.html?idxno=173236\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.newsis.com/view/NISX20261127_0003886066\">추가 보도</a>\n\n7. <b>김동선, 부동산 영토 확장…보령 사옥 인수 추진</b>\n<a href=\"http://www.4th.kr/news/articleView.html?idxno=2122900\">원문 열기 ↗</a>\n\n8. <b>홈플러스 인수 후보 윤곽..부동산 개발사 '더와이즈그룹' 출사표</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=02492806645649984&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.youthdaily.co.kr/news/article.html?no=230467\">추가 보도</a>\n\n9. <b>맥쿼리자산운용, 화성코스메틱 및 나우코스 인수 완료</b> · 약 3,000억 원 거론\n<a href=\"https://www.dnews.co.kr/uhtml/view.jsp?idxno=202611272029253330013\">원문 열기 ↗</a> · 유사 보도 8건 | <a href=\"https://news.mtn.co.kr/article/2026112716362234059\">추가 보도</a>\n\n10. <b>티이엠씨, 상장 철회한 에이텍솔루션 경영권 인수 추진</b>\n<a href=\"https://www.thelec.kr/news/articleView.html?idxno=66015\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>[비즈 인사이트] 삼성은 M&amp;A·반도체 조직 재편, SK하이닉스는 AI 메모리 전진기지 강화…미국 투자도 시험대</b>\n<a href=\"https://www.moneystorm.kr/news/articleView.html?idxno=8956\">원문 열기 ↗</a>\n\n2. <b>코카콜라HBC, CCBA 75% 인수 완료…GFI에 신주 발행</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=412422\">원문 열기 ↗</a>\n\n3. <b>벤턴리소시스, 도미니언 광업권 18단위 인수 계약</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=413703\">원문 열기 ↗</a>\n\n4. <b>ISA에선 주식 공개매수 응모 불가… 절세 혜택·주주권 ‘충돌’</b>\n<a href=\"https://biz.chosun.com/stock/stock_general/2026/11/30/ZJPDLH3YHRALHGHASVPU5NNPJI/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n\n5. <b>CT헬스케어트러스트 공개매수에 389만3243주 응모</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=413644\">원문 열기 ↗</a>\n\n6. <b>PF 부실에 경영권 매각…중소형 증권사 매각 러시</b>\n<a href=\"https://www.sidae.com/article/2026112712241563514\">원문 열기 ↗</a>\n\n7. <b>식품 유통·뷰티 브랜드 매물로…패션 인수 수요</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=01626886645650640&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a>\n\n8. <b>로아홀딩스 온성준 회장, 우노머티리얼즈 인수 앞두고 상장 계열사 지분 확대</b>\n<a href=\"http://www.lkp.news/news/articleView.html?idxno=86612\">원문 열기 ↗</a>\n\n9. <b>규제 풀어도 안 팔리는 저축은행… 매각 잇따라 무산·표류</b>\n<a href=\"https://biz.chosun.com/stock/finance/2026/11/28/XO7RSFAYQ5G47FNMBWQODR43GU/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>뮤즈엠, 433억 원 규모 시리즈B 투자 유치…교보증권과 IPO 주관 계약</b>\n<a href=\"https://www.dizzotv.com/site/data/html_dir/2026/11/27/2026112780125.html\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.mk.co.kr/article/12220862\">추가 보도</a>\n\n2. <b>경남 청년창업기업 10곳, 매출 75억원·투자유치 36억원 성과</b>\n<a href=\"https://www.knnews.co.kr/news/articleView.php?idxno=1556134\">원문 열기 ↗</a>\n\n3. <b>집수리 서비스 '홈코' 운영사 홈앤코, 프리A 투자 유치…다성벤처스 주도</b>\n<a href=\"https://platum.kr/archives/299673\">원문 열기 ↗</a>\n\n4. <b>잇따른 상장 철회 속 수요예측⋯데스틴파워·MDS코리아 등 9社</b>\n<a href=\"http://www.inews24.com/view/2031369\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>육일씨엔에쓰, 상속으로 최대주주 변경…지분 31.25%</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=412368\">원문 열기 ↗</a>\n\n2. <b>허진수 경영 보폭 넓힌 상미당홀딩스...지주사 전환 성과 이어질까</b>\n<a href=\"http://www.popcornnews.net/news/articleView.html?idxno=141866\">원문 열기 ↗</a>\n\n3. <b>[공시셀렉트] 엔켐, 최대주주 변경 수반 주식담보 차입금 줄어…에코프로비엠은 인니 투자계획 전환 外</b>\n<a href=\"https://www.digitaltoday.co.kr/disclosure/articleView.html?idxno=718818\">원문 열기 ↗</a>\n\n4. <b>[VC·PE 후계 점검] 에이티넘 승계, 사위별 계열분리 유력…재원은 세 딸 법인에</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=679855\">원문 열기 ↗</a>\n\n5. <b>[격변하는 푸른그룹] 사조와 계열분리 나선 푸른, 부국사료와 완전 결별</b>\n<a href=\"https://www.topdaily.kr/articles/113174\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>와이씨 - 타법인주식및출자증권취득결정</b>\n- 관련 회사: 샘씨엔에스\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261127900824\">원문 열기 ↗</a>\n\n2. <b>에스텍 - 공개매수에관한의견표명서</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261127001869\">원문 열기 ↗</a>\n\n3. <b>HLB - 증권신고서(합병)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261127001848\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "collection_cutoff_at": "2026-11-29T23:12:53.391183+00:00",
+  "destination": "@mna_news_daily"
+}

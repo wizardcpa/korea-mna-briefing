@@ -1,0 +1,228 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-12-01:46534139744",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-12-01",
+  "generated_at": "2026-11-30T23:16:04.271875+00:00",
+  "sent_at": "2026-11-30T23:16:53+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "46534139744",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "817e82dca9c83b1bf3ad78fd87f67ded13c37e04",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/46534139744"
+  },
+  "artifact": {
+    "name": "ma-briefing-46534139744",
+    "telegram_path": "2026-12-01/telegram.txt",
+    "briefing_json_path": "2026-12-01/briefing.json"
+  },
+  "source_message": {
+    "sha256": "9d92b35c3dad79abbd8e4c2807d3bc606137d43ebbea5cbd99e1a9158b59559c",
+    "utf8_bytes": 8191,
+    "visible_utf16_length": 2052
+  },
+  "briefing": {
+    "card_count": 35,
+    "card_count_basis": "rendered_headlines",
+    "event_count": 35,
+    "event_ids": [
+      "event:ownership-transfer:미투온",
+      "event:ownership-transfer:라온시큐리티",
+      "event:deal:신한은행|퍼시픽타워|acquisition",
+      "event:deal:나인앤컴퍼니|롯데관광개발|acquisition",
+      "event:ownership-transfer:파버나인",
+      "event:ownership-transfer:하나은행",
+      "event:alias:cj제일제당전분당매각|파이브가이즈|acquisition",
+      "event:deal:젬백스|카엘|acquisition",
+      "event:ownership-transfer:한종산업개발",
+      "event:ownership-transfer:보령빌딩",
+      "event:deal:상상인|상상인저축은행|acquisition",
+      "event:ownership-transfer:유출감수흑자사업부",
+      "event:deal:다올투자증권|사법리스크|acquisition",
+      "event:ownership-transfer:다올자산운용",
+      "event:deal:레디스파트너스|티에스티|acquisition",
+      "event:ownership-transfer:비전옥스",
+      "event:deal:광명전기|피앤씨테크|acquisition",
+      "event:deal:itmsemiconductorvietnamco|아이티엠반도체|acquisition",
+      "event:deal:동아에스티|디앤티홀딩컴퍼니|acquisition",
+      "event:deal:서진시스템|텍슨|acquisition",
+      "event:deal:케이원감만1위탁관리부동산투자회사|한국토지신탁|acquisition",
+      "event:deal:벡트로보틱스|유창수외3인|acquisition",
+      "event:article:32da0592417ad56c8e0eb8ab",
+      "event:deal:스퀘어텍|아펙스인베스트먼트대한민국|acquisition",
+      "event:article:f2dfdf8c9f9b742915a9fe80",
+      "event:article:67711f05d9bdce246ebf2cd2",
+      "event:article:739611364b4a9dd446346b9f",
+      "event:article:1ea508630b888b43b9fd391f",
+      "event:capital-market:트위니:ipo",
+      "event:funding:청년창업기업",
+      "event:funding:스완로보틱스:amount:krw:25억",
+      "event:funding:교보증권:round:series-b",
+      "event:funding:hd하이드로젠:amount:krw:4000억",
+      "event:governance-analysis:ssg닷컴:2026-11-30",
+      "event:article:b9ac2ee495638bc646b517b7"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:미투온": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:ownership-transfer:라온시큐리티": [
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:신한은행|퍼시픽타워|acquisition": [
+        "price:6975억원"
+      ],
+      "event:deal:나인앤컴퍼니|롯데관광개발|acquisition": [
+        "party:공구우먼"
+      ],
+      "event:ownership-transfer:파버나인": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:ownership-transfer:하나은행": [
+        "status:observed"
+      ],
+      "event:alias:cj제일제당전분당매각|파이브가이즈|acquisition": [
+        "status:observed"
+      ],
+      "event:deal:젬백스|카엘|acquisition": [
+        "control:business_transfer",
+        "party:임상",
+        "party:카엘",
+        "price:3200억원",
+        "stage:confirmed",
+        "status:contract",
+        "status:observed"
+      ],
+      "event:ownership-transfer:한종산업개발": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:보령빌딩": [
+        "party:한화갤러리아"
+      ],
+      "event:deal:상상인|상상인저축은행|acquisition": [
+        "filing:share-disposal",
+        "status:failed",
+        "status:observed"
+      ],
+      "event:ownership-transfer:유출감수흑자사업부": [
+        "status:observed"
+      ],
+      "event:deal:다올투자증권|사법리스크|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:다올자산운용": [
+        "status:observed"
+      ],
+      "event:deal:레디스파트너스|티에스티|acquisition": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:ownership-transfer:비전옥스": [
+        "status:observed"
+      ],
+      "event:deal:광명전기|피앤씨테크|acquisition": [
+        "filing:share-acquisition",
+        "party:광명전기",
+        "party:나반홀딩스",
+        "party:피앤씨테크"
+      ],
+      "event:deal:itmsemiconductorvietnamco|아이티엠반도체|acquisition": [
+        "filing:share-acquisition",
+        "party:아이티엠반도체"
+      ],
+      "event:deal:동아에스티|디앤티홀딩컴퍼니|acquisition": [
+        "filing:share-disposal",
+        "party:동아에스티",
+        "party:디앤티홀딩컴퍼니"
+      ],
+      "event:deal:서진시스템|텍슨|acquisition": [
+        "filing:share-acquisition",
+        "party:서진시스템",
+        "party:텍슨"
+      ],
+      "event:deal:케이원감만1위탁관리부동산투자회사|한국토지신탁|acquisition": [
+        "filing:share-acquisition",
+        "party:케이원감만1위탁관리부동산투자회사",
+        "party:한국토지신탁"
+      ],
+      "event:deal:벡트로보틱스|유창수외3인|acquisition": [
+        "control:control_transfer",
+        "filing:share-transfer-contract",
+        "party:벡트로보틱스",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:article:32da0592417ad56c8e0eb8ab": [
+        "filing:share-acquisition",
+        "party:솔루스첨단소재"
+      ],
+      "event:deal:스퀘어텍|아펙스인베스트먼트대한민국|acquisition": [
+        "filing:share-disposal",
+        "party:스퀘어텍"
+      ],
+      "event:article:f2dfdf8c9f9b742915a9fe80": [
+        "status:observed"
+      ],
+      "event:article:67711f05d9bdce246ebf2cd2": [
+        "status:observed"
+      ],
+      "event:article:739611364b4a9dd446346b9f": [
+        "status:observed"
+      ],
+      "event:article:1ea508630b888b43b9fd391f": [
+        "filing:share-disposal",
+        "party:시너지이노베이션",
+        "status:failed",
+        "status:observed"
+      ],
+      "event:capital-market:트위니:ipo": [
+        "status:ipo-applied"
+      ],
+      "event:funding:청년창업기업": [
+        "status:observed"
+      ],
+      "event:funding:스완로보틱스:amount:krw:25억": [
+        "amount:krw:25억"
+      ],
+      "event:funding:교보증권:round:series-b": [
+        "round:series-b"
+      ],
+      "event:funding:hd하이드로젠:amount:krw:4000억": [
+        "amount:krw:4000억"
+      ],
+      "event:governance-analysis:ssg닷컴:2026-11-30": [
+        "status:observed"
+      ],
+      "event:article:b9ac2ee495638bc646b517b7": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 217,
+        "telegram_sent_at": "2026-11-30T23:16:53+00:00",
+        "sha256": "9d92b35c3dad79abbd8e4c2807d3bc606137d43ebbea5cbd99e1a9158b59559c",
+        "utf8_bytes": 8191,
+        "visible_utf16_length": 2052,
+        "text": "M&amp;A 브리핑 · 2026.12.01 08:12 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>카카오게임즈, 미투온 인수 완료…글로벌 시장 확장 본격화</b>\n<a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=888430\">원문 열기 ↗</a>\n\n2. <b>신한은행, 퍼시픽타워 6975억원에 인수…별관으로 활용</b>\n<a href=\"https://www.newstopkorea.com/ko-kr/articles/49400\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.hankyung.com/article/202611275234r\">추가 보도</a>\n\n3. <b>롯데관광개발, 나인앤컴퍼니 인수 PEF에 400억 출자…제주 VIP 유치 총력</b>\n- 관련 회사: 공구우먼\n<a href=\"https://www.mk.co.kr/article/12221990\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.thepublic.kr/news/articleView.html?idxno=329180\">추가 보도</a>\n\n4. <b>최대주주 지분 78% 담보로 묶인 파버나인, 경영권 매각 추진</b> · 약 187억 원\n<a href=\"https://biz.chosun.com/stock/market_trend/2026/11/30/S2DECWNN2ZFHBHD3R6IYPVBZL4/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n\n5. <b>'인수 후 자금 부담'…홈플러스·파이브가이즈·CJ 전분당 매각 난항</b>\n<a href=\"https://www.newspim.com/news/view/20261130000648\">원문 열기 ↗</a>\n\n6. <b>젬백스,'환경오염제어사업부문' 자산· 부채· 인력 일체 3200억원 양도</b>\n- 계약 체결 | 관련 회사: 임상, 카엘\n<a href=\"https://www.yakup.com/news/index.html?mode=view&amp;cat=12&amp;nid=335928\">원문 열기 ↗</a> · 유사 보도 5건 | <a href=\"https://www.topstarnews.net/news/articleView.html?idxno=16289837\">추가 보도</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130001701\">공시: 영업 양도</a>\n\n7. <b>삼성重 분사 소각장 운영사 한종산업개발 매물로… 몸값 600억</b>\n<a href=\"https://biz.chosun.com/stock/market_trend/2026/11/30/7K2UTYDLV5EGHG4ZAZUCXOJ2NE/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n\n8. <b>한화갤러리아, 타임월드 매각 철회·보령빌딩 인수 추진…사업 다각화 모색</b>\n<a href=\"https://www.wikileaks-kr.org/news/articleView.html?idxno=195470\">원문 열기 ↗</a>\n\n9. <b>상상인저축은행, 연내 매각 무산…비용 부담·적격성 심사 '가시밭길'</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=680056\">원문 열기 ↗</a> · 유사 보도 2건 | <a href=\"https://news.einfomax.co.kr/news/articleView.html?idxno=4447284\">추가 보도</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130900745\">공시: 타법인 주식 처분</a>\n\n10. <b>현대모비스 소액주주연대, 램프 사업 매각 재검토 요구</b>\n<a href=\"https://m.skyedaily.com/news_view.html?ID=315411\">원문 열기 ↗</a>\n\n11. <b>경영권 매각설에 26% 뛴 다올투자증권…사법리스크·지배구조 논란 속 ‘손바뀜’ 기대</b>\n<a href=\"https://www.hinews.co.kr/view.php?ud=202611301254045516cd8b879b3c_48\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>인스피언, 라온시큐리티 인수 계약 체결…보안사업 영역 확대</b>\n<a href=\"https://biz.heraldcorp.com/article/10953908?ref=naver\">원문 열기 ↗</a>\n\n2. <b>하나은행 투자 베트남 BIDV, 정부 지분 매각 추진…추가 투자 길 열리나</b>\n<a href=\"https://www.theguru.co.kr/news/article.html?no=110348\">원문 열기 ↗</a>\n\n3. <b>다올자산운용도 매각 협상…이병철 회장, 금융사업 재편하나</b>\n<a href=\"https://www.greened.kr/news/articleView.html?idxno=355830\">원문 열기 ↗</a>\n\n4. <b>'이재원 대표 첫 딜' 레디스파트너스, 티에스티 인수 완료</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202611292159377200107078\">원문 열기 ↗</a>\n\n5. <b>中 BOE, 비전옥스 인수 추진…삼성디스플레이 턱밑 추격</b>\n<a href=\"https://www.newspim.com/news/view/20261130000902\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>링크플로우·트위니, 코스닥 상장예비심사 신청</b>\n<a href=\"https://www.yna.co.kr/view/AKR20261130160300008?input=1195m\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://biz.sbs.co.kr/article_hub/20000349848?division=NAVER\">추가 보도</a>\n\n2. <b>제주 청년창업기업 6곳 투자유치… 4년간 누적 51억원</b>\n<a href=\"https://www.fnnews.com/news/202611301608234102\">원문 열기 ↗</a>\n\n3. <b>'로봇 플랫폼' 스완로보틱스, 신성델타테크 등서 25억 투자유치</b>\n<a href=\"https://www.mt.co.kr/future/2026/12/01/2026113013410348049\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.fnnews.com/news/202611301608520810\">추가 보도</a>\n\n4. <b>교보증권, 뮤즈엠 IPO 주관계약…시리즈B 리드 투자자로도 참여</b>\n<a href=\"https://www.joongangenews.com/news/articleView.html?idxno=567533\">원문 열기 ↗</a>\n\n5. <b>HD하이드로젠, 4000억 투자 유치…수소연료전지 핵심 부품 국산화</b>\n<a href=\"http://www.4th.kr/news/articleView.html?idxno=2123007\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>‘신세계몰’ 독립법인 출범, 신세계 남매 계열분리 가속…“쓱닷컴은 신선식품에, 신세계몰은 패션에 집중”</b>\n<a href=\"https://www.joongang.co.kr/article/25483225\">원문 열기 ↗</a>\n\n2. <b>신세계 계열분리 핵심 ‘신세계몰’ 내달 1일 독립 법인 출범</b>\n<a href=\"https://biz.heraldcorp.com/article/10953594?ref=naver\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>피앤씨테크 - [기재정정]주요사항보고서(타법인주식및출자증권양수결정)</b>\n- 관련 회사: 광명전기, 나반홀딩스\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130000845\">원문 열기 ↗</a>\n\n2. <b>아이티엠반도체 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130900852\">원문 열기 ↗</a>\n\n3. <b>동아에스티 - [기재정정]타법인주식및출자증권처분결정</b>\n- 관련 회사: 디앤티홀딩컴퍼니\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130800815\">원문 열기 ↗</a>\n\n4. <b>서진시스템 - 타법인주식및출자증권취득결정</b>\n- 관련 회사: 텍슨\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130901055\">원문 열기 ↗</a>\n\n5. <b>한국토지신탁 - [기재정정]타법인주식및출자증권취득결정</b>\n- 관련 회사: 케이원감만1위탁관리부동산투자회사\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130801254\">원문 열기 ↗</a>\n\n6. <b>벡트로보틱스 - [기재정정]최대주주변경을수반하는주식양수도계약체결</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130900981\">원문 열기 ↗</a>\n\n7. <b>솔루스첨단소재 - [기재정정]타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130800899\">원문 열기 ↗</a>\n\n8. <b>스퀘어텍 - [기재정정]타법인주식및출자증권처분결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130900963\">원문 열기 ↗</a>\n\n9. <b>SK - 주요사항보고서(주식교환ㆍ이전결정)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130001597\">원문 열기 ↗</a>\n\n10. <b>에스케이에코플랜트 - 주요사항보고서(주식교환ㆍ이전결정)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130001584\">원문 열기 ↗</a>\n\n11. <b>SK시그넷 - 기타주요경영사항(자율공시) (주식의 포괄적 교환 승인의 건)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130601131\">원문 열기 ↗</a>\n\n12. <b>시너지이노베이션 - 기타주요경영사항 (타법인 주식 및 출자증권 양도결정 철회)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130901216\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130001764\">공시: 타법인 주식 처분</a>\n"
+      }
+    ]
+  },
+  "collection_cutoff_at": "2026-11-30T23:12:52.912003+00:00",
+  "destination": "@mna_news_daily"
+}
