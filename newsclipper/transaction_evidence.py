@@ -124,6 +124,11 @@ def failure_is_transaction_outcome(title: str, snippet: str = "") -> bool:
     from newsclipper.event_semantics import has_rejected_transaction_application, has_invalidated_transaction_ruling
 
     title = current_action_after_background(title) or title
+    if re.search(r"(?:연내|올해|연말|금년|이달|이번\s*달|연중)\s*(?:매각|인수|거래|종결|딜|합병)?\s*(?:은|도)?\s*(?:무산|불발|물\s*건너|어려워)", title):
+        # 12/01 "상상인저축은행, 연내 매각 무산": the deal missed this year,
+        # while the filing moved closing to 12/31 and the buyer keeps
+        # negotiating. A missed deadline is a delay, not a terminated deal.
+        return False
     if has_rejected_transaction_application(title) or has_invalidated_transaction_ruling(title):
         return True
     if is_bidder_withdrawal(title):

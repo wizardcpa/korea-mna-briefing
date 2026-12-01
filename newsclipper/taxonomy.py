@@ -4393,6 +4393,20 @@ def is_ownership_structure_analysis(title: str) -> bool:
     )
 
 
+def split_launch_entity(title: str) -> str:
+    """The new company of a spin-off launch headline (12/01 '신세계몰').
+
+    "'신세계몰' 독립법인 출범" and "신세계 계열분리 핵심 '신세계몰' 내달 1일
+    독립 법인 출범" are one 인적분할 of SSG닷컴, reported twice.
+    """
+    match = re.search(
+        r"[‘'\"“]?(?P<name>[가-힣A-Za-z0-9&]{2,20})[’'\"”]?\s*[,，]?\s*(?:(?:내달|오늘|\d{1,2}\s*월)\s*)?(?:\d{1,2}\s*일\s*)?"
+        r"(?:부터\s*)?독립\s*법인\s*(?:으로\s*)?(?:공식\s*)?(?:출범|전환)", title)
+    if not match or re.search(r"[?？]|검토|추진|가능성|계획", title):
+        return ""
+    return match.group("name")
+
+
 def is_corporate_hierarchy_reorganization(title: str) -> bool:
     """Recognize a current corporate hierarchy change without inferring control.
 

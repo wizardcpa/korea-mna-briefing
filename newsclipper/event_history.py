@@ -96,6 +96,7 @@ from newsclipper.history_context import collect_verified_contexts, merge_verifie
 from newsclipper.sources.dart import dart_event_family_keys
 from newsclipper.sources.title_recovery import _is_completion, _looks_truncated, _title_text, strip_publisher_suffix
 from newsclipper.taxonomy import (
+    split_launch_entity,
     EVENT_MARKET_INSIGHT,
     contract_failure_state,
     current_event_evidence_text,
@@ -634,6 +635,7 @@ def evaluate_event_history(
     for event_id in event_order:
         facts = sorted(current_facts[event_id])
         serialized_facts[event_id] = facts
+        _mark_already_delivered_co_listings(event_id, current_items[event_id], previous_events, current_time)
         previous_entries = _matching_previous_entries(
             event_id,
             current_url_hashes[event_id],
@@ -651,6 +653,7 @@ def evaluate_event_history(
                 and "event:" + verified_typed_event_key(current_items[event_id]) == event_id
             ),
             current_personal_disposal_pair=_current_personal_disposal_pair(current_items[event_id]),
+            current_titles=tuple(item.item.title for item in current_items[event_id] if item.item.origin != "dart"),
         )
         if not previous_entries and not receipt_ipo_facts.get(event_id) and not corrected_receipt_facts.get(event_id):
             status = "new"
@@ -2062,6 +2065,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             classified, transaction_evidence_source
         )
         current_supplements |= _current_schedule_change_facts(classified)
+        current_supplements |= _closing_target_date_facts(classified)
         current_supplements |= _current_contract_signing_facts(classified)
         if minority_sale_proposal_adviser(item.title, item.raw_snippet):
             current_supplements.add("status:stake-proposals-received")
@@ -2431,6 +2435,36 @@ def _current_contract_signing_facts(classified: ClassifiedItem) -> set[str]:
             continue
         return {"status:contract"}
     return set()
+
+
+def _closing_target_date_facts(classified: ClassifiedItem) -> set[str]:
+    """The new date a delayed closing is moved to, as reported today.
+
+    12/01: "상상인저축은행 매각 협상 해 넘기나…내달 31일까지 재협상" is the
+    eighth delay; the ledger already held a delay, so only the new date
+    (12/31) tells the reader what changed.
+    """
+    item = classified.item
+    published = item.published_at
+    if item.origin == "dart" or not published:
+        return set()
+    text = f"{item.title} {item.raw_snippet}"
+    if not re.search(r"연기|연장|재협상|미뤄|미루|해\s*넘", text):
+        return set()
+    dates = set()
+    for sentence in re.split(r"(?<=[다요])\.\s*|[!?…⋯|]", text):
+        # The date must be the deal's moved closing, in a sentence about the
+        # deal ("매각·인수·처분·종결·잔금·거래"), never another event's date.
+        if not re.search(r"매각|인수|처분|종결|잔금|거래|주식매매", sentence):
+            continue
+        for match in re.finditer(
+                r"(?:(?P<next>내달|다음\s*달)|(?P<month>\d{1,2})\s*월)\s*(?P<day>\d{1,2})\s*일(?:로|까지)?\s*"
+                r"(?:[^.!?…]{0,8})?(?:연기|연장|재협상|미뤄|미뤘|늦춰)", sentence):
+            month = (published.month % 12) + 1 if match["next"] else int(match["month"])
+            day = int(match["day"])
+            if 1 <= month <= 12 and 1 <= day <= 31:
+                dates.add(f"condition:closing-target:{month:02d}-{day:02d}")
+    return dates if len(dates) == 1 else set()
 
 
 def _current_schedule_change_facts(classified: ClassifiedItem) -> set[str]:
@@ -3352,6 +3386,32 @@ def _current_personal_disposal_pair(items: list[ClassifiedItem]) -> tuple[str, s
     return next(iter(pairs)) if len(pairs) == 1 else None
 
 
+def _mark_already_delivered_co_listings(event_id: str, items: list[ClassifiedItem], events: dict[str, Any],
+                                        current_time: datetime) -> None:
+    """Name the co-listed companies a multi-company IPO headline repeats.
+
+    12/01 "링크플로우·트위니, 코스닥 상장예비심사 신청" keyed 트위니 (new);
+    링크플로우's filing went out on 11/27. The headline stays as published,
+    and the card says which part was already delivered.
+    """
+    match = re.fullmatch(r"event:capital-market:([^:]+):ipo", event_id)
+    if not match:
+        return
+    subject = match.group(1)
+    for item in items:
+        item.item.metadata.pop("_already_delivered_co_listings", None)
+        head = re.split(r"[,，…⋯]", re.sub(r"^\s*(?:\[[^\]]*\]\s*)+", "", item.item.title), maxsplit=1)[0]
+        names = [value.strip() for value in re.split(r"[·ㆍ]", head)] if re.search(r"[·ㆍ]", head) else []
+        delivered = []
+        for name in names:
+            key = canonical_company_name(name)
+            entry = events.get(f"event:capital-market:{key}:ipo") if key and key != subject else None
+            if isinstance(entry, dict) and entry.get("last_sent") and _entry_is_recent(entry, current_time):
+                delivered.append({"name": name, "sent_at": str(entry["last_sent"])})
+        if delivered:
+            item.item.metadata["_already_delivered_co_listings"] = delivered
+
+
 def _matching_previous_entries(
     event_id: str,
     url_hashes: set[str],
@@ -3366,8 +3426,24 @@ def _matching_previous_entries(
     receipt_invalidated_facts: dict[str, set[str]] | None = None,
     current_joint_id_is_verified: bool = False,
     current_personal_disposal_pair: tuple[str, str] | None = None,
+    current_titles: tuple[str, ...] = (),
 ) -> list[dict[str, Any]]:
     matching_ids: set[str] = set()
+    if event_id.startswith("event:ownership-transfer:") and current_titles:
+        # 11/24 sent "인스피언 - 타법인주식및출자증권취득결정" as
+        # event:deal:라온시큐리티|인스피언; 12/01 "인스피언, 라온시큐리티 인수
+        # 계약 체결" keyed the target alone. The same target with its buyer
+        # named in today's headline is that delivered deal.
+        target = event_id.removeprefix("event:ownership-transfer:")
+        titles = [compact_entity_text(title) for title in current_titles]
+        for previous_id, entry in events.items():
+            parts = re.fullmatch(r"event:deal:([^|:]+)\|([^|:]+)\|acquisition", previous_id)
+            if not parts or target not in parts.groups() or not isinstance(entry, dict):
+                continue
+            other, = set(parts.groups()) - {target} or {""}
+            if (len(other) >= 2 and entry.get("last_sent") and _entry_is_recent(entry, current_time)
+                    and all(other in title and target in title for title in titles)):
+                matching_ids.add(previous_id)
     reviewed_owner = _reviewed_history_owner_id(event_id, events, current_time)
     if reviewed_owner != event_id:
         matching_ids.add(reviewed_owner)
@@ -4301,6 +4377,13 @@ def _is_trusted_editorial_event_id(
 ) -> bool:
     if semantic_id.startswith("bidder-withdrawal:"):
         return all(bidder_withdrawal_event_key(item) == semantic_id for item in cluster.items)
+    if semantic_id.startswith("reorg:") and semantic_id.endswith(":split-launch"):
+        name = semantic_id.removeprefix("reorg:").removesuffix(":split-launch")
+        return bool(name) and all(
+            item.item.origin == "dart"
+            or canonical_company_name(split_launch_entity(item.item.title)) == name
+            for item in cluster.items
+        )
     if semantic_id.startswith("enforcement:"):
         return semantic_id == enforcement_cluster_key(cluster.items)
     if semantic_id.startswith("reaction:"):
@@ -5624,6 +5707,12 @@ def _material_additions(
         (MNA_PROCESS_PHASE_RANK.get(value, 0) for value in previous),
         default=0,
     )
+    if previous.intersection({"filing:share-acquisition", "filing:share-disposal", "filing:share-transfer-contract"}):
+        # 11/24 delivered "인스피언 - 타법인주식및출자증권취득결정"; 12/01
+        # "인스피언, 라온시큐리티 인수 계약 체결" reports the same signed
+        # purchase. A delivered decision filing already carries the contract.
+        previous_mna_phase = max(previous_mna_phase, MNA_PROCESS_PHASE_RANK["status:contract"])
+        previous_phase = max(previous_phase, phase_rank["stage:confirmed"])
     process_restarted = "status:process-restart" in current
     legacy_denial_correction = bool(
         current.intersection({"status:unconfirmed", "status:denied"})
@@ -6157,7 +6246,8 @@ def _price_facts(
         # consideration. Keep tender offer unit prices as material terms.
         before = source[max(0, match.start() - 55):match.start()]
         if match.group().startswith("주당") and re.search(
-            r"신주|증자|발행\s*가|발행\s*가격", before,
+            # 11/24 "정우신약이 새로 발행하는 주식 2000만2000주를 주당 500원에"
+            r"신주|증자|발행\s*가|발행\s*가격|새로\s*발행|발행하는\s*(?:주식|보통주)", before,
         ) and not re.search(r"공개매수|매수가", before):
             continue
         normalized_price = re.sub(r"\s+", "", match.group(1)).replace(",", "")

@@ -32,6 +32,7 @@ from newsclipper.amounts import (
     korean_won_amounts_compatible,
     parse_korean_won_amount,
 )
+from newsclipper.entity_identity import acronym_to_hangul
 from newsclipper.company_extractor import (
     VOTING_CAP_CHANGE, named_people,
     clean_company_candidate, extract_companies, explicit_funding_investors, proposed_stake_sale,
@@ -97,6 +98,7 @@ from newsclipper.models import Briefing, ClassifiedItem
 from newsclipper.preflight import canonical_article_url, coalesce_history_event_clusters
 from newsclipper.sources.title_recovery import complete_headline_prefix, is_truncated_title
 from newsclipper.taxonomy import (
+    split_launch_entity,
     CONTROL_INTERNAL_REORGANIZATION,
     EVENT_GOVERNANCE,
     EVENT_IPO,
@@ -1462,6 +1464,20 @@ def _telegram_supplement_entries(
         entries.append(("오너 일가 지분 증여", set()))
     if "status:loi-receipt-confirmed" in evidence and not re.search(r"확인", title):
         entries.append(("매각 측 인수의향서 접수 확인", {"status:loi-receipt-confirmed"}))
+    for fact in sorted(value for value in evidence if value.startswith("condition:closing-target:")):
+        month, day = (int(part) for part in fact.rsplit(":", 1)[1].split("-"))
+        entries.append((f"거래 종결 목표일 {month}/{day}로 변경", {fact}))
+        break
+    for prior in item.item.metadata.get("_already_delivered_co_listings") or []:
+        try:
+            sent = datetime.fromisoformat(prior["sent_at"]).astimezone(KST)
+            entries.append((f"{prior['name']}: {sent.month}/{sent.day} 브리핑에서 발송", set()))
+        except (KeyError, TypeError, ValueError):
+            continue
+    if item.item.origin == "dart" and (correction := dart_correction_line(item.item.metadata)):
+        # 12/01: six of twelve filings were corrections whose card said only
+        # "[기재정정]…". The filing's own before/after table says what moved.
+        entries.append((correction, set()))
     if share_purchase_terms:
         label, ratio_fact = share_purchase_terms
         entries.append((label, {ratio_fact}.intersection(evidence)))
@@ -3266,6 +3282,20 @@ def _top_issue_clusters(top_items: list[ClassifiedItem], all_clusters: list[Issu
     return result[:5]
 
 
+def _is_own_subsidiary_injection(item: ClassifiedItem) -> bool:
+    if item.item.origin != "dart" or not re.search(r"취득결정|양수결정", item.item.title):
+        return False
+    fields = item.item.metadata.get("transaction_material_fields") or {}
+    target = str(fields.get("target") or "")
+    if str(fields.get("holding_ratio") or "").rstrip("%") not in {"100", "100.0", "100.00"} or not target:
+        return False
+    issuer = re.sub(r"\s+", "", item.item.title.partition(" - ")[0])
+    lead = re.match(r"[A-Za-z]{2,6}", target)
+    korean = re.sub(r"\s+", "", target)
+    return bool((lead and issuer.startswith(acronym_to_hangul(lead.group(0))))
+                or (len(issuer) >= 3 and korean.startswith(issuer[:3])))
+
+
 def _is_low_value_dart_cluster(cluster: IssueCluster) -> bool:
     if not cluster.items or not all(item.item.origin == "dart" for item in cluster.items):
         return False
@@ -3287,6 +3317,11 @@ def _is_low_value_dart_cluster(cluster: IssueCluster) -> bool:
         and "기타경영사항" in item.item.title
         for item in cluster.items
     ):
+        return True
+    # 12/01 "아이티엠반도체 - 타법인주식및출자증권취득결정" bought 100% of ITM
+    # SEMICONDUCTOR VIETNAM: capital put into the issuer's own subsidiary,
+    # named after the issuer, is not a transaction with another company.
+    if all(_is_own_subsidiary_injection(item) for item in cluster.items):
         return True
     is_live_dart = any(
         any(
@@ -3737,7 +3772,65 @@ def _cluster_primary_item(cluster: IssueCluster) -> ClassifiedItem:
     return max(alternatives, key=_cluster_item_sort_key) if alternatives else primary
 
 
+def _short_won(raw: str) -> str:
+    digits = re.sub(r"[^\d]", "", str(raw or ""))
+    if not digits:
+        return ""
+    return format_korean_won_amount(Decimal(digits).scaleb(-8).quantize(Decimal("0.1")))
+
+
+def _correction_value(value: str) -> str:
+    value = re.sub(r"\s+", " ", value).strip()
+    if value in {"-", "", "미정"}:
+        return "미정"
+    date = re.fullmatch(r"(\d{4})\s*[-.년]\s*(\d{1,2})\s*[-.월]\s*(\d{1,2})\s*일?", value)
+    if date:
+        return "{}.{:02d}.{:02d}".format(*map(int, date.groups()))
+    return value
+
+
+def dart_correction_line(metadata: dict) -> str:
+    """Up to two short before→after changes from a DART correction table."""
+    changes = metadata.get("dart_correction_changes") or []
+    shown = []
+    for change in changes:
+        if not isinstance(change, dict):
+            continue
+        before, after = _correction_value(str(change.get("before", ""))), _correction_value(str(change.get("after", "")))
+        label = re.sub(r"\((?:주|원)\)$", "", str(change.get("item", ""))).strip()
+        if re.search(r"대금|금액|가액", label) and all(re.fullmatch(r"[\d,]{11,}원?", value) for value in (before, after)):
+            before, after = _short_won(before), _short_won(after)
+        if (not label or label.startswith("[") or len(before) > 24 or len(after) > 24 or before == after
+                or re.search(r"기타|참고|요약|재무", label)):
+            continue
+        shown.append(f"{label} {before}→{after}")
+        if len(shown) == 2:
+            break
+    if not shown:
+        reason = str(metadata.get("dart_correction_reason") or "").strip()
+        return ("정정 사유: " + reason[:40]) if reason else ""
+    return "정정: " + " · ".join(shown)
+
+
+def _withdrawal_title(primary: ClassifiedItem) -> str:
+    withdrawal = primary.item.metadata.get("dart_withdrawal") or {}
+    target = str(withdrawal.get("target") or "")
+    if primary.item.origin != "dart" or not target:
+        return ""
+    issuer = primary.item.title.partition(" - ")[0].strip()
+    kind = "양도" if re.search(r"양도|처분", primary.item.title) else "양수" if re.search(r"양수|취득", primary.item.title) else ""
+    reason = str(withdrawal.get("reason") or "")
+    cause = ("매수인 잔금 미지급" if re.search(r"잔금.{0,20}(?:지급하지|미지급|미납)", reason)
+             else "당사자 합의 해제" if "합의" in reason else "")
+    amount = _short_won(withdrawal.get("amount", ""))
+    head = f"{issuer}, {target} 지분 {kind}결정 철회".replace("  ", " ")
+    tail = " · ".join(value for value in (cause, f"{amount} 규모" if amount else "") if value)
+    return head + ("…" + tail if tail else "")
+
+
 def _cluster_title_override(cluster: IssueCluster, primary: ClassifiedItem) -> str:
+    if title := _withdrawal_title(primary):
+        return title
     if schedule := primary.item.metadata.get("_corrected_payment_schedule"):
         return f"{schedule['issuer']}, 경영권 지분 양도 잔금 일정 정정…{schedule['label']}"
     if review := primary.item.metadata.get("corporate_equity_review"):
@@ -3923,7 +4016,7 @@ def _telegram_policy_section(cluster: IssueCluster) -> str:
         return TELEGRAM_STARTUP_IPO_SECTION
     if internal_section == REGULATORY_GOVERNANCE_SECTION:
         primary = _cluster_editorial_item(cluster)
-        if is_corporate_hierarchy_reorganization(primary.item.title):
+        if is_corporate_hierarchy_reorganization(primary.item.title) or split_launch_entity(primary.item.title):
             return REORGANIZATION_SECTION
         if (is_material_legal_reform_event(primary.item.title, primary.item.raw_snippet)
                 or is_transaction_enforcement_event(primary.item.title, primary.item.raw_snippet)):
@@ -4086,6 +4179,10 @@ def _card_amount_candidates(text: str, *, headline: bool) -> list[tuple]:
             if _CARD_NOT_PRICE.search(before[-12:] + " " + after[:8]) or _CARD_PAST.search(sentence[:match.start()][-30:]):
                 continue
             if _CARD_ASK.search(after[:12]):
+                continue
+            # 12/01 파버나인: "약 187억~224억원" is a range; its low end alone
+            # is not the price. A range wider than the 10% tolerance is omitted.
+            if (re.match(r"\s*[~∼〜]\s*\d", after) or re.search(r"\d\s*(?:억|조|만)?\s*원?\s*[~∼〜]\s*$", before)):
                 continue
             cue = re.search(_CARD_PRICE_CUE + r"(?:은|는|이|가|로|으로)?\s*$", before)
             bound = re.match(r"\s*(?:규모(?:로|의)?|에|으로|어치)?\s*[^.,…]{0,14}?" + _CARD_DEAL_VERB,
@@ -4322,7 +4419,11 @@ def _cluster_has_live_party_provenance(cluster: IssueCluster) -> bool:
 
 def _structured_korean_transaction_party_present(cluster: IssueCluster) -> bool:
     for classified in _transaction_country_items(cluster):
-        if verified_transaction_geography(classified.item) in {
+        # 11/24 "크라우드스트라이크, 지스케일러 … 인수 최종 계약…국내 보안…":
+        # an impact clause after the ellipsis is no Korean party.
+        head = re.split(r"[…⋯]|\.{2,}", classified.item.title, maxsplit=1)[0]
+        geography_item = replace(classified.item, title=head) if head != classified.item.title else classified.item
+        if verified_transaction_geography(geography_item) in {
             GEO_DOMESTIC, GEO_INBOUND, GEO_OUTBOUND, GEO_KOREA_RELATED,
         }:
             return True

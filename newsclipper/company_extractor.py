@@ -1639,6 +1639,16 @@ def explicit_funding_recipient(title: str, snippet: str = "") -> str:
     operator = funding_operator_evidence(title, snippet)
     if operator:
         return operator["operator"]
+    # 12/01 "교보증권, 뮤즈엠 IPO 주관계약…시리즈B 리드 투자자로도 참여": the
+    # lead is the investor; the round belongs to the company it invested in.
+    investor_lead = re.match(
+        rf"^\s*(?:\[[^\]]+\]\s*)*(?P<investor>{COMPANY_CORE})\s*[,，]\s*(?P<recipient>{COMPANY_CORE})\s+"
+        r"[^…⋯]{0,30}(?:[…⋯]|\.{2,})?[^…⋯]{0,25}(?:리드\s*)?투자자로(?:도)?\s*참여", title,
+    )
+    if investor_lead:
+        recipient = clean_company_candidate(investor_lead["recipient"])
+        if recipient and recipient != clean_company_candidate(investor_lead["investor"]):
+            return recipient
     # A quoted statement belongs to its speaker, not to the investor inside
     # the quote: A "B 투자 유치 예정". Bind both names within this clause;
     # do not choose the only familiar investor from extracted metadata.
@@ -5000,6 +5010,12 @@ def clean_company_candidates(values: list[str], *, limit: int = 8) -> list[str]:
     return result[:limit]
 
 
+_GENERIC_DEAL_NOUNS = frozenset({
+    "임상", "부채", "자산", "일체", "인력", "출자증권", "당사", "사옥", "본사", "건물",
+    "입찰가", "희망가", "매각가", "인수가", "제시가", "공모가", "지배구조", "경영권분쟁", "사업부문",
+})
+
+
 def clean_company_candidate(raw: str, *, bound_name: bool = False) -> str:
     value = re.sub(r"\s+", " ", str(raw or "")).strip(" .,:;()[]'\"‘’“”|·")
     if ".." in value:
@@ -5088,6 +5104,15 @@ def clean_company_candidate(raw: str, *, bound_name: bool = False) -> str:
     if not value or value in STOPWORDS or value.upper() in STOPWORDS or value in {
         "직접", "본격", "변경", "무증자", "프리", "맞불", "회생법원", "회생법원에", "공개경쟁입찰로",
     }:
+        return ""
+    # 12/01 parties: "다올투자증권|사법리스크", 관련 회사 "임상", "부채·일체",
+    # "출자증권", "ownership-transfer:입찰가", 11/30 "ownership-transfer:사옥".
+    # Accounting, legal, price and building nouns and abstract issue nouns
+    # describe a deal; they never name a party to it.
+    if value in _GENERIC_DEAL_NOUNS or re.fullmatch(r"[가-힣]{1,8}(?:리스크|논란|의혹|우려|기대감|가능성|불확실성)", value):
+        return ""
+    if re.fullmatch(r"[가-힣]{1,3}(?:어도|아도|해도|여도|더라도)", value):
+        # 11/27 "deal:hlb|넘어도" from "200억 넘어도 합병 추진 검토".
         return ""
     if re.fullmatch(r"(?:조|억|만|천)?원|달러|유로|파운드|(?:화장품|금융|보험|제약|바이오|반도체|게임|통신|유통|건설)사", value):
         return ""

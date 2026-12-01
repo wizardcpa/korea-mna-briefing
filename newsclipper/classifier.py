@@ -1183,6 +1183,11 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return True
     if is_transaction_education_event(title):
         return False
+    if (item.origin != "dart" and classified.event_type == EVENT_MNA and named_deal_milestone_stage(title, item.raw_snippet)
+            and not re.search(r"특징주|주가|급등|급락|상한가|하한가|랠리", title.split("…")[0])):
+        # A named deal milestone in the headline's lead outranks text-wide
+        # noise terms in a price-reaction tail or a snippet (12/01 클라리언트).
+        return True
     if (
         classified.event_type == EVENT_MNA
         and has_regulatory_subcommittee_passage(
@@ -1391,6 +1396,7 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
             or _is_sale_review_headline(title)
             or _is_succession_fund_control_acquisition(title, text)
             or _has_event_level_transaction_signal(title, text)
+            or named_deal_milestone_stage(title, item.raw_snippet) is not None
         )
     if classified.event_type == EVENT_IPO:
         if spac_merger_vote_passed(title, item.raw_snippet) or completed_spac_milestones(title, item.raw_snippet):
@@ -1455,6 +1461,58 @@ def make_summary(
     if stage == GOVERNANCE_STAGE:
         return f"경영권, 승계, 지배구조 변화 관점에서 모니터링할 항목입니다: {base}"
     return f"M&A 관련성 확인이 필요한 후보입니다: {base}"
+
+
+_TENTATIVE_MILESTONE_RE = re.compile(r"이르면|근접|임박|가능성|논의|협상|추진|검토|속도|초읽기|가시권|접근|기대|전망|관측|설(?:$|[^립정명계])")
+
+
+def named_deal_milestone_stage(title: str, snippet: str = "") -> tuple[str, list[str]] | None:
+    """Deal milestones the stage keywords miss, read from the headline only.
+
+    12/01: "SK에코플랜트, SK㈜와 포괄적 주식교환 의결", "스페이스X·테슬라,
+    이르면 연내 합병 합의", "SK㈜, … RCPS 4220억에 매입 확정", "더와이즈그룹
+    컨소시엄, 홈플러스 인수에 1조원대 제시", "액사이트, 화성코스메틱 인수 참여"
+    and "1조 '통매각' 접은 이지스" all fell to 확인 필요 and were dropped
+    without review. A tentative word keeps the milestone a live process.
+    """
+    head = re.split(r"[…⋯]|\.{2,}", re.sub(r"^\s*(?:\[[^\]]*\]\s*)+", "", title), maxsplit=1)[0]
+    if not re.match(r"^\s*['‘\"“]?[가-힣A-Za-z0-9&㈜·]{2,}", head):
+        return None
+    if re.search(r"스팩|SPAC", head, re.I):
+        # SPAC mergers keep their own IPO milestones (11/27 솔리스).
+        return None
+    # Only a Korean deal is recovered here: a named Korean party, or Korean
+    # deal context with no foreign currency or place. A purely foreign merger
+    # (스페이스X·테슬라, 클라리언트–애슐랜드) still needs the overseas
+    # evidence the geography step requires.
+    from newsclipper.target_market import _FOREIGN_CURRENCY, _FOREIGN_PLACE, _KOREAN_CONTEXT, _KRW, _korean_party_pattern
+    text = f"{title} {snippet}"
+    if not _korean_party_pattern().search(head) and (
+            _FOREIGN_CURRENCY.search(text) or _FOREIGN_PLACE.search(text)
+            or not (_KOREAN_CONTEXT.search(text) or _KRW.search(text))):
+        return None
+    tentative = bool(_TENTATIVE_MILESTONE_RE.search(head))
+    if re.search(r"(?:통\s*)?매각|인수|합병", head) and re.search(r"(?:을|를|은|는)?\s*(?:접은|접었|접고|백지화|포기했|포기한)", head):
+        return FAILED_DEAL_STAGE, ["거래 포기"]
+    if re.search(r"(?:합병|주식\s*교환|완전\s*자회사(?:화|\s*편입))\s*(?:을|를|안)?\s*(?:의결|결정|합의|계약|승인|확정|추진|논의|협상)", head):
+        if tentative:
+            return "진행 중 딜/매각설", ["합병·주식교환 논의"]
+        return "확정 딜/공시", ["합병·주식교환 결정"]
+    if re.search(r"(?:지분|RCPS|우선주|보통주|주식|경영권)[^…⋯,]{0,25}(?:매입|인수|취득|양수)\s*확정", head):
+        return "확정 딜/공시", ["지분 매입 확정"]
+    if re.search(r"인수(?:에|가로|가격으로)?\s*[\d,.]+\s*(?:조|억)\s*원?\s*(?:대|안팎)?\s*(?:을|를)?\s*(?:제시|써내|써냈|베팅|제안)", head):
+        return "진행 중 딜/매각설", ["인수 제시가"]
+    if re.search(r"인수(?:\s*투자)?(?:에)?\s*(?:공동\s*)?참여", head) and not re.search(r"인수위|컨퍼런스|행사", head):
+        return "진행 중 딜/매각설", ["인수 참여"]
+    # "클라리언트, 美 애슐랜드 47억달러대 인수": a buyer lead, a named target
+    # and a price before the verb.
+    priced = re.match(
+        r"^\s*(?P<buyer>[가-힣A-Za-z0-9&.㈜]{2,30})\s*[,，]\s*(?:(?:美|英|日|中|獨|佛|豪|印)\s*)?"
+        r"(?P<target>[가-힣A-Za-z0-9&.]{2,30})\s+[\d,.]+\s*(?:조|억|만)\s*(?:원|달러|유로|엔|파운드)?\s*(?:대|규모)?\s*(?:에)?\s*"
+        r"(?:인수|매입|사들)", head)
+    if priced and all(is_plausible_transaction_entity(priced[role], title=title) for role in ("buyer", "target")):
+        return ("진행 중 딜/매각설", ["인수 추진"]) if tentative else ("확정 딜/공시", ["인수"])
+    return None
 
 
 def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str]], origin: str, has_exclude_signal: bool = False) -> tuple[str, list[str]]:
@@ -1659,6 +1717,9 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
 
     if _is_acquisition_financing_commentary_noise(title):
         return DEFAULT_STAGE, []
+
+    if milestone := named_deal_milestone_stage(title, snippet):
+        return milestone
 
     if _is_explicit_sale_launch_headline(title):
         return "진행 중 딜/매각설", ["매각 추진"]
