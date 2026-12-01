@@ -1,0 +1,257 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-12-02:46767159144",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-12-02",
+  "generated_at": "2026-12-01T23:22:07.700515+00:00",
+  "sent_at": "2026-12-01T23:33:42+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "46767159144",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "5d14eae6397384844516b5ecb9079873d6b487c3",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/46767159144"
+  },
+  "artifact": {
+    "name": "ma-briefing-46767159144",
+    "telegram_path": "2026-12-02/telegram.txt",
+    "briefing_json_path": "2026-12-02/briefing.json"
+  },
+  "source_message": {
+    "sha256": "cb9f931062ec5b1ff2c3f9193bc9ed536b6acb0bbf7ec038ee544bdd648628bd",
+    "utf8_bytes": 9674,
+    "visible_utf16_length": 2424
+  },
+  "briefing": {
+    "card_count": 42,
+    "card_count_basis": "rendered_headlines",
+    "event_count": 42,
+    "event_ids": [
+      "event:ownership-transfer:유진증권",
+      "event:ownership-transfer:다올투자증권",
+      "event:deal:베인캐피탈|타나베파마|acquisition",
+      "event:deal:안국약품|영진약품|acquisition",
+      "event:deal:에어서울|진에어|merger",
+      "event:ownership-transfer:점포도",
+      "event:ownership-transfer:유영산업",
+      "event:article:7b09a0bea711d767929f6175",
+      "event:ownership-transfer:lg생활건강",
+      "event:ownership-transfer:부진",
+      "event:ownership-transfer:홈플러스",
+      "event:deal:나우ib|어니스트에프앤티|acquisition",
+      "event:ownership-transfer:우리금융",
+      "event:ownership-transfer:가상자산거래소",
+      "event:deal:nh농우바이오|농협경제지주|acquisition",
+      "event:deal:lgenergysolutionmichigan|lg에너지솔루션|acquisition",
+      "event:deal:primemas|백산|acquisition",
+      "event:deal:동양|우리금융지주|acquisition",
+      "event:deal:구수중전기홀딩스|성호전자|merger",
+      "event:deal:디이에스홀딩스|성호전자|merger",
+      "event:deal:성호전자|제이케이아이홀딩스|merger",
+      "event:deal:성호전자|혜성홀딩스|merger",
+      "event:deal:레시피그룹|에이앤비|merger",
+      "event:deal:우리금융지주대한민국|유진기업|acquisition",
+      "event:deal:우리금융지주|유진증권|acquisition",
+      "event:article:c33221ed047486b92443aed6",
+      "event:article:c70681f8d4b80094a5852d94",
+      "event:article:c63c48249543671cf14f7cfe",
+      "event:deal:4개홀딩스|성호전자|merger",
+      "event:article:76449036cf60f80f0d9328d7",
+      "event:deal:sk|에코플랜트|strategic-stake",
+      "event:ownership-transfer:엔비디아",
+      "event:funding:콴델라:amount:krw:1915억",
+      "event:funding:에이엠시지:round:pre-ipo",
+      "event:funding:티에스큐씨",
+      "event:funding:브이몬스터",
+      "event:article:b0c06f698f94431b5e52020a",
+      "event:governance:마련:succession:최윤범",
+      "event:article:45fc2e678f069fb5f2ff75f3",
+      "event:governance-analysis:종근당:2026-12-01",
+      "event:governance-analysis:sk그룹:2026-12-01",
+      "event:article:4c9c3df4ec30c450cd2b3992"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:유진증권": [
+        "filing:share-acquisition",
+        "price:3002억원",
+        "status:observed"
+      ],
+      "event:ownership-transfer:다올투자증권": [
+        "party:유진투자증권",
+        "price:3002억원",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:베인캐피탈|타나베파마|acquisition": [
+        "status:observed"
+      ],
+      "event:deal:안국약품|영진약품|acquisition": [
+        "control:business_transfer",
+        "price:180억원",
+        "status:observed"
+      ],
+      "event:deal:에어서울|진에어|merger": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:점포도": [],
+      "event:ownership-transfer:유영산업": [
+        "status:observed"
+      ],
+      "event:article:7b09a0bea711d767929f6175": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:lg생활건강": [],
+      "event:ownership-transfer:부진": [
+        "condition:closing-target:01-15",
+        "status:failed"
+      ],
+      "event:ownership-transfer:홈플러스": [
+        "status:failed",
+        "status:observed"
+      ],
+      "event:deal:나우ib|어니스트에프앤티|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:우리금융": [
+        "party:유진투자증권"
+      ],
+      "event:ownership-transfer:가상자산거래소": [
+        "status:observed"
+      ],
+      "event:deal:nh농우바이오|농협경제지주|acquisition": [
+        "control:business_transfer",
+        "filing:deal-completion",
+        "party:nh농우바이오",
+        "party:농협경제지주",
+        "stage:confirmed",
+        "status:completed",
+        "status:observed"
+      ],
+      "event:deal:lgenergysolutionmichigan|lg에너지솔루션|acquisition": [
+        "filing:share-acquisition",
+        "party:lg에너지솔루션"
+      ],
+      "event:deal:primemas|백산|acquisition": [
+        "filing:share-acquisition",
+        "party:primemas",
+        "party:백산"
+      ],
+      "event:deal:동양|우리금융지주|acquisition": [
+        "filing:share-acquisition",
+        "party:동양",
+        "party:우리금융지주"
+      ],
+      "event:deal:구수중전기홀딩스|성호전자|merger": [
+        "filing:merger-decision",
+        "party:구수중전기홀딩스",
+        "party:성호전자"
+      ],
+      "event:deal:디이에스홀딩스|성호전자|merger": [
+        "filing:merger-decision",
+        "party:디이에스홀딩스",
+        "party:성호전자"
+      ],
+      "event:deal:성호전자|제이케이아이홀딩스|merger": [
+        "filing:merger-decision",
+        "party:성호전자",
+        "party:제이케이아이홀딩스"
+      ],
+      "event:deal:성호전자|혜성홀딩스|merger": [
+        "filing:merger-decision",
+        "party:성호전자",
+        "party:혜성홀딩스"
+      ],
+      "event:deal:레시피그룹|에이앤비|merger": [
+        "filing:merger-decision",
+        "party:레시피그룹",
+        "party:에이앤비"
+      ],
+      "event:deal:우리금융지주대한민국|유진기업|acquisition": [
+        "filing:share-acquisition",
+        "party:유진기업"
+      ],
+      "event:deal:우리금융지주|유진증권|acquisition": [
+        "filing:share-acquisition",
+        "party:유진증권"
+      ],
+      "event:article:c33221ed047486b92443aed6": [
+        "filing:deal-completion",
+        "party:우성",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:article:c70681f8d4b80094a5852d94": [
+        "filing:deal-completion",
+        "party:유진기업",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:article:c63c48249543671cf14f7cfe": [
+        "status:observed"
+      ],
+      "event:deal:4개홀딩스|성호전자|merger": [
+        "status:observed"
+      ],
+      "event:article:76449036cf60f80f0d9328d7": [
+        "status:observed"
+      ],
+      "event:deal:sk|에코플랜트|strategic-stake": [],
+      "event:ownership-transfer:엔비디아": [
+        "status:observed"
+      ],
+      "event:funding:콴델라:amount:krw:1915억": [
+        "amount:krw:1915억"
+      ],
+      "event:funding:에이엠시지:round:pre-ipo": [
+        "status:observed"
+      ],
+      "event:funding:티에스큐씨": [
+        "status:observed"
+      ],
+      "event:funding:브이몬스터": [
+        "status:observed"
+      ],
+      "event:article:b0c06f698f94431b5e52020a": [
+        "status:observed"
+      ],
+      "event:governance:마련:succession:최윤범": [
+        "status:observed"
+      ],
+      "event:article:45fc2e678f069fb5f2ff75f3": [
+        "status:observed"
+      ],
+      "event:governance-analysis:종근당:2026-12-01": [
+        "status:observed"
+      ],
+      "event:governance-analysis:sk그룹:2026-12-01": [
+        "status:observed"
+      ],
+      "event:article:4c9c3df4ec30c450cd2b3992": [
+        "policy-status:confirmed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 218,
+        "telegram_sent_at": "2026-12-01T23:33:42+00:00",
+        "sha256": "cb9f931062ec5b1ff2c3f9193bc9ed536b6acb0bbf7ec038ee544bdd648628bd",
+        "utf8_bytes": 9674,
+        "visible_utf16_length": 2424,
+        "text": "M&amp;A 브리핑 · 2026.12.02 08:12 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>유진증권, 다올증권 인수 계약···3002억원 규모</b>\n<a href=\"http://www.finomy.com/news/articleView.html?idxno=268534\">원문 열기 ↗</a> · 유사 보도 4건 | <a href=\"https://www.seoul.co.kr/news/economy/securities/2026/12/01/20261201500293?wlog_tag3=naver\">추가 보도</a>\n- 11/26 브리핑: <a href=\"https://www.yna.co.kr/view/AKR20261125151500008?input=1195m\">다올증권, 경영권 매각 추진…회사측은 \"구체적 결정사항 없어\" ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201800509\">공시: 타법인 주식 취득</a>\n\n2. <b>유진투자證, 3002억 원에 다올투자증권 인수 계약…2년 내외 합병 추진</b>\n- 관련 회사: 유진투자증권\n<a href=\"https://www.news1.kr/finance/general-stock/6372273\">원문 열기 ↗</a> · 유사 보도 88건 | <a href=\"http://www.ttlnews.com/news/articleView.html?idxno=3168308\">추가 보도</a>\n- 중요 후속: <a href=\"https://www.pinpointnews.co.kr/news/articleView.html?idxno=510111\">유진투자증권, 다올투자증권 지분 50% 인수 계약 체결</a>\n\n3. <b>[종목 브리핑] 한진칼 이사회, 진에어의 에어서울·에어부산 합병 추진 승인</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=414761\">원문 열기 ↗</a>\n\n4. <b>홈플러스 인수 제안 1조원대…폐점 점포도 매각 대상 편입 검토</b>\n<a href=\"https://www.financialpost.co.kr/news/articleView.html?idxno=304151\">원문 열기 ↗</a>\n\n5. <b>자금 조달 난항에…VIG 유영산업 매각 무산되나</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=04470646645674256&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a>\n\n6. <b>BNK 부산·경남은행 합병 논의 재점화…울산 소외 우려</b>\n<a href=\"https://www.iusm.co.kr/news/articleView.html?idxno=1071260\">원문 열기 ↗</a>\n\n7. <b>LG생건, 2100억 투입한 해태htb 결국 매각…수익구조 재편 방향에 쏠리는 관심</b>\n<a href=\"https://www.socialvalue.kr/news/view/1065600784874249\">원문 열기 ↗</a>\n\n8. <b>[코스닥 상장사 매물 분석] 케이쓰리아이, 주가 부진에 매각 무산</b> · 약 210억 원 거론\n- 거래 종결 목표일 1/15로 변경\n<a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202611301241598280104522\">원문 열기 ↗</a>\n\n9. <b>“홈플러스 다시 살리겠다”…인수 나선 더와이즈그룹은?</b>\n- 무산·철회\n<a href=\"https://news.kbs.co.kr/news/pc/view/view.do?ncd=8726963&amp;ref=A\">원문 열기 ↗</a> · 유사 보도 6건 | <a href=\"https://www.ulsanpress.net/news/articleView.html?idxno=588089\">추가 보도</a>\n\n10. <b>유진투자증권, 다올투자증권 인수 결정…우리금융 주식 처분 여부 주목</b>\n<a href=\"http://www.srtimes.kr/news/articleView.html?idxno=219175\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>베인캐피탈, 타나베파마 亞 사업 매각…주관사에 BofA</b>\n<a href=\"https://www.mk.co.kr/article/12223139\">원문 열기 ↗</a>\n\n2. <b>안국약품, 영진약품 원료의약품 사업 180억에 인수 … \"글로벌 진출 속도\"</b>\n<a href=\"https://biz.newdaily.co.kr/site/data/html/2026/12/01/2026120150346.html\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.bosa.co.kr/news/articleView.html?idxno=3017837\">추가 보도</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000200\">공시: 영업 양도</a>\n\n3. <b>나우IB, 빙과류 제조사 어니스트에프앤티 인수 추진</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202612010910164680104482\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://biz.chosun.com/stock/market_trend/2026/12/01/T5PVELJSRBEJVEAAR7YWX7FWHU/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">추가 보도</a>\n\n4. <b>가상자산거래소 지분 20% 제한 추진…매각 부담 커지고 M&amp;A 위축 우려</b>\n<a href=\"https://www.newspim.com/news/view/20261201000893\">원문 열기 ↗</a>\n\n<b>[기업재편]</b>\n1. <b>성호전자, 4개 홀딩스 흡수해 지배구조 재편 추진</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=414741\">원문 열기 ↗</a>\n\n<b>[지분투자]</b>\n1. <b>삼성카드, 12년 만에 해외 진출 재추진…'법인 설립→지분 투자'로 선회</b>\n<a href=\"https://www.fetv.co.kr/news/articleView.html?idxno=314559\">원문 열기 ↗</a>\n\n2. <b>SK㈜, 에코플랜트 지분 취득에 1.9조…단기 CP 두 달 새 62% 증가</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=680173\">원문 열기 ↗</a>\n\n3. <b>트럼프 행정부, 엔비디아 지분 인수 검토⋯'제2의 인텔' 되나</b>\n<a href=\"https://www.autodaily.co.kr/news/articleView.html?idxno=602637\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>콴델라, 1915억원 투자 유치…2033년 유틸리티급 양자컴퓨터 구현이 목표</b>\n<a href=\"https://www.venturesquare.net/1133251/\">원문 열기 ↗</a>\n\n2. <b>에이엠시지 투자 유치…보도별 금액 엇갈려</b>\n<a href=\"https://www.mt.co.kr/stock/2026/12/01/2026120114151719598\">원문 열기 ↗</a>\n\n3. <b>'오랄뷰티' 티에스큐씨, 와이앤아처서 투자 유치</b>\n<a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202611300743209320104724\">원문 열기 ↗</a>\n\n4. <b>브이몬스터, 크래프톤서 투자 유치…음성 AI 에이전트 고도화</b>\n<a href=\"https://www.hankyung.com/article/202612012697r\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>제약바이오 오너 일가 지분 증여 잇따라…세제 변화도 주목</b>\n<a href=\"https://www.medicaltimes.com/Main/News/NewsView.html?ID=1172268&amp;ref=naverpc\">원문 열기 ↗</a>\n\n2. <b>최윤범 회장 측 수천억 지분상속…상속세 마련에 경영권 싸움 변수되나</b>\n<a href=\"https://www.mk.co.kr/article/12223220\">원문 열기 ↗</a>\n\n3. <b>드림인사이트 최대주주 측 지분 35.95%로 변경</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=414855\">원문 열기 ↗</a>\n\n4. <b>종근당 3세 승계 속도…지주사 지분 이전은 '제자리'</b>\n<a href=\"https://www.asiatime.co.kr/article/20261201500360\">원문 열기 ↗</a>\n\n5. <b>[PPSS 심층보도] 상장 대신 완전자회사…SK그룹, 지배구조 재편에 담긴 전략은</b>\n<a href=\"https://www.ppss.kr/news/articleView.html?idxno=324109\">원문 열기 ↗</a>\n\n<b>[법·제도]</b>\n1. <b>합병 등 기업조직개편 공정성 제고 자본시장법 시행령 개정안 국무회의 의결</b>\n<a href=\"https://www.intn.co.kr/news/articleView.html?idxno=3000647\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>NH농우바이오 - 합병등종료보고서(영업양수도)</b>\n- 거래 종결 | 관련 회사: 농협경제지주\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000262\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000425\">공시: 영업 양수</a>\n\n2. <b>LG에너지솔루션 - [기재정정]타법인주식및출자증권취득결정</b>\n- 정정: 취득예정일자 2026.12.31→2028.12.31\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201800373\">원문 열기 ↗</a>\n\n3. <b>백산 - 타법인주식및출자증권취득결정</b>\n- 관련 회사: Primemas\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201800677\">원문 열기 ↗</a>\n\n4. <b>동양 - 타법인주식및출자증권취득결정</b>\n- 관련 회사: 우리금융지주\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201800459\">원문 열기 ↗</a>\n\n5. <b>성호전자 - 주요사항보고서(회사합병결정)</b>\n- 관련 회사: 구수중전기홀딩스\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000346\">원문 열기 ↗</a>\n\n6. <b>성호전자 - 주요사항보고서(회사합병결정)</b>\n- 관련 회사: 디이에스홀딩스\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000340\">원문 열기 ↗</a>\n\n7. <b>성호전자 - 주요사항보고서(회사합병결정)</b>\n- 관련 회사: 제이케이아이홀딩스\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000338\">원문 열기 ↗</a>\n\n8. <b>성호전자 - 주요사항보고서(회사합병결정)</b>\n- 관련 회사: 혜성홀딩스\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000336\">원문 열기 ↗</a>\n\n9. <b>레시피그룹 - 회사합병결정</b>\n- 관련 회사: 에이앤비\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000282\">원문 열기 ↗</a>\n\n10. <b>유진기업 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201900765\">원문 열기 ↗</a>\n\n11. <b>유진증권 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201800562\">원문 열기 ↗</a>\n\n12. <b>우성 - 합병등종료보고서(합병)</b>\n- 거래 종결\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000207\">원문 열기 ↗</a>\n\n13. <b>유진기업 - 합병등종료보고서(합병)</b>\n- 거래 종결\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000395\">원문 열기 ↗</a>\n\n14. <b>로젠 - 증권발행실적보고서(합병등)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000187\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "collection_cutoff_at": "2026-12-01T23:12:41.586415+00:00",
+  "destination": "@mna_news_daily"
+}
