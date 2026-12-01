@@ -53,6 +53,7 @@ from newsclipper.item_quality import (
 from newsclipper.dart_reports import is_acquisition_withdrawal_report
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.taxonomy import (
+    split_launch_entity,
     EVENT_MARKET_INSIGHT,
     is_acquisition_investment_participation,
     is_material_governance_analysis,
@@ -3037,6 +3038,14 @@ _PUBLIC_SELLER_RE = re.compile(
 )
 
 
+def _known_unit_stem_in_title(stem: str, title: str) -> bool:
+    """A business-unit key's name, or its last two-plus syllables, is in the headline."""
+    compact_title = _normalize(title)
+    stem = _normalize(stem)
+    return bool(stem) and (stem in compact_title or any(
+        stem[i:] in compact_title for i in range(1, max(1, len(stem) - 1)) if len(stem[i:]) >= 2))
+
+
 def _ownership_event_id(item: ClassifiedItem) -> str | None:
     event_id = _headline_ownership_event_id(item)
     if event_id and item.item.origin != "dart":
@@ -3044,6 +3053,12 @@ def _ownership_event_id(item: ClassifiedItem) -> str | None:
         if subject in {_canonical_company_name(name)
                        for name in named_people(item.item.title + " " + item.item.raw_snippet)}:
             # A person who sells shares is not the company being sold.
+            return None
+        unit = re.fullmatch(r"(?P<stem>.+?)(?:사업부문|사업부|사업|부문)", subject)
+        if unit and not _known_unit_stem_in_title(unit["stem"], item.item.title):
+            # 12/01 "ownership-transfer:유출감수흑자사업부" was assembled from
+            # snippet prose ("현금 유출 감수 흑자사업부 매각 의문"). A unit
+            # subject must be named by the headline it keys.
             return None
         if _PUBLIC_SELLER_RE.fullmatch(subject):
             # 11/27 "경기도, K-컬처밸리 아레나 704억원에 매각 추진": a province
@@ -3061,7 +3076,18 @@ def _ownership_event_id(item: ClassifiedItem) -> str | None:
     return event_id
 
 
+_SALE_NEWS_REACTION_RE = re.compile(
+    r"(?:경영권\s*)?(?:매각|인수|합병)\s*(?:설|기대감?|소식|추진|검토)에\s*[^…⋯,，]{0,12}?"
+    r"(?:뛴|급등한|오른|상승한|하락한|급락한|출렁인|요동친)\s+(?P<subject>[가-힣A-Za-z0-9&]{2,20})"
+)
+
+
 def _headline_ownership_event_id(item: ClassifiedItem) -> str | None:
+    if item.item.origin != "dart" and (reaction := _SALE_NEWS_REACTION_RE.search(item.item.title)):
+        # 12/01 "경영권 매각설에 26% 뛴 다올투자증권": the price reaction is
+        # coverage of the 다올투자증권 sale already delivered on 11/25.
+        if subject := _canonical_company_name(reaction["subject"]):
+            return "event:ownership-transfer:" + subject
     # Never let a loose ownership-target regex overrule this headline's
     # explicit seller/tranche or buyer/target identity during coalescing.
     if _headline_stake_alias(item.item.title):
@@ -3374,6 +3400,11 @@ def _precontract_sale_target(item: ClassifiedItem) -> str:
         if not entity or entity in TRANSACTION_SUBJECT_STOPWORDS or not is_plausible_transaction_entity(
             entity, title=title, snippet=item.item.raw_snippet,
         ):
+            continue
+        if any(re.search(r"(?<![가-힣A-Za-z0-9])" + re.escape(variant) + r"(?:이|가)?\s+(?:투자한|투자|자회사|계열사?|소유|보유한?)\s",
+                         title, flags=re.IGNORECASE) for variant in _entity_registry().variants(entity) if variant.strip()):
+            # "하나은행 투자 베트남 BIDV, 정부 지분 매각": the investor
+            # describes the company whose shares are sold (12/01).
             continue
         variants = _entity_registry().variants(entity)
         positions: list[tuple[int, int]] = []
@@ -4326,9 +4357,43 @@ def _shareholder_engagement_event_key(item: ClassifiedItem) -> str:
     return f"governance:{company}:shareholder-demand:{actor}"
 
 
+def _share_exchange_or_buyout_parties(title: str, snippet: str = "") -> set[str]:
+    """Parent and subsidiary of a share exchange or a holder's stake buyout.
+
+    12/01: "SK에코플랜트, SK㈜와 포괄적 주식교환 의결", "SK, SK에코플랜트
+    완전자회사 편입 추진" and "SK㈜, 글랜우드·한투 보유 에코플랜트 RCPS 4220억에
+    매입 확정" name the parent and the company, never a seller as the target.
+    """
+    head = re.split(r"[…⋯]|\.{2,}", re.sub(r"^\s*(?:\[[^\]]*\]\s*)+", "", title), maxsplit=1)[0]
+    patterns = (
+        rf"^(?P<a>{COMPANY_CORE})\s*[,，]\s*(?P<b>{COMPANY_CORE})(?:와|과)\s*(?:포괄적\s*)?주식\s*교환",
+        rf"^(?P<a>{COMPANY_CORE})\s*[,，]\s*(?P<b>{COMPANY_CORE})\s*(?:를|을)?\s*(?:100%\s*)?완전\s*자회사(?:로)?\s*(?:편입|화)",
+        rf"^(?P<a>{COMPANY_CORE})\s*[,，]\s*[^…⋯]{{0,30}}?보유\s+(?P<b>{COMPANY_CORE})\s+(?:RCPS|우선주|보통주|지분|주식)",
+    )
+    for pattern in patterns:
+        match = re.match(pattern, head)
+        if match:
+            buyer, company = match["a"], match["b"]
+            # "SK㈜, … 에코플랜트 RCPS": the body's "SK에코플랜트" is the full name.
+            group = re.sub(r"㈜|\(주\)|주식회사", "", buyer).strip()
+            if (len(compact_entity_text(group)) <= 4 and not re.search(r"㈜|\(주\)", company)
+                    and not compact_entity_text(company).startswith(compact_entity_text(group))
+                    and compact_entity_text(group + company) in compact_entity_text(f"{title} {snippet}")):
+                company = group + company
+            parties = {_canonical_company_name(buyer), _canonical_company_name(company)}
+            if len(parties) == 2 and "" not in parties:
+                return parties
+    return set()
+
+
 def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
     if inquiry_key := _acquisition_inquiry_key(item):
         return inquiry_key
+    if item.item.origin != "dart" and (exchange := _share_exchange_or_buyout_parties(item.item.title, item.item.raw_snippet)):
+        return "deal:" + "|".join(sorted(exchange)) + "|acquisition"
+    if item.item.origin != "dart" and (spun_off := split_launch_entity(item.item.title)):
+        if name := _canonical_company_name(spun_off):
+            return f"reorg:{name}:split-launch"
     tender = (current_subsidiary_tender_evidence(item.item.title, item.item.raw_snippet)
               or (target_led_tender_evidence(item.item.title, item.item.raw_snippet)
                   if item.item.origin != "dart" else {}))

@@ -13,6 +13,14 @@ def supervision_topic(title: str, snippet: str = "") -> str:
         r"공개매수(?:\s*(?:신고서|공시))?\s*심사.{0,12}(?:내실화|강화|개선)", title
     ):
         return "fss:tender-disclosure-review"
+    kftc = re.search(r"공정위|공정거래위원회", title) or re.search(r"공정위|공정거래위원회", snippet[:160])
+    if kftc and re.search(
+        r"(?:기업\s*결합|인수|영업\s*양수|애크\s*하이어|인력\s*(?:확보|영입))[^…⋯]{0,20}(?:신고|심사)\s*(?:대상|해야|받는다|기준|요령)"
+        r"|기업\s*결합\s*(?:신고|심사)\s*(?:요령|기준|고시)|(?:고시|신고\s*요령|심사\s*기준)\s*(?:개정|시행|손질)", title,
+    ) and not re.search(r"승인|불허|조건부|과징금|제재", title):
+        # 12/01: fifteen reports of the KFTC's revised merger-notification
+        # rules were split into fifteen M&A cards and held for geography.
+        return "kftc:merger-notification-rules"
     if not re.search(r"개인정보위|개인정보보호위원회", title):
         return ""
     if not re.search(r"점검|보호.{0,12}권고|보호\s*조치|기업결합.{0,12}정보\s*유출\s*우려", title):

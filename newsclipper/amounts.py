@@ -52,6 +52,12 @@ def financing_or_valuation_role(text: str, start: int, end: int) -> str:
         return "financing"
     if re.match(r"\s*(?:(?:규모(?:의)?|어치)\s*)?(?:EB\b|교환사채)\s*(?:를\s*)?인수", after, re.I):
         return "financing"
+    # 12/01 "보령빌딩 인수 추진…250억 조건부 투자확약": a consortium member's
+    # commitment, not the asset's price; "PEF에 400억 출자" likewise.
+    if re.match(r"\s*(?:원)?\s*(?:규모(?:의)?\s*)?(?:(?:(?:선행)?조건부\s*)?(?:투자\s*확약|투자\s*약정|LOC\b|출자)|(?:선행)?조건부\s*투자)", after, re.I):
+        return "financing"
+    if re.search(r"(?:투자\s*약정\s*금액|투자\s*확약(?:서)?|LOC|출자\s*(?:금|액)?)\s*(?:은|는|이|가|을|를)?\s*$", before[-20:], re.I):
+        return "financing"
     if re.search(r"\bRCPS\b|상환전환우선주", before, re.I) and re.match(
         r"\s*(?:을|를)?\s*(?:유치|조달|투자\s*확약)", after,
     ):

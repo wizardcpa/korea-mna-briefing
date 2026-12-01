@@ -322,6 +322,108 @@ def extract_dart_transaction_detail(
         result["non_mna_corporate_action"] = True
     if material_fields:
         result["transaction_material_fields"] = material_fields
+    if "주식교환" in _normalize_label(report_name) and (exchange := _share_exchange_roles(rows, issuer)):
+        # 12/01 "SK - 주식교환ㆍ이전결정" and "에스케이에코플랜트 - 주식교환ㆍ
+        # 이전결정" are one exchange; both filings name the future parent.
+        result["transaction_party_roles"] = exchange
+        result["transaction_parties"] = [issuer] + [name for values in exchange.values() for name in values
+                                                    if _company_key(name) != issuer_key]
+    if "정정" in report_name and (changes := extract_correction_changes(rows)):
+        result["dart_correction_changes"] = changes["changes"]
+        if changes.get("reason"):
+            result["dart_correction_reason"] = changes["reason"]
+    if "철회" in report_name and (withdrawal := extract_withdrawal_summary(document)):
+        result["dart_withdrawal"] = withdrawal
+    return result
+
+
+def _share_exchange_roles(rows: list[list[str]], issuer: str) -> dict[str, list[str]]:
+    """The complete parent and the company exchanged into it."""
+    counterparty = parent = ""
+    for cells in rows:
+        normalized = [_normalize_label(value) for value in cells]
+        if any("대상법인" in value for value in normalized) and any("회사명" in value for value in normalized):
+            index = next(i for i, value in enumerate(normalized) if "회사명" in value)
+            counterparty = counterparty or _clean_company_value(cells[index + 1]) if index + 1 < len(cells) else counterparty
+        if any("완전모회사" in value for value in normalized) and len(cells) >= 2:
+            parent = parent or _clean_company_value(cells[-1])
+    if not parent or not counterparty:
+        return {}
+
+    def key(value: str) -> str:
+        return _company_key(re.sub(r"\([^)]*\)|주식회사|㈜|\(주\)", "", value))
+
+    target = issuer if key(issuer) != key(parent) else counterparty
+    if key(target) == key(parent):
+        return {}
+    target = re.sub(r"\s*주식회사\s*|\s*\([^)]*\)\s*", "", target).strip() or target
+    parent = re.sub(r"\s*주식회사\s*|\s*\([^)]*\)\s*", "", parent).strip() or parent
+    # DART spells group prefixes in Hangul ("에스케이에코플랜트"); the news
+    # reporting the same exchange writes "SK에코플랜트".
+    from newsclipper.entity_identity import acronym_to_hangul
+    for acronym in ("SK", "LG", "GS", "CJ", "KT", "HD", "LS"):
+        spelled = acronym_to_hangul(acronym)
+        if target.startswith(spelled) and len(target) > len(spelled) + 1:
+            target = acronym + target[len(spelled):]
+            break
+    return {"buyer": [parent], "target": [target]}
+
+
+def _short_correction_label(value: str) -> str:
+    label = re.sub(r"^\s*(?:\d+|[가-하])[.)]\s*", "", value).strip()
+    label = re.sub(r"^계약\s*내역\s*-\s*", "", label)
+    return re.sub(r"\s+", " ", label)[:30]
+
+
+def extract_correction_changes(rows: list[list[str]]) -> dict[str, Any]:
+    """Read a DART correction table: each item's value before and after.
+
+    12/01: "피앤씨테크 - [기재정정]…양수결정" moved its closing from
+    2026-11-30 to 2027-03-31; "벡트로보틱스 - [기재정정]…" cut the shares from
+    8,801,533 to 7,201,533. Two layouts exist: [항목, 정정사유, 정정전, 정정후]
+    and a separate 정정사유 row above [정정항목, 정정전, 정정후].
+    """
+    reason = ""
+    changes: list[dict[str, str]] = []
+    header: tuple[int, int, int] | None = None
+    for cells in rows:
+        if not cells:
+            header = None
+            continue
+        normalized = [_normalize_label(value) for value in cells]
+        if len(cells) >= 2 and re.fullmatch(r"[\d.]*정정사유", normalized[0]) and not reason:
+            reason = re.sub(r"\s+", " ", cells[1]).strip()[:80]
+            continue
+        if any(value in {"정정전", "정정전내용"} for value in normalized) and any(
+                value in {"정정후", "정정후내용"} for value in normalized):
+            before = next(index for index, value in enumerate(normalized) if value in {"정정전", "정정전내용"})
+            after = next(index for index, value in enumerate(normalized) if value in {"정정후", "정정후내용"})
+            header = (0, before, after)
+            continue
+        if header is None or len(cells) <= max(header):
+            continue
+        item, before, after = (re.sub(r"\s+", " ", cells[index]).strip() for index in header)
+        if not item or before == after:
+            continue
+        changes.append({"item": _short_correction_label(item), "before": before[:120], "after": after[:120]})
+    if not changes:
+        return {}
+    return {"changes": changes[:12], "reason": reason}
+
+
+def extract_withdrawal_summary(document: str) -> dict[str, str]:
+    """The withdrawn decision's target, amount and reason (12/01 시너지이노베이션)."""
+    text = re.sub(r"\s+", " ", _clean_html(document))
+    target = re.search(r"철회대상\s*주식\s*[:：]\s*(?:주식회사\s*)?(?P<name>[가-힣A-Za-z0-9&.()]{2,30}?)(?:\(주\))?\s*(?:보통주|우선주|주식|\d)", text)
+    amount = re.search(r"(?:양도|양수|처분|취득)\s*금액\s*[:：][^(（]{0,40}[(（]\s*[₩￦]?\s*(?P<amount>[\d,]{5,})\s*[)）]", text)
+    reason = re.search(r"철회\s*사유\s*-?\s*(?P<reason>[^.。]{10,200}?(?:지급하지\s*(?:않|못)|미지급|미납|해제|해지|불이행|합의|철회)[^.。]{0,60})", text)
+    result = {}
+    if target:
+        result["target"] = target["name"]
+    if amount:
+        result["amount"] = amount["amount"]
+    if reason:
+        result["reason"] = reason["reason"].strip()[:160]
     return result
 
 
@@ -368,6 +470,7 @@ def should_enrich_dart_report(report_name: str) -> bool:
             "주식양수도",
             "최대주주변경",
             "공개매수",
+            "주식교환",
         )
     )
 
@@ -833,6 +936,8 @@ def _transaction_type(report_name: str) -> str:
         return "asset-transfer"
     if any(term in normalized for term in ("최대주주변경", "주식양수도")):
         return "control-transfer"
+    if "주식교환" in normalized or "주식이전" in normalized:
+        return "acquisition"
     if "합병" in normalized:
         return "merger"
     if any(term in normalized for term in ("양수", "취득")):

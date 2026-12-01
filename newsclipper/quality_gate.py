@@ -1132,7 +1132,7 @@ def _dart_role_legal_names(cluster: IssueCluster) -> set[str]:
                 value = str(value)
                 if value not in parties or is_dart_schema_label_value(value):
                     continue
-                group = re.fullmatch(r"(.+?)\s+외\s+\d+인", value)
+                group = re.fullmatch(r"(.+?)\s*외\s*\d+\s*(?:인|명|사|개사)", value)
                 if group and role in {"buyer", "seller"}:
                     name = re.sub(r"\s+", "", group[1])
                     if is_plausible_transaction_entity(name) and not _is_invalid_party(name):
