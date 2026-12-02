@@ -6088,7 +6088,17 @@ def _telegram_cluster_related_companies_with_entity_identity(
         representative = max(unique_values, key=_related_company_name_score)
         ranked.append((-len(supporting_items[alias]), first_seen[alias], representative))
     ranked.sort()
-    return [representative for _, _, representative in ranked[:TELEGRAM_RELATED_COMPANY_LIMIT]]
+    # 12/01 "관련 회사: 공구우먼" on 롯데관광개발–나인앤컴퍼니: "나인앤컴퍼니(옛
+    # 공구우먼)" and "'공구우먼'으로 알려진 나인앤컴퍼니" name the same company.
+    former_names = set()
+    for row in cluster.items:
+        text = f"{row.item.title} {row.item.raw_snippet}"
+        former_names.update(_company_alias_key(match[1]) for match in re.finditer(
+            r"[가-힣A-Za-z0-9&]{2,30}\s*\(\s*(?:옛|구|舊)\s*([가-힣A-Za-z0-9&]{2,30})\s*\)", text))
+        former_names.update(_company_alias_key(match[1]) for match in re.finditer(
+            r"['‘\"“]([가-힣A-Za-z0-9&]{2,30})['’\"”]\s*(?:으)?로\s*알려진\s*[가-힣A-Za-z0-9&]{2,30}", text))
+    return [representative for _, _, representative in ranked[:TELEGRAM_RELATED_COMPANY_LIMIT]
+            if _company_alias_key(representative) not in former_names]
 
 
 def _related_company_name_score(value: str) -> tuple[bool, int]:

@@ -2576,7 +2576,7 @@ def infer_control_effect(text: str) -> str:
     if percentages and max(percentages) > 50:
         return CONTROL_TRANSFER
     if percentages and max(percentages) >= 50 and re.search(
-        r"(?:인수|취득|확보|품)[^…⋯]{0,40}(?:합병|최대\s*주주|자회사\s*편입)"
+        r"(?:인수|취득|확보|품).{0,40}(?:합병|최대\s*주주|자회사\s*편입)"
         r"|(?:합병|최대\s*주주|자회사\s*편입)[^…⋯]{0,40}(?:인수|취득|확보|품)", compact,
     ):
         # 12/02 "유진투자증권, 다올투자증권 지분 50% 인수…2년 내 합병 추진":

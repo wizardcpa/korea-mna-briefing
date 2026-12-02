@@ -1120,6 +1120,13 @@ def _is_record_date_notice(title: str) -> bool:
                 and not re.search(r"계약|체결|결정|승인|완료|무산|철회|인수|매각|표\s*대결|위임장|분쟁", title))
 
 
+def _is_entry_strategy_shift_headline(title: str) -> bool:
+    if not re.search(r"(?:→|에서)\s*['‘\"“]?(?:지분\s*투자|인수|m&a|합작)['’\"”]?\s*(?:로|으로)\s*(?:선회|전환|방향\s*전환|가닥)", title, re.I):
+        return False
+    # A named counterparty ("X 지분 인수로 선회") makes it a transaction story.
+    return not re.search(r"[가-힣A-Za-z0-9&]{2,}\s*(?:의\s*)?(?:지분|경영권)\s*(?:\d+\s*%\s*)?(?:인수|취득|투자)", title.split("…")[-1].split("→")[0])
+
+
 def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     text = f"{item.title} {item.raw_snippet}"
     title = item.title
@@ -1131,6 +1138,10 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if item.origin != "dart" and supervision_topic(title, item.raw_snippet):
         return not ("컨퍼런스" in title and "수상" in title)
+    if item.origin != "dart" and _is_entry_strategy_shift_headline(title):
+        # 12/02 "삼성카드, 12년 만에 해외 진출 재추진…'법인 설립→지분 투자'로
+        # 선회": a plan to invest somewhere, with no counterparty, is not a deal.
+        return False
     if item.origin != "dart" and (disclosed_family_gift(title, item.raw_snippet) or loi_receipt(title)[1] == "confirmed"):
         return True
     if (item.origin != "dart" and classified.event_type == EVENT_MNA
@@ -1537,6 +1548,26 @@ def named_deal_milestone_stage(title: str, snippet: str = "") -> tuple[str, list
     return None
 
 
+_SNIPPET_DEAL_FAILURE_RE = re.compile(
+    r"(?:매각|인수|거래|딜|협상|합병|계약|입찰|인수전)\s*(?:이|가|은|는|도|을|를|에)?\s*(?:[가-힣]{0,6}\s*)?"
+    r"(?:무산|결렬|불발|철회|해제|파기|좌초|실패)"
+)
+_HISTORICAL_CLAUSE_RE = re.compile(r"지난해|작년|재작년|지난\s*\d+월|\d{4}년|과거|당시|전례|바\s*있|이전에|앞서\s*\d")
+
+
+def _current_snippet_deal_failure(snippet: str) -> bool:
+    """A failure bound to a deal noun in a current, non-historical sentence.
+
+    12/02 "“홈플러스 다시 살리겠다”…인수 나선 더와이즈그룹은?" was marked
+    무산 from "운영이 다시 중단된 홈플러스 점포" and "지난해 10월 공개매각에서도
+    … 매각이 무산된 바 있다": an operations halt and a past attempt.
+    """
+    for sentence in re.split(r"(?<=[다요])\.\s*|[|…⋯]", snippet or ""):
+        if _SNIPPET_DEAL_FAILURE_RE.search(sentence) and not _HISTORICAL_CLAUSE_RE.search(sentence):
+            return True
+    return False
+
+
 def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str]], origin: str, has_exclude_signal: bool = False) -> tuple[str, list[str]]:
     if origin != "dart" and (current := current_action_after_background(title)):
         return _classify_stage(current, "", stage_keywords, origin, has_exclude_signal)
@@ -1907,7 +1938,8 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     if "스팩" in text and "합병" in text:
         return STARTUP_VC_STAGE, ["스팩", "합병"]
 
-    if _has_failed_deal_signal(text) and _has_strong_transaction_signal(text):
+    if (_has_failed_deal_signal(text) and _has_strong_transaction_signal(text)
+            and (_has_failed_deal_signal(title) or _current_snippet_deal_failure(snippet))):
         return FAILED_DEAL_STAGE, _matched_keywords(text, FAILED_DEAL_TERMS)
 
     for stage, keywords in stage_keywords.items():

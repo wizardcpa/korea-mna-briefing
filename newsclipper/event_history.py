@@ -2326,6 +2326,10 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     )
     if _current_sale_price_is_unset(items):
         facts.difference_update({fact for fact in facts if fact.startswith("price:")})
+    if "status:failed" in facts:
+        # 12/02 케이쓰리아이 "매각 무산" printed "거래 종결 목표일 1/15로 변경":
+        # the postponement preceded the termination and no longer applies.
+        facts.difference_update({fact for fact in facts if fact.startswith("condition:closing-target:")})
     return facts or {"status:observed"}
 
 
@@ -3441,8 +3445,11 @@ def _matching_previous_entries(
             if not parts or target not in parts.groups() or not isinstance(entry, dict):
                 continue
             other, = set(parts.groups()) - {target} or {""}
+            # 12/02 "케이쓰리아이, 주가 부진에 매각 무산" ends the 9/24 sale by
+            # "이재영 외 3인": individual sellers are rarely named again.
+            person_group = bool(re.search(r"외\d+(?:인|명)$", other))
             if (len(other) >= 2 and entry.get("last_sent") and _entry_is_recent(entry, current_time)
-                    and all(other in title and target in title for title in titles)):
+                    and all((person_group or other in title) and target in title for title in titles)):
                 matching_ids.add(previous_id)
     merger = re.fullmatch(r"event:deal:([^|:]+)\|([^|:]+)\|merger", event_id)
     if merger and current_titles:

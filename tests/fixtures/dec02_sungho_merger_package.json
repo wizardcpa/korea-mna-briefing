@@ -1,0 +1,277 @@
+{
+ "source": "12/02 collection (run 46767159144)",
+ "items": [
+  {
+   "title": "성호전자 - 주요사항보고서(회사합병결정)",
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000346",
+   "source": "OpenDART",
+   "published_at": "2026-12-01T23:59:59+09:00",
+   "raw_snippet": "주요사항보고서(회사합병결정)",
+   "origin": "dart",
+   "metadata": {
+    "corp_code": "00317210",
+    "receipt_no": "20261201000346",
+    "dart_report_family": "주요사항보고서회사합병결정",
+    "dart_is_correction": false,
+    "stock_code": "043260",
+    "entity_refs": [
+     {
+      "entity_id": "dart:00317210",
+      "name": "성호전자",
+      "kind": "company",
+      "role": "issuer",
+      "identifiers": {
+       "dart_corp_code": "00317210",
+       "stock_code": "043260"
+      }
+     }
+    ],
+    "transaction_type": "merger",
+    "transaction_parties": [
+     "성호전자",
+     "구수중전기홀딩스"
+    ],
+    "transaction_party_roles": {
+     "surviving_company": [
+      "성호전자"
+     ],
+     "dissolving_company": [
+      "구수중전기홀딩스"
+     ]
+    },
+    "internal_reorganization": true,
+    "transaction_material_fields": {
+     "merger_ratio": "성호전자(주) : (주)구수중전기홀딩스 = 1.0000000 : 0.0000000 (무증자 합병)",
+     "ownership_relationship": "자회사",
+     "effective_date": "2027년 02월 02일",
+     "parties": [
+      "성호전자",
+      "구수중전기홀딩스"
+     ]
+    },
+    "companies": [
+     "성호전자",
+     "구수중전기홀딩스"
+    ],
+    "dart_detail_status": "ok",
+    "dart_event_family_keys": [
+     "dart:receipt:00317210:20261201000346",
+     "dart:deal:00317210:주요사항보고서회사합병결정:2ad7a91c5464ab18",
+     "dart:family:00317210:주요사항보고서회사합병결정"
+    ]
+   }
+  },
+  {
+   "title": "성호전자 - 주요사항보고서(회사합병결정)",
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000340",
+   "source": "OpenDART",
+   "published_at": "2026-12-01T23:59:59+09:00",
+   "raw_snippet": "주요사항보고서(회사합병결정)",
+   "origin": "dart",
+   "metadata": {
+    "corp_code": "00317210",
+    "receipt_no": "20261201000340",
+    "dart_report_family": "주요사항보고서회사합병결정",
+    "dart_is_correction": false,
+    "stock_code": "043260",
+    "entity_refs": [
+     {
+      "entity_id": "dart:00317210",
+      "name": "성호전자",
+      "kind": "company",
+      "role": "issuer",
+      "identifiers": {
+       "dart_corp_code": "00317210",
+       "stock_code": "043260"
+      }
+     }
+    ],
+    "transaction_type": "merger",
+    "transaction_parties": [
+     "성호전자",
+     "디이에스홀딩스 (DES Holdings Co., Ltd.)",
+     "디이에스홀딩스"
+    ],
+    "transaction_party_roles": {
+     "merger_party": [
+      "디이에스홀딩스 (DES Holdings Co., Ltd.)"
+     ],
+     "surviving_company": [
+      "성호전자"
+     ],
+     "dissolving_company": [
+      "디이에스홀딩스"
+     ]
+    },
+    "internal_reorganization": true,
+    "transaction_material_fields": {
+     "merger_ratio": "성호전자(주) : (주)디이에스홀딩스 = 1.0000000 : 0.0000000 (무증자 합병)",
+     "ownership_relationship": "자회사",
+     "effective_date": "2027년 02월 02일",
+     "target": "디이에스홀딩스 (DES Holdings Co., Ltd.)",
+     "parties": [
+      "성호전자",
+      "디이에스홀딩스 (DES Holdings Co., Ltd.)",
+      "디이에스홀딩스"
+     ]
+    },
+    "companies": [
+     "성호전자",
+     "디이에스홀딩스 (DES Holdings Co., Ltd.)",
+     "디이에스홀딩스"
+    ],
+    "dart_detail_status": "ok",
+    "dart_event_family_keys": [
+     "dart:receipt:00317210:20261201000340",
+     "dart:deal:00317210:주요사항보고서회사합병결정:af699a8dbcd286f5",
+     "dart:family:00317210:주요사항보고서회사합병결정"
+    ]
+   }
+  },
+  {
+   "title": "성호전자 - 주요사항보고서(회사합병결정)",
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000338",
+   "source": "OpenDART",
+   "published_at": "2026-12-01T23:59:59+09:00",
+   "raw_snippet": "주요사항보고서(회사합병결정)",
+   "origin": "dart",
+   "metadata": {
+    "corp_code": "00317210",
+    "receipt_no": "20261201000338",
+    "dart_report_family": "주요사항보고서회사합병결정",
+    "dart_is_correction": false,
+    "stock_code": "043260",
+    "entity_refs": [
+     {
+      "entity_id": "dart:00317210",
+      "name": "성호전자",
+      "kind": "company",
+      "role": "issuer",
+      "identifiers": {
+       "dart_corp_code": "00317210",
+       "stock_code": "043260"
+      }
+     }
+    ],
+    "transaction_type": "merger",
+    "transaction_parties": [
+     "성호전자",
+     "제이케이아이홀딩스 (JKI Holdings Co., Ltd.)",
+     "제이케이아이홀딩스"
+    ],
+    "transaction_party_roles": {
+     "merger_party": [
+      "제이케이아이홀딩스 (JKI Holdings Co., Ltd.)"
+     ],
+     "surviving_company": [
+      "성호전자"
+     ],
+     "dissolving_company": [
+      "제이케이아이홀딩스"
+     ]
+    },
+    "internal_reorganization": true,
+    "transaction_material_fields": {
+     "merger_ratio": "성호전자(주) : (주)제이케이아이홀딩스 = 1.0000000 : 0.0000000 (무증자 합병)",
+     "ownership_relationship": "자회사",
+     "effective_date": "2027년 02월 02일",
+     "target": "제이케이아이홀딩스 (JKI Holdings Co., Ltd.)",
+     "parties": [
+      "성호전자",
+      "제이케이아이홀딩스 (JKI Holdings Co., Ltd.)",
+      "제이케이아이홀딩스"
+     ]
+    },
+    "companies": [
+     "성호전자",
+     "제이케이아이홀딩스 (JKI Holdings Co., Ltd.)",
+     "제이케이아이홀딩스"
+    ],
+    "dart_detail_status": "ok",
+    "dart_event_family_keys": [
+     "dart:receipt:00317210:20261201000338",
+     "dart:deal:00317210:주요사항보고서회사합병결정:aca5dba83b70baa0",
+     "dart:family:00317210:주요사항보고서회사합병결정"
+    ]
+   }
+  },
+  {
+   "title": "성호전자 - 주요사항보고서(회사합병결정)",
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000336",
+   "source": "OpenDART",
+   "published_at": "2026-12-01T23:59:59+09:00",
+   "raw_snippet": "주요사항보고서(회사합병결정)",
+   "origin": "dart",
+   "metadata": {
+    "corp_code": "00317210",
+    "receipt_no": "20261201000336",
+    "dart_report_family": "주요사항보고서회사합병결정",
+    "dart_is_correction": false,
+    "stock_code": "043260",
+    "entity_refs": [
+     {
+      "entity_id": "dart:00317210",
+      "name": "성호전자",
+      "kind": "company",
+      "role": "issuer",
+      "identifiers": {
+       "dart_corp_code": "00317210",
+       "stock_code": "043260"
+      }
+     }
+    ],
+    "transaction_type": "merger",
+    "transaction_parties": [
+     "성호전자",
+     "혜성홀딩스"
+    ],
+    "transaction_party_roles": {
+     "surviving_company": [
+      "성호전자"
+     ],
+     "dissolving_company": [
+      "혜성홀딩스"
+     ]
+    },
+    "internal_reorganization": true,
+    "transaction_material_fields": {
+     "merger_ratio": "성호전자(주) : (주)혜성홀딩스 = 1.0000000 : 0.0000000 (무증자 합병)",
+     "ownership_relationship": "자회사",
+     "effective_date": "2027년 02월 02일",
+     "parties": [
+      "성호전자",
+      "혜성홀딩스"
+     ]
+    },
+    "companies": [
+     "성호전자",
+     "혜성홀딩스"
+    ],
+    "dart_detail_status": "ok",
+    "dart_event_family_keys": [
+     "dart:receipt:00317210:20261201000336",
+     "dart:deal:00317210:주요사항보고서회사합병결정:b2d47541d7673073",
+     "dart:family:00317210:주요사항보고서회사합병결정"
+    ]
+   }
+  },
+  {
+   "title": "성호전자, 4개 홀딩스 흡수해 지배구조 재편 추진",
+   "url": "https://www.vegannews.co.kr/news/article.html?no=414741",
+   "source": "vegannews.co.kr",
+   "published_at": "2026-12-02T00:54:00+09:00",
+   "raw_snippet": "각각 무증자 합병…공시상 합병기일은 2027년 2월 2일 성호전자(043260)가 1일 디이에스홀딩스, 구수중전기홀딩스, 혜성홀딩스, 제이케이아이홀딩스 등 완전자회사 4곳을 각각 흡수합병하기로 결정했다. 성호전자가 제출한...",
+   "origin": "naver_news",
+   "metadata": {
+    "query": "합병 결정",
+    "naver_link": "https://www.vegannews.co.kr/news/article.html?no=414741",
+    "query_provenance": [
+     "합병 결정"
+    ],
+    "collection_passes": [
+     "catchup"
+    ]
+   }
+  }
+ ]
+}

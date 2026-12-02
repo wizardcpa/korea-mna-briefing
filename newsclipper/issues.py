@@ -4807,6 +4807,10 @@ def _tax_reform_policy_event_key(item: ClassifiedItem) -> str | None:
 def merger_remedy_policy_event_key(item: ClassifiedItem) -> str:
     topic = supervision_topic(item.item.title, item.item.raw_snippet)
     if topic and item.item.published_at:
+        if topic.startswith("ownership-cap:"):
+            # A proposed cap is debated for days (12/01 한경협 objection,
+            # 12/02 proposal report); one card per week, not per day.
+            return f"policy:supervision:{topic}:{item.item.published_at:%G-W%V}"
         return f"policy:supervision:{topic}:{item.item.published_at:%Y-%m-%d}"
     if not is_merger_remedy_supervision_reform(item.item.title, item.item.raw_snippet):
         return ''
@@ -7565,6 +7569,9 @@ def funding_amount_review(cluster_or_items: IssueCluster | Sequence[ClassifiedIt
                     if re.search(r"기업\s*가치|밸류에이션|몸값|매출|영업이익|기술\s*(?:이전|수출)|라이[선센]스|계약금|마일스톤|선급금",
                                  before[-15:] + after[:10]):
                         continue
+                    if re.search(r"당초\s*$|당초\s*목표\s*(?:였던|이던|인)?\s*$", before[-12:]):
+                        # "당초 150억원이던 목표를 200억원으로": a superseded target.
+                        continue
                     scoped_role = grant_funding_amount_role(sentence, start, end)
                     year = re.search(r"(?<!\d)(20\d\d)년(?:에|에는)?\s*$", before)
                     dated_round = re.match(r"\s*(?:규모의?\s*)?시리즈\s*([A-F])(?![a-z])", after, re.I) if year else None
@@ -7579,7 +7586,11 @@ def funding_amount_review(cluster_or_items: IssueCluster | Sequence[ClassifiedIt
                         and _explicit_funding_recipient(classified) in subjects
                     ):
                         role = "investor_contribution"
-                    elif _funding_amount_is_target(before, sentence[end:end + 55]):
+                    elif _funding_amount_is_target(before, sentence[end:end + 55]) or re.match(
+                        r"\s*(?:원)?\s*(?:규모(?:의)?|으로|로)\s*[^…⋯.,]{0,20}?(?:투자\s*유치|라운드|펀딩)?[^…⋯.,]{0,6}?"
+                        r"(?:순항|진행\s*중|진행하고|모집\s*중|늘렸|상향|확대)", sentence[end:end + 60]):
+                        # "200억원 규모 프리IPO 투자 유치 순항… 155억원 확보": the
+                        # size of a round still open, beside what is raised so far.
                         role = "round_target"
                     elif re.search(r"투자\s*유치|투자를?\s*유치|조달|시리즈\s*[a-f].{0,10}유치|시리즈\s*[a-f]\s*투자\s*라운드에서.{0,30}확보", sentence, flags=re.IGNORECASE):
                         role = "round_total"
@@ -7630,11 +7641,23 @@ def funding_amount_review(cluster_or_items: IssueCluster | Sequence[ClassifiedIt
     # An unclassified paraphrase of the corroborated total does not contradict
     # that total. Differing unresolved values and explicitly different roles
     # (individual contribution/target) still require amount review.
+    stated_targets = {(c["currency"], c["value"]) for c in current_claims if c["role"] == "round_target"}
     roles = {
         claim["role"] for claim in current_claims
-        if not (claim["role"] == "unresolved" and (claim["currency"], claim["value"]) in confirmed_totals)
+        if not (claim["role"] == "unresolved"
+                and (claim["currency"], claim["value"]) in confirmed_totals | stated_targets)
     }
     multiple_roles = len(roles) > 1
+    targets = values_by_role.get(("round_target", "krw"), set())
+    totals = values_by_role.get(("round_total", "krw"), set())
+    if (roles == {"round_target", "round_total"} and len(targets) == 1 and len(totals) == 1
+            and Decimal(next(iter(totals))) <= Decimal(next(iter(targets)))
+            and not [c for c in conflicts if not c.startswith("unresolved:")]
+            and all(c["role"] != "unresolved" or (c["currency"], c["value"]) in confirmed_totals | stated_targets
+                    for c in current_claims)):
+        # Raised so far within the stated round size is one consistent story.
+        multiple_roles = False
+        conflicts = []
     scoped = len(subjects) == 1 and len(rounds) == 1 and is_linked_funding_cluster(items)
     suppress = scoped and bool(conflicts or multiple_roles)
     return {
