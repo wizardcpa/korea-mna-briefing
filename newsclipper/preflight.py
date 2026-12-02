@@ -2328,10 +2328,31 @@ def _cluster_primary_event_types(cluster: IssueCluster) -> set[str]:
             or _is_named_subunit_acquisition_with_undisclosed_control(cluster)
             or _is_internal_transfer_with_governance_coverage(cluster)
             or _is_dominant_explicit_transaction_cluster(cluster, primary_items)
+            or _is_mna_with_unquantified_stake_coverage(primary_items)
         )
     ):
         return {EVENT_MNA}
     return primary_types
+
+
+def _is_mna_with_unquantified_stake_coverage(primary_items: list[ClassifiedItem]) -> bool:
+    """A stake headline with no size or control claim inside an acquisition.
+
+    10/13 "한화證, 日GI캐피털 지분인수 계약" beside six "증권 부문 인수"
+    reports withheld the whole deal as a taxonomy conflict. A minority label
+    with no percentage and no non-control claim cannot outvote them.
+    """
+    types = Counter(effective_event_type(item) for item in primary_items)
+    if set(types) - {EVENT_MNA, EVENT_MINORITY_EQUITY} or not types[EVENT_MINORITY_EQUITY]:
+        return False
+    if types[EVENT_MNA] < 2 * types[EVENT_MINORITY_EQUITY]:
+        return False
+    return all(
+        item.control_effect not in {CONTROL_NON_CONTROL}
+        and not re.search(r"\d+(?:\.\d+)?\s*%", item.item.title)
+        and not _has_explicit_non_control_claim(item)
+        for item in primary_items if effective_event_type(item) == EVENT_MINORITY_EQUITY
+    )
 
 
 def _is_internal_transfer_with_governance_coverage(cluster: IssueCluster) -> bool:
@@ -2407,6 +2428,9 @@ def _is_control_deal_with_stake_coverage(cluster: IssueCluster) -> bool:
     primary_types = {
         effective_event_type(item) for item in cluster.items
         if effective_story_role(item) in {"transaction", "status_update"}
+        # 12/02 "[단독] 유진그룹, 다올투자증권 최대주주로…이병철 회장 지분
+        # 인수" is the same takeover told as a shareholder change.
+        and not (effective_event_type(item) == EVENT_GOVERNANCE and _is_governance_transaction_outlier(item))
     }
     primary_types.discard("review")
     if not primary_types.issubset({EVENT_MNA, EVENT_MINORITY_EQUITY}):
@@ -2442,7 +2466,12 @@ def _is_control_deal_with_stake_coverage(cluster: IssueCluster) -> bool:
         # A quoted target can be missed by free-text extraction. Match only
         # complete title tokens against the independently evidenced pair.
         parties.update(canonical_company_name(token) for token in TITLE_TOKEN_RE.findall(title))
-        if not any(pair.issubset(parties) for pair in anchors):
+        # "유진그룹, 다올투자증권 품는다…이병철 지분 29% 인수 우협" names the
+        # buyer's group, whose 유진투자증권 signs the same takeover.
+        groups = {party[:-2] for party in parties if party.endswith("그룹") and len(party) > 3}
+        if not any(pair.issubset(parties) or any(
+            len(pair - parties) == 1 and next(iter(pair - parties)).startswith(stem) for stem in groups
+        ) for pair in anchors):
             return False
     return True
 

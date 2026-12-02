@@ -3444,6 +3444,29 @@ def _matching_previous_entries(
             if (len(other) >= 2 and entry.get("last_sent") and _entry_is_recent(entry, current_time)
                     and all(other in title and target in title for title in titles)):
                 matching_ids.add(previous_id)
+    merger = re.fullmatch(r"event:deal:([^|:]+)\|([^|:]+)\|merger", event_id)
+    if merger and current_titles:
+        # 11/17 sent the 진에어·에어부산·에어서울 merger as
+        # event:deal:에어부산|에어서울|merger (party 진에어); 12/02 "진에어의
+        # 에어서울·에어부산 합병" keyed 에어서울|진에어. A multi-party merger is
+        # one deal when every company of both keys was a recorded party and
+        # today's headlines name them all.
+        current = set(merger.groups())
+        titles = [compact_entity_text(title) for title in current_titles]
+        for previous_id, entry in events.items():
+            previous = re.fullmatch(r"event:deal:([^|:]+)\|([^|:]+)\|merger", previous_id)
+            if (not previous or previous_id == event_id or not isinstance(entry, dict)
+                    or not entry.get("last_sent") or not _entry_is_recent(entry, current_time)):
+                continue
+            recorded = set(previous.groups()) | {
+                canonical_company_name(value.removeprefix("party:"))
+                for value in entry.get("facts", []) if isinstance(value, str) and value.startswith("party:")
+            }
+            union = current | set(previous.groups())
+            if len(union) >= 3 and union <= recorded | current and current & set(previous.groups()) and all(
+                all(compact_entity_text(name) in title for name in union) for title in titles
+            ):
+                matching_ids.add(previous_id)
     reviewed_owner = _reviewed_history_owner_id(event_id, events, current_time)
     if reviewed_owner != event_id:
         matching_ids.add(reviewed_owner)

@@ -161,6 +161,11 @@ _FINANCING_ONLY_RE = re.compile(
     r"(?:연장|만기|차환|리파이낸싱|대출|조달|상환).{0,24}인수금융",
     flags=re.IGNORECASE,
 )
+_ACQUIRER_FUNDING_COMMENTARY_RE = re.compile(
+    r"(?:취득|인수|매입)(?:에|하느라|으로|비용(?:으로)?)\s*[\d.,]+\s*(?:조|억)[^…⋯]{0,20}[…⋯]"
+    r".{0,30}(?:CP|기업어음|단기\s*차입|차입금|회사채|부채\s*비율|현금\s*(?:유출|부족|소진)|자금\s*부담)",
+    flags=re.IGNORECASE,
+)
 # 11/26: "신한은행 성수동 합숙소 매각 '난항'" led 국내 M&A; a staff dormitory,
 # training centre or site is a property, not a company.
 _PROPERTY_NOUNS = (r"(?:백화점|은행\s*(?:지점|점포|영업점)|지점|점포|영업점|사옥|빌딩|오피스|호텔|토지|부동산"
@@ -722,6 +727,13 @@ def _cluster_reason_codes(
         reasons.add("article_fallback_transaction_identity")
 
     if is_mna and _FINANCING_ONLY_RE.search(text) and not _explicit_buyer_target_action(cluster):
+        reasons.add("acquisition_financing_not_transaction")
+    if effective_event_type(primary) in {EVENT_MNA, EVENT_MINORITY_EQUITY} and all(
+        _ACQUIRER_FUNDING_COMMENTARY_RE.search(row.item.title) for row in cluster.items if row.item.origin != "dart"
+    ) and any(row.item.origin != "dart" for row in cluster.items):
+        # 12/02 "SK㈜, 에코플랜트 지분 취득에 1.9조…단기 CP 두 달 새 62% 증가":
+        # what an acquisition cost the buyer's balance sheet is commentary on
+        # a deal already reported, not a new transaction.
         reasons.add("acquisition_financing_not_transaction")
     if (
         is_mna

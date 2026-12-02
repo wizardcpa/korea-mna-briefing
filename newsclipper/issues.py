@@ -709,6 +709,15 @@ CANONICAL_ENTITY_ALIASES = {
     # 11/25-26 coverage of one sale used every short form of the listed
     # issuer 다올투자증권; each became its own deal and was resent.
     "다올투자증권": ("다올투자증권", "다올투자證", "다올투증", "다올증권", "다올證"),
+    # 12/02 "유진증권, 다올증권 인수 계약" (and the DART filer name 유진증권)
+    # keyed a separate card from "유진투자증권, 다올투자증권 인수".
+    "유진투자증권": ("유진투자증권", "유진투자證", "유진투증", "유진증권", "유진證"),
+    "신한투자증권": ("신한투자증권", "신한투자證", "신한투증"),
+    "ibk투자증권": ("IBK투자증권", "IBK투자證", "IBK증권"),
+    "bnk투자증권": ("BNK투자증권", "BNK투자證", "BNK증권"),
+    # 12/01-02 "SK㈜, 에코플랜트 지분 취득에 1.9조", "글랜우드·한투 보유
+    # 에코플랜트 RCPS": the SK affiliate's short name.
+    "sk에코플랜트": ("SK에코플랜트", "에스케이에코플랜트", "에코플랜트"),
     # The issuer's Oct 12 EFFORCE merger announcement and Tokenpost's
     # two language variants identify these parties, not similarly named firms.
     "troops": ("TROOPS", "트룹스"),

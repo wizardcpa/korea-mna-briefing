@@ -32,7 +32,7 @@ from newsclipper.amounts import (
     korean_won_amounts_compatible,
     parse_korean_won_amount,
 )
-from newsclipper.entity_identity import acronym_to_hangul
+from newsclipper.entity_identity import acronym_to_hangul, compact_entity_text
 from newsclipper.property_assets import (
     dart_property_vehicle_filing,
     has_corporate_transaction_headline,
@@ -41,6 +41,7 @@ from newsclipper.property_assets import (
 from newsclipper.company_extractor import (
     VOTING_CAP_CHANGE, named_people,
     clean_company_candidate, extract_companies, explicit_funding_investors, proposed_stake_sale,
+    korean_name_stem, snippet_declared_korean_parties,
     headline_primary_transaction_clause,
     headline_primary_transaction_target,
     governance_succession_evidence, is_plausible_transaction_entity,
@@ -265,7 +266,8 @@ TELEGRAM_FOREIGN_BEST_FIT_TERMS = (
     "테일러메이드",
     "공차",
     "월드컵",
-    "글로벌",
+    # 12/02: "글로벌" (글로벌 사모펀드 베인캐피탈, 글로벌 핸드백 ODM 1위) is an
+    # adjective, not a country; it sent 새마을금고–시몬느자산운용 abroad.
 )
 TITLE_TOKEN_RE = re.compile(r"[가-힣A-Za-z0-9&]+")
 TOPIC_STOPWORDS = {
@@ -561,6 +563,7 @@ class FilingPresentationBundle:
     targets: list[str]
     effective_date: str
     filings: list[ClassifiedItem]
+    coverage: list[ClassifiedItem] = field(default_factory=list)
 
     def filing_label(self, item: ClassifiedItem) -> str:
         evidence = _filing_merger_evidence(item)
@@ -840,7 +843,9 @@ def _filing_merger_evidence(item: ClassifiedItem) -> tuple[str, str, list[tuple[
             or re.search(r"정정|철회|취소|종료", item.item.title)):
         return None
     fields = metadata.get("transaction_material_fields")
-    if not isinstance(fields, dict) or fields.get("ownership_relationship") != "계열회사":
+    # 12/02 성호전자 absorbed four holding companies it owns; its filings say
+    # 자회사 rather than 계열회사 and add "(무증자 합병)" after the ratio.
+    if not isinstance(fields, dict) or fields.get("ownership_relationship") not in {"계열회사", "자회사"}:
         return None
     raw_date = str(fields.get("effective_date") or "")
     date_match = re.fullmatch(r"\s*(\d{4})\s*(?:년|[./-])\s*(\d{1,2})\s*(?:월|[./-])\s*(\d{1,2})\s*일?\s*", raw_date)
@@ -851,7 +856,7 @@ def _filing_merger_evidence(item: ClassifiedItem) -> tuple[str, str, list[tuple[
     except ValueError:
         return None
     issuer = clean_company_candidate(item.item.title.split(" - ", 1)[0])
-    raw_ratio = str(fields.get("merger_ratio") or "")
+    raw_ratio = re.sub(r"\s*\((?:무증자|소규모|간이)\s*합병\)\s*$", "", str(fields.get("merger_ratio") or ""))
     ratio_pattern = r"(?:^|\s+-\s*)([^:=]+?)\s*:\s*([^:=]+?)\s*=\s*(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)"
     rows = re.findall(ratio_pattern, raw_ratio)
     if re.sub(ratio_pattern, "", raw_ratio).strip(" -\r\n\t"):
@@ -968,8 +973,35 @@ def _filing_presentation_groups(
         filings = [item for _, item, _ in rows]
         bundles[id(legs[0])] = FilingPresentationBundle(legs, filings[0], issuer, targets, date, filings)
         consumed.update(id(cluster) for cluster in legs)
+    for bundle in bundles.values():
+        for cluster in clusters:
+            if id(cluster) not in consumed and _is_filing_bundle_coverage(cluster, bundle):
+                # 12/02 "성호전자, 4개 홀딩스 흡수해 지배구조 재편 추진" reported
+                # the four filings as one story; show it inside the package.
+                bundle.clusters.append(cluster)
+                bundle.coverage.append(_cluster_editorial_item(cluster))
+                consumed.add(id(cluster))
     return [bundles[id(cluster)] if id(cluster) in bundles else cluster
             for cluster in clusters if id(cluster) not in consumed or id(cluster) in bundles]
+
+
+def _is_filing_bundle_coverage(cluster: IssueCluster, bundle: FilingPresentationBundle) -> bool:
+    """News naming the survivor and the whole package, published with it."""
+    if not cluster.items or any(item.item.origin == "dart" for item in cluster.items):
+        return False
+    dates = {item.item.published_at.date() for item in bundle.filings if item.item.published_at}
+    survivor = compact_entity_text(bundle.survivor)
+    target_keys = {compact_entity_text(name) for name in bundle.targets}
+    for item in cluster.items:
+        title = compact_entity_text(item.item.title)
+        published = item.item.published_at.date() if item.item.published_at else None
+        count = re.search(r"(\d+)\s*개\s*(?:홀딩스|계열사|자회사|법인|회사)", item.item.title)
+        if (survivor not in title or not re.search(r"흡수|합병", item.item.title)
+                or not published or not any(abs((published - day).days) <= 1 for day in dates)
+                or not ((count and int(count[1]) == len(bundle.targets))
+                        or sum(key in title for key in target_keys) >= 2)):
+            return False
+    return True
 
 
 def _filing_bundle_lines(bundle: FilingPresentationBundle, idx: int) -> list[str]:
@@ -981,6 +1013,9 @@ def _filing_bundle_lines(bundle: FilingPresentationBundle, idx: int) -> list[str
     links = [_telegram_link(item.item.url, "공시: " + bundle.filing_label(item))
              for item in bundle.filings if item is not bundle.parent]
     lines.append(_tg(f"- 관련 공시 {len(links)}건 | ") + " · ".join(links))
+    if bundle.coverage:
+        lines.append(_tg(f"- 관련 보도 {len(bundle.coverage)}건 | ") + " · ".join(
+            _telegram_link(item.item.url, item.item.title) for item in bundle.coverage))
     return lines + [""]
 
 
@@ -3115,6 +3150,11 @@ def filter_telegram_delivery_clusters(
             and not _is_public_governance_cluster(cluster)
         ):
             continue
+        if (event_type == EVENT_STARTUP_FUNDING and _telegram_best_fit_geography(cluster) == GEO_FOREIGN
+                and not _structured_korean_transaction_party_present(cluster)):
+            # 12/02: a foreign start-up's round with no Korean investor is
+            # outside the briefing, like a foreign-only minority stake.
+            continue
         if event_type not in {EVENT_MNA, EVENT_MINORITY_EQUITY}:
             retained_ids.add(id(cluster))
             continue
@@ -3261,6 +3301,18 @@ def _has_named_current_governance_action(item: ClassifiedItem) -> bool:
     )
 
 
+def _is_counterpartyless_completion_report(item: ClassifiedItem) -> bool:
+    title = re.sub(r"\s+", "", item.item.title)
+    if "증권발행실적보고서" in title:
+        return True
+    if "합병등종료보고서" not in title:
+        return False
+    issuer = canonical_company_name(re.split(r"\s+[-–—]\s+", item.item.title, maxsplit=1)[0])
+    raw = item.item.metadata.get("transaction_parties")
+    parties = raw if isinstance(raw, list) else []
+    return not any(canonical_company_name(str(name)) not in {"", issuer} for name in parties)
+
+
 def _is_non_mna_self_share_dart_cluster(cluster: IssueCluster) -> bool:
     dart_items = [item for item in cluster.items if item.item.origin == "dart"]
     if not dart_items or len(dart_items) != len(cluster.items):
@@ -3328,6 +3380,11 @@ def _is_low_value_dart_cluster(cluster: IssueCluster) -> bool:
     # SEMICONDUCTOR VIETNAM: capital put into the issuer's own subsidiary,
     # named after the issuer, is not a transaction with another company.
     if all(_is_own_subsidiary_injection(item) for item in cluster.items):
+        return True
+    # 12/02 "우성/유진기업 - 합병등종료보고서(합병)", "로젠 - 증권발행실적보고서
+    # (합병등)": procedural reports that name no counterparty. A completion
+    # report naming the other company (NH농우바이오–농협경제지주) stays.
+    if all(_is_counterpartyless_completion_report(item) for item in cluster.items):
         return True
     is_live_dart = any(
         any(
@@ -4338,8 +4395,32 @@ def public_cluster_geography(cluster: IssueCluster) -> str:
     return _cluster_geography(cluster)
 
 
+_FOREIGN_GOVERNMENT_ACTOR_RE = re.compile(
+    r"(?:트럼프|바이든)\s*(?:행정부|정부|대통령)|(?:미국|美|미|중국|中|일본|日)\s*정부|백악관|미\s*상무부"
+)
+
+
 def _telegram_best_fit_geography(cluster: IssueCluster) -> str:
     verified = verified_cluster_geography(cluster)
+    if any(item.item.origin != "dart" and _snippet_declared_korean_party_in_title(item)
+           for item in _transaction_country_items(cluster)):
+        # The article places a headline party in Korea (12/02 오케스트라PE,
+        # 시몬느자산운용, 센트럴터미널코리아). A foreign counterparty makes the
+        # deal Korea-linked, never foreign-only.
+        located = verified or _cluster_geography(cluster)
+        if located in {GEO_FOREIGN, GEO_INBOUND, GEO_OUTBOUND, GEO_CROSS_BORDER}:
+            return located if located != GEO_FOREIGN else GEO_CROSS_BORDER
+        return located if located in {GEO_DOMESTIC, GEO_KOREA_RELATED} else GEO_DOMESTIC
+    # 12/02 "트럼프 행정부, 엔비디아 지분 인수 검토": a foreign government
+    # buying into a company, with no Korean party in any headline, is a
+    # foreign deal even when the articles discuss Korean chipmakers.
+    country_items = _transaction_country_items(cluster)
+    if country_items and all(
+        _FOREIGN_GOVERNMENT_ACTOR_RE.search(item.item.title)
+        and not _party_matches_known_korean_term(transaction_geography_headline(item.item.title))
+        for item in country_items if item.item.origin != "dart"
+    ) and not any(item.item.origin == "dart" for item in country_items):
+        return GEO_FOREIGN
     if verified:
         return verified
     geography = _cluster_geography(cluster)
@@ -4356,9 +4437,9 @@ def _telegram_best_fit_geography(cluster: IssueCluster) -> str:
     if geography != GEO_UNKNOWN:
         return geography
 
+    country_items = _transaction_country_items(cluster)
     # Disagreeing guesses across articles do not establish a Korean party in
     # a foreign deal. Keep the same unresolved country in every output.
-    country_items = _transaction_country_items(cluster)
     member_geographies = {effective_geography(item) for item in country_items}
     if GEO_DOMESTIC in member_geographies and GEO_FOREIGN in member_geographies:
         return GEO_UNKNOWN
@@ -4449,8 +4530,28 @@ def _cluster_has_live_party_provenance(cluster: IssueCluster) -> bool:
     )
 
 
+def _snippet_declared_korean_party_in_title(classified: ClassifiedItem) -> bool:
+    # The whole headline: "[단독] 김인號 새마을금고의 M&A 승부수…시몬느운용
+    # 인수 추진" names the deal after the ellipsis.
+    compact_head = compact_entity_text(classified.item.title)
+    names = snippet_declared_korean_parties(classified.item.raw_snippet)
+    raw = classified.item.metadata.get("company_candidates_by_source")
+    title_candidates = raw.get("title") if isinstance(raw, dict) else None
+    if isinstance(title_candidates, list):
+        # A company registered as "…코리아" is the Korean entity of its group
+        # (센트럴터미널코리아, 타나베파마코리아).
+        names.update(str(name) for name in title_candidates if re.search(r"[가-힣A-Za-z]{2,}코리아$", str(name)))
+    for name in names:
+        stem = korean_name_stem(name)
+        if any(len(key) >= 2 and compact_entity_text(key) in compact_head for key in (name, stem)):
+            return True
+    return False
+
+
 def _structured_korean_transaction_party_present(cluster: IssueCluster) -> bool:
     for classified in _transaction_country_items(cluster):
+        if classified.item.origin != "dart" and _snippet_declared_korean_party_in_title(classified):
+            return True
         # 11/24 "크라우드스트라이크, 지스케일러 … 인수 최종 계약…국내 보안…":
         # an impact clause after the ellipsis is no Korean party.
         head = re.split(r"[…⋯]|\.{2,}", classified.item.title, maxsplit=1)[0]
@@ -4728,10 +4829,11 @@ def _cluster_geography(cluster: IssueCluster) -> str:
     if verified:
         return verified
     geographies = {effective_geography(item) for item in _transaction_country_items(cluster)}
-    if GEO_CROSS_BORDER in geographies or {
-        GEO_INBOUND,
-        GEO_OUTBOUND,
-    }.issubset(geographies):
+    if {GEO_INBOUND, GEO_OUTBOUND}.issubset(geographies):
+        return GEO_CROSS_BORDER
+    # One direction stated by some reports refines a generic cross-border
+    # report of the same deal (10/13 한화투자증권–GI캐피털 "日 현지 거점 확보").
+    if GEO_CROSS_BORDER in geographies and not geographies & {GEO_INBOUND, GEO_OUTBOUND}:
         return GEO_CROSS_BORDER
     if GEO_INBOUND in geographies:
         return GEO_INBOUND

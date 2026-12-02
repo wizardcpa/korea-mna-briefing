@@ -30,6 +30,7 @@ from newsclipper.corporate_funding_review import clear_equity_review, equity_rev
 
 from newsclipper.company_extractor import (
     attach_companies, extract_companies, headline_primary_transaction_clause,
+    korean_name_stem, snippet_declared_korean_parties,
     headline_primary_transaction_target, is_plausible_transaction_entity,
     headline_personnel_change_subject,
     portfolio_finance_rebuttal_evidence,
@@ -1124,6 +1125,10 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     title = item.title
     if item.metadata.get("_loi_question_superseded"):
         return False
+    if item.origin == "dart" and item.metadata.get("dart_in_kind_distribution"):
+        # A liquidation payout received in shares is not a transaction and
+        # must not join that issuer's real deal coverage (12/02 유진증권).
+        return False
     if item.origin != "dart" and supervision_topic(title, item.raw_snippet):
         return not ("컨퍼런스" in title and "수상" in title)
     if item.origin != "dart" and (disclosed_family_gift(title, item.raw_snippet) or loi_receipt(title)[1] == "confirmed"):
@@ -1397,6 +1402,9 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
             or _is_succession_fund_control_acquisition(title, text)
             or _has_event_level_transaction_signal(title, text)
             or named_deal_milestone_stage(title, item.raw_snippet) is not None
+            # 12/02 "LG생건, 2100억 투입한 해태htb 결국 매각": a concluded
+            # decision to sell or buy is a milestone of that deal.
+            or bool(re.search(r"(?:결국|끝내|마침내)\s+(?:매각|인수|매물로|품)", title))
         )
     if classified.event_type == EVENT_IPO:
         if spac_merger_vote_passed(title, item.raw_snippet) or completed_spac_milestones(title, item.raw_snippet):
@@ -1487,7 +1495,14 @@ def named_deal_milestone_stage(title: str, snippet: str = "") -> tuple[str, list
     # evidence the geography step requires.
     from newsclipper.target_market import _FOREIGN_CURRENCY, _FOREIGN_PLACE, _KOREAN_CONTEXT, _KRW, _korean_party_pattern
     text = f"{title} {snippet}"
-    if not _korean_party_pattern().search(head) and (
+    # 12/02 "국내 사모펀드(PEF) 운용사 오케스트라프라이빗에쿼티(PE)가 일본 동관
+    # 제조기업 KMCT를 인수": the article names the Korean buyer itself.
+    declared = any(
+        key and key.casefold() in head.replace(" ", "").casefold()
+        for name in snippet_declared_korean_parties(snippet)
+        for key in {name.replace(" ", ""), korean_name_stem(name).replace(" ", "")} if len(key) >= 2
+    )
+    if not declared and not _korean_party_pattern().search(head) and (
             _FOREIGN_CURRENCY.search(text) or _FOREIGN_PLACE.search(text)
             or not (_KOREAN_CONTEXT.search(text) or _KRW.search(text))):
         return None
@@ -1512,6 +1527,13 @@ def named_deal_milestone_stage(title: str, snippet: str = "") -> tuple[str, list
         r"(?:인수|매입|사들)", head)
     if priced and all(is_plausible_transaction_entity(priced[role], title=title) for role in ("buyer", "target")):
         return ("진행 중 딜/매각설", ["인수 추진"]) if tentative else ("확정 딜/공시", ["인수"])
+    # "오케스트라PE, 日 동관 제조기업 KMCT 인수" with "KMCT 지분 100%를 인수하는
+    # 주식매매계약(SPA)을 체결했다" in the article: a signed acquisition.
+    lead = re.match(r"^\s*(?P<buyer>[가-힣A-Za-z0-9&.㈜]{2,30})\s*[,，]\s*.{0,40}?(?P<target>[가-힣A-Za-z0-9&.]{2,30})\s+"
+                    r"(?:경영권\s*)?(?:인수|품는다|품어|확보)", head)
+    if (lead and not tentative and is_plausible_transaction_entity(lead["buyer"], title=title)
+            and re.search(r"(?:주식\s*매매\s*계약|\bSPA\b|인수\s*계약|양수도\s*계약)\s*(?:\(SPA\))?\s*(?:을|를)?\s*체결", snippet, re.I)):
+        return "확정 딜/공시", ["인수 계약"]
     return None
 
 

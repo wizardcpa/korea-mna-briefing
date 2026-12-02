@@ -322,6 +322,10 @@ KOREAN_PARTY_TERMS = (
     "hmm",
     "kdb생명",
     "산업은행",
+    # A statutory Korean cooperative (새마을금고법) and its subsidiary;
+    # 12/02 "새마을금고, 시몬느운용 인수 검토…MG캐피탈 실사 진행".
+    "새마을금고",
+    "mg캐피탈",
     "수협은행",
     "sh수협은행",
     "수협銀",
@@ -2570,6 +2574,14 @@ def infer_control_effect(text: str) -> str:
         # explicit control acquisition to the minority-equity section.
         return CONTROL_TRANSFER
     if percentages and max(percentages) > 50:
+        return CONTROL_TRANSFER
+    if percentages and max(percentages) >= 50 and re.search(
+        r"(?:인수|취득|확보|품)[^…⋯]{0,40}(?:합병|최대\s*주주|자회사\s*편입)"
+        r"|(?:합병|최대\s*주주|자회사\s*편입)[^…⋯]{0,40}(?:인수|취득|확보|품)", compact,
+    ):
+        # 12/02 "유진투자증권, 다올투자증권 지분 50% 인수…2년 내 합병 추진":
+        # half the shares with a planned merger or top-holder status is a
+        # takeover, not a minority stake beside the same deal's control card.
         return CONTROL_TRANSFER
     # A disclosed holding of 50% or less is minority ownership unless the same
     # evidence explicitly says it transfers control (handled above). This is

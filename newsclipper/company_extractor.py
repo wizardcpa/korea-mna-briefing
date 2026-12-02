@@ -12,7 +12,7 @@ from newsclipper.text import clean_html_text
 from newsclipper.transaction_evidence import is_bidder_withdrawal
 
 
-LEADING_BRACKET_RE = re.compile(r"^\[[^\]]+\]\s*")
+LEADING_BRACKET_RE = re.compile(r"^(?:\[[^\]]+\]\s*)+")
 CORP_REPORT_RE = re.compile(r"^(.+?)\s*-\s*")
 COMPANY_CORE = r"[가-힣A-Za-z0-9&.+㈜-]{2,40}"
 COMPANY_SUFFIX = (
@@ -1930,6 +1930,14 @@ def headline_share_disposal_target(title: str) -> str:
     # token before the stake clause is an action, not the traded issuer.
     if re.search(r"\.{2,}", match.group("target")):
         return ""
+    # 12/02 "유진투자증권, 다올투자증권 인수 결정…우리금융 주식 처분 여부
+    # 주목": a lead clause that already decides an acquisition owns the
+    # headline; a later clause about funding it is commentary on that deal.
+    lead_end = re.search(r"…|⋯|\.{2,}", title)
+    if lead_end and match.start() > lead_end.start() and re.search(
+        r"(?:인수|매각|합병|양수|양도)\s*(?:계약|결정|완료|확정|체결|추진|협상)?", title[:lead_end.start()],
+    ) and re.search(r"여부|주목|관심|가능성|전망|변수|\?", title[match.end():]):
+        return ""
     personnel_subject = headline_personnel_change_subject(title)
     if personnel_subject:
         return ""
@@ -2917,10 +2925,26 @@ def explicit_funding_investors(title: str, snippet: str) -> list[str]:
     return investors
 
 
+_ADVERB_BEFORE_TRANSACTION_RE = re.compile(
+    r"\s+(?:결국|끝내|마침내|사실상|전격|다시|또)\s+(?=(?:통)?(?:매각|인수|매물|합병|양도)(?![가-힣]{0,1}설))"
+)
+
+
 def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
     title = headline_primary_transaction_clause(
         LEADING_BRACKET_RE.sub("", clean_html_text(item.title))
     )
+    # 12/02 "LG생건, 2100억 투입한 해태htb 결국 매각": an adverb between the
+    # target and its verb hid 해태htb, so the seller keyed the sale.
+    title = _ADVERB_BEFORE_TRANSACTION_RE.sub(" ", title)
+    # 12/02 "다올 품는 유진증권, 3002억원에 인수 추진" yielded no company and
+    # joined an unrelated 유진증권 filing. "X 품는 Y," names target and buyer.
+    embrace = re.match(rf"^\s*(?P<target>{COMPANY_CORE})\s+품는\s+(?P<buyer>{COMPANY_CORE})\s*[,，]", title)
+    if embrace and item.origin != "dart":
+        buyer, target = clean_company_candidate(embrace["buyer"]), clean_company_candidate(embrace["target"])
+        if buyer and target and buyer != target:
+            return {"companies": [buyer, target], "provenance": {buyer: ["headline_embracing_buyer"], target: ["headline_embraced_target"]},
+                    "candidates_by_source": {"title": [buyer, target], "structured": [], "snippet": []}}
     snippet = clean_html_text(primary_transaction_evidence_snippet(item.title, item.raw_snippet))
     subscription = item.metadata.get("voting_cap_subscription_evidence")
     if subscription:
@@ -5014,6 +5038,10 @@ _GENERIC_DEAL_NOUNS = frozenset({
     "임상", "부채", "자산", "일체", "인력", "출자증권", "당사", "사옥", "본사", "건물",
     "입찰가", "희망가", "매각가", "인수가", "제시가", "공모가", "지배구조", "경영권분쟁", "사업부문",
 })
+_CONTEXT_NOUNS = frozenset({
+    "부진", "실적부진", "주가부진", "여파", "압박", "부담", "악화", "적자", "침체", "경영난", "자금난", "재정난",
+    "마련", "위해", "만큼", "내외", "재산권", "점포", "폐점", "매장", "유치", "자금조달", "조달", "부동산",
+})
 
 
 def clean_company_candidate(raw: str, *, bound_name: bool = False) -> str:
@@ -5110,6 +5138,15 @@ def clean_company_candidate(raw: str, *, bound_name: bool = False) -> str:
     # Accounting, legal, price and building nouns and abstract issue nouns
     # describe a deal; they never name a party to it.
     if value in _GENERIC_DEAL_NOUNS or re.fullmatch(r"[가-힣]{1,8}(?:리스크|논란|의혹|우려|기대감|가능성|불확실성)", value):
+        return ""
+    # 12/02 IDs "ownership-transfer:부진" (주가 부진에 매각 무산), "점포도"
+    # (폐점 점포도 매각), "가상자산거래소", "governance:마련", 관련 회사 "내외"
+    # (2년 내외 합병): causes, amounts, sectors and time words, with or
+    # without a trailing particle, never name a party.
+    base = re.sub(r"(?:까지|마저|부터|에서|으로|도|가|이|은|는|을|를|과|와|에|의|만|로)$", "", value) if len(value) > 2 else value
+    if value in _CONTEXT_NOUNS or base in _CONTEXT_NOUNS or base in _GENERIC_DEAL_NOUNS or re.fullmatch(
+        r"수(?:십|백|천)?(?:억|조)(?:원)?(?:대)?|\d{1,2}월(?:부터|까지)?|(?:가상자산|코인|암호화폐|가상화폐)\s*거래소(?:들)?", base,
+    ):
         return ""
     if re.fullmatch(r"[가-힣]{1,3}(?:어도|아도|해도|여도|더라도)", value):
         # 11/27 "deal:hlb|넘어도" from "200억 넘어도 합병 추진 검토".
@@ -5256,3 +5293,43 @@ def _looks_like_amount(value: str) -> bool:
             normalized,
         )
     )
+
+
+_KOREAN_PLACE = (r"(?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주|"
+                 r"평택|여수|광양|당진|포항|군산|목포|창원|거제|구미|천안|청주|전주|이천|화성|김해)")
+_DOMESTIC_ROLE = (r"(?:사모펀드\s*(?:\(\s*PEF\s*\)\s*)?|PEF\s*|벤처캐피털\s*|VC\s*)?"
+                  r"(?:운용사|자산운용사|투자사|금융사|기업|업체|제조사|회사|법인)")
+
+
+def snippet_declared_korean_parties(snippet: str) -> set[str]:
+    """Companies the article itself places in Korea.
+
+    12/02: "국내 사모펀드(PEF) 운용사 오케스트라프라이빗에쿼티(PE)가 일본 동관
+    제조업체 KMCT를 인수", "시몬느자산운용은 2014년에 설립된 국내 사모펀드
+    (PEF) 운용사다", "울산항 탱크터미널 운영사 센트럴터미널코리아(CTK)". A
+    foreign PE name or the word 글로벌 elsewhere does not move these abroad.
+    """
+    text = clean_html_text(snippet or "")
+    names: set[str] = set()
+    for match in re.finditer(rf"국내\s*{_DOMESTIC_ROLE}\s+(?:인\s+)?(?P<name>{COMPANY_CORE})", text):
+        names.add(match["name"])
+    for match in re.finditer(
+        rf"(?P<name>{COMPANY_CORE})(?:은|는)\s+[^.!?]{{0,40}}?국내\s*{_DOMESTIC_ROLE}(?:다|이다|로\s)", text,
+    ):
+        names.add(match["name"])
+    for match in re.finditer(
+        rf"{_KOREAN_PLACE}\s*(?:항|시|도|공장|산단|산업단지)?\s*(?:[가-힣]{{1,8}}\s*){{0,2}}운영사\s+(?P<name>{COMPANY_CORE})", text,
+    ):
+        names.add(match["name"])
+    cleaned = set()
+    for name in names:
+        name = re.sub(r"\(.*$", "", name)
+        name = clean_company_candidate(re.sub(r"(?:이|가|은|는|을|를|의|와|과)$", "", name))
+        if name and is_plausible_transaction_entity(name):
+            cleaned.add(name)
+    return cleaned
+
+
+def korean_name_stem(name: str) -> str:
+    """오케스트라프라이빗에쿼티 → 오케스트라, 나우IB캐피탈 → 나우IB."""
+    return re.sub(r"(?:프라이빗\s*에쿼티|PE|파트너스|캐피탈|자산운용|인베스트먼트|홀딩스|그룹)$", "", name, flags=re.IGNORECASE).strip()
