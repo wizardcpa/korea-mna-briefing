@@ -51,6 +51,8 @@ class December2PropertyAssetTest(unittest.TestCase):
             "[단독] 美시마론 팔고 공장도 매물로… 한화솔루션, 수소탱크 사업 손뗀다",
             "롯데관광개발, 나인앤컴퍼니 인수 PEF에 400억 출자…제주 VIP 유치 총력",
             "현대백화점, 지누스 인수",
+            # Data-centre operators carry the asset word in their names.
+            "SK텔레콤, 싱가포르 브리지 데이터센터 인수전 참여",
             "정유경, 신세계 '사장급 컨트롤타워' 가동…이석구에 계열분리 중책",
         ]:
             with self.subTest(title=title):

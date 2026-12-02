@@ -14,7 +14,7 @@ from newsclipper.models import Briefing, NewsItem
 from newsclipper.pipeline import _coalesce_recent_canonical_items
 from newsclipper.preflight import run_daily_preflight
 from newsclipper.quality_gate import run_pre_send_quality_gate
-from newsclipper.renderers import render_telegram, select_telegram_delivery_event_ids, _transaction_amount
+from newsclipper.renderers import filter_telegram_delivery_clusters, render_telegram, select_telegram_delivery_event_ids, _transaction_amount
 
 NOW = datetime.fromisoformat('2026-10-28T08:10:00+09:00')
 
@@ -87,27 +87,12 @@ class MixedKoreanAmountTests(unittest.TestCase):
             gate = run_pre_send_quality_gate(preflight.clusters, selected_event_ids=display, event_facts=facts, as_of=NOW)
             self.assertEqual(len(gate.public_event_ids), 1, [e.to_dict() for e in gate.review_entries])
             self.assertNotIn('price:700억원', facts[display[0]])
+            # 12/02: a REIT buying a logistics centre is a property deal and
+            # stays out of the briefing even though its amounts parse cleanly.
+            self.assertEqual(filter_telegram_delivery_clusters(preflight.clusters), [])
             selected = select_telegram_delivery_event_ids(preflight.clusters, display_event_ids=gate.public_event_ids,
                 event_statuses=statuses, event_fact_deltas=deltas)
-            self.assertEqual(len(selected), 1)
-            briefing = Briefing(NOW, preflight.items, [], delivery_clusters=preflight.clusters,
-                display_event_ids=selected, event_statuses=statuses, event_facts=facts, event_fact_deltas=deltas)
-            rendered = render_telegram(briefing)
-            self.assertIn('코람코', rendered)
-            record_sent_events(briefing, ledger, recorded_at=NOW)
-            again = deepcopy(preflight)
-            for i, item in enumerate(again.items):
-                item.item.url = f'https://other.example/reprint/{i}'
-                item.item.published_at = NOW + timedelta(days=1)
-                for key in ('canonical_article_url', 'canonical_source_urls', 'naver_link'):
-                    item.item.metadata.pop(key, None)
-            next_deltas = {}
-            redisplay, restatus, next_facts = evaluate_event_history(again.items, ledger,
-                as_of=NOW + timedelta(days=1), clusters=again.clusters, fact_deltas=next_deltas)
-            selected_again = select_telegram_delivery_event_ids(again.clusters, display_event_ids=redisplay,
-                event_statuses=restatus, event_fact_deltas=next_deltas)
-            self.assertEqual(selected_again, [], {'facts': next_facts, 'deltas': next_deltas})
-            self.assertNotIn('new', restatus.values())
+            self.assertEqual(selected, [])
 
 
 if __name__ == '__main__':

@@ -5,7 +5,8 @@
 한화갤러리아 보령빌딩) is a property transaction, not a transfer of a
 company, stake or business. The test reads the object of each transaction
 verb in the headline: a card is a property deal only when some object is a
-property and no live object is a company, stake or business.
+property and no live object is a company, stake or business. Data centres
+stay: operators such as Bridge Data Centres are companies named after them.
 """
 from __future__ import annotations
 
@@ -18,7 +19,7 @@ _VERB_RE = re.compile(r"(?P<prefix>통|분리|공개|일괄|재|전격)?(?P<verb
 _NOT_VERB_RE = re.compile(r"^(?:인수\s*(?:위|인계|금융|자금|대금|후보|단|가)|양도\s*(?:세|소득|성)|매각\s*(?:대금|가)|매입\s*(?:가|대금))")
 _CANCELLED_RE = re.compile(r"^(?:철회|무산|중단|백지화|취소|포기|접[어은었]|불발|없던\s*일)")
 _PROPERTY_RE = re.compile(
-    r"(?:빌딩|타워|사옥|오피스텔?|건물|토지|부지|물류\s*(?:센터|창고)|데이터\s*센터|호텔|아레나|"
+    r"(?:빌딩|타워|사옥|오피스텔?|건물|토지|부지|물류\s*(?:센터|창고)|호텔|아레나|"
     r"미술관|박물관|경기장|합숙소|기숙사|연수원|사택|아파트|상가|점포|영업점|부동산)$"
 )
 _NOT_PROPERTY_RE = re.compile(r"(?:컨트롤|관제)타워$")
