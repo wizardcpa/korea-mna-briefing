@@ -33,6 +33,11 @@ from newsclipper.amounts import (
     parse_korean_won_amount,
 )
 from newsclipper.entity_identity import acronym_to_hangul
+from newsclipper.property_assets import (
+    dart_property_vehicle_filing,
+    has_corporate_transaction_headline,
+    is_property_asset_headline,
+)
 from newsclipper.company_extractor import (
     VOTING_CAP_CHANGE, named_people,
     clean_company_candidate, extract_companies, explicit_funding_investors, proposed_stake_sale,
@@ -3090,6 +3095,7 @@ def filter_telegram_delivery_clusters(
         if (
             _is_low_value_dart_cluster(cluster)
             or _is_non_mna_self_share_dart_cluster(cluster)
+            or _is_property_asset_cluster(cluster)
         ):
             continue
         primary = _cluster_editorial_item(cluster)
@@ -3358,6 +3364,32 @@ def _is_low_value_dart_cluster(cluster: IssueCluster) -> bool:
     if not is_live_dart:
         return False
     return not _dart_cluster_has_distinct_counterparty(cluster)
+
+
+def _is_property_asset_cluster(cluster: IssueCluster) -> bool:
+    """12/02: a building, site or store changing hands is not company M&A.
+
+    A card stays when any headline in it transfers a company, stake or
+    business, or when it carries a DART filing with a non-property
+    counterparty.
+    """
+    if not cluster.items:
+        return False
+    primary = _cluster_editorial_item(cluster)
+    if _has_explicit_taxonomy(primary) and effective_event_type(primary) not in {
+        EVENT_MNA, EVENT_MINORITY_EQUITY, EVENT_REVIEW,
+    }:
+        return False
+    news = [row for row in cluster.items if row.item.origin != "dart"]
+    filings = [row for row in cluster.items if row.item.origin == "dart"]
+    for row in filings:
+        raw = row.item.metadata.get("transaction_parties")
+        parties = raw if isinstance(raw, list) else [raw] if isinstance(raw, str) and raw else []
+        if not dart_property_vehicle_filing(row.item.title, [str(name) for name in parties]):
+            return False
+    if any(has_corporate_transaction_headline(row.item.title) for row in news):
+        return False
+    return bool(filings) or any(is_property_asset_headline(row.item.title) for row in news)
 
 
 def _dart_cluster_has_distinct_counterparty(cluster: IssueCluster) -> bool:
