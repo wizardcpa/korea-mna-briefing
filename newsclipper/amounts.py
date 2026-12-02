@@ -60,7 +60,7 @@ def financing_or_valuation_role(text: str, start: int, end: int) -> str:
         return "financing"
     # 12/02 "LG생건, 2100억 투입한 해태htb 결국 매각": money the seller put
     # into its subsidiary over the years, not the sale price.
-    if re.match(r"\s*(?:원)?\s*(?:을|를)?\s*(?:투입한|투입했던|쏟아부은|쏟은|들인|출자한|지원한)", after):
+    if re.match(r"\s*(?:원)?\s*(?:을|를)?\s*(?:투입한|투입했던|쏟아부은|쏟은|들인|출자한|지원한)\s+[가-힣A-Za-z]", after):
         return "financing"
     if re.search(r"\bRCPS\b|상환전환우선주", before, re.I) and re.match(
         r"\s*(?:을|를)?\s*(?:유치|조달|투자\s*확약)", after,

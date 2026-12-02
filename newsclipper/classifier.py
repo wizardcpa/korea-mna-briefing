@@ -1545,9 +1545,11 @@ def named_deal_milestone_stage(title: str, snippet: str = "") -> tuple[str, list
     # "오케스트라PE, 日 동관 제조기업 KMCT 인수" with "KMCT 지분 100%를 인수하는
     # 주식매매계약(SPA)을 체결했다" in the article: a signed acquisition.
     lead = re.match(r"^\s*(?P<buyer>[가-힣A-Za-z0-9&.㈜]{2,30})\s*[,，]\s*.{0,40}?(?P<target>[가-힣A-Za-z0-9&.]{2,30})\s+"
-                    r"(?:경영권\s*)?(?:인수|품는다|품어|확보)", head)
-    if (lead and not tentative and is_plausible_transaction_entity(lead["buyer"], title=title)
-            and re.search(r"(?:주식\s*매매\s*계약|\bSPA\b|인수\s*계약|양수도\s*계약)\s*(?:\(SPA\))?\s*(?:을|를)?\s*체결", snippet, re.I)):
+                    r"(?:지분\s*\d+(?:\.\d+)?%\s*)?(?:경영권\s*)?(?:인수|품는다|품어|확보)(?=\s*$|\s*[…⋯,.·]|\s*(?:계약|완료)\b)", head)
+    signed = [sentence for sentence in re.split(r"(?<=[다요])\.\s*|[|…⋯]", snippet)
+              if re.search(r"(?:주식\s*매매\s*계약|\bSPA\b|인수\s*계약|양수도\s*계약)\s*(?:\(SPA\))?\s*(?:을|를)?\s*체결", sentence, re.I)
+              and not re.search(r"앞서|지난해|작년|당시|과거|이전에", sentence)]
+    if lead and not tentative and is_plausible_transaction_entity(lead["buyer"], title=title) and signed:
         return "확정 딜/공시", ["인수 계약"]
     return None
 

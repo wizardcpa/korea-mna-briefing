@@ -712,9 +712,6 @@ CANONICAL_ENTITY_ALIASES = {
     # 12/02 "유진증권, 다올증권 인수 계약" (and the DART filer name 유진증권)
     # keyed a separate card from "유진투자증권, 다올투자증권 인수".
     "유진투자증권": ("유진투자증권", "유진투자證", "유진투증", "유진증권", "유진證"),
-    "신한투자증권": ("신한투자증권", "신한투자證", "신한투증"),
-    "ibk투자증권": ("IBK투자증권", "IBK투자證", "IBK증권"),
-    "bnk투자증권": ("BNK투자증권", "BNK투자證", "BNK증권"),
     # 12/01-02 "SK㈜, 에코플랜트 지분 취득에 1.9조", "글랜우드·한투 보유
     # 에코플랜트 RCPS": the SK affiliate's short name.
     "sk에코플랜트": ("SK에코플랜트", "에스케이에코플랜트", "에코플랜트"),
@@ -7650,8 +7647,14 @@ def funding_amount_review(cluster_or_items: IssueCluster | Sequence[ClassifiedIt
     multiple_roles = len(roles) > 1
     targets = values_by_role.get(("round_target", "krw"), set())
     totals = values_by_role.get(("round_total", "krw"), set())
-    if (roles == {"round_target", "round_total"} and len(targets) == 1 and len(totals) == 1
-            and Decimal(next(iter(totals))) <= Decimal(next(iter(targets)))
+    same_sentence = any(
+        # "100억 유치 후 500억원 추가 투자유치 목표" is a second tranche.
+        target_claim["evidence"] == total_claim["evidence"] and not re.search(r"추가|후속|다음\s*라운드", target_claim["evidence"])
+        for target_claim in current_claims if target_claim["role"] == "round_target"
+        for total_claim in current_claims if total_claim["role"] == "round_total"
+    )
+    if (roles == {"round_target", "round_total"} and len(targets) == 1 and len(totals) == 1 and same_sentence
+            and Decimal(next(iter(totals))) < Decimal(next(iter(targets)))
             and not [c for c in conflicts if not c.startswith("unresolved:")]
             and all(c["role"] != "unresolved" or (c["currency"], c["value"]) in confirmed_totals | stated_targets
                     for c in current_claims)):

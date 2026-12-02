@@ -3151,6 +3151,7 @@ def filter_telegram_delivery_clusters(
         ):
             continue
         if (event_type == EVENT_STARTUP_FUNDING and _telegram_best_fit_geography(cluster) == GEO_FOREIGN
+                and all(effective_geography(item) == GEO_FOREIGN for item in cluster.items)
                 and not _structured_korean_transaction_party_present(cluster)):
             # 12/02: a foreign start-up's round with no Korean investor is
             # outside the briefing, like a foreign-only minority stake.
@@ -3308,7 +3309,7 @@ def _is_counterpartyless_completion_report(item: ClassifiedItem) -> bool:
     if "합병등종료보고서" not in title:
         return False
     issuer = canonical_company_name(re.split(r"\s+[-–—]\s+", item.item.title, maxsplit=1)[0])
-    raw = item.item.metadata.get("transaction_parties")
+    raw = item.item.metadata.get("transaction_parties") or item.item.metadata.get("companies")
     parties = raw if isinstance(raw, list) else []
     return not any(canonical_company_name(str(name)) not in {"", issuer} for name in parties)
 
