@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from newsclipper.editorial_updates import company_denied_sale, disclosed_family_gift, loi_receipt, loi_submission_headline
+from newsclipper.editorial_updates import company_denied_sale, disclosed_family_gift, loi_receipt, loi_submission_headline, supervision_topic
 
 import html
 import hashlib
@@ -4107,9 +4107,14 @@ def _cluster_display_section(cluster: IssueCluster) -> str:
 def _telegram_policy_section(cluster: IssueCluster) -> str:
     """Map stable internal taxonomy to simpler reader-facing sections."""
 
-    if history_event_id(cluster).startswith("event:policy:"):
+    if history_event_id(cluster).startswith("event:policy:") or (
+        history_event_id(cluster).endswith("|regulatory")
+        and any(item.item.origin != "dart" and supervision_topic(item.item.title, item.item.raw_snippet)
+                for item in cluster.items)
+    ):
         # A policy card stays in 법·제도 whichever report represents it (11/27
-        # "세 번 밀린 네이버·두나무 결합…'거래소 대주주 지분 규제' 새 변수").
+        # "세 번 밀린 네이버·두나무 결합…'거래소 대주주 지분 규제' 새 변수"),
+        # as does a regulatory deal story joined by those policy reports.
         return LEGAL_POLICY_SECTION
     internal_section = _cluster_display_section(cluster)
     if internal_section in {STARTUP_FUNDING_SECTION, IPO_SECTION}:

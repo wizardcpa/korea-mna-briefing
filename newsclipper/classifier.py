@@ -1150,6 +1150,11 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         # 12/02 "포스코홀딩스, 자사주 2500억원 매입·소각 결정": a buyback is
         # capital return, not M&A.
         return False
+    epithet = re.match(r"^\s*(?:\[[^\]]*\]\s*)*[‘'\"“][^’'\"”]*(?:인수|매각|합병)[^’'\"”]*[’'\"”]\s*[^\s,，]{2,30}\s*[,，]\s*(?P<rest>.+)$", title)
+    if item.origin != "dart" and epithet and not re.search(r"인수|매각|합병|지분|경영권|투자\s*유치|우선협상|매물", epithet["rest"]):
+        # 11/24 "[PE 라이징스타] ‘리멤버 흥행·화해 인수’ 아크앤파트너스, 5000억
+        # 펀드 ‘탄력’": the quoted deal describes the firm; the story is its fund.
+        return False
     if item.origin != "dart" and _is_entry_strategy_shift_headline(title):
         # 12/02 "삼성카드, 12년 만에 해외 진출 재추진…'법인 설립→지분 투자'로
         # 선회": a plan to invest somewhere, with no counterparty, is not a deal.

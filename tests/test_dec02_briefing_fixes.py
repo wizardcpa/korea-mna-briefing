@@ -192,12 +192,20 @@ class December2BriefingFixesTest(unittest.TestCase):
         self.assertFalse(is_relevant(plan.item, plan))
         buyback = self.row("포스코홀딩스, 자사주 2500억원 매입·소각 결정", "포스코홀딩스가 자사주를 매입해 전량 소각한다.")
         self.assertFalse(is_relevant(buyback.item, buyback))
+        holder = self.row("휴마시스, 최대주주 인콘 지분 확대…자사주 소각", "기존 최대주주 인콘이 장내 매수로 지분을 확대했다.")
+        self.assertTrue(is_relevant(holder.item, holder))
+        profile = self.row("[PE 라이징스타] ‘리멤버 흥행·화해 인수’ 아크앤파트너스, 5000억 펀드 ‘탄력’")
+        self.assertFalse(is_relevant(profile.item, profile))
 
     def test_round_size_and_amount_raised_so_far_are_not_a_conflict(self):
         rows = [self.row("에이엠시지, 200억원 규모 프리IPO 투자 유치 순항… 155억원 확보",
                          "에이엠시지가 프리IPO 라운드에 투자 수요가 몰리면서, 당초 150억원이던 목표를 200억원으로 늘렸다.")]
         review = funding_amount_review(run_daily_preflight(rows).clusters[0])
         self.assertFalse(review.get("suppress_amount"))
+        # "…투자금을 기술 고도화와 해외 사업 확대에" is use of proceeds, not a round still open.
+        closed = [self.row("무빈, 100억원 투자 유치…로봇 학습용 모션 데이터 사업 확대",
+                           "무빈은 이번 100억원 규모의 시리즈A 투자금을 기술 고도화와 해외 사업 확대에 쓸 계획이다.")]
+        self.assertFalse(funding_amount_review(run_daily_preflight(closed).clusters[0]).get("suppress_amount"))
 
     def test_an_offer_price_printed_in_the_headline_is_visible(self):
         from newsclipper.renderers import _telegram_delivered_facts

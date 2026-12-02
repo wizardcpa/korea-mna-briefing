@@ -7595,8 +7595,8 @@ def funding_amount_review(cluster_or_items: IssueCluster | Sequence[ClassifiedIt
                     ):
                         role = "investor_contribution"
                     elif _funding_amount_is_target(before, sentence[end:end + 55]) or re.match(
-                        r"\s*(?:원)?\s*(?:규모(?:의)?|으로|로)\s*[^…⋯.,]{0,20}?(?:투자\s*유치|라운드|펀딩)?[^…⋯.,]{0,6}?"
-                        r"(?:순항|진행\s*중|진행하고|모집\s*중|늘렸|상향|확대)", sentence[end:end + 60]):
+                        r"\s*(?:원)?\s*규모(?:의)?\s*[^…⋯.,]{0,20}?(?:투자\s*유치|라운드|펀딩)\s*(?:가|이|를|을|는|은)?\s*"
+                        r"(?:순항|진행\s*중|모집\s*중)", sentence[end:end + 60]):
                         # "200억원 규모 프리IPO 투자 유치 순항… 155억원 확보": the
                         # size of a round still open, beside what is raised so far.
                         role = "round_target"
