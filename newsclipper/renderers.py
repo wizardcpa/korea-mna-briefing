@@ -2646,9 +2646,11 @@ def _telegram_title_facts(item: ClassifiedItem, title: str) -> set[str]:
     # A visible investment budget is not visible acquisition consideration.
     # Use a source-bound role correction only to remove that mislabel; never
     # import a hidden amount from the article into displayed/sent facts.
-    if item.deal_status != "rumor":
-        # 12/02 "홈플러스 인수 제안 1조원대…": a price printed in the shown
-        # headline is read even when it is an offer rather than a signed price.
+    if item.deal_status != "rumor" and re.search(
+            r"(?:인수|매각|매입)\s*(?:제안|가|가격|전에|에)?\s*[\d,.]+\s*(?:조|억)|[\d,.]+\s*(?:조|억)\s*원?\s*(?:대|규모)?\s*"
+            r"(?:에\s*(?:인수|매각|매입)|제시|제안|베팅|써내)", title):
+        # 12/02 "홈플러스 인수 제안 1조원대…": an offer price printed beside the
+        # deal verb in the shown headline is read even though it is not signed.
         visible_amounts.update(_price_facts(title).intersection(facts))
     rejected_price_roles = _price_facts(title) - _price_facts(title, role_evidence=item.item.raw_snippet)
     visible_amounts.difference_update(rejected_price_roles)
@@ -4105,6 +4107,10 @@ def _cluster_display_section(cluster: IssueCluster) -> str:
 def _telegram_policy_section(cluster: IssueCluster) -> str:
     """Map stable internal taxonomy to simpler reader-facing sections."""
 
+    if history_event_id(cluster).startswith("event:policy:"):
+        # A policy card stays in 법·제도 whichever report represents it (11/27
+        # "세 번 밀린 네이버·두나무 결합…'거래소 대주주 지분 규제' 새 변수").
+        return LEGAL_POLICY_SECTION
     internal_section = _cluster_display_section(cluster)
     if internal_section in {STARTUP_FUNDING_SECTION, IPO_SECTION}:
         return TELEGRAM_STARTUP_IPO_SECTION
