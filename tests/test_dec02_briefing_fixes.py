@@ -180,9 +180,12 @@ class December2BriefingFixesTest(unittest.TestCase):
 
     def test_ownership_caps_are_one_policy_card_and_plans_are_not_deals(self):
         self.assertEqual(supervision_topic("가상자산거래소 지분 20% 제한 추진…매각 부담 커지고 M&A 위축 우려"),
-                         "ownership-cap:가상자산거래소")
+                         "ownership-cap:거래소")
         self.assertEqual(supervision_topic("한경협, 가상자산거래소 지분 20% 제한에 제동…“재산권 침해 우려”"),
-                         "ownership-cap:가상자산거래소")
+                         "ownership-cap:거래소")
+        self.assertEqual(supervision_topic("거래소 지분 제한에 여야 반발 확산…핵심 과제는 '뒷전'"), "ownership-cap:거래소")
+        calendar = self.row("[M&A 캘린더] [11월 30일~12월 4일] 이음PE, 5000억 규모 디앤티 인수 마무리")
+        self.assertFalse(is_relevant(calendar.item, calendar))
         self.assertEqual(supervision_topic("유진투자증권, 다올투자증권 지분 50% 인수"), "")
         plan = self.row("삼성카드, 12년 만에 해외 진출 재추진…'법인 설립→지분 투자'로 선회")
         self.assertFalse(is_relevant(plan.item, plan))

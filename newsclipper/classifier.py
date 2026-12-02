@@ -1138,6 +1138,10 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if item.origin != "dart" and supervision_topic(title, item.raw_snippet):
         return not ("컨퍼런스" in title and "수상" in title)
+    if item.origin != "dart" and re.match(r"^\s*\[[^\]]*(?:캘린더|주간\s*일정|이번\s*주)[^\]]*\]", title):
+        # "[M&A 캘린더] [11월 30일~12월 4일] 이음PE, … 디앤티 인수 마무리" lists
+        # the week's scheduled steps; it is not a report that they happened.
+        return False
     if item.origin != "dart" and _is_entry_strategy_shift_headline(title):
         # 12/02 "삼성카드, 12년 만에 해외 진출 재추진…'법인 설립→지분 투자'로
         # 선회": a plan to invest somewhere, with no counterparty, is not a deal.

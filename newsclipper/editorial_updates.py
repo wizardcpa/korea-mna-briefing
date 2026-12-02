@@ -28,7 +28,10 @@ def supervision_topic(title: str, snippet: str = "") -> str:
         r"(?:인수|매각|합병)\s*(?:계약|완료|결정|추진)", title.split("…")[0]):
         # 12/02 "가상자산거래소 지분 20% 제한 추진…매각 부담 커지고 M&A 위축
         # 우려" was keyed as the sale of a company named 가상자산거래소.
-        return "ownership-cap:" + re.sub(r"\s+", "", cap["industry"]).lower()
+        industry = re.sub(r"\s+", "", cap["industry"]).lower()
+        # "가상자산거래소", "코인거래소" and a bare "거래소" in this debate are one topic.
+        industry = re.sub(r"^(?:가상자산|가상화폐|암호화폐|코인|디지털자산)(?=거래소)", "", industry)
+        return "ownership-cap:" + industry
     if not re.search(r"개인정보위|개인정보보호위원회", title):
         return ""
     if not re.search(r"점검|보호.{0,12}권고|보호\s*조치|기업결합.{0,12}정보\s*유출\s*우려", title):
