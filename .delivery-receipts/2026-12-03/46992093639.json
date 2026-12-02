@@ -1,0 +1,159 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-12-03:46992093639",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-12-03",
+  "generated_at": "2026-12-02T23:15:23.794045+00:00",
+  "sent_at": "2026-12-02T23:15:57+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "46992093639",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "db2d61af7278907b607b186f77d40450cf4b052f",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/46992093639"
+  },
+  "artifact": {
+    "name": "ma-briefing-46992093639",
+    "telegram_path": "2026-12-03/telegram.txt",
+    "briefing_json_path": "2026-12-03/briefing.json"
+  },
+  "source_message": {
+    "sha256": "02d3cd7ad1de49b5832b76f893e3d4f74ca7dd28dae515f592cbe6585dc2555b",
+    "utf8_bytes": 4715,
+    "visible_utf16_length": 1280
+  },
+  "briefing": {
+    "card_count": 22,
+    "card_count_basis": "rendered_headlines",
+    "event_count": 22,
+    "event_ids": [
+      "event:ownership-transfer:메타바이오메드",
+      "event:deal:진에어|한진칼|merger",
+      "event:ownership-transfer:포항",
+      "event:ownership-transfer:제페토",
+      "event:ownership-transfer:현대힘스",
+      "event:ownership-transfer:원스토어",
+      "event:deal:경남|부산은행|failed-deal",
+      "event:ownership-transfer:영진약품kt&g차입이어사업부",
+      "event:ownership-transfer:오르비텍항공사업부",
+      "event:ownership-transfer:베어허그법",
+      "event:deal:앤로보틱스|퀀텀레일|acquisition",
+      "event:deal:bgf에코머티리얼즈|비지에프에코솔루션|merger",
+      "event:article:cf45a8ed2adf3df8481d8583",
+      "event:article:899bd7056aec5443a4895017",
+      "event:funding:홈앤코:round:pre-a",
+      "event:funding:보육기업:amount:krw:107억",
+      "event:article:df1d02f2d3b045e7f509bca8",
+      "event:funding:산업은행:amount:krw:3823억",
+      "event:funding:산하기업:amount:krw:107억",
+      "event:funding:다다닥헬스케어:round:pre-a",
+      "event:funding:씨메스로보틱스:amount:krw:200억",
+      "event:governance-analysis:sk:2026-12-02"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:메타바이오메드": [
+        "status:tender-offer"
+      ],
+      "event:deal:진에어|한진칼|merger": [
+        "status:regulatory-approved"
+      ],
+      "event:ownership-transfer:포항": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:제페토": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:현대힘스": [
+        "party:khi그룹"
+      ],
+      "event:ownership-transfer:원스토어": [
+        "status:observed"
+      ],
+      "event:deal:경남|부산은행|failed-deal": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:영진약품kt&g차입이어사업부": [
+        "control:business_transfer",
+        "status:observed"
+      ],
+      "event:ownership-transfer:오르비텍항공사업부": [
+        "control:business_transfer",
+        "price:330억원"
+      ],
+      "event:ownership-transfer:베어허그법": [
+        "status:observed"
+      ],
+      "event:deal:앤로보틱스|퀀텀레일|acquisition": [
+        "filing:share-acquisition",
+        "party:앤로보틱스",
+        "party:퀀텀레일"
+      ],
+      "event:deal:bgf에코머티리얼즈|비지에프에코솔루션|merger": [
+        "filing:deal-completion",
+        "party:bgf에코머티리얼즈",
+        "party:비지에프에코솔루션",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:article:cf45a8ed2adf3df8481d8583": [
+        "filing:deal-completion",
+        "party:코스메카코리아",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:article:899bd7056aec5443a4895017": [
+        "status:observed"
+      ],
+      "event:funding:홈앤코:round:pre-a": [
+        "amount:krw:20억",
+        "round:series-a"
+      ],
+      "event:funding:보육기업:amount:krw:107억": [
+        "amount:krw:107억"
+      ],
+      "event:article:df1d02f2d3b045e7f509bca8": [
+        "price:3823억원"
+      ],
+      "event:funding:산업은행:amount:krw:3823억": [
+        "amount:krw:3823억"
+      ],
+      "event:funding:산하기업:amount:krw:107억": [
+        "amount:krw:107억"
+      ],
+      "event:funding:다다닥헬스케어:round:pre-a": [
+        "party:bnk벤처투자",
+        "party:신용보증기금",
+        "round:pre-a"
+      ],
+      "event:funding:씨메스로보틱스:amount:krw:200억": [
+        "amount:krw:200억"
+      ],
+      "event:governance-analysis:sk:2026-12-02": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 219,
+        "telegram_sent_at": "2026-12-02T23:15:57+00:00",
+        "sha256": "02d3cd7ad1de49b5832b76f893e3d4f74ca7dd28dae515f592cbe6585dc2555b",
+        "utf8_bytes": 4715,
+        "visible_utf16_length": 1280,
+        "text": "M&amp;A 브리핑 · 2026.12.03 08:12 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>지투지바이오, 메타바이오메드 M&amp;A 선언...최대 40% 공개매수</b>\n<a href=\"https://www.smarttoday.co.kr/ko-kr/articles/114271\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.sedaily.com/article/20122050?ref=naver\">추가 보도</a>\n\n2. <b>한진칼, 진에어·에어부산·에어서울 합병 승인…내년 3월 통합LCC 출범</b>\n<a href=\"https://sateconomy.co.kr/news/view/1065576302729007\">원문 열기 ↗</a>\n- 12/2 브리핑: <a href=\"https://www.vegannews.co.kr/news/article.html?no=414761\">[종목 브리핑] 한진칼 이사회, 진에어의 에어서울·에어부산 합병 추진 승인 ↗</a>\n\n3. <b>한앤코, 라한호텔 분리매각 추진…목포·울산·포항 매물로</b>\n<a href=\"https://www.etoday.co.kr/news/view/2655690\">원문 열기 ↗</a>\n\n4. <b>시장침체ㆍ사업성 악화…네이버, '제페토' 매각 추진</b>\n<a href=\"https://www.etoday.co.kr/news/view/2655270\">원문 열기 ↗</a>\n\n5. <b>민주 경남도당 \"BNK금융, 경남·부산은행 합병 논의 중단해야\"</b>\n<a href=\"https://www.yna.co.kr/view/AKR20261202156000052?input=1195m\">원문 열기 ↗</a>\n\n6. <b>[TOP's Pick] 오르비텍, 항공사업부 330억원에 매각</b>\n<a href=\"https://www.topdaily.kr/articles/113255\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>KHI그룹, 조선 기자재사 '현대힘스' 인수 검토</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202612021324023240106438\">원문 열기 ↗</a>\n\n2. <b>SK플래닛, 원스토어 매각 이끈 CEO 투입…분리매각설 '솔솔'</b>\n<a href=\"https://dealsite.co.kr/articles/173925\">원문 열기 ↗</a>\n\n3. <b>영진약품, 소송·사채 상환에 378억원 지출…KT&amp;G 차입 이어 사업부 매각</b>\n<a href=\"https://sateconomy.co.kr/news/view/1065560166874079\">원문 열기 ↗</a>\n\n4. <b>베어허그법, 정작 ‘대주주 지분 매각’은 비켜가나</b>\n<a href=\"https://www.ekn.kr/web/view.php?key=20261202028027882\">원문 열기 ↗</a>\n\n<b>[시장 동향·업계 해설]</b>\n1. <b>노부은행, 한화생명과 보험사업 협력 강화.. 인수 1년 만에 시너지 확대</b>\n<a href=\"https://www.fnnews.com/news/202612011902442162\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>홈코 운영사 홈앤코, 20억원 규모 프리 시리즈A 투자 유치</b>\n<a href=\"https://byline.network/?p=9004111222630182\">원문 열기 ↗</a> · 유사 보도 4건 | <a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=889531\">추가 보도</a>\n\n2. <b>김해의생명산업진흥원 보육기업, 올해 투자유치 실적 107억 원</b>\n<a href=\"https://www.idomin.com/news/articleView.html?idxno=2021164\">원문 열기 ↗</a>\n\n3. <b>'지역 유니콘' 키우는 산업은행…V:Launch 48개사 3823억 투자 유치</b>\n<a href=\"https://www.jeonmae.co.kr/news/articleView.html?idxno=1318494\">원문 열기 ↗</a>\n\n4. <b>산업은행, 벤처플랫폼 투자유치 3823억…대구·경북까지 확대</b>\n<a href=\"https://www.joongangenews.com/news/articleView.html?idxno=568299\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://thetracker.co.kr/View.aspx?No=4340234\">추가 보도</a>\n\n5. <b>김해의생명진흥원 산하기업 107억 투자 유치</b>\n<a href=\"http://www.gnmaeil.com/news/articleView.html?idxno=600028\">원문 열기 ↗</a>\n\n6. <b>다다닥헬스케어 프리 A 투자유치 추진…보도별 금액 엇갈려</b>\n- 관련 회사: BNK벤처투자, 신용보증기금\n<a href=\"https://www.hankyung.com/article/202611274903O\">원문 열기 ↗</a>\n\n7. <b>씨메스로보틱스, 200억원 투자 유치…제조·물류 무인화 시장 공략</b>\n<a href=\"https://www.klnews.co.kr/news/articleView.html?idxno=323852\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>[종목뷰]SK, 자회사 배당 확대에 주주환원 강화 기대</b>\n<a href=\"http://www.finomy.com/news/articleView.html?idxno=268571\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>퀀텀레일 - 타법인주식및출자증권취득결정</b>\n- 관련 회사: 앤로보틱스\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202900595\">원문 열기 ↗</a>\n\n2. <b>BGF에코머티리얼즈 - 합병등종료보고서(합병)</b>\n- 거래 종결 | 관련 회사: 비지에프에코솔루션\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202000236\">원문 열기 ↗</a>\n\n3. <b>코스메카코리아 - 합병등종료보고서(합병)</b>\n- 거래 종결\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202000187\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "collection_cutoff_at": "2026-12-02T23:12:21.498785+00:00",
+  "destination": "@mna_news_daily"
+}
