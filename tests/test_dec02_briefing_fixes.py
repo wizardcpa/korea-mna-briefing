@@ -190,6 +190,8 @@ class December2BriefingFixesTest(unittest.TestCase):
         self.assertEqual(supervision_topic("유진투자증권, 다올투자증권 지분 50% 인수"), "")
         plan = self.row("삼성카드, 12년 만에 해외 진출 재추진…'법인 설립→지분 투자'로 선회")
         self.assertFalse(is_relevant(plan.item, plan))
+        buyback = self.row("포스코홀딩스, 자사주 2500억원 매입·소각 결정", "포스코홀딩스가 자사주를 매입해 전량 소각한다.")
+        self.assertFalse(is_relevant(buyback.item, buyback))
 
     def test_round_size_and_amount_raised_so_far_are_not_a_conflict(self):
         rows = [self.row("에이엠시지, 200억원 규모 프리IPO 투자 유치 순항… 155억원 확보",

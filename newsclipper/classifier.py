@@ -1142,6 +1142,14 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         # "[M&A 캘린더] [11월 30일~12월 4일] 이음PE, … 디앤티 인수 마무리" lists
         # the week's scheduled steps; it is not a report that they happened.
         return False
+    buyback = re.search(r"(?:자사주|자기\s*주식)\s*(?:[\d,.]+\s*(?:조|억)\s*원?\s*(?:규모)?\s*)?(?:을|를)?\s*"
+                        r"(?:매입|소각|취득|매수)(?:[·ㆍ,\s]*(?:매입|소각|취득))*", title)
+    if item.origin != "dart" and buyback and not re.search(
+            r"공개\s*매수|경영권|최대\s*주주|지분\s*(?:확대|인수|취득|매입)|인수|합병|매각(?!\s*대금)",
+            title[:buyback.start()] + " " + title[buyback.end():]):
+        # 12/02 "포스코홀딩스, 자사주 2500억원 매입·소각 결정": a buyback is
+        # capital return, not M&A.
+        return False
     if item.origin != "dart" and _is_entry_strategy_shift_headline(title):
         # 12/02 "삼성카드, 12년 만에 해외 진출 재추진…'법인 설립→지분 투자'로
         # 선회": a plan to invest somewhere, with no counterparty, is not a deal.
