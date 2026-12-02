@@ -6509,7 +6509,11 @@ def _known_aliases(
         aliases.add("h&q")
     if "ssg닷컴" in normalized or "ssgcom" in normalized or "쓱닷컴" in normalized:
         aliases.add("ssg닷컴")
-    if _is_naver_dunamu_issue(normalized):
+    if _is_naver_dunamu_issue(normalized) and not (
+        item is not None and supervision_topic(item.item.title, item.item.raw_snippet)
+    ):
+        # A sector-wide ownership-cap story that cites the merger stays its
+        # own policy card (12/02 "가상자산거래소 지분 20% 제한 추진").
         aliases.add("네이버두나무")
     if (
         any(
