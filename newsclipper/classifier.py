@@ -1151,7 +1151,9 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         # capital return, not M&A.
         return False
     epithet = re.match(r"^\s*(?:\[[^\]]*\]\s*)*[‘'\"“][^’'\"”]*(?:인수|매각|합병)[^’'\"”]*[’'\"”]\s*[^\s,，]{2,30}\s*[,，]\s*(?P<rest>.+)$", title)
-    if item.origin != "dart" and epithet and not re.search(r"인수|매각|합병|지분|경영권|투자\s*유치|우선협상|매물", epithet["rest"]):
+    if (item.origin != "dart" and epithet
+            and re.search(r"펀드|결성|비결|인터뷰|성공\s*스토리|운용\s*자산|AUM", epithet["rest"], re.I)
+            and not re.search(r"인수|매각|합병|지분|경영권|투자\s*유치|우선협상|매물|컨소|합류|참여|입찰|협상", epithet["rest"])):
         # 11/24 "[PE 라이징스타] ‘리멤버 흥행·화해 인수’ 아크앤파트너스, 5000억
         # 펀드 ‘탄력’": the quoted deal describes the firm; the story is its fund.
         return False
