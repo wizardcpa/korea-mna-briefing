@@ -2646,6 +2646,10 @@ def _telegram_title_facts(item: ClassifiedItem, title: str) -> set[str]:
     # A visible investment budget is not visible acquisition consideration.
     # Use a source-bound role correction only to remove that mislabel; never
     # import a hidden amount from the article into displayed/sent facts.
+    if item.deal_status != "rumor":
+        # 12/02 "홈플러스 인수 제안 1조원대…": a price printed in the shown
+        # headline is read even when it is an offer rather than a signed price.
+        visible_amounts.update(_price_facts(title).intersection(facts))
     rejected_price_roles = _price_facts(title) - _price_facts(title, role_evidence=item.item.raw_snippet)
     visible_amounts.difference_update(rejected_price_roles)
     if effective_event_type(item) == EVENT_STARTUP_FUNDING and item.deal_status != "rumor":

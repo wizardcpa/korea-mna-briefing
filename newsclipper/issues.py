@@ -3089,6 +3089,13 @@ _SALE_NEWS_REACTION_RE = re.compile(
 
 
 def _headline_ownership_event_id(item: ClassifiedItem) -> str | None:
+    if item.item.origin != "dart" and (embrace := re.match(
+            r"^\s*(?:\[[^\]]*\]\s*)*(?P<target>[가-힣A-Za-z0-9&.+㈜-]{2,40})\s+품는\s+[가-힣A-Za-z0-9&.+㈜-]{2,40}\s*[,，]",
+            item.item.title)):
+        # 12/02 "다올 품는 유진증권, 3002억원에 인수 추진": the embraced company
+        # is the one sold, not the buyer nearest the verb.
+        if subject := _canonical_company_name(embrace["target"]):
+            return "event:ownership-transfer:" + subject
     if item.item.origin != "dart" and (reaction := _SALE_NEWS_REACTION_RE.search(item.item.title)):
         # 12/01 "경영권 매각설에 26% 뛴 다올투자증권": the price reaction is
         # coverage of the 다올투자증권 sale already delivered on 11/25.

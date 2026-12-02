@@ -67,6 +67,7 @@ class December2BriefingFixesTest(unittest.TestCase):
         embrace = self.row("다올 품는 유진증권, 3002억원에 인수 추진", "", index=2)
         self.assertNotIn("event:ownership-transfer:우리금융", self.ids([tail]))
         self.assertEqual(set(embrace.item.metadata["companies"]), {"유진증권", "다올"})
+        self.assertEqual(self.ids([embrace]), ["event:ownership-transfer:다올투자증권"])
         self.assertEqual(self.ids([short]), ["event:deal:다올투자증권|유진투자증권|acquisition"])
         # Half the shares with a planned merger is a takeover.
         self.assertEqual(infer_control_effect("유진투자증권, 다올투자증권 지분 50% 인수…2년 내 합병 추진"), "control_transfer")
@@ -195,6 +196,12 @@ class December2BriefingFixesTest(unittest.TestCase):
                          "에이엠시지가 프리IPO 라운드에 투자 수요가 몰리면서, 당초 150억원이던 목표를 200억원으로 늘렸다.")]
         review = funding_amount_review(run_daily_preflight(rows).clusters[0])
         self.assertFalse(review.get("suppress_amount"))
+
+    def test_an_offer_price_printed_in_the_headline_is_visible(self):
+        from newsclipper.renderers import _telegram_delivered_facts
+        row = self.row("홈플러스 인수 제안 1조원대…폐점 점포도 매각 대상 편입 검토")
+        cluster, = run_daily_preflight([row]).clusters
+        self.assertIn("price:1조원", _telegram_delivered_facts(cluster, {"price:1조원"}))
 
     def test_a_former_name_is_not_another_related_company(self):
         rows = [self.row("롯데관광개발, 나인앤컴퍼니 인수 PEF에 400억 출자…제주 VIP 유치 총력",
