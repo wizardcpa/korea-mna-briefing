@@ -7746,7 +7746,8 @@ def _funding_amount_is_target(before: str, after: str) -> bool:
     # not the amount already raised.
     clause = re.split(r"(?:코스닥|코스피|유가증권시장|증시|기업공개|ipo)?\s*상장\s*" + planned, clause,
                       maxsplit=1, flags=re.IGNORECASE)[0]
-    if re.search(r"(?:유치|조달)(?:했다|했으며|했고|해\s|에\s*성공)|(?:유치|조달)\s*(?:완료|성공|마무리|후|뒤)", clause):
+    # 12/03 "37억원 규모의 Pre-A 투자 유치를 완료하고 사업 확대에 나선다".
+    if re.search(r"(?:유치|조달)(?:했다|했으며|했고|해\s|에\s*성공)|(?:유치|조달)(?:를|을)?\s*(?:완료|성공|마무리|후|뒤)", clause):
         return False
     if re.search(funding + r".{0,18}" + planned + r"(?:액|금액|규모|는|은|을|를|로|최대|최소|\s|[:：])*$", before, re.IGNORECASE):
         return True

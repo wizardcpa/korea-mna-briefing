@@ -76,6 +76,12 @@ class December3BriefingFixesTest(unittest.TestCase):
         payout = self.row("[종목뷰]SK, 자회사 배당 확대에 주주환원 강화 기대")
         self.assertFalse(is_relevant(payout.item, payout))
 
+    def test_a_completed_raise_is_not_a_target(self):
+        from newsclipper.issues import funding_amount_review
+        rows = [self.row("다다닥헬스케어, 37억원 규모 프리A 투자 유치…소아 의료기술 개발 확대",
+                         "헬스케어 스타트업 다다닥헬스케어가 37억원 규모의 Pre-A 투자 유치를 완료하고 사업 확대에 나선다고 2일 밝혔다.")]
+        self.assertFalse(funding_amount_review(run_daily_preflight(rows).clusters[0]).get("suppress_amount"))
+
     def test_korean_group_names_locate_a_target(self):
         for name, korean in [("현대힘스", True), ("SK플래닛", True), ("KG모빌리티", True), ("KMCT", False), ("Skyline", False)]:
             with self.subTest(name=name):
