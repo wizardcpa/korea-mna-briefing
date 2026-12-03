@@ -944,11 +944,12 @@ def _headline_bound_withdrawal_parties(cluster: IssueCluster) -> list[str]:
 
 
 def _strip_dart_name_note(value: str) -> str:
-    """12/03 "메타바이오메드(이하 \"대상회사\")", "전진건설로봇 주식회사 (대한민국)"."""
-    for _ in range(2):
-        value = re.sub(r"\s*\(\s*(?:대한민국|한국|Republic\s+of\s+Korea|Korea|예정|가칭|설립\s*예정|신설\s*예정|이하[^)]*)\s*\)\s*$",
-                       "", value, flags=re.IGNORECASE)
-    return value
+    """12/03 "메타바이오메드(이하 \"대상회사\")": a defined term is no name.
+
+    A nationality-qualified name ("시나몬(대한민국)") still needs the filing's
+    own target field to confirm it, so only the defined-term note is removed.
+    """
+    return re.sub(r"\s*\(\s*이하[^)]*\)\s*$", "", value)
 
 
 def _validated_parties(cluster: IssueCluster) -> tuple[list[str], list[str]]:

@@ -1150,8 +1150,9 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         # 12/02 "포스코홀딩스, 자사주 2500억원 매입·소각 결정": a buyback is
         # capital return, not M&A.
         return False
-    if (item.origin != "dart" and re.search(r"배당|주주\s*환원", title)
-            and not re.search(r"지분|승계|상속|증여|지배\s*구조|경영권|계열\s*분리|인수|매각|합병|공개\s*매수|상법|자본시장법|법\s*개정|개정|시행", title)):
+    if (item.origin != "dart" and re.search(r"(?:배당|주주\s*환원)\s*(?:을|를)?\s*(?:확대|강화|기대|정책|결정|늘|실시|상향|수익률)", title)
+            and not re.search(r"지분|승계|상속|증여|지배\s*구조|경영권|계열\s*분리|인수|매각|합병|공개\s*매수|입찰|우선\s*협상|"
+                              r"상법|자본시장법|법\s*개정|개정|시행|구조조정|주장|반박|해명", title)):
         # 12/03 "[종목뷰]SK, 자회사 배당 확대에 주주환원 강화 기대": payout
         # policy is neither M&A nor an ownership change.
         return False
@@ -1752,9 +1753,10 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     # A failed or forfeited headline must win over words such as
     # "인수계약" that would otherwise make it look like a newly signed deal.
     # Keep explicit restart headlines in the ongoing path below.
-    if _is_transaction_opposition_or_withdrawal_demand(title):
+    if _is_transaction_opposition_or_withdrawal_demand(title) and not re.search(
+            r"완료|종결|체결|마무리|확정|성사|무산|철회했|중단했|백지화했", title):
         # 12/03 "민주 경남도당 'BNK금융, 경남·부산은행 합병 논의 중단해야'": a
-        # demand to stop is not a stopped deal.
+        # demand to stop is not a stopped deal; a completed deal stays completed.
         return "진행 중 딜/매각설", ["거래 반대 요구"]
     if (
         _has_failed_deal_signal(title)
