@@ -1,0 +1,184 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-12-04:47224787811",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-12-04",
+  "generated_at": "2026-12-03T23:15:50.555554+00:00",
+  "sent_at": "2026-12-03T23:17:15+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "47224787811",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "798fec2cf9bdbd3a9911128285501678c7bdaa03",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/47224787811"
+  },
+  "artifact": {
+    "name": "ma-briefing-47224787811",
+    "telegram_path": "2026-12-04/telegram.txt",
+    "briefing_json_path": "2026-12-04/briefing.json"
+  },
+  "source_message": {
+    "sha256": "3d495f7f6d5fb122d14225b43b2be280dd377fd9a165ad37393d69ab18786e7d",
+    "utf8_bytes": 6793,
+    "visible_utf16_length": 1780
+  },
+  "briefing": {
+    "card_count": 27,
+    "card_count_basis": "rendered_headlines",
+    "event_count": 27,
+    "event_ids": [
+      "event:ownership-transfer:sk에코플랜트",
+      "event:ownership-transfer:11번",
+      "event:ownership-transfer:리츠에",
+      "event:ownership-transfer:미래에셋자산운용",
+      "event:ownership-transfer:홈플러스",
+      "event:ownership-transfer:타이드스퀘어",
+      "event:ownership-transfer:모회사",
+      "event:article:3fbd767b054dba421aaf8a93",
+      "event:alias:네이버두나무|regulatory",
+      "event:ownership-transfer:상상인증권",
+      "event:article:aee7b5abce6a7c4a1d5b2ec8",
+      "event:article:afb830dc37367be1109b7b47",
+      "event:deal:바이오인프라|유앤인프라|merger",
+      "event:article:85720f0f987815663f0d2d6d",
+      "event:ownership-transfer:라닉스",
+      "event:ownership-transfer:글로리어스힐",
+      "event:deal:keyangautomotiveusa|계양전기|acquisition",
+      "event:deal:육일씨엔에쓰|커피스미스에프씨주식회사외2사|acquisition",
+      "event:article:1629bd4b6e503715b76e2ef7",
+      "event:funding:제이인츠바이오:amount:krw:280억",
+      "event:funding:다다닥헬스케어:round:pre-a",
+      "event:funding:채널코퍼레이션:amount:krw:300억",
+      "event:funding:클러스터:amount:krw:242억",
+      "event:funding:플랜엑스:round:pre-a",
+      "event:capital-market:원프레딕트:ipo",
+      "event:governance-analysis:서경배:2026-12-03",
+      "event:policy:supervision:ownership-cap:거래소:2026-W49"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:sk에코플랜트": [
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:11번": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:리츠에": [
+        "price:815억원"
+      ],
+      "event:ownership-transfer:미래에셋자산운용": [
+        "party:kb국민은행",
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:홈플러스": [
+        "price:2조원",
+        "status:observed"
+      ],
+      "event:ownership-transfer:타이드스퀘어": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:모회사": [
+        "status:observed"
+      ],
+      "event:article:3fbd767b054dba421aaf8a93": [
+        "status:observed",
+        "status:preferred-bidder"
+      ],
+      "event:alias:네이버두나무|regulatory": [
+        "stage:confirmed",
+        "status:completed",
+        "status:observed"
+      ],
+      "event:ownership-transfer:상상인증권": [
+        "party:sh수협은행",
+        "status:observed"
+      ],
+      "event:article:aee7b5abce6a7c4a1d5b2ec8": [
+        "filing:deal-cancellation",
+        "filing:merger-decision",
+        "party:에프엠더블유",
+        "status:failed"
+      ],
+      "event:article:afb830dc37367be1109b7b47": [
+        "status:observed"
+      ],
+      "event:deal:바이오인프라|유앤인프라|merger": [
+        "stage:confirmed",
+        "status:completed",
+        "status:observed"
+      ],
+      "event:article:85720f0f987815663f0d2d6d": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:라닉스": [
+        "control:control_transfer"
+      ],
+      "event:ownership-transfer:글로리어스힐": [
+        "price:7431억원"
+      ],
+      "event:deal:keyangautomotiveusa|계양전기|acquisition": [
+        "filing:share-acquisition",
+        "party:계양전기"
+      ],
+      "event:deal:육일씨엔에쓰|커피스미스에프씨주식회사외2사|acquisition": [
+        "control:control_transfer",
+        "filing:share-transfer-contract",
+        "party:육일씨엔에쓰",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:article:1629bd4b6e503715b76e2ef7": [
+        "status:observed"
+      ],
+      "event:funding:제이인츠바이오:amount:krw:280억": [
+        "amount:krw:280억",
+        "party:누적"
+      ],
+      "event:funding:다다닥헬스케어:round:pre-a": [
+        "amount:krw:37억",
+        "round:pre-a"
+      ],
+      "event:funding:채널코퍼레이션:amount:krw:300억": [
+        "amount:krw:300억"
+      ],
+      "event:funding:클러스터:amount:krw:242억": [
+        "amount:krw:242억"
+      ],
+      "event:funding:플랜엑스:round:pre-a": [
+        "round:pre-a"
+      ],
+      "event:capital-market:원프레딕트:ipo": [
+        "status:ipo-applied"
+      ],
+      "event:governance-analysis:서경배:2026-12-03": [
+        "status:observed"
+      ],
+      "event:policy:supervision:ownership-cap:거래소:2026-W49": [
+        "policy-status:reported"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 221,
+        "telegram_sent_at": "2026-12-03T23:17:15+00:00",
+        "sha256": "3d495f7f6d5fb122d14225b43b2be280dd377fd9a165ad37393d69ab18786e7d",
+        "utf8_bytes": 6793,
+        "visible_utf16_length": 1780,
+        "text": "M&amp;A 브리핑 · 2026.12.04 08:12 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>공개매수 이어 주식교환 \"속도\"...SK, SK에코플랜트 완전자회사 편입 \"막바지\"</b>\n<a href=\"https://www.youthdaily.co.kr/news/article.html?no=230709\">원문 열기 ↗</a>\n\n2. <b>SK, 11번가 완전자회사 편입 1년 만에 재매각 추진</b>\n<a href=\"https://www.hankyung.com/article/202612037364r\">원문 열기 ↗</a>\n\n3. <b>한화손보 서소문 사옥 계열 리츠에 815억원 매각 추진</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=415948\">원문 열기 ↗</a>\n\n4. <b>미래에셋자산운용, ‘OCIO’ 3회 연속 우선협상대상자에 선정…운용 역량 입증</b>\n- 관련 회사: KB국민은행\n<a href=\"https://www.100ssd.co.kr/news/articleView.html?idxno=215047\">원문 열기 ↗</a> · 유사 보도 8건 | <a href=\"http://www.techholic.co.kr/news/articleView.html?idxno=223929\">추가 보도</a>\n\n5. <b>3개월 사이 2천명 넘게 떠난 홈플러스, 이달 중 매각 실사...본계약 성사 여부는 여전히 '안갯속'</b> · 2조 원\n<a href=\"https://www.livebiz.today/news/articleView.html?idxno=207228\">원문 열기 ↗</a> · 유사 보도 5건 | <a href=\"https://www.jnilbo.com/news/articleView.html?idxno=90000089672\">추가 보도</a>\n- 중요 후속: <a href=\"https://www.youthdaily.co.kr/news/article.html?no=230644\">개발 수익 회수 \"난망\"...'홈플러스 인수전' 가세한 더와이즈그룹</a> | 거래액 2조 원\n\n6. <b>현대인베스트먼트운용, 성수동 펀드 721억에 모회사 매각</b>\n<a href=\"http://www.newstomato.com/ReadNews.aspx?no=1322872&amp;inflow=N\">원문 열기 ↗</a>\n\n7. <b>BNK금융, 부산·경남은행 통합 검토…경남은행 인수 때 잃었던 도금고 지킬까</b>\n- 우선협상대상자 선정\n<a href=\"https://www.newsworker.co.kr/news/articleView.html?idxno=517721\">원문 열기 ↗</a>\n\n8. <b>두나무-네이버파이낸셜, 합병 무산될까…김형년 부회장 사임</b>\n- 거래 종결\n<a href=\"https://byline.network/?p=9004111222630486\">원문 열기 ↗</a> · 유사 보도 10건 | <a href=\"http://sateconomy.co.kr/news/view/1065621068963269\">추가 보도</a>\n\n9. <b>상상인증권, 매각설 3개월 만에 또 '미확정'…재공시 내년 3월 2일</b> · 2,000억 원\n- 관련 회사: Sh수협은행\n<a href=\"https://www.joongangenews.com/news/articleView.html?idxno=568531\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.newsway.co.kr/news/view?ud=2026120310122488210\">추가 보도</a>\n\n10. <b>유진스팩10호, 주권매매거래정지 해제…합병결정 철회</b>\n- 관련 회사: 에프엠더블유\n<a href=\"https://www.topstarnews.net/news/articleView.html?idxno=16292614\">원문 열기 ↗</a>\n- 관련 공시 2건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000448\">공시: 합병 결정</a> · <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203900679\">공시: 기업인수목적회사관련합병취소ㆍ부인사실발생</a>\n\n11. <b>OK금융의 예별손보 인수, 내달 공정위 제재가 최대 분수령</b>\n<a href=\"https://www.mt.co.kr/finance/2026/12/04/2026120215381236706\">원문 열기 ↗</a>\n\n12. <b>바이오인프라, 유앤인프라 흡수합병…\"사업확장\"</b>\n- 거래 종결\n<a href=\"https://www.newsis.com/view/NISX20261203_0003894402\">원문 열기 ↗</a> · 유사 보도 2건 | <a href=\"https://www.biotimes.co.kr/news/articleView.html?idxno=36673\">추가 보도</a>\n\n13. <b>한한령 완화 기대감…7431억 규모 제주 '글로리어스힐' 매각 추진</b>\n<a href=\"https://www.thepublic.kr/news/articleView.html?idxno=329753\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>고려아연·영풍, 타이드스퀘어 매각 놓고 공방…투자 적정성 시각차</b>\n<a href=\"https://www.econovill.com/news/articleView.html?idxno=759512\">원문 열기 ↗</a>\n\n2. <b>에이피알 31만5500원으로 하락…브랜드501 인수 절차 진행</b>\n<a href=\"https://www.job-post.co.kr/news/articleView.html?idxno=242821\">원문 열기 ↗</a>\n\n3. <b>라닉스, 경영권 매각 추진… ‘장부가 350억’ 논현동 사옥도 판다</b>\n<a href=\"https://biz.chosun.com/stock/market_trend/2026/12/03/C6CZ6ANHK5HODKIFLOVI7QGTVQ/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>제이인츠바이오, 올해 280억원 투자 유치…기업가치 2000억원 육박</b>\n- 관련 회사: 누적\n<a href=\"https://www.hankyung.com/article/202612037253i\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.mt.co.kr/industry/2026/12/03/2026120217391760774\">추가 보도</a>\n\n2. <b>다다닥헬스케어, 37억 원 규모 프리A 투자 유치…소아 비대면진료 서비스 개발 추진</b>\n<a href=\"https://www.seoul.co.kr/news/economy/2026/11/30/20261130500325?wlog_tag3=naver\">원문 열기 ↗</a>\n\n3. <b>채널코퍼레이션, 300억원 투자 유치</b>\n<a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=889988\">원문 열기 ↗</a>\n\n4. <b>[위클리오늘] 경기 AI 클러스터, 242억 원 이상 투자 유치</b>\n<a href=\"http://www.weeklytoday.com/news/articleView.html?idxno=804443\">원문 열기 ↗</a>\n\n5. <b>플랜엑스, 실리콘밸리 VC 등서 프리A 투자 유치…반도체 유리기판 3D 계측 겨냥</b>\n<a href=\"https://platum.kr/archives/300070\">원문 열기 ↗</a>\n\n6. <b>원프레딕트, 코스닥 상장 예비심사 청구</b>\n<a href=\"https://www.etoday.co.kr/news/view/2656573\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.junggi.co.kr/news/articleView.html?idxno=38760\">추가 보도</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>서경배, 차녀 부부에 302억 주식 증여…아모레 3세 승계구도 재편되나</b>\n<a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=629245\">원문 열기 ↗</a>\n\n<b>[법·제도]</b>\n1. <b>[A 현장] \"대주주 지분 20% 제한 반대\" 목소리 높았던 디지털자산법 공청회</b>\n<a href=\"https://www.asiaa.co.kr/news/articleView.html?idxno=274324\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>계양전기 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203800575\">원문 열기 ↗</a>\n\n2. <b>육일씨엔에쓰 - [기재정정]최대주주변경을수반하는주식양수도계약체결</b>\n- 정정: 변경예정 최대주주 -변경 예정일자 2026.12.03→2026.12.10\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203900822\">원문 열기 ↗</a>\n\n3. <b>진에어 - 증권신고서(합병)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000467\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "collection_cutoff_at": "2026-12-03T23:12:21.356586+00:00",
+  "destination": "@mna_news_daily"
+}
