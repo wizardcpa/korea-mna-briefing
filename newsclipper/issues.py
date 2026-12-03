@@ -7475,21 +7475,20 @@ def _explicit_funding_recipient(item: ClassifiedItem) -> str:
 
 
 _FUNDING_ROUND_RE = re.compile(
-    r"(?<![A-Za-z])(?:(?P<pre>프리|pre)[\s-]*(?:(?:시리즈|series)\s*)?|"
-    r"(?:시리즈|series)\s*)(?P<series>[a-f])(?![a-z])|"
+    r"(?<![A-Za-z])(?:(?P<pre>프리|pre)[\s-]*(?:(?:시리즈|series)[\s-]*)?|"
+    r"(?:시리즈|series)[\s-]*)(?P<series>[a-f])(?![a-z])|"
     r"(?P<bridge>(?<![가-힣A-Za-z0-9])(?:브릿지|브리지|bridge)(?=\s*"
     r"(?:\d[\d,.억만천백조 ]*(?:원|달러|유로)?\s*)?"
     r"(?:투자|라운드|펀딩|유치|조달|funding|round|financing)))|"
     r"(?P<seed>(?<![가-힣A-Za-z0-9])시드(?=투자|라운드|펀딩|유치|조달|[^가-힣A-Za-z0-9]|$)|"
     r"프리\s*-?\s*시드|(?<![A-Za-z0-9])(?:pre[\s-]*)?seed(?![A-Za-z0-9]))|"
-    r"(?P<preipo>프리\s*ipo|pre[\s-]*ipo)",
+    r"(?P<preipo>(?:프리|pre)[\s-]*ipo(?![a-z]))",
     flags=re.IGNORECASE,
 )
 FUNDING_NEWS_WINDOW = timedelta(days=3)
 
 
 def funding_headline_rounds(item: ClassifiedItem) -> set[str]:
-    rounds: set[str] = set()
     text = item.item.title
     if not _FUNDING_ROUND_RE.search(text):
         subject = issue_key(item).removeprefix("funding:") if item.event_type != "minority_equity" else _explicit_funding_recipient(item)
@@ -7501,6 +7500,12 @@ def funding_headline_rounds(item: ClassifiedItem) -> set[str]:
                     and not re.search(r"지난해|작년|과거|당시|이전|직전|앞서|예정|추진", sentence)
                 ):
                     text += " " + sentence
+    return funding_rounds_in_text(text)
+
+
+def funding_rounds_in_text(text: str) -> set[str]:
+    """Use the same round names for grouping, visible evidence and delivery history."""
+    rounds: set[str] = set()
     for match in _FUNDING_ROUND_RE.finditer(text):
         if match.group("series"):
             rounds.add(("pre-" if match.group("pre") else "series-") + match.group("series").lower())

@@ -1,7 +1,11 @@
 """December 3 briefing fixes. Headlines and DART party names are from the
 12/03 collection (run 46992093639)."""
+import json
+import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from unittest.mock import patch
 
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries
@@ -11,8 +15,10 @@ from newsclipper.event_history import _matching_previous_entries, history_event_
 from newsclipper.event_semantics import is_funding_program_cumulative_result
 from newsclipper.issues import canonical_company_name
 from newsclipper.models import NewsItem
+from newsclipper.pipeline import run_pipeline
 from newsclipper.preflight import run_daily_preflight
 from newsclipper.property_assets import is_property_asset_headline
+from newsclipper.renderers import _telegram_title_facts
 from newsclipper.target_market import prepare_target_markets
 
 KST = timezone(timedelta(hours=9))
@@ -100,6 +106,38 @@ class December3BriefingFixesTest(unittest.TestCase):
         followup = self.row("노부은행, 한화생명과 보험사업 협력 강화…인수 1년 만에 잔여 지분 인수 계약")
         self.assertTrue(is_relevant(followup.item, followup))
 
+    def test_audit_distinguishes_policy_rejections_from_unchanged_history(self):
+        rows = [
+            self.row("한앤코, 라한호텔 분리매각 추진…목포·울산·포항 매물로"),
+            self.row("코스메카코리아 - 합병등종료보고서(합병)", index=1, origin="dart",
+                     metadata={"corp_code": "00763473", "transaction_parties": ["코스메카코리아"]}),
+            self.row("SK플래닛, 원스토어 매각 이끈 CEO 투입…분리매각설 '솔솔'", index=2),
+            self.row("노부은행, 한화생명과 보험사업 협력 강화…인수 1년 만에 시너지 확대", index=3),
+            self.row("인스피언, 라온시큐리티 인수 계약 체결", index=4),
+        ]
+        for row in rows:
+            row.item.published_at = datetime.now(KST)
+        # Simulate evidence resolving the last deal as foreign only at the
+        # final country check, after it already passed delivery history.
+        with tempfile.TemporaryDirectory() as folder, patch(
+            "newsclipper.pipeline.sample_items", return_value=[row.item for row in rows]
+        ), patch("newsclipper.renderers._overseas_selection_scope", return_value=True):
+            _, outputs = run_pipeline("sample", folder, event_ledger_path=Path(folder) / "ledger.json")
+            audit = json.loads(outputs["collection_audit"].read_text(encoding="utf-8"))
+        events = {row["title"]: row for row in audit["events"]}
+        for index, reason in enumerate(["property_asset", "dart_completion_missing_counterparty"]):
+            event = events[rows[index].item.title]
+            self.assertEqual(event["outcome"], "telegram_policy_excluded")
+            self.assertEqual(event["exclusion_reason"], reason)
+            self.assertEqual(event["history_status"], "not_evaluated")
+        overseas = events[rows[4].item.title]
+        self.assertEqual(overseas["history_status"], "candidate")
+        self.assertEqual(overseas["outcome"], "publication_eligibility")
+        self.assertEqual(overseas["exclusion_reason"], "foreign_deal_materiality_unmet")
+        items = {row["title"]: row for row in audit["items"]}
+        self.assertEqual(items[rows[2].item.title]["exclusion_reason"], "executive_background_without_current_sale")
+        self.assertEqual(items[rows[3].item.title]["exclusion_reason"], "post_acquisition_promotion")
+
     def test_takeover_notice_rule_and_payouts_are_not_deals(self):
         for title in ["베어허그법, 정작 ‘대주주 지분 매각’은 비켜가나", "\"지배주주 기업일수록 필요\" vs \"공시악용 우려\"…한국형 베어허그 실효성 공방",
                       "경영권 노리는 '곰의 포옹'…이사회의 역할은 어디까지"]:
@@ -113,6 +151,14 @@ class December3BriefingFixesTest(unittest.TestCase):
         rows = [self.row("다다닥헬스케어, 37억원 규모 프리A 투자 유치…소아 의료기술 개발 확대",
                          "헬스케어 스타트업 다다닥헬스케어가 37억원 규모의 Pre-A 투자 유치를 완료하고 사업 확대에 나선다고 2일 밝혔다.")]
         self.assertFalse(funding_amount_review(run_daily_preflight(rows).clusters[0]).get("suppress_amount"))
+
+    def test_visible_pre_series_round_is_not_recorded_as_the_next_round(self):
+        for label, expected in [("프리 시리즈A", "pre-a"), ("Pre-Series B", "pre-b"),
+                                ("시리즈-A", "series-a"), ("프리-IPO", "pre-ipo")]:
+            title = f"홈앤코, 20억원 규모 {label} 투자 유치"
+            row = self.row(title)
+            facts = _telegram_title_facts(row, title)
+            self.assertEqual({x for x in facts if x.startswith("round:")}, {"round:" + expected}, label)
 
     def test_group_brand_is_not_the_location_of_a_subsidiary(self):
         for name, country in [

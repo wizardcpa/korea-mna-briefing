@@ -34,6 +34,7 @@ def compare(before, after):
         if not hits:
             retained = sorted({i for url in urls for i in candidates[url]})
             missing.append({"old_title": row["title"], "source": next((link["url"] for link in row["source_links"] if link.get("url")), ""),
+                            "source_urls": sorted(urls),
                             "candidate_matches": [{"title": events[i]["title"], "status": events[i]["status"]}
                                                   for i in retained]})
     return {"before": len(old), "after": len(cards), "old_cards_with_source_in_public": len(old)-len(missing),

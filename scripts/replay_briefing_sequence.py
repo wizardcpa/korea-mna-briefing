@@ -9,13 +9,14 @@ import argparse
 from collections import defaultdict
 from datetime import datetime
 import json
+import os
 from pathlib import Path
 import shutil
 import sys
 from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts.audit_transaction_replay import compare
+from scripts.audit_transaction_replay import compare, sources
 from scripts.replay_saved_collection import REPO, code_snapshot, digest, replay, state_snapshot, write_json
 
 from newsclipper.pipeline import KST
@@ -53,19 +54,35 @@ def carry_visible_titles(destination, day, report, receipts):
 
 def compare_day(original, destination):
     preview = destination / "preview"
-    result = compare(json.loads(read(original)), json.loads(read(preview / "briefing.json")))
+    before = json.loads(read(original))
+    after = json.loads(read(preview / "briefing.json"))
+    result = compare(before, after)
     audit = json.loads(read(preview / "collection_audit.json"))
     reasons = {row["event_id"]: row["reason_codes"] for row in audit.get("quality_review", [])}
     excluded = defaultdict(list)
+    by_event = {}
+    by_url = defaultdict(set)
     for event in audit["events"]:
         if event["outcome"] == "selected_for_delivery":
             continue
-        for reason in reasons.get(event["event_id"]) or [event["outcome"]]:
+        codes = reasons.get(event["event_id"]) or [event.get("exclusion_reason") or event["outcome"]]
+        by_event[event["event_id"]] = codes
+        for reason in codes:
             excluded[reason].append(event["title"])
+    for event in after["events"]:
+        for url in sources(event):
+            by_url[url].update(by_event.get(event["event_id"], []))
     for item in audit["items"]:
         if item["outcome"] == "classifier_irrelevant":
             stage = item["classification"].get("stage") or "미상"
-            excluded[f"classifier_irrelevant/{stage}"].append(item["title"])
+            reason = item.get("exclusion_reason") or f"classifier_irrelevant/{stage}"
+            excluded[reason].append(item["title"])
+            if item.get("url"):
+                by_url[item["url"]].add(reason)
+    for row in result["old_cards_without_public_source_match"]:
+        row["matched_exclusion_reasons"] = sorted({
+            reason for url in row.pop("source_urls") for reason in by_url[url]
+        })
     result["excluded_by_reason"] = {key: list(dict.fromkeys(titles)) for key, titles in excluded.items()}
     write_json(destination / "changes.json", result)
     return result
@@ -120,6 +137,10 @@ def run_sequence(manifest_path: Path, ledger: Path, output: Path, receipts: Path
             carry_visible_titles(destination, day, report, history)
             write_json(output / "progress.json", results)
             print(f"Compared {day}: {changes['before']} originally, {changes['after']} in replay", flush=True)
+            if os.environ.get("GITHUB_ACTIONS") == "true":
+                failed = [key for key, passed in report["checks"].items() if not passed]
+                level = "error" if failed else "notice"
+                print(f"::{level} title={day}::Cards {changes['before']} -> {changes['after']}. Failed checks {failed}", flush=True)
     result = {"mode": "sequential_saved_days_simulated_history", "days": results,
               "operational_state_unchanged": state_snapshot() == before_state,
               "source_unchanged": code_snapshot() == before_source}

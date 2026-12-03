@@ -266,8 +266,9 @@ def run_pipeline(
         else item
         for item in classified
     ]
+    item_exclusions: dict[int, str] = {}
     relevant_candidates = [
-        item for item in classified if is_relevant(item.item, item)
+        item for item in classified if is_relevant(item.item, item, exclusion_reasons=item_exclusions)
     ]
     relevant_candidates.sort(key=lambda value: (value.score, value.item.published_at or datetime.min.replace(tzinfo=timezone.utc)), reverse=True)
     record_phase("geography")
@@ -315,9 +316,11 @@ def run_pipeline(
             delivery_clusters, load_event_ledger(event_ledger_path)["events"],
             collection_cutoff_at, history_event_id,
         )
+    policy_exclusions: dict[int, str] = {}
     telegram_delivery_clusters = filter_telegram_delivery_clusters(
         delivery_clusters,
         retain_unresolved_for_review=True,
+        exclusion_reasons=policy_exclusions,
     )
     preflight_diagnostics["telegram_eligible_card_count"] = len(
         telegram_delivery_clusters
@@ -571,6 +574,8 @@ def run_pipeline(
         preflight_diagnostics=preflight_diagnostics,
         delivery_clusters=delivery_clusters,
         telegram_delivery_clusters=telegram_delivery_clusters,
+        policy_exclusions=policy_exclusions,
+        item_exclusions=item_exclusions,
         history_candidate_ids=history_candidate_ids,
         display_event_ids=display_event_ids,
         quality_gate_result=quality_gate_result,
@@ -2028,6 +2033,8 @@ def _build_collection_audit(
     event_model_v2_shadow: dict[str, object],
     source_statuses: dict[str, dict],
     canonical_merge_diagnostics: dict[str, object] | None = None,
+    policy_exclusions: dict[int, str] | None = None,
+    item_exclusions: dict[int, str] | None = None,
 ) -> dict[str, object]:
     recent_raw_ids = {id(item) for item in recent_items}
     classified_by_raw_id = {id(item.item): item for item in classified_items}
@@ -2082,6 +2089,7 @@ def _build_collection_audit(
         else:
             outcome = "canonical_relevant"
         item_outcome_counts[outcome] = item_outcome_counts.get(outcome, 0) + 1
+        reason = (item_exclusions or {}).get(id(classified_item)) if outcome == "classifier_irrelevant" else None
         item_rows.append(
             {
                 "title": raw_item.title,
@@ -2113,6 +2121,7 @@ def _build_collection_audit(
                     "collection_passes",
                 ),
                 "outcome": outcome,
+                **({"exclusion_reason": reason} if reason else {}),
                 "classification": (
                     {
                         "relevant": id(classified_item) in relevant_ids,
@@ -2140,7 +2149,7 @@ def _build_collection_audit(
     quality_public_ids = set(quality_gate_result.public_event_ids)
     quality_candidate_ids = selected_ids.union(quality_review_ids)
     selection_exclusions = {
-        str(row["event_id"]): str(row.get("reason") or "")
+        str(row["event_id"]): row
         for row in source_statuses.get("selection", {}).get("excluded_events", [])
         if row.get("event_id")
     }
@@ -2148,7 +2157,9 @@ def _build_collection_audit(
     event_outcome_counts: dict[str, int] = {}
     for cluster in delivery_clusters:
         event_id = history_event_id(cluster)
-        if event_id not in eligible_ids:
+        policy_reason = (policy_exclusions or {}).get(id(cluster))
+        eligible = event_id in eligible_ids and not policy_reason
+        if not eligible:
             outcome = "telegram_policy_excluded"
         elif history_ids is None:
             outcome = (
@@ -2168,22 +2179,21 @@ def _build_collection_audit(
             outcome = "section_or_total_policy_excluded"
         else:
             outcome = "selected_for_delivery"
-        exclusion_reason = selection_exclusions.get(event_id, "")
-        if outcome == "section_or_total_policy_excluded" and exclusion_reason not in {"", "section_cap", "total_cap", "overseas_cap"}:
-            outcome = exclusion_reason
+        selection = selection_exclusions.get(event_id, {}) if eligible else {}
+        selection_reason = str(selection.get("reason") or "")
+        exclusion_reason = policy_reason or selection.get("policy_reason") or selection_reason
+        if outcome == "section_or_total_policy_excluded" and selection_reason not in {"", "section_cap", "total_cap", "overseas_cap"}:
+            outcome = selection_reason
         event_outcome_counts[outcome] = event_outcome_counts.get(outcome, 0) + 1
         event_rows.append(
             {
                 "event_id": event_id,
                 "title": cluster.representative.item.title,
                 "article_count": len(cluster.items),
-                "telegram_eligible": event_id in eligible_ids,
+                "telegram_eligible": eligible,
                 "history_status": (
-                    "candidate"
-                    if history_ids is not None and event_id in history_ids
-                    else "unchanged"
-                    if history_ids is not None
-                    else "not_evaluated"
+                    "not_evaluated" if not eligible or history_ids is None
+                    else "candidate" if event_id in history_ids else "unchanged"
                 ),
                 "outcome": outcome,
                 **({"exclusion_reason": exclusion_reason} if exclusion_reason else {}),

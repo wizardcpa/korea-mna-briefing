@@ -74,3 +74,22 @@ class ArchivedMorningTests(unittest.TestCase):
         changes = json.loads((out / "day-01" / "changes.json").read_text(encoding="utf-8"))
         self.assertEqual(changes["excluded_by_reason"]["unsupported"], ["보류 기사"])
         self.assertEqual(changes["excluded_by_reason"]["classifier_irrelevant/확인 필요"], ["단순 행사"])
+
+    def test_removed_card_reason_follows_any_source_even_if_title_changed(self):
+        original = self.root / "original.json"
+        links = [{"url": "first"}, {"url": "second"}]
+        sequence.write_json(original, {"delivery_cards": [{"title": "종전 제목", "source_links": links}]})
+        preview = self.root / "preview"
+        preview.mkdir()
+        sequence.write_json(preview / "briefing.json", {"delivery_cards": [], "events": [{
+            "event_id": "x", "title": "새 제목", "status": "observed", "source_links": links[1:],
+        }]})
+        sequence.write_json(preview / "collection_audit.json", {
+            "events": [{"event_id": "x", "title": "새 제목", "outcome": "telegram_policy_excluded",
+                        "exclusion_reason": "property_asset"}],
+            "items": [{"title": "홍보", "url": "first", "classification": {},
+                       "outcome": "classifier_irrelevant", "exclusion_reason": "promotion"}],
+        })
+        changes = sequence.compare_day(original, self.root)
+        missing, = changes["old_cards_without_public_source_match"]
+        self.assertEqual(missing["matched_exclusion_reasons"], ["promotion", "property_asset"])

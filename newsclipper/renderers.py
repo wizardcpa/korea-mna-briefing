@@ -3023,7 +3023,8 @@ def _visible_telegram_clusters(
     for audit and troubleshooting.
     """
 
-    eligible_clusters = filter_telegram_delivery_clusters(clusters)
+    policy_reasons: dict[int, str] = {}
+    eligible_clusters = filter_telegram_delivery_clusters(clusters, exclusion_reasons=policy_reasons)
     if briefing.display_event_ids is None:
         return eligible_clusters
 
@@ -3032,7 +3033,8 @@ def _visible_telegram_clusters(
         eligible_ids = {history_event_id(cluster) for cluster in eligible_clusters}
         exclusions.extend(
             {"event_id": history_event_id(cluster), "title": cluster.representative.item.title,
-             "public_section": _telegram_public_section(cluster), "reason": "publication_eligibility"}
+             "public_section": _telegram_public_section(cluster), "reason": "publication_eligibility",
+             "policy_reason": policy_reasons[id(cluster)]}
             for cluster in clusters
             if history_event_id(cluster) in visible_ids - eligible_ids
         )
@@ -3137,6 +3139,7 @@ def filter_telegram_delivery_clusters(
     clusters: list[IssueCluster],
     *,
     retain_unresolved_for_review: bool = False,
+    exclusion_reasons: dict[int, str] | None = None,
 ) -> list[IssueCluster]:
     """Apply reader-facing eligibility before event-history evaluation.
 
@@ -3149,61 +3152,51 @@ def filter_telegram_delivery_clusters(
     foreign-only evidence collected immediately before publication.
     """
 
-    retained_ids: set[int] = set()
+    retained = []
     for cluster in clusters:
-        if (
-            _is_low_value_dart_cluster(cluster)
-            or _is_non_mna_self_share_dart_cluster(cluster)
-            or _is_property_asset_cluster(cluster)
-        ):
-            continue
-        primary = _cluster_editorial_item(cluster)
-        if not _has_explicit_taxonomy(primary):
-            retained_ids.add(id(cluster))
-            continue
-        event_type = effective_event_type(primary)
-        if _telegram_best_fit_geography(cluster) == GEO_FOREIGN and any(
-            is_self_tender_offer(item.item.title, item.item.raw_snippet)
-            for item in cluster.items
-        ):
-            # A foreign issuer repurchasing its own shares is not an overseas
-            # acquisition or a Korean ownership/succession event.
-            continue
-        if (
-            event_type == EVENT_GOVERNANCE
-            and not _is_public_governance_cluster(cluster)
-        ):
-            continue
-        if (event_type == EVENT_STARTUP_FUNDING and _telegram_best_fit_geography(cluster) == GEO_FOREIGN
-                and all(effective_geography(item) == GEO_FOREIGN for item in cluster.items)
-                and not _structured_korean_transaction_party_present(cluster)):
-            # 12/02: a foreign start-up's round with no Korean investor is
-            # outside the briefing, like a foreign-only minority stake.
-            continue
-        if event_type not in {EVENT_MNA, EVENT_MINORITY_EQUITY}:
-            retained_ids.add(id(cluster))
-            continue
+        reason = _telegram_exclusion_reason(cluster, retain_unresolved_for_review)
+        if not reason:
+            retained.append(cluster)
+        elif exclusion_reasons is not None:
+            exclusion_reasons[id(cluster)] = reason
+    return retained
 
-        geography = _telegram_best_fit_geography(cluster)
-        overseas = geography == GEO_FOREIGN
-        if event_type == EVENT_MNA and not retain_unresolved_for_review:
-            overseas = _overseas_selection_scope(cluster)
-        if not overseas:
-            retained_ids.add(id(cluster))
-            continue
-        if event_type == EVENT_MINORITY_EQUITY:
-            continue
 
-        if (
-            _overseas_major_deal_materiality(cluster) is not None
-            and (_has_official_transaction_source(cluster) or _independent_publisher_count(cluster) >= 2)
-        ):
-            retained_ids.add(id(cluster))
-    return [
-        cluster
-        for cluster in clusters
-        if id(cluster) in retained_ids
-    ]
+def _telegram_exclusion_reason(cluster: IssueCluster, retain_unresolved_for_review: bool) -> str:
+    if reason := _dart_exclusion_reason(cluster):
+        return reason
+    if _is_non_mna_self_share_dart_cluster(cluster):
+        return "dart_non_mna_self_share"
+    if _is_property_asset_cluster(cluster):
+        return "property_asset"
+    primary = _cluster_editorial_item(cluster)
+    if not _has_explicit_taxonomy(primary):
+        return ""
+    event_type = effective_event_type(primary)
+    overseas = _telegram_best_fit_geography(cluster) == GEO_FOREIGN
+    if overseas and any(is_self_tender_offer(item.item.title, item.item.raw_snippet) for item in cluster.items):
+        return "foreign_self_tender"
+    if event_type == EVENT_GOVERNANCE and not _is_public_governance_cluster(cluster):
+        return "governance_publication_criteria"
+    if (
+        event_type == EVENT_STARTUP_FUNDING and overseas
+        and all(effective_geography(item) == GEO_FOREIGN for item in cluster.items)
+        and not _structured_korean_transaction_party_present(cluster)
+    ):
+        return "foreign_startup_funding"
+    if event_type not in {EVENT_MNA, EVENT_MINORITY_EQUITY}:
+        return ""
+    if event_type == EVENT_MNA and not retain_unresolved_for_review:
+        overseas = _overseas_selection_scope(cluster)
+    if not overseas:
+        return ""
+    if event_type == EVENT_MINORITY_EQUITY:
+        return "foreign_minority_equity"
+    if _overseas_major_deal_materiality(cluster) is None:
+        return "foreign_deal_materiality_unmet"
+    if not _has_official_transaction_source(cluster) and _independent_publisher_count(cluster) < 2:
+        return "foreign_deal_insufficient_sources"
+    return ""
 
 
 def _is_public_governance_cluster(cluster: IssueCluster) -> bool:
@@ -3380,8 +3373,12 @@ def _is_own_subsidiary_injection(item: ClassifiedItem) -> bool:
 
 
 def _is_low_value_dart_cluster(cluster: IssueCluster) -> bool:
+    return bool(_dart_exclusion_reason(cluster))
+
+
+def _dart_exclusion_reason(cluster: IssueCluster) -> str:
     if not cluster.items or not all(item.item.origin == "dart" for item in cluster.items):
-        return False
+        return ""
     titles = " ".join(item.item.title for item in cluster.items)
     procedural_terms = (
         "효력발생안내",
@@ -3391,7 +3388,7 @@ def _is_low_value_dart_cluster(cluster: IssueCluster) -> bool:
         any(term in re.sub(r"\s+", "", item.item.title) for term in procedural_terms)
         for item in cluster.items
     ):
-        return True
+        return "dart_procedural_notice"
     # 11/26: "아이윈/에이루트 - 기타경영사항(자율공시) (소규모합병 승인 이사회
     # 결의(주주총회 갈음) 결과보고)" report a procedural step of a merger
     # already decided and disclosed; they took half of the 주요 공시 slots.
@@ -3400,17 +3397,19 @@ def _is_low_value_dart_cluster(cluster: IssueCluster) -> bool:
         and "기타경영사항" in item.item.title
         for item in cluster.items
     ):
-        return True
+        return "dart_merger_board_procedure"
     # 12/01 "아이티엠반도체 - 타법인주식및출자증권취득결정" bought 100% of ITM
     # SEMICONDUCTOR VIETNAM: capital put into the issuer's own subsidiary,
     # named after the issuer, is not a transaction with another company.
     if all(_is_own_subsidiary_injection(item) for item in cluster.items):
-        return True
+        return "dart_own_subsidiary_injection"
     # 12/02 "우성/유진기업 - 합병등종료보고서(합병)", "로젠 - 증권발행실적보고서
     # (합병등)": procedural reports that name no counterparty. A completion
     # report naming the other company (NH농우바이오–농협경제지주) stays.
     if all(_is_counterpartyless_completion_report(item) for item in cluster.items):
-        return True
+        if all("증권발행실적보고서" in re.sub(r"\s+", "", item.item.title) for item in cluster.items):
+            return "dart_issuance_report"
+        return "dart_completion_missing_counterparty"
     is_live_dart = any(
         any(
             item.item.metadata.get(key) not in (None, "", [], {})
@@ -3436,16 +3435,16 @@ def _is_low_value_dart_cluster(cluster: IssueCluster) -> bool:
         if not has_control_purpose and not _dart_cluster_has_distinct_counterparty(
             cluster
         ):
-            return True
+            return "dart_tender_without_control_or_counterparty"
     if "회사합병결정" not in re.sub(r"\s+", "", titles):
-        return False
+        return ""
 
     # Live OpenDART rows carry an issuer identifier.  When detail enrichment
     # yields no distinct counterparty, hold the issuer-only filing for review
     # instead of presenting a context-free merger as a complete transaction.
-    if not is_live_dart:
-        return False
-    return not _dart_cluster_has_distinct_counterparty(cluster)
+    if is_live_dart and not _dart_cluster_has_distinct_counterparty(cluster):
+        return "dart_merger_missing_counterparty"
+    return ""
 
 
 def _is_property_asset_cluster(cluster: IssueCluster) -> bool:

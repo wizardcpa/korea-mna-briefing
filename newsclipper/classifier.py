@@ -1156,7 +1156,12 @@ def _is_post_acquisition_promotion(title: str, snippet: str) -> bool:
                          r"지분.{0,12}추가\s*(?:취득|인수|매입)|합병\s*(?:결의|승인)|영업권\s*손상", snippet)
 
 
-def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
+def is_relevant(
+    item: NewsItem,
+    classified: ClassifiedItem,
+    *,
+    exclusion_reasons: dict[int, str] | None = None,
+) -> bool:
     if item.metadata.get("_exchange_update"):
         return True
     text = f"{item.title} {item.raw_snippet}"
@@ -1172,8 +1177,14 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     if item.origin != "dart":
         target = executive_background_sale_target(title)
         if target and re.search(r"매각설|매각\s*(?:관측|가능성)", title):
-            return _has_current_sale_step(target, title, item.raw_snippet)
+            if _has_current_sale_step(target, title, item.raw_snippet):
+                return True
+            if exclusion_reasons is not None:
+                exclusion_reasons[id(classified)] = "executive_background_without_current_sale"
+            return False
         if _is_post_acquisition_promotion(title, item.raw_snippet):
+            if exclusion_reasons is not None:
+                exclusion_reasons[id(classified)] = "post_acquisition_promotion"
             return False
     if item.origin != "dart" and re.match(r"^\s*\[[^\]]*(?:캘린더|주간\s*일정|이번\s*주)[^\]]*\]", title):
         # "[M&A 캘린더] [11월 30일~12월 4일] 이음PE, … 디앤티 인수 마무리" lists
