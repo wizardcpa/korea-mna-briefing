@@ -1151,7 +1151,7 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         # capital return, not M&A.
         return False
     if (item.origin != "dart" and re.search(r"배당|주주\s*환원", title)
-            and not re.search(r"지분|승계|상속|증여|지배\s*구조|경영권|계열\s*분리|인수|매각|합병|공개\s*매수", title)):
+            and not re.search(r"지분|승계|상속|증여|지배\s*구조|경영권|계열\s*분리|인수|매각|합병|공개\s*매수|상법|자본시장법|법\s*개정|개정|시행", title)):
         # 12/03 "[종목뷰]SK, 자회사 배당 확대에 주주환원 강화 기대": payout
         # policy is neither M&A nor an ownership change.
         return False

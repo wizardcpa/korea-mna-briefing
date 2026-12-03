@@ -327,7 +327,7 @@ def _declared_korean_trade(item, cluster_declared: set[str] | None = None) -> di
                                                re.sub(r"\s+", "", korean_name_stem(value)).casefold()})
 
     result = {}
-    if matches(actor) or _korean_group_name(actor):
+    if matches(actor):
         result["actor"] = actor
     if matches(target) or re.search(r"[가-힣A-Za-z]{2,}코리아$", target or "") or _korean_group_name(target):
         # 12/03 "KHI그룹, 조선 기자재사 '현대힘스' 인수 검토": a target carrying
