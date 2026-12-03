@@ -1,7 +1,11 @@
 """December 3 briefing fixes. Headlines and DART party names are from the
 12/03 collection (run 46992093639)."""
+import json
+import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from unittest.mock import patch
 
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries
@@ -11,9 +15,11 @@ from newsclipper.event_history import _matching_previous_entries, history_event_
 from newsclipper.event_semantics import is_funding_program_cumulative_result
 from newsclipper.issues import canonical_company_name
 from newsclipper.models import NewsItem
+from newsclipper.pipeline import run_pipeline
 from newsclipper.preflight import run_daily_preflight
 from newsclipper.property_assets import is_property_asset_headline
-from newsclipper.target_market import _korean_group_name
+from newsclipper.renderers import _telegram_title_facts
+from newsclipper.target_market import prepare_target_markets
 
 KST = timezone(timedelta(hours=9))
 DAY = datetime(2026, 12, 2, 18, tzinfo=KST)
@@ -64,9 +70,73 @@ class December3BriefingFixesTest(unittest.TestCase):
         self.assertEqual(event_id, "event:ownership-transfer:영진약품")
         now = datetime(2026, 12, 3, 8, tzinfo=KST)
         events = {"event:deal:안국약품|영진약품|acquisition": {
-            "facts": [], "last_sent": "2026-12-02T08:12:00+09:00", "last_seen": "2026-12-02T08:12:00+09:00"}}
+            "facts": ["control:business_transfer"], "last_sent": "2026-12-02T08:12:00+09:00", "last_seen": "2026-12-02T08:12:00+09:00"}}
         self.assertTrue(_matching_previous_entries(event_id, set(), set(), False, events, {}, {}, now,
                                                    current_titles=(row.item.title,)))
+        events["event:deal:영진약품|다른제약|acquisition"] = dict(next(iter(events.values())))
+        self.assertEqual(_matching_previous_entries(event_id, set(), set(), False, events, {}, {}, now,
+                                                    current_titles=(row.item.title,)), [])
+        named = _matching_previous_entries(event_id, set(), set(), False, events, {}, {}, now,
+                                           current_titles=("영진약품, 안국약품에 사업부 매각",))
+        self.assertEqual(len(named), 1)
+        events.pop("event:deal:영진약품|다른제약|acquisition")
+        events["event:deal:안국약품|영진약품|acquisition"]["facts"] = ["control:control_transfer"]
+        self.assertEqual(_matching_previous_entries(event_id, set(), set(), False, events, {}, {}, now,
+                                                    current_titles=(row.item.title,)), [])
+
+    def test_executive_past_deal_is_not_the_current_target(self):
+        lead = "SK플래닛, 원스토어 매각 이끈 CEO 투입…"
+        speculative = self.row(lead + "분리매각설 '솔솔'", "SK스퀘어는 원스토어 지분을 전량 처분했다.")
+        self.assertFalse(is_relevant(speculative.item, speculative))
+        current = self.row(lead + "분리매각설", "SK플래닛 매각 주관사를 선정했다.")
+        self.assertTrue(is_relevant(current.item, current))
+        cluster = run_daily_preflight([current]).clusters[0]
+        self.assertEqual(history_event_id(cluster), "event:ownership-transfer:sk플래닛")
+        self.assertEqual(current.item.metadata["transaction_parties"], ["SK플래닛"])
+        named = self.row(lead + "새미디어 경영권 인수 계약")
+        self.assertTrue(is_relevant(named.item, named))
+        identity = history_event_id(run_daily_preflight([named]).clusters[0])
+        self.assertIn("새미디어", identity)
+        self.assertNotIn("원스토어", identity)
+
+    def test_post_acquisition_promotion_preserves_fresh_equity_transactions(self):
+        marketing = self.row("노부은행, 한화생명과 보험사업 협력 강화…인수 1년 만에 시너지 확대",
+                             "인수로 지분 40%를 확보하고 최대주주가 됐다.")
+        self.assertFalse(is_relevant(marketing.item, marketing))
+        followup = self.row("노부은행, 한화생명과 보험사업 협력 강화…인수 1년 만에 잔여 지분 인수 계약")
+        self.assertTrue(is_relevant(followup.item, followup))
+
+    def test_audit_distinguishes_policy_rejections_from_unchanged_history(self):
+        rows = [
+            self.row("한앤코, 라한호텔 분리매각 추진…목포·울산·포항 매물로"),
+            self.row("코스메카코리아 - 합병등종료보고서(합병)", index=1, origin="dart",
+                     metadata={"corp_code": "00763473", "transaction_parties": ["코스메카코리아"]}),
+            self.row("SK플래닛, 원스토어 매각 이끈 CEO 투입…분리매각설 '솔솔'", index=2),
+            self.row("노부은행, 한화생명과 보험사업 협력 강화…인수 1년 만에 시너지 확대", index=3),
+            self.row("인스피언, 라온시큐리티 인수 계약 체결", index=4),
+        ]
+        for row in rows:
+            row.item.published_at = datetime.now(KST)
+        # Simulate evidence resolving the last deal as foreign only at the
+        # final country check, after it already passed delivery history.
+        with tempfile.TemporaryDirectory() as folder, patch(
+            "newsclipper.pipeline.sample_items", return_value=[row.item for row in rows]
+        ), patch("newsclipper.renderers._overseas_selection_scope", return_value=True):
+            _, outputs = run_pipeline("sample", folder, event_ledger_path=Path(folder) / "ledger.json")
+            audit = json.loads(outputs["collection_audit"].read_text(encoding="utf-8"))
+        events = {row["title"]: row for row in audit["events"]}
+        for index, reason in enumerate(["property_asset", "dart_completion_missing_counterparty"]):
+            event = events[rows[index].item.title]
+            self.assertEqual(event["outcome"], "telegram_policy_excluded")
+            self.assertEqual(event["exclusion_reason"], reason)
+            self.assertEqual(event["history_status"], "not_evaluated")
+        overseas = events[rows[4].item.title]
+        self.assertEqual(overseas["history_status"], "candidate")
+        self.assertEqual(overseas["outcome"], "publication_eligibility")
+        self.assertEqual(overseas["exclusion_reason"], "foreign_deal_materiality_unmet")
+        items = {row["title"]: row for row in audit["items"]}
+        self.assertEqual(items[rows[2].item.title]["exclusion_reason"], "executive_background_without_current_sale")
+        self.assertEqual(items[rows[3].item.title]["exclusion_reason"], "post_acquisition_promotion")
 
     def test_takeover_notice_rule_and_payouts_are_not_deals(self):
         for title in ["베어허그법, 정작 ‘대주주 지분 매각’은 비켜가나", "\"지배주주 기업일수록 필요\" vs \"공시악용 우려\"…한국형 베어허그 실효성 공방",
@@ -82,10 +152,25 @@ class December3BriefingFixesTest(unittest.TestCase):
                          "헬스케어 스타트업 다다닥헬스케어가 37억원 규모의 Pre-A 투자 유치를 완료하고 사업 확대에 나선다고 2일 밝혔다.")]
         self.assertFalse(funding_amount_review(run_daily_preflight(rows).clusters[0]).get("suppress_amount"))
 
-    def test_korean_group_names_locate_a_target(self):
-        for name, korean in [("현대힘스", True), ("SK플래닛", True), ("KG모빌리티", True), ("KMCT", False), ("Skyline", False)]:
+    def test_visible_pre_series_round_is_not_recorded_as_the_next_round(self):
+        for label, expected in [("프리 시리즈A", "pre-a"), ("Pre-Series B", "pre-b"),
+                                ("시리즈-A", "series-a"), ("프리-IPO", "pre-ipo")]:
+            title = f"홈앤코, 20억원 규모 {label} 투자 유치"
+            row = self.row(title)
+            facts = _telegram_title_facts(row, title)
+            self.assertEqual({x for x in facts if x.startswith("round:")}, {"round:" + expected}, label)
+
+    def test_group_brand_is_not_the_location_of_a_subsidiary(self):
+        for name, country in [
+            ("현대힘스", "KR"), ("SK플래닛", "KR"), ("KG모빌리티", "KR"), ("KMCT", ""), ("Skyline", ""),
+            ("삼성베트남법인", "VN"), ("현대차인도법인", "IN"), ("SK미확인계열", ""),
+            ("삼성전자 베트남 법인 지분", "VN"),
+        ]:
             with self.subTest(name=name):
-                self.assertEqual(_korean_group_name(name), korean)
+                cluster = run_daily_preflight([self.row(f"프리미어파트너스, {name} 인수 추진")]).clusters[0]
+                prepare_target_markets([cluster], datetime(2026, 12, 3).date())
+                market = cluster.representative.item.metadata["_publication_target_market"]
+                self.assertEqual(market["country"], country)
 
 
 if __name__ == "__main__":

@@ -1062,7 +1062,7 @@ def _source_bound_paid_owner_names(cluster: IssueCluster) -> set[str]:
 
 
 def _authoritative_dart_legal_names(cluster: IssueCluster) -> set[str]:
-    """Preserve structured filing targets whose legal name contains spaces.
+    """Preserve verified filing issuers and structured target names.
 
     This is provenance-bound, not a global alias rule: a bilingual suffix in a
     news extraction cannot make an arbitrary phrase a corporate identity.
@@ -1082,6 +1082,15 @@ def _authoritative_dart_legal_names(cluster: IssueCluster) -> set[str]:
             targets = [targets]
         if not target or target not in targets or target not in (meta.get("transaction_parties") or []):
             continue
+        # A one-character issuer is ambiguous in prose. Its receipt, role
+        # and exact DART entity reference must all agree in this exchange.
+        issuer = item.item.title.partition(" - ")[0]
+        if (meta.get("_exchange_update") and roles.get("buyer") == [issuer]
+                and re.fullmatch(r"\d{8}", str(meta.get("corp_code", "")))
+                and any(ref.get("role") == "issuer" and ref.get("name") == issuer
+                        and ref.get("entity_id") == "dart:" + meta["corp_code"]
+                        for ref in meta.get("entity_refs", []) if isinstance(ref, dict))):
+            accepted.add(_normalize_token(issuer))
         bare = re.sub(r"\s*\([^()]*[A-Za-z][^()]*\)\s*$", "", target).strip()
         # These are presentations of the *filing field*, not transferable
         # aliases. Keep jurisdiction qualifiers in the accepted identity.

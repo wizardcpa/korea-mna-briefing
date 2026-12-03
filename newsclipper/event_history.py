@@ -1,6 +1,9 @@
 from __future__ import annotations
 
-from newsclipper.editorial_updates import company_denied_sale, disclosed_family_gift, loi_receipt, quoted_sale_subject
+from newsclipper.editorial_updates import (
+    BEAR_HUG_TOPIC, bear_hug_evidence, company_denied_sale,
+    disclosed_family_gift, loi_receipt, quoted_sale_subject,
+)
 
 import hashlib
 import html
@@ -83,6 +86,7 @@ from newsclipper.issues import (
     event_item_chronology_key,
     funding_amount_review,
     funding_headline_rounds,
+    funding_rounds_in_text,
     funding_headline_tranches,
     merger_remedy_policy_event_key,
     issue_key,
@@ -1845,6 +1849,9 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     items = [item for item in items if item.item.origin == "dart" or not headline_is_operational_investment(item.item.title, item.item.raw_snippet)]
     if not items:
         return {"status:observed"}
+    policy_stages = [bear_hug_stage(row.item) for row in items]
+    if all(policy_stages):
+        return {max(policy_stages, key=POLICY_PHASE_RANK.get)}
     independent = []
     inquiry_facts: set[str] = set()
     for row in items:
@@ -1859,6 +1866,8 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         if independent:
             inquiry_facts.update(material_event_facts(independent))
         return inquiry_facts or {"status:observed"}
+    if items and all(row.item.metadata.get("_exchange_update") for row in items):
+        return {row.item.metadata["_exchange_update"]["fact"] for row in items}
     schedules = [row for row in items if row.item.origin == "dart" and row.item.metadata.get("_corrected_payment_schedule")]
     if schedules:
         # The filing name repeats the original contract. Only the corroborated
@@ -2022,6 +2031,12 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             transaction_evidence_source
         )
         headline_status_facts = _status_facts(headline_text, source_text=item.title)
+        if item.origin != "dart" and (approval := _named_merger_approval(item.title, item.raw_snippet)):
+            # Bare "합병 승인" currently trips the regulatory keyword. The
+            # issuer's vote is distinct, even when the lead recaps clearance.
+            headline_status_facts.add(approval)
+            if not re.search(r"공정위|위원회|금융위|당국|기업결합|인가|조건부\s*승인", item.title):
+                headline_status_facts.discard("status:regulatory-approved")
         if _has_closed_preliminary_bid(item.title, published_at=item.published_at):
             # A scheduled bid and receipt of actual bids are different
             # milestones. Only the current, visible headline can establish
@@ -3093,6 +3108,10 @@ def _history_event_id_with_entity_identity(cluster: IssueCluster) -> str:
         # Same-day variants coalesced in preflight keep the winner's ID.
         return cluster.key
     semantic_id = cluster_event_id(cluster)
+    if semantic_id.startswith("exchange:") and all(
+        item.item.metadata.get("_exchange_update", {}).get("key") == semantic_id for item in cluster.items
+    ):
+        return "event:" + semantic_id
     if semantic_id.startswith("event:ownership-transfer:"):
         return semantic_id
     if any(_coordinated_affiliate_merger_key(item) for item in cluster.items):
@@ -3440,6 +3459,11 @@ def _matching_previous_entries(
     current_titles: tuple[str, ...] = (),
 ) -> list[dict[str, Any]]:
     matching_ids: set[str] = set()
+    if event_id == "event:policy:supervision:" + BEAR_HUG_TOPIC:
+        # Earlier releases used a calendar week, and initially mistook the
+        # bill itself for a sale target. Neither legacy key proves passage.
+        matching_ids.add("event:ownership-transfer:베어허그법")
+        matching_ids.update(key for key in events if re.fullmatch(re.escape(event_id) + r":\d{4}-W\d{2}", key))
     if event_id.startswith("event:ownership-transfer:") and current_titles:
         # 11/24 sent "인스피언 - 타법인주식및출자증권취득결정" as
         # event:deal:라온시큐리티|인스피언; 12/01 "인스피언, 라온시큐리티 인수
@@ -3447,6 +3471,9 @@ def _matching_previous_entries(
         # named in today's headline is that delivered deal.
         target = event_id.removeprefix("event:ownership-transfer:")
         titles = [compact_entity_text(title) for title in current_titles]
+        unit_candidates = set()
+        unit_sale = all(re.search(r"사업(?:부|부문)?(?:매각|양도)|영업양도", title) and target in title
+                        for title in titles)
         for previous_id, entry in events.items():
             parts = re.fullmatch(r"event:deal:([^|:]+)\|([^|:]+)\|acquisition", previous_id)
             if not parts or target not in parts.groups() or not isinstance(entry, dict):
@@ -3457,14 +3484,17 @@ def _matching_previous_entries(
             person_group = bool(re.search(r"외\d+(?:인|명)$", other))
             # 12/03 "영진약품, 소송·사채 상환에 378억원 지출…KT&G 차입 이어
             # 사업부 매각" revisits the unit sale to 안국약품 sent on 12/02.
-            unit_sale_followup = bool(
-                entry.get("last_sent")
-                and current_time - _parse_ledger_timestamp(entry["last_sent"]) <= timedelta(days=7)
-                and all(re.search(r"사업(?:부|부문)?(?:매각|양도)|영업양도", title) for title in titles)
-            )
-            if (len(other) >= 2 and entry.get("last_sent") and _entry_is_recent(entry, current_time)
-                    and all((person_group or unit_sale_followup or other in title) and target in title for title in titles)):
+            if len(other) < 2 or not entry.get("last_sent") or not _entry_is_recent(entry, current_time):
+                continue
+            if all((person_group or other in title) and target in title for title in titles):
                 matching_ids.add(previous_id)
+            elif (unit_sale and "control:business_transfer" in entry.get("facts", [])
+                  and timedelta(0) <= current_time - _parse_ledger_timestamp(entry["last_sent"]) <= timedelta(days=7)):
+                unit_candidates.add(previous_id)
+        # A generic division sale cannot identify which of two recent transfers
+        # it follows. Never borrow a second deal's history alongside a named one.
+        if not matching_ids and len(unit_candidates) == 1 and event_id not in events:
+            matching_ids.update(unit_candidates)
     merger = re.fullmatch(r"event:deal:([^|:]+)\|([^|:]+)\|merger", event_id)
     if merger and current_titles:
         # 11/17 sent the 진에어·에어부산·에어서울 merger as
@@ -5088,6 +5118,41 @@ def _deal_disclaimer_status_fact(text: str) -> str:
     return ""
 
 
+def _named_merger_approval(title: str, snippet: str = "") -> str:
+    """Match a named issuer approving the same set of merging companies.
+
+    Keep the approver out of the participant set. Sorting the entire set
+    recovers legacy receipts even when a different pair keyed the event.
+    """
+    match = re.match(
+        r"^(?:\[[^]]+\]\s*)*(?P<actor>[\w&]+)\s*(?P<body>이사회|주주총회|주총)?\s*[,，]\s*"
+        r"(?P<names>[\w&]+(?:의\s+|\s*[·ㆍ]\s*)[\w&]+(?:\s*[·ㆍ]\s*[\w&]+)*)\s+"
+        r"(?:흡수\s*)?합병(?:안)?\s*(?:추진\s*)?(?:승인|의결|가결)"
+        r"(?!\s*(?:예정|계획|전망|여부|검토|신청|요청|불발|보류|실패|가능|철회|연기|[?？]))"
+        r"(?=$|[\s….,!·]|했다)",
+        title.strip(),
+    )
+    if not match or re.search(r"공정위|위원회|금융위|당국|법원|정부|부처", match["actor"]):
+        return ""
+    parties = sorted(set(re.split(r"의\s+|\s*[·ㆍ]\s*", match["names"])))
+    if len(parties) < 2:
+        return ""
+    body = match["body"]
+    if not body:
+        # Omitted vote body: only resolve it from an explicit decision in
+        # the lead. A future shareholder meeting is not a second approval.
+        votes = re.findall(
+            r"(이사회|주주총회|주총)(?:에서|서|가|는)?\s*(?:합병안(?:을|이)?\s*)?"
+            r"(?:의결|승인|가결)(?!\s*(?:예정|계획|전망|여부|필요|요청|불발|연기|실패|대기))",
+            (snippet or "")[:160],
+        )
+        if len(set(votes)) != 1:
+            return ""
+        body = votes[0]
+    body = "shareholder" if body in {"주주총회", "주총"} else "board"
+    return "status:merger-approval:" + "|".join([body, match["actor"], *parties])
+
+
 def _has_regulatory_approval_status(text: str) -> bool:
     """Distinguish a final approval from an application or pending review."""
 
@@ -5729,6 +5794,10 @@ def _material_additions(
 
     phase_rank = {"stage:ongoing": 1, "stage:confirmed": 2}
     previous_phase = max((phase_rank.get(value, 0) for value in previous), default=0)
+    if any(fact.startswith("status:merger-approval:") for fact in current & previous):
+        # "합병 추진 승인" and "합병 승인" can receive different generic
+        # stages. Suppress only that label when the exact vote repeats.
+        previous_phase = phase_rank["stage:confirmed"]
     if previous.intersection({"status:contract", "status:completed"}):
         # Signing/closing already establishes the coarser confirmed phase.
         # A parser later learning that phase label is not another milestone,
@@ -6102,8 +6171,12 @@ def _identity_implied_sent_facts(
     event_id: str,
     previous_entries: list[dict[str, Any]],
 ) -> set[str]:
-    """Recover a fact that was necessarily visible in a delivered funding ID."""
+    """Recover facts necessarily visible in the earlier delivery."""
 
+    if event_id == "event:policy:supervision:" + BEAR_HUG_TOPIC and any(
+        entry.get("last_sent") for entry in previous_entries
+    ):
+        return {"policy-status:reported"}
     if not event_id.startswith("event:funding:"):
         return set()
     discriminator = event_id.removeprefix("event:funding:").partition(":")[2]
@@ -6146,53 +6219,7 @@ def _is_new_generation(current: set[str], previous: set[str]) -> bool:
 
 
 def _round_facts(text: str) -> set[str]:
-    lowered = str(text or "").lower()
-    patterns = {
-        "bridge": (
-            r"(?<![가-힣A-Za-z0-9])(?:브릿지|브리지|bridge)(?=\s*"
-            r"(?:\d[\d,.억만천백조 ]*(?:원|달러|유로)?\s*)?"
-            r"(?:투자|라운드|펀딩|유치|조달|round|funding|financing))",
-        ),
-        "seed": (
-            r"(?<![가-힣A-Za-z0-9])시드(?=(?:투자|라운드|펀딩|유치|조달|[^가-힣A-Za-z0-9]|$))",
-            r"프리\s*[-]?\s*시드",
-            r"(?<![A-Za-z0-9])seed(?![A-Za-z0-9])",
-            r"pre\s*[-]?\s*seed",
-        ),
-        "pre-a": (
-            r"(?<![가-힣A-Za-z0-9])프리\s*[-]?\s*a(?![a-z])",
-            r"(?<![A-Za-z0-9])pre\s*[-]?\s*a(?![a-z])",
-        ),
-        "series-a": (
-            r"(?<![가-힣A-Za-z0-9])시리즈\s*[-]?\s*a(?![a-z])",
-            r"(?<![A-Za-z0-9])series\s*[-]?\s*a(?![a-z])",
-        ),
-        "series-b": (
-            r"(?<![가-힣A-Za-z0-9])시리즈\s*[-]?\s*b(?![a-z])",
-            r"(?<![A-Za-z0-9])series\s*[-]?\s*b(?![a-z])",
-        ),
-        "series-c": (
-            r"(?<![가-힣A-Za-z0-9])시리즈\s*[-]?\s*c(?![a-z])",
-            r"(?<![A-Za-z0-9])series\s*[-]?\s*c(?![a-z])",
-        ),
-        "series-d": (
-            r"(?<![가-힣A-Za-z0-9])시리즈\s*[-]?\s*d(?![a-z])",
-            r"(?<![A-Za-z0-9])series\s*[-]?\s*d(?![a-z])",
-        ),
-        "series-e": (
-            r"(?<![가-힣A-Za-z0-9])시리즈\s*[-]?\s*e(?![a-z])",
-            r"(?<![A-Za-z0-9])series\s*[-]?\s*e(?![a-z])",
-        ),
-        "pre-ipo": (
-            r"(?<![가-힣A-Za-z0-9])프리\s*[-]?\s*ipo(?![a-z])",
-            r"(?<![A-Za-z0-9])pre\s*[-]?\s*ipo(?![a-z])",
-        ),
-    }
-    return {
-        f"round:{label}"
-        for label, round_patterns in patterns.items()
-        if any(re.search(pattern, lowered) for pattern in round_patterns)
-    }
+    return {"round:" + label for label in funding_rounds_in_text(text or "")}
 
 
 def _fund_size_facts(text: str) -> set[str]:
@@ -6202,6 +6229,18 @@ def _fund_size_facts(text: str) -> set[str]:
         f"fund-size:{canonical_korean_won_amount(amount.eok)}"
         for amount in iter_korean_won_amounts(text)
     }
+
+
+def bear_hug_stage(item: NewsItem) -> str:
+    # A policy mention may sit beside the passage of an unrelated act.
+    # Require the bill to be named again before using an article lead.
+    topic, clauses = bear_hug_evidence(item.title, item.raw_snippet)
+    if not topic or item.origin == "dart":
+        return ""
+    facts = {"policy-status:reported"}
+    for clause in clauses:
+        facts.update(_policy_status_facts(clause).intersection(POLICY_PHASE_RANK))
+    return max(facts, key=lambda fact: (POLICY_PHASE_RANK[fact], fact))
 
 
 def _policy_status_facts(text: str) -> set[str]:

@@ -618,6 +618,12 @@ FOREIGN_CONTEXT_TERMS = (
 
 
 def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
+    if exchange := item.metadata.get("_exchange_update"):
+        return EditorialTaxonomy(
+            EVENT_MNA, STATUS_PROCESS,
+            CONTROL_INTERNAL_REORGANIZATION if exchange["internal"] else CONTROL_UNKNOWN,
+            INVESTOR_UNKNOWN, infer_geography(item), ROLE_FILING if item.origin == "dart" else ROLE_STATUS_UPDATE,
+        )
     if item.origin != "dart" and supervision_topic(item.title, item.raw_snippet):
         return EditorialTaxonomy(EVENT_GOVERNANCE, STATUS_REGULATORY, CONTROL_UNKNOWN,
                                  INVESTOR_UNKNOWN, GEO_DOMESTIC, ROLE_REGULATORY)

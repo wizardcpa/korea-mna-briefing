@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from newsclipper.editorial_updates import disclosed_family_gift, quoted_sale_subject, supervision_topic
+from newsclipper.editorial_updates import BEAR_HUG_TOPIC, disclosed_family_gift, quoted_sale_subject, supervision_topic
 
 from newsclipper import regex as re
 from copy import deepcopy
@@ -17,7 +17,7 @@ from newsclipper.acquisition_inquiry import acquisition_inquiry_evidence
 from newsclipper.amounts import grant_funding_amount_role, iter_korean_won_amounts, iter_foreign_currency_amounts, korean_won_amounts_compatible
 from newsclipper.transaction_evidence import current_action_after_background, failure_is_transaction_outcome
 from newsclipper.company_extractor import (
-    additive_particle_subject, named_people,
+    additive_particle_subject, executive_current_deal, named_people,
     COMPANY_CORE,
     clean_company_candidate, extract_companies, headline_equity_parties,
     headline_share_disposal_target, headline_sale_process_target, union_merger_company,
@@ -1820,6 +1820,12 @@ def _cluster_items_with_entity_identity(
         left = items[left_index]
         for right_index in ordered_indices[left_position + 1 :]:
             right = items[right_index]
+            left_exchange = left.item.metadata.get("_exchange_update")
+            right_exchange = right.item.metadata.get("_exchange_update")
+            if left_exchange or right_exchange:
+                if left_exchange == right_exchange:
+                    union(left_index, right_index)
+                continue
             left_enforcement = is_transaction_enforcement_coverage(left.item.title, left.item.raw_snippet)
             right_enforcement = is_transaction_enforcement_coverage(right.item.title, right.item.raw_snippet)
             same_enforcement_batch = bool(
@@ -1965,6 +1971,8 @@ def _cluster_items_with_entity_identity(
 
 
 def _cluster_event_id_for_items(items: Sequence[ClassifiedItem]) -> str:
+    if items and (exchange := items[0].item.metadata.get("_exchange_update")):
+        return exchange["key"]
     sale_subjects = {quoted_sale_subject(row.item.title, row.item.raw_snippet) for row in items}
     if len(sale_subjects) == 1 and "" not in sale_subjects:
         return "event:ownership-transfer:" + _canonical_company_name(next(iter(sale_subjects)))
@@ -4414,6 +4422,8 @@ def _share_exchange_or_buyout_parties(title: str, snippet: str = "") -> set[str]
 
 
 def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
+    if exchange := item.item.metadata.get("_exchange_update"):
+        return exchange["key"]
     if inquiry_key := _acquisition_inquiry_key(item):
         return inquiry_key
     if item.item.origin != "dart" and (exchange := _share_exchange_or_buyout_parties(item.item.title, item.item.raw_snippet)):
@@ -4855,7 +4865,9 @@ def _coordinated_affiliate_merger_key(item: ClassifiedItem) -> str:
 def merger_remedy_policy_event_key(item: ClassifiedItem) -> str:
     topic = supervision_topic(item.item.title, item.item.raw_snippet)
     if topic and item.item.published_at:
-        if topic.startswith("ownership-cap:") or topic == "bear-hug-rule":
+        if topic.startswith(BEAR_HUG_TOPIC):
+            return f"policy:supervision:{topic}"
+        if topic.startswith("ownership-cap:"):
             # A proposed cap is debated for days (12/01 한경협 objection,
             # 12/02 proposal report); one card per week, not per day.
             return f"policy:supervision:{topic}:{item.item.published_at:%G-W%V}"
@@ -5931,6 +5943,10 @@ def _canonical_entity_set(item: ClassifiedItem) -> set[str]:
 
 
 def _event_identity_text(item: ClassifiedItem) -> str:
+    if current := executive_current_deal(item.item.title):
+        # The excerpt can repeat the executive's earlier deal or even list
+        # their portfolio. Only the current clause names this transaction.
+        return current
     parties = item.item.metadata.get("transaction_parties") or []
     if isinstance(parties, str):
         parties = [parties]
@@ -7459,21 +7475,20 @@ def _explicit_funding_recipient(item: ClassifiedItem) -> str:
 
 
 _FUNDING_ROUND_RE = re.compile(
-    r"(?<![A-Za-z])(?:(?P<pre>프리|pre)[\s-]*(?:(?:시리즈|series)\s*)?|"
-    r"(?:시리즈|series)\s*)(?P<series>[a-f])(?![a-z])|"
+    r"(?<![A-Za-z])(?:(?P<pre>프리|pre)[\s-]*(?:(?:시리즈|series)[\s-]*)?|"
+    r"(?:시리즈|series)[\s-]*)(?P<series>[a-f])(?![a-z])|"
     r"(?P<bridge>(?<![가-힣A-Za-z0-9])(?:브릿지|브리지|bridge)(?=\s*"
     r"(?:\d[\d,.억만천백조 ]*(?:원|달러|유로)?\s*)?"
     r"(?:투자|라운드|펀딩|유치|조달|funding|round|financing)))|"
     r"(?P<seed>(?<![가-힣A-Za-z0-9])시드(?=투자|라운드|펀딩|유치|조달|[^가-힣A-Za-z0-9]|$)|"
     r"프리\s*-?\s*시드|(?<![A-Za-z0-9])(?:pre[\s-]*)?seed(?![A-Za-z0-9]))|"
-    r"(?P<preipo>프리\s*ipo|pre[\s-]*ipo)",
+    r"(?P<preipo>(?:프리|pre)[\s-]*ipo(?![a-z]))",
     flags=re.IGNORECASE,
 )
 FUNDING_NEWS_WINDOW = timedelta(days=3)
 
 
 def funding_headline_rounds(item: ClassifiedItem) -> set[str]:
-    rounds: set[str] = set()
     text = item.item.title
     if not _FUNDING_ROUND_RE.search(text):
         subject = issue_key(item).removeprefix("funding:") if item.event_type != "minority_equity" else _explicit_funding_recipient(item)
@@ -7485,6 +7500,12 @@ def funding_headline_rounds(item: ClassifiedItem) -> set[str]:
                     and not re.search(r"지난해|작년|과거|당시|이전|직전|앞서|예정|추진", sentence)
                 ):
                     text += " " + sentence
+    return funding_rounds_in_text(text)
+
+
+def funding_rounds_in_text(text: str) -> set[str]:
+    """Use the same round names for grouping, visible evidence and delivery history."""
+    rounds: set[str] = set()
     for match in _FUNDING_ROUND_RE.finditer(text):
         if match.group("series"):
             rounds.add(("pre-" if match.group("pre") else "series-") + match.group("series").lower())

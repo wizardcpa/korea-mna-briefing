@@ -396,7 +396,8 @@ def editorial_checks(golden, cards, events, event_facts, delivered_facts, newly_
     return checks
 
 
-def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectations=None, receipt_dir=None, title_evidence_path=None, history_as_of=None):
+def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectations=None, receipt_dir=None,
+           title_evidence_path=None, history_as_of=None, collect_failures=False):
     input_path, sent_path, ledger_path, out = map(Path, (input_path, sent_path, ledger_path, out))
     out = out.resolve()
     protected = [input_path, sent_path, ledger_path, REPO / ".briefing-state/events-v1.json", REPO / ".delivery-receipts/latest.json"]
@@ -594,6 +595,7 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
         "mode": "offline_saved_collection_replay", "input": str(input_path), "input_sha256": digest(input_path),
         "baseline_sha256": digest(ledger_path), "source_sha256": code_before,
         "history_comparison_as_of": (history_as_of or cutoff).isoformat(),
+        "simulated_at": simulation_timestamp.isoformat(),
         "repeat_history_comparison_as_of": comparison_time.isoformat() if repeat else None,
         "source_item_count": len(payload["items"]), "card_count": len(cards),
         "archived_title_evidence": {**title_evidence_review, "replay_runs": recovery_runs},
@@ -606,8 +608,9 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
     }
     write_json(out / "verification.json", result)
     print(json.dumps({k: result[k] for k in ("card_count", "section_counts", "checks")}, ensure_ascii=False, indent=2), flush=True)
-    if not all(checks.values()):
+    if not collect_failures and not all(checks.values()):
         raise SystemExit("Replay verification failed; inspect verification.json")
+    return result
 
 
 if __name__ == "__main__":

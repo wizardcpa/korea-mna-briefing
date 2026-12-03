@@ -7,6 +7,45 @@ from datetime import timedelta
 from .models import NewsItem
 
 
+BEAR_HUG_TOPIC = "bear-hug-rule"
+_BEAR_HUG_NAME = re.compile(r"(?:한국형\s*)?베어\s*허그(?:\s*법)?|곰의\s*포옹")
+_BILL_NUMBER = re.compile(r"의안\s*번호\s*[:：]?\s*(?:제\s*)?(\d{6,8})(?!\d)")
+
+
+def _bear_hug_clauses(text: str) -> list[str]:
+    """Keep a milestone attached to the named bill, including question marks."""
+    clauses = []
+    for clause in re.split(r"[.!。！;；…⋯|\n]+|(?<=[?？])|(?<=지만)|(?<=했고)|(?<=됐고)", text):
+        if not _BEAR_HUG_NAME.search(clause):
+            continue
+        # Do not borrow passage of another bill from a multi-law sentence.
+        other = _BEAR_HUG_NAME.sub("", clause)
+        if re.search(r"(?:상법|[가-힣]{2,}법)(?:안|이|은|을|과|도|\s|[,，]|$)", other):
+            continue
+        clauses.append(clause)
+    return clauses
+
+
+def bear_hug_evidence(title: str, snippet: str = "") -> tuple[str, list[str]]:
+    if not _BEAR_HUG_NAME.search(title):
+        return "", []
+    if not re.search(r"한국형\s*베어\s*허그|베어\s*허그\s*법|제도|도입|입법|규정|실효성|개정|법안|이사회의\s*역할", title):
+        return "", []
+    # Numbered proposals can advance independently. A change of calendar
+    # week alone supplies no evidence of a different bill.
+    headlines = _bear_hug_clauses(title)
+    leads = _bear_hug_clauses(snippet)
+    numbers = set(_BILL_NUMBER.findall(" ".join(headlines))) or set(_BILL_NUMBER.findall(" ".join(leads)))
+    if len(numbers) > 1:
+        return BEAR_HUG_TOPIC, []
+    if not numbers:
+        return BEAR_HUG_TOPIC, headlines + leads
+    # A separately numbered bill in background coverage cannot supply the
+    # current bill's status, even if both are called the bear-hug bill.
+    clauses = [clause for clause in headlines + leads if set(_BILL_NUMBER.findall(clause)) <= numbers]
+    return BEAR_HUG_TOPIC + ":" + numbers.pop(), clauses
+
+
 def supervision_topic(title: str, snippet: str = "") -> str:
     """A dated supervisory announcement is independent of the deals it cites."""
     if re.search(r"금감원|금융감독원", title) and re.search(
@@ -21,11 +60,9 @@ def supervision_topic(title: str, snippet: str = "") -> str:
         # 12/01: fifteen reports of the KFTC's revised merger-notification
         # rules were split into fifteen M&A cards and held for geography.
         return "kftc:merger-notification-rules"
-    if (re.search(r"베어\s*허그\s*법|한국형\s*베어\s*허그|곰의\s*포옹", title)
-            or (re.search(r"베어\s*허그", title) and re.search(r"제도|도입|입법|규정|실효성|개정|법안", title))):
-        # 12/03 "베어허그법, 정작 '대주주 지분 매각'은 비켜가나", "한국형
-        # 베어허그 실효성 공방": a proposed takeover-notice rule, not a deal.
-        return "bear-hug-rule"
+    topic, _ = bear_hug_evidence(title, snippet)
+    if topic:
+        return topic
     cap = re.search(
         r"(?:대주주\s*)?(?:지분|소유)\s*(?:\d+(?:\.\d+)?\s*%\s*)?(?:제한|상한|규제|한도)", title)
     if cap and re.search(r"추진|도입|법안|개정|제동|반대|반발|입법|시행|확정|의결|발의", title) and not re.search(

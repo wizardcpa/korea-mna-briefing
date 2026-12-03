@@ -1,0 +1,70 @@
+name: Archived briefing review
+
+on:
+  pull_request:
+    paths:
+      - "newsclipper/**"
+      - "requirements.txt"
+      - "config/**"
+      - "scripts/*replay*.py"
+      - "tests/fixtures/briefing_replay/**"
+      - ".github/workflows/briefing-replay.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: briefing-replay-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  archived-mornings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt
+      - name: Retrieve the last 21 delivered collections
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/prepare_archive_replay.py --repo "$GITHUB_REPOSITORY" --out "$RUNNER_TEMP/archive"
+      - name: Replay in order without sending
+        run: |
+          # Reuse compiled patterns across the 21 days on the pinned CPython runner.
+          python -u -c 'import re, runpy
+          re._MAXCACHE = 32768
+          re._MAXCACHE2 = 4096
+          runpy.run_path("scripts/replay_briefing_sequence.py", run_name="__main__")' \
+            --manifest "$RUNNER_TEMP/archive/manifest.json" \
+            --ledger "$RUNNER_TEMP/archive/baseline.json" \
+            --receipts .delivery-receipts --out "$RUNNER_TEMP/review"
+      - name: Report changes and failed checks
+        if: always()
+        shell: python {0}
+        run: |
+          import json, os, pathlib
+          root = pathlib.Path(os.environ["RUNNER_TEMP"]) / "review"
+          if (root / "progress.json").exists():
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+                  print("|발송일|실제 건수|재생 건수|검증 실패|\n|---|---:|---:|---|", file=out)
+                  for row in json.loads((root / "progress.json").read_text()):
+                      failed = [k for k, v in row["checks"].items() if not v]
+                      print("|{}|{}|{}|{}|".format(row["date"], row["original_card_count"], row["card_count"], ", ".join(failed) or "0"), file=out)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline-editorial-review
+          retention-days: 14
+          path: |
+            ${{ runner.temp }}/review/progress.json
+            ${{ runner.temp }}/review/sequence-verification.json
+            ${{ runner.temp }}/review/day-*/changes.json
+            ${{ runner.temp }}/review/day-*/verification.json
+            ${{ runner.temp }}/review/day-*/preview/telegram.txt

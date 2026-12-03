@@ -1,0 +1,5 @@
+{
+  "groups": [
+    {"name": "항공 3사 합병 승인 보존", "title_contains_any": ["진에어"], "title_contains_all": ["합병"], "card_count": 1}
+  ]
+}

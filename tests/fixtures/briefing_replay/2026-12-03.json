@@ -1,0 +1,20 @@
+{
+  "groups": [
+    {
+      "name": "원스토어 교환일 정정",
+      "title_contains_any": ["원스토어"],
+      "match_source_urls": ["20261202000305"],
+      "card_count": 1,
+      "title_must_contain": ["원(옛 넥써쓰)", "원스토어", "12월 8일→18일"],
+      "metadata_must_contain": ["신주 상장 예정일 2027년 1월 8일"],
+      "public_section": "기업재편"
+    },
+    {"name": "경력과 추측", "title_contains_any": ["SK플래닛"], "card_count": 0},
+    {"name": "인수 후 홍보", "title_contains_any": ["노부은행"], "card_count": 0},
+    {"name": "전날 보낸 항공 3사 합병 승인 반복", "title_contains_any": ["진에어"], "title_contains_all": ["합병"], "card_count": 0},
+    {"name": "기관 누적 실적", "title_contains_any": ["김해의생명", "V:Launch", "벤처플랫폼 투자유치"], "card_count": 0},
+    {"name": "국내 공개매수 보존", "title_contains_any": ["메타바이오메드"], "card_count": 1, "public_section": "국내 M&A"},
+    {"name": "프리 시리즈A 기록", "title_contains_any": ["홈앤코"], "card_count": 1, "required_facts": ["round:pre-a"], "forbidden_facts": ["round:series-a"]},
+    {"name": "신규 투자금 보존", "title_contains_any": ["다다닥헬스케어"], "card_count": 1, "title_must_contain": ["37억"]}
+  ]
+}
