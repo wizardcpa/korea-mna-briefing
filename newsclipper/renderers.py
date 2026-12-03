@@ -4330,6 +4330,10 @@ def _card_amount_tag(cluster: IssueCluster, primary: ClassifiedItem, lines: list
         return ""
     if funding_amount_review(cluster).get("suppress_amount"):
         return ""
+    if history_event_id(cluster).endswith("|merger"):
+        # 12/03 BNK "경남·부산은행 합병 논의 중단해야" showed "약 1조 2,000억 원"
+        # from a snippet: a merger has no price beyond what its headline says.
+        return ""
     # Cards that deliberately withhold a figure stay that way: a voting-cap
     # change, an exploratory approach's budget, or an amount held for review.
     if any(member.item.metadata.get("voting_cap_subscription_evidence")

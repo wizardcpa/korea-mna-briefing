@@ -219,7 +219,7 @@ def is_funding_program_cumulative_result(title: str, snippet: str = "") -> bool:
         # 107억"), not one named member ("지원기업 (주)오너브, 62억").
         re.search(r"(?:보육|산하|입주|지원|육성|참여|선정|졸업)기업(?:들)?(?:[,，]|이|은|는|의)?(?:올해|누적|총|\d)", dense)
         or re.search(r"투자유치\s*실적|\d+(?:곳|개사|개기업|개팀)\s*[\d,.]+\s*(?:조|억)", dense)
-        or re.search(r"(?:진흥원|센터|재단|협회|산업은행|기술보증기금|신용보증기금|벤처플랫폼|플랫폼)\s*(?:의|,)?\s*.{0,12}투자유치\s*[\d,.]+\s*(?:조|억)", dense)
+        or re.search(r"(?:진흥원|센터|재단|협회|산업은행|기술보증기금|신용보증기금|벤처플랫폼|플랫폼)\s*(?:의|,)?\s*.{0,24}투자유치\s*[\d,.]+\s*(?:조|억)", dense)
     ):
         return True
     return bool(
