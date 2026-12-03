@@ -305,6 +305,10 @@ def _declared_korean_trade(item, cluster_declared: set[str] | None = None) -> di
     if item.origin == "dart":
         if re.search(r"영업\s*(?:양수|양도)", item.title) and item.metadata.get("dart_detail_status") == "ok":
             return {"target": item.title.partition(" - ")[0].strip()}
+        if re.search(r"공개매수(?:신고서|설명서)", item.title):
+            # 12/03 "메타바이오메드 - 공개매수신고서": a tender filed under the
+            # name of a Korean-listed target.
+            return {"target": item.title.partition(" - ")[0].strip()}
         return {}
     trade = _article_trade(item)
     if not trade:
@@ -323,11 +327,23 @@ def _declared_korean_trade(item, cluster_declared: set[str] | None = None) -> di
                                                re.sub(r"\s+", "", korean_name_stem(value)).casefold()})
 
     result = {}
-    if matches(actor):
+    if matches(actor) or _korean_group_name(actor):
         result["actor"] = actor
-    if matches(target) or re.search(r"[가-힣A-Za-z]{2,}코리아$", target or ""):
+    if matches(target) or re.search(r"[가-힣A-Za-z]{2,}코리아$", target or "") or _korean_group_name(target):
+        # 12/03 "KHI그룹, 조선 기자재사 '현대힘스' 인수 검토": a target carrying
+        # a Korean group name is a Korean company.
         result["target"] = target
     return result
+
+
+def _korean_group_name(name: str) -> bool:
+    """현대힘스, SK플래닛: a Korean group prefix with no foreign place before it."""
+    from newsclipper.taxonomy import KOREAN_PARTY_TERMS
+    key = re.sub(r"\s+", "", name or "").lower()
+    return len(key) >= 3 and any(
+        key.startswith(term) and len(term) >= 2 and not re.fullmatch(r"[a-z0-9&]{1,3}", term) or
+        (re.fullmatch(r"[a-z0-9&]{2,3}", term) and re.match(re.escape(term) + r"(?=[가-힣])", key))
+        for term in (str(t).lower() for t in KOREAN_PARTY_TERMS) if term)
 
 
 def prepare_target_markets(clusters, as_of: date):

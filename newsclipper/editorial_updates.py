@@ -21,6 +21,11 @@ def supervision_topic(title: str, snippet: str = "") -> str:
         # 12/01: fifteen reports of the KFTC's revised merger-notification
         # rules were split into fifteen M&A cards and held for geography.
         return "kftc:merger-notification-rules"
+    if (re.search(r"베어\s*허그\s*법|한국형\s*베어\s*허그|곰의\s*포옹", title)
+            or (re.search(r"베어\s*허그", title) and re.search(r"제도|도입|입법|규정|실효성|개정|법안", title))):
+        # 12/03 "베어허그법, 정작 '대주주 지분 매각'은 비켜가나", "한국형
+        # 베어허그 실효성 공방": a proposed takeover-notice rule, not a deal.
+        return "bear-hug-rule"
     cap = re.search(
         r"(?:대주주\s*)?(?:지분|소유)\s*(?:\d+(?:\.\d+)?\s*%\s*)?(?:제한|상한|규제|한도)", title)
     if cap and re.search(r"추진|도입|법안|개정|제동|반대|반발|입법|시행|확정|의결|발의", title) and not re.search(

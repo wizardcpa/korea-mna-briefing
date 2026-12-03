@@ -2937,6 +2937,9 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
     # 12/02 "LG생건, 2100억 투입한 해태htb 결국 매각": an adverb between the
     # target and its verb hid 해태htb, so the seller keyed the sale.
     title = _ADVERB_BEFORE_TRANSACTION_RE.sub(" ", title)
+    # 12/03 "BNK금융, 경남·부산은행 합병": a shared suffix names both banks.
+    title = re.sub(r"(?<![가-힣])([가-힣]{2,4})·([가-힣]{2,4})(은행|저축은행|증권|생명|화재|카드|캐피탈)(?![가-힣])",
+                   lambda m: m[0] if re.search(r"(?:은행|증권|생명|화재|카드|캐피탈)$", m[1]) else f"{m[1]}{m[3]}·{m[2]}{m[3]}", title)
     # 12/02 "다올 품는 유진증권, 3002억원에 인수 추진" yielded no company and
     # joined an unrelated 유진증권 filing. "X 품는 Y," names target and buyer.
     embrace = re.match(rf"^\s*(?P<target>{COMPANY_CORE})\s+품는\s+(?P<buyer>{COMPANY_CORE})\s*[,，]", title)
@@ -5041,6 +5044,7 @@ _GENERIC_DEAL_NOUNS = frozenset({
 _CONTEXT_NOUNS = frozenset({
     "부진", "실적부진", "주가부진", "여파", "압박", "부담", "악화", "적자", "침체", "경영난", "자금난", "재정난",
     "마련", "위해", "만큼", "내외", "재산권", "점포", "폐점", "매장", "유치", "자금조달", "조달", "부동산",
+    "소송", "사채", "상환", "지출", "차입", "배당", "주주환원",
 })
 
 

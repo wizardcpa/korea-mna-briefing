@@ -651,6 +651,12 @@ def _clean_company_value(value: str) -> str:
         value = numbered_parts[-1]
     value = re.sub(r"^\s*\(?\d+\)?[.)]?\s*", "", value)
     value = re.sub(r"\s+외\s+(?:공개매수\s*)?응모주주.*$", "", value, flags=re.IGNORECASE)
+    # 12/02-03: "우리금융지주(대한민국)", "전진건설로봇 주식회사 (대한민국)",
+    # "한라글로벌해운(주) (예정)", "메타바이오메드(이하 \"대상회사\")": a
+    # nationality, a planned-entity note or a defined term is no part of the name.
+    for _ in range(2):
+        value = re.sub(r"\s*\(\s*(?:대한민국|한국|Republic\s+of\s+Korea|Korea|예정|가칭|설립\s*예정|신설\s*예정|이하[^)]*)\s*\)\s*$",
+                       "", value, flags=re.IGNORECASE)
     value = re.sub(r"\s+", " ", value).strip(" .,:;|-/")
     if EXECUTIVE_ROLE_PREFIX_RE.search(value):
         return ""
