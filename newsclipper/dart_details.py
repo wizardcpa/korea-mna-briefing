@@ -325,9 +325,10 @@ def extract_dart_transaction_detail(
     if "주식교환" in _normalize_label(report_name) and (exchange := _share_exchange_roles(rows, issuer)):
         # 12/01 "SK - 주식교환ㆍ이전결정" and "에스케이에코플랜트 - 주식교환ㆍ
         # 이전결정" are one exchange; both filings name the future parent.
+        parent, target = exchange["buyer"][0], exchange["target"][0]
         result["transaction_party_roles"] = exchange
-        result["transaction_parties"] = [issuer] + [name for values in exchange.values() for name in values
-                                                    if _company_key(name) != issuer_key]
+        result["transaction_parties"] = [parent, target]
+        result.setdefault("transaction_material_fields", {}).update(target=target, parties=[parent, target])
     if transaction_type == "acquisition" and (distribution := in_kind_distribution(rows)):
         # 12/02 유진기업·동양·유진증권 "타법인주식및출자증권취득결정" for
         # 우리금융지주: shares received when a PEF they invested in as LPs was
@@ -363,13 +364,15 @@ def in_kind_distribution(rows: list[list[str]]) -> dict[str, str]:
 
 def _share_exchange_roles(rows: list[list[str]], issuer: str) -> dict[str, list[str]]:
     """The complete parent and the company exchanged into it."""
-    counterparty = parent = ""
+    counterparty = parent = subsidiary = ""
     for cells in rows:
         normalized = [_normalize_label(value) for value in cells]
+        if len(cells) >= 2 and normalized[0] == "종속회사인":
+            subsidiary = _clean_company_value(cells[1])
         if any("대상법인" in value for value in normalized) and any("회사명" in value for value in normalized):
             index = next(i for i, value in enumerate(normalized) if "회사명" in value)
             counterparty = counterparty or _clean_company_value(cells[index + 1]) if index + 1 < len(cells) else counterparty
-        if any("완전모회사" in value for value in normalized) and len(cells) >= 2:
+        if any(value.endswith(("완전모회사명", "완전모회사")) for value in normalized) and len(cells) >= 2:
             parent = parent or _clean_company_value(cells[-1])
     if not parent or not counterparty:
         return {}
@@ -377,8 +380,13 @@ def _share_exchange_roles(rows: list[list[str]], issuer: str) -> dict[str, list[
     def key(value: str) -> str:
         return _company_key(re.sub(r"\([^)]*\)|주식회사|㈜|\(주\)", "", value))
 
-    target = issuer if key(issuer) != key(parent) else counterparty
-    if key(target) == key(parent):
+    # Compare the two roles printed in the exchange table. The submitting
+    # company can have a new name, or report on behalf of its subsidiary.
+    if key(counterparty) == key(parent):
+        target = subsidiary or issuer
+    else:
+        target = counterparty
+    if not key(target) or key(target) == key(parent):
         return {}
     target = re.sub(r"\s*주식회사\s*|\s*\([^)]*\)\s*", "", target).strip() or target
     parent = re.sub(r"\s*주식회사\s*|\s*\([^)]*\)\s*", "", parent).strip() or parent
@@ -424,6 +432,9 @@ def extract_correction_changes(rows: list[list[str]]) -> dict[str, Any]:
             after = next(index for index, value in enumerate(normalized) if value in {"정정후", "정정후내용"})
             header = (0, before, after)
             continue
+        if header == (0, 2, 3) and len(cells) == 3 and re.search(r"교환|신주권|신주의\s*상장", cells[0]):
+            # A vertically merged reason cell appears only in the first row.
+            cells = [cells[0], "", cells[1], cells[2]]
         if header is None or len(cells) <= max(header):
             continue
         item, before, after = (re.sub(r"\s+", " ", cells[index]).strip() for index in header)

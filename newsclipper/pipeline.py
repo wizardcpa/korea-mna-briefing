@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from newsclipper.editorial_updates import bind_corrected_payment_schedules, bind_superseded_loi_questions
+from newsclipper.share_exchange import bind_share_exchange_updates
 
 import json
 import os
@@ -235,6 +236,7 @@ def run_pipeline(
         _coalesce_recent_canonical_items(recent_items)
     )
     bind_corrected_payment_schedules(classification_items)
+    bind_share_exchange_updates(classification_items)
     bind_superseded_loi_questions(classification_items)
     bind_corporate_equity_reviews(classification_items)
     classified = [classify_item(item, queries) for item in classification_items]

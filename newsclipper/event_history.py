@@ -1,6 +1,9 @@
 from __future__ import annotations
 
-from newsclipper.editorial_updates import company_denied_sale, disclosed_family_gift, loi_receipt, quoted_sale_subject
+from newsclipper.editorial_updates import (
+    BEAR_HUG_TOPIC, bear_hug_evidence, company_denied_sale,
+    disclosed_family_gift, loi_receipt, quoted_sale_subject,
+)
 
 import hashlib
 import html
@@ -1845,6 +1848,9 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     items = [item for item in items if item.item.origin == "dart" or not headline_is_operational_investment(item.item.title, item.item.raw_snippet)]
     if not items:
         return {"status:observed"}
+    policy_stages = [bear_hug_stage(row.item) for row in items]
+    if all(policy_stages):
+        return {max(policy_stages, key=POLICY_PHASE_RANK.get)}
     independent = []
     inquiry_facts: set[str] = set()
     for row in items:
@@ -1859,6 +1865,8 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         if independent:
             inquiry_facts.update(material_event_facts(independent))
         return inquiry_facts or {"status:observed"}
+    if items and all(row.item.metadata.get("_exchange_update") for row in items):
+        return {row.item.metadata["_exchange_update"]["fact"] for row in items}
     schedules = [row for row in items if row.item.origin == "dart" and row.item.metadata.get("_corrected_payment_schedule")]
     if schedules:
         # The filing name repeats the original contract. Only the corroborated
@@ -3093,6 +3101,10 @@ def _history_event_id_with_entity_identity(cluster: IssueCluster) -> str:
         # Same-day variants coalesced in preflight keep the winner's ID.
         return cluster.key
     semantic_id = cluster_event_id(cluster)
+    if semantic_id.startswith("exchange:") and all(
+        item.item.metadata.get("_exchange_update", {}).get("key") == semantic_id for item in cluster.items
+    ):
+        return "event:" + semantic_id
     if semantic_id.startswith("event:ownership-transfer:"):
         return semantic_id
     if any(_coordinated_affiliate_merger_key(item) for item in cluster.items):
@@ -3440,6 +3452,11 @@ def _matching_previous_entries(
     current_titles: tuple[str, ...] = (),
 ) -> list[dict[str, Any]]:
     matching_ids: set[str] = set()
+    if event_id == "event:policy:supervision:" + BEAR_HUG_TOPIC:
+        # Earlier releases used a calendar week, and initially mistook the
+        # bill itself for a sale target. Neither legacy key proves passage.
+        matching_ids.add("event:ownership-transfer:베어허그법")
+        matching_ids.update(key for key in events if re.fullmatch(re.escape(event_id) + r":\d{4}-W\d{2}", key))
     if event_id.startswith("event:ownership-transfer:") and current_titles:
         # 11/24 sent "인스피언 - 타법인주식및출자증권취득결정" as
         # event:deal:라온시큐리티|인스피언; 12/01 "인스피언, 라온시큐리티 인수
@@ -3447,6 +3464,9 @@ def _matching_previous_entries(
         # named in today's headline is that delivered deal.
         target = event_id.removeprefix("event:ownership-transfer:")
         titles = [compact_entity_text(title) for title in current_titles]
+        unit_candidates = set()
+        unit_sale = all(re.search(r"사업(?:부|부문)?(?:매각|양도)|영업양도", title) and target in title
+                        for title in titles)
         for previous_id, entry in events.items():
             parts = re.fullmatch(r"event:deal:([^|:]+)\|([^|:]+)\|acquisition", previous_id)
             if not parts or target not in parts.groups() or not isinstance(entry, dict):
@@ -3457,14 +3477,17 @@ def _matching_previous_entries(
             person_group = bool(re.search(r"외\d+(?:인|명)$", other))
             # 12/03 "영진약품, 소송·사채 상환에 378억원 지출…KT&G 차입 이어
             # 사업부 매각" revisits the unit sale to 안국약품 sent on 12/02.
-            unit_sale_followup = bool(
-                entry.get("last_sent")
-                and current_time - _parse_ledger_timestamp(entry["last_sent"]) <= timedelta(days=7)
-                and all(re.search(r"사업(?:부|부문)?(?:매각|양도)|영업양도", title) for title in titles)
-            )
-            if (len(other) >= 2 and entry.get("last_sent") and _entry_is_recent(entry, current_time)
-                    and all((person_group or unit_sale_followup or other in title) and target in title for title in titles)):
+            if len(other) < 2 or not entry.get("last_sent") or not _entry_is_recent(entry, current_time):
+                continue
+            if all((person_group or other in title) and target in title for title in titles):
                 matching_ids.add(previous_id)
+            elif (unit_sale and "control:business_transfer" in entry.get("facts", [])
+                  and timedelta(0) <= current_time - _parse_ledger_timestamp(entry["last_sent"]) <= timedelta(days=7)):
+                unit_candidates.add(previous_id)
+        # A generic division sale cannot identify which of two recent transfers
+        # it follows. Never borrow a second deal's history alongside a named one.
+        if not matching_ids and len(unit_candidates) == 1 and event_id not in events:
+            matching_ids.update(unit_candidates)
     merger = re.fullmatch(r"event:deal:([^|:]+)\|([^|:]+)\|merger", event_id)
     if merger and current_titles:
         # 11/17 sent the 진에어·에어부산·에어서울 merger as
@@ -6102,8 +6125,12 @@ def _identity_implied_sent_facts(
     event_id: str,
     previous_entries: list[dict[str, Any]],
 ) -> set[str]:
-    """Recover a fact that was necessarily visible in a delivered funding ID."""
+    """Recover facts necessarily visible in the earlier delivery."""
 
+    if event_id == "event:policy:supervision:" + BEAR_HUG_TOPIC and any(
+        entry.get("last_sent") for entry in previous_entries
+    ):
+        return {"policy-status:reported"}
     if not event_id.startswith("event:funding:"):
         return set()
     discriminator = event_id.removeprefix("event:funding:").partition(":")[2]
@@ -6202,6 +6229,18 @@ def _fund_size_facts(text: str) -> set[str]:
         f"fund-size:{canonical_korean_won_amount(amount.eok)}"
         for amount in iter_korean_won_amounts(text)
     }
+
+
+def bear_hug_stage(item: NewsItem) -> str:
+    # A policy mention may sit beside the passage of an unrelated act.
+    # Require the bill to be named again before using an article lead.
+    topic, clauses = bear_hug_evidence(item.title, item.raw_snippet)
+    if not topic or item.origin == "dart":
+        return ""
+    facts = {"policy-status:reported"}
+    for clause in clauses:
+        facts.update(_policy_status_facts(clause).intersection(POLICY_PHASE_RANK))
+    return max(facts, key=lambda fact: (POLICY_PHASE_RANK[fact], fact))
 
 
 def _policy_status_facts(text: str) -> set[str]:

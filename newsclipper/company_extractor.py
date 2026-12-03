@@ -1795,6 +1795,8 @@ def evidence_transaction_target(title: str, snippet: str = "") -> str:
     A generic target in a headline can be filled from a current lead clause;
     later portfolio/history text and multiple named targets remain ambiguous.
     """
+    if subject := executive_background_sale_target(title):
+        return subject
     if subject := advised_current_sale_subject(title, snippet):
         return subject
     multiword = re.search(
@@ -2065,13 +2067,35 @@ def _headline_process_target(clause: str) -> str:
 
 
 @lru_cache(maxsize=8192)
-def headline_primary_transaction_clause(title: str) -> str:
-    """Scope mixed sale-process headlines to their first named event.
+def executive_current_deal(title: str) -> str:
+    """Keep the new action following the incoming executive's previous deal."""
+    match = re.match(
+        rf"^\s*(?:\[[^\]]+\]\s*)*(?P<name>{COMPANY_CORE})\s*[,，]\s*[^,，…]{{1,50}}?"
+        r"(?:매각|인수|합병)(?:을|를)?\s*(?:이끈|주도한|성사시킨)\s*"
+        r"(?:CEO|대표|최고경영자|주역)[^…⋯,，]{0,24}(?:…|⋯|\.{2,})\s*"
+        r"(?P<action>.+)$", title, re.I,
+    )
+    if not match or not re.search(r"매각|인수|합병|공개매수", match["action"]):
+        return ""
+    name = clean_company_candidate(match["name"])
+    if not name:
+        return ""
+    action = match["action"]
+    if re.match(r"(?:분리\s*|경영권\s*)?매각", action):
+        return f"{name} {action}"
+    return f"{name}, {action}"
 
-    The complete source title remains available in NewsItem.title. This only
-    applies when BOTH sides of an ellipsis independently name a sale target.
-    Ordinary supplementary clauses and seller/buyer phrasing stay intact.
-    """
+
+def executive_background_sale_target(title: str) -> str:
+    match = re.match(rf"({COMPANY_CORE})\s+(?:분리\s*|경영권\s*)?매각", executive_current_deal(title))
+    return match[1] if match else ""
+
+
+@lru_cache(maxsize=8192)
+def headline_primary_transaction_clause(title: str) -> str:
+    """Scope mixed headlines to the live transaction while preserving the source title."""
+    if current := executive_current_deal(title):
+        return current
     clauses = re.split(r"\s*(?:…|⋯|\.{2,}|·{2,})\s*", title, maxsplit=1)
     if len(clauses) != 2:
         return title
@@ -2094,7 +2118,7 @@ def headline_primary_transaction_clause(title: str) -> str:
 def primary_transaction_evidence_snippet(title: str, snippet: str) -> str:
     """Keep named secondary headline events out of the first deal's facts."""
     primary = headline_primary_transaction_clause(title)
-    if primary == title:
+    if primary == title or executive_current_deal(title):
         return snippet
     secondary_clause = title[len(primary):].lstrip(" …⋯.")
     secondary = _headline_process_target(secondary_clause)
@@ -2154,6 +2178,8 @@ def headline_primary_transaction_target(title: str, snippet: str = "") -> str:
     complete that headline only when its explicit sale target is also named
     in the headline; another portfolio company cannot supply the target.
     """
+    if target := executive_background_sale_target(title):
+        return target
     if target := failed_sale_headline_target(title):
         return target
     portfolio_pair = portfolio_prefixed_acquisition_parties(title)
@@ -3527,6 +3553,9 @@ def attach_companies(item: NewsItem) -> None:
         item.metadata['transaction_party_roles'] = {'target': [rumor['target']]}
         item.metadata['transaction_parties'] = [rumor['target']]
     primary_title = headline_primary_transaction_clause(item.title)
+    if subject := executive_background_sale_target(item.title):
+        item.metadata["transaction_party_roles"] = {"target": [subject]}
+        item.metadata["transaction_parties"] = [subject]
     advised_subject = advised_current_sale_subject(item.title, item.raw_snippet) if item.origin != "dart" else ""
     if advised_subject:
         item.metadata["transaction_party_roles"] = {"target": [advised_subject]}

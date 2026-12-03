@@ -73,6 +73,7 @@ from newsclipper.event_history import (
     _capital_market_pending_status_facts,
     _capital_market_status_facts,
     _policy_status_facts,
+    bear_hug_stage,
     _price_facts,
     _amount_is_bound_capital_spending,
     cluster_event_aliases,
@@ -1493,6 +1494,21 @@ def _telegram_supplement_entries(
     title = title or _telegram_display_title(item.item.title, source_url=item.item.url)
     title_facts = _telegram_title_facts(item, title)
     evidence = material_event_facts([item]) if evidence_facts is None else evidence_facts
+    if exchange := item.item.metadata.get("_exchange_update"):
+        return [(exchange["listing"], set())] if exchange["listing"] else []
+    if fact := bear_hug_stage(item.item):
+        if fact in title_facts or fact not in evidence:
+            return []
+        label = {
+            "policy-status:proposal": "법안 발의",
+            "policy-status:subcommittee-passed": "법안소위 통과",
+            "policy-status:committee-passed": "상임위 통과",
+            "policy-status:passed": "국회 본회의 통과",
+            "policy-status:promulgated": "법령 공포",
+            "policy-status:effective": "법령 시행",
+            "policy-status:effective-pending": "시행 예정",
+        }.get(fact)
+        return [("베어허그법 " + label, {fact})] if label else []
     entries: list[tuple[str, set[str]]] = []
     # 11/27: a news card keeps the publisher's headline. A company denial or
     # a gift stated only in the article body is shown here, not written into
@@ -2563,6 +2579,8 @@ def _telegram_link_title_facts(item: ClassifiedItem) -> set[str]:
 def _telegram_title_facts(item: ClassifiedItem, title: str) -> set[str]:
     """Extract headline evidence without inheriting hidden parser metadata."""
 
+    if exchange := item.item.metadata.get("_exchange_update"):
+        return {exchange["fact"]} if exchange["title"] in title else set()
     if item.item.origin != "dart" and (inquiry := acquisition_inquiry_evidence(title)):
         return {"status:acquisition-inquiry"} if inquiry["role"] == "disclosure" else {"status:observed"}
     if schedule := item.item.metadata.get("_corrected_payment_schedule"):
@@ -3604,7 +3622,8 @@ def _is_low_value_dart_correction(
     non_party_deltas = {
         value for value in visible_deltas if not value.startswith("party:")
     }
-    schedule_deltas = {fact for fact in non_party_deltas if fact.startswith("condition:payment-schedule:")}
+    schedule_deltas = {fact for fact in non_party_deltas
+                       if fact.startswith(("condition:payment-schedule:", "condition:exchange-date:"))}
     if schedule_deltas:
         primary = _cluster_primary_item(cluster)
         if schedule_deltas.intersection(_telegram_title_facts(primary, delivery_cluster_title(cluster))):
@@ -3925,6 +3944,8 @@ def _withdrawal_title(primary: ClassifiedItem) -> str:
 
 
 def _cluster_title_override(cluster: IssueCluster, primary: ClassifiedItem) -> str:
+    if exchange := primary.item.metadata.get("_exchange_update"):
+        return exchange["title"]
     if title := _withdrawal_title(primary):
         return title
     if schedule := primary.item.metadata.get("_corrected_payment_schedule"):
@@ -6897,6 +6918,7 @@ def _cluster_to_dict_with_entity_identity(
             "display_title": display_title,
             "changes": (["financing_options"] if presentation["title"] and primary.item.metadata.get("corporate_equity_review") else
                         ["voting_cap_terms"] if presentation["title"] and primary.item.metadata.get("voting_cap_subscription_evidence") else
+                        ["exchange_schedule_change"] if primary.item.metadata.get("_exchange_update") else
                         ["funding_amount_uncertainty"] if presentation["title"] else
                         ["complete_source_clause"] if complete_headline_prefix(primary.item.title, source_url=primary.item.url) else
                         ["primary_event_clause"] if headline_primary_transaction_clause(primary.item.title) != primary.item.title else

@@ -29,7 +29,7 @@ from newsclipper.geography_evidence import all_headline_subjects_verified_foreig
 from newsclipper.corporate_funding_review import clear_equity_review, equity_review_matches_article, financing_review_issuer
 
 from newsclipper.company_extractor import (
-    attach_companies, extract_companies, headline_primary_transaction_clause,
+    attach_companies, executive_background_sale_target, extract_companies, headline_primary_transaction_clause,
     korean_name_stem, snippet_declared_korean_parties,
     headline_primary_transaction_target, is_plausible_transaction_entity,
     headline_personnel_change_subject,
@@ -991,6 +991,8 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
     if item.origin != "dart" and (target := quoted_sale_subject(item.title, item.raw_snippet)):
         item.metadata["transaction_party_roles"] = {"target": [target]}
         stage, stage_tags = "진행 중 딜/매각설", ["매각 검토"]
+    if item.metadata.get("_exchange_update"):
+        stage, stage_tags = "진행 중 딜/매각설", ["주식교환 일정 변경"]
     taxonomy = infer_editorial_taxonomy(item, stage)
     if taxonomy.event_type == EVENT_MARKET_INSIGHT and portfolio_finance_rebuttal_evidence(item.title, item.raw_snippet):
         # A current explanation of an old buyout's financing is commentary.
@@ -1127,7 +1129,36 @@ def _is_entry_strategy_shift_headline(title: str) -> bool:
     return not re.search(r"[가-힣A-Za-z0-9&]{2,}\s*(?:의\s*)?(?:지분|경영권)\s*(?:\d+\s*%\s*)?(?:인수|취득|투자)", title.split("…")[-1].split("→")[0])
 
 
+def _has_current_sale_step(subject: str, title: str, snippet: str) -> bool:
+    # Other portfolio exits in an executive profile cannot establish this sale.
+    current = re.split(r"…|⋯|\.{2,}", title, maxsplit=1)[-1]
+    for clause in [current, *re.split(r"[.!?…⋯|\n]", snippet)]:
+        if clause != current and subject not in clause:
+            continue
+        if re.search(r"지난해|과거|당시|경우|가정|관측|전망|예상|가능성|미선정|검토하지|계획이?\s*없", clause):
+            continue
+        if re.search(r"매각설\s*(?:부인|해명)|사실무근|매각\s*(?:주관사|자문사|공고|착수|추진|철회|중단|계약|완료)|"
+                     r"(?:예비|본)입찰|우선\s*협상|(?:원매자|인수\s*후보)\s*(?:와|에)?\s*(?:접촉|협상)", clause):
+            return True
+    return False
+
+
+def _is_post_acquisition_promotion(title: str, snippet: str) -> bool:
+    if not re.search(r"(?:협력|시너지|제휴)\s*(?:강화|확대|창출|본격화)|공동\s*마케팅", title):
+        return False
+    past = re.compile(r"(?:인수|합병)\s*(?:이?후|\d+\s*(?:주년|년|개월)|한\s*지)|(?:지난해|작년|과거).{0,50}?(?:인수|합병)")
+    if not past.search(title) and not past.search(snippet):
+        return False
+    if re.search(r"인수|매각|합병|지분|증자|경영권|분할|손상차손|영업권|구조조정|통합\s*(?:비용|완료)|"
+                 r"매출|영업이익|순이익|손실|흑자|적자", past.sub("", title)):
+        return False
+    return not re.search(r"(?:추가|잔여)\s*지분.{0,15}(?:취득|인수|매입)|(?:이번|신규|추가)\s*(?:유상증자|합병|인수)|"
+                         r"지분.{0,12}추가\s*(?:취득|인수|매입)|합병\s*(?:결의|승인)|영업권\s*손상", snippet)
+
+
 def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
+    if item.metadata.get("_exchange_update"):
+        return True
     text = f"{item.title} {item.raw_snippet}"
     title = item.title
     if item.metadata.get("_loi_question_superseded"):
@@ -1138,6 +1169,12 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
         return False
     if item.origin != "dart" and supervision_topic(title, item.raw_snippet):
         return not ("컨퍼런스" in title and "수상" in title)
+    if item.origin != "dart":
+        target = executive_background_sale_target(title)
+        if target and re.search(r"매각설|매각\s*(?:관측|가능성)", title):
+            return _has_current_sale_step(target, title, item.raw_snippet)
+        if _is_post_acquisition_promotion(title, item.raw_snippet):
+            return False
     if item.origin != "dart" and re.match(r"^\s*\[[^\]]*(?:캘린더|주간\s*일정|이번\s*주)[^\]]*\]", title):
         # "[M&A 캘린더] [11월 30일~12월 4일] 이음PE, … 디앤티 인수 마무리" lists
         # the week's scheduled steps; it is not a report that they happened.

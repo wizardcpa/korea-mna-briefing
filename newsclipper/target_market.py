@@ -10,7 +10,10 @@ import time
 from urllib.parse import urlsplit
 
 from newsclipper.country_codes import ISO_ALPHA2
-from newsclipper.company_extractor import korean_name_stem, project_stake_parties, snippet_declared_korean_parties
+from newsclipper.company_extractor import (
+    executive_background_sale_target, executive_current_deal, korean_name_stem, project_stake_parties,
+    snippet_declared_korean_parties,
+)
 from newsclipper.geography_evidence import (
     _article_text, _fetch_article, _load_registry, _valid_registry_row, _location_evidence, _PLACES,
     _KOREAN_OPERATING_REGIONS,
@@ -116,10 +119,13 @@ def _article_trade(item):
         if kind and isinstance(targets, list) and len(targets) == 1 and isinstance(targets[0], str):
             return kind, item.title.partition(" - ")[0], targets[0]
         return None
+    if subject := executive_background_sale_target(item.title):
+        return "open_sale", "", subject
     if project_stake := project_stake_parties(item.title, item.raw_snippet):
         buyer, target, _seller = project_stake
         return "buyer", buyer, target
-    head = re.split(r"[…⋯]|\.{3}|\s\|\s", transaction_geography_headline(item.title), maxsplit=1)[0]
+    title = executive_current_deal(item.title) or transaction_geography_headline(item.title)
+    head = re.split(r"[…⋯]|\.{3}|\s\|\s", title, maxsplit=1)[0]
     actor = _ACTOR.match(head)
     if _INCIDENTAL.search(head):
         return None
@@ -225,7 +231,9 @@ def assess_target_market(cluster, profiles):
                                    for r in cluster.items if r.item.origin != "dart"))
     for classified in items:
         item = classified.item
-        title = transaction_geography_headline(item.title)
+        title = executive_current_deal(item.title) or transaction_geography_headline(item.title)
+        if subject := executive_background_sale_target(item.title):
+            title = subject + " 매각"
         # A consequence, comparison or second headline is not the object.
         head = re.split(r"[…⋯]|\.{3}", title, maxsplit=1)[0]
         meta = item.metadata
@@ -252,9 +260,21 @@ def assess_target_market(cluster, profiles):
         elif named_golf and _object(named_golf[1], head):
             add("KR", named_golf[1], "located_asset", item.url)
         parties = validated_geography_parties(item)
+        # A country directly qualifying the object ("삼성베트남법인") names
+        # the target's location even when the parent's brand is Korean.
+        located_subsidiary = False
+        if "법인" in head:
+            for country, places in _PLACES.items():
+                location = re.search(
+                    rf"(?P<target>[가-힣A-Za-z0-9&.-]*(?:{places})\s*(?:현지\s*)?법인)"
+                    rf"{Q}(?:을|를|의)?\s+{PART}{PRICE}{ACTION}", head,
+                )
+                if location:
+                    add(country, location["target"], "located_target", item.url)
+                    located_subsidiary = True
         korean_participant |= any(p["role"] in {"seller", "buyer"} and p["country"] == "KR" for p in parties)
         declared = _declared_korean_trade(item, declared_names)
-        if declared.get("target"):
+        if declared.get("target") and not located_subsidiary:
             add("KR", declared["target"], "article_declared_domestic", item.url)
         korean_participant |= bool(declared.get("actor"))
         korean_participant |= any(str(meta.get(field) or "").strip().upper() == "KR"
@@ -329,21 +349,9 @@ def _declared_korean_trade(item, cluster_declared: set[str] | None = None) -> di
     result = {}
     if matches(actor):
         result["actor"] = actor
-    if matches(target) or re.search(r"[가-힣A-Za-z]{2,}코리아$", target or "") or _korean_group_name(target):
-        # 12/03 "KHI그룹, 조선 기자재사 '현대힘스' 인수 검토": a target carrying
-        # a Korean group name is a Korean company.
+    if matches(target) or re.search(r"[가-힣A-Za-z]{2,}코리아$", target or ""):
         result["target"] = target
     return result
-
-
-def _korean_group_name(name: str) -> bool:
-    """현대힘스, SK플래닛: a Korean group prefix with no foreign place before it."""
-    from newsclipper.taxonomy import KOREAN_PARTY_TERMS
-    key = re.sub(r"\s+", "", name or "").lower()
-    return len(key) >= 3 and any(
-        key.startswith(term) and len(term) >= 2 and not re.fullmatch(r"[a-z0-9&]{1,3}", term) or
-        (re.fullmatch(r"[a-z0-9&]{2,3}", term) and re.match(re.escape(term) + r"(?=[가-힣])", key))
-        for term in (str(t).lower() for t in KOREAN_PARTY_TERMS) if term)
 
 
 def prepare_target_markets(clusters, as_of: date):

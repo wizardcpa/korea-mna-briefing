@@ -1,0 +1,7 @@
+{
+  "groups": [
+    {"name": "신세계몰 계열분리 중복", "title_contains_any": ["신세계몰"], "max_card_count": 1},
+    {"name": "지역 창업 누적 실적", "title_contains_any": ["제주 청년창업기업"], "card_count": 0},
+    {"name": "상상인 연내 일정", "title_contains_any": ["상상인저축"], "forbidden_statuses": ["failed"]}
+  ]
+}

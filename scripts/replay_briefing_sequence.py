@@ -6,10 +6,69 @@ relative to the manifest, or absolute. No network or message delivery occurs.
 from __future__ import annotations
 
 import argparse
+from collections import defaultdict
+from datetime import datetime
 import json
 from pathlib import Path
+import shutil
+import sys
+from tempfile import TemporaryDirectory
 
-from replay_saved_collection import code_snapshot, replay, state_snapshot, write_json
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.audit_transaction_replay import compare
+from scripts.replay_saved_collection import REPO, code_snapshot, digest, replay, state_snapshot, write_json
+
+from newsclipper.pipeline import KST
+
+
+def read(path):
+    return path.read_text(encoding="utf-8")
+
+
+def replay_dates(entries):
+    dates = []
+    for entry in entries:
+        cutoff = datetime.fromisoformat(json.loads(read(entry["briefing"]))["collection_cutoff_at"])
+        if cutoff.tzinfo is None:
+            raise ValueError("Archive cutoff must include a timezone")
+        day = cutoff.astimezone(KST).date().isoformat()
+        if dates and day <= dates[-1]:
+            raise ValueError("Archive days must be distinct and chronological")
+        dates.append(day)
+    return dates
+
+
+def carry_visible_titles(destination, day, report, receipts):
+    # Some history checks compare the actual visible title/URL in addition to
+    # ledger facts. Supply that evidence only inside the temporary simulation.
+    message = destination / "preview" / "telegram.txt"
+    folder = receipts / day
+    folder.mkdir()
+    write_json(folder / "simulation-only.json", {
+        "provenance": "offline_simulation_only", "status": "delivered", "channel": "telegram",
+        "sent_at": report["simulated_at"],
+        "delivery": {"messages": [{"text": message.read_bytes().decode("utf-8"), "sha256": digest(message)}]},
+    })
+
+
+def compare_day(original, destination):
+    preview = destination / "preview"
+    result = compare(json.loads(read(original)), json.loads(read(preview / "briefing.json")))
+    audit = json.loads(read(preview / "collection_audit.json"))
+    reasons = {row["event_id"]: row["reason_codes"] for row in audit.get("quality_review", [])}
+    excluded = defaultdict(list)
+    for event in audit["events"]:
+        if event["outcome"] == "selected_for_delivery":
+            continue
+        for reason in reasons.get(event["event_id"]) or [event["outcome"]]:
+            excluded[reason].append(event["title"])
+    for item in audit["items"]:
+        if item["outcome"] == "classifier_irrelevant":
+            stage = item["classification"].get("stage") or "미상"
+            excluded[f"classifier_irrelevant/{stage}"].append(item["title"])
+    result["excluded_by_reason"] = {key: list(dict.fromkeys(titles)) for key, titles in excluded.items()}
+    write_json(destination / "changes.json", result)
+    return result
 
 
 def run_sequence(manifest_path: Path, ledger: Path, output: Path, receipts: Path | None):
@@ -27,24 +86,49 @@ def run_sequence(manifest_path: Path, ledger: Path, output: Path, receipts: Path
         if any(path.is_relative_to(output) for path in resolved.values()):
             raise ValueError("Sequence output must not contain source inputs")
         entries.append(resolved)
+    protected = [REPO / name for name in (".delivery-receipts", ".briefing-state", ".sent-markers")]
+    if receipts is not None:
+        protected.append(receipts.resolve())
+    if any(output.is_relative_to(directory) for directory in protected):
+        raise ValueError("Use a separate directory for simulated history")
     before_source, before_state = code_snapshot(), state_snapshot()
     output.mkdir(parents=True, exist_ok=True)
     previous = ledger.resolve()
     results = []
-    for index, entry in enumerate(entries, 1):
-        destination = output / f"day-{index:02d}"
-        replay(entry["input"], entry["briefing"], previous, destination,
-               repeat=index == len(entries), expectations=entry.get("expectations"), receipt_dir=receipts)
-        report = json.loads((destination / "verification.json").read_text(encoding="utf-8"))
-        results.append({key: report[key] for key in (
-            "input_sha256", "baseline_sha256", "source_item_count", "card_count", "section_counts", "checks")})
-        previous = destination / "simulation-only-ledger.json"
+    dates = replay_dates(entries)
+    if receipts is not None and not receipts.is_dir():
+        raise ValueError("Receipt directory does not exist")
+    with TemporaryDirectory(prefix="offline-history-") as scratch:
+        history = Path(scratch)
+        if receipts is not None:
+            for folder in receipts.iterdir():
+                if folder.is_dir() and folder.name < dates[0]:
+                    shutil.copytree(folder, history / folder.name)
+        for index, (day, entry) in enumerate(zip(dates, entries), 1):
+            destination = output / f"day-{index:02d}"
+            fixture = REPO / "tests" / "fixtures" / "briefing_replay" / f"{day}.json"
+            expectations = entry.get("expectations", fixture if fixture.exists() else None)
+            print(f"Replaying {day} ({index}/{len(entries)})", flush=True)
+            report = replay(entry["input"], entry["briefing"], previous, destination,
+                            repeat=index == len(entries), expectations=expectations, receipt_dir=history,
+                            collect_failures=True)
+            changes = compare_day(entry["briefing"], destination)
+            results.append({"date": day, "original_card_count": changes["before"], **{
+                key: report[key] for key in ("input_sha256", "baseline_sha256", "source_item_count",
+                                             "card_count", "section_counts", "checks")}})
+            previous = destination / "simulation-only-ledger.json"
+            carry_visible_titles(destination, day, report, history)
+            write_json(output / "progress.json", results)
+            print(f"Compared {day}: {changes['before']} originally, {changes['after']} in replay", flush=True)
     result = {"mode": "sequential_saved_days_simulated_history", "days": results,
               "operational_state_unchanged": state_snapshot() == before_state,
               "source_unchanged": code_snapshot() == before_source}
     write_json(output / "sequence-verification.json", result)
     if not result["operational_state_unchanged"] or not result["source_unchanged"]:
         raise SystemExit("Source or operational state changed during sequence verification")
+    failures = [f"{row['date']} {name}" for row in results for name, passed in row["checks"].items() if not passed]
+    if failures:
+        raise SystemExit("Replay checks failed: " + ", ".join(failures))
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 

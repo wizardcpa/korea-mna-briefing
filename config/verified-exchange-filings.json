@@ -1,0 +1,14 @@
+{
+  "20261202000305": {
+    "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202000305",
+    "original": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260929000305",
+    "corp_code": "01042429",
+    "issuer": "원",
+    "parent_in_table_9": "넥써쓰",
+    "counterparty_in_table_2": "원스토어",
+    "changes": [
+      {"item": "교환ㆍ이전일자", "before": "2026년 12월 08일", "after": "2026년 12월 18일"},
+      {"item": "신주의 상장예정일", "before": "2026년 12월 28일", "after": "2027년 01월 08일"}
+    ]
+  }
+}
