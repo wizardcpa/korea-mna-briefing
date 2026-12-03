@@ -1188,6 +1188,18 @@ def _receipt_transaction_signature(item: ClassifiedItem) -> tuple[str, str, str]
     personal = personal_stake_transaction_parties(title, snippet)
     if personal:
         buyers, targets = {canonical_company_name(personal[0])}, {canonical_company_name(personal[1])}
+    if not buyers or not targets:
+        # A quoted description before the buyer can hide its role from the
+        # original parser. Recover only this explicit two-party review.
+        review = re.match(
+            rf"^(?:\[[^]]+\]\s*)?(?:['‘“\"][^'’”\"]+['’”\"]\s+)?(?P<buyer>{COMPANY_CORE})\s*[,，]\s*"
+            rf"(?:[\w-]+\s+)?브랜드\s+['‘“\"](?P<brand>{COMPANY_CORE})['’”\"]\s+인수\s*검토",
+            title,
+        )
+        if review:
+            pair = (canonical_company_name(review["buyer"]), canonical_company_name(review["brand"]))
+            if not (buyers - {pair[0]} or targets - {pair[1]}) and all(pair) and pair[0] != pair[1]:
+                return pair[0], pair[1], "acquisition"
     all_share = bool(re.search(r"(?:전량|전액)?\s*주식교환\s*(?:합병|인수)", title))
     if all_share and (len(buyers) != 1 or len(targets) != 1):
         pair = re.match(rf"^(?P<buyer>{COMPANY_CORE})\s*[,，]\s*(?P<target>{COMPANY_CORE})(?:와|과)\s", title)
@@ -1287,6 +1299,66 @@ def _sent_inquiry_pair(title: str, sent_entries: dict[str, Any]) -> tuple[str, s
     return next(iter(pairs)) if len(pairs) == 1 else None
 
 
+def _operator_purchase_evidence(
+    event_id: str, items: list[ClassifiedItem],
+) -> tuple[str, str, str, str] | None:
+    """Resolve a brand-led purchase only for the buyer and legal entity in this story."""
+    if not any(
+        "운영사" in row.item.title or "운영사" in (row.item.raw_snippet or "") for row in items
+    ):
+        return None
+    if event_id.startswith("event:ownership-transfer:"):
+        brand = event_id.removeprefix("event:ownership-transfer:")
+    elif event_id.startswith("event:article:") and len(items) == 1:
+        # A lone story may lack a transaction ID. Require the headline
+        # itself to identify the acquired brand's operator as the object.
+        match = re.match(
+            r"^[\w&]+\s*[,，]\s*['‘“\"]?([\w&]+)['’”\"]?\s+운영사(?:인)?\s+[^…|]{1,55}?\s+인수",
+            items[0].item.title,
+        )
+        if not match:
+            return None
+        brand = compact_entity_text(match[1])
+    else:
+        return None
+    buyers, operators, prices = set(), set(), set()
+    relation = re.compile(
+        rf"(?<!\w){re.escape(brand)}['’”\"]?\s+운영사(?:인)?\s+['‘“\"]?([\w&]+)", re.I,
+    )
+    for row in items:
+        title = row.item.title
+        if row.item.origin == "dart":
+            continue
+        snippet = row.item.raw_snippet or ""
+        if (re.search(r"상표권|브랜드권|판권|영업권", title)
+                or re.search(r"(?:옛|전)\s*운영사|운영사\s*변경", title + " " + snippet)):
+            return None
+        for text in (title, snippet):
+            for match in relation.finditer(text):
+                # The next token may be a price or '지분', not a company.
+                if name := canonical_company_name(match[1].removesuffix("의")):
+                    operators.add(name)
+        actor = _headline_actor(title)
+        if not actor or actor[0] != "buyer" or brand not in compact_entity_text(title):
+            continue
+        buyer = actor[1]
+        buyers.add(canonical_company_name(buyer))
+        prices.update("price:" + canonical_korean_won_amount(a.eok) for a in iter_korean_won_amounts(title))
+        if not re.search(rf"{re.escape(brand)}['’”\"]?\s+운영사", title, flags=re.I):
+            continue
+        for owner in re.finditer(
+            rf"(?<!\w){re.escape(buyer)}(?:은|는|이|가)\s+([\w&]+)의\s+최대주주",
+            snippet, flags=re.I,
+        ):
+            operators.add(canonical_company_name(owner[1]))
+    if len(buyers) != 1 or len(operators) != 1 or len(prices) != 1:
+        return None
+    buyer, operator = buyers.pop(), operators.pop()
+    if not buyer or not operator or len({buyer, brand, operator}) != 3:
+        return None
+    return buyer, brand, operator, prices.pop()
+
+
 def _receipt_identity_comparison_facts(
     cards: list[tuple[str, str, datetime]],
     current_items: dict[str, list[ClassifiedItem]], events: dict[str, Any],
@@ -1316,6 +1388,10 @@ def _receipt_identity_comparison_facts(
     wanted_owner_results: dict[tuple[str, str], set[str]] = {}
     wanted_scopes: dict[tuple[str, str], set[str]] = {}
     wanted_bridges: dict[str, tuple[list[set[str]], str, set[str], list[str]]] = {}
+    operator_purchases = {
+        event_id: evidence for event_id, items in current_items.items()
+        if (evidence := _operator_purchase_evidence(event_id, items))
+    }
     bridged_cards: dict[str, tuple[datetime, str, str]] = {}
     for event_id, items in current_items.items():
         # A source-named person need not resolve as a company. Bridge an
@@ -1373,7 +1449,7 @@ def _receipt_identity_comparison_facts(
         if len(signatures) == 1:
             wanted.setdefault(next(iter(signatures)), set()).add(event_id)
     if not (wanted or wanted_analyses or wanted_corrections or wanted_owner_results or wanted_scopes
-            or inquiry_steps or wanted_bridges or named_deal_parties) or not cards:
+            or inquiry_steps or wanted_bridges or named_deal_parties or operator_purchases) or not cards:
         return {}
     current_time = as_of or (max(sent_at for _title, _url, sent_at in cards) if cards else None)
     from newsclipper.classifier import classify_item
@@ -1394,6 +1470,23 @@ def _receipt_identity_comparison_facts(
         }
         if not sent_entries:
             continue
+        # Match the brand in the visible signing headline and the operator
+        # in the same delivery's legal deal ID. Never alias a brand globally
+        # or borrow a later closing, amendment, or other hidden observation.
+        for event_id, (buyer, brand, operator, price) in operator_purchases.items():
+            source = "event:deal:" + "|".join(sorted((buyer, operator))) + "|acquisition"
+            sent = set(sent_entries.get(source, {}).get("facts", []))
+            if price not in sent:
+                continue
+            if _headline_actor(title) != ("buyer", buyer) or not re.search(
+                rf"(?<!\w){re.escape(brand)}['’”\"]?\s+인수\s*(?:본)?계약(?:\s*체결)?(?=$|[.…·,])",
+                title, flags=re.I,
+            ):
+                continue
+            if {"price:" + canonical_korean_won_amount(a.eok) for a in iter_korean_won_amounts(title)} != {price}:
+                continue
+            result.setdefault(event_id, set()).update({price, "status:contract", "party:" + buyer})
+            result[event_id].update(f for f in sent if f.startswith("stake-ratio:"))
         # The prior card itself may have named a legal party before the
         # parser recorded it as a separate fact. Only recover visible names
         # from the same trusted bilateral deal's own recorded delivery.

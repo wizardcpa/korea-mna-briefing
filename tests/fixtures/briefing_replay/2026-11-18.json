@@ -1,0 +1,5 @@
+{
+  "groups": [
+    {"name": "최초 인수 검토 보존", "title_contains_any": ["닥터멜락신", "브랜드501"], "card_count": 1}
+  ]
+}
