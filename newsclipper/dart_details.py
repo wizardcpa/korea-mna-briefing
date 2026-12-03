@@ -328,6 +328,12 @@ def extract_dart_transaction_detail(
         result["transaction_party_roles"] = exchange
         result["transaction_parties"] = [issuer] + [name for values in exchange.values() for name in values
                                                     if _company_key(name) != issuer_key]
+    if transaction_type == "acquisition" and (distribution := in_kind_distribution(rows)):
+        # 12/02 유진기업·동양·유진증권 "타법인주식및출자증권취득결정" for
+        # 우리금융지주: shares received when a PEF they invested in as LPs was
+        # liquidated (유진증권 0.41%, no consideration paid). Not an acquisition.
+        result["dart_in_kind_distribution"] = distribution
+        result["non_mna_corporate_action"] = True
     if "정정" in report_name and (changes := extract_correction_changes(rows)):
         result["dart_correction_changes"] = changes["changes"]
         if changes.get("reason"):
@@ -335,6 +341,24 @@ def extract_dart_transaction_detail(
     if "철회" in report_name and (withdrawal := extract_withdrawal_summary(document)):
         result["dart_withdrawal"] = withdrawal
     return result
+
+
+def in_kind_distribution(rows: list[list[str]]) -> dict[str, str]:
+    """Acquisition method and purpose that describe a liquidation payout."""
+    fields: dict[str, str] = {}
+    for cells in rows:
+        if len(cells) < 2:
+            continue
+        label = _normalize_label(cells[0])
+        value = " ".join(str(cell) for cell in cells[1:]).strip()
+        if "취득방법" in label:
+            fields["method"] = value
+        elif "취득목적" in label:
+            fields["purpose"] = value
+    text = " ".join(fields.values())
+    if re.search(r"현물\s*(?:취득|분배)|잔여\s*재산\s*분배", text) and re.search(r"청산|해산|잔여\s*재산", text):
+        return fields
+    return {}
 
 
 def _share_exchange_roles(rows: list[list[str]], issuer: str) -> dict[str, list[str]]:

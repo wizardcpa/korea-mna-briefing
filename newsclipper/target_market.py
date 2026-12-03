@@ -10,7 +10,7 @@ import time
 from urllib.parse import urlsplit
 
 from newsclipper.country_codes import ISO_ALPHA2
-from newsclipper.company_extractor import project_stake_parties
+from newsclipper.company_extractor import korean_name_stem, project_stake_parties, snippet_declared_korean_parties
 from newsclipper.geography_evidence import (
     _article_text, _fetch_article, _load_registry, _valid_registry_row, _location_evidence, _PLACES,
     _KOREAN_OPERATING_REGIONS,
@@ -35,7 +35,10 @@ ACTION = r"(?:공개매수|인수|매입|매각|양도|흡수합병)"
 PLACES = "|".join(PLACE)
 ASSET = re.compile(rf"[,，]\s*(?P<place>{PLACES})\s+(?P<asset>(?:소재\s+)?(?:셰일가스|유전|가스전|"
                    rf"광산|생산시설|공장|물류센터|데이터센터)(?:\s*생산자산)?)\s*(?:을|를)?\s*{ACTION}")
-NAMED_TARGET = re.compile(rf"[,，]\s*(?P<place>{PLACES})\s+(?:(?:현지\s+)?(?:기업|회사|스타트업)\s+)?"
+# 12/02 "오케스트라PE, 日 동관 제조기업 KMCT 인수", "'日 최대 동관 제조사' KMCT":
+# a descriptive phrase ending in a company noun may sit between place and name.
+NAMED_TARGET = re.compile(rf"[,，]\s*{Q}(?P<place>{PLACES})\s+(?:(?:현지\s+)?(?:기업|회사|스타트업)\s+|"
+                          rf"(?:[가-힣·]{{1,10}}\s+){{0,3}}?[가-힣]{{0,8}}(?:기업|회사|스타트업|업체|제조사){Q}\s+)?"
                           rf"{Q}(?P<target>[가-힣A-Za-z0-9&.\-]{{2,36}}){Q}(?:을|를)?\s+{PART}{PRICE}{ACTION}")
 GOLF_LOCATION = re.compile(r"(?:강원도|강원특별자치도|경기도|충청북도|충청남도|전라남도|경상북도|제주도)"
                            r"\s+[가-힣]{2,8}\s+소재\s+골프장\s+([가-힣A-Za-z0-9]+(?:CC|컨트리클럽))"
@@ -216,6 +219,10 @@ def assess_target_market(cluster, profiles):
             observations.append(row)
 
     items = [r for r in cluster.items if r.story_role in {"transaction", "status_update", "filing", "regulatory"}] or cluster.items
+    # One article's "시몬느자산운용은 … 국내 사모펀드 운용사다" locates the
+    # target every report of the same deal names.
+    declared_names = set().union(*(snippet_declared_korean_parties(r.item.raw_snippet)
+                                   for r in cluster.items if r.item.origin != "dart"))
     for classified in items:
         item = classified.item
         title = transaction_geography_headline(item.title)
@@ -246,6 +253,10 @@ def assess_target_market(cluster, profiles):
             add("KR", named_golf[1], "located_asset", item.url)
         parties = validated_geography_parties(item)
         korean_participant |= any(p["role"] in {"seller", "buyer"} and p["country"] == "KR" for p in parties)
+        declared = _declared_korean_trade(item, declared_names)
+        if declared.get("target"):
+            add("KR", declared["target"], "article_declared_domestic", item.url)
+        korean_participant |= bool(declared.get("actor"))
         korean_participant |= any(str(meta.get(field) or "").strip().upper() == "KR"
                                   for field in ("buyer_country", "seller_country"))
         # A located project still records its verified issuer below.
@@ -281,6 +292,42 @@ def assess_target_market(cluster, profiles):
             if any(_object(name, head) for name in _profile_names(record) if name.casefold() in head.casefold()):
                 add(record["country"], record["canonical_name"], "target_profile", record["source_url"])
     return _market_result(observations, korean_participant)
+
+
+def _declared_korean_trade(item, cluster_declared: set[str] | None = None) -> dict[str, str]:
+    """Locate a trade's parties from the article's own description of them.
+
+    12/02: "국내 사모펀드(PEF) 운용사 나우IB캐피탈이 … 어니스트에프앤티를
+    인수", "시몬느자산운용은 … 국내 사모펀드(PEF) 운용사다", "울산항 탱크터미널
+    운영사 센트럴터미널코리아". A company registered as "…코리아" and a
+    business a DART registrant transfers (영업양수도) are Korean as well.
+    """
+    if item.origin == "dart":
+        if re.search(r"영업\s*(?:양수|양도)", item.title) and item.metadata.get("dart_detail_status") == "ok":
+            return {"target": item.title.partition(" - ")[0].strip()}
+        return {}
+    trade = _article_trade(item)
+    if not trade:
+        return {}
+    _role, actor, target = trade
+    declared = snippet_declared_korean_parties(item.raw_snippet) | set(cluster_declared or ())
+    for legal_form in re.finditer(r"(?:농업회사법인|영농조합법인|사회적협동조합)\s*(?:\(주\)|㈜)?\s*([가-힣A-Za-z0-9&]{2,30})",
+                                  item.raw_snippet):
+        declared.add(re.sub(r"(?:을|를|이|가|은|는|의|와|과)$", "", legal_form[1]))
+
+    def matches(name: str) -> bool:
+        key = re.sub(r"\s+", "", name or "").casefold()
+        return bool(key) and any(
+            len(stem) >= 2 and stem in key
+            for value in declared for stem in {re.sub(r"\s+", "", value).casefold(),
+                                               re.sub(r"\s+", "", korean_name_stem(value)).casefold()})
+
+    result = {}
+    if matches(actor):
+        result["actor"] = actor
+    if matches(target) or re.search(r"[가-힣A-Za-z]{2,}코리아$", target or ""):
+        result["target"] = target
+    return result
 
 
 def prepare_target_markets(clusters, as_of: date):

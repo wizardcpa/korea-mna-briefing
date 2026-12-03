@@ -709,6 +709,12 @@ CANONICAL_ENTITY_ALIASES = {
     # 11/25-26 coverage of one sale used every short form of the listed
     # issuer 다올투자증권; each became its own deal and was resent.
     "다올투자증권": ("다올투자증권", "다올투자證", "다올투증", "다올증권", "다올證"),
+    # 12/02 "유진증권, 다올증권 인수 계약" (and the DART filer name 유진증권)
+    # keyed a separate card from "유진투자증권, 다올투자증권 인수".
+    "유진투자증권": ("유진투자증권", "유진투자證", "유진투증", "유진증권", "유진證"),
+    # 12/01-02 "SK㈜, 에코플랜트 지분 취득에 1.9조", "글랜우드·한투 보유
+    # 에코플랜트 RCPS": the SK affiliate's short name.
+    "sk에코플랜트": ("SK에코플랜트", "에스케이에코플랜트", "에코플랜트"),
     # The issuer's Oct 12 EFFORCE merger announcement and Tokenpost's
     # two language variants identify these parties, not similarly named firms.
     "troops": ("TROOPS", "트룹스"),
@@ -3083,6 +3089,13 @@ _SALE_NEWS_REACTION_RE = re.compile(
 
 
 def _headline_ownership_event_id(item: ClassifiedItem) -> str | None:
+    if item.item.origin != "dart" and (embrace := re.match(
+            r"^\s*(?:\[[^\]]*\]\s*)*(?P<target>[가-힣A-Za-z0-9&.+㈜-]{2,40})\s+품는\s+[가-힣A-Za-z0-9&.+㈜-]{2,40}\s*[,，]",
+            item.item.title)):
+        # 12/02 "다올 품는 유진증권, 3002억원에 인수 추진": the embraced company
+        # is the one sold, not the buyer nearest the verb.
+        if subject := _canonical_company_name(embrace["target"]):
+            return "event:ownership-transfer:" + subject
     if item.item.origin != "dart" and (reaction := _SALE_NEWS_REACTION_RE.search(item.item.title)):
         # 12/01 "경영권 매각설에 26% 뛴 다올투자증권": the price reaction is
         # coverage of the 다올투자증권 sale already delivered on 11/25.
@@ -4798,6 +4811,10 @@ def _tax_reform_policy_event_key(item: ClassifiedItem) -> str | None:
 def merger_remedy_policy_event_key(item: ClassifiedItem) -> str:
     topic = supervision_topic(item.item.title, item.item.raw_snippet)
     if topic and item.item.published_at:
+        if topic.startswith("ownership-cap:"):
+            # A proposed cap is debated for days (12/01 한경협 objection,
+            # 12/02 proposal report); one card per week, not per day.
+            return f"policy:supervision:{topic}:{item.item.published_at:%G-W%V}"
         return f"policy:supervision:{topic}:{item.item.published_at:%Y-%m-%d}"
     if not is_merger_remedy_supervision_reform(item.item.title, item.item.raw_snippet):
         return ''
@@ -6492,7 +6509,11 @@ def _known_aliases(
         aliases.add("h&q")
     if "ssg닷컴" in normalized or "ssgcom" in normalized or "쓱닷컴" in normalized:
         aliases.add("ssg닷컴")
-    if _is_naver_dunamu_issue(normalized):
+    if _is_naver_dunamu_issue(normalized) and not (
+        item is not None and supervision_topic(item.item.title, item.item.raw_snippet)
+    ):
+        # A sector-wide ownership-cap story that cites the merger stays its
+        # own policy card (12/02 "가상자산거래소 지분 20% 제한 추진").
         aliases.add("네이버두나무")
     if (
         any(
@@ -7556,6 +7577,9 @@ def funding_amount_review(cluster_or_items: IssueCluster | Sequence[ClassifiedIt
                     if re.search(r"기업\s*가치|밸류에이션|몸값|매출|영업이익|기술\s*(?:이전|수출)|라이[선센]스|계약금|마일스톤|선급금",
                                  before[-15:] + after[:10]):
                         continue
+                    if re.search(r"당초\s*$|당초\s*목표\s*(?:였던|이던|인)?\s*$", before[-12:]):
+                        # "당초 150억원이던 목표를 200억원으로": a superseded target.
+                        continue
                     scoped_role = grant_funding_amount_role(sentence, start, end)
                     year = re.search(r"(?<!\d)(20\d\d)년(?:에|에는)?\s*$", before)
                     dated_round = re.match(r"\s*(?:규모의?\s*)?시리즈\s*([A-F])(?![a-z])", after, re.I) if year else None
@@ -7570,7 +7594,11 @@ def funding_amount_review(cluster_or_items: IssueCluster | Sequence[ClassifiedIt
                         and _explicit_funding_recipient(classified) in subjects
                     ):
                         role = "investor_contribution"
-                    elif _funding_amount_is_target(before, sentence[end:end + 55]):
+                    elif _funding_amount_is_target(before, sentence[end:end + 55]) or re.match(
+                        r"\s*(?:원)?\s*규모(?:의)?\s*[^…⋯.,]{0,20}?(?:투자\s*유치|라운드|펀딩)\s*(?:가|이|를|을|는|은)?\s*"
+                        r"(?:순항|진행\s*중|모집\s*중)", sentence[end:end + 60]):
+                        # "200억원 규모 프리IPO 투자 유치 순항… 155억원 확보": the
+                        # size of a round still open, beside what is raised so far.
                         role = "round_target"
                     elif re.search(r"투자\s*유치|투자를?\s*유치|조달|시리즈\s*[a-f].{0,10}유치|시리즈\s*[a-f]\s*투자\s*라운드에서.{0,30}확보", sentence, flags=re.IGNORECASE):
                         role = "round_total"
@@ -7621,11 +7649,29 @@ def funding_amount_review(cluster_or_items: IssueCluster | Sequence[ClassifiedIt
     # An unclassified paraphrase of the corroborated total does not contradict
     # that total. Differing unresolved values and explicitly different roles
     # (individual contribution/target) still require amount review.
+    stated_targets = {(c["currency"], c["value"]) for c in current_claims if c["role"] == "round_target"}
     roles = {
         claim["role"] for claim in current_claims
-        if not (claim["role"] == "unresolved" and (claim["currency"], claim["value"]) in confirmed_totals)
+        if not (claim["role"] == "unresolved"
+                and (claim["currency"], claim["value"]) in confirmed_totals | stated_targets)
     }
     multiple_roles = len(roles) > 1
+    targets = values_by_role.get(("round_target", "krw"), set())
+    totals = values_by_role.get(("round_total", "krw"), set())
+    same_sentence = any(
+        # "100억 유치 후 500억원 추가 투자유치 목표" is a second tranche.
+        target_claim["evidence"] == total_claim["evidence"] and not re.search(r"추가|후속|다음\s*라운드", target_claim["evidence"])
+        for target_claim in current_claims if target_claim["role"] == "round_target"
+        for total_claim in current_claims if total_claim["role"] == "round_total"
+    )
+    if (roles == {"round_target", "round_total"} and len(targets) == 1 and len(totals) == 1 and same_sentence
+            and Decimal(next(iter(totals))) < Decimal(next(iter(targets)))
+            and not [c for c in conflicts if not c.startswith("unresolved:")]
+            and all(c["role"] != "unresolved" or (c["currency"], c["value"]) in confirmed_totals | stated_targets
+                    for c in current_claims)):
+        # Raised so far within the stated round size is one consistent story.
+        multiple_roles = False
+        conflicts = []
     scoped = len(subjects) == 1 and len(rounds) == 1 and is_linked_funding_cluster(items)
     suppress = scoped and bool(conflicts or multiple_roles)
     return {

@@ -21,6 +21,22 @@ def supervision_topic(title: str, snippet: str = "") -> str:
         # 12/01: fifteen reports of the KFTC's revised merger-notification
         # rules were split into fifteen M&A cards and held for geography.
         return "kftc:merger-notification-rules"
+    cap = re.search(
+        r"(?:대주주\s*)?(?:지분|소유)\s*(?:\d+(?:\.\d+)?\s*%\s*)?(?:제한|상한|규제|한도)", title)
+    if cap and re.search(r"추진|도입|법안|개정|제동|반대|반발|입법|시행|확정|의결|발의", title) and not re.search(
+        r"(?:인수|매각|합병)\s*(?:계약|완료|결정|추진)", title.split("…")[0]):
+        # 12/02 "가상자산거래소 지분 20% 제한 추진…매각 부담 커지고 M&A 위축
+        # 우려" was keyed as the sale of a company named 가상자산거래소. Key
+        # the sector the cap applies to, not the word before it.
+        sector = re.search(r"(?:가상자산|가상화폐|암호화폐|코인|디지털자산)?\s*거래소|인터넷\s*은행|저축은행|은행|증권사|보험사|카드사|"
+                           r"플랫폼|방송사|통신사", title[:cap.end()])
+        if sector:
+            industry = re.sub(r"^(?:가상자산|가상화폐|암호화폐|코인|디지털자산)(?=거래소)", "", re.sub(r"\s+", "", sector[0]))
+        elif re.search(r"업비트|빗썸|코인|가상자산|가상화폐|암호화폐|디지털자산", title):
+            industry = "거래소"
+        else:
+            return ""
+        return "ownership-cap:" + industry
     if not re.search(r"개인정보위|개인정보보호위원회", title):
         return ""
     if not re.search(r"점검|보호.{0,12}권고|보호\s*조치|기업결합.{0,12}정보\s*유출\s*우려", title):

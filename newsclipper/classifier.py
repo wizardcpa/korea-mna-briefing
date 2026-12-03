@@ -30,6 +30,7 @@ from newsclipper.corporate_funding_review import clear_equity_review, equity_rev
 
 from newsclipper.company_extractor import (
     attach_companies, extract_companies, headline_primary_transaction_clause,
+    korean_name_stem, snippet_declared_korean_parties,
     headline_primary_transaction_target, is_plausible_transaction_entity,
     headline_personnel_change_subject,
     portfolio_finance_rebuttal_evidence,
@@ -1119,13 +1120,47 @@ def _is_record_date_notice(title: str) -> bool:
                 and not re.search(r"계약|체결|결정|승인|완료|무산|철회|인수|매각|표\s*대결|위임장|분쟁", title))
 
 
+def _is_entry_strategy_shift_headline(title: str) -> bool:
+    if not re.search(r"(?:→|에서)\s*['‘\"“]?(?:지분\s*투자|인수|m&a|합작)['’\"”]?\s*(?:로|으로)\s*(?:선회|전환|방향\s*전환|가닥)", title, re.I):
+        return False
+    # A named counterparty ("X 지분 인수로 선회") makes it a transaction story.
+    return not re.search(r"[가-힣A-Za-z0-9&]{2,}\s*(?:의\s*)?(?:지분|경영권)\s*(?:\d+\s*%\s*)?(?:인수|취득|투자)", title.split("…")[-1].split("→")[0])
+
+
 def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
     text = f"{item.title} {item.raw_snippet}"
     title = item.title
     if item.metadata.get("_loi_question_superseded"):
         return False
+    if item.origin == "dart" and item.metadata.get("dart_in_kind_distribution"):
+        # A liquidation payout received in shares is not a transaction and
+        # must not join that issuer's real deal coverage (12/02 유진증권).
+        return False
     if item.origin != "dart" and supervision_topic(title, item.raw_snippet):
         return not ("컨퍼런스" in title and "수상" in title)
+    if item.origin != "dart" and re.match(r"^\s*\[[^\]]*(?:캘린더|주간\s*일정|이번\s*주)[^\]]*\]", title):
+        # "[M&A 캘린더] [11월 30일~12월 4일] 이음PE, … 디앤티 인수 마무리" lists
+        # the week's scheduled steps; it is not a report that they happened.
+        return False
+    buyback = re.search(r"(?:자사주|자기\s*주식)\s*(?:[\d,.]+\s*(?:조|억)\s*원?\s*(?:규모)?\s*)?(?:을|를)?\s*"
+                        r"(?:매입|소각|취득|매수)(?:[·ㆍ,\s]*(?:매입|소각|취득))*", title)
+    if item.origin != "dart" and buyback and not re.search(
+            r"공개\s*매수|경영권|최대\s*주주|지분\s*(?:확대|인수|취득|매입)|인수|합병|매각(?!\s*대금)",
+            title[:buyback.start()] + " " + title[buyback.end():]):
+        # 12/02 "포스코홀딩스, 자사주 2500억원 매입·소각 결정": a buyback is
+        # capital return, not M&A.
+        return False
+    epithet = re.match(r"^\s*(?:\[[^\]]*\]\s*)*[‘'\"“][^’'\"”]*(?:인수|매각|합병)[^’'\"”]*[’'\"”]\s*[^\s,，]{2,30}\s*[,，]\s*(?P<rest>.+)$", title)
+    if (item.origin != "dart" and epithet
+            and re.search(r"펀드|결성|비결|인터뷰|성공\s*스토리|운용\s*자산|AUM", epithet["rest"], re.I)
+            and not re.search(r"인수|매각|합병|지분|경영권|투자\s*유치|우선협상|매물|컨소|합류|참여|입찰|협상", epithet["rest"])):
+        # 11/24 "[PE 라이징스타] ‘리멤버 흥행·화해 인수’ 아크앤파트너스, 5000억
+        # 펀드 ‘탄력’": the quoted deal describes the firm; the story is its fund.
+        return False
+    if item.origin != "dart" and _is_entry_strategy_shift_headline(title):
+        # 12/02 "삼성카드, 12년 만에 해외 진출 재추진…'법인 설립→지분 투자'로
+        # 선회": a plan to invest somewhere, with no counterparty, is not a deal.
+        return False
     if item.origin != "dart" and (disclosed_family_gift(title, item.raw_snippet) or loi_receipt(title)[1] == "confirmed"):
         return True
     if (item.origin != "dart" and classified.event_type == EVENT_MNA
@@ -1397,6 +1432,9 @@ def is_relevant(item: NewsItem, classified: ClassifiedItem) -> bool:
             or _is_succession_fund_control_acquisition(title, text)
             or _has_event_level_transaction_signal(title, text)
             or named_deal_milestone_stage(title, item.raw_snippet) is not None
+            # 12/02 "LG생건, 2100억 투입한 해태htb 결국 매각": a concluded
+            # decision to sell or buy is a milestone of that deal.
+            or bool(re.search(r"(?:결국|끝내|마침내)\s+(?:매각|인수|매물로|품)", title))
         )
     if classified.event_type == EVENT_IPO:
         if spac_merger_vote_passed(title, item.raw_snippet) or completed_spac_milestones(title, item.raw_snippet):
@@ -1487,7 +1525,14 @@ def named_deal_milestone_stage(title: str, snippet: str = "") -> tuple[str, list
     # evidence the geography step requires.
     from newsclipper.target_market import _FOREIGN_CURRENCY, _FOREIGN_PLACE, _KOREAN_CONTEXT, _KRW, _korean_party_pattern
     text = f"{title} {snippet}"
-    if not _korean_party_pattern().search(head) and (
+    # 12/02 "국내 사모펀드(PEF) 운용사 오케스트라프라이빗에쿼티(PE)가 일본 동관
+    # 제조기업 KMCT를 인수": the article names the Korean buyer itself.
+    declared = any(
+        key and key.casefold() in head.replace(" ", "").casefold()
+        for name in snippet_declared_korean_parties(snippet)
+        for key in {name.replace(" ", ""), korean_name_stem(name).replace(" ", "")} if len(key) >= 2
+    )
+    if not declared and not _korean_party_pattern().search(head) and (
             _FOREIGN_CURRENCY.search(text) or _FOREIGN_PLACE.search(text)
             or not (_KOREAN_CONTEXT.search(text) or _KRW.search(text))):
         return None
@@ -1512,7 +1557,36 @@ def named_deal_milestone_stage(title: str, snippet: str = "") -> tuple[str, list
         r"(?:인수|매입|사들)", head)
     if priced and all(is_plausible_transaction_entity(priced[role], title=title) for role in ("buyer", "target")):
         return ("진행 중 딜/매각설", ["인수 추진"]) if tentative else ("확정 딜/공시", ["인수"])
+    # "오케스트라PE, 日 동관 제조기업 KMCT 인수" with "KMCT 지분 100%를 인수하는
+    # 주식매매계약(SPA)을 체결했다" in the article: a signed acquisition.
+    lead = re.match(r"^\s*(?P<buyer>[가-힣A-Za-z0-9&.㈜]{2,30})\s*[,，]\s*.{0,40}?(?P<target>[가-힣A-Za-z0-9&.]{2,30})\s+"
+                    r"(?:지분\s*\d+(?:\.\d+)?%\s*)?(?:경영권\s*)?(?:인수|품는다|품어|확보)(?=\s*$|\s*[…⋯,.·]|\s*(?:계약|완료)\b)", head)
+    signed = [sentence for sentence in re.split(r"(?<=[다요])\.\s*|[|…⋯]", snippet)
+              if re.search(r"(?:주식\s*매매\s*계약|\bSPA\b|인수\s*계약|양수도\s*계약)\s*(?:\(SPA\))?\s*(?:을|를)?\s*체결", sentence, re.I)
+              and not re.search(r"앞서|지난해|작년|당시|과거|이전에", sentence)]
+    if lead and not tentative and is_plausible_transaction_entity(lead["buyer"], title=title) and signed:
+        return "확정 딜/공시", ["인수 계약"]
     return None
+
+
+_SNIPPET_DEAL_FAILURE_RE = re.compile(
+    r"(?:매각|인수|거래|딜|협상|합병|계약|입찰|인수전)\s*(?:이|가|은|는|도|을|를|에)?\s*(?:[가-힣]{0,6}\s*)?"
+    r"(?:무산|결렬|불발|철회|해제|파기|좌초|실패)"
+)
+_HISTORICAL_CLAUSE_RE = re.compile(r"지난해|작년|재작년|지난\s*\d+월|\d{4}년|과거|당시|전례|바\s*있|이전에|앞서\s*\d")
+
+
+def _current_snippet_deal_failure(snippet: str) -> bool:
+    """A failure bound to a deal noun in a current, non-historical sentence.
+
+    12/02 "“홈플러스 다시 살리겠다”…인수 나선 더와이즈그룹은?" was marked
+    무산 from "운영이 다시 중단된 홈플러스 점포" and "지난해 10월 공개매각에서도
+    … 매각이 무산된 바 있다": an operations halt and a past attempt.
+    """
+    for sentence in re.split(r"(?<=[다요])\.\s*|[|…⋯]", snippet or ""):
+        if _SNIPPET_DEAL_FAILURE_RE.search(sentence) and not _HISTORICAL_CLAUSE_RE.search(sentence):
+            return True
+    return False
 
 
 def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str]], origin: str, has_exclude_signal: bool = False) -> tuple[str, list[str]]:
@@ -1885,7 +1959,8 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     if "스팩" in text and "합병" in text:
         return STARTUP_VC_STAGE, ["스팩", "합병"]
 
-    if _has_failed_deal_signal(text) and _has_strong_transaction_signal(text):
+    if (_has_failed_deal_signal(text) and _has_strong_transaction_signal(text)
+            and (_has_failed_deal_signal(title) or _current_snippet_deal_failure(snippet))):
         return FAILED_DEAL_STAGE, _matched_keywords(text, FAILED_DEAL_TERMS)
 
     for stage, keywords in stage_keywords.items():
