@@ -1257,7 +1257,18 @@ def verified_typed_event_key(cluster_or_items: IssueCluster | Sequence[Classifie
             _reconcile_ownership_statistics(items)
             _reconcile_portfolio_responses(items)
             _reconcile_scoped_assets(items)
-            keys = {_acquisition_inquiry_key(item) or _dart_business_transfer_key(item) or _ownership_statistics_key(item) or _portfolio_response_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item) or _subsidiary_rumor_key(item) for item in items}
+            keys = {_acquisition_inquiry_key(item) or _dart_business_transfer_key(item) or _ownership_statistics_key(item) or _portfolio_response_key(item) or _joint_acquisition_key(item) or _scoped_asset_key(item) or _subsidiary_rumor_key(item) or _coordinated_affiliate_merger_key(item) for item in items}
+            merger_keys = {key for key in keys if key.startswith("deal:") and key.endswith("|merger")}
+            if len(merger_keys) == 1 and keys - merger_keys == {""}:
+                # "경남은행 합병 논의 중단하라" names one side of the merger the
+                # other reports name in full.
+                merger = next(iter(merger_keys))
+                parties = merger.removeprefix("deal:").removesuffix("|merger").split("|")
+                if all(_coordinated_affiliate_merger_key(item) == merger or (
+                        "합병" in item.item.title
+                        and any(_entity_occurs_in_title(party, _normalize(item.item.title)) for party in parties))
+                       for item in items):
+                    return merger
             return next(iter(keys)) if len(keys) == 1 and "" not in keys else ""
 
 
@@ -3966,7 +3977,10 @@ def _asset_contains_prose(value: str) -> bool:
             r"\d+개(?:매각|점포)|예정이다|덜어낸|본체인|여기에|매각할|"
             r"(?:회생계획안?|계획|방침)에따라|(?:인가|승인)이후|"
             r"(?:발표|공시|밝힌|설명한)(?:뒤|후)|(?:나섰고|나서고|진행하는)|"
-            r"(?:노조|노동조합|직원|관계자)(?:는|가|의|도)",
+            r"(?:노조|노동조합|직원|관계자)(?:는|가|의|도)|"
+            # 12/03 "KT&G 차입 이어 사업부 매각": a sequence of financing
+            # steps, not the name of the unit sold.
+            r"(?:차입|상환|지출|투입|조달|출자|대여)(?:이어|에이어|후|이후|하고|해)|이어사업",
             value,
         )
     )
@@ -4516,6 +4530,8 @@ def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
     if unit_subject:
         return "event:ownership-transfer:" + unit_subject
 
+    if coordinated := _coordinated_affiliate_merger_key(item):
+        return coordinated
     semantic_key = (
         _dart_acquisition_withdrawal_event_key(item)
         or merger_remedy_policy_event_key(item)
@@ -4808,10 +4824,38 @@ def _tax_reform_policy_event_key(item: ClassifiedItem) -> str | None:
     return f"policy:tax-reform:{year}:{topic}"
 
 
+_FINANCIAL_SUFFIX = r"(?:저축은행|은행|증권|생명|화재|손보|카드|캐피탈)"
+
+
+def _coordinated_affiliate_merger_key(item: ClassifiedItem) -> str:
+    """12/02-03: "BNK 부산·경남은행 합병 논의 재점화", "BNK금융, 경남·부산은행
+    합병 논의 중단해야", "부산은행·경남은행 합병 논의…" are one merger
+    under discussion whatever the order or the shared suffix."""
+    if item.item.origin == "dart":
+        return ""
+    title = re.sub(rf"(?<![가-힣])([가-힣]{{2,4}})[·ㆍ]([가-힣]{{2,4}})({_FINANCIAL_SUFFIX})(?![가-힣])",
+                   lambda m: m[0] if re.search(_FINANCIAL_SUFFIX + "$", m[1]) else f"{m[1]}{m[3]}·{m[2]}{m[3]}", item.item.title)
+    pair = (rf"(?P<a>[가-힣A-Za-z]{{2,8}}{_FINANCIAL_SUFFIX})\s*(?:[·ㆍ,]|와|과)\s*(?P<b>[가-힣A-Za-z]{{2,8}}{_FINANCIAL_SUFFIX})"
+            r"\s*(?:간\s*)?(?:의\s*)?합병")
+    match = re.search(pair, title)
+    if not match:
+        # "경남은행 합병 논의 중단하라": one bank in the headline, the pair in
+        # the article's own text.
+        one = re.search(rf"([가-힣A-Za-z]{{2,8}}{_FINANCIAL_SUFFIX})\s*(?:과의\s*|와의\s*)?합병", title)
+        snippet = re.sub(rf"(?<![가-힣])([가-힣]{{2,4}})[·ㆍ]([가-힣]{{2,4}})({_FINANCIAL_SUFFIX})(?![가-힣])",
+                         lambda m: m[0] if re.search(_FINANCIAL_SUFFIX + "$", m[1]) else f"{m[1]}{m[3]}·{m[2]}{m[3]}",
+                         item.item.raw_snippet)
+        match = re.search(pair, snippet) if one else None
+        if not match or one[1] not in {match["a"], match["b"]}:
+            return ""
+    parties = sorted({_canonical_company_name(match["a"]), _canonical_company_name(match["b"])} - {""})
+    return "deal:" + "|".join(parties) + "|merger" if len(parties) == 2 else ""
+
+
 def merger_remedy_policy_event_key(item: ClassifiedItem) -> str:
     topic = supervision_topic(item.item.title, item.item.raw_snippet)
     if topic and item.item.published_at:
-        if topic.startswith("ownership-cap:"):
+        if topic.startswith("ownership-cap:") or topic == "bear-hug-rule":
             # A proposed cap is debated for days (12/01 한경협 objection,
             # 12/02 proposal report); one card per week, not per day.
             return f"policy:supervision:{topic}:{item.item.published_at:%G-W%V}"
@@ -5853,6 +5897,8 @@ def _has_structured_transaction_parties(item: ClassifiedItem) -> bool:
 
 
 def _canonical_structured_party_name(value: str) -> str:
+    for _ in range(2):
+        value = _DART_NAME_NOTE_RE.sub("", str(value or ""))
     normalized = _normalize(value)
     if not normalized or normalized in STRUCTURED_PARTY_STOPWORDS or _asset_contains_prose(normalized):
         return ""
@@ -7700,7 +7746,8 @@ def _funding_amount_is_target(before: str, after: str) -> bool:
     # not the amount already raised.
     clause = re.split(r"(?:코스닥|코스피|유가증권시장|증시|기업공개|ipo)?\s*상장\s*" + planned, clause,
                       maxsplit=1, flags=re.IGNORECASE)[0]
-    if re.search(r"(?:유치|조달)(?:했다|했으며|했고|해\s|에\s*성공)|(?:유치|조달)\s*(?:완료|성공|마무리|후|뒤)", clause):
+    # 12/03 "37억원 규모의 Pre-A 투자 유치를 완료하고 사업 확대에 나선다".
+    if re.search(r"(?:유치|조달)(?:했다|했으며|했고|해\s|에\s*성공)|(?:유치|조달)(?:를|을)?\s*(?:완료|성공|마무리|후|뒤)", clause):
         return False
     if re.search(funding + r".{0,18}" + planned + r"(?:액|금액|규모|는|은|을|를|로|최대|최소|\s|[:：])*$", before, re.IGNORECASE):
         return True
@@ -7960,7 +8007,16 @@ def _canonical_text_entities(item: ClassifiedItem, normalized: str) -> list[str]
     return found
 
 
+_DART_NAME_NOTE_RE = re.compile(
+    r"\s*\(\s*(?:대한민국|한국|Republic\s+of\s+Korea|Korea|예정|가칭|설립\s*예정|신설\s*예정|이하[^)]*)\s*\)\s*$", re.IGNORECASE)
+
+
 def _canonical_company_name(value: str) -> str:
+    # Archived and live DART parties such as "전진건설로봇 주식회사 (대한민국)"
+    # or "메타바이오메드(이하 \"대상회사\")" carry notes that are not names.
+    for _ in range(2):
+        value = _DART_NAME_NOTE_RE.sub("", str(value or ""))
+    value = re.sub(r"\s*(?:주식회사|㈜|\(주\))\s*$", "", value)
     identity = _entity_registry().resolve(value)
     if identity:
         return identity.canonical_name

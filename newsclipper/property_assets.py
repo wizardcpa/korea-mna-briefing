@@ -38,12 +38,20 @@ _CLAUSE_SPLIT_RE = re.compile(r"\s*(?:…|⋯|\.{2,}|·|ㆍ|;|\||/|!|\?|\[|\]|\(
 _QUOTES_RE = re.compile(r"[‘’“”'\"「」『』]")
 
 
+_PLACE_RE = re.compile(
+    r"^(?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주|"
+    r"목포|포항|경주|여수|순천|창원|김해|천안|청주|전주|평택|수원|성남|고양|용인|강릉|속초|"
+    r"[가-힣]{1,4}(?:시|군|구|동|읍|면))$")
+
+
 def _object_kind(token: str, previous: str = "") -> str:
     word = _QUOTES_RE.sub("", token).strip()
     bare = _PARTICLE_RE.sub("", word) if len(word) > 2 else word
     if not bare:
         return ""
-    if _NEUTRAL_RE.match(bare):
+    if _NEUTRAL_RE.match(bare) or _PLACE_RE.match(bare):
+        # 12/03 "라한호텔 분리매각 추진…목포·울산·포항 매물로": the cities
+        # locate the hotels being sold; they are no company.
         return ""
     joined = f"{_QUOTES_RE.sub('', previous)} {bare}".strip()
     if _STORE_BRANCH_RE.search(joined) or _STORE_BRANCH_RE.search(bare):

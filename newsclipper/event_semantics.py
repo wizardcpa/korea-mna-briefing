@@ -211,6 +211,17 @@ def is_funding_program_cumulative_result(title: str, snippet: str = "") -> bool:
     if (re.search(r"\d+(?:곳|개사|개기업|개팀|개社)", dense) and "투자유치" in dense
             and re.search(r"\d+년간|누적|성과", dense)):
         return True
+    # 12/03 "김해의생명산업진흥원 보육기업, 올해 투자유치 실적 107억 원",
+    # "산업은행, 벤처플랫폼 투자유치 3823억", "V:Launch 48개사 3823억 투자 유치":
+    # an agency's portfolio total, counted across many companies.
+    if "투자유치" in dense and (
+        # The group itself raised money ("보육기업, 올해 … 107억", "산하기업
+        # 107억"), not one named member ("지원기업 (주)오너브, 62억").
+        re.search(r"(?:보육|산하|입주|지원|육성|참여|선정|졸업)기업(?:들)?(?:[,，]|이|은|는|의)?(?:올해|누적|총|\d)", dense)
+        or re.search(r"투자유치\s*실적|\d+(?:곳|개사|개기업|개팀)\s*[\d,.]+\s*(?:조|억)", dense)
+        or re.search(r"(?:진흥원|센터|재단|협회|산업은행|기술보증기금|신용보증기금|벤처플랫폼|플랫폼)\s*(?:의|,)?\s*.{0,24}투자유치\s*[\d,.]+\s*(?:조|억)", dense)
+    ):
+        return True
     return bool(
         re.search(r"누적.{0,8}투자유치|누적.{0,15}(?:억원|조원).{0,8}투자유치", dense)
         and re.search(r"\d+개(?:팀|기업|사)|\d+년간|창업지원|성과공유|캠프|프로그램", dense)

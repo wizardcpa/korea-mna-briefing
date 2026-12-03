@@ -70,6 +70,7 @@ from newsclipper.event_semantics import (
 )
 from newsclipper.issues import (
     headline_percentage_purchase,
+    _coordinated_affiliate_merger_key,
     ALIAS_ACTION_OVERRIDES,
     FUNDING_NEWS_WINDOW,
     IssueCluster,
@@ -3094,6 +3095,12 @@ def _history_event_id_with_entity_identity(cluster: IssueCluster) -> str:
     semantic_id = cluster_event_id(cluster)
     if semantic_id.startswith("event:ownership-transfer:"):
         return semantic_id
+    if any(_coordinated_affiliate_merger_key(item) for item in cluster.items):
+        # 12/03: seven reports of the 부산·경남은행 merger debate, each naming
+        # the banks differently, are one merger.
+        merger = verified_typed_event_key(cluster)
+        if merger.startswith("deal:") and merger.endswith("|merger"):
+            return "event:" + merger
     if semantic_id.startswith(("report:", "deal:", "asset-acquisition:", "asset-sale:")):
         # Rebuild the entire typed key from source evidence. A saved prefix or
         # canonical metadata alone must never establish a durable history ID.
@@ -3448,8 +3455,15 @@ def _matching_previous_entries(
             # 12/02 "케이쓰리아이, 주가 부진에 매각 무산" ends the 9/24 sale by
             # "이재영 외 3인": individual sellers are rarely named again.
             person_group = bool(re.search(r"외\d+(?:인|명)$", other))
+            # 12/03 "영진약품, 소송·사채 상환에 378억원 지출…KT&G 차입 이어
+            # 사업부 매각" revisits the unit sale to 안국약품 sent on 12/02.
+            unit_sale_followup = bool(
+                entry.get("last_sent")
+                and current_time - _parse_ledger_timestamp(entry["last_sent"]) <= timedelta(days=7)
+                and all(re.search(r"사업(?:부|부문)?(?:매각|양도)|영업양도", title) for title in titles)
+            )
             if (len(other) >= 2 and entry.get("last_sent") and _entry_is_recent(entry, current_time)
-                    and all((person_group or other in title) and target in title for title in titles)):
+                    and all((person_group or unit_sale_followup or other in title) and target in title for title in titles)):
                 matching_ids.add(previous_id)
     merger = re.fullmatch(r"event:deal:([^|:]+)\|([^|:]+)\|merger", event_id)
     if merger and current_titles:

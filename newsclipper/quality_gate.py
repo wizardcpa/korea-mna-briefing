@@ -943,6 +943,15 @@ def _headline_bound_withdrawal_parties(cluster: IssueCluster) -> list[str]:
     return sorted(match.groups())
 
 
+def _strip_dart_name_note(value: str) -> str:
+    """12/03 "메타바이오메드(이하 \"대상회사\")": a defined term is no name.
+
+    A nationality-qualified name ("시나몬(대한민국)") still needs the filing's
+    own target field to confirm it, so only the defined-term note is removed.
+    """
+    return re.sub(r"\s*\(\s*이하[^)]*\)\s*$", "", value)
+
+
 def _validated_parties(cluster: IssueCluster) -> tuple[list[str], list[str]]:
     if pair := source_bound_inquiry_parties(cluster):
         actor, target = pair
@@ -973,14 +982,14 @@ def _validated_parties(cluster: IssueCluster) -> tuple[list[str], list[str]]:
             if isinstance(values, str):
                 values = [values]
             if isinstance(values, list):
-                raw_values.extend(str(value) for value in values if str(value).strip())
+                raw_values.extend(_strip_dart_name_note(str(value)) for value in values if str(value).strip())
         roles = metadata.get("transaction_party_roles")
         if isinstance(roles, dict):
             for values in roles.values():
                 if isinstance(values, str):
                     values = [values]
                 if isinstance(values, list):
-                    raw_values.extend(str(value) for value in values if str(value).strip())
+                    raw_values.extend(_strip_dart_name_note(str(value)) for value in values if str(value).strip())
         debug = issue_debug(item)
         canonical_entities = debug.get("canonical_entities") or []
         if isinstance(canonical_entities, list):
