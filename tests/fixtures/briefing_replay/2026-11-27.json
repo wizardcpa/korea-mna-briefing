@@ -1,6 +1,6 @@
 {
   "groups": [
-    {"name": "닥터멜락신 인수 계약", "title_contains_any": ["닥터멜락신"], "card_count": 1, "public_section": "국내 M&A"},
+    {"name": "닥터멜락신 인수 계약", "title_contains_any": ["닥터멜락신"], "card_count": 1, "public_section": "국내 M&A", "required_delivered_facts": ["status:contract"]},
     {"name": "팜테코 소수지분 중복", "title_contains_any": ["팜테코"], "max_card_count": 1}
   ]
 }

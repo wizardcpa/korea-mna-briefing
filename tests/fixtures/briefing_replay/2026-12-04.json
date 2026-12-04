@@ -25,10 +25,23 @@
       "card_count": 0
     },
     {
-      "name": "재보도",
+      "name": "주가 기사 속 기존 계약",
       "title_contains_any": [
         "브랜드501",
-        "바이오인프라",
+        "에이피알"
+      ],
+      "card_count": 0
+    },
+    {
+      "name": "기발송 합병 종료",
+      "title_contains_any": [
+        "바이오인프라"
+      ],
+      "card_count": 0
+    },
+    {
+      "name": "은행 통합 재논의 반복",
+      "title_contains_any": [
         "BNK금융"
       ],
       "card_count": 0

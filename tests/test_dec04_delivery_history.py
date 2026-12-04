@@ -16,7 +16,7 @@ from newsclipper.event_history import (
 from newsclipper.models import NewsItem
 from newsclipper.issues import IssueCluster
 from newsclipper.preflight import run_daily_preflight
-from newsclipper.renderers import delivery_cluster_title
+from newsclipper.renderers import _telegram_title_facts, delivery_cluster_title
 from newsclipper.share_exchange import bind_share_exchange_updates
 
 
@@ -147,6 +147,48 @@ class December4HistoryTest(unittest.TestCase):
         row.item.title = row.item.title.removesuffix("…인수 완료")
         row.item.raw_snippet = row.item.raw_snippet.replace("87.3", "90")
         self.assertFalse(_reported_purchase_progress([row], ledger, DAY))
+
+    def test_priced_purchase_signing_survives_rendering_and_old_verified_receipts(self):
+        title = "에이피알, 약 3900억원에 닥터멜락신 인수 계약…글로벌 뷰티 사업 확대"
+        signing = classify_item(news(title), self.queries)
+        self.assertIn("status:contract", _telegram_title_facts(signing, title))
+        pending = title.replace("인수 계약", "인수 계약 검토")
+        self.assertNotIn("status:contract", _telegram_title_facts(signing, pending))
+        recap = classify_item(news("에이피알 31만5500원으로 하락…브랜드501 인수 절차 진행",
+                                   "증자가 완료되면 에이피알이 확보하는 지분은 87.3%다."), self.queries)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / "receipts" / SENT[:10] / "receipt.json"
+            path.parent.mkdir(parents=True)
+            url = "https://prior.example/signing"
+            old = {
+                "last_sent": SENT, "last_seen": SENT, "observed_url_hashes": [event_url_hash(url)],
+                "facts": ["filing:share-acquisition", "price:3900억원", "stake-ratio:87.3"],
+                "observed_facts": ["status:contract", "stake-ratio:87.3"],
+            }
+            ledger = root / "events.json"
+            events = {"event:deal:브랜드501|에이피알|acquisition": old}
+            ledger.write_text(json.dumps({"version": 1, "events": events}), encoding="utf-8")
+            line = "- 브랜드501 지분 87.3% 취득 예정 · 구주 약 3,200억 원 / 신주 700억 원"
+            cases = [
+                (title, line, True, False),
+                (pending, line, True, True),
+                (title.replace("3900", "4100"), line, True, True),
+                (title.replace("에이피알", "다른매수자"), line, True, True),
+                (title, line.replace("브랜드501", "다른법인"), True, True),
+                (title, line.replace("87.3", "90"), True, True),
+                (title, "", True, True),
+                (title, line, False, True),
+            ]
+            for headline, terms, valid, keep in cases:
+                with self.subTest(headline=headline, terms=terms, valid=valid):
+                    text = f'1. <b>{headline}</b>\n{terms}\n<a href="{url}">원문 열기 ↗</a>'
+                    digest = hashlib.sha256(text.encode()).hexdigest() if valid else "invalid"
+                    receipt = {"status": "delivered", "channel": "telegram", "sent_at": SENT,
+                               "delivery": {"messages": [{"text": text, "sha256": digest}]}}
+                    path.write_text(json.dumps(receipt), encoding="utf-8")
+                    shown, _, _ = evaluate_event_history([recap], ledger, as_of=DAY, receipt_dir=root / "receipts")
+                    self.assertEqual(bool(shown), keep)
 
     def test_same_bank_pair_review_uses_verified_earlier_headline(self):
         with tempfile.TemporaryDirectory() as folder:

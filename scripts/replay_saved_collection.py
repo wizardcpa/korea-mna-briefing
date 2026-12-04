@@ -340,6 +340,11 @@ def editorial_checks(golden, cards, events, event_facts, delivered_facts, newly_
             checks[name + ":supported_status"] = all(c.get("deal_status") not in group["forbidden_statuses"] for c in matches)
         if group.get("required_facts"):
             checks[name + ":required_facts"] = all(set(group["required_facts"]).issubset(event_facts.get(c["event_id"], [])) for c in matches)
+        if group.get("required_delivered_facts"):
+            checks[name + ":delivered_facts"] = all(
+                set(group["required_delivered_facts"]).issubset(delivered_facts.get(c["event_id"], []))
+                for c in matches
+            )
         if group.get("title_must_contain"):
             checks[name + ":title_meaning_preserved"] = all(all(term in c["title"] for term in group["title_must_contain"]) for c in matches)
         if group.get("title_must_not_contain"):

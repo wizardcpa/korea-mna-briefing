@@ -75,6 +75,7 @@ from newsclipper.event_history import (
     _capital_market_status_facts,
     _policy_status_facts,
     bear_hug_stage,
+    visible_priced_purchase_contract,
     _price_facts,
     _amount_is_bound_capital_spending,
     cluster_event_aliases,
@@ -2615,6 +2616,8 @@ def _telegram_title_facts(item: ClassifiedItem, title: str) -> set[str]:
         tags=[],
     )
     facts = material_event_facts([visible_item])
+    if item.item.origin != "dart" and visible_priced_purchase_contract(title):
+        facts.add("status:contract")
     if item.item.metadata.get("voting_cap_subscription_evidence") and (cap := VOTING_CAP_CHANGE.search(title)):
         return {"condition:voting-cap:" + _canonical_decimal_text(cap["new"])}
     # This response can name the bank only in the source's lead. The
