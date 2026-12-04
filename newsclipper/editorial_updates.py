@@ -2,9 +2,43 @@
 from __future__ import annotations
 
 import re
-from datetime import timedelta
+from datetime import date, timedelta
 
 from .models import NewsItem
+
+
+def is_owner_date_field(label: str) -> bool:
+    label = re.sub(r"[\s:·\-]", "", label)
+    return bool(re.fullmatch(r"(?:변경예정)?최대주주변경예정일자?", label))
+
+
+def corrected_owner_date(metadata: dict) -> tuple[str, str] | None:
+    """Pair the visible correction with its history fact only for one explicit date change."""
+    dates = set()
+    for row in metadata.get("dart_correction_changes") or []:
+        if not isinstance(row, dict) or not is_owner_date_field(str(row.get("item", ""))):
+            continue
+        values = []
+        for key in ("before", "after"):
+            match = re.fullmatch(
+                r"\s*(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*[일.]?\s*",
+                str(row.get(key, "")),
+            )
+            if not match:
+                return None
+            try:
+                values.append(date(*map(int, match.groups())).isoformat())
+            except ValueError:
+                return None
+        if values[0] != values[1]:
+            dates.add(tuple(values))
+    if len(dates) != 1:
+        return None
+    before, after = dates.pop()
+    return (
+        f"최대주주 변경 예정일 {before}→{after}".replace("-", "."),
+        f"condition:owner-change-date:{before}>{after}",
+    )
 
 
 BEAR_HUG_TOPIC = "bear-hug-rule"

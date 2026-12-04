@@ -1024,6 +1024,97 @@
         "delivery_disposition": "delivered"
       },
       "reason": "The book value of an office is not a transaction price. Remove the parser-only observation so a future real price of the same size can surface. Delivered facts are unchanged."
+    },
+    {
+      "event_id": "event:deal:육일씨엔에쓰|커피스미스에프씨주식회사외2사|acquisition",
+      "before": {
+        "facts": [
+          "control:control_transfer",
+          "filing:share-transfer-contract",
+          "party:육일씨엔에쓰",
+          "stage:confirmed",
+          "status:contract"
+        ],
+        "observed_facts": [
+          "condition:control-transfer",
+          "control:control_transfer",
+          "deal-field:contract-date:93ccb6595ee6df3e3429",
+          "deal-field:holding-ratio:d77ccb69e3f915ed75b4",
+          "deal-field:ownership-relationship:995aaeeba60a489ce30f",
+          "deal-field:share-count:00503f88f9106df715d7",
+          "deal-field:transaction-amount:f0599289f650a628d3ce",
+          "deal-field:transaction-value:f0599289f650a628d3ce",
+          "filing:share-transfer-contract",
+          "party:육일씨엔에쓰",
+          "party:커피스미스에프씨주식회사외2사",
+          "party:허정혜외2인",
+          "stage:confirmed",
+          "status:contract"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-04T08:17:15.412680+09:00",
+        "last_seen": "2026-12-04T08:17:15.412680+09:00",
+        "observed_url_hashes": [
+          "2bd7d54a37d9071ee106ec2edace58d8a4736d6745e4667afe99f7c76716be06"
+        ],
+        "observed_family_keys": [
+          "dart:deal:00843900:최대주주변경을수반하는주식양수도계약체결:841146fc224352ba",
+          "dart:family:00843900:최대주주변경을수반하는주식양수도계약체결"
+        ],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "e7f6a55cedd4c90cb2cf35a7ce97a27df697ea170d44eddf6751b2b9beab1e0a"
+        ],
+        "last_sent": "2026-12-04T08:17:15.412680+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      },
+      "after": {
+        "facts": [
+          "control:control_transfer",
+          "filing:share-transfer-contract",
+          "party:육일씨엔에쓰",
+          "stage:confirmed",
+          "status:contract"
+        ],
+        "observed_facts": [
+          "condition:control-transfer",
+          "control:control_transfer",
+          "deal-field:contract-date:93ccb6595ee6df3e3429",
+          "deal-field:holding-ratio:d77ccb69e3f915ed75b4",
+          "deal-field:ownership-relationship:995aaeeba60a489ce30f",
+          "deal-field:share-count:00503f88f9106df715d7",
+          "deal-field:transaction-amount:f0599289f650a628d3ce",
+          "deal-field:transaction-value:f0599289f650a628d3ce",
+          "filing:share-transfer-contract",
+          "party:육일씨엔에쓰",
+          "party:커피스미스에프씨주식회사외2사",
+          "party:허정혜외2인",
+          "stage:confirmed",
+          "status:contract"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-04T08:17:15.412680+09:00",
+        "last_seen": "2026-12-04T08:17:15.412680+09:00",
+        "observed_url_hashes": [
+          "2bd7d54a37d9071ee106ec2edace58d8a4736d6745e4667afe99f7c76716be06"
+        ],
+        "observed_family_keys": [
+          "dart:deal:00843900:최대주주변경을수반하는주식양수도계약체결:841146fc224352ba",
+          "dart:family:00843900:최대주주변경을수반하는주식양수도계약체결"
+        ],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "e7f6a55cedd4c90cb2cf35a7ce97a27df697ea170d44eddf6751b2b9beab1e0a"
+        ],
+        "last_sent": "2026-12-04T08:17:15.412680+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered",
+        "reviewed_comparison_facts": [
+          "condition:owner-change-date:2026-12-03>2026-12-10"
+        ]
+      },
+      "reason": "The December 4 receipt explicitly displayed the revised expected ownership change date from filing 20261203900822. Compare this visible change even when a later report uses a different receipt number."
     }
   ]
 }

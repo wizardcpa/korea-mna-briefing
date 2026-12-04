@@ -41,6 +41,45 @@ class December4HistoryTest(unittest.TestCase):
     def setUp(self):
         self.queries = load_queries()
 
+    def test_printed_short_name_signing_credits_only_the_same_buyer_on_the_same_target(self):
+        title = "유진증권, 다올증권 인수 계약···3002억원 규모"
+        signing = classify_item(news(title), self.queries)
+        self.assertTrue({"party:유진투자증권", "status:contract", "price:3002억원"}
+                        <= _telegram_title_facts(signing, title))
+        self.assertNotIn("status:contract", _telegram_title_facts(signing, "유진증권, 다올증권 인수 계약 검토"))
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            receipt_dir = root / "receipts"
+            path = receipt_dir / SENT[:10] / "receipt.json"
+            path.parent.mkdir(parents=True)
+            url = "https://prior.example/contract"
+            key = "event:ownership-transfer:다올투자증권"
+            old = {"last_sent": SENT, "last_seen": SENT, "facts": ["price:3002억원", "status:contract", "stage:confirmed"],
+                   "observed_url_hashes": [event_url_hash(url)]}
+            ledger = root / "events.json"
+            ledger.write_text(json.dumps({"version": 1, "events": {key: old}}), encoding="utf-8")
+
+            def receipt(headline):
+                text = f'1. <b>{headline}</b>\n<a href="{url}">원문 열기 ↗</a>'
+                message = {"text": text, "sha256": hashlib.sha256(text.encode()).hexdigest()}
+                record = {"status": "delivered", "channel": "telegram", "sent_at": SENT, "delivery": {"messages": [message]}}
+                path.write_text(json.dumps(record), encoding="utf-8")
+
+            def displayed(headline):
+                row = classify_item(news(headline), self.queries)
+                cluster = IssueCluster("ownership-transfer:다올투자증권", row, [row])
+                return evaluate_event_history([row], ledger, as_of=DAY, receipt_dir=receipt_dir, clusters=[cluster])[0]
+
+            repeat = "유진투자증권, 다올 인수 추진"
+            receipt(title)
+            self.assertEqual(displayed(repeat), [])
+            for update in ("한국투자증권, 다올 인수 추진", "유진투자증권, 다올투자증권 인수 재추진",
+                           "유진투자증권, 다올투자증권 인수 가격 3500억원으로 인상", "유진투자증권, 다올투자증권 인수 완료"):
+                with self.subTest(update=update):
+                    self.assertTrue(displayed(update))
+            receipt("유진증권, 다른증권 인수 계약···3002억원 규모")
+            self.assertEqual(displayed(repeat), [key])
+
     def schedule(self, month="이달", ending="착수할 예정이다.", same_publisher=False):
         rows = []
         for n in (1, 2):

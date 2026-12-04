@@ -216,6 +216,28 @@
       "required_facts": [
         "status:denied"
       ]
+    },
+    {
+      "name": "계약 체결 이후 단순 추진",
+      "title_contains_any": [
+        "다올 인수 추진",
+        "다올투자증권 인수 추진",
+        "다올증권 인수 추진"
+      ],
+      "card_count": 0
+    },
+    {
+      "name": "최대주주 변경 예정일 연기",
+      "match_source_urls": [
+        "20261203900822"
+      ],
+      "card_count": 1,
+      "metadata_must_contain": [
+        "2026.12.03→2026.12.10"
+      ],
+      "required_delivered_facts": [
+        "condition:owner-change-date:2026-12-03>2026-12-10"
+      ]
     }
   ],
   "message_must_contain": [

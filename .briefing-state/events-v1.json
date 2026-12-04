@@ -67200,7 +67200,10 @@
       ],
       "last_sent": "2026-12-04T08:17:15.412680+09:00",
       "last_sent_status": "new",
-      "delivery_disposition": "delivered"
+      "delivery_disposition": "delivered",
+      "reviewed_comparison_facts": [
+        "condition:owner-change-date:2026-12-03>2026-12-10"
+      ]
     },
     "event:article:74be47811bab661bfb007066": {
       "facts": [],

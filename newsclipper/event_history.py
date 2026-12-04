@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from newsclipper.editorial_updates import (
-    BEAR_HUG_TOPIC, bear_hug_evidence, company_denied_sale,
+    BEAR_HUG_TOPIC, bear_hug_evidence, company_denied_sale, corrected_owner_date,
     disclosed_family_gift, loi_receipt, quoted_sale_subject,
 )
 
@@ -898,6 +898,21 @@ def evaluate_event_history(
     return display_event_ids, statuses, serialized_facts
 
 
+def visible_signed_purchase_parties(title: str) -> tuple[str, str] | None:
+    """An explicit buyer and target in a displayed acquisition signing."""
+    match = re.match(
+        r"^(?:\[[^]]+\]\s*)?([\w&]+)\s*[,，]\s*['‘“\"]?([\w&]+)['’”\"]?\s+"
+        r"인수\s*(?:본)?계약(?:\s*체결)?(?=$|[.…⋯,·])",
+        title,
+    )
+    if not match or re.search(r"예정|검토|추진|협상|가능성|전망|계획|임박|해지|취소|철회|무산|불발|부인|[?？]", title):
+        return None
+    buyer, target = map(canonical_company_name, match.groups())
+    if buyer == target or not all(is_plausible_transaction_entity(name) for name in (buyer, target)):
+        return None
+    return buyer, target
+
+
 def visible_priced_purchase_contract(title: str) -> tuple[str, str] | None:
     """Only a named, priced signing explicitly printed in a card title."""
     match = re.match(
@@ -1576,6 +1591,9 @@ def _receipt_identity_comparison_facts(
     is bounded to 1,000 recent cards and each source/title is parsed only once.
     """
     wanted: dict[tuple[str, str, str], set[str]] = {}
+    known_transfers = {
+        key for key in current_items if key.startswith("event:ownership-transfer:") and key in events
+    }
     named_deal_parties = {
         event_id: match[1].split("|") for event_id in current_items
         if (match := re.fullmatch(r"event:deal:([^:|]+\|[^:|]+)\|acquisition", event_id))
@@ -1660,7 +1678,7 @@ def _receipt_identity_comparison_facts(
             wanted.setdefault(next(iter(signatures)), set()).add(event_id)
     if not (wanted or wanted_analyses or wanted_corrections or wanted_owner_results or wanted_scopes
             or inquiry_steps or wanted_bridges or named_deal_parties or operator_purchases or merger_reviews
-            or signed_exchanges) or not cards:
+            or signed_exchanges or known_transfers) or not cards:
         return {}
     current_time = as_of or (max(sent_at for _title, _url, sent_at in cards) if cards else None)
     from newsclipper.classifier import classify_item
@@ -1708,6 +1726,12 @@ def _receipt_identity_comparison_facts(
         # The prior card itself may have named a legal party before the
         # parser recorded it as a separate fact. Only recover visible names
         # from the same trusted bilateral deal's own recorded delivery.
+        # Older cards can omit the buyer from stored facts when the printed
+        # signing uses a short name. Credit only that buyer on the exact target.
+        if known_transfers and (pair := visible_signed_purchase_parties(title)):
+            key = "event:ownership-transfer:" + pair[1]
+            if key in known_transfers and key in sent_entries:
+                result.setdefault(key, set()).add("party:" + pair[0])
         for event_id in sent_entries.keys() & named_deal_parties.keys():
             for party in named_deal_parties[event_id]:
                 if re.search(rf"(?<![가-힣a-z0-9]){re.escape(party)}(?=$|\W|[은는이가의에와과를을])", title, flags=re.I):
@@ -5812,6 +5836,8 @@ def _dart_structured_material_facts(classified: ClassifiedItem) -> set[str]:
 
     metadata = classified.item.metadata
     facts: set[str] = set()
+    if correction := corrected_owner_date(metadata):
+        facts.add(correction[1])
     transaction_value = metadata.get("transaction_value")
     if transaction_value not in (None, ""):
         facts.add(

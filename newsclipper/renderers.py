@@ -1,6 +1,9 @@
 from __future__ import annotations
 
-from newsclipper.editorial_updates import company_denied_sale, disclosed_family_gift, loi_receipt, loi_submission_headline, supervision_topic
+from newsclipper.editorial_updates import (
+    company_denied_sale, corrected_owner_date, disclosed_family_gift, is_owner_date_field,
+    loi_receipt, loi_submission_headline, supervision_topic,
+)
 
 import html
 import hashlib
@@ -76,6 +79,7 @@ from newsclipper.event_history import (
     _policy_status_facts,
     bear_hug_stage,
     visible_priced_purchase_contract,
+    visible_signed_purchase_parties,
     _price_facts,
     _amount_is_bound_capital_spending,
     cluster_event_aliases,
@@ -1537,10 +1541,12 @@ def _telegram_supplement_entries(
             entries.append((f"{prior['name']}: {sent.month}/{sent.day} 브리핑에서 발송", set()))
         except (KeyError, TypeError, ValueError):
             continue
-    if item.item.origin == "dart" and (correction := dart_correction_line(item.item.metadata)):
+    if item.item.origin == "dart":
         # 12/01: six of twelve filings were corrections whose card said only
         # "[기재정정]…". The filing's own before/after table says what moved.
-        entries.append((correction, set()))
+        correction, correction_facts = _dart_correction_summary(item.item.metadata)
+        if correction:
+            entries.append((correction, correction_facts))
     if share_purchase_terms:
         label, ratio_fact = share_purchase_terms
         entries.append((label, {ratio_fact}.intersection(evidence)))
@@ -2618,6 +2624,8 @@ def _telegram_title_facts(item: ClassifiedItem, title: str) -> set[str]:
     facts = material_event_facts([visible_item])
     if item.item.origin != "dart" and visible_priced_purchase_contract(title):
         facts.add("status:contract")
+    if item.item.origin != "dart" and (pair := visible_signed_purchase_parties(title)):
+        facts.update({"party:" + pair[0], "status:contract"})
     if item.item.metadata.get("voting_cap_subscription_evidence") and (cap := VOTING_CAP_CHANGE.search(title)):
         return {"condition:voting-cap:" + _canonical_decimal_text(cap["new"])}
     # This response can name the bank only in the source's lead. The
@@ -3657,6 +3665,9 @@ def _is_low_value_dart_correction(
             # Filing and news agree on the revised installments and the card
             # states them. The original contract is not today's milestone.
             return False
+    owner_dates = {value for value in non_party_deltas if value.startswith("condition:owner-change-date:")}
+    if owner_dates and owner_dates.intersection(_telegram_primary_card_facts(cluster, _cluster_primary_item(cluster))):
+        return False
     displayable_delta = bool(
         non_party_deltas.intersection(material_statuses)
         or any(
@@ -3936,13 +3947,20 @@ def _correction_value(value: str) -> str:
 
 def dart_correction_line(metadata: dict) -> str:
     """Up to two short before→after changes from a DART correction table."""
+    return _dart_correction_summary(metadata)[0]
+
+
+def _dart_correction_summary(metadata: dict) -> tuple[str, set[str]]:
     changes = metadata.get("dart_correction_changes") or []
-    shown = []
+    schedule = corrected_owner_date(metadata)
+    shown = [schedule[0]] if schedule else []
     for change in changes:
         if not isinstance(change, dict):
             continue
         before, after = _correction_value(str(change.get("before", ""))), _correction_value(str(change.get("after", "")))
         label = re.sub(r"\((?:주|원)\)$", "", str(change.get("item", ""))).strip()
+        if is_owner_date_field(label):
+            continue
         if re.search(r"대금|금액|가액", label) and all(re.fullmatch(r"[\d,]{11,}원?", value) for value in (before, after)):
             before, after = _short_won(before), _short_won(after)
         if (not label or label.startswith("[") or len(before) > 24 or len(after) > 24 or before == after
@@ -3953,8 +3971,8 @@ def dart_correction_line(metadata: dict) -> str:
             break
     if not shown:
         reason = str(metadata.get("dart_correction_reason") or "").strip()
-        return ("정정 사유: " + reason[:40]) if reason else ""
-    return "정정: " + " · ".join(shown)
+        return (("정정 사유: " + reason[:40]) if reason else ""), set()
+    return "정정: " + " · ".join(shown), ({schedule[1]} if schedule else set())
 
 
 def _withdrawal_title(primary: ClassifiedItem) -> str:
