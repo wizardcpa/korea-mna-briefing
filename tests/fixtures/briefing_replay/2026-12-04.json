@@ -1,0 +1,219 @@
+{
+  "groups": [
+    {
+      "name": "위탁운용 선정",
+      "title_contains_any": [
+        "OCIO",
+        "서금원 위탁투자"
+      ],
+      "card_count": 0
+    },
+    {
+      "name": "단순 부동산",
+      "title_contains_any": [
+        "서소문 사옥",
+        "성수동 펀드",
+        "글로리어스힐"
+      ],
+      "card_count": 0
+    },
+    {
+      "name": "기관 실적",
+      "title_contains_any": [
+        "경기 AI 클러스터"
+      ],
+      "card_count": 0
+    },
+    {
+      "name": "재보도",
+      "title_contains_any": [
+        "브랜드501",
+        "바이오인프라",
+        "BNK금융"
+      ],
+      "card_count": 0
+    },
+    {
+      "name": "SK 주식교환",
+      "title_contains_any": [
+        "SK에코플랜트"
+      ],
+      "card_count": 1,
+      "public_section": "기업재편"
+    },
+    {
+      "name": "숫자 포함 대상",
+      "title_contains_any": [
+        "11번가"
+      ],
+      "card_count": 1,
+      "public_section": "국내 M&A"
+    },
+    {
+      "name": "사옥과 경영권 동시 매각",
+      "title_contains_any": [
+        "라닉스"
+      ],
+      "card_count": 1,
+      "public_section": "국내 M&A",
+      "forbidden_facts": [
+        "price:350억원"
+      ]
+    },
+    {
+      "name": "심사 중",
+      "title_contains_any": [
+        "두나무"
+      ],
+      "card_count": 1,
+      "forbidden_facts": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "candidate_source_urls": [
+        "http://sateconomy.co.kr/news/view/1065621068963269"
+      ],
+      "candidate_forbidden_facts": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "required_facts": [
+        "condition:merger-lead-departure:김형년"
+      ]
+    },
+    {
+      "name": "추산가",
+      "title_contains_any": [
+        "홈플러스"
+      ],
+      "card_count": 1,
+      "forbidden_facts": [
+        "price:2조원",
+        "status:due-diligence"
+      ],
+      "candidate_source_urls": [
+        "https://www.livebiz.today/news/articleView.html?idxno=207228"
+      ],
+      "candidate_forbidden_facts": [
+        "price:2조원"
+      ],
+      "required_facts": [
+        "condition:diligence-month:2026-12"
+      ],
+      "title_must_contain": [
+        "12월",
+        "실사 예정"
+      ]
+    },
+    {
+      "name": "희망가",
+      "title_contains_any": [
+        "상상인증권"
+      ],
+      "card_count": 1,
+      "forbidden_facts": [
+        "price:2000억원"
+      ]
+    },
+    {
+      "name": "보증과 투자 분리",
+      "title_contains_any": [
+        "로커스"
+      ],
+      "card_count": 1,
+      "required_facts": [
+        "amount:krw:100억"
+      ],
+      "forbidden_facts": [
+        "amount:krw:10억"
+      ],
+      "forbidden_related_companies": [
+        "스테리"
+      ],
+      "title_must_contain": [
+        "100억"
+      ]
+    },
+    {
+      "name": "투자 주체",
+      "title_contains_any": [
+        "제이인츠바이오"
+      ],
+      "card_count": 1,
+      "forbidden_related_companies": [
+        "누적"
+      ]
+    },
+    {
+      "name": "합병 취소",
+      "title_contains_any": [
+        "유진스팩10호"
+      ],
+      "card_count": 1,
+      "required_facts": [
+        "status:failed"
+      ]
+    },
+    {
+      "name": "공개매수 단가와 총액 구분",
+      "title_contains_any": [
+        "메타바이오메드"
+      ],
+      "card_count": 1,
+      "required_facts": [
+        "condition:tender-unit-krw:4500",
+        "condition:tender-cap-eok:489"
+      ],
+      "forbidden_facts": [
+        "price:4500원",
+        "price:489억원"
+      ]
+    },
+    {
+      "name": "매각 적정성 공방",
+      "title_contains_any": [
+        "타이드스퀘어"
+      ],
+      "max_card_count": 1,
+      "public_section": "지배구조·상속·승계"
+    },
+    {
+      "name": "전날 금액 확인 여부에 따른 후속",
+      "title_contains_any": [
+        "다다닥헬스케어"
+      ],
+      "max_card_count": 1,
+      "required_facts": [
+        "amount:krw:37억"
+      ]
+    },
+    {
+      "name": "구공시 재인용",
+      "title_contains_any": [
+        "블루엠텍"
+      ],
+      "card_count": 0
+    },
+    {
+      "name": "국내 기업 매각설 부인",
+      "title_contains_any": [
+        "LG전자"
+      ],
+      "card_count": 1,
+      "required_facts": [
+        "status:denied"
+      ]
+    }
+  ],
+  "message_must_contain": [
+    "합병 결정 취소",
+    "주당 4,500원",
+    "최대 약 489억 원"
+  ],
+  "message_must_not_contain": [
+    "거래액 2조 원",
+    "관련 회사: 누적",
+    "관련 회사: 공시상",
+    "관련 회사: 없었다"
+  ]
+}

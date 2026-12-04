@@ -371,6 +371,7 @@ def run_pipeline(
         selected_event_ids=quality_candidate_ids,
         event_facts=event_facts,
         as_of=collection_cutoff_at,
+        window_start=cutoff,
     )
     prepare_target_markets(delivery_clusters, collection_cutoff_at.astimezone(KST).date())
     quality_public_ids = set(quality_gate_result.public_event_ids)

@@ -829,6 +829,13 @@
         "fe9f6bc07ea0ebad793ddf0ea93cb9db9e5d640337582f310ef6c01ce444ddd4",
         "ffb1a8c61054b70cf697d8d9bbfa76dc5eb2d043b03c7f7a386f61a36696d889",
         "ffbbfea4792e813fbc85d9c3990988f17a477518eddd4ebe657f0b0e5ae7db9b"
+      ],
+      "reviewed_comparison_excluded_facts": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "reviewed_comparison_facts": [
+        "condition:merger-lead-departure:김형년"
       ]
     },
     "event:funding:남도마켓:round:series-a": {
@@ -18886,6 +18893,9 @@
         "ea7dede97aa870135390a1f007463fc4953956f18503d53d31d16c7ab9785526",
         "f62d07f5893368698715f420316a1bacd83c8635556913472fa5ad8c5294aff6",
         "f7699a4db3b5930572515e01e5cdd997f038c2b022077e08c5423331cee10355"
+      ],
+      "reviewed_comparison_excluded_facts": [
+        "price:2조원"
       ]
     },
     "event:ownership-transfer:jtbc": {
@@ -66881,31 +66891,12 @@
       ],
       "last_sent": "2026-12-04T08:17:15.412680+09:00",
       "last_sent_status": "new",
-      "delivery_disposition": "delivered"
-    },
-    "event:ownership-transfer:11번": {
-      "facts": [
-        "status:observed"
-      ],
-      "observed_facts": [
-        "control:control_transfer",
+      "delivery_disposition": "delivered",
+      "reviewed_comparison_excluded_facts": [
+        "party:kb국민은행",
         "stage:ongoing",
-        "status:process-restart"
-      ],
-      "facts_schema_version": 4,
-      "first_seen": "2026-12-04T08:17:15.412680+09:00",
-      "last_seen": "2026-12-04T08:17:15.412680+09:00",
-      "observed_url_hashes": [
-        "04318750260a18b8063743d33ee09c86104b48c6cacdf540cd803e6c1b42afe8"
-      ],
-      "observed_family_keys": [],
-      "observed_event_aliases": [],
-      "observed_fingerprints": [
-        "1f94aa4b54d8249adc2db5a756e29ab64d94e99062893466d0e25031f936d2fd"
-      ],
-      "last_sent": "2026-12-04T08:17:15.412680+09:00",
-      "last_sent_status": "new",
-      "delivery_disposition": "delivered"
+        "status:preferred-bidder"
+      ]
     },
     "event:ownership-transfer:라닉스": {
       "facts": [
@@ -66913,7 +66904,6 @@
       ],
       "observed_facts": [
         "control:control_transfer",
-        "price:350억원",
         "stage:ongoing"
       ],
       "facts_schema_version": 4,
@@ -67028,7 +67018,10 @@
       ],
       "last_sent": "2026-12-04T08:17:15.412680+09:00",
       "last_sent_status": "new",
-      "delivery_disposition": "delivered"
+      "delivery_disposition": "delivered",
+      "reviewed_comparison_excluded_facts": [
+        "status:preferred-bidder"
+      ]
     },
     "event:article:afb830dc37367be1109b7b47": {
       "facts": [
@@ -67081,7 +67074,6 @@
         "status:observed"
       ],
       "observed_facts": [
-        "price:2000억원",
         "stage:ongoing"
       ],
       "facts_schema_version": 4,
@@ -67315,6 +67307,33 @@
       "last_sent": "2026-12-04T08:17:15.412680+09:00",
       "last_sent_status": "new",
       "delivery_disposition": "delivered"
+    },
+    "event:ownership-transfer:11번가": {
+      "facts": [
+        "status:observed"
+      ],
+      "observed_facts": [
+        "control:control_transfer",
+        "stage:ongoing",
+        "status:process-restart"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-12-04T08:17:15.412680+09:00",
+      "last_seen": "2026-12-04T08:17:15.412680+09:00",
+      "observed_url_hashes": [
+        "04318750260a18b8063743d33ee09c86104b48c6cacdf540cd803e6c1b42afe8"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "1f94aa4b54d8249adc2db5a756e29ab64d94e99062893466d0e25031f936d2fd"
+      ],
+      "last_sent": "2026-12-04T08:17:15.412680+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered",
+      "reviewed_comparison_facts": [
+        "status:process-restart"
+      ]
     }
   }
 }

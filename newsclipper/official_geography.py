@@ -193,41 +193,26 @@ def _gleif_country(query: str, data: dict, day: date, *, identifier: str = "") -
     return result if valid_official_row(result, day) else None
 
 
-def _dart_directory(payload: bytes) -> dict[str, set[str]]:
+def _dart_directories(payload: bytes) -> tuple[dict[str, set[str]], dict[str, list[list[str]]]]:
+    """Index all names and listed names in one pass over the same DART archive."""
     with zipfile.ZipFile(io.BytesIO(payload)) as archive:
         member = archive.getinfo("CORPCODE.xml")
         if member.file_size > 80_000_000:
             raise ValueError("Oversized DART directory")
-        result: dict[str, set[str]] = {}
-        with archive.open(member) as source:
-            for _, row in ET.iterparse(source, events=("end",)):
-                if row.tag == "list":
-                    code = row.findtext("corp_code") or ""
-                    name = _dart_name(row.findtext("corp_name") or "")
-                    if name and re.fullmatch(r"\d{8}", code):
-                        result.setdefault(name, set()).add(code)
-                    row.clear()
-    return result
-
-
-def _dart_listed_directory(payload: bytes) -> dict[str, list[list[str]]]:
-    """KRX-listed issuers in the DART company directory, keyed by normalized legal name."""
-    with zipfile.ZipFile(io.BytesIO(payload)) as archive:
-        member = archive.getinfo("CORPCODE.xml")
-        if member.file_size > 80_000_000:
-            raise ValueError("Oversized DART directory")
-        result: dict[str, list[list[str]]] = {}
+        directory: dict[str, set[str]] = {}
+        listed: dict[str, list[list[str]]] = {}
         with archive.open(member) as source:
             for _, row in ET.iterparse(source, events=("end",)):
                 if row.tag == "list":
                     code = (row.findtext("corp_code") or "").strip()
                     stock = (row.findtext("stock_code") or "").strip()
                     name = _dart_name(row.findtext("corp_name") or "")
-                    if name and re.fullmatch(r"\d{8}", code) and STOCK_CODE.fullmatch(stock):
-                        if [code, stock] not in result.setdefault(name, []):
-                            result[name].append([code, stock])
+                    if name and re.fullmatch(r"\d{8}", code):
+                        directory.setdefault(name, set()).add(code)
+                        if STOCK_CODE.fullmatch(stock) and [code, stock] not in listed.setdefault(name, []):
+                            listed[name].append([code, stock])
                     row.clear()
-    return result
+    return directory, listed
 
 
 def _valid_listed_directory(names) -> bool:
@@ -298,7 +283,6 @@ class OfficialCountryLookup:
         self.directory = None
         self.listed = None
         self.listed_directory_path = listed_directory_path
-        self.directory_payload = None
         self.attempted = set()
         self.changed = False
         self.stats = dict(requests=0, errors=0, cache_hits=0, unresolved=0, budget_skipped=0)
@@ -332,8 +316,7 @@ class OfficialCountryLookup:
                 code = identifier
                 if not code:
                     if self.directory is None:
-                        self.directory = {}
-                        self.directory = _dart_directory(self._directory_archive())
+                        self._fetch_directories()
                     codes = self.directory.get(_dart_name(query), set())
                     if len(codes) != 1:
                         self.stats["unresolved"] += 1
@@ -350,9 +333,10 @@ class OfficialCountryLookup:
                 params = urllib.parse.urlencode({"filter[entity.legalName]": query, "page[size]": "20"})
                 result = _gleif_country(query, json.loads(self._fetch(GLEIF + "?" + params)), self.day)
         except (OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError,
-                http.client.HTTPException, ET.ParseError, zipfile.BadZipFile):
+                http.client.HTTPException, ET.ParseError, zipfile.BadZipFile) as error:
             # API messages/exception URLs may contain a DART credential.
             self.stats["errors"] += 1
+            self.stats["last_error_type"] = type(error).__name__
             return None
         if result:
             self.cache[key] = result
@@ -362,14 +346,17 @@ class OfficialCountryLookup:
             self.stats["unresolved"] += 1
         return result
 
-    def _directory_archive(self) -> bytes:
-        if self.directory_payload is None:
-            self.directory_payload = b""
-            self.directory_payload = self._fetch(
-                DART + "corpCode.xml?" + urllib.parse.urlencode({"crtfc_key": self.dart_key}), 15_000_000)
-        if not self.directory_payload:
-            raise ValueError("DART directory unavailable")
-        return self.directory_payload
+    def _fetch_directories(self) -> None:
+        # A failed bulk request must not be retried once per article. Keep a
+        # previously loaded listed cache usable if the full directory fails.
+        self.directory = {}
+        payload = self._fetch(
+            DART + "corpCode.xml?" + urllib.parse.urlencode({"crtfc_key": self.dart_key}), 15_000_000)
+        self.directory, self.listed = _dart_directories(payload)
+        self.stats["listed_directory"] = "fetched"
+        if self.listed_directory_path and len(self.listed) >= LISTED_DIRECTORY_MIN_ENTRIES:
+            if not save_listed_directory(self.listed_directory_path, self.listed, self.day):
+                self.stats["listed_directory_write_failed"] = True
 
     def _listed_directory(self) -> dict:
         if self.listed is None:
@@ -378,14 +365,8 @@ class OfficialCountryLookup:
             if stored is not None:
                 self.listed = stored
                 self.stats["listed_directory"] = "cache"
-            else:
-                self.listed = _dart_listed_directory(self._directory_archive())
-                self.stats["listed_directory"] = "fetched"
-                # A truncated or error directory must not suppress the next
-                # day's refresh, but can still be used for this run.
-                if self.listed_directory_path and len(self.listed) >= LISTED_DIRECTORY_MIN_ENTRIES:
-                    if not save_listed_directory(self.listed_directory_path, self.listed, self.day):
-                        self.stats["listed_directory_write_failed"] = True
+            elif self.directory is None:
+                self._fetch_directories()
         return self.listed
 
     def resolve_listed(self, item: NewsItem, name: str) -> dict | None:
@@ -418,9 +399,10 @@ class OfficialCountryLookup:
             else:
                 result = None
         except (OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError,
-                http.client.HTTPException, ET.ParseError, zipfile.BadZipFile):
+                http.client.HTTPException, ET.ParseError, zipfile.BadZipFile) as error:
             # API messages/exception URLs may contain a DART credential.
             self.stats["errors"] += 1
+            self.stats["last_error_type"] = type(error).__name__
             return None
         if not result or not verified_official_party(item, name, result, self.day):
             self.stats["unresolved"] += 1

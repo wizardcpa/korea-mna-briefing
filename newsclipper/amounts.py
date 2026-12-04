@@ -44,8 +44,22 @@ class ForeignCurrencyAmount:
 
 
 def financing_or_valuation_role(text: str, start: int, end: int) -> str:
-    """Identify a valuation nickname or funds raised for an acquisition."""
+    """Identify amounts that cannot support a transaction price on their own."""
     before, after = text[max(0, start - 55):start], text[end:end + 36]
+    # Keep the qualifier tied to this figure. A later signed price in the
+    # same sentence is still eligible for both the card and the ledger.
+    label = re.sub(r"""\s|['‘’"“”:：]""", "", before)
+    suffix = r"(?:은|는|이|가)?(?:약|최대|최소|총)?$"
+    if re.search(r"(?:장부(?:상)?(?:가(?:격|액)?|금액)|회계상가치)" + suffix, label):
+        return "book_value"
+    if re.search(r"희망(?:매각|매도|인수|매수)?가(?:격)?" + suffix, label):
+        return "asking_price"
+    # The renderer may already have consumed the range suffix in its match.
+    is_range = text[start:end].endswith("대") or re.match(r"\s*(?:원)?대(?:에|로|의|인|를|가|는|$|[^\w])", after)
+    if is_range and re.search(
+        r"(?:매각|인수|매도|매수|거래)(?:가(?:격)?|대금|금액|액)" + suffix, label
+    ):
+        return "price_range"
     if re.match(r"\s*(?:원)?(?:대\s*)?대어", after):
         return "enterprise_value"
     if re.search(r"(?:\bPF\b|프로젝트\s*파이낸싱)(?:\s*대출)?\s*$", before, re.I):
@@ -70,9 +84,12 @@ def financing_or_valuation_role(text: str, start: int, end: int) -> str:
 
 
 def grant_funding_amount_role(text: str, start: int, end: int) -> str:
-    """Distinguish a grant and a combined raise-plus-grant announcement from equity proceeds."""
+    """Separate grants, guarantees and combined announcements from equity proceeds."""
     before = text[max(0, start - 115):start]
     after = text[end:end + 38]
+    if (re.match(r"\s*(?:규모(?:의)?\s*)?(?:신용|기술|대출)?보증(?:금액|한도|서|을|이|\s|$)", after)
+            or re.search(r"보증\s*(?:금액|한도|지원액)(?:은|는|이|가)?\s*$", before)):
+        return "credit_guarantee"
     program = r"(?:스케일업\s*)?(?:팁스|TIPS)|정부\s*(?:지원금|보조금)|연구개발\s*지원금"
     if re.search(r"(?:정부\s*지원금|보조금)\s*(?:최대\s*)?$", before) or (
         re.search(program, before, re.I) and (

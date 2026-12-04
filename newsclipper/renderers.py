@@ -65,6 +65,7 @@ from newsclipper.event_semantics import (
     is_transaction_education_event,
     is_tax_reform_policy_title,
 )
+from newsclipper.diligence import diligence_schedule, visible_diligence_month
 from newsclipper.event_history import (
     _canonical_decimal_text,
     _current_named_executive_departure,
@@ -1496,6 +1497,11 @@ def _telegram_supplement_entries(
     evidence = material_event_facts([item]) if evidence_facts is None else evidence_facts
     if exchange := item.item.metadata.get("_exchange_update"):
         return [(exchange["listing"], set())] if exchange["listing"] else []
+    if terms := item.item.metadata.get("_publication_tender_terms"):
+        qualifier = "약 " if terms["approximate"] else ""
+        label = (f"공개매수 신고 · 주당 {terms['unit']:,}원 · "
+                 f"매수대금 최대 {qualifier}{terms['reported_cap']}억 원")
+        return [(label, set(terms["facts"]))]
     if fact := bear_hug_stage(item.item):
         if fact in title_facts or fact not in evidence:
             return []
@@ -1915,8 +1921,11 @@ def _telegram_cluster_lines(
     if linkable_news_extras:
         # Coverage sits on the source line: the count shows how widely the
         # deal was reported and one alternative source stays one tap away.
+        supporting = []
+        if plan := diligence_schedule(cluster.items):
+            supporting = [row for row in linkable_news_extras if row.item.url in plan["urls"]]
         selected_news_extras = _select_related_news_links(
-            primary, linkable_news_extras, _news_limit,
+            primary, supporting or linkable_news_extras, _news_limit,
         )
         coverage = _tg(f"유사 보도 {len(linkable_news_extras)}건")
         if selected_news_extras:
@@ -2579,6 +2588,9 @@ def _telegram_link_title_facts(item: ClassifiedItem) -> set[str]:
 def _telegram_title_facts(item: ClassifiedItem, title: str) -> set[str]:
     """Extract headline evidence without inheriting hidden parser metadata."""
 
+    if item.item.published_at and title.endswith("현장 실사 예정"):
+        if month := visible_diligence_month(title, item.item.published_at):
+            return {month}
     if exchange := item.item.metadata.get("_exchange_update"):
         return {exchange["fact"]} if exchange["title"] in title else set()
     if item.item.origin != "dart" and (inquiry := acquisition_inquiry_evidence(title)):
@@ -2960,10 +2972,13 @@ def _telegram_related_link_limits(
 
 
 def _telegram_filing_label(item: ClassifiedItem) -> str:
+    if item.item.metadata.get("_exchange_update", {}).get("fact") == "status:exchange-signed":
+        return item.item.title.partition(" - ")[0].strip() + " 계약서 날인"
     title = re.sub(r"\s+", " ", item.item.title).strip()
     title = re.sub(r"^[^-–—]{1,50}\s*[-–—]\s*", "", title)
     title = re.sub(r"^(?:\[[^\]]+\]\s*)+", "", title)
     compact_rules = [
+        (r"기업인수목적회사관련합병취소부인사실발생", "합병 취소·부인 공시"),
         (r"공개매수신고서", "공개매수 신고"),
         (r"공개매수설명서", "공개매수 설명서"),
         (r"최대주주변경을수반하는주식양수도계약체결", "최대주주 변경 계약"),
@@ -2978,6 +2993,15 @@ def _telegram_filing_label(item: ClassifiedItem) -> str:
     ]
     compact_source = re.sub(r"[\s()ㆍ·_-]+", "", title)
     title_facts = _telegram_title_facts(item, item.item.title)
+    if "회사합병결정" in compact_source:
+        for change in item.item.metadata.get("dart_correction_changes") or ():
+            if not isinstance(change, dict):
+                continue
+            after = str(change.get("after") or "")
+            if (re.search(r"합병\s*(?:결정|계약|진행)", str(change.get("item") or ""))
+                    and re.search(r"(?:합병\s*계약|이사회\s*결의)(?:을|를)?\s*(?:해지|취소|철회)(?:하였|했|하고)", after)
+                    and not re.search(r"하지\s*않|하지\s*아니|할\s*경우|예정|가능성", after)):
+                return "합병 결정 취소"
     for pattern, label in compact_rules:
         if re.search(pattern, compact_source):
             # A correction can withdraw or complete the original decision.
@@ -3608,6 +3632,7 @@ def _is_low_value_dart_correction(
     material_statuses = {
         "status:completed",
         "status:contract",
+        "status:exchange-signed",
         "status:failed",
         "status:regulatory-approved",
     }
@@ -3806,6 +3831,9 @@ def _cluster_primary_item(cluster: IssueCluster) -> ClassifiedItem:
         reviewed = [item for item in cluster.items if item.item.url in reviewed_urls]
         if reviewed:
             return max(reviewed, key=_cluster_item_sort_key)
+    if plan := diligence_schedule(cluster.items):
+        return max((row for row in cluster.items if row.item.url in plan["urls"]),
+                   key=lambda row: ("실사" in row.item.title, _cluster_item_sort_key(row)))
     primary = _cluster_editorial_item(cluster)
     confirmed = [row for row in cluster.items if loi_receipt(row.item.title)[1] == "confirmed" and not is_truncated_title(row.item.title)]
     if confirmed:
@@ -3943,6 +3971,8 @@ def _withdrawal_title(primary: ClassifiedItem) -> str:
 
 
 def _cluster_title_override(cluster: IssueCluster, primary: ClassifiedItem) -> str:
+    if (plan := diligence_schedule(cluster.items)) and primary.item.url in plan["urls"]:
+        return plan["title"]
     if exchange := primary.item.metadata.get("_exchange_update"):
         return exchange["title"]
     if title := _withdrawal_title(primary):
@@ -4192,6 +4222,11 @@ def _telegram_public_section(cluster: IssueCluster) -> str:
         return TELEGRAM_MA_CROSS_BORDER_SECTION
     if located:
         return located
+    if market.get("korea_link") and market.get("reason") == "target_not_located" and any(
+        re.search(r"사업\s*매각설.{0,8}(?:부인|일축)", item.item.title)
+        for item in cluster.items
+    ):
+        return TELEGRAM_MA_CROSS_BORDER_SECTION
     # An unlocated target only overrides the quality-reviewed domestic
     # placement when the deal clause names a separate acquired business,
     # which could be abroad, or the articles carry a foreign amount/place.
@@ -5910,6 +5945,9 @@ def _telegram_related_companies(item: ClassifiedItem) -> list[str]:
 
 
 def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
+    if diligence_schedule(cluster.items):
+        # The verified target and adviser are already in the schedule headline.
+        return []
     with entity_identity_context(cluster.items):
         return _telegram_cluster_related_companies_with_entity_identity(cluster)
 
@@ -6917,6 +6955,8 @@ def _cluster_to_dict_with_entity_identity(
             "display_title": display_title,
             "changes": (["financing_options"] if presentation["title"] and primary.item.metadata.get("corporate_equity_review") else
                         ["voting_cap_terms"] if presentation["title"] and primary.item.metadata.get("voting_cap_subscription_evidence") else
+                        ["diligence_schedule"] if diligence_schedule(cluster.items) else
+                        ["exchange_signed"] if primary.item.metadata.get("_exchange_update", {}).get("fact") == "status:exchange-signed" else
                         ["exchange_schedule_change"] if primary.item.metadata.get("_exchange_update") else
                         ["funding_amount_uncertainty"] if presentation["title"] else
                         ["complete_source_clause"] if complete_headline_prefix(primary.item.title, source_url=primary.item.url) else

@@ -1138,7 +1138,9 @@ def enrich_unknown_geographies(
     deadline = time.monotonic() + max(0, min(20.0, budget_seconds))
     lookup = OfficialCountryLookup(entity_cache, day, allow_network,
                                    min(deadline, time.monotonic() + 8.0),
-                                   max(.001, min(4.0, timeout_seconds)))
+                                   max(.001, min(4.0, timeout_seconds)),
+                                   listed_directory_path=Path(cache_path).with_name("dart-listed-v1.json")
+                                   if cache_path and allow_network else None)
     for entry in entries if lookup.live or entity_cache else []:
         item, rows = entry["item"], entry["rows"]
         known = {(row["role"], _name(row["name"])) for row in rows + _shared_article_rows(item, shared_sources, day)}

@@ -9,6 +9,7 @@ import zipfile
 from decimal import Decimal
 from typing import Any
 from newsclipper.country_codes import ISO_ALPHA2
+from newsclipper.tender_terms import extract_tender_terms
 
 
 DART_DOCUMENT_ENDPOINT = "https://opendart.fss.or.kr/api/document.xml"
@@ -286,6 +287,8 @@ def extract_dart_transaction_detail(
         "transaction_type": transaction_type,
         "transaction_parties": parties,
     }
+    if "공개매수신고서" in report_name and (terms := extract_tender_terms(rows)):
+        result["dart_tender_terms"] = terms
     material_fields = _extract_transaction_material_fields(
         rows,
         parties=parties,

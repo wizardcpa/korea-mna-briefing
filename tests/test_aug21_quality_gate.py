@@ -855,7 +855,7 @@ class Aug21QualityGateTest(unittest.TestCase):
 
         real_gate = run_pre_send_quality_gate
 
-        def gate_spy(clusters, *, selected_event_ids, event_facts, as_of):
+        def gate_spy(clusters, *, selected_event_ids, event_facts, as_of, window_start):
             observed["comparison_cluster_count"] = len(clusters)
             observed["selected_event_ids"] = list(selected_event_ids)
             return real_gate(
@@ -863,6 +863,7 @@ class Aug21QualityGateTest(unittest.TestCase):
                 selected_event_ids=selected_event_ids,
                 event_facts=event_facts,
                 as_of=as_of,
+                window_start=window_start,
             )
 
         with tempfile.TemporaryDirectory() as directory, patch(

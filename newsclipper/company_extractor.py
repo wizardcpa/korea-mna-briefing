@@ -2171,6 +2171,34 @@ def failed_sale_headline_target(title: str) -> str:
     return ""
 
 
+def ownership_headline_roles(title: str) -> dict[str, list[str]]:
+    """Identify the company whose control changes, even when the headline omits the buyer."""
+    head = re.sub(r"^(?:\[[^\]]+\]\s*)+", "", title.strip())
+    name = r"[가-힣A-Za-z0-9&.]{2,32}"
+    resale = re.match(
+        rf"({name})\s*[,，]\s*['‘“]?({name})['’”]?\s+완전\s*자회사\s*편입"
+        r"\s*(?:이?후|\d+\s*(?:년|개월)\s*만에)\s*재?매각\s*(?:추진|검토|착수)", head,
+    )
+    if resale:
+        # A group name in the lead need not be the legal seller.
+        return {"target": [resale[2]]}
+    change = re.match(
+        rf"({name})\s*[,，]?\s+최대주주\s*(?:교체|변경)[…⋯.,\s]+[\d,만억]+\s*주\s*(?:인수|양수)\s*완료", head,
+    )
+    if change:
+        return {"target": [change[1]]}
+    stake = re.search(rf"['‘“]({name})['’”]\s*지분\s*\d+(?:\.\d+)?\s*%\s*(?:까지|로)?\s*(?:확대|늘려)", head)
+    if stake and not re.search(r"인수|매각|양도|합병|공개매수|[…⋯]", head[:stake.start()]):
+        return {"target": [stake[1]]}
+    denial = re.match(
+        rf"({name})\s*[,，]\s*['‘“]?(?:\d+년\s+)?{name}\s*사업\s*매각설['’”]?\s*(?:정면\s*)?(?:부인|일축)", head,
+    )
+    if denial:
+        # The location of a business division is independent of its parent's headquarters.
+        return {"seller": [denial[1]]}
+    return {}
+
+
 def headline_primary_transaction_target(title: str, snippet: str = "") -> str:
     """Resolve a process target, including a company framed through its owners.
 
@@ -2180,6 +2208,8 @@ def headline_primary_transaction_target(title: str, snippet: str = "") -> str:
     """
     if target := executive_background_sale_target(title):
         return target
+    if targets := ownership_headline_roles(title).get("target"):
+        return targets[0]
     if target := failed_sale_headline_target(title):
         return target
     portfolio_pair = portfolio_prefixed_acquisition_parties(title)
@@ -3526,6 +3556,9 @@ def attach_companies(item: NewsItem) -> None:
     if item.origin == "dart":
         _remove_dart_schema_parties(item)
         _bind_dart_merger_issuer_spelling(item)
+    elif not item.metadata.get("transaction_party_roles") and (roles := ownership_headline_roles(item.title)):
+        item.metadata["transaction_party_roles"] = roles
+        item.metadata["transaction_parties"] = [name for names in roles.values() for name in names]
     elif project_stake := project_stake_parties(item.title, item.raw_snippet):
         buyer, project, seller = project_stake
         item.metadata["transaction_party_roles"] = {"buyer": [buyer], "target": [project], "seller": [seller]}
@@ -4991,15 +5024,16 @@ def _from_known_phrases(text: str) -> list[str]:
 
 def _drop_context_particle_variants(values: list[str]) -> list[str]:
     value_set = {str(value).strip() for value in values if str(value).strip()}
+    brand_stems = {brand[:-1] for brand in NUMERIC_BRAND_NAMES & value_set if brand.endswith("가")}
     return [
         value
         for value in values
-        if not any(
+        if value not in brand_stems and (value in NUMERIC_BRAND_NAMES or not any(
             str(value).endswith(particle)
             and len(str(value)) > len(particle) + 1
             and str(value)[: -len(particle)] in value_set
             for particle in ("에게", "에서", "으로", "은", "는", "이", "가", "을", "를", "의", "에")
-        )
+        ))
     ]
 
 
@@ -5041,7 +5075,7 @@ def _drop_conjunction_particle_variants(values: list[str]) -> list[str]:
 
 
 def _trusted_numeric_brands(title: str) -> set[str]:
-    trusted: set[str] = set()
+    trusted = set(ownership_headline_roles(title).get("target", [])) & NUMERIC_BRAND_NAMES
     for brand in NUMERIC_BRAND_NAMES:
         if re.search(
             rf"(?:^|(?:기업|스타트업|회사|플랫폼)\s+)[\"'‘’“”]*{re.escape(brand)}"
@@ -5071,6 +5105,7 @@ _GENERIC_DEAL_NOUNS = frozenset({
     "입찰가", "희망가", "매각가", "인수가", "제시가", "공모가", "지배구조", "경영권분쟁", "사업부문",
 })
 _CONTEXT_NOUNS = frozenset({
+    "누적", "공시상", "없었다", "불투명해졌다", "웃도", "공개매수로", "등이",
     "부진", "실적부진", "주가부진", "여파", "압박", "부담", "악화", "적자", "침체", "경영난", "자금난", "재정난",
     "마련", "위해", "만큼", "내외", "재산권", "점포", "폐점", "매장", "유치", "자금조달", "조달", "부동산",
     "소송", "사채", "상환", "지출", "차입", "배당", "주주환원",

@@ -140,6 +140,64 @@ def _nearby(news: NewsItem, filing: NewsItem) -> bool:
                 and abs(news.published_at.date() - filing.published_at.date()) <= timedelta(days=1))
 
 
+def _bind_signed_exchanges(items: list[NewsItem]) -> None:
+    """Use reciprocal signed attachments and a same-deal report, not a
+    generic attachment correction or an earlier tender offer, as evidence."""
+    from newsclipper.issues import canonical_company_name
+
+    filings = {}
+    for item in items:
+        meta = item.metadata
+        if (item.origin != "dart" or meta.get("_exchange_update")
+                or "주식교환" not in item.title.replace(" ", "")
+                or not re.fullmatch(r"\d{8}", str(meta.get("corp_code", "")))):
+            continue
+        if any("계약서" in change.get("item", "")
+               and re.fullmatch(r"날인\s*전\s*계약서", change.get("before", "").strip())
+               and re.fullmatch(r"날인\s*후\s*계약서", change.get("after", "").strip())
+               for change in meta.get("dart_correction_changes") or []):
+            issuer = canonical_company_name(item.title.partition(" - ")[0])
+            filings.setdefault(issuer, []).append(item)
+    if len(filings) < 2:
+        return
+    candidates = []
+    for news in items:
+        if news.origin == "dart" or news.metadata.get("_exchange_update"):
+            continue
+        report = news.title + " " + (news.raw_snippet or "")
+        pair = re.search(r"(?<!\w)([\w&]+)(?:㈜)?\s*[,，]\s*([\w&]+)\s+완전\s*자회사\s*편입", news.title)
+        if (not pair or not re.search(r"주식\s*교환\s*계약(?:서)?\s*(?:최종\s*)?날인(?!\s*(?:전|예정|계획|불발))", report)
+                or re.search(r"무산|철회|취소|교환\s*완료|편입\s*완료", news.title)):
+            continue
+        names = [canonical_company_name(name) for name in pair.groups()]
+        sides = [[f for f in filings.get(name, []) if _nearby(news, f)] for name in names]
+        if names[0] == names[1] or not all(len(side) == 1 for side in sides):
+            continue
+        parent, target = (side[0] for side in sides)
+        if parent.published_at.date() != target.published_at.date():
+            continue
+        stake = re.search(r"의결권\s*지분\s*(\d+(?:\.\d+)?)\s*%\s*확보", report)
+        internal = bool(stake and 50 < float(stake[1]) < 100) or any(
+            f.metadata.get("transaction_material_fields", {}).get("ownership_relationship") == "계열회사"
+            for f in (parent, target)
+        )
+        key = "exchange:signed:" + "|".join(f.metadata["corp_code"] for f in (parent, target))
+        update = {
+            "key": key, "parent": pair[1], "target": pair[2], "internal": internal,
+            "fact": "status:exchange-signed", "listing": "",
+            "title": f"{pair[1]}·{pair[2]}, 완전자회사 편입 위한 주식교환 계약서 날인",
+        }
+        candidates.append((news, parent, target, update))
+    for news, parent, target, update in candidates:
+        # A company can be a party to multiple exchanges. Do not assign an
+        # issuer-only attachment if two different pairs could claim it.
+        if any(other != update and (p in (parent, target) or t in (parent, target))
+               for _, p, t, other in candidates):
+            continue
+        for row in (news, parent, target):
+            row.metadata["_exchange_update"] = update
+
+
 def bind_share_exchange_updates(items: list[NewsItem]) -> None:
     filings = []
     for item in items:
@@ -161,11 +219,10 @@ def bind_share_exchange_updates(items: list[NewsItem]) -> None:
                     update = _schedule(item)
             item.metadata["_exchange_update"] = update
             filings.append((item, update))
-    if not filings:
-        return
     for item in items:
         if item.origin == "dart" or not item.published_at:
             continue
         matches = [update for filing, update in filings if _nearby(item, filing) and _matches(item, update)]
         if len(matches) == 1:
             item.metadata["_exchange_update"] = matches[0]
+    _bind_signed_exchanges(items)
