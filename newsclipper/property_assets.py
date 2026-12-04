@@ -93,6 +93,14 @@ def headline_transaction_objects(title: str) -> list[tuple[str, str, bool]]:
                 or _ADVERB_RE.match(_QUOTES_RE.sub("", tokens[position]))
             ):
                 position -= 1
+            # "사옥 계열 리츠에 815억원 매각": skip the recipient only
+            # when this exposes a concrete property object.
+            if position > 0 and re.search(r"(?:에게|에)$", tokens[position]):
+                pos = position - 1
+                if tokens[pos] in {"계열", "그룹", "관계"}:
+                    pos -= 1
+                if pos >= 0 and _object_kind(tokens[pos]) == "property":
+                    position = pos
             obj, previous = "", ""
             if position >= 0 and not _ADVERBIAL_CASE_RE.search(_QUOTES_RE.sub("", tokens[position])):
                 obj = tokens[position]
@@ -117,6 +125,21 @@ def is_property_asset_headline(title: str) -> bool:
 
 def has_corporate_transaction_headline(title: str) -> bool:
     return any(kind == "corporate" and live for _, kind, live in headline_transaction_objects(title))
+
+
+def is_property_only_report(title: str, snippet: str = "") -> bool:
+    """Resolve elliptical asset headlines only with corroborating text."""
+    if re.search(r"경영권|지분|최대주주|사업부|영업\s*양[수도]|법인\s*매각|운영사\s*(?:인수|매각)", title):
+        return False
+    if not re.search(r"매각|매물", title):
+        return False
+    if re.search(r"(?:경영권|법인|사업부|지분)\s*(?:을|를|의)?\s*(?:함께\s*)?(?:매각|양도|인수)", snippet):
+        return False
+    if (re.search(r"펀드.{0,25}(?:모회사|계열사|관계사)\s*매각", title)
+            and re.search(r"부동산\s*펀드의\s*[^.]{0,30}자산을.{0,30}(?:모회사|계열사|관계사)", snippet)):
+        return True
+    return bool(re.search(r"(?:개발\s*)?프로젝트(?:가|를|의)?\s*매각", snippet)
+                and re.search(r"공사(?:가|를)?\s*(?:중단|멈|중지)|착공\s*중단", snippet))
 
 
 _PROPERTY_VEHICLE_RE = re.compile(

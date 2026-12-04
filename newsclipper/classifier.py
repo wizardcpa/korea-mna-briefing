@@ -23,6 +23,7 @@ from newsclipper.event_semantics import (
 
 from newsclipper import regex as re
 from newsclipper.acquisition_inquiry import acquisition_inquiry_evidence
+from newsclipper.property_assets import is_property_only_report
 from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 from newsclipper.geography_evidence import all_headline_subjects_verified_foreign
@@ -877,7 +878,34 @@ STARTUP_REAL_FUNDING_TERMS = [
 ]
 
 
+def _scope_funding_roundup(item: NewsItem) -> NewsItem:
+    """Keep the original evidence, but isolate a round from a second firm's guarantee."""
+    if item.origin == "dart" or "보증" not in item.title:
+        return item
+    parts = re.split(r"\s*(?:…|⋯|\.{3,}|[;|])\s*", item.title)
+    if len(parts) != 2:
+        return item
+    lead, tail = parts
+    subject = re.match(r"^([가-힣A-Za-z0-9&.-]{2,30})\s*[,，]", lead)
+    other = re.match(r"^([가-힣A-Za-z0-9&.-]{2,30})\s*[,，]", tail)
+    if (not subject or not other or subject[1] == other[1]
+            or not re.search(r"\d[\d,.]*\s*억.{0,20}투자\s*유치", lead)
+            or not re.search(r"보증\s*(?:지원|선정|확보|제공|계약)", tail)
+            or re.search(r"투자|출자|인수|매각", tail)):
+        return item
+    # Search snippets may lead with the other recipient. Never discard a
+    # competing financing claim merely because it shares a roundup sentence.
+    clauses = re.split(r"(?<=[다요])\.\s*|[,，]\s+|▲|…|\.{3,}", item.raw_snippet)
+    if any(other[1] in s and re.search(r"투자\s*유치|투자를\s*유치|출자", s) for s in clauses):
+        return item
+    evidence = " ".join(s.strip() for s in clauses if other[1] not in s)
+    return replace(item, title=lead, raw_snippet=evidence, metadata={
+        **item.metadata, "roundup_source_title": item.title, "roundup_source_snippet": item.raw_snippet,
+    })
+
+
 def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
+    item = _scope_funding_roundup(item)
     if "corporate_equity_review" in item.metadata and not equity_review_matches_article(item):
         clear_equity_review(item)
     attach_companies(item)
@@ -991,8 +1019,9 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
     if item.origin != "dart" and (target := quoted_sale_subject(item.title, item.raw_snippet)):
         item.metadata["transaction_party_roles"] = {"target": [target]}
         stage, stage_tags = "진행 중 딜/매각설", ["매각 검토"]
-    if item.metadata.get("_exchange_update"):
-        stage, stage_tags = "진행 중 딜/매각설", ["주식교환 일정 변경"]
+    if exchange := item.metadata.get("_exchange_update"):
+        label = "주식교환 계약 날인" if exchange["fact"] == "status:exchange-signed" else "주식교환 일정 변경"
+        stage, stage_tags = "진행 중 딜/매각설", [label]
     taxonomy = infer_editorial_taxonomy(item, stage)
     if taxonomy.event_type == EVENT_MARKET_INSIGHT and portfolio_finance_rebuttal_evidence(item.title, item.raw_snippet):
         # A current explanation of an old buyout's financing is commentary.
@@ -1175,6 +1204,20 @@ def is_relevant(
     if item.origin != "dart" and supervision_topic(title, item.raw_snippet):
         return not ("컨퍼런스" in title and "수상" in title)
     if item.origin != "dart":
+        reason = ""
+        if (re.search(r"우선\s*협상|우협|선정|낙점", title)
+                and re.search(r"\bOCIO\b|위탁\s*(?:투자|운용)|외부\s*위탁\s*운용", title, re.I)
+                and not re.search(r"경영권|지분|인수|매각|합병|영업\s*양[수도]", title)):
+            reason = "investment_management_mandate"
+        elif is_property_only_report(title, item.raw_snippet):
+            reason = "property_asset"
+        elif (re.search(r"클러스터|창업단지|창업캠퍼스", title)
+              and is_funding_program_cumulative_result(title, item.raw_snippet)):
+            reason = "funding_program_total"
+        if reason:
+            if exclusion_reasons is not None:
+                exclusion_reasons[id(classified)] = reason
+            return False
         target = executive_background_sale_target(title)
         if target and re.search(r"매각설|매각\s*(?:관측|가능성)", title):
             if _has_current_sale_step(target, title, item.raw_snippet):

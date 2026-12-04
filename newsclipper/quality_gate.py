@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 from newsclipper.editorial_updates import quoted_sale_subject, supervision_topic
+from newsclipper.models import NewsItem
 
 from newsclipper import regex as re
+from newsclipper.tender_terms import review_tender_terms
 from newsclipper.company_extractor import (
     OVERSEAS_SUBSIDIARY_COUNTRIES,
     evidence_transaction_target,
@@ -247,12 +249,44 @@ class QualityGateResult:
         return [entry.event_id for entry in self.review_entries]
 
 
+def _past_change_filing(item: NewsItem, window_start: datetime | None) -> str:
+    """Require this report to cite its own issuer's dated completion filing."""
+    if not window_start or not item.published_at or item.origin == "dart":
+        return ""
+    issuer = re.match(
+        r"^(?:\[[^\]]+\]\s*)*([가-힣A-Za-z0-9&.]{2,32})[,，]?\s+최대주주\s*(?:교체|변경)"
+        r"[…⋯.,\s]+[\d,만억]+\s*주\s*(?:인수|양수)\s*완료[.!]?$", item.title.strip(),
+    )
+    if not issuer or re.search(
+        r"추가\s*(?:취득|인수|매입)|정정|철회|무산|불발|미완료|완료\s*(?:못|불가|예정)|"
+        r"(?:매수자|양수인|인수자|인수인)\s*(?:가|이)?\s*(?:변경|교체|바뀌)", item.raw_snippet,
+    ):
+        return ""
+    match = re.search(
+        rf"(?<![가-힣A-Za-z0-9]){re.escape(issuer[1])}(?:의)?\s+(?:(\d{{4}})년\s*)?(\d{{1,2}})월\s*(\d{{1,2}})일\s*"
+        r"['‘“]?최대주주\s*변경['’”]?\s*공시에\s*따르면[^.|\n]{0,100}?거래\s*종결(?:이다|됐다|되었다)",
+        item.raw_snippet,
+    )
+    if not match:
+        return ""
+    published = item.published_at.astimezone(KST).date()
+    year, month, day = match.groups()
+    try:
+        filed = date(int(year or published.year), int(month), int(day))
+        if not year and filed > published and published.month == 1 and filed.month == 12:
+            filed = filed.replace(year=published.year - 1)
+    except ValueError:
+        return ""
+    return filed.isoformat() if filed < window_start.astimezone(KST).date() else ""
+
+
 def run_pre_send_quality_gate(
     clusters: list[IssueCluster],
     *,
     selected_event_ids: list[str],
     event_facts: dict[str, list[str]] | None = None,
     as_of: datetime | None = None,
+    window_start: datetime | None = None,
 ) -> QualityGateResult:
     """Quarantine unsafe delivery cards without blocking the whole briefing.
 
@@ -297,12 +331,17 @@ def run_pre_send_quality_gate(
         for item in cluster.items:
             item.item.metadata.pop("_publication_geography", None)
             item.item.metadata.pop("_publication_amount", None)
+            item.item.metadata.pop("_publication_tender_terms", None)
             item.item.metadata.pop("_publication_primary_url", None)
             item.item.metadata.pop("_publication_rejected_parties", None)
         facts = set(facts_by_id.get(event_id) or material_event_facts(cluster))
         comparison_facts[event_id] = facts
         card_evidence = _cluster_evidence(cluster, facts=facts, as_of=as_of)
         evidence[event_id] = card_evidence
+        filing_dates = {_past_change_filing(item.item, window_start) for item in cluster.items}
+        if filing_dates and "" not in filing_dates:
+            card_evidence["completion_filing_dates"] = sorted(filing_dates)
+            reasons[event_id].add("completion_reported_before_window")
         signatures[event_id] = str(card_evidence["semantic_signature"])
         reasons[event_id].update(_cluster_reason_codes(cluster, event_id, facts, card_evidence))
         if card_evidence.get("transaction_amount_review", {}).get("suppress_amount"):
@@ -670,12 +709,17 @@ def _cluster_reason_codes(
         reasons.add("conflicting_rounds")
 
     price_facts = sorted(fact for fact in facts if fact.startswith("price:"))
-    if _has_conflicting_price_facts(
-        price_facts,
-        clusters=[cluster],
-    ) and not _has_explicit_price_change([cluster]):
-        amount_review = (_coarse_headline_total_role_review(cluster, price_facts)
-                         or _transaction_amount_role_review(cluster, price_facts))
+    tender_terms = {fact for fact in facts if fact.startswith("condition:tender-")}
+    if tender_terms or (_has_conflicting_price_facts(price_facts, clusters=[cluster])
+                        and not _has_explicit_price_change([cluster])):
+        if tender_terms:
+            amount_review = review_tender_terms(cluster.items) or {}
+            verified = set(amount_review.get("verified_tender_terms", {}).get("facts", []))
+            if not tender_terms <= verified:
+                amount_review = {"suppress_amount": False}
+        else:
+            amount_review = (_coarse_headline_total_role_review(cluster, price_facts)
+                             or _transaction_amount_role_review(cluster, price_facts))
         evidence["transaction_amount_review"] = amount_review
         if amount_review.get("resolved_rounding"):
             for item in cluster.items:
@@ -685,6 +729,8 @@ def _cluster_reason_codes(
                 item.item.metadata["_publication_amount"] = "omit"
                 if amount_review.get("selected_amount_free_url"):
                     item.item.metadata["_publication_primary_url"] = amount_review["selected_amount_free_url"]
+                if (terms := amount_review.get("verified_tender_terms")) and item.item.url == amount_review["selected_amount_free_url"]:
+                    item.item.metadata["_publication_tender_terms"] = terms
         else:
             reasons.add("conflicting_transaction_amounts")
     amount_facts = {fact for fact in facts if fact.startswith("amount:")}
@@ -2008,6 +2054,9 @@ def _transaction_amount_role_review(
     owner_review = _owner_tender_amount_claim_review(cluster, price_facts)
     if owner_review is not None:
         return owner_review
+    unit_review = review_tender_terms(cluster.items, price_facts)
+    if unit_review is not None:
+        return unit_review
     tender_review = _tender_target_scale_amount_review(cluster, price_facts)
     if tender_review is not None:
         return tender_review

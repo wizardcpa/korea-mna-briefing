@@ -4400,6 +4400,8 @@ def _share_exchange_or_buyout_parties(title: str, snippet: str = "") -> set[str]
     매입 확정" name the parent and the company, never a seller as the target.
     """
     head = re.split(r"[…⋯]|\.{2,}", re.sub(r"^\s*(?:\[[^\]]*\]\s*)+", "", title), maxsplit=1)[0]
+    if re.search(r"완전\s*자회사\s*편입\s*(?:이?후|\d+\s*(?:년|개월)\s*만에)\s*재?매각", head):
+        return set()
     patterns = (
         rf"^(?P<a>{COMPANY_CORE})\s*[,，]\s*(?P<b>{COMPANY_CORE})(?:와|과)\s*(?:포괄적\s*)?주식\s*교환",
         rf"^(?P<a>{COMPANY_CORE})\s*[,，]\s*(?P<b>{COMPANY_CORE})\s*(?:를|을)?\s*(?:100%\s*)?완전\s*자회사(?:로)?\s*(?:편입|화)",
@@ -4846,7 +4848,7 @@ def _coordinated_affiliate_merger_key(item: ClassifiedItem) -> str:
     title = re.sub(rf"(?<![가-힣])([가-힣]{{2,4}})[·ㆍ]([가-힣]{{2,4}})({_FINANCIAL_SUFFIX})(?![가-힣])",
                    lambda m: m[0] if re.search(_FINANCIAL_SUFFIX + "$", m[1]) else f"{m[1]}{m[3]}·{m[2]}{m[3]}", item.item.title)
     pair = (rf"(?P<a>[가-힣A-Za-z]{{2,8}}{_FINANCIAL_SUFFIX})\s*(?:[·ㆍ,]|와|과)\s*(?P<b>[가-힣A-Za-z]{{2,8}}{_FINANCIAL_SUFFIX})"
-            r"\s*(?:간\s*)?(?:의\s*)?합병")
+            r"\s*(?:간\s*)?(?:의\s*)?(?:합병|통합\s*(?=검토|논의))")
     match = re.search(pair, title)
     if not match:
         # "경남은행 합병 논의 중단하라": one bank in the headline, the pair in
@@ -7687,7 +7689,7 @@ def funding_amount_review(cluster_or_items: IssueCluster | Sequence[ClassifiedIt
     paid_totals = {(c["currency"], c["value"]) for c in claims if c.get("payment") == "completed"}
     confirmed_totals = {(c["currency"], c["value"]) for c in claims if c["role"] == "round_total"}
     current_claims = [
-        c for c in claims if c["role"] not in {"earlier_round", "government_grant", "funding_and_grant_total"}
+        c for c in claims if c["role"] not in {"earlier_round", "government_grant", "credit_guarantee", "funding_and_grant_total"}
     ]
     if len(subjects) == 1 and len(rounds) == 1 and len(confirmed_totals) == 1 and paid_totals == confirmed_totals:
         for claim in current_claims:

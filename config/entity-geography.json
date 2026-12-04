@@ -2,6 +2,36 @@
   "schema_version": 1,
   "entities": [
     {
+      "name": "라닉스", "canonical_name": "주식회사 라닉스", "country": "KR", "relationship": "exact_legal_entity",
+      "source_url": "https://kind.krx.co.kr/external/2026/03/18/000877/20260318004331/11011.htm", "official_domains": ["kind.krx.co.kr"],
+      "checked_at": "2026-12-04", "verification_method": "official_page",
+      "evidence_text": "라닉스 본사 소재지는 서울특별시 강남구 언주로 135길 25이다."
+    },
+    {
+      "name": "11번가", "canonical_name": "11번가 주식회사", "country": "KR", "relationship": "exact_legal_entity",
+      "source_url": "https://www.11stcorp.com/contact", "official_domains": ["www.11stcorp.com"],
+      "checked_at": "2026-12-04", "verification_method": "official_page",
+      "evidence_text": "11번가 본사 소재지는 경기도 광명시 신기로 20이다."
+    },
+    {
+      "name": "인베니", "canonical_name": "INVENI", "country": "KR", "relationship": "exact_legal_entity",
+      "source_url": "https://kind.krx.co.kr/external/2026/03/18/000246/20260318001243/11011.htm", "official_domains": ["kind.krx.co.kr"],
+      "checked_at": "2026-12-04", "verification_method": "official_page",
+      "evidence_text": "인베니 본사 소재지는 서울특별시 용산구 한강대로 92이다."
+    },
+    {
+      "name": "블루엠텍", "canonical_name": "주식회사 블루엠텍", "country": "KR", "relationship": "exact_legal_entity",
+      "source_url": "https://kind.krx.co.kr/external/2026/03/23/002041/20260323008531/11011.htm", "official_domains": ["kind.krx.co.kr"],
+      "checked_at": "2026-12-04", "verification_method": "official_page",
+      "evidence_text": "블루엠텍 본사 소재지는 경기도 평택시 청북읍 드림산단1로 45이다."
+    },
+    {
+      "name": "LG전자", "canonical_name": "LG전자 주식회사", "country": "KR", "relationship": "exact_legal_entity",
+      "source_url": "https://www.lg.com/content/dam/lge/global/sustainability/pdf/2023-2024_LGE_SR%28KR%29.pdf#page=5", "official_domains": ["www.lg.com"],
+      "checked_at": "2026-12-04", "verification_method": "official_page",
+      "evidence_text": "LG전자 본사 소재지는 서울특별시 영등포구 여의대로 128이다."
+    },
+    {
       "name": "현대건설", "canonical_name": "현대건설", "country": "KR", "relationship": "exact_legal_entity",
       "source_url": "https://en.hdec.kr/kr/company/contact.aspx", "official_domains": ["hdec.kr"],
       "checked_at": "2026-11-27", "verification_method": "official_page",

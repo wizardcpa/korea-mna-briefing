@@ -53,7 +53,7 @@ def _modality(clause: str, start: int, end: int) -> str:
         ) and not confirmed_past:
             return "prospective"
     if _FAILURE.fullmatch(clause[start:end]) and re.match(
-        r"\s*(?:땐|때(?:는|에)?|시(?:에는|엔|에)?(?=\s|[,，]|$)|의\s*가능성)",
+        r"\s*(?:땐|때(?:는|에)?|시(?:에는|엔|에)?(?=\s|[,，]|$)|의\s*가능성|(?:하나|되나)(?=\s*[?？…⋯.]|\s*$))",
         suffix,
     ):
         # A contingency such as '통매각 불발 땐 분리매각' does not

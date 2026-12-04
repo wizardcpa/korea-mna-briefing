@@ -618,6 +618,14 @@ FOREIGN_CONTEXT_TERMS = (
 
 
 def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
+    # A dispute over the fairness of a historical sale is governance
+    # coverage. Keep fresh bids, contracts and cancellations on the deal path.
+    if (item.origin != "dart"
+            and re.search(r"매각.{0,18}(?:공방|적정성\s*논란)", item.title)
+            and re.search(r"경영권\s*분쟁|주주\s*간\s*분쟁|배임\s*의혹", item.raw_snippet)
+            and not re.search(r"매각\s*(?:추진|재개|철회|무산|완료|공고)|계약\s*체결|입찰|우선\s*협상", item.title)):
+        return EditorialTaxonomy(EVENT_GOVERNANCE, STATUS_UNKNOWN, CONTROL_UNKNOWN,
+                                 INVESTOR_UNKNOWN, infer_geography(item), ROLE_ANALYSIS)
     if exchange := item.metadata.get("_exchange_update"):
         return EditorialTaxonomy(
             EVENT_MNA, STATUS_PROCESS,
@@ -802,7 +810,7 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
 
 def _owner_tender_status(title: str) -> str:
     dense = re.sub(r"\s+", "", title)
-    if re.search(r"공개매수(?:를|가|에)?(?:실패|철회|취소|무산)(?!가능|우려|위험|전망|검토)", dense):
+    if re.search(r"공개매수(?:를|가|에)?(?:실패|철회|취소|무산)(?!가능|우려|위험|전망|검토|하나|되나|할까|될까|하면|되면)", dense):
         return STATUS_FAILED
     if re.search(r"공개매수(?:를|가|에)?(?:완료|성공)(?!예정|시|하면|할|가능|전망|목표)", dense):
         return STATUS_COMPLETED
@@ -860,6 +868,10 @@ def infer_event_type(
         if is_acquisition_outcome_review(item.title, item.raw_snippet):
             return EVENT_MARKET_INSIGHT
         if is_personal_liquidity_share_sale(item.title, item.raw_snippet) or is_self_tender_shareholder_disposal(item.title, item.raw_snippet):
+            return EVENT_GOVERNANCE
+        if (re.search(r"승계|오너\s*일가|[234][·ㆍ][345]세", item.title)
+                and not re.search(r"인수|매각|양도|합병|공개매수", item.title)
+                and re.search(r"지분\s*\d+(?:\.\d+)?\s*%\s*(?:까지|로)?\s*확대", item.title)):
             return EVENT_GOVERNANCE
         if largest_shareholder_change_parties(item.title, item.raw_snippet) and control_effect not in {CONTROL_TRANSFER, CONTROL_JOINT}:
             return EVENT_GOVERNANCE

@@ -79,10 +79,24 @@ class ListedIssuerTargetTest(unittest.TestCase):
         return main.item.metadata["_publication_target_market"], stats
 
     def test_directory_keeps_only_listed_issuers(self):
-        names = official._dart_listed_directory(directory(LISTED))
+        _, names = official._dart_directories(directory(LISTED))
         self.assertEqual(names["한빛정밀"], [["00100001", "100001"]])
         self.assertEqual(len(names["누리전자"]), 2)
         self.assertNotIn("다온바이오", names)
+
+    def test_initial_full_lookup_populates_final_listed_cache(self):
+        path = self.root / "dart-listed-v1.json"
+        fake = FakeDart()
+        lookup = official.OfficialCountryLookup({}, self.cutoff.date(), True, float("inf"), 2,
+                                                listed_directory_path=path)
+        with patch.object(official, "LISTED_DIRECTORY_MIN_ENTRIES", 1), patch.object(official, "_read", fake):
+            lookup._fetch_directories()
+            self.assertIn("다온바이오", lookup.directory)
+            record, stats = self.review("가온펀드, 한빛정밀 인수", fake, allow_network=True,
+                                        listed_directory_path=path)
+        self.assertEqual(record["country"], "KR")
+        self.assertEqual(stats["official_registry"]["listed_directory"], "cache")
+        self.assertEqual(fake.calls, ["corpCode.xml", "company.json"])
 
     def test_exact_unique_listed_target_is_domestic_and_replayable(self):
         cache = self.root / "geography-v1.json"

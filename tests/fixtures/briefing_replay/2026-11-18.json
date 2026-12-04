@@ -1,5 +1,6 @@
 {
   "groups": [
-    {"name": "최초 인수 검토 보존", "title_contains_any": ["닥터멜락신", "브랜드501"], "card_count": 1}
+    {"name": "최초 인수 검토 보존", "title_contains_any": ["닥터멜락신", "브랜드501"], "card_count": 1},
+    {"name": "합병 종료는 최초 공시일 브리핑에 보존", "match_source_urls": ["20261117000172"], "card_count": 1}
   ]
 }

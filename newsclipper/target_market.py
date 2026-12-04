@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 from newsclipper.country_codes import ISO_ALPHA2
 from newsclipper.company_extractor import (
     executive_background_sale_target, executive_current_deal, korean_name_stem, project_stake_parties,
-    snippet_declared_korean_parties,
+    ownership_headline_roles, snippet_declared_korean_parties,
 )
 from newsclipper.geography_evidence import (
     _article_text, _fetch_article, _load_registry, _valid_registry_row, _location_evidence, _PLACES,
@@ -98,6 +98,7 @@ def _profiles(day):
 
 _PARTY = r"[A-Za-z가-힣0-9][A-Za-z가-힣0-9&.-]{1,45}"
 _ACTOR = re.compile(rf"^(?:\[[^\]]+\]\s*)*{Q}(?P<actor>{_PARTY}){Q}\s*[,，]\s*")
+_CONTROL_SALE = re.compile(_ACTOR.pattern + r"경영권\s*매각\s*(?:추진|절차|검토|착수)")
 _ACQUIRED = re.compile(rf"(?<![A-Za-z가-힣0-9]){Q}(?P<target>{_PARTY}?){Q}(?:을|를)?\s+(?:경영권\s*|지분(?:\s*[\d.]+%)?\s*)?"
                        rf"{PRICE}(?P<action>공개매수|인수|매입|매각|양도)(?=$|[\s,…⋯]|에|를|합의|계약|검토|추진)")
 _UNBOUND = {"자회사", "현지법인", "사업부", "계열사", "저축은행", "업체", "스타트업", "경영권", "공장",
@@ -121,6 +122,9 @@ def _article_trade(item):
         return None
     if subject := executive_background_sale_target(item.title):
         return "open_sale", "", subject
+    roles = ownership_headline_roles(item.title)
+    if targets := roles.get("target"):
+        return "ownership_change", "", targets[0]
     if project_stake := project_stake_parties(item.title, item.raw_snippet):
         buyer, target, _seller = project_stake
         return "buyer", buyer, target
@@ -138,6 +142,8 @@ def _article_trade(item):
     # A branch/facility sale has its own target. A place next to the parent
     # never establishes the location of its subsidiary or real estate.
     tail = head[actor.end():]
+    if _CONTROL_SALE.match(head) and actor["actor"] not in _UNBOUND:
+        return "open_sale", "", actor["actor"]
     if re.search(r"[,，;]|자회사|계열사|법인\s+지분|(?:공장|사업부|부동산|생산자산|영업권)\s*(?:을|를)?\s*(?:매각|인수)", tail):
         return None
     match = _ACQUIRED.search(tail)
@@ -308,8 +314,12 @@ def assess_target_market(cluster, profiles):
             investors = {v.casefold() for v in roles.get("investor", [])}
             korean_participant |= any(record["country"] == "KR" and any(
                 name.casefold() in investors for name in _profile_names(record)) for record in profiles)
+        explicit_targets = ownership_headline_roles(item.title).get("target", [])
+        if owner := _CONTROL_SALE.match(head):
+            explicit_targets.append(owner["actor"])
         for record in profiles:
-            if any(_object(name, head) for name in _profile_names(record) if name.casefold() in head.casefold()):
+            if any(name in explicit_targets or _object(name, head)
+                   for name in _profile_names(record) if name.casefold() in head.casefold()):
                 add(record["country"], record["canonical_name"], "target_profile", record["source_url"])
     return _market_result(observations, korean_participant)
 
@@ -594,6 +604,9 @@ def _listed_headline_parties(cluster, as_of, lookup, archived, day, stats) -> li
         item = member.item
         if item.origin == "dart" or not _dated_source(item, as_of) or re.search(r"해외|글로벌|외국|현지", item.title):
             continue
+        if ownership_headline_roles(item.title).get("seller"):
+            # A sale denial locates the responding parent, not its business unit.
+            continue
         candidates = item.metadata.get("company_candidates_by_source")
         names = candidates.get("title", []) if isinstance(candidates, dict) else []
         for name in dict.fromkeys(name for name in names if isinstance(name, str) and len(name) >= 2):
@@ -659,7 +672,9 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
             archived[row["article_url"]].append(row)
     articles, entities = load_country_cache(cache_path)
     deadline = time.monotonic() + 15
-    lookup = OfficialCountryLookup(entities, day, allow_network, deadline, 2.0, max_requests=14,
+    # Keep part of the bounded review available for direct article evidence
+    # even if the registry bulk download is slow.
+    lookup = OfficialCountryLookup(entities, day, allow_network, deadline - 5, 2.0, max_requests=14,
                                    listed_directory_path=listed_directory_path)
     pages = {}
     for cluster in clusters:

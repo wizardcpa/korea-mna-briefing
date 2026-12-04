@@ -206,6 +206,9 @@ def is_transaction_education_event(title: str) -> bool:
 
 def is_funding_program_cumulative_result(title: str, snippet: str = "") -> bool:
     dense = compact_event_text(title)
+    if (re.search(r"(?:클러스터|창업단지|창업캠퍼스)[,，]?(?:총|올해|누적)?[\d,.]+억(?:원)?(?:이상|규모)?투자유치", dense)
+            and re.search(r"\d+\s*개\s*(?:거점|사|기업)|참여\s*기업|입주\s*기업|기업지원센터", snippet)):
+        return True
     # 12/01 "제주 청년창업기업 6곳 투자유치… 4년간 누적 51억원": a programme's
     # count of companies and multi-year total, not one company's round.
     if (re.search(r"\d+(?:곳|개사|개기업|개팀|개社)", dense) and "투자유치" in dense

@@ -8,6 +8,7 @@ from copy import deepcopy
 from dataclasses import asdict, is_dataclass
 from datetime import date, datetime, timedelta
 import hashlib
+import html
 import json
 from pathlib import Path
 import re
@@ -339,6 +340,11 @@ def editorial_checks(golden, cards, events, event_facts, delivered_facts, newly_
             checks[name + ":supported_status"] = all(c.get("deal_status") not in group["forbidden_statuses"] for c in matches)
         if group.get("required_facts"):
             checks[name + ":required_facts"] = all(set(group["required_facts"]).issubset(event_facts.get(c["event_id"], [])) for c in matches)
+        if group.get("required_delivered_facts"):
+            checks[name + ":delivered_facts"] = all(
+                set(group["required_delivered_facts"]).issubset(delivered_facts.get(c["event_id"], []))
+                for c in matches
+            )
         if group.get("title_must_contain"):
             checks[name + ":title_meaning_preserved"] = all(all(term in c["title"] for term in group["title_must_contain"]) for c in matches)
         if group.get("title_must_not_contain"):
@@ -590,6 +596,14 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
         checks.update(editorial_checks(golden, cards, data["events"], briefing.event_facts,
                                       briefing.delivered_event_facts or {}, newly_recorded_by_event))
     text = paths["telegram"].read_text(encoding="utf-8")
+    if expectations:
+        # Captions and follow-up links can still assert a withdrawn decision
+        # or an unsupported price even when the primary card facts are clean.
+        visible = " ".join(html.unescape(re.sub(r"<[^>]+>", "", text)).split())
+        for term in golden.get("message_must_contain", []):
+            checks["visible_required:" + term] = term in visible
+        for term in golden.get("message_must_not_contain", []):
+            checks["visible_forbidden:" + term] = term not in visible
     (out / "telegram-preview.html").write_text('<!doctype html><meta charset="utf-8"><title>M&A 미리보기</title><main style="max-width:850px;margin:36px auto;padding:24px;white-space:pre-wrap;font:16px/1.7 system-ui;overflow-wrap:anywhere">' + text + '</main>', encoding="utf-8")
     result = {
         "mode": "offline_saved_collection_replay", "input": str(input_path), "input_sha256": digest(input_path),

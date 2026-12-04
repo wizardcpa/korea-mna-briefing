@@ -26,7 +26,7 @@ from newsclipper.event_model_v2 import (
     GENERATION_REQUIRED_EVENT_KINDS,
     PUBLISHABLE_EVENT_KINDS,
 )
-from newsclipper.event_history import evaluate_event_history, history_event_id, load_event_ledger
+from newsclipper.event_history import bind_merger_completions, evaluate_event_history, history_event_id, load_event_ledger
 from newsclipper.history_context import restore_verified_contexts
 from newsclipper.corporate_funding_review import bind_corporate_equity_reviews
 from newsclipper.geography_evidence import enrich_unknown_geographies, transaction_asset_location
@@ -235,6 +235,8 @@ def run_pipeline(
     classification_items, canonical_merge_diagnostics = (
         _coalesce_recent_canonical_items(recent_items)
     )
+    previous_events = load_event_ledger(event_ledger_path)["events"] if event_ledger_path is not None else {}
+    bind_merger_completions(classification_items, previous_events, collection_cutoff_at)
     bind_corrected_payment_schedules(classification_items)
     bind_share_exchange_updates(classification_items)
     bind_superseded_loi_questions(classification_items)
@@ -313,7 +315,7 @@ def run_pipeline(
     )
     if event_ledger_path is not None:
         restore_verified_contexts(
-            delivery_clusters, load_event_ledger(event_ledger_path)["events"],
+            delivery_clusters, previous_events,
             collection_cutoff_at, history_event_id,
         )
     policy_exclusions: dict[int, str] = {}
@@ -371,6 +373,7 @@ def run_pipeline(
         selected_event_ids=quality_candidate_ids,
         event_facts=event_facts,
         as_of=collection_cutoff_at,
+        window_start=cutoff,
     )
     prepare_target_markets(delivery_clusters, collection_cutoff_at.astimezone(KST).date())
     quality_public_ids = set(quality_gate_result.public_event_ids)
@@ -2096,6 +2099,8 @@ def _build_collection_audit(
                 "url": raw_item.url,
                 **({"asset_location": asset} if classified_item is not None and
                    (asset := transaction_asset_location(classified_item.item)) else {}),
+                **({"merger_decision_event_id": decision} if classified_item is not None and
+                   (decision := classified_item.item.metadata.get("merger_decision_event_id")) else {}),
                 **({"title_recovery": deepcopy(raw_item.metadata["title_recovery"])}
                    if isinstance(raw_item.metadata.get("title_recovery"), dict) else {}),
                 **({"geography_evidence": deepcopy(classified_item.item.metadata["geography_evidence"])}
