@@ -66,6 +66,7 @@ class October20FollowupPresentationTests(unittest.TestCase):
         delta = {"price:5000억원", "status:preferred-bidder"}
         card = "\n".join(_telegram_cluster_lines(cluster, 1, True, "updated", delta))
         self.assertIn("5,000억", card)
+        self.assertIn("원대", card)
         self.assertNotIn("중요 후속", card)
         self.assertIn("price:5000억원", _telegram_delivered_facts(cluster, delta))
 

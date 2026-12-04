@@ -59,6 +59,12 @@ def financing_or_valuation_role(text: str, start: int, end: int) -> str:
     if is_range and re.search(
         r"(?:매각|인수|매도|매수|거래)(?:가(?:격)?|대금|금액|액)" + suffix, label
     ):
+        # A named negotiating party's reported bid can be shown as a
+        # range. An asking price or a speculative valuation stays out.
+        context = text[max(0, start - 70):end + 24]
+        if (re.search(r"(?:인수\s*|우선\s*)협상(?:대상)?자(?:에|로)\s*\S", context)
+                and not re.search(r"희망|추산|추정|거론|전망|미정|불투명|미확정|물망|후보군", context)):
+            return ""
         return "price_range"
     if re.match(r"\s*(?:원)?(?:대\s*)?대어", after):
         return "enterprise_value"

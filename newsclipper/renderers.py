@@ -4358,6 +4358,8 @@ def _card_amount_candidates(text: str, *, headline: bool) -> list[tuple]:
                 qualifier = lead_in.group(1)
             hedged = bool(_CARD_HEDGE.search(sentence[match.start():match.end() + 40] if not headline else ""))
             display = format_korean_won_amount(won.eok) if unit == "원" else re.sub(r"\s+", "", match["value"]) + " " + unit
+            if re.match(r"\s*대(?=$|[에로의인를가는]|[^\w])", sentence[match.end():]):
+                display += "대"
             start = max(bound for bound in bounds if bound <= match.start())
             following = [bound for bound in bounds if bound > match.start()]
             clause = sentence[start:following[0] if following else len(sentence)]
@@ -5739,6 +5741,8 @@ def _transaction_amount(item: ClassifiedItem) -> str:
                     r"양수\s*금액|양도\s*금액|매각가|인수가",
                     before[-24:],
                 ):
+                    if match.group().endswith("대") and not amount.endswith("대"):
+                        amount += "대"
                     return f"거래액 {amount}"
                 return amount
     return ""

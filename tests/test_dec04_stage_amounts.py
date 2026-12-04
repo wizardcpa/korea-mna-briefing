@@ -38,6 +38,7 @@ class StageAndAmountTest(unittest.TestCase):
 
     def test_nonbinding_and_book_values_do_not_become_price_or_followup(self):
         cases = ["매각가 2조원대에 자금력 관건", "희망 매각가 2000억원…협의 중",
+                 "인수 협상자에 한빛그룹…인수가 5000억원대 거론",
                  "인수 희망 가격은 약 9000억원", "장부가 350억인 사옥도 매각 추진"]
         for snippet in cases:
             with self.subTest(snippet=snippet):
