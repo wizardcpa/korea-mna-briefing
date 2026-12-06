@@ -1,0 +1,193 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-12-07:47714560641",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-12-07",
+  "generated_at": "2026-12-06T23:16:01.183443+00:00",
+  "sent_at": "2026-12-06T23:17:19+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "47714560641",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "f40075fbf9629d1e9338e9f6ea9205426ed94ae4",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/47714560641"
+  },
+  "artifact": {
+    "name": "ma-briefing-47714560641",
+    "telegram_path": "2026-12-07/telegram.txt",
+    "briefing_json_path": "2026-12-07/briefing.json"
+  },
+  "source_message": {
+    "sha256": "1e8f59df5536c6eb415a9dc938e7e6ad21ec81463c7fb9530dba8c5f21c55a81",
+    "utf8_bytes": 7575,
+    "visible_utf16_length": 1935
+  },
+  "briefing": {
+    "card_count": 30,
+    "card_count_basis": "rendered_headlines",
+    "event_count": 30,
+    "event_ids": [
+      "event:article:ef0e894386e3433f33644d4f",
+      "event:ownership-transfer:프린팅",
+      "event:article:21f81ede3a6c23b1d0e65dda",
+      "event:ownership-transfer:sk플래닛",
+      "event:ownership-transfer:ibk기업은행",
+      "event:article:3e4ea889446eb44711e893e7",
+      "event:ownership-transfer:sk스퀘어",
+      "event:ownership-transfer:잭니클라우스gc",
+      "event:alias:테일러메이드매각|acquisition",
+      "event:deal:디허스코리아|인공수정센터|acquisition",
+      "event:article:639cdd8046026f4a3e43fbfc",
+      "event:ownership-transfer:지투지바이오",
+      "event:deal:브랜즈|허쉬|acquisition",
+      "event:alias:kdb생명|acquisition",
+      "event:ownership-transfer:모덱서스",
+      "event:ownership-transfer:냉각기업",
+      "event:ownership-transfer:합작사",
+      "event:ownership-transfer:sk온",
+      "event:ownership-transfer:합작법인",
+      "event:ownership-transfer:모덱서스와",
+      "event:deal:대정화금|에스케이케미칼대정|acquisition",
+      "event:exchange:20261204000253",
+      "event:article:e11967ebf53de89b2e51eb90",
+      "event:deal:엘에스일렉트릭|엘에스파워솔루션구koc전기|acquisition",
+      "event:ownership-transfer:베이징차",
+      "event:article:ad0e7f83cf18ec510b4b6ba6",
+      "event:funding:울산창조경제혁신센터:amount:krw:18억",
+      "event:funding:클라디드:amount:krw:2억",
+      "event:governance-analysis:동원그룹:2026-12-05",
+      "event:governance-analysis:ytn:2026-12-06"
+    ],
+    "delivered_event_facts": {
+      "event:article:ef0e894386e3433f33644d4f": [
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:ownership-transfer:프린팅": [
+        "status:observed"
+      ],
+      "event:article:21f81ede3a6c23b1d0e65dda": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:sk플래닛": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:ibk기업은행": [
+        "party:kdb생명"
+      ],
+      "event:article:3e4ea889446eb44711e893e7": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:sk스퀘어": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:잭니클라우스gc": [
+        "status:failed"
+      ],
+      "event:alias:테일러메이드매각|acquisition": [
+        "price:3.8조원",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:디허스코리아|인공수정센터|acquisition": [
+        "status:observed"
+      ],
+      "event:article:639cdd8046026f4a3e43fbfc": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:ownership-transfer:지투지바이오": [
+        "party:메타바이오메드",
+        "status:shareholder-reaction",
+        "status:tender-offer"
+      ],
+      "event:deal:브랜즈|허쉬|acquisition": [
+        "price:3.7조원"
+      ],
+      "event:alias:kdb생명|acquisition": [
+        "party:ibk",
+        "party:ibk기업은행",
+        "status:observed",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:모덱서스": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:냉각기업": [
+        "party:삼성전자"
+      ],
+      "event:ownership-transfer:합작사": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:sk온": [
+        "stage:confirmed",
+        "status:contract",
+        "status:observed"
+      ],
+      "event:ownership-transfer:합작법인": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:모덱서스와": [
+        "party:삼성전자"
+      ],
+      "event:deal:대정화금|에스케이케미칼대정|acquisition": [
+        "filing:share-acquisition",
+        "party:대정화금",
+        "party:에스케이케미칼대정"
+      ],
+      "event:exchange:20261204000253": [
+        "condition:exchange-date:2026-12-11"
+      ],
+      "event:article:e11967ebf53de89b2e51eb90": [
+        "control:business_transfer",
+        "party:이머니",
+        "status:observed"
+      ],
+      "event:deal:엘에스일렉트릭|엘에스파워솔루션구koc전기|acquisition": [
+        "filing:share-acquisition",
+        "party:엘에스일렉트릭"
+      ],
+      "event:ownership-transfer:베이징차": [
+        "status:observed"
+      ],
+      "event:article:ad0e7f83cf18ec510b4b6ba6": [
+        "status:observed"
+      ],
+      "event:funding:울산창조경제혁신센터:amount:krw:18억": [
+        "amount:krw:18억"
+      ],
+      "event:funding:클라디드:amount:krw:2억": [
+        "amount:krw:2억"
+      ],
+      "event:governance-analysis:동원그룹:2026-12-05": [
+        "status:observed"
+      ],
+      "event:governance-analysis:ytn:2026-12-06": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 222,
+        "telegram_sent_at": "2026-12-06T23:17:19+00:00",
+        "sha256": "1e8f59df5536c6eb415a9dc938e7e6ad21ec81463c7fb9530dba8c5f21c55a81",
+        "utf8_bytes": 7575,
+        "visible_utf16_length": 1935,
+        "text": "M&amp;A 브리핑 · 2026.12.07 08:12 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>한화시스템, 국방과학연구소와 초소형 SAR 군집위성 개발 본계약 체결</b>\n<a href=\"http://www.econonews.co.kr/news/articleView.html?idxno=448239\">원문 열기 ↗</a> · 유사 보도 2건 | <a href=\"https://www.mt.co.kr/industry/2026/12/04/2026120418130155742\">추가 보도</a>\n\n2. <b>맘스터치·케이조선·BKR…올해 ‘빅 딜’ 해 넘길까</b>\n<a href=\"https://www.mk.co.kr/article/12226943\">원문 열기 ↗</a>\n\n3. <b>SK플래닛, 11번가 재매각 시동…재무보다 사업 재편에 무게</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202612041523151880109387\">원문 열기 ↗</a>\n\n4. <b>홈플러스 M&amp;A, 이달 현장 실사…더와이즈그룹 인수 희망가 상향 추진</b>\n<a href=\"https://www.thepublic.kr/news/articleView.html?idxno=329934\">원문 열기 ↗</a>\n\n5. <b>SK스퀘어, 11번가 재매각설에 \"미확정\"…성장방안 검토</b>\n<a href=\"http://www.joseilbo.com/news/news_read.php?uid=581146&amp;class=17&amp;grp=\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.vegannews.co.kr/news/article.html?no=416176\">추가 보도</a>\n\n6. <b>포스코그룹, 잭니클라우스GC 매각 불발</b>\n<a href=\"https://www.mk.co.kr/article/12227325\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.mk.co.kr/article/12227059\">추가 보도</a>\n\n7. <b>허쉬, 빌트 브랜즈 3.7조원에 인수</b>\n<a href=\"https://zdnet.co.kr/view/?no=20261204091122\">원문 열기 ↗</a>\n\n8. <b>산업은행, 기업은행과 KDB생명 매각 협상설 놓고 \"다양한 대안 모색 중\"</b>\n- 우선협상대상자 선정 | 관련 회사: IBK기업은행, IBK\n<a href=\"https://www.businesspost.co.kr/BP?command=article_view&amp;num=453764\">원문 열기 ↗</a> · 유사 보도 19건 | <a href=\"https://www.m-i.kr/news/articleView.html?idxno=2027301\">추가 보도</a>\n\n<b>[한국 연계 M&amp;A]</b>\n1. <b>센트로이드PE, 테일러메이드 매각 계약 체결… 3.8조원</b>\n- 대상 지역: 미국\n<a href=\"https://www.mk.co.kr/article/12226085\">원문 열기 ↗</a> · 유사 보도 7건 | <a href=\"https://www.etoday.co.kr/news/view/2656992\">추가 보도</a>\n\n2. <b>삼성전자, 美 데이터센터 냉각업체 모덱서스와 인수 협상</b> · 금액 비공개\n- 대상 지역: 미국\n<a href=\"https://www.busan.com/view/busan/view.php?code=2026120612362674277\">원문 열기 ↗</a> · 유사 보도 8건 | <a href=\"http://www.metroseoul.co.kr/article/20261206500230\">추가 보도</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>디허스코리아, 인공수정센터 인수…국내 종돈 유전자 경쟁력 강화 '첫 걸음'</b>\n<a href=\"https://www.aflnews.co.kr/news/articleView.html?idxno=333205\">원문 열기 ↗</a>\n\n2. <b>'프린팅 매각·하만 인수' 10년…삼성 DX, B2B 체질 전환 가속</b>\n<a href=\"https://it.chosun.com/news/articleView.html?idxno=3000000002677\">원문 열기 ↗</a>\n\n3. <b>KDB생명, 8번째 매각 도전…IBK기업은행 인수 검토 착수</b>\n<a href=\"https://biz.sbs.co.kr/article_hub/20000350946?division=NAVER\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.financialpost.co.kr/news/articleView.html?idxno=305062\">추가 보도</a>\n\n4. <b>KB뱅크, 인니 여전사 지분 85% 매각 완료…피치는 등급 한 단계 내렸다</b>\n<a href=\"https://www.the-today.com/news/articleView.html?idxno=94619\">원문 열기 ↗</a>\n\n5. <b>메타바이오메드, 지투지바이오 공개매수 \"단호히 반대\"…주주서한 배포</b> · 211억 원\n<a href=\"https://www.medipana.com/news/articleView.html?idxno=423381\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://biz.chosun.com/science-chosun/bio/2026/12/06/EBIONTKU75G5XG5VZH2Y7MPY4E/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">추가 보도</a>\n- 12/3 브리핑: <a href=\"https://www.smarttoday.co.kr/ko-kr/articles/114271\">지투지바이오, 메타바이오메드 M&amp;A 선언...최대 40% 공개매수 ↗</a>\n\n6. <b>다올투자證 \"삼성전자, 모덱서스 인수 추진 긍정적…목표가 30만원 유지\"</b>\n<a href=\"https://www.etoday.co.kr/news/view/2657430\">원문 열기 ↗</a> · 유사 보도 3건 | <a href=\"https://www.wikitree.co.kr/articles/1180674\">추가 보도</a>\n\n7. <b>삼성전자, 美 데이터센터 냉각기업 인수 추진…역대 최대 M&amp;A 되나</b>\n<a href=\"https://www.jnilbo.com/news/articleView.html?idxno=90000090195\">원문 열기 ↗</a>\n\n8. <b>[M&amp;A] SK온, 베이징차 합작사 지분 매각…중국 거점 옌청 단일화</b>\n<a href=\"https://www.financialpost.co.kr/news/articleView.html?idxno=305161\">원문 열기 ↗</a>\n\n9. <b>SK온, 中 창저우 법인 지분 매각⋯생산거점 3곳서 1곳으로</b>\n- 계약 체결\n<a href=\"https://www.etoday.co.kr/news/view/2657179\">원문 열기 ↗</a> · 유사 보도 2건 | <a href=\"https://www.jasm.co.kr/news/view/327486/?sc=Naver\">추가 보도</a>\n\n10. <b>SK온, 中 창저우 합작법인 지분 매각…옌청에 생산 집중</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=04293526645675240&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://biz.newdaily.co.kr/site/data/html/2026/12/04/2026120450310.html\">추가 보도</a>\n\n<b>[지분투자]</b>\n1. <b>SK온, 中 베이징차와 13년 합작 청산…지분 전량 매각</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=680471\">원문 열기 ↗</a>\n\n2. <b>신세계그룹, '아마존 창업자' 베이조스 AI 기업에 지분 투자</b>\n<a href=\"http://www.whitepaper.co.kr/news/articleView.html?idxno=269463\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>울산창조경제혁신센터, 스마트해운물류 스타트업 33개사 육성…매출 218억원·투자유치 18억원</b>\n<a href=\"https://www.venturesquare.net/1134290/\">원문 열기 ↗</a>\n\n2. <b>인하대 실험실 창업기업 '클라디드', 2억원 투자 유치…암 진단 소프트웨어 고도화 박차</b>\n<a href=\"https://www.cstimes.com/news/articleView.html?idxno=730831\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>동원그룹, 창사 첫 '매출 10조 클럽' 눈앞…지배구조 개편·B2B 확장 통했다</b>\n<a href=\"https://www.theguru.co.kr/news/article.html?no=110524\">원문 열기 ↗</a>\n\n2. <b>내란 특수본, 'YTN 지분 매각 강요' 의혹 추경호 피의자 조사</b>\n<a href=\"https://www.ajunews.com/view/20261206153237624\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>대정화금 - [기재정정]타법인주식및출자증권취득결정(자율공시)</b>\n- 정정 사유: 당사자 간 계약 내용을 변경함에 따른 공시내용 정정 | 관련 회사: 에스케이케미칼대정\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261204900207\">원문 열기 ↗</a>\n\n2. <b>컬리, 넥스트키친 주식교환일 12월 7일→11일로 변경</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261204000253\">원문 열기 ↗</a>\n\n3. <b>이머니 - 영업양도결정</b>\n- 대상 지역: 한국\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261204000021\">원문 열기 ↗</a>\n\n4. <b>엘에스일렉트릭 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261204800711\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "collection_cutoff_at": "2026-12-06T23:12:03.223563+00:00",
+  "destination": "@mna_news_daily"
+}
