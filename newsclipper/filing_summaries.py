@@ -1,20 +1,18 @@
 """Public descriptions for terms explicitly identified by the filing's form."""
 
-import json
 import re
 from datetime import date
 from decimal import Decimal
-from functools import lru_cache
-from pathlib import Path
 
 from newsclipper.models import NewsItem
 
 
-def filing_terms(rows: list[list[str]], report: str) -> dict:
+def filing_terms(rows: list[list[str]], report: str, *, evidence_rows: list | None = None) -> dict:
     """Extract the business and buyer, or an exercised call on additional shares."""
     if "정정" in report or "철회" in report:
         return {}
     business, buyer, won_amounts = set(), set(), set()
+    supporting_rows = []
     call_exercised = False
     for cells in rows:
         if len(cells) < 2:
@@ -25,47 +23,34 @@ def filing_terms(rows: list[list[str]], report: str) -> dict:
             if re.fullmatch(r"(?:[\d.]+)?(?:양도가액|취득금액)\(원\)", re.sub(r"\s+", "", amount_label)):
                 if re.fullmatch(r"[1-9]\d*|[1-9]\d{0,2}(?:,\d{3})+", amount_value.strip()):
                     won_amounts.add(amount_value.strip().replace(",", ""))
+                    supporting_rows.append([amount_label, amount_value])
         if "영업양도" in report:
             if label == "양도영업" and re.fullmatch(r"[\w·()/ -]{2,60}", value) and value != "해당사항 없음":
                 business.add(value)
+                supporting_rows.append(cells[:2])
             if label in {"양수법인", "양수법인(회사와의관계)"}:
                 name = re.sub(r"\s*\((?:기타|계열회사|관계회사|해당사항\s*없음)\)\s*$", "", value)
                 name = re.sub(r"^(?:유한회사|주식회사|㈜|\(주\))\s*", "", name)
                 if re.fullmatch(r"[\w&·. -]{2,60}", name) and name not in {"해당사항 없음", "해당없음", "미정"}:
                     buyer.add(name)
+                    supporting_rows.append(cells[:2])
         elif ("타법인주식" in report and "투자판단" in label
               and re.search(r"콜옵션\s*\)?\s*(?:을|를)?\s*행사(?:하여|해|함에\s*따라)[^.\n]{0,160}"
                             r"추가\s*취득(?:하는\s*(?:건|거래)|하기로|을?\s*결정|하였|했|합니다)", value)):
             call_exercised = True
+            supporting_rows.append(cells[:2])
     if len(won_amounts) != 1:
         return {}
     won = won_amounts.pop()
     if call_exercised:
-        return {"kind": "exercised_call", "won": won}
-    if len(business) == len(buyer) == 1:
-        return {"kind": "business_sale", "business": business.pop(), "buyer": buyer.pop(), "won": won}
-    return {}
-
-
-@lru_cache(maxsize=1)
-def _archived_forms() -> dict:
-    path = Path(__file__).resolve().parents[1] / "config" / "verified-filing-rows.json"
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def _display_terms(filing: NewsItem, fields: dict, report: str) -> dict:
-    if "dart_filing_summary_terms" in filing.metadata:
-        terms = filing.metadata["dart_filing_summary_terms"]
-        return terms if isinstance(terms, dict) else {}
-    # Older snapshots omitted these rows. Match the receipt, legal issuer,
-    # report, and retained fields before reading the verified table excerpt.
-    meta = filing.metadata
-    source = _archived_forms().get(str(meta.get("receipt_no", "")))
-    if (not source or filing.url != source["source"] or meta.get("corp_code") != source["corp_code"]
-            or filing.title.partition(" - ")[0] != source["issuer"] or report != source["report"]
-            or any(fields.get(k) != v for k, v in source["matches"].items())):
+        terms = {"kind": "exercised_call", "won": won}
+    elif len(business) == len(buyer) == 1:
+        terms = {"kind": "business_sale", "business": business.pop(), "buyer": buyer.pop(), "won": won}
+    else:
         return {}
-    return filing_terms(source["rows"], report)
+    if evidence_rows is not None:
+        evidence_rows.extend(supporting_rows)
+    return terms
 
 
 def _display_amount(raw: object) -> str:
@@ -147,8 +132,8 @@ def filing_summary(filing: NewsItem) -> tuple[str, dict]:
         return "", {}
     if not any(form in report for form in ("영업양도", "타법인주식")):
         return "", {}
-    terms = _display_terms(filing, fields, report)
-    if terms.get("won") != str(fields.get("transaction_amount") or "").replace(",", ""):
+    terms = filing.metadata.get("dart_filing_summary_terms")
+    if not isinstance(terms, dict) or terms.get("won") != str(fields.get("transaction_amount") or "").replace(",", ""):
         return "", {}
     amount = _display_amount(terms.get("won"))
     if not amount:

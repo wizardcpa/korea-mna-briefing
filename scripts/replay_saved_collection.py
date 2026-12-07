@@ -22,6 +22,9 @@ sys.path.insert(0, str(REPO))
 from newsclipper.event_history import LEGACY_EVENT_IDS_BY_CURRENT_ID, record_sent_events
 from newsclipper.dedupe import canonical_article_url_key
 from newsclipper.models import NewsItem
+from newsclipper.filing_summaries import filing_terms
+from newsclipper.share_exchange import _set_exchange_parties
+from newsclipper.tender_terms import extract_tender_terms
 from newsclipper.geography_evidence import (
     korean_transaction_target_operations, validated_geography_parties, validated_geography_subjects,
 )
@@ -40,6 +43,81 @@ def write_json(path, payload):
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+ARCHIVED_FILING_ROWS = REPO / "scripts" / "replay_evidence" / "verified-filing-rows.json"
+ARCHIVED_EXCHANGES = ARCHIVED_FILING_ROWS.with_name("verified-exchange-filings.json")
+VERIFIED_TENDERS = REPO / "config" / "verified-tender-filings.json"
+
+
+def restore_archived_exchange(filing: NewsItem, source: dict) -> bool:
+    # Older archives retained the ratio but dropped the counterparty and
+    # vertically merged correction rows. Only restore independently checked
+    # fields for that exact issuer and receipt. Never register a global alias.
+    meta = filing.metadata
+    if not source or meta.get("corp_code") != source["corp_code"] or filing.url != source["source"]:
+        return False
+    issuer = source["issuer"]
+    old = source["parent_in_table_9"]
+    target = source["counterparty_in_table_2"]
+    fields = meta.get("transaction_material_fields", {})
+    ratio = fields.get("exchange_ratio", "")
+    original = source["original"].split("rcpNo=")[-1]
+    roles = meta.get("transaction_party_roles") or {}
+    if (filing.title.partition(" - ")[0] != issuer or old not in ratio or target not in ratio
+            or roles.get("buyer") not in ([issuer], [old])
+            or roles.get("target") not in ([target], [issuer])
+            or meta.get("dart_original_receipt_no") not in (None, "", original)):
+        return False
+    supplied = {row["item"]: row for row in source["changes"]}
+    if all(change in (meta.get("dart_correction_changes") or []) for change in supplied.values()) and roles == {"buyer": [issuer], "target": [target]}:
+        return False
+    if any(change.get("item") in supplied and supplied[change["item"]] != change
+           for change in meta.get("dart_correction_changes") or []):
+        return False
+    meta["dart_original_receipt_no"] = original
+    _set_exchange_parties(filing, issuer, old, target)
+    changes = list(meta.get("dart_correction_changes") or [])
+    changes.extend(deepcopy(row) for row in source["changes"] if row not in changes)
+    meta["dart_correction_changes"] = changes
+    return True
+
+
+def restore_archived_filing_terms(items, forms, exchanges, tenders):
+    """Reparse verified rows omitted by earlier collectors, after saving the raw snapshot."""
+    restored = []
+    for item in items:
+        meta = item.metadata
+        if item.origin != "dart":
+            continue
+        receipt = str(meta.get("receipt_no", ""))
+        if receipt in exchanges and "주식교환" in item.title and restore_archived_exchange(item, exchanges[receipt]):
+            restored.append(receipt)
+        if "dart_tender_terms" not in meta and "공개매수신고서" in item.title and receipt in tenders:
+            tender = tenders[receipt]
+            if item.url == tender["source"] and meta.get("corp_code") == tender["corp_code"]:
+                terms = extract_tender_terms(tender["rows"])
+                if terms.get("target") and terms["target"] == item.title.partition(" - ")[0]:
+                    meta["dart_tender_terms"] = terms
+                    restored.append(receipt)
+        if "dart_filing_summary_terms" in meta:
+            continue
+        source = forms.get(receipt)
+        issuer, _, name = item.title.partition(" - ")
+        report = re.sub(r"\s+", "", name)
+        fields = meta.get("transaction_material_fields")
+        if (not source or not isinstance(fields, dict) or item.url != source["source"]
+                or meta.get("corp_code") != source["corp_code"] or issuer != source["issuer"]
+                or report != source["report"] or any(fields.get(k) != v for k, v in source["matches"].items())):
+            continue
+        if terms := filing_terms(source["rows"], report):
+            meta["dart_filing_summary_terms"] = terms
+            meta["dart_filing_summary_evidence"] = {
+                "kind": "archived_verified_rows", "receipt_no": receipt, "source_url": source["source"],
+                "rows": deepcopy(source["rows"]),
+            }
+            restored.append(receipt)
+    return sorted(set(restored))
+
+
 def state_snapshot():
     return {str(p): digest(p) for directory in (".briefing-state", ".delivery-receipts", ".sent-markers")
             for p in (REPO / directory).rglob("*") if p.is_file()}
@@ -49,6 +127,7 @@ def code_snapshot():
     paths = [p for directory in ("newsclipper", "config") for p in (REPO / directory).rglob("*")
              if p.is_file() and p.suffix in {".py", ".json"}]
     paths.extend((REPO / "scripts").glob("replay_*.py"))
+    paths.extend(ARCHIVED_FILING_ROWS.parent.glob("*.json"))
     return {str(p): digest(p) for p in paths}
 
 
@@ -460,6 +539,10 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
     for directory in (REPO / ".briefing-state", REPO / ".delivery-receipts", REPO / ".sent-markers"):
         if out.is_relative_to(directory.resolve()):
             raise ValueError("Replay output cannot be a delivery-state directory")
+    evidence_files = (ARCHIVED_FILING_ROWS, ARCHIVED_EXCHANGES, VERIFIED_TENDERS)
+    protected.extend(evidence_files)
+    forms, exchanges, tenders = [json.loads(path.read_text(encoding="utf-8")) for path in evidence_files]
+    restored_filings = set()
     before = {str(p): digest(p) for p in protected if p.exists()}
     code_before = code_snapshot()
     state_before = state_snapshot()
@@ -526,6 +609,7 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
             # Run the current same-URL observation logic first. Replay archived
             # publisher reads only afterwards, never as fabricated raw input.
             kwargs["allow_network"] = False
+            restored_filings.update(restore_archived_filing_terms(items, forms, exchanges, tenders))
             stats = original_recovery(items, **kwargs)
             archived = restore_archived_titles(items, title_evidence,
                 evidence_path=title_evidence_path, evidence_sha256=title_evidence_review.get("sha256", ""))
@@ -644,6 +728,7 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
         "simulated_at": simulation_timestamp.isoformat(),
         "repeat_history_comparison_as_of": comparison_time.isoformat() if repeat else None,
         "source_item_count": len(payload["items"]), "card_count": len(cards),
+        "archived_filing_evidence": {"sources": {p.name: digest(p) for p in evidence_files}, "receipts": sorted(restored_filings)},
         "archived_title_evidence": {**title_evidence_review, "replay_runs": recovery_runs},
         "archived_geography_evidence": {**geography_evidence_review, "replay_runs": geography_runs},
         "section_counts": dict(Counter(c["public_section"] for c in cards)),

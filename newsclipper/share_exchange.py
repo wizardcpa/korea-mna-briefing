@@ -1,18 +1,9 @@
 """Identify a corrected share exchange by its filing and its effective date."""
 
-import json
 import re
 from datetime import date, timedelta
-from functools import lru_cache
-from pathlib import Path
 
 from newsclipper.models import NewsItem
-
-
-@lru_cache(maxsize=1)
-def _verified_filings() -> dict:
-    path = Path(__file__).resolve().parents[1] / "config" / "verified-exchange-filings.json"
-    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def _set_exchange_parties(filing: NewsItem, issuer: str, former: str, target: str) -> None:
@@ -25,33 +16,6 @@ def _set_exchange_parties(filing: NewsItem, issuer: str, former: str, target: st
     # The old digest included the old party list. Rebuild from current roles
     # and the original receipt when history asks for this filing's family.
     meta.pop("dart_event_family_keys", None)
-
-
-def _restore_missing_rows(filing: NewsItem) -> None:
-    # Older archives retained the ratio but dropped the counterparty and
-    # vertically merged correction rows. Only restore independently checked
-    # fields for that exact issuer and receipt. Never register a global alias.
-    meta = filing.metadata
-    source = _verified_filings().get(meta.get("receipt_no"))
-    if not source or meta.get("corp_code") != source["corp_code"] or filing.url != source["source"]:
-        return
-    issuer = source["issuer"]
-    old = source["parent_in_table_9"]
-    target = source["counterparty_in_table_2"]
-    fields = meta.get("transaction_material_fields", {})
-    ratio = fields.get("exchange_ratio", "")
-    original = source["original"].split("rcpNo=")[-1]
-    roles = meta.get("transaction_party_roles") or {}
-    if (filing.title.partition(" - ")[0] != issuer or old not in ratio or target not in ratio
-            or roles.get("buyer") not in ([issuer], [old])
-            or roles.get("target") not in ([target], [issuer])
-            or meta.get("dart_original_receipt_no") not in (None, "", original)):
-        return
-    meta["dart_original_receipt_no"] = original
-    _set_exchange_parties(filing, issuer, old, target)
-    changes = list(meta.get("dart_correction_changes") or [])
-    changes.extend(row for row in source["changes"] if row not in changes)
-    meta["dart_correction_changes"] = changes
 
 
 def _date(value: str) -> date | None:
@@ -204,7 +168,6 @@ def bind_share_exchange_updates(items: list[NewsItem]) -> None:
         item.metadata.pop("_exchange_update", None)
         if item.origin != "dart" or "주식교환" not in item.title.replace(" ", ""):
             continue
-        _restore_missing_rows(item)
         if update := _schedule(item):
             # When an issuer renamed between the decision and its correction,
             # use the current name only with an explicit same-deal alias.
