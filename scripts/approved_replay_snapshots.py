@@ -20,7 +20,8 @@ from scripts.replay_saved_collection import replay, write_json
 
 
 REFERENCE_DIR = ROOT / "tests" / "fixtures" / "approved_briefings"
-TERM_FAMILIES = ("status:", "stage:", "price:", "amount:", "funding-target:", "condition:")
+TERM_FAMILIES = ("status:", "stage:", "price:", "amount:", "funding-target:", "condition:",
+                 "stake-ratio:", "round:", "round-tranche:")
 
 
 def _visible(markup):
@@ -95,7 +96,7 @@ def snapshot(day, report, briefing, message):
         event_ids = sorted({row["event_id"], *row.get("event_ids", []),
                             *(leg["event_id"] for leg in row.get("transaction_events", []))})
         cards.append({
-            "event_ids": event_ids,
+            "event_id": row["event_id"], **({"event_ids": event_ids} if len(event_ids) > 1 else {}),
             "source": primary, **({"also": other} if other else {}), **card,
             "stage": row["stage"], "deal_status": row["deal_status"],
             "terms": sorted({fact for leg in row.get("transaction_events", [row])
@@ -158,7 +159,7 @@ def compare(approved, current):
             if len(incoming[j]) == 1:
                 right = new[j]
                 fields = {key: {"before": left.get(key), "after": right.get(key)}
-                          for key in ("section", "headline", "stage", "deal_status", "terms", "notes", "references", "event_ids")
+                          for key in ("section", "headline", "stage", "deal_status", "terms", "notes", "references", "event_id", "event_ids")
                           if left.get(key) != right.get(key)}
                 if canonical_article_url_key(left["source"]) != canonical_article_url_key(right["source"]):
                     fields["primary_source"] = {"before": left["source"], "after": right["source"]}

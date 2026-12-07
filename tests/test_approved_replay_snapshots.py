@@ -35,8 +35,8 @@ class ApprovedSnapshotsTest(unittest.TestCase):
         updated = snapshots.snapshot(old["date"], REPORT, {**BRIEFING, "delivery_cards": [row]}, MESSAGE)
         changed, = snapshots.compare(old, updated)
         self.assertEqual(changed["kind"], "changed")
-        self.assertEqual(set(changed["fields"]), {"event_ids"})
-        updated["cards"][0]["event_ids"] = old["cards"][0]["event_ids"]
+        self.assertEqual(set(changed["fields"]), {"event_id"})
+        updated["cards"][0]["event_id"] = old["cards"][0]["event_id"]
         self.assertEqual(snapshots.compare(old, updated), [])
         self.assertEqual(updated["cards"][0]["references"][0][-1], "https://example.org/old")
 
@@ -104,8 +104,8 @@ class ApprovedSnapshotsTest(unittest.TestCase):
         corrected["cards"][0].update(stage="진행", terms=["price:15억원"])
         differences, known = snapshots.review_differences(reference, corrected)
         self.assertEqual((differences, known[0]["status"]), ([], "corrected"))
-        corrected["cards"][0]["event_ids"] = ["other-transaction"]
-        self.assertEqual(set(snapshots.review_differences(reference, corrected)[0][0]["fields"]), {"event_ids"})
+        corrected["cards"][0]["event_id"] = "other-transaction"
+        self.assertEqual(set(snapshots.review_differences(reference, corrected)[0][0]["fields"]), {"event_id"})
 
     def test_documented_duplicate_can_consolidate_without_exempting_new_sources(self):
         control = self.snapshot()
