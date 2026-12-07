@@ -4,13 +4,13 @@
   "input_sha256": "2ffb5c81f148cd36cd624126d686b97c59f59b5f4fb946ae73a5b077bf6424fb",
   "history_sha256": "7d1bfd41734ab34a46ff8db88d816f73b3b4261c6b48558647308e4e99d1385b",
   "review": {
-    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
-    "reference_telegram_sha256": "f06225736a55bab8f1e828ac13bf7b8cbf5da3978c127dd74b541cb99ab3accb",
+    "reference_commit": "0537fe987166f819559d9605fecc2c2ae76e7b08",
+    "reference_telegram_sha256": "fed353199fa2c41f7712fffd8cb059a7e405221299a3f3b893e9ff3ff88d8f9f",
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/43117724642",
     "history_commit": "64df1071ff0ba2e7764bf9ce77906e25fd591cc9",
     "dispatched_cards": 22,
-    "control_cards": 21,
-    "reason": "당일 발송 22건과 고정 코드 재생 21건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+    "control_cards": 20,
+    "reason": "포테그라 인수의 5월 완료와 3분기 실적 보도를 원본에서 확인했다. 종결 뒤 실적 기사 제외를 검증하고 재노출 시 실패하도록 기록했다."
   },
   "known_issues": [
     {
@@ -29,7 +29,8 @@
           "price:2.3조원",
           "stage:confirmed"
         ]
-      }
+      },
+      "resolution_required": true
     },
     {
       "kind": "incorrect_claim",
