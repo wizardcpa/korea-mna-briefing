@@ -1,7 +1,5 @@
 from datetime import datetime, timedelta
-from hashlib import sha256
 from unittest import TestCase
-from unittest.mock import patch
 
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries
@@ -11,7 +9,7 @@ from newsclipper.models import NewsItem
 from newsclipper.preflight import run_daily_preflight
 from newsclipper.quality_gate import run_pre_send_quality_gate
 from newsclipper.renderers import _cluster_transaction_parties, _telegram_cluster_lines, filter_telegram_delivery_clusters, public_cluster_section
-from newsclipper.reported_milestones import bind_prior_public_completions, past_milestone_review
+from newsclipper.reported_milestones import bind_prior_public_completions, past_milestone_review, supporting_acquisition_filing
 from newsclipper.target_market import prepare_target_markets, recheck_publication_target_markets
 from newsclipper.tender_terms import reviewed_offer_parties
 
@@ -72,6 +70,20 @@ class December7MarketsTest(TestCase):
                     for name in review["evidence"]["rejected_values"]]
         self.assertIn("해외 자회사", rejected)
         self.assertNotIn("빌트 브랜즈", rejected)
+        other = article("허쉬, 美 빌트 브랜즈 3.7조원에 인수 계약 체결")
+        other.url = "https://another.example.org/merger-agreement"
+        second, = selected(other)
+        self.assertEqual(supporting_acquisition_filing(second)["accession"], "0001628280-26-076897")
+        for headline in ("허쉬, 빌트 브랜즈 인수 완료", "허쉬, 빌트 브랜즈 공장 인수",
+                         "허쉬, 빌트 브랜즈 인수 추진", "다른회사, 빌트 브랜즈 인수",
+                         "허쉬, 빌트 브랜즈 인수…회사 측 부인"):
+            other.title = headline
+            row = classify_item(other, load_queries())
+            self.assertIsNone(supporting_acquisition_filing(IssueCluster("other", row, [row])))
+        other.title = "허쉬, 빌트 브랜즈 인수"
+        other.published_at += timedelta(days=60)
+        row = classify_item(other, load_queries())
+        self.assertIsNone(supporting_acquisition_filing(IssueCluster("other", row, [row])))
         item.title = item.title.replace("인수", "인수 철회")
         self.assertFalse(selected(item))
         item.title = "허쉬, 빌트 브랜즈 3.7조원에 인수"
@@ -114,23 +126,44 @@ class December7MarketsTest(TestCase):
         self.assertIsNone(reviewed_offer_parties(item))
         self.assertIsNone(reviewed_offer_parties(article("제삼주주, 지투지바이오 공개매수 반대")))
 
-    def test_reviewed_recap_requires_every_bound_source_field(self):
-        lead = "이 회사의 지난 거래 이후 실적을 점검했다."
-        item = article("가온, 미래소재 인수 완료…통합 효과", lead)
-        review = {"published_at": item.published_at.isoformat(), "observed_titles": [item.title],
-                  "completed_on": "2026-11-02", "previously_public_on": "2026-11-04",
-                  "source_url": "https://buyer.example.org/publication", "target": "미래소재", "country": "ID",
-                  "korean_participant": "가온", "participant_source_url": "https://buyer.example.org/contact",
-                  "snippet_sha256": [sha256(lead.encode()).hexdigest()]}
-        with patch("newsclipper.reported_milestones._reviewed_recaps", return_value={item.url: review}):
-            self.assertEqual(past_milestone_review(item, WINDOW), review)
-            self.assertEqual(market(item)[0], "한국 연계 M&A")
-            self.assertIsNone(past_milestone_review(item, WINDOW - timedelta(days=45)))
-            item.raw_snippet += " | 오늘은 추가 지분을 취득했다."
-            self.assertIsNone(past_milestone_review(item, WINDOW))
-            item.raw_snippet = lead
-            item.published_at += timedelta(days=1)
-            self.assertIsNone(past_milestone_review(item, WINDOW))
+    def test_public_asset_completion_requires_location_and_same_party_across_outlets(self):
+        lead = "디허스코리아는 충남 홍성군에 위치한 인공수정센터의 인수를 완료했다고 밝혔다."
+        item = article("디허스코리아, 인공수정센터 인수…사업 경쟁력 강화", lead)
+        self.assertEqual(past_milestone_review(item, WINDOW)["target"], "충남 홍성군 인공수정센터")
+        item.url = "https://another.example.org/story"
+        item.published_at += timedelta(days=2)
+        self.assertEqual(market(item)[0], "국내 M&A")
+        self.assertIsNone(past_milestone_review(item, WINDOW - timedelta(days=45)))
+        for title, snippet in (
+            (item.title, lead.replace("홍성군", "보령시")),
+            (item.title, lead.replace("디허스코리아", "다른회사")),
+            (item.title, lead.replace("디허스코리아", "디허스코리아개발")),
+            (item.title.replace("인공수정센터", "청주 인공수정센터"), lead),
+            (item.title, lead.replace("충남", "12월 5일 충남")),
+            (item.title, lead + " 오늘 추가 지분을 인수하기로 했다."),
+            (item.title.replace("인공수정센터", "제2 인공수정센터"), lead),
+            (item.title.replace("디허스코리아", "다른매수인"), lead),
+        ):
+            self.assertIsNone(past_milestone_review(article(title, snippet), WINDOW))
+
+    def test_previously_closed_stake_needs_buyer_named_target_and_same_percentage(self):
+        head = "KB뱅크, 인니 여전사 지분 85% 매각 완료…피치 신용등급 하향"
+        snippet = ("KB뱅크는 현지 KB부코핀파이낸스 지분을 처분했다. | "
+                   "JB우리캐피탈은 지분과 함께 경영권을 가져갔다.")
+        row = article(head, snippet)
+        self.assertEqual(past_milestone_review(row, WINDOW)["previously_public_on"], "2026-11-06")
+        self.assertEqual(market(row)[0], "한국 연계 M&A")
+        for title, lead in ((head.replace("85%", "14.24%"), snippet),
+                            (head.replace("인니", "베트남"), snippet),
+                            (head.replace("피치 신용등급 하향", "당국이 합병 승인"), snippet),
+                            (head, snippet + " 회사는 이날 후속 합병을 승인했다."),
+                            (head.replace("인니 여전사", "별개법인"), snippet),
+                            (head, snippet.replace("JB우리캐피탈", "제삼자")),
+                            (head, snippet.replace("KB뱅크는", "별개 매도자가")),
+                            (head, snippet + " KB부코핀파이낸스 지분 매각이 12월 6일 종결됐다."),
+                            (head, snippet.replace("KB부코핀파이낸스", "다른회사")),
+                            (head, snippet + " 오늘 잔여 지분 매각을 확정했다.")):
+            self.assertIsNone(past_milestone_review(article(title, lead), WINDOW))
 
     def test_old_public_completion_vs_new_disclosure_or_different_sale(self):
         old = "11월 4일자 공시에서 가온은 미래소재 지분 85% 인수를 완료했다고 밝혔다."

@@ -109,6 +109,7 @@ from newsclipper.geography_evidence import (
     transaction_asset_location, transaction_geography_headline,
     current_cross_market_tender_connection, domestic_open_sale_target,
 )
+from newsclipper.filing_names import disclosure_names, filing_display_text, has_display_name
 from newsclipper.filing_summaries import filing_summary_title, option_correction_terms
 from newsclipper.models import Briefing, ClassifiedItem
 from newsclipper.preflight import canonical_article_url, coalesce_history_event_clusters
@@ -578,16 +579,19 @@ class FilingPresentationBundle:
     def filing_label(self, item: ClassifiedItem) -> str:
         evidence = _filing_merger_evidence(item)
         if evidence and len(evidence[2]) == 1:
-            return evidence[2][0][1] + " 합병 결정"
-        return item.item.title
+            return filing_display_text(item.item, evidence[2][0][1] + " 합병 결정")
+        return filing_display_text(item.item, item.item.title)
 
     @property
     def title(self) -> str:
-        return f"{self.survivor}, 계열 {len(self.targets)}사 합병 결정"
+        return filing_display_text(self.parent.item, f"{self.survivor}, 계열 {len(self.targets)}사 합병 결정")
 
     @property
     def details(self) -> list[str]:
-        return ["합병 대상: " + ", ".join(self.targets), "합병기일: " + self.effective_date]
+        targets = "합병 대상: " + ", ".join(self.targets)
+        for filing in self.filings:
+            targets = filing_display_text(filing.item, targets)
+        return [targets, "합병기일: " + self.effective_date]
 
 
 @dataclass(slots=True)
@@ -717,9 +721,9 @@ def _holding_filing_evidence(parent: IssueCluster, filing: IssueCluster) -> dict
             "share_sources": sorted(share_sources), "date_sources": sorted(date_sources)}
 
 
-def _holding_filing_label(evidence: dict) -> str:
+def _holding_filing_label(evidence: dict, item: ClassifiedItem) -> str:
     holding = re.sub(r"\([^()]*\)", "", str(evidence["holding_company"])).strip()
-    return f"공시: {holding} 주식 취득 · {evidence['operating_company']} 지주회사"
+    return filing_display_text(item.item, f"공시: {holding} 주식 취득 · {evidence['operating_company']} 지주회사")
 
 
 def _participation_display_label(evidence: dict) -> str:
@@ -828,7 +832,7 @@ def _participation_bundle_dict(bundle: AcquisitionPresentationBundle, briefing: 
                    "participation": [{"event_id": history_event_id(cluster), "label": _participation_display_label(evidence),
                                       "url": item.item.url, "evidence": evidence}
                                      for cluster, item, evidence in bundle.participants],
-                   "related_filings": [{"event_id": history_event_id(cluster), "label": _holding_filing_label(evidence),
+                   "related_filings": [{"event_id": history_event_id(cluster), "label": _holding_filing_label(evidence, item),
                                         "url": item.item.url, "evidence": evidence}
                                        for cluster, item, evidence in bundle.holding_filings]})
     seen_articles = set(result["article_ids"])
@@ -1018,7 +1022,7 @@ def _filing_bundle_lines(bundle: FilingPresentationBundle, idx: int) -> list[str
     lines = [f"{idx}. <b>{_tg(bundle.title)}</b>"]
     lines.extend(_tg("- " + detail) for detail in bundle.details)
     primary = bundle.filing_label(bundle.parent)
-    primary_label = "원문 열기 ↗" if primary == bundle.parent.item.title else "원문 열기 ↗ · " + primary
+    primary_label = "원문 열기 ↗" if primary == filing_display_text(bundle.parent.item, bundle.parent.item.title) else "원문 열기 ↗ · " + primary
     lines.append(_telegram_link(bundle.parent.item.url, primary_label))
     links = [_telegram_link(item.item.url, "공시: " + bundle.filing_label(item))
              for item in bundle.filings if item is not bundle.parent]
@@ -1120,6 +1124,7 @@ def render_markdown(briefing: Briefing) -> str:
             lines.extend(
                 _markdown_item(
                     _cluster_primary_item(cluster),
+                    disclosure_title=delivery_cluster_title(cluster) if _cluster_primary_item(cluster).item.origin == "dart" else None,
                     display_section_override=section,
                     editorial_item=_cluster_editorial_item(cluster),
                 )
@@ -1129,7 +1134,7 @@ def render_markdown(briefing: Briefing) -> str:
             if participation is not None:
                 lines.extend(f"- 공동투자: [{_participation_display_label(evidence)}]({item.item.url})"
                              for _leg, item, evidence in participation.participants)
-                lines.extend(f"- 관련 공시: [{_holding_filing_label(evidence)}]({item.item.url})"
+                lines.extend(f"- 관련 공시: [{_holding_filing_label(evidence, item)}]({item.item.url})"
                              for _leg, item, evidence in participation.holding_filings)
                 lines.append("")
     return "\n".join(lines).strip() + "\n"
@@ -1216,7 +1221,7 @@ def render_telegram(briefing: Briefing) -> str:
                     briefing.delivered_event_facts[history_event_id(leg)] = sorted(_participation_visible_facts(item, evidence))
                     briefing.delivered_event_aliases[history_event_id(leg)] = []
                 for leg, item, evidence in participation.holding_filings:
-                    lines.append(_tg("- 관련 공시: ") + _telegram_link(item.item.url, _holding_filing_label(evidence)))
+                    lines.append(_tg("- 관련 공시: ") + _telegram_link(item.item.url, _holding_filing_label(evidence, item)))
                     # The link names the filing family; no price, closing date
                     # or inferred completion is promoted onto the news card.
                     briefing.delivered_event_facts[history_event_id(leg)] = sorted(
@@ -1245,6 +1250,8 @@ def render_html(briefing: Briefing) -> str:
              + "</article>")
             if isinstance(cluster, FilingPresentationBundle) else _html_card(
                 _cluster_primary_item(_presentation_anchor(cluster)),
+                disclosure_title=(delivery_cluster_title(_presentation_anchor(cluster))
+                                  if _cluster_primary_item(_presentation_anchor(cluster)).item.origin == "dart" else None),
                 display_section_override=section,
                 geography_override=public_cluster_geography(_presentation_anchor(cluster)),
                 editorial_item=_cluster_editorial_item(_presentation_anchor(cluster)),
@@ -1252,7 +1259,7 @@ def render_html(briefing: Briefing) -> str:
                  if (filing := supporting_acquisition_filing(_presentation_anchor(cluster))) else ""
             ) + ("".join(f'<p>공동투자: <a href="{html.escape(item.item.url, quote=True)}">{html.escape(_participation_display_label(evidence))}</a></p>'
                         for _leg, item, evidence in cluster.participants)
-                 + "".join(f'<p>관련 공시: <a href="{html.escape(item.item.url, quote=True)}">{html.escape(_holding_filing_label(evidence))}</a></p>'
+                 + "".join(f'<p>관련 공시: <a href="{html.escape(item.item.url, quote=True)}">{html.escape(_holding_filing_label(evidence, item))}</a></p>'
                            for _leg, item, evidence in cluster.holding_filings)
                  if isinstance(cluster, AcquisitionPresentationBundle) else "")
             for cluster in section_clusters
@@ -1372,12 +1379,13 @@ def _render_json_with_entity_identity(briefing: Briefing) -> str:
 def _markdown_item(
     item: ClassifiedItem,
     *,
+    disclosure_title: str | None = None,
     display_section_override: str | None = None,
     editorial_item: ClassifiedItem | None = None,
 ) -> list[str]:
     editorial = editorial_item or item
-    lines = [f"### {item.item.title}"]
-    companies = _companies(item)
+    lines = [f"### {disclosure_title or item.item.title}"]
+    companies = filing_display_text(item.item, _companies(item))
     if companies:
         lines.append(f"- 관련 회사: {companies}")
     display_section = display_section_override or _display_section(item)
@@ -1386,7 +1394,7 @@ def _markdown_item(
     lines.extend(
         [
             f"- 수집 기준 기사시각: {_fmt_optional_dt(item.item.published_at)}",
-            f"- 요약: {item.summary}",
+            f"- 요약: {filing_display_text(item.item, item.summary) if disclosure_title else item.summary}",
         ]
     )
     status_label = _telegram_title_tag(editorial)
@@ -1406,6 +1414,7 @@ def _markdown_item(
 def _html_card(
     item: ClassifiedItem,
     *,
+    disclosure_title: str | None = None,
     display_section_override: str | None = None,
     geography_override: str | None = None,
     editorial_item: ClassifiedItem | None = None,
@@ -1430,14 +1439,14 @@ def _html_card(
         tags.append(geography_label)
     tags.append(editorial.sector)
     tag_html = "".join(f"<span class=\"tag\">{html.escape(tag)}</span>" for tag in tags)
-    companies = _companies(item)
+    companies = filing_display_text(item.item, _companies(item))
     company_html = f"<div class=\"company\">{html.escape(companies)}</div>" if companies else ""
     time_html = f"<div class=\"time\">수집 기준 기사시각: {html.escape(_fmt_optional_dt(item.item.published_at))}</div>"
     return f"""<article class="card">
   {company_html}
   {time_html}
-  <div class="title">{html.escape(item.item.title)}</div>
-  <div class="summary">{html.escape(item.summary)}</div>
+  <div class="title">{html.escape(disclosure_title or item.item.title)}</div>
+  <div class="summary">{html.escape(filing_display_text(item.item, item.summary) if disclosure_title else item.summary)}</div>
   <div class="tags">{tag_html}</div>
   <a href="{html.escape(item.item.url)}" target="_blank" rel="noreferrer">원문 보기</a>
 </article>"""
@@ -1617,10 +1626,11 @@ def _telegram_supplement_entries(
     seller = asset.get("seller", "") if asset.get("source") == "subsidiary_owned_business_sale" else ""
     if seller and seller not in title:
         entries.append((f"매도자 {asset['parent']} 자회사 {seller}", set()))
+    reviewed = {row["source_name"]: row["display_name"] for row in disclosure_names(item.item)}
     related = [
         company for company in (related_companies or [])
         if (key := re.sub(r"[^가-힣a-z0-9]", "", company.lower()))
-        and key not in title_key
+        and not (has_display_name(title, reviewed[company]) if company in reviewed else key in title_key)
         and key not in _NON_PARTY_TERMS
         and company != seller
         and key not in {"부동산", "분리", "분할", "사업부", "마트사업부", "대형마트", "본체", "경영권", "지분", "자회사", "계열사"}
@@ -1630,7 +1640,7 @@ def _telegram_supplement_entries(
             "관련 회사: " + ", ".join(related),
             {"party:" + re.sub(r"[^가-힣a-z0-9&]", "", company.lower()) for company in related},
         ))
-    return entries[:2]
+    return [(filing_display_text(item.item, label), facts) for label, facts in entries[:2]]
 
 
 def _telegram_title_already_describes_stage(title: str, label: str) -> bool:
@@ -2730,11 +2740,18 @@ def _telegram_visible_structured_facts(item: ClassifiedItem, title: str) -> set[
     if item.item.origin != "dart":
         return set()
     evidence = material_event_facts([item])
+    # The readable name is the same legal person. Keep the original party
+    # fact when its verified display name was visible, including the issuer.
     title_key = re.sub(r"[^가-힣a-z0-9&]", "", title.lower())
-    visible = {
-        fact for fact in evidence if fact.startswith("party:")
-        and re.sub(r"[^가-힣a-z0-9&]", "", fact.removeprefix("party:").lower()) in title_key
-    }
+    reviewed = {re.sub(r"[^가-힣a-z0-9&]", "", row["source_name"].lower()): row["display_name"]
+                for row in disclosure_names(item.item) if "(" not in row["source_name"] and "㈜" not in row["source_name"]}
+    visible = set()
+    for fact in evidence:
+        if fact.startswith("party:"):
+            name = re.sub(r"[^가-힣a-z0-9&]", "", fact.removeprefix("party:").lower())
+            shown = has_display_name(title, reviewed[name]) if name in reviewed else name in title_key
+            if shown:
+                visible.add(fact)
     value = str(item.item.metadata.get("transaction_value") or "").strip()
     value_amounts = {amount.eok for amount in iter_korean_won_amounts(value)}
     title_amounts = {amount.eok for amount in iter_korean_won_amounts(title)}
@@ -3002,6 +3019,10 @@ def _telegram_related_link_limits(
 
 
 def _telegram_filing_label(item: ClassifiedItem) -> str:
+    return filing_display_text(item.item, _filing_label_text(item))
+
+
+def _filing_label_text(item: ClassifiedItem) -> str:
     if item.item.metadata.get("_exchange_update", {}).get("fact") == "status:exchange-signed":
         return item.item.title.partition(" - ")[0].strip() + " 계약서 날인"
     title = re.sub(r"\s+", " ", item.item.title).strip()
@@ -4019,6 +4040,15 @@ def _withdrawal_title(primary: ClassifiedItem) -> str:
 
 
 def _cluster_title_override(cluster: IssueCluster, primary: ClassifiedItem) -> str:
+    override = _editorial_title_override(cluster, primary)
+    if primary.item.origin != "dart":
+        return override
+    title = override or _telegram_display_title(primary.item.title, source_url=primary.item.url)
+    display = filing_display_text(primary.item, title)
+    return display if override or display != title else ""
+
+
+def _editorial_title_override(cluster: IssueCluster, primary: ClassifiedItem) -> str:
     if (plan := diligence_schedule(cluster.items)) and primary.item.url in plan["urls"]:
         return plan["title"]
     if exchange := primary.item.metadata.get("_exchange_update"):
@@ -6985,6 +7015,7 @@ def _item_to_dict(item: ClassifiedItem) -> dict[str, object]:
         "canonical_entities": issue["canonical_entities"],
         "entity_ids": issue["entity_ids"],
         "official_entity_ids": issue["official_entity_ids"],
+        **({"company_display_names": names} if (names := disclosure_names(item.item)) else {}),
     }
 
 
@@ -7031,6 +7062,7 @@ def _cluster_to_dict_with_entity_identity(
                         ["diligence_schedule"] if diligence_schedule(cluster.items) else
                         ["exchange_signed"] if primary.item.metadata.get("_exchange_update", {}).get("fact") == "status:exchange-signed" else
                         ["exchange_schedule_change"] if primary.item.metadata.get("_exchange_update") else
+                        ["filing_presentation"] if presentation["title"] and primary.item.origin == "dart" else
                         ["funding_amount_uncertainty"] if presentation["title"] else
                         ["complete_source_clause"] if complete_headline_prefix(primary.item.title, source_url=primary.item.url) else
                         ["primary_event_clause"] if headline_primary_transaction_clause(primary.item.title) != primary.item.title else

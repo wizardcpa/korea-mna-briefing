@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import html
 import io
 import re
@@ -208,7 +209,11 @@ def fetch_dart_transaction_detail(
             return {}
     if not document:
         return {}
-    return extract_dart_transaction_detail(document, corp_name=corp_name, report_name=report_name)
+    detail = extract_dart_transaction_detail(document, corp_name=corp_name, report_name=report_name)
+    if evidence := detail.get("dart_filing_summary_evidence"):
+        evidence.update(receipt_no=receipt_no, source_url=f"{DART_MAIN_ENDPOINT}?rcpNo={receipt_no}",
+                        document_text_sha256=hashlib.sha256(document.encode("utf-8")).hexdigest())
+    return detail
 
 
 def extract_dart_transaction_detail(
@@ -288,8 +293,10 @@ def extract_dart_transaction_detail(
         "transaction_type": transaction_type,
         "transaction_parties": parties,
     }
-    if terms := filing_terms(rows, re.sub(r"\s+", "", report_name)):
+    summary_rows = []
+    if terms := filing_terms(rows, re.sub(r"\s+", "", report_name), evidence_rows=summary_rows):
         result["dart_filing_summary_terms"] = terms
+        result["dart_filing_summary_evidence"] = {"kind": "collected_document_rows", "rows": summary_rows}
     if "공개매수신고서" in report_name and (terms := extract_tender_terms(rows)):
         result["dart_tender_terms"] = terms
     material_fields = _extract_transaction_material_fields(

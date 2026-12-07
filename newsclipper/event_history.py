@@ -30,6 +30,7 @@ from newsclipper.amounts import (
     parse_korean_won_amount,
 )
 from newsclipper.dart_details import is_dart_schema_label_value
+from newsclipper.filing_names import filing_display_text
 from newsclipper.filing_summaries import filing_summary, is_misread_option_date, option_correction_terms
 from newsclipper.diligence import diligence_schedule, visible_diligence_month
 from newsclipper.dedupe import canonical_article_url_key
@@ -100,6 +101,9 @@ from newsclipper.issues import (
     verified_typed_event_key,
 )
 from newsclipper.models import Briefing, ClassifiedItem, NewsItem
+from newsclipper.receipt_transfers import (
+    TransferReceipt, append_transfer_receipt, prior_stake_closing_facts, prior_transfer_report,
+)
 from newsclipper.history_context import collect_verified_contexts, merge_verified_contexts
 from newsclipper.sources.dart import dart_event_family_keys
 from newsclipper.sources.title_recovery import _is_completion, _looks_truncated, _title_text, strip_publisher_suffix
@@ -593,7 +597,16 @@ def evaluate_event_history(
     receipts = Path(receipt_dir) if receipt_dir is not None else Path(ledger_path).parent.parent / ".delivery-receipts"
     receipt_ipo_facts = _delivered_ipo_roundup_facts(receipts, current_time)
     delivered_cards: list[tuple[str, str, datetime]] = []
-    receipt_title_facts = _delivered_semantic_facts_by_url(receipts, current_time, delivered_cards=delivered_cards)
+    transfer_receipts: list[TransferReceipt] = []
+    previous_ids_by_url_hash = _recent_event_ids_by_url_hash(previous_events, current_time)
+    receipt_title_facts = _delivered_semantic_facts_by_url(
+        receipts, current_time, delivered_cards=delivered_cards,
+        transfer_receipts=transfer_receipts, transfer_owners={
+            url_hash: {key for key in owners if previous_events[key].get("last_sent")
+                       and _parse_ledger_timestamp(previous_events[key]["last_sent"]) <= current_time}
+            for url_hash, owners in previous_ids_by_url_hash.items()
+        },
+    )
 
     event_order: list[str] = []
     current_facts: dict[str, set[str]] = {}
@@ -626,7 +639,6 @@ def evaluate_event_history(
                 or _is_dart_correction(item)
             )
 
-    previous_ids_by_url_hash = _recent_event_ids_by_url_hash(previous_events, current_time)
     previous_ids_by_family_key = _recent_event_ids_by_family_key(
         previous_events,
         current_time,
@@ -663,6 +675,8 @@ def evaluate_event_history(
             current_personal_disposal_pair=_current_personal_disposal_pair(current_items[event_id]),
             current_titles=tuple(item.item.title for item in current_items[event_id] if item.item.origin != "dart"),
         )
+        if historic_closing := prior_stake_closing_facts(event_id, current_items[event_id], transfer_receipts):
+            corrected_receipt_facts.setdefault(event_id, set()).update(historic_closing)
         if _reported_purchase_progress(current_items[event_id], previous_events, current_time, receipt_title_facts):
             corrected_receipt_facts.setdefault(event_id, set()).add("stage:confirmed")
         if "status:completed" in facts and _reported_merger_completion(
@@ -890,6 +904,10 @@ def evaluate_event_history(
                     ),
                 )
                 status = "updated" if additions else "unchanged"
+        if status == "updated" and additions.intersection({"status:contract", "status:completed"}):
+            if prior := prior_transfer_report(event_id, current_items[event_id], transfer_receipts):
+                for item in current_items[event_id]:
+                    item.item.metadata.setdefault("_prior_inquiry_report", prior)
         statuses[event_id] = status
         if fact_deltas is not None:
             fact_deltas[event_id] = sorted(additions)
@@ -1233,6 +1251,8 @@ def _visible_ipo_registration_issuer(title: str) -> str:
 def _delivered_semantic_facts_by_url(
     receipt_dir: Path, as_of: datetime, *,
     delivered_cards: list[tuple[str, str, datetime]] | None = None,
+    transfer_receipts: list[TransferReceipt] | None = None,
+    transfer_owners: dict[str, set[str]] | None = None,
 ) -> dict[str, set[str]]:
     """Recover only semantics visible in a verified prior delivery.
 
@@ -1274,6 +1294,14 @@ def _delivered_semantic_facts_by_url(
                             and as_of - sent_at <= timedelta(days=7) and len(delivered_cards) < 1000):
                         delivered_cards.append((re.sub(r"^\d+\.\s+", "", title),
                             html.unescape(primary_link.group(1)), sent_at))
+                    if primary_link and transfer_receipts is not None and transfer_owners:
+                        url = html.unescape(primary_link.group(1))
+                        delivered = payload.get("briefing", {}).get("delivered_event_facts")
+                        if isinstance(delivered, dict):
+                            append_transfer_receipt(
+                                transfer_receipts, transfer_owners.get(event_url_hash(url), set()), delivered,
+                                re.sub(r"^\d+\.\s+", "", title), url, sent_at,
+                            )
                     fact = _deal_disclaimer_status_fact(title)
                     facts = {fact} if fact else set()
                     if month := visible_diligence_month(title, sent_at):
@@ -5873,7 +5901,7 @@ def _has_material_addition(current: set[str], previous: set[str]) -> bool:
 
 def filing_headline_facts(item: NewsItem, title: str | None = None) -> set[str]:
     headline, fields = filing_summary(item)
-    if not fields or (title is not None and title != headline):
+    if not fields or (title is not None and title != headline and title != filing_display_text(item, headline)):
         return set()
     facts = set()
     for key, value in fields.items():

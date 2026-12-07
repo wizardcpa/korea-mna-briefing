@@ -76,14 +76,8 @@ def reviewed_offer_parties(item: NewsItem) -> tuple[str, str] | None:
 def filing_tender_terms(item: NewsItem) -> dict:
     if item.origin != "dart" or "공개매수신고서" not in item.title:
         return {}
-    if terms := item.metadata.get("dart_tender_terms"):
-        return terms
-    # Old collection snapshots retained a generic share count but omitted
-    # the tender table. Restore only the independently checked receipt.
-    source = _verified_rows().get(item.metadata.get("receipt_no"))
-    if source and source["source"] == item.url and source["corp_code"] == item.metadata.get("corp_code"):
-        return extract_tender_terms(source["rows"])
-    return {}
+    terms = item.metadata.get("dart_tender_terms")
+    return terms if isinstance(terms, dict) else {}
 
 
 def review_tender_terms(items: list[ClassifiedItem], price_facts: list[str] | None = None) -> dict[str, Any] | None:

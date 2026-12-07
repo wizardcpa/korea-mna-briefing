@@ -82,23 +82,21 @@
     {
       "name": "충남 홍성 센터의 11월 인수",
       "match_source_urls": ["idxno=333205"],
-      "max_card_count": 1,
-      "public_section": "국내 M&A",
-      "card_message_patterns": ["11[/월.]16"]
+      "card_count": 0
     },
     {
       "name": "인도네시아 KB부코핀파이낸스 11월 종결",
       "match_source_urls": ["idxno=94619"],
-      "max_card_count": 1,
-      "public_section": "한국 연계 M&A",
-      "card_message_patterns": ["11[/월.]0?4"]
+      "card_count": 0
     },
     {
       "name": "테일러메이드 실제 계약",
       "title_contains_any": ["테일러메이드"],
       "card_count": 1,
       "public_section": "한국 연계 M&A",
-      "required_delivered_facts": ["status:contract"]
+      "required_delivered_facts": ["status:contract"],
+      "card_message_patterns": ["11/4브리핑"],
+      "card_message_forbidden_patterns": ["미확정"]
     },
     {
       "name": "홈플러스 희망가 상향 추진",
@@ -127,7 +125,7 @@
       "match_source_urls": ["20261204900207"],
       "card_count": 1,
       "public_section": "주요 공시",
-      "card_message_patterns": ["풋옵션", "2029(?:[년./-](?:10|12)|년.{0,4}4분기)", "합작.{0,20}(?:연장|2029)"]
+      "card_message_patterns": ["SK케미칼대정", "풋옵션", "2029(?:[년./-](?:10|12)|년.{0,4}4분기)", "합작.{0,20}(?:연장|2029)"]
     },
     {
       "name": "이머니 종목추천 사업 양도",
@@ -141,7 +139,7 @@
       "match_source_urls": ["20261204800711"],
       "card_count": 1,
       "public_section": "주요 공시",
-      "card_message_patterns": ["콜옵션", "추가취득|추가매입", "591[.]8억|591억8천만|약592억", "62[.]77%"]
+      "card_message_patterns": ["LSELECTRIC", "LS파워솔루션", "콜옵션", "추가취득|추가매입", "591[.]8억|591억8천만|약592억", "62[.]77%"]
     },
     {
       "name": "컬리 주식교환일 변경",

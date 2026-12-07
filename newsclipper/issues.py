@@ -50,6 +50,7 @@ from newsclipper.item_quality import (
     DEAL_DENIAL_HEADLINE_TERMS,
     representative_sort_key,
 )
+from newsclipper.filing_names import identity_alias_groups
 from newsclipper.dart_reports import is_acquisition_withdrawal_report
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.taxonomy import (
@@ -1013,9 +1014,11 @@ def entity_identity_context(
         yield active
         return
 
-    registry = ENTITY_REGISTRY.with_entity_references(
-        _observed_entity_references(items)
-    ).with_bilingual_legal_names(_verified_dart_bilingual_target_names(items)).with_observed_names(_observed_entity_names(items))
+    references = _observed_entity_references(items)
+    registry = ENTITY_REGISTRY.with_entity_references(references)
+    registry = registry.with_filing_names((group for item in items for group in identity_alias_groups(item.item)), references)
+    registry = registry.with_bilingual_legal_names(_verified_dart_bilingual_target_names(items))
+    registry = registry.with_observed_names(_observed_entity_names(items))
     token = _ACTIVE_ENTITY_REGISTRY.set(registry)
     try:
         yield registry

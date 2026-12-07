@@ -54,6 +54,24 @@ class TransactionScopeTest(unittest.TestCase):
         self.assertEqual(current.event_type, EVENT_MNA)
         self.assertTrue(is_relevant(current.item, current))
 
+    def test_post_acquisition_results_need_a_current_transaction_to_be_a_deal(self):
+        title = "DB손보, 2.3조 포테그라 인수 후 첫 성적표"
+        lead = "인수는 지난 5월 완료됐지만 올해 상반기 연결손익에는 포테그라의 실적이 포함되지 않았다."
+        row = self.classify(title, lead)
+        self.assertEqual(row.event_type, EVENT_NON_DEAL)
+        self.assertFalse(is_relevant(row.item, row))
+        dated_quarter = self.classify("한빛, 누리 인수 후 첫 분기 실적…3분기 영업이익 급증", "분기 연결손익을 발표했다.")
+        self.assertEqual(dated_quarter.event_type, EVENT_NON_DEAL)
+        self.assertFalse(is_relevant(dated_quarter.item, dated_quarter))
+        new_contract = self.classify(title, lead + " DB손보는 이날 포테그라 잔여 지분을 인수하는 후속 계약을 체결했다.")
+        self.assertTrue(is_relevant(new_contract.item, new_contract))
+        self.assertEqual(new_contract.event_type, EVENT_MNA)
+        for update in ("포테그라 잔여 지분 20% 추가 인수", "포테그라 인수가격을 조정"):
+            with self.subTest(update=update):
+                current = self.classify(title + "…" + update, lead + " DB손보는 이날 " + update + "했다고 밝혔다.")
+                self.assertNotEqual(current.event_type, EVENT_NON_DEAL)
+                self.assertTrue(is_relevant(current.item, current))
+
     def test_multiple_target_outlook_and_real_schedule_change(self):
         row = self.classify("맘스터치·케이조선·BKR…올해 ‘빅 딜’ 해 넘길까 [M&A복덕방]", "국내 인수·합병 시장의 대형 딜을 돌아봤다. 맘스터치는 본입찰이 12월로 밀렸다.")
         self.assertEqual(row.event_type, EVENT_MARKET_INSIGHT)

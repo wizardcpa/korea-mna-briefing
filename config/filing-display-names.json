@@ -1,0 +1,36 @@
+{
+  "corp_code_source": "https://opendart.fss.or.kr/api/corpCode.xml",
+  "archived_directory": "https://github.com/jjellee/opendart/blob/3cbcc593a97c7186325c5c4f0247b04d87d2a3ad/CORPCODE.xml",
+  "companies": [
+    {
+      "corp_code": "00105855",
+      "legal_name": "엘에스일렉트릭",
+      "display_name": "LS ELECTRIC",
+      "aliases": ["LS일렉트릭", "LS 일렉트릭"],
+      "source": "https://www.ls-electric.com/ko/company/data/2025_year.pdf"
+    },
+    {
+      "corp_code": "00413611",
+      "legal_name": "엘에스파워솔루션",
+      "display_name": "LS파워솔루션",
+      "aliases": ["LS 파워솔루션", "엘에스파워솔루션㈜(구.KOC전기㈜)"],
+      "history_name": "엘에스파워솔루션구KOC전기",
+      "source": "https://www.ls-electric.com/ko/company/data/2025_year.pdf#page=419"
+    },
+    {
+      "corp_code": "01478378",
+      "legal_name": "에스케이케미칼대정",
+      "display_name": "SK케미칼대정",
+      "aliases": [],
+      "source": "https://www.daejungchem.co.kr/01_company/sub0103.php"
+    },
+    {
+      "corp_code": "01267170",
+      "legal_name": "에스케이케미칼",
+      "display_name": "SK케미칼",
+      "history_name": "SK케미칼",
+      "aliases": [],
+      "source": "https://www.skchemicals.com/ir/ir_faq03.aspx"
+    }
+  ]
+}

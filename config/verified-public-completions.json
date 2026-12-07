@@ -1,0 +1,36 @@
+{
+  "https://www.deheus.co.kr/nyuseu/diheoseutopigs-norsvin-gugnae-yangdonnongga-jiweon-wihan-jongdon-yujeonjasaeob-bongyeog-cujin": {
+    "target": "충남 홍성군 인공수정센터",
+    "country": "KR",
+    "completed_on": "2026-11-16",
+    "previously_public_on": "2026-11-19",
+    "korean_participant": "디허스코리아",
+    "participant_source_url": "https://www.deheus.co.kr/nyuseu/diheoseutopigs-norsvin-gugnae-yangdonnongga-jiweon-wihan-jongdon-yujeonjasaeob-bongyeog-cujin",
+    "buyer": "디허스코리아",
+    "asset": "인공수정센터",
+    "location": "홍성군",
+    "source_statement": "디허스코리아는 2026년 11월 16일 충남 홍성군에 위치한 인공수정센터(AI 센터)의 인수를 완료했다."
+  },
+  "https://news.einfomax.co.kr/news/articleView.html?idxno=4443365": {
+    "target": "KB부코핀파이낸스",
+    "country": "ID",
+    "completed_on": "2026-11-04",
+    "previously_public_on": "2026-11-06",
+    "korean_participant": "JB우리캐피탈",
+    "participant_source_url": "https://www.jbfg.com/ko/prcenter/press/detail/41.do",
+    "buyer": "JB우리캐피탈",
+    "seller": "KB뱅크",
+    "stake_percent": "85",
+    "source_statement": "국민은행의 인도네시아 자회사 KB뱅크가 11월 4일 KB부코핀파이낸스 지분 85%를 JB우리캐피탈에 매각 완료했다.",
+    "corroborating_source": "https://www.the-today.com/news/articleView.html?idxno=93186",
+    "corroborating_published_at": "2026-11-06T11:44:00+09:00",
+    "target_type_names": [
+      "여신전문금융사",
+      "여전사"
+    ],
+    "place_names": [
+      "인도네시아",
+      "인니"
+    ]
+  }
+}

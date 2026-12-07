@@ -4,13 +4,13 @@
   "input_sha256": "5e445fb299af8d406bc320cfd6689d5a0c693d52d231e40652ccd607e2f75d2f",
   "history_sha256": "4efb227f2de0da2fa98a29dd3b62438e4f5d0cc2da80841be560c3412d9f274e",
   "review": {
-    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
-    "reference_telegram_sha256": "7683a409436ba9b09eb246a28d9a9f88d44525ea2aa6ce48c73079d23b6d88e6",
+    "reference_commit": "0537fe987166f819559d9605fecc2c2ae76e7b08",
+    "reference_telegram_sha256": "865f8cae0159dcef23abeb385cc6c731f4e6c7f79e76847336c12ddcdd3f44c9",
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/47714560641",
     "history_commit": "f40075fbf9629d1e9338e9f6ea9205426ed94ae4",
     "dispatched_cards": 30,
     "control_cards": 18,
-    "reason": "당일 발송 30건과 고정 코드 재생 18건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+    "reason": "18장 원문과 당일 이력을 재검토했다. 테일러메이드 계약 체결 카드의 링크를 11월 4일 실제 발송 영수증과 대조했고, 대정화금 및 LS ELECTRIC 공시의 명칭은 법인 고유번호·공식 표시명과 대조했다."
   },
   "cards": [
     {
@@ -96,6 +96,13 @@
         "stage:confirmed",
         "status:contract",
         "status:preferred-bidder"
+      ],
+      "references": [
+        [
+          "- 11/4 브리핑:",
+          "테일러메이드 '4조 매각' 다시 속도…센트로이드, 이달 계약 추진 ↗",
+          "https://www.ebn.co.kr/news/articleView.html?idxno=1730308"
+        ]
       ]
     },
     {
@@ -243,7 +250,7 @@
       "event_id": "event:deal:대정화금|에스케이케미칼대정|acquisition",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261204900207",
       "section": "주요 공시",
-      "headline": "대정화금, 에스케이케미칼대정 풋옵션 행사기간 변경",
+      "headline": "대정화금, SK케미칼대정 풋옵션 행사기간 변경",
       "notes": [
         "- 정정: 풋옵션 행사기간 거래종결일로부터 4년 경과 후→2029.10.01~2029.12.31 · 합작계약 2029.12.31까지 연장"
       ],
@@ -284,7 +291,7 @@
       "event_id": "event:deal:엘에스일렉트릭|엘에스파워솔루션구koc전기|acquisition",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261204800711",
       "section": "주요 공시",
-      "headline": "엘에스일렉트릭, 콜옵션 행사로 엘에스파워솔루션 주식 약 591.8억 원 추가 취득 결정…취득 후 지분율 62.77%",
+      "headline": "LS ELECTRIC, 콜옵션 행사로 LS파워솔루션 주식 약 591.8억 원 추가 취득 결정…취득 후 지분율 62.77%",
       "stage": "확정 딜/공시",
       "deal_status": "announced",
       "terms": [

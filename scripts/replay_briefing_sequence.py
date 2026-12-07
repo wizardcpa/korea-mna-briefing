@@ -48,6 +48,9 @@ def carry_visible_titles(destination, day, report, receipts):
     write_json(folder / "simulation-only.json", {
         "provenance": "offline_simulation_only", "status": "delivered", "channel": "telegram",
         "sent_at": report["simulated_at"],
+        # Older replay reports contain extracted card facts but no record of
+        # what Telegram showed. Preserve their text-only receipt.
+        **({"briefing": report["receipt_briefing"]} if "receipt_briefing" in report else {}),
         "delivery": {"messages": [{"text": message.read_bytes().decode("utf-8"), "sha256": digest(message)}]},
     })
 

@@ -4401,6 +4401,25 @@ def is_transaction_earnings_recap(title: str, snippet: str = "") -> bool:
     headline = _compact(title)
     if not re.search(r"인수|매각|합병", headline):
         return False
+    post_deal_results = re.search(
+        r"(?:인수|매각|합병)\s*(?:이후|후)\s*(?:첫|첫번째)\s*(?:성적표|분기\s*실적|결산)", headline,
+    )
+    if post_deal_results:
+        current = headline[post_deal_results.end():] + " | " + snippet
+        if re.search(
+            r"(?:추가|잔여|잔존)\s*(?:보유\s*)?지분.{0,30}(?:취득|인수|매각|처분)|"
+            r"(?:주식|지분).{0,22}추가\s*(?:취득|인수)|"
+            r"(?:대금|가격|거래\s*조건|계약\s*조건).{0,18}(?:조정|정정|변경|인상|인하)|"
+            r"(?:인수|매각|주식양수도|후속|변경)\s*계약(?:을)?\s*(?:체결|해지|서명)|"
+            r"(?:재매각|재인수|공개매수|기업결합.{0,12}승인)", current,
+        ):
+            return False
+        if (
+            re.search(r"(?:인수|합병|매각|거래)(?:는|가|이)?\s*(?:이미\s*)?(?:지난(?:해|달|\s*\d{1,2}월)|작년)"
+                      r"(?:\s*\d{1,2}일)?\s*(?:에|이미)?\s*(?:완료|종결)(?:됐|되었|했|하였)", snippet)
+            and re.search(r"연결\s*(?:손익|매출|실적)|(?:분기|반기)\s*(?:실적|이익)|영업\s*(?:이익|손실)", snippet)
+        ):
+            return True
     if not re.search(r"순이익|순익|영업이익|영업익|순손실|영업손실|매출|실적|회계|중단영업", headline):
         return False
     # Keep the concrete transaction in a mixed earnings/conference-call title.

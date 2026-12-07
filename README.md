@@ -6,11 +6,15 @@
 
 ## 거래 조건과 후속 보도 검증
 
+공시 카드에는 기업이 공식 자료에서 사용하는 이름을 표시합니다. OpenDART 고유번호와 확인된 전체 이름을 대조하며, 기사 원제목과 원본 공시명은 JSON에 보존합니다. `articles[].company_display_names`에서 원문 명칭, 표시명, 고유번호와 당사자 역할을 함께 볼 수 있습니다. 검토 근거는 [표시명 목록](config/filing-display-names.json)에 있습니다. 예를 들어 대정화금은 회사 연혁에서 합작사를 ‘SK케미칼대정’으로 표기하고, LS ELECTRIC은 사업보고서에서 자회사를 ‘LS파워솔루션’으로 표기합니다. [대정화금 연혁](https://www.daejungchem.co.kr/01_company/sub0103.php) · [LS ELECTRIC 사업보고서](https://www.ls-electric.com/ko/company/data/2025_year.pdf#page=419)
+
 - 공개매수는 신고서와 보도의 당사자·주당 가격·최대 수량·대금이 맞을 때 단가와 상한을 따로 표시합니다. 최대 대금을 실제 지급액으로 기록하지 않습니다. 과거 수집본에서 빠진 표는 [검토한 신고서](config/verified-tender-filings.json)의 접수번호, 법인번호, 원문 주소가 모두 맞을 때만 보완합니다.
 - 주식교환 계약서 날인, 심사 중 경영진 사임, 합병 취소는 서로 다른 사건으로 비교합니다. 거래 종결이나 과거 우선협상자 선정을 새로 발표한 것으로 오인하지 않도록 현재 문맥을 확인합니다.
 - 잘못 해석한 과거 기록은 [검토 내역](config/ledger-corrections)에 변경 전후와 근거를 남깁니다. 발송 영수증과 실제 발송 시각은 유지합니다.
 - [날짜별 검증 기준](tests/fixtures/briefing_replay)은 유지할 기사, 제외할 기사, 잘못 저장하면 안 되는 사실을 함께 검사합니다. `card_message_patterns`와 `card_message_forbidden_patterns`는 해당 카드의 실제 텔레그램 본문에서 금액·단계·이전 브리핑 링크를 검사합니다.
-- 영업양도·콜옵션 행사 공시는 공시 표의 거래 조건으로 제목을 만듭니다. 과거 수집 자료에서 누락된 표 행은 접수번호, 법인코드, 원문 주소와 보관된 거래 조건이 일치할 때만 보완합니다. [검토한 공시 표](config/verified-filing-rows.json)
+- 영업양도·콜옵션 행사 공시는 공시 표의 거래 조건으로 제목을 만듭니다. 라이브 수집은 사용한 원문 표 행과 문서 지문을 수집 자료에 보관합니다. 오프라인 재생 시에는 접수번호, 법인코드, 원문 주소와 보관된 조건이 일치하는 [과거 공시 표](scripts/replay_evidence/verified-filing-rows.json)를 복원할 수 있습니다.
+
+기존에 공개된 거래의 종결 보도는 [과거 발표와 공시](config/verified-public-completions.json)의 당사자, 대상, 소재지나 지분율을 기사와 대조합니다. 같은 거래라도 새 계약 변경이나 추가 인수는 별도로 판단합니다. [검토한 SEC 계약 공시](config/verified-acquisition-reports.json)는 두 당사자와 공시 시각이 맞는 인수계약 보도에 연결합니다. 공시 후 일주일이 지나면 본문에서 원래의 계약 체결일도 확인합니다.
 
 ## 목표 출력
 

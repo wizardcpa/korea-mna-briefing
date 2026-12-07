@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from datetime import datetime, timedelta
@@ -6,6 +7,8 @@ from unittest.mock import patch
 
 from newsclipper.dart_details import extract_dart_transaction_detail
 from newsclipper.filing_summaries import filing_summary_title
+from newsclipper.sources.dart import DartClient
+from scripts.replay_saved_collection import ARCHIVED_FILING_ROWS, restore_archived_filing_terms
 from newsclipper.event_history import material_event_facts, record_sent_events
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.pipeline import run_pipeline
@@ -64,9 +67,32 @@ class DisclosurePresentationTests(unittest.TestCase):
                             "receipt_no": "20261204000021", "corp_code": "00805636",
                             "transaction_material_fields": {"transaction_amount": "1,000,000,000",
                                                             "ownership_relationship": "유한회사 더씨에이팩토리(기타)"}})
-        self.assertIn("종목추천 서비스 사업", filing_summary_title(item))
-        item.metadata["transaction_material_fields"]["ownership_relationship"] = "다른 회사"
+        forms = json.loads(ARCHIVED_FILING_ROWS.read_text())
         self.assertFalse(filing_summary_title(item))
+        self.assertEqual(restore_archived_filing_terms([item], forms, {}, {}), ["20261204000021"])
+        self.assertIn("종목추천 서비스 사업", filing_summary_title(item))
+        item.metadata.pop("dart_filing_summary_terms")
+        item.metadata["transaction_material_fields"]["ownership_relationship"] = "다른 회사"
+        self.assertFalse(restore_archived_filing_terms([item], forms, {}, {}))
+        self.assertFalse(filing_summary_title(item))
+
+    def test_live_dart_client_retains_exact_disclosure_rows_without_archive_registry(self):
+        doc = ("<table><tr><td>1. 양도영업</td><td>운송 사업</td></tr>"
+               "<tr><td>3. 양도가액 (원)</td><td>500,000,000</td></tr>"
+               "<tr><td>6. 양수법인(회사와의 관계)</td><td>주식회사 가온(기타)</td></tr></table>")
+        row = dict(corp_name="한빛", corp_code="12345678", report_nm="영업양도결정",
+                   rcept_no="20261207009999", rcept_dt="20261207")
+        client = DartClient("test")
+        day = datetime(2026, 12, 7).date()
+        with patch.object(client, "_fetch_rows", return_value=[row]), patch(
+                "newsclipper.dart_details._fetch_official_document", return_value=doc):
+            item, = client.fetch(day, day, ["영업양도"])
+        self.assertIn("운송 사업 양도 결정…양수인 가온 · 5억 원", filing_summary_title(item))
+        evidence = item.metadata["dart_filing_summary_evidence"]
+        self.assertEqual((evidence["kind"], evidence["receipt_no"], evidence["source_url"]),
+                         ("collected_document_rows", row["rcept_no"], item.url))
+        self.assertIn(["3. 양도가액 (원)", "500,000,000"], evidence["rows"])
+        self.assertEqual(len(evidence["document_text_sha256"]), 64)
 
     def test_profit_abbreviations_are_not_offer_prices(self):
         for label in ("영업익", "순익", "영업손실"):

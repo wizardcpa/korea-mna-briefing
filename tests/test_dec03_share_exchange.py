@@ -1,3 +1,4 @@
+import json
 import unittest
 from datetime import datetime, timezone
 
@@ -9,6 +10,7 @@ from newsclipper.models import NewsItem
 from newsclipper.preflight import run_daily_preflight
 from newsclipper.quality_gate import _validated_parties
 from newsclipper.renderers import delivery_cluster_title
+from scripts.replay_saved_collection import ARCHIVED_EXCHANGES, restore_archived_exchange
 from newsclipper.share_exchange import bind_share_exchange_updates
 
 
@@ -77,6 +79,10 @@ class ShareExchangeTest(unittest.TestCase):
             article("원(옛 넥써쓰), 원스토어 완전자회사 편입 연기…주식교환 18일로 변경"),
             article("[종목 브리핑] 원, 넥써쓰-원스토어 주식교환일 12월 18일로 변경", 2),
         ]
+        bind_share_exchange_updates(items)
+        self.assertFalse(report.metadata.get("_exchange_update"))
+        source = json.loads(ARCHIVED_EXCHANGES.read_text())[report.metadata["receipt_no"]]
+        self.assertTrue(restore_archived_exchange(report, source))
         bind_share_exchange_updates(items)
         bind_share_exchange_updates(items)
         self.assertEqual(len(report.metadata["dart_correction_changes"]), 2)
