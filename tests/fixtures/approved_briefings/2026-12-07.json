@@ -1,0 +1,351 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-07",
+  "input_sha256": "5e445fb299af8d406bc320cfd6689d5a0c693d52d231e40652ccd607e2f75d2f",
+  "history_sha256": "4efb227f2de0da2fa98a29dd3b62438e4f5d0cc2da80841be560c3412d9f274e",
+  "review": {
+    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
+    "reference_telegram_sha256": "7683a409436ba9b09eb246a28d9a9f88d44525ea2aa6ce48c73079d23b6d88e6",
+    "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/47714560641",
+    "history_commit": "f40075fbf9629d1e9338e9f6ea9205426ed94ae4",
+    "dispatched_cards": 30,
+    "control_cards": 18,
+    "reason": "당일 발송 30건과 고정 코드 재생 18건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+  },
+  "cards": [
+    {
+      "event_id": "event:ownership-transfer:11번가",
+      "source": "https://www.bloter.net/news/articleView.html?idxno=680474",
+      "also": [
+        "http://www.hansbiz.co.kr/news/articleView.html?idxno=890467",
+        "http://www.joseilbo.com/news/news_read.php?uid=581146&class=17&grp=",
+        "https://www.financialpost.co.kr/news/articleView.html?idxno=305029",
+        "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202612041523151880109387",
+        "https://www.vegannews.co.kr/news/article.html?no=416176"
+      ],
+      "section": "국내 M&A",
+      "headline": "적자 늪 11번가 재매각설 '솔솔'…SK스퀘어 \"확정된 바 없다\"",
+      "additional_link": "https://www.financialpost.co.kr/news/articleView.html?idxno=305029",
+      "notes": [
+        "- 관련 회사: SK플래닛"
+      ],
+      "references": [
+        [
+          "- 12/4 브리핑:",
+          "SK, 11번가 완전자회사 편입 1년 만에 재매각 추진 ↗",
+          "https://www.hankyung.com/article/202612037364r"
+        ]
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "stage:ongoing",
+        "status:process-restart",
+        "status:unconfirmed"
+      ]
+    },
+    {
+      "event_id": "event:article:3e4ea889446eb44711e893e7",
+      "source": "https://www.thepublic.kr/news/articleView.html?idxno=329934",
+      "section": "국내 M&A",
+      "headline": "홈플러스 M&A, 이달 현장 실사…더와이즈그룹 인수 희망가 상향 추진",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:잭니클라우스gc",
+      "source": "https://www.mk.co.kr/article/12227325",
+      "also": [
+        "https://www.mk.co.kr/article/12227059"
+      ],
+      "section": "국내 M&A",
+      "headline": "포스코그룹, 잭니클라우스GC 매각 불발",
+      "additional_link": "https://www.mk.co.kr/article/12227059",
+      "stage": "딜 무산/후속",
+      "deal_status": "failed",
+      "terms": [
+        "status:failed"
+      ]
+    },
+    {
+      "event_id": "event:alias:테일러메이드매각|acquisition",
+      "source": "https://www.mk.co.kr/article/12226085",
+      "also": [
+        "https://dealsite.co.kr/articles/174134",
+        "https://view.asiae.co.kr/article/2026120419104567521",
+        "https://www.ebn.co.kr/news/articleView.html?idxno=1733978",
+        "https://www.etoday.co.kr/news/view/2656992",
+        "https://www.investchosun.com/site/data/html_dir/2026/12/04/2026120480104.html",
+        "https://www.newstopkorea.com/ko-kr/articles/49520",
+        "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202612061019029440101849"
+      ],
+      "section": "한국 연계 M&A",
+      "headline": "센트로이드PE, 테일러메이드 매각 계약 체결… 3.8조원",
+      "additional_link": "https://www.etoday.co.kr/news/view/2656992",
+      "notes": [
+        "- 대상 지역: 미국"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "signed",
+      "terms": [
+        "price:28.5억달러",
+        "price:3.8조원",
+        "stage:confirmed",
+        "status:contract",
+        "status:preferred-bidder"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:지투지바이오",
+      "source": "https://www.medipana.com/news/articleView.html?idxno=423381",
+      "also": [
+        "https://biz.chosun.com/science-chosun/bio/2026/12/06/EBIONTKU75G5XG5VZH2Y7MPY4E/?utm_source=naver&utm_medium=original&utm_campaign=biz"
+      ],
+      "section": "국내 M&A",
+      "headline": "메타바이오메드, 지투지바이오 공개매수 \"단호히 반대\"…주주서한 배포",
+      "additional_link": "https://biz.chosun.com/science-chosun/bio/2026/12/06/EBIONTKU75G5XG5VZH2Y7MPY4E/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "references": [
+        [
+          "- 12/3 브리핑:",
+          "지투지바이오, 메타바이오메드 M&A 선언...최대 40% 공개매수 ↗",
+          "https://www.smarttoday.co.kr/ko-kr/articles/114271"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed",
+        "status:shareholder-reaction",
+        "status:tender-offer"
+      ]
+    },
+    {
+      "event_id": "event:deal:besk|sk온|acquisition",
+      "source": "https://www.financialpost.co.kr/news/articleView.html?idxno=305161",
+      "also": [
+        "https://biz.heraldcorp.com/article/10959782?ref=naver",
+        "https://biz.newdaily.co.kr/site/data/html/2026/12/04/2026120450310.html",
+        "https://www.bloter.net/news/articleView.html?idxno=680471",
+        "https://www.edaily.co.kr/News/Read?newsId=04293526645675240&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+        "https://www.etoday.co.kr/news/view/2657179",
+        "https://www.jasm.co.kr/news/view/327486/?sc=Naver"
+      ],
+      "section": "한국 연계 M&A",
+      "headline": "[M&A] SK온, 베이징차 합작사 지분 매각…중국 거점 옌청 단일화",
+      "additional_link": "https://www.bloter.net/news/articleView.html?idxno=680471",
+      "notes": [
+        "- 8월 계약 체결",
+        "- 대상 지역: 중국"
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "price:690억원",
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:deal:모덱서스|삼성전자|acquisition",
+      "source": "https://www.busan.com/view/busan/view.php?code=2026120612362674277",
+      "also": [
+        "http://www.4th.kr/news/articleView.html?idxno=2123488",
+        "http://www.metroseoul.co.kr/article/20261206500230",
+        "https://biz.chosun.com/industry/company/2026/12/05/OLFXM7TNYFE4REEDXN3GLHSZLE/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+        "https://news.tvchosun.com/site/data/html_dir/2026/12/05/2026120590069.html",
+        "https://www.etoday.co.kr/news/view/2657430",
+        "https://www.hidomin.com/news/articleView.html?idxno=732368",
+        "https://www.jemin.com/news/articleView.html?idxno=850080",
+        "https://www.jnilbo.com/news/articleView.html?idxno=90000090195",
+        "https://www.mediapen.com/news/view/1142647",
+        "https://www.sentv.co.kr/article/view/sentv202612050022",
+        "https://www.thepublic.kr/news/articleView.html?idxno=330094",
+        "https://www.viva100.com/article/20261205500124",
+        "https://www.wikitree.co.kr/articles/1180674"
+      ],
+      "section": "한국 연계 M&A",
+      "headline": "삼성전자, 美 데이터센터 냉각업체 모덱서스와 인수 협상 · 금액 비공개",
+      "additional_link": "https://www.wikitree.co.kr/articles/1180674",
+      "notes": [
+        "- 대상 지역: 미국"
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:alias:kdb생명|acquisition",
+      "source": "https://www.m-i.kr/news/articleView.html?idxno=2027301",
+      "also": [
+        "http://www.consumernews.co.kr/news/articleView.html?idxno=769782",
+        "http://www.hansbiz.co.kr/news/articleView.html?idxno=890579",
+        "http://www.popcornnews.net/news/articleView.html?idxno=142853",
+        "https://biz.newdaily.co.kr/site/data/html/2026/12/04/2026120450192.html",
+        "https://biz.sbs.co.kr/article_hub/20000350946?division=NAVER",
+        "https://www.ajunews.com/view/20261204133703465",
+        "https://www.asiatoday.co.kr/kn/view.php?key=20261204010001885",
+        "https://www.businesspost.co.kr/BP?command=article_view&num=453764",
+        "https://www.dnews.co.kr/uhtml/view.jsp?idxno=202612052316241460100",
+        "https://www.etoday.co.kr/news/view/2657083",
+        "https://www.financialpost.co.kr/news/articleView.html?idxno=305062",
+        "https://www.investchosun.com/site/data/html_dir/2026/12/04/2026120480124.html",
+        "https://www.jemin.com/news/articleView.html?idxno=849916",
+        "https://www.mdtoday.co.kr/news/articleView.html?idxno=629615",
+        "https://www.mk.co.kr/article/12226435",
+        "https://www.news1.kr/finance/insurance-card/6376855",
+        "https://www.newsinside.kr/news/articleView.html?idxno=5063831",
+        "https://www.newsis.com/view/NISX20261204_0003896697",
+        "https://www.newsis.com/view/NISX20261204_0003896723",
+        "https://www.newspim.com/news/view/20261204001054",
+        "https://www.newsworks.co.kr/news/articleView.html?idxno=905673"
+      ],
+      "section": "국내 M&A",
+      "headline": "기업은행, 비은행 강화 위해 KDB생명 인수 검토…\"확정된 바 없어\"",
+      "additional_link": "http://www.hansbiz.co.kr/news/articleView.html?idxno=890579",
+      "notes": [
+        "- 관련 회사: 산업은행"
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "stage:ongoing",
+        "status:process-restart",
+        "status:unconfirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:빌트브랜즈|허쉬|acquisition",
+      "source": "https://zdnet.co.kr/view/?no=20261204091122",
+      "section": "해외 주요 M&A",
+      "headline": "허쉬, 빌트 브랜즈 3.7조원에 인수",
+      "notes": [
+        "- 대상 지역: 미국"
+      ],
+      "references": [
+        [
+          "",
+          "SEC 인수계약 공시",
+          "https://www.sec.gov/Archives/edgar/data/47111/000162828026076897/hsy-20261130.htm"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "price:3.7조원",
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:대정화금|에스케이케미칼대정|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261204900207",
+      "section": "주요 공시",
+      "headline": "대정화금, 에스케이케미칼대정 풋옵션 행사기간 변경",
+      "notes": [
+        "- 정정: 풋옵션 행사기간 거래종결일로부터 4년 경과 후→2029.10.01~2029.12.31 · 합작계약 2029.12.31까지 연장"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "condition:joint-venture-end:2029.12.31",
+        "condition:put-option-period:2029.10.01~2029.12.31",
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:exchange:20261204000253",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261204000253",
+      "section": "주요 공시",
+      "headline": "컬리, 넥스트키친 주식교환일 12월 7일→11일로 변경",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "condition:exchange-date:2026-12-11"
+      ]
+    },
+    {
+      "event_id": "event:article:e11967ebf53de89b2e51eb90",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261204000021",
+      "section": "주요 공시",
+      "headline": "이머니, 종목추천 서비스 사업 양도 결정…양수인 더씨에이팩토리 · 10억 원",
+      "notes": [
+        "- 대상 지역: 한국"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:엘에스일렉트릭|엘에스파워솔루션구koc전기|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261204800711",
+      "section": "주요 공시",
+      "headline": "엘에스일렉트릭, 콜옵션 행사로 엘에스파워솔루션 주식 약 591.8억 원 추가 취득 결정…취득 후 지분율 62.77%",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "condition:call-option-exercised",
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:article:ad0e7f83cf18ec510b4b6ba6",
+      "source": "http://www.whitepaper.co.kr/news/articleView.html?idxno=269463",
+      "section": "지분투자",
+      "headline": "신세계그룹, '아마존 창업자' 베이조스 AI 기업에 지분 투자",
+      "stage": "전략적 투자",
+      "deal_status": "announced",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:article:21f81ede3a6c23b1d0e65dda",
+      "source": "https://www.mk.co.kr/article/12226943",
+      "section": "시장 동향·업계 해설",
+      "headline": "맘스터치·케이조선·BKR…올해 ‘빅 딜’ 해 넘길까",
+      "stage": "시장 해설",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:funding:클라디드:amount:krw:2억",
+      "source": "https://www.cstimes.com/news/articleView.html?idxno=730831",
+      "section": "스타트업·IPO",
+      "headline": "인하대 실험실 창업기업 '클라디드', 2억원 투자 유치…암 진단 소프트웨어 고도화 박차",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "amount:krw:2억"
+      ]
+    },
+    {
+      "event_id": "event:governance-analysis:동원그룹:2026-12-05",
+      "source": "https://www.theguru.co.kr/news/article.html?no=110524",
+      "section": "지배구조·상속·승계",
+      "headline": "동원그룹, 창사 첫 '매출 10조 클럽' 눈앞…지배구조 개편·B2B 확장 통했다",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:governance-analysis:ytn:2026-12-06",
+      "source": "https://www.ajunews.com/view/20261206153237624",
+      "section": "지배구조·상속·승계",
+      "headline": "내란 특수본, 'YTN 지분 매각 강요' 의혹 추경호 피의자 조사",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    }
+  ]
+}

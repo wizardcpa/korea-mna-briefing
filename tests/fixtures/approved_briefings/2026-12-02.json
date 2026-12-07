@@ -1,0 +1,613 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-02",
+  "input_sha256": "aecf8ab78c0b3948130323f5679b8257d385f615897eb078119544c5a5e80bf0",
+  "history_sha256": "4b849a06902e933ba79e6be8edb762047a34de80569e627e2ba9d3fdd374d27d",
+  "review": {
+    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
+    "reference_telegram_sha256": "d6f71d4327d84fbbd7532f5713447469433b61b635ffa100c91ee47958d896da",
+    "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/46767159144",
+    "history_commit": "5d14eae6397384844516b5ecb9079873d6b487c3",
+    "dispatched_cards": 42,
+    "control_cards": 31,
+    "reason": "당일 발송 42건과 고정 코드 재생 31건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+  },
+  "cards": [
+    {
+      "event_id": "event:ownership-transfer:다올투자증권",
+      "source": "http://www.finomy.com/news/articleView.html?idxno=268534",
+      "also": [
+        "http://www.4th.kr/news/articleView.html?idxno=2123149",
+        "http://www.beyondpost.co.kr/view.php?ud=202612011652375258be44c0aacd_30",
+        "http://www.biztribune.co.kr/news/articleView.html?idxno=363562",
+        "http://www.consumernews.co.kr/news/articleView.html?idxno=769520",
+        "http://www.enewstoday.co.kr/news/articleView.html?idxno=2499474",
+        "http://www.ftoday.co.kr/news/articleView.html?idxno=371026",
+        "http://www.hansbiz.co.kr/news/articleView.html?idxno=889203",
+        "http://www.iminju.net/news/articleView.html?idxno=173430",
+        "http://www.inews24.com/view/2032601",
+        "http://www.issuenbiz.com/news/articleView.html?idxno=82225",
+        "http://www.kjdaily.com/article.php?aid=1796139741694027276",
+        "http://www.metroseoul.co.kr/article/20261201500526",
+        "http://www.newsfc.co.kr/news/articleView.html?idxno=82888",
+        "http://www.opinionnews.co.kr/news/articleView.html?idxno=147763",
+        "http://www.paxetv.com/news/articleView.html?idxno=288386",
+        "http://www.press9.kr/news/articleView.html?idxno=87392",
+        "http://www.srtimes.kr/news/articleView.html?idxno=219175",
+        "http://www.thevaluenews.co.kr/news/view.php?idx=203900",
+        "http://www.ttlnews.com/news/articleView.html?idxno=3168308",
+        "http://www.yonhapnewstv.co.kr/news/MYH20261202061348XJu",
+        "https://biz.heraldcorp.com/article/10955701?ref=naver",
+        "https://biz.sbs.co.kr/article_hub/20000350085?division=NAVER",
+        "https://biz.sbs.co.kr/article_hub/20000350168?division=NAVER",
+        "https://daily.hankooki.com/news/articleView.html?idxno=1431003",
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201800509",
+        "https://dealsite.co.kr/articles/173892",
+        "https://economist.co.kr/article/view/ecn202612010064",
+        "https://hbnpress.com/news/view/1065600131108454",
+        "https://magazine.hankyung.com/business/article/202612012823b",
+        "https://news.bizwatch.co.kr/article/market/2026/12/01/0044",
+        "https://news.dealsitetv.com/articles/179478",
+        "https://news.mtn.co.kr/article/2026120116135978785",
+        "https://thetracker.co.kr/View.aspx?No=4338373",
+        "https://view.asiae.co.kr/article/2026120116094305149",
+        "https://weekly.hankooki.com/news/articleView.html?idxno=7196693",
+        "https://www.1conomynews.co.kr/news/articleView.html?idxno=51747",
+        "https://www.bigtanews.co.kr/article/view/big202612010027",
+        "https://www.bloter.net/news/articleView.html?idxno=680164",
+        "https://www.businesspost.co.kr/BP?command=article_view&num=453427",
+        "https://www.chosun.com/economy/economy_general/2026/12/01/CEDXWQPINJDGBNV7D5WRUPXFRM/?utm_source=naver&utm_medium=referral&utm_campaign=naver-news",
+        "https://www.chosun.com/economy/economy_general/2026/12/02/HPKCDF4IHFHFBLXB7AYKBH5GAQ/?utm_source=naver&utm_medium=referral&utm_campaign=naver-news",
+        "https://www.cnbizm.com/news/articleView.html?idxno=323395",
+        "https://www.cstimes.com/news/articleView.html?idxno=730189",
+        "https://www.dailian.co.kr/news/view/1722055/?sc=Naver",
+        "https://www.ddaily.co.kr/page/view/2026120113521243772",
+        "https://www.digitaltoday.co.kr/news/articleView.html?idxno=719684",
+        "https://www.e-science.co.kr/news/articleView.html?idxno=141217",
+        "https://www.ebn.co.kr/news/articleView.html?idxno=1733609",
+        "https://www.ebn.co.kr/news/articleView.html?idxno=1733625",
+        "https://www.econovill.com/news/articleView.html?idxno=759139",
+        "https://www.edaily.co.kr/News/Read?newsId=03414486645674256&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+        "https://www.edaily.co.kr/News/Read?newsId=03913046645674256&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+        "https://www.etnews.com/20261201000409",
+        "https://www.etoday.co.kr/news/view/2655265",
+        "https://www.etoday.co.kr/news/view/2655433",
+        "https://www.financialpost.co.kr/news/articleView.html?idxno=304377",
+        "https://www.fnnews.com/news/202612011752009626",
+        "https://www.fntimes.com/html/view.php?ud=202612011824115982179ad43907_18",
+        "https://www.g-enews.com/view.php?ud=202612011605146830923c501012_1",
+        "https://www.hankookilbo.com/news/article/A2026120117340005959?did=NA",
+        "https://www.hankyung.com/article/202612011507r",
+        "https://www.hankyung.com/article/2026120123447",
+        "https://www.hankyung.com/article/2026120124306",
+        "https://www.industrynews.co.kr/news/articleView.html?idxno=90593",
+        "https://www.insightkorea.co.kr/news/articleView.html?idxno=260223",
+        "https://www.investchosun.com/site/data/html_dir/2026/12/01/2026120180183.html",
+        "https://www.jasm.co.kr/news/view/327079/?sc=Naver",
+        "https://www.joongang.co.kr/article/25483615",
+        "https://www.joongangenews.com/news/articleView.html?idxno=567904",
+        "https://www.joongangenews.com/news/articleView.html?idxno=567941",
+        "https://www.kfenews.co.kr/news/articleView.html?idxno=669171",
+        "https://www.koreareport.co.kr/news/articleView.html?idxno=55407",
+        "https://www.livebiz.today/news/articleView.html?idxno=207131",
+        "https://www.m-i.kr/news/articleView.html?idxno=2025760",
+        "https://www.mk.co.kr/article/12222909",
+        "https://www.mt.co.kr/stock/2026/12/02/2026120116204032088",
+        "https://www.mydaily.co.kr/page/view/2026120117160540734",
+        "https://www.news1.kr/finance/general-stock/6372273",
+        "https://www.news2day.co.kr/article/20261201500239",
+        "https://www.newsian.co.kr/news/articleView.html?idxno=102413",
+        "https://www.newsis.com/view/NISX20261201_0003891060",
+        "https://www.newspim.com/news/view/20261201001094",
+        "https://www.newspost.kr/news/articleView.html?idxno=227990",
+        "https://www.newsquest.co.kr/news/articleView.html?idxno=306279",
+        "https://www.newstopkorea.com/ko-kr/articles/49440",
+        "https://www.newsworks.co.kr/news/articleView.html?idxno=905177",
+        "https://www.ntoday.co.kr/news/articleView.html?idxno=131284",
+        "https://www.peoplewatch.co.kr/article/view/ppw202612010013",
+        "https://www.pinpointnews.co.kr/news/articleView.html?idxno=510111",
+        "https://www.pointdaily.co.kr/news/articleView.html?idxno=328275",
+        "https://www.pointe.co.kr/news/articleView.html?idxno=88722",
+        "https://www.ppss.kr/news/articleView.html?idxno=324221",
+        "https://www.sedaily.com/article/20121379?ref=naver",
+        "https://www.sentv.co.kr/article/view/sentv202612010257",
+        "https://www.seoul.co.kr/news/economy/securities/2026/12/01/20261201500293?wlog_tag3=naver",
+        "https://www.seoulfn.com/news/articleView.html?idxno=644535",
+        "https://www.shinailbo.co.kr/news/articleView.html?idxno=5090121",
+        "https://www.sidae.com/article/2026120116053272187",
+        "https://www.sisaweek.com/news/articleView.html?idxno=239283",
+        "https://www.smartbizn.com/news/articleView.html?idxno=161202",
+        "https://www.smarttoday.co.kr/ko-kr/articles/114226",
+        "https://www.startuptoday.co.kr/news/articleView.html?idxno=820649",
+        "https://www.topdaily.kr/articles/113224",
+        "https://www.yna.co.kr/view/AKR20261201152151008?input=1195m",
+        "https://www.youthdaily.co.kr/news/article.html?no=230614"
+      ],
+      "section": "국내 M&A",
+      "headline": "유진증권, 다올증권 인수 계약···3002억원 규모",
+      "additional_link": "http://www.ttlnews.com/news/articleView.html?idxno=3168308",
+      "references": [
+        [
+          "- 중요 후속:",
+          "유진투자증권, 다올투자증권 3002억에 인수…'자기자본 2조' 증권사 탄생 예고",
+          "https://www.ppss.kr/news/articleView.html?idxno=324221"
+        ],
+        [
+          "- 관련 공시 1건 |",
+          "공시: 타법인 주식 취득",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201800509"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "signed",
+      "terms": [
+        "condition:control-transfer",
+        "price:2278억원",
+        "price:2조원",
+        "price:3000억원",
+        "price:3002억원",
+        "stage:confirmed",
+        "stake-ratio:29",
+        "stake-ratio:50",
+        "stake-ratio:52.26",
+        "status:completed",
+        "status:contract",
+        "status:preferred-bidder",
+        "status:shareholder-reaction"
+      ]
+    },
+    {
+      "event_id": "event:deal:베인캐피탈|타나베파마|acquisition",
+      "source": "https://www.mk.co.kr/article/12223139",
+      "section": "M&A · 지역 확인 중",
+      "headline": "베인캐피탈, 타나베파마 亞 사업 매각…주관사에 BofA",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:deal:안국약품|영진약품|acquisition",
+      "source": "https://biz.newdaily.co.kr/site/data/html/2026/12/01/2026120150346.html",
+      "also": [
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000200",
+        "https://www.bosa.co.kr/news/articleView.html?idxno=3017837"
+      ],
+      "section": "국내 M&A",
+      "headline": "안국약품, 영진약품 원료의약품 사업 180억에 인수 … \"글로벌 진출 속도\"",
+      "additional_link": "https://www.bosa.co.kr/news/articleView.html?idxno=3017837",
+      "references": [
+        [
+          "- 관련 공시 1건 |",
+          "공시: 영업 양도",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000200"
+        ]
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "price:180억원",
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:deal:에어서울|진에어|merger",
+      "source": "https://www.vegannews.co.kr/news/article.html?no=414761",
+      "section": "국내 M&A",
+      "headline": "[종목 브리핑] 한진칼 이사회, 진에어의 에어서울·에어부산 합병 추진 승인",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing",
+        "status:merger-approval:board|한진칼|에어부산|에어서울|진에어"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:홈플러스",
+      "source": "https://www.financialpost.co.kr/news/articleView.html?idxno=304151",
+      "also": [
+        "http://www.newsfc.co.kr/news/articleView.html?idxno=82887",
+        "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8726963&ref=A",
+        "https://www.mdtoday.co.kr/news/articleView.html?idxno=628635",
+        "https://www.sportsseoul.com/news/read/1653357?ref=naver",
+        "https://www.startuptoday.co.kr/news/articleView.html?idxno=820647",
+        "https://www.ulsanpress.net/news/articleView.html?idxno=588089",
+        "https://www.viva100.com/article/20261201501126"
+      ],
+      "section": "국내 M&A",
+      "headline": "홈플러스 인수 제안 1조원대…폐점 점포도 매각 대상 편입 검토",
+      "additional_link": "https://www.ulsanpress.net/news/articleView.html?idxno=588089",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "price:1조원",
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:유영산업",
+      "source": "https://www.edaily.co.kr/News/Read?newsId=04470646645674256&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "section": "국내 M&A",
+      "headline": "자금 조달 난항에…VIG 유영산업 매각 무산되나",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:시몬느운용",
+      "source": "https://www.edaily.co.kr/News/Read?newsId=03683446645674256&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "also": [
+        "https://www.fnnews.com/news/202612010842581367"
+      ],
+      "section": "국내 M&A",
+      "headline": "새마을금고, 시몬느운용 인수 검토…MG캐피탈 실사 진행",
+      "additional_link": "https://www.fnnews.com/news/202612010842581367",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:deal:경남은행|부산은행|merger",
+      "source": "https://www.iusm.co.kr/news/articleView.html?idxno=1071260",
+      "section": "국내 M&A",
+      "headline": "BNK 부산·경남은행 합병 논의 재점화…울산 소외 우려",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:케이쓰리아이",
+      "source": "https://www.thebell.co.kr/free/content/ArticleView.asp?key=202611301241598280104522",
+      "section": "국내 M&A",
+      "headline": "[코스닥 상장사 매물 분석] 케이쓰리아이, 주가 부진에 매각 무산 · 약 210억 원 거론",
+      "stage": "딜 무산/후속",
+      "deal_status": "failed",
+      "terms": [
+        "status:failed"
+      ]
+    },
+    {
+      "event_id": "event:deal:나우ib|어니스트에프앤티|acquisition",
+      "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202612010910164680104482",
+      "also": [
+        "https://biz.chosun.com/stock/market_trend/2026/12/01/T5PVELJSRBEJVEAAR7YWX7FWHU/?utm_source=naver&utm_medium=original&utm_campaign=biz"
+      ],
+      "section": "국내 M&A",
+      "headline": "나우IB, 빙과류 제조사 어니스트에프앤티 인수 추진",
+      "additional_link": "https://biz.chosun.com/stock/market_trend/2026/12/01/T5PVELJSRBEJVEAAR7YWX7FWHU/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "condition:control-transfer",
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:deal:베인캐피탈|센트럴터미널코리아|acquisition",
+      "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202612010756008340104120",
+      "section": "국내 M&A",
+      "headline": "베인캐피탈, 센트럴터미널코리아 인수 완료",
+      "stage": "확정 딜/공시",
+      "deal_status": "completed",
+      "terms": [
+        "stage:confirmed",
+        "status:completed"
+      ]
+    },
+    {
+      "event_id": "event:leg:remaining-stake|오케스트라pe|kmct|마루노우치캐피탈",
+      "source": "https://www.yna.co.kr/view/AKR20261201148000008?input=1195m",
+      "also": [
+        "https://www.etoday.co.kr/news/view/2655382",
+        "https://www.kmib.co.kr/article/20261201501528"
+      ],
+      "section": "한국 연계 M&A",
+      "headline": "'매머드커피' 오케스트라PE, 일본 동관 제조업체 KMCT 인수",
+      "additional_link": "https://www.kmib.co.kr/article/20261201501528",
+      "notes": [
+        "- 계약 체결",
+        "- 대상 지역: 일본"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "signed",
+      "terms": [
+        "stage:confirmed",
+        "status:contract"
+      ]
+    },
+    {
+      "event_id": "event:deal:nh농우바이오|농협경제지주|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000262",
+      "also": [
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000425"
+      ],
+      "section": "주요 공시",
+      "headline": "NH농우바이오 - 합병등종료보고서(영업양수도)",
+      "notes": [
+        "- 거래 종결 | 관련 회사: 농협경제지주",
+        "- 대상 지역: 한국"
+      ],
+      "references": [
+        [
+          "- 관련 공시 1건 |",
+          "공시: 영업 양수",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000425"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "completed",
+      "terms": [
+        "stage:confirmed",
+        "status:completed"
+      ]
+    },
+    {
+      "event_id": "event:deal:lgenergysolutionmichigan|lg에너지솔루션|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201800373",
+      "section": "주요 공시",
+      "headline": "LG에너지솔루션 - [기재정정]타법인주식및출자증권취득결정",
+      "notes": [
+        "- 정정: 취득예정일자 2026.12.31→2028.12.31"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:primemas|백산|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201800677",
+      "section": "주요 공시",
+      "headline": "백산 - 타법인주식및출자증권취득결정",
+      "notes": [
+        "- 관련 회사: Primemas"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:동양|우리금융지주|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201800459",
+      "section": "주요 공시",
+      "headline": "동양 - 타법인주식및출자증권취득결정",
+      "notes": [
+        "- 관련 회사: 우리금융지주"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:우리금융지주|유진기업|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201900765",
+      "section": "주요 공시",
+      "headline": "유진기업 - 타법인주식및출자증권취득결정",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:우리금융지주|유진투자증권|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201800562",
+      "section": "주요 공시",
+      "headline": "유진증권 - 타법인주식및출자증권취득결정",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:구수중전기홀딩스|성호전자|merger",
+      "event_ids": [
+        "event:deal:4개홀딩스|성호전자|merger",
+        "event:deal:구수중전기홀딩스|성호전자|merger",
+        "event:deal:디이에스홀딩스|성호전자|merger",
+        "event:deal:성호전자|제이케이아이홀딩스|merger",
+        "event:deal:성호전자|혜성홀딩스|merger"
+      ],
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000346",
+      "also": [
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000336",
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000338",
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000340"
+      ],
+      "section": "주요 공시",
+      "headline": "성호전자, 계열 4사 합병 결정",
+      "notes": [
+        "- 합병 대상: 구수중전기홀딩스, 디이에스홀딩스, 제이케이아이홀딩스, 혜성홀딩스",
+        "- 합병기일: 2027-02-02"
+      ],
+      "references": [
+        [
+          "",
+          "원문 열기 ↗ · 구수중전기홀딩스 합병 결정",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000346"
+        ],
+        [
+          "- 관련 공시 3건 |",
+          "공시: 디이에스홀딩스 합병 결정",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000340"
+        ],
+        [
+          "- 관련 공시 3건 |",
+          "공시: 제이케이아이홀딩스 합병 결정",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000338"
+        ],
+        [
+          "- 관련 공시 3건 |",
+          "공시: 혜성홀딩스 합병 결정",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000336"
+        ],
+        [
+          "- 관련 보도 1건 |",
+          "성호전자, 4개 홀딩스 흡수해 지배구조 재편 추진",
+          "https://www.vegannews.co.kr/news/article.html?no=414741"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed",
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:deal:레시피그룹|에이앤비|merger",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201000282",
+      "section": "주요 공시",
+      "headline": "레시피그룹 - 회사합병결정",
+      "notes": [
+        "- 관련 회사: 에이앤비"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:funding:콴델라:amount:krw:1915억",
+      "source": "https://www.venturesquare.net/1133251/",
+      "section": "스타트업·IPO",
+      "headline": "콴델라, 1915억원 투자 유치…2033년 유틸리티급 양자컴퓨터 구현이 목표",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "amount:krw:1915억"
+      ]
+    },
+    {
+      "event_id": "event:funding:에이엠시지:round:pre-ipo",
+      "source": "https://www.mt.co.kr/stock/2026/12/01/2026120114151719598",
+      "section": "스타트업·IPO",
+      "headline": "에이엠시지, 200억원 규모 프리IPO 투자 유치 순항… 155억원 확보",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "funding-target:krw:155억",
+        "funding-target:krw:200억",
+        "round:pre-ipo",
+        "status:funding-process"
+      ]
+    },
+    {
+      "event_id": "event:funding:티에스큐씨",
+      "source": "https://www.thebell.co.kr/free/content/ArticleView.asp?key=202611300743209320104724",
+      "section": "스타트업·IPO",
+      "headline": "'오랄뷰티' 티에스큐씨, 와이앤아처서 투자 유치",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:funding:브이몬스터",
+      "source": "https://www.hankyung.com/article/202612012697r",
+      "section": "스타트업·IPO",
+      "headline": "브이몬스터, 크래프톤서 투자 유치…음성 AI 에이전트 고도화",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:article:b0c06f698f94431b5e52020a",
+      "source": "https://www.medicaltimes.com/Main/News/NewsView.html?ID=1172268&ref=naverpc",
+      "section": "지배구조·상속·승계",
+      "headline": "제약바이오 오너 일가 지분 증여 잇따라…세제 변화도 주목",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:article:c901a328eb27deb41e485cc3",
+      "source": "https://www.mk.co.kr/article/12223220",
+      "section": "지배구조·상속·승계",
+      "headline": "최윤범 회장 측 수천억 지분상속…상속세 마련에 경영권 싸움 변수되나",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:article:45fc2e678f069fb5f2ff75f3",
+      "source": "https://www.vegannews.co.kr/news/article.html?no=414855",
+      "section": "지배구조·상속·승계",
+      "headline": "드림인사이트 최대주주 측 지분 35.95%로 변경",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:governance-analysis:종근당:2026-12-01",
+      "source": "https://www.asiatime.co.kr/article/20261201500360",
+      "section": "지배구조·상속·승계",
+      "headline": "종근당 3세 승계 속도…지주사 지분 이전은 '제자리'",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:governance-analysis:sk그룹:2026-12-01",
+      "source": "https://www.ppss.kr/news/articleView.html?idxno=324109",
+      "section": "지배구조·상속·승계",
+      "headline": "[PPSS 심층보도] 상장 대신 완전자회사…SK그룹, 지배구조 재편에 담긴 전략은",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:policy:supervision:ownership-cap:거래소:2026-W49",
+      "source": "https://www.newspim.com/news/view/20261201000893",
+      "also": [
+        "https://thetracker.co.kr/View.aspx?No=4338306",
+        "https://www.thelec.kr/news/articleView.html?idxno=66125"
+      ],
+      "section": "법·제도",
+      "headline": "가상자산거래소 지분 20% 제한 추진…매각 부담 커지고 M&A 위축 우려",
+      "additional_link": "https://thetracker.co.kr/View.aspx?No=4338306",
+      "notes": [
+        "- 관련 회사: 한경협, 네이버"
+      ],
+      "stage": "지배구조/승계",
+      "deal_status": "regulatory_review",
+      "terms": []
+    },
+    {
+      "event_id": "event:article:4c9c3df4ec30c450cd2b3992",
+      "source": "https://www.intn.co.kr/news/articleView.html?idxno=3000647",
+      "section": "법·제도",
+      "headline": "합병 등 기업조직개편 공정성 제고 자본시장법 시행령 개정안 국무회의 의결",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": []
+    }
+  ]
+}

@@ -20,7 +20,8 @@ from scripts.replay_saved_collection import replay, write_json
 
 
 REFERENCE_DIR = ROOT / "tests" / "fixtures" / "approved_briefings"
-TERM_FAMILIES = ("status:", "stage:", "price:", "amount:", "funding-target:", "condition:")
+TERM_FAMILIES = ("status:", "stage:", "price:", "amount:", "funding-target:", "condition:",
+                 "stake-ratio:", "round:", "round-tranche:")
 
 
 def _visible(markup):
@@ -57,7 +58,10 @@ def _public_cards(message):
             if links:
                 for target, caption in links:
                     label = _visible(caption)
-                    if label in {"원문 열기 ↗", "추가 보도"}:
+                    if label == "추가 보도":
+                        card["additional_link"] = html.unescape(target)
+                        continue
+                    if label == "원문 열기 ↗":
                         continue
                     references.append([_visible(line.split("<a ", 1)[0]), label, html.unescape(target)])
             else:
@@ -95,7 +99,7 @@ def snapshot(day, report, briefing, message):
         event_ids = sorted({row["event_id"], *row.get("event_ids", []),
                             *(leg["event_id"] for leg in row.get("transaction_events", []))})
         cards.append({
-            "event_ids": event_ids,
+            "event_id": row["event_id"], **({"event_ids": event_ids} if len(event_ids) > 1 else {}),
             "source": primary, **({"also": other} if other else {}), **card,
             "stage": row["stage"], "deal_status": row["deal_status"],
             "terms": sorted({fact for leg in row.get("transaction_events", [row])
@@ -158,10 +162,12 @@ def compare(approved, current):
             if len(incoming[j]) == 1:
                 right = new[j]
                 fields = {key: {"before": left.get(key), "after": right.get(key)}
-                          for key in ("section", "headline", "stage", "deal_status", "terms", "notes", "references", "event_ids")
+                          for key in ("section", "headline", "stage", "deal_status", "terms", "notes", "references", "event_id", "event_ids")
                           if left.get(key) != right.get(key)}
                 if canonical_article_url_key(left["source"]) != canonical_article_url_key(right["source"]):
                     fields["primary_source"] = {"before": left["source"], "after": right["source"]}
+                if canonical_article_url_key(left.get("additional_link", "")) != canonical_article_url_key(right.get("additional_link", "")):
+                    fields["additional_link"] = {"before": left.get("additional_link"), "after": right.get("additional_link")}
                 previous_urls, current_urls = _source_keys(left), _source_keys(right)
                 if previous_urls != current_urls:
                     fields["source_membership"] = {
@@ -185,8 +191,8 @@ def _source_keys(card):
 def _same_card(left, right):
     # Apply the same URL normalization to specifically diagnosed exceptions.
     def canonical(card):
-        values = {k: v for k, v in card.items() if k not in {"source", "also"}}
-        return values, canonical_article_url_key(card["source"]), _source_keys(card)
+        values = {k: v for k, v in card.items() if k not in {"source", "also", "additional_link"}}
+        return values, canonical_article_url_key(card["source"]), canonical_article_url_key(card.get("additional_link", "")), _source_keys(card)
     return canonical(left) == canonical(right)
 
 
@@ -249,11 +255,14 @@ def review_differences(reference, proposed):
                 state = "changed_review_needed"
         else:
             raise ValueError(f"Unknown historical review decision: {issue['kind']}")
+        if issue.get("resolution_required") and state in {"still_present", "still_missing"}:
+            state = "recurred"
         known.append({**decision, "status": state})
     changes = compare({**reference, "cards": reviewed}, {**proposed, "cards": current})
     for item in known:
-        if item["status"] == "changed_review_needed":
-            changes.append({"kind": "known_issue_changed", "source": item["source"], "reason": item["reason"]})
+        if item["status"] in {"changed_review_needed", "recurred"}:
+            change_kind = "known_issue_recurred" if item["status"] == "recurred" else "known_issue_changed"
+            changes.append({"kind": change_kind, "source": item["source"], "reason": item["reason"]})
     return changes, known
 
 
@@ -328,7 +337,7 @@ def main():
         print(f"{day} {result['status']} ({len(result['changes'] or [])} differences)"
               f" {result.get('reason', '')}", flush=True)
         decisions = result.get("known_issues", [])
-        unresolved = sum(item["status"] in {"still_present", "still_missing", "changed_review_needed"}
+        unresolved = sum(item["status"] in {"still_present", "still_missing", "changed_review_needed", "recurred"}
                          for item in decisions)
         if decisions:
             print(f"{day} historical editorial findings: {unresolved} unresolved, "

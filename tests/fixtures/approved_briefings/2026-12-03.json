@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-03",
+  "input_sha256": "62094b1760489dae3bd9f200cef50ccb0980446d1fdc6ee8d8b128d44d1a0776",
+  "history_sha256": "a5c27d53d007fdc58e31673508efaa3577015d6be7e2018fe23efd2b5235631a",
+  "review": {
+    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
+    "reference_telegram_sha256": "4dba9caf8813b23d764ac7c93855d6917f56683868423d744f285925373b8927",
+    "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/46992093639",
+    "history_commit": "db2d61af7278907b607b186f77d40450cf4b052f",
+    "dispatched_cards": 22,
+    "control_cards": 11,
+    "reason": "당일 발송 22건과 고정 코드 재생 11건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+  },
+  "cards": [
+    {
+      "event_id": "event:ownership-transfer:메타바이오메드",
+      "source": "https://www.smarttoday.co.kr/ko-kr/articles/114271",
+      "also": [
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000001",
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000002",
+        "https://www.sedaily.com/article/20122050?ref=naver"
+      ],
+      "section": "국내 M&A",
+      "headline": "지투지바이오, 메타바이오메드 M&A 선언...최대 40% 공개매수",
+      "additional_link": "https://www.sedaily.com/article/20122050?ref=naver",
+      "references": [
+        [
+          "- 관련 공시 2건 |",
+          "공시: 공개매수 신고",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000001"
+        ],
+        [
+          "- 관련 공시 2건 |",
+          "공시: 공개매수 설명서",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000002"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed",
+        "status:tender-offer"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:제페토",
+      "source": "https://www.etoday.co.kr/news/view/2655270",
+      "section": "국내 M&A",
+      "headline": "시장침체ㆍ사업성 악화…네이버, '제페토' 매각 추진",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:현대힘스",
+      "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202612021324023240106438",
+      "section": "국내 M&A",
+      "headline": "KHI그룹, 조선 기자재사 '현대힘스' 인수 검토",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:오르비텍항공사업부",
+      "source": "https://www.topdaily.kr/articles/113255",
+      "section": "M&A · 지역 확인 중",
+      "headline": "[TOP's Pick] 오르비텍, 항공사업부 330억원에 매각",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "price:330억원",
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:deal:앤로보틱스|퀀텀레일|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202900595",
+      "section": "주요 공시",
+      "headline": "퀀텀레일 - 타법인주식및출자증권취득결정",
+      "notes": [
+        "- 관련 회사: 앤로보틱스"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:bgf에코머티리얼즈|비지에프에코솔루션|merger",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202000236",
+      "section": "주요 공시",
+      "headline": "BGF에코머티리얼즈 - 합병등종료보고서(합병)",
+      "notes": [
+        "- 거래 종결 | 관련 회사: 비지에프에코솔루션"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "completed",
+      "terms": [
+        "stage:confirmed",
+        "status:completed"
+      ]
+    },
+    {
+      "event_id": "event:exchange:20260929000305",
+      "source": "https://sateconomy.co.kr/news/view/1065566437369398",
+      "also": [
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202000305",
+        "https://www.vegannews.co.kr/news/article.html?no=415321"
+      ],
+      "section": "기업재편",
+      "headline": "원(옛 넥써쓰), 원스토어 주식교환일 12월 8일→18일로 변경",
+      "additional_link": "https://www.vegannews.co.kr/news/article.html?no=415321",
+      "notes": [
+        "- 신주 상장 예정일 2027년 1월 8일"
+      ],
+      "references": [
+        [
+          "- 관련 공시 1건 |",
+          "공시: 주식교환·이전",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202000305"
+        ]
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "condition:exchange-date:2026-12-18"
+      ]
+    },
+    {
+      "event_id": "event:funding:홈앤코:round:pre-a",
+      "source": "https://byline.network/?p=9004111222630182",
+      "also": [
+        "http://www.hansbiz.co.kr/news/articleView.html?idxno=889531",
+        "https://www.edaily.co.kr/News/Read?newsId=03017606645674584&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+        "https://www.etnews.com/20261202000430",
+        "https://www.mt.co.kr/future/2026/12/03/2026120208105111282"
+      ],
+      "section": "스타트업·IPO",
+      "headline": "홈코 운영사 홈앤코, 20억원 규모 프리 시리즈A 투자 유치",
+      "additional_link": "http://www.hansbiz.co.kr/news/articleView.html?idxno=889531",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "amount:krw:20억",
+        "round:pre-a"
+      ]
+    },
+    {
+      "event_id": "event:funding:다다닥헬스케어:round:pre-a",
+      "source": "https://www.hankyung.com/article/202611274903O",
+      "section": "스타트업·IPO",
+      "headline": "다다닥헬스케어, 37억원 규모 프리A 투자 유치…소아 의료기술 개발 확대",
+      "notes": [
+        "- 관련 회사: BNK벤처투자, 신용보증기금"
+      ],
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "amount:krw:37억",
+        "round:pre-a"
+      ]
+    },
+    {
+      "event_id": "event:funding:씨메스로보틱스:amount:krw:200억",
+      "source": "https://www.klnews.co.kr/news/articleView.html?idxno=323852",
+      "section": "스타트업·IPO",
+      "headline": "씨메스로보틱스, 200억원 투자 유치…제조·물류 무인화 시장 공략",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "amount:krw:200억"
+      ]
+    },
+    {
+      "event_id": "event:policy:supervision:bear-hug-rule",
+      "source": "https://www.newsway.co.kr/news/view?ud=2026120217263449977",
+      "section": "법·제도",
+      "headline": "한국형 베어허그만으론 역부족…\"의무공개매수 도입 서둘러야\"",
+      "stage": "지배구조/승계",
+      "deal_status": "regulatory_review",
+      "terms": []
+    }
+  ]
+}

@@ -1,0 +1,486 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-09",
+  "input_sha256": "7c0350134293554d5feec9426d88b5109a1054d3ad4b21905512223cc49fa2a1",
+  "history_sha256": "69b6233bbecf2cdddc72c49bf4ddfc5d02080019f668c8656610318f44942fd5",
+  "review": {
+    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
+    "reference_telegram_sha256": "2b8acad818a45c20de15d26d7fc6c8697162535c55b714b260787ee22fa8deea",
+    "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/42533857778",
+    "history_commit": "581c39cce645aef0aa509eb977286ebcbd7ffde8",
+    "dispatched_cards": 33,
+    "control_cards": 32,
+    "reason": "당일 발송 33건과 고정 코드 재생 32건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+  },
+  "known_issues": [
+    {
+      "kind": "false_positive",
+      "source": "http://www.biztribune.co.kr/news/articleView.html?idxno=362037",
+      "source_statement": "롯데렌탈은 지난 10월 30일 TPG로의 경영권 매각 절차를 마무리했다.",
+      "reason": "현 보도는 중고차 상품 판매 실적이다. 과거 TPG 경영권 거래는 배경에만 나온다.",
+      "observed_card": {
+        "event_id": "event:ownership-transfer:중고차",
+        "source": "http://www.biztribune.co.kr/news/articleView.html?idxno=362037",
+        "section": "M&A · 지역 확인 중",
+        "headline": "롯데렌탈, 중고차 매각 부진에도 이익 성장…렌탈 본업이 버팀목",
+        "stage": "진행 중 딜/매각설",
+        "deal_status": "process",
+        "terms": [
+          "stage:ongoing"
+        ]
+      }
+    },
+    {
+      "kind": "duplicate",
+      "source": "http://www.biztribune.co.kr/news/articleView.html?idxno=362035",
+      "source_statement": "DFO 퍼블릭 인베스트먼츠에 97만2493주를 5440억원에 매각했다.",
+      "reason": "최태원 SK 지분 9440억원 처분에 관한 중복 카드다. 두 보도에 DFO 매매와 한국투자증권 PRS가 함께 나온다.",
+      "expected": "동일 주주 거래 한 카드. 9440억원 전체를 한 매수인에게 넘겼다는 설명은 부정확.",
+      "same_deal_source": "http://www.srtimes.kr/news/articleView.html?idxno=216898",
+      "observed_card": {
+        "event_id": "event:ownership-transfer:최태원",
+        "source": "http://www.biztribune.co.kr/news/articleView.html?idxno=362035",
+        "section": "국내 M&A",
+        "headline": "최태원, 9440억 지분 매각 속 AI 투자 강조…“전 세계가 이 게임에 들어와 있다”",
+        "stage": "진행 중 딜/매각설",
+        "deal_status": "process",
+        "terms": [
+          "price:9440억원",
+          "stage:ongoing"
+        ]
+      }
+    }
+  ],
+  "cards": [
+    {
+      "event_id": "event:ownership-transfer:디앤티홀딩컴퍼니",
+      "source": "https://www.mdtoday.co.kr/news/articleView.html?idxno=623518",
+      "section": "M&A · 지역 확인 중",
+      "headline": "동아ST, 디앤티홀딩컴퍼니 지분 전량 매각…399억원 회수",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "price:399억원",
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:바이오헤븐서|오파칼림|acquisition",
+      "source": "https://www.newsquest.co.kr/news/articleView.html?idxno=304461",
+      "section": "M&A · 지역 확인 중",
+      "headline": "“SK바이오팜의 승부수…바이오헤븐서 ‘오파칼림’ 인수, 12월 1조 빅딜 마무리”",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "price:1조원",
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:로직스|오토스토어|acquisition",
+      "source": "https://www.irobotnews.com/news/articleView.html?idxno=49430",
+      "section": "M&A · 지역 확인 중",
+      "headline": "오토스토어, 네덜란드 물류 자동화 기업 '로직스' 인수",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:골프존카운티",
+      "source": "http://www.golfin.co.kr/news/articleView.html?idxno=8033",
+      "also": [
+        "https://www.thepublic.kr/news/articleView.html?idxno=325462"
+      ],
+      "section": "국내 M&A",
+      "headline": "더시에나, 골프존카운티 인수 · 1조 8,000억 원",
+      "additional_link": "https://www.thepublic.kr/news/articleView.html?idxno=325462",
+      "notes": [
+        "- 계약 체결"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "price:1.8조원",
+        "stage:ongoing",
+        "status:contract"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:해태htb",
+      "source": "https://biz.chosun.com/stock/stock_general/2026/11/06/DLWYQHOYLZDELI6EOVGHN6YTEI/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "also": [
+        "https://www.sedaily.com/article/20111191?ref=naver"
+      ],
+      "section": "국내 M&A",
+      "headline": "‘포도봉봉’ 해태htb 본입찰 2파전… 메가커피·고도파트너스 격돌",
+      "additional_link": "https://www.sedaily.com/article/20111191?ref=naver",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing",
+        "status:binding-bid"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:티맵모빌리티",
+      "source": "https://www.financialpost.co.kr/news/articleView.html?idxno=285242",
+      "section": "M&A · 지역 확인 중",
+      "headline": "골드만삭스, 티맵모빌리티 인수 추진…KB국민은행 '6.39% 향배' 촉각",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:홈플러스",
+      "source": "https://www.mdtoday.co.kr/news/articleView.html?idxno=623724",
+      "also": [
+        "http://mbn.mk.co.kr/pages/news/newsView.php?category=mbn00003&news_seq_no=5229634",
+        "http://www.yonhapnewstv.co.kr/news/AKR20261108103751N2s",
+        "https://www.asiatime.co.kr/article/20261108500031",
+        "https://www.hidomin.com/news/articleView.html?idxno=728317"
+      ],
+      "section": "국내 M&A",
+      "headline": "홈플러스, 급여·납품대금 줄줄이 밀려…매각 협상도 난항",
+      "additional_link": "http://mbn.mk.co.kr/pages/news/newsView.php?category=mbn00003&news_seq_no=5229634",
+      "notes": [
+        "- 거래 일정 연기"
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing",
+        "status:process-delayed"
+      ]
+    },
+    {
+      "event_id": "event:deal:론자|머크|acquisition",
+      "source": "https://news.bizwatch.co.kr/article/healthcare/2026/11/06/0010",
+      "section": "M&A · 지역 확인 중",
+      "headline": "론자, 머크 CDMO 사업 인수…생산거점 5곳",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:부코핀파이낸스",
+      "source": "https://www.the-today.com/news/articleView.html?idxno=93186",
+      "section": "M&A · 지역 확인 중",
+      "headline": "[투데이온] 털어낸 KB·품에 안은 JB…부코핀파이낸스 289억 매각 '윈윈 클로징'",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "price:289억원",
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:골프존",
+      "source": "https://www.ppss.kr/news/articleView.html?idxno=319415",
+      "section": "국내 M&A",
+      "headline": "골프존 매각, 계약 하루 전 협상 중단 논란…MBK, 일정 조율 여부엔 답변 없어 · 1조 8,000억 원",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:롯데렌탈",
+      "source": "https://www.sedaily.com/article/20111205?ref=naver",
+      "also": [
+        "http://www.hansbiz.co.kr/news/articleView.html?idxno=880483",
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106000002",
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106000003",
+        "https://economist.co.kr/article/view/ecn202611060042",
+        "https://www.fntimes.com/html/view.php?ud=202611061314169585a837df6494_18"
+      ],
+      "section": "국내 M&A",
+      "headline": "해외 PEF, 전량 공개매수 대세…국내 중소형사는 경영권만 인수",
+      "additional_link": "https://www.fntimes.com/html/view.php?ud=202611061314169585a837df6494_18",
+      "notes": [
+        "- 관련 회사: 롯데렌탈"
+      ],
+      "references": [
+        [
+          "- 관련 공시 2건 |",
+          "공시: 공개매수 신고",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106000002"
+        ],
+        [
+          "- 관련 공시 2건 |",
+          "공시: 공개매수 설명서",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106000003"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed",
+        "status:tender-offer"
+      ]
+    },
+    {
+      "event_id": "event:deal:로쿠|폭스|acquisition",
+      "source": "https://www.edaily.co.kr/News/Read?newsId=02161526645643752&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "section": "M&A · 지역 확인 중",
+      "headline": "폭스, 29조5000억에 로쿠 인수…\"방송사가 스트리밍 품었다\"",
+      "notes": [
+        "- 거래 종결"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "completed",
+      "terms": [
+        "price:29.5조원",
+        "stage:confirmed",
+        "status:completed"
+      ]
+    },
+    {
+      "event_id": "event:deal:다우|중앙일보|acquisition",
+      "source": "http://journal.kobeta.com/?post_type=post&p=64384",
+      "section": "국내 M&A",
+      "headline": "중앙일보, 다우·CJ컨소시엄 품에…5천200억 인수 계약 체결",
+      "references": [
+        [
+          "- 11/6 브리핑:",
+          "다우-CJ컨소시엄, 중앙일보 5천200억 인수 계약 ↗",
+          "https://imnews.imbc.com/replay/2026/nw930/article/6863343_36996.html"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "signed",
+      "terms": [
+        "price:5200억원",
+        "stage:confirmed",
+        "status:contract"
+      ]
+    },
+    {
+      "event_id": "event:deal:메디안스|피부|acquisition",
+      "source": "https://www.hankyung.com/article/2026110832611",
+      "section": "M&A · 지역 확인 중",
+      "headline": "피부과 화장품 노린 해외 자본…2000억원에 메디안스 인수",
+      "notes": [
+        "- 계약 체결"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "price:2000억원",
+        "stage:confirmed",
+        "status:contract"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:레터박스",
+      "source": "https://news.einfomax.co.kr/news/articleView.html?idxno=4443531",
+      "section": "M&A · 지역 확인 중",
+      "headline": "뉴욕타임스, 영화 커뮤니티 플랫폼 '레터박스' 인수 추진",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:윌비에스엔티",
+      "source": "https://www.kbanker.co.kr/news/articleView.html?idxno=226380",
+      "also": [
+        "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611061345291320103876"
+      ],
+      "section": "M&A · 지역 확인 중",
+      "headline": "우투증권, '소부장' 윌비에스엔티 인수금융 단독 주선 확정",
+      "additional_link": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611061345291320103876",
+      "notes": [
+        "- 관련 회사: 비에이PE, 우리투자증권"
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:화장품",
+      "source": "https://www.bloter.net/news/articleView.html?idxno=677956",
+      "section": "M&A · 지역 확인 중",
+      "headline": "진시스템, '매출 50억' 문턱…화장품·건기식 기업 인수 추진",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:article:46d378db04525a20371071f5",
+      "source": "https://www.irobotnews.com/news/articleView.html?idxno=49427",
+      "also": [
+        "https://www.aitimes.com/news/articleView.html?idxno=217137"
+      ],
+      "section": "M&A · 지역 확인 중",
+      "headline": "중국 정부, 소프트뱅크의 ABB 로봇 사업 인수 불허…54억 달러 거래 무산 위기",
+      "additional_link": "https://www.aitimes.com/news/articleView.html?idxno=217137",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "price:54억달러",
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:deal:finonewenergy|피노|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106900877",
+      "section": "주요 공시",
+      "headline": "피노 - 타법인주식및출자증권취득결정",
+      "notes": [
+        "- 관련 회사: FINO NEW ENERGY"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:루멘스바이오스|폴라리스우노|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106900969",
+      "section": "주요 공시",
+      "headline": "루멘스바이오스 - [기재정정]타법인주식및출자증권취득결정",
+      "notes": [
+        "- 관련 회사: 폴라리스우노"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:오로라동반성장프로젝트펀드제3호사모투자합자회사|효성화학|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106800831",
+      "section": "주요 공시",
+      "headline": "효성화학 - 타법인주식및출자증권취득결정",
+      "notes": [
+        "- 관련 회사: 오로라동반성장프로젝트펀드제3호사모투자합자회사"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:snt로보틱스|snt모티브|merger",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106000474",
+      "section": "주요 공시",
+      "headline": "SNT모티브 - 합병등종료보고서(합병)",
+      "notes": [
+        "- 거래 종결 | 관련 회사: SNT로보틱스"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "completed",
+      "terms": [
+        "stage:confirmed",
+        "status:completed"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:아이패밀리에스씨",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106000043",
+      "section": "주요 공시",
+      "headline": "아이패밀리에스씨 - 공개매수에관한의견표명서",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed",
+        "status:tender-offer"
+      ]
+    },
+    {
+      "event_id": "event:article:1e4c24984940d1a5b3d465c3",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106100004",
+      "section": "주요 공시",
+      "headline": "SK이노베이션 - 정정신고서제출요구( 2026.10.28. 제출 증권신고서(합병) )",
+      "stage": "확인 필요",
+      "deal_status": "review",
+      "terms": [
+        "status:filing-correction-requested"
+      ]
+    },
+    {
+      "event_id": "event:funding:페퍼게임즈:round:series-a",
+      "source": "https://www.tgdaily.co.kr/news/articleView.html?idxno=407849",
+      "section": "스타트업·IPO",
+      "headline": "페퍼게임즈, 시리즈A 투자 유치",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "round:series-a"
+      ]
+    },
+    {
+      "event_id": "event:deal:sk|재상고|strategic-stake",
+      "source": "http://www.srtimes.kr/news/articleView.html?idxno=216898",
+      "section": "지배구조·상속·승계",
+      "headline": "재상고 선택한 최태원 회장, 9440억원 규모 SK 지분 매각…노소영 재산분할금 마련 차원",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:governance-analysis:현대차그룹:2026-11-06",
+      "source": "https://ilyo.co.kr/?ac=article_view&entry_id=513480",
+      "section": "지배구조·상속·승계",
+      "headline": "솔리다임 불똥 튄 보스턴다이내믹스…정의선 회장 ‘지배구조 개편 재원’ 꼬이나",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:article:7771bcd2f553ac87ca5d942a",
+      "source": "https://www.asiatoday.co.kr/kn/view.php?key=20261106010002608",
+      "section": "지배구조·상속·승계",
+      "headline": "위기 때마다 ‘구원투수’ 이석구…신세계 계열분리 앞두고 백화점부문까지 맡았다",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:governance-analysis:신세계:2026-11-06",
+      "source": "https://www.apnews.kr/news/articleView.html?idxno=3052910",
+      "also": [
+        "https://news.bizwatch.co.kr/article/consumer/2026/11/06/0025",
+        "https://www.hankyung.com/article/202611061433g"
+      ],
+      "section": "지배구조·상속·승계",
+      "headline": "정유경, 신세계 '사장급 컨트롤타워' 가동…이석구에 계열분리 중책",
+      "additional_link": "https://news.bizwatch.co.kr/article/consumer/2026/11/06/0025",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:policy:supervision:ownership-cap:거래소:2026-W45",
+      "source": "http://www.hansbiz.co.kr/news/articleView.html?idxno=880942",
+      "section": "법·제도",
+      "headline": "디지털자산법 이달 윤곽···거래소 대주주 지분 제한 추진",
+      "stage": "지배구조/승계",
+      "deal_status": "regulatory_review",
+      "terms": []
+    }
+  ]
+}
