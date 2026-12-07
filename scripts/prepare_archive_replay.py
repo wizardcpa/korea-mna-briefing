@@ -30,16 +30,23 @@ def delivered_days(receipts, count):
     raise ValueError(f"Only {len(days)} of {count} required delivery days available")
 
 
-def prepare(output, repository):
-    root = Path(__file__).resolve().parents[1]
-    days = delivered_days(root / ".delivery-receipts", 21)
-    output.mkdir(parents=True, exist_ok=False)
-    sha = days[0]["workflow_run"]["source_sha"]
+def pre_delivery_ledger(root, receipt):
+    sha = receipt["workflow_run"]["source_sha"]
     if not re.fullmatch(r"[a-f0-9]{40}", sha):
         raise ValueError("Missing pre-delivery commit")
-    ledger = subprocess.check_output(
-        ["git", "show", f"{sha}:.briefing-state/events-v1.json"], cwd=root)
-    (output / "baseline.json").write_bytes(ledger)
+    return subprocess.check_output(["git", "show", f"{sha}:.briefing-state/events-v1.json"], cwd=root)
+
+
+def prepare(output, repository, *, shard=None, shards=1):
+    root = Path(__file__).resolve().parents[1]
+    days = delivered_days(root / ".delivery-receipts", 21)
+    if shard is not None:
+        if not 0 <= shard < shards <= len(days):
+            raise ValueError("Invalid snapshot shard")
+        days = days[shard::shards]
+    output.mkdir(parents=True, exist_ok=False)
+    if shard is None:
+        (output / "baseline.json").write_bytes(pre_delivery_ledger(root, days[0]))
     entries = []
     for receipt in days:
         day = receipt["briefing_date"]
@@ -58,7 +65,12 @@ def prepare(output, repository):
         if saved["generated_at"] != receipt["generated_at"] or (
                 receipt.get("collection_cutoff_at") and saved["collection_cutoff_at"] != receipt["collection_cutoff_at"]):
             raise ValueError(f"Archive and delivery times differ for {day}")
-        entries.append({"input": str(source.resolve()), "briefing": str(briefing.resolve())})
+        entry = {"input": str(source.resolve()), "briefing": str(briefing.resolve())}
+        if shard is not None:
+            ledger = destination / "pre-send-ledger.json"
+            ledger.write_bytes(pre_delivery_ledger(root, receipt))
+            entry.update(date=day, ledger=str(ledger.resolve()))
+        entries.append(entry)
     (output / "manifest.json").write_text(json.dumps(entries, indent=2), encoding="utf-8")
 
 
@@ -66,5 +78,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--repo", required=True)
+    parser.add_argument("--shard", type=int, help="Prepare individual mornings with their real pre-send ledgers.")
+    parser.add_argument("--shards", type=int, default=1)
     args = parser.parse_args()
-    prepare(args.out, args.repo)
+    prepare(args.out, args.repo, shard=args.shard, shards=args.shards)
