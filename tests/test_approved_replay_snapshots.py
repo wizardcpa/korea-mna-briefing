@@ -60,6 +60,13 @@ class ApprovedSnapshotsTest(unittest.TestCase):
         changed, = snapshots.compare(old, new)
         self.assertEqual(set(changed["fields"]), {"section", "terms", "stage", "references"})
 
+    def test_visible_additional_link_can_change_within_unchanged_source_membership(self):
+        baseline = self.snapshot()
+        message = MESSAGE.replace("↗</a>\n-", '↗</a> · 유사 보도 1건 | <a href="https://example.org/news?id=2">추가 보도</a>\n-')
+        projected = snapshots.snapshot(baseline["date"], REPORT, BRIEFING, message)
+        diff, = snapshots.compare(baseline, projected)
+        self.assertEqual(diff["fields"], {"additional_link": {"before": None, "after": "https://example.org/news?id=2"}})
+
     def test_different_pre_send_history_and_missing_public_card_are_rejected(self):
         old = self.snapshot()
         with self.assertRaisesRegex(ValueError, "pre-send"):

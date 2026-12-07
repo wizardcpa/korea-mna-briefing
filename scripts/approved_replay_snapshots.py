@@ -58,7 +58,10 @@ def _public_cards(message):
             if links:
                 for target, caption in links:
                     label = _visible(caption)
-                    if label in {"원문 열기 ↗", "추가 보도"}:
+                    if label == "추가 보도":
+                        card["additional_link"] = html.unescape(target)
+                        continue
+                    if label == "원문 열기 ↗":
                         continue
                     references.append([_visible(line.split("<a ", 1)[0]), label, html.unescape(target)])
             else:
@@ -163,6 +166,8 @@ def compare(approved, current):
                           if left.get(key) != right.get(key)}
                 if canonical_article_url_key(left["source"]) != canonical_article_url_key(right["source"]):
                     fields["primary_source"] = {"before": left["source"], "after": right["source"]}
+                if canonical_article_url_key(left.get("additional_link", "")) != canonical_article_url_key(right.get("additional_link", "")):
+                    fields["additional_link"] = {"before": left.get("additional_link"), "after": right.get("additional_link")}
                 previous_urls, current_urls = _source_keys(left), _source_keys(right)
                 if previous_urls != current_urls:
                     fields["source_membership"] = {
@@ -186,8 +191,8 @@ def _source_keys(card):
 def _same_card(left, right):
     # Apply the same URL normalization to specifically diagnosed exceptions.
     def canonical(card):
-        values = {k: v for k, v in card.items() if k not in {"source", "also"}}
-        return values, canonical_article_url_key(card["source"]), _source_keys(card)
+        values = {k: v for k, v in card.items() if k not in {"source", "also", "additional_link"}}
+        return values, canonical_article_url_key(card["source"]), canonical_article_url_key(card.get("additional_link", "")), _source_keys(card)
     return canonical(left) == canonical(right)
 
 
