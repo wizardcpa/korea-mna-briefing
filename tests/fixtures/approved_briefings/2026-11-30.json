@@ -1,0 +1,484 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-30",
+  "input_sha256": "5c8ee44079731baf37efcc6932d0be7fecd0ce145b68c067df380b1bdcd7e422",
+  "history_sha256": "365087c02c4a2ea6924a294542fc15c3bb5a6d58a92cb71ba239caf7cf0d16d9",
+  "review": {
+    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
+    "reference_telegram_sha256": "8e39a79afc251eb0a2a7608ed6fb955ebe56acca1bfbdf6d7982466274d7c977",
+    "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/46321827862",
+    "history_commit": "42f927b0199b8cd6b84ac886bacb2b1d9a0220c5",
+    "dispatched_cards": 31,
+    "control_cards": 32,
+    "reason": "당일 발송 31건과 고정 코드 재생 32건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+  },
+  "known_issues": [
+    {
+      "kind": "false_positive",
+      "source": "http://www.bizwnews.com/news/articleView.html?idxno=153412",
+      "source_statement": "이번 계약은 아산사회복지재단이 추진해 온 메디굿파트너스 지분 매각 절차의 결과로 현대그린푸드 측은 올해 9월 우선협상대상자로 선정된 이후 관련 절차를 밟아왔다고 설명했다.",
+      "reason": "11월 27일 발송본에서 25일 지분 51%를 1500억원에 인수하기로 본계약 체결한 사실이 보도되었다. 이후 발송본은 같은 계약·대가를 다시 전하며 신규 종결·조건 변경이 명시되지 않았다.",
+      "expected": "동일 계약 재보도는 중복으로 제외",
+      "corroborating_url": "https://www.asiaa.co.kr/news/articleView.html?idxno=273194",
+      "prior_date": "2026-11-27",
+      "observed_card": {
+        "event_id": "event:article:c42d709beb66b1cac0cb2a1c",
+        "source": "http://www.bizwnews.com/news/articleView.html?idxno=153412",
+        "also": [
+          "http://www.biztribune.co.kr/news/articleView.html?idxno=363403",
+          "http://www.dailypop.kr/news/articleView.html?idxno=105103",
+          "http://www.newsprime.co.kr/news/article.html?no=756777",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261127001565",
+          "https://www.mdtoday.co.kr/news/articleView.html?idxno=628101"
+        ],
+        "section": "국내 M&A",
+        "headline": "현대그린푸드, '메디굿파트너스' 인수로 헬스케어 사업 본격 진출…1,500억원 계약 체결",
+        "additional_link": "http://www.newsprime.co.kr/news/article.html?no=756777",
+        "references": [
+          [
+            "- 11/27 브리핑:",
+            "현대그린푸드, 메디굿파트너스 지분 51% 인수 계약...의료 물류 진출 ↗",
+            "https://www.asiaa.co.kr/news/articleView.html?idxno=273194"
+          ],
+          [
+            "- 중요 후속:",
+            "현대그린푸드, 1500억원에 메디굿파트너스 지분 51% 인수",
+            "http://www.biztribune.co.kr/news/articleView.html?idxno=363403"
+          ],
+          [
+            "- 관련 공시 1건 |",
+            "공시: 타법인 주식 취득",
+            "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261127001565"
+          ]
+        ],
+        "stage": "진행 중 딜/매각설",
+        "deal_status": "signed",
+        "terms": [
+          "condition:control-transfer",
+          "price:1500억원",
+          "stage:confirmed",
+          "stake-ratio:51",
+          "status:contract",
+          "status:preferred-bidder"
+        ]
+      }
+    },
+    {
+      "kind": "false_positive",
+      "source": "https://biz.chosun.com/stock/stock_general/2026/11/30/ZJPDLH3YHRALHGHASVPU5NNPJI/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "source_statement": "최근 공개매수 잇따르자 투자자 문의 증가 개인종합자산관리계좌(ISA)에 에스텍을 보유하고 있는 직장인 A씨는 최근 공개매수 소식을 접하고 증권사에 응모 방법을 문의했다.",
+      "reason": "기존 공개매수를 예로 들며 ISA 보유자의 응모 제약을 설명했다. 신규 공개매수 카드는 지역 확인 중에 실렸다.",
+      "expected": "M&A 거래 지역 분류에서 제외하고 보도 가치에 따라 제도 해설로 처리",
+      "observed_card": {
+        "event_id": "event:ownership-transfer:isa에선",
+        "source": "https://biz.chosun.com/stock/stock_general/2026/11/30/ZJPDLH3YHRALHGHASVPU5NNPJI/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+        "section": "M&A · 지역 확인 중",
+        "headline": "ISA에선 주식 공개매수 응모 불가… 절세 혜택·주주권 ‘충돌’",
+        "stage": "확정 딜/공시",
+        "deal_status": "announced",
+        "terms": [
+          "stage:confirmed",
+          "status:tender-offer"
+        ]
+      }
+    }
+  ],
+  "cards": [
+    {
+      "event_id": "event:deal:삼영검사엔지니어링|프리미어|acquisition",
+      "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611261558256240101550",
+      "section": "국내 M&A",
+      "headline": "'1100억 베팅' 프리미어, 삼영검사엔지니어링 인수 완료",
+      "stage": "확정 딜/공시",
+      "deal_status": "completed",
+      "terms": [
+        "price:1100억원",
+        "stage:confirmed",
+        "status:completed"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:와콤",
+      "source": "https://www.mt.co.kr/stock/2026/11/27/2026112714130336337",
+      "also": [
+        "https://news.tf.co.kr/read/economy/2394453.htm"
+      ],
+      "section": "국내 M&A",
+      "headline": "MBK, 넉 달 전부터 삼성과 협의…1조원대 와콤 공개매수 막전막후",
+      "additional_link": "https://news.tf.co.kr/read/economy/2394453.htm",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "price:1조원",
+        "stage:confirmed",
+        "status:tender-offer"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:닥터멜락신",
+      "source": "https://www.joongang.co.kr/article/25482572",
+      "also": [
+        "https://www.lcnews.co.kr/news/articleView.html?idxno=212128",
+        "https://www.mdtoday.co.kr/news/articleView.html?idxno=628097",
+        "https://www.sentv.co.kr/article/view/sentv202611270038",
+        "https://www.seoulfn.com/news/articleView.html?idxno=644116",
+        "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611270757390140103276"
+      ],
+      "section": "국내 M&A",
+      "headline": "에이피알, ‘닥터멜락신’ 운영사 3900억원에 인수",
+      "additional_link": "https://www.mdtoday.co.kr/news/articleView.html?idxno=628097",
+      "notes": [
+        "- 관련 회사: 브랜드501, 클로저나인티"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "price:3900억원",
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:alias:롯데손보매각|acquisition",
+      "source": "https://www.insnews.co.kr/news/articleView.html?idxno=94057",
+      "section": "국내 M&A",
+      "headline": "보험사 M&A 엇갈린 성적… 기업가치 입증이 관건",
+      "notes": [
+        "- 계약 체결"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "price:6933억원",
+        "stage:confirmed",
+        "status:contract",
+        "status:preferred-bidder"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:현대위아",
+      "source": "http://www.iminju.net/news/articleView.html?idxno=173236",
+      "also": [
+        "https://www.newsis.com/view/NISX20261127_0003886066"
+      ],
+      "section": "국내 M&A",
+      "headline": "현대위아, 3584억 원 규모 방산사업 매각…모빌리티·로보틱스 강화",
+      "additional_link": "https://www.newsis.com/view/NISX20261127_0003886066",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "price:3584억원",
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:article:98a5d9b18a31aa08ea310f91",
+      "source": "https://www.edaily.co.kr/News/Read?newsId=02492806645649984&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "also": [
+        "https://www.youthdaily.co.kr/news/article.html?no=230467"
+      ],
+      "section": "국내 M&A",
+      "headline": "홈플러스 인수 후보 윤곽..부동산 개발사 '더와이즈그룹' 출사표",
+      "additional_link": "https://www.youthdaily.co.kr/news/article.html?no=230467",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:article:4d1aa1c4164e7044189c5e7a",
+      "source": "https://www.moneystorm.kr/news/articleView.html?idxno=8956",
+      "section": "M&A · 지역 확인 중",
+      "headline": "[비즈 인사이트] 삼성은 M&A·반도체 조직 재편, SK하이닉스는 AI 메모리 전진기지 강화…미국 투자도 시험대",
+      "stage": "딜 무산/후속",
+      "deal_status": "failed",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:deal:ccba|코카콜라hbc|acquisition",
+      "source": "https://www.vegannews.co.kr/news/article.html?no=412422",
+      "section": "M&A · 지역 확인 중",
+      "headline": "코카콜라HBC, CCBA 75% 인수 완료…GFI에 신주 발행",
+      "stage": "확정 딜/공시",
+      "deal_status": "completed",
+      "terms": [
+        "stage:confirmed",
+        "status:completed"
+      ]
+    },
+    {
+      "event_id": "event:leg:remaining-stake|맥쿼리|화성코스메틱|어펄마캐피탈",
+      "source": "https://www.dnews.co.kr/uhtml/view.jsp?idxno=202611272029253330013",
+      "also": [
+        "http://www.hansbiz.co.kr/news/articleView.html?idxno=888023",
+        "https://biz.chosun.com/stock/stock_general/2026/11/27/MBLZEFLQENCR3NKPPQLO456P3Y/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+        "https://news.mtn.co.kr/article/2026112716362234059",
+        "https://www.etoday.co.kr/news/view/2653984",
+        "https://www.g-enews.com/view.php?ud=202611271519323576153ddfb15a_1",
+        "https://www.hankyung.com/article/202611274738r",
+        "https://www.pinpointnews.co.kr/news/articleView.html?idxno=508914",
+        "https://www.sedaily.com/article/20119901?ref=naver"
+      ],
+      "section": "국내 M&A",
+      "headline": "맥쿼리자산운용, 화성코스메틱 및 나우코스 인수 완료 · 약 3,000억 원 거론",
+      "additional_link": "https://news.mtn.co.kr/article/2026112716362234059",
+      "stage": "확정 딜/공시",
+      "deal_status": "completed",
+      "terms": [
+        "price:1600억원",
+        "stage:confirmed",
+        "status:completed"
+      ]
+    },
+    {
+      "event_id": "event:deal:광업권|벤턴리소시스|acquisition",
+      "source": "https://www.vegannews.co.kr/news/article.html?no=413703",
+      "section": "M&A · 지역 확인 중",
+      "headline": "벤턴리소시스, 도미니언 광업권 18단위 인수 계약",
+      "stage": "확정 딜/공시",
+      "deal_status": "signed",
+      "terms": [
+        "stage:confirmed",
+        "status:contract"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:ct헬스케어트러스트",
+      "source": "https://www.vegannews.co.kr/news/article.html?no=413644",
+      "section": "M&A · 지역 확인 중",
+      "headline": "CT헬스케어트러스트 공개매수에 389만3243주 응모",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed",
+        "status:tender-offer"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:액티스",
+      "source": "https://biz.chosun.com/stock/market_trend/2026/11/30/A7LNGORBSVBPDAAMMDAB5Q3TPA/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "section": "M&A · 지역 확인 중",
+      "headline": "액티스, ‘1.5조’ 안양·양평 데이터센터 통매각 추진… 코람코, 입찰 참여 채비",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "price:1.5조원",
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:부실",
+      "source": "https://www.sidae.com/article/2026112712241563514",
+      "section": "M&A · 지역 확인 중",
+      "headline": "PF 부실에 경영권 매각…중소형 증권사 매각 러시",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:브랜드",
+      "source": "https://www.edaily.co.kr/News/Read?newsId=01626886645650640&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "section": "M&A · 지역 확인 중",
+      "headline": "식품 유통·뷰티 브랜드 매물로…패션 인수 수요",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:article:defbb630ecdc0c5ca926fcf9",
+      "source": "http://www.lkp.news/news/articleView.html?idxno=86612",
+      "section": "M&A · 지역 확인 중",
+      "headline": "로아홀딩스 온성준 회장, 우노머티리얼즈 인수 앞두고 상장 계열사 지분 확대",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "rumor",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:에이텍솔루션",
+      "source": "https://www.thelec.kr/news/articleView.html?idxno=66015",
+      "section": "국내 M&A",
+      "headline": "티이엠씨, 상장 철회한 에이텍솔루션 경영권 인수 추진",
+      "stage": "딜 무산/후속",
+      "deal_status": "failed",
+      "terms": [
+        "condition:control-transfer"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:팔리는저축은행",
+      "source": "https://biz.chosun.com/stock/finance/2026/11/28/XO7RSFAYQ5G47FNMBWQODR43GU/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "section": "M&A · 지역 확인 중",
+      "headline": "규제 풀어도 안 팔리는 저축은행… 매각 잇따라 무산·표류",
+      "stage": "딜 무산/후속",
+      "deal_status": "failed",
+      "terms": [
+        "status:failed"
+      ]
+    },
+    {
+      "event_id": "event:deal:샘씨엔에스|와이씨|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261127900824",
+      "section": "주요 공시",
+      "headline": "와이씨 - 타법인주식및출자증권취득결정",
+      "notes": [
+        "- 관련 회사: 샘씨엔에스"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:에스텍",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261127001869",
+      "section": "주요 공시",
+      "headline": "에스텍 - 공개매수에관한의견표명서",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed",
+        "status:tender-offer"
+      ]
+    },
+    {
+      "event_id": "event:article:c853fe7e65771887c6f473a4",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261127001848",
+      "section": "주요 공시",
+      "headline": "HLB - 증권신고서(합병)",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:funding:뮤즈엠:round:series-b",
+      "source": "https://www.dizzotv.com/site/data/html_dir/2026/11/27/2026112780125.html",
+      "also": [
+        "https://www.mk.co.kr/article/12220862"
+      ],
+      "section": "스타트업·IPO",
+      "headline": "뮤즈엠, 433억 원 규모 시리즈B 투자 유치…교보증권과 IPO 주관 계약",
+      "additional_link": "https://www.mk.co.kr/article/12220862",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "amount:krw:433억",
+        "round:series-b"
+      ]
+    },
+    {
+      "event_id": "event:funding:홈앤코:round:pre-a",
+      "source": "https://platum.kr/archives/299673",
+      "section": "스타트업·IPO",
+      "headline": "집수리 서비스 '홈코' 운영사 홈앤코, 프리A 투자 유치…다성벤처스 주도",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "round:pre-a"
+      ]
+    },
+    {
+      "event_id": "event:article:515540d2f7df3a48d3c76c72",
+      "source": "http://www.inews24.com/view/2031369",
+      "section": "스타트업·IPO",
+      "headline": "잇따른 상장 철회 속 수요예측⋯데스틴파워·MDS코리아 등 9社",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:governance:육일씨엔에쓰:succession:상속으로",
+      "source": "https://www.vegannews.co.kr/news/article.html?no=412368",
+      "section": "지배구조·상속·승계",
+      "headline": "육일씨엔에쓰, 상속으로 최대주주 변경…지분 31.25%",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "condition:control-transfer"
+      ]
+    },
+    {
+      "event_id": "event:article:f862eb9aaf0ce59659ff878f",
+      "source": "http://www.popcornnews.net/news/articleView.html?idxno=141866",
+      "section": "지배구조·상속·승계",
+      "headline": "허진수 경영 보폭 넓힌 상미당홀딩스...지주사 전환 성과 이어질까",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:엔켐",
+      "source": "https://www.digitaltoday.co.kr/disclosure/articleView.html?idxno=718818",
+      "section": "지배구조·상속·승계",
+      "headline": "[공시셀렉트] 엔켐, 최대주주 변경 수반 주식담보 차입금 줄어…에코프로비엠은 인니 투자계획 전환 外",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "condition:control-transfer"
+      ]
+    },
+    {
+      "event_id": "event:governance-analysis:에이티넘:2026-11-30",
+      "source": "https://www.bloter.net/news/articleView.html?idxno=679855",
+      "section": "지배구조·상속·승계",
+      "headline": "[VC·PE 후계 점검] 에이티넘 승계, 사위별 계열분리 유력…재원은 세 딸 법인에",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:governance-analysis:부국사료:2026-11-27",
+      "source": "https://www.topdaily.kr/articles/113174",
+      "section": "지배구조·상속·승계",
+      "headline": "[격변하는 푸른그룹] 사조와 계열분리 나선 푸른, 부국사료와 완전 결별",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:policy:supervision:bear-hug-rule",
+      "source": "https://www.incheonilbo.com/news/articleView.html?idxno=1338057",
+      "also": [
+        "http://www.hansbiz.co.kr/news/articleView.html?idxno=887988"
+      ],
+      "section": "법·제도",
+      "headline": "공개매수 때 침묵하는 기업 이사회…박상혁 의원, ‘한국형 베어허그법’ 발의",
+      "additional_link": "http://www.hansbiz.co.kr/news/articleView.html?idxno=887988",
+      "stage": "지배구조/승계",
+      "deal_status": "regulatory_review",
+      "terms": []
+    },
+    {
+      "event_id": "event:policy:supervision:ownership-cap:거래소:2026-W48",
+      "source": "https://news.tf.co.kr/read/economy/2394408.htm",
+      "also": [
+        "https://economist.co.kr/article/view/ecn202611270059",
+        "https://www.mt.co.kr/stock/2026/11/30/2026112911594039948"
+      ],
+      "section": "법·제도",
+      "headline": "거래소 지분 제한 두고 여야·업계 반발…입법 진통 예고",
+      "additional_link": "https://www.mt.co.kr/stock/2026/11/30/2026112911594039948",
+      "stage": "지배구조/승계",
+      "deal_status": "regulatory_review",
+      "terms": []
+    }
+  ]
+}

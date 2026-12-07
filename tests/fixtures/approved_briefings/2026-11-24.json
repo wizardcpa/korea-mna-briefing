@@ -1,0 +1,457 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-24",
+  "input_sha256": "06520445911f4e24b46c04d27411d0f0828ae5cfc512e0c50a0b25b27485e11d",
+  "history_sha256": "fd0003ce342c69bac2436ffc60001f77047b8f76a49bd070b7cc38c5dba955ca",
+  "review": {
+    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
+    "reference_telegram_sha256": "942b63819f02bf8238984aca2e652b06802cc96289f410db98c3d012110deeb2",
+    "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/45286437259",
+    "history_commit": "f059f342a3c06b2c8f4c7f988f947234af0accf1",
+    "dispatched_cards": 35,
+    "control_cards": 29,
+    "reason": "당일 발송 35건과 고정 코드 재생 29건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+  },
+  "known_issues": [
+    {
+      "kind": "false_positive",
+      "source": "https://biz.heraldcorp.com/article/10946550?ref=naver",
+      "source_statement": "국내 첨단기술(딥테크) 스타트업 8개 사가 독일 베를린에서 유럽 투자유치와 시장 진출에 나선다.",
+      "reason": "정부의 베를린 공동 투자설명회 참가 보도다. 개별 기업이 라운드를 마쳤다는 근거가 없다.",
+      "observed_card": {
+        "event_id": "event:article:e79bbda5f6040797e958319a",
+        "source": "https://biz.heraldcorp.com/article/10946550?ref=naver",
+        "section": "스타트업·IPO",
+        "headline": "유럽으로 눈 돌린 K-스타트업…독일 베를린서 투자유치 나선다",
+        "stage": "VC/스타트업 투자",
+        "deal_status": "process",
+        "terms": [
+          "status:observed"
+        ]
+      }
+    },
+    {
+      "kind": "incorrect_claim",
+      "source": "https://www.vegannews.co.kr/news/article.html?no=410091",
+      "source_statement": "에어부산은 진에어·에어서울과의 합병 결정에 관한 주요 내용을 설명하고 주주 질의에 답할 예정이다.",
+      "reason": "합병 당사자 에어부산·진에어·에어서울은 모두 국내 항공사인데 지역 확인 중에 실렸다.",
+      "expected": "합병 주주간담회 소식을 수록할 때 국내 M&A로 분류",
+      "accepted_corrections": [
+        {
+          "section": "국내 M&A"
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "event_id": "event:capital-market:ibks제24호스팩|럭스코:spac-merger",
+      "source": "https://www.newspim.com/news/view/20261123000078",
+      "also": [
+        "https://view.asiae.co.kr/article/2026112308350686588",
+        "https://www.edaily.co.kr/News/Read?newsId=01466166645648672&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article"
+      ],
+      "section": "국내 M&A",
+      "headline": "럭스코, IBKS제24호스팩과 합병 승인",
+      "additional_link": "https://www.edaily.co.kr/News/Read?newsId=01466166645648672&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed",
+        "status:merger-shareholder-approved"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:얼라인마저",
+      "source": "https://www.sisajournal-e.com/news/articleView.html?idxno=425251",
+      "section": "국내 M&A",
+      "headline": "얼라인마저 지분 매각···JB금융, 커지는 밸류업 '딜레마'",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:alias:대구백화점매각|acquisition",
+      "source": "https://www.news1.kr/local/daegu-gyeongbuk/6363444",
+      "section": "국내 M&A",
+      "headline": "대백, 경영권 매각 무산 후 연이은 법적 분쟁으로 곤혹",
+      "stage": "딜 무산/후속",
+      "deal_status": "failed",
+      "terms": [
+        "status:failed"
+      ]
+    },
+    {
+      "event_id": "event:article:36b0e6bde61d2b098319bd54",
+      "source": "https://www.cstimes.com/news/articleView.html?idxno=728923",
+      "section": "국내 M&A",
+      "headline": "네파·두나무, 공정위 이후엔…지분규제·대주주변경 '당국관문'",
+      "stage": "공정위/규제",
+      "deal_status": "regulatory_review",
+      "terms": []
+    },
+    {
+      "event_id": "event:deal:삼성화재|캐노피우스|acquisition",
+      "source": "https://www.bloter.net/news/articleView.html?idxno=679391",
+      "also": [
+        "https://www.koreaittimes.com/news/articleView.html?idxno=159365"
+      ],
+      "section": "한국 연계 M&A",
+      "headline": "삼성화재, 캐노피우스 인수에 내부서 2.3조 조달할듯…주주환원 파장은",
+      "additional_link": "https://www.koreaittimes.com/news/articleView.html?idxno=159365",
+      "notes": [
+        "- 대상 지역: 저지"
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "price:2.3조원",
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:article:8de012fc7b662687393624b8",
+      "source": "https://www.vegannews.co.kr/news/article.html?no=410164",
+      "section": "M&A · 지역 확인 중",
+      "headline": "화룬제약 자회사, 리얼화학 인수 선결조건 기한 연장 의결",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed",
+        "status:process-delayed"
+      ]
+    },
+    {
+      "event_id": "event:deal:4시|에어부산|merger",
+      "source": "https://www.vegannews.co.kr/news/article.html?no=410091",
+      "section": "M&A · 지역 확인 중",
+      "headline": "에어부산, 24일 오후 4시 합병 주주간담회",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:ey한영|투이컨설팅|acquisition",
+      "source": "https://www.newsis.com/view/NISX20261123_0003879517",
+      "also": [
+        "https://www.ddaily.co.kr/page/view/2026112309103664934",
+        "https://www.etoday.co.kr/news/view/2651509"
+      ],
+      "section": "국내 M&A",
+      "headline": "EY한영, 투이컨설팅 인수…\"IT·보안 등 기술 컨설팅 역량 강화\"",
+      "additional_link": "https://www.etoday.co.kr/news/view/2651509",
+      "notes": [
+        "- 계약 체결"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed",
+        "status:contract"
+      ]
+    },
+    {
+      "event_id": "event:deal:노바센|아트라스콥코|acquisition",
+      "source": "https://www.vegannews.co.kr/news/article.html?no=410057",
+      "section": "국내 M&A",
+      "headline": "아트라스콥코, 부산 노바센 인수 합의 · 금액 비공개",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:article:589cc8fb5df493cf3b82d362",
+      "source": "https://www.job-post.co.kr/news/articleView.html?idxno=240303",
+      "section": "국내 M&A",
+      "headline": "엠앤씨솔루션 매각 장기화… 1조원 몸값 6000억원대로 낮아지나",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:정우신약",
+      "source": "https://www.kpanews.co.kr/news/articleView.html?idxno=549660",
+      "also": [
+        "https://www.apsk.co.kr/news/articleView.html?idxno=541129",
+        "https://www.dailypharm.com/user/news/344936?REFERER=NP",
+        "https://www.medicopharma.co.kr/news/articleView.html?idxno=70592",
+        "https://www.vegannews.co.kr/news/article.html?no=409985"
+      ],
+      "section": "국내 M&A",
+      "headline": "바로팜, 100억원에 정우신약 인수 추진",
+      "additional_link": "https://www.dailypharm.com/user/news/344936?REFERER=NP",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "price:100.01억원",
+        "price:100억원",
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:동진섬유",
+      "source": "https://biz.chosun.com/stock/market_trend/2026/11/24/URRK5P5OPZBF7FELAK2JI5BYKU/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "section": "M&A · 지역 확인 중",
+      "headline": "MBK, ‘나이키 원단’ 동진섬유 매각 추진… 앞서 글로벌 기업과 협상 불발",
+      "stage": "딜 무산/후속",
+      "deal_status": "failed",
+      "terms": [
+        "status:failed"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:지스케일러",
+      "source": "https://www.vegannews.co.kr/news/article.html?no=410056",
+      "also": [
+        "https://news.einfomax.co.kr/news/articleView.html?idxno=4445964",
+        "https://www.ddaily.co.kr/page/view/2026112405252662419",
+        "https://www.hankyung.com/article/202611235261i",
+        "https://www.mediapen.com/news/view/1139449"
+      ],
+      "section": "해외 주요 M&A",
+      "headline": "크라우드스트라이크, 지스케일러 439억달러 주식 인수 합의",
+      "additional_link": "https://www.mediapen.com/news/view/1139449",
+      "notes": [
+        "- 대상 지역: 미국"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "price:439억달러",
+        "price:59조원",
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:레인보우8|아티스트컴퍼니|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000407",
+      "section": "주요 공시",
+      "headline": "아티스트컴퍼니 - [기재정정]주요사항보고서(영업양도결정)",
+      "notes": [
+        "- 관련 회사: 레인보우8",
+        "- 대상 지역: 한국"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:라온시큐리티|인스피언|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123900752",
+      "section": "주요 공시",
+      "headline": "인스피언 - 타법인주식및출자증권취득결정(자율공시)",
+      "notes": [
+        "- 관련 회사: 라온시큐리티"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:솔라에이엠홀딩스|엔젠바이오|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123900635",
+      "section": "주요 공시",
+      "headline": "엔젠바이오 - [기재정정]타법인주식및출자증권취득결정(자율공시)",
+      "notes": [
+        "- 관련 회사: 솔라에이엠홀딩스"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:그린볼트피클1호|에이프로|merger",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000392",
+      "section": "주요 공시",
+      "headline": "에이프로 - 주요사항보고서(회사합병결정)",
+      "notes": [
+        "- 관련 회사: 그린볼트피클1호"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:삼천리이에스|삼천리이엔지|merger",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000268",
+      "also": [
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000275"
+      ],
+      "section": "주요 공시",
+      "headline": "삼천리이에스 - 회사분할합병결정",
+      "notes": [
+        "- 관련 회사: 삼천리이엔지"
+      ],
+      "references": [
+        [
+          "- 관련 공시 1건 |",
+          "공시: 회사분할합병결정",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000275"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:김기철외3인|드림인사이트|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123900699",
+      "section": "주요 공시",
+      "headline": "드림인사이트 - [기재정정]최대주주변경을수반하는주식양수도계약체결",
+      "references": [
+        [
+          "- 11/23 브리핑:",
+          "드림인사이트 41.73% 지분 양도 계약…최대주주 변경 예정 ↗",
+          "https://www.vegannews.co.kr/news/article.html?no=409544"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "signed",
+      "terms": [
+        "condition:control-transfer",
+        "stage:confirmed",
+        "status:contract"
+      ]
+    },
+    {
+      "event_id": "event:article:e39fdbb36ba4b8a57c1b1e7c",
+      "source": "https://www.the-today.com/news/articleView.html?idxno=94013",
+      "section": "지분투자",
+      "headline": "\"같은 4000만달러 투자로 최대 지분율 37.6% 확보\"…포스코, 탄자니아 흑연 지배력 대폭 확대",
+      "stage": "전략적 투자",
+      "deal_status": "announced",
+      "terms": [
+        "price:4000만달러",
+        "stake-ratio:37.6"
+      ]
+    },
+    {
+      "event_id": "event:report:inquiry-analysis:손정의|sk하이닉스|control-defense",
+      "source": "https://www.esgeconomy.com/news/articleView.html?idxno=17510",
+      "section": "시장 동향·업계 해설",
+      "headline": "손정의, 한때 SK하이닉스 인수 타진…SK그룹 경영권 방어 시험대",
+      "references": [
+        [
+          "- 11/23 브리핑:",
+          "“손정의, 하이닉스 1조달러에 인수 검토”… SK측 “아는바 없다” ↗",
+          "https://www.donga.com/news/Economy/article/all/20261122/135068848/2"
+        ]
+      ],
+      "stage": "시장 해설",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:article:c5780aa788af0765f869f290",
+      "source": "http://dream.kotra.or.kr/kotranews/cms/news/actionKotraBoardDetail.do?SITE_NO=3&MENU_ID=100&CONTENTS_NO=1&bbsGbn=322&bbsSn=322&pNttSn=245273",
+      "section": "시장 동향·업계 해설",
+      "headline": "2027년 독일 M&A 시장 회복 전망, 한국 기업의 투자진출 기회 확대 기대",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:funding:쓰리브룩스테라퓨틱스:round:pre-a",
+      "source": "https://www.hankyung.com/article/202611234118i",
+      "section": "스타트업·IPO",
+      "headline": "쓰리브룩스테라퓨틱스, 프리-A 75억원 규모 투자 유치 완료",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "amount:krw:75억",
+        "round:pre-a"
+      ]
+    },
+    {
+      "event_id": "event:article:77fef0aaffbd29fc9fd4c641",
+      "source": "https://www.asiatime.co.kr/article/20261123500234",
+      "section": "스타트업·IPO",
+      "headline": "경기도 R&D 지원 성과 1조원 돌파… 기술개발에서 투자유치까지 연결",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "price:1조원"
+      ]
+    },
+    {
+      "event_id": "event:funding:큐어버스:round:pre-ipo",
+      "source": "https://www.yakup.com/news/index.html?mode=view&cat=12&nid=335547",
+      "also": [
+        "http://www.hellodd.com/news/articleView.html?idxno=113978",
+        "https://www.etnews.com/20261123000109",
+        "https://www.ggilbo.com/news/articleView.html?idxno=1194962",
+        "https://www.mt.co.kr/future/2026/11/23/2026112310012987233",
+        "https://www.newsis.com/view/NISX20261123_0003879475"
+      ],
+      "section": "스타트업·IPO",
+      "headline": "큐어버스,230억원 프리IPO 투자유치 완료..글로벌 투자사 잇단 참여",
+      "additional_link": "https://www.newsis.com/view/NISX20261123_0003879475",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "amount:krw:230억",
+        "round:pre-ipo"
+      ]
+    },
+    {
+      "event_id": "event:capital-market:인스페이스:ipo",
+      "source": "https://www.newsis.com/view/NISX20261123_0003878494",
+      "also": [
+        "https://www.widedaily.com/news/articleView.html?idxno=304354"
+      ],
+      "section": "스타트업·IPO",
+      "headline": "'데이터 인텔리전스 전문' 인스페이스, 코스닥 상장예비심사 청구",
+      "additional_link": "https://www.widedaily.com/news/articleView.html?idxno=304354",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "status:ipo-applied"
+      ]
+    },
+    {
+      "event_id": "event:funding:언락드브랜드:round:series-b",
+      "source": "https://www.hankyung.com/article/202611222686i",
+      "section": "스타트업·IPO",
+      "headline": "K뷰티 유통업체 언락드브랜드, 320억 규모 시리즈B 투자 유치",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "amount:krw:320억",
+        "round:series-b"
+      ]
+    },
+    {
+      "event_id": "event:deal:kisco홀딩스|한국철강|acquisition",
+      "source": "https://www.greened.kr/news/articleView.html?idxno=355356",
+      "section": "지배구조·상속·승계",
+      "headline": "KISCO홀딩스, 한국철강 공개매수 오늘 마감…경영 효율화·주주환원 속도",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    }
+  ]
+}

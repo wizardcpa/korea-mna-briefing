@@ -1,0 +1,368 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-26",
+  "input_sha256": "6827e55e340555e1213eb96e48c4f32f3fb24ca2faa660d48f930d14ae7fb11d",
+  "history_sha256": "df47d7c883fcf944e0d18c74ac90af5a75883c42a2a5e6e039309c37d3267c73",
+  "review": {
+    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
+    "reference_telegram_sha256": "da2bb60021d28a4dc4260549ca8eb31f6473a12d20cb8ea3c20fbb9991a56e53",
+    "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/45719238680",
+    "history_commit": "e14fed3f9c77f91280efbf8eb040dfb9a1c36c71",
+    "dispatched_cards": 29,
+    "control_cards": 19,
+    "reason": "당일 발송 29건과 고정 코드 재생 19건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+  },
+  "cards": [
+    {
+      "event_id": "event:deal:kisco홀딩스|한국철강|acquisition",
+      "source": "http://www.ferrotimes.com/news/articleView.html?idxno=51689",
+      "also": [
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000346",
+        "https://www.bloter.net/news/articleView.html?idxno=679689"
+      ],
+      "section": "국내 M&A",
+      "headline": "KISCO홀딩스, 한국철강 공개매수에 853억 투입…지분 80% 육박",
+      "additional_link": "https://www.bloter.net/news/articleView.html?idxno=679689",
+      "references": [
+        [
+          "- 관련 공시 1건 |",
+          "공시: 공개매수결과보고서",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000346"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "price:853억원",
+        "stage:confirmed",
+        "stake-ratio:76.4",
+        "stake-ratio:80",
+        "status:tender-offer"
+      ]
+    },
+    {
+      "event_id": "event:deal:메디굿파트너스|현대그린푸드|acquisition",
+      "source": "https://dealsite.co.kr/articles/173525",
+      "also": [
+        "http://www.popcornnews.net/news/articleView.html?idxno=141551",
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000694",
+        "https://www.bloter.net/news/articleView.html?idxno=679715",
+        "https://www.edaily.co.kr/News/Read?newsId=03965526645649328&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+        "https://www.hankyung.com/article/202611250185r"
+      ],
+      "section": "국내 M&A",
+      "headline": "현대그린푸드, 아산병원 의료용품 공급사 1500억원에 인수",
+      "additional_link": "https://www.bloter.net/news/articleView.html?idxno=679715",
+      "notes": [
+        "- 관련 회사: 메디굿파트너스"
+      ],
+      "references": [
+        [
+          "- 관련 공시 1건 |",
+          "공시: 타법인 주식 취득",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000694"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "price:1500억원",
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:모바일어플라이언스",
+      "source": "https://dealsite.co.kr/articles/173350",
+      "section": "국내 M&A",
+      "headline": "모바일어플라이언스 상폐 위기…경영권 사고팔았던 이재신·대광 '맞손'",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:alias:sk이노베이션skiet합병|merger",
+      "source": "http://www.nongaek.com/news/articleView.html?idxno=97624",
+      "also": [
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000599",
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000677",
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000702",
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000711",
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000740",
+        "https://www.huffingtonpost.kr/article/262408",
+        "https://www.newstopkorea.com/ko-kr/articles/49310",
+        "https://www.yna.co.kr/view/AKR20261125152100003?input=1195m"
+      ],
+      "section": "국내 M&A",
+      "headline": "삐걱대는 SK이노·SKIET 흡수합병…매수가 30% 인상 '승부수'로 정면돌파",
+      "additional_link": "https://www.yna.co.kr/view/AKR20261125152100003?input=1195m",
+      "notes": [
+        "- 관련 회사: 높여, 인상해"
+      ],
+      "references": [
+        [
+          "- 관련 공시 5건 |",
+          "공시: 합병 결정",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000599"
+        ],
+        [
+          "- 관련 공시 5건 |",
+          "공시: 합병 결정",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000740"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed",
+        "stake-ratio:30",
+        "status:terms-revised"
+      ]
+    },
+    {
+      "event_id": "event:deal:케이조선|태광산업|acquisition",
+      "source": "https://www.newsway.co.kr/news/view?ud=2026112515222230390",
+      "section": "국내 M&A",
+      "headline": "흑자·재무 개선 케이조선…태광·한국카본, 1조원 인수 도전",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "price:1조원",
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:article:429d60eed56059221ed609c6",
+      "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611251118386000103094",
+      "also": [
+        "https://biz.chosun.com/stock/stock_general/2026/11/25/ITMFQCMSPZEM3ETZG2H6A2BQUY/?utm_source=naver&utm_medium=original&utm_campaign=biz"
+      ],
+      "section": "국내 M&A",
+      "headline": "'SPA 체결' 프리미어파트너스, 한국펀드파트너스 품는다",
+      "additional_link": "https://biz.chosun.com/stock/stock_general/2026/11/25/ITMFQCMSPZEM3ETZG2H6A2BQUY/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:confirmed",
+        "status:contract"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:유정시스템",
+      "source": "https://www.investchosun.com/site/data/html_dir/2026/11/25/2026112580093.html",
+      "section": "국내 M&A",
+      "headline": "LB PE, '삼전닉스 협력사' 유정시스템 인수 추진 · 약 1,000억 원 거론(복수 대상 합산)",
+      "notes": [
+        "- 계약 체결"
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing",
+        "status:contract"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:필리조선소",
+      "source": "https://www.wolyo.co.kr/news/articleView.html?idxno=321044",
+      "section": "M&A · 지역 확인 중",
+      "headline": "한화시스템, 필리조선소 손실 직격탄...지분 매각으로 숨통 틀까",
+      "notes": [
+        "- 거래 종결 목표일 12/7로 변경"
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "condition:closing-target:12-07",
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:웅진프리드라이프",
+      "source": "https://www.mdtoday.co.kr/news/articleView.html?idxno=627614",
+      "section": "국내 M&A",
+      "headline": "웅진그룹, '웅진프리드라이프' 지분 20% 매각설",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "rumor",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:deal:인피니트헬스케어|키네마스터|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000620",
+      "section": "주요 공시",
+      "headline": "키네마스터 - 주요사항보고서(타법인주식및출자증권양수결정)",
+      "notes": [
+        "- 관련 회사: 솔본인베스트먼트, 인피니트헬스케어"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:krcamerica|한국내화|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125800453",
+      "section": "주요 공시",
+      "headline": "한국내화 - 타법인주식및출자증권취득결정(자율공시)",
+      "notes": [
+        "- 관련 회사: KRC AMERICA"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:lg에너지솔루션|lg화학|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125800544",
+      "section": "주요 공시",
+      "headline": "LG화학 - [기재정정]타법인주식및출자증권처분결정",
+      "notes": [
+        "- 관련 회사: LG에너지솔루션"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:대한광통신|티에프오네트웍스|merger",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000672",
+      "also": [
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000735"
+      ],
+      "section": "주요 공시",
+      "headline": "대한광통신 - 주요사항보고서(회사합병결정)",
+      "notes": [
+        "- 관련 회사: 티에프오네트웍스"
+      ],
+      "references": [
+        [
+          "- 관련 공시 1건 |",
+          "공시: 합병 결정",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000735"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:amsosram|삼성디스플레이|strategic-stake",
+      "source": "http://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202611250132&t=NN",
+      "also": [
+        "http://www.newsprime.co.kr/news/article.html?no=756496",
+        "http://www.newstomato.com/ReadNews.aspx?no=1321842&inflow=N",
+        "https://daily.hankooki.com/news/articleView.html?idxno=1428990",
+        "https://view.asiae.co.kr/article/2026112515314190664",
+        "https://www.cnbnews.com/news/articleView.html?idxno=1025344",
+        "https://www.cstimes.com/news/articleView.html?idxno=729419",
+        "https://www.donga.com/news/Economy/article/all/20261125/135088356/1",
+        "https://www.econovill.com/news/articleView.html?idxno=758510",
+        "https://www.fnnews.com/news/202611251804253422",
+        "https://www.newsworks.co.kr/news/articleView.html?idxno=904412",
+        "https://www.pointdaily.co.kr/news/articleView.html?idxno=327412"
+      ],
+      "section": "지분투자",
+      "headline": "삼성D, 'ams 오스람' 지분 9.1% 인수…최대 주주 등극",
+      "additional_link": "https://view.asiae.co.kr/article/2026112515314190664",
+      "stage": "전략적 투자",
+      "deal_status": "announced",
+      "terms": [
+        "stake-ratio:9.1"
+      ]
+    },
+    {
+      "event_id": "event:article:d9b0832750a6b9b8e1ed5555",
+      "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611251326261520108440",
+      "section": "지분투자",
+      "headline": "SK팜테코 소수지분 매물로…복수 FI 원매자 ‘눈독’",
+      "stage": "전략적 투자",
+      "deal_status": "announced",
+      "terms": []
+    },
+    {
+      "event_id": "event:article:3ee1cd59c3c1aab1c6bf2327",
+      "source": "https://www.autodaily.co.kr/news/articleView.html?idxno=602419",
+      "section": "지분투자",
+      "headline": "SK하이닉스, 日 키옥시아 최대주주로⋯내달 지분 14.1% 간접 확보",
+      "stage": "전략적 투자",
+      "deal_status": "announced",
+      "terms": [
+        "stake-ratio:14.1"
+      ]
+    },
+    {
+      "event_id": "event:alias:네이버두나무|regulatory",
+      "source": "https://www.womaneconomy.co.kr/news/articleView.html?idxno=261555",
+      "also": [
+        "https://news.bizwatch.co.kr/article/mobile/2026/11/25/0032",
+        "https://www.ceoscoredaily.com/page/view/2026112513373794334",
+        "https://www.dt.co.kr/article/12097191?ref=naver",
+        "https://www.fnnews.com/news/202611251819547942",
+        "https://www.greenpostkorea.co.kr/news/articleView.html?idxno=308167",
+        "https://www.hankyung.com/article/2026112583546"
+      ],
+      "section": "법·제도",
+      "headline": "디지털자산법 지각변동, 업비트·빗썸 지배구조 변수, KB·신한·하나·우리 신사업 경쟁",
+      "additional_link": "https://www.fnnews.com/news/202611251819547942",
+      "notes": [
+        "- 관련 회사: 두나무, 열리지만"
+      ],
+      "references": [
+        [
+          "- 중요 후속:",
+          "디지털자산법, 벌써부터 입법지연 우려…거래소 지분제한 발목",
+          "https://news.bizwatch.co.kr/article/mobile/2026/11/25/0032"
+        ]
+      ],
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": []
+    },
+    {
+      "event_id": "event:article:cf490dca30fc0f8e8393363a",
+      "source": "https://www.newspim.com/news/view/20261125001297",
+      "also": [
+        "http://www.hansbiz.co.kr/news/articleView.html?idxno=887368",
+        "http://www.joseilbo.com/news/news_read.php?uid=580448&class=53&grp=",
+        "http://www.newstomato.com/ReadNews.aspx?no=1321892&inflow=N",
+        "https://news.einfomax.co.kr/news/articleView.html?idxno=4446532",
+        "https://news.mtn.co.kr/article/2026112518401473758",
+        "https://view.asiae.co.kr/article/2026112519541626451",
+        "https://www.ajunews.com/view/20261125175944327",
+        "https://www.newsis.com/view/NISX20261125_0003883433",
+        "https://www.sidae.com/article/2026112517581594067"
+      ],
+      "section": "법·제도",
+      "headline": "증선위, 주식 선매수 후 호재성 기사 보도한 기자 고발…과징금 50억원 부과",
+      "additional_link": "https://www.newsis.com/view/NISX20261125_0003883433",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:regulatory-criminal-referral",
+        "status:regulatory-enforcement",
+        "status:regulatory-fine"
+      ]
+    },
+    {
+      "event_id": "event:article:6aa2337985dedaab29d4f704",
+      "source": "https://www.g-enews.com/view.php?ud=202611251902041746056c162803_1",
+      "section": "법·제도",
+      "headline": "증선위, 미공개중요정보 이용 코스닥 상장사 임직원 등 중수청 통보",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:regulatory-enforcement"
+      ]
+    }
+  ]
+}

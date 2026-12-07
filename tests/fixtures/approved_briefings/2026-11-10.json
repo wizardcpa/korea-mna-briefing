@@ -1,0 +1,479 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-10",
+  "input_sha256": "954cb54d9536515574f6d9c3d0f63830bbf3a5aa42d614a1b9f097eaebbaef9f",
+  "history_sha256": "313606e50f096a9c793a7806b35e3ae2dbc1db7521bd32de0a0c438850042f12",
+  "review": {
+    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
+    "reference_telegram_sha256": "8c055ab0c9e856594929858e22f7f0ccb9929568c6993908435c3e1021c57934",
+    "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/42718239894",
+    "history_commit": "c2730ac2e8ed5981b43b9c28bb5b0955240ab628",
+    "dispatched_cards": 26,
+    "control_cards": 25,
+    "reason": "당일 발송 26건과 고정 코드 재생 25건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+  },
+  "known_issues": [
+    {
+      "kind": "missing",
+      "source": "https://www.sedaily.com/article/20111774?ref=naver",
+      "source_statement": "40억 원 규모의 프리 시리즈A 투자 유치를 마무리했다고 9일 밝혔다.",
+      "reason": "투자자와 라운드, 투자 완료가 확인된다. 발송 직전 원장에 애드오아시스가 없고 재생 결과는 비거래 서비스로 제외했다.",
+      "expected": "애드오아시스 프리 시리즈A 40억원",
+      "expected_card": {
+        "event_id": "event:funding:애드오아시스:round:pre-a",
+        "source": "https://www.sedaily.com/article/20111774?ref=naver",
+        "section": "스타트업·IPO",
+        "headline": "애드오아시스, 교보증권 투자 유치… 광고 사업 협력 강화",
+        "notes": [
+          "- 프리 A | 관련 회사: 선보엔젤파트너스, JSG인베스트먼트"
+        ],
+        "stage": "VC/스타트업 투자",
+        "deal_status": "announced",
+        "terms": [
+          "amount:krw:40억",
+          "round:pre-a"
+        ]
+      }
+    },
+    {
+      "kind": "incomplete_headline",
+      "source": "https://www.cstimes.com/news/articleView.html?idxno=727265",
+      "source_statement": "잔여 지분 전량을 대상으로 현금 공개매수를 개시한다고 10일 밝혔다.",
+      "reason": "전송된 제목이 “잔여 지분”에서 끊긴다. 나스닥 상장 자회사의 현금 공개매수 개시가 핵심이다.",
+      "expected": "더블유게임즈, 더블다운인터액티브 잔여 지분 현금 공개매수 개시",
+      "corroborating_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000002",
+      "accepted_corrections": [
+        {
+          "headline": "더블유게임즈, 더블다운인터액티브 잔여 지분 현금 공개매수 개시"
+        },
+        {
+          "headline": "더블유게임즈, 자회사 더블다운인터액티브 잔여 지분 현금 공개매수 개시"
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "event_id": "event:leg:disposal|동일스틸럭스|대선조선|2026-11-09:9931400:6771412500",
+      "source": "https://www.vegannews.co.kr/news/article.html?no=402580",
+      "also": [
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109900702"
+      ],
+      "section": "국내 M&A",
+      "headline": "동일스틸럭스, 대선조선 지분 67억7141만원에 매각 완료",
+      "references": [
+        [
+          "- 관련 공시 1건 |",
+          "공시: 타법인 주식 처분",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109900702"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "completed",
+      "terms": [
+        "price:67.7141억원",
+        "stage:confirmed",
+        "status:completed"
+      ]
+    },
+    {
+      "event_id": "event:deal:더블다운인터액티브|더블유게임즈|acquisition",
+      "source": "https://www.cstimes.com/news/articleView.html?idxno=727265",
+      "also": [
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000002"
+      ],
+      "section": "국내 M&A",
+      "headline": "더블유게임즈, 자회사 더블다운인터액티브 잔여 지분",
+      "references": [
+        [
+          "- 관련 공시 1건 |",
+          "공시: 타법인 주식 취득",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000002"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed",
+        "status:tender-offer"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:jtbc",
+      "source": "https://www.yna.co.kr/view/AKR20261109019500005?input=1195m",
+      "also": [
+        "http://mbn.mk.co.kr/pages/news/newsView.php?category=mbn00007&news_seq_no=5229755",
+        "http://www.celuvmedia.com/article.php?aid=1794198411530568006",
+        "http://www.journalist.or.kr/news/article.html?no=62039",
+        "http://www.kookje.co.kr/news2011/asp/newsbody.asp?code=0200&key=20261109.99099002404",
+        "http://www.tvdaily.co.kr/read.php3?aid=17941879901808801002",
+        "http://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202611090026&t=NN",
+        "https://economist.co.kr/article/view/ecn202611090003",
+        "https://imnews.imbc.com/news/2026/econo/article/6864203_36932.html",
+        "https://isplus.com/article/view/isp202611090029",
+        "https://news.tf.co.kr/read/entertain/2386196.htm",
+        "https://www.ddaily.co.kr/page/view/2026110909064637874",
+        "https://www.ebn.co.kr/news/articleView.html?idxno=1730878",
+        "https://www.goodnews1.com/news/articleView.html?idxno=465993",
+        "https://www.hankookilbo.com/news/article/A2026110916040001618?did=NA",
+        "https://www.huffingtonpost.kr/article/261896",
+        "https://www.ikbc.co.kr/article/view/kbc202611090011",
+        "https://www.insight.co.kr/news/581220",
+        "https://www.jasm.co.kr/news/view/324644/?sc=Naver",
+        "https://www.jnilbo.com/news/articleView.html?idxno=90000080746",
+        "https://www.mdtoday.co.kr/news/articleView.html?idxno=623815",
+        "https://www.mk.co.kr/article/12202012",
+        "https://www.mk.co.kr/article/12202035",
+        "https://www.newscj.com/news/articleView.html?idxno=3447138",
+        "https://www.newscj.com/news/articleView.html?idxno=3447141",
+        "https://www.newscj.com/news/articleView.html?idxno=3447149",
+        "https://www.newscj.com/news/articleView.html?idxno=3447204",
+        "https://www.newsverse.kr/news/articleView.html?idxno=11876",
+        "https://www.sedaily.com/article/20111765?ref=naver",
+        "https://www.segye.com/newsView/20261109504830?OutUrl=naver",
+        "https://www.segye.com/newsView/20261109508258?OutUrl=naver",
+        "https://www.slist.kr/news/articleView.html?idxno=780054",
+        "https://www.smartbizn.com/news/articleView.html?idxno=158806",
+        "https://www.starnewskorea.com/broadcast-show/2026/11/09/2026110908055672778",
+        "https://www.xportsnews.com/article/2217423",
+        "https://www.ytn.co.kr/_ln/0106_202611090926188084",
+        "https://www.ytn.co.kr/_ln/0106_202611092325061337"
+      ],
+      "section": "M&A · 지역 확인 중",
+      "headline": "JTBC, 오늘 매각 공고…내년 1월 우선협상대상자 선정",
+      "additional_link": "https://www.huffingtonpost.kr/article/261896",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing",
+        "status:sale-notice-published"
+      ]
+    },
+    {
+      "event_id": "event:article:a4f8878887f0d0ad4480ad90",
+      "source": "https://www.ezyeconomy.com/news/articleView.html?idxno=241675",
+      "section": "국내 M&A",
+      "headline": "IPO 접은 SK에코플랜트···SK㈜ 완전 자회사 편입 추진",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "round:pre-ipo",
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:한화세미텍",
+      "source": "https://news.mtn.co.kr/article/2026110917352636132",
+      "section": "국내 M&A",
+      "headline": "한화세미텍, 신임 대표에 37세 김진우 총괄…매각설엔 \"사실무근\"",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing",
+        "status:denied"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:캐노피우스",
+      "source": "http://www.fins.co.kr/news/articleView.html?idxno=110474",
+      "also": [
+        "http://sateconomy.co.kr/news/view/1065610346625914",
+        "https://biz.newdaily.co.kr/site/data/html/2026/11/09/2026110900354.html",
+        "https://news.tf.co.kr/read/economy/2386736.htm",
+        "https://thetracker.co.kr/View.aspx?No=4304766",
+        "https://www.ajunews.com/view/20261110080106927",
+        "https://www.etoday.co.kr/news/view/2645986",
+        "https://www.hankyung.com/article/202611094728r",
+        "https://www.hankyung.com/article/2026110958471",
+        "https://www.investchosun.com/site/data/html_dir/2026/11/10/2026111080008.html",
+        "https://www.joongang.co.kr/article/25477055",
+        "https://www.newsfreezone.co.kr/news/articleView.html?idxno=718490",
+        "https://www.s-journal.co.kr/news/articleView.html?idxno=45186",
+        "https://www.sedaily.com/article/20112162?ref=naver",
+        "https://www.sedaily.com/article/20112182?ref=naver",
+        "https://www.sentv.co.kr/article/view/sentv202611100010"
+      ],
+      "section": "한국 연계 M&A",
+      "headline": "삼성화재, 英캐노피우스 경영권 인수 추진…해외보험 공략 가속",
+      "additional_link": "https://www.ajunews.com/view/20261110080106927",
+      "notes": [
+        "- 계약 체결",
+        "- 대상 지역: 영국"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "condition:control-transfer",
+        "price:2.26조원",
+        "price:3조원",
+        "stage:ongoing",
+        "status:contract"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:엘리시아",
+      "source": "https://www.mk.co.kr/article/12202798",
+      "also": [
+        "https://www.hankyung.com/article/202611094634r",
+        "https://www.sedaily.com/article/20112201?ref=naver"
+      ],
+      "section": "M&A · 지역 확인 중",
+      "headline": "고도파트너스, 유아용품 기업 엘리시아 인수한다 · 2,000억 원",
+      "additional_link": "https://www.hankyung.com/article/202611094634r",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:리버원",
+      "source": "https://www.tokenpost.kr/news/breaking/435457",
+      "section": "M&A · 지역 확인 중",
+      "headline": "세큐리타이즈($SECZ) 시간외 10% 올라…리버원 인수 추진",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:article:0e3c5d150da5f8d664baed2c",
+      "source": "https://www.mt.co.kr/stock/2026/11/10/2026110913020369063",
+      "section": "국내 M&A",
+      "headline": "PEF 인수 상장사 주가 출렁…발목 잡힌 PEF 엑시트",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:파이낸셜뉴스",
+      "source": "https://biz.chosun.com/stock/market_trend/2026/11/10/F25ZP6QSHBCQZF5R4JV5XYPFRQ/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "section": "M&A · 지역 확인 중",
+      "headline": "파이낸셜뉴스 경영권 매각 검토하나?… 잠재 원매자 물밑 접촉",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:deal:웰컴금융|인바이츠벤처스|failed-deal",
+      "source": "https://www.fnnews.com/news/202611090909063256",
+      "section": "M&A · 지역 확인 중",
+      "headline": "웰컴금융, 신기사 인바이츠벤처스 인수 '불발'",
+      "stage": "딜 무산/후속",
+      "deal_status": "failed",
+      "terms": [
+        "status:failed"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:jsr",
+      "source": "https://www.mt.co.kr/world/2026/11/09/2026110918385565123",
+      "also": [
+        "https://biz.sbs.co.kr/article_hub/20000345229?division=NAVER",
+        "https://biz.sbs.co.kr/article_hub/20000345231?division=NAVER",
+        "https://www.ajunews.com/view/20261109190256683",
+        "https://www.hankyung.com/article/2026110957861",
+        "https://www.newstopkorea.com/news/articleView.html?idxno=48893",
+        "https://www.yna.co.kr/view/AKR20261109145600073?input=1195m",
+        "https://www.ytn.co.kr/_ln/0104_202611091904415026"
+      ],
+      "section": "M&A · 지역 확인 중",
+      "headline": "미쓰이화학, JSR 15조에 인수…\"日 반도체 소재 재편 주도\"",
+      "additional_link": "https://www.hankyung.com/article/2026110957861",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "price:15조원",
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:삼성화재해상보험|포튜나탑코유한회사|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110800003",
+      "section": "주요 공시",
+      "headline": "삼성화재해상보험 - 타법인주식및출자증권취득결정",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:레시피그룹|머슬암드|merger",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109000190",
+      "section": "주요 공시",
+      "headline": "레시피그룹 - 회사합병결정",
+      "notes": [
+        "- 관련 회사: 머슬암드"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:article:21d14281e50fe03f7fb8c1c2",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109900498",
+      "section": "주요 공시",
+      "headline": "스피어 - 타법인주식및출자증권취득결정",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:씨플랫폼|투케이엠시스템즈|merger",
+      "source": "https://www.vegannews.co.kr/news/article.html?no=402605",
+      "section": "기업재편",
+      "headline": "씨플랫폼, 투케이엠시스템즈 흡수합병 결정",
+      "stage": "확정 딜/공시",
+      "deal_status": "signed",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:article:6cf32f128fcb9576ddf07ea9",
+      "source": "https://www.newsis.com/view/NISX20261109_0003860688",
+      "section": "지분투자",
+      "headline": "젠슨 황 스캔들 하루 전 네이버 1.3조 지분 투자 마무리…'AI 팩토리' 동맹 괜찮나",
+      "stage": "전략적 투자",
+      "deal_status": "announced",
+      "terms": [
+        "price:1.3조원"
+      ]
+    },
+    {
+      "event_id": "event:article:22f58a7a26f4b393b047bb9a",
+      "source": "https://www.etoday.co.kr/news/view/2645759",
+      "section": "시장 동향·업계 해설",
+      "headline": "포화된 하늘길에 새판짜기…항공업계, 통합·인수전 속도",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:funding:하이템포왈츠:round:pre-a",
+      "source": "https://www.m-i.kr/news/articleView.html?idxno=2016332",
+      "also": [
+        "https://www.econovill.com/news/articleView.html?idxno=756529"
+      ],
+      "section": "스타트업·IPO",
+      "headline": "하이템포왈츠, 12억원 투자 유치…모토몬트 해외 유통망 확대",
+      "additional_link": "https://www.econovill.com/news/articleView.html?idxno=756529",
+      "notes": [
+        "- 프리 A"
+      ],
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "amount:krw:12억",
+        "round:pre-a"
+      ]
+    },
+    {
+      "event_id": "event:funding:리젠이노팜:round:series-a",
+      "source": "https://www.thebell.co.kr/free/content/ArticleView.asp?key=202611090938371440103082",
+      "section": "스타트업·IPO",
+      "headline": "리젠이노팜, 시리즈A 유치…에임드바이오 2대주주 등극",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "amount:krw:50억",
+        "round:series-a"
+      ]
+    },
+    {
+      "event_id": "event:funding:위튼컴퍼니:round:seed",
+      "source": "https://www.mt.co.kr/future/2026/11/09/2026110910561862343",
+      "section": "스타트업·IPO",
+      "headline": "성분·함량 개인화한 스킨케어…위튼컴퍼니 시드투자 유치",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "round:seed"
+      ]
+    },
+    {
+      "event_id": "event:funding:제엠제코:amount:krw:150억",
+      "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611090806042980103752",
+      "section": "스타트업·IPO",
+      "headline": "제엠제코 150억 투자유치, IMM인베·삼성증권 등 참여",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "amount:krw:150억"
+      ]
+    },
+    {
+      "event_id": "event:article:b4abd3abd5c34be0e451035e",
+      "source": "https://www.gokorea.kr/news/articleView.html?idxno=884828",
+      "section": "스타트업·IPO",
+      "headline": "신규 상장 예비심사 신청 화제: 그레이스·패스트파이브·카카오페이증권 주목",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "status:ipo-applied"
+      ]
+    },
+    {
+      "event_id": "event:funding:업스테이지:round:series-c:tranche:2",
+      "source": "https://www.newsis.com/view/NISX20261109_0003861016",
+      "also": [
+        "http://www.worktoday.co.kr/news/articleView.html?idxno=91728"
+      ],
+      "section": "스타트업·IPO",
+      "headline": "업스테이지 \"엔비디아 투자 유치 예정\"…시리즈C 2차 진행",
+      "additional_link": "http://www.worktoday.co.kr/news/articleView.html?idxno=91728",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "process",
+      "terms": [
+        "round-tranche:2",
+        "round:series-c"
+      ]
+    },
+    {
+      "event_id": "event:policy:kftc:2026:merger-remedy-supervision",
+      "source": "https://www.yna.co.kr/view/AKR20261109037700002?input=1195m",
+      "also": [
+        "http://www.newsfc.co.kr/news/articleView.html?idxno=82326",
+        "https://biz.heraldcorp.com/article/10930140?ref=naver",
+        "https://news.einfomax.co.kr/news/articleView.html?idxno=4443717",
+        "https://news.sbs.co.kr/news/endPage.do?news_id=N1008836904&plink=ORI&cooper=NAVER",
+        "https://view.asiae.co.kr/article/2026110911240474606",
+        "https://www.ajunews.com/view/20261109092703514",
+        "https://www.busan.com/view/busan/view.php?code=2026110915372389586",
+        "https://www.dailian.co.kr/news/view/1712448/?sc=Naver",
+        "https://www.ddaily.co.kr/page/view/2026110910455281084",
+        "https://www.dt.co.kr/article/12093939?ref=naver",
+        "https://www.edaily.co.kr/News/Read?newsId=02469846645644080&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+        "https://www.etoday.co.kr/news/view/2645616",
+        "https://www.mediapen.com/news/view/1136158",
+        "https://www.mt.co.kr/economy/2026/11/09/2026110908410911150",
+        "https://www.nbntv.co.kr/news/articleView.html?idxno=4027197",
+        "https://www.news1.kr/economy/trend/6347247",
+        "https://www.newsian.co.kr/news/articleView.html?idxno=100868",
+        "https://www.newsis.com/view/NISX20261109_0003860043",
+        "https://www.newspim.com/news/view/20261109000289",
+        "https://www.pointe.co.kr/news/articleView.html?idxno=87353",
+        "https://www.thereport.co.kr/news/articleView.html?idxno=93165",
+        "https://www.widedaily.com/news/articleView.html?idxno=303087"
+      ],
+      "section": "법·제도",
+      "headline": "기업결합 후 시정조치 잘 지키나…이행감독기구 근거 마련",
+      "additional_link": "https://www.newsis.com/view/NISX20261109_0003860043",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": []
+    }
+  ]
+}

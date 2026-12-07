@@ -1,0 +1,322 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-12",
+  "input_sha256": "2ffb5c81f148cd36cd624126d686b97c59f59b5f4fb946ae73a5b077bf6424fb",
+  "history_sha256": "7d1bfd41734ab34a46ff8db88d816f73b3b4261c6b48558647308e4e99d1385b",
+  "review": {
+    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
+    "reference_telegram_sha256": "f06225736a55bab8f1e828ac13bf7b8cbf5da3978c127dd74b541cb99ab3accb",
+    "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/43117724642",
+    "history_commit": "64df1071ff0ba2e7764bf9ce77906e25fd591cc9",
+    "dispatched_cards": 22,
+    "control_cards": 21,
+    "reason": "당일 발송 22건과 고정 코드 재생 21건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+  },
+  "known_issues": [
+    {
+      "kind": "false_positive",
+      "source": "https://www.smarttoday.co.kr/ko-kr/articles/113641",
+      "source_statement": "인수는 지난 5월 완료됐지만 올해 상반기 연결손익에는 포테그라의 실적이 포함되지 않았다.",
+      "reason": "11월 회차에서 포테그라 인수를 새 확정 딜로 노출했다. 이번 소식은 인수 후 실적이다.",
+      "observed_card": {
+        "event_id": "event:article:b1e7ca98147cae0b53ef77dd",
+        "source": "https://www.smarttoday.co.kr/ko-kr/articles/113641",
+        "section": "M&A · 지역 확인 중",
+        "headline": "DB손보, 2.3조 포테그라 인수 후 첫 성적표",
+        "stage": "확정 딜/공시",
+        "deal_status": "announced",
+        "terms": [
+          "price:2.3조원",
+          "stage:confirmed"
+        ]
+      }
+    },
+    {
+      "kind": "incorrect_claim",
+      "source": "https://biz.chosun.com/stock/market_trend/2026/11/12/5HSTQQW27VAJLEKX4NVWZGZS7I/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "source_statement": "한편 부산EP는 넥스플렉스 인수 본입찰 국면에 진입했다는 평가를 받고 있다.",
+      "reason": "어펄마의 이전 이탈을 현재 넥스플렉스 매각 무산으로 분류했다. 당일 보도상 부산EP가 입찰을 진행 중이다.",
+      "expected": "부산EP 입찰 진행. 현재 거래에 status:failed 부여 금지.",
+      "corroborating_url": "https://www.thebell.co.kr/free/content/ArticleView.asp?key=202611091539350120106988",
+      "accepted_corrections": [
+        {
+          "stage": "진행 중 딜/매각설",
+          "deal_status": "process",
+          "terms": [],
+          "notes": null
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "event_id": "event:deal:vig|율곡|acquisition",
+      "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611110802075680102070",
+      "also": [
+        "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611110753077460105721"
+      ],
+      "section": "M&A · 지역 확인 중",
+      "headline": "VIG, 율곡 최종 인수 완료…항공 밸류체인 확장",
+      "additional_link": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611110753077460105721",
+      "stage": "확정 딜/공시",
+      "deal_status": "completed",
+      "terms": [
+        "stage:confirmed",
+        "status:completed"
+      ]
+    },
+    {
+      "event_id": "event:deal:노앤파트너스|워트인텔리전스|acquisition",
+      "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611110808599260102491",
+      "section": "M&A · 지역 확인 중",
+      "headline": "'우협 선정' 노앤파트너스, 다원파워트론 품는다",
+      "notes": [
+        "- 우선협상대상자 선정"
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:센트럴터미널코리아",
+      "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611110952041520102531",
+      "section": "국내 M&A",
+      "headline": "하나은행, 센트럴터미널코리아 인수금융 주선",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:article:bcb19698e1ed2b348e9471fc",
+      "source": "http://www.datanews.co.kr/news/article.html?no=147469",
+      "section": "국내 M&A",
+      "headline": "한진칼 최대주주 호반, 경영권 못 잡아도 남는 장사",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:deal:삼성화재|캐노피우스|acquisition",
+      "source": "https://www.fnnews.com/news/202611110808473832",
+      "also": [
+        "http://www.popcornnews.net/news/articleView.html?idxno=139559",
+        "https://weekly.donga.com/3/all/11/6455359/1",
+        "https://www.mdtoday.co.kr/news/articleView.html?idxno=624404"
+      ],
+      "section": "M&A · 지역 확인 중",
+      "headline": "삼성화재, 캐노피우스 인수...글로벌 이익기여도 20% 이상 확대 · 약 2조 2,646억 원",
+      "additional_link": "https://weekly.donga.com/3/all/11/6455359/1",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "condition:control-transfer",
+        "price:2.3조원",
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:넥스플렉스",
+      "source": "https://biz.chosun.com/stock/market_trend/2026/11/12/5HSTQQW27VAJLEKX4NVWZGZS7I/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "section": "국내 M&A",
+      "headline": "넥스플렉스 인수전서 발뺐던 어펄마, 부산EP행 확정되면 지분 동맹 타진",
+      "notes": [
+        "- 무산·철회"
+      ],
+      "stage": "딜 무산/후속",
+      "deal_status": "failed",
+      "terms": [
+        "status:failed"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:에스텍",
+      "source": "https://www.junggi.co.kr/news/articleView.html?idxno=38453",
+      "also": [
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261111000001",
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261111000002",
+        "https://www.fntimes.com/html/view.php?ud=20261111152251116a837df6494_18",
+        "https://www.ggilbo.com/news/articleView.html?idxno=1192647"
+      ],
+      "section": "국내 M&A",
+      "headline": "日 포스터전기, 에스텍 주당 2만4000원 공개매수",
+      "additional_link": "https://www.fntimes.com/html/view.php?ud=20261111152251116a837df6494_18",
+      "references": [
+        [
+          "- 관련 공시 2건 |",
+          "공시: 공개매수 신고",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261111000001"
+        ],
+        [
+          "- 관련 공시 2건 |",
+          "공시: 공개매수 설명서",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261111000002"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed",
+        "status:tender-offer"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:잇단",
+      "source": "http://www.newstomato.com/ReadNews.aspx?no=1320011&inflow=N",
+      "section": "M&A · 지역 확인 중",
+      "headline": "중복상장 규제 통했다…잇단 공개매수 후 자진상폐",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed",
+        "status:take-private",
+        "status:tender-offer"
+      ]
+    },
+    {
+      "event_id": "event:deal:오데시아|오픈ai|acquisition",
+      "source": "https://www.tokenpost.kr/news/breaking/436246",
+      "section": "M&A · 지역 확인 중",
+      "headline": "오픈AI, 여행 AI 스타트업 오데시아 인수…창업자도 합류",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:솔라에이엠홀딩스",
+      "source": "http://www.newstown.co.kr/news/articleView.html?idxno=721504",
+      "section": "M&A · 지역 확인 중",
+      "headline": "엔젠바이오, 솔라에이엠홀딩스 인수 추진…태양광 발전사업 진출",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:deal:lf|코크렙안양|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261111800716",
+      "section": "주요 공시",
+      "headline": "LF - 타법인주식및출자증권처분결정",
+      "notes": [
+        "- 관련 회사: 코크렙안양"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:article:0ac3dccb341ff0e82a9f7cb0",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261111800496",
+      "section": "주요 공시",
+      "headline": "삼양식품 - 타법인주식및출자증권취득결정",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:article:d48a18ee3c20b63c05c71eee",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261111000386",
+      "section": "주요 공시",
+      "headline": "에이플러스리얼티 - 주요사항보고서(주식교환ㆍ이전결정)",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:article:032feae7726d67917129ad90",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261111000344",
+      "section": "주요 공시",
+      "headline": "에이플러스에셋 - 주요사항보고서(주식교환ㆍ이전결정)",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:article:85a580010f4c6641a06b7401",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261111100027",
+      "section": "주요 공시",
+      "headline": "샘표식품 - 정정신고서제출요구( 2026.11.02. 제출 증권신고서(합병) )",
+      "stage": "확인 필요",
+      "deal_status": "review",
+      "terms": [
+        "status:filing-correction-requested"
+      ]
+    },
+    {
+      "event_id": "event:funding:레이와트:round:series-b",
+      "source": "https://www.hankyung.com/article/202611119863i",
+      "section": "스타트업·IPO",
+      "headline": "레이와트, 130억 추가 투자 유치…\"기술 고도화에 박차\"",
+      "notes": [
+        "- 시리즈 B"
+      ],
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "amount:krw:130억",
+        "round:series-b"
+      ]
+    },
+    {
+      "event_id": "event:article:88c84f0835a8ae0a86adee40",
+      "source": "https://www.etnews.com/20261111000118",
+      "section": "스타트업·IPO",
+      "headline": "스팩 합병상장 올해 5건 마무리 수순…퇴출은 27건째",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:article:0870fa2b3ac979bf7b6e4e8a",
+      "source": "https://www.dailybrief.co.kr/news/articleView.html?idxno=7278",
+      "section": "지배구조·상속·승계",
+      "headline": "포도자산운용, 부자간 지분증여...최대주주 변경",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "condition:control-transfer"
+      ]
+    },
+    {
+      "event_id": "event:governance-analysis:샘표:2026-11-12",
+      "source": "https://www.newstopkorea.com/news/articleView.html?idxno=48960",
+      "section": "지배구조·상속·승계",
+      "headline": "샘표,역합병추진에도 '짠내배당'…주주환원계획 '냉무'-IR",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:report:subsidiary-sale-rumor:인도네시아:kb뱅크",
+      "source": "https://www.the-today.com/news/articleView.html?idxno=93432",
+      "section": "지배구조·상속·승계",
+      "headline": "\"지배구조 변화 없다\" 반론권 칼 빼 든 KB뱅크…인니 인수설 정면 진화",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:denied"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,596 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-06",
+  "input_sha256": "b650687278650ba7d17ac23649898d449fe9149a5258ddfc59ae31c4b3123718",
+  "history_sha256": "3ae86984ef0fe561759e11ec3801f7a2ecb64c12c0fe7f18a7014541246ce5a3",
+  "review": {
+    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
+    "reference_telegram_sha256": "fdcfef248eda5e922c35c65ab8a3016c45f651af34308330b196d632d6da7278",
+    "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/42126186001",
+    "history_commit": "9002b428729171cd34a527777d247106543da35e",
+    "dispatched_cards": 39,
+    "control_cards": 31,
+    "reason": "당일 발송 39건과 고정 코드 재생 31건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+  },
+  "known_issues": [
+    {
+      "kind": "duplicate",
+      "source": "https://dealsite.co.kr/articles/172212",
+      "source_statement": "매각 대상은 동아에스티가 보유한 디앤티홀딩컴퍼니 지분 7.97% 전량",
+      "reason": "동아에스티의 같은 SPC 지분 처분 두 보도다. 이음PE의 별도 경영권 인수 보도와 합치면 안 된다.",
+      "expected": "한 카드에 동아에스티의 디앤티홀딩컴퍼니 보유분 매각으로 표기",
+      "same_deal_source": "https://www.dailypharm.com/user/news/344245?REFERER=NP",
+      "observed_card": {
+        "event_id": "event:ownership-transfer:디앤티",
+        "source": "https://dealsite.co.kr/articles/172212",
+        "also": [
+          "http://www.press9.kr/news/articleView.html?idxno=85691"
+        ],
+        "section": "국내 M&A",
+        "headline": "동아에스티, 디앤티 지분 전량 매각…2년 만에 투자금 4배 회수 · 399억 원",
+        "notes": [
+          "- 우선협상대상자 선정"
+        ],
+        "references": [
+          [
+            "- 중요 후속:",
+            "동아에스티, 디앤티 투자 지분 399억 매각…원금 4배 회수",
+            "http://www.press9.kr/news/articleView.html?idxno=85691"
+          ]
+        ],
+        "stage": "진행 중 딜/매각설",
+        "deal_status": "process",
+        "terms": [
+          "price:399억원",
+          "stage:ongoing",
+          "status:preferred-bidder"
+        ]
+      }
+    }
+  ],
+  "cards": [
+    {
+      "event_id": "event:deal:sk가스|sk어드밴스드|merger",
+      "source": "https://www.vegannews.co.kr/news/article.html?no=401056",
+      "also": [
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000217"
+      ],
+      "section": "국내 M&A",
+      "headline": "SK가스, SK어드밴스드와 무증자 합병 완료",
+      "notes": [
+        "- 거래 종결"
+      ],
+      "references": [
+        [
+          "- 관련 공시 1건 |",
+          "공시: 합병 종료보고",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000217"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "completed",
+      "terms": [
+        "stage:confirmed",
+        "status:completed"
+      ]
+    },
+    {
+      "event_id": "event:deal:다우cj컨소시엄|중앙일보|acquisition",
+      "source": "https://imnews.imbc.com/replay/2026/nw930/article/6863343_36996.html",
+      "also": [
+        "http://www.breaknews.com/1248579",
+        "http://www.newsfc.co.kr/news/articleView.html?idxno=82252",
+        "http://www.seouleconews.com/news/articleView.html?idxno=94809",
+        "https://www.ceoscoredaily.com/page/view/2026110516474454680",
+        "https://www.dailybrief.co.kr/news/articleView.html?idxno=7210",
+        "https://www.junggi.co.kr/news/articleView.html?idxno=38372",
+        "https://www.mdtoday.co.kr/news/articleView.html?idxno=623179"
+      ],
+      "section": "국내 M&A",
+      "headline": "다우-CJ컨소시엄, 중앙일보 5천200억 인수 계약",
+      "additional_link": "https://www.mdtoday.co.kr/news/articleView.html?idxno=623179",
+      "stage": "확정 딜/공시",
+      "deal_status": "signed",
+      "terms": [
+        "condition:control-transfer",
+        "price:5200억원",
+        "stage:confirmed",
+        "status:contract",
+        "status:preferred-bidder"
+      ]
+    },
+    {
+      "event_id": "event:deal:디앤티|이음pe|acquisition",
+      "source": "https://www.investchosun.com/site/data/html_dir/2026/11/05/2026110580143.html",
+      "also": [
+        "https://www.hankyung.com/article/202611058798r",
+        "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611051540150720102788"
+      ],
+      "section": "국내 M&A",
+      "headline": "이음PE, 의료용 디스플레이 업체 디앤티 인수 본계약 체결 · 약 5,000억 원",
+      "additional_link": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611051540150720102788",
+      "notes": [
+        "- 관련 회사: 하일랜드"
+      ],
+      "references": [
+        [
+          "- 중요 후속:",
+          "이음PE, 의료용 디스플레이社 디앤티 5000억에 인수…SPA 체결",
+          "https://www.hankyung.com/article/202611058798r"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "signed",
+      "terms": [
+        "price:5000억원",
+        "stage:confirmed",
+        "status:contract"
+      ]
+    },
+    {
+      "event_id": "event:deal:조원태|한진칼|acquisition",
+      "source": "https://www.pointdaily.co.kr/news/articleView.html?idxno=324846",
+      "section": "M&A · 지역 확인 중",
+      "headline": "조원태, JAL 보유 한진칼 지분 370억원에 인수…호반 압박 속 지배력 강화",
+      "references": [
+        [
+          "- 11/3 브리핑:",
+          "호반그룹, 한진칼 최대주주 등극…조원태 경영권 시험대 ↗",
+          "https://www.cstimes.com/news/articleView.html?idxno=726258"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "price:370억원",
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:funding:sk에코플랜트:round:pre-ipo",
+      "source": "https://bizhankook.com/articles/sk-ecoplant-becomes-sk-subsidiary.html",
+      "section": "국내 M&A",
+      "headline": "SK에코플랜트 IPO 포기, SK㈜ 완전 자회사화 추진",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "round:pre-ipo",
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:leg:disposal|동아에스티|디앤티홀딩컴퍼니|2026-11-05:100000000:39872053969",
+      "source": "https://www.dailypharm.com/user/news/344245?REFERER=NP",
+      "also": [
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105800408"
+      ],
+      "section": "국내 M&A",
+      "headline": "동아에스티, 디앤티홀딩컴퍼니 지분 399억원에 전량 매각",
+      "references": [
+        [
+          "- 관련 공시 1건 |",
+          "공시: 타법인 주식 처분",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105800408"
+        ]
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "price:399억원",
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:뮤직플랜트",
+      "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611050817326340109372",
+      "section": "국내 M&A",
+      "headline": "힐스프링인베, K팝 음반 유통사 '뮤직플랜트' 인수 추진",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:시지트로닉스",
+      "source": "https://dealsite.co.kr/articles/172069",
+      "section": "국내 M&A",
+      "headline": "시지트로닉스, 화장품사에 매각…공시 빠진 2차 증자 '변수' · 약 40억 원",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "price:40억원",
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:코어엔텍",
+      "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611050927048640103970",
+      "section": "국내 M&A",
+      "headline": "E&F PE-IS동서, '8000억 몸값' 코어엔텍 매각 재개",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing",
+        "status:process-restart"
+      ]
+    },
+    {
+      "event_id": "event:alias:네이버두나무|regulatory",
+      "source": "http://www.intn.co.kr/news/articleView.html?idxno=2054517",
+      "also": [
+        "https://www.digitaltoday.co.kr/news/articleView.html?idxno=712890",
+        "https://www.mdtoday.co.kr/news/articleView.html?idxno=623204",
+        "https://www.startuptoday.co.kr/news/articleView.html?idxno=818237"
+      ],
+      "section": "국내 M&A",
+      "headline": "공정위 '네이버-두나무 합병 초읽기' 보도 일축 \"확정된 바 없어\"",
+      "additional_link": "https://www.startuptoday.co.kr/news/articleView.html?idxno=818237",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "stage:ongoing",
+        "status:unconfirmed"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:버넥트",
+      "source": "https://www.the-stock.kr/news/articleView.html?idxno=33725",
+      "also": [
+        "https://www.mk.co.kr/article/12197845",
+        "https://www.newspim.com/news/view/20261105000128",
+        "https://www.newstopkorea.com/news/articleView.html?idxno=48793"
+      ],
+      "section": "국내 M&A",
+      "headline": "버넥트, 최대주주 지분 매각설 부인…\"경영권 매각 추진 사실 없어\"",
+      "additional_link": "https://www.mk.co.kr/article/12197845",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "rumor",
+      "terms": [
+        "stage:ongoing",
+        "status:denied"
+      ]
+    },
+    {
+      "event_id": "event:article:8c57b595e6fcbc96f4f1abee",
+      "source": "https://biz.heraldcorp.com/article/10926614?ref=naver",
+      "section": "국내 M&A",
+      "headline": "호반 이어 조원태 회장도 기업결합 심사…한진칼 최대주주 ‘핑퐁전’",
+      "stage": "공정위/규제",
+      "deal_status": "regulatory_review",
+      "terms": [
+        "status:regulatory-review"
+      ]
+    },
+    {
+      "event_id": "event:alias:dl그룹카리플렉스|acquisition",
+      "source": "https://www.industrynews.co.kr/news/articleView.html?idxno=88958",
+      "also": [
+        "https://www.safetimes.co.kr/news/articleView.html?idxno=247204",
+        "https://www.thepublic.kr/news/articleView.html?idxno=325287"
+      ],
+      "section": "M&A · 지역 확인 중",
+      "headline": "DL케미칼, 카리플렉스 매각 추진…글랜우드PE와 구속력 있는 MOU",
+      "additional_link": "https://www.thepublic.kr/news/articleView.html?idxno=325287",
+      "notes": [
+        "- 우선협상대상자 선정 | 관련 회사: DL그룹"
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:골프존카운티",
+      "source": "https://www.bloter.net/news/articleView.html?idxno=677820",
+      "also": [
+        "http://www.enewstoday.co.kr/news/articleView.html?idxno=2488840",
+        "https://view.asiae.co.kr/article/2026110515200591348",
+        "https://www.ddaily.co.kr/page/view/2026110518183872974",
+        "https://www.kyeonggi.com/article/20261105580421",
+        "https://www.pointdaily.co.kr/news/articleView.html?idxno=324900"
+      ],
+      "section": "M&A · 지역 확인 중",
+      "headline": "'경쟁 탈락' vs '하루 전 파기'…골프존카운티 매각 '점입가경'",
+      "additional_link": "https://www.kyeonggi.com/article/20261105580421",
+      "notes": [
+        "- 관련 회사: MBK파트너스, 골프존홀딩스"
+      ],
+      "references": [
+        [
+          "- 중요 후속:",
+          "\"골프존카운티 매각 수용해야\" 터톤캐피탈, 골프존홀딩스에 주주서한",
+          "https://view.asiae.co.kr/article/2026110515200591348"
+        ]
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing",
+        "status:shareholder-reaction"
+      ]
+    },
+    {
+      "event_id": "event:deal:ls글로벌|ls메탈|acquisition",
+      "source": "https://www.fetv.co.kr/news/articleView.html?idxno=313187",
+      "also": [
+        "http://www.hansbiz.co.kr/news/articleView.html?idxno=880300",
+        "https://www.ajunews.com/view/20261105163320777",
+        "https://www.edaily.co.kr/News/Read?newsId=06340246645642768&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+        "https://www.gokorea.kr/news/articleView.html?idxno=884272",
+        "https://www.newsmap.co.kr/news/articleView.html?idxno=4862"
+      ],
+      "section": "M&A · 지역 확인 중",
+      "headline": "LS글로벌, LS메탈 사업 인수…매출 1.3조 통합법인 'LS메탈플러스' 출범",
+      "additional_link": "https://www.edaily.co.kr/News/Read?newsId=06340246645642768&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:article:1e6a3f95d56c60eccbb51919",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000324",
+      "section": "주요 공시",
+      "headline": "엘에스메탈 - 특수관계인에대한영업양도",
+      "notes": [
+        "- 대상 지역: 한국"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:article:7eee2098676510562f7857ae",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000460",
+      "section": "주요 공시",
+      "headline": "비엘팜텍 - 주요사항보고서(타법인주식및출자증권양도결정)",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:article:4644b283bb56188f2d0539a9",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000481",
+      "also": [
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000533",
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000539"
+      ],
+      "section": "주요 공시",
+      "headline": "서앤파트너스 - 타법인주식및출자증권취득결정",
+      "references": [
+        [
+          "- 관련 공시 2건 |",
+          "공시: 타법인 주식 취득",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000533"
+        ],
+        [
+          "- 관련 공시 2건 |",
+          "공시: 타법인 주식 취득",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000539"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:한국철강",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000204",
+      "section": "주요 공시",
+      "headline": "한국철강 - 공개매수에관한의견표명서",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed",
+        "status:tender-offer"
+      ]
+    },
+    {
+      "event_id": "event:article:b9bae76a7e29dd14f3ccccdb",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000310",
+      "section": "주요 공시",
+      "headline": "엘에스글로벌인코퍼레이티드 - 특수관계인으로부터영업양수",
+      "notes": [
+        "- 대상 지역: 한국"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:article:2e0fcdbaea9268d83d59eba2",
+      "source": "https://www.newsquest.co.kr/news/articleView.html?idxno=304351",
+      "section": "시장 동향·업계 해설",
+      "headline": "“비주력 매각+미국 합작사…CJ제일제당, 재무구조·원가 경쟁력 동시에 잡는다”",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:article:5f5533931bf38823176ec869",
+      "source": "https://www.bloter.net/news/articleView.html?idxno=677807",
+      "section": "시장 동향·업계 해설",
+      "headline": "[한진칼 지분 경쟁] 금호는 차익실현 대우는 인수 철회...호반의 세번째 선택은",
+      "stage": "딜 무산/후속",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:funding:에이치에너지:amount:krw:250억",
+      "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611050937066840103880",
+      "section": "스타트업·IPO",
+      "headline": "에이치에너지, 250억 투자유치 추진…스틱 후속 참여",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "process",
+      "terms": [
+        "funding-target:krw:250억",
+        "status:funding-process"
+      ]
+    },
+    {
+      "event_id": "event:funding:에이아이비즈:round:series-a",
+      "source": "https://www.mt.co.kr/industry/2026/11/05/2026110514212620554",
+      "section": "스타트업·IPO",
+      "headline": "에이아이비즈, 시리즈 A 투자 유치로 'AI 제조 에이전트' 강화",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "round:series-a"
+      ]
+    },
+    {
+      "event_id": "event:capital-market:그레이스:ipo",
+      "source": "https://www.etoday.co.kr/news/view/2644704",
+      "section": "스타트업·IPO",
+      "headline": "그레이스, 상장예비심사 청구",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "status:ipo-applied"
+      ]
+    },
+    {
+      "event_id": "event:deal:sk|최태원|strategic-stake",
+      "source": "https://news.mtn.co.kr/article/2026110516342245420",
+      "also": [
+        "http://weekly.chosun.com/news/articleView.html?idxno=56888",
+        "http://www.iminju.net/news/articleView.html?idxno=172028",
+        "http://www.joseilbo.com/news/news_read.php?uid=579041&class=53&grp=",
+        "http://www.queen.co.kr/news/articleView.html?idxno=465886",
+        "http://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202611050192&t=NN",
+        "https://biz.newdaily.co.kr/site/data/html/2026/11/05/2026110500325.html",
+        "https://economist.co.kr/article/view/ecn202611050047",
+        "https://magazine.hankyung.com/business/article/202611059241b",
+        "https://news.dealsitetv.com/articles/178155",
+        "https://www.bloter.net/news/articleView.html?idxno=677894",
+        "https://www.businesspost.co.kr/BP?command=article_view&num=451318",
+        "https://www.ceoscoredaily.com/page/view/2026110518293610831",
+        "https://www.dailian.co.kr/news/view/1711461/?sc=Naver",
+        "https://www.dt.co.kr/article/12093525?ref=naver",
+        "https://www.ebn.co.kr/news/articleView.html?idxno=1730664",
+        "https://www.ekn.kr/web/view.php?key=20261105025126035",
+        "https://www.etnews.com/20261105000473",
+        "https://www.greened.kr/news/articleView.html?idxno=353988",
+        "https://www.hankyung.com/article/202611058941H",
+        "https://www.joongang.co.kr/article/25476137",
+        "https://www.joongang.co.kr/article/25476204",
+        "https://www.kmib.co.kr/article/20261105501845",
+        "https://www.kyeonggi.com/article/20261105580552",
+        "https://www.mt.co.kr/industry/2026/11/05/2026110517142516318",
+        "https://www.munhwa.com/article/11629136?ref=naver",
+        "https://www.mydaily.co.kr/page/view/2026110517235637561",
+        "https://www.news1.kr/industry/general-industry/6344543",
+        "https://www.news1.kr/industry/general-industry/6344647",
+        "https://www.newsinside.kr/news/articleView.html?idxno=5041268",
+        "https://www.newspim.com/news/view/20261105001314",
+        "https://www.newsway.co.kr/news/view?ud=2026110517294703220",
+        "https://www.sportsseoul.com/news/read/1647381?ref=naver"
+      ],
+      "section": "지배구조·상속·승계",
+      "headline": "최태원 SK그룹 회장, 9440억원 규모 지분 매각 완료",
+      "additional_link": "https://www.ebn.co.kr/news/articleView.html?idxno=1730664",
+      "stage": "확정 딜/공시",
+      "deal_status": "completed",
+      "terms": [
+        "price:9440억원",
+        "stage:confirmed",
+        "stake-ratio:15.49",
+        "status:completed"
+      ]
+    },
+    {
+      "event_id": "event:deal:김동선|한화m&s|strategic-stake",
+      "source": "http://www.smarttimes.co.kr/news/articleView.html?idxno=50359",
+      "also": [
+        "http://www.kjdaily.com/article.php?aid=1793891110691382276",
+        "http://www.newsfc.co.kr/news/articleView.html?idxno=82273",
+        "http://www.whitepaper.co.kr/news/articleView.html?idxno=268490",
+        "https://www.delighti.co.kr/news/articleView.html?idxno=124467",
+        "https://www.joongang.co.kr/article/25476134",
+        "https://www.joongang.co.kr/article/25476189",
+        "https://www.ytn.co.kr/_ln/0102_202611051739470838",
+        "https://www.ziksir.com/news/articleView.html?idxno=152264"
+      ],
+      "section": "지배구조·상속·승계",
+      "headline": "김동선, 1838억원 공개매수 마무리…한화M&S 최대주주 올라",
+      "additional_link": "https://www.ziksir.com/news/articleView.html?idxno=152264",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "price:1838억원",
+        "stage:confirmed",
+        "status:shareholder-reaction",
+        "status:tender-offer"
+      ]
+    },
+    {
+      "event_id": "event:deal:한진칼|호반|strategic-stake",
+      "source": "https://sateconomy.co.kr/news/view/1065593967907762",
+      "also": [
+        "http://www.opinionnews.co.kr/news/articleView.html?idxno=146682",
+        "http://www.smedaily.co.kr/news/articleView.html?idxno=365726",
+        "https://weekly.donga.com/3/all/11/6447916/1",
+        "https://www.cbci.co.kr/news/articleView.html?idxno=623467",
+        "https://www.jnilbo.com/news/articleView.html?idxno=90000080111",
+        "https://www.koreareport.co.kr/news/articleView.html?idxno=54324",
+        "https://www.pinpointnews.co.kr/news/articleView.html?idxno=501608",
+        "https://www.sentv.co.kr/article/view/sentv202611050175",
+        "https://www.seoulfn.com/news/articleView.html?idxno=641959"
+      ],
+      "section": "지배구조·상속·승계",
+      "headline": "한진칼 최대주주, 호반건설로 변경 확정…지분 20.69% 확보",
+      "additional_link": "https://www.cbci.co.kr/news/articleView.html?idxno=623467",
+      "references": [
+        [
+          "- 11/3 브리핑:",
+          "호반그룹, 한진칼 최대주주 등극…조원태 경영권 시험대 ↗",
+          "https://www.cstimes.com/news/articleView.html?idxno=726258"
+        ]
+      ],
+      "stage": "전략적 투자",
+      "deal_status": "announced",
+      "terms": [
+        "stake-ratio:20.69",
+        "status:regulatory-review"
+      ]
+    },
+    {
+      "event_id": "event:governance-analysis:카카오:2026-11-05",
+      "source": "https://it.chosun.com/news/articleView.html?idxno=3000000000331",
+      "section": "지배구조·상속·승계",
+      "headline": "카카오, 상장 심사 지연에 분할 연기… AI 투자·주주환원 계획 손질",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:governance-analysis:코콤:2026-11-05",
+      "source": "https://www.sentv.co.kr/article/view/sentv202611040217",
+      "section": "지배구조·상속·승계",
+      "headline": "적자 전환에도 승계는 착착…코콤, 저평가 속 지분 증여",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    }
+  ]
+}

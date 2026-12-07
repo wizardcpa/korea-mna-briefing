@@ -1,0 +1,557 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-23",
+  "input_sha256": "c4c3bd26d6c773da8c4eb2b7b2d0bb6cbb8c040a96b35b4bef2fb2e2cab21438",
+  "history_sha256": "a4c639ee3abb3714b869c7c37ec005f4bbea5b06b78cc9188cea83ec20a2cf79",
+  "review": {
+    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
+    "reference_telegram_sha256": "5e6a444c1822edeb6ac134cf08fa2c85d4f5ef6fc0b4811f8443a1eaa7a2cba3",
+    "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/45081777002",
+    "history_commit": "cac8529d56c31146c82ae96e25443d93a693c34d",
+    "dispatched_cards": 40,
+    "control_cards": 29,
+    "reason": "당일 발송 40건과 고정 코드 재생 29건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+  },
+  "cards": [
+    {
+      "event_id": "event:leg:remaining-stake|lg유플러스|볼트업|카카오모빌리티",
+      "source": "https://www.gokorea.kr/news/articleView.html?idxno=886707",
+      "also": [
+        "http://www.newskr.kr/news/articleView.html?idxno=108194",
+        "http://www.newstomato.com/ReadNews.aspx?no=1321285&inflow=N",
+        "http://www.srtimes.kr/news/articleView.html?idxno=218248",
+        "http://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202611200121&t=NN",
+        "https://biz.chosun.com/it-science/ict/2026/11/20/VYNCMJMCUBDN5B22EKKBSMRY3E/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+        "https://biz.sbs.co.kr/article_hub/20000347878?division=NAVER",
+        "https://it.chosun.com/news/articleView.html?idxno=3000000001544",
+        "https://www.cstimes.com/news/articleView.html?idxno=728826",
+        "https://www.ddaily.co.kr/page/view/2026112016101177364",
+        "https://www.edaily.co.kr/News/Read?newsId=01577686645648016&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+        "https://www.g-enews.com/view.php?ud=202611201833382640112616b072_1",
+        "https://www.livebiz.today/news/articleView.html?idxno=206747",
+        "https://www.newsinside.kr/news/articleView.html?idxno=5052891",
+        "https://www.newsis.com/view/NISX20261120_0003877084",
+        "https://www.newsway.co.kr/news/view?ud=2026112016222705625",
+        "https://www.yna.co.kr/view/AKR20261120139400017?input=1195m"
+      ],
+      "section": "국내 M&A",
+      "headline": "LG유플러스, 510억 원에 볼트업 지분 전량 인수하며 전기차 충전 시장 장악 나선다",
+      "additional_link": "https://www.yna.co.kr/view/AKR20261120139400017?input=1195m",
+      "notes": [
+        "- 관련 회사: LGU+, 카카오모빌리티"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "price:510억원",
+        "stage:confirmed",
+        "stake-ratio:100"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:덕원산업",
+      "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611201051311120103094",
+      "section": "국내 M&A",
+      "headline": "'현대차 벤더' 덕원산업, 경영권 매각 추진",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:전분당",
+      "source": "https://www.sedaily.com/article/20117345?ref=naver",
+      "section": "국내 M&A",
+      "headline": "‘케이카’ 품은 캑터스PE, CJ제일제당 전분당 인수 추진",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:카디프생명",
+      "source": "https://www.financialpost.co.kr/news/articleView.html?idxno=302381",
+      "also": [
+        "http://www.the-biz.co.kr/news/articleView.html?idxno=731751",
+        "https://biz.heraldcorp.com/article/10943903?ref=naver",
+        "https://www.m-i.kr/news/articleView.html?idxno=2021662"
+      ],
+      "section": "국내 M&A",
+      "headline": "한국투자금융그룹, 카디프생명 '작지만 필요' 인수전 촉각 · 약 800억 원 거론",
+      "additional_link": "http://www.the-biz.co.kr/news/articleView.html?idxno=731751",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:article:be806052036234bfdb4a2149",
+      "source": "https://www.yna.co.kr/view/AKR20261121045900002?input=1195m",
+      "section": "국내 M&A",
+      "headline": "네파·두나무, 공정위 이후엔…지분규제·대주주변경 '당국관문'",
+      "stage": "공정위/규제",
+      "deal_status": "regulatory_review",
+      "terms": []
+    },
+    {
+      "event_id": "event:deal:손정의|sk하이닉스|acquisition-inquiry",
+      "source": "https://www.newsis.com/view/NISX20261121_0003877698",
+      "also": [
+        "http://www.newstomato.com/ReadNews.aspx?no=1321316&inflow=N",
+        "https://bizhankook.com/articles/masayoshi-son-sk-hynix-acquisition-bid.html",
+        "https://it.chosun.com/news/articleView.html?idxno=3000000001559",
+        "https://www.aitimes.com/news/articleView.html?idxno=217653",
+        "https://www.donga.com/news/Economy/article/all/20261122/135068848/2",
+        "https://www.etnews.com/20261121000040",
+        "https://www.g-enews.com/view.php?ud=202611211300241333112616b072_1",
+        "https://www.hidomin.com/news/articleView.html?idxno=730346",
+        "https://www.ichannela.com/news/main/news_detailPage.do?publishId=000000561033",
+        "https://www.jemin.com/news/articleView.html?idxno=847981",
+        "https://www.jnilbo.com/news/articleView.html?idxno=90000085198",
+        "https://www.kpinews.kr/newsView/1065582775784258",
+        "https://www.newsworks.co.kr/news/articleView.html?idxno=903920",
+        "https://www.sedaily.com/article/20117215?ref=naver",
+        "https://www.topstarnews.net/news/articleView.html?idxno=16282379"
+      ],
+      "section": "국내 M&A",
+      "headline": "\"소프트뱅크 손정의, SK하이닉스 1조달러 인수 검토했다 중단\"",
+      "additional_link": "https://www.donga.com/news/Economy/article/all/20261122/135068848/2",
+      "notes": [
+        "- 인수 가능성 타진 · 현재 검토 중단"
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "status:acquisition-inquiry"
+      ]
+    },
+    {
+      "event_id": "event:deal:hlb|hlb생명과학|merger",
+      "source": "https://www.fntimes.com/html/view.php?ud=2026112008360924187fd637f543_18",
+      "section": "M&A · 지역 확인 중",
+      "headline": "HLB, HLB생명과학 흡수합병 재추진…“신약 경쟁력 강화”",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing",
+        "status:process-restart"
+      ]
+    },
+    {
+      "event_id": "event:deal:hlb|지난|merger",
+      "source": "https://www.mdtoday.co.kr/news/articleView.html?idxno=626688",
+      "section": "M&A · 지역 확인 중",
+      "headline": "HLB, 지난해 무산된 합병 다시 추진…\"경영 효율화 필요성 여전\"",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing",
+        "status:process-restart"
+      ]
+    },
+    {
+      "event_id": "event:deal:셰일가스|포스코인터내셔널|acquisition",
+      "source": "http://sateconomy.co.kr/news/view/1065607098461253",
+      "also": [
+        "https://www.kpinews.kr/newsView/1065577809294595"
+      ],
+      "section": "해외 주요 M&A",
+      "headline": "포스코인터, 美 셰일가스 인수 완료…북미 가스 생산기반 확보",
+      "additional_link": "https://www.kpinews.kr/newsView/1065577809294595",
+      "notes": [
+        "- 대상 지역: 미국"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "completed",
+      "terms": [
+        "stage:confirmed",
+        "status:completed"
+      ]
+    },
+    {
+      "event_id": "event:article:54f626a17cbca6dd594855b1",
+      "source": "https://www.hankyung.com/article/202611211022r",
+      "section": "국내 M&A",
+      "headline": "IMM, 현대LNG 매각 완료…산업부 이중심사 1년 만에 뚫었다",
+      "stage": "확정 딜/공시",
+      "deal_status": "completed",
+      "terms": [
+        "stage:confirmed",
+        "status:completed"
+      ]
+    },
+    {
+      "event_id": "event:leg:acquisition|로크웰오토메이션|agilox|company",
+      "source": "https://www.vegannews.co.kr/news/article.html?no=409589",
+      "also": [
+        "https://zdnet.co.kr/view/?no=20261121091049"
+      ],
+      "section": "해외 주요 M&A",
+      "headline": "로크웰오토메이션, AGILOX 인수 계약…AMR 사업 확대",
+      "additional_link": "https://zdnet.co.kr/view/?no=20261121091049",
+      "notes": [
+        "- 대상 지역: 오스트리아"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "signed",
+      "terms": [
+        "stage:confirmed",
+        "status:contract"
+      ]
+    },
+    {
+      "event_id": "event:leg:acquisition|mbk파트너스|와콤|company",
+      "source": "https://www.mk.co.kr/article/12215508",
+      "also": [
+        "http://www.inews24.com/view/2028897",
+        "http://www.newstomato.com/ReadNews.aspx?no=1321317&inflow=N",
+        "https://biz.chosun.com/international/international_economy/2026/11/21/OCKCI5T4NNCQRC3V7GN7YM6CGI/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+        "https://biz.heraldcorp.com/article/10944723?ref=naver",
+        "https://news.sbs.co.kr/news/endPage.do?news_id=N1008857086&plink=ORI&cooper=NAVER",
+        "https://www.ajunews.com/view/20261121173923119",
+        "https://www.dt.co.kr/article/12096417?ref=naver",
+        "https://www.etoday.co.kr/news/view/2651215",
+        "https://www.g-enews.com/view.php?ud=202611211706473782bb91c46fcd_1",
+        "https://www.hankyung.com/article/2026112224781",
+        "https://www.investchosun.com/site/data/html_dir/2026/11/22/2026112280045.html",
+        "https://www.kbmaeil.com/article/20261121500126",
+        "https://www.khan.co.kr/article/202611211636001",
+        "https://www.kukinews.com/article/view/kuk202611210025",
+        "https://www.mdtoday.co.kr/news/articleView.html?idxno=626833",
+        "https://www.mk.co.kr/article/12215656",
+        "https://www.pinpointnews.co.kr/news/articleView.html?idxno=506627",
+        "https://www.sedaily.com/article/20117248?ref=naver",
+        "https://www.sedaily.com/article/20117347?ref=naver",
+        "https://www.yna.co.kr/view/AKR20261121040900073?input=1195m",
+        "https://www.ytn.co.kr/_ln/0104_202611211733121987"
+      ],
+      "section": "한국 연계 M&A",
+      "headline": "MBK파트너스, ‘삼성S펜’ 기술 日 와콤 인수 추진",
+      "additional_link": "https://www.etoday.co.kr/news/view/2651215",
+      "notes": [
+        "- 계약 체결 | 관련 회사: 삼성전자",
+        "- 대상 지역: 일본"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "price:1.16조원",
+        "price:1.1조원",
+        "price:1.2조원",
+        "price:1030엔",
+        "price:1조원",
+        "stage:ongoing",
+        "status:contract",
+        "status:tender-offer"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:더플레이어스cc",
+      "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611200914330980108978",
+      "section": "국내 M&A",
+      "headline": "협진커넥터, 더플레이어스CC 2000억에 인수 추진",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "price:2000억원",
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:decartai",
+      "source": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008858180&plink=ORI&cooper=NAVER",
+      "also": [
+        "http://www.opinionnews.co.kr/news/articleView.html?idxno=147344",
+        "https://www.chosun.com/economy/tech_it/2026/11/22/7YG5QQNFHVGTZK7A45ZPKMX53A/?utm_source=naver&utm_medium=referral&utm_campaign=naver-news",
+        "https://www.ddaily.co.kr/page/view/2026112308010620996",
+        "https://www.dt.co.kr/article/12096603?ref=naver"
+      ],
+      "section": "해외 주요 M&A",
+      "headline": "아마존, 이스라엘계 AI 스타트업 '데카르트' 10조 원 인수 막바지",
+      "additional_link": "https://www.dt.co.kr/article/12096603?ref=naver",
+      "notes": [
+        "- 대상 지역: 이스라엘"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "price:10조원",
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:deal:bcpepangeacayman2|sk하이닉스|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261120800721",
+      "section": "주요 공시",
+      "headline": "SK하이닉스 - [기재정정]타법인주식및출자증권취득결정",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:hem파마|나이스헬스디바이스코퍼레이션|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261120900615",
+      "section": "주요 공시",
+      "headline": "HEM파마 - 타법인주식및출자증권취득결정",
+      "notes": [
+        "- 관련 회사: 나이스헬스디바이스코퍼레이션"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:다원시스|워트인텔리전스|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261120900784",
+      "section": "주요 공시",
+      "headline": "다원시스 - 타법인주식및출자증권처분결정",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:메쎄이상|한산마케팅연구원|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261120900609",
+      "section": "주요 공시",
+      "headline": "메쎄이상 - 타법인주식및출자증권취득결정(자율공시)",
+      "notes": [
+        "- 관련 회사: 한산마케팅연구원"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:김기철외3인|드림인사이트|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261120900959",
+      "section": "주요 공시",
+      "headline": "드림인사이트 - 최대주주변경을수반하는주식양수도계약체결",
+      "stage": "확정 딜/공시",
+      "deal_status": "signed",
+      "terms": [
+        "condition:control-transfer",
+        "stage:confirmed",
+        "status:contract"
+      ]
+    },
+    {
+      "event_id": "event:leg:disposal|현대엘리베이터|현대무벡스|2026-11-20:6500000:102570000000",
+      "source": "http://www.4th.kr/news/articleView.html?idxno=2122398",
+      "also": [
+        "http://www.biztribune.co.kr/news/articleView.html?idxno=362972",
+        "http://www.cctimes.kr/news/articleView.html?idxno=938443",
+        "http://www.econonews.co.kr/news/articleView.html?idxno=447513",
+        "http://www.enewstoday.co.kr/news/articleView.html?idxno=2495500",
+        "http://www.hansbiz.co.kr/news/articleView.html?idxno=885880",
+        "http://www.yonhapnewstv.co.kr/news/AKR20261122104231F6M",
+        "https://biz.heraldcorp.com/article/10944950?ref=naver",
+        "https://biz.sbs.co.kr/article_hub/20000348006?division=NAVER",
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261120800877",
+        "https://news.tf.co.kr/read/economy/2391826.htm",
+        "https://view.asiae.co.kr/article/2026112210092843466",
+        "https://www.ajunews.com/view/20261122093702310",
+        "https://www.businessplus.kr/news/articleView.html?idxno=120255",
+        "https://www.businesspost.co.kr/BP?command=article_view&num=452584",
+        "https://www.cbci.co.kr/news/articleView.html?idxno=629530",
+        "https://www.dailian.co.kr/news/view/1718082/?sc=Naver",
+        "https://www.dt.co.kr/article/12096490?ref=naver",
+        "https://www.edaily.co.kr/News/Read?newsId=01302166645648344&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+        "https://www.etoday.co.kr/news/view/2651281",
+        "https://www.fnnews.com/news/202611220949056575",
+        "https://www.fnnews.com/news/202611221813544033",
+        "https://www.gukjenews.com/news/articleView.html?idxno=3759503",
+        "https://www.inews365.com/news/article.html?no=944527",
+        "https://www.jbnews.com/news/articleView.html?idxno=1516564",
+        "https://www.m-i.kr/news/articleView.html?idxno=2021696",
+        "https://www.moneystorm.kr/news/articleView.html?idxno=8702",
+        "https://www.mt.co.kr/industry/2026/11/23/2026112210193319700",
+        "https://www.news1.kr/industry/general-industry/6361846",
+        "https://www.newsis.com/view/NISX20261122_0003877967",
+        "https://www.newstopkorea.com/ko-kr/articles/49228",
+        "https://www.newsway.co.kr/news/view?ud=2026112213200715006",
+        "https://www.public25.com/news/articleView.html?idxno=58788",
+        "https://www.sedaily.com/article/20117474?ref=naver",
+        "https://www.sidae.com/article/2026112211170153421",
+        "https://www.smarttoday.co.kr/ko-kr/articles/113945",
+        "https://www.wolyo.co.kr/news/articleView.html?idxno=320862",
+        "https://www.yna.co.kr/view/AKR20261122015300003?input=1195m",
+        "https://www.ziksir.com/news/articleView.html?idxno=154244"
+      ],
+      "section": "지분투자",
+      "headline": "현대엘리베이터, 무벡스 지분 1026억 매각…배당 확대",
+      "additional_link": "https://www.yna.co.kr/view/AKR20261122015300003?input=1195m",
+      "notes": [
+        "- 관련 회사: 현대무벡스"
+      ],
+      "references": [
+        [
+          "- 중요 후속:",
+          "현대엘리베이터, 현대무벡스 지분 5.8% 1천25억에 매각",
+          "https://www.jbnews.com/news/articleView.html?idxno=1516564"
+        ],
+        [
+          "- 관련 공시 1건 |",
+          "공시: 타법인 주식 처분",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261120800877"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "price:1000억원",
+        "price:1025억원",
+        "price:1026억원",
+        "stake-ratio:5.8",
+        "status:failed"
+      ]
+    },
+    {
+      "event_id": "event:leg:reported-stake-sale|얼라인|jb금융|769억원",
+      "source": "https://www.sentv.co.kr/article/view/sentv202611200100",
+      "section": "지분투자",
+      "headline": "얼라인, 합병 검토 요구 철회 두 달 만에 JB금융 지분 769억원 매각",
+      "stage": "전략적 투자",
+      "deal_status": "announced",
+      "terms": [
+        "price:769억원"
+      ]
+    },
+    {
+      "event_id": "event:leg:conversion|sk하이닉스|키옥시아|14.1%",
+      "source": "https://www.yna.co.kr/view/AKR20261120068951003?input=1195m",
+      "also": [
+        "http://www.iminju.net/news/articleView.html?idxno=172846",
+        "http://www.inews24.com/view/2028777",
+        "http://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202611200119&t=NN",
+        "https://biz.newdaily.co.kr/site/data/html/2026/11/20/2026112050283.html",
+        "https://news.einfomax.co.kr/news/articleView.html?idxno=4445796",
+        "https://news.tf.co.kr/read/economy/2391715.htm",
+        "https://view.asiae.co.kr/article/2026112016504346071",
+        "https://www.asiatoday.co.kr/kn/view.php?key=20261122010008230",
+        "https://www.chosun.com/economy/tech_it/2026/11/20/VHABICAY4JAVXFSF7OCBNDSREI/?utm_source=naver&utm_medium=referral&utm_campaign=naver-news",
+        "https://www.fnnews.com/news/202611201629060441",
+        "https://www.g-enews.com/view.php?ud=202611201709031983084322ec9_1",
+        "https://www.hani.co.kr/arti/economy/marketing/1288382.html",
+        "https://www.jemin.com/news/articleView.html?idxno=847916",
+        "https://www.joongang.co.kr/article/25480533",
+        "https://www.khan.co.kr/article/202611201813001",
+        "https://www.livebiz.today/news/articleView.html?idxno=206755",
+        "https://www.mt.co.kr/industry/2026/11/20/2026112016350353841",
+        "https://www.news1.kr/industry/general-industry/6361192",
+        "https://www.newsis.com/view/NISX20261120_0003877168",
+        "https://www.newspim.com/news/view/20261120001059"
+      ],
+      "section": "지분투자",
+      "headline": "SK하이닉스, 일본 키옥시아 전환사채 주식 전환…14.1% 보유",
+      "additional_link": "https://www.newsis.com/view/NISX20261120_0003877168",
+      "notes": [
+        "- 대상 지역: 일본 · 한국 연계"
+      ],
+      "stage": "전략적 투자",
+      "deal_status": "announced",
+      "terms": [
+        "stage:ongoing",
+        "stake-ratio:14.1"
+      ]
+    },
+    {
+      "event_id": "event:leg:funding|피트인|피트인|A:120억",
+      "source": "https://www.webeconomy.co.kr/news/articleView.html?idxno=2385958",
+      "also": [
+        "http://www.bizwnews.com/news/articleView.html?idxno=152720",
+        "https://www.etoday.co.kr/news/view/2651291",
+        "https://www.newspim.com/news/view/20261122000047",
+        "https://www.shinailbo.co.kr/news/articleView.html?idxno=5086210"
+      ],
+      "section": "스타트업·IPO",
+      "headline": "경기도 R&D 지원기업 피트인, 120억원 투자유치…기술개발 성과 사업화",
+      "additional_link": "https://www.newspim.com/news/view/20261122000047",
+      "notes": [
+        "- 시리즈 A | 관련 회사: 경과원"
+      ],
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "amount:krw:120억",
+        "round:series-a"
+      ]
+    },
+    {
+      "event_id": "event:capital-market:피지티:ipo",
+      "source": "https://www.newsis.com/view/NISX20261120_0003876503",
+      "section": "스타트업·IPO",
+      "headline": "정밀화학 제조업체 피지티, 코스닥 상장예비심사 승인",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "status:ipo-approved"
+      ]
+    },
+    {
+      "event_id": "event:funding:한정선",
+      "source": "https://www.insight.co.kr/news/583030",
+      "section": "스타트업·IPO",
+      "headline": "“찹쌀떡 팔아 3000억 몸값?”... 성수동서 시작한 ‘한정선’, 투자유치 나섰다",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "process",
+      "terms": []
+    },
+    {
+      "event_id": "event:article:9e261c8a9c10c0ec39e4fc15",
+      "source": "https://www.vegannews.co.kr/news/article.html?no=409544",
+      "section": "지배구조·상속·승계",
+      "headline": "드림인사이트 41.73% 지분 양도 계약…최대주주 변경 예정",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "condition:control-transfer"
+      ]
+    },
+    {
+      "event_id": "event:article:8e71c954a26c2d3e228c7e7a",
+      "source": "http://www.the-biz.co.kr/news/articleView.html?idxno=731759",
+      "also": [
+        "https://www.globalepic.co.kr/view.php?ud=2026112012232486777cc35ccc5c_29"
+      ],
+      "section": "지배구조·상속·승계",
+      "headline": "KB금융 '이재근 체제' 가동… 첫 과제는 '지배구조 새판짜기'",
+      "additional_link": "https://www.globalepic.co.kr/view.php?ud=2026112012232486777cc35ccc5c_29",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:governance-analysis:오성첨단소재:2026-11-20",
+      "source": "https://www.upkoreanews.kr/news/articleView.html?idxno=101284",
+      "section": "지배구조·상속·승계",
+      "headline": "오성첨단소재, 324억 지분거래·CB 시세조종 의혹…조경숙 회장 관련 상장사 거래 도마",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:policy:supervision:bear-hug-rule",
+      "source": "https://www.etoday.co.kr/news/view/2651138",
+      "section": "법·제도",
+      "headline": "[데스크 시각] ‘베어허그’ 등 밸류업 입법, 디테일·균형이 관건",
+      "stage": "지배구조/승계",
+      "deal_status": "regulatory_review",
+      "terms": []
+    }
+  ]
+}
