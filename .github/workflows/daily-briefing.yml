@@ -125,9 +125,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cache/geography-v1.json
-          key: geography-v1-${{ runner.os }}-${{ hashFiles('newsclipper/geography_evidence.py', 'newsclipper/official_geography.py', 'newsclipper/country_codes.py', 'newsclipper/target_market.py', 'newsclipper/dart_details.py', 'config/entity-geography.json', 'config/target-market-profiles.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: geography-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            geography-v1-${{ runner.os }}-${{ hashFiles('newsclipper/geography_evidence.py', 'newsclipper/official_geography.py', 'newsclipper/country_codes.py', 'newsclipper/target_market.py', 'newsclipper/dart_details.py', 'config/entity-geography.json', 'config/target-market-profiles.json') }}-
+            geography-v1-${{ runner.os }}-
 
       - name: Restore listed-issuer directory
         if: steps.sent_guard.outputs.should_send == 'true'
@@ -236,6 +236,11 @@ jobs:
           check_telegram_chat_access()
           PY
 
+      - name: Prepare DART issuer directory
+        if: steps.sent_guard.outputs.should_send == 'true'
+        continue-on-error: true
+        run: python -m newsclipper.registry_maintenance --directory .cache/dart-listed-v1.json
+
       - name: Prepare comparison history for corrected resend
         id: comparison_history
         if: steps.sent_guard.outputs.should_send == 'true' && github.event.inputs.history_baseline_ref != ''
@@ -314,6 +319,11 @@ jobs:
           done
           echo "Could not persist sent marker and event ledger after 3 attempts."
           exit 1
+
+      - name: Summarize country registry lookups
+        if: always() && steps.sent_guard.outputs.should_send == 'true'
+        continue-on-error: true
+        run: python -m newsclipper.registry_maintenance --audit archive/${{ steps.briefing_date.outputs.date }}/collection_audit.json
 
       - name: Upload generated briefing
         if: always() && steps.sent_guard.outputs.should_send == 'true'
