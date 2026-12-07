@@ -26,7 +26,7 @@ from newsclipper.company_extractor import (
     project_stake_parties, shareholder_engagement_evidence, subsidiary_sale_rumor_evidence, voting_cap_subscription_evidence,
 )
 from newsclipper.models import ClassifiedItem, NewsItem
-from newsclipper.official_geography import API_METHOD, OfficialCountryLookup, official_lookup_candidate, verified_official_party
+from newsclipper.official_geography import API_METHOD, KST, OfficialCountryLookup, official_lookup_candidate, valid_official_row, verified_official_party
 from newsclipper.sources.title_recovery import _is_public_article_url, _SameArticleRedirect
 
 REGISTRY_PATH = Path(__file__).resolve().parents[1] / "config" / "entity-geography.json"
@@ -976,16 +976,47 @@ def _fetch_article(url: str, *, timeout: float, deadline: float) -> tuple[str, s
     raise ValueError("Unknown geography source encoding")
 
 
-def load_country_cache(cache_path):
-    if cache_path is not None:
-        try:
-            stored = json.loads(Path(cache_path).read_text(encoding="utf-8"))
-            if isinstance(stored, dict) and stored.get("schema_version") == 1:
-                articles, entities = stored.get("articles"), stored.get("entities")
-                return articles if isinstance(articles, dict) else {}, entities if isinstance(entities, dict) else {}
-        except (OSError, ValueError, TypeError):
-            pass
-    return {}, {}
+def load_country_cache(cache_path, day: date | None = None):
+    """Load only dated v1 evidence; the current article must still bind each party."""
+    if cache_path is None:
+        return {}, {}
+    try:
+        stored = json.loads(Path(cache_path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}, {}
+    if not isinstance(stored, dict) or type(stored.get("schema_version")) is not int or stored["schema_version"] != 1:
+        return {}, {}
+
+    day = day or datetime.now(KST).date()
+    articles = {}
+    for key, entry in _cache_entries(stored.get("articles")):
+        as_of = _day(entry.get("as_of"))
+        if (entry.get("schema_version") != 1 or as_of is None or as_of > day
+                or not isinstance(entry.get("parties"), list)):
+            continue
+        rows = []
+        for row in entry["parties"]:
+            if not isinstance(row, dict) or not all(isinstance(row.get(field), str) for field in (
+                "source_url", "checked_at", "role", "name", "canonical_name", "country", "evidence_text",
+            )):
+                continue
+            checked = _day(row["checked_at"])
+            if (row.get("verification_method") == "article_body" and checked and checked <= as_of
+                    and 0 <= (day - checked).days <= CACHE_TTL_DAYS and _is_public_article_url(row["source_url"])
+                    and canonical_article_url_key(row["source_url"]) == key):
+                rows.append(row)
+        if rows:
+            articles[key] = dict(entry, parties=rows)
+    entities = {key: row for key, row in _cache_entries(stored.get("entities")) if valid_official_row(row, day)}
+    return articles, entities
+
+
+def _cache_entries(section):
+    if not isinstance(section, dict):
+        return
+    for key, entry in section.items():
+        if isinstance(entry, dict):
+            yield key, entry
 
 
 def save_country_cache(cache_path, articles, entities, stats):
@@ -1024,7 +1055,7 @@ def enrich_unknown_geographies(
                                 unbound_items=0, entity_groups=0,
                                 shared_evidence_items=0, requested_urls=[])
     registry = _load_registry(registry_path)
-    cache, entity_cache = load_country_cache(cache_path)
+    cache, entity_cache = load_country_cache(cache_path, day)
     fetched: dict[str, str] = {}
     changed_cache = False
     # Read every existing quotation before spending network requests. Evidence
