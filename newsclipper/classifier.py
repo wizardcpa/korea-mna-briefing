@@ -11,6 +11,7 @@ from newsclipper.event_semantics import (
     has_rejected_transaction_application,
     has_invalidated_transaction_ruling,
     is_funding_program_cumulative_result,
+    is_operating_contract,
     is_investment_fund_raising,
     is_investment_recommendation_article,
     is_business_dispute_without_current_deal,
@@ -116,6 +117,7 @@ from newsclipper.taxonomy import (
     is_completed_acquisition_diligence,
     is_material_legal_reform_event,
     is_material_mna_market_insight,
+    is_multi_target_deal_outlook,
     is_named_business_transfer_transaction,
     is_bundled_operating_business_sale,
     is_non_deal_transaction_content,
@@ -1023,6 +1025,10 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         label = "주식교환 계약 날인" if exchange["fact"] == "status:exchange-signed" else "주식교환 일정 변경"
         stage, stage_tags = "진행 중 딜/매각설", [label]
     taxonomy = infer_editorial_taxonomy(item, stage)
+    if taxonomy.event_type == EVENT_NON_DEAL and is_retrospective_business_profile(item.title):
+        stage, stage_tags = DEFAULT_STAGE, []
+    if taxonomy.event_type == EVENT_MARKET_INSIGHT and is_multi_target_deal_outlook(item.title):
+        stage, stage_tags = "시장 해설", []
     if taxonomy.event_type == EVENT_MARKET_INSIGHT and portfolio_finance_rebuttal_evidence(item.title, item.raw_snippet):
         # A current explanation of an old buyout's financing is commentary.
         # Its past tender completion must not survive as today's deal stage.
@@ -1191,6 +1197,10 @@ def is_relevant(
     *,
     exclusion_reasons: dict[int, str] | None = None,
 ) -> bool:
+    if item.metadata.get("_prior_public_completion"):
+        if exclusion_reasons is not None:
+            exclusion_reasons[id(classified)] = "previously_reported_milestone"
+        return False
     if item.metadata.get("_exchange_update"):
         return True
     text = f"{item.title} {item.raw_snippet}"
@@ -1209,6 +1219,8 @@ def is_relevant(
                 and re.search(r"\bOCIO\b|위탁\s*(?:투자|운용)|외부\s*위탁\s*운용", title, re.I)
                 and not re.search(r"경영권|지분|인수|매각|합병|영업\s*양[수도]", title)):
             reason = "investment_management_mandate"
+        elif is_operating_contract(title, item.raw_snippet):
+            reason = "operating_contract"
         elif is_property_only_report(title, item.raw_snippet):
             reason = "property_asset"
         elif (re.search(r"클러스터|창업단지|창업캠퍼스", title)
@@ -1700,7 +1712,8 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
                 or ["거래 취소·부인"],
             )
         return "확정 딜/공시", ["공시"]
-    if (is_investment_recommendation_article(title, snippet)
+    if (is_operating_contract(title, snippet)
+            or is_investment_recommendation_article(title, snippet)
             or is_business_dispute_without_current_deal(title, snippet)
             or is_transaction_education_event(title)
             or is_funding_program_cumulative_result(title, snippet)

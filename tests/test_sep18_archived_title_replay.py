@@ -63,6 +63,21 @@ class ArchivedTitleReplayTest(unittest.TestCase):
             row.pop("title_recovery")
         self.assertFalse(self.evidence(audit)[0])
 
+    def test_cleaned_publisher_headline_can_restore_only_a_closing_quote(self):
+        lead = '다올투자證 "삼성전자, 모덱서스 인수 추진 긍정적…목표가 유지'
+        audit = deepcopy(self.saved["audit"])
+        row = audit["items"][0]
+        audit["items"] = [row]
+        recovery = row["title_recovery"]
+        recovery["original_title"] = lead + "..."
+        for suffix, accepted in (('"', True), ("", False), ("?", False)):
+            with self.subTest(suffix=suffix):
+                row["title"] = recovery["recovered_title"] = lead + suffix
+                self.assertEqual(bool(self.evidence(audit)[0]), accepted)
+        row["title"] = recovery["recovered_title"] = lead + '"'
+        recovery.update(method="same_url_observation", source_field="title")
+        self.assertFalse(self.evidence(audit)[0])
+
     def test_other_snapshot_and_conflicting_completions_cannot_supply_a_title(self):
         audit = deepcopy(self.saved["audit"])
         audit["generated_at"] = "2026-09-19T08:10:00+09:00"

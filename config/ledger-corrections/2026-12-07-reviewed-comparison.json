@@ -1,0 +1,206 @@
+{
+  "schema": "korea-mna-briefing.ledger-correction.v1",
+  "correction_id": "2026-12-07-reviewed-comparison",
+  "evidence": [
+    {
+      "path": ".delivery-receipts/2026-11-19/44418371243.json",
+      "sha256": "0b8c37b0054342114279fbb915390ab66b8babba0cb1b06a35d3c3429ba7c13b"
+    },
+    {
+      "path": ".delivery-receipts/2026-12-07/47714560641.json",
+      "sha256": "d9ff8bc8fcbe76fad25627bd09a72589eab407ca3772fe0cfa9bf5febbde8232"
+    }
+  ],
+  "changes": [
+    {
+      "event_id": "event:alias:kdb생명|acquisition",
+      "reason": "The November receipt covers the end of the Korea Investment negotiations. The December 7 card and its linked reports describe the different IBK review; the reported prior preferred bidder was Korea Investment. Do not use that stage or count the duplicate IBK ticker/name twice when comparing the current round. Keep the actually displayed assertions and the IBK기업은행 party. https://m.businesspost.co.kr/BP?command=article_view&num=453764",
+      "before": {
+        "facts": [
+          "party:ibk",
+          "party:ibk기업은행",
+          "status:observed",
+          "status:preferred-bidder"
+        ],
+        "observed_facts": [
+          "stage:ongoing",
+          "status:preferred-bidder",
+          "status:process-restart"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-07T08:17:19.801625+09:00",
+        "last_seen": "2026-12-07T08:17:19.801625+09:00",
+        "observed_url_hashes": [
+          "1ca1290bf90f2a782c4eaa4f00afe485eadc38f15eb0f4d0834d48d0d565397f",
+          "2ae2ba3f3fa17508bac309c9632ab8252fe80c01f7aa80924029abc82e995240",
+          "3aae6e096374196078b364f60bf771d12ffb29c027a3ce85ccc07c2d98b66eee",
+          "5cdc7769c071d5274dc6f9f01fdd61e8f1d9643478617a8966e77f9cabac9322",
+          "5f9fafcef42fa0f5c62925f9741c9623192f986b084c73d2fcd6799fdf7105cd",
+          "80ee15ed3432da5eea2ad23fee0a629ce06fd4fa0e0f2fb128e31f583bdd7ae4",
+          "854c2bc2adeaeb7274264bccbc60cb0409bbbe3e973c6cafd4d154c7aa4abf2d",
+          "85af7f9e688080bb2344e20b08d11e539440d1cc7517c08b8995ebd09d2ac5b4",
+          "8c80ba309aaaa89f79cb14566822c65dffe2fed25b08209c2cdbf13285fc60e1",
+          "8ce0d4c6fbfe8699ee8d3a7b15d4d82b0a6ceda9f749d707e00b882e8d9d91fc",
+          "93fa80471f6700134cfd4ce4f5995fb991c60d3f1544441f3378f24a085fa5f7",
+          "9a35459a19e8423cf609433dc3e612632ff3875ea5d638e718f46ce04dcb368d",
+          "b3d2fdb4ac6069f3547146129164641e0efce1a110755ad427fd3d7907cdb43e",
+          "b4b455368cf5ca848d7e8e11ef27a6ebe15b59a37445626c5ece447c69e1be67",
+          "bbc4c030f54820c234e137780c195dd1433dce12638ab7385791a489c1d60fde",
+          "c40753ae8443c116ac9e970798cab021806cb5cded13df1d3176ccbeaf5c024e",
+          "ce9cd6862ebb8172aa8ae06438ad04857971bf9ecf008055eef43fa6c0eff8ac",
+          "e05ab31deb85f527dde932f4de60cb8735554c5d084190e9451ff78bca224498",
+          "e0e3b6688551a3f48fcb4cd6503530e30c344ab13957ed1b43be768ea3189910",
+          "fce87c4c110ddd1b5bcbbd0e5f95cc4911df0b910355d0c6ad13bf5df213af04"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "0674962dad10ec6e86901deb62aca630f02962d8bb3bd56fd5434a2cbbde2a7b",
+          "0f092849dbc7dd68ec72d042aca1525005f153b7f6c0c550a78dbc6dbd6eda6c",
+          "104f5fb3a5afadfb005b4ae7de98e3e429ea1f2b710e9c494454fcd3bf4ee2eb",
+          "15237d9c1c362c1a284dcc812664c79ef87514020dc4857fc81e38db46a09081",
+          "18bad1545791f4ab88a645039211aeef552c5d6511421811a225fd606847aede",
+          "1f62489e16d12dcaf8f3ad178ff2bf20128073e4fa0fa6554fa87c20664aee92",
+          "3e2fef4f152639807c3bd0fc934011b3009282eedb05ffeb6f43d1eb97b9527c",
+          "4f50bae6f0128cfc727032855e04078ad3effa5d62b1de44321065021ec7acfd",
+          "52557b51f89fbc63576d2060a71792e4daea31d4b74e502fe5e65dec8f5f6d8b",
+          "5963103a30f894fb7c3206ae2e9052d8c16e9bf360490230432815f147927293",
+          "67dce763f4de8c9983c638c8f6af5472b83d972f1881c8416008e3ed1b33f363",
+          "702238335ccee19b2d32a4bdce21f657fc5cfd4676effe040261749121c2258d",
+          "7cf9f0cf3d5c0c2bd08bbe6d7ac37414189b743a4e71772ef63a6cdb0e238811",
+          "7fadbbf038e38106748d348c7085130770d72ddfe72dd535e5377f57c79b6d11",
+          "a24e780de70f23db01cf6450211220ac453bdcce95f2480b16bf5df1f0328090",
+          "a5561973854b524556e36fa3b62c3fb4aa03ea9fd6953a084ef036fa24f26539",
+          "b3c1b010f8fd81568353dda4d1087218f74442884102279c799015ae95a3db98",
+          "b48e13f7b6fbb02ba50124c1e46501a249a84627a86e3fc34dc128e9e519b2d7",
+          "c574f9bc2fef79b5f734e38fe7b8ff61c87f5ff2d552aec6eb3db1b34d0d2d2f",
+          "cc8ae1e50c93313a33db59e46d6530a6dfcd9d65c4af1b04d4de5a4ac1cae6d1",
+          "f6a75bf6791f30042cfcd916a97c82dd2ebd884c71e8d40837616fc21097b1a5",
+          "fe62a07739bee8d60c94147e91f50fe1c6da25ee4300a1ab8f20bcd4f77052c9"
+        ],
+        "last_sent": "2026-12-07T08:17:19.801625+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      },
+      "after": {
+        "facts": [
+          "party:ibk",
+          "party:ibk기업은행",
+          "status:observed",
+          "status:preferred-bidder"
+        ],
+        "observed_facts": [
+          "stage:ongoing",
+          "status:process-restart"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-07T08:17:19.801625+09:00",
+        "last_seen": "2026-12-07T08:17:19.801625+09:00",
+        "observed_url_hashes": [
+          "1ca1290bf90f2a782c4eaa4f00afe485eadc38f15eb0f4d0834d48d0d565397f",
+          "2ae2ba3f3fa17508bac309c9632ab8252fe80c01f7aa80924029abc82e995240",
+          "3aae6e096374196078b364f60bf771d12ffb29c027a3ce85ccc07c2d98b66eee",
+          "5cdc7769c071d5274dc6f9f01fdd61e8f1d9643478617a8966e77f9cabac9322",
+          "5f9fafcef42fa0f5c62925f9741c9623192f986b084c73d2fcd6799fdf7105cd",
+          "80ee15ed3432da5eea2ad23fee0a629ce06fd4fa0e0f2fb128e31f583bdd7ae4",
+          "854c2bc2adeaeb7274264bccbc60cb0409bbbe3e973c6cafd4d154c7aa4abf2d",
+          "85af7f9e688080bb2344e20b08d11e539440d1cc7517c08b8995ebd09d2ac5b4",
+          "8c80ba309aaaa89f79cb14566822c65dffe2fed25b08209c2cdbf13285fc60e1",
+          "8ce0d4c6fbfe8699ee8d3a7b15d4d82b0a6ceda9f749d707e00b882e8d9d91fc",
+          "93fa80471f6700134cfd4ce4f5995fb991c60d3f1544441f3378f24a085fa5f7",
+          "9a35459a19e8423cf609433dc3e612632ff3875ea5d638e718f46ce04dcb368d",
+          "b3d2fdb4ac6069f3547146129164641e0efce1a110755ad427fd3d7907cdb43e",
+          "b4b455368cf5ca848d7e8e11ef27a6ebe15b59a37445626c5ece447c69e1be67",
+          "bbc4c030f54820c234e137780c195dd1433dce12638ab7385791a489c1d60fde",
+          "c40753ae8443c116ac9e970798cab021806cb5cded13df1d3176ccbeaf5c024e",
+          "ce9cd6862ebb8172aa8ae06438ad04857971bf9ecf008055eef43fa6c0eff8ac",
+          "e05ab31deb85f527dde932f4de60cb8735554c5d084190e9451ff78bca224498",
+          "e0e3b6688551a3f48fcb4cd6503530e30c344ab13957ed1b43be768ea3189910",
+          "fce87c4c110ddd1b5bcbbd0e5f95cc4911df0b910355d0c6ad13bf5df213af04"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "0674962dad10ec6e86901deb62aca630f02962d8bb3bd56fd5434a2cbbde2a7b",
+          "0f092849dbc7dd68ec72d042aca1525005f153b7f6c0c550a78dbc6dbd6eda6c",
+          "104f5fb3a5afadfb005b4ae7de98e3e429ea1f2b710e9c494454fcd3bf4ee2eb",
+          "15237d9c1c362c1a284dcc812664c79ef87514020dc4857fc81e38db46a09081",
+          "18bad1545791f4ab88a645039211aeef552c5d6511421811a225fd606847aede",
+          "1f62489e16d12dcaf8f3ad178ff2bf20128073e4fa0fa6554fa87c20664aee92",
+          "3e2fef4f152639807c3bd0fc934011b3009282eedb05ffeb6f43d1eb97b9527c",
+          "4f50bae6f0128cfc727032855e04078ad3effa5d62b1de44321065021ec7acfd",
+          "52557b51f89fbc63576d2060a71792e4daea31d4b74e502fe5e65dec8f5f6d8b",
+          "5963103a30f894fb7c3206ae2e9052d8c16e9bf360490230432815f147927293",
+          "67dce763f4de8c9983c638c8f6af5472b83d972f1881c8416008e3ed1b33f363",
+          "702238335ccee19b2d32a4bdce21f657fc5cfd4676effe040261749121c2258d",
+          "7cf9f0cf3d5c0c2bd08bbe6d7ac37414189b743a4e71772ef63a6cdb0e238811",
+          "7fadbbf038e38106748d348c7085130770d72ddfe72dd535e5377f57c79b6d11",
+          "a24e780de70f23db01cf6450211220ac453bdcce95f2480b16bf5df1f0328090",
+          "a5561973854b524556e36fa3b62c3fb4aa03ea9fd6953a084ef036fa24f26539",
+          "b3c1b010f8fd81568353dda4d1087218f74442884102279c799015ae95a3db98",
+          "b48e13f7b6fbb02ba50124c1e46501a249a84627a86e3fc34dc128e9e519b2d7",
+          "c574f9bc2fef79b5f734e38fe7b8ff61c87f5ff2d552aec6eb3db1b34d0d2d2f",
+          "cc8ae1e50c93313a33db59e46d6530a6dfcd9d65c4af1b04d4de5a4ac1cae6d1",
+          "f6a75bf6791f30042cfcd916a97c82dd2ebd884c71e8d40837616fc21097b1a5",
+          "fe62a07739bee8d60c94147e91f50fe1c6da25ee4300a1ab8f20bcd4f77052c9"
+        ],
+        "last_sent": "2026-12-07T08:17:19.801625+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered",
+        "reviewed_comparison_excluded_facts": [
+          "party:ibk",
+          "status:preferred-bidder"
+        ]
+      }
+    },
+    {
+      "event_id": "event:funding:울산창조경제혁신센터:amount:krw:18억",
+      "reason": "The delivered title identifies 33 supported startups. The original report attributes 18억원 in aggregate investment to the program participants, with no individual fundraising by the center. Do not compare that money as a round for the named center. https://www.venturesquare.net/1134290/",
+      "before": {
+        "facts": [
+          "amount:krw:18억"
+        ],
+        "observed_facts": [
+          "amount:krw:18억"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-07T08:17:19.801625+09:00",
+        "last_seen": "2026-12-07T08:17:19.801625+09:00",
+        "observed_url_hashes": [
+          "733899e2038a070ae85cfd07e02cf362da6fa4093998ad8dce8406a88b0a8e98"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "5ab3871c09b5d59b769f013e9a1b2ad54672f4f76e9462f8aa5cc743f7b417a0"
+        ],
+        "last_sent": "2026-12-07T08:17:19.801625+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      },
+      "after": {
+        "facts": [
+          "amount:krw:18억"
+        ],
+        "observed_facts": [],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-07T08:17:19.801625+09:00",
+        "last_seen": "2026-12-07T08:17:19.801625+09:00",
+        "observed_url_hashes": [
+          "733899e2038a070ae85cfd07e02cf362da6fa4093998ad8dce8406a88b0a8e98"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "5ab3871c09b5d59b769f013e9a1b2ad54672f4f76e9462f8aa5cc743f7b417a0"
+        ],
+        "last_sent": "2026-12-07T08:17:19.801625+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered",
+        "reviewed_comparison_excluded_facts": [
+          "amount:krw:18억"
+        ]
+      }
+    }
+  ]
+}

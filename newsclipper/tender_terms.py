@@ -2,6 +2,7 @@
 
 import json
 import re
+from datetime import datetime
 from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
@@ -49,6 +50,27 @@ def extract_tender_terms(rows: list[list[str]]) -> dict:
 def _verified_rows() -> dict:
     path = Path(__file__).resolve().parents[1] / "config" / "verified-tender-filings.json"
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def reviewed_offer_parties(item: NewsItem) -> tuple[str, str] | None:
+    """Resolve the parties of a target's response to a recent, identified offer."""
+    if item.origin == "dart" or not item.published_at or "공개매수" not in item.title:
+        return None
+    response = re.match(r"^(?:\[[^]]+\]\s*)*([가-힣A-Za-z0-9&.-]+)[,，]\s*"
+                        r"([가-힣A-Za-z0-9&.-]+?)(?:의)?\s+공개매수(?:에|를)?"
+                        r"""\s*["'‘“]?(?:단호히\s*)?(?:반대|거부|반발)""", item.title)
+    if not response:
+        return None
+    for receipt, source in _verified_rows().items():
+        filed = datetime.strptime(receipt[:8], "%Y%m%d").date()
+        if not 0 <= (item.published_at.date() - filed).days <= 90:
+            continue
+        if source["source"] != f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={receipt}":
+            continue
+        terms = extract_tender_terms(source["rows"])
+        if (terms.get("target"), terms.get("buyer")) == response.groups():
+            return terms["buyer"], terms["target"]
+    return None
 
 
 def filing_tender_terms(item: NewsItem) -> dict:

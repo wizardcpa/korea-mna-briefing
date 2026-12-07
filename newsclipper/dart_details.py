@@ -9,6 +9,7 @@ import zipfile
 from decimal import Decimal
 from typing import Any
 from newsclipper.country_codes import ISO_ALPHA2
+from newsclipper.filing_summaries import filing_terms
 from newsclipper.tender_terms import extract_tender_terms
 
 
@@ -287,6 +288,8 @@ def extract_dart_transaction_detail(
         "transaction_type": transaction_type,
         "transaction_parties": parties,
     }
+    if terms := filing_terms(rows, re.sub(r"\s+", "", report_name)):
+        result["dart_filing_summary_terms"] = terms
     if "공개매수신고서" in report_name and (terms := extract_tender_terms(rows)):
         result["dart_tender_terms"] = terms
     material_fields = _extract_transaction_material_fields(
@@ -873,7 +876,11 @@ def _extract_transaction_material_fields(
         if row_after_column is not None:
             correction_after_column = row_after_column
             continue
-        for index, label in enumerate(cells[:-1]):
+        # In a correction table only the item column labels the fact. A
+        # sentence in the old-value column can mention other terms (such as
+        # "4 years after closing" in an option period) without revising them.
+        labels = cells[:1] if correction_after_column is not None else cells[:-1]
+        for index, label in enumerate(labels):
             normalized_label = _normalize_label(label)
             field = next(
                 (

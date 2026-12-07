@@ -274,7 +274,7 @@ def _comparison_text(value: str) -> str:
     return re.sub(r"[^0-9a-z가-힣]", "", html.unescape(value).lower())
 
 
-def _is_completion(original: str, candidate: str) -> bool:
+def _is_completion(original: str, candidate: str, *, archived_publisher_title: bool = False) -> bool:
     title = _title_text(candidate)
     if not title or len(title) > _MAX_TITLE_LENGTH or _looks_truncated(title):
         return False
@@ -284,7 +284,21 @@ def _is_completion(original: str, candidate: str) -> bool:
     complete = _comparison_text(title)
     # A long exact headline prefix is stronger evidence than fuzzy similarity,
     # and retains qualifiers such as '우려' in the publisher's continuation.
-    return len(prefix) >= 12 and complete.startswith(prefix) and len(complete) > len(prefix)
+    if len(prefix) < 12 or not complete.startswith(prefix):
+        return False
+    if len(complete) > len(prefix):
+        return True
+    # Publisher metadata may have been validated with a site suffix that was
+    # then stripped before storage. Replay can verify the retained closing
+    # quote against the original headline without guessing any missing words.
+    return archived_publisher_title and _closes_truncated_headline(original, title)
+
+
+def _closes_truncated_headline(original: str, title: str) -> bool:
+    raw_prefix = _TRUNCATED_END.sub("", original.strip()).strip()
+    if not title.startswith(raw_prefix):
+        return False
+    return bool(re.fullmatch(r"""['"’”』」)\]]+""", title[len(raw_prefix):].strip()))
 
 
 # Publisher page metadata often appends the site name ("… - 더투데이") or a
@@ -317,10 +331,9 @@ def strip_publisher_suffix(title: str, original: str) -> str:
         # "…'맞손' - 딜사이트"), the closing quote shows the headline had already
         # ended before the label. Text that stops exactly at the truncation
         # point may still continue the headline, so it is kept.
-        raw_prefix = _TRUNCATED_END.sub("", original.strip()).strip()
-        closes_headline = (len(remaining) == len(prefix) and head.startswith(raw_prefix)
-                           and re.fullmatch(r"[\'\"’”』」)\]]+", head[len(raw_prefix):].strip() or "-"))
-        if len(prefix) >= 12 and remaining.startswith(prefix) and (len(remaining) > len(prefix) or closes_headline):
+        if len(prefix) >= 12 and remaining.startswith(prefix) and (
+            len(remaining) > len(prefix) or _closes_truncated_headline(original, head)
+        ):
             title = head
     return title
 
