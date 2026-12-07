@@ -1,0 +1,378 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-13",
+  "input_sha256": "f583e5885f833f710eec37e9225c65963a707ec79f1cf89dd7f270990e845151",
+  "history_sha256": "d30157d4b0cf867de56fc1eb3a99b61403c2bd0371669fc310ee08db123caf8d",
+  "review": {
+    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
+    "reference_telegram_sha256": "d74a2770ddaad737f1cfb8d6687d54eea0da4a42b0b3f4a5f4c485466f5d0f03",
+    "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/43326532368",
+    "history_commit": "d64ae18bb4ade698aba04e4cf2265823a804c4d5",
+    "dispatched_cards": 28,
+    "control_cards": 23,
+    "reason": "당일 발송 28건과 고정 코드 재생 23건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+  },
+  "known_issues": [
+    {
+      "kind": "false_positive",
+      "source": "http://www.kjdaily.com/article.php?aid=1794484982692141276",
+      "source_statement": "16위 에스텍은 19.83% 상승한 2만3천750원을 기록했다.",
+      "reason": "코난테크놀로지·컨텍 상승률 순위 기사를 공개매수 확정 딜로 표시했다. 공개매수 언급은 본문 16위 에스텍의 주가 배경이다.",
+      "observed_card": {
+        "event_id": "event:article:7cf1c6c591838285073ec0a0",
+        "source": "http://www.kjdaily.com/article.php?aid=1794484982692141276",
+        "section": "국내 M&A",
+        "headline": "코난테크놀로지·컨텍 급등…코스닥 상승률 상위권",
+        "stage": "확정 딜/공시",
+        "deal_status": "announced",
+        "terms": [
+          "stage:confirmed",
+          "status:tender-offer"
+        ]
+      }
+    }
+  ],
+  "cards": [
+    {
+      "event_id": "event:article:26c9345f8a4be419ffd277f5",
+      "source": "https://news.mtn.co.kr/article/2026111208562224907",
+      "also": [
+        "http://www.kdfnews.com/news/articleView.html?idxno=190838",
+        "https://biz.newdaily.co.kr/site/data/html/2026/11/12/2026111200221.html",
+        "https://biz.newdaily.co.kr/site/data/html/2026/11/12/2026111200249.html",
+        "https://busanmbc.co.kr/01_new/new01_view.asp?idx=290987",
+        "https://economist.co.kr/article/view/ecn202611120027",
+        "https://imnews.imbc.com/news/2026/econo/article/6865174_36932.html",
+        "https://view.asiae.co.kr/article/2026111215504182973",
+        "https://www.dailian.co.kr/news/view/1714042/?sc=Naver",
+        "https://www.dt.co.kr/article/12094851?ref=naver",
+        "https://www.econovill.com/news/articleView.html?idxno=757039",
+        "https://www.edaily.co.kr/News/Read?newsId=03722806645645064&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+        "https://www.ekn.kr/web/view.php?key=20261112027138921",
+        "https://www.kukinews.com/article/view/kuk202611120047",
+        "https://www.kyeonggi.com/article/20261112580357",
+        "https://www.nbntv.co.kr/news/articleView.html?idxno=4027377",
+        "https://www.newspim.com/news/view/20261112000490",
+        "https://www.ngonews.kr/news/articleView.html?idxno=243010",
+        "https://www.sisajournal.com/news/articleView.html?idxno=393810",
+        "https://www.tfmedia.co.kr/news/article.html?no=208848",
+        "https://www.thepublic.kr/news/articleView.html?idxno=326445",
+        "https://www.topstarnews.net/news/articleView.html?idxno=16275347",
+        "https://www.yna.co.kr/view/AKR20261112122300003?input=1195m",
+        "https://www.ytn.co.kr/_ln/0102_202611121511218862"
+      ],
+      "section": "M&A · 지역 확인 중",
+      "headline": "통합 LCC 날개 편다…국토부·공정위, LCC 3사 합병 승인",
+      "additional_link": "https://www.yna.co.kr/view/AKR20261112122300003?input=1195m",
+      "notes": [
+        "- 관련 회사: 진에어, 에어부산"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed",
+        "status:regulatory-approved"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:sk시그넷",
+      "source": "https://sateconomy.co.kr/news/view/1065581335591222",
+      "also": [
+        "https://www.the-today.com/news/articleView.html?idxno=93438"
+      ],
+      "section": "국내 M&A",
+      "headline": "SK시그넷 매각, 회수금은 실적에 묶이고 정상화 자금은 별도 과제",
+      "additional_link": "https://www.the-today.com/news/articleView.html?idxno=93438",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "price:1250억원",
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:jtbc골프채널",
+      "source": "https://biz.chosun.com/stock/market_trend/2026/11/12/G7T5KMUVURCYTM75EL3T44KH2E/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "section": "국내 M&A",
+      "headline": "골프 예약앱 쇼골프, JTBC골프채널 인수 추진",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:article:76ada8d6f61772e41531b765",
+      "source": "http://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202611120158&t=NN",
+      "also": [
+        "https://www.smarttoday.co.kr/ko-kr/articles/113697"
+      ],
+      "section": "M&A · 지역 확인 중",
+      "headline": "삼성생명 \"해외 M&A 검토…이익 비중 20%까지\"",
+      "additional_link": "https://www.smarttoday.co.kr/ko-kr/articles/113697",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:고려아연",
+      "source": "https://www.sentv.co.kr/article/view/sentv202611120091",
+      "also": [
+        "https://www.donga.com/news/Economy/article/all/20261112/135016096/1"
+      ],
+      "section": "국내 M&A",
+      "headline": "고려아연 경영권 장악 실패한 MBK…콜옵션 늦출수록 매입가 부담 가중",
+      "additional_link": "https://www.donga.com/news/Economy/article/all/20261112/135016096/1",
+      "notes": [
+        "- 무산·철회"
+      ],
+      "references": [
+        [
+          "- 11/6 브리핑:",
+          "MBK·골프존, 지분 매각 놓고 갈등…영풍과 맺은 고려아연 계약도 재조명 ↗",
+          "https://www.kyeonggi.com/article/20261105580421"
+        ]
+      ],
+      "stage": "딜 무산/후속",
+      "deal_status": "failed",
+      "terms": [
+        "status:failed",
+        "status:tender-offer"
+      ]
+    },
+    {
+      "event_id": "event:article:8f74393902e8a3bbadc16b65",
+      "source": "https://www.viva100.com/article/20261112501406",
+      "section": "국내 M&A",
+      "headline": "공정위, 진에어•에어부산•에어서울 기업결합 승인",
+      "stage": "공정위/규제",
+      "deal_status": "regulatory_review",
+      "terms": [
+        "status:regulatory-approved"
+      ]
+    },
+    {
+      "event_id": "event:deal:고도파트너스|엘리시아|acquisition",
+      "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611130655598000109464",
+      "section": "M&A · 지역 확인 중",
+      "headline": "고도파트너스, ‘모윰’ 엘리시아 인수 본계약 체결",
+      "references": [
+        [
+          "- 11/10 브리핑:",
+          "고도파트너스, 'K-베이비' 유아용품기업 엘리시아 인수 추진 ↗",
+          "https://www.hankyung.com/article/202611094634r"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "signed",
+      "terms": [
+        "stage:confirmed",
+        "status:contract"
+      ]
+    },
+    {
+      "event_id": "event:alias:공차매각|acquisition",
+      "source": "https://www.sedaily.com/article/20113354?ref=naver",
+      "section": "M&A · 지역 확인 중",
+      "headline": "베인캐피탈, 9000억 공차 인수 완료…韓日 협업 닻 올렸다",
+      "stage": "확정 딜/공시",
+      "deal_status": "completed",
+      "terms": [
+        "price:9000억원",
+        "stage:confirmed",
+        "status:completed"
+      ]
+    },
+    {
+      "event_id": "event:deal:skspe|메카트로|acquisition",
+      "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611121055483200108243",
+      "section": "M&A · 지역 확인 중",
+      "headline": "SKS PE·엘로힘, 메카트로 인수 완료…1050억 바이아웃 완주",
+      "stage": "확정 딜/공시",
+      "deal_status": "completed",
+      "terms": [
+        "price:1050억원",
+        "stage:confirmed",
+        "status:completed"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:포스타전기",
+      "source": "https://www.bloter.net/news/articleView.html?idxno=678339",
+      "section": "M&A · 지역 확인 중",
+      "headline": "포스타전기, 에스텍 상장폐지 추진… 공개매수가 73%가 '현금'",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed",
+        "status:take-private",
+        "status:tender-offer"
+      ]
+    },
+    {
+      "event_id": "event:deal:hcei|다이렉트컴즈|acquisition",
+      "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611120758379140103054",
+      "section": "M&A · 지역 확인 중",
+      "headline": "'3000억 베팅' HCEI, 웨딩 컨설팅 다이렉트컴즈 인수한다",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "price:3000억원",
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:골프장마저",
+      "source": "https://dealsite.co.kr/articles/172544",
+      "section": "M&A · 지역 확인 중",
+      "headline": "[웅진 렉스필드 매각] 골프장마저 매물로…장남 윤형덕 거취 촉각",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:아이리드비엠에스",
+      "source": "https://biz.chosun.com/science-chosun/bio/2026/11/12/66NIU56UEVAW3MMNR5YDE4QAFQ/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "also": [
+        "http://www.hansbiz.co.kr/news/articleView.html?idxno=882640",
+        "https://news.einfomax.co.kr/news/articleView.html?idxno=4444399",
+        "https://www.autodaily.co.kr/news/articleView.html?idxno=602044",
+        "https://www.fetv.co.kr/news/articleView.html?idxno=313608",
+        "https://www.topstarnews.net/news/articleView.html?idxno=16274601"
+      ],
+      "section": "M&A · 지역 확인 중",
+      "headline": "일동제약, 계열사 매각설에 “결정된 바 없어…여러 가능성 검토”",
+      "additional_link": "https://www.autodaily.co.kr/news/articleView.html?idxno=602044",
+      "notes": [
+        "- 관련 회사: 아이리드비엠에스"
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:아이엔테라퓨틱스",
+      "source": "https://www.vegannews.co.kr/news/article.html?no=404198",
+      "also": [
+        "http://www.hansbiz.co.kr/news/articleView.html?idxno=882637",
+        "https://biz.sbs.co.kr/article_hub/20000345922?division=NAVER",
+        "https://news.einfomax.co.kr/news/articleView.html?idxno=4444373",
+        "https://www.yakup.com/news/index.html?mode=view&cat=12&nid=335122"
+      ],
+      "section": "M&A · 지역 확인 중",
+      "headline": "대웅제약, 아이엔테라퓨틱스 매각 여부 미정…12월 재공시",
+      "additional_link": "https://news.einfomax.co.kr/news/articleView.html?idxno=4444373",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "rumor",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:deal:디에스케이|윤진파트너스외5명|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261112000674",
+      "section": "주요 공시",
+      "headline": "시너지이노베이션 - [기재정정]주요사항보고서(타법인주식및출자증권양도결정)",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:제이케이머티리얼즈|케이디켐|merger",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261112000698",
+      "section": "주요 공시",
+      "headline": "케이디켐 - 주요사항보고서(회사합병결정)",
+      "notes": [
+        "- 관련 회사: 제이케이머티리얼즈"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:article:10c7f031f85af4d5411aac3b",
+      "source": "http://www.inews24.com/view/2025584",
+      "section": "지분투자",
+      "headline": "삼성생명 \"미국 등 대체 자산운용사 지분 인수 검토\"",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:capital-market:엔라이튼:ipo",
+      "source": "http://www.ikld.kr/news/articleView.html?idxno=344051",
+      "section": "스타트업·IPO",
+      "headline": "엔라이튼, 코스닥 상장예비심사 청구 자격 확보",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "status:ipo-applied"
+      ]
+    },
+    {
+      "event_id": "event:capital-market:인텔릭스:ipo",
+      "source": "https://www.junggi.co.kr/news/articleView.html?idxno=38467",
+      "section": "스타트업·IPO",
+      "headline": "'방산혁신기업' 인텔릭스, 코스닥 상장 예비심사 신청",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "status:ipo-applied"
+      ]
+    },
+    {
+      "event_id": "event:funding:오큐티:amount:krw:161억",
+      "source": "https://www.mt.co.kr/future/2026/11/13/2026111212293281708",
+      "section": "스타트업·IPO",
+      "headline": "양자 전환 기업 매출·수출 첫 결실…오큐티·쿼드 161억 투자 유치",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "amount:krw:161억"
+      ]
+    },
+    {
+      "event_id": "event:article:4e0f154ed303076b45c11eee",
+      "source": "http://www.koreastocknews.com/news/articleView.html?idxno=122235",
+      "section": "지배구조·상속·승계",
+      "headline": "위메이드, '미르' 라이선스가 방어한 실적, 신작·최대주주 변경이 관건",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "condition:control-transfer"
+      ]
+    },
+    {
+      "event_id": "event:article:fdd7ba7e48e73354085289b5",
+      "source": "https://www.ytn.co.kr/_ln/0102_202611121705491252",
+      "also": [
+        "https://biz.newdaily.co.kr/site/data/html/2026/11/11/2026111100381.html",
+        "https://www.dailybrief.co.kr/news/articleView.html?idxno=7290",
+        "https://www.pinpointnews.co.kr/news/articleView.html?idxno=503398",
+        "https://www.pointdaily.co.kr/news/articleView.html?idxno=325672",
+        "https://www.straightnews.co.kr/news/articleView.html?idxno=315190",
+        "https://www.ziksir.com/news/articleView.html?idxno=153001"
+      ],
+      "section": "지배구조·상속·승계",
+      "headline": "금융지주 지배구조 칼 빼 든 정부...CEO 연임 정조준",
+      "additional_link": "https://www.pinpointnews.co.kr/news/articleView.html?idxno=503398",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    }
+  ]
+}

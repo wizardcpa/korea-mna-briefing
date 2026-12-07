@@ -1,0 +1,373 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-18",
+  "input_sha256": "bf34f1fb1d0003cd2a2d7a337c2fd7a351c9e31cd27c4aff07d65c097ac8da87",
+  "history_sha256": "2d6ef45d1d81517f30222883ff487b5803e4008549951abdd8c279e6618244c6",
+  "review": {
+    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
+    "reference_telegram_sha256": "f682e025a55de01fb676dee5e28de46361ec780cf440741f2e236151e81f3bd0",
+    "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/44196960130",
+    "history_commit": "3c492424cbdb75b4ad81d727f935c6758f0c7fb0",
+    "dispatched_cards": 25,
+    "control_cards": 25,
+    "reason": "당일 발송 25건과 고정 코드 재생 25건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+  },
+  "cards": [
+    {
+      "event_id": "event:asset-sale:와이엘피:화물중개사업:e&fpe",
+      "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611170817519460109055",
+      "section": "국내 M&A",
+      "headline": "E&F PE, 티맵모빌리티 화물중개사업 인수 추진",
+      "notes": [
+        "- 매도자 티맵모빌리티 자회사 와이엘피"
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:닥터멜락신",
+      "source": "https://news.tf.co.kr/read/economy/2389671.htm",
+      "section": "국내 M&A",
+      "headline": "'K-뷰티 대장주' 에이피알, 더마 브랜드 '닥터멜락신' 인수 검토",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:deal:카디프생명|한국금융|acquisition",
+      "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611171948181200107528",
+      "section": "M&A · 지역 확인 중",
+      "headline": "한국금융, 카디프생명 인수 본격화…KDB 무산 가능성",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:호실적에도",
+      "source": "https://dealsite.co.kr/articles/172804",
+      "section": "국내 M&A",
+      "headline": "[한화세미텍의 민낯] 호실적에도 매각설…TC 본더 성장세 '물음표'",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "rumor",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:hmm",
+      "source": "https://www.topstarnews.net/news/articleView.html?idxno=16279116",
+      "section": "국내 M&A",
+      "headline": "동원산업, HMM 인수설 관련 \"복수 M&A 검토 중…스타키스트 매각은 미정\" | 황선용 기자",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "rumor",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:이지스자산운용",
+      "source": "https://www.mdtoday.co.kr/news/articleView.html?idxno=625745",
+      "also": [
+        "http://www.press9.kr/news/articleView.html?idxno=86536",
+        "https://www.mk.co.kr/article/12211008",
+        "https://www.sisajournal.com/news/articleView.html?idxno=394331"
+      ],
+      "section": "국내 M&A",
+      "headline": "이지스운용 매각 무산 뒤에도 분쟁…흥국생명 항고",
+      "additional_link": "http://www.press9.kr/news/articleView.html?idxno=86536",
+      "stage": "딜 무산/후속",
+      "deal_status": "failed",
+      "terms": [
+        "status:failed"
+      ]
+    },
+    {
+      "event_id": "event:deal:draga|인빅터스|acquisition",
+      "source": "https://www.thebell.co.kr/free/content/ArticleView.asp?key=202611160859359560104182",
+      "section": "M&A · 지역 확인 중",
+      "headline": "'1100억 베팅' 인빅터스, 일본 탈모클리닉 Dr. AGA 인수 완료",
+      "stage": "확정 딜/공시",
+      "deal_status": "completed",
+      "terms": [
+        "price:1100억원",
+        "stage:confirmed",
+        "status:completed"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:j2b",
+      "source": "https://www.cstimes.com/news/articleView.html?idxno=728269",
+      "also": [
+        "https://www.thedailypost.kr/news/articleView.html?idxno=116982"
+      ],
+      "section": "한국 연계 M&A",
+      "headline": "하이브랩, 日 'J2B' 경영권 인수…AI 기술·네트워크 결합",
+      "additional_link": "https://www.thedailypost.kr/news/articleView.html?idxno=116982",
+      "notes": [
+        "- 대상 지역: 일본"
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "condition:control-transfer",
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:아이엔테라퓨틱스",
+      "source": "https://www.dailymedi.com/news/news_view.php?wr_id=942605",
+      "section": "국내 M&A",
+      "headline": "아이엔테라퓨틱스 매각설…대웅제약 \"다각도 검토\"",
+      "notes": [
+        "- 국내 매물 검토 · 기사상 인수자 미확인"
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:report:subsidiary-sale-rumor:인도네시아:kb뱅크",
+      "source": "https://www.sisaon.co.kr/news/articleView.html?idxno=206147",
+      "also": [
+        "https://www.theguru.co.kr/news/article.html?no=109801"
+      ],
+      "section": "M&A · 지역 확인 중",
+      "headline": "국민은행, 인니 사업 재편 중 'KB뱅크 매각설?'…\"계획 없어\"선 그어 · 약 3,400억 원",
+      "references": [
+        [
+          "- 현지 당국 입장:",
+          "KB국민銀 인니 매각설에 현지 당국 \"아직 공식 보고 없어\"",
+          "https://www.theguru.co.kr/news/article.html?no=109801"
+        ]
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "rumor",
+      "terms": [
+        "status:denied",
+        "status:regulator-no-filing"
+      ]
+    },
+    {
+      "event_id": "event:deal:다쏘시스템|아리스글로벌|acquisition",
+      "source": "https://www.itdaily.kr/news/articleView.html?idxno=242996",
+      "also": [
+        "https://www.etnews.com/20261117000259"
+      ],
+      "section": "M&A · 지역 확인 중",
+      "headline": "다쏘시스템, 아리스글로벌 인수 완료…생명과학 통합 AI 플랫폼 구축",
+      "additional_link": "https://www.etnews.com/20261117000259",
+      "stage": "확정 딜/공시",
+      "deal_status": "completed",
+      "terms": [
+        "stage:confirmed",
+        "status:completed"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:라이프메이트",
+      "source": "https://www.vegannews.co.kr/news/article.html?no=406663",
+      "section": "M&A · 지역 확인 중",
+      "headline": "YCP홀딩스, 라이프메이트 지분 매각 계약",
+      "stage": "확정 딜/공시",
+      "deal_status": "signed",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:경원실업|원온|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261117000194",
+      "section": "주요 공시",
+      "headline": "원온 - 타법인주식및출자증권취득결정",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:바이오인프라|유앤인프라|merger",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261117000172",
+      "section": "주요 공시",
+      "headline": "바이오인프라 - 합병등종료보고서(합병)",
+      "notes": [
+        "- 거래 종결 | 관련 회사: 유앤인프라"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "completed",
+      "terms": [
+        "stage:confirmed",
+        "status:completed"
+      ]
+    },
+    {
+      "event_id": "event:deal:벡트로보틱스|유창수외3인|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261117900603",
+      "section": "주요 공시",
+      "headline": "벡트로보틱스 - [기재정정]최대주주변경을수반하는주식양수도계약체결",
+      "stage": "확정 딜/공시",
+      "deal_status": "signed",
+      "terms": [
+        "condition:control-transfer",
+        "stage:confirmed",
+        "status:contract"
+      ]
+    },
+    {
+      "event_id": "event:funding:kt클라우드",
+      "source": "https://www.newspim.com/news/view/20261117000847",
+      "section": "지분투자",
+      "headline": "KT클라우드, 투자유치 검토…신주 발행·구주 매각 방안 거론",
+      "notes": [
+        "- 투자자 미확인 · 모회사 재합병설은 지난달 미확정 공시",
+        "- 대상 지역: 한국"
+      ],
+      "stage": "전략적 투자",
+      "deal_status": "review",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:deal:블랙록마이닝|포스코인터내셔널|strategic-stake",
+      "source": "https://www.theguru.co.kr/news/article.html?no=109812",
+      "section": "지분투자",
+      "headline": "포스코인터내셔널·블랙록마이닝, 주식 인수 계약의 의결권 한도 19.99%→49.99%",
+      "notes": [
+        "- 대상 지역: 호주 · 한국 연계"
+      ],
+      "stage": "전략적 투자",
+      "deal_status": "announced",
+      "terms": [
+        "condition:voting-cap:49.99"
+      ]
+    },
+    {
+      "event_id": "event:article:aef17c62e177c27831575419",
+      "source": "https://www.etoday.co.kr/news/view/2649058",
+      "section": "시장 동향·업계 해설",
+      "headline": "합병 4년 만에 별도 대표…롯데웰푸드, 푸드사업 ‘적자 탈출’ 승부수",
+      "stage": "확인 필요",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:capital-market:ibks제25호스팩|셀트릭스:spac-merger",
+      "source": "https://www.newspim.com/news/view/20261117000823",
+      "also": [
+        "https://www.biotimes.co.kr/news/articleView.html?idxno=36245",
+        "https://www.medigatenews.com/news/2382119789"
+      ],
+      "section": "스타트업·IPO",
+      "headline": "셀트릭스, IBKS제25호스팩과 합병 승인",
+      "additional_link": "https://www.biotimes.co.kr/news/articleView.html?idxno=36245",
+      "notes": [
+        "- 주주총회 합병안 가결"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "status:merger-shareholder-approved"
+      ]
+    },
+    {
+      "event_id": "event:funding:숨빗ai:round:series-a",
+      "source": "https://www.newsis.com/view/NISX20261117_0003871692",
+      "also": [
+        "https://magazine.hankyung.com/job-joy/article/202611171087d",
+        "https://www.etnews.com/20261117000304",
+        "https://www.mk.co.kr/article/12211124",
+        "https://www.mt.co.kr/future/2026/11/18/2026111713420549172",
+        "https://www.rapportian.com/news/articleView.html?idxno=242516",
+        "https://zdnet.co.kr/view/?no=20261117231316"
+      ],
+      "section": "스타트업·IPO",
+      "headline": "\"CT·MRI로 확대\"…숨빗AI, 시리즈A 120억원 유치",
+      "additional_link": "https://zdnet.co.kr/view/?no=20261117231316",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "amount:krw:120억",
+        "round:series-a"
+      ]
+    },
+    {
+      "event_id": "event:funding:메디인테크:round:series-c",
+      "source": "https://platum.kr/archives/298795",
+      "also": [
+        "https://byline.network/?p=9004111222628143",
+        "https://new.dailypharm.com/user/news/344688?REFERER=NP",
+        "https://www.edaily.co.kr/News/Read?newsId=02407526645646704&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+        "https://www.etnews.com/20261117000334",
+        "https://www.mt.co.kr/future/2026/11/17/2026111709431653407",
+        "https://www.news1.kr/bio/healthcare/6356886",
+        "https://www.news2day.co.kr/article/20261117500085",
+        "https://www.rapportian.com/news/articleView.html?idxno=242526"
+      ],
+      "section": "스타트업·IPO",
+      "headline": "메디인테크, 338억 원 시리즈C 유치… AI 로봇내시경 넘어 수술로봇 개발",
+      "additional_link": "https://byline.network/?p=9004111222628143",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "amount:krw:338억",
+        "round:series-c"
+      ]
+    },
+    {
+      "event_id": "event:governance:다우기술:shareholder-demand:avi",
+      "source": "https://magazine.hankyung.com/business/article/202611171853b",
+      "section": "지배구조·상속·승계",
+      "headline": "英 운용사 AVI, 다우기술의 중앙일보 인수 공개 반대…\"주주가치 중대 훼손\"",
+      "stage": "지배구조/승계",
+      "deal_status": "process",
+      "terms": [
+        "status:shareholder-reaction"
+      ]
+    },
+    {
+      "event_id": "event:governance-analysis:현대차보스턴다이나믹스:2026-11-17",
+      "source": "https://sports.donga.com/economy/article/all/20261117/135038704/1",
+      "section": "지배구조·상속·승계",
+      "headline": "현대차그룹, 보스턴다이나믹스 지분 전량 확보…5년 만에 지배구조 정리",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:governance-analysis:과반:2026-11-17",
+      "source": "https://www.edaily.co.kr/News/Read?newsId=04300086645646704&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "section": "지배구조·상속·승계",
+      "headline": "코스피 상장사 40%가 최대주주 과반 지분…‘지배구조 개편 2라운드’ 되나",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:governance-analysis:sk:2026-11-17",
+      "source": "https://www.straightnews.co.kr/news/articleView.html?idxno=315561",
+      "section": "지배구조·상속·승계",
+      "headline": "[종목이 보영] SK, 남은 숙제는 에코플랜트 자금과 주주환원",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    }
+  ]
+}

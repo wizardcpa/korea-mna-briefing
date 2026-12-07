@@ -1,0 +1,376 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-04",
+  "input_sha256": "aea40f6b1fff3576213cae6bfd26550918c2fa124594f0397c10142eb9a31934",
+  "history_sha256": "9062223e4e59cca0de612de5868489bac911077f56898f4fbd530dc3ce36a442",
+  "review": {
+    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
+    "reference_telegram_sha256": "e42165c41811b82eb265ba8fd9d8ca4ca05126ffcc09a94a4275fce1112fc90d",
+    "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/47224787811",
+    "history_commit": "798fec2cf9bdbd3a9911128285501678c7bdaa03",
+    "dispatched_cards": 27,
+    "control_cards": 21,
+    "reason": "당일 발송 27건과 고정 코드 재생 21건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+  },
+  "cards": [
+    {
+      "event_id": "event:ownership-transfer:메타바이오메드",
+      "source": "https://www.sedaily.com/article/20122050?ref=naver",
+      "also": [
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000001",
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000002",
+        "https://news.bizwatch.co.kr/article/healthcare/2026/12/03/0002",
+        "https://www.edaily.co.kr/News/Read?newsId=02168086645674912&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+        "https://www.etnews.com/20261203000508",
+        "https://www.fnnews.com/news/202612030838372367",
+        "https://www.medicaltimes.com/Main/News/NewsView.html?ID=1172320&ref=naverpc",
+        "https://www.medicopharma.co.kr/news/articleView.html?idxno=70791",
+        "https://www.medipana.com/news/articleView.html?idxno=423250",
+        "https://www.sedaily.com/article/20122132?ref=naver",
+        "https://www.sedaily.com/article/20122496?ref=naver",
+        "https://www.vegannews.co.kr/news/article.html?no=415893"
+      ],
+      "section": "국내 M&A",
+      "headline": "지투지바이오, 메타바이오메드 공개매수로 경영권 확보 추진",
+      "additional_link": "https://www.edaily.co.kr/News/Read?newsId=02168086645674912&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "notes": [
+        "- 공개매수 신고 · 주당 4,500원 · 매수대금 최대 약 489억 원"
+      ],
+      "references": [
+        [
+          "- 관련 공시 2건 |",
+          "공시: 공개매수 신고",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000001"
+        ],
+        [
+          "- 관련 공시 2건 |",
+          "공시: 공개매수 설명서",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000002"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "condition:tender-cap-eok:489",
+        "condition:tender-unit-krw:4500",
+        "stage:confirmed",
+        "status:tender-offer"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:11번가",
+      "source": "https://www.hankyung.com/article/202612037364r",
+      "section": "국내 M&A",
+      "headline": "SK, 11번가 완전자회사 편입 1년 만에 재매각 추진",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing",
+        "status:process-restart"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:홈플러스",
+      "source": "https://www.dailian.co.kr/news/view/1723247/?sc=Naver",
+      "also": [
+        "http://www.inews24.com/view/2033640",
+        "https://www.industrynews.co.kr/news/articleView.html?idxno=90787",
+        "https://www.jnilbo.com/news/articleView.html?idxno=90000089672",
+        "https://www.livebiz.today/news/articleView.html?idxno=207228",
+        "https://www.safetimes.co.kr/news/articleView.html?idxno=248220",
+        "https://www.youthdaily.co.kr/news/article.html?no=230644"
+      ],
+      "section": "국내 M&A",
+      "headline": "홈플러스 매각 주관사 삼일회계법인, 2026년 12월 현장 실사 예정",
+      "additional_link": "https://www.safetimes.co.kr/news/articleView.html?idxno=248220",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "condition:diligence-month:2026-12",
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:alias:네이버두나무|regulatory",
+      "source": "https://byline.network/?p=9004111222630486",
+      "also": [
+        "http://sateconomy.co.kr/news/view/1065621068963269",
+        "http://www.kdfnews.com/news/articleView.html?idxno=191798",
+        "http://www.popcornnews.net/news/articleView.html?idxno=142731",
+        "https://biz.newdaily.co.kr/site/data/html/2026/12/03/2026120350383.html",
+        "https://dealsite.co.kr/articles/174079",
+        "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8729421&ref=A",
+        "https://www.businessplus.kr/news/articleView.html?idxno=120931",
+        "https://www.chosun.com/economy/tech_it/2026/12/03/LI3ODTROURCG7KVILCJWKZSZRQ/?utm_source=naver&utm_medium=referral&utm_campaign=naver-news",
+        "https://www.digitaltoday.co.kr/news/articleView.html?idxno=720431",
+        "https://www.seoul.co.kr/news/economy/finance/2026/12/03/20261203500286?wlog_tag3=naver"
+      ],
+      "section": "국내 M&A",
+      "headline": "두나무-네이버파이낸셜, 합병 무산될까…김형년 부회장 사임",
+      "additional_link": "http://sateconomy.co.kr/news/view/1065621068963269",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "condition:merger-lead-departure:김형년",
+        "stage:ongoing",
+        "status:regulatory-review"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:상상인증권",
+      "source": "https://www.joongangenews.com/news/articleView.html?idxno=568531",
+      "also": [
+        "https://www.newsway.co.kr/news/view?ud=2026120310122488210"
+      ],
+      "section": "국내 M&A",
+      "headline": "상상인증권, 매각설 3개월 만에 또 '미확정'…재공시 내년 3월 2일",
+      "additional_link": "https://www.newsway.co.kr/news/view?ud=2026120310122488210",
+      "notes": [
+        "- 관련 회사: Sh수협은행"
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "rumor",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:article:aee7b5abce6a7c4a1d5b2ec8",
+      "source": "https://www.topstarnews.net/news/articleView.html?idxno=16292614",
+      "also": [
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000448",
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203900679"
+      ],
+      "section": "국내 M&A",
+      "headline": "유진스팩10호, 주권매매거래정지 해제…합병결정 철회",
+      "notes": [
+        "- 관련 회사: 에프엠더블유"
+      ],
+      "references": [
+        [
+          "- 관련 공시 2건 |",
+          "공시: 합병 결정 취소",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000448"
+        ],
+        [
+          "- 관련 공시 2건 |",
+          "공시: 합병 취소·부인 공시",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203900679"
+        ]
+      ],
+      "stage": "딜 무산/후속",
+      "deal_status": "failed",
+      "terms": [
+        "status:failed"
+      ]
+    },
+    {
+      "event_id": "event:article:afb830dc37367be1109b7b47",
+      "source": "https://www.mt.co.kr/finance/2026/12/04/2026120215381236706",
+      "section": "국내 M&A",
+      "headline": "OK금융의 예별손보 인수, 내달 공정위 제재가 최대 분수령",
+      "stage": "공정위/규제",
+      "deal_status": "regulatory_review",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:라닉스",
+      "source": "https://biz.chosun.com/stock/market_trend/2026/12/03/C6CZ6ANHK5HODKIFLOVI7QGTVQ/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "section": "국내 M&A",
+      "headline": "라닉스, 경영권 매각 추진… ‘장부가 350억’ 논현동 사옥도 판다",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:asset-sale:lg전자:tv사업:unknown",
+      "source": "http://www.newsbrite.net/news/articleView.html?idxno=201918",
+      "section": "한국 연계 M&A",
+      "headline": "LG전자, '60년 TV 사업 매각설' 정면 부인…\"사실무근\"",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "rumor",
+      "terms": [
+        "stage:ongoing",
+        "status:denied"
+      ]
+    },
+    {
+      "event_id": "event:deal:keyangautomotiveusa|계양전기|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203800575",
+      "section": "주요 공시",
+      "headline": "계양전기 - 타법인주식및출자증권취득결정",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:육일씨엔에쓰|커피스미스에프씨주식회사외2사|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203900822",
+      "section": "주요 공시",
+      "headline": "육일씨엔에쓰 - [기재정정]최대주주변경을수반하는주식양수도계약체결",
+      "notes": [
+        "- 정정: 최대주주 변경 예정일 2026.12.03→2026.12.10"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "signed",
+      "terms": [
+        "condition:control-transfer",
+        "condition:owner-change-date:2026-12-03>2026-12-10",
+        "stage:confirmed",
+        "status:contract"
+      ]
+    },
+    {
+      "event_id": "event:article:1629bd4b6e503715b76e2ef7",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000467",
+      "section": "주요 공시",
+      "headline": "진에어 - 증권신고서(합병)",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:exchange:signed:00181712|00131799",
+      "source": "https://www.youthdaily.co.kr/news/article.html?no=230709",
+      "also": [
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000081",
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000113"
+      ],
+      "section": "기업재편",
+      "headline": "SK·SK에코플랜트, 완전자회사 편입 위한 주식교환 계약서 날인",
+      "references": [
+        [
+          "- 12/1 브리핑:",
+          "SK - 주요사항보고서(주식교환ㆍ이전결정) ↗",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130001597"
+        ],
+        [
+          "- 관련 공시 2건 |",
+          "공시: SK 계약서 날인",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000081"
+        ],
+        [
+          "- 관련 공시 2건 |",
+          "공시: 에스케이에코플랜트 계약서 날인",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000113"
+        ]
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "status:exchange-signed"
+      ]
+    },
+    {
+      "event_id": "event:funding:제이인츠바이오:amount:krw:280억",
+      "source": "https://www.hankyung.com/article/202612037253i",
+      "also": [
+        "https://www.mt.co.kr/industry/2026/12/03/2026120217391760774"
+      ],
+      "section": "스타트업·IPO",
+      "headline": "제이인츠바이오, 올해 280억원 투자 유치…기업가치 2000억원 육박",
+      "additional_link": "https://www.mt.co.kr/industry/2026/12/03/2026120217391760774",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "amount:krw:280억"
+      ]
+    },
+    {
+      "event_id": "event:funding:로커스:amount:krw:100억",
+      "source": "http://www.hansbiz.co.kr/news/articleView.html?idxno=890004",
+      "also": [
+        "https://byline.network/?p=9004111222630288",
+        "https://www.edaily.co.kr/News/Read?newsId=02486246645674912&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+        "https://www.junggi.co.kr/news/articleView.html?idxno=38761",
+        "https://www.venturesquare.net/1133639/",
+        "https://zdnet.co.kr/view/?no=20261203100955"
+      ],
+      "section": "스타트업·IPO",
+      "headline": "로커스, 100억원 신규 투자 유치",
+      "additional_link": "https://www.junggi.co.kr/news/articleView.html?idxno=38761",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "amount:krw:100억"
+      ]
+    },
+    {
+      "event_id": "event:funding:다다닥헬스케어:round:pre-a",
+      "source": "https://www.seoul.co.kr/news/economy/2026/11/30/20261130500325?wlog_tag3=naver",
+      "section": "스타트업·IPO",
+      "headline": "다다닥헬스케어, 37억 원 규모 프리A 투자 유치…소아 비대면진료 서비스 개발 추진",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "amount:krw:37억",
+        "round:pre-a"
+      ]
+    },
+    {
+      "event_id": "event:funding:채널코퍼레이션:amount:krw:300억",
+      "source": "http://www.hansbiz.co.kr/news/articleView.html?idxno=889988",
+      "section": "스타트업·IPO",
+      "headline": "채널코퍼레이션, 300억원 투자 유치",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "amount:krw:300억"
+      ]
+    },
+    {
+      "event_id": "event:funding:플랜엑스:round:pre-a",
+      "source": "https://platum.kr/archives/300070",
+      "section": "스타트업·IPO",
+      "headline": "플랜엑스, 실리콘밸리 VC 등서 프리A 투자 유치…반도체 유리기판 3D 계측 겨냥",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "round:pre-a"
+      ]
+    },
+    {
+      "event_id": "event:capital-market:원프레딕트:ipo",
+      "source": "https://www.etoday.co.kr/news/view/2656573",
+      "also": [
+        "https://www.junggi.co.kr/news/articleView.html?idxno=38760"
+      ],
+      "section": "스타트업·IPO",
+      "headline": "원프레딕트, 코스닥 상장 예비심사 청구",
+      "additional_link": "https://www.junggi.co.kr/news/articleView.html?idxno=38760",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "status:ipo-applied"
+      ]
+    },
+    {
+      "event_id": "event:governance-analysis:서경배:2026-12-03",
+      "source": "https://www.mdtoday.co.kr/news/articleView.html?idxno=629245",
+      "section": "지배구조·상속·승계",
+      "headline": "서경배, 차녀 부부에 302억 주식 증여…아모레 3세 승계구도 재편되나",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:policy:supervision:ownership-cap:거래소:2026-W49",
+      "source": "https://www.asiaa.co.kr/news/articleView.html?idxno=274324",
+      "section": "법·제도",
+      "headline": "[A 현장] \"대주주 지분 20% 제한 반대\" 목소리 높았던 디지털자산법 공청회",
+      "stage": "지배구조/승계",
+      "deal_status": "regulatory_review",
+      "terms": []
+    }
+  ]
+}

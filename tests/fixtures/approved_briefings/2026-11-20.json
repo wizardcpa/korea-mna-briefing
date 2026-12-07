@@ -1,0 +1,351 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-20",
+  "input_sha256": "8a61faed2355a50abb648758a54c303106b6cbcfb83f3fcfd69588fd29421d56",
+  "history_sha256": "e8d0cd54a83cb2d8e879d47bfc07e30e4f731938a0b597a2661d08a35d31d010",
+  "review": {
+    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
+    "reference_telegram_sha256": "2f7319dcac4684f9b4896e760e4031d2a2f9a780cc5cc9036913f4e5711efff3",
+    "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/44635311354",
+    "history_commit": "898ad3614ba1f8ccad160e9f676e0cd6777ff29a",
+    "dispatched_cards": 28,
+    "control_cards": 22,
+    "reason": "당일 발송 28건과 고정 코드 재생 22건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+  },
+  "cards": [
+    {
+      "event_id": "event:leg:merger|hlb|hlb생명과학|2027-07-01:1/0.0857532",
+      "source": "https://www.hitnews.co.kr/news/articleView.html?idxno=80944",
+      "also": [
+        "http://www.press9.kr/news/articleView.html?idxno=86702",
+        "https://biz.chosun.com/science-chosun/bio/2026/11/19/TXYLZEF5XZCINHWS3HGNNHB5RE/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261119000371",
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261119000398",
+        "https://www.etnews.com/20261119000440",
+        "https://www.mydaily.co.kr/page/view/2026111920330385147",
+        "https://www.vegannews.co.kr/news/article.html?no=407896"
+      ],
+      "section": "국내 M&A",
+      "headline": "HLB, HLB생과 흡수합병…유틸렉스 권병세 회장 복귀",
+      "additional_link": "https://www.vegannews.co.kr/news/article.html?no=407896",
+      "notes": [
+        "- 관련 회사: HLB생명과학, 신약개발"
+      ],
+      "references": [
+        [
+          "- 관련 공시 2건 |",
+          "공시: 합병 결정",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261119000371"
+        ],
+        [
+          "- 관련 공시 2건 |",
+          "공시: 합병 결정",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261119000398"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:ongoing",
+        "status:process-restart"
+      ]
+    },
+    {
+      "event_id": "event:deal:김동선|한화m&s|merger",
+      "source": "https://dealsite.co.kr/articles/173089",
+      "section": "국내 M&A",
+      "headline": "김동선, 한화M&S 지분 모으기 박차…홀로서기 본격 시험대",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed",
+        "status:tender-offer"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:해태htb",
+      "source": "https://www.naeil.com/news/read/609399?ref=naver",
+      "also": [
+        "http://www.the-biz.co.kr/news/articleView.html?idxno=731668",
+        "https://news.tf.co.kr/read/economy/2391004.htm",
+        "https://sateconomy.co.kr/news/view/1065592256745494",
+        "https://www.junggi.co.kr/news/articleView.html?idxno=38556",
+        "https://www.newsis.com/view/NISX20261119_0003875011"
+      ],
+      "section": "국내 M&A",
+      "headline": "메가MGC커피 관계사 보라티알, 해태htb 인수 우선협상대상자 선정",
+      "additional_link": "https://www.junggi.co.kr/news/articleView.html?idxno=38556",
+      "notes": [
+        "- 관련 회사: LG생건"
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:김해록인cc",
+      "source": "https://biz.chosun.com/stock/market_trend/2026/11/19/4OOSGQQUDFDYHPIMGT5EHYRXMY/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "section": "국내 M&A",
+      "headline": "제일건설, 김해록인CC 인수… 캡스톤운용·라미드그룹과 경쟁 끝 우협 선정",
+      "notes": [
+        "- 우선협상대상자 선정"
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ]
+    },
+    {
+      "event_id": "event:deal:포항|현대제철|acquisition",
+      "source": "https://www.insightkorea.co.kr/news/articleView.html?idxno=259299",
+      "section": "국내 M&A",
+      "headline": "현대제철, 대미 투자 실탄 부족한가…포항·인천 핵심 설비 속속 매각",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:leg:acquisition|팔로알토네트웍스|어플라이드컴퓨트|company",
+      "source": "https://www.tokenpost.kr/news/breaking/440955",
+      "also": [
+        "https://news.einfomax.co.kr/news/articleView.html?idxno=4445516",
+        "https://www.naeil.com/news/read/609349?ref=naver",
+        "https://www.techm.kr/news/articleView.html?idxno=157553",
+        "https://www.tokenpost.kr/news/breaking/440447",
+        "https://www.tokenpost.kr/news/breaking/440595"
+      ],
+      "section": "M&A · 지역 확인 중",
+      "headline": "팔로알토 네트웍스, 약 5조9940억원 AI사 인수 계약 체결",
+      "additional_link": "https://www.techm.kr/news/articleView.html?idxno=157553",
+      "stage": "확정 딜/공시",
+      "deal_status": "signed",
+      "terms": [
+        "price:45억달러",
+        "price:5.994조원",
+        "stage:confirmed",
+        "status:contract"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:하이브",
+      "source": "https://www.mk.co.kr/article/12213901",
+      "section": "M&A · 지역 확인 중",
+      "headline": "하이브 인수 전 오른 日 키홀더 주가…무슨 일이",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed",
+        "status:tender-offer"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:raja",
+      "source": "https://www.vegannews.co.kr/news/article.html?no=407977",
+      "section": "M&A · 지역 확인 중",
+      "headline": "쓰카다글로벌홀딩스, RAJA 지분 전량 매각 결정",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:스타키스트",
+      "source": "https://www.ppss.kr/news/articleView.html?idxno=321962",
+      "section": "M&A · 지역 확인 중",
+      "headline": "동원그룹 \"복수 M&A 검토 중…스타키스트 매각은 미확정\"",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:deal:aps|넥스틴|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261119900556",
+      "section": "주요 공시",
+      "headline": "APS - 타법인주식및출자증권처분결정",
+      "notes": [
+        "- 관련 회사: 넥스틴"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:ap시스템|넥스틴|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261119900563",
+      "section": "주요 공시",
+      "headline": "AP시스템 - 타법인주식및출자증권취득결정(자율공시)",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:kodo|사조동아원|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261119800479",
+      "section": "주요 공시",
+      "headline": "사조동아원 - [기재정정]타법인주식및출자증권처분결정",
+      "notes": [
+        "- 관련 회사: KODO"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:leg:merger|kt스카이라이프|kt에이치씨엔|2027-06-30:1/0",
+      "source": "https://www.newscj.com/news/articleView.html?idxno=3450511",
+      "also": [
+        "http://www.newstomato.com/ReadNews.aspx?no=1321167&inflow=N",
+        "http://www.popcornnews.net/news/articleView.html?idxno=140798",
+        "https://biz.chosun.com/it-science/ict/2026/11/19/LWOIFMTNP5D57CXTCB3N73GCVU/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261119000322",
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261119000337",
+        "https://www.dailian.co.kr/news/view/1717371/?sc=Naver",
+        "https://www.dailian.co.kr/news/view/1717384/?sc=Naver",
+        "https://www.digitaltoday.co.kr/news/articleView.html?idxno=716818",
+        "https://www.ebn.co.kr/news/articleView.html?idxno=1732384",
+        "https://www.newsway.co.kr/news/view?ud=2026111918435519226",
+        "https://www.sedaily.com/article/20116654?ref=naver",
+        "https://www.seoulfn.com/news/articleView.html?idxno=643409",
+        "https://www.vegannews.co.kr/news/article.html?no=407795",
+        "https://zdnet.co.kr/view/?no=20261119171949"
+      ],
+      "section": "기업재편",
+      "headline": "KT스카이라이프, HCN 흡수합병 결정… 내년 6월 완료 목표",
+      "additional_link": "https://www.seoulfn.com/news/articleView.html?idxno=643409",
+      "notes": [
+        "- 관련 회사: 케이티스카이라이프, 케이티에이치씨엔"
+      ],
+      "references": [
+        [
+          "- 관련 공시 2건 |",
+          "공시: 합병 결정",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261119000322"
+        ],
+        [
+          "- 관련 공시 2건 |",
+          "공시: 합병 결정",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261119000337"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "signed",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:hcn|kt스카이라이프|merger",
+      "source": "https://www.edaily.co.kr/News/Read?newsId=04309926645647360&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "section": "기업재편",
+      "headline": "kt스카이라이프, 100% 자회사 HCN 흡수합병 결정…\"구조조정 계획 없어\"",
+      "stage": "확정 딜/공시",
+      "deal_status": "signed",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:article:cf5560fc729810e0c8952e38",
+      "source": "https://www.newsway.co.kr/news/view?ud=2026111915044186596",
+      "section": "시장 동향·업계 해설",
+      "headline": "김태석 대표 \"M&A 활성화보다 주주평등 우선···대주주만 위한 제도 안 돼\" - 뉴스웨이",
+      "stage": "확인 필요",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:funding:휴민랩스:round:series-a",
+      "source": "https://economist.co.kr/article/view/ecn202611190051",
+      "section": "스타트업·IPO",
+      "headline": "휴민랩스, 630억원 규모 시리즈A 투자 유치…피지컬 AI 데이터 인프라 확대",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "amount:krw:630억",
+        "round:series-a"
+      ]
+    },
+    {
+      "event_id": "event:funding:사각:round:series-a",
+      "source": "https://www.dailian.co.kr/news/view/1717322/?sc=Naver",
+      "section": "스타트업·IPO",
+      "headline": "사각, DRB동일로부터 시리즈 A 투자 유치…피지컬 AI 협력 확대",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "round:series-a"
+      ]
+    },
+    {
+      "event_id": "event:funding:솔닥",
+      "source": "https://www.newstopkorea.com/news/articleView.html?idxno=49169",
+      "section": "스타트업·IPO",
+      "headline": "음식물처리기 '미닉스' 앳홈·비대면진료 '솔닥', 효성벤처스 투자 유치",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:article:ca99638ba3b70b33acb2a533",
+      "source": "https://www.pinpointnews.co.kr/news/articleView.html?idxno=506099",
+      "section": "스타트업·IPO",
+      "headline": "한국거래소, 피지티 코스닥 상장예비심사 승인",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "status:ipo-approved"
+      ]
+    },
+    {
+      "event_id": "event:article:2603087a11b47fe74f48f9c2",
+      "source": "https://www.pointdaily.co.kr/news/articleView.html?idxno=326683",
+      "section": "스타트업·IPO",
+      "headline": "11월 코스닥 IPO 시장, 청약 열기 속 '옥석 가리기' 심화…상장 철회·공모가 하향 잇따라",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:governance-analysis:부동산이나:2026-11-19",
+      "source": "https://www.hankyung.com/article/202611184292r",
+      "section": "지배구조·상속·승계",
+      "headline": "자산 승계, 개별 절세보다 전체 구조가 먼저다",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:policy:supervision:bear-hug-rule",
+      "source": "https://www.mt.co.kr/stock/2026/11/19/2026111914210079993",
+      "section": "법·제도",
+      "headline": "\"한국형 베어허그법, 인수 진정성 검증 장치 필요\"",
+      "stage": "지배구조/승계",
+      "deal_status": "regulatory_review",
+      "terms": []
+    }
+  ]
+}
