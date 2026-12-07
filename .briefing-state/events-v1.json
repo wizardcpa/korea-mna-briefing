@@ -66186,29 +66186,6 @@
       "last_sent_status": "updated",
       "delivery_disposition": "delivered"
     },
-    "event:deal:브랜즈|허쉬|acquisition": {
-      "facts": [
-        "price:3.7조원"
-      ],
-      "observed_facts": [
-        "price:3.7조원",
-        "stage:confirmed"
-      ],
-      "facts_schema_version": 4,
-      "first_seen": "2026-12-07T08:17:19.801625+09:00",
-      "last_seen": "2026-12-07T08:17:19.801625+09:00",
-      "observed_url_hashes": [
-        "9b1488da1fee30d05adf794a15a1de892a530a80523696064ac03869e637837a"
-      ],
-      "observed_family_keys": [],
-      "observed_event_aliases": [],
-      "observed_fingerprints": [
-        "25aed41e56d0e356017bb2ccbfc09222e0080decf7f649f0bb2b6db3d6e46202"
-      ],
-      "last_sent": "2026-12-07T08:17:19.801625+09:00",
-      "last_sent_status": "new",
-      "delivery_disposition": "delivered"
-    },
     "event:article:ad0e7f83cf18ec510b4b6ba6": {
       "facts": [
         "status:observed"
@@ -66787,6 +66764,29 @@
         "bffbc9828a337c422a0f727660c59ad9d70a9de14dea7b0f0c3406fbe3f1f092",
         "fbfbb06181dc1cacd26cc8fdb52b734b62e253230ca2807ec3fdfdec382d95cf"
       ]
+    },
+    "event:deal:빌트브랜즈|허쉬|acquisition": {
+      "facts": [
+        "price:3.7조원"
+      ],
+      "observed_facts": [
+        "price:3.7조원",
+        "stage:confirmed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-12-07T08:17:19.801625+09:00",
+      "last_seen": "2026-12-07T08:17:19.801625+09:00",
+      "observed_url_hashes": [
+        "9b1488da1fee30d05adf794a15a1de892a530a80523696064ac03869e637837a"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "25aed41e56d0e356017bb2ccbfc09222e0080decf7f649f0bb2b6db3d6e46202"
+      ],
+      "last_sent": "2026-12-07T08:17:19.801625+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
     }
   }
 }

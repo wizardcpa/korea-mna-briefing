@@ -11,7 +11,7 @@ import json
 from time import perf_counter
 from newsclipper import regex as re
 from newsclipper.transaction_dossiers import displayed_disposal_prices
-from newsclipper.reported_milestones import supporting_acquisition_filing
+from newsclipper.reported_milestones import reviewed_acquisition_pair, supporting_acquisition_filing
 from newsclipper.target_market import (
     foreign_target_signal,
     korean_unlocated_target_signal,
@@ -5996,9 +5996,24 @@ def _telegram_related_companies(item: ClassifiedItem) -> list[str]:
     return _telegram_cluster_related_companies(cluster)
 
 
+def _corroborated_cluster_parties(cluster: IssueCluster) -> dict[str, str]:
+    # History filtering can choose a later supplementary report as primary.
+    # Roles belong to the verified event and must agree across its sources.
+    parties = {}
+    for row in cluster.items:
+        meta = row.item.metadata
+        if meta.get("_coalesced_event_id") != cluster.key:
+            continue
+        candidate = (meta.get("_corroborated_sale_target") or {}).get("parties")
+        if candidate:
+            if parties and parties != candidate:
+                return {}
+            parties = candidate
+    return parties
+
+
 def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
-    sale = cluster.representative.item.metadata.get("_corroborated_sale_target") or {}
-    if parties := sale.get("parties"):
+    if parties := _corroborated_cluster_parties(cluster):
         title = compact_entity_text(_cluster_primary_item(cluster).item.title)
         return [name for name in parties.values()
                 if compact_entity_text(name) not in title
@@ -7067,8 +7082,10 @@ def _article_id(item: ClassifiedItem) -> str:
 
 
 def _cluster_transaction_parties(cluster: IssueCluster) -> list[str]:
-    sale = cluster.representative.item.metadata.get("_corroborated_sale_target") or {}
-    if parties := sale.get("parties"):
+    pair = reviewed_acquisition_pair(cluster.representative.item)
+    if pair and all(reviewed_acquisition_pair(row.item) == pair for row in cluster.items):
+        return list(pair)
+    if parties := _corroborated_cluster_parties(cluster):
         return [compact_entity_text(name) for name in parties.values()]
     with entity_identity_context(cluster.items):
         return _cluster_transaction_parties_with_entity_identity(cluster)

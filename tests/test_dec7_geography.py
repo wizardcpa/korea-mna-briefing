@@ -5,10 +5,11 @@ from unittest.mock import patch
 
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries
+from newsclipper.event_history import history_event_id
 from newsclipper.issues import IssueCluster
 from newsclipper.models import NewsItem
 from newsclipper.preflight import run_daily_preflight
-from newsclipper.renderers import _telegram_cluster_lines, filter_telegram_delivery_clusters, public_cluster_section
+from newsclipper.renderers import _cluster_transaction_parties, _telegram_cluster_lines, filter_telegram_delivery_clusters, public_cluster_section
 from newsclipper.reported_milestones import bind_prior_public_completions, past_milestone_review
 from newsclipper.target_market import prepare_target_markets, recheck_publication_target_markets
 from newsclipper.tender_terms import reviewed_offer_parties
@@ -61,6 +62,19 @@ class December7MarketsTest(TestCase):
         item.title = "허쉬, 빌트 브랜즈 3.7조원에 인수"
         item.published_at -= timedelta(days=2)
         self.assertFalse(selected(item))
+
+    def test_confirmed_multiword_target_is_stable_on_a_new_closing_report(self):
+        expected = "event:deal:빌트브랜즈|허쉬|acquisition"
+        for title in ("허쉬, 빌트 브랜즈 3.7조원에 인수", "허쉬, 빌트 브랜즈 인수 완료…생산 확대"):
+            item = article(title)
+            cluster, = run_daily_preflight([classify_item(item, load_queries())]).clusters
+            self.assertEqual(history_event_id(cluster), expected)
+            self.assertEqual(_cluster_transaction_parties(cluster), ["허쉬", "빌트 브랜즈"])
+            self.assertNotIn("브랜즈", cluster.representative.item.metadata["companies"])
+        for title in ("허쉬, 다른 브랜즈 인수 완료", "허쉬, 빌트 브랜즈 공장 인수", "제삼자, 빌트 브랜즈 인수 완료"):
+            item = article(title)
+            cluster, = run_daily_preflight([classify_item(item, load_queries())]).clusters
+            self.assertNotEqual(history_event_id(cluster), expected)
 
     def test_award_for_a_supplier_does_not_locate_the_deal(self):
         snippet = ("양측은 3.7조원에 인수하는 계약에 동의했다. "

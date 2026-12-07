@@ -110,6 +110,27 @@ def _acquisition_reports():
     return load_json("config/verified-acquisition-reports.json")
 
 
+def reviewed_acquisition_pair(item: NewsItem) -> tuple[str, str] | None:
+    """Use both complete legal names when a later headline explicitly names the same pair."""
+    if item.origin == "dart" or not item.published_at or not item.published_at.tzinfo or "인수" not in item.title:
+        return None
+    parts = re.split(r"[…⋯]|\.{3}", item.title.strip(), maxsplit=1)
+    if len(parts) == 2 and re.search(r"인수|매각|지분|합병|주식교환|분할", parts[1]):
+        return None
+    for report in _acquisition_reports().values():
+        buyer, target = report["buyer"], report["target"]
+        if target not in item.title or item.published_at < datetime.fromisoformat(report["filing"]["accepted_at"]):
+            continue
+        # Bind only the whole target in the current action. Its factory, a
+        # different bidder, and an article about a deal years ago are separate.
+        action = (rf"(?:\[[^]]+\]\s*)*{re.escape(buyer)}[,，]\s*{re.escape(target)}(?:을|를)?\s+"
+                  r"(?:[\d,.]+\s*(?:조|억)(?:\s*[\d,.]+억)?\s*원에\s*)?인수"
+                  r"(?:\s*(?:완료|종결|승인|계약\s*체결|추진|무산|철회|합의))?")
+        if re.fullmatch(action, parts[0].strip()):
+            return buyer, target
+    return None
+
+
 def supporting_acquisition_filing(cluster) -> dict | None:
     """An 8-K about this agreement, rather than a country or company profile."""
     for member in cluster.items:

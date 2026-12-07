@@ -9,6 +9,7 @@ from newsclipper.models import NewsItem
 from newsclipper.dart_details import is_dart_schema_label_value
 from newsclipper.entity_identity import acronym_to_hangul, compact_entity_text
 from newsclipper.text import clean_html_text
+from newsclipper.reported_milestones import reviewed_acquisition_pair
 from newsclipper.transaction_evidence import is_bidder_withdrawal
 
 
@@ -2987,6 +2988,10 @@ _ADVERB_BEFORE_TRANSACTION_RE = re.compile(
 
 
 def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
+    if pair := reviewed_acquisition_pair(item):
+        return {"companies": list(pair), "provenance": {name: ["title"] for name in pair},
+                "candidates_by_source": {"title": list(pair), "structured": [], "snippet": []},
+                "filing_party_roles": {"buyer": [pair[0]], "target": [pair[1]]}}
     title = headline_primary_transaction_clause(
         LEADING_BRACKET_RE.sub("", clean_html_text(item.title))
     )
@@ -3546,6 +3551,11 @@ def additive_particle_subject(name: str, title: str, snippet: str) -> str:
 
 
 def attach_companies(item: NewsItem) -> None:
+    previous_roles = item.metadata.pop("_reviewed_acquisition_roles", None)
+    if previous_roles and item.metadata.get("transaction_party_roles") == previous_roles:
+        item.metadata.pop("transaction_party_roles")
+        if item.metadata.get("transaction_parties") == previous_roles["buyer"] + previous_roles["target"]:
+            item.metadata.pop("transaction_parties")
     previous = item.metadata.pop("acquisition_inquiry_parties", None)
     if isinstance(previous, list) and len(previous) == 2:
         actor, target = previous
@@ -3657,6 +3667,10 @@ def attach_companies(item: NewsItem) -> None:
         item.metadata["transaction_party_roles"] = {}
         item.metadata.pop("transaction_parties", None)
     evidence = _extract_company_evidence(item)
+    if roles := evidence.get("filing_party_roles"):
+        item.metadata["transaction_party_roles"] = roles
+        item.metadata["_reviewed_acquisition_roles"] = roles
+        item.metadata["transaction_parties"] = roles["buyer"] + roles["target"]
     people = named_people(item.title + " " + item.raw_snippet) if item.origin != "dart" else set()
     companies = list(dict.fromkeys(
         additive_particle_subject(company, item.title, item.raw_snippet) if item.origin != "dart" else company

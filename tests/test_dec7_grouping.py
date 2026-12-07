@@ -1,3 +1,4 @@
+import json
 import unittest
 from datetime import datetime, timedelta
 
@@ -6,10 +7,10 @@ from newsclipper.config import load_queries
 from newsclipper.corroborated_sales import fold_corroborated_sales
 from newsclipper.event_history import history_event_id, material_event_facts
 from newsclipper.issues import IssueCluster
-from newsclipper.models import NewsItem
+from newsclipper.models import Briefing, NewsItem
 from newsclipper.preflight import _merge_introduces_price_conflict, run_daily_preflight
 from newsclipper.renderers import (
-    _cluster_primary_item, _cluster_transaction_parties, _telegram_cluster_related_companies, _telegram_supplement_entries,
+    _cluster_primary_item, _cluster_transaction_parties, _telegram_cluster_related_companies, _telegram_supplement_entries, render_json,
 )
 
 DAY = datetime.fromisoformat("2026-12-06T12:00:00+09:00")
@@ -36,6 +37,27 @@ class CorroboratedSalesTest(unittest.TestCase):
         self.assertIs(_cluster_primary_item(result[0]), reply)
         self.assertEqual(_cluster_transaction_parties(result[0]), ["sk플래닛", "11번가"])
         self.assertIn("status:unconfirmed", material_event_facts(result[0]))
+
+    def test_delivery_json_keeps_sale_parties_when_later_headline_is_selected(self):
+        sale = self.row("SK플래닛, 11번가 재매각 시동", "SK플래닛이 11번가 매각에 다시 나서고 있다.")
+        reply = self.row("SK스퀘어, 11번가 재매각설에 확정된 사안 없다고 공시",
+                         "자회사 에스케이플래닛의 11번가 재매각 추진 보도와 관련해 확정된 사안이 없다.")
+        recap = self.row("11번가, SK플래닛 완전자회사 편입 1년 만에 재매각설")
+        bound, = run_daily_preflight([sale, reply, recap]).clusters
+        followup = self.row("적자 늪 11번가 재매각설 '솔솔'…SK스퀘어 \"확정된 바 없다\"",
+                            "SK스퀘어가 11번가 재매각설에 아직 확정된 바 없다고 밝혔다.", day=1)
+        # A supplementary source is attached after the role-evidence pass.
+        # The delivery filter picks its newer title while the observed cluster
+        # still has the original representative.
+        followup.item.metadata["_coalesced_event_id"] = bound.key
+        bound.items.append(followup)
+        payload = json.loads(render_json(Briefing(DAY, bound.items, [], delivery_clusters=[bound],
+                                                  display_event_ids=[bound.key])))
+        for field in ("events", "delivery_cards"):
+            card, = payload[field]
+            self.assertEqual(card["event_id"], "event:ownership-transfer:11번가")
+            self.assertEqual(card["transaction_parties"], ["sk플래닛", "11번가"])
+            self.assertEqual(len(card["source_links"]), 4)
 
     def test_old_bidder_is_not_the_new_bidder(self):
         old = self.row("기업은행, KDB생명 인수 검토 착수…비은행 경쟁력 강화 모색",

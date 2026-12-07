@@ -58,8 +58,9 @@ class ReviewedDecemberComparisonTests(unittest.TestCase):
         receipt = json.loads((ROOT / plan["evidence"][0]["path"]).read_text(encoding="utf8"))
         sent = receipt["briefing"]["delivered_event_facts"]
         groups = {
-            "event:deal:besk|sk온|acquisition": ["합작사", "sk온", "합작법인", "베이징차"],
-            "event:deal:모덱서스|삼성전자|acquisition": ["모덱서스와", "냉각기업", "모덱서스"],
+            "event:deal:besk|sk온|acquisition": ["event:ownership-transfer:" + name for name in ("합작사", "sk온", "합작법인", "베이징차")],
+            "event:deal:모덱서스|삼성전자|acquisition": ["event:ownership-transfer:" + name for name in ("모덱서스와", "냉각기업", "모덱서스")],
+            "event:deal:빌트브랜즈|허쉬|acquisition": ["event:deal:브랜즈|허쉬|acquisition"],
         }
         with TemporaryDirectory() as directory:
             ledger = Path(directory) / "events.json"
@@ -68,8 +69,7 @@ class ReviewedDecemberComparisonTests(unittest.TestCase):
             self.assertTrue(apply_correction_plan(ledger, identity_plan, evidence_root=ROOT)["already_applied"])
             after = json.loads(ledger.read_text(encoding="utf8"))["events"]
             self.assertEqual(set(after), set(groups))
-            for key, names in groups.items():
-                old_ids = ["event:ownership-transfer:" + name for name in names]
+            for key, old_ids in groups.items():
                 old = [originals[old_id] for old_id in old_ids]
                 entry = after[key]
                 for old_id in old_ids:
@@ -80,4 +80,5 @@ class ReviewedDecemberComparisonTests(unittest.TestCase):
                     self.assertEqual(set(entry[field]), set().union(*(record[field] for record in old)))
                 self.assertEqual({entry["last_sent"]}, {record["last_sent"] for record in old})
                 self.assertFalse(entry.get("reviewed_history_aliases"))
+            self.assertEqual(after["event:deal:빌트브랜즈|허쉬|acquisition"], originals["event:deal:브랜즈|허쉬|acquisition"])
             self.assertNotIn("price:80억달러", after["event:deal:모덱서스|삼성전자|acquisition"]["observed_facts"])

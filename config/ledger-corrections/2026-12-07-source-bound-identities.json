@@ -110,6 +110,12 @@
         "url": "https://www.etoday.co.kr/news/view/2657430",
         "title": "다올투자證 \"삼성전자, 모덱서스 인수 추진 긍정적…목표가 30만원 유지..."
       }
+    ],
+    "event:deal:브랜즈|허쉬|acquisition": [
+      {
+        "url": "https://zdnet.co.kr/view/?no=20261204091122",
+        "title": "허쉬, 빌트 브랜즈 3.7조원에 인수"
+      }
     ]
   },
   "changes": [
@@ -448,6 +454,62 @@
           "bffbc9828a337c422a0f727660c59ad9d70a9de14dea7b0f0c3406fbe3f1f092",
           "fbfbb06181dc1cacd26cc8fdb52b734b62e253230ca2807ec3fdfdec382d95cf"
         ]
+      }
+    },
+    {
+      "event_id": "event:deal:브랜즈|허쉬|acquisition",
+      "reason": "Replace the truncated target 브랜즈 in this exact, single-source December 7 entry. The dated receipt and source identify 빌트 브랜즈 as the acquired company. Do not create a general alias for 브랜즈.",
+      "before": {
+        "facts": [
+          "price:3.7조원"
+        ],
+        "observed_facts": [
+          "price:3.7조원",
+          "stage:confirmed"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-07T08:17:19.801625+09:00",
+        "last_seen": "2026-12-07T08:17:19.801625+09:00",
+        "observed_url_hashes": [
+          "9b1488da1fee30d05adf794a15a1de892a530a80523696064ac03869e637837a"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "25aed41e56d0e356017bb2ccbfc09222e0080decf7f649f0bb2b6db3d6e46202"
+        ],
+        "last_sent": "2026-12-07T08:17:19.801625+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      },
+      "after": null
+    },
+    {
+      "event_id": "event:deal:빌트브랜즈|허쉬|acquisition",
+      "reason": "Retain the complete original entry under the buyer and named acquisition target in the delivered report. The purchase price actually shown, observed facts, source fingerprints and delivery times are unchanged.",
+      "before": null,
+      "after": {
+        "facts": [
+          "price:3.7조원"
+        ],
+        "observed_facts": [
+          "price:3.7조원",
+          "stage:confirmed"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-07T08:17:19.801625+09:00",
+        "last_seen": "2026-12-07T08:17:19.801625+09:00",
+        "observed_url_hashes": [
+          "9b1488da1fee30d05adf794a15a1de892a530a80523696064ac03869e637837a"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "25aed41e56d0e356017bb2ccbfc09222e0080decf7f649f0bb2b6db3d6e46202"
+        ],
+        "last_sent": "2026-12-07T08:17:19.801625+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
       }
     }
   ]
