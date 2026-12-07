@@ -106,3 +106,4 @@ jobs:
             ${{ runner.temp }}/reference-check/*/snapshot-diff.json
             ${{ runner.temp }}/reference-check/*/proposed-snapshot.json
             ${{ runner.temp }}/reference-check/*/preview/telegram.txt
+            ${{ runner.temp }}/reference-check/*/preview/briefing.json
