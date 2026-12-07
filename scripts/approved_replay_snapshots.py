@@ -7,6 +7,7 @@ from datetime import datetime
 from hashlib import sha256
 import html
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -91,7 +92,10 @@ def snapshot(day, report, briefing, message):
         # every clustered source, even if Telegram shows one additional link.
         other = sorted({link["url"] for link in row["source_links"]
                         if canonical_article_url_key(link["url"]) != key})
+        event_ids = sorted({row["event_id"], *row.get("event_ids", []),
+                            *(leg["event_id"] for leg in row.get("transaction_events", []))})
         cards.append({
+            "event_ids": event_ids,
             "source": primary, **({"also": other} if other else {}), **card,
             "stage": row["stage"], "deal_status": row["deal_status"],
             "terms": sorted({fact for leg in row.get("transaction_events", [row])
@@ -154,8 +158,16 @@ def compare(approved, current):
             if len(incoming[j]) == 1:
                 right = new[j]
                 fields = {key: {"before": left.get(key), "after": right.get(key)}
-                          for key in ("section", "headline", "stage", "deal_status", "terms", "notes", "references")
+                          for key in ("section", "headline", "stage", "deal_status", "terms", "notes", "references", "event_ids")
                           if left.get(key) != right.get(key)}
+                if canonical_article_url_key(left["source"]) != canonical_article_url_key(right["source"]):
+                    fields["primary_source"] = {"before": left["source"], "after": right["source"]}
+                previous_urls, current_urls = _source_keys(left), _source_keys(right)
+                if previous_urls != current_urls:
+                    fields["source_membership"] = {
+                        "removed": sorted(previous_urls - current_urls),
+                        "added": sorted(current_urls - previous_urls),
+                    }
                 if fields:
                     issue("changed", [i], [j], fields)
     for j in range(len(new)):
@@ -164,6 +176,85 @@ def compare(approved, current):
         elif len(incoming[j]) > 1:
             issue("merged", incoming[j], [j])
     return differences
+
+
+def _source_keys(card):
+    return {canonical_article_url_key(url) for url in [card["source"], *card.get("also", [])]}
+
+
+def _same_card(left, right):
+    # Apply the same URL normalization to specifically diagnosed exceptions.
+    def canonical(card):
+        values = {k: v for k, v in card.items() if k not in {"source", "also"}}
+        return values, canonical_article_url_key(card["source"]), _source_keys(card)
+    return canonical(left) == canonical(right)
+
+
+def review_differences(reference, proposed):
+    """Keep independently diagnosed historical errors visible and reversible."""
+    current = list(proposed["cards"])
+    reviewed = list(reference["cards"])
+    known = []
+    for issue in reference.get("known_issues", []):
+        decision = {"kind": issue["kind"], "source": issue["source"], "reason": issue["reason"]}
+        key = canonical_article_url_key(issue["source"])
+        matches = [card for card in current if key in _source_keys(card)]
+        if issue["kind"] == "missing":
+            # Restoring this independently reviewed, previously dispatched card
+            # is safe. Additional claims or new source groups require review.
+            state = "still_missing"
+            if len(matches) == 1 and _same_card(issue["expected_card"], matches[0]):
+                current.remove(matches[0])
+                state = "restored"
+            elif matches:
+                state = "changed_review_needed"
+        elif issue["kind"] in {"incomplete_headline", "incorrect_claim"}:
+            state = "still_present"
+            if len(matches) == 1:
+                card = matches[0]
+                anchor = next((old for old in reviewed if canonical_article_url_key(old["source"]) == key), None)
+                if anchor is None:
+                    raise ValueError("Missing source for reviewed correction")
+                # Apply only complete, source-supported replacements of named
+                # fields. Ordinary comparison still checks all other fields.
+                for replacement in issue["accepted_corrections"]:
+                    if all(card.get(field) == value for field, value in replacement.items()):
+                        reviewed[reviewed.index(anchor)] = {**anchor, **replacement}
+                        state = "corrected"
+                        break
+        elif issue["kind"] in {"false_positive", "duplicate"}:
+            original = issue["observed_card"]
+            if key not in _source_keys(original):
+                raise ValueError("Known issue does not match its recorded source")
+            # Only the precisely recorded error is tolerated. A new article,
+            # price, section, or source group still goes through review.
+            exact = next((card for card in matches if _same_card(card, original)), None)
+            if exact is not None:
+                current.remove(exact)
+                state = "still_present"
+            elif not matches:
+                state = "removed"
+            elif (issue["kind"] == "duplicate" and len(matches) == 1
+                  and canonical_article_url_key(issue["same_deal_source"]) in _source_keys(matches[0])):
+                state = "combined"
+                keep = canonical_article_url_key(issue["same_deal_source"])
+                anchor = next((old for old in reviewed if canonical_article_url_key(old["source"]) == keep), None)
+                if anchor:
+                    merged_urls = _source_keys(matches[0]) & _source_keys(original)
+                    already = _source_keys(anchor)
+                    extras = [url for url in [original["source"], *original.get("also", [])]
+                              if canonical_article_url_key(url) in merged_urls - already]
+                    reviewed[reviewed.index(anchor)] = {**anchor, "also": [*anchor.get("also", []), *extras]}
+            else:
+                state = "changed_review_needed"
+        else:
+            raise ValueError(f"Unknown historical review decision: {issue['kind']}")
+        known.append({**decision, "status": state})
+    changes = compare({**reference, "cards": reviewed}, {**proposed, "cards": current})
+    for item in known:
+        if item["status"] == "changed_review_needed":
+            changes.append({"kind": "known_issue_changed", "source": item["source"], "reason": item["reason"]})
+    return changes, known
 
 
 def validate_review(reference):
@@ -186,10 +277,11 @@ def check_date(day, entry, output, receipts, root=REFERENCE_DIR):
     write_json(output / "proposed-snapshot.json", proposed)
     changes = None
     actual_delivery_diff = None
+    known = []
     if expected.exists():
         reference = json.loads(expected.read_text())
         validate_review(reference)
-        changes = compare(reference, proposed)
+        changes, known = review_differences(reference, proposed)
         status = "changed" if changes else "matched"
     else:
         original = Path(entry["briefing"])
@@ -200,6 +292,7 @@ def check_date(day, entry, output, receipts, root=REFERENCE_DIR):
     failed = [name for name, ok in report["checks"].items() if not ok]
     result = {"date": day, "status": status, "changes": changes, "runtime_failures": failed,
               "input_sha256": report["input_sha256"], "history_sha256": report["baseline_sha256"]}
+    result["known_issues"] = known
     result["proposed_telegram_sha256"] = sha256(message.encode("utf-8")).hexdigest()
     if actual_delivery_diff is not None:
         result["compared_to_actual_dispatch"] = actual_delivery_diff
@@ -215,6 +308,11 @@ def main():
     args = parser.parse_args()
     entries = json.loads(args.manifest.read_text())
     failed = []
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary_path:
+        with open(summary_path, "a", encoding="utf-8") as summary:
+            print("|발송일|기준 비교|미검토 차이|알려진 미해결|확인된 해결|실행 검증 실패|"
+                  "\n|---|---|---:|---:|---:|---:|", file=summary)
     if not entries:
         raise SystemExit("Empty archive manifest")
     for entry in entries:
@@ -229,6 +327,16 @@ def main():
             write_json(destination / "snapshot-diff.json", result)
         print(f"{day} {result['status']} ({len(result['changes'] or [])} differences)"
               f" {result.get('reason', '')}", flush=True)
+        decisions = result.get("known_issues", [])
+        unresolved = sum(item["status"] in {"still_present", "still_missing", "changed_review_needed"}
+                         for item in decisions)
+        if decisions:
+            print(f"{day} historical editorial findings: {unresolved} unresolved, "
+                  f"{len(decisions) - unresolved} resolved", flush=True)
+        if summary_path:
+            with open(summary_path, "a", encoding="utf-8") as summary:
+                print(f"|{day}|{result['status']}|{len(result['changes'] or [])}|"
+                      f"{unresolved}|{len(decisions) - unresolved}|{len(result['runtime_failures'])}|", file=summary)
         if result["status"] != "matched" or result["runtime_failures"]:
             failed.append(day)
     if failed:

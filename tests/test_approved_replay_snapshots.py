@@ -27,12 +27,16 @@ class ApprovedSnapshotsTest(unittest.TestCase):
     def snapshot(self):
         return snapshots.snapshot("2026-11-09", REPORT, BRIEFING, MESSAGE)
 
-    def test_source_match_ignores_generated_ids_and_tracking(self):
+    def test_source_match_reports_id_drift_but_ignores_tracking(self):
         old = self.snapshot()
         row = deepcopy(CARD)
         row["event_id"] = "new-id"
         row["source_links"][0]["url"] = "https://www.example.org/news?id=1"
         updated = snapshots.snapshot(old["date"], REPORT, {**BRIEFING, "delivery_cards": [row]}, MESSAGE)
+        changed, = snapshots.compare(old, updated)
+        self.assertEqual(changed["kind"], "changed")
+        self.assertEqual(set(changed["fields"]), {"event_ids"})
+        updated["cards"][0]["event_ids"] = old["cards"][0]["event_ids"]
         self.assertEqual(snapshots.compare(old, updated), [])
         self.assertEqual(updated["cards"][0]["references"][0][-1], "https://example.org/old")
 
@@ -46,7 +50,9 @@ class ApprovedSnapshotsTest(unittest.TestCase):
         self.assertEqual([c["kind"] for c in snapshots.compare(old, new)], ["split"])
         self.assertEqual([c["kind"] for c in snapshots.compare(new, old)], ["merged"])
         second["source"] = "https://example.org/new"
-        self.assertEqual([c["kind"] for c in snapshots.compare(old, new)], ["added"])
+        change, added = snapshots.compare(old, new)
+        self.assertEqual(added["kind"], "added")
+        self.assertEqual(set(change["fields"]), {"source_membership"})
         new["cards"].pop(0)
         self.assertEqual([c["kind"] for c in snapshots.compare(old, new)], ["missing", "added"])
         new = deepcopy(old)
@@ -60,6 +66,60 @@ class ApprovedSnapshotsTest(unittest.TestCase):
             snapshots.compare(old, {**old, "history_sha256": "c" * 64})
         with self.assertRaisesRegex(ValueError, "rendered card"):
             snapshots.snapshot(old["date"], REPORT, BRIEFING, "")
+
+    def test_known_error_is_reported_and_its_removal_is_allowed(self):
+        current = self.snapshot()
+        card, = current["cards"]
+        issue = {"kind": "false_positive", "source": card["source"],
+                 "observed_card": card, "reason": "An operating contract"}
+        reference = {**current, "cards": [], "known_issues": [issue]}
+        changes, issues = snapshots.review_differences(reference, current)
+        self.assertEqual((changes, issues[0]["status"]), ([], "still_present"))
+        changes, issues = snapshots.review_differences(reference, {**current, "cards": []})
+        self.assertEqual((changes, issues[0]["status"]), ([], "removed"))
+        altered = deepcopy(current)
+        altered["cards"][0]["terms"] = ["price:22억원"]
+        self.assertTrue(snapshots.review_differences(reference, altered)[0])
+
+    def test_known_omission_can_be_restored_only_with_reviewed_facts(self):
+        current = self.snapshot()
+        card, = current["cards"]
+        issue = {"kind": "missing", "source": card["source"], "reason": "Explicit bid",
+                 "expected_card": card}
+        reference = {**current, "cards": [], "known_issues": [issue]}
+        changes, issues = snapshots.review_differences(reference, current)
+        self.assertEqual((changes, issues[0]["status"]), ([], "restored"))
+        altered = deepcopy(current)
+        altered["cards"][0]["section"] = "해외 주요 M&A"
+        self.assertTrue(snapshots.review_differences(reference, altered)[0])
+
+    def test_correcting_documented_claim_keeps_other_fields_under_review(self):
+        control = self.snapshot()
+        sent = control["cards"][0]
+        reference = {**control, "known_issues": [{
+            "kind": "incorrect_claim", "source": sent["source"], "reason": "The bid is active",
+            "accepted_corrections": [{"stage": "진행", "terms": ["price:15억원"]}],
+        }]}
+        corrected = deepcopy(control)
+        corrected["cards"][0].update(stage="진행", terms=["price:15억원"])
+        differences, known = snapshots.review_differences(reference, corrected)
+        self.assertEqual((differences, known[0]["status"]), ([], "corrected"))
+        corrected["cards"][0]["event_ids"] = ["other-transaction"]
+        self.assertEqual(set(snapshots.review_differences(reference, corrected)[0][0]["fields"]), {"event_ids"})
+
+    def test_documented_duplicate_can_consolidate_without_exempting_new_sources(self):
+        control = self.snapshot()
+        first = control["cards"][0]
+        second = {**first, "source": "https://example.org/duplicate", "also": []}
+        issue = {"kind": "duplicate", "source": second["source"], "reason": "Two reports of the same bid",
+                 "observed_card": second, "same_deal_source": first["source"]}
+        reference = {**control, "known_issues": [issue]}
+        merged = deepcopy(control)
+        merged["cards"][0]["also"].append(second["source"])
+        differences, known = snapshots.review_differences(reference, merged)
+        self.assertEqual((differences, known[0]["status"]), ([], "combined"))
+        merged["cards"][0]["also"].append("https://example.org/unrelated")
+        self.assertTrue(snapshots.review_differences(reference, merged)[0])
 
     def test_missing_reference_leaves_proposal_without_self_approval(self):
         with tempfile.TemporaryDirectory() as directory:
