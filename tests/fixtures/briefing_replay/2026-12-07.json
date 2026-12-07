@@ -98,7 +98,9 @@
       "title_contains_any": ["테일러메이드"],
       "card_count": 1,
       "public_section": "한국 연계 M&A",
-      "required_delivered_facts": ["status:contract"]
+      "required_delivered_facts": ["status:contract"],
+      "card_message_patterns": ["11/4브리핑"],
+      "card_message_forbidden_patterns": ["미확정"]
     },
     {
       "name": "홈플러스 희망가 상향 추진",
