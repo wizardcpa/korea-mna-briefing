@@ -1,0 +1,182 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-12-08:47941664994",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-12-08",
+  "generated_at": "2026-12-07T23:21:21.334496+00:00",
+  "sent_at": "2026-12-07T23:24:23+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "47941664994",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "bf36e04ca6594f15156b5aaef932368507a36352",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/47941664994"
+  },
+  "artifact": {
+    "name": "ma-briefing-47941664994",
+    "telegram_path": "2026-12-08/telegram.txt",
+    "briefing_json_path": "2026-12-08/briefing.json"
+  },
+  "source_message": {
+    "sha256": "bcc1750e2c5c28646f2046b15b174e57dc072753bccf00356528412b17e26ca6",
+    "utf8_bytes": 5892,
+    "visible_utf16_length": 1591
+  },
+  "briefing": {
+    "card_count": 20,
+    "card_count_basis": "rendered_headlines",
+    "event_count": 22,
+    "event_ids": [
+      "event:deal:kb국민은행|부코핀파이낸스|acquisition",
+      "event:alias:자본시장법개정:의무공개매수|legal-reform",
+      "event:ownership-transfer:jtbc",
+      "event:deal:이석환|한익스프레스|acquisition",
+      "event:deal:nyt|레터박스드|acquisition",
+      "event:deal:돌벳|세바|acquisition",
+      "event:ownership-transfer:제스폰",
+      "event:ownership-transfer:증자",
+      "event:deal:관리종목|영진약품|acquisition",
+      "event:ownership-transfer:유진다올",
+      "event:deal:모덱서스|삼성전자|acquisition",
+      "event:deal:그린플러스|아리바이오홀딩스|acquisition",
+      "event:deal:다이나믹솔루션|흥성엔지니어링|acquisition",
+      "event:deal:구수중전기|성호전자|merger",
+      "event:deal:기타수익거래|성호전자|merger",
+      "event:deal:디이에스|성호전자|merger",
+      "event:deal:성호전자|제이케이아이|merger",
+      "event:deal:넷마블|코웨이cowayco|acquisition",
+      "event:article:468c6a97b27205c2bb10f1ef",
+      "event:funding:엔티:amount:krw:31억",
+      "event:capital-market:더에스엠씨:ipo",
+      "event:article:7d952fad003aa15b4023f6b4"
+    ],
+    "delivered_event_facts": {
+      "event:deal:kb국민은행|부코핀파이낸스|acquisition": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:alias:자본시장법개정:의무공개매수|legal-reform": [
+        "party:자대위",
+        "party:자본시장대전환위",
+        "status:tender-claim",
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:jtbc": [
+        "party:ok금융그룹",
+        "stage:ongoing",
+        "status:binding-bid",
+        "status:observed"
+      ],
+      "event:deal:이석환|한익스프레스|acquisition": [
+        "status:observed"
+      ],
+      "event:deal:nyt|레터박스드|acquisition": [
+        "price:4300억원"
+      ],
+      "event:deal:돌벳|세바|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:제스폰": [
+        "party:어센트pe"
+      ],
+      "event:ownership-transfer:증자": [
+        "status:observed"
+      ],
+      "event:deal:관리종목|영진약품|acquisition": [
+        "control:business_transfer",
+        "status:observed"
+      ],
+      "event:ownership-transfer:유진다올": [
+        "party:자대위",
+        "stage:ongoing",
+        "status:tender-offer",
+        "status:unconfirmed"
+      ],
+      "event:deal:모덱서스|삼성전자|acquisition": [
+        "party:삼성전자",
+        "price:20조원",
+        "stage:ongoing",
+        "status:unconfirmed"
+      ],
+      "event:deal:그린플러스|아리바이오홀딩스|acquisition": [
+        "condition:owner-change-date:2026-12-08>2027-01-14",
+        "control:control_transfer",
+        "filing:share-acquisition",
+        "filing:share-transfer-contract",
+        "party:그린플러스",
+        "party:아리바이오홀딩스",
+        "stage:confirmed",
+        "status:contract",
+        "status:observed"
+      ],
+      "event:deal:다이나믹솔루션|흥성엔지니어링|acquisition": [
+        "filing:share-acquisition",
+        "party:다이나믹솔루션",
+        "party:흥성엔지니어링"
+      ],
+      "event:deal:구수중전기|성호전자|merger": [
+        "deal-field:effective-date:7bc7165538ceb5f4394d",
+        "filing:merger-decision",
+        "party:구수중전기",
+        "party:성호전자"
+      ],
+      "event:deal:기타수익거래|성호전자|merger": [
+        "filing:merger-decision",
+        "party:기타수익거래",
+        "party:성호전자",
+        "party:혜성화학"
+      ],
+      "event:deal:디이에스|성호전자|merger": [
+        "deal-field:effective-date:7bc7165538ceb5f4394d",
+        "filing:merger-decision",
+        "party:디이에스",
+        "party:성호전자"
+      ],
+      "event:deal:성호전자|제이케이아이|merger": [
+        "deal-field:effective-date:7bc7165538ceb5f4394d",
+        "filing:merger-decision",
+        "party:성호전자",
+        "party:제이케이아이"
+      ],
+      "event:deal:넷마블|코웨이cowayco|acquisition": [
+        "filing:share-acquisition",
+        "party:넷마블"
+      ],
+      "event:article:468c6a97b27205c2bb10f1ef": [
+        "status:observed"
+      ],
+      "event:funding:엔티:amount:krw:31억": [
+        "amount:krw:31억"
+      ],
+      "event:capital-market:더에스엠씨:ipo": [
+        "status:ipo-applied"
+      ],
+      "event:article:7d952fad003aa15b4023f6b4": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 223,
+        "telegram_sent_at": "2026-12-07T23:24:23+00:00",
+        "sha256": "bcc1750e2c5c28646f2046b15b174e57dc072753bccf00356528412b17e26ca6",
+        "utf8_bytes": 5892,
+        "visible_utf16_length": 1591,
+        "text": "M&amp;A 브리핑 · 2026.12.08 08:13 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>중앙일보 인수 실패한 OK금융, JTBC 인수전 뛰어들었다</b>\n- 관련 회사: OK금융그룹\n<a href=\"https://www.mediatoday.co.kr/news/articleView.html?idxno=338982\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"http://www.ftoday.co.kr/news/articleView.html?idxno=371438\">추가 보도</a>\n- 중요 후속: <a href=\"http://www.ftoday.co.kr/news/articleView.html?idxno=371434\">OK금융그룹, JTBC 인수전에 참여…본입찰은 1월 15일 마감</a>\n\n<b>[한국 연계 M&amp;A]</b>\n1. <b>KB국민은행, 인니 부코핀파이낸스 지분 85% 매각 완료</b>\n- 대상 지역: 인도네시아\n<a href=\"https://www.theguru.co.kr/news/article.html?no=110690\">원문 열기 ↗</a>\n\n2. <b>삼성전자, 美 냉각업체 모덱서스 인수설에 \"확정된 사항 없어\"</b>\n- 대상 지역: 미국\n<a href=\"https://www.newspim.com/news/view/20261207000945\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.datasom.co.kr/news/articleView.html?idxno=211151\">추가 보도</a>\n- 중요 후속: <a href=\"https://www.autodaily.co.kr/news/articleView.html?idxno=602837\">삼성전자, 20조 규모 美 데이터센터 냉각업체 모덱서스 인수 추진</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>유진투자증권 \"다올 인수, 주주 권익 보호…공개매수는 미정\"</b>\n- 관련 회사: 자본시장대전환위, 자대위\n<a href=\"https://news.tf.co.kr/read/economy/2397926.htm\">원문 열기 ↗</a> · 유사 보도 35건 | <a href=\"https://www.etoday.co.kr/news/view/2657766\">추가 보도</a>\n- 해명·주의: <a href=\"https://www.segye.com/newsView/20261207515004?OutUrl=naver\">“다올證 지분거래 우려”… 의무공개매수 손질 예고</a>\n\n2. <b>[종목 브리핑] 이석환, 한익스프레스 지분 39.77% 매각 계약</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=418141\">원문 열기 ↗</a>\n\n3. <b>NYT, 영화 리뷰 플랫폼 레터박스드 4300억원에 인수</b>\n<a href=\"https://www.kbmaeil.com/article/20261208500032\">원문 열기 ↗</a>\n\n4. <b>세바, 튀르키예 동물백신 기업 '돌벳' 인수</b>\n<a href=\"https://www.chukkyung.co.kr/news/articleView.html?idxno=84125\">원문 열기 ↗</a>\n\n5. <b>어센트PE, '로레알 퍼프' 제스폰 인수 추진</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202612071006384640106829\">원문 열기 ↗</a>\n\n6. <b>한화솔루션, 증자·자산 매각으로 부채 낮췄지만···본업 현금흐름은 마이너스</b>\n<a href=\"https://www.newsway.co.kr/news/view?ud=2026120715021490502\">원문 열기 ↗</a>\n\n7. <b>영진약품, 관리종목 지정에 사업부 매각…재무 정상화는 '글쎄'</b>\n<a href=\"https://www.topdaily.kr/articles/113340\">원문 열기 ↗</a>\n\n8. <b>자대위, 유진-다올 인수 '우려'…유진證 \"공개매수 결정된 바 없어\"</b>\n<a href=\"https://www.news2day.co.kr/article/20261207500157\">원문 열기 ↗</a>\n- 12/2 브리핑: <a href=\"https://www.news1.kr/finance/general-stock/6372273\">유진투자證, 3002억 원에 다올투자증권 인수 계약…2년 내외 합병 추진 ↗</a>\n\n<b>[시장 동향·업계 해설]</b>\n1. <b>\"인수 1년만에 23건 계약\"…크리스탈신소재, AI 신사업 성과 가시화</b>\n<a href=\"http://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202612070052&amp;t=NN\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>벤처캐피털이 주목한 ‘나물테크’ 엔티, 31억원 투자 유치</b>\n<a href=\"https://www.seoul.co.kr/news/economy/industry/2026/12/07/20261207500189?wlog_tag3=naver\">원문 열기 ↗</a>\n\n2. <b>더에스엠씨, 코스닥 상장예비심사 청구</b>\n<a href=\"https://www.smarttoday.co.kr/ko-kr/articles/114396\">원문 열기 ↗</a>\n\n3. <b>연말 공모주 한파에…마더스제약, 코스닥 상장 철회</b>\n<a href=\"https://www.hankyung.com/article/2026120741596\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://biz.chosun.com/stock/market_trend/2026/12/07/M47MUSDIPNGXPDSQDKWD2XCMLY/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">추가 보도</a>\n\n<b>[주요 공시]</b>\n1. <b>그린플러스 - [기재정정]최대주주변경을수반하는주식양수도계약체결</b>\n- 정정: 최대주주 변경 예정일 2026.12.08→2027.01.14 | 관련 회사: 아리바이오홀딩스\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207900723\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207900716\">공시: 타법인 주식 취득</a>\n\n2. <b>다이나믹솔루션 - 타법인주식및출자증권취득결정</b>\n- 관련 회사: 흥성엔지니어링\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207900675\">원문 열기 ↗</a>\n\n3. <b>성호전자, 계열 3사 합병 결정</b>\n- 합병 대상: 구수중전기, 디이에스, 제이케이아이\n- 합병기일: 2027-03-02\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000398\">원문 열기 ↗ · 구수중전기 합병 결정</a>\n- 관련 공시 2건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000406\">공시: 디이에스 합병 결정</a> · <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000413\">공시: 제이케이아이 합병 결정</a>\n\n4. <b>성호전자 - 주요사항보고서(회사합병결정)</b>\n- 관련 회사: 기타수익거래, 혜성화학\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000421\">원문 열기 ↗</a>\n\n5. <b>넷마블 - [기재정정]타법인주식및출자증권취득결정</b>\n- 정정: 취득내역 - 취득주식수 2,083,333→1,543,423 · 취득내역 - 취득금액 1,500억 원→1499.7억 원\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207800681\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "collection_cutoff_at": "2026-12-07T23:13:08.096369+00:00",
+  "destination": "@mna_news_daily"
+}
