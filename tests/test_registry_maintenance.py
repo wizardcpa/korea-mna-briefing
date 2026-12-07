@@ -1,6 +1,8 @@
-from datetime import date, timedelta
+from contextlib import redirect_stdout
+from datetime import date, datetime, timedelta
 import io
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -11,6 +13,7 @@ import zipfile
 from newsclipper import official_geography as registry
 from newsclipper import registry_maintenance as maintenance
 from newsclipper.geography_evidence import load_country_cache
+from newsclipper.models import NewsItem
 
 
 class RegistryMaintenanceTests(unittest.TestCase):
@@ -42,6 +45,76 @@ class RegistryMaintenanceTests(unittest.TestCase):
                 self.assertEqual(fetch.call_count, 1)
             self.assertEqual(path.read_bytes(), saved)
             self.assertIsNone(registry.load_listed_directory(path, self.day + timedelta(days=8)))
+
+    def test_fresh_listed_only_cache_is_upgraded_and_shared_across_phases(self):
+        day = datetime.now(registry.KST).date()
+        listed = {f"상장법인{i}": [[f"{i:08d}", f"{i:06d}"]] for i in range(500)}
+        full = {name: {pairs[0][0]} for name, pairs in listed.items()}
+        full["비상장법인"] = {"00000999"}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "directory.json"
+            registry.save_listed_directory(path, listed, day)
+            with patch.object(registry, "_read", return_value=b"directory") as fetch, patch.object(
+                registry, "_dart_directories", return_value=(full, listed)
+            ):
+                self.assertTrue(maintenance.prepare_directory(path, day, "test")[0])
+                self.assertTrue(maintenance.prepare_directory(path, day, "test")[0])
+                fetch.assert_called_once()
+            # The early and final passes have separate lookup objects. The on-disk
+            # full index is decoded only once across both, even on multiple lookups.
+            registry._read_directory_snapshot.cache_clear()
+            def overview(url, *_):
+                if "corp_code=00000999" in url:
+                    code, name, stock = "00000999", "비상장법인", ""
+                else:
+                    code, name, stock = "00000001", "상장법인1", "000001"
+                return json.dumps(dict(corp_code=code, corp_name=name, status="000", stock_code=stock,
+                                       adres="서울특별시 중구 세종대로 1")).encode()
+
+            item = NewsItem("주식회사 상장법인1, 주식회사 비상장법인 인수", "https://example.org/1", "news")
+            with patch.dict(os.environ, {"DART_API_KEY": "test"}), patch.object(
+                Path, "read_text", autospec=True, side_effect=Path.read_text
+            ) as read, patch.object(registry, "_read", side_effect=overview) as fetch:
+                for _ in range(2):
+                    lookup = registry.OfficialCountryLookup({}, day, True, float("inf"), 2, listed_directory_path=path)
+                    self.assertEqual(lookup.resolve(item, "비상장법인")["registry_id"], "00000999")
+                    self.assertEqual(lookup.resolve_listed(item, "상장법인1")["registry_id"], "00000001")
+                read.assert_called_once()
+                self.assertEqual(fetch.call_count, 4)
+                self.assertTrue(all("company.json" in call.args[0] for call in fetch.call_args_list))
+
+    def test_failed_upgrade_preserves_valid_list_and_disables_repeated_bulk_requests_for_this_run(self):
+        day = datetime.now(registry.KST).date()
+        listed = {f"상장법인{i}": [[f"{i:08d}", f"{i:06d}"]] for i in range(500)}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "directory.json"
+            env = Path(tmp) / "github-env"
+            summary = Path(tmp) / "summary"
+            registry.save_listed_directory(path, listed, day)
+            original = path.read_bytes()
+            with patch.dict(os.environ, {"DART_API_KEY": "test", "GITHUB_ENV": str(env),
+                                         "GITHUB_STEP_SUMMARY": str(summary)}), patch("sys.argv", [
+                "maintenance", "--directory", str(path)
+            ]), patch.object(registry, "_read", side_effect=TimeoutError) as reads, patch.object(
+                maintenance.time, "sleep"), redirect_stdout(io.StringIO()):
+                maintenance.main()
+            self.assertEqual(reads.call_count, 2)
+            self.assertEqual(original, path.read_bytes())
+            self.assertIn("상장사 목록 유지", summary.read_text())
+            self.assertEqual(env.read_text().strip(), "DART_DIRECTORY_PREFETCH_FAILED_PATH=" + str(path))
+            overview = json.dumps(dict(corp_code="00000001", corp_name="상장법인1", status="000",
+                                       stock_code="000001", adres="서울특별시 중구 세종대로 1")).encode()
+            with patch.dict(os.environ, {"DART_API_KEY": "test", "DART_DIRECTORY_PREFETCH_FAILED_PATH": str(path)}), patch.object(
+                registry, "_read", return_value=overview
+            ) as fetch:
+                for _ in range(2):
+                    lookup = registry.OfficialCountryLookup({}, day, True, float("inf"), 2, listed_directory_path=path)
+                    item = NewsItem("주식회사 상장법인1, 주식회사 미확인 인수", "https://example.org/1", "news")
+                    self.assertIsNone(lookup.resolve(item, "미확인"))
+                    self.assertEqual(lookup.resolve_listed(item, "상장법인1")["country"], "KR")
+                    self.assertEqual(lookup.stats["full_directory"], "prefetch_unavailable")
+                self.assertEqual(fetch.call_count, 2)
+                self.assertTrue(all("company.json" in call.args[0] for call in fetch.call_args_list))
 
     def test_summary_separates_failed_and_skipped_lookups_without_urls(self):
         audit = {"source_statuses": {"geography_enrichment": {"official_registry": {"services": {}}},

@@ -16,6 +16,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
 from datetime import date, datetime, timedelta, timezone
+from functools import lru_cache
 from pathlib import Path
 
 from newsclipper.country_codes import ISO_ALPHA2
@@ -280,12 +281,22 @@ def _valid_listed_directory(names) -> bool:
     )
 
 
-def _directory_snapshot(path: str | Path | None, day: date) -> dict | None:
-    """Return a fresh cached directory, or None when it is absent, stale or malformed."""
+def load_directory_snapshot(path: str | Path | None, day: date) -> dict | None:
+    """Share one validated disk snapshot across both geography passes."""
     if path is None:
         return None
     try:
-        stored = json.loads(Path(path).read_text(encoding="utf-8"))
+        target = Path(path).resolve()
+        stat = target.stat()
+    except OSError:
+        return None
+    return _read_directory_snapshot(target, day, stat.st_ino, stat.st_mtime_ns, stat.st_size)
+
+
+@lru_cache(maxsize=1)
+def _read_directory_snapshot(path: Path, day: date, inode: int, mtime_ns: int, size: int) -> dict | None:
+    try:
+        stored = json.loads(path.read_text(encoding="utf-8"))
         fetched = date.fromisoformat(stored["fetched_on"])
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         return None
@@ -293,11 +304,18 @@ def _directory_snapshot(path: str | Path | None, day: date) -> dict | None:
     if (type(stored.get("schema_version")) is not int or stored["schema_version"] != 1 or not 0 <= (day - fetched).days <= LISTED_DIRECTORY_TTL_DAYS
             or not _valid_listed_directory(names)):
         return None
+    all_names = stored.get("all_names")
+    if not (isinstance(all_names, dict) and all_names and all(
+        isinstance(name, str) and name and isinstance(codes, list) and codes
+        and all(isinstance(code, str) and re.fullmatch(r"[0-9]{8}", code) for code in codes)
+        for name, codes in all_names.items()
+    ) and all(code in all_names.get(name, ()) for name, rows in names.items() for code, _ in rows)):
+        stored.pop("all_names", None)
     return stored
 
 
 def load_listed_directory(path: str | Path | None, day: date) -> dict | None:
-    snapshot = _directory_snapshot(path, day)
+    snapshot = load_directory_snapshot(path, day)
     return snapshot["names"] if snapshot else None
 
 
@@ -409,18 +427,18 @@ class OfficialCountryLookup:
         if self.loaded_snapshot:
             return
         self.loaded_snapshot = True
-        snapshot = _directory_snapshot(self.listed_directory_path, self.day)
-        if snapshot is None:
-            return
-        self.listed = snapshot["names"]
-        self.stats["listed_directory"] = "cache"
-        all_names = snapshot.get("all_names")
-        if isinstance(all_names, dict) and all_names and all(
-            isinstance(name, str) and name and isinstance(codes, list) and codes
-            and all(isinstance(code, str) and re.fullmatch(r"[0-9]{8}", code) for code in codes)
-            for name, codes in all_names.items()
-        ):
-            self.directory = all_names
+        snapshot = load_directory_snapshot(self.listed_directory_path, self.day)
+        if snapshot is not None:
+            self.listed = snapshot["names"]
+            self.directory = snapshot.get("all_names")
+            self.stats["listed_directory"] = "cache"
+        # Actions prefetch already spent its independent bulk-download budget.
+        # A valid legacy listed map and individual issuer lookups still work.
+        failed_path = os.environ.get("DART_DIRECTORY_PREFETCH_FAILED_PATH")
+        if (self.directory is None and failed_path and self.listed_directory_path
+                and Path(self.listed_directory_path).resolve() == Path(failed_path)):
+            self.directory = {}
+            self.stats["full_directory"] = "prefetch_unavailable"
 
     def resolve(self, item: NewsItem, name: str) -> dict | None:
         registry, identifier = _bound_id(item, name)

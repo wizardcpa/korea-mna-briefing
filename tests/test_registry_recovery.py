@@ -96,7 +96,7 @@ class RegistryRecoveryTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             path = Path(directory) / "listed.json"
             save_listed_directory(path, {"기타": [["00002345", "123456"]]}, self.day,
-                                  all_names={"새별": {"00123456"}, "동명이인": {"11111111", "22222222"}})
+                                  all_names={"기타": {"00002345"}, "새별": {"00123456"}, "동명이인": {"11111111", "22222222"}})
             lookup = self.lookup(listed_directory_path=path)
             overview = dict(status="000", corp_code="00123456", corp_name="새별", adres="서울특별시 중구 세종대로 1")
             with patch("newsclipper.official_geography._read", return_value=json.dumps(overview).encode()) as fetch:

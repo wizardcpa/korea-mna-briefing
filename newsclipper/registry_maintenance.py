@@ -17,11 +17,13 @@ from newsclipper import official_geography as registry
 
 
 def prepare_directory(path: Path, day: date, api_key: str) -> tuple[bool, str]:
-    cached = registry.load_listed_directory(path, day)
-    if cached is not None and len(cached) >= registry.LISTED_DIRECTORY_MIN_ENTRIES:
-        return True, f"DART 상장사 목록 캐시 사용 · 법인명 {len(cached):,}개"
+    snapshot = registry.load_directory_snapshot(path, day)
+    has_listed = bool(snapshot and len(snapshot["names"]) >= registry.LISTED_DIRECTORY_MIN_ENTRIES)
+    if has_listed and snapshot.get("all_names"):
+        return True, f"DART 법인 목록 캐시 사용 · 상장사명 {len(snapshot['names']):,}개"
+    fallback = " · 기존 상장사 목록 유지" if has_listed else ""
     if not api_key:
-        return False, "DART 상장사 목록 준비 실패 · API 키 없음"
+        return False, "DART 법인 목록 준비 실패 · API 키 없음" + fallback
 
     # Downloading the complete ZIP and parsing its XML belongs outside the
     # individual company/address lookup window. Leave the old file intact
@@ -33,13 +35,13 @@ def prepare_directory(path: Path, day: date, api_key: str) -> tuple[bool, str]:
             payload = registry._read(url, min(deadline, time.monotonic() + 18), 15_000_000, 18)
             directory, listed = registry._dart_directories(payload)
             if len(listed) < registry.LISTED_DIRECTORY_MIN_ENTRIES:
-                return False, "DART 상장사 목록 준비 실패 · 불완전한 상장사 목록"
+                return False, "DART 법인 목록 준비 실패 · 불완전한 상장사 목록" + fallback
             if not registry.save_listed_directory(path, listed, day, all_names=directory):
-                return False, "DART 상장사 목록 준비 실패 · 캐시 저장 오류"
+                return False, "DART 법인 목록 준비 실패 · 캐시 저장 오류" + fallback
             return True, f"DART 상장사 목록 갱신 · 법인명 {len(listed):,}개 · 요청 {attempt}회"
         except (OSError, http.client.HTTPException, ValueError, KeyError, RuntimeError, BadZipFile, ElementTree.ParseError) as error:
             if attempt == 2 or not registry.transient_registry_error(error) or time.monotonic() + 1 >= deadline:
-                return False, f"DART 상장사 목록 준비 실패 · {registry.registry_error_type(error)} · 요청 {attempt}회"
+                return False, f"DART 법인 목록 준비 실패 · {registry.registry_error_type(error)} · 요청 {attempt}회" + fallback
             time.sleep(1)
 
 
@@ -75,6 +77,11 @@ def main() -> None:
         prepared, message = prepare_directory(args.directory, datetime.now(registry.KST).date(), os.environ.get("DART_API_KEY", ""))
         lines = [message]
         degraded = not prepared
+        env_path = os.environ.get("GITHUB_ENV")
+        if env_path:
+            with Path(env_path).open("a", encoding="utf-8") as env_file:
+                failed_path = "" if prepared else str(args.directory.resolve())
+                print(f"DART_DIRECTORY_PREFETCH_FAILED_PATH={failed_path}", file=env_file)
     else:
         try:
             audit = json.loads(args.audit.read_text(encoding="utf-8"))
