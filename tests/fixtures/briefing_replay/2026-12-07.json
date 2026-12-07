@@ -1,0 +1,155 @@
+{
+  "groups": [
+    {
+      "name": "위성 개발사업 수주",
+      "title_contains_any": ["군집위성", "초소형 SAR"],
+      "card_count": 0
+    },
+    {
+      "name": "보육기업 합산 실적",
+      "title_contains_any": ["울산창조경제혁신센터", "스마트해운물류 스타트업"],
+      "card_count": 0
+    },
+    {
+      "name": "10년 전 삼성 거래 회고",
+      "match_source_urls": ["idxno=3000000002677"],
+      "card_count": 0
+    },
+    {
+      "name": "여러 매각의 연말 전망",
+      "match_source_urls": ["/article/12226943"],
+      "card_count": 0,
+      "match_event_types": ["mna"]
+    },
+    {
+      "name": "SK온 중국 합작사 지분 매각",
+      "title_contains_any": ["SK온"],
+      "match_source_urls": ["idxno=305161", "/2657179", "04293526645675240", "idxno=680471"],
+      "same_event_source_urls": ["idxno=305161", "/2657179", "04293526645675240", "idxno=680471"],
+      "card_count": 1,
+      "public_section": "한국 연계 M&A",
+      "forbidden_facts": ["status:completed"],
+      "card_message_patterns": ["8월.{0,15}계약|계약.{0,15}8월"]
+    },
+    {
+      "name": "삼성 모덱서스 인수 협상과 증권가 평가",
+      "match_source_urls": ["2026120612362674277", "/2657430", "idxno=90000090195"],
+      "title_contains_any": ["모덱서스", "데이터센터 냉각"],
+      "same_event_source_urls": ["2026120612362674277", "idxno=90000090195"],
+      "card_count": 1,
+      "public_section": "한국 연계 M&A",
+      "forbidden_related_companies": ["하만", "냉각기업"],
+      "forbidden_facts": ["price:80억달러", "price:30만원", "status:contract", "status:completed"]
+    },
+    {
+      "name": "KDB생명과 IBK 검토",
+      "title_contains_any": ["KDB생명"],
+      "match_source_urls": ["num=453764", "20000350946"],
+      "same_event_source_urls": ["num=453764", "20000350946"],
+      "card_count": 1,
+      "public_section": "국내 M&A",
+      "forbidden_facts": ["status:preferred-bidder", "status:contract", "status:completed"],
+      "card_message_forbidden_patterns": ["우선협상대상자선정[|]", "관련회사:IBK기업은행,IBK"]
+    },
+    {
+      "name": "11번가 재매각 보도와 미확정 해명",
+      "title_contains_any": ["11번가"],
+      "same_event_source_urls": ["202612041523151880109387", "uid=581146"],
+      "card_count": 1,
+      "public_section": "국내 M&A",
+      "forbidden_facts": ["status:contract", "status:completed"],
+      "card_message_patterns": ["미확정|확정[^.]{0,6}(?:없|않)|정해진바없", "12/4브리핑"]
+    },
+    {
+      "name": "공개매수에 대한 메타바이오메드 주주서한",
+      "title_contains_any": ["메타바이오메드"],
+      "match_source_urls": ["idxno=423381", "EBIONTKU75G5XG5VZH2Y7MPY4E"],
+      "card_count": 1,
+      "public_section": "국내 M&A",
+      "required_delivered_facts": ["status:shareholder-reaction"],
+      "forbidden_facts": ["price:211억원", "amount:krw:211억", "status:completed"],
+      "card_message_patterns": ["반대", "12/3브리핑"],
+      "card_message_forbidden_patterns": ["·211억원"]
+    },
+    {
+      "name": "미국 빌트 브랜즈 인수",
+      "title_contains_any": ["빌트 브랜즈", "빌트브랜즈"],
+      "match_source_urls": ["20261204091122"],
+      "card_count": 1,
+      "public_section": "해외 주요 M&A",
+      "card_message_patterns": ["SEC.*공시|미국증권거래위원회.*공시"]
+    },
+    {
+      "name": "충남 홍성 센터의 11월 인수",
+      "match_source_urls": ["idxno=333205"],
+      "max_card_count": 1,
+      "public_section": "국내 M&A",
+      "card_message_patterns": ["11[/월.]16"]
+    },
+    {
+      "name": "인도네시아 KB부코핀파이낸스 11월 종결",
+      "match_source_urls": ["idxno=94619"],
+      "max_card_count": 1,
+      "public_section": "한국 연계 M&A",
+      "card_message_patterns": ["11[/월.]0?4"]
+    },
+    {
+      "name": "테일러메이드 실제 계약",
+      "title_contains_any": ["테일러메이드"],
+      "card_count": 1,
+      "public_section": "한국 연계 M&A",
+      "required_delivered_facts": ["status:contract"]
+    },
+    {
+      "name": "홈플러스 희망가 상향 추진",
+      "match_source_urls": ["idxno=329934"],
+      "card_count": 1,
+      "public_section": "국내 M&A",
+      "forbidden_facts": ["status:contract", "status:completed"],
+      "card_message_patterns": ["희망가.{0,5}상향.{0,4}추진|희망가.{0,5}인상.{0,4}추진"]
+    },
+    {
+      "name": "잭니클라우스GC 매각 불발",
+      "title_contains_any": ["잭니클라우스GC"],
+      "card_count": 1,
+      "public_section": "국내 M&A",
+      "required_delivered_facts": ["status:failed"]
+    },
+    {
+      "name": "개별 기업 클라디드 투자유치",
+      "title_contains_any": ["클라디드"],
+      "card_count": 1,
+      "public_section": "스타트업·IPO",
+      "required_facts": ["amount:krw:2억"]
+    },
+    {
+      "name": "대정화금 잔여 지분 옵션 계약 정정",
+      "match_source_urls": ["20261204900207"],
+      "card_count": 1,
+      "public_section": "주요 공시",
+      "card_message_patterns": ["풋옵션", "2029(?:[년./-](?:10|12)|년.{0,4}4분기)", "합작.{0,20}(?:연장|2029)"]
+    },
+    {
+      "name": "이머니 종목추천 사업 양도",
+      "match_source_urls": ["20261204000021"],
+      "card_count": 1,
+      "public_section": "주요 공시",
+      "card_message_patterns": ["종목추천", "더씨에이팩토리", "10억"]
+    },
+    {
+      "name": "LS파워솔루션 주식 추가 취득",
+      "match_source_urls": ["20261204800711"],
+      "card_count": 1,
+      "public_section": "주요 공시",
+      "card_message_patterns": ["콜옵션", "추가취득|추가매입", "591[.]8억|591억8천만|약592억", "62[.]77%"]
+    },
+    {
+      "name": "컬리 주식교환일 변경",
+      "match_source_urls": ["20261204000253"],
+      "card_count": 1,
+      "public_section": "주요 공시",
+      "required_delivered_facts": ["condition:exchange-date:2026-12-11"]
+    }
+  ],
+  "forbidden_identity_subjects": ["모덱서스와", "냉각기업", "합작사", "합작법인", "프린팅"]
+}

@@ -6,6 +6,7 @@ from datetime import timedelta
 from dataclasses import dataclass
 from typing import Any
 
+from newsclipper.corroborated_sales import fold_corroborated_sales
 from newsclipper.dedupe import canonical_article_url_key
 from newsclipper.entity_identity import compact_entity_text
 from newsclipper.company_extractor import COMPANY_CORE, personal_stake_transaction_parties, personal_share_disposal_parties, headline_equity_parties
@@ -252,8 +253,10 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
             raise RuntimeError("Daily delivery duplicate guard did not converge.")
         remaining_candidates = _fallback_duplicate_candidates(delivery_clusters)
 
+    delivery_clusters, sales = fold_corroborated_sales(delivery_clusters, _merge_introduces_price_conflict)
     delivery_clusters, named_folds = _fold_named_transaction_variants(delivery_clusters)
     delivery_clusters, followup_folds = _fold_same_deal_followups(delivery_clusters)
+    followup_folds.extend(sales)
     followup_folds.extend(named_folds)
     delivery_clusters, unanchored_merges = _merge_unanchored_same_actor_reports(delivery_clusters)
     followup_folds.extend(unanchored_merges)
@@ -278,7 +281,8 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
 
     delivery_event_ids = [history_event_id(cluster) for cluster in delivery_clusters]
     if len(delivery_event_ids) != len(set(delivery_event_ids)):
-        raise RuntimeError("Daily delivery contains duplicate event IDs.")
+        repeated = [key for key, count in Counter(delivery_event_ids).items() if count > 1]
+        raise RuntimeError(f"Daily delivery contains duplicate event IDs: {', '.join(repeated)}")
 
     diagnostics: dict[str, Any] = {
         "status": (
@@ -1612,11 +1616,14 @@ def _merge_would_be_withheld(parts: list[IssueCluster]) -> str:
     leaves a cross-border card with no foreign party. Keeping the cards apart
     delivers both; a merge that hides the deal is worse than a split.
     """
-    from newsclipper.event_history import material_event_facts
-    from newsclipper.quality_gate import _has_conflicting_price_facts, _has_explicit_price_change
-
     if len(_cluster_geographies(parts)) > 1 and all(len(_cluster_geographies([part])) <= 1 for part in parts):
         return "mixed_geography"
+    return "conflicting_prices" if _merge_introduces_price_conflict(parts) else ""
+
+
+def _merge_introduces_price_conflict(parts: list[IssueCluster]) -> bool:
+    from newsclipper.event_history import material_event_facts
+    from newsclipper.quality_gate import _has_conflicting_price_facts, _has_explicit_price_change
 
     def price_conflict(clusters: list[IssueCluster]) -> bool:
         combined = IssueCluster(clusters[0].key, clusters[0].representative,
@@ -1624,9 +1631,7 @@ def _merge_would_be_withheld(parts: list[IssueCluster]) -> str:
         prices = sorted(fact for fact in material_event_facts(combined) if fact.startswith("price:"))
         return _has_conflicting_price_facts(prices, clusters=[combined]) and not _has_explicit_price_change([combined])
 
-    if price_conflict(parts) and not any(price_conflict([part]) for part in parts):
-        return "conflicting_prices"
-    return ""
+    return price_conflict(parts) and not any(price_conflict([part]) for part in parts)
 
 
 _UNANCHORED_PAIR_GENERIC_TOKENS = _FOLLOWUP_GENERIC_TOKENS - {"해외"}
@@ -2301,6 +2306,14 @@ def _cluster_primary_event_types(cluster: IssueCluster) -> set[str]:
     ]
     primary_types = {effective_event_type(item) for item in primary_items}
     primary_types.discard("review")
+    if (primary_types == {EVENT_MNA, EVENT_MINORITY_EQUITY}
+            and all((row.item.metadata.get("_corroborated_sale_target") or {}).get("kind") == "joint_venture_sale"
+                    for row in primary_items)
+            and any(re.search(r"합작.{0,8}(?:청산|종료|정리)", row.item.title)
+                    for row in primary_items)):
+        # A partner's whole stake disposal ending this very same JV is one
+        # exit viewed through two taxonomies. Keep each article's own role.
+        return {EVENT_MNA}
     semantic_id = cluster_event_id(cluster)
     if (
         semantic_id.startswith("funding:")

@@ -30,6 +30,7 @@ from newsclipper.amounts import (
     parse_korean_won_amount,
 )
 from newsclipper.dart_details import is_dart_schema_label_value
+from newsclipper.filing_summaries import filing_summary, is_misread_option_date, option_correction_terms
 from newsclipper.diligence import diligence_schedule, visible_diligence_month
 from newsclipper.dedupe import canonical_article_url_key
 from newsclipper.company_extractor import (
@@ -1699,6 +1700,16 @@ def _receipt_identity_comparison_facts(
         }
         if not sent_entries:
             continue
+        # A response to a reported resale should point back to the actual
+        # headline that readers saw. Require its same ledger owner, sent
+        # timestamp, primary URL and named target as well as the sale action.
+        for event_id in known_transfers.intersection(sent_entries):
+            sale = current_items[event_id][0].item.metadata.get("_corroborated_sale_target") or {}
+            if (sale.get("kind") == "resale_response" and sale["target"] in compact_entity_text(title)
+                    and "재매각" in title and not _deal_disclaimer_status_fact(title)
+                    and current_time - sent_at <= HEADLINE_BRIDGE_WINDOW
+                    and (event_id not in bridged_cards or bridged_cards[event_id][0] < sent_at)):
+                bridged_cards[event_id] = (sent_at, title, url)
         if signed_exchanges and re.search(r"주요사항보고서\(주식교환[ㆍ·]?이전결정\)$", title):
             for entry in sent_entries.values():
                 keys = set(entry.get("observed_family_keys", []))
@@ -2706,6 +2717,29 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             else ""
         ),
     )
+    sale = items[0].item.metadata.get("_corroborated_sale_target") or {}
+    if sale.get("kind") == "sale_review" and (buyer := sale.get("parties", {}).get("buyer")):
+        # The newly named interested buyer is a material change even though
+        # an older round for this seller had reached an advanced milestone.
+        facts.add("party:" + compact_entity_text(buyer))
+    if sale.get("kind") == "joint_venture_sale" and all(
+        row.item.metadata.get("_corroborated_sale_target") == sale for row in items
+    ):
+        # A plant identifies the JV. Its partner sells *shares* in that JV,
+        # so a plant headline alone cannot prove a separate business transfer.
+        facts.discard("control:business_transfer")
+        if not any(re.search(r"경영권|단독\s*(?:지배|소유)|지분\s*100\s*%\s*(?:로|를)?\s*(?:확보|취득)",
+                             row.item.title + " " + row.item.raw_snippet) for row in items):
+            facts.discard("control:control_transfer")
+    if (sale.get("kind") in {"resale_response", "sale_review"}
+            and all(row.item.metadata.get("_corroborated_sale_target") == sale for row in items)
+            and not facts.intersection({"status:contract", "status:failed", "status:completed", "status:denied"})
+            and any(_deal_disclaimer_status_fact(row.item.title) == "status:unconfirmed" for row in items)):
+        # A further outlet repeating the original report does not withdraw
+        # the issuer's separate, explicitly unconfirmed response.
+        facts.add("status:unconfirmed")
+    if all((row.item.metadata.get("_corroborated_sale_target") or {}).get("reported_contract") for row in items):
+        facts.difference_update({"status:contract", "stage:confirmed"})
     if _current_sale_price_is_unset(items):
         facts.difference_update({fact for fact in facts if fact.startswith("price:")})
     if plan := diligence_schedule(items):
@@ -5481,7 +5515,7 @@ def _deal_disclaimer_status_fact(text: str) -> str:
             "정해진바없다",
             "정해진것없다",
         )
-    ) or re.search(r"(?:결정|확정|정해)(?:된|진)?(?:사항|것|바)(?:은|이|는)?없", dense):
+    ) or re.search(r"(?:결정|확정|정해)(?:된|진)?(?:사항|사안|것|바)(?:은|이|는)?없|(?:재?매각설|인수설)(?:에|관련)?.{0,5}미확정", dense):
         # 11/26: "다올투자증권, 경영권 매각설에 '구체적으로 결정된 사항 없어'".
         return "status:unconfirmed"
     if any(
@@ -5630,6 +5664,12 @@ def _only_historical_bid_mentions(item: NewsItem, pattern: str) -> bool:
             seen = True
             before = re.split(r"이번|현재|새로|다시|그러나|하지만|이후", dense[:match.start()])[-1]
             after = dense[match.end():]
+            if re.search(r"(?:선정|지정|낙점)(?:했으나|됐으나|했지만|됐지만|해|돼|하고).{0,65}"
+                         r"(?:협상.{0,7}(?:종료|결렬|중단)|인수.{0,5}포기|이견을좁히지못)", after):
+                continue
+            if (re.search(r"앞서|지난달|지난해|당시", before)
+                    and re.search(r"(?:협상|매각|인수).{0,12}(?:종료|결렬|중단|포기)", after)):
+                continue
             if re.search(r"(?:과거|당시|재작년|수년전).{0,38}$", before):
                 continue
             # A date after '선정되자' dates the response to that selection.
@@ -5831,11 +5871,28 @@ def _has_material_addition(current: set[str], previous: set[str]) -> bool:
     return bool(_material_additions(current, previous))
 
 
+def filing_headline_facts(item: NewsItem, title: str | None = None) -> set[str]:
+    headline, fields = filing_summary(item)
+    if not fields or (title is not None and title != headline):
+        return set()
+    facts = set()
+    for key, value in fields.items():
+        if key == "exercised_call":
+            facts.update({"condition:call-option-exercised", "filing:share-acquisition"})
+        elif key in {"buyer", "target"}:
+            facts.add("party:" + _normalize_material_text(value))
+        else:
+            label = key.replace("_", "-")
+            facts.add(f"deal-field:{label}:" + _stable_material_value_digest(value, field_label=label))
+    return facts
+
+
 def _dart_structured_material_facts(classified: ClassifiedItem) -> set[str]:
     """Return stable facts from fields parsed from an official DART document."""
 
     metadata = classified.item.metadata
-    facts: set[str] = set()
+    facts = filing_headline_facts(classified.item)
+    facts.update(fact for _label, fact in option_correction_terms(metadata))
     if correction := corrected_owner_date(metadata):
         facts.add(correction[1])
     transaction_value = metadata.get("transaction_value")
@@ -5875,6 +5932,7 @@ def _dart_structured_material_facts(classified: ClassifiedItem) -> set[str]:
         label = re.sub(r"[^a-z0-9가-힣]+", "-", str(raw_label).strip().lower()).strip("-")
         if (
             not label
+            or (label == "closing-date" and is_misread_option_date(metadata, raw_value))
             or raw_value in (None, "", [], {})
             or any(
                 term in label
@@ -6771,6 +6829,11 @@ def _price_facts(
         if amount_is_share_cancellation(source, match.start(), match.end()):
             continue
         if _amount_is_recurring_return(source, match.start(), match.end()):
+            continue
+        # A past acquisition sets the record being compared with. Its price
+        # is not the consideration of the acquisition now under negotiation.
+        if (re.search(r"(?:인수(?:액|금액)?|성사되면|성사시|종전|(?:19|20)\d{2}년)[^.!?…⋯]{0,26}$", source[max(0, match.start() - 32):match.start()])
+                and re.match(r"\s*[)）]?\s*(?:를|을)?\s*(?:넘|웃돌|넘어설|상회)", source[match.end():])):
             continue
         if _amount_is_bound_capital_spending(source, match.start(), match.end(), role_evidence):
             continue

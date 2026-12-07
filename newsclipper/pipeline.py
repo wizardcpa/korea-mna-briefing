@@ -29,6 +29,7 @@ from newsclipper.event_model_v2 import (
 from newsclipper.event_history import bind_merger_completions, evaluate_event_history, history_event_id, load_event_ledger
 from newsclipper.history_context import restore_verified_contexts
 from newsclipper.corporate_funding_review import bind_corporate_equity_reviews
+from newsclipper.reported_milestones import bind_prior_public_completions
 from newsclipper.geography_evidence import enrich_unknown_geographies, transaction_asset_location
 from newsclipper.event_semantics import (
     has_non_transaction_amount_context,
@@ -241,6 +242,7 @@ def run_pipeline(
     bind_share_exchange_updates(classification_items)
     bind_superseded_loi_questions(classification_items)
     bind_corporate_equity_reviews(classification_items)
+    bind_prior_public_completions(classification_items, cutoff)
     classified = [classify_item(item, queries) for item in classification_items]
     relevant_candidates = [
         item for item in classified if is_relevant(item.item, item)

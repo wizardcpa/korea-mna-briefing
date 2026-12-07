@@ -23,18 +23,20 @@ from newsclipper.geography_evidence import (
 from newsclipper.official_geography import KST, OfficialCountryLookup, verified_official_party
 from newsclipper.dedupe import canonical_article_url_key
 from newsclipper.sources.title_recovery import _is_public_article_url
+from newsclipper.tender_terms import reviewed_offer_parties
+from newsclipper.reported_milestones import reviewed_recap
 
 PROFILES = Path(__file__).resolve().parents[1] / "config" / "target-market-profiles.json"
 PLACE = {"한국": "KR", "국내": "KR", "미국": "US", "美": "US", "일본": "JP", "日": "JP",
-         "중국": "CN", "영국": "GB", "독일": "DE", "프랑스": "FR", "베트남": "VN", "호주": "AU",
+         "중국": "CN", "中": "CN", "인도네시아": "ID", "인니": "ID", "영국": "GB", "독일": "DE", "프랑스": "FR", "베트남": "VN", "호주": "AU",
          "이스라엘": "IL", "해외": "foreign_unspecified"}
 LABEL = {"KR": "한국", "US": "미국", "JP": "일본", "CN": "중국", "GB": "영국", "DE": "독일",
          "FR": "프랑스", "VN": "베트남", "AU": "호주", "AT": "오스트리아", "NO": "노르웨이", "IL": "이스라엘",
-         "JE": "저지"}
+         "JE": "저지", "ID": "인도네시아"}
 Q = r"""['"‘’“”]?"""
 PART = r"(?:경영권\s*|지분(?:\s*[\d.]+%)?\s*)?"
 PRICE = r"(?:[\d.,]+\s*(?:조|억|만|천|원|달러|엔|유로|파운드|대|에|\s|\d|,|\.)*\s*)?"
-ACTION = r"(?:공개매수|인수|매입|매각|양도|흡수합병)"
+ACTION = r"(?:공개매수|인수|매입|재?매각|양도|흡수합병)"
 PLACES = "|".join(PLACE)
 ASSET = re.compile(rf"[,，]\s*(?P<place>{PLACES})\s+(?P<asset>(?:소재\s+)?(?:셰일가스|유전|가스전|"
                    rf"광산|생산시설|공장|물류센터|데이터센터)(?:\s*생산자산)?)\s*(?:을|를)?\s*{ACTION}")
@@ -42,7 +44,7 @@ ASSET = re.compile(rf"[,，]\s*(?P<place>{PLACES})\s+(?P<asset>(?:소재\s+)?(?:
 # a descriptive phrase ending in a company noun may sit between place and name.
 NAMED_TARGET = re.compile(rf"[,，]\s*{Q}(?P<place>{PLACES})\s+(?:(?:현지\s+)?(?:기업|회사|스타트업)\s+|"
                           rf"(?:[가-힣·]{{1,10}}\s+){{0,3}}?[가-힣]{{0,8}}(?:기업|회사|스타트업|업체|제조사){Q}\s+)?"
-                          rf"{Q}(?P<target>[가-힣A-Za-z0-9&.\-]{{2,36}}){Q}(?:을|를)?\s+{PART}{PRICE}{ACTION}")
+                          rf"{Q}(?P<target>[가-힣A-Za-z0-9&.\-]{{2,36}}?){Q}(?:을|를|[와과](?=\s+인수\s*(?:협상|논의)))?\s+{PART}{PRICE}{ACTION}")
 GOLF_LOCATION = re.compile(r"(?:강원도|강원특별자치도|경기도|충청북도|충청남도|전라남도|경상북도|제주도)"
                            r"\s+[가-힣]{2,8}\s+소재\s+골프장\s+([가-힣A-Za-z0-9]+(?:CC|컨트리클럽))"
                            r"(?:을|를)?\s+인수", re.I)
@@ -108,6 +110,12 @@ _JOINT = re.compile(rf"^(?:\[[^\]]+\]\s*)*({_PARTY})\s*[,·ㆍ]\s*({_PARTY}?)(?:
 _OPEN_SALE = re.compile(rf"^(?:\[[^\]]+\]\s*)*{Q}({_PARTY}?){Q}(?:의)?\s+(?:경영권\s*|지분\s*)?매각\s*(?:추진|절차|검토|장기화|착수)")
 
 
+# The country must qualify the stake being sold in the actor's own clause.
+_LOCATED_STAKE = re.compile(_ACTOR.pattern + rf"(?P<place>{PLACES})\s+"
+                            r"(?P<target>(?:[가-힣A-Za-z]{2,12}\s+)?(?:합작법인|법인|여전사|공장))"
+                            rf"\s+(?:지분\s*(?:[\d.]+%\s*)?)?{PRICE}매각")
+
+
 def _article_trade(item):
     """A direct actor/object pair, not a list of companies mentioned in a story."""
     if item.origin == "dart":
@@ -120,6 +128,10 @@ def _article_trade(item):
         if kind and isinstance(targets, list) and len(targets) == 1 and isinstance(targets[0], str):
             return kind, item.title.partition(" - ")[0], targets[0]
         return None
+    if offer := reviewed_offer_parties(item):
+        return "buyer", *offer
+    if stake := _LOCATED_STAKE.match(item.title):
+        return "seller", stake["actor"], stake["target"]
     if subject := executive_background_sale_target(item.title):
         return "open_sale", "", subject
     roles = ownership_headline_roles(item.title)
@@ -243,6 +255,11 @@ def assess_target_market(cluster, profiles):
         # A consequence, comparison or second headline is not the object.
         head = re.split(r"[…⋯]|\.{3}", title, maxsplit=1)[0]
         meta = item.metadata
+        # An intentionally long lookback can include an old sale. Its verified
+        # evidence still locates the asset and the participating legal entity.
+        if review := reviewed_recap(item):
+            add(review["country"], review["target"], "reviewed_public_completion", review["source_url"])
+            korean_participant |= bool(review.get("korean_participant") and review.get("participant_source_url"))
         asset = transaction_asset_location(item)
         asset_match = ASSET.search(head)
         named_golf = GOLF_LOCATION.search(item.raw_snippet)
@@ -253,6 +270,9 @@ def assess_target_market(cluster, profiles):
         )
         located_project = _located_project(item.title, item.raw_snippet) if item.origin != "dart" else ""
         japan_listed = _japan_listed_subject(item.title, item.raw_snippet) if item.origin != "dart" else ""
+        located_stake = _LOCATED_STAKE.match(head)
+        if located_stake:
+            add(PLACE[located_stake["place"]], located_stake["target"], "located_stake", item.url)
         if japan_listed:
             add("JP", japan_listed, "listing_code", item.url)
         if located_project:
@@ -317,8 +337,11 @@ def assess_target_market(cluster, profiles):
         explicit_targets = ownership_headline_roles(item.title).get("target", [])
         if owner := _CONTROL_SALE.match(head):
             explicit_targets.append(owner["actor"])
+        offer = reviewed_offer_parties(item)
+        if offer:
+            explicit_targets = [offer[1]]
         for record in profiles:
-            if any(name in explicit_targets or _object(name, head)
+            if any(name in explicit_targets or (not offer and _object(name, head))
                    for name in _profile_names(record) if name.casefold() in head.casefold()):
                 add(record["country"], record["canonical_name"], "target_profile", record["source_url"])
     return _market_result(observations, korean_participant)
@@ -526,7 +549,7 @@ def korean_unlocated_target_signal(cluster, *, require_won_amount: bool) -> bool
     11/26 left 현대그린푸드's 메디굿파트너스 (1500억원), LB PE's 유정시스템 (1000억원)
     and 프리미어파트너스's 한국펀드파트너스 in the unresolved section only
     because their unlisted targets were named. A Korean deal clause (a won
-    amount, a Korean place, market or party) with no foreign amount, place or
+    amount supported by a Korean place, market or party) with no foreign amount, place or
     legal form anywhere in the coverage places them at home. Without a
     quality-reviewed domestic reading, a won amount tied to the deal is
     required as well.
@@ -539,12 +562,14 @@ def korean_unlocated_target_signal(cluster, *, require_won_amount: bool) -> bool
     # still waits for country evidence.
     if not any(len((snippet or "").strip()) >= 40 for _title, snippet in texts):
         return False
-    # A won price stated as the deal's size ("전체 거래 규모는 1000억원") is
-    # Korean evidence of the deal by itself.
+    # A Korean outlet may express a fully overseas acquisition in won. Require
+    # separate local evidence even when it is the only reported currency.
     won_price = any(_DEAL_KRW.search(_KRW_CONVERSION.sub(" ", f"{title} {snippet}")) for title, snippet in texts)
-    if require_won_amount:
-        return won_price
-    return won_price or any(_korean_transaction_signal(title, snippet) for title, snippet in texts)
+    local_evidence = any(
+        _korean_transaction_signal(_KRW.sub("", title), _KRW.sub("", snippet))
+        for title, snippet in texts
+    )
+    return local_evidence and (won_price or not require_won_amount)
 
 
 # Exchange and regulator names place a story in the Korean market wherever they appear.

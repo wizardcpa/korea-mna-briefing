@@ -124,7 +124,8 @@ def archived_title_recoveries(audit, collection, briefing):
             or not _is_public_article_url(source_url) or not _is_public_article_url(row_url)
             or canonical_article_url_key(source_url) != canonical_article_url_key(row_url)
             or _title_text(str(row.get("title", ""))) != _title_text(restored)
-            or not _looks_truncated(original) or not _is_completion(original, restored)):
+            or not _looks_truncated(original)
+            or not _is_completion(original, restored, archived_publisher_title=recovery.get("method") == "publisher_page")):
             rejected += 1
             continue
         key = (canonical_article_url_key(row_url), _title_text(original))
@@ -275,7 +276,32 @@ def restore_archived_geographies(items, evidence, *, as_of, evidence_path, evide
         "archived_enriched_urls": urls}
 
 
-def editorial_checks(golden, cards, events, event_facts, delivered_facts, newly_recorded):
+def telegram_card_text_by_url(message):
+    """Read the delivered text and its primary URL, excluding neighbouring cards."""
+    cards = {}
+    for block in re.split(r"\n\s*\n", message):
+        start = re.search(r"(?m)^\d+\. <b>", block)
+        if not start:
+            continue
+        block = block[start.start():]
+        link = re.search(r'<a href="([^"]+)">원문 열기', block)
+        if link:
+            url = html.unescape(link[1])
+            visible = html.unescape(re.sub(r"<[^>]+>", "", block))
+            cards.setdefault(url, []).append("".join(visible.split()))
+    return cards
+
+
+def _card_message_matches(card, messages, pattern, *, required):
+    # The primary URL, and not a related link or the same words on a
+    # neighbouring card, binds the rendered text to this editorial claim.
+    urls = {link["url"] for link in card.get("source_links", [])
+            if link.get("article_id") == card.get("representative_article_id") and link.get("url")}
+    texts = [text for url in urls for text in messages.get(url, [])]
+    return len(texts) == 1 and bool(re.search(pattern, texts[0])) == required
+
+
+def editorial_checks(golden, cards, events, event_facts, delivered_facts, newly_recorded, *, telegram=""):
     """Check independently specified editorial outcomes, including omissions."""
     checks = {}
     normalize = lambda value: "".join(str(value).split()).casefold()
@@ -299,9 +325,16 @@ def editorial_checks(golden, cards, events, event_facts, delivered_facts, newly_
             not group.get("match_event_types")
             or card.get("event_type") in group["match_event_types"]
         )
+    messages = telegram_card_text_by_url(telegram)
     for group in golden.get("groups", []):
         name = group["name"]
         matches = [c for c in cards if group_matches_card(group, c)]
+        for key in ("card_message_patterns", "card_message_forbidden_patterns"):
+            for pattern in group.get(key, []):
+                checks[f"{name}:{key}:{pattern}"] = all(
+                    _card_message_matches(card, messages, pattern, required=key == "card_message_patterns")
+                    for card in matches
+                )
         if "card_count" in group:
             checks[name + ":card_count"] = len(matches) == group["card_count"]
         if "max_card_count" in group:
@@ -591,12 +624,11 @@ def replay(input_path, sent_path, ledger_path, out, *, repeat=False, expectation
     checks["no_unexpected_new_sent_facts"] = not unexpected
     if repeat:
         checks["same_input_after_simulated_delivery_has_no_cards"] = not second_cards
+    text = paths["telegram"].read_text(encoding="utf-8")
     if expectations:
         golden = json.loads(Path(expectations).read_text(encoding="utf-8"))
         checks.update(editorial_checks(golden, cards, data["events"], briefing.event_facts,
-                                      briefing.delivered_event_facts or {}, newly_recorded_by_event))
-    text = paths["telegram"].read_text(encoding="utf-8")
-    if expectations:
+                                      briefing.delivered_event_facts or {}, newly_recorded_by_event, telegram=text))
         # Captions and follow-up links can still assert a withdrawn decision
         # or an unsupported price even when the primary card facts are clean.
         visible = " ".join(html.unescape(re.sub(r"<[^>]+>", "", text)).split())

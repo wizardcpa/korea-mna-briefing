@@ -204,8 +204,36 @@ def is_transaction_education_event(title: str) -> bool:
     return True
 
 
+def is_operating_contract(title: str, snippet: str = "") -> bool:
+    """The contracted work is development, construction or supply of a product."""
+    if re.search(
+        r"경영권|지분|주식|영업\s*양[수도]|사업권|인수|매각|합병|공개\s*매수|투자(?:를)?\s*유치|"
+        r"유상\s*증자|상장\s*(?:예심|예비심사|신청|승인)|\bIPO\b", title, re.I,
+    ):
+        return False
+    if re.search(r"(?:개발|제작|건조|공급|납품|구축)\s*(?:사업\s*)?['’”\"]?\s*(?:본\s*)?계약", title):
+        return True
+    # Some headlines only announce development; require the snippet to tie
+    # the procurement milestone to that work, rather than another contract.
+    return bool(
+        re.search(r"(?:개발|제작|건조|구축)(?:한다|키로)\s*$", title)
+        and re.search(r"(?:개발|제작|건조|구축)\s*사업(?:의|에)?\s*(?:우선\s*협상|입찰|수주)", snippet)
+    )
+
+
 def is_funding_program_cumulative_result(title: str, snippet: str = "") -> bool:
     dense = compact_event_text(title)
+    # Counted beneficiaries followed by aggregate operating/funding metrics
+    # describe the programme. An intervening company name scopes the amount
+    # to that company instead.
+    cohort = re.search(r"\d+개(?:사|기업|팀)(?:를|을)?(?:육성|지원|보육)[…⋯.,·ㆍ:]+(.+)", dense)
+    if cohort:
+        metric = r"(?:투자유치|매출액?|고용|일자리)"
+        amount = r"[\d,.]+(?:조|억|만)(?:원)?|[\d,]+(?:명|건|개)"
+        metric_value = rf"(?:총|누적|신규|합계)?(?:{metric}(?:총|누적|합계)?(?:{amount})|(?:{amount}){metric})(?:달성|창출|기록)?"
+        fields = re.split(r"[·ㆍ,/…⋯]|및", cohort[1])
+        if "투자유치" in cohort[1] and all(re.fullmatch(metric_value, field) for field in fields):
+            return True
     if (re.search(r"(?:클러스터|창업단지|창업캠퍼스)[,，]?(?:총|올해|누적)?[\d,.]+억(?:원)?(?:이상|규모)?투자유치", dense)
             and re.search(r"\d+\s*개\s*(?:거점|사|기업)|참여\s*기업|입주\s*기업|기업지원센터", snippet)):
         return True

@@ -5,6 +5,7 @@ from newsclipper.models import NewsItem
 
 from newsclipper import regex as re
 from newsclipper.tender_terms import review_tender_terms
+from newsclipper.reported_milestones import reviewed_acquisition_pair
 from newsclipper.company_extractor import (
     OVERSEAS_SUBSIDIARY_COUNTRIES,
     evidence_transaction_target,
@@ -1049,7 +1050,7 @@ def _validated_parties(cluster: IssueCluster) -> tuple[list[str], list[str]]:
         for value in (personal_stake_transaction_parties(item.item.title, item.item.raw_snippet) or ())
     }
 
-    legal_names = _authoritative_dart_legal_names(cluster)
+    legal_names = _authoritative_dart_legal_names(cluster) | _reviewed_acquisition_names(cluster)
     paid_names = _source_bound_paid_owner_names(cluster)
     # A project descriptor can contain spaces while its legal issuer has a
     # different name. Accept the descriptor only when this filing's verified
@@ -1095,6 +1096,14 @@ def _validated_parties(cluster: IssueCluster) -> tuple[list[str], list[str]]:
         }
     )
     return valid, invalid
+
+
+def _reviewed_acquisition_names(cluster: IssueCluster) -> set[str]:
+    """Accept a multiword legal name only in the same documented buyer/target clause."""
+    pair = reviewed_acquisition_pair(cluster.representative.item)
+    if pair and all(reviewed_acquisition_pair(row.item) == pair for row in cluster.items):
+        return {_normalize_token(name) for name in pair}
+    return set()
 
 
 def _source_bound_paid_owner_names(cluster: IssueCluster) -> set[str]:
@@ -1324,8 +1333,11 @@ def _invalid_identity_subjects(
             for value in (item.item.metadata.get("transaction_party_roles") or {}).get(role, [])
         ]
     contextual_invalid: set[str] = set()
-    paid_names = _source_bound_paid_owner_names(cluster) if cluster is not None else set()
+    bound_names = _source_bound_paid_owner_names(cluster) if cluster is not None else set()
     if cluster is not None:
+        names = _reviewed_acquisition_names(cluster)
+        if names and event_id == "event:deal:" + "|".join(sorted(names)) + "|acquisition":
+            bound_names.update(names)
         _, invalid = _validated_parties(cluster)
         # Reject the invalid spelling itself. Company-name normalization can
         # erase both a generic unit label and a valid owner-qualified asset;
@@ -1333,7 +1345,7 @@ def _invalid_identity_subjects(
         contextual_invalid = {_normalize_token(value) for value in invalid}
     return [
         value for value in values
-        if (_is_invalid_party(value) and _normalize_token(value) not in paid_names) or _normalize_token(value) in contextual_invalid
+        if (_is_invalid_party(value) and _normalize_token(value) not in bound_names) or _normalize_token(value) in contextual_invalid
     ]
 
 

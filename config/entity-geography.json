@@ -2,6 +2,71 @@
   "schema_version": 1,
   "entities": [
     {
+      "name": "빌트 브랜즈",
+      "canonical_name": "Built Brands, LLC",
+      "country": "US",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/47111/000162828026076897/hsy-20261130.htm",
+      "official_domains": [
+        "www.sec.gov"
+      ],
+      "checked_at": "2026-12-07",
+      "verification_method": "official_page",
+      "evidence_text": "빌트 브랜즈는 허쉬의 인수 계약을 공시한 Form 8-K에 미국 유타주 유한책임회사로 기재됐다."
+    },
+    {
+      "name": "허쉬",
+      "canonical_name": "The Hershey Company",
+      "country": "US",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/47111/000162828026076897/hsy-20261130.htm",
+      "official_domains": [
+        "www.sec.gov"
+      ],
+      "checked_at": "2026-12-07",
+      "verification_method": "official_page",
+      "evidence_text": "허쉬의 Form 8-K에 미국 펜실베이니아주 허시의 본사 주소가 기재돼 있다."
+    },
+    {
+      "name": "메타바이오메드",
+      "canonical_name": "주식회사 메타바이오메드",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://kind.krx.co.kr/external/2026/05/15/000642/20260515001343/11013.htm",
+      "official_domains": [
+        "kind.krx.co.kr"
+      ],
+      "checked_at": "2026-12-07",
+      "verification_method": "official_page",
+      "evidence_text": "분기보고서의 본점 소재지는 충북 청주시 흥덕구 오송읍이다."
+    },
+    {
+      "name": "SK온",
+      "canonical_name": "에스케이온 주식회사",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://insc.kisc.org/motie/cor2/cor_view.jsp?corp_id=K0315756",
+      "official_domains": [
+        "insc.kisc.org"
+      ],
+      "checked_at": "2026-12-07",
+      "verification_method": "official_page",
+      "evidence_text": "외국인투자기업정보에 에스케이온(주)의 법인 주소가 서울특별시 종로구로 등록돼 있다."
+    },
+    {
+      "name": "삼성전자",
+      "canonical_name": "삼성전자 주식회사",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.samsung.com/sec/ir/reports-disclosures/public-disclosure/4072/",
+      "official_domains": [
+        "www.samsung.com"
+      ],
+      "checked_at": "2026-12-07",
+      "verification_method": "official_page",
+      "evidence_text": "삼성전자 공시의 본점 소재지는 경기도 수원시 영통구 삼성로 129이다."
+    },
+    {
       "name": "라닉스", "canonical_name": "주식회사 라닉스", "country": "KR", "relationship": "exact_legal_entity",
       "source_url": "https://kind.krx.co.kr/external/2026/03/18/000877/20260318004331/11011.htm", "official_domains": ["kind.krx.co.kr"],
       "checked_at": "2026-12-04", "verification_method": "official_page",

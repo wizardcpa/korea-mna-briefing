@@ -15,6 +15,7 @@ from newsclipper.event_semantics import (
     completed_spac_milestones,
     has_ambiguous_rejected_bid_and_tender,
     is_funding_program_cumulative_result,
+    is_operating_contract,
     is_investment_fund_raising,
     is_named_acquisition_financing_headline,
     is_investment_recommendation_article,
@@ -296,6 +297,10 @@ KOREAN_PARTY_TERMS = (
     # The ambiguous shorthand '프리미어' is deliberately not a country alias.
     "프리미어파트너스",
     "삼영검사엔지니어링",
+    # Named transaction party in the November 26 briefing, documented by the
+    # company as a Korean enterprise selected in the 2024 national program.
+    # https://yjsys.co.kr/company/history.php
+    "유정시스템",
     # The company's own footer identifies the Korean legal entity and Seoul
     # address: https://hectohealthcare.com/career/welfare?mkey=43
     "헥토헬스케어",
@@ -859,6 +864,8 @@ def infer_event_type(
             return EVENT_IPO
         if is_funded_largest_holder_change(item.title, item.raw_snippet):
             return EVENT_MNA if control_effect in {CONTROL_TRANSFER, CONTROL_JOINT} else EVENT_GOVERNANCE
+        if is_operating_contract(item.title, item.raw_snippet):
+            return EVENT_NON_DEAL
         if is_retrospective_business_profile(item.title) or is_public_investment_promotion(item.title, item.raw_snippet):
             return EVENT_NON_DEAL
         if is_governance_deal_history_analysis(item.title, item.raw_snippet):
@@ -1121,6 +1128,8 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
         return ROLE_ANALYSIS
     if is_business_dispute_without_current_deal(item.title, item.raw_snippet):
         return ROLE_ANALYSIS
+    if is_operating_contract(item.title, item.raw_snippet):
+        return ROLE_SERVICE
     if is_transaction_education_event(item.title) or is_funding_program_cumulative_result(item.title, item.raw_snippet):
         return ROLE_SERVICE
     if is_investment_fund_raising(item.title, item.raw_snippet):
@@ -1904,6 +1913,15 @@ def _municipal_named_completed_funding(title: str, snippet: str) -> bool:
 
 def is_retrospective_business_profile(title: str) -> bool:
     """Bind a past deal to the current personnel or new-business story."""
+    # A dated deal in the first clause supplies context for an operating
+    # strategy in the second. A fresh transaction in that clause still wins.
+    anniversary = re.search(
+        r"(?:인수|매각|합병)[’'”\"]?\s*(?:후\s*)?\d+\s*(?:년|주년)\s*(?:…|⋯|\.{2,}|[,，])", title,
+    )
+    if anniversary:
+        current = title[anniversary.end():]
+        if re.search(r"체질\s*(?:개선|전환)|사업\s*전략|사업\s*구조\s*재편|사업\s*다각화", current):
+            return not re.search(r"인수|매각|합병|지분|경영권|사업권|영업\s*양[수도]", current)
     history = re.search(r"(?:인수계약|인수|매각)(?:\s*(?:을|를)?\s*(?:체결|완료)(?:한|하고)?)?\s*(?:후|이후)", title)
     if not history:
         return False
@@ -6840,6 +6858,17 @@ def _is_shareholder_return_disposal_analysis(title: str, snippet: str) -> bool:
     )
 
 
+def is_multi_target_deal_outlook(title: str) -> bool:
+    # A list of unrelated targets followed only by a market-wide timing
+    # question is commentary. A named bidder, target or new deadline in the
+    # tail does not match this frame and is classified on its own evidence.
+    return bool(re.search(
+        r"^[\w&.-]+(?:\s*[·ㆍ]\s*[\w&.-]+){2,}\s*(?:…|⋯|\.{2,})\s*"
+        r"(?:(?:올해|연말|연내)\s*)?[‘'“\"]?(?:빅\s*딜|대형\s*(?:딜|M&A))[’'”\"]?(?:들)?\s*"
+        r"(?:해\s*넘길까|해를\s*넘기나|연내\s*마무리될까)\s*[?？]?\s*(?:\[[^\]]+\]\s*)?$", title, re.I,
+    ))
+
+
 def is_material_mna_market_insight(title: str, raw_snippet: str = "") -> bool:
     """Keep a narrow set of Korea-focused M&A market commentary.
 
@@ -6849,6 +6878,8 @@ def is_material_mna_market_insight(title: str, raw_snippet: str = "") -> bool:
     into this category.
     """
 
+    if is_multi_target_deal_outlook(title):
+        return True
     if acquisition_inquiry_evidence(title, raw_snippet).get("role") == "analysis":
         return True
     if (is_portfolio_transaction_impact_analysis(title, raw_snippet) or is_governance_deal_history_analysis(title, raw_snippet)
