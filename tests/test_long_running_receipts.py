@@ -11,6 +11,8 @@ from newsclipper.event_history import evaluate_event_history, event_url_hash, hi
 from newsclipper.issues import cluster_items
 from newsclipper.models import NewsItem
 from newsclipper.renderers import _telegram_cluster_lines
+from scripts.replay_briefing_sequence import carry_visible_titles
+from scripts.replay_saved_collection import simulated_receipt_briefing
 
 
 class LongRunningReceiptTest(unittest.TestCase):
@@ -84,6 +86,46 @@ class LongRunningReceiptTest(unittest.TestCase):
         self.assertIn("11/4 브리핑", telegram)
         self.assertIn(self.previous_url, telegram)
         self.assertIn("이달 계약 추진", telegram)
+
+    def test_sequence_carries_only_visible_facts_and_links_the_next_milestone(self):
+        item = self.article("오름캐피탈, 누리항공 매각 계약 체결")
+        owner = history_event_id(cluster_items([item])[0])
+        title = "오름캐피탈, 누리항공 매각 계약 추진"
+        self.seed(owner, title, ["stage:ongoing"])
+        simulated = json.loads(self.receipt.read_text())
+        self.receipt.unlink()
+        self.receipt.parent.rmdir()
+        preview = self.root / "preview"
+        preview.mkdir()
+        (preview / "telegram.txt").write_text(simulated["delivery"]["messages"][0]["text"])
+        # The prior source had a proposed price that did not appear in the
+        # card. Another event was held back. Neither belongs in a receipt.
+        public_events = [{"event_id": owner, "material_facts": ["stage:ongoing", "price:500억원"]},
+                         {"event_id": "event:second-leg"}]
+        receipt_projection = simulated_receipt_briefing(public_events, {
+            owner: ["stage:ongoing", "stage:ongoing"], "event:held": ["status:completed"], "event:second-leg": [],
+        })
+        report = {"simulated_at": simulated["sent_at"], "receipt_briefing": receipt_projection,
+                  "cards": [{"event_id": owner, "facts": public_events[0]["material_facts"]}]}
+        history = self.root / "receipts"
+        day = report["simulated_at"][:10]
+        carry_visible_titles(self.root, day, report, history)
+        self.receipt = history / day / "simulation-only.json"
+        result = json.loads(self.receipt.read_text())["briefing"]
+        self.assertEqual(result["event_ids"], [owner, "event:second-leg"])
+        self.assertEqual(result["delivered_event_facts"], {owner: ["stage:ongoing"], "event:second-leg": []})
+        self.assertEqual(self.evaluate(item), ("updated", [owner]))
+        self.assertEqual(item.item.metadata["_prior_inquiry_report"]["url"], self.previous_url)
+
+        # Historical replays without renderer facts remain readable but cannot
+        # fabricate receipt ownership from the report's observed card list.
+        self.receipt.unlink()
+        self.receipt.parent.rmdir()
+        del report["receipt_briefing"]
+        carry_visible_titles(self.root, day, report, history)
+        self.assertNotIn("briefing", json.loads(self.receipt.read_text()))
+        self.evaluate(item)
+        self.assertNotIn("_prior_inquiry_report", item.item.metadata)
 
     def test_exact_completed_stake_is_not_rediscovered_under_a_new_event_id(self):
         prior = "오름캐피탈, 누리항공 지분 85% 인수 완료"
