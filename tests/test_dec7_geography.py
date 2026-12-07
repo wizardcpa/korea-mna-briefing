@@ -9,6 +9,7 @@ from newsclipper.event_history import history_event_id
 from newsclipper.issues import IssueCluster
 from newsclipper.models import NewsItem
 from newsclipper.preflight import run_daily_preflight
+from newsclipper.quality_gate import run_pre_send_quality_gate
 from newsclipper.renderers import _cluster_transaction_parties, _telegram_cluster_lines, filter_telegram_delivery_clusters, public_cluster_section
 from newsclipper.reported_milestones import bind_prior_public_completions, past_milestone_review
 from newsclipper.target_market import prepare_target_markets, recheck_publication_target_markets
@@ -47,7 +48,12 @@ class December7MarketsTest(TestCase):
             clusters = run_daily_preflight([row]).clusters
             prepare_target_markets(clusters, CUTOFF.date())
             recheck_publication_target_markets(clusters, [row], as_of=CUTOFF)
-            return filter_telegram_delivery_clusters(clusters)
+            eligible = filter_telegram_delivery_clusters(clusters)
+            public = run_pre_send_quality_gate(
+                eligible, selected_event_ids=[history_event_id(group) for group in eligible],
+                as_of=CUTOFF, window_start=WINDOW,
+            ).public_event_ids
+            return [group for group in eligible if history_event_id(group) in public]
 
         item = article("허쉬, 빌트 브랜즈 3.7조원에 인수")
         item.url = "https://zdnet.co.kr/view/?no=20261204091122"
@@ -57,6 +63,15 @@ class December7MarketsTest(TestCase):
         lines = "\n".join(_telegram_cluster_lines(group, 1, False))
         self.assertIn("www.sec.gov/Archives/edgar/data/47111/", lines)
         self.assertIn("SEC 인수계약 공시", lines)
+        # Exact verification cannot certify an unrelated extra party in metadata.
+        group.representative.item.metadata["transaction_parties"].append("해외 자회사")
+        gate = run_pre_send_quality_gate(
+            [group], selected_event_ids=[history_event_id(group)], as_of=CUTOFF, window_start=WINDOW,
+        )
+        rejected = [name for review in gate.field_reviews if review["field"] == "transaction_parties"
+                    for name in review["evidence"]["rejected_values"]]
+        self.assertIn("해외 자회사", rejected)
+        self.assertNotIn("빌트 브랜즈", rejected)
         item.title = item.title.replace("인수", "인수 철회")
         self.assertFalse(selected(item))
         item.title = "허쉬, 빌트 브랜즈 3.7조원에 인수"
