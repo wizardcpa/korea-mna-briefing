@@ -4414,11 +4414,12 @@ def is_transaction_earnings_recap(title: str, snippet: str = "") -> bool:
             r"(?:재매각|재인수|공개매수|기업결합.{0,12}승인)", current,
         ):
             return False
-        return bool(
+        if (
             re.search(r"(?:인수|합병|매각|거래)(?:는|가|이)?\s*(?:이미\s*)?(?:지난(?:해|달|\s*\d{1,2}월)|작년)"
                       r"(?:\s*\d{1,2}일)?\s*(?:에|이미)?\s*(?:완료|종결)(?:됐|되었|했|하였)", snippet)
             and re.search(r"연결\s*(?:손익|매출|실적)|(?:분기|반기)\s*(?:실적|이익)|영업\s*(?:이익|손실)", snippet)
-        )
+        ):
+            return True
     if not re.search(r"순이익|순익|영업이익|영업익|순손실|영업손실|매출|실적|회계|중단영업", headline):
         return False
     # Keep the concrete transaction in a mixed earnings/conference-call title.
