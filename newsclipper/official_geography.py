@@ -6,14 +6,17 @@ import http.client
 import json
 import os
 import re
+import ssl
 import tempfile
 import time
 import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
 from datetime import date, datetime, timedelta, timezone
+from functools import lru_cache
 from pathlib import Path
 
 from newsclipper.country_codes import ISO_ALPHA2
@@ -193,8 +196,62 @@ def _gleif_country(query: str, data: dict, day: date, *, identifier: str = "") -
     return result if valid_official_row(result, day) else None
 
 
+class DartRegistryStatus(ValueError):
+    """Only OpenDART's three-digit code is safe to retain, never its message."""
+
+    def __init__(self, status: str):
+        self.status = status if re.fullmatch(r"[0-9]{3}", status) else "unknown"
+        super().__init__(self.status)
+
+
+def registry_error_type(error: Exception) -> str:
+    if isinstance(error, urllib.error.HTTPError):
+        return f"http_{error.code}" if isinstance(error.code, int) and 100 <= error.code <= 599 else "http_error"
+    if isinstance(error, urllib.error.URLError):
+        if isinstance(error.reason, Exception):
+            return registry_error_type(error.reason)
+        return "network"
+    if isinstance(error, ssl.SSLCertVerificationError):
+        return "tls_verification"
+    if isinstance(error, TimeoutError):
+        return "timeout"
+    if isinstance(error, DartRegistryStatus):
+        return "dart_status_" + error.status
+    if isinstance(error, (OSError, http.client.HTTPException)):
+        return "network"
+    return "invalid_response"
+
+
+def transient_registry_error(error: Exception) -> bool:
+    # A throttling/maintenance response may require a delay longer than this pass.
+    # Defer to the next run rather than retrying ahead of the server's instruction.
+    if isinstance(error, urllib.error.HTTPError) and (error.headers or {}).get("Retry-After", "0").strip() != "0":
+        return False
+    return registry_error_type(error) in {
+        "timeout", "network", "http_408", "http_425", "http_429", "http_500",
+        "http_502", "http_503", "http_504", "dart_status_800",
+    }
+
+
+class _RegistryUnavailable(Exception):
+    """Request failed or exhausted its provider budget; diagnostics are already recorded."""
+
+
+def _company_overview(payload: bytes) -> dict:
+    data = json.loads(payload)
+    if not isinstance(data, dict):
+        raise ValueError("Invalid DART company response")
+    status = str(data.get("status", ""))
+    if status not in {"000", "013", "014"}:
+        raise DartRegistryStatus(status)
+    return data
+
+
 def _dart_directories(payload: bytes) -> tuple[dict[str, set[str]], dict[str, list[list[str]]]]:
     """Index all names and listed names in one pass over the same DART archive."""
+    # On API errors this endpoint returns a small XML status instead of a ZIP.
+    if payload.lstrip().startswith(b"<") and len(payload) <= 65_536:
+        raise DartRegistryStatus(ET.fromstring(payload).findtext("status") or "")
     with zipfile.ZipFile(io.BytesIO(payload)) as archive:
         member = archive.getinfo("CORPCODE.xml")
         if member.file_size > 80_000_000:
@@ -216,38 +273,63 @@ def _dart_directories(payload: bytes) -> tuple[dict[str, set[str]], dict[str, li
 
 
 def _valid_listed_directory(names) -> bool:
-    return isinstance(names, dict) and all(
-        isinstance(name, str) and isinstance(rows, list) and rows and all(
-            isinstance(row, list) and len(row) == 2 and re.fullmatch(r"\d{8}", str(row[0]))
-            and STOCK_CODE.fullmatch(str(row[1])) for row in rows)
+    return isinstance(names, dict) and bool(names) and all(
+        isinstance(name, str) and name and isinstance(rows, list) and rows and all(
+            isinstance(row, list) and len(row) == 2 and isinstance(row[0], str) and isinstance(row[1], str)
+            and re.fullmatch(r"[0-9]{8}", row[0]) and STOCK_CODE.fullmatch(row[1]) for row in rows)
         for name, rows in names.items()
     )
 
 
-def load_listed_directory(path: str | Path | None, day: date) -> dict | None:
-    """Return a fresh cached directory, or None when it is absent, stale or malformed."""
+def load_directory_snapshot(path: str | Path | None, day: date) -> dict | None:
+    """Share one validated disk snapshot across both geography passes."""
     if path is None:
         return None
     try:
-        stored = json.loads(Path(path).read_text(encoding="utf-8"))
+        target = Path(path).resolve()
+        stat = target.stat()
+    except OSError:
+        return None
+    return _read_directory_snapshot(target, day, stat.st_ino, stat.st_mtime_ns, stat.st_size)
+
+
+@lru_cache(maxsize=1)
+def _read_directory_snapshot(path: Path, day: date, inode: int, mtime_ns: int, size: int) -> dict | None:
+    try:
+        stored = json.loads(path.read_text(encoding="utf-8"))
         fetched = date.fromisoformat(stored["fetched_on"])
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         return None
     names = stored.get("names") if isinstance(stored, dict) else None
-    if (stored.get("schema_version") != 1 or not 0 <= (day - fetched).days <= LISTED_DIRECTORY_TTL_DAYS
+    if (type(stored.get("schema_version")) is not int or stored["schema_version"] != 1 or not 0 <= (day - fetched).days <= LISTED_DIRECTORY_TTL_DAYS
             or not _valid_listed_directory(names)):
         return None
-    return names
+    all_names = stored.get("all_names")
+    if not (isinstance(all_names, dict) and all_names and all(
+        isinstance(name, str) and name and isinstance(codes, list) and codes
+        and all(isinstance(code, str) and re.fullmatch(r"[0-9]{8}", code) for code in codes)
+        for name, codes in all_names.items()
+    ) and all(code in all_names.get(name, ()) for name, rows in names.items() for code, _ in rows)):
+        stored.pop("all_names", None)
+    return stored
 
 
-def save_listed_directory(path: str | Path, names: dict, day: date) -> bool:
+def load_listed_directory(path: str | Path | None, day: date) -> dict | None:
+    snapshot = load_directory_snapshot(path, day)
+    return snapshot["names"] if snapshot else None
+
+
+def save_listed_directory(path: str | Path, names: dict, day: date, *, all_names=None) -> bool:
     target = Path(path)
     temporary = None
     try:
         target.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=target.parent, delete=False) as handle:
             temporary = Path(handle.name)
-            json.dump(dict(schema_version=1, fetched_on=day.isoformat(), names=names), handle, ensure_ascii=False)
+            snapshot = dict(schema_version=1, fetched_on=day.isoformat(), names=names)
+            if all_names is not None:
+                snapshot["all_names"] = {name: sorted(codes) for name, codes in all_names.items()}
+            json.dump(snapshot, handle, ensure_ascii=False)
         temporary.replace(target)
         return True
     except OSError:
@@ -275,24 +357,88 @@ class OfficialCountryLookup:
 
     def __init__(self, cache: dict, day: date, allow_network: bool, deadline: float, timeout: float, *,
                  max_requests: int = 6, listed_directory_path: str | Path | None = None):
-        self.cache, self.day, self.deadline = cache, day, deadline
+        self.cache, self.day = cache, day
         self.live = allow_network and day == datetime.now(KST).date()
         self.timeout = timeout
         self.max_requests = max_requests
         self.dart_key = os.environ.get("DART_API_KEY")
+        # Charge network time only to the provider actually queried. Publisher reads
+        # and local evidence processing can occur between two registry lookups.
+        seconds = max(0., deadline - time.monotonic())
+        self.seconds_left = {"dart": seconds / 2, "gleif": seconds / 2 if self.dart_key else seconds}
+        self.requests_left = {
+            "dart": (max_requests + 1) // 2,
+            "gleif": (max_requests + 1) // 2 if self.dart_key else max_requests,
+        }
+        self.loaded_snapshot = False
         self.directory = None
         self.listed = None
         self.listed_directory_path = listed_directory_path
         self.attempted = set()
         self.changed = False
-        self.stats = dict(requests=0, errors=0, cache_hits=0, unresolved=0, budget_skipped=0)
+        self.stats = dict(requests=0, errors=0, cache_hits=0, unresolved=0, budget_skipped=0, services={})
+        for operation in ("dart_directory", "dart_company", "gleif"):
+            self.stats["services"][operation] = dict(
+                requests=0, retries=0, errors=0, error_types={}, cache_hits=0, budget_skipped=0, elapsed_seconds=0.,
+            )
 
-    def _fetch(self, url: str, limit: int = 262144) -> bytes:
-        if self.stats["requests"] >= self.max_requests or time.monotonic() >= self.deadline:
-            self.stats["budget_skipped"] += 1
-            raise TimeoutError
-        self.stats["requests"] += 1
-        return _read(url, self.deadline, limit, self.timeout)
+    def _note(self, operation, counter):
+        self.stats["services"][operation][counter] += 1
+        self.stats[counter] += 1
+
+    def _error(self, operation, exc):
+        label = registry_error_type(exc)
+        counts = self.stats["services"][operation]["error_types"]
+        counts[label] = counts.get(label, 0) + 1
+        self.stats["last_error_type"] = type(exc).__name__
+
+    def _fetch(self, operation, url, decode, limit=262144):
+        provider = "gleif" if operation == "gleif" else "dart"
+        service = self.stats["services"][operation]
+        for attempt in range(2):
+            if (self.requests_left[provider] <= 0 or self.stats["requests"] >= self.max_requests
+                    or self.seconds_left[provider] <= 0):
+                self._note(operation, "budget_skipped")
+                if attempt:
+                    self._note(operation, "errors")
+                raise _RegistryUnavailable
+            self.requests_left[provider] -= 1
+            self._note(operation, "requests")
+            if attempt:
+                service["retries"] += 1
+            started = time.monotonic()
+            try:
+                deadline = started + self.seconds_left[provider]
+                # Bound the whole response, including slowly streaming bodies.
+                payload = _read(url, min(deadline, started + self.timeout), limit, self.timeout)
+                return decode(payload)
+            except (OSError, ValueError, TypeError, KeyError, AttributeError, RuntimeError,
+                    http.client.HTTPException, ET.ParseError, zipfile.BadZipFile) as exc:
+                self._error(operation, exc)
+                if attempt or not transient_registry_error(exc):
+                    self._note(operation, "errors")
+                    raise _RegistryUnavailable from None
+            finally:
+                elapsed = time.monotonic() - started
+                self.seconds_left[provider] -= elapsed
+                service["elapsed_seconds"] = round(service["elapsed_seconds"] + elapsed, 3)
+
+    def _restore_directory(self):
+        if self.loaded_snapshot:
+            return
+        self.loaded_snapshot = True
+        snapshot = load_directory_snapshot(self.listed_directory_path, self.day)
+        if snapshot is not None:
+            self.listed = snapshot["names"]
+            self.directory = snapshot.get("all_names")
+            self.stats["listed_directory"] = "cache"
+        # Actions prefetch already spent its independent bulk-download budget.
+        # A valid legacy listed map and individual issuer lookups still work.
+        failed_path = os.environ.get("DART_DIRECTORY_PREFETCH_FAILED_PATH")
+        if (self.directory is None and failed_path and self.listed_directory_path
+                and Path(self.listed_directory_path).resolve() == Path(failed_path)):
+            self.directory = {}
+            self.stats["full_directory"] = "prefetch_unavailable"
 
     def resolve(self, item: NewsItem, name: str) -> dict | None:
         registry, identifier = _bound_id(item, name)
@@ -301,20 +447,19 @@ class OfficialCountryLookup:
             return None
         korean = registry == "dart" or (not identifier and bool(re.search(KR_FORM, query)))
         key = (f"{registry}:{identifier}" if identifier else "legal-name:" + _normalized(query))
+        operation = "dart_company" if korean and self.dart_key else "gleif"
         cached = self.cache.get(key)
         if isinstance(cached, dict) and verified_official_party(item, name, cached, self.day):
-            self.stats["cache_hits"] += 1
+            self._note("dart_company" if cached.get("registry") == "dart" else "gleif", "cache_hits")
             return cached
         if not self.live or key in self.attempted:
             return None
         self.attempted.add(key)
-        if self.stats["requests"] >= self.max_requests or time.monotonic() >= self.deadline:
-            self.stats["budget_skipped"] += 1
-            return None
         try:
             if korean and self.dart_key:
                 code = identifier
                 if not code:
+                    self._restore_directory()
                     if self.directory is None:
                         self._fetch_directories()
                     codes = self.directory.get(_dart_name(query), set())
@@ -322,21 +467,21 @@ class OfficialCountryLookup:
                         self.stats["unresolved"] += 1
                         return None
                     code = next(iter(codes))
-                data = self._fetch(DART + "company.json?" + urllib.parse.urlencode({"corp_code": code, "crtfc_key": self.dart_key}))
-                result = _dart_country(query or name, code, json.loads(data), self.day)
+                url = DART + "company.json?" + urllib.parse.urlencode({"corp_code": code, "crtfc_key": self.dart_key})
+                result = _dart_country(query or name, code, self._fetch(operation, url, _company_overview), self.day)
             elif registry == "dart":
                 return None
             elif identifier:
-                result = _gleif_country(query, json.loads(self._fetch(_source_url("gleif", identifier))),
+                result = _gleif_country(query, self._fetch(operation, _source_url("gleif", identifier), json.loads),
                                         self.day, identifier=identifier)
             else:
                 params = urllib.parse.urlencode({"filter[entity.legalName]": query, "page[size]": "20"})
-                result = _gleif_country(query, json.loads(self._fetch(GLEIF + "?" + params)), self.day)
-        except (OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError,
-                http.client.HTTPException, ET.ParseError, zipfile.BadZipFile) as error:
-            # API messages/exception URLs may contain a DART credential.
-            self.stats["errors"] += 1
-            self.stats["last_error_type"] = type(error).__name__
+                result = _gleif_country(query, self._fetch(operation, GLEIF + "?" + params, json.loads), self.day)
+        except _RegistryUnavailable:
+            return None
+        except (ValueError, KeyError, TypeError, AttributeError) as error:
+            self._error(operation, error)
+            self._note(operation, "errors")
             return None
         if result:
             self.cache[key] = result
@@ -350,22 +495,19 @@ class OfficialCountryLookup:
         # A failed bulk request must not be retried once per article. Keep a
         # previously loaded listed cache usable if the full directory fails.
         self.directory = {}
-        payload = self._fetch(
-            DART + "corpCode.xml?" + urllib.parse.urlencode({"crtfc_key": self.dart_key}), 15_000_000)
-        self.directory, self.listed = _dart_directories(payload)
+        url = DART + "corpCode.xml?" + urllib.parse.urlencode({"crtfc_key": self.dart_key})
+        self.directory, self.listed = self._fetch("dart_directory", url, _dart_directories, 15_000_000)
+        self.loaded_snapshot = True
         self.stats["listed_directory"] = "fetched"
         if self.listed_directory_path and len(self.listed) >= LISTED_DIRECTORY_MIN_ENTRIES:
-            if not save_listed_directory(self.listed_directory_path, self.listed, self.day):
+            if not save_listed_directory(self.listed_directory_path, self.listed, self.day, all_names=self.directory):
                 self.stats["listed_directory_write_failed"] = True
 
     def _listed_directory(self) -> dict:
+        self._restore_directory()
         if self.listed is None:
             self.listed = {}
-            stored = load_listed_directory(self.listed_directory_path, self.day)
-            if stored is not None:
-                self.listed = stored
-                self.stats["listed_directory"] = "cache"
-            elif self.directory is None:
+            if self.directory is None:
                 self._fetch_directories()
         return self.listed
 
@@ -374,35 +516,33 @@ class OfficialCountryLookup:
         normalized = _dart_name(name)
         if len(normalized) < 2 or re.fullmatch(r"[\d\W_]+", normalized):
             return None
+        operation = "dart_company"
         key = "listed-name:" + normalized
         cached = self.cache.get(key)
         if isinstance(cached, dict) and verified_official_party(item, name, cached, self.day):
-            self.stats["cache_hits"] += 1
+            self._note("dart_company" if cached.get("registry") == "dart" else "gleif", "cache_hits")
             return cached
         if not self.live or not self.dart_key or key in self.attempted:
             return None
         self.attempted.add(key)
-        if self.stats["requests"] >= self.max_requests or time.monotonic() >= self.deadline:
-            self.stats["budget_skipped"] += 1
-            return None
         try:
             matches = self._listed_directory().get(normalized, [])
             if len(matches) != 1:
                 self.stats["unresolved"] += 1
                 return None
             code, stock = matches[0]
-            overview = json.loads(self._fetch(
-                DART + "company.json?" + urllib.parse.urlencode({"corp_code": code, "crtfc_key": self.dart_key})))
+            url = DART + "company.json?" + urllib.parse.urlencode({"corp_code": code, "crtfc_key": self.dart_key})
+            overview = self._fetch(operation, url, _company_overview)
             result = _dart_country(name, code, overview, self.day)
             if result and str(overview.get("stock_code") or "").strip() == stock:
                 result.update(stock_code=stock, match_basis=LISTED_BASIS)
             else:
                 result = None
-        except (OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError,
-                http.client.HTTPException, ET.ParseError, zipfile.BadZipFile) as error:
-            # API messages/exception URLs may contain a DART credential.
-            self.stats["errors"] += 1
-            self.stats["last_error_type"] = type(error).__name__
+        except _RegistryUnavailable:
+            return None
+        except (ValueError, KeyError, TypeError, AttributeError) as error:
+            self._error(operation, error)
+            self._note(operation, "errors")
             return None
         if not result or not verified_official_party(item, name, result, self.day):
             self.stats["unresolved"] += 1

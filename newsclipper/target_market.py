@@ -695,11 +695,10 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
     for row in archived_evidence or []:
         if isinstance(row, dict) and isinstance(row.get("article_url"), str):
             archived[row["article_url"]].append(row)
-    articles, entities = load_country_cache(cache_path)
-    deadline = time.monotonic() + 15
-    # Keep part of the bounded review available for direct article evidence
-    # even if the registry bulk download is slow.
-    lookup = OfficialCountryLookup(entities, day, allow_network, deadline - 5, 2.0, max_requests=14,
+    articles, entities = load_country_cache(cache_path, day)
+    # A source reached late in the pass still gets its reserved share of I/O time.
+    publisher_seconds_left = 5.0
+    lookup = OfficialCountryLookup(entities, day, allow_network, time.monotonic() + 10, 2.0, max_requests=14,
                                    listed_directory_path=listed_directory_path)
     pages = {}
     for cluster in clusters:
@@ -747,16 +746,19 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
                         if item.origin == "dart":
                             continue
                         if key not in pages:
-                            remaining = deadline - time.monotonic()
-                            if stats["page_requests"] >= 3 or remaining <= 0:
+                            if stats["page_requests"] >= 3 or publisher_seconds_left <= 0:
                                 break
                             stats["page_requests"] += 1
+                            started = time.monotonic()
+                            attempt_budget = min(2.0, publisher_seconds_left)
                             try:
-                                markup, url = _fetch_article(item.url, timeout=min(2.0, remaining), deadline=deadline)
+                                markup, url = _fetch_article(item.url, timeout=attempt_budget, deadline=started + attempt_budget)
                                 pages[key] = _article_text(markup, url)
                             except Exception:
                                 stats["page_errors"] += 1
                                 pages[key] = ""
+                            finally:
+                                publisher_seconds_left -= time.monotonic() - started
                         for _, quote in _target_locations(pages[key], trade[2]):
                             receipt = dict(_claim(trade, item), body_quote=quote)
                             evidence = _check_receipt(receipt, trade, item, day)
