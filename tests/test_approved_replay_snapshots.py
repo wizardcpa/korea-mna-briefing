@@ -84,6 +84,10 @@ class ApprovedSnapshotsTest(unittest.TestCase):
         self.assertEqual((changes, issues[0]["status"]), ([], "still_present"))
         changes, issues = snapshots.review_differences(reference, {**current, "cards": []})
         self.assertEqual((changes, issues[0]["status"]), ([], "removed"))
+        required = {**reference, "known_issues": [{**issue, "resolution_required": True}]}
+        changes, issues = snapshots.review_differences(required, current)
+        self.assertEqual(([c["kind"] for c in changes], issues[0]["status"]), (["known_issue_recurred"], "recurred"))
+        self.assertEqual(snapshots.review_differences(required, {**current, "cards": []})[0], [])
         altered = deepcopy(current)
         altered["cards"][0]["terms"] = ["price:22억원"]
         self.assertTrue(snapshots.review_differences(reference, altered)[0])

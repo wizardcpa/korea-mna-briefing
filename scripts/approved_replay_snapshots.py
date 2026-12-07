@@ -255,11 +255,14 @@ def review_differences(reference, proposed):
                 state = "changed_review_needed"
         else:
             raise ValueError(f"Unknown historical review decision: {issue['kind']}")
+        if issue.get("resolution_required") and state in {"still_present", "still_missing"}:
+            state = "recurred"
         known.append({**decision, "status": state})
     changes = compare({**reference, "cards": reviewed}, {**proposed, "cards": current})
     for item in known:
-        if item["status"] == "changed_review_needed":
-            changes.append({"kind": "known_issue_changed", "source": item["source"], "reason": item["reason"]})
+        if item["status"] in {"changed_review_needed", "recurred"}:
+            change_kind = "known_issue_recurred" if item["status"] == "recurred" else "known_issue_changed"
+            changes.append({"kind": change_kind, "source": item["source"], "reason": item["reason"]})
     return changes, known
 
 
@@ -334,7 +337,7 @@ def main():
         print(f"{day} {result['status']} ({len(result['changes'] or [])} differences)"
               f" {result.get('reason', '')}", flush=True)
         decisions = result.get("known_issues", [])
-        unresolved = sum(item["status"] in {"still_present", "still_missing", "changed_review_needed"}
+        unresolved = sum(item["status"] in {"still_present", "still_missing", "changed_review_needed", "recurred"}
                          for item in decisions)
         if decisions:
             print(f"{day} historical editorial findings: {unresolved} unresolved, "
