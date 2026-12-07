@@ -30,6 +30,7 @@ from newsclipper.amounts import (
     parse_korean_won_amount,
 )
 from newsclipper.dart_details import is_dart_schema_label_value
+from newsclipper.filing_names import filing_display_text
 from newsclipper.filing_summaries import filing_summary, is_misread_option_date, option_correction_terms
 from newsclipper.diligence import diligence_schedule, visible_diligence_month
 from newsclipper.dedupe import canonical_article_url_key
@@ -5900,7 +5901,7 @@ def _has_material_addition(current: set[str], previous: set[str]) -> bool:
 
 def filing_headline_facts(item: NewsItem, title: str | None = None) -> set[str]:
     headline, fields = filing_summary(item)
-    if not fields or (title is not None and title != headline):
+    if not fields or (title is not None and title != headline and title != filing_display_text(item, headline)):
         return set()
     facts = set()
     for key, value in fields.items():

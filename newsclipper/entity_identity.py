@@ -4,7 +4,7 @@ from newsclipper import regex as re
 from dataclasses import dataclass
 from functools import lru_cache
 from itertools import product
-from typing import Any, Mapping, Sequence
+from typing import Any, Iterable, Mapping, Sequence
 
 
 LETTER_NAMES = {
@@ -310,6 +310,38 @@ class EntityRegistry:
             entity_ids=source_entity_ids,
             alias_resolutions=source_alias_resolutions,
         )
+
+    def with_filing_names(self, groups: Iterable[tuple[str, str, tuple[str, ...]]],
+                          references: Sequence[Mapping[str, Any]]) -> EntityRegistry:
+        """Link reviewed display aliases while keeping an established event's canonical name."""
+        groups = set(groups)
+        if not groups:
+            return self
+        names, ids = dict(self._source_aliases), dict(self._source_entity_ids)
+        resolutions = dict(self._source_alias_resolutions)
+        referenced_ids: dict[str, set[str]] = {}
+        for ref in references:
+            if (reference_id := str(ref.get("entity_id") or "")).startswith("dart:"):
+                referenced_ids.setdefault(compact_entity_text(str(ref.get("name") or "")), set()).add(reference_id)
+        for code, history_name, forms in sorted(groups):
+            if any(referenced_ids.get(compact_entity_text(form), set()) - {code} for form in forms):
+                continue
+            existing = {record.entity_id for form in forms if (record := self.resolve(form))}
+            if any(key.startswith("dart:") and key != code for key in existing) or len(existing) > 1:
+                continue
+            # A news source may use only the brand in its official reference.
+            # Keep the pre-existing ledger spelling even if the reference was
+            # first resolved under that brand earlier in this batch.
+            previous = self._source_canonical_by_id[next(iter(existing))] if existing else history_name
+            previous_names = names.get(previous, ())
+            if previous != history_name:
+                names.pop(previous, None)
+                ids.pop(previous, None)
+            ids[history_name] = code
+            names[history_name] = _unique_aliases((*names.get(history_name, ()), *previous_names, *forms))
+            for form in forms:
+                resolutions[compact_entity_text(form)] = "reviewed-disclosure-name"
+        return EntityRegistry(names, entity_ids=ids, alias_resolutions=resolutions)
 
     def with_bilingual_legal_names(self, values: Sequence[str]) -> EntityRegistry:
         """Use explicit bilingual names from verified legal target fields only.
