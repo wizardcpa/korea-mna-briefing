@@ -39,6 +39,7 @@ from newsclipper.company_extractor import (
     shareholder_engagement_evidence,
     announced_corporate_acquisition_parties,
 )
+from newsclipper.filing_parties import normalize_filing_parties
 from newsclipper.dart_reports import (
     is_supporting_financial_report,
     is_transaction_cancellation_report,
@@ -907,6 +908,7 @@ def _scope_funding_roundup(item: NewsItem) -> NewsItem:
 
 
 def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
+    normalize_filing_parties(item)
     item = _scope_funding_roundup(item)
     if "corporate_equity_review" in item.metadata and not equity_review_matches_article(item):
         clear_equity_review(item)

@@ -5905,7 +5905,11 @@ def filing_headline_facts(item: NewsItem, title: str | None = None) -> set[str]:
         return set()
     facts = set()
     for key, value in fields.items():
-        if key == "exercised_call":
+        if key == "completed_purchase":
+            facts.update({"stage:confirmed", "status:completed", "filing:share-acquisition"})
+        elif key == "deferred_from":
+            facts.add("condition:acquisition-date-deferred:" + value)
+        elif key == "exercised_call":
             facts.update({"condition:call-option-exercised", "filing:share-acquisition"})
         elif key in {"buyer", "target"}:
             facts.add("party:" + _normalize_material_text(value))

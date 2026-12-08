@@ -761,12 +761,12 @@ def _is_dart_schema_label(normalized: str) -> bool:
         return True
     # Rows of the "최근 거래 내역" relationship table (11/26 대한광통신 merger
     # filing: seller "채권", "매출거래") are not counterparties.
-    if re.fullmatch(r"(?:채권|채무|매출|매입|매출거래|매입거래|채권채무|거래내역|기타거래|자금거래|자산거래)", normalized):
+    if re.fullmatch(r"(?:채권|채무|매출|매입|매출거래|매입거래|채권채무|거래내역|기타거래|자금거래|자산거래|기타수익거래|기타비용거래)", normalized):
         return True
     return bool(
         re.fullmatch(
             r"(?:양수도|양수|양도|취득|처분)(?:예정)?주식수(?:주)?"
-            r"|(?:양수|양도|취득|처분|거래)(?:금액|가액|대금)"
+            r"|(?:양수|양도|취득|처분|거래)(?:금액|가액|대금)(?:원[a-z]?)?"
             r"|(?:공개매수가격|공개매수대금)(?:대상회사)?|금액원"
             r"|(?:양수|양도|취득|처분|거래|계약|합병)(?:예정)?(?:년도|연도|일자|일|기간)",
             normalized,

@@ -1146,6 +1146,13 @@ def _authoritative_dart_legal_names(cluster: IssueCluster) -> set[str]:
                         and ref.get("entity_id") == "dart:" + meta["corp_code"]
                         for ref in meta.get("entity_refs", []) if isinstance(ref, dict))):
             accepted.add(_normalize_token(issuer))
+        # A foreign issuer's legal name, followed by the filing's jurisdiction
+        # annotation, is not a schema label. Keep the full scoped identity.
+        foreign = re.fullmatch(r"([A-Za-z][A-Za-z0-9 .&,'-]{1,60}\s+(?:LIMITED|LTD\.?|INC\.?|LLC))"
+                               r"\s*\((미국|영국|싱가포르|싱가폴|독일|일본|캐나다|호주)\)", target, re.I)
+        if foreign and meta.get("dart_is_correction") and not _is_invalid_party(foreign[1].replace(" ", "")):
+            accepted.update({_normalize_token(target), _normalize_token(_normalize_party(target))})
+            continue
         bare = re.sub(r"\s*\([^()]*[A-Za-z][^()]*\)\s*$", "", target).strip()
         # These are presentations of the *filing field*, not transferable
         # aliases. Keep jurisdiction qualifiers in the accepted identity.
