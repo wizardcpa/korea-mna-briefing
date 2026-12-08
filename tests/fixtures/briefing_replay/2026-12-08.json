@@ -147,6 +147,9 @@
     {
       "name": "한익스프레스의 국내 명부",
       "match_source_urls": ["no=418141"],
+      "candidate_source_urls": ["no=418141"],
+      "candidate_required_parties": ["산뜻", "한익스프레스"],
+      "forbidden_facts": ["status:completed", "control:non_control"],
       "card_count": 1,
       "public_section": "국내 M&A"
     },
