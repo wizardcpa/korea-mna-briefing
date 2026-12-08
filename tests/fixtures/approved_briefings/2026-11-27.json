@@ -4,13 +4,13 @@
   "input_sha256": "618ac63a8c4efdec98a05104edbf5a695a25c5a38638cb25bc45b8a83e5bc6e6",
   "history_sha256": "6f0cc3712e95138c582d5d3d75c9c2b6cd23c328394581acf60af76ff3f4dcc9",
   "review": {
-    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
-    "reference_telegram_sha256": "a202eb68bfea7ad3255276075c70abe4348b99e395c06f75352cd89da6933c98",
+    "reference_commit": "4916b04ca138e1622bc465951d13288441881342",
+    "reference_telegram_sha256": "4f7408edc66b07e1e68d461c991ab867fb118a159e6a0655ac732b922276f3d1",
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/45909312388",
     "history_commit": "3ba319979c3a14bb0731d2a89edc5870c03453a8",
     "dispatched_cards": 37,
     "control_cards": 26,
-    "reason": "당일 발송 37건과 고정 코드 재생 26건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+    "reason": "합병 공시의 당사자와 예정 기일을 공식 원문의 합병 상대방·비율·합병기일과 대조했다. 코오롱오토옥션, 핸들 합병 결정…합병기일 2026.12.29."
   },
   "cards": [
     {
@@ -347,10 +347,7 @@
       "event_id": "event:deal:코오롱오토옥션|핸들|merger",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000884",
       "section": "주요 공시",
-      "headline": "코오롱오토옥션 - 회사합병결정",
-      "notes": [
-        "- 관련 회사: 핸들"
-      ],
+      "headline": "코오롱오토옥션, 핸들 합병 결정…합병기일 2026.12.29",
       "stage": "확정 딜/공시",
       "deal_status": "announced",
       "terms": [
