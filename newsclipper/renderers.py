@@ -6175,7 +6175,8 @@ def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
 
 
 _NON_PARTY_TERMS = frozenset({"간접", "직접", "cb", "eb", "bw", "전환사채", "교환사채", "보통주", "금융", "it", "목적",
-                              "노조", "노동조합", "사측", "회사측"})
+                              "노조", "노동조합", "사측", "회사측", "vc", "cvc", "벤처캐피털", "벤처캐피탈",
+                              "기업형 벤처캐피탈", "기업형 벤처캐피털", "투자자", "투자사"})
 
 
 def _bound_conversion_parties(cluster: IssueCluster) -> list[str] | None:
@@ -7239,6 +7240,20 @@ def _article_id(item: ClassifiedItem) -> str:
 def _cluster_transaction_parties(cluster: IssueCluster) -> list[str]:
     if termination := termination_evidence(cluster):
         return termination["parties"]
+    if cluster.key.startswith("event:funding:"):
+        title = _cluster_primary_item(cluster).item.title
+        # The observer in "VC가 주목한 … A, 투자 유치" need not have joined
+        # this round. The headline's named subject and round identity must agree.
+        subject = re.search(r"(?:이|가)\s+주목한\s+[^,，…]{0,70}?([가-힣a-zA-Z0-9&.-]+)"
+                            r"[’'”\"]?\s*[,，]\s*[^.…⋯]{0,45}?투자\s*유치", title)
+        if subject:
+            recipient = funding_amount_review(cluster).get("recipient")
+            if (recipient and compact_entity_text(subject[1]) == compact_entity_text(recipient)
+                    and recipient.casefold() not in _NON_PARTY_TERMS):
+                investors = [name for row in cluster.items
+                             for name in explicit_funding_investors(row.item.title, row.item.raw_snippet)
+                             if name.casefold() not in _NON_PARTY_TERMS]
+                return list(dict.fromkeys([subject[1], *investors]))
     pair = reviewed_acquisition_pair(cluster.representative.item)
     if pair and all(reviewed_acquisition_pair(row.item) == pair for row in cluster.items):
         return list(pair)
