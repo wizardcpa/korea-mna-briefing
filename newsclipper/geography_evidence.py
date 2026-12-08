@@ -45,8 +45,10 @@ _PLACES = {
     "SG": r"싱가포르", "DE": r"독일", "FR": r"프랑스", "CA": r"캐나다",
     "AU": r"호주", "IN": r"인도", "ID": r"인도네시아", "VN": r"베트남",
     "IL": r"이스라엘", "BM": r"버뮤다", "IT": r"이탈리아",
-    "LU": r"룩셈부르크", "FI": r"핀란드",
+    "LU": r"룩셈부르크", "FI": r"핀란드", "TR": r"튀르키예|터키", "NZ": r"뉴질랜드",
 }
+# "미국 수출 업체" describes where an issuer sells, not where it is based.
+_MARKET_ACTIVITY = re.compile(r"수출|수입|진출|고객|납품|판매|현지화|시장\s*(?:공략|진입|점유|진출|겨냥)")
 _KOREAN_OPERATING_REGIONS = (
     r"서울(?:특별시)?|부산(?:광역시)?|대구(?:광역시)?|인천(?:광역시)?|"
     r"광주(?:광역시)?|대전(?:광역시)?|울산(?:광역시)?|세종(?:특별자치시)?|"
@@ -551,9 +553,13 @@ def _location_evidence(text: str, name: str) -> list[tuple[str, str]]:
             patterns.extend([
                 rf"(?<![a-zA-Z0-9가-힣]){target}(?:은|는)\s*{nationality}(?:의)?\s*{modifiers}{company_kind}(?:이|으로|로|다|인|이며|,|\s|$)",
                 rf"{nationality}(?:의)?\s*{modifiers}{company_kind}\s*['‘\"“]?{target}{boundary}",
-                rf"{nationality}\s+[가-힣A-Za-z·-]{{1,16}}\s*업체\s+['‘\"“]?{target}{boundary}",
             ])
-            if any(_asserted_location(sentence, match) for pattern in patterns for match in re.finditer(pattern, sentence, re.I)):
+            supplier = rf"{nationality}\s+(?P<industry>[가-힣A-Za-z·-]{{1,16}})\s*업체\s+['‘\"“]?{target}{boundary}"
+            matches_industry = any(
+                not _MARKET_ACTIVITY.search(match["industry"]) and _asserted_location(sentence, match)
+                for match in re.finditer(supplier, sentence, re.I)
+            )
+            if matches_industry or any(_asserted_location(sentence, match) for pattern in patterns for match in re.finditer(pattern, sentence, re.I)):
                 findings.append((country, sentence.strip()[:1000]))
     return findings
 

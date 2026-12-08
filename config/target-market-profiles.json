@@ -2,6 +2,78 @@
   "schema_version": 1,
   "entities": [
     {
+      "name": "롯데렌탈",
+      "canonical_name": "롯데렌탈",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=download&searchType=13",
+      "official_domains": [
+        "kind.krx.co.kr"
+      ],
+      "checked_at": "2026-12-08",
+      "verification_method": "official_page",
+      "evidence_text": "한국거래소 KIND 상장법인목록에서 롯데렌탈(종목코드 089860)의 지역은 경기도로 기재돼 있다."
+    },
+    {
+      "name": "한익스프레스",
+      "canonical_name": "한익스프레스",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=download&searchType=13",
+      "official_domains": [
+        "kind.krx.co.kr"
+      ],
+      "checked_at": "2026-12-08",
+      "verification_method": "official_page",
+      "evidence_text": "한국거래소 KIND 상장법인목록에서 한익스프레스(종목코드 014130)의 지역은 경기도로 기재돼 있다."
+    },
+    {
+      "name": "다올투자증권",
+      "canonical_name": "다올투자증권",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=download&searchType=13",
+      "official_domains": [
+        "kind.krx.co.kr"
+      ],
+      "checked_at": "2026-12-08",
+      "verification_method": "official_page",
+      "evidence_text": "한국거래소 KIND 상장법인목록에서 다올투자증권(종목코드 030210)의 지역은 서울특별시로 기재돼 있다."
+    },
+    {
+      "name": "레터박스드",
+      "canonical_name": "Letterboxd Limited",
+      "aliases": [
+        "Letterboxd"
+      ],
+      "country": "NZ",
+      "relationship": "brand_operator",
+      "source_url": "https://app.companiesoffice.govt.nz/companies/app/ui/pages/companies/3628371",
+      "official_domains": [
+        "app.companiesoffice.govt.nz"
+      ],
+      "checked_at": "2026-12-08",
+      "verification_method": "official_page",
+      "evidence_text": "뉴질랜드 Companies Register에 Letterboxd Limited(3628371)의 현재 등록 본점은 뉴질랜드 오클랜드로 기재돼 있다."
+    },
+    {
+      "name": "뉴욕타임스",
+      "canonical_name": "The New York Times Company",
+      "aliases": [
+        "NYT",
+        "The New York Times Company"
+      ],
+      "country": "US",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://data.sec.gov/submissions/CIK0000071691.json",
+      "official_domains": [
+        "data.sec.gov"
+      ],
+      "checked_at": "2026-12-08",
+      "verification_method": "official_page",
+      "evidence_text": "SEC의 The New York Times Company 발행인 등록 정보는 영업소 주소를 미국 뉴욕주 뉴욕시로 명시한다."
+    },
+    {
       "name": "현대힘스",
       "canonical_name": "현대힘스 주식회사",
       "country": "KR",

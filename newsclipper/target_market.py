@@ -16,7 +16,7 @@ from newsclipper.company_extractor import (
 )
 from newsclipper.geography_evidence import (
     _article_text, _fetch_article, _load_registry, _valid_registry_row, _location_evidence, _PLACES,
-    _KOREAN_OPERATING_REGIONS,
+    _KOREAN_OPERATING_REGIONS, _MARKET_ACTIVITY,
     load_country_cache, save_country_cache, transaction_asset_location,
     validated_geography_parties, transaction_geography_headline,
 )
@@ -29,10 +29,10 @@ from newsclipper.reported_milestones import reviewed_recap
 PROFILES = Path(__file__).resolve().parents[1] / "config" / "target-market-profiles.json"
 PLACE = {"한국": "KR", "국내": "KR", "미국": "US", "美": "US", "일본": "JP", "日": "JP",
          "중국": "CN", "中": "CN", "인도네시아": "ID", "인니": "ID", "영국": "GB", "독일": "DE", "프랑스": "FR", "베트남": "VN", "호주": "AU",
-         "이스라엘": "IL", "해외": "foreign_unspecified"}
+         "이스라엘": "IL", "튀르키예": "TR", "터키": "TR", "뉴질랜드": "NZ", "해외": "foreign_unspecified"}
 LABEL = {"KR": "한국", "US": "미국", "JP": "일본", "CN": "중국", "GB": "영국", "DE": "독일",
          "FR": "프랑스", "VN": "베트남", "AU": "호주", "AT": "오스트리아", "NO": "노르웨이", "IL": "이스라엘",
-         "JE": "저지", "ID": "인도네시아"}
+         "JE": "저지", "ID": "인도네시아", "TR": "튀르키예", "NZ": "뉴질랜드"}
 Q = r"""['"‘’“”]?"""
 PART = r"(?:경영권\s*|지분(?:\s*[\d.]+%)?\s*)?"
 PRICE = r"(?:[\d.,]+\s*(?:조|억|만|천|원|달러|엔|유로|파운드|대|에|\s|\d|,|\.)*\s*)?"
@@ -320,7 +320,8 @@ def assess_target_market(cluster, profiles):
         if project_stake_parties(item.title, item.raw_snippet):
             # In "project X, sponsor Y's stake", Y's domicile cannot locate X.
             continue
-        if match := NAMED_TARGET.search(head):
+        match = NAMED_TARGET.search(head)
+        if match and not _MARKET_ACTIVITY.search(head, match.end("place"), match.start("target")):
             if not re.search(r"(?:에서|으로|이|가|은|는|측)$", match["target"]) and match["target"] not in {
                 "기업", "회사", "정부", "사업", "진출", "매출", "시장", "수출", "업계", "업체", "투자자", "컨소시엄",
             }:

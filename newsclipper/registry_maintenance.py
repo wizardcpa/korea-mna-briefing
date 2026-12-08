@@ -22,6 +22,12 @@ def prepare_directory(path: Path, day: date, api_key: str) -> tuple[bool, str]:
     if has_listed and snapshot.get("all_names"):
         return True, f"DART 법인 목록 캐시 사용 · 상장사명 {len(snapshot['names']):,}개"
     fallback = " · 기존 상장사 목록 유지" if has_listed else ""
+    if snapshot is None:
+        previous = registry.load_directory_snapshot(path, day, max_age_days=registry.TTL_DAYS)
+        if previous:
+            fallback = f" · 이전 명부 {previous['fetched_on']} · 기사 종목코드 일치 시 기업개황 재확인"
+        elif path.exists():
+            fallback = " · 복원 파일의 유효한 명부 없음"
     if not api_key:
         return False, "DART 법인 목록 준비 실패 · API 키 없음" + fallback
 
