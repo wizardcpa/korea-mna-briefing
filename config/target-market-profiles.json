@@ -243,6 +243,18 @@
       "evidence_text": "공식 법인 고지에 오스트리아 Neukirchen bei Lambach 등록 주소가 기재되어 있다."
     },
     {
+      "name": "제스폰",
+      "canonical_name": "㈜제스폰",
+      "aliases": ["JESPON CO.,LTD."],
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "http://www.jespon.co.kr/html/sub0101.php",
+      "official_domains": ["www.jespon.co.kr"],
+      "checked_at": "2026-12-08",
+      "verification_method": "official_page",
+      "evidence_text": "메이크업용 스폰지 제조사 ㈜제스폰의 대표 인사말과 법인 고지에 사업자등록번호 130-86-54233, 통신판매업번호 제2020-경기부천-0633호, 주소 경기도 부천시 석천로 397, 302동 708호가 기재돼 있다."
+    },
+    {
       "name": "키홀더",
       "canonical_name": "KeyHolder, Inc.",
       "aliases": [],
