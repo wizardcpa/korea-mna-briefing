@@ -8,6 +8,7 @@ from typing import Any
 
 from newsclipper.corroborated_sales import fold_corroborated_sales
 from newsclipper.dedupe import canonical_article_url_key
+from newsclipper.tender_responses import partition_tender_responses
 from newsclipper.entity_identity import compact_entity_text
 from newsclipper.company_extractor import COMPANY_CORE, personal_stake_transaction_parties, personal_share_disposal_parties, headline_equity_parties
 from newsclipper.event_semantics import is_owner_stake_tender_offer, spac_merger_vote_passed
@@ -222,7 +223,8 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
     internal_transfer_reconciliations = _reconcile_internal_stake_transfers(canonical_items)
     internal_merger_reconciliations = _reconcile_internal_merger_filings(canonical_items)
     completed_combination_reconciliations = _reconcile_completed_combinations(canonical_items)
-    remainder, dossiers = partition_transactions(canonical_items)
+    for_transactions, responses = partition_tender_responses(canonical_items)
+    remainder, dossiers = partition_transactions(for_transactions)
     clusters = cluster_items(remainder)
     for cluster in clusters:
         stake_ids = {minority_stake_ids.get(id(row)) for row in cluster.items}
@@ -263,6 +265,10 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
     delivery_clusters, sanction_merges = _merge_same_sanction_reports(delivery_clusters)
     followup_folds.extend(sanction_merges)
 
+    # The named response and legislative topic have already been separated.
+    # A committee quoted in both cannot reconnect them through fuzzy matching.
+    if responses:
+        delivery_clusters = coalesce_history_event_clusters([*delivery_clusters, *responses])
     stage_conflicts = _title_stage_conflicts(canonical_items)
     taxonomy_conflicts = _taxonomy_conflicts(canonical_items, delivery_clusters)
     taxonomy_conflict_clusters = _taxonomy_conflict_cluster_diagnostics(

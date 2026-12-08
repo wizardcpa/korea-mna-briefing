@@ -41,6 +41,7 @@ KST = timezone(timedelta(hours=9))
 # DART company directory, binds a headline party to that issuer. The registry
 # overview must still report a Korean head-office address.
 LISTED_BASIS = "dart_listed_exact_name"
+LISTED_CODE_BASIS = "dart_listed_article_stock_code"
 LISTED_DIRECTORY_TTL_DAYS = 7
 LISTED_DIRECTORY_MIN_ENTRIES = 500
 STOCK_CODE = re.compile(r"[0-9A-Z]{6}")
@@ -98,7 +99,7 @@ def valid_official_row(row: dict, day: date) -> bool:
             or row.get("evidence_text") != f"{legal} | {identifier} | {address} | {country}"):
         return False
     if registered == "dart":
-        if row.get("match_basis") == LISTED_BASIS and not STOCK_CODE.fullmatch(str(row.get("stock_code") or "")):
+        if row.get("match_basis") in {LISTED_BASIS, LISTED_CODE_BASIS} and not STOCK_CODE.fullmatch(str(row.get("stock_code") or "")):
             return False
         return bool(re.fullmatch(r"\d{8}", identifier) and country == "KR" and KR_ADDRESS.match(address))
     return bool(registered == "gleif" and re.fullmatch(r"[A-Z0-9]{18}\d{2}", identifier)
@@ -126,12 +127,22 @@ def official_lookup_candidate(item: NewsItem, name: str) -> bool:
     return bool(_lookup_name(item, name) or _bound_id(item, name)[1])
 
 
+def _article_stock_codes(item: NewsItem, name: str) -> set[str]:
+    # Only a code attached to this exact issuer's name can identify it.
+    pattern = rf"(?<!\w){re.escape(name)}\s*[(（]([0-9]{{6}})[)）]"
+    return set(re.findall(pattern, item.title + " | " + item.raw_snippet, re.I))
+
+
 def _matches(item: NewsItem, name: str, row: dict) -> bool:
     query = _lookup_name(item, name)
     registry, identifier = _bound_id(item, name)
     if identifier and (row["registry"], row["registry_id"]) != (registry, identifier):
         return False
     if row["registry"] == "dart":
+        if row.get("match_basis") in {LISTED_BASIS, LISTED_CODE_BASIS}:
+            codes = _article_stock_codes(item, name)
+            if codes or row["match_basis"] == LISTED_CODE_BASIS:
+                return codes == {row.get("stock_code")} and _dart_name(name) == _dart_name(row["canonical_name"])
         if not identifier and not (query and re.search(KR_FORM, query)) and row.get("match_basis") == LISTED_BASIS:
             # Produced only for a name unique among listed issuers; the bound
             # party must still be that exact legal name.
@@ -281,7 +292,7 @@ def _valid_listed_directory(names) -> bool:
     )
 
 
-def load_directory_snapshot(path: str | Path | None, day: date) -> dict | None:
+def load_directory_snapshot(path: str | Path | None, day: date, *, max_age_days=LISTED_DIRECTORY_TTL_DAYS) -> dict | None:
     """Share one validated disk snapshot across both geography passes."""
     if path is None:
         return None
@@ -290,18 +301,21 @@ def load_directory_snapshot(path: str | Path | None, day: date) -> dict | None:
         stat = target.stat()
     except OSError:
         return None
-    return _read_directory_snapshot(target, day, stat.st_ino, stat.st_mtime_ns, stat.st_size)
+    stored = _read_directory_snapshot(target, stat.st_ino, stat.st_mtime_ns, stat.st_size)
+    if stored and 0 <= (day - date.fromisoformat(stored["fetched_on"])).days <= max_age_days:
+        return stored
+    return None
 
 
 @lru_cache(maxsize=1)
-def _read_directory_snapshot(path: Path, day: date, inode: int, mtime_ns: int, size: int) -> dict | None:
+def _read_directory_snapshot(path: Path, inode: int, mtime_ns: int, size: int) -> dict | None:
     try:
         stored = json.loads(path.read_text(encoding="utf-8"))
-        fetched = date.fromisoformat(stored["fetched_on"])
+        date.fromisoformat(stored["fetched_on"])
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         return None
     names = stored.get("names") if isinstance(stored, dict) else None
-    if (type(stored.get("schema_version")) is not int or stored["schema_version"] != 1 or not 0 <= (day - fetched).days <= LISTED_DIRECTORY_TTL_DAYS
+    if (type(stored.get("schema_version")) is not int or stored["schema_version"] != 1
             or not _valid_listed_directory(names)):
         return None
     all_names = stored.get("all_names")
@@ -373,6 +387,7 @@ class OfficialCountryLookup:
         self.loaded_snapshot = False
         self.directory = None
         self.listed = None
+        self.listed_code_hints = {}
         self.listed_directory_path = listed_directory_path
         self.attempted = set()
         self.changed = False
@@ -439,6 +454,11 @@ class OfficialCountryLookup:
                 and Path(self.listed_directory_path).resolve() == Path(failed_path)):
             self.directory = {}
             self.stats["full_directory"] = "prefetch_unavailable"
+            if snapshot is None:
+                previous = load_directory_snapshot(self.listed_directory_path, self.day, max_age_days=TTL_DAYS)
+                if previous:
+                    self.listed_code_hints = previous["names"]
+                    self.stats["listed_directory"] = "expired_code_hints"
 
     def resolve(self, item: NewsItem, name: str) -> dict | None:
         registry, identifier = _bound_id(item, name)
@@ -517,8 +537,12 @@ class OfficialCountryLookup:
         if len(normalized) < 2 or re.fullmatch(r"[\d\W_]+", normalized):
             return None
         operation = "dart_company"
-        key = "listed-name:" + normalized
-        cached = self.cache.get(key)
+        codes = _article_stock_codes(item, name)
+        if len(codes) > 1:
+            return None
+        name_key = "listed-name:" + normalized
+        key = name_key + ":" + next(iter(codes)) if codes else name_key
+        cached = self.cache.get(key) or self.cache.get(name_key)
         if isinstance(cached, dict) and verified_official_party(item, name, cached, self.day):
             self._note("dart_company" if cached.get("registry") == "dart" else "gleif", "cache_hits")
             return cached
@@ -527,6 +551,16 @@ class OfficialCountryLookup:
         self.attempted.add(key)
         try:
             matches = self._listed_directory().get(normalized, [])
+            basis = LISTED_BASIS
+            if not matches and codes:
+                # An expired directory can supply a candidate DART identifier
+                # only. Validate the live legal name, stock code and address.
+                matches = self.listed_code_hints.get(normalized, [])
+                basis = LISTED_CODE_BASIS
+            if codes:
+                if len(matches) > 1:
+                    basis = LISTED_CODE_BASIS
+                matches = [pair for pair in matches if pair[1] in codes]
             if len(matches) != 1:
                 self.stats["unresolved"] += 1
                 return None
@@ -535,7 +569,7 @@ class OfficialCountryLookup:
             overview = self._fetch(operation, url, _company_overview)
             result = _dart_country(name, code, overview, self.day)
             if result and str(overview.get("stock_code") or "").strip() == stock:
-                result.update(stock_code=stock, match_basis=LISTED_BASIS)
+                result.update(stock_code=stock, match_basis=basis)
             else:
                 result = None
         except _RegistryUnavailable:
@@ -547,6 +581,6 @@ class OfficialCountryLookup:
         if not result or not verified_official_party(item, name, result, self.day):
             self.stats["unresolved"] += 1
             return None
-        self.cache[key] = result
+        self.cache[name_key if basis == LISTED_BASIS else key] = result
         self.changed = True
         return result

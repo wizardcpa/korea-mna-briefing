@@ -7481,7 +7481,8 @@ def _explicit_funding_recipient(item: ClassifiedItem) -> str:
 
 _FUNDING_ROUND_RE = re.compile(
     r"(?<![A-Za-z])(?:(?P<pre>프리|pre)[\s-]*(?:(?:시리즈|series)[\s-]*)?|"
-    r"(?:시리즈|series)[\s-]*)(?P<series>[a-f])(?![a-z])|"
+    r"(?:시리즈|series)[\s-]*)(?P<series>[a-f])(?![a-z])"
+    r"(?:[\s-]*(?P<series_bridge>브릿지|브리지|bridge)(?=\s*(?:\d|투자|라운드|펀딩|유치|조달|funding|round|financing|$)))?|"
     r"(?P<bridge>(?<![가-힣A-Za-z0-9])(?:브릿지|브리지|bridge)(?=\s*"
     r"(?:\d[\d,.억만천백조 ]*(?:원|달러|유로)?\s*)?"
     r"(?:투자|라운드|펀딩|유치|조달|funding|round|financing)))|"
@@ -7513,7 +7514,8 @@ def funding_rounds_in_text(text: str) -> set[str]:
     rounds: set[str] = set()
     for match in _FUNDING_ROUND_RE.finditer(text):
         if match.group("series"):
-            rounds.add(("pre-" if match.group("pre") else "series-") + match.group("series").lower())
+            base = ("pre-" if match.group("pre") else "series-") + match.group("series").lower()
+            rounds.add(base + "-bridge" if match.group("series_bridge") else base)
         elif match.group("bridge"):
             rounds.add("bridge")
         elif match.group("seed"):

@@ -3,9 +3,12 @@ from datetime import date, datetime, timedelta
 from functools import lru_cache
 import re
 
+from newsclipper.amounts import iter_korean_won_amounts, parse_korean_won_amount
 from newsclipper.config import load_json
+from newsclipper.tracked_agreements import current_announcement
 from newsclipper.models import NewsItem
 from newsclipper.official_geography import KST
+from newsclipper.transaction_evidence import confirmed_contract_clauses
 
 
 @lru_cache(maxsize=1)
@@ -24,14 +27,42 @@ def _different_event_date(clause: str, completed_on: str) -> bool:
                for year, month, day in dates)
 
 
+def _seller_reported_by_parent(item: NewsItem, reported_actor: str, row: dict) -> bool:
+    """Verify the named seller and purchase in this story without aliasing two legal entities."""
+    if not row.get("stake_percent") or not row.get("seller"):
+        return False
+    text = item.raw_snippet
+    seller, buyer, target, parent = map(re.escape, (row["seller"], row["buyer"], row["target"], reported_actor))
+    linked_seller = re.search(
+        rf"(?<!\w){parent}(?:(?:의|은|는|이|가)?\s+(?:[가-힣A-Za-z]+\s+){{0,2}}(?:자회사|손자회사|현지법인)[인\s]+{seller}"
+        rf"|(?:은|는|이|가)\s+매각\s*대금[을은]?\s+{seller}(?:의)?\s+(?:정상화|재무|자본|유동성))", text)
+    if not linked_seller:
+        return False
+    stake = re.escape(row["stake_percent"])
+    agreed = (rf"{buyer}(?:은|는|이|가)\s+[^.!?…|]{{0,35}}{seller}(?:와|과)\s+"
+              rf"{target}(?:의)?\s+지분\s*{stake}(?:\.0+)?\s*%[를을]?\s*인수")
+    public_date = date.fromisoformat(row["previously_public_on"])
+    cited = (rf"(?<!\d)(?:(20\d\d)년\s*)?{public_date.month}월\s*{public_date.day}일(?:자)?\s*(?:참고|공시|보도)"
+             rf"[^.!?|>]{{0,100}}지분\s*{stake}(?:\.0+)?\s*%[를을]?\s*(?:인수|매각)\s*(?:완료|종결)")
+    if not re.search(agreed, text):
+        return False
+    published = item.published_at.astimezone(KST).date()
+    inferred_year = published.year - (public_date.month > published.month)
+    return any((int(match[1]) if match[1] else inferred_year) == public_date.year
+               for match in re.finditer(cited, text))
+
+
 def _same_reported_completion(item: NewsItem, row: dict) -> bool:
     # Match the headline's direction, then require independent identifying
     # detail in the same article. A city/industry or one party is not enough.
     head, *tail = re.split(r"…|⋯|\.{3,}", item.title, maxsplit=1)
     actor, action = (row["seller"], "매각") if row.get("seller") else (row["buyer"], "인수")
     subject = re.match(rf"^(?:\[[^]]+\]\s*)*{re.escape(actor)}(?:[,，]|은|는|가|이)\s*", head)
-    if not subject:
-        return False
+    parent_report = subject is None
+    if parent_report:
+        subject = re.match(r"^(?:\[[^]]+\]\s*)*([^,， ]+?)(?:[,，]\s*|(?:은|는|가|이)\s+)", head)
+        if not subject or not _seller_reported_by_parent(item, subject[1], row):
+            return False
     if not re.search(rf"{action}(?:을|를)?\s*(?:완료|종결|마무리)?\s*$", head):
         return False
     remaining = " ".join([*tail, item.raw_snippet])
@@ -56,13 +87,20 @@ def _same_reported_completion(item: NewsItem, row: dict) -> bool:
         places = "|".join(map(re.escape, row["place_names"]))
         types = "|".join(map(re.escape, row["target_type_names"]))
         description = rf"(?:{places})\s*(?:현지\s*)?(?:{types})"
-        target_object = rf"(?:{re.escape(row['target'])}|{description})(?:의)?\s*"
+        named = re.escape(row["target"])
+        # A headline may omit a Latin group prefix from the target name. The
+        # full legal name and both counterparties still have to occur in the
+        # parent's corroborating trade description above.
+        if parent_report:
+            short = re.sub(r"^[A-Z]{1,6}(?=[가-힣]{3,})", "", row["target"])
+            named = rf"(?:{named}|{re.escape(short)})"
+        target_object = rf"(?:(?:(?:{places})\s+)?{named}|{description})(?:의)?\s*"
         if not re.fullmatch(target_object + obj + r"(?:를|을)?\s*(?:완료|종결|마무리)?", head[subject.end():].strip()):
             return False
         target = _quoted_name(row["target"])
         buyer = _quoted_name(row["buyer"])
         named_target = target + r"(?:의)?\s*지분"
-        if not re.search(named_target, head):
+        if not parent_report and not re.search(named_target, head):
             seller = _quoted_name(row["seller"])
             if not re.search(seller + r"[^|.!?…]{0,75}" + named_target, item.raw_snippet):
                 return False
@@ -102,7 +140,9 @@ def reviewed_recap(item: NewsItem) -> dict | None:
     published = item.published_at.astimezone(KST).date()
     matches = []
     for source_url, row in _verified_completions().items():
-        if (row.get("seller") or row["buyer"]) not in item.title:
+        if (row.get("seller") or row["buyer"]) not in item.title and not (
+            row.get("seller") and row["seller"] in item.raw_snippet and row["target"] in item.raw_snippet
+        ):
             continue
         if (date.fromisoformat(row["completed_on"]) <= date.fromisoformat(row["previously_public_on"]) <= published
                 and _same_reported_completion(item, row)):
@@ -173,15 +213,78 @@ def prior_public_completion(item: NewsItem, window_start: datetime) -> dict | No
     return historic
 
 
-def bind_prior_public_completions(items: list[NewsItem], window_start: datetime) -> None:
+def _divestiture_financial_recap(item: NewsItem, window_start: datetime, previous_events: dict) -> bool:
+    """A company's financial position can be today's subject while a disposal is background."""
+    title, snippet = item.title, item.raw_snippet
+    if item.origin == "dart" or not item.published_at or "매각" not in title:
+        return False
+    if not re.search(r"현금\s*흐름|재무\s*(?:정상화|건전성|부담)|부채\s*(?:비율|부담)", title):
+        return False
+    background = re.search(r"(?:자산|사업부(?:문)?|지분)\s*매각(?:으로|에도|[.…⋯·])", title)
+    if not background or re.search(r"(?:별도|신규|추가|잔여|또\s*다른|두\s*번째)[^.!?…|]{0,18}매각", title):
+        return False
+    if re.search(r"매각\s*(?:추진|착수|검토|협상|결정|합의|완료|무산|철회)|매각가.{0,10}(?:인상|확정)|"
+                 r"매각\s*계약|계약\s*(?:체결|변경|해지)|(?:거래|인수)\s*종결|(?:예비|본)입찰|우선협상|우협 선정", title):
+        return False
+    # A fresh milestone or changed term in the article outweighs its framing.
+    # Do not let a dated background sale (or a different prospective asset)
+    # supply the new milestone.
+    if confirmed_contract_clauses(title, snippet) or re.search(r"(?:오늘|이날|이번에|새로|추가로|새롭게)[^.!?…|]{0,75}(?:계약|결정|체결|승인|종결|철회|변경|매각했)|"
+                 r"(?:거래|매각|양도|양수|인수|매매)\s*(?:계약|대금|가액|예정일|종결일)[^.!?…|]{0,22}(?:변경|조정|확정|정정|해제)|"
+                 r"(?:양수인|원매자|우선협상대상자|인수후보)[^.!?…|]{0,20}(?:교체|선정|확정)|"
+                 r"(?:잔여|추가)\s*지분[^.!?…|]{0,20}(?:매각|처분)|(?:매각|양도)(?:하기로|을|를)?\s*(?:결정|의결|계약 체결)", snippet):
+        return False
+    month = re.search(r"(?:(20\d\d)년\s*)?(?<!\d)(\d{1,2})월[^.!?…|]{0,110}(?:매각|양도)했다", snippet)
+    if month and 1 <= int(month[2]) <= 12:
+        published = item.published_at.astimezone(KST).date()
+        year = int(month[1]) if month[1] else published.year - (int(month[2]) > published.month)
+        lower = window_start.astimezone(KST).date()
+        if (year, int(month[2])) < (lower.year, lower.month):
+            return True
+    # An undated accounting recap needs separate evidence that its business
+    # disposal at that price was already sent, before this article appeared.
+    if not re.search(r"손상차손|처분손익|매각손실", snippet):
+        return False
+    seller = re.match(r"^([가-힣A-Za-z0-9&]+)[,，]", title)
+    sale_prices = {m.eok for m in iter_korean_won_amounts(snippet)
+                   if re.match(r"\s*(?:규모의?\s*)?(?:사업부(?:문)?|영업부문)\s*(?:매각|양도)", snippet[m.end:])}
+    if not seller or len(sale_prices) != 1:
+        return False
+    matches = []
+    for event_id, entry in previous_events.items():
+        parties = event_id.removeprefix("event:deal:").split("|")
+        if not event_id.startswith("event:deal:") or seller[1].casefold() not in parties[:-1]:
+            continue
+        facts = entry.get("facts", [])
+        if entry.get("delivery_disposition") != "delivered" or "control:business_transfer" not in facts:
+            continue
+        prices = {parse_korean_won_amount(fact.removeprefix("price:")) for fact in facts if fact.startswith("price:")}
+        if prices != sale_prices:
+            continue
+        try:
+            sent = datetime.fromisoformat(entry["last_sent"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if sent.tzinfo and sent < min(window_start, item.published_at):
+            matches.append(event_id)
+    return len(matches) == 1
+
+
+def bind_prior_public_completions(
+    items: list[NewsItem], window_start: datetime, previous_events: dict | None = None,
+) -> None:
     for item in items:
         item.metadata.pop("_prior_public_completion", None)
+        item.metadata.pop("_divestiture_financial_recap", None)
+        if _divestiture_financial_recap(item, window_start, previous_events or {}):
+            item.metadata["_divestiture_financial_recap"] = True
         review = past_milestone_review(item, window_start) or prior_public_completion(item, window_start)
         if review:
             item.metadata["_prior_public_completion"] = {
                 key: review[key] for key in ("target", "country", "completed_on", "previously_public_on", "source_url")
                 if key in review
             }
+
 
 @lru_cache(maxsize=1)
 def _acquisition_reports():
@@ -219,6 +322,8 @@ def _acquisition_report(item: NewsItem) -> tuple[dict, str] | None:
 
 
 def reviewed_acquisition_pair(item: NewsItem) -> tuple[str, str] | None:
+    if record := current_announcement(item):
+        return record["buyer"], record["target"]
     if match := _acquisition_report(item):
         report, _ = match
         return report["buyer"], report["target"]
@@ -253,3 +358,8 @@ def supporting_acquisition_filing(cluster) -> dict | None:
             ):
                 return None
     return filing
+
+
+def supporting_transaction_filing(cluster) -> dict | None:
+    termination = cluster.representative.item.metadata.get("_current_termination")
+    return (termination and termination["filing"]) or supporting_acquisition_filing(cluster)

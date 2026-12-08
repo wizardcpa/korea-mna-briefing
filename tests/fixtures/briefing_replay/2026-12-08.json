@@ -1,0 +1,164 @@
+{
+  "groups": [
+    {
+      "name": "테슬라와 스페이스X의 사업결합 논의 종료",
+      "title_contains_any": ["테슬라", "스페이스X"],
+      "match_event_types": ["mna"],
+      "card_count": 1,
+      "card_message_patterns": ["테슬라", "스페이스[Xx]|SpaceX", "협상|논의", "종료|결렬|중단|무산"],
+      "card_message_forbidden_patterns": ["계약(?:을)?(?:해지|해제|파기)", "[·|]3[.][456]조달러"],
+      "omit_amount": true,
+      "public_section": "해외 주요 M&A"
+    },
+    {
+      "name": "브라이트하우스가 서명한 인수계약의 해지",
+      "match_source_urls": ["2026120802002460119a1f309431"],
+      "card_count": 1,
+      "card_message_patterns": ["브라이트하우스", "계약.{0,12}(?:해지|해제|종료|무산)"],
+      "public_section": "해외 주요 M&A"
+    },
+    {
+      "name": "롯데렌탈 공개매수 결과",
+      "title_contains_any": ["롯데렌탈"],
+      "public_section": "국내 M&A",
+      "card_count": 1,
+      "card_message_patterns": ["공개매수", "93[.]57%", "1,?176만2,?831주|11,?762,?831주", "6,?940억"],
+      "card_message_forbidden_patterns": ["상장폐지완료"]
+    },
+    {
+      "name": "이미 발송한 KB부코핀파이낸스 매각 종결",
+      "match_source_urls": ["no=110690"],
+      "card_count": 0
+    },
+    {
+      "name": "한화솔루션의 과거 매각을 인용한 재무 분석",
+      "match_source_urls": ["ud=2026120715021490502"],
+      "card_count": 0
+    },
+    {
+      "name": "영진약품의 기발송 사업부 매각 재무 평가",
+      "match_source_urls": ["/articles/113340"],
+      "card_count": 0
+    },
+    {
+      "name": "유진투자증권의 다올 공개매수 미정 답변",
+      "match_source_urls": ["2397926.htm", "20261207500157"],
+      "card_count": 1,
+      "card_message_patterns": ["공개매수", "미정|미확정|결정된바없|결정되지않|정해진바없", "12/2브리핑"],
+      "card_message_forbidden_patterns": ["관련회사:자본시장대전환위,자대위", "공개매수개시"]
+    },
+    {
+      "name": "삼성전자 모덱서스 미확정 해명",
+      "title_contains_any": ["모덱서스"],
+      "card_count": 1,
+      "public_section": "한국 연계 M&A",
+      "card_message_patterns": ["확정.{0,8}(?:없|않)|미확정", "12/7브리핑"],
+      "card_message_forbidden_patterns": ["20조"],
+      "omit_amount": true
+    },
+    {
+      "name": "OK금융의 JTBC 인수전 참여",
+      "title_contains_any": ["JTBC"],
+      "card_count": 1,
+      "card_message_patterns": ["JTBC.{0,14}(?:참여|뛰어|입찰|인수전)"],
+      "forbidden_facts": ["status:failed"]
+    },
+    {
+      "name": "세바의 튀르키예 돌벳 인수",
+      "match_source_urls": ["idxno=84125"],
+      "candidate_source_urls": ["idxno=84125"],
+      "candidate_target_country": "TR",
+      "card_count": 0
+    },
+    {
+      "name": "NYT의 레터박스드 인수",
+      "match_source_urls": ["/20261208500032"],
+      "card_count": 1,
+      "public_section": "해외 주요 M&A",
+      "card_message_patterns": ["계약|합의", "11/9브리핑"]
+    },
+    {
+      "name": "배럴의 컴포트랩 인수",
+      "match_source_urls": ["20261207000409"],
+      "card_count": 1,
+      "card_message_patterns": ["컴포트랩", "592억", "100(?:[.]0+)?%"],
+      "card_message_forbidden_patterns": ["관련회사:.{0,15}양수금액"]
+    },
+    {
+      "name": "다이나믹솔루션의 흥성엔지니어링 주식 취득",
+      "match_source_urls": ["20261207900675"],
+      "card_count": 1,
+      "card_message_patterns": ["흥성엔지니어링", "77억", "33[.]48%"]
+    },
+    {
+      "name": "성호전자의 3월 합병",
+      "match_source_urls": ["20261207000398", "20261207000406", "20261207000413"],
+      "card_count": 1,
+      "card_message_patterns": ["구수중전기", "디이에스", "제이케이아이", "2027[-.]03[-.]02"]
+    },
+    {
+      "name": "성호전자와 혜성화학의 4월 합병",
+      "match_source_urls": ["20261207000421"],
+      "card_count": 1,
+      "card_message_patterns": ["혜성화학", "2027[-.]04[-.]01"],
+      "card_message_forbidden_patterns": ["기타수익거래"]
+    },
+    {
+      "name": "넷마블의 코웨이 주식 취득 완료",
+      "match_source_urls": ["20261207800681"],
+      "card_count": 1,
+      "card_message_patterns": ["코웨이", "28[.]60?%", "완료"]
+    },
+    {
+      "name": "메디포스트의 이뮤니크 합병",
+      "match_source_urls": ["20261207000380"],
+      "card_count": 1,
+      "card_message_patterns": ["이뮤니크", "2027[-.]02[-.]11"]
+    },
+    {
+      "name": "그린플러스 최대주주 변경 예정일 정정",
+      "match_source_urls": ["20261207900723"],
+      "card_count": 1,
+      "card_message_patterns": ["2027[-.]01[-.]14"]
+    },
+    {
+      "name": "하이어다이버시티의 시리즈 B 브리지 투자",
+      "title_contains_any": ["하이어다이버시티"],
+      "card_count": 1,
+      "public_section": "스타트업·IPO",
+      "card_message_patterns": ["시리즈[Bb]브리[지]|시리즈[Bb]브릿지"],
+      "required_delivered_facts": ["round:series-b-bridge"],
+      "forbidden_facts": ["round:series-b", "round:bridge"]
+    },
+    {
+      "name": "어사이드 시드 라운드",
+      "match_source_urls": ["9004111222630835"],
+      "card_count": 1,
+      "public_section": "스타트업·IPO",
+      "card_message_patterns": ["80억", "시드투자유치"],
+      "card_message_forbidden_patterns": ["사용자25만명"]
+    },
+    {
+      "name": "제스폰의 회사 소재지",
+      "match_source_urls": ["202612071006384640106829"],
+      "card_count": 1,
+      "public_section": "국내 M&A"
+    },
+    {
+      "name": "한익스프레스의 국내 명부",
+      "match_source_urls": ["no=418141"],
+      "candidate_source_urls": ["no=418141"],
+      "candidate_required_parties": ["산뜻", "한익스프레스"],
+      "forbidden_facts": ["status:completed", "control:non_control"],
+      "card_count": 1,
+      "public_section": "국내 M&A"
+    },
+    {
+      "name": "엔켐의 그로우허브 취득 예정일 연기",
+      "match_source_urls": ["20261207900652"],
+      "card_count": 1,
+      "card_message_patterns": ["미정|미확정|추후확정"],
+      "forbidden_facts": ["status:completed"]
+    }
+  ]
+}

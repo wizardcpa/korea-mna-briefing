@@ -9,14 +9,15 @@ import re
 import time
 from urllib.parse import urlsplit
 
+from newsclipper.termination_evidence import termination_evidence
 from newsclipper.country_codes import ISO_ALPHA2
 from newsclipper.company_extractor import (
     executive_background_sale_target, executive_current_deal, korean_name_stem, project_stake_parties,
     ownership_headline_roles, snippet_declared_korean_parties,
 )
 from newsclipper.geography_evidence import (
-    _article_text, _fetch_article, _load_registry, _valid_registry_row, _location_evidence, _PLACES,
-    _KOREAN_OPERATING_REGIONS,
+    _article_text, _day, _fetch_article, _load_registry, _valid_registry_row, _location_evidence, _PLACES,
+    _KOREAN_OPERATING_REGIONS, _MARKET_ACTIVITY,
     load_country_cache, save_country_cache, transaction_asset_location,
     validated_geography_parties, transaction_geography_headline,
 )
@@ -24,15 +25,16 @@ from newsclipper.official_geography import KST, OfficialCountryLookup, verified_
 from newsclipper.dedupe import canonical_article_url_key
 from newsclipper.sources.title_recovery import _is_public_article_url
 from newsclipper.tender_terms import reviewed_offer_parties
+from newsclipper.tender_results import disclosed_result_target
 from newsclipper.reported_milestones import reviewed_recap
 
 PROFILES = Path(__file__).resolve().parents[1] / "config" / "target-market-profiles.json"
 PLACE = {"한국": "KR", "국내": "KR", "미국": "US", "美": "US", "일본": "JP", "日": "JP",
          "중국": "CN", "中": "CN", "인도네시아": "ID", "인니": "ID", "영국": "GB", "독일": "DE", "프랑스": "FR", "베트남": "VN", "호주": "AU",
-         "이스라엘": "IL", "해외": "foreign_unspecified"}
+         "이스라엘": "IL", "튀르키예": "TR", "터키": "TR", "뉴질랜드": "NZ", "해외": "foreign_unspecified"}
 LABEL = {"KR": "한국", "US": "미국", "JP": "일본", "CN": "중국", "GB": "영국", "DE": "독일",
          "FR": "프랑스", "VN": "베트남", "AU": "호주", "AT": "오스트리아", "NO": "노르웨이", "IL": "이스라엘",
-         "JE": "저지", "ID": "인도네시아"}
+         "JE": "저지", "ID": "인도네시아", "TR": "튀르키예", "NZ": "뉴질랜드"}
 Q = r"""['"‘’“”]?"""
 PART = r"(?:경영권\s*|지분(?:\s*[\d.]+%)?\s*)?"
 PRICE = r"(?:[\d.,]+\s*(?:조|억|만|천|원|달러|엔|유로|파운드|대|에|\s|\d|,|\.)*\s*)?"
@@ -177,6 +179,19 @@ def _trade_key(trade):
     return tuple(v.casefold().strip() for v in trade)
 
 
+def _announced_buyer_matches(record, trade, published_at):
+    """A short buyer alias applies only to the pair named in its dated issuer release."""
+    for scope in record.get("announced_buyer_aliases", ()):
+        if not isinstance(scope, dict) or (scope.get("buyer"), scope.get("target")) != trade[1:]:
+            continue
+        day = _day(scope.get("announced_on"))
+        url = scope.get("source_url")
+        if (day and day <= published_at.astimezone(KST).date() and isinstance(url, str) and _is_public_article_url(url)
+                and urlsplit(url).hostname in record["official_domains"]):
+            return True
+    return False
+
+
 def _participant_countries(cluster, profiles):
     countries = defaultdict(set)
     names = {"buyer": set(), "seller": set()}
@@ -188,6 +203,10 @@ def _participant_countries(cluster, profiles):
         if trade and trade[0] in names:
             names[trade[0]].add(trade[1].casefold())
             targets.add(trade[2].casefold())
+            if trade[0] == "buyer" and item.published_at:
+                for record in profiles:
+                    if _announced_buyer_matches(record, trade, item.published_at):
+                        countries[("buyer", trade[1].casefold())].add(record["country"])
         meta = item.metadata
         roles = meta.get("transaction_party_roles") or {}
         for role in names:
@@ -242,6 +261,10 @@ def assess_target_market(cluster, profiles):
         if row not in observations:
             observations.append(row)
 
+    if (termination := termination_evidence(cluster)) and (filing := termination.get("filing")):
+        for source_url in filing["country_source_urls"]:
+            add(filing["country"], " / ".join(termination["parties"]), "verified_termination_parties", source_url)
+        return _market_result(observations, filing["country"] == "KR", overseas_parties=filing["country"] != "KR")
     items = [r for r in cluster.items if r.story_role in {"transaction", "status_update", "filing", "regulatory"}] or cluster.items
     # One article's "시몬느자산운용은 … 국내 사모펀드 운용사다" locates the
     # target every report of the same deal names.
@@ -320,7 +343,8 @@ def assess_target_market(cluster, profiles):
         if project_stake_parties(item.title, item.raw_snippet):
             # In "project X, sponsor Y's stake", Y's domicile cannot locate X.
             continue
-        if match := NAMED_TARGET.search(head):
+        match = NAMED_TARGET.search(head)
+        if match and not _MARKET_ACTIVITY.search(head, match.end("place"), match.start("target")):
             if not re.search(r"(?:에서|으로|이|가|은|는|측)$", match["target"]) and match["target"] not in {
                 "기업", "회사", "정부", "사업", "진출", "매출", "시장", "수출", "업계", "업체", "투자자", "컨소시엄",
             }:
@@ -334,6 +358,11 @@ def assess_target_market(cluster, profiles):
             investors = {v.casefold() for v in roles.get("investor", [])}
             korean_participant |= any(record["country"] == "KR" and any(
                 name.casefold() in investors for name in _profile_names(record)) for record in profiles)
+        if tender_target := disclosed_result_target(item):
+            for record in profiles:
+                if tender_target in _profile_names(record):
+                    add(record["country"], record["canonical_name"], "tender_result_target_profile", record["source_url"])
+            continue
         explicit_targets = ownership_headline_roles(item.title).get("target", [])
         if owner := _CONTROL_SALE.match(head):
             explicit_targets.append(owner["actor"])
@@ -705,6 +734,8 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
         record = cluster.representative.item.metadata.get("_publication_target_market")
         if not isinstance(record, dict):
             record = assess_target_market(cluster, profiles)
+        if any(row["basis"] == "verified_termination_parties" for row in record["evidence"]):
+            continue
         observations = list(record["evidence"])
         linked, overseas_parties = _participant_countries(cluster, profiles)
         target_bound = None

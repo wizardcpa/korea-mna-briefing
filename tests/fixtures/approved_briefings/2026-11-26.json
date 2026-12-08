@@ -4,13 +4,13 @@
   "input_sha256": "6827e55e340555e1213eb96e48c4f32f3fb24ca2faa660d48f930d14ae7fb11d",
   "history_sha256": "df47d7c883fcf944e0d18c74ac90af5a75883c42a2a5e6e039309c37d3267c73",
   "review": {
-    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
-    "reference_telegram_sha256": "da2bb60021d28a4dc4260549ca8eb31f6473a12d20cb8ea3c20fbb9991a56e53",
+    "reference_commit": "4916b04ca138e1622bc465951d13288441881342",
+    "reference_telegram_sha256": "34f42be163cb65a3d0debe22972e35d71f352e8eca638ceb1166430dfa153308",
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/45719238680",
     "history_commit": "e14fed3f9c77f91280efbf8eb040dfb9a1c36c71",
     "dispatched_cards": 29,
     "control_cards": 19,
-    "reason": "당일 발송 29건과 고정 코드 재생 19건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+    "reason": "합병 공시의 당사자와 예정 기일을 공식 원문의 합병 상대방·비율·합병기일과 대조했다. 대한광통신, 티에프오네트웍스 합병 결정…합병기일 2027.02.01. 한국철강의 실제 공개매수 결과보고서 20261125000346과 수집 보도에서 실제 매수 6,560,716주와 주당 13,000원을 대조했다. 발송 원장에는 기존 약 853억 원을 유지하고 결과 공시 사실만 새로 표시했다."
   },
   "cards": [
     {
@@ -37,7 +37,11 @@
         "stage:confirmed",
         "stake-ratio:76.4",
         "stake-ratio:80",
-        "status:tender-offer"
+        "status:tender-offer",
+        "status:tender-result-filed"
+      ],
+      "notes": [
+        "- 공개매수 결과 공시"
       ]
     },
     {
@@ -238,10 +242,7 @@
         "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000735"
       ],
       "section": "주요 공시",
-      "headline": "대한광통신 - 주요사항보고서(회사합병결정)",
-      "notes": [
-        "- 관련 회사: 티에프오네트웍스"
-      ],
+      "headline": "대한광통신, 티에프오네트웍스 합병 결정…합병기일 2027.02.01",
       "references": [
         [
           "- 관련 공시 1건 |",

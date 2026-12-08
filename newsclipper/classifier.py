@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from newsclipper.editorial_updates import disclosed_family_gift, loi_receipt, quoted_sale_subject, supervision_topic
+from newsclipper.editorial_updates import bidder_entry, disclosed_family_gift, loi_receipt, quoted_sale_subject, supervision_topic
 
 from newsclipper.event_semantics import (
     spac_merger_vote_passed,
@@ -30,6 +30,7 @@ from datetime import date, datetime, timedelta, timezone
 from newsclipper.geography_evidence import all_headline_subjects_verified_foreign
 from newsclipper.corporate_funding_review import clear_equity_review, equity_review_matches_article, financing_review_issuer
 
+from newsclipper.tracked_agreements import current_announcement
 from newsclipper.company_extractor import (
     attach_companies, executive_background_sale_target, extract_companies, headline_primary_transaction_clause,
     korean_name_stem, snippet_declared_korean_parties,
@@ -39,10 +40,12 @@ from newsclipper.company_extractor import (
     shareholder_engagement_evidence,
     announced_corporate_acquisition_parties,
 )
+from newsclipper.filing_parties import normalize_filing_parties
 from newsclipper.dart_reports import (
     is_supporting_financial_report,
     is_transaction_cancellation_report,
 )
+from newsclipper.termination_evidence import contract_termination
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.transaction_evidence import (
     current_action_after_background,
@@ -907,6 +910,7 @@ def _scope_funding_roundup(item: NewsItem) -> NewsItem:
 
 
 def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
+    normalize_filing_parties(item)
     item = _scope_funding_roundup(item)
     if "corporate_equity_review" in item.metadata and not equity_review_matches_article(item):
         clear_equity_review(item)
@@ -1025,6 +1029,9 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         label = "주식교환 계약 날인" if exchange["fact"] == "status:exchange-signed" else "주식교환 일정 변경"
         stage, stage_tags = "진행 중 딜/매각설", [label]
     taxonomy = infer_editorial_taxonomy(item, stage)
+    if item.origin != "dart" and contract_termination(item.title, item.raw_snippet):
+        stage, stage_tags = FAILED_DEAL_STAGE, ["계약 해지"]
+        taxonomy = replace(taxonomy, event_type=EVENT_MNA, deal_status="failed", story_role="transaction")
     if taxonomy.event_type == EVENT_NON_DEAL and is_retrospective_business_profile(item.title):
         stage, stage_tags = DEFAULT_STAGE, []
     if taxonomy.event_type == EVENT_MARKET_INSIGHT and is_multi_target_deal_outlook(item.title):
@@ -1033,6 +1040,14 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         # A current explanation of an old buyout's financing is commentary.
         # Its past tender completion must not survive as today's deal stage.
         stage, stage_tags = "시장 해설", ["과거 인수금융 해명"]
+    if item.origin != "dart" and (entry := bidder_entry(item.title)) and entry["old"]:
+        # The failed acquisition names a different target in the modifier.
+        stage, stage_tags = "진행 중 딜/매각설", ["인수전 참여"]
+        taxonomy = replace(taxonomy, event_type=EVENT_MNA, deal_status="process", story_role="transaction")
+        item.metadata["transaction_party_roles"] = {"buyer": [entry["bidder"]], "target": [entry["target"]]}
+        item.metadata["transaction_parties"] = [entry["bidder"], entry["target"]]
+    if current_announcement(item):
+        taxonomy = replace(taxonomy, event_type=EVENT_MNA, deal_status="signed", story_role="transaction")
     if subcommittee_passed:
         # A completed intermediate review remains a live acquisition even
         # when its headline asks whether the buyer will eventually close.
@@ -1201,7 +1216,9 @@ def is_relevant(
         if exclusion_reasons is not None:
             exclusion_reasons[id(classified)] = "previously_reported_milestone"
         return False
-    if item.metadata.get("_exchange_update"):
+    if item.origin != "dart" and classified.deal_status == "failed" and contract_termination(item.title, item.raw_snippet):
+        return True
+    if item.metadata.get("_exchange_update") or current_announcement(item):
         return True
     text = f"{item.title} {item.raw_snippet}"
     title = item.title
@@ -1219,6 +1236,8 @@ def is_relevant(
                 and re.search(r"\bOCIO\b|위탁\s*(?:투자|운용)|외부\s*위탁\s*운용", title, re.I)
                 and not re.search(r"경영권|지분|인수|매각|합병|영업\s*양[수도]", title)):
             reason = "investment_management_mandate"
+        elif item.metadata.get("_divestiture_financial_recap"):
+            reason = "divestiture_financial_recap"
         elif is_operating_contract(title, item.raw_snippet):
             reason = "operating_contract"
         elif is_property_only_report(title, item.raw_snippet):

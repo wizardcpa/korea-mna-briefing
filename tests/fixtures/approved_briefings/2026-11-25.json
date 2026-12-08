@@ -4,13 +4,13 @@
   "input_sha256": "fd098be73655cb02d2cc60a6b71f0756b9c559ab40563dc01a0a0c8253e0952d",
   "history_sha256": "c68264413d432e727894cb569646b4779f4fc2eda13d6445ad790e54b8c9bf28",
   "review": {
-    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
-    "reference_telegram_sha256": "fa1f9a95dc73b3a8450bdcd8037b0aaa0ac3d71b1bcb906f110a5179e643cbc9",
+    "reference_commit": "4916b04ca138e1622bc465951d13288441881342",
+    "reference_telegram_sha256": "088060198de552b99d803727ff70a6acae9089e1f2530d3613daef060305128c",
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/45507625050",
     "history_commit": "9f47ebdf76dd9baafe3185765decf81a8f47697b",
     "dispatched_cards": 23,
     "control_cards": 17,
-    "reason": "당일 발송 23건과 고정 코드 재생 17건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+    "reason": "합병 공시의 당사자와 예정 기일을 공식 원문의 합병 상대방·비율·합병기일과 대조했다. 에스케이쉴더스, 스마트시큐리티 합병 결정…합병기일 2026.12.23."
   },
   "cards": [
     {
@@ -219,10 +219,7 @@
       "event_id": "event:deal:스마트시큐리티|에스케이쉴더스|merger",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261124000459",
       "section": "주요 공시",
-      "headline": "에스케이쉴더스 - 회사합병결정",
-      "notes": [
-        "- 관련 회사: 스마트시큐리티"
-      ],
+      "headline": "에스케이쉴더스, 스마트시큐리티 합병 결정…합병기일 2026.12.23",
       "stage": "확정 딜/공시",
       "deal_status": "announced",
       "terms": [

@@ -1,0 +1,44 @@
+{
+  "0001628280-26-077532": {
+    "fact": "merger_talks_ended",
+    "party_aliases": [
+      [
+        "테슬라",
+        "Tesla"
+      ],
+      [
+        "스페이스X",
+        "SpaceX"
+      ]
+    ],
+    "country": "US",
+    "label": "SEC 합병 협상 종료 공시",
+    "accepted_at": "2026-12-07T11:45:20+00:00",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026077532/tsla-20261207.htm",
+    "quote": "The companies have terminated discussions regarding a potential business combination.",
+    "country_source_urls": [
+      "https://www.sec.gov/Archives/edgar/data/1318605/000162828026077532/tsla-20261207.htm",
+      "https://www.sec.gov/Archives/edgar/data/1181412/000162828026077534/spcx-20261207.htm"
+    ]
+  },
+  "0001628280-26-077530": {
+    "fact": "agreement_terminated",
+    "party_aliases": [
+      [
+        "브라이트하우스",
+        "브라이트하우스파이낸셜"
+      ],
+      [
+        "아쿠아리안캐피털 계열사"
+      ]
+    ],
+    "country": "US",
+    "label": "SEC 합병계약 해지 공시",
+    "accepted_at": "2026-12-07T11:05:07+00:00",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/1685040/000162828026077530/bhf-20261207.htm",
+    "quote": "On December 7, 2026, the Company delivered written notice to Aquarian Parent terminating the Merger Agreement.",
+    "country_source_urls": [
+      "https://www.sec.gov/Archives/edgar/data/1685040/000162828026077530/bhf-20261207.htm"
+    ]
+  }
+}

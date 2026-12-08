@@ -1138,6 +1138,38 @@ def largest_shareholder_change_parties(title: str, snippet: str = "") -> tuple[s
 
 
 @lru_cache(maxsize=8192)
+def disclosed_holder_sale(title: str, snippet: str) -> tuple[str, str, str] | None:
+    """Bind a signed controlling-block sale to its seller, issuer and buyer."""
+    # A minority percentage alone says nothing about a change of control. Bind
+    # the signed sale to the issuer's own disclosure of a new largest holder.
+    if "최대주주" not in snippet or not re.search(r"매각\s*계약(?:\s*체결)?$", title):
+        return None
+    headline = LEADING_BRACKET_RE.sub("", clean_html_text(title)).strip()
+    stake = re.fullmatch(
+        rf"(?P<seller>[가-힣]{{2,4}})\s*[,，]\s*(?P<issuer>{COMPANY_CORE})\s+"
+        r"(?:보유\s+)?지분\s+\d+(?:\.\d+)?\s*%\s+매각\s*계약(?:\s*체결)?", headline,
+    )
+    if not stake or re.search(r"(?:경영권|지배권|지배력)(?:은|이|에는)?\s*(?:변동\s*없|그대로|유지|이전되지\s*않)", snippet):
+        return None
+    seller, issuer = stake["seller"], clean_company_candidate(stake["issuer"])
+    # Require both clauses to concern these same shares. The buyer is the
+    # recipient of the sale, not another entity mentioned later in the report.
+    deal = re.search(
+        rf"(?<![가-힣A-Za-z0-9]){re.escape(issuer)}(?:\(\d+\))?(?:의)?\s+최대주주\s+"
+        rf"{re.escape(seller)}\s+(?:부?회장|사장|대표)(?:이|가|은|는)\s+보유한\s+"
+        rf"(?:보통주|주식)\s*[\d,.만천백십]+\s*주를\s+(?:주식회사\s+|㈜|\(주\)\s*)?"
+        rf"(?P<buyer>{COMPANY_CORE}?)(?:에|에게)\s+(?:매각|양도)하는\s+계약을\s+(?:체결했다|맺었다)[.]\s*"
+        rf"{re.escape(issuer)}(?:은|는|이|가)\s+(?:\d{{1,2}}일\s+)?최대주주\s*변경을\s*수반하는\s*"
+        r"주식\s*(?:매매|양수도)\s*계약을\s*(?:공시했|공시하였)", clean_html_text(snippet),
+    )
+    if deal:
+        buyer = clean_company_candidate(deal["buyer"])
+        if buyer and buyer not in {seller, issuer, "제3자", "법인", "타인", "투자자"}:
+            return seller, issuer, buyer
+    return None
+
+
+@lru_cache(maxsize=8192)
 def personal_share_disposal_parties(
     title: str, snippet: str = "", *, require_person_evidence: bool = True,
     holder_candidates: tuple[tuple[str, str], ...] = (),
@@ -2988,6 +3020,11 @@ _ADVERB_BEFORE_TRANSACTION_RE = re.compile(
 
 
 def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
+    if item.origin != "dart" and (sale := disclosed_holder_sale(item.title, item.raw_snippet)):
+        seller, issuer, buyer = sale
+        return {"companies": [issuer, buyer], "provenance": {issuer: ["title"], buyer: ["disclosed_sale_recipient"]},
+                "candidates_by_source": {"title": [issuer], "structured": [], "snippet": [buyer]},
+                "holder_sale_roles": {"seller": [seller], "target": [issuer], "buyer": [buyer]}}
     if pair := reviewed_acquisition_pair(item):
         return {"companies": list(pair), "provenance": {name: ["title"] for name in pair},
                 "candidates_by_source": {"title": list(pair), "structured": [], "snippet": []},
@@ -3667,6 +3704,9 @@ def attach_companies(item: NewsItem) -> None:
         item.metadata["transaction_party_roles"] = {}
         item.metadata.pop("transaction_parties", None)
     evidence = _extract_company_evidence(item)
+    if roles := evidence.get("holder_sale_roles"):
+        item.metadata["transaction_party_roles"] = roles
+        item.metadata["transaction_parties"] = [name for names in roles.values() for name in names]
     if roles := evidence.get("filing_party_roles"):
         item.metadata["transaction_party_roles"] = roles
         item.metadata["_reviewed_acquisition_roles"] = roles

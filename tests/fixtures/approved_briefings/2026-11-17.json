@@ -4,13 +4,13 @@
   "input_sha256": "6a561871f7da1968c1a4610e99c91236ecbfa45fc05fae2708e441b577f4fb63",
   "history_sha256": "409d38d54430ff94066941f5657c0815f020d816d9ee98cfce5209ec4e510314",
   "review": {
-    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
-    "reference_telegram_sha256": "1fde3cf7082be0cbdb40f65d62824ecc0bf5cb9fd9788b02df19263c492f1cb4",
+    "reference_commit": "4916b04ca138e1622bc465951d13288441881342",
+    "reference_telegram_sha256": "e21466a638a4b2d272047e6c6d646dfe6137bb44d2cade412c0a61af69e22fb3",
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/43976896586",
     "history_commit": "b6d489a51b4a53b7903d858f889e5f4b8866a864",
     "dispatched_cards": 40,
     "control_cards": 39,
-    "reason": "당일 발송 40건과 고정 코드 재생 39건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+    "reason": "아이패밀리에스씨 결과보고서 20261113001117과 두 보도를 대조했다. 응모 수량 3,084,986주는 최소 수량 3,336,277주에 미달해 실제 매수는 0주였다. 기존 무산 상태를 유지하고 결과 공시 제출만 추가했음을 확인했다."
   },
   "known_issues": [
     {
@@ -211,7 +211,11 @@
       "deal_status": "failed",
       "terms": [
         "status:failed",
-        "status:tender-offer"
+        "status:tender-offer",
+        "status:tender-result-filed"
+      ],
+      "notes": [
+        "- 공개매수 결과 공시"
       ]
     },
     {

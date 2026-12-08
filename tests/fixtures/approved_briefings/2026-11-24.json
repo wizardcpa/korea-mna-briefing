@@ -4,13 +4,13 @@
   "input_sha256": "06520445911f4e24b46c04d27411d0f0828ae5cfc512e0c50a0b25b27485e11d",
   "history_sha256": "fd0003ce342c69bac2436ffc60001f77047b8f76a49bd070b7cc38c5dba955ca",
   "review": {
-    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
-    "reference_telegram_sha256": "942b63819f02bf8238984aca2e652b06802cc96289f410db98c3d012110deeb2",
+    "reference_commit": "4916b04ca138e1622bc465951d13288441881342",
+    "reference_telegram_sha256": "8fa8407e684a305e19c085905dfb4d185f4c71390e230490cbc5bc2fd0d91d5c",
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/45286437259",
     "history_commit": "f059f342a3c06b2c8f4c7f988f947234af0accf1",
     "dispatched_cards": 35,
     "control_cards": 29,
-    "reason": "당일 발송 35건과 고정 코드 재생 29건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+    "reason": "합병 공시의 당사자와 예정 기일을 공식 원문의 합병 상대방·비율·합병기일과 대조했다. 에이프로, 그린볼트피클1호 합병 결정…합병기일 2027.01.26."
   },
   "known_issues": [
     {
@@ -277,10 +277,7 @@
       "event_id": "event:deal:그린볼트피클1호|에이프로|merger",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000392",
       "section": "주요 공시",
-      "headline": "에이프로 - 주요사항보고서(회사합병결정)",
-      "notes": [
-        "- 관련 회사: 그린볼트피클1호"
-      ],
+      "headline": "에이프로, 그린볼트피클1호 합병 결정…합병기일 2027.01.26",
       "stage": "확정 딜/공시",
       "deal_status": "announced",
       "terms": [

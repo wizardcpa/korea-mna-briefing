@@ -235,6 +235,7 @@ class DartClient:
                                 for name, value in (detail.get("transaction_material_fields") or {}).items()
                             )
                             or detail.get("internal_reorganization")
+                            or detail.get("dart_tender_result_rows")
                         )
                     )
                 )
