@@ -2,6 +2,44 @@
   "schema_version": 1,
   "entities": [
     {
+      "name": "Ceva Santé Animale",
+      "canonical_name": "Ceva Santé Animale SA",
+      "country": "FR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.ceva.com/legal-notice/",
+      "official_domains": [
+        "www.ceva.com"
+      ],
+      "checked_at": "2026-12-08",
+      "verification_method": "official_page",
+      "evidence_text": "Ceva Santé Animale SA는 프랑스 리부른 상업등기 301 763 405로 등록됐으며 본점 주소는 8 rue de Logrono, 33500 Libourne이다.",
+      "announced_buyer_aliases": [
+        {
+          "buyer": "세바",
+          "target": "돌벳",
+          "announced_on": "2026-12-01",
+          "source_url": "https://www.ceva.com/press-release/ceva-joins-forces-with-turkish-ruminant-vaccine-champion-dollvet/"
+        }
+      ]
+    },
+    {
+      "name": "돌벳",
+      "aliases": [
+        "Dollvet",
+        "Dollvet Biyoteknoloji A.Ş."
+      ],
+      "canonical_name": "Dollvet Biyoteknoloji A.Ş.",
+      "country": "TR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.ceva.com/press-release/ceva-joins-forces-with-turkish-ruminant-vaccine-champion-dollvet/",
+      "official_domains": [
+        "www.ceva.com"
+      ],
+      "checked_at": "2026-12-08",
+      "verification_method": "official_page",
+      "evidence_text": "2026년 12월 1일 거래 당사자 Ceva는 Dollvet Biyoteknoloji A.Ş.의 본사가 튀르키예 샨르우르파와 이스탄불에 있으며 이 회사의 과반 주주가 됐다고 발표했다."
+    },
+    {
       "name": "롯데렌탈",
       "canonical_name": "롯데렌탈",
       "country": "KR",
@@ -79,7 +117,9 @@
       "country": "KR",
       "relationship": "exact_legal_entity",
       "source_url": "https://kind.krx.co.kr/external/dst/irReference/18150/2026%20%ED%98%84%EB%8C%80%ED%9E%98%EC%8A%A4%20%EA%B8%B0%EC%97%85%EC%84%A4%EB%AA%85%ED%9A%8C.pdf",
-      "official_domains": ["kind.krx.co.kr"],
+      "official_domains": [
+        "kind.krx.co.kr"
+      ],
       "checked_at": "2026-12-03",
       "verification_method": "official_page",
       "evidence_text": "2026년 회사 기업설명회 자료 4쪽에 본사를 울산광역시 북구로 명시했다."
@@ -90,7 +130,9 @@
       "country": "KR",
       "relationship": "exact_legal_entity",
       "source_url": "https://www.skplanet.com/etc/map",
-      "official_domains": ["skplanet.com"],
+      "official_domains": [
+        "skplanet.com"
+      ],
       "checked_at": "2026-12-03",
       "verification_method": "official_page",
       "evidence_text": "SK플래닛 공식 회사 안내에 판교 사옥 주소를 경기도 성남시 분당구 판교로 264로 기재했다."
@@ -101,7 +143,9 @@
       "country": "KR",
       "relationship": "exact_legal_entity",
       "source_url": "https://kind.krx.co.kr/external/2026/05/15/000687/20260515001457/11013.htm",
-      "official_domains": ["kind.krx.co.kr"],
+      "official_domains": [
+        "kind.krx.co.kr"
+      ],
       "checked_at": "2026-12-03",
       "verification_method": "official_page",
       "evidence_text": "KG모빌리티의 2026년 1분기 보고서에 본점을 경기도 평택시 동삭로 455-12로 기재했다."
@@ -245,11 +289,15 @@
     {
       "name": "제스폰",
       "canonical_name": "㈜제스폰",
-      "aliases": ["JESPON CO.,LTD."],
+      "aliases": [
+        "JESPON CO.,LTD."
+      ],
       "country": "KR",
       "relationship": "exact_legal_entity",
       "source_url": "http://www.jespon.co.kr/html/sub0101.php",
-      "official_domains": ["www.jespon.co.kr"],
+      "official_domains": [
+        "www.jespon.co.kr"
+      ],
       "checked_at": "2026-12-08",
       "verification_method": "official_page",
       "evidence_text": "메이크업용 스폰지 제조사 ㈜제스폰의 대표 인사말과 법인 고지에 사업자등록번호 130-86-54233, 통신판매업번호 제2020-경기부천-0633호, 주소 경기도 부천시 석천로 397, 302동 708호가 기재돼 있다."

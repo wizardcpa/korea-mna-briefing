@@ -16,7 +16,7 @@ from newsclipper.company_extractor import (
     ownership_headline_roles, snippet_declared_korean_parties,
 )
 from newsclipper.geography_evidence import (
-    _article_text, _fetch_article, _load_registry, _valid_registry_row, _location_evidence, _PLACES,
+    _article_text, _day, _fetch_article, _load_registry, _valid_registry_row, _location_evidence, _PLACES,
     _KOREAN_OPERATING_REGIONS, _MARKET_ACTIVITY,
     load_country_cache, save_country_cache, transaction_asset_location,
     validated_geography_parties, transaction_geography_headline,
@@ -178,6 +178,19 @@ def _trade_key(trade):
     return tuple(v.casefold().strip() for v in trade)
 
 
+def _announced_buyer_matches(record, trade, published_at):
+    """A short buyer alias applies only to the pair named in its dated issuer release."""
+    for scope in record.get("announced_buyer_aliases", ()):
+        if not isinstance(scope, dict) or (scope.get("buyer"), scope.get("target")) != trade[1:]:
+            continue
+        day = _day(scope.get("announced_on"))
+        url = scope.get("source_url")
+        if (day and day <= published_at.astimezone(KST).date() and isinstance(url, str) and _is_public_article_url(url)
+                and urlsplit(url).hostname in record["official_domains"]):
+            return True
+    return False
+
+
 def _participant_countries(cluster, profiles):
     countries = defaultdict(set)
     names = {"buyer": set(), "seller": set()}
@@ -189,6 +202,10 @@ def _participant_countries(cluster, profiles):
         if trade and trade[0] in names:
             names[trade[0]].add(trade[1].casefold())
             targets.add(trade[2].casefold())
+            if trade[0] == "buyer" and item.published_at:
+                for record in profiles:
+                    if _announced_buyer_matches(record, trade, item.published_at):
+                        countries[("buyer", trade[1].casefold())].add(record["country"])
         meta = item.metadata
         roles = meta.get("transaction_party_roles") or {}
         for role in names:
