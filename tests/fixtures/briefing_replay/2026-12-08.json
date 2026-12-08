@@ -81,7 +81,7 @@
       "name": "배럴의 컴포트랩 인수",
       "match_source_urls": ["20261207000409"],
       "card_count": 1,
-      "card_message_patterns": ["컴포트랩", "592억", "100%"],
+      "card_message_patterns": ["컴포트랩", "592억", "100(?:[.]0+)?%"],
       "card_message_forbidden_patterns": ["관련회사:.{0,15}양수금액"]
     },
     {
