@@ -1628,6 +1628,25 @@ def _operator_purchase_evidence(
     return buyer, brand, operator, prices.pop()
 
 
+def _issuer_response_pair(items: list[ClassifiedItem], parties: list[str]) -> tuple[str, str] | None:
+    """Both parties of a current issuer's own response must be visible in its headline."""
+    observed = set()
+    for row in items:
+        title = row.item.title
+        if row.item.origin == "dart" or "인수설" not in title or not _deal_disclaimer_status_fact(title):
+            continue
+        actor = _headline_actor(title)
+        if not actor or actor[0] != "buyer" or actor[1] not in parties:
+            continue
+        target = next((name for name in parties if name != actor[1]), "")
+        if (not clean_company_candidate(target) or target in _HEADLINE_BRIDGE_GENERIC
+                or re.search(r"(?:업체|기업|회사|제조사|대상|매물|플랫폼)$", target)):
+            continue
+        if re.search(rf"(?<![\w]){re.escape(target)}(?:의|을|를)?\s+인수설", title, re.I):
+            observed.add((actor[1], target))
+    return next(iter(observed)) if len(observed) == 1 else None
+
+
 def _receipt_identity_comparison_facts(
     cards: list[tuple[str, str, datetime]],
     current_items: dict[str, list[ClassifiedItem]], events: dict[str, Any],
@@ -1652,6 +1671,11 @@ def _receipt_identity_comparison_facts(
         event_id: match[1].split("|") for event_id in current_items
         if (match := re.fullmatch(r"event:deal:([^:|]+\|[^:|]+)\|acquisition", event_id))
         and event_id in events
+    }
+    issuer_responses = {
+        event_id: pair for event_id, parties in named_deal_parties.items()
+        if (pair := _issuer_response_pair(current_items[event_id], parties))
+        and not {"status:unconfirmed", "status:denied"}.intersection(events[event_id].get("facts", []))
     }
     wanted_analyses: dict[tuple[str, str], set[str]] = {}
     wanted_corrections: dict[tuple[str, str], set[str]] = {}
@@ -1761,6 +1785,18 @@ def _receipt_identity_comparison_facts(
             if (sale.get("kind") == "resale_response" and sale["target"] in compact_entity_text(title)
                     and "재매각" in title and not _deal_disclaimer_status_fact(title)
                     and current_time - sent_at <= HEADLINE_BRIDGE_WINDOW
+                    and (event_id not in bridged_cards or bridged_cards[event_id][0] < sent_at)):
+                bridged_cards[event_id] = (sent_at, title, url)
+        # An older headline can have a legacy ID in the receipt while its URL
+        # belongs to the corrected buyer/target ledger. Link only the actual
+        # transaction talks, without importing a press estimate as new terms.
+        for event_id in issuer_responses.keys() & sent_entries.keys():
+            buyer, target = issuer_responses[event_id]
+            if (timedelta(0) < current_time - sent_at <= HEADLINE_BRIDGE_WINDOW
+                    and _headline_actor(title) == ("buyer", buyer)
+                    and re.search(rf"(?<!\w){re.escape(target)}(?:와|과|의)?\s+인수\s*협상(?=$|[ .…⋯·])", title, re.I)
+                    and not re.search(r"부인|미확정|종료|결렬|철회|검토|중단|무산|사실무근|[?？]", title)
+                    and not _deal_disclaimer_status_fact(title) and not _price_facts(title)
                     and (event_id not in bridged_cards or bridged_cards[event_id][0] < sent_at)):
                 bridged_cards[event_id] = (sent_at, title, url)
         if signed_exchanges and re.search(r"주요사항보고서\(주식교환[ㆍ·]?이전결정\)$", title):

@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from newsclipper.classifier import classify_item
 from newsclipper.config import load_queries
 from newsclipper.company_extractor import disclosed_holder_sale
-from newsclipper.event_history import history_event_id, material_event_facts
+from newsclipper.event_history import _receipt_identity_comparison_facts, event_url_hash, history_event_id, material_event_facts
 from newsclipper.issues import IssueCluster
 from newsclipper.models import NewsItem
 from newsclipper.preflight import run_daily_preflight
@@ -100,3 +100,28 @@ class IssuerResponseTest(unittest.TestCase):
             with self.subTest(body=alternate):
                 self.assertIsNone(disclosed_holder_sale(title, alternate))
                 self.assertNotEqual(self.news(title, alternate).control_effect, "control_transfer")
+
+    def test_unconfirmed_reply_links_only_its_verified_unpriced_talks(self):
+        pair_id = "event:deal:모덱서스|삼성전자|acquisition"
+        title = '삼성전자, 美 냉각업체 모덱서스 인수설에 "확정된 사항 없어"'
+        delivered = "삼성전자, 美 데이터센터 냉각업체 모덱서스와 인수 협상"
+        url = "https://www.busan.com/view/busan/view.php?code=2026120612362674277"
+        previous = DAY - timedelta(days=1)
+
+        def prior(sent_title, *, matched=True, facts=(), issuer_title=title, event_id=pair_id):
+            row = self.news(issuer_title)
+            entry = {"last_sent": previous.isoformat(), "facts": list(facts)}
+            _receipt_identity_comparison_facts(
+                [(sent_title, url, previous)], {event_id: [row]}, {event_id: entry},
+                {event_url_hash(url): {event_id}} if matched else {}, as_of=DAY,
+            )
+            return row.item.metadata.get("_prior_inquiry_report")
+
+        self.assertEqual(prior(delivered)["url"], url)
+        self.assertIsNone(prior(delivered, matched=False))
+        self.assertIsNone(prior(delivered, facts=["status:unconfirmed"]))
+        for wrong in (title, delivered.replace("삼성전자", "누리전자"), delivered.replace("모덱서스", "모덱서스홀딩스"),
+                      delivered + " 결렬", delivered.replace("인수 협상", "20조원 인수 협상")):
+            self.assertIsNone(prior(wrong), wrong)
+        self.assertIsNone(prior("삼성전자, 냉각기업과 인수 협상", issuer_title=title.replace("모덱서스", "냉각기업"),
+                                event_id=pair_id.replace("모덱서스", "냉각기업")))
