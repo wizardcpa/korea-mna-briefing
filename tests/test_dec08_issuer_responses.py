@@ -58,3 +58,17 @@ class IssuerResponseTest(unittest.TestCase):
         self.assertIsNone(_telegram_material_update_extra(reply, [estimate], facts))
         signed = self.news("삼성전자, 모덱서스 18조원에 인수계약 체결", day=DAY+timedelta(hours=1))
         self.assertIn("price:18조원", material_event_facts([*rows,signed]))
+
+    def test_joining_another_contest_is_not_a_failed_or_won_bid(self):
+        background = self.news("중앙일보 인수 실패한 OK금융, JTBC 인수전 뛰어들었다",
+                               "이후 본입찰에서 우선협상대상자로 선정된 이후에도 승인을 받아야 한다.")
+        direct = self.news("OK금융그룹, JTBC 인수전에 참여…본입찰은 1월 15일 마감")
+        self.assertEqual(background.deal_status, "process")
+        cluster = IssueCluster("one", background, [background, direct])
+        self.assertEqual(_cluster_primary_item(cluster), direct)
+        facts = material_event_facts(cluster)
+        self.assertIn("status:bidder-entry", facts)
+        self.assertFalse({"status:failed","status:preferred-bidder","status:binding-bid"} & facts, facts)
+        self.assertFalse({"status:failed","status:preferred-bidder","status:binding-bid"} & _telegram_delivered_facts(cluster))
+        winning = self.news("OK금융그룹, JTBC 인수전 우선협상대상자 선정")
+        self.assertIn("status:preferred-bidder", material_event_facts([background, direct, winning]))

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from newsclipper.tender_responses import pending_tender
 from newsclipper.editorial_updates import (
+    bidder_entry,
     company_denied_sale, corrected_owner_date, disclosed_family_gift, is_owner_date_field,
     loi_receipt, loi_submission_headline, supervision_topic,
 )
@@ -3956,6 +3957,14 @@ def _cluster_primary_item(cluster: IssueCluster) -> ClassifiedItem:
         reviewed = [item for item in cluster.items if item.item.url in reviewed_urls]
         if reviewed:
             return max(reviewed, key=_cluster_item_sort_key)
+    entries = [(row, match) for row in cluster.items if (match := bidder_entry(row.item.title))]
+    if entries and any(match["old"] for _, match in entries) and len({match["target"] for _, match in entries}) == 1:
+        direct = [row for row, match in entries if not match["old"]]
+        if direct and all(
+                entries[0][1]["target"] in row.item.title and "인수전" in row.item.title
+                and not re.search(r"우선협상대상자|우협|낙찰|철회|포기|본계약|본입찰.{0,6}(?:참여|제출)", row.item.title)
+                for row in cluster.items):
+            return max(direct, key=_cluster_item_sort_key)
     sale = cluster.representative.item.metadata.get("_corroborated_sale_target") or {}
     if sale.get("primary_url") == cluster.representative.item.url:
         return cluster.representative

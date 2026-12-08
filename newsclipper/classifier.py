@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from newsclipper.editorial_updates import disclosed_family_gift, loi_receipt, quoted_sale_subject, supervision_topic
+from newsclipper.editorial_updates import bidder_entry, disclosed_family_gift, loi_receipt, quoted_sale_subject, supervision_topic
 
 from newsclipper.event_semantics import (
     spac_merger_vote_passed,
@@ -1039,6 +1039,12 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         # A current explanation of an old buyout's financing is commentary.
         # Its past tender completion must not survive as today's deal stage.
         stage, stage_tags = "시장 해설", ["과거 인수금융 해명"]
+    if item.origin != "dart" and (entry := bidder_entry(item.title)) and entry["old"]:
+        # The failed acquisition names a different target in the modifier.
+        stage, stage_tags = "진행 중 딜/매각설", ["인수전 참여"]
+        taxonomy = replace(taxonomy, event_type=EVENT_MNA, deal_status="process", story_role="transaction")
+        item.metadata["transaction_party_roles"] = {"buyer": [entry["bidder"]], "target": [entry["target"]]}
+        item.metadata["transaction_parties"] = [entry["bidder"], entry["target"]]
     if subcommittee_passed:
         # A completed intermediate review remains a live acquisition even
         # when its headline asks whether the buyer will eventually close.

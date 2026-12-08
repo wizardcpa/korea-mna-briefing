@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from newsclipper.tender_responses import pending_tender
 from newsclipper.editorial_updates import (
+    bidder_entry, scheduled_binding_bid,
     BEAR_HUG_TOPIC, bear_hug_evidence, company_denied_sale, corrected_owner_date,
     disclosed_family_gift, loi_receipt, quoted_sale_subject,
 )
@@ -2785,6 +2786,22 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         # An outside estimate is not a price accepted by the company.
         facts.add("status:unconfirmed")
         facts.difference_update({fact for fact in facts if fact.startswith("price:")})
+    entries = [entry for row in items if row.item.origin != "dart" and (entry := bidder_entry(row.item.title))]
+    if entries and (any(entry["old"] for entry in entries)
+                    or any(scheduled_binding_bid(row.item.title) for row in items)):
+        facts.add("status:bidder-entry")
+        if any(entry["old"] for entry in entries) and len({entry["target"] for entry in entries}) == 1:
+            target = entries[0]["target"]
+            if all(row.item.origin != "dart" and target in row.item.title and "인수전" in row.item.title for row in items):
+                # A bidder joining the next contest has not won it or made a binding bid.
+                for fact, assertion in (
+                    ("status:preferred-bidder", r"(?:우선협상대상자|우협)(?:로|에|를)?\s*선정(?:됐다|했다|$)|우협\s*확정"),
+                    ("status:binding-bid", r"본입찰(?:에|을)?\s*(?:참여|응찰|제출)|본입찰\s*제안서.{0,5}제출"),
+                ):
+                    if not any(re.search(assertion, row.item.title) or any(
+                        target in clause and re.search(assertion, clause) for clause in re.split(r"[.!?…|]", row.item.raw_snippet)
+                    ) for row in items):
+                        facts.discard(fact)
     if _current_sale_price_is_unset(items):
         facts.difference_update({fact for fact in facts if fact.startswith("price:")})
     if plan := diligence_schedule(items):
@@ -5422,6 +5439,8 @@ def _status_facts(text: str, *, source_text: str | None = None) -> set[str]:
         for fact, terms in groups.items()
         if any(term in text for term in terms)
     }
+    if scheduled_binding_bid(source_text or text) and not re.search(r"본입찰(?:에|을)?\s*(?:참여|응찰|제출)", source_text or text):
+        facts.discard("status:binding-bid")
     if pending_tender(source_text or text):
         facts.discard("status:tender-offer")
         facts.add("condition:tender-decision-pending")

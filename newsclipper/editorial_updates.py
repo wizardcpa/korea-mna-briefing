@@ -258,3 +258,22 @@ def bind_superseded_loi_questions(items: list[NewsItem]) -> None:
         if any(timedelta(0) < moment - item.published_at <= timedelta(hours=36)
                for moment in confirmations.get(target, [])):
             item.metadata["_loi_question_superseded"] = True
+
+
+_BID_ENTRY = re.compile(
+    r"^(?:(?P<old>[가-힣A-Za-z0-9&]+)\s*인수\s*(?:실패한|무산됐던|무산된)\s+)?"
+    r"(?P<bidder>[가-힣A-Za-z0-9&]+)\s*[,，]\s*(?P<target>[가-힣A-Za-z0-9&]+)\s*"
+    r"인수전(?:에)?\s*(?:뛰어들었다|참여|합류|도전)(?=$|[\s…⋯.,])"
+)
+
+
+def bidder_entry(title: str) -> re.Match | None:
+    match = _BID_ENTRY.match(title.strip())
+    if match and match["old"] != match["target"] and match["bidder"] != match["target"]:
+        return match
+    return None
+
+
+def scheduled_binding_bid(title: str) -> bool:
+    return bool(re.search(r"본입찰(?:은|는|을|이)?\s*(?:내년\s*|오는\s*)?\d{1,2}월\s*\d{1,2}일"
+                          r"(?:에|로|까지)?\s*(?:마감|예정|실시|진행)", title))
