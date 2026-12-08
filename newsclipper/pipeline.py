@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from newsclipper.tender_results import bind_tender_results
 from newsclipper.editorial_updates import bind_corrected_payment_schedules, bind_superseded_loi_questions
 from newsclipper.termination_evidence import bind_termination_evidence
 from newsclipper.share_exchange import bind_share_exchange_updates
@@ -241,6 +242,7 @@ def run_pipeline(
     bind_merger_completions(classification_items, previous_events, collection_cutoff_at)
     bind_corrected_payment_schedules(classification_items)
     bind_share_exchange_updates(classification_items)
+    bind_tender_results(classification_items)
     bind_superseded_loi_questions(classification_items)
     bind_corporate_equity_reviews(classification_items)
     bind_prior_public_completions(classification_items, cutoff, previous_events)

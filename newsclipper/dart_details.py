@@ -12,6 +12,7 @@ from typing import Any
 from newsclipper.country_codes import ISO_ALPHA2
 from newsclipper.filing_summaries import filing_terms
 from newsclipper.tender_terms import extract_tender_terms
+from newsclipper.tender_results import tender_result_rows
 
 
 DART_DOCUMENT_ENDPOINT = "https://opendart.fss.or.kr/api/document.xml"
@@ -299,6 +300,8 @@ def extract_dart_transaction_detail(
         result["dart_filing_summary_evidence"] = {"kind": "collected_document_rows", "rows": summary_rows}
     if "공개매수신고서" in report_name and (terms := extract_tender_terms(rows)):
         result["dart_tender_terms"] = terms
+    if re.fullmatch(r"공개\s*매수\s*결과\s*보고서", report_name) and (values := tender_result_rows(rows)):
+        result["dart_tender_result_rows"] = values
     material_fields = _extract_transaction_material_fields(
         rows,
         parties=parties,

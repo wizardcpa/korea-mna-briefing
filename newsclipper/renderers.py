@@ -11,6 +11,7 @@ import hashlib
 import json
 from time import perf_counter
 from newsclipper import regex as re
+from newsclipper.tender_results import result_for_items, result_terms
 from newsclipper.transaction_dossiers import displayed_disposal_prices
 from newsclipper.dedupe import independent_publisher_count
 from newsclipper.termination_evidence import termination_evidence
@@ -1473,6 +1474,7 @@ def _telegram_item_lines(
     evidence_facts: set[str] | None = None,
     open_domestic_sale: bool = False,
     share_purchase_terms: tuple[str, str] | None = None,
+    tender_result: tuple[str, set[str]] | None = None,
 ) -> list[str]:
     clean_title = title_override or _telegram_display_title(item.item.title, source_url=item.item.url)
     safe_url = _safe_telegram_url(item.item.url)
@@ -1487,6 +1489,7 @@ def _telegram_item_lines(
         evidence_facts=evidence_facts,
         open_domestic_sale=open_domestic_sale,
         share_purchase_terms=share_purchase_terms,
+        tender_result=tender_result,
     )
     # An added parser fact is not proof that a transaction changed. The
     # current ledger stores hashes and additions, not verified before/after
@@ -1510,6 +1513,7 @@ def _telegram_supplement_entries(
     evidence_facts: set[str] | None = None,
     open_domestic_sale: bool = False,
     share_purchase_terms: tuple[str, str] | None = None,
+    tender_result: tuple[str, set[str]] | None = None,
 ) -> list[tuple[str, set[str]]]:
     """One optional line of evidenced facts missing from the headline.
 
@@ -1518,6 +1522,8 @@ def _telegram_supplement_entries(
     source, so hidden metadata is never marked as if readers saw it.
     """
 
+    if tender_result:
+        return [tender_result]
     title = title or _telegram_display_title(item.item.title, source_url=item.item.url)
     title_facts = _telegram_title_facts(item, title)
     evidence = material_event_facts([item]) if evidence_facts is None else evidence_facts
@@ -1836,6 +1842,7 @@ def _telegram_cluster_presentation_kwargs(cluster: IssueCluster) -> dict:
         "amount_override": _cluster_transaction_amount(cluster, primary),
         "title_override": _cluster_title_override(cluster, primary) or None,
         "evidence_facts": material_event_facts(cluster),
+        "tender_result": result_terms(filing) if (filing := result_for_items(cluster.items)) else None,
     }
 
 
@@ -1896,6 +1903,20 @@ def _telegram_cluster_lines(
     if source is not None and (filing := supporting_transaction_filing(cluster)):
         link_at = next(i for i, line in enumerate(lines) if "원문 열기 ↗</a>" in line)
         lines[link_at] += " · " + _telegram_link(filing["source_url"], filing["label"])
+    if source is not None and (result := result_for_items(cluster.items)):
+        # Link values supplied by another captured article as well as the
+        # official filing. Existing card members already get source links.
+        evidence = result.metadata.get("tender_result_evidence") or {}
+        member_urls = {row.item.url for row in cluster.items}
+        source_labels = {"shares": "매수 수량 보도", "eok": "매수대금 보도", "holding": "지분율 보도"}
+        links = {}
+        for key, label in source_labels.items():
+            proof = evidence.get(key) if isinstance(evidence, dict) else None
+            if isinstance(proof, dict) and (url := _safe_telegram_url(proof.get("source") or "")) and url not in member_urls:
+                links.setdefault(url, []).append(label)
+        if links:
+            link_at = next(i for i, line in enumerate(lines) if "원문 열기 ↗</a>" in line)
+            lines[link_at] += " · " + " · ".join(_telegram_link(url, "·".join(labels)) for url, labels in links.items())
     if len(cluster.items) <= 1:
         return lines
 
@@ -4512,7 +4533,7 @@ def _card_amount_tag(cluster: IssueCluster, primary: ClassifiedItem, lines: list
     valuations, revenues and past-year amounts are never shown. A reported
     estimate keeps its hedge ("거론"); an explicit non-disclosure is stated.
     """
-    if _telegram_public_section(cluster) not in _CARD_AMOUNT_SECTIONS:
+    if result_for_items(cluster.items) or _telegram_public_section(cluster) not in _CARD_AMOUNT_SECTIONS:
         return ""
     if effective_story_role(_cluster_editorial_item(cluster)) == "analysis" or bidder_withdrawal_event_key(primary):
         return ""
@@ -7143,6 +7164,8 @@ def _cluster_to_dict_with_entity_identity(
         },
         "funding_amount_review": funding_amount_review(cluster),
         "summary": primary.summary,
+        **({"tender_result_evidence": filing.metadata["tender_result_evidence"]}
+           if (filing := result_for_items(cluster.items)) and filing.metadata.get("tender_result_evidence") else {}),
         "display_metadata": [label for label, _facts in supplements] + ([market_label] if (market_label := _public_market_label(cluster)) else []),
         "display_section": _cluster_display_section(cluster),
         "public_section": _telegram_public_section(cluster),

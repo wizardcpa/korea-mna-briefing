@@ -716,7 +716,7 @@ def _cluster_reason_codes(
         reasons.add("conflicting_rounds")
 
     price_facts = sorted(fact for fact in facts if fact.startswith("price:"))
-    tender_terms = {fact for fact in facts if fact.startswith("condition:tender-")}
+    tender_terms = {fact for fact in facts if fact.startswith(("condition:tender-unit-krw:", "condition:tender-cap-eok:"))}
     if tender_terms or (_has_conflicting_price_facts(price_facts, clusters=[cluster])
                         and not _has_explicit_price_change([cluster])):
         if tender_terms:

@@ -12,6 +12,7 @@ import json
 from decimal import Decimal, ROUND_HALF_UP
 from newsclipper import regex as re
 from newsclipper.tender_terms import review_tender_terms
+from newsclipper.tender_results import result_for_items, result_terms
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -2805,6 +2806,8 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         # 12/02 케이쓰리아이 "매각 무산" printed "거래 종결 목표일 1/15로 변경":
         # the postponement preceded the termination and no longer applies.
         facts.difference_update({fact for fact in facts if fact.startswith("condition:closing-target:")})
+    if filing := result_for_items(items):
+        facts.update(result_terms(filing)[1])
     return facts or {"status:observed"}
 
 
