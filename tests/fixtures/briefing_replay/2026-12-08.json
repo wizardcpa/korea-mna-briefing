@@ -52,7 +52,7 @@
       "title_contains_any": ["모덱서스"],
       "card_count": 1,
       "public_section": "한국 연계 M&A",
-      "card_message_patterns": ["확정.{0,8}(?:없|않)|미확정"],
+      "card_message_patterns": ["확정.{0,8}(?:없|않)|미확정", "12/7브리핑"],
       "card_message_forbidden_patterns": ["20조"],
       "omit_amount": true
     },
