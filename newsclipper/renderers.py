@@ -17,6 +17,7 @@ from newsclipper.transaction_dossiers import displayed_disposal_prices
 from newsclipper.dedupe import independent_publisher_count
 from newsclipper.termination_evidence import termination_evidence
 from newsclipper.reported_milestones import reviewed_acquisition_pair, supporting_transaction_filing
+from newsclipper.tracked_agreements import agreement_for_items, credited_followup, direct_contract_url
 from newsclipper.target_market import (
     foreign_target_signal,
     korean_unlocated_target_signal,
@@ -1906,6 +1907,9 @@ def _telegram_cluster_lines(
         # Display only: the tag never becomes a delivered price fact, so a
         # later outlet's slightly different figure cannot cause a resend.
         lines[0] += " · " + _tg(amount_tag)
+    if source is not None and (agreement := agreement_for_items(cluster.items)):
+        link_at = next(i for i, line in enumerate(lines) if "원문 열기 ↗</a>" in line)
+        lines[link_at] += " · " + _telegram_link(agreement["source_url"], "계약 공식 발표")
     if source is not None and (filing := supporting_transaction_filing(cluster)):
         link_at = next(i for i, line in enumerate(lines) if "원문 열기 ↗</a>" in line)
         lines[link_at] += " · " + _telegram_link(filing["source_url"], filing["label"])
@@ -3337,6 +3341,10 @@ def _telegram_exclusion_reason(cluster: IssueCluster, retain_unresolved_for_revi
         return ""
     if event_type == EVENT_MINORITY_EQUITY:
         return "foreign_minority_equity"
+    if credited_followup(cluster):
+        return ""
+    if retain_unresolved_for_review and (agreement_for_items(cluster.items) or direct_contract_url(cluster.items)):
+        return ""
     if _overseas_major_deal_materiality(cluster) is None:
         return "foreign_deal_materiality_unmet"
     termination = termination_evidence(cluster)
@@ -4136,6 +4144,8 @@ def _cluster_title_override(cluster: IssueCluster, primary: ClassifiedItem) -> s
 def _editorial_title_override(cluster: IssueCluster, primary: ClassifiedItem) -> str:
     if termination := termination_evidence(cluster):
         return termination["title"]
+    if agreement := agreement_for_items(cluster.items):
+        return f"{agreement['buyer_label']}, {agreement['target']} {agreement['price_label']}에 인수 계약 체결"
     if (plan := diligence_schedule(cluster.items)) and primary.item.url in plan["urls"]:
         return plan["title"]
     if exchange := primary.item.metadata.get("_exchange_update"):

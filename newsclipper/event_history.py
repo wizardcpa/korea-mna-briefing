@@ -105,6 +105,9 @@ from newsclipper.issues import (
 )
 from newsclipper.termination_evidence import termination_evidence
 from newsclipper.models import Briefing, ClassifiedItem, NewsItem
+from newsclipper.tracked_agreements import (
+    VerifiedAgreementFollowup, agreement_for_items, direct_contract_url, earlier_agreement_report,
+)
 from newsclipper.receipt_transfers import (
     TransferReceipt, append_transfer_receipt, prior_stake_closing_facts, prior_transfer_report,
 )
@@ -621,6 +624,10 @@ def evaluate_event_history(
     observed_clusters = clusters if clusters is not None else cluster_items(items)
     _annotate_uncertain_enforcement_republication(observed_clusters, previous_events, receipt_title_facts, current_time)
     for cluster in observed_clusters:
+        for row in cluster.items:
+            prior = row.item.metadata.get("_prior_inquiry_report")
+            if isinstance(prior, dict) and prior.get("basis") == "receipt-to-definitive-agreement":
+                row.item.metadata.pop("_prior_inquiry_report")
         event_id = history_event_id(cluster)
         if event_id not in current_facts:
             event_order.append(event_id)
@@ -679,6 +686,11 @@ def evaluate_event_history(
             current_personal_disposal_pair=_current_personal_disposal_pair(current_items[event_id]),
             current_titles=tuple(item.item.title for item in current_items[event_id] if item.item.origin != "dart"),
         )
+        tracked_prior = earlier_agreement_report(event_id, current_items[event_id], transfer_receipts)
+        if tracked_prior:
+            earlier = previous_events.get(tracked_prior.owner)
+            if earlier and earlier not in previous_entries:
+                previous_entries.append(earlier)
         if historic_closing := prior_stake_closing_facts(event_id, current_items[event_id], transfer_receipts):
             corrected_receipt_facts.setdefault(event_id, set()).update(historic_closing)
         if _reported_purchase_progress(current_items[event_id], previous_events, current_time, receipt_title_facts):
@@ -908,8 +920,17 @@ def evaluate_event_history(
                     ),
                 )
                 status = "updated" if additions else "unchanged"
+        if status == "updated" and "status:contract" in additions and tracked_prior:
+            for row in current_items[event_id]:
+                row.item.metadata["_prior_inquiry_report"] = VerifiedAgreementFollowup(
+                    title=tracked_prior.title, url=tracked_prior.url, sent_at=tracked_prior.sent_at.isoformat(),
+                    basis="receipt-to-definitive-agreement",
+                )
         if status == "updated" and additions.intersection({"status:contract", "status:completed"}):
             if prior := prior_transfer_report(event_id, current_items[event_id], transfer_receipts):
+                if ("status:contract" in additions and direct_contract_url(current_items[event_id])
+                        and re.search(r"인수\s*(?:협상|추진|논의|검토)(?:\s*(?:중|착수))?$", prior["title"])):
+                    prior = VerifiedAgreementFollowup(dict(prior, basis="receipt-to-definitive-agreement"))
                 for item in current_items[event_id]:
                     item.item.metadata.setdefault("_prior_inquiry_report", prior)
         statuses[event_id] = status
@@ -2264,6 +2285,8 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         return {max(stages, key=POLICY_PHASE_RANK.get)}
     if all(row.item.metadata.get("_tender_response") for row in items):
         return {"condition:tender-decision-pending"}
+    if agreement := agreement_for_items(items):
+        return {"status:contract", agreement["price_fact"]}
     policy_stages = [bear_hug_stage(row.item) for row in items]
     if all(policy_stages):
         return {max(policy_stages, key=POLICY_PHASE_RANK.get)}

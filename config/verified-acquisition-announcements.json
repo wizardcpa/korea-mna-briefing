@@ -1,0 +1,17 @@
+[
+  {
+    "buyer": "NYT",
+    "buyer_label": "뉴욕타임스",
+    "buyer_aliases": ["뉴욕타임스"],
+    "target": "레터박스드",
+    "target_aliases": ["레터박스"],
+    "target_descriptions": ["영화 리뷰 플랫폼", "영화 커뮤니티 플랫폼"],
+    "announced_at": "2026-12-07T08:00:00-05:00",
+    "milestone": "definitive_agreement",
+    "price_usd": 330000000,
+    "price_fact": "price:3.3억달러",
+    "price_label": "3억3000만달러",
+    "source_url": "https://investors.tiny.com/news/news-details/2026/Tiny-Announces-Agreement-to-Sell-Letterboxd-to-The-New-York-Times-for-C471-Million/default.aspx",
+    "evidence": "매도사 Tiny가 주주들의 확정 매매계약 체결과 현금 대가 US$330 million을 발표했다."
+  }
+]

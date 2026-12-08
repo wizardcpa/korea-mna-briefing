@@ -30,6 +30,7 @@ from datetime import date, datetime, timedelta, timezone
 from newsclipper.geography_evidence import all_headline_subjects_verified_foreign
 from newsclipper.corporate_funding_review import clear_equity_review, equity_review_matches_article, financing_review_issuer
 
+from newsclipper.tracked_agreements import current_announcement
 from newsclipper.company_extractor import (
     attach_companies, executive_background_sale_target, extract_companies, headline_primary_transaction_clause,
     korean_name_stem, snippet_declared_korean_parties,
@@ -1045,6 +1046,8 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         taxonomy = replace(taxonomy, event_type=EVENT_MNA, deal_status="process", story_role="transaction")
         item.metadata["transaction_party_roles"] = {"buyer": [entry["bidder"]], "target": [entry["target"]]}
         item.metadata["transaction_parties"] = [entry["bidder"], entry["target"]]
+    if current_announcement(item):
+        taxonomy = replace(taxonomy, event_type=EVENT_MNA, deal_status="signed", story_role="transaction")
     if subcommittee_passed:
         # A completed intermediate review remains a live acquisition even
         # when its headline asks whether the buyer will eventually close.
@@ -1215,7 +1218,7 @@ def is_relevant(
         return False
     if item.origin != "dart" and classified.deal_status == "failed" and contract_termination(item.title, item.raw_snippet):
         return True
-    if item.metadata.get("_exchange_update"):
+    if item.metadata.get("_exchange_update") or current_announcement(item):
         return True
     text = f"{item.title} {item.raw_snippet}"
     title = item.title

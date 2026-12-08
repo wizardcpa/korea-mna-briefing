@@ -5,6 +5,7 @@ import re
 
 from newsclipper.amounts import iter_korean_won_amounts, parse_korean_won_amount
 from newsclipper.config import load_json
+from newsclipper.tracked_agreements import current_announcement
 from newsclipper.models import NewsItem
 from newsclipper.official_geography import KST
 from newsclipper.transaction_evidence import confirmed_contract_clauses
@@ -321,6 +322,8 @@ def _acquisition_report(item: NewsItem) -> tuple[dict, str] | None:
 
 
 def reviewed_acquisition_pair(item: NewsItem) -> tuple[str, str] | None:
+    if record := current_announcement(item):
+        return record["buyer"], record["target"]
     if match := _acquisition_report(item):
         report, _ = match
         return report["buyer"], report["target"]
