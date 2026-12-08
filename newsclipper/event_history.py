@@ -101,6 +101,7 @@ from newsclipper.issues import (
     bidder_withdrawal_event_key,
     verified_typed_event_key,
 )
+from newsclipper.termination_evidence import termination_evidence
 from newsclipper.models import Briefing, ClassifiedItem, NewsItem
 from newsclipper.receipt_transfers import (
     TransferReceipt, append_transfer_receipt, prior_stake_closing_facts, prior_transfer_report,
@@ -2247,6 +2248,9 @@ def _merger_lead_departure(title: str) -> str:
 
 
 def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[str]:
+    if isinstance(cluster, IssueCluster) and termination_evidence(cluster):
+        # The current event is cessation. Combined valuations and historical terms are not new consideration.
+        return {"status:failed"}
     items = cluster.items if isinstance(cluster, IssueCluster) else list(cluster)
     items = [item for item in items if item.item.origin == "dart" or not headline_is_operational_investment(item.item.title, item.item.raw_snippet)]
     if not items:
@@ -3464,6 +3468,10 @@ def history_event_id(cluster: IssueCluster) -> str:
     Noisy keys such as ``funding:삼성`` and all company/topic/url keys retain
     the representative article URL (or title), so ambiguity fails open.
     """
+
+    if termination := termination_evidence(cluster):
+        kind = "merger" if termination["stage"] == "merger_talks_ended" else "acquisition"
+        return "event:deal:" + "|".join(sorted(name.replace(" ", "").casefold() for name in termination["parties"])) + "|" + kind
 
     # A history identity must depend only on this event.  Reusing a
     # delivery-wide registry can let an unrelated filing introduce a short

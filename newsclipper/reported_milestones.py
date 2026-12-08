@@ -355,3 +355,8 @@ def supporting_acquisition_filing(cluster) -> dict | None:
             ):
                 return None
     return filing
+
+
+def supporting_transaction_filing(cluster) -> dict | None:
+    termination = cluster.representative.item.metadata.get("_current_termination")
+    return (termination and termination["filing"]) or supporting_acquisition_filing(cluster)

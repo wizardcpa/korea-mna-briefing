@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from newsclipper.editorial_updates import bind_corrected_payment_schedules, bind_superseded_loi_questions
+from newsclipper.termination_evidence import bind_termination_evidence
 from newsclipper.share_exchange import bind_share_exchange_updates
 
 import json
@@ -284,6 +285,7 @@ def run_pipeline(
     delivery_clusters, supporting_dart_equity_merges = (
         _merge_same_company_equity_dart_clusters(delivery_clusters)
     )
+    bind_termination_evidence(delivery_clusters, collection_cutoff_at)
     preflight_diagnostics = dict(preflight.diagnostics)
     relevant_canonical_urls = {
         canonical_article_url_key(item.item.url) for item in relevant_candidates

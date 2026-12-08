@@ -12,7 +12,9 @@ import json
 from time import perf_counter
 from newsclipper import regex as re
 from newsclipper.transaction_dossiers import displayed_disposal_prices
-from newsclipper.reported_milestones import reviewed_acquisition_pair, supporting_acquisition_filing
+from newsclipper.dedupe import independent_publisher_count
+from newsclipper.termination_evidence import termination_evidence
+from newsclipper.reported_milestones import reviewed_acquisition_pair, supporting_transaction_filing
 from newsclipper.target_market import (
     foreign_target_signal,
     korean_unlocated_target_signal,
@@ -1132,7 +1134,7 @@ def render_markdown(briefing: Briefing) -> str:
                     editorial_item=_cluster_editorial_item(cluster),
                 )
             )
-            if filing := supporting_acquisition_filing(cluster):
+            if filing := supporting_transaction_filing(cluster):
                 lines.extend([f'- [{filing["label"]}]({filing["source_url"]})', ""])
             if participation is not None:
                 lines.extend(f"- 공동투자: [{_participation_display_label(evidence)}]({item.item.url})"
@@ -1259,7 +1261,7 @@ def render_html(briefing: Briefing) -> str:
                 geography_override=public_cluster_geography(_presentation_anchor(cluster)),
                 editorial_item=_cluster_editorial_item(_presentation_anchor(cluster)),
             ) + (f'<p><a href="{html.escape(filing["source_url"], quote=True)}">{html.escape(filing["label"])}</a></p>'
-                 if (filing := supporting_acquisition_filing(_presentation_anchor(cluster))) else ""
+                 if (filing := supporting_transaction_filing(_presentation_anchor(cluster))) else ""
             ) + ("".join(f'<p>공동투자: <a href="{html.escape(item.item.url, quote=True)}">{html.escape(_participation_display_label(evidence))}</a></p>'
                         for _leg, item, evidence in cluster.participants)
                  + "".join(f'<p>관련 공시: <a href="{html.escape(item.item.url, quote=True)}">{html.escape(_holding_filing_label(evidence, item))}</a></p>'
@@ -1655,6 +1657,8 @@ def _telegram_title_already_describes_stage(title: str, label: str) -> bool:
     """
 
     compact = re.sub(r"\s+", "", title).lower()
+    if label == "무산·철회" and re.search(r"계약해지|합병협상종료", compact):
+        return True
     if label == "계약 체결":
         return bool(re.search(
             r"(?:인수|매각|합병|양수|양도|거래|경영권).{0,18}(?:합의|계약|서명)",
@@ -1889,13 +1893,15 @@ def _telegram_cluster_lines(
         # Display only: the tag never becomes a delivered price fact, so a
         # later outlet's slightly different figure cannot cause a resend.
         lines[0] += " · " + _tg(amount_tag)
-    if source is not None and (filing := supporting_acquisition_filing(cluster)):
+    if source is not None and (filing := supporting_transaction_filing(cluster)):
         link_at = next(i for i, line in enumerate(lines) if "원문 열기 ↗</a>" in line)
         lines[link_at] += " · " + _telegram_link(filing["source_url"], filing["label"])
     if len(cluster.items) <= 1:
         return lines
 
     extras = [item for item in cluster.items if not _same_cluster_item(item, primary)]
+    if termination := termination_evidence(cluster):
+        extras = [item for item in extras if item.item.url in termination["corroborating_urls"]]
     if not extras:
         return lines
     lines = lines[:-1]
@@ -1908,7 +1914,7 @@ def _telegram_cluster_lines(
         primary_visible_facts=_telegram_primary_card_facts(
             cluster, primary, include_related_party_facts=False,
         ),
-    ) if not suppress_amount else None
+    ) if not suppress_amount and not termination_evidence(cluster) else None
     linkable_news_extras = [
         item
         for item in news_extras
@@ -3305,7 +3311,9 @@ def _telegram_exclusion_reason(cluster: IssueCluster, retain_unresolved_for_revi
         return "foreign_minority_equity"
     if _overseas_major_deal_materiality(cluster) is None:
         return "foreign_deal_materiality_unmet"
-    if not _has_official_transaction_source(cluster) and _independent_publisher_count(cluster) < 2:
+    termination = termination_evidence(cluster)
+    if (not _has_official_transaction_source(cluster) and _independent_publisher_count(cluster) < 2
+            and not (termination and termination["issuer_notice"])):
         return "foreign_deal_insufficient_sources"
     return ""
 
@@ -4090,6 +4098,8 @@ def _cluster_title_override(cluster: IssueCluster, primary: ClassifiedItem) -> s
 
 
 def _editorial_title_override(cluster: IssueCluster, primary: ClassifiedItem) -> str:
+    if termination := termination_evidence(cluster):
+        return termination["title"]
     if (plan := diligence_schedule(cluster.items)) and primary.item.url in plan["urls"]:
         return plan["title"]
     if exchange := primary.item.metadata.get("_exchange_update"):
@@ -4602,6 +4612,8 @@ _FOREIGN_GOVERNMENT_ACTOR_RE = re.compile(
 
 
 def _telegram_best_fit_geography(cluster: IssueCluster) -> str:
+    if (termination := termination_evidence(cluster)) and (filing := termination["filing"]):
+        return GEO_DOMESTIC if filing["country"] == "KR" else GEO_FOREIGN
     verified = verified_cluster_geography(cluster)
     if any(item.item.origin != "dart" and _snippet_declared_korean_party_in_title(item)
            for item in _transaction_country_items(cluster)):
@@ -4750,6 +4762,8 @@ def _snippet_declared_korean_party_in_title(classified: ClassifiedItem) -> bool:
 
 
 def _structured_korean_transaction_party_present(cluster: IssueCluster) -> bool:
+    if (termination := termination_evidence(cluster)) and (filing := termination["filing"]):
+        return filing["country"] == "KR"
     for classified in _transaction_country_items(cluster):
         if classified.item.origin != "dart" and _snippet_declared_korean_party_in_title(classified):
             return True
@@ -4825,9 +4839,17 @@ def _overseas_major_deal_materiality(cluster: IssueCluster) -> float | None:
     smaller or undisclosed deal.
     """
 
+    termination = termination_evidence(cluster)
+    if termination and termination["stage"] == "merger_talks_ended":
+        # The proposed all-share combination's scale is a coverage criterion only.
+        # Its prospective market capitalization is never presented as a transaction price.
+        amounts = [(row["value"], 0) if row["currency"] == "KRW" else (0, row["value"])
+                   for row in termination["valuation_evidence"]]
+    else:
+        amounts = [_headline_transaction_values(member.item.title) for member in cluster.items
+                   if not termination or member.item.url in termination["corroborating_urls"]]
     values: list[float] = []
-    for member in cluster.items:
-        won_value, usd_value = _headline_transaction_values(member.item.title)
+    for won_value, usd_value in amounts:
         if won_value >= OVERSEAS_MAJOR_DEAL_MIN_WON:
             values.append(won_value)
         if usd_value >= OVERSEAS_MAJOR_DEAL_MIN_USD:
@@ -4846,7 +4868,7 @@ def _has_official_transaction_source(cluster: IssueCluster) -> bool:
         item.item.origin in {"dart", "company_release", "press_release", "regulator", "government"}
         and _safe_telegram_url(item.item.url)
         for item in cluster.items
-    ) or supporting_acquisition_filing(cluster) is not None
+    ) or supporting_transaction_filing(cluster) is not None
 
 
 def _independent_publisher_count(cluster: IssueCluster) -> int:
@@ -4856,15 +4878,7 @@ def _independent_publisher_count(cluster: IssueCluster) -> int:
     not a claim that a company is famous or reports have independent reporting.
     Syndication cannot be inferred solely from distinct publisher domains.
     """
-    publishers = set()
-    for item in cluster.items:
-        host = (urlsplit(item.item.url).hostname or "").lower().rstrip(".")
-        labels = host.split(".")
-        if len(labels) < 2 or host.endswith(("naver.com", "daum.net")):
-            continue
-        domain = ".".join(labels[-3:]) if ".".join(labels[-2:]) in {"co.kr", "or.kr", "co.uk", "com.au", "co.jp", "com.cn", "com.hk", "com.sg"} else ".".join(labels[-2:])
-        publishers.add(domain)
-    return len(publishers)
+    return independent_publisher_count(cluster.items)
 
 
 def _headline_transaction_values(title: str) -> tuple[float, float]:
@@ -5026,6 +5040,8 @@ def _transaction_country_items(cluster: IssueCluster) -> list[ClassifiedItem]:
 
 
 def _cluster_geography(cluster: IssueCluster) -> str:
+    if (termination := termination_evidence(cluster)) and (filing := termination["filing"]):
+        return GEO_DOMESTIC if filing["country"] == "KR" else GEO_FOREIGN
     verified = verified_cluster_geography(cluster)
     if verified:
         return verified
@@ -6098,7 +6114,7 @@ def _corroborated_cluster_parties(cluster: IssueCluster) -> dict[str, str]:
 
 
 def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
-    if all(row.item.metadata.get("_mandatory_tender_policy") for row in cluster.items):
+    if termination_evidence(cluster) or all(row.item.metadata.get("_mandatory_tender_policy") for row in cluster.items):
         return []
     if parties := _corroborated_cluster_parties(cluster):
         title = compact_entity_text(_cluster_primary_item(cluster).item.title)
@@ -7132,7 +7148,7 @@ def _cluster_to_dict_with_entity_identity(
         "public_section": _telegram_public_section(cluster),
         **({"prior_inquiry_report": primary.item.metadata["_prior_inquiry_report"]}
            if primary.item.metadata.get("_prior_inquiry_report") else {}),
-        **({"verified_transaction_filing": filing} if (filing := supporting_acquisition_filing(cluster)) else {}),
+        **({"verified_transaction_filing": filing} if (filing := supporting_transaction_filing(cluster)) else {}),
         "target_market": primary.item.metadata.get("_publication_target_market"),
         "stage": editorial.stage,
         "event_type": effective_event_type(editorial),
@@ -7171,6 +7187,8 @@ def _article_id(item: ClassifiedItem) -> str:
 
 
 def _cluster_transaction_parties(cluster: IssueCluster) -> list[str]:
+    if termination := termination_evidence(cluster):
+        return termination["parties"]
     pair = reviewed_acquisition_pair(cluster.representative.item)
     if pair and all(reviewed_acquisition_pair(row.item) == pair for row in cluster.items):
         return list(pair)

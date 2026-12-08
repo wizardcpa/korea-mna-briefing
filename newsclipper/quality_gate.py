@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from newsclipper.editorial_updates import quoted_sale_subject, supervision_topic
+from newsclipper.termination_evidence import termination_evidence
 from newsclipper.models import NewsItem
 
 from newsclipper import regex as re
@@ -588,6 +589,11 @@ def _cluster_reason_codes(
     text = _cluster_text(cluster)
     section = str(evidence["section"])
     primary = cluster.representative
+    if termination := termination_evidence(cluster):
+        evidence["termination"] = termination
+        for item in cluster.items:
+            item.item.metadata["_publication_amount"] = "omit"
+            item.item.metadata["_publication_primary_url"] = termination["source_url"]
     is_mna = effective_event_type(primary) == EVENT_MNA
     policy_topic = str(evidence.get("policy_topic") or "")
     prior_duplicate_reviews = [
@@ -1586,6 +1592,8 @@ def _geography_reason(
 ) -> str:
     geographies = {effective_geography(item) for item in cluster.items}
     event_type = effective_event_type(cluster.representative)
+    if (termination := termination_evidence(cluster)) and termination.get("filing"):
+        return ""
     verified_geography = verified_cluster_geography(cluster)
     if verified_geography == GEO_UNKNOWN:
         return "unresolved_transaction_geography"

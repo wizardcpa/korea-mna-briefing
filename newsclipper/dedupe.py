@@ -115,3 +115,17 @@ def _is_tracking_query_parameter(hostname: str, key: str, value: str) -> bool:
         and value.strip().lower() in OBVIOUS_TRACKING_VALUES
     )
 
+
+
+def independent_publisher_count(items) -> int:
+    """Count publisher domains, excluding query repeats, subdomains and portal mirrors."""
+    publishers = set()
+    for item in items:
+        host = (urlsplit(item.item.url).hostname or "").lower().rstrip(".")
+        labels = host.split(".")
+        if len(labels) < 2 or host.endswith(("naver.com", "daum.net")):
+            continue
+        suffix = ".".join(labels[-2:])
+        compound = {"co.kr", "or.kr", "co.uk", "com.au", "co.jp", "com.cn", "com.hk", "com.sg"}
+        publishers.add(".".join(labels[-3:]) if suffix in compound else suffix)
+    return len(publishers)

@@ -9,6 +9,7 @@ import re
 import time
 from urllib.parse import urlsplit
 
+from newsclipper.termination_evidence import termination_evidence
 from newsclipper.country_codes import ISO_ALPHA2
 from newsclipper.company_extractor import (
     executive_background_sale_target, executive_current_deal, korean_name_stem, project_stake_parties,
@@ -242,6 +243,10 @@ def assess_target_market(cluster, profiles):
         if row not in observations:
             observations.append(row)
 
+    if (termination := termination_evidence(cluster)) and (filing := termination.get("filing")):
+        for source_url in filing["country_source_urls"]:
+            add(filing["country"], " / ".join(termination["parties"]), "verified_termination_parties", source_url)
+        return _market_result(observations, filing["country"] == "KR", overseas_parties=filing["country"] != "KR")
     items = [r for r in cluster.items if r.story_role in {"transaction", "status_update", "filing", "regulatory"}] or cluster.items
     # One article's "시몬느자산운용은 … 국내 사모펀드 운용사다" locates the
     # target every report of the same deal names.
@@ -706,6 +711,8 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
         record = cluster.representative.item.metadata.get("_publication_target_market")
         if not isinstance(record, dict):
             record = assess_target_market(cluster, profiles)
+        if any(row["basis"] == "verified_termination_parties" for row in record["evidence"]):
+            continue
         observations = list(record["evidence"])
         linked, overseas_parties = _participant_countries(cluster, profiles)
         target_bound = None

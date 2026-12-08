@@ -44,6 +44,7 @@ from newsclipper.dart_reports import (
     is_supporting_financial_report,
     is_transaction_cancellation_report,
 )
+from newsclipper.termination_evidence import contract_termination
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.transaction_evidence import (
     current_action_after_background,
@@ -1027,6 +1028,9 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         label = "주식교환 계약 날인" if exchange["fact"] == "status:exchange-signed" else "주식교환 일정 변경"
         stage, stage_tags = "진행 중 딜/매각설", [label]
     taxonomy = infer_editorial_taxonomy(item, stage)
+    if item.origin != "dart" and contract_termination(item.title, item.raw_snippet):
+        stage, stage_tags = FAILED_DEAL_STAGE, ["계약 해지"]
+        taxonomy = replace(taxonomy, event_type=EVENT_MNA, deal_status="failed", story_role="transaction")
     if taxonomy.event_type == EVENT_NON_DEAL and is_retrospective_business_profile(item.title):
         stage, stage_tags = DEFAULT_STAGE, []
     if taxonomy.event_type == EVENT_MARKET_INSIGHT and is_multi_target_deal_outlook(item.title):
@@ -1203,6 +1207,8 @@ def is_relevant(
         if exclusion_reasons is not None:
             exclusion_reasons[id(classified)] = "previously_reported_milestone"
         return False
+    if item.origin != "dart" and classified.deal_status == "failed" and contract_termination(item.title, item.raw_snippet):
+        return True
     if item.metadata.get("_exchange_update"):
         return True
     text = f"{item.title} {item.raw_snippet}"
