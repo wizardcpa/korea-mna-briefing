@@ -1221,6 +1221,8 @@ def is_relevant(
                 and re.search(r"\bOCIO\b|위탁\s*(?:투자|운용)|외부\s*위탁\s*운용", title, re.I)
                 and not re.search(r"경영권|지분|인수|매각|합병|영업\s*양[수도]", title)):
             reason = "investment_management_mandate"
+        elif item.metadata.get("_divestiture_financial_recap"):
+            reason = "divestiture_financial_recap"
         elif is_operating_contract(title, item.raw_snippet):
             reason = "operating_contract"
         elif is_property_only_report(title, item.raw_snippet):

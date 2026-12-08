@@ -242,7 +242,7 @@ def run_pipeline(
     bind_share_exchange_updates(classification_items)
     bind_superseded_loi_questions(classification_items)
     bind_corporate_equity_reviews(classification_items)
-    bind_prior_public_completions(classification_items, cutoff)
+    bind_prior_public_completions(classification_items, cutoff, previous_events)
     classified = [classify_item(item, queries) for item in classification_items]
     relevant_candidates = [
         item for item in classified if is_relevant(item.item, item)
