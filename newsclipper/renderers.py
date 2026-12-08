@@ -44,7 +44,7 @@ from newsclipper.property_assets import (
 )
 from newsclipper.company_extractor import (
     VOTING_CAP_CHANGE, named_people,
-    clean_company_candidate, extract_companies, explicit_funding_investors, proposed_stake_sale,
+    clean_company_candidate, extract_companies, explicit_funding_investors, explicit_funding_recipient, proposed_stake_sale,
     korean_name_stem, snippet_declared_korean_parties,
     headline_primary_transaction_clause,
     headline_primary_transaction_target,
@@ -99,6 +99,7 @@ from newsclipper.issues import (
     event_item_chronology_key,
     funding_amount_review,
     funding_headline_rounds,
+    funding_rounds_in_text,
     issue_debug,
     source_bound_inquiry_parties,
     sort_event_items_for_representative,
@@ -2060,12 +2061,39 @@ def _cluster_material_status_label(cluster: IssueCluster) -> str:
     return ""
 
 
-def _funding_display_title(cluster: IssueCluster) -> str:
-    review = funding_amount_review(cluster)
-    if not review.get("suppress_amount"):
+def _confirmed_funding_prefix(item: ClassifiedItem) -> str:
+    """Keep a complete funding headline when the feed clips a trailing user metric."""
+    if effective_event_type(item) != EVENT_STARTUP_FUNDING or not is_truncated_title(item.item.title):
         return ""
+    clauses = re.split(r"…+|⋯+|\.{3,}", item.item.title.strip())
+    if len(clauses) != 3 or clauses[2] or not re.fullmatch(
+        r"\s*(?:사용자|이용자|가입자|회원)\s*(?:수\s*)?\d[\d,.만천백억 ]*명\s*", clauses[1]
+    ):
+        return ""
+    prefix = clauses[0].strip()
+    lead = re.split(r"(?<=[다요])[.]|[!?]", item.item.raw_snippet, maxsplit=1)[0]
+    if not re.search(r"투자\s*유치(?:\s*(?:성공|완료))?$", prefix) or not re.search(
+        r"투자(?:를)?\s*유치(?:했다|하였다|했다고|하는\s*데\s*성공했다)", lead
+    ):
+        return ""
+    if re.search(r"추진|계획|예정|목표|실패|부인|사실무근|의혹|오보|알려[졌진]|사칭|거짓|허위|과거|지난해|작년", prefix + " " + lead):
+        return ""
+    recipient = explicit_funding_recipient(prefix, lead)
+    if not recipient or recipient not in prefix or explicit_funding_recipient(lead) != recipient:
+        return ""
+    amounts = {value.eok for value in iter_korean_won_amounts(prefix)}
+    if not amounts or amounts != {value.eok for value in iter_korean_won_amounts(lead)}:
+        return ""
+    rounds = funding_rounds_in_text(prefix)
+    return prefix if len(rounds) == 1 and rounds == funding_rounds_in_text(lead) else ""
+
+
+def _funding_display_title(cluster: IssueCluster, primary: ClassifiedItem | None = None) -> str:
+    review = funding_amount_review(cluster)
+    primary = primary or _cluster_primary_item(cluster)
+    if not review.get("suppress_amount"):
+        return _confirmed_funding_prefix(primary)
     recipient = re.sub(r"ai$", "AI", str(review["recipient"]))
-    primary = _cluster_primary_item(cluster)
     # A real headline from this card that names the recipient and the raise
     # but states no amount needs no neutral rewrite. It must not name a
     # different round from the one under review.
@@ -4063,7 +4091,7 @@ def _editorial_title_override(cluster: IssueCluster, primary: ClassifiedItem) ->
     if terms and (cap := VOTING_CAP_CHANGE.search(primary.item.title)):
         return (f"{terms['buyer']}·{terms['target']}, 주식 인수 계약의 "
                 f"의결권 한도 {cap['old']}%→{cap['new']}%")
-    return filing_summary_title(primary.item) or _funding_display_title(cluster)
+    return filing_summary_title(primary.item) or _funding_display_title(cluster, primary)
 
 
 def delivery_cluster_title(cluster: IssueCluster) -> str:
@@ -5650,6 +5678,14 @@ def _startup_investment_label(item: ClassifiedItem) -> str:
             return "프리IPO"
         return "IPO"
 
+    current_rounds = funding_headline_rounds(item)
+    if len(current_rounds) == 1 and (compound := re.fullmatch(
+        r"(series|pre)-([a-f])-bridge", next(iter(current_rounds))
+    )):
+        stage = "시리즈" if compound[1] == "series" else "프리"
+        label = f"{stage} {compound[2].upper()} 브리지"
+        return f"{label} 추진" if funding_process else label
+
     for label, terms in round_labels:
         if _funding_round_terms_match(title, terms):
             return f"{label} 추진" if funding_process else label
@@ -5657,7 +5693,6 @@ def _startup_investment_label(item: ClassifiedItem) -> str:
     # Only same-recipient, current transaction evidence may supply a missing
     # headline round. A historical round in an unrestricted snippet is not
     # evidence about this raise.
-    current_rounds = funding_headline_rounds(item)
     round_names = {
         "bridge": "브리지", "seed": "시드", "pre-a": "프리 A",
         "pre-b": "프리 B", "pre-c": "프리 C", "pre-ipo": "프리IPO",
