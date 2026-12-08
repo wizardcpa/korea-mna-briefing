@@ -225,7 +225,7 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
     completed_combination_reconciliations = _reconcile_completed_combinations(canonical_items)
     for_transactions, responses = partition_tender_responses(canonical_items)
     remainder, dossiers = partition_transactions(for_transactions)
-    clusters = [*cluster_items(remainder), *responses]
+    clusters = cluster_items(remainder)
     for cluster in clusters:
         stake_ids = {minority_stake_ids.get(id(row)) for row in cluster.items}
         if len(stake_ids) == 1 and None not in stake_ids:
@@ -265,6 +265,10 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
     delivery_clusters, sanction_merges = _merge_same_sanction_reports(delivery_clusters)
     followup_folds.extend(sanction_merges)
 
+    # The named response and legislative topic have already been separated.
+    # A committee quoted in both cannot reconnect them through fuzzy matching.
+    if responses:
+        delivery_clusters = coalesce_history_event_clusters([*delivery_clusters, *responses])
     stage_conflicts = _title_stage_conflicts(canonical_items)
     taxonomy_conflicts = _taxonomy_conflicts(canonical_items, delivery_clusters)
     taxonomy_conflict_clusters = _taxonomy_conflict_cluster_diagnostics(

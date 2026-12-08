@@ -22,11 +22,13 @@ class IssuerResponseTest(unittest.TestCase):
         lead = self.news('유진투자증권 "다올 인수, 주주 권익 보호…공개매수는 미정"',
                          "유진투자증권은 앞서 다올투자증권 최대주주 등과 지분 매매계약을 체결했다.")
         critic = self.news('자대위, 유진-다올 인수 우려…유진證 "공개매수 결정된 바 없어"')
+        committee = self.news('자대위, 다올 인수 방식에 우려…유진투자증권 "공개매수 미정"',
+                              "자대위는 유진투자증권의 다올투자증권 거래를 예로 들었다.")
         law = self.news("자본시장대전환위, 의무공개매수 50%+1주 제동…입법 변수")
         introduced = self.news("국회, 자본시장법 의무공개매수 법안 본회의 통과")
-        result = run_daily_preflight([lead, critic, law, introduced])
+        result = run_daily_preflight([lead, critic, committee, law, introduced])
         cluster = next(c for c in result.clusters if critic in c.items)
-        self.assertEqual(set(r.item.title for r in cluster.items), {lead.item.title, critic.item.title})
+        self.assertEqual(set(r.item.title for r in cluster.items), {lead.item.title, critic.item.title, committee.item.title})
         self.assertEqual(history_event_id(cluster), "event:deal:다올투자증권|유진투자증권|acquisition")
         self.assertEqual(_cluster_primary_item(cluster).item.url, lead.item.url)
         self.assertEqual(material_event_facts(cluster), {"condition:tender-decision-pending"})
@@ -38,12 +40,15 @@ class IssuerResponseTest(unittest.TestCase):
 
     def test_other_bidders_and_real_tenders_are_independent(self):
         lead = self.news('유진투자증권 "다올 인수, 공개매수 미정"', "다올투자증권의 지배주주 지분을 인수했다.")
-        competing = self.news("누리증권, 다올투자증권 인수 추진…소액주주 보호 약속")
+        competing = self.news("누리증권, 다올투자증권 인수 추진…소액주주 보호 약속", "유진투자증권과 경쟁한다.")
         launched = self.news("유진투자증권, 다올투자증권 지분 공개매수 개시")
         old = self.news("유진투자증권 다올투자증권 인수 우려", day=DAY-timedelta(days=14))
-        remainder, clusters = partition_tender_responses([lead, competing, launched, old])
-        self.assertEqual(remainder, [competing, launched, old])
+        remainder, clusters = partition_tender_responses([lead, competing, old])
+        self.assertEqual(remainder, [competing, old])
         self.assertEqual(clusters[0].items, [lead])
+        untouched, responses = partition_tender_responses([lead, launched])
+        self.assertEqual(untouched, [lead, launched])
+        self.assertFalse(responses)
         self.assertIn("status:tender-offer", material_event_facts([launched]))
 
     def test_estimate_does_not_override_an_unconfirmed_response(self):

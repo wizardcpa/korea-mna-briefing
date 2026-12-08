@@ -9,6 +9,7 @@ from newsclipper.issues import IssueCluster, canonical_company_name, entity_name
 from newsclipper.models import ClassifiedItem
 from newsclipper.sources.title_recovery import is_truncated_title
 
+COMMENTATOR = re.compile(r"위원회|대전환위|자본시장위|자대위")
 NAME = r"[가-힣A-Za-z0-9&證]{2,32}"
 LEAD = re.compile(rf"^(?:\[[^]]+\]\s*)?(?P<buyer>{NAME})(?:\s*[,，]\s*|\s*[“\"]\s*)"
                   rf"(?P<target>{NAME})\s+(?:경영권\s+)?(?:인수|공개매수)")
@@ -19,7 +20,9 @@ FIRM_TENDER = re.compile(r"공개\s*매수\s*(?:신고서\s*제출|개시(?:했�
 POLICY = re.compile(r"의무\s*공개\s*매수|공개\s*매수\s*(?:제도|법안|의무화)")
 CASE = re.compile(r"인수|매각|지분\s*거래|공개\s*매수|주주\s*권익|경영권")
 REACTION = re.compile(r"우려|비판|저격|지적|제동|브레이크|불평등|소외|형평|소액주주|주주|경영권\s*프리미엄|공개\s*매수|인수\s*자금")
-NEW_LEG = re.compile(r"(?:인수|매각|주식매매|양수도)\s*계약.{0,6}(?:체결|해지)|(?:인수|매각|거래)\s*(?:종결|완료|무산|철회)")
+NEW_LEG = re.compile(r"(?:인수|매각|주식매매|양수도)\s*계약.{0,6}(?:체결|해지)|"
+                     r"(?:인수|매각|거래)\s*(?:종결|완료|무산|철회|확정)|"
+                     r"(?:인수가|매각가|거래조건).{0,6}(?:인상|인하|변경)|(?:본입찰|본실사)\s*(?:참여|착수|완료)")
 LEGISLATION = re.compile(r"입법|제도\s*개선|의무화|자본시장법|법안|국회|의무\s*공개\s*매수.{0,10}손질|50\s*%\s*\+\s*1\s*주")
 
 
@@ -32,7 +35,7 @@ def _anchor(row: ClassifiedItem) -> tuple[str, str] | None:
     if row.item.origin == "dart" or not row.item.published_at or not pending_tender(row.item.title):
         return None
     lead = LEAD.match(row.item.title)
-    if not lead:
+    if not lead or COMMENTATOR.search(lead["buyer"]):
         return None
     buyer, target = (canonical_company_name(lead[k]) for k in ("buyer", "target"))
     source = row.item.title + " " + row.item.raw_snippet
@@ -62,6 +65,14 @@ def partition_tender_responses(rows: list[ClassifiedItem]) -> tuple[list[Classif
     for pair, reports in anchors.items():
         leads = [LEAD.match(row.item.title) for row in reports]
         aliases[pair] = [_aliases(name, {lead[role] for lead in leads}) for name, role in zip(pair, ("buyer", "target"))]
+    # A current filing or a fresh offer by this buyer belongs to the normal
+    # milestone pipeline. Its new terms must survive an earlier non-decision.
+    for pair, (buyers, targets) in list(aliases.items()):
+        if any((FIRM_TENDER.search(row.item.title) or NEW_LEG.search(row.item.title))
+               and _mentions(row.item.title, buyers) and _mentions(row.item.title, targets) for row in rows):
+            del aliases[pair]
+    if not aliases:
+        return rows, []
     groups = defaultdict(list)
     policy = []
     remainder = []
@@ -88,6 +99,10 @@ def partition_tender_responses(rows: list[ClassifiedItem]) -> tuple[list[Classif
                     continue
                 if not (has_buyer or has_target):
                     continue
+                lead = LEAD.match(title)
+                if (lead and canonical_company_name(lead["buyer"]) != pair[0]
+                        and not COMMENTATOR.search(lead["buyer"])):
+                    continue
                 text = title + " " + row.item.raw_snippet
                 # A target-led shareholder reaction may omit the actor. Only
                 # use it when the sale scope is explicit and the response pair
@@ -100,7 +115,7 @@ def partition_tender_responses(rows: list[ClassifiedItem]) -> tuple[list[Classif
         if len(matches) == 1:
             groups[matches[0]].append(row)
         elif (row.item.origin != "dart" and LEGISLATION.search(title)
-              and re.search(r"국회|자본시장|자대위|대전환위", title + " " + row.item.raw_snippet)
+              and re.search(r"자본시장|자대위|대전환위|정무위", title + " " + row.item.raw_snippet)
               and (POLICY.search(title) or ("공개매수" in title and "50%" in title))):
             policy.append(row)
         else:

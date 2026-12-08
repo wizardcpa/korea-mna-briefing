@@ -2385,7 +2385,8 @@ def _telegram_material_update_extra(
     *,
     primary_visible_facts: set[str] | None = None,
 ) -> ClassifiedItem | None:
-    if primary.item.metadata.get("_tender_response") or primary.item.metadata.get("_mandatory_tender_policy"):
+    if all(row.item.metadata.get("_tender_response") for row in [primary, *extras]) or all(
+            row.item.metadata.get("_mandatory_tender_policy") for row in [primary, *extras]):
         return None
     counterstatement = _tender_counterstatement_extra(primary, extras)
     if counterstatement is not None:
@@ -3947,7 +3948,7 @@ def _same_cluster_item(left: ClassifiedItem, right: ClassifiedItem) -> bool:
 
 def _cluster_primary_item(cluster: IssueCluster) -> ClassifiedItem:
     response = cluster.representative.item.metadata.get("_tender_response")
-    if response:
+    if response and all(row.item.metadata.get("_tender_response") == response for row in cluster.items):
         primary = next((row for row in cluster.items if row.item.url == response["primary"]), None)
         if primary:
             return primary
