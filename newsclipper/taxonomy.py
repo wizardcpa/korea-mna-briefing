@@ -39,6 +39,7 @@ from newsclipper.company_extractor import (
     shareholder_engagement_evidence,
     largest_shareholder_change_parties,
     personal_share_disposal_parties,
+    disclosed_holder_sale,
     explicit_funding_recipient,
     acquisition_participation_evidence,
     voting_cap_subscription_evidence,
@@ -652,6 +653,9 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
                                      INVESTOR_UNKNOWN, infer_geography(item), ROLE_ANALYSIS)
         return EditorialTaxonomy(EVENT_MNA, STATUS_REVIEW, CONTROL_UNKNOWN,
                                  INVESTOR_UNKNOWN, infer_geography(item), ROLE_TRANSACTION)
+    if item.origin != "dart" and disclosed_holder_sale(item.title, item.raw_snippet):
+        return EditorialTaxonomy(EVENT_MNA, STATUS_SIGNED, CONTROL_TRANSFER,
+                                 infer_investor_type(item.title), infer_geography(item), ROLE_TRANSACTION)
     if item.origin != "dart" and current_disposal_parties(item.title):
         return EditorialTaxonomy(EVENT_MINORITY_EQUITY, STATUS_ANNOUNCED, CONTROL_UNKNOWN,
                                  INVESTOR_UNKNOWN, infer_geography(item), ROLE_TRANSACTION)

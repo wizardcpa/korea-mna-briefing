@@ -4,11 +4,12 @@ from datetime import datetime, timedelta
 
 from newsclipper.classifier import classify_item
 from newsclipper.config import load_queries
+from newsclipper.company_extractor import disclosed_holder_sale
 from newsclipper.event_history import history_event_id, material_event_facts
 from newsclipper.issues import IssueCluster
 from newsclipper.models import NewsItem
 from newsclipper.preflight import run_daily_preflight
-from newsclipper.renderers import _cluster_primary_item, _telegram_delivered_facts, _telegram_material_update_extra, public_cluster_section
+from newsclipper.renderers import _cluster_transaction_parties, _cluster_primary_item, _telegram_delivered_facts, _telegram_material_update_extra, public_cluster_section
 from newsclipper.tender_responses import partition_tender_responses
 
 DAY = datetime.fromisoformat("2026-12-07T17:00:00+09:00")
@@ -77,3 +78,25 @@ class IssuerResponseTest(unittest.TestCase):
         self.assertFalse({"status:failed","status:preferred-bidder","status:binding-bid"} & _telegram_delivered_facts(cluster))
         winning = self.news("OK금융그룹, JTBC 인수전 우선협상대상자 선정")
         self.assertIn("status:preferred-bidder", material_event_facts([background, direct, winning]))
+
+    def test_signed_holder_sale_binds_declared_buyer_and_control_effect(self):
+        title = "[종목 브리핑] 이석환, 한익스프레스 지분 39.77% 매각 계약"
+        body = ("한익스프레스(014130) 최대주주 이석환 부회장이 보유한 보통주 470만주를 주식회사 산뜻에 "
+                "매각하는 계약을 체결했다. 한익스프레스는 7일 최대주주 변경을 수반하는 주식매매계약을 "
+                "공시했으며, 거래 종결일은 오는...")
+        row = self.news(title, body)
+        cluster, = run_daily_preflight([row]).clusters
+        self.assertEqual((row.event_type, row.deal_status, row.control_effect), ("mna", "signed", "control_transfer"))
+        self.assertEqual(row.item.metadata["transaction_party_roles"],
+                         {"seller": ["이석환"], "target": ["한익스프레스"], "buyer": ["산뜻"]})
+        self.assertEqual(set(_cluster_transaction_parties(cluster)), {"이석환", "산뜻", "한익스프레스"})
+        self.assertIn("status:contract", material_event_facts(cluster))
+        self.assertNotIn("status:completed", material_event_facts(cluster))
+        for alternate in (
+            body.replace("최대주주 변경을 수반하는", "최대주주 변경 가능성이 있는"),
+            body.replace("한익스프레스는 7일", "다른회사는 7일"),
+            body + " 경영권은 그대로 유지된다.",
+        ):
+            with self.subTest(body=alternate):
+                self.assertIsNone(disclosed_holder_sale(title, alternate))
+                self.assertNotEqual(self.news(title, alternate).control_effect, "control_transfer")
