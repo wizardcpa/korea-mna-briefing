@@ -1,0 +1,60 @@
+"""An optional public tender and a reported price are separate from the signed stake deal."""
+import unittest
+from datetime import datetime, timedelta
+
+from newsclipper.classifier import classify_item
+from newsclipper.config import load_queries
+from newsclipper.event_history import history_event_id, material_event_facts
+from newsclipper.issues import IssueCluster
+from newsclipper.models import NewsItem
+from newsclipper.preflight import run_daily_preflight
+from newsclipper.renderers import _cluster_primary_item, _telegram_delivered_facts, _telegram_material_update_extra, public_cluster_section
+from newsclipper.tender_responses import partition_tender_responses
+
+DAY = datetime.fromisoformat("2026-12-07T17:00:00+09:00")
+
+
+class IssuerResponseTest(unittest.TestCase):
+    def news(self, title, snippet="", day=DAY):
+        return classify_item(NewsItem(title, "https://example.org/" + str(len(title)), "보도", day, snippet, "naver_news"), load_queries())
+
+    def test_issuer_response_joins_short_names_and_separates_legislation(self):
+        lead = self.news('유진투자증권 "다올 인수, 주주 권익 보호…공개매수는 미정"',
+                         "유진투자증권은 앞서 다올투자증권 최대주주 등과 지분 매매계약을 체결했다.")
+        critic = self.news('자대위, 유진-다올 인수 우려…유진證 "공개매수 결정된 바 없어"')
+        law = self.news("자본시장대전환위, 의무공개매수 50%+1주 제동…입법 변수")
+        introduced = self.news("국회, 자본시장법 의무공개매수 법안 본회의 통과")
+        result = run_daily_preflight([lead, critic, law, introduced])
+        cluster = next(c for c in result.clusters if critic in c.items)
+        self.assertEqual(set(r.item.title for r in cluster.items), {lead.item.title, critic.item.title})
+        self.assertEqual(history_event_id(cluster), "event:deal:다올투자증권|유진투자증권|acquisition")
+        self.assertEqual(_cluster_primary_item(cluster).item.url, lead.item.url)
+        self.assertEqual(material_event_facts(cluster), {"condition:tender-decision-pending"})
+        self.assertNotIn("status:tender-offer", _telegram_delivered_facts(cluster))
+        policy = next(c for c in result.clusters if law in c.items)
+        self.assertEqual(public_cluster_section(policy), "법·제도")
+        self.assertIn("policy-status:passed", material_event_facts(policy))
+        self.assertNotIn("status:tender-offer", _telegram_delivered_facts(policy))
+
+    def test_other_bidders_and_real_tenders_are_independent(self):
+        lead = self.news('유진투자증권 "다올 인수, 공개매수 미정"', "다올투자증권의 지배주주 지분을 인수했다.")
+        competing = self.news("누리증권, 다올투자증권 인수 추진…소액주주 보호 약속")
+        launched = self.news("유진투자증권, 다올투자증권 지분 공개매수 개시")
+        old = self.news("유진투자증권 다올투자증권 인수 우려", day=DAY-timedelta(days=14))
+        remainder, clusters = partition_tender_responses([lead, competing, launched, old])
+        self.assertEqual(remainder, [competing, launched, old])
+        self.assertEqual(clusters[0].items, [lead])
+        self.assertIn("status:tender-offer", material_event_facts([launched]))
+
+    def test_estimate_does_not_override_an_unconfirmed_response(self):
+        reply = self.news('삼성전자, 美 냉각업체 모덱서스 인수설에 "확정된 사항 없어"')
+        estimate = self.news("삼성전자, 20조 규모 美 데이터센터 냉각업체 모덱서스 인수 추진",
+                             "성사될 경우 역대 최대. 보도는 익명 소식통을 인용했다.")
+        rows = [reply, estimate]
+        cluster = IssueCluster("candidate", reply, rows)
+        facts = material_event_facts(cluster)
+        self.assertIn("status:unconfirmed", facts)
+        self.assertFalse(any(f.startswith("price:") for f in facts),facts)
+        self.assertIsNone(_telegram_material_update_extra(reply, [estimate], facts))
+        signed = self.news("삼성전자, 모덱서스 18조원에 인수계약 체결", day=DAY+timedelta(hours=1))
+        self.assertIn("price:18조원", material_event_facts([*rows,signed]))

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from newsclipper.tender_responses import pending_tender
 from newsclipper.editorial_updates import (
     BEAR_HUG_TOPIC, bear_hug_evidence, company_denied_sale, corrected_owner_date,
     disclosed_family_gift, loi_receipt, quoted_sale_subject,
@@ -2250,6 +2251,13 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     items = [item for item in items if item.item.origin == "dart" or not headline_is_operational_investment(item.item.title, item.item.raw_snippet)]
     if not items:
         return {"status:observed"}
+    if all(row.item.metadata.get("_mandatory_tender_policy") for row in items):
+        stages = {"policy-status:reported"}
+        for row in items:
+            stages.update(_policy_status_facts(_normalize_material_text(row.item.title)).intersection(POLICY_PHASE_RANK))
+        return {max(stages, key=POLICY_PHASE_RANK.get)}
+    if all(row.item.metadata.get("_tender_response") for row in items):
+        return {"condition:tender-decision-pending"}
     policy_stages = [bear_hug_stage(row.item) for row in items]
     if all(policy_stages):
         return {max(policy_stages, key=POLICY_PHASE_RANK.get)}
@@ -2768,6 +2776,10 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         facts.add("status:unconfirmed")
     if all((row.item.metadata.get("_corroborated_sale_target") or {}).get("reported_contract") for row in items):
         facts.difference_update({"status:contract", "stage:confirmed"})
+    if unpriced_acquisition_response(items):
+        # An outside estimate is not a price accepted by the company.
+        facts.add("status:unconfirmed")
+        facts.difference_update({fact for fact in facts if fact.startswith("price:")})
     if _current_sale_price_is_unset(items):
         facts.difference_update({fact for fact in facts if fact.startswith("price:")})
     if plan := diligence_schedule(items):
@@ -2790,6 +2802,21 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         # the postponement preceded the termination and no longer applies.
         facts.difference_update({fact for fact in facts if fact.startswith("condition:closing-target:")})
     return facts or {"status:observed"}
+
+
+def unpriced_acquisition_response(items: list[ClassifiedItem]) -> bool:
+    """The issuer hasn't confirmed a rumoured deal whose price appears in a press estimate."""
+    if not any(row.item.origin != "dart" and re.search(r"(?:인수|매각)설", row.item.title)
+               and _deal_disclaimer_status_fact(row.item.title) == "status:unconfirmed" for row in items):
+        return False
+    estimates = [row for row in items if row.item.origin != "dart"
+                 and re.search(r"(?:인수|매각)\s*(?:추진|협상|검토)|인수설|매각설", row.item.title)
+                 and _price_facts(row.item.title)]
+    if not estimates:
+        return False
+    return not any(has_current_contract_assertion(row.item)
+                   or row.item.origin == "dart" and (row.item.metadata.get("transaction_material_fields") or {}).get("transaction_amount")
+                   for row in items)
 
 
 def _current_sale_price_is_unset(items: list[ClassifiedItem]) -> bool:
@@ -5384,6 +5411,9 @@ def _status_facts(text: str, *, source_text: str | None = None) -> set[str]:
         for fact, terms in groups.items()
         if any(term in text for term in terms)
     }
+    if pending_tender(source_text or text):
+        facts.discard("status:tender-offer")
+        facts.add("condition:tender-decision-pending")
     # Explicit commencement is distinct from a reported timetable.
     if re.search(r"실사(?:에|를)?(?:착수|돌입|시작)(?:할|예정|전망|계획|가능|준비|전|못|불발|여부|할까)", text):
         facts.discard("status:due-diligence")

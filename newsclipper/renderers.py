@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from newsclipper.tender_responses import pending_tender
 from newsclipper.editorial_updates import (
     company_denied_sale, corrected_owner_date, disclosed_family_gift, is_owner_date_field,
     loi_receipt, loi_submission_headline, supervision_topic,
@@ -71,6 +72,7 @@ from newsclipper.event_semantics import (
 )
 from newsclipper.diligence import diligence_schedule, visible_diligence_month
 from newsclipper.event_history import (
+    unpriced_acquisition_response,
     filing_headline_facts,
     _canonical_decimal_text,
     _current_named_executive_departure,
@@ -2350,6 +2352,8 @@ def _telegram_material_update_extra(
     *,
     primary_visible_facts: set[str] | None = None,
 ) -> ClassifiedItem | None:
+    if primary.item.metadata.get("_tender_response") or primary.item.metadata.get("_mandatory_tender_policy"):
+        return None
     counterstatement = _tender_counterstatement_extra(primary, extras)
     if counterstatement is not None:
         return counterstatement
@@ -2651,6 +2655,10 @@ def _telegram_link_title_facts(item: ClassifiedItem) -> set[str]:
 def _telegram_title_facts(item: ClassifiedItem, title: str) -> set[str]:
     """Extract headline evidence without inheriting hidden parser metadata."""
 
+    if item.item.metadata.get("_mandatory_tender_policy"):
+        return material_event_facts([replace(item, item=replace(item.item, title=title, raw_snippet=""))])
+    if item.item.metadata.get("_tender_response") and pending_tender(title):
+        return {"condition:tender-decision-pending"}
     if item.item.published_at and title.endswith("현장 실사 예정"):
         if month := visible_diligence_month(title, item.item.published_at):
             return {month}
@@ -3903,6 +3911,11 @@ def _same_cluster_item(left: ClassifiedItem, right: ClassifiedItem) -> bool:
 
 
 def _cluster_primary_item(cluster: IssueCluster) -> ClassifiedItem:
+    response = cluster.representative.item.metadata.get("_tender_response")
+    if response:
+        primary = next((row for row in cluster.items if row.item.url == response["primary"]), None)
+        if primary:
+            return primary
     reviewed_urls = {
         str(item.item.metadata["_publication_primary_url"])
         for item in cluster.items if item.item.metadata.get("_publication_primary_url")
@@ -4263,6 +4276,8 @@ def _cluster_display_section(cluster: IssueCluster) -> str:
 def _telegram_policy_section(cluster: IssueCluster) -> str:
     """Map stable internal taxonomy to simpler reader-facing sections."""
 
+    if all(row.item.metadata.get("_mandatory_tender_policy") for row in cluster.items):
+        return LEGAL_POLICY_SECTION
     if history_event_id(cluster).startswith("event:policy:") or (
         history_event_id(cluster).endswith("|regulatory")
         and any(item.item.origin != "dart" and supervision_topic(item.item.title, item.item.raw_snippet)
@@ -4499,7 +4514,10 @@ def _card_amount_tag(cluster: IssueCluster, primary: ClassifiedItem, lines: list
         return ""
     # Cards that deliberately withhold a figure stay that way: a voting-cap
     # change, an exploratory approach's budget, or an amount held for review.
-    if any(member.item.metadata.get("voting_cap_subscription_evidence")
+    if unpriced_acquisition_response(cluster.items):
+        return ""
+    if any(member.item.metadata.get("_tender_response")
+           or member.item.metadata.get("voting_cap_subscription_evidence")
            or member.item.metadata.get("_publication_amount") == "omit"
            or (member.item.origin != "dart" and acquisition_inquiry_evidence(member.item.title, member.item.raw_snippet))
            for member in cluster.items):
@@ -6069,7 +6087,9 @@ def _corroborated_cluster_parties(cluster: IssueCluster) -> dict[str, str]:
         meta = row.item.metadata
         if meta.get("_coalesced_event_id") != cluster.key:
             continue
-        candidate = (meta.get("_corroborated_sale_target") or {}).get("parties")
+        response = meta.get("_tender_response")
+        candidate = ({role: response[role] for role in ("buyer", "target")} if response
+                     else (meta.get("_corroborated_sale_target") or {}).get("parties"))
         if candidate:
             if parties and parties != candidate:
                 return {}
@@ -6078,6 +6098,8 @@ def _corroborated_cluster_parties(cluster: IssueCluster) -> dict[str, str]:
 
 
 def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
+    if all(row.item.metadata.get("_mandatory_tender_policy") for row in cluster.items):
+        return []
     if parties := _corroborated_cluster_parties(cluster):
         title = compact_entity_text(_cluster_primary_item(cluster).item.title)
         return [name for name in parties.values()
