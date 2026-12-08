@@ -1,0 +1,245 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-12-09:48184002705",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-12-09",
+  "generated_at": "2026-12-08T23:19:08.853144+00:00",
+  "sent_at": "2026-12-08T23:21:52+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "48184002705",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "27924bd19675e6c4e4cbdf97784ab3096ecea51e",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/48184002705"
+  },
+  "artifact": {
+    "name": "ma-briefing-48184002705",
+    "telegram_path": "2026-12-09/telegram.txt",
+    "briefing_json_path": "2026-12-09/briefing.json"
+  },
+  "source_message": {
+    "sha256": "642a7e6166516a07fa51965d9228f4b879043ec2256e45dd378279f94316c466",
+    "utf8_bytes": 9277,
+    "visible_utf16_length": 2380
+  },
+  "briefing": {
+    "card_count": 40,
+    "card_count_basis": "rendered_headlines",
+    "event_count": 40,
+    "event_ids": [
+      "event:deal:로아홀딩스그룹|폴라리스우노|acquisition",
+      "event:deal:디앤티|하일랜드ep|acquisition",
+      "event:deal:넥스플렉스|아이텍|acquisition",
+      "event:deal:sk|sk시그넷|merger",
+      "event:alias:한화생명애큐온|acquisition",
+      "event:ownership-transfer:대동",
+      "event:ownership-transfer:다원파워트론",
+      "event:alias:kdb생명|acquisition",
+      "event:ownership-transfer:한투와",
+      "event:article:3c34a6e2ec8dc17bae3fe31c",
+      "event:deal:hlb|hlb생명과학|merger",
+      "event:ownership-transfer:모덱서스",
+      "event:deal:루멘스바이오스|폴라리스우노|acquisition",
+      "event:ownership-transfer:컴포트랩",
+      "event:article:ecc8259e9679130963653a7d",
+      "event:ownership-transfer:희망퇴직",
+      "event:ownership-transfer:티에스시",
+      "event:ownership-transfer:항공우주방산단조",
+      "event:ownership-transfer:병원선",
+      "event:deal:gridwizflex|그리드위즈|acquisition",
+      "event:deal:에프지투자1호|핑거|acquisition",
+      "event:deal:samsungelectronicsamerica|삼성전자|acquisition",
+      "event:deal:사조대림|삼아벤처|merger",
+      "event:article:a7e488ae9b848a6ce3a656f6",
+      "event:article:d0ebb7ab5605f9b1c8dacba5",
+      "event:article:3c36520f04e099ac7ac288d9",
+      "event:article:61177d24805f770b3f6298fd",
+      "event:article:7d1f5f4c88c92e084e4a06ae",
+      "event:funding:달간:amount:krw:50억",
+      "event:article:0e4fb92398d8d21775c37e77",
+      "event:funding:두달새:amount:krw:50억",
+      "event:funding:업스테이지가:amount:krw:600억",
+      "event:funding:웍스아웃:round:series-b",
+      "event:funding:달만:amount:krw:50억",
+      "event:article:f82b0fae3f1de956149cea9c",
+      "event:article:9bb18d41b26381c396b55c80",
+      "event:governance-analysis:상장사들:2026-12-08",
+      "event:policy:supervision:ownership-cap:거래소:2026-W50",
+      "event:article:f0e1102044b51329e0b460d0",
+      "event:alias:상법개정:자사주|legal-reform"
+    ],
+    "delivered_event_facts": {
+      "event:deal:로아홀딩스그룹|폴라리스우노|acquisition": [
+        "price:572억원",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:deal:디앤티|하일랜드ep|acquisition": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:deal:넥스플렉스|아이텍|acquisition": [
+        "status:observed"
+      ],
+      "event:deal:sk|sk시그넷|merger": [
+        "status:observed"
+      ],
+      "event:alias:한화생명애큐온|acquisition": [
+        "price:5030억원"
+      ],
+      "event:ownership-transfer:대동": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:ownership-transfer:다원파워트론": [
+        "status:observed",
+        "status:preferred-bidder"
+      ],
+      "event:alias:kdb생명|acquisition": [
+        "price:5000억원"
+      ],
+      "event:ownership-transfer:한투와": [
+        "status:failed"
+      ],
+      "event:article:3c34a6e2ec8dc17bae3fe31c": [
+        "status:observed"
+      ],
+      "event:deal:hlb|hlb생명과학|merger": [
+        "filing:merger-decision",
+        "status:observed"
+      ],
+      "event:ownership-transfer:모덱서스": [
+        "party:삼성전자",
+        "party:최대",
+        "price:19조원",
+        "price:20조원",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:루멘스바이오스|폴라리스우노|acquisition": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:ownership-transfer:컴포트랩": [
+        "price:592억원"
+      ],
+      "event:article:ecc8259e9679130963653a7d": [
+        "price:77억원",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:ownership-transfer:희망퇴직": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:티에스시": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:ownership-transfer:항공우주방산단조": [
+        "status:failed"
+      ],
+      "event:ownership-transfer:병원선": [
+        "status:failed"
+      ],
+      "event:deal:gridwizflex|그리드위즈|acquisition": [
+        "filing:share-acquisition",
+        "party:그리드위즈"
+      ],
+      "event:deal:에프지투자1호|핑거|acquisition": [
+        "filing:share-acquisition",
+        "party:에프지투자1호",
+        "party:핑거"
+      ],
+      "event:deal:samsungelectronicsamerica|삼성전자|acquisition": [
+        "filing:share-acquisition",
+        "party:삼성전자"
+      ],
+      "event:deal:사조대림|삼아벤처|merger": [
+        "filing:deal-completion",
+        "party:사조대림",
+        "party:삼아벤처",
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:article:a7e488ae9b848a6ce3a656f6": [
+        "party:롯데렌탈",
+        "status:observed"
+      ],
+      "event:article:d0ebb7ab5605f9b1c8dacba5": [
+        "party:한국철강",
+        "status:observed"
+      ],
+      "event:article:3c36520f04e099ac7ac288d9": [
+        "filing:correction-request",
+        "status:filing-correction-requested"
+      ],
+      "event:article:61177d24805f770b3f6298fd": [
+        "filing:correction-request",
+        "status:filing-correction-requested"
+      ],
+      "event:article:7d1f5f4c88c92e084e4a06ae": [
+        "price:50억원"
+      ],
+      "event:funding:달간:amount:krw:50억": [
+        "amount:krw:50억"
+      ],
+      "event:article:0e4fb92398d8d21775c37e77": [
+        "price:50억원"
+      ],
+      "event:funding:두달새:amount:krw:50억": [
+        "amount:krw:50억"
+      ],
+      "event:funding:업스테이지가:amount:krw:600억": [
+        "price:600억원"
+      ],
+      "event:funding:웍스아웃:round:series-b": [
+        "round:series-b",
+        "status:observed"
+      ],
+      "event:funding:달만:amount:krw:50억": [
+        "amount:krw:50억"
+      ],
+      "event:article:f82b0fae3f1de956149cea9c": [
+        "status:observed"
+      ],
+      "event:article:9bb18d41b26381c396b55c80": [
+        "status:shareholder-reaction"
+      ],
+      "event:governance-analysis:상장사들:2026-12-08": [
+        "status:observed"
+      ],
+      "event:policy:supervision:ownership-cap:거래소:2026-W50": [
+        "policy-status:reported"
+      ],
+      "event:article:f0e1102044b51329e0b460d0": [
+        "policy-status:committee-passed"
+      ],
+      "event:alias:상법개정:자사주|legal-reform": [
+        "policy-status:effective"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 224,
+        "telegram_sent_at": "2026-12-08T23:21:52+00:00",
+        "sha256": "642a7e6166516a07fa51965d9228f4b879043ec2256e45dd378279f94316c466",
+        "utf8_bytes": 9277,
+        "visible_utf16_length": 2380,
+        "text": "M&amp;A 브리핑 · 2026.12.09 08:13 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>로아홀딩스그룹, 572억 원 규모 폴라리스우노 인수 완료… 화학소재까지 그룹 제조 밸류체인 완성</b>\n<a href=\"https://www.nbntv.kr/news/articleView.html?idxno=341241\">원문 열기 ↗</a>\n\n2. <b>SK시그넷, SK일렉링크에 흡수합병 결정…내년 2월 11일 합병 예정</b>\n<a href=\"https://www.cbci.co.kr/news/articleView.html?idxno=634484\">원문 열기 ↗</a>\n\n3. <b>국내 1위 농기계 전문기업 대동, 경영권 매각 추진</b>\n<a href=\"https://biz.chosun.com/stock/stock_general/2026/12/08/KVUAGTPYXBHZXANYOTN7JV6YWU/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.mt.co.kr/living/2026/12/08/2026120818442021484\">추가 보도</a>\n\n4. <b>HB인베스트, 다원파워트론 매각에 회수 청신호…투자금 6배 기대</b> · 277억 원\n- 우선협상대상자 선정\n<a href=\"https://www.topdaily.kr/articles/113375\">원문 열기 ↗</a>\n\n5. <b>IBK기업은행, KDB생명 인수 검토…5000억 투입해도 지급여력 105%</b>\n<a href=\"https://www.ezyeconomy.com/news/articleView.html?idxno=242610\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.shinailbo.co.kr/news/articleView.html?idxno=5092502\">추가 보도</a>\n\n6. <b>한투와 매각 협상 결렬된 KDB생명, 기업은행이 인수 검토…자본확충 비용 부담은</b>\n<a href=\"https://www.newsworker.co.kr/news/articleView.html?idxno=518536\">원문 열기 ↗</a>\n\n7. <b>공정위 제재 코앞…OK금융 손보 인수 '안갯속'</b>\n<a href=\"https://www.hankyung.com/article/2026120872941\">원문 열기 ↗</a>\n\n8. <b>금감원, HLB·HLB생명과학 합병에 제동…양사에 공시 정정 요구</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=04539526645676552&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208100012\">공시: 합병 결정</a>\n\n<b>[한국 연계 M&amp;A]</b>\n1. <b>[2보] 삼성전자, 미국 데이터센터 냉각업체 모덱서스 19조원에 인수</b>\n- 계약 체결 | 관련 회사: 최대\n- 대상 지역: 미국\n<a href=\"https://www.yna.co.kr/view/AKR20261209022700003?input=1195m\">원문 열기 ↗</a> · 유사 보도 25건 | <a href=\"https://news.einfomax.co.kr/news/articleView.html?idxno=4448650\">추가 보도</a>\n- 12/8 브리핑: <a href=\"https://www.newspim.com/news/view/20261207000945\">삼성전자, 美 냉각업체 모덱서스 인수설에 \"확정된 사항 없어\" ↗</a>\n- 중요 후속: <a href=\"https://www.radiokorea.com/news/article.php?uid=512025\">삼성전자, 美 데이터센터 냉각업체 모덱서스 인수 추진…20조원 규모</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>하일랜드EP, 디앤티 매각 완료…2년여 만에 엑시트</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202612071751050200103736\">원문 열기 ↗</a>\n\n2. <b>아이텍, 넥스플렉스 인수 계약금 완납…핵심 SI 등극</b>\n<a href=\"https://www.newsis.com/view/NISX20261208_0003900683\">원문 열기 ↗</a>\n\n3. <b>우리투자증권, 한화생명 애큐온 인수 5030억원 주선…임종룡 비은행 승부수</b>\n<a href=\"https://news.mtn.co.kr/article/2026120815192553404\">원문 열기 ↗</a>\n\n4. <b>루멘스바이오스, 폴라리스우노 인수 완료…소재사업 확대</b>\n<a href=\"https://dealsite.co.kr/articles/174275\">원문 열기 ↗</a>\n\n5. <b>배럴, 수영복에서 기능성 언더웨어로…592억원에 컴포트랩 인수 계약</b>\n<a href=\"https://www.venturesquare.net/1134973/\">원문 열기 ↗</a> · 유사 보도 12건 | <a href=\"http://www.beyondpost.co.kr/view.php?ud=202612081619051608205868f676_30\">추가 보도</a>\n\n6. <b>다이나믹솔루션, 로봇 자동화 알짜 ‘흥성엔지니어링’ 77억에 인수…흑자전환 시동</b>\n- 계약 체결\n<a href=\"https://www.nbntv.kr/news/articleView.html?idxno=341240\">원문 열기 ↗</a> · 유사 보도 3건 | <a href=\"https://www.bloter.net/news/articleView.html?idxno=680677\">추가 보도</a>\n\n7. <b>대동, 비상경영 체제 돌입…희망퇴직·자산 매각 추진</b>\n<a href=\"https://www.sentv.co.kr/article/view/sentv202612080271\">원문 열기 ↗</a>\n\n8. <b>'반도체 소재·부품사' 티에스시, 경영권 매각 추진</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202612081021139360108962\">원문 열기 ↗</a>\n\n9. <b>항공우주방산단조 매각 또 불발…GSA PE 새 파트너 물색</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202612081714495640104248\">원문 열기 ↗</a>\n\n10. <b>옹진군 옛 병원선 매각 또 무산…낙찰자 잔금 미납 반복</b>\n<a href=\"https://www.kgnews.co.kr/news/article.html?no=922954\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://news.skbroadband.com/news/articleView.html?idxno=245329\">추가 보도</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>UNIST가 키운 스타트업 15곳, 두달 새 50억원 투자유치</b>\n<a href=\"https://www.newsis.com/view/NISX20261208_0003899771\">원문 열기 ↗</a>\n\n2. <b>UNIST 지원 스타트업 15곳, 두 달간 50억원 투자 유치</b>\n<a href=\"https://www.ulsanpress.net/news/articleView.html?idxno=588616\">원문 열기 ↗</a>\n\n3. <b>UNIST 지원 부울경 스타트업 15곳, 두 달 새 50억 원 투자 유치</b>\n<a href=\"https://www.viva100.com/article/20261208501181\">원문 열기 ↗</a>\n\n4. <b>UNIST 지원 스타트업, 두달새 50억 투자 유치</b>\n<a href=\"http://www.ujeil.com/news/articleView.html?idxno=396638\">원문 열기 ↗</a>\n\n5. <b>업스테이지가 품은 다음, 600억 투자유치…AI 검색 고도화 집중</b>\n<a href=\"https://www.ddaily.co.kr/page/view/2026120818304762373\">원문 열기 ↗</a>\n\n6. <b>[Company Watch] 웍스아웃, 패션업황 변수에 투자유치 '장기전'</b>\n- 시리즈 B\n<a href=\"https://www.thebell.co.kr/free/content/ArticleView.asp?key=202612071401547120101483\">원문 열기 ↗</a>\n\n7. <b>[과기원NOW] UNIST 지원 스타트업 15곳, 두 달만 50억 투자 유치 外</b>\n<a href=\"https://www.dongascience.com/news/view/81315\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>한익스프레스 최대주주 '산뜻'으로 변경…배우자 1인 회사에 넘겨</b>\n<a href=\"https://www.goodkyung.com/news/articleView.html?idxno=294295\">원문 열기 ↗</a>\n\n2. <b>‘행동주의’ 안다자산운용, 오스코텍에 적대적 M&amp;A 문 열라 요구…“초다수결의제 폐지\"</b>\n<a href=\"https://biz.chosun.com/science-chosun/bio/2026/12/08/F2I2FKOPFVG2JOMZWGYR56IH3U/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n\n3. <b>상장사들, 자사주 소각 자꾸 미루면…내년에 경영권 '흔들'사태 맞을 수도</b>\n<a href=\"http://www.nongaek.com/news/articleView.html?idxno=97763\">원문 열기 ↗</a>\n\n<b>[법·제도]</b>\n1. <b>법안소위 못 오른 디지털자산기본법…거래소 지분 규제 '진통'</b>\n<a href=\"https://www.sidae.com/article/2026120813322964311\">원문 열기 ↗</a>\n\n2. <b>김의겸 상법 개정안 법사위 의결…재난 아동 보험 특례 본회의 심의 남아</b>\n<a href=\"https://www.thepowernews.co.kr/view.php?ud=2026120815352029893dfcd109a8_7\">원문 열기 ↗</a>\n\n3. <b>3차 상법 시행 9개월…자사주 보유 상장사 75% 소각 ‘0주’</b>\n<a href=\"https://www.sentv.co.kr/article/view/sentv202612080025\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>그리드위즈 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208900673\">원문 열기 ↗</a>\n\n2. <b>핑거 - 타법인주식및출자증권취득결정</b>\n- 관련 회사: 에프지투자1호\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208900245\">원문 열기 ↗</a>\n\n3. <b>삼성전자 - 타법인주식및출자증권취득결정</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209800008\">원문 열기 ↗</a>\n\n4. <b>사조대림 - 합병등종료보고서(합병)</b>\n- 거래 종결 | 관련 회사: 삼아벤처\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000092\">원문 열기 ↗</a>\n\n5. <b>롯데렌탈 - 주요사항보고서(주식교환ㆍ이전결정)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000290\">원문 열기 ↗</a>\n\n6. <b>한국철강 - 정정명령부과( 2026.11.27. 제출 주요사항보고서(주식교환ㆍ이전 결정) )</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208100003\">원문 열기 ↗</a>\n\n7. <b>HLB - 정정신고서제출요구( 2026.11.27. 제출 증권신고서(합병) )</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208100007\">원문 열기 ↗</a>\n\n8. <b>KISCO홀딩스 - 정정신고서제출요구( 2026.11.27. 제출 증권신고서(주식의포괄적교환ㆍ이전) )</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208100002\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "collection_cutoff_at": "2026-12-08T23:13:07.691418+00:00",
+  "destination": "@mna_news_daily"
+}
