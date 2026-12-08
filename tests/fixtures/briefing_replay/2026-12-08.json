@@ -6,19 +6,22 @@
       "match_event_types": ["mna"],
       "card_count": 1,
       "card_message_patterns": ["테슬라", "스페이스[Xx]|SpaceX", "협상|논의", "종료|결렬|중단|무산"],
-      "card_message_forbidden_patterns": ["계약(?:을)?(?:해지|해제|파기)", "[·|]3[.][456]조달러"]
+      "card_message_forbidden_patterns": ["계약(?:을)?(?:해지|해제|파기)", "[·|]3[.][456]조달러"],
+      "omit_amount": true,
+      "public_section": "해외 주요 M&A"
     },
     {
       "name": "브라이트하우스가 서명한 인수계약의 해지",
       "match_source_urls": ["2026120802002460119a1f309431"],
       "card_count": 1,
-      "card_message_patterns": ["브라이트하우스", "계약.{0,12}(?:해지|해제|종료|무산)"]
+      "card_message_patterns": ["브라이트하우스", "계약.{0,12}(?:해지|해제|종료|무산)"],
+      "public_section": "해외 주요 M&A"
     },
     {
       "name": "롯데렌탈 공개매수 결과",
       "title_contains_any": ["롯데렌탈"],
       "card_count": 1,
-      "card_message_patterns": ["공개매수", "93[.]57%", "1,?176만2,?831주|11,?762,?831주"],
+      "card_message_patterns": ["공개매수", "93[.]57%", "1,?176만2,?831주|11,?762,?831주", "6,?940억"],
       "card_message_forbidden_patterns": ["상장폐지완료"]
     },
     {
@@ -49,7 +52,8 @@
       "card_count": 1,
       "public_section": "한국 연계 M&A",
       "card_message_patterns": ["확정.{0,8}(?:없|않)|미확정"],
-      "card_message_forbidden_patterns": ["20조"]
+      "card_message_forbidden_patterns": ["20조"],
+      "omit_amount": true
     },
     {
       "name": "OK금융의 JTBC 인수전 참여",
@@ -69,7 +73,8 @@
       "name": "NYT의 레터박스드 인수",
       "match_source_urls": ["/20261208500032"],
       "card_count": 1,
-      "public_section": "해외 주요 M&A"
+      "public_section": "해외 주요 M&A",
+      "card_message_patterns": ["계약|합의", "11/9브리핑"]
     },
     {
       "name": "배럴의 컴포트랩 인수",
@@ -131,6 +136,25 @@
       "public_section": "스타트업·IPO",
       "card_message_patterns": ["80억", "시드투자유치"],
       "card_message_forbidden_patterns": ["사용자25만명"]
+    },
+    {
+      "name": "제스폰의 회사 소재지",
+      "match_source_urls": ["202612071006384640106829"],
+      "card_count": 1,
+      "public_section": "국내 M&A"
+    },
+    {
+      "name": "한익스프레스의 국내 명부",
+      "match_source_urls": ["no=418141"],
+      "card_count": 1,
+      "public_section": "국내 M&A"
+    },
+    {
+      "name": "엔켐의 그로우허브 취득 예정일 연기",
+      "match_source_urls": ["20261207900652"],
+      "card_count": 1,
+      "card_message_patterns": ["미정|미확정|추후확정"],
+      "forbidden_facts": ["status:completed"]
     }
   ]
 }
