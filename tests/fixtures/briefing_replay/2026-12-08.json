@@ -20,6 +20,7 @@
     {
       "name": "롯데렌탈 공개매수 결과",
       "title_contains_any": ["롯데렌탈"],
+      "public_section": "국내 M&A",
       "card_count": 1,
       "card_message_patterns": ["공개매수", "93[.]57%", "1,?176만2,?831주|11,?762,?831주", "6,?940억"],
       "card_message_forbidden_patterns": ["상장폐지완료"]

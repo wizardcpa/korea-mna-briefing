@@ -30,12 +30,12 @@ def market(title, snippet=""):
 
 class EvidenceForBoundTargetsTest(TestCase):
     def test_foreign_country_describes_target_not_export_market_or_buyer(self):
-        for title in ("세바, 튀르키예 동물백신 기업 '돌벳' 인수", "세바, 터키 제약회사 '돌벳' 인수"):
+        for title in ("세바, 튀르키예 동물백신 기업 '예시제약' 인수", "세바, 터키 제약회사 '예시제약' 인수"):
             result = market(title)
-            self.assertEqual((result["country"], result["evidence"][0]["target"]), ("TR", "돌벳"))
+            self.assertEqual((result["country"], result["evidence"][0]["target"]), ("TR", "예시제약"))
             self.assertIn("튀르키예", target_market_label(result))
-        for title in ("세바, 튀르키예 수출 기업 '돌벳' 인수", "세바, 튀르키예 수출 업체 돌벳 인수",
-                      "튀르키예 세바, 돌벳 인수"):
+        for title in ("세바, 튀르키예 수출 기업 '예시제약' 인수", "세바, 튀르키예 수출 업체 예시제약 인수",
+                      "튀르키예 세바, 예시제약 인수"):
             self.assertEqual(market(title)["country"], "")
 
     def test_registry_profiles_locate_issuer_only_in_target_role(self):
