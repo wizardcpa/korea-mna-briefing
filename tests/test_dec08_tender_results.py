@@ -11,6 +11,7 @@ from newsclipper.event_history import evaluate_event_history, history_event_id, 
 from newsclipper.issues import IssueCluster
 from newsclipper.models import NewsItem
 from newsclipper.renderers import _telegram_cluster_lines, _telegram_delivered_facts
+from newsclipper.target_market import prepare_target_markets
 from newsclipper.tender_results import bind_tender_results, result_terms, tender_result_rows
 
 DAY = datetime.fromisoformat("2026-12-08T08:10:00+09:00")
@@ -79,6 +80,25 @@ class TenderResultTests(unittest.TestCase):
             self.assertIn(key, shown)
             self.assertEqual(states[key], "updated")
             self.assertIn("status:tender-result-filed", delta[key])
+
+    def test_tender_market_binds_target_and_never_assumes_issuer_country(self):
+        def market(filing_item):
+            row = classify_item(filing_item, load_queries())
+            cluster = IssueCluster("test", row, [row])
+            prepare_target_markets([cluster], DAY.date())
+            return row.item.metadata["_publication_target_market"]
+        report = filing()
+        self.assertEqual(market(report)["country"], "")
+        report = filing()
+        bind_tender_results([report, *result_sources()])
+        resolved = market(report)
+        self.assertEqual(resolved["country"], "KR")
+        self.assertEqual(resolved["evidence"][0]["target"], "롯데렌탈")
+        self.assertIn("kind.krx.co.kr", resolved["evidence"][0]["source_url"])
+        for target, country in [("제삼자", ""), ("레터박스드", "NZ")]:
+            report = filing()
+            report.metadata.update(dart_detail_status="ok", transaction_party_roles={"buyer": ["롯데렌탈"], "target": [target]})
+            self.assertEqual(market(report)["country"], country)
 
     def test_result_form_only_does_not_establish_success(self):
         for form in ("공개매수신고서", "공개매수에관한의견표명서", "[기재정정]공개매수결과보고서"):

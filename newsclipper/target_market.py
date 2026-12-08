@@ -25,6 +25,7 @@ from newsclipper.official_geography import KST, OfficialCountryLookup, verified_
 from newsclipper.dedupe import canonical_article_url_key
 from newsclipper.sources.title_recovery import _is_public_article_url
 from newsclipper.tender_terms import reviewed_offer_parties
+from newsclipper.tender_results import disclosed_result_target
 from newsclipper.reported_milestones import reviewed_recap
 
 PROFILES = Path(__file__).resolve().parents[1] / "config" / "target-market-profiles.json"
@@ -357,6 +358,11 @@ def assess_target_market(cluster, profiles):
             investors = {v.casefold() for v in roles.get("investor", [])}
             korean_participant |= any(record["country"] == "KR" and any(
                 name.casefold() in investors for name in _profile_names(record)) for record in profiles)
+        if tender_target := disclosed_result_target(item):
+            for record in profiles:
+                if tender_target in _profile_names(record):
+                    add(record["country"], record["canonical_name"], "tender_result_target_profile", record["source_url"])
+            continue
         explicit_targets = ownership_headline_roles(item.title).get("target", [])
         if owner := _CONTROL_SALE.match(head):
             explicit_targets.append(owner["actor"])

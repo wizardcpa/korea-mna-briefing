@@ -138,6 +138,28 @@ def bind_tender_results(items: list[NewsItem]) -> None:
             filing.metadata["tender_result_evidence"] = evidence
 
 
+def disclosed_result_target(item: NewsItem) -> str:
+    """Locate the target only when the result evidence identifies its role."""
+    issuer = _target(item)
+    if not issuer:
+        return ""
+    roles = item.metadata.get("transaction_party_roles")
+    if item.metadata.get("dart_detail_status") == "ok" and isinstance(roles, dict):
+        targets, buyers = roles.get("target"), roles.get("buyer")
+        if isinstance(targets, list) and len(targets) == 1 and isinstance(targets[0], str) and targets[0]:
+            if isinstance(buyers, list) and buyers and targets[0] not in buyers:
+                return targets[0]
+        if targets or buyers:
+            return ""
+    evidence = item.metadata.get("tender_result_evidence")
+    shares = evidence.get("shares") if isinstance(evidence, dict) else None
+    if isinstance(shares, dict) and isinstance(shares.get("text"), str) and shares.get("source"):
+        accepted = _accepted_quantity(shares["text"], issuer)
+        if accepted and accepted[0] != issuer and accepted[1] == shares.get("value"):
+            return issuer
+    return ""
+
+
 def result_for_items(items: list[ClassifiedItem]) -> NewsItem | None:
     filings = [row.item for row in items if _target(row.item)]
     return filings[0] if len(filings) == 1 else None
