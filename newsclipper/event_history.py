@@ -1647,6 +1647,17 @@ def _issuer_response_pair(items: list[ClassifiedItem], parties: list[str]) -> tu
     return next(iter(observed)) if len(observed) == 1 else None
 
 
+def _issuer_own_sale_response(title: str) -> tuple[str, str] | None:
+    """An issuer explicitly responding to its own controlling-stake sale."""
+    match = re.match(r"^([\w&]+)\s*[,，]?\s+경영권\s+매각(?:설|\s*추진)", title)
+    if match and re.search(r"(?:회사\s*측|회사|사측)(?:은|는)?\s*[“'\"]", title):
+        subject = canonical_company_name(match[1])
+        status = _deal_disclaimer_status_fact(title)
+        if subject and status:
+            return subject, status
+    return None
+
+
 def _receipt_identity_comparison_facts(
     cards: list[tuple[str, str, datetime]],
     current_items: dict[str, list[ClassifiedItem]], events: dict[str, Any],
@@ -1677,6 +1688,14 @@ def _receipt_identity_comparison_facts(
         if (pair := _issuer_response_pair(current_items[event_id], parties))
         and not {"status:unconfirmed", "status:denied"}.intersection(events[event_id].get("facts", []))
     }
+    own_sale_responses = {}
+    for event_id, items in current_items.items():
+        if event_id.startswith("event:ownership-transfer:"):
+            target = canonical_company_name(event_id.removeprefix("event:ownership-transfer:"))
+            for row in items:
+                response = _issuer_own_sale_response(row.item.title)
+                if response and response[0] == target:
+                    own_sale_responses.setdefault(response, set()).add(event_id)
     wanted_analyses: dict[tuple[str, str], set[str]] = {}
     wanted_corrections: dict[tuple[str, str], set[str]] = {}
     inquiry_commentaries: dict[tuple[str, str], list[ClassifiedItem]] = {}
@@ -1756,7 +1775,7 @@ def _receipt_identity_comparison_facts(
             wanted.setdefault(next(iter(signatures)), set()).add(event_id)
     if not (wanted or wanted_analyses or wanted_corrections or wanted_owner_results or wanted_scopes
             or inquiry_steps or wanted_bridges or named_deal_parties or operator_purchases or merger_reviews
-            or signed_exchanges or known_transfers) or not cards:
+            or signed_exchanges or known_transfers or own_sale_responses) or not cards:
         return {}
     current_time = as_of or (max(sent_at for _title, _url, sent_at in cards) if cards else None)
     from newsclipper.classifier import classify_item
@@ -1777,6 +1796,17 @@ def _receipt_identity_comparison_facts(
         }
         if not sent_entries:
             continue
+        # A legacy short-name ledger can omit the issuer's actual public
+        # response. Compare only the same quoted response about its own sale.
+        if own_sale_responses and timedelta(0) < current_time - sent_at <= HEADLINE_BRIDGE_WINDOW:
+            old_response = _issuer_own_sale_response(title)
+            if old_response in own_sale_responses and any(
+                key.startswith("event:ownership-transfer:")
+                and canonical_company_name(key.removeprefix("event:ownership-transfer:")) == old_response[0]
+                for key in sent_entries
+            ):
+                for event_id in own_sale_responses[old_response]:
+                    result.setdefault(event_id, set()).add(old_response[1])
         # A response to a reported resale should point back to the actual
         # headline that readers saw. Require its same ledger owner, sent
         # timestamp, primary URL and named target as well as the sale action.

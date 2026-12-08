@@ -125,3 +125,22 @@ class IssuerResponseTest(unittest.TestCase):
             self.assertIsNone(prior(wrong), wrong)
         self.assertIsNone(prior("삼성전자, 냉각기업과 인수 협상", issuer_title=title.replace("모덱서스", "냉각기업"),
                                 event_id=pair_id.replace("모덱서스", "냉각기업")))
+
+    def test_repeat_of_issuers_own_sale_response_survives_legacy_ledger_name(self):
+        current = self.news('다올투자증권 경영권 매각설…회사는 “결정된 사항 없다”')
+        prior = '다올증권, 경영권 매각 추진…회사측은 "구체적 결정사항 없어"'
+        current_id = "event:ownership-transfer:다올투자증권"
+        previous, url = DAY - timedelta(days=1), "https://example.org/previous-dispatch"
+        key = "event:ownership-transfer:다올증권"
+
+        def already_sent(title, owner):
+            facts = _receipt_identity_comparison_facts(
+                [(title, url, previous)], {current_id: [current]}, {owner: {"last_sent": previous.isoformat()}},
+                {event_url_hash(url): {owner}}, as_of=DAY,
+            )
+            return facts.get(current_id, set())
+
+        self.assertIn("status:unconfirmed", already_sent(prior, key))
+        self.assertNotIn("status:unconfirmed", already_sent(prior, "event:ownership-transfer:다올저축은행"))
+        self.assertNotIn("status:unconfirmed", already_sent(prior.replace("다올증권", "누리증권"), key))
+        self.assertNotIn("status:unconfirmed", already_sent(prior.replace("회사측은", "전문가는"), key))
