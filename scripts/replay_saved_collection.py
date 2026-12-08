@@ -427,6 +427,10 @@ def editorial_checks(golden, cards, events, event_facts, delivered_facts, newly_
             if "candidate_status" in group:
                 checks[name + ":candidate_history_status"] = bool(candidates) and all(
                     e.get("status") == group["candidate_status"] for e in candidates)
+            if country := group.get("candidate_target_country"):
+                checks[name + ":candidate_target_country"] = bool(candidates) and all(
+                    (event.get("target_market") or {}).get("country") == country for event in candidates
+                )
             if group.get("candidate_required_parties"):
                 parties = {normalize(value) for value in group["candidate_required_parties"]}
                 checks[name + ":candidate_subject"] = bool(candidates) and all(
