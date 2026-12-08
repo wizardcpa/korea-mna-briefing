@@ -4,13 +4,13 @@
   "input_sha256": "954cb54d9536515574f6d9c3d0f63830bbf3a5aa42d614a1b9f097eaebbaef9f",
   "history_sha256": "313606e50f096a9c793a7806b35e3ae2dbc1db7521bd32de0a0c438850042f12",
   "review": {
-    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
-    "reference_telegram_sha256": "8c055ab0c9e856594929858e22f7f0ccb9929568c6993908435c3e1021c57934",
+    "reference_commit": "4916b04ca138e1622bc465951d13288441881342",
+    "reference_telegram_sha256": "6a8d63a04167b8f5c5a4e0d7f02ffed85a2f4e3c00bf40983650c8093b87506d",
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/42718239894",
     "history_commit": "c2730ac2e8ed5981b43b9c28bb5b0955240ab628",
     "dispatched_cards": 26,
     "control_cards": 25,
-    "reason": "당일 발송 26건과 고정 코드 재생 25건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+    "reason": "합병 공시의 당사자와 예정 기일을 공식 원문의 합병 상대방·비율·합병기일과 대조했다. 레시피그룹, 머슬암드 합병 결정…합병기일 2026.11.30."
   },
   "known_issues": [
     {
@@ -307,10 +307,7 @@
       "event_id": "event:deal:레시피그룹|머슬암드|merger",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109000190",
       "section": "주요 공시",
-      "headline": "레시피그룹 - 회사합병결정",
-      "notes": [
-        "- 관련 회사: 머슬암드"
-      ],
+      "headline": "레시피그룹, 머슬암드 합병 결정…합병기일 2026.11.30",
       "stage": "확정 딜/공시",
       "deal_status": "announced",
       "terms": [
