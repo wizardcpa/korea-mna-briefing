@@ -1134,6 +1134,7 @@ def render_markdown(briefing: Briefing) -> str:
                     disclosure_title=delivery_cluster_title(cluster) if _cluster_primary_item(cluster).item.origin == "dart" else None,
                     display_section_override=section,
                     editorial_item=_cluster_editorial_item(cluster),
+                    termination=termination_evidence(cluster),
                 )
             )
             if filing := supporting_transaction_filing(cluster):
@@ -1262,6 +1263,7 @@ def render_html(briefing: Briefing) -> str:
                 display_section_override=section,
                 geography_override=public_cluster_geography(_presentation_anchor(cluster)),
                 editorial_item=_cluster_editorial_item(_presentation_anchor(cluster)),
+                termination=termination_evidence(_presentation_anchor(cluster)),
             ) + (f'<p><a href="{html.escape(filing["source_url"], quote=True)}">{html.escape(filing["label"])}</a></p>'
                  if (filing := supporting_transaction_filing(_presentation_anchor(cluster))) else ""
             ) + ("".join(f'<p>공동투자: <a href="{html.escape(item.item.url, quote=True)}">{html.escape(_participation_display_label(evidence))}</a></p>'
@@ -1389,21 +1391,20 @@ def _markdown_item(
     disclosure_title: str | None = None,
     display_section_override: str | None = None,
     editorial_item: ClassifiedItem | None = None,
+    termination: dict | None = None,
 ) -> list[str]:
     editorial = editorial_item or item
-    lines = [f"### {disclosure_title or item.item.title}"]
-    companies = filing_display_text(item.item, _companies(item))
+    title = termination["title"] if termination else disclosure_title or item.item.title
+    lines = [f"### {title}"]
+    companies = "" if termination else filing_display_text(item.item, _companies(item))
     if companies:
         lines.append(f"- 관련 회사: {companies}")
     display_section = display_section_override or _display_section(item)
     if display_section != editorial.stage:
         lines.append(f"- 표시 섹션: {display_section}")
-    lines.extend(
-        [
-            f"- 수집 기준 기사시각: {_fmt_optional_dt(item.item.published_at)}",
-            f"- 요약: {filing_display_text(item.item, item.summary) if disclosure_title else item.summary}",
-        ]
-    )
+    lines.append(f"- 수집 기준 기사시각: {_fmt_optional_dt(item.item.published_at)}")
+    if not termination:
+        lines.append(f"- 요약: {filing_display_text(item.item, item.summary) if disclosure_title else item.summary}")
     status_label = _telegram_title_tag(editorial)
     if status_label:
         lines.append(f"- 상태: {status_label}")
@@ -1425,6 +1426,7 @@ def _html_card(
     display_section_override: str | None = None,
     geography_override: str | None = None,
     editorial_item: ClassifiedItem | None = None,
+    termination: dict | None = None,
 ) -> str:
     editorial = editorial_item or item
     display_section = display_section_override or _display_section(item)
@@ -1446,14 +1448,17 @@ def _html_card(
         tags.append(geography_label)
     tags.append(editorial.sector)
     tag_html = "".join(f"<span class=\"tag\">{html.escape(tag)}</span>" for tag in tags)
-    companies = filing_display_text(item.item, _companies(item))
+    title = termination["title"] if termination else disclosure_title or item.item.title
+    summary = filing_display_text(item.item, item.summary) if disclosure_title else item.summary
+    summary_html = "" if termination else f'<div class="summary">{html.escape(summary)}</div>'
+    companies = "" if termination else filing_display_text(item.item, _companies(item))
     company_html = f"<div class=\"company\">{html.escape(companies)}</div>" if companies else ""
     time_html = f"<div class=\"time\">수집 기준 기사시각: {html.escape(_fmt_optional_dt(item.item.published_at))}</div>"
     return f"""<article class="card">
   {company_html}
   {time_html}
-  <div class="title">{html.escape(disclosure_title or item.item.title)}</div>
-  <div class="summary">{html.escape(filing_display_text(item.item, item.summary) if disclosure_title else item.summary)}</div>
+  <div class="title">{html.escape(title)}</div>
+  {summary_html}
   <div class="tags">{tag_html}</div>
   <a href="{html.escape(item.item.url)}" target="_blank" rel="noreferrer">원문 보기</a>
 </article>"""
@@ -7160,19 +7165,21 @@ def _cluster_to_dict_with_entity_identity(
         "title_presentation": {
             "source_title": primary.item.title,
             "display_title": display_title,
-            "changes": (["financing_options"] if presentation["title"] and primary.item.metadata.get("corporate_equity_review") else
+            "changes": (["confirmed_termination"] if termination_evidence(cluster) else
+                        ["financing_options"] if presentation["title"] and primary.item.metadata.get("corporate_equity_review") else
                         ["voting_cap_terms"] if presentation["title"] and primary.item.metadata.get("voting_cap_subscription_evidence") else
                         ["diligence_schedule"] if diligence_schedule(cluster.items) else
                         ["exchange_signed"] if primary.item.metadata.get("_exchange_update", {}).get("fact") == "status:exchange-signed" else
                         ["exchange_schedule_change"] if primary.item.metadata.get("_exchange_update") else
                         ["filing_presentation"] if presentation["title"] and primary.item.origin == "dart" else
+                        ["complete_source_clause"] if presentation["title"] and _confirmed_funding_prefix(primary) == display_title else
                         ["funding_amount_uncertainty"] if presentation["title"] else
                         ["complete_source_clause"] if complete_headline_prefix(primary.item.title, source_url=primary.item.url) else
                         ["primary_event_clause"] if headline_primary_transaction_clause(primary.item.title) != primary.item.title else
                         ["display_cleanup"] if display_title != primary.item.title else []),
         },
         "funding_amount_review": funding_amount_review(cluster),
-        "summary": primary.summary,
+        "summary": display_title if termination_evidence(cluster) else primary.summary,
         **({"tender_result_evidence": filing.metadata["tender_result_evidence"]}
            if (filing := result_for_items(cluster.items)) and filing.metadata.get("tender_result_evidence") else {}),
         "display_metadata": [label for label, _facts in supplements] + ([market_label] if (market_label := _public_market_label(cluster)) else []),

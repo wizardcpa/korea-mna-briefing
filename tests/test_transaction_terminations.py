@@ -6,10 +6,10 @@ from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries
 from newsclipper.event_history import history_event_id, material_event_facts
 from newsclipper.issues import IssueCluster
-from newsclipper.models import NewsItem
+from newsclipper.models import Briefing, NewsItem
 from newsclipper.renderers import (
     _has_official_transaction_source, _overseas_major_deal_materiality,
-    delivery_cluster_title, filter_telegram_delivery_clusters,
+    delivery_cluster_title, filter_telegram_delivery_clusters, render_html, render_markdown,
 )
 from newsclipper.reported_milestones import supporting_transaction_filing
 from newsclipper.target_market import assess_target_market
@@ -74,6 +74,21 @@ class TransactionTerminations(unittest.TestCase):
             if earlier:
                 row.item.published_at = AT - timedelta(days=1)
             self.assertIsNone(termination_evidence(bind(row)))
+
+    def test_html_and_markdown_show_only_the_bound_parties_and_legal_stage(self):
+        title = "美 브라이트하우스, 41억달러 인수 무산에 주가 20% 급락"
+        body = "브라이트하우스는 아쿠아리안캐피털 계열사와 체결했던 인수합병 계약을 해지했다고 공시했다."
+        row = article(title, body, "https://paper.example.kr/test")
+        cluster = bind(row)
+        row.item.metadata["companies"] = ["설명했다", "급락"]
+        briefing = Briefing(AT, [row], [], delivery_clusters=[cluster])
+        for render in (render_markdown, render_html):
+            with self.subTest(render=render.__name__):
+                output = render(briefing)
+                self.assertIn("인수합병 계약 해지", output)
+                self.assertIn("bhf-20261207.htm", output)
+                self.assertNotIn("설명했다", output)
+                self.assertNotIn("주가 20%", output)
 
     def test_issuer_confirmed_termination_despite_stock_move_preserves_evidence_gate(self):
         title = "美 알파보험, 41억달러 인수 무산에 주가 20% 급락"
