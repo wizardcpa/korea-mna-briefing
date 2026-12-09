@@ -1,0 +1,201 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-12-10:48427802720",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-12-10",
+  "generated_at": "2026-12-09T23:18:14.075764+00:00",
+  "sent_at": "2026-12-09T23:21:44+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "48427802720",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "4ede9ae06f6e789c2699c1b73e4b3ce53b59c822",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/48427802720"
+  },
+  "artifact": {
+    "name": "ma-briefing-48427802720",
+    "telegram_path": "2026-12-10/telegram.txt",
+    "briefing_json_path": "2026-12-10/briefing.json"
+  },
+  "source_message": {
+    "sha256": "7c70ceaebef4f7179e5e70421196263e32baeaa1d4cd54a1e6cabde2fc10d809",
+    "utf8_bytes": 7275,
+    "visible_utf16_length": 1893
+  },
+  "briefing": {
+    "card_count": 29,
+    "card_count_basis": "rendered_headlines",
+    "event_count": 29,
+    "event_ids": [
+      "event:ownership-transfer:다올투자증권",
+      "event:ownership-transfer:인천석화",
+      "event:ownership-transfer:나선다",
+      "event:deal:sk|인천석유화학|acquisition",
+      "event:ownership-transfer:척추임플란트회사",
+      "event:ownership-transfer:대동",
+      "event:deal:경남도|양행|merger",
+      "event:article:2334a9507c000cfc339f39d3",
+      "event:deal:kdb생명|산은|merger",
+      "event:ownership-transfer:7번",
+      "event:deal:ibk연금보험|kdb생명|failed-deal",
+      "event:ownership-transfer:통신",
+      "event:ownership-transfer:모덱서스",
+      "event:ownership-transfer:오르비텍항공사업부",
+      "event:ownership-transfer:웅진",
+      "event:ownership-transfer:티맵",
+      "event:ownership-transfer:빚에",
+      "event:ownership-transfer:스틸코드",
+      "event:deal:베스트플래닝|케이알에이아이|acquisition",
+      "event:deal:다원시스|워트인텔리전스|acquisition",
+      "event:deal:유엔에이디지탈|유엔에이엔지니어링|acquisition",
+      "event:article:320bbf049c1530e9640dd887",
+      "event:deal:코오롱|코오롱티슈진주식회사kolontissuegene|acquisition",
+      "event:ownership-transfer:메타바이오메드",
+      "event:deal:아워홈|한화|strategic-stake",
+      "event:funding:2기:amount:krw:343억",
+      "event:article:f920a29f1ef2189b8ed4cb6f",
+      "event:funding:채널코퍼레이션:round:pre-ipo",
+      "event:deal:루멘스바이오스|폴라리스우노|strategic-stake"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:다올투자증권": [
+        "party:수협은행",
+        "stage:ongoing",
+        "status:denied",
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:인천석화": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:나선다": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:deal:sk|인천석유화학|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:척추임플란트회사": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:대동": [
+        "control:control_transfer",
+        "price:8500억원",
+        "status:observed"
+      ],
+      "event:deal:경남도|양행|merger": [
+        "status:observed"
+      ],
+      "event:article:2334a9507c000cfc339f39d3": [
+        "status:observed"
+      ],
+      "event:deal:kdb생명|산은|merger": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:7번": [
+        "status:failed"
+      ],
+      "event:deal:ibk연금보험|kdb생명|failed-deal": [
+        "status:failed"
+      ],
+      "event:ownership-transfer:통신": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:모덱서스": [
+        "party:삼전",
+        "party:하만",
+        "price:19.2조원",
+        "price:19조원",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:ownership-transfer:오르비텍항공사업부": [
+        "control:business_transfer",
+        "party:알멕",
+        "party:오르비텍",
+        "price:330억원"
+      ],
+      "event:ownership-transfer:웅진": [
+        "party:프리드라이프",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:티맵": [
+        "party:골드만삭스"
+      ],
+      "event:ownership-transfer:빚에": [
+        "control:control_transfer",
+        "price:1조원"
+      ],
+      "event:ownership-transfer:스틸코드": [
+        "status:failed"
+      ],
+      "event:deal:베스트플래닝|케이알에이아이|acquisition": [
+        "party:베스트플래닝",
+        "party:케이알에이아이",
+        "party:케이알엠",
+        "status:observed"
+      ],
+      "event:deal:다원시스|워트인텔리전스|acquisition": [
+        "filing:share-disposal",
+        "party:다원시스",
+        "party:다원파워트론"
+      ],
+      "event:deal:유엔에이디지탈|유엔에이엔지니어링|acquisition": [
+        "party:유엔에이디지탈",
+        "party:유엔에이엔지니어링",
+        "status:observed"
+      ],
+      "event:article:320bbf049c1530e9640dd887": [
+        "control:business_transfer",
+        "party:글래드호텔앤리조트",
+        "status:observed"
+      ],
+      "event:deal:코오롱|코오롱티슈진주식회사kolontissuegene|acquisition": [
+        "party:코오롱",
+        "status:observed"
+      ],
+      "event:ownership-transfer:메타바이오메드": [
+        "party:메타바이오메드",
+        "status:tender-offer"
+      ],
+      "event:deal:아워홈|한화|strategic-stake": [
+        "status:observed"
+      ],
+      "event:funding:2기:amount:krw:343억": [
+        "amount:krw:343억"
+      ],
+      "event:article:f920a29f1ef2189b8ed4cb6f": [
+        "price:600억원"
+      ],
+      "event:funding:채널코퍼레이션:round:pre-ipo": [
+        "amount:krw:300억",
+        "round:pre-ipo"
+      ],
+      "event:deal:루멘스바이오스|폴라리스우노|strategic-stake": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 225,
+        "telegram_sent_at": "2026-12-09T23:21:44+00:00",
+        "sha256": "7c70ceaebef4f7179e5e70421196263e32baeaa1d4cd54a1e6cabde2fc10d809",
+        "utf8_bytes": 7275,
+        "visible_utf16_length": 1893,
+        "text": "M&amp;A 브리핑 · 2026.12.10 08:12 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>자본시장대전환위 \"유진의 다올證 100% 인수 요구설, 사실무근\"</b>\n- 관련 회사: 수협은행\n<a href=\"https://news.einfomax.co.kr/news/articleView.html?idxno=4448682\">원문 열기 ↗</a> · 유사 보도 4건 | <a href=\"https://www.joongangenews.com/news/articleView.html?idxno=569948\">추가 보도</a>\n- 중요 후속: <a href=\"https://biz.chosun.com/stock/market_trend/2026/12/10/KAEZUSKS3VDQ7COQSTKMBG2G5Y/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">100% 공개매수 요구하면 무산될 수도... 유진·다올證 M&amp;A 내년 초 윤곽</a>\n\n2. <b>'79년 역사' 대동, 경영권 매각 나선다</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=02699446645676880&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a>\n\n3. <b>'빅5'병원 납품 코스닥 상장 척추임플란트회사 M&amp;A 매물로</b>\n<a href=\"https://www.hankyung.com/article/202612099158r\">원문 열기 ↗</a>\n\n4. <b>BNK 양행 합병 논의에 지역금융 독립성 쟁점…경남도·창원시 대응 주목</b>\n<a href=\"https://weekly.hankooki.com/news/articleView.html?idxno=7198012\">원문 열기 ↗</a>\n\n5. <b>홈플러스 새 주인 찾나 했는데…마트가 탐나나, 땅이 탐나나</b>\n<a href=\"https://www.mt.co.kr/living/2026/12/09/2026120915285923233\">원문 열기 ↗</a>\n\n6. <b>산은, KDB생명-IBK연금 합병 추진···묘수일까</b>\n<a href=\"https://www.sisajournal-e.com/news/articleView.html?idxno=425675\">원문 열기 ↗</a>\n\n7. <b>7번 매각 불발된 KDB생명…IBK 장민영 앞에 놓인 고민들</b>\n<a href=\"https://www.peoplewatch.co.kr/article/view/ppw202612090009\">원문 열기 ↗</a>\n\n8. <b>일곱 번 매각 무산된 KDB생명…IBK연금보험과 합병 검토</b>\n<a href=\"https://www.sedaily.com/article/20124787?ref=naver\">원문 열기 ↗</a> · 유사 보도 3건 | <a href=\"https://daily.hankooki.com/news/articleView.html?idxno=1434001\">추가 보도</a>\n\n9. <b>통신·정유도 민간 소유인데…코인거래소만 지분 강제매각, 이억원 금융위의 '헐값 몰수' 논란 - 경제 | 기사</b>\n<a href=\"https://news.tf.co.kr/read/economy/2398938.htm\">원문 열기 ↗</a>\n\n10. <b>골드만삭스, 티맵 인수 추진 본궤도… 인수금융 주선사에 NH투자證</b>\n<a href=\"https://biz.chosun.com/stock/market_trend/2026/12/09/OR4RCPEYEJDXPPOEPK32HEJETA/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n\n11. <b>농기계 1위 대동이 어쩌다…1조 빚에 경영권 매각까지 검토</b>\n<a href=\"https://www.yeongnam.com/web/view.php?key=20261209029495719\">원문 열기 ↗</a>\n\n<b>[한국 연계 M&amp;A]</b>\n1. <b>삼성전자, 美 모덱서스 19조원에 인수…역대 최대 M&amp;A</b>\n- 계약 체결 | 관련 회사: 하만, 삼전\n- 대상 지역: 미국\n<a href=\"http://www.kjdaily.com/article.php?aid=1796830306694925276\">원문 열기 ↗</a> · 유사 보도 78건 | <a href=\"https://www.newstree.kr/article/view/ntr202612090002\">추가 보도</a>\n- 중요 후속: <a href=\"http://www.srtimes.kr/news/articleView.html?idxno=219835\">삼성전자, 19.2조 투입 美 AIDC 냉각 선도기업 모덱서스 인수</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>SK이노베이션, 인천석화 지분 50% 매각 추진</b>\n<a href=\"https://www.investchosun.com/site/data/html_dir/2026/12/09/2026120980185.html\">원문 열기 ↗</a>\n\n2. <b>SK, 인천석유화학 지분 50% 매각…리밸런싱 숨통 트였다</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=680838\">원문 열기 ↗</a>\n\n3. <b>대동, M&amp;A 매물설에 \"확정된 바 없다\"…비상경영 속 자구책 검토</b>\n<a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=630459\">원문 열기 ↗</a> · 유사 보도 6건 | <a href=\"https://news.tf.co.kr/read/economy/2398798.htm\">추가 보도</a>\n- 중요 후속: <a href=\"https://www.sentv.co.kr/article/view/sentv202612090109\">대동, 경영권 매각 카드 꺼냈다…1년 내 만기 8500억</a>\n\n4. <b>알멕, 오르비텍 항공사업부 330억에 인수…항공부품 진출</b>\n<a href=\"http://www.ferrotimes.com/news/articleView.html?idxno=51963\">원문 열기 ↗</a>\n\n5. <b>웅진, 렉스필드CC 편입 때 961억 회계이익...2년도 안 돼 매각 추진</b>\n- 우선협상대상자 선정 | 관련 회사: 프리드라이프\n<a href=\"https://www.insight.co.kr/news/585460\">원문 열기 ↗</a> · 유사 보도 4건 | <a href=\"https://www.financialpost.co.kr/news/articleView.html?idxno=305816\">추가 보도</a>\n\n6. <b>'조현상 친구' 안성훈 사장, 스틸코드 매각 무산에도 승진</b>\n<a href=\"https://dealsite.co.kr/articles/174297\">원문 열기 ↗</a>\n\n<b>[지분투자]</b>\n1. <b>한화, 구본성 아워홈 지분 3% 추가 인수…보유율 53.62%</b>\n<a href=\"http://www.4th.kr/news/articleView.html?idxno=2123823\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>동문까지 문호 넓힌 SNU 빅스케일업 2기, 343억원 투자유치 '성과'</b>\n<a href=\"https://www.mt.co.kr/future/2026/12/10/2026120910181678492\">원문 열기 ↗</a>\n\n2. <b>업스테이지 품에 안긴 다음, 600억 투자 유치…AI 검색 강화</b>\n<a href=\"https://www.sedaily.com/article/20124531?ref=naver\">원문 열기 ↗</a>\n\n3. <b>'AI 메신저' 채널코퍼레이션, 300억 프리IPO 투자 유치</b>\n<a href=\"https://www.hankyung.com/article/202612090110r\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>폴라리스우노 최대주주 루멘스바이오스로 변경</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=419476\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>케이알엠, 케이알에이아이 주식 190억 원에 처분 결정 · 처분 예정일 2027.04.30</b>\n- 관련 회사: 베스트플래닝\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209000370\">원문 열기 ↗</a>\n\n2. <b>다원시스 - [기재정정]타법인주식및출자증권처분결정</b>\n- 정정 사유: 타법인 주식 처분 완료에 따른 정정신고 | 관련 회사: 다원파워트론\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209900369\">원문 열기 ↗</a>\n\n3. <b>유엔에이디지탈 - 주식교환ㆍ이전결정</b>\n- 관련 회사: 유엔에이엔지니어링\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209000305\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209000332\">공시: 주식교환·이전</a>\n\n4. <b>글래드호텔앤리조트 - 영업양도결정</b>\n- 대상 지역: 한국\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209000140\">원문 열기 ↗</a>\n\n5. <b>코오롱, 코오롱티슈진 주식회사 주식 약 1,000억 원에 취득 결정 · 취득 예정일 2026.12.22</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209800155\">원문 열기 ↗</a>\n\n6. <b>메타바이오메드 - 공개매수에관한의견표명서</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209000183\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "collection_cutoff_at": "2026-12-09T23:12:09.148593+00:00",
+  "destination": "@mna_news_daily"
+}
