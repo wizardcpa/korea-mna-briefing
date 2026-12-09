@@ -162,6 +162,8 @@ python scripts/replay_briefing_sequence.py --manifest <sequence.json> --ledger <
 
 코드·설정·테스트를 main에 올리거나 PR을 열면 `Briefing regression tests`가 전체 unittest를 실행합니다. 이 워크플로에는 발송용 비밀값을 전달하지 않으며 Telegram 발송 단계도 없습니다. 실제 발송은 별도의 `Daily Korean M&A Briefing` 워크플로가 담당합니다.
 
+`newsclipper/`·설정·재생 스크립트를 바꾸는 PR은 `Archived briefing review`도 실행합니다. 가장 최근 발송일과, 검토된 기준(`tests/fixtures/approved_briefings/`)이 있는 최근 발송일 6일을 실행기 7대에 하루씩 나눠, 그날의 발송 전 원장으로 다시 만든 메시지를 기준과 비교합니다(약 15분). 기준 추가가 밀려도 검사 대상이 기준 없는 날로만 채워지지 않게 하려는 것입니다. 기준과 다르거나 실행 검증이 실패하면 작업이 실패합니다. 가장 최근 발송일은 대개 기준이 아직 없으므로 `홀드아웃·실제 발송 대비`로 표시하고, 실제 발송과의 차이 건수만 보고합니다. 그 수정이 맞춰 보지 않은 다음 날 메시지에서 무엇이 달라지는지 보는 용도이며, 작업을 실패시키지는 않습니다. 21일을 순서대로 이어서 재생하는 검사(1.5~2.5시간)는 PR마다 새 커밋에 취소돼 끝나지 않았으므로 수동 실행(`days`, `sequence` 입력)으로만 돌립니다.
+
 공시의 정정 전·후 표에서는 공개 금액과 이력 비교 금액이 같은 정정 후 열을 사용합니다. 빈칸·삭제·누락된 정정 후 값을 정정 전 값이나 정정 사유로 채우지 않으며, 표가 끝나면 열 위치를 초기화합니다. 이 원칙은 새 공시 수집에 적용하고 이미 보관된 원자료와 발송 기록은 고쳐 쓰지 않습니다.
 
 잘못 저장된 사건 비교 이력은 `.briefing-state/corrections/`의 검토된 교정 계획으로 한정해 고칩니다. 원래 발송 영수증은 수정하지 않습니다. 이미 수집한 기사를 다시 해석한 사실은 `reviewed_comparison_facts`에 비교용으로만 보존하며, 실제 발송 사실로 승격하지 않습니다. 잘못 표시된 사실은 `reviewed_comparison_excluded_facts`로 비교에서만 제외하고 원래 `facts`와 영수증은 보존합니다. 나중에 실제로 해당 사실을 달성해 발송하면 그 제외를 해제합니다. 출처로 확인한 이전 사건 ID는 `reviewed_history_aliases`로 한 원장 항목에 연결하고 자동 추출 결과로 이 목록을 확장하지 않습니다. `python -m newsclipper.repair_event_ledger --ledger <ledger.json> --plan <correction.json> --evidence-root .`는 기본적으로 검증만 하며, `--apply`를 명시해야 적용합니다. 근거 파일 해시와 각 항목의 교정 전 내용이 일치해야 하고, 다른 기사·새 관측을 덮어쓰거나 새 발송 시각을 만들 수 없습니다.

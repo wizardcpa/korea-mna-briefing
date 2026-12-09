@@ -10,10 +10,10 @@
 
 ## 새 날짜와 의도한 변경의 승인
 
-1. PR의 **approved-mornings** 작업은 수집본과 날짜별 실제 발송 전 원장을 복원한다. 7개 작업이 각각 3일을 재생한다. 작업 산출물에서 해당 날짜의 snapshot-diff.json, proposed-snapshot.json, preview/briefing.json, preview/telegram.txt를 읽는다. 새 날짜는 실제로 발송한 카드와 대조한 결과도 compared_to_actual_dispatch에 남는다.
+1. PR의 **approved-mornings** 작업은 수집본과 날짜별 실제 발송 전 원장을 복원한다. PR에서는 가장 최근 발송일(홀드아웃)과 기준 파일이 있는 최근 발송일 6일을 7개 작업이 하루씩 재생한다(수동 실행은 `days` 입력으로 일수를 바꾼다). 작업 산출물에서 해당 날짜의 snapshot-diff.json, proposed-snapshot.json, preview/briefing.json, preview/telegram.txt를 읽는다. 새 날짜는 실제로 발송한 카드와 대조한 결과도 compared_to_actual_dispatch에 남는다.
 2. 파일의 before/after 원문 링크와 기사의 발행 시각을 대조한다. 이전 브리핑 링크는 그 날짜의 발송 영수증, 공시 조건은 신고서로 확인한다. 기존 기준은 근거가 확인된 차이만 갱신한다. 새 날짜는 제안 파일의 카드 전체를 검토해 YYYY-MM-DD.json으로 추가하고, 알려진 오류는 그 근거와 함께 분리한다.
-3. review.reference_commit과 review.reference_telegram_sha256에 검토한 기준 코드·원문의 해시를 기록하고, review.reason에 채택 근거를 적는다. 테스트 코드가 승인 파일을 만들거나 덮어쓰지 않는다. 새 날짜는 검토 중인 PR에 승인 파일이 반영될 때까지 review_required로 표시된다.
-4. **archived-mornings** 작업은 전날의 모의 발송 이력을 다음 날로 넘겨 21회 연속 발송을 검사한다. 두 번째 날부터 원장이 실제 영업일의 원장과 달라질 수 있다. 그 차이는 연속 재생 보고서에서 별도로 검토한다.
+3. review.reference_commit과 review.reference_telegram_sha256에 검토한 기준 코드·원문의 해시를 기록하고, review.reason에 채택 근거를 적는다. 테스트 코드가 승인 파일을 만들거나 덮어쓰지 않는다. 새 날짜는 검토 중인 PR에 승인 파일이 반영될 때까지 review_required로 표시된다. 기준이 없는 날은 실제 발송과의 차이만 보고하고 작업을 실패시키지 않는다. 가장 최근 발송일은 홀드아웃으로 표시된다.
+4. **archived-mornings** 작업은 수동 실행에서 `sequence`를 켤 때만 돈다. 전날의 모의 발송 이력을 다음 날로 넘겨 `days`일(기본 7일) 연속 발송을 검사한다. 두 번째 날부터 원장이 실제 영업일의 원장과 달라질 수 있다. 그 차이는 연속 재생 보고서에서 별도로 검토한다.
 
 개별 날짜를 로컬에서 재생할 때는 date(YYYY-MM-DD), input(원본 JSON), briefing(당시 구조화 브리핑), ledger(실제 발송 직전 원장) 필드를 가진 한 행짜리 JSON 배열을 준비한다. 경로는 절대 경로를 권장한다.
 

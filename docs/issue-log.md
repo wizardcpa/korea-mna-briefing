@@ -2,6 +2,17 @@
 
 이 문서는 운영 중 확인된 주요 문제, 원인, 수정 내용, 검증 결과, 남은 리스크를 남기기 위한 기록입니다.
 
+## 2026-12-09 - 회귀 테스트·재생 검사가 꺼진 채 병합, 21일 재생은 한 번도 끝나지 않음
+
+- 증상: `Briefing regression tests`와 `Archived briefing review`가 12/07부터 `disabled_manually` 상태였다. 그래서 #46·#47·#48은 CI 없이 로컬 전체 테스트만 돌리고 병합됐다. `Archived briefing review`는 21일 순차 재생에 1.5~2.5시간이 걸려, 최근 17회 중 12회가 다음 커밋에 취소됐다.
+- 원인: 순차 재생은 하루씩 이전 결과에 의존해 병렬화할 수 없었다. 수정은 그날 메시지를 그날 데이터로 재생해 맞추는 방식이었고, 다음 날 새 표현에는 효과가 없었다(12/09에 #46 전후 결과가 같았다).
+- 수정:
+  - `scripts/prepare_archive_replay.py --days N`: 하루씩 검사할 때는 가장 최근 발송일(`holdout`)과 검토 기준이 있는 최근 발송일 N-1일을 받는다. 달력상 최근 N일로 고정하면 기준 추가가 며칠 밀릴 때 검사 대상이 기준 없는 날뿐이라 아무것도 실패하지 않는다. 순서대로 이어 재생할 때는 연속된 최근 N일을 받는다.
+  - `Archived briefing review`: PR은 이 7일을 실행기 7대에 하루씩 나눠 검사한다(각 실행기 60분 제한). 21일 순차 재생은 수동 실행에서 `sequence`를 켤 때만 돈다.
+  - `scripts/approved_replay_snapshots.py`: 검토된 기준이 없는 날(대개 홀드아웃)은 실제 발송 대비 차이 건수를 요약에 보고하고, 작업을 실패시키지 않는다. 기준과 다르거나 실행 검증이 실패하면 지금처럼 실패한다.
+- 검증: `tests/test_replay_workflow_scope.py`.
+- 남은 일(운영자): 두 워크플로를 다시 켜는 API 호출이 이 세션 권한으로는 거부됐다(HTTP 403 `Resource not accessible by integration`). GitHub Actions 화면에서 `Briefing regression tests`와 `Archived briefing review`를 각각 `Enable workflow` 해야 한다.
+
 ## 2026-12-09 - 공시 카드 8장 중 7장이 양식명만 표시
 
 - 증상: 12/09 `주요 공시` 8장 중 7장이 `그리드위즈 - 타법인주식및출자증권취득결정`, `삼성전자 - 타법인주식및출자증권취득결정`, `롯데렌탈 - 주요사항보고서(주식교환ㆍ이전결정)`처럼 양식명만 나갔다. 수집 단계에서 대상·금액·지분율·예정일은 이미 `transaction_material_fields`에 있었다.

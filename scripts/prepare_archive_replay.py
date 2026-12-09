@@ -1,4 +1,4 @@
-"""Collect the last 21 delivered mornings and the ledger before the first one.
+"""Collect the last delivered mornings and the ledger before the first one.
 
 Only this preparation step needs GitHub read access. The simulation runs in
 a separate process with no delivery credentials or access to live sources.
@@ -11,7 +11,14 @@ import re
 import subprocess
 
 
-def delivered_days(receipts, count):
+def delivered_days(receipts, count, *, reviewed=None):
+    """The most recent delivered mornings, oldest first.
+
+    With `reviewed`, the newest morning is always kept (the holdout) and every
+    other morning must have a reviewed reference in that folder. A window of
+    plain calendar days would hold only unreviewed mornings a few days after
+    references stop being added, and then nothing could fail.
+    """
     days = []
     for folder in sorted(receipts.glob("????-??-??"), reverse=True):
         candidates = []
@@ -24,7 +31,8 @@ def delivered_days(receipts, count):
             first = min(candidates, key=lambda row: row["sent_at"])
             if first["briefing_date"] != date.fromisoformat(folder.name).isoformat():
                 raise ValueError(f"Receipt date mismatch in {folder}")
-            days.append(first)
+            if reviewed is None or not days or (reviewed / f"{folder.name}.json").is_file():
+                days.append(first)
         if len(days) == count:
             return days[::-1]
     raise ValueError(f"Only {len(days)} of {count} required delivery days available")
@@ -37,13 +45,22 @@ def pre_delivery_ledger(root, receipt):
     return subprocess.check_output(["git", "show", f"{sha}:.briefing-state/events-v1.json"], cwd=root)
 
 
-def prepare(output, repository, *, shard=None, shards=1):
+def prepare(output, repository, *, shard=None, shards=1, days=21):
     root = Path(__file__).resolve().parents[1]
-    days = delivered_days(root / ".delivery-receipts", 21)
+    # Single mornings are compared with reviewed references; the ordered
+    # sequence needs consecutive mornings.
+    reviewed = root / "tests" / "fixtures" / "approved_briefings" if shard is not None else None
+    days = delivered_days(root / ".delivery-receipts", days, reviewed=reviewed)
+    # The newest morning is the holdout: a fix written against earlier
+    # mornings has not been tuned to it, so its change against the actual
+    # dispatch is the closest offline view of the next live send.
+    holdout = days[-1]["briefing_date"]
     if shard is not None:
-        if not 0 <= shard < shards <= len(days):
+        if not 0 <= shard < shards:
             raise ValueError("Invalid snapshot shard")
         days = days[shard::shards]
+        if not days:
+            raise ValueError("Empty snapshot shard")
     output.mkdir(parents=True, exist_ok=False)
     if shard is None:
         (output / "baseline.json").write_bytes(pre_delivery_ledger(root, days[0]))
@@ -69,7 +86,7 @@ def prepare(output, repository, *, shard=None, shards=1):
         if shard is not None:
             ledger = destination / "pre-send-ledger.json"
             ledger.write_bytes(pre_delivery_ledger(root, receipt))
-            entry.update(date=day, ledger=str(ledger.resolve()))
+            entry.update(date=day, ledger=str(ledger.resolve()), holdout=day == holdout)
         entries.append(entry)
     (output / "manifest.json").write_text(json.dumps(entries, indent=2), encoding="utf-8")
 
@@ -80,5 +97,7 @@ if __name__ == "__main__":
     parser.add_argument("--repo", required=True)
     parser.add_argument("--shard", type=int, help="Prepare individual mornings with their real pre-send ledgers.")
     parser.add_argument("--shards", type=int, default=1)
+    parser.add_argument("--days", type=int, default=21,
+                        help="Mornings to check: the newest plus the most recent reviewed ones (with --shard).")
     args = parser.parse_args()
-    prepare(args.out, args.repo, shard=args.shard, shards=args.shards)
+    prepare(args.out, args.repo, shard=args.shard, shards=args.shards, days=args.days)
