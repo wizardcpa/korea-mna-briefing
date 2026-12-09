@@ -1,0 +1,49 @@
+name: DART directory refresh
+
+# Downloads OpenDART's complete company directory (corpCode.xml) outside the
+# daily send. The daily run restores the newest saved copy and never downloads
+# it itself; see newsclipper/registry_maintenance.py.
+on:
+  schedule:
+    # Sunday 20:37 UTC = Monday 05:37 KST, before the weekday 08:10 KST send.
+    - cron: "37 20 * * 0"
+  workflow_dispatch:
+
+concurrency:
+  group: dart-directory-refresh
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      TZ: Asia/Seoul
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: utf-8
+      DART_API_KEY: ${{ secrets.DART_API_KEY }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Download DART company directory
+        # Up to four attempts of three minutes each. A failure leaves the
+        # previously saved directory in place for the daily run.
+        run: python -m newsclipper.registry_maintenance --refresh .cache/dart-listed-v1.json
+
+      - name: Save DART company directory
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/dart-listed-v1.json
+          key: dart-listed-v1-${{ runner.os }}-refresh-${{ github.run_id }}-${{ github.run_attempt }}

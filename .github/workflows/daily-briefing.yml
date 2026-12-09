@@ -129,13 +129,15 @@ jobs:
           restore-keys: |
             geography-v1-${{ runner.os }}-
 
-      - name: Restore listed-issuer directory
+      - name: Restore DART company directory
         if: steps.sent_guard.outputs.should_send == 'true'
         continue-on-error: true
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
-          # Independent of code hashes: the file carries its own fetch date and
-          # the pipeline refreshes it from DART when it is older than 7 days.
+          # Written only by dart-directory-refresh.yml (weekly). The daily send
+          # never downloads the bulk directory: it timed out before the 12/08 and
+          # 12/09 sends. The file carries its own fetch date; an older snapshot
+          # stays usable because each match is re-read from DART's live overview.
           path: .cache/dart-listed-v1.json
           key: dart-listed-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
@@ -236,7 +238,7 @@ jobs:
           check_telegram_chat_access()
           PY
 
-      - name: Prepare DART issuer directory
+      - name: Check DART company directory
         if: steps.sent_guard.outputs.should_send == 'true'
         continue-on-error: true
         run: python -m newsclipper.registry_maintenance --directory .cache/dart-listed-v1.json

@@ -16,39 +16,57 @@ from zipfile import BadZipFile
 from newsclipper import official_geography as registry
 
 
-def prepare_directory(path: Path, day: date, api_key: str) -> tuple[bool, str]:
-    snapshot = registry.load_directory_snapshot(path, day)
-    has_listed = bool(snapshot and len(snapshot["names"]) >= registry.LISTED_DIRECTORY_MIN_ENTRIES)
-    if has_listed and snapshot.get("all_names"):
-        return True, f"DART 법인 목록 캐시 사용 · 상장사명 {len(snapshot['names']):,}개"
-    fallback = " · 기존 상장사 목록 유지" if has_listed else ""
-    if snapshot is None:
-        previous = registry.load_directory_snapshot(path, day, max_age_days=registry.TTL_DAYS)
-        if previous:
-            fallback = f" · 이전 명부 {previous['fetched_on']} · 기사 종목코드 일치 시 기업개황 재확인"
-        elif path.exists():
-            fallback = " · 복원 파일의 유효한 명부 없음"
-    if not api_key:
-        return False, "DART 법인 목록 준비 실패 · API 키 없음" + fallback
+def directory_status(path: Path, day: date) -> tuple[bool, str]:
+    """Daily send path: describe the restored snapshot. Never downloads.
 
-    # Downloading the complete ZIP and parsing its XML belongs outside the
-    # individual company/address lookup window. Leave the old file intact
-    # unless the complete replacement passes validation.
-    deadline = time.monotonic() + 45
+    12/08-12/09: the in-run bulk download timed out twice before each send and
+    the pipeline dropped the whole directory. The download now runs in the
+    weekly dart-directory-refresh workflow, and an older snapshot stays usable.
+    """
+    snapshot = registry.load_directory_snapshot(path, day, max_age_days=registry.STALE_DIRECTORY_MAX_DAYS)
+    if snapshot is None:
+        reason = "복원 파일의 유효한 명부 없음" if path.exists() else "캐시 없음"
+        return False, f"DART 법인 목록 없음 · {reason} · DART directory refresh 워크플로 실행 필요"
+    age = (day - date.fromisoformat(snapshot["fetched_on"])).days
+    scope = f"전체 법인명 {len(snapshot['all_names']):,}개" if snapshot.get("all_names") else "상장사만"
+    message = (f"DART 법인 목록 {snapshot['fetched_on']} 기준 ({age}일 경과) · "
+               f"상장사명 {len(snapshot['names']):,}개 · {scope}")
+    fresh = age <= registry.LISTED_DIRECTORY_TTL_DAYS and bool(snapshot.get("all_names"))
+    if not fresh:
+        message += " · 주간 갱신 실패 여부 확인 필요 (조회 결과는 실시간 기업개황으로 재확인)"
+    return fresh, message
+
+
+def refresh_directory(path: Path, day: date, api_key: str, *, attempts: int = 4,
+                      attempt_seconds: float = 180., total_seconds: float = 900.) -> tuple[bool, str]:
+    """Weekly job: download the complete corpCode archive with generous timeouts.
+
+    The previous file is replaced only after the new archive parses and
+    contains a plausible listed-company map.
+    """
+    if not api_key:
+        return False, "DART 법인 목록 갱신 실패 · API 키 없음"
+    deadline = time.monotonic() + total_seconds
     url = registry.DART + "corpCode.xml?" + urlencode({"crtfc_key": api_key})
-    for attempt in (1, 2):
+    for attempt in range(1, attempts + 1):
+        started = time.monotonic()
         try:
-            payload = registry._read(url, min(deadline, time.monotonic() + 18), 15_000_000, 18)
+            payload = registry._read(url, min(deadline, started + attempt_seconds), 30_000_000, attempt_seconds)
             directory, listed = registry._dart_directories(payload)
             if len(listed) < registry.LISTED_DIRECTORY_MIN_ENTRIES:
-                return False, "DART 법인 목록 준비 실패 · 불완전한 상장사 목록" + fallback
+                return False, "DART 법인 목록 갱신 실패 · 불완전한 상장사 목록"
             if not registry.save_listed_directory(path, listed, day, all_names=directory):
-                return False, "DART 법인 목록 준비 실패 · 캐시 저장 오류" + fallback
-            return True, f"DART 상장사 목록 갱신 · 법인명 {len(listed):,}개 · 요청 {attempt}회"
+                return False, "DART 법인 목록 갱신 실패 · 캐시 저장 오류"
+            return True, (f"DART 법인 목록 갱신 · 상장사명 {len(listed):,}개 · 전체 법인명 {len(directory):,}개 · "
+                          f"요청 {attempt}회 · {time.monotonic() - started:.0f}초")
         except (OSError, http.client.HTTPException, ValueError, KeyError, RuntimeError, BadZipFile, ElementTree.ParseError) as error:
-            if attempt == 2 or not registry.transient_registry_error(error) or time.monotonic() + 1 >= deadline:
-                return False, f"DART 법인 목록 준비 실패 · {registry.registry_error_type(error)} · 요청 {attempt}회" + fallback
-            time.sleep(1)
+            # No raw exception text: DART errors can echo the credential-bearing URL.
+            failure = f"DART 법인 목록 갱신 실패 · {registry.registry_error_type(error)} · 요청 {attempt}회"
+            pause = min(60., 10. * 2 ** (attempt - 1))
+            if attempt == attempts or not registry.transient_registry_error(error) or time.monotonic() + pause + 30 >= deadline:
+                return False, failure
+            time.sleep(pause)
+    return False, "DART 법인 목록 갱신 실패"
 
 
 def report_registry(audit: dict) -> tuple[list[str], bool]:
@@ -70,24 +88,34 @@ def report_registry(audit: dict) -> tuple[list[str], bool]:
             lines.append(f"- {label} / {name} · 요청 {requests} · 캐시 {hits} · 재시도 {retries} · 오류 {errors}{suffix} · 예산 초과 {skipped}")
             if errors or skipped:
                 degraded = True
+        source = {"cache": "", "stale_cache": "기한 경과 · ", "fetched": "실행 중 내려받음 · "}.get(stats.get("listed_directory"))
+        if source is not None:
+            fetched_on = stats.get("listed_directory_fetched_on") or "오늘"
+            lines.append(f"- {label} / DART 법인 목록 · {source}{fetched_on} 기준")
+        elif stats.get("full_directory") == "not_downloaded":
+            lines.append(f"- {label} / DART 법인 목록 · 없음 (주간 갱신 필요)")
     return lines, degraded
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     action = parser.add_mutually_exclusive_group(required=True)
-    action.add_argument("--directory", type=Path)
+    action.add_argument("--directory", type=Path, help="daily run: report the restored snapshot; never download")
+    action.add_argument("--refresh", type=Path, help="weekly job: download and replace the snapshot")
     action.add_argument("--audit", type=Path)
     args = parser.parse_args()
+    failed = False
+    day = datetime.now(registry.KST).date()
     if args.directory:
-        prepared, message = prepare_directory(args.directory, datetime.now(registry.KST).date(), os.environ.get("DART_API_KEY", ""))
-        lines = [message]
-        degraded = not prepared
+        fresh, message = directory_status(args.directory, day)
+        lines, degraded = [message], not fresh
         env_path = os.environ.get("GITHUB_ENV")
         if env_path:
             with Path(env_path).open("a", encoding="utf-8") as env_file:
-                failed_path = "" if prepared else str(args.directory.resolve())
-                print(f"DART_DIRECTORY_PREFETCH_FAILED_PATH={failed_path}", file=env_file)
+                print(f"{registry.NO_DOWNLOAD_ENV}={args.directory.resolve()}", file=env_file)
+    elif args.refresh:
+        refreshed, message = refresh_directory(args.refresh, day, os.environ.get("DART_API_KEY", ""))
+        lines, degraded, failed = [message], not refreshed, not refreshed
     else:
         try:
             audit = json.loads(args.audit.read_text(encoding="utf-8"))
@@ -102,6 +130,8 @@ def main() -> None:
     if summary:
         with Path(summary).open("a", encoding="utf-8") as output:
             output.write("### 국가 정보 조회\n\n" + "\n".join(lines) + "\n\n")
+    if failed:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

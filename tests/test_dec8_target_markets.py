@@ -12,7 +12,7 @@ from newsclipper.config import load_queries
 from newsclipper.geography_evidence import _location_evidence
 from newsclipper.issues import IssueCluster
 from newsclipper.models import NewsItem
-from newsclipper.registry_maintenance import prepare_directory
+from newsclipper.registry_maintenance import directory_status
 from newsclipper.target_market import prepare_target_markets, recheck_publication_target_markets, target_market_label
 
 
@@ -57,7 +57,11 @@ class EvidenceForBoundTargetsTest(TestCase):
         self.assertIn("companiesoffice.govt.nz", result["evidence"][0]["source_url"])
         self.assertEqual(list(_location_evidence("어느필름은 2011년 뉴질랜드 오클랜드에서 설립됐다.", "어느필름")), [])
 
-    def test_expired_directory_only_routes_exact_article_code_to_live_overview(self):
+    def test_expired_directory_binds_exact_listed_name_only_through_live_overview(self):
+        # 12/08 used an expired directory only when the article printed the
+        # stock code. 12/09: the refresh failed again and no Korean party could
+        # be looked up. DART codes do not change, and the live overview must
+        # still confirm the legal name, the stock code and a Korean head office.
         day = datetime.now(registry.KST).date()
         name = "한빛물류"
         entity = "00123456"
@@ -66,26 +70,33 @@ class EvidenceForBoundTargetsTest(TestCase):
             path = Path(tmp) / "listed.json"
             self.assertTrue(registry.save_listed_directory(path, {name: [[entity, stock]]}, day - timedelta(days=8)))
             self.assertIsNone(registry.load_listed_directory(path, day))
-            self.assertIn("이전 명부", prepare_directory(path, day, "")[1])
-            headers = {"DART_API_KEY": "test", "DART_DIRECTORY_PREFETCH_FAILED_PATH": str(path)}
+            self.assertIn("8일 경과", directory_status(path, day)[1])
+            headers = {"DART_API_KEY": "test", registry.NO_DOWNLOAD_ENV: str(path)}
+
+            def item(snippet):
+                return NewsItem("박민수, 한빛물류 지분 39% 매각", "https://example.org/sale", "news",
+                                raw_snippet=snippet)
+
+            def overview(code, legal=name):
+                return json.dumps(dict(status="000", corp_name=legal, corp_code=entity, stock_code=code,
+                                       adres="경기도 화성시 동탄대로 1")).encode()
+
             with patch.dict(os.environ, headers), patch.object(registry, "_read") as fetch:
                 lookup = registry.OfficialCountryLookup({}, day, True, float("inf"), 1, listed_directory_path=path)
-                def item(snippet):
-                    return NewsItem("박민수, 한빛물류 지분 39% 매각", "https://example.org/sale", "news",
-                                    raw_snippet=snippet)
-                for snippet in ("", "다른법인(014130)", "다른한빛물류(014130)", "한빛물류(999999)",
-                                "한빛물류(014130)와 한빛물류(999999)"):
+                # A code printed for this exact name must agree with the directory.
+                for snippet in ("한빛물류(999999)", "한빛물류(014130)와 한빛물류(999999)"):
                     self.assertIsNone(lookup.resolve_listed(item(snippet), name))
                 fetch.assert_not_called()
-                bound = item("한빛물류(014130) 최대주주가 주식매매계약을 공시했다.")
-                def overview(code):
-                    return json.dumps(dict(status="000", corp_name=name, corp_code=entity, stock_code=code,
-                                           adres="경기도 화성시 동탄대로 1")).encode()
-                fetch.return_value = overview(stock)
-                row = lookup.resolve_listed(bound, name)
-                self.assertEqual((row["stock_code"], row["country"]), (stock, "KR"))
-                self.assertFalse(registry.verified_official_party(item("다른회사(014130)"), name, row, day))
-                self.assertIn("company.json", fetch.call_args.args[0])
-                fetch.return_value = overview("999999")
-                fresh = registry.OfficialCountryLookup({}, day, True, float("inf"), 1, listed_directory_path=path)
-                self.assertIsNone(fresh.resolve_listed(bound, name))
+                for snippet in ("", "다른한빛물류(999999)", "한빛물류(014130) 최대주주가 주식매매계약을 공시했다."):
+                    fetch.reset_mock(return_value=True)
+                    fetch.return_value = overview(stock)
+                    fresh = registry.OfficialCountryLookup({}, day, True, float("inf"), 1, listed_directory_path=path)
+                    row = fresh.resolve_listed(item(snippet), name)
+                    self.assertEqual((row["stock_code"], row["country"]), (stock, "KR"))
+                    self.assertIn("company.json", fetch.call_args.args[0])
+                    self.assertEqual(fresh.stats["listed_directory"], "stale_cache")
+                # The live overview decides: a changed stock code or legal name fails.
+                for response in (overview("999999"), overview(stock, "한빛로지스")):
+                    fetch.return_value = response
+                    fresh = registry.OfficialCountryLookup({}, day, True, float("inf"), 1, listed_directory_path=path)
+                    self.assertIsNone(fresh.resolve_listed(item(""), name))
