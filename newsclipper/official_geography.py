@@ -43,6 +43,13 @@ KST = timezone(timedelta(hours=9))
 LISTED_BASIS = "dart_listed_exact_name"
 LISTED_CODE_BASIS = "dart_listed_article_stock_code"
 LISTED_DIRECTORY_TTL_DAYS = 7
+# DART corp codes never change, and every directory match is re-read from the
+# live company overview (legal name, stock code, head-office address). An older
+# snapshot therefore stays a safe index after a failed weekly refresh.
+STALE_DIRECTORY_MAX_DAYS = TTL_DAYS
+# Set by the daily Actions run: the send path never downloads the bulk
+# directory itself (dart-directory-refresh.yml does that weekly).
+NO_DOWNLOAD_ENV = "DART_DIRECTORY_NO_DOWNLOAD_PATH"
 LISTED_DIRECTORY_MIN_ENTRIES = 500
 STOCK_CODE = re.compile(r"[0-9A-Z]{6}")
 
@@ -387,7 +394,6 @@ class OfficialCountryLookup:
         self.loaded_snapshot = False
         self.directory = None
         self.listed = None
-        self.listed_code_hints = {}
         self.listed_directory_path = listed_directory_path
         self.attempted = set()
         self.changed = False
@@ -443,22 +449,25 @@ class OfficialCountryLookup:
             return
         self.loaded_snapshot = True
         snapshot = load_directory_snapshot(self.listed_directory_path, self.day)
+        status = "cache"
+        if snapshot is None:
+            # 12/08-12/09: the bulk download timed out before both sends and the
+            # whole directory was dropped, so no Korean party could be looked up.
+            snapshot = load_directory_snapshot(self.listed_directory_path, self.day,
+                                               max_age_days=STALE_DIRECTORY_MAX_DAYS)
+            status = "stale_cache"
         if snapshot is not None:
             self.listed = snapshot["names"]
             self.directory = snapshot.get("all_names")
-            self.stats["listed_directory"] = "cache"
-        # Actions prefetch already spent its independent bulk-download budget.
-        # A valid legacy listed map and individual issuer lookups still work.
-        failed_path = os.environ.get("DART_DIRECTORY_PREFETCH_FAILED_PATH")
-        if (self.directory is None and failed_path and self.listed_directory_path
-                and Path(self.listed_directory_path).resolve() == Path(failed_path)):
+            self.stats["listed_directory"] = status
+            self.stats["listed_directory_fetched_on"] = snapshot["fetched_on"]
+        no_download = os.environ.get(NO_DOWNLOAD_ENV)
+        if (self.directory is None and no_download and self.listed_directory_path
+                and Path(self.listed_directory_path).resolve() == Path(no_download)):
+            # A listed-only snapshot still serves exact listed names; unlisted
+            # legal names wait for the weekly refresh.
             self.directory = {}
-            self.stats["full_directory"] = "prefetch_unavailable"
-            if snapshot is None:
-                previous = load_directory_snapshot(self.listed_directory_path, self.day, max_age_days=TTL_DAYS)
-                if previous:
-                    self.listed_code_hints = previous["names"]
-                    self.stats["listed_directory"] = "expired_code_hints"
+            self.stats["full_directory"] = "not_downloaded"
 
     def resolve(self, item: NewsItem, name: str) -> dict | None:
         registry, identifier = _bound_id(item, name)
@@ -552,11 +561,6 @@ class OfficialCountryLookup:
         try:
             matches = self._listed_directory().get(normalized, [])
             basis = LISTED_BASIS
-            if not matches and codes:
-                # An expired directory can supply a candidate DART identifier
-                # only. Validate the live legal name, stock code and address.
-                matches = self.listed_code_hints.get(normalized, [])
-                basis = LISTED_CODE_BASIS
             if codes:
                 if len(matches) > 1:
                     basis = LISTED_CODE_BASIS
