@@ -78,6 +78,7 @@ from newsclipper.event_semantics import (
     has_non_transaction_amount_context,
     is_fund_closing_context,
 )
+from newsclipper.identity_hygiene import clean_event_identity, clean_identity_name
 from newsclipper.issues import (
     headline_percentage_purchase,
     _coordinated_affiliate_merger_key,
@@ -685,6 +686,8 @@ def evaluate_event_history(
             ),
             current_personal_disposal_pair=_current_personal_disposal_pair(current_items[event_id]),
             current_titles=tuple(item.item.title for item in current_items[event_id] if item.item.origin != "dart"),
+            current_texts=tuple(item.item.title + " " + item.item.raw_snippet
+                                for item in current_items[event_id] if item.item.origin != "dart"),
         )
         tracked_prior = earlier_agreement_report(event_id, current_items[event_id], transfer_receipts)
         if tracked_prior:
@@ -3586,7 +3589,14 @@ def history_event_id(cluster: IssueCluster) -> str:
     # delivery-wide registry can let an unrelated filing introduce a short
     # alias and mutate an already evaluated event ID during rendering.
     with entity_identity_context(cluster.items, inherit_active=False):
-        return _history_event_id_with_entity_identity(cluster)
+        event_id = _history_event_id_with_entity_identity(cluster)
+    # 12/09 "ownership-transfer:한투와", "funding:두달새": particles and time
+    # phrases are grammar, not a company. A subject that is nothing else
+    # falls back to the article identity.
+    cleaned = clean_event_identity(event_id)
+    if cleaned is None or cleaned == event_id:
+        return event_id
+    return cleaned or _article_event_id(cluster)
 
 
 def cluster_event_aliases(cluster: IssueCluster) -> set[str]:
@@ -3723,6 +3733,10 @@ def _history_event_id_with_entity_identity(cluster: IssueCluster) -> str:
     funding_id = _conservative_funding_event_id(cluster, semantic_id)
     if funding_id:
         return funding_id
+    return _article_event_id(cluster)
+
+
+def _article_event_id(cluster: IssueCluster) -> str:
     representative = cluster.representative
     url = _normalize_event_url(representative.item.url)
     if url:
@@ -4029,6 +4043,69 @@ def _mark_already_delivered_co_listings(event_id: str, items: list[ClassifiedIte
             item.item.metadata["_already_delivered_co_listings"] = delivered
 
 
+_RECENT_DEAL_ID_RE = re.compile(r"event:deal:([^|:]+)\|([^|:]+)\|(?:acquisition|strategic-stake|merger)")
+_STOCK_MOVE_HEADLINE_RE = re.compile(
+    r"주가|특징주|상한가|하한가|급등|급락|\d[\d만천백,.]*\s*원(?:으로|에)?\s*(?:하락|상승|마감|반등)"
+)
+_DEAL_HEADLINE_WORD_RE = re.compile(r"인수|매각|양도|양수|최대주주|지분|경영권|넘겨|넘긴|품어|품었|품는|합병")
+_GRAMMAR_INDEX: dict[int, tuple[int, dict[str, set[str]]]] = {}
+
+
+def _unkeyed_report_of_recent_deal(titles, texts, events, current_time) -> set[str]:
+    """A report with no deal key that covers a deal delivered in the last week.
+
+    12/09 "한익스프레스 최대주주 '산뜻'으로 변경…배우자 1인 회사에 넘겨" and
+    "다이나믹솔루션, 로봇 자동화 알짜 '흥성엔지니어링' 77억에 인수" got article
+    IDs and went out again, though deal:이석환|한익스프레스 and
+    deal:다이나믹솔루션|흥성엔지니어링 were sent on 12/08. Every headline must
+    name a party and a transaction word, and every article both parties.
+    A share-price story ("에이피알 31만5500원으로 하락…브랜드501 인수 절차
+    진행") is linked only by the receipt-verified recap rule.
+    """
+    if any(_STOCK_MOVE_HEADLINE_RE.search(title) for title in titles):
+        return set()
+    headlines = [compact_entity_text(title) for title in titles]
+    articles = [compact_entity_text(text) for text in texts]
+    owners = set()
+    for previous_id, entry in events.items():
+        parts = _RECENT_DEAL_ID_RE.fullmatch(previous_id)
+        if not parts or not isinstance(entry, dict) or not entry.get("last_sent"):
+            continue
+        first, second = parts.groups()
+        if min(len(first), len(second)) < 2 or first == second:
+            continue
+        if not timedelta(0) <= current_time - _parse_ledger_timestamp(entry["last_sent"]) <= timedelta(days=7):
+            continue
+        if (all((first in headline or second in headline) and _DEAL_HEADLINE_WORD_RE.search(headline)
+                for headline in headlines)
+                and all(first in article and second in article for article in articles)):
+            owners.add(previous_id)
+    # Two recent deals sharing a party ("A, B 인수" and "A, C 인수") stay apart.
+    return owners if len(owners) == 1 else set()
+
+
+def _legacy_grammar_variants(event_id: str, events: dict[str, Any]) -> set[str]:
+    """Ledger IDs recorded with a particle or sale verb attached.
+
+    About 90 delivered IDs carry grammar ("alias:mbk가",
+    "ownership-transfer:jtbc는", "ownership-transfer:hll중앙도"). Current IDs
+    are cleaned (identity_hygiene), so the old form must still match.
+    """
+    cleaned = clean_event_identity(event_id)
+    if not cleaned:
+        return set()
+    cached = _GRAMMAR_INDEX.get(id(events))
+    if cached is None or cached[0] != len(events):
+        index: dict[str, set[str]] = {}
+        for previous_id in events:
+            variant = clean_event_identity(previous_id) if isinstance(previous_id, str) else None
+            if variant and variant != previous_id:
+                index.setdefault(variant, set()).add(previous_id)
+        _GRAMMAR_INDEX.clear()
+        cached = _GRAMMAR_INDEX[id(events)] = (len(events), index)
+    return cached[1].get(cleaned, set()) - {event_id}
+
+
 def _matching_previous_entries(
     event_id: str,
     url_hashes: set[str],
@@ -4044,8 +4121,11 @@ def _matching_previous_entries(
     current_joint_id_is_verified: bool = False,
     current_personal_disposal_pair: tuple[str, str] | None = None,
     current_titles: tuple[str, ...] = (),
+    current_texts: tuple[str, ...] = (),
 ) -> list[dict[str, Any]]:
     matching_ids: set[str] = set()
+    if event_id.startswith("event:article:") and current_titles and len(current_texts) == len(current_titles):
+        matching_ids.update(_unkeyed_report_of_recent_deal(current_titles, current_texts, events, current_time))
     if event_id == "event:policy:supervision:" + BEAR_HUG_TOPIC:
         # Earlier releases used a calendar week, and initially mistook the
         # bill itself for a sale target. Neither legacy key proves passage.
@@ -4167,6 +4247,7 @@ def _matching_previous_entries(
         ):
             matching_ids.add(legacy_id)
     matching_ids.update(legacy_acronym_event_ids(event_id))
+    matching_ids.update(_legacy_grammar_variants(event_id, events))
     for value in url_hashes:
         matching_ids.update(event_ids_by_url_hash.get(value, set()))
     matching_ids.update(

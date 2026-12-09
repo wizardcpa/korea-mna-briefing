@@ -1672,6 +1672,15 @@ def explicit_funding_recipient(title: str, snippet: str = "") -> str:
     operator = funding_operator_evidence(title, snippet)
     if operator:
         return operator["operator"]
+    # "삼성이 품은 레인보우로보틱스, 500억 투자 유치": the owner introduces
+    # the company that raises.
+    owned = re.match(
+        rf"^\s*(?:\[[^\]]+\]\s*)*{COMPANY_CORE}(?:이|가)?\s+(?:품은|인수한)\s+(?P<recipient>{COMPANY_CORE})\s*[,，]"
+        r"[^…⋯]{0,30}투자\s*유치", title,
+    )
+    if owned and not re.search(r"(?:사|기업|업체|회사|스타트업|법인)$", owned["recipient"]):
+        if recipient := clean_company_candidate(owned["recipient"]):
+            return recipient
     # 12/01 "교보증권, 뮤즈엠 IPO 주관계약…시리즈B 리드 투자자로도 참여": the
     # lead is the investor; the round belongs to the company it invested in.
     investor_lead = re.match(
