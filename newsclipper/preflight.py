@@ -13,6 +13,7 @@ from newsclipper.entity_identity import compact_entity_text
 from newsclipper.company_extractor import COMPANY_CORE, personal_stake_transaction_parties, personal_share_disposal_parties, headline_equity_parties
 from newsclipper.event_semantics import is_owner_stake_tender_offer, spac_merger_vote_passed
 from newsclipper.event_history import history_event_id
+from newsclipper.identity_hygiene import clean_identity_name
 from newsclipper.issues import (
     IssueCluster,
     cluster_event_id,
@@ -264,6 +265,8 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
     followup_folds.extend(unanchored_merges)
     delivery_clusters, sanction_merges = _merge_same_sanction_reports(delivery_clusters)
     followup_folds.extend(sanction_merges)
+    delivery_clusters, target_folds = _fold_same_target_sales(delivery_clusters)
+    followup_folds.extend(target_folds)
 
     # The named response and legislative topic have already been separated.
     # A committee quoted in both cannot reconnect them through fuzzy matching.
@@ -1597,6 +1600,125 @@ def _fold_same_deal_followups(clusters: list[IssueCluster]) -> tuple[list[IssueC
         absorbed.add(id(cluster))
         folds.append({"kept_event_id": anchor_id, "folded_title": rep.item.title,
                       "kind": "commentary" if commentary else "unanchored_report"})
+    return [cluster for cluster in clusters if id(cluster) not in absorbed], folds
+
+
+_SALE_TARGET_ID_RE = re.compile(
+    r"event:(?:ownership-transfer:(?P<subject>[^|:]+)|alias:(?P<alias>[^|:]+)\|(?:acquisition|control-transfer))"
+)
+_DEAL_PAIR_ID_RE = re.compile(r"event:deal:(?P<first>[^|:]+)\|(?P<second>[^|:]+)\|acquisition")
+
+
+def _sale_id_subject(match: re.Match[str]) -> str:
+    # "alias:kdb생명매각" and "ownership-transfer:kdb생명" name one target.
+    return match["subject"] or clean_identity_name(match["alias"], alias=True)
+
+
+def _news_titles(cluster: IssueCluster) -> list[str]:
+    return [compact_entity_text(item.item.title) for item in cluster.items if item.item.origin != "dart"]
+
+
+def _cluster_text(cluster: IssueCluster) -> str:
+    return " ".join(compact_entity_text(item.item.title + " " + item.item.raw_snippet) for item in cluster.items)
+
+
+def _absorb(anchor: IssueCluster, cluster: IssueCluster) -> str:
+    anchor_id = history_event_id(anchor)
+    for item in anchor.items + cluster.items:
+        item.item.metadata["_coalesced_event_id"] = anchor_id
+    anchor.items.extend(item for item in cluster.items if item not in anchor.items)
+    anchor.key = anchor_id
+    return anchor_id
+
+
+def _fold_same_target_sales(clusters: list[IssueCluster]) -> tuple[list[IssueCluster], list[dict[str, Any]]]:
+    """Join same-day cards that key one company's sale under different IDs.
+
+    12/09: 47 reports of the KDB생명 sale went out as alias:kdb생명, and three
+    more headlines as separate cards: ownership-transfer:kdb생명 ("KDB생명
+    일곱 번째 매각 불발"), ownership-transfer:한투와 ("한투와 매각 협상 결렬된
+    KDB생명, 기업은행이 인수 검토") and ownership-transfer:ibk기업은행 ("KDB생명,
+    8번째 매각 도전…IBK기업은행 인수 검토 착수"). 폴라리스우노's completed
+    acquisition went out twice, keyed by the buyer (루멘스바이오스) and by its
+    group (로아홀딩스그룹).
+
+    A card joins the largest card for company T when every headline names T
+    and its own key is T, or a company the larger card's headlines name (the
+    bidder). Two buyer-led deal cards for one target join when each card's
+    articles name the other's buyer. Filings keep their own cards.
+    """
+    folds: list[dict[str, Any]] = []
+    absorbed: set[int] = set()
+    by_target: dict[str, list[IssueCluster]] = {}
+    for cluster in clusters:
+        if any(item.item.origin == "dart" for item in cluster.items) or not _news_titles(cluster):
+            continue
+        match = _SALE_TARGET_ID_RE.fullmatch(history_event_id(cluster))
+        if match:
+            by_target.setdefault(_sale_id_subject(match), []).append(cluster)
+    for target, owners in by_target.items():
+        if len(target) < 2:
+            continue
+        anchor = max(owners, key=lambda cluster: (len(cluster.items), history_event_id(cluster).startswith("event:alias:")))
+        anchor_titles = _news_titles(anchor)
+        if not all(target in title for title in anchor_titles):
+            continue
+        for cluster in clusters:
+            if cluster is anchor or id(cluster) in absorbed or any(item.item.origin == "dart" for item in cluster.items):
+                continue
+            match = _SALE_TARGET_ID_RE.fullmatch(history_event_id(cluster))
+            if not match:
+                continue
+            subject = _sale_id_subject(match)
+            titles = _news_titles(cluster)
+            if not titles or not all(target in title for title in titles):
+                continue
+            bidder = subject != target and len(subject) >= 3 and any(subject in title for title in anchor_titles)
+            if subject != target and not bidder:
+                continue
+            if (effective_event_type(cluster.representative) != effective_event_type(anchor.representative)
+                    or _cluster_scope_conflict(anchor, cluster) or _merge_would_be_withheld([anchor, cluster])):
+                continue
+            folded_id = history_event_id(cluster)
+            kept = _absorb(anchor, cluster)
+            absorbed.add(id(cluster))
+            folds.append({"kept_event_id": kept, "folded_event_id": folded_id,
+                          "folded_title": cluster.representative.item.title,
+                          "kind": "same_target_bidder" if bidder else "same_target"})
+
+    deals = []
+    for cluster in clusters:
+        if id(cluster) in absorbed or any(item.item.origin == "dart" for item in cluster.items):
+            continue
+        if match := _DEAL_PAIR_ID_RE.fullmatch(history_event_id(cluster)):
+            deals.append((cluster, {match["first"], match["second"]}))
+    for index, (left, left_parties) in enumerate(deals):
+        for right, right_parties in deals[index + 1:]:
+            if id(left) in absorbed or id(right) in absorbed or len(left_parties & right_parties) != 1:
+                continue
+            target, = left_parties & right_parties
+            left_buyer, = left_parties - {target}
+            right_buyer, = right_parties - {target}
+            # Each headline leads with its own buyer and names the target.
+            if not all(_headline_actor_key(item.item.title) in {left_buyer} and target in compact_entity_text(item.item.title)
+                       for item in left.items) or not all(
+                    _headline_actor_key(item.item.title) in {right_buyer} and target in compact_entity_text(item.item.title)
+                    for item in right.items):
+                continue
+            if right_buyer not in _cluster_text(left) or left_buyer not in _cluster_text(right):
+                continue
+            from newsclipper.event_history import material_event_facts
+
+            left_status = material_event_facts(left) & _STATUS_CHANGE_FACTS
+            right_status = material_event_facts(right) & _STATUS_CHANGE_FACTS
+            if left_status != right_status or _merge_would_be_withheld([left, right]):
+                continue
+            anchor, cluster = (left, right) if len(left.items) >= len(right.items) else (right, left)
+            folded_id = history_event_id(cluster)
+            kept = _absorb(anchor, cluster)
+            absorbed.add(id(cluster))
+            folds.append({"kept_event_id": kept, "folded_event_id": folded_id,
+                          "folded_title": cluster.representative.item.title, "kind": "same_target_affiliated_buyer"})
     return [cluster for cluster in clusters if id(cluster) not in absorbed], folds
 
 

@@ -16,6 +16,7 @@ from decimal import Decimal
 from newsclipper.acquisition_inquiry import acquisition_inquiry_evidence
 from newsclipper.amounts import grant_funding_amount_role, iter_korean_won_amounts, iter_foreign_currency_amounts, korean_won_amounts_compatible
 from newsclipper.transaction_evidence import current_action_after_background, failure_is_transaction_outcome
+from newsclipper.identity_hygiene import strip_trailing_particle
 from newsclipper.company_extractor import (
     additive_particle_subject, executive_current_deal, named_people,
     COMPANY_CORE,
@@ -3413,6 +3414,20 @@ def _precontract_sale_target(item: ClassifiedItem) -> str:
     if postposed_target:
         return postposed_target
 
+    # 12/09 "한투와 매각 협상 결렬된 KDB생명, 기업은행이 인수 검토": a
+    # negotiation clause modifies the company for sale; the party joined by
+    # 와/과 is the counterparty, not the subject.
+    negotiated = re.search(
+        rf"(?:매각|인수|M&A)\s*(?:협상|협의|논의|작업|딜)(?:이|을|도)?\s*"
+        rf"(?:결렬|무산|불발|중단|재개|진행|타결|난항)(?:된|한|중인|하던|되던|을\s*겪는)\s+"
+        rf"['‘\"“]?(?P<target>{COMPANY_CORE})",
+        title,
+    )
+    if negotiated:
+        target = _canonical_company_name(clean_company_candidate(negotiated["target"]))
+        if target and is_plausible_transaction_entity(target, title=title, snippet=item.item.raw_snippet):
+            return target
+
     structured_targets = _structured_transaction_targets(item)
     if len(structured_targets) == 1:
         target = next(iter(structured_targets))
@@ -3435,6 +3450,13 @@ def _precontract_sale_target(item: ClassifiedItem) -> str:
         if not entity or entity in TRANSACTION_SUBJECT_STOPWORDS or not is_plausible_transaction_entity(
             entity, title=title, snippet=item.item.raw_snippet,
         ):
+            continue
+        if any(re.search(r"(?<![가-힣A-Za-z0-9])" + re.escape(variant) + r"(?:와|과|와의|과의)\s",
+                         title, flags=re.IGNORECASE) for variant in _entity_registry().variants(entity) if variant.strip()):
+            # "X와 매각 협상": X is the counterparty of the talks (12/09).
+            continue
+        if entity[-1] in "와과" and strip_trailing_particle(entity) != entity:
+            # The extractor kept the particle ("한투와").
             continue
         if any(re.search(r"(?<![가-힣A-Za-z0-9])" + re.escape(variant) + r"(?:이|가)?\s+(?:투자한|투자|자회사|계열사?|소유|보유한?)\s",
                          title, flags=re.IGNORECASE) for variant in _entity_registry().variants(entity) if variant.strip()):
@@ -7400,6 +7422,13 @@ def _funding_event_key(item: ClassifiedItem, normalized: str, action: str) -> st
     if action == "capital-market" and not is_explicit_raise and not investor_led_funding:
         return None
 
+    owner = re.match(r"^\s*(?:\[[^\]]+\]\s*)*(?P<owner>[가-힣A-Za-z0-9&.]{2,30}?)(?:이|가)?\s+(?:품은|인수한)\s+",
+                     item.item.title)
+    if owner and primary_subject and _canonical_company_name(owner["owner"]) in {
+            primary_subject, strip_trailing_particle(primary_subject)}:
+        # 12/09 "업스테이지가 품은 다음, 600억 투자유치": the owner is not the
+        # company raising; when the owned brand cannot be named, use the article.
+        return None
     if primary_subject and not _funding_investor_context(primary_subject, item.item.title):
         return "funding:" + primary_subject
 
