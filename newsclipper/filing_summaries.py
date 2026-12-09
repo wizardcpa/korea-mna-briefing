@@ -168,6 +168,14 @@ def _corrected_acquisition(filing, issuer, target, fields):
     return "", {}
 
 
+_NATIONALITY_SUFFIX = re.compile(
+    r"\s*\((?:대한민국|한국|미국|일본|중국|홍콩|대만|싱가포르|베트남|인도네시아|인도|태국|말레이시아|필리핀|"
+    r"영국|독일|프랑스|네덜란드|스위스|스웨덴|이탈리아|스페인|헝가리|폴란드|체코|룩셈부르크|아일랜드|"
+    r"캐나다|멕시코|브라질|호주|케이맨(?:\s*제도)?|버뮤다|아랍에미리트|UAE)\)$"
+)
+_AFFILIATE = re.compile(r"종속|자회사|계열")
+
+
 def _legal_name(value: object) -> str:
     name = re.sub(r"^(?:주식회사|유한회사|㈜|\(주\))\s*|\s*(?:주식회사|유한회사|㈜|\(주\))$", "", str(value or "").strip())
     return name if re.fullmatch(r"[가-힣A-Za-z0-9&·.,() -]{2,60}", name) else ""
@@ -181,9 +189,11 @@ def _share_filing_from_fields(filing, issuer, report, target, fields) -> tuple[s
     """A share acquisition or disposal headline from the labeled filing fields.
 
     Only labels with one meaning in the form are shown: the issuer of the
-    shares, the price, the planned date and, for an acquisition, a resulting
-    100% stake (the form's only ratio row follows the purchase). A share
-    count can be the issuer's total, so it is left out.
+    shares, the price and the planned date. A share count can be the
+    issuer's total, so it is left out. A resulting 100% stake is shown only
+    when the collector read the issuer's relation to the company and it is
+    not an affiliate: 12/01 서진시스템 converted a loan into shares of 텍슨,
+    already wholly owned, and "취득 후 지분율 100%" read as a buyout.
 
     These headlines are display-only and return no printed fields: a filing
     already delivered under its form name, or inside a news card, must not
@@ -195,6 +205,11 @@ def _share_filing_from_fields(filing, issuer, report, target, fields) -> tuple[s
     if not isinstance(target, str) or not isinstance(roles, dict) or roles.get("target") != [target]:
         return "", {}
     name = re.sub(r"\s*(?:㈜|\(주\))\s*$", "", target).strip()
+    # The form's "회사명(국적)" cell: 12/01 "위드피에스(대한민국)", and an
+    # English name after a Korean one: 12/02 "우리금융지주(Woori Financial
+    # Group Inc.)".
+    name = _NATIONALITY_SUFFIX.sub("", name).strip()
+    name = re.sub(r"^(?P<korean>[^()]*[가-힣][^()]*?)\s*\([A-Za-z][A-Za-z0-9&.,' -]*\)$", r"\g<korean>", name)
     if not _legal_name(name) or is_form_label(name) or _same_legal_name(name, issuer):
         return "", {}
     raw_amount = str(fields.get("transaction_amount") or "")
@@ -206,7 +221,9 @@ def _share_filing_from_fields(filing, issuer, report, target, fields) -> tuple[s
     buying = bool(re.search(r"취득|양수", report))
     title = f"{issuer}, {name} 주식 {amount}에 {'취득' if buying else '처분'} 결정"
     ratio = str(fields.get("holding_ratio") or "").removesuffix("%")
-    if buying and re.fullmatch(r"100(?:\.0+)?", ratio):
+    relation = filing.metadata.get("dart_acquisition_relationship") or {}
+    unrelated = isinstance(relation, dict) and "relation" in relation and not _AFFILIATE.search(str(relation["relation"]))
+    if buying and unrelated and re.fullmatch(r"100(?:\.0+)?", ratio):
         title += "…취득 후 지분율 100%"
     closing = str(fields.get("closing_date") or "")
     if re.fullmatch(_DATE, closing) and (planned := _display_date(closing)):

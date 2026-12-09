@@ -4,13 +4,13 @@
   "input_sha256": "317f4403102a6d7566992eec724281c1aa1c95aea03a2bc216197090bd93f2f7",
   "history_sha256": "71090aa10d7c6bc564a15ea2f87d16b65d48d75d62bb403d7a450f3e16331f30",
   "review": {
-    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
-    "reference_telegram_sha256": "0239d090878b98a7c251bd378b677be1d180ac729408865f9380813a24d624e1",
+    "reference_commit": "b912a6506c73baa98baf355b612893ef7d4b0d59",
+    "reference_telegram_sha256": "51b8727092d2361241592d8f1c13c9face88dbf70fcf5bb52c857e75c9224979",
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/46534139744",
     "history_commit": "817e82dca9c83b1bf3ad78fd87f67ded13c37e04",
     "dispatched_cards": 35,
     "control_cards": 29,
-    "reason": "당일 발송 35건과 고정 코드 재생 29건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+    "reason": "당일 발송 35건과 고정 코드 재생 29건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다. 12/09 공시 필드 제목 적용 후 재검토했다. 서진시스템 공시(20261130901055)는 원문상 이미 지분 100%를 보유한 주요 종속회사 텍슨에 대여금 119,999,995,625원을 출자전환한 건이라 거래가 아니므로 알려진 오류로 옮겼다. 썬테크의 두 번째 위드피에스 주주배정 증자 참여 공시(20261130601141)는 실제 발송처럼 빠진 것을 확인했다."
   },
   "cards": [
     {
@@ -260,20 +260,6 @@
       ]
     },
     {
-      "event_id": "event:deal:서진시스템|텍슨|acquisition",
-      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130901055",
-      "section": "주요 공시",
-      "headline": "서진시스템 - 타법인주식및출자증권취득결정",
-      "notes": [
-        "- 관련 회사: 텍슨"
-      ],
-      "stage": "확정 딜/공시",
-      "deal_status": "announced",
-      "terms": [
-        "stage:confirmed"
-      ]
-    },
-    {
       "event_id": "event:deal:스퀘어텍|아펙스인베스트먼트|acquisition",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130900963",
       "section": "주요 공시",
@@ -449,6 +435,25 @@
       "stage": "지배구조/승계",
       "deal_status": "regulatory_review",
       "terms": []
+    }
+  ],
+  "known_issues": [
+    {
+      "kind": "false_positive",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130901055",
+      "source_statement": "본 출자는 당사가 지분 100% 보유한 발행회사 ㈜텍슨에 대여한 금액 119,999,995,625원을 ㈜텍슨의 자본금으로 출자전환 하는 건으로, 종속회사의 재무구조 개선 목적입니다.",
+      "reason": "이미 100% 보유한 종속회사에 대한 출자전환이다. 지배권 변동이 없는 그룹 내부 자본 투입이다. 새로 수집하는 공시는 회사와 관계·취득방법으로 빠진다.",
+      "observed_card": {
+        "event_id": "event:deal:서진시스템|텍슨|acquisition",
+        "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130901055",
+        "section": "주요 공시",
+        "headline": "서진시스템, 텍슨 주식 약 1,200억 원에 취득 결정 · 취득 예정일 2026.11.30",
+        "stage": "확정 딜/공시",
+        "deal_status": "announced",
+        "terms": [
+          "stage:confirmed"
+        ]
+      }
     }
   ]
 }

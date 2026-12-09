@@ -40,17 +40,36 @@ LOTTE_RENTAL = ("롯데렌탈 - 주요사항보고서(주식교환ㆍ이전결�
 
 
 class ShareFilingTitleTest(unittest.TestCase):
-    def test_official_fields_name_target_price_stake_and_date(self):
+    def test_official_fields_name_target_price_and_date(self):
         self.assertEqual(filing_summary(filing(*SAMSUNG))[0],
-                         "삼성전자, Samsung Electronics America 주식 약 19조 199억 원에 취득 결정…취득 후 지분율 100%")
+                         "삼성전자, Samsung Electronics America 주식 약 19조 199억 원에 취득 결정")
         self.assertEqual(filing_summary(filing(*FINGER))[0],
-                         "핑거, 에프지투자1호 주식 약 121.9억 원에 취득 결정…취득 후 지분율 100% · 취득 예정일 2026.12.10")
+                         "핑거, 에프지투자1호 주식 약 121.9억 원에 취득 결정 · 취득 예정일 2026.12.10")
+        # The "회사명(국적)" cell's nationality is not part of the name.
         self.assertEqual(filing_summary(filing(*SOLID_SALE))[0],
-                         "쏠리드, SOLiD GEAR PTE. LTD.(싱가포르) 주식 약 315.9억 원에 처분 결정 · 처분 예정일 2026.12.08")
+                         "쏠리드, SOLiD GEAR PTE. LTD. 주식 약 315.9억 원에 처분 결정 · 처분 예정일 2026.12.08")
+        sun = filing("썬테크 - 타법인주식및출자증권취득결정", {"target": ["위드피에스(대한민국)"]},
+                     {"transaction_amount": "3,000,097,100", "holding_ratio": "95.15", "closing_date": "2026-12-09",
+                      "target": "위드피에스(대한민국)"})
+        self.assertEqual(filing_summary(sun)[0], "썬테크, 위드피에스 주식 약 30억 원에 취득 결정 · 취득 예정일 2026.12.09")
+        woori = filing("유진증권 - 타법인주식및출자증권취득결정", {"target": ["우리금융지주(Woori Financial Group Inc.)"]},
+                       {"transaction_amount": "93,277,260,388", "holding_ratio": "0.41", "closing_date": "2026-12-01",
+                        "target": "우리금융지주(Woori Financial Group Inc.)"})
+        self.assertEqual(filing_summary(woori)[0], "유진증권, 우리금융지주 주식 약 932.8억 원에 취득 결정 · 취득 예정일 2026.12.01")
+
+    def test_full_stake_is_printed_only_for_an_unrelated_company(self):
+        # 12/01 서진시스템 converted a loan into shares of 텍슨, already 100%
+        # owned; 12/09 삼성전자 put capital into its US subsidiary. Without the
+        # collected relation a 100% row does not mean a buyout.
+        title, roles, fields = FINGER
+        bought = filing(title, roles, fields, dart_acquisition_relationship={"relation": "-", "method": "현금취득(구주 매수)"})
+        self.assertIn("…취득 후 지분율 100%", filing_summary(bought)[0])
+        own = filing(title, roles, fields, dart_acquisition_relationship={"relation": "주요 종속회사", "method": "현금출자"})
+        self.assertNotIn("지분율", filing_summary(own)[0])
 
     def test_partial_stake_and_share_count_are_not_printed(self):
         # The ratio row can be the stake before the purchase and the share
-        # count can be the issuer's total, so only a resulting 100% is shown.
+        # count can be the issuer's total.
         title, fields, roles = FINGER[0], dict(FINGER[2], holding_ratio="28.56"), FINGER[1]
         summary = filing_summary(filing(title, roles, fields))[0]
         self.assertNotIn("지분율", summary)

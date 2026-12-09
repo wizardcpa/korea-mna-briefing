@@ -4,13 +4,13 @@
   "input_sha256": "fff7297f5b0addfcbe62da7ddd84d3aaf96c9c124c23167c20b067acacb2c422",
   "history_sha256": "b9fa039e6e787a721e6a4434d1606925f86f190805c5f99dbe471a04b28f02fd",
   "review": {
-    "reference_commit": "b8d56ec52cbb2519a61f9d3f906cb47535f4afd0",
-    "reference_telegram_sha256": "87a6a7481225937af01333b849fa7e96f838c2eec1ab43bb8c5e7c68c6a0b383",
+    "reference_commit": "b912a6506c73baa98baf355b612893ef7d4b0d59",
+    "reference_telegram_sha256": "caae4825fb0ca59f63f262f65575fd18259b5330c468974a4d929bf60973b690",
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/47941664994",
     "history_commit": "bf36e04ca6594f15156b5aaef932368507a36352",
     "dispatched_cards": 20,
     "control_cards": 23,
-    "reason": "원본 수집 7,632건과 발송 전 원장으로 재생한 23장을 확인했다. 협상 종료와 계약 해지는 각각 SEC 공시와, 레터박스드 계약은 매도인 발표·11월 9일 실제 영수증과 대조했다. 공개매수 매수량·대금·지분율, DART 결정과 예정일, 발송 이력에 새로 기록되는 사실 및 과거 답변 링크를 대조했다. 공식 근거를 제거한 대조에서는 22장, 지역 미확인 6장이었다."
+    "reason": "원본 수집 7,632건과 발송 전 원장으로 재생한 23장을 확인했다. 협상 종료와 계약 해지는 각각 SEC 공시와, 레터박스드 계약은 매도인 발표·11월 9일 실제 영수증과 대조했다. 공개매수 매수량·대금·지분율, DART 결정과 예정일, 발송 이력에 새로 기록되는 사실 및 과거 답변 링크를 대조했다. 공식 근거를 제거한 대조에서는 22장, 지역 미확인 6장이었다. 12/09 머리표 제거 적용 후 재검토했다. 한익스프레스 지분 매각 기사 제목에서 [종목 브리핑] 머리표만 뗐고 원문·사실은 같다."
   },
   "cards": [
     {
@@ -165,7 +165,7 @@
       "event_id": "event:deal:산뜻|한익스프레스|acquisition",
       "source": "https://www.vegannews.co.kr/news/article.html?no=418141",
       "section": "국내 M&A",
-      "headline": "[종목 브리핑] 이석환, 한익스프레스 지분 39.77% 매각 계약",
+      "headline": "이석환, 한익스프레스 지분 39.77% 매각 계약",
       "notes": [
         "- 관련 회사: 산뜻"
       ],

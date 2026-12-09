@@ -119,6 +119,7 @@ from newsclipper.geography_evidence import (
 )
 from newsclipper.filing_names import disclosure_names, filing_display_text, has_display_name
 from newsclipper.filing_summaries import filing_summary_title, option_correction_terms
+from newsclipper.filing_parties import is_form_label
 from newsclipper.models import Briefing, ClassifiedItem
 from newsclipper.preflight import canonical_article_url, coalesce_history_event_clusters
 from newsclipper.sources.title_recovery import complete_headline_prefix, is_truncated_title
@@ -2382,6 +2383,11 @@ def _tender_counterstatement_extra(
     ))
 
 
+_SPECULATIVE_STAGE_RE = re.compile(
+    r"(?:인수|매각|합병)\s*(?:추진|검토|타진|협상(?!\s*(?:타결|완료|마무리))|설|근접|막바지|저울)|인수전|물망|노린다|노리나"
+)
+
+
 def _telegram_material_update_extra(
     primary: ClassifiedItem,
     extras: list[ClassifiedItem],
@@ -2398,6 +2404,14 @@ def _telegram_material_update_extra(
     desired_delta = set(material_fact_delta or ())
     if not desired_delta:
         return None
+    if primary.deal_status in {"announced", "signed", "completed"} and not _SPECULATIVE_STAGE_RE.search(primary.item.title):
+        # 12/09: the 19조 acquisition card printed "모덱서스 인수 추진…20조원
+        # 규모" as its important follow-up. An earlier-stage report is not
+        # an update to a confirmed deal.
+        extras = [row for row in extras
+                  if row.deal_status not in {"process", "review", "rumor"} and not _SPECULATIVE_STAGE_RE.search(row.item.title)]
+        if not extras:
+            return None
     omit_amount = any(
         item.item.metadata.get("_publication_amount") == "omit"
         for item in [primary, *extras]
@@ -6159,7 +6173,19 @@ def _corroborated_cluster_parties(cluster: IssueCluster) -> dict[str, str]:
     return parties
 
 
+# 12/09 "- 관련 회사: 최대" (삼성전자 "최대 20조원"), DART table labels read
+# as parties ("금액", "매출 등", "채권 잔액") and 12/08 "기타수익거래".
+_NOT_COMPANY_WORDS = frozenset({"최대", "최소", "최고", "최초", "최근", "최종", "규모", "총액", "기타수익거래",
+                                "기타비용거래", "자대위"})  # 12/08 "자본시장대전환위, 자대위"
+
+
 def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
+    return [name for name in _telegram_cluster_related_company_candidates(cluster)
+            if str(name).strip() not in _NOT_COMPANY_WORDS and not is_form_label(name)
+            and not re.search(r"(?:위원회|특위|전환위)$", str(name).strip())]
+
+
+def _telegram_cluster_related_company_candidates(cluster: IssueCluster) -> list[str]:
     if termination_evidence(cluster) or all(row.item.metadata.get("_mandatory_tender_policy") for row in cluster.items):
         return []
     if parties := _corroborated_cluster_parties(cluster):
@@ -6576,7 +6602,10 @@ def _is_dart_correction_title(title: str) -> bool:
 
 _LEADING_CORNER_TAGS = (
     r"^(?:\[(?:분석|이슈|해설|기획|초점\+?|인터뷰|종합|기업\s*리포트|HIT알공|장외시황|K유니콘\s*리포트|마켓인|"
-    r"글로벌\s*바이오워치|시그널|더시그널|fn마켓워치|M&A복덕방|이슈\s*분석|딜\s*분석)\]\s*)+"
+    r"글로벌\s*바이오워치|시그널|더시그널|fn마켓워치|M&A복덕방|이슈\s*분석|딜\s*분석|"
+    # 12/09 corner and update markers: "[2보] 삼성전자, …", "[종목 브리핑]",
+    # "[Company Watch]", "[과기원NOW]".
+    r"\d+보|종합\d*보?|종목\s*브리핑|Company\s*Watch|과기원\s*NOW)\]\s*)+"
 )
 
 

@@ -242,6 +242,16 @@ def is_funding_program_cumulative_result(title: str, snippet: str = "") -> bool:
     if (re.search(r"\d+(?:곳|개사|개기업|개팀|개社)", dense) and "투자유치" in dense
             and re.search(r"\d+년간|누적|성과", dense)):
         return True
+    # 12/09 "UNIST 지원 스타트업 15곳, 두 달간 50억원 투자 유치", "UNIST가 키운
+    # 스타트업 15곳, 두달 새 50억원", "UNIST 지원 스타트업, 두달새 50억": a
+    # counted or supported group of start-ups is a programme total.
+    if "투자유치" in dense and (
+        re.search(r"(?:스타트업|기업|벤처)(?:들)?\d+(?:곳|개사|개기업|개팀|개)(?!으로부터|로부터|에서|서)", dense)
+        or re.search(r"(?:지원|육성|보육|입주|산하|참여|선정|졸업|키운|발굴한)(?:스타트업|벤처)(?:들)?"
+                     r"[,，]?(?:이|은|는|의|가)?(?:[가-힣\d]{0,6}(?:새|간|만|동안))?(?:올해|누적|총)?"
+                     r"[\d,.]+(?:조|억)(?:원)?(?:규모)?투자(?:를)?유치", dense)
+    ):
+        return True
     # 12/03 "김해의생명산업진흥원 보육기업, 올해 투자유치 실적 107억 원",
     # "산업은행, 벤처플랫폼 투자유치 3823억", "V:Launch 48개사 3823억 투자 유치":
     # an agency's portfolio total, counted across many companies.

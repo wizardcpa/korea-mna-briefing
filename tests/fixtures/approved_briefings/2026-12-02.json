@@ -4,13 +4,13 @@
   "input_sha256": "aecf8ab78c0b3948130323f5679b8257d385f615897eb078119544c5a5e80bf0",
   "history_sha256": "4b849a06902e933ba79e6be8edb762047a34de80569e627e2ba9d3fdd374d27d",
   "review": {
-    "reference_commit": "df474b89ef1691102a54a447456899d3490354c8",
-    "reference_telegram_sha256": "037f778e69e951a5ac9fe3fdae223c099df09975437020dbf7fe0e49d00e552a",
+    "reference_commit": "b912a6506c73baa98baf355b612893ef7d4b0d59",
+    "reference_telegram_sha256": "5beacf0173961d5afb5f55afa1b28e580abb143c7c5b82d6bf181fc982379ecc",
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/46767159144",
     "history_commit": "5d14eae6397384844516b5ecb9079873d6b487c3",
     "dispatched_cards": 42,
     "control_cards": 31,
-    "reason": "합병 공시의 당사자와 예정 기일을 공식 원문의 합병 상대방·비율·합병기일과 대조했다. 레시피그룹, 에이앤비 합병 결정…합병기일 2026.12.28."
+    "reason": "합병 공시의 당사자와 예정 기일을 공식 원문의 합병 상대방·비율·합병기일과 대조했다. 레시피그룹, 에이앤비 합병 결정…합병기일 2026.12.28. 12/09 공시 필드 제목과 머리표 제거 적용 후 재검토했다. 백산의 Primemas Inc. 지분 0.99% 현금 출자(13,336,988,957원, 취득예정일 2026-12-01)는 원문과 일치한다. 동양·유진기업·유진증권의 우리금융지주 주식 취득 공시는 원문상 PEF·종속회사 청산에 따른 잔여재산 현물분배라 알려진 오류로 옮겼다. 한진칼 기사 제목의 [종목 브리핑] 머리표를 뗐다."
   },
   "cards": [
     {
@@ -195,7 +195,7 @@
       "event_id": "event:deal:에어서울|진에어|merger",
       "source": "https://www.vegannews.co.kr/news/article.html?no=414761",
       "section": "국내 M&A",
-      "headline": "[종목 브리핑] 한진칼 이사회, 진에어의 에어서울·에어부산 합병 추진 승인",
+      "headline": "한진칼 이사회, 진에어의 에어서울·에어부산 합병 추진 승인",
       "stage": "진행 중 딜/매각설",
       "deal_status": "process",
       "terms": [
@@ -366,46 +366,7 @@
       "event_id": "event:deal:primemas|백산|acquisition",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201800677",
       "section": "주요 공시",
-      "headline": "백산 - 타법인주식및출자증권취득결정",
-      "notes": [
-        "- 관련 회사: Primemas"
-      ],
-      "stage": "확정 딜/공시",
-      "deal_status": "announced",
-      "terms": [
-        "stage:confirmed"
-      ]
-    },
-    {
-      "event_id": "event:deal:동양|우리금융지주|acquisition",
-      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201800459",
-      "section": "주요 공시",
-      "headline": "동양 - 타법인주식및출자증권취득결정",
-      "notes": [
-        "- 관련 회사: 우리금융지주"
-      ],
-      "stage": "확정 딜/공시",
-      "deal_status": "announced",
-      "terms": [
-        "stage:confirmed"
-      ]
-    },
-    {
-      "event_id": "event:deal:우리금융지주|유진기업|acquisition",
-      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201900765",
-      "section": "주요 공시",
-      "headline": "유진기업 - 타법인주식및출자증권취득결정",
-      "stage": "확정 딜/공시",
-      "deal_status": "announced",
-      "terms": [
-        "stage:confirmed"
-      ]
-    },
-    {
-      "event_id": "event:deal:우리금융지주|유진투자증권|acquisition",
-      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201800562",
-      "section": "주요 공시",
-      "headline": "유진증권 - 타법인주식및출자증권취득결정",
+      "headline": "백산, Primemas 주식 약 133.4억 원에 취득 결정 · 취득 예정일 2026.12.01",
       "stage": "확정 딜/공시",
       "deal_status": "announced",
       "terms": [
@@ -605,6 +566,59 @@
       "stage": "지배구조/승계",
       "deal_status": "unknown",
       "terms": []
+    }
+  ],
+  "known_issues": [
+    {
+      "kind": "false_positive",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201800459",
+      "source_statement": "4. 취득방법 당사가 출자한 유진더블유사모투자합자회사(PEF) 청산에 따른 잔여재산 분배 5. 취득목적 청산으로 인한 주식 취득",
+      "reason": "PEF 청산으로 받은 우리금융지주 주식 0.45%(103,341,909,424원)다. 매입이 아니어서 '취득 결정' 제목이 오해를 낳는다. 새로 수집하는 공시는 현물분배 판정으로 빠진다.",
+      "observed_card": {
+        "event_id": "event:deal:동양|우리금융지주|acquisition",
+        "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201800459",
+        "section": "주요 공시",
+        "headline": "동양, 우리금융지주 주식 약 1,033.4억 원에 취득 결정 · 취득 예정일 2026.12.01",
+        "stage": "확정 딜/공시",
+        "deal_status": "announced",
+        "terms": [
+          "stage:confirmed"
+        ]
+      }
+    },
+    {
+      "kind": "false_positive",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201900765",
+      "source_statement": "4. 취득방법 종속회사 청산에 따른 잔여재산 취득(현물취득) 5. 취득목적 단순 투자금 회수",
+      "reason": "종속회사 청산으로 받은 우리금융지주 주식 0.82%(188,681,219,740원)다. 매입이 아니다. 새로 수집하는 공시는 현물분배 판정으로 빠진다.",
+      "observed_card": {
+        "event_id": "event:deal:우리금융지주|유진기업|acquisition",
+        "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201900765",
+        "section": "주요 공시",
+        "headline": "유진기업, 우리금융지주 주식 약 1,886.8억 원에 취득 결정 · 취득 예정일 2026.12.01",
+        "stage": "확정 딜/공시",
+        "deal_status": "announced",
+        "terms": [
+          "stage:confirmed"
+        ]
+      }
+    },
+    {
+      "kind": "false_positive",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201800562",
+      "source_statement": "4. 취득방법 현물취득(계열회사 청산에 따른 잔여재산 분배) 5. 취득목적 청산으로 인한 주식 취득(투자원금 및 수익 회수)",
+      "reason": "계열회사 청산으로 받은 우리금융지주 주식 0.41%(93,277,260,388원)다. 매입이 아니다. 새로 수집하는 공시는 현물분배 판정으로 빠진다.",
+      "observed_card": {
+        "event_id": "event:deal:우리금융지주|유진투자증권|acquisition",
+        "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201800562",
+        "section": "주요 공시",
+        "headline": "유진증권, 우리금융지주 주식 약 932.8억 원에 취득 결정 · 취득 예정일 2026.12.01",
+        "stage": "확정 딜/공시",
+        "deal_status": "announced",
+        "terms": [
+          "stage:confirmed"
+        ]
+      }
     }
   ]
 }
