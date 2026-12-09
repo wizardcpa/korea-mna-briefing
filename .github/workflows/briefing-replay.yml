@@ -13,17 +13,33 @@ on:
       - "tests/fixtures/briefing_replay/**"
       - "tests/fixtures/approved_briefings/**"
       - ".github/workflows/briefing-replay.yml"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "최근 발송일 수(하루씩 병렬 검사)"
+        default: "7"
+      sequence:
+        description: "같은 기간을 순서대로 이어서 재생(최근 7일 약 1시간, 21일 약 2.5시간)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
   actions: read
 
 concurrency:
-  group: briefing-replay-${{ github.event.pull_request.number }}
+  group: briefing-replay-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
+
+env:
+  # A pull request checks the last 7 mornings, one per runner (about 15
+  # minutes). The ordered 21-day sequence took 1.5-2.5 hours per push and
+  # was cancelled by every new commit, so it runs only when requested.
+  REPLAY_DAYS: ${{ inputs.days || '7' }}
 
 jobs:
   archived-mornings:
+    if: github.event_name == 'workflow_dispatch' && inputs.sequence
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
@@ -35,10 +51,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt
-      - name: Retrieve the last 21 delivered collections
+      - name: Retrieve the recent delivered collections
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python scripts/prepare_archive_replay.py --repo "$GITHUB_REPOSITORY" --out "$RUNNER_TEMP/archive"
+        run: python scripts/prepare_archive_replay.py --repo "$GITHUB_REPOSITORY" --out "$RUNNER_TEMP/archive" --days "$REPLAY_DAYS"
       - name: Replay in order without sending
         run: |
           # Reuse compiled patterns across the 21 days on the pinned CPython runner.
@@ -75,7 +91,7 @@ jobs:
 
   approved-mornings:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -92,8 +108,14 @@ jobs:
       - name: Retrieve original inputs and individual pre-send ledgers
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python scripts/prepare_archive_replay.py --repo "$GITHUB_REPOSITORY" --out "$RUNNER_TEMP/archive" --shard ${{ matrix.shard }} --shards 7
+        run: |
+          if [ "${{ matrix.shard }}" -ge "$REPLAY_DAYS" ] && [ "$REPLAY_DAYS" -lt 7 ]; then
+            echo "No morning for this shard"; echo SKIP=1 >> "$GITHUB_ENV"; exit 0
+          fi
+          python scripts/prepare_archive_replay.py --repo "$GITHUB_REPOSITORY" --out "$RUNNER_TEMP/archive" \
+            --shard ${{ matrix.shard }} --shards 7 --days "$REPLAY_DAYS"
       - name: Check approved cards on the original morning's history
+        if: env.SKIP != '1'
         run: |
           python -u -c 'import re, runpy
           re._MAXCACHE = 32768

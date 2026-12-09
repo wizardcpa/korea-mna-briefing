@@ -322,6 +322,7 @@ def main():
         with open(summary_path, "a", encoding="utf-8") as summary:
             print("|발송일|기준 비교|미검토 차이|알려진 미해결|확인된 해결|실행 검증 실패|"
                   "\n|---|---|---:|---:|---:|---:|", file=summary)
+    pending_reference = []
     if not entries:
         raise SystemExit("Empty archive manifest")
     for entry in entries:
@@ -334,7 +335,12 @@ def main():
             result = {"date": day, "status": "invalid_reference_or_input", "reason": str(exc),
                       "changes": None, "runtime_failures": []}
             write_json(destination / "snapshot-diff.json", result)
-        print(f"{day} {result['status']} ({len(result['changes'] or [])} differences)"
+        # A morning without a reviewed reference (normally the newest, the
+        # holdout) is compared with what was actually sent. That difference
+        # is reported for review but cannot fail the check: no reference
+        # exists to say which side is right.
+        differences = result["changes"] or result.get("compared_to_actual_dispatch") or []
+        print(f"{day} {result['status']} ({len(differences)} differences)"
               f" {result.get('reason', '')}", flush=True)
         decisions = result.get("known_issues", [])
         unresolved = sum(item["status"] in {"still_present", "still_missing", "changed_review_needed", "recurred"}
@@ -342,12 +348,19 @@ def main():
         if decisions:
             print(f"{day} historical editorial findings: {unresolved} unresolved, "
                   f"{len(decisions) - unresolved} resolved", flush=True)
+        label = result["status"] + {(True, True): " (홀드아웃·실제 발송 대비)", (True, False): " (실제 발송 대비)",
+                                    (False, True): " (홀드아웃)"}.get(
+            (result["status"] == "review_required", bool(entry.get("holdout"))), "")
         if summary_path:
             with open(summary_path, "a", encoding="utf-8") as summary:
-                print(f"|{day}|{result['status']}|{len(result['changes'] or [])}|"
+                print(f"|{day}|{label}|{len(differences)}|"
                       f"{unresolved}|{len(decisions) - unresolved}|{len(result['runtime_failures'])}|", file=summary)
-        if result["status"] != "matched" or result["runtime_failures"]:
+        if result["status"] == "review_required" and not result["runtime_failures"]:
+            pending_reference.append(day)
+        elif result["status"] != "matched" or result["runtime_failures"]:
             failed.append(day)
+    if pending_reference:
+        print("No reviewed reference yet (compared with the actual dispatch): " + ", ".join(pending_reference), flush=True)
     if failed:
         raise SystemExit("Snapshot review required for " + ", ".join(failed))
 
