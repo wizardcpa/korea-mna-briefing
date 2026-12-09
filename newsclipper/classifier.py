@@ -1224,9 +1224,11 @@ def is_relevant(
     title = item.title
     if item.metadata.get("_loi_question_superseded"):
         return False
-    if item.origin == "dart" and item.metadata.get("dart_in_kind_distribution"):
-        # A liquidation payout received in shares is not a transaction and
-        # must not join that issuer's real deal coverage (12/02 유진증권).
+    if item.origin == "dart" and (item.metadata.get("dart_in_kind_distribution")
+                                  or item.metadata.get("dart_affiliate_capital_injection")):
+        # A liquidation payout received in shares (12/02 유진증권) or new
+        # shares of a subsidiary the issuer already controls (12/01 썬테크·
+        # 서진시스템) is not a transaction and must not join deal coverage.
         return False
     if item.origin != "dart" and supervision_topic(title, item.raw_snippet):
         return not ("컨퍼런스" in title and "수상" in title)

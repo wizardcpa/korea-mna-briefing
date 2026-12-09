@@ -4310,6 +4310,13 @@ def is_material_legal_reform_event(title: str, snippet: str = "") -> bool:
         return True
     if not any(term in headline for term in ("상법", "자본시장법")):
         return False
+    # 12/09 "김의겸 상법 개정안 법사위 의결…재난 아동 보험 특례 본회의 심의
+    # 남아", "상법 개정안 법사위 통과… 재난 희생 아동도 단체생명보험
+    # 보상받는다": the insurance book of the Commercial Act, not corporate law.
+    if (re.search(r"보험|해상\s*편|운송\s*편|어음|수표", headline)
+            and not re.search(r"이사|주주|자사주|지배구조|합병|분할|집중투표|감사위원|경영권|공개매수|"
+                              r"의무공개매수|소액주주|충실의무|전자주총", headline)):
+        return False
     if is_material_legal_reform_impact(title):
         return True
     if any(term in headline for term in ("시행 후", "시행 첫해")):
@@ -5499,6 +5506,25 @@ def _is_explicit_acquisition_intent(title: str) -> bool:
     )
 
 
+def _is_deal_arranger_headline(title: str) -> bool:
+    """12/09 "우리투자증권, 한화생명 애큐온 인수 5030억원 주선…임종룡 비은행
+    승부수": the arranger's business, led by the arranger, is not the deal."""
+    lead = re.match(r"^\s*(?:\[[^\]]+\]\s*)*(?P<lead>[^,，…]{2,20}?(?:증권|투자증권|은행|금융|금융지주|캐피탈))\s*[,，]\s*(?P<rest>.+)",
+                    title)
+    return bool(lead and re.search(r"(?:인수|매각|M&A)[^…⋯]{0,30}?주선(?!\s*(?:무산|철회))", lead["rest"], re.I))
+
+
+def _is_funding_outlook_commentary(title: str) -> bool:
+    """12/09 "[Company Watch] 웍스아웃, 패션업황 변수에 투자유치 '장기전'": an
+    outlook on a raise with no round, amount or investor is not a raise."""
+    compact = _compact(title)
+    if not re.search(r"투자\s*유치", compact):
+        return False
+    if re.search(r"\d[\d,.]*\s*(?:조|억|만)|시리즈|시드|브릿지|브리지|프리\s*ipo|(?:으로부터|로부터)", compact, re.I):
+        return False
+    return bool(re.search(r"장기전|난항|안갯속|빨간불|먹구름|고전|험로|가시밭길|변수|제동|지연", compact))
+
+
 def _is_acquisition_financing_performance(title: str) -> bool:
     """Separate an arranger's franchise/performance from a financed deal."""
 
@@ -5937,6 +5963,10 @@ def is_non_deal_transaction_content(title: str, snippet: str = "") -> bool:
     ):
         return True
     if _is_acquisition_financing_performance(headline):
+        return True
+    if _is_deal_arranger_headline(title):
+        return True
+    if _is_funding_outlook_commentary(title):
         return True
     if _is_post_acquisition_operating_investment(headline):
         return True

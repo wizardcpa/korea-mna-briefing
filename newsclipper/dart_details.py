@@ -345,6 +345,16 @@ def extract_dart_transaction_detail(
         result["transaction_party_roles"] = exchange
         result["transaction_parties"] = [parent, target]
         result.setdefault("transaction_material_fields", {}).update(target=target, parties=[parent, target])
+    if transaction_type == "acquisition" and (relationship := acquisition_relationship(rows)):
+        # Kept outside transaction_material_fields: those values become
+        # delivered facts, and a new key would make sent filings "updates".
+        result["dart_acquisition_relationship"] = relationship
+        if is_affiliate_capital_injection(relationship):
+            # 12/01 썬테크 (위드피에스, 종속회사, 주주배정 유상증자 참여) and
+            # 서진시스템 (텍슨, 주요 종속회사, 대여금 출자전환): capital put into
+            # a company the issuer already controls is not a transaction.
+            result["dart_affiliate_capital_injection"] = True
+            result["non_mna_corporate_action"] = True
     if transaction_type == "acquisition" and (distribution := in_kind_distribution(rows)):
         # 12/02 유진기업·동양·유진증권 "타법인주식및출자증권취득결정" for
         # 우리금융지주: shares received when a PEF they invested in as LPs was
@@ -358,6 +368,33 @@ def extract_dart_transaction_detail(
     if "철회" in report_name and (withdrawal := extract_withdrawal_summary(document)):
         result["dart_withdrawal"] = withdrawal
     return result
+
+
+_AFFILIATE_RELATION = re.compile(r"종속|자회사|계열")
+_NEW_SHARE_METHOD = re.compile(r"유상\s*증자|출자\s*전환|신주|설립|현물\s*출자|증자\s*참여|자본\s*(?:금\s*)?(?:증액|확충)")
+
+
+def acquisition_relationship(rows: list[list[str]]) -> dict[str, str]:
+    """The issuer's relation to the company whose shares it acquires, and how."""
+    fields: dict[str, str] = {}
+    for cells in rows:
+        labels = [re.sub(r"^\d+", "", _normalize_label(str(cell))) for cell in cells]
+        for index, label in enumerate(labels[:-1]):
+            value = re.sub(r"\s+", " ", str(cells[index + 1])).strip()
+            if label == "회사와관계" and "relation" not in fields:
+                fields["relation"] = value
+            elif label == "취득방법" and "method" not in fields:
+                fields["method"] = value
+    return fields
+
+
+def is_affiliate_capital_injection(relationship: dict[str, str]) -> bool:
+    """New shares of a subsidiary or group affiliate. A purchase of existing
+    shares (구주) from outside holders can still change control and stays."""
+    relation = relationship.get("relation", "")
+    method = relationship.get("method", "")
+    return bool(_AFFILIATE_RELATION.search(relation) and _NEW_SHARE_METHOD.search(method)
+                and not re.search(r"구주|장외\s*매수|양수", method))
 
 
 def in_kind_distribution(rows: list[list[str]]) -> dict[str, str]:
