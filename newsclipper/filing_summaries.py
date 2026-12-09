@@ -5,7 +5,7 @@ from datetime import date
 from decimal import Decimal
 
 from newsclipper.models import NewsItem
-from newsclipper.filing_parties import filed_merger
+from newsclipper.filing_parties import filed_merger, is_form_label
 
 
 def filing_terms(rows: list[list[str]], report: str, *, evidence_rows: list | None = None) -> dict:
@@ -83,6 +83,11 @@ def _display_amount(raw: object) -> str:
     eok = Decimal(won) / 100_000_000
     if eok < 1:
         return f"{won:,}원"
+    if eok >= 10_000:
+        # 12/09 삼성전자 19,019,882,141,651원: "약 19조 199억 원", not "약 190,198.8억 원".
+        whole = int(eok.quantize(Decimal("1")))
+        trillions, rest = divmod(whole, 10_000)
+        return ("약 " if Decimal(whole) != eok else "") + f"{trillions}조" + (f" {rest:,}억" if rest else "") + " 원"
     rounded = eok.quantize(Decimal("0.1"))
     return ("약 " if eok != rounded else "") + f"{rounded:,f}".removesuffix(".0") + "억 원"
 
@@ -163,6 +168,99 @@ def _corrected_acquisition(filing, issuer, target, fields):
     return "", {}
 
 
+def _legal_name(value: object) -> str:
+    name = re.sub(r"^(?:주식회사|유한회사|㈜|\(주\))\s*|\s*(?:주식회사|유한회사|㈜|\(주\))$", "", str(value or "").strip())
+    return name if re.fullmatch(r"[가-힣A-Za-z0-9&·.,() -]{2,60}", name) else ""
+
+
+def _same_legal_name(left: str, right: str) -> bool:
+    return re.sub(r"\s+", "", _legal_name(left)).casefold() == re.sub(r"\s+", "", _legal_name(right)).casefold() != ""
+
+
+def _share_filing_from_fields(filing, issuer, report, target, fields) -> tuple[str, dict]:
+    """A share acquisition or disposal headline from the labeled filing fields.
+
+    Only labels with one meaning in the form are shown: the issuer of the
+    shares, the price, the planned date and, for an acquisition, a resulting
+    100% stake (the form's only ratio row follows the purchase). A share
+    count can be the issuer's total, so it is left out.
+
+    These headlines are display-only and return no printed fields: a filing
+    already delivered under its form name, or inside a news card, must not
+    become an update merely because its fields are now printed.
+    """
+    if not re.search(r"타법인주식및출자증권(?:취득|처분|양수|양도)결정", report):
+        return "", {}
+    roles = filing.metadata.get("transaction_party_roles") or {}
+    if not isinstance(target, str) or not isinstance(roles, dict) or roles.get("target") != [target]:
+        return "", {}
+    name = re.sub(r"\s*(?:㈜|\(주\))\s*$", "", target).strip()
+    if not _legal_name(name) or is_form_label(name) or _same_legal_name(name, issuer):
+        return "", {}
+    raw_amount = str(fields.get("transaction_amount") or "")
+    if not re.fullmatch(r"[1-9]\d{0,2}(?:,\d{3})+|[1-9]\d*", raw_amount):
+        return "", {}
+    amount = _display_amount(raw_amount.replace(",", ""))
+    if not amount:
+        return "", {}
+    buying = bool(re.search(r"취득|양수", report))
+    title = f"{issuer}, {name} 주식 {amount}에 {'취득' if buying else '처분'} 결정"
+    ratio = str(fields.get("holding_ratio") or "").removesuffix("%")
+    if buying and re.fullmatch(r"100(?:\.0+)?", ratio):
+        title += "…취득 후 지분율 100%"
+    closing = str(fields.get("closing_date") or "")
+    if re.fullmatch(_DATE, closing) and (planned := _display_date(closing)):
+        title += f" · {'취득' if buying else '처분'} 예정일 {planned}"
+    return title, {}
+
+
+def _filed_combination(filing, issuer, report, fields) -> tuple[str, dict] | None:
+    """Mergers the issuer is absorbed into, completed mergers and share exchanges.
+
+    Display-only, like _share_filing_from_fields.
+    """
+    if "정정" in report or "철회" in report:
+        return None
+    roles = filing.metadata.get("transaction_party_roles") or {}
+    roles = roles if isinstance(roles, dict) else {}
+    effective_raw = str(fields.get("effective_date", ""))
+    effective = _display_date(effective_raw) if re.fullmatch(_DATE, effective_raw) else ""
+    if "회사합병결정" in report and effective:
+        # 12/09 "SK시그넷 - 주요사항보고서(회사합병결정)": the issuer is the
+        # company dissolved into SK일렉링크.
+        match = re.fullmatch(r"\s*([^:=]+?)\s*:\s*([^:=]+?)\s*=\s*\d+(?:\.\d+)?\s*:\s*\d+(?:\.\d+)?.*",
+                             str(fields.get("merger_ratio", "")))
+        survivors = [name for name in roles.get("surviving_company") or [] if isinstance(name, str)]
+        dissolved = [name for name in roles.get("dissolving_company") or [] if isinstance(name, str)]
+        if (match and len(survivors) == 1 and _same_legal_name(match[1], survivors[0])
+                and _same_legal_name(match[2], issuer) and len(dissolved) == 1 and _same_legal_name(dissolved[0], issuer)):
+            survivor = _legal_name(survivors[0])
+            return f"{issuer}, {survivor}에 흡수합병 결정…합병기일 {effective}", {}
+    if "합병등종료보고서" in report and effective:
+        # 12/09 "사조대림 - 합병등종료보고서(합병)": the merger has been completed.
+        parties = [name for name in roles.get("merger_party") or [] if isinstance(name, str)]
+        others = [_legal_name(name) for name in parties if not _same_legal_name(name, issuer)]
+        if len(parties) == 2 and len(others) == 1 and others[0]:
+            return f"{issuer}, {others[0]} 합병 완료 보고…합병기일 {effective}", {}
+    if re.search(r"주식교환[ㆍ·]?이전결정", report):
+        # 12/09 "롯데렌탈 - 주요사항보고서(주식교환ㆍ이전결정)": 렉시콘코리아홀드코
+        # takes the remaining shares for 59,000원 cash each.
+        text = str(fields.get("exchange_ratio", ""))
+        match = re.match(r"\s*([^:=]+?)\s*:\s*([^:=]+?)\s*=\s*(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)", text)
+        if match and _same_legal_name(match[2], issuer) and (parent := _legal_name(match[1])):
+            if not _same_legal_name(parent, issuer):
+                cash = re.search(r"1주당\s*현금\s*([1-9]\d{0,2}(?:,\d{3})*)\s*원", text)
+                final = ord(parent[-1]) - 0xAC00
+                particle = "과" if 0 <= final < 11172 and final % 28 else "와"
+                title = f"{issuer}, {parent}{particle} 주식교환 결정"
+                if cash and "현금교부형" in text:
+                    title += f"…현금교부형 1주당 {cash[1]}원"
+                else:
+                    title += f"…교환비율 {match[3]}:{match[4]}"
+                return title, {}
+    return None
+
+
 def filing_summary(filing: NewsItem) -> tuple[str, dict]:
     """Return the headline and the filed values actually printed in that headline."""
     if filing.origin != "dart":
@@ -187,10 +285,17 @@ def filing_summary(filing: NewsItem) -> tuple[str, dict]:
         if effective and re.fullmatch(_DATE, str(fields.get("effective_date", ""))):
             return (f"{issuer}, {merger[1]} 합병 결정…합병기일 {effective}",
                     {"target": merger[1], "effective_date": fields["effective_date"]})
+    if combination := _filed_combination(filing, issuer, report, fields):
+        return combination
     if not any(form in report for form in ("영업양도", "타법인주식")):
         return "", {}
     terms = filing.metadata.get("dart_filing_summary_terms")
-    if not isinstance(terms, dict) or terms.get("won") != str(fields.get("transaction_amount") or "").replace(",", ""):
+    if not isinstance(terms, dict):
+        # 12/09: none of the eight share filings carried document terms, so
+        # every card showed the bare form name. The labeled official fields
+        # still identify the target, price and dates.
+        return _share_filing_from_fields(filing, issuer, report, target, fields)
+    if terms.get("won") != str(fields.get("transaction_amount") or "").replace(",", ""):
         return "", {}
     amount = _display_amount(terms.get("won"))
     if not amount:
