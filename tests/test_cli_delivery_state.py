@@ -41,6 +41,10 @@ class CliDeliveryStateTest(unittest.TestCase):
         ]
         with (
             patch("sys.argv", argv),
+            # Live delivery exits early on weekends and Korean holidays. This test
+            # covers receipt and ledger state, not the calendar gate, so it pins
+            # the gate to a business day instead of depending on the run date.
+            patch("newsclipper.cli.non_business_day_reason", return_value=""),
             patch("newsclipper.cli._has_live_source_credentials", return_value=True),
             patch(
                 "newsclipper.cli.run_pipeline",

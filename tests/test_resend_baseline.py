@@ -33,6 +33,10 @@ class ResendBaselineTest(unittest.TestCase):
         self.stack = ExitStack()
         self.addCleanup(self.stack.close)
         self.stack.enter_context(redirect_stdout(io.StringIO()))
+        # Live delivery exits early on weekends and Korean holidays. These tests
+        # exercise resend and ledger behavior, not the calendar gate, so the gate
+        # is pinned to a business day rather than following the run date.
+        self.stack.enter_context(patch("newsclipper.cli.non_business_day_reason", return_value=""))
         self.stack.enter_context(patch("newsclipper.cli.load_dotenv"))
         self.stack.enter_context(patch("newsclipper.cli._has_live_source_credentials", return_value=True))
         self.pipeline = self.stack.enter_context(patch(

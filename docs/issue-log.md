@@ -2,6 +2,14 @@
 
 이 문서는 운영 중 확인된 주요 문제, 원인, 수정 내용, 검증 결과, 남은 리스크를 남기기 위한 기록입니다.
 
+## 2026-12-12 - 주말·공휴일에만 실패하는 CLI 발송 테스트 10건
+
+- 증상(12/12 토요일): `tests/test_cli_delivery_state.py` 2건과 `tests/test_resend_baseline.py` 8건이 실패했다. `RuntimeError not raised`, `receipt.exists()` 거짓, `pipeline.call_args`가 `None`처럼 발송·원장 단계가 실행되지 않은 것처럼 보이는 형태였다.
+- 원인: 두 모듈은 `main()`을 `--mode live --send-telegram`으로 호출한다. `newsclipper/cli.py`는 live 모드에서 실제 발송 플래그가 있으면 `non_business_day_reason()`으로 오늘을 확인해, 휴일·주말이면 `Delivery skipped: 주말`을 출력하고 0으로 끝난다. 테스트가 이 게이트를 patch하지 않아 평일에는 통과하고 주말·공휴일에만 실패했다. 같은 커밋이 실행한 날짜에 따라 빨갛거나 초록이었다.
+- 수정: 두 모듈에서 `newsclipper.cli.non_business_day_reason`을 `""`(영업일)로 patch했다(`tests/test_oct13_calendar_titles.py`가 이미 쓰는 방식). 제품 코드는 바꾸지 않았다. 휴일 게이트 자체는 `tests/test_oct13_calendar_titles.py`가 그대로 검사한다.
+- 검증: 12/12(토) 로컬 전체 unittest 2,746건 통과, 실패 0건(4묶음). 수정한 두 모듈만 따로 돌려 20건 통과. 모든 날을 휴일로 바꾼 상태에서도 두 모듈 13건이 통과했다.
+- 남은 한계: 실행 날짜에 의존하는 테스트를 자동으로 찾는 검사는 없다. 새 테스트가 live 발송 경로를 호출하면서 게이트를 patch하지 않으면 같은 이유로 휴일에 실패한다.
+
 ## 2026-12-09 - 지원기관 합계·주선 실적·병원선 매각 등 비거래 기사, 머리표·관련 회사·후속 줄 표시 오류
 
 - 증상(12/09 발송):
