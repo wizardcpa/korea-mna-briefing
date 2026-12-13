@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from newsclipper.sale_objects import subsidiary_sale, whole_operator_bid
 from newsclipper.editorial_updates import BEAR_HUG_TOPIC, disclosed_family_gift, quoted_sale_subject, supervision_topic
 
 from newsclipper import regex as re
@@ -2834,6 +2835,10 @@ def _purchase_filing_of_company_for_sale(filing: ClassifiedItem, news: Classifie
 
 def transaction_scope_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     """Hard scope boundaries shared by semantic and fallback clustering."""
+    if subsidiary_sale(left.item.title) or subsidiary_sale(right.item.title):
+        # The parent is a seller here, even if the snippet also mentions
+        # another bidder buying the parent itself.
+        return _specific_sale_object(left) != _specific_sale_object(right)
     if (left.item.origin == right.item.origin == "dart"
             and left.item.metadata.get("transaction_type") == right.item.metadata.get("transaction_type") == "merger"
             and left.item.metadata.get("corp_code") == right.item.metadata.get("corp_code")):
@@ -3111,7 +3116,21 @@ _SALE_NEWS_REACTION_RE = re.compile(
 )
 
 
+def _specific_sale_object(item: ClassifiedItem) -> str:
+    if item.item.origin == "dart":
+        return ""
+    if sale := subsidiary_sale(item.item.title):
+        seller, place = sale
+        if owner := _canonical_company_name(seller):
+            return owner + place + "법인"
+    if operator := whole_operator_bid(item.item.title, item.item.raw_snippet):
+        return _canonical_company_name(operator)
+    return ""
+
+
 def _headline_ownership_event_id(item: ClassifiedItem) -> str | None:
+    if subject := _specific_sale_object(item):
+        return "event:ownership-transfer:" + subject
     if item.item.origin != "dart" and (embrace := re.match(
             r"^\s*(?:\[[^\]]*\]\s*)*(?P<target>[가-힣A-Za-z0-9&.+㈜-]{2,40})\s+품는\s+[가-힣A-Za-z0-9&.+㈜-]{2,40}\s*[,，]",
             item.item.title)):
@@ -4451,6 +4470,8 @@ def _share_exchange_or_buyout_parties(title: str, snippet: str = "") -> set[str]
 
 
 def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
+    if subject := _specific_sale_object(item):
+        return "event:ownership-transfer:" + subject
     if exchange := item.item.metadata.get("_exchange_update"):
         return exchange["key"]
     if inquiry_key := _acquisition_inquiry_key(item):

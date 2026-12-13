@@ -699,6 +699,8 @@ def evaluate_event_history(
                 previous_entries.append(earlier)
         if historic_closing := prior_stake_closing_facts(event_id, current_items[event_id], transfer_receipts):
             corrected_receipt_facts.setdefault(event_id, set()).update(historic_closing)
+        if repeat := _reported_business_unit_purchase(event_id, current_items[event_id], previous_events, facts, current_time):
+            corrected_receipt_facts.setdefault(event_id, set()).update(repeat)
         if _reported_purchase_progress(current_items[event_id], previous_events, current_time, receipt_title_facts):
             corrected_receipt_facts.setdefault(event_id, set()).add("stage:confirmed")
         if "status:completed" in facts and _reported_merger_completion(
@@ -980,6 +982,50 @@ def visible_priced_purchase_contract(title: str) -> tuple[str, str] | None:
     if not buyer or len(amounts) != 1:
         return None
     return buyer, "price:" + canonical_korean_won_amount(amounts[0].eok)
+
+
+def _reported_business_unit_purchase(
+    event_id: str, rows: list[ClassifiedItem], events: dict[str, Any], facts: list[str], as_of: datetime,
+) -> set[str]:
+    """Compare a buyer's dated recap with the seller's delivered unit transfer.
+
+    Require a contract dated before our report of the same unit and price.
+    Only the generic stage and the buyer named for that old signing are
+    covered. A closing, amendment or new consideration stays eligible.
+    """
+    old = events.get(event_id, {})
+    if (len(rows) != 1 or not old.get("last_sent") or rows[0].item.origin == "dart"
+            or "control:business_transfer" not in old.get("facts", [])):
+        return set()
+    item = rows[0].item
+    unit = item.metadata.get("business_unit_evidence")
+    if not isinstance(unit, dict) or not item.published_at or not all(
+            isinstance(unit.get(k), str) and unit[k] for k in ("seller", "asset", "buyer")):
+        return set()
+    seller, asset, buyer = unit["seller"], unit["asset"], unit["buyer"]
+    if event_id != "event:ownership-transfer:" + canonical_company_name(seller) + compact_entity_text(asset):
+        return set()
+    prices = {value for value in facts if value.startswith("price:")}
+    if len(prices) != 1 or prices != {fact for fact in old["facts"] if fact.startswith("price:")}:
+        return set()
+    if re.search(r"변경|해지|철회|종결|완료|정정|재계약|신규|추가|무산|재매각|잔금|조건부", item.title):
+        return set()
+    if re.search(r"계약\s*(?:해지|변경|취소)|(?:양수인|매수인|양도가액|양수대금)(?:을|를|이|가)?\s*(?:교체|변경|조정)", item.raw_snippet):
+        return set()
+    match = re.search(
+        rf"(?<![가-힣A-Za-z0-9]){re.escape(buyer)}(?:\s+자회사\s+[^.!?…|]{{1,55}})?(?:는|은|이|가)\s+지난\s*(\d{{1,2}})일\s+"
+        rf"{re.escape(seller)}(?:와|과)\s+{re.escape(asset)}(?:에\s*대한)?\s+영업양수도\s+계약을\s*체결했", item.raw_snippet,
+    )
+    if not match:
+        return set()
+    published = item.published_at.astimezone(KST).date()
+    sent = _parse_ledger_timestamp(old["last_sent"]).astimezone(KST).date()
+    if not (sent < published <= as_of.date() and published - sent <= timedelta(days=14)):
+        return set()
+    # "지난 2일" is unambiguous inside the report's own calendar month.
+    if (published.year, published.month) != (sent.year, sent.month) or not 1 <= int(match[1]) < sent.day:
+        return set()
+    return {"stage:confirmed", "party:" + canonical_company_name(buyer)}
 
 
 def _reported_purchase_progress(

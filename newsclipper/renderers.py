@@ -3,6 +3,7 @@ from __future__ import annotations
 from newsclipper.proposal_clusters import proposal
 from newsclipper.sale_packages import sale_package
 
+from newsclipper.sale_objects import subsidiary_sale
 from newsclipper.tender_responses import pending_tender
 from newsclipper.editorial_updates import (
     bidder_entry,
@@ -3377,6 +3378,10 @@ def _telegram_exclusion_reason(cluster: IssueCluster, retain_unresolved_for_revi
     if event_type == EVENT_MINORITY_EQUITY:
         return "foreign_minority_equity"
     if credited_followup(cluster):
+        return ""
+    # A national subsidiary locates the asset. Check the seller before
+    # applying the final materiality threshold for overseas-only deals.
+    if retain_unresolved_for_review and any(subsidiary_sale(row.item.title) for row in cluster.items):
         return ""
     if retain_unresolved_for_review and (agreement_for_items(cluster.items) or direct_contract_url(cluster.items)):
         return ""

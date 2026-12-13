@@ -11,6 +11,7 @@ import re
 import time
 from urllib.parse import urlsplit
 
+from newsclipper.sale_objects import subsidiary_sale, whole_operator_bid
 from newsclipper.termination_evidence import termination_evidence
 from newsclipper.country_codes import ISO_ALPHA2
 from newsclipper.company_extractor import (
@@ -31,10 +32,12 @@ from newsclipper.tender_results import disclosed_result_target
 from newsclipper.reported_milestones import reviewed_recap
 
 PROFILES = Path(__file__).resolve().parents[1] / "config" / "target-market-profiles.json"
-PLACE = {"한국": "KR", "국내": "KR", "미국": "US", "美": "US", "일본": "JP", "日": "JP",
+PLACE = {"태국": "TH", "싱가포르": "SG", "인도": "IN", "필리핀": "PH", "말레이시아": "MY", "캐나다": "CA",
+         "한국": "KR", "국내": "KR", "미국": "US", "美": "US", "일본": "JP", "日": "JP",
          "중국": "CN", "中": "CN", "인도네시아": "ID", "인니": "ID", "영국": "GB", "독일": "DE", "프랑스": "FR", "베트남": "VN", "호주": "AU",
          "이스라엘": "IL", "튀르키예": "TR", "터키": "TR", "뉴질랜드": "NZ", "해외": "foreign_unspecified"}
-LABEL = {"KR": "한국", "US": "미국", "JP": "일본", "CN": "중국", "GB": "영국", "DE": "독일",
+LABEL = {"TH": "태국", "SG": "싱가포르", "IN": "인도", "PH": "필리핀", "MY": "말레이시아", "CA": "캐나다",
+         "KR": "한국", "US": "미국", "JP": "일본", "CN": "중국", "GB": "영국", "DE": "독일",
          "FR": "프랑스", "VN": "베트남", "AU": "호주", "AT": "오스트리아", "NO": "노르웨이", "IL": "이스라엘",
          "JE": "저지", "ID": "인도네시아", "TR": "튀르키예", "NZ": "뉴질랜드"}
 Q = r"""['"‘’“”]?"""
@@ -120,6 +123,55 @@ _LOCATED_STAKE = re.compile(_ACTOR.pattern + rf"(?P<place>{PLACES})\s+"
                             rf"\s+(?:지분\s*(?:[\d.]+%\s*)?)?{PRICE}매각")
 
 
+_COURT_SALE = re.compile(
+    r"(?:서울|수원|부산|대전|대구|광주)회생법원(?:은|이)\s+(?:최근\s+)?"
+    r"(?P<target>[가-힣A-Za-z0-9&]{2,30})의\s+M&A를\s+통한\s+회생"
+)
+_KOREAN_ISSUER_ALIAS = re.compile(
+    r"(?<![가-힣])국내\s+(?:중견\s+|중소\s+|대형\s+)?"
+    r"(?P<industry>(?:[가-힣A-Za-z·]{1,10}\s+){0,3})(?:전문기업|제조사|기업|업체)\s+"
+    r"(?P<issuer>[가-힣]{2,30})\s*[(（]이하\s+['‘]?(?P<alias>[A-Za-z][A-Za-z0-9&.-]{1,20})['’]?[)）]"
+    r"(?:가|이|은|는)\s+(?:경영권\s*)?매각"
+)
+_GOLF_COURSE = re.compile(
+    rf"(?<![가-힣A-Za-z0-9])(?:{_KOREAN_OPERATING_REGIONS})\s+[가-힣]{{2,8}}\s+"
+    r"\d{1,3}홀\s*(?:규모\s*)?(?:회원제\s*)?골프장(?:의)?\s+매각", re.I,
+)
+
+
+def _court_sale_target(item):
+    """The same company must be the debtor and the business offered for sale."""
+    targets = {m["target"] for m in _COURT_SALE.finditer(item.raw_snippet)}
+    if len(targets) != 1:
+        return ""
+    company = targets.pop()
+    if re.search(rf"(?:^|[…⋯]){re.escape(company)}[,，]\s*[^,，…⋯]{{0,20}}매각\s*(?:추진|절차|검토)", item.title) and re.search(
+        rf"(?<![가-힣A-Za-z0-9]){re.escape(company)}(?:가|이)\s+(?:인수합병(?:\(M&A\))?|M&A)\s*시장에\s*매물로", item.raw_snippet,
+    ):
+        return company
+    return ""
+
+
+def _regional_industrial_target(item):
+    """A group-qualified issuer operates a plant at the place in its own name."""
+    if "공장" not in item.raw_snippet or "지분" not in item.title:
+        return ""
+    trade = _article_trade(item)
+    if not trade or trade[0] != "seller":
+        return ""
+    _, group, target = trade
+    place = re.match(rf"({_KOREAN_OPERATING_REGIONS})[가-힣]{{2,20}}$", target)
+    if not place or len(group) > 4:
+        return ""
+    full_name = group + target
+    if re.search(
+        rf"(?<![가-힣A-Za-z0-9]){re.escape(full_name)}(?:은|는)\s+[^.!?…|]{{0,36}}생산설비[^.!?…|]{{0,15}}"
+        rf"{place[1]}에\s+(?:넓은\s+)?공장\s*부지를\s*보유", item.raw_snippet,
+    ):
+        return full_name
+    return ""
+
+
 def _article_trade(item):
     """A direct actor/object pair, not a list of companies mentioned in a story."""
     if item.origin == "dart":
@@ -134,6 +186,14 @@ def _article_trade(item):
         return None
     if offer := reviewed_offer_parties(item):
         return "buyer", *offer
+    if sale := subsidiary_sale(item.title):
+        from newsclipper.issues import canonical_company_name
+        actor, place = sale
+        return "seller", canonical_company_name(actor) or actor, place + "법인"
+    if "회생법원" in item.raw_snippet and (target := _court_sale_target(item)):
+        return "open_sale", "", target
+    if (operator := whole_operator_bid(item.title, item.raw_snippet)) and (buyer := _ACTOR.match(item.title)):
+        return "buyer", buyer["actor"], operator
     if stake := _LOCATED_STAKE.match(item.title):
         return "seller", stake["actor"], stake["target"]
     if subject := executive_background_sale_target(item.title):
@@ -287,6 +347,12 @@ def assess_target_market(cluster, profiles):
         if review := reviewed_recap(item):
             add(review["country"], review["target"], "reviewed_public_completion", review["source_url"])
             korean_participant |= bool(review.get("korean_participant") and review.get("participant_source_url"))
+        if item.origin != "dart" and (plant := _regional_industrial_target(item)):
+            add("KR", plant, "located_industrial_operation", item.url)
+        if item.origin != "dart" and _GOLF_COURSE.search(item.raw_snippet):
+            courses = set(re.findall(r"(?<![가-힣A-Za-z0-9])([가-힣A-Za-z0-9]{2,25}(?:CC|컨트리클럽))(?=\s|[,，…⋯]|$)", title, re.I))
+            if len(courses) == 1 and "매각" in title and not foreign_target_signal(cluster):
+                add("KR", courses.pop(), "located_golf_course", item.url)
         asset = transaction_asset_location(item)
         asset_match = ASSET.search(head)
         named_golf = GOLF_LOCATION.search(item.raw_snippet)
@@ -297,6 +363,12 @@ def assess_target_market(cluster, profiles):
         )
         located_project = _located_project(item.title, item.raw_snippet) if item.origin != "dart" else ""
         japan_listed = _japan_listed_subject(item.title, item.raw_snippet) if item.origin != "dart" else ""
+        if item.origin != "dart" and (sale := subsidiary_sale(item.title)):
+            add(PLACE[sale[1]], sale[1] + "법인", "located_subsidiary", item.url)
+            if isinstance(meta.get("target_country"), str) and meta["target_country"] in ISO_ALPHA2:
+                add(meta["target_country"], sale[1] + "법인", "structured_target_country", item.url)
+            korean_participant |= meta.get("seller_country") == "KR"
+            continue
         located_stake = _LOCATED_STAKE.match(head)
         if located_stake:
             add(PLACE[located_stake["place"]], located_stake["target"], "located_stake", item.url)
@@ -415,6 +487,11 @@ def _declared_korean_trade(item, cluster_declared: set[str] | None = None) -> di
     result = {}
     if matches(actor):
         result["actor"] = actor
+    for match in _KOREAN_ISSUER_ALIAS.finditer(item.raw_snippet):
+        if match["alias"].casefold() == target.casefold() and not _MARKET_ACTIVITY.search(match["industry"]):
+            result["target"] = target
+    if _role == "open_sale" and "회생법원" in item.raw_snippet and _court_sale_target(item) == target:
+        result["target"] = target
     if matches(target) or re.search(r"[가-힣A-Za-z]{2,}코리아$", target or ""):
         result["target"] = target
     return result

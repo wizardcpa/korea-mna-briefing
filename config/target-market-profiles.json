@@ -379,6 +379,22 @@
       "checked_at": "2026-11-23",
       "verification_method": "official_page",
       "evidence_text": "국내 해운 법인의 공식 회사 개요에 서울 중구 주소가 기재되어 있다."
+    },
+    {
+      "name": "SK인천석유화학",
+      "canonical_name": "SK인천석유화학㈜",
+      "aliases": [
+        "SK인천석화"
+      ],
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.skincheonpetrochem.com/",
+      "official_domains": [
+        "www.skincheonpetrochem.com"
+      ],
+      "checked_at": "2026-12-13",
+      "verification_method": "official_page",
+      "evidence_text": "SK인천석유화학㈜는 공식 홈페이지에서 사업자등록번호 137-86-33904와 인천광역시 봉수대로 415 주소를 명시한다."
     }
   ]
 }
