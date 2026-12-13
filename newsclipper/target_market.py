@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from newsclipper import target_history
+from newsclipper.market_subjects import absorption_location, absorption_pair, directed_sale, resource_stake
 from newsclipper.official_sites import renew_site, verified_site_evidence
 from newsclipper.sale_packages import sale_package
 
@@ -233,6 +234,8 @@ _SALE_ASSET = (r"(?:지분|주식|자사주|보유주|보통주|우선주|채권
 
 def _article_trade(item):
     """A direct actor/object pair, not a list of companies mentioned in a story."""
+    if ("합병" in item.title) and (merger := absorption_pair(item)):
+        return "absorption", *merger
     if item.origin == "dart":
         if (urlsplit(item.url).hostname != "dart.fss.or.kr" or item.metadata.get("dart_detail_status") != "ok"
                 or not re.search("타법인주식|출자증권", item.title)):
@@ -243,6 +246,12 @@ def _article_trade(item):
         if kind and isinstance(targets, list) and len(targets) == 1 and isinstance(targets[0], str):
             return kind, item.title.partition(" - ")[0], targets[0]
         return None
+    if stake := resource_stake(item.title, PLACE):
+        role = "seller" if stake["action"] in {"매각", "양도"} else "buyer"
+        return role, stake["actor"], stake["place"] + " " + stake["asset"]
+    if sale := directed_sale(item):
+        seller, brand, operator = sale
+        return "seller", seller, operator or brand
     if offer := reviewed_offer_parties(item):
         return "buyer", *offer
     if sale := subsidiary_sale(item.title):
@@ -452,6 +461,14 @@ def assess_target_market(cluster, profiles):
         if review := reviewed_recap(item):
             add(review["country"], review["target"], "reviewed_public_completion", review["source_url"])
             korean_participant |= bool(review.get("korean_participant") and review.get("participant_source_url"))
+        if item.origin != "dart" and (resource := resource_stake(head, PLACE)):
+            add(PLACE[resource["place"]], resource["place"] + " " + resource["asset"], "located_asset", item.url)
+            continue
+        if item.origin != "dart" and (sale := directed_sale(item)) and sale[2]:
+            for record in profiles:
+                if record["relationship"] == "exact_legal_entity" and sale[2] in _profile_names(record):
+                    add(record["country"], sale[2], "target_profile", record["source_url"])
+            continue
         if item.origin != "dart" and (broker := _domestic_brokerage_target(item)):
             add("KR", broker, "article_declared_domestic", item.url)
         if item.origin != "dart" and (plant := _regional_industrial_target(item)):
@@ -650,6 +667,8 @@ def _review_evidence(trade, item, profiles):
     target = trade[2]
     found = []
     if item.origin == "dart":
+        if trade[0] == "absorption" and (location := absorption_location(item, trade[1:])):
+            found.append(location)
         row = item.metadata.get("dart_target_nationality")
         if (isinstance(row, dict) and row.get("target") == target and isinstance(row.get("country"), str)
                 and row["country"] in ISO_ALPHA2):
