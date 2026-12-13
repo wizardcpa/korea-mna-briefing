@@ -4,13 +4,13 @@
   "input_sha256": "6a561871f7da1968c1a4610e99c91236ecbfa45fc05fae2708e441b577f4fb63",
   "history_sha256": "409d38d54430ff94066941f5657c0815f020d816d9ee98cfce5209ec4e510314",
   "review": {
-    "reference_commit": "4916b04ca138e1622bc465951d13288441881342",
-    "reference_telegram_sha256": "e21466a638a4b2d272047e6c6d646dfe6137bb44d2cade412c0a61af69e22fb3",
+    "reference_commit": "5c5a8cc76cb7b2cd87544a080089723034483854",
+    "reference_telegram_sha256": "a9a2fdaf4fd8e60a3eea51683f998ebf1339d86982a86763b2335cf02c1c9cd9",
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/43976896586",
     "history_commit": "b6d489a51b4a53b7903d858f889e5f4b8866a864",
     "dispatched_cards": 40,
     "control_cards": 39,
-    "reason": "아이패밀리에스씨 결과보고서 20261113001117과 두 보도를 대조했다. 응모 수량 3,084,986주는 최소 수량 3,336,277주에 미달해 실제 매수는 0주였다. 기존 무산 상태를 유지하고 결과 공시 제출만 추가했음을 확인했다."
+    "reason": "아이패밀리에스씨 결과보고서 20261113001117과 두 보도를 대조했다. 응모 수량 3,084,986주는 최소 수량 3,336,277주에 미달해 실제 매수는 0주였다. 기존 무산 상태를 유지하고 결과 공시 제출만 추가했음을 확인했다. 대상이 VIG에 매각한 발행주식 전량은 홍보에너지 주식이다. 순차입금 분석을 제외하고 트윔과 갤럭시아에셋매니지먼트의 취득 공시 표를 대조했다."
   },
   "known_issues": [
     {
@@ -140,7 +140,7 @@
       ]
     },
     {
-      "event_id": "event:ownership-transfer:vig에",
+      "event_id": "event:ownership-transfer:홍보에너지",
       "source": "https://www.newstopkorea.com/news/articleView.html?idxno=49028",
       "section": "국내 M&A",
       "headline": "대상, 홍보에너지 VIG에 705억 매각…'미원' 창업일가 지분도 정리",
@@ -200,6 +200,9 @@
       ],
       "section": "국내 M&A",
       "headline": "마루베니ㆍ아이패밀리에스씨 동맹 ‘1.51%p 차’ 무산…공개매수 실패 배경ㆍ향후 시나리오는",
+      "notes": [
+        "- 공개매수 결과 공시"
+      ],
       "references": [
         [
           "- 관련 공시 1건 |",
@@ -213,9 +216,6 @@
         "status:failed",
         "status:tender-offer",
         "status:tender-result-filed"
-      ],
-      "notes": [
-        "- 공개매수 결과 공시"
       ]
     },
     {
@@ -334,17 +334,6 @@
       ]
     },
     {
-      "event_id": "event:ownership-transfer:포스코홀딩스",
-      "source": "https://www.youthdaily.co.kr/news/article.html?no=229881",
-      "section": "M&A · 지역 확인 중",
-      "headline": "순차입금 4조원 감소의 '민낯'…포스코홀딩스, 자회사 지분 매각분 빼면 1.4조원 '순증'",
-      "stage": "진행 중 딜/매각설",
-      "deal_status": "process",
-      "terms": [
-        "stage:ongoing"
-      ]
-    },
-    {
       "event_id": "event:deal:사모대출|삼성화재|acquisition",
       "source": "https://www.greened.kr/news/articleView.html?idxno=354573",
       "section": "M&A · 지역 확인 중",
@@ -437,10 +426,7 @@
       "event_id": "event:deal:트윈투자파트너스|트윔|acquisition",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116901147",
       "section": "주요 공시",
-      "headline": "트윔 - 타법인주식및출자증권취득결정",
-      "notes": [
-        "- 관련 회사: 트윈투자파트너스"
-      ],
+      "headline": "트윔, 트윈투자파트너스 주식 100억 원에 취득 결정 · 취득 예정일 2026.11.18",
       "stage": "확정 딜/공시",
       "deal_status": "announced",
       "terms": [
@@ -451,7 +437,7 @@
       "event_id": "event:deal:갤럭시아에셋매니지먼트|다이내믹그로우쓰|acquisition",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113000919",
       "section": "주요 공시",
-      "headline": "갤럭시아에셋매니지먼트 - 타법인주식및출자증권취득결정",
+      "headline": "갤럭시아에셋매니지먼트, 다이내믹그로우쓰유한회사 주식 약 58.9억 원에 취득 결정 · 취득 예정일 2026.11.12",
       "stage": "확정 딜/공시",
       "deal_status": "announced",
       "terms": [
