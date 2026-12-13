@@ -1821,6 +1821,9 @@ def _cluster_items_with_entity_identity(
     # Stable edge order also makes assignment of an otherwise ambiguous,
     # subject-less bridge article independent of source arrival order.
     ordered_indices = sorted(range(len(items)), key=lambda index: _component_item_order_key(items[index]))
+    # Ownership extraction depends only on the reconciled article. Reuse the
+    # same result for all its edges, without sharing state across collections.
+    ownership_ids = [_ownership_event_id(item) for item in items]
     for left_position, left_index in enumerate(ordered_indices):
         left = items[left_index]
         for right_index in ordered_indices[left_position + 1 :]:
@@ -1938,7 +1941,7 @@ def _cluster_items_with_entity_identity(
                     right,
                     ambiguous_spac_subjects=ambiguous_spac_subjects,
                 )
-                or _should_merge_transaction_event(left, right)
+                or (ownership_ids[left_index] and ownership_ids[left_index] == ownership_ids[right_index])
                 or _should_merge_funding_equity_filing(left, right)
                 or graphy_ray_dart_bridge
                 or hanwha_kai_regulatory_bridge
@@ -2322,12 +2325,6 @@ def _should_merge_share_exchange_acquisition(left: ClassifiedItem, right: Classi
            or not item.item.published_at for item in (left, right)):
         return False
     return abs(left.item.published_at - right.item.published_at) <= timedelta(days=7)
-
-
-def _should_merge_transaction_event(left: ClassifiedItem, right: ClassifiedItem) -> bool:
-    left_event_id = _ownership_event_id(left)
-    right_event_id = _ownership_event_id(right)
-    return bool(left_event_id and left_event_id == right_event_id)
 
 
 def _should_merge_spac_merger_event(
