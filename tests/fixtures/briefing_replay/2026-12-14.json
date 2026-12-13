@@ -1,0 +1,105 @@
+{
+  "groups": [
+    {
+      "name": "공동 인수 후보 한 곳의 참여 철회",
+      "title_contains_any": ["케이조선"],
+      "card_count": 1,
+      "public_section": "국내 M&A",
+      "required_transaction_parties": ["태광산업", "케이조선"],
+      "same_event_source_urls": ["idxno=46286", "2026121153101", "idxno=851780"],
+      "card_message_patterns": ["인수참여철회"],
+      "card_message_forbidden_patterns": ["매각무산", "1조원"]
+    },
+    {
+      "name": "카디프생명 계약의 매수인과 인수가",
+      "title_contains_any": ["카디프생명"],
+      "card_count": 1,
+      "public_section": "국내 M&A",
+      "same_event_source_urls": ["20261211500223", "2026121180104.html", "AKR20261211109652008"],
+      "separate_event_source_urls": ["2026121180104.html", "idxno=331007", "No=4354523"],
+      "required_transaction_parties": ["카디프생명", "한국투자금융지주"],
+      "forbidden_transaction_parties": ["KDB생명", "기업은행"],
+      "required_facts": ["stake-ratio:100"],
+      "required_delivered_facts": ["price:850억원", "status:contract"],
+      "forbidden_facts": ["status:preferred-bidder", "price:7000억원"],
+      "card_message_patterns": ["850억원"]
+    },
+    {
+      "name": "12월 10일 보낸 합병 검토의 재보도와 기본자본 분석",
+      "title_contains_any": ["KDB생명", "IBK연금보험"],
+      "card_count": 0,
+      "candidate_source_urls": ["No=4354523", "idxno=331007", "topdaily.kr/articles/113429"],
+      "candidate_status": "unchanged",
+      "candidate_forbidden_facts": ["price:7000억원", "price:850억원", "status:contract", "status:failed"],
+      "same_event_source_urls": ["idxno=331007", "topdaily.kr/articles/113429", "etnews.com/20261211000189"]
+    },
+    {
+      "name": "소재사업 매각 총액과 국내 및 중국 거래 부분",
+      "title_contains_any": ["코오롱인더"],
+      "card_count": 1,
+      "public_section": "국내 M&A",
+      "same_event_source_urls": ["idxno=216199", "idxno=890440", "idx=69087", "2026/12/11/0030"],
+      "required_delivered_facts": ["price:2208억원", "status:contract"],
+      "card_message_patterns": ["2,208억원.*국내영업양도1,708억원.*중국혜주법인지분500억원"]
+    },
+    {
+      "name": "리듬파마 협상 보도와 계약 구분",
+      "title_contains_any": ["리듬파마", "아스트라제네카", "AZ 인수"],
+      "card_count": 1,
+      "public_section": "해외 주요 M&A",
+      "same_event_source_urls": ["2026121321442695552", "idxno=70930"],
+      "forbidden_statuses": ["signed", "completed"],
+      "forbidden_facts": ["status:contract", "stage:confirmed", "price:100억달러"],
+      "card_message_patterns": ["협상보도액약100억달러.*인수조건논의중", "대상지역.*미국"],
+      "card_message_forbidden_patterns": ["계약체결"]
+    },
+    {
+      "name": "인도네시아 가스전 지분 20% 보도의 지역과 단계",
+      "title_contains_any": ["가스전"],
+      "card_count": 1,
+      "public_section": "한국 연계 M&A",
+      "card_message_patterns": ["20%", "대상지역.*인도네시아"],
+      "forbidden_statuses": ["signed", "completed"],
+      "forbidden_facts": ["status:contract", "stage:confirmed"],
+      "card_message_forbidden_patterns": ["계약체결"]
+    },
+    {
+      "name": "소멸법인 소재지를 확인한 국내 흡수합병",
+      "title_contains_any": ["케이엑스엔코"],
+      "card_count": 1,
+      "public_section": "국내 M&A",
+      "card_message_patterns": ["합병공시"]
+    },
+    {
+      "name": "삼성전자 리벨리온 투자 추진",
+      "title_contains_any": ["리벨리온"],
+      "card_count": 1,
+      "public_section": "지분투자",
+      "required_delivered_facts": ["price:3000억원"],
+      "forbidden_related_companies": ["설계"],
+      "card_message_patterns": ["삼성전자.*3,?000억.*지분투자추진"]
+    },
+    {
+      "name": "한진칼 최대주주 변경과 지분율",
+      "title_contains_any": ["한진칼"],
+      "card_count": 1,
+      "public_section": "지배구조·상속·승계",
+      "card_message_patterns": ["조원태.*최대주주.*21[.]07%"]
+    },
+    {
+      "name": "탈락 후보의 항고와 별도 거래 가격 구분",
+      "title_contains_any": ["버킷스튜디오"],
+      "card_count": 1,
+      "public_section": "법·제도",
+      "card_message_patterns": ["즉시항고"],
+      "card_message_forbidden_patterns": ["1,?100억"],
+      "forbidden_facts": ["price:1100억원"]
+    },
+    {
+      "name": "금요일에 발송한 경영권 매각과 과거 거래 해설 제외",
+      "title_contains_any": ["파이브가이즈", "에프지코리아", "아시아나", "CSOT", "SK이노의 매각"],
+      "match_source_urls": ["idxno=645539", "idxno=681068", "1065605881000101", "1065571137637120"],
+      "card_count": 0
+    }
+  ]
+}
