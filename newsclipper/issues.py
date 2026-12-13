@@ -3113,6 +3113,18 @@ _SALE_NEWS_REACTION_RE = re.compile(
 )
 
 
+def historic_preipo_in_current_tender(title: str, snippet: str) -> bool:
+    """A parent offers to buy shares after abandoning a previously funded IPO."""
+    if "공개매수" not in title.replace(" ", "") or not re.search(
+        r"(?:IPO|기업공개|상장)\s*(?:을|를)?\s*(?:접는다|접고|철회|포기|대신)", title, re.I,
+    ):
+        return False
+    return bool(re.search(
+        r"(?:\d+\s*년\s*전|과거|당시|지난해)\s+[^.!?…⋯|]{0,65}?"
+        r"(?:상장\s*전\s*투자\s*유치|프리\s*IPO|pre[-\s]*IPO)", snippet, re.I,
+    ))
+
+
 _ABANDONED_IPO_BUYOUT = re.compile(
     rf"^(?:\[[^]]+\]\s*)*(?P<target>{COMPANY_CORE})\s+(?:IPO|상장|기업공개)\s*"
     rf"(?:포기|철회|중단)\s*[,，…⋯]+\s*(?P<buyer>{COMPANY_CORE})\s+"
@@ -7468,6 +7480,8 @@ def _funding_event_key(item: ClassifiedItem, normalized: str, action: str) -> st
         term in _normalize(item.item.title)
         for term in raise_terms
     )
+    if not headline_has_raise and historic_preipo_in_current_tender(item.item.title, item.item.raw_snippet):
+        return None
     if action in CANONICAL_DEAL_ACTIONS and not headline_has_raise:
         return None
     if item.stage != "VC/스타트업 투자" and action != "startup-funding" and not is_explicit_raise:

@@ -86,6 +86,7 @@ from newsclipper.identity_hygiene import clean_event_identity, clean_identity_na
 from newsclipper.issues import (
     headline_percentage_purchase,
     _coordinated_affiliate_merger_key,
+    historic_preipo_in_current_tender,
     ALIAS_ACTION_OVERRIDES,
     FUNDING_NEWS_WINDOW,
     IssueCluster,
@@ -2587,6 +2588,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             state_observations.append((event_item_chronology_key(classified, index), "tender-claim", False))
             continue
         current_buyout = current_buyout_after_ipo_withdrawal(item.title) if item.origin != "dart" else ""
+        previous_round = historic_preipo_in_current_tender(item.title, item.raw_snippet)
         if item.origin != "dart":
             primary_title = current_buyout or headline_primary_transaction_clause(item.title)
             if primary_title != item.title:
@@ -2810,7 +2812,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             # become the identity or material fact of today's financing.
             facts.update("round:" + value for value in funding_headline_rounds(classified))
             facts.update('round-tranche:' + value for value in funding_headline_tranches(classified))
-        elif not current_buyout:
+        elif not current_buyout and not previous_round:
             facts.update(_round_facts(transaction_evidence_source))
         headline_round_facts.update(_round_facts(item.title))
         if is_policy_event:

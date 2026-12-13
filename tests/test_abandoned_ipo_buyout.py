@@ -29,6 +29,16 @@ class AbandonedIPOBuyoutTest(unittest.TestCase):
         self.assertNotIn("round:pre-ipo", facts)
         self.assertNotIn("status:completed", facts)
 
+    def test_past_preipo_is_not_the_target_of_a_current_tender_offer(self):
+        title = "[더벨]SK㈜, 에코플랜트 IPO 접는다…1.4조 공개매수"
+        body = ("1조4000억원을 투입해 추가 지분 확보에 나선다. 4년 전 1조원 규모의 상장 전 "
+                "투자유치(프리IPO)를 통해 추진했던 SK에코플랜트 상장 전략을 전면 철회한 것이다.")
+        row = self.row(title, body)
+        self.assertFalse(issue_key(row).startswith("funding:"))
+        facts = material_event_facts([row])
+        self.assertIn("status:tender-offer", facts)
+        self.assertFalse({"round:pre-ipo", "funding-target:krw:1조", "status:funding-process"} & facts)
+
     def test_buyer_target_and_current_full_buyout_must_all_be_supported(self):
         for body in (
             self.snippet.replace("SK㈜는", "다른회사는"), self.snippet.replace("SK에코플랜트 지분", "다른자회사 지분"),
