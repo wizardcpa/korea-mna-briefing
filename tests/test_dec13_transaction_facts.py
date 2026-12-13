@@ -83,6 +83,7 @@ class TransactionFactTests(unittest.TestCase):
 
     def test_future_clearance_and_actual_regulatory_decisions(self):
         for text in ("주주총회의 합병 승인과 각국의 기업결합 심사 등을 거쳐 내년 3분기 중 인수를 마무리할 계획이다.",
+                     "모덱서스 주주총회의 합병 승인과 각국 규제 당국의 기업결합 심사를 거쳐 내년 3분기 중 인수 절차를 마무리할 계획이다.",
                      "각국 기업결합 승인 등 선행조건 충족을 전제로 거래를 완료한다."):
             self.assertFalse({"status:regulatory-approved", "status:regulatory-review"}
                              & _status_facts(_normalize_material_text(text)))
@@ -103,6 +104,12 @@ class TransactionFactTests(unittest.TestCase):
                    "price:145억달러", "status:contract", "stake-ratio:100"}
         lead = self.row("삼성전자, 모덱서스 지분 100% 인수", "모덱서스 지분 100%를 144억6000만 달러(약 19조200억원)에 현금 취득한다.")
         recap = _signed_foreign_contract_recap(current, prior, [lead])
+        # Distinct search hits from one URL are joined before classification.
+        historic = self.row("삼성전자 DX, 19조 들여 모덱서스 인수한 이유는",
+                            "모덱서스의 매출액은... | 삼성전자는 작년 5월 영국 사모펀드 트라이튼으로부터 "
+                            "플랙트그룹 지분 100%를 15억유로(약 2조4천억원)에 인수했다.")
+        self.assertEqual(_signed_foreign_contract_recap(current, prior, [lead, historic]), recap)
+        self.assertFalse(_signed_foreign_contract_recap(current, prior, [historic]))
         baseline = set(prior["facts"]) | recap
         self.assertFalse(_material_additions(current, baseline))
         changes = {"status:completed", "status:regulatory-approved", "party:새빛", "stake-ratio:85"}

@@ -5750,7 +5750,7 @@ def _status_facts(text: str, *, source_text: str | None = None) -> set[str]:
     # A list of prerequisites to a future closing does not establish that
     # an application was filed or the regulator has already cleared it.
     remaining = re.sub(
-        r"(?:합병승인(?:과|및)(?:미국등)?(?:각국의?)?)?(?:기업결합|공정위)(?:승인|심사)"
+        r"(?:합병승인(?:과|및)(?:미국등)?(?:각국의?)?(?:규제당국의?)?)?(?:기업결합|공정위)(?:승인|심사)"
         r"(?:등)?(?:의)?(?:선행조건|[을를]?거쳐(?=.{0,32}(?:예정|계획|전망|목표|내년|분기)))",
         "", text,
     )
@@ -6617,6 +6617,10 @@ def _signed_foreign_contract_recap(
         text = row.item.raw_snippet
         for m in re.finditer(r"지분\s*(?:100\s*%|전량)(?:을|를)?\s*(?:약\s*)?"
                              r"[\d.,천만억 ]+(?:달러|유로|엔|파운드|위안)\s*[(（]\s*(?:한화|원화)?\s*(?:약\s*)?", text):
+            # Merged excerpts often compare another 100% purchase made
+            # years earlier by the same buyer, in a different currency.
+            if transaction_claim_context(text, m.start(), m.end()) != "current":
+                continue
             pair = next(iter_korean_won_amounts(text[m.end():]), None)
             if pair and pair.start == 0:
                 amounts.append(pair.eok)
