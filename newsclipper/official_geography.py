@@ -148,14 +148,24 @@ def _article_stock_codes(item: NewsItem, name: str) -> set[str]:
     return set(re.findall(pattern, item.title + " | " + item.raw_snippet, re.I))
 
 
+def _explicitly_unlisted(item: NewsItem, name: str) -> bool:
+    descriptor = r"비상장\s*(?:회사|기업|법인|업체|사)"
+    token = re.escape(name)
+    return bool(re.search(
+        rf"{descriptor}\s*(?:인\s*)?['‘“]?{token}(?=\W|$|(?:[은는이가의을를]|이다|다)(?:\W|$))"
+        rf"|(?<!\w){token}(?:은|는|이|가)?\s*[(（]?{descriptor}", item.title + " | " + item.raw_snippet,
+    ))
+
+
 @dataclass(frozen=True)
 class UnlistedSubject:
     names: tuple[str, ...]
     identity: dict | None = None
+    required_number: str = ""
 
     def matches(self, legal: str, number: str) -> bool:
         return (_dart_name(legal) in {_dart_name(n) for n in self.names}
-                and (not self.identity or self.identity["business_number"] == number))
+                and (not self.required_number or self.required_number == number))
 
 
 def unlisted_subject(item: NewsItem, name: str, day: date) -> UnlistedSubject | None:
@@ -167,10 +177,10 @@ def unlisted_subject(item: NewsItem, name: str, day: date) -> UnlistedSubject | 
         return None
     profile = name_history.identity_for_item(name, item, day)
     if profile:
-        return UnlistedSubject((profile["current_name"], *profile["former_names"]), profile)
+        return UnlistedSubject((profile["current_name"], *profile["former_names"]), profile, profile["business_number"])
     # A lone short label, a brand or a parent company is insufficient. The
     # snippet must also explicitly name the subject of an ownership transfer.
-    if not re.fullmatch("[가-힣]{4,30}", name) or _lookup_name(item, name) or name_history.reviewed_identity(name, day):
+    if not re.fullmatch("[가-힣]{4,30}", name) or _lookup_name(item, name):
         return None
     token = rf"(?<!\w){re.escape(name)}"
     if not (re.search(token + r"(?:을|를|의)?(?=\W|$)", item.title)
@@ -179,6 +189,13 @@ def unlisted_subject(item: NewsItem, name: str, day: date) -> UnlistedSubject | 
         return None
     if re.search(r"브랜드|상표권|사업부|자회사|현지법인|사업자(?:등록)?번호|법인등록번호", text):
         return None
+    # Subsequent reporting need not repeat the history. Without an independent
+    # link, require the exact current name and registered number from DART.
+    profile = name_history.reviewed_identity(name, day)
+    if profile:
+        if name != profile["current_name"] or re.search("옛|사명|동명이|별개|오보", text):
+            return None
+        return UnlistedSubject((name,), required_number=profile["business_number"])
     return UnlistedSubject((name,))
 
 
@@ -192,6 +209,8 @@ def _matches(item: NewsItem, name: str, row: dict, day: date) -> bool:
             subject = unlisted_subject(item, name, day)
             return bool(subject and subject.matches(row["canonical_name"], row["business_number"]))
         if row.get("match_basis") in {LISTED_BASIS, LISTED_CODE_BASIS}:
+            if _explicitly_unlisted(item, name):
+                return False
             codes = _article_stock_codes(item, name)
             if codes or row["match_basis"] == LISTED_CODE_BASIS:
                 return codes == {row.get("stock_code")} and _dart_name(name) == _dart_name(row["canonical_name"])
@@ -615,7 +634,10 @@ class OfficialCountryLookup:
         legal = overview.get("corp_name")
         number = name_history.business_number(overview.get("bizr_no"))
         result = None
+        registration = str(overview.get("jurir_no") or "").strip().replace("-", "")
         if (isinstance(legal, str) and number and subject.matches(legal, number)
+                and (not subject.identity or not registration
+                     or registration == subject.identity["number_sources"][0]["corporation_number"])
                 and overview.get("corp_cls") == "E" and not str(overview.get("stock_code") or "").strip()):
             result = _dart_country(legal, code, overview, self.day)
         if result:
@@ -631,7 +653,7 @@ class OfficialCountryLookup:
     def resolve_listed(self, item: NewsItem, name: str) -> dict | None:
         """Bind an exact KRX-listed legal name, then confirm a Korean head office in DART."""
         normalized = _dart_name(name)
-        if len(normalized) < 2 or re.fullmatch(r"[\d\W_]+", normalized):
+        if _explicitly_unlisted(item, name) or len(normalized) < 2 or re.fullmatch(r"[\d\W_]+", normalized):
             return None
         operation = "dart_company"
         codes = _article_stock_codes(item, name)

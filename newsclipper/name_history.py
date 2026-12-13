@@ -11,9 +11,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from newsclipper.dedupe import canonical_article_url_key
-from newsclipper.sources.title_recovery import _thebell_observation_key
-
 from newsclipper.models import NewsItem
+from newsclipper.sources.title_recovery import _thebell_observation_key
 
 
 _REGISTRY = Path(__file__).resolve().parents[1] / "config" / "company-name-history.json"
@@ -61,7 +60,10 @@ def _consistent(row: dict) -> bool:
     identities = row["number_sources"]
     names = _names(row)
     number = business_number(row["business_number"])
-    if (not number or not row["former_names"] or len(names) != len(row["former_names"]) + 1
+    if (not number or row["country"] != "KR" or "Republic of Korea" not in row["evidence_text"]
+            or row["current_name"] not in row["evidence_text"]
+            or not identities or not re.fullmatch(r"[0-9]{13}", identities[0]["corporation_number"])
+            or not row["former_names"] or len(names) != len(row["former_names"]) + 1
             or {_name(s["name"]) for s in identities} != names
             or {business_number(s["business_number"]) for s in identities} != {number}
             or len({s["corporation_number"] for s in identities}) != 1):
