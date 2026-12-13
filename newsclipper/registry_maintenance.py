@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import argparse
+from collections import defaultdict
 from datetime import date, datetime
 import http.client
+from html import escape
 import json
 import os
 from pathlib import Path
@@ -97,7 +99,103 @@ def report_registry(audit: dict) -> tuple[list[str], bool]:
     return lines, degraded
 
 
-def report_collection_quality(audit: dict, briefing: dict) -> tuple[list[str], bool]:
+UNRESOLVED_MARKET_REASONS = {
+    "target_unbound": ("거래 대상 미특정", "원문에서 매각·인수의 목적어를 확인"),
+    "multiple_targets": ("거래 대상 복수", "대상별로 거래 문장과 거래 범위를 확인"),
+    "ambiguous_identity": ("법인 식별 불명확", "동명 법인과 자회사를 법인번호로 구분"),
+    "conflicting_evidence": ("대상 국가 근거 상충", "상충한 출처의 법인·사업부와 기준일을 대조"),
+    "registry_unavailable": ("공식 등록부 조회 불가", "위의 DART·GLEIF 오류와 명부 기준일을 점검"),
+    "publisher_limit": ("원문 조회 한도 도달", "인용 원문을 확인하고 조회 한도 소진 추이를 점검"),
+    "no_target_evidence": ("대상 국가 근거 부족", "대상 법인의 본점 또는 거래 대상 자산의 소재지를 확인"),
+    "unrecorded": ("세부 사유 기록 없음", "해당 카드의 원문과 당시 감사 자료를 확인"),
+    "unrecognized": ("집계표에 없는 사유", "보관된 사유 코드와 실행 버전의 집계표를 대조"),
+}
+
+
+def _market_review_example(text: object) -> str:
+    if not isinstance(text, str):
+        return ""
+    value = " ".join(text.split())
+    # Source titles are untrusted. Avoid emitting URLs, Actions commands or
+    # Markdown supplied by a publisher in the job log and step summary.
+    if not value or "://" in value or "::" in value:
+        return ""
+    return "<code>" + escape(value[:72] + ("…" if len(value) > 72 else "")) + "</code>"
+
+
+def _sent_market_review(briefing: dict, unknown_cards: list[dict], receipt: dict) -> list[str]:
+    if not unknown_cards:
+        return []
+    # This Actions step also runs after a dry run or failed send. A dated
+    # receipt from another run must never turn selected cards into sent ones.
+    generated = briefing.get("generated_at")
+    if not (generated and receipt.get("generated_at") == generated
+            and receipt.get("channel") == "telegram" and receipt.get("status") == "delivered"):
+        return ["- 지역 미확인 발송 사유 집계 보류 · 이번 브리핑의 발송 영수증 없음"]
+    delivery = receipt.get("briefing")
+    event_ids = delivery.get("event_ids") if isinstance(delivery, dict) else None
+    if not isinstance(event_ids, list):
+        return ["- 지역 미확인 발송 사유 집계 보류 · 영수증에 발송 이벤트 목록 없음"]
+
+    groups = defaultdict(list)
+    for card in unknown_cards:
+        if not card.get("event_id") or card["event_id"] not in event_ids:
+            continue
+        market = card.get("target_market")
+        market = market if isinstance(market, dict) else {}
+        reason = market.get("unresolved_reason")
+        if not reason:  # Only recover reasons explicitly supported by older records.
+            if market.get("reason") == "conflicting_target_countries":
+                reason = "conflicting_evidence"
+            elif market.get("reason") == "target_not_located" and market.get("target_bound") is False:
+                reason = "target_unbound"
+        if not isinstance(reason, str) or not reason:
+            reason = "unrecorded"
+        elif reason not in UNRESOLVED_MARKET_REASONS:
+            reason = "unrecognized"
+        targets = market.get("review_targets")
+        names = []
+        if isinstance(targets, list):
+            names = list(dict.fromkeys(name for target in targets if (name := _market_review_example(target))))
+        # A card title identifies the example when the target role is unbound.
+        # Its transaction_parties may include an acquirer, adviser or seller.
+        sample = "대상 " + " / ".join(names[:2]) if names else ""
+        if not sample and (title := _market_review_example(card.get("title"))):
+            sample = "제목 " + title
+        groups[reason].append(sample)
+    if not groups:
+        return []
+    total = sum(len(cards) for cards in groups.values())
+    lines = [f"- 실발송 지역 미확인 {total}건 · 같은 사유가 반복될 때의 점검 사항"]
+    for reason, (label, action) in UNRESOLVED_MARKET_REASONS.items():
+        if reason in groups:
+            examples = list(dict.fromkeys(sample for sample in groups[reason] if sample))[:2]
+            line = f"  - {label} {len(groups[reason])}건"
+            if examples:
+                line += " · " + ", ".join(examples)
+            lines.append(line + " · " + action)
+    return lines
+
+
+def _current_run_receipt(briefing: dict) -> dict:
+    run_id = os.environ.get("GITHUB_RUN_ID", "")
+    if not re.fullmatch(r"[0-9]+", run_id):
+        return {}
+    try:
+        day = datetime.fromisoformat(briefing["generated_at_kst"]).date()
+        path = Path(".delivery-receipts") / day.isoformat() / f"{run_id}.json"
+        receipt = json.loads(path.read_text(encoding="utf-8"))
+        workflow = receipt["workflow_run"]
+        if workflow.get("run_id") == run_id and (
+            not os.environ.get("GITHUB_RUN_ATTEMPT") or workflow.get("run_attempt") == os.environ["GITHUB_RUN_ATTEMPT"]
+        ):
+            return receipt
+    except (OSError, AttributeError, KeyError, TypeError, ValueError):
+        pass
+    return {}
+
+
+def report_collection_quality(audit: dict, briefing: dict, receipt: dict | None = None) -> tuple[list[str], bool]:
     from newsclipper.renderers import TELEGRAM_MA_SECTION
 
     lines = []
@@ -132,8 +230,9 @@ def report_collection_quality(audit: dict, briefing: dict) -> tuple[list[str], b
 
     cards = briefing.get("delivery_cards")
     if isinstance(cards, list):
-        unknown = sum(card.get("public_section") == TELEGRAM_MA_SECTION for card in cards)
-        lines.append(f"- 발송 선정 {len(cards)}건 · M&A 대상 지역 확인 중 {unknown}건")
+        unknown = [card for card in cards if isinstance(card, dict) and card.get("public_section") == TELEGRAM_MA_SECTION]
+        lines.append(f"- 발송 선정 {len(cards)}건 · M&A 대상 지역 확인 중 {len(unknown)}건")
+        lines.extend(_sent_market_review(briefing, unknown, receipt or {}))
     reviews = audit.get("quality_review")
     if isinstance(reviews, list):
         identity_reasons = {"article_fallback_transaction_identity", "invalid_identity_subject"}
@@ -176,7 +275,7 @@ def main() -> None:
         except (OSError, ValueError):
             briefing = {}
         try:
-            collection_lines, collection_degraded = report_collection_quality(audit, briefing)
+            collection_lines, collection_degraded = report_collection_quality(audit, briefing, _current_run_receipt(briefing))
         except (AttributeError, TypeError, ValueError, KeyError):
             collection_lines = ["브리핑 수집과 선별 통계를 확인할 수 없습니다."]
 

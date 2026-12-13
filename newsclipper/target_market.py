@@ -1,6 +1,8 @@
 """Publish the location of the acquired business, separately from deal direction."""
 from __future__ import annotations
 
+from newsclipper import target_history
+from newsclipper.official_sites import renew_site, verified_site_evidence
 from newsclipper.sale_packages import sale_package
 
 from collections import defaultdict
@@ -190,6 +192,31 @@ def _regional_industrial_target(item):
     return ""
 
 
+# A quoted industry description can precede a seller's own name. Require
+# the lead to confirm that it is this company whose control is for sale.
+_DESCRIBED_SALE = re.compile(
+    r"^(?:['‘“\"][가-힣A-Za-z0-9· -]{1,28}(?:사|기업|업체)['’”\"] +)?"
+    r"(?P<target>[가-힣A-Za-z0-9&]{2,30})[,，] *경영권 *매각 *추진$"
+)
+_CONTROL_SALE_LEAD = re.compile(
+    r"^(?:[가-힣A-Za-z0-9· -]{1,38}(?:제조사|업체|기업|회사) +)?"
+    r"(?P<target>[가-힣A-Za-z0-9&]{2,30})(?:이|가|은|는) +경영권 +매각을 +추진한다[.。]"
+)
+
+
+def _confirmed_control_sale(item):
+    title = _DESCRIBED_SALE.fullmatch(item.title)
+    if not title or title["target"] in _UNBOUND:
+        return None
+    lead = _CONTROL_SALE_LEAD.match(item.raw_snippet)
+    if not lead or lead["target"] != title["target"]:
+        return None
+    subject = item.title + " " + lead[0]
+    if _FOREIGN_PLACE.search(subject) or re.search(r"자회사|계열사|지사|법인|해외|외국|현지|과거|소문|관측|매각설", subject):
+        return None
+    return lead
+
+
 def _article_trade(item):
     """A direct actor/object pair, not a list of companies mentioned in a story."""
     if item.origin == "dart":
@@ -208,6 +235,8 @@ def _article_trade(item):
         from newsclipper.issues import canonical_company_name
         actor, place = sale
         return "seller", canonical_company_name(actor) or actor, place + "법인"
+    if lead := _confirmed_control_sale(item):
+        return "open_sale", "", lead["target"]
     if "회생법원" in item.raw_snippet and (target := _court_sale_target(item)):
         return "open_sale", "", target
     if (operator := whole_operator_bid(item.title, item.raw_snippet)) and (buyer := _ACTOR.match(item.title)):
@@ -252,6 +281,15 @@ def _article_trade(item):
     if re.search(r"[·ㆍ&]$|(?:와|과)\s*$", before_target):
         return None
     role = "seller" if match["action"] in {"매각", "양도"} else "buyer"
+    # A missing space after a product category can create a second, fictitious
+    # target. Require the same buyer and the bare issuer in the lead's SPA.
+    if role == "buyer" and before_target.strip() and target.startswith("브랜드"):
+        issuer = target.removeprefix("브랜드")
+        if (len(issuer) >= 2 and issuer not in _UNBOUND and issuer != actor["actor"]
+                and re.match(rf"^{re.escape(actor['actor'])}(?:은|는|이|가)\s+{re.escape(issuer)}(?:의)?\s+"
+                             r"지분\s*100\s*%[를을]?\s+인수하는\s+주식매매계약(?:\(SPA\))?을\s*체결했",
+                             item.raw_snippet)):
+            target = issuer
     return role, actor["actor"], target
 
 
@@ -565,6 +603,18 @@ def _dated_source(item, cutoff):
 _PLACE_MENTION = re.compile("|".join(_PLACES.values()) + "|국내")
 
 
+# An omitted subject can be recovered only from an uninterrupted lead
+# followed immediately by a headquarters description. The predicate has
+# no slot for a different named company, a planned move or a plant alone.
+_LOCAL_HQ = re.compile(
+    rf" +(?:{_KOREAN_OPERATING_REGIONS})"
+    r"(?:(?: +[가-힣]{1,6}(?:시|군|구|동|읍|면)){0,2}|(?: +[가-힣]{2,6})? +[가-힣]{1,8}(?:산단|산업단지))에 +"
+    r"본사(?:를|와 +공장을) +(?:두고 +있다|뒀다|둔 +"
+    r"(?:연매출 +[\d,]{1,8} *(?:억|조) *원 +(?:안팎|수준|규모)의 +)?"
+    r"(?:(?:중소형?|중견|대형|중형|소형) *)?(?:제조업체|기업|회사|제조사)(?:이)?다)[.。](?= |$)"
+)
+
+
 def _target_locations(text, target):
     for segment in re.split(r"(?<=[.!?。])\s+|[|\r\n]+", text):
         if len(segment) <= 4000 and target.casefold() in segment.casefold() and _PLACE_MENTION.search(segment):
@@ -585,6 +635,11 @@ def _review_evidence(trade, item, profiles):
         official_source = any(host in row["official_domains"] and parties.intersection(
             name.casefold() for name in _profile_names(row)) for row in profiles)
         basis = "same_deal_official_source" if official_source else "same_deal_report"
+        if trade[0] == "open_sale" and (lead := _confirmed_control_sale(item)) and lead["target"] == target:
+            hq = _LOCAL_HQ.match(item.raw_snippet, lead.end())
+            if hq and not (_FOREIGN_PLACE.search(hq[0]) or re.search("과거|옛|종전|해외|법인|자회사", hq[0])):
+                found.append(dict(country="KR", target=target, basis=basis, source_url=item.url,
+                                  evidence_text=item.raw_snippet[:hq.end()]))
         for country, quote in _target_locations(item.raw_snippet, target):
             found.append(dict(country=country, target=target, basis=basis, source_url=item.url,
                               evidence_text=quote))
@@ -836,6 +891,40 @@ def _listed_participant(pairs, lookup, archived, day, stats) -> bool:
     return False
 
 
+def _past_target_evidence(checked, history, archived, stats, as_of):
+    # Replay only the records archived against this exact input. Revalidate
+    # country, issuer, dates, industry and price just as on the live path.
+    pairs = list(checked.values())
+    trade, item = pairs[0]
+    claim = _claim(trade, item)
+    for receipt in archived.get(item.url, ()):
+        if (isinstance(receipt.get("history"), list)
+                and all(receipt.get(k) == v for k, v in claim.items())):
+            history = receipt["history"]
+            break
+    found, ambiguous = target_history.matches(history, pairs, as_of)
+    if found:
+        stats["retrieved_evidence"].append(dict(claim, history=found))
+        stats["history_hits"] += 1
+    return [target_history.evidence(r) for r in found], ambiguous
+
+
+def _unresolved_reason(result, names, ambiguous, limited, unavailable):
+    if result["reason"] == "conflicting_target_countries":
+        return "conflicting_evidence"
+    if not names:
+        return "target_unbound"
+    if len(names) > 1:
+        return "multiple_targets"
+    if ambiguous:
+        return "ambiguous_identity"
+    if limited:
+        return "publisher_limit"
+    if unavailable:
+        return "registry_unavailable"
+    return "no_target_evidence"
+
+
 def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datetime, allow_network=False,
                                        cache_path=None, archived_evidence=None, listed_directory_path=None):
     """Check target evidence after quality review, without changing identity or ledger facts.
@@ -850,21 +939,48 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
     day = as_of.astimezone(KST).date()
     profiles = _profiles(day)
     stats = dict(examined=0, resolved=0, conflicts=0, unbound=0, page_requests=0,
-                 page_errors=0, retrieved_evidence=[])
+                 page_errors=0, retrieved_evidence=[], history_hits=0, site_hits=0, unresolved_reasons={})
     sources = defaultdict(dict)
+    new_observations = []
     for member in evidence_items:
         item = member.item
-        if _dated_source(item, as_of) and (trade := _article_trade(item)) and trade[1]:
+        if not _dated_source(item, as_of):
+            continue
+        trade = _article_trade(item)
+        if cache_path:
+            new_observations.extend(target_history.observations(item, trade, as_of))
+        if trade and trade[1]:
             sources[_trade_key(trade)][canonical_article_url_key(item.url)] = (trade, item)
     archived = defaultdict(list)
     for row in archived_evidence or []:
         if isinstance(row, dict) and isinstance(row.get("article_url"), str):
             archived[row["article_url"]].append(row)
-    articles, entities = load_country_cache(cache_path, day)
+    publication = {}
+    articles, entities = load_country_cache(cache_path, day, publication=publication)
+    history = target_history.load_history(publication, as_of)
+    site_checks = publication.get("site_checks")
+    if not isinstance(site_checks, dict):
+        site_checks = {}
+    for receipt in archived_evidence or []:
+        if isinstance(receipt, dict) and isinstance(receipt.get("site_checks"), dict):
+            site_checks.update(receipt["site_checks"])
+    # Retry targets missed by resource limits first on their next appearance.
+    # Sorting this private pass must not reorder cards or create a new send.
+    pending = publication.get("pending")
+    retry = {name for name, stamp in pending.items() if isinstance(name, str)
+             and (seen := _day(stamp)) and 0 <= (day - seen).days <= 14} if isinstance(pending, dict) else set()
+    waitlist = {name: pending[name] for name in retry}
+    if retry:
+        def priority(cluster):
+            return not any((trade := _article_trade(m.item)) and trade[2] in retry for m in cluster.items)
+        clusters = sorted(clusters, key=priority)
     # A source reached late in the pass still gets its reserved share of I/O time.
     publisher_seconds_left = 5.0
     lookup = OfficialCountryLookup(entities, day, allow_network, time.monotonic() + 10, 2.0, max_requests=14,
                                    listed_directory_path=listed_directory_path)
+    def renew(row):
+        return renew_site(row, day, site_checks, stats, live=lookup.live)
+
     pages = {}
     for cluster in clusters:
         record = cluster.representative.item.metadata.get("_publication_target_market")
@@ -875,27 +991,39 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
         observations = list(record["evidence"])
         linked, overseas_parties = _participant_countries(cluster, profiles)
         target_bound = None
+        names = []
+        ambiguous = limited = unavailable = False
         if record["reason"] == "target_not_located":
             stats["examined"] += 1
             bound = {}
+            subjects = {}
             for member in cluster.items:
                 if _dated_source(member.item, as_of) and (trade := _article_trade(member.item)):
                     key = _trade_key(trade)
+                    subjects[key[2]] = trade[2]
                     bound.setdefault(key, dict(sources.get(key, {})))[canonical_article_url_key(member.item.url)] = (trade, member.item)
             # Several purported targets in one card cannot establish a country for the whole card.
-            targets = {key[2] for key in bound}
-            target_bound = bool(targets)
-            if len(targets) == 1:
+            names = sorted(subjects.values())
+            target_bound = bool(names)
+            if len(names) == 1:
                 checked = {}
                 for matching in bound.values():
                     checked.update(matching)
                 for trade, item in checked.values():
                     observations.extend(_review_evidence(trade, item, profiles))
+                prior, ambiguous = _past_target_evidence(checked, history, archived, stats, as_of)
+                observations.extend(prior)
+                sites = verified_site_evidence(names[0], [item for _, item in checked.values()], day, renew=renew)
+                observations.extend(sites)
+                stats["site_hits"] += bool(sites)
                 # Registry records and archived publisher quotations must still
                 # belong to the exact present article, actor, action and target.
                 for trade, item in checked.values():
                     receipts = list(archived[item.url])
+                    before = (lookup.stats.get("errors"), lookup.stats.get("budget_skipped"))
                     official = lookup.resolve(item, trade[2]) or lookup.resolve_listed(item, trade[2])
+                    if before != (lookup.stats.get("errors"), lookup.stats.get("budget_skipped")):
+                        unavailable = True
                     if official:
                         receipts.append(dict(_claim(trade, item), record=official))
                     for receipt in receipts:
@@ -914,6 +1042,7 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
                             continue
                         if key not in pages:
                             if stats["page_requests"] >= 3 or publisher_seconds_left <= 0:
+                                limited = True
                                 break
                             stats["page_requests"] += 1
                             started = time.monotonic()
@@ -964,13 +1093,29 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
         result = _market_result(unique, linked or record["korea_link"], overseas_parties)
         if target_bound is not None:
             result["target_bound"] = target_bound
+        for name in names:
+            waitlist.pop(name, None)
+        if result["market"] == "unknown":
+            reason = _unresolved_reason(result, names, ambiguous, limited, unavailable)
+            result.update(unresolved_reason=reason, review_targets=names)
+            counts = stats["unresolved_reasons"]
+            counts[reason] = counts.get(reason, 0) + 1
+            if (limited or unavailable) and len(names) == 1 and names[0] not in retry:
+                waitlist[names[0]] = day.isoformat()
         if record["reason"] == "target_not_located":
             stats["resolved"] += result["market"] != "unknown"
             stats["conflicts"] += result["reason"] == "conflicting_target_countries"
         for member in cluster.items:
             member.item.metadata["_publication_target_market"] = result
-    if cache_path and lookup.changed:
-        save_country_cache(cache_path, articles, entities, stats)
+    if site_checks and stats["site_hits"]:
+        stats["retrieved_evidence"].append(dict(site_checks=site_checks))
+    if cache_path:
+        updated = target_history.merge_history(history, new_observations, as_of)
+        stats["history_records"] = len(updated)
+        stats["priority_rechecks"] = len(retry - waitlist.keys())
+        saved = dict(history=updated, pending=waitlist, site_checks=site_checks)
+        if lookup.changed or publication != saved:
+            save_country_cache(cache_path, articles, entities, stats, publication=saved)
     stats["official_registry"] = lookup.stats
     return stats
 

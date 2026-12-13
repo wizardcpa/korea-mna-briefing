@@ -550,6 +550,16 @@ def _location_evidence(text: str, name: str) -> list[tuple[str, str]]:
                 rf"{location}(?:\s+[가-힣A-Za-z]+){{0,2}}에\s*본사를\s*둔\s+"
                 rf"(?:[가-힣A-Za-z0-9()·-]+\s+){{0,12}}[가-힣A-Za-z]*(?:기업|회사)\s+{target}{boundary}",
             ]
+            # "A는 대전에 본사를 둔 제조업체다" describes A itself, while
+            # "A는 대전에 본사를 둔 B를 인수" locates a different company.
+            if "둔" in sentence and not re.search(
+                r"것으로|알려진|추정|전해진|예정|둔\s+[^,.!?]{1,60}[의을를와과]\s", sentence,
+            ):
+                patterns.append(
+                    rf"(?<![a-zA-Z0-9가-힣]){target}(?:은|는)\s+{location}에\s*본사를\s*둔\s+"
+                    r"(?:[가-힣A-Za-z0-9·-]{1,18}\s+){0,4}(?:전문|제조|중소)?(?:업체|기업|회사|제조사)"
+                    r"(?:(?:이)?다[.。]?$|(?:으)?로,)"
+                )
             # A factual description such as "문학동네는 한국 최대 단행본
             # 출판사" establishes that exact company's country.  Market rank
             # alone ("한국 시장 점유율 1위") and a customer's nationality do not.
@@ -988,7 +998,7 @@ def _fetch_article(url: str, *, timeout: float, deadline: float) -> tuple[str, s
     raise ValueError("Unknown geography source encoding")
 
 
-def load_country_cache(cache_path, day: date | None = None):
+def load_country_cache(cache_path, day: date | None = None, *, publication=None):
     """Load only dated v1 evidence; the current article must still bind each party."""
     if cache_path is None:
         return {}, {}
@@ -999,6 +1009,10 @@ def load_country_cache(cache_path, day: date | None = None):
     if not isinstance(stored, dict) or type(stored.get("schema_version")) is not int or stored["schema_version"] != 1:
         return {}, {}
 
+    # Carry the independent publication evidence through the earlier article
+    # pass. Neither pass should erase the other's entries when saving a hit.
+    if publication is not None and isinstance(stored.get("publication"), dict):
+        publication.update(stored["publication"])
     day = day or datetime.now(KST).date()
     articles = {}
     for key, entry in _cache_entries(stored.get("articles")):
@@ -1031,14 +1045,17 @@ def _cache_entries(section):
             yield key, entry
 
 
-def save_country_cache(cache_path, articles, entities, stats):
+def save_country_cache(cache_path, articles, entities, stats, *, publication=None):
     path = Path(cache_path)
     temporary = None
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as handle:
             temporary = Path(handle.name)
-            json.dump(dict(schema_version=1, articles=articles, entities=entities), handle, ensure_ascii=False, indent=2)
+            data = dict(schema_version=1, articles=articles, entities=entities)
+            if publication:
+                data["publication"] = publication
+            json.dump(data, handle, ensure_ascii=False, indent=2)
         temporary.replace(path)
     except OSError:
         stats["cache_write_failed"] = True
@@ -1067,7 +1084,8 @@ def enrich_unknown_geographies(
                                 unbound_items=0, entity_groups=0,
                                 shared_evidence_items=0, requested_urls=[])
     registry = _load_registry(registry_path)
-    cache, entity_cache = load_country_cache(cache_path, day)
+    publication = {}
+    cache, entity_cache = load_country_cache(cache_path, day, publication=publication)
     fetched: dict[str, str] = {}
     changed_cache = False
     # Read every existing quotation before spending network requests. Evidence
@@ -1250,6 +1268,6 @@ def enrich_unknown_geographies(
         else:
             item.metadata["geography_evidence"] = original
     if cache_path is not None and (changed_cache or lookup.changed):
-        save_country_cache(cache_path, cache, entity_cache, stats)
+        save_country_cache(cache_path, cache, entity_cache, stats, publication=publication)
     stats["elapsed_seconds"] = round(time.monotonic() - started, 3)
     return stats

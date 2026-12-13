@@ -7,9 +7,9 @@
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/48184002705",
     "history_commit": "27924bd19675e6c4e4cbdf97784ab3096ecea51e",
     "dispatched_cards": 40,
-    "reference_commit": "0942f84efe20cefbaf095e546a52b0f95eb485ee",
-    "reference_telegram_sha256": "298463f3853e8689ff3f8382b4bb19a0160d85f702b98b5c4a78304428bb22ec",
-    "reason": "지원사업 합계, 자산 매각과 KDB생명 재보도는 제외했다. 모덱서스 계약과 다음 투자유치, 수집된 공시의 대상과 금액, 표시 단계, 관련사를 대조했다."
+    "reference_commit": "d58d19eb03da8fd7ebbe1bf433dcb7cc45eac380",
+    "reference_telegram_sha256": "a8a1a694d6f37b22a7b5505c68cb4ae294fac74a6465edfbfb83496b43583b11",
+    "reason": "지원사업 합계, 자산 매각과 KDB생명 재보도는 제외했다. 모덱서스 계약과 다음 투자유치, 수집된 공시의 대상과 금액, 표시 단계, 관련사를 대조했다. 티에스시의 경영권 매각 보도에 이어지는 경기도 화성 본사 문장으로 국내 소재를 확인했다. 이 기준에는 다른 날의 수집본과 12월 13일 확인한 홈페이지 자료를 넣지 않았다."
   },
   "cards": [
     {
@@ -237,7 +237,7 @@
     {
       "event_id": "event:ownership-transfer:티에스시",
       "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202612081021139360108962",
-      "section": "M&A · 지역 확인 중",
+      "section": "국내 M&A",
       "headline": "'반도체 소재·부품사' 티에스시, 경영권 매각 추진",
       "stage": "진행 중 딜/매각설",
       "deal_status": "process",

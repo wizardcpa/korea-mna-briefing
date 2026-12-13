@@ -1,6 +1,12 @@
 {
   "groups": [
     {
+      "name": "경영권 매각을 추진하는 회사의 본사 소재지 확인",
+      "title_contains_any": ["티에스시"],
+      "card_count": 1,
+      "public_section": "국내 M&A"
+    },
+    {
       "name": "다음 투자금은 모회사와 구분",
       "title_contains_any": ["다음"],
       "title_contains_all": ["600억"],
