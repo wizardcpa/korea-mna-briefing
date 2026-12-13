@@ -100,8 +100,25 @@ def confirmed_contract_clauses(title: str, snippet: str = "") -> list[str]:
                              if c.action == "contract" and c.current))
 
 
+def new_bid_after_failed_talks(title: str) -> tuple[str, str, str] | None:
+    """Return the new buyer, target and current acquisition clause."""
+    # In "A와 매각 협상 결렬된 B, C가 인수 검토", only A's talks failed.
+    if re.search(r"(?:결렬|무산|불발)된", title):
+        subsequent = re.match(
+            r"^(?:\[[^]]+\]\s*)?(?P<old>[가-힣A-Za-z0-9&.]{2,30})(?:와|과)\s*"
+            r"(?:매각|인수)\s*협상(?:이)?\s*(?:결렬|무산|불발)된\s+"
+            r"(?P<current>(?P<target>[가-힣A-Za-z0-9&.]{2,30})\s*[,，]\s*(?P<new>[가-힣A-Za-z0-9&.]{2,30})"
+            r"(?:이|가|는|은)\s+인수\s*(?:검토|추진|협상|논의|타진).*)", title,
+        )
+        if subsequent and subsequent["old"] != subsequent["new"]:
+            return subsequent["new"], subsequent["target"], subsequent["current"]
+    return None
+
+
 def current_action_after_background(title: str) -> str:
-    """Strip only a dated failed proposal that modifies a separate current act."""
+    """Strip a prior failed proposal when the headline identifies a new act."""
+    if bid := new_bid_after_failed_talks(title):
+        return bid[2]
     merger = re.sub(r"(?:지난해|작년|과거)\s*(?:무산|불발)된\s*(합병)\s*(다시\s*추진|재추진)", r"\1 \2", title)
     if merger != title:
         return merger

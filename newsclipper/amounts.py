@@ -50,6 +50,23 @@ def financing_or_valuation_role(text: str, start: int, end: int) -> str:
     # same sentence is still eligible for both the card and the ledger.
     label = re.sub(r"""\s|['‘’"“”:：]""", "", before)
     suffix = r"(?:은|는|이|가)?(?:약|최대|최소|총)?$"
+    # Financial background can precede or follow the amount, including
+    # compressed headlines such as "1년 내 만기 8500억" and "1조 빚에".
+    debt = r"(?:차입금|차입액|차입잔액|부채(?:총액)?|빚(?:더미)?|대출잔액)"
+    earnings = r"(?:회계(?:상)?이익|영업(?:이익|익)|순이익|매각차익|처분이익)"
+    tail = re.sub(r"\s", "", after)
+    if (re.search(debt + suffix, label)
+            or re.search(r"(?:년|개월|일)(?:이?내|안에)만기(?:도래)?(?:액|금액|규모)?" + suffix, label)
+            or re.match(r"(?:원)?(?:규모)?(?:의)?" + debt, tail)):
+        return "financing"
+    # Conditional capital needed to maintain solvency is not consideration.
+    if re.match(r"(?:원)?(?:을|를)?(?:추가)?투입(?:해도|하더라도|한다면|할경우)"
+                r".{0,10}(?:지급여력|자본확충|자본비율|건전성|K-?ICS)", tail, re.I):
+        return "financing"
+    if re.search(earnings + suffix, label) or re.match(r"(?:원)?(?:규모)?(?:의)?" + earnings, tail):
+        return "operating_metric"
+    if re.search(r"지분가치" + suffix, label) or re.match(r"(?:원)?(?:규모)?(?:의)?지분가치", tail):
+        return "equity_value"
     if re.search(r"(?:장부(?:상)?(?:가(?:격|액)?|금액)|회계상가치)" + suffix, label):
         return "book_value"
     if re.search(r"희망(?:매각|매도|인수|매수)?가(?:격)?" + suffix, label):

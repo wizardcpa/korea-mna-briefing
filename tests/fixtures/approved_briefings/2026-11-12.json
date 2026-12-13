@@ -4,13 +4,13 @@
   "input_sha256": "2ffb5c81f148cd36cd624126d686b97c59f59b5f4fb946ae73a5b077bf6424fb",
   "history_sha256": "7d1bfd41734ab34a46ff8db88d816f73b3b4261c6b48558647308e4e99d1385b",
   "review": {
-    "reference_commit": "0537fe987166f819559d9605fecc2c2ae76e7b08",
-    "reference_telegram_sha256": "fed353199fa2c41f7712fffd8cb059a7e405221299a3f3b893e9ff3ff88d8f9f",
+    "reference_commit": "386c776366e385c48a176216b6fae5374816e891",
+    "reference_telegram_sha256": "fc16b51b288f32a50b638050ce791f1ca5dbf675fccdb518b45da3356747f465",
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/43117724642",
     "history_commit": "64df1071ff0ba2e7764bf9ce77906e25fd591cc9",
     "dispatched_cards": 22,
     "control_cards": 20,
-    "reason": "포테그라 인수의 5월 완료와 3분기 실적 보도를 원본에서 확인했다. 종결 뒤 실적 기사 제외를 검증하고 재노출 시 실패하도록 기록했다."
+    "reason": "포테그라 인수의 5월 완료와 3분기 실적 보도를 원본에서 확인했다. 종결 뒤 실적 기사 제외를 검증하고 재노출 시 실패하도록 기록했다. 율곡 인수 완료는 유지했다. KB국민은행과 하나은행의 인수금융 주선 보도를 거래 소식에서 분리하고 LF의 코크렙안양 처분 공시 대금과 예정일을 확인했다."
   },
   "known_issues": [
     {
@@ -53,12 +53,8 @@
     {
       "event_id": "event:deal:vig|율곡|acquisition",
       "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611110802075680102070",
-      "also": [
-        "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611110753077460105721"
-      ],
       "section": "M&A · 지역 확인 중",
       "headline": "VIG, 율곡 최종 인수 완료…항공 밸류체인 확장",
-      "additional_link": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611110753077460105721",
       "stage": "확정 딜/공시",
       "deal_status": "completed",
       "terms": [
@@ -79,17 +75,6 @@
       "terms": [
         "stage:ongoing",
         "status:preferred-bidder"
-      ]
-    },
-    {
-      "event_id": "event:ownership-transfer:센트럴터미널코리아",
-      "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611110952041520102531",
-      "section": "국내 M&A",
-      "headline": "하나은행, 센트럴터미널코리아 인수금융 주선",
-      "stage": "진행 중 딜/매각설",
-      "deal_status": "process",
-      "terms": [
-        "stage:ongoing"
       ]
     },
     {
@@ -206,10 +191,7 @@
       "event_id": "event:deal:lf|코크렙안양|acquisition",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261111800716",
       "section": "주요 공시",
-      "headline": "LF - 타법인주식및출자증권처분결정",
-      "notes": [
-        "- 관련 회사: 코크렙안양"
-      ],
+      "headline": "LF, 코크렙안양 주식 약 966.7억 원에 처분 결정 · 처분 예정일 2026.12.15",
       "stage": "확정 딜/공시",
       "deal_status": "announced",
       "terms": [

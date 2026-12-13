@@ -27,6 +27,18 @@ LEGISLATION = re.compile(r"입법|제도\s*개선|의무화|자본시장법|법�
 
 
 
+def tender_demand_context(title: str) -> str:
+    """Separate a disputed or hypothetical demand from launching a tender."""
+    if FIRM_TENDER.search(title):
+        return ""
+    if re.search(r"(?:100\s*%|전량|전체)\s*(?:공개\s*매수|인수)\s*요구(?:설)?"
+                 r".{0,12}(?:사실\s*(?:무근|아니|아냐)|부인)", title):
+        return "denied"
+    if re.search(r"공개\s*매수(?:를)?\s*(?:요구|강제)(?:하|한다|될|할|했을)?(?:면|\s*경우|\s*시)", title):
+        return "conditional"
+    return ""
+
+
 def pending_tender(title: str) -> bool:
     return bool(PENDING.search(title)) and not FIRM_TENDER.search(title)
 

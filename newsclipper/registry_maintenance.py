@@ -97,6 +97,51 @@ def report_registry(audit: dict) -> tuple[list[str], bool]:
     return lines, degraded
 
 
+def report_collection_quality(audit: dict, briefing: dict) -> tuple[list[str], bool]:
+    from newsclipper.renderers import TELEGRAM_MA_SECTION
+
+    lines = []
+    degraded = False
+    passes = audit.get("source_statuses", {}).get("direct", {}).get("passes", {})
+    for phase, label in (("initial", "초기"), ("catchup", "최종 추가 수집")):
+        run = passes.get(phase, {})
+        info = run.get("source_fetch_statuses", {}).get("thebell_mna", {})
+        status = info.get("status")
+        if not status and any(row.get("source") == "thebell_mna" for row in run.get("failures", [])):
+            status = "failed"  # Older first-page failures had no per-source status.
+        if status not in {"ok", "partial_failure", "failed"}:
+            continue
+        degraded |= status != "ok"
+        result = {"ok": "정상", "partial_failure": "부분 실패", "failed": "실패"}[status]
+        details = [f"- 더벨 {label} · {result}"]
+        if "pages_fetched" in info and "pages_requested" in info:
+            details.append(f"페이지 {int(info['pages_fetched'])}/{int(info['pages_requested'])}")
+        if "item_count" in info:
+            details.append(f"수집 {int(info['item_count'])}건")
+        if info:
+            details.extend([
+                f"재시도 {int(info.get('retry_count', 0))}회",
+                f"재시도 소진 {int(info.get('retry_exhausted', 0))}건",
+                f"시간 부족 {int(info.get('retry_budget_skipped', 0))}건",
+            ])
+        if info.get("failed_page"):
+            details.append(f"실패 페이지 {int(info['failed_page'])}")
+        if info.get("stalled_page"):
+            details.append(f"반복 페이지 {int(info['stalled_page'])}")
+        lines.append(" · ".join(details))
+
+    cards = briefing.get("delivery_cards")
+    if isinstance(cards, list):
+        unknown = sum(card.get("public_section") == TELEGRAM_MA_SECTION for card in cards)
+        lines.append(f"- 발송 선정 {len(cards)}건 · M&A 대상 지역 확인 중 {unknown}건")
+    reviews = audit.get("quality_review")
+    if isinstance(reviews, list):
+        identity_reasons = {"article_fallback_transaction_identity", "invalid_identity_subject"}
+        identity = sum(not identity_reasons.isdisjoint(row.get("reason_codes", [])) for row in reviews)
+        lines.append(f"- 품질 검토 보류 {len(reviews)}건 · 거래 식별 사유 포함 {identity}건")
+    return lines, degraded
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     action = parser.add_mutually_exclusive_group(required=True)
@@ -105,6 +150,8 @@ def main() -> None:
     action.add_argument("--audit", type=Path)
     args = parser.parse_args()
     failed = False
+    collection_lines = []
+    collection_degraded = False
     day = datetime.now(registry.KST).date()
     if args.directory:
         fresh, message = directory_status(args.directory, day)
@@ -117,19 +164,33 @@ def main() -> None:
         refreshed, message = refresh_directory(args.refresh, day, os.environ.get("DART_API_KEY", ""))
         lines, degraded, failed = [message], not refreshed, not refreshed
     else:
+        audit = {}
         try:
             audit = json.loads(args.audit.read_text(encoding="utf-8"))
             lines, degraded = report_registry(audit)
         except (OSError, ValueError, TypeError, KeyError, AttributeError):
             lines, degraded = ["국가 정보 조회 통계를 확인할 수 없습니다."], True
 
-    print("\n".join(lines))
+        try:
+            briefing = json.loads(args.audit.with_name("briefing.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            briefing = {}
+        try:
+            collection_lines, collection_degraded = report_collection_quality(audit, briefing)
+        except (AttributeError, TypeError, ValueError, KeyError):
+            collection_lines = ["브리핑 수집과 선별 통계를 확인할 수 없습니다."]
+
+    print("\n".join(lines + collection_lines))
+    if collection_degraded:
+        print("::warning::더벨 M&A 수집이 일부 또는 전부 실패했습니다. 실행 요약에서 수집 회차를 확인하세요.")
     if degraded:
         print("::warning::국가 정보 조회가 제한되었습니다. 실행 요약에서 원인을 확인하세요.")
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with Path(summary).open("a", encoding="utf-8") as output:
             output.write("### 국가 정보 조회\n\n" + "\n".join(lines) + "\n\n")
+            if collection_lines:
+                output.write("### 브리핑 수집과 선별\n\n" + "\n".join(collection_lines) + "\n\n")
     if failed:
         raise SystemExit(1)
 

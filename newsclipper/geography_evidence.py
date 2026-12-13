@@ -43,7 +43,7 @@ _PLACES = {
     "KR": r"대한민국|한국|서울(?:특별시)?|부산(?:광역시)?|인천(?:광역시)?|대전(?:광역시)?|경기도",
     "US": r"미국", "GB": r"영국", "JP": r"일본", "CN": r"중국",
     "SG": r"싱가포르", "DE": r"독일", "FR": r"프랑스", "CA": r"캐나다",
-    "AU": r"호주", "IN": r"인도", "ID": r"인도네시아", "VN": r"베트남",
+    "AU": r"호주", "IN": r"인도", "ID": r"인도네시아", "VN": r"베트남", "TH": r"태국",
     "IL": r"이스라엘", "BM": r"버뮤다", "IT": r"이탈리아",
     "LU": r"룩셈부르크", "FI": r"핀란드", "TR": r"튀르키예|터키", "NZ": r"뉴질랜드",
 }
@@ -525,7 +525,13 @@ def _location_evidence(text: str, name: str) -> list[tuple[str, str]]:
     for sentence in re.split(r"(?<=[.!?。])\s+|[|\r\n]+", html.unescape(text)):
         if re.search(r"과거|이전\s*본사|본사.{0,20}(?:이전할|옮길|예정)", sentence):
             continue
+        if not re.search(target, sentence, re.I):
+            continue
         for country, places in _PLACES.items():
+            # Every binding below requires a literal place in this same
+            # sentence. Avoid building party-specific patterns otherwise.
+            if not re.search(places, sentence, re.I) and not (country == "KR" and "국내" in sentence):
+                continue
             location = rf"(?:{places})"
             patterns = [
                 rf"{location}(?:에|에다)\s*본사(?:를|을)\s*(?:둔|두고\s*있는)\s*{target}{boundary}",

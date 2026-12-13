@@ -4,13 +4,13 @@
   "input_sha256": "618ac63a8c4efdec98a05104edbf5a695a25c5a38638cb25bc45b8a83e5bc6e6",
   "history_sha256": "6f0cc3712e95138c582d5d3d75c9c2b6cd23c328394581acf60af76ff3f4dcc9",
   "review": {
-    "reference_commit": "4916b04ca138e1622bc465951d13288441881342",
-    "reference_telegram_sha256": "4f7408edc66b07e1e68d461c991ab867fb118a159e6a0655ac732b922276f3d1",
+    "reference_commit": "386c776366e385c48a176216b6fae5374816e891",
+    "reference_telegram_sha256": "617aeb88e2d4308117e8bdfeefeba235e01b3cbf2814508d32e736a2cf3d9d21",
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/45909312388",
     "history_commit": "3ba319979c3a14bb0731d2a89edc5870c03453a8",
     "dispatched_cards": 37,
     "control_cards": 26,
-    "reason": "합병 공시의 당사자와 예정 기일을 공식 원문의 합병 상대방·비율·합병기일과 대조했다. 코오롱오토옥션, 핸들 합병 결정…합병기일 2026.12.29."
+    "reason": "합병 공시의 당사자와 예정 기일을 공식 원문의 합병 상대방·비율·합병기일과 대조했다. 코오롱오토옥션, 핸들 합병 결정…합병기일 2026.12.29. 홈플러스 인수의향서 접수 관련 보도 두 건의 원문과 핑거 공시의 에프지투자2호 취득대금 603억 4,830만 원 및 예정일을 확인했다."
   },
   "cards": [
     {
@@ -247,14 +247,16 @@
         "http://www.smedaily.co.kr/news/articleView.html?idxno=366651",
         "https://dealsite.co.kr/articles/173621",
         "https://weekly.chosun.com/news/articleView.html?idxno=60121",
+        "https://www.ekn.kr/web/view.php?key=20261126021385360",
         "https://www.jnilbo.com/news/articleView.html?idxno=90000087001",
         "https://www.mk.co.kr/article/12219327",
         "https://www.news1.kr/industry/distribution/6367034",
-        "https://www.newspim.com/news/view/20261126000873"
+        "https://www.newspim.com/news/view/20261126000873",
+        "https://www.seoulfn.com/news/articleView.html?idxno=644049"
       ],
       "section": "국내 M&A",
       "headline": "홈플러스 새 주인 찾나…\"유통업 운영 목적 인수의향서 접수\"",
-      "additional_link": "https://www.jnilbo.com/news/articleView.html?idxno=90000087001",
+      "additional_link": "https://www.seoulfn.com/news/articleView.html?idxno=644049",
       "notes": [
         "- 매각 측 인수의향서 접수 확인"
       ],
@@ -302,7 +304,7 @@
       "event_id": "event:deal:에프지투자2호|핑거|acquisition",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126900325",
       "section": "주요 공시",
-      "headline": "핑거 - 타법인주식및출자증권취득결정",
+      "headline": "핑거, 에프지투자2호 주식 약 603.5억 원에 취득 결정 · 취득 예정일 2026.11.26",
       "stage": "확정 딜/공시",
       "deal_status": "announced",
       "terms": [

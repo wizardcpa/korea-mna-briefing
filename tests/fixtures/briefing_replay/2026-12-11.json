@@ -1,0 +1,53 @@
+{
+  "groups": [
+    {
+      "name": "운영사 경영권 이전과 구주 및 신주",
+      "title_contains_any": ["파이브가이즈", "에프지코리아"],
+      "card_count": 1,
+      "public_section": "국내 M&A",
+      "card_message_patterns": ["구주.*350억", "신주.*172[.]9억", "총투자.*523억", "91%", "종결예정일.*12[.]30"],
+      "forbidden_facts": ["price:575억원", "status:completed"]
+    },
+    {
+      "name": "사업부 전체 인수금액",
+      "title_contains_any": ["코오롱인더스트리"],
+      "card_count": 1,
+      "card_message_patterns": ["2,208억"]
+    },
+    {
+      "name": "매수자가 다른 여천NCC 공시",
+      "title_contains_any": ["여천NCC"],
+      "card_count": 2,
+      "public_section": "주요 공시"
+    },
+    {
+      "name": "다올투자증권 태국법인 분리 매각",
+      "title_contains_any": ["태국법인"],
+      "card_count": 1,
+      "public_section": "한국 연계 M&A",
+      "card_message_patterns": ["대상지역.*태국"]
+    },
+    {
+      "name": "AMS와 알파AI 국내 인수 대상",
+      "title_contains_any": ["AMS", "알파AI"],
+      "card_count": 2,
+      "public_section": "국내 M&A"
+    },
+    {
+      "name": "화장품 브랜드와 운영사",
+      "title_contains_any": ["퓨리토서울", "하이네이처"],
+      "card_count": 1
+    },
+    {
+      "name": "시놀의 사업 설명을 관련사에서 제외",
+      "title_contains_any": ["시놀"],
+      "card_count": 1,
+      "forbidden_related_companies": ["커뮤니티"]
+    },
+    {
+      "name": "전날 검토 재보도와 주가 전망 제외",
+      "title_contains_any": ["KDB생명", "오버행 부담"],
+      "card_count": 0
+    }
+  ]
+}

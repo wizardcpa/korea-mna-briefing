@@ -223,6 +223,12 @@ def is_operating_contract(title: str, snippet: str = "") -> bool:
 
 def is_funding_program_cumulative_result(title: str, snippet: str = "") -> bool:
     dense = compact_event_text(title)
+    # Cohort numbers describe the programme only when the amount follows
+    # directly and the article identifies multiple beneficiaries.
+    if (re.search(r"\d+기[,，]?(?:누적|총)?[\d,.]+억(?:원)?(?:규모)?투자유치", dense)
+            and re.search(r"참여\s*기업|입주\s*기업|보육\s*기업|선발\s*기업|\d+개사", snippet)
+            and re.search(r"프로그램|육성|지원|액셀러레이터|데모데이", title + " " + snippet)):
+        return True
     # Counted beneficiaries followed by aggregate operating/funding metrics
     # describe the programme. An intervening company name scopes the amount
     # to that company instead.

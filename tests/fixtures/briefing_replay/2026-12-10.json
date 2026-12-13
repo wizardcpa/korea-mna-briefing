@@ -1,0 +1,48 @@
+{
+  "groups": [
+    {
+      "name": "대동은 경영권 매각설에 미확정 답변",
+      "title_contains_any": ["대동"],
+      "card_count": 1,
+      "public_section": "국내 M&A",
+      "card_message_patterns": ["확정된바없다|미확정|결정된바없다"],
+      "required_facts": ["status:unconfirmed"],
+      "forbidden_facts": ["price:8500억원", "price:1조원", "status:contract"]
+    },
+    {
+      "name": "기존 매각 실패와 현재 보험사 합병 검토 분리",
+      "title_contains_any": ["KDB생명", "IBK연금"],
+      "card_count": 1,
+      "public_section": "국내 M&A",
+      "required_facts": ["status:merger-review"],
+      "forbidden_facts": ["status:failed", "price:5000억원"],
+      "forbidden_related_companies": ["차례"]
+    },
+    {
+      "name": "인천석화와 명칭이 다른 동일 지분 매각",
+      "title_contains_any": ["인천석화", "인천석유화학"],
+      "card_count": 1,
+      "public_section": "국내 M&A",
+      "card_message_patterns": ["50%"]
+    },
+    {
+      "name": "렉스필드CC 과거 편입 이익과 매각가 구분",
+      "title_contains_any": ["렉스필드"],
+      "card_count": 1,
+      "forbidden_facts": ["price:961억원"],
+      "forbidden_related_companies": ["프리드라이프"]
+    },
+    {
+      "name": "인수 요구설을 부인한 보도",
+      "title_contains_any": ["100% 인수 요구설"],
+      "card_count": 1,
+      "forbidden_related_companies": ["수협은행"],
+      "forbidden_facts": ["status:tender-offer", "status:denied", "stake-ratio:100"]
+    },
+    {
+      "name": "인사와 정책 논평·프로그램 합계·기발송 거래 제외",
+      "title_contains_any": ["스틸코드", "코인거래소만", "빅스케일업", "업스테이지", "모덱서스", "오르비텍"],
+      "card_count": 0
+    }
+  ]
+}

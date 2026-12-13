@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import http.client
 import re
+import time as clock
+import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
@@ -65,6 +68,8 @@ THEVC_STAGE_TERMS = {
     "Pre-IPO",
     "M&A",
 }
+THEBELL_PAGE_SECONDS = 20.0
+THEBELL_RETRY_DELAY = 0.5
 THEBELL_MNA_PATH = "/front/newsview.asp"
 THEBELL_MNA_CODE = "0103"
 THEBELL_MNA_KEY_RE = re.compile(r"20\d{6,}")
@@ -124,6 +129,7 @@ class DirectSourceClient:
         items: list[NewsItem] = []
         seen_keys: set[str] = set()
         pages_fetched = 0
+        retry_stats: dict[str, int] = {}
         self.last_fetch_status = {
             "source_type": "thebell_mna",
             "status": "running",
@@ -147,9 +153,10 @@ class DirectSourceClient:
                 np_value=np_value,
             )
             try:
-                html = _fetch_text(page_url)
+                html = _fetch_thebell_page(page_url, retry_stats)
             except Exception as exc:
                 self.last_fetch_status = {
+                    **retry_stats,
                     "source_type": "thebell_mna",
                     "status": "partial_failure" if pages_fetched else "failed",
                     "pages_requested": page_count,
@@ -193,6 +200,7 @@ class DirectSourceClient:
                     break
             if page_number > 1 and page_items and added_count == 0:
                 self.last_fetch_status = {
+                    **retry_stats,
                     "source_type": "thebell_mna",
                     "status": "partial_failure",
                     "reason": "pagination_stalled",
@@ -214,6 +222,7 @@ class DirectSourceClient:
                 break
 
         self.last_fetch_status = {
+            **retry_stats,
             "source_type": "thebell_mna",
             "status": "ok",
             "pages_requested": page_count,
@@ -462,10 +471,67 @@ def _thebell_listing_page_url(
     )
 
 
-def _fetch_text(url: str) -> str:
+def _thebell_retry_delay(error: Exception) -> float | None:
+    if isinstance(error, urllib.error.HTTPError):
+        if error.code not in {408, 425, 429, 500, 502, 503, 504}:
+            return None
+        after = (error.headers or {}).get("Retry-After", "0").strip()
+        # A non-numeric HTTP-date can require waiting beyond the collection window.
+        if not after.isascii() or not after.isdecimal() or len(after) > 8:
+            return float("inf")
+        return max(THEBELL_RETRY_DELAY, int(after))
+    if isinstance(error, urllib.error.URLError):
+        error = error.reason
+    if isinstance(error, (TimeoutError, ConnectionError, http.client.IncompleteRead)):
+        return THEBELL_RETRY_DELAY
+    return None
+
+
+def _fetch_thebell_page(url: str, stats: dict[str, int]) -> str:
+    # Both attempts share one page's original timeout. Retry only this listing
+    # request, before parsing or adding any articles from it.
+    deadline = clock.monotonic() + THEBELL_PAGE_SECONDS
+    try:
+        return _fetch_text(url, timeout=THEBELL_PAGE_SECONDS / 2)
+    except (OSError, http.client.HTTPException) as error:
+        delay = _thebell_retry_delay(error)
+        if delay is None:
+            raise
+        if clock.monotonic() + delay >= deadline:
+            stats["retry_budget_skipped"] = stats.get("retry_budget_skipped", 0) + 1
+            raise
+        clock.sleep(delay)
+        remaining = deadline - clock.monotonic()
+        if remaining <= 0:
+            stats["retry_budget_skipped"] = stats.get("retry_budget_skipped", 0) + 1
+            raise
+    stats["retry_count"] = stats.get("retry_count", 0) + 1
+    try:
+        return _fetch_text(url, timeout=remaining)
+    except (OSError, http.client.HTTPException):
+        stats["retry_exhausted"] = stats.get("retry_exhausted", 0) + 1
+        raise
+
+
+def _fetch_text(url: str, *, timeout: float | None = None) -> str:
     request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(request, timeout=20) as response:
-        return response.read().decode("utf-8", errors="replace")
+    deadline = clock.monotonic() + timeout if timeout is not None else None
+    with urllib.request.urlopen(request, timeout=20 if timeout is None else timeout) as response:
+        if deadline is None:
+            return response.read().decode("utf-8", errors="replace")
+        # Reading the entire body in one call would renew the socket timeout for
+        # each incoming packet. Check elapsed time even while bytes keep arriving.
+        payload = bytearray()
+        while clock.monotonic() < deadline:
+            chunk = response.read1(65536)
+            if not chunk:
+                if response.length:
+                    raise http.client.IncompleteRead(bytes(payload), response.length)
+                if clock.monotonic() >= deadline:
+                    break
+                return payload.decode("utf-8", errors="replace")
+            payload.extend(chunk)
+        raise TimeoutError("TheBell listing read timed out")
 
 
 def _parse_thebell_mna(

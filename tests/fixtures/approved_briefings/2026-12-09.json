@@ -1,0 +1,403 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-09",
+  "input_sha256": "47f7414b53fa956313ddfb12fd6c5927a8f92c37a5db6ec0da2dc8decbb8edaa",
+  "history_sha256": "696debf8c64db8af7e01cbc290c372caab658c497ff1ea2af3c007b05d6650a0",
+  "review": {
+    "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/48184002705",
+    "history_commit": "27924bd19675e6c4e4cbdf97784ab3096ecea51e",
+    "dispatched_cards": 40,
+    "reference_commit": "0942f84efe20cefbaf095e546a52b0f95eb485ee",
+    "reference_telegram_sha256": "298463f3853e8689ff3f8382b4bb19a0160d85f702b98b5c4a78304428bb22ec",
+    "reason": "지원사업 합계, 자산 매각과 KDB생명 재보도는 제외했다. 모덱서스 계약과 다음 투자유치, 수집된 공시의 대상과 금액, 표시 단계, 관련사를 대조했다."
+  },
+  "cards": [
+    {
+      "event_id": "event:deal:로아홀딩스그룹|폴라리스우노|acquisition",
+      "source": "https://www.nbntv.kr/news/articleView.html?idxno=341241",
+      "also": [
+        "https://dealsite.co.kr/articles/174275"
+      ],
+      "section": "국내 M&A",
+      "headline": "로아홀딩스그룹, 572억 원 규모 폴라리스우노 인수 완료… 화학소재까지 그룹 제조 밸류체인 완성",
+      "additional_link": "https://dealsite.co.kr/articles/174275",
+      "notes": [
+        "- 관련 회사: 루멘스바이오스"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "completed",
+      "terms": [
+        "price:572억원",
+        "stage:confirmed",
+        "status:completed"
+      ]
+    },
+    {
+      "event_id": "event:deal:디앤티|하일랜드ep|acquisition",
+      "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202612071751050200103736",
+      "section": "M&A · 지역 확인 중",
+      "headline": "하일랜드EP, 디앤티 매각 완료…2년여 만에 엑시트",
+      "stage": "확정 딜/공시",
+      "deal_status": "completed",
+      "terms": [
+        "stage:confirmed",
+        "status:completed"
+      ]
+    },
+    {
+      "event_id": "event:deal:넥스플렉스|아이텍|acquisition",
+      "source": "https://www.newsis.com/view/NISX20261208_0003900683",
+      "section": "M&A · 지역 확인 중",
+      "headline": "아이텍, 넥스플렉스 인수 계약금 완납…핵심 SI 등극",
+      "stage": "확정 딜/공시",
+      "deal_status": "signed",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:sk|sk시그넷|merger",
+      "source": "https://www.cbci.co.kr/news/articleView.html?idxno=634484",
+      "section": "국내 M&A",
+      "headline": "SK시그넷, SK일렉링크에 흡수합병 결정…내년 2월 11일 합병 예정",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:대동",
+      "source": "https://biz.chosun.com/stock/stock_general/2026/12/08/KVUAGTPYXBHZXANYOTN7JV6YWU/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "also": [
+        "https://www.mt.co.kr/living/2026/12/08/2026120818442021484"
+      ],
+      "section": "국내 M&A",
+      "headline": "국내 1위 농기계 전문기업 대동, 경영권 매각 추진",
+      "additional_link": "https://www.mt.co.kr/living/2026/12/08/2026120818442021484",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:다원파워트론",
+      "source": "https://www.topdaily.kr/articles/113375",
+      "section": "국내 M&A",
+      "headline": "HB인베스트, 다원파워트론 매각에 회수 청신호…투자금 6배 기대 · 277억 원",
+      "notes": [
+        "- 우선협상대상자 선정"
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ]
+    },
+    {
+      "event_id": "event:article:3c34a6e2ec8dc17bae3fe31c",
+      "source": "https://www.hankyung.com/article/2026120872941",
+      "section": "국내 M&A",
+      "headline": "공정위 제재 코앞…OK금융 손보 인수 '안갯속'",
+      "stage": "공정위/규제",
+      "deal_status": "regulatory_review",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:deal:hlb|hlb생명과학|merger",
+      "source": "https://www.edaily.co.kr/News/Read?newsId=04539526645676552&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "also": [
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208100012"
+      ],
+      "section": "국내 M&A",
+      "headline": "금감원, HLB·HLB생명과학 합병에 제동…양사에 공시 정정 요구",
+      "references": [
+        [
+          "- 관련 공시 1건 |",
+          "공시: 합병 결정",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208100012"
+        ]
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:모덱서스",
+      "source": "https://www.yna.co.kr/view/AKR20261209022700003?input=1195m",
+      "also": [
+        "https://biz.heraldcorp.com/article/10963293?ref=naver",
+        "https://biz.newdaily.co.kr/site/data/html/2026/12/09/2026120950037.html",
+        "https://biz.sbs.co.kr/article_hub/20000351615?division=NAVER",
+        "https://news.einfomax.co.kr/news/articleView.html?idxno=4448650",
+        "https://www.busan.com/view/busan/view.php?code=2026120908094950117",
+        "https://www.chosun.com/economy/tech_it/2026/12/09/MRE22I6RO5CN7KGHCG3WO3CQNQ/?utm_source=naver&utm_medium=referral&utm_campaign=naver-news",
+        "https://www.dailian.co.kr/news/view/1724849/?sc=Naver",
+        "https://www.dailian.co.kr/news/view/1724857/?sc=Naver",
+        "https://www.dt.co.kr/article/12099649?ref=naver",
+        "https://www.etoday.co.kr/news/view/2658536",
+        "https://www.financialpost.co.kr/news/articleView.html?idxno=305763",
+        "https://www.hankyung.com/article/2026120980516",
+        "https://www.hidomin.com/news/articleView.html?idxno=732945",
+        "https://www.ikbc.co.kr/article/view/kbc202612090012",
+        "https://www.joongang.co.kr/article/25485888",
+        "https://www.khan.co.kr/article/202612090801001",
+        "https://www.mk.co.kr/article/12229522",
+        "https://www.mt.co.kr/industry/2026/12/09/2026120907584625960",
+        "https://www.news1.kr/industry/general-industry/6380472",
+        "https://www.news1.kr/industry/general-industry/6380475",
+        "https://www.ngonews.kr/news/articleView.html?idxno=245519",
+        "https://www.radiokorea.com/news/article.php?uid=512025",
+        "https://www.sedaily.com/article/20124429?ref=naver",
+        "https://www.smarttoday.co.kr/ko-kr/articles/114442",
+        "https://www.smarttoday.co.kr/ko-kr/articles/114443",
+        "https://www.wikitree.co.kr/articles/1181567"
+      ],
+      "section": "한국 연계 M&A",
+      "headline": "삼성전자, 미국 데이터센터 냉각업체 모덱서스 19조원에 인수",
+      "additional_link": "https://news.einfomax.co.kr/news/articleView.html?idxno=4448650",
+      "notes": [
+        "- 계약 체결",
+        "- 대상 지역: 미국"
+      ],
+      "references": [
+        [
+          "- 12/8 브리핑:",
+          "삼성전자, 美 냉각업체 모덱서스 인수설에 \"확정된 사항 없어\" ↗",
+          "https://www.newspim.com/news/view/20261207000945"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "price:19.02조원",
+        "price:19조원",
+        "stage:confirmed",
+        "stake-ratio:100",
+        "status:contract"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:컴포트랩",
+      "source": "https://www.venturesquare.net/1134973/",
+      "also": [
+        "http://www.beyondpost.co.kr/view.php?ud=202612081619051608205868f676_30",
+        "http://www.fashionn.com/board/read_new.php?table=1003&number=63420",
+        "http://www.ftoday.co.kr/news/articleView.html?idxno=371505",
+        "http://www.ktnews.com/news/articleView.html?idxno=150748",
+        "https://biz.chosun.com/stock/stock_general/2026/12/08/RX3ICZWORRHWRLE24FUVWTAT5U/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+        "https://www.asiaa.co.kr/news/articleView.html?idxno=274943",
+        "https://www.businesspost.co.kr/BP?command=article_view&num=453985",
+        "https://www.cstimes.com/news/articleView.html?idxno=731001",
+        "https://www.etoday.co.kr/news/view/2658320",
+        "https://www.hankyung.com/article/202612086263g",
+        "https://www.news1.kr/industry/distribution/6379308",
+        "https://www.newsis.com/view/NISX20261208_0003899956"
+      ],
+      "section": "M&A · 지역 확인 중",
+      "headline": "배럴, 수영복에서 기능성 언더웨어로…592억원에 컴포트랩 인수 계약",
+      "additional_link": "http://www.beyondpost.co.kr/view.php?ud=202612081619051608205868f676_30",
+      "stage": "확정 딜/공시",
+      "deal_status": "signed",
+      "terms": [
+        "price:592억원",
+        "stage:confirmed",
+        "stake-ratio:100",
+        "status:contract"
+      ]
+    },
+    {
+      "event_id": "event:article:ecc8259e9679130963653a7d",
+      "source": "https://www.nbntv.kr/news/articleView.html?idxno=341240",
+      "also": [
+        "https://view.asiae.co.kr/article/2026120810010965465",
+        "https://www.bloter.net/news/articleView.html?idxno=680677",
+        "https://www.mt.co.kr/stock/2026/12/08/2026120809045661942"
+      ],
+      "section": "M&A · 지역 확인 중",
+      "headline": "다이나믹솔루션, 로봇 자동화 알짜 ‘흥성엔지니어링’ 77억에 인수…흑자전환 시동",
+      "additional_link": "https://www.bloter.net/news/articleView.html?idxno=680677",
+      "notes": [
+        "- 계약 체결"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "price:77억원",
+        "stage:confirmed",
+        "status:contract"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:티에스시",
+      "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202612081021139360108962",
+      "section": "M&A · 지역 확인 중",
+      "headline": "'반도체 소재·부품사' 티에스시, 경영권 매각 추진",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:항공우주방산단조",
+      "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202612081714495640104248",
+      "section": "M&A · 지역 확인 중",
+      "headline": "항공우주방산단조 매각 또 불발…GSA PE 새 파트너 물색",
+      "stage": "딜 무산/후속",
+      "deal_status": "failed",
+      "terms": [
+        "status:failed"
+      ]
+    },
+    {
+      "event_id": "event:deal:gridwizflex|그리드위즈|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208900673",
+      "section": "주요 공시",
+      "headline": "그리드위즈, Gridwiz Flex 주식 200억 원에 취득 결정 · 취득 예정일 2028.12.31",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:에프지투자1호|핑거|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208900245",
+      "section": "주요 공시",
+      "headline": "핑거, 에프지투자1호 주식 약 121.9억 원에 취득 결정 · 취득 예정일 2026.12.10",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:samsungelectronicsamerica|삼성전자|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209800008",
+      "section": "주요 공시",
+      "headline": "삼성전자, Samsung Electronics America 주식 약 19조 199억 원에 취득 결정",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:사조대림|삼아벤처|merger",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000092",
+      "section": "주요 공시",
+      "headline": "사조대림, 삼아벤처 합병 완료 보고…합병기일 2026.12.01",
+      "notes": [
+        "- 거래 종결"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "completed",
+      "terms": [
+        "stage:confirmed",
+        "status:completed"
+      ]
+    },
+    {
+      "event_id": "event:article:a7e488ae9b848a6ce3a656f6",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000290",
+      "section": "주요 공시",
+      "headline": "롯데렌탈, 렉시콘코리아홀드코와 주식교환 결정…현금교부형 1주당 59,000원",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:article:d0ebb7ab5605f9b1c8dacba5",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208100003",
+      "section": "주요 공시",
+      "headline": "한국철강 - 정정명령부과( 2026.11.27. 제출 주요사항보고서(주식교환ㆍ이전 결정) )",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:article:3c36520f04e099ac7ac288d9",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208100007",
+      "section": "주요 공시",
+      "headline": "HLB - 정정신고서제출요구( 2026.11.27. 제출 증권신고서(합병) )",
+      "stage": "확인 필요",
+      "deal_status": "review",
+      "terms": [
+        "status:filing-correction-requested"
+      ]
+    },
+    {
+      "event_id": "event:article:61177d24805f770b3f6298fd",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208100002",
+      "section": "주요 공시",
+      "headline": "KISCO홀딩스 - 정정신고서제출요구( 2026.11.27. 제출 증권신고서(주식의포괄적교환ㆍ이전) )",
+      "stage": "확인 필요",
+      "deal_status": "review",
+      "terms": [
+        "status:filing-correction-requested"
+      ]
+    },
+    {
+      "event_id": "event:funding:다음:amount:krw:600억",
+      "source": "https://www.ddaily.co.kr/page/view/2026120818304762373",
+      "section": "스타트업·IPO",
+      "headline": "업스테이지가 품은 다음, 600억 투자유치…AI 검색 고도화 집중",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "amount:krw:600억"
+      ]
+    },
+    {
+      "event_id": "event:article:9bb18d41b26381c396b55c80",
+      "source": "https://biz.chosun.com/science-chosun/bio/2026/12/08/F2I2FKOPFVG2JOMZWGYR56IH3U/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "section": "지배구조·상속·승계",
+      "headline": "‘행동주의’ 안다자산운용, 오스코텍에 적대적 M&A 문 열라 요구…“초다수결의제 폐지\"",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:shareholder-reaction"
+      ]
+    },
+    {
+      "event_id": "event:governance-analysis:상장사들:2026-12-08",
+      "source": "http://www.nongaek.com/news/articleView.html?idxno=97763",
+      "section": "지배구조·상속·승계",
+      "headline": "상장사들, 자사주 소각 자꾸 미루면…내년에 경영권 '흔들'사태 맞을 수도",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:policy:supervision:ownership-cap:거래소:2026-W50",
+      "source": "https://www.sidae.com/article/2026120813322964311",
+      "section": "법·제도",
+      "headline": "법안소위 못 오른 디지털자산기본법…거래소 지분 규제 '진통'",
+      "stage": "지배구조/승계",
+      "deal_status": "regulatory_review",
+      "terms": []
+    },
+    {
+      "event_id": "event:alias:상법개정:자사주|legal-reform",
+      "source": "https://www.sentv.co.kr/article/view/sentv202612080025",
+      "section": "법·제도",
+      "headline": "3차 상법 시행 9개월…자사주 보유 상장사 75% 소각 ‘0주’",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": []
+    }
+  ]
+}

@@ -4,13 +4,13 @@
   "input_sha256": "5c8ee44079731baf37efcc6932d0be7fecd0ce145b68c067df380b1bdcd7e422",
   "history_sha256": "365087c02c4a2ea6924a294542fc15c3bb5a6d58a92cb71ba239caf7cf0d16d9",
   "review": {
-    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
-    "reference_telegram_sha256": "8e39a79afc251eb0a2a7608ed6fb955ebe56acca1bfbdf6d7982466274d7c977",
+    "reference_commit": "857364a746b3e0778d3cf844c30e26dbbf260c63",
+    "reference_telegram_sha256": "b5461afa140aae18addd231ed6ebb9976c4c97333efad0f59ee4d20442964716",
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/46321827862",
     "history_commit": "42f927b0199b8cd6b84ac886bacb2b1d9a0220c5",
     "dispatched_cards": 31,
     "control_cards": 32,
-    "reason": "당일 발송 31건과 고정 코드 재생 32건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+    "reason": "당일 발송 31건과 고정 코드 재생 32건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다. 11월 27일에 게재한 에이피알의 닥터멜락신 운영사 인수 계약을 매수인, 운영법인, 브랜드와 3,900억 원으로 확인해 재보도를 제외했다. 와이씨 공시의 샘씨엔에스 취득금액과 예정일을 대조했다."
   },
   "known_issues": [
     {
@@ -112,29 +112,6 @@
         "price:1조원",
         "stage:confirmed",
         "status:tender-offer"
-      ]
-    },
-    {
-      "event_id": "event:ownership-transfer:닥터멜락신",
-      "source": "https://www.joongang.co.kr/article/25482572",
-      "also": [
-        "https://www.lcnews.co.kr/news/articleView.html?idxno=212128",
-        "https://www.mdtoday.co.kr/news/articleView.html?idxno=628097",
-        "https://www.sentv.co.kr/article/view/sentv202611270038",
-        "https://www.seoulfn.com/news/articleView.html?idxno=644116",
-        "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611270757390140103276"
-      ],
-      "section": "국내 M&A",
-      "headline": "에이피알, ‘닥터멜락신’ 운영사 3900억원에 인수",
-      "additional_link": "https://www.mdtoday.co.kr/news/articleView.html?idxno=628097",
-      "notes": [
-        "- 관련 회사: 브랜드501, 클로저나인티"
-      ],
-      "stage": "확정 딜/공시",
-      "deal_status": "announced",
-      "terms": [
-        "price:3900억원",
-        "stage:confirmed"
       ]
     },
     {
@@ -327,10 +304,7 @@
       "event_id": "event:deal:샘씨엔에스|와이씨|acquisition",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261127900824",
       "section": "주요 공시",
-      "headline": "와이씨 - 타법인주식및출자증권취득결정",
-      "notes": [
-        "- 관련 회사: 샘씨엔에스"
-      ],
+      "headline": "와이씨, 샘씨엔에스 주식 약 372.4억 원에 취득 결정 · 취득 예정일 2026.12.30",
       "stage": "확정 딜/공시",
       "deal_status": "announced",
       "terms": [

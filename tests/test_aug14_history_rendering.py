@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 from tests.test_aug05_editorial_redesign import _add_independent_coverage
 
@@ -81,6 +82,19 @@ def _briefing(clusters: list[IssueCluster], *, top_items=None) -> Briefing:
 
 
 class August14HistoryRenderingTest(unittest.TestCase):
+    def test_delivery_comparison_only_discounts_related_names_from_supplement(self) -> None:
+        from newsclipper import renderers
+
+        row = _item("정동, 동해 경영권 인수 계약 체결", index=11)
+        cluster = IssueCluster("sale", row, [row])
+        display = {"title_override": None, "related_companies": ["아람투자"]}
+        with patch.object(renderers, "_telegram_cluster_presentation_kwargs", return_value=display) as presentation:
+            complete, for_followup = renderers._telegram_primary_fact_sets(cluster, row)
+        self.assertEqual(presentation.call_count, 1)
+        self.assertIn("status:contract", for_followup)
+        self.assertEqual(complete - for_followup, {"party:아람투자"})
+        self.assertIn("title_override", display)
+
     def test_current_preferred_bidder_overrides_historical_failure(self) -> None:
         misleading = _item(
             "'6전7기' KDB생명 새주인에 한투금융, 17조 장기자금 엔진 단다",

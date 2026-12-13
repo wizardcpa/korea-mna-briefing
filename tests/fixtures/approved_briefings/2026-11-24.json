@@ -4,13 +4,13 @@
   "input_sha256": "06520445911f4e24b46c04d27411d0f0828ae5cfc512e0c50a0b25b27485e11d",
   "history_sha256": "fd0003ce342c69bac2436ffc60001f77047b8f76a49bd070b7cc38c5dba955ca",
   "review": {
-    "reference_commit": "4916b04ca138e1622bc465951d13288441881342",
-    "reference_telegram_sha256": "8fa8407e684a305e19c085905dfb4d185f4c71390e230490cbc5bc2fd0d91d5c",
+    "reference_commit": "386c776366e385c48a176216b6fae5374816e891",
+    "reference_telegram_sha256": "3861b3f83de7720626b7b74a211ba113591629cef4e3f5529e2c5f19ec1f0e5e",
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/45286437259",
     "history_commit": "f059f342a3c06b2c8f4c7f988f947234af0accf1",
     "dispatched_cards": 35,
     "control_cards": 29,
-    "reason": "합병 공시의 당사자와 예정 기일을 공식 원문의 합병 상대방·비율·합병기일과 대조했다. 에이프로, 그린볼트피클1호 합병 결정…합병기일 2027.01.26."
+    "reason": "합병 공시의 당사자와 예정 기일을 공식 원문의 합병 상대방·비율·합병기일과 대조했다. 에이프로, 그린볼트피클1호 합병 결정…합병기일 2027.01.26. 인스피언의 라온시큐리티 주식 취득 30억 원과 예정일을 수집된 공시 표에서 확인했다."
   },
   "known_issues": [
     {
@@ -249,10 +249,7 @@
       "event_id": "event:deal:라온시큐리티|인스피언|acquisition",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123900752",
       "section": "주요 공시",
-      "headline": "인스피언 - 타법인주식및출자증권취득결정(자율공시)",
-      "notes": [
-        "- 관련 회사: 라온시큐리티"
-      ],
+      "headline": "인스피언, 라온시큐리티 주식 30억 원에 취득 결정 · 취득 예정일 2026.12.31",
       "stage": "확정 딜/공시",
       "deal_status": "announced",
       "terms": [

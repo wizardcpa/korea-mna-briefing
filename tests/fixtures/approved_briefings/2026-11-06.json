@@ -4,13 +4,13 @@
   "input_sha256": "b650687278650ba7d17ac23649898d449fe9149a5258ddfc59ae31c4b3123718",
   "history_sha256": "3ae86984ef0fe561759e11ec3801f7a2ecb64c12c0fe7f18a7014541246ce5a3",
   "review": {
-    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
-    "reference_telegram_sha256": "fdcfef248eda5e922c35c65ab8a3016c45f651af34308330b196d632d6da7278",
+    "reference_commit": "2129f17a2e25fcfea5bfee57121699eba4e6f8a3",
+    "reference_telegram_sha256": "46d1e4ff1ae12f4c5c1df8c544b4a1c4bc156c151352cbafcb1b01b21f8c1431",
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/42126186001",
     "history_commit": "9002b428729171cd34a527777d247106543da35e",
     "dispatched_cards": 39,
     "control_cards": 31,
-    "reason": "당일 발송 39건과 고정 코드 재생 31건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+    "reason": "당일 발송 39건과 고정 코드 재생 31건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다. IPO 철회 후 완전 자회사화 보도의 대상과 매수자를 대조해 과거 프리IPO와 분리했다. 공개매수 예산을 거래가로 표시하지 않도록 금액을 적지 않은 원문을 대표 기사로 선택했다."
   },
   "known_issues": [
     {
@@ -128,6 +128,27 @@
       ]
     },
     {
+      "event_id": "event:ownership-transfer:sk에코플랜트",
+      "source": "https://bizhankook.com/articles/sk-ecoplant-becomes-sk-subsidiary.html",
+      "also": [
+        "http://www.metroseoul.co.kr/article/20261105500133",
+        "https://sateconomy.co.kr/news/view/1065573487135715",
+        "https://www.thebell.co.kr/free/content/ArticleView.asp?key=202611041733469880105052"
+      ],
+      "section": "국내 M&A",
+      "headline": "SK에코플랜트 IPO 포기, SK㈜ 완전 자회사화 추진",
+      "additional_link": "https://www.thebell.co.kr/free/content/ArticleView.asp?key=202611041733469880105052",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "condition:ipo-withdrawal-full-buyout",
+        "price:1.4462조원",
+        "price:1.4조원",
+        "stage:confirmed",
+        "status:tender-offer"
+      ]
+    },
+    {
       "event_id": "event:deal:조원태|한진칼|acquisition",
       "source": "https://www.pointdaily.co.kr/news/articleView.html?idxno=324846",
       "section": "M&A · 지역 확인 중",
@@ -144,18 +165,6 @@
       "terms": [
         "price:370억원",
         "stage:confirmed"
-      ]
-    },
-    {
-      "event_id": "event:funding:sk에코플랜트:round:pre-ipo",
-      "source": "https://bizhankook.com/articles/sk-ecoplant-becomes-sk-subsidiary.html",
-      "section": "국내 M&A",
-      "headline": "SK에코플랜트 IPO 포기, SK㈜ 완전 자회사화 추진",
-      "stage": "진행 중 딜/매각설",
-      "deal_status": "process",
-      "terms": [
-        "round:pre-ipo",
-        "stage:ongoing"
       ]
     },
     {

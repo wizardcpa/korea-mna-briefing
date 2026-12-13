@@ -42,6 +42,7 @@ from newsclipper.event_history import (
     price_facts_are_currency_equivalent,
 )
 from newsclipper.issues import (
+    abandoned_ipo_buyout_target,
     IssueCluster,
     bidder_withdrawal_event_key,
     canonical_company_name,
@@ -2078,6 +2079,40 @@ def _transaction_amount_role_review(
         if safe:
             return {"suppress_amount": True, "selected_amount_free_url": safe[0],
                     "reason": "bound_deal_disputed_price", "price_facts": price_facts}
+    # A tender cap and its one-decimal trillion headline need not prevent
+    # a separately sourced, price-free report of the full buyout. Do not
+    # promote either funding estimate to agreed or delivered consideration.
+    if (len(price_facts) == 2 and all(r.item.origin != "dart" for r in cluster.items)
+            and any("공개매수" in r.item.title for r in cluster.items)):
+        amounts = {parse_korean_won_amount(f.removeprefix("price:")) for f in price_facts}
+        if None not in amounts and len(amounts) == 2:
+            low, high = sorted(amounts)
+            coarse = next((r.item for r in cluster.items if "공개매수" in r.item.title
+                           and re.search(r"\d+\.\d조", r.item.title)
+                           and any(a.eok == low for a in iter_korean_won_amounts(r.item.title))), None)
+            if coarse and low >= 10000 and high.quantize(Decimal("1E3"), rounding=ROUND_HALF_UP) == low:
+                for row in cluster.items:
+                    item = row.item
+                    target = abandoned_ipo_buyout_target(item.title, item.raw_snippet)
+                    if not target or is_truncated_title(item.title) or list(iter_korean_won_amounts(item.title)):
+                        continue
+                    cap = next((r.item for r in cluster.items
+                                if target in re.sub(r"\s+", "", r.item.title).casefold()
+                                and re.search(r"공개매수.{0,12}최대\s*\d", r.item.title)
+                                and any(a.eok == high for a in iter_korean_won_amounts(r.item.title))), None)
+                    if not cap or len({cap.url, coarse.url, item.url}) < 3:
+                        continue
+                    lead = re.match(r"^(?:\[[^]]+\]\s*)*([가-힣A-Za-z0-9&]{2,30})(?:㈜|\(주\))?\s*[,，]", cap.title)
+                    if not lead:
+                        continue
+                    buyer = re.escape(lead[1]) + r"(?:㈜|\(주\))?"
+                    if (re.match(rf"^(?:\[[^]]+\]\s*)*{buyer}\s*[,，]", coarse.title)
+                            and re.search(rf"[,，…⋯]\s*{buyer}\s+완전", item.title)
+                            and target in re.sub(r"\s+", "", coarse.title + " " + coarse.raw_snippet).casefold()):
+                        return {"suppress_amount": True, "safe_to_publish_without_amount": True,
+                                "selected_amount_free_url": item.url, "price_facts": price_facts,
+                                "reason": "rounded_tender_budget", "cap_source": cap.url,
+                                "rounded_source": coarse.url}
     owner_review = _owner_tender_amount_claim_review(cluster, price_facts)
     if owner_review is not None:
         return owner_review

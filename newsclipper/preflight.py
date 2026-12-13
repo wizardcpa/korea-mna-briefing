@@ -2,12 +2,15 @@ from __future__ import annotations
 
 from newsclipper import regex as re
 from collections import Counter
+from functools import cached_property
 from datetime import timedelta
 from dataclasses import dataclass
 from typing import Any
 
 from newsclipper.corroborated_sales import fold_corroborated_sales
 from newsclipper.dedupe import canonical_article_url_key
+from newsclipper.merger_proposals import group_merger_proposals
+from newsclipper.proposal_clusters import group_sale_proposals
 from newsclipper.tender_responses import partition_tender_responses
 from newsclipper.entity_identity import compact_entity_text
 from newsclipper.company_extractor import COMPANY_CORE, personal_stake_transaction_parties, personal_share_disposal_parties, headline_equity_parties
@@ -267,6 +270,8 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
     followup_folds.extend(sanction_merges)
     delivery_clusters, target_folds = _fold_same_target_sales(delivery_clusters)
     followup_folds.extend(target_folds)
+    delivery_clusters = group_sale_proposals(delivery_clusters)
+    delivery_clusters = group_merger_proposals(delivery_clusters)
 
     # The named response and legislative topic have already been separated.
     # A committee quoted in both cannot reconnect them through fuzzy matching.
@@ -842,27 +847,60 @@ def _duplicate_history_event_groups(
     return diagnostics
 
 
+@dataclass
+class _FallbackIdentity:
+    """Identity facts for one cluster during a single read-only comparison pass."""
+    cluster: IssueCluster
+
+    @cached_property
+    def event_id(self) -> str:
+        return history_event_id(self.cluster)
+
+    @cached_property
+    def debug(self) -> dict[str, object]:
+        return issue_debug(self.cluster.representative)
+
+    @cached_property
+    def primary_pair(self) -> tuple[str, str] | None:
+        return _issue_key_party_pair(self.cluster.representative, self.debug)
+
+    @cached_property
+    def resolved_pairs(self) -> set[tuple[str, str]]:
+        # Resolve against the article's own registry, never a different
+        # cluster's or a previously merged version of this cluster.
+        result = set()
+        for row in self.cluster.items:
+            if row.item.origin == "dart":
+                continue
+            if row is self.cluster.representative:
+                debug, pair = self.debug, self.primary_pair
+            else:
+                debug = issue_debug(row)
+                pair = _issue_key_party_pair(row, debug)
+            if pair:
+                names = {compact_entity_text(str(value)) for value in debug.get("canonical_entities", [])}
+                if all(name in names for name in pair):
+                    result.add(pair)
+        return result
+
+
 def _fallback_duplicate_candidates(
     clusters: list[IssueCluster],
 ) -> list[dict[str, Any]]:
     candidates: list[dict[str, Any]] = []
-    for left_index, left in enumerate(clusters):
-        left_id = history_event_id(left)
+    profiles = [_FallbackIdentity(cluster) for cluster in clusters]
+    for left_index, left_profile in enumerate(profiles):
+        left, left_id = left_profile.cluster, left_profile.event_id
         if left_id.startswith("event:leg:"):
             continue
-        left_debug = issue_debug(left.representative)
-        for right_index in range(left_index + 1, len(clusters)):
-            right = clusters[right_index]
-            right_id = history_event_id(right)
+        left_debug = left_profile.debug
+        for right_index in range(left_index + 1, len(profiles)):
+            right_profile = profiles[right_index]
+            right, right_id = right_profile.cluster, right_profile.event_id
             if left_id == right_id or right_id.startswith("event:leg:"):
                 continue
-            right_debug = issue_debug(right.representative)
-            reason = _fallback_candidate_reason(
-                left,
-                right,
-                left_debug=left_debug,
-                right_debug=right_debug,
-            )
+            right_debug = right_profile.debug
+            reason = _fallback_candidate_reason(left_profile, right_profile)
             if not reason:
                 continue
             candidates.append(
@@ -933,7 +971,7 @@ def _fallback_duplicate_candidates(
 _SAME_DEAL_BRIDGE_REASONS = ("shared-issue-key-parties:", "seller-buyer-bridge:", "owner-unit-variant:")
 
 
-def _owner_unit_variant(left: IssueCluster, right: IssueCluster) -> str:
+def _owner_unit_variant(left: _FallbackIdentity, right: _FallbackIdentity) -> str:
     """One sale keyed by the company and by a unit named only in a snippet.
 
     11/09: "홈플러스, 급여·납품대금 줄줄이 밀려…매각 협상도 난항" became
@@ -944,11 +982,11 @@ def _owner_unit_variant(left: IssueCluster, right: IssueCluster) -> str:
     매각") may be a separate sale and stays apart.
     """
     prefix = "event:ownership-transfer:"
-    left_id, right_id = history_event_id(left), history_event_id(right)
+    left_id, right_id = left.event_id, right.event_id
     if not (left_id.startswith(prefix) and right_id.startswith(prefix)):
         return ""
     owner_id, unit_id, unit_cluster = sorted(
-        ((left_id, right_id, right), (right_id, left_id, left)), key=lambda row: len(row[0]))[0]
+        ((left_id, right_id, right.cluster), (right_id, left_id, left.cluster)), key=lambda row: len(row[0]))[0]
     owner, unit_subject = owner_id.removeprefix(prefix), unit_id.removeprefix(prefix)
     unit = unit_subject.removeprefix(owner)
     if len(owner) < 2 or unit == unit_subject or not re.fullmatch(r"[가-힣A-Za-z0-9]{1,12}(?:사업부문|사업부|공장)", unit):
@@ -1076,13 +1114,8 @@ def _cluster_scope_conflict(left: IssueCluster, right: IssueCluster) -> bool:
     return any(transaction_scope_conflict(a, b) for a in left.items for b in right.items)
 
 
-def _fallback_candidate_reason(
-    left: IssueCluster,
-    right: IssueCluster,
-    *,
-    left_debug: dict[str, object],
-    right_debug: dict[str, object],
-) -> str:
+def _fallback_candidate_reason(left_profile: _FallbackIdentity, right_profile: _FallbackIdentity) -> str:
+    left, right = left_profile.cluster, right_profile.cluster
     # The second merge pass must preserve the same editorial boundary as
     # cluster_items: a market roundup is not evidence for an individual sale.
     if ((left.representative.event_type == EVENT_MARKET_INSIGHT)
@@ -1090,21 +1123,15 @@ def _fallback_candidate_reason(
         return ""
     # Resolve cheap entity/action/title support before the stricter scope
     # parser. Most all-pairs comparisons cannot possibly merge.
-    reason = _unscoped_fallback_candidate_reason(
-        left, right, left_debug=left_debug, right_debug=right_debug,
-    )
+    reason = _unscoped_fallback_candidate_reason(left_profile, right_profile)
     if reason and _cluster_scope_conflict(left, right):
         return ""
     return reason
 
 
-def _unscoped_fallback_candidate_reason(
-    left: IssueCluster,
-    right: IssueCluster,
-    *,
-    left_debug: dict[str, object],
-    right_debug: dict[str, object],
-) -> str:
+def _unscoped_fallback_candidate_reason(left_profile: _FallbackIdentity, right_profile: _FallbackIdentity) -> str:
+    left, right = left_profile.cluster, right_profile.cluster
+    left_debug, right_debug = left_profile.debug, right_profile.debug
     left_entities = {
         str(value)
         for value in left_debug.get("canonical_entities", [])
@@ -1164,15 +1191,15 @@ def _unscoped_fallback_candidate_reason(
     same_kind = (effective_event_type(left.representative) == effective_event_type(right.representative)
                  and effective_story_role(left.representative) in {"transaction", "status_update"}
                  and effective_story_role(right.representative) in {"transaction", "status_update"})
-    key_pair = _issue_key_party_pair(left.representative) if same_kind else None
-    if key_pair and key_pair == _issue_key_party_pair(right.representative) and not _merge_would_be_withheld([left, right]):
+    key_pair = left_profile.primary_pair if same_kind else None
+    if key_pair and key_pair == right_profile.primary_pair and not _merge_would_be_withheld([left, right]):
         # 11/13: "일동제약, 계열사 매각설에…" omits the subsidiary its own
         # issue key already names; both cards are 아이리드비엠에스's sale.
         return "shared-issue-key-parties:" + "|".join(key_pair)
-    bridge = _seller_buyer_bridge(left, right) if same_kind else ""
+    bridge = _seller_buyer_bridge(left_profile, right_profile) if same_kind else ""
     if bridge and not _merge_would_be_withheld([left, right]):
         return "seller-buyer-bridge:" + bridge
-    owner_unit = _owner_unit_variant(left, right) if same_kind else ""
+    owner_unit = _owner_unit_variant(left_profile, right_profile) if same_kind else ""
     if owner_unit and not _merge_would_be_withheld([left, right]):
         return "owner-unit-variant:" + owner_unit
     if (
@@ -1199,16 +1226,19 @@ def _unscoped_fallback_candidate_reason(
     return ""
 
 
-def _issue_key_party_pair(item: ClassifiedItem) -> tuple[str, str] | None:
+def _issue_key_party_pair(item: ClassifiedItem, debug: dict[str, object] | None = None) -> tuple[str, str] | None:
     """The two companies of a sale or acquisition issue key, if exactly two."""
     if item.item.origin == "dart":
         return None
-    match = re.fullmatch(r"(?:deal|company):([^|:]+)\|([^|:]+)\|(acquisition|sale-process|control-transfer)", issue_key(item))
+    key = str(debug["key"]) if debug is not None and "key" in debug else issue_key(item)
+    match = re.fullmatch(r"(?:deal|company):([^|:]+)\|([^|:]+)\|(acquisition|sale-process|control-transfer)", key)
     if not match or match.group(1) == match.group(2):
         return None
     # Both names must be recognized companies of this article, not words
     # such as "시설" that a loose parse left in the key.
-    known = {compact_entity_text(str(value)) for value in issue_debug(item).get("canonical_entities", [])}
+    if debug is None:
+        debug = issue_debug(item)
+    known = {compact_entity_text(str(value)) for value in debug.get("canonical_entities", [])}
     known |= {compact_entity_text(str(value)) for value in item.item.metadata.get("companies", []) or []}
     if not all(compact_entity_text(name) in known for name in (match.group(1), match.group(2))):
         return None
@@ -1950,7 +1980,7 @@ def _headline_actor_key(title: str) -> str:
     return compact_entity_text(match.group(1)) if match else ""
 
 
-def _seller_buyer_bridge(left: IssueCluster, right: IssueCluster) -> str:
+def _seller_buyer_bridge(left: _FallbackIdentity, right: _FallbackIdentity) -> str:
     """Join a buyer-led and a seller-led card of one target when a headline names the other side.
 
     11/06: "이음PE, 디앤티 인수 본계약…하일랜드·동아에스티 동반 엑시트" and
@@ -1958,17 +1988,6 @@ def _seller_buyer_bridge(left: IssueCluster, right: IssueCluster) -> str:
     the object in both headlines (never a headline actor), and one card's
     headline must name the other card's counterparty.
     """
-    def pairs(cluster):
-        # Only names the entity registry resolved: an extractor fragment
-        # ("서둘러", "나섰다") must never stand in for a counterparty.
-        result = set()
-        for item in cluster.items:
-            pair = _issue_key_party_pair(item)
-            resolved = {compact_entity_text(str(value)) for value in issue_debug(item).get("canonical_entities", [])}
-            if pair and all(name in resolved for name in pair):
-                result.add(pair)
-        return result
-
     def titles(cluster):
         return [compact_entity_text(item.item.title) for item in cluster.items if item.item.origin != "dart"]
 
@@ -1976,10 +1995,10 @@ def _seller_buyer_bridge(left: IssueCluster, right: IssueCluster) -> str:
         return {actor for item in cluster.items if item.item.origin != "dart"
                 and (actor := _headline_actor_key(item.item.title))}
 
-    left_titles, right_titles = titles(left), titles(right)
-    blocked = actors(left) | actors(right)
-    for left_pair in pairs(left):
-        for right_pair in pairs(right):
+    left_titles, right_titles = titles(left.cluster), titles(right.cluster)
+    blocked = actors(left.cluster) | actors(right.cluster)
+    for left_pair in left.resolved_pairs:
+        for right_pair in right.resolved_pairs:
             for common_left in left_pair:
                 for common_right in right_pair:
                     if not _same_company(common_left, common_right):
@@ -1994,8 +2013,8 @@ def _seller_buyer_bridge(left: IssueCluster, right: IssueCluster) -> str:
                             or any(other_left in title for title in right_titles)):
                         return "|".join(sorted((common_left, other_left, other_right)))
     # The same seller and the same company under its holding-company name.
-    for left_pair in pairs(left):
-        for right_pair in pairs(right):
+    for left_pair in left.resolved_pairs:
+        for right_pair in right.resolved_pairs:
             if left_pair != right_pair and all(any(_same_company(a, b) for b in right_pair) for a in left_pair):
                 return "|".join(left_pair)
     return ""

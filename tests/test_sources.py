@@ -401,7 +401,7 @@ class SourceTest(unittest.TestCase):
         }
         requested_urls: list[str] = []
 
-        def fetch(url: str) -> str:
+        def fetch(url: str, *, timeout: float) -> str:
             requested_urls.append(url)
             query = urllib.parse.parse_qs(
                 urllib.parse.urlsplit(url).query,

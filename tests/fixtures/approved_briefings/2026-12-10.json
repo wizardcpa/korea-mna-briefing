@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-10",
+  "input_sha256": "312c2e8cc71ac79d56bcdf1c2dd30a4dc737d2e1f849705fddcb7f311a84620c",
+  "history_sha256": "61cf109ff46df431dec26f0aa943ca026000ad690afaaeb50345cac39b819059",
+  "review": {
+    "reference_commit": "c1bea59aec2ce4287fa6f4fb13bc8e80df96b184",
+    "reference_telegram_sha256": "42c1180a7d8b9db4a35ad8e5a8f23d9a2111ef3f4b43366f73c8fffb14757d6a",
+    "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/48427802720",
+    "history_commit": "4ede9ae06f6e789c2699c1b73e4b3ce53b59c822",
+    "dispatched_cards": 29,
+    "reason": "대동 미확정 답변, KDB생명 합병 검토, SK인천석유화학 50% 매각을 각각 한 건으로 확인했다. 렉스필드CC 회계이익과 대동 차입금, 공개매수 요구설에 대한 부인, 다음·모덱서스 재보도와 인사·프로그램 성과·논평의 제외 근거를 대조했다."
+  },
+  "cards": [
+    {
+      "event_id": "event:ownership-transfer:다올투자증권",
+      "source": "https://news.einfomax.co.kr/news/articleView.html?idxno=4448682",
+      "also": [
+        "http://www.00news.co.kr/news/articleView.html?idxno=108733",
+        "https://biz.chosun.com/stock/market_trend/2026/12/10/KAEZUSKS3VDQ7COQSTKMBG2G5Y/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+        "https://www.joongangenews.com/news/articleView.html?idxno=569948",
+        "https://www.metroseoul.co.kr/article/20261209500237",
+        "https://www.news1.kr/finance/general-stock/6381577"
+      ],
+      "section": "국내 M&A",
+      "headline": "자본시장대전환위 \"유진의 다올證 100% 인수 요구설, 사실무근\"",
+      "additional_link": "https://www.joongangenews.com/news/articleView.html?idxno=569948",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "condition:tender-demand-denied",
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:척추임플란트회사",
+      "source": "https://www.hankyung.com/article/202612099158r",
+      "section": "국내 M&A",
+      "headline": "'빅5'병원 납품 코스닥 상장 척추임플란트회사 M&A 매물로",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:deal:sk인천석유화학|비톨|acquisition",
+      "source": "https://www.investchosun.com/site/data/html_dir/2026/12/09/2026120980185.html",
+      "also": [
+        "https://www.bloter.net/news/articleView.html?idxno=680838"
+      ],
+      "section": "국내 M&A",
+      "headline": "SK이노베이션, 인천석화 지분 50% 매각 추진",
+      "additional_link": "https://www.bloter.net/news/articleView.html?idxno=680838",
+      "notes": [
+        "- 비톨 측과 공동경영 추진 · 기업결합 간이심사 대상 지정"
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "stage:ongoing",
+        "stake-ratio:50",
+        "status:regulatory-review"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:대동",
+      "source": "https://www.mdtoday.co.kr/news/articleView.html?idxno=630459",
+      "also": [
+        "https://news.tf.co.kr/read/economy/2398798.htm",
+        "https://www.edaily.co.kr/News/Read?newsId=02699446645676880&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+        "https://www.edaily.co.kr/News/Read?newsId=03529286645676880&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+        "https://www.financialpost.co.kr/news/articleView.html?idxno=305812",
+        "https://www.sentv.co.kr/article/view/sentv202612090109",
+        "https://www.sisajournal.com/news/articleView.html?idxno=396843",
+        "https://www.topstarnews.net/news/articleView.html?idxno=16297078",
+        "https://www.vegannews.co.kr/news/article.html?no=419060",
+        "https://www.yeongnam.com/web/view.php?key=20261209029495719"
+      ],
+      "section": "국내 M&A",
+      "headline": "대동, M&A 매물설에 \"확정된 바 없다\"…비상경영 속 자구책 검토",
+      "additional_link": "https://www.edaily.co.kr/News/Read?newsId=02699446645676880&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "stage:ongoing",
+        "status:unconfirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:ibk연금보험|kdb생명|merger",
+      "source": "https://daily.hankooki.com/news/articleView.html?idxno=1434001",
+      "also": [
+        "https://www.businesspost.co.kr/BP?command=article_view&num=454117",
+        "https://www.etoday.co.kr/news/view/2659010",
+        "https://www.peoplewatch.co.kr/article/view/ppw202612090009",
+        "https://www.sedaily.com/article/20124787?ref=naver",
+        "https://www.sisajournal-e.com/news/articleView.html?idxno=425675"
+      ],
+      "section": "국내 M&A",
+      "headline": "산업은행, KDB생명·IBK연금보험 합병 검토…자본확충 부담 관건",
+      "additional_link": "https://www.businesspost.co.kr/BP?command=article_view&num=454117",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "stage:ongoing",
+        "status:merger-review"
+      ]
+    },
+    {
+      "event_id": "event:deal:경남도|양행|merger",
+      "source": "https://weekly.hankooki.com/news/articleView.html?idxno=7198012",
+      "section": "국내 M&A",
+      "headline": "BNK 양행 합병 논의에 지역금융 독립성 쟁점…경남도·창원시 대응 주목",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:article:2334a9507c000cfc339f39d3",
+      "source": "https://www.mt.co.kr/living/2026/12/09/2026120915285923233",
+      "section": "국내 M&A",
+      "headline": "홈플러스 새 주인 찾나 했는데…마트가 탐나나, 땅이 탐나나",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "rumor",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:티맵",
+      "source": "https://biz.chosun.com/stock/market_trend/2026/12/09/OR4RCPEYEJDXPPOEPK32HEJETA/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+      "section": "국내 M&A",
+      "headline": "골드만삭스, 티맵 인수 추진 본궤도… 인수금융 주선사에 NH투자證",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:렉스필드cc",
+      "source": "http://www.hansbiz.co.kr/news/articleView.html?idxno=892260",
+      "also": [
+        "https://www.financialpost.co.kr/news/articleView.html?idxno=305816",
+        "https://www.insight.co.kr/news/585460",
+        "https://www.thebell.co.kr/free/content/ArticleView.asp?key=202612081104540800101457",
+        "https://www.vegannews.co.kr/news/article.html?no=419434"
+      ],
+      "section": "국내 M&A",
+      "headline": "웅진, 렉스필드CC 매각설에 \"검토 중\"",
+      "additional_link": "https://www.insight.co.kr/news/585460",
+      "notes": [
+        "- 우선협상대상자 선정 보도 · 라미드그룹"
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ]
+    },
+    {
+      "event_id": "event:deal:베스트플래닝|케이알에이아이|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209000370",
+      "section": "주요 공시",
+      "headline": "케이알엠, 케이알에이아이 주식 190억 원에 처분 결정 · 처분 예정일 2027.04.30",
+      "notes": [
+        "- 관련 회사: 베스트플래닝"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:다원시스|워트인텔리전스|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209900369",
+      "section": "주요 공시",
+      "headline": "다원시스 - [기재정정]타법인주식및출자증권처분결정",
+      "notes": [
+        "- 정정 사유: 타법인 주식 처분 완료에 따른 정정신고 | 관련 회사: 다원파워트론"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:유엔에이디지탈|유엔에이엔지니어링|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209000305",
+      "also": [
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209000332"
+      ],
+      "section": "주요 공시",
+      "headline": "유엔에이디지탈 - 주식교환ㆍ이전결정",
+      "notes": [
+        "- 관련 회사: 유엔에이엔지니어링"
+      ],
+      "references": [
+        [
+          "- 관련 공시 1건 |",
+          "공시: 주식교환·이전",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209000332"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:article:320bbf049c1530e9640dd887",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209000140",
+      "section": "주요 공시",
+      "headline": "글래드호텔앤리조트 - 영업양도결정",
+      "notes": [
+        "- 대상 지역: 한국"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:코오롱|코오롱티슈진주식회사kolontissuegene|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209800155",
+      "section": "주요 공시",
+      "headline": "코오롱, 코오롱티슈진 주식회사 주식 약 1,000억 원에 취득 결정 · 취득 예정일 2026.12.22",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:메타바이오메드",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209000183",
+      "section": "주요 공시",
+      "headline": "메타바이오메드 - 공개매수에관한의견표명서",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed",
+        "status:tender-offer"
+      ]
+    },
+    {
+      "event_id": "event:deal:아워홈|한화|strategic-stake",
+      "source": "http://www.4th.kr/news/articleView.html?idxno=2123823",
+      "section": "지분투자",
+      "headline": "한화, 구본성 아워홈 지분 3% 추가 인수…보유율 53.62%",
+      "stage": "전략적 투자",
+      "deal_status": "announced",
+      "terms": [
+        "stake-ratio:3",
+        "stake-ratio:53.62"
+      ]
+    },
+    {
+      "event_id": "event:funding:채널코퍼레이션:round:pre-ipo",
+      "source": "https://www.hankyung.com/article/202612090110r",
+      "section": "스타트업·IPO",
+      "headline": "'AI 메신저' 채널코퍼레이션, 300억 프리IPO 투자 유치",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "amount:krw:300억",
+        "round:pre-ipo"
+      ]
+    },
+    {
+      "event_id": "event:deal:루멘스바이오스|폴라리스우노|strategic-stake",
+      "source": "https://www.vegannews.co.kr/news/article.html?no=419476",
+      "section": "지배구조·상속·승계",
+      "headline": "폴라리스우노 최대주주 루멘스바이오스로 변경",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    }
+  ]
+}

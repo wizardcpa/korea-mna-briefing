@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from newsclipper.sale_objects import named_share_sale, subsidiary_sale, whole_operator_bid
 from newsclipper.editorial_updates import BEAR_HUG_TOPIC, disclosed_family_gift, quoted_sale_subject, supervision_topic
 
 from newsclipper import regex as re
@@ -23,7 +24,7 @@ from newsclipper.company_extractor import (
     clean_company_candidate, extract_companies, headline_equity_parties,
     headline_share_disposal_target, headline_sale_process_target, union_merger_company,
     headline_reported_transaction_target, headline_acquisition_financing_target,
-    explicit_funding_recipient, evidence_transaction_target, acquisition_participation_evidence,
+    explicit_funding_recipient, owned_funding_parties, evidence_transaction_target, acquisition_participation_evidence,
     current_subsidiary_tender_evidence,
     target_led_tender_evidence,
     paid_new_share_owner_evidence,
@@ -1820,6 +1821,9 @@ def _cluster_items_with_entity_identity(
     # Stable edge order also makes assignment of an otherwise ambiguous,
     # subject-less bridge article independent of source arrival order.
     ordered_indices = sorted(range(len(items)), key=lambda index: _component_item_order_key(items[index]))
+    # Ownership extraction depends only on the reconciled article. Reuse the
+    # same result for all its edges, without sharing state across collections.
+    ownership_ids = [_ownership_event_id(item) for item in items]
     for left_position, left_index in enumerate(ordered_indices):
         left = items[left_index]
         for right_index in ordered_indices[left_position + 1 :]:
@@ -1937,7 +1941,7 @@ def _cluster_items_with_entity_identity(
                     right,
                     ambiguous_spac_subjects=ambiguous_spac_subjects,
                 )
-                or _should_merge_transaction_event(left, right)
+                or (ownership_ids[left_index] and ownership_ids[left_index] == ownership_ids[right_index])
                 or _should_merge_funding_equity_filing(left, right)
                 or graphy_ray_dart_bridge
                 or hanwha_kai_regulatory_bridge
@@ -2321,12 +2325,6 @@ def _should_merge_share_exchange_acquisition(left: ClassifiedItem, right: Classi
            or not item.item.published_at for item in (left, right)):
         return False
     return abs(left.item.published_at - right.item.published_at) <= timedelta(days=7)
-
-
-def _should_merge_transaction_event(left: ClassifiedItem, right: ClassifiedItem) -> bool:
-    left_event_id = _ownership_event_id(left)
-    right_event_id = _ownership_event_id(right)
-    return bool(left_event_id and left_event_id == right_event_id)
 
 
 def _should_merge_spac_merger_event(
@@ -2834,6 +2832,10 @@ def _purchase_filing_of_company_for_sale(filing: ClassifiedItem, news: Classifie
 
 def transaction_scope_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     """Hard scope boundaries shared by semantic and fallback clustering."""
+    if subsidiary_sale(left.item.title) or subsidiary_sale(right.item.title):
+        # The parent is a seller here, even if the snippet also mentions
+        # another bidder buying the parent itself.
+        return _specific_sale_object(left) != _specific_sale_object(right)
     if (left.item.origin == right.item.origin == "dart"
             and left.item.metadata.get("transaction_type") == right.item.metadata.get("transaction_type") == "merger"
             and left.item.metadata.get("corp_code") == right.item.metadata.get("corp_code")):
@@ -3111,7 +3113,75 @@ _SALE_NEWS_REACTION_RE = re.compile(
 )
 
 
+def historic_preipo_in_current_tender(title: str, snippet: str) -> bool:
+    """A parent offers to buy shares after abandoning a previously funded IPO."""
+    if "공개매수" not in title.replace(" ", "") or not re.search(
+        r"(?:IPO|기업공개|상장)\s*(?:을|를)?\s*(?:접는다|접고|철회|포기|대신)", title, re.I,
+    ):
+        return False
+    return bool(re.search(
+        r"(?:\d+\s*년\s*전|과거|당시|지난해)\s+[^.!?…⋯|]{0,65}?"
+        r"(?:상장\s*전\s*투자\s*유치|프리\s*IPO|pre[-\s]*IPO)", snippet, re.I,
+    ))
+
+
+_ABANDONED_IPO_BUYOUT = re.compile(
+    rf"^(?:\[[^]]+\]\s*)*(?P<target>{COMPANY_CORE})\s+(?:IPO|상장|기업공개)\s*"
+    rf"(?:포기|철회|중단)\s*[,，…⋯]+\s*(?P<buyer>{COMPANY_CORE})\s+"
+    r"완전\s*자회사(?:화|\s*편입)\s*(?:추진|결정|계획)(?=$|[\s.…⋯])", re.I,
+)
+
+
+def abandoned_ipo_buyout_target(title: str, snippet: str) -> str:
+    # A former pre-IPO financing can explain the seller's position without
+    # constituting a fresh round. Bind the current buyout to the named target
+    # only when the same source says this buyer is taking the entire stake.
+    if "자회사" not in title or not (headline := _ABANDONED_IPO_BUYOUT.match(title)):
+        return ""
+    buyer, target = headline["buyer"], headline["target"]
+    if _canonical_company_name(buyer) == _canonical_company_name(target):
+        return ""
+    claim = re.search(
+        rf"(?<![가-힣A-Za-z0-9]){re.escape(buyer)}(?:은|는|이|가)\s+[^.!?…⋯|]{{0,115}}?"
+        rf"{re.escape(target)}(?:의)?\s+(?:지분\s*100\s*%|잔여\s*지분\s*전량)(?:을|를)?\s*"
+        r"(?:확보|인수|취득|매입)(?:할\s*(?:계획|예정|방침)|하기로\s*(?:했다|결정)|했다|한다)", snippet,
+    )
+    if not claim or re.search(r"않|없|철회|취소|무산", snippet[claim.end():claim.end() + 15].split(".")[0]):
+        return ""
+    return _canonical_company_name(target)
+
+
+def _specific_sale_object(item: ClassifiedItem) -> str:
+    if item.item.origin == "dart":
+        return ""
+    if buyout := abandoned_ipo_buyout_target(item.item.title, item.item.raw_snippet):
+        return buyout
+    if sale := subsidiary_sale(item.item.title):
+        seller, place = sale
+        if owner := _canonical_company_name(seller):
+            return owner + place + "법인"
+    if deal := named_share_sale(item.item.title, item.item.raw_snippet):
+        return _canonical_company_name(deal[1])
+    if operator := whole_operator_bid(item.item.title, item.item.raw_snippet):
+        return _canonical_company_name(operator)
+    return ""
+
+
 def _headline_ownership_event_id(item: ClassifiedItem) -> str | None:
+    # In editorial labels such as "[회사명의 민낯] 호실적에도 매각설",
+    # the performance qualifier is not a company. Require independent
+    # mention of the labelled issuer in the article before using its name.
+    if item.item.origin != "dart" and (label := re.match(
+        r"^\[(?P<issuer>[가-힣A-Za-z0-9&.]{2,30})의\s+[^\]]{1,15}\]\s*"
+        r"(?:호실적|흑자|적자|실적\s*개선|실적\s*부진)(?:에도|인데도)\s+(?:경영권\s*)?매각설",
+        item.item.title,
+    )):
+        if re.search(rf"(?<![가-힣A-Za-z0-9]){re.escape(label['issuer'])}(?:[은는이가의]|\s|$)", item.item.raw_snippet):
+            if subject := _canonical_company_name(label["issuer"]):
+                return "event:ownership-transfer:" + subject
+        return None
+    if subject := _specific_sale_object(item):
+        return "event:ownership-transfer:" + subject
     if item.item.origin != "dart" and (embrace := re.match(
             r"^\s*(?:\[[^\]]*\]\s*)*(?P<target>[가-힣A-Za-z0-9&.+㈜-]{2,40})\s+품는\s+[가-힣A-Za-z0-9&.+㈜-]{2,40}\s*[,，]",
             item.item.title)):
@@ -3836,6 +3906,8 @@ def _transaction_asset_subject(item: ClassifiedItem) -> str:
     if sk_hynix_owner and abbreviated_china_factory:
         return "충칭공장"
 
+    if not any(noun in evidence for noun in ("공장", "사업부", "램프사업", "조명사업")):
+        return ""
     asset_pattern = re.compile(
         r"(?P<asset>(?:(?:[가-힣A-Za-z0-9&.]{1,24}\s+){0,2}"
         r"[가-힣A-Za-z0-9&.]{1,24}\s*)?"
@@ -4449,6 +4521,8 @@ def _share_exchange_or_buyout_parties(title: str, snippet: str = "") -> set[str]
 
 
 def _issue_key_with_entity_identity(item: ClassifiedItem) -> str:
+    if subject := _specific_sale_object(item):
+        return "event:ownership-transfer:" + subject
     if exchange := item.item.metadata.get("_exchange_update"):
         return exchange["key"]
     if inquiry_key := _acquisition_inquiry_key(item):
@@ -5998,14 +6072,16 @@ def _structured_deal_action(item: ClassifiedItem, normalized: str) -> str:
         # This curated licensing/funding sequence is one event even when one
         # headline happens to describe the partner's fundraise.
         return "curacle-memento"
-    explicit_headline_action = _explicit_headline_transaction_action(item.item.title)
+    # Bidder changes depend on word and clause boundaries lost in normalization.
+    headline = current_action_after_background(item.item.title) or item.item.title
+    explicit_headline_action = _explicit_headline_transaction_action(headline)
     if explicit_headline_action:
         return explicit_headline_action
     # Search snippets often describe an older funding round, IPO, or another
     # transaction involving one of the same companies.  A concrete action in
     # the current headline is stronger evidence for this article's event and
     # must not be overwritten by that background text.
-    headline_action = _deal_action(_normalize(item.item.title))
+    headline_action = _deal_action(_normalize(headline))
     if headline_action != "deal":
         return headline_action
     return _deal_action(normalized)
@@ -7404,6 +7480,8 @@ def _funding_event_key(item: ClassifiedItem, normalized: str, action: str) -> st
         term in _normalize(item.item.title)
         for term in raise_terms
     )
+    if not headline_has_raise and historic_preipo_in_current_tender(item.item.title, item.item.raw_snippet):
+        return None
     if action in CANONICAL_DEAL_ACTIONS and not headline_has_raise:
         return None
     if item.stage != "VC/스타트업 투자" and action != "startup-funding" and not is_explicit_raise:
@@ -7422,9 +7500,8 @@ def _funding_event_key(item: ClassifiedItem, normalized: str, action: str) -> st
     if action == "capital-market" and not is_explicit_raise and not investor_led_funding:
         return None
 
-    owner = re.match(r"^\s*(?:\[[^\]]+\]\s*)*(?P<owner>[가-힣A-Za-z0-9&.]{2,30}?)(?:이|가)?\s+(?:품은|인수한)\s+",
-                     item.item.title)
-    if owner and primary_subject and _canonical_company_name(owner["owner"]) in {
+    owned = owned_funding_parties(item.item.title)
+    if owned and primary_subject and _canonical_company_name(owned[0]) in {
             primary_subject, strip_trailing_particle(primary_subject)}:
         # 12/09 "업스테이지가 품은 다음, 600억 투자유치": the owner is not the
         # company raising; when the owned brand cannot be named, use the article.
@@ -7470,7 +7547,10 @@ def _explicit_funding_recipient(item: ClassifiedItem) -> str:
     title = item.item.title
     explicit = explicit_funding_recipient(title, item.item.raw_snippet)
     if explicit:
-        return _contextual_funding_company(item, _canonical_company_name(explicit))
+        name = _canonical_company_name(explicit)
+        if not name and owned_funding_parties(title):
+            name = _normalize(explicit)
+        return _contextual_funding_company(item, name)
     equity_pair = headline_equity_parties(title)
     if equity_pair:
         return _canonical_company_name(equity_pair[1])

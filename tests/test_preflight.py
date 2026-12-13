@@ -11,6 +11,7 @@ from newsclipper.issues import IssueCluster
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.pipeline import _select_top_items, run_pipeline
 from newsclipper.preflight import (
+    _fallback_duplicate_candidates,
     canonical_article_url,
     coalesce_history_event_clusters,
     run_daily_preflight,
@@ -64,6 +65,30 @@ def _ipo(
 
 
 class DailyPreflightTest(unittest.TestCase):
+    def test_each_pass_rebuilds_identity_once_for_each_candidate(self) -> None:
+        # A later merging pass can have different IDs and evidence, even if
+        # the representative article is the same Python object.
+        from newsclipper import preflight
+
+        rows = [
+            _classified("가람, 나래 경영권 매각 추진", "https://example.com/1"),
+            _classified("누리, 다온 인수 추진", "https://example.com/2"),
+            _classified("라온, 마루 매각 추진", "https://example.com/3"),
+            _classified("세움, 바른 인수 추진", "https://example.com/4"),
+        ]
+        clusters = [IssueCluster("event:ownership-transfer:" + str(i), row, [row]) for i, row in enumerate(rows)]
+        for cluster in clusters:
+            cluster.representative.item.metadata["_coalesced_event_id"] = cluster.key
+        with patch.object(preflight, "history_event_id", wraps=preflight.history_event_id) as ids:
+            before = _fallback_duplicate_candidates(clusters)
+            self.assertEqual(ids.call_count, len(clusters))
+            clusters[0].key = "event:leg:acquisition|new"
+            clusters[0].representative.item.metadata["_coalesced_event_id"] = clusters[0].key
+            after = _fallback_duplicate_candidates(clusters)
+            self.assertEqual(ids.call_count, 2 * len(clusters))
+        self.assertEqual(before, [])
+        self.assertEqual(after, before)
+
     def test_canonical_url_ignores_tracking_but_preserves_article_identity(self) -> None:
         tracked = (
             "https://www.yna.co.kr/view/AKR20260724021200003/"

@@ -11,6 +11,7 @@ from unittest.mock import patch
 from newsclipper.classifier import classify_item
 from newsclipper.config import load_queries
 from newsclipper.event_history import _operator_purchase_evidence, evaluate_event_history, event_url_hash
+from newsclipper.issues import IssueCluster
 from newsclipper.models import NewsItem
 
 
@@ -95,6 +96,48 @@ class BrandPurchaseHistoryTest(unittest.TestCase):
                          ("에이피알", "닥터멜락신", "브랜드501", "price:3900억원"))
         conflict = self.row(self.repeat, "닥터멜락신 운영사인 코스메카의 지분을 취득한다.")
         self.assertIsNone(_operator_purchase_evidence(self.brand_event, [self.row(title), conflict]))
+
+    def test_brand_price_headline_with_contract_in_sent_status_line(self):
+        # The other 11/27 headline naming the contract belonged to a
+        # different URL. Only this shorter one owned the legal deal ID.
+        prior = "에이피알, 스킨케어 브랜드 '닥터멜락신' 3900억에 인수"
+        rows = [
+            self.row(self.repeat, self.snippet),
+            self.row("에이피알, 닥터멜락신 운영사 3900억원에 인수…K뷰티 영토 확장"),
+            self.row("에이피알, 3900억원에 닥터멜락신 인수…글로벌 뷰티 사업 확대",
+                     "에이피알은 닥터멜락신 운영사인 브랜드501의 지분 87.3%를 약 3900억원에 인수하는 계약을 체결했다."),
+            self.row("[뷰티브리핑] 에이피알, '닥터멜락신' 인수 외"),
+            self.row("에이피알, 닥터멜락신 인수…브랜드 M&A 이어져"),
+            self.row("'브랜드501 매각 조력자' 클로저나인티, 에이피알과 인연 눈길"),
+        ]
+        for index, row in enumerate(rows):
+            row.item.url += str(index)
+        cluster = IssueCluster(self.brand_event, rows[0], rows)
+        facts = ["price:3900억원", "stage:confirmed", "status:contract"]
+        with patch("newsclipper.event_history.history_event_id", return_value=self.brand_event):
+            for title, sent, expected in [
+                (prior, facts, False),
+                (prior, facts[:-1], True),
+                (prior + " 검토", facts, True),
+                (prior.replace("닥터멜락신", "메디큐브"), facts, True),
+            ]:
+                with self.subTest(title=title, sent=sent):
+                    self.prior(title, self.legal_event, sent)
+                    # The 11/23 review was filed under the brand itself.
+                    ledger = json.loads(self.ledger.read_text())
+                    earlier = (self.day - timedelta(days=7)).isoformat()
+                    ledger["events"][self.brand_event] = {
+                        "last_seen": earlier, "last_sent": earlier,
+                        "facts": ["party:에이피알", "status:observed"],
+                    }
+                    self.ledger.write_text(json.dumps(ledger))
+                    shown, _, _ = evaluate_event_history(
+                        rows, self.ledger, clusters=[cluster], as_of=self.day, receipt_dir=self.receipts,
+                    )
+                    self.assertEqual(bool(shown), expected)
+            self.prior(prior, self.legal_event, facts)
+            self.assertTrue(self.visible(self.repeat + " 완료", "에이피알은 브랜드501의 최대주주가 됐다. 인수를 완료했다."))
+            self.assertTrue(self.visible(self.repeat.replace("3900", "4100"), self.snippet))
 
     def test_other_brand_of_same_company_or_unsigned_report_cannot_supply_contract(self):
         for title in [self.contract.replace("닥터멜락신", "메디큐브"), self.contract.replace("계약", "검토")]:
