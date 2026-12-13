@@ -1923,16 +1923,25 @@ def _receipt_identity_comparison_facts(
         for event_id, (buyer, brand, operator, price) in operator_purchases.items():
             source = "event:deal:" + "|".join(sorted((buyer, operator))) + "|acquisition"
             sent = set(sent_entries.get(source, {}).get("facts", []))
-            if price not in sent:
+            if price not in sent or _headline_actor(title) != ("buyer", buyer):
                 continue
-            if _headline_actor(title) != ("buyer", buyer) or not re.search(
-                rf"(?<!\w){re.escape(brand)}['’”\"]?\s+인수\s*(?:본)?계약(?:\s*체결)?(?=$|[.…·,])",
-                title, flags=re.I,
+            amounts = list(iter_korean_won_amounts(title))
+            if {"price:" + canonical_korean_won_amount(a.eok) for a in amounts} != {price}:
+                continue
+            subject = rf"(?<!\w){re.escape(brand)}['’”\"]?\s+"
+            signed = re.search(subject + r"인수\s*(?:본)?계약(?:\s*체결)?(?=$|[.…·,])", title, re.I)
+            # Some cards put the signing in the status line under a short
+            # "brand + price + acquisition" headline. Require that same
+            # legal deal's delivered contract fact, never another card in
+            # the same batch or a contract observed only in the article.
+            if not signed and not (
+                "status:contract" in sent and len(amounts) == 1
+                and timedelta(0) < current_time - sent_at <= HEADLINE_BRIDGE_WINDOW
+                and re.search(subject + r"(?:약\s*)?$", title[:amounts[0].start], re.I)
+                and re.fullmatch(r"\s*에\s*인수[.!]?", title[amounts[0].end:])
             ):
                 continue
-            if {"price:" + canonical_korean_won_amount(a.eok) for a in iter_korean_won_amounts(title)} != {price}:
-                continue
-            result.setdefault(event_id, set()).update({price, "status:contract", "party:" + buyer})
+            result.setdefault(event_id, set()).update({price, "status:contract", "stage:confirmed", "party:" + buyer})
             result[event_id].update(f for f in sent if f.startswith("stake-ratio:"))
         # The prior card itself may have named a legal party before the
         # parser recorded it as a separate fact. Only recover visible names
