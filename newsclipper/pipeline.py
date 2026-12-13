@@ -1223,31 +1223,6 @@ def _fetch_direct_pass(
                 )
             items.extend(fetched)
             source_counts[source_name] = len(fetched)
-            fetch_status = getattr(client, "last_fetch_status", {})
-            if isinstance(fetch_status, dict) and fetch_status:
-                visible_status = {
-                    key: fetch_status[key]
-                    for key in (
-                        "source_type",
-                        "status",
-                        "reason",
-                        "pages_requested",
-                        "pages_fetched",
-                        "failed_page",
-                        "stalled_page",
-                        "item_count",
-                        "error",
-                    )
-                    if fetch_status.get(key) is not None
-                }
-                source_fetch_statuses[source_name] = visible_status
-                if fetch_status.get("status") == "partial_failure":
-                    partial_failures.append(
-                        {
-                            "source": source_name,
-                            **visible_status,
-                        }
-                    )
             if configured_limit > 0 and len(fetched) >= configured_limit:
                 # This does not prove that the upstream page was truncated,
                 # but it makes a saturated collector visible in the audit so
@@ -1270,6 +1245,35 @@ def _fetch_direct_pass(
                     },
                 )
             )
+        fetch_status = getattr(client, "last_fetch_status", {})
+        if isinstance(fetch_status, dict) and fetch_status:
+            visible_status = {
+                key: fetch_status[key]
+                for key in (
+                    "source_type",
+                    "status",
+                    "reason",
+                    "pages_requested",
+                    "pages_fetched",
+                    "failed_page",
+                    "stalled_page",
+                    "item_count",
+                    "retry_count",
+                    "retry_exhausted",
+                    "retry_budget_skipped",
+                )
+                if fetch_status.get(key) is not None
+            }
+            if fetch_status.get("error"):
+                visible_status["error"] = _safe_error_message(RuntimeError(fetch_status["error"]))
+            source_fetch_statuses[source_name] = visible_status
+            if fetch_status.get("status") == "partial_failure":
+                partial_failures.append(
+                    {
+                        "source": source_name,
+                        **visible_status,
+                    }
+                )
     completed_at = datetime.now(timezone.utc)
     if failures and len(failures) == len(source_configs):
         pass_status = "failed"
