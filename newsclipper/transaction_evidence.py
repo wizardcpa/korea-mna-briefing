@@ -172,8 +172,22 @@ def failure_is_transaction_outcome(title: str, snippet: str = "") -> bool:
     return False
 
 
+def withdrawal_terminates_contract(title: str) -> bool:
+    """An explicit contract termination belongs to the existing purchase."""
+    if "계약" not in title:
+        return False
+    match = re.search(
+        r"인수(?:를)?\s*(?:(?:최종|공식|전격)\s*)?(?:포기|철회|중단)"
+        r"[\s,…⋯.·]*(?:본|주식\s*(?:매매|양수도)\s*|인수\s*)?"
+        r"(?P<termination>계약\s*(?:해제|해지|파기))", title,
+    )
+    return bool(match and _modality(title, *match.span("termination")) == "asserted")
+
+
 def is_bidder_withdrawal(title: str, snippet: str = "") -> bool:
     """A reported bidder exit, including a decision to end acquisition review."""
+    if withdrawal_terminates_contract(title or ""):
+        return False
     main = re.split(r"[…⋯]|\.{2,}", str(title or ""), maxsplit=1)[0]
     match = re.search(
         r"인수(?:전)?(?:\s*(?:참여|추진|검토(?:했다가)?|계획|의향|재도전도?))?(?:에서|서|을|를)?\s*"

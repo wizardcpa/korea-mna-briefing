@@ -16,7 +16,9 @@ from decimal import Decimal
 
 from newsclipper.acquisition_inquiry import acquisition_inquiry_evidence
 from newsclipper.amounts import grant_funding_amount_role, iter_korean_won_amounts, iter_foreign_currency_amounts, korean_won_amounts_compatible
-from newsclipper.transaction_evidence import current_action_after_background, failure_is_transaction_outcome
+from newsclipper.transaction_evidence import (
+    current_action_after_background, failure_is_transaction_outcome, withdrawal_terminates_contract,
+)
 from newsclipper.identity_hygiene import strip_trailing_particle
 from newsclipper.company_extractor import (
     additive_particle_subject, executive_current_deal, named_people,
@@ -8456,6 +8458,7 @@ def bidder_withdrawal_event_key(item: ClassifiedItem) -> str:
     )
     if ("인수" not in title or not withdrawal.search(title)
             or re.search(r"지난해|작년|과거|당시|철회했던", title)
+            or withdrawal_terminates_contract(title)
             or not failure_is_transaction_outcome(title)):
         return ""
     names = _headline_company_mentions(item)

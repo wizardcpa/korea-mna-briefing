@@ -37,6 +37,14 @@ class ContractScopeTests(unittest.TestCase):
         for suffix in ("포기하나?", "포기설 부인", "포기하면", "포기 압박", "포기 요구"):
             self.assertFalse(bidder_withdrawal_event_key(self.row("태광산업, 케이조선 인수 " + suffix)))
 
+    def test_contract_termination_keeps_the_purchase_identity(self):
+        for ending in ("계약 해제", "본계약 해지", "주식매매계약 파기"):
+            row = self.row(f"태광산업, 케이조선 인수 최종 포기…{ending}")
+            self.assertFalse(bidder_withdrawal_event_key(row))
+        for ending in ("계약 해제 가능성", "다른 인수자 계약 해제"):
+            row = self.row(f"태광산업, 케이조선 인수 최종 포기…{ending}")
+            self.assertTrue(bidder_withdrawal_event_key(row))
+
     def test_whole_purchase_is_not_a_seller_leg_or_a_former_bid(self):
         contract = ("한국투자금융지주는 11일 BNP파리바카디프·신한은행과 BNP파리바카디프생명보험(카디프생명)의 "
                     "지분 100%를 인수하는 주식매매계약(SPA)을 체결했다고 공시했다.")
