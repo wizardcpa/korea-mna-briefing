@@ -1,8 +1,7 @@
 from __future__ import annotations
 
 from newsclipper.sale_packages import sale_package
-
-from newsclipper.tender_responses import pending_tender
+from newsclipper.tender_responses import pending_tender, tender_demand_context
 from newsclipper.editorial_updates import (
     bidder_entry, scheduled_binding_bid,
     BEAR_HUG_TOPIC, bear_hug_evidence, company_denied_sale, corrected_owner_date,
@@ -825,6 +824,9 @@ def evaluate_event_history(
                 if not any(_has_explicit_transaction_price_revision(item.item.title)
                            for item in current_items[event_id]):
                     previous_facts.update(prior_observed_prices.intersection(facts))
+                    previous_facts.update(_signed_foreign_contract_recap(
+                        set(facts), previous_events.get(event_id, {}), current_items[event_id],
+                    ))
             undelivered_structured_facts = {
                 str(value)
                 for previous in previous_entries
@@ -2393,6 +2395,10 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     independent = []
     inquiry_facts: set[str] = set()
     for row in items:
+        if row.item.origin != "dart" and (demand := tender_demand_context(row.item.title)):
+            if demand == "denied":
+                inquiry_facts.add("condition:tender-demand-denied")
+            continue
         inquiry = acquisition_inquiry_evidence(row.item.title, row.item.raw_snippet) if row.item.origin != "dart" else {}
         if not inquiry:
             independent.append(row)
@@ -2744,7 +2750,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         if not is_funding_event and classified.deal_status != "rumor":
             if item.origin == "dart":
                 facts.update(_price_facts(transaction_evidence_source))
-            else:
+            elif not _superseded_estimate(item, items):
                 # News snippets are useful discovery evidence, but they routinely
                 # append financing, valuation, penalties, or another deal's
                 # amount.  Treat the current headline as the default price source
@@ -2949,6 +2955,17 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     if filing := result_for_items(items):
         facts.update(result_terms(filing)[1])
     return facts or {"status:observed"}
+
+
+def _superseded_estimate(item: NewsItem, items: list[ClassifiedItem]) -> bool:
+    """Keep pre-signing estimates out of the signed amount and follow-ups."""
+    return bool(
+        len(items) > 1
+        and re.search(r"(?:인수|매각)\s*(?:추진|협상|검토)", item.title)
+        and re.search(r"성사되면|성사될\s*(?:경우|시)|성사\s*시", item.raw_snippet)
+        and not has_current_contract_assertion(item)
+        and any(has_current_contract_assertion(other.item) for other in items)
+    )
 
 
 def unpriced_acquisition_response(items: list[ClassifiedItem]) -> bool:
@@ -5665,7 +5682,14 @@ def _status_facts(text: str, *, source_text: str | None = None) -> set[str]:
         facts.discard("status:completed")
     if "우선협상대상자지정기간" in text and "연장" in text:
         facts.discard("status:preferred-bidder")
-    if _has_regulatory_approval_status(text):
+    # A list of prerequisites to a future closing does not establish that
+    # an application was filed or the regulator has already cleared it.
+    remaining = re.sub(
+        r"(?:합병승인(?:과|및)(?:미국등)?(?:각국의?)?)?(?:기업결합|공정위)(?:승인|심사)"
+        r"(?:등)?(?:의)?(?:선행조건|[을를]?거쳐(?=.{0,32}(?:예정|계획|전망|목표|내년|분기)))",
+        "", text,
+    )
+    if _has_regulatory_approval_status(remaining):
         facts.add("status:regulatory-approved")
     if is_regulatory_application_withdrawal(source_text or text):
         facts.add("status:regulatory-application-withdrawn")
@@ -5674,7 +5698,7 @@ def _status_facts(text: str, *, source_text: str | None = None) -> set[str]:
     if _TERMS_REVISION_RE.search(re.sub(r"\s+", "", str(text or "").lower())):
         facts.add("status:terms-revised")
     if any(
-        term in text
+        term in remaining
         for term in (
             "기업결합심사",
             "공정위심사",
@@ -6494,6 +6518,68 @@ def _canonical_decimal_text(value: str) -> str:
     if numeric in {"-0", "+0", ""}:
         return "0"
     return numeric.lstrip("+")
+
+
+def _signed_foreign_contract_recap(
+    current: set[str], prior: dict, items: list[ClassifiedItem],
+) -> set[str]:
+    """Compare rounded translations of a previously reported full acquisition.
+
+    Require the same event, named buyer, delivered won figure, observed full
+    stake and an explicit currency pair. Do not equate similarly priced bids
+    or let abbreviations from one deal become global company aliases.
+    """
+    excluded = set(prior.get("reviewed_comparison_excluded_facts", ()))
+    sent = set(prior.get("facts", ())) - excluded
+    observed = set(prior.get("observed_facts", ())) - excluded
+    if (not prior.get("last_sent") or "status:contract" not in sent
+            or "stake-ratio:100" not in current.intersection(observed)):
+        return set()
+    common = current.intersection(sent)
+    buyers = {fact[6:] for fact in common if fact.startswith("party:")}
+    won = {fact for fact in common if fact.startswith("price:") and fact.endswith("원")}
+    if len(buyers) != 1 or not won:
+        return set()
+    buyer = next(iter(buyers))
+    # Only a currency pair expressly quoted with the buyer in the current
+    # report can corroborate an FX translation. No exchange rate is assumed.
+    amounts = []
+    for row in items:
+        if _has_explicit_transaction_price_revision(row.item.raw_snippet):
+            return set()
+        if buyer not in _normalize_material_text(row.item.title):
+            continue
+        text = row.item.raw_snippet
+        for m in re.finditer(r"지분\s*(?:100\s*%|전량)(?:을|를)?\s*(?:약\s*)?"
+                             r"[\d.,천만억 ]+(?:달러|유로|엔|파운드|위안)\s*[(（]\s*(?:한화|원화)?\s*(?:약\s*)?", text):
+            pair = next(iter_korean_won_amounts(text[m.end():]), None)
+            if pair and pair.start == 0:
+                amounts.append(pair.eok)
+    if not amounts or not korean_won_amounts_compatible(amounts):
+        return set()
+    prices = {fact for fact in current if fact.startswith("price:") and fact.endswith("원")}
+    # Prefer the most precise quoted conversion over a rounded headline.
+    converted = min(amounts, key=lambda value: value.normalize().as_tuple().exponent)
+    for fact in prices:
+        value = parse_korean_won_amount(fact[6:])
+        if value is None:
+            return set()
+        if korean_won_amounts_compatible([value, converted]):
+            continue
+        # A coarse trillion-won headline can use a different FX date. An
+        # independently quoted exact price still requires review.
+        if not re.fullmatch(r"price:\d+(?:\.\d)?조원", fact) or abs(value - converted) > converted * Decimal("0.01"):
+            return set()
+    repeated = prices | {"stake-ratio:100"}
+    for fact in current - sent:
+        if not fact.startswith("party:"):
+            continue
+        short = fact[6:]
+        if len(short) != 2 or not (fact in observed or buyer.startswith(short)):
+            continue
+        if not any(short in current_consortium_participants(row.item.title) for row in items):
+            repeated.add(fact)
+    return repeated
 
 
 def _material_additions(
