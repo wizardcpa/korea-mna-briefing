@@ -4,13 +4,13 @@
   "input_sha256": "951b52c5b108b944f82df12ab5d92bcd93495a56d4ffc8941ec8726d9d9cdaac",
   "history_sha256": "c3b36b0f66fa993c602542602f4bc62e32b16037a7735ca6d0f5dad0845bfc3a",
   "review": {
-    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
-    "reference_telegram_sha256": "fc6acd934aaa98f2f3a9e9a82a23ea526f0da10cdc56eaad603262a657ae1a1f",
+    "reference_commit": "386c776366e385c48a176216b6fae5374816e891",
+    "reference_telegram_sha256": "4e21c96019b814ba257dfbe37d7125f4b43444ac637ba7078a491f31f7c82e20",
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/44418371243",
     "history_commit": "ae3ab948c28e84a8522b127c34c4bb16dce1df7c",
     "dispatched_cards": 36,
     "control_cards": 28,
-    "reason": "당일 발송 36건과 고정 코드 재생 28건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+    "reason": "당일 발송 36건과 고정 코드 재생 28건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다. 소프트캠프·플레이리스트·한국금융지주 공시에서 취득 대상, 대금과 예정일을 확인했다."
   },
   "cards": [
     {
@@ -387,10 +387,7 @@
       "event_id": "event:deal:넥스트페이즈|소프트캠프|acquisition",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261118900589",
       "section": "주요 공시",
-      "headline": "소프트캠프 - 타법인주식및출자증권취득결정",
-      "notes": [
-        "- 관련 회사: 넥스트페이즈"
-      ],
+      "headline": "소프트캠프, 넥스트페이즈 주식 20억 원에 취득 결정 · 취득 예정일 2026.11.30",
       "stage": "확정 딜/공시",
       "deal_status": "announced",
       "terms": [
@@ -401,7 +398,7 @@
       "event_id": "event:deal:시나몬|플레이리스트|acquisition",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261118000054",
       "section": "주요 공시",
-      "headline": "플레이리스트 - 타법인주식및출자증권취득결정",
+      "headline": "플레이리스트, 시나몬 주식 약 10.7억 원에 취득 결정 · 취득 예정일 2027.01.01",
       "stage": "확정 딜/공시",
       "deal_status": "announced",
       "terms": [
@@ -439,7 +436,7 @@
       "event_id": "event:deal:한국투자금융지주|한국투자증권주koreainvestment&securitiesco|acquisition",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261118800394",
       "section": "주요 공시",
-      "headline": "한국금융지주 - 타법인주식및출자증권취득결정",
+      "headline": "한국금융지주, 한국투자증권(주)(Korea Investment & Securities Co.,Ltd.) 주식 6,500억 원에 취득 결정 · 취득 예정일 2026.12.23",
       "stage": "확정 딜/공시",
       "deal_status": "announced",
       "terms": [
