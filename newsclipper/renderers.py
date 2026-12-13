@@ -2812,7 +2812,8 @@ def _telegram_title_facts(item: ClassifiedItem, title: str) -> set[str]:
         for role in ("buyer", "seller")
         if (name := title_roles.get(role, "")) and is_plausible_transaction_entity(name)
     )
-    if is_future_transaction_completion(item.item) or has_partial_transaction_completion(item.item):
+    probe = _presentation_evidence_item(item)
+    if is_future_transaction_completion(probe) or has_partial_transaction_completion(probe):
         # The source snippet can disambiguate a truncated closing headline.
         # Removing that snippet for visible-fact extraction must not reinstate
         # a completion already contradicted by the article's current evidence.
@@ -5948,7 +5949,7 @@ def _transaction_amount(item: ClassifiedItem) -> str:
     title = str(item.item.title or "")
     snippet = (
         str(item.item.raw_snippet or "") if item.item.origin == "dart"
-        else current_event_evidence_text(item.item).removeprefix(item.item.title).strip()
+        else current_event_evidence_text(_presentation_evidence_item(item)).removeprefix(item.item.title).strip()
     )
     candidates = item.item.metadata.get("company_candidates_by_source", {})
     if not snippet and not candidates.get("snippet"):
@@ -6781,7 +6782,15 @@ def _sports_acquisition_approval_pending(item: ClassifiedItem) -> bool:
     )
 
 
+def _presentation_evidence_item(row: ClassifiedItem):
+    # Evidence selection in taxonomy refreshes event_evidence_snippet. A
+    # display label must not change the evidence used by later formats or
+    # the event ID already selected for the delivery ledger.
+    return replace(row.item, metadata=dict(row.item.metadata))
+
+
 def _transaction_status_label(item: ClassifiedItem) -> str:
+    item = replace(item, item=_presentation_evidence_item(item))
     title = item.item.title.lower()
     if bidder_withdrawal_event_key(item):
         return "인수 참여 철회"
