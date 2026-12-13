@@ -1987,14 +1987,13 @@ def _telegram_cluster_lines(
     lines = lines[:-1]
     news_extras = [item for item in extras if item.item.origin != "dart"]
     filing_extras = [item for item in extras if item.item.origin == "dart"]
-    material_extra = _telegram_material_update_extra(
-        primary,
-        news_extras + filing_extras,
-        material_fact_delta,
-        primary_visible_facts=_telegram_primary_card_facts(
-            cluster, primary, include_related_party_facts=False,
-        ),
-    ) if not suppress_amount and not termination_evidence(cluster) else None
+    material_extra = None
+    if not suppress_amount and not termination_evidence(cluster):
+        primary_facts, primary_without_related = _telegram_primary_fact_sets(cluster, primary, presentation=presentation)
+        material_extra = _telegram_material_update_extra(
+            primary, news_extras + filing_extras, material_fact_delta,
+            primary_visible_facts=primary_without_related,
+        )
     linkable_news_extras = [
         item
         for item in news_extras
@@ -2025,11 +2024,9 @@ def _telegram_cluster_lines(
             _tg(update_prefix)
             + _telegram_link(material_extra.item.url, update_title)
         )
-        covered_facts = _telegram_material_extra_facts(
-            material_extra
-        ).intersection(material_fact_delta or set()).difference(
-            _telegram_primary_card_facts(cluster, primary)
-        )
+        covered_facts = _telegram_material_extra_facts(material_extra).intersection(
+            material_fact_delta or set()
+        ).difference(primary_facts)
         fact_labels = [
             label for label, facts in _telegram_supplement_entries(material_extra)
             if facts.intersection(covered_facts)
@@ -2568,7 +2565,7 @@ def _telegram_delivered_facts(
     if review := proposal(cluster):
         return set(review["facts"])
     desired_delta = set(material_fact_delta or ())
-    primary_facts = _telegram_primary_card_facts(cluster, primary)
+    primary_facts, primary_without_related = _telegram_primary_fact_sets(cluster, primary)
     delivered = set(primary_facts)
     if funding_amount_review(cluster).get("suppress_amount"):
         # The neutral headline and numbered source links expose no amount.
@@ -2582,9 +2579,7 @@ def _telegram_delivered_facts(
         primary,
         news_extras + filing_extras,
         material_fact_delta,
-        primary_visible_facts=_telegram_primary_card_facts(
-            cluster, primary, include_related_party_facts=False,
-        ),
+        primary_visible_facts=primary_without_related,
     )
     linkable_news_extras = [
         item
@@ -2625,8 +2620,16 @@ def _telegram_primary_card_facts(
     *,
     include_related_party_facts: bool = True,
 ) -> set[str]:
-    """Use the actual displayed title and cluster-promoted metadata together."""
-    presentation = _telegram_cluster_presentation_kwargs(cluster)
+    complete, without_related = _telegram_primary_fact_sets(cluster, primary)
+    return complete if include_related_party_facts else without_related
+
+
+def _telegram_primary_fact_sets(
+    cluster: IssueCluster, primary: ClassifiedItem, *, presentation: dict | None = None,
+) -> tuple[set[str], set[str]]:
+    """The visible facts, with and without names attached only as related companies."""
+    if presentation is None:
+        presentation = _telegram_cluster_presentation_kwargs(cluster)
     title = presentation["title_override"] or _telegram_display_title(primary.item.title, source_url=primary.item.url)
     facts = _telegram_title_facts(primary, title)
     sale = primary.item.metadata.get("_corroborated_sale_target") or {}
@@ -2635,31 +2638,16 @@ def _telegram_primary_card_facts(
         if short in title and sale["target"] in compact_entity_text(title) and re.search(r"인수\s*검토|인수설", title):
             facts.add("party:" + compact_entity_text(buyer))
     facts.update(displayed_disposal_prices(cluster, title))
-    summary_facts = _telegram_cluster_visible_summary_facts(cluster, primary)
-    if not include_related_party_facts:
-        # A related-company name alone does not explain a newly joined
-        # consortium participant. Keep its explicit participation headline
-        # eligible as a follow-up, while retaining the displayed name in the
-        # complete delivery facts.
-        summary_facts = {fact for fact in summary_facts if not fact.startswith("party:")}
-    facts.update(summary_facts)
-    return facts
-
-
-def _telegram_cluster_visible_summary_facts(
-    cluster: IssueCluster,
-    primary: ClassifiedItem,
-) -> set[str]:
-    """Return facts promoted from supporting articles into visible metadata."""
-
-    kwargs = _telegram_cluster_presentation_kwargs(cluster)
+    kwargs = dict(presentation)
     kwargs["title"] = kwargs.pop("title_override")
     visible: set[str] = set()
-    for _label, facts in _telegram_supplement_entries(primary, **kwargs):
-        visible.update(facts)
+    for _label, supplement_facts in _telegram_supplement_entries(primary, **kwargs):
+        visible.update(supplement_facts)
     if visible.intersection({"status:contract", "status:completed"}):
         visible.add("stage:confirmed")
-    return visible
+    # A name on a related-company line alone does not describe a newly
+    # joined participant. Keep this distinction when choosing follow-up links.
+    return facts | visible, facts | {fact for fact in visible if not fact.startswith("party:")}
 
 
 def _telegram_delivered_event_aliases(
@@ -3276,9 +3264,13 @@ def _visible_telegram_clusters(
             representative=representative,
             items=members,
         )
-        if not _updated_cluster_exposes_material_delta(briefing, cluster):
-            cluster = _owner_result_with_visible_stake_delta(briefing, cluster)
-        if not _updated_cluster_exposes_material_delta(briefing, cluster):
+        exposes_delta = _updated_cluster_exposes_material_delta(briefing, cluster)
+        if not exposes_delta:
+            fallback = _owner_result_with_visible_stake_delta(briefing, cluster)
+            if fallback is not cluster:
+                cluster = fallback
+                exposes_delta = _updated_cluster_exposes_material_delta(briefing, cluster)
+        if not exposes_delta:
             if exclusions is not None:
                 exclusions.append({
                     "event_id": event_id, "title": representative.item.title,
