@@ -14,6 +14,8 @@ from newsclipper.editorial_updates import (
 import html
 import hashlib
 import json
+from contextvars import ContextVar
+from functools import wraps
 from time import perf_counter
 from newsclipper import regex as re
 from newsclipper.tender_results import result_for_items, result_terms
@@ -1050,7 +1052,7 @@ def _filing_bundle_delivered_facts(bundle: FilingPresentationBundle, cluster: Is
     # Every leg remains independently delivered. Only the named parties,
     # decision labels and printed date are visible; do not mark hidden price,
     # closing, or ratio metadata as delivered by a grouped card.
-    evidence = material_event_facts(cluster)
+    evidence = _cluster_facts(cluster)
     visible: set[str] = set()
     for item in cluster.items:
         visible.update(_telegram_link_title_facts(item))
@@ -1084,6 +1086,36 @@ def _filing_bundle_dict(bundle: FilingPresentationBundle, briefing: Briefing) ->
     return result
 
 
+_RENDER_FACTS: ContextVar[dict[str, frozenset[str]] | None] = ContextVar("render_facts", default=None)
+
+
+def _reuse_cluster_facts(render):
+    """Share evidence only inside one selection or rendering pass."""
+    @wraps(render)
+    def wrapped(*args, **kwargs):
+        if _RENDER_FACTS.get() is not None:
+            return render(*args, **kwargs)
+        token = _RENDER_FACTS.set({})
+        try:
+            return render(*args, **kwargs)
+        finally:
+            _RENDER_FACTS.reset(token)
+    return wrapped
+
+
+def _cluster_facts(cluster: IssueCluster) -> set[str]:
+    cache = _RENDER_FACTS.get()
+    if cache is None:
+        return material_event_facts(cluster)
+    # A stable event ID can cover a filtered subset, a new representative,
+    # or updated filing metadata. Include the complete dataclass contents.
+    key = repr(cluster)
+    if key not in cache:
+        cache[key] = frozenset(material_event_facts(cluster))
+    return set(cache[key])
+
+
+@_reuse_cluster_facts
 def write_outputs(briefing: Briefing, out_dir: Path) -> dict[str, Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     outputs = {
@@ -1865,7 +1897,7 @@ def _telegram_cluster_presentation_kwargs(cluster: IssueCluster) -> dict:
         "stage_label_override": stage_label_override,
         "amount_override": _cluster_transaction_amount(cluster, primary),
         "title_override": _cluster_title_override(cluster, primary) or None,
-        "evidence_facts": material_event_facts(cluster),
+        "evidence_facts": _cluster_facts(cluster),
         "tender_result": result_terms(filing) if (filing := result_for_items(cluster.items)) else None,
     }
 
@@ -2048,7 +2080,7 @@ def _telegram_cluster_lines(
 
 def _cluster_material_status_label(cluster: IssueCluster) -> str:
     titles = " ".join(item.item.title for item in cluster.items).lower()
-    facts = material_event_facts(cluster)
+    facts = _cluster_facts(cluster)
     primary = _cluster_primary_item(cluster)
     if "status:regulatory-subcommittee-passed" in facts and not facts.intersection({
         "status:regulatory-approved", "status:regulatory-blocked", "status:completed",
@@ -2188,7 +2220,7 @@ def _cluster_funding_label(
 ) -> str:
     round_facts = {
         fact
-        for fact in material_event_facts(cluster)
+        for fact in _cluster_facts(cluster)
         if fact.startswith("round:")
     }
     if len(round_facts) != 1:
@@ -3475,7 +3507,7 @@ def _is_public_governance_cluster(cluster: IssueCluster) -> bool:
         return True
 
     event_id = history_event_id(cluster)
-    facts = material_event_facts(cluster)
+    facts = _cluster_facts(cluster)
     if event_id.startswith("event:article:") and facts.issubset(
         {"status:observed"}
     ):
@@ -3875,6 +3907,7 @@ def _dart_correction_has_counterparty_delta(
     return not issuers or bool(changed_parties.difference(issuers))
 
 
+@_reuse_cluster_facts
 def select_telegram_delivery_event_ids(
     clusters: list[IssueCluster],
     *,
@@ -4301,7 +4334,7 @@ def _cluster_current_state_primary(
 
     if not candidates or not any(_has_explicit_taxonomy(item) for item in candidates):
         return None
-    facts = material_event_facts(cluster)
+    facts = _cluster_facts(cluster)
     fact_labels = (
         ("status:completed", {"거래 종결"}),
         ("status:failed", {"무산·철회"}),
