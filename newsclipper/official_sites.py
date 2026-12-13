@@ -1,6 +1,7 @@
 """Date-bounded country evidence from a company's reviewed official address."""
 from __future__ import annotations
 
+from hashlib import sha256
 import json
 import re
 from http.client import HTTPException
@@ -56,9 +57,9 @@ def _industry_link(names: tuple[str, ...], cues: tuple[str, ...]) -> re.Pattern:
     )
 
 
-def verified_site_evidence(target: str, items: list[NewsItem], day: date) -> list[dict]:
+def verified_site_evidence(target: str, items: list[NewsItem], day: date, *, renew=None) -> list[dict]:
     row = _profile(target)
-    if row is None or not 0 <= (day - date.fromisoformat(row["checked_on"])).days <= TTL_DAYS:
+    if row is None or day < date.fromisoformat(row["checked_on"]):
         return []
     names = (row["target"], *row["aliases"])
     linked = _industry_link(names, tuple(row["industry_cues"]))
@@ -82,8 +83,13 @@ def verified_site_evidence(target: str, items: list[NewsItem], day: date) -> lis
                 supported = True
     if not supported:
         return []
+    checked = date.fromisoformat(row["checked_on"])
+    if (day - checked).days > TTL_DAYS:
+        checked = renew(row) if renew else None
+        if checked is None or not 0 <= (day - checked).days <= TTL_DAYS:
+            return []
     return [dict(target=target, country=row["country"], basis="verified_company_site",
-                 source_url=row["source_url"], evidence_text=row["evidence_text"], checked_on=row["checked_on"])]
+                 source_url=row["source_url"], evidence_text=row["evidence_text"], checked_on=checked.isoformat())]
 
 
 class _VisibleText(HTMLParser):
@@ -110,7 +116,7 @@ class _NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def reverify_site(target: str, *, allow_network: bool = False) -> bool:
+def reverify_site(target: str, *, allow_network: bool = False, timeout: float = 5) -> bool:
     """Check a reviewed page on demand. Never refresh the country or verification date."""
     row = _profile(target)
     if not allow_network or not row:
@@ -123,7 +129,7 @@ def reverify_site(target: str, *, allow_network: bool = False) -> bool:
     # including the original HQ or corporate address label.
     request = Request(row["source_url"], headers={"User-Agent": "MNA-Briefing/1.0 (official company site verification)"})
     try:
-        with build_opener(_NoRedirect()).open(request, timeout=5) as response:
+        with build_opener(_NoRedirect()).open(request, timeout=timeout) as response:
             if response.headers.get_content_type() != "text/html":
                 return False
             body = response.read(_MAX_PAGE_BYTES + 1)
@@ -141,3 +147,24 @@ def reverify_site(target: str, *, allow_network: bool = False) -> bool:
         return False
     following = text.split(address, 1)[1][:40]
     return not re.match(r"(?:은|는|이|가)?\s*(?:(?:본사|회사|사업자|등록)\s*(?:주소)?(?:은|는|이|가)?\s*)?(?:아니|아님|이전했|아닙)", following)
+
+def renew_site(row, day, checks, stats, *, live):
+    """Reuse only a confirmation of this exact reviewed company, page and address."""
+    digest = sha256(json.dumps(row, sort_keys=True).encode()).hexdigest()
+    value = checks.get(digest)
+    try:
+        stamp = date.fromisoformat(value) if isinstance(value, str) else None
+    except ValueError:
+        stamp = None
+    if stamp and 0 <= (day - stamp).days <= TTL_DAYS:
+        return stamp
+    # One bounded request at most per run, only for an otherwise matched,
+    # expired profile. A change of address needs a new editorial review.
+    if not live or stats.get("site_requests"):
+        return None
+    stats["site_requests"] = 1
+    if not reverify_site(row["target"], allow_network=True, timeout=3):
+        stats["site_recheck_failed"] = True
+        return None
+    checks[digest] = day.isoformat()
+    return day

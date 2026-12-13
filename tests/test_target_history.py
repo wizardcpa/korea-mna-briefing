@@ -127,3 +127,35 @@ class HistoryTest(unittest.TestCase):
             self.assertEqual(stats["priority_rechecks"], 1)
             self.assertEqual(pages.call_args_list[0].args[0], "https://daily.example/3")
             self.assertEqual([r["review_targets"][0] for r in second], names)
+
+    def test_brand_prefix_is_not_a_second_company_when_the_lead_confirms_the_issuer(self):
+        from newsclipper.target_market import _article_trade
+        title = "가온펀드, 언더웨어 브랜드한빛패션 592억에 인수…합산 매출 1000억 목표"
+        text = "가온펀드는 한빛패션 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다."
+        self.learn(filing())
+        rows = [report(title, text), report("가온펀드, 한빛패션 592억원에 인수", url="https://media.example/2")]
+        cluster = IssueCluster("same-transaction", rows[0], rows)
+        prepare_target_markets([cluster], NOW.date())
+        stats = recheck_publication_target_markets([cluster], rows, as_of=NOW, cache_path=self.path)
+        self.assertEqual(stats["history_hits"], 1)
+        self.assertEqual(rows[0].item.metadata["_publication_target_market"]["country"], "KR")
+        for wrong in ("", text.replace("가온펀드", "다른펀드"), text.replace("100%", "10%"),
+                      text.replace("한빛패션", "한빛패션홀딩스")):
+            self.assertEqual(_article_trade(report(title, wrong).item)[2], "브랜드한빛패션")
+
+    def test_renewed_site_is_bound_to_its_registered_page_and_replay_clock(self):
+        future = NOW + timedelta(days=110)
+        title = "이음펀드, 의료용 디스플레이 업체 디앤티 인수"
+        with (patch("newsclipper.official_geography.datetime") as clock,
+              patch.dict("os.environ", {"DART_API_KEY": ""}),
+              patch("newsclipper.official_sites.reverify_site", return_value=True) as verify,
+              patch("newsclipper.target_market._fetch_article", side_effect=AssertionError)):
+            clock.now.return_value = future
+            result, stats = run_review([report(title, when=future)], future, allow_network=True, cache_path=self.path)
+            self.assertEqual(result[0]["country"], "KR")
+            self.assertEqual(result[0]["evidence"][0]["checked_on"], future.date().isoformat())
+            verify.assert_called_once_with("디앤티", allow_network=True, timeout=3)
+            for args in ({"cache_path": self.path}, {"archived_evidence": stats["retrieved_evidence"]}):
+                self.assertEqual(run_review([report(title, when=future)], future, **args)[0], result)
+            self.assertEqual(run_review([report(title, when=future)], future)[0][0]["country"], "")
+            self.assertEqual(verify.call_count, 1)

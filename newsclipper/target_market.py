@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from newsclipper import target_history
-from newsclipper.official_sites import verified_site_evidence
+from newsclipper.official_sites import renew_site, verified_site_evidence
 from newsclipper.sale_packages import sale_package
 
 from collections import defaultdict
@@ -281,6 +281,15 @@ def _article_trade(item):
     if re.search(r"[·ㆍ&]$|(?:와|과)\s*$", before_target):
         return None
     role = "seller" if match["action"] in {"매각", "양도"} else "buyer"
+    # A missing space after a product category can create a second, fictitious
+    # target. Require the same buyer and the bare issuer in the lead's SPA.
+    if role == "buyer" and before_target.strip() and target.startswith("브랜드"):
+        issuer = target.removeprefix("브랜드")
+        if (len(issuer) >= 2 and issuer not in _UNBOUND and issuer != actor["actor"]
+                and re.match(rf"^{re.escape(actor['actor'])}(?:은|는|이|가)\s+{re.escape(issuer)}(?:의)?\s+"
+                             r"지분\s*100\s*%[를을]?\s+인수하는\s+주식매매계약(?:\(SPA\))?을\s*체결했",
+                             item.raw_snippet)):
+            target = issuer
     return role, actor["actor"], target
 
 
@@ -949,6 +958,12 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
     publication = {}
     articles, entities = load_country_cache(cache_path, day, publication=publication)
     history = target_history.load_history(publication, as_of)
+    site_checks = publication.get("site_checks")
+    if not isinstance(site_checks, dict):
+        site_checks = {}
+    for receipt in archived_evidence or []:
+        if isinstance(receipt, dict) and isinstance(receipt.get("site_checks"), dict):
+            site_checks.update(receipt["site_checks"])
     # Retry targets missed by resource limits first on their next appearance.
     # Sorting this private pass must not reorder cards or create a new send.
     pending = publication.get("pending")
@@ -963,6 +978,9 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
     publisher_seconds_left = 5.0
     lookup = OfficialCountryLookup(entities, day, allow_network, time.monotonic() + 10, 2.0, max_requests=14,
                                    listed_directory_path=listed_directory_path)
+    def renew(row):
+        return renew_site(row, day, site_checks, stats, live=lookup.live)
+
     pages = {}
     for cluster in clusters:
         record = cluster.representative.item.metadata.get("_publication_target_market")
@@ -995,7 +1013,7 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
                     observations.extend(_review_evidence(trade, item, profiles))
                 prior, ambiguous = _past_target_evidence(checked, history, archived, stats, as_of)
                 observations.extend(prior)
-                sites = verified_site_evidence(names[0], [item for _, item in checked.values()], day)
+                sites = verified_site_evidence(names[0], [item for _, item in checked.values()], day, renew=renew)
                 observations.extend(sites)
                 stats["site_hits"] += bool(sites)
                 # Registry records and archived publisher quotations must still
@@ -1089,11 +1107,13 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
             stats["conflicts"] += result["reason"] == "conflicting_target_countries"
         for member in cluster.items:
             member.item.metadata["_publication_target_market"] = result
+    if site_checks and stats["site_hits"]:
+        stats["retrieved_evidence"].append(dict(site_checks=site_checks))
     if cache_path:
         updated = target_history.merge_history(history, new_observations, as_of)
         stats["history_records"] = len(updated)
         stats["priority_rechecks"] = len(retry - waitlist.keys())
-        saved = dict(history=updated, pending=waitlist)
+        saved = dict(history=updated, pending=waitlist, site_checks=site_checks)
         if lookup.changed or publication != saved:
             save_country_cache(cache_path, articles, entities, stats, publication=saved)
     stats["official_registry"] = lookup.stats
