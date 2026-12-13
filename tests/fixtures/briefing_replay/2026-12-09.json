@@ -1,0 +1,26 @@
+{
+  "groups": [
+    {
+      "name": "다음 투자금은 모회사와 구분",
+      "title_contains_any": ["다음"],
+      "title_contains_all": ["600억"],
+      "card_count": 1,
+      "public_section": "스타트업·IPO",
+      "required_facts": ["amount:krw:600억"]
+    },
+    {
+      "name": "모덱서스 계약과 과거 인수·가정 구분",
+      "title_contains_any": ["모덱서스"],
+      "match_event_types": ["mna"],
+      "card_count": 1,
+      "card_message_patterns": ["19조"],
+      "forbidden_related_companies": ["최대", "하만", "삼전"],
+      "forbidden_facts": ["price:20조원", "status:regulatory-approved"]
+    },
+    {
+      "name": "지원사업 합계와 개별 자산 및 기존 인수 검토 분석 제외",
+      "title_contains_any": ["UNIST", "희망퇴직·자산", "옛 병원선", "KDB생명"],
+      "card_count": 0
+    }
+  ]
+}
