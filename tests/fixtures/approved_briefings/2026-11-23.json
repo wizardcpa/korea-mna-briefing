@@ -4,13 +4,13 @@
   "input_sha256": "c4c3bd26d6c773da8c4eb2b7b2d0bb6cbb8c040a96b35b4bef2fb2e2cab21438",
   "history_sha256": "a4c639ee3abb3714b869c7c37ec005f4bbea5b06b78cc9188cea83ec20a2cf79",
   "review": {
-    "reference_commit": "a774b8370ad823a3373c16965a72d990c1f47563",
-    "reference_telegram_sha256": "5e6a444c1822edeb6ac134cf08fa2c85d4f5ef6fc0b4811f8443a1eaa7a2cba3",
+    "reference_commit": "386c776366e385c48a176216b6fae5374816e891",
+    "reference_telegram_sha256": "0a3c8dc081db91ce58b63c29a285edaed0cca35d83757b76901504caa7277de7",
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/45081777002",
     "history_commit": "cac8529d56c31146c82ae96e25443d93a693c34d",
     "dispatched_cards": 40,
     "control_cards": 29,
-    "reason": "당일 발송 40건과 고정 코드 재생 29건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다."
+    "reason": "당일 발송 40건과 고정 코드 재생 29건을 대표 원문·추가 보도·표시 내용별로 대조한 회귀 기준. 개별 편집 검증은 알려진 오류와 날짜별 거래 검증 항목에 기록했다. HEM파마·다원시스·메쎄이상 공시의 표에서 금액과 예정일을 대조했고, 애드바이오텍의 드림인사이트 18.55% 취득 공시 80억 원을 확인했다."
   },
   "cards": [
     {
@@ -297,10 +297,7 @@
       "event_id": "event:deal:hem파마|나이스헬스디바이스코퍼레이션|acquisition",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261120900615",
       "section": "주요 공시",
-      "headline": "HEM파마 - 타법인주식및출자증권취득결정",
-      "notes": [
-        "- 관련 회사: 나이스헬스디바이스코퍼레이션"
-      ],
+      "headline": "HEM파마, 나이스헬스디바이스코퍼레이션 주식 약 21.8억 원에 취득 결정 · 취득 예정일 2026.12.09",
       "stage": "확정 딜/공시",
       "deal_status": "announced",
       "terms": [
@@ -311,7 +308,7 @@
       "event_id": "event:deal:다원시스|워트인텔리전스|acquisition",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261120900784",
       "section": "주요 공시",
-      "headline": "다원시스 - 타법인주식및출자증권처분결정",
+      "headline": "다원시스, 다원파워트론 주식 약 276.9억 원에 처분 결정 · 처분 예정일 2026.12.09",
       "stage": "확정 딜/공시",
       "deal_status": "announced",
       "terms": [
@@ -322,10 +319,7 @@
       "event_id": "event:deal:메쎄이상|한산마케팅연구원|acquisition",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261120900609",
       "section": "주요 공시",
-      "headline": "메쎄이상 - 타법인주식및출자증권취득결정(자율공시)",
-      "notes": [
-        "- 관련 회사: 한산마케팅연구원"
-      ],
+      "headline": "메쎄이상, 한산마케팅연구원 주식 73.5억 원에 취득 결정 · 취득 예정일 2026.12.10",
       "stage": "확정 딜/공시",
       "deal_status": "announced",
       "terms": [
@@ -343,6 +337,17 @@
         "condition:control-transfer",
         "stage:confirmed",
         "status:contract"
+      ]
+    },
+    {
+      "event_id": "event:alias:애드바이오텍자산양수|control-transfer",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261120000623",
+      "section": "주요 공시",
+      "headline": "애드바이오텍, 드림인사이트( DREAMINSIGHT Co,.Ltd) 주식 80억 원에 취득 결정 · 취득 예정일 2026.11.23",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
       ]
     },
     {

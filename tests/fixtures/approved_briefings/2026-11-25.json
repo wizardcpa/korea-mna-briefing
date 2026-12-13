@@ -4,27 +4,15 @@
   "input_sha256": "fd098be73655cb02d2cc60a6b71f0756b9c559ab40563dc01a0a0c8253e0952d",
   "history_sha256": "c68264413d432e727894cb569646b4779f4fc2eda13d6445ad790e54b8c9bf28",
   "review": {
-    "reference_commit": "4916b04ca138e1622bc465951d13288441881342",
-    "reference_telegram_sha256": "088060198de552b99d803727ff70a6acae9089e1f2530d3613daef060305128c",
+    "reference_commit": "386c776366e385c48a176216b6fae5374816e891",
+    "reference_telegram_sha256": "c420c081f761096bfea3fd7767b78123088e919c5dd09d4a6b9c8768068f1556",
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/45507625050",
     "history_commit": "9f47ebdf76dd9baafe3185765decf81a8f47697b",
     "dispatched_cards": 23,
     "control_cards": 17,
-    "reason": "합병 공시의 당사자와 예정 기일을 공식 원문의 합병 상대방·비율·합병기일과 대조했다. 에스케이쉴더스, 스마트시큐리티 합병 결정…합병기일 2026.12.23."
+    "reason": "합병 공시의 당사자와 예정 기일을 공식 원문의 합병 상대방·비율·합병기일과 대조했다. 에스케이쉴더스, 스마트시큐리티 합병 결정…합병기일 2026.12.23. 에코프로비엠, 다올투자증권, 썬테크의 공시 금액과 대상, 현대모비스 분할 승인 기사 두 건을 대조했다. 한화M&S 지분 전망은 변경 전후 모두 새로운 공개매수 사실을 제목에서 확인할 수 없어 제외됐다."
   },
   "cards": [
-    {
-      "event_id": "event:article:d9fe0cdfa50f5d891d6fd578",
-      "source": "https://www.ceoscoredaily.com/page/view/2026112415193864862",
-      "section": "국내 M&A",
-      "headline": "김동선, 한화M&S 지분 37% 정조준…지배력 키웠지만 재무 체력은 시험대",
-      "stage": "확정 딜/공시",
-      "deal_status": "announced",
-      "terms": [
-        "stage:confirmed",
-        "status:tender-offer"
-      ]
-    },
     {
       "event_id": "event:ownership-transfer:다올투자증권",
       "source": "https://news.einfomax.co.kr/news/articleView.html?idxno=4446312",
@@ -57,10 +45,15 @@
       ]
     },
     {
-      "event_id": "event:ownership-transfer:현대모비스",
+      "event_id": "event:ownership-transfer:램프",
       "source": "https://kpenews.com/View.aspx?No=4327703",
+      "also": [
+        "https://www.globalepic.co.kr/view.php?ud=20261124111647635048439a4874_29",
+        "https://www.mt.co.kr/industry/2026/11/24/2026112411065419182"
+      ],
       "section": "국내 M&A",
       "headline": "현대모비스, 램프사업 물적분할 주총 통과..6000억 매각·미래사업 집중 속도",
+      "additional_link": "https://www.globalepic.co.kr/view.php?ud=20261124111647635048439a4874_29",
       "stage": "진행 중 딜/매각설",
       "deal_status": "process",
       "terms": [
@@ -158,7 +151,7 @@
       "event_id": "event:deal:ecoproglobalinvestmentpte|에코프로비엠|acquisition",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261124900852",
       "section": "주요 공시",
-      "headline": "에코프로비엠 - 타법인주식및출자증권취득결정",
+      "headline": "에코프로비엠, ECOPRO GLOBAL INVESTMENT PTE 주식 약 6,221.8억 원에 취득 결정 · 취득 예정일 2027.06.30",
       "stage": "확정 딜/공시",
       "deal_status": "announced",
       "terms": [
@@ -180,10 +173,7 @@
       "event_id": "event:deal:다올저축은행|다올투자증권|acquisition",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261124800725",
       "section": "주요 공시",
-      "headline": "다올투자증권 - 타법인주식및출자증권취득결정",
-      "notes": [
-        "- 관련 회사: 다올저축은행"
-      ],
+      "headline": "다올투자증권, 다올저축은행 주식 약 221.7억 원에 취득 결정 · 취득 예정일 2026.11.27",
       "stage": "확정 딜/공시",
       "deal_status": "announced",
       "terms": [
@@ -194,7 +184,7 @@
       "event_id": "event:deal:썬테크|위드피에스|acquisition",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261124600837",
       "section": "주요 공시",
-      "headline": "썬테크 - 타법인주식및출자증권취득결정",
+      "headline": "썬테크, 위드피에스 주식 약 5억 원에 취득 결정 · 취득 예정일 2026.12.03",
       "stage": "확정 딜/공시",
       "deal_status": "announced",
       "terms": [

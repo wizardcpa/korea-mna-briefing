@@ -4,13 +4,13 @@
   "input_sha256": "6827e55e340555e1213eb96e48c4f32f3fb24ca2faa660d48f930d14ae7fb11d",
   "history_sha256": "df47d7c883fcf944e0d18c74ac90af5a75883c42a2a5e6e039309c37d3267c73",
   "review": {
-    "reference_commit": "4916b04ca138e1622bc465951d13288441881342",
-    "reference_telegram_sha256": "34f42be163cb65a3d0debe22972e35d71f352e8eca638ceb1166430dfa153308",
+    "reference_commit": "386c776366e385c48a176216b6fae5374816e891",
+    "reference_telegram_sha256": "5b0e38d06a518513d547cd1fabee24aef199b18f790c049426f29f9f089d5338",
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/45719238680",
     "history_commit": "e14fed3f9c77f91280efbf8eb040dfb9a1c36c71",
     "dispatched_cards": 29,
     "control_cards": 19,
-    "reason": "합병 공시의 당사자와 예정 기일을 공식 원문의 합병 상대방·비율·합병기일과 대조했다. 대한광통신, 티에프오네트웍스 합병 결정…합병기일 2027.02.01. 한국철강의 실제 공개매수 결과보고서 20261125000346과 수집 보도에서 실제 매수 6,560,716주와 주당 13,000원을 대조했다. 발송 원장에는 기존 약 853억 원을 유지하고 결과 공시 사실만 새로 표시했다."
+    "reason": "합병 공시의 당사자와 예정 기일을 공식 원문의 합병 상대방·비율·합병기일과 대조했다. 대한광통신, 티에프오네트웍스 합병 결정…합병기일 2027.02.01. 한국철강의 실제 공개매수 결과보고서 20261125000346과 수집 보도에서 실제 매수 6,560,716주와 주당 13,000원을 대조했다. 발송 원장에는 기존 약 853억 원을 유지하고 결과 공시 사실만 새로 표시했다. 공시 원문에서 키네마스터와 한국내화의 취득 대상과 대금 및 예정일을 대조했다. 키옥시아 간접 보유 전망은 직전 운영 코드와 같이 보유율 변경 확인에 필요한 정보가 부족해 제외됐다."
   },
   "cards": [
     {
@@ -23,6 +23,9 @@
       "section": "국내 M&A",
       "headline": "KISCO홀딩스, 한국철강 공개매수에 853억 투입…지분 80% 육박",
       "additional_link": "https://www.bloter.net/news/articleView.html?idxno=679689",
+      "notes": [
+        "- 공개매수 결과 공시"
+      ],
       "references": [
         [
           "- 관련 공시 1건 |",
@@ -39,9 +42,6 @@
         "stake-ratio:80",
         "status:tender-offer",
         "status:tender-result-filed"
-      ],
-      "notes": [
-        "- 공개매수 결과 공시"
       ]
     },
     {
@@ -197,9 +197,9 @@
       "event_id": "event:deal:인피니트헬스케어|키네마스터|acquisition",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000620",
       "section": "주요 공시",
-      "headline": "키네마스터 - 주요사항보고서(타법인주식및출자증권양수결정)",
+      "headline": "키네마스터, 인피니트헬스케어 주식 약 55.3억 원에 취득 결정 · 취득 예정일 2026.11.25",
       "notes": [
-        "- 관련 회사: 솔본인베스트먼트, 인피니트헬스케어"
+        "- 관련 회사: 솔본인베스트먼트"
       ],
       "stage": "확정 딜/공시",
       "deal_status": "announced",
@@ -211,10 +211,7 @@
       "event_id": "event:deal:krcamerica|한국내화|acquisition",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125800453",
       "section": "주요 공시",
-      "headline": "한국내화 - 타법인주식및출자증권취득결정(자율공시)",
-      "notes": [
-        "- 관련 회사: KRC AMERICA"
-      ],
+      "headline": "한국내화, KRC AMERICA 주식 약 13.5억 원에 취득 결정 · 취득 예정일 2026.11.26",
       "stage": "확정 딜/공시",
       "deal_status": "announced",
       "terms": [
@@ -289,17 +286,6 @@
       "stage": "전략적 투자",
       "deal_status": "announced",
       "terms": []
-    },
-    {
-      "event_id": "event:article:3ee1cd59c3c1aab1c6bf2327",
-      "source": "https://www.autodaily.co.kr/news/articleView.html?idxno=602419",
-      "section": "지분투자",
-      "headline": "SK하이닉스, 日 키옥시아 최대주주로⋯내달 지분 14.1% 간접 확보",
-      "stage": "전략적 투자",
-      "deal_status": "announced",
-      "terms": [
-        "stake-ratio:14.1"
-      ]
     },
     {
       "event_id": "event:alias:네이버두나무|regulatory",
