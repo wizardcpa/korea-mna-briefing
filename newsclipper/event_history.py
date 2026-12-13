@@ -2586,8 +2586,9 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
                        "denied": "status:tender-claim-denied"}[claim])
             state_observations.append((event_item_chronology_key(classified, index), "tender-claim", False))
             continue
+        current_buyout = current_buyout_after_ipo_withdrawal(item.title) if item.origin != "dart" else ""
         if item.origin != "dart":
-            primary_title = current_buyout_after_ipo_withdrawal(item.title) or headline_primary_transaction_clause(item.title)
+            primary_title = current_buyout or headline_primary_transaction_clause(item.title)
             if primary_title != item.title:
                 # A second named transaction in a mixed headline must not
                 # donate its delay/price to the leading event. Preserve the
@@ -2809,7 +2810,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             # become the identity or material fact of today's financing.
             facts.update("round:" + value for value in funding_headline_rounds(classified))
             facts.update('round-tranche:' + value for value in funding_headline_tranches(classified))
-        else:
+        elif not current_buyout:
             facts.update(_round_facts(transaction_evidence_source))
         headline_round_facts.update(_round_facts(item.title))
         if is_policy_event:

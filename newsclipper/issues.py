@@ -3113,9 +3113,37 @@ _SALE_NEWS_REACTION_RE = re.compile(
 )
 
 
+_ABANDONED_IPO_BUYOUT = re.compile(
+    rf"^(?:\[[^]]+\]\s*)*(?P<target>{COMPANY_CORE})\s+(?:IPO|상장|기업공개)\s*"
+    rf"(?:포기|철회|중단)\s*[,，…⋯]+\s*(?P<buyer>{COMPANY_CORE})\s+"
+    r"완전\s*자회사(?:화|\s*편입)\s*(?:추진|결정|계획)(?=$|[\s.…⋯])", re.I,
+)
+
+
+def abandoned_ipo_buyout_target(title: str, snippet: str) -> str:
+    # A former pre-IPO financing can explain the seller's position without
+    # constituting a fresh round. Bind the current buyout to the named target
+    # only when the same source says this buyer is taking the entire stake.
+    if "자회사" not in title or not (headline := _ABANDONED_IPO_BUYOUT.match(title)):
+        return ""
+    buyer, target = headline["buyer"], headline["target"]
+    if _canonical_company_name(buyer) == _canonical_company_name(target):
+        return ""
+    claim = re.search(
+        rf"(?<![가-힣A-Za-z0-9]){re.escape(buyer)}(?:은|는|이|가)\s+[^.!?…⋯|]{{0,115}}?"
+        rf"{re.escape(target)}(?:의)?\s+(?:지분\s*100\s*%|잔여\s*지분\s*전량)(?:을|를)?\s*"
+        r"(?:확보|인수|취득|매입)(?:할\s*(?:계획|예정|방침)|하기로\s*(?:했다|결정)|했다|한다)", snippet,
+    )
+    if not claim or re.search(r"않|없|철회|취소|무산", snippet[claim.end():claim.end() + 15].split(".")[0]):
+        return ""
+    return _canonical_company_name(target)
+
+
 def _specific_sale_object(item: ClassifiedItem) -> str:
     if item.item.origin == "dart":
         return ""
+    if buyout := abandoned_ipo_buyout_target(item.item.title, item.item.raw_snippet):
+        return buyout
     if sale := subsidiary_sale(item.item.title):
         seller, place = sale
         if owner := _canonical_company_name(seller):
