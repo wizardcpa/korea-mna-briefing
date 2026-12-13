@@ -44,7 +44,12 @@ def _modality(clause: str, start: int, end: int) -> str:
             r"[,，;…⋯]|(?:한|수립|검토|논의|확정)\s*(?:후|뒤)|"
             r"그러나|하지만|한편|(?:했|됐)(?:고|으며|지만)", prefix,
         )[-1]
-        future = re.search(r"향후|앞으로|추후|장차|내년|내달|다음\s*(?:달|주)", local_prefix)
+        if re.match(r"\s*(?:시점|시기|일정|여부)(?:은|는|이|가)?\s*(?:아직\s*)?"
+                    r"(?:미정|미확정|확정되지|정해지지|결정되지|불투명)", suffix):
+            return "prospective"
+        if re.match(r"\s*(?:에|이|가|은|는|을|를)?\s*(?:근접|임박|목전|초읽기|눈앞|앞두|앞둔)", suffix):
+            return "prospective"
+        future = re.search(r"향후|앞으로|추후|장차|내년|내달|다음\s*(?:달|주)|오는\s*(?:\d+월\s*)?\d+일", local_prefix)
         confirmed_past = re.match(
             r"\s*(?:한|은)\s*(?:것으로|사실이)\s*(?:확인(?:됐|되었)|알려졌)", suffix,
         ) and not _HISTORICAL.search(local_prefix)
@@ -93,6 +98,17 @@ def current_transaction_claims(title: str, snippet: str = "") -> list[Transactio
                     modality = "assessment"
             result.append(TransactionClaim(clause, "failure", modality, modality == "asserted"))
     return result
+
+
+def pending_signing_only(title: str, snippet: str = "") -> bool:
+    """Does this account anticipate signing without reporting an actual signature?"""
+    text = title + " " + snippet
+    if not re.search(r"인수|매각|합병|주식매매|주식양수도|영업양수도|본계약|SPA", text, re.I) or not re.search(
+        r"근접|임박|초읽기|눈앞|목전|예정|계획|오는|향후|내년|추진|논의|미정|미확정|시점|시기|일정", text
+    ):
+        return False
+    claims = [c for c in current_transaction_claims(title, snippet) if c.action == "contract"]
+    return any(c.modality == "prospective" for c in claims) and not any(c.current for c in claims)
 
 
 def confirmed_contract_clauses(title: str, snippet: str = "") -> list[str]:

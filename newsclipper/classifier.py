@@ -51,6 +51,7 @@ from newsclipper.transaction_evidence import (
     current_action_after_background,
     current_disposal_parties,
     confirmed_contract_clauses,
+    pending_signing_only,
     failure_is_transaction_outcome,
     has_only_background_failure,
     has_only_conditional_failure,
@@ -1973,8 +1974,13 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
     # A current signed/decided headline outranks older negotiation language in
     # the search snippet.  Tentative forms are already rejected by the helper.
     confirmed_headline_tags = _confirmed_headline_transaction_tags(title)
-    if confirmed_headline_tags:
+    if confirmed_headline_tags and not pending_signing_only(title):
         return "확정 딜/공시", confirmed_headline_tags
+
+    # "체결이 임박" in the lead cannot confirm a proposed acquisition.
+    # An independently confirmed headline or a signed SPA was handled above.
+    if origin != "dart" and pending_signing_only(title, snippet):
+        return "진행 중 딜/매각설", ["계약 체결 예정"]
 
     # A bare news headline that reports a named operating-unit transfer does
     # not prove signing or closing.  It is nevertheless a real M&A process,

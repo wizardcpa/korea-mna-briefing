@@ -66,6 +66,7 @@ from newsclipper.entity_identity import compact_entity_text, legacy_acronym_even
 from newsclipper.transaction_evidence import (
     current_disposal_parties,
     confirmed_contract_clauses,
+    pending_signing_only,
     failure_is_transaction_outcome,
     has_only_conditional_failure,
     headline_is_operational_investment,
@@ -3011,7 +3012,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
                         target in clause and re.search(assertion, clause) for clause in re.split(r"[.!?…|]", row.item.raw_snippet)
                     ) for row in items):
                         facts.discard(fact)
-    if _current_sale_price_is_unset(items):
+    if _current_sale_price_is_unset(items) or negotiated_price_only(items):
         facts.difference_update({fact for fact in facts if fact.startswith("price:")})
     if plan := diligence_schedule(items):
         facts.add(plan["fact"])
@@ -3037,12 +3038,19 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     return facts or {"status:observed"}
 
 
+_NEGOTIATED_TERMS = re.compile(
+    r"(?:인수|매각)\s*조건.{0,19}(?:논의|협상|조율)|조건\s*상향\s*(?:논의|협상)|"
+    r"(?:인수|매각)(?:가|가격|대금|금액).{0,12}(?:미정|미확정|협상\s*중)"
+)
+
+
 def _superseded_estimate(item: NewsItem, items: list[ClassifiedItem]) -> bool:
     """Keep pre-signing estimates out of the signed amount and follow-ups."""
     return bool(
         len(items) > 1
         and re.search(r"(?:인수|매각)\s*(?:추진|협상|검토)", item.title)
-        and re.search(r"성사되면|성사될\s*(?:경우|시)|성사\s*시", item.raw_snippet)
+        and (re.search(r"성사되면|성사될\s*(?:경우|시)|성사\s*시", item.raw_snippet)
+             or _NEGOTIATED_TERMS.search(item.title + " " + item.raw_snippet))
         and not has_current_contract_assertion(item)
         and any(has_current_contract_assertion(other.item) for other in items)
     )
@@ -3061,6 +3069,24 @@ def unpriced_acquisition_response(items: list[ClassifiedItem]) -> bool:
     return not any(has_current_contract_assertion(row.item)
                    or row.item.origin == "dart" and (row.item.metadata.get("transaction_material_fields") or {}).get("transaction_amount")
                    for row in items)
+
+
+def negotiated_price_only(items: list[ClassifiedItem]) -> bool:
+    """An offer under negotiation is not the price of a signed agreement."""
+    news = [r.item for r in items]
+    if not news or any(i.origin == "dart" for i in news):
+        return False
+    # Tie the qualification to the acquisition itself. An acquirer can still
+    # be negotiating financing or employment terms after the SPA is signed.
+    if not any(re.search(r"인수\s*(?:협상|추진|검토)|매각\s*협상", i.title)
+               and _NEGOTIATED_TERMS.search(i.title + " " + i.raw_snippet)
+               for i in news):
+        return False
+    if not any(pending_signing_only(i.title, i.raw_snippet) or re.search(r"(?:인수|매각)\s*협상", i.title) for i in news):
+        return False
+    return not any(confirmed_contract_clauses(i.title, i.raw_snippet) or
+                   re.search(r"(?:거래|매각|인수)\s*(?:종결|완료)|(?:인수가|매각가|거래가격)\s*(?:합의|확정)", i.title)
+                   for i in news)
 
 
 def _current_sale_price_is_unset(items: list[ClassifiedItem]) -> bool:

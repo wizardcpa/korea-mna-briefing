@@ -84,6 +84,7 @@ from newsclipper.event_semantics import (
 from newsclipper.diligence import diligence_schedule, visible_diligence_month
 from newsclipper.event_history import (
     unpriced_acquisition_response,
+    negotiated_price_only,
     filing_headline_facts,
     _canonical_decimal_text,
     _current_named_executive_departure,
@@ -2263,6 +2264,8 @@ def _cluster_transaction_amount(
         item.item.metadata.get("_publication_amount") == "omit" for item in cluster.items
     ):
         return ""
+    if negotiated_price_only(cluster.items):
+        return ""
     primary_amount = _transaction_amount(primary)
     amounts = [
         amount
@@ -2612,6 +2615,8 @@ def _telegram_delivered_facts(
         delivered.update(_telegram_link_title_facts(filing))
     if any(item.item.metadata.get("_publication_amount") == "omit" for item in cluster.items):
         delivered = {fact for fact in delivered if not fact.startswith(("amount:", "funding-target:", "price:", "deal-field:transaction-value:"))}
+    if negotiated_price_only(cluster.items):
+        delivered = {fact for fact in delivered if not fact.startswith("price:")}
     return delivered
 
 
@@ -4750,6 +4755,8 @@ def _card_amount_tag(cluster: IssueCluster, primary: ClassifiedItem, lines: list
     # 거래 규모는 1000억원 안팎" -- the figure covers more than the named target.
     joint = any(_CARD_JOINT_TARGETS.search(member.item.raw_snippet) for member in cluster.items
                 if member.item.origin != "dart")
+    if negotiated_price_only(cluster.items):
+        return "협상 보도액 " + prefix + text
     return prefix + text + (" 거론" if hedged else "") + ("(복수 대상 합산)" if joint else "")
 
 
