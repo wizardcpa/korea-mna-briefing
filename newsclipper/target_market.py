@@ -26,7 +26,9 @@ from newsclipper.geography_evidence import (
     load_country_cache, save_country_cache, transaction_asset_location,
     validated_geography_parties, transaction_geography_headline,
 )
-from newsclipper.official_geography import KST, OfficialCountryLookup, verified_official_party
+from newsclipper.official_geography import (
+    KST, UNLISTED_BASIS, OfficialCountryLookup, unlisted_subject, verified_official_party,
+)
 from newsclipper.dedupe import canonical_article_url_key
 from newsclipper.sources.title_recovery import _is_public_article_url
 from newsclipper.tender_terms import reviewed_offer_parties
@@ -677,11 +679,13 @@ def _claim(trade, item):
     return dict(article_url=item.url, trade=list(trade), published_at=item.published_at.isoformat(), source_title=item.title)
 
 
-def _check_receipt(receipt, trade, item, day):
+def _check_receipt(receipt, trade, item, day, *, allow_unlisted=False):
     if any(receipt.get(field) != value for field, value in _claim(trade, item).items()):
         return []
     target = trade[2]
     official = receipt.get("record")
+    if isinstance(official, dict) and official.get("match_basis") == UNLISTED_BASIS and not allow_unlisted:
+        return []
     if isinstance(official, dict) and verified_official_party(item, target, official, day):
         return [dict(country=official["country"], target=target, basis="official_registry_api",
                      source_url=official["source_url"], article_url=item.url)]
@@ -698,7 +702,7 @@ def _participant_receipt(receipt, trade, item, day):
             receipt.get(field) != value for field, value in _claim(trade, item).items()):
         return False
     official = receipt.get("record")
-    return (isinstance(official, dict) and official.get("country") == "KR"
+    return (isinstance(official, dict) and official.get("match_basis") != UNLISTED_BASIS and official.get("country") == "KR"
             and verified_official_party(item, trade[1], official, day))
 
 
@@ -954,6 +958,8 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
 
     A target named by the current transaction clause can be bound to a
     KRX-listed issuer by its exact, unique legal name in the DART directory.
+    Unlisted targets require additional support from this transaction and
+    a unique full-directory match or a reviewed change of legal name.
     Each result records whether a source-bound target existed, so a later
     presentation fallback never relocates an unresolved named target.
     """
@@ -1039,21 +1045,41 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
                 sites = verified_site_evidence(names[0], [item for _, item in checked.values()], day, renew=renew)
                 observations.extend(sites)
                 stats["site_hits"] += bool(sites)
+                allow_unlisted = not (ambiguous or foreign_target_signal(cluster))
+                identity = None
                 # Registry records and archived publisher quotations must still
                 # belong to the exact present article, actor, action and target.
                 for trade, item in checked.values():
                     receipts = list(archived[item.url])
                     before = (lookup.stats.get("errors"), lookup.stats.get("budget_skipped"))
-                    official = lookup.resolve(item, trade[2]) or lookup.resolve_listed(item, trade[2])
+                    target = trade[2]
+                    subject = unlisted_subject(item, target, day) if allow_unlisted else None
+                    # A reviewed rename must not fall through to a listed namesake.
+                    if subject and subject.identity:
+                        identity = subject.identity
+                        official = None
+                    else:
+                        official = lookup.resolve(item, target) or lookup.resolve_listed(item, target)
+                    if not official and subject:
+                        official = lookup.resolve_unlisted(item, target, subject)
                     if before != (lookup.stats.get("errors"), lookup.stats.get("budget_skipped")):
                         unavailable = True
                     if official:
                         receipts.append(dict(_claim(trade, item), record=official))
                     for receipt in receipts:
-                        evidence = _check_receipt(receipt, trade, item, day)
+                        evidence = _check_receipt(receipt, trade, item, day, allow_unlisted=allow_unlisted)
                         observations.extend(evidence)
                         if evidence and receipt not in stats["retrieved_evidence"]:
                             stats["retrieved_evidence"].append(receipt)
+                # Keep independent, dated address evidence separate from actual
+                # DART receipts. A conflicting directory or overview blocks it.
+                if names[0] in lookup.unlisted_conflicts:
+                    ambiguous = True
+                elif identity and not any(r["basis"] == "official_registry_api" for r in observations):
+                    observations.append(dict(target=names[0], country=identity["country"],
+                                             basis="verified_name_history", source_url=identity["source_url"],
+                                             checked_on=identity["checked_on"], evidence_text=identity["evidence_text"],
+                                             rename_url=identity["rename_source"]["source_url"]))
                 # A KRX-listed buyer or seller named by the same clause is a
                 # Korean participant even while the target is unresolved or
                 # abroad, so the card cannot be treated as a foreign-only deal.
@@ -1080,7 +1106,7 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
                                 publisher_seconds_left -= time.monotonic() - started
                         for _, quote in _target_locations(pages[key], trade[2]):
                             receipt = dict(_claim(trade, item), body_quote=quote)
-                            evidence = _check_receipt(receipt, trade, item, day)
+                            evidence = _check_receipt(receipt, trade, item, day, allow_unlisted=allow_unlisted)
                             if evidence and receipt not in stats["retrieved_evidence"]:
                                 stats["retrieved_evidence"].append(receipt)
                             observations.extend(evidence)

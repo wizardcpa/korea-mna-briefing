@@ -15,10 +15,12 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
+from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
 
+from newsclipper import name_history
 from newsclipper.country_codes import ISO_ALPHA2
 from newsclipper.models import NewsItem
 
@@ -42,6 +44,7 @@ KST = timezone(timedelta(hours=9))
 # overview must still report a Korean head-office address.
 LISTED_BASIS = "dart_listed_exact_name"
 LISTED_CODE_BASIS = "dart_listed_article_stock_code"
+UNLISTED_BASIS = "dart_unlisted_exact_target"
 LISTED_DIRECTORY_TTL_DAYS = 7
 # DART corp codes never change, and every directory match is re-read from the
 # live company overview (legal name, stock code, head-office address). An older
@@ -108,6 +111,11 @@ def valid_official_row(row: dict, day: date) -> bool:
     if registered == "dart":
         if row.get("match_basis") in {LISTED_BASIS, LISTED_CODE_BASIS} and not STOCK_CODE.fullmatch(str(row.get("stock_code") or "")):
             return False
+        if row.get("match_basis") == UNLISTED_BASIS:
+            number = row.get("business_number")
+            if (row.get("stock_code") or not isinstance(number, str) or not number
+                    or name_history.business_number(number) != number):
+                return False
         return bool(re.fullmatch(r"\d{8}", identifier) and country == "KR" and KR_ADDRESS.match(address))
     return bool(registered == "gleif" and re.fullmatch(r"[A-Z0-9]{18}\d{2}", identifier)
                 and row.get("registry_status") == "ISSUED" and row.get("entity_status") == "ACTIVE"
@@ -140,12 +148,49 @@ def _article_stock_codes(item: NewsItem, name: str) -> set[str]:
     return set(re.findall(pattern, item.title + " | " + item.raw_snippet, re.I))
 
 
-def _matches(item: NewsItem, name: str, row: dict) -> bool:
+@dataclass(frozen=True)
+class UnlistedSubject:
+    names: tuple[str, ...]
+    identity: dict | None = None
+
+    def matches(self, legal: str, number: str) -> bool:
+        return (_dart_name(legal) in {_dart_name(n) for n in self.names}
+                and (not self.identity or self.identity["business_number"] == number))
+
+
+def unlisted_subject(item: NewsItem, name: str, day: date) -> UnlistedSubject | None:
+    """Restrict the full-directory fallback to an independently supported company target."""
+    text = item.title + " | " + item.raw_snippet
+    if (item.origin == "dart" or _bound_id(item, name)[1] or LEGAL_SUFFIX.search(_lookup_name(item, name))
+            or re.search(r"사업부|자회사|해외법인|해외 법인|영업권|펀드$|공장$|점포$|부동산$", name)
+            or re.search(rf"(?<!\w){re.escape(name)}\s*[(（]\s*(?:LEI|DART|다트|[0-9]{{6}})", text, re.I)):
+        return None
+    profile = name_history.identity_for_item(name, item, day)
+    if profile:
+        return UnlistedSubject((profile["current_name"], *profile["former_names"]), profile)
+    # A lone short label, a brand or a parent company is insufficient. The
+    # snippet must also explicitly name the subject of an ownership transfer.
+    if not re.fullmatch("[가-힣]{4,30}", name) or _lookup_name(item, name) or name_history.reviewed_identity(name, day):
+        return None
+    token = rf"(?<!\w){re.escape(name)}"
+    if not (re.search(token + r"(?:을|를|의)?(?=\W|$)", item.title)
+            and re.search(token + r"(?:의)?\s*(?:(?:경영권|지분(?:\s*[\d.]+%)?)\s*)?(?:재?매각|인수|공개매수)"
+                          r"|" + token + r"(?:을|를)\s*인수", item.raw_snippet)):
+        return None
+    if re.search(r"브랜드|상표권|사업부|자회사|현지법인|사업자(?:등록)?번호|법인등록번호", text):
+        return None
+    return UnlistedSubject((name,))
+
+
+def _matches(item: NewsItem, name: str, row: dict, day: date) -> bool:
     query = _lookup_name(item, name)
     registry, identifier = _bound_id(item, name)
     if identifier and (row["registry"], row["registry_id"]) != (registry, identifier):
         return False
     if row["registry"] == "dart":
+        if row.get("match_basis") == UNLISTED_BASIS:
+            subject = unlisted_subject(item, name, day)
+            return bool(subject and subject.matches(row["canonical_name"], row["business_number"]))
         if row.get("match_basis") in {LISTED_BASIS, LISTED_CODE_BASIS}:
             codes = _article_stock_codes(item, name)
             if codes or row["match_basis"] == LISTED_CODE_BASIS:
@@ -159,7 +204,7 @@ def _matches(item: NewsItem, name: str, row: dict) -> bool:
 
 
 def verified_official_party(item: NewsItem, name: str, row: dict, day: date) -> bool:
-    return valid_official_row(row, day) and _matches(item, name, row)
+    return valid_official_row(row, day) and _matches(item, name, row, day)
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -396,6 +441,7 @@ class OfficialCountryLookup:
         self.listed = None
         self.listed_directory_path = listed_directory_path
         self.attempted = set()
+        self.unlisted_conflicts = set()
         self.changed = False
         self.stats = dict(requests=0, errors=0, cache_hits=0, unresolved=0, budget_skipped=0, services={})
         for operation in ("dart_directory", "dart_company", "gleif"):
@@ -539,6 +585,48 @@ class OfficialCountryLookup:
             if self.directory is None:
                 self._fetch_directories()
         return self.listed
+
+    def resolve_unlisted(self, item: NewsItem, name: str, subject: UnlistedSubject) -> dict | None:
+        """Use only the existing full snapshot, never a second bulk download."""
+        names = {_dart_name(n) for n in subject.names}
+        self._restore_directory()
+        codes = {code for n in names for code in (self.directory or {}).get(n, ())}
+        if len(codes) > 1 or any(n in (self.listed or {}) for n in names):
+            self.unlisted_conflicts.add(name)
+            return None
+        if not codes:
+            return None
+        code = codes.pop()
+        key = "unlisted-target:" + code
+        cached = self.cache.get(key)
+        if (isinstance(cached, dict) and cached.get("registry_id") == code
+                and cached.get("match_basis") == UNLISTED_BASIS
+                and verified_official_party(item, name, cached, self.day)):
+            self._note("dart_company", "cache_hits")
+            return cached
+        if not self.live or not self.dart_key or key in self.attempted:
+            return None
+        self.attempted.add(key)
+        url = DART + "company.json?" + urllib.parse.urlencode({"corp_code": code, "crtfc_key": self.dart_key})
+        try:
+            overview = self._fetch("dart_company", url, _company_overview)
+        except _RegistryUnavailable:
+            return None
+        legal = overview.get("corp_name")
+        number = name_history.business_number(overview.get("bizr_no"))
+        result = None
+        if (isinstance(legal, str) and number and subject.matches(legal, number)
+                and overview.get("corp_cls") == "E" and not str(overview.get("stock_code") or "").strip()):
+            result = _dart_country(legal, code, overview, self.day)
+        if result:
+            result.update(match_basis=UNLISTED_BASIS, business_number=number)
+            self.cache[key] = result
+            self.changed = True
+            return result
+        self.stats["unresolved"] += 1
+        if overview.get("status") == "000":
+            self.unlisted_conflicts.add(name)
+        return None
 
     def resolve_listed(self, item: NewsItem, name: str) -> dict | None:
         """Bind an exact KRX-listed legal name, then confirm a Korean head office in DART."""
