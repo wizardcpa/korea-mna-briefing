@@ -3741,6 +3741,39 @@ def _valid_dart_party_name(value: object) -> str:
     return party
 
 
+def _unique_deal_headlines(clusters, exclusions):
+    """Last check on the published text, across sections and split history IDs.
+
+    Keep source records separate. Filing templates and truncated headlines
+    can describe unrelated instruments and are never keys for suppression.
+    """
+    winners = {}
+    hidden = set()
+    for cluster in clusters:
+        if cluster.representative.item.origin == "dart" or effective_event_type(cluster.representative) != EVENT_MNA:
+            continue
+        title = delivery_cluster_title(cluster)
+        key = re.sub(r"\s+", " ", html.unescape(title)).strip()
+        if (len(key) < 12 or key.endswith(("…", "...", "⋯")) or not re.search(r"인수|매각|합병|공개매수|영업양[수도]", key)
+                or any(row.item.origin == "dart" for row in cluster.items)):
+            continue
+        winner = winners.get(key)
+        if winner is None:
+            winners[key] = cluster
+            continue
+        # The main grouping pass retains supporting sources. If an alternate
+        # event ID still escapes, never mark that unseen ID as delivered.
+        winner, duplicate = sorted(
+            (winner, cluster), key=lambda c: (len(c.items), _telegram_editorial_sort_key(c)), reverse=True)
+        winners[key] = winner
+        hidden.add(id(duplicate))
+        if exclusions is not None:
+            exclusions.append({"event_id": history_event_id(duplicate), "title": title,
+                               "public_section": _telegram_public_section(duplicate),
+                               "reason": "duplicate_display_headline"})
+    return [cluster for cluster in clusters if id(cluster) not in hidden]
+
+
 def _select_telegram_clusters(
     briefing: Briefing,
     all_clusters: list[IssueCluster],
@@ -3761,6 +3794,7 @@ def _select_telegram_clusters(
              "public_section": _telegram_public_section(cluster), "reason": "low_value_dart_correction"}
             for cluster in all_clusters if id(cluster) not in selectable_ids
         )
+    selectable_clusters = _unique_deal_headlines(selectable_clusters, exclusions)
     # Highlights no longer reserve slots or repeat titles above the body.
     # Keep the return shape for old callers while selecting every card once.
     top_clusters: list[IssueCluster] = []
