@@ -23,7 +23,7 @@ from newsclipper.company_extractor import (
     clean_company_candidate, extract_companies, headline_equity_parties,
     headline_share_disposal_target, headline_sale_process_target, union_merger_company,
     headline_reported_transaction_target, headline_acquisition_financing_target,
-    explicit_funding_recipient, evidence_transaction_target, acquisition_participation_evidence,
+    explicit_funding_recipient, owned_funding_parties, evidence_transaction_target, acquisition_participation_evidence,
     current_subsidiary_tender_evidence,
     target_led_tender_evidence,
     paid_new_share_owner_evidence,
@@ -3836,6 +3836,8 @@ def _transaction_asset_subject(item: ClassifiedItem) -> str:
     if sk_hynix_owner and abbreviated_china_factory:
         return "충칭공장"
 
+    if not any(noun in evidence for noun in ("공장", "사업부", "램프사업", "조명사업")):
+        return ""
     asset_pattern = re.compile(
         r"(?P<asset>(?:(?:[가-힣A-Za-z0-9&.]{1,24}\s+){0,2}"
         r"[가-힣A-Za-z0-9&.]{1,24}\s*)?"
@@ -7422,9 +7424,8 @@ def _funding_event_key(item: ClassifiedItem, normalized: str, action: str) -> st
     if action == "capital-market" and not is_explicit_raise and not investor_led_funding:
         return None
 
-    owner = re.match(r"^\s*(?:\[[^\]]+\]\s*)*(?P<owner>[가-힣A-Za-z0-9&.]{2,30}?)(?:이|가)?\s+(?:품은|인수한)\s+",
-                     item.item.title)
-    if owner and primary_subject and _canonical_company_name(owner["owner"]) in {
+    owned = owned_funding_parties(item.item.title)
+    if owned and primary_subject and _canonical_company_name(owned[0]) in {
             primary_subject, strip_trailing_particle(primary_subject)}:
         # 12/09 "업스테이지가 품은 다음, 600억 투자유치": the owner is not the
         # company raising; when the owned brand cannot be named, use the article.
@@ -7470,7 +7471,10 @@ def _explicit_funding_recipient(item: ClassifiedItem) -> str:
     title = item.item.title
     explicit = explicit_funding_recipient(title, item.item.raw_snippet)
     if explicit:
-        return _contextual_funding_company(item, _canonical_company_name(explicit))
+        name = _canonical_company_name(explicit)
+        if not name and owned_funding_parties(title):
+            name = _normalize(explicit)
+        return _contextual_funding_company(item, name)
     equity_pair = headline_equity_parties(title)
     if equity_pair:
         return _canonical_company_name(equity_pair[1])

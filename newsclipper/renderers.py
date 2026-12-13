@@ -6176,7 +6176,7 @@ def _corroborated_cluster_parties(cluster: IssueCluster) -> dict[str, str]:
 # 12/09 "- 관련 회사: 최대" (삼성전자 "최대 20조원"), DART table labels read
 # as parties ("금액", "매출 등", "채권 잔액") and 12/08 "기타수익거래".
 _NOT_COMPANY_WORDS = frozenset({"최대", "최소", "최고", "최초", "최근", "최종", "규모", "총액", "기타수익거래",
-                                "기타비용거래", "자대위"})  # 12/08 "자본시장대전환위, 자대위"
+                                "기타비용거래", "자대위", "커뮤니티", "회사간", "주요주주", "과반", "재협상"})
 
 
 def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
@@ -6294,6 +6294,11 @@ def _telegram_cluster_related_companies_with_entity_identity(
                           and reference.get("kind") == "person")
     position = 0
     for item_index, classified in enumerate(cluster.items):
+        # A second transaction affected by the lead story has different
+        # counterparties, even if a reporter mentions both in the headline.
+        if (classified is not primary
+                and re.search(r"불똥이?\s*튄|여파로\s*번진", classified.item.title)):
+            continue
         structured_parties = classified.item.metadata.get("transaction_parties")
         if not isinstance(structured_parties, list):
             structured_parties = []

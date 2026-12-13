@@ -1240,11 +1240,19 @@ def is_relevant(
             reason = "investment_management_mandate"
         elif item.metadata.get("_divestiture_financial_recap"):
             reason = "divestiture_financial_recap"
+        elif re.search(r"(?:매각|인수|합병)\s*(?:무산|불발|실패|철회)에도\s*(?:불구하고\s*)?"
+                       r"(?:[가-힣]+\s+)?(?:승진|연임|선임|발탁)", title):
+            reason = "personnel_change_after_failed_deal"
+        elif (re.search(r"거래소(?:만|에|의)?\s*(?:대주주\s*)?지분\s*강제\s*매각", title)
+              and re.search(r"논란|비판|반발|형평성|민간\s*소유", title)
+              and re.search(r"지분.{0,10}(?:제한|규제|상한)|공청회", item.raw_snippet)
+              and not re.search(r"매각\s*(?:명령|계약|결정|완료)|의결|입법예고|법안\s*발의", title)):
+            reason = "ownership_policy_commentary"
         elif is_operating_contract(title, item.raw_snippet):
             reason = "operating_contract"
         elif is_property_only_report(title, item.raw_snippet):
             reason = "property_asset"
-        elif (re.search(r"클러스터|창업단지|창업캠퍼스", title)
+        elif (re.search(r"클러스터|창업단지|창업캠퍼스|\d+\s*기\b", title)
               and is_funding_program_cumulative_result(title, item.raw_snippet)):
             reason = "funding_program_total"
         if reason:

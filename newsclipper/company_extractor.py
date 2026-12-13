@@ -1663,6 +1663,18 @@ def acquisition_participation_evidence(title: str, snippet: str = "") -> dict[st
             "evidence_clause": lead.group(0), "stake_clause": stake_clause}
 
 
+def owned_funding_parties(title: str) -> tuple[str, str] | None:
+    """Read the owner and the recipient named before a headline raise."""
+    owned = re.match(
+        r"^\s*(?:\[[^\]]+\]\s*)*(?P<owner>[가-힣A-Za-z0-9&.+㈜-]{2,40}?)"
+        rf"(?:(?:이|가)?\s+(?:품은|인수한)|\s+품에\s+안긴)\s+(?P<recipient>{COMPANY_CORE})\s*[,，]"
+        r"[^…⋯]{0,30}투자\s*유치", title,
+    )
+    if not owned or re.search(r"(?:사|기업|업체|회사|스타트업|법인)$", owned["recipient"]):
+        return None
+    return owned["owner"], owned["recipient"]
+
+
 def explicit_funding_recipient(title: str, snippet: str = "") -> str:
     """Bind a raise to its recipient, including previously unknown companies.
 
@@ -1674,13 +1686,18 @@ def explicit_funding_recipient(title: str, snippet: str = "") -> str:
         return operator["operator"]
     # "삼성이 품은 레인보우로보틱스, 500억 투자 유치": the owner introduces
     # the company that raises.
-    owned = re.match(
-        rf"^\s*(?:\[[^\]]+\]\s*)*{COMPANY_CORE}(?:이|가)?\s+(?:품은|인수한)\s+(?P<recipient>{COMPANY_CORE})\s*[,，]"
-        r"[^…⋯]{0,30}투자\s*유치", title,
-    )
-    if owned and not re.search(r"(?:사|기업|업체|회사|스타트업|법인)$", owned["recipient"]):
-        if recipient := clean_company_candidate(owned["recipient"]):
+    if owned := owned_funding_parties(title):
+        owner, name = owned
+        if recipient := clean_company_candidate(name):
             return recipient
+        # An ordinary word may double as a brand. Require the lead to
+        # repeat the owner, a service descriptor and the brand as subject.
+        if re.search(
+            rf"(?<!\w){re.escape(owner)}(?:이|가)?\s+(?:인수한|품은)\s+"
+            rf"(?:포털|플랫폼|브랜드|앱)(?:\s+서비스)?\s+{re.escape(name)}[은는이가]\s+"
+            r"[^.!?…]{0,60}(?:투자금|투자를?\s*유치)", snippet,
+        ):
+            return name
     # 12/01 "교보증권, 뮤즈엠 IPO 주관계약…시리즈B 리드 투자자로도 참여": the
     # lead is the investor; the round belongs to the company it invested in.
     investor_lead = re.match(
@@ -1760,7 +1777,7 @@ def explicit_funding_recipient(title: str, snippet: str = "") -> str:
             return name
     recipient_led = re.match(
         rf"^\s*(?:\[[^\]]+\]\s*)*[\"'‘“]*(?P<name>{COMPANY_CORE})[\"'’”]*\s*[,，]\s*"
-        rf"{COMPANY_NAME}(?:으로부터|로부터|에서|서)\s+"
+        rf"{COMPANY_NAME}(?:\s+등)?(?:으로부터|로부터|에서|서)\s+"
         r"[^.!?…⋯,，]{0,65}?투자\s*유치", recipient_title, flags=re.IGNORECASE,
     )
     if recipient_led and not re.match(

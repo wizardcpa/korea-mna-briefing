@@ -45,6 +45,7 @@ from newsclipper.company_extractor import (
     primary_transaction_evidence_snippet,
     headline_primary_transaction_target,
     explicit_funding_recipient,
+    owned_funding_parties,
     funding_operator_evidence,
     issuer_led_consortium_evidence,
     is_plausible_transaction_entity,
@@ -1705,6 +1706,7 @@ def _receipt_identity_comparison_facts(
     inquiry_steps: dict[tuple[str, str], set[str]] = {}
     wanted_owner_results: dict[tuple[str, str], set[str]] = {}
     wanted_scopes: dict[tuple[str, str], set[str]] = {}
+    owned_raises: dict[tuple[tuple[str, str], str], str] = {}
     wanted_bridges: dict[str, tuple[list[set[str]], str, set[str], list[str]]] = {}
     merger_reviews: dict[str, set[str]] = {}
     signed_exchanges = {
@@ -1721,6 +1723,12 @@ def _receipt_identity_comparison_facts(
         # A source-named person need not resolve as a company. Bridge an
         # otherwise unscoped signing/closing only to a verified sent inquiry
         # with the exact same inquirer and target in the same order.
+        if event_id.startswith("event:funding:") and ":amount:" in event_id:
+            for row in items:
+                pair = owned_funding_parties(row.item.title)
+                if pair and explicit_funding_recipient(row.item.title, row.item.raw_snippet) == pair[1]:
+                    amount = event_id.split(":", 3)[-1]
+                    owned_raises[pair, amount] = event_id
         if event_id.startswith("event:article:") and len(items) == 1:
             step = re.fullmatch(r"([가-힣A-Za-z0-9&.]+)\s*[,，]\s*([가-힣A-Za-z0-9&.]+)\s+"
                                 r"인수\s*(?:(?:본)?계약\s*체결|완료|종결)[.!]?", items[0].item.title.strip())
@@ -1778,7 +1786,7 @@ def _receipt_identity_comparison_facts(
             wanted.setdefault(next(iter(signatures)), set()).add(event_id)
     if not (wanted or wanted_analyses or wanted_corrections or wanted_owner_results or wanted_scopes
             or inquiry_steps or wanted_bridges or named_deal_parties or operator_purchases or merger_reviews
-            or signed_exchanges or known_transfers or own_sale_responses) or not cards:
+            or signed_exchanges or known_transfers or own_sale_responses or owned_raises) or not cards:
         return {}
     current_time = as_of or (max(sent_at for _title, _url, sent_at in cards) if cards else None)
     from newsclipper.classifier import classify_item
@@ -1799,6 +1807,16 @@ def _receipt_identity_comparison_facts(
         }
         if not sent_entries:
             continue
+        # A legacy receipt can be indexed under the parent. Match both
+        # parties and the precise round amount before restoring that fact.
+        if owned_raises and timedelta(0) < current_time - sent_at <= FUNDING_NEWS_WINDOW:
+            pair = owned_funding_parties(title)
+            if pair and not _round_facts(title):
+                amounts = _funding_material_amount_discriminators(title)
+                if len(amounts) == 1:
+                    amount = next(iter(amounts))
+                    if funding_id := owned_raises.get((pair, amount)):
+                        result.setdefault(funding_id, set()).add(amount)
         # A legacy short-name ledger can omit the issuer's actual public
         # response. Compare only the same quoted response about its own sale.
         if own_sale_responses and timedelta(0) < current_time - sent_at <= HEADLINE_BRIDGE_WINDOW:

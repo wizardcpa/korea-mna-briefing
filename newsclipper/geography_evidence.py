@@ -525,7 +525,13 @@ def _location_evidence(text: str, name: str) -> list[tuple[str, str]]:
     for sentence in re.split(r"(?<=[.!?。])\s+|[|\r\n]+", html.unescape(text)):
         if re.search(r"과거|이전\s*본사|본사.{0,20}(?:이전할|옮길|예정)", sentence):
             continue
+        if not re.search(target, sentence, re.I):
+            continue
         for country, places in _PLACES.items():
+            # Every binding below requires a literal place in this same
+            # sentence. Avoid building party-specific patterns otherwise.
+            if not re.search(places, sentence, re.I) and not (country == "KR" and "국내" in sentence):
+                continue
             location = rf"(?:{places})"
             patterns = [
                 rf"{location}(?:에|에다)\s*본사(?:를|을)\s*(?:둔|두고\s*있는)\s*{target}{boundary}",
