@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from newsclipper.sale_objects import subsidiary_sale, whole_operator_bid
+from newsclipper.sale_objects import named_share_sale, subsidiary_sale, whole_operator_bid
 from newsclipper.editorial_updates import BEAR_HUG_TOPIC, disclosed_family_gift, quoted_sale_subject, supervision_topic
 
 from newsclipper import regex as re
@@ -3120,6 +3120,8 @@ def _specific_sale_object(item: ClassifiedItem) -> str:
         seller, place = sale
         if owner := _canonical_company_name(seller):
             return owner + place + "법인"
+    if deal := named_share_sale(item.item.title, item.item.raw_snippet):
+        return _canonical_company_name(deal[1])
     if operator := whole_operator_bid(item.item.title, item.item.raw_snippet):
         return _canonical_company_name(operator)
     return ""

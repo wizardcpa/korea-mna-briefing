@@ -3,7 +3,7 @@ from __future__ import annotations
 from newsclipper.proposal_clusters import proposal
 from newsclipper.sale_packages import sale_package
 
-from newsclipper.sale_objects import subsidiary_sale
+from newsclipper.sale_objects import named_share_sale, subsidiary_sale
 from newsclipper.tender_responses import pending_tender
 from newsclipper.editorial_updates import (
     bidder_entry,
@@ -7360,6 +7360,10 @@ def _article_id(item: ClassifiedItem) -> str:
 
 
 def _cluster_transaction_parties(cluster: IssueCluster) -> list[str]:
+    if len(cluster.items) == 1:
+        item = cluster.items[0].item
+        if item.origin != "dart" and (parties := named_share_sale(item.title, item.raw_snippet)):
+            return list(parties)
     if review := proposal(cluster):
         return review["parties"]
     if termination := termination_evidence(cluster):

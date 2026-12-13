@@ -42,3 +42,23 @@ def whole_operator_bid(title: str, snippet: str) -> str:
         r"지분\s*100\s*%\s*인수(?:를)?\s*(?:추진|검토|협상)", snippet,
     ))
     return next(iter(targets)) if len(targets) == 1 else ""
+
+
+_PRICED_SALE = re.compile(
+    r"^(?:\[[^\]]*\]\s*)*(?P<seller>[가-힣A-Za-z0-9&]{2,30})[,，]\s*"
+    r"(?P<target>[가-힣A-Za-z0-9&]{2,30})\s+(?P<buyer>[가-힣A-Za-z0-9&]{2,30})에게?\s+"
+    r"[\d,.]+\s*억(?:\s*원)?(?:에)?\s*매각(?=$|[\s,…⋯])"
+)
+
+
+def named_share_sale(title: str, snippet: str) -> tuple[str, str, str] | None:
+    """Resolve 'seller, target to buyer for price' only with an identified share transfer."""
+    m = _PRICED_SALE.match(title)
+    if not m or m["target"] in {"자회사", "지분", "계열사", "주식", "법인", "회사", "사업부", "보유지분"}:
+        return None
+    if len(set(m.groups())) != 3 or not re.search(
+        rf"(?<![가-힣A-Za-z0-9]){re.escape(m['target'])}(?:의)?\s+(?:발행\s*)?(?:주식|지분)\s*전량",
+        snippet,
+    ):
+        return None
+    return m["seller"], m["target"], m["buyer"]

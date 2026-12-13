@@ -58,6 +58,15 @@ class SaleProposalTests(unittest.TestCase):
         row.item.raw_snippet = "다라마의 매각설이 거론된다."
         self.assertIsNone(_headline_ownership_event_id(row))
 
+    def test_named_buyer_does_not_replace_the_sold_company(self):
+        from newsclipper.sale_objects import named_share_sale
+        title = "대상, 홍보에너지 VIG에 705억 매각…창업일가 지분도 정리"
+        row = self.row(title, "VIG파트너스는 홍보에너지 발행주식 전량을 인수했다.")
+        cluster = IssueCluster("deal", row, [row])
+        self.assertEqual(history_event_id(cluster), "event:ownership-transfer:홍보에너지")
+        self.assertEqual(_cluster_transaction_parties(cluster), ["대상", "홍보에너지", "VIG"])
+        self.assertIsNone(named_share_sale(title, "다른기업 지분 전량을 인수했다."))
+
     def test_owner_of_named_sale_asset_is_not_the_target(self):
         response = self.row('웅진, 렉스필드CC 매각설에 "검토 중"')
         commentary = self.row("웅진, 렉스필드CC 편입 때 961억 회계이익…2년도 안 돼 매각 추진",
