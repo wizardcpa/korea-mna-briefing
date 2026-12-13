@@ -217,6 +217,18 @@ def _confirmed_control_sale(item):
     return lead
 
 
+# A company-led outcome names the subject; after a comma the company
+# could be the seller, so require an explicit sale of its own control.
+_SALE_OUTCOME = re.compile(
+    rf"^(?:\[[^\]]+\]\s*)*{Q}(?P<target>{_PARTY}){Q}"
+    r"(?:\s+(?:경영권\s*)?|[,，]\s*경영권\s*)"
+    r"(?:매각\s*(?:(?:또(?:다시)?|결국|전격|계획|절차)\s*)?(?:무산|불발|결렬|철회|재개|재추진)"
+    r"|재매각\s*(?:추진|개시|착수))\s*$"
+)
+_SALE_ASSET = (r"(?:지분|주식|자사주|보유주|보통주|우선주|채권|회사채|사업부(?:문)?|영업권|"
+               r"계열사|자회사|법인|공장|사옥|부동산|빌딩|부지|자산|점포|지점|매장|골프장|병원선)")
+
+
 def _article_trade(item):
     """A direct actor/object pair, not a list of companies mentioned in a story."""
     if item.origin == "dart":
@@ -256,6 +268,16 @@ def _article_trade(item):
     actor = _ACTOR.match(head)
     if _INCIDENTAL.search(head):
         return None
+    if outcome := _SALE_OUTCOME.fullmatch(head):
+        from newsclipper.company_extractor import is_plausible_transaction_entity
+        target = outcome["target"]
+        if (target in _UNBOUND or re.search(_SALE_ASSET + r"$", target)
+                or not is_plausible_transaction_entity(target)
+                or re.search(rf"(?<![가-힣A-Za-z0-9]){re.escape(target)}"
+                             rf"(?:점|[의이가은는]?\s+(?:[가-힣A-Za-z0-9.%]{{1,12}}\s*)?{_SALE_ASSET})"
+                             r"[^.!?…|]{0,24}매각", item.raw_snippet)):
+            return None
+        return "open_sale", "", target
     if not actor:
         sale = _OPEN_SALE.match(head)
         if sale and sale[1] not in _UNBOUND:
@@ -274,6 +296,7 @@ def _article_trade(item):
         return None
     target = match["target"].rstrip("'’")
     if (target in _UNBOUND or target == actor["actor"] or not re.search(r"[가-힣A-Za-z]", target)
+            or (_SALE_OUTCOME.fullmatch(tail) and re.search(_SALE_ASSET + r"$", target))
             or re.search(r"\d(?:억|조|원|만)|\d%", target)):
         return None
     # More than one named object is not one legal target.
