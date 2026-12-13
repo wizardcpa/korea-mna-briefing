@@ -131,6 +131,7 @@ from newsclipper.filing_parties import is_form_label
 from newsclipper.models import Briefing, ClassifiedItem
 from newsclipper.preflight import canonical_article_url, coalesce_history_event_clusters
 from newsclipper.sources.title_recovery import complete_headline_prefix, is_truncated_title
+from newsclipper.same_event_reports import corroborated_holder_result
 from newsclipper.taxonomy import (
     split_launch_entity,
     CONTROL_INTERNAL_REORGANIZATION,
@@ -3494,6 +3495,8 @@ def _is_public_governance_cluster(cluster: IssueCluster) -> bool:
         for item in cluster.items
     ):
         return True
+    if corroborated_holder_result(cluster.items):
+        return True
     if any(_has_named_current_governance_action(item) for item in cluster.items):
         return True
     if any(
@@ -6280,7 +6283,7 @@ def _corroborated_cluster_parties(cluster: IssueCluster) -> dict[str, str]:
 # 12/09 "- 관련 회사: 최대" (삼성전자 "최대 20조원"), DART table labels read
 # as parties ("금액", "매출 등", "채권 잔액") and 12/08 "기타수익거래".
 _NOT_COMPANY_WORDS = frozenset({"최대", "최소", "최고", "최초", "최근", "최종", "규모", "총액", "기타수익거래",
-                                "기타비용거래", "자대위", "커뮤니티", "회사간", "주요주주", "과반", "재협상"})
+                                "기타비용거래", "자대위", "커뮤니티", "회사간", "주요주주", "과반", "재협상", "설계"})
 
 
 def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
