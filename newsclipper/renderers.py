@@ -1399,16 +1399,20 @@ def _markdown_item(
     termination: dict | None = None,
 ) -> list[str]:
     editorial = editorial_item or item
-    title = termination["title"] if termination else disclosure_title or item.item.title
+    package = sale_package([item])
+    announcement = termination or package
+    title = announcement["title"] if announcement else disclosure_title or item.item.title
     lines = [f"### {title}"]
-    companies = "" if termination else filing_display_text(item.item, _companies(item))
+    companies = "" if announcement else filing_display_text(item.item, _companies(item))
     if companies:
         lines.append(f"- 관련 회사: {companies}")
     display_section = display_section_override or _display_section(item)
     if display_section != editorial.stage:
         lines.append(f"- 표시 섹션: {display_section}")
     lines.append(f"- 수집 기준 기사시각: {_fmt_optional_dt(item.item.published_at)}")
-    if not termination:
+    if package:
+        lines.append("- " + package["terms"])
+    elif not termination:
         lines.append(f"- 요약: {filing_display_text(item.item, item.summary) if disclosure_title else item.summary}")
     status_label = _telegram_title_tag(editorial)
     if status_label:
@@ -1453,10 +1457,14 @@ def _html_card(
         tags.append(geography_label)
     tags.append(editorial.sector)
     tag_html = "".join(f"<span class=\"tag\">{html.escape(tag)}</span>" for tag in tags)
-    title = termination["title"] if termination else disclosure_title or item.item.title
+    package = sale_package([item])
+    announcement = termination or package
+    title = announcement["title"] if announcement else disclosure_title or item.item.title
     summary = filing_display_text(item.item, item.summary) if disclosure_title else item.summary
+    if package:
+        summary = package["terms"]
     summary_html = "" if termination else f'<div class="summary">{html.escape(summary)}</div>'
-    companies = "" if termination else filing_display_text(item.item, _companies(item))
+    companies = "" if announcement else filing_display_text(item.item, _companies(item))
     company_html = f"<div class=\"company\">{html.escape(companies)}</div>" if companies else ""
     time_html = f"<div class=\"time\">수집 기준 기사시각: {html.escape(_fmt_optional_dt(item.item.published_at))}</div>"
     return f"""<article class="card">

@@ -6,10 +6,12 @@ target. Neither a common purchase price nor a common investor is an identity.
 
 from collections import Counter, defaultdict
 from datetime import date, timedelta
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 
 from newsclipper import regex as re
-from newsclipper.amounts import canonical_korean_won_amount, format_korean_won_amount, iter_korean_won_amounts
+from newsclipper.amounts import (
+    canonical_korean_won_amount, financing_or_valuation_role, format_korean_won_amount, iter_korean_won_amounts,
+)
 from newsclipper.dedupe import independent_publisher_count
 from newsclipper.entity_identity import compact_entity_text
 from newsclipper.issues import IssueCluster
@@ -18,7 +20,13 @@ _NAME = r"[가-힣A-Za-z0-9&]{2,30}"
 _BUYER = rf"{_NAME}(?:\s+PE)?"
 _CHANGED = re.compile(r"정정|조건\s*변경|무산|철회|결렬|부인|매각설|인수설|계약\s*해지|(?:거래|인수|매각)\s*(?:완료|종결)(?!\s*(?:예정|앞둬|목표))")
 _OPERATOR = re.compile(
-    rf"^(?P<buyer>{_BUYER}),\s*['‘]?(?P<brand>{_NAME})['’]?\s+(?P<ratio>\d+(?:\.\d+)?)%\s*인수\s*합의"
+    rf"^(?:\[[^]]+\]\s*)?(?P<buyer>{_BUYER})[,，]\s*['‘]?(?P<brand>{_NAME})['’]?\s+"
+    r"(?:국내\s*)?(?:운영사\s*)?(?:지분\s*)?(?P<ratio>\d+(?:\.\d+)?)\s*%\s*"
+    r"(?:인수|매입)\s*(?:합의|결정|계약)(?!\s*(?:전|설|예정|추진|검토|불발|미정|가능))"
+)
+_COMBINED_INVESTMENT = re.compile(
+    r"구주\s*(?:매입|인수)?(?:과|와|[·+])?\s*신주\s*(?:인수|매입)(?:에|를\s*합쳐)?\s*"
+    r"(?:총|합계)\s*(?:약\s*)?$"
 )
 _SIGNED_UNIT = re.compile(
     rf"^(?P<buyer>{_BUYER}),\s*(?P<owner>{_NAME})\s+(?P<unit>{_NAME})\s*사업부(?:문)?\s*인수"
@@ -44,7 +52,7 @@ def _operator_sale(clusters, filing):
     cash = str(fields.get("transaction_amount", "")).replace(",", "")
     if (meta.get("transaction_type") != "sale" or meta.get("dart_detail_status") != "ok"
             or meta.get("dart_is_correction") or not seller or not isinstance(target, str)
-            or roles.get("target") != [target] or not target or not cash.isdigit() or not int(cash)):
+            or roles.get("target") != [target] or not target or not re.fullmatch(r"[0-9]{1,24}", cash)):
         return
     try:
         closing = date.fromisoformat(str(fields.get("closing_date", "")))
@@ -63,12 +71,19 @@ def _operator_sale(clusters, filing):
             buyer, brand, ratio = match.groups()
             if not 50 < Decimal(ratio) <= 100:
                 continue
-            relation = rf"{re.escape(brand)}(?:의)?\s*국내\s*운영사(?:인)?\s*{re.escape(target)}(?:의)?\s*지분\s*{re.escape(ratio)}%"
-            if not re.search(relation, item.raw_snippet) or buyer not in item.raw_snippet:
-                continue
-            for amount in iter_korean_won_amounts(item.raw_snippet):
-                if re.search(r"구주\s*(?:매입|인수)?[과와]?\s*신주\s*인수에\s*총\s*$", item.raw_snippet[:amount.start]):
-                    anchors.append((buyer, brand, ratio, amount.eok, row))
+            ratio = format(Decimal(ratio).normalize(), "f")
+            relation = re.compile(
+                rf"{re.escape(brand)}['’]?(?:의)?\s*국내\s*운영사(?:인)?\s*{re.escape(target)}(?:의)?\s*"
+                rf"지분\s*{re.escape(ratio)}(?:\.0+)?\s*%"
+            )
+            # Search providers concatenate snippets for the same URL. A total
+            # from another snippet might describe a different transaction.
+            for snippet in item.raw_snippet.split("|"):
+                if not relation.search(snippet) or buyer not in snippet:
+                    continue
+                for amount in iter_korean_won_amounts(snippet):
+                    if _COMBINED_INVESTMENT.search(snippet[:amount.start]):
+                        anchors.append((buyer, brand, ratio, amount.eok, row))
     if len({a[:4] for a in anchors}) != 1:
         return
     buyer, brand, ratio, total, primary = min(anchors, key=lambda a: a[-1].item.url)
@@ -92,8 +107,8 @@ def _operator_sale(clusters, filing):
         if seller not in item.title or brand not in item.title or "경영권" not in item.title:
             continue
         for snippet in item.raw_snippet.split("|"):
-            if not (target in snippet and buyer in snippet and "신주인수" in snippet
-                    and re.search(rf"{re.escape(buyer)}\s*{re.escape(ratio)}(?:\.0+)?%", snippet)):
+            if not (target in snippet and re.search(r"신주\s*인수", snippet)
+                    and re.search(rf"{re.escape(buyer)}(?:의)?\s*(?:지분율은?\s*)?{re.escape(ratio)}(?:\.0+)?\s*%", snippet)):
                 continue
             for amount in iter_korean_won_amounts(snippet):
                 if re.match(r"\s*에\s*발행", snippet[amount.end:]):
@@ -110,19 +125,21 @@ def _operator_sale(clusters, filing):
         named = re.search(rf"경영권(?:을)?\s+({_BUYER})에(?:게)?\s*(?:매각|넘)", row.item.title)
         if named and not named[1][0].isdigit() and named[1] not in (buyer, buyer + "코리아"):
             return
-        if "지분가치" in row.item.title and "구주" in row.item.title:
-            continue
-        if any(abs(a.eok - secondary) >= Decimal("0.5") and abs(a.eok - total) >= Decimal("0.5")
-               for a in iter_korean_won_amounts(row.item.title)):
-            return
+        for amount in iter_korean_won_amounts(row.item.title):
+            prefix = row.item.title[:amount.start]
+            if re.search(r"지분\s*가치(?:는|가)?\s*(?:약\s*)?$", prefix):
+                continue
+            if min(abs(amount.eok - value) for value in (secondary, subscription, total)) >= Decimal("0.5"):
+                return
     parties = {"buyer": buyer, "seller": seller, "target": target}
+    rounded = secondary.quantize(Decimal("1"), rounding=ROUND_HALF_UP)
     return parts, primary, {
         "kind": "operator_sale", "parties": parties, "country_source": primary.item.url,
         "title": f"{buyer}, {seller}의 {brand} 국내 운영사 {target} 경영권 인수 합의",
-        "terms": (f"구주 약 {format_korean_won_amount(round(secondary))} · 신주 {format_korean_won_amount(subscription)}"
+        "terms": (f"구주 약 {format_korean_won_amount(rounded)} · 신주 {format_korean_won_amount(subscription)}"
                   f" · 총투자 약 {format_korean_won_amount(total)} · 거래 후 지분율 {ratio}% · 종결 예정일 {closing:%Y.%m.%d}"),
         "facts": ["control:control_transfer", "stake-ratio:" + ratio, "price:" + canonical_korean_won_amount(total),
-                  "condition:secondary-eok:" + str(round(secondary)), "condition:subscription-eok:" + format(subscription.normalize(), "f"),
+                  "condition:secondary-eok:" + str(rounded), "condition:subscription-eok:" + format(subscription.normalize(), "f"),
                   "condition:expected-closing:" + closing.isoformat()],
         "source_urls": [primary.item.url, source.item.url, filing.item.url],
     }
@@ -141,6 +158,7 @@ def _division_sale(clusters, primary, match):
     if not contract:
         return
     seller, description = contract.groups()
+
     def addresses_unit(row):
         title = row.item.title
         if row.item.origin == "dart" or not _in_window(row, primary) or buyer not in title or "사업" not in title:
@@ -161,6 +179,8 @@ def _division_sale(clusters, primary, match):
             if "매각" not in title:
                 continue
             values = list(iter_korean_won_amounts(title))
+            if any(financing_or_valuation_role(title, amount.start, amount.end) for amount in values):
+                return
             if len(values) > 1:
                 return
             if values:
@@ -188,8 +208,9 @@ def _division_sale(clusters, primary, match):
     price, sources = priced.popitem()
     if price not in bridge or independent_publisher_count(sources) < 2:
         return
-    if any(label != unit and not sites.intersection(unit_evidence[unit])
-           for label, sites in list(unit_evidence.items())):
+    included_stakes = unit_evidence.get(unit, set())
+    if any(label != unit and not sites.intersection(included_stakes)
+           for label, sites in unit_evidence.items()):
         return
     target = f"{seller} {unit} 사업부"
     scope = next((row for row in sources if re.search(

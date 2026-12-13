@@ -6,7 +6,9 @@ from newsclipper.config import load_queries
 from newsclipper.event_history import history_event_id, material_event_facts
 from newsclipper.issues import IssueCluster
 from newsclipper.models import NewsItem
-from newsclipper.renderers import _telegram_cluster_lines, _telegram_delivered_facts, public_cluster_section
+from newsclipper.renderers import (
+    _html_card, _markdown_item, _telegram_cluster_lines, _telegram_delivered_facts, public_cluster_section,
+)
 from newsclipper.sale_packages import fold_sale_packages
 from newsclipper.target_market import prepare_target_markets
 
@@ -70,9 +72,24 @@ class SalePackagesTests(unittest.TestCase):
                       "거래 후 지분율 91%", "종결 예정일 2026.12.30", "20261210800564"):
             self.assertIn(label, text)
         self.assertNotIn("575억", text)
+        for output in ("\n".join(_markdown_item(cluster.representative)), _html_card(cluster.representative)):
+            self.assertIn("신주 172.9억 원", output)
+            self.assertIn("에프지코리아 경영권 인수 합의", output)
         for facts in (material_event_facts(cluster), _telegram_delivered_facts(cluster)):
             self.assertEqual({f for f in facts if f.startswith("price:")}, {"price:523억원"})
             self.assertNotIn("status:completed", facts)
+
+    def test_operator_proof_needs_same_observation_and_agreed_buyer(self):
+        items = operator_sources()
+        items[1].title = "H&Q, ‘파이브가이즈’ 운영사 지분 91.0% 인수 결정"
+        items[1].raw_snippet = items[1].raw_snippet.replace("구주 매입과 신주 인수에 총", "구주·신주 매입에 총 약")
+        self.assertEqual(len(fold(items)), 1)
+        items = operator_sources()
+        items[1].raw_snippet = items[1].raw_snippet.replace("구주", "| 다른 회사의 구주")
+        self.assertEqual(len(fold(items)), len(items))
+        items = operator_sources()
+        items.append(news("third.kr", "한화갤러리아, 파이브가이즈 경영권 새회사에 매각", ""))
+        self.assertEqual(len(fold(items)), len(items))
 
     def test_unrelated_party_conflict_or_stale_terms_do_not_form_package(self):
         for field, value in (("wrong_target", "별도법인"), ("new_amount", "272억"), ("old", None), ("revision", None)):
