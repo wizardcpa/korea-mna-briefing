@@ -1,6 +1,8 @@
 """Publish the location of the acquired business, separately from deal direction."""
 from __future__ import annotations
 
+from newsclipper import target_history
+from newsclipper.official_sites import verified_site_evidence
 from newsclipper.sale_packages import sale_package
 
 from collections import defaultdict
@@ -880,6 +882,40 @@ def _listed_participant(pairs, lookup, archived, day, stats) -> bool:
     return False
 
 
+def _past_target_evidence(checked, history, archived, stats, as_of):
+    # Replay only the records archived against this exact input. Revalidate
+    # country, issuer, dates, industry and price just as on the live path.
+    pairs = list(checked.values())
+    trade, item = pairs[0]
+    claim = _claim(trade, item)
+    for receipt in archived.get(item.url, ()):
+        if (isinstance(receipt.get("history"), list)
+                and all(receipt.get(k) == v for k, v in claim.items())):
+            history = receipt["history"]
+            break
+    found, ambiguous = target_history.matches(history, pairs, as_of)
+    if found:
+        stats["retrieved_evidence"].append(dict(claim, history=found))
+        stats["history_hits"] += 1
+    return [target_history.evidence(r) for r in found], ambiguous
+
+
+def _unresolved_reason(result, names, ambiguous, limited, unavailable):
+    if result["reason"] == "conflicting_target_countries":
+        return "conflicting_evidence"
+    if not names:
+        return "target_unbound"
+    if len(names) > 1:
+        return "multiple_targets"
+    if ambiguous:
+        return "ambiguous_identity"
+    if limited:
+        return "publisher_limit"
+    if unavailable:
+        return "registry_unavailable"
+    return "no_target_evidence"
+
+
 def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datetime, allow_network=False,
                                        cache_path=None, archived_evidence=None, listed_directory_path=None):
     """Check target evidence after quality review, without changing identity or ledger facts.
@@ -894,17 +930,35 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
     day = as_of.astimezone(KST).date()
     profiles = _profiles(day)
     stats = dict(examined=0, resolved=0, conflicts=0, unbound=0, page_requests=0,
-                 page_errors=0, retrieved_evidence=[])
+                 page_errors=0, retrieved_evidence=[], history_hits=0, site_hits=0, unresolved_reasons={})
     sources = defaultdict(dict)
+    new_observations = []
     for member in evidence_items:
         item = member.item
-        if _dated_source(item, as_of) and (trade := _article_trade(item)) and trade[1]:
+        if not _dated_source(item, as_of):
+            continue
+        trade = _article_trade(item)
+        if cache_path:
+            new_observations.extend(target_history.observations(item, trade, as_of))
+        if trade and trade[1]:
             sources[_trade_key(trade)][canonical_article_url_key(item.url)] = (trade, item)
     archived = defaultdict(list)
     for row in archived_evidence or []:
         if isinstance(row, dict) and isinstance(row.get("article_url"), str):
             archived[row["article_url"]].append(row)
-    articles, entities = load_country_cache(cache_path, day)
+    publication = {}
+    articles, entities = load_country_cache(cache_path, day, publication=publication)
+    history = target_history.load_history(publication, as_of)
+    # Retry targets missed by resource limits first on their next appearance.
+    # Sorting this private pass must not reorder cards or create a new send.
+    pending = publication.get("pending")
+    retry = {name for name, stamp in pending.items() if isinstance(name, str)
+             and (seen := _day(stamp)) and 0 <= (day - seen).days <= 14} if isinstance(pending, dict) else set()
+    waitlist = {name: pending[name] for name in retry}
+    if retry:
+        def priority(cluster):
+            return not any((trade := _article_trade(m.item)) and trade[2] in retry for m in cluster.items)
+        clusters = sorted(clusters, key=priority)
     # A source reached late in the pass still gets its reserved share of I/O time.
     publisher_seconds_left = 5.0
     lookup = OfficialCountryLookup(entities, day, allow_network, time.monotonic() + 10, 2.0, max_requests=14,
@@ -919,27 +973,39 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
         observations = list(record["evidence"])
         linked, overseas_parties = _participant_countries(cluster, profiles)
         target_bound = None
+        names = []
+        ambiguous = limited = unavailable = False
         if record["reason"] == "target_not_located":
             stats["examined"] += 1
             bound = {}
+            subjects = {}
             for member in cluster.items:
                 if _dated_source(member.item, as_of) and (trade := _article_trade(member.item)):
                     key = _trade_key(trade)
+                    subjects[key[2]] = trade[2]
                     bound.setdefault(key, dict(sources.get(key, {})))[canonical_article_url_key(member.item.url)] = (trade, member.item)
             # Several purported targets in one card cannot establish a country for the whole card.
-            targets = {key[2] for key in bound}
-            target_bound = bool(targets)
-            if len(targets) == 1:
+            names = sorted(subjects.values())
+            target_bound = bool(names)
+            if len(names) == 1:
                 checked = {}
                 for matching in bound.values():
                     checked.update(matching)
                 for trade, item in checked.values():
                     observations.extend(_review_evidence(trade, item, profiles))
+                prior, ambiguous = _past_target_evidence(checked, history, archived, stats, as_of)
+                observations.extend(prior)
+                sites = verified_site_evidence(names[0], [item for _, item in checked.values()], day)
+                observations.extend(sites)
+                stats["site_hits"] += bool(sites)
                 # Registry records and archived publisher quotations must still
                 # belong to the exact present article, actor, action and target.
                 for trade, item in checked.values():
                     receipts = list(archived[item.url])
+                    before = (lookup.stats.get("errors"), lookup.stats.get("budget_skipped"))
                     official = lookup.resolve(item, trade[2]) or lookup.resolve_listed(item, trade[2])
+                    if before != (lookup.stats.get("errors"), lookup.stats.get("budget_skipped")):
+                        unavailable = True
                     if official:
                         receipts.append(dict(_claim(trade, item), record=official))
                     for receipt in receipts:
@@ -958,6 +1024,7 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
                             continue
                         if key not in pages:
                             if stats["page_requests"] >= 3 or publisher_seconds_left <= 0:
+                                limited = True
                                 break
                             stats["page_requests"] += 1
                             started = time.monotonic()
@@ -1008,13 +1075,27 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
         result = _market_result(unique, linked or record["korea_link"], overseas_parties)
         if target_bound is not None:
             result["target_bound"] = target_bound
+        for name in names:
+            waitlist.pop(name, None)
+        if result["market"] == "unknown":
+            reason = _unresolved_reason(result, names, ambiguous, limited, unavailable)
+            result.update(unresolved_reason=reason, review_targets=names)
+            counts = stats["unresolved_reasons"]
+            counts[reason] = counts.get(reason, 0) + 1
+            if (limited or unavailable) and len(names) == 1 and names[0] not in retry:
+                waitlist[names[0]] = day.isoformat()
         if record["reason"] == "target_not_located":
             stats["resolved"] += result["market"] != "unknown"
             stats["conflicts"] += result["reason"] == "conflicting_target_countries"
         for member in cluster.items:
             member.item.metadata["_publication_target_market"] = result
-    if cache_path and lookup.changed:
-        save_country_cache(cache_path, articles, entities, stats)
+    if cache_path:
+        updated = target_history.merge_history(history, new_observations, as_of)
+        stats["history_records"] = len(updated)
+        stats["priority_rechecks"] = len(retry - waitlist.keys())
+        saved = dict(history=updated, pending=waitlist)
+        if lookup.changed or publication != saved:
+            save_country_cache(cache_path, articles, entities, stats, publication=saved)
     stats["official_registry"] = lookup.stats
     return stats
 
