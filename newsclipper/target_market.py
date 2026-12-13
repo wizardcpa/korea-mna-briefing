@@ -1,6 +1,8 @@
 """Publish the location of the acquired business, separately from deal direction."""
 from __future__ import annotations
 
+from newsclipper.sale_packages import sale_package
+
 from collections import defaultdict
 from functools import lru_cache
 from datetime import date, datetime, timedelta
@@ -261,6 +263,8 @@ def assess_target_market(cluster, profiles):
         if row not in observations:
             observations.append(row)
 
+    if (sale := sale_package(cluster.items)) and sale.get("country_source"):
+        add("KR", sale["parties"]["target"], sale["kind"] + "_domestic_scope", sale["country_source"])
     if (termination := termination_evidence(cluster)) and (filing := termination.get("filing")):
         for source_url in filing["country_source_urls"]:
             add(filing["country"], " / ".join(termination["parties"]), "verified_termination_parties", source_url)

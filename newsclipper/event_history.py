@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from newsclipper.sale_packages import sale_package
+
 from newsclipper.tender_responses import pending_tender
 from newsclipper.editorial_updates import (
     bidder_entry, scheduled_binding_bid,
@@ -2368,6 +2370,14 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         return {"status:observed"}
     if review := proposal(items):
         return set(review["facts"])
+    if isinstance(cluster, IssueCluster) and (package := sale_package(items)):
+        # The total, subscription and existing shares have distinct meanings.
+        facts = set(package["facts"])
+        for row in items:
+            if row.item.origin == "dart":
+                facts.update(_dart_structured_material_facts(row))
+                facts.add("filing:share-disposal")
+        return facts
     if all(row.item.metadata.get("_mandatory_tender_policy") for row in items):
         stages = {"policy-status:reported"}
         for row in items:

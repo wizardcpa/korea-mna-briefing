@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from newsclipper.proposal_clusters import proposal
+from newsclipper.sale_packages import sale_package
+
 from newsclipper.tender_responses import pending_tender
 from newsclipper.editorial_updates import (
     bidder_entry,
@@ -1535,6 +1537,8 @@ def _telegram_supplement_entries(
         return [(review["detail"], set(review["facts"]))] if review.get("detail") else []
     if tender_result:
         return [tender_result]
+    if (sale := sale_package([item])) and sale["title"] == title:
+        return [(sale["terms"], set(sale["facts"]))]
     title = title or _telegram_display_title(item.item.title, source_url=item.item.url)
     title_facts = _telegram_title_facts(item, title)
     evidence = material_event_facts([item]) if evidence_facts is None else evidence_facts
@@ -1996,6 +2000,8 @@ def _telegram_cluster_lines(
         # Coverage sits on the source line: the count shows how widely the
         # deal was reported and one alternative source stays one tap away.
         supporting = []
+        if package := sale_package(cluster.items):
+            supporting = [row for row in linkable_news_extras if row.item.url in package["source_urls"]]
         if plan := diligence_schedule(cluster.items):
             supporting = [row for row in linkable_news_extras if row.item.url in plan["urls"]]
         selected_news_extras = _select_related_news_links(
@@ -2398,7 +2404,7 @@ def _telegram_material_update_extra(
     *,
     primary_visible_facts: set[str] | None = None,
 ) -> ClassifiedItem | None:
-    if proposal([primary, *extras]):
+    if proposal([primary, *extras]) or sale_package([primary, *extras]):
         return None
     if all(row.item.metadata.get("_tender_response") for row in [primary, *extras]) or all(
             row.item.metadata.get("_mandatory_tender_policy") for row in [primary, *extras]):
@@ -3978,6 +3984,8 @@ def _same_cluster_item(left: ClassifiedItem, right: ClassifiedItem) -> bool:
 def _cluster_primary_item(cluster: IssueCluster) -> ClassifiedItem:
     if review := proposal(cluster):
         return next((row for row in cluster.items if row.item.url == review["primary"]), cluster.representative)
+    if package := sale_package(cluster.items):
+        return next(row for row in cluster.items if row.item.url == package["primary_url"])
     response = cluster.representative.item.metadata.get("_tender_response")
     if response and all(row.item.metadata.get("_tender_response") == response for row in cluster.items):
         primary = next((row for row in cluster.items if row.item.url == response["primary"]), None)
@@ -4165,6 +4173,8 @@ def _cluster_title_override(cluster: IssueCluster, primary: ClassifiedItem) -> s
 
 
 def _editorial_title_override(cluster: IssueCluster, primary: ClassifiedItem) -> str:
+    if package := sale_package(cluster.items):
+        return package["title"]
     if termination := termination_evidence(cluster):
         return termination["title"]
     if agreement := agreement_for_items(cluster.items):
@@ -4199,6 +4209,8 @@ def _cluster_editorial_item(cluster: IssueCluster) -> ClassifiedItem:
     Its individual article taxonomy must not demote a verified transaction or
     bypass the existing publication policy.
     """
+    if sale_package(cluster.items):
+        return _cluster_primary_item(cluster)
     news_items = [item for item in cluster.items if item.item.origin != "dart"]
     transaction_news_items = [
         item
@@ -4581,7 +4593,7 @@ def _card_amount_tag(cluster: IssueCluster, primary: ClassifiedItem, lines: list
     valuations, revenues and past-year amounts are never shown. A reported
     estimate keeps its hedge ("거론"); an explicit non-disclosure is stated.
     """
-    if result_for_items(cluster.items) or _telegram_public_section(cluster) not in _CARD_AMOUNT_SECTIONS:
+    if sale_package(cluster.items) or result_for_items(cluster.items) or _telegram_public_section(cluster) not in _CARD_AMOUNT_SECTIONS:
         return ""
     if effective_story_role(_cluster_editorial_item(cluster)) == "analysis" or bidder_withdrawal_event_key(primary):
         return ""
@@ -6198,7 +6210,7 @@ def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
 
 
 def _telegram_cluster_related_company_candidates(cluster: IssueCluster) -> list[str]:
-    if termination_evidence(cluster) or all(row.item.metadata.get("_mandatory_tender_policy") for row in cluster.items):
+    if sale_package(cluster.items) or termination_evidence(cluster) or all(row.item.metadata.get("_mandatory_tender_policy") for row in cluster.items):
         return []
     if parties := _corroborated_cluster_parties(cluster):
         title = compact_entity_text(_cluster_primary_item(cluster).item.title)
@@ -7223,7 +7235,8 @@ def _cluster_to_dict_with_entity_identity(
         "title_presentation": {
             "source_title": primary.item.title,
             "display_title": display_title,
-            "changes": (["confirmed_termination"] if termination_evidence(cluster) else
+            "changes": (["sale_package"] if sale_package(cluster.items) else
+                        ["confirmed_termination"] if termination_evidence(cluster) else
                         ["financing_options"] if presentation["title"] and primary.item.metadata.get("corporate_equity_review") else
                         ["voting_cap_terms"] if presentation["title"] and primary.item.metadata.get("voting_cap_subscription_evidence") else
                         ["diligence_schedule"] if diligence_schedule(cluster.items) else
@@ -7237,7 +7250,8 @@ def _cluster_to_dict_with_entity_identity(
                         ["display_cleanup"] if display_title != primary.item.title else []),
         },
         "funding_amount_review": funding_amount_review(cluster),
-        "summary": display_title if termination_evidence(cluster) else primary.summary,
+        "summary": display_title if termination_evidence(cluster) or sale_package(cluster.items) else primary.summary,
+        **({"sale_package": package} if (package := sale_package(cluster.items)) else {}),
         **({"tender_result_evidence": filing.metadata["tender_result_evidence"]}
            if (filing := result_for_items(cluster.items)) and filing.metadata.get("tender_result_evidence") else {}),
         "display_metadata": [label for label, _facts in supplements] + ([market_label] if (market_label := _public_market_label(cluster)) else []),
