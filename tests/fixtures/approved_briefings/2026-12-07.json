@@ -4,13 +4,13 @@
   "input_sha256": "5e445fb299af8d406bc320cfd6689d5a0c693d52d231e40652ccd607e2f75d2f",
   "history_sha256": "4efb227f2de0da2fa98a29dd3b62438e4f5d0cc2da80841be560c3412d9f274e",
   "review": {
-    "reference_commit": "0537fe987166f819559d9605fecc2c2ae76e7b08",
-    "reference_telegram_sha256": "865f8cae0159dcef23abeb385cc6c731f4e6c7f79e76847336c12ddcdd3f44c9",
+    "reference_commit": "036b1dee4ee54538261a20983b0ad2f1345f4c3b",
+    "reference_telegram_sha256": "be82185cb7c92933cdb3359f945cfa2bade892708e15f42572cd45673a8a3e73",
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/47714560641",
     "history_commit": "f40075fbf9629d1e9338e9f6ea9205426ed94ae4",
     "dispatched_cards": 30,
     "control_cards": 18,
-    "reason": "18장 원문과 당일 이력을 재검토했다. 테일러메이드 계약 체결 카드의 링크를 11월 4일 실제 발송 영수증과 대조했고, 대정화금 및 LS ELECTRIC 공시의 명칭은 법인 고유번호·공식 표시명과 대조했다."
+    "reason": "18장 원문과 당일 이력을 재검토했다. 테일러메이드 계약 체결 카드의 링크를 11월 4일 실제 발송 영수증과 대조했고, 대정화금 및 LS ELECTRIC 공시의 명칭은 법인 고유번호·공식 표시명과 대조했다. 12월 5일 지디넷코리아의 모덱서스 인수 막바지 보도를 같은 협상의 출처로 추가했다. 보도에 인수 금액은 아직 확정되지 않았다고 명시돼 있으며, 비교 대상으로 언급한 하만의 80억 달러는 거래가에서 제외했다."
   },
   "cards": [
     {
@@ -170,7 +170,8 @@
         "https://www.sentv.co.kr/article/view/sentv202612050022",
         "https://www.thepublic.kr/news/articleView.html?idxno=330094",
         "https://www.viva100.com/article/20261205500124",
-        "https://www.wikitree.co.kr/articles/1180674"
+        "https://www.wikitree.co.kr/articles/1180674",
+        "https://zdnet.co.kr/view/?no=20261205163358"
       ],
       "section": "한국 연계 M&A",
       "headline": "삼성전자, 美 데이터센터 냉각업체 모덱서스와 인수 협상 · 금액 비공개",
