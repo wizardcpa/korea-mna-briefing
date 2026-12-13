@@ -1,0 +1,43 @@
+{
+  "entities": [
+    {
+      "current_name": "항공우주방산단조",
+      "former_names": [
+        "한밭중공업"
+      ],
+      "business_number": "1738601470",
+      "country": "KR",
+      "checked_on": "2026-12-13",
+      "source_url": "https://www.aerotec.or.kr/page/matching_info.php?id=55",
+      "evidence_text": "(주)항공우주방산단조 | 경남 함안군 군북면 현포로 146-1 | Republic of Korea",
+      "number_sources": [
+        {
+          "name": "주식회사 한밭중공업",
+          "business_number": "173-86-01470",
+          "corporation_number": "1943110054055",
+          "source_url": "https://bigvalue.ai/dashboard/biz/1738601470"
+        },
+        {
+          "name": "주식회사 항공우주방산단조",
+          "business_number": "173-86-01470",
+          "corporation_number": "1943110054055",
+          "source_url": "https://www.vcroute.com/company/cmtrdy9rb01l555ec4uy394a0"
+        }
+      ],
+      "company_source": {
+        "source_url": "https://hfm.kr/",
+        "evidence_text": "(주) 한밭중공업 | 본사 : 대전시 서구 둔산로 31번길 65 | 1 공장 : 경남 함안군 군북면 현포로 146 - 1"
+      },
+      "rename_source": {
+        "source_url": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202612081714495640104248",
+        "published_on": "2026-12-08",
+        "evidence_text": "항공우주방산단조는 옛 한밭중공업으로 대형 단조 프레스와 방산용 제조설비를 설계·제작하는 업체다."
+      },
+      "industry_cues": [
+        "대형 단조 프레스",
+        "방산용 제조설비",
+        "알루미늄 고압 용기"
+      ]
+    }
+  ]
+}
