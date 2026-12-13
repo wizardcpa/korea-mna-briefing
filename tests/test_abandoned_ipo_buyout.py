@@ -6,6 +6,8 @@ from newsclipper.config import load_queries
 from newsclipper.event_history import history_event_id, material_event_facts
 from newsclipper.issues import IssueCluster, abandoned_ipo_buyout_target, issue_key
 from newsclipper.models import NewsItem
+from newsclipper.quality_gate import _transaction_amount_role_review
+from newsclipper.renderers import _telegram_delivered_facts
 
 
 class AbandonedIPOBuyoutTest(unittest.TestCase):
@@ -28,6 +30,27 @@ class AbandonedIPOBuyoutTest(unittest.TestCase):
         facts = material_event_facts(cluster)
         self.assertNotIn("round:pre-ipo", facts)
         self.assertNotIn("status:completed", facts)
+        self.assertIn("condition:ipo-withdrawal-full-buyout", facts & _telegram_delivered_facts(cluster))
+
+    def test_price_free_headline_requires_corroborated_bidder_target_and_rounding(self):
+        source = self.row(self.title, self.snippet)
+        cap = self.row("SK, SK에코플랜트 주식 공개매수…최대 1조4462억원 투입", "")
+        cap.item.url += "/cap"
+        for bidder, target, amount, valid in (
+            ("SK", "SK에코플랜트", "1.4", True),
+            ("경쟁사", "SK에코플랜트", "1.4", False),
+            ("SK", "다른기업", "1.4", False),
+            ("SK", "SK에코플랜트", "1.2", False),
+        ):
+            with self.subTest(bidder=bidder, target=target, amount=amount):
+                coarse = self.row(f"[더벨]{bidder}㈜, {target} IPO 접는다…{amount}조 공개매수", "")
+                coarse.item.url += "/coarse"
+                cluster = IssueCluster(issue_key(source), source, [coarse, source, cap])
+                result = _transaction_amount_role_review(cluster, [f"price:{amount}조원", "price:1.4462조원"])
+                self.assertEqual(result.get("reason") == "rounded_tender_budget", valid)
+                if valid:
+                    self.assertEqual(result["selected_amount_free_url"], source.item.url)
+                    self.assertTrue(result["suppress_amount"])
 
     def test_past_preipo_is_not_the_target_of_a_current_tender_offer(self):
         title = "[더벨]SK㈜, 에코플랜트 IPO 접는다…1.4조 공개매수"
