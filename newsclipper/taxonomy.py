@@ -3243,6 +3243,12 @@ def _transaction_local_snippet(item: NewsItem) -> str:
     if item.origin == "dart":
         return item.raw_snippet
     metadata = item.metadata if isinstance(item.metadata, dict) else {}
+    if target := metadata.get("_full_purchase_target"):
+        # A report of a current signed purchase can recap the same buyer's
+        # preferred-bidder or bidding status for a wholly different company.
+        return " ".join(clause for clause in re.split(r"(?<=[.!?])\s+|[。|]", item.raw_snippet)
+                        if target in re.sub(r"\s+", "", clause.casefold())
+                        and not re.search(r"우선\s*협상|우협|본입찰|예비입찰|지난해|작년", clause))
     candidates = metadata.get("company_candidates_by_source")
     title_companies: list[str] = []
     snippet_companies: list[str] = []

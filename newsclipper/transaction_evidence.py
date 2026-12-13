@@ -176,10 +176,12 @@ def is_bidder_withdrawal(title: str, snippet: str = "") -> bool:
     """A reported bidder exit, including a decision to end acquisition review."""
     main = re.split(r"[…⋯]|\.{2,}", str(title or ""), maxsplit=1)[0]
     match = re.search(
-        r"인수(?:전)?(?:\s*(?:참여|추진|검토(?:했다가)?|계획|의향))?(?:에서|서|을|를)?\s*"
+        r"인수(?:전)?(?:\s*(?:참여|추진|검토(?:했다가)?|계획|의향|재도전도?))?(?:에서|서|을|를)?\s*"
         r"(?:안\s*(?:한다|하기로|하겠다)|않기로|하지\s*않기로|"
-        r"(?:(?:최종|공식)\s*)?(?:철회|중단)|(?:최종\s*)?접었|손\s*뗐|발(?:을)?\s*(?:뺀|뺐)|없던\s*일로)", main,
+        r"(?:(?:최종|공식|전격)\s*)?(?:철회|중단|포기|철수|이탈)|(?:최종\s*)?접(?:었|는다)|손\s*뗐|발(?:을)?\s*(?:뺀|뺐)|없던\s*일로)", main,
     )
+    if match and re.match(r"(?:설|하라|하나|할까|\s*(?:설|압박|관측|시\b|의혹|가능|요구|전망|[?？]))", main[match.end():]):
+        return False
     return bool(match and _modality(main, match.start(), match.end()) == "asserted")
 
 

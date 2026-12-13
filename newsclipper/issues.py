@@ -8423,6 +8423,25 @@ def _is_bnk_jb_merger_opposition(normalized_title: str) -> bool:
     )
 
 
+def _withdrawing_affiliate(buyer: str, target: str, snippet: str) -> str:
+    """Only the bidder's own withdrawal from this target can expand a group name."""
+    stem = buyer.removesuffix("그룹")
+    if stem == buyer or len(stem) < 2:
+        return buyer
+    actors = set()
+    for clause in re.split(r"[.!?…⋯|]", snippet):
+        if re.search(r"당시|지난해|과거|철회설|가능성|부인|검토|계획", clause):
+            continue
+        match = re.search(
+            rf"(?<![가-힣A-Za-z0-9])({re.escape(stem)}[가-힣A-Za-z0-9]{{2,20}})(?:은|는|이|가)\s+"
+            rf"(?:최근\s+)?{re.escape(target)}\s+"
+            r"(?:.{0,65}컨소시엄에서\s*(?:빠지겠다는|빠졌다|탈퇴했)|인수(?:전)?(?:에서|를)?\s*(?:철회했|포기했|철수했))", clause, re.I,
+        )
+        if match:
+            actors.add(_canonical_company_name(match[1]))
+    return next(iter(actors)) if len(actors) == 1 and "" not in actors else buyer
+
+
 def bidder_withdrawal_event_key(item: ClassifiedItem) -> str:
     """Scope an explicitly withdrawing bidder independently of other bidders.
 
@@ -8432,7 +8451,7 @@ def bidder_withdrawal_event_key(item: ClassifiedItem) -> str:
     # Company mention offsets are measured in the original headline.
     title = item.item.title
     withdrawal = re.compile(
-        r"철회|중단|접었|손\s*뗐|발(?:을)?\s*(?:뺀|뺐)|없던\s*일로|"
+        r"철회|중단|포기|철수|이탈|접었|접는다|손\s*뗐|발(?:을)?\s*(?:뺀|뺐)|없던\s*일로|"
         r"(?:안\s*(?:한|하)|(?:하지\s*)?않기로)"
     )
     if ("인수" not in title or not withdrawal.search(title)
@@ -8460,10 +8479,18 @@ def bidder_withdrawal_event_key(item: ClassifiedItem) -> str:
         if len(before) >= 2:
             buyer, target = before[-2][0], before[-1][0]
             if buyer != target and not re.search(r"[.…⋯]", title[before[-2][2]:before[-1][1]]):
+                buyer = _withdrawing_affiliate(buyer, target, item.item.raw_snippet)
                 return f"bidder-withdrawal:{buyer}|{target}:acquisition"
         # "Target acquisition withdrawn by Buyer" order.
         reversed_actor = re.match(r"\s*철회한\s+", rest)
         after = [entry for entry in names if entry[1] >= match.end()]
+        # "Target 인수전, Buyer 철회" is an exit by this bidder only.
+        if before and after and match[0] == "인수전":
+            actor, start, end = after[0]
+            if (re.fullmatch(r"\s*[,，]\s*", title[match.end():start])
+                    and re.match(r"(?:은|는|이|가)?\s*철회(?=\s*(?:$|…|⋯|[,.]))", title[end:])
+                    and actor != before[-1][0]):
+                return f"bidder-withdrawal:{actor}|{before[-1][0]}:acquisition"
         if before and reversed_actor and after:
             return f"bidder-withdrawal:{after[0][0]}|{before[-1][0]}:acquisition"
     return ""
