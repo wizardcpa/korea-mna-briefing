@@ -6018,14 +6018,16 @@ def _structured_deal_action(item: ClassifiedItem, normalized: str) -> str:
         # This curated licensing/funding sequence is one event even when one
         # headline happens to describe the partner's fundraise.
         return "curacle-memento"
-    explicit_headline_action = _explicit_headline_transaction_action(item.item.title)
+    # Bidder changes depend on word and clause boundaries lost in normalization.
+    headline = current_action_after_background(item.item.title) or item.item.title
+    explicit_headline_action = _explicit_headline_transaction_action(headline)
     if explicit_headline_action:
         return explicit_headline_action
     # Search snippets often describe an older funding round, IPO, or another
     # transaction involving one of the same companies.  A concrete action in
     # the current headline is stronger evidence for this article's event and
     # must not be overwritten by that background text.
-    headline_action = _deal_action(_normalize(item.item.title))
+    headline_action = _deal_action(_normalize(headline))
     if headline_action != "deal":
         return headline_action
     return _deal_action(normalized)

@@ -59,6 +59,10 @@ def financing_or_valuation_role(text: str, start: int, end: int) -> str:
             or re.search(r"(?:년|개월|일)(?:이?내|안에)만기(?:도래)?(?:액|금액|규모)?" + suffix, label)
             or re.match(r"(?:원)?(?:규모)?(?:의)?" + debt, tail)):
         return "financing"
+    # Conditional capital needed to maintain solvency is not consideration.
+    if re.match(r"(?:원)?(?:을|를)?(?:추가)?투입(?:해도|하더라도|한다면|할경우)"
+                r".{0,10}(?:지급여력|자본확충|자본비율|건전성|K-?ICS)", tail, re.I):
+        return "financing"
     if re.search(earnings + suffix, label) or re.match(r"(?:원)?(?:규모)?(?:의)?" + earnings, tail):
         return "operating_metric"
     if re.search(r"지분가치" + suffix, label) or re.match(r"(?:원)?(?:규모)?(?:의)?지분가치", tail):

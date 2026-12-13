@@ -10,7 +10,7 @@ from newsclipper.dart_details import is_dart_schema_label_value
 from newsclipper.entity_identity import acronym_to_hangul, compact_entity_text
 from newsclipper.text import clean_html_text
 from newsclipper.reported_milestones import reviewed_acquisition_pair
-from newsclipper.transaction_evidence import is_bidder_withdrawal
+from newsclipper.transaction_evidence import is_bidder_withdrawal, new_bid_after_failed_talks
 
 
 LEADING_BRACKET_RE = re.compile(r"^(?:\[[^\]]+\]\s*)+")
@@ -3051,6 +3051,10 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
         return {"companies": [issuer, buyer], "provenance": {issuer: ["title"], buyer: ["disclosed_sale_recipient"]},
                 "candidates_by_source": {"title": [issuer], "structured": [], "snippet": [buyer]},
                 "holder_sale_roles": {"seller": [seller], "target": [issuer], "buyer": [buyer]}}
+    if item.origin != "dart" and (bid := new_bid_after_failed_talks(item.title)):
+        buyer, target, _ = bid
+        return {"companies": [buyer, target], "provenance": {buyer: ["title"], target: ["title"]},
+                "candidates_by_source": {"title": [buyer, target], "structured": [], "snippet": []}}
     if pair := reviewed_acquisition_pair(item):
         return {"companies": list(pair), "provenance": {name: ["title"] for name in pair},
                 "candidates_by_source": {"title": list(pair), "structured": [], "snippet": []},

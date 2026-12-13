@@ -1,8 +1,8 @@
-"""Transaction context and cross-day comparisons from the December 9-10 briefings."""
+"""Transaction context and cross-day comparisons from the December 9-11 briefings."""
 from datetime import datetime
 import unittest
 
-from newsclipper.classifier import classify_item
+from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries
 from newsclipper.event_history import (
     _material_additions,
@@ -12,8 +12,11 @@ from newsclipper.event_history import (
     _status_facts,
     material_event_facts,
 )
+from newsclipper.issues import issue_key
 from newsclipper.models import NewsItem
-from newsclipper.renderers import _telegram_title_facts
+from newsclipper.preflight import run_daily_preflight
+from newsclipper.renderers import _telegram_exclusion_reason, _telegram_title_facts
+from newsclipper.taxonomy import is_incidental_governance_content
 
 DAY = datetime.fromisoformat("2026-12-10T07:00:00+09:00")
 
@@ -29,6 +32,7 @@ class TransactionFactTests(unittest.TestCase):
 
     def test_balance_sheet_figures_are_not_consideration(self):
         for title in (
+            "IBK기업은행, KDB생명 인수 검토…5000억 투입해도 지급여력 105%",
             "대동, 경영권 매각 카드 꺼냈다…1년 내 만기 8500억",
             "농기계 1위 대동이 어쩌다…1조 빚에 경영권 매각까지 검토",
             "웅진, 렉스필드CC 편입 때 961억 회계이익...2년도 안 돼 매각 추진",
@@ -41,6 +45,31 @@ class TransactionFactTests(unittest.TestCase):
                 shown = _telegram_title_facts(self.row(title), title)
                 self.assertFalse(any(f.startswith("price:") for f in shown))
         self.assertEqual(_price_facts("차입금 100억원인 한빛을 520억원에 인수"), {"price:520억원"})
+
+    def test_failed_talks_with_an_earlier_bidder_do_not_terminate_current_review(self):
+        review = self.row("한투와 매각 협상 결렬된 KDB생명, 기업은행이 인수 검토…자본확충 비용 부담은",
+                          "산은은 지난 8월 13일 한국투자금융지주를 우선협상대상자로 선정했다.")
+        capital = self.row("IBK기업은행, KDB생명 인수 검토…5000억 투입해도 지급여력 105%")
+        self.assertEqual(review.deal_status, "review")
+        self.assertNotIn("failed-deal", issue_key(review))
+        self.assertNotIn("한투와", issue_key(review))
+        self.assertEqual(material_event_facts([review, capital]), {"stage:ongoing"})
+        self.assertNotIn("status:failed", _telegram_title_facts(review, review.item.title))
+        failed = self.row("한빛증권과 매각 협상 결렬된 누리생명, 미래은행이 인수 검토 중단")
+        self.assertIn("status:failed", material_event_facts([failed]))
+
+    def test_share_overhang_analysis_and_cost_cutting_are_not_new_deals(self):
+        outlook = self.row("로봇 사업 키우는 네오오토… 지배구조 개편 기대 속 오버행 부담",
+                           "회사는 포괄적 주식 교환 계획이 주총을 통과한 이후 해당 결정에 반대하는 주주들에는 "
+                           "주식매수청구권을... 한편 회사 측은 지배구조 개편 이후 네오오토의 상장폐지를 "
+                           "추진하거나 두 회사간 합병할 계획은 없다고...")
+        self.assertFalse(is_relevant(outlook.item, outlook))
+        self.assertFalse(is_incidental_governance_content(
+            "한빛, 주식교환 승인…지배구조 개편 기대 속 오버행 부담"))
+        cost_cutting = self.row("대동, 비상경영 체제 돌입…희망퇴직·자산 매각 추진",
+                                "투자은행 업계에 따르면 최근 대동의 경영권이 매물로 나온 것으로 전해졌다.")
+        cluster, = run_daily_preflight([cost_cutting]).clusters
+        self.assertEqual(_telegram_exclusion_reason(cluster, False), "property_asset")
 
     def test_tender_demand_is_neither_an_offer_nor_a_denial_of_the_purchase(self):
         title = '자본시장대전환위 "유진의 다올證 100% 인수 요구설, 사실무근"'

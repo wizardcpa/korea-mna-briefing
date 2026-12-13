@@ -4971,6 +4971,12 @@ def is_incidental_governance_content(title: str, snippet: str = "") -> bool:
     headline = _compact(title)
     if re.search(r"(?:인수|합병|매각)\s*(?:를|을)?\s*앞두고.{0,35}(?:전문가|임원|부사장).{0,12}(?:중용|발탁|인사)", headline):
         return True
+    # A stock outlook can recap a planned share exchange and its vote.
+    # Require a separate transaction assertion before promoting the outlook.
+    if (re.search(r"지배구조\s*개편\s*(?:기대|전망).{0,20}오버행", headline)
+            and not re.search(r"(?:합병|주식\s*교환|분할|인수|매각|지분|최대주주).{0,18}"
+                              r"(?:승인|결정|가결|부결|철회|체결|완료|변경)", headline)):
+        return True
     if re.search(r"(?:연합회|협회|협의회|상공회의소)(?:장|의)?[^.!?…⋯]{0,35}(?:회장|차기|선임|선출|인선)", headline):
         # A corporate acquisition can still be the headline's separate action.
         return not bool(re.search(r"(?:경영권|지분|사업부).{0,20}(?:인수|매각|양도)|합병\s*(?:계약|결정|완료)", headline))
