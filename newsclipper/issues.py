@@ -3126,6 +3126,18 @@ def _specific_sale_object(item: ClassifiedItem) -> str:
 
 
 def _headline_ownership_event_id(item: ClassifiedItem) -> str | None:
+    # In editorial labels such as "[회사명의 민낯] 호실적에도 매각설",
+    # the performance qualifier is not a company. Require independent
+    # mention of the labelled issuer in the article before using its name.
+    if item.item.origin != "dart" and (label := re.match(
+        r"^\[(?P<issuer>[가-힣A-Za-z0-9&.]{2,30})의\s+[^\]]{1,15}\]\s*"
+        r"(?:호실적|흑자|적자|실적\s*개선|실적\s*부진)(?:에도|인데도)\s+(?:경영권\s*)?매각설",
+        item.item.title,
+    )):
+        if re.search(rf"(?<![가-힣A-Za-z0-9]){re.escape(label['issuer'])}(?:[은는이가의]|\s|$)", item.item.raw_snippet):
+            if subject := _canonical_company_name(label["issuer"]):
+                return "event:ownership-transfer:" + subject
+        return None
     if subject := _specific_sale_object(item):
         return "event:ownership-transfer:" + subject
     if item.item.origin != "dart" and (embrace := re.match(

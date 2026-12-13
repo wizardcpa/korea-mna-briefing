@@ -51,6 +51,13 @@ class SaleProposalTests(unittest.TestCase):
         c = next(c for c in self.groups(issuer, process, unit, contract) if issuer in c.items)
         self.assertCountEqual(c.items, [issuer, process])
 
+    def test_performance_concession_is_not_a_company(self):
+        from newsclipper.issues import _headline_ownership_event_id
+        row = self.row("[가나다의 민낯] 호실적에도 매각설…성장세 물음표", "가나다의 매각설이 거론된다.")
+        self.assertEqual(_headline_ownership_event_id(row), "event:ownership-transfer:가나다")
+        row.item.raw_snippet = "다라마의 매각설이 거론된다."
+        self.assertIsNone(_headline_ownership_event_id(row))
+
     def test_owner_of_named_sale_asset_is_not_the_target(self):
         response = self.row('웅진, 렉스필드CC 매각설에 "검토 중"')
         commentary = self.row("웅진, 렉스필드CC 편입 때 961억 회계이익…2년도 안 돼 매각 추진",
