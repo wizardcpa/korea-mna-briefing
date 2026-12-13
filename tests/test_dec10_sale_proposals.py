@@ -34,6 +34,15 @@ class SaleProposalTests(unittest.TestCase):
         self.assertEqual(_cluster_transaction_parties(c), ["대동"])
         self.assertEqual(_telegram_delivered_facts(c), {"status:unconfirmed", "stage:ongoing"})
 
+    def test_domestic_description_and_ticker_must_name_the_same_target(self):
+        from newsclipper.target_market import assess_target_market
+        issuer = self.row('가나다, M&A 매물설에 "확정된 바 없다"', '가나다(123456)는 미확정이라고 공시했다.')
+        process = self.row("가나다, 경영권 매각 추진", "국내 대표 농기계 기업 다라마가 인수를 검토한다.")
+        c, = self.groups(issuer, process)
+        self.assertFalse(assess_target_market(c, {})["country"])
+        process.item.raw_snippet = "국내 대표 농기계 기업 가나다가 경영권 매각을 검토한다."
+        self.assertEqual(assess_target_market(c, {})["country"], "KR")
+
     def test_different_unit_and_new_contract_are_excluded(self):
         issuer = self.row('가나다, M&A 매물설에 "확정된 바 없다"', "확정된 사항이 없다고 공시했다.")
         process = self.row("가나다, 경영권 매각 추진")

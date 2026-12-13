@@ -314,6 +314,28 @@ def _market_result(observations, korean_participant, overseas_parties=False):
             "reason": "conflicting_target_countries" if conflicting else "target_located" if codes else "target_not_located"}
 
 
+def _domestic_issuer_evidence(cluster):
+    """Bind a Korean ticker and domestic company description to the issuer itself."""
+    rows = [r.item for r in cluster.items if r.item.metadata.get("_reviewed_proposal")]
+    if not rows or len(rows) != len(cluster.items):
+        return
+    proposal = rows[0].metadata["_reviewed_proposal"]
+    if "status:unconfirmed" not in proposal["facts"] or len(proposal["parties"]) != 1:
+        return
+    name, = proposal["parties"]
+    subject = rf"(?<![가-힣A-Za-z0-9]){re.escape(name)}"
+    ticker = re.compile(subject + r"\s*\(\d{6}\)")
+    domestic = re.compile(
+        r"국내\s*(?:대표|최대|1위)?\s*[가-힣A-Za-z]{2,15}\s*(?:1위\s*)?(?:제조)?(?:업체|기업)\s+"
+        + subject + r"(?=\s|\(|[이가는은의]|$)"
+    )
+    listed = [r for r in rows if ticker.search(r.raw_snippet)]
+    described = [r for r in rows if domestic.search(r.raw_snippet)]
+    if listed and described:
+        for source in (listed[0], described[0]):
+            yield name, source.url
+
+
 def assess_target_market(cluster, profiles):
     observations = []
     korean_participant = False
@@ -323,6 +345,8 @@ def assess_target_market(cluster, profiles):
         if row not in observations:
             observations.append(row)
 
+    for target, url in _domestic_issuer_evidence(cluster):
+        add("KR", target, "domestic_issuer_and_ticker", url)
     if (sale := sale_package(cluster.items)) and sale.get("country_source"):
         add("KR", sale["parties"]["target"], sale["kind"] + "_domestic_scope", sale["country_source"])
     if (termination := termination_evidence(cluster)) and (filing := termination.get("filing")):
