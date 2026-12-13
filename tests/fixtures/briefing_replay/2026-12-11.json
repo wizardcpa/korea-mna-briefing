@@ -5,7 +5,7 @@
       "title_contains_any": ["파이브가이즈", "에프지코리아"],
       "card_count": 1,
       "public_section": "국내 M&A",
-      "card_message_patterns": ["구주.*350억", "신주.*172[.]9억", "총투자.*523억", "91%", "종결 예정일.*12[.]30"],
+      "card_message_patterns": ["구주.*350억", "신주.*172[.]9억", "총투자.*523억", "91%", "종결예정일.*12[.]30"],
       "forbidden_facts": ["price:575억원", "status:completed"]
     },
     {
@@ -25,7 +25,7 @@
       "title_contains_any": ["태국법인"],
       "card_count": 1,
       "public_section": "한국 연계 M&A",
-      "card_message_patterns": ["대상 지역.*태국"]
+      "card_message_patterns": ["대상지역.*태국"]
     },
     {
       "name": "AMS와 알파AI 국내 인수 대상",

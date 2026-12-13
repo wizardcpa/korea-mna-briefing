@@ -5,7 +5,7 @@
       "title_contains_any": ["대동"],
       "card_count": 1,
       "public_section": "국내 M&A",
-      "card_message_patterns": ["확정된 바 없다|미확정|결정된 바 없다"],
+      "card_message_patterns": ["확정된바없다|미확정|결정된바없다"],
       "required_facts": ["status:unconfirmed"],
       "forbidden_facts": ["price:8500억원", "price:1조원", "status:contract"]
     },
