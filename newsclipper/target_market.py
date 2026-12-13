@@ -26,7 +26,9 @@ from newsclipper.geography_evidence import (
     load_country_cache, save_country_cache, transaction_asset_location,
     validated_geography_parties, transaction_geography_headline,
 )
-from newsclipper.official_geography import KST, OfficialCountryLookup, verified_official_party
+from newsclipper.official_geography import (
+    KST, UNLISTED_BASIS, OfficialCountryLookup, unlisted_subject, verified_official_party,
+)
 from newsclipper.dedupe import canonical_article_url_key
 from newsclipper.sources.title_recovery import _is_public_article_url
 from newsclipper.tender_terms import reviewed_offer_parties
@@ -217,6 +219,18 @@ def _confirmed_control_sale(item):
     return lead
 
 
+# A company-led outcome names the subject; after a comma the company
+# could be the seller, so require an explicit sale of its own control.
+_SALE_OUTCOME = re.compile(
+    rf"^(?:\[[^\]]+\]\s*)*{Q}(?P<target>{_PARTY}){Q}"
+    r"(?:\s+(?:경영권\s*)?|[,，]\s*경영권\s*)"
+    r"(?:매각\s*(?:(?:또(?:다시)?|결국|전격|계획|절차)\s*)?(?:무산|불발|결렬|철회|재개|재추진)"
+    r"|재매각\s*(?:추진|개시|착수))\s*$"
+)
+_SALE_ASSET = (r"(?:지분|주식|자사주|보유주|보통주|우선주|채권|회사채|사업부(?:문)?|영업권|"
+               r"계열사|자회사|법인|공장|사옥|부동산|빌딩|부지|자산|점포|지점|매장|골프장|병원선)")
+
+
 def _article_trade(item):
     """A direct actor/object pair, not a list of companies mentioned in a story."""
     if item.origin == "dart":
@@ -256,6 +270,16 @@ def _article_trade(item):
     actor = _ACTOR.match(head)
     if _INCIDENTAL.search(head):
         return None
+    if outcome := _SALE_OUTCOME.fullmatch(head):
+        from newsclipper.company_extractor import is_plausible_transaction_entity
+        target = outcome["target"]
+        if (target in _UNBOUND or re.search(_SALE_ASSET + r"$", target)
+                or not is_plausible_transaction_entity(target)
+                or re.search(rf"(?<![가-힣A-Za-z0-9]){re.escape(target)}"
+                             rf"(?:점|[의이가은는]?\s+(?:[가-힣A-Za-z0-9.%]{{1,12}}\s*)?{_SALE_ASSET})"
+                             r"[^.!?…|]{0,24}매각", item.raw_snippet)):
+            return None
+        return "open_sale", "", target
     if not actor:
         sale = _OPEN_SALE.match(head)
         if sale and sale[1] not in _UNBOUND:
@@ -274,6 +298,7 @@ def _article_trade(item):
         return None
     target = match["target"].rstrip("'’")
     if (target in _UNBOUND or target == actor["actor"] or not re.search(r"[가-힣A-Za-z]", target)
+            or (_SALE_OUTCOME.fullmatch(tail) and re.search(_SALE_ASSET + r"$", target))
             or re.search(r"\d(?:억|조|원|만)|\d%", target)):
         return None
     # More than one named object is not one legal target.
@@ -654,11 +679,13 @@ def _claim(trade, item):
     return dict(article_url=item.url, trade=list(trade), published_at=item.published_at.isoformat(), source_title=item.title)
 
 
-def _check_receipt(receipt, trade, item, day):
+def _check_receipt(receipt, trade, item, day, *, allow_unlisted=False):
     if any(receipt.get(field) != value for field, value in _claim(trade, item).items()):
         return []
     target = trade[2]
     official = receipt.get("record")
+    if isinstance(official, dict) and official.get("match_basis") == UNLISTED_BASIS and not allow_unlisted:
+        return []
     if isinstance(official, dict) and verified_official_party(item, target, official, day):
         return [dict(country=official["country"], target=target, basis="official_registry_api",
                      source_url=official["source_url"], article_url=item.url)]
@@ -675,7 +702,7 @@ def _participant_receipt(receipt, trade, item, day):
             receipt.get(field) != value for field, value in _claim(trade, item).items()):
         return False
     official = receipt.get("record")
-    return (isinstance(official, dict) and official.get("country") == "KR"
+    return (isinstance(official, dict) and official.get("match_basis") != UNLISTED_BASIS and official.get("country") == "KR"
             and verified_official_party(item, trade[1], official, day))
 
 
@@ -909,6 +936,52 @@ def _past_target_evidence(checked, history, archived, stats, as_of):
     return [target_history.evidence(r) for r in found], ambiguous
 
 
+def _registry_target_evidence(cluster, pairs, lookup, archived, day, stats, ambiguous):
+    """Check the entire target before accepting any archived unlisted match."""
+    allow_unlisted = not (ambiguous or foreign_target_signal(cluster) or foreign_transaction_signal(cluster))
+    before = (lookup.stats.get("errors"), lookup.stats.get("budget_skipped"))
+    pending = []
+    reviewed = None
+    for trade, item in pairs:
+        target = trade[2]
+        subject = unlisted_subject(item, target, day) if allow_unlisted else None
+        # A reviewed rename must not fall through to a listed namesake.
+        if subject and subject.required_number:
+            if subject.identity:
+                reviewed = (target, subject.identity)
+            official = None
+        else:
+            official = lookup.resolve(item, target) or lookup.resolve_listed(item, target)
+        if not official and subject:
+            official = lookup.resolve_unlisted(item, target, subject)
+        claim = _claim(trade, item)
+        receipts = list(archived[item.url])
+        if official:
+            receipts.append(dict(claim, record=official))
+        conflict = dict(claim, unlisted_conflict=True)
+        if target in lookup.unlisted_conflicts or conflict in receipts:
+            ambiguous = True
+            if conflict not in stats["retrieved_evidence"]:
+                stats["retrieved_evidence"].append(conflict)
+        pending.extend((trade, item, receipt) for receipt in receipts)
+    unavailable = before != (lookup.stats.get("errors"), lookup.stats.get("budget_skipped"))
+    observations = []
+    for trade, item, receipt in pending:
+        evidence = _check_receipt(receipt, trade, item, day, allow_unlisted=allow_unlisted and not ambiguous)
+        observations.extend(evidence)
+        if evidence and receipt not in stats["retrieved_evidence"]:
+            stats["retrieved_evidence"].append(receipt)
+    # A reviewed domestic address is independent of an API response. A
+    # conflicting directory or overview invalidates this fallback on replay too.
+    if reviewed and not ambiguous and not any(r["basis"] == "official_registry_api" for r in observations):
+        target, identity = reviewed
+        observations.append(dict(target=target, country=identity["country"],
+                                 basis="verified_name_history", source_url=identity["source_url"],
+                                 checked_on=identity["checked_on"], evidence_text=identity["evidence_text"],
+                                 rename_url=identity["rename_source"]["source_url"]))
+    return observations, ambiguous, unavailable
+
+
 def _unresolved_reason(result, names, ambiguous, limited, unavailable):
     if result["reason"] == "conflicting_target_countries":
         return "conflicting_evidence"
@@ -931,6 +1004,8 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
 
     A target named by the current transaction clause can be bound to a
     KRX-listed issuer by its exact, unique legal name in the DART directory.
+    Unlisted targets require additional support from this transaction and
+    a unique full-directory match or a reviewed change of legal name.
     Each result records whether a source-bound target existed, so a later
     presentation fallback never relocates an unresolved named target.
     """
@@ -1016,21 +1091,9 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
                 sites = verified_site_evidence(names[0], [item for _, item in checked.values()], day, renew=renew)
                 observations.extend(sites)
                 stats["site_hits"] += bool(sites)
-                # Registry records and archived publisher quotations must still
-                # belong to the exact present article, actor, action and target.
-                for trade, item in checked.values():
-                    receipts = list(archived[item.url])
-                    before = (lookup.stats.get("errors"), lookup.stats.get("budget_skipped"))
-                    official = lookup.resolve(item, trade[2]) or lookup.resolve_listed(item, trade[2])
-                    if before != (lookup.stats.get("errors"), lookup.stats.get("budget_skipped")):
-                        unavailable = True
-                    if official:
-                        receipts.append(dict(_claim(trade, item), record=official))
-                    for receipt in receipts:
-                        evidence = _check_receipt(receipt, trade, item, day)
-                        observations.extend(evidence)
-                        if evidence and receipt not in stats["retrieved_evidence"]:
-                            stats["retrieved_evidence"].append(receipt)
+                official, ambiguous, unavailable = _registry_target_evidence(
+                    cluster, checked.values(), lookup, archived, day, stats, ambiguous)
+                observations.extend(official)
                 # A KRX-listed buyer or seller named by the same clause is a
                 # Korean participant even while the target is unresolved or
                 # abroad, so the card cannot be treated as a foreign-only deal.
