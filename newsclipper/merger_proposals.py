@@ -23,6 +23,11 @@ _SPLIT_REVIEW = re.compile(
 _REVIEW = re.compile(r"(?:흡수)?합병\s*(?:검토|추진|논의)")
 # A new step must retain its own evidence and date, even beside a review article.
 _DECISION = re.compile(r"합병(?:안|계약|협상)?(?:이|을|은)?\s*(?:계약\s*)?(?:승인|체결|결의|가결|부결|철회|무산|결렬|완료|종료|취소)")
+_NEGATIVE_REVIEW = re.compile(
+    r"합병\s*(?:(?:검토|추진|논의|협상)(?:설|안|을|를|는|은|에)?\s*|설(?:을|은|에)?\s*)"
+    r"(?:중단|철회|취소|보류|백지화|부인|사실\s*무근|무산|결렬|"
+    r"안\s*(?:하|해|할)|않기로|하지\s*않|한\s*바\s*없)"
+)
 _FRESH_BID = re.compile(r"(?:입찰|실사)\s*(?:참여|착수|제출)|우선협상대상자\s*선정|인수\s*계약\s*체결")
 
 
@@ -34,7 +39,7 @@ def _past_sale_subject(title: str) -> str:
 def merger_review_parties(row: ClassifiedItem) -> tuple[str, str] | None:
     """The two companies named in the headline as parties to a potential merger."""
     title = row.item.title
-    if row.item.origin == "dart" or _DECISION.search(title):
+    if row.item.origin == "dart" or _DECISION.search(title) or _NEGATIVE_REVIEW.search(title):
         return None
     match = _PAIR.search(title) or _SPLIT_REVIEW.search(title)
     if match:
@@ -53,7 +58,7 @@ def _in_source(row: ClassifiedItem, names: tuple[str, str]) -> bool:
 
 
 def _has_merger_decision(row: ClassifiedItem, names: tuple[str, str]) -> bool:
-    if _DECISION.search(row.item.title) and _in_source(row, names):
+    if (_DECISION.search(row.item.title) or _NEGATIVE_REVIEW.search(row.item.title)) and _in_source(row, names):
         return True
     if "합병" not in row.item.raw_snippet:
         return False
@@ -120,7 +125,7 @@ def _related_commentary(row: ClassifiedItem, subject: str, parents: set[str]) ->
     # An old bid and a proposed merger are not automatically the same leg.
     # Require the current commentary to name the prospective parent of the
     # merging company and frame the previous attempts as background.
-    if row.item.origin == "dart" or _DECISION.search(row.item.title):
+    if row.item.origin == "dart" or _DECISION.search(row.item.title) or _NEGATIVE_REVIEW.search(row.item.title):
         return False
     if _owner_commentary(row, subject, parents):
         return True

@@ -47,7 +47,10 @@ class MergerProposalTest(unittest.TestCase):
 
     def test_same_pair_actual_decision_is_preserved(self):
         for title in ("KDB생명·IBK연금보험 합병안 승인", "KDB생명·IBK연금보험 합병계약 체결",
-                      "KDB생명·IBK연금보험 합병 철회"):
+                      "KDB생명·IBK연금보험 합병 철회",
+                      "7차례 매각 무산된 KDB생명…IBK연금보험과 합병 검토 중단",
+                      "KDB생명·IBK연금보험 합병 추진 철회", "KDB생명·IBK연금보험 합병 검토 안 하기로",
+                      "KDB생명·IBK연금보험 합병 추진설 부인", "양사, KDB생명·IBK연금보험 합병 검토한 바 없어"):
             with self.subTest(title=title):
                 records = [self.prior, self.review, cluster(title)]
                 self.assertEqual(group_merger_proposals(records), records)
