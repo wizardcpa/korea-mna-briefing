@@ -61,3 +61,36 @@ class MergerProposalTest(unittest.TestCase):
         result = group_merger_proposals([no_parent, proposal, context])
         self.assertEqual(len(result), 2)
         self.assertIn(context, result)
+
+    def test_review_and_ownership_explanation_use_same_merger_across_deliveries(self):
+        question = cluster("7번 매각 무산된 KDB생명…IBK연금보험 합병, 해법 될까",
+                           "기업은행이 KDB생명을 인수한 뒤 자회사인 IBK연금보험과 합병하는 방안이 거론됐다.")
+        split = cluster("산은·기은, KDB생명 합병 논의…IBK연금보험과 통합 검토", source="통신")
+        explanation = cluster("[산업 분석] 기업은행, 부실 보험사 합병 추진 왜?",
+                              "기업은행과 산업은행 사이에서 거론되는 거래 방식은 인수가 아닌 합병이다. "
+                              "KDB생명 지분 99.66%를 가진 산업은행은 지난해에도 매각을 추진했다.")
+        neutral = cluster("KDB생명·IBK연금보험 합병설…국책은행간 물밑작업?", source="경제")
+        group, = group_merger_proposals([question, split, explanation, self.review, neutral])
+        self.assertEqual(len(group.items), 5)
+        self.assertEqual(group.key, "event:deal:ibk연금보험|kdb생명|merger")
+        self.assertIs(group.representative, self.review.representative)
+
+    def test_explanation_requires_owners_and_majority_of_this_same_subject(self):
+        prior = cluster("7번 매각 무산된 KDB생명…IBK연금보험 합병, 해법 될까",
+                        "기업은행이 KDB생명을 인수한 뒤 자회사인 IBK연금보험과 합병하는 방안이 거론됐다.")
+        title = "기업은행, 부실 보험사 합병 추진 왜?"
+        source = ("기업은행과 산업은행 사이에서 거론되는 거래 방식은 인수가 아닌 합병이다. "
+                  "KDB생명 지분 99.66%를 가진 산업은행은 자회사 합병을 논의했다.")
+        for body in (source.replace("99.66", "49.99"), source.replace("기업은행과", "다른은행과"),
+                     source.replace("KDB생명 지분", "다른생명 지분")):
+            with self.subTest(body=body):
+                other = cluster(title, body)
+                groups = group_merger_proposals([prior, self.review, other])
+                self.assertIn(other, groups)
+                self.assertNotIn("_reviewed_proposal", other.representative.item.metadata)
+
+    def test_asserted_current_contract_in_source_is_not_downgraded_to_review(self):
+        confirmed = cluster("산업은행, KDB생명·IBK연금보험 합병 추진",
+                            "오늘 KDB생명과 IBK연금보험의 합병계약이 체결됐다.")
+        records = [self.prior, self.review, confirmed]
+        self.assertEqual(group_merger_proposals(records), records)
