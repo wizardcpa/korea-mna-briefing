@@ -1,5 +1,6 @@
 """Reunite coverage of an evidenced package or the same attributed offer report."""
 from collections import defaultdict
+from dataclasses import replace
 from datetime import timedelta
 import re
 
@@ -177,7 +178,10 @@ def group_reported_packages(clusters, evidence):
         rows = [r for c in parts for r in c.items]
         for row in rows:
             row.item.metadata.update(_coalesced_event_id=key, _corroborated_sale_target=package)
-        merged = IssueCluster(key, lead, rows)
+        # The independently confirmed contracts establish the stage of the
+        # combined sale. Preserve the original headline article's own label.
+        signed = replace(lead, stage="확정 딜/공시", deal_status="signed")
+        merged = IssueCluster(key, signed, [signed if r is lead else r for r in rows])
         replacements.update({id(c): merged for c in parts})
     result = {}
     for c in clusters:

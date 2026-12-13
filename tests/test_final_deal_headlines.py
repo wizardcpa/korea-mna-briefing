@@ -30,3 +30,23 @@ class FinalDealHeadlinesTest(unittest.TestCase):
         ):
             items = [_manual(t, index=i, event_type=EVENT_MNA, origin=origin) for i, t in enumerate(titles, 1)]
             self.assertEqual(len(select_telegram_delivery_event_ids(_clusters(items))), 2)
+
+    def test_injunction_appeal_cannot_take_the_next_buyers_price(self):
+        from newsclipper.renderers import _telegram_cluster_lines, public_cluster_section
+        title = "가온회사 인수 실패한 누리투자, 가처분 기각에 즉시항고"
+        row = _manual(title, index=1, event_type=EVENT_MNA)
+        row.item.raw_snippet = "새 인수자와 지분을 1100억 원에 매각하는 계약을 맺었다."
+        cluster = _clusters([row])[0]
+        self.assertEqual(public_cluster_section(cluster), "법·제도")
+        self.assertNotIn("1,100억", "\n".join(_telegram_cluster_lines(cluster, 1, False)))
+
+    def test_absorption_link_requires_the_same_losing_party_and_dart_address(self):
+        from newsclipper.renderers import _telegram_cluster_lines
+        from tests.test_dec14_market_subjects import DART, filing, market, story
+        row = story("케이엑스이노베이션, 케이엑스엔코 흡수합병")
+        cluster = _clusters([row])[0]
+        self.assertNotIn("합병 공시", "\n".join(_telegram_cluster_lines(cluster, 1, False)))
+        record = market([row], [filing()])
+        self.assertIn(DART + "20261211000560", "\n".join(_telegram_cluster_lines(cluster, 1, False)))
+        record["evidence"][0]["target"] = "다른회사"
+        self.assertNotIn("합병 공시", "\n".join(_telegram_cluster_lines(cluster, 1, False)))

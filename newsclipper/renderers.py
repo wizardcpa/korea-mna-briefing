@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from newsclipper.proposal_clusters import proposal
 from newsclipper.sale_packages import sale_package
+from newsclipper.market_subjects import absorption_pair
 
 from newsclipper.sale_objects import named_share_sale, subsidiary_sale
 from newsclipper.tender_responses import pending_tender
@@ -1965,6 +1966,16 @@ def _telegram_cluster_lines(
     if source is not None and (filing := supporting_transaction_filing(cluster)):
         link_at = next(i for i, line in enumerate(lines) if "원문 열기 ↗</a>" in line)
         lines[link_at] += " · " + _telegram_link(filing["source_url"], filing["label"])
+    if source is not None and (pair := absorption_pair(primary.item)) and primary.item.origin != "dart":
+        market = primary.item.metadata.get("_publication_target_market") or {}
+        links = {proof.get("source_url", "") for proof in market.get("evidence", [])
+                 if proof.get("basis") == "absorption_filing_address" and proof.get("target") == pair[1]}
+        if market.get("country") == "KR" and len(links) == 1:
+            url = links.pop()
+            if (re.fullmatch(r"https://dart[.]fss[.]or[.]kr/dsaf001/main[.]do[?]rcpNo=[0-9]{14}", url)
+                    and all(row.item.url != url for row in cluster.items)):
+                link_at = next(i for i, line in enumerate(lines) if "원문 열기 ↗</a>" in line)
+                lines[link_at] += " · " + _telegram_link(url, "합병 공시")
     if source is not None and (result := result_for_items(cluster.items)):
         # Link values supplied by another captured article as well as the
         # official filing. Existing card members already get source links.
@@ -4451,6 +4462,12 @@ def _cluster_display_section(cluster: IssueCluster) -> str:
 def _telegram_policy_section(cluster: IssueCluster) -> str:
     """Map stable internal taxonomy to simpler reader-facing sections."""
 
+    # A former bidder's injunction or appeal is a legal follow-up. The
+    # price of a subsequent sale in the snippet is not the appeal's price.
+    if cluster.items and all(row.item.origin != "dart" and re.search(
+            r"인수(?:에)?\s*(?:실패한|실패했던|무산된).{1,45}가처분.{0,20}(?:항고|기각|인용|각하)",
+            row.item.title) for row in cluster.items):
+        return LEGAL_POLICY_SECTION
     if all(row.item.metadata.get("_mandatory_tender_policy") for row in cluster.items):
         return LEGAL_POLICY_SECTION
     if history_event_id(cluster).startswith("event:policy:") or (
