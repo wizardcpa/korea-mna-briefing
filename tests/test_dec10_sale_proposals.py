@@ -66,6 +66,6 @@ class SaleProposalTests(unittest.TestCase):
         self.assertNotIn("status:regulatory-approved", _telegram_delivered_facts(c))
 
     def test_count_debt_and_predicate_have_no_ownership_identity(self):
-        for word in ("7번", "7차례", "빚에", "나선다"):
+        for word in ("7번", "7차례", "차례", "빚에", "나선다"):
             self.assertEqual(clean_event_identity("event:ownership-transfer:" + word), "")
         self.assertEqual(clean_event_identity("event:ownership-transfer:11번가"), "event:ownership-transfer:11번가")

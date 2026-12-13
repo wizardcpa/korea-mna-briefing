@@ -61,6 +61,7 @@ from newsclipper.company_extractor import (
     voting_cap_subscription_evidence,
 )
 from newsclipper.proposal_clusters import proposal
+from newsclipper.merger_proposals import merger_review_parties
 from newsclipper.entity_identity import compact_entity_text, legacy_acronym_event_ids
 from newsclipper.transaction_evidence import (
     current_disposal_parties,
@@ -1760,6 +1761,14 @@ def _receipt_identity_comparison_facts(
     owned_raises: dict[tuple[tuple[str, str], str], str] = {}
     wanted_bridges: dict[str, tuple[list[set[str]], str, set[str], list[str]]] = {}
     merger_reviews: dict[str, set[str]] = {}
+    # Older cards could acquire a failed-sale ID when the first half of the
+    # headline described an earlier auction. Only compare an actual bilateral
+    # merger review, never a general sale or a new decision on the merger.
+    reviewed_merger_ids = {
+        event_id for event_id, items in current_items.items()
+        if event_id.endswith("|merger") and (review := proposal(items))
+        and "status:merger-review" in review["facts"]
+    }
     signed_exchanges = {
         event_id: tuple(event_id.split(":")[-1].split("|")) for event_id in current_items
         if re.fullmatch(r"event:exchange:signed:\d{8}\|\d{8}", event_id)
@@ -1837,7 +1846,7 @@ def _receipt_identity_comparison_facts(
             wanted.setdefault(next(iter(signatures)), set()).add(event_id)
     if not (wanted or wanted_analyses or wanted_corrections or wanted_owner_results or wanted_scopes
             or inquiry_steps or wanted_bridges or named_deal_parties or operator_purchases or merger_reviews
-            or signed_exchanges or known_transfers or own_sale_responses or owned_raises) or not cards:
+            or signed_exchanges or reviewed_merger_ids or known_transfers or own_sale_responses or owned_raises) or not cards:
         return {}
     current_time = as_of or (max(sent_at for _title, _url, sent_at in cards) if cards else None)
     from newsclipper.classifier import classify_item
@@ -1941,6 +1950,16 @@ def _receipt_identity_comparison_facts(
         # The empty snippet is deliberate: metadata and an unseen article body
         # cannot supply facts that the recipient never saw in the sent card.
         projected = classify_item(NewsItem(title, url, urlsplit(url).hostname or "", sent_at, "", "news_search"), queries)
+        if (reviewed_merger_ids and timedelta(0) < current_time - sent_at <= HEADLINE_BRIDGE_WINDOW
+                and re.search(r"합병\s*(?:검토|논의|추진)(?=$|[\s…⋯,·])", title)
+                and not re.search(r"[?？]|부인|가능성|전망|미확정|유보|중단|철회|종료", title)
+                and not _deal_disclaimer_status_fact(title)
+                and (pair := merger_review_parties(projected))):
+            parties = "|".join(sorted(canonical_company_name(name).casefold() for name in pair))
+            candidate = f"event:deal:{parties}|merger"
+            if candidate in reviewed_merger_ids and (candidate in sent_entries
+                    or f"event:deal:{parties}|failed-deal" in sent_entries):
+                result.setdefault(candidate, set()).update({"stage:ongoing", "status:merger-review"})
         if merger_reviews and re.search(r"(?:합병|통합)\s*(?:검토|논의)", title):
             for event_id in merger_reviews.get(_coordinated_affiliate_merger_key(projected), ()):
                 result.setdefault(event_id, set()).add("stage:ongoing")
