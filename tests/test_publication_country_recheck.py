@@ -64,6 +64,52 @@ class PublicationCountryReviewTest(unittest.TestCase):
         dart.item.title = "다른펀드 - 타법인주식및출자증권취득결정"
         self.assertEqual(review(main, dart)[0]["market"], "unknown")
 
+    def test_target_role_rowspan_links_kind_nationality_to_its_named_company(self):
+        # The relevant KIND rows for the 12/07 배럴 decision, 20261207000409.
+        source = """<TABLE><TBODY>
+          <TR><TD colspan='2' rowspan='4'>1. 발행회사</TD>
+              <TD>회사명</TD><TD colspan='3'>주식회사 컴포트랩</TD></TR>
+          <TR><TD>국적</TD><TD>대한민국</TD><TD>대표자</TD><TD>최선미</TD></TR>
+          <TR><TD>자본금(원)</TD><TD>100,000,000</TD></TR>
+          <TR><TD>발행주식총수(주)</TD><TD>20,000</TD></TR>
+        </TBODY></TABLE>"""
+        report = "주요사항보고서(타법인주식및출자증권양수결정)"
+        meta = extract_dart_transaction_detail(source, corp_name="배럴", report_name=report)
+        self.assertEqual(meta["dart_target_nationality"], {"target": "컴포트랩", "country": "KR"})
+        abroad = source.replace("대한민국", "일본").replace("컴포트랩", "누리소재")
+        meta = extract_dart_transaction_detail(abroad, corp_name="가온펀드", report_name=report)
+        dart = article("가온펀드 - " + report, url="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000001",
+                       origin="dart", dart_detail_status="ok", **meta)
+        record, _ = review(article("가온펀드, 누리소재 인수"), dart)
+        self.assertEqual((record["country"], record["evidence"][0]["basis"]), ("JP", "filing_target_nationality"))
+
+    def test_counterparty_or_ambiguous_country_does_not_supply_target_nationality(self):
+        # KIND 20261207900675 has no country in the name field. Nationality
+        # elsewhere in the document belongs to a separate shareholder table.
+        source = """<table><tr><td rowspan="3">1. 발행회사</td>
+            <td>회사명(국적)</td><td>(주)흥성엔지니어링</td><td>대표이사</td><td>최화순</td></tr>
+            <tr><td>자본금(원)</td><td>300,000,000</td></tr>
+            <tr><td>발행주식총수(주)</td><td>42,000</td></tr></table>
+            <table><tr><td>성명(명칭)</td><td>국적</td><td>주소</td></tr>
+            <tr><td>매도인</td><td>대한민국</td><td>서울</td></tr></table>"""
+        header = '<tr><td rowspan="3">1. 발행회사</td><td>회사명</td><td>누리소재</td></tr>'
+        country = "<tr><td>국적</td><td>대한민국</td></tr>"
+        for document in (
+            source, header + "</table><table>" + country, header + "</tbody><tbody>" + country,
+            header + '<tr><td>거래상대방</td><td>가온</td></tr>' + country,
+            header + '<tr><td>대표자</td><td>김하늘</td></tr>' + country,
+            header.replace('rowspan="3"', 'data-rowspan="3"') + country,
+            header.replace('rowspan="3"', 'rowspan="1"') + country,
+            header.replace('rowspan="3"', 'rowspan="2"') + '<tr><td>자본금</td><td>10</td></tr>' + country,
+            header + country.replace("대한민국", "미상"), header + country + country.replace("대한민국", "JP"),
+            header + country + header.replace("누리소재", "다른소재") + country,
+        ):
+            with self.subTest(document=document):
+                meta = extract_dart_transaction_detail(
+                    document, corp_name="가온펀드", report_name="타법인주식및출자증권취득결정",
+                )
+                self.assertNotIn("dart_target_nationality", meta)
+
     def test_publisher_quote_replay_requires_same_url_title_date_and_roles(self):
         main = article("가온펀드, 누리소재 인수")
         with (patch("newsclipper.target_market.OfficialCountryLookup") as resolver,

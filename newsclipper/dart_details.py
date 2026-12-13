@@ -223,7 +223,8 @@ def extract_dart_transaction_detail(
     corp_name: str,
     report_name: str,
 ) -> dict[str, Any]:
-    rows = _html_rows(document)
+    continued_rows: set[int] = set()
+    rows = _html_rows(document, continued_rows=continued_rows)
     transaction_type = _transaction_type(report_name)
     role_terms = dict(ROLE_TERMS)
     if transaction_type == "sale":
@@ -319,7 +320,7 @@ def extract_dart_transaction_detail(
     if compact_roles:
         result["transaction_party_roles"] = compact_roles
     if transaction_type in {"acquisition", "sale"}:
-        if country := _target_nationality(rows, role_values["target"]):
+        if country := _target_nationality(rows, role_values["target"], continued_rows):
             result["dart_target_nationality"] = country
     if transaction_type == "merger" and _has_internal_merger_evidence(
         document,
@@ -515,28 +516,41 @@ def extract_withdrawal_summary(document: str) -> dict[str, str]:
     return result
 
 
-def _target_nationality(rows, targets):
-    """Read the nationality paired with the named issuer in its own table row."""
+def _target_nationality(rows, targets, continued_rows):
+    """Only an explicit first-column rowspan can extend the target's fields."""
     if len(targets) != 1:
         return None
     target = targets[0]
     countries = set()
-    for cells in rows:
-        labels = [_normalize_label(c) for c in cells]
-        if not labels or re.sub(r"^\d+", "", labels[0]) not in ROLE_TERMS["target"]:
+    in_target = False
+    for index, cells in enumerate(rows):
+        if index not in continued_rows:
+            in_target = (
+                len(cells) >= 3
+                and re.sub(r"^\d+", "", _normalize_label(cells[0])) in ROLE_TERMS["target"]
+                and _normalize_label(cells[1]) in COMPANY_LABEL_TERMS
+                and _company_key(cells[2]) == _company_key(target)
+            )
+            cells = cells[3:]
+        if not in_target:
             continue
-        if not any(c in COMPANY_LABEL_TERMS and _company_key(cells[i + 1]) == _company_key(target)
-                   for i, c in enumerate(labels[:-1])):
-            continue
-        for i, label in enumerate(labels[:-1]):
-            if label != "국적":
+        # Keep the nationality tied to a company field. A new section,
+        # party, representative or unfamiliar layout ends the scope even
+        # when a malformed rowspan reaches into the next role.
+        for i in range(0, len(cells), 2):
+            label = _normalize_label(cells[i])
+            if label in {"자본금", "자본금원", "본점소재지", "주요사업", "설립일", "설립일자"}:
                 continue
+            if label != "국적" or i + 1 == len(cells):
+                in_target = False
+                break
             raw = cells[i + 1].strip()
             code = {"대한민국": "KR", "한국": "KR", "미국": "US", "일본": "JP", "중국": "CN",
                     "영국": "GB", "독일": "DE", "프랑스": "FR", "캐나다": "CA", "호주": "AU",
                     "싱가포르": "SG", "베트남": "VN"}.get(raw, raw.upper())
-            if code in ISO_ALPHA2:
-                countries.add(code)
+            if code not in ISO_ALPHA2:
+                return None
+            countries.add(code)
     if len(countries) == 1:
         return {"target": target, "country": countries.pop()}
     return None
@@ -668,14 +682,20 @@ def _fetch_public_document(receipt_no: str, *, timeout: int) -> str:
         return _decode_document(response.read())
 
 
-def _html_rows(document: str) -> list[list[str]]:
+def _html_rows(document: str, *, continued_rows: set[int] | None = None) -> list[list[str]]:
+    # Retain the explicit scope of a spanning role cell without duplicating
+    # it into data columns used by price, correction and party parsers.
+    remaining = 0
     rows: list[list[str]] = []
     token_pattern = re.compile(
-        r"<tr\b[^>]*>(?P<row>.*?)</tr>|(?P<table_end></table\s*>)",
+        r"<tr\b[^>]*>(?P<row>.*?)</tr>|(?P<table_end></table\s*>)|(?P<boundary></?(?:table|tbody|thead|tfoot)\b[^>]*>)",
         flags=re.IGNORECASE | re.DOTALL,
     )
     for match in token_pattern.finditer(document):
-        if match.group("table_end"):
+        if match.group("boundary") or match.group("table_end"):
+            remaining = 0
+            if not match.group("table_end"):
+                continue
             # Preserve table scope so a ``정정 후`` header cannot affect rows
             # from an unrelated table later in the same DART document.
             if rows and rows[-1]:
@@ -686,6 +706,18 @@ def _html_rows(document: str) -> list[list[str]]:
             _clean_html(cell)
             for _, cell in re.findall(r"<(td|th|te|tu)\b[^>]*>(.*?)</\1>", row_html, flags=re.IGNORECASE | re.DOTALL)
         ]
+        if continued_rows is not None:
+            if not any(cells):
+                remaining = 0
+            elif remaining:
+                continued_rows.add(len(rows))
+                remaining -= 1
+            else:
+                first = re.match(r"\s*<(?:td|th|te|tu)\b([^>]*)>", row_html, re.I)
+                if first and (span := re.search(
+                    r"""\srowspan\s*=\s*(["']?)([1-9]\d?)\1(?=\s|$)""", first[1], re.I,
+                )):
+                    remaining = int(span[2]) - 1
         if any(cells):
             # Column positions are meaningful in before/after correction
             # tables. Dropping an empty after-cell shifts the reason into it.
