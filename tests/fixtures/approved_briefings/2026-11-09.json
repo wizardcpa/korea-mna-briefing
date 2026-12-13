@@ -4,13 +4,13 @@
   "input_sha256": "7c0350134293554d5feec9426d88b5109a1054d3ad4b21905512223cc49fa2a1",
   "history_sha256": "69b6233bbecf2cdddc72c49bf4ddfc5d02080019f668c8656610318f44942fd5",
   "review": {
-    "reference_commit": "df474b89ef1691102a54a447456899d3490354c8",
-    "reference_telegram_sha256": "e550ed155ea3279d808c19f0cda4bee436753d1f9df24c482e95263a02112d09",
+    "reference_commit": "386c776366e385c48a176216b6fae5374816e891",
+    "reference_telegram_sha256": "b4d95e59807f5420fc669cbebfedbaee5bc2af45c46dd6daf8013f2b85537fee",
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/42533857778",
     "history_commit": "581c39cce645aef0aa509eb977286ebcbd7ffde8",
     "dispatched_cards": 33,
     "control_cards": 33,
-    "reason": "플래스크의 동명기계 주식 전량 취득 결정과 85억 원대 취득액을 11월 6일 공시 및 같은 날 기사에서 확인했다. 공시 표의 양수금액 열 이름이 매도인으로 잡혀 보류됐던 기사와 공시를 한 장으로 집계했다."
+    "reason": "플래스크의 동명기계 주식 전량 취득 결정과 85억 원대 취득액을 11월 6일 공시 및 같은 날 기사에서 확인했다. 공시 표의 양수금액 열 이름이 매도인으로 잡혀 보류됐던 기사와 공시를 한 장으로 집계했다. 인수금융 단독 주선 기사를 제외하고 윌비에스엔티 매수인 보도와 피노·효성화학 공시 표의 금액·예정일을 확인했다."
   },
   "known_issues": [
     {
@@ -74,6 +74,34 @@
       "terms": [
         "price:1조원",
         "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:동명기계|플래스크|acquisition",
+      "source": "https://www.fnnews.com/news/202611061646406599",
+      "also": [
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106000233",
+        "https://www.newspim.com/news/view/20261106001009"
+      ],
+      "section": "국내 M&A",
+      "headline": "플래스크, 동명기계 인수로 냉각설비 사업 진출…AI 데이터센터 수요 대응 · 약 85억 원",
+      "additional_link": "https://www.newspim.com/news/view/20261106001009",
+      "notes": [
+        "- 계약 체결"
+      ],
+      "references": [
+        [
+          "- 관련 공시 1건 |",
+          "공시: 타법인 주식 취득",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106000233"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "price:85억원",
+        "stage:confirmed",
+        "status:contract"
       ]
     },
     {
@@ -290,16 +318,9 @@
     },
     {
       "event_id": "event:ownership-transfer:윌비에스엔티",
-      "source": "https://www.kbanker.co.kr/news/articleView.html?idxno=226380",
-      "also": [
-        "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611061345291320103876"
-      ],
+      "source": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611061345291320103876",
       "section": "M&A · 지역 확인 중",
-      "headline": "우투증권, '소부장' 윌비에스엔티 인수금융 단독 주선 확정",
-      "additional_link": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202611061345291320103876",
-      "notes": [
-        "- 관련 회사: 비에이PE, 우리투자증권"
-      ],
+      "headline": "'윌비에스엔티 인수' 비에이PE·TKG, 우리투자증권과 인수금융 협의",
       "stage": "진행 중 딜/매각설",
       "deal_status": "process",
       "terms": [
@@ -337,10 +358,7 @@
       "event_id": "event:deal:finonewenergy|피노|acquisition",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106900877",
       "section": "주요 공시",
-      "headline": "피노 - 타법인주식및출자증권취득결정",
-      "notes": [
-        "- 관련 회사: FINO NEW ENERGY"
-      ],
+      "headline": "피노, FINO NEW ENERGY 주식 약 510억 원에 취득 결정 · 취득 예정일 2026.12.31",
       "stage": "확정 딜/공시",
       "deal_status": "announced",
       "terms": [
@@ -365,10 +383,7 @@
       "event_id": "event:deal:오로라동반성장프로젝트펀드제3호사모투자합자회사|효성화학|acquisition",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106800831",
       "section": "주요 공시",
-      "headline": "효성화학 - 타법인주식및출자증권취득결정",
-      "notes": [
-        "- 관련 회사: 오로라동반성장프로젝트펀드제3호사모투자합자회사"
-      ],
+      "headline": "효성화학, 오로라동반성장프로젝트펀드제3호사모투자합자회사 주식 약 196.4억 원에 취득 결정 · 취득 예정일 2026.11.12",
       "stage": "확정 딜/공시",
       "deal_status": "announced",
       "terms": [
@@ -481,34 +496,6 @@
       "stage": "지배구조/승계",
       "deal_status": "regulatory_review",
       "terms": []
-    },
-    {
-      "event_id": "event:deal:동명기계|플래스크|acquisition",
-      "source": "https://www.fnnews.com/news/202611061646406599",
-      "also": [
-        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106000233",
-        "https://www.newspim.com/news/view/20261106001009"
-      ],
-      "section": "국내 M&A",
-      "headline": "플래스크, 동명기계 인수로 냉각설비 사업 진출…AI 데이터센터 수요 대응 · 약 85억 원",
-      "additional_link": "https://www.newspim.com/news/view/20261106001009",
-      "notes": [
-        "- 계약 체결"
-      ],
-      "references": [
-        [
-          "- 관련 공시 1건 |",
-          "공시: 타법인 주식 취득",
-          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106000233"
-        ]
-      ],
-      "stage": "확정 딜/공시",
-      "deal_status": "announced",
-      "terms": [
-        "price:85억원",
-        "stage:confirmed",
-        "status:contract"
-      ]
     }
   ]
 }

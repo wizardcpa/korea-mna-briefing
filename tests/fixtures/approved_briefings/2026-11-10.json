@@ -4,13 +4,13 @@
   "input_sha256": "954cb54d9536515574f6d9c3d0f63830bbf3a5aa42d614a1b9f097eaebbaef9f",
   "history_sha256": "313606e50f096a9c793a7806b35e3ae2dbc1db7521bd32de0a0c438850042f12",
   "review": {
-    "reference_commit": "4916b04ca138e1622bc465951d13288441881342",
-    "reference_telegram_sha256": "6a8d63a04167b8f5c5a4e0d7f02ffed85a2f4e3c00bf40983650c8093b87506d",
+    "reference_commit": "386c776366e385c48a176216b6fae5374816e891",
+    "reference_telegram_sha256": "8d5d08462fb72444f3d97eb744be42fe7186a766d727ff937ca4e8ec9ba57e63",
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/42718239894",
     "history_commit": "c2730ac2e8ed5981b43b9c28bb5b0955240ab628",
     "dispatched_cards": 26,
     "control_cards": 25,
-    "reason": "합병 공시의 당사자와 예정 기일을 공식 원문의 합병 상대방·비율·합병기일과 대조했다. 레시피그룹, 머슬암드 합병 결정…합병기일 2026.11.30."
+    "reason": "합병 공시의 당사자와 예정 기일을 공식 원문의 합병 상대방·비율·합병기일과 대조했다. 레시피그룹, 머슬암드 합병 결정…합병기일 2026.11.30. 삼성화재 공시의 포튜나 탑코 취득 대금과 예정일을 검토했다. 네이버 투자 이후의 전망 보도는 발송 전 이력과 대조해 변경 전후 모두 새로운 사실이 없음을 확인했다."
   },
   "known_issues": [
     {
@@ -296,7 +296,7 @@
       "event_id": "event:deal:삼성화재해상보험|포튜나탑코유한회사|acquisition",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110800003",
       "section": "주요 공시",
-      "headline": "삼성화재해상보험 - 타법인주식및출자증권취득결정",
+      "headline": "삼성화재해상보험, 포튜나 탑코 유한회사 주식 약 2조 2,647억 원에 취득 결정 · 취득 예정일 2027.03.31",
       "stage": "확정 딜/공시",
       "deal_status": "announced",
       "terms": [
@@ -334,17 +334,6 @@
       "deal_status": "signed",
       "terms": [
         "stage:confirmed"
-      ]
-    },
-    {
-      "event_id": "event:article:6cf32f128fcb9576ddf07ea9",
-      "source": "https://www.newsis.com/view/NISX20261109_0003860688",
-      "section": "지분투자",
-      "headline": "젠슨 황 스캔들 하루 전 네이버 1.3조 지분 투자 마무리…'AI 팩토리' 동맹 괜찮나",
-      "stage": "전략적 투자",
-      "deal_status": "announced",
-      "terms": [
-        "price:1.3조원"
       ]
     },
     {
