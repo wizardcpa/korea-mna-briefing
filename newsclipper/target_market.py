@@ -190,6 +190,31 @@ def _regional_industrial_target(item):
     return ""
 
 
+# A quoted industry description can precede a seller's own name. Require
+# the lead to confirm that it is this company whose control is for sale.
+_DESCRIBED_SALE = re.compile(
+    r"^(?:['‘“\"][가-힣A-Za-z0-9· -]{1,28}(?:사|기업|업체)['’”\"] +)?"
+    r"(?P<target>[가-힣A-Za-z0-9&]{2,30})[,，] *경영권 *매각 *추진$"
+)
+_CONTROL_SALE_LEAD = re.compile(
+    r"^(?:[가-힣A-Za-z0-9· -]{1,38}(?:제조사|업체|기업|회사) +)?"
+    r"(?P<target>[가-힣A-Za-z0-9&]{2,30})(?:이|가|은|는) +경영권 +매각을 +추진한다[.。]"
+)
+
+
+def _confirmed_control_sale(item):
+    title = _DESCRIBED_SALE.fullmatch(item.title)
+    if not title or title["target"] in _UNBOUND:
+        return None
+    lead = _CONTROL_SALE_LEAD.match(item.raw_snippet)
+    if not lead or lead["target"] != title["target"]:
+        return None
+    subject = item.title + " " + lead[0]
+    if _FOREIGN_PLACE.search(subject) or re.search(r"자회사|계열사|지사|법인|해외|외국|현지|과거|소문|관측|매각설", subject):
+        return None
+    return lead
+
+
 def _article_trade(item):
     """A direct actor/object pair, not a list of companies mentioned in a story."""
     if item.origin == "dart":
@@ -208,6 +233,8 @@ def _article_trade(item):
         from newsclipper.issues import canonical_company_name
         actor, place = sale
         return "seller", canonical_company_name(actor) or actor, place + "법인"
+    if lead := _confirmed_control_sale(item):
+        return "open_sale", "", lead["target"]
     if "회생법원" in item.raw_snippet and (target := _court_sale_target(item)):
         return "open_sale", "", target
     if (operator := whole_operator_bid(item.title, item.raw_snippet)) and (buyer := _ACTOR.match(item.title)):
@@ -565,6 +592,18 @@ def _dated_source(item, cutoff):
 _PLACE_MENTION = re.compile("|".join(_PLACES.values()) + "|국내")
 
 
+# An omitted subject can be recovered only from an uninterrupted lead
+# followed immediately by a headquarters description. The predicate has
+# no slot for a different named company, a planned move or a plant alone.
+_LOCAL_HQ = re.compile(
+    rf" +(?:{_KOREAN_OPERATING_REGIONS})"
+    r"(?:(?: +[가-힣]{1,6}(?:시|군|구|동|읍|면)){0,2}|(?: +[가-힣]{2,6})? +[가-힣]{1,8}(?:산단|산업단지))에 +"
+    r"본사(?:를|와 +공장을) +(?:두고 +있다|뒀다|둔 +"
+    r"(?:연매출 +[\d,]{1,8} *(?:억|조) *원 +(?:안팎|수준|규모)의 +)?"
+    r"(?:(?:중소형?|중견|대형|중형|소형) *)?(?:제조업체|기업|회사|제조사)(?:이)?다)[.。](?= |$)"
+)
+
+
 def _target_locations(text, target):
     for segment in re.split(r"(?<=[.!?。])\s+|[|\r\n]+", text):
         if len(segment) <= 4000 and target.casefold() in segment.casefold() and _PLACE_MENTION.search(segment):
@@ -585,6 +624,11 @@ def _review_evidence(trade, item, profiles):
         official_source = any(host in row["official_domains"] and parties.intersection(
             name.casefold() for name in _profile_names(row)) for row in profiles)
         basis = "same_deal_official_source" if official_source else "same_deal_report"
+        if trade[0] == "open_sale" and (lead := _confirmed_control_sale(item)) and lead["target"] == target:
+            hq = _LOCAL_HQ.match(item.raw_snippet, lead.end())
+            if hq and not (_FOREIGN_PLACE.search(hq[0]) or re.search("과거|옛|종전|해외|법인|자회사", hq[0])):
+                found.append(dict(country="KR", target=target, basis=basis, source_url=item.url,
+                                  evidence_text=item.raw_snippet[:hq.end()]))
         for country, quote in _target_locations(item.raw_snippet, target):
             found.append(dict(country=country, target=target, basis=basis, source_url=item.url,
                               evidence_text=quote))
