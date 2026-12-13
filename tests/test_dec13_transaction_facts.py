@@ -12,10 +12,10 @@ from newsclipper.event_history import (
     _status_facts,
     material_event_facts,
 )
-from newsclipper.issues import issue_key
+from newsclipper.issues import IssueCluster, issue_key
 from newsclipper.models import NewsItem
 from newsclipper.preflight import run_daily_preflight
-from newsclipper.renderers import _telegram_exclusion_reason, _telegram_title_facts
+from newsclipper.renderers import _telegram_cluster_related_companies, _telegram_exclusion_reason, _telegram_title_facts
 from newsclipper.taxonomy import is_incidental_governance_content
 
 DAY = datetime.fromisoformat("2026-12-10T07:00:00+09:00")
@@ -96,6 +96,21 @@ class TransactionFactTests(unittest.TestCase):
         facts = material_event_facts([estimate, signed])
         self.assertIn("price:19조원", facts)
         self.assertNotIn("price:20조원", facts)
+
+    def test_comparison_and_buyer_abbreviation_do_not_become_related_parties(self):
+        lead = self.row("삼성전자, 美 모덱서스 19조원에 인수…역대 최대 M&A")
+        rows = [
+            lead,
+            self.row("삼전, 모덱서스 19조원 인수…데이터센터 냉각 시장 집중",
+                     "삼성전자는 모덱서스 지분 100%를 인수한다."),
+            self.row("삼성전자, 美 모덱서스 19조 인수... 하만의 1.8배 규모"),
+            self.row("하만 인수 10년 만에 최대 빅딜…삼성의 냉각 사업"),
+            self.row("삼성전자, 美 공조기업 인수…신성장 사업 확대"),
+        ]
+        self.assertEqual(_telegram_cluster_related_companies(IssueCluster("ownership-transfer:모덱서스", lead, rows)), [])
+        seller = self.row("삼성전자, 美 모덱서스 인수…한빛증권 지분 매각", "한빛증권은 모덱서스 지분을 매각했다.")
+        cluster = IssueCluster("ownership-transfer:모덱서스", lead, rows + [seller])
+        self.assertEqual(_telegram_cluster_related_companies(cluster), ["한빛증권"])
 
     def test_signed_foreign_coverage_keeps_real_changes(self):
         prior = {"last_sent": DAY.isoformat(), "facts": ["status:contract", "party:삼성전자", "price:19조원"],

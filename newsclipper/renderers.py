@@ -6304,6 +6304,12 @@ def _telegram_cluster_related_companies_with_entity_identity(
         for term in ("공개매각", "공개 매각", "재입찰")
     )
     normalized_primary_title = re.sub(r"[^가-힣a-z0-9]", "", primary.item.title.lower())
+    # A supporting headline can abbreviate the lead buyer to the first
+    # syllable of each two-syllable word. Require its own excerpt to give
+    # the full name, the same named target and a matching acquisition.
+    buyer_pattern = r"^(?:\[[^]]+\]\s*)*([가-힣]{2,4})\s*[,，].{1,60}인수"
+    lead = re.match(buyer_pattern, primary.item.title)
+    short_buyer = lead[1][::2] if lead and len(lead[1]) == 4 else ""
     current_funding_investors = {
         name
         for item in cluster.items
@@ -6396,6 +6402,19 @@ def _telegram_cluster_related_companies_with_entity_identity(
                     company, title=classified.item.title, snippet=classified.item.raw_snippet,
                 )
             ):
+                continue
+            if (company == short_buyer and lead and lead[1] in classified.item.raw_snippet
+                    and (other := re.match(buyer_pattern, classified.item.title)) and other[1] == company
+                    and any(target != company and target in primary.item.title and target in classified.item.title
+                            for target in classified.item.metadata.get("companies") or [])):
+                continue
+            # An alternate headline about the same buyer can describe
+            # the asset only by industry, e.g. "美 공조기업 인수".
+            if (lead and classified is not primary and company.endswith(("회사", "기업", "업체"))
+                    and company not in classified.item.raw_snippet and company not in structured_parties
+                    and (other := re.match(buyer_pattern, classified.item.title)) and other[1] == lead[1]
+                    and re.search(r"(?:[美日英中獨]|미국|일본|영국|중국|독일)\s*.{0,18}" + re.escape(company),
+                                  classified.item.title)):
                 continue
             alias = _company_alias_key(company)
             if alias in people or alias in rejected_party_keys:
@@ -6502,6 +6521,11 @@ def _related_company_name_score(value: str) -> tuple[bool, int]:
 def _has_company_title_role_evidence(title: str, company: str) -> bool:
     normalized_title = re.sub(r"\s+", " ", title)
     escaped_company = re.escape(company)
+    # "A 인수…B의 1.8배" and "B 인수 10년 만에" compare another deal.
+    normalized_title = re.sub(
+        rf"{escaped_company}(?=\s*(?:의\s*[\d.]+\s*배|넘(?:어|은)|인수\s*\d+\s*년\s*만))",
+        "", normalized_title,
+    )
     transaction = (
         r"(?:인수|매각|합병|투자|지분|공개매수|우선협상|본입찰|"
         r"예비입찰|주식양수도|자금조달|투자유치)"
