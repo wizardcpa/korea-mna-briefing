@@ -55,6 +55,11 @@ def financing_or_valuation_role(text: str, start: int, end: int) -> str:
     debt = r"(?:차입금|차입액|차입잔액|부채(?:총액)?|빚(?:더미)?|대출잔액)"
     earnings = r"(?:회계(?:상)?이익|영업(?:이익|익)|순이익|매각차익|처분이익)"
     tail = re.sub(r"\s", "", after)
+    # An insurer's regulatory capital is a balance, even when a headline
+    # puts it directly after acquisition or merger language.
+    if re.search(r"(?:기본자본|보완자본|보통주자본)(?:금액|잔액)?"
+                 r"(?:은|는|이|가)?(?:약|총)?(?:마이너스|[−－△-])?$", label):
+        return "book_value"
     if (re.search(debt + suffix, label)
             or re.search(r"(?:년|개월|일)(?:이?내|안에)만기(?:도래)?(?:액|금액|규모)?" + suffix, label)
             or re.match(r"(?:원)?(?:규모)?(?:의)?" + debt, tail)):
