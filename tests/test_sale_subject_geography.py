@@ -49,6 +49,19 @@ class SaleSubjectTest(TestCase):
         for preliminary in (True, False):
             self.assertIn(sale, filter_telegram_delivery_clusters(clusters, retain_unresolved_for_review=preliminary))
 
+    def test_domestic_brokerage_with_a_thai_subsidiary_is_not_the_subsidiary_sale(self):
+        cutoff = datetime.fromisoformat("2026-12-02T08:12:00+09:00")
+        title = "유진투자증권, 다올투자증권 품는다…2년 내 합병 완료"
+        lead = "유진투자증권이 국내 30위권 증권사인 다올투자증권을 3000억 원에 인수한다. 태국 현지 법인을 운영하고 있다."
+        for text, expected in ((lead, "KR"), (lead.replace("다올투자증권", "다른증권"), ""),
+                               (lead.replace("국내", "해외"), ""), (lead.replace("유진투자증권", "가온증권"), "")):
+            row = news(title, text)
+            row.item.published_at = cutoff
+            cluster, = assess(row, cutoff=cutoff)
+            self.assertEqual(cluster.representative.item.metadata["_publication_target_market"]["country"], expected)
+            if expected:
+                self.assertEqual(public_cluster_section(cluster), "국내 M&A")
+
     def test_no_parent_or_publisher_shortcut(self):
         for title in ("해외 태국법인 매각 추진", "가람그룹, 태국법인 매각 자문", "한국제약, 태국법인 지분 2% 매각"):
             self.assertIsNone(subsidiary_sale(title))

@@ -127,6 +127,24 @@ _COURT_SALE = re.compile(
     r"(?:서울|수원|부산|대전|대구|광주)회생법원(?:은|이)\s+(?:최근\s+)?"
     r"(?P<target>[가-힣A-Za-z0-9&]{2,30})의\s+M&A를\s+통한\s+회생"
 )
+# A domestic brokerage can also operate foreign subsidiaries. Match the
+# domestic qualifier to the brokerage being acquired, never to those assets.
+_BROKER_BID = re.compile(
+    _ACTOR.pattern + r"(?P<target>[가-힣A-Za-z0-9&]{1,24}증권)(?:을|를)?\s+(?:품는다|인수)(?=$|[\s,…⋯])"
+)
+
+
+def _domestic_brokerage_target(item):
+    match = _BROKER_BID.match(item.title)
+    if match and re.search(
+        rf"(?<![가-힣A-Za-z0-9]){re.escape(match['actor'])}(?:이|가|은|는)\s+국내\s+"
+        rf"(?:\d{{1,3}}위권?\s+)?증권사인\s+{re.escape(match['target'])}(?:을|를)\s+"
+        rf"{PRICE}인수", item.raw_snippet,
+    ):
+        return match["target"]
+    return ""
+
+
 _KOREAN_ISSUER_ALIAS = re.compile(
     r"(?<![가-힣])국내\s+(?:중견\s+|중소\s+|대형\s+)?"
     r"(?P<industry>(?:[가-힣A-Za-z·]{1,10}\s+){0,3})(?:전문기업|제조사|기업|업체)\s+"
@@ -371,6 +389,8 @@ def assess_target_market(cluster, profiles):
         if review := reviewed_recap(item):
             add(review["country"], review["target"], "reviewed_public_completion", review["source_url"])
             korean_participant |= bool(review.get("korean_participant") and review.get("participant_source_url"))
+        if item.origin != "dart" and (broker := _domestic_brokerage_target(item)):
+            add("KR", broker, "article_declared_domestic", item.url)
         if item.origin != "dart" and (plant := _regional_industrial_target(item)):
             add("KR", plant, "located_industrial_operation", item.url)
         if item.origin != "dart" and _GOLF_COURSE.search(item.raw_snippet):
