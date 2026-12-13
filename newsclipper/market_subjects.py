@@ -52,7 +52,11 @@ def absorption_pair(item):
     """Require directional absorption, not an unordered pair of merger participants."""
     if item.origin != "dart":
         match = _ABSORPTION.match(item.title)
-        if match and match[1] != match[2]:
+        # "A, B에 흡수합병" uses the passive direction. Do not promote
+        # the survivor plus its locative particle to an absorbed company.
+        # Leave that wording to the existing issuer/filing review.
+        if (match and match[1] != match[2]
+                and not match[2].endswith(("에", "에게", "으로"))):
             return match.groups()
         return None
     meta = item.metadata

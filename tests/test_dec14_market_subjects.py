@@ -74,6 +74,15 @@ class MarketSubjectTests(TestCase):
             self.assertEqual(market([story(title)], [other])["market"], "unknown")
         self.assertEqual(market([story("케이엑스엔코, 케이엑스이노베이션 흡수합병")], [actual])["market"], "unknown")
 
+    def test_passive_merger_does_not_look_up_the_survivor_as_the_absorbed_issuer(self):
+        row = story("SK시그넷, SK일렉링크에 흡수합병 결정…내년 2월 11일 합병 예정",
+                    "SK시그넷이 SK일렉링크에 흡수합병되는 방식의 회사합병을 결정했다고 공시했다.")
+        self.assertIsNone(absorption_pair(row.item))
+        self.assertIsNone(_article_trade(row.item))
+        self.assertNotIn("SK일렉링크에", market([row]).get("review_targets", []))
+        direct = story("가온산업, 누리전자를 흡수합병 결정")
+        self.assertEqual(absorption_pair(direct.item), ("가온산업", "누리전자"))
+
     def test_generic_absorbed_company_address_stays_within_its_table_role(self):
         def role(label, name, address, span=2):
             return (f'<table><tr><td rowspan="{span}">{label}</td><td>상호</td><td>㈜{name}</td></tr>'
