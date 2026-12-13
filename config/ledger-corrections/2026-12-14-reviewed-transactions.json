@@ -1,0 +1,3638 @@
+{
+  "schema": "korea-mna-briefing.ledger-correction.v1",
+  "correction_id": "2026-12-14-reviewed-transactions",
+  "evidence": [
+    {
+      "path": ".delivery-receipts/2026-12-14/49177022203.json",
+      "sha256": "6b98d1f85e8e927e0f38f51762bace78f2856fbb6febf2b30230008c518111ef"
+    },
+    {
+      "path": ".delivery-receipts/2026-12-11/48669735077.json",
+      "sha256": "bb6300c50755c42962935f7b4be34d5df530b97537df2406ad243e573f9349e8"
+    }
+  ],
+  "changes": [
+    {
+      "event_id": "event:deal:카디프생명|한국투자금융지주|acquisition",
+      "reason": "한국투자금융지주의 카디프생명 100% 인수계약은 두 매도인 보유분을 함께 취득하는 하나의 거래다. 한투 약칭은 별도 당사자가 아니다. https://news.dealsitetv.com/articles/179959",
+      "before": {
+        "facts": [
+          "price:800억원"
+        ],
+        "observed_facts": [
+          "price:800억원",
+          "stage:confirmed"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-09-18T08:15:28.282146+09:00",
+        "last_seen": "2026-09-18T08:15:28.282146+09:00",
+        "observed_url_hashes": [
+          "a7ce6ca29e1d5d47b6478ad3889a5eb159c1293231c4e10ca555b0999e69a08f"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "a4ef743d0daaa04ca95fbd695c60f017b7f0770ee8d7e58696d70537b999f8a7",
+          "a70c934b8e2f6ec104fdf099fe0008fa509ce211d02e8e36a7162a062f564abf"
+        ],
+        "last_sent": "2026-09-18T08:15:28.282146+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      },
+      "after": {
+        "facts": [
+          "party:한국투자금융지주",
+          "party:한투",
+          "party:한투금융지주",
+          "price:800억원",
+          "price:850억원",
+          "stage:confirmed",
+          "status:contract",
+          "status:observed"
+        ],
+        "observed_url_hashes": [
+          "071f16d32ff3127bb4418e1e1aff76aaad3b5de5e2df77c1b55c8d7c9be76743",
+          "07b922b29aff905def83b0f7759b3fa71939c8b4ed27b0a187f8160aef606229",
+          "0ba20ae5b3be5277c07e96ffe44039a02a1061c9085b8d741b188a72b06c7ec3",
+          "0c872a9525bab4d63638591850927558c0340345dddb31e47a2dfea46bf38e61",
+          "11abeb86452da75a50afe6b7a490a2ac5627c7d5953179bb93180e7aff1281a9",
+          "1560c02335d55e04d20bca6aae82b12f44a5f6cabb14490748293d4c280f1ad0",
+          "159b463eab9624c10b1a4c07a4541f6253336371a93ef02d0b40464420ec7d6a",
+          "1a3a1142aab5974ee346c5aaf064c4ba6c4c8ef20c74471cb75eaf5a7a8324d8",
+          "1c57bd34954372b765f9f53ca8ca57028f52555dae22a044b4a145947da77ef6",
+          "1c92dbae2d4af88ae7de8eb553a51722012a115c19bbafeda7bdc5957eaa1d23",
+          "1fc0090dc9d1ba78489b2238ed5e04973c7f6cd0cb0426b1c910e5a2c349e8a9",
+          "1fdfd87b1894916634173b847a294abf9486e57d31baa441a644996a8f09a875",
+          "235bef6cb801398be5d827dadaa0668c38d5ce8c3140332b925fb59f5d45fca6",
+          "27e68680bc995c5e8762e3e17fd2a3ac53f4e94c9da14e78a384829754c4a321",
+          "2ffc868fbf43607a5ac97435aba76ccba21f1bb847f2d141889331f851bf50d9",
+          "3550712aaa9f22bd0f1b3740f95336781e4f32096bffd531ff4f905cd387b0b0",
+          "386c8b5c028b28947536d9c22ca3f03743f153ebfa15d5ab32c1a1963c1a4543",
+          "3ae5899bfa8d3ac64080786c911bf89492fcd498838b9258f9d2e0a0c7dfcf7c",
+          "41a94cb3ee79ce3989f24510df858e1f6deb4dff0bbc6af2588db9eb2ce6c89d",
+          "4299d9165cf427a8f3a6624fe219807a760fbd2ed1d61479e046a5779149bf68",
+          "42b0e41eae8bef9fb24162645e72f9b2092b7e9c996947a1dfea8710e189de56",
+          "42cb6d19d7f4f11c2b9c59fbfd1062cc12a4f7474a9c569820d5ce58b097f09b",
+          "46efff0958b7a0e66b48d4dfd6f67f9630656fc3d4adfcdb734a230259f6945a",
+          "5341ec1b9414f5eda72b670faaf34223383363b400f61ca24edea4192867fe5a",
+          "58a62a83383c3d3031dfd1ea9daf9c582a486e1f8f284afc97f6c1f98c6f8b14",
+          "5b2787d6d5b5b5a3b123aa0e705b744b5fd7439f494e81d493b2b9a6ed33fdae",
+          "60c6f198abc0a8a957b975a92e1cf400aef81faf4befa2d1e997b43a9e9b63ff",
+          "62ab4cd3539f6715d33fa07cd3313ef32e2016dcccf32270f3095171285b8fa7",
+          "63eea0483e1dedce16e4187ae6b726c99591c7b1105a58fc871b93f5eff1165e",
+          "657698609abc67a1039ba616161c604c49c355a2e004074e85a1b2f09ad46d8e",
+          "66e75ae6c42fc1df6e57f8a36b232bdcb0091d4fcb6ed75859d97b5dd31fe8ac",
+          "6a963c4d982320a128ebaa837aac8d5b9bf252fc17ac839a8f9d3bb140f01732",
+          "6ca84d4ec24ef74cc4010a0f14d96659f3853348154e576ff8b0a2cfbb7f1a95",
+          "706c70909f2e359363afb3781f3da9e2809e9f026f3bd0fc02d1f18605a0cb92",
+          "7165e735c90d6f31b9315f13e4149c6ce5d0a8a28cca37b0d1fc8f3b1807c626",
+          "718762d85001f6ba83211022c568d191527b6fdc40f6e0bdc4ca87e176f309df",
+          "774b0148104c92aad873982db0944fae6fd6d13187eabc185cca0ce29d72d7d6",
+          "791b0bc7b7346030ed4229f95b276dd8964df585f5b953c41187a3b602e3f578",
+          "7f9407381164d469911cb0ac550757660fc24e5975adfd666803a1d5e84e2b67",
+          "851b84ee54d3931c36dee76bf47c9c95da67f21586deb2a02803550d8c82d67e",
+          "877120cd6c843e4200a9ea60719cb4ad26a3c35682e4e1ddeab99d2c10783a07",
+          "8b5188ad8aac6f007c580a903f47673b81a9fa3c34c91220ebe248466e221d69",
+          "8e8480ba474e4fce5f91737244b32a4ad52cf8247f0dc01d5a0d11c95e4251a4",
+          "93fe21fe98881977f789d678bf407ea7dd356bcbf93e777f70fd3693a88a08ba",
+          "9408df4f71c44cf52b1543970244dc43c7f22e13a52e32c4205697456e38bafc",
+          "94a102a691874683a5494194c6f494e288947e4d90f853061f32feb9415d823f",
+          "963ad0c81c038a7534ff99a57a06be5171f5c71f974608b0110e2c8392bdced8",
+          "9978dd27c487a41c456496f6f4275c6f9151d0a21e129981b881e01e1bbe354f",
+          "9b454db5615454e62a4d8eb9aaf9b1376746dbc4d3167cfc44f848125eb78568",
+          "a10bf5bd9485d6a1e6301dfd2376048a9af7ceb14f56a7c94cf9f4c202194dc4",
+          "a24d43776940eb5567742f685d36782315ffb3d69c1ffcaa967b8c23482c7668",
+          "a7ce6ca29e1d5d47b6478ad3889a5eb159c1293231c4e10ca555b0999e69a08f",
+          "b6221429a5a2f2929e2eb49f4fb27f5da0746ef62eda8ea32b64d8a3cfd8e7de",
+          "bae3102478490128244bacc1d42d9aa6de2c20a731cddff26f1c4141c5cc477b",
+          "bc8d549e0cd889213b3e7341518b6d642a7968df93567017ac7b74f84d039b26",
+          "c3985c0ce8a7d86773a6387c6e59c56195eede99b9d02d8249a0301f0fb3f09b",
+          "c42ec0c07f3df0398f6c1cb1b9e925d3dc5931a18387caac85df889aa0a3671b",
+          "c4405935edcf352f810ae73b45ff5369e49398a557a330c302194651fc2064b4",
+          "c8649803f60038adc27c54ef0a5d5fc86fa88b2763ed3f5a0f69e3ae11639b0f",
+          "c93804d75812c20547aeecbc08b2a964685ac833ee29f7266b2f1a70dd61b278",
+          "cac169dff0d08d212316e0786cd461b8f80bb4b8c7d70033b43fb8011a931733",
+          "cbc4d9d18798f65a9bdc663c2525a9f412aa89828d0a3dc3b7247fa89c77ae14",
+          "cde49649a49008823e0573ff9389d2612372c42fa3dec458a5e96a34dd31b49a",
+          "d41a0f2464bdd213016cd0dd2ed48f87c95943b58d19f79d9f654fbb3fa83111",
+          "d60c46c85ae80534ae6d578904cdbec327abc096047d9992361cbea3a2a32cbb",
+          "d64dfd3ed4fbe311b86251e7ac3ae2d5b90859675dca8265ccf36ab3f0f5d20b",
+          "d726f17c51b903b3b22dacfbfcad39b3cab67062a7dfcc6171dc0d9c3220f993",
+          "dcff3cb1d84c3eb2205bb28723c95fedde4f3e9d3a5cb342f76fd342f1d61a85",
+          "e9ba1174feeca8537211ace87914f5ef1a48a363422c65206d314fc037a90b45",
+          "edafb67a4bbb9195745d6c1b02e748ea722cdd04951d3cce6ea3ca88e5e2eeaa",
+          "ef18ca3a30e7ee89dd686954fe8663d02c8f039dabe97113c854293db0da10d9",
+          "f1632ce7e691906ebc6c01020c1400d4185127b172c77907213a37fa6c9c9ba4",
+          "f4fb763fef1f608399da22fa94fb85a1e6e675229bd231ceb952c1a57626e816",
+          "fd2c5987bbb258f07b37f5574420bc13a643f49b11474e62bfb50647319f6fcb",
+          "fdc876a856abda786767260b4f04a3f36b5665e1722bf5af261c9ed2f61b6818"
+        ],
+        "observed_family_keys": [],
+        "observed_facts": [
+          "control:control_transfer",
+          "price:800억원",
+          "price:850억원",
+          "stage:confirmed",
+          "stake-ratio:100",
+          "status:contract"
+        ],
+        "observed_event_aliases": [],
+        "facts_schema_version": 4,
+        "verified_contexts": [
+          {
+            "event_id": "event:deal:카디프생명|한국투자금융지주|acquisition",
+            "observed_at": "2026-12-13T16:00:00+09:00",
+            "source": {
+              "title": "한국투자금융지주, 카디프생명 인수…한투증권 공조 늘어날까",
+              "url": "https://www.dnews.co.kr/uhtml/view.jsp?idxno=202612131111588580044",
+              "raw_snippet": "13일 관련업계에 따르면 한국투자금융지주는 지난 11일 BNP파리바카디프(85%+1주)와 신한은행(15%-1주)이 보유한 카디프생명 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다. 대주주 변경 승인 등을 거쳐 내년 상반기... | 대주주 변경 승인 등을 거쳐 내년 상반기 인수가 완료될 예정이다. 시장에서는 카디프생명의 자산을 활용해 지주 내 한국투자증권과 한국투자신탁운용 등 금융투자 계열사와 시너지 찾기에 나설 것으로 보는 시각이...",
+              "metadata": {
+                "companies": [
+                  "한국투자금융지주",
+                  "카디프생명"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국투자금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국투자금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.koreaholdings.com/en/contact/contact",
+                      "official_domains": [
+                        "koreaholdings.com"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:deal:카디프생명|한국투자금융지주|acquisition",
+            "observed_at": "2026-12-13T10:16:00+09:00",
+            "source": {
+              "title": "한국투자금융지주, 카디프생명 인수 계약 체결",
+              "url": "https://www.siminilbo.co.kr/news/newsview.php?ncode=1160270007219077",
+              "raw_snippet": "(사진=한국투자증권 제공) 한국투자금융지주는 BNP파리바카디프(BNP Paribas Cardif)·신한은행과 BNP파리바 카디프생명보험(이하 카디프생명) 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다. 13일 한국투자증권에...",
+              "metadata": {
+                "companies": [
+                  "한국투자금융지주",
+                  "카디프생명"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국투자금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국투자금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.koreaholdings.com/en/contact/contact",
+                      "official_domains": [
+                        "koreaholdings.com"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:deal:카디프생명|한국투자금융지주|acquisition",
+            "observed_at": "2026-12-12T04:40:00+09:00",
+            "source": {
+              "title": "한국투자금융지주, 카디프생명 지분 100% 인수 계약…생명보험업 진출",
+              "url": "https://www.cbci.co.kr/news/articleView.html?idxno=635631",
+              "raw_snippet": "한국투자금융지주는 11일 BNP파리바카디프와 신한은행이 보유한 BNP파리바카디프생명보험(카디프생명) 지분 전량을 취득하기 위한 주식매매계약(SPA)을 체결했다고 공시했다. 인수 대상은 BNP파리바카디프 보유 지분 85%와... | (카디프생명) 지분 전량을 취득하기 위한 주식매매계약(SPA)을 체결했다고 공시했다. 인수 대상은... 앞서 KDB생명보험 인수 우선협상대상자로 선정됐지만 매각 조건에 대한 이견을 좁히지 못하면서 지난달 협상이 종료된... | 앞서 KDB생명보험 인수 우선협상대상자로 선정됐지만 매각 조건에 대한 이견을 좁히지 못하면서 지난달 협상이 종료된 바 있다. 한국투자금융지주는 이번 인수를 계기로 금융투자 부문에 집중된 사업 구조를...",
+              "metadata": {
+                "companies": [
+                  "한국투자금융지주",
+                  "카디프생명",
+                  "공시했다"
+                ],
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국투자금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.koreaholdings.com/en/contact/contact",
+                      "official_domains": [
+                        "koreaholdings.com"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:deal:카디프생명|한국투자금융지주|acquisition",
+            "observed_at": "2026-12-12T01:20:00+09:00",
+            "source": {
+              "title": "한국투자금융지주, 카디프생명 인수 계약 체결",
+              "url": "http://www.segyebiz.com/newsView/20261212500484?OutUrl=naver",
+              "raw_snippet": "한국투자금융지주는 BNP파리바카디프·신한은행과 BNP파리바 카디프생명보험(이하 카디프생명) 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다고 12일 밝혔다. 인수 대상은 BNP파리바카디프가 보유한 지분 85%+1주와...",
+              "metadata": {
+                "companies": [
+                  "한국투자금융지주",
+                  "카디프생명"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국투자금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국투자금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.koreaholdings.com/en/contact/contact",
+                      "official_domains": [
+                        "koreaholdings.com"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:deal:카디프생명|한국투자금융지주|acquisition",
+            "observed_at": "2026-12-11T21:02:00+09:00",
+            "source": {
+              "title": "한국투자금융지주, 카디프생명 인수 계약...생명보험업 진출",
+              "url": "https://www.pinpointnews.co.kr/news/articleView.html?idxno=513556",
+              "raw_snippet": "한국투자금융지주는 BNP파리바카디프(BNP Paribas Cardif)·신한은행과 BNP파리바 카디프생명보험(이하 카디프생명) 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다고 11일 밝혔다. 한국투자증권 CI 사진=한국투자증권...",
+              "metadata": {
+                "companies": [
+                  "한국투자금융지주",
+                  "카디프생명"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국투자금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국투자금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.koreaholdings.com/en/contact/contact",
+                      "official_domains": [
+                        "koreaholdings.com"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:deal:카디프생명|한국투자금융지주|acquisition",
+            "observed_at": "2026-12-11T19:38:00+09:00",
+            "source": {
+              "title": "한국투자금융지주, 카디프생명 인수 계약…\"생명보험업 진출\"(종합2보)",
+              "url": "https://www.yna.co.kr/view/AKR20261211109652008?input=1195m",
+              "raw_snippet": "한국투자금융지주는 11일 BNP파리바카디프·신한은행과 BNP파리바카디프생명보험(카디프생명)의 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다고 공시했다. 인수 대상은 BNP파리바카디프가 보유한 지분 '85%+1주'와... | 앞서 한국투자금융지주는 KDB생명보험 매각 우선협상대상자로 선정되기도 했지만 매각 조건 관련 최종 합의에 이르지 못하면서 지난달 협상이 종료된 바 있다. 한국투자금융지주 관계자는 \"카디프생명의 보험사업...",
+              "metadata": {
+                "companies": [
+                  "한국투자금융지주",
+                  "카디프생명",
+                  "공시했다",
+                  "KDB생명보험",
+                  "했지만"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국투자금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국투자금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.koreaholdings.com/en/contact/contact",
+                      "official_domains": [
+                        "koreaholdings.com"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:deal:카디프생명|한국투자금융지주|acquisition",
+            "observed_at": "2026-12-11T18:56:00+09:00",
+            "source": {
+              "title": "한국금융지주, 카디프생명 품는다… 생명보험업 첫 진출",
+              "url": "http://www.biztribune.co.kr/news/articleView.html?idxno=364251",
+              "raw_snippet": "한국금융지주는 11일 BNP파리바카디프와 신한은행이 보유한 카디프생명 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다고 밝혔다. 인수 대상은 BNP파리바카디프가 보유한 지분 85%+1주와 신한은행 보유 지분 15%-1주다....",
+              "metadata": {
+                "companies": [
+                  "한국금융지주",
+                  "카디프생명"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://kind.krx.co.kr/external/2025/08/14/001793/20250814005390/11012.htm",
+                      "official_domains": [
+                        "kind.krx.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "상장사 보고서의 법적 명칭은 한국투자금융지주 주식회사이며 본사는 서울 영등포구다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:deal:카디프생명|한국투자금융지주|acquisition",
+            "observed_at": "2026-12-11T18:50:00+09:00",
+            "source": {
+              "title": "한국투자금융지주, 카디프생명 인수 계약 체결…보험업 진출",
+              "url": "https://www.econovill.com/news/articleView.html?idxno=760527",
+              "raw_snippet": "한국투자금융지주는 BNP파리바카디프(BNP Paribas Cardif)·신한은행과 BNP파리바 카디프생명보험 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다고 11일 밝혔다. 인수 대상은 BNP파리바카디프가 보유한 지분 85%+1주와...",
+              "metadata": {
+                "companies": [
+                  "한국투자금융지주",
+                  "카디프생명",
+                  "카디프생명보험"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국투자금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국투자금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.koreaholdings.com/en/contact/contact",
+                      "official_domains": [
+                        "koreaholdings.com"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:deal:카디프생명|한국투자금융지주|acquisition",
+            "observed_at": "2026-12-11T17:51:00+09:00",
+            "source": {
+              "title": "한국투자금융지주, 카디프생명 인수 계약",
+              "url": "http://www.enewstoday.co.kr/news/articleView.html?idxno=2503621",
+              "raw_snippet": "한국투자금융지주는 11일 BNP파리바카디프와 신한은행이 보유한 카디프생명 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다고 밝혔다. 증권과 자산운용 중심의 사업 영역을 보험으로 넓혀 종합금융그룹으로서의...",
+              "metadata": {
+                "companies": [
+                  "한국투자금융지주",
+                  "카디프생명"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국투자금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국투자금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.koreaholdings.com/en/contact/contact",
+                      "official_domains": [
+                        "koreaholdings.com"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:deal:카디프생명|한국투자금융지주|acquisition",
+            "observed_at": "2026-12-11T17:44:00+09:00",
+            "source": {
+              "title": "한국투자금융지주, 카디프생명 품는다…보험업 진출 본격화",
+              "url": "http://www.newswatch.kr/news/articleView.html?idxno=82327",
+              "raw_snippet": "그간 한국투자금융지주는 보험업 진출을 도모해 왔다. 지난 8월에는 산업은행이 추진한 KDB생명보험 매각 입찰에 참여하고 우선협상대상자로 선정됐으나 인수 조건에 대한 의견 차이를 좁히지 못해 협상이 결렬됐다. | 11일 한국투자금융지주에 따르면 BNP파리바카디프(BNP Paribas Cardif)·신한은행과 BNP파리바 카디프생명보험(이하 카디프생명) 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다. 인수 대상은 BNP파리바카디프가 보유한...",
+              "metadata": {
+                "companies": [
+                  "한국투자금융지주",
+                  "카디프생명"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국투자금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국투자금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.koreaholdings.com/en/contact/contact",
+                      "official_domains": [
+                        "koreaholdings.com"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:deal:카디프생명|한국투자금융지주|acquisition",
+            "observed_at": "2026-12-11T17:24:00+09:00",
+            "source": {
+              "title": "[줌인] 한국투자금융지주, KDB생명 대신 카디프생명 품는다…보험업 진...",
+              "url": "http://www.dailypop.kr/news/articleView.html?idxno=105718",
+              "raw_snippet": "한국투자금융지주는 11일 BNP파리바카디프와 신한은행이 보유한 카디프생명 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다고 밝혔다. 대주주 변경 승인과 기업결합 신고 등 관련 절차를 거쳐 2027년 상반기 중... | KDB생명과 카디프생명, 자산 규모보다 건전성 한국투자금융지주는 지난 8월 KDB생명 매각 우선협상대상자로 선정됐으나 산업은행과 이견을 좁히지 못하면서 11월 18일 협상을 종료했다. 협상 과정에서 인수 이후 필요한...",
+              "metadata": {
+                "companies": [
+                  "한국투자금융지주",
+                  "카디프생명",
+                  "KDB생명"
+                ],
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국투자금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.koreaholdings.com/en/contact/contact",
+                      "official_domains": [
+                        "koreaholdings.com"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:deal:카디프생명|한국투자금융지주|acquisition",
+            "observed_at": "2026-12-11T17:18:00+09:00",
+            "source": {
+              "title": "한국금융지주, 카디프생명 인수 계약··· 증권 넘어 보험으로",
+              "url": "https://www.greenpostkorea.co.kr/news/articleView.html?idxno=308342",
+              "raw_snippet": "KDB생명 인수 협상을 종료한 지 23일 만에 카디프생명 지분 전량을 사들이는 계약을 맺으면서 보험업 진출 절차에 들어갔다. 한국금융지주는 11일 BNP파리바카디프·신한은행과 BNP파리바카디프생명보험 지분 100%를... | 지난 8월 우선협상대상자로 선정됐으나 약 3개월 뒤인 11월 18일 협상을 종료했다. 카디프생명 인수는 KDB생명 협상과 별도로 검토해 왔다. 두 보험사의 자산 규모에는 상당한 차이가 있다. 올해 6월 말 기준...",
+              "metadata": {
+                "companies": [
+                  "한국금융지주",
+                  "카디프생명",
+                  "BNP파리바카디프생명보험",
+                  "KDB생명"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://kind.krx.co.kr/external/2025/08/14/001793/20250814005390/11012.htm",
+                      "official_domains": [
+                        "kind.krx.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "상장사 보고서의 법적 명칭은 한국투자금융지주 주식회사이며 본사는 서울 영등포구다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "first_seen": "2026-09-18T08:15:28.282146+09:00",
+        "last_seen": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered",
+        "observed_fingerprints": [
+          "0038aa701eaaadf3117c66caed7944350733588a69659075e631c01d422931f0",
+          "030910aef38ef86e31e907a73e48da02f76340d2165199fd4200392787ad3280",
+          "0429973123d6b69b02db6cd5fdffea1bcc9d1b952b0a2e4a8ebb5d13abe17a01",
+          "07cd0ad7d8868a5419f6b732af52e30f594a97f6e3b1ab68c92b0f7cfa52b5a4",
+          "09066cd7762ce1460d3a614397e2052edce1213cbb738be4ebefdaf7dfbeab49",
+          "0dfd5fe3d3bf28bfd68d354dd5179adf2ed934cb2b536492257bdc9ecdec7d9b",
+          "14b027cf6a954a869d09e6370f005a9ec9f0bd420512b0dfdb77873e21803044",
+          "1754d381a9caf4d05f86e3aecc10f39c37d42f1d899b3ee23a1bcfdff3e3bb5a",
+          "19f06fb86fc52f70d7951e0e1152bdaf2706703259e47854eab91f21fc9186b3",
+          "2081e1df4a3c32ea656e8968c36e64beb6ded79e75a794fe019d585d0e7da705",
+          "25f9fc1dc4a525e7b20e0d20faac57b43e18964f75d73c8780f2ad1a82047427",
+          "2624eecc213fe4917714e1a28fd45a645c342386b930f0404b07b479d40bc03d",
+          "2730e5e76f2c806fb7a956a4bb2690dd340ff6c26fa8669ba9d24dd892a1069a",
+          "28050ccc33d4b1afbcc364980108ada40a8d623c3a13b929be5ae886393a928f",
+          "2bc92358a3f22c3e912bf390b1c3290340c2ab92c63933698d5e587cd718e6dd",
+          "2d490c3a1d42cd96d3d91771ab7dcf3636bc65b549d141914a10875e5f1c54f5",
+          "33e54db54c2bc33c0e50f8283d1c13d83a7407d4b13202c7039b6b7a7b810d2b",
+          "3e9938bf31bc421dab890954254945279319220857e1634a1ea567cb56aa11e9",
+          "422734892cffce56cbd28a8183e3ded46bc98aea832ca07090dea8a970be7c77",
+          "425bbc2e7bef84b69748b37dabdaecc7e3bb426bbf096507cd92b411d652a5ef",
+          "48f8b21f14c173ad4510f9cb713e3a99c9d415e2e77a588c3b2bb8e179ac490d",
+          "4cf17de50685d65b29ea69f6025afb71d6faec141243edb92218972c998da580",
+          "4fac7a778bf116dff508235712890cb5d5856f100db10ca57f8c3a1928378737",
+          "52964258416f453993ea1fdfdfbced5b5ef81355c4b1316ed749c31a0f19830c",
+          "5346671ff3bdfd73ca3825d188edc84cfd95750f04423c3398a109e54c60df0f",
+          "5978fc3693334e531cba2d468e7ee804ca9587b3a11ade726757fa71d22d7963",
+          "59ee98ec564c02a8df307382ee60664d7768a4840b666e27aadc4e7a0dc761d2",
+          "5dabfa14b1bab4a9b10e2a373149952bec3bbdad83e2b1497bbe6d8876df52c3",
+          "652552cdeaa6e596c80b01dfdea9e7a4d4e5d22e86b00a7fd871d7d286d33f95",
+          "69c13107268f75004442b3dc68fa54051e3d3bda68febdb624cdb2972a9bcf8e",
+          "718a43152ed53cd456a577aaf0ffa81cd2712bda889304fc14f320b8b3b45e8e",
+          "75960e9cea8dde4a6d83fa89faac2689488bf1abbf0f9483e839f84b64355df3",
+          "75c7e58b006f86ac74761a9222716a720014809d7206b25e2237a9a160fd9820",
+          "75f9568b5a1f658dc42f9a53393e23ee8f24385da2998b8b213ac1285b31de96",
+          "79f4ae6bf576227927c9e1de5d882044d59dd6ddc5fdb00760aa814960a055f2",
+          "807ba358b8d902ff4418253ef4e832b5215b489d7429702dc193845f1a465b1f",
+          "843485e053cd314d40d9bc5c7dea6f02218ac154ed668bf6a2218c2028942d0d",
+          "85f4834f5cf83ebdc27a4eae63ccb7f88e5e889e7628f0699f06cf1a3cf1213c",
+          "86828c32f7d9e16a01df0a73db865e7331e43f11055cbaad50feedbc6dfec36e",
+          "87119c9519ed3c5deb7a32468fa84f2f952f9927aee26453fabfb0ac469c00be",
+          "88026e0fb9b698fb3fe3d67caf7546b9a58762ec15451a77023730d1f4ace96b",
+          "8e9dec1e00faba1cb92d33a9363f56924ce005662762517756bb0049f6023915",
+          "9085de33ad54d5ac86a518fed83f4680c1b73b21f2731bcf803e752e526618e8",
+          "90f478ea3e16691271cd2ca1d20cf477bf5d1b353a72476b4241f1aabef3d04c",
+          "940879d0947d71e47b8f0d2c3c9174a40a4e0d0104d1f0a749476703ea553c20",
+          "948745c47770d9c04d1f47eb16da34b00a7cf7d1a1e91fc7fae0684acede8698",
+          "95454bc7cd7eafd6e0ca54835f48e536d64279c9e653f7ab9281d2e0d8eca695",
+          "965d6a8254c00f8f8cf162ab85f2c0928baff6a4eb28b1b2b87c3af3752d59a1",
+          "96630bc163fb6ea2847ac98a83b043b7a11f03a8669f90214dc742be84437af7",
+          "98592287d7e2bf492bd6ed87d0f04769f88d03f26c61fe990d4a766edee4a085",
+          "a04fda2dac40c46bed17d8b590e7fc0db93f65e47e3a796438c8340a02ca0b24",
+          "a07699be668a78c7364cea3f662a5052228e710025735b25d2bfc878c3d39c85",
+          "a1479b07b4cb93a678313b932f5ab7080376404f498dbcb9d8ff597d1eebb9da",
+          "a4ef743d0daaa04ca95fbd695c60f017b7f0770ee8d7e58696d70537b999f8a7",
+          "a70c934b8e2f6ec104fdf099fe0008fa509ce211d02e8e36a7162a062f564abf",
+          "adfd7c3efd6d89dd5a1ab5fbc6a76f0f746e36fd0b931d324bc4ef3c3d688191",
+          "b5e3718569435dab03b50441c2e076548eacbf3e3210c47d26f670afa0e5d3bc",
+          "ba12d025cd634a1b11919a570afa2bc7012b187e2eab16acadba3f90f3e9a3d8",
+          "bc9aa5fda894de110eff4bccf78353bda8dffa3aabaf3568a1c7b378c9637791",
+          "c50bfe26bd824d1ce6605809804069c291e94c8eec993f8728e020a14bb77e3f",
+          "c82f1e4e10838e842565fc95ce118ad178631368dbdf334765e16b728bd3f44c",
+          "d9e353a1c6acdf0c52d749712c85eb7a625a83c1b234c385a24d0a9f1fc7e2c1",
+          "db9e2adeb02267816a329b52a1c016afbf77b12fe0c72b94c0273be25fc9de9f",
+          "dea9a33f7c9387b1b2498a7b395630d6da352b28fdd694e8de5f6d4db06f9d40",
+          "e0bc82da54ee74ba8782e316071161312b922a7caad2ac60b5df0cf1e6bc0fcc",
+          "e0d2fdfef22d0a57925d9ad6972a8ad9b1b9cb20e1fed2fe757764a67302fc40",
+          "e0e77454b159705af7527447f131bf9d59c8a48f4167656d47eb9e8014990fd8",
+          "e1f53b71bffdb6089dfc3d9f255868cc37eaad46baeff08b3f65deb4951e20ff",
+          "e5048089b97b57426edf77bcc6377dba7859f57abf63724bbefdb81642bbf403",
+          "e9c04f7c5930fe534b4fe0983fd2901c7a11065e245316b5652685ba627aa5c0",
+          "eba002aa72a9e93f521f0008840c799a73347d2a4273f421976fbee80c897fc1",
+          "ec0078763d21dc74cd8bd078ff5df958c3d85ceef494206f480c949400aeff7d",
+          "ecd52c94a8c11d7cf547cb66f84dfe898f555b3f7a13238ed34921940126cf8b",
+          "ee210335e5c6d95b729a1872dd3b29a4017aca3e39a7050ddc889297d7c91d2d",
+          "ef12571a52bb3cfdd82b46adcaef4b1e9f57105d8b64c7d184eb0454b0e75850",
+          "f197520cd79dd9f6b370855ef19ecb19f3ce3550a59828b4865c879bebf4d057",
+          "f1a0497d3eada2771e22030b020637df02f43656208e83e0f2101defa5457111",
+          "f2a94a1cb27304b345cd7d65019af9c2cfc63d01c74213e1618d43780f08aaec",
+          "f32640d38bf5b8b6bde0a5e3ef94264e56de5eb7642b5782afd6b06cbc453078",
+          "faf9af7d98615a4090e935c6ca2fef73fab1b09ab1d4cd2e909512d507a4956b",
+          "fb1b3834e2392e5e8c5699824336556b56588eb7938d52bca9f4d4aabd8ad0ef",
+          "fb21bf43491c4e0e7f5a2f14d3fa8d06c9b8c11ac4e0b2f03137e6898432cb41",
+          "fb5f2f722e34fd875dafc29454f32bf0de6922cb7ba774ad40f920b7d1e0fac4"
+        ],
+        "reviewed_comparison_excluded_facts": [
+          "party:한투",
+          "party:한투금융지주"
+        ]
+      }
+    },
+    {
+      "event_id": "event:leg:remaining-stake|한국투자금융지주|카디프생명|신한은행",
+      "reason": "한국투자금융지주의 카디프생명 100% 인수계약은 두 매도인 보유분을 함께 취득하는 하나의 거래다. 한투 약칭은 별도 당사자가 아니다. https://news.dealsitetv.com/articles/179959",
+      "before": {
+        "facts": [
+          "party:한국투자금융지주",
+          "stage:confirmed",
+          "status:contract",
+          "status:observed"
+        ],
+        "observed_facts": [
+          "control:control_transfer",
+          "stage:confirmed",
+          "stake-ratio:100",
+          "status:contract",
+          "status:preferred-bidder"
+        ],
+        "facts_schema_version": 4,
+        "verified_contexts": [
+          {
+            "event_id": "event:leg:remaining-stake|한국투자금융지주|카디프생명|신한은행",
+            "observed_at": "2026-12-13T16:00:00+09:00",
+            "source": {
+              "title": "한국투자금융지주, 카디프생명 인수…한투증권 공조 늘어날까",
+              "url": "https://www.dnews.co.kr/uhtml/view.jsp?idxno=202612131111588580044",
+              "raw_snippet": "13일 관련업계에 따르면 한국투자금융지주는 지난 11일 BNP파리바카디프(85%+1주)와 신한은행(15%-1주)이 보유한 카디프생명 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다. 대주주 변경 승인 등을 거쳐 내년 상반기... | 대주주 변경 승인 등을 거쳐 내년 상반기 인수가 완료될 예정이다. 시장에서는 카디프생명의 자산을 활용해 지주 내 한국투자증권과 한국투자신탁운용 등 금융투자 계열사와 시너지 찾기에 나설 것으로 보는 시각이...",
+              "metadata": {
+                "companies": [
+                  "한국투자금융지주",
+                  "카디프생명"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국투자금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국투자금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.koreaholdings.com/en/contact/contact",
+                      "official_domains": [
+                        "koreaholdings.com"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:leg:remaining-stake|한국투자금융지주|카디프생명|신한은행",
+            "observed_at": "2026-12-13T10:16:00+09:00",
+            "source": {
+              "title": "한국투자금융지주, 카디프생명 인수 계약 체결",
+              "url": "https://www.siminilbo.co.kr/news/newsview.php?ncode=1160270007219077",
+              "raw_snippet": "(사진=한국투자증권 제공) 한국투자금융지주는 BNP파리바카디프(BNP Paribas Cardif)·신한은행과 BNP파리바 카디프생명보험(이하 카디프생명) 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다. 13일 한국투자증권에...",
+              "metadata": {
+                "companies": [
+                  "한국투자금융지주",
+                  "카디프생명"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국투자금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국투자금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.koreaholdings.com/en/contact/contact",
+                      "official_domains": [
+                        "koreaholdings.com"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:leg:remaining-stake|한국투자금융지주|카디프생명|신한은행",
+            "observed_at": "2026-12-12T04:40:00+09:00",
+            "source": {
+              "title": "한국투자금융지주, 카디프생명 지분 100% 인수 계약…생명보험업 진출",
+              "url": "https://www.cbci.co.kr/news/articleView.html?idxno=635631",
+              "raw_snippet": "한국투자금융지주는 11일 BNP파리바카디프와 신한은행이 보유한 BNP파리바카디프생명보험(카디프생명) 지분 전량을 취득하기 위한 주식매매계약(SPA)을 체결했다고 공시했다. 인수 대상은 BNP파리바카디프 보유 지분 85%와... | (카디프생명) 지분 전량을 취득하기 위한 주식매매계약(SPA)을 체결했다고 공시했다. 인수 대상은... 앞서 KDB생명보험 인수 우선협상대상자로 선정됐지만 매각 조건에 대한 이견을 좁히지 못하면서 지난달 협상이 종료된... | 앞서 KDB생명보험 인수 우선협상대상자로 선정됐지만 매각 조건에 대한 이견을 좁히지 못하면서 지난달 협상이 종료된 바 있다. 한국투자금융지주는 이번 인수를 계기로 금융투자 부문에 집중된 사업 구조를...",
+              "metadata": {
+                "companies": [
+                  "한국투자금융지주",
+                  "카디프생명",
+                  "공시했다"
+                ],
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국투자금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.koreaholdings.com/en/contact/contact",
+                      "official_domains": [
+                        "koreaholdings.com"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:leg:remaining-stake|한국투자금융지주|카디프생명|신한은행",
+            "observed_at": "2026-12-12T01:20:00+09:00",
+            "source": {
+              "title": "한국투자금융지주, 카디프생명 인수 계약 체결",
+              "url": "http://www.segyebiz.com/newsView/20261212500484?OutUrl=naver",
+              "raw_snippet": "한국투자금융지주는 BNP파리바카디프·신한은행과 BNP파리바 카디프생명보험(이하 카디프생명) 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다고 12일 밝혔다. 인수 대상은 BNP파리바카디프가 보유한 지분 85%+1주와...",
+              "metadata": {
+                "companies": [
+                  "한국투자금융지주",
+                  "카디프생명"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국투자금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국투자금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.koreaholdings.com/en/contact/contact",
+                      "official_domains": [
+                        "koreaholdings.com"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:leg:remaining-stake|한국투자금융지주|카디프생명|신한은행",
+            "observed_at": "2026-12-11T21:02:00+09:00",
+            "source": {
+              "title": "한국투자금융지주, 카디프생명 인수 계약...생명보험업 진출",
+              "url": "https://www.pinpointnews.co.kr/news/articleView.html?idxno=513556",
+              "raw_snippet": "한국투자금융지주는 BNP파리바카디프(BNP Paribas Cardif)·신한은행과 BNP파리바 카디프생명보험(이하 카디프생명) 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다고 11일 밝혔다. 한국투자증권 CI 사진=한국투자증권...",
+              "metadata": {
+                "companies": [
+                  "한국투자금융지주",
+                  "카디프생명"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국투자금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국투자금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.koreaholdings.com/en/contact/contact",
+                      "official_domains": [
+                        "koreaholdings.com"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:leg:remaining-stake|한국투자금융지주|카디프생명|신한은행",
+            "observed_at": "2026-12-11T19:38:00+09:00",
+            "source": {
+              "title": "한국투자금융지주, 카디프생명 인수 계약…\"생명보험업 진출\"(종합2보)",
+              "url": "https://www.yna.co.kr/view/AKR20261211109652008?input=1195m",
+              "raw_snippet": "한국투자금융지주는 11일 BNP파리바카디프·신한은행과 BNP파리바카디프생명보험(카디프생명)의 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다고 공시했다. 인수 대상은 BNP파리바카디프가 보유한 지분 '85%+1주'와... | 앞서 한국투자금융지주는 KDB생명보험 매각 우선협상대상자로 선정되기도 했지만 매각 조건 관련 최종 합의에 이르지 못하면서 지난달 협상이 종료된 바 있다. 한국투자금융지주 관계자는 \"카디프생명의 보험사업...",
+              "metadata": {
+                "companies": [
+                  "한국투자금융지주",
+                  "카디프생명",
+                  "공시했다",
+                  "KDB생명보험",
+                  "했지만"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국투자금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국투자금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.koreaholdings.com/en/contact/contact",
+                      "official_domains": [
+                        "koreaholdings.com"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:leg:remaining-stake|한국투자금융지주|카디프생명|신한은행",
+            "observed_at": "2026-12-11T18:50:00+09:00",
+            "source": {
+              "title": "한국투자금융지주, 카디프생명 인수 계약 체결…보험업 진출",
+              "url": "https://www.econovill.com/news/articleView.html?idxno=760527",
+              "raw_snippet": "한국투자금융지주는 BNP파리바카디프(BNP Paribas Cardif)·신한은행과 BNP파리바 카디프생명보험 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다고 11일 밝혔다. 인수 대상은 BNP파리바카디프가 보유한 지분 85%+1주와...",
+              "metadata": {
+                "companies": [
+                  "한국투자금융지주",
+                  "카디프생명",
+                  "카디프생명보험"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국투자금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국투자금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.koreaholdings.com/en/contact/contact",
+                      "official_domains": [
+                        "koreaholdings.com"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:leg:remaining-stake|한국투자금융지주|카디프생명|신한은행",
+            "observed_at": "2026-12-11T17:51:00+09:00",
+            "source": {
+              "title": "한국투자금융지주, 카디프생명 인수 계약",
+              "url": "http://www.enewstoday.co.kr/news/articleView.html?idxno=2503621",
+              "raw_snippet": "한국투자금융지주는 11일 BNP파리바카디프와 신한은행이 보유한 카디프생명 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다고 밝혔다. 증권과 자산운용 중심의 사업 영역을 보험으로 넓혀 종합금융그룹으로서의...",
+              "metadata": {
+                "companies": [
+                  "한국투자금융지주",
+                  "카디프생명"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국투자금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국투자금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.koreaholdings.com/en/contact/contact",
+                      "official_domains": [
+                        "koreaholdings.com"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:leg:remaining-stake|한국투자금융지주|카디프생명|신한은행",
+            "observed_at": "2026-12-11T17:44:00+09:00",
+            "source": {
+              "title": "한국투자금융지주, 카디프생명 품는다…보험업 진출 본격화",
+              "url": "http://www.newswatch.kr/news/articleView.html?idxno=82327",
+              "raw_snippet": "그간 한국투자금융지주는 보험업 진출을 도모해 왔다. 지난 8월에는 산업은행이 추진한 KDB생명보험 매각 입찰에 참여하고 우선협상대상자로 선정됐으나 인수 조건에 대한 의견 차이를 좁히지 못해 협상이 결렬됐다. | 11일 한국투자금융지주에 따르면 BNP파리바카디프(BNP Paribas Cardif)·신한은행과 BNP파리바 카디프생명보험(이하 카디프생명) 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다. 인수 대상은 BNP파리바카디프가 보유한...",
+              "metadata": {
+                "companies": [
+                  "한국투자금융지주",
+                  "카디프생명"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국투자금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국투자금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.koreaholdings.com/en/contact/contact",
+                      "official_domains": [
+                        "koreaholdings.com"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:leg:remaining-stake|한국투자금융지주|카디프생명|신한은행",
+            "observed_at": "2026-12-11T17:24:00+09:00",
+            "source": {
+              "title": "[줌인] 한국투자금융지주, KDB생명 대신 카디프생명 품는다…보험업 진...",
+              "url": "http://www.dailypop.kr/news/articleView.html?idxno=105718",
+              "raw_snippet": "한국투자금융지주는 11일 BNP파리바카디프와 신한은행이 보유한 카디프생명 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다고 밝혔다. 대주주 변경 승인과 기업결합 신고 등 관련 절차를 거쳐 2027년 상반기 중... | KDB생명과 카디프생명, 자산 규모보다 건전성 한국투자금융지주는 지난 8월 KDB생명 매각 우선협상대상자로 선정됐으나 산업은행과 이견을 좁히지 못하면서 11월 18일 협상을 종료했다. 협상 과정에서 인수 이후 필요한...",
+              "metadata": {
+                "companies": [
+                  "한국투자금융지주",
+                  "카디프생명",
+                  "KDB생명"
+                ],
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국투자금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.koreaholdings.com/en/contact/contact",
+                      "official_domains": [
+                        "koreaholdings.com"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:leg:remaining-stake|한국투자금융지주|카디프생명|신한은행",
+            "observed_at": "2026-12-11T16:58:00+09:00",
+            "source": {
+              "title": "한국투자금융지주, 카디프생명 인수 계약 체결",
+              "url": "http://www.finomy.com/news/articleView.html?idxno=269741",
+              "raw_snippet": "한국투자금융지주는 BNP파리바카디프·신한은행과 BNP파리바 카디프생명보험(카디프생명) 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다고 11일 밝혔다. 인수 대상은 BNP파리바카디프가 보유한 지분 '85%+1주'와...",
+              "metadata": {
+                "companies": [
+                  "한국투자금융지주",
+                  "카디프생명"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국투자금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국투자금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.koreaholdings.com/en/contact/contact",
+                      "official_domains": [
+                        "koreaholdings.com"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:leg:remaining-stake|한국투자금융지주|카디프생명|신한은행",
+            "observed_at": "2026-12-11T16:52:00+09:00",
+            "source": {
+              "title": "한국투자금융지주, 카디프생명 인수…생명보험업 진출",
+              "url": "http://www.whitepaper.co.kr/news/articleView.html?idxno=269693",
+              "raw_snippet": "한국투자금융지주는 BNP파리바카디프, 신한은행과 카디프생명 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다고 11일 밝혔다. 인수 대상은 BNP파리바카디프가 보유한 지분 85%+1주와 신한은행이 보유한 지분 15%-1주다.... | KDB생명 매각 우선협상대상자로 선정되기도 했지만 매각 조건을 두고 최종 합의에 이르지 못해 지난달 협상이 종료됐다. 한국투자금융지주 관계자는 \"카디프생명의 보험사업 전문성과 한국투자금융그룹의 자산운용...",
+              "metadata": {
+                "companies": [
+                  "한국투자금융지주",
+                  "카디프생명",
+                  "보험사업 전문성과 한국투자금융그룹의 자산운용"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국투자금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국투자금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.koreaholdings.com/en/contact/contact",
+                      "official_domains": [
+                        "koreaholdings.com"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "first_seen": "2026-12-14T08:15:32.631599+09:00",
+        "last_seen": "2026-12-14T08:15:32.631599+09:00",
+        "observed_url_hashes": [
+          "071f16d32ff3127bb4418e1e1aff76aaad3b5de5e2df77c1b55c8d7c9be76743",
+          "07b922b29aff905def83b0f7759b3fa71939c8b4ed27b0a187f8160aef606229",
+          "0c872a9525bab4d63638591850927558c0340345dddb31e47a2dfea46bf38e61",
+          "11abeb86452da75a50afe6b7a490a2ac5627c7d5953179bb93180e7aff1281a9",
+          "159b463eab9624c10b1a4c07a4541f6253336371a93ef02d0b40464420ec7d6a",
+          "1c92dbae2d4af88ae7de8eb553a51722012a115c19bbafeda7bdc5957eaa1d23",
+          "1fc0090dc9d1ba78489b2238ed5e04973c7f6cd0cb0426b1c910e5a2c349e8a9",
+          "27e68680bc995c5e8762e3e17fd2a3ac53f4e94c9da14e78a384829754c4a321",
+          "2ffc868fbf43607a5ac97435aba76ccba21f1bb847f2d141889331f851bf50d9",
+          "3550712aaa9f22bd0f1b3740f95336781e4f32096bffd531ff4f905cd387b0b0",
+          "3ae5899bfa8d3ac64080786c911bf89492fcd498838b9258f9d2e0a0c7dfcf7c",
+          "4299d9165cf427a8f3a6624fe219807a760fbd2ed1d61479e046a5779149bf68",
+          "46efff0958b7a0e66b48d4dfd6f67f9630656fc3d4adfcdb734a230259f6945a",
+          "5341ec1b9414f5eda72b670faaf34223383363b400f61ca24edea4192867fe5a",
+          "60c6f198abc0a8a957b975a92e1cf400aef81faf4befa2d1e997b43a9e9b63ff",
+          "657698609abc67a1039ba616161c604c49c355a2e004074e85a1b2f09ad46d8e",
+          "6a963c4d982320a128ebaa837aac8d5b9bf252fc17ac839a8f9d3bb140f01732",
+          "6ca84d4ec24ef74cc4010a0f14d96659f3853348154e576ff8b0a2cfbb7f1a95",
+          "7165e735c90d6f31b9315f13e4149c6ce5d0a8a28cca37b0d1fc8f3b1807c626",
+          "718762d85001f6ba83211022c568d191527b6fdc40f6e0bdc4ca87e176f309df",
+          "7f9407381164d469911cb0ac550757660fc24e5975adfd666803a1d5e84e2b67",
+          "851b84ee54d3931c36dee76bf47c9c95da67f21586deb2a02803550d8c82d67e",
+          "877120cd6c843e4200a9ea60719cb4ad26a3c35682e4e1ddeab99d2c10783a07",
+          "9408df4f71c44cf52b1543970244dc43c7f22e13a52e32c4205697456e38bafc",
+          "9978dd27c487a41c456496f6f4275c6f9151d0a21e129981b881e01e1bbe354f",
+          "b6221429a5a2f2929e2eb49f4fb27f5da0746ef62eda8ea32b64d8a3cfd8e7de",
+          "c4405935edcf352f810ae73b45ff5369e49398a557a330c302194651fc2064b4",
+          "c8649803f60038adc27c54ef0a5d5fc86fa88b2763ed3f5a0f69e3ae11639b0f",
+          "cac169dff0d08d212316e0786cd461b8f80bb4b8c7d70033b43fb8011a931733",
+          "cbc4d9d18798f65a9bdc663c2525a9f412aa89828d0a3dc3b7247fa89c77ae14",
+          "d41a0f2464bdd213016cd0dd2ed48f87c95943b58d19f79d9f654fbb3fa83111",
+          "d60c46c85ae80534ae6d578904cdbec327abc096047d9992361cbea3a2a32cbb",
+          "d726f17c51b903b3b22dacfbfcad39b3cab67062a7dfcc6171dc0d9c3220f993",
+          "dcff3cb1d84c3eb2205bb28723c95fedde4f3e9d3a5cb342f76fd342f1d61a85"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "0038aa701eaaadf3117c66caed7944350733588a69659075e631c01d422931f0",
+          "0429973123d6b69b02db6cd5fdffea1bcc9d1b952b0a2e4a8ebb5d13abe17a01",
+          "07cd0ad7d8868a5419f6b732af52e30f594a97f6e3b1ab68c92b0f7cfa52b5a4",
+          "0dfd5fe3d3bf28bfd68d354dd5179adf2ed934cb2b536492257bdc9ecdec7d9b",
+          "14b027cf6a954a869d09e6370f005a9ec9f0bd420512b0dfdb77873e21803044",
+          "2730e5e76f2c806fb7a956a4bb2690dd340ff6c26fa8669ba9d24dd892a1069a",
+          "2bc92358a3f22c3e912bf390b1c3290340c2ab92c63933698d5e587cd718e6dd",
+          "33e54db54c2bc33c0e50f8283d1c13d83a7407d4b13202c7039b6b7a7b810d2b",
+          "3e9938bf31bc421dab890954254945279319220857e1634a1ea567cb56aa11e9",
+          "425bbc2e7bef84b69748b37dabdaecc7e3bb426bbf096507cd92b411d652a5ef",
+          "4cf17de50685d65b29ea69f6025afb71d6faec141243edb92218972c998da580",
+          "5346671ff3bdfd73ca3825d188edc84cfd95750f04423c3398a109e54c60df0f",
+          "59ee98ec564c02a8df307382ee60664d7768a4840b666e27aadc4e7a0dc761d2",
+          "69c13107268f75004442b3dc68fa54051e3d3bda68febdb624cdb2972a9bcf8e",
+          "718a43152ed53cd456a577aaf0ffa81cd2712bda889304fc14f320b8b3b45e8e",
+          "75f9568b5a1f658dc42f9a53393e23ee8f24385da2998b8b213ac1285b31de96",
+          "843485e053cd314d40d9bc5c7dea6f02218ac154ed668bf6a2218c2028942d0d",
+          "85f4834f5cf83ebdc27a4eae63ccb7f88e5e889e7628f0699f06cf1a3cf1213c",
+          "87119c9519ed3c5deb7a32468fa84f2f952f9927aee26453fabfb0ac469c00be",
+          "88026e0fb9b698fb3fe3d67caf7546b9a58762ec15451a77023730d1f4ace96b",
+          "9085de33ad54d5ac86a518fed83f4680c1b73b21f2731bcf803e752e526618e8",
+          "940879d0947d71e47b8f0d2c3c9174a40a4e0d0104d1f0a749476703ea553c20",
+          "96630bc163fb6ea2847ac98a83b043b7a11f03a8669f90214dc742be84437af7",
+          "98592287d7e2bf492bd6ed87d0f04769f88d03f26c61fe990d4a766edee4a085",
+          "a04fda2dac40c46bed17d8b590e7fc0db93f65e47e3a796438c8340a02ca0b24",
+          "a1479b07b4cb93a678313b932f5ab7080376404f498dbcb9d8ff597d1eebb9da",
+          "adfd7c3efd6d89dd5a1ab5fbc6a76f0f746e36fd0b931d324bc4ef3c3d688191",
+          "b5e3718569435dab03b50441c2e076548eacbf3e3210c47d26f670afa0e5d3bc",
+          "c50bfe26bd824d1ce6605809804069c291e94c8eec993f8728e020a14bb77e3f",
+          "c82f1e4e10838e842565fc95ce118ad178631368dbdf334765e16b728bd3f44c",
+          "e0d2fdfef22d0a57925d9ad6972a8ad9b1b9cb20e1fed2fe757764a67302fc40",
+          "e1f53b71bffdb6089dfc3d9f255868cc37eaad46baeff08b3f65deb4951e20ff",
+          "eba002aa72a9e93f521f0008840c799a73347d2a4273f421976fbee80c897fc1",
+          "f1a0497d3eada2771e22030b020637df02f43656208e83e0f2101defa5457111",
+          "f2a94a1cb27304b345cd7d65019af9c2cfc63d01c74213e1618d43780f08aaec",
+          "fb1b3834e2392e5e8c5699824336556b56588eb7938d52bca9f4d4aabd8ad0ef",
+          "fb5f2f722e34fd875dafc29454f32bf0de6922cb7ba774ad40f920b7d1e0fac4"
+        ],
+        "last_sent": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      },
+      "after": null
+    },
+    {
+      "event_id": "event:leg:remaining-stake|한투금융지주|카디프생명|신한은행",
+      "reason": "한국투자금융지주의 카디프생명 100% 인수계약은 두 매도인 보유분을 함께 취득하는 하나의 거래다. 한투 약칭은 별도 당사자가 아니다. https://news.dealsitetv.com/articles/179959",
+      "before": {
+        "facts": [
+          "stage:confirmed",
+          "status:contract",
+          "status:observed"
+        ],
+        "observed_facts": [
+          "control:control_transfer",
+          "stage:confirmed",
+          "status:contract"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-14T08:15:32.631599+09:00",
+        "last_seen": "2026-12-14T08:15:32.631599+09:00",
+        "observed_url_hashes": [
+          "1c57bd34954372b765f9f53ca8ca57028f52555dae22a044b4a145947da77ef6",
+          "386c8b5c028b28947536d9c22ca3f03743f153ebfa15d5ab32c1a1963c1a4543"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "422734892cffce56cbd28a8183e3ded46bc98aea832ca07090dea8a970be7c77",
+          "807ba358b8d902ff4418253ef4e832b5215b489d7429702dc193845f1a465b1f"
+        ],
+        "last_sent": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      },
+      "after": null
+    },
+    {
+      "event_id": "event:deal:kdb생명|기업은행|merger",
+      "reason": "오늘 이 ID로 실제 전달된 제목과 850억원 계약은 카디프생명으로 옮겼다. KDB생명 합병 분석 2건만 종전 이력의 미발송 관찰 자료에 더했다. https://www.newsworks.co.kr/news/articleView.html?idxno=906394 https://www.etnews.com/20261211000189",
+      "before": {
+        "facts": [
+          "party:한국투자금융지주",
+          "party:한투",
+          "party:한투금융지주",
+          "price:850억원",
+          "stage:confirmed",
+          "status:contract",
+          "status:observed"
+        ],
+        "observed_url_hashes": [
+          "0ba20ae5b3be5277c07e96ffe44039a02a1061c9085b8d741b188a72b06c7ec3",
+          "1560c02335d55e04d20bca6aae82b12f44a5f6cabb14490748293d4c280f1ad0",
+          "1a3a1142aab5974ee346c5aaf064c4ba6c4c8ef20c74471cb75eaf5a7a8324d8",
+          "1fdfd87b1894916634173b847a294abf9486e57d31baa441a644996a8f09a875",
+          "235bef6cb801398be5d827dadaa0668c38d5ce8c3140332b925fb59f5d45fca6",
+          "41a94cb3ee79ce3989f24510df858e1f6deb4dff0bbc6af2588db9eb2ce6c89d",
+          "42b0e41eae8bef9fb24162645e72f9b2092b7e9c996947a1dfea8710e189de56",
+          "42cb6d19d7f4f11c2b9c59fbfd1062cc12a4f7474a9c569820d5ce58b097f09b",
+          "58a62a83383c3d3031dfd1ea9daf9c582a486e1f8f284afc97f6c1f98c6f8b14",
+          "5b2787d6d5b5b5a3b123aa0e705b744b5fd7439f494e81d493b2b9a6ed33fdae",
+          "62ab4cd3539f6715d33fa07cd3313ef32e2016dcccf32270f3095171285b8fa7",
+          "63eea0483e1dedce16e4187ae6b726c99591c7b1105a58fc871b93f5eff1165e",
+          "66e75ae6c42fc1df6e57f8a36b232bdcb0091d4fcb6ed75859d97b5dd31fe8ac",
+          "706c70909f2e359363afb3781f3da9e2809e9f026f3bd0fc02d1f18605a0cb92",
+          "774b0148104c92aad873982db0944fae6fd6d13187eabc185cca0ce29d72d7d6",
+          "791b0bc7b7346030ed4229f95b276dd8964df585f5b953c41187a3b602e3f578",
+          "8b5188ad8aac6f007c580a903f47673b81a9fa3c34c91220ebe248466e221d69",
+          "8e8480ba474e4fce5f91737244b32a4ad52cf8247f0dc01d5a0d11c95e4251a4",
+          "93fe21fe98881977f789d678bf407ea7dd356bcbf93e777f70fd3693a88a08ba",
+          "94a102a691874683a5494194c6f494e288947e4d90f853061f32feb9415d823f",
+          "963ad0c81c038a7534ff99a57a06be5171f5c71f974608b0110e2c8392bdced8",
+          "9b454db5615454e62a4d8eb9aaf9b1376746dbc4d3167cfc44f848125eb78568",
+          "a10bf5bd9485d6a1e6301dfd2376048a9af7ceb14f56a7c94cf9f4c202194dc4",
+          "a24d43776940eb5567742f685d36782315ffb3d69c1ffcaa967b8c23482c7668",
+          "ae58534024e663f67dbdf1c6d56732529ca12b052a9482d9c26ff7357f010165",
+          "bae3102478490128244bacc1d42d9aa6de2c20a731cddff26f1c4141c5cc477b",
+          "bc8d549e0cd889213b3e7341518b6d642a7968df93567017ac7b74f84d039b26",
+          "c2d06e50af4216b15a27fdfc14f685f569055f50b7bb3d42d1354ca93b398ef5",
+          "c3985c0ce8a7d86773a6387c6e59c56195eede99b9d02d8249a0301f0fb3f09b",
+          "c42ec0c07f3df0398f6c1cb1b9e925d3dc5931a18387caac85df889aa0a3671b",
+          "c93804d75812c20547aeecbc08b2a964685ac833ee29f7266b2f1a70dd61b278",
+          "cde49649a49008823e0573ff9389d2612372c42fa3dec458a5e96a34dd31b49a",
+          "d367db69955d31f46a2cee250b53f5cdfe23787f899a91a4a767178587a181e7",
+          "d64dfd3ed4fbe311b86251e7ac3ae2d5b90859675dca8265ccf36ab3f0f5d20b",
+          "e9ba1174feeca8537211ace87914f5ef1a48a363422c65206d314fc037a90b45",
+          "edafb67a4bbb9195745d6c1b02e748ea722cdd04951d3cce6ea3ca88e5e2eeaa",
+          "ef18ca3a30e7ee89dd686954fe8663d02c8f039dabe97113c854293db0da10d9",
+          "f1632ce7e691906ebc6c01020c1400d4185127b172c77907213a37fa6c9c9ba4",
+          "f4fb763fef1f608399da22fa94fb85a1e6e675229bd231ceb952c1a57626e816",
+          "fd2c5987bbb258f07b37f5574420bc13a643f49b11474e62bfb50647319f6fcb",
+          "fdc876a856abda786767260b4f04a3f36b5665e1722bf5af261c9ed2f61b6818"
+        ],
+        "observed_family_keys": [],
+        "observed_facts": [
+          "control:control_transfer",
+          "price:850억원",
+          "stage:confirmed",
+          "stake-ratio:100",
+          "status:binding-bid",
+          "status:contract",
+          "status:preferred-bidder"
+        ],
+        "observed_event_aliases": [],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-11T08:16:13.541922+09:00",
+        "last_seen": "2026-12-14T08:15:32.631599+09:00",
+        "observed_fingerprints": [
+          "030910aef38ef86e31e907a73e48da02f76340d2165199fd4200392787ad3280",
+          "09066cd7762ce1460d3a614397e2052edce1213cbb738be4ebefdaf7dfbeab49",
+          "1754d381a9caf4d05f86e3aecc10f39c37d42f1d899b3ee23a1bcfdff3e3bb5a",
+          "19f06fb86fc52f70d7951e0e1152bdaf2706703259e47854eab91f21fc9186b3",
+          "2081e1df4a3c32ea656e8968c36e64beb6ded79e75a794fe019d585d0e7da705",
+          "25f9fc1dc4a525e7b20e0d20faac57b43e18964f75d73c8780f2ad1a82047427",
+          "2624eecc213fe4917714e1a28fd45a645c342386b930f0404b07b479d40bc03d",
+          "28050ccc33d4b1afbcc364980108ada40a8d623c3a13b929be5ae886393a928f",
+          "2d490c3a1d42cd96d3d91771ab7dcf3636bc65b549d141914a10875e5f1c54f5",
+          "348e2a1c9c943a04e85873d32a5936a4ce20ccbdcf0d422870b73738b12048de",
+          "48f8b21f14c173ad4510f9cb713e3a99c9d415e2e77a588c3b2bb8e179ac490d",
+          "4fac7a778bf116dff508235712890cb5d5856f100db10ca57f8c3a1928378737",
+          "52964258416f453993ea1fdfdfbced5b5ef81355c4b1316ed749c31a0f19830c",
+          "5978fc3693334e531cba2d468e7ee804ca9587b3a11ade726757fa71d22d7963",
+          "5ba5df67d53bf67149ebafee20fbc1c146afef37cce3987712d6149bbb5341d2",
+          "5dabfa14b1bab4a9b10e2a373149952bec3bbdad83e2b1497bbe6d8876df52c3",
+          "5dfc83567cf3f7fce934b79b35f6530d12f74f39e881812afc6e108f93868660",
+          "652552cdeaa6e596c80b01dfdea9e7a4d4e5d22e86b00a7fd871d7d286d33f95",
+          "75960e9cea8dde4a6d83fa89faac2689488bf1abbf0f9483e839f84b64355df3",
+          "75c7e58b006f86ac74761a9222716a720014809d7206b25e2237a9a160fd9820",
+          "79f4ae6bf576227927c9e1de5d882044d59dd6ddc5fdb00760aa814960a055f2",
+          "86828c32f7d9e16a01df0a73db865e7331e43f11055cbaad50feedbc6dfec36e",
+          "8e9dec1e00faba1cb92d33a9363f56924ce005662762517756bb0049f6023915",
+          "90f478ea3e16691271cd2ca1d20cf477bf5d1b353a72476b4241f1aabef3d04c",
+          "948745c47770d9c04d1f47eb16da34b00a7cf7d1a1e91fc7fae0684acede8698",
+          "95454bc7cd7eafd6e0ca54835f48e536d64279c9e653f7ab9281d2e0d8eca695",
+          "965d6a8254c00f8f8cf162ab85f2c0928baff6a4eb28b1b2b87c3af3752d59a1",
+          "a07699be668a78c7364cea3f662a5052228e710025735b25d2bfc878c3d39c85",
+          "ba12d025cd634a1b11919a570afa2bc7012b187e2eab16acadba3f90f3e9a3d8",
+          "bc9aa5fda894de110eff4bccf78353bda8dffa3aabaf3568a1c7b378c9637791",
+          "d9e353a1c6acdf0c52d749712c85eb7a625a83c1b234c385a24d0a9f1fc7e2c1",
+          "da53cb29cfcb277888ba958da6c4f43371cc580579de0803dc6be0f7c3c95d52",
+          "db9e2adeb02267816a329b52a1c016afbf77b12fe0c72b94c0273be25fc9de9f",
+          "dea9a33f7c9387b1b2498a7b395630d6da352b28fdd694e8de5f6d4db06f9d40",
+          "e0bc82da54ee74ba8782e316071161312b922a7caad2ac60b5df0cf1e6bc0fcc",
+          "e0e77454b159705af7527447f131bf9d59c8a48f4167656d47eb9e8014990fd8",
+          "e5048089b97b57426edf77bcc6377dba7859f57abf63724bbefdb81642bbf403",
+          "e9c04f7c5930fe534b4fe0983fd2901c7a11065e245316b5652685ba627aa5c0",
+          "ec0078763d21dc74cd8bd078ff5df958c3d85ceef494206f480c949400aeff7d",
+          "ecd52c94a8c11d7cf547cb66f84dfe898f555b3f7a13238ed34921940126cf8b",
+          "ee210335e5c6d95b729a1872dd3b29a4017aca3e39a7050ddc889297d7c91d2d",
+          "ef12571a52bb3cfdd82b46adcaef4b1e9f57105d8b64c7d184eb0454b0e75850",
+          "f197520cd79dd9f6b370855ef19ecb19f3ce3550a59828b4865c879bebf4d057",
+          "f32640d38bf5b8b6bde0a5e3ef94264e56de5eb7642b5782afd6b06cbc453078",
+          "faf9af7d98615a4090e935c6ca2fef73fab1b09ab1d4cd2e909512d507a4956b",
+          "fb21bf43491c4e0e7f5a2f14d3fa8d06c9b8c11ac4e0b2f03137e6898432cb41"
+        ],
+        "verified_contexts": [
+          {
+            "event_id": "event:deal:kdb생명|기업은행|merger",
+            "observed_at": "2026-12-11T18:56:00+09:00",
+            "source": {
+              "title": "한국금융지주, 카디프생명 품는다… 생명보험업 첫 진출",
+              "url": "http://www.biztribune.co.kr/news/articleView.html?idxno=364251",
+              "raw_snippet": "한국금융지주는 11일 BNP파리바카디프와 신한은행이 보유한 카디프생명 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다고 밝혔다. 인수 대상은 BNP파리바카디프가 보유한 지분 85%+1주와 신한은행 보유 지분 15%-1주다....",
+              "metadata": {
+                "companies": [
+                  "한국금융지주",
+                  "카디프생명"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://kind.krx.co.kr/external/2025/08/14/001793/20250814005390/11012.htm",
+                      "official_domains": [
+                        "kind.krx.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "상장사 보고서의 법적 명칭은 한국투자금융지주 주식회사이며 본사는 서울 영등포구다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:deal:kdb생명|기업은행|merger",
+            "observed_at": "2026-12-11T17:18:00+09:00",
+            "source": {
+              "title": "한국금융지주, 카디프생명 인수 계약··· 증권 넘어 보험으로",
+              "url": "https://www.greenpostkorea.co.kr/news/articleView.html?idxno=308342",
+              "raw_snippet": "KDB생명 인수 협상을 종료한 지 23일 만에 카디프생명 지분 전량을 사들이는 계약을 맺으면서 보험업 진출 절차에 들어갔다. 한국금융지주는 11일 BNP파리바카디프·신한은행과 BNP파리바카디프생명보험 지분 100%를... | 지난 8월 우선협상대상자로 선정됐으나 약 3개월 뒤인 11월 18일 협상을 종료했다. 카디프생명 인수는 KDB생명 협상과 별도로 검토해 왔다. 두 보험사의 자산 규모에는 상당한 차이가 있다. 올해 6월 말 기준...",
+              "metadata": {
+                "companies": [
+                  "한국금융지주",
+                  "카디프생명",
+                  "BNP파리바카디프생명보험",
+                  "KDB생명"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://kind.krx.co.kr/external/2025/08/14/001793/20250814005390/11012.htm",
+                      "official_domains": [
+                        "kind.krx.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "상장사 보고서의 법적 명칭은 한국투자금융지주 주식회사이며 본사는 서울 영등포구다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:deal:kdb생명|기업은행|merger",
+            "observed_at": "2026-12-11T17:02:00+09:00",
+            "source": {
+              "title": "한국금융지주, 카디프생명 품는다...생보업 진출",
+              "url": "https://www.job-post.co.kr/news/articleView.html?idxno=244791",
+              "raw_snippet": "한국투자금융지주는 11일 BNP파리바카디프·신한은행과 카디프생명 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다고 밝혔다. 인수 대상은 BNP파리바카디프가 보유한 지분 85%(+1주)와 신한은행 보유 지분 15%(-1주)... | 인수 대상은 BNP파리바카디프가 보유한 지분 85%(+1주)와 신한은행 보유 지분 15%(-1주) 전량이다. 금융당국의 대주주 변경 승인과 기업결합 신고 등 관련 인허가 절차를 거쳐 내년 상반기 중 인수를 최종 마무리할 예정이다....",
+              "metadata": {
+                "companies": [
+                  "한국금융지주",
+                  "카디프생명"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://kind.krx.co.kr/external/2025/08/14/001793/20250814005390/11012.htm",
+                      "official_domains": [
+                        "kind.krx.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "상장사 보고서의 법적 명칭은 한국투자금융지주 주식회사이며 본사는 서울 영등포구다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:deal:kdb생명|기업은행|merger",
+            "observed_at": "2026-12-11T16:42:00+09:00",
+            "source": {
+              "title": "한국투자금융지주, 카디프생명 인수...생명보험업 진출 본격화",
+              "url": "http://www.newsfc.co.kr/news/articleView.html?idxno=83137",
+              "raw_snippet": "한국투자금융지주는 11일 BNP파리바카디프 및 신한은행과 카디프생명 지분 인수를 위한 주식매매계약(SPA)을 체결했다고 밝혔다. 인수 대상은 BNP파리바카디프가 보유한 지분 85%+1주와 신한은행이 보유한 지분 15%-1주다.... | 한국투자금융지주는 지난 8월 KDB생명 매각 우선협상대상자로 뽑혔지만, 인수 뒤 필요한 자본확충 규모를 놓고 산업은행과 합의하지 못해 지난달 18일 협상이 끝났다. 카디프생명은 2002년 국내에 세워진 생명보험사다.... | 이번 계약은 KDB생명 인수가 무산된 지 한 달도 안 돼 이뤄졌다. 한국투자금융지주는 지난 8월 KDB생명 매각 우선협상대상자로 뽑혔지만, 인수 뒤 필요한 자본확충 규모를 놓고 산업은행과 합의하지 못해 지난달 18일...",
+              "metadata": {
+                "companies": [
+                  "한국투자금융지주",
+                  "카디프생명",
+                  "KDB생명"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국투자금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국투자금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.koreaholdings.com/en/contact/contact",
+                      "official_domains": [
+                        "koreaholdings.com"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:deal:kdb생명|기업은행|merger",
+            "observed_at": "2026-12-11T16:22:00+09:00",
+            "source": {
+              "title": "한국금융지주, 카디프생명 지분 100% 인수...보험업 진출 '결실'",
+              "url": "https://theviewers.co.kr/View.aspx?No=4354574",
+              "raw_snippet": "11일 한국투자금융지주는 BNP파리바카디프·신한은행과 BNP파리바 카디프생명보험 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다고 밝혔다. 인수 대상은 BNP파리바카디프가 보유한 지분 85%+1주와 신한은행이 보유한... | 지난 8월 KDB생명 매각 우선협상대상자로 선정됐으나 자본확충 방안 등을 둘러싼 매각 측과의 이견을 좁히지 못하면서 지난달 18일 인수 협상이 최종 결렬됐다. 한국금융지주는 이번 인수를 통해 생명보험업에 진출하며...",
+              "metadata": {
+                "companies": [
+                  "한국금융지주",
+                  "카디프생명",
+                  "카디프생명보험"
+                ],
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://kind.krx.co.kr/external/2025/08/14/001793/20250814005390/11012.htm",
+                      "official_domains": [
+                        "kind.krx.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "상장사 보고서의 법적 명칭은 한국투자금융지주 주식회사이며 본사는 서울 영등포구다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:deal:kdb생명|기업은행|merger",
+            "observed_at": "2026-12-11T15:42:00+09:00",
+            "source": {
+              "title": "한국금융지주, 카디프생명 품는다…생명보험업 진출 본격 시동",
+              "url": "https://www.insightkorea.co.kr/news/articleView.html?idxno=261163",
+              "raw_snippet": "11일 한국금융지주는 BNP파리바카디프와 신한은행이 보유한 카디프생명 지분 전량을 인수하는 주식매매계약(SPA)을 체결했다고 밝혔다. 인수 대상은 BNP파리바카디프 보유 지분 85%+1주와 신한은행 보유 지분 15%-1주다....",
+              "metadata": {
+                "companies": [
+                  "한국금융지주",
+                  "카디프생명"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://kind.krx.co.kr/external/2025/08/14/001793/20250814005390/11012.htm",
+                      "official_domains": [
+                        "kind.krx.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "상장사 보고서의 법적 명칭은 한국투자금융지주 주식회사이며 본사는 서울 영등포구다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:deal:kdb생명|기업은행|merger",
+            "observed_at": "2026-12-11T15:38:00+09:00",
+            "source": {
+              "title": "한국금융지주, 카디프생명 인수…생명보험업 진출",
+              "url": "https://www.newsinside.kr/news/articleView.html?idxno=5069218",
+              "raw_snippet": "한국금융지주는 11일 이사회 결의를 거쳐 BNP파리바카디프·신한은행과 카디프생명 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다고 밝혔다. 인수 대상은 BNP파리바카디프가 보유한 지분 85%와 1주, 신한은행이... | 한국금융지주는 KDB생명 인수 우선협상대상자 지위를 상실한 뒤 카디프생명 인수로 방향을 전환했고, 23일 만에 지분 100% 인수 계약을 체결했다. 카디프생명은 2002년 BNP파리바카디프와 신한금융그룹의 합작회사로... | 두 주주가 보유한 지분 전량을 확보하는 거래다. 대주주 변경 승인과 기업결합 신고 등 관련 절차를 거쳐... 당초 한국금융지주는 산업은행이 보유한 KDB생명 인수를 추진했지만, 매각 조건을 둘러싼 이견으로 지난달... | 두 주주가 보유한 지분 전량을 확보하는 거래다. 대주주 변경 승인과 기업결합 신고 등 관련 절차를 거쳐 내년 상반기 중 인수를 마무리할 예정이다. 인수 금액은 이번 발표에서 공개되지 않았다. 당초 한국금융지주는... | 당초 한국금융지주는 산업은행이 보유한 KDB생명 인수를 추진했지만, 매각 조건을 둘러싼 이견으로 지난달 18일 협상이 종료됐다. 한국금융지주는 KDB생명 인수 우선협상대상자 지위를 상실한 뒤 카디프생명 인수로...",
+              "metadata": {
+                "companies": [
+                  "한국금융지주",
+                  "카디프생명",
+                  "KDB생명"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://kind.krx.co.kr/external/2025/08/14/001793/20250814005390/11012.htm",
+                      "official_domains": [
+                        "kind.krx.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "상장사 보고서의 법적 명칭은 한국투자금융지주 주식회사이며 본사는 서울 영등포구다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:deal:kdb생명|기업은행|merger",
+            "observed_at": "2026-12-11T15:26:00+09:00",
+            "source": {
+              "title": "한국금융지주, 카디프생명 품는다…생명보험업 진출 본격화",
+              "url": "https://www.shinailbo.co.kr/news/articleView.html?idxno=5094124",
+              "raw_snippet": "한국금융지주는 지난 8월 KDB생명 인수 우선협상대상자로 선정됐지만 매각 측과 입장차를 좁히지 못하면서 지난달 18일 우선협상대상자 지위를 상실했다. 이후 카디프생명 인수 계약을 체결하며 보험업 진출을... | 11일 금융감독원 전자공시시스템에 따르면, 한국금융지주는 이날 이사회 결의를 거쳐 BNP파리바카디프와 신한은행이 보유한 카디프생명 지분 100%를 인수하는 주식매매계약(SPA)을 체결했다. 인수 대상은...",
+              "metadata": {
+                "companies": [
+                  "한국금융지주",
+                  "카디프생명",
+                  "KDB생명",
+                  "선정됐지만"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://kind.krx.co.kr/external/2025/08/14/001793/20250814005390/11012.htm",
+                      "official_domains": [
+                        "kind.krx.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "상장사 보고서의 법적 명칭은 한국투자금융지주 주식회사이며 본사는 서울 영등포구다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:deal:kdb생명|기업은행|merger",
+            "observed_at": "2026-12-11T15:11:00+09:00",
+            "source": {
+              "title": "한국금융지주, 카디프생명 품는다…보험업으로 사업 확장",
+              "url": "https://news.bizwatch.co.kr/article/market/2026/12/11/0019",
+              "raw_snippet": "한국투자금융지주는 BNP파리바카디프와 신한은행이 보유한 카디프생명 지분 100%를 인수하기 위한 주식매매계약(SPA)을 체결했다고 11일 밝혔다. 인수 대상은 BNP파리바카디프 보유 지분 85%+1주와 신한은행 보유 지분 15...",
+              "metadata": {
+                "companies": [
+                  "한국금융지주",
+                  "카디프생명"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://kind.krx.co.kr/external/2025/08/14/001793/20250814005390/11012.htm",
+                      "official_domains": [
+                        "kind.krx.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "상장사 보고서의 법적 명칭은 한국투자금융지주 주식회사이며 본사는 서울 영등포구다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:deal:kdb생명|기업은행|merger",
+            "observed_at": "2026-12-11T15:02:00+09:00",
+            "source": {
+              "title": "한국투자금융지주, 카디프생명 인수 계약…\"생명보험업 진출\"(종합)",
+              "url": "https://www.yna.co.kr/view/AKR20261211109651008?input=1195m",
+              "raw_snippet": "앞서 한국투자금융지주는 KDB생명보험 매각 우선협상대상자로 선정되기도 했지만 매각 조건 관련 최종 합의에 이르지 못하면서 지난달 협상이 종료된 바 있다. 한국투자금융지주 관계자는 \"카디프생명의 보험사업...",
+              "metadata": {
+                "companies": [
+                  "한국투자금융지주",
+                  "카디프생명",
+                  "KDB생명보험",
+                  "했지만"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국투자금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국투자금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.koreaholdings.com/en/contact/contact",
+                      "official_domains": [
+                        "koreaholdings.com"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:deal:kdb생명|기업은행|merger",
+            "observed_at": "2026-12-11T15:00:00+09:00",
+            "source": {
+              "title": "한국투자금융지주, 카디프생명 품는다…생명보험업 진출",
+              "url": "https://www.edaily.co.kr/News/Read?newsId=03004486645677536&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+              "raw_snippet": "한국투자금융지주는 지난 8월 KDB생명 매각 우선협상대상자로 뽑혔지만, 인수 뒤 필요한 자본확충 규모를 놓고 산업은행과 합의하지 못해 지난달 18일 협상이 끝났다. 카디프생명은 2002년 국내에 세워진 생명보험사다.... | 이번 계약은 KDB생명 인수가 무산된 지 한 달도 안 돼 이뤄졌다. 한국투자금융지주는 지난 8월 KDB생명 매각 우선협상대상자로 뽑혔지만, 인수 뒤 필요한 자본확충 규모를 놓고 산업은행과 합의하지 못해 지난달 18일...",
+              "metadata": {
+                "companies": [
+                  "한국투자금융지주",
+                  "카디프생명",
+                  "KDB생명"
+                ],
+                "transaction_party_roles": {
+                  "buyer": [
+                    "한국투자금융지주"
+                  ],
+                  "target": [
+                    "카디프생명"
+                  ]
+                },
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국투자금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.koreaholdings.com/en/contact/contact",
+                      "official_domains": [
+                        "koreaholdings.com"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "event_id": "event:deal:kdb생명|기업은행|merger",
+            "observed_at": "2026-12-11T14:56:00+09:00",
+            "source": {
+              "title": "한국투자금융지주, 카디프생명 지분 100% 인수 계약…보험업 진출 본격화",
+              "url": "https://www.socialvalue.kr/news/view/1065592483479715",
+              "raw_snippet": "한국투자금융지주가 BNP파리바 카디프생명보험(이하 카디프생명)의 지분 전량을 인수하는 계약을 체결하며 생명보험업 진출을 본격화한다. 지난달 KDB생명 인수 협상이 결렬된 이후 약 한 달 만에 새로운 보험사 인수... | ▲ 한국투자증권 CI./사진=한국투자증권 제공 한국투자금융지주는 앞서 지난 8월부터 산업은행과 KDB생명 인수를 위한 협상을 진행했으나 자본확충 방안 등 매각 조건을 둘러싼 이견으로 지난달 18일 우선협상대상자... | 한국투자금융지주가 BNP파리바 카디프생명보험(이하 카디프생명)의 지분 전량을 인수하는 계약을 체결하며... 등 매각 조건을 둘러싼 이견으로 지난달 18일 우선협상대상자 지위를 상실했다. 이후 카디프생명...",
+              "metadata": {
+                "companies": [
+                  "한국투자금융지주",
+                  "카디프생명",
+                  "KDB생명"
+                ],
+                "geography_evidence": {
+                  "schema_version": 1,
+                  "as_of": "2026-12-14",
+                  "parties": [
+                    {
+                      "name": "한국투자금융지주",
+                      "canonical_name": "한국투자금융지주",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.koreaholdings.com/en/contact/contact",
+                      "official_domains": [
+                        "koreaholdings.com"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "금융지주 법인의 공식 연락처에 서울 영등포구 본사 주소가 명시되어 있다.",
+                      "role": "buyer"
+                    },
+                    {
+                      "name": "카디프생명",
+                      "canonical_name": "BNP파리바카디프생명",
+                      "country": "KR",
+                      "relationship": "exact_legal_entity",
+                      "source_url": "https://www.cardif.co.kr/company/prbnp501m.do",
+                      "official_domains": [
+                        "cardif.co.kr"
+                      ],
+                      "checked_at": "2026-11-19",
+                      "verification_method": "official_page",
+                      "evidence_text": "한국 보험법인의 본사는 서울 영등포구에 있다. 프랑스 모회사 소재지를 사용하지 않는다.",
+                      "role": "target"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "last_sent": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent_status": "updated",
+        "delivery_disposition": "delivered"
+      },
+      "after": {
+        "facts": [],
+        "observed_facts": [
+          "stage:ongoing"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-11T08:16:13.541922+09:00",
+        "last_seen": "2026-12-14T08:15:32.631599+09:00",
+        "observed_url_hashes": [
+          "ae58534024e663f67dbdf1c6d56732529ca12b052a9482d9c26ff7357f010165",
+          "c2d06e50af4216b15a27fdfc14f685f569055f50b7bb3d42d1354ca93b398ef5",
+          "d367db69955d31f46a2cee250b53f5cdfe23787f899a91a4a767178587a181e7"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "348e2a1c9c943a04e85873d32a5936a4ce20ccbdcf0d422870b73738b12048de",
+          "5ba5df67d53bf67149ebafee20fbc1c146afef37cce3987712d6149bbb5341d2",
+          "5dfc83567cf3f7fce934b79b35f6530d12f74f39e881812afc6e108f93868660",
+          "da53cb29cfcb277888ba958da6c4f43371cc580579de0803dc6be0f7c3c95d52"
+        ]
+      }
+    },
+    {
+      "event_id": "event:article:8cbd946fb045297f7eea6d71",
+      "reason": "350억원 구주 매각 보도의 계약 체결일은 예정일이다. 별도 신주 계약을 구주와 구별한다. https://www.newstopkorea.com/ko-kr/articles/49666",
+      "before": {
+        "facts": [
+          "stage:confirmed",
+          "status:contract",
+          "status:observed"
+        ],
+        "observed_facts": [
+          "control:control_transfer",
+          "price:350억원",
+          "stage:confirmed",
+          "status:contract"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-14T08:15:32.631599+09:00",
+        "last_seen": "2026-12-14T08:15:32.631599+09:00",
+        "observed_url_hashes": [
+          "03e7b91d20406736f9b1526afd28325090ccbc733458a7d823bbc92210d9bdf3",
+          "2f7892d680d971eacf552135abc331b25aa821c593e9b7ad09fa713e23ea2948",
+          "59a84012a894ede87fc8648d7c0e26c607e56a0fb5dde5c35ea4939d06378256",
+          "66f1786c4496b9d2f386ae143f971736e218eb43796b7aa7a934792bc88f1a42",
+          "f2ee4d66425282333d8b349f9f30ae251c28dc4ed3754d777e5eb63fd7946b6f"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "0846ca386546292c36abfa952fe1656ba8cb6aa90843cd8d91b33cc6aa9496f2",
+          "282f4e66318b2ad069304c431cf3a48945fe53c9b2de743b3c65832c124f61f1",
+          "3909470b18552e44fea0fe92a3bf3c9bc0b7f6d1ca4497f83e033d5b09dbd877",
+          "420fc6a14265fcf6fc3f96f191e8cf53392818e4c028402e5b3f1178581068f1",
+          "a4800cee91ed81e4c8ce2089675bc2dbf03a9d3203aa9aab59adea41f235e3be"
+        ],
+        "last_sent": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent_status": "updated",
+        "delivery_disposition": "delivered"
+      },
+      "after": {
+        "facts": [
+          "stage:confirmed",
+          "status:contract",
+          "status:observed"
+        ],
+        "observed_facts": [
+          "control:control_transfer",
+          "price:350억원"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-14T08:15:32.631599+09:00",
+        "last_seen": "2026-12-14T08:15:32.631599+09:00",
+        "observed_url_hashes": [
+          "03e7b91d20406736f9b1526afd28325090ccbc733458a7d823bbc92210d9bdf3",
+          "2f7892d680d971eacf552135abc331b25aa821c593e9b7ad09fa713e23ea2948",
+          "59a84012a894ede87fc8648d7c0e26c607e56a0fb5dde5c35ea4939d06378256",
+          "66f1786c4496b9d2f386ae143f971736e218eb43796b7aa7a934792bc88f1a42",
+          "f2ee4d66425282333d8b349f9f30ae251c28dc4ed3754d777e5eb63fd7946b6f"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "0846ca386546292c36abfa952fe1656ba8cb6aa90843cd8d91b33cc6aa9496f2",
+          "282f4e66318b2ad069304c431cf3a48945fe53c9b2de743b3c65832c124f61f1",
+          "3909470b18552e44fea0fe92a3bf3c9bc0b7f6d1ca4497f83e033d5b09dbd877",
+          "420fc6a14265fcf6fc3f96f191e8cf53392818e4c028402e5b3f1178581068f1",
+          "a4800cee91ed81e4c8ce2089675bc2dbf03a9d3203aa9aab59adea41f235e3be"
+        ],
+        "last_sent": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent_status": "updated",
+        "delivery_disposition": "delivered",
+        "reviewed_comparison_excluded_facts": [
+          "stage:confirmed",
+          "status:contract"
+        ]
+      }
+    },
+    {
+      "event_id": "event:deal:가스전|포스코인터내셔널|acquisition",
+      "reason": "인니 가스전 지분 거래는 계약 체결이 임박했다는 보도다. https://www.g-enews.com/view.php?ud=202612130447281948c1ed9d56c_1",
+      "before": {
+        "facts": [
+          "stage:confirmed",
+          "status:contract",
+          "status:observed"
+        ],
+        "observed_facts": [
+          "control:non_control",
+          "stage:confirmed",
+          "status:contract"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-14T08:15:32.631599+09:00",
+        "last_seen": "2026-12-14T08:15:32.631599+09:00",
+        "observed_url_hashes": [
+          "cb018c655e91ce4a4aa87af06fd288a8bbb19b5bc1edb420ff05ae0e6302e23a"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "fdb28b1d1f0bce6662416d4f10ba30c138c8af6d3b9344a1e49968c24f634a90"
+        ],
+        "last_sent": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      },
+      "after": {
+        "facts": [
+          "stage:confirmed",
+          "status:contract",
+          "status:observed"
+        ],
+        "observed_facts": [
+          "control:non_control",
+          "stage:ongoing"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-14T08:15:32.631599+09:00",
+        "last_seen": "2026-12-14T08:15:32.631599+09:00",
+        "observed_url_hashes": [
+          "cb018c655e91ce4a4aa87af06fd288a8bbb19b5bc1edb420ff05ae0e6302e23a"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "fdb28b1d1f0bce6662416d4f10ba30c138c8af6d3b9344a1e49968c24f634a90"
+        ],
+        "last_sent": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered",
+        "reviewed_comparison_excluded_facts": [
+          "stage:confirmed",
+          "status:contract"
+        ]
+      }
+    },
+    {
+      "event_id": "event:ownership-transfer:리듬파마",
+      "reason": "리듬파마와 리듬은 같은 날 FT 보도를 인용한 동일 협상 건이다. https://www.medicopharma.co.kr/news/articleView.html?idxno=70930",
+      "before": {
+        "facts": [
+          "party:아스트라제네카",
+          "stage:confirmed",
+          "status:contract"
+        ],
+        "observed_facts": [
+          "party:아스트라제네카",
+          "price:100억달러",
+          "stage:ongoing",
+          "status:contract"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-14T08:15:32.631599+09:00",
+        "last_seen": "2026-12-14T08:15:32.631599+09:00",
+        "observed_url_hashes": [
+          "538c02e3fc436766bc42ca267a2f9603e7713ce62aef8f3f9f7bb84e34b762a0",
+          "edb6fffe281d8aa03aa129ef6567cc894cda4bb98796d7e0aefc0b206621bcf5"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "37348e5acb63371eb88b944707e89ed5b46976868416f59cf2a4127411554e4c",
+          "a6227a3f77b68da370f3637e43a4a56b10cbc243a6bc292811ef477a72dd2d15",
+          "faf130e6c331d636a2a0a74f8e3f3df429e183cf564454fa08b65ac4bdf240c1"
+        ],
+        "last_sent": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      },
+      "after": {
+        "facts": [
+          "party:아스트라제네카",
+          "stage:confirmed",
+          "status:contract",
+          "status:observed"
+        ],
+        "observed_url_hashes": [
+          "538c02e3fc436766bc42ca267a2f9603e7713ce62aef8f3f9f7bb84e34b762a0",
+          "93597568f15670636870f6678659d28f62bc1d5ff2b8709fd186029adbb812ee",
+          "edb6fffe281d8aa03aa129ef6567cc894cda4bb98796d7e0aefc0b206621bcf5"
+        ],
+        "observed_family_keys": [],
+        "observed_facts": [
+          "party:아스트라제네카",
+          "stage:ongoing"
+        ],
+        "observed_event_aliases": [],
+        "facts_schema_version": 4,
+        "reviewed_comparison_excluded_facts": [
+          "stage:confirmed",
+          "status:contract"
+        ],
+        "first_seen": "2026-12-14T08:15:32.631599+09:00",
+        "last_seen": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered",
+        "observed_fingerprints": [
+          "0ed8996739373d837b2139c5a789848531ed388b3bf2645f3aca63489019c6a0",
+          "37348e5acb63371eb88b944707e89ed5b46976868416f59cf2a4127411554e4c",
+          "a6227a3f77b68da370f3637e43a4a56b10cbc243a6bc292811ef477a72dd2d15",
+          "faf130e6c331d636a2a0a74f8e3f3df429e183cf564454fa08b65ac4bdf240c1"
+        ]
+      }
+    },
+    {
+      "event_id": "event:alias:kdb생명|acquisition",
+      "reason": "기본자본 부족액 7000억원은 인수 대가에서 제외한다. https://thetracker.co.kr/View.aspx?No=4354523",
+      "before": {
+        "facts": [
+          "party:ibk",
+          "party:ibk기업은행",
+          "price:5000억원",
+          "price:7000억원",
+          "stage:ongoing",
+          "status:failed",
+          "status:observed",
+          "status:preferred-bidder"
+        ],
+        "observed_url_hashes": [
+          "0c39ac3e8925ebc8e86ce61aaaecc54d641cc13343704805ebacb1db6aa01746",
+          "1ca1290bf90f2a782c4eaa4f00afe485eadc38f15eb0f4d0834d48d0d565397f",
+          "28e3e11fc2e034df0074a1f010b5ab851f23bcddb714779f287a9d8cff7f8d31",
+          "2ae2ba3f3fa17508bac309c9632ab8252fe80c01f7aa80924029abc82e995240",
+          "3aae6e096374196078b364f60bf771d12ffb29c027a3ce85ccc07c2d98b66eee",
+          "3de9c5c805959931c178bd400860081fba2c884e992a584c4e6d57b18ab796ef",
+          "417b2d6f55bfaf1348699c559ac06e9adda5ee8d9157745545bfd4f723ab90c0",
+          "4212e57b40fd04ce5bb0af1941435e4e81b1707b32b60b39cf34da7d86d2546a",
+          "5482463e0c502b8df1687f55adfef83853d6bbbcdb171fd16f3aa90eb63190d7",
+          "57325d94aca8954302c94820f0d04910ba42b63cb2fe872fe5badd5985be8b65",
+          "5cdc7769c071d5274dc6f9f01fdd61e8f1d9643478617a8966e77f9cabac9322",
+          "5f9fafcef42fa0f5c62925f9741c9623192f986b084c73d2fcd6799fdf7105cd",
+          "628f102283269bc43f61d066c84f85d6c76d50dfd0d57f25a2b9c73be7645ec2",
+          "7105fec4150b975e2f5b583897e9b63d30469c3b19b3865741ba6b14c5f1f539",
+          "745cd0b523d986755b18b0760035f17dd8288af9036aab6f8a81a19a1ccb5912",
+          "769e07ad23f8a431825574faf709f619c7d9fc8c99eb9dae39e505238120568c",
+          "78a196b1d8d1d2ef10d40a2ba335d51bab8fd64986401aceff244b8c69ab8107",
+          "80ee15ed3432da5eea2ad23fee0a629ce06fd4fa0e0f2fb128e31f583bdd7ae4",
+          "854c2bc2adeaeb7274264bccbc60cb0409bbbe3e973c6cafd4d154c7aa4abf2d",
+          "85af7f9e688080bb2344e20b08d11e539440d1cc7517c08b8995ebd09d2ac5b4",
+          "8c80ba309aaaa89f79cb14566822c65dffe2fed25b08209c2cdbf13285fc60e1",
+          "8ce0d4c6fbfe8699ee8d3a7b15d4d82b0a6ceda9f749d707e00b882e8d9d91fc",
+          "8df4a4576bded45d3e6382700dab70d34f9d88f672ade4e8645f54a826916636",
+          "93fa80471f6700134cfd4ce4f5995fb991c60d3f1544441f3378f24a085fa5f7",
+          "9a35459a19e8423cf609433dc3e612632ff3875ea5d638e718f46ce04dcb368d",
+          "a01fd54059e3cc9c610e9bee900ffbf1bd9649ca7ba9051e1f3ec383ecdb2da7",
+          "a5deea0b243d94810d6477aae38b90a4a3466fc912659e12a4c2b7b0801473c7",
+          "af83ad07d26d66a1984ce70f671df65f3a2483330bf109a49d57db60337d68ea",
+          "b3d2fdb4ac6069f3547146129164641e0efce1a110755ad427fd3d7907cdb43e",
+          "b4b455368cf5ca848d7e8e11ef27a6ebe15b59a37445626c5ece447c69e1be67",
+          "bbc4c030f54820c234e137780c195dd1433dce12638ab7385791a489c1d60fde",
+          "c40753ae8443c116ac9e970798cab021806cb5cded13df1d3176ccbeaf5c024e",
+          "c8954915d50ecd9616639bb63340ceed273eac6e127f04b6ac8bdcbd5591a0f4",
+          "ce9cd6862ebb8172aa8ae06438ad04857971bf9ecf008055eef43fa6c0eff8ac",
+          "d212fcad23ab43fc870d31ab48c55ada31c797a47e6e66c42ab81e90ed03208c",
+          "e05ab31deb85f527dde932f4de60cb8735554c5d084190e9451ff78bca224498",
+          "e0e3b6688551a3f48fcb4cd6503530e30c344ab13957ed1b43be768ea3189910",
+          "e71cad23de3a90f4740e32025880b82502405b452511927f8f58f3e0a4ebc662",
+          "ea3ff61cc2917d82de408d9fc1f6d08916289abcd48cb29cfae5319b805e2a21",
+          "ee7a0625f3faaaf932f0e4da6ee2dfb323f9b78d26d5000375bd1ddf9c0c8d64",
+          "fabdabe7422e65f6f85f0a630545543ef865b0f6866dd21e1066aafe3909ce89",
+          "fce87c4c110ddd1b5bcbbd0e5f95cc4911df0b910355d0c6ad13bf5df213af04"
+        ],
+        "observed_family_keys": [],
+        "observed_facts": [
+          "price:7000억원",
+          "stage:ongoing"
+        ],
+        "observed_event_aliases": [],
+        "facts_schema_version": 4,
+        "reviewed_comparison_excluded_facts": [
+          "party:ibk",
+          "price:5000억원",
+          "status:preferred-bidder"
+        ],
+        "first_seen": "2026-08-17T08:15:24.999702+09:00",
+        "last_seen": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent_status": "updated",
+        "delivery_disposition": "delivered",
+        "observed_fingerprints": [
+          "0144bb57e94ccdce693408ba4407db3ca08a2f60345d0dd679aa07c899affdf1",
+          "0674962dad10ec6e86901deb62aca630f02962d8bb3bd56fd5434a2cbbde2a7b",
+          "0f092849dbc7dd68ec72d042aca1525005f153b7f6c0c550a78dbc6dbd6eda6c",
+          "104f5fb3a5afadfb005b4ae7de98e3e429ea1f2b710e9c494454fcd3bf4ee2eb",
+          "15237d9c1c362c1a284dcc812664c79ef87514020dc4857fc81e38db46a09081",
+          "18bad1545791f4ab88a645039211aeef552c5d6511421811a225fd606847aede",
+          "1cdcb3b437af367b6c826829a22e86002e49aaaf049cb2270da6ffce663b4c3d",
+          "1f62489e16d12dcaf8f3ad178ff2bf20128073e4fa0fa6554fa87c20664aee92",
+          "2cfcae68a06a9c2ac32a8a3771cd6753054dc5b33f06f6aa52a0a07310bb1db4",
+          "3e2fef4f152639807c3bd0fc934011b3009282eedb05ffeb6f43d1eb97b9527c",
+          "4110d6bfe2b8a2e19a5be848934b3ca6ce2c83d5c74e2d3268515b6f1cfde6b1",
+          "4f50bae6f0128cfc727032855e04078ad3effa5d62b1de44321065021ec7acfd",
+          "5061cbedf7f8a7d001a7814b5bff0d2a9684e4a84001da59e927e1d901e9313e",
+          "52557b51f89fbc63576d2060a71792e4daea31d4b74e502fe5e65dec8f5f6d8b",
+          "53a49bec84194137fe7118ae509d4392a01cfff9f4a2180dc8c8b92f60a9df8e",
+          "5963103a30f894fb7c3206ae2e9052d8c16e9bf360490230432815f147927293",
+          "622dc26c5d06e44e8d4eab53dbe20aa5fccc235881e829dca78bd4ad6e64fca8",
+          "65deef9a0275070e30df4182ac9e1923e5125b1f49983b48b775ddc68223d4cc",
+          "67dce763f4de8c9983c638c8f6af5472b83d972f1881c8416008e3ed1b33f363",
+          "702238335ccee19b2d32a4bdce21f657fc5cfd4676effe040261749121c2258d",
+          "7456116b0c202fa8a9fd19b51d267c0e18a43b4efc5a005493a5328c5767db48",
+          "7cf9f0cf3d5c0c2bd08bbe6d7ac37414189b743a4e71772ef63a6cdb0e238811",
+          "7fadbbf038e38106748d348c7085130770d72ddfe72dd535e5377f57c79b6d11",
+          "8c7f8ff2101cbcc38955a50fe3f155a9f0b96db0a66fc92a1b8988554ff1880f",
+          "8d8836a952dab6c620944ce480563fc48592d9c21c986ea789be557c0dd642ba",
+          "9a1f8d41aa9b2520ff798a90f537d4a7a1f2e59a25303d7b33312112d0c24ec1",
+          "a24e780de70f23db01cf6450211220ac453bdcce95f2480b16bf5df1f0328090",
+          "a5561973854b524556e36fa3b62c3fb4aa03ea9fd6953a084ef036fa24f26539",
+          "a7c1656d107624da235093e6d29ad6d5263c7e71ec8eca764dfa377d6576faa8",
+          "b3c1b010f8fd81568353dda4d1087218f74442884102279c799015ae95a3db98",
+          "b48e13f7b6fbb02ba50124c1e46501a249a84627a86e3fc34dc128e9e519b2d7",
+          "b72a3179015a33d3230790ad34a53413ee8698afd48fcadaabdc3c12e0c67733",
+          "c574f9bc2fef79b5f734e38fe7b8ff61c87f5ff2d552aec6eb3db1b34d0d2d2f",
+          "cc8ae1e50c93313a33db59e46d6530a6dfcd9d65c4af1b04d4de5a4ac1cae6d1",
+          "d06fe461339db5e49026e1bdeaedb45be466b0629e7f1ef2d51e567644dd696d",
+          "d5214c2c0f9d047660701eb2bd7e26850810e0181d814062737efa3cfa07fbea",
+          "d7e8b9a3e728fe0cfadb6e4b8143c42e63cdcf0b8619978d99c20d5a77810194",
+          "e48083fc68ae8e05c3a1dc97acfbeb60a3a8d767778b35dddf5adc154efe8559",
+          "eee8625e9520479ff0152c95fd3a481fb128c0cb17f937d675f9beba908b69a2",
+          "f0ec283464d42874f3162796dcde3aded3a6e2923751653a8c1ae9dcf300bc61",
+          "f16fec860087a0f980999b81345371dd37fcc72b295c2a3cfdb1d0a02c51e51b",
+          "f4b12e510bf5180a0c0c2f8b7b019bbd2790863f7420d699384934d4e96b95af",
+          "f6a75bf6791f30042cfcd916a97c82dd2ebd884c71e8d40837616fc21097b1a5",
+          "f829211ddc256cf9ff85b32493d7f2b9fb0acd80fa5d5bc1c9452bf62824485e",
+          "fe62a07739bee8d60c94147e91f50fe1c6da25ee4300a1ab8f20bcd4f77052c9"
+        ]
+      },
+      "after": {
+        "facts": [
+          "party:ibk",
+          "party:ibk기업은행",
+          "price:5000억원",
+          "price:7000억원",
+          "stage:ongoing",
+          "status:failed",
+          "status:observed",
+          "status:preferred-bidder"
+        ],
+        "observed_url_hashes": [
+          "0c39ac3e8925ebc8e86ce61aaaecc54d641cc13343704805ebacb1db6aa01746",
+          "1ca1290bf90f2a782c4eaa4f00afe485eadc38f15eb0f4d0834d48d0d565397f",
+          "28e3e11fc2e034df0074a1f010b5ab851f23bcddb714779f287a9d8cff7f8d31",
+          "2ae2ba3f3fa17508bac309c9632ab8252fe80c01f7aa80924029abc82e995240",
+          "3aae6e096374196078b364f60bf771d12ffb29c027a3ce85ccc07c2d98b66eee",
+          "3de9c5c805959931c178bd400860081fba2c884e992a584c4e6d57b18ab796ef",
+          "417b2d6f55bfaf1348699c559ac06e9adda5ee8d9157745545bfd4f723ab90c0",
+          "4212e57b40fd04ce5bb0af1941435e4e81b1707b32b60b39cf34da7d86d2546a",
+          "5482463e0c502b8df1687f55adfef83853d6bbbcdb171fd16f3aa90eb63190d7",
+          "57325d94aca8954302c94820f0d04910ba42b63cb2fe872fe5badd5985be8b65",
+          "5cdc7769c071d5274dc6f9f01fdd61e8f1d9643478617a8966e77f9cabac9322",
+          "5f9fafcef42fa0f5c62925f9741c9623192f986b084c73d2fcd6799fdf7105cd",
+          "628f102283269bc43f61d066c84f85d6c76d50dfd0d57f25a2b9c73be7645ec2",
+          "7105fec4150b975e2f5b583897e9b63d30469c3b19b3865741ba6b14c5f1f539",
+          "745cd0b523d986755b18b0760035f17dd8288af9036aab6f8a81a19a1ccb5912",
+          "769e07ad23f8a431825574faf709f619c7d9fc8c99eb9dae39e505238120568c",
+          "78a196b1d8d1d2ef10d40a2ba335d51bab8fd64986401aceff244b8c69ab8107",
+          "80ee15ed3432da5eea2ad23fee0a629ce06fd4fa0e0f2fb128e31f583bdd7ae4",
+          "854c2bc2adeaeb7274264bccbc60cb0409bbbe3e973c6cafd4d154c7aa4abf2d",
+          "85af7f9e688080bb2344e20b08d11e539440d1cc7517c08b8995ebd09d2ac5b4",
+          "8c80ba309aaaa89f79cb14566822c65dffe2fed25b08209c2cdbf13285fc60e1",
+          "8ce0d4c6fbfe8699ee8d3a7b15d4d82b0a6ceda9f749d707e00b882e8d9d91fc",
+          "8df4a4576bded45d3e6382700dab70d34f9d88f672ade4e8645f54a826916636",
+          "93fa80471f6700134cfd4ce4f5995fb991c60d3f1544441f3378f24a085fa5f7",
+          "9a35459a19e8423cf609433dc3e612632ff3875ea5d638e718f46ce04dcb368d",
+          "a01fd54059e3cc9c610e9bee900ffbf1bd9649ca7ba9051e1f3ec383ecdb2da7",
+          "a5deea0b243d94810d6477aae38b90a4a3466fc912659e12a4c2b7b0801473c7",
+          "af83ad07d26d66a1984ce70f671df65f3a2483330bf109a49d57db60337d68ea",
+          "b3d2fdb4ac6069f3547146129164641e0efce1a110755ad427fd3d7907cdb43e",
+          "b4b455368cf5ca848d7e8e11ef27a6ebe15b59a37445626c5ece447c69e1be67",
+          "bbc4c030f54820c234e137780c195dd1433dce12638ab7385791a489c1d60fde",
+          "c40753ae8443c116ac9e970798cab021806cb5cded13df1d3176ccbeaf5c024e",
+          "c8954915d50ecd9616639bb63340ceed273eac6e127f04b6ac8bdcbd5591a0f4",
+          "ce9cd6862ebb8172aa8ae06438ad04857971bf9ecf008055eef43fa6c0eff8ac",
+          "d212fcad23ab43fc870d31ab48c55ada31c797a47e6e66c42ab81e90ed03208c",
+          "e05ab31deb85f527dde932f4de60cb8735554c5d084190e9451ff78bca224498",
+          "e0e3b6688551a3f48fcb4cd6503530e30c344ab13957ed1b43be768ea3189910",
+          "e71cad23de3a90f4740e32025880b82502405b452511927f8f58f3e0a4ebc662",
+          "ea3ff61cc2917d82de408d9fc1f6d08916289abcd48cb29cfae5319b805e2a21",
+          "ee7a0625f3faaaf932f0e4da6ee2dfb323f9b78d26d5000375bd1ddf9c0c8d64",
+          "fabdabe7422e65f6f85f0a630545543ef865b0f6866dd21e1066aafe3909ce89",
+          "fce87c4c110ddd1b5bcbbd0e5f95cc4911df0b910355d0c6ad13bf5df213af04"
+        ],
+        "observed_family_keys": [],
+        "observed_facts": [
+          "stage:ongoing"
+        ],
+        "observed_event_aliases": [],
+        "facts_schema_version": 4,
+        "reviewed_comparison_excluded_facts": [
+          "party:ibk",
+          "price:5000억원",
+          "price:7000억원",
+          "status:preferred-bidder"
+        ],
+        "first_seen": "2026-08-17T08:15:24.999702+09:00",
+        "last_seen": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent_status": "updated",
+        "delivery_disposition": "delivered",
+        "observed_fingerprints": [
+          "0144bb57e94ccdce693408ba4407db3ca08a2f60345d0dd679aa07c899affdf1",
+          "0674962dad10ec6e86901deb62aca630f02962d8bb3bd56fd5434a2cbbde2a7b",
+          "0f092849dbc7dd68ec72d042aca1525005f153b7f6c0c550a78dbc6dbd6eda6c",
+          "104f5fb3a5afadfb005b4ae7de98e3e429ea1f2b710e9c494454fcd3bf4ee2eb",
+          "15237d9c1c362c1a284dcc812664c79ef87514020dc4857fc81e38db46a09081",
+          "18bad1545791f4ab88a645039211aeef552c5d6511421811a225fd606847aede",
+          "1cdcb3b437af367b6c826829a22e86002e49aaaf049cb2270da6ffce663b4c3d",
+          "1f62489e16d12dcaf8f3ad178ff2bf20128073e4fa0fa6554fa87c20664aee92",
+          "2cfcae68a06a9c2ac32a8a3771cd6753054dc5b33f06f6aa52a0a07310bb1db4",
+          "3e2fef4f152639807c3bd0fc934011b3009282eedb05ffeb6f43d1eb97b9527c",
+          "4110d6bfe2b8a2e19a5be848934b3ca6ce2c83d5c74e2d3268515b6f1cfde6b1",
+          "4f50bae6f0128cfc727032855e04078ad3effa5d62b1de44321065021ec7acfd",
+          "5061cbedf7f8a7d001a7814b5bff0d2a9684e4a84001da59e927e1d901e9313e",
+          "52557b51f89fbc63576d2060a71792e4daea31d4b74e502fe5e65dec8f5f6d8b",
+          "53a49bec84194137fe7118ae509d4392a01cfff9f4a2180dc8c8b92f60a9df8e",
+          "5963103a30f894fb7c3206ae2e9052d8c16e9bf360490230432815f147927293",
+          "622dc26c5d06e44e8d4eab53dbe20aa5fccc235881e829dca78bd4ad6e64fca8",
+          "65deef9a0275070e30df4182ac9e1923e5125b1f49983b48b775ddc68223d4cc",
+          "67dce763f4de8c9983c638c8f6af5472b83d972f1881c8416008e3ed1b33f363",
+          "702238335ccee19b2d32a4bdce21f657fc5cfd4676effe040261749121c2258d",
+          "7456116b0c202fa8a9fd19b51d267c0e18a43b4efc5a005493a5328c5767db48",
+          "7cf9f0cf3d5c0c2bd08bbe6d7ac37414189b743a4e71772ef63a6cdb0e238811",
+          "7fadbbf038e38106748d348c7085130770d72ddfe72dd535e5377f57c79b6d11",
+          "8c7f8ff2101cbcc38955a50fe3f155a9f0b96db0a66fc92a1b8988554ff1880f",
+          "8d8836a952dab6c620944ce480563fc48592d9c21c986ea789be557c0dd642ba",
+          "9a1f8d41aa9b2520ff798a90f537d4a7a1f2e59a25303d7b33312112d0c24ec1",
+          "a24e780de70f23db01cf6450211220ac453bdcce95f2480b16bf5df1f0328090",
+          "a5561973854b524556e36fa3b62c3fb4aa03ea9fd6953a084ef036fa24f26539",
+          "a7c1656d107624da235093e6d29ad6d5263c7e71ec8eca764dfa377d6576faa8",
+          "b3c1b010f8fd81568353dda4d1087218f74442884102279c799015ae95a3db98",
+          "b48e13f7b6fbb02ba50124c1e46501a249a84627a86e3fc34dc128e9e519b2d7",
+          "b72a3179015a33d3230790ad34a53413ee8698afd48fcadaabdc3c12e0c67733",
+          "c574f9bc2fef79b5f734e38fe7b8ff61c87f5ff2d552aec6eb3db1b34d0d2d2f",
+          "cc8ae1e50c93313a33db59e46d6530a6dfcd9d65c4af1b04d4de5a4ac1cae6d1",
+          "d06fe461339db5e49026e1bdeaedb45be466b0629e7f1ef2d51e567644dd696d",
+          "d5214c2c0f9d047660701eb2bd7e26850810e0181d814062737efa3cfa07fbea",
+          "d7e8b9a3e728fe0cfadb6e4b8143c42e63cdcf0b8619978d99c20d5a77810194",
+          "e48083fc68ae8e05c3a1dc97acfbeb60a3a8d767778b35dddf5adc154efe8559",
+          "eee8625e9520479ff0152c95fd3a481fb128c0cb17f937d675f9beba908b69a2",
+          "f0ec283464d42874f3162796dcde3aded3a6e2923751653a8c1ae9dcf300bc61",
+          "f16fec860087a0f980999b81345371dd37fcc72b295c2a3cfdb1d0a02c51e51b",
+          "f4b12e510bf5180a0c0c2f8b7b019bbd2790863f7420d699384934d4e96b95af",
+          "f6a75bf6791f30042cfcd916a97c82dd2ebd884c71e8d40837616fc21097b1a5",
+          "f829211ddc256cf9ff85b32493d7f2b9fb0acd80fa5d5bc1c9452bf62824485e",
+          "fe62a07739bee8d60c94147e91f50fe1c6da25ee4300a1ab8f20bcd4f77052c9"
+        ]
+      }
+    },
+    {
+      "event_id": "event:bidder-withdrawal:태광산업|케이조선:acquisition",
+      "reason": "그룹 약칭과 인수전 기사에서 확인된 철회 주체는 태광산업이다. 한국카본은 협의를 계속하므로 이전 케이조선 매각 이력과 개별 원매자 철회를 분리한다. https://www.hankyung.com/article/2026121153101",
+      "before": {
+        "facts": [
+          "status:failed"
+        ],
+        "observed_facts": [
+          "party:태광산업",
+          "status:failed"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-14T08:15:32.631599+09:00",
+        "last_seen": "2026-12-14T08:15:32.631599+09:00",
+        "observed_url_hashes": [
+          "042daebe60b006d27f04124061473266fa4ad41dd00824dd9aabe99bb9617600",
+          "44dd2d9ea4e8205f9bec05f767c3bba02002743735b5d5949ff082b01265840b",
+          "4b4b6753bc2ad7be55b03c7fd40577a553c3a9ae6995dfdd6b0603dee05e4beb",
+          "5bc15b5e0f566efa0c8a903308322b3b0d6a66c66bef6b57127be3994f9e4fde",
+          "62730238bcc84fc735612f6616df45c714a7daed9d0aba20d2d8d87ee5b7365e",
+          "8b04354b707bce3048eaecd347b5a2f3c98482137120aafd76aa53f800a656c3",
+          "cd4f93304897067777ea882d60c89fc628e859118cbc5530f7b3093694f87548",
+          "d62d0ec7f672500e70530513b8d634a9bb34013917e91ecb4dd1c40b1e679c16",
+          "f70618a5a53b784ab7c0a91e9bc663f8be4134c6e7fdd9a2b32c70011247b2bc",
+          "f81d45caf9ed9d92e26c59c90781c2999dcd9e20226199e6b51db1a86da31df7"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "164dd2e01733820cd44f839137303cc5fc07f2aafa00e14622bd4187592e39b3",
+          "3ec169b1dcee3191ed37aed161832c5fa427e8c9491849ef28f9ef0c7fbe8314",
+          "49f0c8e85a97106422458726dfad0fa5e49c658aab57050fe6c75ba8700d7853",
+          "582761c11084635a737ad9af285493ff9757d01a6ab1ad17fc70169783bb6c71",
+          "7e0900b51d6b916a49f53f81091b1b1ea3072cf79204d7b144a9faa33b238696",
+          "a1b1b443ef2e967dbddda26744f799247adfb9c70dd414a3ff7536fced74f8b7",
+          "c2b3e739586dac4f64627ff0cbca7e66858125cd063546246e0fccddd4f8caaa",
+          "cfe3f192fed884a1447c04d35625c72dd32ea2ecc0d570e1b7b2475da1c93ec6",
+          "d21c0a21841bc8d9eba20e6d9d177153b21787c7aa9cfcb220fb02867d0942e6",
+          "fa27b8460c90fc67b694b2fdc73aa7deaba1407191516265f6f70166b3f05aa8",
+          "fe3b3c6bd4a45f4cda7aec7f08fbbafbd3acaa69cfe3bb35c119266fb48b525b"
+        ],
+        "last_sent": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      },
+      "after": {
+        "facts": [
+          "status:failed"
+        ],
+        "observed_url_hashes": [
+          "042daebe60b006d27f04124061473266fa4ad41dd00824dd9aabe99bb9617600",
+          "1061bf5f337116c6fea803267b489804ebd3b37256e78efd88b0e7b549109bff",
+          "1fb09821873b01c5ee743a6b37851eb693c56add479fe2d54d87c0e817b81319",
+          "43a89cf65323740e9ad049d253a1fdd6625c2436d90a413c747ab92ac66fe2c6",
+          "44dd2d9ea4e8205f9bec05f767c3bba02002743735b5d5949ff082b01265840b",
+          "48032fd57cdfd8be7ce256801880a8c49de6b738db22c83af2466cd987418a64",
+          "4acb257bef56fd419ece825a9e55e75a2b06c5d468388f75f1f3efca06715309",
+          "4b4b6753bc2ad7be55b03c7fd40577a553c3a9ae6995dfdd6b0603dee05e4beb",
+          "5bc15b5e0f566efa0c8a903308322b3b0d6a66c66bef6b57127be3994f9e4fde",
+          "62730238bcc84fc735612f6616df45c714a7daed9d0aba20d2d8d87ee5b7365e",
+          "63319f9e23f8cdc05dc84248e675f5e530168f57ed3620dee84de7de067a671f",
+          "70167ac58b8efaf917da8d52fba87ea9428bb5e5efe2d97046e91b522196f5ee",
+          "77587e6a5608c9885343c5349dcc8fb8d8d537e34d9fd3fd2e1d0ea830b26384",
+          "8b04354b707bce3048eaecd347b5a2f3c98482137120aafd76aa53f800a656c3",
+          "a0f185ccaa528890ca4137ca612aecbfdabab4122f2747f843b9a404be4b942e",
+          "bf5a342e15823c530ca27cdb399893b7109e6f6a5ddbde2a7b9186d34aaf4f1c",
+          "cd4f93304897067777ea882d60c89fc628e859118cbc5530f7b3093694f87548",
+          "d62d0ec7f672500e70530513b8d634a9bb34013917e91ecb4dd1c40b1e679c16",
+          "db39189b19bf27d54c380d677780ff974e5275801c47514b42c76078cbec12bb",
+          "ed1f7320d10fa5f6590e2196dc44816ccf18916cc642dd5863662e171155e6f2",
+          "f70618a5a53b784ab7c0a91e9bc663f8be4134c6e7fdd9a2b32c70011247b2bc",
+          "f81d45caf9ed9d92e26c59c90781c2999dcd9e20226199e6b51db1a86da31df7"
+        ],
+        "observed_family_keys": [],
+        "observed_facts": [
+          "party:태광산업",
+          "status:failed"
+        ],
+        "observed_event_aliases": [],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-14T08:15:32.631599+09:00",
+        "last_seen": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered",
+        "observed_fingerprints": [
+          "0e442e0fd6473edee7eb9e6a13dbdfddcfc7ae1e4e30ec45c801ac28c902babb",
+          "164dd2e01733820cd44f839137303cc5fc07f2aafa00e14622bd4187592e39b3",
+          "34d880f87379d69144946ce95f3865de86d3e7626aaf68d392287a9c6f99810b",
+          "3ec169b1dcee3191ed37aed161832c5fa427e8c9491849ef28f9ef0c7fbe8314",
+          "49f0c8e85a97106422458726dfad0fa5e49c658aab57050fe6c75ba8700d7853",
+          "582761c11084635a737ad9af285493ff9757d01a6ab1ad17fc70169783bb6c71",
+          "7aa41832cdd636b31a4ece38347fe194ea52348765638f751eacc711185acec3",
+          "7e0900b51d6b916a49f53f81091b1b1ea3072cf79204d7b144a9faa33b238696",
+          "7f2d9f107c804ed0499027941762f452a8fdae10905f1496eeb038f571ca4250",
+          "818268fbfc9382eccfe7d063f7c144f06cb9352036fe1eae169389fd5fcfff39",
+          "87279ff083ad4addd39cccc6a702b1c09fbeb7a17b93d602284e45d2c0407def",
+          "8a2e8884d8affa6d58ddb1278833913dd301e6b0aba595b101ffce6263dd6912",
+          "a1b1b443ef2e967dbddda26744f799247adfb9c70dd414a3ff7536fced74f8b7",
+          "b30cd0487d2178b9c477c3d6972cde1505aff8807b63ab67021c707243ce4736",
+          "b7b4eb29221eb25bdedad3dcf489aeae5cc7be671ea78b5c4632d8c1efe39031",
+          "c2b3e739586dac4f64627ff0cbca7e66858125cd063546246e0fccddd4f8caaa",
+          "c6ac34b2d45620e0ee39cd8f2badeeb73d06dceb3bcf22270c316cf37f91c1c6",
+          "cfe3f192fed884a1447c04d35625c72dd32ea2ecc0d570e1b7b2475da1c93ec6",
+          "d21c0a21841bc8d9eba20e6d9d177153b21787c7aa9cfcb220fb02867d0942e6",
+          "d495bfa760e3383f99780f29c108c5f53a1ac0a2a5c7aaee053cfadc8083ca83",
+          "dbbe6bca75f08f7c95e2cd231a6e8b7b1c830e3929622e88941c7d5b4a9bfec8",
+          "fa27b8460c90fc67b694b2fdc73aa7deaba1407191516265f6f70166b3f05aa8",
+          "fe3b3c6bd4a45f4cda7aec7f08fbbafbd3acaa69cfe3bb35c119266fb48b525b"
+        ]
+      }
+    },
+    {
+      "event_id": "event:bidder-withdrawal:태광그룹|케이조선:acquisition",
+      "reason": "그룹 약칭과 인수전 기사에서 확인된 철회 주체는 태광산업이다. 한국카본은 협의를 계속하므로 이전 케이조선 매각 이력과 개별 원매자 철회를 분리한다. https://www.hankyung.com/article/2026121153101",
+      "before": {
+        "facts": [
+          "status:failed"
+        ],
+        "observed_facts": [
+          "status:failed"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-14T08:15:32.631599+09:00",
+        "last_seen": "2026-12-14T08:15:32.631599+09:00",
+        "observed_url_hashes": [
+          "1061bf5f337116c6fea803267b489804ebd3b37256e78efd88b0e7b549109bff"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "b7b4eb29221eb25bdedad3dcf489aeae5cc7be671ea78b5c4632d8c1efe39031"
+        ],
+        "last_sent": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      },
+      "after": null
+    },
+    {
+      "event_id": "event:ownership-transfer:케이조선",
+      "reason": "그룹 약칭과 인수전 기사에서 확인된 철회 주체는 태광산업이다. 한국카본은 협의를 계속하므로 이전 케이조선 매각 이력과 개별 원매자 철회를 분리한다. https://www.hankyung.com/article/2026121153101",
+      "before": {
+        "facts": [
+          "control:non_control",
+          "party:태광그룹",
+          "stage:ongoing",
+          "status:failed",
+          "status:observed",
+          "status:process-restart"
+        ],
+        "observed_url_hashes": [
+          "00c2d4d9142162915d69bbf0b5ae0746c3b0a3cfe6f36dc959a9767d0c9747df",
+          "0af3b9bb9c33a184fded54ce2bba86d33e971148682ac6ea92702aa2eaafcdb5",
+          "0bff60ebed96e1a2ce4fe39e57c5f9468514c1c3931554ec74a865169a60d7d0",
+          "0ecb9baafe7bc1b239ca6e2107f65dd54c0cf8b19c517f5c569b72c6d8926fa2",
+          "1a4aad153a7e335c836a0ae152909468b87bec7359d10385ed855f0b0579adb2",
+          "1fb09821873b01c5ee743a6b37851eb693c56add479fe2d54d87c0e817b81319",
+          "20d395820e95f13899a271a8a3ca520a23713df529001c8b1374fa720e84eedf",
+          "2c6b9c205b9c6c5bb600611db864c192d7a1ec0b78a45c25c03d46c9234266d4",
+          "2d55aa86a5374f08fca5f786fe4905dc0f250eb93d6aa6feaea66a523748f204",
+          "30662b4e4c11de807259d351dfcefbf0c68fb4c8e29068cdd27abb34533968de",
+          "34be2907d57fb1ab6a94568694db289a659062f11db6ab06e8bcf74d115b7263",
+          "3b1067c079a0f18b7cdf0d3cecae9a0a6899f3cf5cd60bd666ca4f8c765407f7",
+          "43a89cf65323740e9ad049d253a1fdd6625c2436d90a413c747ab92ac66fe2c6",
+          "46da3a252966e69af8cc4104b385d279f50d264c065f9be5fc3f0cfb79b67c18",
+          "48032fd57cdfd8be7ce256801880a8c49de6b738db22c83af2466cd987418a64",
+          "4acb257bef56fd419ece825a9e55e75a2b06c5d468388f75f1f3efca06715309",
+          "4af0dd0a41ef3326190a1746ecd77978c1e62c69888678cef800c0da6baae400",
+          "563b73fb32b38dbf5711fb2b943665e2c4ddd5beef362c972104787003dea7a2",
+          "63319f9e23f8cdc05dc84248e675f5e530168f57ed3620dee84de7de067a671f",
+          "64e4d5ab697e4a04077eac9e559ec7968e161436f052ac4232da4a71b937dd29",
+          "70167ac58b8efaf917da8d52fba87ea9428bb5e5efe2d97046e91b522196f5ee",
+          "77587e6a5608c9885343c5349dcc8fb8d8d537e34d9fd3fd2e1d0ea830b26384",
+          "7985e51062cc641759ebad72da3c00fbdfdc05492cdde62f812b6336aa107034",
+          "988502e55561931b1dabf8800557494667e467de3369ed5e96a8d50c491ba730",
+          "a0f185ccaa528890ca4137ca612aecbfdabab4122f2747f843b9a404be4b942e",
+          "bf5a342e15823c530ca27cdb399893b7109e6f6a5ddbde2a7b9186d34aaf4f1c",
+          "d31958f1036eaa4f6efb716b4633884b37eb01e4ef8482be83522f115eadebf5",
+          "db39189b19bf27d54c380d677780ff974e5275801c47514b42c76078cbec12bb",
+          "e56cff89fd53d3d6a132054e073a852a4ad2392ad8f29fc11670a5f174633405",
+          "e765bcd280999381cce2b5d618cfc1f13035ee7d137aae7532f2d0c9422ae63b",
+          "e785e1f93ef9e10fce62031823c92735f7a4a3af1b060b2762469a51c1bfb9d9",
+          "e88abe103c984be793282b7515523e9cf2bc80a46e94320a419d6c04be7e165c",
+          "ed1f7320d10fa5f6590e2196dc44816ccf18916cc642dd5863662e171155e6f2",
+          "fd280fb876c1753770c33207aece0365f2256d1e8f603e767e505f82d0151826",
+          "ff137fc434a8df4a376043d978ad64b79d15a71aeeeabffaf8e529a69d1e1a2e"
+        ],
+        "observed_family_keys": [],
+        "observed_facts": [
+          "control:control_transfer",
+          "party:태광산업",
+          "status:failed",
+          "status:process-restart"
+        ],
+        "observed_event_aliases": [],
+        "facts_schema_version": 4,
+        "first_seen": "2026-07-28T08:03:03.801395+09:00",
+        "last_seen": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent_status": "updated",
+        "delivery_disposition": "delivered",
+        "observed_fingerprints": [
+          "0a072df8f5e03cefb50d8b46216dd78b49ed315aecc9334427886ed47e0a0656",
+          "0e442e0fd6473edee7eb9e6a13dbdfddcfc7ae1e4e30ec45c801ac28c902babb",
+          "1bc8cf3a06d44430e194152fdd4fe1be1a1944bbcea14407ea11bb8af3d03846",
+          "1dc804c680154458aa36be1d1276ba470ec0633b62cc00de6aa7624539efc0c2",
+          "2953556a21e5cbcb2aeceba227ce9bc49317f7636aaca6dacebda8e5b1e28ee7",
+          "29b64a7e2774b967b64017a10f277fbb230fbe596ead5000c8ced97b7eb49d98",
+          "2dd539be17cfcebdf52f86ba98121f2b14328ba8229e7101c94be443c1331ee8",
+          "2e1c313ce920eeb89cfcbdb9894025c65231cdcbb9a28b7c228e01e667fba072",
+          "304ec1033f039098552f31500a14fb59da3082fd56ebcaac65f3c36772815246",
+          "34d880f87379d69144946ce95f3865de86d3e7626aaf68d392287a9c6f99810b",
+          "4304ed9e744d5af0055ba4fd925b742f9edaff68a222eef27ee96120f964e3ac",
+          "43a92797ba353037181cb995cde8e1fc3b520105eab10cda748539622818628b",
+          "596b3945f2a117275d8b75a0e8a6fc4783939b809b70ebe9b39f25f76204e596",
+          "639e9610a81e19949c9b8da9ac899f49e157b8c4087c02f8d8a5886ed9e0bc34",
+          "6482b3e06b785e2880f908b3104015e7e61437a8f72fd3732419f1154ffe70ba",
+          "695e7233ec1eff471b529b6a5a28796dd3c600c32a6e750e22f2ab1796d7dbf8",
+          "78bfe9377d2015fa0cc6c10380e7707384014c8dba9674a777dd48c0d34c3ca7",
+          "7aa41832cdd636b31a4ece38347fe194ea52348765638f751eacc711185acec3",
+          "7af7961a70d6606f0499f2939053517782d5770bd9121cb35845eb90b7070148",
+          "7f2d9f107c804ed0499027941762f452a8fdae10905f1496eeb038f571ca4250",
+          "818268fbfc9382eccfe7d063f7c144f06cb9352036fe1eae169389fd5fcfff39",
+          "87279ff083ad4addd39cccc6a702b1c09fbeb7a17b93d602284e45d2c0407def",
+          "8a2e8884d8affa6d58ddb1278833913dd301e6b0aba595b101ffce6263dd6912",
+          "8c433e4282cbb20e1ddc17091fedcbbd112cfab9a196ef072e4ac40ca4f73010",
+          "951ab9ac6759cd3e23ef981084b4efa01dac010ae21a75ea4d7ffda82aa75014",
+          "956a8f741ec1e1251123ecee804eef17f138dc1f2c4d90085fdd3d51142d02d2",
+          "a20ef7bc05570abbfaadf65eeadedd290424ca05d5d9c54154c90b5a2fb8691b",
+          "a691dbc25fa5f3808a7a324ce122f0122531ccfaa8f53d78304c6ee615c77253",
+          "b30cd0487d2178b9c477c3d6972cde1505aff8807b63ab67021c707243ce4736",
+          "c6ac34b2d45620e0ee39cd8f2badeeb73d06dceb3bcf22270c316cf37f91c1c6",
+          "c738111f14a6a76e8642e6ed2f6d3f170e9b852cbcfabb431a0558a6fbc04cc6",
+          "d495bfa760e3383f99780f29c108c5f53a1ac0a2a5c7aaee053cfadc8083ca83",
+          "d81b620a70ebc5d546a050f374f90ffde93fac541837f215dfe527af096e5ded",
+          "d86daf6b27c1a7a43f146d15895d9e817a9166635f5f3e92ad11a8a1862772ad",
+          "daabab1550b519051e2d1b03c0351157d39d1a8b79de716f1b051d3734977496",
+          "dbbe6bca75f08f7c95e2cd231a6e8b7b1c830e3929622e88941c7d5b4a9bfec8",
+          "ea844c65a7c7d501bd50b15815e981524553ad8b8ddb58c6a6d7e6f8f13bacfc",
+          "ec1c4f300040c60f187cdccf60309765b3d8a766331ad0dd3ff31d891bf781f4",
+          "fd3de31469f01756320139dd1b47a0de1a6a58f6e4a35b6c3c2fa5c0521691a8"
+        ]
+      },
+      "after": {
+        "facts": [
+          "control:non_control",
+          "party:태광그룹",
+          "stage:ongoing",
+          "status:failed",
+          "status:observed",
+          "status:process-restart"
+        ],
+        "observed_url_hashes": [
+          "00c2d4d9142162915d69bbf0b5ae0746c3b0a3cfe6f36dc959a9767d0c9747df",
+          "0af3b9bb9c33a184fded54ce2bba86d33e971148682ac6ea92702aa2eaafcdb5",
+          "0bff60ebed96e1a2ce4fe39e57c5f9468514c1c3931554ec74a865169a60d7d0",
+          "0ecb9baafe7bc1b239ca6e2107f65dd54c0cf8b19c517f5c569b72c6d8926fa2",
+          "1a4aad153a7e335c836a0ae152909468b87bec7359d10385ed855f0b0579adb2",
+          "1fb09821873b01c5ee743a6b37851eb693c56add479fe2d54d87c0e817b81319",
+          "20d395820e95f13899a271a8a3ca520a23713df529001c8b1374fa720e84eedf",
+          "2c6b9c205b9c6c5bb600611db864c192d7a1ec0b78a45c25c03d46c9234266d4",
+          "2d55aa86a5374f08fca5f786fe4905dc0f250eb93d6aa6feaea66a523748f204",
+          "30662b4e4c11de807259d351dfcefbf0c68fb4c8e29068cdd27abb34533968de",
+          "34be2907d57fb1ab6a94568694db289a659062f11db6ab06e8bcf74d115b7263",
+          "3b1067c079a0f18b7cdf0d3cecae9a0a6899f3cf5cd60bd666ca4f8c765407f7",
+          "43a89cf65323740e9ad049d253a1fdd6625c2436d90a413c747ab92ac66fe2c6",
+          "46da3a252966e69af8cc4104b385d279f50d264c065f9be5fc3f0cfb79b67c18",
+          "48032fd57cdfd8be7ce256801880a8c49de6b738db22c83af2466cd987418a64",
+          "4acb257bef56fd419ece825a9e55e75a2b06c5d468388f75f1f3efca06715309",
+          "4af0dd0a41ef3326190a1746ecd77978c1e62c69888678cef800c0da6baae400",
+          "563b73fb32b38dbf5711fb2b943665e2c4ddd5beef362c972104787003dea7a2",
+          "63319f9e23f8cdc05dc84248e675f5e530168f57ed3620dee84de7de067a671f",
+          "64e4d5ab697e4a04077eac9e559ec7968e161436f052ac4232da4a71b937dd29",
+          "70167ac58b8efaf917da8d52fba87ea9428bb5e5efe2d97046e91b522196f5ee",
+          "77587e6a5608c9885343c5349dcc8fb8d8d537e34d9fd3fd2e1d0ea830b26384",
+          "7985e51062cc641759ebad72da3c00fbdfdc05492cdde62f812b6336aa107034",
+          "988502e55561931b1dabf8800557494667e467de3369ed5e96a8d50c491ba730",
+          "a0f185ccaa528890ca4137ca612aecbfdabab4122f2747f843b9a404be4b942e",
+          "bf5a342e15823c530ca27cdb399893b7109e6f6a5ddbde2a7b9186d34aaf4f1c",
+          "d31958f1036eaa4f6efb716b4633884b37eb01e4ef8482be83522f115eadebf5",
+          "db39189b19bf27d54c380d677780ff974e5275801c47514b42c76078cbec12bb",
+          "e56cff89fd53d3d6a132054e073a852a4ad2392ad8f29fc11670a5f174633405",
+          "e765bcd280999381cce2b5d618cfc1f13035ee7d137aae7532f2d0c9422ae63b",
+          "e785e1f93ef9e10fce62031823c92735f7a4a3af1b060b2762469a51c1bfb9d9",
+          "e88abe103c984be793282b7515523e9cf2bc80a46e94320a419d6c04be7e165c",
+          "ed1f7320d10fa5f6590e2196dc44816ccf18916cc642dd5863662e171155e6f2",
+          "fd280fb876c1753770c33207aece0365f2256d1e8f603e767e505f82d0151826",
+          "ff137fc434a8df4a376043d978ad64b79d15a71aeeeabffaf8e529a69d1e1a2e"
+        ],
+        "observed_family_keys": [],
+        "observed_facts": [
+          "stage:ongoing"
+        ],
+        "observed_event_aliases": [],
+        "facts_schema_version": 4,
+        "first_seen": "2026-07-28T08:03:03.801395+09:00",
+        "last_seen": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent_status": "updated",
+        "delivery_disposition": "delivered",
+        "observed_fingerprints": [
+          "0a072df8f5e03cefb50d8b46216dd78b49ed315aecc9334427886ed47e0a0656",
+          "0e442e0fd6473edee7eb9e6a13dbdfddcfc7ae1e4e30ec45c801ac28c902babb",
+          "1bc8cf3a06d44430e194152fdd4fe1be1a1944bbcea14407ea11bb8af3d03846",
+          "1dc804c680154458aa36be1d1276ba470ec0633b62cc00de6aa7624539efc0c2",
+          "2953556a21e5cbcb2aeceba227ce9bc49317f7636aaca6dacebda8e5b1e28ee7",
+          "29b64a7e2774b967b64017a10f277fbb230fbe596ead5000c8ced97b7eb49d98",
+          "2dd539be17cfcebdf52f86ba98121f2b14328ba8229e7101c94be443c1331ee8",
+          "2e1c313ce920eeb89cfcbdb9894025c65231cdcbb9a28b7c228e01e667fba072",
+          "304ec1033f039098552f31500a14fb59da3082fd56ebcaac65f3c36772815246",
+          "34d880f87379d69144946ce95f3865de86d3e7626aaf68d392287a9c6f99810b",
+          "4304ed9e744d5af0055ba4fd925b742f9edaff68a222eef27ee96120f964e3ac",
+          "43a92797ba353037181cb995cde8e1fc3b520105eab10cda748539622818628b",
+          "596b3945f2a117275d8b75a0e8a6fc4783939b809b70ebe9b39f25f76204e596",
+          "639e9610a81e19949c9b8da9ac899f49e157b8c4087c02f8d8a5886ed9e0bc34",
+          "6482b3e06b785e2880f908b3104015e7e61437a8f72fd3732419f1154ffe70ba",
+          "695e7233ec1eff471b529b6a5a28796dd3c600c32a6e750e22f2ab1796d7dbf8",
+          "78bfe9377d2015fa0cc6c10380e7707384014c8dba9674a777dd48c0d34c3ca7",
+          "7aa41832cdd636b31a4ece38347fe194ea52348765638f751eacc711185acec3",
+          "7af7961a70d6606f0499f2939053517782d5770bd9121cb35845eb90b7070148",
+          "7f2d9f107c804ed0499027941762f452a8fdae10905f1496eeb038f571ca4250",
+          "818268fbfc9382eccfe7d063f7c144f06cb9352036fe1eae169389fd5fcfff39",
+          "87279ff083ad4addd39cccc6a702b1c09fbeb7a17b93d602284e45d2c0407def",
+          "8a2e8884d8affa6d58ddb1278833913dd301e6b0aba595b101ffce6263dd6912",
+          "8c433e4282cbb20e1ddc17091fedcbbd112cfab9a196ef072e4ac40ca4f73010",
+          "951ab9ac6759cd3e23ef981084b4efa01dac010ae21a75ea4d7ffda82aa75014",
+          "956a8f741ec1e1251123ecee804eef17f138dc1f2c4d90085fdd3d51142d02d2",
+          "a20ef7bc05570abbfaadf65eeadedd290424ca05d5d9c54154c90b5a2fb8691b",
+          "a691dbc25fa5f3808a7a324ce122f0122531ccfaa8f53d78304c6ee615c77253",
+          "b30cd0487d2178b9c477c3d6972cde1505aff8807b63ab67021c707243ce4736",
+          "c6ac34b2d45620e0ee39cd8f2badeeb73d06dceb3bcf22270c316cf37f91c1c6",
+          "c738111f14a6a76e8642e6ed2f6d3f170e9b852cbcfabb431a0558a6fbc04cc6",
+          "d495bfa760e3383f99780f29c108c5f53a1ac0a2a5c7aaee053cfadc8083ca83",
+          "d81b620a70ebc5d546a050f374f90ffde93fac541837f215dfe527af096e5ded",
+          "d86daf6b27c1a7a43f146d15895d9e817a9166635f5f3e92ad11a8a1862772ad",
+          "daabab1550b519051e2d1b03c0351157d39d1a8b79de716f1b051d3734977496",
+          "dbbe6bca75f08f7c95e2cd231a6e8b7b1c830e3929622e88941c7d5b4a9bfec8",
+          "ea844c65a7c7d501bd50b15815e981524553ad8b8ddb58c6a6d7e6f8f13bacfc",
+          "ec1c4f300040c60f187cdccf60309765b3d8a766331ad0dd3ff31d891bf781f4",
+          "fd3de31469f01756320139dd1b47a0de1a6a58f6e4a35b6c3c2fa5c0521691a8"
+        ],
+        "reviewed_comparison_excluded_facts": [
+          "status:failed"
+        ]
+      }
+    },
+    {
+      "event_id": "event:ownership-transfer:코오롱인더",
+      "reason": "코오롱 전자재료 사업 매각 2208억원의 관련 보도 네 묶음을 금요일의 계약에 연결한다. https://news.bizwatch.co.kr/article/industry/2026/12/11/0030",
+      "before": {
+        "facts": [
+          "party:mppo",
+          "price:2208억원"
+        ],
+        "observed_facts": [
+          "control:business_transfer",
+          "price:2208억원",
+          "stage:ongoing"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-14T08:15:32.631599+09:00",
+        "last_seen": "2026-12-14T08:15:32.631599+09:00",
+        "observed_url_hashes": [
+          "24dabba69a00bdbcc1ed42fdaf994380fca9959c375772cd70cedb13e881c147",
+          "3a3540a5eef5fa6afa84e935320b9f5259eb0766e8b83576cba7ffc7b85f4208",
+          "833620dfa143098684f24d0e23ba5fd116aa21fa42e0f0eba64dfd2bbae55a16",
+          "ac2c8d63b0cea96f5a8adbd97f1480e70a59f15abe5fc4844591748fbe70b1b3",
+          "bb4795e853e53213d225083db7cc7c0749393affee0f62412d1f7f6d45f8f69e"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "1c7d1f93434c487fc7e561e980487ed162b5daf77faf8d6435216fc2eb2c5a3c",
+          "28760685d26469ec2eaf8a8ba594c57f3bb244a0ef3c7af0f462f9c7eed225bb",
+          "76c911460383526827c5ba0a320c8e8a50bbbfd1136d3fb3d74682f862ae755b",
+          "7eb3b812c603532adfb869e1eeeb73ed74fdef719e008a4b055c7388cc388abd",
+          "8abee9ebf585085d4afc12178a808f40b0495eff503e8bf36c0024e1e8de5d3f",
+          "aff47fa9cab9d7e08b69eea34e7d0f8442930ca2b7ea4d2d6f1003fb5bba6fe3",
+          "c74b04d6fddf7fccb6d6c6bcc55250c25f0274171d51161aee06e1deaa836af8"
+        ],
+        "last_sent": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      },
+      "after": null
+    },
+    {
+      "event_id": "event:ownership-transfer:디스플레이",
+      "reason": "코오롱 전자재료 사업 매각 2208억원의 관련 보도 네 묶음을 금요일의 계약에 연결한다. https://news.bizwatch.co.kr/article/industry/2026/12/11/0030",
+      "before": {
+        "facts": [
+          "status:observed"
+        ],
+        "observed_facts": [
+          "control:business_transfer",
+          "stage:ongoing"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-14T08:15:32.631599+09:00",
+        "last_seen": "2026-12-14T08:15:32.631599+09:00",
+        "observed_url_hashes": [
+          "4c6fb4e9825e49f7832015ce861d1bae3b01df09af01f0c7fb9996e2e14e94b6"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "488b51ff369e871c12cca09c71abda4dd4855d390834956a1841d2966c5cf052",
+          "9ee28acacb209a4bcdbcab4d56d59c50c3711de89d3d0a729267f03c3f46c39a"
+        ],
+        "last_sent": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      },
+      "after": null
+    },
+    {
+      "event_id": "event:ownership-transfer:imm",
+      "reason": "코오롱 전자재료 사업 매각 2208억원의 관련 보도 네 묶음을 금요일의 계약에 연결한다. https://news.bizwatch.co.kr/article/industry/2026/12/11/0030",
+      "before": {
+        "facts": [
+          "price:2208억원"
+        ],
+        "observed_facts": [
+          "control:business_transfer",
+          "price:2208억원",
+          "stage:ongoing"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-14T08:15:32.631599+09:00",
+        "last_seen": "2026-12-14T08:15:32.631599+09:00",
+        "observed_url_hashes": [
+          "8aef7b2697893e173490054636df768b20059b38ead56d0a21b7934a6b0365a2"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "533ba8bd3489f40010bf3f7f419411441c1417eeb51014d0b3bff0b17fc744da"
+        ],
+        "last_sent": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent_status": "updated",
+        "delivery_disposition": "delivered"
+      },
+      "after": null
+    },
+    {
+      "event_id": "event:ownership-transfer:전자소재",
+      "reason": "코오롱 전자재료 사업 매각 2208억원의 관련 보도 네 묶음을 금요일의 계약에 연결한다. https://news.bizwatch.co.kr/article/industry/2026/12/11/0030",
+      "before": {
+        "facts": [
+          "status:observed"
+        ],
+        "observed_facts": [
+          "stage:ongoing"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-14T08:15:32.631599+09:00",
+        "last_seen": "2026-12-14T08:15:32.631599+09:00",
+        "observed_url_hashes": [
+          "ba44381f39fc729b9fc1d64610b9e825cbab02cb2d411eb989e8d59f70eb78ce"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "ba4f160d72519f14d7e22bb3a229acb053fe59d5756928d80a70de898b1b9a43"
+        ],
+        "last_sent": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      },
+      "after": null
+    },
+    {
+      "event_id": "event:ownership-transfer:코오롱인더스트리소재사업부",
+      "reason": "코오롱 전자재료 사업 매각 2208억원의 관련 보도 네 묶음을 금요일의 계약에 연결한다. https://news.bizwatch.co.kr/article/industry/2026/12/11/0030",
+      "before": {
+        "facts": [
+          "control:business_transfer",
+          "party:immpe",
+          "stage:confirmed",
+          "status:contract"
+        ],
+        "observed_facts": [
+          "control:business_transfer",
+          "party:immpe",
+          "stage:ongoing",
+          "status:contract",
+          "status:preferred-bidder"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-11T08:16:13.541922+09:00",
+        "last_seen": "2026-12-11T08:16:13.541922+09:00",
+        "observed_url_hashes": [
+          "baa70557ba1155969c46ea2d1ac8ff5debe7d893937998e7118fa830141d8ba0"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "f9c9a0fd64077eb2715b613ecb47778d51db265eb3d5f78443f5c10d1baaf318"
+        ],
+        "last_sent": "2026-12-11T08:16:13.541922+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      },
+      "after": {
+        "facts": [
+          "control:business_transfer",
+          "party:immpe",
+          "party:mppo",
+          "price:2208억원",
+          "stage:confirmed",
+          "status:contract",
+          "status:observed"
+        ],
+        "observed_url_hashes": [
+          "24dabba69a00bdbcc1ed42fdaf994380fca9959c375772cd70cedb13e881c147",
+          "3a3540a5eef5fa6afa84e935320b9f5259eb0766e8b83576cba7ffc7b85f4208",
+          "4c6fb4e9825e49f7832015ce861d1bae3b01df09af01f0c7fb9996e2e14e94b6",
+          "833620dfa143098684f24d0e23ba5fd116aa21fa42e0f0eba64dfd2bbae55a16",
+          "8aef7b2697893e173490054636df768b20059b38ead56d0a21b7934a6b0365a2",
+          "ac2c8d63b0cea96f5a8adbd97f1480e70a59f15abe5fc4844591748fbe70b1b3",
+          "ba44381f39fc729b9fc1d64610b9e825cbab02cb2d411eb989e8d59f70eb78ce",
+          "baa70557ba1155969c46ea2d1ac8ff5debe7d893937998e7118fa830141d8ba0",
+          "bb4795e853e53213d225083db7cc7c0749393affee0f62412d1f7f6d45f8f69e"
+        ],
+        "observed_family_keys": [],
+        "observed_facts": [
+          "control:business_transfer",
+          "party:immpe",
+          "price:2208억원",
+          "status:contract",
+          "status:preferred-bidder"
+        ],
+        "observed_event_aliases": [],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-11T08:16:13.541922+09:00",
+        "last_seen": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered",
+        "observed_fingerprints": [
+          "1c7d1f93434c487fc7e561e980487ed162b5daf77faf8d6435216fc2eb2c5a3c",
+          "28760685d26469ec2eaf8a8ba594c57f3bb244a0ef3c7af0f462f9c7eed225bb",
+          "488b51ff369e871c12cca09c71abda4dd4855d390834956a1841d2966c5cf052",
+          "533ba8bd3489f40010bf3f7f419411441c1417eeb51014d0b3bff0b17fc744da",
+          "76c911460383526827c5ba0a320c8e8a50bbbfd1136d3fb3d74682f862ae755b",
+          "7eb3b812c603532adfb869e1eeeb73ed74fdef719e008a4b055c7388cc388abd",
+          "8abee9ebf585085d4afc12178a808f40b0495eff503e8bf36c0024e1e8de5d3f",
+          "9ee28acacb209a4bcdbcab4d56d59c50c3711de89d3d0a729267f03c3f46c39a",
+          "aff47fa9cab9d7e08b69eea34e7d0f8442930ca2b7ea4d2d6f1003fb5bba6fe3",
+          "ba4f160d72519f14d7e22bb3a229acb053fe59d5756928d80a70de898b1b9a43",
+          "c74b04d6fddf7fccb6d6c6bcc55250c25f0274171d51161aee06e1deaa836af8",
+          "f9c9a0fd64077eb2715b613ecb47778d51db265eb3d5f78443f5c10d1baaf318"
+        ],
+        "reviewed_comparison_excluded_facts": [
+          "party:mppo"
+        ]
+      }
+    },
+    {
+      "event_id": "event:article:e858f89f58b131582031fe18",
+      "reason": "리듬파마와 리듬은 같은 날 FT 보도를 인용한 동일 협상 건이다. https://www.medicopharma.co.kr/news/articleView.html?idxno=70930",
+      "before": {
+        "facts": [
+          "status:observed"
+        ],
+        "observed_facts": [
+          "stage:ongoing",
+          "status:contract"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-14T08:15:32.631599+09:00",
+        "last_seen": "2026-12-14T08:15:32.631599+09:00",
+        "observed_url_hashes": [
+          "93597568f15670636870f6678659d28f62bc1d5ff2b8709fd186029adbb812ee"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "0ed8996739373d837b2139c5a789848531ed388b3bf2645f3aca63489019c6a0"
+        ],
+        "last_sent": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      },
+      "after": null
+    },
+    {
+      "event_id": "event:ownership-transfer:아시아나항공",
+      "reason": "과거 매각 경위 회고에 나온 2019년·2024년 대가와 경영권 이전을 오늘의 매각 진행 사실에서 제외한다. https://www.seoulfn.com/news/articleView.html?idxno=645539",
+      "before": {
+        "facts": [
+          "status:observed"
+        ],
+        "observed_facts": [
+          "control:control_transfer",
+          "price:2.5조원",
+          "stage:ongoing"
+        ],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-14T08:15:32.631599+09:00",
+        "last_seen": "2026-12-14T08:15:32.631599+09:00",
+        "observed_url_hashes": [
+          "f31bb09604901cce12bdaed76ef1773534e1d03382a336c9ffa78ccba3d5dcce"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "9f0e072685558542229f70aee9eefef9c5bc399b007ea0adbebb8616ff97eb99"
+        ],
+        "last_sent": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      },
+      "after": {
+        "facts": [
+          "status:observed"
+        ],
+        "observed_facts": [],
+        "facts_schema_version": 4,
+        "first_seen": "2026-12-14T08:15:32.631599+09:00",
+        "last_seen": "2026-12-14T08:15:32.631599+09:00",
+        "observed_url_hashes": [
+          "f31bb09604901cce12bdaed76ef1773534e1d03382a336c9ffa78ccba3d5dcce"
+        ],
+        "observed_family_keys": [],
+        "observed_event_aliases": [],
+        "observed_fingerprints": [
+          "9f0e072685558542229f70aee9eefef9c5bc399b007ea0adbebb8616ff97eb99"
+        ],
+        "last_sent": "2026-12-14T08:15:32.631599+09:00",
+        "last_sent_status": "new",
+        "delivery_disposition": "delivered"
+      }
+    }
+  ]
+}
