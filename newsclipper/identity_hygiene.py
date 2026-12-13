@@ -65,7 +65,8 @@ def is_time_phrase(name: str) -> bool:
 def clean_identity_name(name: str, *, alias: bool = False) -> str:
     """Return the name without grammar, or "" when nothing identifying is left."""
     value = name.strip()
-    if not value or is_time_phrase(value):
+    if (not value or is_time_phrase(value) or value in {"나선다", "빚에", "빚", "무산된", "불발된"}
+            or re.fullmatch(r"(?:\d+|[한두세네다섯여섯일곱여덟아홉열]+)(?:번|차례)", value)):
         return ""
     value = strip_trailing_particle(value)
     if alias:

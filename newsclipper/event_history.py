@@ -59,6 +59,7 @@ from newsclipper.company_extractor import (
     VOTING_CAP_CHANGE,
     voting_cap_subscription_evidence,
 )
+from newsclipper.proposal_clusters import proposal
 from newsclipper.entity_identity import compact_entity_text, legacy_acronym_event_ids
 from newsclipper.transaction_evidence import (
     current_disposal_parties,
@@ -2365,6 +2366,8 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     items = [item for item in items if item.item.origin == "dart" or not headline_is_operational_investment(item.item.title, item.item.raw_snippet)]
     if not items:
         return {"status:observed"}
+    if review := proposal(items):
+        return set(review["facts"])
     if all(row.item.metadata.get("_mandatory_tender_policy") for row in items):
         stages = {"policy-status:reported"}
         for row in items:

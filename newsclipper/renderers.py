@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from newsclipper.proposal_clusters import proposal
 from newsclipper.tender_responses import pending_tender
 from newsclipper.editorial_updates import (
     bidder_entry,
@@ -1530,6 +1531,8 @@ def _telegram_supplement_entries(
     source, so hidden metadata is never marked as if readers saw it.
     """
 
+    if review := item.item.metadata.get("_reviewed_proposal"):
+        return [(review["detail"], set(review["facts"]))] if review.get("detail") else []
     if tender_result:
         return [tender_result]
     title = title or _telegram_display_title(item.item.title, source_url=item.item.url)
@@ -2395,6 +2398,8 @@ def _telegram_material_update_extra(
     *,
     primary_visible_facts: set[str] | None = None,
 ) -> ClassifiedItem | None:
+    if proposal([primary, *extras]):
+        return None
     if all(row.item.metadata.get("_tender_response") for row in [primary, *extras]) or all(
             row.item.metadata.get("_mandatory_tender_policy") for row in [primary, *extras]):
         return None
@@ -2513,6 +2518,8 @@ def _telegram_delivered_facts(
     material_fact_delta: set[str] | None = None,
 ) -> set[str]:
     primary = _cluster_primary_item(cluster)
+    if review := proposal(cluster):
+        return set(review["facts"])
     desired_delta = set(material_fact_delta or ())
     primary_facts = _telegram_primary_card_facts(cluster, primary)
     delivered = set(primary_facts)
@@ -3969,6 +3976,8 @@ def _same_cluster_item(left: ClassifiedItem, right: ClassifiedItem) -> bool:
 
 
 def _cluster_primary_item(cluster: IssueCluster) -> ClassifiedItem:
+    if review := proposal(cluster):
+        return next((row for row in cluster.items if row.item.url == review["primary"]), cluster.representative)
     response = cluster.representative.item.metadata.get("_tender_response")
     if response and all(row.item.metadata.get("_tender_response") == response for row in cluster.items):
         primary = next((row for row in cluster.items if row.item.url == response["primary"]), None)
@@ -4584,7 +4593,7 @@ def _card_amount_tag(cluster: IssueCluster, primary: ClassifiedItem, lines: list
         return ""
     # Cards that deliberately withhold a figure stay that way: a voting-cap
     # change, an exploratory approach's budget, or an amount held for review.
-    if unpriced_acquisition_response(cluster.items):
+    if proposal(cluster) or unpriced_acquisition_response(cluster.items):
         return ""
     if any(member.item.metadata.get("_tender_response")
            or member.item.metadata.get("voting_cap_subscription_evidence")
@@ -6180,6 +6189,9 @@ _NOT_COMPANY_WORDS = frozenset({"최대", "최소", "최고", "최초", "최근"
 
 
 def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
+    if review := proposal(cluster):
+        title = _cluster_primary_item(cluster).item.title
+        return [party for party in review["parties"] if party.casefold() not in title.casefold()]
     return [name for name in _telegram_cluster_related_company_candidates(cluster)
             if str(name).strip() not in _NOT_COMPANY_WORDS and not is_form_label(name)
             and not re.search(r"(?:위원회|특위|전환위)$", str(name).strip())]
@@ -7272,6 +7284,8 @@ def _article_id(item: ClassifiedItem) -> str:
 
 
 def _cluster_transaction_parties(cluster: IssueCluster) -> list[str]:
+    if review := proposal(cluster):
+        return review["parties"]
     if termination := termination_evidence(cluster):
         return termination["parties"]
     if cluster.key.startswith("event:funding:"):

@@ -8,6 +8,8 @@ from typing import Any
 
 from newsclipper.corroborated_sales import fold_corroborated_sales
 from newsclipper.dedupe import canonical_article_url_key
+from newsclipper.merger_proposals import group_merger_proposals
+from newsclipper.proposal_clusters import group_sale_proposals
 from newsclipper.tender_responses import partition_tender_responses
 from newsclipper.entity_identity import compact_entity_text
 from newsclipper.company_extractor import COMPANY_CORE, personal_stake_transaction_parties, personal_share_disposal_parties, headline_equity_parties
@@ -267,6 +269,8 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
     followup_folds.extend(sanction_merges)
     delivery_clusters, target_folds = _fold_same_target_sales(delivery_clusters)
     followup_folds.extend(target_folds)
+    delivery_clusters = group_sale_proposals(delivery_clusters)
+    delivery_clusters = group_merger_proposals(delivery_clusters)
 
     # The named response and legislative topic have already been separated.
     # A committee quoted in both cannot reconnect them through fuzzy matching.
