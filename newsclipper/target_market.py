@@ -431,8 +431,11 @@ def assess_target_market(cluster, profiles):
         # A located project still records its verified issuer below.
         if located_store or asset or asset_match or (named_golf and _object(named_golf[1], head)):
             continue
+        # When the headline names a brand but the bid is for all shares of
+        # its operator, only evidence about the latter locates the target.
+        operator = whole_operator_bid(item.title, item.raw_snippet) if item.origin != "dart" else ""
         for party in parties:
-            if party["role"] == "target":
+            if party["role"] == "target" and (not operator or operator in {party["name"], party["canonical_name"]}):
                 add(party["country"], party["canonical_name"], "verified_target", party["source_url"])
         joint = [p for p in parties if p["role"] == "merger_party"]
         if len({p["canonical_name"] for p in joint}) == 2 and len({p["country"] for p in joint}) == 1:
@@ -440,6 +443,11 @@ def assess_target_market(cluster, profiles):
         target_country = str(meta.get("target_country") or "").strip().upper()
         if target_country in ISO_ALPHA2:
             add(target_country, "", "structured_target_country", item.url)
+        if operator:
+            for record in profiles:
+                if record["relationship"] == "exact_legal_entity" and operator in _profile_names(record):
+                    add(record["country"], record["canonical_name"], "target_profile", record["source_url"])
+            continue
         if project_stake_parties(item.title, item.raw_snippet):
             # In "project X, sponsor Y's stake", Y's domicile cannot locate X.
             continue
@@ -691,6 +699,9 @@ def korean_unlocated_target_signal(cluster, *, require_won_amount: bool) -> bool
     if foreign_target_signal(cluster):
         return False
     texts = [(member.item.title, member.item.raw_snippet) for member in cluster.items if member.item.origin != "dart"]
+    # A local bid in won for a brand does not locate its legal owner.
+    if any(whole_operator_bid(title, snippet) for title, snippet in texts):
+        return False
     # The absence of a foreign place means something only once article text
     # was read; a headline alone ("아이엘, 리드엔지니어링 128억원에 인수")
     # still waits for country evidence.

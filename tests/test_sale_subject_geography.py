@@ -1,5 +1,6 @@
 """Location belongs to the sold asset, even if the report names its parent first."""
 from datetime import datetime
+from html import escape
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -8,9 +9,10 @@ from unittest import TestCase
 from newsclipper.classifier import classify_item
 from newsclipper.config import load_queries
 from newsclipper.event_history import evaluate_event_history, history_event_id
-from newsclipper.models import NewsItem
+from newsclipper.geography_evidence import enrich_unknown_geographies
+from newsclipper.models import Briefing, NewsItem
 from newsclipper.preflight import run_daily_preflight
-from newsclipper.renderers import filter_telegram_delivery_clusters, public_cluster_section
+from newsclipper.renderers import filter_telegram_delivery_clusters, public_cluster_section, render_telegram
 from newsclipper.sale_objects import subsidiary_sale, whole_operator_bid
 from newsclipper.target_market import prepare_target_markets, recheck_publication_target_markets
 
@@ -86,6 +88,41 @@ class SaleSubjectTest(TestCase):
         self.assertEqual(len(cluster.items), 2)
         for other in (text.replace("100%", "10%"), text.replace("LG생활건강", "다른투자사"), text.replace("퓨리토서울", "다른브랜드")):
             self.assertFalse(whole_operator_bid(title, other))
+
+    def test_public_brand_bid_section_depends_on_the_operator_not_the_price_or_seller(self):
+        title = "[단독]LG생활건강, 비건 화장품 ‘퓨리토서울’ 인수 추진"
+        lead = "LG생활건강이 퓨리토서울을 갖고 있는 기업 하이네이처 지분 100% 인수를 추진 중이다. 거래가는 4000억원대로 거론된다."
+        for seller, extra, expected in (
+            (False, "", "M&A · 지역 확인 중"),
+            (True, "", "M&A · 지역 확인 중"),
+            (True, " 하이네이처는 한국 기업이다.", "국내 M&A"),
+            (True, " 하이네이처는 미국 기업이다.", "한국 연계 M&A"),
+        ):
+            with self.subTest(seller=seller, extra=extra):
+                rows = [news(title, lead + extra)]
+                if seller:
+                    rows.append(news(
+                        "코스톤아시아, 하이네이처 매각…투자 회수 눈앞",
+                        "국내 사모펀드(PEF) 운용사 코스톤아시아가 비건 스킨케어 브랜드 ‘퓨리토서울’ 운영사 "
+                        "하이네이처 매각을 통해 투자회수에 나선다.", 1,
+                    ))
+                enrich_unknown_geographies(rows, evidence_items=rows, as_of=CUTOFF, allow_network=False)
+                rows = [classify_item(row.item, load_queries()) for row in rows]
+                cluster, = assess(*rows)
+                self.assertEqual(public_cluster_section(cluster), expected)
+                message = render_telegram(Briefing(CUTOFF, rows, [], delivery_clusters=[cluster]))
+                self.assertIn(f"<b>[{escape(expected)}]</b>", message)
+                self.assertEqual(message.count("퓨리토서울"), 1)
+
+    def test_whole_company_bid_uses_the_operator_profile_not_the_brand_profile(self):
+        for brand, operator, expected in (("별빛물류", "한익스프레스", "KR"), ("한익스프레스", "별빛물류", "")):
+            cluster, = assess(news(
+                f"가람그룹, ‘{brand}’ 인수 추진",
+                f"가람그룹이 {brand}를 보유한 기업 {operator}의 지분 100% 인수를 추진 중이다.",
+            ))
+            record = cluster.representative.item.metadata["_publication_target_market"]
+            self.assertEqual(record["country"], expected)
+            self.assertEqual({row["target"] for row in record["evidence"]}, {operator} if expected else set())
 
     def test_recap_requires_same_transferred_unit_price_and_prior_signing(self):
         title = "알멕, 오르비텍 항공사업부 330억에 인수…항공부품 진출"
