@@ -46,6 +46,7 @@ from newsclipper.dart_reports import (
     is_transaction_cancellation_report,
 )
 from newsclipper.termination_evidence import contract_termination
+from newsclipper.deal_background import deal_background_reason
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.transaction_evidence import (
     current_action_after_background,
@@ -1223,6 +1224,10 @@ def is_relevant(
         return True
     text = f"{item.title} {item.raw_snippet}"
     title = item.title
+    if reason := deal_background_reason(item):
+        if exclusion_reasons is not None:
+            exclusion_reasons[id(classified)] = reason
+        return False
     if item.metadata.get("_loi_question_superseded"):
         return False
     if item.origin == "dart" and (item.metadata.get("dart_in_kind_distribution")
