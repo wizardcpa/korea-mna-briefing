@@ -86,6 +86,7 @@ from newsclipper.identity_hygiene import clean_event_identity, clean_identity_na
 from newsclipper.issues import (
     headline_percentage_purchase,
     _coordinated_affiliate_merger_key,
+    abandoned_ipo_buyout_target,
     historic_preipo_in_current_tender,
     ALIAS_ACTION_OVERRIDES,
     FUNDING_NEWS_WINDOW,
@@ -2587,6 +2588,8 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
                        "denied": "status:tender-claim-denied"}[claim])
             state_observations.append((event_item_chronology_key(classified, index), "tender-claim", False))
             continue
+        if item.origin != "dart" and abandoned_ipo_buyout_target(item.title, item.raw_snippet):
+            facts.add("condition:ipo-withdrawal-full-buyout")
         current_buyout = current_buyout_after_ipo_withdrawal(item.title) if item.origin != "dart" else ""
         previous_round = historic_preipo_in_current_tender(item.title, item.raw_snippet)
         if item.origin != "dart":

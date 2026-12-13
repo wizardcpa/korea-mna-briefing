@@ -104,6 +104,7 @@ from newsclipper.event_history import (
 )
 from newsclipper.dart_details import is_dart_schema_label_value
 from newsclipper.issues import (
+    abandoned_ipo_buyout_target,
     bidder_withdrawal_event_key,
     IssueCluster,
     canonical_company_name,
@@ -2632,6 +2633,8 @@ def _telegram_primary_fact_sets(
         presentation = _telegram_cluster_presentation_kwargs(cluster)
     title = presentation["title_override"] or _telegram_display_title(primary.item.title, source_url=primary.item.url)
     facts = _telegram_title_facts(primary, title)
+    if primary.item.origin != "dart" and abandoned_ipo_buyout_target(title, primary.item.raw_snippet):
+        facts.add("condition:ipo-withdrawal-full-buyout")
     sale = primary.item.metadata.get("_corroborated_sale_target") or {}
     if sale.get("kind") == "sale_review" and (buyer := sale.get("parties", {}).get("buyer")):
         short = re.sub(r"^[A-Z]{2,4}(?=[가-힣])", "", buyer)
