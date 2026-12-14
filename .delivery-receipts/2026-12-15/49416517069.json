@@ -1,0 +1,178 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-12-15:49416517069",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-12-15",
+  "generated_at": "2026-12-14T23:14:26.266040+00:00",
+  "sent_at": "2026-12-14T23:14:53+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "49416517069",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "afc2092ff6c8aae392b1dbaff3b3cb1a6ec325d5",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/49416517069"
+  },
+  "artifact": {
+    "name": "ma-briefing-49416517069",
+    "telegram_path": "2026-12-15/telegram.txt",
+    "briefing_json_path": "2026-12-15/briefing.json"
+  },
+  "source_message": {
+    "sha256": "b065b847a913ff69e37e3aca488d51fdfcf485f28e9ab1dbe86b957b000ce209",
+    "utf8_bytes": 6293,
+    "visible_utf16_length": 1640
+  },
+  "briefing": {
+    "card_count": 27,
+    "card_count_basis": "rendered_headlines",
+    "event_count": 27,
+    "event_ids": [
+      "event:alias:롯데손보매각|acquisition",
+      "event:article:8c8bc982a759940b321f5380",
+      "event:deal:아우라프리시젼|이노테크|acquisition",
+      "event:article:4951e5d3ae0709a862952f97",
+      "event:ownership-transfer:sd바이오센서",
+      "event:article:0491e4600dee337e94f2a9d4",
+      "event:ownership-transfer:주고",
+      "event:ownership-transfer:삼부토건",
+      "event:deal:inzicontrolsalabama|인지컨트롤스|acquisition",
+      "event:deal:mds테크|핑거스토리|acquisition",
+      "event:deal:건설공제조합|삼부토건|acquisition",
+      "event:deal:리벨리온|삼성전자|strategic-stake",
+      "event:funding:아크로멧:round:series-b",
+      "event:funding:알리타메드:round:seed",
+      "event:funding:엔바:round:pre-a",
+      "event:funding:엔바이오셀:round:pre-a",
+      "event:funding:하이어다이버시티:round:series-b-bridge",
+      "event:funding:재료연:amount:krw:200억",
+      "event:article:c3b2c9965056ab487a8a1f90",
+      "event:funding:연구소기업:round:series-b",
+      "event:capital-market:피알지에스앤텍:ipo",
+      "event:funding:한국벤처투자",
+      "event:deal:유수홀딩스|최은영|strategic-stake",
+      "event:article:3fad077e6ccd9fd45ae02338",
+      "event:governance-analysis:ssg닷컴:2026-12-15",
+      "event:governance-analysis:김동선:2026-12-14",
+      "event:policy:supervision:ownership-cap:거래소:2026-W51"
+    ],
+    "delivered_event_facts": {
+      "event:alias:롯데손보매각|acquisition": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:article:8c8bc982a759940b321f5380": [
+        "status:observed"
+      ],
+      "event:deal:아우라프리시젼|이노테크|acquisition": [
+        "filing:share-acquisition",
+        "price:80억원",
+        "status:observed"
+      ],
+      "event:article:4951e5d3ae0709a862952f97": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:sd바이오센서": [
+        "status:observed"
+      ],
+      "event:article:0491e4600dee337e94f2a9d4": [
+        "price:2.6조원"
+      ],
+      "event:ownership-transfer:주고": [
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:삼부토건": [
+        "status:observed"
+      ],
+      "event:deal:inzicontrolsalabama|인지컨트롤스|acquisition": [
+        "party:inzicontrolsalabama",
+        "party:인지컨트롤스",
+        "status:observed"
+      ],
+      "event:deal:mds테크|핑거스토리|acquisition": [
+        "party:mds테크",
+        "party:핑거스토리",
+        "status:observed"
+      ],
+      "event:deal:건설공제조합|삼부토건|acquisition": [
+        "party:건설공제조합",
+        "party:삼부토건",
+        "status:observed"
+      ],
+      "event:deal:리벨리온|삼성전자|strategic-stake": [
+        "party:리벨리온",
+        "status:observed"
+      ],
+      "event:funding:아크로멧:round:series-b": [
+        "round:series-b",
+        "status:observed"
+      ],
+      "event:funding:알리타메드:round:seed": [
+        "amount:krw:14억",
+        "round:seed"
+      ],
+      "event:funding:엔바:round:pre-a": [
+        "round:pre-a"
+      ],
+      "event:funding:엔바이오셀:round:pre-a": [
+        "round:pre-a"
+      ],
+      "event:funding:하이어다이버시티:round:series-b-bridge": [
+        "status:observed"
+      ],
+      "event:funding:재료연:amount:krw:200억": [
+        "amount:krw:200억"
+      ],
+      "event:article:c3b2c9965056ab487a8a1f90": [
+        "status:observed"
+      ],
+      "event:funding:연구소기업:round:series-b": [
+        "amount:krw:200억",
+        "round:series-b"
+      ],
+      "event:capital-market:피알지에스앤텍:ipo": [
+        "status:ipo-applied"
+      ],
+      "event:funding:한국벤처투자": [
+        "status:observed"
+      ],
+      "event:deal:유수홀딩스|최은영|strategic-stake": [
+        "status:observed"
+      ],
+      "event:article:3fad077e6ccd9fd45ae02338": [
+        "status:observed"
+      ],
+      "event:governance-analysis:ssg닷컴:2026-12-15": [
+        "status:observed"
+      ],
+      "event:governance-analysis:김동선:2026-12-14": [
+        "status:observed"
+      ],
+      "event:policy:supervision:ownership-cap:거래소:2026-W51": [
+        "policy-status:reported"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 228,
+        "telegram_sent_at": "2026-12-14T23:14:53+00:00",
+        "sha256": "b065b847a913ff69e37e3aca488d51fdfcf485f28e9ab1dbe86b957b000ce209",
+        "utf8_bytes": 6293,
+        "visible_utf16_length": 1640,
+        "text": "M&amp;A 브리핑 · 2026.12.15 08:12 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>신한금융, 롯데손보 인수 완료 전부터 임원 연쇄 면담…통합 사전작업</b>\n<a href=\"https://www.ebn.co.kr/news/articleView.html?idxno=1734490\">원문 열기 ↗</a>\n\n2. <b>스틱, 알짜 싸이버로지텍 IPO 대신 장기투자</b>\n<a href=\"https://www.mk.co.kr/article/12233937\">원문 열기 ↗</a>\n\n3. <b>[2026 취재後] 부산에 둥지 튼 HMM…새주인 찾기는 언제쯤?</b>\n<a href=\"http://www.newsdream.kr/news/articleView.html?idxno=124356\">원문 열기 ↗</a>\n\n4. <b>[TOP's Pick] KH그룹, 삼부토건 인수 참여 공식화…경영 정상화 돕는다</b> · 330억 원\n<a href=\"https://www.topdaily.kr/articles/113467\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>이노테크, 아우라프리시젼 80억원 인수 결정</b>\n<a href=\"https://www.vegannews.co.kr/news/article.html?no=422460\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261214900526\">공시: 타법인 주식 취득</a>\n\n2. <b>아스타, SD바이오센서 인수 무산에 불성실공시법인 지정 예고</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=03657206645678520&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a>\n\n3. <b>삼성 하만, 2.6조 ZF 인수 연내 마무리 '안갯속'…中 승인 변수</b>\n<a href=\"https://www.ebn.co.kr/news/articleView.html?idxno=1734494\">원문 열기 ↗</a>\n\n4. <b>유수홀딩스 상한가…일반주주 주식 가액 2배 주고 공개매수</b>\n<a href=\"https://www.news1.kr/finance/market-exr/6385573\">원문 열기 ↗</a>\n\n<b>[지분투자]</b>\n1. <b>삼성, AI 팹리스에 지분 투자 검토…파운드리 경쟁력 보강 나서나</b> · 약 145억 달러\n- 관련 회사: 리벨리온\n<a href=\"https://www.kukinews.com/article/view/kuk202612140225?mtm_campaign=naver\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.cbci.co.kr/news/articleView.html?idxno=635973\">추가 보도</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>아크로멧 투자 유치…보도별 금액 엇갈려</b>\n- 시리즈 B\n<a href=\"https://www.webeconomy.co.kr/news/articleView.html?idxno=2415005\">원문 열기 ↗</a> · 유사 보도 5건 | <a href=\"http://www.chungnamilbo.co.kr/news/articleView.html?idxno=926731\">추가 보도</a>\n\n2. <b>알리타메드, 14억원 시드 투자유치… 차세대 심혈관 의료기기 국산화 도전</b>\n<a href=\"https://platum.kr/archives/300986\">원문 열기 ↗</a>\n\n3. <b>서울대 기술창업기업 엔바이오셀, 프리시리즈A 투자유치</b>\n<a href=\"https://www.mt.co.kr/future/2026/12/14/2026121414302620630\">원문 열기 ↗</a>\n\n4. <b>엔바이오셀, 프리A 투자 유치...\"경구용 '비만약 플랫폼 개발 속도'\"</b>\n<a href=\"http://www.sisunnews.co.kr/news/articleView.html?idxno=251641\">원문 열기 ↗</a> · 유사 보도 5건 | <a href=\"https://www.hinews.co.kr/view.php?ud=2026121414491732199284fa285d_48\">추가 보도</a>\n\n5. <b>외국인 데이터가 경쟁력…하이어다이버시티, JB인베스트먼트 투자 유치</b>\n<a href=\"https://www.kukinews.com/article/view/kuk202612140190?mtm_campaign=naver\">원문 열기 ↗</a>\n\n6. <b>특구재단·재료연, 200억 규모 투자유치 결실</b>\n<a href=\"https://www.sedaily.com/article/20126474?ref=naver\">원문 열기 ↗</a>\n\n7. <b>특구재단 연구소기업 전주기 성장 지원 200억대 투자유치 성과</b>\n<a href=\"https://www.news1.kr/local/daejeon-chungnam/6386241\">원문 열기 ↗</a>\n\n8. <b>“터질게 결국 터졌다”…재료硏 연구소기업, 200억 투자유치 ‘잭팟’</b>\n- 시리즈 B\n<a href=\"https://biz.heraldcorp.com/article/10968942?ref=naver\">원문 열기 ↗</a>\n\n9. <b>한국거래소, 메를로랩·피알지에스앤텍 코스닥 상장예비심사 신청서 접수</b>\n<a href=\"https://www.gukjenews.com/news/articleView.html?idxno=3781669\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.etoday.co.kr/news/view/2660642\">추가 보도</a>\n\n10. <b>한국벤처투자, 중부권 스타트업 투자 유치 돕는다</b>\n<a href=\"https://biz.chosun.com/industry/business-venture/2026/12/14/5KRHICWRZBEB5CKXYKIJDS7WAI/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>최은영 일가, 유수홀딩스 지분 전량 매각…회장·이사 지명권은 남긴다</b>\n<a href=\"https://www.peoplewatch.co.kr/article/view/ppw202612140008\">원문 열기 ↗</a>\n\n2. <b>현대홈쇼핑, 인적분할 마무리…현대百그룹 지배구조 재편 속도</b>\n<a href=\"https://www.newsworks.co.kr/news/articleView.html?idxno=906675\">원문 열기 ↗</a>\n\n3. <b>[2026 신세계그룹 10대 뉴스] 정용진 이마트 복귀·남매 계열분리 가속…스타벅스 탱크데이로 곤욕</b>\n<a href=\"https://www.consumernews.co.kr/news/articleView.html?idxno=770316\">원문 열기 ↗</a>\n\n4. <b>'한화M&amp;S 최대주주' 김동선, 독자경영 기반 강화…계열분리 수순? &lt; 재계 &lt; 산업 &lt; 뉴스 &lt; 기사본문</b>\n<a href=\"http://www.newswatch.kr/news/articleView.html?idxno=82331\">원문 열기 ↗</a>\n\n<b>[법·제도]</b>\n1. <b>디지털자산법 입법예고 마지막 날까지 지분 규제 공방</b>\n<a href=\"http://www.inews24.com/view/2037155\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.pinpointnews.co.kr/news/articleView.html?idxno=513920\">추가 보도</a>\n\n<b>[주요 공시]</b>\n1. <b>인지컨트롤스, INZI CONTROLS ALABAMA 주식 약 133.2억 원에 취득 결정 · 취득 예정일 2027.06.30</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261214800757\">원문 열기 ↗</a>\n\n2. <b>핑거스토리, MDS테크 주식 약 50억 원에 취득 결정 · 취득 예정일 2026.12.22</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261214900833\">원문 열기 ↗</a>\n\n3. <b>삼부토건, 건설공제조합 주식 약 74.2억 원에 처분 결정 · 처분 예정일 2026.12.14</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261214801106\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "collection_cutoff_at": "2026-12-14T23:12:00.590974+00:00",
+  "destination": "@mna_news_daily"
+}
