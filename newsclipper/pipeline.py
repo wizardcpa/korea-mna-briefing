@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from newsclipper.package_followups import group_reported_packages
 from newsclipper.sale_packages import fold_sale_packages
 
 from newsclipper.tender_results import bind_tender_results
@@ -290,6 +291,7 @@ def run_pipeline(
         _merge_same_company_equity_dart_clusters(delivery_clusters)
     )
     delivery_clusters = fold_sale_packages(delivery_clusters)
+    delivery_clusters = group_reported_packages(delivery_clusters, classification_items)
     bind_termination_evidence(delivery_clusters, collection_cutoff_at)
     preflight_diagnostics = dict(preflight.diagnostics)
     relevant_canonical_urls = {

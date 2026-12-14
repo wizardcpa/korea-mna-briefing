@@ -44,7 +44,12 @@ def _modality(clause: str, start: int, end: int) -> str:
             r"[,，;…⋯]|(?:한|수립|검토|논의|확정)\s*(?:후|뒤)|"
             r"그러나|하지만|한편|(?:했|됐)(?:고|으며|지만)", prefix,
         )[-1]
-        future = re.search(r"향후|앞으로|추후|장차|내년|내달|다음\s*(?:달|주)", local_prefix)
+        if re.match(r"\s*(?:시점|시기|일정|여부)(?:은|는|이|가)?\s*(?:아직\s*)?"
+                    r"(?:미정|미확정|확정되지|정해지지|결정되지|불투명)", suffix):
+            return "prospective"
+        if re.match(r"\s*(?:에|이|가|은|는|을|를)?\s*(?:근접|임박|목전|초읽기|눈앞|앞두|앞둔)", suffix):
+            return "prospective"
+        future = re.search(r"향후|앞으로|추후|장차|내년|내달|다음\s*(?:달|주)|오는\s*(?:\d+월\s*)?\d+일", local_prefix)
         confirmed_past = re.match(
             r"\s*(?:한|은)\s*(?:것으로|사실이)\s*(?:확인(?:됐|되었)|알려졌)", suffix,
         ) and not _HISTORICAL.search(local_prefix)
@@ -93,6 +98,17 @@ def current_transaction_claims(title: str, snippet: str = "") -> list[Transactio
                     modality = "assessment"
             result.append(TransactionClaim(clause, "failure", modality, modality == "asserted"))
     return result
+
+
+def pending_signing_only(title: str, snippet: str = "") -> bool:
+    """Does this account anticipate signing without reporting an actual signature?"""
+    text = title + " " + snippet
+    if not re.search(r"인수|매각|합병|주식매매|주식양수도|영업양수도|본계약|SPA", text, re.I) or not re.search(
+        r"근접|임박|초읽기|눈앞|목전|예정|계획|오는|향후|내년|추진|논의|미정|미확정|시점|시기|일정", text
+    ):
+        return False
+    claims = [c for c in current_transaction_claims(title, snippet) if c.action == "contract"]
+    return any(c.modality == "prospective" for c in claims) and not any(c.current for c in claims)
 
 
 def confirmed_contract_clauses(title: str, snippet: str = "") -> list[str]:
@@ -156,14 +172,30 @@ def failure_is_transaction_outcome(title: str, snippet: str = "") -> bool:
     return False
 
 
+def withdrawal_terminates_contract(title: str) -> bool:
+    """An explicit contract termination belongs to the existing purchase."""
+    if "계약" not in title:
+        return False
+    match = re.search(
+        r"인수(?:를)?\s*(?:(?:최종|공식|전격)\s*)?(?:포기|철회|중단)"
+        r"[\s,…⋯.·]*(?:본|주식\s*(?:매매|양수도)\s*|인수\s*)?"
+        r"(?P<termination>계약\s*(?:해제|해지|파기))", title,
+    )
+    return bool(match and _modality(title, *match.span("termination")) == "asserted")
+
+
 def is_bidder_withdrawal(title: str, snippet: str = "") -> bool:
     """A reported bidder exit, including a decision to end acquisition review."""
+    if withdrawal_terminates_contract(title or ""):
+        return False
     main = re.split(r"[…⋯]|\.{2,}", str(title or ""), maxsplit=1)[0]
     match = re.search(
-        r"인수(?:전)?(?:\s*(?:참여|추진|검토(?:했다가)?|계획|의향))?(?:에서|서|을|를)?\s*"
+        r"인수(?:전)?(?:\s*(?:참여|추진|검토(?:했다가)?|계획|의향|재도전도?))?(?:에서|서|을|를)?\s*"
         r"(?:안\s*(?:한다|하기로|하겠다)|않기로|하지\s*않기로|"
-        r"(?:(?:최종|공식)\s*)?(?:철회|중단)|(?:최종\s*)?접었|손\s*뗐|발(?:을)?\s*(?:뺀|뺐)|없던\s*일로)", main,
+        r"(?:(?:최종|공식|전격)\s*)?(?:철회|중단|포기|철수|이탈)|(?:최종\s*)?접(?:었|는다)|손\s*뗐|발(?:을)?\s*(?:뺀|뺐)|없던\s*일로)", main,
     )
+    if match and re.match(r"(?:설|하라|하나|할까|\s*(?:설|압박|관측|시\b|의혹|가능|요구|전망|[?？]))", main[match.end():]):
+        return False
     return bool(match and _modality(main, match.start(), match.end()) == "asserted")
 
 

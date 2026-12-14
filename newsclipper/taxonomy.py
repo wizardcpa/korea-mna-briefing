@@ -687,7 +687,7 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
             and not unconfirmed_transaction
             and not _is_partial_share_disposal(title)
             and not is_acquisition_investment_participation(title, snippet)):
-        control_effect = infer_control_effect(snippet)
+        control_effect = infer_control_effect(_stake_comparison_removed(item.title, snippet))
     if (
         item.origin != "dart"
         and control_effect in {CONTROL_UNKNOWN, CONTROL_BUSINESS_TRANSFER}
@@ -1917,6 +1917,13 @@ def _municipal_named_completed_funding(title: str, snippet: str) -> bool:
 
 def is_retrospective_business_profile(title: str) -> bool:
     """Bind a past deal to the current personnel or new-business story."""
+    # A farewell/history series asking why a business was put up for
+    # sale explains the past. A subsequent live deal clause still wins.
+    if re.fullmatch(
+        r"\[(?:굿바이|돌아본|되짚어본|다시\s*보는)\s+[^]]+\]\s*[^…⋯|?]{1,65}왜\s+"
+        r"(?:매물로\s*나왔나|매각됐나|팔렸나)\s*[?？]?", title,
+    ):
+        return True
     # A dated deal in the first clause supplies context for an operating
     # strategy in the second. A fresh transaction in that clause still wins.
     anniversary = re.search(
@@ -3236,6 +3243,12 @@ def _transaction_local_snippet(item: NewsItem) -> str:
     if item.origin == "dart":
         return item.raw_snippet
     metadata = item.metadata if isinstance(item.metadata, dict) else {}
+    if target := metadata.get("_full_purchase_target"):
+        # A report of a current signed purchase can recap the same buyer's
+        # preferred-bidder or bidding status for a wholly different company.
+        return " ".join(clause for clause in re.split(r"(?<=[.!?])\s+|[。|]", item.raw_snippet)
+                        if target in re.sub(r"\s+", "", clause.casefold())
+                        and not re.search(r"우선\s*협상|우협|본입찰|예비입찰|지난해|작년", clause))
     candidates = metadata.get("company_candidates_by_source")
     title_companies: list[str] = []
     snippet_companies: list[str] = []
@@ -5193,7 +5206,15 @@ def is_specific_startup_funding_event(title: str, snippet: str = "") -> bool:
     return has_funding and has_current_action and has_startup_or_round_context
 
 
+def _stake_comparison_removed(title: str, snippet: str) -> str:
+    """An investment record excluding takeovers does not assert one."""
+    if "제외" not in snippet or not re.search(r"지분\s*투자", title):
+        return snippet
+    return re.sub(r"경영권\s*인수(?:\s*목적의\s*투자)?를\s*제외(?:한|하고|하면)", "", snippet)
+
+
 def is_specific_minority_equity_event(title: str, snippet: str = "") -> bool:
+    snippet = _stake_comparison_removed(title, snippet)
     if current_disposal_parties(title):
         return True
     if voting_cap_subscription_evidence(title, snippet):

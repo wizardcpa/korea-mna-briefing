@@ -1,0 +1,540 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-14",
+  "input_sha256": "48bac037c319661eaad6b987f8b8209cc1fd0aabcab0e6f20d855a9d009f41c6",
+  "history_sha256": "69e1094a26ffa039773eee7ccd006a9647a636c11b5c869040573cc175e3bf10",
+  "review": {
+    "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/49177022203",
+    "history_commit": "6c81c2a5e68bbd3e88d902ab7e24f3d0e702c477",
+    "dispatched_cards": 37,
+    "reference_commit": "b735984ad7f20504a6aed2ef58ca8570165d3afe",
+    "reference_telegram_sha256": "5bb991c6995835853ef587fbdc2a4382cec5722614ff9cfae5d333aef49956e3",
+    "reason": "원문과 발송 전 원장을 대조했다. 태광산업의 참여 철회, 카디프생명 850억 원 계약, 코오롱 소재사업 2,208억 원 계약과 리듬파마 협상 보도를 각각 통합했다. 포스코인터내셔널은 인도네시아 가스전의 지분을 검토 중이며 케이엑스엔코 소재지는 합병 공시로 확인했다. 리벨리온 투자 추진과 한진칼 최대주주 변경을 복원했다. 과거 매각 해설과 12월 10일 KDB생명 합병 검토 및 11일 파이브가이즈 재보도는 제외했다. 항고에 별도 거래 가격을 붙이지 않았다."
+  },
+  "cards": [
+    {
+      "event_id": "event:bidder-withdrawal:태광산업|케이조선:acquisition",
+      "source": "https://www.yna.co.kr/view/AKR20261211167400003?input=1195m",
+      "also": [
+        "http://www.newsroad.co.kr/news/articleView.html?idxno=69415",
+        "http://www.srtimes.kr/news/articleView.html?idxno=220154",
+        "https://biz.heraldcorp.com/article/10967229?ref=naver",
+        "https://biz.sbs.co.kr/article_hub/20000352354?division=NAVER",
+        "https://news.mtn.co.kr/article/2026121118532510187",
+        "https://view.asiae.co.kr/article/2026121120545473900",
+        "https://www.ajunews.com/view/20261211172500518",
+        "https://www.asiatoday.co.kr/kn/view.php?key=20261211010004821",
+        "https://www.ddaily.co.kr/page/view/2026121211295352237",
+        "https://www.ebn.co.kr/news/articleView.html?idxno=1734447",
+        "https://www.fnnews.com/news/202612111856128668",
+        "https://www.greened.kr/news/articleView.html?idxno=357271",
+        "https://www.hankyung.com/article/202612114808r",
+        "https://www.hankyung.com/article/2026121153101",
+        "https://www.jemin.com/news/articleView.html?idxno=851780",
+        "https://www.knnews.co.kr/news/articleView.php?idxno=1557377",
+        "https://www.kukinews.com/article/view/kuk202612110188?mtm_campaign=naver",
+        "https://www.livebiz.today/news/articleView.html?idxno=207541",
+        "https://www.m-i.kr/news/articleView.html?idxno=2030187",
+        "https://www.s-journal.co.kr/news/articleView.html?idxno=46286",
+        "https://www.sedaily.com/article/20125765?ref=naver",
+        "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202612111456521040107915"
+      ],
+      "section": "국내 M&A",
+      "headline": "태광산업, 케이조선 인수 포기…\"공동투자자 한국카본과 이견\"",
+      "additional_link": "https://www.fnnews.com/news/202612111856128668",
+      "notes": [
+        "- 인수 참여 철회"
+      ],
+      "stage": "딜 무산/후속",
+      "deal_status": "failed",
+      "terms": [
+        "status:failed"
+      ]
+    },
+    {
+      "event_id": "event:deal:카디프생명|한국투자금융지주|acquisition",
+      "source": "https://www.yna.co.kr/view/AKR20261211109652008?input=1195m",
+      "also": [
+        "http://www.biztribune.co.kr/news/articleView.html?idxno=364251",
+        "http://www.consumernews.co.kr/news/articleView.html?idxno=770366",
+        "http://www.dailypop.kr/news/articleView.html?idxno=105718",
+        "http://www.enewstoday.co.kr/news/articleView.html?idxno=2503621",
+        "http://www.finomy.com/news/articleView.html?idxno=269741",
+        "http://www.fins.co.kr/news/articleView.html?idxno=110917",
+        "http://www.ftoday.co.kr/news/articleView.html?idxno=371849",
+        "http://www.inews24.com/view/2036528",
+        "http://www.kdfnews.com/news/articleView.html?idxno=192169",
+        "http://www.lkp.news/news/articleView.html?idxno=87076",
+        "http://www.newsdream.kr/news/articleView.html?idxno=124257",
+        "http://www.newsfc.co.kr/news/articleView.html?idxno=83137",
+        "http://www.newsroad.co.kr/news/articleView.html?idxno=69379",
+        "http://www.newswatch.kr/news/articleView.html?idxno=82327",
+        "http://www.paxetv.com/news/articleView.html?idxno=289229",
+        "http://www.popcornnews.net/news/articleView.html?idxno=143821",
+        "http://www.segyebiz.com/newsView/20261212500484?OutUrl=naver",
+        "http://www.thefirstmedia.net/news/articleView.html?idxno=216270",
+        "http://www.whitepaper.co.kr/news/articleView.html?idxno=269693",
+        "https://biz.heraldcorp.com/article/10966981?ref=naver",
+        "https://biz.newdaily.co.kr/site/data/html/2026/12/11/2026121150217.html",
+        "https://m.skyedaily.com/news_view.html?ID=316100",
+        "https://news.bizwatch.co.kr/article/market/2026/12/11/0019",
+        "https://news.dealsitetv.com/articles/179959",
+        "https://news.mtn.co.kr/article/2026121116052969832",
+        "https://news.tf.co.kr/read/economy/2400150.htm",
+        "https://theviewers.co.kr/View.aspx?No=4354574",
+        "https://www.ajunews.com/view/20261211144438035",
+        "https://www.asiatime.co.kr/article/20261211500261",
+        "https://www.bloter.net/news/articleView.html?idxno=681114",
+        "https://www.busan.com/view/busan/view.php?code=2026121115375064962",
+        "https://www.businessplus.kr/news/articleView.html?idxno=121351",
+        "https://www.cbci.co.kr/news/articleView.html?idxno=635631",
+        "https://www.cnbizm.com/news/articleView.html?idxno=324650",
+        "https://www.consumuch.com/news/articleView.html?idxno=79816",
+        "https://www.dnews.co.kr/uhtml/view.jsp?idxno=202612131111588580044",
+        "https://www.econovill.com/news/articleView.html?idxno=760527",
+        "https://www.edaily.co.kr/News/Read?newsId=03004486645677536&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+        "https://www.ekn.kr/web/view.php?key=20261211020042260",
+        "https://www.financialpost.co.kr/news/articleView.html?idxno=306453",
+        "https://www.fntimes.com/html/view.php?ud=202612111534001525179ad43907_18",
+        "https://www.g-enews.com/view.php?ud=20261211150349572153ddfb15a_1",
+        "https://www.greenpostkorea.co.kr/news/articleView.html?idxno=308342",
+        "https://www.hankyung.com/article/202612113751r",
+        "https://www.huffingtonpost.kr/article/262859",
+        "https://www.insightkorea.co.kr/news/articleView.html?idxno=261163",
+        "https://www.insnews.co.kr/news/articleView.html?idxno=94379",
+        "https://www.investchosun.com/site/data/html_dir/2026/12/11/2026121180104.html",
+        "https://www.job-post.co.kr/news/articleView.html?idxno=244791",
+        "https://www.joongang.co.kr/article/25486774",
+        "https://www.livebiz.today/news/articleView.html?idxno=207527",
+        "https://www.m-i.kr/news/articleView.html?idxno=2030053",
+        "https://www.mediapen.com/news/view/1144237",
+        "https://www.news2day.co.kr/article/20261211500223",
+        "https://www.newsian.co.kr/news/articleView.html?idxno=103085",
+        "https://www.newsinside.kr/news/articleView.html?idxno=5069218",
+        "https://www.newsis.com/view/NISX20261211_0003905688",
+        "https://www.newsmap.co.kr/news/articleView.html?idxno=6745",
+        "https://www.newspim.com/news/view/20261211000813",
+        "https://www.nocutnews.co.kr/news/6620615?utm_source=naver&utm_medium=article&utm_campaign=20261211154527",
+        "https://www.pinpointnews.co.kr/news/articleView.html?idxno=513556",
+        "https://www.redian.org/news/articleView.html?idxno=257819",
+        "https://www.segye.com/newsView/20261211511347?OutUrl=naver",
+        "https://www.seoul.co.kr/news/economy/2026/12/11/20261211500204?wlog_tag3=naver",
+        "https://www.shinailbo.co.kr/news/articleView.html?idxno=5094124",
+        "https://www.siminilbo.co.kr/news/newsview.php?ncode=1160270007219077",
+        "https://www.sisajournal.com/news/articleView.html?idxno=397328",
+        "https://www.sisaon.co.kr/news/articleView.html?idxno=206873",
+        "https://www.smarttoday.co.kr/ko-kr/articles/114556",
+        "https://www.socialvalue.kr/news/view/1065592483479715",
+        "https://www.wolyo.co.kr/news/articleView.html?idxno=322020",
+        "https://www.yna.co.kr/view/AKR20261211109651008?input=1195m",
+        "https://www.ziksir.com/news/articleView.html?idxno=156709"
+      ],
+      "section": "국내 M&A",
+      "headline": "한국투자금융지주, 카디프생명 인수 계약…\"생명보험업 진출\" · 약 850억 원",
+      "additional_link": "http://www.popcornnews.net/news/articleView.html?idxno=143821",
+      "references": [
+        [
+          "- 중요 후속:",
+          "KDB생명 접은 한투, 850억원에 카디프생명 지분 100% 인수",
+          "https://www.investchosun.com/site/data/html_dir/2026/12/11/2026121180104.html"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "signed",
+      "terms": [
+        "price:850억원",
+        "stage:confirmed",
+        "stake-ratio:100",
+        "status:contract"
+      ]
+    },
+    {
+      "event_id": "event:deal:ts트릴리온|폴라리스우노|acquisition",
+      "source": "https://www.newsis.com/view/NISX20261211_0003906069",
+      "also": [
+        "http://www.paxetv.com/news/articleView.html?idxno=289287",
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211901379",
+        "https://dealsite.co.kr/articles/174559",
+        "https://view.asiae.co.kr/article/2026121119451014604",
+        "https://www.nbntv.kr/news/articleView.html?idxno=341280"
+      ],
+      "section": "국내 M&A",
+      "headline": "우노머티리얼즈, TS트릴리온 경영권 인수 계약…305억 규모",
+      "additional_link": "http://www.paxetv.com/news/articleView.html?idxno=289287",
+      "references": [
+        [
+          "- 관련 공시 1건 |",
+          "공시: 타법인 주식 취득",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211901379"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "signed",
+      "terms": [
+        "condition:control-transfer",
+        "price:305억원",
+        "stage:confirmed",
+        "stake-ratio:51",
+        "status:contract"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:코오롱인더스트리소재사업부",
+      "source": "http://amenews.kr/news/view.php?idx=69087",
+      "also": [
+        "http://www.biztribune.co.kr/news/articleView.html?idxno=364179",
+        "http://www.thefirstmedia.net/news/articleView.html?idxno=216199",
+        "https://biz.newdaily.co.kr/site/data/html/2026/12/11/2026121150033.html",
+        "https://news.bizwatch.co.kr/article/industry/2026/12/11/0030",
+        "https://www.fnnews.com/news/202612110928051410",
+        "https://www.getnews.co.kr/news/articleView.html?idxno=890440",
+        "https://www.naeil.com/news/read/612035?ref=naver"
+      ],
+      "section": "국내 M&A",
+      "headline": "코오롱인더스트리, IMM PE에 전자재료 사업 매각 계약 체결",
+      "additional_link": "https://news.bizwatch.co.kr/article/industry/2026/12/11/0030",
+      "notes": [
+        "- 전체 매각 규모 2,208억 원 · 국내 영업양도 1,708억 원 · 중국 혜주법인 지분 500억 원"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "signed",
+      "terms": [
+        "price:2208억원",
+        "stage:confirmed",
+        "status:contract"
+      ]
+    },
+    {
+      "event_id": "event:deal:셀론텍|케이바이오1차|acquisition",
+      "source": "https://www.newsis.com/view/NISX20261211_0003905593",
+      "also": [
+        "http://www.hansbiz.co.kr/news/articleView.html?idxno=893190",
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211000290"
+      ],
+      "section": "국내 M&A",
+      "headline": "에쓰씨엔지니어링, 셀론텍 지분 매각 결정…510억 규모",
+      "additional_link": "http://www.hansbiz.co.kr/news/articleView.html?idxno=893190",
+      "notes": [
+        "- 계약 체결 | 관련 회사: 케이바이오1차"
+      ],
+      "references": [
+        [
+          "- 관련 공시 1건 |",
+          "공시: 타법인 주식 처분",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211000290"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "price:510억원",
+        "stage:confirmed",
+        "status:contract"
+      ]
+    },
+    {
+      "event_id": "event:deal:제이원글로벌|케이에프사호|acquisition",
+      "source": "https://www.pharmnews.com/news/articleView.html?idxno=308886",
+      "also": [
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211000661"
+      ],
+      "section": "국내 M&A",
+      "headline": "바이오플러스, 자회사 제이원글로벌 약 585억 원에 매각",
+      "notes": [
+        "- 관련 회사: 케이에프사호"
+      ],
+      "references": [
+        [
+          "- 관련 공시 1건 |",
+          "공시: 타법인 주식 처분",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211000661"
+        ]
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "price:585억원",
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:가스전|포스코인터내셔널|acquisition",
+      "source": "https://www.g-enews.com/view.php?ud=202612130447281948c1ed9d56c_1",
+      "section": "한국 연계 M&A",
+      "headline": "포스코인터내셔널, 셸 제치고 인니 대형 가스전 지분 20% 품나",
+      "notes": [
+        "- 대상 지역: 인도네시아"
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:deal:대진기계|에스엠국일|acquisition",
+      "source": "https://www.dailysportshankook.co.kr/news/articleView.html?idxno=436628",
+      "also": [
+        "https://www.thelec.kr/news/articleView.html?idxno=66750"
+      ],
+      "section": "국내 M&A",
+      "headline": "에스엠국일, 370억원에 대진기계 인수 계약…ESS·반도체 장비 시장 진출",
+      "additional_link": "https://www.thelec.kr/news/articleView.html?idxno=66750",
+      "stage": "확정 딜/공시",
+      "deal_status": "signed",
+      "terms": [
+        "price:370억원",
+        "stage:confirmed",
+        "status:contract"
+      ]
+    },
+    {
+      "event_id": "event:deal:케이엑스엔코|케이엑스이노베이션|merger",
+      "source": "https://www.vegannews.co.kr/news/article.html?no=421789",
+      "section": "국내 M&A",
+      "headline": "케이엑스이노베이션, 케이엑스엔코 흡수합병",
+      "references": [
+        [
+          "",
+          "합병 공시",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211000560"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:리듬파마",
+      "source": "https://www.newsway.co.kr/news/view?ud=2026121321442695552",
+      "also": [
+        "https://www.mdtoday.co.kr/news/articleView.html?idxno=631307",
+        "https://www.medicopharma.co.kr/news/articleView.html?idxno=70930"
+      ],
+      "section": "해외 주요 M&A",
+      "headline": "아스트라제네카, 美 리듬파마 인수 추진",
+      "additional_link": "https://www.mdtoday.co.kr/news/articleView.html?idxno=631307",
+      "notes": [
+        "- 협상 보도액 약 100억 달러 · 인수 조건 논의 중",
+        "- 대상 지역: 미국"
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:deal:dl케미칼|여천ncc|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211000375",
+      "also": [
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211000418"
+      ],
+      "section": "주요 공시",
+      "headline": "여천NCC - 주요사항보고서(영업양수결정)",
+      "notes": [
+        "- 관련 회사: DL케미칼, 한화솔루션",
+        "- 대상 지역: 한국"
+      ],
+      "references": [
+        [
+          "- 관련 공시 1건 |",
+          "공시: 영업 양수",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211000418"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:더블다운인터액티브|더블유게임즈|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211000532",
+      "section": "주요 공시",
+      "headline": "더블유게임즈 - [기재정정]주요사항보고서(타법인주식및출자증권양수결정)",
+      "notes": [
+        "- 정정: 양수예정일자 2026.12.21→2026.12.28"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:소프트캠프|엔키화이트햇|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211000442",
+      "section": "주요 공시",
+      "headline": "소프트캠프, 엔키화이트햇 주식 약 43.3억 원에 처분 결정 · 처분 예정일 2026.12.11",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:lithiumco|posco홀딩스|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211800322",
+      "section": "주요 공시",
+      "headline": "POSCO홀딩스 - [기재정정]타법인주식및출자증권취득결정(자율공시)",
+      "notes": [
+        "- 정정: 취득내역 - 취득금액 1.11208조 원→1.00949조 원 · 취득내역 - 자기자본대비(%) 1.8→1.6 | 관련 회사: LithiumCo"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:nice|오메가7|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211801276",
+      "section": "주요 공시",
+      "headline": "NICE, 오메가7 주식 600억 원에 취득 결정 · 취득 예정일 2026.12.22",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:한화솔루션|한화임팩트|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211800965",
+      "section": "주요 공시",
+      "headline": "한화솔루션, 한화임팩트 주식 약 7,495억 원에 처분 결정 · 처분 예정일 2026.12.23",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:리벨리온|삼성전자|strategic-stake",
+      "source": "https://www.newsway.co.kr/news/view?ud=2026121316250304823",
+      "also": [
+        "http://www.joseilbo.com/news/news_read.php?uid=581693&class=78&grp=",
+        "https://www.ajunews.com/view/20261213161845302",
+        "https://zdnet.co.kr/view/?no=20261213201725"
+      ],
+      "section": "지분투자",
+      "headline": "삼성전자, 리벨리온에 3000억 규모 지분 투자 추진",
+      "additional_link": "https://zdnet.co.kr/view/?no=20261213201725",
+      "stage": "전략적 투자",
+      "deal_status": "announced",
+      "terms": [
+        "price:2억달러",
+        "price:3000억원"
+      ]
+    },
+    {
+      "event_id": "event:capital-market:jwmt:ipo",
+      "source": "https://www.thelec.kr/news/articleView.html?idxno=66711",
+      "section": "스타트업·IPO",
+      "headline": "JWMT, 다음 주 코스닥 상장예비심사 청구",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:capital-market:메를로랩:ipo",
+      "source": "https://www.junggi.co.kr/news/articleView.html?idxno=38864",
+      "section": "스타트업·IPO",
+      "headline": "메를로랩, 코스닥 시장에 상장예비심사 신청",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "status:ipo-applied"
+      ]
+    },
+    {
+      "event_id": "event:funding:소모",
+      "source": "https://economist.co.kr/article/view/ecn202612110053",
+      "section": "스타트업·IPO",
+      "headline": "소모, 애니모카 브랜즈서 독립·신규 투자 유치…한국 중심 아시아 시장 공략",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:funding:픽클네트웍스:round:pre-a",
+      "source": "https://magazine.hankyung.com/business/article/202612114836b",
+      "section": "스타트업·IPO",
+      "headline": "픽클네트웍스, 25억원 규모 프리시리즈A 투자 유치 추진",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "process",
+      "terms": [
+        "funding-target:krw:25억",
+        "round:pre-a",
+        "status:funding-process"
+      ]
+    },
+    {
+      "event_id": "event:deal:조원태|한진칼|strategic-stake",
+      "source": "https://www.m-i.kr/news/articleView.html?idxno=2030190",
+      "also": [
+        "https://www.chosun.com/economy/industry-company/2026/12/11/ERWPQX73TZDLLI76G7CQQNLO4U/?utm_source=naver&utm_medium=referral&utm_campaign=naver-news",
+        "https://www.newscj.com/news/articleView.html?idxno=3456869"
+      ],
+      "section": "지배구조·상속·승계",
+      "headline": "조원태, 호반 제치고 한진칼 최대주주로…지분율 21.07%",
+      "additional_link": "https://www.chosun.com/economy/industry-company/2026/12/11/ERWPQX73TZDLLI76G7CQQNLO4U/?utm_source=naver&utm_medium=referral&utm_campaign=naver-news",
+      "stage": "전략적 투자",
+      "deal_status": "announced",
+      "terms": [
+        "stake-ratio:21.07"
+      ]
+    },
+    {
+      "event_id": "event:article:da5b2d74a09e09410c41c43c",
+      "source": "https://www.vegannews.co.kr/news/article.html?no=421767",
+      "section": "지배구조·상속·승계",
+      "headline": "바이브컴퍼니 최대주주 교체…에이아이블레이저 지분 25.72%",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:article:047a5f69bcc3b365c4ac6232",
+      "source": "http://www.press9.kr/news/articleView.html?idxno=88243",
+      "section": "지배구조·상속·승계",
+      "headline": "리가켐바이오 파트너 소티오, 최대주주 변경…ADC 개발 지속",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "condition:control-transfer"
+      ]
+    },
+    {
+      "event_id": "event:governance-analysis:영풍:2026-12-13",
+      "source": "https://www.newstopkorea.com/ko-kr/articles/49683",
+      "section": "지배구조·상속·승계",
+      "headline": "영풍·MBK, 이그니오 4000억 구주 인수 의혹 제기",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:article:eeab4ef1b8c482522608ed4f",
+      "source": "https://bizhankook.com/articles/wabisabi-holdings-bucket-studio-appeal.html",
+      "section": "법·제도",
+      "headline": "버킷스튜디오 인수 실패한 와비사비홀딩스, 가처분 기각에 즉시항고",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    }
+  ]
+}

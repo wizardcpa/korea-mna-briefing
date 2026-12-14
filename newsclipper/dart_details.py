@@ -322,6 +322,10 @@ def extract_dart_transaction_detail(
     if transaction_type in {"acquisition", "sale"}:
         if country := _target_nationality(rows, role_values["target"], continued_rows):
             result["dart_target_nationality"] = country
+    if transaction_type == "merger":
+        from newsclipper.market_subjects import merger_address_rows
+        if location := merger_address_rows(rows, continued_rows):
+            result["dart_absorbed_company_location"] = location
     if transaction_type == "merger" and _has_internal_merger_evidence(
         document,
         issuer=issuer,

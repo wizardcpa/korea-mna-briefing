@@ -10,6 +10,7 @@ from functools import lru_cache
 
 from newsclipper.amounts import canonical_korean_won_amount, iter_korean_won_amounts
 from newsclipper.models import ClassifiedItem
+from newsclipper.full_acquisitions import full_acquisitions
 from newsclipper.transaction_evidence import current_disposal_parties
 
 
@@ -62,6 +63,10 @@ class Leg:
 
     @property
     def key(self):
+        if self.kind == "merger-review":
+            return "event:deal:" + "|".join(sorted((self.actor.casefold(), self.target.casefold()))) + "|merger"
+        if self.kind == "full-acquisition":
+            return "event:deal:" + "|".join(sorted((self.actor, self.target))) + "|acquisition"
         return "event:leg:" + "|".join((self.kind, self.actor, self.target, self.scope))
 
 
@@ -304,6 +309,38 @@ def _group_variant_legs(legs: set) -> dict:
     return mapping
 
 
+def _affiliate_merger_reviews(items):
+    """A proposed subsidiary merger can follow the parent's abandoned sale talks."""
+    rows = [r for r in items if r.item.origin != "dart" and "합병" in r.item.title
+            and re.search(r"합병\s*(?:검토|설|시\b|카드|방안)", r.item.title)
+            and not re.search(r"승인|체결|완료|부인|합병\s*(?:무산|철회|불발)", r.item.title)]
+    anchors = set()
+    for row in rows:
+        for m in re.finditer(
+            rf"({_TOKEN})(?:와|과)\s+({_TOKEN})(?:은|는|이|가)\s+각각\s+자회사\s+"
+            rf"({_TOKEN})(?:와|과)\s+({_TOKEN})(?:을|를)\s+(?:흡수)?합병하는\s+방안을\s+검토하고\s+있다",
+            row.item.raw_snippet,
+        ):
+            if len(set(m.groups())) == 4 and all(v in row.item.title for v in m.groups()[2:]):
+                anchors.add(m.groups())
+    for row in rows:
+        candidates = set()
+        for parent_a, parent_b, a, b in anchors:
+            title = row.item.title
+            if a in title and b in title:
+                candidates.add(Leg("merger-review", a, b, "subsidiaries"))
+                continue
+            # A research headline can name the parent. Require its own
+            # excerpt to identify both subsidiaries as merger parties.
+            if ((a in title or b in title) and re.search(r"합병\s*시\b", title)
+                    and any(parent in title or re.sub(r"^[A-Z]{2,4}(?=[가-힣])", "", parent) in title
+                            for parent in (parent_a, parent_b))
+                    and re.search(rf"{re.escape(a)}(?:이|가)\s+{re.escape(b)}(?:을|를)\s+흡수합병", row.item.raw_snippet)):
+                candidates.add(Leg("merger-review", a, b, "subsidiaries"))
+        if len(candidates) == 1:
+            yield id(row), candidates.pop()
+
+
 def partition_transactions(items: list[ClassifiedItem]):
     """Return evidenced dossiers and unassigned observations; ambiguity never bridges two legs."""
     direct = {}
@@ -311,9 +348,20 @@ def partition_transactions(items: list[ClassifiedItem]):
     # The existing intra-group reconciler has already bound owner, holding
     # and buyer to a primary source. Never reparse a weaker subset of it.
     protected = {id(row) for row in items if row.item.metadata.get("reconciled_internal_transfer")}
+    dated = [r for r in items if id(r) not in protected and _day(r)]
+    whole = full_acquisitions(dated)
+    direct.update(_affiliate_merger_reviews(dated))
     for row in items:
+        if str(row.item.metadata.get("_transaction_leg", "")).startswith("event:deal:"):
+            row.item.metadata.pop("_full_purchase_target", None)
+            row.item.metadata.pop("_corroborated_sale_target", None)
+            row.item.metadata.pop("_coalesced_event_id", None)
         row.item.metadata.pop("_transaction_leg", None)
-        if id(row) in protected or not _day(row):
+        if id(row) in protected or id(row) in direct or not _day(row):
+            continue
+        if id(row) in whole:
+            actor, target, sellers = whole[id(row)]
+            direct[id(row)] = Leg("full-acquisition", actor, target, "+".join(sellers))
             continue
         leg = _reported_disposal(row.item.title) if row.item.origin != "dart" else None
         if not leg:
@@ -356,7 +404,22 @@ def partition_transactions(items: list[ClassifiedItem]):
             row.item.metadata["_transaction_leg"] = leg.key
             if row.item.origin == "dart":
                 continue
-            if leg.kind == "remaining-stake":
+            if leg.kind == "full-acquisition":
+                row.item.metadata["_coalesced_event_id"] = leg.key
+                row.item.metadata["_full_purchase_target"] = leg.target
+                row.item.metadata["_corroborated_sale_target"] = {
+                    "kind": "full-acquisition", "parties": {"buyer": leg.actor, "target": leg.target},
+                }
+                row.tags = [tag for tag in row.tags if tag != "우선협상대상자 선정"]
+                row.event_type, row.control_effect = "mna", "control_transfer"
+            elif leg.kind == "merger-review":
+                row.item.metadata["_coalesced_event_id"] = leg.key
+                row.event_type, row.stage, row.deal_status = "mna", "진행 중 딜/매각설", "review"
+                row.item.metadata["_corroborated_sale_target"] = {
+                    "kind": "merger-review", "parties": {"participant": leg.actor, "other": leg.target},
+                }
+                row.tags = ["합병 검토"]
+            elif leg.kind == "remaining-stake":
                 row.event_type, row.control_effect = "mna", "control_transfer"
             elif leg.kind == "conversion":
                 row.event_type, row.control_effect = "minority_equity", "unknown"

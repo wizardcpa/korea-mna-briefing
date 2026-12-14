@@ -38,6 +38,7 @@ from newsclipper.issues import (
 )
 from newsclipper.models import ClassifiedItem
 from newsclipper.transaction_dossiers import group_stem, partition_transactions
+from newsclipper.same_event_reports import corroborated_holder_result, scheduled_merger_coverage
 from newsclipper.taxonomy import (
     CONTROL_BUSINESS_TRANSFER,
     CONTROL_JOINT,
@@ -2453,6 +2454,10 @@ def _cluster_primary_event_types(cluster: IssueCluster) -> set[str]:
     ]
     primary_types = {effective_event_type(item) for item in primary_items}
     primary_types.discard("review")
+    if primary_types == {EVENT_GOVERNANCE, EVENT_MINORITY_EQUITY} and corroborated_holder_result(primary_items):
+        return {EVENT_GOVERNANCE}
+    if primary_types == {EVENT_GOVERNANCE, EVENT_MNA} and scheduled_merger_coverage(primary_items):
+        return {EVENT_MNA}
     if (primary_types == {EVENT_MNA, EVENT_MINORITY_EQUITY}
             and all((row.item.metadata.get("_corroborated_sale_target") or {}).get("kind") == "joint_venture_sale"
                     for row in primary_items)

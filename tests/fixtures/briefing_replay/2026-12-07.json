@@ -35,7 +35,7 @@
       "name": "삼성 모덱서스 인수 협상과 증권가 평가",
       "match_source_urls": ["2026120612362674277", "/2657430", "idxno=90000090195"],
       "title_contains_any": ["모덱서스", "데이터센터 냉각"],
-      "same_event_source_urls": ["2026120612362674277", "idxno=90000090195"],
+      "same_event_source_urls": ["2026120612362674277", "idxno=90000090195", "20261205163358"],
       "card_count": 1,
       "public_section": "한국 연계 M&A",
       "forbidden_related_companies": ["하만", "냉각기업"],

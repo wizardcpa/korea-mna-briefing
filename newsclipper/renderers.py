@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from newsclipper.proposal_clusters import proposal
 from newsclipper.sale_packages import sale_package
+from newsclipper.market_subjects import absorption_pair
 
 from newsclipper.sale_objects import named_share_sale, subsidiary_sale
 from newsclipper.tender_responses import pending_tender
@@ -84,6 +85,7 @@ from newsclipper.event_semantics import (
 from newsclipper.diligence import diligence_schedule, visible_diligence_month
 from newsclipper.event_history import (
     unpriced_acquisition_response,
+    negotiated_price_only,
     filing_headline_facts,
     _canonical_decimal_text,
     _current_named_executive_departure,
@@ -130,6 +132,7 @@ from newsclipper.filing_parties import is_form_label
 from newsclipper.models import Briefing, ClassifiedItem
 from newsclipper.preflight import canonical_article_url, coalesce_history_event_clusters
 from newsclipper.sources.title_recovery import complete_headline_prefix, is_truncated_title
+from newsclipper.same_event_reports import corroborated_holder_result
 from newsclipper.taxonomy import (
     split_launch_entity,
     CONTROL_INTERNAL_REORGANIZATION,
@@ -1963,6 +1966,16 @@ def _telegram_cluster_lines(
     if source is not None and (filing := supporting_transaction_filing(cluster)):
         link_at = next(i for i, line in enumerate(lines) if "원문 열기 ↗</a>" in line)
         lines[link_at] += " · " + _telegram_link(filing["source_url"], filing["label"])
+    if source is not None and (pair := absorption_pair(primary.item)) and primary.item.origin != "dart":
+        market = primary.item.metadata.get("_publication_target_market") or {}
+        links = {proof.get("source_url", "") for proof in market.get("evidence", [])
+                 if proof.get("basis") == "absorption_filing_address" and proof.get("target") == pair[1]}
+        if market.get("country") == "KR" and len(links) == 1:
+            url = links.pop()
+            if (re.fullmatch(r"https://dart[.]fss[.]or[.]kr/dsaf001/main[.]do[?]rcpNo=[0-9]{14}", url)
+                    and all(row.item.url != url for row in cluster.items)):
+                link_at = next(i for i, line in enumerate(lines) if "원문 열기 ↗</a>" in line)
+                lines[link_at] += " · " + _telegram_link(url, "합병 공시")
     if source is not None and (result := result_for_items(cluster.items)):
         # Link values supplied by another captured article as well as the
         # official filing. Existing card members already get source links.
@@ -2262,6 +2275,8 @@ def _cluster_transaction_amount(
     if funding_amount_review(cluster).get("suppress_amount") or any(
         item.item.metadata.get("_publication_amount") == "omit" for item in cluster.items
     ):
+        return ""
+    if negotiated_price_only(cluster.items):
         return ""
     primary_amount = _transaction_amount(primary)
     amounts = [
@@ -2612,6 +2627,8 @@ def _telegram_delivered_facts(
         delivered.update(_telegram_link_title_facts(filing))
     if any(item.item.metadata.get("_publication_amount") == "omit" for item in cluster.items):
         delivered = {fact for fact in delivered if not fact.startswith(("amount:", "funding-target:", "price:", "deal-field:transaction-value:"))}
+    if negotiated_price_only(cluster.items):
+        delivered = {fact for fact in delivered if not fact.startswith("price:")}
     return delivered
 
 
@@ -3489,6 +3506,8 @@ def _is_public_governance_cluster(cluster: IssueCluster) -> bool:
         for item in cluster.items
     ):
         return True
+    if corroborated_holder_result(cluster.items):
+        return True
     if any(_has_named_current_governance_action(item) for item in cluster.items):
         return True
     if any(
@@ -3741,6 +3760,39 @@ def _valid_dart_party_name(value: object) -> str:
     return party
 
 
+def _unique_deal_headlines(clusters, exclusions):
+    """Last check on the published text, across sections and split history IDs.
+
+    Keep source records separate. Filing templates and truncated headlines
+    can describe unrelated instruments and are never keys for suppression.
+    """
+    winners = {}
+    hidden = set()
+    for cluster in clusters:
+        if cluster.representative.item.origin == "dart" or effective_event_type(cluster.representative) != EVENT_MNA:
+            continue
+        title = delivery_cluster_title(cluster)
+        key = re.sub(r"\s+", " ", html.unescape(title)).strip()
+        if (len(key) < 12 or key.endswith(("…", "...", "⋯")) or not re.search(r"인수|매각|합병|공개매수|영업양[수도]", key)
+                or any(row.item.origin == "dart" for row in cluster.items)):
+            continue
+        winner = winners.get(key)
+        if winner is None:
+            winners[key] = cluster
+            continue
+        # The main grouping pass retains supporting sources. If an alternate
+        # event ID still escapes, never mark that unseen ID as delivered.
+        winner, duplicate = sorted(
+            (winner, cluster), key=lambda c: (len(c.items), _telegram_editorial_sort_key(c)), reverse=True)
+        winners[key] = winner
+        hidden.add(id(duplicate))
+        if exclusions is not None:
+            exclusions.append({"event_id": history_event_id(duplicate), "title": title,
+                               "public_section": _telegram_public_section(duplicate),
+                               "reason": "duplicate_display_headline"})
+    return [cluster for cluster in clusters if id(cluster) not in hidden]
+
+
 def _select_telegram_clusters(
     briefing: Briefing,
     all_clusters: list[IssueCluster],
@@ -3761,6 +3813,7 @@ def _select_telegram_clusters(
              "public_section": _telegram_public_section(cluster), "reason": "low_value_dart_correction"}
             for cluster in all_clusters if id(cluster) not in selectable_ids
         )
+    selectable_clusters = _unique_deal_headlines(selectable_clusters, exclusions)
     # Highlights no longer reserve slots or repeat titles above the body.
     # Keep the return shape for old callers while selecting every card once.
     top_clusters: list[IssueCluster] = []
@@ -4409,6 +4462,12 @@ def _cluster_display_section(cluster: IssueCluster) -> str:
 def _telegram_policy_section(cluster: IssueCluster) -> str:
     """Map stable internal taxonomy to simpler reader-facing sections."""
 
+    # A former bidder's injunction or appeal is a legal follow-up. The
+    # price of a subsequent sale in the snippet is not the appeal's price.
+    if cluster.items and all(row.item.origin != "dart" and re.search(
+            r"인수(?:에)?\s*(?:실패한|실패했던|무산된).{1,45}가처분.{0,20}(?:항고|기각|인용|각하)",
+            row.item.title) for row in cluster.items):
+        return LEGAL_POLICY_SECTION
     if all(row.item.metadata.get("_mandatory_tender_policy") for row in cluster.items):
         return LEGAL_POLICY_SECTION
     if history_event_id(cluster).startswith("event:policy:") or (
@@ -4716,6 +4775,8 @@ def _card_amount_tag(cluster: IssueCluster, primary: ClassifiedItem, lines: list
     # 거래 규모는 1000억원 안팎" -- the figure covers more than the named target.
     joint = any(_CARD_JOINT_TARGETS.search(member.item.raw_snippet) for member in cluster.items
                 if member.item.origin != "dart")
+    if negotiated_price_only(cluster.items):
+        return "협상 보도액 " + prefix + text
     return prefix + text + (" 거론" if hedged else "") + ("(복수 대상 합산)" if joint else "")
 
 
@@ -6239,7 +6300,7 @@ def _corroborated_cluster_parties(cluster: IssueCluster) -> dict[str, str]:
 # 12/09 "- 관련 회사: 최대" (삼성전자 "최대 20조원"), DART table labels read
 # as parties ("금액", "매출 등", "채권 잔액") and 12/08 "기타수익거래".
 _NOT_COMPANY_WORDS = frozenset({"최대", "최소", "최고", "최초", "최근", "최종", "규모", "총액", "기타수익거래",
-                                "기타비용거래", "자대위", "커뮤니티", "회사간", "주요주주", "과반", "재협상"})
+                                "기타비용거래", "자대위", "커뮤니티", "회사간", "주요주주", "과반", "재협상", "설계"})
 
 
 def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
