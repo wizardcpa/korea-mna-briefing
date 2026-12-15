@@ -1,0 +1,215 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-12-16:49670959698",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-12-16",
+  "generated_at": "2026-12-15T23:15:44.854657+00:00",
+  "sent_at": "2026-12-15T23:16:20+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "49670959698",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "f1ad55ce8fa0da5defde7afa533f184be0975a1a",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/49670959698"
+  },
+  "artifact": {
+    "name": "ma-briefing-49670959698",
+    "telegram_path": "2026-12-16/telegram.txt",
+    "briefing_json_path": "2026-12-16/briefing.json"
+  },
+  "source_message": {
+    "sha256": "9aaf50484fedcbc71cc22d042b0b5f05aedc60937a988069f67ff22d346ad687",
+    "utf8_bytes": 7576,
+    "visible_utf16_length": 2055
+  },
+  "briefing": {
+    "card_count": 32,
+    "card_count_basis": "rendered_headlines",
+    "event_count": 32,
+    "event_ids": [
+      "event:ownership-transfer:유수홀딩스",
+      "event:deal:고려아연|이그니오|acquisition",
+      "event:deal:sk하이닉스|삼성전자|acquisition",
+      "event:deal:dl에프엔씨|산은인베스트|acquisition",
+      "event:article:0cf3ddfe37db1ebf8a6f412c",
+      "event:ownership-transfer:그린파워",
+      "event:ownership-transfer:sgc에너지",
+      "event:ownership-transfer:cps",
+      "event:alias:롯데카드매각|acquisition",
+      "event:article:e0f4a332df9a226d97c89420",
+      "event:article:f86b9f256416214636af54a6",
+      "event:deal:경남은행|부산은행|merger",
+      "event:ownership-transfer:스틱",
+      "event:ownership-transfer:우성제약",
+      "event:article:f6d9dd8c728d7130500b8bd9",
+      "event:ownership-transfer:아이파크영창",
+      "event:article:2eb79f7a0fd6209ff77ac075",
+      "event:ownership-transfer:안기",
+      "event:ownership-transfer:에스텍",
+      "event:deal:멤레이비티|수국1호조합|acquisition",
+      "event:deal:bkfengineers|otak|acquisition",
+      "event:deal:sk실트론주sksiltronco|두산|acquisition",
+      "event:deal:발라컴퍼니|아센디오|acquisition",
+      "event:deal:아리바이오|에코글로우|acquisition",
+      "event:deal:아이앤텍|한국정보인증|acquisition",
+      "event:article:f086418aecd014857de7c868",
+      "event:funding:엘에스바이오:round:pre-a:tranche:1",
+      "event:funding:올리브랩스:round:seed",
+      "event:funding:베이스벤처스서:round:seed",
+      "event:funding:앵커기업",
+      "event:funding:78리서치랩:round:series-a",
+      "event:governance-analysis:현대홈쇼핑:2026-12-15"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:유수홀딩스": [
+        "control:control_transfer",
+        "status:tender-offer"
+      ],
+      "event:deal:고려아연|이그니오|acquisition": [
+        "status:observed"
+      ],
+      "event:deal:sk하이닉스|삼성전자|acquisition": [
+        "stage:confirmed",
+        "status:contract",
+        "status:observed"
+      ],
+      "event:deal:dl에프엔씨|산은인베스트|acquisition": [
+        "price:1000억원",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:article:0cf3ddfe37db1ebf8a6f412c": [
+        "stage:confirmed",
+        "status:contract",
+        "status:observed"
+      ],
+      "event:ownership-transfer:그린파워": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:sgc에너지": [
+        "price:2000억원"
+      ],
+      "event:ownership-transfer:cps": [
+        "status:observed"
+      ],
+      "event:alias:롯데카드매각|acquisition": [
+        "status:failed"
+      ],
+      "event:article:e0f4a332df9a226d97c89420": [
+        "status:failed"
+      ],
+      "event:article:f86b9f256416214636af54a6": [
+        "status:regulatory-review"
+      ],
+      "event:deal:경남은행|부산은행|merger": [
+        "party:부산은행",
+        "status:observed"
+      ],
+      "event:ownership-transfer:스틱": [
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:우성제약": [
+        "status:observed"
+      ],
+      "event:article:f6d9dd8c728d7130500b8bd9": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:아이파크영창": [
+        "status:observed"
+      ],
+      "event:article:2eb79f7a0fd6209ff77ac075": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:ownership-transfer:안기": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:에스텍": [
+        "filing:tender-result",
+        "status:tender-offer",
+        "status:tender-result-filed"
+      ],
+      "event:deal:멤레이비티|수국1호조합|acquisition": [
+        "control:control_transfer",
+        "filing:share-transfer-contract",
+        "party:멤레이비티",
+        "party:수국1호조합",
+        "party:어게인파트너스",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:bkfengineers|otak|acquisition": [
+        "party:otak",
+        "party:한미글로벌",
+        "status:observed"
+      ],
+      "event:deal:sk실트론주sksiltronco|두산|acquisition": [
+        "filing:share-acquisition",
+        "party:sk",
+        "party:두산"
+      ],
+      "event:deal:발라컴퍼니|아센디오|acquisition": [
+        "filing:share-acquisition",
+        "party:발라컴퍼니",
+        "party:아센디오"
+      ],
+      "event:deal:아리바이오|에코글로우|acquisition": [
+        "party:아리바이오",
+        "party:에코글로우",
+        "status:observed"
+      ],
+      "event:deal:아이앤텍|한국정보인증|acquisition": [
+        "party:아이앤텍",
+        "party:한국정보인증",
+        "price:288.9억원"
+      ],
+      "event:article:f086418aecd014857de7c868": [
+        "status:observed"
+      ],
+      "event:funding:엘에스바이오:round:pre-a:tranche:1": [
+        "round-tranche:1",
+        "round:pre-a"
+      ],
+      "event:funding:올리브랩스:round:seed": [
+        "party:베이스벤처스",
+        "party:카카오벤처스",
+        "round:seed"
+      ],
+      "event:funding:베이스벤처스서:round:seed": [
+        "round:seed"
+      ],
+      "event:funding:앵커기업": [
+        "status:observed"
+      ],
+      "event:funding:78리서치랩:round:series-a": [
+        "round:series-a"
+      ],
+      "event:governance-analysis:현대홈쇼핑:2026-12-15": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 229,
+        "telegram_sent_at": "2026-12-15T23:16:20+00:00",
+        "sha256": "9aaf50484fedcbc71cc22d042b0b5f05aedc60937a988069f67ff22d346ad687",
+        "utf8_bytes": 7576,
+        "visible_utf16_length": 2055,
+        "text": "M&amp;A 브리핑 · 2026.12.16 08:12 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>유수홀딩스, 스틱인베스트먼트 경영권 인수·공개매수 소식에 이틀째 상한가</b> · 약 1,258억 원\n<a href=\"http://www.econonews.co.kr/news/articleView.html?idxno=448654\">원문 열기 ↗</a> · 유사 보도 5건 | <a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=894521\">추가 보도</a>\n\n2. <b>산은인베스트, DL에프엔씨 1000억 인수…바이아웃 본격화</b>\n- 계약 체결\n<a href=\"https://www.newstopkorea.com/ko-kr/articles/49727\">원문 열기 ↗</a>\n\n3. <b>한국투자, 4년 연속 적자 카디프생명 인수…수익 다각화 과제</b>\n- 계약 체결\n<a href=\"https://www.naeil.com/news/read/612459?ref=naver\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.sisajournal-e.com/news/articleView.html?idxno=425795\">추가 보도</a>\n- 12/14 브리핑: <a href=\"https://www.yna.co.kr/view/AKR20261211109652008?input=1195m\">한국투자금융지주, 카디프생명 인수 계약…\"생명보험업 진출\" ↗</a>\n\n4. <b>SGC에너지, 그린파워 지분 매각…AI 데이터센터 사업 속도</b> · 2,000억 원\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=03808086645678848&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.mediapen.com/news/view/1144914\">추가 보도</a>\n\n5. <b>SGC에너지, 2000억 지분 매각…AI데이터센터 ‘실탄’ 확보</b>\n<a href=\"https://www.sentv.co.kr/article/view/sentv202612150176\">원문 열기 ↗</a>\n\n6. <b>롯데카드 재매각 또 불발…높은 몸값에 엑시트 7년째 난항</b>\n<a href=\"https://news.einfomax.co.kr/news/articleView.html?idxno=4449566\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.bloter.net/news/articleView.html?idxno=681426\">추가 보도</a>\n\n7. <b>\"BNK경남은행 합병 추진 즉각 중단\"</b>\n<a href=\"http://www.gnmaeil.com/news/articleView.html?idxno=600975\">원문 열기 ↗</a>\n\n8. <b>공정위 심사에 묶인 1년…두나무 몸값 하락에 매수청구 부담 눈덩이</b>\n<a href=\"https://www.dailian.co.kr/news/view/1727504/?sc=Naver\">원문 열기 ↗</a>\n\n9. <b>경남도의회, 부산·경남은행 합병 추진 중단 촉구 건의안 가결</b>\n- 관련 회사: 부산은행\n<a href=\"https://sateconomy.co.kr/news/view/1065597369820116\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"http://www.gimhaenews.co.kr/news/articleView.html?idxno=54636\">추가 보도</a>\n\n10. <b>몸집 줄이는 대기업들…사모펀드 품에 안기는 매각 기업, 도약의 기회일까</b>\n<a href=\"https://www.widedaily.com/news/articleView.html?idxno=306460\">원문 열기 ↗</a>\n\n11. <b>日 포스터전기, 에스텍 공개매수 사실상 실패…청약률 0.02%</b>\n- 공개매수 결과 공시\n<a href=\"https://www.hankyung.com/article/202612150507r\">원문 열기 ↗</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215000044\">공시: 공개매수결과보고서</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>고려아연·영풍, 5800억 이그니오 인수 공방...기업가치·경영판단 쟁점</b>\n<a href=\"https://www.womentimes.co.kr/news/articleView.html?idxno=108832\">원문 열기 ↗</a>\n\n2. <b>연말 초대형 M&amp;A 성과에 삼성전자·SK하이닉스 '눈길'</b>\n- 계약 체결\n<a href=\"https://daily.hankooki.com/news/articleView.html?idxno=1435708\">원문 열기 ↗</a>\n\n3. <b>SGC에너지, 그린파워 CPS 매각…AIDC 실탄 확보</b>\n<a href=\"https://news.dealsitetv.com/articles/180080\">원문 열기 ↗</a>\n\n4. <b>유수홀딩스 4년 매집한 미리…스틱이 공개매수 바이아웃</b>\n<a href=\"https://dealsite.co.kr/articles/174617\">원문 열기 ↗</a>\n\n5. <b>신라젠, 우성제약 인수 '성공적'…\"1년 만에 매출 100억 눈앞\"</b>\n<a href=\"https://www.mt.co.kr/thebio/2026/12/15/2026121514520196532\">원문 열기 ↗</a>\n\n6. <b>IBKS제25호스팩 1510원에 마감…셀트릭스 합병 승인 종목 20.13% 상승</b>\n<a href=\"https://www.job-post.co.kr/news/articleView.html?idxno=245461\">원문 열기 ↗</a>\n\n7. <b>아이파크영창, 회생 위해 매각 추진</b>\n<a href=\"https://www.naeil.com/news/read/612471?ref=naver\">원문 열기 ↗</a>\n\n8. <b>인니 정부, KB뱅크 경영권 인수 구상…2027년 목표</b>\n<a href=\"https://www.press9.kr/news/articleView.html?idxno=90205\">원문 열기 ↗</a>\n\n<b>[시장 동향·업계 해설]</b>\n1. <b>동아ST, 앱티스 인수 3년 만에 첫 기술수출…658억 투자 결실 성큼</b>\n<a href=\"https://www.apsk.co.kr/news/articleView.html?idxno=541342\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>엘에스바이오, 프리A 1차 투자유치 완료…'화깨수' 유통·혈당 제품 확대</b>\n<a href=\"https://www.mt.co.kr/future/2026/12/15/2026121510461321767\">원문 열기 ↗</a>\n\n2. <b>국제물류 업무도 AI가 '척척'…올리브랩스, 시드 투자 유치</b>\n- 관련 회사: 카카오벤처스, 베이스벤처스\n<a href=\"https://www.mt.co.kr/future/2026/12/15/2026121510373641912\">원문 열기 ↗</a> · 유사 보도 2건 | <a href=\"https://www.hellot.net/news/article.html?no=117179\">추가 보도</a>\n\n3. <b>올리브랩스, 카카오벤처스·베이스벤처스서 시드 투자 유치…포워딩 실무 대신 처리하는 AI 개발</b>\n<a href=\"https://platum.kr/archives/301173\">원문 열기 ↗</a>\n\n4. <b>중기부·K바이오 앵커기업, 스타트업 투자 유치까지 돕는다</b>\n<a href=\"https://www.fnnews.com/news/202612151848339622\">원문 열기 ↗</a>\n\n5. <b>78리서치랩, 시리즈 A 투자 유치…AI 보안·CTEM 기술로 글로벌 시장 공략</b>\n<a href=\"https://www.dailysecu.com/news/articleView.html?idxno=210254\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>현대홈쇼핑, 인적분할 완료…지배구조 개편 속도</b>\n<a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=894194\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>멤레이비티 - 최대주주변경을수반하는주식양수도계약체결</b>\n- 관련 회사: 수국1호조합, 어게인파트너스\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215901396\">원문 열기 ↗</a>\n\n2. <b>한미글로벌, Otak 주식 약 509.7억 원에 처분 결정 · 처분 예정일 2026.12.17</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000003\">원문 열기 ↗</a>\n\n3. <b>두산 - [기재정정]주요사항보고서(타법인주식및출자증권양수결정)</b>\n- 정정: 차입금에 관한 사항 (주1) 참조→(주2) 참조 (파란색으로 표시) | 관련 회사: SK\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215000229\">원문 열기 ↗</a>\n\n4. <b>아센디오 - [기재정정]주요사항보고서(타법인주식및출자증권양수결정)</b>\n- 관련 회사: 발라컴퍼니\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215000375\">원문 열기 ↗</a>\n\n5. <b>에코글로우, 아리바이오 주식 28억 원에 처분 결정 · 처분 예정일 2026.12.15</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215901316\">원문 열기 ↗</a>\n\n6. <b>한국정보인증, 아이앤텍 주식 288.9억 원에 취득 결정…취득 후 지분율 100% · 취득 예정일 2026.12.17</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215901617\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "collection_cutoff_at": "2026-12-15T23:12:49.064341+00:00",
+  "destination": "@mna_news_daily"
+}

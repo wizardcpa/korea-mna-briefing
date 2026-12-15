@@ -1,10 +1,10 @@
 {
   "schema": "korea-mna-briefing.telegram-delivery-latest.v1",
   "schema_version": 1,
-  "briefing_date": "2026-12-15",
-  "sent_at": "2026-12-14T23:14:53+00:00",
-  "run_id": "49416517069",
-  "receipt_id": "telegram:2026-12-15:49416517069",
-  "receipt_path": ".delivery-receipts/2026-12-15/49416517069.json",
-  "receipt_sha256": "c91efdfc7794618bb73b9f0e4325a53a8c137e0fd71173d9f4d5ad474eb9f01f"
+  "briefing_date": "2026-12-16",
+  "sent_at": "2026-12-15T23:16:20+00:00",
+  "run_id": "49670959698",
+  "receipt_id": "telegram:2026-12-16:49670959698",
+  "receipt_path": ".delivery-receipts/2026-12-16/49670959698.json",
+  "receipt_sha256": "899f28bb52f1bba740e724faffe6f3c9fff310a460352fa66e73900ff3f833c0"
 }
