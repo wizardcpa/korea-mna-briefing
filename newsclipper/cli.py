@@ -44,6 +44,8 @@ def main() -> int:
         help="Existing read-only history baseline for an authorized resend; successful delivery is still recorded in --event-ledger.",
     )
     parser.add_argument("--send-telegram", action="store_true")
+    parser.add_argument("--morning-review", action="store_true",
+                        help="Offer the normal morning dispatch for scheduled review and deliver at 08:35 KST.")
     parser.add_argument(
         "--delivery-receipt",
         default="",
@@ -86,12 +88,19 @@ def main() -> int:
         # Generation reads the separate baseline, so validate the eventual
         # recording destination before any message can be sent as well.
         load_event_ledger(event_ledger_path)
+    morning = None
+    if (args.morning_review and args.mode == "live" and args.send_telegram
+            and not args.send_on_holiday and not args.comparison_event_ledger
+            and args.delivery_receipt_latest and event_ledger_path is not None):
+        from newsclipper.morning_review import MorningReview
+        morning = MorningReview.for_workflow(Path(args.delivery_receipt_latest).parent)
     briefing, outputs = run_pipeline(
         mode=args.mode,
         out_dir=out_dir,
         since_hours=since_hours,
         max_per_query=args.max_per_query,
         event_ledger_path=comparison_event_ledger_path,
+        **({"morning_review": morning} if morning else {}),
         geography_cache_path=Path(args.geography_cache) if args.mode == "live" and args.geography_cache else None,
     )
     print(f"Generated {len(briefing.items)} classified items")
@@ -101,6 +110,8 @@ def main() -> int:
     if args.send_telegram:
         text = outputs["telegram"].read_text(encoding="utf-8")
         sent_messages = prepare_telegram_messages(text)
+        if morning:
+            morning.wait_to_send()
         responses = send_telegram_message(text)
         if args.delivery_receipt:
             delivered_facts = briefing.delivered_event_facts or {}

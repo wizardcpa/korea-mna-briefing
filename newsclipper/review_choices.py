@@ -144,5 +144,63 @@ def parse_choices(raw: bytes, packet: dict, source_cards: list[dict]) -> dict:
         else:
             _require(set(hold) == {"id", "reason", "quote"})
             _non_deal(reason, card, quote, packet)
+        if "options" in packet:
+            _require(hold in packet["options"])
     _require(not seen.intersection(retained))
     return {"holds": holds, "watch": watch}
+
+
+def _short_quotes(card, packet):
+    # A match only makes a decision available for review. The editor must
+    # still read the source excerpt, check the subject and rule out new facts.
+    title = card["title"]
+    for reason, pattern in (("market_only", _MARKET), ("support_only", _SUPPORT),
+                            ("demand_only", re.compile("중단"))):
+        if pattern.search(title):
+            yield reason, title[:90]
+    for text in _evidence(card):
+        match = re.search(r"(?:19|20)\d\d년", text) or _PAST.search(text)
+        if match:
+            yield "retrospective", match.group(0)
+    for day in packet["prior"]:
+        for old in day["titles"]:
+            # A shared name alone cannot establish a repeated story.
+            for action in _ACTION.finditer(title[:90]):
+                fragment = title[:action.end()]
+                if len(fragment) >= 6 and fragment in old:
+                    yield "repeated", fragment
+
+
+def review_options(packet: dict, source_cards: list[dict]) -> list[dict]:
+    """Expose the exact safe operations to the scheduled task, never apply them here."""
+    options = []
+    cards = packet["cards"]
+    if len(cards) < 3:
+        return []
+    for c, source in zip(cards, source_cards, strict=True):
+        if _protected(source):
+            continue
+        for k, keeper in zip(cards, source_cards, strict=True):
+            if k is c or source.get("event_type") != keeper.get("event_type"):
+                continue
+            names = sorted(set(c["parties"] + k["parties"]), key=lambda s: (-len(s), s))
+            for name in names:
+                if not 2 <= len(name) <= 48 or not all(any(name in t for t in _evidence(row)) for row in (c, k)):
+                    continue
+                try:
+                    _duplicate(c, k, source, keeper, name)
+                except ValueError:
+                    continue
+                options.append(dict(id=c["id"], reason="duplicate", keep=k["id"], quote=name))
+                break
+        reasons = set()
+        for reason, quote in _short_quotes(c, packet):
+            if reason in reasons or not 2 <= len(quote) <= 90 or quote.strip() != quote:
+                continue
+            try:
+                _non_deal(reason, c, quote, packet)
+            except ValueError:
+                continue
+            options.append(dict(id=c["id"], reason=reason, quote=quote))
+            reasons.add(reason)
+    return options[:60]

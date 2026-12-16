@@ -139,6 +139,8 @@ def run_pipeline(
     max_per_query: int = 100,
     event_ledger_path: str | Path | None = None,
     geography_cache_path: str | Path | None = None,
+    *,
+    morning_review=None,
 ) -> tuple[Briefing, dict[str, Path]]:
     phase_started = time.perf_counter()
     phase_timings: dict[str, float] = {}
@@ -551,6 +553,14 @@ def run_pipeline(
     )
     outputs = write_outputs(briefing, Path(out_dir))
     record_phase("render_outputs")
+    if mode == "live" and morning_review is not None:
+        briefing = morning_review.review(briefing, outputs)
+        # Receipt, comparison ledger, and both audits follow the exact same visibility.
+        display_event_ids = briefing.display_event_ids
+        source_statuses = briefing.source_statuses
+        source_statuses["processing_seconds"] = phase_timings
+        preflight_diagnostics = source_statuses["preflight"]
+        record_phase("morning_review")
     if event_model_v2_shadow_path is not None:
         outputs["event_model_v2_shadow"] = event_model_v2_shadow_path
     review_path = Path(out_dir) / "review_queue.json"
@@ -558,6 +568,8 @@ def run_pipeline(
         quality_gate_result, generated_at=generated_at,
         delivered_event_ids=display_event_ids,
     )
+    if "morning_review" in source_statuses:
+        review_payload["morning_review"] = source_statuses["morning_review"]
     review_payload["editorial_candidates"] = [
         deepcopy(item.item.metadata["editorial_review"])
         for item in classified
@@ -2305,7 +2317,7 @@ def _build_collection_audit(
             "section_or_total_policy_excluded": section_policy_excluded_count,
             "post_quality_visibility_excluded": sum(
                 event_outcome_counts.get(reason, 0)
-                for reason in ("no_visible_material_delta", "low_value_dart_correction", "publication_eligibility")
+                for reason in ("no_visible_material_delta", "low_value_dart_correction", "publication_eligibility", "editorial_hold")
             ),
         },
         "item_outcome_counts": item_outcome_counts,

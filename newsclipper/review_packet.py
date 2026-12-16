@@ -9,9 +9,21 @@ from datetime import datetime
 from pathlib import Path
 
 from newsclipper.business_calendar import KST
+from newsclipper.review_choices import review_options
 
 _HEADLINE = re.compile(r"(?m)^\s*\d+\.\s+(?:<b>|<a\s+[^>]*>)([^\n\r]+?)(?:</b>|</a>)")
 _SAFE_FACT = re.compile(r"(?:status|stage|control|price|amount|round|stake-ratio|filing):[^\s<>/]{1,48}$")
+
+
+# Only allow public transaction cues, never a span of raw article copy.
+_CONTEXT = re.compile(
+    r"(?:19|20)\d{2}년|(?:지난|이달|오늘|전날|내년|지난해|작년|재작년|당시|과거|올해)|"
+    r"[1-9]\d?년\s*만에|\d{1,2}월\s*\d{1,2}일|\d[\d,.]*\s*(?:조원|억원|억|%|만주)|"
+    r"인수\s*효과|성과|결산|회고|분할등기|독립경영|시의회|도의회|노조|성명서|건의안|요구|촉구|반대|"
+    r"중단|검토|논의|협상|합의|철회|취소|부인|무산|포기|미확정|연기|추진|선정|승인|"
+    r"우선협상대상자|주식매매계약|합병|인수|매각|취득|공개매수|전환우선주|경영권|"
+    r"지분|투자|시드|유치|기술이전|계약|체결|해제|완료|종결|공시|상한가|거래량|주가|종가"
+)
 
 
 def _encode(data: dict) -> bytes:
@@ -27,6 +39,7 @@ def _label(text: str, limit: int = 150) -> str:
     # No article URLs, Telegram links, or raw receipt markup on the exchange branch.
     plain = re.sub(r"<[^>]+>", "", html.unescape(text))
     plain = re.sub(r"(?:https?://|www\.)\S+", "", plain, flags=re.I)
+    plain = re.sub(r"\S+@\S+|(?<!\d)0\d{1,2}[-. ]?\d{3,4}[-. ]?\d{4}(?!\d)", "", plain)
     return " ".join(plain.split())[:limit]
 
 
@@ -65,14 +78,18 @@ def _previous(directory: Path | None, today: str) -> list[dict]:
     return result
 
 
-def _card(card: dict, number: int, snippets: dict[str, str]) -> dict:
+def _card(card: dict, number: int, snippets: dict[str, str], names: set[str]) -> dict:
     title = _label(card["title"])
     sources = dict.fromkeys(_label(link["title"]) for link in card.get("source_links", []))
     primary = card.get("representative_article_id")
     excerpt = next((snippets.get(link["url"]) for link in card.get("source_links", [])
                     if primary and link.get("article_id") == primary and link.get("url")), None)
+    text = _label(excerpt or "", 400)
+    subjects = sorted((n for n in names if n in text), key=lambda n: (text.index(n), -len(n), n))[:8]
+    cues = list(dict.fromkeys(_CONTEXT.findall(text)))[:24]
+    hints = " · ".join(subjects + cues)[:180]
     return {
-        **({"snippet": _label(excerpt, 180)} if excerpt else {}),
+        **({"snippet": hints} if hints else {}),
         "id": number, "event_id": card["event_id"], "title": title,
         "section": card["public_section"], "status": card.get("status", "unknown"),
         "deal_status": card.get("deal_status", "unknown"),
@@ -90,7 +107,10 @@ def build_packet(briefing_json: dict, *, run_id: str, attempt: str,
         raise ValueError("Invalid workflow run or attempt")
     day = _kst(briefing_json.get("generated_at_kst") or briefing_json["generated_at"]).date().isoformat()
     cutoff = _kst(briefing_json.get("collection_cutoff_at_kst") or briefing_json["collection_cutoff_at"])
-    cards = [_card(card, n, snippets or {}) for n, card in enumerate(briefing_json["delivery_cards"], 1)]
+    names = {_label(n, 48) for card in briefing_json["delivery_cards"]
+             for n in card.get("transaction_parties", [])[:5] if 2 <= len(n) <= 48}
+    names.discard("")
+    cards = [_card(card, n, snippets or {}, names) for n, card in enumerate(briefing_json["delivery_cards"], 1)]
     visible = {c["event_id"] for c in cards}
     if len(visible) != len(cards):
         raise ValueError("Duplicate delivery identity")
@@ -113,5 +133,7 @@ def build_packet(briefing_json: dict, *, run_id: str, attempt: str,
             card["evidence"] = card["evidence"][:1]
     if len(_encode(packet)) > 59_000:
         packet["prior"] = packet["prior"][:1]
+    packet["options"] = review_options(packet, briefing_json["delivery_cards"])
+    packet["max_holds"] = min(10, len(cards) // 3)
     packet["digest"] = packet_digest(packet)
     return packet

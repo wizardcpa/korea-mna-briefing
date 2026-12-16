@@ -1,7 +1,7 @@
 import json
 from unittest import TestCase
 
-from newsclipper.review_choices import parse_choices
+from newsclipper.review_choices import parse_choices, review_options
 
 
 class ReviewChoicesTests(TestCase):
@@ -23,6 +23,64 @@ class ReviewChoicesTests(TestCase):
         payload = dict(**self.binding, schema="ma-review-result-v1", holds=holds, watch=[])
         payload.update(edits)
         return parse_choices(json.dumps(payload).encode(), self.packet, self.source)
+
+    def test_only_generated_options_allowed_even_for_another_valid_literal(self):
+        options = review_options(self.packet, self.source)
+        self.assertTrue(0 < len(options) <= 60)
+        self.assertEqual(options, review_options(self.packet, self.source))
+        chosen = next(x for x in options if x["id"] == 1 and x["keep"] == 2)
+        other = dict(chosen, quote=next(name for name in self.cards[0]["parties"] if name != chosen["quote"]))
+        # Both parties are in both headlines. Only one spelling was offered for this pair.
+        self.assertEqual(self.check(other)["holds"], [other])
+        self.packet["options"] = options
+        self.assertEqual(self.check(chosen)["holds"], [chosen])
+        with self.assertRaises(ValueError):
+            self.check(other)
+        with self.assertRaises(ValueError):
+            self.check(dict(chosen, id=True))  # True compares equal to integer 1 in Python.
+        self.packet["options"] = []
+        with self.assertRaises(ValueError):
+            self.check(chosen)
+        self.assertEqual(self.check(watch=[10]), {"holds": [], "watch": [10]})
+
+    def test_generated_options_protect_both_sides_and_distinct_terms(self):
+        self.source[0].update(source_links=[dict(origin="dart")])
+        self.source[1].update(presentation_kind="affiliate_merger_package")
+        self.source[2].update(public_section="주요 공시")
+        self.source[3].update(material_facts=["price:300억원"])
+        self.cards[4].update(deal_status="signed")
+        self.cards[5].update(title="가온전자, 다른기업 인수", parties=["가온전자", "다른기업"])
+        options = review_options(self.packet, self.source)
+        self.assertEqual({(x["id"], x["keep"]) for x in options},
+                         {(i, j) for i in (7, 8, 9) for j in (7, 8, 9) if i != j})
+        # Validate the evidence again if the underlying source changes.
+        self.packet["options"] = options
+        self.source[6].update(material_facts=["status:contract"])
+        with self.assertRaises(ValueError):
+            self.check(next(x for x in options if x["id"] == 7))
+
+    def test_generate_only_supported_reason_quotes_and_preserve_milestones(self):
+        for row in self.cards:
+            row["parties"] = []
+        self.cards[0].update(title="연말 M&A 성과", snippet="2020년 회사 인수 계약 체결")
+        self.cards[1].update(title="스타트업 투자 유치 돕는다")
+        self.cards[2].update(title="투자유치 소식에 상한가")
+        self.cards[3].update(title="시의회, 은행 합병 추진 중단 촉구")
+        self.cards[4].update(title="가온전자, 인적분할 완료", parties=["가온전자"])
+        self.packet["prior"] = [dict(date="2026-12-15", titles=["가온전자, 인적분할 마무리"])]
+        self.cards[5].update(title="신규 인수 계약 체결로 주가 상승")
+        self.cards[6].update(title="이사회, 합병 추진 중단")
+        self.cards[7].update(title="투자유치 소식에 상한가", status="updated")
+        self.cards[8].update(title="지난해 인수 후속 공시")
+        self.source[8].update(story_role="filing")
+        self.packet["options"] = options = review_options(self.packet, self.source)
+        self.assertEqual([(x["id"], x["reason"]) for x in options],
+                         [(1, "retrospective"), (2, "support_only"), (3, "market_only"),
+                          (4, "demand_only"), (5, "repeated")])
+        for option in options:
+            self.assertEqual(self.check(option)["holds"], [option])
+        with self.assertRaises(ValueError):
+            self.check(options[0], dict(options[2], quote="상한가"))
 
     def test_multiple_duplicates_keep_one_and_watch_only_held_candidates(self):
         third = dict(self.one, id=3)

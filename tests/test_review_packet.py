@@ -35,7 +35,7 @@ class ReviewPacketTests(TestCase):
 
     def test_binding_order_and_minimal_data(self):
         packet = self.packet(test=True, snippets={
-            "https://news.example/a": "본문 확인 " + "가" * 200 + "PRIVATE",
+            "https://news.example/a": "본문 확인 한빛전자 2020년 인수 test@example.org 010-1234-5678 " + "가" * 200 + "PRIVATE",
             "https://news.example/b": "PRIVATE",
         })
         self.assertEqual(packet["date"], "2026-12-16")
@@ -44,7 +44,8 @@ class ReviewPacketTests(TestCase):
         self.assertEqual([(c["id"], c["event_id"]) for c in packet["cards"]], [(1, "e2"), (2, "e1")])
         self.assertEqual([(c["id"], c["title"]) for c in packet["held"]], [(3, "보류된 거래")])
         self.assertEqual(packet["cards"][0]["evidence"], ["추가 보도"])
-        self.assertEqual(len(packet["cards"][0]["snippet"]), 180)
+        self.assertEqual(packet["cards"][0]["snippet"], "한빛전자 · 2020년 · 인수")
+        self.assertNotIn("본문 확인", json.dumps(packet, ensure_ascii=False))
         self.assertNotIn("https://", json.dumps(packet))
         self.assertNotIn("PRIVATE", json.dumps(packet))
         self.assertEqual(packet["digest"], packet_digest(json.loads(json.dumps(packet))))
