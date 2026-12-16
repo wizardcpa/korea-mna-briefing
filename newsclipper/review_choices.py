@@ -1,0 +1,148 @@
+"""Validate a run-bound, removal-only review. All text must already be in the packet."""
+from __future__ import annotations
+
+import json
+import re
+
+_BINDING = {"date", "run_id", "attempt", "test", "digest"}
+_GENERIC = re.compile(
+    r"(?:인수|매각|공개매수|투자|유치|투자유치|합병|기업|경영권|주식|지분|거래|사업부|계약|체결|최대|"
+    r"시드|스타트업|바이오|반도체|그룹|관계사|자회사|모회사|사모펀드|자산운용|최대주주|은행|국내|"
+    r"실적|CPS|PEF?|AI|M&A|IPO|[0-9.,%]+(?:억원?)?)", re.I)
+_TERM = ("status:", "price:", "amount:", "round:", "round-tranche:", "stake-ratio:", "condition:")
+_MILESTONE = re.compile(
+    r"계약\s*(?:체결|해지|해제|파기)|(?:매각|인수|합병|거래)\s*(?:완료|종결|철회|무산)|"
+    r"승인(?:했다|됐다|확정)|(?:가격|조건|기일)\s*변경|(?:우선협상대상자|우협)\s*선정")
+_PAST = re.compile(r"지난해|작년|재작년|과거|회고|돌아본|인수\s*효과|[1-9]\d*년\s*만에")
+_MARKET = re.compile(r"상한가|하한가|급등|급락|(?:원에?\s*)?마감|%\s*(?:상승|하락)|주가")
+_SUPPORT = re.compile(r"돕는|돕겠|지원(?:한다|사업|프로그램)|지원에\s*나|유치\s*지원|설명회|육성")
+_DEMAND = re.compile(r"촉구|요구|반대|중단하라|건의안")
+_ACTION = re.compile(r"인적분할|물적분할|흡수합병|공개매수|합병|인수|매각|투자유치")
+
+
+def _require(ok):
+    if not ok:
+        raise ValueError("Invalid morning review")
+
+
+def _unique_object(pairs):
+    result = dict(pairs)
+    _require(len(result) == len(pairs))
+    return result
+
+
+def _evidence(card):
+    return [card["title"], card.get("snippet", ""), *card.get("evidence", [])]
+
+
+def _protected(card):
+    return (
+        card.get("public_section") == "주요 공시"
+        or card.get("story_role") == "filing"
+        or card.get("origin") == "dart"
+        or any(card.get(k) for k in ("event_ids", "transaction_events", "presentation_kind", "related_filings"))
+        or any(link.get("origin") == "dart" or "dart.fss.or.kr/" in link.get("url", "")
+               for link in card.get("source_links", []))
+        or any(f.startswith(("filing:", "deal-field:")) for f in card.get("material_facts", []))
+    )
+
+
+def _names(card):
+    return {s.casefold() for s in card.get("parties", []) if len(s) >= 2 and not _GENERIC.fullmatch(s)}
+
+
+def _duplicate(card, kept, source, keeper, quote):
+    # Reject an indirect or generic match, and preserve every distinct commercial term.
+    _require(quote.casefold() in _names(card) | _names(kept))
+    _require(any(quote in s for s in _evidence(kept)))
+    _require(source.get("event_type") == keeper.get("event_type"))
+    _require(card["deal_status"] == kept["deal_status"])
+    _require(not _protected(keeper))
+    facts = {f for f in source.get("material_facts", []) if f.startswith(_TERM)}
+    _require(facts.issubset(keeper.get("material_facts", [])))
+    if _MILESTONE.search(card["title"]):
+        _require(set(_MILESTONE.findall(card["title"])) <= set(_MILESTONE.findall(kept["title"])))
+    # One seller can sell multiple subsidiaries, or a fund can invest in multiple targets.
+    left, right = _names(card), _names(kept)
+    common_party = any(
+        name != quote.casefold() and name not in quote.casefold() and quote.casefold() not in name
+        and all(any(name in s.casefold() for s in _evidence(c)) for c in (card, kept))
+        for name in left | right
+    )
+    _require(common_party or card["title"] == kept["title"]
+             or any(f.startswith(("price:", "amount:", "stake-ratio:")) for f in facts))
+    if left - right and right - left:
+        _require(any(n in part.casefold() for n in left - right for part in _evidence(kept))
+                 or any(n in part.casefold() for n in right - left for part in _evidence(card)))
+
+
+def _non_deal(reason, card, quote, packet):
+    title = card["title"]
+    _require(card["deal_status"] not in {"signed", "completed", "terminated"})
+    _require(not _MILESTONE.search(title))
+    if reason == "demand_only":
+        _require("중단" in quote and "중단" in title and "합병" in title)
+        _require(_DEMAND.search(title) or (title.startswith(('"', '“')) and
+                 re.search(r"도의회|시의회|노조|반대|건의|촉구|요구", card.get("snippet", ""))))
+        return
+    _require(card["deal_status"] != "failed" and card.get("status") != "updated")
+    if reason != "retrospective":
+        _require(not {"status:contract", "status:completed", "status:failed"}.intersection(card.get("facts", [])))
+    if reason == "retrospective":
+        earlier = any(int(y) < int(packet["date"][:4]) for y in re.findall(r"((?:19|20)\d\d)년", quote))
+        _require(_PAST.search(quote) or (earlier and re.search(r"성과|역사|회고|결산|돌아본", title)))
+    elif reason == "market_only":
+        _require(quote in title and _MARKET.search(quote))
+    elif reason == "support_only":
+        _require(quote in title and _SUPPORT.search(quote))
+    elif reason == "repeated":
+        _require(quote in title and any(n in quote.casefold() for n in _names(card)))
+        _require(any(quote in old and set(_ACTION.findall(title)) & set(_ACTION.findall(old))
+                     for day in packet.get("prior", []) if day["date"] < packet["date"]
+                     for old in day["titles"]))
+    else:
+        raise ValueError("Unsupported morning review reason")
+
+
+def parse_choices(raw: bytes, packet: dict, source_cards: list[dict]) -> dict:
+    """Reject the entire response on any invalid decision. No suggested text is rendered."""
+    _require(isinstance(raw, bytes) and len(raw) <= 65536)
+    try:
+        data = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_object)
+    except RecursionError as exc:
+        raise ValueError("Nested morning review") from exc
+    _require(isinstance(data, dict) and set(data) == _BINDING | {"schema", "holds", "watch"})
+    _require(data["schema"] == "ma-review-result-v1" and packet["schema"] == "ma-review-v1")
+    for key in _BINDING:
+        _require(type(data[key]) is type(packet[key]) and data[key] == packet[key])
+    holds, watch = data["holds"], data["watch"]
+    cards = packet["cards"]
+    _require(len(cards) == len(source_cards))
+    _require(len({c["event_id"] for c in cards}) == len(cards))
+    _require(isinstance(holds, list) and len(holds) <= min(10, len(cards) // 3))
+    _require(isinstance(watch, list) and len(watch) <= 5)
+    _require(all(type(i) is int for i in watch) and len(watch) == len(set(watch)))
+    _require(set(watch) <= {c["id"] for c in packet.get("held", [])})
+    seen, retained = set(), set()
+    for hold in holds:
+        _require(isinstance(hold, dict) and {"id", "reason", "quote"} <= set(hold))
+        i, reason, quote = hold["id"], hold["reason"], hold["quote"]
+        _require(type(i) is int and 1 <= i <= len(cards) and i not in seen)
+        seen.add(i)
+        card, source = cards[i-1], source_cards[i-1]
+        _require(card["id"] == i and card["event_id"] == source["event_id"] and not _protected(source))
+        _require(isinstance(quote, str) and 2 <= len(quote) <= 90 and quote.strip() == quote)
+        _require(any(quote in s for s in _evidence(card)))
+        if reason == "duplicate":
+            _require(set(hold) == {"id", "reason", "quote", "keep"})
+            j = hold["keep"]
+            _require(type(j) is int and 1 <= j <= len(cards))
+            retained.add(j)
+            kept, keeper = cards[j-1], source_cards[j-1]
+            _require(kept["id"] == j and kept["event_id"] == keeper["event_id"])
+            _duplicate(card, kept, source, keeper, quote)
+        else:
+            _require(set(hold) == {"id", "reason", "quote"})
+            _non_deal(reason, card, quote, packet)
+    _require(not seen.intersection(retained))
+    return {"holds": holds, "watch": watch}
