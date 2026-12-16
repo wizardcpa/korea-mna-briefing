@@ -1,0 +1,139 @@
+"""Publish only compact, non-executable editorial context for the morning review."""
+from __future__ import annotations
+
+import hashlib
+import html
+import json
+import re
+from datetime import datetime
+from pathlib import Path
+
+from newsclipper.business_calendar import KST
+from newsclipper.review_choices import review_options
+
+_HEADLINE = re.compile(r"(?m)^\s*\d+\.\s+(?:<b>|<a\s+[^>]*>)([^\n\r]+?)(?:</b>|</a>)")
+_SAFE_FACT = re.compile(r"(?:status|stage|control|price|amount|round|stake-ratio|filing):[^\s<>/]{1,48}$")
+
+
+# Only allow public transaction cues, never a span of raw article copy.
+_CONTEXT = re.compile(
+    r"(?:19|20)\d{2}년|(?:지난|이달|오늘|전날|내년|지난해|작년|재작년|당시|과거|올해)|"
+    r"[1-9]\d?년\s*만에|\d{1,2}월\s*\d{1,2}일|\d[\d,.]*\s*(?:조원|억원|억|%|만주)|"
+    r"인수\s*효과|성과|결산|회고|분할등기|독립경영|시의회|도의회|노조|성명서|건의안|요구|촉구|반대|"
+    r"중단|검토|논의|협상|합의|철회|취소|부인|무산|포기|미확정|연기|추진|선정|승인|"
+    r"우선협상대상자|주식매매계약|합병|인수|매각|취득|공개매수|전환우선주|경영권|"
+    r"지분|투자|시드|유치|기술이전|계약|체결|해제|완료|종결|공시|상한가|거래량|주가|종가"
+)
+
+
+def _encode(data: dict) -> bytes:
+    return json.dumps(data, sort_keys=True, ensure_ascii=False, allow_nan=False,
+                      separators=(",", ":")).encode("utf-8")
+
+
+def packet_digest(packet: dict) -> str:
+    return hashlib.sha256(_encode({k: v for k, v in packet.items() if k != "digest"})).hexdigest()
+
+
+def _label(text: str, limit: int = 150) -> str:
+    # No article URLs, Telegram links, or raw receipt markup on the exchange branch.
+    plain = re.sub(r"<[^>]+>", "", html.unescape(text))
+    plain = re.sub(r"(?:https?://|www\.)\S+", "", plain, flags=re.I)
+    plain = re.sub(r"\S+@\S+|(?<!\d)0\d{1,2}[-. ]?\d{3,4}[-. ]?\d{4}(?!\d)", "", plain)
+    return " ".join(plain.split())[:limit]
+
+
+def _kst(timestamp: str) -> datetime:
+    when = datetime.fromisoformat(timestamp)
+    if when.tzinfo is None:
+        raise ValueError("Expected an offset-aware briefing timestamp")
+    return when.astimezone(KST)
+
+
+def _previous(directory: Path | None, today: str) -> list[dict]:
+    result = []
+    if directory is None or not directory.is_dir():
+        return result
+    for day in sorted(directory.glob("????-??-??"), reverse=True):
+        if day.name >= today or not day.is_dir():
+            continue
+        latest = None
+        for path in sorted(day.glob("*.json")):
+            try:
+                receipt = json.loads(path.read_text(encoding="utf-8"))
+                if receipt["status"] != "delivered" or receipt["briefing_date"] != day.name:
+                    continue
+                sent = _kst(receipt["sent_at"])
+                if sent.date().isoformat() >= today or (latest and sent <= latest[0]):
+                    continue
+                titles = [_label(match, 90) for message in receipt["delivery"]["messages"]
+                          for match in _HEADLINE.findall(message["text"])]
+                latest = (sent, titles[:40])
+            except (OSError, KeyError, TypeError, ValueError):
+                continue
+        if latest:
+            result.append({"date": day.name, "titles": latest[1]})
+            if len(result) == 3:
+                break
+    return result
+
+
+def _card(card: dict, number: int, snippets: dict[str, str], names: set[str]) -> dict:
+    title = _label(card["title"])
+    sources = dict.fromkeys(_label(link["title"]) for link in card.get("source_links", []))
+    primary = card.get("representative_article_id")
+    excerpt = next((snippets.get(link["url"]) for link in card.get("source_links", [])
+                    if primary and link.get("article_id") == primary and link.get("url")), None)
+    text = _label(excerpt or "", 400)
+    subjects = sorted((n for n in names if n in text), key=lambda n: (text.index(n), -len(n), n))[:8]
+    cues = list(dict.fromkeys(_CONTEXT.findall(text)))[:24]
+    hints = " · ".join(subjects + cues)[:180]
+    return {
+        **({"snippet": hints} if hints else {}),
+        "id": number, "event_id": card["event_id"], "title": title,
+        "section": card["public_section"], "status": card.get("status", "unknown"),
+        "deal_status": card.get("deal_status", "unknown"),
+        "parties": [_label(name, 48) for name in card.get("transaction_parties", [])[:5]],
+        "facts": [f for f in card.get("material_facts", []) if _SAFE_FACT.fullmatch(f)][:6],
+        "evidence": [t for t in sources if t and t != title][:3],
+    }
+
+
+def build_packet(briefing_json: dict, *, run_id: str, attempt: str,
+                 prior_receipts: Path | None = None, test: bool = False,
+                 snippets: dict[str, str] | None = None) -> dict:
+    """Bind the review to one run attempt. Held IDs never overlap delivery IDs."""
+    if not all(re.fullmatch(r"[0-9]{1,20}", v) for v in (run_id, attempt)):
+        raise ValueError("Invalid workflow run or attempt")
+    day = _kst(briefing_json.get("generated_at_kst") or briefing_json["generated_at"]).date().isoformat()
+    cutoff = _kst(briefing_json.get("collection_cutoff_at_kst") or briefing_json["collection_cutoff_at"])
+    names = {_label(n, 48) for card in briefing_json["delivery_cards"]
+             for n in card.get("transaction_parties", [])[:5] if 2 <= len(n) <= 48}
+    names.discard("")
+    cards = [_card(card, n, snippets or {}, names) for n, card in enumerate(briefing_json["delivery_cards"], 1)]
+    visible = {c["event_id"] for c in cards}
+    if len(visible) != len(cards):
+        raise ValueError("Duplicate delivery identity")
+    held = [{"title": _label(e["title"], 100), "section": e.get("public_section", ""),
+             "sources": e.get("article_count", 1)}
+            for e in briefing_json.get("events", []) if e["event_id"] not in visible]
+    held.sort(key=lambda e: e["sources"], reverse=True)
+    for n, row in enumerate(held, len(cards) + 1):
+        row["id"] = n
+    packet = {
+        "schema": "ma-review-v1", "date": day, "run_id": run_id, "attempt": attempt,
+        "result_path": f"results/{run_id}-{attempt}.json", "test": test,
+        "cutoff": cutoff.isoformat(), "cards": cards, "held": held[:50],
+        "prior": _previous(prior_receipts, day),
+    }
+    # Preserve every actionable ID. Trim optional context first on very busy days.
+    if len(_encode(packet)) > 59_000:
+        packet["held"] = held[:15]
+        for card in cards:
+            card["evidence"] = card["evidence"][:1]
+    if len(_encode(packet)) > 59_000:
+        packet["prior"] = packet["prior"][:1]
+    packet["options"] = review_options(packet, briefing_json["delivery_cards"])
+    packet["max_holds"] = min(10, len(cards) // 3)
+    packet["digest"] = packet_digest(packet)
+    return packet

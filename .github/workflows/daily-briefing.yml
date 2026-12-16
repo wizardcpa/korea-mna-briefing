@@ -277,6 +277,8 @@ jobs:
         if: steps.sent_guard.outputs.should_send == 'true'
         env:
           DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+          FORCE_SEND: ${{ github.event.inputs.force_send || 'false' }}
+          MORNING_REVIEW: ${{ vars.MORNING_REVIEW || 'on' }}
           SEND_ON_HOLIDAY: ${{ github.event.inputs.send_on_holiday || 'false' }}
           COMPARISON_EVENT_LEDGER: ${{ steps.comparison_history.outputs.path }}
         run: |
@@ -292,6 +294,10 @@ jobs:
             --delivery-receipt-latest .delivery-receipts/latest.json)
           if [ "$DRY_RUN" != "true" ]; then
             args+=(--send-telegram)
+            # A single runner owns both the draft and the Telegram send.
+            if [[ "$MORNING_REVIEW" == on && "$FORCE_SEND" != true && "$SEND_ON_HOLIDAY" != true && -z "$COMPARISON_EVENT_LEDGER" ]]; then
+              args+=(--morning-review)
+            fi
           fi
           if [ "$SEND_ON_HOLIDAY" = "true" ]; then
             args+=(--send-on-holiday)
@@ -321,6 +327,24 @@ jobs:
           done
           echo "Could not persist sent marker and event ledger after 3 attempts."
           exit 1
+
+      - name: Summarize morning review
+        if: always() && steps.sent_guard.outputs.should_send == 'true'
+        continue-on-error: true
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          path = Path("archive/${{ steps.briefing_date.outputs.date }}/review_queue.json")
+          status = json.loads(path.read_text()).get("morning_review") if path.is_file() else None
+          if status:
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+                  print("### Morning review", file=out)
+                  print(status["decision"], status.get("reason", ""), file=out)
+                  print(f"- Held {len(status.get('holds', []))}", file=out)
+                  print(f"- Flagged for later inspection {len(status.get('watch', []))}", file=out)
+                  print("See `review_queue.json` in the briefing artifact.", file=out)
+          PY
 
       - name: Summarize country registry lookups
         if: always() && steps.sent_guard.outputs.should_send == 'true'
