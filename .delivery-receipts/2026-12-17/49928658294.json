@@ -1,0 +1,200 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-12-17:49928658294",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-12-17",
+  "generated_at": "2026-12-16T23:14:25.455580+00:00",
+  "sent_at": "2026-12-16T23:35:00+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "49928658294",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "d51e6ec064829f5f1ef5cc8aa3a7dac527f24324",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/49928658294"
+  },
+  "artifact": {
+    "name": "ma-briefing-49928658294",
+    "telegram_path": "2026-12-17/telegram.txt",
+    "briefing_json_path": "2026-12-17/briefing.json"
+  },
+  "source_message": {
+    "sha256": "f6e3e39bff855d9db0f8fc76f6cc5ed9fe4f3679228b2c6725d6800c13b089bd",
+    "utf8_bytes": 6453,
+    "visible_utf16_length": 1758
+  },
+  "briefing": {
+    "card_count": 29,
+    "card_count_basis": "rendered_headlines",
+    "event_count": 29,
+    "event_ids": [
+      "event:alias:sk실트론매각|acquisition",
+      "event:asset-sale:sgc에너지:매각으로aidc사업:unknown",
+      "event:article:5ef4866b059d145d8e734a02",
+      "event:ownership-transfer:한투",
+      "event:deal:비에이pe|윌비에스엔티|acquisition",
+      "event:ownership-transfer:후한",
+      "event:deal:pic어드밴스드|st마이크로|acquisition",
+      "event:deal:bkfengineers|otak|acquisition",
+      "event:ownership-transfer:조기",
+      "event:ownership-transfer:빠진",
+      "event:ownership-transfer:보로노이",
+      "event:deal:길기재|아이비젼웍스|acquisition",
+      "event:deal:강동그린에너지|금양그린파워|acquisition",
+      "event:deal:겜플리트|네오위즈|merger",
+      "event:deal:육일씨엔에쓰|커피스미스에프씨주식회사외2사|acquisition",
+      "event:deal:동서발전|해상풍력|strategic-stake",
+      "event:funding:제이제이앤컴퍼니스:round:series-a",
+      "event:funding:상장:amount:krw:114억",
+      "event:funding:네이서:round:seed",
+      "event:funding:비링커:round:pre-a",
+      "event:funding:키노라이츠:round:series-b",
+      "event:funding:소프트먼트:round:bridge",
+      "event:funding:크릿벤처스:round:series-a",
+      "event:funding:픽클ai:round:pre-a",
+      "event:article:0ca5c992b4a16bb0a0d86d6a",
+      "event:article:774a936e67da579774e92162",
+      "event:article:5f725cee5ea45ffa2171f84d",
+      "event:article:54c38ad8ced14d7d25cdb247",
+      "event:governance-analysis:약가:2026-12-17"
+    ],
+    "delivered_event_facts": {
+      "event:alias:sk실트론매각|acquisition": [
+        "price:1조원"
+      ],
+      "event:asset-sale:sgc에너지:매각으로aidc사업:unknown": [
+        "status:observed"
+      ],
+      "event:article:5ef4866b059d145d8e734a02": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:ownership-transfer:한투": [
+        "status:failed"
+      ],
+      "event:deal:비에이pe|윌비에스엔티|acquisition": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:ownership-transfer:후한": [
+        "status:tender-offer"
+      ],
+      "event:deal:pic어드밴스드|st마이크로|acquisition": [
+        "stage:confirmed",
+        "status:contract",
+        "status:observed"
+      ],
+      "event:deal:bkfengineers|otak|acquisition": [
+        "filing:share-disposal",
+        "status:observed",
+        "status:process-delayed"
+      ],
+      "event:ownership-transfer:조기": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:빠진": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:ownership-transfer:보로노이": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:deal:길기재|아이비젼웍스|acquisition": [
+        "control:control_transfer",
+        "filing:share-transfer-contract",
+        "party:아이비젼웍스",
+        "party:티엘홀딩스",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:강동그린에너지|금양그린파워|acquisition": [
+        "party:강동그린에너지",
+        "party:금양그린파워",
+        "status:observed"
+      ],
+      "event:deal:겜플리트|네오위즈|merger": [
+        "filing:merger-decision",
+        "party:겜플리트",
+        "party:네오위즈",
+        "party:네오팝"
+      ],
+      "event:deal:육일씨엔에쓰|커피스미스에프씨주식회사외2사|acquisition": [
+        "condition:owner-change-date:2026-12-16>2026-12-18",
+        "control:control_transfer",
+        "filing:share-transfer-contract",
+        "party:육일씨엔에쓰",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:동서발전|해상풍력|strategic-stake": [
+        "status:observed"
+      ],
+      "event:funding:제이제이앤컴퍼니스:round:series-a": [
+        "amount:krw:47억",
+        "round:series-a"
+      ],
+      "event:funding:상장:amount:krw:114억": [
+        "price:114억원"
+      ],
+      "event:funding:네이서:round:seed": [
+        "party:블루포인트",
+        "round:seed",
+        "status:observed"
+      ],
+      "event:funding:비링커:round:pre-a": [
+        "round:pre-a"
+      ],
+      "event:funding:키노라이츠:round:series-b": [
+        "round:series-b"
+      ],
+      "event:funding:소프트먼트:round:bridge": [
+        "round:bridge"
+      ],
+      "event:funding:크릿벤처스:round:series-a": [
+        "round:series-a"
+      ],
+      "event:funding:픽클ai:round:pre-a": [
+        "round:pre-a"
+      ],
+      "event:article:0ca5c992b4a16bb0a0d86d6a": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:article:774a936e67da579774e92162": [
+        "status:observed"
+      ],
+      "event:article:5f725cee5ea45ffa2171f84d": [
+        "status:observed"
+      ],
+      "event:article:54c38ad8ced14d7d25cdb247": [
+        "status:observed"
+      ],
+      "event:governance-analysis:약가:2026-12-17": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 230,
+        "telegram_sent_at": "2026-12-16T23:35:00+00:00",
+        "sha256": "f6e3e39bff855d9db0f8fc76f6cc5ed9fe4f3679228b2c6725d6800c13b089bd",
+        "utf8_bytes": 6453,
+        "visible_utf16_length": 1758,
+        "text": "M&amp;A 브리핑 · 2026.12.17 08:12 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>두산, 주식 담보로 1조 조달…SK실트론 인수 속도</b>\n<a href=\"https://news.dealsitetv.com/articles/180162\">원문 열기 ↗</a>\n\n2. <b>SGC에너지, 자회사 지분 매각으로 AIDC 사업 가속</b>\n<a href=\"https://www.todayenergy.kr/news/articleView.html?idxno=307043\">원문 열기 ↗</a>\n\n3. <b>한화 3세 김동선, 파이브가이즈 경영권 매각 … 백화점 본업에 집중</b>\n<a href=\"https://biz.newdaily.co.kr/site/data/html/2026/12/16/2026121650085.html\">원문 열기 ↗</a>\n\n4. <b>한투 매각 무산에도 1조 수혈…KDB생명 정상화 비용 산은 몫으로</b>\n<a href=\"http://www.ftoday.co.kr/news/articleView.html?idxno=372220\">원문 열기 ↗</a>\n\n5. <b>보로노이, 기술이전 외 경영권 매각까지 사업화 전략으로</b>\n<a href=\"https://www.medipana.com/news/articleView.html?idxno=424296\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>비에이PE·TKG, 윌비에스엔티 인수 완료…네 번째 손바뀜</b> · 2,800억 원\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202612142216332800109030\">원문 열기 ↗</a>\n\n2. <b>주주 모두에 후한 공개매수가, 스틱 LP에도 합리적일까</b>\n<a href=\"https://www.thebell.co.kr/front/newsview.asp?code=0103&amp;key=202612161444164520104060\">원문 열기 ↗</a>\n\n3. <b>ST마이크로, PIC어드밴스드 인수...\"실리콘 포토닉스 부문 강화\"</b>\n- 계약 체결\n<a href=\"https://zdnet.co.kr/view/?no=20261216171350\">원문 열기 ↗</a>\n\n4. <b>한미글로벌, 美 Otak 지분 전량 매각…투자재원 확보</b> · 510억 원\n- 거래 일정 연기\n<a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=894652\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.ilyoseoul.co.kr/news/articleView.html?idxno=526550\">추가 보도</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000003\">공시: 타법인 주식 처분</a>\n\n5. <b>K뷰티기기 빅딜 앞두고…제이시스메디칼 체급 키워 조기 매각</b>\n<a href=\"https://www.sedaily.com/article/20127497?ref=naver\">원문 열기 ↗</a>\n\n6. <b>TS트릴리온, 대주주 빠진 경영권 매각…구주 ‘5배’ 프리미엄</b>\n<a href=\"https://www.sentv.co.kr/article/view/sentv202612140209\">원문 열기 ↗</a>\n\n<b>[지분투자]</b>\n1. <b>동서발전, 전북 해상풍력 지분 30% 확보…공동 최대주주로</b>\n<a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=894703\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>선박 대체연료 제어 솔루션 제이제이앤컴퍼니스, 47억 원 시리즈A 유치</b>\n<a href=\"https://platum.kr/archives/301285\">원문 열기 ↗</a>\n\n2. <b>114억원 투자유치부터 공공구매까지…서울형 R&amp;D 성과 공유한다</b>\n<a href=\"https://www.mt.co.kr/policy/2026/12/16/2026121609405460834\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.etoday.co.kr/news/view/2661528\">추가 보도</a>\n\n3. <b>팜유 부산물로 석탄 대체연료 개발… 네이서, 투자 유치</b>\n- 시드 | 관련 회사: 블루포인트\n<a href=\"https://www.sedaily.com/article/20127535?ref=naver\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.mt.co.kr/future/2026/12/17/2026121611483839441\">추가 보도</a>\n\n4. <b>비링커, 제조업에 팹리스 모델을 입히다…프리 시리즈A 투자 유치</b>\n<a href=\"https://www.venturesquare.net/1137757/\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.public25.com/news/articleView.html?idxno=60358\">추가 보도</a>\n\n5. <b>왓챠 품은 OTT 검색 스타트업 키노라이츠, 카카오벤처스 등서 시리즈B 투자 유치</b>\n<a href=\"https://platum.kr/archives/301064\">원문 열기 ↗</a>\n\n6. <b>소프트먼트, 데일리파트너스서 브릿지 투자 유치…주문부터 PG 정산까지 직접 처리</b>\n<a href=\"https://platum.kr/archives/301326\">원문 열기 ↗</a>\n\n7. <b>크릿벤처스, AI 기반 수학 교육 기업 ‘올마이티캠퍼스’에 시리즈A 투자 집행</b>\n<a href=\"https://www.discoverynews.kr/news/articleView.html?idxno=1109900\">원문 열기 ↗</a>\n\n8. <b>픽클AI, 기업가치 200억 규모 Pre-A 투자 유치 본격화… 통신 유통 특화형 AI 에이전트 경쟁력 강화</b>\n<a href=\"https://www.megaeconomy.co.kr/news/newsview.php?ncode=1065577046723921\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>방미통위, 내년 1월 SK스토아 최대주주 변경 재심사</b>\n<a href=\"https://zdnet.co.kr/view/?no=20261216174439\">원문 열기 ↗</a>\n\n2. <b>포스코홀딩스, 차기 회장 선임 위한 '회추위' 가동…장인화 회장 연임 도전 시사</b>\n<a href=\"https://www.tfmedia.co.kr/news/article.html?no=209816\">원문 열기 ↗</a>\n\n3. <b>'사업지주사 전환' 동아제약, 성장과 분배 병행…3차 주주환원책 검토</b>\n<a href=\"https://daily.hankooki.com/news/articleView.html?idxno=1436212\">원문 열기 ↗</a>\n\n4. <b>[부코핀의 역설②] 인니 협동조합은 경영권 노리는데…KB금융, 지주사 설립 '그대로'</b>\n<a href=\"https://www.newsworks.co.kr/news/articleView.html?idxno=906973\">원문 열기 ↗</a>\n\n5. <b>약가 승계 제한에 막힌 제약사 구조조정...의약품 공급망도 흔들</b>\n<a href=\"https://www.pharmnews.com/news/articleView.html?idxno=309014\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>아이비젼웍스 - 최대주주변경을수반하는주식양수도계약체결</b>\n- 관련 회사: 티엘홀딩스\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216900956\">원문 열기 ↗</a>\n\n2. <b>금양그린파워, 강동그린에너지 주식 108억 원에 취득 결정 · 취득 예정일 2026.12.16</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216901917\">원문 열기 ↗</a>\n\n3. <b>네오위즈 - 주요사항보고서(회사합병결정)</b>\n- 관련 회사: 겜플리트, 네오팝\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000303\">원문 열기 ↗</a>\n\n4. <b>육일씨엔에쓰 - [기재정정]최대주주변경을수반하는주식양수도계약체결</b>\n- 정정: 최대주주 변경 예정일 2026.12.16→2026.12.18\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216901964\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "collection_cutoff_at": "2026-12-16T23:12:01.475283+00:00",
+  "destination": "@mna_news_daily"
+}
