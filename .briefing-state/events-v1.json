@@ -1090,7 +1090,6 @@
       ],
       "observed_facts": [
         "control:control_transfer",
-        "status:failed",
         "status:regulatory-review"
       ],
       "observed_event_aliases": [],
@@ -1145,6 +1144,10 @@
         "e5f28c04f301c3c06f4626400355111f98be7fde3931f9b6f08b71bcf68dcd94",
         "ec84b997014b03b83411c7ce449823b359907df10aa37794ed115b1b03d2f5c5",
         "fe83b430652c75a3b21788f86519246bb6906c8da7410cf3ca131cda8e5ecf0b"
+      ],
+      "reviewed_comparison_excluded_facts": [
+        "party:흡수",
+        "status:failed"
       ]
     },
     "event:alias:sksk시그넷|take-private": {
@@ -23737,8 +23740,7 @@
       ],
       "observed_family_keys": [],
       "observed_facts": [
-        "control:control_transfer",
-        "status:failed"
+        "control:control_transfer"
       ],
       "observed_event_aliases": [],
       "facts_schema_version": 4,
@@ -23775,6 +23777,9 @@
         "ca495117ec6d32e68ca05b87e7fb4cde43cd3da566a651584a83cfc214baed74",
         "caff2e9acf88fbca95e87cf8d11896ff58fa33b022993452c60417c5e2374ae2",
         "e1c3368e01d8560944478bff7d3737a7d92d9ed0b2db3be914e2aea387533b16"
+      ],
+      "reviewed_comparison_excluded_facts": [
+        "status:failed"
       ]
     },
     "event:article:61a7cca7d3e6c6312964b2c5": {
@@ -68412,7 +68417,6 @@
         "party:카카오뱅크",
         "price:241억원",
         "stage:confirmed",
-        "status:completed",
         "status:regulatory-approved"
       ],
       "facts_schema_version": 4,
@@ -68464,7 +68468,10 @@
       ],
       "last_sent": "2026-12-18T08:35:00.913316+09:00",
       "last_sent_status": "new",
-      "delivery_disposition": "delivered"
+      "delivery_disposition": "delivered",
+      "reviewed_comparison_excluded_facts": [
+        "status:completed"
+      ]
     },
     "event:ownership-transfer:미리캐피탈": {
       "facts": [
@@ -68484,28 +68491,6 @@
       "observed_event_aliases": [],
       "observed_fingerprints": [
         "66c7640796bb164ee8fe8190db9c1bf2be9474e8927ca4e5b98371481c2ba5fe"
-      ],
-      "last_sent": "2026-12-18T08:35:00.913316+09:00",
-      "last_sent_status": "new",
-      "delivery_disposition": "delivered"
-    },
-    "event:funding:드러난": {
-      "facts": [
-        "status:observed"
-      ],
-      "observed_facts": [
-        "status:observed"
-      ],
-      "facts_schema_version": 4,
-      "first_seen": "2026-12-18T08:35:00.913316+09:00",
-      "last_seen": "2026-12-18T08:35:00.913316+09:00",
-      "observed_url_hashes": [
-        "f820584bcc119c19f487c8991adc66816fc016a8d3119d678bdae385f6a70d55"
-      ],
-      "observed_family_keys": [],
-      "observed_event_aliases": [],
-      "observed_fingerprints": [
-        "8f34a93d873666414d9a2f4d32edbd26bb89fe819b7bfb466df2258d39a01f83"
       ],
       "last_sent": "2026-12-18T08:35:00.913316+09:00",
       "last_sent_status": "new",
@@ -68534,28 +68519,6 @@
         "9cd97023640008c3ae54be7ab729f32beaef3be28a364e2f50e2b32b09aeeebc",
         "af32ffa5bbe65eeff490b9d2257265401a3f05d4348b39f463a8fcbdabe77366",
         "ba51d97b5b18386e3747e32199778b17329cee06be0ffab09e323aa8392d4990"
-      ],
-      "last_sent": "2026-12-18T08:35:00.913316+09:00",
-      "last_sent_status": "new",
-      "delivery_disposition": "delivered"
-    },
-    "event:funding:4d플렉스:amount:krw:1750억": {
-      "facts": [
-        "amount:krw:1750억"
-      ],
-      "observed_facts": [
-        "amount:krw:1750억"
-      ],
-      "facts_schema_version": 4,
-      "first_seen": "2026-12-18T08:35:00.913316+09:00",
-      "last_seen": "2026-12-18T08:35:00.913316+09:00",
-      "observed_url_hashes": [
-        "e4098cc313df781cca4c3529115e54b2e6f48f8d02439869b34c3ebef3201503"
-      ],
-      "observed_family_keys": [],
-      "observed_event_aliases": [],
-      "observed_fingerprints": [
-        "a4ef3709bb4c4c45753c0d66911fd8fae8b509cc19660b01aa6507e510a66b92"
       ],
       "last_sent": "2026-12-18T08:35:00.913316+09:00",
       "last_sent_status": "new",
@@ -68691,10 +68654,7 @@
     },
     "event:deal:레인보우로보틱스|삼성전자|acquisition": {
       "facts": [],
-      "observed_facts": [
-        "price:24억원",
-        "stage:confirmed"
-      ],
+      "observed_facts": [],
       "facts_schema_version": 4,
       "first_seen": "2026-12-18T08:35:00.913316+09:00",
       "last_seen": "2026-12-18T08:35:00.913316+09:00",
@@ -69070,6 +69030,32 @@
       "observed_event_aliases": [],
       "observed_fingerprints": [
         "5301f44fea83530ff7f8b103f545b4b264c78ef0e85afc2286f961f126dd7b5b"
+      ],
+      "last_sent": "2026-12-18T08:35:00.913316+09:00",
+      "last_sent_status": "new",
+      "delivery_disposition": "delivered"
+    },
+    "event:funding:cj4d플렉스:amount:krw:1750억": {
+      "facts": [
+        "amount:krw:1750억",
+        "status:observed"
+      ],
+      "observed_facts": [
+        "amount:krw:1750억",
+        "status:observed"
+      ],
+      "facts_schema_version": 4,
+      "first_seen": "2026-12-18T08:35:00.913316+09:00",
+      "last_seen": "2026-12-18T08:35:00.913316+09:00",
+      "observed_url_hashes": [
+        "e4098cc313df781cca4c3529115e54b2e6f48f8d02439869b34c3ebef3201503",
+        "f820584bcc119c19f487c8991adc66816fc016a8d3119d678bdae385f6a70d55"
+      ],
+      "observed_family_keys": [],
+      "observed_event_aliases": [],
+      "observed_fingerprints": [
+        "8f34a93d873666414d9a2f4d32edbd26bb89fe819b7bfb466df2258d39a01f83",
+        "a4ef3709bb4c4c45753c0d66911fd8fae8b509cc19660b01aa6507e510a66b92"
       ],
       "last_sent": "2026-12-18T08:35:00.913316+09:00",
       "last_sent_status": "new",
