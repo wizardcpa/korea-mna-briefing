@@ -33,12 +33,12 @@
 
 - 발송 사실은 [영수증 형식](docs/delivery-receipt-schema.md)에 따라 `.delivery-receipts/YYYY-MM-DD/RUN_ID.json`의 실제 메시지와 `delivered_event_facts`로 확인한다. 발송 전 가설을 검증할 때는 해당 실행 **직전** 원장을 사용한다.
 - 수집·선정은 같은 실행의 `collection_input.json`, `collection_audit.json`, `briefing.json`을 대조한다. [저장 자료 재생](scripts/replay_saved_collection.py)은 외부 발송 없이 실행한다. 날짜별 [승인 기준](tests/fixtures/approved_briefings/README.md)을 먼저 확인한다.
-- 아침 검수는 해당 시점의 `briefing-review` 요청과 결과, `review_queue.json`의 `morning_review`를 대조한다. `request.json`은 다음 실행에서 바뀌므로 커밋을 고정한다. `options`는 허용한 보류 후보, `holds`는 실제 선택, `watch`는 사후 확인 목록이다. 기본 재생은 예약 검수를 실행하지 않는다.
+- 아침 검수는 해당 시점의 `briefing-review` 요청과 결과, `review_queue.json`의 `morning_review`를 대조한다. `request.json`은 다음 실행에서 바뀌므로 커밋을 고정한다. `review_scope=all_cards`에서 `options`는 추천 후보이고 목록 밖 제안도 검증한다. `review_queue.json`의 `holds`와 `rejected`로 적용·기각을 구분한다. `flags`는 오류 의심, `watch`는 누락 의심, `restored`는 실제 복원된 ID다. 기본 재생은 예약 검수를 실행하지 않는다.
 
 Python 3.12와 `requirements.txt`를 갖춘 환경에서 검수와 발송 경계를 확인하는 빠른 검사 예시다.
 
 ```sh
-python -m unittest tests.test_review_packet tests.test_review_choices tests.test_review_exchange tests.test_morning_review tests.test_cli_delivery_state tests.test_delivery_receipt
+python -m unittest tests.test_review_packet tests.test_review_choices tests.test_full_editorial_review tests.test_review_exchange tests.test_morning_review tests.test_cli_delivery_state tests.test_delivery_receipt
 ```
 
 [poteto의 Brainmaxxing 설계 원칙 16개](https://github.com/poteto/brainmaxxing/blob/ec4d8e43dee639d6f5d94aed3ca16af7b298ecfc/brain/principles.md)를 이 프로젝트의 편집·발송 절차에 맞춰 정리했다.
