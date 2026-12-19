@@ -146,3 +146,33 @@ class MorningReviewTests(TestCase):
         self.assertEqual(payload["briefing"]["event_ids"], ["b", "c"])
         self.assertEqual(payload["delivery"]["messages"][0]["text"], "bc")
         self.assertEqual(payload["briefing"]["delivered_event_facts"], reviewed.delivered_event_facts)
+
+    def test_only_validated_overflow_can_use_a_vacated_slot(self):
+        overflow = {"event_id": "x", "title": "보류 후보", "public_section": "국내 M&A"}
+        selection = self.draft.source_statuses["selection"]
+        selection.update(total_limit=3, excluded_events=[dict(overflow, reason="total_cap")])
+        self.draft.source_statuses["preflight"]["telegram_section_policy_excluded_count"] = 1
+        target = self.outputs["json"]
+        source = json.loads(target.read_text())
+        source["source_statuses"] = self.draft.source_statuses
+        target.write_text(json.dumps(source))
+
+        def render(briefing, directory):
+            ids = briefing.display_event_ids
+            briefing.delivered_event_facts = {k: ["stage:confirmed"] for k in ids}
+            return self.files(directory, [c for c in self.cards + [overflow] if c["event_id"] in ids])
+
+        self.read.side_effect = self.response
+        with patch.object(mr, "write_outputs", side_effect=render):
+            result = self.review.review(self.draft, self.outputs)
+            self.assertEqual(result.display_event_ids, ["b", "c", "x"])
+            self.assertEqual(result.source_statuses["morning_review"]["restored"], [4])
+            self.assertEqual(set(result.delivered_event_facts), {"b", "c", "x"})
+            self.assertEqual(self.outputs["telegram"].read_text(), "bcx")
+            self.assertEqual(result.source_statuses["selection"]["omitted_by_section"], {})
+            selection["excluded_events"][0]["reason"] = "publication_eligibility"
+            target.write_text(json.dumps(source))
+            result = self.review.review(self.draft, self.outputs)
+            self.assertEqual(result.display_event_ids, ["b", "c"])
+            self.assertEqual(result.source_statuses["morning_review"]["restored"], [])
+            self.assertEqual(self.outputs["telegram"].read_text(), "bc")

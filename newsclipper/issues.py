@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from newsclipper.funding_valuation import bind_value_reports
 from newsclipper.sale_objects import named_share_sale, subsidiary_sale, whole_operator_bid
 from newsclipper.editorial_updates import BEAR_HUG_TOPIC, disclosed_family_gift, quoted_sale_subject, supervision_topic
 
@@ -17,6 +18,7 @@ from decimal import Decimal
 from newsclipper.acquisition_inquiry import acquisition_inquiry_evidence
 from newsclipper.amounts import grant_funding_amount_role, iter_korean_won_amounts, iter_foreign_currency_amounts, korean_won_amounts_compatible
 from newsclipper.transaction_evidence import (
+    is_deal_failure_rebuttal,
     current_action_after_background, failure_is_transaction_outcome, withdrawal_terminates_contract,
 )
 from newsclipper.identity_hygiene import strip_trailing_particle
@@ -1701,6 +1703,7 @@ def _reconcile_governance_successions(items: Sequence[ClassifiedItem]) -> None:
 
 
 def cluster_items(items: list[ClassifiedItem]) -> list[IssueCluster]:
+    bind_value_reports(items)
     with entity_identity_context(items):
         with _cluster_identity_cache_context():
             return _cluster_items_with_entity_identity(items)
@@ -2693,6 +2696,8 @@ def explicit_current_transaction_targets(item: ClassifiedItem) -> set[str]:
     trusted when the target is also explicitly present in the current title;
     a historical deal in a search snippet is not a target conflict.
     """
+    if issuer := item.item.metadata.get("_value_report_issuer"):
+        return {_canonical_company_name(issuer)}
     # Seller-led reports can name the unit while buyer-led reports put its
     # owner in target roles. Compare the same owner-qualified asset in both
     # directions before comparing the coarse company role field.
@@ -7953,6 +7958,8 @@ def _contextual_funding_company(item: ClassifiedItem, name: str) -> str:
 
 
 def _funding_primary_subject(item: ClassifiedItem) -> str:
+    if issuer := item.item.metadata.get("_value_report_issuer"):
+        return _canonical_company_name(issuer)
     title = re.sub(r"^\[[^\]]+\]\s*", "", item.item.title).strip()
     recipient = _explicit_funding_recipient(item)
     if recipient:
@@ -9806,6 +9813,8 @@ def sort_event_items_for_representative(
         and is_linked_funding_cluster(ordered)
     ):
         ordered.sort(key=lambda item: item.event_type != "startup_funding")
+    if any(item.item.metadata.get("_value_report_issuer") for item in ordered):
+        ordered.sort(key=lambda item: bool(item.item.metadata.get("_value_report_issuer")))
     latest_correction = _latest_same_deal_dart_correction(ordered)
     if latest_correction is not None:
         ordered.remove(latest_correction)
@@ -10036,7 +10045,11 @@ def _component_lifecycle_generations(
     result: dict[int, int] = {}
     for _index, item in ordered:
         marker = _transaction_lifecycle_marker(item)
-        if marker == "restart":
+        if marker == "failure-rebutted":
+            if terminal_state == "failed":
+                generation += 1
+                terminal_state = ""
+        elif marker == "restart":
             if terminal_state:
                 generation += 1
             terminal_state = ""
@@ -10049,6 +10062,8 @@ def _component_lifecycle_generations(
 
 
 def _transaction_lifecycle_marker(item: ClassifiedItem) -> str:
+    if item.item.origin != "dart" and is_deal_failure_rebuttal(item.item.title):
+        return "failure-rebutted"
     title = _normalize(item.item.title)
     if item.deal_status == "completed":
         return "completed"

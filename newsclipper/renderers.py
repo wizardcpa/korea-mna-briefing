@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from newsclipper.funding_valuation import funding_value_issuer, verified_pre_money
 from newsclipper.proposal_clusters import proposal
 from newsclipper.sale_packages import sale_package
 from newsclipper.market_subjects import absorption_pair
@@ -23,6 +24,7 @@ from newsclipper.tender_results import result_for_items, result_terms
 from newsclipper.transaction_dossiers import displayed_disposal_prices
 from newsclipper.dedupe import independent_publisher_count
 from newsclipper.termination_evidence import termination_evidence
+from newsclipper.acquisition_approval import pending_acquisition
 from newsclipper.reported_milestones import reviewed_acquisition_pair, supporting_transaction_filing
 from newsclipper.tracked_agreements import agreement_for_items, credited_followup, direct_contract_url
 from newsclipper.target_market import (
@@ -161,6 +163,7 @@ from newsclipper.taxonomy import (
     current_transaction_clause,
     is_future_transaction_completion,
     has_partial_transaction_completion,
+    merger_closing_clause,
     current_consortium_participants,
     effective_event_type,
     effective_geography,
@@ -1951,6 +1954,15 @@ def _telegram_cluster_lines(
     if not suppress_amount and (stake_line := _reported_sale_stake_line(cluster, lines[0] if lines else "")):
         lines.insert(facts_at, stake_line)
         facts_at += 1
+    if not suppress_amount and (pre_money := verified_pre_money(cluster.items)):
+        lines.insert(facts_at, "- 증자 전 기업가치 " + format_korean_won_amount(pre_money))
+        facts_at += 1
+    if via := _subsidiary_purchase(cluster):
+        links = [_telegram_link(via["filing_url"], "자회사 공시")]
+        if via["source_url"] != primary.item.url:
+            links.insert(0, _telegram_link(via["source_url"], "지분 보도"))
+        lines.insert(facts_at, "- " + _tg(_subsidiary_caption(via)) + " · " + " · ".join(links))
+        facts_at += 1
     if label := _compact_market_label(cluster):
         lines.insert(facts_at, "- " + _tg(label))
         facts_at += 1
@@ -2658,6 +2670,8 @@ def _telegram_primary_fact_sets(
         if short in title and sale["target"] in compact_entity_text(title) and re.search(r"인수\s*검토|인수설", title):
             facts.add("party:" + compact_entity_text(buyer))
     facts.update(displayed_disposal_prices(cluster, title))
+    if via := _subsidiary_purchase(cluster):
+        facts.add("stake-ratio:" + via["stake"])
     kwargs = dict(presentation)
     kwargs["title"] = kwargs.pop("title_override")
     visible: set[str] = set()
@@ -4272,6 +4286,8 @@ def _editorial_title_override(cluster: IssueCluster, primary: ClassifiedItem) ->
         return package["title"]
     if termination := termination_evidence(cluster):
         return termination["title"]
+    if pending := pending_acquisition(cluster.items):
+        return pending.title
     if agreement := agreement_for_items(cluster.items):
         return f"{agreement['buyer_label']}, {agreement['target']} {agreement['price_label']}에 인수 계약 체결"
     if (plan := diligence_schedule(cluster.items)) and primary.item.url in plan["urls"]:
@@ -4306,6 +4322,13 @@ def _cluster_editorial_item(cluster: IssueCluster) -> ClassifiedItem:
     """
     if sale_package(cluster.items):
         return _cluster_primary_item(cluster)
+    if pending_acquisition(cluster.items):
+        # Prefer a source that reports the approval rather than one that
+        # prematurely calls it a closing. Preserve the original article data.
+        approved = [row for row in cluster.items if row.item.origin != "dart"
+                    and "승인" in row.item.title and not re.search(r"완료|종결|예정|대기|신청", row.item.title)]
+        source = max(approved, key=_cluster_item_sort_key, default=cluster.representative)
+        return replace(source, deal_status="announced")
     news_items = [item for item in cluster.items if item.item.origin != "dart"]
     transaction_news_items = [
         item
@@ -4559,6 +4582,15 @@ def _telegram_public_section(cluster: IssueCluster) -> str:
             cluster, require_won_amount=True):
         return TELEGRAM_MA_DOMESTIC_SECTION
     return TELEGRAM_MA_SECTION
+
+
+def _subsidiary_purchase(cluster: IssueCluster) -> dict:
+    market = cluster.representative.item.metadata.get("_publication_target_market") or {}
+    return market.get("subsidiary_purchase") or {}
+
+
+def _subsidiary_caption(via: dict) -> str:
+    return f"{via['parent']} 자회사 {via['vehicle']}를 통해 {via['target']} 지분 {via['stake']}% 취득 예정"
 
 
 def _public_market_label(cluster: IssueCluster) -> str:
@@ -6307,12 +6339,19 @@ def _telegram_cluster_related_companies(cluster: IssueCluster) -> list[str]:
     if review := proposal(cluster):
         title = _cluster_primary_item(cluster).item.title
         return [party for party in review["parties"] if party.casefold() not in title.casefold()]
+    # An alternate spelling on a corroborating report is the issuer, not another party.
+    aliases = {compact_entity_text(funding_value_issuer(row.item.title)) for row in cluster.items
+               if row.item.metadata.get("_value_report_issuer")}
     return [name for name in _telegram_cluster_related_company_candidates(cluster)
-            if str(name).strip() not in _NOT_COMPANY_WORDS and not is_form_label(name)
+            if (not aliases or compact_entity_text(name) not in aliases)
+            and str(name).strip() not in _NOT_COMPANY_WORDS and not is_form_label(name)
             and not re.search(r"(?:위원회|특위|전환위)$", str(name).strip())]
 
 
 def _telegram_cluster_related_company_candidates(cluster: IssueCluster) -> list[str]:
+    if pending_acquisition(cluster.items):
+        # Both parties identified by the filing are already in the title.
+        return []
     if sale_package(cluster.items) or termination_evidence(cluster) or all(row.item.metadata.get("_mandatory_tender_policy") for row in cluster.items):
         return []
     if parties := _corroborated_cluster_parties(cluster):
@@ -6758,7 +6797,7 @@ def _is_dart_correction_title(title: str) -> bool:
 
 _LEADING_CORNER_TAGS = (
     r"^(?:\[(?:분석|이슈|해설|기획|초점\+?|인터뷰|종합|기업\s*리포트|HIT알공|장외시황|K유니콘\s*리포트|마켓인|"
-    r"글로벌\s*바이오워치|시그널|더시그널|fn마켓워치|M&A복덕방|이슈\s*분석|딜\s*분석|"
+    r"더벨|글로벌\s*바이오워치|시그널|더시그널|fn마켓워치|M&A복덕방|이슈\s*분석|딜\s*분석|"
     # 12/09 corner and update markers: "[2보] 삼성전자, …", "[종목 브리핑]",
     # "[Company Watch]", "[과기원NOW]".
     r"\d+보|종합\d*보?|종목\s*브리핑|Company\s*Watch|과기원\s*NOW)\]\s*)+"
@@ -6858,6 +6897,8 @@ def _transaction_status_label(item: ClassifiedItem) -> str:
     title = item.item.title.lower()
     if bidder_withdrawal_event_key(item):
         return "인수 참여 철회"
+    if item.deal_status == "completed" and merger_closing_clause(item.item):
+        return "거래 종결"
     if has_partial_transaction_completion(item.item):
         return "일부 거래 완료·잔여 거래 예정"
     if item.item.origin == "dart":
@@ -7360,6 +7401,7 @@ def _cluster_to_dict_with_entity_identity(
     presentation["title"] = presentation.pop("title_override")
     supplements = _telegram_supplement_entries(primary, **presentation)
     display_title = presentation["title"] or _telegram_display_title(primary.item.title, source_url=primary.item.url)
+    pending = pending_acquisition(cluster.items)
     return {
         "event_id": event_id,
         "representative_article_id": _article_id(primary),
@@ -7372,6 +7414,7 @@ def _cluster_to_dict_with_entity_identity(
             "display_title": display_title,
             "changes": (["sale_package"] if sale_package(cluster.items) else
                         ["confirmed_termination"] if termination_evidence(cluster) else
+                        ["approved_pending_transfer"] if pending else
                         ["financing_options"] if presentation["title"] and primary.item.metadata.get("corporate_equity_review") else
                         ["voting_cap_terms"] if presentation["title"] and primary.item.metadata.get("voting_cap_subscription_evidence") else
                         ["diligence_schedule"] if diligence_schedule(cluster.items) else
@@ -7385,11 +7428,15 @@ def _cluster_to_dict_with_entity_identity(
                         ["display_cleanup"] if display_title != primary.item.title else []),
         },
         "funding_amount_review": funding_amount_review(cluster),
-        "summary": display_title if termination_evidence(cluster) or sale_package(cluster.items) else primary.summary,
+        "summary": display_title if pending or termination_evidence(cluster) or sale_package(cluster.items) else primary.summary,
         **({"sale_package": package} if (package := sale_package(cluster.items)) else {}),
         **({"tender_result_evidence": filing.metadata["tender_result_evidence"]}
            if (filing := result_for_items(cluster.items)) and filing.metadata.get("tender_result_evidence") else {}),
-        "display_metadata": [label for label, _facts in supplements] + ([market_label] if (market_label := _public_market_label(cluster)) else []),
+        "display_metadata": (
+            [label for label, _facts in supplements]
+            + ([_subsidiary_caption(via)] if (via := _subsidiary_purchase(cluster)) else [])
+            + ([market_label] if (market_label := _public_market_label(cluster)) else [])
+        ),
         "display_section": _cluster_display_section(cluster),
         "public_section": _telegram_public_section(cluster),
         **({"prior_inquiry_report": primary.item.metadata["_prior_inquiry_report"]}
@@ -7441,6 +7488,8 @@ def _cluster_transaction_parties(cluster: IssueCluster) -> list[str]:
         return review["parties"]
     if termination := termination_evidence(cluster):
         return termination["parties"]
+    if pending := pending_acquisition(cluster.items):
+        return [pending.buyer, pending.target]
     if cluster.key.startswith("event:funding:"):
         title = _cluster_primary_item(cluster).item.title
         # The observer in "VC가 주목한 … A, 투자 유치" need not have joined

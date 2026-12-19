@@ -91,8 +91,10 @@ class MorningReview:
                 packet = build_packet(
                     source, run_id=self.run_id, attempt=self.attempt, prior_receipts=self.receipts,
                     snippets={row.item.url: row.item.raw_snippet for row in draft.items},
+                    published={row.item.url: row.item.published_at for row in draft.items},
                 )
-                info.update(digest=packet["digest"], reason="exchange_failed")
+                info.update(digest=packet["digest"], reason="exchange_failed",
+                            cards_reviewable=len(packet["cards"]), suggestions=len(packet["options"]))
                 raw = self._collect(packet)
                 if raw is None:
                     info["reason"] = "no_result"
@@ -100,12 +102,13 @@ class MorningReview:
                     info["reason"] = "invalid_result"
                     choices = parse_choices(raw, packet, source["delivery_cards"])
                     info["reason"] = "render_failed"
-                    watch = set(choices["watch"])
+                    held = {c["id"]: c for c in packet["held"]}
                     audit = {**info, "decision": "reviewed", "holds": choices["holds"],
-                             "watch": [c for c in packet["held"] if c["id"] in watch]}
+                             "flags": choices["flags"], "rejected": choices["rejected"],
+                             "watch": [held[i] for i in choices["watch"]], "restored": []}
                     del audit["reason"]
                     if choices["holds"]:
-                        result = _render_subset(draft, source, outputs, audit)
+                        result = _render_review(draft, source, outputs, audit)
                     info = audit
         except Exception as exc:
             # No payloads, remote errors or credentials in Actions logs.
@@ -116,8 +119,8 @@ class MorningReview:
         return result
 
 
-def _render_subset(draft: Briefing, source: dict, outputs: dict[str, Path], audit: dict) -> Briefing:
-    """The reviewer can only subtract cards. All text, URLs and facts are re-derived locally."""
+def _render_review(draft: Briefing, source: dict, outputs: dict[str, Path], audit: dict) -> Briefing:
+    """Only refill seats from previously eligible overflow. Render all text locally."""
     cards = source["delivery_cards"]
     dropped = {cards[h["id"] - 1]["event_id"]: h["reason"] for h in audit["holds"]}
     original = set(draft.display_event_ids or ())
@@ -127,8 +130,23 @@ def _render_subset(draft: Briefing, source: dict, outputs: dict[str, Path], audi
     result.display_event_ids = [i for i in draft.display_event_ids if i not in dropped]
     selected = [c for c in result.delivery_clusters if history_event_id(c) in result.display_event_ids]
     statuses = result.source_statuses
-    statuses["morning_review"] = audit
     selection = statuses["selection"]
+    # Restore only existing candidates which passed every gate and lost a place
+    # solely to the overall length limit. Never override overseas or quality caps.
+    overflow = {e["event_id"] for e in selection["excluded_events"] if e["reason"] == "total_cap"}
+    slots = max(0, min(len(dropped), selection.get("total_limit", 0) - len(result.display_event_ids)))
+    restored = [c for c in audit["watch"] if c["restorable"] and c["event_id"] in overflow][:slots]
+    extra = {c["event_id"] for c in restored}
+    if extra:
+        result.display_event_ids.extend(c["event_id"] for c in restored)
+        selected = [c for c in result.delivery_clusters if history_event_id(c) in result.display_event_ids]
+        selection["excluded_events"] = [e for e in selection["excluded_events"] if e["event_id"] not in extra]
+        selection["omitted_by_section"] = dict(Counter(
+            e["public_section"] for e in selection["excluded_events"]
+            if e["reason"] in {"section_cap", "overseas_cap", "total_cap"}
+        ))
+    audit["restored"] = [c["id"] for c in restored]
+    statuses["morning_review"] = audit
     for card in cards:
         if card["event_id"] in dropped:
             selection["excluded_events"].append({
@@ -142,14 +160,19 @@ def _render_subset(draft: Briefing, source: dict, outputs: dict[str, Path], audi
     preflight["telegram_delivery_selected_count"] = len(result.display_event_ids)
     preflight["telegram_selected_section_counts"] = dict(Counter(map(display_cluster_section, selected)))
     preflight["telegram_post_quality_visibility_excluded_count"] += len(dropped)
+    if extra:
+        preflight["telegram_section_policy_excluded_count"] -= len(extra)
     # Work on an isolated copy, including the renderer's mutable delivery facts.
     # Refuse presentation regrouping that would lose/change another card.
     with TemporaryDirectory(dir=outputs["json"].parent) as temp:
         staged = write_outputs(result, Path(temp))
         after = json.loads(staged["json"].read_text(encoding="utf-8"))
         expected = [c for c in cards if c["event_id"] not in dropped]
-        if (after["delivery_cards"] != expected
-                or result.delivered_event_facts != {k: v for k, v in draft.delivered_event_facts.items() if k not in dropped}
+        retained = [c for c in after["delivery_cards"] if c["event_id"] not in extra]
+        refilled = [c["event_id"] for c in after["delivery_cards"] if c["event_id"] in extra]
+        if (retained != expected or sorted(refilled) != sorted(extra)
+                or {k: v for k, v in result.delivered_event_facts.items() if k not in extra}
+                != {k: v for k, v in draft.delivered_event_facts.items() if k not in dropped}
                 or set(result.delivered_event_facts) != set(result.display_event_ids)):
             raise ValueError("Re-render changed retained content")
         # Telegram is swapped last. Roll back any earlier archive replacements

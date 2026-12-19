@@ -341,7 +341,9 @@ jobs:
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
                   print("### Morning review", file=out)
                   print(status["decision"], status.get("reason", ""), file=out)
-                  print(f"- Held {len(status.get('holds', []))}", file=out)
+                  print(f"- Cards {status.get('cards_reviewable', 0)}, suggested decisions {status.get('suggestions', 0)}", file=out)
+                  print(f"- Held {len(status.get('holds', []))}, restored {len(status.get('restored', []))}", file=out)
+                  print(f"- Editorial warnings {len(status.get('flags', []))}, unconfirmed holds {len(status.get('rejected', []))}", file=out)
                   print(f"- Flagged for later inspection {len(status.get('watch', []))}", file=out)
                   print("See `review_queue.json` in the briefing artifact.", file=out)
           PY

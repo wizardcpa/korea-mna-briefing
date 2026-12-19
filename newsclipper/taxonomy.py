@@ -48,6 +48,7 @@ from newsclipper.company_extractor import (
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.geography_evidence import korean_transaction_target_operations, validated_geography_parties, validated_geography_subjects, transaction_asset_location, transaction_geography_headline
 from newsclipper.transaction_evidence import (
+    is_deal_failure_rebuttal,
     current_action_after_background,
     current_disposal_parties,
     confirmed_contract_clauses,
@@ -632,6 +633,12 @@ def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
             and not re.search(r"매각\s*(?:추진|재개|철회|무산|완료|공고)|계약\s*체결|입찰|우선\s*협상", item.title)):
         return EditorialTaxonomy(EVENT_GOVERNANCE, STATUS_UNKNOWN, CONTROL_UNKNOWN,
                                  INVESTOR_UNKNOWN, infer_geography(item), ROLE_ANALYSIS)
+    if item.origin != "dart" and is_tender_practice_commentary(item.title, item.raw_snippet):
+        return EditorialTaxonomy(EVENT_MARKET_INSIGHT, STATUS_UNKNOWN, CONTROL_UNKNOWN,
+                                 INVESTOR_UNKNOWN, infer_geography(item), ROLE_ANALYSIS)
+    if merger_closing_clause(item):
+        return EditorialTaxonomy(EVENT_MNA, STATUS_COMPLETED, CONTROL_UNKNOWN,
+                                 INVESTOR_UNKNOWN, infer_geography(item), ROLE_TRANSACTION)
     if exchange := item.metadata.get("_exchange_update"):
         return EditorialTaxonomy(
             EVENT_MNA, STATUS_PROCESS,
@@ -2282,6 +2289,8 @@ def has_terminated_spa_after_application_withdrawal(item: NewsItem) -> bool:
 
 
 def infer_deal_status(title: str, stage: str) -> str:
+    if is_deal_failure_rebuttal(title):
+        return STATUS_PROCESS
     title = current_action_after_background(title) or title
     buyout = current_buyout_after_ipo_withdrawal(title)
     if buyout:
@@ -3239,6 +3248,32 @@ def current_event_evidence_text(item: NewsItem) -> str:
     return " ".join(value for value in (item.title, snippet) if value).strip()
 
 
+def merger_closing_clause(item: NewsItem) -> str:
+    """Bind a retrospective closing headline to the effective merger date.
+
+    Earlier bidders' failed attempts, contract prices and regulatory reviews
+    in a long timeline are not facts about the operative closing.
+    """
+    if (item.origin == "dart" or not item.published_at or item.published_at.tzinfo is None
+            or "합병" not in item.raw_snippet or "흡수" not in item.raw_snippet
+            or not re.search(r"(?:M&A|인수|합병)\s*(?:마침표|대장정\s*마무리)", item.title, re.I)
+            or re.search(r"무산|불발|결렬|해제|파기|철회|중단|취소|연기|예정|전망|눈앞|임박|[?？]", item.title)):
+        return ""
+    subject = re.search(r"([가-힣A-Za-z0-9&.]{2,30})\s+(?:\d+년(?:\s*만에)?\s*)?(?:M&A|인수|합병)\s*(?:마침표|대장정)", item.title, re.I)
+    if not subject or subject[1] not in item.raw_snippet:
+        return ""
+    published = item.published_at.astimezone(timezone(timedelta(hours=9))).date()
+    for clause in re.split(r"(?<=[.!?])\s+|[。|]", item.raw_snippet):
+        match = re.search(r"합병\s*기일(?:인|은)?\s*(?:지난\s*)?(?:([0-9]{1,2})월\s*)?([0-9]{1,2})일"
+                          r".{0,55}?([가-힣A-Za-z0-9&.]{2,30})에\s*흡수(?:된다|됐다|되었다)(?:[.。]|$)", clause)
+        if (match and int(match[1] or published.month) == published.month
+                and 1 <= int(match[2]) <= published.day
+                and (subject[1] in clause or any(subject[1] in part and match[3] in part for part in item.raw_snippet.split("|")))
+                and not re.search(r"예정|계획|목표|오는|다음|내년|지난해|작년|과거|가정|조건|\d{4}년", clause)):
+            return clause.strip()
+    return ""
+
+
 def _transaction_local_snippet(item: NewsItem) -> str:
     if item.origin == "dart":
         return item.raw_snippet
@@ -3249,6 +3284,9 @@ def _transaction_local_snippet(item: NewsItem) -> str:
         return " ".join(clause for clause in re.split(r"(?<=[.!?])\s+|[。|]", item.raw_snippet)
                         if target in re.sub(r"\s+", "", clause.casefold())
                         and not re.search(r"우선\s*협상|우협|본입찰|예비입찰|지난해|작년", clause))
+    if closing := merger_closing_clause(item):
+        metadata["event_evidence_snippet"] = closing
+        return closing
     candidates = metadata.get("company_candidates_by_source")
     title_companies: list[str] = []
     snippet_companies: list[str] = []
@@ -6949,6 +6987,15 @@ def is_multi_target_deal_outlook(title: str) -> bool:
     ))
 
 
+def is_tender_practice_commentary(title: str, raw_snippet: str) -> bool:
+    """An attributed view on a tender practice gives no new offer terms."""
+    return bool(
+        re.search(r"(?:포럼|협회|연구소|학회).{0,45}공개매수.{0,10}(?:모범|바람직|좋은 사례)", title)
+        and re.search(r"의무공개매수|소액주주|일반주주|주주보호", raw_snippet)
+        and not re.search(r"개시|시작|종료|연장|철회|상향|변경|성공|실패|무산|결과|주당|[0-9]\s*(?:원|%)", title)
+    )
+
+
 def is_material_mna_market_insight(title: str, raw_snippet: str = "") -> bool:
     """Keep a narrow set of Korea-focused M&A market commentary.
 
@@ -6958,6 +7005,8 @@ def is_material_mna_market_insight(title: str, raw_snippet: str = "") -> bool:
     into this category.
     """
 
+    if is_tender_practice_commentary(title, raw_snippet):
+        return True
     if is_multi_target_deal_outlook(title):
         return True
     if acquisition_inquiry_evidence(title, raw_snippet).get("role") == "analysis":

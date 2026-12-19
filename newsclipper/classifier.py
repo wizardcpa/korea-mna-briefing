@@ -49,6 +49,7 @@ from newsclipper.termination_evidence import contract_termination
 from newsclipper.deal_background import deal_background_reason
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.transaction_evidence import (
+    is_deal_failure_rebuttal,
     current_action_after_background,
     current_disposal_parties,
     confirmed_contract_clauses,
@@ -102,6 +103,7 @@ from newsclipper.taxonomy import (
     has_current_contract_headline,
     has_transaction_rumor_expression,
     infer_editorial_taxonomy,
+    merger_closing_clause,
     infer_control_effect,
     infer_geography,
     is_foreign_news_desk,
@@ -961,7 +963,9 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         item.origin,
         bool(exclude_tags),
     )
-    if item.origin == "dart" and is_filing_correction_request(item.title):
+    if merger_closing_clause(item):
+        stage, stage_tags = "확정 딜/공시", ["합병 종결"]
+    elif item.origin == "dart" and is_filing_correction_request(item.title):
         stage, stage_tags = DEFAULT_STAGE, ["정정신고서 제출 요구"]
     elif has_terminated_spa_after_application_withdrawal(item):
         stage, stage_tags = FAILED_DEAL_STAGE, ["계약 해지"]
@@ -1734,6 +1738,8 @@ def _current_snippet_deal_failure(snippet: str) -> bool:
 
 
 def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str]], origin: str, has_exclude_signal: bool = False) -> tuple[str, list[str]]:
+    if origin != "dart" and is_deal_failure_rebuttal(title):
+        return "진행 중 딜/매각설", ["무산 보도 반박"]
     if origin != "dart" and (current := current_action_after_background(title)):
         return _classify_stage(current, "", stage_keywords, origin, has_exclude_signal)
     text = f"{title} {snippet}"

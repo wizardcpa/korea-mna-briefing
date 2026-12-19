@@ -2,7 +2,11 @@
 from __future__ import annotations
 
 from newsclipper import target_history
-from newsclipper.market_subjects import absorption_location, absorption_pair, directed_sale, resource_stake
+from newsclipper.subsidiary_purchase import subsidiary_purchase
+from newsclipper.market_subjects import (
+    absorption_location, absorption_pair, directed_sale, domestic_acquisition_subjects,
+    domestic_merger_evidence, resource_stake, shipyard_location,
+)
 from newsclipper.official_sites import renew_site, verified_site_evidence
 from newsclipper.sale_packages import sale_package
 
@@ -41,7 +45,7 @@ PLACE = {"태국": "TH", "싱가포르": "SG", "인도": "IN", "필리핀": "PH"
          "한국": "KR", "국내": "KR", "미국": "US", "美": "US", "일본": "JP", "日": "JP",
          "중국": "CN", "中": "CN", "인도네시아": "ID", "인니": "ID", "영국": "GB", "독일": "DE", "프랑스": "FR", "베트남": "VN", "호주": "AU",
          "이스라엘": "IL", "튀르키예": "TR", "터키": "TR", "뉴질랜드": "NZ", "해외": "foreign_unspecified"}
-LABEL = {"TH": "태국", "SG": "싱가포르", "IN": "인도", "PH": "필리핀", "MY": "말레이시아", "CA": "캐나다",
+LABEL = {"IT": "이탈리아", "TH": "태국", "SG": "싱가포르", "IN": "인도", "PH": "필리핀", "MY": "말레이시아", "CA": "캐나다",
          "KR": "한국", "US": "미국", "JP": "일본", "CN": "중국", "GB": "영국", "DE": "독일",
          "FR": "프랑스", "VN": "베트남", "AU": "호주", "AT": "오스트리아", "NO": "노르웨이", "IL": "이스라엘",
          "JE": "저지", "ID": "인도네시아", "TR": "튀르키예", "NZ": "뉴질랜드"}
@@ -246,6 +250,10 @@ def _article_trade(item):
         if kind and isinstance(targets, list) and len(targets) == 1 and isinstance(targets[0], str):
             return kind, item.title.partition(" - ")[0], targets[0]
         return None
+    # A quoted refutation names the business for sale, not the speaker.
+    rebuttal = re.match(rf'^{_PARTY}\s+["“]({_PARTY})\s+매각\s+불발(?:설)?\s*(?:아냐|아니다|사실무근|반박)', item.title)
+    if rebuttal and rebuttal[1] not in _UNBOUND and not re.search(_SALE_ASSET + r"$", rebuttal[1]):
+        return "open_sale", "", rebuttal[1]
     if stake := resource_stake(item.title, PLACE):
         role = "seller" if stake["action"] in {"매각", "양도"} else "buyer"
         return role, stake["actor"], stake["place"] + " " + stake["asset"]
@@ -315,6 +323,10 @@ def _article_trade(item):
     if re.search(r"[·ㆍ&]$|(?:와|과)\s*$", before_target):
         return None
     role = "seller" if match["action"] in {"매각", "양도"} else "buyer"
+    # In litigation titles the speaker is often the former target and
+    # "B 매각 무산 소송" refers to selling to B, not selling B.
+    if role == "seller" and re.search(r"매각\s*무산\s*소송", tail):
+        return None
     # A missing space after a product category can create a second, fictitious
     # target. Require the same buyer and the bare issuer in the lead's SPA.
     if role == "buyer" and before_target.strip() and target.startswith("브랜드"):
@@ -461,6 +473,10 @@ def assess_target_market(cluster, profiles):
         if review := reviewed_recap(item):
             add(review["country"], review["target"], "reviewed_public_completion", review["source_url"])
             korean_participant |= bool(review.get("korean_participant") and review.get("participant_source_url"))
+        if item.origin != "dart" and (shipyard := shipyard_location(item)):
+            add("US", shipyard[0], "located_asset", item.url)
+            korean_participant |= shipyard[1]
+            continue
         if item.origin != "dart" and (resource := resource_stake(head, PLACE)):
             add(PLACE[resource["place"]], resource["place"] + " " + resource["asset"], "located_asset", item.url)
             continue
@@ -622,6 +638,11 @@ def _declared_korean_trade(item, cluster_declared: set[str] | None = None) -> di
     for match in _KOREAN_ISSUER_ALIAS.finditer(item.raw_snippet):
         if match["alias"].casefold() == target.casefold() and not _MARKET_ACTIVITY.search(match["industry"]):
             result["target"] = target
+    if _role == "open_sale" and (brand := re.search(
+        rf"(?<!\w)국내\s+([가-힣]{{2,10}})\s+브랜드\s+{re.escape(target)}(?:의)?\s+경영권\s+매각",
+        item.raw_snippet,
+    )) and not _MARKET_ACTIVITY.search(brand[1]):
+        result["target"] = target
     if _role == "open_sale" and "회생법원" in item.raw_snippet and _court_sale_target(item) == target:
         result["target"] = target
     if matches(target) or re.search(r"[가-힣A-Za-z]{2,}코리아$", target or ""):
@@ -1036,10 +1057,13 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
                  page_errors=0, retrieved_evidence=[], history_hits=0, site_hits=0, unresolved_reasons={})
     sources = defaultdict(dict)
     new_observations = []
+    domestic_subjects = defaultdict(list)
     for member in evidence_items:
         item = member.item
         if not _dated_source(item, as_of):
             continue
+        for name in domestic_acquisition_subjects(item):
+            domestic_subjects[name].append(item)
         trade = _article_trade(item)
         if cache_path:
             new_observations.extend(target_history.observations(item, trade, as_of))
@@ -1105,6 +1129,8 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
                     checked.update(matching)
                 for trade, item in checked.values():
                     observations.extend(_review_evidence(trade, item, profiles))
+                    if trade[0] == "absorption" and (proof := domestic_merger_evidence(trade[1:], domestic_subjects)):
+                        observations.append(proof)
                 prior, ambiguous = _past_target_evidence(checked, history, archived, stats, as_of)
                 observations.extend(prior)
                 sites = verified_site_evidence(names[0], [item for _, item in checked.values()], day, renew=renew)
@@ -1173,6 +1199,10 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
             if row not in unique:
                 unique.append(row)
         result = _market_result(unique, linked or record["korea_link"], overseas_parties)
+        trades = (_trade_key(trade) for member in cluster.items
+                  if _dated_source(member.item, as_of) and (trade := _article_trade(member.item)))
+        if purchase := subsidiary_purchase(result, trades, sources):
+            result.update(korea_link=True, subsidiary_purchase=purchase)
         if target_bound is not None:
             result["target_bound"] = target_bound
         for name in names:

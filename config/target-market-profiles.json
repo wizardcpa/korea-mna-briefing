@@ -2,6 +2,32 @@
   "schema_version": 1,
   "entities": [
     {
+      "name": "롯데카드",
+      "canonical_name": "롯데카드",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.lottecard.co.kr/app/LPMAIAA_V100.lc",
+      "official_domains": [
+        "www.lottecard.co.kr"
+      ],
+      "checked_at": "2026-12-19",
+      "verification_method": "official_page",
+      "evidence_text": "롯데카드㈜ 공식 홈페이지의 회사 주소는 서울시 종로구 새문안로 76이다."
+    },
+    {
+      "name": "제이오",
+      "canonical_name": "제이오",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.jeio.co.kr/",
+      "official_domains": [
+        "www.jeio.co.kr"
+      ],
+      "checked_at": "2026-12-19",
+      "verification_method": "official_page",
+      "evidence_text": "주식회사제이오 공식 홈페이지가 회사 주소를 인천광역시 연수구 송도과학로 56, 2214호로 명시한다."
+    },
+    {
       "name": "Ceva Santé Animale",
       "canonical_name": "Ceva Santé Animale SA",
       "country": "FR",

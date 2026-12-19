@@ -4,6 +4,7 @@ from newsclipper import regex as re
 from functools import lru_cache
 
 from newsclipper.amounts import iter_korean_won_amounts
+from newsclipper.funding_valuation import funding_value_issuer
 from newsclipper.acquisition_inquiry import acquisition_inquiry_evidence
 from newsclipper.models import NewsItem
 from newsclipper.dart_details import is_dart_schema_label_value
@@ -584,6 +585,7 @@ STOPWORDS = {
     "취득일자",
     "처분일자",
     "계약일자",
+    "흡수",
     "합병기일",
     "효력발생일",
     "껍데기만",
@@ -1681,6 +1683,8 @@ def explicit_funding_recipient(title: str, snippet: str = "") -> str:
     Investor names and technology descriptors cannot substitute for an omitted
     recipient. Snippet recovery requires a local, current fundraising clause.
     """
+    if name := funding_value_issuer(title):
+        return clean_company_candidate(name)
     operator = funding_operator_evidence(title, snippet)
     if operator:
         return operator["operator"]
@@ -3126,6 +3130,11 @@ def _extract_company_evidence(item: NewsItem) -> dict[str, object]:
     described_recipient = re.match(
         rf"^\s*[\"'‘“][^\"'’”]{{1,80}}[\"'’”]\s+(?P<name>{COMPANY_CORE})\s*[,，]", title,
     )
+    if (item.origin != "dart" and (value_issuer := funding_value_issuer(item.title))
+            and (issuer := clean_company_candidate(value_issuer))):
+        companies = list(dict.fromkeys([issuer, *explicit_funding_investors(item.title, snippet)]))
+        return {"companies": companies, "provenance": {name: ["explicit_funding_party"] for name in companies},
+                "candidates_by_source": {"title": [issuer], "structured": [], "snippet": companies[1:]}}
     if described_recipient and re.search(r"투자\s*유치", title):
         recipient = explicit_funding_recipient(title, snippet)
         if recipient and recipient == clean_company_candidate(described_recipient["name"]):
@@ -5213,6 +5222,11 @@ def clean_company_candidate(raw: str, *, bound_name: bool = False) -> str:
     if acronym_particle:
         value = acronym_particle["name"]
     if re.fullmatch(r"(?:위기|위험|우려|난항|불확실성)(?:에|로|으로|를|을|의|는|은|가|이|도|까지|마저)?", value):
+        return ""
+    # "내년 캐피탈 자회사 출범" supplies a date and business type.
+    if not bound_name and re.fullmatch(
+        r"(?:내년|올해|금년|연내|지난해|내달|이달|다음\s*달)\s*(?:캐피탈|캐피털|저축은행|증권사|보험사)", value
+    ):
         return ""
     # Process modifiers and inflected predicates are grammatical evidence,
     # never transaction parties merely because they precede an action verb.
