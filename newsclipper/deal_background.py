@@ -40,7 +40,8 @@ def deal_background_reason(item: NewsItem) -> str:
     # different target awaiting approval. None is the subject of this title.
     if (re.search(r"(?:M&A|인수[· ]?합병)\s*(?:활발|활기|봇물|러시|열풍|잇따라)", title, re.I)
             and not re.search(r"인수(?![· ]?합병)|매각|지분|계약|체결|승인|종결|완료|무산|철회|우협|입찰|공개매수|[0-9]\s*(?:억|조|%)", title)
-            and len(re.findall(r"매각|인수|합병|우선협상|SPA", snippet, re.I)) >= 2):
+            # The generic term 인수합병 is a single cue, including spaced and dotted forms.
+            and len(re.findall(r"매각|인수(?:\s*(?:[·ㆍ]|및)?\s*합병)?|합병|우선협상|\bSPA", snippet, re.I)) >= 2):
         return "industry_deal_survey"
     # The amount in a prosecution for trading on inside information is
     # typically an illicit gain. A separate deal action must remain visible.

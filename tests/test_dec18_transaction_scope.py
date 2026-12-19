@@ -61,6 +61,13 @@ class TransactionScopeTests(unittest.TestCase):
             self.assertFalse(is_relevant(item, classified, exclusion_reasons=reasons))
             self.assertEqual(reasons[id(classified)], expected)
 
+    def test_single_compound_term_preserves_market_analysis(self):
+        for term in ("인수합병", "인수 합병", "인수·합병", "인수 및 합병"):
+            with self.subTest(term=term):
+                row = article("금융권 비은행 확장…증권·보험 M&A 잇따라",
+                              f"금융권의 {term} 사례를 분석했다.")
+                self.assertFalse(deal_background_reason(row))
+
     def test_fresh_headline_action_survives_context(self):
         for title in ("금융사 M&A 활발…한빛은행, 늘봄보험 인수 계약 체결",
                       "인수 정보로 기소된 전 대표…한빛, 은하물류 인수 완료",
