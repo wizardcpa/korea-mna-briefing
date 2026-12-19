@@ -64,6 +64,7 @@ from newsclipper.proposal_clusters import proposal
 from newsclipper.merger_proposals import merger_review_parties
 from newsclipper.entity_identity import compact_entity_text, legacy_acronym_event_ids
 from newsclipper.transaction_evidence import (
+    is_deal_failure_rebuttal,
     current_disposal_parties,
     confirmed_contract_clauses,
     pending_signing_only,
@@ -112,6 +113,7 @@ from newsclipper.issues import (
     verified_typed_event_key,
 )
 from newsclipper.termination_evidence import termination_evidence
+from newsclipper.acquisition_approval import pending_acquisition
 from newsclipper.models import Briefing, ClassifiedItem, NewsItem
 from newsclipper.tracked_agreements import (
     VerifiedAgreementFollowup, agreement_for_items, direct_contract_url, earlier_agreement_report,
@@ -739,7 +741,7 @@ def evaluate_event_history(
                         visible = receipt_title_facts.get(url_hash, set())
                         previous_facts.update(f for f in visible if f.startswith("condition:diligence-month:"))
                         previous_facts.update(visible if event_id.startswith("event:enforcement:") else
-                            visible.intersection({"status:unconfirmed", "status:denied"}))
+                            visible.intersection({"status:unconfirmed", "status:denied", "status:failure-rebutted"}))
                         if _receipt_funding_round_matches(event_id, visible):
                             previous_facts.update(value for value in visible if value.startswith("round:"))
                         if url_hash in current_url_hashes[event_id]:
@@ -857,6 +859,10 @@ def evaluate_event_history(
                     # delivery.  Hydrate any parser-only fact changes so an ID
                     # refactor cannot turn the same article into an update.
                     item_facts = material_event_facts([item])
+                    # An earlier briefing may have reported the collapse, then
+                    # observed and silently dropped the correction. Require
+                    # delivery facts or a verified receipt for that correction.
+                    item_facts.discard("status:failure-rebutted")
                     verified_legacy_source = item.item.origin == "dart" and bool(
                         _observation_fingerprints(item).intersection(VERIFIED_DART_OBSERVATION_BASELINES)
                     )
@@ -916,6 +922,18 @@ def evaluate_event_history(
                 previous_facts.update(
                     _facts_added_by_schema_migrations(set(facts))
                 )
+            # A newly confirmed failure after a published rebuttal is a
+            # change even though the earlier failure *report* remains in
+            # the immutable set of delivered facts. Never revive its recap.
+            rebutted_at = previous_events.get(event_id, {}).get("failure_rebutted_at")
+            if (rebutted_at and "status:failed" in facts and not exact_articles_were_already_observed
+                    and any(row.item.published_at
+                            and _as_kst(row.item.published_at) > _parse_ledger_timestamp(rebutted_at)
+                            and failure_is_transaction_outcome(row.item.title)
+                            and re.search(r"최종\s*(?:결렬|무산|불발)|(?:무산|불발|결렬)\s*(?:확정|공시|발표)|계약\s*(?:해지|해제|파기)",
+                                          row.item.title)
+                            for row in current_items[event_id])):
+                previous_facts.discard("status:failed")
             # A parser correction over the exact same URL/title set cannot
             # prove that a failed or completed transaction actually restarted.
             if (
@@ -1386,7 +1404,7 @@ def _delivered_semantic_facts_by_url(
                                 transfer_receipts, transfer_owners.get(event_url_hash(url), set()), delivered,
                                 re.sub(r"^\d+\.\s+", "", title), url, sent_at,
                             )
-                    fact = _deal_disclaimer_status_fact(title)
+                    fact = "status:failure-rebutted" if is_deal_failure_rebuttal(title) else _deal_disclaimer_status_fact(title)
                     facts = {fact} if fact else set()
                     if month := visible_diligence_month(title, sent_at):
                         facts.add(month)
@@ -2553,6 +2571,12 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     )
     for index, classified in enumerate(items):
         item = classified.item
+        if item.origin != "dart" and is_deal_failure_rebuttal(item.title):
+            # Retain the correction as a distinct, headline-visible update.
+            # It neither announces a restart nor denies the deal itself.
+            facts.add("status:failure-rebutted")
+            state_observations.append((event_item_chronology_key(classified, index), "ongoing", True))
+            continue
         if loi_receipt(item.title)[1] == "confirmed":
             facts.add("status:loi-receipt-confirmed")
             continue
@@ -3033,6 +3057,9 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         # 12/02 케이쓰리아이 "매각 무산" printed "거래 종결 목표일 1/15로 변경":
         # the postponement preceded the termination and no longer applies.
         facts.difference_update({fact for fact in facts if fact.startswith("condition:closing-target:")})
+    if pending_acquisition(items):
+        facts.difference_update({"status:completed", "status:regulatory-review", "stage:ongoing"})
+        facts.update({"stage:confirmed", "status:regulatory-approved"})
     if filing := result_for_items(items):
         facts.update(result_terms(filing)[1])
     return facts or {"status:observed"}
@@ -3596,6 +3623,8 @@ def _reconcile_current_event_facts(
     """
 
     reconciled = set(facts)
+    if current_state in {"failed", "completed"}:
+        reconciled.discard("status:failure-rebutted")
     if reconciled.intersection(
         {
             "control:control_transfer",
@@ -4608,6 +4637,8 @@ def _merge_record_entries(entries: list[dict[str, Any]]) -> dict[str, Any]:
             key=lambda entry: _parse_ledger_timestamp(entry["last_sent"]),
         )
         merged["last_sent"] = str(latest_sent["last_sent"])
+        if latest_sent.get("failure_rebutted_at"):
+            merged["failure_rebutted_at"] = latest_sent["failure_rebutted_at"]
         if latest_sent.get("last_sent_status"):
             merged["last_sent_status"] = str(latest_sent["last_sent_status"])
     disposition_entries = [
@@ -5141,6 +5172,11 @@ def record_sent_events(
                 }.union(provenance["fingerprints"])
             )
         if was_delivered:
+            visible = set(delivered_event_facts.get(event_id, []))
+            if "status:failure-rebutted" in visible:
+                entry["failure_rebutted_at"] = timestamp
+            elif visible.intersection({"status:failed", "status:completed"}):
+                entry.pop("failure_rebutted_at", None)
             if sources := current_portfolio_sources.get(event_id):
                 entry["portfolio_response_sources"] = sources
             if sources := current_joint_sources.get(event_id):

@@ -34,7 +34,24 @@ def _earlier_review(snippet, published):
 
 def deal_background_reason(item: NewsItem) -> str:
     title, snippet = item.title, item.raw_snippet
-    if item.origin == "dart" or not _DEAL.search(title):
+    if item.origin == "dart":
+        return ""
+    # A sector survey can mention a failed bid, a signed contract and a
+    # different target awaiting approval. None is the subject of this title.
+    if (re.search(r"(?:M&A|인수[· ]?합병)\s*(?:활발|활기|봇물|러시|열풍|잇따라)", title, re.I)
+            and not re.search(r"인수(?![· ]?합병)|매각|지분|계약|체결|승인|종결|완료|무산|철회|우협|입찰|공개매수|[0-9]\s*(?:억|조|%)", title)
+            # The generic term 인수합병 is a single cue, including spaced and dotted forms.
+            and len(re.findall(r"매각|인수(?:\s*(?:[·ㆍ]|및)?\s*합병)?|합병|우선협상|\bSPA", snippet, re.I)) >= 2):
+        return "industry_deal_survey"
+    # The amount in a prosecution for trading on inside information is
+    # typically an illicit gain. A separate deal action must remain visible.
+    if (re.search(r"인수|매각|합병|공개매수", title)
+            and re.search(r"기소|송치|구속|징역|벌금|유죄|실형|집행유예", title)
+            and re.search(r"(?:인수|매각|합병|공개매수)\s*(?:관련\s*)?(?:미공개\s*|내부\s*)?정보"
+                          r"|미공개\s*정보|내부자\s*거래", title)
+            and not re.search(r"계약\s*(?:체결|해지)|(?:인수|매각|합병|거래)\s*(?:완료|무산|종결|승인|철회|재개|추진|발표|결정)", title)):
+        return "insider_trading_prosecution"
+    if not _DEAL.search(title):
         return ""
     if "특허" in title and re.search(r"특허\s*(?:방어|유지|무효|침해|분쟁|판결|소송)", title + " " + snippet):
         if (re.search(r"(?:계열사|그룹)\s*(?:간|내)\s*(?:지분|주식)\s*(?:이전|거래|양수도)", snippet)

@@ -5,11 +5,12 @@ import hashlib
 import html
 import json
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from newsclipper.business_calendar import KST
-from newsclipper.review_choices import review_options
+from newsclipper.review_choices import protected_card, review_options
+from newsclipper.funding_valuation import valuation_pair
 
 _HEADLINE = re.compile(r"(?m)^\s*\d+\.\s+(?:<b>|<a\s+[^>]*>)([^\n\r]+?)(?:</b>|</a>)")
 _SAFE_FACT = re.compile(r"(?:status|stage|control|price|amount|round|stake-ratio|filing):[^\s<>/]{1,48}$")
@@ -78,12 +79,34 @@ def _previous(directory: Path | None, today: str) -> list[dict]:
     return result
 
 
+def _primary_url(card: dict) -> str:
+    primary = card.get("representative_article_id")
+    return next((link["url"] for link in card.get("source_links", [])
+                 if primary and link.get("article_id") == primary and link.get("url")), "")
+
+
+def _link_valuations(cards, sources, snippets, published):
+    # Only the local validator sees complete snippets and publication times.
+    # The editor can propose a duplicate across spellings using the verified ID.
+    rows = []
+    for card, source in zip(cards, sources, strict=True):
+        key = _primary_url(source)
+        stamp = published.get(key)
+        if (not card["protected"] and card["event_type"] == "startup_funding"
+                and stamp and stamp.tzinfo and key in snippets):
+            rows.append((card, stamp, snippets[key]))
+    for card, stamp, text in rows:
+        matches = [other["id"] for other, when, snippet in rows
+                   if other is not card and abs(stamp - when) <= timedelta(hours=24)
+                   and valuation_pair(card["title"], text, other["title"], snippet)]
+        if len(matches) == 1:
+            card["valuation_of"] = matches[0]
+
+
 def _card(card: dict, number: int, snippets: dict[str, str], names: set[str]) -> dict:
     title = _label(card["title"])
     sources = dict.fromkeys(_label(link["title"]) for link in card.get("source_links", []))
-    primary = card.get("representative_article_id")
-    excerpt = next((snippets.get(link["url"]) for link in card.get("source_links", [])
-                    if primary and link.get("article_id") == primary and link.get("url")), None)
+    excerpt = snippets.get(_primary_url(card))
     text = _label(excerpt or "", 400)
     subjects = sorted((n for n in names if n in text), key=lambda n: (text.index(n), -len(n), n))[:8]
     cues = list(dict.fromkeys(_CONTEXT.findall(text)))[:24]
@@ -91,6 +114,9 @@ def _card(card: dict, number: int, snippets: dict[str, str], names: set[str]) ->
     return {
         **({"snippet": hints} if hints else {}),
         "id": number, "event_id": card["event_id"], "title": title,
+        "protected": protected_card(card),
+        "labels": [_label(t, 100) for t in card.get("display_metadata", [])[:4]],
+        "event_type": card.get("event_type", "unknown"),
         "section": card["public_section"], "status": card.get("status", "unknown"),
         "deal_status": card.get("deal_status", "unknown"),
         "parties": [_label(name, 48) for name in card.get("transaction_parties", [])[:5]],
@@ -101,7 +127,8 @@ def _card(card: dict, number: int, snippets: dict[str, str], names: set[str]) ->
 
 def build_packet(briefing_json: dict, *, run_id: str, attempt: str,
                  prior_receipts: Path | None = None, test: bool = False,
-                 snippets: dict[str, str] | None = None) -> dict:
+                 snippets: dict[str, str] | None = None,
+                 published: dict[str, datetime | None] | None = None) -> dict:
     """Bind the review to one run attempt. Held IDs never overlap delivery IDs."""
     if not all(re.fullmatch(r"[0-9]{1,20}", v) for v in (run_id, attempt)):
         raise ValueError("Invalid workflow run or attempt")
@@ -111,17 +138,28 @@ def build_packet(briefing_json: dict, *, run_id: str, attempt: str,
              for n in card.get("transaction_parties", [])[:5] if 2 <= len(n) <= 48}
     names.discard("")
     cards = [_card(card, n, snippets or {}, names) for n, card in enumerate(briefing_json["delivery_cards"], 1)]
+    _link_valuations(cards, briefing_json["delivery_cards"], snippets or {}, published or {})
     visible = {c["event_id"] for c in cards}
-    if len(visible) != len(cards):
+    visible.update(i for c in briefing_json["delivery_cards"] for i in c.get("event_ids", []))
+    if len({c["event_id"] for c in cards}) != len(cards):
         raise ValueError("Duplicate delivery identity")
-    held = [{"title": _label(e["title"], 100), "section": e.get("public_section", ""),
-             "sources": e.get("article_count", 1)}
-            for e in briefing_json.get("events", []) if e["event_id"] not in visible]
+    selection = briefing_json.get("source_statuses", {}).get("selection", {})
+    excluded = {e["event_id"]: e["reason"] for e in selection.get("excluded_events", [])}
+    held = []
+    for e in briefing_json.get("events", []):
+        if e["event_id"] in visible:
+            continue
+        reason = excluded.get(e["event_id"], e.get("status", "unknown"))
+        held.append({"title": _label(e["title"], 100), "section": e.get("public_section", ""),
+                     "sources": e.get("article_count", 1), "reason": reason,
+                     "restorable": reason == "total_cap" and not protected_card(e),
+                     "event_id": e["event_id"]})
     held.sort(key=lambda e: e["sources"], reverse=True)
     for n, row in enumerate(held, len(cards) + 1):
         row["id"] = n
     packet = {
         "schema": "ma-review-v1", "date": day, "run_id": run_id, "attempt": attempt,
+        "review_scope": "all_cards",
         "result_path": f"results/{run_id}-{attempt}.json", "test": test,
         "cutoff": cutoff.isoformat(), "cards": cards, "held": held[:50],
         "prior": _previous(prior_receipts, day),

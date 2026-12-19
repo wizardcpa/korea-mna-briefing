@@ -1,0 +1,385 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-18",
+  "input_sha256": "986fc287f2131bff4b99ef8596aa9660ab77777b04f02e82483eece327d85b74",
+  "history_sha256": "35a1370e0913f80f1b50be9363f682a1268dd2a48fd0cdd01b6d38aa2b8cd7a5",
+  "review": {
+    "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/50180362147",
+    "history_commit": "7c26169f52d54e987e950aaacf898e694b19bf72",
+    "dispatched_cards": 22,
+    "reference_commit": "74ea55d9dc869075243199d76d309cee7aca6628",
+    "reference_telegram_sha256": "0547bb6018daf04031436d1aa4debf776bb77e8d4eb7c69925c25fd5d89e2143",
+    "reason": "12월 18일 수집본과 당시 발송 전 원장을 대조했다. 투자 전 기업가치와 조달액을 분리해 CJ 증자를 한 건으로 묶었고, 마스턴캐피탈 승인과 대한항공 합병 종결, 롯데카드 불발 반박, 엔씨의 자회사 경유 스크램블리 취득을 확인했다. 19일에 검증한 두 기업의 주소는 소급 적용하지 않는다. 공개매수 관행 평가는 거래 해설로 분류했다."
+  },
+  "cards": [
+    {
+      "event_id": "event:alias:대한항공아시아나합병|regulatory",
+      "source": "https://www.thebell.co.kr/free/content/ArticleView.asp?key=202612152009160160108992",
+      "also": [
+        "http://mbnmoney.mbn.co.kr/news/view?news_no=MM1005986222",
+        "http://www.newslock.co.kr/news/articleView.html?idxno=142855",
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217000443",
+        "https://view.asiae.co.kr/article/2026121716361719716",
+        "https://www.ggilbo.com/news/articleView.html?idxno=1200365"
+      ],
+      "section": "국내 M&A",
+      "headline": "아시아나 6년 M&A 마침표…'단일 FSC' 시대로",
+      "additional_link": "https://www.ggilbo.com/news/articleView.html?idxno=1200365",
+      "notes": [
+        "- 거래 종결 | 관련 회사: 대한항공"
+      ],
+      "references": [
+        [
+          "- 관련 공시 1건 |",
+          "공시: 증권발행 실적",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217000443"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "completed",
+      "terms": [
+        "stage:confirmed",
+        "status:completed"
+      ]
+    },
+    {
+      "event_id": "event:deal:마스턴캐피탈|카카오뱅크|acquisition",
+      "source": "https://www.news1.kr/finance/general-finance/6390139",
+      "also": [
+        "http://mbnmoney.mbn.co.kr/news/view?news_no=MM1005986324",
+        "http://www.segyebiz.com/newsView/20261217514469?OutUrl=naver",
+        "https://biz.chosun.com/stock/finance/2026/12/17/PEXAFTLLBRDUHEJXPGR2LU7SZ4/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+        "https://biz.sbs.co.kr/article_hub/20000353607?division=NAVER",
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217800181",
+        "https://view.asiae.co.kr/article/2026121715510855696",
+        "https://www.ajunews.com/view/20261217125242003",
+        "https://www.dailian.co.kr/news/view/1728803/?sc=Naver",
+        "https://www.dnews.co.kr/uhtml/view.jsp?idxno=202612171618214540857",
+        "https://www.dt.co.kr/article/12101208?ref=naver",
+        "https://www.ebn.co.kr/news/articleView.html?idxno=1734754",
+        "https://www.fnnews.com/news/202612171356379254",
+        "https://www.newspim.com/news/view/20261217000790",
+        "https://www.sisajournal.com/news/articleView.html?idxno=397912",
+        "https://www.viva100.com/article/20261217501003",
+        "https://www.yna.co.kr/view/AKR20261217092100002?input=1195m"
+      ],
+      "section": "국내 M&A",
+      "headline": "카카오뱅크, 마스턴캐피탈 인수 승인…2026-12-22 주식 취득 예정 · 241억 원",
+      "additional_link": "https://www.dailian.co.kr/news/view/1728803/?sc=Naver",
+      "references": [
+        [
+          "- 관련 공시 1건 |",
+          "공시: 타법인 주식 취득",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217800181"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "price:241억원",
+        "stage:confirmed",
+        "status:regulatory-approved"
+      ]
+    },
+    {
+      "event_id": "event:alias:롯데카드매각|acquisition",
+      "source": "https://www.mdtoday.co.kr/news/articleView.html?idxno=632271",
+      "also": [
+        "http://www.koreastocknews.com/news/articleView.html?idxno=122920"
+      ],
+      "section": "M&A · 지역 확인 중",
+      "headline": "MBK파트너스, \"롯데카드 매각 불발 보도는 사실무근\" 반박",
+      "additional_link": "http://www.koreastocknews.com/news/articleView.html?idxno=122920",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing",
+        "status:failure-rebutted"
+      ]
+    },
+    {
+      "event_id": "event:deal:sk이노베이션|인천석화|acquisition",
+      "source": "https://www.viva100.com/article/20261217501382",
+      "also": [
+        "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217800690"
+      ],
+      "section": "국내 M&A",
+      "headline": "SK이노, 인천석화 지분 50% 9185억원에 매각…비톨과 공동경영",
+      "references": [
+        [
+          "- 관련 공시 1건 |",
+          "공시: 타법인 주식 처분",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217800690"
+        ]
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "price:9185억원",
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:한국펀드파트너스",
+      "source": "https://www.edaily.co.kr/News/Read?newsId=03978646645679504&mediaCodeNo=257&utm_source=naver&utm_medium=referral&utm_campaign=news_syndication&utm_content=original_article",
+      "section": "국내 M&A",
+      "headline": "한국펀드파트너스 매각 18일 종결…PTA, 첫 엑시트",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:조선소",
+      "source": "https://www.topstarnews.net/news/articleView.html?idxno=16303505",
+      "section": "한국 연계 M&A",
+      "headline": "HD현대중공업, 미 서·남부 조선소 인수 검토 관련 조회공시 답변 재공시",
+      "notes": [
+        "- 대상 지역: 미국"
+      ],
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "review",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:닥터엘시아",
+      "source": "https://www.hankyung.com/article/202612176899r",
+      "also": [
+        "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202612170950583560109427"
+      ],
+      "section": "국내 M&A",
+      "headline": "닥터엘시아 매각 무산…K뷰티·미용의료 M&A '줄다리기'",
+      "additional_link": "https://www.thebell.co.kr/front/newsview.asp?code=0103&key=202612170950583560109427",
+      "stage": "딜 무산/후속",
+      "deal_status": "failed",
+      "terms": [
+        "status:failed"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:스크램블리",
+      "source": "https://www.huffingtonpost.kr/article/263031",
+      "also": [
+        "http://www.newskr.kr/news/articleView.html?idxno=109003",
+        "http://www.newslock.co.kr/news/articleView.html?idxno=142868",
+        "http://www.popcornnews.net/news/articleView.html?idxno=144592",
+        "https://biz.chosun.com/it-science/ict/2026/12/17/4N7WU2J5RJBJDIJ63HNQ32EPOM/?utm_source=naver&utm_medium=original&utm_campaign=biz",
+        "https://sports.khan.co.kr/article/202612171627003?pt=nv",
+        "https://weekly.hankooki.com/news/articleView.html?idxno=7199459",
+        "https://www.asiaa.co.kr/news/articleView.html?idxno=276646",
+        "https://www.betanews.net/article/view/beta202612170143",
+        "https://www.ddaily.co.kr/page/view/2026121717282242778",
+        "https://www.etnews.com/20261217000464",
+        "https://www.hankyung.com/article/202612176956i",
+        "https://www.industrynews.co.kr/news/articleView.html?idxno=91754",
+        "https://www.mk.co.kr/article/12236971",
+        "https://www.newspost.kr/news/articleView.html?idxno=228603",
+        "https://www.newsquest.co.kr/news/articleView.html?idxno=307373",
+        "https://www.seoultimes.news/news/article.html?no=2000103675",
+        "https://www.slist.kr/news/articleView.html?idxno=790597",
+        "https://www.socialvalue.kr/news/view/1065598371602534",
+        "https://www.tgdaily.co.kr/news/articleView.html?idxno=408634",
+        "https://www.thisisgame.com/articles/434479",
+        "https://www.wikitree.co.kr/articles/1184215",
+        "https://www.youthdaily.co.kr/news/article.html?no=231364"
+      ],
+      "section": "한국 연계 M&A",
+      "headline": "엔씨, 리워드 플랫폼 기업 '스크램블리' 인수 추진 : 보상형 앱으로 모바일 게임 이용자 확보",
+      "additional_link": "https://www.wikitree.co.kr/articles/1184215",
+      "notes": [
+        "- 대상 지역: 이탈리아"
+      ],
+      "references": [
+        [
+          "- NC 자회사 Veroplay를 통해 스크램블리 지분 70% 취득 예정 ·",
+          "지분 보도",
+          "https://www.asiaa.co.kr/news/articleView.html?idxno=276646"
+        ],
+        [
+          "- NC 자회사 Veroplay를 통해 스크램블리 지분 70% 취득 예정 ·",
+          "자회사 공시",
+          "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217800540"
+        ]
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "price:1683억원",
+        "price:1700억원",
+        "stage:confirmed",
+        "stake-ratio:70"
+      ]
+    },
+    {
+      "event_id": "event:deal:국일특수인쇄|아크앤파트너스|acquisition",
+      "source": "https://www.donga.com/news/Economy/article/all/20261217/135219226/1",
+      "section": "국내 M&A",
+      "headline": "아크앤파트너스, 화장품 패키징 업체 국일특수인쇄 인수",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:한미사이언스",
+      "source": "https://www.topstarnews.net/news/articleView.html?idxno=16303216",
+      "section": "국내 M&A",
+      "headline": "한미사이언스, 최대주주 등 지분 매각 추진 보도 관련 조회공시 답변",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:ownership-transfer:이수페타시스",
+      "source": "https://www.thelec.kr/news/articleView.html?idxno=66997",
+      "also": [
+        "https://biz.heraldcorp.com/article/10972801?ref=naver",
+        "https://www.cstimes.com/news/articleView.html?idxno=732407"
+      ],
+      "section": "M&A · 지역 확인 중",
+      "headline": "이수페타시스, 제이오 인수 무산 소송 1심 패소…\"계약금 158억 반환 의무 없다\"",
+      "additional_link": "https://biz.heraldcorp.com/article/10972801?ref=naver",
+      "stage": "진행 중 딜/매각설",
+      "deal_status": "process",
+      "terms": [
+        "price:158억원",
+        "stage:ongoing"
+      ]
+    },
+    {
+      "event_id": "event:deal:21세기|금호전기|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217800302",
+      "section": "주요 공시",
+      "headline": "금호전기, 21세기 주식 약 40억 원에 취득 결정 · 취득 예정일 2026.12.17",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:nc|veroplay|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217800540",
+      "section": "주요 공시",
+      "headline": "NC, Veroplay 주식 약 1,683억 원에 취득 결정 · 취득 예정일 2027.01.15",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:엘오티베큠|엘오티씨이에스|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217900478",
+      "section": "주요 공시",
+      "headline": "엘오티베큠, 엘오티씨이에스 주식 210억 원에 취득 결정 · 취득 예정일 2026.12.21",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:deal:ipcrptindonesiaposchosunref|조선내화|acquisition",
+      "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217800237",
+      "section": "주요 공시",
+      "headline": "조선내화, IPCR(PT. Indonesia Pos Chosun Ref) 주식 약 198.6억 원에 취득 결정 · 취득 예정일 2027.01.12",
+      "stage": "확정 딜/공시",
+      "deal_status": "announced",
+      "terms": [
+        "stage:confirmed"
+      ]
+    },
+    {
+      "event_id": "event:article:0f781dc426221801aa3faaaa",
+      "source": "https://news.einfomax.co.kr/news/articleView.html?idxno=4450124",
+      "also": [
+        "https://view.asiae.co.kr/article/2026121714223946017",
+        "https://www.bloter.net/news/articleView.html?idxno=681740"
+      ],
+      "section": "시장 동향·업계 해설",
+      "headline": "거버넌스포럼 \"스틱의 유수홀딩스 인수, 의무공개매수제 모범 사례\"",
+      "additional_link": "https://view.asiae.co.kr/article/2026121714223946017",
+      "notes": [
+        "- 관련 회사: 미리캐피탈"
+      ],
+      "stage": "확정 딜/공시",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:article:6c5dae4dc82d87ea16c5acd0",
+      "source": "https://www.ebn.co.kr/news/articleView.html?idxno=1734739",
+      "section": "시장 동향·업계 해설",
+      "headline": "장선익의 아주스틸 인수 2년…수익성 과제 남은 동국씨엠",
+      "stage": "확인 필요",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:capital-market:비앤비코리아:ipo",
+      "source": "https://www.livebiz.today/news/articleView.html?idxno=207774",
+      "also": [
+        "https://www.nbntv.kr/news/articleView.html?idxno=341315"
+      ],
+      "section": "스타트업·IPO",
+      "headline": "화장품 기업 비앤비코리아, 코스닥 상장예비심사 통과...레이더 센서 기업 바이다도",
+      "additional_link": "https://www.nbntv.kr/news/articleView.html?idxno=341315",
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "status:ipo-approved"
+      ]
+    },
+    {
+      "event_id": "event:funding:cj4d플렉스:amount:krw:1750억",
+      "source": "https://www.thebell.co.kr/free/content/ArticleView.asp?key=202612161735484240101672",
+      "also": [
+        "https://www.peoplewatch.co.kr/article/view/ppw202612170005"
+      ],
+      "section": "스타트업·IPO",
+      "headline": "CJ 4D플렉스, 1750억 투자 유치…특수상영관 확장 속도",
+      "additional_link": "https://www.peoplewatch.co.kr/article/view/ppw202612170005",
+      "notes": [
+        "- 증자 전 기업가치 4,800억 원"
+      ],
+      "stage": "VC/스타트업 투자",
+      "deal_status": "announced",
+      "terms": [
+        "amount:krw:1750억"
+      ]
+    },
+    {
+      "event_id": "event:article:40be75b97466453664a1a7eb",
+      "source": "https://www.sentv.co.kr/article/view/sentv202612170031",
+      "section": "지배구조·상속·승계",
+      "headline": "종근당 오너 3세, 증여세 재원 마련…지주사는 지분 확대",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "status:observed"
+      ]
+    },
+    {
+      "event_id": "event:article:0241a0ea82fdfa46ba82b67a",
+      "source": "https://www.thebell.co.kr/free/content/ArticleView.asp?key=202612161237568160106142",
+      "section": "지배구조·상속·승계",
+      "headline": "세운메디칼, 승계·상속 버팀목 '무담보 지분·현금 1000억'",
+      "stage": "지배구조/승계",
+      "deal_status": "unknown",
+      "terms": [
+        "price:1000억원"
+      ]
+    }
+  ]
+}

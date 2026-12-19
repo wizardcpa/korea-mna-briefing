@@ -21,7 +21,7 @@ _DIRECTED_SALE = re.compile(
     r"(?:[\d,.]+\s*(?:조|억|만)(?:\s*원)?(?:에)?\s+)?(?:매각|양도)(?=$|[\s…⋯,，])"
 )
 _ABSORPTION = re.compile(rf"^(?:\[[^\]]+\]\s*)*({_NAME})[,，]\s*({_NAME}?)"
-                         r"(?:을|를)?\s+흡수\s*합병(?=$|[\s…⋯,，])")
+                         r"(?:을|를)?\s+흡수\s*합병(?:에|을|으로)?(?=$|[\s…⋯,，])")
 _LEGAL = r"(?:㈜|\(주\)|주식회사)\s*"
 _RATIO = re.compile(rf"^({_LEGAL}{_NAME})\s*:\s*({_LEGAL}{_NAME})\s+\d+(?:\.\d+)?\s*:\s*\d+(?:\.\d+)?$")
 
@@ -134,3 +134,47 @@ def absorption_location(item, pair):
     if mirror:
         result["transcript_url"] = mirror
     return result
+
+
+# Short US headlines need a long-form country in a matching asset clause.
+_SHIPYARD = re.compile(
+    rf"^(?:\[[^\]]+\]\s*)*(?P<actor>{_NAME})[,，]\s*(?P<place>미국|美|미)\s+"
+    r"(?P<region>(?:[동서남북]부?[·ㆍ])?[동서남북]부|현지)?\s*조선소(?:를)?\s+인수(?=$|[\s…⋯,，])"
+)
+
+
+def shipyard_location(item):
+    match = _SHIPYARD.match(item.title)
+    if not match:
+        return None
+    region = match["region"] or ""
+    clause = (rf"(?<!\w){re.escape(match['actor'])}\s*\((\d{{6}})\)[이가은는]\s+"
+              rf"미국\s+{re.escape(region)}\s*조선소(?:를)?\s+(?:\d+(?:~\d+)?곳\s+)?인수")
+    ticker = re.search(clause, item.raw_snippet)
+    if match["place"] == "미" and not ticker:
+        return None
+    # A six-digit code alone could also be foreign. Require the actor's own
+    # exchange inquiry response about this asset before attributing a KR link.
+    linked = bool(ticker and "조회공시" in item.title and "답변" in item.title)
+    return "미국 " + (region + " " if region else "") + "조선소", linked
+
+
+_DOMESTIC_ABSORBED = re.compile(
+    rf"(?<!\w)국내\s+(?:\d{{1,2}}위\s+)?(?:항공사|보험사|증권사|제조기업|은행)인\s+"
+    rf"(?P<target>{_NAME}?)[을를]\s+(?:인수|흡수\s*합병)"
+)
+
+
+def domestic_merger_evidence(merger, reports):
+    """Only a direct domestic description of this absorbed firm, in a report naming both parties."""
+    actor, target = merger
+    survivor = re.compile(rf"(?<!\w){re.escape(actor)}(?=[은는이가의]|[\s,，…⋯]|$)")
+    for report in reports.get(target, []):
+        if survivor.search(report.title) or survivor.search(report.raw_snippet):
+            return dict(country="KR", target=target, basis="domestic_absorbed_company", source_url=report.url)
+
+
+def domestic_acquisition_subjects(item):
+    if item.origin != "dart" and "국내" in item.raw_snippet:
+        for match in _DOMESTIC_ABSORBED.finditer(item.raw_snippet):
+            yield match["target"]

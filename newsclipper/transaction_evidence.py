@@ -153,10 +153,33 @@ def current_disposal_parties(title: str) -> tuple[str, str] | None:
     return None
 
 
+_FAILURE_REBUTTAL = re.compile(
+    r"(?:매각|인수|합병|거래|협상)(?:협상)?(?:이|가|은|는)?(?:불발|무산|결렬)"
+    r"(?:됐다는|됐단|되었다는)?(?:설|보도|주장|소식)?(?:을|를|은|는|이|가|에)?"
+    r"(?:정면|전면|공식)?(?:아냐|아니다|아니라고|아니라며|사실(?:이)?아니[다라]|사실무근|부인|반박)"
+)
+
+
+def is_deal_failure_rebuttal(title: str) -> bool:
+    """A denial of the reported collapse is not a denial of the transaction."""
+    if not any(term in title for term in ("불발", "무산", "결렬")):
+        return False
+    dense = re.sub(r"""[\s"'‘’“”]""", "", title)
+    match = _FAILURE_REBUTTAL.search(dense)
+    if not match or re.match(r"하지않|안해|도못|하지못|요구|촉구|해야|여부|할까", dense[match.end():]):
+        return False
+    # Never erase a separate outcome, such as "무산설 부인했지만 결국 계약 해지".
+    rest = dense[:match.start()] + dense[match.end():]
+    return not (_FAILURE.search(rest) or _CONTRACT.search(rest)
+                or re.search(r"지난해|과거|완료|종결|[?？]", rest))
+
+
 def failure_is_transaction_outcome(title: str, snippet: str = "") -> bool:
     from newsclipper.event_semantics import has_rejected_transaction_application, has_invalidated_transaction_ruling
 
     title = current_action_after_background(title) or title
+    if is_deal_failure_rebuttal(title):
+        return False
     if re.search(r"(?:연내|올해|연말|금년|이달|이번\s*달|연중)\s*(?:매각|인수|거래|종결|딜|합병)?\s*(?:은|도)?\s*(?:무산|불발|물\s*건너|어려워)", title):
         # 12/01 "상상인저축은행, 연내 매각 무산": the deal missed this year,
         # while the filing moved closing to 12/31 and the buyer keeps
