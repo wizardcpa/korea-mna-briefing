@@ -4,6 +4,8 @@
 
 이 프로젝트의 전제는 간단합니다. **100% 누락 없는 M&A 뉴스 수집은 보장할 수 없습니다.** 대신 공식 소스, 포털 뉴스 검색, 전문매체 감시를 계층화하고, 내부 품질 점수와 거래 상태를 이용해 노이즈를 줄입니다.
 
+개발과 검토에는 [공통 코딩 원칙](AGENTS.md)을 적용합니다. 운영 중 발견한 사례와 검증 내역은 [문제 기록](docs/issue-log.md)에 남깁니다.
+
 ## 거래 조건과 후속 보도 검증
 
 공시 카드에는 기업이 공식 자료에서 사용하는 이름을 표시합니다. OpenDART 고유번호와 확인된 전체 이름을 대조하며, 기사 원제목과 원본 공시명은 JSON에 보존합니다. `articles[].company_display_names`에서 원문 명칭, 표시명, 고유번호와 당사자 역할을 함께 볼 수 있습니다. 검토 근거는 [표시명 목록](config/filing-display-names.json)에 있습니다. 예를 들어 대정화금은 회사 연혁에서 합작사를 ‘SK케미칼대정’으로 표기하고, LS ELECTRIC은 사업보고서에서 자회사를 ‘LS파워솔루션’으로 표기합니다. [대정화금 연혁](https://www.daejungchem.co.kr/01_company/sub0103.php) · [LS ELECTRIC 사업보고서](https://www.ls-electric.com/ko/company/data/2025_year.pdf#page=419)
