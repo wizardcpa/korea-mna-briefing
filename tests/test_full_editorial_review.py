@@ -138,6 +138,14 @@ class FullReviewTests(TestCase):
         with self.assertRaises(ValueError):
             self.decide(self.packet(), [dict(invalid, id=7), self.choice])
 
+    def test_years_of_ownership_do_not_turn_a_sale_into_a_retrospective(self):
+        self.cards[0].update(title="한빛, 中 톈진 법인 13년 만에 매각", event_type="mna", source_links=[])
+        proposal = dict(id=1, reason="retrospective", quote="13년 만에")
+        packet = self.packet()
+        self.assertNotIn(proposal, packet["options"])
+        self.assertEqual(self.decide(packet, [proposal])["rejection_codes"],
+                         [{"id": 1, "code": "current_transfer"}])
+
     def test_ending_a_long_relationship_is_not_a_retrospective_on_a_new_stake_sale(self):
         self.cards[0].update(title="한빛, 음악기업 지분 4.3% 새봄이 인수",
                              event_type="minority_equity", transaction_parties=["한빛", "새봄"],

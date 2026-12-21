@@ -160,6 +160,10 @@ def _non_deal(reason, card, quote, packet, source):
     if reason != "retrospective":
         _require(not {"status:contract", "status:completed", "status:failed"}.intersection(card.get("facts", [])))
     if reason == "retrospective":
+        # “N년 만에 매각” dates the current action. “인수 N년 만에 첫 수출”
+        # describes an earlier acquisition behind a different story.
+        _require(not re.search(r"\d+년\s*만에\s*(?:지분\s*(?:전량\s*)?)?(?:매각|인수|양도|양수|취득|처분)", title),
+                 "current_transfer")
         # A prior relationship can end after N years as a result of today's
         # transfer. Require actual retrospective framing in the main headline.
         if (len(_names(card)) >= 2 and re.search(r"인수|매각|양도|양수|취득|처분", title)
