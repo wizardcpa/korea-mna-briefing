@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from newsclipper.funding_valuation import bind_value_reports
-from newsclipper.sale_objects import named_share_sale, subsidiary_sale, whole_operator_bid
+from newsclipper.sale_objects import named_share_sale, regional_share_trade, subsidiary_sale, whole_operator_bid
 from newsclipper.editorial_updates import BEAR_HUG_TOPIC, disclosed_family_gift, quoted_sale_subject, supervision_topic
 
 from newsclipper import regex as re
@@ -2839,7 +2839,8 @@ def _purchase_filing_of_company_for_sale(filing: ClassifiedItem, news: Classifie
 
 def transaction_scope_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     """Hard scope boundaries shared by semantic and fallback clustering."""
-    if subsidiary_sale(left.item.title) or subsidiary_sale(right.item.title):
+    if (subsidiary_sale(left.item.title) or subsidiary_sale(right.item.title)
+            or regional_share_trade(left.item.title) or regional_share_trade(right.item.title)):
         # The parent is a seller here, even if the snippet also mentions
         # another bidder buying the parent itself.
         return _specific_sale_object(left) != _specific_sale_object(right)
@@ -3163,6 +3164,9 @@ def _specific_sale_object(item: ClassifiedItem) -> str:
         return ""
     if buyout := abandoned_ipo_buyout_target(item.item.title, item.item.raw_snippet):
         return buyout
+    if regional := regional_share_trade(item.item.title):
+        if actor := _canonical_company_name(regional[1]):
+            return actor + regional[3].replace(" ", "").lower()
     if sale := subsidiary_sale(item.item.title):
         seller, place = sale
         if owner := _canonical_company_name(seller):

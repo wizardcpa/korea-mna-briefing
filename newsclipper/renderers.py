@@ -5,7 +5,7 @@ from newsclipper.proposal_clusters import proposal
 from newsclipper.sale_packages import sale_package
 from newsclipper.market_subjects import absorption_pair
 
-from newsclipper.sale_objects import named_share_sale, subsidiary_sale
+from newsclipper.sale_objects import named_share_sale, reported_board_decision, subsidiary_sale
 from newsclipper.tender_responses import pending_tender
 from newsclipper.editorial_updates import (
     bidder_entry,
@@ -1590,6 +1590,8 @@ def _telegram_supplement_entries(
         return [(review["detail"], set(review["facts"]))] if review.get("detail") else []
     if tender_result:
         return [tender_result]
+    if decision := reported_board_decision(item.item.title, item.item.raw_snippet):
+        return [(decision, set())]
     if (sale := sale_package([item])) and sale["title"] == title:
         return [(sale["terms"], set(sale["facts"]))]
     title = title or _telegram_display_title(item.item.title, source_url=item.item.url)

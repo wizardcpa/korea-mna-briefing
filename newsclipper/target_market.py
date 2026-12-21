@@ -18,7 +18,7 @@ import re
 import time
 from urllib.parse import urlsplit
 
-from newsclipper.sale_objects import subsidiary_sale, whole_operator_bid
+from newsclipper.sale_objects import regional_share_trade, subsidiary_sale, whole_operator_bid
 from newsclipper.termination_evidence import termination_evidence
 from newsclipper.country_codes import ISO_ALPHA2
 from newsclipper.company_extractor import (
@@ -261,6 +261,8 @@ def _article_trade(item):
     if stake := resource_stake(item.title, PLACE):
         role = "seller" if stake["action"] in {"매각", "양도"} else "buyer"
         return role, stake["actor"], stake["place"] + " " + stake["asset"]
+    if regional := regional_share_trade(item.title):
+        return regional[0], regional[1], regional[3]
     if sale := directed_sale(item):
         seller, brand, operator = sale
         return "seller", seller, operator or brand
@@ -583,6 +585,9 @@ def assess_target_market(cluster, profiles):
             continue
         if item.origin != "dart" and (resource := resource_stake(head, PLACE)):
             add(PLACE[resource["place"]], resource["place"] + " " + resource["asset"], "located_asset", item.url)
+            continue
+        if item.origin != "dart" and (regional := regional_share_trade(item.title)):
+            add(PLACE[regional[2]], regional[3], "located_subsidiary", item.url)
             continue
         if item.origin != "dart" and (sale := directed_sale(item)) and sale[2]:
             for record in profiles:

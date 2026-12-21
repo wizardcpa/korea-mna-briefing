@@ -2,6 +2,20 @@
   "schema_version": 1,
   "entities": [
     {
+      "name": "세아특수강",
+      "canonical_name": "세아특수강",
+      "aliases": [],
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.seahsp.co.kr/about/intro.asp",
+      "official_domains": [
+        "www.seahsp.co.kr"
+      ],
+      "checked_at": "2026-12-21",
+      "verification_method": "official_page",
+      "evidence_text": "세아특수강 공식 기업소개는 포항공장(본사) 주소를 경북 포항시 남구 괴동로 40으로 명시한다."
+    },
+    {
       "name": "효성티앤에스",
       "canonical_name": "효성티앤에스",
       "aliases": [

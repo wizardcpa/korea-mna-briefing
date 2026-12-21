@@ -6,14 +6,15 @@ from unittest.mock import patch
 
 from newsclipper.classifier import classify_item
 from newsclipper.config import load_queries
-from newsclipper.event_history import history_event_id
+from newsclipper.event_history import history_event_id, material_event_facts
+from newsclipper.filing_summaries import corrected_share_schedule
 from newsclipper.issues import IssueCluster
 from newsclipper.models import NewsItem
 from newsclipper.preflight import run_daily_preflight
 from newsclipper.quality_gate import run_pre_send_quality_gate
 from newsclipper.renderers import (
     MINORITY_EQUITY_SECTION, TELEGRAM_MA_CROSS_BORDER_SECTION, filter_telegram_delivery_clusters,
-    public_cluster_section, select_telegram_delivery_event_ids, _telegram_cluster_lines,
+    public_cluster_section, select_telegram_delivery_event_ids, _telegram_cluster_lines, _telegram_delivered_facts,
 )
 from newsclipper.target_market import prepare_target_markets, recheck_publication_target_markets
 from tests.test_listed_issuer_target import FakeDart
@@ -37,6 +38,36 @@ def check(clusters):
 
 
 class CrossBorderAccessTest(TestCase):
+    def test_filed_change_of_schedule_survives_a_generic_news_lead(self):
+        for action, role, label in (("양도", "seller", "처분"), ("취득", "buyer", "취득")):
+            with self.subTest(action=action):
+                news = story(f"한빛기업, 해외 자회사 주식 {label} 추진")
+                news.deal_status = "process"
+                change = {"item": action + "예정일자", "before": "2026년 12월 17일", "after": "2026년 12월 21일"}
+                meta = {
+                    "dart_is_correction": True, "dart_correction_changes": [change],
+                    "transaction_party_roles": {role: ["한빛기업"], "target": ["Sun Tech"]},
+                    "transaction_material_fields": {"target": "Sun Tech", "closing_date": "2026-12-21"},
+                }
+                filing = classify_item(NewsItem(
+                    f"한빛기업 - [기재정정]주요사항보고서(타법인주식및출자증권{action}결정)",
+                    "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261218000001", "OpenDART",
+                    NOW - timedelta(days=2), "", "dart", metadata=meta), load_queries())
+                cluster = IssueCluster("test", news, [news, filing])
+                delta = {f for f in material_event_facts([filing]) if f.startswith("deal-field:closing-date:")}
+                self.assertTrue(delta)
+                text = "\n".join(_telegram_cluster_lines(cluster, 1, True))
+                self.assertIn(f"Sun Tech 주식 {label} 예정일 2026.12.17→2026.12.21로 변경", text)
+                self.assertEqual(text.count("2026.12.21"), 1)
+                self.assertNotIn("완료", text)
+                self.assertTrue(delta <= _telegram_delivered_facts(cluster, delta))
+                for value in ("2026.12.25", "2026.02.31", "미정", "2026.12.17"):
+                    change["after"] = value
+                    self.assertEqual(corrected_share_schedule(filing.item), ("", {}))
+                change["after"] = "2026-12-21"
+                meta["transaction_party_roles"][role] = ["다른회사"]
+                self.assertEqual(corrected_share_schedule(filing.item), ("", {}))
+
     def test_listed_filer_must_itself_be_the_named_buyer_or_seller(self):
         for action, role, kind in (("양도", "seller", "sale"), ("취득", "buyer", "acquisition")):
             for actor, stock, country, expected in (

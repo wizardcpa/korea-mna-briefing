@@ -4,6 +4,38 @@ from functools import lru_cache
 
 from newsclipper.company_extractor import OVERSEAS_SUBSIDIARY_COUNTRIES
 
+_COUNTRY_SHORT = {"中": "중국", "美": "미국", "日": "일본", "英": "영국", "인니": "인도네시아"}
+_REGIONAL_TRADE = re.compile(
+    r"^(?:\[[^\]]*\]\s*)*(?P<actor>[가-힣A-Za-z0-9&]{2,28})\s*[,，]\s*"
+    rf"(?P<place>{'|'.join((*OVERSEAS_SUBSIDIARY_COUNTRIES, *_COUNTRY_SHORT))})\s+"
+    r"(?P<region>[가-힣A-Za-z]{2,14})\s*법인(?:을|를)?\s+(?:\d+년\s*만에\s+)?"
+    r"(?P<action>매각|인수)(?=$|[\s,，…⋯])"
+)
+
+
+@lru_cache(maxsize=1024)
+def regional_share_trade(title: str) -> tuple[str, str, str, str] | None:
+    """Keep a named local entity distinct from other subsidiaries in the same country."""
+    match = _REGIONAL_TRADE.match(title)
+    if (not match or match["region"] in {"현지", "해외", "국내", "합작", "생산", "판매", "투자", "자회사"}
+            or match["actor"] in {"국내", "해외", "현지", "기업", "대기업", "자회사", "해당", "법인", "회사", "계열사"}
+            or re.search(r"자문|주선|설명회|부인|철회|무산|불발|수주|과거|회고", title[match.end():])):
+        return None
+    country = _COUNTRY_SHORT.get(match["place"], match["place"])
+    return ("seller" if match["action"] == "매각" else "buyer", match["actor"],
+            country, country + " " + match["region"] + "법인")
+
+
+def reported_board_decision(title: str, snippet: str) -> str:
+    trade = regional_share_trade(title)
+    if not trade or trade[0] != "seller":
+        return ""
+    months = set(re.findall(
+        r"지난\s*(1[0-2]|[1-9])월\s*이사회를\s*열고\s*보유\s*지분\s*전량을\s*매각하기로\s*결정했다", snippet))
+    if len(months) == 1 and trade[1] in snippet:
+        return f"지난 {months.pop()}월 이사회에서 보유 지분 전량 매각 결정"
+    return ""
+
 # Only an unqualified national subsidiary directly sold by the headline actor.
 # A named second entity, stake tranche or branch has its own identity.
 _SUBSIDIARY = re.compile(
