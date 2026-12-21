@@ -6452,6 +6452,12 @@ def _telegram_cluster_related_companies_with_entity_identity(
         # Other bidders/consortium background are not parties to this action.
         return []
     primary = _cluster_primary_item(cluster)
+    stake = primary.item.metadata.get("_corroborated_stake_purchase") or {}
+    if stake.get("buyer_report"):
+        # The lead names the seller, buyer and ticker alias. Show only the
+        # issuer's full legal name from its ticker declaration, once.
+        issuer = stake.get("issuer")
+        return [issuer] if issuer and issuer not in primary.item.title and _company_alias_key(issuer) not in rejected_party_keys else []
     primary_milestone_rank = _deal_milestone_rank(primary.item.title)
     primary_is_open_sale_reset = any(
         term in primary.item.title.lower()
