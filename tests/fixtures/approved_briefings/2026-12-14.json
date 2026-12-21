@@ -7,9 +7,9 @@
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/49177022203",
     "history_commit": "6c81c2a5e68bbd3e88d902ab7e24f3d0e702c477",
     "dispatched_cards": 37,
-    "reference_commit": "b735984ad7f20504a6aed2ef58ca8570165d3afe",
-    "reference_telegram_sha256": "5bb991c6995835853ef587fbdc2a4382cec5722614ff9cfae5d333aef49956e3",
-    "reason": "원문과 발송 전 원장을 대조했다. 태광산업의 참여 철회, 카디프생명 850억 원 계약, 코오롱 소재사업 2,208억 원 계약과 리듬파마 협상 보도를 각각 통합했다. 포스코인터내셔널은 인도네시아 가스전의 지분을 검토 중이며 케이엑스엔코 소재지는 합병 공시로 확인했다. 리벨리온 투자 추진과 한진칼 최대주주 변경을 복원했다. 과거 매각 해설과 12월 10일 KDB생명 합병 검토 및 11일 파이브가이즈 재보도는 제외했다. 항고에 별도 거래 가격을 붙이지 않았다."
+    "reference_commit": "84beb11b6f0ef88e4b3d409a880f5a00bd44bcae",
+    "reference_telegram_sha256": "0f27c5204d730a4a16c5242d0a97b275692e66457fd5a63956d7a9378c8e457a",
+    "reason": "원문과 발송 전 원장을 대조했다. 태광산업의 참여 철회, 카디프생명 850억 원 계약, 코오롱 소재사업 2,208억 원 계약과 리듬파마 협상 보도를 각각 통합했다. 포스코인터내셔널은 인도네시아 가스전의 지분을 검토 중이며 케이엑스엔코 소재지는 합병 공시로 확인했다. 리벨리온 투자 추진과 한진칼 최대주주 변경을 복원했다. 과거 매각 해설과 12월 10일 KDB생명 합병 검토 및 11일 파이브가이즈 재보도는 제외했다. 항고에 별도 거래 가격을 붙이지 않았다. 12월 21일 검토에서 태광산업이 케이조선 인수를 포기했다는 제목과 중복된 철회 문구를 생략했다. 더블유게임즈의 공시 정정표에 있던 양수예정일 12월 21일→28일과 대상 회사를 제목에서 확인할 수 있게 했다. 거래·출처·단계와 카드 수는 동일하다."
   },
   "cards": [
     {
@@ -42,9 +42,6 @@
       "section": "국내 M&A",
       "headline": "태광산업, 케이조선 인수 포기…\"공동투자자 한국카본과 이견\"",
       "additional_link": "https://www.fnnews.com/news/202612111856128668",
-      "notes": [
-        "- 인수 참여 철회"
-      ],
       "stage": "딜 무산/후속",
       "deal_status": "failed",
       "terms": [
@@ -355,10 +352,7 @@
       "event_id": "event:deal:더블다운인터액티브|더블유게임즈|acquisition",
       "source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211000532",
       "section": "주요 공시",
-      "headline": "더블유게임즈 - [기재정정]주요사항보고서(타법인주식및출자증권양수결정)",
-      "notes": [
-        "- 정정: 양수예정일자 2026.12.21→2026.12.28"
-      ],
+      "headline": "더블유게임즈, 더블다운인터액티브(DoubleDown Interactive Co., Ltd.) 주식 취득 예정일 2026.12.21→2026.12.28로 변경",
       "stage": "확정 딜/공시",
       "deal_status": "announced",
       "terms": [

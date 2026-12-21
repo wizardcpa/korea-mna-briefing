@@ -352,9 +352,13 @@ def _trade_key(trade):
 def bind_named_cross_border_parties(items):
     """Give a named business in a priced foreign headline an identity before grouping.
 
-    Require the country/object phrase and the actor/action parser to agree.
-    A topic like "리워드 플랫폼" or an incidental customer cannot be the target.
+    Repair only a missing quoted issuer followed by an explicit deal amount.
+    Rebinding an already identified target changes ownership-transfer history
+    and breaks the common target used to reconcile tender and syndicate terms.
     """
+    from newsclipper.issues import canonical_company_name, explicit_transaction_company_keys
+
+    pending = []
     for member in items:
         item = member.item
         if (item.origin == "dart" or member.event_type not in {"mna", "minority_equity"}
@@ -363,13 +367,28 @@ def bind_named_cross_border_parties(items):
         head = re.split(r"[…⋯]|\.{3}", item.title, maxsplit=1)[0]
         match = NAMED_TARGET.search(head)
         if (not match or PLACE[match["place"]] == "KR" or match["target"] in _UNBOUND
+                or head[match.start("target") - 1] not in "'‘“\""
+                or not re.match(r"""['’”"](?:을|를)?\s+""" + PART + r"[0-9][\d.,]*\s*(?:조|억|만|천|원|달러|엔|유로|파운드)",
+                                head[match.end("target"):match.end()])
+                or re.match(r"\s*(?:참여|합류)에", head[match.end():])
+                or canonical_company_name(match["target"]) in explicit_transaction_company_keys(member)
                 or _MARKET_ACTIVITY.search(head, match.end("place"), match.start("target"))
                 or not re.search(rf"(?<!\w){re.escape(match['target'])}(?=$|\W|[은는이가의을를])", item.raw_snippet)):
             continue
         trade = _article_trade(item)
-        if trade and trade[0] in {"buyer", "seller"} and trade[2] == match["target"]:
-            item.metadata["transaction_party_roles"] = {trade[0]: [trade[1]], "target": [trade[2]]}
-            item.metadata["transaction_parties"] = list(trade[1:])
+        if not trade or trade[0] not in {"buyer", "seller"} or trade[2] != match["target"]:
+            continue
+        # Existing direct reports can already anchor this exact role pair.
+        # Inspect the original rows only, before applying any repairs.
+        target = canonical_company_name(trade[2])
+        if any(other is not member and trade[1] in other.item.title and trade[2] in other.item.title
+               and _article_trade(other.item) == trade
+               and target in explicit_transaction_company_keys(other) for other in items):
+            continue
+        pending.append((item, trade))
+    for item, trade in pending:
+        item.metadata["transaction_party_roles"] = {trade[0]: [trade[1]], "target": [trade[2]]}
+        item.metadata["transaction_parties"] = list(trade[1:])
 
 
 def _announced_buyer_matches(record, trade, published_at):
