@@ -131,7 +131,7 @@ from newsclipper.geography_evidence import (
     current_cross_market_tender_connection, domestic_open_sale_target,
 )
 from newsclipper.filing_names import disclosure_names, filing_display_text, has_display_name
-from newsclipper.filing_summaries import filing_summary_title, option_correction_terms
+from newsclipper.filing_summaries import corrected_share_schedule, filing_summary_title, option_correction_terms
 from newsclipper.filing_parties import is_form_label
 from newsclipper.models import Briefing, ClassifiedItem
 from newsclipper.preflight import canonical_article_url, coalesce_history_event_clusters
@@ -1643,7 +1643,7 @@ def _telegram_supplement_entries(
         # 12/01: six of twelve filings were corrections whose card said only
         # "[기재정정]…". The filing's own before/after table says what moved.
         correction, correction_facts = _dart_correction_summary(item.item.metadata)
-        if correction:
+        if correction and corrected_share_schedule(item.item)[0] != title:
             entries.append((correction, correction_facts))
     if share_purchase_terms:
         label, ratio_fact = share_purchase_terms
@@ -4152,6 +4152,11 @@ def _cluster_primary_item(cluster: IssueCluster) -> ClassifiedItem:
         return max((row for row in cluster.items if row.item.url in plan["urls"]),
                    key=lambda row: ("실사" in row.item.title, _cluster_item_sort_key(row)))
     primary = _cluster_editorial_item(cluster)
+    if primary.item.origin != "dart" and primary.deal_status == "process":
+        filings = [r for r in cluster.items if r.item.origin == "dart"]
+        if (len(filings) == 1 and corrected_share_schedule(filings[0].item)[0]
+                and all(r.item.origin == "dart" or r.deal_status == "process" for r in cluster.items)):
+            return filings[0]
     if withdrawal := bidder_withdrawal_event_key(primary):
         # An explicit waiver distinguishes one bidder's decision from a
         # failed sale. Prefer that report to speculative investment proceeds.

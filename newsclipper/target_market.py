@@ -32,7 +32,7 @@ from newsclipper.geography_evidence import (
     validated_geography_parties, transaction_geography_headline,
 )
 from newsclipper.official_geography import (
-    KST, UNLISTED_BASIS, OfficialCountryLookup, unlisted_subject, verified_official_party,
+    KST, UNLISTED_BASIS, OfficialCountryLookup, _dart_name, unlisted_subject, verified_official_party,
 )
 from newsclipper.dedupe import canonical_article_url_key
 from newsclipper.sources.title_recovery import _is_public_article_url
@@ -426,8 +426,36 @@ def minority_transfer_reports(items):
             yield [buyer_row, *matches], buyer, issuer, seller, pct
 
 
+def _listed_filing_actor(item, trade):
+    """A KRX listing ties this disclosed buyer/seller to Korea, not the target.
+
+    _article_trade has already required a parsed DART equity filing with one
+    named target. Do not infer incorporation or transfer a parent's listing
+    to the affiliate making the transaction.
+    """
+    role, issuer, target = trade
+    meta = item.metadata
+    receipt, stock = meta.get("receipt_no"), meta.get("stock_code")
+    action = r"(?:취득|양수)결정" if role == "buyer" else r"(?:처분|양도)결정"
+    if (not re.fullmatch(r"[0-9]{14}", str(receipt))
+            or item.url != f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={receipt}"
+            or not isinstance(stock, str) or not re.fullmatch(r"[0-7][0-9]{3}[0-9A-Z][0-9]", stock)
+            or stock == "000000"
+            or not re.search(action, item.title)
+            or not issuer or not target or _dart_name(issuer) == _dart_name(target)):
+        return False
+    named = meta["transaction_party_roles"].get(role)
+    if isinstance(named, str):
+        named = [named]
+    if (not isinstance(named, list) or len(named) != 1 or not isinstance(named[0], str)
+            or _dart_name(named[0]) != _dart_name(issuer)):
+        return False
+    return all(meta.get(field) in (None, "", "KR") for field in ("issuer_country", role + "_country"))
+
+
 def _participant_countries(cluster, profiles):
     countries = defaultdict(set)
+    listed_actors = set()
     names = {"buyer": set(), "seller": set()}
     multi = False
     targets = set()
@@ -437,6 +465,8 @@ def _participant_countries(cluster, profiles):
         if trade and trade[0] in names:
             names[trade[0]].add(trade[1].casefold())
             targets.add(trade[2].casefold())
+            if item.origin == "dart" and _listed_filing_actor(item, trade):
+                listed_actors.add((trade[0], _dart_name(trade[1])))
             if trade[0] == "buyer" and item.published_at:
                 for record in profiles:
                     if _announced_buyer_matches(record, trade, item.published_at):
@@ -470,6 +500,10 @@ def _participant_countries(cluster, profiles):
             if party[1] in {v.casefold() for v in _profile_names(record)}:
                 countries[party].add(record["country"])
     linked = any(values == {"KR"} for values in countries.values())
+    # A foreign legal address takes precedence over the exchange venue.
+    if listed_actors:
+        foreign_actors = {(role, _dart_name(name)) for (role, name), codes in countries.items() if codes - {"KR"}}
+        linked |= bool(listed_actors - foreign_actors)
     foreign = (bool(names["buyer"]) and len(targets) == 1 and not multi and not linked
                and all(len(countries[party]) == 1 and "KR" not in countries[party] for party in parties))
     return linked, foreign

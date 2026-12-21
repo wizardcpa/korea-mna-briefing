@@ -37,6 +37,34 @@ def check(clusters):
 
 
 class CrossBorderAccessTest(TestCase):
+    def test_listed_filer_must_itself_be_the_named_buyer_or_seller(self):
+        for action, role, kind in (("양도", "seller", "sale"), ("취득", "buyer", "acquisition")):
+            for actor, stock, country, expected in (
+                ("(주)한빛기업", "123456", "", True),
+                ("한빛기업미국법인", "123456", "", False),
+                ("한빛기업", "900123", "", False),
+                ("한빛기업", "123456", "SG", False),
+                ("한빛기업", "", "", False),
+            ):
+                with self.subTest(action=action, actor=actor, stock=stock, country=country):
+                    notice = "20261218000364"
+                    news = story("한빛기업, 미국 사업 재편 나섰나…자회사 지분 거래")
+                    filing = classify_item(NewsItem(
+                        f"한빛기업 - [기재정정]주요사항보고서(타법인주식및출자증권{action}결정)",
+                        f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={notice}", "OpenDART",
+                        NOW - timedelta(days=2), "", "dart", metadata={
+                            "receipt_no": notice, "stock_code": stock, "dart_detail_status": "ok",
+                            "transaction_type": kind, role + "_country": country,
+                            "transaction_party_roles": {role: [actor], "target": ["Sun Tech"]},
+                            "dart_target_nationality": {"target": "Sun Tech", "country": "US"},
+                        }), load_queries())
+                    group = IssueCluster("sale", news, [news, filing])
+                    prepare_target_markets([group], NOW.date())
+                    self.assertEqual(news.item.metadata["_publication_target_market"]["korea_link"], expected)
+                    recheck_publication_target_markets([group], group.items, as_of=NOW)
+                    market = news.item.metadata["_publication_target_market"]
+                    self.assertEqual((market["country"], market["korea_link"]), ("US", expected))
+
     def test_korean_buyer_or_seller_no_size_or_publisher_minimum(self):
         for tail in ("지분 100% 인수 계약", "지분 전량 매각", "지분 4% 인수", "지분 3%를 매각", "5억원에 인수"):
             with self.subTest(tail=tail):

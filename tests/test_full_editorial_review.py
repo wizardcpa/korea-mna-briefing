@@ -137,3 +137,17 @@ class FullReviewTests(TestCase):
         self.assertEqual(outcome["rejection_codes"], [{"id": 4, "code": "quote_not_found"}])
         with self.assertRaises(ValueError):
             self.decide(self.packet(), [dict(invalid, id=7), self.choice])
+
+    def test_ending_a_long_relationship_is_not_a_retrospective_on_a_new_stake_sale(self):
+        self.cards[0].update(title="한빛, 음악기업 지분 4.3% 새봄이 인수",
+                             event_type="minority_equity", transaction_parties=["한빛", "새봄"],
+                             material_facts=["stake-ratio:4.3"],
+                             source_links=[dict(title="한빛 지분 전량 매각…10년 만에 주주계약 종료")])
+        proposal = dict(id=1, reason="retrospective", quote="10년 만에")
+        packet = self.packet()
+        self.assertNotIn(proposal, packet["options"])
+        self.assertEqual(self.decide(packet, [proposal])["rejection_codes"],
+                         [{"id": 1, "code": "new_stake_transfer"}])
+        self.cards[0].update(title="돌아본 한빛 지분 4.3% 인수 효과", source_links=[])
+        review = dict(proposal, quote="돌아본")
+        self.assertEqual(self.decide(self.packet(), [review])["holds"], [review])
