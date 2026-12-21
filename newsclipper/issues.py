@@ -8469,6 +8469,14 @@ def bidder_withdrawal_event_key(item: ClassifiedItem) -> str:
             or not failure_is_transaction_outcome(title)):
         return ""
     names = _headline_company_mentions(item)
+    # An initialism such as "A&B" can be missed after an editorial modifier
+    # or in the reversed construction "Target 인수 포기한 A&B, ...".
+    for actor in re.finditer(r"(?<![\w&])([A-Z]{1,6}&[A-Z]{1,6})(?=\s*[,，])", title):
+        company = _canonical_company_name(actor[1])
+        if (company and company != "r&d" and _is_meaningful_company(company)
+                and not any(start <= actor.start() and end >= actor.end() for _, start, end in names)):
+            names.append((company, actor.start(), actor.end()))
+    names.sort(key=lambda entry: entry[1])
     # Parenthesized brand aliases can yield two mentions of one target.
     names = [entry for index, entry in enumerate(names)
              if not index or entry[0] != names[index - 1][0]
@@ -8488,11 +8496,13 @@ def bidder_withdrawal_event_key(item: ClassifiedItem) -> str:
         before = [entry for entry in names if entry[2] <= match.start()]
         if len(before) >= 2:
             buyer, target = before[-2][0], before[-1][0]
-            if buyer != target and not re.search(r"[.…⋯]", title[before[-2][2]:before[-1][1]]):
+            # A decimal valuation between the parties is not a clause break.
+            between = re.sub(r"(?<=\d)\.(?=\d)", "", title[before[-2][2]:before[-1][1]])
+            if buyer != target and not re.search(r"[.…⋯]", between):
                 buyer = _withdrawing_affiliate(buyer, target, item.item.raw_snippet)
                 return f"bidder-withdrawal:{buyer}|{target}:acquisition"
         # "Target acquisition withdrawn by Buyer" order.
-        reversed_actor = re.match(r"\s*철회한\s+", rest)
+        reversed_actor = re.match(r"\s*(?:철회|포기)한\s+", rest)
         after = [entry for entry in names if entry[1] >= match.end()]
         # "Target 인수전, Buyer 철회" is an exit by this bidder only.
         if before and after and match[0] == "인수전":
@@ -8501,7 +8511,8 @@ def bidder_withdrawal_event_key(item: ClassifiedItem) -> str:
                     and re.match(r"(?:은|는|이|가)?\s*철회(?=\s*(?:$|…|⋯|[,.]))", title[end:])
                     and actor != before[-1][0]):
                 return f"bidder-withdrawal:{actor}|{before[-1][0]}:acquisition"
-        if before and reversed_actor and after:
+        if (before and reversed_actor and after
+                and ("포기" not in reversed_actor[0] or after[0][1] == match.end() + reversed_actor.end())):
             return f"bidder-withdrawal:{after[0][0]}|{before[-1][0]}:acquisition"
     return ""
 
@@ -9815,6 +9826,10 @@ def sort_event_items_for_representative(
         ordered.sort(key=lambda item: item.event_type != "startup_funding")
     if any(item.item.metadata.get("_value_report_issuer") for item in ordered):
         ordered.sort(key=lambda item: bool(item.item.metadata.get("_value_report_issuer")))
+    # Give the named buyer and exact fraction precedence over the seller's
+    # ambiguous "sold all" headline, which can be mistaken for a full buyout.
+    if any(item.item.metadata.get("_corroborated_stake_purchase") for item in ordered):
+        ordered.sort(key=lambda item: not (item.item.metadata.get("_corroborated_stake_purchase") or {}).get("buyer_report"))
     latest_correction = _latest_same_deal_dart_correction(ordered)
     if latest_correction is not None:
         ordered.remove(latest_correction)

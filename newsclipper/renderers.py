@@ -21,7 +21,7 @@ from functools import wraps
 from time import perf_counter
 from newsclipper import regex as re
 from newsclipper.tender_results import result_for_items, result_terms
-from newsclipper.transaction_dossiers import displayed_disposal_prices
+from newsclipper.transaction_dossiers import displayed_disposal_prices, internal_merger_terms
 from newsclipper.dedupe import independent_publisher_count
 from newsclipper.termination_evidence import termination_evidence
 from newsclipper.acquisition_approval import pending_acquisition
@@ -29,6 +29,7 @@ from newsclipper.reported_milestones import reviewed_acquisition_pair, supportin
 from newsclipper.tracked_agreements import agreement_for_items, credited_followup, direct_contract_url
 from newsclipper.target_market import (
     foreign_target_signal,
+    needs_participant_review,
     korean_unlocated_target_signal,
     foreign_only_transaction_text,
     foreign_transaction_signal,
@@ -98,6 +99,7 @@ from newsclipper.event_history import (
     _policy_status_facts,
     bear_hug_stage,
     visible_priced_purchase_contract,
+    rollover_followup_title,
     visible_signed_purchase_parties,
     _price_facts,
     _amount_is_bound_capital_spending,
@@ -1534,6 +1536,7 @@ def _telegram_item_lines(
     open_domestic_sale: bool = False,
     share_purchase_terms: tuple[str, str] | None = None,
     tender_result: tuple[str, set[str]] | None = None,
+    merger_terms: str = "",
 ) -> list[str]:
     clean_title = title_override or _telegram_display_title(item.item.title, source_url=item.item.url)
     safe_url = _safe_telegram_url(item.item.url)
@@ -1549,6 +1552,7 @@ def _telegram_item_lines(
         open_domestic_sale=open_domestic_sale,
         share_purchase_terms=share_purchase_terms,
         tender_result=tender_result,
+        merger_terms=merger_terms,
     )
     # An added parser fact is not proof that a transaction changed. The
     # current ledger stores hashes and additions, not verified before/after
@@ -1573,6 +1577,7 @@ def _telegram_supplement_entries(
     open_domestic_sale: bool = False,
     share_purchase_terms: tuple[str, str] | None = None,
     tender_result: tuple[str, set[str]] | None = None,
+    merger_terms: str = "",
 ) -> list[tuple[str, set[str]]]:
     """One optional line of evidenced facts missing from the headline.
 
@@ -1643,6 +1648,9 @@ def _telegram_supplement_entries(
     if share_purchase_terms:
         label, ratio_fact = share_purchase_terms
         entries.append((label, {ratio_fact}.intersection(evidence)))
+    if merger_terms:
+        entries.append((merger_terms, {f for f in evidence if f.startswith(
+            ("deal-field:effective-date:", "deal-field:merger-ratio:"))}))
     if "status:stake-proposals-received" in evidence:
         if adviser := minority_sale_proposal_adviser(item.item.title, item.item.raw_snippet):
             entries.append((f"매각 주관사 {adviser} · 잠재 투자자 지분거래 제안 접수 중", {"status:stake-proposals-received"}))
@@ -1894,6 +1902,7 @@ def _telegram_cluster_presentation_kwargs(cluster: IssueCluster) -> dict:
     )
     if supporting_filing_profile is not None:
         stage_label_override, deal_status_override = supporting_filing_profile
+    title = _cluster_title_override(cluster, primary) or None
     return {
         "related_companies": _telegram_cluster_related_companies(cluster),
         "share_purchase_terms": _paired_share_purchase_terms(cluster),
@@ -1903,7 +1912,8 @@ def _telegram_cluster_presentation_kwargs(cluster: IssueCluster) -> dict:
         ),
         "stage_label_override": stage_label_override,
         "amount_override": _cluster_transaction_amount(cluster, primary),
-        "title_override": _cluster_title_override(cluster, primary) or None,
+        "title_override": title,
+        "merger_terms": internal_merger_terms(cluster, title or primary.item.title),
         "evidence_facts": _cluster_facts(cluster),
         "tender_result": result_terms(filing) if (filing := result_for_items(cluster.items)) else None,
     }
@@ -2068,6 +2078,13 @@ def _telegram_cluster_lines(
             supporting = [row for row in linkable_news_extras if row.item.url in package["source_urls"]]
         if plan := diligence_schedule(cluster.items):
             supporting = [row for row in linkable_news_extras if row.item.url in plan["urls"]]
+        if presentation["merger_terms"] and not supporting:
+            # A folded explanation of the reorganization is more useful here
+            # than another announcement. Material updates keep their own line.
+            supporting = [
+                row for row in linkable_news_extras
+                if not is_photo_caption(row) and re.search(r"지배구조.*(?:실익|영향|효과|분석)", row.item.title)
+            ]
         selected_news_extras = _select_related_news_links(
             primary, supporting or linkable_news_extras, _news_limit,
         )
@@ -3430,6 +3447,11 @@ def _telegram_exclusion_reason(cluster: IssueCluster, retain_unresolved_for_revi
         return "foreign_startup_funding"
     if event_type not in {EVENT_MNA, EVENT_MINORITY_EQUITY}:
         return ""
+    market = cluster.representative.item.metadata.get("_publication_target_market") or {}
+    if market.get("korea_link") or market.get("market") == "domestic":
+        return ""
+    if overseas and retain_unresolved_for_review and needs_participant_review(cluster):
+        return ""
     if event_type == EVENT_MNA and not retain_unresolved_for_review:
         overseas = _overseas_selection_scope(cluster)
     if not overseas:
@@ -3856,7 +3878,11 @@ def _select_telegram_clusters(
                 in_scope.append(cluster)
         visible = in_scope[:remaining]
         overflow = in_scope[remaining:]
-        if section == DART_SECTION:
+        if section in {MINORITY_EQUITY_SECTION, TELEGRAM_MA_GLOBAL_SECTION, TELEGRAM_MA_SECTION}:
+            # A Korean firm's purchase/sale of an overseas stake remains
+            # eligible even after the general news budget has been exhausted.
+            visible.extend(c for c in overflow if _korean_overseas_stake(c))
+        elif section == DART_SECTION:
             visible.extend(c for c in overflow if _dart_cluster_materiality_priority(c) > 0)
         elif section in TELEGRAM_CONTINUATION_SECTIONS:
             visible.extend(c for c in overflow if section not in TELEGRAM_MA_SECTIONS or not _is_telegram_roundup_cluster(c))
@@ -4126,6 +4152,14 @@ def _cluster_primary_item(cluster: IssueCluster) -> ClassifiedItem:
         return max((row for row in cluster.items if row.item.url in plan["urls"]),
                    key=lambda row: ("실사" in row.item.title, _cluster_item_sort_key(row)))
     primary = _cluster_editorial_item(cluster)
+    if withdrawal := bidder_withdrawal_event_key(primary):
+        # An explicit waiver distinguishes one bidder's decision from a
+        # failed sale. Prefer that report to speculative investment proceeds.
+        waivers = [row for row in cluster.items if re.search(
+            r"우선매수권\s*(?:미행사|불행사|행사\s*(?:포기|안\s*한다|않기로))", row.item.title)
+            and bidder_withdrawal_event_key(row) == withdrawal]
+        if waivers:
+            primary = max(waivers, key=_cluster_item_sort_key)
     confirmed = [row for row in cluster.items if loi_receipt(row.item.title)[1] == "confirmed" and not is_truncated_title(row.item.title)]
     if confirmed:
         latest = max(confirmed, key=_cluster_item_sort_key)
@@ -4282,6 +4316,8 @@ def _cluster_title_override(cluster: IssueCluster, primary: ClassifiedItem) -> s
 
 
 def _editorial_title_override(cluster: IssueCluster, primary: ClassifiedItem) -> str:
+    if followup := rollover_followup_title(primary.item):
+        return followup
     if package := sale_package(cluster.items):
         return package["title"]
     if termination := termination_evidence(cluster):
@@ -4528,6 +4564,8 @@ def _telegram_policy_section(cluster: IssueCluster) -> str:
         MA_TRANSACTION_SECTION,
     }:
         return internal_section
+    if _korean_overseas_stake(cluster):
+        return TELEGRAM_MA_CROSS_BORDER_SECTION
     return {
         GEO_DOMESTIC: TELEGRAM_MA_DOMESTIC_SECTION,
         GEO_INBOUND: TELEGRAM_MA_CROSS_BORDER_SECTION,
@@ -4932,6 +4970,11 @@ def _unresolved_geography_requires_overseas_policy(cluster: IssueCluster) -> boo
     )
 
 
+def _korean_overseas_stake(cluster: IssueCluster) -> bool:
+    market = cluster.representative.item.metadata.get("_publication_target_market") or {}
+    return bool(market.get("korea_link") and market.get("market") == "overseas")
+
+
 def _overseas_selection_scope(cluster: IssueCluster) -> bool:
     if effective_event_type(_cluster_editorial_item(cluster)) != EVENT_MNA:
         return False
@@ -5155,7 +5198,8 @@ def _amount_is_transaction_value(
     start: int,
     end: int,
 ) -> bool:
-    if amount_is_share_cancellation(title, start, end):
+    if (amount_is_share_cancellation(title, start, end)
+            or financing_or_valuation_role(title, start, end) in {"appraisal_rights", "guarantee"}):
         return False
     amount_spans = [
         match.span()
@@ -7402,6 +7446,7 @@ def _cluster_to_dict_with_entity_identity(
     supplements = _telegram_supplement_entries(primary, **presentation)
     display_title = presentation["title"] or _telegram_display_title(primary.item.title, source_url=primary.item.url)
     pending = pending_acquisition(cluster.items)
+    rollover = rollover_followup_title(primary.item)
     return {
         "event_id": event_id,
         "representative_article_id": _article_id(primary),
@@ -7413,6 +7458,7 @@ def _cluster_to_dict_with_entity_identity(
             "source_title": primary.item.title,
             "display_title": display_title,
             "changes": (["sale_package"] if sale_package(cluster.items) else
+                        ["seller_rollover_update"] if rollover else
                         ["confirmed_termination"] if termination_evidence(cluster) else
                         ["approved_pending_transfer"] if pending else
                         ["financing_options"] if presentation["title"] and primary.item.metadata.get("corporate_equity_review") else
@@ -7428,7 +7474,7 @@ def _cluster_to_dict_with_entity_identity(
                         ["display_cleanup"] if display_title != primary.item.title else []),
         },
         "funding_amount_review": funding_amount_review(cluster),
-        "summary": display_title if pending or termination_evidence(cluster) or sale_package(cluster.items) else primary.summary,
+        "summary": display_title if pending or rollover or termination_evidence(cluster) or sale_package(cluster.items) else primary.summary,
         **({"sale_package": package} if (package := sale_package(cluster.items)) else {}),
         **({"tender_result_evidence": filing.metadata["tender_result_evidence"]}
            if (filing := result_for_items(cluster.items)) and filing.metadata.get("tender_result_evidence") else {}),
@@ -7443,14 +7489,14 @@ def _cluster_to_dict_with_entity_identity(
            if primary.item.metadata.get("_prior_inquiry_report") else {}),
         **({"verified_transaction_filing": filing} if (filing := supporting_transaction_filing(cluster)) else {}),
         "target_market": primary.item.metadata.get("_publication_target_market"),
-        "stage": editorial.stage,
+        "stage": "거래 후속" if rollover else editorial.stage,
         "event_type": effective_event_type(editorial),
-        "deal_status": editorial.deal_status,
+        "deal_status": "unknown" if rollover else editorial.deal_status,
         "control_effect": editorial.control_effect,
         "investor_type": editorial.investor_type,
         "geography": _cluster_geography(cluster),
         "public_geography": public_cluster_geography(cluster),
-        "story_role": effective_story_role(editorial),
+        "story_role": "status_update" if rollover else effective_story_role(editorial),
         "sector": editorial.sector,
         "issue_action": editorial_issue["action"],
         "transaction_parties": _cluster_transaction_parties(cluster),

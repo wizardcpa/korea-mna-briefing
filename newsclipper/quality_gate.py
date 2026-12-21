@@ -34,6 +34,7 @@ from newsclipper.amounts import (
 )
 from newsclipper.transaction_claims import amount_role_claims
 from newsclipper.geography_evidence import validated_geography_parties
+from newsclipper.target_market import needs_participant_review
 from newsclipper.dart_details import is_dart_schema_label_value
 from newsclipper.event_history import (
     _material_additions,
@@ -1613,6 +1614,12 @@ def _geography_reason(
         and geographies
         and geographies.issubset({GEO_FOREIGN, GEO_UNKNOWN})
     ):
+        market = cluster.representative.item.metadata.get("_publication_target_market") or {}
+        if market.get("korea_link") or market.get("market") == "domestic":
+            return ""
+        if GEO_FOREIGN in geographies and needs_participant_review(cluster):
+            # The final foreign-only stake filter runs after issuer lookup.
+            return ""
         if _has_verified_korean_transaction_link(
             cluster,
             event_id,

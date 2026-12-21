@@ -2,6 +2,102 @@
   "schema_version": 1,
   "entities": [
     {
+      "name": "효성티앤에스",
+      "canonical_name": "효성티앤에스",
+      "aliases": [
+        "효성TNS"
+      ],
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://korea.hyosung-tns.com/ko/our-resources/contact-us/",
+      "official_domains": [
+        "korea.hyosung-tns.com"
+      ],
+      "checked_at": "2026-12-21",
+      "verification_method": "official_page",
+      "evidence_text": "Hyosung TNS 한국 공식 문의처는 서울특별시 강남구 광평로 281 수서빌딩이다."
+    },
+    {
+      "name": "엔씨",
+      "canonical_name": "엔씨",
+      "aliases": [
+        "NC"
+      ],
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://dart.fss.or.kr/dsae001/selectPopup.ax?selectKey=00261443",
+      "official_domains": [
+        "dart.fss.or.kr"
+      ],
+      "checked_at": "2026-12-21",
+      "verification_method": "official_page",
+      "evidence_text": "금융감독원 기업개황에서 엔씨(공시회사명 NC, 036570)의 본점은 경기도 성남시 분당구 대왕판교로644번길 12이다."
+    },
+    {
+      "name": "와이지엔터테인먼트",
+      "canonical_name": "와이지엔터테인먼트",
+      "aliases": [
+        "YG엔터테인먼트",
+        "YG엔터",
+        "YG"
+      ],
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.ygfamily.com/ko/about/introduction",
+      "official_domains": [
+        "www.ygfamily.com"
+      ],
+      "checked_at": "2026-12-21",
+      "verification_method": "official_page",
+      "evidence_text": "YG Entertainment 공식 회사 소개의 소재지는 서울특별시 마포구 희우정로 1길 7이다."
+    },
+    {
+      "name": "F&F",
+      "canonical_name": "F&F",
+      "aliases": [
+        "에프앤에프"
+      ],
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.fnf.co.kr/location",
+      "official_domains": [
+        "www.fnf.co.kr"
+      ],
+      "checked_at": "2026-12-21",
+      "verification_method": "official_page",
+      "evidence_text": "F&F 공식 오시는 길의 회사 주소는 서울시 강남구 테헤란로 8길 8이다."
+    },
+    {
+      "name": "교동식품",
+      "canonical_name": "교동식품",
+      "aliases": [],
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://www.gdfood.kr/",
+      "official_domains": [
+        "www.gdfood.kr"
+      ],
+      "checked_at": "2026-12-21",
+      "verification_method": "official_page",
+      "evidence_text": "교동식품 공식 홈페이지는 본사를 충청북도 옥천군 옥천읍 지용로 165로 명시한다."
+    },
+    {
+      "name": "렉스필드CC",
+      "canonical_name": "렉스필드CC",
+      "aliases": [
+        "렉스필드컨트리클럽"
+      ],
+      "country": "KR",
+      "relationship": "brand_operator",
+      "source_url": "https://www.rexfield.com/",
+      "official_domains": [
+        "www.rexfield.com"
+      ],
+      "checked_at": "2026-12-21",
+      "verification_method": "official_page",
+      "evidence_text": "렉스필드 컨트리클럽 공식 홈페이지에 상호 렉스필드CC와 경기 여주시 산북면 광여로 1115가 함께 기재돼 있다."
+    },
+    {
       "name": "롯데카드",
       "canonical_name": "롯데카드",
       "country": "KR",

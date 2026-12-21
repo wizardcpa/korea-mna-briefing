@@ -1,0 +1,93 @@
+"""A foreign target must not screen out a Korean acquirer or vendor."""
+from datetime import datetime, timedelta
+import os
+from unittest import TestCase
+from unittest.mock import patch
+
+from newsclipper.classifier import classify_item
+from newsclipper.config import load_queries
+from newsclipper.event_history import history_event_id
+from newsclipper.issues import IssueCluster
+from newsclipper.models import NewsItem
+from newsclipper.preflight import run_daily_preflight
+from newsclipper.quality_gate import run_pre_send_quality_gate
+from newsclipper.renderers import (
+    MINORITY_EQUITY_SECTION, TELEGRAM_MA_CROSS_BORDER_SECTION, filter_telegram_delivery_clusters,
+    public_cluster_section, select_telegram_delivery_event_ids,
+)
+from newsclipper.target_market import prepare_target_markets, recheck_publication_target_markets
+from tests.test_listed_issuer_target import FakeDart
+from newsclipper import official_geography
+
+NOW = datetime.fromisoformat("2026-12-21T08:13:00+09:00")
+
+
+def story(title, lead="", i=1):
+    return classify_item(NewsItem(title, f"https://reader.example/deal/{i}", "reader.example",
+                                  NOW - timedelta(minutes=30), lead, "naver_news"), load_queries())
+
+
+def check(clusters):
+    prepare_target_markets(clusters, NOW.date())
+    eligible = filter_telegram_delivery_clusters(clusters, retain_unresolved_for_review=True)
+    result = run_pre_send_quality_gate(eligible, selected_event_ids=[history_event_id(c) for c in eligible], as_of=NOW)
+    allowed = [c for c in eligible if history_event_id(c) in result.public_event_ids]
+    recheck_publication_target_markets(allowed, [r for c in clusters for r in c.items], as_of=NOW)
+    return filter_telegram_delivery_clusters(allowed)
+
+
+class CrossBorderAccessTest(TestCase):
+    def test_korean_buyer_or_seller_no_size_or_publisher_minimum(self):
+        for tail in ("지분 100% 인수 계약", "지분 전량 매각", "지분 4% 인수", "지분 3%를 매각", "5억원에 인수"):
+            with self.subTest(tail=tail):
+                row = story(f"효성티앤에스, 영국 노트머신 {tail}")
+                row.geography = "foreign"
+                row.event_type = "minority_equity" if tail.startswith(("지분 4", "지분 3")) else "mna"
+                group = IssueCluster("new", row, [row])
+                self.assertEqual(check([group]), [group])
+                self.assertTrue(row.item.metadata["_publication_target_market"]["korea_link"])
+                self.assertEqual(public_cluster_section(group), MINORITY_EQUITY_SECTION
+                                 if row.event_type == "minority_equity" else TELEGRAM_MA_CROSS_BORDER_SECTION)
+                with patch("newsclipper.renderers.TELEGRAM_TOTAL_CARD_LIMIT", 0), patch(
+                        "newsclipper.renderers.TELEGRAM_OVERSEAS_CARD_LIMIT", 0):
+                    self.assertEqual(select_telegram_delivery_event_ids([group]), [history_event_id(group)])
+
+    def test_check_named_actor_before_dropping_foreign_transaction(self):
+        when = datetime.now(official_geography.KST).replace(microsecond=0)
+        for action in ("인수", "매각"):
+            row = story("한빛정밀, 미국 다이렉트미드스트림 지분 " + action)
+            row.item.published_at = when - timedelta(minutes=10)
+            row.geography = "foreign"
+            group = IssueCluster("fresh", row, [row])
+            prepare_target_markets([group], when.date())
+            self.assertEqual(filter_telegram_delivery_clusters([group], retain_unresolved_for_review=True), [group])
+            self.assertFalse(filter_telegram_delivery_clusters([group]))
+            with patch.dict(os.environ, {"DART_API_KEY": "test-key"}), patch.object(
+                    official_geography, "_read", side_effect=FakeDart()):
+                recheck_publication_target_markets([group], [row], as_of=when, allow_network=True)
+            self.assertEqual(filter_telegram_delivery_clusters([group]), [group])
+
+    def test_incidental_customer_cannot_bypass_foreign_only_threshold(self):
+        row = story("비바코, 미국 푸른에너지 인수 계약 체결…효성티앤에스에 납품", "효성티앤에스는 기존 고객사다.")
+        self.assertEqual(row.event_type, "mna")
+        row.geography = "foreign"
+        group = IssueCluster("other", row, [row])
+        self.assertEqual(check([group]), [])
+        self.assertFalse(row.item.metadata["_publication_target_market"]["korea_link"])
+
+    def test_quoted_target_and_price_survive_full_identity_check(self):
+        row = story("엔씨, 이탈리아 리워드 플랫폼 ‘스크램블리’ 1683억원에 인수",
+                    "자회사를 통해 지분 70%를 확보한다. 스크램블리는 이탈리아 밀라노에서 설립됐다.")
+        group, = check(run_daily_preflight([row]).clusters)
+        self.assertIn("스크램블리", history_event_id(group))
+        self.assertEqual(public_cluster_section(group), TELEGRAM_MA_CROSS_BORDER_SECTION)
+
+    def test_sale_of_a_holders_entire_stake_is_not_a_full_buyout(self):
+        sale = story("中 텐센트, YG엔터테인먼트 지분 전량 매각")
+        purchase = story("[엔터 마켓] 텐센트, YG 안 떠났다…지분 4.3% TME 인수",
+                         "텐센트가 보유하던 와이지엔터테인먼트(122870, 이하 YG) 지분이 TME로 넘어갔다.", 2)
+        group, = check(run_daily_preflight([purchase, sale]).clusters)
+        self.assertEqual(len(group.items), 2)
+        self.assertEqual(public_cluster_section(group), MINORITY_EQUITY_SECTION)
+        self.assertIn("와이지엔터테인먼트", history_event_id(group))
+        self.assertIn("TME", group.representative.item.title)

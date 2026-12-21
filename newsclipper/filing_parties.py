@@ -9,7 +9,7 @@ from newsclipper.models import NewsItem
 # target "금액", 카카오 sellers "매출 등" and "채권 잔액").
 _FORM_LABEL = re.compile(
     r"(?:(?:취득|처분|양수|양도|거래|합병|교환)?(?:금액|가액|대금)(?:\(원\))?|매출\s*등|매출액|채권\s*잔액|채무\s*잔액"
-    r"|자산\s*총액|자본금|지분율|비율|합계|소계|계|해당\s*사항\s*없음|없음|미정|-)"
+    r"|자산\s*총액|자본금|지분율|비율|업종|합계|소계|계|해당\s*사항\s*없음|없음|미정|-)"
 )
 
 
@@ -59,6 +59,10 @@ def normalize_filing_parties(filing: NewsItem) -> None:
     fix = {}
     if merger := filed_merger(filing):
         target = merger[1]
+        # In some tables a column heading precedes the actual surviving party.
+        survivors = roles.get("surviving_company") or []
+        if merger[0] in survivors:
+            fix.update({value: "" for value in survivors if is_form_label(value) and value not in merger[:2]})
         for name in [*roles.get("dissolving_company", []), *roles.get("merger_party", [])]:
             if name != target:
                 fix[name] = target

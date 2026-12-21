@@ -213,6 +213,11 @@ def is_operating_contract(title: str, snippet: str = "") -> bool:
         return False
     if re.search(r"(?:개발|제작|건조|공급|납품|구축)\s*(?:사업\s*)?['’”\"]?\s*(?:본\s*)?계약", title):
         return True
+    # Engineering/construction contracts specify the work, not a change of
+    # ownership. Require a project object or an explicit procurement method.
+    if re.search(r"(?:(?<![가-힣])플랜트|LNG\s*다운스트림|시설\s*공사|\b(?:EPC|EPCIC|EPSCC))"
+                 r"(?:\s*(?:건설|시공|도급|사업|프로젝트))?\s*(?:본\s*)?계약", title, re.I):
+        return True
     # Some headlines only announce development; require the snippet to tie
     # the procurement milestone to that work, rather than another contract.
     return bool(

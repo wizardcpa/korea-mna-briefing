@@ -1,8 +1,12 @@
-"""Validate a run-bound, removal-only review. All text must already be in the packet."""
+"""Validate a run-bound review. All text must already be in the packet."""
 from __future__ import annotations
 
 import json
 import re
+
+from newsclipper.event_semantics import is_operating_contract
+from newsclipper.merger_coverage import matches_merger_decision
+from newsclipper.non_transaction import non_transaction_reason
 
 _BINDING = {"date", "run_id", "attempt", "test", "digest"}
 _GENERIC = re.compile(
@@ -26,9 +30,13 @@ _SURVEY = re.compile(r"(?:금융사|금융그룹|업계|산업계|제약사|증�
 _SUMMARY = re.compile(r"(?:지원|육성|성과공유|성과\s*공유|성과보고|합산|누적\s*성과)")
 
 
-def _require(ok):
+class _Unverified(ValueError):
+    """Only locally assigned validation codes may enter the public audit."""
+
+
+def _require(ok, code="evidence_unconfirmed"):
     if not ok:
-        raise ValueError("Invalid morning review")
+        raise _Unverified(code)
 
 
 def _unique_object(pairs):
@@ -57,7 +65,30 @@ def _names(card):
     return {s.casefold() for s in card.get("parties", []) if len(s) >= 2 and not _GENERIC.fullmatch(s)}
 
 
-def _duplicate(card, kept, source, keeper, quote):
+def _filing_anchor(card, kept, keeper, quote):
+    """Only a single, matching filing can anchor the removal of an ordinary article."""
+    if any(keeper.get(k) for k in ("event_ids", "transaction_events", "presentation_kind")):
+        return False
+    if quote not in card["title"] or quote not in kept["title"]:
+        return False
+    facts = keeper.get("material_facts", [])
+    if "filing:merger-decision" in facts:
+        leg = keeper["event_id"].split("|")
+        if len(leg) != 4 or leg[0] != "event:leg:merger":
+            return False
+        _, actor, target, scope = leg
+        return (quote in {actor, target}
+                and re.fullmatch(r"\d{4}-\d\d-\d\d:\d+(?:\.\d+)?/\d+(?:\.\d+)?", scope) is not None
+                and {card["deal_status"], kept["deal_status"]} <= {"announced", "signed"}
+                and matches_merger_decision(card["title"], actor, target, scope=scope))
+    # Even two named parties can do multiple transactions. Outside a verified
+    # merger require the same headline and stage, not just a common issuer.
+    return (any(f.startswith("filing:") for f in facts)
+            and card["title"] == kept["title"] and card["deal_status"] == kept["deal_status"]
+            and len(_names(card) & _names(kept)) >= 2)
+
+
+def _duplicate(card, kept, source, keeper, quote, *, full=False):
     # Reject an indirect or generic match, and preserve every distinct commercial term.
     # A dated, locally verified pre-money report may spell the issuer differently.
     # Never use the editor's own assertion as the identity evidence.
@@ -67,15 +98,18 @@ def _duplicate(card, kept, source, keeper, quote):
     else:
         _require(quote.casefold() in _names(card) | _names(kept))
         _require(any(quote in s for s in _evidence(kept)))
-    _require(source.get("event_type") == keeper.get("event_type"))
-    _require(card["deal_status"] == kept["deal_status"])
-    _require(not protected_card(keeper))
+    _require(source.get("event_type") == keeper.get("event_type"), "different_event_type")
+    filing = protected_card(keeper)
+    if filing:
+        _require(full and _filing_anchor(card, kept, keeper, quote), "unconfirmed_filing_match")
+    else:
+        _require(card["deal_status"] == kept["deal_status"], "different_stage")
     # "observed" just means no milestone was extracted from this report.
     facts = {f for f in source.get("material_facts", []) if f.startswith(_TERM) and f != "status:observed"}
-    _require(facts.issubset(keeper.get("material_facts", [])))
+    _require(facts.issubset(keeper.get("material_facts", [])), "distinct_terms")
     if _MILESTONE.search(card["title"]):
-        _require(set(_MILESTONE.findall(card["title"])) <= set(_MILESTONE.findall(kept["title"])))
-    if paired:
+        _require(set(_MILESTONE.findall(card["title"])) <= set(_MILESTONE.findall(kept["title"])), "distinct_milestone")
+    if paired or filing:
         return
     # One seller can sell multiple subsidiaries, or a fund can invest in multiple targets.
     left, right = _names(card), _names(kept)
@@ -91,10 +125,23 @@ def _duplicate(card, kept, source, keeper, quote):
                  or any(n in part.casefold() for n in right - left for part in _evidence(card)))
 
 
-def _non_deal(reason, card, quote, packet):
+def _non_deal(reason, card, quote, packet, source):
     title = card["title"]
-    _require(card["deal_status"] not in {"signed", "completed", "terminated"})
-    _require(not _MILESTONE.search(title))
+    if packet.get("review_scope") == "all_cards" and (context := non_transaction_reason(title)):
+        # A signed construction order isn't a signed acquisition. The local
+        # snippet check can veto a headline-only decision, e.g. fresh funding.
+        _require(context == reason and quote == title, "headline_required")
+        _require(card.get("background_reason", reason) == reason and card.get("status") != "updated",
+                 "new_development")
+        _require(card["deal_status"] in {"announced", "unknown", "process"}
+                 or (card["deal_status"] == "signed" and is_operating_contract(title)), "protected_stage")
+        _require(not any(f.startswith(("round:", "round-tranche:", "amount:", "stake-ratio:", "condition:",
+                                      "control:control_transfer", "status:completed", "status:failed",
+                                      "status:regulatory-approved", "status:tender-offer"))
+                         for f in source.get("material_facts", [])), "distinct_terms")
+        return
+    _require(card["deal_status"] not in {"signed", "completed", "terminated"}, "protected_stage")
+    _require(not _MILESTONE.search(title), "distinct_milestone")
     if reason == "non_transaction":
         _require(quote in title)
         _require(not re.search(r"본계약|우선협상|추가\s*투자|계약금|매각가|공개매수|지분율", title))
@@ -158,7 +205,7 @@ def parse_choices(raw: bytes, packet: dict, source_cards: list[dict]) -> dict:
     _require(all(type(i) is int for i in watch) and len(watch) == len(set(watch)))
     _require(set(watch) <= {c["id"] for c in packet.get("held", [])})
     seen, retained = set(), set()
-    accepted, rejected = [], []
+    accepted, rejected, rejection_codes = [], [], []
     for hold in holds:
         _require(isinstance(hold, dict) and {"id", "reason", "quote"} <= set(hold))
         i, reason, quote = hold["id"], hold["reason"], hold["quote"]
@@ -167,7 +214,6 @@ def parse_choices(raw: bytes, packet: dict, source_cards: list[dict]) -> dict:
         card, source = cards[i-1], source_cards[i-1]
         _require(card["id"] == i and card["event_id"] == source["event_id"])
         _require(isinstance(quote, str) and 2 <= len(quote) <= 90 and quote.strip() == quote)
-        _require(any(quote in s for s in _evidence(card)))
         _require(isinstance(reason, str) and reason in {
             "duplicate", "retrospective", "market_only", "support_only",
             "repeated", "demand_only", "non_transaction",
@@ -185,21 +231,23 @@ def parse_choices(raw: bytes, packet: dict, source_cards: list[dict]) -> dict:
         if not full and "options" in packet:
             _require(hold in packet["options"])
         try:
-            _require(not protected_card(source))
+            _require(not protected_card(source), "protected_card")
+            _require(any(quote in s for s in _evidence(card)), "quote_not_found")
             if reason == "duplicate":
-                _duplicate(card, kept, source, keeper, quote)
+                _duplicate(card, kept, source, keeper, quote, full=full)
             else:
-                _non_deal(reason, card, quote, packet)
-        except ValueError:
+                _non_deal(reason, card, quote, packet, source)
+        except _Unverified as error:
             if not full:
                 raise
             rejected.append({"id": i, "reason": reason})
+            rejection_codes.append({"id": i, "code": str(error)})
         else:
             accepted.append(hold)
     _require(not seen.intersection(retained))
     result = {"holds": accepted, "watch": watch}
     if full:
-        result.update(flags=flags, rejected=rejected)
+        result.update(flags=flags, rejected=rejected, rejection_codes=rejection_codes)
     return result
 
 
@@ -207,6 +255,8 @@ def _short_quotes(card, packet):
     # A match only makes a decision available for review. The editor must
     # still read the source excerpt, check the subject and rule out new facts.
     title = card["title"]
+    if card.get("background_reason"):
+        yield card["background_reason"], title
     for reason, pattern in (("market_only", _MARKET), ("support_only", _SUPPORT),
                             ("demand_only", re.compile("중단"))):
         if pattern.search(title):
@@ -225,15 +275,17 @@ def _short_quotes(card, packet):
 
 
 def review_options(packet: dict, source_cards: list[dict]) -> list[dict]:
-    """Expose the exact safe operations to the scheduled task, never apply them here."""
+    """Offer verified options. All proposals are checked again on receipt."""
     options = []
     cards = packet["cards"]
     if len(cards) < 3:
         return []
+    full = packet.get("review_scope") == "all_cards"
+    keepers = sorted(zip(cards, source_cards, strict=True), key=lambda pair: not protected_card(pair[1]))
     for c, source in zip(cards, source_cards, strict=True):
         if protected_card(source):
             continue
-        for k, keeper in zip(cards, source_cards, strict=True):
+        for k, keeper in keepers:
             if k is c or source.get("event_type") != keeper.get("event_type"):
                 continue
             names = sorted(set(c["parties"] + k["parties"]), key=lambda s: (-len(s), s))
@@ -241,7 +293,7 @@ def review_options(packet: dict, source_cards: list[dict]) -> list[dict]:
                 if not 2 <= len(name) <= 48 or not all(any(name in t for t in _evidence(row)) for row in (c, k)):
                     continue
                 try:
-                    _duplicate(c, k, source, keeper, name)
+                    _duplicate(c, k, source, keeper, name, full=full)
                 except ValueError:
                     continue
                 options.append(dict(id=c["id"], reason="duplicate", keep=k["id"], quote=name))
@@ -251,7 +303,7 @@ def review_options(packet: dict, source_cards: list[dict]) -> list[dict]:
             if reason in reasons or not 2 <= len(quote) <= 90 or quote.strip() != quote:
                 continue
             try:
-                _non_deal(reason, c, quote, packet)
+                _non_deal(reason, c, quote, packet, source)
             except ValueError:
                 continue
             options.append(dict(id=c["id"], reason=reason, quote=quote))

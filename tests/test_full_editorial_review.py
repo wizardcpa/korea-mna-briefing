@@ -71,3 +71,69 @@ class FullReviewTests(TestCase):
         self.cards[0]["title"] = "새봄, 다온 인수 본계약 체결"
         hold["quote"] = self.cards[0]["title"]
         self.assertFalse(self.decide(self.packet(), [hold])["holds"])
+
+    def test_only_the_same_filed_merger_decision_can_bridge_status_labels(self):
+        event = "event:leg:merger|하늘홀딩스|하늘전자소재|2027-02-23:1/0"
+        parties = ["하늘홀딩스", "하늘전자소재"]
+        self.cards[0].update(title="하늘홀딩스, 전자소재 흡수합병", transaction_parties=parties,
+                             event_type="mna", public_section="국내 M&A")
+        self.cards[1].update(title="하늘홀딩스, 하늘전자소재 흡수합병 결정", event_id=event,
+                             deal_status="signed", transaction_parties=parties, event_type="mna",
+                             public_section="기업재편", material_facts=["filing:merger-decision"])
+        hold = dict(id=1, reason="duplicate", quote="하늘홀딩스", keep=2)
+        packet = self.packet()
+        self.assertTrue(packet["cards"][1]["protected"])
+        self.assertIn(hold, packet["options"])
+        self.assertEqual(self.decide(packet, [hold])["holds"], [hold])
+        reverse = dict(hold, id=2, keep=1)
+        self.assertEqual(self.decide(packet, [reverse])["rejection_codes"],
+                         [{"id": 2, "code": "protected_card"}])
+        for title in ("하늘전자소재, 하늘홀딩스 흡수합병", "하늘홀딩스, 다른소재 흡수합병",
+                      "하늘홀딩스, 전자소재 흡수합병 승인", "하늘홀딩스, 전자소재 흡수합병 철회",
+                      "하늘홀딩스, 전자소재 흡수합병…합병기일 3월 5일",
+                      "하늘홀딩스, 전자소재 흡수합병…합병 비율 1:0.2"):
+            with self.subTest(title=title):
+                self.cards[0]["title"] = title
+                self.assertFalse(self.decide(self.packet(), [hold])["holds"])
+        self.cards[0]["title"] = packet["cards"][0]["title"]
+        self.cards[0]["material_facts"] = ["price:30억원"]
+        self.assertEqual(self.decide(self.packet(), [hold])["rejection_codes"],
+                         [{"id": 1, "code": "distinct_terms"}])
+        self.cards[0]["material_facts"] = []
+        self.cards[1]["event_ids"] = [event, "other-deal"]
+        self.assertFalse(self.decide(self.packet(), [hold])["holds"])
+
+    def test_guarded_operating_and_programme_holds_even_if_unlisted(self):
+        for title, status, reason in (
+                ("우림건설, 해외 LNG 플랜트 본계약 체결", "signed", "non_transaction"),
+                ("창업원, 지역 스타트업 투자유치 누적 100억원", "announced", "non_transaction"),
+                ("소재사, 투자유치 활성화 공로로 장관포상", "announced", "non_transaction"),
+                ("20억 투자 유치부터 공공구매까지…광역 R&D로 성장하는 혁신기업", "announced", "support_only")):
+            with self.subTest(title=title):
+                self.cards[0].update(title=title, deal_status=status)
+                proposal = dict(id=1, reason=reason, quote=title)
+                packet = self.packet()
+                self.assertIn(proposal, packet["options"])
+                packet["options"] = []
+                self.assertEqual(self.decide(packet, [proposal])["holds"], [proposal])
+        self.cards[0].update(title="우림건설, LNG 플랜트 지분 인수 본계약 체결", deal_status="signed")
+        proposal = dict(id=1, reason="non_transaction", quote=self.cards[0]["title"])
+        self.assertFalse(self.decide(self.packet(), [proposal])["holds"])
+
+    def test_private_snippet_can_veto_an_award_headline_without_exposing_the_article(self):
+        title = "소재사, 투자유치 활성화 공로로 장관포상"
+        self.cards[1].update(title=title)
+        packet = self.packet(evidence="이날 민간투자사로부터 50억원을 투자 유치했다.")
+        self.assertNotIn("민간투자사", json.dumps(packet, ensure_ascii=False))
+        proposal = dict(id=2, reason="non_transaction", quote=title)
+        self.assertEqual(self.decide(packet, [proposal])["rejection_codes"],
+                         [{"id": 2, "code": "new_development"}])
+
+    def test_invalid_quote_does_not_cancel_independently_confirmed_holds(self):
+        self.cards.extend(card(i, f"상장 예심 소식 {i}") for i in range(4, 7))
+        invalid = dict(id=4, reason="support_only", quote="없는 지원사업")
+        outcome = self.decide(self.packet(), [invalid, self.choice])
+        self.assertEqual(outcome["holds"], [self.choice])
+        self.assertEqual(outcome["rejection_codes"], [{"id": 4, "code": "quote_not_found"}])
+        with self.assertRaises(ValueError):
+            self.decide(self.packet(), [dict(invalid, id=7), self.choice])

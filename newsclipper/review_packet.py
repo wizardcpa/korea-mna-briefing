@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from newsclipper.business_calendar import KST
+from newsclipper.non_transaction import non_transaction_reason
 from newsclipper.review_choices import protected_card, review_options
 from newsclipper.funding_valuation import valuation_pair
 
@@ -111,7 +112,7 @@ def _card(card: dict, number: int, snippets: dict[str, str], names: set[str]) ->
     subjects = sorted((n for n in names if n in text), key=lambda n: (text.index(n), -len(n), n))[:8]
     cues = list(dict.fromkeys(_CONTEXT.findall(text)))[:24]
     hints = " · ".join(subjects + cues)[:180]
-    return {
+    row = {
         **({"snippet": hints} if hints else {}),
         "id": number, "event_id": card["event_id"], "title": title,
         "protected": protected_card(card),
@@ -123,6 +124,10 @@ def _card(card: dict, number: int, snippets: dict[str, str], names: set[str]) ->
         "facts": [f for f in card.get("material_facts", []) if _SAFE_FACT.fullmatch(f)][:6],
         "evidence": [t for t in sources if t and t != title][:3],
     }
+    if non_transaction_reason(title):
+        # Preserve the local veto without copying an article onto the public branch.
+        row["background_reason"] = non_transaction_reason(title, excerpt or "")
+    return row
 
 
 def build_packet(briefing_json: dict, *, run_id: str, attempt: str,
@@ -149,12 +154,12 @@ def build_packet(briefing_json: dict, *, run_id: str, attempt: str,
     for e in briefing_json.get("events", []):
         if e["event_id"] in visible:
             continue
-        reason = excluded.get(e["event_id"], e.get("status", "unknown"))
+        reason = excluded.get(e["event_id"])
         held.append({"title": _label(e["title"], 100), "section": e.get("public_section", ""),
-                     "sources": e.get("article_count", 1), "reason": reason,
-                     "restorable": reason == "total_cap" and not protected_card(e),
+                     "sources": e.get("article_count", 1), "reason": reason or e.get("status", "unknown"),
+                     "restorable": reason in {"total_cap", "overseas_cap"} and not protected_card(e),
                      "event_id": e["event_id"]})
-    held.sort(key=lambda e: e["sources"], reverse=True)
+    held.sort(key=lambda e: (e["restorable"], e["sources"]), reverse=True)
     for n, row in enumerate(held, len(cards) + 1):
         row["id"] = n
     packet = {

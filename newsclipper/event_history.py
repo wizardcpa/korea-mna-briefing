@@ -2115,6 +2115,28 @@ _HEADLINE_BRIDGE_GENERIC = {
 }
 
 
+_ROLLOVER_DECLINED = re.compile(
+    r"^(?P<buyer>[\w&]{2,})\s*[,，]\s*(?P<target>[\w&]{2,})\s+(?:품는다|인수(?:\s*후속)?)"
+    r"\s*(?:[…⋯]|\.{2,})\s*(?P<seller>[\w&]{2,})\s+(?P<term>재(?:출자|투자)\s*불참)$"
+)
+
+
+def rollover_followup_title(item: NewsItem) -> str:
+    """Report the seller's decision without portraying an old purchase as a new bid."""
+    prior = item.metadata.get("_prior_inquiry_report") or {}
+    match = _ROLLOVER_DECLINED.fullmatch(item.title)
+    if match and _same_seller_closing(match, prior.get("title", "")):
+        return f"{match['buyer']}, {match['target']} 인수 후속…{match['seller']} {match['term']}"
+    return ""
+
+
+def _same_seller_closing(match: re.Match, prior: str) -> bool:
+    return bool(re.fullmatch(
+        rf"{re.escape(match['target'])}\s+매각\s*(?:\d{{1,2}}일\s*)?(?:종결|완료)\s*[…⋯]"
+        rf"{re.escape(match['seller'])}\s*[,，]\s*(?:첫\s*)?(?:엑시트|투자금\s*회수)", prior,
+    ))
+
+
 def _headline_deal_family(title: str) -> str:
     if re.search(r"공개\s*매수", title):
         return "transfer"
@@ -2175,6 +2197,9 @@ def _headline_bridge_candidate(
         return [{corrected}], "transfer", party_facts, [item.item.title for item in items]
     if not news or not any(item.story_role in {"transaction", "status_update"} for item in news):
         return None
+    if len(news) == 1 and (exit_terms := _ROLLOVER_DECLINED.fullmatch(news[0].item.title)):
+        # Seller and target name the earlier sale even if no buyer was given.
+        return [{compact_entity_text(exit_terms[k])} for k in ("target", "seller")], "transfer", set(), [exit_terms[0]]
     families = {family for item in news if (family := _headline_deal_family(item.item.title))}
     if len(families) != 1:
         return None
@@ -2226,6 +2251,8 @@ def _same_actor(left: str, right: str) -> bool:
 
 def _headline_bridge_matches(groups: list[set[str]], family: str, titles: list[str], title: str,
                              projected: ClassifiedItem) -> bool:
+    if len(titles) == 1 and (terms := _ROLLOVER_DECLINED.fullmatch(titles[0])):
+        return _same_seller_closing(terms, title)
     if _headline_deal_family(title) != family:
         return False
     # A delivered headline about a past sale is background, not this deal.
@@ -2465,6 +2492,13 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     items = [item for item in items if item.item.origin == "dart" or not headline_is_operational_investment(item.item.title, item.item.raw_snippet)]
     if not items:
         return {"status:observed"}
+    # An exiting bidder's acquisition is distinct from the target's ongoing
+    # sale. Past investments, valuations and expected proceeds in these
+    # reports are not competing purchase prices for the exit.
+    if all(row.item.origin != "dart" and bidder_withdrawal_event_key(row) for row in items):
+        return {"status:failed"}
+    if len(items) == 1 and (rollover := _ROLLOVER_DECLINED.fullmatch(items[0].item.title)):
+        return {"condition:rollover-declined:" + compact_entity_text(rollover["seller"])}
     if review := proposal(items):
         return set(review["facts"])
     if isinstance(cluster, IssueCluster) and (package := sale_package(items)):
@@ -2473,7 +2507,8 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         for row in items:
             if row.item.origin == "dart":
                 facts.update(_dart_structured_material_facts(row))
-                facts.add("filing:share-disposal")
+                facts.add("filing:share-acquisition" if package["kind"] == "whole_purchase"
+                          else "filing:share-disposal")
         return facts
     if all(row.item.metadata.get("_mandatory_tender_policy") for row in items):
         stages = {"policy-status:reported"}
@@ -3053,6 +3088,16 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             # the share price nor the tender ceiling is a signed deal price.
             facts.difference_update(prices)
             facts.update(terms["facts"])
+    if ("status:tender-offer" in facts and "filing:merger-decision" in facts
+            and any(row.item.origin == "dart" and
+                    str(row.item.metadata.get("_transaction_leg", "")).startswith("event:leg:merger|")
+                    for row in items)
+            and all("공개매수" not in row.item.title and
+                    ("공개매수" not in row.item.raw_snippet or
+                     re.search(r"공개매수[^.!?…|]{0,40}(?:마쳤|거치|거쳐|완료했)", row.item.raw_snippet))
+                    for row in items)):
+        # Reports of a filed absorption often recap an earlier tender by the parent.
+        facts.discard("status:tender-offer")
     if "status:failed" in facts:
         # 12/02 케이쓰리아이 "매각 무산" printed "거래 종결 목표일 1/15로 변경":
         # the postponement preceded the termination and no longer applies.

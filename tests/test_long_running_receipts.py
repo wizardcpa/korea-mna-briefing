@@ -9,8 +9,8 @@ from newsclipper.classifier import classify_item
 from newsclipper.config import load_queries
 from newsclipper.event_history import evaluate_event_history, event_url_hash, history_event_id
 from newsclipper.issues import cluster_items
-from newsclipper.models import NewsItem
-from newsclipper.renderers import _telegram_cluster_lines
+from newsclipper.models import Briefing, NewsItem
+from newsclipper.renderers import _cluster_to_dict, _telegram_cluster_lines, _telegram_delivered_facts
 from scripts.replay_briefing_sequence import carry_visible_titles
 from scripts.replay_saved_collection import simulated_receipt_briefing
 
@@ -86,6 +86,31 @@ class LongRunningReceiptTest(unittest.TestCase):
         self.assertIn("11/4 브리핑", telegram)
         self.assertIn(self.previous_url, telegram)
         self.assertIn("이달 계약 추진", telegram)
+
+    def test_rollover_decision_links_sale_without_reopening_it(self):
+        article = self.article("프리미어, 한국펀드파트너스 품는다…PTA 재출자 불참")
+        first = "한국펀드파트너스 매각 18일 종결…PTA, 첫 엑시트"
+        owner = "event:ownership-transfer:한국펀드파트너스"
+        self.seed(owner, first, ["status:observed"], days=3)
+        status, ids = self.evaluate(article)
+        self.assertEqual(status, "updated")
+        self.assertTrue(ids)
+        cluster, = cluster_items([article])
+        facts = {"condition:rollover-declined:pta"}
+        message = "\n".join(_telegram_cluster_lines(cluster, 1, False, status, facts))
+        self.assertIn("한국펀드파트너스 인수 후속…PTA 재출자 불참", message)
+        self.assertIn(first, message)
+        self.assertEqual(_telegram_delivered_facts(cluster, facts), facts)
+        card = _cluster_to_dict(cluster, briefing=Briefing(self.now, [article], []))
+        self.assertEqual((card["story_role"], card["deal_status"]), ("status_update", "unknown"))
+        self.assertEqual(card["title_presentation"]["changes"], ["seller_rollover_update"])
+        for title in (first.replace("PTA", "다른회사"), first.replace("파트너스", "증권"),
+                      first.replace("종결", "결렬"), first.replace("종결", "종결 전망")):
+            self.seed(owner, title, ["status:observed"], days=3)
+            self.assertEqual(self.evaluate(article)[0], "new")
+            self.assertNotIn("_prior_inquiry_report", article.item.metadata)
+        self.seed(ids[0], "프리미어, 한국펀드파트너스 인수 후속…PTA 재출자 불참", sorted(facts), days=1)
+        self.assertEqual(self.evaluate(article)[0], "unchanged")
 
     def test_sequence_carries_only_visible_facts_and_links_the_next_milestone(self):
         item = self.article("오름캐피탈, 누리항공 매각 계약 체결")

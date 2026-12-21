@@ -1,4 +1,4 @@
-"""Reconcile one signed business disposal or one operator's paired share sale.
+"""Reconcile an evidenced deal total with its component share sales.
 
 Only join whole clusters backed by the same named parties, deal window and
 target. Neither a common purchase price nor a common investor is an identity.
@@ -224,12 +224,119 @@ def _division_sale(clusters, primary, match):
     }
 
 
+# A 100% acquisition and one shareholder selling their entire holding may
+# be reported for different sums. Require explicit share counts, an owner,
+# and a purchase filing. Matching a percentage by arithmetic alone is unsafe.
+_PART_SALE = re.compile(
+    rf"(?<!\w)(?P<seller>{_NAME})(?:은|는|이|가)\s+(?:(?:지난\s*)?\d{{1,2}}일\s+)?"
+    rf"(?P<buyer>{_NAME})(?:와|과|에|에게)\s+(?P<target>[가-힣A-Za-z0-9& ]{{2,42}}?)\s+"
+    r"(?:주식|지분)\s*(?:(?P<man>[0-9,]{1,8})만\s*)?(?P<units>[0-9,]{1,13})?주\s*"
+    r"\(\s*(?:지분율\s*)?(?P<pct>\d{1,2}(?:\.\d+)?)\s*%\s*\)(?:을|를)?\s*(?:약\s*)?$"
+)
+
+
+def _whole_purchase(cluster, filing):
+    """Resolve only an already linked acquisition. Preserve its original ID."""
+    meta = filing.item.metadata
+    if (meta.get("transaction_type") != "acquisition" or meta.get("dart_detail_status") != "ok"
+            or meta.get("dart_is_correction") or "타법인주식및출자증권취득결정" not in filing.item.title
+            or not filing.item.published_at or sum(r.item.origin == "dart" for r in cluster.items) != 1):
+        return
+    fields = meta.get("transaction_material_fields") or {}
+    roles = meta.get("transaction_party_roles") or {}
+    if not isinstance(fields, dict) or not isinstance(roles, dict):
+        return
+    legal = fields.get("target")
+    if (not isinstance(legal, str) or not legal or roles.get("target") != [legal]
+            or legal not in (meta.get("transaction_parties") or [])
+            or not re.fullmatch(r"\d{14}", str(meta.get("receipt_no", "")))
+            or not re.fullmatch(r"100(?:\.0+)?", str(fields.get("holding_ratio")))):
+        return
+    shares, cash = [str(fields.get(k, "")).replace(",", "") for k in ("share_count", "transaction_amount")]
+    if not all(re.fullmatch(r"[1-9][0-9]{0,19}", v) for v in (shares, cash)):
+        return
+    buyer = filing.item.title.partition(" - ")[0].strip()
+    # Use only the issuer's own English company name in the target field.
+    alias = re.search(r"\(([A-Za-z][A-Za-z0-9 &]+?)\s+(?:Co\.,?\s*Ltd\.?|Inc\.?)\)$", legal, re.I)
+    names = {legal, alias[1]} if alias else {legal}
+    total = Decimal(cash).scaleb(-8)
+    rounded = total.quantize(Decimal(1), rounding=ROUND_HALF_UP)
+    sellers = {}
+    reports = [r for r in cluster.items if r is not filing]
+    if not any("매각" in r.item.title for r in reports):
+        return
+    from newsclipper.quality_gate import _has_explicit_price_change
+    if _has_explicit_price_change([cluster]):
+        return
+    for row in reports:
+        item = row.item
+        if (not item.published_at or abs(item.published_at - filing.item.published_at) > timedelta(days=3)
+                or _CHANGED.search(item.title)
+                or re.search(r"계약\s*(?:체결|파기|해제)|인수\s*포기|협상\s*중단|주당\s*[0-9]", item.title)):
+            return
+        for clause in item.raw_snippet.split("|"):
+            for amt in iter_korean_won_amounts(clause):
+                match = _PART_SALE.search(clause[:amt.start])
+                if not match or match["buyer"] != buyer or match["target"] not in names:
+                    continue
+                if not re.match(r"\s*에\s*(?:매각|양도)", clause[amt.end:]):
+                    continue
+                if re.search(r"(?:지난해|작년|과거|당시|이전 거래)[^.|…]{0,30}$", clause[:match.start()]):
+                    continue
+                count = (int((match["man"] or "").replace(",", "") or 0) * 10000
+                         + int((match["units"] or "").replace(",", "") or 0))
+                pct = Decimal(match["pct"])
+                part = total * pct / 100
+                if (count * 100 != int(shares) * pct or not 0 < pct < 100 or match["seller"] == buyer
+                        or part.quantize(Decimal(1), rounding=ROUND_HALF_UP) != amt.eok or amt.eok >= rounded):
+                    return
+                sellers[match["seller"], match["target"], pct, amt.eok] = row
+    if len(sellers) != 1:
+        return
+    (seller, target, pct, proceeds), source = sellers.popitem()
+    primary = []
+    for row in reports:
+        title = row.item.title
+        for amt in iter_korean_won_amounts(title):
+            if amt.eok == proceeds:
+                if not (title.startswith(seller + ",") and "매각" in title
+                        and not re.search(r"지분\s*100(?:\.0+)?\s*%", title)
+                        and all(s in title + row.item.raw_snippet for s in (target, buyer))):
+                    return
+            elif amt.eok != rounded or buyer not in title:
+                return
+            elif (title.startswith(buyer + ",") and target in title
+                  and re.search(r"지분\s*100(?:\.0+)?\s*%", title) and "인수" in title):
+                primary.append(row)
+    if not primary:
+        return
+    lead = min(primary, key=lambda r: (len(r.item.title), r.item.url))
+    country = meta.get("dart_target_nationality") or {}
+    domestic = isinstance(country, dict) and country.get("target") == legal and country.get("country") == "KR"
+    return lead, {
+        "kind": "whole_purchase", "parties": {"buyer": buyer, "seller": seller, "target": target},
+        "country_source": filing.item.url if domestic else "",
+        "title": f"{buyer}, {target} 지분 100% 인수 결정",
+        "terms": (f"전체 취득금액 약 {format_korean_won_amount(rounded)}"
+                  f" · {seller} 보유 지분 {pct}% 매각대금 약 {format_korean_won_amount(proceeds)}"),
+        "facts": ["stage:confirmed", "control:control_transfer", "stake-ratio:100",
+                  "price:" + canonical_korean_won_amount(rounded)],
+        "primary_url": lead.item.url, "source_urls": [lead.item.url, source.item.url, filing.item.url],
+    }
+
+
 def fold_sale_packages(clusters):
     candidates = []
     for cluster in clusters:
         for row in cluster.items:
             if row.item.origin == "dart":
-                if result := _operator_sale(clusters, row):
+                if whole := _whole_purchase(cluster, row):
+                    lead, package = whole
+                    for member in cluster.items:
+                        member.item.metadata["_corroborated_sale_target"] = package
+                        member.item.metadata["_coalesced_event_id"] = cluster.key
+                    cluster.representative = lead
+                elif result := _operator_sale(clusters, row):
                     candidates.append(result)
             elif match := _SIGNED_UNIT.match(row.item.title):
                 if result := _division_sale(clusters, row, match):
