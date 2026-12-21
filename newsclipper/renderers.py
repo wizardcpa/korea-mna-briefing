@@ -4442,6 +4442,12 @@ def _cluster_current_state_primary(
 
     if not candidates or not any(_has_explicit_taxonomy(item) for item in candidates):
         return None
+    # The seller's "entire stake" may be only a small fraction of the issuer.
+    # Prefer the paired purchase report only within that exact set of sources.
+    for row in candidates:
+        stake = row.item.metadata.get("_corroborated_stake_purchase") or {}
+        if stake.get("buyer_report") and all(r.item.url in stake["sources"] for r in cluster.items):
+            return row
     facts = _cluster_facts(cluster)
     fact_labels = (
         ("status:completed", {"거래 종결"}),

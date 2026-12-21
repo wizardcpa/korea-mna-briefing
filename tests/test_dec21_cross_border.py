@@ -13,7 +13,7 @@ from newsclipper.preflight import run_daily_preflight
 from newsclipper.quality_gate import run_pre_send_quality_gate
 from newsclipper.renderers import (
     MINORITY_EQUITY_SECTION, TELEGRAM_MA_CROSS_BORDER_SECTION, filter_telegram_delivery_clusters,
-    public_cluster_section, select_telegram_delivery_event_ids,
+    public_cluster_section, select_telegram_delivery_event_ids, _telegram_cluster_lines,
 )
 from newsclipper.target_market import prepare_target_markets, recheck_publication_target_markets
 from tests.test_listed_issuer_target import FakeDart
@@ -90,4 +90,4 @@ class CrossBorderAccessTest(TestCase):
         self.assertEqual(len(group.items), 2)
         self.assertEqual(public_cluster_section(group), MINORITY_EQUITY_SECTION)
         self.assertIn("와이지엔터테인먼트", history_event_id(group))
-        self.assertIn("TME", group.representative.item.title)
+        self.assertIn("4.3% TME", _telegram_cluster_lines(group, 1, True)[0])

@@ -9826,10 +9826,6 @@ def sort_event_items_for_representative(
         ordered.sort(key=lambda item: item.event_type != "startup_funding")
     if any(item.item.metadata.get("_value_report_issuer") for item in ordered):
         ordered.sort(key=lambda item: bool(item.item.metadata.get("_value_report_issuer")))
-    # Give the named buyer and exact fraction precedence over the seller's
-    # ambiguous "sold all" headline, which can be mistaken for a full buyout.
-    if any(item.item.metadata.get("_corroborated_stake_purchase") for item in ordered):
-        ordered.sort(key=lambda item: not (item.item.metadata.get("_corroborated_stake_purchase") or {}).get("buyer_report"))
     latest_correction = _latest_same_deal_dart_correction(ordered)
     if latest_correction is not None:
         ordered.remove(latest_correction)
