@@ -4,7 +4,7 @@ import os
 from unittest import TestCase
 from unittest.mock import patch
 
-from newsclipper.classifier import classify_item
+from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries
 from newsclipper.event_history import history_event_id, material_event_facts
 from newsclipper.filing_summaries import corrected_share_schedule
@@ -12,6 +12,7 @@ from newsclipper.issues import IssueCluster
 from newsclipper.models import NewsItem
 from newsclipper.preflight import run_daily_preflight
 from newsclipper.quality_gate import run_pre_send_quality_gate
+from newsclipper.sale_objects import regional_share_trade, reported_board_decision
 from newsclipper.renderers import (
     MINORITY_EQUITY_SECTION, TELEGRAM_MA_CROSS_BORDER_SECTION, filter_telegram_delivery_clusters,
     public_cluster_section, select_telegram_delivery_event_ids, _telegram_cluster_lines, _telegram_delivered_facts,
@@ -38,6 +39,24 @@ def check(clusters):
 
 
 class CrossBorderAccessTest(TestCase):
+    def test_regional_subsidiaries_are_not_the_parent_or_each_other(self):
+        snippet = "세아특수강은 지난 6월 이사회를 열고 보유 지분 전량을 매각하기로 결정했다."
+        rows = [story(f"세아특수강, 中 {city} 법인 13년 만에 매각…해외 사업 조정", snippet, i)
+                for i, city in enumerate(("톈진", "베이징"))]
+        self.assertTrue(all(is_relevant(row.item, row) for row in rows))
+        shown = check(run_daily_preflight(rows).clusters)
+        self.assertEqual({history_event_id(c) for c in shown},
+                         {"event:ownership-transfer:세아특수강중국톈진법인",
+                          "event:ownership-transfer:세아특수강중국베이징법인"})
+        for cluster in shown:
+            self.assertEqual(public_cluster_section(cluster), TELEGRAM_MA_CROSS_BORDER_SECTION)
+            self.assertIn("지난 6월 이사회", "\n".join(_telegram_cluster_lines(cluster, 1, True)))
+        self.assertFalse(reported_board_decision(rows[0].item.title, "지난 6월 이사회를 소집했다."))
+        self.assertEqual(regional_share_trade("한빛기업, 日 도쿄 법인 인수"), ("buyer", "한빛기업", "일본", "일본 도쿄법인"))
+        for title in ("한빛기업, 美 보스턴 법인 매각 자문", "한빛기업, 中 톈진 법인 매각설 부인",
+                      "한빛기업, 중동 플랜트 본계약 체결", "한빛기업, 中 상하이 법인 인수 무산"):
+            self.assertIsNone(regional_share_trade(title))
+
     def test_filed_change_of_schedule_survives_a_generic_news_lead(self):
         for action, role, label in (("양도", "seller", "처분"), ("취득", "buyer", "취득")):
             with self.subTest(action=action):
