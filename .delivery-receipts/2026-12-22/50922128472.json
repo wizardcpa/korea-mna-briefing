@@ -1,0 +1,221 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-12-22:50922128472",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-12-22",
+  "generated_at": "2026-12-21T23:15:54.298676+00:00",
+  "sent_at": "2026-12-21T23:35:00+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "50922128472",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "02155ae165d0feb0450052b3c73e5fbcd0bb207c",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/50922128472"
+  },
+  "artifact": {
+    "name": "ma-briefing-50922128472",
+    "telegram_path": "2026-12-22/telegram.txt",
+    "briefing_json_path": "2026-12-22/briefing.json"
+  },
+  "source_message": {
+    "sha256": "f9fde4602b846c33b274765ba7eeaa8a6c4f7d15a5bb465b16b22d552d38316b",
+    "utf8_bytes": 7641,
+    "visible_utf16_length": 2123
+  },
+  "briefing": {
+    "card_count": 34,
+    "card_count_basis": "rendered_headlines",
+    "event_count": 34,
+    "event_ids": [
+      "event:deal:모인|이재용|take-private",
+      "event:deal:코오롱|코오롱제약|acquisition",
+      "event:ownership-transfer:램프",
+      "event:deal:sk스퀘어|티맵|acquisition",
+      "event:ownership-transfer:약손명가",
+      "event:ownership-transfer:텐센트",
+      "event:ownership-transfer:인디브랜드",
+      "event:ownership-transfer:나신평",
+      "event:article:9a06ba8dbefcf7ce903558d1",
+      "event:bidder-withdrawal:ok금융|예별손보:acquisition",
+      "event:deal:노트머신|효성티앤에스|acquisition",
+      "event:deal:국가핵심기술|코윈디에스티|acquisition",
+      "event:deal:ddi|더블유게임즈|acquisition",
+      "event:ownership-transfer:fskl&s",
+      "event:deal:스틱|영구사채|acquisition",
+      "event:ownership-transfer:차익",
+      "event:ownership-transfer:더블다운",
+      "event:deal:ap시스템|넥스틴|acquisition",
+      "event:deal:ps일렉트로닉스|두산테스나|acquisition",
+      "event:deal:stx|stx리조트|acquisition",
+      "event:deal:비트맥스|앱튼|acquisition",
+      "event:deal:엘오티베큠|엘오티씨이에스|acquisition",
+      "event:deal:엔피엑스|케이엔뷰티|acquisition",
+      "event:deal:cs|미래정보기술|merger",
+      "event:deal:메타비아|에스티팜|strategic-stake",
+      "event:article:f2aba74ed378f22301e39700",
+      "event:article:19c89663682073f11687977f",
+      "event:funding:달파:round:series-a",
+      "event:funding:에니아이:round:series-a",
+      "event:funding:경남창조경제센터",
+      "event:capital-market:덕산일렉테라:ipo",
+      "event:article:5941688c21674306d7392237",
+      "event:article:df1ce375e2f3b1e51ced3cb7",
+      "event:governance-analysis:현대차그룹:2026-12-21"
+    ],
+    "delivered_event_facts": {
+      "event:deal:모인|이재용|take-private": [
+        "status:observed"
+      ],
+      "event:deal:코오롱|코오롱제약|acquisition": [
+        "price:151억원"
+      ],
+      "event:ownership-transfer:램프": [
+        "price:1.6조원"
+      ],
+      "event:deal:sk스퀘어|티맵|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:약손명가": [
+        "stage:ongoing",
+        "status:preferred-bidder"
+      ],
+      "event:ownership-transfer:텐센트": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:인디브랜드": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:나신평": [
+        "status:observed"
+      ],
+      "event:article:9a06ba8dbefcf7ce903558d1": [
+        "status:failed"
+      ],
+      "event:bidder-withdrawal:ok금융|예별손보:acquisition": [
+        "status:failed"
+      ],
+      "event:deal:노트머신|효성티앤에스|acquisition": [
+        "price:2439억원",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:국가핵심기술|코윈디에스티|acquisition": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:deal:ddi|더블유게임즈|acquisition": [
+        "party:더블유게임즈",
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:fskl&s": [
+        "price:1280억원",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:스틱|영구사채|acquisition": [
+        "price:700억원"
+      ],
+      "event:ownership-transfer:차익": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:ownership-transfer:더블다운": [
+        "party:더블유게임즈",
+        "stage:ongoing",
+        "status:tender-offer"
+      ],
+      "event:deal:ap시스템|넥스틴|acquisition": [
+        "filing:share-acquisition",
+        "party:ap시스템",
+        "party:넥스틴"
+      ],
+      "event:deal:ps일렉트로닉스|두산테스나|acquisition": [
+        "party:ps일렉트로닉스",
+        "party:두산테스나",
+        "status:observed"
+      ],
+      "event:deal:stx|stx리조트|acquisition": [
+        "party:stx",
+        "party:stx리조트",
+        "status:observed"
+      ],
+      "event:deal:비트맥스|앱튼|acquisition": [
+        "party:비트맥스",
+        "party:앱튼",
+        "status:observed"
+      ],
+      "event:deal:엘오티베큠|엘오티씨이에스|acquisition": [
+        "condition:acquisition-date-deferred:2026.12.21",
+        "party:엘오티베큠",
+        "party:엘오티씨이에스",
+        "status:observed"
+      ],
+      "event:deal:엔피엑스|케이엔뷰티|acquisition": [
+        "filing:share-disposal",
+        "party:엔피엑스",
+        "party:케이엔뷰티"
+      ],
+      "event:deal:cs|미래정보기술|merger": [
+        "filing:merger-decision",
+        "party:cs",
+        "party:미래정보기술"
+      ],
+      "event:deal:메타비아|에스티팜|strategic-stake": [
+        "status:observed"
+      ],
+      "event:article:f2aba74ed378f22301e39700": [
+        "status:observed"
+      ],
+      "event:article:19c89663682073f11687977f": [
+        "status:observed"
+      ],
+      "event:funding:달파:round:series-a": [
+        "party:케이투인베스트먼트",
+        "round:series-a",
+        "status:observed"
+      ],
+      "event:funding:에니아이:round:series-a": [
+        "round:series-a",
+        "status:observed"
+      ],
+      "event:funding:경남창조경제센터": [
+        "status:observed"
+      ],
+      "event:capital-market:덕산일렉테라:ipo": [
+        "status:ipo-applied"
+      ],
+      "event:article:5941688c21674306d7392237": [
+        "status:observed"
+      ],
+      "event:article:df1ce375e2f3b1e51ced3cb7": [
+        "status:shareholder-reaction"
+      ],
+      "event:governance-analysis:현대차그룹:2026-12-21": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 233,
+        "telegram_sent_at": "2026-12-21T23:35:00+00:00",
+        "sha256": "f9fde4602b846c33b274765ba7eeaa8a6c4f7d15a5bb465b16b22d552d38316b",
+        "utf8_bytes": 7641,
+        "visible_utf16_length": 2123,
+        "text": "M&amp;A 브리핑 · 2026.12.22 08:12 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>[격변 2026] 이재용·정기선에 모인 지분…달라진 재계 승계 지형도</b>\n<a href=\"https://www.dailian.co.kr/news/view/1729956/?sc=Naver\">원문 열기 ↗</a>\n\n2. <b>코오롱, 김선진 대표 코오롱제약 지분 151억에 인수</b>\n<a href=\"http://www.newskr.kr/news/articleView.html?idxno=109111\">원문 열기 ↗</a>\n\n3. <b>하나證 \"현대모비스, 1.6조 부담에도 램프 매각 추진\"…목표가 55만원</b>\n<a href=\"https://www.news1.kr/finance/general-stock/6393092\">원문 열기 ↗</a>\n\n4. <b>SK스퀘어, 티맵·FSK L&amp;S 매각 추진으로 '리밸런싱' 넘어 'AI 투자사' 체질 전환</b>\n<a href=\"https://www.smartbizn.com/news/articleView.html?idxno=163085\">원문 열기 ↗</a>\n\n5. <b>현대모비스, 1.6조 매수청구가 주주환원 호재로…YG, 텐센트 지분 매각에도 中 협력 강화 기대</b>\n<a href=\"https://www.fnnews.com/news/202612211058483779\">원문 열기 ↗</a>\n\n6. <b>에이피알·구다이글로벌, K-뷰티는 지금...치열한 인디브랜드 인수전</b>\n<a href=\"https://www.greened.kr/news/articleView.html?idxno=358164\">원문 열기 ↗</a>\n\n7. <b>나신평, SK인천석유화학 신용등급 하향 검토…지분 50% 매각 여파</b>\n<a href=\"https://www.newsis.com/view/NISX20261221_0003918017\">원문 열기 ↗</a>\n\n8. <b>2조원 쏟아붓고도 7번 매각 불발…‘밑 빠진 독’ KDB생명</b>\n<a href=\"https://economist.co.kr/article/view/ecn202612150025\">원문 열기 ↗</a>\n\n9. <b>더블유게임즈, 나스닥 상장 자회사 DDI 공개매수 조건 완화</b>\n<a href=\"http://www.hansbiz.co.kr/news/articleView.html?idxno=896890\">원문 열기 ↗</a>\n\n10. <b>SK네트웍스, FSK L&amp;S 1,280억 원에 인수…글로벌 물류사업 강화</b>\n- 계약 체결\n<a href=\"https://www.klnews.co.kr/news/articleView.html?idxno=324176\">원문 열기 ↗</a> · 유사 보도 4건 | <a href=\"https://www.thepublic.kr/news/articleView.html?idxno=332504\">추가 보도</a>\n\n<b>[한국 연계 M&amp;A]</b>\n1. <b>효성, 영국 ATM 운영사 노트머신 2439억원 인수 결정…종속 효성티앤에스 현지법인 통해</b>\n- 계약 체결\n- 대상 지역: 영국\n<a href=\"https://www.betanews.net/article/view/beta202612210035\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.cnbnews.com/news/articleView.html?idxno=1029455\">추가 보도</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>약손명가 인수 우선협상대상자에 NPX PE… 한화도 관심</b>\n<a href=\"https://biz.chosun.com/stock/market_trend/2026/12/21/TINXCNQCTFBNXGQM5ESYSTKAKY/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n\n2. <b>OK금융, 예별손보 인수 난관 넘어…금융당국 “심사 중단 없이 진행”</b>\n<a href=\"https://www.hankyung.com/article/202612176700r\">원문 열기 ↗</a>\n\n3. <b>스웨덴 마이크로닉, '국가핵심기술' 코윈디에스티 인수 완료</b>\n<a href=\"https://www.etnews.com/20261221000209\">원문 열기 ↗</a>\n\n4. <b>스틱, 에쓰푸드 영구사채 700억 인수…'美 육가공' 실탄</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=681994\">원문 열기 ↗</a>\n\n5. <b>경영권 매각 차익, 대주주만의 몫인가…오스코텍의 제안</b>\n<a href=\"https://www.medipana.com/news/articleView.html?idxno=424709\">원문 열기 ↗</a>\n\n6. <b>더블유게임즈, 더블다운 공개매수 조건 완화…연내 1차 거래 종결 추진</b>\n<a href=\"https://www.financialpost.co.kr/news/articleView.html?idxno=308053\">원문 열기 ↗</a>\n\n<b>[시장 동향·업계 해설]</b>\n1. <b>AI·반도체·전력 뜨고 석화·철강 재편…의무공개매수 변수로</b>\n<a href=\"https://www.etoday.co.kr/news/view/2660785\">원문 열기 ↗</a>\n\n2. <b>신익현 LIG D&amp;A 대표, 인수 3년차 고스트로보틱스 흑자전환 카드는?</b>\n<a href=\"https://www.insightkorea.co.kr/news/articleView.html?idxno=261766\">원문 열기 ↗</a>\n\n<b>[지분투자]</b>\n1. <b>에스티팜, 美 메타비아 지분 19% 확보…동아ST 신약개발 지원</b>\n<a href=\"https://www.press9.kr/news/articleView.html?idxno=90650\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>달파 투자 유치…보도별 금액 엇갈려</b>\n- 시리즈 A | 관련 회사: 케이투인베스트먼트\n<a href=\"https://www.hankookilbo.com/news/article/A2026122115170002786?did=NA\">원문 열기 ↗</a> · 유사 보도 22건 | <a href=\"https://www.etnews.com/20261221000383\">추가 보도</a>\n\n2. <b>에니아이 투자 유치…보도별 금액 엇갈려</b>\n- 시리즈 A\n<a href=\"https://platum.kr/archives/301765\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.mt.co.kr/future/2026/12/21/2026122114254282472\">추가 보도</a>\n\n3. <b>경남창조경제센터, 진주서 투자유치</b>\n<a href=\"http://www.gnmaeil.com/news/articleView.html?idxno=601390\">원문 열기 ↗</a>\n\n4. <b>덕산일렉테라, 코스닥 상장예비심사 청구</b>\n<a href=\"https://www.etoday.co.kr/news/view/2663558\">원문 열기 ↗</a> · 유사 보도 2건 | <a href=\"https://www.junggi.co.kr/news/articleView.html?idxno=38990\">추가 보도</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>한섬, 최대주주 현대홈쇼핑→현대홈쇼핑지주 변경…44.29% 지분 이동</b>\n<a href=\"https://www.betanews.net/article/view/beta202612210134\">원문 열기 ↗</a>\n\n2. <b>[행동주의 펀드의 역습 ①] 영국계 펀드 팰리서…\"신세계 삼성생명 지분 소각해야\"</b>\n<a href=\"http://www.srtimes.kr/news/articleView.html?idxno=220906\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://dealsite.co.kr/articles/175008\">추가 보도</a>\n\n3. <b>현대모비스, 1조6000억원 매수청구 불구 램프사업 6000억원 매각 강행…현대차그룹 지배구조 개편 신호탄 되나</b>\n<a href=\"http://www.fieldnews.kr/news/articleView.html?idxno=34090\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>AP시스템 - [기재정정]타법인주식및출자증권취득결정(자율공시)</b>\n- 정정: 취득내역- 취득금액 173.4억 원→170.1억 원 · 취득가액/자산총액(%) 2.55→2.50 | 관련 회사: 넥스틴\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221900828\">원문 열기 ↗</a>\n\n2. <b>PS일렉트로닉스, 두산테스나 주식 160억 원에 처분 결정 · 처분 예정일 2026.12.29</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221900849\">원문 열기 ↗</a>\n\n3. <b>STX, STX리조트 주식 약 279.8억 원에 처분 결정 · 처분 예정일 2026.12.31</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221800827\">원문 열기 ↗</a>\n\n4. <b>비트맥스, 앱튼 주식 약 317억 원에 취득 결정 · 취득 예정일 2026.12.30</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221900873\">원문 열기 ↗</a>\n\n5. <b>엘오티베큠, 엘오티씨이에스 주식 취득 예정일 2026.12.21에서 미정으로 변경</b>\n- 정정: 취득예정일자 2026.12.21→미정\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221900840\">원문 열기 ↗</a>\n\n6. <b>엔피엑스 - 주요사항보고서(타법인주식및출자증권양도결정)</b>\n- 관련 회사: 케이엔뷰티\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221000299\">원문 열기 ↗</a>\n\n7. <b>CS - 주요사항보고서(회사합병결정)</b>\n- 관련 회사: 미래정보기술\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221000108\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "collection_cutoff_at": "2026-12-21T23:12:55.686116+00:00",
+  "destination": "@mna_news_daily"
+}
