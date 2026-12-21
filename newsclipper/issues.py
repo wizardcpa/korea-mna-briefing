@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from newsclipper.funding_valuation import bind_value_reports
-from newsclipper.sale_objects import named_share_sale, subsidiary_sale, whole_operator_bid
+from newsclipper.sale_objects import named_share_sale, regional_share_trade, subsidiary_sale, whole_operator_bid
 from newsclipper.editorial_updates import BEAR_HUG_TOPIC, disclosed_family_gift, quoted_sale_subject, supervision_topic
 
 from newsclipper import regex as re
@@ -2839,7 +2839,8 @@ def _purchase_filing_of_company_for_sale(filing: ClassifiedItem, news: Classifie
 
 def transaction_scope_conflict(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     """Hard scope boundaries shared by semantic and fallback clustering."""
-    if subsidiary_sale(left.item.title) or subsidiary_sale(right.item.title):
+    if (subsidiary_sale(left.item.title) or subsidiary_sale(right.item.title)
+            or regional_share_trade(left.item.title) or regional_share_trade(right.item.title)):
         # The parent is a seller here, even if the snippet also mentions
         # another bidder buying the parent itself.
         return _specific_sale_object(left) != _specific_sale_object(right)
@@ -3163,6 +3164,9 @@ def _specific_sale_object(item: ClassifiedItem) -> str:
         return ""
     if buyout := abandoned_ipo_buyout_target(item.item.title, item.item.raw_snippet):
         return buyout
+    if regional := regional_share_trade(item.item.title):
+        if actor := _canonical_company_name(regional[1]):
+            return actor + regional[3].replace(" ", "").lower()
     if sale := subsidiary_sale(item.item.title):
         seller, place = sale
         if owner := _canonical_company_name(seller):
@@ -8469,6 +8473,14 @@ def bidder_withdrawal_event_key(item: ClassifiedItem) -> str:
             or not failure_is_transaction_outcome(title)):
         return ""
     names = _headline_company_mentions(item)
+    # An initialism such as "A&B" can be missed after an editorial modifier
+    # or in the reversed construction "Target 인수 포기한 A&B, ...".
+    for actor in re.finditer(r"(?<![\w&])([A-Z]{1,6}&[A-Z]{1,6})(?=\s*[,，])", title):
+        company = _canonical_company_name(actor[1])
+        if (company and company != "r&d" and _is_meaningful_company(company)
+                and not any(start <= actor.start() and end >= actor.end() for _, start, end in names)):
+            names.append((company, actor.start(), actor.end()))
+    names.sort(key=lambda entry: entry[1])
     # Parenthesized brand aliases can yield two mentions of one target.
     names = [entry for index, entry in enumerate(names)
              if not index or entry[0] != names[index - 1][0]
@@ -8488,11 +8500,13 @@ def bidder_withdrawal_event_key(item: ClassifiedItem) -> str:
         before = [entry for entry in names if entry[2] <= match.start()]
         if len(before) >= 2:
             buyer, target = before[-2][0], before[-1][0]
-            if buyer != target and not re.search(r"[.…⋯]", title[before[-2][2]:before[-1][1]]):
+            # A decimal valuation between the parties is not a clause break.
+            between = re.sub(r"(?<=\d)\.(?=\d)", "", title[before[-2][2]:before[-1][1]])
+            if buyer != target and not re.search(r"[.…⋯]", between):
                 buyer = _withdrawing_affiliate(buyer, target, item.item.raw_snippet)
                 return f"bidder-withdrawal:{buyer}|{target}:acquisition"
         # "Target acquisition withdrawn by Buyer" order.
-        reversed_actor = re.match(r"\s*철회한\s+", rest)
+        reversed_actor = re.match(r"\s*(?:철회|포기)한\s+", rest)
         after = [entry for entry in names if entry[1] >= match.end()]
         # "Target 인수전, Buyer 철회" is an exit by this bidder only.
         if before and after and match[0] == "인수전":
@@ -8501,7 +8515,8 @@ def bidder_withdrawal_event_key(item: ClassifiedItem) -> str:
                     and re.match(r"(?:은|는|이|가)?\s*철회(?=\s*(?:$|…|⋯|[,.]))", title[end:])
                     and actor != before[-1][0]):
                 return f"bidder-withdrawal:{actor}|{before[-1][0]}:acquisition"
-        if before and reversed_actor and after:
+        if (before and reversed_actor and after
+                and ("포기" not in reversed_actor[0] or after[0][1] == match.end() + reversed_actor.end())):
             return f"bidder-withdrawal:{after[0][0]}|{before[-1][0]}:acquisition"
     return ""
 

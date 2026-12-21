@@ -18,7 +18,7 @@ import re
 import time
 from urllib.parse import urlsplit
 
-from newsclipper.sale_objects import subsidiary_sale, whole_operator_bid
+from newsclipper.sale_objects import regional_share_trade, subsidiary_sale, whole_operator_bid
 from newsclipper.termination_evidence import termination_evidence
 from newsclipper.country_codes import ISO_ALPHA2
 from newsclipper.company_extractor import (
@@ -32,7 +32,7 @@ from newsclipper.geography_evidence import (
     validated_geography_parties, transaction_geography_headline,
 )
 from newsclipper.official_geography import (
-    KST, UNLISTED_BASIS, OfficialCountryLookup, unlisted_subject, verified_official_party,
+    KST, UNLISTED_BASIS, OfficialCountryLookup, _dart_name, unlisted_subject, verified_official_party,
 )
 from newsclipper.dedupe import canonical_article_url_key
 from newsclipper.sources.title_recovery import _is_public_article_url
@@ -41,16 +41,20 @@ from newsclipper.tender_results import disclosed_result_target
 from newsclipper.reported_milestones import reviewed_recap
 
 PROFILES = Path(__file__).resolve().parents[1] / "config" / "target-market-profiles.json"
+PUBLISHER_PAGE_LIMIT = 12
+PUBLISHER_TARGET_LIMIT = 3
+PUBLISHER_SECONDS = 12.0
 PLACE = {"태국": "TH", "싱가포르": "SG", "인도": "IN", "필리핀": "PH", "말레이시아": "MY", "캐나다": "CA",
          "한국": "KR", "국내": "KR", "미국": "US", "美": "US", "일본": "JP", "日": "JP",
          "중국": "CN", "中": "CN", "인도네시아": "ID", "인니": "ID", "영국": "GB", "독일": "DE", "프랑스": "FR", "베트남": "VN", "호주": "AU",
-         "이스라엘": "IL", "튀르키예": "TR", "터키": "TR", "뉴질랜드": "NZ", "해외": "foreign_unspecified"}
+         "이스라엘": "IL", "튀르키예": "TR", "터키": "TR", "뉴질랜드": "NZ", "해외": "foreign_unspecified",
+         "이탈리아": "IT", "英": "GB"}
 LABEL = {"IT": "이탈리아", "TH": "태국", "SG": "싱가포르", "IN": "인도", "PH": "필리핀", "MY": "말레이시아", "CA": "캐나다",
          "KR": "한국", "US": "미국", "JP": "일본", "CN": "중국", "GB": "영국", "DE": "독일",
          "FR": "프랑스", "VN": "베트남", "AU": "호주", "AT": "오스트리아", "NO": "노르웨이", "IL": "이스라엘",
          "JE": "저지", "ID": "인도네시아", "TR": "튀르키예", "NZ": "뉴질랜드"}
 Q = r"""['"‘’“”]?"""
-PART = r"(?:경영권\s*|지분(?:\s*[\d.]+%)?\s*)?"
+PART = r"(?:(?:경영권|지분(?:\s*(?:[\d.]+%|전량))?)(?:을|를)?\s*)?"
 PRICE = r"(?:[\d.,]+\s*(?:조|억|만|천|원|달러|엔|유로|파운드|대|에|\s|\d|,|\.)*\s*)?"
 ACTION = r"(?:공개매수|인수|매입|재?매각|양도|흡수합병)"
 PLACES = "|".join(PLACE)
@@ -59,7 +63,7 @@ ASSET = re.compile(rf"[,，]\s*(?P<place>{PLACES})\s+(?P<asset>(?:소재\s+)?(?:
 # 12/02 "오케스트라PE, 日 동관 제조기업 KMCT 인수", "'日 최대 동관 제조사' KMCT":
 # a descriptive phrase ending in a company noun may sit between place and name.
 NAMED_TARGET = re.compile(rf"[,，]\s*{Q}(?P<place>{PLACES})\s+(?:(?:현지\s+)?(?:기업|회사|스타트업)\s+|"
-                          rf"(?:[가-힣·]{{1,10}}\s+){{0,3}}?[가-힣]{{0,8}}(?:기업|회사|스타트업|업체|제조사){Q}\s+)?"
+                          rf"(?:(?:[가-힣·A-Z]{{1,10}}|\d+위)\s+){{0,3}}?[가-힣]{{0,8}}(?:기업|회사|스타트업|업체|제조사|운영사|플랫폼){Q}\s+)?"
                           rf"{Q}(?P<target>[가-힣A-Za-z0-9&.\-]{{2,36}}?){Q}(?:을|를|[와과](?=\s+인수\s*(?:협상|논의)))?\s+{PART}{PRICE}{ACTION}")
 GOLF_LOCATION = re.compile(r"(?:강원도|강원특별자치도|경기도|충청북도|충청남도|전라남도|경상북도|제주도)"
                            r"\s+[가-힣]{2,8}\s+소재\s+골프장\s+([가-힣A-Za-z0-9]+(?:CC|컨트리클럽))"
@@ -117,7 +121,7 @@ def _profiles(day):
 _PARTY = r"[A-Za-z가-힣0-9][A-Za-z가-힣0-9&.-]{1,45}"
 _ACTOR = re.compile(rf"^(?:\[[^\]]+\]\s*)*{Q}(?P<actor>{_PARTY}){Q}\s*[,，]\s*")
 _CONTROL_SALE = re.compile(_ACTOR.pattern + r"경영권\s*매각\s*(?:추진|절차|검토|착수)")
-_ACQUIRED = re.compile(rf"(?<![A-Za-z가-힣0-9]){Q}(?P<target>{_PARTY}?){Q}(?:을|를)?\s+(?:경영권\s*|지분(?:\s*[\d.]+%)?\s*)?"
+_ACQUIRED = re.compile(rf"(?<![A-Za-z가-힣0-9]){Q}(?P<target>{_PARTY}?){Q}(?:을|를)?\s+{PART}"
                        rf"{PRICE}(?P<action>공개매수|인수|매입|매각|양도)(?=$|[\s,…⋯]|에|를|합의|계약|검토|추진)")
 _UNBOUND = {"자회사", "현지법인", "사업부", "계열사", "저축은행", "업체", "스타트업", "경영권", "공장",
             "지분", "기업", "회사", "사업", "대상회사", "공개매수", "주식", "기업가치", "최대주주"}
@@ -257,6 +261,8 @@ def _article_trade(item):
     if stake := resource_stake(item.title, PLACE):
         role = "seller" if stake["action"] in {"매각", "양도"} else "buyer"
         return role, stake["actor"], stake["place"] + " " + stake["asset"]
+    if regional := regional_share_trade(item.title):
+        return regional[0], regional[1], regional[3]
     if sale := directed_sale(item):
         seller, brand, operator = sale
         return "seller", seller, operator or brand
@@ -343,6 +349,48 @@ def _trade_key(trade):
     return tuple(v.casefold().strip() for v in trade)
 
 
+def bind_named_cross_border_parties(items):
+    """Give a named business in a priced foreign headline an identity before grouping.
+
+    Repair only a missing quoted issuer followed by an explicit deal amount.
+    Rebinding an already identified target changes ownership-transfer history
+    and breaks the common target used to reconcile tender and syndicate terms.
+    """
+    from newsclipper.issues import canonical_company_name, explicit_transaction_company_keys
+
+    pending = []
+    for member in items:
+        item = member.item
+        if (item.origin == "dart" or member.event_type not in {"mna", "minority_equity"}
+                or item.metadata.get("transaction_party_roles")):
+            continue
+        head = re.split(r"[…⋯]|\.{3}", item.title, maxsplit=1)[0]
+        match = NAMED_TARGET.search(head)
+        if (not match or PLACE[match["place"]] == "KR" or match["target"] in _UNBOUND
+                or head[match.start("target") - 1] not in "'‘“\""
+                or not re.match(r"""['’”"](?:을|를)?\s+""" + PART + r"[0-9][\d.,]*\s*(?:조|억|만|천|원|달러|엔|유로|파운드)",
+                                head[match.end("target"):match.end()])
+                or re.match(r"\s*(?:참여|합류)에", head[match.end():])
+                or canonical_company_name(match["target"]) in explicit_transaction_company_keys(member)
+                or _MARKET_ACTIVITY.search(head, match.end("place"), match.start("target"))
+                or not re.search(rf"(?<!\w){re.escape(match['target'])}(?=$|\W|[은는이가의을를])", item.raw_snippet)):
+            continue
+        trade = _article_trade(item)
+        if not trade or trade[0] not in {"buyer", "seller"} or trade[2] != match["target"]:
+            continue
+        # Existing direct reports can already anchor this exact role pair.
+        # Inspect the original rows only, before applying any repairs.
+        target = canonical_company_name(trade[2])
+        if any(other is not member and trade[1] in other.item.title and trade[2] in other.item.title
+               and _article_trade(other.item) == trade
+               and target in explicit_transaction_company_keys(other) for other in items):
+            continue
+        pending.append((item, trade))
+    for item, trade in pending:
+        item.metadata["transaction_party_roles"] = {trade[0]: [trade[1]], "target": [trade[2]]}
+        item.metadata["transaction_parties"] = list(trade[1:])
+
+
 def _announced_buyer_matches(record, trade, published_at):
     """A short buyer alias applies only to the pair named in its dated issuer release."""
     for scope in record.get("announced_buyer_aliases", ()):
@@ -356,8 +404,79 @@ def _announced_buyer_matches(record, trade, published_at):
     return False
 
 
+def minority_transfer_reports(items):
+    """Match 'S sold its entire holding' to the buyer B's minority purchase.
+
+    The stake belongs to issuer T (a ticker and alias in the article), not
+    to S or B. Require the same full legal name, seller and a single buyer.
+    """
+    from newsclipper.entity_identity import acronym_to_hangul
+
+    anchors = defaultdict(list)
+    reports = []
+    for row in items:
+        item = row.item
+        if (item.origin == "dart" or not item.published_at or not item.published_at.tzinfo
+                or row.event_type not in {"minority_equity", "mna"}
+                or re.search(r"경영권|지배권|최대주주\s*변경|철회|무산|부인|검토|추진|전망", item.title)):
+            continue
+        sale = re.match(rf"^(?:{PLACES})?\s*({_PARTY})[,，]\s*({_PARTY})\s+지분\s*전량\s*매각", item.title)
+        if sale:
+            reports.append((row, sale[1], sale[2]))
+        purchase = re.search(rf"지분\s*(\d{{1,2}}(?:\.\d+)?)\s*%\s+({_PARTY})\s+인수$", item.title)
+        if not purchase or not 0 < float(purchase[1]) < 50:
+            continue
+        subject = re.search(rf"(?<!\w)({_PARTY})[이가]\s+보유하던\s+({_PARTY})\(\d{{6}},\s*이하\s+({_PARTY})\)\s*지분", item.raw_snippet)
+        if not subject or not all(name in item.title for name in (subject[1], subject[3])):
+            continue
+        seller, issuer, alias = subject.groups()
+        if len({seller, issuer, purchase[2]}) < 3:
+            continue
+        names = {issuer}
+        # Only expand the explicitly declared acronym and preserve the full suffix.
+        if re.fullmatch(r"[A-Z]{2,6}", alias) and issuer.startswith(prefix := acronym_to_hangul(alias)):
+            names.add(alias + issuer[len(prefix):])
+        anchors[seller, issuer].append((row, purchase[2], purchase[1], names))
+    for (seller, issuer), observations in anchors.items():
+        if len(observations) != 1:
+            continue
+        buyer_row, buyer, pct, names = observations[0]
+        matches = [r for r, holder, target in reports if holder == seller and target in names
+                   and abs(r.item.published_at - buyer_row.item.published_at) <= timedelta(hours=72)]
+        if matches:
+            yield [buyer_row, *matches], buyer, issuer, seller, pct
+
+
+def _listed_filing_actor(item, trade):
+    """A KRX listing ties this disclosed buyer/seller to Korea, not the target.
+
+    _article_trade has already required a parsed DART equity filing with one
+    named target. Do not infer incorporation or transfer a parent's listing
+    to the affiliate making the transaction.
+    """
+    role, issuer, target = trade
+    meta = item.metadata
+    receipt, stock = meta.get("receipt_no"), meta.get("stock_code")
+    action = r"(?:취득|양수)결정" if role == "buyer" else r"(?:처분|양도)결정"
+    if (not re.fullmatch(r"[0-9]{14}", str(receipt))
+            or item.url != f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={receipt}"
+            or not isinstance(stock, str) or not re.fullmatch(r"[0-7][0-9]{3}[0-9A-Z][0-9]", stock)
+            or stock == "000000"
+            or not re.search(action, item.title)
+            or not issuer or not target or _dart_name(issuer) == _dart_name(target)):
+        return False
+    named = meta["transaction_party_roles"].get(role)
+    if isinstance(named, str):
+        named = [named]
+    if (not isinstance(named, list) or len(named) != 1 or not isinstance(named[0], str)
+            or _dart_name(named[0]) != _dart_name(issuer)):
+        return False
+    return all(meta.get(field) in (None, "", "KR") for field in ("issuer_country", role + "_country"))
+
+
 def _participant_countries(cluster, profiles):
     countries = defaultdict(set)
+    listed_actors = set()
     names = {"buyer": set(), "seller": set()}
     multi = False
     targets = set()
@@ -367,6 +486,8 @@ def _participant_countries(cluster, profiles):
         if trade and trade[0] in names:
             names[trade[0]].add(trade[1].casefold())
             targets.add(trade[2].casefold())
+            if item.origin == "dart" and _listed_filing_actor(item, trade):
+                listed_actors.add((trade[0], _dart_name(trade[1])))
             if trade[0] == "buyer" and item.published_at:
                 for record in profiles:
                     if _announced_buyer_matches(record, trade, item.published_at):
@@ -400,6 +521,10 @@ def _participant_countries(cluster, profiles):
             if party[1] in {v.casefold() for v in _profile_names(record)}:
                 countries[party].add(record["country"])
     linked = any(values == {"KR"} for values in countries.values())
+    # A foreign legal address takes precedence over the exchange venue.
+    if listed_actors:
+        foreign_actors = {(role, _dart_name(name)) for (role, name), codes in countries.items() if codes - {"KR"}}
+        linked |= bool(listed_actors - foreign_actors)
     foreign = (bool(names["buyer"]) and len(targets) == 1 and not multi and not linked
                and all(len(countries[party]) == 1 and "KR" not in countries[party] for party in parties))
     return linked, foreign
@@ -479,6 +604,9 @@ def assess_target_market(cluster, profiles):
             continue
         if item.origin != "dart" and (resource := resource_stake(head, PLACE)):
             add(PLACE[resource["place"]], resource["place"] + " " + resource["asset"], "located_asset", item.url)
+            continue
+        if item.origin != "dart" and (regional := regional_share_trade(item.title)):
+            add(PLACE[regional[2]], regional[3], "located_subsidiary", item.url)
             continue
         if item.origin != "dart" and (sale := directed_sale(item)) and sale[2]:
             for record in profiles:
@@ -654,8 +782,23 @@ def prepare_target_markets(clusters, as_of: date):
     profiles = _profiles(as_of)
     for cluster in clusters:
         result = assess_target_market(cluster, profiles)
+        # A foreign target is not evidence of a foreign buyer or seller. Consult
+        # dated party profiles before the first (pre-history) eligibility check.
+        linked, foreign = _participant_countries(cluster, profiles)
+        result["korea_link"] |= linked
+        if result["market"] == "overseas":
+            result["foreign_only"] = foreign and not result["korea_link"]
         for member in cluster.items:
             member.item.metadata["_publication_target_market"] = result
+
+
+def needs_participant_review(cluster):
+    """Defer foreign size limits for a named actor until the listed-issuer check."""
+    market = cluster.representative.item.metadata.get("_publication_target_market")
+    if not market or market.get("foreign_only") or market.get("korea_link") or market["market"] == "domestic":
+        return False
+    return any(trade and trade[0] in {"buyer", "seller"} and trade[1]
+               for trade in (_article_trade(member.item) for member in cluster.items))
 
 
 def _dated_source(item, cutoff):
@@ -1093,7 +1236,8 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
             return not any((trade := _article_trade(m.item)) and trade[2] in retry for m in cluster.items)
         clusters = sorted(clusters, key=priority)
     # A source reached late in the pass still gets its reserved share of I/O time.
-    publisher_seconds_left = 5.0
+    publisher_seconds_left = PUBLISHER_SECONDS
+    publisher_attempts = defaultdict(int)
     lookup = OfficialCountryLookup(entities, day, allow_network, time.monotonic() + 10, 2.0, max_requests=14,
                                    listed_directory_path=listed_directory_path)
     def renew(row):
@@ -1149,10 +1293,15 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
                         if item.origin == "dart":
                             continue
                         if key not in pages:
-                            if stats["page_requests"] >= 3 or publisher_seconds_left <= 0:
+                            # Don't let one widely syndicated transaction consume the
+                            # whole publication pass. Cached pages carry no I/O cost.
+                            if (stats["page_requests"] >= PUBLISHER_PAGE_LIMIT
+                                    or publisher_seconds_left <= 0
+                                    or publisher_attempts[names[0]] >= PUBLISHER_TARGET_LIMIT):
                                 limited = True
-                                break
+                                continue
                             stats["page_requests"] += 1
+                            publisher_attempts[names[0]] += 1
                             started = time.monotonic()
                             attempt_budget = min(2.0, publisher_seconds_left)
                             try:

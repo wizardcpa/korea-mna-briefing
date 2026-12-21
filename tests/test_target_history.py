@@ -108,6 +108,7 @@ class HistoryTest(unittest.TestCase):
         self.path.write_text(json.dumps(cache))
         self.assertEqual(self.check(title)["country"], "")
 
+    @patch("newsclipper.target_market.PUBLISHER_PAGE_LIMIT", 3)
     def test_a_skipped_publisher_is_first_next_time_without_changing_card_order(self):
         names = ["푸른정밀", "새빛화학", "다울산업", "가람부품"]
         def articles():
@@ -127,6 +128,19 @@ class HistoryTest(unittest.TestCase):
             self.assertEqual(stats["priority_rechecks"], 1)
             self.assertEqual(pages.call_args_list[0].args[0], "https://daily.example/3")
             self.assertEqual([r["review_targets"][0] for r in second], names)
+
+    def test_syndicated_deal_does_not_starve_later_targets(self):
+        rows = [report("가온펀드, 푸른정밀 인수", url=f"https://daily.example/{i}") for i in range(7)]
+        rows.extend(report(f"가온펀드, {name} 인수", url=f"https://other.example/{i}")
+                    for i, name in enumerate(("새빛화학", "다울산업", "가람부품")))
+        with (patch("newsclipper.official_geography.datetime") as clock,
+              patch.dict("os.environ", {"DART_API_KEY": ""}),
+              patch("newsclipper.target_market._fetch_article", side_effect=TimeoutError) as pages):
+            clock.now.return_value = NOW
+            _, stats = run_review(rows, allow_network=True, cache_path=self.path)
+        self.assertEqual(stats["page_requests"], 6)
+        self.assertEqual(stats["page_errors"], 6)
+        self.assertEqual(pages.call_args_list[-1].args[0], "https://other.example/2")
 
     def test_brand_prefix_is_not_a_second_company_when_the_lead_confirms_the_issuer(self):
         from newsclipper.target_market import _article_trade

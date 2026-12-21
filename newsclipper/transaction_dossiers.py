@@ -4,13 +4,14 @@ from __future__ import annotations
 import re
 from collections import defaultdict
 from dataclasses import dataclass
-from datetime import timedelta, timezone
+from datetime import date, timedelta, timezone
 from decimal import Decimal
 from functools import lru_cache
 
 from newsclipper.amounts import canonical_korean_won_amount, iter_korean_won_amounts
 from newsclipper.models import ClassifiedItem
 from newsclipper.full_acquisitions import full_acquisitions
+from newsclipper.merger_coverage import matches_merger_decision
 from newsclipper.transaction_evidence import current_disposal_parties
 
 
@@ -91,6 +92,38 @@ def displayed_disposal_prices(cluster, title):
             return {"price:" + canonical_korean_won_amount(v) for v in _amounts(title)
                     if abs(v - exact) < min(1, exact / 500)}
     return set()
+
+
+def internal_merger_terms(cluster, title):
+    """Show terms only in filed order, against the surviving company's own filing."""
+    # Later reconciliation may attach commentary without a dossier key.
+    # Check every *filing* for agreement rather than asking news for that key.
+    filings = [r for r in cluster.items if r.item.origin == "dart"]
+    keys = {r.item.metadata.get("_transaction_leg", "") for r in filings}
+    if len(keys) != 1 or not next(iter(keys)).startswith("event:leg:merger|"):
+        return ""
+    for row in filings:
+        if row.item.metadata.get("internal_reorganization") is not True:
+            continue
+        leg = _filing(row)
+        if not leg or leg.key not in keys:
+            continue
+        issuer = row.item.title.partition(" - ")[0]
+        target = row.item.metadata["transaction_material_fields"]["target"]
+        roles = row.item.metadata["transaction_party_roles"]
+        if (issuer not in roles.get("surviving_company", ()) or target not in roles.get("dissolving_company", ())
+                or name(issuer) != leg.actor or not re.search(
+                    rf"{re.escape(issuer)}.*?{re.escape(target)}(?:을|를)?\s*(?:흡수\s*)?합병", title)):
+            continue
+        day, _, ratio = leg.scope.partition(":")
+        if not ratio or "합병기일" in title or "합병비율" in title:
+            continue
+        try:
+            effective = date.fromisoformat(day)
+        except ValueError:
+            continue
+        return f"합병비율 {ratio.replace('/', '대 ')} · 합병기일 {effective:%Y.%m.%d}"
+    return ""
 
 
 def _reported_disposal(title):
@@ -238,11 +271,8 @@ def _supports(row, anchor, dates):
                     or (re.search(r"(?:전환사채|\bcb\b).{0,30}(?:주식|보통주)\s*(?:으로\s*)?전환", title)
                         and re.search(r"(?:간접\s*지분|지분율?|지분)\s*" + ratio, title + " " + lead)))
     if anchor.kind == "merger":
-        if day < min(dates) or re.search(r"반대|철회|가정|미확정|합병설", title):
-            return False
-        actor, target = re.escape(anchor.actor), re.escape(anchor.target)
-        return bool(re.search(rf"^{actor}\s*[,，]\s*(?:자회사\s+)?{target}(?:을|를|와|과)?\s*(?:흡수)?합병", title)
-                    or re.search(rf"^{actor}(?:가|이|는|은)\s+(?:자회사\s+)?{target}(?:을|를)\s*흡수합병", lead))
+        return day >= min(dates) and matches_merger_decision(
+            title, anchor.actor, anchor.target, lead=lead, scope=anchor.scope)
     if anchor.kind == "disposal":
         date, shares, cash = anchor.scope.split(":")
         if str(day) < date or not re.search(r"매각|처분|팔아", title) or re.search(r"별도|추가\s*(?:로\s*)?(?:매각|처분)|2차\s*매각", title):

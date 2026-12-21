@@ -278,6 +278,39 @@ def _filed_combination(filing, issuer, report, fields) -> tuple[str, dict] | Non
     return None
 
 
+def corrected_share_schedule(filing: NewsItem) -> tuple[str, dict]:
+    """Render one explicit share transfer rescheduling, never a completion."""
+    meta = filing.metadata
+    if filing.origin != "dart" or not meta.get("dart_is_correction"):
+        return "", {}
+    issuer, _, form = filing.title.partition(" - ")
+    action = re.search(r"타법인주식및출자증권(취득|처분|양수|양도)결정", re.sub(r"\s+", "", form))
+    fields, roles = meta.get("transaction_material_fields"), meta.get("transaction_party_roles")
+    changes = meta.get("dart_correction_changes")
+    if (not action or not isinstance(fields, dict) or not isinstance(roles, dict)
+            or not isinstance(changes, list) or len(changes) != 1 or not isinstance(changes[0], dict)
+            or re.search(r"철회|해제|취소|완료|종결에\s*따른", form + str(meta.get("dart_correction_reason") or ""))):
+        return "", {}
+    buying = action[1] in {"취득", "양수"}
+    target = fields.get("target")
+    if (not isinstance(target, str) or not _legal_name(target) or is_form_label(target)
+            or _same_legal_name(issuer, target) or roles.get("target") != [target]
+            or roles.get("buyer" if buying else "seller") != [issuer]):
+        return "", {}
+    row = changes[0]
+    if re.sub(r"\s+", "", str(row.get("item"))) not in {action[1] + "예정일자", action[1] + "예정일"}:
+        return "", {}
+    dates = [str(v or "") for v in (row.get("before"), row.get("after"), fields.get("closing_date"))]
+    if not all(re.fullmatch(_DATE, v) and _display_date(v) for v in dates):
+        return "", {}
+    before, after, filed = map(_display_date, dates)
+    if before == after or after != filed:
+        return "", {}
+    kind = "취득" if buying else "처분"
+    return (f"{issuer}, {target} 주식 {kind} 예정일 {before}→{after}로 변경",
+            {"target": target, "closing_date": fields["closing_date"]})
+
+
 def filing_summary(filing: NewsItem) -> tuple[str, dict]:
     """Return the headline and the filed values actually printed in that headline."""
     if filing.origin != "dart":
@@ -289,6 +322,8 @@ def filing_summary(filing: NewsItem) -> tuple[str, dict]:
         return "", {}
     target = fields.get("target")
     if "정정" in report:
+        if (schedule := corrected_share_schedule(filing))[0]:
+            return schedule
         if "타법인주식" in report and "취득결정" in report:
             headline, visible = _corrected_acquisition(filing, issuer, target, fields)
             if headline:

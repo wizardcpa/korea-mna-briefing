@@ -14,7 +14,9 @@ from time import sleep
 from newsclipper.business_calendar import KST
 from newsclipper.event_history import history_event_id
 from newsclipper.models import Briefing
-from newsclipper.renderers import display_cluster_section, public_cluster_section, write_outputs
+from newsclipper.renderers import (
+    _overseas_selection_scope, display_cluster_section, public_cluster_section, write_outputs,
+)
 from newsclipper.review_choices import parse_choices
 from newsclipper.review_exchange import publish_request, read_result
 from newsclipper.review_packet import build_packet
@@ -105,18 +107,91 @@ class MorningReview:
                     held = {c["id"]: c for c in packet["held"]}
                     audit = {**info, "decision": "reviewed", "holds": choices["holds"],
                              "flags": choices["flags"], "rejected": choices["rejected"],
+                             "rejection_codes": choices["rejection_codes"],
                              "watch": [held[i] for i in choices["watch"]], "restored": []}
                     del audit["reason"]
+                    dropped = {source["delivery_cards"][h["id"] - 1]["event_id"] for h in choices["holds"]}
+                    audit["restored"], audit["watch_unrestored"] = _refill(draft, audit["watch"], dropped)
                     if choices["holds"]:
                         result = _render_review(draft, source, outputs, audit)
                     info = audit
         except Exception as exc:
             # No payloads, remote errors or credentials in Actions logs.
             info["error"] = type(exc).__name__
+        if info["decision"] == "reviewed":
+            # Only inspect what survived the verified render. Do not treat
+            # reciprocal suggestions or warnings on removed cards as leftovers.
+            try:
+                final = packet
+                if info["holds"]:
+                    final = build_packet(
+                        json.loads(outputs["json"].read_text(encoding="utf-8")),
+                        run_id=self.run_id, attempt=self.attempt,
+                        snippets={row.item.url: row.item.raw_snippet for row in result.items},
+                        published={row.item.url: row.item.published_at for row in result.items},
+                    )
+                info["final_check"] = _final_check(packet, final, info)
+            except Exception as exc:
+                # Auditing must never undo an already verified file swap.
+                info["final_check"] = {"error": type(exc).__name__}
         result.source_statuses["morning_review"] = info
         print("Morning review:", info["decision"], info.get("reason", ""),
               "held", len(info.get("holds", [])), "watch", len(info.get("watch", [])), flush=True)
         return result
+
+
+def _final_check(original, final, audit):
+    """Report pairs in the original request's ID space, including restored cards."""
+    ids = {c["event_id"]: c["id"] for c in original["cards"] + original["held"]}
+    remaining = {c["id"]: ids[c["event_id"]] for c in final["cards"]}
+    pairs = {tuple(sorted((remaining[o["id"]], remaining[o["keep"]])))
+             for o in final["options"] if o["reason"] == "duplicate"}
+    flags = sorted(f["id"] for f in audit["flags"]
+                   if f["reason"] == "duplicate" and f["id"] in remaining.values())
+    return {"cards": len(remaining), "duplicate_pairs": [list(pair) for pair in sorted(pairs)],
+            "duplicate_flags": flags}
+
+
+def _refill(draft, watch, dropped):
+    """Use only locally approved overflow, respecting both the total and overseas limits."""
+    if not watch:
+        return [], []
+    selection = draft.source_statuses["selection"]
+    overflow = {e["event_id"]: e["reason"] for e in selection["excluded_events"]}
+    blocked = {e["event_id"] for e in draft.quality_review}
+    remaining = set(draft.display_event_ids or ()) - dropped
+    slots = min(len(dropped), selection.get("total_limit", 0) - len(remaining))
+    candidates = {row["event_id"] for row in watch if row["restorable"]}
+    foreign = set()
+    if candidates and slots > 0:
+        relevant = candidates | remaining | dropped
+        foreign = {event_id for c in draft.delivery_clusters or ()
+                   if (event_id := history_event_id(c)) in relevant and _overseas_selection_scope(c)}
+    foreign_slots = selection.get("overseas_limit", 0) - len(foreign & remaining)
+    vacated = len(foreign & dropped)
+    restored, skipped = [], []
+    for row in watch:
+        event_id = row["event_id"]
+        reason = overflow.get(event_id)
+        if event_id in blocked:
+            code = "quality_review"
+        elif not row["restorable"] or reason not in {"total_cap", "overseas_cap"}:
+            code = "not_approved_overflow"
+        elif slots <= 0:
+            code = "no_total_slot"
+        elif reason == "overseas_cap" and (event_id not in foreign or vacated <= 0):
+            code = "no_overseas_slot"
+        elif event_id in foreign and foreign_slots <= 0:
+            code = "no_overseas_slot"
+        else:
+            restored.append(row["id"])
+            slots -= 1
+            if event_id in foreign:
+                foreign_slots -= 1
+                vacated -= 1
+            continue
+        skipped.append({"id": row["id"], "code": code})
+    return restored, skipped
 
 
 def _render_review(draft: Briefing, source: dict, outputs: dict[str, Path], audit: dict) -> Briefing:
@@ -131,11 +206,7 @@ def _render_review(draft: Briefing, source: dict, outputs: dict[str, Path], audi
     selected = [c for c in result.delivery_clusters if history_event_id(c) in result.display_event_ids]
     statuses = result.source_statuses
     selection = statuses["selection"]
-    # Restore only existing candidates which passed every gate and lost a place
-    # solely to the overall length limit. Never override overseas or quality caps.
-    overflow = {e["event_id"] for e in selection["excluded_events"] if e["reason"] == "total_cap"}
-    slots = max(0, min(len(dropped), selection.get("total_limit", 0) - len(result.display_event_ids)))
-    restored = [c for c in audit["watch"] if c["restorable"] and c["event_id"] in overflow][:slots]
+    restored = [c for c in audit["watch"] if c["id"] in audit["restored"]]
     extra = {c["event_id"] for c in restored}
     if extra:
         result.display_event_ids.extend(c["event_id"] for c in restored)
@@ -145,7 +216,6 @@ def _render_review(draft: Briefing, source: dict, outputs: dict[str, Path], audi
             e["public_section"] for e in selection["excluded_events"]
             if e["reason"] in {"section_cap", "overseas_cap", "total_cap"}
         ))
-    audit["restored"] = [c["id"] for c in restored]
     statuses["morning_review"] = audit
     for card in cards:
         if card["event_id"] in dropped:

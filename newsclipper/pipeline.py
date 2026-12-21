@@ -17,7 +17,7 @@ from copy import deepcopy
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from newsclipper.amounts import iter_korean_won_amounts
+from newsclipper.amounts import financing_or_valuation_role, iter_korean_won_amounts
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries, load_sources
 from newsclipper.dedupe import canonical_article_url_key
@@ -74,6 +74,7 @@ from newsclipper.sources.naver import NaverNewsClient
 from newsclipper.sources.title_recovery import recover_article_titles, _looks_truncated
 from newsclipper.taxonomy import (
     EVENT_MNA,
+    EVENT_MINORITY_EQUITY,
     effective_event_type,
     effective_story_role,
     is_material_governance_analysis,
@@ -331,6 +332,7 @@ def run_pipeline(
             delivery_clusters, previous_events,
             collection_cutoff_at, history_event_id,
         )
+    prepare_target_markets(delivery_clusters, collection_cutoff_at.astimezone(KST).date())
     policy_exclusions: dict[int, str] = {}
     telegram_delivery_clusters = filter_telegram_delivery_clusters(
         delivery_clusters,
@@ -388,7 +390,6 @@ def run_pipeline(
         as_of=collection_cutoff_at,
         window_start=cutoff,
     )
-    prepare_target_markets(delivery_clusters, collection_cutoff_at.astimezone(KST).date())
     quality_public_ids = set(quality_gate_result.public_event_ids)
     quality_public_clusters = [
         cluster
@@ -399,7 +400,8 @@ def run_pipeline(
     # checks, while other same-deal articles and filings are still available.
     # Use the result before the final foreign-deal policy and ranking pass.
     market_candidates = [cluster for cluster in quality_public_clusters
-                         if public_cluster_section(cluster) in TELEGRAM_MA_SECTIONS]
+                         if public_cluster_section(cluster) in TELEGRAM_MA_SECTIONS
+                         or effective_event_type(cluster.representative) == EVENT_MINORITY_EQUITY]
     # The listed-issuer directory changes slowly and is cached beside the
     # country evidence under its own weekly freshness rule.
     listed_directory_path = (
@@ -3375,7 +3377,8 @@ def _transaction_materiality_won(text: str) -> float:
         right = amounts[index + 1][0] if index + 1 < len(amounts) else len(text)
         before = re.split(r"[,;·…!?]", normalized[left:start])[-1][-24:]
         after = re.split(r"[,;·…!?]", normalized[end:right])[0][:24]
-        if _is_non_deal_materiality_amount(before, after):
+        if (_is_non_deal_materiality_amount(before, after)
+                or financing_or_valuation_role(text, start, end) in {"appraisal_rights", "guarantee"}):
             continue
         values.append(value)
     return max(values, default=0.0)

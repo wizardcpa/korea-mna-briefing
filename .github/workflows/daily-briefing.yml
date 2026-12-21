@@ -342,9 +342,15 @@ jobs:
                   print("### Morning review", file=out)
                   print(status["decision"], status.get("reason", ""), file=out)
                   print(f"- Cards {status.get('cards_reviewable', 0)}, suggested decisions {status.get('suggestions', 0)}", file=out)
-                  print(f"- Held {len(status.get('holds', []))}, restored {len(status.get('restored', []))}", file=out)
-                  print(f"- Editorial warnings {len(status.get('flags', []))}, unconfirmed holds {len(status.get('rejected', []))}", file=out)
-                  print(f"- Flagged for later inspection {len(status.get('watch', []))}", file=out)
+                  applied = len(status.get("holds", []))
+                  rejected = len(status.get("rejected", []))
+                  print(f"- Holds applied {applied}/{applied + rejected}, rejected {rejected}", file=out)
+                  print(f"- Editorial warnings {len(status.get('flags', []))}, restored {len(status.get('restored', []))}/{len(status.get('watch', []))}", file=out)
+                  check = status.get("final_check")
+                  if check and "error" not in check:
+                      print(f"- Final cards {check['cards']}, remaining duplicate candidates {len(check['duplicate_pairs'])}, remaining duplicate flags {len(check['duplicate_flags'])}", file=out)
+                  elif status["decision"] == "reviewed":
+                      print("- Final duplicate check unavailable", file=out)
                   print("See `review_queue.json` in the briefing artifact.", file=out)
           PY
 

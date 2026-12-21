@@ -176,3 +176,24 @@ class MorningReviewTests(TestCase):
             self.assertEqual(result.display_event_ids, ["b", "c"])
             self.assertEqual(result.source_statuses["morning_review"]["restored"], [])
             self.assertEqual(self.outputs["telegram"].read_text(), "bc")
+
+    def test_overseas_watch_requires_both_an_overseas_vacancy_and_local_clearance(self):
+        self.draft.delivery_clusters = list("abcxyz")
+        selection = self.draft.source_statuses["selection"]
+        selection.update(total_limit=3, overseas_limit=1, excluded_events=[
+            {"event_id": "x", "reason": "overseas_cap"},
+            {"event_id": "y", "reason": "foreign_deal_materiality_unmet"},
+            {"event_id": "z", "reason": "total_cap"},
+        ])
+        self.draft.quality_review = [{"event_id": "z"}]
+        watch = [dict(id=i, event_id=v, restorable=True) for i, v in enumerate("yzx", 4)]
+        with patch.object(mr, "history_event_id", side_effect=str), \
+             patch.object(mr, "_overseas_selection_scope", side_effect=lambda c: c in "ax"):
+            restored, skipped = mr._refill(self.draft, watch, {"a"})
+            self.assertEqual(restored, [6])
+            self.assertEqual(skipped, [{"id": 4, "code": "not_approved_overflow"},
+                                       {"id": 5, "code": "quality_review"}])
+            self.assertEqual(mr._refill(self.draft, watch[-1:], {"b"}),
+                             ([], [{"id": 6, "code": "no_overseas_slot"}]))
+            self.assertEqual(mr._refill(self.draft, watch[-1:], set()),
+                             ([], [{"id": 6, "code": "no_total_slot"}]))

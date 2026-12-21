@@ -55,6 +55,16 @@ def financing_or_valuation_role(text: str, start: int, end: int) -> str:
     debt = r"(?:차입금|차입액|차입잔액|부채(?:총액)?|빚(?:더미)?|대출잔액)"
     earnings = r"(?:회계(?:상)?이익|영업(?:이익|익)|순이익|매각차익|처분이익)"
     tail = re.sub(r"\s", "", after)
+    # Appraisal rights and payment guarantees are separate obligations even
+    # when the same headline also contains the actual consideration.
+    obligation = r"(?:주식)?매수청구(?:권)?(?:행사)?(?:금액|액|규모|대금)?"
+    guarantee = r"(?:채무|지급|지급채무|거래대금지급)보증(?:금액|액|규모|한도)?"
+    if re.search(obligation + suffix, label) or re.match(r"(?:규모)?(?:의)?" + obligation, tail):
+        return "appraisal_rights"
+    if (re.search(guarantee + suffix, label)
+            or re.match(r"(?:규모)?(?:의)?" + guarantee, tail)
+            or re.match(r"(?:까지|한도로|을|를)?보증", tail)):
+        return "guarantee"
     # An insurer's regulatory capital is a balance, even when a headline
     # puts it directly after acquisition or merger language.
     if re.search(r"(?:기본자본|보완자본|보통주자본)(?:금액|잔액)?"

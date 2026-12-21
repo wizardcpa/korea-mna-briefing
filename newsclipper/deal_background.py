@@ -36,6 +36,14 @@ def deal_background_reason(item: NewsItem) -> str:
     title, snippet = item.title, item.raw_snippet
     if item.origin == "dart":
         return ""
+    # A weekly preview lists separate transactions without reporting a new
+    # action. Attaching it to the first target imports the next one's facts.
+    if (re.search(r"(?:촉각|관심|주목|변수|전망)[…⋯]|(?:촉각|관심|주목|변수|전망)\.{2,}", title)
+            and re.search(r"(?:향방|추이|성사\s*여부)\s*(?:관심|주목|촉각)\s*$", title)
+            and len(set(re.findall(r"([\w&]{2,})\s+(?:공개매수|인수|매각|합병)", title))) > 1
+            and re.search(r"(?:이번|다음|금)\s*주|주간\s*전망|주요\s*(?:거래|딜)", snippet)
+            and not re.search(r"계약|확정|체결|결정|발표|완료|승인|철회|무산|연기|개시|상향|변경|[0-9]\s*(?:억|조|%)", title)):
+        return "multi_deal_preview"
     # A sector survey can mention a failed bid, a signed contract and a
     # different target awaiting approval. None is the subject of this title.
     if (re.search(r"(?:M&A|인수[· ]?합병)\s*(?:활발|활기|봇물|러시|열풍|잇따라)", title, re.I)

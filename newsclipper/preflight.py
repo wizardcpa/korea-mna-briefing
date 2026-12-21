@@ -39,6 +39,7 @@ from newsclipper.issues import (
 from newsclipper.models import ClassifiedItem
 from newsclipper.transaction_dossiers import group_stem, partition_transactions
 from newsclipper.same_event_reports import corroborated_holder_result, scheduled_merger_coverage
+from newsclipper.target_market import bind_named_cross_border_parties, minority_transfer_reports
 from newsclipper.taxonomy import (
     CONTROL_BUSINESS_TRANSFER,
     CONTROL_JOINT,
@@ -221,6 +222,7 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
     """
 
     canonical_items, url_groups = _dedupe_canonical_urls(items)
+    bind_named_cross_border_parties(canonical_items)
     minority_stake_ids = _reconcile_small_stake_titles(canonical_items)
     personal_disposal_reconciliations = _reconcile_personal_share_disposals(canonical_items)
     personal_control_sale_reconciliations = _reconcile_personal_control_sales(canonical_items)
@@ -1426,6 +1428,18 @@ def _reconcile_small_stake_titles(items: list[ClassifiedItem]) -> dict[int, str]
                     "buyer": buyer, "issuer": target, "stake_pct": pct, "sources": sources,
                 }
                 reconciled[id(row)] = "event:deal:" + "|".join(sorted((buyer, target))) + "|strategic-stake"
+    for reports, buyer, issuer, seller, pct in minority_transfer_reports(items):
+        key = "event:deal:" + "|".join(sorted((buyer.casefold(), issuer.casefold()))) + "|strategic-stake"
+        for row in reports:
+            row.event_type, row.control_effect = EVENT_MINORITY_EQUITY, CONTROL_NON_CONTROL
+            row.story_role = "transaction"
+            row.item.metadata["transaction_party_roles"] = {"seller": [seller], "target": [issuer], "buyer": [buyer]}
+            row.item.metadata["transaction_parties"] = [seller, issuer, buyer]
+            row.item.metadata["_corroborated_stake_purchase"] = {
+                "buyer": buyer, "issuer": issuer, "stake_pct": pct, "sources": [r.item.url for r in reports],
+                "buyer_report": row is reports[0],
+            }
+            reconciled[id(row)] = key
     return reconciled
 
 

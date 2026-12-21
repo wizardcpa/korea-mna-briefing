@@ -10,6 +10,7 @@ from functools import lru_cache
 from typing import Any
 from urllib.parse import urlsplit
 
+from newsclipper.non_transaction import funding_background_reason
 from newsclipper.event_semantics import (
     spac_merger_vote_passed,
     completed_spac_milestones,
@@ -2111,7 +2112,7 @@ def _headline_named_current_raise(title: str) -> bool:
 def is_funding_support_content(title: str, snippet: str = "") -> bool:
     """Distinguish fundraising as a service/purpose from an actual raise."""
 
-    if _is_funding_provider_aggregate_result(title, snippet):
+    if funding_background_reason(title, snippet) or _is_funding_provider_aggregate_result(title, snippet):
         return True
     # An investor showcase is not money received. Require both the stated
     # purpose and an exploratory action, not just a count of participants.
@@ -5153,7 +5154,7 @@ def is_specific_startup_funding_event(title: str, snippet: str = "") -> bool:
         return False
     if any(term in headline for term in ("vc’s pick", "vc's pick", "투자유치 기업들", "투자 유치 기업들")):
         return False
-    if _is_funding_support_program(headline):
+    if _is_funding_support_program(headline, snippet):
         return False
     current_mna_terms = (
         "경영권 인수",
@@ -6060,7 +6061,7 @@ def is_non_deal_transaction_content(title: str, snippet: str = "") -> bool:
         )
     ):
         return True
-    if _is_funding_support_program(headline):
+    if _is_funding_support_program(headline, snippet):
         return True
     if _is_service_or_interview(headline) or _is_policy_event(headline):
         return True
@@ -7825,10 +7826,10 @@ def _is_broker_research_without_current_deal(
     )
 
 
-def _is_funding_support_program(title: str) -> bool:
+def _is_funding_support_program(title: str, snippet: str) -> bool:
     if _headline_named_current_raise(title):
         return False
-    if is_funding_support_content(title):
+    if is_funding_support_content(title, snippet):
         return True
     compact = _compact(title)
     has_support_action = bool(

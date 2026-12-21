@@ -25,6 +25,7 @@ from newsclipper.event_semantics import (
 from newsclipper import regex as re
 from newsclipper.acquisition_inquiry import acquisition_inquiry_evidence
 from newsclipper.property_assets import is_property_only_report
+from newsclipper.sale_objects import regional_share_trade
 from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 from newsclipper.geography_evidence import all_headline_subjects_verified_foreign
@@ -1518,6 +1519,8 @@ def is_relevant(
     if _is_ad_market_commentary_noise(text):
         return False
     if _is_primary_naver_dunamu_regulatory_article(title, text):
+        return True
+    if item.origin != "dart" and classified.event_type == "mna" and regional_share_trade(title):
         return True
     if _is_board_change_noise(text):
         return False
