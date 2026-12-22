@@ -1,0 +1,154 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-12-23:51194479612",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-12-23",
+  "generated_at": "2026-12-22T23:15:44.510955+00:00",
+  "sent_at": "2026-12-22T23:35:00+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "51194479612",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "1d71a719a3c8fd1c09cd59bc48f5ef633c9791e6",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/51194479612"
+  },
+  "artifact": {
+    "name": "ma-briefing-51194479612",
+    "telegram_path": "2026-12-23/telegram.txt",
+    "briefing_json_path": "2026-12-23/briefing.json"
+  },
+  "source_message": {
+    "sha256": "ec62f890cb363627dae97c5083862cf62e3513314c92fc6cb90051ab1320a48b",
+    "utf8_bytes": 5203,
+    "visible_utf16_length": 1429
+  },
+  "briefing": {
+    "card_count": 20,
+    "card_count_basis": "rendered_headlines",
+    "event_count": 20,
+    "event_ids": [
+      "event:article:7ace201e2b4d87974b6b5936",
+      "event:article:8fe0b57c3b1b1f4752a98c6e",
+      "event:ownership-transfer:중앙일보",
+      "event:ownership-transfer:대구백화점",
+      "event:deal:cj|다우키움|acquisition",
+      "event:regulatory:한진칼|호반:combination",
+      "event:alias:sk이노베이션skiet합병|merger",
+      "event:deal:사망사고|아워홈|acquisition",
+      "event:ownership-transfer:레이저디지털",
+      "event:ownership-transfer:피그먼트",
+      "event:deal:한국첨단소재|한국첨단솔루션|acquisition",
+      "event:article:c30054e9e4e063dc523f7aaf",
+      "event:ownership-transfer:시리즈벤처스",
+      "event:funding:예약:amount:krw:1000억",
+      "event:funding:크라이오에이치앤아이:round:series-b",
+      "event:funding:루켄테크놀러지스:amount:krw:50억",
+      "event:funding:바이오드:round:pre-a",
+      "event:funding:달파:round:series-a",
+      "event:funding:코스모비:round:series-a",
+      "event:deal:non|피노|strategic-stake"
+    ],
+    "delivered_event_facts": {
+      "event:article:7ace201e2b4d87974b6b5936": [
+        "stage:confirmed",
+        "status:contract",
+        "status:observed"
+      ],
+      "event:article:8fe0b57c3b1b1f4752a98c6e": [
+        "status:preferred-bidder",
+        "status:regulatory-approved"
+      ],
+      "event:ownership-transfer:중앙일보": [
+        "control:control_transfer",
+        "stage:confirmed",
+        "status:completed",
+        "status:regulatory-approved"
+      ],
+      "event:ownership-transfer:대구백화점": [
+        "control:control_transfer",
+        "status:failed"
+      ],
+      "event:deal:cj|다우키움|acquisition": [
+        "status:regulatory-review"
+      ],
+      "event:regulatory:한진칼|호반:combination": [
+        "status:observed"
+      ],
+      "event:alias:sk이노베이션skiet합병|merger": [
+        "status:observed",
+        "status:regulatory-approved"
+      ],
+      "event:deal:사망사고|아워홈|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:레이저디지털": [
+        "status:failed"
+      ],
+      "event:ownership-transfer:피그먼트": [
+        "party:sap",
+        "price:30억달러"
+      ],
+      "event:deal:한국첨단소재|한국첨단솔루션|acquisition": [
+        "party:한국첨단소재",
+        "party:한국첨단솔루션",
+        "status:observed"
+      ],
+      "event:article:c30054e9e4e063dc523f7aaf": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:시리즈벤처스": [
+        "price:3595억원"
+      ],
+      "event:funding:예약:amount:krw:1000억": [
+        "amount:krw:1000억"
+      ],
+      "event:funding:크라이오에이치앤아이:round:series-b": [
+        "amount:krw:80억",
+        "round:series-b"
+      ],
+      "event:funding:루켄테크놀러지스:amount:krw:50억": [
+        "amount:krw:50억"
+      ],
+      "event:funding:바이오드:round:pre-a": [
+        "amount:krw:34억",
+        "party:스마일게이트인베스트먼트",
+        "party:한국투자액셀러레이터",
+        "round:pre-a"
+      ],
+      "event:funding:달파:round:series-a": [
+        "amount:krw:470억",
+        "round:series-a"
+      ],
+      "event:funding:코스모비:round:series-a": [
+        "amount:krw:60억",
+        "round:series-a"
+      ],
+      "event:deal:non|피노|strategic-stake": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 234,
+        "telegram_sent_at": "2026-12-22T23:35:00+00:00",
+        "sha256": "ec62f890cb363627dae97c5083862cf62e3513314c92fc6cb90051ab1320a48b",
+        "utf8_bytes": 5203,
+        "visible_utf16_length": 1429,
+        "text": "M&amp;A 브리핑 · 2026.12.23 08:12 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>공정위, 다우-CJ 컨소시엄의 중앙일보 인수 승인</b>\n- 우선협상대상자 선정\n<a href=\"https://www.donga.com/news/Economy/article/all/20261223/135251008/2\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.donga.com/news/Economy/article/all/20261222/135248185/1\">추가 보도</a>\n\n2. <b>공정위, 다우·CJ컨소시엄의 중앙일보 경영권 인수 승인</b> · 5,200억 원\n- 거래 종결\n<a href=\"https://www.mydaily.co.kr/page/view/2026122223520145077\">원문 열기 ↗</a> · 유사 보도 24건 | <a href=\"https://biz.heraldcorp.com/article/10977605?ref=naver\">추가 보도</a>\n\n3. <b>대구백화점 주식처분금지 가처분 취소…최대주주 지분 처분 제한 풀려</b>\n<a href=\"https://www.kyongbuk.co.kr/news/articleView.html?idxno=4095329\">원문 열기 ↗</a>\n\n4. <b>다우키움·CJ, 중앙일보 인수 공정위 심사 통과…연내 워크아웃 마무리</b>\n<a href=\"http://www.iminju.net/news/articleView.html?idxno=174535\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.newsis.com/view/NISX20261222_0003919712\">추가 보도</a>\n\n5. <b>호반 지분 취득에 공정위 ‘문제없다’…한진칼 경영권, 내년 3월 분수령</b>\n<a href=\"https://www.munhwa.com/article/11640589?ref=naver\">원문 열기 ↗</a>\n\n6. <b>아워홈, 사망사고 감독 중 김동선 적자 사업 인수…누구를 위한 경영인가</b> · 360억 원\n<a href=\"https://www.ppss.kr/news/articleView.html?idxno=328083\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>UCK, ‘라라필’ 에이치투메디 인수…국내 1위 필링 기업 만든다</b> · 350억 원\n- 계약 체결\n<a href=\"https://www.sedaily.com/article/20129860?ref=naver\">원문 열기 ↗</a>\n\n2. <b>SK이노·SKIET 합병 주총 통과…내년 2월 모회사 직할 체제로</b>\n<a href=\"https://www.dnews.co.kr/uhtml/view.jsp?idxno=202612221844528180499\">원문 열기 ↗</a> · 유사 보도 8건 | <a href=\"https://sateconomy.co.kr/news/view/1065611118326511\">추가 보도</a>\n- 중요 후속: <a href=\"https://www.press9.kr/news/articleView.html?idxno=90777\">SK이노베이션, SKIET 흡수합병 승인…재무구조 개선 속도</a>\n\n3. <b>노무라, 가상자산 계열사 레이저디지털 매각 협상…트레이딩 사실상 중단</b>\n<a href=\"https://www.jemin.com/news/articleView.html?idxno=854209\">원문 열기 ↗</a>\n\n4. <b>SAP, AI 경쟁력 위해 피그먼트 인수 추진…\"인수가 30억달러\"</b>\n<a href=\"https://news.einfomax.co.kr/news/articleView.html?idxno=4450895\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://biz.sbs.co.kr/article_hub/20000354499?division=NAVER\">추가 보도</a>\n\n<b>[시장 동향·업계 해설]</b>\n1. <b>현대백화점, 지누스 인수 4년…수익성 회복 과제</b>\n<a href=\"http://www.datanews.co.kr/news/article.html?no=148264\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>시리즈벤처스, 투자기업 53개사 후속투자 3,595억 원 유치…구주 매각으로 원금 4배 이상 회수</b>\n<a href=\"https://www.venturesquare.net/1139321/\">원문 열기 ↗</a>\n\n2. <b>전화부터 식당 예약·쇼핑까지 대신하는 AI ‘피클’, 알토스벤처스 등에서 1,000억 원 투자 유치</b>\n<a href=\"https://www.venturesquare.net/1139258/\">원문 열기 ↗</a>\n\n3. <b>크라이오에이치앤아이, 80억원 규모 시리즈B 투자 유치…누적 230억원</b>\n<a href=\"http://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202612220040&amp;t=NN\">원문 열기 ↗</a>\n\n4. <b>루켄테크놀러지스, 기준주가 대비 48.3% 할증해 50억원 투자 유치</b>\n<a href=\"https://www.thelec.kr/news/articleView.html?idxno=67274\">원문 열기 ↗</a>\n\n5. <b>동물용 벡터백신 개발기업 바이오드, 34억 투자 유치···해외 진출 속도</b>\n- 프리 A | 관련 회사: 한국투자액셀러레이터, 스마일게이트인베스트먼트\n<a href=\"https://www.biotimes.co.kr/news/articleView.html?idxno=37153\">원문 열기 ↗</a> · 유사 보도 2건 | <a href=\"https://www.mt.co.kr/future/2026/12/22/2026122207570336031\">추가 보도</a>\n\n6. <b>AI 스타트업 달파, 470억 투자 유치…누적 투자금 603억</b>\n- 시리즈 A\n<a href=\"https://www.sedaily.com/article/20129587?ref=naver\">원문 열기 ↗</a>\n\n7. <b>누리호에 실린 초소형위성 엔진…코스모비, 60억 투자 유치 이어 신보 퍼스트펭귄 선정</b>\n- 시리즈 A\n<a href=\"https://www.venturesquare.net/1139138/\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>피노, 김동환 신임 대표이사 선임…美 Non-PFE 대응 속도</b>\n<a href=\"http://www.popcornnews.net/news/articleView.html?idxno=145151\">원문 열기 ↗</a> · 유사 보도 2건 | <a href=\"https://www.mt.co.kr/stock/2026/12/22/2026122215103368497\">추가 보도</a>\n\n<b>[주요 공시]</b>\n1. <b>한국첨단소재, 한국첨단솔루션 주식 약 20억 원에 취득 결정 · 취득 예정일 2026.12.30</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261222900562\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "collection_cutoff_at": "2026-12-22T23:12:43.748354+00:00",
+  "destination": "@mna_news_daily"
+}
