@@ -7,16 +7,17 @@
     "original_dispatch_run": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/48184002705",
     "history_commit": "27924bd19675e6c4e4cbdf97784ab3096ecea51e",
     "dispatched_cards": 40,
-    "reference_commit": "d58d19eb03da8fd7ebbe1bf433dcb7cc45eac380",
-    "reference_telegram_sha256": "a8a1a694d6f37b22a7b5505c68cb4ae294fac74a6465edfbfb83496b43583b11",
-    "reason": "지원사업 합계, 자산 매각과 KDB생명 재보도는 제외했다. 모덱서스 계약과 다음 투자유치, 수집된 공시의 대상과 금액, 표시 단계, 관련사를 대조했다. 티에스시의 경영권 매각 보도에 이어지는 경기도 화성 본사 문장으로 국내 소재를 확인했다. 이 기준에는 다른 날의 수집본과 12월 13일 확인한 홈페이지 자료를 넣지 않았다."
+    "reference_commit": "ae9548d3e6c2279be3097acbb61827a936da6b3b",
+    "reference_telegram_sha256": "80033438241ab913b0fac78af4bdfe8ea75f32424b4c3b8d58ae19c5c5fc7004",
+    "reason": "지원사업 합계, 자산 매각과 KDB생명 재보도는 제외했다. 모덱서스 계약과 다음 투자유치, 수집된 공시의 대상과 금액, 표시 단계, 관련사를 대조했다. 티에스시의 경영권 매각 보도에 이어지는 경기도 화성 본사 문장으로 국내 소재를 확인했다. 이 기준에는 다른 날의 수집본과 12월 13일 확인한 홈페이지 자료를 넣지 않았다. 12월 8일 09시 48분 뉴시스 잔금 납입 보도와 11시 16분 딜사이트 인수 완료 보도를 대조했다. 로아홀딩스그룹 계열사 루멘스바이오스가 폴라리스우노를 인수한 한 건으로 묶고 법인 기준의 기존 거래 ID를 사용한다. 대표 기사·금액·단계는 유지한다."
   },
   "cards": [
     {
-      "event_id": "event:deal:로아홀딩스그룹|폴라리스우노|acquisition",
+      "event_id": "event:deal:루멘스바이오스|폴라리스우노|acquisition",
       "source": "https://www.nbntv.kr/news/articleView.html?idxno=341241",
       "also": [
-        "https://dealsite.co.kr/articles/174275"
+        "https://dealsite.co.kr/articles/174275",
+        "https://www.newsis.com/view/NISX20261208_0003899717"
       ],
       "section": "국내 M&A",
       "headline": "로아홀딩스그룹, 572억 원 규모 폴라리스우노 인수 완료… 화학소재까지 그룹 제조 밸류체인 완성",

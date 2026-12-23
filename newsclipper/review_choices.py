@@ -4,9 +4,10 @@ from __future__ import annotations
 import json
 import re
 
-from newsclipper.event_semantics import is_operating_contract
+from newsclipper.event_semantics import current_combination_approval, is_operating_contract
 from newsclipper.merger_coverage import matches_merger_decision
 from newsclipper.non_transaction import non_transaction_reason
+from newsclipper.transaction_pairs import same_deal_update, transaction_pair
 
 _BINDING = {"date", "run_id", "attempt", "test", "digest"}
 _GENERIC = re.compile(
@@ -100,16 +101,32 @@ def _duplicate(card, kept, source, keeper, quote, *, full=False):
         _require(any(quote in s for s in _evidence(kept)))
     _require(source.get("event_type") == keeper.get("event_type"), "different_event_type")
     filing = protected_card(keeper)
+    matched_update = False
     if filing:
         _require(full and _filing_anchor(card, kept, keeper, quote), "unconfirmed_filing_match")
     else:
-        _require(card["deal_status"] == kept["deal_status"], "different_stage")
+        # Validate against the original headlines and terms, independent of
+        # the model's proposal. A shared name or price cannot identify a deal.
+        if full and source.get("event_type") == "mna":
+            left, right = transaction_pair(source), transaction_pair(keeper)
+            _require(not (left and right and left != right), "different_parties")
+            if left and right and source.get("title") and keeper.get("title"):
+                matched_update = (quote in card["title"] and quote in kept["title"]
+                                  and same_deal_update(source, keeper))
+                # A label match must not bypass a conflicting headline or terms.
+                if source["title"] != keeper["title"] and card["deal_status"] == kept["deal_status"]:
+                    _require(matched_update, "distinct_update")
+        _require(matched_update or card["deal_status"] == kept["deal_status"], "different_stage")
     # "observed" just means no milestone was extracted from this report.
     facts = {f for f in source.get("material_facts", []) if f.startswith(_TERM) and f != "status:observed"}
+    if matched_update and current_combination_approval(source["title"]):
+        # Legacy cards may reflect a background bid or an earlier review.
+        # Never discard an unmatched price, condition or completed payment.
+        facts -= {"status:preferred-bidder", "status:regulatory-review", "status:regulatory-approved"}
     _require(facts.issubset(keeper.get("material_facts", [])), "distinct_terms")
     if _MILESTONE.search(card["title"]):
         _require(set(_MILESTONE.findall(card["title"])) <= set(_MILESTONE.findall(kept["title"])), "distinct_milestone")
-    if paired or filing:
+    if paired or filing or matched_update:
         return
     # One seller can sell multiple subsidiaries, or a fund can invest in multiple targets.
     left, right = _names(card), _names(kept)

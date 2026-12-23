@@ -73,6 +73,9 @@ from newsclipper.transaction_evidence import (
     headline_is_operational_investment,
 )
 from newsclipper.event_semantics import (
+    announced_tender_relaxation,
+    acquisition_payment_completed,
+    current_combination_approval,
     minority_sale_proposal_adviser, minority_sale_subject,
     spac_merger_vote_passed,
     completed_spac_milestones,
@@ -125,6 +128,8 @@ from newsclipper.history_context import collect_verified_contexts, merge_verifie
 from newsclipper.sources.dart import dart_event_family_keys
 from newsclipper.sources.title_recovery import _is_completion, _looks_truncated, _title_text, strip_publisher_suffix
 from newsclipper.taxonomy import (
+    COMBINATION_APPROVAL_STAGE,
+    STATUS_REGULATORY_APPROVED,
     split_launch_entity,
     EVENT_MARKET_INSIGHT,
     contract_failure_state,
@@ -2703,6 +2708,11 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             # because the article was published today.
             continue
         headline_text = _normalize_material_text(item.title)
+        if (re.search(r"(?:공정위|기업결합)\s*심사\s*(?:\.{3,}|…+|⋯+)$", item.title)
+                and any(row.deal_status == STATUS_REGULATORY_APPROVED for row in items)):
+            # A clipped review headline has no outcome. It cannot reopen a
+            # completed review solely due to source order or publication time.
+            continue
         if has_cleared_transaction_challenge(item.title):
             facts.add("condition:litigation-cleared")
         facts.update(
@@ -2726,6 +2736,9 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             # milestones. Only the current, visible headline can establish
             # the latter; a historical bid in the snippet cannot.
             headline_status_facts.add("status:preliminary-bid-closed")
+        combination_approved = item.origin != "dart" and current_combination_approval(item.title, item.raw_snippet)
+        if combination_approved:
+            headline_status_facts = {"status:regulatory-approved"}
         if "status:regulatory-approved" in headline_status_facts:
             regulatory_observations.append(
                 (event_item_chronology_key(classified, index), "approved")
@@ -2793,7 +2806,7 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             item_status_facts.discard("status:preferred-bidder")
             if classified.deal_status == "completed" and has_reported_property_closing(item):
                 item_status_facts.add("status:completed")
-        has_current_renewed_contract |= "status:contract" in current_supplements
+        has_current_renewed_contract |= not combination_approved and "status:contract" in current_supplements
         current_state = _classified_current_state(classified, transaction_evidence_text)
         bid_states = _bid_milestone_states(transaction_evidence_source)
         if has_partial_transaction_completion(item):
@@ -2849,6 +2862,18 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             )
             if current_state in {"completed", "failed"}:
                 item_status_facts.add(f"status:{current_state}")
+        if combination_approved:
+            # Keep this source scoped to the ruling. Historical bids, a prior
+            # contract and tomorrow's expected payment are not new milestones.
+            # Other sources can independently establish a later closing.
+            item_status_facts = {"status:regulatory-approved"}
+            current_state = "confirmed"
+        elif item.origin != "dart" and announced_tender_relaxation(item.title):
+            item_status_facts = {"status:tender-offer"}
+            current_state = "confirmed"
+        elif item.origin != "dart" and acquisition_payment_completed(item.title, item.raw_snippet):
+            item_status_facts = {"status:completed"}
+            current_state = "completed"
         if current_state:
             observation_order = event_item_chronology_key(classified, index)
             state_observations.append(
@@ -5394,7 +5419,7 @@ def _is_trusted_editorial_event_id(
             separator == ":"
             and action == "combination"
             and len([value for value in parties.split("|") if value]) == 2
-            and all(item.stage == "공정위/규제" for item in cluster.items)
+            and all(item.stage in {"공정위/규제", COMBINATION_APPROVAL_STAGE} for item in cluster.items)
         )
     if semantic_id.startswith("governance:") and ":family-stake:" in semantic_id:
         return all((gift := disclosed_family_gift(row.item.title, row.item.raw_snippet))
@@ -7765,6 +7790,8 @@ def _leading_counterparty(title: str, ownership_subject: str, snippet: str = "")
         # the seller. Naming it again does not establish a newly joined buyer.
         return ""
     raw_party = match.group("party").strip()
+    if raw_party in {"공정위", "공정거래위원회"}:
+        return ""
     # A family/industry grouping is not a named bidder. Keep the individual
     # companies elsewhere in the article, never this collective label.
     if re.search(r"^범\s*[가-힣]{2,12}가(?:\s|$)|(?:기업|업체|계열사|그룹)들$|오너\s*일가$", raw_party):

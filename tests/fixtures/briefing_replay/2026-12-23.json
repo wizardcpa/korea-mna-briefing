@@ -1,0 +1,16 @@
+{
+  "groups": [
+    {
+      "name": "중앙일보 기업결합 승인과 향후 대금 납입 구분",
+      "title_contains_any": ["중앙일보"],
+      "card_count": 1,
+      "public_section": "국내 M&A",
+      "same_event_source_urls": ["135251008/2", "newsId=05352966645681144", "idxno=174535"],
+      "required_facts": ["status:regulatory-approved", "price:5200억원"],
+      "required_delivered_facts": ["status:regulatory-approved"],
+      "forbidden_facts": ["status:completed", "status:contract", "status:preferred-bidder", "status:regulatory-review", "party:공정거래위원회"],
+      "card_message_patterns": ["기업결합승인", "5,?200억원"],
+      "card_message_forbidden_patterns": ["거래종결", "계약체결", "우선협상대상자", "관련회사:다우키움"]
+    }
+  ]
+}

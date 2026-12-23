@@ -136,8 +136,11 @@ from newsclipper.filing_parties import is_form_label
 from newsclipper.models import Briefing, ClassifiedItem
 from newsclipper.preflight import canonical_article_url, coalesce_history_event_clusters
 from newsclipper.sources.title_recovery import complete_headline_prefix, is_truncated_title
+from newsclipper.transaction_pairs import displayed_party_aliases
 from newsclipper.same_event_reports import corroborated_holder_result
 from newsclipper.taxonomy import (
+    COMBINATION_APPROVAL_STAGE,
+    STATUS_REGULATORY_APPROVED,
     split_launch_entity,
     CONTROL_INTERNAL_REORGANIZATION,
     EVENT_GOVERNANCE,
@@ -215,7 +218,7 @@ CORE_SECTION_TITLE = "오늘의 하이라이트"
 STRATEGIC_INVESTMENT_SECTION = MINORITY_EQUITY_SECTION
 STARTUP_VC_SECTION = STARTUP_FUNDING_SECTION
 DEAL_STAGES = {"진행 중 딜/매각설", "확정 딜/공시", "딜 무산/후속"}
-REGULATORY_GOVERNANCE_STAGES = {"공정위/규제", "지배구조/승계"}
+REGULATORY_GOVERNANCE_STAGES = {"공정위/규제", COMBINATION_APPROVAL_STAGE, "지배구조/승계"}
 SECTION_ORDER = [
     MA_DOMESTIC_SECTION,
     MARKET_INSIGHT_SECTION,
@@ -1683,6 +1686,8 @@ def _telegram_supplement_entries(
         and stage_facts
         and (
             not stage_facts.intersection(title_facts)
+            or (item.deal_status == STATUS_REGULATORY_APPROVED and label == COMBINATION_APPROVAL_STAGE
+                and not re.search(r"결합\s*(?:최종\s*)?승인", title))
             # An acquisition update buried after an unrelated lead (for
             # example a weapons test) needs its own visible transaction cue.
             or (label == "실사 완료" and re.search(r"(?:…|⋯|\.{2,}).{0,100}실사", title))
@@ -1711,10 +1716,12 @@ def _telegram_supplement_entries(
     if seller and seller not in title:
         entries.append((f"매도자 {asset['parent']} 자회사 {seller}", set()))
     reviewed = {row["source_name"]: row["display_name"] for row in disclosure_names(item.item)}
+    aliases = displayed_party_aliases(title) if related_companies else set()
     related = [
         company for company in (related_companies or [])
         if (key := re.sub(r"[^가-힣a-z0-9]", "", company.lower()))
         and not (has_display_name(title, reviewed[company]) if company in reviewed else key in title_key)
+        and key not in aliases
         and key not in _NON_PARTY_TERMS
         and company != seller
         and key not in {"부동산", "분리", "분할", "사업부", "마트사업부", "대형마트", "본체", "경영권", "지분", "자회사", "계열사"}
@@ -1766,6 +1773,7 @@ def _telegram_supplement_stage_facts(label: str) -> set[str]:
         "거래 일정 연기": "status:process-delayed", "거래 조건 변경": "status:terms-revised",
         "무산·철회": "status:failed", "인수 참여 철회": "status:failed", "공개매수": "status:tender-offer",
         "기업결합 심사": "status:regulatory-review", "기업결합 승인": "status:regulatory-approved",
+        "조건부 승인": "status:regulatory-approved",
         "안건소위 통과·최종 승인 대기": "status:regulatory-subcommittee-passed",
         "기업결합 불허": "status:regulatory-blocked", "상장예심 신청": "status:ipo-applied",
         "상장예심 승인": "status:ipo-approved", "상장 완료": "status:ipo-listed",
@@ -2124,6 +2132,9 @@ def _cluster_material_status_label(cluster: IssueCluster) -> str:
     titles = " ".join(item.item.title for item in cluster.items).lower()
     facts = _cluster_facts(cluster)
     primary = _cluster_primary_item(cluster)
+    if ("status:regulatory-approved" in facts and not facts.intersection({"status:completed", "status:failed"})
+            and primary.deal_status == STATUS_REGULATORY_APPROVED):
+        return _regulatory_status_label(primary)
     if "status:regulatory-subcommittee-passed" in facts and not facts.intersection({
         "status:regulatory-approved", "status:regulatory-blocked", "status:completed",
     }):
@@ -4456,6 +4467,15 @@ def _cluster_current_state_primary(
         if stake.get("buyer_report") and all(r.item.url in stake["sources"] for r in cluster.items):
             return row
     facts = _cluster_facts(cluster)
+    if ("status:regulatory-approved" in facts and not facts.intersection({"status:completed", "status:failed"})
+            and all(row.deal_status in {"rumor", "regulatory_review", STATUS_REGULATORY_APPROVED}
+                    or is_truncated_title(row.item.title) for row in candidates)):
+        # A truncated '심사 ...' story may be the only transaction-role
+        # candidate. Use a complete report of the ruling from the same event.
+        approved = [row for row in cluster.items if row.deal_status == STATUS_REGULATORY_APPROVED
+                    and not is_truncated_title(row.item.title)]
+        if approved:
+            return max(approved, key=lambda row: ("승인" in row.item.title, _cluster_item_sort_key(row)))
     fact_labels = (
         ("status:completed", {"거래 종결"}),
         ("status:failed", {"무산·철회"}),
@@ -5823,6 +5843,8 @@ def _has_explicit_taxonomy(item: ClassifiedItem) -> bool:
 
 def _regulatory_status_label(item: ClassifiedItem) -> str:
     title = item.item.title.lower()
+    if item.deal_status == STATUS_REGULATORY_APPROVED:
+        return "조건부 승인" if re.search(r"조건부\s*승인", title) else COMBINATION_APPROVAL_STAGE
     if is_hypothetical_regulatory_analysis(item.item.title):
         return "규제 관측"
     if "불허" in title:
@@ -6956,6 +6978,8 @@ def _presentation_evidence_item(row: ClassifiedItem):
 
 
 def _transaction_status_label(item: ClassifiedItem) -> str:
+    if item.deal_status == STATUS_REGULATORY_APPROVED:
+        return _regulatory_status_label(item)
     item = replace(item, item=_presentation_evidence_item(item))
     title = item.item.title.lower()
     if bidder_withdrawal_event_key(item):

@@ -18002,10 +18002,8 @@
       "observed_facts": [
         "condition:control-transfer",
         "control:control_transfer",
-        "party:공정거래위원회",
         "price:5200억원",
         "stage:confirmed",
-        "status:completed",
         "status:regulatory-approved"
       ],
       "observed_event_aliases": [],
@@ -18051,6 +18049,9 @@
         "f3ab3bfb7531c4ea172556ba0a26cf54f3f80de4791817a984b2862971fba073",
         "f530c6fa1efc4377884390bab03feea6882bb7591955f8df45f20a76f0d79be5",
         "fc1047e1ef279cb25d01a3a22be9618c2c75a5581b03257c40e7417dddf49423"
+      ],
+      "reviewed_comparison_excluded_facts": [
+        "status:completed"
       ]
     },
     "event:ownership-transfer:dl그룹": {

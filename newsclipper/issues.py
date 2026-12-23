@@ -60,6 +60,8 @@ from newsclipper.filing_names import identity_alias_groups
 from newsclipper.dart_reports import is_acquisition_withdrawal_report
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.taxonomy import (
+    COMBINATION_APPROVAL_STAGE,
+    STATUS_REGULATORY_APPROVED,
     split_launch_entity,
     EVENT_MARKET_INSIGHT,
     is_acquisition_investment_participation,
@@ -434,9 +436,9 @@ GENERIC_COMPANY_TOKENS = {
     "측",
     "측에",
 }
-FUZZY_CLUSTER_STAGES = {"공정위/규제", "지배구조/승계"}
+REGULATORY_STAGES = {"공정위/규제", COMBINATION_APPROVAL_STAGE}
+FUZZY_CLUSTER_STAGES = REGULATORY_STAGES | {"지배구조/승계"}
 DEAL_FUZZY_CLUSTER_STAGES = {"진행 중 딜/매각설", "확정 딜/공시", "딜 무산/후속"}
-REGULATORY_STAGE = "공정위/규제"
 OWNERSHIP_EVENT_TERMS = {
     "m&a",
     "매물로",
@@ -4301,11 +4303,12 @@ def _leading_target_subject(item: ClassifiedItem) -> str:
 def _should_merge(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     both_deal_stages = left.stage in DEAL_FUZZY_CLUSTER_STAGES and right.stage in DEAL_FUZZY_CLUSTER_STAGES
     regulatory_deal_pair = (
-        left.stage == REGULATORY_STAGE and right.stage in DEAL_FUZZY_CLUSTER_STAGES
+        left.stage in REGULATORY_STAGES and right.stage in DEAL_FUZZY_CLUSTER_STAGES
     ) or (
-        right.stage == REGULATORY_STAGE and left.stage in DEAL_FUZZY_CLUSTER_STAGES
+        right.stage in REGULATORY_STAGES and left.stage in DEAL_FUZZY_CLUSTER_STAGES
     )
-    if left.stage != right.stage and not both_deal_stages and not regulatory_deal_pair:
+    both_regulatory = left.stage in REGULATORY_STAGES and right.stage in REGULATORY_STAGES
+    if left.stage != right.stage and not both_deal_stages and not regulatory_deal_pair and not both_regulatory:
         return False
 
     left_companies = _company_set(left)
@@ -4323,7 +4326,7 @@ def _should_merge(left: ClassifiedItem, right: ClassifiedItem) -> bool:
     if left.stage not in FUZZY_CLUSTER_STAGES:
         return False
 
-    if left.stage == REGULATORY_STAGE:
+    if left.stage in REGULATORY_STAGES:
         left_aliases = _known_aliases(
             _normalize(f"{left.item.title} {left.item.raw_snippet}"),
             item=left,
@@ -5285,7 +5288,7 @@ def _should_merge_dart_acquisition_withdrawal(
 
 
 def _regulatory_event_key(item: ClassifiedItem) -> str | None:
-    if item.stage != REGULATORY_STAGE and item.story_role != "regulatory":
+    if item.stage not in REGULATORY_STAGES and item.story_role != "regulatory":
         return None
     if item.item.metadata.get("regulatory_acquisition_subject"):
         # A shareholder-review milestone belongs to its explicitly bound
@@ -5466,8 +5469,8 @@ def _should_merge_named_regulatory_asset_support(
     unambiguous_owner_scopes: dict[str, str],
 ) -> bool:
     if not (
-        (left.stage == REGULATORY_STAGE or left.story_role == "regulatory")
-        and (right.stage == REGULATORY_STAGE or right.story_role == "regulatory")
+        (left.stage in REGULATORY_STAGES or left.story_role == "regulatory")
+        and (right.stage in REGULATORY_STAGES or right.story_role == "regulatory")
     ):
         return False
     left_asset = _named_regulatory_transaction_asset(left.item.title)
@@ -9401,7 +9404,7 @@ def _should_merge_hanwha_kai_stake_regulatory_bridge(
     if regulatory_direction not in ("", "hanwha-to-kai"):
         return False
     if not (
-        regulatory_item.stage == REGULATORY_STAGE
+        regulatory_item.stage in REGULATORY_STAGES
         or regulatory_item.story_role == "regulatory"
     ):
         return False
@@ -9940,6 +9943,7 @@ def _transaction_progress_rank(item: ClassifiedItem) -> int:
     status_floor = {
         "failed": 1000,
         "completed": 900,
+        STATUS_REGULATORY_APPROVED: 850,
         "signed": 800,
         "announced": 775,
     }.get(item.deal_status, 0)

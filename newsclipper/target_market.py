@@ -37,6 +37,7 @@ from newsclipper.official_geography import (
 from newsclipper.dedupe import canonical_article_url_key
 from newsclipper.sources.title_recovery import _is_public_article_url
 from newsclipper.tender_terms import reviewed_offer_parties
+from newsclipper.transaction_pairs import verified_target_name
 from newsclipper.tender_results import disclosed_result_target
 from newsclipper.reported_milestones import reviewed_recap
 
@@ -314,6 +315,11 @@ def _article_trade(item):
     tail = head[actor.end():]
     if _CONTROL_SALE.match(head) and actor["actor"] not in _UNBOUND:
         return "open_sale", "", actor["actor"]
+    # An exchange listing does not locate the subsidiary. Bind an explicitly
+    # named tender target to the same buyer's filing, keeping the raw spelling.
+    tender = re.fullmatch(rf"(?:\S+\s+상장\s+)?자회사\s+({_PARTY})\s+공개매수(?:\s+조건\s+완화)?", tail)
+    if tender and verified_target_name(actor["actor"], tender[1]):
+        return "buyer", actor["actor"], tender[1]
     if re.search(r"[,，;]|자회사|계열사|법인\s+지분|(?:공장|사업부|부동산|생산자산|영업권)\s*(?:을|를)?\s*(?:매각|인수)", tail):
         return None
     match = _ACQUIRED.search(tail)
@@ -346,7 +352,10 @@ def _article_trade(item):
 
 
 def _trade_key(trade):
-    return tuple(v.casefold().strip() for v in trade)
+    role, actor, target = (v.casefold().strip() for v in trade)
+    if role == "buyer":
+        target = verified_target_name(actor, target) or target
+    return role, actor, target
 
 
 def bind_named_cross_border_parties(items):
