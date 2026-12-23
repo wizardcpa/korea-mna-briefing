@@ -1,0 +1,164 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-12-24:51460624790",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-12-24",
+  "generated_at": "2026-12-23T23:14:48.969241+00:00",
+  "sent_at": "2026-12-23T23:35:00+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "51460624790",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "4c13fd8a7df20363e85310d6fa789c3eec541f23",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/51460624790"
+  },
+  "artifact": {
+    "name": "ma-briefing-51460624790",
+    "telegram_path": "2026-12-24/telegram.txt",
+    "briefing_json_path": "2026-12-24/briefing.json"
+  },
+  "source_message": {
+    "sha256": "c6d2da27135ded7962cf085ae4fbc671006a3c7b2491f0727cd8dbd57bd1f369",
+    "utf8_bytes": 6299,
+    "visible_utf16_length": 1588
+  },
+  "briefing": {
+    "card_count": 25,
+    "card_count_basis": "rendered_headlines",
+    "event_count": 25,
+    "event_ids": [
+      "event:ownership-transfer:아스타",
+      "event:deal:ea자산운용|메테우스자산운용|acquisition",
+      "event:ownership-transfer:엔코스",
+      "event:ownership-transfer:픽코마",
+      "event:alias:kcc롯데건자재|acquisition",
+      "event:deal:사람인|중앙일보|acquisition",
+      "event:ownership-transfer:방산기업",
+      "event:ownership-transfer:제네릭",
+      "event:ownership-transfer:진흥기업",
+      "event:ownership-transfer:바이오플러스",
+      "event:ownership-transfer:신일글로벌",
+      "event:deal:위메이드|킹넷|acquisition",
+      "event:ownership-transfer:메타바이오",
+      "event:deal:에이텍솔루션|티이엠씨|acquisition",
+      "event:deal:sk|sk시그넷|acquisition",
+      "event:deal:다우기술|중앙일보주식회사|acquisition",
+      "event:article:026a9f6ac1305b4231efb3cf",
+      "event:funding:경과원:amount:krw:1.5조",
+      "event:funding:아드리엘:round:series-b",
+      "event:funding:워터베이션:round:pre-a-bridge",
+      "event:capital-market:제이더블유엠티:ipo",
+      "event:funding:대구시:amount:krw:2000억",
+      "event:article:b09f304582d02ac26007c1d4",
+      "event:governance:화천기공:succession:총괄",
+      "event:policy:supervision:ownership-cap:거래소:2026-W52"
+    ],
+    "delivered_event_facts": {
+      "event:ownership-transfer:아스타": [],
+      "event:deal:ea자산운용|메테우스자산운용|acquisition": [
+        "price:3조원",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:ownership-transfer:엔코스": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:픽코마": [
+        "party:카카오픽코마",
+        "price:3100억원"
+      ],
+      "event:alias:kcc롯데건자재|acquisition": [
+        "status:observed"
+      ],
+      "event:deal:사람인|중앙일보|acquisition": [
+        "filing:share-acquisition",
+        "party:사람인",
+        "stage:confirmed",
+        "status:observed",
+        "status:regulatory-approved"
+      ],
+      "event:ownership-transfer:방산기업": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:제네릭": [],
+      "event:ownership-transfer:진흥기업": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:바이오플러스": [],
+      "event:ownership-transfer:신일글로벌": [
+        "status:observed"
+      ],
+      "event:deal:위메이드|킹넷|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:메타바이오": [
+        "party:지투지",
+        "party:지투지바이오",
+        "status:failed",
+        "status:tender-offer"
+      ],
+      "event:deal:에이텍솔루션|티이엠씨|acquisition": [
+        "party:에이텍솔루션",
+        "party:티이엠씨",
+        "status:observed"
+      ],
+      "event:deal:sk|sk시그넷|acquisition": [
+        "party:sk",
+        "party:sk시그넷",
+        "status:observed"
+      ],
+      "event:deal:다우기술|중앙일보주식회사|acquisition": [
+        "filing:share-acquisition",
+        "party:다우기술"
+      ],
+      "event:article:026a9f6ac1305b4231efb3cf": [],
+      "event:funding:경과원:amount:krw:1.5조": [
+        "amount:krw:1.5조"
+      ],
+      "event:funding:아드리엘:round:series-b": [
+        "status:observed"
+      ],
+      "event:funding:워터베이션:round:pre-a-bridge": [
+        "round:pre-a-bridge"
+      ],
+      "event:capital-market:제이더블유엠티:ipo": [
+        "status:ipo-applied"
+      ],
+      "event:funding:대구시:amount:krw:2000억": [
+        "amount:krw:2000억"
+      ],
+      "event:article:b09f304582d02ac26007c1d4": [
+        "status:observed"
+      ],
+      "event:governance:화천기공:succession:총괄": [
+        "status:observed"
+      ],
+      "event:policy:supervision:ownership-cap:거래소:2026-W52": [
+        "policy-status:reported"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 235,
+        "telegram_sent_at": "2026-12-23T23:35:00+00:00",
+        "sha256": "c6d2da27135ded7962cf085ae4fbc671006a3c7b2491f0727cd8dbd57bd1f369",
+        "utf8_bytes": 6299,
+        "visible_utf16_length": 1588,
+        "text": "M&amp;A 브리핑 · 2026.12.24 08:12 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>SD바이오, 아스타 인수 계약 깨고 240억 돌려달라면서 이사진 교체 요구…왜?</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=02633846645681800&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a>\n\n2. <b>EA자산운용, 3조 굴리는 메테우스자산운용 인수</b>\n- 계약 체결\n<a href=\"https://www.hankyung.com/article/202612225057r\">원문 열기 ↗</a>\n\n3. <b>'한화·현대로템 파트너' 폴란드 PGZ, 동유럽 방산기업 인수 추진</b>\n<a href=\"https://www.theguru.co.kr/news/article.html?no=111440\">원문 열기 ↗</a>\n\n4. <b>KCC글라스 '건자재 M&amp;A' 접고 인니·첨단소재 내실 다진다</b>\n<a href=\"https://www.asiatoday.co.kr/kn/view.php?key=20261222010009237\">원문 열기 ↗</a>\n\n5. <b>공정위, 다우-CJ 컨소시엄의 중앙일보 인수 승인</b>\n- 기업결합 승인 | 관련 회사: 사람인\n<a href=\"https://www.mdtoday.co.kr/news/articleView.html?idxno=633360\">원문 열기 ↗</a> · 유사 보도 3건 | <a href=\"https://www.thepublic.kr/news/articleView.html?idxno=332897\">추가 보도</a>\n- 관련 공시 1건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261223900725\">공시: 타법인 주식 취득</a>\n\n6. <b>효성, 알짜 건설 자회사 진흥기업 매각 본격화</b>\n<a href=\"https://www.sedaily.com/article/20130359?ref=naver\">원문 열기 ↗</a>\n\n7. <b>바이오플러스, 자회사 매각해 585억 확보…3년 만에 12.5배 회수</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=03916326645681472&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a>\n\n8. <b>웰투시, 내년 신일글로벌 매각 가시화…연초 주관사 선정 전망</b>\n<a href=\"https://www.investchosun.com/site/data/html_dir/2026/12/23/2026122380155.html\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>웰투시, '4배 몸값' 엔코스 매각 주관사 제프리스</b>\n<a href=\"https://www.newstopkorea.com/ko-kr/articles/49899\">원문 열기 ↗</a>\n\n2. <b>카카오엔터, 카카오페이지 물적분할…픽코마에 3100억원 매각</b>\n- 관련 회사: 카카오픽코마\n<a href=\"https://www.m-i.kr/news/articleView.html?idxno=2034902\">원문 열기 ↗</a> · 유사 보도 3건 | <a href=\"http://www.4th.kr/news/articleView.html?idxno=2124781\">추가 보도</a>\n\n3. <b>보령, 도세탁셀 점유율↓·제네릭 매각 지연…2796억 딜의 '불편한 동거'</b>\n<a href=\"https://www.apsk.co.kr/news/articleView.html?idxno=541423\">원문 열기 ↗</a>\n\n4. <b>킹넷, 위메이드 인수 앞두고 中 '미르' PC판 권한 확보</b>\n<a href=\"https://www.bloter.net/news/articleView.html?idxno=682270\">원문 열기 ↗</a>\n\n5. <b>지투지, 메타바이오 공개매수 불발…달랑 202주 응모</b>\n- 관련 회사: 지투지바이오\n<a href=\"https://news.bizwatch.co.kr/article/healthcare/2026/12/23/0002\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.edaily.co.kr/News/Read?newsId=02774886645681472&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">추가 보도</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>크리에이터 산업, 제작 넘어 사업화로…투자유치 14억원 성과</b>\n<a href=\"https://www.dailian.co.kr/news/view/1731237/?sc=Naver\">원문 열기 ↗</a>\n\n2. <b>경과원, 1조5000억 G-펀드 앞세워 투자유치 판 키웠다</b>\n<a href=\"https://gg.newdaily.co.kr/site/data/html/2026/12/23/2026122350123.html\">원문 열기 ↗</a>\n\n3. <b>아드리엘, 키움인베스트먼트·JYP파트너스 이어 B브릿지 투자 유치</b>\n<a href=\"https://www.gosiweek.com/article/1065586846517408\">원문 열기 ↗</a> · 유사 보도 3건 | <a href=\"https://www.hinews.co.kr/view.php?ud=202612230955026739284fa285d_48\">추가 보도</a>\n\n4. <b>워터베이션, ‘큐에어워셔’로 프리 A 브릿지 투자 유치</b>\n<a href=\"https://www.venturesquare.net/1139545/\">원문 열기 ↗</a>\n\n5. <b>제이더블유엠티, 코스닥 상장예비심사 신청</b>\n<a href=\"https://www.junggi.co.kr/news/articleView.html?idxno=39033\">원문 열기 ↗</a>\n\n6. <b>대구시, 2000억원 규모 첨단전략산업펀드 연계…지역 기업 투자유치 나선다</b>\n<a href=\"https://www.eroun.net/news/articleView.html?idxno=100302\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>하나금융, 이호성 부회장 선임···김영호 등 4명 부행장 승진</b>\n<a href=\"https://www.seoulfn.com/news/articleView.html?idxno=646720\">원문 열기 ↗</a>\n\n2. <b>화천기공, 최대주주 권형석 총괄사장으로 변경…3세 승계 본격화</b>\n<a href=\"https://www.sentv.co.kr/article/view/sentv202612230230\">원문 열기 ↗</a>\n\n<b>[법·제도]</b>\n1. <b>\"여당도 반대\"…'대주주 지분 제한' 디지털자산법 좌초 수순</b>\n<a href=\"https://www.fnnews.com/news/202612231444184350\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>티이엠씨, 에이텍솔루션 주식 약 83.9억 원에 취득 결정 · 취득 예정일 2026.12.24</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261223900622\">원문 열기 ↗</a>\n\n2. <b>SK - [기재정정]주요사항보고서(주식교환ㆍ이전결정)</b>\n- 정정: 교환ㆍ이전의 중요영향 및 효과(1) 회사의 경영에 미치 (주1) 정정 전→(주1) 정정 후 | 관련 회사: SK시그넷\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261223000541\">원문 열기 ↗</a>\n- 관련 공시 2건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261223000544\">공시: 주식교환·이전</a> · <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261223600566\">공시: 기타주요경영사항(자율공시) (주식의 포괄적 교환 승인의 건)</a>\n\n3. <b>다우기술 - [기재정정]타법인주식및출자증권취득결정</b>\n- 정정: 취득 예정일자 2026.12.23→2026.12.24\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261223800777\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "collection_cutoff_at": "2026-12-23T23:12:46.444448+00:00",
+  "destination": "@mna_news_daily"
+}
