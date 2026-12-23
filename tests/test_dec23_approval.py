@@ -72,6 +72,7 @@ class CombinationApprovalTest(TestCase):
     def test_confirmed_payment_is_new_after_approval_only(self):
         prior = {"stage:confirmed", "status:regulatory-approved"}
         for title, lead in (
+            ("루멘스바이오스, 폴라리스우노 인수 잔금 납입 완료", "잔금 지급 등 관련 거래 절차를 완료했다."),
             ("새봄, 가온 인수대금 납입 완료", ""),
             ("새봄, 가온 인수대금 5200억원 납입했다", ""),
             ("새봄, 가온 인수 완료", "새봄은 23일 인수대금을 전액 납입했다. 22일 공정위가 기업결합을 승인했다."),

@@ -13,6 +13,8 @@
 - 23일 [비교 이력 교정](../config/ledger-corrections/2026-12-23-combination-approval.json)은 중앙일보 건 하나에 한정했다. 기존 발송 사실·시각·영수증은 유지하고 잘못된 종결을 비교에서 제외했다. 동일 사건으로 대금 납입 완료가 실제로 보도되는 가상 후속은 `updated`로 식별한다.
 - 각 발송 직전 원장과 수집본을 별도로 재생했다. 22일 7,651건에서 카드 34장→33장, 23일 7,645건에서 20장→18장이다. 중복 이외의 기존 제목은 유지됐다. [22일](../tests/fixtures/briefing_replay/2026-12-22.json)과 [23일](../tests/fixtures/briefing_replay/2026-12-23.json)의 원문 묶음·단계·문구를 검사한다. 재생에서는 GPT 예약 작업과 텔레그램 발송을 실행하지 않는다.
 
+- [12월 9일 재생 기준](../tests/fixtures/approved_briefings/2026-12-09.json)의 차이 한 건은 [뉴시스의 잔금 납입 기사](https://www.newsis.com/view/NISX20261208_0003899717)와 [딜사이트의 인수 완료 기사](https://dealsite.co.kr/articles/174275)를 대조했다. 로아홀딩스그룹 계열사 루멘스바이오스가 폴라리스우노를 인수한 같은 거래이므로 해당 보도를 추가 출처로 인정하고 인수 법인 기준의 기존 식별자를 채택했다. 대표 기사와 금액·단계는 같다.
+
 ## 2026-12-21 합병 보도 통합과 한국 법인의 해외 거래
 
 [발송 영수증](../.delivery-receipts/2026-12-21/50692938548.json) · [검수 요청](https://github.com/wizardcpa/korea-mna-briefing/blob/909b3ee39330a36182aeb758d565689b217ee67a/request.json) · [검수 결과](https://github.com/wizardcpa/korea-mna-briefing/blob/909b3ee39330a36182aeb758d565689b217ee67a/results/50692938548-1.json) · [수정 브리핑](briefing-2026-12-21.md)
