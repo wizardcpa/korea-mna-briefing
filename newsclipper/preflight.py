@@ -38,6 +38,7 @@ from newsclipper.issues import (
 )
 from newsclipper.models import ClassifiedItem
 from newsclipper.transaction_dossiers import group_stem, partition_transactions
+from newsclipper.transaction_pairs import same_deal_update, transaction_pair
 from newsclipper.same_event_reports import corroborated_holder_result, scheduled_merger_coverage
 from newsclipper.target_market import bind_named_cross_border_parties, minority_transfer_reports
 from newsclipper.taxonomy import (
@@ -273,6 +274,8 @@ def run_daily_preflight(items: list[ClassifiedItem]) -> DailyPreflightResult:
     followup_folds.extend(sanction_merges)
     delivery_clusters, target_folds = _fold_same_target_sales(delivery_clusters)
     followup_folds.extend(target_folds)
+    delivery_clusters, pair_folds = _fold_same_pair_updates(delivery_clusters)
+    followup_folds.extend(pair_folds)
     delivery_clusters = group_sale_proposals(delivery_clusters)
     delivery_clusters = group_merger_proposals(delivery_clusters)
 
@@ -1674,6 +1677,50 @@ def _absorb(anchor: IssueCluster, cluster: IssueCluster) -> str:
     anchor.items.extend(item for item in cluster.items if item not in anchor.items)
     anchor.key = anchor_id
     return anchor_id
+
+
+def _fold_same_pair_updates(clusters: list[IssueCluster]) -> tuple[list[IssueCluster], list[dict[str, Any]]]:
+    """Reconcile independently keyed reports before selection and editorial review."""
+    from newsclipper.event_history import material_event_facts
+
+    groups = {}
+    for cluster in clusters:
+        if any(row.item.origin == "dart" for row in cluster.items):
+            continue
+        if effective_event_type(cluster.representative) not in {EVENT_MNA, EVENT_MINORITY_EQUITY}:
+            continue
+        if pair := transaction_pair({"title": cluster.representative.item.title}):
+            groups.setdefault(pair, []).append(cluster)
+
+    absorbed, folds = set(), []
+    for group in groups.values():
+        if len(group) < 2:
+            continue
+        # Prefer a stable existing target key to an article hash. Retain all
+        # original sources and check every member to avoid a missing-price
+        # report bridging two conflicting explicit prices.
+        group.sort(key=lambda c: (not history_event_id(c).startswith("event:ownership-transfer:"),
+                                  -len(c.items), history_event_id(c)))
+        anchors = []
+        for cluster in group:
+            card = {"title": cluster.representative.item.title, "event_id": history_event_id(cluster),
+                    "facts": material_event_facts(cluster)}
+            for anchor, members in anchors:
+                if not all(same_deal_update(member, card) for member in members):
+                    continue
+                if _merge_would_be_withheld([anchor, cluster]):
+                    continue
+                folded_id = history_event_id(cluster)
+                kept = _absorb(anchor, cluster)
+                members.append(card)
+                absorbed.add(id(cluster))
+                anchor.representative = sort_event_items_for_representative(anchor.items)[0]
+                folds.append({"kept_event_id": kept, "folded_event_id": folded_id,
+                              "folded_title": card["title"], "kind": "same_pair_update"})
+                break
+            else:
+                anchors.append((cluster, [card]))
+    return [c for c in clusters if id(c) not in absorbed], folds
 
 
 def _fold_same_target_sales(clusters: list[IssueCluster]) -> tuple[list[IssueCluster], list[dict[str, Any]]]:

@@ -12,6 +12,9 @@ from urllib.parse import urlsplit
 
 from newsclipper.non_transaction import funding_background_reason
 from newsclipper.event_semantics import (
+    acquisition_payment_completed,
+    current_combination_approval,
+    is_merger_remedy_supervision_reform,
     spac_merger_vote_passed,
     completed_spac_milestones,
     has_ambiguous_rejected_bid_and_tender,
@@ -81,6 +84,8 @@ STATUS_COMPLETED = "completed"
 STATUS_FAILED = "failed"
 STATUS_ANNOUNCED = "announced"
 STATUS_REGULATORY = "regulatory_review"
+STATUS_REGULATORY_APPROVED = "regulatory_approved"
+COMBINATION_APPROVAL_STAGE = "기업결합 승인"
 STATUS_UNKNOWN = "unknown"
 
 CONTROL_TRANSFER = "control_transfer"
@@ -626,6 +631,9 @@ FOREIGN_CONTEXT_TERMS = (
 
 
 def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
+    if item.origin != "dart" and current_combination_approval(item.title, item.raw_snippet):
+        return EditorialTaxonomy(EVENT_MNA, STATUS_REGULATORY_APPROVED, infer_control_effect(item.title),
+                                 INVESTOR_UNKNOWN, infer_geography(item), ROLE_REGULATORY)
     # A dispute over the fairness of a historical sale is governance
     # coverage. Keep fresh bids, contracts and cancellations on the deal path.
     if (item.origin != "dart"
@@ -1012,7 +1020,7 @@ def infer_event_type(
 
     # The current headline's concrete M&A/governance classification wins over
     # IPO or funding background copied into a search snippet.
-    if stage == "공정위/규제":
+    if stage in {"공정위/규제", COMBINATION_APPROVAL_STAGE}:
         return EVENT_MNA
     if stage == "지배구조/승계":
         return EVENT_GOVERNANCE
@@ -1177,7 +1185,7 @@ def infer_story_role(item: NewsItem, stage: str) -> str:
         return ROLE_ANALYSIS
     if is_active_named_sale_process(item):
         return ROLE_STATUS_UPDATE
-    if stage == "공정위/규제":
+    if stage in {"공정위/규제", COMBINATION_APPROVAL_STAGE}:
         return ROLE_REGULATORY
     if is_non_control_capital_restructuring(item.title, item.raw_snippet):
         return ROLE_STATUS_UPDATE
@@ -2290,6 +2298,10 @@ def has_terminated_spa_after_application_withdrawal(item: NewsItem) -> bool:
 
 
 def infer_deal_status(title: str, stage: str) -> str:
+    if stage == COMBINATION_APPROVAL_STAGE or current_combination_approval(title):
+        return STATUS_REGULATORY_APPROVED
+    if acquisition_payment_completed(title):
+        return STATUS_COMPLETED
     if is_deal_failure_rebuttal(title):
         return STATUS_PROCESS
     title = current_action_after_background(title) or title
@@ -5916,34 +5928,6 @@ def is_noncorporate_property_or_lease_transaction(title: str, snippet: str = "")
     lease_context = bool(re.search(r"전세(?:금|보증금)?|임차\s*보증금|보증금\s*(?:반환|회수)", headline))
     obligation_action = bool(re.search(r"(?:잔액|채무|보증금|낙찰자).{0,24}(?:인수|승계)|(?:인수|승계).{0,24}(?:잔액|채무|보증금)", headline))
     return lease_context and obligation_action
-
-
-def is_merger_remedy_supervision_reform(title: str, snippet: str = "") -> bool:
-    """A general merger-remedy rule change is not a company's merger review."""
-    headline = _compact(title)
-    text = headline + " " + _compact(snippet)
-    if not re.search(r"공정위|공정거래위원회", text):
-        return False
-    if not re.search(r"기업\s*결합|기업\s*인수[·\s]*합병|m&a|합병\s*조건", headline):
-        return False
-    if not re.search(r"시정\s*(?:조치|명령)|이행\s*(?:감독|점검)|감독\s*위원", text):
-        return False
-    # Headlines naming a particular company's merger cannot borrow a general
-    # rule-change paragraph to become a new policy event. A generic rule lead
-    # can use its current explanatory sentence as the reform evidence.
-    generic_lead = re.match(
-        r"^(?:(?:공정위|공정거래위원회)\s*[,，:]?\s*)?['‘\"“]?"
-        r"(?:기업\s*결합|기업\s*인수[·\s]*합병|m&a|합병\s*조건)", headline,
-    )
-    if not generic_lead:
-        return False
-    if re.search(r"명문화|행정\s*예고|근거\s*마련|보수.{0,20}승인\s*추진", headline):
-        return True
-    return bool(generic_lead and (
-        re.search(r"이번\s*(?:고시\s*)?개정|고시\s*개정안|행정\s*예고|개정안(?:은|에\s*따르면)|명문화|별도\s*규정.{0,12}마련", text)
-        or re.search(r"감독\s*위원.{0,16}(?:선임|선정|보수).{0,30}공정위\s*승인", text)
-        or re.search(r"전담\s*감시\s*기구\s*도입", headline)
-    ))
 
 
 def is_underwriting_or_acquisition_support(title: str, snippet: str = "") -> bool:

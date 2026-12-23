@@ -1,0 +1,23 @@
+{
+  "aliases": [
+    {
+      "name": "더블다운인터액티브",
+      "aliases": ["더블다운", "DDI", "더블다운인터액티브(DoubleDown Interactive Co., Ltd.)"],
+      "party": "더블유게임즈",
+      "source_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221000238",
+      "evidence": "더블유게임즈가 공개매수 응모주주에게서 취득할 대상은 더블다운인터액티브(DoubleDown Interactive Co., Ltd.)다. 같은 공개매수 조건 변경 보도에서 DDI와 더블다운으로 표기했다.",
+      "sources": [
+        "http://www.hansbiz.co.kr/news/articleView.html?idxno=896890",
+        "https://www.financialpost.co.kr/news/articleView.html?idxno=308053"
+      ]
+    },
+    {
+      "name": "다우키움",
+      "aliases": ["다우"],
+      "party": "중앙일보",
+      "co_buyer": "CJ",
+      "source_url": "https://www.donga.com/news/Economy/article/all/20261222/135248185/1",
+      "evidence": "중앙일보 인수 승인 보도에서 제목의 다우-CJ 컨소시엄을 본문에서 다우키움·CJ 컨소시엄으로 표기했다."
+    }
+  ]
+}

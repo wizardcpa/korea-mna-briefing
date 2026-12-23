@@ -21,6 +21,7 @@ from newsclipper.amounts import financing_or_valuation_role, iter_korean_won_amo
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries, load_sources
 from newsclipper.dedupe import canonical_article_url_key
+from newsclipper.delivery_audit import delivery_pair_audit
 from newsclipper.event_model_v2 import (
     ArticleObservation,
     ClaimKind,
@@ -572,6 +573,10 @@ def run_pipeline(
     )
     if "morning_review" in source_statuses:
         review_payload["morning_review"] = source_statuses["morning_review"]
+    # Manual sends and replays also get the same warning-only final audit.
+    review_payload["delivery_pair_audit"] = (
+        source_statuses.get("delivery_pair_audit") or delivery_pair_audit(outputs.get("json"))
+    )
     review_payload["editorial_candidates"] = [
         deepcopy(item.item.metadata["editorial_review"])
         for item in classified

@@ -336,7 +336,8 @@ jobs:
           import json, os
           from pathlib import Path
           path = Path("archive/${{ steps.briefing_date.outputs.date }}/review_queue.json")
-          status = json.loads(path.read_text()).get("morning_review") if path.is_file() else None
+          queue = json.loads(path.read_text()) if path.is_file() else {}
+          status = queue.get("morning_review")
           if status:
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
                   print("### Morning review", file=out)
@@ -352,6 +353,17 @@ jobs:
                   elif status["decision"] == "reviewed":
                       print("- Final duplicate check unavailable", file=out)
                   print("See `review_queue.json` in the briefing artifact.", file=out)
+          audit = queue.get("delivery_pair_audit")
+          if audit:
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+                  print("### Final buyer and target check", file=out)
+                  if "error" in audit:
+                      print("Check unavailable. See `review_queue.json` for the error type.", file=out)
+                  else:
+                      pairs = audit["duplicate_pairs"]
+                      print(f"- Final cards {audit['cards']}, same buyer and target pairs {len(pairs)}", file=out)
+                      if pairs:
+                          print(f"- Warning only. Pairs by 1-based position in `briefing.json` → `delivery_cards` {pairs}", file=out)
           PY
 
       - name: Summarize country registry lookups

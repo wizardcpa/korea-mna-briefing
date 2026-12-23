@@ -743,6 +743,114 @@ def spac_merger_vote_passed(title: str, snippet: str = "") -> bool:
     return False
 
 
+def announced_tender_relaxation(title: str) -> bool:
+    """The terms changed now, even if a later closing is only planned."""
+    text = compact_event_text(title)
+    return bool(
+        re.search(r"공개매수조건완화(?:$|[…⋯,·]|했다|결정)", text)
+        and not re.search(r"검토|요구|촉구|반대|부인|철회|취소|실패|무산|[?？]|"
+                          r"(?:완료|종결|종료|성공)(?!예정|추진|계획|목표|전망)", text)
+    )
+
+
+def acquisition_payment_completed(title: str, snippet: str = "") -> bool:
+    """Require payment of the acquisition price, not a deposit or a plan."""
+    headline = compact_event_text(title)
+    if not re.search(r"인수|거래종결", headline):
+        return False
+    paid = (r"인수(?:대금|잔금)(?:을)?(?:전액)?(?:[\d,.조억만원]+)?(?:을)?(?:전액)?"
+            r"(?:완납|(?:납입|지급)(?:을)?(?:완료|마쳤|마쳐|했다|했다고|하며|하고))"
+            r"(?:$|[.,…·]|했다|됐다|하고|다|다고)")
+    pending = r"앞서|당시|과거|지난(?:해|달|주|\d+월)|내일|예정|전망|목표|기대|일부|분할|잔여|실패|미납|불발|부인|계획|[?？]"
+    if re.search(pending, headline):
+        return False
+    if re.search(paid, headline):
+        return True
+    # A payment in the lead can corroborate a closing headline. Do not use
+    # body-only references to mark an approval or an old transaction as paid.
+    if not re.search(r"(?:인수|거래)(?:완료|종결)|인수대금(?:납입|지급)", headline):
+        return False
+    lead = compact_event_text(re.split(r"(?<!\d)\.|[!?…|\n]", snippet.strip(), maxsplit=1)[0])
+    return bool(re.search(paid, lead) and not re.search(pending, lead))
+
+
+_PENDING_APPROVAL = (
+    r"(?:결정|발표|확정|의결|통보)?[,·:…-]?(?:을|이|도|은|에|를|가|는)?"
+    r"(?:신청|요청|심사|대기|기다|지연|예정|추진|검토|가능|전망|확실시|계획|보류|연기|"
+    r"예상|관측|여부|필요|전|앞|임박|목표|기대|유력|대상|조건|시|돼야|되면|한다면|"
+    r"받으면|받아야|받지|하지|되지|실패|불발|못|취소|철회|될|할|되나|하나|[?？])"
+)
+
+
+def is_merger_remedy_supervision_reform(title: str, snippet: str = "") -> bool:
+    """A general merger-remedy rule change is not a company's merger review."""
+    headline = " ".join(str(title or "").split()).lower()
+    text = headline + " " + " ".join(str(snippet or "").split()).lower()
+    if not re.search(r"공정위|공정거래위원회", text):
+        return False
+    if not re.search(r"기업\s*결합|기업\s*인수[·\s]*합병|m&a|합병\s*조건", headline):
+        return False
+    if not re.search(r"시정\s*(?:조치|명령)|이행\s*(?:감독|점검)|감독\s*위원", text):
+        return False
+    # Headlines naming a particular company's merger cannot borrow a general
+    # rule-change paragraph to become a new policy event. A generic rule lead
+    # can use its current explanatory sentence as the reform evidence.
+    generic_lead = re.match(
+        r"^(?:(?:공정위|공정거래위원회)\s*[,，:]?\s*)?['‘\"“]?"
+        r"(?:기업\s*결합|기업\s*인수[·\s]*합병|m&a|합병\s*조건)", headline,
+    )
+    if not generic_lead:
+        return False
+    if re.search(r"명문화|행정\s*예고|근거\s*마련|보수.{0,20}승인\s*추진", headline):
+        return True
+    return bool(generic_lead and (
+        re.search(r"이번\s*(?:고시\s*)?개정|고시\s*개정안|행정\s*예고|개정안(?:은|에\s*따르면)|명문화|별도\s*규정.{0,12}마련", text)
+        or re.search(r"감독\s*위원.{0,16}(?:선임|선정|보수).{0,30}공정위\s*승인", text)
+        or re.search(r"전담\s*감시\s*기구\s*도입", headline)
+    ))
+
+
+def current_combination_approval(title: str, snippet: str = "") -> bool:
+    """A competition ruling in the headline or lead, not an earlier or pending step."""
+    headline = compact_event_text(title)
+    regulator = r"(?:공정위|공정거래위원회|기업결합)"
+    if not re.search(regulator, headline) and not re.search(regulator, compact_event_text(snippet)):
+        return False
+
+    if (is_merger_remedy_supervision_reform(title, snippet)
+            or re.search(r"기업결합승인(?:받고|이후|후)(?:시정조치|시정명령|이행감독)", headline)):
+        return False
+
+    def ruling(clause: str) -> bool:
+        if not re.search(regulator, clause) or not re.search(r"기업결합|인수|합병|매각|취득|주식교환", clause):
+            return False
+        if re.search(r"앞서|과거|당시|지난(?:해|달|주|\d+월)|주총|주주총회|이사회|안건소위|"
+                     r"불허|미승인|불승인|승인취소|승인철회", clause):
+            return False
+        for match in re.finditer(
+            r"(?:(?:공정위|공정거래위원회|기업결합|인수|합병|매각|취득|심사)(?:을|를|이|가|에대한)?"
+            r"(?:최종|전격|조건부|무조건)?승인|심사를마치고(?:이를)?승인|"
+            r"(?:심사|문턱)(?:을)?(?:통과|넘어|넘었)|인수(?:에)?문제없어)", clause
+        ):
+            if not re.match(_PENDING_APPROVAL, clause[match.end():]):
+                return True
+        return False
+
+    # A report of actual settlement supersedes clearance. A payment *due*
+    # tomorrow or the completion of the regulator's review is not settlement.
+    if re.search(r"(?:인수|매각|합병|거래|취득|납입|지급|주식교환|주식이전)(?:을|를)?(?:완료|종결|마무리)"
+                 r"(?!(?:를|을)?(?:예정|목표|임박|전망|앞|기대|계획))|무산|계약해지", headline) or acquisition_payment_completed(title):
+        return False
+    if ruling(headline):
+        return True
+    if not re.search(r"공정위|기업결합|인수|합병|매각|취득|주식교환", headline) or re.search(
+        r"승인|심사|주총|주주총회|이사회|본계약|계약체결|우선협상|불허|철회|부결|반대", headline
+    ):
+        return False
+    lead = re.split(r"(?<!\d)\.|[!?…|\n]", snippet.strip(), maxsplit=1)[0]
+    return ruling(compact_event_text(lead))
+
+
 def has_confirmed_regulatory_approval(value: str) -> bool:
     """Distinguish an approval outcome from an application or wait state."""
 
@@ -758,24 +866,6 @@ def has_confirmed_regulatory_approval(value: str) -> bool:
         "인수승인",
         "합병승인",
     )
-    pending_suffixes = (
-        "신청",
-        "요청",
-        "심사",
-        "대기",
-        "기다",
-        "지연",
-        "예정",
-        "추진",
-        "검토",
-        "가능성",
-        "전망",
-        "예상",
-        "관측",
-        "여부",
-        "필요",
-        "전",
-    )
     for term in approval_terms:
         if term == "합병승인" and re.search(r"스팩|spac", compact) and not re.search(
             r"공정위|금융위|거래소|당국|기업결합", compact
@@ -786,9 +876,7 @@ def has_confirmed_regulatory_approval(value: str) -> bool:
             index = compact.find(term, start)
             if index < 0:
                 break
-            suffix = compact[index + len(term) : index + len(term) + 12]
-            suffix = re.sub(r"^(?:을|를|이|가|은|는)", "", suffix)
-            if not any(suffix.startswith(value) for value in pending_suffixes):
+            if not re.match(_PENDING_APPROVAL, compact[index + len(term):]):
                 return True
             start = index + len(term)
     return False

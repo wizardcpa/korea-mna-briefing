@@ -1,0 +1,113 @@
+{
+  "2026-12-22": {
+    "run_id": "50922128472",
+    "cutoff": "2026-12-21T23:12:55.686116+00:00",
+    "cards": [
+      {
+        "delivery_id": 13,
+        "title": "더블유게임즈, 나스닥 상장 자회사 DDI 공개매수 조건 완화",
+        "event_id": "event:deal:ddi|더블유게임즈|acquisition",
+        "public_section": "국내 M&A",
+        "deal_status": "announced",
+        "transaction_parties": [
+          "더블유게임즈",
+          "ddi"
+        ],
+        "material_facts": [
+          "stage:confirmed",
+          "status:tender-offer"
+        ],
+        "published_at": "2026-12-21T17:10:00+09:00",
+        "url": "http://www.hansbiz.co.kr/news/articleView.html?idxno=896890",
+        "sample_lead": "더블유게임즈는 나스닥 상장 자회사 DDI의 공개매수 조건을 완화했다. 잔여 주식은 추후 취득할 계획이다."
+      },
+      {
+        "delivery_id": 17,
+        "title": "더블유게임즈, 더블다운 공개매수 조건 완화…연내 1차 거래 종결 추진",
+        "event_id": "event:ownership-transfer:더블다운",
+        "public_section": "M&A · 지역 확인 중",
+        "deal_status": "rumor",
+        "transaction_parties": [
+          "더블유게임즈",
+          "더블다운"
+        ],
+        "material_facts": [
+          "party:더블유게임즈",
+          "stage:ongoing",
+          "status:tender-offer"
+        ],
+        "published_at": "2026-12-22T08:10:00+09:00",
+        "url": "https://www.financialpost.co.kr/news/articleView.html?idxno=308053",
+        "sample_lead": "더블유게임즈가 더블다운 공개매수 조건을 완화했다. 연내 1차 거래 종결을 추진한다."
+      }
+    ]
+  },
+  "2026-12-23": {
+    "run_id": "51194479612",
+    "cutoff": "2026-12-22T23:12:43.748354+00:00",
+    "cards": [
+      {
+        "delivery_id": 2,
+        "title": "공정위, 다우-CJ 컨소시엄의 중앙일보 인수 승인",
+        "event_id": "event:article:8fe0b57c3b1b1f4752a98c6e",
+        "public_section": "국내 M&A",
+        "deal_status": "process",
+        "transaction_parties": [
+          "중앙일보"
+        ],
+        "material_facts": [
+          "control:control_transfer",
+          "stage:ongoing",
+          "status:preferred-bidder",
+          "status:regulatory-approved"
+        ],
+        "published_at": "2026-12-23T04:36:00+09:00",
+        "url": "https://www.donga.com/news/Economy/article/all/20261223/135251008/2",
+        "sample_lead": "공정위가 22일 중앙일보 기업결합을 승인했다. 앞서 다우키움·CJ 컨소시엄은 10월 19일 우선협상대상자로 선정됐다."
+      },
+      {
+        "delivery_id": 3,
+        "title": "공정위, 다우·CJ컨소시엄의 중앙일보 경영권 인수 승인",
+        "event_id": "event:ownership-transfer:중앙일보",
+        "public_section": "국내 M&A",
+        "deal_status": "process",
+        "transaction_parties": [
+          "다우",
+          "cj컨소시엄",
+          "중앙일보",
+          "cj"
+        ],
+        "material_facts": [
+          "condition:control-transfer",
+          "control:control_transfer",
+          "party:공정거래위원회",
+          "price:5200억원",
+          "stage:confirmed",
+          "status:completed",
+          "status:regulatory-approved"
+        ],
+        "published_at": "2026-12-22T23:53:00+09:00",
+        "url": "https://www.edaily.co.kr/News/Read?newsId=05352966645681144&mediaCodeNo=257",
+        "sample_lead": "22일 공정위는 중앙일보 경영권 인수에 대한 기업결합 심사를 마치고 이를 승인했다. 5200억원의 대금 납입은 23일 예정이다."
+      },
+      {
+        "delivery_id": 5,
+        "title": "다우키움·CJ, 중앙일보 인수 공정위 심사 통과…연내 워크아웃 마무리",
+        "event_id": "event:deal:cj|다우키움|acquisition",
+        "public_section": "국내 M&A",
+        "deal_status": "regulatory_review",
+        "transaction_parties": [
+          "다우키움",
+          "cj",
+          "중앙일보"
+        ],
+        "material_facts": [
+          "status:regulatory-review"
+        ],
+        "published_at": "2026-12-22T16:48:00+09:00",
+        "url": "http://www.iminju.net/news/articleView.html?idxno=174535",
+        "sample_lead": "공정위는 22일 중앙일보 인수 관련 기업결합을 최종 승인했다. 앞서 다우키움·CJ는 11월 5일 본계약을 체결했다."
+      }
+    ]
+  }
+}

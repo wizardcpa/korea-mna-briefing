@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 from time import sleep
 
 from newsclipper.business_calendar import KST
+from newsclipper.delivery_audit import delivery_pair_audit, duplicate_card_pairs
 from newsclipper.event_history import history_event_id
 from newsclipper.models import Briefing
 from newsclipper.renderers import (
@@ -118,6 +119,9 @@ class MorningReview:
         except Exception as exc:
             # No payloads, remote errors or credentials in Actions logs.
             info["error"] = type(exc).__name__
+        # Audit the actual render, including protected cards and fallback drafts.
+        pair_audit = delivery_pair_audit(outputs.get("json"))
+        result.source_statuses["delivery_pair_audit"] = pair_audit
         if info["decision"] == "reviewed":
             # Only inspect what survived the verified render. Do not treat
             # reciprocal suggestions or warnings on removed cards as leftovers.
@@ -130,7 +134,7 @@ class MorningReview:
                         snippets={row.item.url: row.item.raw_snippet for row in result.items},
                         published={row.item.url: row.item.published_at for row in result.items},
                     )
-                info["final_check"] = _final_check(packet, final, info)
+                info["final_check"] = _final_check(packet, final, info, pair_audit.get("duplicate_pairs", []))
             except Exception as exc:
                 # Auditing must never undo an already verified file swap.
                 info["final_check"] = {"error": type(exc).__name__}
@@ -140,12 +144,17 @@ class MorningReview:
         return result
 
 
-def _final_check(original, final, audit):
+def _final_check(original, final, audit, delivery_pairs=None):
     """Report pairs in the original request's ID space, including restored cards."""
     ids = {c["event_id"]: c["id"] for c in original["cards"] + original["held"]}
     remaining = {c["id"]: ids[c["event_id"]] for c in final["cards"]}
     pairs = {tuple(sorted((remaining[o["id"]], remaining[o["keep"]])))
              for o in final["options"] if o["reason"] == "duplicate"}
+    if delivery_pairs is None:
+        delivery_pairs = duplicate_card_pairs(final["cards"])
+    # Delivery positions are independent of any IDs carried over by a packet.
+    by_position = dict(enumerate(remaining.values(), 1))
+    pairs.update(tuple(sorted((by_position[left], by_position[right]))) for left, right in delivery_pairs)
     flags = sorted(f["id"] for f in audit["flags"]
                    if f["reason"] == "duplicate" and f["id"] in remaining.values())
     return {"cards": len(remaining), "duplicate_pairs": [list(pair) for pair in sorted(pairs)],

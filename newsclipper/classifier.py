@@ -3,6 +3,9 @@ from __future__ import annotations
 from newsclipper.editorial_updates import bidder_entry, disclosed_family_gift, loi_receipt, quoted_sale_subject, supervision_topic
 
 from newsclipper.event_semantics import (
+    announced_tender_relaxation,
+    acquisition_payment_completed,
+    current_combination_approval,
     spac_merger_vote_passed,
     completed_spac_milestones,
     has_ambiguous_rejected_bid_and_tender,
@@ -64,6 +67,8 @@ from newsclipper.transaction_evidence import (
     is_bidder_withdrawal,
 )
 from newsclipper.taxonomy import (
+    COMBINATION_APPROVAL_STAGE,
+    STATUS_REGULATORY_APPROVED,
     CONTROL_BUSINESS_TRANSFER,
     CONTROL_JOINT,
     CONTROL_NON_CONTROL,
@@ -1090,6 +1095,11 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         stage = STARTUP_VC_STAGE
         stage_tags = ["투자 유치"]
         taxonomy = infer_editorial_taxonomy(item, stage)
+    if taxonomy.deal_status == STATUS_REGULATORY_APPROVED:
+        stage, stage_tags = COMBINATION_APPROVAL_STAGE, [COMBINATION_APPROVAL_STAGE]
+    elif item.origin != "dart" and taxonomy.event_type == EVENT_MNA and announced_tender_relaxation(item.title):
+        stage, stage_tags = "확정 딜/공시", ["공개매수 조건 완화"]
+        taxonomy = replace(taxonomy, deal_status="announced")
     score = _score_item(item, stage, risk_tags)
     confidence = _confidence(item, stage, risk_tags)
     if taxonomy.event_type == EVENT_NON_DEAL:
@@ -1645,6 +1655,8 @@ def make_summary(
         return f"보도 기준 진행 중인 딜 또는 매각 가능성으로 분류됩니다: {base}"
     if stage == FAILED_DEAL_STAGE:
         return f"인수, 합병, 매각이 무산됐거나 후속 모니터링이 필요한 항목입니다: {base}"
+    if stage == COMBINATION_APPROVAL_STAGE:
+        return f"기업결합 승인이 확인된 건입니다: {item.title}"
     if stage == REGULATORY_STAGE:
         return f"기업결합 심사 또는 규제 변화와 연결된 항목입니다: {base}"
     if stage == GOVERNANCE_STAGE:
@@ -1756,6 +1768,10 @@ def _classify_stage(title: str, snippet: str, stage_keywords: dict[str, list[str
                 or ["거래 취소·부인"],
             )
         return "확정 딜/공시", ["공시"]
+    if current_combination_approval(title, snippet):
+        return COMBINATION_APPROVAL_STAGE, [COMBINATION_APPROVAL_STAGE]
+    if acquisition_payment_completed(title):
+        return "확정 딜/공시", ["인수대금 납입 완료"]
     if (is_operating_contract(title, snippet)
             or is_investment_recommendation_article(title, snippet)
             or is_business_dispute_without_current_deal(title, snippet)
@@ -2365,7 +2381,7 @@ def _score_item(item: NewsItem, stage: str, risk_tags: list[str]) -> int:
         score += 35
     if stage == "확정 딜/공시":
         score += 25
-    elif stage == REGULATORY_STAGE:
+    elif stage in {REGULATORY_STAGE, COMBINATION_APPROVAL_STAGE}:
         score += 20
     elif stage == "진행 중 딜/매각설":
         score += 12
@@ -2433,7 +2449,7 @@ def _confidence(item: NewsItem, stage: str, risk_tags: list[str]) -> str:
     if not _has_strong_transaction_signal(f"{item.title} {item.raw_snippet}"):
         return "보통" if stage != DEFAULT_STAGE else "낮음"
     confirmed_title_terms = ["완료", "계약 체결", "본계약", "거래 종결", "대금 완납", "잔금 완납", "공개매수", "합병 결정", "기업결합 승인"]
-    if stage in {REGULATORY_STAGE, "확정 딜/공시"} and not risk_tags and any(term in item.title for term in confirmed_title_terms):
+    if stage in {REGULATORY_STAGE, COMBINATION_APPROVAL_STAGE, "확정 딜/공시"} and not risk_tags and any(term in item.title for term in confirmed_title_terms):
         return "높음"
     if any(tag in risk_tags for tag in ["가능성", "알려졌다", "전해졌다", "루머"]):
         return "낮음"
