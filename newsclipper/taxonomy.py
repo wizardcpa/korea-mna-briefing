@@ -3625,6 +3625,9 @@ def infer_geography(item: NewsItem) -> str:
         # this transaction-specific direction instead of changing every use.
         return GEO_INBOUND
 
+    from newsclipper.target_market import foreign_partner_buyer
+    if foreign_partner_buyer(item):
+        return GEO_FOREIGN
     headline_geography = _headline_transaction_geography(transaction_geography_headline(item.title))
     if headline_geography:
         return headline_geography

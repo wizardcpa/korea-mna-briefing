@@ -20,7 +20,9 @@ KOREAN_WON_AMOUNT_PATTERN = re.compile(
     rf"|(?P<eok>{_AMOUNT_NUMBER})\s*억"
     rf")(?:\s*(?P<man>{_AMOUNT_NUMBER})\s*만)?"
     rf"\s*원?(?!\s*(?:{_AMOUNT_NUMBER})\s*(?:조|兆|억|만))"
-    r"(?!\s*(?:미\s*달러|달러|불|usd|유로|eur|엔(?:화)?|jpy|위안|cny|파운드|gbp))"
+    # A malformed "1.2억만불" is not 1.2억 원. Leave the foreign value
+    # unparsed rather than guessing which of the adjacent scales is correct.
+    r"(?!\s*(?:만\s*)?(?:미\s*달러|달러|불|usd|유로|eur|엔(?:화)?|jpy|위안|cny|파운드|gbp))"
     r"(?=$|[^\d])",
     flags=re.IGNORECASE,
 )
@@ -43,6 +45,15 @@ class ForeignCurrencyAmount:
     value: Decimal
 
 
+# These amounts are neither consideration nor evidence of transaction size.
+# Use the same exclusions when ranking the search results and the final cards.
+NON_CONSIDERATION_ROLES = frozenset({
+    "appraisal_rights", "guarantee", "investment_gain", "price_decrease", "price_increase",
+    "assets_under_management", "refund_claim", "market_turnover", "acquisition_budget",
+    "historical_estimate",
+})
+
+
 def financing_or_valuation_role(text: str, start: int, end: int) -> str:
     """Identify amounts that cannot support a transaction price on their own."""
     before, after = text[max(0, start - 55):start], text[end:end + 36]
@@ -55,6 +66,18 @@ def financing_or_valuation_role(text: str, start: int, end: int) -> str:
     debt = r"(?:차입금|차입액|차입잔액|부채(?:총액)?|빚(?:더미)?|대출잔액)"
     earnings = r"(?:회계(?:상)?이익|영업(?:이익|익)|순이익|매각차익|처분이익)"
     tail = re.sub(r"\s", "", after)
+    if re.search(r"(?:거론된|거론됐던|거론되던)(?:예상)?(?:매각가|인수가)(?:는|격은)?$", label):
+        return "historical_estimate"
+    if (re.search(r"(?:투자차익|매각차익|처분차익)" + suffix, label)
+            or re.match(r"(?:원)?(?:규모)?(?:의)?(?:투자차익|매각차익|처분차익)", tail)):
+        return "investment_gain"
+    # "가격 100억 낮춰" describes the size of a change. "100억으로
+    # 낮춰" gives the revised consideration and must remain a price.
+    if re.search(r"(?:인수|매각|거래|양수|양도|처분)(?:가(?:격)?|대금|금액|액)(?:을|를)?(?:약|총)?$", label):
+        if re.match(r"(?:원)?(?:이나|가량|만큼)?(?:낮춰|낮췄|깎아|인하|하향|감액)", tail):
+            return "price_decrease"
+        if re.match(r"(?:원)?(?:이나|가량|만큼)?(?:올려|올렸|인상|상향|증액)", tail):
+            return "price_increase"
     # Appraisal rights and payment guarantees are separate obligations even
     # when the same headline also contains the actual consideration.
     obligation = r"(?:주식)?매수청구(?:권)?(?:행사)?(?:금액|액|규모|대금)?"
@@ -65,6 +88,12 @@ def financing_or_valuation_role(text: str, start: int, end: int) -> str:
             or re.match(r"(?:규모)?(?:의)?" + guarantee, tail)
             or re.match(r"(?:까지|한도로|을|를)?보증", tail)):
         return "guarantee"
+    if (re.match(r"(?:원)?(?:규모)?(?:를|을)?(?:굴리는|운용하는|운용중인)", tail)
+            or re.search(r"(?:운용자산|수탁고|운용규모|aum)" + suffix, label, re.I)):
+        return "assets_under_management"
+    if (re.match(r"(?:원)?(?:의|을|를)?(?:돌려달|돌려받|돌려줘|반환(?:소송|요구|청구|분쟁))", tail)
+            or re.search(r"(?:반환청구액|환급요구액)" + suffix, label)):
+        return "refund_claim"
     # An insurer's regulatory capital is a balance, even when a headline
     # puts it directly after acquisition or merger language.
     if re.search(r"(?:기본자본|보완자본|보통주자본)(?:금액|잔액)?"
@@ -100,6 +129,12 @@ def financing_or_valuation_role(text: str, start: int, end: int) -> str:
         return "price_range"
     if re.match(r"\s*(?:원)?(?:대\s*)?대어", after):
         return "enterprise_value"
+    # An exchange quote can recap an old deal next to today's traded shares.
+    # A bare 거래대금 is still eligible for the negotiated consideration.
+    if re.search(r"\d주(?:가|는)?거래(?:됐|되었)(?:으며|고|다)[,.;]?거래대금" + suffix, label):
+        return "market_turnover"
+    if re.match(r"(?:원)?(?:의|규모의)?실탄", tail):
+        return "acquisition_budget"
     if re.search(r"(?:\bPF\b|프로젝트\s*파이낸싱)(?:\s*대출)?\s*$", before, re.I):
         return "financing"
     if re.match(r"\s*(?:(?:규모(?:의)?|어치)\s*)?(?:EB\b|교환사채)\s*(?:를\s*)?인수", after, re.I):

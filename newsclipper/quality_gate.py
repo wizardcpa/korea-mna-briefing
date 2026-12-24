@@ -34,7 +34,7 @@ from newsclipper.amounts import (
 )
 from newsclipper.transaction_claims import amount_role_claims
 from newsclipper.geography_evidence import validated_geography_parties
-from newsclipper.target_market import needs_participant_review
+from newsclipper.target_market import needs_participant_review, verified_cross_border_asset
 from newsclipper.dart_details import is_dart_schema_label_value
 from newsclipper.event_history import (
     _material_additions,
@@ -1661,6 +1661,8 @@ def _geography_reason(
             event_id,
         )
         if {"korean", "foreign"}.issubset(curated_geographies):
+            return ""
+        if verified_cross_border_asset(cluster):
             return ""
         # A classifier geography is only a discovery hint.  A foreign brand
         # in a customer or market description cannot prove that the actual

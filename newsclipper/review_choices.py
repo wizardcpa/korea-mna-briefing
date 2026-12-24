@@ -6,7 +6,7 @@ import re
 
 from newsclipper.event_semantics import current_combination_approval, is_operating_contract
 from newsclipper.merger_coverage import matches_merger_decision
-from newsclipper.non_transaction import non_transaction_reason
+from newsclipper.non_transaction import non_transaction_reason, review_background_claim
 from newsclipper.transaction_pairs import same_deal_update, transaction_pair
 
 _BINDING = {"date", "run_id", "attempt", "test", "digest"}
@@ -152,6 +152,19 @@ def _non_deal(reason, card, quote, packet, source):
                  "new_development")
         _require(card["deal_status"] in {"announced", "unknown", "process"}
                  or (card["deal_status"] == "signed" and is_operating_contract(title)), "protected_stage")
+        if claim := review_background_claim(title):
+            _, event_type, value = claim
+            _require(source.get("event_type") == event_type, "different_event_type")
+            _require(all(title.startswith(name + ",") or title.startswith(name + "，")
+                         for name in source.get("transaction_parties", [])), "different_parties")
+            _require(all(link.get("title") == title for link in source.get("source_links", [])),
+                     "new_development")
+            allowed = {"status:observed"}
+            if value:
+                allowed.update({"status:funding-process", "price:" + value,
+                                "amount:krw:" + value[:-1], "funding-target:krw:" + value[:-1]})
+            _require(set(source.get("material_facts", [])) <= allowed, "distinct_terms")
+            return
         _require(not any(f.startswith(("round:", "round-tranche:", "amount:", "stake-ratio:", "condition:",
                                       "control:control_transfer", "status:completed", "status:failed",
                                       "status:regulatory-approved", "status:tender-offer"))
@@ -160,7 +173,7 @@ def _non_deal(reason, card, quote, packet, source):
     _require(card["deal_status"] not in {"signed", "completed", "terminated"}, "protected_stage")
     _require(not _MILESTONE.search(title), "distinct_milestone")
     if reason == "non_transaction":
-        _require(quote in title)
+        _require(quote == title, "headline_required")
         _require(not re.search(r"본계약|우선협상|추가\s*투자|계약금|매각가|공개매수|지분율", title))
         # The quoted headline must itself identify the non-deal subject.
         _require((_CASE.search(quote) and re.search(r"기소|실형|징역|구속", quote))
@@ -177,6 +190,8 @@ def _non_deal(reason, card, quote, packet, source):
     if reason != "retrospective":
         _require(not {"status:contract", "status:completed", "status:failed"}.intersection(card.get("facts", [])))
     if reason == "retrospective":
+        # A holding period describes the return on today's disposal.
+        _require(not re.search(r"매각(?:해|으로).{0,30}\d+년\s*만에.{0,12}회수", title), "current_transfer")
         # “N년 만에 매각” dates the current action. “인수 N년 만에 첫 수출”
         # describes an earlier acquisition behind a different story.
         _require(not re.search(r"\d+년\s*만에\s*(?:지분\s*(?:전량\s*)?)?(?:매각|인수|양도|양수|취득|처분)", title),
@@ -191,6 +206,10 @@ def _non_deal(reason, card, quote, packet, source):
     elif reason == "market_only":
         _require(quote in title and _MARKET.search(quote))
     elif reason == "support_only":
+        if packet.get("review_scope") == "all_cards":
+            _require(not any(f.startswith(("round:", "round-tranche:", "amount:", "stake-ratio:",
+                                           "condition:", "status:tender-offer", "status:regulatory-approved"))
+                             for f in source.get("material_facts", [])), "distinct_terms")
         _require(quote in title and _SUPPORT.search(quote))
     elif reason == "repeated":
         _require(quote in title and any(n in quote.casefold() for n in _names(card)))

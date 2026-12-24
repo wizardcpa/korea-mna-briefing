@@ -21,6 +21,7 @@ from functools import wraps
 from time import perf_counter
 from newsclipper import regex as re
 from newsclipper.tender_results import result_for_items, result_terms
+from newsclipper.tender_refiling import renewed_tender
 from newsclipper.transaction_dossiers import displayed_disposal_prices, internal_merger_terms
 from newsclipper.dedupe import independent_publisher_count
 from newsclipper.termination_evidence import termination_evidence
@@ -32,6 +33,7 @@ from newsclipper.target_market import (
     needs_participant_review,
     korean_unlocated_target_signal,
     foreign_only_transaction_text,
+    foreign_partner_buyer,
     foreign_transaction_signal,
     target_market_label,
 )
@@ -44,6 +46,7 @@ from urllib.parse import urlsplit
 
 from newsclipper.acquisition_inquiry import acquisition_inquiry_evidence
 from newsclipper.amounts import (
+    NON_CONSIDERATION_ROLES,
     financing_or_valuation_role,
     KOREAN_WON_AMOUNT_PATTERN,
     format_korean_won_amount,
@@ -3624,7 +3627,7 @@ def _is_counterpartyless_completion_report(item: ClassifiedItem) -> bool:
 
 def _is_non_mna_self_share_dart_cluster(cluster: IssueCluster) -> bool:
     dart_items = [item for item in cluster.items if item.item.origin == "dart"]
-    if not dart_items or len(dart_items) != len(cluster.items):
+    if not dart_items or len(dart_items) != len(cluster.items) or renewed_tender(dart_items):
         return False
     return all(
         item.item.metadata.get("non_mna_corporate_action") is True
@@ -4165,6 +4168,14 @@ def _cluster_primary_item(cluster: IssueCluster) -> ClassifiedItem:
         return max((row for row in cluster.items if row.item.url in plan["urls"]),
                    key=lambda row: ("실사" in row.item.title, _cluster_item_sort_key(row)))
     primary = _cluster_editorial_item(cluster)
+    if primary.deal_status == STATUS_REGULATORY_APPROVED and primary.item.origin != "dart":
+        filings = [r for r in cluster.items if r.item.origin == "dart"]
+        if len(filings) == 1:
+            _, terms = corrected_share_schedule(filings[0].item)
+            if terms and all(r is filings[0] or (
+                    r.deal_status == STATUS_REGULATORY_APPROVED and terms["target"] in r.item.title
+            ) for r in cluster.items):
+                return filings[0]
     if primary.item.origin != "dart" and primary.deal_status == "process":
         filings = [r for r in cluster.items if r.item.origin == "dart"]
         if (len(filings) == 1 and corrected_share_schedule(filings[0].item)[0]
@@ -4293,6 +4304,8 @@ def _dart_correction_summary(metadata: dict) -> tuple[str, set[str]]:
         before, after = _correction_value(str(change.get("before", ""))), _correction_value(str(change.get("after", "")))
         label = re.sub(r"\((?:주|원)\)$", "", str(change.get("item", ""))).strip()
         if is_owner_date_field(label):
+            continue
+        if any(re.fullmatch(r"\(?주\s*\d+\)?\s*정정\s*[전후]", v) for v in (before, after)):
             continue
         if re.search(r"대금|금액|가액", label) and all(re.fullmatch(r"[\d,]{11,}원?", value) for value in (before, after)):
             before, after = _short_won(before), _short_won(after)
@@ -5068,6 +5081,8 @@ def _structured_korean_transaction_party_present(cluster: IssueCluster) -> bool:
         }:
             return True
         metadata = classified.item.metadata
+        if foreign_partner_buyer(classified.item):
+            continue
         scoped_title = transaction_geography_headline(classified.item.title)
         if _party_matches_known_korean_term(scoped_title):
             return True
@@ -5232,7 +5247,7 @@ def _amount_is_transaction_value(
     end: int,
 ) -> bool:
     if (amount_is_share_cancellation(title, start, end)
-            or financing_or_valuation_role(title, start, end) in {"appraisal_rights", "guarantee"}):
+            or financing_or_valuation_role(title, start, end) in NON_CONSIDERATION_ROLES):
         return False
     amount_spans = [
         match.span()
@@ -6446,6 +6461,7 @@ def _telegram_cluster_related_company_candidates(cluster: IssueCluster) -> list[
 
 
 _NON_PARTY_TERMS = frozenset({"간접", "직접", "cb", "eb", "bw", "전환사채", "교환사채", "보통주", "금융", "it", "목적",
+                              "광구", "가스전", "유전",
                               "노조", "노동조합", "사측", "회사측", "vc", "cvc", "벤처캐피털", "벤처캐피탈",
                               "기업형 벤처캐피탈", "기업형 벤처캐피털", "투자자", "투자사"})
 
@@ -7571,6 +7587,8 @@ def _article_id(item: ClassifiedItem) -> str:
 def _cluster_transaction_parties(cluster: IssueCluster) -> list[str]:
     if len(cluster.items) == 1:
         item = cluster.items[0].item
+        if buyer := foreign_partner_buyer(item):
+            return [buyer]
         if item.origin != "dart" and (parties := named_share_sale(item.title, item.raw_snippet)):
             return list(parties)
     if review := proposal(cluster):

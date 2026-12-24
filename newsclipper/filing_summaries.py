@@ -288,14 +288,25 @@ def corrected_share_schedule(filing: NewsItem) -> tuple[str, dict]:
     fields, roles = meta.get("transaction_material_fields"), meta.get("transaction_party_roles")
     changes = meta.get("dart_correction_changes")
     if (not action or not isinstance(fields, dict) or not isinstance(roles, dict)
-            or not isinstance(changes, list) or len(changes) != 1 or not isinstance(changes[0], dict)
+            or not isinstance(changes, list) or not changes or not all(isinstance(c, dict) for c in changes)
             or re.search(r"철회|해제|취소|완료|종결에\s*따른", form + str(meta.get("dart_correction_reason") or ""))):
         return "", {}
     buying = action[1] in {"취득", "양수"}
     target = fields.get("target")
+    # A direct acquisition decision can name only the target in the role
+    # table. Require the issuer/target pair and a corroborating date change.
+    direct = (action[1] == "취득" and meta.get("dart_detail_status") == "ok"
+              and meta.get("dart_report_family") == "타법인주식및출자증권취득결정"
+              and fields.get("parties") == [issuer, target] and roles == {"target": [target]}
+              and re.search(r"선행조건\s*충족에\s*따른\s*취득\s*예정일자?\s*변경",
+                            str(meta.get("dart_correction_reason") or "")))
+    if direct:
+        changes = [c for c in changes if not (
+            re.fullmatch(r"기타\s*투자판단과\s*관련한\s*중요사항", str(c.get("item", "")))
+            and "취득예정일자" in re.sub(r"\s", "", str(c.get("after", ""))))]
     if (not isinstance(target, str) or not _legal_name(target) or is_form_label(target)
             or _same_legal_name(issuer, target) or roles.get("target") != [target]
-            or roles.get("buyer" if buying else "seller") != [issuer]):
+            or len(changes) != 1 or (not direct and roles.get("buyer" if buying else "seller") != [issuer])):
         return "", {}
     row = changes[0]
     if re.sub(r"\s+", "", str(row.get("item"))) not in {action[1] + "예정일자", action[1] + "예정일"}:

@@ -59,8 +59,9 @@ PART = r"(?:(?:경영권|지분(?:\s*(?:[\d.]+%|전량))?)(?:을|를)?\s*)?"
 PRICE = r"(?:[\d.,]+\s*(?:조|억|만|천|원|달러|엔|유로|파운드|대|에|\s|\d|,|\.)*\s*)?"
 ACTION = r"(?:공개매수|인수|매입|재?매각|양도|흡수합병)"
 PLACES = "|".join(PLACE)
-ASSET = re.compile(rf"[,，]\s*(?P<place>{PLACES})\s+(?P<asset>(?:소재\s+)?(?:셰일가스|유전|가스전|"
-                   rf"광산|생산시설|공장|물류센터|데이터센터)(?:\s*생산자산)?)\s*(?:을|를)?\s*{ACTION}")
+ASSET = re.compile(rf"[,，]\s*(?P<place>{PLACES})\s+(?:(?:해상|육상)\s+(?=유전|가스전|광구))?"
+                   rf"(?P<asset>(?:소재\s+)?(?:셰일가스|유전|가스전|광구|광산|생산시설|공장|물류센터|데이터센터)"
+                   rf"(?:\s*생산자산)?)\s*(?:을|를)?\s*{PART}{PRICE}{ACTION}")
 # 12/02 "오케스트라PE, 日 동관 제조기업 KMCT 인수", "'日 최대 동관 제조사' KMCT":
 # a descriptive phrase ending in a company noun may sit between place and name.
 NAMED_TARGET = re.compile(rf"[,，]\s*{Q}(?P<place>{PLACES})\s+(?:(?:현지\s+)?(?:기업|회사|스타트업)\s+|"
@@ -123,7 +124,7 @@ _PARTY = r"[A-Za-z가-힣0-9][A-Za-z가-힣0-9&.-]{1,45}"
 _ACTOR = re.compile(rf"^(?:\[[^\]]+\]\s*)*{Q}(?P<actor>{_PARTY}){Q}\s*[,，]\s*")
 _CONTROL_SALE = re.compile(_ACTOR.pattern + r"경영권\s*매각\s*(?:추진|절차|검토|착수)")
 _ACQUIRED = re.compile(rf"(?<![A-Za-z가-힣0-9]){Q}(?P<target>{_PARTY}?){Q}(?:을|를)?\s+{PART}"
-                       rf"{PRICE}(?P<action>공개매수|인수|매입|매각|양도)(?=$|[\s,…⋯]|에|를|합의|계약|검토|추진)")
+                       rf"{PRICE}(?P<action>공개매수|인수|매입|매각|양도)(?=$|[\s,…⋯]|에|를|합의|계약|검토|추진|가격\s*\d)")
 _UNBOUND = {"자회사", "현지법인", "사업부", "계열사", "저축은행", "업체", "스타트업", "경영권", "공장",
             "지분", "기업", "회사", "사업", "대상회사", "공개매수", "주식", "기업가치", "최대주주"}
 _INCIDENTAL = re.compile(r"당시|지난해|재작년|과거|한때|인수\s*(?:때|이후|효과|자문|금융|지원)|매각\s*자문")
@@ -801,6 +802,27 @@ def prepare_target_markets(clusters, as_of: date):
             member.item.metadata["_publication_target_market"] = result
 
 
+def verified_cross_border_asset(cluster):
+    """Require a dated Korean actor profile and a located object in that actor's deal."""
+    market = cluster.representative.item.metadata.get("_publication_target_market") or {}
+    if (market.get("market") != "overseas" or market.get("korea_link") is not True
+            or not market.get("country") or market.get("foreign_only")):
+        return False
+    located = {(e.get("source_url"), e.get("target")) for e in market.get("evidence", ())
+               if e.get("country") == market["country"] and e.get("basis") in {"located_asset", "located_target"}}
+    for row in cluster.items:
+        item = row.item
+        trade = _article_trade(item)
+        if (not trade or trade[0] not in {"buyer", "seller"} or (item.url, trade[2]) not in located
+                or not item.published_at):
+            continue
+        profiles = _profiles(item.published_at.astimezone(KST).date())
+        if any(r["relationship"] == "exact_legal_entity" and r["country"] == "KR"
+               and trade[1] in _profile_names(r) for r in profiles):
+            return True
+    return False
+
+
 def needs_participant_review(cluster):
     """Defer foreign size limits for a named actor until the listed-issuer check."""
     market = cluster.representative.item.metadata.get("_publication_target_market")
@@ -958,6 +980,8 @@ def _cluster_texts(cluster):
 
 def foreign_transaction_signal(cluster) -> bool:
     """A foreign currency amount or foreign place is mentioned by a card's articles."""
+    if any(foreign_partner_buyer(row.item) for row in cluster.items):
+        return True
     return any(_FOREIGN_CURRENCY.search(text) or _FOREIGN_PLACE.search(text) for text in _cluster_texts(cluster))
 
 
@@ -971,6 +995,8 @@ _FOREIGN_COUNTERPARTY = re.compile(
 
 def foreign_target_signal(cluster) -> bool:
     """A foreign amount or place that could locate the acquired business itself."""
+    if any(foreign_partner_buyer(row.item) for row in cluster.items):
+        return True
     for text in _cluster_texts(cluster):
         text = _FOREIGN_COUNTERPARTY.sub(" ", text)
         if (_FOREIGN_CURRENCY.search(text) or _FOREIGN_PLACE.search(text) or _FOREIGN_ENTITY_SUFFIX.search(text)
@@ -1043,6 +1069,30 @@ def _korean_transaction_signal(title: str, snippet: str) -> bool:
     return False
 
 
+_FOREIGN_LOCATIONS = "|".join(value for code, value in _PLACES.items() if code != "KR") + "|폴란드"
+_PARTNER_ACQUISITION = re.compile(
+    r"""^\s*['‘"“](?P<relation>[^'‘’"“”]{2,50}\s+(?:파트너사?|협력사|고객사|공급사))['’"”]\s*"""
+    rf"(?P<deal>(?P<country>{_FOREIGN_LOCATIONS})\s+(?P<buyer>[가-힣A-Za-z0-9.-]{{2,30}})\s*[,，]\s*"
+    rf"(?:{_FOREIGN_LOCATIONS}|[동서남북]?유럽|동남아)\s+[가-힣]{{0,8}}(?:기업|업체|회사)\s+인수(?:\s*(?:추진|검토))?)\s*$"
+)
+
+
+def foreign_partner_buyer(item) -> str:
+    """A quoted commercial partner is not a bidder in a separate overseas deal."""
+    match = _PARTNER_ACQUISITION.match(item.title)
+    if not match or item.origin == "dart" or re.search(r"인수|매각|지분|합작|공동|투자|컨소시엄", match["relation"]):
+        return ""
+    # "폴란드 국내 기업" describes the explicitly named buyer country.
+    lead = re.sub(re.escape(match["country"]) + r"\s+국내", match["country"], item.raw_snippet)
+    if (any(str(item.metadata.get(f"{role}_country", "")).upper() in {"KR", "KOR", "KOREA", "SOUTH KOREA"}
+            for role in ("buyer", "seller", "target"))
+            or _korean_transaction_signal(match["deal"], lead)
+            or re.search(r"공동|컨소시엄|합작|매각|매도|양도", lead)
+            or any(row["country"] == "KR" for row in validated_geography_parties(item))):
+        return ""
+    return match["buyer"]
+
+
 def foreign_only_transaction_text(cluster) -> bool:
     """Foreign amounts or places, with no won amount and no Korean context in the deal.
 
@@ -1052,7 +1102,8 @@ def foreign_only_transaction_text(cluster) -> bool:
     texts = _cluster_texts(cluster)
     if not texts or not foreign_transaction_signal(cluster):
         return False
-    return not any(_korean_transaction_signal(member.item.title, member.item.raw_snippet)
+    return not any(not foreign_partner_buyer(member.item)
+                   and _korean_transaction_signal(member.item.title, member.item.raw_snippet)
                    for member in cluster.items if member.item.origin != "dart")
 
 

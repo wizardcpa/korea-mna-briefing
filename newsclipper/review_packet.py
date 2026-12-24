@@ -130,7 +130,14 @@ def _card(card: dict, number: int, snippets: dict[str, str], names: set[str]) ->
     return row
 
 
-def build_packet(briefing_json: dict, *, run_id: str, attempt: str,
+def _watch_priority(row):
+    # A single report about a Korean buyer/seller can matter more than a
+    # syndicated recap. Preserve an actionable shortlist when space is tight.
+    active = row["reason"] not in {"observed", "unchanged", "no_visible_material_delta"}
+    return (active and row["section"] == "한국 연계 M&A", row["restorable"], active, row["sources"])
+
+
+def build_packet(briefing_json: dict, *, run_id: str, attempt: str, quality_review=(),
                  prior_receipts: Path | None = None, test: bool = False,
                  snippets: dict[str, str] | None = None,
                  published: dict[str, datetime | None] | None = None) -> dict:
@@ -150,16 +157,23 @@ def build_packet(briefing_json: dict, *, run_id: str, attempt: str,
         raise ValueError("Duplicate delivery identity")
     selection = briefing_json.get("source_statuses", {}).get("selection", {})
     excluded = {e["event_id"]: e["reason"] for e in selection.get("excluded_events", [])}
+    blocks = {entry["event_id"]: entry.get("reason_codes", []) for entry in quality_review}
     held = []
     for e in briefing_json.get("events", []):
         if e["event_id"] in visible:
             continue
         reason = excluded.get(e["event_id"])
-        held.append({"title": _label(e["title"], 100), "section": e.get("public_section", ""),
-                     "sources": e.get("article_count", 1), "reason": reason or e.get("status", "unknown"),
-                     "restorable": reason in {"total_cap", "overseas_cap"} and not protected_card(e),
-                     "event_id": e["event_id"]})
-    held.sort(key=lambda e: (e["restorable"], e["sources"]), reverse=True)
+        event_id = e["event_id"]
+        fresh = e.get("status") not in {"observed", "unchanged"}
+        eligible = (fresh and event_id not in blocks and reason in {"total_cap", "overseas_cap"}
+                    and not protected_card(e))
+        row = {"title": _label(e["title"], 100), "section": e.get("public_section", ""),
+               "sources": e.get("article_count", 1), "reason": reason or e.get("status", "unknown"),
+               "restorable": eligible, "event_id": event_id}
+        if event_id in blocks:
+            row["checks"] = [s for s in blocks[event_id] if re.fullmatch(r"[a-z_]{1,60}", s)][:3]
+        held.append(row)
+    held.sort(key=_watch_priority, reverse=True)
     for n, row in enumerate(held, len(cards) + 1):
         row["id"] = n
     packet = {
