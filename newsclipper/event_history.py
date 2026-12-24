@@ -15,6 +15,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from newsclipper import regex as re
 from newsclipper.tender_terms import review_tender_terms
 from newsclipper.tender_results import result_for_items, result_terms
+from newsclipper.tender_refiling import renewed_tender
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -939,6 +940,10 @@ def evaluate_event_history(
                                           row.item.title)
                             for row in current_items[event_id])):
                 previous_facts.discard("status:failed")
+            # An original report filed after the result of a prior offer is
+            # a new visible filing, even if the target and terms are unchanged.
+            if not exact_articles_were_already_observed and renewed_tender(current_items[event_id]):
+                previous_facts.discard("status:tender-offer")
             # A parser correction over the exact same URL/title set cannot
             # prove that a failed or completed transaction actually restarted.
             if (
@@ -2715,6 +2720,12 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             continue
         if has_cleared_transaction_challenge(item.title):
             facts.add("condition:litigation-cleared")
+        if (item.origin != "dart" and re.search(r"낮춰|낮췄|깎아|인하|하향|감액|올려|올렸|인상|상향|증액", item.title)
+                and not re.search(r"요구|촉구|검토|거론|계획|예정|가능성|부인|무산|전망|[?？]", item.title)):
+            for amount in iter_korean_won_amounts(item.title):
+                role = financing_or_valuation_role(item.title, amount.start, amount.end)
+                if role in {"price_decrease", "price_increase"}:
+                    facts.add(f"condition:{role.replace('_', '-')}:{canonical_korean_won_amount(amount.eok)}")
         facts.update(
             "party:" + _normalize_material_text(canonical_company_name(party) or party)
             for party in current_consortium_participants(item.title)

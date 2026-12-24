@@ -1044,6 +1044,9 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
     if item.origin != "dart" and contract_termination(item.title, item.raw_snippet):
         stage, stage_tags = FAILED_DEAL_STAGE, ["계약 해지"]
         taxonomy = replace(taxonomy, event_type=EVENT_MNA, deal_status="failed", story_role="transaction")
+    if item.origin != "dart" and (followup := _discontinued_deal_followup(item.title)):
+        stage, stage_tags = FAILED_DEAL_STAGE, [followup]
+        taxonomy = replace(taxonomy, event_type=EVENT_MNA, deal_status="failed", story_role="transaction")
     if taxonomy.event_type == EVENT_NON_DEAL and is_retrospective_business_profile(item.title):
         stage, stage_tags = DEFAULT_STAGE, []
     if taxonomy.event_type == EVENT_MARKET_INSIGHT and is_multi_target_deal_outlook(item.title):
@@ -1221,6 +1224,17 @@ def _is_post_acquisition_promotion(title: str, snippet: str) -> bool:
         return False
     return not re.search(r"(?:추가|잔여)\s*지분.{0,15}(?:취득|인수|매입)|(?:이번|신규|추가)\s*(?:유상증자|합병|인수)|"
                          r"지분.{0,12}추가\s*(?:취득|인수|매입)|합병\s*(?:결의|승인)|영업권\s*손상", snippet)
+
+
+def _discontinued_deal_followup(title: str) -> str:
+    """A refund dispute or pivot after dropping a bid is no live signing."""
+    if re.search(r"재계약|다시\s*인수|새\s*계약|재추진|재개|재협상|무산설|사실무근", title):
+        return ""
+    if re.search(r"(?:인수|매각)\s*계약(?:을)?\s*깨고.{0,28}(?:돌려달|반환\s*(?:요구|청구))", title):
+        return "계약 해제 후 반환 요구"
+    if re.search(r"""M&A['’"]?\s*를?\s*접고.{0,25}내실\s*(?:다지|다진)""", title, re.I):
+        return "인수 추진 중단 후속"
+    return ""
 
 
 def is_relevant(

@@ -4,6 +4,7 @@ from newsclipper.package_followups import group_reported_packages
 from newsclipper.sale_packages import fold_sale_packages
 
 from newsclipper.tender_results import bind_tender_results
+from newsclipper.tender_refiling import bind_renewed_tenders
 from newsclipper.editorial_updates import bind_corrected_payment_schedules, bind_superseded_loi_questions
 from newsclipper.termination_evidence import bind_termination_evidence
 from newsclipper.share_exchange import bind_share_exchange_updates
@@ -17,7 +18,7 @@ from copy import deepcopy
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from newsclipper.amounts import financing_or_valuation_role, iter_korean_won_amounts
+from newsclipper.amounts import NON_CONSIDERATION_ROLES, financing_or_valuation_role, iter_korean_won_amounts
 from newsclipper.classifier import classify_item, is_relevant
 from newsclipper.config import load_queries, load_sources
 from newsclipper.dedupe import canonical_article_url_key
@@ -247,6 +248,7 @@ def run_pipeline(
     )
     previous_events = load_event_ledger(event_ledger_path)["events"] if event_ledger_path is not None else {}
     bind_merger_completions(classification_items, previous_events, collection_cutoff_at)
+    bind_renewed_tenders(classification_items, previous_events, collection_cutoff_at)
     bind_corrected_payment_schedules(classification_items)
     bind_share_exchange_updates(classification_items)
     bind_tender_results(classification_items)
@@ -3383,7 +3385,7 @@ def _transaction_materiality_won(text: str) -> float:
         before = re.split(r"[,;·…!?]", normalized[left:start])[-1][-24:]
         after = re.split(r"[,;·…!?]", normalized[end:right])[0][:24]
         if (_is_non_deal_materiality_amount(before, after)
-                or financing_or_valuation_role(text, start, end) in {"appraisal_rights", "guarantee"}):
+                or financing_or_valuation_role(text, start, end) in NON_CONSIDERATION_ROLES):
             continue
         values.append(value)
     return max(values, default=0.0)

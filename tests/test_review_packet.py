@@ -33,6 +33,25 @@ class ReviewPacketTests(TestCase):
     def packet(self, **kwargs):
         return build_packet(self.briefing, run_id="999", attempt="2", **kwargs)
 
+    def test_korean_linked_and_eligible_watch_survive_truncation_without_waiving_checks(self):
+        self.briefing["events"] = [dict(card(str(i), "기발송 기사"), status="unchanged", article_count=90)
+                                   for i in range(60)]
+        self.briefing["events"].extend([
+            dict(card("deal", "한빛전자, 해외기업 지분 인수"), public_section="한국 연계 M&A"),
+            dict(card("extra", "별도 계약"), material_facts=["status:contract"]),
+        ])
+        self.briefing["source_statuses"]["selection"] = {"excluded_events": [
+            {"event_id": k, "reason": "total_cap"} for k in ("deal", "extra", "1")]}
+        packet = self.packet(quality_review=[
+            {"event_id": "deal", "reason_codes": ["conflicting_amounts", "https://example.org"]}])
+        first, second, *others = packet["held"]
+        self.assertEqual((first["event_id"], first["checks"]), ("deal", ["conflicting_amounts"]))
+        self.assertFalse(first["restorable"])
+        self.assertEqual(second["event_id"], "extra")
+        self.assertTrue(second["restorable"])
+        self.assertFalse(any(row["restorable"] for row in others))
+        self.assertEqual(packet_digest(packet), packet["digest"])
+
     def test_binding_order_and_minimal_data(self):
         packet = self.packet(test=True, snippets={
             "https://news.example/a": "본문 확인 한빛전자 2020년 인수 test@example.org 010-1234-5678 " + "가" * 200 + "PRIVATE",

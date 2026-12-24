@@ -177,6 +177,52 @@ class MorningReviewTests(TestCase):
             self.assertEqual(result.source_statuses["morning_review"]["restored"], [])
             self.assertEqual(self.outputs["telegram"].read_text(), "bc")
 
+    def test_unused_capacity_allows_an_approved_watch_even_without_a_hold(self):
+        extra = {"event_id": "x", "title": "보류 후보", "public_section": "국내 M&A"}
+        self.draft.source_statuses["selection"].update(total_limit=4, excluded_events=[dict(extra, reason="total_cap")])
+        self.draft.source_statuses["preflight"]["telegram_section_policy_excluded_count"] = 1
+        source = json.loads(self.outputs["json"].read_text())
+        source["source_statuses"] = self.draft.source_statuses
+        self.outputs["json"].write_text(json.dumps(source))
+
+        def response(path):
+            return json.dumps(dict(json.loads(self.response(path)), holds=[])).encode()
+
+        def render(briefing, directory):
+            briefing.delivered_event_facts["x"] = ["status:contract"]
+            return self.files(directory, self.cards + [extra])
+
+        self.read.side_effect = response
+        with patch.object(mr, "write_outputs", side_effect=render):
+            result = self.review.review(self.draft, self.outputs)
+        self.assertEqual(result.display_event_ids, list("abcx"))
+        self.assertEqual(self.outputs["telegram"].read_text(), "abcx")
+        self.assertEqual(result.source_statuses["morning_review"]["restored"], [4])
+        self.draft.event_statuses["x"] = "unchanged"
+        watch = [{"id": 4, "event_id": "x", "restorable": True}]
+        self.assertEqual(mr._refill(self.draft, watch, set()), ([], [{"id": 4, "code": "no_new_event"}]))
+
+    def test_conflicting_refill_cannot_cancel_an_independent_hold(self):
+        self.draft.source_statuses["selection"].update(total_limit=3, excluded_events=[
+            {"event_id": "x", "reason": "total_cap", "public_section": "국내 M&A"}])
+        self.draft.source_statuses["preflight"]["telegram_section_policy_excluded_count"] = 1
+        source = json.loads(self.outputs["json"].read_text())
+        source["source_statuses"] = self.draft.source_statuses
+        self.outputs["json"].write_text(json.dumps(source))
+        self.read.side_effect = self.response
+        # The renderer cannot produce the extra card on its own.
+        def merged(briefing, directory):
+            if "x" in briefing.display_event_ids:
+                briefing.delivered_event_facts["x"] = ["status:contract"]
+            return self.render(briefing, directory)
+
+        with patch.object(mr, "write_outputs", side_effect=merged):
+            result = self.review.review(self.draft, self.outputs)
+        self.assertEqual(self.outputs["telegram"].read_text(), "bc")
+        self.assertEqual(result.source_statuses["morning_review"]["watch_unrestored"],
+                         [{"id": 4, "code": "render_conflict"}])
+        self.assertEqual(result.source_statuses["morning_review"]["restored"], [])
+
     def test_overseas_watch_requires_both_an_overseas_vacancy_and_local_clearance(self):
         self.draft.delivery_clusters = list("abcxyz")
         selection = self.draft.source_statuses["selection"]

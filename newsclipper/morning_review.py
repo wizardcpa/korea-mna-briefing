@@ -93,6 +93,7 @@ class MorningReview:
                 source = json.loads(outputs["json"].read_text(encoding="utf-8"))
                 packet = build_packet(
                     source, run_id=self.run_id, attempt=self.attempt, prior_receipts=self.receipts,
+                    quality_review=draft.quality_review,
                     snippets={row.item.url: row.item.raw_snippet for row in draft.items},
                     published={row.item.url: row.item.published_at for row in draft.items},
                 )
@@ -113,8 +114,18 @@ class MorningReview:
                     del audit["reason"]
                     dropped = {source["delivery_cards"][h["id"] - 1]["event_id"] for h in choices["holds"]}
                     audit["restored"], audit["watch_unrestored"] = _refill(draft, audit["watch"], dropped)
-                    if choices["holds"]:
-                        result = _render_review(draft, source, outputs, audit)
+                    if choices["holds"] or audit["restored"]:
+                        try:
+                            result = _render_review(draft, source, outputs, audit)
+                        except _RetainedContentChanged:
+                            # A restored story can coalesce with a protected
+                            # card. Keep independently approved holds if safe.
+                            if not (choices["holds"] and audit["restored"]) or _now() >= self.review_cutoff:
+                                raise
+                            audit["watch_unrestored"].extend(
+                                {"id": i, "code": "render_conflict"} for i in audit["restored"])
+                            audit["restored"] = []
+                            result = _render_review(draft, source, outputs, audit)
                     info = audit
         except Exception as exc:
             # No payloads, remote errors or credentials in Actions logs.
@@ -127,7 +138,7 @@ class MorningReview:
             # reciprocal suggestions or warnings on removed cards as leftovers.
             try:
                 final = packet
-                if info["holds"]:
+                if info["holds"] or info["restored"]:
                     final = build_packet(
                         json.loads(outputs["json"].read_text(encoding="utf-8")),
                         run_id=self.run_id, attempt=self.attempt,
@@ -169,7 +180,7 @@ def _refill(draft, watch, dropped):
     overflow = {e["event_id"]: e["reason"] for e in selection["excluded_events"]}
     blocked = {e["event_id"] for e in draft.quality_review}
     remaining = set(draft.display_event_ids or ()) - dropped
-    slots = min(len(dropped), selection.get("total_limit", 0) - len(remaining))
+    slots = selection.get("total_limit", 0) - len(remaining)
     candidates = {row["event_id"] for row in watch if row["restorable"]}
     foreign = set()
     if candidates and slots > 0:
@@ -177,30 +188,37 @@ def _refill(draft, watch, dropped):
         foreign = {event_id for c in draft.delivery_clusters or ()
                    if (event_id := history_event_id(c)) in relevant and _overseas_selection_scope(c)}
     foreign_slots = selection.get("overseas_limit", 0) - len(foreign & remaining)
-    vacated = len(foreign & dropped)
     restored, skipped = [], []
     for row in watch:
         event_id = row["event_id"]
         reason = overflow.get(event_id)
         if event_id in blocked:
             code = "quality_review"
+        elif draft.event_statuses.get(event_id) in {"observed", "unchanged"}:
+            code = "no_new_event"
+        elif event_id in remaining or event_id in dropped:
+            code = "already_considered"
         elif not row["restorable"] or reason not in {"total_cap", "overseas_cap"}:
             code = "not_approved_overflow"
         elif slots <= 0:
             code = "no_total_slot"
-        elif reason == "overseas_cap" and (event_id not in foreign or vacated <= 0):
+        elif reason == "overseas_cap" and event_id not in foreign:
             code = "no_overseas_slot"
         elif event_id in foreign and foreign_slots <= 0:
             code = "no_overseas_slot"
         else:
             restored.append(row["id"])
+            remaining.add(event_id)
             slots -= 1
             if event_id in foreign:
                 foreign_slots -= 1
-                vacated -= 1
             continue
         skipped.append({"id": row["id"], "code": code})
     return restored, skipped
+
+
+class _RetainedContentChanged(ValueError):
+    """The staged render changed an unrelated card or its delivery facts."""
 
 
 def _render_review(draft: Briefing, source: dict, outputs: dict[str, Path], audit: dict) -> Briefing:
@@ -253,7 +271,7 @@ def _render_review(draft: Briefing, source: dict, outputs: dict[str, Path], audi
                 or {k: v for k, v in result.delivered_event_facts.items() if k not in extra}
                 != {k: v for k, v in draft.delivered_event_facts.items() if k not in dropped}
                 or set(result.delivered_event_facts) != set(result.display_event_ids)):
-            raise ValueError("Re-render changed retained content")
+            raise _RetainedContentChanged("Re-render changed retained content")
         # Telegram is swapped last. Roll back any earlier archive replacements
         # if a file operation fails before delivery.
         originals = {k: outputs[k].read_bytes() for k in staged}
