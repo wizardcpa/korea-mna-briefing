@@ -1,0 +1,193 @@
+{
+  "schema": "korea-mna-briefing.telegram-delivery-receipt.v1",
+  "schema_version": 1,
+  "receipt_id": "telegram:2026-12-28:52186108224",
+  "status": "delivered",
+  "provenance": "live_telegram_api",
+  "channel": "telegram",
+  "briefing_date": "2026-12-28",
+  "generated_at": "2026-12-27T23:15:56.557119+00:00",
+  "sent_at": "2026-12-27T23:35:00+00:00",
+  "repository": "wizardcpa/korea-mna-briefing",
+  "workflow_run": {
+    "run_id": "52186108224",
+    "run_attempt": "1",
+    "workflow": "Daily Korean M&A Briefing",
+    "event": "workflow_dispatch",
+    "source_sha": "1418d3dce7175f2bd86496e08a732adbdc9e7089",
+    "ref_name": "main",
+    "url": "https://github.com/wizardcpa/korea-mna-briefing/actions/runs/52186108224"
+  },
+  "artifact": {
+    "name": "ma-briefing-52186108224",
+    "telegram_path": "2026-12-28/telegram.txt",
+    "briefing_json_path": "2026-12-28/briefing.json"
+  },
+  "source_message": {
+    "sha256": "15646f47329b0ab47839bd114a8c1774874c45e42ae9c2c87f257f0734ad252d",
+    "utf8_bytes": 7032,
+    "visible_utf16_length": 1768
+  },
+  "briefing": {
+    "card_count": 28,
+    "card_count_basis": "rendered_headlines",
+    "event_count": 28,
+    "event_ids": [
+      "event:article:af2faa03785cb7b05572ff40",
+      "event:ownership-transfer:티맵",
+      "event:deal:광구|포스코인터내셔널|acquisition",
+      "event:ownership-transfer:에스텍",
+      "event:ownership-transfer:이즈앤트리",
+      "event:ownership-transfer:더라미",
+      "event:article:1998dec8c88ece08e0abb4e8",
+      "event:ownership-transfer:stx엔진",
+      "event:ownership-transfer:가비아",
+      "event:ownership-transfer:kt나스미디어",
+      "event:ownership-transfer:다즌",
+      "event:alias:미래에셋코빗|acquisition",
+      "event:deal:대광|모바일어플라이언스|acquisition",
+      "event:deal:ptskplasmacoreindonesia|sk디스커버리|acquisition",
+      "event:deal:에이엔피|용산|acquisition",
+      "event:deal:나노바이오라이프|시클리드cichlid|acquisition",
+      "event:funding:휴밀:round:series-a",
+      "event:funding:아드리엘:round:series-b",
+      "event:funding:뉴타입인더스트리즈:round:pre-a",
+      "event:funding:신선고:round:pre-a",
+      "event:funding:씨메스로보틱스:amount:krw:300억",
+      "event:capital-market:소노인터내셔널:ipo",
+      "event:article:84c994556a6714acc9841517",
+      "event:article:484d46d298a4b59eff69f17a",
+      "event:article:3129e6b431b96336cf59809c",
+      "event:article:6d0d59aef49e732a53d86468",
+      "event:governance-analysis:db손해보험:2026-12-27",
+      "event:governance-analysis:화천그룹:2026-12-28"
+    ],
+    "delivered_event_facts": {
+      "event:article:af2faa03785cb7b05572ff40": [
+        "stage:confirmed",
+        "status:completed"
+      ],
+      "event:ownership-transfer:티맵": [
+        "control:control_transfer",
+        "price:6000억원",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:광구|포스코인터내셔널|acquisition": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:에스텍": [
+        "filing:tender-offer-report",
+        "status:tender-offer"
+      ],
+      "event:ownership-transfer:이즈앤트리": [
+        "status:observed",
+        "status:preliminary-bid"
+      ],
+      "event:ownership-transfer:더라미": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:article:1998dec8c88ece08e0abb4e8": [
+        "party:hd현대중공업",
+        "price:7800억원"
+      ],
+      "event:ownership-transfer:stx엔진": [
+        "status:observed"
+      ],
+      "event:ownership-transfer:가비아": [
+        "party:맥쿼리",
+        "stage:confirmed",
+        "status:regulatory-approved"
+      ],
+      "event:ownership-transfer:kt나스미디어": [
+        "party:cjenm"
+      ],
+      "event:ownership-transfer:다즌": [
+        "status:observed"
+      ],
+      "event:alias:미래에셋코빗|acquisition": [
+        "status:failed"
+      ],
+      "event:deal:대광|모바일어플라이언스|acquisition": [
+        "control:control_transfer",
+        "filing:share-transfer-contract",
+        "party:대광",
+        "party:모바일어플라이언스",
+        "stage:confirmed",
+        "status:contract"
+      ],
+      "event:deal:ptskplasmacoreindonesia|sk디스커버리|acquisition": [
+        "filing:share-acquisition",
+        "party:sk디스커버리"
+      ],
+      "event:deal:에이엔피|용산|acquisition": [
+        "party:에이엔피",
+        "party:용산",
+        "status:observed"
+      ],
+      "event:deal:나노바이오라이프|시클리드cichlid|acquisition": [
+        "filing:share-disposal",
+        "party:젠큐릭스"
+      ],
+      "event:funding:휴밀:round:series-a": [
+        "amount:krw:40억",
+        "round:series-a"
+      ],
+      "event:funding:아드리엘:round:series-b": [
+        "party:기관",
+        "round:series-b",
+        "status:observed"
+      ],
+      "event:funding:뉴타입인더스트리즈:round:pre-a": [
+        "round:pre-a"
+      ],
+      "event:funding:신선고:round:pre-a": [
+        "amount:krw:17억",
+        "round:pre-a"
+      ],
+      "event:funding:씨메스로보틱스:amount:krw:300억": [
+        "amount:krw:300억"
+      ],
+      "event:capital-market:소노인터내셔널:ipo": [
+        "status:ipo-approved"
+      ],
+      "event:article:84c994556a6714acc9841517": [
+        "status:observed"
+      ],
+      "event:article:484d46d298a4b59eff69f17a": [
+        "status:observed"
+      ],
+      "event:article:3129e6b431b96336cf59809c": [
+        "control:control_transfer",
+        "status:observed"
+      ],
+      "event:article:6d0d59aef49e732a53d86468": [
+        "status:observed"
+      ],
+      "event:governance-analysis:db손해보험:2026-12-27": [
+        "status:observed"
+      ],
+      "event:governance-analysis:화천그룹:2026-12-28": [
+        "status:observed"
+      ]
+    }
+  },
+  "delivery": {
+    "message_count": 1,
+    "message_id_capture": "captured",
+    "messages": [
+      {
+        "sequence": 1,
+        "telegram_message_id": 236,
+        "telegram_sent_at": "2026-12-27T23:35:00+00:00",
+        "sha256": "15646f47329b0ab47839bd114a8c1774874c45e42ae9c2c87f257f0734ad252d",
+        "utf8_bytes": 7032,
+        "visible_utf16_length": 1768,
+        "text": "M&amp;A 브리핑 · 2026.12.28 08:12 기준\n\n<b>[국내 M&amp;A]</b>\n1. <b>글로벌 팬 플랫폼 ‘패닝’, 한국 행사 기업 AST 인수 완료…오프라인 공연 사업 확장</b>\n<a href=\"https://www.heraldmuse.com/article/10980353?ref=naver\">원문 열기 ↗</a>\n\n2. <b>골드만삭스 ‘티맵’ 경영권 인수 계약 체결...6000억원 투자</b>\n<a href=\"https://www.chosun.com/economy/tech_it/2026/12/24/BCEKGHEVTZHERM7PR5H7QWH3ZM/?utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=naver-news\">원문 열기 ↗</a> · 유사 보도 5건 | <a href=\"https://www.ddaily.co.kr/page/view/2026122419024189929\">추가 보도</a>\n\n3. <b>포스터전기, 에스텍 2차 공개매수…1차와 달라졌나</b>\n<a href=\"https://www.junggi.co.kr/news/articleView.html?idxno=39045\">원문 열기 ↗</a>\n- 관련 공시 2건 | <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261224000001\">공시: 공개매수 신고</a> · <a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261224000002\">공시: 공개매수 설명서</a>\n\n4. <b>더라미, 경영권 매각 추진… 탄탄한 재무에도 ‘몸값’이 걸림돌</b>\n<a href=\"https://biz.chosun.com/stock/market_trend/2026/12/24/QANFT4CMURBYLAWGRLK5IIHC7Y/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n\n5. <b>해 넘기는 군산조선소 매각…HD현대重, 7800억원 거래 석 달 연기</b>\n- 관련 회사: HD현대중공업\n<a href=\"http://www.ftoday.co.kr/news/articleView.html?idxno=372917\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.pressian.com/pages/articles/2026122613234980393?utm_source=naver&amp;utm_medium=search\">추가 보도</a>\n\n6. <b>일감 넘치는데 현금 빠듯···STX엔진, 통매각이냐 쪼개기냐</b>\n<a href=\"https://www.newsfreezone.co.kr/news/articleView.html?idxno=725930\">원문 열기 ↗</a>\n\n7. <b>미래에셋그룹, 디지털엑스 305억 현물출자 철회…코빗 인수 후 추가 증자 무산</b>\n<a href=\"https://www.jemin.com/news/articleView.html?idxno=854970\">원문 열기 ↗</a>\n\n<b>[M&amp;A · 지역 확인 중]</b>\n1. <b>포스코인터, 인니 안다만 3개 광구 인수계약…28일 IR</b> · 1억2000만 달러\n<a href=\"https://www.kbmaeil.com/article/20261225500101\">원문 열기 ↗</a>\n\n2. <b>올영도 노렸던 ‘이즈앤트리’ 매물로</b>\n- 예비입찰\n<a href=\"https://www.sedaily.com/article/20130828?ref=naver\">원문 열기 ↗</a>\n\n3. <b>맥쿼리, 가비아 기업결합 승인 확보…공개매수 속도</b>\n<a href=\"https://www.edaily.co.kr/News/Read?newsId=04319766645681800&amp;mediaCodeNo=257&amp;utm_source=naver&amp;utm_medium=referral&amp;utm_campaign=news_syndication&amp;utm_content=original_article\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://dealsite.co.kr/articles/175097\">추가 보도</a>\n\n4. <b>CJ ENM, KT나스미디어 인수 추진...메조미디어와 ‘광고 공룡’ 노린다</b>\n<a href=\"https://biz.chosun.com/industry/business-venture/2026/12/28/CK45ZN7O6NH5HME72YG6UTIYWM/?utm_source=naver&amp;utm_medium=original&amp;utm_campaign=biz\">원문 열기 ↗</a>\n\n5. <b>9조원 쏟아붓고 적자...스포츠 OTT 다즌, 매각 검토</b>\n<a href=\"https://zdnet.co.kr/view/?no=20261225070901\">원문 열기 ↗</a>\n\n<b>[스타트업·IPO]</b>\n1. <b>김해 식품기술 기업 휴밀, 40억 원 투자 유치</b>\n- 시리즈 A\n<a href=\"https://www.knnews.co.kr/news/articleView.php?idxno=1558370\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"http://www.gimhaenews.co.kr/news/articleView.html?idxno=54697\">추가 보도</a>\n\n2. <b>아드리엘, 연이은 투자 유치 성과…키움인베스트먼트·JYP파트너스 참여</b>\n- 시리즈 B | 관련 회사: 기관\n<a href=\"http://www.bizwnews.com/news/articleView.html?idxno=156531\">원문 열기 ↗</a> · 유사 보도 2건 | <a href=\"https://www.livesnews.com/news/article.html?no=67461\">추가 보도</a>\n\n3. <b>'방산AI' 뉴타입인더스트리즈, 프리A 투자 유치</b>\n<a href=\"https://www.junggi.co.kr/news/articleView.html?idxno=39052\">원문 열기 ↗</a>\n\n4. <b>냉각·단열 딥테크 '신선고', 17억 프리A 투자 유치…‘퍼스트펭귄’ 선정</b>\n<a href=\"https://platum.kr/archives/302129\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.nbntv.co.kr/news/articleView.html?idxno=4029661\">추가 보도</a>\n\n5. <b>씨메스로보틱스, 300억 투자 유치…제조·물류 무인화 사업 확대</b>\n<a href=\"https://www.klnews.co.kr/news/articleView.html?idxno=324249\">원문 열기 ↗</a>\n\n6. <b>소노인터내셔널, 코스피 상장 예비심사 통과...IPO 본격화</b>\n<a href=\"https://www.wolyo.co.kr/news/articleView.html?idxno=322655\">원문 열기 ↗</a>\n\n7. <b>올해 스팩 합병상장 3분의 1로 급감...합병 한파에도 중소형 증권사 잇단 출사표</b>\n<a href=\"https://www.greened.kr/news/articleView.html?idxno=358378\">원문 열기 ↗</a>\n\n<b>[지배구조·상속·승계]</b>\n1. <b>부광약품, 오너家 지분 상속 완료…OCI 우선매수권 주목</b>\n<a href=\"https://www.medipana.com/news/articleView.html?idxno=425147\">원문 열기 ↗</a> · 유사 보도 1건 | <a href=\"https://www.press9.kr/news/articleView.html?idxno=91015\">추가 보도</a>\n\n2. <b>대한항공, 아시아나IDT 지분 76.22% 승계…최대주주 변경</b>\n<a href=\"https://zdnet.co.kr/view/?no=20261226142110\">원문 열기 ↗</a>\n\n3. <b>\"젠슨 황도 했다더라\" 주식 오를수록 상속세 아끼는 GRAT</b>\n<a href=\"https://www.fnnews.com/news/202612271849488129\">원문 열기 ↗</a>\n\n4. <b>DB손보 계열분리설 재점화에도… 지분 정리부터 쉽지 않다</b>\n<a href=\"https://www.asiatoday.co.kr/kn/view.php?key=20261228010010674\">원문 열기 ↗</a>\n\n5. <b>화천그룹, 승계 마무리 단계...후진적 지배구조 리스크 여전</b>\n<a href=\"http://www.newsfc.co.kr/news/articleView.html?idxno=83434\">원문 열기 ↗</a>\n\n<b>[주요 공시]</b>\n1. <b>모바일어플라이언스 - [기재정정]최대주주변경을수반하는주식양수도계약체결</b>\n- 정정 사유: 잔급 지급일 도래에 따른 지급일 변경으로 인한 정정 | 관련 회사: 대광\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261224900352\">원문 열기 ↗</a>\n\n2. <b>SK디스커버리 - [기재정정]타법인주식및출자증권취득결정</b>\n- 정정: 발행회사 - 발행주식총수 261,305→1,039,309 · 취득내역 - 취득주식수 미정→101,213\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261224800838\">원문 열기 ↗</a>\n\n3. <b>에이엔피, 용산 주식 약 99억 원에 처분 결정 · 처분 예정일 2026.12.24</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261224800686\">원문 열기 ↗</a>\n\n4. <b>젠큐릭스 - [기재정정]주요사항보고서(타법인주식및출자증권양도결정)</b>\n<a href=\"https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261224000529\">원문 열기 ↗</a>\n"
+      }
+    ]
+  },
+  "collection_cutoff_at": "2026-12-27T23:12:50.449552+00:00",
+  "destination": "@mna_news_daily"
+}
