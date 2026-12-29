@@ -53,6 +53,7 @@ from newsclipper.termination_evidence import contract_termination
 from newsclipper.deal_background import deal_background_reason
 from newsclipper.models import ClassifiedItem, NewsItem
 from newsclipper.transaction_evidence import (
+    merger_withdrawal_demand,
     is_deal_failure_rebuttal,
     current_action_after_background,
     current_disposal_parties,
@@ -121,6 +122,7 @@ from newsclipper.taxonomy import (
     is_concrete_equity_transaction,
     is_current_completion_with_background_opposition,
     is_material_governance_analysis,
+    governance_feature,
     has_current_ownership_transaction_action,
     is_transaction_enforcement_coverage,
     is_transaction_enforcement_event,
@@ -1040,6 +1042,9 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
     if exchange := item.metadata.get("_exchange_update"):
         label = "주식교환 계약 날인" if exchange["fact"] == "status:exchange-signed" else "주식교환 일정 변경"
         stage, stage_tags = "진행 중 딜/매각설", [label]
+    if item.origin != "dart" and (feature := governance_feature(item.title)):
+        stage = GOVERNANCE_STAGE
+        stage_tags = ["주주행동주의 사례" if feature == "activism_case" else "최대주주 변경 후속"]
     taxonomy = infer_editorial_taxonomy(item, stage)
     if item.origin != "dart" and contract_termination(item.title, item.raw_snippet):
         stage, stage_tags = FAILED_DEAL_STAGE, ["계약 해지"]
@@ -1098,7 +1103,10 @@ def classify_item(item: NewsItem, queries_config: dict) -> ClassifiedItem:
         stage = STARTUP_VC_STAGE
         stage_tags = ["투자 유치"]
         taxonomy = infer_editorial_taxonomy(item, stage)
-    if taxonomy.deal_status == STATUS_REGULATORY_APPROVED:
+    if item.origin != "dart" and merger_withdrawal_demand(item.title, item.raw_snippet):
+        stage, stage_tags = "진행 중 딜/매각설", ["거래 반대 요구"]
+        taxonomy = replace(taxonomy, event_type=EVENT_MNA, deal_status="process", story_role="status_update")
+    elif taxonomy.deal_status == STATUS_REGULATORY_APPROVED:
         stage, stage_tags = COMBINATION_APPROVAL_STAGE, [COMBINATION_APPROVAL_STAGE]
     elif item.origin != "dart" and taxonomy.event_type == EVENT_MNA and announced_tender_relaxation(item.title):
         stage, stage_tags = "확정 딜/공시", ["공개매수 조건 완화"]

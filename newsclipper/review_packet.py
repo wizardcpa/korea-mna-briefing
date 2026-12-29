@@ -12,6 +12,8 @@ from newsclipper.business_calendar import KST
 from newsclipper.non_transaction import non_transaction_reason
 from newsclipper.review_choices import protected_card, review_options
 from newsclipper.funding_valuation import valuation_pair
+from newsclipper.taxonomy import governance_feature
+from newsclipper.quality_gate import location_review_only
 
 _HEADLINE = re.compile(r"(?m)^\s*\d+\.\s+(?:<b>|<a\s+[^>]*>)([^\n\r]+?)(?:</b>|</a>)")
 _SAFE_FACT = re.compile(r"(?:status|stage|control|price|amount|round|stake-ratio|filing):[^\s<>/]{1,48}$")
@@ -127,6 +129,8 @@ def _card(card: dict, number: int, snippets: dict[str, str], names: set[str]) ->
     if non_transaction_reason(title):
         # Preserve the local veto without copying an article onto the public branch.
         row["background_reason"] = non_transaction_reason(title, excerpt or "")
+    if feature := governance_feature(title):
+        row["governance_focus"] = feature
     return row
 
 
@@ -134,10 +138,35 @@ def _watch_priority(row):
     # A single report about a Korean buyer/seller can matter more than a
     # syndicated recap. Preserve an actionable shortlist when space is tight.
     active = row["reason"] not in {"observed", "unchanged", "no_visible_material_delta"}
-    return (active and row["section"] == "한국 연계 M&A", row["restorable"], active, row["sources"])
+    return (active and row["section"] == "한국 연계 M&A", row["restorable"],
+            row.get("recheckable", False), active, row["sources"])
+
+
+def _watch_headlines(event, title):
+    """A recap can be the lead of a cluster containing a fresh timetable or bid."""
+    titles = dict.fromkeys(_label(link.get("title", ""), 100) for link in event.get("source_links", []))
+    signals = re.compile(r"결론|기일|일정|과반|지분|종결|납입|우선협상|계약|정정|승인|불허")
+    return sorted((t for t in titles if t and t != title), key=lambda t: not signals.search(t))[:2]
+
+
+def _rendered_text(lines: tuple[str, ...]) -> list[str]:
+    """Keep the actual headline suffix, amounts and follow-ups; omit navigation."""
+    visible = []
+    for i, line in enumerate(lines):
+        if i and (not line.strip() or "원문 열기" in line):
+            continue
+        # Remove actual markup before unescaping visible entities. Do not
+        # expose a URL, article body, or any HTML attributes on the branch.
+        plain = _label(re.sub(r"<[^>]+>", "", line), 350)
+        if i == 0:
+            plain = re.sub(r"^\d+\.\s+", "", plain)
+        if plain:
+            visible.append(plain)
+    return visible
 
 
 def build_packet(briefing_json: dict, *, run_id: str, attempt: str, quality_review=(),
+                 telegram_blocks: dict[str, tuple[str, ...]] | None = None,
                  prior_receipts: Path | None = None, test: bool = False,
                  snippets: dict[str, str] | None = None,
                  published: dict[str, datetime | None] | None = None) -> dict:
@@ -150,6 +179,9 @@ def build_packet(briefing_json: dict, *, run_id: str, attempt: str, quality_revi
              for n in card.get("transaction_parties", [])[:5] if 2 <= len(n) <= 48}
     names.discard("")
     cards = [_card(card, n, snippets or {}, names) for n, card in enumerate(briefing_json["delivery_cards"], 1)]
+    if telegram_blocks:
+        for card in cards:
+            card["rendered"] = _rendered_text(telegram_blocks[card["event_id"]])
     _link_valuations(cards, briefing_json["delivery_cards"], snippets or {}, published or {})
     visible = {c["event_id"] for c in cards}
     visible.update(i for c in briefing_json["delivery_cards"] for i in c.get("event_ids", []))
@@ -170,8 +202,12 @@ def build_packet(briefing_json: dict, *, run_id: str, attempt: str, quality_revi
         row = {"title": _label(e["title"], 100), "section": e.get("public_section", ""),
                "sources": e.get("article_count", 1), "reason": reason or e.get("status", "unknown"),
                "restorable": eligible, "event_id": event_id}
+        if other := _watch_headlines(e, row["title"]):
+            row["evidence"] = other
         if event_id in blocks:
             row["checks"] = [s for s in blocks[event_id] if re.fullmatch(r"[a-z_]{1,60}", s)][:3]
+            if fresh and location_review_only(blocks[event_id]) and not protected_card(e):
+                row["recheckable"] = True
         held.append(row)
     held.sort(key=_watch_priority, reverse=True)
     for n, row in enumerate(held, len(cards) + 1):
@@ -184,6 +220,9 @@ def build_packet(briefing_json: dict, *, run_id: str, attempt: str, quality_revi
         "prior": _previous(prior_receipts, day),
     }
     # Preserve every actionable ID. Trim optional context first on very busy days.
+    if len(_encode(packet)) > 59_000:
+        for row in packet["held"]:
+            row.pop("evidence", None)
     if len(_encode(packet)) > 59_000:
         packet["held"] = held[:15]
         for card in cards:

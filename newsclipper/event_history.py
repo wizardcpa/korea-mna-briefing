@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from newsclipper.sale_packages import sale_package
+from newsclipper.subsidiary_closing import subsidiary_closing
 from newsclipper.tender_responses import pending_tender, tender_demand_context
 from newsclipper.editorial_updates import (
     bidder_entry, scheduled_binding_bid,
@@ -65,6 +66,7 @@ from newsclipper.proposal_clusters import proposal
 from newsclipper.merger_proposals import merger_review_parties
 from newsclipper.entity_identity import compact_entity_text, legacy_acronym_event_ids
 from newsclipper.transaction_evidence import (
+    merger_withdrawal_demand,
     is_deal_failure_rebuttal,
     current_disposal_parties,
     confirmed_contract_clauses,
@@ -1475,12 +1477,12 @@ def _receipt_conditional_failure_exclusions(
     events: dict[str, Any],
     ids_by_url_hash: dict[str, set[str]],
 ) -> dict[str, set[str]]:
-    """Correct a conditional failure only in the read-only comparison view.
+    """Correct a conditional failure or demand only in the comparison view.
 
     The receipt parser already verified delivery, digest and recency. An old
     failed fact is invalidated only when its own source URL was delivered in
     the entry's latest sent batch and that headline explicitly states a
-    contingency. Any verified actual failure owned by the same entry vetoes
+    contingency or third-party demand. A verified actual failure vetoes
     the correction; a later real failed delivery therefore remains a baseline.
     """
     conditional: set[str] = set()
@@ -1495,7 +1497,7 @@ def _receipt_conditional_failure_exclusions(
             if (entry.get("last_sent")
                     and abs(_parse_ledger_timestamp(entry["last_sent"]) - sent_at) <= timedelta(minutes=2)
                     and re.search(r"인수|매각|합병|공개\s*매수|계약|협상", title)
-                    and has_only_conditional_failure(title)):
+                    and (has_only_conditional_failure(title) or merger_withdrawal_demand(title))):
                 conditional.add(event_id)
     return {event_id: {"status:failed"} for event_id in conditional - asserted}
 
@@ -1513,6 +1515,15 @@ def _receipt_transaction_signature(item: ClassifiedItem) -> tuple[str, str, str]
     if stake := headline_percentage_purchase(title):
         buyer, target, percentage = stake
         return buyer, target, "stake:" + percentage
+    # A sent headline can use a quoted brand instead of the legal issuer.
+    # Bind it to this buyer and a whole-company acquisition only. Compare
+    # the actual displayed terms below, never the parent company's ledger.
+    if (item.item.origin != "dart" and "인수" in title
+            and not re.search(r"자회사|지분|계열사|사업부|분리매각|공개매수|추가\s*인수|%", title)):
+        from newsclipper.transaction_pairs import transaction_pair, verified_target_name
+        pair = transaction_pair({"title": title})
+        if pair and verified_target_name(*pair):
+            return *pair, "acquisition"
     if item.item.origin != "dart" and (inquiry := acquisition_inquiry_evidence(title, snippet)):
         if inquiry["role"] == "disclosure":
             return compact_entity_text(inquiry["actor"]), compact_entity_text(inquiry["target"]), "acquisition"
@@ -2494,6 +2505,41 @@ def _merger_lead_departure(title: str) -> str:
     return "condition:merger-lead-departure:" + match[1]
 
 
+def regulatory_deadline(items: list[ClassifiedItem]) -> tuple[ClassifiedItem, str] | None:
+    """A dated KFTC statement advances a pending review, never a ruling."""
+    candidates = []
+    for row in items:
+        article = row.item
+        title = article.title
+        if not article.published_at or "공정" not in title:
+            continue
+        if not re.search(r"공정(?:거래)?위", title) or re.search(
+                r"전망|예상|관측|가능성|희망|목표|촉구|요구|증권|연기|불투명|승인|불허|듯|[?？]", title):
+            continue
+        match = re.search(
+            r"(?:기업\s*결합|결합\s*심사|합병)[,，]?\s*(?:오는\s*)?(?:(\d{1,2})월\s*)?"
+            r"(\d{1,2})일\s*(이전|전|까지)\s*(결론|발표)(?:\s*(?:낸다|예정))?[\"”’']?$", title)
+        if not match:
+            continue
+        published = article.published_at.astimezone(KST).date()
+        try:
+            target = published.replace(month=int(match[1] or published.month), day=int(match[2]))
+        except ValueError:
+            continue
+        if target < published:
+            continue
+        priority = ("위원장" in title, match[3] == "이전", match[4] == "결론", article.url)
+        candidates.append((priority, row, "condition:regulatory-decision-by:" + target.isoformat()))
+    if len({fact for _, _, fact in candidates}) != 1:
+        return None
+    if any(row.item.origin == "dart" or row.deal_status not in {"regulatory_review", "unknown", "review", "rumor"}
+           or re.search(r"불허|승인\s*(?:결정|완료)|(?:거래|합병)\s*(?:종결|완료)", row.item.title)
+           for row in items):
+        return None
+    _, primary, fact = max(candidates, key=lambda entry: entry[0])
+    return primary, fact
+
+
 def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[str]:
     if isinstance(cluster, IssueCluster) and termination_evidence(cluster):
         # The current event is cessation. Combined valuations and historical terms are not new consideration.
@@ -2511,6 +2557,8 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
         return {"condition:rollover-declined:" + compact_entity_text(rollover["seller"])}
     if review := proposal(items):
         return set(review["facts"])
+    if closing := subsidiary_closing(items):
+        return closing.facts()
     if isinstance(cluster, IssueCluster) and (package := sale_package(items)):
         # The total, subscription and existing shares have distinct meanings.
         facts = set(package["facts"])
@@ -2649,6 +2697,9 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             # gifts; those cannot become this card's price or deal milestone.
             facts.add("status:ownership-survey")
             state_observations.append((event_item_chronology_key(classified, index), "survey", False))
+            continue
+        if item.origin != "dart" and merger_withdrawal_demand(item.title, item.raw_snippet):
+            facts.add("status:merger-withdrawal-demand")
             continue
         claim = tender_offer_claim_context(item.title, item.raw_snippet) if item.origin != "dart" else ""
         if claim:
@@ -3141,6 +3192,8 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
     if pending_acquisition(items):
         facts.difference_update({"status:completed", "status:regulatory-review", "stage:ongoing"})
         facts.update({"stage:confirmed", "status:regulatory-approved"})
+    if schedule := regulatory_deadline(items):
+        facts.update({"status:regulatory-review", schedule[1]})
     if filing := result_for_items(items):
         facts.update(result_terms(filing)[1])
     return facts or {"status:observed"}
@@ -3845,6 +3898,8 @@ def history_event_id(cluster: IssueCluster) -> str:
     the representative article URL (or title), so ambiguity fails open.
     """
 
+    if closing := subsidiary_closing(cluster.items):
+        return "event:deal:" + "|".join(sorted((closing.buyer.casefold(), closing.target.casefold()))) + "|acquisition"
     if termination := termination_evidence(cluster):
         kind = "merger" if termination["stage"] == "merger_talks_ended" else "acquisition"
         return "event:deal:" + "|".join(sorted(name.replace(" ", "").casefold() for name in termination["parties"])) + "|" + kind

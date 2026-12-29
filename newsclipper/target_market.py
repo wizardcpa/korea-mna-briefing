@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from newsclipper import target_history
 from newsclipper.subsidiary_purchase import subsidiary_purchase
+from newsclipper.acquisition_inquiry import bank_control_plan
 from newsclipper.market_subjects import (
     absorption_location, absorption_pair, directed_sale, domestic_acquisition_subjects,
     domestic_merger_evidence, resource_stake, shipyard_location,
@@ -244,6 +245,8 @@ _SALE_ASSET = (r"(?:지분|주식|자사주|보유주|보통주|우선주|채권
 
 def _article_trade(item):
     """A direct actor/object pair, not a list of companies mentioned in a story."""
+    if item.origin != "dart" and (plan := bank_control_plan(item.title, item.raw_snippet)):
+        return "buyer", plan["actor"], plan["target"]
     if ("합병" in item.title) and (merger := absorption_pair(item)):
         return "absorption", *merger
     if item.origin == "dart":
@@ -623,6 +626,9 @@ def assess_target_market(cluster, profiles):
                 if record["relationship"] == "exact_legal_entity" and sale[2] in _profile_names(record):
                     add(record["country"], sale[2], "target_profile", record["source_url"])
             continue
+        if item.origin != "dart" and (plan := bank_control_plan(title, item.raw_snippet)) and plan["place"] in PLACE:
+            add(PLACE[plan["place"]], plan["target"], "located_target", item.url)
+            continue
         if item.origin != "dart" and (broker := _domestic_brokerage_target(item)):
             add("KR", broker, "article_declared_domestic", item.url)
         if item.origin != "dart" and (plant := _regional_industrial_target(item)):
@@ -691,6 +697,16 @@ def assess_target_market(cluster, profiles):
         for party in parties:
             if party["role"] == "target" and (not operator or operator in {party["name"], party["canonical_name"]}):
                 add(party["country"], party["canonical_name"], "verified_target", party["source_url"])
+        # The authority's nationality says nothing about the firms. A
+        # combination needs *both* legal names and matching jurisdictions.
+        if classified.story_role == "regulatory" and "공정위" in item.title and (pair := re.search(
+                rf"(?<![\w·ㆍ])({_PARTY})[·ㆍ]({_PARTY})\s+기업\s*결합(?=[,，\s]|$)", item.title)):
+            records = [p for p in profiles if p["relationship"] == "exact_legal_entity" and p["name"] in pair.groups()]
+            if (len({p["name"] for p in records}) == len({p["canonical_name"] for p in records}) == 2
+                    and {p["country"] for p in records} == {"KR"}):
+                for profile in records:
+                    add("KR", profile["canonical_name"], "merger_parties", profile["source_url"])
+                korean_participant = True
         joint = [p for p in parties if p["role"] == "merger_party"]
         if len({p["canonical_name"] for p in joint}) == 2 and len({p["country"] for p in joint}) == 1:
             add(joint[0]["country"], " / ".join(sorted({p["canonical_name"] for p in joint})), "merger_parties", item.url)
@@ -1439,6 +1455,46 @@ def recheck_publication_target_markets(clusters, evidence_items, *, as_of: datet
             save_country_cache(cache_path, articles, entities, stats, publication=saved)
     stats["official_registry"] = lookup.stats
     return stats
+
+
+def bind_reviewed_location(cluster, receipts, as_of):
+    """Revalidate the late country lookup against the original article and role.
+
+    Used only on an isolated copy for a second pass through the quality gate.
+    An editor's vote, a country guess or a record for another URL never suffices.
+    """
+    market = cluster.representative.item.metadata.get("_publication_target_market") or {}
+    country = market.get("country")
+    if (not country or market.get("market") not in {"domestic", "overseas"}
+            or market.get("foreign_only") or market.get("reason") == "conflicting_target_countries"):
+        return False
+    day = as_of.astimezone(KST).date()
+    for row in cluster.items:
+        item = row.item
+        if not _dated_source(item, as_of) or not (trade := _article_trade(item)):
+            continue
+        if trade[0] not in {"buyer", "seller"}:
+            continue
+        for receipt in receipts:
+            if not isinstance(receipt.get("record"), dict):
+                continue
+            if country == "KR":
+                matches = _check_receipt(receipt, trade, item, day)
+                if not any(m in market.get("evidence", ()) and m["country"] == "KR"
+                           and m["basis"] == "official_registry_api" for m in matches):
+                    continue
+                updates = {"target_country": "KR"}
+            else:
+                if not (market.get("korea_link") is True and _participant_receipt(receipt, trade, item, day)
+                        and any(m.get("country") == country and m.get("target") == trade[2]
+                                and item.url in (m.get("article_url"), m.get("source_url"))
+                                for m in market.get("evidence", ()))):
+                    continue
+                updates = {trade[0] + "_country": "KR", "target_country": country}
+            if all(not item.metadata.get(k) or item.metadata[k] == v for k, v in updates.items()):
+                item.metadata.update(updates)
+                return True
+    return False
 
 
 def target_market_label(record):

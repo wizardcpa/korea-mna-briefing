@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from newsclipper.package_followups import group_reported_packages
 from newsclipper.sale_packages import fold_sale_packages
+from newsclipper.subsidiary_closing import fold_subsidiary_closings
 
 from newsclipper.tender_results import bind_tender_results
 from newsclipper.tender_refiling import bind_renewed_tenders
@@ -54,6 +55,7 @@ from newsclipper.models import Briefing, ClassifiedItem, NewsItem
 from newsclipper.preflight import coalesce_history_event_clusters, run_daily_preflight
 from newsclipper.quality_gate import (
     QualityGateResult,
+    location_review_only,
     review_queue_payload,
     run_pre_send_quality_gate,
     safe_article_url_date,
@@ -297,6 +299,7 @@ def run_pipeline(
         _merge_same_company_equity_dart_clusters(delivery_clusters)
     )
     delivery_clusters = fold_sale_packages(delivery_clusters)
+    delivery_clusters = fold_subsidiary_closings(delivery_clusters)
     delivery_clusters = group_reported_packages(delivery_clusters, classification_items)
     bind_termination_evidence(delivery_clusters, collection_cutoff_at)
     preflight_diagnostics = dict(preflight.diagnostics)
@@ -405,6 +408,11 @@ def run_pipeline(
     market_candidates = [cluster for cluster in quality_public_clusters
                          if public_cluster_section(cluster) in TELEGRAM_MA_SECTIONS
                          or effective_event_type(cluster.representative) == EVENT_MINORITY_EQUITY]
+    # The same bounded lookup can supply missing evidence for watched stories.
+    # Keep them quarantined pending a separate editorial and local recheck.
+    pending_location = {e.event_id for e in quality_gate_result.review_entries
+                        if location_review_only(e.reason_codes) and not e.duplicate_of}
+    market_candidates.extend(c for c in telegram_delivery_clusters if history_event_id(c) in pending_location)
     # The listed-issuer directory changes slowly and is cached beside the
     # country evidence under its own weekly freshness rule.
     listed_directory_path = (

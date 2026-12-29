@@ -1,6 +1,39 @@
 {
   "aliases": [
     {
+      "name": "예스은행",
+      "aliases": ["예스뱅크"],
+      "party": "미쓰이스미토모FG",
+      "party_aliases": ["미쓰이스미토모"],
+      "bank_market": "인도",
+      "source_url": "https://www.g-enews.com/view.php?ud=2026122809401570e7e8286d56_1",
+      "sources": ["https://www.newsis.com/view/NISX20261228_0003925906"],
+      "evidence": "미쓰이스미토모FG의 인도 은행 과반 인수 검토를 다룬 보도에서 예스은행, 미쓰이스미토모의 같은 인도 은행 자회사 편입 방침 보도에서 예스뱅크라고 표기했다. 기존 출자분을 포함한 규모다."
+    },
+    {
+      "name": "농협하나로유통",
+      "aliases": ["하나로유통"],
+      "party": "농협경제지주",
+      "source_url": "http://www.econonews.co.kr/news/articleView.html?idxno=449313",
+      "evidence": "농협경제지주의 2027년 1월 1일 흡수합병 대상인 농협하나로유통을 본문에서는 정식 명칭으로, 제목에서는 하나로유통으로 표기했다."
+    },
+    {
+      "name": "티맵모빌리티",
+      "aliases": ["티맵"],
+      "party": "골드만삭스",
+      "source_url": "https://www.chosun.com/economy/tech_it/2026/12/24/BCEKGHEVTZHERM7PR5H7QWH3ZM/",
+      "evidence": "골드만삭스의 6천억원 규모 경영권 인수 보도에서 티맵과 티맵모빌리티가 같은 대상이다.",
+      "sources": ["http://autotimes.co.kr/detail.php?number=690515&thread=27"]
+    },
+    {
+      "name": "경남은행",
+      "aliases": ["BNK경남은행"],
+      "party": "부산은행",
+      "source_url": "http://www.gnmaeil.com/news/articleView.html?idxno=601767",
+      "evidence": "부산은행과의 합병 논의에서 BNK경남·부산은행의 앞 은행은 경남은행이다.",
+      "sources": ["https://news.knn.co.kr/news/article/196350"]
+    },
+    {
       "name": "더블다운인터액티브",
       "aliases": ["더블다운", "DDI", "더블다운인터액티브(DoubleDown Interactive Co., Ltd.)"],
       "party": "더블유게임즈",

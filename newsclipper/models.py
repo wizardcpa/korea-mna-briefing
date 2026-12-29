@@ -72,6 +72,9 @@ class Briefing:
     # omits these entries, while review_queue.json and collection_audit.json
     # retain the evidence needed for editorial inspection.
     quality_review: list[dict[str, Any]] = field(default_factory=list)
+    # Exact locally rendered blocks, keyed before grouping by reader section.
+    # Only sanitized visible text may enter the public review exchange.
+    telegram_blocks: dict[str, tuple[str, ...]] = field(default_factory=dict)
 
     @property
     def generated_at_kst(self) -> datetime:

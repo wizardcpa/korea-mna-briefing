@@ -174,11 +174,29 @@ def is_deal_failure_rebuttal(title: str) -> bool:
                 or re.search(r"지난해|과거|완료|종결|[?？]", rest))
 
 
+def merger_withdrawal_demand(title: str, snippet: str = "") -> bool:
+    """An activist can call for an end to merger talks without ending them."""
+    if "합병" not in title or re.search(
+        r"계약|(?:철회|중단)(?:했|됐|하기로)|결정|확정|무산|완료|종결|가결|부결|승인|결의|백지화했", title
+    ):
+        return False
+    if re.search(r"합병\s*(?:검토|추진|계획|논의)?\s*(?:즉각\s*)?(?:철회|중단)(?:를|을)?\s*"
+                 r"(?:하라|해야|촉구|요구|요청|주장)", title):
+        return True
+    # A quotation with no verb is ambiguous for the issuer. Only treat
+    # named third-party speakers as demands. Check the lead when available.
+    return bool(re.search(
+        r"""(?:도당|시당|정당|노조|노동조합|시의회|도의회|시민단체)\s*[,，]?\s*["“‘']"""
+        r"""[^"”’']{1,36}합병\s*(?:검토|추진|계획|논의)?\s*(?:철회|중단)["”’']\s*$""", title)
+        and (not snippet or re.search(
+            r"합병[^.!?…|]{0,32}(?:철회|중단)(?:하라|해야|를?\s*(?:촉구|요구|요청))", snippet)))
+
+
 def failure_is_transaction_outcome(title: str, snippet: str = "") -> bool:
     from newsclipper.event_semantics import has_rejected_transaction_application, has_invalidated_transaction_ruling
 
     title = current_action_after_background(title) or title
-    if is_deal_failure_rebuttal(title):
+    if is_deal_failure_rebuttal(title) or merger_withdrawal_demand(title, snippet):
         return False
     if re.search(r"(?:연내|올해|연말|금년|이달|이번\s*달|연중)\s*(?:매각|인수|거래|종결|딜|합병)?\s*(?:은|도)?\s*(?:무산|불발|물\s*건너|어려워)", title):
         # 12/01 "상상인저축은행, 연내 매각 무산": the deal missed this year,

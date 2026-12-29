@@ -221,13 +221,24 @@ def _share_filing_from_fields(filing, issuer, report, target, fields) -> tuple[s
     buying = bool(re.search(r"취득|양수", report))
     title = f"{issuer}, {name} 주식 {amount}에 {'취득' if buying else '처분'} 결정"
     ratio = str(fields.get("holding_ratio") or "").removesuffix("%")
+    # A full disposal can have identical numeric share count and proceeds.
+    # Keep the two units visible, but never infer a per-share price.
+    receipt = str(filing.metadata.get("receipt_no", ""))
+    if (not buying and "처분결정" in report and filing.metadata.get("dart_detail_status") == "ok"
+            and re.fullmatch(r"\d{14}", receipt) and fields.get("share_count") == raw_amount
+            and filing.metadata.get("transaction_value") == raw_amount
+            and re.fullmatch(r"0(?:\.0+)?", ratio) and fields.get("parties") == [issuer, target]):
+        shares = int(raw_amount.replace(",", ""))
+        title = f"{issuer}, {name} 주식 {shares:,}주 처분 결정 · 공시상 처분 총액 {shares:,}원"
     relation = filing.metadata.get("dart_acquisition_relationship") or {}
     unrelated = isinstance(relation, dict) and "relation" in relation and not _AFFILIATE.search(str(relation["relation"]))
     if buying and unrelated and re.fullmatch(r"100(?:\.0+)?", ratio):
         title += "…취득 후 지분율 100%"
     closing = str(fields.get("closing_date") or "")
     if re.fullmatch(_DATE, closing) and (planned := _display_date(closing)):
-        title += f" · {'취득' if buying else '처분'} 예정일 {planned}"
+        filed = receipt[:8] if re.fullmatch(r"\d{14}", receipt) else ""
+        qualifier = "공시상 " if planned.replace(".", "") < filed else ""
+        title += f" · {qualifier}{'취득' if buying else '처분'} 예정일 {planned}"
     return title, {}
 
 

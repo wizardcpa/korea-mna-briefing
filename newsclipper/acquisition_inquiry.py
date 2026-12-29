@@ -2,6 +2,7 @@
 from functools import lru_cache
 import re
 
+from newsclipper.config import load_json
 from newsclipper.transaction_evidence import is_bidder_withdrawal
 
 _NAME = r"[A-Za-z가-힣][A-Za-z가-힣0-9&.-]{1,35}"
@@ -54,6 +55,38 @@ def _target_aliases() -> dict[str, str]:
     return {alias: next(iter(values)) for alias, values in names.items() if len(values) == 1}
 
 
+_BANK_PLAN = re.compile(
+    rf"^[日美英中]?({_NAME})[,，]\s*([가-힣]{{2,7}})\s+"
+    rf"(?:({_NAME}(?:은행|뱅크))\s+(?:지분\s*)?과반\s+인수\s+검토|대형은행\s+인수\s+방침)"
+    r"""(?:…약\s*[\d,.]+\s*조\s*원\s*이상\s*투입)?[”"']?$"""
+)
+
+
+@lru_cache(maxsize=512)
+def bank_control_plan(title: str, snippet: str) -> dict[str, str]:
+    """Link a named majority bid and a bank named only in a subsidiary plan."""
+    if ("인수" not in title or not ("은행" in title or "뱅크" in title)
+            or not (match := _BANK_PLAN.fullmatch(_PREFIX.sub("", title)))):
+        return {}
+    actor, place, target = match.groups()
+    if not target:
+        targets = set(re.findall(
+            rf"(?<!\w){re.escape(actor)}[은는]\s+({_NAME}(?:은행|뱅크))[을를]\s+"
+            r"자회사로\s+편입할\s+방침이다", snippet))
+        if len(targets) != 1:
+            return {}
+        target = targets.pop()
+    # Do not drop the group suffix or translate a bank name globally.
+    pairs = {(row["party"], row["name"]) for row in load_json("config/verified-transaction-aliases.json")["aliases"]
+             if row.get("bank_market") == place and actor in (row["party"], *row.get("party_aliases", []))
+             and target in (row["name"], *row["aliases"])}
+    if len(pairs) != 1:
+        return {}
+    buyer, name = pairs.pop()
+    return {"actor": buyer, "target": name, "role": "disclosure", "place": place,
+            "scope": "majority" if match[3] else "subsidiary"}
+
+
 @lru_cache(maxsize=8192)
 def acquisition_inquiry_evidence(title: str, snippet: str = "") -> dict[str, str]:
     """Require named parties, a preliminary inquiry and a report about that inquiry.
@@ -63,6 +96,8 @@ def acquisition_inquiry_evidence(title: str, snippet: str = "") -> dict[str, str
     """
     if "인수" not in title or re.search(r"인수\s*(?:타진|검토)(?:할까|하나|할지|한다면)", title):
         return {}
+    if plan := bank_control_plan(title, snippet):
+        return plan
     head = _PREFIX.sub("", title).strip()
     # Korean headlines sometimes identify the inquirer as "company person,"
     # instead of "person company chairman,". Require a matching title in the
