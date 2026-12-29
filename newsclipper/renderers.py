@@ -7644,8 +7644,10 @@ def _cluster_transaction_parties(cluster: IssueCluster) -> list[str]:
         pair = re.fullmatch(r"event:deal:([^|:]+은행)\|([^|:]+은행)\|merger", history_event_id(cluster))
         if pair:
             return list(pair.groups())
-    if cluster.key.startswith("governance-analysis:"):
-        subject = cluster.key.split(":")[1]
+    # Preflight wraps the original issue key in the history namespace.
+    issue = cluster.key.removeprefix("event:")
+    if issue.startswith("governance-analysis:"):
+        subject = issue.split(":")[1]
         if subject and re.search(r"[①-⑳]\s*" + re.escape(subject) + r"\s*\]", cluster.representative.item.title):
             return [subject]
     if schedule := regulatory_deadline(cluster.items):

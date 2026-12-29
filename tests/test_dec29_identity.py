@@ -11,7 +11,7 @@ from newsclipper.config import load_queries
 from newsclipper.event_history import evaluate_event_history, event_url_hash, history_event_id, material_event_facts
 from newsclipper.issues import IssueCluster, _governance_analysis_event_key
 from newsclipper.models import NewsItem
-from newsclipper.preflight import run_daily_preflight
+from newsclipper.preflight import coalesce_history_event_clusters, run_daily_preflight
 from newsclipper.renderers import _cluster_transaction_parties, _telegram_cluster_lines, _telegram_delivered_facts
 from newsclipper.transaction_evidence import merger_withdrawal_demand
 
@@ -58,6 +58,8 @@ class Dec29IdentityTests(TestCase):
                 if "③샘표식품" in title:
                     subject = IssueCluster(_governance_analysis_event_key(item, set()), item, [item])
                     self.assertEqual(_cluster_transaction_parties(subject), [name])
+                    wrapped, = coalesce_history_event_clusters([subject])
+                    self.assertEqual(_cluster_transaction_parties(wrapped), [name])
                 self.assertEqual(_governance_analysis_event_key(item, {"established"}),
                                  "governance-analysis:established:2026-12-29")
 
