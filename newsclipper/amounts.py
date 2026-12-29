@@ -50,7 +50,7 @@ class ForeignCurrencyAmount:
 NON_CONSIDERATION_ROLES = frozenset({
     "appraisal_rights", "guarantee", "investment_gain", "price_decrease", "price_increase",
     "assets_under_management", "refund_claim", "market_turnover", "acquisition_budget",
-    "historical_estimate",
+    "historical_estimate", "partial_payment",
 })
 
 
@@ -66,6 +66,9 @@ def financing_or_valuation_role(text: str, start: int, end: int) -> str:
     debt = r"(?:차입금|차입액|차입잔액|부채(?:총액)?|빚(?:더미)?|대출잔액)"
     earnings = r"(?:회계(?:상)?이익|영업(?:이익|익)|순이익|매각차익|처분이익)"
     tail = re.sub(r"\s", "", after)
+    if (re.search(r"(?:잔금|중도금)(?:지급액|납입액)?" + suffix, label)
+            or re.match(r"(?:원)?(?:의)?(?:잔금|중도금)(?!으로)", tail)):
+        return "partial_payment"
     if re.search(r"(?:거론된|거론됐던|거론되던)(?:예상)?(?:매각가|인수가)(?:는|격은)?$", label):
         return "historical_estimate"
     if (re.search(r"(?:투자차익|매각차익|처분차익)" + suffix, label)

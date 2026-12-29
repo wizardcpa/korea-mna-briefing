@@ -2,6 +2,72 @@
   "schema_version": 1,
   "entities": [
     {
+      "name": "네이버파이낸셜",
+      "canonical_name": "네이버파이낸셜 주식회사",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://dart.fss.or.kr/dsae001/selectPopup.ax?selectKey=01421750",
+      "official_domains": ["dart.fss.or.kr"],
+      "checked_at": "2026-12-29",
+      "verification_method": "official_page",
+      "evidence_text": "DART 고유번호 01421750의 공시회사명은 네이버파이낸셜, 주소는 경기도 성남시 분당구 정자일로 95이다."
+    },
+    {
+      "name": "두나무",
+      "canonical_name": "두나무 주식회사",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://dart.fss.or.kr/dsae001/selectPopup.ax?selectKey=01310241",
+      "official_domains": ["dart.fss.or.kr"],
+      "checked_at": "2026-12-29",
+      "verification_method": "official_page",
+      "evidence_text": "DART 고유번호 01310241의 공시회사명은 두나무, 주소는 서울특별시 서초구 강남대로 369이다."
+    },
+    {
+      "name": "농협하나로유통",
+      "canonical_name": "(주)농협하나로유통",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://dart.fss.or.kr/dsae001/selectPopup.ax?selectKey=01065040",
+      "official_domains": ["dart.fss.or.kr"],
+      "checked_at": "2026-12-29",
+      "verification_method": "official_page",
+      "evidence_text": "DART 고유번호 01065040의 공시회사명은 농협하나로유통, 주소는 서울특별시 마포구 신촌로 66이다."
+    },
+    {
+      "name": "농협경제지주",
+      "canonical_name": "농협경제지주주식회사",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://dart.fss.or.kr/dsae001/selectPopup.ax?selectKey=00908012",
+      "official_domains": ["dart.fss.or.kr"],
+      "checked_at": "2026-12-29",
+      "verification_method": "official_page",
+      "evidence_text": "DART 고유번호 00908012의 공시회사명은 농협경제지주, 주소는 서울특별시 중구 새문안로 16이다."
+    },
+    {
+      "name": "TS트릴리온",
+      "canonical_name": "TS트릴리온",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://dart.fss.or.kr/dsae001/selectPopup.ax?selectKey=01353024",
+      "official_domains": ["dart.fss.or.kr"],
+      "checked_at": "2026-12-29",
+      "verification_method": "official_page",
+      "evidence_text": "DART 고유번호 01353024의 공시회사명은 TS트릴리온, 종목코드는 317240, 주소는 서울특별시 영등포구 양평로 96이다. 동명 법인과 구분하기 위해 한글 음역은 별칭으로 쓰지 않는다."
+    },
+    {
+      "name": "한화시스템",
+      "canonical_name": "한화시스템(주)",
+      "country": "KR",
+      "relationship": "exact_legal_entity",
+      "source_url": "https://dart.fss.or.kr/dsae001/selectPopup.ax?selectKey=00339391",
+      "official_domains": ["dart.fss.or.kr"],
+      "checked_at": "2026-12-29",
+      "verification_method": "official_page",
+      "evidence_text": "DART 고유번호 00339391의 공시회사명은 한화시스템, 종목코드는 272210, 주소는 경상북도 구미시 산호대로 264-60이다."
+    },
+    {
       "name": "빌트 브랜즈",
       "canonical_name": "Built Brands, LLC",
       "country": "US",

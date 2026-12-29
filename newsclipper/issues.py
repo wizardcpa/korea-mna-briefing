@@ -3164,6 +3164,14 @@ def abandoned_ipo_buyout_target(title: str, snippet: str) -> str:
 def _specific_sale_object(item: ClassifiedItem) -> str:
     if item.item.origin == "dart":
         return ""
+    # A divestiture of an explicitly named subsidiary is distinct from
+    # the parent buyout. Confirm the object in this article's own lead.
+    if separate := re.match(
+            r"^[가-힣A-Za-z0-9&]{2,30}\s*[,，]\s*자회사\s+([A-Za-z가-힣][A-Za-z가-힣0-9&]{1,25})"
+            r"\s+분리\s*매각(?=$|[\s…⋯,.])", item.item.title):
+        name = separate[1]
+        if re.search(rf"자회사\s+(?:[가-힣]+\()?{re.escape(name)}\)?\s+분리\s*매각", item.item.raw_snippet):
+            return _canonical_company_name(name)
     if buyout := abandoned_ipo_buyout_target(item.item.title, item.item.raw_snippet):
         return buyout
     if regional := regional_share_trade(item.item.title):
@@ -4777,7 +4785,16 @@ def _governance_analysis_event_key(
         return f"alias:{reorganization_scope}|governance-analysis"
     subjects = sorted(aliases)
     if not subjects:
-        subjects = _canonical_metadata_companies(item)
+        # A numbered profile names the subject in the series tag. Snippets
+        # often mention officers or generic prose before the actual company.
+        series = re.match(
+            r"^\[(?:진단|분석|점검)[^\]]{0,30}[①-⑳]\s*([가-힣A-Za-z0-9&]{2,24})\s*\]",
+            item.item.title.strip(),
+        )
+        subjects = ([_normalize(series[1])] if series else [
+            name for name in _canonical_metadata_companies(item)
+            if not re.fullmatch(r"(?:수석|총괄|대표)?(?:부?회장|부?사장|대표이사|전무|상무)", name)
+        ])
     if subjects:
         subject = subjects[0]
     else:
@@ -4973,7 +4990,10 @@ def _coordinated_affiliate_merger_key(item: ClassifiedItem) -> str:
         match = re.search(pair, snippet) if one else None
         if not match or one[1] not in {match["a"], match["b"]}:
             return ""
-    parties = sorted({_canonical_company_name(match["a"]), _canonical_company_name(match["b"])} - {""})
+    from newsclipper.transaction_pairs import verified_target_name
+    left, right = match["a"], match["b"]
+    parties = sorted({_canonical_company_name(verified_target_name(a, b) or b)
+                      for a, b in ((left, right), (right, left))} - {""})
     return "deal:" + "|".join(parties) + "|merger" if len(parties) == 2 else ""
 
 

@@ -4,10 +4,13 @@ from __future__ import annotations
 import json
 import re
 
+from newsclipper.delivery_audit import named_merger
+from newsclipper.transaction_evidence import merger_withdrawal_demand
 from newsclipper.event_semantics import current_combination_approval, is_operating_contract
 from newsclipper.merger_coverage import matches_merger_decision
 from newsclipper.non_transaction import non_transaction_reason, review_background_claim
 from newsclipper.transaction_pairs import same_deal_update, transaction_pair
+from newsclipper.taxonomy import governance_feature
 
 _BINDING = {"date", "run_id", "attempt", "test", "digest"}
 _GENERIC = re.compile(
@@ -19,7 +22,7 @@ _MILESTONE = re.compile(
     r"계약\s*(?:체결|해지|해제|파기)|(?:매각|인수|합병|거래)\s*(?:완료|종결|철회|무산)|"
     r"승인(?:했다|됐다|확정)|(?:가격|조건|기일)\s*변경|(?:우선협상대상자|우협)\s*선정")
 _PAST = re.compile(r"지난해|작년|재작년|과거|회고|돌아본|인수\s*효과|[1-9]\d*년\s*만에")
-_MARKET = re.compile(r"상한가|하한가|급등|급락|(?:원에?\s*)?마감|%\s*(?:상승|하락)|주가")
+_MARKET = re.compile(r"상한가|하한가|급등|급락|(?:원에?\s*)?마감|%\s*(?:상승|하락)|주가(?!치)")
 _SUPPORT = re.compile(r"돕는|돕겠|지원(?:한다|사업|프로그램)|지원에\s*나|유치\s*지원|설명회|육성")
 _DEMAND = re.compile(r"촉구|요구|반대|중단하라|건의안")
 _ACTION = re.compile(r"인적분할|물적분할|흡수합병|공개매수|합병|인수|매각|투자유치")
@@ -46,13 +49,15 @@ def _unique_object(pairs):
     return result
 
 
-def _evidence(card):
-    return [card["title"], card.get("snippet", ""), *card.get("evidence", [])]
+def _evidence(card, *, full=False):
+    text = [card["title"], *card.get("evidence", [])]
+    return text if full else text + [card.get("snippet", "")]
 
 
 def protected_card(card):
     return (
         card.get("public_section") == "주요 공시"
+        or bool(governance_feature(card.get("title", "")))
         or card.get("story_role") == "filing"
         or card.get("origin") == "dart"
         or any(card.get(k) for k in ("event_ids", "transaction_events", "presentation_kind", "related_filings"))
@@ -98,7 +103,7 @@ def _duplicate(card, kept, source, keeper, quote, *, full=False):
         _require(quote in card["title"] and len(quote) >= 3)
     else:
         _require(quote.casefold() in _names(card) | _names(kept))
-        _require(any(quote in s for s in _evidence(kept)))
+        _require(any(quote in s for s in _evidence(kept, full=full)))
     _require(source.get("event_type") == keeper.get("event_type"), "different_event_type")
     filing = protected_card(keeper)
     matched_update = False
@@ -142,8 +147,21 @@ def _duplicate(card, kept, source, keeper, quote, *, full=False):
                  or any(n in part.casefold() for n in right - left for part in _evidence(card)))
 
 
-def _non_deal(reason, card, quote, packet, source):
+def _non_deal(reason, card, quote, packet, source, unavailable=()):
     title = card["title"]
+    if reason == "demand_only" and "철회" in title and packet.get("review_scope") == "all_cards":
+        # A failed label can come from a verb-less quote. Require a second
+        # explicit attribution AND a surviving report on this same merger.
+        merger = named_merger(title)
+        _require(merger and merger_withdrawal_demand(title) and merger_withdrawal_demand(quote)
+                 and quote in card.get("evidence", []) and re.search("촉구|요구", quote))
+        _require(not any(f.startswith(("price:", "amount:", "stake-ratio:", "condition:"))
+                         for f in source.get("material_facts", [])), "distinct_terms")
+        _require(any(other["id"] != card["id"] and other["id"] not in unavailable
+                     and named_merger(other["title"]) == merger and merger_withdrawal_demand(other["title"])
+                     and re.search("해야|촉구|요구|하라", other["title"]) for other in packet["cards"]),
+                 "no_retained_followup")
+        return
     if packet.get("review_scope") == "all_cards" and (context := non_transaction_reason(title)):
         # A signed construction order isn't a signed acquisition. The local
         # snippet check can veto a headline-only decision, e.g. fresh funding.
@@ -190,6 +208,13 @@ def _non_deal(reason, card, quote, packet, source):
     if reason != "retrospective":
         _require(not {"status:contract", "status:completed", "status:failed"}.intersection(card.get("facts", [])))
     if reason == "retrospective":
+        # "Reuniting after N years" dates a current merger, even if only
+        # an alternate headline mentions the time elapsed since the split.
+        if "합병" in title:
+            _require(not re.search(r"내년|오는\s*\d|합병(?:기일|\s*예정)|\d{1,2}월\s*\d{1,2}일"
+                                   r"|\d+년\s*만에\s*(?:재)?(?:통합|(?:흡수)?합병)", title), "current_merger")
+        _require(not any(f.startswith("condition:regulatory-decision-by:")
+                         for f in source.get("material_facts", [])), "new_development")
         # A holding period describes the return on today's disposal.
         _require(not re.search(r"매각(?:해|으로).{0,30}\d+년\s*만에.{0,12}회수", title), "current_transfer")
         # “N년 만에 매각” dates the current action. “인수 N년 만에 첫 수출”
@@ -277,11 +302,12 @@ def parse_choices(raw: bytes, packet: dict, source_cards: list[dict]) -> dict:
             _require(hold in packet["options"])
         try:
             _require(not protected_card(source), "protected_card")
-            _require(any(quote in s for s in _evidence(card)), "quote_not_found")
+            _require(any(quote in s for s in _evidence(card, full=full)), "quote_not_found")
             if reason == "duplicate":
                 _duplicate(card, kept, source, keeper, quote, full=full)
             else:
-                _non_deal(reason, card, quote, packet, source)
+                _non_deal(reason, card, quote, packet, source,
+                          [h.get("id") for h in holds if isinstance(h, dict)])
         except _Unverified as error:
             if not full:
                 raise
@@ -302,11 +328,15 @@ def _short_quotes(card, packet):
     title = card["title"]
     if card.get("background_reason"):
         yield card["background_reason"], title
+    if "철회" in title and merger_withdrawal_demand(title):
+        for text in card.get("evidence", []):
+            if merger_withdrawal_demand(text):
+                yield "demand_only", text
     for reason, pattern in (("market_only", _MARKET), ("support_only", _SUPPORT),
                             ("demand_only", re.compile("중단"))):
         if pattern.search(title):
             yield reason, title[:90]
-    for text in _evidence(card):
+    for text in _evidence(card, full=packet.get("review_scope") == "all_cards"):
         match = re.search(r"(?:19|20)\d\d년", text) or _PAST.search(text)
         if match:
             yield "retrospective", match.group(0)
@@ -335,7 +365,8 @@ def review_options(packet: dict, source_cards: list[dict]) -> list[dict]:
                 continue
             names = sorted(set(c["parties"] + k["parties"]), key=lambda s: (-len(s), s))
             for name in names:
-                if not 2 <= len(name) <= 48 or not all(any(name in t for t in _evidence(row)) for row in (c, k)):
+                if not 2 <= len(name) <= 48 or not all(
+                        any(name in t for t in _evidence(row, full=full)) for row in (c, k)):
                     continue
                 try:
                     _duplicate(c, k, source, keeper, name, full=full)

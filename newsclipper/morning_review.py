@@ -12,11 +12,14 @@ from tempfile import TemporaryDirectory
 from time import sleep
 
 from newsclipper.business_calendar import KST
-from newsclipper.delivery_audit import delivery_pair_audit, duplicate_card_pairs
+from newsclipper.delivery_audit import delivery_pair_audit, duplicate_card_pairs, flag_checks
 from newsclipper.event_history import history_event_id
 from newsclipper.models import Briefing
+from newsclipper.quality_gate import location_review_only, run_pre_send_quality_gate
+from newsclipper.target_market import bind_reviewed_location
 from newsclipper.renderers import (
-    _overseas_selection_scope, display_cluster_section, public_cluster_section, write_outputs,
+    _overseas_selection_scope, display_cluster_section, public_cluster_section,
+    select_telegram_delivery_event_ids, write_outputs,
 )
 from newsclipper.review_choices import parse_choices
 from newsclipper.review_exchange import publish_request, read_result
@@ -94,6 +97,7 @@ class MorningReview:
                 packet = build_packet(
                     source, run_id=self.run_id, attempt=self.attempt, prior_receipts=self.receipts,
                     quality_review=draft.quality_review,
+                    telegram_blocks=draft.telegram_blocks,
                     snippets={row.item.url: row.item.raw_snippet for row in draft.items},
                     published={row.item.url: row.item.published_at for row in draft.items},
                 )
@@ -113,7 +117,14 @@ class MorningReview:
                              "watch": [held[i] for i in choices["watch"]], "restored": []}
                     del audit["reason"]
                     dropped = {source["delivery_cards"][h["id"] - 1]["event_id"] for h in choices["holds"]}
-                    audit["restored"], audit["watch_unrestored"] = _refill(draft, audit["watch"], dropped)
+                    try:
+                        cleared = _recheck_locations(draft, audit["watch"])
+                    except Exception as exc:
+                        # A failed optional lookup must not undo independent edits.
+                        audit["recheck_error"] = type(exc).__name__
+                        cleared = set()
+                    audit["location_cleared"] = [c["id"] for c in audit["watch"] if c["event_id"] in cleared]
+                    audit["restored"], audit["watch_unrestored"] = _refill(draft, audit["watch"], dropped, cleared)
                     if choices["holds"] or audit["restored"]:
                         try:
                             result = _render_review(draft, source, outputs, audit)
@@ -142,10 +153,12 @@ class MorningReview:
                     final = build_packet(
                         json.loads(outputs["json"].read_text(encoding="utf-8")),
                         run_id=self.run_id, attempt=self.attempt,
+                        telegram_blocks=result.telegram_blocks,
                         snippets={row.item.url: row.item.raw_snippet for row in result.items},
                         published={row.item.url: row.item.published_at for row in result.items},
                     )
                 info["final_check"] = _final_check(packet, final, info, pair_audit.get("duplicate_pairs", []))
+                info["flag_checks"] = flag_checks(packet, final, info["flags"], info["final_check"])
             except Exception as exc:
                 # Auditing must never undo an already verified file swap.
                 info["final_check"] = {"error": type(exc).__name__}
@@ -172,8 +185,36 @@ def _final_check(original, final, audit, delivery_pairs=None):
             "duplicate_flags": flags}
 
 
-def _refill(draft, watch, dropped):
-    """Use only locally approved overflow, respecting both the total and overseas limits."""
+def _recheck_locations(draft, watch):
+    """A watch ID requests verification. It cannot supply evidence or waive a gate."""
+    retry = {e["event_id"] for e in draft.quality_review
+             if not e.get("duplicate_of") and location_review_only(e.get("reason_codes"))}
+    requested = {w["event_id"] for w in watch if w.get("recheckable") and w["event_id"] in retry
+                 and draft.event_statuses.get(w["event_id"]) in {"new", "updated"}}
+    receipts = draft.source_statuses.get("target_market_recheck", {}).get("retrieved_evidence", [])
+    if not requested or not receipts:
+        return set()
+    # Compare with every cluster including unchanged ones, without letting
+    # secondary validation change the primary draft or overwrite its facts.
+    clusters = deepcopy(draft.delivery_clusters)
+    cutoff = draft.collection_cutoff_at_kst
+    proven = [event_id for c in clusters if (event_id := history_event_id(c)) in requested
+              and bind_reviewed_location(c, receipts, cutoff)]
+    if not proven:
+        return set()
+    start = draft.source_statuses.get("collection_window", {}).get("lower_bound")
+    gate = run_pre_send_quality_gate(clusters, selected_event_ids=proven, event_facts=draft.event_facts,
+                                    as_of=cutoff, window_start=datetime.fromisoformat(start) if start else None)
+    if not gate.public_event_ids:
+        return set()
+    selected = select_telegram_delivery_event_ids(
+        clusters, display_event_ids=gate.public_event_ids, event_statuses=draft.event_statuses,
+        event_fact_deltas=draft.event_fact_deltas)
+    return set(selected).intersection(proven)
+
+
+def _refill(draft, watch, dropped, cleared=frozenset()):
+    """Use verified overflow and rechecked candidates within both delivery caps."""
     if not watch:
         return [], []
     selection = draft.source_statuses["selection"]
@@ -181,24 +222,25 @@ def _refill(draft, watch, dropped):
     blocked = {e["event_id"] for e in draft.quality_review}
     remaining = set(draft.display_event_ids or ()) - dropped
     slots = selection.get("total_limit", 0) - len(remaining)
-    candidates = {row["event_id"] for row in watch if row["restorable"]}
+    candidates = {row["event_id"] for row in watch if row["restorable"]} | cleared
     foreign = set()
     if candidates and slots > 0:
         relevant = candidates | remaining | dropped
-        foreign = {event_id for c in draft.delivery_clusters or ()
+        foreign = {event_id for c in deepcopy(draft.delivery_clusters or ())
                    if (event_id := history_event_id(c)) in relevant and _overseas_selection_scope(c)}
     foreign_slots = selection.get("overseas_limit", 0) - len(foreign & remaining)
     restored, skipped = [], []
     for row in watch:
         event_id = row["event_id"]
         reason = overflow.get(event_id)
-        if event_id in blocked:
+        if event_id in blocked and event_id not in cleared:
             code = "quality_review"
-        elif draft.event_statuses.get(event_id) in {"observed", "unchanged"}:
+        elif (draft.event_statuses.get(event_id) in {"observed", "unchanged"}
+              or row.get("reason") in {"observed", "unchanged", "no_visible_material_delta"}):
             code = "no_new_event"
         elif event_id in remaining or event_id in dropped:
             code = "already_considered"
-        elif not row["restorable"] or reason not in {"total_cap", "overseas_cap"}:
+        elif event_id not in cleared and (not row["restorable"] or reason not in {"total_cap", "overseas_cap"}):
             code = "not_approved_overflow"
         elif slots <= 0:
             code = "no_total_slot"
@@ -221,8 +263,22 @@ class _RetainedContentChanged(ValueError):
     """The staged render changed an unrelated card or its delivery facts."""
 
 
+def _unchanged_blocks(draft, result, retained):
+    # Section-local numbering shifts after an edit. Check everything else,
+    # including prices outside bold titles, supporting text and source links.
+    for card in retained:
+        key = card["event_id"]
+        old = draft.telegram_blocks.get(key, ())
+        new = result.telegram_blocks.get(key, ())
+        if old != new and not (old and new and old[0].partition(". ")[1] and
+                               old[0].partition(". ")[2] == new[0].partition(". ")[2]
+                               and old[1:] == new[1:]):
+            return False
+    return True
+
+
 def _render_review(draft: Briefing, source: dict, outputs: dict[str, Path], audit: dict) -> Briefing:
-    """Only refill seats from previously eligible overflow. Render all text locally."""
+    """Render approved edits locally and check the complete output before replacing it."""
     cards = source["delivery_cards"]
     dropped = {cards[h["id"] - 1]["event_id"]: h["reason"] for h in audit["holds"]}
     original = set(draft.display_event_ids or ())
@@ -258,7 +314,10 @@ def _render_review(draft: Briefing, source: dict, outputs: dict[str, Path], audi
     preflight["telegram_selected_section_counts"] = dict(Counter(map(display_cluster_section, selected)))
     preflight["telegram_post_quality_visibility_excluded_count"] += len(dropped)
     if extra:
-        preflight["telegram_section_policy_excluded_count"] -= len(extra)
+        from_overflow = sum(r["id"] not in audit.get("location_cleared", ()) for r in restored)
+        preflight["telegram_section_policy_excluded_count"] -= from_overflow
+        preflight["telegram_quality_recovered_count"] = len(extra) - from_overflow
+        result.quality_review = [r for r in result.quality_review if r["event_id"] not in extra]
     # Work on an isolated copy, including the renderer's mutable delivery facts.
     # Refuse presentation regrouping that would lose/change another card.
     with TemporaryDirectory(dir=outputs["json"].parent) as temp:
@@ -268,6 +327,7 @@ def _render_review(draft: Briefing, source: dict, outputs: dict[str, Path], audi
         retained = [c for c in after["delivery_cards"] if c["event_id"] not in extra]
         refilled = [c["event_id"] for c in after["delivery_cards"] if c["event_id"] in extra]
         if (retained != expected or sorted(refilled) != sorted(extra)
+                or not _unchanged_blocks(draft, result, retained)
                 or {k: v for k, v in result.delivered_event_facts.items() if k not in extra}
                 != {k: v for k, v in draft.delivered_event_facts.items() if k not in dropped}
                 or set(result.delivered_event_facts) != set(result.display_event_ids)):

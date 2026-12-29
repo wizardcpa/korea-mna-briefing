@@ -7,6 +7,7 @@ from newsclipper.amounts import iter_korean_won_amounts
 from newsclipper.funding_valuation import funding_value_issuer
 from newsclipper.acquisition_inquiry import acquisition_inquiry_evidence
 from newsclipper.models import NewsItem
+from newsclipper.market_subjects import MERGER_DATE
 from newsclipper.dart_details import is_dart_schema_label_value
 from newsclipper.entity_identity import acronym_to_hangul, compact_entity_text
 from newsclipper.text import clean_html_text
@@ -4148,7 +4149,7 @@ def _named_business_transaction_pair(title: str) -> tuple[str, str, str] | None:
     remainder = lead.group("remainder").strip()
 
     merger = re.match(
-        rf"[\"'‘’“”]*(?P<target>{COMPANY_CORE})\s*[\"'’”]?\s*"
+        rf"{MERGER_DATE}[\"'‘’“”]*(?P<target>{COMPANY_CORE})\s*[\"'’”]?\s*"
         r"(?:무증자\s+)?"
         r"(?P<action>흡수합병|합병)",
         remainder,
@@ -4194,6 +4195,9 @@ def _named_business_transaction_pair(title: str) -> tuple[str, str, str] | None:
     target = clean_company_candidate(raw_target)
     if not buyer or not target or not action or buyer == target:
         return None
+    if action == "흡수합병":
+        from newsclipper.transaction_pairs import verified_target_name
+        target = verified_target_name(buyer, target) or target
     return buyer, target, action
 
 

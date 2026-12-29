@@ -20,7 +20,11 @@ _DIRECTED_SALE = re.compile(
     rf"경영권\s+{_NAME}?에(?:게)?\s+"
     r"(?:[\d,.]+\s*(?:조|억|만)(?:\s*원)?(?:에)?\s+)?(?:매각|양도)(?=$|[\s…⋯,，])"
 )
-_ABSORPTION = re.compile(rf"^(?:\[[^\]]+\]\s*)*({_NAME})[,，]\s*({_NAME}?)"
+# The date qualifies the legal step. Keep both parties unchanged when a
+# headline inserts an effective date before the dissolving company's name.
+MERGER_DATE = (r"(?:(?:오는\s*)?(?:(?:내년|올해|20\d{2}년)\s*)?"
+               r"(?:1[0-2]|0?[1-9])월\s*(?:3[01]|[12]\d|0?[1-9])일(?:자로?)?\s+)?")
+_ABSORPTION = re.compile(rf"^(?:\[[^\]]+\]\s*)*({_NAME})[,，]\s*{MERGER_DATE}({_NAME}?)"
                          r"(?:을|를)?\s+흡수\s*합병(?:에|을|으로)?(?=$|[\s…⋯,，])")
 _LEGAL = r"(?:㈜|\(주\)|주식회사)\s*"
 _RATIO = re.compile(rf"^({_LEGAL}{_NAME})\s*:\s*({_LEGAL}{_NAME})\s+\d+(?:\.\d+)?\s*:\s*\d+(?:\.\d+)?$")

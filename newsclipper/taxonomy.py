@@ -631,6 +631,9 @@ FOREIGN_CONTEXT_TERMS = (
 
 
 def infer_editorial_taxonomy(item: NewsItem, stage: str) -> EditorialTaxonomy:
+    if item.origin != "dart" and governance_feature(item.title):
+        return EditorialTaxonomy(EVENT_GOVERNANCE, STATUS_UNKNOWN, CONTROL_UNKNOWN,
+                                 INVESTOR_UNKNOWN, infer_geography(item), ROLE_ANALYSIS)
     if item.origin != "dart" and current_combination_approval(item.title, item.raw_snippet):
         return EditorialTaxonomy(EVENT_MNA, STATUS_REGULATORY_APPROVED, infer_control_effect(item.title),
                                  INVESTOR_UNKNOWN, infer_geography(item), ROLE_REGULATORY)
@@ -4822,6 +4825,21 @@ def is_general_succession_guidance(title: str, snippet: str = "") -> bool:
     return bool(succession_guidance and not concrete_succession)
 
 
+def governance_feature(title: str) -> str:
+    """Identify named activism studies and follow-ups on a change of control."""
+    if re.search(r"(?:인수|매각|합병|공개매수|지분\s*(?:취득|처분))\s*(?:계약|추진|완료|결정|철회|승인|개시)"
+                 r"|계약\s*(?:체결|해지)|우선협상대상자\s*선정", title):
+        return ""
+    if (re.search(r"(?:주주\s*)?행동주의\s*(?:사례|분석|연구)", title)
+            and (re.search(r"[\w&.]{2,}\s+(?:vs\.?|대)\s+[\w&.]{2,}", title, re.I)
+                 or re.search(r"[\w&.]{2,}(?:자산운용|파트너스)(?:의|[,，])?\s*(?:주주\s*)?행동주의\s*사례", title))):
+        return "activism_case"
+    if (re.search(r"최대\s*주주\s*(?:변경|교체|변동)\s*(?:이?후|뒤|반년|\d+\s*(?:년|개월|분기))", title)
+            and named_governance_subject(title) and not _is_broker_research_without_current_deal(title)):
+        return "control_followup"
+    return ""
+
+
 def is_material_governance_analysis(
     title: str,
     snippet: str = "",
@@ -4830,6 +4848,8 @@ def is_material_governance_analysis(
     url: str = "",
 ) -> bool:
     """Require a named company and concrete current structure, not a media list."""
+    if governance_feature(title):
+        return True
     if ownership_statistics_evidence(title, snippet) or is_ownership_structure_analysis(title):
         return True
     headline = _compact(title).lower()

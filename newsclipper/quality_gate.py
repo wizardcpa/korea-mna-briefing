@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from newsclipper.editorial_updates import quoted_sale_subject, supervision_topic
+from newsclipper.acquisition_inquiry import bank_control_plan
 from newsclipper.termination_evidence import termination_evidence
 from newsclipper.models import NewsItem
 
@@ -282,6 +283,13 @@ def _past_change_filing(item: NewsItem, window_start: datetime | None) -> str:
     except ValueError:
         return ""
     return filed.isoformat() if filed < window_start.astimezone(KST).date() else ""
+
+
+def location_review_only(reasons) -> bool:
+    """A fresh registry lookup cannot clear a separate identity or price issue."""
+    return bool(reasons) and set(reasons) <= {
+        "unresolved_transaction_geography", "crossborder_transaction_evidence_missing",
+    }
 
 
 def run_pre_send_quality_gate(
@@ -794,6 +802,11 @@ def _cluster_reason_codes(
         is_mna
         and _SINGLE_PROPERTY_RE.search(text)
         and not _CORPORATE_TRANSACTION_RE.search(text)
+        # Branch sales in a financing alternative do not turn a verified
+        # majority acquisition of the bank itself into a real-estate sale.
+        and not (source_bound_inquiry_parties(cluster) and any(
+            bank_control_plan(row.item.title, row.item.raw_snippet).get("scope") == "majority"
+            for row in cluster.items))
     ):
         reasons.add("single_property_not_corporate_mna")
 

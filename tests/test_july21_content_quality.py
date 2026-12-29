@@ -208,11 +208,14 @@ class July21FundingQualityTest(unittest.TestCase):
         self.assertEqual(classified.stage, "VC/스타트업 투자")
         self.assertTrue(is_relevant(item, classified))
 
-    def test_commentary_and_historical_governance_profiles_are_suppressed(self) -> None:
+    def test_named_activism_cases_are_governance_but_general_profiles_stay_out(self) -> None:
         queries = load_queries()
+        case = _news("[한국에서의 주주행동주의 사례 ②] 얼라인파트너스 vs. SM(2022-2023년)")
+        classified = classify_item(case, queries)
+        self.assertEqual(classified.event_type, "governance")
+        self.assertTrue(is_relevant(case, classified))
         noise = [
             _news("인수금융 강자로 떠오른 우리투자증권…시너지 효과 톡톡"),
-            _news("[한국에서의 주주행동주의 사례 ②] 얼라인파트너스 vs. SM(2022-2023년)"),
             _news("롯데·CJ·한화 오너 3·4세, ‘밥상’에서 붙었다"),
         ]
 
