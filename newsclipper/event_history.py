@@ -2699,7 +2699,13 @@ def material_event_facts(cluster: IssueCluster | list[ClassifiedItem]) -> set[st
             state_observations.append((event_item_chronology_key(classified, index), "survey", False))
             continue
         if item.origin != "dart" and merger_withdrawal_demand(item.title, item.raw_snippet):
-            facts.add("status:merger-withdrawal-demand")
+            # An anonymous appeal or a round-up of opposition isn't a new
+            # milestone. Require a named third-party speaker in the headline
+            # and don't promote a background quote in a general update.
+            if (re.search(r"""[가-힣A-Za-z]{2,}(?:도당|시당|노조|노동조합|시의회|도의회|시민단체)"""
+                          r"""\s*(?:[,，"“‘']|은\s|는\s|이\s|가\s)""", item.title.split("합병", 1)[0])
+                    and all(merger_withdrawal_demand(r.item.title, r.item.raw_snippet) for r in items)):
+                facts.add("status:merger-withdrawal-demand")
             continue
         claim = tender_offer_claim_context(item.title, item.raw_snippet) if item.origin != "dart" else ""
         if claim:

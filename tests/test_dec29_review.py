@@ -58,6 +58,7 @@ class EditorialEvidenceTests(TestCase):
         self.assertEqual([r["code"] for r in result["rejection_codes"]], ["protected_card"] * 2)
         self.assertFalse(governance_feature("한빛기업, 최대주주 변경 후 신규 인수 계약 체결"))
         self.assertFalse(governance_feature("행동주의 사례 연구 포럼 개최"))
+        self.assertFalse(governance_feature('가온증권 "한빛, 최대주주 변경 뒤 목표가 상향"'))
         self.assertEqual(governance_feature("가온자산운용의 행동주의 사례연구"), "activism_case")
 
     def test_watch_includes_alternative_headlines_but_no_body_or_url(self):
@@ -98,6 +99,14 @@ class EditorialEvidenceTests(TestCase):
         self.assertEqual(packet, final)
         final["cards"].pop(0)
         self.assertEqual(flag_checks(packet, final, flags, {"duplicate_pairs": []})[0]["outcome"], "held")
+
+    def test_a_long_separation_does_not_make_a_scheduled_merger_a_retrospective(self):
+        self.cards[5].update(title="한빛지주, 내년 1월 1일 한빛유통 흡수합병",
+                             source_links=[dict(title="한빛지주, 한빛유통 흡수합병…12년 만에 한 조직")])
+        packet = self.packet()
+        proposal = dict(id=6, reason="retrospective", quote="12년 만에")
+        self.assertNotIn(proposal, packet["options"])
+        self.assertEqual(self.parse(packet, proposal)["rejection_codes"], [dict(id=6, code="current_merger")])
 
     def test_exact_text_without_links_contacts_or_synthetic_quotes(self):
         blocks = {r["event_id"]: ("1. <b>" + r["title"] + "</b>",) for r in self.cards}

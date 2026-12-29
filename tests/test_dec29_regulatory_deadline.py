@@ -14,6 +14,7 @@ from newsclipper.issues import IssueCluster
 from newsclipper.models import NewsItem
 from newsclipper.target_market import prepare_target_markets
 from newsclipper.renderers import (
+    _cluster_transaction_parties,
     _telegram_cluster_lines, _telegram_delivered_facts, select_telegram_delivery_event_ids,
 )
 
@@ -35,6 +36,7 @@ class DeadlineTest(TestCase):
                         "공정위 승인받아도 끝이 아니다, 네이버파이낸셜·두나무 기업결합 가로...",
                         "공정위가 승인해도…네이버·두나무 결합 무산될 수 있는 이유", TITLE)
         key = history_event_id(first)
+        self.assertEqual(_cluster_transaction_parties(first), ["네이버", "두나무"])
         text = "\n".join(_telegram_cluster_lines(first, 1, True))
         self.assertIn(TITLE, text)
         facts = _telegram_delivered_facts(first)

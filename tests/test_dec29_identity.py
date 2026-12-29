@@ -55,6 +55,9 @@ class Dec29IdentityTests(TestCase):
                 item.story_role, item.event_type = "analysis", "governance"
                 self.assertEqual(_governance_analysis_event_key(item, set()),
                                  f"governance-analysis:{name}:2026-12-29")
+                if "③샘표식품" in title:
+                    subject = IssueCluster(_governance_analysis_event_key(item, set()), item, [item])
+                    self.assertEqual(_cluster_transaction_parties(subject), [name])
                 self.assertEqual(_governance_analysis_event_key(item, {"established"}),
                                  "governance-analysis:established:2026-12-29")
 
@@ -91,13 +94,16 @@ class Dec29IdentityTests(TestCase):
     def test_divestiture_of_subsidiary_is_not_the_parent_buyout(self):
         story = row("티맵, 자회사 YLP 분리매각…'우협' E&F 향방 주목",
                     "골드만삭스가 티맵모빌리티 경영권 인수 계약을 체결하면서 자회사 와이엘피(YLP) 분리매각에도 속도가 붙을지 주목된다.")
-        self.assertEqual(history_event_id(run_daily_preflight([story]).clusters[0]), "event:ownership-transfer:ylp")
+        group, = run_daily_preflight([story]).clusters
+        self.assertEqual(history_event_id(group), "event:ownership-transfer:ylp")
+        self.assertEqual(_cluster_transaction_parties(group), ["티맵", "YLP"])
 
     def test_one_demand_with_attributed_source_and_no_failed_fact(self):
         stories = [row(QUOTE, LEAD), row(DEMAND, "경남은행·부산은행 합병 철회를 촉구했다.", 2),
                    row('"BNK경남·부산은행 합병 계획 철회해야"', "", 3)]
         cluster, = run_daily_preflight(stories).clusters
         self.assertEqual(history_event_id(cluster), MERGER)
+        self.assertEqual(_cluster_transaction_parties(cluster), ["경남은행", "부산은행"])
         self.assertEqual(len(cluster.items), 3)
         lines = _telegram_cluster_lines(cluster, 1, True)
         self.assertIn(DEMAND, lines[0])
@@ -113,3 +119,14 @@ class Dec29IdentityTests(TestCase):
         self.assertIn("status:failed", material_event_facts([row(decision)]))
         self.assertTrue(self.compare(QUOTE, MERGER, ["status:failed"], row(decision)))
         self.assertFalse(self.compare(decision, MERGER, ["status:failed"], row(decision)))
+
+    def test_unattributed_demands_are_not_new_milestones(self):
+        previous = "경남·부산은행 합병 추진"
+        for title in ("경남·부산은행 합병 추진 중단 촉구 잇따라", "부산·경남은행 합병 검토 철회해야"):
+            with self.subTest(title=title):
+                story = row(title)
+                self.assertNotIn("status:failed", material_event_facts([story]))
+                self.assertFalse(self.compare(previous, MERGER, ["status:observed"], story))
+        roundup = row("경남·부산은행 합병 추진에 들끓는 경남…연일 반대 목소리")
+        self.assertNotIn("status:merger-withdrawal-demand", material_event_facts([roundup, row(QUOTE, LEAD, 2)]))
+        self.assertTrue(self.compare(previous, MERGER, ["status:observed"], row(QUOTE, LEAD)))

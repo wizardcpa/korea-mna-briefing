@@ -7639,6 +7639,23 @@ def _article_id(item: ClassifiedItem) -> str:
 
 
 def _cluster_transaction_parties(cluster: IssueCluster) -> list[str]:
+    # An attributed protest does not make the speaker a merger party.
+    if cluster.items and all(merger_withdrawal_demand(r.item.title, r.item.raw_snippet) for r in cluster.items):
+        pair = re.fullmatch(r"event:deal:([^|:]+은행)\|([^|:]+은행)\|merger", history_event_id(cluster))
+        if pair:
+            return list(pair.groups())
+    if cluster.key.startswith("governance-analysis:"):
+        subject = cluster.key.split(":")[1]
+        if subject and re.search(r"[①-⑳]\s*" + re.escape(subject) + r"\s*\]", cluster.representative.item.title):
+            return [subject]
+    if schedule := regulatory_deadline(cluster.items):
+        pair = re.search(r"([\w&]{2,})[·ㆍ]([\w&]{2,})\s+기업\s*결합", schedule[0].item.title)
+        if pair:
+            return list(pair.groups())
+    if len(cluster.items) == 1 and "분리매각" in cluster.representative.item.title:
+        sale = re.match(r"([\w&]{2,})[,，]\s*자회사\s+([\w&]{2,})\s+분리매각", cluster.representative.item.title)
+        if sale and history_event_id(cluster) == "event:ownership-transfer:" + sale[2].casefold():
+            return list(sale.groups())
     if len(cluster.items) == 1:
         item = cluster.items[0].item
         if buyer := foreign_partner_buyer(item):

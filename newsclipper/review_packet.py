@@ -16,7 +16,8 @@ from newsclipper.taxonomy import governance_feature
 from newsclipper.quality_gate import location_review_only
 
 _HEADLINE = re.compile(r"(?m)^\s*\d+\.\s+(?:<b>|<a\s+[^>]*>)([^\n\r]+?)(?:</b>|</a>)")
-_SAFE_FACT = re.compile(r"(?:status|stage|control|price|amount|round|stake-ratio|filing):[^\s<>/]{1,48}$")
+_SAFE_FACT = re.compile(r"(?:status|stage|control|price|amount|round|stake-ratio|filing):[^\s<>/]{1,48}$"
+                        r"|condition:regulatory-decision-by:\d{4}-\d\d-\d\d$")
 
 
 # Only allow public transaction cues, never a span of raw article copy.

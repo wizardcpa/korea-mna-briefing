@@ -208,6 +208,13 @@ def _non_deal(reason, card, quote, packet, source, unavailable=()):
     if reason != "retrospective":
         _require(not {"status:contract", "status:completed", "status:failed"}.intersection(card.get("facts", [])))
     if reason == "retrospective":
+        # "Reuniting after N years" dates a current merger, even if only
+        # an alternate headline mentions the time elapsed since the split.
+        if "합병" in title:
+            _require(not re.search(r"내년|오는\s*\d|합병(?:기일|\s*예정)|\d{1,2}월\s*\d{1,2}일"
+                                   r"|\d+년\s*만에\s*(?:재)?(?:통합|(?:흡수)?합병)", title), "current_merger")
+        _require(not any(f.startswith("condition:regulatory-decision-by:")
+                         for f in source.get("material_facts", [])), "new_development")
         # A holding period describes the return on today's disposal.
         _require(not re.search(r"매각(?:해|으로).{0,30}\d+년\s*만에.{0,12}회수", title), "current_transfer")
         # “N년 만에 매각” dates the current action. “인수 N년 만에 첫 수출”

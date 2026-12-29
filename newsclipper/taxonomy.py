@@ -4835,7 +4835,7 @@ def governance_feature(title: str) -> str:
                  or re.search(r"[\w&.]{2,}(?:자산운용|파트너스)(?:의|[,，])?\s*(?:주주\s*)?행동주의\s*사례", title))):
         return "activism_case"
     if (re.search(r"최대\s*주주\s*(?:변경|교체|변동)\s*(?:이?후|뒤|반년|\d+\s*(?:년|개월|분기))", title)
-            and named_governance_subject(title)):
+            and named_governance_subject(title) and not _is_broker_research_without_current_deal(title)):
         return "control_followup"
     return ""
 

@@ -67,6 +67,9 @@ def flag_checks(original, final, flags, check):
                 return "demand_not_failure"
             if status == "completed" and re.search(r"예정|검토|추진", title):
                 return "future_completion"
+            if (status == "completed" and "status:completed" in row["facts"]
+                    and re.search(r"(?:취득|인수|자회사\s*편입|합병)\s*완료", title)):
+                return "completion_in_headline"
         if reason == "amount":
             prices = {s[6:] for s in row["facts"] if s.startswith("price:")}
             shown = {canonical_korean_won_amount(a.eok) for a in iter_korean_won_amounts(rendered)}
@@ -74,8 +77,14 @@ def flag_checks(original, final, flags, check):
                 return "balance_as_price"
             if prices and shown and prices.isdisjoint(shown):
                 return "price_mismatch"
+            if not prices and "잔금" in title and "status:process-delayed" in row["facts"]:
+                return "balance_not_booked_as_price"
         if reason == "party" and (not row["parties"] or set(row["parties"]) & {"조합", "주주", "펀드"}):
             return "missing_or_generic_party"
+        if reason == "party" and len(row["parties"]) == 2 and "투자 유치" in title:
+            recipient, source = row["parties"]
+            if recipient in title and re.search(re.escape(source) + r"(?:에서|서|로부터)\s", title):
+                return "funding_parties_in_headline"
         if reason == "region" and "확인 중" in row["section"]:
             return "unresolved_location"
         # No conclusive local match is NOT evidence the warning was false.
